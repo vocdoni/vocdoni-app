@@ -49,8 +49,9 @@ export const ProcessView = () => {
 
   return (
     <ActionsProvider>
-      {/* The organizer gets the same check of a published process as the voter (nothing for a draft). */}
-      <MetadataVerificationProvider>
+      {/* The organizer gets an independent check of a published process: its hashes are read from the chain API
+          rather than taken on trust from the SaaS API (the indicator renders nothing for a draft). */}
+      <MetadataVerificationProvider source='chain'>
         <DashboardContents rhythm='board'>
           {/* Header to tabs as the boards: 20px on a phone, 24px on a tablet, 18px on the desktop. On a very wide
             screen the page keeps a readable width and sits centred, as the votes list does (board V4VotesWide). */}

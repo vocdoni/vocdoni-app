@@ -1,3 +1,4 @@
+import { renderToString } from 'react-dom/server'
 import { mockUseElection, render, screen, waitFor } from '~src/test-utils'
 import { setReactProvidersMock } from '~src/test-utils-react-providers-mock'
 import { MetadataVerificationProvider, useMetadataVerificationContext, useVerifiedMediaSrc } from './context'
@@ -81,6 +82,32 @@ describe('MetadataVerificationProvider', () => {
 
     expect(screen.getByText('no image')).toBeInTheDocument()
     expect(screen.getByText('gate:pending')).toBeInTheDocument()
+  })
+
+  it('loads images from their URL when the check cannot run', () => {
+    verification.current = { enabled: false, isPending: true, isError: false, data: undefined }
+
+    render(
+      <MetadataVerificationProvider>
+        <Probe />
+      </MetadataVerificationProvider>
+    )
+
+    expect(screen.getByRole('img')).toHaveAttribute('src', HEADER)
+    expect(screen.getByText('gate:allowed')).toBeInTheDocument()
+  })
+
+  it('does not render a committed image from its URL on the server', () => {
+    verification.current = { enabled: false, isPending: true, isError: false, data: undefined }
+
+    const html = renderToString(
+      <MetadataVerificationProvider>
+        <Probe />
+      </MetadataVerificationProvider>
+    )
+
+    expect(html).not.toContain(HEADER)
+    expect(html).toContain('no image')
   })
 
   it('releases the object URLs when the page goes away', async () => {

@@ -115,6 +115,7 @@ describe('QuestionScreen, votable', () => {
       const flow = flowOn(OPEN)
       const value: MetadataVerificationContextValue = {
         enabled: true,
+        source: 'saas',
         pending: gate === 'pending',
         failed: false,
         gate,
