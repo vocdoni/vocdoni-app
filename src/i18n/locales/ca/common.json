@@ -1334,9 +1334,11 @@
         "choice_value": "Valor de l'opció {{number}}",
         "choices": "Nombre d'opcions",
         "header": "Imatge de capçalera",
+        "organization": "Organització",
         "process_description": "Descripció de la votació",
         "process_title": "Títol de la votació",
         "question_description": "Descripció de la pregunta",
+        "question_list": "Llista de preguntes",
         "question_title": "Pregunta",
         "stream": "Vídeo"
       },
@@ -1348,6 +1350,7 @@
         "verified": "Verificat"
       },
       "media": "Imatges i vídeo",
+      "process": "Dades de la votació",
       "question": "Pregunta {{number}}",
       "status": {
         "mismatch": "El contingut no coincideix",
