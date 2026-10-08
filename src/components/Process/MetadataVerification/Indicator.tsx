@@ -90,7 +90,6 @@ const useFieldLabel = () => {
       }),
       header: t('process.verification.field.header', { defaultValue: 'Header image' }),
       stream: t('process.verification.field.stream', { defaultValue: 'Video' }),
-      organization: t('process.verification.field.organization', { defaultValue: 'Organization' }),
       'question-list': t('process.verification.field.question_list', { defaultValue: 'Question list' }),
     }
     return labels[field]
@@ -132,7 +131,7 @@ const Row = ({
 
 /**
  * Small indicator of the browser-side check of the ballot content against the hashes
- * committed on the Vochain, with the per-document and per-media detail in a popover.
+ * committed on chain, with the per-document and per-media detail in a popover.
  * Renders nothing for a process with no published question.
  */
 export const MetadataVerificationIndicator = () => {
