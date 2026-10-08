@@ -42,6 +42,18 @@ describe('voteGate', () => {
     expect(voteGate({ ...base, data: result('verified', [verified(HEADER), unfetched]) })).toBe('blocked')
   })
 
+  it('blocks a committed document the storage could not serve', () => {
+    const data = result('unverifiable')
+    data.documents = [{ electionId: 'e1', status: 'unverifiable', reason: 'fetch-failed' }]
+    expect(voteGate({ ...base, data })).toBe('blocked')
+  })
+
+  it('does not hold back a process published without a parent election', () => {
+    const data = result('verified')
+    data.process = { status: 'unverifiable', reason: 'no-parent' }
+    expect(voteGate({ ...base, data })).toBe('allowed')
+  })
+
   it('blocks when the check itself failed', () => {
     expect(voteGate({ ...base, failed: true })).toBe('blocked')
   })
@@ -81,25 +93,37 @@ describe('resolveMediaSrc', () => {
 
   it('renders a committed image only from its verified bytes', () => {
     const data = result('verified', [verified(HEADER)])
-    expect(resolveMediaSrc(HEADER, { hasParent: true, data, blobUrls })).toBe('blob:header')
+    expect(resolveMediaSrc(HEADER, { enabled: true, mounted: true, hasParent: true, data, blobUrls })).toBe(
+      'blob:header'
+    )
   })
 
   it('never falls back to the original URL for a committed image', () => {
     // Still checking, failed, or mismatched: nothing is shown rather than unverified bytes.
-    expect(resolveMediaSrc(HEADER, { hasParent: true, blobUrls: {} })).toBeUndefined()
+    expect(resolveMediaSrc(HEADER, { enabled: true, mounted: true, hasParent: true, blobUrls: {} })).toBeUndefined()
     const data = result('mismatch', [{ url: IMAGE, committed: true, status: 'mismatch' }])
-    expect(resolveMediaSrc(IMAGE, { hasParent: true, data, blobUrls })).toBeUndefined()
+    expect(resolveMediaSrc(IMAGE, { enabled: true, mounted: true, hasParent: true, data, blobUrls })).toBeUndefined()
   })
 
   it('keeps the original URL where nothing commits the image', () => {
-    expect(resolveMediaSrc(HEADER, { hasParent: false, blobUrls: {} })).toBe(HEADER)
+    expect(resolveMediaSrc(HEADER, { enabled: true, mounted: true, hasParent: false, blobUrls: {} })).toBe(HEADER)
     const data = result('verified', [{ url: IMAGE, committed: false, status: 'unverifiable', reason: 'not-committed' }])
-    expect(resolveMediaSrc(IMAGE, { hasParent: true, data, blobUrls: {} })).toBe(IMAGE)
-    expect(resolveMediaSrc(HEADER, { hasParent: true, data: result('no-hash'), blobUrls: {} })).toBe(HEADER)
+    expect(resolveMediaSrc(IMAGE, { enabled: true, mounted: true, hasParent: true, data, blobUrls: {} })).toBe(IMAGE)
+    expect(
+      resolveMediaSrc(HEADER, { enabled: true, mounted: true, hasParent: true, data: result('no-hash'), blobUrls: {} })
+    ).toBe(HEADER)
+  })
+
+  it('keeps the original URL when the check cannot run', () => {
+    expect(resolveMediaSrc(HEADER, { enabled: false, mounted: true, hasParent: true, blobUrls: {} })).toBe(HEADER)
+  })
+
+  it('does not load a committed image from its URL before mount, so the server never does', () => {
+    expect(resolveMediaSrc(HEADER, { enabled: false, mounted: false, hasParent: true, blobUrls: {} })).toBeUndefined()
   })
 
   it('renders nothing without a URL', () => {
-    expect(resolveMediaSrc(undefined, { hasParent: false, blobUrls })).toBeUndefined()
+    expect(resolveMediaSrc(undefined, { enabled: true, mounted: true, hasParent: false, blobUrls })).toBeUndefined()
   })
 })
 

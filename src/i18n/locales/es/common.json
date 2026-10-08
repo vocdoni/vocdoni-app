@@ -1681,7 +1681,6 @@
         "choice_value": "Valor de la opción {{number}}",
         "choices": "Número de opciones",
         "header": "Imagen de cabecera",
-        "organization": "Organización",
         "process_description": "Descripción de la votación",
         "process_title": "Título de la votación",
         "question_description": "Descripción de la pregunta",
@@ -1690,6 +1689,7 @@
         "stream": "Vídeo"
       },
       "footnote": "Comprobado en tu navegador calculando el hash del contenido y comparándolo con la Vochain.",
+      "footnote_saas": "Comprobado en tu navegador con los hashes de contenido con los que se publicó esta votación.",
       "images": "Imágenes",
       "item": {
         "mismatch": "No coincide",

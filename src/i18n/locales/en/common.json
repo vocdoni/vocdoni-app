@@ -1614,7 +1614,6 @@
         "choice_value": "Option {{number}} value",
         "choices": "Number of options",
         "header": "Header image",
-        "organization": "Organization",
         "process_description": "Vote description",
         "process_title": "Vote title",
         "question_description": "Question description",
@@ -1623,6 +1622,7 @@
         "stream": "Video"
       },
       "footnote": "Checked in your browser by hashing the content and comparing it with the Vochain.",
+      "footnote_saas": "Checked in your browser against the content hashes this vote was published with.",
       "images": "Images",
       "item": {
         "mismatch": "Does not match",

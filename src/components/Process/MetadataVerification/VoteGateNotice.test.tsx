@@ -5,6 +5,7 @@ import { VoteGateNotice } from './VoteGateNotice'
 const withGate = (gate: MetadataVerificationContextValue['gate']) => {
   const value: MetadataVerificationContextValue = {
     enabled: true,
+    source: 'saas',
     pending: gate === 'pending',
     failed: false,
     gate,

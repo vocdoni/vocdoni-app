@@ -1,12 +1,14 @@
 import { useElection } from '@vocdoni/react-components'
 import { createContext, type PropsWithChildren, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { createBlobUrls, resolveMediaSrc, voteGate, type VoteGate } from './gate'
-import { useMetadataVerification } from './useMetadataVerification'
+import { useMetadataVerification, type MetadataVerificationSource } from './useMetadataVerification'
 import type { ProcessVerification } from './verify'
 
 export type MetadataVerificationContextValue = {
   /** False when there is nothing to check; the indicator then renders nothing. */
   enabled: boolean
+  /** Where the committed hashes were read from (see `MetadataVerificationSource`). */
+  source: MetadataVerificationSource
   pending: boolean
   failed: boolean
   data?: ProcessVerification
@@ -24,11 +26,17 @@ export const useMetadataVerificationContext = () => useContext(MetadataVerificat
  * Runs the ballot verification once for the voter page and shares its result: the indicator,
  * the vote button gate and the images rendered from their verified bytes all read it here.
  */
-export const MetadataVerificationProvider = ({ children }: PropsWithChildren) => {
+export const MetadataVerificationProvider = ({
+  children,
+  source = 'saas',
+}: PropsWithChildren<{ source?: MetadataVerificationSource }>) => {
   const { election } = useElection()
-  const { enabled, data, isPending, isError } = useMetadataVerification()
-  const hasParent = !!(election as { upstreamId?: string } | null)?.upstreamId
+  const { enabled, data, isPending, isError } = useMetadataVerification(source)
+  const parent = election as { upstreamId?: string; metadataURL?: string; metadataHash?: string } | null
+  const hasParent = !!(parent?.upstreamId || parent?.metadataURL || parent?.metadataHash)
   const [blobUrls, setBlobUrls] = useState<Record<string, string>>({})
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
 
   // Object URLs live as long as the result they were made from.
   useEffect(() => {
@@ -38,20 +46,21 @@ export const MetadataVerificationProvider = ({ children }: PropsWithChildren) =>
   }, [data])
 
   const srcFor = useCallback(
-    (url?: string) => resolveMediaSrc(url, { hasParent, data, blobUrls }),
-    [hasParent, data, blobUrls]
+    (url?: string) => resolveMediaSrc(url, { enabled, mounted, hasParent, data, blobUrls }),
+    [enabled, mounted, hasParent, data, blobUrls]
   )
 
   const value = useMemo<MetadataVerificationContextValue>(
     () => ({
       enabled,
+      source,
       pending: enabled && isPending,
       failed: isError,
       data,
       gate: voteGate({ enabled, pending: enabled && isPending, failed: isError, data }),
       srcFor,
     }),
-    [enabled, isPending, isError, data, srcFor]
+    [enabled, source, isPending, isError, data, srcFor]
   )
 
   return <MetadataVerificationContext.Provider value={value}>{children}</MetadataVerificationContext.Provider>

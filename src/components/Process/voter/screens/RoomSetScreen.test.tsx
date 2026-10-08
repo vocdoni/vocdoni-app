@@ -201,6 +201,7 @@ describe('the open set on one screen (roomSet)', () => {
       const flow = flowWith({ state: chosen })
       const value: MetadataVerificationContextValue = {
         enabled: true,
+        source: 'saas',
         pending: gate === 'pending',
         failed: false,
         gate,

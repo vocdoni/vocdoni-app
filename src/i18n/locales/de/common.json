@@ -1614,7 +1614,6 @@
         "choice_value": "Wert von Option {{number}}",
         "choices": "Anzahl der Optionen",
         "header": "Titelbild",
-        "organization": "Organisation",
         "process_description": "Beschreibung der Abstimmung",
         "process_title": "Titel der Abstimmung",
         "question_description": "Beschreibung der Frage",
@@ -1623,6 +1622,7 @@
         "stream": "Video"
       },
       "footnote": "In deinem Browser geprüft: Der Hash des Inhalts wird berechnet und mit der Vochain verglichen.",
+      "footnote_saas": "In deinem Browser mit den Inhalts-Hashes geprüft, mit denen diese Abstimmung veröffentlicht wurde.",
       "images": "Bilder",
       "item": {
         "mismatch": "Stimmt nicht überein",

@@ -1681,7 +1681,6 @@
         "choice_value": "Valor de l'opció {{number}}",
         "choices": "Nombre d'opcions",
         "header": "Imatge de capçalera",
-        "organization": "Organització",
         "process_description": "Descripció de la votació",
         "process_title": "Títol de la votació",
         "question_description": "Descripció de la pregunta",
@@ -1690,6 +1689,7 @@
         "stream": "Vídeo"
       },
       "footnote": "Comprovat al teu navegador calculant el hash del contingut i comparant-lo amb la Vochain.",
+      "footnote_saas": "Comprovat al teu navegador amb els hashes de contingut amb què es va publicar aquesta votació.",
       "images": "Imatges",
       "item": {
         "mismatch": "No coincideix",

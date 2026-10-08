@@ -90,7 +90,6 @@ const useFieldLabel = () => {
       }),
       header: t('process.verification.field.header', { defaultValue: 'Header image' }),
       stream: t('process.verification.field.stream', { defaultValue: 'Video' }),
-      organization: t('process.verification.field.organization', { defaultValue: 'Organization' }),
       'question-list': t('process.verification.field.question_list', { defaultValue: 'Question list' }),
     }
     return labels[field]
@@ -132,7 +131,7 @@ const Row = ({
 
 /**
  * Small indicator of the browser-side check of the ballot content against the hashes
- * committed on the Vochain, with the per-document and per-media detail in a popover.
+ * committed on chain, with the per-document and per-media detail in a popover.
  * Renders nothing for a process with no published question.
  */
 export const MetadataVerificationIndicator = () => {
@@ -240,9 +239,14 @@ export const MetadataVerificationIndicator = () => {
                 })}
               </Text>
               <Text fontSize='xs' color='texts.subtle'>
-                {t('process.verification.footnote', {
-                  defaultValue: 'Checked in your browser by hashing the content and comparing it with the Vochain.',
-                })}
+                {/* The voter's check trusts the hashes the API serves; only the organizer's check reads the chain. */}
+                {verification.source === 'saas'
+                  ? t('process.verification.footnote_saas', {
+                      defaultValue: 'Checked in your browser against the content hashes this vote was published with.',
+                    })
+                  : t('process.verification.footnote', {
+                      defaultValue: 'Checked in your browser by hashing the content and comparing it with the Vochain.',
+                    })}
               </Text>
             </Popover.Body>
           </Popover.Content>

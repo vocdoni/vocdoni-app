@@ -1614,7 +1614,6 @@
         "choice_value": "{{number}}. aukeraren balioa",
         "choices": "Aukera kopurua",
         "header": "Goiburuko irudia",
-        "organization": "Erakundea",
         "process_description": "Bozketaren deskribapena",
         "process_title": "Bozketaren izenburua",
         "question_description": "Galderaren deskribapena",
@@ -1623,6 +1622,7 @@
         "stream": "Bideoa"
       },
       "footnote": "Zure nabigatzailean egiaztatua, edukiaren hasha kalkulatuz eta Vochain-ekin alderatuz.",
+      "footnote_saas": "Zure nabigatzailean egiaztatua, bozketa hau argitaratzeko erabilitako edukiaren hashekin.",
       "images": "Irudiak",
       "item": {
         "mismatch": "Ez dator bat",
