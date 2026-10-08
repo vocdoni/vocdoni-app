@@ -3,13 +3,16 @@ import { type TFunction } from 'i18next'
 import {
   type AuditedMetadataVersion,
   type DiffSegment,
+  type ElectionChildren,
   type ElectionMetadataAudit,
   type MetadataChange,
   condenseDiff,
+  countMetadataChanges,
   diffWords,
-  getListedQuestionElections,
   hasIntegrityIssues,
   hasMetadataUpdates,
+  hasUnrecordedVersions,
+  hasUnsupportedVersions,
   normalizeHex,
 } from './metadata-audit'
 
@@ -31,7 +34,7 @@ export type CertificateMetadataVersion = {
 export type CertificateMetadataElection = {
   title: string
   summary: string
-  warning?: string
+  warnings?: string[]
   note?: string
   fields?: AuditField[]
   versions: CertificateMetadataVersion[]
@@ -41,7 +44,7 @@ export type CertificateMetadataAudit = {
   intro: string
   summary: string
   integrityWarning?: string
-  questionElectionsWarning?: string
+  linkWarning?: string
   legend?: string
   elections: CertificateMetadataElection[]
 }
@@ -108,9 +111,6 @@ const getChangeLabel = (change: MetadataChange, singleQuestion: boolean, t: TFun
       break
     case 'mediaHash':
       label = t('process_pdf.metadata_audit.field.media_hash', { defaultValue: 'Media file hash' })
-      break
-    case 'questionElections':
-      label = t('process_pdf.metadata_audit.field.question_elections', { defaultValue: 'Question elections' })
       break
     case 'questionTitle':
       label = singleQuestion
@@ -229,6 +229,8 @@ const buildChange = (change: MetadataChange, singleQuestion: boolean, t: TFuncti
 const buildVersion = (
   version: AuditedMetadataVersion,
   index: number,
+  /** Position among the updates that count as changes (see `countMetadataChanges`). */
+  changeNumber: number,
   t: TFunction,
   notAvailableLabel: string
 ): CertificateMetadataVersion => {
@@ -239,7 +241,9 @@ const buildVersion = (
     heading:
       index === 0
         ? t('process_pdf.metadata_audit.version_original', { defaultValue: 'Original version' })
-        : t('process_pdf.metadata_audit.version_change', { defaultValue: 'Change {{number}}', number: index }),
+        : version.changes?.length === 0
+          ? t('process_pdf.metadata_audit.version_unchanged', { defaultValue: 'Update without changes' })
+          : t('process_pdf.metadata_audit.version_change', { defaultValue: 'Change {{number}}', number: changeNumber }),
     fields: [
       {
         label: t('process_pdf.metadata_audit.date', { defaultValue: 'Date' }),
@@ -288,10 +292,11 @@ const buildVersion = (
 
 /**
  * The "Metadata changes" section. It starts with the voting process itself, whose title,
- * description and media live in the metadata of its parent on-chain election; that metadata also
- * lists the process' question elections, which decide the question entries that follow (with any
- * question of the process it does not list appended, and the mismatch flagged). Each entry lists
- * the metadata versions of its election with their integrity check and the differences against the
+ * description and media live in the metadata of its parent on-chain election (a metadata-only
+ * election). The question entries that follow are the parent's children as linked on chain, with
+ * any question of the process that is not among them appended; a question that is not a child, a
+ * child that is not a question, or a child declaring another parent is flagged. Each entry lists the
+ * metadata versions of its election with their integrity check and the differences against the
  * previous version. A process published without a parent election has no process-level history on
  * chain, which its entry says. `audits` is undefined when the history was not read at all.
  */
@@ -299,44 +304,126 @@ export const buildMetadataAuditSection = ({
   process,
   questions,
   audits,
+  children,
   t,
   notAvailableLabel,
 }: {
   process: AuditedQuestion
   questions: AuditedQuestion[]
   audits?: ElectionMetadataAudit[] | null
+  children?: ElectionChildren | null
   t: TFunction
   notAvailableLabel: string
 }): CertificateMetadataAudit => {
   const auditsById = new Map((audits ?? []).map((audit) => [normalizeHex(audit.electionId), audit]))
   const processId = normalizeHex(process.upstreamId)
   const processAudit = processId ? auditsById.get(processId) : undefined
-  const listed = processAudit?.available ? getListedQuestionElections(processAudit) : null
+  const linked = processId && children?.available ? children.children : null
+  const childIds = linked?.map((child) => child.electionId) ?? []
   const questionIds = questions.map((question) => normalizeHex(question.upstreamId))
-  const questionsById = new Map(
-    questions.map((question, index) => [questionIds[index], { question, index }] as const).filter(([id]) => id)
-  )
-  // The parent's list must name exactly the process' questions, in the same order.
-  const listMismatch =
-    listed !== null && (listed.length !== questionIds.length || listed.some((id, index) => id !== questionIds[index]))
-  const electionIds = [...new Set([...(listed ?? []), ...questionIds])].filter((id) => id && id !== processId)
+  // Legacy multi-question elections give all their questions one shared election.
+  const questionsById = new Map<string, { question: AuditedQuestion; index: number }[]>()
+  questions.forEach((question, index) => {
+    const id = questionIds[index]
+    if (id) questionsById.set(id, [...(questionsById.get(id) ?? []), { question, index }])
+  })
+  const electionIds = [...new Set([...childIds, ...questionIds])].filter((id) => id && id !== processId)
+
+  // The chain links every question election to its parent; the links must match the questions.
+  const linkWarnings: string[] = []
+  if (processId && !linked) {
+    linkWarnings.push(
+      t('process_pdf.metadata_audit.children_unavailable', {
+        defaultValue: 'The elections linked on chain to the voting process could not be read.',
+      })
+    )
+  }
+  if (linked) {
+    questions.forEach((_, index) => {
+      if (!childIds.includes(questionIds[index])) {
+        linkWarnings.push(
+          t('process_pdf.metadata_audit.question_not_child', {
+            defaultValue: 'Question {{number}} is not linked on chain to the voting process.',
+            number: index + 1,
+          })
+        )
+      }
+    })
+    for (const child of linked) {
+      if (child.parentElectionId !== processId) {
+        linkWarnings.push(
+          t('process_pdf.metadata_audit.child_parent_mismatch', {
+            defaultValue:
+              'Election {{id}} is listed among the elections of the voting process but declares another parent: {{parent}}.',
+            id: child.electionId,
+            parent: child.parentElectionId || notAvailableLabel,
+          })
+        )
+      }
+      if (!questionsById.has(child.electionId)) {
+        linkWarnings.push(
+          t('process_pdf.metadata_audit.child_not_question', {
+            defaultValue: 'Election {{id}} is linked on chain to the voting process but is not one of its questions.',
+            id: child.electionId,
+          })
+        )
+      }
+    }
+  }
+  const linksMismatch = linked !== null && linkWarnings.length > 0
 
   // Only elections that exist on chain have a history to read; a missing parent is reported apart.
   const recorded = [processId, ...electionIds].filter(Boolean).map((id) => auditsById.get(id))
   const readable = recorded.filter((audit): audit is ElectionMetadataAudit => !!audit?.available)
   const anyUnreadable = readable.length < recorded.length
   const anyUpdates = readable.some(hasMetadataUpdates)
+  const anyUnverified = readable.some(hasIntegrityIssues)
+  const anyUnrecorded = readable.some(hasUnrecordedVersions)
+  const anyUnsupported = readable.some(hasUnsupportedVersions)
+  // Image hashes are listed in the documents: one not verified against a recorded hash cannot vouch for them.
+  const anyUnverifiedImages = readable.some((audit) =>
+    audit.versions.some((version) => version.integrity !== 'verified')
+  )
+  const anyDiff = readable.some((audit) => audit.versions.some((version) => !!version.changes?.length))
   const buildVersions = (audit?: ElectionMetadataAudit) =>
     audit?.available
-      ? audit.versions.map((version, versionIndex) => buildVersion(version, versionIndex, t, notAvailableLabel))
+      ? audit.versions.map((version, versionIndex) =>
+          buildVersion(
+            version,
+            versionIndex,
+            countMetadataChanges({ ...audit, versions: audit.versions.slice(0, versionIndex + 1) }),
+            t,
+            notAvailableLabel
+          )
+        )
       : []
-  const getHistorySummary = (audit: ElectionMetadataAudit) =>
-    hasMetadataUpdates(audit)
-      ? t('process_pdf.metadata_audit.question_changed', {
-          defaultValue: 'Changes after creation: {{changes}}.',
-          changes: audit.versions.length - 1,
-        })
-      : t('process_pdf.metadata_audit.question_unchanged', { defaultValue: 'Unchanged since creation.' })
+  const getHistorySummary = (audit: ElectionMetadataAudit) => {
+    const changes = countMetadataChanges(audit)
+    if (changes) {
+      return t('process_pdf.metadata_audit.question_changed', {
+        defaultValue: 'Changes after creation: {{changes}}.',
+        changes,
+      })
+    }
+    // No update was recorded, but a document that fails or lacks its hash cannot vouch for its content.
+    if (hasIntegrityIssues(audit)) {
+      return t('process_pdf.metadata_audit.question_unverified', {
+        defaultValue: 'Could not be verified against its recorded hash, so it cannot be confirmed as unchanged.',
+      })
+    }
+    if (hasUnrecordedVersions(audit)) {
+      return t('process_pdf.metadata_audit.question_unchanged_unrecorded', {
+        defaultValue: 'No changes recorded since creation, but there is no hash to verify its content against.',
+      })
+    }
+    if (hasUnsupportedVersions(audit)) {
+      return t('process_pdf.metadata_audit.question_unchanged_unsupported', {
+        defaultValue:
+          'No changes recorded since creation, but its document is stored at an address this report does not read, so its content was not checked.',
+      })
+    }
+    return t('process_pdf.metadata_audit.question_unchanged', { defaultValue: 'Unchanged since creation.' })
+  }
 
   let summary: string
   if (!readable.length) {
@@ -348,10 +435,25 @@ export const buildMetadataAuditSection = ({
       defaultValue:
         'The information shown to voters was changed after the voting process was created. Each change is listed below with its date, its blockchain transaction and the exact differences, so that its scope can be assessed.',
     })
+  } else if (anyUnverified) {
+    summary = t('process_pdf.metadata_audit.summary_unverified', {
+      defaultValue:
+        'Some of the information shown to voters could not be verified against the hash recorded on chain, so it cannot be confirmed as unchanged. See the details below.',
+    })
   } else if (anyUnreadable) {
     summary = t('process_pdf.metadata_audit.summary_unchanged_partial', {
       defaultValue:
         'No changes were made to the information shown to voters wherever its history could be read. The rest of the history could not be read.',
+    })
+  } else if (anyUnrecorded) {
+    summary = t('process_pdf.metadata_audit.summary_unchanged_unrecorded', {
+      defaultValue:
+        'No changes to the information shown to voters were recorded on chain after the voting process was created, but part of it has no hash to verify its content against.',
+    })
+  } else if (anyUnsupported) {
+    summary = t('process_pdf.metadata_audit.summary_unchanged_unsupported', {
+      defaultValue:
+        'No changes to the information shown to voters were recorded on chain after the voting process was created, but part of it is stored at an address this report does not read, so its content was not checked.',
     })
   } else if (!processId) {
     summary = t('process_pdf.metadata_audit.summary_unchanged_questions', {
@@ -363,13 +465,6 @@ export const buildMetadataAuditSection = ({
       defaultValue: 'No changes were made to the information shown to voters after the voting process was created.',
     })
   }
-
-  const questionElectionsWarning = listMismatch
-    ? t('process_pdf.metadata_audit.question_elections_mismatch', {
-        defaultValue:
-          'The question elections the voting process lists on chain do not match its questions. Check which of the questions below belong to it.',
-      })
-    : undefined
 
   const processEntry: CertificateMetadataElection = {
     title: t('process_pdf.metadata_audit.process_heading', {
@@ -386,38 +481,68 @@ export const buildMetadataAuditSection = ({
             defaultValue: 'The change history of the voting process could not be read.',
           })
         : getHistorySummary(processAudit),
-    warning: questionElectionsWarning,
-    note: t('process_pdf.metadata_audit.media_note', {
-      defaultValue:
-        'The header image and option images are covered by the hash of their content, so any change to them is reported. The video and any images embedded in descriptions are covered only by their URL, as part of the text: changes to their content are outside this guarantee, and only changes to their URL are tracked.',
-    }),
-    fields: processId
-      ? [
-          {
-            label: t('process_pdf.metadata_audit.question_elections_listed', {
-              defaultValue: 'Question elections listed on chain',
+    warnings: linkWarnings.length ? linkWarnings : undefined,
+    note: anyUnverifiedImages
+      ? t('process_pdf.metadata_audit.media_note_partial', {
+          defaultValue:
+            'The header image and option images are covered by the hash of their content only where their document matches a recorded hash. Elsewhere, as for the video and any images embedded in descriptions, a change to their content may go unreported.',
+        })
+      : t('process_pdf.metadata_audit.media_note', {
+          defaultValue:
+            'The header image and option images are covered by the hash of their content, so any change to them is reported. The video and any images embedded in descriptions are covered only by their URL, as part of the text: changes to their content are outside this guarantee, and only changes to their URL are tracked.',
+        }),
+    // One row per election, so a long list flows across pages and a full-length id stacks under its label.
+    fields: !processId
+      ? undefined
+      : childIds.length
+        ? childIds.map((id, index) => ({
+            label: t('process_pdf.metadata_audit.children_listed_n', {
+              defaultValue: 'Election {{number}} linked on chain',
+              number: index + 1,
             }),
-            value: listed?.length ? listed.map((id, index) => `${index + 1}. ${id}`).join('\n') : notAvailableLabel,
-          },
-        ]
-      : undefined,
+            value: id,
+          }))
+        : [
+            {
+              label: t('process_pdf.metadata_audit.children_listed', {
+                defaultValue: 'Question elections linked on chain',
+              }),
+              value: notAvailableLabel,
+            },
+          ],
     versions: buildVersions(processAudit),
   }
 
   const questionEntries = electionIds.map((id): CertificateMetadataElection => {
     const audit = auditsById.get(id)
     const match = questionsById.get(id)
+    // Questions sharing one election are listed as rows, which flow across pages, not in the heading.
+    const shared = match && match.length > 1
     return {
-      title: match
-        ? t('process_pdf.metadata_audit.question_heading', {
-            defaultValue: 'Question {{number}}: {{title}}',
-            number: match.index + 1,
-            title: match.question.title || notAvailableLabel,
+      title: shared
+        ? t('process_pdf.metadata_audit.shared_election_heading', {
+            defaultValue: 'Questions {{numbers}}: one shared election',
+            numbers: match.map(({ index }) => index + 1).join(', '),
           })
-        : t('process_pdf.metadata_audit.unlisted_question', {
-            defaultValue: 'Election {{id}}, not a question of this voting process',
-            id,
-          }),
+        : match
+          ? t('process_pdf.metadata_audit.question_heading', {
+              defaultValue: 'Question {{number}}: {{title}}',
+              number: match[0].index + 1,
+              title: match[0].question.title || notAvailableLabel,
+            })
+          : t('process_pdf.metadata_audit.unlisted_question', {
+              defaultValue: 'Election {{id}}, not a question of this voting process',
+              id,
+            }),
+      fields: shared
+        ? match.map(({ question, index }) => ({
+            label: t('process_pdf.metadata_audit.field.question_n_title', {
+              defaultValue: 'Question {{question}}',
+              question: index + 1,
+            }),
+            value: question.title || notAvailableLabel,
+          }))
+        : undefined,
       summary: !audit?.available
         ? t('process_pdf.metadata_audit.history_unavailable', {
             defaultValue: 'The change history of this question could not be read.',
@@ -428,18 +553,30 @@ export const buildMetadataAuditSection = ({
   })
 
   return {
-    intro: t('process_pdf.metadata_audit.intro', {
-      defaultValue:
-        'Voters were shown a title, a description, media and the text of every question and option. The blockchain records the SHA-256 hash of the exact documents that contain this information when the voting process and each of its questions are published, and a new hash every time one of those documents is changed. This section lists every recorded version, checks each document against its hash, and shows what changed from one version to the next.',
-    }),
+    intro: anyUnrecorded
+      ? t('process_pdf.metadata_audit.intro_unrecorded', {
+          defaultValue:
+            'Voters were shown a title, a description, media and the text of every question and option. The blockchain records every version of the documents that contain this information, with the SHA-256 hash of their exact content where one was recorded: some versions of this voting process have no hash that can be checked. This section lists every recorded version, checks each document against its hash where possible, and shows what changed from one version to the next.',
+        })
+      : t('process_pdf.metadata_audit.intro', {
+          defaultValue:
+            'Voters were shown a title, a description, media and the text of every question and option. The blockchain records the SHA-256 hash of the exact documents that contain this information when the voting process and each of its questions are published, and a new hash every time one of those documents is changed. This section lists every recorded version, checks each document against its hash, and shows what changed from one version to the next.',
+        }),
     summary,
-    integrityWarning: readable.some(hasIntegrityIssues)
-      ? t('process_pdf.metadata_audit.integrity_warning', {
-          defaultValue: 'Some versions could not be verified against their recorded hash. See the details below.',
+    // With no update, the summary already says the content could not be verified.
+    integrityWarning:
+      anyUnverified && anyUpdates
+        ? t('process_pdf.metadata_audit.integrity_warning', {
+            defaultValue: 'Some versions could not be verified against their recorded hash. See the details below.',
+          })
+        : undefined,
+    linkWarning: linksMismatch
+      ? t('process_pdf.metadata_audit.links_mismatch', {
+          defaultValue:
+            'The elections linked on chain to the voting process do not match its questions. See the voting process details below.',
         })
       : undefined,
-    questionElectionsWarning,
-    legend: anyUpdates
+    legend: anyDiff
       ? t('process_pdf.metadata_audit.legend', {
           defaultValue: 'Removed text is shown struck through in red, and added text underlined in green.',
         })

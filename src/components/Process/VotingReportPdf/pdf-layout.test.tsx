@@ -23,16 +23,32 @@ type ReportSize = {
   choiceName?: string
   weighted?: boolean
   metadataAudits?: ElectionMetadataAudit[]
+  /** Elections linked on chain to the process' parent, none of them one of its questions. */
+  linkedChildren?: number
+  /** Every question on one election, as in legacy multi-question elections. */
+  sharedElection?: boolean
 }
 
 // On-chain election ids are hex, which the audit relies on to match elections and questions.
 const questionElectionId = (questionIndex: number) => (questionIndex + 1).toString(16).padStart(40, '0')
 
-const buildReportData = ({ questions, choices, title, choiceName, weighted, metadataAudits }: ReportSize) => {
+const PARENT_ELECTION_ID = 'ff'.repeat(32)
+const childElectionId = (childIndex: number) => (childIndex + 1).toString(16).padStart(64, 'c')
+
+const buildReportData = ({
+  questions,
+  choices,
+  title,
+  choiceName,
+  weighted,
+  metadataAudits,
+  linkedChildren,
+  sharedElection,
+}: ReportSize) => {
   const processQuestions = Array.from({ length: questions }, (_, questionIndex) =>
     createQuestion({
       id: `question-${questionIndex + 1}`,
-      upstreamId: questionElectionId(questionIndex),
+      upstreamId: questionElectionId(sharedElection ? 0 : questionIndex),
       title: { default: title ?? `Question ${questionIndex + 1}` },
       choices: Array.from({ length: choices }, (_, choiceIndex) => ({
         title: { default: `${choiceName ?? 'Option'} ${choiceIndex + 1}` },
@@ -40,7 +56,19 @@ const buildReportData = ({ questions, choices, title, choiceName, weighted, meta
       })),
     })
   )
-  const election = createElection({ questions: processQuestions })
+  const election = {
+    ...createElection({ questions: processQuestions }),
+    ...(linkedChildren ? { upstreamId: PARENT_ELECTION_ID } : {}),
+  }
+  const children = linkedChildren
+    ? {
+        available: true,
+        children: Array.from({ length: linkedChildren }, (_, childIndex) => ({
+          electionId: childElectionId(childIndex),
+          parentElectionId: PARENT_ELECTION_ID,
+        })),
+      }
+    : null
 
   return buildCertificateData({
     election: weighted ? { ...election, census: { ...election.census, weighted: true } } : election,
@@ -54,7 +82,7 @@ const buildReportData = ({ questions, choices, title, choiceName, weighted, meta
     }),
     t: translate,
     now: new Date('2026-01-03T10:00:00Z'),
-    metadataAudits,
+    metadataAudit: metadataAudits || children ? { audits: metadataAudits ?? [], children } : undefined,
   })
 }
 
@@ -73,7 +101,6 @@ const createEditedAudits = (questions: number, edits: number): ElectionMetadataA
       txHash: 'ab'.repeat(32),
       timestamp: new Date('2026-01-01T10:00:00Z'),
       integrity: 'verified' as const,
-      questionElections: null,
       changes:
         versionIndex === 0
           ? null
@@ -144,6 +171,10 @@ describe('voting report PDF layout', () => {
     { questions: 1, choices: 15, choiceName: 'Candidate Josefina Martínez-Rodríguez', weighted: true },
     // The metadata changes section flows across pages when questions were edited many times.
     { questions: 3, choices: 2, metadataAudits: createEditedAudits(3, 4) },
+    // Every linked election and every warning about it flows across pages.
+    { questions: 2, choices: 2, linkedChildren: 40 },
+    // Questions sharing one election are listed in rows that flow, not in the card heading.
+    { questions: 70, choices: 2, sharedElection: true, metadataAudits: createEditedAudits(1, 0) },
   ] satisfies ReportSize[])(
     'fits every block on a page with $questions questions of $choices options',
     async (size) => {
