@@ -38,6 +38,7 @@ export type MetadataChangeField =
   | 'header'
   | 'streamUri'
   | 'mediaHash'
+  | 'headerContent'
   | 'questionElections'
   | 'questionTitle'
   | 'questionDescription'
@@ -238,11 +239,29 @@ export const diffMetadata = (beforeDoc: unknown, afterDoc: unknown): MetadataCha
 
   const beforeHashes = getMediaHashes(before)
   const afterHashes = getMediaHashes(after)
+  // Where each URL still appears in the new version, apart from the hash map itself.
+  const afterText = JSON.stringify(after, (key, value) => (key === 'mediaHashes' ? undefined : value))
   for (const url of [...new Set([...Object.keys(beforeHashes), ...Object.keys(afterHashes)])].sort()) {
     const beforeHash = normalizeHex(beforeHashes[url]) || null
     const afterHash = normalizeHex(afterHashes[url]) || null
-    if (beforeHash !== afterHash)
-      changes.push({ field: 'mediaHash', mediaUrl: url, before: beforeHash, after: afterHash })
+    // A hash that appears only adds coverage. One that goes away with its URL comes with a URL change,
+    // reported as such; one dropped while the URL stays in use lets its content change unnoticed.
+    if (!beforeHash || beforeHash === afterHash) continue
+    if (!afterHash) {
+      if (afterText.includes(JSON.stringify(url))) {
+        changes.push({ field: 'mediaHash', mediaUrl: url, before: beforeHash, after: null })
+      }
+      continue
+    }
+    // Images are covered by the hash of their content, so a header image whose hash changed shows
+    // different content even when its URL stayed the same.
+    const isHeader = url === beforeMedia.header || url === afterMedia.header
+    changes.push({
+      field: isHeader ? 'headerContent' : 'mediaHash',
+      mediaUrl: url,
+      before: beforeHash,
+      after: afterHash,
+    })
   }
 
   // A parent election lists its question elections; the list is fixed at publish time, so any

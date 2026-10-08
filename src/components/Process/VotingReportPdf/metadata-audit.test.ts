@@ -127,12 +127,64 @@ describe('diffMetadata', () => {
     expect(changes).toEqual([
       { field: 'streamUri', before: null, after: 'https://video.example/v' },
       {
-        field: 'mediaHash',
+        field: 'headerContent',
         mediaUrl: 'https://media.example/header.png',
         before: 'aa'.repeat(32),
         after: 'bb'.repeat(32),
       },
     ])
+  })
+
+  it('reports a header image whose content hash changed under the same URL', () => {
+    const changes = diffMetadata(baseMetadata, {
+      ...baseMetadata,
+      meta: { mediaHashes: { 'https://media.example/header.png': 'cc'.repeat(32) } },
+    })
+
+    expect(changes).toEqual([
+      {
+        field: 'headerContent',
+        mediaUrl: 'https://media.example/header.png',
+        before: 'aa'.repeat(32),
+        after: 'cc'.repeat(32),
+      },
+    ])
+  })
+
+  it('does not report a header content change when only the URL and its hash changed', () => {
+    const next = 'https://media.example/header-2.png'
+    const changes = diffMetadata(baseMetadata, {
+      ...baseMetadata,
+      media: { header: next, streamUri: '' },
+      meta: { mediaHashes: { [next]: 'bb'.repeat(32) } },
+    })
+
+    expect(changes.filter((change) => change.field === 'headerContent' || change.field === 'mediaHash')).toEqual([])
+    expect(changes).toContainEqual({ field: 'header', before: 'https://media.example/header.png', after: next })
+  })
+
+  it('does not report a header content change when a hash is added for the same URL', () => {
+    const changes = diffMetadata({ ...baseMetadata, meta: {} }, baseMetadata)
+
+    expect(changes.filter((change) => change.field === 'headerContent' || change.field === 'mediaHash')).toEqual([])
+  })
+
+  it('reports a header image hash dropped while the image stays in use', () => {
+    const changes = diffMetadata(baseMetadata, { ...baseMetadata, meta: {} })
+
+    expect(changes).toEqual([
+      { field: 'mediaHash', mediaUrl: 'https://media.example/header.png', before: 'aa'.repeat(32), after: null },
+    ])
+  })
+
+  it('reports the hash of other media files apart from the header image', () => {
+    const extra = 'https://media.example/logo.png'
+    const changes = diffMetadata(
+      { ...baseMetadata, meta: { mediaHashes: { ...baseMetadata.meta.mediaHashes, [extra]: 'dd'.repeat(32) } } },
+      { ...baseMetadata, meta: { mediaHashes: { ...baseMetadata.meta.mediaHashes, [extra]: 'ee'.repeat(32) } } }
+    )
+
+    expect(changes).toEqual([{ field: 'mediaHash', mediaUrl: extra, before: 'dd'.repeat(32), after: 'ee'.repeat(32) }])
   })
 
   it('reports question and choice text changes, including added choices', () => {
