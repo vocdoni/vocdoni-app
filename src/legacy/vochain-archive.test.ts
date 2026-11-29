@@ -101,6 +101,17 @@ describe('fetchLegacyElection', () => {
     expect((await fetchLegacyElection(gateway, rawElection.electionId)).status).toBe('ONGOING')
   })
 
+  it('passes an AbortSignal timeout to gateway fetch requests', async () => {
+    const fetchSpy = mockFetchJson(rawElection)
+
+    await fetchLegacyElection(gateway, rawElection.electionId)
+
+    expect(fetchSpy).toHaveBeenCalledWith(
+      `${gateway}/elections/${rawElection.electionId}`,
+      expect.objectContaining({ signal: expect.any(AbortSignal) })
+    )
+  })
+
   it('throws VochainNotFoundError on gateway 404s and non-legacy ids', async () => {
     mockFetchJson({ error: 'not found' }, 404)
 
