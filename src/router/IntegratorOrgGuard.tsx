@@ -5,6 +5,7 @@ import { Navigate, Outlet } from 'react-router'
 import { useAuth } from '~components/Auth/useAuth'
 import { DashboardContents } from '~components/Dashboard/Contents'
 import { LocalStorageKeys } from '~components/Auth/useAuthProvider'
+import { OrganizationsUnavailablePage } from '~components/Organization/OrganizationsUnavailable'
 import { useProfile } from '~src/queries/account'
 import NotIntegratorNotice from '~components/Integrator/NotIntegratorNotice'
 import { useProvisionIntegratorOrganization } from '~src/queries/integrators'
@@ -24,14 +25,20 @@ import { Routes } from './routes'
  */
 const IntegratorOrgGuard = () => {
   const { isAuthenticated, isAuthLoading, refreshAddresses } = useAuth()
-  const { data: profile, isLoading: isProfileLoading } = useProfile()
+  const { data: profile, isLoading: isProfileLoading, isError: isProfileError, refetch: refetchProfile } = useProfile()
   const provision = useProvisionIntegratorOrganization()
 
   const organizations = profile?.organizations ?? []
   const selectedAddress = localStorage.getItem(LocalStorageKeys.SignerAddress) ?? ''
   const selectedIsIntegrator = isSelectedOrganizationIntegrator(profile ?? null, selectedAddress)
   // Only provision once we are sure the profile loaded and the user genuinely has no org.
-  const needsOrg = !isAuthLoading && !isProfileLoading && isAuthenticated && organizations.length === 0
+  const needsOrg =
+    !isAuthLoading &&
+    !isProfileLoading &&
+    !isProfileError &&
+    isAuthenticated &&
+    profile !== undefined &&
+    organizations.length === 0
 
   useEffect(() => {
     if (needsOrg && provision.isIdle) {
@@ -56,6 +63,10 @@ const IntegratorOrgGuard = () => {
     return <Navigate to={Routes.integrators.signIn} replace />
   }
 
+  if (isProfileError) {
+    return <OrganizationsUnavailablePage onRetry={() => refetchProfile()} />
+  }
+
   // The user already has organizations: route based on the selected one.
   if (organizations.length > 0) {
     // Selected org is an integrator: render the app.
@@ -72,7 +83,7 @@ const IntegratorOrgGuard = () => {
       <DashboardContents>
         <Center py='16'>
           <Stack align='center' gap='3'>
-            <Text textStyle='body-sm' color='gray.500'>
+            <Text textStyle='body-sm' color='fg.muted'>
               <Trans i18nKey='integrators.provision_failed'>We couldn't set up your integrator account.</Trans>
             </Text>
             <Button onClick={() => provision.reset()}>

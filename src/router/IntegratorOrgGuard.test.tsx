@@ -1,5 +1,6 @@
 import { ChakraProvider } from '@chakra-ui/react'
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { Route, Routes as RouterRoutes } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { TestMemoryRouter } from '~src/test-utils'
@@ -55,7 +56,10 @@ const renderGuard = () =>
 const mockAuth = (overrides = {}) =>
   ({ isAuthenticated: true, isAuthLoading: false, refreshAddresses: vi.fn(), ...overrides }) as any
 
-const mockProfile = (orgs: Array<{ isIntegrator?: boolean; address?: string }>) =>
+const mockProfile = (
+  orgs: Array<{ isIntegrator?: boolean; address?: string }>,
+  overrides: Record<string, unknown> = {}
+) =>
   ({
     data: {
       organizations: orgs.map((o, i) => ({
@@ -65,6 +69,9 @@ const mockProfile = (orgs: Array<{ isIntegrator?: boolean; address?: string }>) 
       })),
     },
     isLoading: false,
+    isError: false,
+    refetch: vi.fn().mockResolvedValue(undefined),
+    ...overrides,
   }) as any
 
 const mockProvision = (overrides = {}) =>
@@ -162,5 +169,45 @@ describe('IntegratorOrgGuard', () => {
 
     expect(localStorage.getItem('signerAddress')).toBe('0xprovisioned')
     expect(refreshAddresses).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not provision and shows a retry screen when useProfile fails', () => {
+    const mutate = vi.fn()
+    vi.mocked(useAuth).mockReturnValue(mockAuth())
+    vi.mocked(useProfile).mockReturnValue(mockProfile([], { data: undefined, isError: true }))
+    vi.mocked(useProvisionIntegratorOrganization).mockReturnValue(mockProvision({ mutate }))
+
+    renderGuard()
+
+    expect(mutate).not.toHaveBeenCalled()
+    expect(screen.getByText("We couldn't load your organizations")).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /try again/i })).toBeInTheDocument()
+    expect(screen.queryByText('Setting up your integrator account…')).not.toBeInTheDocument()
+  })
+
+  it('refetches the profile when the user clicks retry on the profile error screen', async () => {
+    const refetch = vi.fn().mockResolvedValue(undefined)
+    const mutate = vi.fn()
+    vi.mocked(useAuth).mockReturnValue(mockAuth())
+    vi.mocked(useProfile).mockReturnValue(mockProfile([], { data: undefined, isError: true, refetch }))
+    vi.mocked(useProvisionIntegratorOrganization).mockReturnValue(mockProvision({ mutate }))
+
+    renderGuard()
+
+    await userEvent.click(screen.getByRole('button', { name: /try again/i }))
+
+    expect(refetch).toHaveBeenCalledTimes(1)
+    expect(mutate).not.toHaveBeenCalled()
+  })
+
+  it('does not provision when profile data is undefined', () => {
+    const mutate = vi.fn()
+    vi.mocked(useAuth).mockReturnValue(mockAuth())
+    vi.mocked(useProfile).mockReturnValue(mockProfile([], { data: undefined }))
+    vi.mocked(useProvisionIntegratorOrganization).mockReturnValue(mockProvision({ mutate }))
+
+    renderGuard()
+
+    expect(mutate).not.toHaveBeenCalled()
   })
 })
