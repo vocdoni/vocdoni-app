@@ -1,11 +1,14 @@
 import type { Organization, VotingProcessResponse } from '@vocdoni/api-types'
 import { ElectionProvider, OrganizationProvider } from '@vocdoni/react-components'
+import { lazy, Suspense } from 'react'
 import LegalNotice, { StaticLegalNotice } from '~components/Layout/LegalNotice'
-import ArchiveProcessView from '~components/Process/Archive/View'
 import { ProcessSummary as ProcessSummaryComponent } from '~components/Process/Summary'
+import { PageLoader } from '~components/ui/Loader'
 import { PrefetchedStaleTime } from '~constants'
 import { useLocalizedText } from '~src/legacy/use-localized-text'
 import type { LegacyElection, LegacyOrganization } from '~src/legacy/vochain-archive'
+
+const ArchiveProcessView = lazy(() => import('~components/Process/Archive/View'))
 
 type PublicProcessSummaryViewProps = {
   id: string
@@ -37,7 +40,9 @@ const PublicProcessSummaryView = ({
 
     return (
       <>
-        <ArchiveProcessView election={legacyElection} />
+        <Suspense fallback={<PageLoader />}>
+          <ArchiveProcessView election={legacyElection} />
+        </Suspense>
         <StaticLegalNotice orgName={orgName} />
       </>
     )

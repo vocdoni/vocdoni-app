@@ -6,7 +6,18 @@ import ts from 'typescript'
 // Libraries only some screens use must be reached through lazy() or import() instead.
 const ROOT = path.resolve(__dirname, '../..')
 const SPA_ENTRY = path.join(ROOT, 'src/pages/@lang/@catchAll/+Page.tsx')
-const LAZY_ONLY = [/^lexical$/, /^@lexical\//, /^prismjs/, /^react-player/, /^@calcom\//, /^@stripe\//, /^gsap/]
+const PUBLIC_PROCESS_ENTRY = path.join(ROOT, 'src/pages/shared/PublicProcessPage.tsx')
+const LAZY_ONLY = [
+  /^lexical$/,
+  /^@lexical\//,
+  /^prismjs/,
+  /^react-player/,
+  /^@calcom\//,
+  /^@stripe\//,
+  /^gsap/,
+  /^crisp-sdk-web/,
+]
+const PUBLIC_PROCESS_LAZY_ONLY = [...LAZY_ONLY, /^xlsx/, /^@react-pdf\/renderer/]
 
 // Packages removed with the wallet-based sign-in stack; they must never re-enter the bundle.
 const NEVER_IN_BUNDLE = [/^wagmi/, /^@wagmi\//, /^viem/, /^@vocdoni\/rainbowkit-wallets/]
@@ -35,7 +46,7 @@ const staticImports = (file: string) => {
   })
 }
 
-const findLazyOnlyImports = (entry: string) => {
+const findLazyOnlyImports = (entry: string, lazyOnly: RegExp[] = LAZY_ONLY) => {
   const parent = new Map<string, string | null>([[entry, null]])
   const queue = [entry]
   const offenders: string[] = []
@@ -48,7 +59,7 @@ const findLazyOnlyImports = (entry: string) => {
     for (const specifier of staticImports(file)) {
       const isPackage = !specifier.startsWith('.') && !specifier.startsWith('~')
       if (isPackage) {
-        if (LAZY_ONLY.some((pattern) => pattern.test(specifier)))
+        if (lazyOnly.some((pattern) => pattern.test(specifier)))
           offenders.push(`${specifier} via ${chain(file).join(' -> ')}`)
         if (NEVER_IN_BUNDLE.some((pattern) => pattern.test(specifier)))
           removedOffenders.push(`${specifier} via ${chain(file).join(' -> ')}`)
@@ -80,5 +91,21 @@ describe('SPA entry static imports', () => {
     expect(offenders).toEqual([])
     // Wallet packages (wagmi, viem, rainbowkit-wallets) must not enter the bundle.
     expect(removedOffenders).toEqual([])
+  })
+})
+
+describe('PublicProcessPage static imports', () => {
+  it('reaches no heavy library that the voter page does not need upfront', () => {
+    const { offenders, visited } = findLazyOnlyImports(PUBLIC_PROCESS_ENTRY, PUBLIC_PROCESS_LAZY_ONLY)
+
+    expect(visited).toEqual(
+      expect.arrayContaining([
+        'src/AppProviders.tsx',
+        'src/elements/PublicLayout.tsx',
+        'src/elements/processes/PublicPage.tsx',
+        'src/components/Process/voter/VoterPage.tsx',
+      ])
+    )
+    expect(offenders).toEqual([])
   })
 })
