@@ -462,7 +462,7 @@ const GroupMembersTable = ({ groupId, group }: { groupId: string; group: Group }
 }
 
 const ViewMembersDrawer = ({ group, isOpen, onClose, onEditDrawerOpen, openDeleteModal }: ViewMembersDrawerProps) => {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const navigateToVote = useNavigateToVote()
   const { displayTitle } = useGroupDisplay(group)
 
@@ -474,7 +474,7 @@ const ViewMembersDrawer = ({ group, isOpen, onClose, onEditDrawerOpen, openDelet
       title={displayTitle}
       description={`${t('group.created_on', {
         defaultValue: 'Created {{date}}',
-        date: new Date(group.createdAt).toLocaleDateString(undefined, {
+        date: new Date(group.createdAt).toLocaleDateString(i18n.language, {
           month: 'short',
           day: 'numeric',
           year: 'numeric',
@@ -616,7 +616,7 @@ const DeleteGroupModal = ({ group, isOpen, onClose }: DeleteGroupModalProps) => 
 }
 
 const GroupCard = ({ group }: GroupCardProps) => {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const navigateToVote = useNavigateToVote()
   const { open: isMembersDrawerOpen, onOpen: onMembersDrawerOpen, onClose: onMembersDrawerClose } = useDisclosure()
   const { open: isEditDrawerOpen, onOpen: onEditDrawerOpen, onClose: onEditDrawerClose } = useDisclosure()
@@ -644,7 +644,7 @@ const GroupCard = ({ group }: GroupCardProps) => {
               <Text color='fg.muted' textStyle='body-sm'>
                 {t('group.created_on', {
                   defaultValue: 'Created {{date}}',
-                  date: new Date(group.createdAt).toLocaleDateString(undefined, {
+                  date: new Date(group.createdAt).toLocaleDateString(i18n.language, {
                     month: 'short',
                     day: 'numeric',
                     year: 'numeric',
