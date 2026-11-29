@@ -166,13 +166,26 @@ const SignUp = ({
       <FormProvider {...methods}>
         <Flex as='form' onSubmit={handleSubmit(onSubmit)} flexDirection='column' gap='6'>
           <Flex flexDirection={'column'} gap='4' mb='4'>
-            <InputBasic formValue='firstName' label={t('signup_firstname')} placeholder='John' required />
-            <InputBasic formValue='lastName' label={t('signup_lastname')} placeholder='Doe' required />
+            <InputBasic
+              formValue='firstName'
+              label={t('signup_firstname')}
+              placeholder='John'
+              autoComplete='given-name'
+              required
+            />
+            <InputBasic
+              formValue='lastName'
+              label={t('signup_lastname')}
+              placeholder='Doe'
+              autoComplete='family-name'
+              required
+            />
 
             <InputBasic
               formValue='email'
               label={t('email')}
               placeholder={'johndoe@example.com'}
+              autoComplete='email'
               required
               validation={{
                 pattern: {
@@ -187,6 +200,7 @@ const SignUp = ({
               label={t('password')}
               placeholder={'• • • • • • • •'}
               type='password'
+              autoComplete='new-password'
               required
               validation={{
                 minLength: {

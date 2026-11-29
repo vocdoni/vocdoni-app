@@ -76,6 +76,7 @@ const PasswordResetForm: React.FC<PasswordResetFormProps> = ({ code, email, sign
           label={t('email')}
           placeholder={t('email_placeholder', { defaultValue: 'your@email.com' })}
           type='email'
+          autoComplete='email'
           required
           disabled={!!email}
         />
@@ -84,6 +85,7 @@ const PasswordResetForm: React.FC<PasswordResetFormProps> = ({ code, email, sign
           label={t('verification_code', { defaultValue: 'Verification Code' })}
           placeholder={t('verification_code_placeholder', { defaultValue: 'Enter the verification code' })}
           type='text'
+          autoComplete='one-time-code'
           required
           disabled={!!code}
         />
@@ -91,12 +93,14 @@ const PasswordResetForm: React.FC<PasswordResetFormProps> = ({ code, email, sign
           formValue='newPassword'
           label={t('new_password', { defaultValue: 'New Password' })}
           placeholder={t('new_password_placeholder', { defaultValue: 'Enter your new password' })}
+          autoComplete='new-password'
           required
         />
         <InputPassword
           formValue='confirmPassword'
           label={t('confirm_password', { defaultValue: 'Confirm Password' })}
           placeholder={t('confirm_password_placeholder', { defaultValue: 'Confirm your new password' })}
+          autoComplete='new-password'
           required
           validation={{
             validate: (value) => value === methods.getValues('newPassword') || t('passwords_do_not_match'),

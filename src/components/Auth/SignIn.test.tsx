@@ -1,11 +1,14 @@
+import userEvent from '@testing-library/user-event'
 import i18n from 'i18next'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import LayoutAuth from '~elements/LayoutAuth'
-import { act, createTestMemoryRouter, render, screen, TestRouterProvider } from '~src/test-utils'
+import { act, createTestMemoryRouter, render, screen, TestRouterProvider, waitFor } from '~src/test-utils'
 import SignIn from './SignIn'
 
+const loginMock = vi.fn()
+
 vi.mock('~components/Auth/useAuth', () => ({
-  useAuth: () => ({ login: { mutateAsync: vi.fn(), reset: vi.fn() } }),
+  useAuth: () => ({ login: { mutateAsync: loginMock, reset: vi.fn() } }),
 }))
 
 vi.mock('~components/AnalyticsProvider', () => ({
@@ -28,6 +31,7 @@ const switchLanguage = (language: string) =>
   })
 
 beforeEach(() => {
+  loginMock.mockReset()
   i18n.addResources('en', 'common', { signin_title: 'Welcome' })
   i18n.addResources('es', 'common', { signin_title: 'Bienvenido' })
 })
@@ -54,5 +58,31 @@ describe('SignIn', () => {
     expect(screen.getByRole('link', { name: 'forgot_password_title' })).toHaveStyle({
       minHeight: 'var(--chakra-sizes-6)',
     })
+  })
+
+  it('sets password-manager autocomplete attributes on email and password fields', () => {
+    renderSignIn()
+
+    expect(document.querySelector<HTMLInputElement>('input[name="email"]')).toHaveAttribute('autocomplete', 'email')
+    expect(document.querySelector<HTMLInputElement>('input[name="password"]')).toHaveAttribute(
+      'autocomplete',
+      'current-password'
+    )
+  })
+
+  it('shows an inline error alert on failed sign-in and clears it when editing the form', async () => {
+    loginMock.mockRejectedValueOnce(new Error('Invalid credentials'))
+    const user = userEvent.setup()
+    renderSignIn()
+
+    await user.type(document.querySelector<HTMLInputElement>('input[name="email"]')!, 'user@example.com')
+    await user.type(document.querySelector<HTMLInputElement>('input[name="password"]')!, 'wrong-password')
+    await user.click(screen.getByRole('button', { name: 'signin' }))
+
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent('Invalid credentials')
+
+    await user.type(document.querySelector<HTMLInputElement>('input[name="password"]')!, '1')
+    await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument())
   })
 })

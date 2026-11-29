@@ -1,4 +1,4 @@
-import { Box, Button, Flex, Link, Text } from '@chakra-ui/react'
+import { AlertRoot as Alert, AlertDescription, AlertIndicator, Box, Button, Flex, Link, Text } from '@chakra-ui/react'
 import { useMutation } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
@@ -75,6 +75,7 @@ const SignIn = ({
     login: { mutateAsync: login, reset },
   } = useAuth()
   const [verifyNeeded, setVerifyNeeded] = useState(false)
+  const [loginError, setLoginError] = useState<string | null>(null)
   const { mutateAsync: checkVerificationCodeStatus } = useVerificationCodeStatus()
   const { mutateAsync: resendVerificationCode } = useResendVerificationCode()
 
@@ -89,7 +90,15 @@ const SignIn = ({
     reset()
   }, [])
 
+  useEffect(() => {
+    const subscription = watch(() => {
+      setLoginError((prev) => (prev ? null : prev))
+    })
+    return () => subscription.unsubscribe()
+  }, [watch])
+
   const onSubmit = async (data: FormData) => {
+    setLoginError(null)
     await login(data)
       .then(() => {
         trackEvent({ name: AnalyticsEvents.UserLoggedIn, props: { method: 'password' } })
@@ -115,22 +124,10 @@ const SignIn = ({
               closable: true,
             })
           } catch (error) {
-            toast({
-              title: t('error.title', { defaultValue: 'Error' }),
-              description: getApiErrorMessage(error),
-              type: 'error',
-              duration: 5000,
-              closable: true,
-            })
+            setLoginError(getApiErrorMessage(error))
           }
         } else {
-          toast({
-            title: t('error.title', { defaultValue: 'Error' }),
-            description: getApiErrorMessage(e),
-            type: 'error',
-            duration: 5000,
-            isClosable: true,
-          })
+          setLoginError(getApiErrorMessage(e))
         }
       })
   }
@@ -149,12 +146,14 @@ const SignIn = ({
               label={t('email')}
               placeholder={t('email_placeholder', { defaultValue: 'your@email.com' })}
               type='email'
+              autoComplete='email'
             />
             <Flex flexDir='column' gap='0'>
               <InputPassword
                 formValue='password'
                 label={t('password')}
                 placeholder={t('password_placeholder', { defaultValue: 'Enter your password' })}
+                autoComplete='current-password'
                 required
               />
               {/* minH keeps the lone link a 24px target (WCAG 2.5.8) without growing its text. */}
@@ -170,6 +169,12 @@ const SignIn = ({
                 <NavLink to={recoveryRoute}>{t('forgot_password_title')}</NavLink>
               </Link>
             </Flex>
+            {loginError && (
+              <Alert status='error' role='alert'>
+                <AlertIndicator />
+                <AlertDescription>{loginError}</AlertDescription>
+              </Alert>
+            )}
           </Flex>
           <Button type='submit' w='full' loading={isSubmitting}>
             {t('signin')}

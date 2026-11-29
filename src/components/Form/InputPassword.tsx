@@ -17,6 +17,7 @@ export interface InputPasswordProps {
   label: string
   placeholder?: string
   type?: string
+  autoComplete?: string
   required?: boolean
   validation?: any
   messageError?: string
@@ -26,6 +27,7 @@ const InputPassword = ({
   label,
   placeholder,
   type = 'password',
+  autoComplete,
   required = false,
   validation = {},
 }: InputPasswordProps) => {
@@ -65,6 +67,7 @@ const InputPassword = ({
                 ? t('form.hide_password', { defaultValue: 'Hide password' })
                 : t('form.show_password', { defaultValue: 'Show password' })
             }
+            aria-pressed={show}
             onClick={handleClick}
           >
             <Icon as={show ? HideIcon : ViewIcon} />
@@ -72,7 +75,13 @@ const InputPassword = ({
         }
         endElementProps={{ display: 'flex', alignItems: 'center' }}
       >
-        <Input {...register(formValue, validationRules)} type={inputType} placeholder={placeholder} required={false} />
+        <Input
+          {...register(formValue, validationRules)}
+          type={inputType}
+          placeholder={placeholder}
+          autoComplete={autoComplete}
+          required={false}
+        />
       </InputGroup>
       <FormErrorMessage mt='2'>
         {errorMessage || t('form.error.generic', { defaultValue: 'Error performing the operation' })}
