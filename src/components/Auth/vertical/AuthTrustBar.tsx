@@ -54,6 +54,7 @@ const AuthTrustBar = ({ vertical }: { vertical: TrustBarContent }) => {
             // still downloads eagerly, but a lazy one has no box to intersect the viewport with, so
             // a phone fetches the five tiles it shows, not the whole catalogue.
             loading='lazy'
+            decoding='async'
             display={{
               base: index < VisibleLogos.base ? 'block' : 'none',
               md: index < VisibleLogos.md ? 'block' : 'none',
