@@ -229,6 +229,43 @@ describe('useFormDraftSaver', () => {
     expect(toast).not.toHaveBeenCalled()
   })
 
+  it('does not reset the 30s auto-save interval on re-renders', async () => {
+    vi.useFakeTimers()
+    try {
+      const storeDraftId = vi.fn()
+      const queryClient = createTestQueryClient()
+      const { rerender } = renderHook(
+        ({ isDirty }: { isDirty: boolean }) =>
+          useFormDraftSaver(
+            isDirty,
+            () => form,
+            'draft-1',
+            storeDraftId,
+            () => {}
+          ),
+        {
+          initialProps: { isDirty: false },
+          wrapper: ({ children }) => <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>,
+        }
+      )
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(15_000)
+      })
+      expect(update).not.toHaveBeenCalled()
+
+      // Flipping dirty state and passing fresh inline callbacks must not restart the 30s countdown.
+      rerender({ isDirty: true })
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(15_000)
+      })
+      expect(update).toHaveBeenCalledTimes(1)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   describe('clearPublishedDraftId', () => {
     it('drops the stored id when it points at the published draft', () => {
       persistDraftId(orgAddress, 'draft-1')
