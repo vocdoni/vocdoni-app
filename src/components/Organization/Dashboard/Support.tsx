@@ -84,7 +84,6 @@ const SupportTicketForm = () => {
         description: (e as Error).message,
         type: 'error',
       })
-    } finally {
     }
   }
 

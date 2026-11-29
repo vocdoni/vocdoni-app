@@ -67,6 +67,7 @@ export const paginationComponents: ComponentsPartialDefinition = {
               const page = Number((event.currentTarget as HTMLInputElement).value)
               onSubmitPage(page)
             }}
+            // eslint-disable-next-line jsx-a11y/no-autofocus -- input mounts only after user clicks the ellipsis trigger
             autoFocus
             {...((inputProps || {}) as any)}
           />

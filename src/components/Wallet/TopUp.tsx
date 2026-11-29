@@ -137,8 +137,8 @@ const CheckoutForm = ({ amountCents, onBack, onStart, onDone }: CheckoutFormProp
         // The wallet is credited by a webhook later; this only means the payment was accepted
         onDone(amountCents)
       }
-    } catch (err: any) {
-      setError(err.message)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
       setIsSubmitting(false)
     }
   }

@@ -6,14 +6,22 @@ type RouterAwareLinkProps = Omit<ComponentPropsWithoutRef<'a'>, 'href'> & {
 }
 
 export const RouterAwareLink = forwardRef<HTMLAnchorElement, RouterAwareLinkProps>(function RouterAwareLink(
-  { to, ...props },
+  { to, children, ...props },
   ref
 ) {
   const inRouterContext = useInRouterContext()
 
   if (inRouterContext) {
-    return <ReactRouterLink ref={ref} to={to} {...props} />
+    return (
+      <ReactRouterLink ref={ref} to={to} {...props}>
+        {children}
+      </ReactRouterLink>
+    )
   }
 
-  return <a ref={ref} href={to} {...props} />
+  return (
+    <a ref={ref} href={to} {...props}>
+      {children}
+    </a>
+  )
 })

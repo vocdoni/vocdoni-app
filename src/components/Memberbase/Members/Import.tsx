@@ -144,11 +144,10 @@ export const ImportProgress = () => {
   useEffect(() => {
     if (!data || isComplete || hasFailed) return
 
-    let interval: NodeJS.Timeout
     const current = data.result?.progress ?? 0
     const target = current + PROGRESS_INCREMENT
 
-    interval = setInterval(() => {
+    const interval = setInterval(() => {
       setProgress((prev) => {
         const next = prev + 1
         return next >= target ? target : next

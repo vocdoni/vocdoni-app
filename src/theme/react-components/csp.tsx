@@ -193,6 +193,7 @@ export const cspAuthComponents: ComponentsPartialDefinition = {
                   setDigits(Array.from({ length }, (_, index) => value[index] ?? ''))
                   onCodeChange(valueAsString)
                 }}
+                // eslint-disable-next-line jsx-a11y/no-autofocus -- intentional focus on OTP code entry step
                 autoFocus
               >
                 <PinInputLabel fontWeight='medium'>{title}</PinInputLabel>

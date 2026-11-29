@@ -82,8 +82,7 @@ export const collectTextContent = (node: ReactNode): string[] => {
   if (node === null || typeof node === 'undefined' || typeof node === 'boolean') return []
   if (typeof node === 'string' || typeof node === 'number') return [String(node)]
   if (Array.isArray(node)) return node.flatMap((child) => collectTextContent(child))
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  if (!isValidElement<any>(node)) return []
+  if (!isValidElement<{ children?: ReactNode }>(node)) return []
 
   const props = node.props
 

@@ -137,7 +137,7 @@ const BRANDED = createAppSystem('#1a73e8')
 
 const colorTokenExists = (path: string, sys = system) => sys.tokens.getByName(`colors.${path}`) !== undefined
 
-const isSelectorKey = (key: string) => /[&@:\[\] >~+*=,.]/.test(key)
+const isSelectorKey = (key: string) => /[&@:[\] >~+*=,.]/.test(key)
 
 const conditionKeys = new Set(system.conditions.keys())
 const breakpointKeys = new Set<string>(system.conditions.breakpoints)

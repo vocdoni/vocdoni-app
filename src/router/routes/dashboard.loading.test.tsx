@@ -71,7 +71,7 @@ vi.mock('~components/Process/Dashboard/VoteSummary', () => ({ VoteSummary: () =>
 vi.mock('~elements/dashboard/processes/view', async () => {
   const { useLoaderData } = await import('react-router')
   return {
-    default: () => {
+    default: function MockProcessView() {
       const election = useLoaderData() as { title: string }
       return <div>Process {election.title}</div>
     },

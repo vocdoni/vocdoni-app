@@ -88,7 +88,7 @@ export const AppProviders = ({
   )
 }
 
-const SaasProviders = ({ children }: PropsWithChildren<{}>) => (
+const SaasProviders = ({ children }: PropsWithChildren) => (
   <SdkAuthProvider storageKey={AUTH_STORAGE_KEY}>
     <AuthProvider>
       <SaasAccountProvider>{children}</SaasAccountProvider>

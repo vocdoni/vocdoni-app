@@ -55,8 +55,8 @@ const SelectCustom = ({
   } = useFormContext()
 
   // Function to extract and format error messages
-  const getErrorMessage = (error: any): string => {
-    if (error && typeof error.message === 'string') {
+  const getErrorMessage = (error: unknown): string => {
+    if (error && typeof error === 'object' && 'message' in error && typeof error.message === 'string') {
       return error.message
     }
     return 'An error occurred'
@@ -118,7 +118,7 @@ const SelectCustom = ({
 export const OrganizationTypeSelector = ({ ...props }: Omit<SelectCustomProps, 'options'>) => {
   const { t } = useTranslation()
   const { data = [], isLoading, isError, error } = useOrganizationTypes()
-  const orgTypes: SelectOptionType[] = data.map((type: any) => ({
+  const orgTypes: SelectOptionType[] = data.map((type) => ({
     label: type.name,
     value: type.type,
   }))

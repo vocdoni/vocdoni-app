@@ -25,7 +25,7 @@ vi.mock('~components/Editor', async () => {
   const React = await import('react')
   return {
     // Shows the value it mounted with, like the real (uncontrolled) editor
-    default: ({ defaultValue }: { defaultValue?: string }) => {
+    default: function MockEditor({ defaultValue }: { defaultValue?: string }) {
       const id = React.useRef<number | null>(null)
       const mountedWith = React.useRef(defaultValue ?? '')
       if (id.current === null) id.current = probes.next++

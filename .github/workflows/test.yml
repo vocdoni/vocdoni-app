@@ -91,6 +91,37 @@ jobs:
           CALCOM_EVENT_SLUG: ${{ secrets.CALCOM_EVENT_SLUG }}
           SAAS_URL: https://saas-api-stg.vocdoni.net
 
+  build-main:
+    name: Build (main)
+    runs-on: ubuntu-22.04
+    if: github.event_name == 'pull_request' && github.base_ref == 'main'
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Test
+        run: pnpm test
+
+      - name: Build vocdoni app (main)
+        run: pnpm build
+        env:
+          VOCDONI_ENVIRONMENT: prod
+
   # Renders the app against the snapshot's mock SaaS (no docker, no backend) in two legs. Both fail on counts above
   # their baseline: stress-baseline.json (leaks of stock values) and a11y-baseline.json (axe violations).
   # Both legs serve a production build (--build): the dev server warm-up took most of the 30 minutes.

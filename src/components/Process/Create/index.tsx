@@ -236,13 +236,8 @@ export const useConfirmOnNavigate = ({ isDirty, isSubmitting, onOpen, onClose }:
 
 const useSafeReset = (externalReset?) => {
   const { groupId } = useParams()
-  let contextReset
-
-  try {
-    contextReset = useFormContext().reset
-  } catch (err) {
-    // If useFormContext fails, it means we are not in a FormProvider context so we use the external reset
-  }
+  // useFormContext returns null when rendered outside a FormProvider, in which case we fall back to externalReset
+  const contextReset = useFormContext()?.reset
 
   return useCallback(() => {
     const resetFn = externalReset ?? contextReset

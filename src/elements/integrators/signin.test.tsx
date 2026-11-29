@@ -10,7 +10,7 @@ import IntegratorsSignin from './signin'
 
 // Stands in for the shared sign-in form, which sets the generic title whenever `t` changes.
 vi.mock('~components/Auth/SignIn', () => ({
-  default: () => {
+  default: function MockSignIn() {
     const { t } = useTranslation()
     const { setTitle } = useOutletContext<AuthOutletContextType>()
     useEffect(() => {

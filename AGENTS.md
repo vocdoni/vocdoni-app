@@ -71,7 +71,7 @@ exception) for knowledge that only some tasks need, instead of growing this file
 ## Commands
 
 - `pnpm dev` (or `pnpm start`): dev server. `pnpm build`: client and SSR bundles in `dist/`.
-- `pnpm lint`: TypeScript, Prettier on `src/` and `knip`. `pnpm lint:fix`: Prettier fixes.
+- `pnpm lint`: TypeScript, ESLint, Prettier on `src/` and `e2e/`, and `knip`. `pnpm lint:fix`: Prettier fixes.
 - `pnpm test` (all Vitest tests once), `pnpm test <path>` (targeted), `pnpm test:watch`, `pnpm test:coverage`.
 - `pnpm translations`: extract i18n keys. `pnpm og:generate`: re-render the localized Open Graph cards.
 - `pnpm chakra:typegen`: regenerate Chakra typings after theme changes (the output is git-ignored).
@@ -139,8 +139,8 @@ The full rules are in `DESIGN.md` and `docs/ui-guidelines.md`; `src/theme/style-
 - Hotfixes for a deployed version branch from `stage` or `main` (`h/<name>`) and PR back to it, only when asked.
   `d/<name>` branches are long-lived client deployments: do not branch from or target them unless the task is about
   that deployment.
-- CI (`.github/workflows/test.yml`) runs lint, tests and a build on PRs to `develop`, `stage` and `d/**` only. On any
-  other base (a stacked PR, `main`, an `h/` branch) run `pnpm lint` and `pnpm test` yourself.
+- CI (`.github/workflows/test.yml`) runs lint, tests and a build on PRs to `develop`, `stage`, `main` and `d/**` only.
+  On any other base (a stacked PR, an `h/` branch) run `pnpm lint` and `pnpm test` yourself.
 - The integration workflow runs on merges into `develop`, on PRs to `stage` or `main`, and on demand. When a PR depends
   on an unmerged `saas-backend`, `vocdoni-sequencer` or `vocdoni-integrator-sdk` change, post a PR comment holding only
   `/integration <key>=<PR>` (keys: `saas-backend`, `vocdoni-sequencer`, `integrator-sdk`; no signature) and do not merge

@@ -171,6 +171,7 @@ export const CardLayout = ({
 
   return (
     <PublishReviewStep asChild>
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- intentional Escape handler scoped outside Stripe's 3DS frame */}
       <form
         onSubmit={handleSubmit}
         // The dialog's own Escape is off on this step (it would also fire under Stripe's 3D Secure

@@ -1,4 +1,4 @@
-import { $convertToMarkdownString } from '@lexical/markdown'
+import { $convertToMarkdownString, type Transformer } from '@lexical/markdown'
 import { OnChangePlugin } from '@lexical/react/LexicalOnChangePlugin'
 import type { EditorState } from 'lexical'
 import type { Dispatch, SetStateAction } from 'react'
@@ -9,13 +9,13 @@ export default function OnChangeMarkdown({
   onChange,
   transformers,
 }: {
-  transformers: any
+  transformers: Transformer[]
   onChange: OnChangeMarkdownType
 }) {
   return <OnChangePlugin onChange={(state) => transformState(state, onChange, transformers)} ignoreSelectionChange />
 }
 
-function transformState(editorState: EditorState, onChange: OnChangeMarkdownType, transformers: any) {
+function transformState(editorState: EditorState, onChange: OnChangeMarkdownType, transformers: Transformer[]) {
   editorState.read(() => {
     const markdown = $convertToMarkdownString(transformers)
 
@@ -25,7 +25,7 @@ function transformState(editorState: EditorState, onChange: OnChangeMarkdownType
       // When escape(markdown) with block quotes we end up with the following:
       // '&gt; block quote text'
       // and need to convert it back to the original, so the markdown is respected
-      .replace(/^(&gt\;)(?=\s)(?!.*&lt\;)/gm, '>')
+      .replace(/^(&gt;)(?=\s)(?!.*&lt;)/gm, '>')
 
     onChange(withBrs)
   })

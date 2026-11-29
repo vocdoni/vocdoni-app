@@ -212,11 +212,16 @@ export function initializeGTM(withCookies: boolean, gtmId?: string): void {
   // Initialize GTM
   TagManager.initialize({ gtmId })
 
+  const gtmWindow = window as Window & {
+    dataLayer?: Record<string, unknown>[]
+    gtag?: (...args: unknown[]) => void
+  }
+
   // If cookies are rejected, configure gtag to disable all storage
   if (!withCookies) {
     // Push configuration to dataLayer to disable all storage
-    ;(window as any).dataLayer = (window as any).dataLayer || []
-    ;(window as any).dataLayer.push({
+    gtmWindow.dataLayer = gtmWindow.dataLayer || []
+    gtmWindow.dataLayer.push({
       event: 'consent_update',
       consent: {
         ad_storage: 'denied',
@@ -228,8 +233,8 @@ export function initializeGTM(withCookies: boolean, gtmId?: string): void {
     })
 
     // Also use gtag command if available
-    if (typeof (window as any).gtag === 'function') {
-      ;(window as any).gtag('consent', 'default', {
+    if (typeof gtmWindow.gtag === 'function') {
+      gtmWindow.gtag('consent', 'default', {
         ad_storage: 'denied',
         analytics_storage: 'denied',
         functionality_storage: 'denied',
@@ -239,8 +244,8 @@ export function initializeGTM(withCookies: boolean, gtmId?: string): void {
     }
   } else {
     // Push consent granted to dataLayer
-    ;(window as any).dataLayer = (window as any).dataLayer || []
-    ;(window as any).dataLayer.push({
+    gtmWindow.dataLayer = gtmWindow.dataLayer || []
+    gtmWindow.dataLayer.push({
       event: 'consent_update',
       consent: {
         ad_storage: 'granted',
@@ -252,8 +257,8 @@ export function initializeGTM(withCookies: boolean, gtmId?: string): void {
     })
 
     // Also use gtag command if available
-    if (typeof (window as any).gtag === 'function') {
-      ;(window as any).gtag('consent', 'update', {
+    if (typeof gtmWindow.gtag === 'function') {
+      gtmWindow.gtag('consent', 'update', {
         ad_storage: 'granted',
         analytics_storage: 'granted',
         functionality_storage: 'granted',

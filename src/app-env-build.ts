@@ -112,8 +112,10 @@ const resolveSharedCensusText = (
   let parsed: unknown
   try {
     parsed = JSON.parse(rawValue)
-  } catch (error: any) {
-    console.warn(`${variableName} must be valid JSON. Ignoring. ${error.message}`)
+  } catch (error) {
+    console.warn(
+      `${variableName} must be valid JSON. Ignoring. ${error instanceof Error ? error.message : String(error)}`
+    )
     return undefined
   }
 
@@ -149,8 +151,8 @@ const resolveStreamUrl = (value: string | undefined): string | undefined => {
       return undefined
     }
     return url.toString()
-  } catch (error: any) {
-    console.warn(`Invalid STREAM_URL. Ignoring. ${error.message}`)
+  } catch (error) {
+    console.warn(`Invalid STREAM_URL. Ignoring. ${error instanceof Error ? error.message : String(error)}`)
     return undefined
   }
 }
@@ -187,8 +189,8 @@ const resolveCertGatewayUrl = (value: string | undefined): string | undefined =>
       return undefined
     }
     return url.origin
-  } catch (error: any) {
-    console.warn(`Invalid CERT_GATEWAY_URL. Ignoring. ${error.message}`)
+  } catch (error) {
+    console.warn(`Invalid CERT_GATEWAY_URL. Ignoring. ${error instanceof Error ? error.message : String(error)}`)
     return undefined
   }
 }

@@ -126,7 +126,9 @@ const fetchStub = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => 
     for (const ballot of body.ballots as { upstreamId: string; address: string }[]) {
       try {
         server.signed[QUESTION_OF[ballot.upstreamId]] = voteNullifier(ballot.address, ballot.upstreamId)
-      } catch (e) {}
+      } catch {
+        // ignore invalid test ballots
+      }
     }
     return json(200, {
       signatures: body.ballots.map((ballot: { upstreamId: string }) => ({

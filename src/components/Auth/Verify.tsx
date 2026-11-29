@@ -106,6 +106,7 @@ const VerifyForm = ({
           }}
           disabled={autoSubmit}
           type='alphanumeric'
+          // eslint-disable-next-line jsx-a11y/no-autofocus -- intentional focus on OTP code entry step
           autoFocus
           count={6}
         >
