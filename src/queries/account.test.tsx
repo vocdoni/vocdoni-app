@@ -1,8 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { act, renderHook, waitFor } from '@testing-library/react'
+import { act, render, renderHook, waitFor } from '@testing-library/react'
 import { ReactNode } from 'react'
 import { ApiError, UnauthorizedApiError } from '~components/Auth/api'
-import { useProfile } from './account'
+import { isConnectionIssue, useProfile, useProfileConnectionMonitor } from './account'
 
 // Define mock functions before vi.mock (Vitest hoists vi.mock but not the variables)
 const mockBearedFetch = vi.fn()
@@ -16,16 +16,37 @@ vi.mock('~components/Auth/useAuth', () => ({
   }),
 }))
 
-// Mock the connection toast hook
-vi.mock('~components/Layout/ConnectionToast', () => ({
-  useConnectionToast: () => ({
+const MonitorMount = () => {
+  useProfileConnectionMonitor({
     recordFailure: mockRecordFailure,
     recordSuccess: mockRecordSuccess,
-  }),
-  ConnectionToastProvider: ({ children }: { children: ReactNode }) => children,
-}))
+  })
+  return null
+}
 
-describe('useProfile', () => {
+describe('isConnectionIssue', () => {
+  it('treats native network errors and missing-response ApiErrors as connection issues', () => {
+    expect(isConnectionIssue(new TypeError('Failed to fetch'))).toBe(true)
+    expect(isConnectionIssue(new Error('NetworkError'))).toBe(true)
+    expect(isConnectionIssue(new ApiError({ error: 'network' }))).toBe(true)
+  })
+
+  it.each([502, 503, 504])('treats HTTP %i as a connection issue', (status) => {
+    expect(isConnectionIssue(new ApiError({ error: 'gateway error' }, { status } as Response))).toBe(true)
+  })
+
+  it.each([400, 401, 403, 404, 500])('does not treat HTTP %i as a connection issue', (status) => {
+    expect(isConnectionIssue(new ApiError({ error: 'api error' }, { status } as Response))).toBe(false)
+  })
+
+  it('does not treat UnauthorizedApiError as a connection issue', () => {
+    expect(isConnectionIssue(new UnauthorizedApiError({ error: 'Unauthorized' }, { status: 401 } as Response))).toBe(
+      false
+    )
+  })
+})
+
+describe('useProfile and useProfileConnectionMonitor', () => {
   let queryClient: QueryClient
 
   beforeEach(() => {
@@ -46,11 +67,16 @@ describe('useProfile', () => {
   })
 
   function wrapper({ children }: { children: ReactNode }) {
-    return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    return (
+      <QueryClientProvider client={queryClient}>
+        <MonitorMount />
+        {children}
+      </QueryClientProvider>
+    )
   }
 
   describe('successful query', () => {
-    it('should fetch profile data successfully', async () => {
+    it('fetches profile data successfully', async () => {
       const mockUser = {
         id: '1',
         email: 'test@example.com',
@@ -71,7 +97,7 @@ describe('useProfile', () => {
       expect(mockBearedFetch).toHaveBeenCalledWith('users/me')
     })
 
-    it('should call recordSuccess when query succeeds', async () => {
+    it('calls recordSuccess when query succeeds', async () => {
       mockBearedFetch.mockResolvedValue({ id: '1' })
 
       const { result } = renderHook(() => useProfile(), { wrapper })
@@ -85,7 +111,7 @@ describe('useProfile', () => {
   })
 
   // The query gives up after its own retries; while the failure looks like lost
-  // connectivity the hook keeps polling every 5s so the app recovers by itself.
+  // connectivity the centralized monitor keeps polling every 5s so the app recovers by itself.
   describe('connection recovery', () => {
     beforeEach(() => {
       vi.useFakeTimers({ shouldAdvanceTime: true })
@@ -105,7 +131,7 @@ describe('useProfile', () => {
 
     it('keeps retrying a network failure until the profile loads', async () => {
       const { result } = await failedProfile(new TypeError('Failed to fetch'))
-      expect(mockRecordFailure).toHaveBeenCalled()
+      expect(mockRecordFailure).toHaveBeenCalledTimes(1)
 
       mockBearedFetch.mockResolvedValue({ id: '1' })
       await act(() => vi.advanceTimersByTimeAsync(5_000))
@@ -119,8 +145,20 @@ describe('useProfile', () => {
       expect(mockBearedFetch).toHaveBeenCalledTimes(1)
     })
 
-    it('does not poll for errors the server actually answered', async () => {
-      await failedProfile(new ApiError({ error: 'boom' } as any, { status: 500 } as Response))
+    it.each([502, 503, 504])('records failure and polls on HTTP %i until recovery', async (status) => {
+      const { result } = await failedProfile(new ApiError({ error: 'gateway error' }, { status } as Response))
+      expect(mockRecordFailure).toHaveBeenCalledTimes(1)
+
+      mockBearedFetch.mockResolvedValue({ id: '1' })
+      await act(() => vi.advanceTimersByTimeAsync(5_000))
+
+      await waitFor(() => expect(result.current.isSuccess).toBe(true))
+      expect(mockBearedFetch).toHaveBeenCalledTimes(1)
+      expect(mockRecordSuccess).toHaveBeenCalled()
+    })
+
+    it('does not record failure or poll on HTTP 404', async () => {
+      await failedProfile(new ApiError({ error: 'not found' }, { status: 404 } as Response))
       expect(mockRecordFailure).not.toHaveBeenCalled()
       expect(mockRecordSuccess).toHaveBeenCalled()
 
@@ -128,14 +166,94 @@ describe('useProfile', () => {
       expect(mockBearedFetch).not.toHaveBeenCalled()
     })
 
-    it('does not poll for an expired session', async () => {
-      await failedProfile(new UnauthorizedApiError({ error: 'Unauthorized' } as any, { status: 401 } as Response))
+    it('does not poll for errors the server actually answered (HTTP 500)', async () => {
+      await failedProfile(new ApiError({ error: 'boom' }, { status: 500 } as Response))
+      expect(mockRecordFailure).not.toHaveBeenCalled()
+      expect(mockRecordSuccess).toHaveBeenCalled()
 
       await act(() => vi.advanceTimersByTimeAsync(15_000))
       expect(mockBearedFetch).not.toHaveBeenCalled()
     })
 
-    it('stops polling once unmounted', async () => {
+    it('does not poll for an expired session (HTTP 401)', async () => {
+      await failedProfile(new UnauthorizedApiError({ error: 'Unauthorized' }, { status: 401 } as Response))
+      expect(mockRecordFailure).not.toHaveBeenCalled()
+      expect(mockRecordSuccess).toHaveBeenCalled()
+
+      await act(() => vi.advanceTimersByTimeAsync(15_000))
+      expect(mockBearedFetch).not.toHaveBeenCalled()
+    })
+
+    it('runs only a single retry interval when many components mount useProfile()', async () => {
+      const setIntervalSpy = vi.spyOn(globalThis, 'setInterval')
+      mockBearedFetch.mockRejectedValue(new TypeError('Failed to fetch'))
+
+      const ProfileConsumer = () => {
+        useProfile()
+        return null
+      }
+
+      render(
+        <QueryClientProvider client={queryClient}>
+          <MonitorMount />
+          <ProfileConsumer />
+          <ProfileConsumer />
+          <ProfileConsumer />
+          <ProfileConsumer />
+          <ProfileConsumer />
+        </QueryClientProvider>
+      )
+
+      await waitFor(() => expect(mockRecordFailure).toHaveBeenCalledTimes(1))
+      // Only one 5s polling timer should have been created across all 5 consumers.
+      const retryIntervals = setIntervalSpy.mock.calls.filter(([, delay]) => delay === 5_000)
+      expect(retryIntervals).toHaveLength(1)
+
+      mockBearedFetch.mockClear()
+      mockBearedFetch.mockResolvedValue({ id: '1' })
+
+      await act(() => vi.advanceTimersByTimeAsync(5_000))
+      await waitFor(() => expect(mockRecordSuccess).toHaveBeenCalledTimes(1))
+      expect(mockBearedFetch).toHaveBeenCalledTimes(1)
+
+      setIntervalSpy.mockRestore()
+    })
+
+    it('skips overlapping refetches when a previous retry is still in flight', async () => {
+      const { result } = await failedProfile(new TypeError('Failed to fetch'))
+      expect(mockRecordFailure).toHaveBeenCalledTimes(1)
+
+      // Next retry stays pending across multiple 5s ticks
+      let resolveFetch!: (value: { id: string }) => void
+      mockBearedFetch.mockImplementation(
+        () =>
+          new Promise<{ id: string }>((resolve) => {
+            resolveFetch = resolve
+          })
+      )
+
+      // First tick triggers a single refetch
+      await act(() => vi.advanceTimersByTimeAsync(5_000))
+      expect(mockBearedFetch).toHaveBeenCalledTimes(1)
+      expect(result.current.isFetching).toBe(true)
+      expect(result.current.isSuccess).toBe(false)
+
+      // Subsequent ticks must not overlap while the first refetch is still fetching
+      await act(() => vi.advanceTimersByTimeAsync(15_000))
+      expect(mockBearedFetch).toHaveBeenCalledTimes(1)
+
+      // Resolving the in-flight request marks success and stops polling
+      await act(async () => {
+        resolveFetch({ id: '1' })
+      })
+      await waitFor(() => expect(result.current.isSuccess).toBe(true))
+      expect(mockRecordSuccess).toHaveBeenCalled()
+
+      await act(() => vi.advanceTimersByTimeAsync(15_000))
+      expect(mockBearedFetch).toHaveBeenCalledTimes(1)
+    })
+
+    it('stops polling once all profile consumers unmount', async () => {
       const { unmount } = await failedProfile(new TypeError('Failed to fetch'))
 
       unmount()

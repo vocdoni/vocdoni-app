@@ -1,6 +1,7 @@
 import { useToast } from '~components/Toast'
 import { createContext, ReactNode, useContext, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useProfileConnectionMonitor } from '~queries/account'
 import { useConnectionMonitor } from '~utils/use-connection-monitor'
 
 interface ConnectionToastContextValue {
@@ -17,6 +18,7 @@ export const ConnectionToastProvider = ({ children }: { children: ReactNode }) =
   const { t } = useTranslation()
   const toast = useToast()
   const { status, recordFailure, recordSuccess } = useConnectionMonitor()
+  useProfileConnectionMonitor({ recordFailure, recordSuccess })
 
   // Track previous offline state to detect transitions
   const prevOfflineRef = useRef(status.isOffline)

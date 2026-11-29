@@ -1,9 +1,16 @@
-import { QueryKey, UndefinedInitialDataOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useRef } from 'react'
+import {
+  hashKey,
+  QueryClientContext,
+  QueryKey,
+  UndefinedInitialDataOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
+import { useContext, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, ApiEndpoints, ApiError, getApiErrorMessage, UnauthorizedApiError } from '~components/Auth/api'
 import { useAuth } from '~components/Auth/useAuth'
-import { useConnectionToast } from '~components/Layout/ConnectionToast'
 import { useToast } from '~components/Toast'
 import { QueryKeys } from './keys'
 
@@ -50,13 +57,112 @@ export interface AuthResponse {
   expirity: string
 }
 
+const CONNECTION_ISSUE_HTTP_STATUSES = new Set([502, 503, 504])
+const PROFILE_RETRY_INTERVAL_MS = 5_000
+const PROFILE_QUERY_HASH = hashKey(QueryKeys.profile)
+
+export const isConnectionIssue = (error: unknown): boolean => {
+  if (error instanceof ApiError) {
+    // Missing response (network/transport failure) or transient gateway errors (502/503/504).
+    // Client errors (404, 401, etc.) and application 500s mean the server answered.
+    return !error.response || CONNECTION_ISSUE_HTTP_STATUSES.has(error.response.status)
+  }
+
+  // Native fetch errors (TypeError) don't include a response when the network is down
+  if (error instanceof Error && !(error as { response?: unknown }).response) {
+    return true
+  }
+
+  return false
+}
+
+interface ProfileConnectionMonitorCallbacks {
+  recordFailure: () => void
+  recordSuccess: () => void
+}
+
+/**
+ * Single top-level observer for the profile query cache entry.
+ * Tracks connectivity failures (network errors and 502/503/504) and runs at most
+ * one 5s retry loop regardless of how many components call `useProfile()`.
+ */
+export const useProfileConnectionMonitor = ({ recordFailure, recordSuccess }: ProfileConnectionMonitorCallbacks) => {
+  const queryClient = useContext(QueryClientContext)
+  const retryIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
+
+  useEffect(() => {
+    if (!queryClient) return
+
+    const stopPolling = () => {
+      if (retryIntervalRef.current) {
+        clearInterval(retryIntervalRef.current)
+        retryIntervalRef.current = null
+      }
+    }
+
+    const startPolling = () => {
+      if (retryIntervalRef.current) return
+      retryIntervalRef.current = setInterval(() => {
+        if (queryClient.isFetching({ queryKey: QueryKeys.profile }) === 0) {
+          void queryClient.refetchQueries({ queryKey: QueryKeys.profile, type: 'active' })
+        }
+      }, PROFILE_RETRY_INTERVAL_MS)
+    }
+
+    const handleProfileState = (status: string, error: unknown) => {
+      if (status === 'error') {
+        if (isConnectionIssue(error)) {
+          recordFailure()
+          startPolling()
+        } else {
+          // Not a connection problem: mark connection as healthy and stop retrying
+          recordSuccess()
+          stopPolling()
+        }
+      } else if (status === 'success') {
+        recordSuccess()
+        stopPolling()
+      }
+    }
+
+    const unsubscribe = queryClient.getQueryCache().subscribe((event) => {
+      if (event.query.queryHash !== PROFILE_QUERY_HASH) return
+
+      if (event.type === 'removed') {
+        stopPolling()
+        return
+      }
+
+      if (event.type === 'observerRemoved' || event.type === 'observerOptionsUpdated') {
+        if (!event.query.isActive()) {
+          stopPolling()
+        }
+        return
+      }
+
+      if (event.type === 'updated' && (event.action.type === 'error' || event.action.type === 'success')) {
+        handleProfileState(event.query.state.status, event.query.state.error)
+      }
+    })
+
+    const existing = queryClient.getQueryCache().find({ queryKey: QueryKeys.profile })
+    if (existing && existing.isActive()) {
+      handleProfileState(existing.state.status, existing.state.error)
+    }
+
+    return () => {
+      unsubscribe()
+      stopPolling()
+    }
+  }, [queryClient, recordFailure, recordSuccess])
+}
+
 export const useProfile = (
   options?: Omit<UndefinedInitialDataOptions<User, Error, User, QueryKey>, 'queryKey' | 'queryFn'>
 ) => {
   const { bearedFetch } = useAuth()
-  const { recordFailure, recordSuccess } = useConnectionToast()
 
-  const query = useQuery<User, Error, User, QueryKey>({
+  return useQuery<User, Error, User, QueryKey>({
     ...options,
     queryKey: QueryKeys.profile,
     refetchOnWindowFocus: false,
@@ -69,65 +175,6 @@ export const useProfile = (
       return _failureCount < 3
     },
   })
-
-  // Manual retry logic with connection status tracking
-  const retryIntervalRef = useRef<NodeJS.Timeout | null>(null)
-
-  const isConnectionIssue = (error: unknown) => {
-    if (error instanceof ApiError) {
-      // Treat missing response as connectivity failure, otherwise only 404 counts
-      return !error.response || error.response.status === 404
-    }
-
-    // Native fetch errors (TypeError) don't include a response when the network is down
-    if (error instanceof Error && !(error as { response?: unknown }).response) {
-      return true
-    }
-
-    return false
-  }
-
-  useEffect(() => {
-    if (query.isError) {
-      const connectionIssue = isConnectionIssue(query.error)
-
-      if (connectionIssue) {
-        recordFailure()
-
-        // Start manual retry loop if not already running
-        if (!retryIntervalRef.current) {
-          retryIntervalRef.current = setInterval(() => {
-            if (!query.isFetching) query.refetch()
-          }, 5_000) // Retry every 5 seconds
-        }
-      } else {
-        // Not a connection problem: mark connection as healthy and stop retrying
-        recordSuccess()
-        if (retryIntervalRef.current) {
-          clearInterval(retryIntervalRef.current)
-          retryIntervalRef.current = null
-        }
-      }
-    } else if (query.isSuccess) {
-      recordSuccess()
-
-      // Stop manual retries when successful
-      if (retryIntervalRef.current) {
-        clearInterval(retryIntervalRef.current)
-        retryIntervalRef.current = null
-      }
-    }
-
-    // Cleanup on unmount
-    return () => {
-      if (retryIntervalRef.current) {
-        clearInterval(retryIntervalRef.current)
-        retryIntervalRef.current = null
-      }
-    }
-  }, [query.isError, query.isSuccess, query.error, query.refetch, recordFailure, recordSuccess])
-
-  return query
 }
 
 export const useUpdateProfile = () => {

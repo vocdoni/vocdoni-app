@@ -137,8 +137,6 @@ export const useDeleteDraft = () => {
 /**
  * Whether the current user may change a vote of the selected organization: admins and managers (the roles with
  * `processWritePermission`). Other roles see states without buttons. False until the profile loads.
- * Call it once per screen (the actions provider and the list page), never per button or row: every `useProfile`
- * instance runs its own connection-retry effect.
  */
 export const useCanManageVotes = () => {
   const { currentAddress } = useAuth()
