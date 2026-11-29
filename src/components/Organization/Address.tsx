@@ -63,7 +63,7 @@ const AddressBtn = ({ ...props }) => {
           <MenuItem value='open-explorer' disabled={!explorerOrganization} asChild>
             <Button
               variant='menu-item'
-              onClick={() => explorerOrganization && window.open(explorerOrganization, '_blank')}
+              onClick={() => explorerOrganization && window.open(explorerOrganization, '_blank', 'noopener,noreferrer')}
               display='flex'
               justifyContent='start'
               alignItems='center'

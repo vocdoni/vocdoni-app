@@ -1,5 +1,44 @@
 import { describe, expect, it } from 'vitest'
-import { withParam } from './url'
+import { isSafeLinkUrl, withParam } from './url'
+
+describe('isSafeLinkUrl', () => {
+  it.each([
+    'https://vocdoni.io',
+    'https://vocdoni.io/path?a=1#section',
+    'http://example.com',
+    'HTTPS://VOCDONI.IO/Docs',
+    '  https://vocdoni.io  ',
+    'mailto:hello@vocdoni.io',
+    'mailto:hello@vocdoni.io?subject=Hello',
+    'MAILTO:hello@vocdoni.io',
+  ])('accepts safe URL: %s', (url) => {
+    expect(isSafeLinkUrl(url)).toBe(true)
+  })
+
+  it.each([
+    '',
+    '   ',
+    'https://',
+    'http://',
+    'mailto:',
+    'mailto:   ',
+    'not-a-url',
+    '/relative/path',
+    '//evil.example/path',
+    'javascript:alert(1)',
+    'JAVASCRIPT:alert(1)',
+    '  javascript:alert(1)',
+    'java\tscript:alert(1)',
+    'java\nscript:alert(1)',
+    'data:text/html,<script>alert(1)</script>',
+    'vbscript:msgbox(1)',
+    'file:///etc/passwd',
+    'ftp://example.com/file',
+    'blob:https://vocdoni.io/1234',
+  ])('rejects unsafe or invalid URL: %s', (url) => {
+    expect(isSafeLinkUrl(url)).toBe(false)
+  })
+})
 
 describe('withParam', () => {
   it('appends to a bare path', () => {

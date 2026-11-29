@@ -64,4 +64,24 @@ describe('AddressBtn', () => {
     expect(open).not.toHaveBeenCalled()
     open.mockRestore()
   })
+
+  it('opens the explorer URL with noopener,noreferrer', async () => {
+    mockUseOrganization.mockReturnValue({
+      organization: { address: '0x1234567890abcdef' },
+    })
+    mockUseClient.mockReturnValue({ client: {} })
+
+    render(
+      <ChakraProvider value={system}>
+        <AddressBtn />
+      </ChakraProvider>
+    )
+    const open = vi.spyOn(window, 'open').mockReturnValue(null)
+
+    await userEvent.click(screen.getByRole('button'))
+    await userEvent.click(screen.getByText('open_in_explorer'))
+
+    expect(open).toHaveBeenCalledWith(expect.stringContaining('0x1234567890abcdef'), '_blank', 'noopener,noreferrer')
+    open.mockRestore()
+  })
 })

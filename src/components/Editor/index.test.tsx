@@ -1,5 +1,5 @@
 import userEvent from '@testing-library/user-event'
-import { render, screen, waitFor } from '~src/test-utils'
+import { act, render, screen, waitFor } from '~src/test-utils'
 import Editor from './index'
 
 if (!Range.prototype.getBoundingClientRect) {
@@ -157,6 +157,99 @@ describe('Editor', () => {
     } finally {
       add.mockRestore()
       remove.mockRestore()
+    }
+  })
+
+  it('allows submitting a safe link URL and blocks unsafe schemes in the floating link editor', async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    render(<Editor placeholder='Add a description...' defaultValue='hello world' onChange={onChange} />)
+
+    const textbox = screen.getByRole('textbox')
+    await user.click(textbox)
+    const text = textbox.querySelector('span')!.firstChild!
+    const range = document.createRange()
+    range.setStart(text, 0)
+    range.setEnd(text, 5)
+    window.getSelection()!.removeAllRanges()
+    window.getSelection()!.addRange(range)
+    document.dispatchEvent(new Event('selectionchange'))
+
+    await user.click(await screen.findByRole('button', { name: 'Link' }))
+    const input = await screen.findByPlaceholderText('Enter link URL')
+    const confirm = screen.getByRole('button', { name: 'Confirm' })
+
+    // Unsafe javascript: scheme is blocked
+    await user.clear(input)
+    await user.type(input, 'javascript:alert(1)')
+    expect(confirm).toBeDisabled()
+    await user.keyboard('{Enter}')
+    expect(screen.getByPlaceholderText('Enter link URL')).toBeInTheDocument()
+    expect(textbox.querySelector('a')?.getAttribute('href')).not.toContain('javascript:')
+
+    // Safe https: URL is accepted
+    await user.clear(input)
+    await user.type(input, 'https://vocdoni.io')
+    expect(confirm).toBeEnabled()
+    await user.click(confirm)
+
+    await waitFor(() => expect(textbox.querySelector('a')).toHaveAttribute('href', 'https://vocdoni.io'))
+  })
+
+  it('opens safe links on Ctrl+Click with noopener,noreferrer and ignores unsafe links', async () => {
+    const user = userEvent.setup()
+    const open = vi.spyOn(window, 'open').mockReturnValue(null)
+
+    try {
+      const { unmount } = render(<Editor defaultValue='[Vocdoni](https://vocdoni.io)' />)
+      const textbox = screen.getByRole('textbox')
+      await user.click(textbox)
+      const link = await waitFor(() => {
+        const anchor = textbox.querySelector('a')
+        expect(anchor).not.toBeNull()
+        return anchor!
+      })
+
+      // Place selection inside the link node, then Ctrl+Click it
+      const linkText = link.querySelector('span')?.firstChild ?? link.firstChild!
+      await act(async () => {
+        const range = document.createRange()
+        range.setStart(linkText, 0)
+        range.setEnd(linkText, 1)
+        window.getSelection()!.removeAllRanges()
+        window.getSelection()!.addRange(range)
+        document.dispatchEvent(new Event('selectionchange'))
+      })
+
+      await act(async () => {
+        link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true }))
+      })
+      expect(open).toHaveBeenCalledWith('https://vocdoni.io', '_blank', 'noopener,noreferrer')
+      unmount()
+
+      open.mockClear()
+      render(<Editor defaultValue='[Bad](javascript:alert(1))' />)
+      const badTextbox = screen.getByRole('textbox')
+      await user.click(badTextbox)
+      const badLink = badTextbox.querySelector('a')
+      if (badLink) {
+        const badText = badLink.querySelector('span')?.firstChild ?? badLink.firstChild!
+        await act(async () => {
+          const badRange = document.createRange()
+          badRange.setStart(badText, 0)
+          badRange.setEnd(badText, 1)
+          window.getSelection()!.removeAllRanges()
+          window.getSelection()!.addRange(badRange)
+          document.dispatchEvent(new Event('selectionchange'))
+        })
+
+        await act(async () => {
+          badLink.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true }))
+        })
+      }
+      expect(open).not.toHaveBeenCalled()
+    } finally {
+      open.mockRestore()
     }
   })
 })

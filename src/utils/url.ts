@@ -1,3 +1,22 @@
+const SAFE_LINK_PROTOCOLS = new Set(['http:', 'https:', 'mailto:'])
+
+/**
+ * Returns true only for absolute URLs using an allowed link protocol (`http:`, `https:`, `mailto:`).
+ * Rejects executable or unexpected schemes such as `javascript:`, `data:`, and `vbscript:`.
+ */
+export const isSafeLinkUrl = (url: string): boolean => {
+  const trimmed = url.trim()
+  if (!trimmed) return false
+  try {
+    const parsed = new URL(trimmed)
+    if (!SAFE_LINK_PROTOCOLS.has(parsed.protocol)) return false
+    if (parsed.protocol === 'mailto:') return parsed.pathname.trim().length > 0
+    return true
+  } catch {
+    return false
+  }
+}
+
 /**
  * Appends a query parameter to an in-app path, preserving any params the path already carries.
  *

@@ -21,6 +21,7 @@ import { Dispatch, useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { CheckIcon, CloseIcon, DeleteIcon, EditIcon } from '~theme/icons'
+import { isSafeLinkUrl } from '~utils/url'
 import { getSelectedNode } from './FloatingTextFormatToolbarPlugin'
 
 const VERTICAL_GAP = 10
@@ -213,10 +214,16 @@ function FloatingLinkEditor({
     }
   }
 
+  const isEditedUrlSafe = isSafeLinkUrl(editedLinkUrl)
+
   const handleLinkSubmission = () => {
     if (lastSelection !== null) {
+      const trimmedUrl = editedLinkUrl.trim()
+      if (!isSafeLinkUrl(trimmedUrl)) {
+        return
+      }
       if (linkUrl !== '') {
-        editor.dispatchCommand(TOGGLE_LINK_COMMAND, editedLinkUrl)
+        editor.dispatchCommand(TOGGLE_LINK_COMMAND, trimmedUrl)
         editor.update(() => {
           const selection = $getSelection()
           if ($isRangeSelection(selection)) {
@@ -251,6 +258,7 @@ function FloatingLinkEditor({
             value={editedLinkUrl}
             onChange={(e) => setEditedLinkUrl(e.target.value)}
             onKeyDown={monitorInputInteraction}
+            aria-invalid={editedLinkUrl.trim() !== '' && editedLinkUrl.trim() !== 'https://' && !isEditedUrlSafe}
             placeholder={t('editor.link.placeholder', { defaultValue: 'Enter link URL' })}
             size='sm'
           />
@@ -266,6 +274,7 @@ function FloatingLinkEditor({
           <IconButton
             aria-label={t('editor.link.confirm', { defaultValue: 'Confirm' })}
             size='xs'
+            disabled={!isEditedUrlSafe}
             onMouseDown={(e) => e.preventDefault()}
             onClick={handleLinkSubmission}
           >
@@ -274,7 +283,13 @@ function FloatingLinkEditor({
         </HStack>
       ) : (
         <HStack gap='2'>
-          <Link flex={1} href={linkUrl} target='_blank' rel='noopener noreferrer' size='sm'>
+          <Link
+            flex={1}
+            href={isSafeLinkUrl(linkUrl) ? linkUrl : undefined}
+            target='_blank'
+            rel='noopener noreferrer'
+            size='sm'
+          >
             {linkUrl}
           </Link>
           <IconButton
@@ -367,7 +382,11 @@ function useFloatingLinkEditorToolbar(
             const node = getSelectedNode(selection)
             const linkNode = $findMatchingParent(node, $isLinkNode)
             if ($isLinkNode(linkNode) && (payload.metaKey || payload.ctrlKey)) {
-              window.open(linkNode.getURL(), '_blank')
+              payload.preventDefault()
+              const url = linkNode.getURL()
+              if (isSafeLinkUrl(url)) {
+                window.open(url, '_blank', 'noopener,noreferrer')
+              }
               return true
             }
           }
