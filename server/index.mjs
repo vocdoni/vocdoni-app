@@ -2,6 +2,7 @@ import express from 'express'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { createDevMiddleware, renderPage } from 'vike/server'
+import { installGracefulShutdown } from './graceful-shutdown.mjs'
 import { getSupportedPublicLanguagesFromEnv, publicLanguageRedirect } from './public-language-routing.mjs'
 import { robotsTxtHandler } from './robots.mjs'
 import { securityHeaders } from './security-headers.mjs'
@@ -36,6 +37,11 @@ if (isProduction && !process.env.APP_URL?.trim()) {
 }
 
 app.use(securityHeaders({ isProduction }))
+// Lightweight liveness probe before static/dev middleware, redirects, and SSR.
+app.get('/healthz', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store')
+  res.status(200).json({ ok: true })
+})
 // Before the static and dev middleware, which would otherwise serve public/ files.
 app.use(robotsTxtHandler())
 
@@ -100,10 +106,11 @@ app.use((error, _req, res, _next) => {
   res.status(500).send('Internal Server Error')
 })
 
-app.listen(port, host, (error) => {
+const server = app.listen(port, host, (error) => {
   if (error) {
     console.error(error)
     process.exit(1)
   }
   console.log(`Server running at http://localhost:${port}`)
+  installGracefulShutdown(server)
 })

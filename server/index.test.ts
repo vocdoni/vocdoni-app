@@ -43,6 +43,16 @@ const freePort = async () => {
   return port
 }
 
+const waitForReady = (child: ChildProcess) =>
+  new Promise<string>((resolve, reject) => {
+    let stdout = ''
+    child.stdout?.on('data', (chunk) => {
+      stdout += chunk
+      if (stdout.includes('Server running at')) resolve(stdout)
+    })
+    child.once('close', (code) => reject(new Error(`the server exited with ${code}`)))
+  })
+
 describe('server entry point', () => {
   it('exits non-zero without claiming to run when the port is taken', async () => {
     const blocker = createServer()
@@ -67,17 +77,43 @@ describe('server entry point', () => {
     const port = await freePort()
     const child = spawnServer(port)
     try {
-      let stdout = ''
-      await new Promise<void>((resolve, reject) => {
-        child.stdout.on('data', (chunk) => {
-          stdout += chunk
-          if (stdout.includes('Server running at')) resolve()
-        })
-        child.once('close', (code) => reject(new Error(`the server exited with ${code}`)))
-      })
+      const stdout = await waitForReady(child)
       expect(stdout).toContain(`Server running at http://localhost:${port}`)
     } finally {
       child.kill()
     }
+  }, 30_000)
+
+  it('answers GET /healthz with 200 OK and Cache-Control: no-store without redirecting', async () => {
+    const port = await freePort()
+    const child = spawnServer(port)
+    try {
+      await waitForReady(child)
+      const response = await fetch(`http://127.0.0.1:${port}/healthz`, {
+        redirect: 'manual',
+        headers: { 'Accept-Language': 'es' },
+      })
+      expect(response.status).toBe(200)
+      expect(response.headers.get('cache-control')).toBe('no-store')
+      expect(await response.json()).toEqual({ ok: true })
+    } finally {
+      child.kill()
+    }
+  }, 30_000)
+
+  it('shuts down cleanly with exit code 0 on SIGTERM', async () => {
+    const port = await freePort()
+    const child = spawnServer(port)
+    await waitForReady(child)
+
+    const exitPromise = new Promise<{ code: number | null; signal: NodeJS.Signals | null }>((resolve) => {
+      child.once('close', (code, signal) => resolve({ code, signal }))
+    })
+
+    child.kill('SIGTERM')
+
+    const { code, signal } = await exitPromise
+    expect(code).toBe(0)
+    expect(signal).toBeNull()
   }, 30_000)
 })
