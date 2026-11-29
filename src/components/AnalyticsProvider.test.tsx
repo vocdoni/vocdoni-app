@@ -1,5 +1,10 @@
-import { render } from '@testing-library/react'
+import { act, render } from '@testing-library/react'
+import { setCookieConsent } from '~components/Cookies/utils'
 import { AnalyticsProvider } from './AnalyticsProvider'
+
+const clearConsentCookie = () => {
+  document.cookie = 'vocdoni-cookie-consent=; Path=/; Max-Age=0'
+}
 
 // The provider pulls the whole dashboard context in; stub every source so the
 // test only exercises what it reports to PostHog.
@@ -62,6 +67,8 @@ vi.mock('~components/Account/SaasAccountProvider', () => ({
 // exercises the dashboard, so put the document on a dashboard path first.
 beforeEach(() => {
   window.history.pushState({}, '', '/admin')
+  clearConsentCookie()
+  localStorage.clear()
 })
 
 describe('AnalyticsProvider organization reporting', () => {
@@ -131,21 +138,58 @@ describe.each(['/ca/processes/0x1234', '/ca/processes/0x1234/summary', '/', '/ca
       expect(initializePlausible).not.toHaveBeenCalled()
       expect(initializeGTM).not.toHaveBeenCalled()
     })
+
+    it('never initializes GTM or any other sink even when cookies are accepted', () => {
+      render(<AnalyticsProvider>{null}</AnalyticsProvider>)
+
+      act(() => {
+        setCookieConsent(true)
+      })
+
+      expect(initializePosthog).not.toHaveBeenCalled()
+      expect(initializePlausible).not.toHaveBeenCalled()
+      expect(initializeGTM).not.toHaveBeenCalled()
+    })
   }
 )
 
 describe('AnalyticsProvider consent handling', () => {
   beforeEach(() => {
     initializePosthog.mockClear()
-    localStorage.clear()
+    initializeGTM.mockClear()
   })
 
-  it('passes an explicit acceptance through', () => {
+  it('passes an explicit acceptance through and initializes GTM on mount', () => {
     localStorage.setItem('vocdoni-cookie-consent', 'accepted')
 
     render(<AnalyticsProvider>{null}</AnalyticsProvider>)
 
     expect(initializePosthog).toHaveBeenCalledWith(expect.objectContaining({ consent: 'accepted' }))
+    expect(initializeGTM).toHaveBeenCalledWith({ gtmId: 'GTM-TEST' }, undefined)
+  })
+
+  it('does not initialize GTM before consent or when consent is rejected', () => {
+    render(<AnalyticsProvider>{null}</AnalyticsProvider>)
+
+    expect(initializeGTM).not.toHaveBeenCalled()
+
+    act(() => {
+      setCookieConsent(false)
+    })
+
+    expect(initializeGTM).not.toHaveBeenCalled()
+  })
+
+  it('initializes GTM on non-voting paths when consent is accepted via the consent event', () => {
+    render(<AnalyticsProvider>{null}</AnalyticsProvider>)
+    expect(initializeGTM).not.toHaveBeenCalled()
+
+    act(() => {
+      setCookieConsent(true)
+    })
+
+    expect(initializeGTM).toHaveBeenCalledTimes(1)
+    expect(initializeGTM).toHaveBeenCalledWith({ gtmId: 'GTM-TEST' }, undefined)
   })
 
   // The stored value is user-editable; an unrecognised one must not be trusted
@@ -156,5 +200,6 @@ describe('AnalyticsProvider consent handling', () => {
     render(<AnalyticsProvider>{null}</AnalyticsProvider>)
 
     expect(initializePosthog).toHaveBeenCalledWith(expect.objectContaining({ consent: null }))
+    expect(initializeGTM).not.toHaveBeenCalled()
   })
 })

@@ -30,8 +30,8 @@ Env is runtime-injected (see `src/app-env-build.ts`), so a single Docker image w
      path or the event URL is a voting path, including events carrying an older dashboard URL.
    - `AnalyticsProvider` also mounts on the public voting pages (`PublicProcessPage` renders
      `AppProviders`), so its init effect bails out on a voting path before *any* sink starts —
-     Plausible's `init` would otherwise auto-capture a ballot pageview, and the GTM branch (`/`) is
-     only ever reached on the `HOME_PROCESS_ID` voting homepage.
+     Plausible's `init` would otherwise auto-capture a ballot pageview, and GTM would otherwise load
+     once cookie consent is accepted.
    Consequently there are **no voter-side events** in the taxonomy; election participation BI
    comes from admin-side events (`process_results_viewed`) and, later, the backend. These guards cover
    the sinks this app owns, not third-party tags configured in an external GTM container.
