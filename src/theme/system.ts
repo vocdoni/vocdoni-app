@@ -141,6 +141,13 @@ export const createAppSystem = (primaryColor?: string) => {
   const appSystem = createSystem(defaultConfig, {
     // Style props only take theme tokens; `[value]` is the escape for non-design values (0, auto, 100%).
     strictTokens: true,
+    conditions: {
+      // Only true fine pointers hover, so coarse/hybrid touch taps never stick a hover fill.
+      hover: [
+        '@media (hover: hover) and (pointer: fine)',
+        '&:is(:hover, [data-hover]):not(:disabled, [data-disabled])',
+      ],
+    },
     globalCss: {
       html: {
         colorPalette: palette,

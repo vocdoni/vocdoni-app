@@ -7,6 +7,18 @@ const baseStyle = {
     borderRadius: 'l2',
     boxShadow: 'shadow.raised',
     bg: 'surface.raised',
+    _open: {
+      animationStyle: 'scale-fade-in',
+      animationDuration: 'fast',
+      animationTimingFunction: 'ease-out',
+      _motionReduce: { animationName: 'fade-in' },
+    },
+    _closed: {
+      animationStyle: 'scale-fade-out',
+      animationDuration: 'faster',
+      animationTimingFunction: 'ease-out',
+      _motionReduce: { animationName: 'fade-out' },
+    },
   },
   item: {
     bg: 'surface.raised',

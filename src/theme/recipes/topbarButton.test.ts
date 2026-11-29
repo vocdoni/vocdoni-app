@@ -35,7 +35,9 @@ describe('topbar button variant', () => {
   })
 
   it('turns ink on hover and keeps the focus ring of every button', () => {
-    expect((styles['@media (hover: hover)'] as Rules)[HOVER]).toMatchObject({ color: 'var(--chakra-colors-fg)' })
+    expect((styles['@media (hover: hover) and (pointer: fine)'] as Rules)[HOVER]).toMatchObject({
+      color: 'var(--chakra-colors-fg)',
+    })
     expect(styles['&:is(:focus-visible, [data-focus-visible])']).toMatchObject({
       outlineColor: 'var(--chakra-colors-color-palette-focus-ring)',
     })

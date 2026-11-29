@@ -4,11 +4,23 @@ import { defineSlotRecipe, type SystemStyleObject } from '@chakra-ui/react'
 const baseStyle = {
   backdrop: {
     bg: 'scrim.strong',
+    _open: { animationDuration: 'moderate', animationTimingFunction: 'ease-out' },
+    _closed: { animationDuration: 'fast', animationTimingFunction: 'ease-out' },
   },
   content: {
     bg: 'surface.overlay',
     borderRadius: 'l3',
     boxShadow: 'shadow.overlay',
+    _open: {
+      animationDuration: 'moderate',
+      animationTimingFunction: 'ease-out',
+      _motionReduce: { animationName: 'fade-in' },
+    },
+    _closed: {
+      animationDuration: 'faster',
+      animationTimingFunction: 'ease-out',
+      _motionReduce: { animationName: 'fade-out' },
+    },
   },
   title: {
     textStyle: 'xl',
@@ -43,6 +55,14 @@ export const Dialog = defineSlotRecipe({
             borderBottomRadius: 'none',
             borderTopRadius: 'xl',
             pb: '[env(safe-area-inset-bottom)]',
+            _open: {
+              animationName: '[slide-from-bottom-full, fade-in]',
+              _motionReduce: { animationName: 'fade-in' },
+            },
+            _closed: {
+              animationName: '[slide-to-bottom-full, fade-out]',
+              _motionReduce: { animationName: 'fade-out' },
+            },
           },
         },
       },
@@ -62,9 +82,21 @@ export const Dialog = defineSlotRecipe({
       },
     },
   },
-  // The review fills a phone's screen, so it drops the bottom sheet's rounded top.
+  // The review fills a phone's screen, so it drops the bottom sheet's rounded top and full-height slide.
   compoundVariants: [
-    { placement: 'center', size: 'review', css: { content: { mdDown: { borderTopRadius: 'none' } } } },
+    {
+      placement: 'center',
+      size: 'review',
+      css: {
+        content: {
+          mdDown: {
+            borderTopRadius: 'none',
+            _open: { animationName: '[scale-in, fade-in]', _motionReduce: { animationName: 'fade-in' } },
+            _closed: { animationName: '[scale-out, fade-out]', _motionReduce: { animationName: 'fade-out' } },
+          },
+        },
+      },
+    },
   ],
   defaultVariants: { placement: 'center' },
 })

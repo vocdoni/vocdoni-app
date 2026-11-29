@@ -6,9 +6,21 @@ export const Drawer = defineSlotRecipe({
   base: {
     backdrop: {
       bg: 'scrim.strong',
+      _open: { animationDuration: 'moderate', animationTimingFunction: 'ease-out' },
+      _closed: { animationDuration: 'fast', animationTimingFunction: 'ease-out' },
     },
     content: {
       boxShadow: 'shadow.overlay',
+      _open: {
+        animationDuration: 'moderate',
+        animationTimingFunction: 'ease-out',
+        _motionReduce: { animationName: 'fade-in' },
+      },
+      _closed: {
+        animationDuration: 'fast',
+        animationTimingFunction: 'ease-out',
+        _motionReduce: { animationName: 'fade-out' },
+      },
     },
     title: {
       textStyle: 'xl',

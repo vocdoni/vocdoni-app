@@ -23,6 +23,16 @@ export const Toast = defineSlotRecipe({
       ...plain('colors.fg.muted'),
       borderRadius: 'l2',
       boxShadow: 'shadow.raised',
+      transition:
+        '[translate {durations.moderate} {easings.ease-out}, scale {durations.moderate} {easings.ease-out}, opacity {durations.fast} {easings.ease-out}, height {durations.moderate} {easings.ease-out}, box-shadow {durations.fast} {easings.ease-out}]',
+      _closed: {
+        transition:
+          '[translate {durations.fast} {easings.ease-out}, scale {durations.fast} {easings.ease-out}, opacity {durations.fast} {easings.ease-out}]',
+      },
+      _motionReduce: {
+        transition: '[opacity {durations.fast} {easings.ease-out}]',
+        _closed: { transition: '[opacity {durations.fast} {easings.ease-out}]' },
+      },
       '&[data-type=success]': plain('colors.status.success.fg'),
       '&[data-type=warning]': plain('colors.status.warning.fg'),
       '&[data-type=error]': plain('colors.status.error.fg'),

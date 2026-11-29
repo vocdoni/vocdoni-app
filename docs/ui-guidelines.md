@@ -316,7 +316,7 @@ and `control-tab` (15px, 13.5px from `lg`) are what button, field, menu, chip an
   its label's first line; the voter's consent box uses it as its 1px nudge).
 - **z-index**: tokens only (`background`, `contents`, `sidebar`, `topbar`, `top`, `public-header`, `dashboard-menu`).
 - **Opacity**: `inactive` (0.6) for content that cannot be used right now, `dimmed` (0.5) for de-emphasis.
-- **Durations**: Chakra's names plus `instant` (0s).
+- **Durations and easings**: Chakra's durations (`fastest` 50ms, `faster` 100ms, `fast` 150ms, `moderate` 200ms, `slow` 300ms) plus `instant` (0s), and `easings` (`ease-out` is `cubic-bezier(0.23, 1, 0.32, 1)` for entering/exiting UI and interactive controls; `ease-in-out` is `cubic-bezier(0.45, 0, 0.55, 1)` for on-screen morphs). Keep UI transitions and overlay animations under 250ms (`fast` / `moderate` on `ease-out`), never `ease-in`, never layout-thrashing properties (`width`, `margin`) or `transition: all`. `_hover` is gated by `@media (hover: hover) and (pointer: fine)` in `system.ts` so taps never stick on touch devices; interactive button surfaces press to `scale(0.97)` on `_active` (disabled on inline-text/unavailable variants and under `_motionReduce`); overlays scale from `var(--transform-origin)` (`scale-fade-in`) and fall back to opacity-only `fade-in` / `fade-out` under `prefers-reduced-motion: reduce`.
 
 A one-off size with no token is a design question: ask whether it should become one. If it really is a one-off, use the
 escape below and expect the inventory to count it.

@@ -77,7 +77,7 @@ describe('link colour in dark mode', () => {
     (variant) => {
       expect(linkCss(variant)[darkSelector]).toEqual({
         color: 'var(--chakra-colors-link-fg)',
-        '@media (hover: hover)': { [hover]: { color: 'var(--chakra-colors-link-fg-hover)' } },
+        '@media (hover: hover) and (pointer: fine)': { [hover]: { color: 'var(--chakra-colors-link-fg-hover)' } },
       })
     }
   )

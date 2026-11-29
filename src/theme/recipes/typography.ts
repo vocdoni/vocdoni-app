@@ -138,6 +138,9 @@ export const link = defineRecipe({
         // under `.dark &` and on hover.
         color: 'fg',
         textDecoration: 'none',
+        transitionProperty: 'common',
+        transitionDuration: 'fast',
+        transitionTimingFunction: 'ease-out',
         _hover: {
           color: 'fg',
           textDecoration: 'none',
@@ -145,7 +148,11 @@ export const link = defineRecipe({
         },
         _dark: { color: 'fg', _hover: { color: 'fg' } },
         _active: {
-          transform: 'scale(0.9)',
+          transform: 'scale(0.98)',
+        },
+        _motionReduce: {
+          transition: '[none]',
+          _active: { transform: 'none' },
         },
       },
     },

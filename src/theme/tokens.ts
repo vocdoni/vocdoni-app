@@ -369,6 +369,12 @@ const durations = defineTokens.durations({
   instant: { value: '0s' },
 })
 
+// Strong ease-out so entering/exiting UI starts fast and feels instant, and a symmetric ease-in-out for on-screen morphs.
+const easings = defineTokens.easings({
+  'ease-out': { value: 'cubic-bezier(0.23, 1, 0.32, 1)' },
+  'ease-in-out': { value: 'cubic-bezier(0.45, 0, 0.55, 1)' },
+})
+
 // Two fades. `inactive` is content that cannot be used right now (a revoked key, a busy check, an unavailable
 // option); `dimmed` is only de-emphasised and matches Chakra's own `_disabled` layer style (0.5).
 // `outvoted` is a choice that lost a final tally; `opaque` undoes Chakra's
@@ -390,6 +396,7 @@ const tokens = defineTokens({
   colors,
   cursor,
   durations,
+  easings,
   opacity,
   radii,
   sizes,

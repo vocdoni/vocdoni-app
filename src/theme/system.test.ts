@@ -755,3 +755,30 @@ describe('palettes other than brand', () => {
     }
   )
 })
+
+describe('motion and pointer defaults', () => {
+  it('gates _hover behind @media (hover: hover) and (pointer: fine)', () => {
+    const css = system.css({ _hover: { opacity: 'opaque' } })
+    expect(css).toHaveProperty(['@media (hover: hover) and (pointer: fine)'])
+  })
+
+  it('ships strong ease-out and ease-in-out curves', () => {
+    expect(system.tokens.getByName('easings.ease-out')?.value).toBe('cubic-bezier(0.23, 1, 0.32, 1)')
+    expect(system.tokens.getByName('easings.ease-in-out')?.value).toBe('cubic-bezier(0.45, 0, 0.55, 1)')
+  })
+
+  it('keeps drawer, dialog, menu, popover and tooltip under 300ms on ease-out and cuts spatial travel on reduced motion', () => {
+    for (const name of ['dialog', 'drawer', 'menu', 'popover', 'tooltip'] as const) {
+      const content = system.getSlotRecipe(name).base?.content as Record<string, any>
+      expect(['faster', 'fast', 'moderate']).toContain(content._open?.animationDuration)
+      expect(['faster', 'fast']).toContain(content._closed?.animationDuration)
+      expect(content._open?.animationTimingFunction).toBe('ease-out')
+      expect(content._closed?.animationTimingFunction).toBe('ease-out')
+      expect(content._open?._motionReduce).toEqual({ animationName: 'fade-in' })
+      expect(content._closed?._motionReduce).toEqual({ animationName: 'fade-out' })
+    }
+    expect((system.getSlotRecipe('menu').base?.content as Record<string, any>)._open?.animationStyle).toBe(
+      'scale-fade-in'
+    )
+  })
+})

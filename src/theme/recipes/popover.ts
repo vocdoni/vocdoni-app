@@ -8,6 +8,16 @@ const baseStyle = {
     boxShadow: 'shadow.raised.popover',
     padding: '1',
     borderColor: 'border',
+    _open: {
+      animationDuration: 'fast',
+      animationTimingFunction: 'ease-out',
+      _motionReduce: { animationName: 'fade-in' },
+    },
+    _closed: {
+      animationDuration: 'faster',
+      animationTimingFunction: 'ease-out',
+      _motionReduce: { animationName: 'fade-out' },
+    },
   },
   header: {
     p: '0',

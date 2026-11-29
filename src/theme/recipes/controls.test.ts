@@ -93,17 +93,30 @@ describe('button', () => {
   })
 
   it('hovers the danger secondary in its error wash in light, and in dark with the secondary tint over its fill', () => {
+    const hoverMedia = '@media (hover: hover) and (pointer: fine)'
     const hover = '&:is(:hover, [data-hover]):not(:disabled, [data-disabled])'
     const dark = '.dark &, .dark .chakra-theme:not(.light) &'
     const secondary = layer(button({ variant: 'outline' })) as Record<string, any>
-    const secondaryHover = secondary['@media (hover: hover)'][hover]
+    const secondaryHover = secondary[hoverMedia][hover]
     const danger = layer(button({ variant: 'danger' })) as Record<string, any>
 
-    expect(danger['@media (hover: hover)'][hover].background).toBe('var(--chakra-colors-status-error-bg)')
-    const darkHover = danger[dark]['@media (hover: hover)'][hover]
+    expect(danger[hoverMedia][hover].background).toBe('var(--chakra-colors-status-error-bg)')
+    const darkHover = danger[dark][hoverMedia][hover]
     expect(darkHover.background).toBe(secondaryHover.background)
     expect(darkHover.backgroundImage).toBe(secondaryHover.backgroundImage)
     expect(darkHover.backgroundImage).toContain('var(--chakra-colors-state-hover-bg)')
+  })
+
+  it('gives pressable buttons tactile scale(0.97) feedback and leaves inline text/unavailable variants unscaled', () => {
+    const active = '&:is(:active, [data-active]):not(:disabled, [data-disabled], [data-state=open])'
+    const solid = layer(button({ variant: 'solid' })) as Record<string, any>
+    expect(solid[active]?.transform).toBe('scale(0.97)')
+    expect(solid['@media (prefers-reduced-motion: reduce)']?.[active]?.transform).toBe('none')
+
+    for (const variant of ['off', 'link', 'text', 'text-action', 'nav-item', 'menu-item', 'topbar'] as const) {
+      const styles = layer(button({ variant })) as Record<string, any>
+      expect(styles[active]?.transform).toBe('none')
+    }
   })
 })
 

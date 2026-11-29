@@ -235,7 +235,8 @@ const cardWrapper = {
   borderWidth: 'hairline',
   borderColor: 'ballot.choice.border',
   transition:
-    '[border-color {durations.moderate} ease, box-shadow {durations.moderate} ease, background-color {durations.moderate} ease]',
+    '[border-color {durations.fast} {easings.ease-out}, box-shadow {durations.fast} {easings.ease-out}, background-color {durations.fast} {easings.ease-out}]',
+  _motionReduce: { transition: '[none]' },
   bg: 'bg.panel',
   // A second 1px ring of the border's colour: the choice reads 2px without moving the layout. Outside it, the
   // hairline a colour too pale for the page draws (`solidEdge`, transparent otherwise).
