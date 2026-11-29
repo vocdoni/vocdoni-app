@@ -261,6 +261,8 @@ export const ImageUploader = ({ name, borderTopRadius, w = 'full', h = '[150px]'
             <Image
               src={value}
               alt={t('uploaded_image_preview', { defaultValue: 'Preview of the uploaded image' })}
+              loading='lazy'
+              decoding='async'
               w='full'
               h='full'
               objectFit='cover'

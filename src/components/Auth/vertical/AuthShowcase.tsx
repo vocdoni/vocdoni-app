@@ -118,6 +118,8 @@ const AuthShowcase = ({ vertical }: { vertical: ResolvedVertical }) => {
               <Image
                 src={logo.src}
                 alt={t('alt.images.org_logo', { defaultValue: '{{org}} logo', org: logo.name })}
+                loading='lazy'
+                decoding='async'
                 boxSize='10'
                 flexShrink={0}
                 // A tile, not a disc: the logo set mixes round badges with square marks, heraldic
