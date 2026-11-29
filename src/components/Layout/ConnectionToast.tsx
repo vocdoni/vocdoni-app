@@ -1,5 +1,5 @@
 import { useToast } from '~components/Toast'
-import { createContext, ReactNode, useContext, useEffect, useRef } from 'react'
+import { createContext, ReactNode, useContext, useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useConnectionMonitor } from '~utils/use-connection-monitor'
 
@@ -63,10 +63,13 @@ export const ConnectionToastProvider = ({ children }: { children: ReactNode }) =
     prevOfflineRef.current = isNowOffline
   }, [status.isOffline, status.failureCount, toast, t])
 
-  const contextValue: ConnectionToastContextValue = {
-    recordFailure,
-    recordSuccess,
-  }
+  const contextValue = useMemo<ConnectionToastContextValue>(
+    () => ({
+      recordFailure,
+      recordSuccess,
+    }),
+    [recordFailure, recordSuccess]
+  )
 
   return <ConnectionToastContext.Provider value={contextValue}>{children}</ConnectionToastContext.Provider>
 }

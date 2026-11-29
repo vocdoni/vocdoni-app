@@ -15,6 +15,8 @@ import { VoterServerNow } from './VoterFlowProvider'
 
 type ProcessDates = Pick<VotingProcessResponse, 'endDate' | 'startDate'>
 
+const getServerSnapshot = () => undefined
+
 /**
  * The voter page's reads (spec D5): the provider options, plus the end-instant timer. At the scheduled end it
  * refetches the process at once and opens the fast-poll window, as the SDK's own timer does for the start.
@@ -37,11 +39,12 @@ export const useVoterLive = (id: string, election: ProcessDates | undefined) => 
   const [passedEnd, setPassedEnd] = useState<number>()
   // The provider's read, which the server's copy seeds and the refetches replace. Nothing is cached on the server or
   // while the page hydrates: the prop is the one both sides agree on, and the cache takes over after that.
-  const live = useSyncExternalStore(
-    (notify) => queryClient.getQueryCache().subscribe(notify),
+  const subscribe = useCallback((notify: () => void) => queryClient.getQueryCache().subscribe(notify), [queryClient])
+  const getSnapshot = useCallback(
     () => queryClient.getQueryData<ProcessDates>(electionQueryKeys.election(id)),
-    () => undefined
+    [queryClient, id]
   )
+  const live = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
   const process = live ?? election
   const end = process ? resolveEndDate(process)?.getTime() : undefined
 

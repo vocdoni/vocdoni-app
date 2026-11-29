@@ -23,7 +23,30 @@ import {
   trackPosthogEvent,
 } from '~utils/analytics'
 
-const useAnalyticsProvider = () => {
+const analyticsContextValue = {
+  trackEvent: trackAnalyticsEvent,
+  trackPlausibleEvent,
+  trackGTMEvent,
+  trackPosthogEvent,
+}
+
+type AnalyticsContextValue = typeof analyticsContextValue
+const AnalyticsContext = createContext<AnalyticsContextValue | null>(null)
+
+export const useAnalytics = () => {
+  const context = useContext(AnalyticsContext)
+  if (!context) {
+    throw new Error('useAnalytics must be used within an AnalyticsProvider')
+  }
+  return context
+}
+
+/**
+ * Leaf component that keeps analytics sinks and user/org/locale metadata in sync.
+ * Rendered as a sibling to `children` inside `AnalyticsProvider` so auth, profile,
+ * organization, locale, or consent changes do not re-render the app tree.
+ */
+const AnalyticsSync = () => {
   const {
     GTM_CONTAINER_ID: gtmContainerId,
     PLAUSIBLE_DOMAIN: plausibleDomain,
@@ -166,27 +189,12 @@ const useAnalyticsProvider = () => {
     organization?.createdAt,
   ])
 
-  return {
-    trackEvent: trackAnalyticsEvent,
-    trackPlausibleEvent,
-    trackGTMEvent,
-    trackPosthogEvent,
-  }
+  return null
 }
 
-type AnalyticsContextValue = ReturnType<typeof useAnalyticsProvider>
-const AnalyticsContext = createContext<AnalyticsContextValue | null>(null)
-
-export const useAnalytics = () => {
-  const context = useContext(AnalyticsContext)
-  if (!context) {
-    throw new Error('useAnalytics must be used within an AnalyticsProvider')
-  }
-  return context
-}
-
-export const AnalyticsProvider = ({ children }: PropsWithChildren) => {
-  const value = useAnalyticsProvider()
-
-  return <AnalyticsContext.Provider value={value}>{children}</AnalyticsContext.Provider>
-}
+export const AnalyticsProvider = ({ children }: PropsWithChildren) => (
+  <AnalyticsContext.Provider value={analyticsContextValue}>
+    <AnalyticsSync />
+    {children}
+  </AnalyticsContext.Provider>
+)

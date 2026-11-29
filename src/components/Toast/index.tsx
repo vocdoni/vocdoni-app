@@ -51,21 +51,25 @@ type ToastFn = ((options: ToastOptionsInput) => ReturnType<ToastContextValue['cr
 
 export const useToast = (): ToastFn => {
   const toaster = useContext(ToastContext)
-  if (!toaster) {
+  const toast = useMemo(() => {
+    if (!toaster) return null
+    const fn = ((options: ToastOptionsInput) => {
+      const { status, isClosable, duration, ...rest } = options
+      return toaster.create({
+        ...rest,
+        type: rest.type ?? status,
+        closable: rest.closable ?? isClosable,
+        duration: duration === null ? Infinity : duration,
+      })
+    }) as ToastFn
+    fn.close = (id?: string) => toaster.dismiss(id)
+    fn.closeAll = () => toaster.dismiss()
+    fn.update = (id: string, options: Partial<ToastOptions>) => toaster.update(id, options)
+    fn.isActive = (id?: string) => Boolean(id && toaster.getVisibleToasts().some((toastItem) => toastItem.id === id))
+    return fn
+  }, [toaster])
+  if (!toast) {
     throw new Error('useToast must be used within a ToastProvider')
   }
-  const toast = ((options: ToastOptionsInput) => {
-    const { status, isClosable, duration, ...rest } = options
-    return toaster.create({
-      ...rest,
-      type: rest.type ?? status,
-      closable: rest.closable ?? isClosable,
-      duration: duration === null ? Infinity : duration,
-    })
-  }) as ToastFn
-  toast.close = (id?: string) => toaster.dismiss(id)
-  toast.closeAll = () => toaster.dismiss()
-  toast.update = (id: string, options: Partial<ToastOptions>) => toaster.update(id, options)
-  toast.isActive = (id?: string) => Boolean(id && toaster.getVisibleToasts().some((toastItem) => toastItem.id === id))
   return toast
 }

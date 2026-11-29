@@ -1,6 +1,6 @@
 import { render, screen } from '~src/test-utils'
 import { resetReactProvidersMock, setReactProvidersMock } from '~src/test-utils-react-providers-mock'
-import DashboardProcessViewElement, { makeRefetchInterval } from './view'
+import DashboardProcessViewElement, { makeRefetchInterval, makeResultsRefetchInterval } from './view'
 
 const election = { id: 'process-1', orgAddress: '0xabc' }
 
@@ -56,7 +56,7 @@ describe('DashboardProcessViewElement', () => {
       refetchOnWindowFocus: 'always',
     })
     expect(electionProviderProps[0].resultsQueryOptions).toEqual({
-      refetchInterval: 30_000,
+      refetchInterval: makeResultsRefetchInterval,
       refetchOnWindowFocus: 'always',
     })
   })

@@ -1,7 +1,7 @@
 import { useQuery, UseQueryOptions } from '@tanstack/react-query'
 import type { Organization } from '@vocdoni/api-types'
 import { organizationQueryKeys } from '@vocdoni/react-components'
-import { createContext, ReactNode, useCallback, useContext } from 'react'
+import { createContext, ReactNode, useCallback, useContext, useMemo } from 'react'
 import { useAuth } from '~components/Auth/useAuth'
 import { OrganizationData } from '~components/Organization/AccountTypes'
 import { useApiClient } from '~src/providers/ApiClientProvider'
@@ -73,9 +73,12 @@ const useSaasAccountProvider = (options?: Parameters<typeof useSaasOrganization>
     refetch()
   }, [refetch])
 
-  const organization = toOrganizationData(info, currentAddress)
+  const organization = useMemo(() => toOrganizationData(info, currentAddress), [info, currentAddress])
 
-  return { organization, refetchAccount, isLoading, isError, error }
+  return useMemo(
+    () => ({ organization, refetchAccount, isLoading, isError, error }),
+    [organization, refetchAccount, isLoading, isError, error]
+  )
 }
 
 const SaasAccountContext = createContext<ReturnType<typeof useSaasAccountProvider> | undefined>(undefined)

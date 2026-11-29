@@ -1,7 +1,8 @@
 import { ChakraProvider } from '@chakra-ui/react'
-import { render } from '@testing-library/react'
+import { render, renderHook } from '@testing-library/react'
+import type { ReactNode } from 'react'
 import { system } from '~theme/system'
-import { ToastProvider } from './index'
+import { ToastProvider, useToast } from './index'
 
 // The setup file stubs this module for every test; this one exercises the real provider
 vi.unmock('~components/Toast')
@@ -25,5 +26,17 @@ describe('ToastProvider', () => {
     } finally {
       root.remove()
     }
+  })
+
+  it('returns a referentially stable toast function across re-renders', () => {
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <ChakraProvider value={system}>
+        <ToastProvider>{children}</ToastProvider>
+      </ChakraProvider>
+    )
+    const { result, rerender } = renderHook(() => useToast(), { wrapper })
+    const first = result.current
+    rerender()
+    expect(result.current).toBe(first)
   })
 })

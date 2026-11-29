@@ -100,4 +100,18 @@ describe('useVoterLive', () => {
     })
     expect(result.current.endPassed).toBe(true)
   })
+
+  it('does not re-subscribe to the query cache on re-renders', () => {
+    const client = new QueryClient()
+    const subscribeSpy = vi.spyOn(client.getQueryCache(), 'subscribe')
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    )
+    const { rerender } = renderHook(() => useVoterLive(ID, dates(NOW + 60_000)), { wrapper })
+
+    expect(subscribeSpy).toHaveBeenCalledTimes(1)
+    rerender()
+    rerender()
+    expect(subscribeSpy).toHaveBeenCalledTimes(1)
+  })
 })

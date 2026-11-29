@@ -178,29 +178,48 @@ export const useAuthProvider = () => {
 
   const isAuthLoading = useMemo(() => isAuthenticated && addressesLoading, [isAuthenticated, addressesLoading])
 
-  return {
-    isAuthenticated,
-    bearer,
-    expiry,
-    login,
-    register,
-    mailVerify,
-    logout,
-    bearedFetch,
-    isAuthLoading,
-    // Active organization address surface (replaces the former RemoteSigner helpers
-    // updateSigner / signerRefresh / setBearer).
-    addresses,
-    currentAddress,
-    unconfirmedAddress,
-    refreshAddresses,
-    // Set only when the address list could not be read at all (after retries).
-    // Distinguishes "this account owns no organizations" from "we don't know".
-    addressesError,
-    // Inject a session obtained out-of-band (OAuth). Reads token + expiry from the
-    // rainbowkit storage the OAuth wallet wrote.
-    setSession,
-  }
+  return useMemo(
+    () => ({
+      isAuthenticated,
+      bearer,
+      expiry,
+      login,
+      register,
+      mailVerify,
+      logout,
+      bearedFetch,
+      isAuthLoading,
+      // Active organization address surface (replaces the former RemoteSigner helpers
+      // updateSigner / signerRefresh / setBearer).
+      addresses,
+      currentAddress,
+      unconfirmedAddress,
+      refreshAddresses,
+      // Set only when the address list could not be read at all (after retries).
+      // Distinguishes "this account owns no organizations" from "we don't know".
+      addressesError,
+      // Inject a session obtained out-of-band (OAuth). Reads token + expiry from the
+      // rainbowkit storage the OAuth wallet wrote.
+      setSession,
+    }),
+    [
+      isAuthenticated,
+      bearer,
+      expiry,
+      login,
+      register,
+      mailVerify,
+      logout,
+      bearedFetch,
+      isAuthLoading,
+      addresses,
+      currentAddress,
+      unconfirmedAddress,
+      refreshAddresses,
+      addressesError,
+      setSession,
+    ]
+  )
 }
 
 /**
