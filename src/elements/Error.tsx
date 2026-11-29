@@ -1,23 +1,16 @@
-import { Button, Flex, Icon } from '@chakra-ui/react'
 import { useContext, useEffect } from 'react'
-import { useTranslation } from 'react-i18next'
 import { isRouteErrorResponse, useLocation, useNavigate, useRouteError } from 'react-router'
-import { DashboardIcon, ErrorIcon, HomeIcon, RefreshIcon } from '~theme/icons'
 import { useAuth } from '~components/Auth/useAuth'
-import { PageSubtitle, PageTitle } from '~components/ui/PageTitle'
 import { DashboardContents } from '~components/Dashboard/Contents'
+import { ErrorFallback, type ErrorFallbackProps } from '~components/Layout/ErrorBoundary'
 import { DashboardLayoutContext } from '~elements/DashboardLayoutContext'
 import { Routes } from '~src/router/routes'
 import { isPublicPageNotFoundError } from '~src/ssr/public-pages'
 import { capturePosthogException } from '~utils/analytics'
 import { getNotFoundReturnPath, NotFoundView } from './NotFound'
 
-export type ErrorViewProps = {
+export type ErrorViewProps = ErrorFallbackProps & {
   isNotFound?: boolean
-  onReturnHome?: () => void
-  returnHomeHref?: string
-  /** Where the return button leads, which sets its label. */
-  returnTo?: 'dashboard' | 'home'
 }
 
 // SaaS 404/400 responses, archive VochainNotFoundError and router 404s all mean "not found".
@@ -25,50 +18,11 @@ const isNotFoundError = (error: unknown) =>
   isPublicPageNotFoundError(error) || (isRouteErrorResponse(error) && error.status === 404)
 
 export const ErrorView = ({ isNotFound = false, onReturnHome, returnHomeHref, returnTo = 'home' }: ErrorViewProps) => {
-  const { t } = useTranslation()
-
   if (isNotFound) {
     return <NotFoundView onReturnHome={onReturnHome} returnHomeHref={returnHomeHref} />
   }
 
-  const returnContent =
-    returnTo === 'dashboard' ? (
-      <>
-        <Icon as={DashboardIcon} />
-        {t('error.go_to_dashboard', { defaultValue: 'Go to dashboard' })}
-      </>
-    ) : (
-      <>
-        <Icon as={HomeIcon} />
-        {t('error.return_to_home')}
-      </>
-    )
-
-  return (
-    <Flex direction='column' align='center' justify='center' textAlign='center' gap='3' minH='[30vh]' px='4'>
-      <Icon as={ErrorIcon} boxSize='icon.xl' color='fg.muted' />
-      <PageTitle>{t('error.crash_title', { defaultValue: 'Something went wrong' })}</PageTitle>
-      <PageSubtitle m='0' maxW='[45ch]'>
-        {t('error.crash_description', {
-          defaultValue: 'Reload the page or go back to the dashboard.',
-        })}
-      </PageSubtitle>
-
-      <Flex gap='3' wrap='wrap' justify='center'>
-        <Button variant='outline' onClick={() => window.location.reload()}>
-          <Icon as={RefreshIcon} />
-          {t('error.reload', { defaultValue: 'Reload' })}
-        </Button>
-        {returnHomeHref ? (
-          <Button asChild>
-            <a href={returnHomeHref}>{returnContent}</a>
-          </Button>
-        ) : (
-          <Button onClick={onReturnHome}>{returnContent}</Button>
-        )}
-      </Flex>
-    </Flex>
-  )
+  return <ErrorFallback onReturnHome={onReturnHome} returnHomeHref={returnHomeHref} returnTo={returnTo} />
 }
 
 // A route's errorElement catches render errors before `window.onerror`, so PostHog's automatic

@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { createTestI18n, render as renderWithProviders } from '~src/test-utils'
 import { capturePosthogException } from '~utils/analytics'
 import { ErrorBoundary } from './ErrorBoundary'
 
@@ -100,6 +101,44 @@ describe('ErrorBoundary', () => {
       expect(capturePosthogException).toHaveBeenCalledTimes(1)
     } finally {
       consoleError.mockRestore()
+    }
+  })
+
+  it('renders the default recovery UI when no fallback prop is provided', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const reload = vi.fn()
+    vi.spyOn(window, 'location', 'get').mockReturnValue({ ...window.location, reload })
+    const i18nInstance = await createTestI18n({
+      useReactI18next: true,
+      resources: {
+        en: {
+          common: {
+            error: {
+              crash_title: 'Something went wrong',
+              crash_description: 'Reload the page or go back to the dashboard.',
+              reload: 'Reload',
+              return_to_home: 'Back to home',
+            },
+          },
+        },
+      },
+    })
+
+    try {
+      renderWithProviders(
+        <ErrorBoundary>
+          <Throws />
+        </ErrorBoundary>,
+        { i18nInstance }
+      )
+
+      expect(screen.getByText('Something went wrong')).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/')
+      fireEvent.click(screen.getByRole('button', { name: 'Reload' }))
+      expect(reload).toHaveBeenCalledTimes(1)
+    } finally {
+      consoleError.mockRestore()
+      vi.restoreAllMocks()
     }
   })
 })
