@@ -986,4 +986,65 @@ describe('the wizard around the publish dialog', () => {
     await user.click(screen.getByRole('button', { name: 'view-back' }))
     await waitFor(() => expect(screen.getByPlaceholderText('Voting Process Title').closest('[inert]')).toBeNull())
   })
+
+  it('does not mark the form dirty when opening an unmodified draft', async () => {
+    mockApiClient.elections.get.mockResolvedValue({
+      id: draftId,
+      published: false,
+      addOns: {},
+      title: { default: 'Saved draft' },
+      description: { default: 'Saved description' },
+      questions: [
+        {
+          title: { default: 'Saved question' },
+          type: 'singlechoice',
+          choices: [
+            { title: { default: 'Yes' }, value: 0 },
+            { title: { default: 'No' }, value: 1 },
+          ],
+        },
+      ],
+    })
+    renderWizard(`/admin/processes/create?draftId=${draftId}`)
+
+    const title = await screen.findByPlaceholderText('Voting Process Title')
+    await waitFor(() => expect(title).toHaveValue('Saved draft'))
+
+    // Opening the draft should not trigger the leave-confirmation blocker.
+    expect(mockUseBlocker).not.toHaveBeenCalledWith(true)
+
+    // Subsequent edits mark the form dirty and engage the blocker.
+    await userEvent.setup().type(title, ' edited')
+    await waitFor(() => expect(mockUseBlocker).toHaveBeenLastCalledWith(true))
+  })
+
+  it('clears dirty state after a manual save so leaving does not warn even past the cooldown', async () => {
+    localStorage.clear()
+    renderWizard('/admin/processes/create')
+
+    const user = userEvent.setup()
+    const title = screen.getByPlaceholderText('Voting Process Title')
+    await user.type(title, 'My vote')
+    await waitFor(() => expect(mockUseBlocker).toHaveBeenLastCalledWith(true))
+
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(mockApiClient.elections.create).toHaveBeenCalledTimes(1))
+    await waitFor(() => expect(mockUseBlocker).toHaveBeenLastCalledWith(false))
+
+    // Move past the 30s save cooldown and force a re-render so `isSnoozed` is false:
+    // the blocker must stay off because the form itself is clean.
+    const now = Date.now()
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(now + 10 * 60 * 1000)
+    try {
+      mockUseBlocker.mockClear()
+      await user.click(screen.getByTestId('wizard-settings-toggle'))
+      await waitFor(() => expect(mockUseBlocker).toHaveBeenLastCalledWith(false))
+
+      // Editing again marks the form dirty and re-enables the blocker.
+      await user.type(title, ' updated')
+      await waitFor(() => expect(mockUseBlocker).toHaveBeenLastCalledWith(true))
+    } finally {
+      clock.mockRestore()
+    }
+  })
 })

@@ -227,9 +227,9 @@ export const useConfirmOnNavigate = ({ isDirty, isSubmitting, onOpen, onClose }:
     cancel()
   }
 
-  const saveCooldown = (ms: number) => {
+  const saveCooldown = useCallback((ms: number) => {
     setSnoozeUntil(Date.now() + Math.max(0, ms))
-  }
+  }, [])
 
   return { isSamePath, cancel, proceed, resetSamePath, saveCooldown }
 }
@@ -442,34 +442,50 @@ export const useFormDraftSaver = (
         throw e
       }
     },
-    [isDirty, draftLimitReached, organization?.address, getValues, writeDraft, formToVotingProcessRequest, saveCooldown]
+    [
+      isDirty,
+      draftLimitReached,
+      organization?.address,
+      getValues,
+      writeDraft,
+      formToVotingProcessRequest,
+      disableAnonymousVoting,
+      saveCooldown,
+    ]
   )
+
+  // Read through refs so re-renders (or dirty-state toggles) never tear down the
+  // 30s auto-save interval or window listeners and reset the countdown.
+  const saveDraftRef = useRef(saveDraft)
+  saveDraftRef.current = saveDraft
+  const isDirtyRef = useRef(isDirty)
+  isDirtyRef.current = isDirty
 
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
-      if (!isDirty) return
+      if (!isDirtyRef.current) return
       e.preventDefault()
       e.returnValue = ''
-      saveDraft(true)
+      saveDraftRef.current(true)
     }
     window.addEventListener('beforeunload', handleBeforeUnload)
     return () => window.removeEventListener('beforeunload', handleBeforeUnload)
-  }, [isDirty, saveDraft])
+  }, [])
 
   useEffect(() => {
     const handleFocusOut = () => {
-      saveDraft(true)
+      saveDraftRef.current(true)
     }
     window.addEventListener('focusout', handleFocusOut)
     return () => window.removeEventListener('focusout', handleFocusOut)
-  }, [saveDraft])
+  }, [])
 
   useEffect(() => {
     const id = setInterval(() => {
-      saveDraft(true)
+      saveDraftRef.current(true)
     }, saveTimeoutMs)
     return () => clearInterval(id)
-  }, [saveDraft])
+  }, [])
 
   // Publishing turns the draft into a process, so the stored pointer must be
   // dropped: a later "delete draft" following it would delete the vote we just
@@ -558,89 +574,95 @@ export const useCreateProcess = () => {
   })
 }
 
+const parseLocalDateTime = (dateStr?: string, timeStr?: string): string | undefined => {
+  if (!dateStr || !timeStr) return undefined
+  return parseFormDateTime(dateStr, timeStr).toISOString()
+}
+
 export const useFormToVotingProcessRequest = () => {
   const { DISABLE_ANONYMOUS_VOTING: disableAnonymousVoting } = useAppEnv()
   const { organization } = useOrganization()
+  const orgAddress = organization?.address
 
-  const parseLocalDateTime = (dateStr?: string, timeStr?: string): string | undefined => {
-    if (!dateStr || !timeStr) return undefined
-    return parseFormDateTime(dateStr, timeStr).toISOString()
-  }
+  return useCallback(
+    (form: Process, censusSpec: CensusSpec): CreateVotingProcessRequestWithMode => {
+      // The SAAS API rejects processes without an owner org. Draft saves are skipped and
+      // the publish/save buttons are disabled until the address resolves, so reaching this
+      // guard means a caller bypassed those checks.
+      if (!orgAddress) {
+        throw new Error('Organization address is not available yet')
+      }
 
-  return (form: Process, censusSpec: CensusSpec): CreateVotingProcessRequestWithMode => {
-    // The SAAS API rejects processes without an owner org. Draft saves are skipped and
-    // the publish/save buttons are disabled until the address resolves, so reaching this
-    // guard means a caller bypassed those checks.
-    if (!organization?.address) {
-      throw new Error('Organization address is not available yet')
-    }
+      const parsedStart = form.autoStart ? undefined : parseLocalDateTime(form.startDate, form.startTime)
+      const startRef = parsedStart ? new Date(parsedStart) : new Date()
+      const endDate =
+        form.endDate && form.endTime
+          ? parseLocalDateTime(form.endDate, form.endTime)
+          : addDays(startRef, 1).toISOString()
 
-    const parsedStart = form.autoStart ? undefined : parseLocalDateTime(form.startDate, form.startTime)
-    const startRef = parsedStart ? new Date(parsedStart) : new Date()
-    const endDate =
-      form.endDate && form.endTime ? parseLocalDateTime(form.endDate, form.endTime) : addDays(startRef, 1).toISOString()
+      const secretUntilTheEnd = form.resultVisibility === 'hidden'
+      // Every question carries whether voters see the results on the voting page, in both voting modes.
+      const showVoterResults = !!form.showVoterResults
 
-    const secretUntilTheEnd = form.resultVisibility === 'hidden'
-    // Every question carries whether voters see the results on the voting page, in both voting modes.
-    const showVoterResults = !!form.showVoterResults
+      const questions: VotingProcessQuestionRequest[] = form.questions.map((question) => {
+        const choices: Choice[] = question.options.map((q: Option, i: number) => ({
+          title: { default: q.option },
+          value: i,
+        }))
 
-    const questions: VotingProcessQuestionRequest[] = form.questions.map((question) => {
-      const choices: Choice[] = question.options.map((q: Option, i: number) => ({
-        title: { default: q.option },
-        value: i,
-      }))
+        const extended: Record<string, unknown> = question.extendedInfo
+          ? {
+              choices: question.options.map((q, i) => ({ value: i, description: q.description, image: q.image })),
+            }
+          : {}
+        const metadata: Record<string, unknown> = { ...extended, ...voterResultsMetadata(showVoterResults) }
 
-      const extended: Record<string, unknown> = question.extendedInfo
-        ? {
-            choices: question.options.map((q, i) => ({ value: i, description: q.description, image: q.image })),
+        if (question.type === SelectorTypes.Multiple) {
+          const maxChoices =
+            (question.maxNumberOfChoices ?? 0) > 0 ? question.maxNumberOfChoices! : question.options.length
+          return {
+            title: { default: question.title },
+            description: question.description ? { default: question.description } : undefined,
+            choices,
+            type: 'multichoice',
+            // uniqueChoices must stay false on multichoice: the backend derives the
+            // dense 0/1 layout (one field per choice) and maps this flag onto the
+            // on-chain uniqueValues, which would discard every multi-selection
+            // ballot at tally — the API rejects the combination since ballot 1.0.0.
+            typeSetup: { maxChoices, minChoices: question.minNumberOfChoices ?? 0, uniqueChoices: false },
+            secretUntilTheEnd,
+            metadata,
           }
-        : {}
-      const metadata: Record<string, unknown> = { ...extended, ...voterResultsMetadata(showVoterResults) }
+        }
 
-      if (question.type === SelectorTypes.Multiple) {
-        const maxChoices =
-          (question.maxNumberOfChoices ?? 0) > 0 ? question.maxNumberOfChoices! : question.options.length
         return {
           title: { default: question.title },
           description: question.description ? { default: question.description } : undefined,
           choices,
-          type: 'multichoice',
-          // uniqueChoices must stay false on multichoice: the backend derives the
-          // dense 0/1 layout (one field per choice) and maps this flag onto the
-          // on-chain uniqueValues, which would discard every multi-selection
-          // ballot at tally — the API rejects the combination since ballot 1.0.0.
-          typeSetup: { maxChoices, minChoices: question.minNumberOfChoices ?? 0, uniqueChoices: false },
+          type: 'singlechoice',
           secretUntilTheEnd,
           metadata,
         }
-      }
+      })
 
       return {
-        title: { default: question.title },
-        description: question.description ? { default: question.description } : undefined,
-        choices,
-        type: 'singlechoice',
-        secretUntilTheEnd,
-        metadata,
+        orgAddress,
+        title: { default: form.title },
+        description: form.description ? { default: form.description } : undefined,
+        startDate: parsedStart,
+        endDate,
+        streamUri: form.streamUri || undefined,
+        // The backend rejects an anonymous census inside the publish job rather than at the draft,
+        // so never let the flag through when the anonymous voting option is not offered.
+        census: disableAnonymousVoting ? { ...censusSpec, anonymous: undefined } : censusSpec,
+        questions,
+        // Sent on create and on every update: the draft PUT replaces everything and an absent `initialStatus`
+        // resets it. The flag only hides the switch.
+        ...(form.startPaused ? { initialStatus: 'PAUSED' as const } : {}),
       }
-    })
-
-    return {
-      orgAddress: organization.address,
-      title: { default: form.title },
-      description: form.description ? { default: form.description } : undefined,
-      startDate: parsedStart,
-      endDate,
-      streamUri: form.streamUri || undefined,
-      // The backend rejects an anonymous census inside the publish job rather than at the draft,
-      // so never let the flag through when the anonymous voting option is not offered.
-      census: disableAnonymousVoting ? { ...censusSpec, anonymous: undefined } : censusSpec,
-      questions,
-      // Sent on create and on every update: the draft PUT replaces everything and an absent `initialStatus`
-      // resets it. The flag only hides the switch.
-      ...(form.startPaused ? { initialStatus: 'PAUSED' as const } : {}),
-    }
-  }
+    },
+    [disableAnonymousVoting, orgAddress]
+  )
 }
 
 export const useDraft = (draftId?: string | null, { enabled = true }: { enabled?: boolean } = {}) => {
@@ -776,12 +798,13 @@ const ProcessCreateView = () => {
     if (!formDraft || isOwnDraft) return
     setNextId(Date.now().toString())
 
-    Object.entries(formDraft).forEach(([key, value]) => {
-      // A draft only stores its group once voter authentication is set up (see
-      // buildCensusSpec), so a missing one means "not saved yet", not "none":
-      // opening it must not clear a picked group.
-      if (key === 'groupId' && (groupId || !value)) return
-      methods.setValue(key as keyof Process, value as Process[keyof Process], { shouldDirty: true })
+    // A draft only stores its group once voter authentication is set up (see
+    // buildCensusSpec), so a missing one means "not saved yet", not "none":
+    // opening it must not clear a picked group.
+    const nextGroupId = groupId || !formDraft.groupId ? methods.getValues('groupId') : formDraft.groupId
+    methods.reset({
+      ...formDraft,
+      groupId: nextGroupId,
     })
   }, [formDraft, isOwnDraft, groupId, methods])
 
@@ -831,6 +854,7 @@ const ProcessCreateView = () => {
     try {
       const result = await saveDraft(false)
       if (result === 'saved') {
+        methods.reset(methods.getValues(), { keepValues: true, keepErrors: true })
         toast({
           title: t('process.create.save_draft_success', { defaultValue: 'Draft saved' }),
           type: 'success',
@@ -1044,7 +1068,7 @@ const ProcessCreateView = () => {
               )}
               <Spacer />
               <ButtonGroup size='sm'>
-                {isDirty && (
+                {(isDirty || effectiveDraftId) && (
                   <IconButton
                     onClick={openConfirmationModal}
                     variant='outline'
