@@ -35,14 +35,18 @@ describe('robotsTxt', () => {
 
 describe('robotsTxtHandler', () => {
   const previousAppUrl = process.env.APP_URL
+  const previousTrustProxy = process.env.TRUST_PROXY
 
   beforeEach(() => {
     delete process.env.APP_URL
+    delete process.env.TRUST_PROXY
   })
 
   afterEach(() => {
     if (previousAppUrl === undefined) delete process.env.APP_URL
     else process.env.APP_URL = previousAppUrl
+    if (previousTrustProxy === undefined) delete process.env.TRUST_PROXY
+    else process.env.TRUST_PROXY = previousTrustProxy
   })
 
   it('answers GET /robots.txt as plain text for the request host', () => {
@@ -80,13 +84,21 @@ describe('robotsTxtHandler', () => {
     expect(res.send.mock.calls[0][0]).toContain(ALLOW)
   })
 
+  it('ignores X-Forwarded-Host unless TRUST_PROXY=true', () => {
+    const { res } = run({ headers: { host: 'app-dev.vocdoni.io', 'x-forwarded-host': 'app.vocdoni.io' } })
+
+    expect(res.send.mock.calls[0][0]).toContain(DISALLOW)
+  })
+
   it('allows crawling behind a proxy that forwards the public host in X-Forwarded-Host', () => {
+    process.env.TRUST_PROXY = 'true'
     const { res } = run({ headers: { host: 'internal:8080', 'x-forwarded-host': 'app.vocdoni.io' } })
 
     expect(res.send.mock.calls[0][0]).toContain(ALLOW)
   })
 
   it('disallows crawling when X-Forwarded-Host is a non-production app', () => {
+    process.env.TRUST_PROXY = 'true'
     const { res } = run({ headers: { host: 'internal:8080', 'x-forwarded-host': 'app-stg.vocdoni.io' } })
 
     expect(res.send.mock.calls[0][0]).toContain(DISALLOW)
