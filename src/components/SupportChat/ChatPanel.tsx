@@ -23,7 +23,8 @@ const ContactActionsRow = () => {
       flexWrap='wrap'
       animationName='[slide-from-bottom, fade-in]'
       animationDuration='fast'
-      _motionReduce={{ animation: '[none]' }}
+      animationTimingFunction='ease-out'
+      _motionReduce={{ animationName: 'fade-in' }}
     >
       {CALCOM_EVENT_SLUG && (
         <BookerModalButton
@@ -190,7 +191,7 @@ export const ChatPanel = ({
           color='fg.muted'
           animationName='fade-in'
           animationDuration='fast'
-          _motionReduce={{ animation: '[none]' }}
+          animationTimingFunction='ease-out'
         >
           {t('support_chat.send_hint', {
             defaultValue: "When you're done, send with the send button or {{shortcut}}.",

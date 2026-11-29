@@ -13,30 +13,16 @@ export function WhatsAppButton({ noExpand }: WhatsAppButtonProps) {
   const whatsappUrl = `https://wa.me/${phoneNumber}`
 
   return (
-    <Button asChild className='group' variant='whatsapp' overflow='hidden'>
+    <Button asChild variant='whatsapp'>
       <a
         href={whatsappUrl}
         target='_blank'
         rel='noopener noreferrer'
-        // The hover label is invisible until hover, so it does not count as the link's name
-        aria-label={t('whatsapp_contact', 'Talk with us!')}
+        aria-label={noExpand ? t('whatsapp_contact', 'Talk with us!') : undefined}
       >
-        <HStack gap='0'>
+        <HStack gap='2'>
           <Icon as={WhatsappIcon} boxSize='icon.lg' flexShrink={0} />
-          {!noExpand && (
-            <Text
-              as='span'
-              ml='0'
-              maxW='0'
-              opacity='[0]'
-              whiteSpace='nowrap'
-              overflow='hidden'
-              transition='[max-width {durations.slow} ease, margin-left {durations.slow} ease, opacity {durations.moderate}]'
-              _groupHover={{ maxW: '48', ml: '2', opacity: '[1]' }}
-            >
-              {t('whatsapp_contact', 'Talk with us!')}
-            </Text>
-          )}
+          {!noExpand && <Text as='span'>{t('whatsapp_contact', 'Talk with us!')}</Text>}
         </HStack>
       </a>
     </Button>

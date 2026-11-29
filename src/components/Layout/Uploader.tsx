@@ -182,7 +182,8 @@ export const AvatarUploader = (props: FormControlProps) => {
               opacity='[0]'
               _hover={{ opacity: '[1]' }}
               _focusWithin={{ opacity: '[1]' }}
-              transition='[opacity {durations.moderate}]'
+              transition='[opacity {durations.fast} {easings.ease-out}]'
+              _motionReduce={{ transition: '[none]' }}
               borderRadius='full'
             >
               <IconButton
@@ -211,7 +212,8 @@ export const AvatarUploader = (props: FormControlProps) => {
               borderRadius='full'
               border='md'
               borderColor={isDragActive ? 'state.dragover.border' : 'transparent'}
-              transition='[all {durations.moderate} ease-in-out]'
+              transition='[border-color {durations.fast} {easings.ease-out}]'
+              _motionReduce={{ transition: '[none]' }}
               display='flex'
               alignItems='center'
               justifyContent='center'

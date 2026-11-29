@@ -39,11 +39,17 @@ export const Sidebar = ({ show, ...props }: SidebarProps) => (
     // the failing setting), and a transitioned one stays hidden for a while.
     transition={
       show
-        ? '[transform {durations.moderate} ease, opacity {durations.moderate} ease, visibility {durations.instant}]'
-        : '[transform {durations.moderate} ease, opacity {durations.moderate} ease, visibility {durations.instant} linear {durations.moderate}]'
+        ? '[transform {durations.moderate} {easings.ease-out}, opacity {durations.fast} {easings.ease-out}, visibility {durations.instant}]'
+        : '[transform {durations.fast} {easings.ease-out}, opacity {durations.fast} {easings.ease-out}, visibility {durations.instant} linear {durations.fast}]'
     }
     transform={show ? 'translateX(0)' : 'translateX(100%)'}
     opacity={show ? '[1]' : '[0]'}
+    _motionReduce={{
+      transform: 'none',
+      transition: show
+        ? '[opacity {durations.fast} {easings.ease-out}, visibility {durations.instant}]'
+        : '[opacity {durations.fast} {easings.ease-out}, visibility {durations.instant} linear {durations.fast}]',
+    }}
     // Closed, `opacity: 0` alone would leave the panel focusable and announced.
     // `visibility` (delayed on close, so it still slides out) fixes that everywhere
     // except react-select, which forces `visibility: visible` back on its own

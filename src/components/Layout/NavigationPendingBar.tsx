@@ -24,6 +24,7 @@ export const NavigationPendingBar = () => {
         insetX='0'
         animationName='fade-in'
         animationDuration='moderate'
+        animationTimingFunction='ease-out'
         animationDelay='fast'
         animationFillMode='backwards'
       >

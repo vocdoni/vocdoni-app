@@ -20,7 +20,8 @@ export const TypingIndicator = () => (
     py='2.5'
     animationName='[slide-from-bottom, fade-in]'
     animationDuration='fast'
-    _motionReduce={{ animation: '[none]' }}
+    animationTimingFunction='ease-out'
+    _motionReduce={{ animationName: 'fade-in' }}
   >
     {[0, 1, 2].map((dot) => (
       <Box
@@ -58,7 +59,8 @@ export const MessageBubble = ({ message }: { message: ChatMessage }) => {
       borderColor={message.isError ? 'border.error' : undefined}
       animationName='[slide-from-bottom, fade-in]'
       animationDuration='fast'
-      _motionReduce={{ animation: '[none]' }}
+      animationTimingFunction='ease-out'
+      _motionReduce={{ animationName: 'fade-in' }}
     >
       {message.text}
     </Box>

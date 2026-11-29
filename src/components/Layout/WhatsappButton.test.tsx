@@ -11,9 +11,11 @@ describe('WhatsAppButton', () => {
     expect(link).not.toHaveAttribute('role')
   })
 
-  it('keeps the same name when the hover label is rendered', () => {
+  it('shows the visible label at rest without hover-only layout clipping', () => {
     render(<WhatsAppButton />)
 
-    expect(screen.getByRole('link', { name: 'Talk with us!' })).toBeInTheDocument()
+    const link = screen.getByRole('link', { name: 'Talk with us!' })
+    expect(link).toBeInTheDocument()
+    expect(screen.getByText('Talk with us!')).toBeVisible()
   })
 })

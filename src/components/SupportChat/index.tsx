@@ -64,8 +64,9 @@ const SupportChatWidget = () => {
           borderColor='border'
           bg='bg.panel'
           animationName='[slide-from-bottom, fade-in]'
-          animationDuration='moderate'
-          _motionReduce={{ animation: '[none]' }}
+          animationDuration='fast'
+          animationTimingFunction='ease-out'
+          _motionReduce={{ animationName: 'fade-in' }}
         >
           {/* No aria-label: the visible teaser text is the accessible name, and
               must not collide with the launcher's "Open support chat" */}
@@ -98,8 +99,11 @@ const SupportChatWidget = () => {
           _open: '[slide-from-bottom, fade-in]',
           _closed: '[slide-to-bottom, fade-out]',
         }}
-        animationDuration='moderate'
-        _motionReduce={{ animation: '[none]' }}
+        animationDuration={{ _open: 'moderate', _closed: 'fast' }}
+        animationTimingFunction='ease-out'
+        _motionReduce={{
+          animationName: { _open: 'fade-in', _closed: 'fade-out' },
+        }}
       >
         <ChatPanel
           open={open}

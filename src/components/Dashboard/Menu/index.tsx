@@ -44,7 +44,6 @@ const DashboardMenu = ({
         w={reduced ? 'dashboard.menu.collapsed' : 'dashboard.menu.expanded'}
         h='dvh'
         zIndex='dashboard-menu'
-        transition='[width {durations.slow} ease]'
       >
         <DashboardMenuContent onToggleReduced={onToggleReduced} menu={menu} />
       </Box>
