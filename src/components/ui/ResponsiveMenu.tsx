@@ -2,6 +2,7 @@ import { Button, Drawer, IconButton, Menu, Portal } from '@chakra-ui/react'
 import { cloneElement, Fragment, useState, type ElementType, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useIsMobile } from '~components/ui/useIsMobile'
+import { useSheetDragToDismiss } from '~components/ui/useSheetDragToDismiss'
 import { MoreIcon } from '~theme/icons'
 
 export type ResponsiveMenuItem = {
@@ -56,6 +57,11 @@ export const ResponsiveMenu = ({ label, title, trigger, items }: ResponsiveMenuP
   // dashboard, so the first render reads the screen.
   const isMobile = useIsMobile({ ssr: false })
   const [open, setOpen] = useState(false)
+  const sheetGesture = useSheetDragToDismiss({
+    open,
+    enabled: !!isMobile,
+    onDismiss: () => setOpen(false),
+  })
   const sorted = ordered(items)
   const firstDanger = sorted.findIndex((item) => item.danger)
 
@@ -86,7 +92,7 @@ export const ResponsiveMenu = ({ label, title, trigger, items }: ResponsiveMenuP
           <Portal>
             <Drawer.Backdrop />
             <Drawer.Positioner>
-              <Drawer.Content>
+              <Drawer.Content {...sheetGesture}>
                 <Drawer.Header>
                   <Drawer.Title>{title ?? label}</Drawer.Title>
                 </Drawer.Header>

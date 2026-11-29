@@ -148,5 +148,19 @@ describe('ResponsiveMenu', () => {
       expect(onEdit).not.toHaveBeenCalled()
       await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     })
+
+    it('dismisses the bottom sheet when swiped downward', async () => {
+      const { fireEvent } = await import('@testing-library/react')
+      render(<ResponsiveMenu label='Vote actions' items={items()} />)
+      await userEvent.click(screen.getByRole('button', { name: 'Vote actions' }))
+      const sheet = await screen.findByRole('dialog', { name: 'Vote actions' })
+
+      fireEvent.pointerDown(sheet, { pointerId: 1, isPrimary: true, clientX: 120, clientY: 200, timeStamp: 10 })
+      fireEvent.pointerMove(sheet, { pointerId: 1, isPrimary: true, clientX: 120, clientY: 220, timeStamp: 30 })
+      fireEvent.pointerMove(sheet, { pointerId: 1, isPrimary: true, clientX: 120, clientY: 320, timeStamp: 70 })
+      fireEvent.pointerUp(sheet, { pointerId: 1, isPrimary: true, clientX: 120, clientY: 320, timeStamp: 80 })
+
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    })
   })
 })

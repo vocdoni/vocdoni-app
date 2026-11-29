@@ -12,6 +12,8 @@ import {
 import * as React from 'react'
 import { useTranslation } from 'react-i18next'
 import { DialogHeader } from '~components/ui/DialogHeader'
+import { useIsMobile } from '~components/ui/useIsMobile'
+import { useSheetDragToDismiss } from '~components/ui/useSheetDragToDismiss'
 import { WarningIcon } from '~theme/icons'
 import { ConfirmModal } from '~theme/recipes/confirmModal'
 
@@ -123,6 +125,8 @@ export const ConfirmDialogContent = ({
 export type ConfirmDialogShellProps = Omit<DialogRootProps, 'children'> & {
   layout?: ConfirmDialogLayout
   contentProps?: DialogContentProps
+  sheetDismissDisabled?: boolean
+  onSheetDismiss?: () => void
   children: React.ReactNode
 }
 
@@ -133,15 +137,45 @@ export type ConfirmDialogShellProps = Omit<DialogRootProps, 'children'> & {
 export const ConfirmDialogShell = ({
   layout = 'decision',
   contentProps,
+  sheetDismissDisabled = false,
+  onSheetDismiss,
   children,
   ...rootProps
 }: ConfirmDialogShellProps) => {
   const styles = useSlotRecipe({ recipe: ConfirmModal })({ layout })
+  const isMobile = useIsMobile()
+  const dismissSheet =
+    onSheetDismiss ?? (rootProps.onOpenChange ? () => rootProps.onOpenChange?.({ open: false }) : undefined)
+  const sheetGesture = useSheetDragToDismiss({
+    open: rootProps.open,
+    enabled: layout === 'decision' && !!isMobile && rootProps.closeOnInteractOutside !== false && !sheetDismissDisabled,
+    onDismiss: dismissSheet,
+  })
   return (
     <Dialog.Root {...rootProps}>
       <Dialog.Backdrop css={styles.backdrop} />
       <Dialog.Positioner css={styles.positioner}>
-        <Dialog.Content css={styles.content} {...contentProps}>
+        <Dialog.Content
+          ref={sheetGesture.ref}
+          css={styles.content}
+          {...contentProps}
+          onPointerDown={(e) => {
+            sheetGesture.onPointerDown(e)
+            contentProps?.onPointerDown?.(e)
+          }}
+          onPointerMove={(e) => {
+            sheetGesture.onPointerMove(e)
+            contentProps?.onPointerMove?.(e)
+          }}
+          onPointerUp={(e) => {
+            sheetGesture.onPointerUp(e)
+            contentProps?.onPointerUp?.(e)
+          }}
+          onPointerCancel={(e) => {
+            sheetGesture.onPointerCancel(e)
+            contentProps?.onPointerCancel?.(e)
+          }}
+        >
           {children}
         </Dialog.Content>
       </Dialog.Positioner>
@@ -171,7 +205,14 @@ export const ConfirmDialog = ({
   children,
   ...dialogProps
 }: ConfirmDialogProps) => (
-  <ConfirmDialogShell layout={layout} {...dialogProps}>
+  <ConfirmDialogShell
+    layout={layout}
+    sheetDismissDisabled={Boolean(cancelDisabled || loading)}
+    onSheetDismiss={
+      onCancel ?? (dialogProps.onOpenChange ? () => dialogProps.onOpenChange?.({ open: false }) : undefined)
+    }
+    {...dialogProps}
+  >
     <ConfirmDialogContent
       {...{ title, description, warning, confirmText, cancelText, onConfirm, onCancel, loading, tone, layout }}
       {...{ cancelDisabled, confirmProps, extraActions, separateCancel }}

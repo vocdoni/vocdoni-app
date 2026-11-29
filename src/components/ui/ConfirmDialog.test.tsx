@@ -94,4 +94,27 @@ describe('ConfirmDialog', () => {
 
     expect(document.querySelector('[data-part="warning"]')).toBeNull()
   })
+
+  it('dismisses the mobile decision sheet on downward swipe unless cancelDisabled or loading', async () => {
+    const onOpenChange = vi.fn()
+    const { rerender } = render(
+      <ConfirmDialog open title='End vote?' onConfirm={() => {}} onOpenChange={onOpenChange} />
+    )
+    const dialog = await screen.findByRole('dialog', { name: 'End vote?' })
+
+    fireEvent.pointerDown(dialog, { pointerId: 1, isPrimary: true, clientX: 100, clientY: 200, timeStamp: 10 })
+    fireEvent.pointerMove(dialog, { pointerId: 1, isPrimary: true, clientX: 100, clientY: 220, timeStamp: 30 })
+    fireEvent.pointerMove(dialog, { pointerId: 1, isPrimary: true, clientX: 100, clientY: 320, timeStamp: 70 })
+    fireEvent.pointerUp(dialog, { pointerId: 1, isPrimary: true, clientX: 100, clientY: 320, timeStamp: 80 })
+
+    expect(onOpenChange).toHaveBeenCalledWith(expect.objectContaining({ open: false }))
+
+    onOpenChange.mockClear()
+    rerender(<ConfirmDialog open loading title='End vote?' onConfirm={() => {}} onOpenChange={onOpenChange} />)
+    fireEvent.pointerDown(dialog, { pointerId: 1, isPrimary: true, clientX: 100, clientY: 200, timeStamp: 10 })
+    fireEvent.pointerMove(dialog, { pointerId: 1, isPrimary: true, clientX: 100, clientY: 320, timeStamp: 70 })
+    fireEvent.pointerUp(dialog, { pointerId: 1, isPrimary: true, clientX: 100, clientY: 320, timeStamp: 80 })
+
+    expect(onOpenChange).not.toHaveBeenCalled()
+  })
 })
