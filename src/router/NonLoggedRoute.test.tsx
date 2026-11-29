@@ -30,6 +30,9 @@ const renderAt = (initialEntry: string, element = <NonLoggedRoute />) =>
         <Route element={element}>
           <Route path={Routes.auth.verify} element={<div>Verify</div>} />
           <Route path={Routes.auth.signIn} element={<div>Sign in</div>} />
+          <Route path={Routes.auth.passwordReset} element={<div>Password reset</div>} />
+          <Route path={Routes.integrators.signIn} element={<div>Integrators sign in</div>} />
+          <Route path={Routes.integrators.passwordReset} element={<div>Integrators password reset</div>} />
         </Route>
         <Route path={Routes.auth.organizationCreate} element={<div>Create organization</div>} />
         <Route path={Routes.dashboard.base} element={<div>Dashboard</div>} />
@@ -89,5 +92,32 @@ describe('NonLoggedRoute', () => {
     renderAt(Routes.auth.signIn)
 
     expect(screen.getByText('Sign in')).toBeInTheDocument()
+  })
+
+  it('allows an authenticated account to visit the account password reset route', () => {
+    mockAuth({ currentAddress: '0x123' })
+
+    renderAt(Routes.auth.passwordReset)
+
+    expect(screen.getByText('Password reset')).toBeInTheDocument()
+    expect(screen.queryByText('Dashboard')).not.toBeInTheDocument()
+  })
+
+  it('allows an authenticated account to visit the integrators password reset route', () => {
+    mockAuth({ currentAddress: '0x123' })
+
+    renderAt(Routes.integrators.passwordReset, <NonLoggedRoute redirectTo={Routes.integrators.base} />)
+
+    expect(screen.getByText('Integrators password reset')).toBeInTheDocument()
+    expect(screen.queryByText('Integrators')).not.toBeInTheDocument()
+  })
+
+  it('redirects an authenticated account away from other integrators auth routes', () => {
+    mockAuth({ currentAddress: '0x123' })
+
+    renderAt(Routes.integrators.signIn, <NonLoggedRoute redirectTo={Routes.integrators.base} />)
+
+    expect(screen.getByText('Integrators')).toBeInTheDocument()
+    expect(screen.queryByText('Integrators sign in')).not.toBeInTheDocument()
   })
 })
