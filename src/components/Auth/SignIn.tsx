@@ -1,6 +1,6 @@
 import { Box, Button, Flex, Link, Text } from '@chakra-ui/react'
 import { useMutation } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { NavLink, useNavigate, useOutletContext } from 'react-router'
@@ -16,7 +16,7 @@ import { useToast } from '~components/Toast'
 import { AuthOutletContextType } from '~elements/LayoutAuth'
 import { Routes } from '~src/router/routes'
 import { AnalyticsEvents } from '~utils/analytics'
-import GoogleAuth from './GoogleAuth'
+const GoogleAuth = lazy(() => import('./GoogleAuth'))
 
 type FormData = ILoginParams
 
@@ -177,7 +177,15 @@ const SignIn = ({
           <OrSeparator my='6' />
         </Box>
       </FormProvider>
-      <GoogleAuth />
+      <Suspense
+        fallback={
+          <Button variant='outline' w='full' loading>
+            {t('signin_google')}
+          </Button>
+        }
+      >
+        <GoogleAuth />
+      </Suspense>
 
       <Text
         display={'flex'}
