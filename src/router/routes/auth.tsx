@@ -1,5 +1,6 @@
 import { lazy } from 'react'
 // These aren't lazy loaded since they are main layouts and related components
+import Error from '~elements/Error'
 import LayoutAuth from '~elements/LayoutAuth'
 import { Routes } from '.'
 import AccountProtectedRoute from '../AccountProtectedRoute'
@@ -78,6 +79,7 @@ const AuthElements = [
 export const useAuthRoutes = () => {
   return {
     element: <LayoutAuth />,
+    errorElement: <Error />,
     children: AuthElements,
   }
 }
@@ -89,6 +91,7 @@ export const useCreateOrganizationRoutes = () => {
         <AccountProtectedRoute />
       </SuspenseLoader>
     ),
+    errorElement: <Error />,
     children: [
       {
         element: <LayoutAuth />,

@@ -10,6 +10,7 @@ import { AnalyticsProvider } from '~components/AnalyticsProvider'
 import { AuthProvider } from '~components/Auth/AuthContext'
 import { CookieConsent } from '~components/Cookies/CookieConsent'
 import { ConnectionToastProvider } from '~components/Layout/ConnectionToast'
+import { ErrorBoundary, ErrorFallback } from '~components/Layout/ErrorBoundary'
 import { ToastProvider } from '~components/Toast'
 import { setActiveI18n } from '~i18n/active-language'
 import { ApiClientProvider, AUTH_STORAGE_KEY } from '~src/providers/ApiClientProvider'
@@ -75,13 +76,17 @@ export const AppProviders = ({
   // an effect, so the first request a child fires already carries the language.
   setActiveI18n(i18nInstance)
 
+  const returnHomeHref = language ? `/${language}` : '/'
+
   return (
     <AppEnvProvider value={appEnv}>
       <I18nextProvider i18n={i18nInstance}>
         <Theme followSystem={followSystem} primaryColor={primaryColor}>
-          <QueryClientProvider client={client}>
-            <AppRuntimeProviders>{children}</AppRuntimeProviders>
-          </QueryClientProvider>
+          <ErrorBoundary fallback={<ErrorFallback returnHomeHref={returnHomeHref} />}>
+            <QueryClientProvider client={client}>
+              <AppRuntimeProviders>{children}</AppRuntimeProviders>
+            </QueryClientProvider>
+          </ErrorBoundary>
         </Theme>
       </I18nextProvider>
     </AppEnvProvider>

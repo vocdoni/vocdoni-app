@@ -112,6 +112,28 @@ describe('Providers', () => {
     expect(window.localStorage.getItem(PUBLIC_LANGUAGE_STORAGE_KEY)).toBe('ca')
   })
 
+  it('catches render errors in AppProviders children and renders the recovery UI', async () => {
+    const { AppProviders } = await import('./AppProviders')
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const ThrowingChild = (): never => {
+      throw new Error('post-hydration crash')
+    }
+
+    try {
+      render(
+        <AppProviders language='en'>
+          <ThrowingChild />
+        </AppProviders>
+      )
+
+      expect(screen.getByText('Something went wrong')).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Reload' })).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/en')
+    } finally {
+      consoleError.mockRestore()
+    }
+  })
+
   it('keeps the HTML language and native translations in sync across language switches and history', async () => {
     const { Providers } = await import('./Providers')
     // What +onBeforeRenderClient does before Vike renders a localized page.
