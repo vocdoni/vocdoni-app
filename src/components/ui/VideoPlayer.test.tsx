@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '~src/test-utils'
+import { act, fireEvent, render, screen } from '~src/test-utils'
 import { VideoPlayer } from './VideoPlayer'
 
 // Stand-in for react-player's wrapper (Player.js): it hands the node to the forwarded ref and drops whatever that
@@ -20,7 +20,24 @@ vi.mock('react-player', async () => {
   }
 })
 
-const playerHost = (container: HTMLElement) => container.querySelector('fake-player') as HTMLElement
+const playerHost = (container: HTMLElement) => container.querySelector('fake-player') as HTMLElement | null
+
+const renderPlayer = async (ui: React.ReactElement) => {
+  let rendered: ReturnType<typeof render>
+  await act(async () => {
+    rendered = render(ui)
+  })
+  return rendered!
+}
+
+const waitForPlayerHost = async (container: HTMLElement) => {
+  let host: HTMLElement | null = null
+  await vi.waitFor(() => {
+    host = playerHost(container)
+    expect(host).not.toBeNull()
+  })
+  return host!
+}
 
 const addIframe = (root: ShadowRoot) => {
   const iframe = document.createElement('iframe')
@@ -30,16 +47,16 @@ const addIframe = (root: ShadowRoot) => {
 
 describe('VideoPlayer', () => {
   it('titles the iframe inside the player shadow root', async () => {
-    const { container } = render(<VideoPlayer src='https://example.test/live' title='Board election' />)
-    const root = playerHost(container).attachShadow({ mode: 'open' })
+    const { container } = await renderPlayer(<VideoPlayer src='https://example.test/live' title='Board election' />)
+    const root = (await waitForPlayerHost(container)).attachShadow({ mode: 'open' })
     const iframe = addIframe(root)
 
     await vi.waitFor(() => expect(iframe).toHaveAttribute('title', 'Board election'))
   })
 
   it('titles an iframe the player rebuilds later', async () => {
-    const { container } = render(<VideoPlayer src='https://example.test/live' title='Board election' />)
-    const root = playerHost(container).attachShadow({ mode: 'open' })
+    const { container } = await renderPlayer(<VideoPlayer src='https://example.test/live' title='Board election' />)
+    const root = (await waitForPlayerHost(container)).attachShadow({ mode: 'open' })
     addIframe(root)
     await vi.waitFor(() => expect(root.querySelector('iframe')).toHaveAttribute('title', 'Board election'))
 
@@ -50,8 +67,8 @@ describe('VideoPlayer', () => {
   })
 
   it('follows a changed title', async () => {
-    const { container, rerender } = render(<VideoPlayer src='https://example.test/live' title='English' />)
-    const root = playerHost(container).attachShadow({ mode: 'open' })
+    const { container, rerender } = await renderPlayer(<VideoPlayer src='https://example.test/live' title='English' />)
+    const root = (await waitForPlayerHost(container)).attachShadow({ mode: 'open' })
     const iframe = addIframe(root)
     await vi.waitFor(() => expect(iframe).toHaveAttribute('title', 'English'))
 
@@ -61,8 +78,8 @@ describe('VideoPlayer', () => {
   })
 
   it('never writes the old title again once the title changed and the iframe was rebuilt', async () => {
-    const { container, rerender } = render(<VideoPlayer src='https://example.test/live' title='English' />)
-    const root = playerHost(container).attachShadow({ mode: 'open' })
+    const { container, rerender } = await renderPlayer(<VideoPlayer src='https://example.test/live' title='English' />)
+    const root = (await waitForPlayerHost(container)).attachShadow({ mode: 'open' })
     addIframe(root)
     await vi.waitFor(() => expect(root.querySelector('iframe')).toHaveAttribute('title', 'English'))
 
@@ -77,8 +94,10 @@ describe('VideoPlayer', () => {
   })
 
   it('stops titling iframes once unmounted', async () => {
-    const { container, unmount } = render(<VideoPlayer src='https://example.test/live' title='Board election' />)
-    const root = playerHost(container).attachShadow({ mode: 'open' })
+    const { container, unmount } = await renderPlayer(
+      <VideoPlayer src='https://example.test/live' title='Board election' />
+    )
+    const root = (await waitForPlayerHost(container)).attachShadow({ mode: 'open' })
     addIframe(root)
     await vi.waitFor(() => expect(root.querySelector('iframe')).toHaveAttribute('title', 'Board election'))
 
@@ -91,8 +110,10 @@ describe('VideoPlayer', () => {
   })
 
   it('stops polling for a shadow root once unmounted', async () => {
-    const { container, unmount } = render(<VideoPlayer src='https://example.test/live' title='Board election' />)
-    const host = playerHost(container)
+    const { container, unmount } = await renderPlayer(
+      <VideoPlayer src='https://example.test/live' title='Board election' />
+    )
+    const host = await waitForPlayerHost(container)
     unmount()
 
     const iframe = addIframe(host.attachShadow({ mode: 'open' }))
@@ -114,15 +135,17 @@ describe('VideoPlayer', () => {
       expect(playerHost(container)).toBeNull()
     })
 
-    it('mounts the player on click and moves focus into it, not to the body', () => {
+    it('mounts the player on click and moves focus into it, not to the body', async () => {
       const { container } = render(
         <VideoPlayer src='https://example.test/live' title='How to vote' preview='https://example.test/thumb.jpg' />
       )
 
-      fireEvent.click(screen.getByRole('button', { name: 'How to vote' }))
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'How to vote' }))
+      })
 
-      expect(playerHost(container)).not.toBeNull()
-      expect(document.activeElement).toBe(playerHost(container))
+      const host = await waitForPlayerHost(container)
+      expect(document.activeElement).toBe(host)
       expect(screen.queryByRole('button', { name: 'How to vote' })).not.toBeInTheDocument()
     })
 
