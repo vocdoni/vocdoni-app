@@ -4,30 +4,22 @@ import { clearPublicLanguageCookie, getStoredPublicLanguage, persistPublicLangua
 import { useAppEnv, useLanguagesEnv } from '~src/app-env'
 
 import { AlertRoot as Alert, AlertDescription, AlertTitle, Box, Button, HStack, Link } from '@chakra-ui/react'
-import { getCookieConsent, hasCookieConsent, initializeGTM, setCookieConsent } from './utils'
+import { hasCookieConsent, setCookieConsent } from './utils'
 
 export function CookieConsent() {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const [mounted, setMounted] = useState(false)
-  const { PRIVACY_POLICY_URL: privacyPolicyUrl, GTM_CONTAINER_ID: gtmId } = useAppEnv()
+  const { PRIVACY_POLICY_URL: privacyPolicyUrl } = useAppEnv()
   const supportedLanguages = Object.keys(useLanguagesEnv())
 
   useEffect(() => {
     setMounted(true)
-    // Check if user has already made a choice
-    const hasConsent = hasCookieConsent()
-
-    if (hasConsent) {
-      // User has already made a choice, initialize GTM accordingly
-      const consent = getCookieConsent()
-      const accepted = consent === 'accepted'
-      initializeGTM(accepted, gtmId)
-    } else {
+    if (!hasCookieConsent()) {
       // Show the cookie consent banner
       setOpen(true)
     }
-  }, [gtmId])
+  }, [])
 
   const syncPublicLanguageCookie = () => {
     const storedLanguage = getStoredPublicLanguage({
@@ -47,7 +39,6 @@ export function CookieConsent() {
   const handleAccept = () => {
     setCookieConsent(true)
     syncPublicLanguageCookie()
-    initializeGTM(true, gtmId)
     setOpen(false)
   }
 
@@ -57,7 +48,6 @@ export function CookieConsent() {
       document,
       location: window.location,
     })
-    initializeGTM(false, gtmId)
     setOpen(false)
   }
 

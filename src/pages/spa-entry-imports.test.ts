@@ -18,6 +18,7 @@ const LAZY_ONLY = [
   /^@wagmi\//,
   /^viem/,
   /^@vocdoni\/rainbowkit-wallets/,
+  /^react-gtm-module/,
 ]
 
 // The app's tsconfig, so the `~` path aliases resolve as they do in the build.
