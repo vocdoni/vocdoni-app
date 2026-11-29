@@ -7,13 +7,13 @@ import { ManagedOrganizationRow } from '~src/queries/integrators'
 import { shortAddress } from '~utils/address'
 import { currency } from '~utils/numbers'
 
-const formatDate = (value: string) => {
+const formatDate = (value: string, language: string) => {
   if (!value) return '-'
   const date = new Date(value)
-  return isNaN(date.getTime()) ? value : date.toLocaleDateString()
+  return isNaN(date.getTime()) ? value : date.toLocaleDateString(language)
 }
 
-const formatCount = (value?: number) => (value ?? 0).toLocaleString()
+const formatCount = (value: number | undefined, language: string) => (value ?? 0).toLocaleString(language)
 
 type ManagedOrganizationsTableProps = {
   organizations: ManagedOrganizationRow[]
@@ -22,7 +22,7 @@ type ManagedOrganizationsTableProps = {
 }
 
 export const ManagedOrganizationsTable = ({ organizations, canEditCaps = false }: ManagedOrganizationsTableProps) => {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const [editing, setEditing] = useState<ManagedOrganizationRow | null>(null)
   // The spend columns and the cap editor only appear once the backend reports spend, so the table
   // looks unchanged against a backend without them.
@@ -86,9 +86,9 @@ export const ManagedOrganizationsTable = ({ organizations, canEditCaps = false }
                         <Code title={org.address}>{shortAddress(org.address)}</Code>
                       )}
                     </Table.Cell>
-                    <Table.Cell textAlign='end'>{formatCount(org.counters?.processes)}</Table.Cell>
-                    <Table.Cell textAlign='end'>{formatCount(org.counters?.sentSMS)}</Table.Cell>
-                    <Table.Cell textAlign='end'>{formatCount(org.counters?.sentEmails)}</Table.Cell>
+                    <Table.Cell textAlign='end'>{formatCount(org.counters?.processes, i18n.language)}</Table.Cell>
+                    <Table.Cell textAlign='end'>{formatCount(org.counters?.sentSMS, i18n.language)}</Table.Cell>
+                    <Table.Cell textAlign='end'>{formatCount(org.counters?.sentEmails, i18n.language)}</Table.Cell>
                     {showSpend && <Table.Cell textAlign='end'>{currency(org.spentCents ?? 0)}</Table.Cell>}
                     {showSpend && (
                       <Table.Cell textAlign='end'>
@@ -106,7 +106,7 @@ export const ManagedOrganizationsTable = ({ organizations, canEditCaps = false }
                         </Stack>
                       </Table.Cell>
                     )}
-                    <Table.Cell>{formatDate(org.createdAt)}</Table.Cell>
+                    <Table.Cell>{formatDate(org.createdAt, i18n.language)}</Table.Cell>
                     {showEdit && (
                       <Table.Cell>
                         <Button size='xs' variant='outline' onClick={() => setEditing(org)}>
