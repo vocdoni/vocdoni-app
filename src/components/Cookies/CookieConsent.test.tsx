@@ -6,7 +6,7 @@ import { render } from '~src/test-utils'
 import { CookieConsent } from './CookieConsent'
 import { getCookieConsent, setCookieConsent } from './utils'
 
-const mockTagManagerInitialize = vi.fn()
+const mockTagManagerInitialize = vi.hoisted(() => vi.fn())
 
 vi.mock('react-gtm-module', () => ({
   default: {
@@ -34,32 +34,35 @@ describe('CookieConsent', () => {
     window.history.pushState({}, '', '/processes/0x1234')
   })
 
-  it('stores accepted consent without initializing GTM directly', () => {
+  it('stores accepted consent without initializing GTM directly', async () => {
     renderCookieConsent()
 
     fireEvent.click(screen.getByRole('button', { name: 'Accept' }))
 
     expect(getCookieConsent()).toBe('accepted')
+    await new Promise((resolve) => setTimeout(resolve, 0))
     expect(mockTagManagerInitialize).not.toHaveBeenCalled()
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
-  it('stores rejected consent without initializing GTM directly', () => {
+  it('stores rejected consent without initializing GTM directly', async () => {
     renderCookieConsent()
 
     fireEvent.click(screen.getByRole('button', { name: 'Reject' }))
 
     expect(getCookieConsent()).toBe('rejected')
+    await new Promise((resolve) => setTimeout(resolve, 0))
     expect(mockTagManagerInitialize).not.toHaveBeenCalled()
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
-  it('stays hidden and does not initialize GTM when consent was already accepted', () => {
+  it('stays hidden and does not initialize GTM when consent was already accepted', async () => {
     setCookieConsent(true)
 
     renderCookieConsent()
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    await new Promise((resolve) => setTimeout(resolve, 0))
     expect(mockTagManagerInitialize).not.toHaveBeenCalled()
   })
 })

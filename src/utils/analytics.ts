@@ -73,7 +73,7 @@ const gtmConsentSignal = (state: 'granted' | 'denied') => ({
     analytics_storage: state,
     functionality_storage: state,
     personalization_storage: state,
-    security_storage: 'granted', // always granted
+    security_storage: 'granted',
   },
 })
 
@@ -107,7 +107,7 @@ export const initializeGTM = (config: TagManagerArgs, analyticsClientId?: string
   if (gtmInitialized) return
   if (!canUseBrowserAnalytics()) return
 
-  // Only called with accepted consent
+  // The caller gates on accepted consent; record it so a revocation during the load can cancel the init.
   gtmConsentWanted = true
   // Effects can re-run before the lazy load resolves; inject the container once.
   if (gtmLoading) return
@@ -125,10 +125,8 @@ export const initializeGTM = (config: TagManagerArgs, analyticsClientId?: string
         })
       }
       gtmInitialized = true
-      if (gtmConsentWanted) {
-        TagManager.dataLayer({ dataLayer: gtmConsentSignal('granted') })
-        gtmConsentGranted = true
-      }
+      TagManager.dataLayer({ dataLayer: gtmConsentSignal('granted') })
+      gtmConsentGranted = true
     })
     .catch((error) => {
       console.error('Failed to initialize GTM:', error)

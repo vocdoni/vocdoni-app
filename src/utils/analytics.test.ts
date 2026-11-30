@@ -106,6 +106,7 @@ describe('GTM consent', () => {
 
     applyGTMConsent('rejected')
     await vi.waitFor(() => expect(mockGtmDataLayer).toHaveBeenCalledWith(signal('denied')))
+    expect(mockGtmDataLayer.mock.calls.filter(([arg]) => arg.dataLayer.event === 'consent_update')).toHaveLength(2)
     mockGtmDataLayer.mockClear()
 
     trackGTMEvent({ name: 'Signup' })
@@ -114,7 +115,7 @@ describe('GTM consent', () => {
   })
 
   it('pushes granted again when consent is re-accepted', async () => {
-    const { applyGTMConsent } = await initAccepted()
+    const { applyGTMConsent, trackGTMEvent } = await initAccepted()
     applyGTMConsent('rejected')
     await vi.waitFor(() => expect(mockGtmDataLayer).toHaveBeenCalledWith(signal('denied')))
     mockGtmDataLayer.mockClear()
@@ -122,15 +123,19 @@ describe('GTM consent', () => {
     applyGTMConsent('accepted')
 
     await vi.waitFor(() => expect(mockGtmDataLayer).toHaveBeenCalledWith(signal('granted')))
+    trackGTMEvent({ name: 'Signup' })
+    await vi.waitFor(() => expect(mockGtmDataLayer).toHaveBeenCalledWith({ dataLayer: { event: 'Signup' } }))
   })
 
   it('does nothing before GTM is initialized', async () => {
     const { applyGTMConsent, trackGTMEvent } = await import('./analytics')
 
     applyGTMConsent('rejected')
+    applyGTMConsent('accepted')
     trackGTMEvent({ name: 'Signup' })
     await new Promise((resolve) => setTimeout(resolve, 0))
 
+    expect(mockGtmInitialize).not.toHaveBeenCalled()
     expect(mockGtmDataLayer).not.toHaveBeenCalled()
   })
 
