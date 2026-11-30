@@ -1,4 +1,9 @@
-import { installStaleChunkReload, STALE_CHUNK_RELOAD_KEY, STALE_CHUNK_RELOAD_WINDOW_MS } from './stale-chunk-reload'
+import {
+  installStaleChunkReload,
+  STALE_CHUNK_RELOAD_KEY,
+  STALE_CHUNK_RELOAD_WINDOW_MS,
+  withoutStaleChunkReload,
+} from './stale-chunk-reload'
 
 const fakeWindow = ({ onLine = true }: { onLine?: boolean } = {}) => {
   const target = new EventTarget()
@@ -79,5 +84,20 @@ describe('installStaleChunkReload', () => {
     failChunk()
 
     expect(reload).not.toHaveBeenCalled()
+  })
+
+  it('does not reload while a wrapped prefetch is pending, and reloads again once it settles', async () => {
+    const { win, reload, failChunk } = fakeWindow()
+    installStaleChunkReload(win)
+    let fail!: (e: Error) => void
+    const pending = withoutStaleChunkReload(() => new Promise<void>((_, reject) => (fail = reject)))
+
+    failChunk()
+    expect(reload).not.toHaveBeenCalled()
+
+    fail(new Error('chunk'))
+    await expect(pending).rejects.toThrow('chunk')
+    failChunk()
+    expect(reload).toHaveBeenCalledTimes(1)
   })
 })
