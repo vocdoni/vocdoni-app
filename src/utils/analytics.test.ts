@@ -134,17 +134,32 @@ describe('GTM consent', () => {
     expect(mockGtmDataLayer).not.toHaveBeenCalled()
   })
 
-  it('does not grant when consent is revoked while the module is loading', async () => {
+  it('never loads GTM when consent is revoked while the module is loading', async () => {
     const { initializeGTM, applyGTMConsent, trackGTMEvent } = await import('./analytics')
 
     initializeGTM({ gtmId: 'GTM-XXXX' })
     applyGTMConsent('rejected')
-    await vi.waitFor(() => expect(mockGtmInitialize).toHaveBeenCalledTimes(1))
     await new Promise((resolve) => setTimeout(resolve, 0))
     trackGTMEvent({ name: 'Signup' })
     await new Promise((resolve) => setTimeout(resolve, 0))
 
+    expect(mockGtmInitialize).not.toHaveBeenCalled()
     expect(mockGtmDataLayer).not.toHaveBeenCalled()
+
+    initializeGTM({ gtmId: 'GTM-XXXX' })
+    await vi.waitFor(() => expect(mockGtmDataLayer).toHaveBeenCalledWith(signal('granted')))
+    expect(mockGtmInitialize).toHaveBeenCalledTimes(1)
+  })
+
+  it('injects the container once when initialized twice before the module resolves', async () => {
+    const { initializeGTM } = await import('./analytics')
+
+    initializeGTM({ gtmId: 'GTM-XXXX' })
+    initializeGTM({ gtmId: 'GTM-XXXX' })
+    await vi.waitFor(() => expect(mockGtmDataLayer).toHaveBeenCalledWith(signal('granted')))
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    expect(mockGtmInitialize).toHaveBeenCalledTimes(1)
   })
 })
 

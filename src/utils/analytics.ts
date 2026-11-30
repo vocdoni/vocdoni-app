@@ -49,6 +49,7 @@ let plausibleInitialized = false
 let gtmInitialized = false
 // What the user currently allows, tracked apart from the async init so a revocation during the lazy load wins.
 let gtmConsentWanted = false
+let gtmLoading = false
 let gtmConsentGranted = false
 let plausibleModulePromise: Promise<typeof import('@plausible-analytics/tracker')> | null = null
 let gtmModulePromise: Promise<typeof import('react-gtm-module')> | null = null
@@ -108,8 +109,13 @@ export const initializeGTM = (config: TagManagerArgs, analyticsClientId?: string
 
   // Only called with accepted consent
   gtmConsentWanted = true
+  // Effects can re-run before the lazy load resolves; inject the container once.
+  if (gtmLoading) return
+  gtmLoading = true
   void loadGtmModule()
     .then((TagManager) => {
+      // Consent was revoked during the load: never inject the container.
+      if (!gtmConsentWanted) return
       TagManager.initialize(config)
       if (analyticsClientId) {
         TagManager.dataLayer({
@@ -126,6 +132,9 @@ export const initializeGTM = (config: TagManagerArgs, analyticsClientId?: string
     })
     .catch((error) => {
       console.error('Failed to initialize GTM:', error)
+    })
+    .finally(() => {
+      gtmLoading = false
     })
 }
 
