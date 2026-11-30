@@ -13,6 +13,7 @@ const registerPosthogSuperProperties = vi.fn()
 const initializePosthog = vi.fn()
 const initializePlausible = vi.fn()
 const initializeGTM = vi.fn()
+const applyGTMConsent = vi.fn()
 
 vi.mock('~utils/analytics', async (importOriginal) => {
   const actual = await importOriginal<typeof import('~utils/analytics')>()
@@ -22,6 +23,7 @@ vi.mock('~utils/analytics', async (importOriginal) => {
     initializeGTM: (...args: unknown[]) => initializeGTM(...args),
     initializePosthog: (...args: unknown[]) => initializePosthog(...args),
     applyPosthogConsent: vi.fn(),
+    applyGTMConsent: (...args: unknown[]) => applyGTMConsent(...args),
     identifyPosthogUser: vi.fn(),
     resetPosthogUser: vi.fn(),
     setPosthogSessionRecording: vi.fn(),
@@ -157,6 +159,19 @@ describe('AnalyticsProvider consent handling', () => {
   beforeEach(() => {
     initializePosthog.mockClear()
     initializeGTM.mockClear()
+    applyGTMConsent.mockClear()
+  })
+
+  it('passes the consent to GTM on mount and on change', () => {
+    localStorage.setItem('vocdoni-cookie-consent', 'accepted')
+
+    render(<AnalyticsProvider>{null}</AnalyticsProvider>)
+    expect(applyGTMConsent).toHaveBeenLastCalledWith('accepted')
+
+    act(() => {
+      setCookieConsent(false)
+    })
+    expect(applyGTMConsent).toHaveBeenLastCalledWith('rejected')
   })
 
   it('passes an explicit acceptance through and initializes GTM on mount', () => {

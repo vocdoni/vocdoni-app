@@ -32,6 +32,7 @@ Env is runtime-injected (see `src/app-env-build.ts`), so a single Docker image w
      `AppProviders`), so its init effect bails out on a voting path before *any* sink starts —
      Plausible's `init` would otherwise auto-capture a ballot pageview, and GTM would otherwise load
      once cookie consent is accepted.
+   GTM gets a `consent_update` (granted on init, denied on revocation) and `trackGTMEvent` drops events while consent is not granted.
    Consequently there are **no voter-side events** in the taxonomy; election participation BI
    comes from admin-side events (`process_results_viewed`) and, later, the backend. These guards cover
    the sinks this app owns, not third-party tags configured in an external GTM container.

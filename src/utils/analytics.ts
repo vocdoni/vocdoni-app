@@ -47,6 +47,9 @@ export interface AnalyticsEvent {
 
 let plausibleInitialized = false
 let gtmInitialized = false
+// What the user currently allows, tracked apart from the async init so a revocation during the lazy load wins.
+let gtmConsentWanted = false
+let gtmConsentGranted = false
 let plausibleModulePromise: Promise<typeof import('@plausible-analytics/tracker')> | null = null
 let gtmModulePromise: Promise<typeof import('react-gtm-module')> | null = null
 
@@ -61,6 +64,17 @@ const loadGtmModule = () => {
   gtmModulePromise ??= import('react-gtm-module')
   return gtmModulePromise
 }
+
+const gtmConsentSignal = (state: 'granted' | 'denied') => ({
+  event: 'consent_update',
+  consent: {
+    ad_storage: state,
+    analytics_storage: state,
+    functionality_storage: state,
+    personalization_storage: state,
+    security_storage: 'granted', // always granted
+  },
+})
 
 const addAnalyticsClientIdToPlausibleConfig = (
   config: PlausibleConfig,
@@ -92,6 +106,8 @@ export const initializeGTM = (config: TagManagerArgs, analyticsClientId?: string
   if (gtmInitialized) return
   if (!canUseBrowserAnalytics()) return
 
+  // Only called with accepted consent
+  gtmConsentWanted = true
   void loadGtmModule()
     .then((TagManager) => {
       TagManager.initialize(config)
@@ -103,6 +119,10 @@ export const initializeGTM = (config: TagManagerArgs, analyticsClientId?: string
         })
       }
       gtmInitialized = true
+      if (gtmConsentWanted) {
+        TagManager.dataLayer({ dataLayer: gtmConsentSignal('granted') })
+        gtmConsentGranted = true
+      }
     })
     .catch((error) => {
       console.error('Failed to initialize GTM:', error)
@@ -139,8 +159,23 @@ export const trackPlausibleEvent = (event: AnalyticsEvent): void => {
     })
 }
 
+export const applyGTMConsent = (consent: PosthogConsent): void => {
+  gtmConsentWanted = consent === 'accepted'
+  if (!gtmInitialized || gtmConsentWanted === gtmConsentGranted) return
+
+  const granted = gtmConsentWanted
+  gtmConsentGranted = granted
+  void loadGtmModule()
+    .then((TagManager) => {
+      TagManager.dataLayer({ dataLayer: gtmConsentSignal(granted ? 'granted' : 'denied') })
+    })
+    .catch((error) => {
+      console.error('Failed to apply GTM consent:', error)
+    })
+}
+
 export const trackGTMEvent = (event: AnalyticsEvent): void => {
-  if (!gtmInitialized) return
+  if (!gtmConsentGranted) return
   if (!canUseBrowserAnalytics()) return
 
   void loadGtmModule()

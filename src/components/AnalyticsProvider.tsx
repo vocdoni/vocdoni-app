@@ -6,6 +6,7 @@ import { COOKIE_CONSENT_CHANGE_EVENT, getCookieConsent, watchCrossSiteConsent } 
 import { useProfile } from '~queries/account'
 import { useAppEnv, useLanguagesEnv } from '~src/app-env'
 import {
+  applyGTMConsent,
   applyPosthogConsent,
   identifyPosthogUser,
   initializeGTM,
@@ -92,6 +93,7 @@ const useAnalyticsProvider = () => {
 
   useEffect(() => {
     applyPosthogConsent(consent)
+    applyGTMConsent(consent)
   }, [consent])
 
   // Session replay only for consented, authenticated dashboard users
