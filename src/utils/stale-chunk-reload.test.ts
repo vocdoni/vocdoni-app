@@ -100,4 +100,18 @@ describe('installStaleChunkReload', () => {
     failChunk()
     expect(reload).toHaveBeenCalledTimes(1)
   })
+
+  it('does not reload when sessionStorage is unavailable, since nothing would stop a loop', () => {
+    const { win, reload, failChunk } = fakeWindow()
+    Object.defineProperty(win, 'sessionStorage', {
+      get: () => {
+        throw new Error('denied')
+      },
+    })
+    installStaleChunkReload(win)
+
+    failChunk()
+
+    expect(reload).not.toHaveBeenCalled()
+  })
 })
