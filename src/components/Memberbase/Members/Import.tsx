@@ -69,7 +69,7 @@ type ImportDataPreviewProps = {
 
 const PROGRESS_INCREMENT = 5 // Maximum increment for fake progress
 const PROGRESS_UPDATE_INTERVAL = 500 // Interval for fake progress updates
-// The progress bar throws above its max (100). Fake progress stops short of it: only a completed job shows 100%.
+// The progress bar throws above its max (100). Fake progress stops short of it; a finished job hides the bar.
 const PROGRESS_FAKE_CEILING = 99
 
 const mapSpreadsheetData = (data: SpreadsheetRow[], mapping: ColumnMapping): MappedRow[] => {
