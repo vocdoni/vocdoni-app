@@ -1,7 +1,7 @@
 name: vocdoni-app-integration
 
 # Disposable stack for the Playwright end-to-end suite in e2e/: a fresh mongo, a
-# vocone (single-node vochain) instance with its Postgres indexer, the saas-backend
+# vocone (single-node vochain) instance with its Postgres database, the saas-backend
 # API and a MailHog inbox, wired together with published images so CI needs no
 # build step. The app under test is NOT part of this stack — it runs on the host
 # (`pnpm serve:ssr`) so the suite exercises the same server bundle we ship. See
@@ -11,8 +11,10 @@ name: vocdoni-app-integration
 # integration/docker-compose.ci.yml. Both consume the same moving `:main` images,
 # so when saas-backend or vocdoni-sequencer changes its startup contract, re-sync
 # from there rather than rediscovering the fix.
-# Ahead of integrator-sdk on the vocdoni-sequencer switch: that change is not on
-# its main yet, so do not re-sync this file back to vocdoni-node.
+# Ahead of integrator-sdk on the vocdoni-sequencer switch and on the Postgres-only
+# voconed (VOCONED_PG_DSN and the grouped names, the key manager key, promote, no
+# vocone_run): neither is on its main yet, so do not re-sync this file from there
+# until it catches up.
 
 services:
   mongo:
@@ -26,15 +28,15 @@ services:
       interval: 3s
       retries: 20
 
-  # voconed keeps its indexer in Postgres (VOCONED_INDEXER_DSN) and refuses to
-  # start without it.
+  # voconed keeps everything in Postgres (VOCONED_PG_DSN): state, blocks, mempool
+  # and indexer. It refuses to start without it.
   postgres:
     image: postgres:17-alpine
     environment:
       POSTGRES_PASSWORD: vocone
       POSTGRES_DB: indexer
     volumes:
-      - vocone_pg:/var/lib/postgresql/data
+      - vocone_chain:/var/lib/postgresql/data
     healthcheck:
       # Over TCP: without -h, pg_isready checks the Unix socket, which the
       # socket-only temporary server of a first init also answers.
@@ -42,19 +44,16 @@ services:
       interval: 2s
       retries: 30
 
-  # One-shot: brings the indexer schema to the version the voconed image accepts.
+  # One-shot: brings the Postgres schema to the version the voconed image accepts.
   # Idempotent, so it also passes on a local `up` over a persisted volume.
   vocone-migrate:
     platform: linux/amd64
     image: ${VOCDONI_SEQUENCER_IMAGE:-ghcr.io/vocdoni/vocdoni-sequencer:main}
-    # The timeout fails fast on a vocdoni-sequencer pin older than the `migrate`
-    # subcommand (62b1ae30): there voconed ignores the argument and runs a node forever.
+    # The timeout bounds a migrate that hangs. A vocdoni-sequencer pin older than
+    # the grouped VOCONED_* names (2f724eeb) does not read VOCONED_PG_DSN and fails here.
     entrypoint: ['sh', '-c', 'exec timeout 120 /app/voconed migrate']
     environment:
-      VOCONED_DSN: postgres://postgres:vocone@postgres:5432/indexer?sslmode=disable
-    # The image declares VOLUME /app/run; keep migrate from leaving an anonymous volume.
-    tmpfs:
-      - /app/run
+      VOCONED_PG_DSN: postgres://postgres:vocone@postgres:5432/indexer?sslmode=disable
     depends_on:
       postgres:
         condition: service_healthy
@@ -64,29 +63,37 @@ services:
     # Override to run against a vocdoni-sequencer built from source, e.g. VOCDONI_SEQUENCER_IMAGE=<image>
     # printed by scripts/integration-build-image.sh (see integration/README.md).
     image: ${VOCDONI_SEQUENCER_IMAGE:-ghcr.io/vocdoni/vocdoni-sequencer:main}
+    # A node produces no block on a new database until `promote` names it the holder
+    # of the chain. It runs here and not in vocone-migrate, which `up` re-runs against
+    # a live stack: promoting under a running node stops it. --wait=false because the
+    # node that would answer the wait starts next.
+    entrypoint: ['sh', '-c', '/app/voconed promote --wait=false && exec /app/voconed']
     environment:
-      VOCONED_DIR: /app/run
-      VOCONED_PORT: 9090
+      # Each flag reads VOCONED_<FLAG>, upper-cased, dots as underscores. voconed logs
+      # an ERROR for a VOCONED_ variable no flag reads, and carries on without it.
+      VOCONED_LISTENPORT: 9090
       # Bind beyond loopback so the api container can reach http://vocone:9090.
-      VOCONED_LISTEN: 0.0.0.0
+      VOCONED_LISTENHOST: 0.0.0.0
       VOCONED_URLPATH: /v2
-      VOCONED_BLOCKPERIOD: 1
-      VOCONED_BLOCKSIZE: 2000
+      VOCONED_CHAIN_BLOCKPERIOD: 1
+      VOCONED_CHAIN_BLOCKSIZE: 2000
       VOCONED_LOGLEVEL: info
+      # Test-only key of a disposable chain. voconed no longer generates one, since
+      # it keeps nothing on disk to store it in.
+      VOCONED_KEYMANAGER: 3c9d1e5a7b2f4c6d8e0a1b3c5d7e9f0a2b4c6d8e0f1a3b5c7d9e1f2a4b6c8d0e
+      # The holder `promote` names and the node claims. The default is the hostname,
+      # which changes when the container is recreated over a kept `vocone_chain`.
+      VOCONED_HA_HOLDER: vocone
       # The saas-backend account (address of VOCDONI_PRIVATEKEY below) is funded at
       # genesis; it funds every org it creates with faucet packages from that balance.
-      VOCONED_FUNDEDACCOUNTS: '0x7319196AdC5f396c7311A520a195E164496309eD:100000000'
-      VOCONED_CHAINID: dev
-      VOCONED_TXCOSTS: 2
-      VOCONED_SETTXCOSTS: 'true'
-      VOCONED_INDEXER_DSN: postgres://postgres:vocone@postgres:5432/indexer?sslmode=disable
+      VOCONED_CHAIN_FUNDEDACCOUNTS: '0x7319196AdC5f396c7311A520a195E164496309eD:100000000'
+      VOCONED_CHAIN_ID: dev
+      VOCONED_CHAIN_TXCOSTS: 2
+      VOCONED_CHAIN_SETTXCOSTS: 'true'
+      VOCONED_PG_DSN: postgres://postgres:vocone@postgres:5432/indexer?sslmode=disable
     depends_on:
       vocone-migrate:
         condition: service_completed_successfully
-    volumes:
-      # Persists chain data across local `up` cycles. `down -v` drops it (the
-      # explicit full clean); CI always tears down with -v.
-      - vocone_run:/app/run
     # A restart policy lets a transient startup failure self-heal within the
     # healthcheck window instead of failing the whole job.
     restart: on-failure
@@ -165,5 +172,8 @@ services:
         condition: service_healthy
 
 volumes:
-  vocone_run: {}
-  vocone_pg: {}
+  # The whole chain (voconed keeps nothing on disk). It persists across local `up`
+  # cycles; `down -v` drops it (the explicit full clean), and CI always uses that.
+  # Not `vocone_pg`, the name it had while it only held the indexer: voconed refuses
+  # to start on a volume left from then.
+  vocone_chain: {}
