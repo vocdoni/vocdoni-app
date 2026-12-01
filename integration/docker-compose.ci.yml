@@ -1,7 +1,7 @@
 name: vocdoni-app-integration
 
 # Disposable stack for the Playwright end-to-end suite in e2e/: a fresh mongo, a
-# vocone (single-node vochain) instance with its Postgres indexer, the saas-backend
+# vocone (single-node vochain) instance with its Postgres database, the saas-backend
 # API and a MailHog inbox, wired together with published images so CI needs no
 # build step. The app under test is NOT part of this stack — it runs on the host
 # (`pnpm serve:ssr`) so the suite exercises the same server bundle we ship. See
@@ -11,8 +11,10 @@ name: vocdoni-app-integration
 # integration/docker-compose.ci.yml. Both consume the same moving `:main` images,
 # so when saas-backend or vocdoni-sequencer changes its startup contract, re-sync
 # from there rather than rediscovering the fix.
-# Ahead of integrator-sdk on the vocdoni-sequencer switch: that change is not on
-# its main yet, so do not re-sync this file back to vocdoni-node.
+# Ahead of integrator-sdk on the vocdoni-sequencer switch and on the Postgres-only
+# voconed (VOCONED_PG_DSN and the grouped names, the key manager key, promote, no
+# vocone_run): neither is on its main yet, so do not re-sync this file from there
+# until it catches up.
 
 services:
   mongo:
@@ -34,7 +36,7 @@ services:
       POSTGRES_PASSWORD: vocone
       POSTGRES_DB: indexer
     volumes:
-      - vocone_pg:/var/lib/postgresql/data
+      - vocone_chain:/var/lib/postgresql/data
     healthcheck:
       # Over TCP: without -h, pg_isready checks the Unix socket, which the
       # socket-only temporary server of a first init also answers.
@@ -80,7 +82,7 @@ services:
       # it keeps nothing on disk to store it in.
       VOCONED_KEYMANAGER: 3c9d1e5a7b2f4c6d8e0a1b3c5d7e9f0a2b4c6d8e0f1a3b5c7d9e1f2a4b6c8d0e
       # The holder `promote` names and the node claims. The default is the hostname,
-      # which changes when the container is recreated over a kept `vocone_pg`.
+      # which changes when the container is recreated over a kept `vocone_chain`.
       VOCONED_HA_HOLDER: vocone
       # The saas-backend account (address of VOCDONI_PRIVATEKEY below) is funded at
       # genesis; it funds every org it creates with faucet packages from that balance.
@@ -172,4 +174,6 @@ services:
 volumes:
   # The whole chain (voconed keeps nothing on disk). It persists across local `up`
   # cycles; `down -v` drops it (the explicit full clean), and CI always uses that.
-  vocone_pg: {}
+  # Not `vocone_pg`, the name it had while it only held the indexer: voconed refuses
+  # to start on a volume left from then.
+  vocone_chain: {}

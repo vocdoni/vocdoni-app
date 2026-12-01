@@ -6,7 +6,7 @@ end-to-end suite in [`e2e/`](../e2e/README.md):
 | Service          | What it is                                     | Published on     |
 | ---------------- | ---------------------------------------------- | ---------------- |
 | `mongo`          | saas-backend's database                        | —                |
-| `postgres`       | vocone's database (`vocone_pg`)                | —                |
+| `postgres`       | vocone's database (`vocone_chain`)             | —                |
 | `vocone-migrate` | one-shot: brings its schema up to date         | —                |
 | `vocone`         | single-node Vochain (`voconed`)                | —                |
 | `api`            | `ghcr.io/vocdoni/saas-backend:main`            | `localhost:8080` |
@@ -29,10 +29,10 @@ the inbox. `run` is one-shot and stops the containers when it finishes, *unless*
 the suite failed (the logs and inbox are the evidence you need) or
 `INTEGRATION_KEEP_STACK` is set. `down` is the explicit full clean.
 
-**After pulling the Postgres-only vocone change**, run `scripts/integration-stack.sh down`
-once, to drop a `vocone_pg` that only held the indexer of the removed on-disk
-chain. That chain's volume is no longer part of the stack, so `down` leaves it:
-remove it with `docker volume rm vocdoni-app-integration_vocone_run`.
+**After pulling the Postgres-only vocone change**, the stack starts a new chain in
+a new volume, `vocone_chain`. The two volumes of the removed on-disk chain are no
+longer part of the stack, so `down` leaves them. Remove them with
+`docker volume rm vocdoni-app-integration_vocone_run vocdoni-app-integration_vocone_pg`.
 
 Ports are overridable with `INTEGRATION_HOST_PORT`, `INTEGRATION_MAILHOG_PORT`
 and `INTEGRATION_APP_PORT`. Re-running `up` against a stack that is already
@@ -104,7 +104,7 @@ are refused before anything starts.
 
 Switching modes on a running stack: `up` reconciles it. Default mode removes an
 orphaned `stripe-listen`. Mongo keeps its data in an anonymous volume, and vocone
-keeps its whole chain in Postgres (`vocone_pg`): `run` keeps them both, and `down`
+keeps its whole chain in Postgres (`vocone_chain`): `run` keeps them both, and `down`
 (`down -v`) drops them.
 
 ## Pinning upstream commits
