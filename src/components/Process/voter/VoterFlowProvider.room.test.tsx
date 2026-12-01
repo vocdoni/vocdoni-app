@@ -27,7 +27,8 @@ const sdk = vi.hoisted(() => ({
   // The process read: each question's stored status, and the scheduled end.
   statuses: ['RESULTS', 'ONGOING', 'PAUSED'] as string[],
   // Question by question only when PAUSED: any other value reads the process as an all-at-once vote (no room).
-  initialStatus: 'PAUSED',
+  // As the API sends it: 'PAUSED' for a vote created question by question, else nothing.
+  initialStatus: 'PAUSED' as string | undefined,
   // The creator's layout choice, on every question's metadata (`voterLayout`); unset for a vote that predates it.
   voterLayout: undefined as 'together' | undefined,
   endDate: '2099-12-01T19:00:00.000Z',
@@ -901,7 +902,7 @@ describe('VoterFlowProvider, an open set shown together (voterLayout together)',
     await renderFlow()
     expect(probe.current?.facts.openSetTogether).toBe(true)
     expect(probe.current?.screen).toEqual({ kind: 'roomSet', set: [1, 2], paused: false })
-    expect(probe.current?.form).toBeNull()
+    expect(probe.current?.form).toEqual([1, 2])
     act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
     expect(probe.current?.screen).toEqual({ kind: 'roomSet', set: [1, 2], paused: false })
     act(() => sdk.watch?.({ '2': '1' }, { name: '2' }))
@@ -959,8 +960,21 @@ describe('VoterFlowProvider, an open set shown together (voterLayout together)',
     expect(probe.current?.state.skipped).toEqual(['q2', 'q3'])
   })
 
+  it("parks and skips the open set on one screen: the set stays the form, so its wording is the set's", async () => {
+    sdk.statuses = ['RESULTS', 'ONGOING', 'ONGOING']
+    await renderFlow()
+    act(() => probe.current?.park(1))
+    expect(probe.current?.screen).toEqual({ kind: 'roomOpen', index: 1 })
+    expect(probe.current?.form).toEqual([1, 2])
+    act(() => probe.current?.resume(1))
+    act(() => probe.current?.skip(1))
+    expect(probe.current?.screen).toEqual({ kind: 'roomSkipped', index: 1 })
+    expect(probe.current?.form).toEqual([1, 2])
+    expect(sdk.vote).not.toHaveBeenCalled()
+  })
+
   it('a vote that did not start paused keeps the stepped set, whatever its questions say', async () => {
-    sdk.initialStatus = 'ONGOING'
+    sdk.initialStatus = undefined
     sdk.statuses = ['RESULTS', 'ONGOING', 'ONGOING']
     await renderFlow()
     expect(probe.current?.facts.openSetTogether).toBe(false)

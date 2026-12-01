@@ -298,13 +298,14 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
   useEffect(() => {
     dispatch({ type: 'openChanged', questionId: openKey })
   }, [openKey])
-  // The vote shows its open set on one screen (`roomSet`): the stepped form never runs there.
-  const together = !!election && showsOpenSetTogether(election)
   // The set answered in one form (`roomFormSet`): its questions only, in the classic navigation.
   // Kept by its key: `room` is rebuilt on every render, and the navigation callbacks below depend on the set.
-  const formKey = room && !together ? (roomFormSet(room.questions, room.voteState) ?? []).join(',') : ''
+  const formKey = room ? (roomFormSet(room.questions, room.voteState) ?? []).join(',') : ''
   const form = useMemo(() => (formKey ? formKey.split(',').map(Number) : null), [formKey])
-  const inForm = useCallback((index: number) => !form || form.includes(index), [form])
+  // The vote shows its open set on one screen (`roomSet`): nothing steps through it, the stepped navigation is off.
+  const together = !!election && showsOpenSetTogether(election)
+  const steppedForm = together ? null : form
+  const inForm = useCallback((index: number) => !steppedForm || steppedForm.includes(index), [steppedForm])
 
   const facts: VoterFacts = {
     loaded: !!election,
@@ -379,7 +380,13 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
 
   // The heading of a new screen takes the focus, but not on the first paint.
   // The question's index is part of the key: a question that opens moves the focus to its title (auto-navigation).
-  const screenKey = 'index' in screen ? `${screen.kind}:${screen.index}` : screen.kind
+  // An open set's key is its questions: a question that joins the set moves the focus to the new heading.
+  const screenKey =
+    screen.kind === 'roomSet'
+      ? `${screen.kind}:${screen.set.join(',')}`
+      : 'index' in screen
+        ? `${screen.kind}:${screen.index}`
+        : screen.kind
   const [firstScreen] = useState(screenKey)
   const movedRef = useRef(false)
   if (screenKey !== firstScreen) movedRef.current = true
@@ -596,7 +603,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     back: (index) => {
       const previous = openQuestionBefore(index)
       // Nothing before it in the form (its first question, or the ones before it are locked): the room, where the set waits.
-      if (previous === -1 && form) return park(index)
+      if (previous === -1 && steppedForm) return park(index)
       go(previous === -1 ? WELCOME : { name: 'question', index: previous })
     },
     goTo: (index) => go({ name: 'question', index }),
