@@ -1376,6 +1376,10 @@
       "scroll_to_load": "Desplaça't per carregar-ne més..."
     },
     "new_option": "Afegeix una opció",
+    "one_by_one": {
+      "hint": "Quan obres diverses preguntes alhora, els votants les responen una per pantalla. Desactiva-ho per mostrar-les totes en una sola pantalla.",
+      "label": "Pregunta per pregunta"
+    },
     "option": {
       "description_placeholder": "Descripció (opcional)",
       "placeholder": "Opció {{number}}",

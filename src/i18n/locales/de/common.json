@@ -1345,6 +1345,10 @@
       "scroll_to_load": "Scrollen, um mehr zu laden…"
     },
     "new_option": "Neue Option hinzufügen",
+    "one_by_one": {
+      "hint": "Wenn du mehrere Fragen gleichzeitig öffnest, beantworten die Abstimmenden sie jeweils auf einer eigenen Seite. Schalte es aus, um alle auf einer Seite zu zeigen.",
+      "label": "Frage für Frage"
+    },
     "option": {
       "description_placeholder": "Beschreibung (optional)",
       "placeholder": "Option {{number}}",

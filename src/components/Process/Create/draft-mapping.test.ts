@@ -76,6 +76,29 @@ describe('votingProcessToForm', () => {
     expect(votingProcessToForm(process()).startPaused).toBe(false)
   })
 
+  describe('the one by one switch', () => {
+    const withLayout = (voterLayout?: string) =>
+      question([{ title: 'Option 1' }], { id: 'q1', metadata: voterLayout ? { voterLayout } : undefined })
+
+    it('reads on for a paused vote that predates the choice', () => {
+      expect(
+        votingProcessToForm(process({ initialStatus: 'PAUSED', questions: [withLayout()] } as never)).oneByOne
+      ).toBe(true)
+    })
+
+    it('reads off when the questions say together, and on when they say one by one', () => {
+      const together = process({ initialStatus: 'PAUSED', questions: [withLayout('together')] } as never)
+      const oneByOne = process({ initialStatus: 'PAUSED', questions: [withLayout('oneByOne')] } as never)
+
+      expect(votingProcessToForm(together).oneByOne).toBe(false)
+      expect(votingProcessToForm(oneByOne).oneByOne).toBe(true)
+    })
+
+    it('stays off for a vote that does not start paused', () => {
+      expect(votingProcessToForm(process({ questions: [withLayout('oneByOne')] })).oneByOne).toBe(false)
+    })
+  })
+
   describe('results on the voter screen', () => {
     const withKey = (id: string) => question([{ title: 'Option 1' }], { id, metadata: { voterResults: 'perQuestion' } })
 

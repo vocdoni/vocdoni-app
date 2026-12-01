@@ -1376,6 +1376,10 @@
       "scroll_to_load": "Desplázate para cargar más..."
     },
     "new_option": "Añadir nueva opción",
+    "one_by_one": {
+      "hint": "Cuando abres varias preguntas a la vez, los votantes responden una por pantalla. Desactívalo para mostrarlas todas en una sola pantalla.",
+      "label": "Pregunta a pregunta"
+    },
     "option": {
       "description_placeholder": "Descripción (opcional)",
       "placeholder": "Opción {{number}}",

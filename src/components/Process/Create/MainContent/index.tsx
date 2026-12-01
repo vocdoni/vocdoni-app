@@ -47,26 +47,27 @@ const DeleteQuestionModal = ({ open, onOpenChange, removeQuestion }) => {
   )
 }
 
-const StartPausedSwitch = () => {
-  const { t } = useTranslation()
-  const { control } = useFormContext<Process>()
-  const { QUESTION_BY_QUESTION: startPausedEnabled } = useAppEnv()
-  const startPaused = useWatch({ control, name: 'startPaused' })
-  const helpId = useId()
+type FormSwitchProps = {
+  name: 'startPaused' | 'oneByOne'
+  label: string
+  hint: string
+  disabled?: boolean
+}
 
-  // With the flag off the switch is hidden, unless a draft already started paused: then it shows on, disabled.
-  if (!startPausedEnabled && !startPaused) return null
+const FormSwitch = ({ name, label, hint, disabled = false }: FormSwitchProps) => {
+  const { control } = useFormContext<Process>()
+  const helpId = useId()
 
   return (
     <Controller
       control={control}
-      name='startPaused'
+      name={name}
       render={({ field }) => (
         <Box>
           <Switch.Root
             name={field.name}
             checked={!!field.value}
-            disabled={!startPausedEnabled}
+            disabled={disabled}
             onCheckedChange={({ checked }) => field.onChange(checked)}
           >
             <Switch.HiddenInput onBlur={field.onBlur} aria-describedby={helpId} />
@@ -74,22 +75,61 @@ const StartPausedSwitch = () => {
             <Switch.Control gap='0'>
               <Switch.Thumb />
             </Switch.Control>
-            <Switch.Label>
-              {t('process_create.start_paused.label', { defaultValue: 'Open the questions yourself' })}
-            </Switch.Label>
+            <Switch.Label>{label}</Switch.Label>
           </Switch.Root>
           <Text id={helpId} textStyle='caption' color='fg.muted' mt='1'>
-            {startPausedEnabled
-              ? t('process_create.start_paused.hint', {
-                  defaultValue:
-                    "The questions start paused. You open them one by one, in groups or all at once, from the vote's page.",
-                })
-              : t('process_create.start_paused.locked', {
-                  defaultValue: "This draft already starts paused. You can't change it here.",
-                })}
+            {hint}
           </Text>
         </Box>
       )}
+    />
+  )
+}
+
+const StartPausedSwitch = () => {
+  const { t } = useTranslation()
+  const { control } = useFormContext<Process>()
+  const { QUESTION_BY_QUESTION: startPausedEnabled } = useAppEnv()
+  const startPaused = useWatch({ control, name: 'startPaused' })
+
+  // With the flag off the switch is hidden, unless a draft already started paused: then it shows on, disabled.
+  if (!startPausedEnabled && !startPaused) return null
+
+  return (
+    <FormSwitch
+      name='startPaused'
+      label={t('process_create.start_paused.label', { defaultValue: 'Open the questions yourself' })}
+      hint={
+        startPausedEnabled
+          ? t('process_create.start_paused.hint', {
+              defaultValue:
+                "The questions start paused. You open them one by one, in groups or all at once, from the vote's page.",
+            })
+          : t('process_create.start_paused.locked', {
+              defaultValue: "This draft already starts paused. You can't change it here.",
+            })
+      }
+      disabled={!startPausedEnabled}
+    />
+  )
+}
+
+// Only a paused vote has a layout choice: its voters see the questions opened together one per screen or on one screen
+const OneByOneSwitch = () => {
+  const { t } = useTranslation()
+  const { control } = useFormContext<Process>()
+  const startPaused = useWatch({ control, name: 'startPaused' })
+
+  if (!startPaused) return null
+
+  return (
+    <FormSwitch
+      name='oneByOne'
+      label={t('process_create.one_by_one.label', { defaultValue: 'Question by question' })}
+      hint={t('process_create.one_by_one.hint', {
+        defaultValue:
+          'When you open several questions together, voters answer them one per screen. Turn it off to show them all on one screen.',
+      })}
     />
   )
 }
@@ -176,6 +216,7 @@ export const Questions = () => {
   return (
     <VStack align='stretch' gap='4'>
       <StartPausedSwitch />
+      <OneByOneSwitch />
       <DndContext
         sensors={sensors}
         collisionDetection={closestCenter}

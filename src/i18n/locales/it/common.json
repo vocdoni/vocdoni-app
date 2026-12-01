@@ -1376,6 +1376,10 @@
       "scroll_to_load": "Scorri per caricare altro..."
     },
     "new_option": "Aggiungi una nuova opzione",
+    "one_by_one": {
+      "hint": "Quando apri più domande insieme, i votanti rispondono una per schermata. Disattiva l'opzione per mostrarle tutte su un'unica schermata.",
+      "label": "Domanda per domanda"
+    },
     "option": {
       "description_placeholder": "Descrizione (opzionale)",
       "placeholder": "Opzione {{number}}",

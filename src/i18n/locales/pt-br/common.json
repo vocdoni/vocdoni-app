@@ -1376,6 +1376,10 @@
       "scroll_to_load": "Role para carregar mais..."
     },
     "new_option": "Adicionar uma nova opção",
+    "one_by_one": {
+      "hint": "Quando você abre várias perguntas de uma vez, os eleitores respondem uma por tela. Desative para mostrar todas em uma só tela.",
+      "label": "Pergunta a pergunta"
+    },
     "option": {
       "description_placeholder": "Descrição (opcional)",
       "placeholder": "Opção {{number}}",

@@ -1345,6 +1345,10 @@
       "scroll_to_load": "Scroll to load more..."
     },
     "new_option": "Add a new option",
+    "one_by_one": {
+      "hint": "When you open several questions together, voters answer them one per screen. Turn it off to show them all on one screen.",
+      "label": "Question by question"
+    },
     "option": {
       "description_placeholder": "Description (optional)",
       "placeholder": "Option {{number}}",

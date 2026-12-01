@@ -1376,6 +1376,10 @@
       "scroll_to_load": "Faites défiler pour en charger davantage…"
     },
     "new_option": "Ajouter une nouvelle option",
+    "one_by_one": {
+      "hint": "Lorsque vous ouvrez plusieurs questions ensemble, les électeurs y répondent une par écran. Désactivez cette option pour les afficher toutes sur un seul écran.",
+      "label": "Question par question"
+    },
     "option": {
       "description_placeholder": "Description (facultatif)",
       "placeholder": "Option {{number}}",
