@@ -247,23 +247,24 @@ Question by question (boards V4VoterWideLive / M4VoterLive and the QbQ cases of 
 the boards' questions on the voter census (member `A-1001`), so each route is identify, then the frame the open question
 decides.
 
-| route                      | vote                   | states                                                                                                             | board frame       |
-| -------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------ | ----------------- |
-| `voter-qbq-ready`          | `V_QBQ_READY`          | `not-started`: nothing opened yet                                                                                  | not started       |
-| `voter-qbq-live`           | `V_QBQ_LIVE`           | `identify-mismatch`, `question`, `question-chosen`, `room-open`, `skipped`, `voted`, `missed`, `paused-mid-ballot` | 1 to 3c, M2       |
-| `voter-qbq-between`        | `V_QBQ_BETWEEN`        | `none-open`: three closed, none open                                                                               | between questions |
-| `voter-qbq-many`           | `V_QBQ_MANY`           | `question` (1440), `room-open`, `unfolded` (1440): twenty questions, the rail folded then shown                    | 1b                |
-| `voter-qbq-weighted`       | `V_QBQ_WEIGHTED`       | `question-weighted`: a weighted census                                                                             | weighted          |
-| `voter-qbq-paused`         | `V_QBQ_HELD`           | `paused`: paused as a whole on a question the member voted                                                         | M1                |
-| `voter-qbq-ended`          | `V_QBQ_ENDED`          | `already-voted`: through "Comprova el teu vot"                                                                     | closed            |
-| `voter-qbq-upcoming`       | `V_QBQ_UPCOMING`       | every question paused before the start date                                                                        | not started       |
-| `voter-qbq-anon-signed`    | `V_QBQ_ANON_SIGNED`    | `authorised`: anonymous census, signed from another device                                                         | anonymous         |
-| `voter-qbq-results`        | `V_QBQ_RESULTS`        | `closed-voted`: question 3 closed with its public result, and the member voted it                                  | 3e                |
-| `voter-qbq-results-missed` | `V_QBQ_RESULTS_MISSED` | `missed-result`: the same, and the member did not vote question 3                                                  | 3d                |
+| route                      | vote                   | states                                                                                                                 | board frame       |
+| -------------------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| `voter-qbq-ready`          | `V_QBQ_READY`          | `not-started`: nothing opened yet                                                                                      | not started       |
+| `voter-qbq-live`           | `V_QBQ_LIVE`           | `identify-mismatch`, `question`, `question-chosen`, `room-open`, `skipped`, `voted`, `missed`, `paused-mid-ballot`     | 1 to 3c, M2       |
+| `voter-qbq-between`        | `V_QBQ_BETWEEN`        | `none-open`: three closed, none open                                                                                   | between questions |
+| `voter-qbq-many`           | `V_QBQ_MANY`           | `question` (1440), `room-open`, `unfolded` (1440): twenty questions, the rail folded then shown                        | 1b                |
+| `voter-qbq-weighted`       | `V_QBQ_WEIGHTED`       | `question-weighted`: a weighted census                                                                                 | weighted          |
+| `voter-qbq-paused`         | `V_QBQ_HELD`           | `paused`: paused as a whole on a question the member voted                                                             | M1                |
+| `voter-qbq-ended`          | `V_QBQ_ENDED`          | `already-voted`: through "Comprova el teu vot"                                                                         | closed            |
+| `voter-qbq-upcoming`       | `V_QBQ_UPCOMING`       | every question paused before the start date                                                                            | not started       |
+| `voter-qbq-anon-signed`    | `V_QBQ_ANON_SIGNED`    | `authorised`: anonymous census, signed from another device                                                             | anonymous         |
+| `voter-qbq-results`        | `V_QBQ_RESULTS`        | `closed-voted`: question 3 closed with its public result, and the member voted it                                      | 3e                |
+| `voter-qbq-results-missed` | `V_QBQ_RESULTS_MISSED` | `missed-result`: the same, and the member did not vote question 3                                                      | 3d                |
+| `voter-qbq-together`       | `V_QBQ_TOGETHER`       | `set`: questions 2 and 3 open on one screen, unanswered; `answered`: both answered, cast armed (`roomSet`, `together`) | together          |
 
 ```bash
 UI_SNAPSHOT_PORT=3009 pnpm ui:snapshot -- --label qbq --viewports 1440,768,390 --modes light,dark --lang ca \
-  --routes voter-qbq-ready,voter-qbq-live,voter-qbq-between,voter-qbq-many,voter-qbq-weighted,voter-qbq-paused,voter-qbq-ended,voter-qbq-upcoming,voter-qbq-anon-signed,voter-qbq-results,voter-qbq-results-missed
+  --routes voter-qbq-ready,voter-qbq-live,voter-qbq-between,voter-qbq-many,voter-qbq-weighted,voter-qbq-paused,voter-qbq-ended,voter-qbq-upcoming,voter-qbq-anon-signed,voter-qbq-results,voter-qbq-results-missed,voter-qbq-together
 ```
 
 `voted` casts through the SDK: it needs SDK #118 installed (vocdoni-integrator-sdk#118); on 4.1.0 the capture shows the
