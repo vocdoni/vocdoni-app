@@ -2,6 +2,7 @@ import { Box, Card, Flex } from '@chakra-ui/react'
 import { ReactNode, useState } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { AuthLayoutHeader } from '~components/Auth/AuthLayoutHeader'
+import AnnouncementBanner from '~components/Layout/AnnouncementBanner'
 import { PageSubtitle, PageTitle } from '~components/ui/PageTitle'
 import { AuthShowcase, AuthTrustBar, useAuthVertical, useVerticalSlug } from '~components/Auth/vertical'
 import { withVerticalParam } from '~constants/verticals'
@@ -49,47 +50,51 @@ export const AuthLayout = ({ signInPath, signInRoute = signInPath, aside, footer
   )
 
   return (
-    <Flex justifyContent='center' minH='dvh' p={{ base: '6', md: '10' }}>
-      <Flex
-        w='full'
-        maxW={aside ? { base: 'md', md: 'content.narrow', lg: 'content.medium' } : 'md'}
-        flexDir='column'
-        gap='2'
-        my='auto'
-      >
-        <AuthLayoutHeader isSignin={pathname === signInPath} signInRoute={signInRoute} />
-        {aside ? (
-          <Card.Root
-            variant='standalone'
-            flexDirection='row'
-            w='full'
-            // Floor, not a fixed height: the row still grows for a long form or a long quote. It only
-            // stops the panel from collapsing to the height of whichever form sits next to it — the
-            // verify and recovery screens are barely three fields tall.
-            minH={{ md: '[34rem]', lg: '[38rem]' }}
-            // No `overflow='hidden'` here: it would also clip the form column's dropdown menus — the
-            // create-organization screen renders chakra-react-select menus without a portal, and a
-            // clipped ancestor cuts them off at the card edge. The showcase panel rounds and clips
-            // its own corners instead (see `AuthShowcase`).
-          >
-            <Flex
-              p={{ base: '6', sm: '8', lg: '10' }}
-              flex={{ base: '1 1 100%', md: '0 0 52%', lg: '0 0 46%' }}
-              minW='0'
-              flexDir='column'
-              justifyContent='center'
+    <Flex flexDir='column' minH='dvh'>
+      {/* The banner explains failures like a maintenance window before anyone signs in. */}
+      <AnnouncementBanner />
+      <Flex justifyContent='center' flex='1' p={{ base: '6', md: '10' }}>
+        <Flex
+          w='full'
+          maxW={aside ? { base: 'md', md: 'content.narrow', lg: 'content.medium' } : 'md'}
+          flexDir='column'
+          gap='2'
+          my='auto'
+        >
+          <AuthLayoutHeader isSignin={pathname === signInPath} signInRoute={signInRoute} />
+          {aside ? (
+            <Card.Root
+              variant='standalone'
+              flexDirection='row'
+              w='full'
+              // Floor, not a fixed height: the row still grows for a long form or a long quote. It only
+              // stops the panel from collapsing to the height of whichever form sits next to it — the
+              // verify and recovery screens are barely three fields tall.
+              minH={{ md: '[34rem]', lg: '[38rem]' }}
+              // No `overflow='hidden'` here: it would also clip the form column's dropdown menus — the
+              // create-organization screen renders chakra-react-select menus without a portal, and a
+              // clipped ancestor cuts them off at the card edge. The showcase panel rounds and clips
+              // its own corners instead (see `AuthShowcase`).
             >
+              <Flex
+                p={{ base: '6', sm: '8', lg: '10' }}
+                flex={{ base: '1 1 100%', md: '0 0 52%', lg: '0 0 46%' }}
+                minW='0'
+                flexDir='column'
+                justifyContent='center'
+              >
+                {body}
+              </Flex>
+              {aside}
+            </Card.Root>
+          ) : (
+            // A block, not the card's flex column: the routed pages below lay themselves out.
+            <Card.Root variant='standalone' display='block' w='full' p={{ base: '6', sm: '8' }}>
               {body}
-            </Flex>
-            {aside}
-          </Card.Root>
-        ) : (
-          // A block, not the card's flex column: the routed pages below lay themselves out.
-          <Card.Root variant='standalone' display='block' w='full' p={{ base: '6', sm: '8' }}>
-            {body}
-          </Card.Root>
-        )}
-        {footer}
+            </Card.Root>
+          )}
+          {footer}
+        </Flex>
       </Flex>
     </Flex>
   )

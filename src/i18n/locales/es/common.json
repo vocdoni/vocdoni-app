@@ -364,6 +364,7 @@
     "not_found_description": "La página que buscas no existe o ha sido movida.",
     "reload": "Recargar",
     "return_to_home": "Volver al inicio",
+    "service_unavailable": "El servicio no está disponible temporalmente. Vuelve a intentarlo en unos minutos.",
     "title": "Error"
   },
   "footer": {

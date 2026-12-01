@@ -362,6 +362,7 @@
     "not_found_description": "The page you're looking for does not exist or has been moved.",
     "reload": "Reload",
     "return_to_home": "Back to home",
+    "service_unavailable": "The service is temporarily unavailable. Please try again in a few minutes.",
     "title": "Error"
   },
   "footer": {
