@@ -25,6 +25,7 @@ import type { ProcessBrand } from '~utils/process-brand'
 import { useNow } from '~utils/use-now'
 import { deriveQuestionState, deriveVoteState, hasEndedBySchedule } from '~utils/vote-state'
 import { voterSeesQuestionResult, voterSeesResults } from '~utils/voter-results'
+import { showsOpenSetTogether } from '~utils/voter-layout'
 import { VoterFlowContext, type VoterFlow } from './flow-context'
 import { VOTER_CLOCK_TOLERANCE_MS, VOTER_POLL_MS, VOTER_STATE_GRACE_MS } from './live'
 import { useOwnedAnswers } from './use-owned-answers'
@@ -297,9 +298,11 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
   useEffect(() => {
     dispatch({ type: 'openChanged', questionId: openKey })
   }, [openKey])
+  // The vote shows its open set on one screen (`roomSet`): the stepped form never runs there.
+  const together = !!election && showsOpenSetTogether(election)
   // The set answered in one form (`roomFormSet`): its questions only, in the classic navigation.
   // Kept by its key: `room` is rebuilt on every render, and the navigation callbacks below depend on the set.
-  const formKey = room ? (roomFormSet(room.questions, room.voteState) ?? []).join(',') : ''
+  const formKey = room && !together ? (roomFormSet(room.questions, room.voteState) ?? []).join(',') : ''
   const form = useMemo(() => (formKey ? formKey.split(',').map(Number) : null), [formKey])
   const inForm = useCallback((index: number) => !form || form.includes(index), [form])
 
@@ -307,6 +310,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     loaded: !!election,
     status,
     room,
+    openSetTogether: together,
     byQuestion: !!election && isQuestionByQuestion(election),
     // `hydrating ||`: the first client render repeats the server's HTML, which read the server's own clock.
     endedBySchedule: (hydrating || clockTrusted) && (endPassed || (!!election && hasEndedBySchedule(election, now))),

@@ -873,18 +873,20 @@ describe('deriveVoterScreen: question by question (boards V4VoterWideLive, M4Vot
   })
 
   describe('an open set of several questions (the group answered in one ballot)', () => {
-    it('shows the whole open set on one screen, answered or not', () => {
+    it('answers the open questions one by one, then the group is cast from its first question', () => {
       const two = roomOf([['closed', 'recorded', 1], 'open', 'open', 'toOpen'])
-      expect(screen(qbq(two))).toEqual({ kind: 'roomSet', set: [1, 2], paused: false })
+      expect(screen(qbq(two))).toEqual({ kind: 'question', index: 1, paused: false, set: true })
       expect(screen(qbq(two, { answered: [true, true, false, false] }))).toEqual({
-        kind: 'roomSet',
-        set: [1, 2],
+        kind: 'question',
+        index: 2,
         paused: false,
+        set: true,
       })
       expect(screen(qbq(two, { answered: [true, true, true, false] }))).toEqual({
-        kind: 'roomSet',
-        set: [1, 2],
+        kind: 'review',
         paused: false,
+        set: true,
+        index: 2,
       })
     })
 
@@ -906,19 +908,38 @@ describe('deriveVoterScreen: question by question (boards V4VoterWideLive, M4Vot
       expect(screen(qbq(group))).toEqual({ kind: 'roomQuestion', index: 2, paused: false })
     })
 
-    it('answers the eligible open set on one screen, and an old classic step never splits it', () => {
+    it('answers the eligible open set as one form: question, question, review', () => {
+      const pair = roomOf([['closed', 'recorded', 1], 'open', 'open', 'toOpen'])
+      expect(screen(qbq(pair))).toEqual({ kind: 'question', index: 1, paused: false, set: true })
+      expect(screen(qbq(pair, { answered: [true, true, false, false] }))).toEqual({
+        kind: 'question',
+        index: 2,
+        paused: false,
+        set: true,
+      })
+      expect(screen(qbq(pair, { answered: [true, true, true, false] }))).toEqual({
+        kind: 'review',
+        paused: false,
+        set: true,
+        index: 2,
+      })
+    })
+
+    it('goes back to a question of the set from review, and never to one outside it', () => {
       const pair = roomOf([['closed', 'recorded', 1], 'open', 'open', 'toOpen'])
       const all = { answered: [true, true, true, false] }
-      expect(screen(qbq(pair))).toEqual({ kind: 'roomSet', set: [1, 2], paused: false })
       expect(screen(qbq(pair, all), { step: { name: 'question', index: 1 } })).toEqual({
-        kind: 'roomSet',
-        set: [1, 2],
+        kind: 'question',
+        index: 1,
         paused: false,
+        set: true,
       })
+      // Question 4 is not open yet: the step to it is not the set's, so the review stands.
       expect(screen(qbq(pair, all), { step: { name: 'question', index: 3 } })).toEqual({
-        kind: 'roomSet',
-        set: [1, 2],
+        kind: 'review',
         paused: false,
+        set: true,
+        index: 2,
       })
     })
 
@@ -942,9 +963,9 @@ describe('deriveVoterScreen: question by question (boards V4VoterWideLive, M4Vot
 
     it('five questions opened two, two and one: each group is its own room', () => {
       const first = roomOf(['open', 'open', 'toOpen', 'toOpen', 'toOpen'])
-      expect(screen(qbq(first))).toEqual({ kind: 'roomSet', set: [0, 1], paused: false })
+      expect(screen(qbq(first))).toEqual({ kind: 'question', index: 0, paused: false, set: true })
       const second = roomOf([['closed', 'recorded', 1], ['closed', 'recorded', 2], 'open', 'open', 'toOpen'])
-      expect(screen(qbq(second))).toEqual({ kind: 'roomSet', set: [2, 3], paused: false })
+      expect(screen(qbq(second))).toEqual({ kind: 'question', index: 2, paused: false, set: true })
       const last = roomOf([
         ['closed', 'recorded', 1],
         ['closed', 'recorded', 2],
@@ -963,19 +984,20 @@ describe('deriveVoterScreen: question by question (boards V4VoterWideLive, M4Vot
       })
     })
 
-    it('a voter reloading mid-group is shown the whole set of the group still to vote', () => {
+    it('a voter reloading mid-group is asked for the questions of the group still to vote', () => {
       const reloaded = roomOf([['open', 'recorded'], 'open', 'open', 'toOpen'])
       expect(screen(qbq(reloaded, { answered: [false, false, false, false] }), {})).toEqual({
-        kind: 'roomSet',
-        set: [1, 2],
+        kind: 'question',
+        index: 1,
         paused: false,
+        set: true,
       })
     })
 
     it('"Enrere" parks the whole group, and only that group: a new open set is not parked', () => {
       const group = roomOf([['closed', 'recorded', 1], 'open', 'open'])
       expect(screen(qbq(group), { parked: 'q2,q3' })).toEqual({ kind: 'roomOpen', index: 1 })
-      expect(screen(qbq(group), { parked: 'q2' })).toEqual({ kind: 'roomSet', set: [1, 2], paused: false })
+      expect(screen(qbq(group), { parked: 'q2' })).toEqual({ kind: 'question', index: 1, paused: false, set: true })
     })
 
     it('skipping the group skips every question of it, nothing is cast for them', () => {
@@ -986,12 +1008,12 @@ describe('deriveVoterScreen: question by question (boards V4VoterWideLive, M4Vot
 
   describe('a whole-vote pause while a set was open', () => {
     const held = roomOf([['closed', 'recorded', 1], 'paused', 'paused'], 'paused')
-    it('shows the set on one screen, paused, not only its first question', () => {
-      expect(screen(qbq(held))).toEqual({ kind: 'roomSet', set: [1, 2], paused: true })
+    it('shows the set as the form, paused, not only its first question', () => {
+      expect(screen(qbq(held))).toEqual({ kind: 'question', index: 1, paused: true, set: true })
       expect(roomFormSet(held.questions, 'paused')).toEqual([1, 2])
       expect(roomFormSet(held.questions)).toBeNull()
       const answered = qbq(held, { answered: [true, true, true] })
-      expect(screen(answered)).toEqual({ kind: 'roomSet', set: [1, 2], paused: true })
+      expect(screen(answered)).toEqual({ kind: 'review', paused: true, set: true, index: 2 })
     })
 
     it('a parked or skipped set stays on the plain paused screen', () => {
@@ -1002,6 +1024,94 @@ describe('deriveVoterScreen: question by question (boards V4VoterWideLive, M4Vot
     it('one held question keeps its own paused frame', () => {
       const one = roomOf([['closed', 'recorded', 1], 'paused', 'toOpen'], 'paused')
       expect(screen(qbq(one))).toEqual({ kind: 'roomQuestion', index: 1, paused: true })
+    })
+  })
+
+  describe('an open set shown together on one screen (openSetTogether: the vote shows its questions together)', () => {
+    const together = (room: RoomFacts, over: Partial<VoterFacts> = {}): Partial<VoterFacts> =>
+      qbq(room, { openSetTogether: true, ...over })
+
+    it('shows the whole open set on one screen, answered or not', () => {
+      const two = roomOf([['closed', 'recorded', 1], 'open', 'open', 'toOpen'])
+      expect(screen(together(two))).toEqual({ kind: 'roomSet', set: [1, 2], paused: false })
+      expect(screen(together(two, { answered: [true, true, false, false] }))).toEqual({
+        kind: 'roomSet',
+        set: [1, 2],
+        paused: false,
+      })
+      expect(screen(together(two, { answered: [true, true, true, false] }))).toEqual({
+        kind: 'roomSet',
+        set: [1, 2],
+        paused: false,
+      })
+    })
+
+    it('answers the eligible open set on one screen, and an old classic step never splits it', () => {
+      const pair = roomOf([['closed', 'recorded', 1], 'open', 'open', 'toOpen'])
+      const all = { answered: [true, true, true, false] }
+      expect(screen(together(pair))).toEqual({ kind: 'roomSet', set: [1, 2], paused: false })
+      expect(screen(together(pair, all), { step: { name: 'question', index: 1 } })).toEqual({
+        kind: 'roomSet',
+        set: [1, 2],
+        paused: false,
+      })
+      expect(screen(together(pair, all), { step: { name: 'question', index: 3 } })).toEqual({
+        kind: 'roomSet',
+        set: [1, 2],
+        paused: false,
+      })
+    })
+
+    it('five questions opened two, two and one: each group is its own room', () => {
+      const first = roomOf(['open', 'open', 'toOpen', 'toOpen', 'toOpen'])
+      expect(screen(together(first))).toEqual({ kind: 'roomSet', set: [0, 1], paused: false })
+      const second = roomOf([['closed', 'recorded', 1], ['closed', 'recorded', 2], 'open', 'open', 'toOpen'])
+      expect(screen(together(second))).toEqual({ kind: 'roomSet', set: [2, 3], paused: false })
+    })
+
+    it('a voter reloading mid-group is shown the whole set of the group still to vote', () => {
+      const reloaded = roomOf([['open', 'recorded'], 'open', 'open', 'toOpen'])
+      expect(screen(together(reloaded, { answered: [false, false, false, false] }), {})).toEqual({
+        kind: 'roomSet',
+        set: [1, 2],
+        paused: false,
+      })
+    })
+
+    it('"Enrere" parks the whole group, and only that group: a new open set is not parked', () => {
+      const group = roomOf([['closed', 'recorded', 1], 'open', 'open'])
+      expect(screen(together(group), { parked: 'q2,q3' })).toEqual({ kind: 'roomOpen', index: 1 })
+      expect(screen(together(group), { parked: 'q2' })).toEqual({ kind: 'roomSet', set: [1, 2], paused: false })
+    })
+
+    it('shows the set on one screen, paused, not only its first question', () => {
+      const held = roomOf([['closed', 'recorded', 1], 'paused', 'paused'], 'paused')
+      expect(screen(together(held))).toEqual({ kind: 'roomSet', set: [1, 2], paused: true })
+      const answered = together(held, { answered: [true, true, true] })
+      expect(screen(answered)).toEqual({ kind: 'roomSet', set: [1, 2], paused: true })
+    })
+
+    it('a parked or skipped set stays on the plain paused screen', () => {
+      const held = roomOf([['closed', 'recorded', 1], 'paused', 'paused'], 'paused')
+      expect(screen(together(held), { parked: 'q2,q3' })).toEqual({ kind: 'paused' })
+      expect(screen(together(held), { skipped: ['q2', 'q3'] })).toEqual({ kind: 'paused' })
+    })
+
+    it('without the flag the same open and held sets are the stepped form', () => {
+      const pair = roomOf([['closed', 'recorded', 1], 'open', 'open', 'toOpen'])
+      expect(screen(qbq(pair, { openSetTogether: false }))).toEqual({
+        kind: 'question',
+        index: 1,
+        paused: false,
+        set: true,
+      })
+      const held = roomOf([['closed', 'recorded', 1], 'paused', 'paused'], 'paused')
+      expect(screen(qbq(held, { openSetTogether: false }))).toEqual({
+        kind: 'question',
+        index: 1,
+        paused: true,
+        set: true,
+      })
     })
   })
 

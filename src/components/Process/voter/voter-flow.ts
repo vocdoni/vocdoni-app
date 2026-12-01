@@ -48,7 +48,7 @@ export type VoterScreen =
   | { kind: 'unavailable'; refused?: true }
   | { kind: 'roomNotStarted' }
   | { kind: 'roomOpen'; index: number }
-  // An open set of two or more questions: all its questions on one screen, cast once, no review.
+  // An open set of two or more questions the vote shows together: all its questions on one screen, cast once.
   | { kind: 'roomSet'; set: number[]; paused: boolean }
   | { kind: 'roomQuestion'; index: number; paused: boolean }
   | { kind: 'roomVoted'; index: number; record: RoomRecord }
@@ -57,8 +57,8 @@ export type VoterScreen =
   | { kind: 'roomClosedVoted'; index: number }
   | { kind: 'roomNone' }
   | { kind: 'welcome' }
-  | { kind: 'question'; index: number; paused: boolean }
-  | { kind: 'review'; paused: boolean }
+  | { kind: 'question'; index: number; paused: boolean; set?: true }
+  | { kind: 'review'; paused: boolean; set?: true; index?: number }
   | { kind: 'sending' }
   | { kind: 'receipt' }
   | { kind: 'alreadyVoted' }
@@ -83,6 +83,8 @@ export type VoterFacts = {
   status: QuestionStatus | null
   /** The room (`null` when every question is open now: the classic all-at-once flow, `roomNeeded`). */
   room?: RoomFacts | null
+  /** The vote shows questions opened together on one screen, see ~utils/voter-layout. */
+  openSetTogether?: boolean
   /** The scheduled end has passed by the clock, or the end-instant timer fired. */
   endedBySchedule: boolean
   /** The vote was created question by question (started paused): its results wait for each question to close (R11). */
@@ -467,7 +469,7 @@ const shownOpenIndex = (questions: readonly RoomQuestion[], answered: readonly b
 }
 
 /**
- * The questions the voter answers together, on one screen and cast once: the open set's, when there are two or more.
+ * The questions the voter answers together, in one form or on one screen: the open set's, when there are two or more.
  * One question is the room's single question. The questions this voter may not vote are not in the set either.
  */
 export const roomFormSet = (questions: readonly RoomQuestion[], voteState: VoteState = 'live'): number[] | null => {
@@ -488,9 +490,26 @@ export const roomHeldSet = (questions: readonly RoomQuestion[], voteState: VoteS
   )
 }
 
+/** The form's screens for an open set: its questions in order, then review; "Canvia" returns to a question of the set. */
+const roomFormScreen = (
+  set: readonly number[],
+  answered: readonly boolean[],
+  step: VoterStep,
+  paused = false
+): VoterScreen => {
+  const left = set.find((index) => !answered[index])
+  if (step.name === 'question' && set.includes(step.index)) {
+    return { kind: 'question', index: step.index, paused, set: true }
+  }
+  if (left !== undefined) return { kind: 'question', index: left, paused, set: true }
+  return { kind: 'review', paused, set: true, index: set[set.length - 1] }
+}
+
 /**
  * The room's frame for an identified voter (boards V4VoterWideLive / M4VoterLive): the open set decides, after the
- * voter's own cast, skip and park. The frame order is in the function body, and the cases are in the tests.
+ * voter's own cast, skip and park. An open set of two or more is one screen (`roomSet`) when the vote shows it
+ * together, else the stepped form (`roomFormScreen`). The frame order is in the function body, and the cases are in
+ * the tests.
  */
 const deriveRoomScreen = (
   facts: VoterFacts,
@@ -512,7 +531,11 @@ const deriveRoomScreen = (
     if (local.skipped.includes(question.id)) return { kind: 'roomSkipped', index: open }
     if (local.parked === roomGroupKey(questions)) return { kind: 'roomOpen', index: open }
     const set = roomFormSet(questions, voteState)
-    if (set) return { kind: 'roomSet', set, paused: false }
+    if (set) {
+      return facts.openSetTogether
+        ? { kind: 'roomSet', set, paused: false }
+        : roomFormScreen(set, facts.answered, local.step)
+    }
     return { kind: 'roomQuestion', index: open, paused: false }
   }
   if (voteState === 'paused') {
@@ -522,7 +545,9 @@ const deriveRoomScreen = (
       set &&
       !set.some((index) => parked.includes(questions[index].id) || local.skipped.includes(questions[index].id))
     ) {
-      return { kind: 'roomSet', set, paused: true }
+      return facts.openSetTogether
+        ? { kind: 'roomSet', set, paused: true }
+        : roomFormScreen(set, facts.answered, local.step, true)
     }
     const held = questions.findIndex((question) => question.state === 'paused' && isRoomEligible(question))
     const question = questions[held]
