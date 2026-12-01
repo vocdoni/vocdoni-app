@@ -1,6 +1,6 @@
 import { VocdoniApiError } from '@vocdoni/api-client'
 import i18n from '~i18n'
-import { getActiveLanguage } from '~i18n/active-language'
+import { getActiveI18n, getActiveLanguage } from '~i18n/active-language'
 
 type MethodTypes = 'GET' | 'POST' | 'PUT' | 'DELETE'
 
@@ -169,8 +169,15 @@ export const api = <T>(
         try {
           error = JSON.parse(sanitized) as IApiError
         } catch (e) {
-          // If parsing fails, use the raw text as the error message
-          error = { error: sanitized.length ? sanitized : response.statusText }
+          // A non-JSON body comes from a proxy in front of the backend (e.g. an HTML 503 page while
+          // the backend is down), so it is never shown to the user. Translated with the instance on screen,
+          // like the lang param above: the singleton keeps the browser language on localized routes.
+          const screenI18n = getActiveI18n() ?? i18n
+          error = {
+            error: screenI18n.t('error.service_unavailable', {
+              defaultValue: 'The service is temporarily unavailable. Please try again in a few minutes.',
+            }),
+          }
         }
         // Handle unauthorized error
         if (response.status === ErrorCode.Unauthorized) {

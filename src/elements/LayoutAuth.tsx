@@ -2,6 +2,7 @@ import { Box, Card, Flex } from '@chakra-ui/react'
 import { ReactNode, useState } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { AuthLayoutHeader } from '~components/Auth/AuthLayoutHeader'
+import AnnouncementBanner from '~components/Layout/AnnouncementBanner'
 import DemoBanner from '~components/Layout/DemoBanner'
 import { PageSubtitle, PageTitle } from '~components/ui/PageTitle'
 import { AuthShowcase, AuthTrustBar, useAuthVertical, useVerticalSlug } from '~components/Auth/vertical'
@@ -52,6 +53,8 @@ export const AuthLayout = ({ signInPath, signInRoute = signInPath, aside, footer
   return (
     <Flex flexDirection='column' minH='dvh'>
       <DemoBanner />
+      {/* The banner explains failures like a maintenance window before anyone signs in. */}
+      <AnnouncementBanner />
       <Flex justifyContent='center' flex='1' p={{ base: '6', md: '10' }}>
         <Flex
           w='full'
