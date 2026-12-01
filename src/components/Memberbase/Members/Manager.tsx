@@ -240,8 +240,10 @@ export const MemberManager = ({
         duration: 3000,
         isClosable: true,
       })
-      // The defaults, not the reopened draft: the next open of the form must start empty
-      methods.reset(defaultValues)
+      // Add starts the next open from the defaults, not the reopened draft. Edit resets to the member as last
+      // loaded; the refetch brings the saved values.
+      if (isEdit) methods.reset()
+      else methods.reset(defaultValues)
       setPhoneEdited(false)
       setPasswordEdited(false)
       setKeptPasswordHash(undefined)

@@ -123,6 +123,19 @@ describe('MemberManager edit', () => {
     expect(editMutate).not.toHaveBeenCalled()
   })
 
+  it('does not blank the form after a successful edit, while the drawer closes', async () => {
+    const user = userEvent.setup()
+    editMutate.mockImplementation((_payload, options) => options.onSuccess())
+    render(<MemberManager member={member} open />)
+
+    await user.type(await screen.findByLabelText('Name'), 'X')
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    expect(editMutate).toHaveBeenCalledTimes(1)
+    expect(screen.getByLabelText('Name')).toHaveValue('Ada')
+    expect(screen.getByLabelText('Surname')).toHaveValue('Lovelace')
+  })
+
   it('keeps typed values but refreshes untouched fields when the same member is refetched', async () => {
     const user = userEvent.setup()
     const { rerender } = render(<MemberManager member={member} open />)
