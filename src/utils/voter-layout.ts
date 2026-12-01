@@ -2,10 +2,8 @@ import type { VotingProcessResponse } from '@vocdoni/api-types'
 import { isQuestionByQuestion } from '~src/types/voting-process'
 
 /**
- * When the organiser opens several questions together on a vote that starts paused, voters either step through them
- * one per screen (`oneByOne`) or see them all on one screen (`together`). The choice is stored on every question under
- * `metadata.voterLayout`. A paused vote that predates the choice has none and keeps one per screen; a vote that does
- * not start paused never uses it.
+ * How voters see an open set of questions on a vote that starts paused: one per screen (`oneByOne`) or all on one
+ * screen (`together`). Stored on every question under `metadata.voterLayout`; a vote without it keeps one per screen.
  */
 const VOTER_LAYOUT_KEY = 'voterLayout'
 const ONE_BY_ONE = 'oneByOne'
