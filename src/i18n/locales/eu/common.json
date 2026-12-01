@@ -1346,7 +1346,7 @@
     },
     "new_option": "Gehitu aukera berria",
     "one_by_one": {
-      "hint": "Galdera asko batera irekitzen dituzunean, botogileek pantaila bakoitzean galdera bat erantzuten dute. Itzali galdera guztiak pantaila bakarrean erakusteko.",
+      "hint": "Hainbat galdera batera irekitzen dituzunean, botogileek pantaila bakoitzean galdera bat erantzuten dute. Itzali galdera guztiak pantaila bakarrean erakusteko.",
       "label": "Galderaz galdera"
     },
     "option": {
