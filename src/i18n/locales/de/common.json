@@ -1346,7 +1346,7 @@
     },
     "new_option": "Neue Option hinzufügen",
     "one_by_one": {
-      "hint": "Wenn du mehrere Fragen gleichzeitig öffnest, beantworten die Abstimmenden sie jeweils auf einer eigenen Seite. Schalte es aus, um alle auf einer Seite zu zeigen.",
+      "hint": "Wenn du mehrere Fragen gleichzeitig öffnest, beantworten die Wählenden sie jeweils auf einer eigenen Seite. Schalte es aus, um alle auf einer Seite zu zeigen.",
       "label": "Frage für Frage"
     },
     "option": {
@@ -1897,7 +1897,7 @@
       "question": "Frage {{current}} von {{total}}",
       "review": "Überprüfung",
       "room_lost": "Frage {{current}} von {{total}}, Fehler: deine Stimme wurde nicht erfasst",
-      "room_lost_set": "Fragen {{current}} von {{total}}, Fehler: deine Stimmen wurden nicht erfasst",
+      "room_lost_set": "Fragen {{current}} von {{total}}, Fehler: einige deiner Stimmen wurden nicht erfasst",
       "room_none_one": "Keine Frage geöffnet. {{count}} von {{total}} geschlossen",
       "room_none_other": "Keine Frage geöffnet. {{count}} von {{total}} geschlossen",
       "room_not_started": "Noch keine Frage geöffnet",
@@ -2057,7 +2057,7 @@
       "vote_question": "Bei Frage {{number}} abstimmen",
       "vote_question_set": "Bei diesen Fragen abstimmen",
       "voted_elsewhere": "Du hattest diese Frage bereits auf einem anderen Gerät abgestimmt.",
-      "voted_elsewhere_set": "Du hattest eine dieser Fragen bereits auf einem anderen Gerät abgestimmt.",
+      "voted_elsewhere_set": "Du hattest diese Fragen bereits auf einem anderen Gerät abgestimmt.",
       "voted_title": "Stimme zu Frage {{number}} abgegeben",
       "voted_title_set": "Stimmen zu diesen Fragen abgegeben",
       "will_vote": "Du wählst: <answer>{{answer}}</answer>"

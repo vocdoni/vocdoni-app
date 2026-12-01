@@ -1897,7 +1897,7 @@
       "question": "Galdera: {{current}}/{{total}}",
       "review": "Berrikuspena",
       "room_lost": "Galdera: {{current}}/{{total}}, errorea: zure botoa ez da erregistratu",
-      "room_lost_set": "Galderak: {{current}}/{{total}}, errorea: zure botoak ez dira erregistratu",
+      "room_lost_set": "Galderak: {{current}}/{{total}}, errorea: zure botoetako batzuk ez dira erregistratu",
       "room_none_one": "Ez dago galderarik irekita. {{count}}/{{total}} itxita",
       "room_none_other": "Ez dago galderarik irekita. {{count}}/{{total}} itxita",
       "room_not_started": "Oraindik ez da galderarik ireki",
@@ -2057,7 +2057,7 @@
       "vote_question": "Bozkatu {{number}}. galderan",
       "vote_question_set": "Bozkatu galdera hauetan",
       "voted_elsewhere": "Galdera honetan beste gailu batetik bozkatu zenuen jada.",
-      "voted_elsewhere_set": "Galdera horietako bat bozkatu zenuen jada beste gailu batetik.",
+      "voted_elsewhere_set": "Galdera hauetan beste gailu batetik bozkatu zenuen jada.",
       "voted_title": "Botoa eman da {{number}}. galderan",
       "voted_title_set": "Botoak eman dira galdera hauetan",
       "will_vote": "Hau bozkatuko duzu: <answer>{{answer}}</answer>"

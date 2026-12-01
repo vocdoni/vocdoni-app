@@ -62,6 +62,15 @@ describe('VoterView, question by question', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
   })
 
+  it('a cast set that loses a question remounts on the single question, its heading focused (gate-3 F9)', () => {
+    const { rerender } = render(view({ kind: 'roomVoted', index: 0, record: 'recorded', set: [0, 1] }))
+    const first = screen.getByRole('heading', { level: 1 })
+    expect(first).toHaveFocus()
+    first.blur()
+    rerender(view({ kind: 'roomVoted', index: 0, record: 'recorded' }))
+    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
+  })
+
   it('the open set carries no legal notice, like the question it replaces', () => {
     expect(showsLegalNotice('roomSet')).toBe(false)
   })

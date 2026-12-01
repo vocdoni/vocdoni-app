@@ -116,7 +116,14 @@ const Screen = ({ screen }: { screen: VoterScreen }) => {
     case 'roomSet':
       return <RoomSetScreen key={screen.set.join(',')} set={screen.set} paused={screen.paused} />
     case 'roomVoted':
-      return <RoomVotedScreen key={screen.index} index={screen.index} record={screen.record} set={screen.set} />
+      return (
+        <RoomVotedScreen
+          key={screen.set?.join(',') ?? screen.index}
+          index={screen.index}
+          record={screen.record}
+          set={screen.set}
+        />
+      )
     case 'roomSkipped':
       return <RoomSkippedScreen key={screen.index} index={screen.index} />
     case 'roomMissed':

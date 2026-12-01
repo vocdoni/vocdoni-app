@@ -1936,7 +1936,7 @@
       "question": "Pregunta {{current}} de {{total}}",
       "review": "Revisió",
       "room_lost": "Pregunta {{current}} de {{total}}, error: el teu vot no s'ha registrat",
-      "room_lost_set": "Preguntes {{current}} de {{total}}, error: els teus vots no s'han registrat",
+      "room_lost_set": "Preguntes {{current}} de {{total}}, error: alguns dels teus vots no s'han registrat",
       "room_none_one": "Cap pregunta oberta. {{count}} de {{total}} tancada",
       "room_none_many": "Cap pregunta oberta. {{count}} de {{total}} tancades",
       "room_none_other": "Cap pregunta oberta. {{count}} de {{total}} tancades",
@@ -2112,7 +2112,7 @@
       "vote_question": "Vota la pregunta {{number}}",
       "vote_question_set": "Vota aquestes preguntes",
       "voted_elsewhere": "Ja havies votat aquesta pregunta des d'un altre dispositiu.",
-      "voted_elsewhere_set": "Ja havies votat una d'aquestes preguntes des d'un altre dispositiu.",
+      "voted_elsewhere_set": "Ja havies votat aquestes preguntes des d'un altre dispositiu.",
       "voted_title": "Vot emès a la pregunta {{number}}",
       "voted_title_set": "Vots emesos a aquestes preguntes",
       "will_vote": "Votaràs: <answer>{{answer}}</answer>"

@@ -1897,7 +1897,7 @@
       "question": "Question {{current}} of {{total}}",
       "review": "Review",
       "room_lost": "Question {{current}} of {{total}}, error: your vote was not recorded",
-      "room_lost_set": "Questions {{current}} of {{total}}, error: your votes were not recorded",
+      "room_lost_set": "Questions {{current}} of {{total}}, error: some of your votes were not recorded",
       "room_none_one": "No question open. {{count}} of {{total}} closed",
       "room_none_other": "No question open. {{count}} of {{total}} closed",
       "room_not_started": "No question has opened yet",
@@ -2057,7 +2057,7 @@
       "vote_question": "Vote on question {{number}}",
       "vote_question_set": "Vote on these questions",
       "voted_elsewhere": "You had already voted on this question from another device.",
-      "voted_elsewhere_set": "You had already voted on one of these questions from another device.",
+      "voted_elsewhere_set": "You had already voted on these questions from another device.",
       "voted_title": "Vote cast on question {{number}}",
       "voted_title_set": "Votes cast on these questions",
       "will_vote": "You will vote: <answer>{{answer}}</answer>"

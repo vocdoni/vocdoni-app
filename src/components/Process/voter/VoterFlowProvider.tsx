@@ -385,9 +385,9 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
   // The heading of a new screen takes the focus, but not on the first paint.
   // The question's index is part of the key: a question that opens moves the focus to its title (auto-navigation).
   // An open set's key is its questions: a question that joins the set remounts the screen, and the focus goes to
-  // the set's heading at the top.
+  // the set's heading at the top. A cast set keys the same way, so closing one of its questions remounts it too.
   const screenKey =
-    screen.kind === 'roomSet'
+    screen.kind === 'roomSet' || (screen.kind === 'roomVoted' && screen.set)
       ? `${screen.kind}:${screen.set.join(',')}`
       : 'index' in screen
         ? `${screen.kind}:${screen.index}`

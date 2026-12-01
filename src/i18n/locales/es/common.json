@@ -1936,7 +1936,7 @@
       "question": "Pregunta {{current}} de {{total}}",
       "review": "Revisión",
       "room_lost": "Pregunta {{current}} de {{total}}, error: tu voto no se ha registrado",
-      "room_lost_set": "Preguntas {{current}} de {{total}}, error: tus votos no se han registrado",
+      "room_lost_set": "Preguntas {{current}} de {{total}}, error: algunos de tus votos no se han registrado",
       "room_none_one": "Ninguna pregunta abierta. {{count}} de {{total}} cerrada",
       "room_none_many": "Ninguna pregunta abierta. {{count}} de {{total}} cerradas",
       "room_none_other": "Ninguna pregunta abierta. {{count}} de {{total}} cerradas",
@@ -2112,7 +2112,7 @@
       "vote_question": "Vota la pregunta {{number}}",
       "vote_question_set": "Vota estas preguntas",
       "voted_elsewhere": "Ya habías votado esta pregunta desde otro dispositivo.",
-      "voted_elsewhere_set": "Ya habías votado una de estas preguntas desde otro dispositivo.",
+      "voted_elsewhere_set": "Ya habías votado estas preguntas desde otro dispositivo.",
       "voted_title": "Voto emitido en la pregunta {{number}}",
       "voted_title_set": "Votos emitidos en estas preguntas",
       "will_vote": "Votarás: <answer>{{answer}}</answer>"
