@@ -1017,4 +1017,12 @@ describe('VoterFlowProvider, an open set shown together (voterLayout together)',
     expect(probe.current?.facts.room).toBeNull()
     expect(probe.current?.screen.kind).not.toMatch(/^room/)
   })
+
+  it('a together vote with every question open and cast: the voted screen names the whole set', async () => {
+    sdk.statuses = ['ONGOING', 'ONGOING', 'ONGOING']
+    sdk.checkVoted = ['q1', 'q2', 'q3']
+    await renderFlow()
+    expect(probe.current?.facts.room).not.toBeNull()
+    expect(probe.current?.screen).toEqual({ kind: 'roomVoted', index: 0, record: 'recorded', set: [0, 1, 2] })
+  })
 })

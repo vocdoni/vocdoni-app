@@ -1897,12 +1897,14 @@
       "question": "Question {{current}} of {{total}}",
       "review": "Review",
       "room_lost": "Question {{current}} of {{total}}, error: your vote was not recorded",
+      "room_lost_set": "Questions {{current}} of {{total}}, error: your votes were not recorded",
       "room_none_one": "No question open. {{count}} of {{total}} closed",
       "room_none_other": "No question open. {{count}} of {{total}} closed",
       "room_not_started": "No question has opened yet",
       "room_open": "Question {{current}} of {{total}}, open now",
       "room_skipped": "Question {{current}} of {{total}}, open. You haven't voted on it.",
-      "room_voted": "Question {{current}} of {{total}}, you have voted"
+      "room_voted": "Question {{current}} of {{total}}, you have voted",
+      "room_voted_set": "Questions {{current}} of {{total}}, you have voted"
     },
     "question": {
       "approval_over": "Choose at most {{max}}. Deselect the extra ones to continue.",
@@ -2010,6 +2012,7 @@
       "live": "Live. Updates by itself.",
       "lost_help": "Your vote was authorized, but it did not reach the record and this device cannot send it again. Contact the organization.",
       "lost_title": "There was an error sending your vote",
+      "lost_title_set": "Some of your votes were not recorded",
       "missed_help": "You didn't vote on it.",
       "missed_title": "Question {{number}} has closed",
       "next": "Next",
@@ -2054,7 +2057,9 @@
       "vote_question": "Vote on question {{number}}",
       "vote_question_set": "Vote on these questions",
       "voted_elsewhere": "You had already voted on this question from another device.",
+      "voted_elsewhere_set": "You had already voted on one of these questions from another device.",
       "voted_title": "Vote cast on question {{number}}",
+      "voted_title_set": "Votes cast on these questions",
       "will_vote": "You will vote: <answer>{{answer}}</answer>"
     },
     "sending": {
@@ -2239,7 +2244,7 @@
       "mode": {
         "all": "All at once, on a single ballot",
         "by_question": "Question by question, as they open",
-        "by_question_together": "As you open them, together on one screen"
+        "by_question_together": "As they open, together on one screen"
       },
       "options_label": "Options of question {{number}}",
       "points_one": "{{count, number}} point",

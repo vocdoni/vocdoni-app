@@ -1069,6 +1069,33 @@ describe('deriveVoterScreen: question by question (boards V4VoterWideLive, M4Vot
       expect(screen(together(second))).toEqual({ kind: 'roomSet', set: [2, 3], paused: false })
     })
 
+    it('the voted screen names every open question cast together, once the whole set is cast', () => {
+      const cast = roomOf([
+        ['open', 'recorded'],
+        ['open', 'recorded'],
+        ['open', 'recorded'],
+      ])
+      expect(screen(together(cast))).toEqual({ kind: 'roomVoted', index: 0, record: 'recorded', set: [0, 1, 2] })
+      // A set cast with one error says so; a lone cast question names no set.
+      const lost = roomOf([
+        ['open', 'recorded'],
+        ['open', 'lost'],
+        ['open', 'recorded'],
+      ])
+      expect(screen(together(lost))).toEqual({ kind: 'roomVoted', index: 0, record: 'lost', set: [0, 1, 2] })
+      const one = roomOf([['open', 'recorded'], 'toOpen'])
+      expect(screen(together(one))).toEqual({ kind: 'roomVoted', index: 0, record: 'recorded' })
+    })
+
+    it('a vote that does not show its set together names the first question only', () => {
+      const cast = roomOf([
+        ['open', 'recorded'],
+        ['open', 'recorded'],
+        ['open', 'recorded'],
+      ])
+      expect(screen(qbq(cast))).toEqual({ kind: 'roomVoted', index: 0, record: 'recorded' })
+    })
+
     it('a voter reloading mid-group is shown the whole set of the group still to vote', () => {
       const reloaded = roomOf([['open', 'recorded'], 'open', 'open', 'toOpen'])
       expect(screen(together(reloaded, { answered: [false, false, false, false] }), {})).toEqual({

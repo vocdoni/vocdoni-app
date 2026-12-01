@@ -105,8 +105,12 @@ const progressLabel = (t: TFunction, progress: RoomProgress): string => {
       return t('voter.progress.question', { current, total })
     case 'voted':
       return t('voter.progress.room_voted', { current, total })
+    case 'votedSet':
+      return t('voter.progress.room_voted_set', { current, total })
     case 'lost':
       return t('voter.progress.room_lost', { current, total })
+    case 'lostSet':
+      return t('voter.progress.room_lost_set', { current, total })
     case 'skipped':
       return t('voter.progress.room_skipped', { current, total })
     case 'none':

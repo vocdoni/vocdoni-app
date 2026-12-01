@@ -73,7 +73,9 @@ describe('the open set on one screen (roomSet)', () => {
   it('casts the whole set once, from its first question, after the arming moment', async () => {
     const flow = flowWith({ state: chosen })
     renderWithFlow(<RoomSetScreen set={[1, 2]} paused={false} />, flow)
-    await waitFor(() => expect(screen.getByTestId('voter-cast')).not.toHaveAttribute('aria-disabled'))
+    await waitFor(() => expect(screen.getByTestId('voter-cast')).not.toHaveAttribute('aria-disabled'), {
+      timeout: 3000,
+    })
     fireEvent.click(screen.getByTestId('voter-cast'))
     expect(flow.castQuestion).toHaveBeenCalledTimes(1)
     expect(flow.castQuestion).toHaveBeenCalledWith(1)

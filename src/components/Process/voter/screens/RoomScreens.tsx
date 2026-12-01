@@ -96,13 +96,22 @@ export const RoomOpenScreen = ({ index }: { index: number }) => {
  * cast that started here is not the vote the chain holds when another device voted first). An anonymous census shows
  * the code to keep now (V4VoterWideMore 12's warning and card, plan Q9).
  * `authorised`: signed from another tab of an anonymous census (13's words, no tick). `lost`: signed and not on chain
- * with nothing to re-send (an error notice, no tick).
+ * with nothing to re-send (an error notice, no tick). `set`: a together vote's open questions cast at once, named
+ * without a number.
  */
-export const RoomVotedScreen = ({ index, record }: { index: number; record: RoomRecord }) => {
+export const RoomVotedScreen = ({
+  index,
+  record,
+  set,
+}: {
+  index: number
+  record: RoomRecord
+  set?: readonly number[]
+}) => {
   const { t } = useTranslation()
   const { election, moved, anonymous, voteIds, state } = useVoterFlow()
   const { titleOf } = useRoomTexts()
-  const question = election.questions[index]
+  const ids = (set ?? [index]).map((questionIndex) => election.questions[questionIndex].id)
   if (record === 'authorised') {
     return (
       <VoterScreenFrame kind='roomVoted' privateContent>
@@ -115,24 +124,38 @@ export const RoomVotedScreen = ({ index, record }: { index: number; record: Room
   if (record === 'lost') {
     return (
       <VoterScreenFrame kind='roomVoted' privateContent>
-        <ScreenKicker wide>{t('voter.room.open_label', { number: index + 1 })}</ScreenKicker>
-        <ScreenHeading focus={moved} mt={{ base: '0', lg: '2' }}>
-          {titleOf(index)}
-        </ScreenHeading>
+        {set ? (
+          <>
+            <ScreenKicker wide>{t('voter.room.open_label_set')}</ScreenKicker>
+            <ScreenHeading focus={moved} mt={{ base: '0', lg: '2' }}>
+              {t('voter.room.lost_title_set')}
+            </ScreenHeading>
+          </>
+        ) : (
+          <>
+            <ScreenKicker wide>{t('voter.room.open_label', { number: index + 1 })}</ScreenKicker>
+            <ScreenHeading focus={moved} mt={{ base: '0', lg: '2' }}>
+              {titleOf(index)}
+            </ScreenHeading>
+          </>
+        )}
         <RoomCastNotice kind='lost' />
         <Preparing />
       </VoterScreenFrame>
     )
   }
-  const keepCode = anonymous && !!voteIds[question.id]
+  const keepCode = anonymous && ids.some((id) => !!voteIds[id])
+  const votedElsewhere = state.votedElsewhere !== null && ids.includes(state.votedElsewhere)
   return (
     <VoterScreenFrame kind='roomVoted' privateContent>
       <SuccessDisc />
       <ScreenHeading focus={moved} mt='5'>
-        {t('voter.room.voted_title', { number: index + 1 })}
+        {set ? t('voter.room.voted_title_set') : t('voter.room.voted_title', { number: index + 1 })}
       </ScreenHeading>
       {/* "Emet el vot" found it already voted: the vote here is not the one on record (owner ruling 2026-11-24). */}
-      {state.votedElsewhere === question.id && <ScreenHelp>{t('voter.room.voted_elsewhere')}</ScreenHelp>}
+      {votedElsewhere && (
+        <ScreenHelp>{t(set ? 'voter.room.voted_elsewhere_set' : 'voter.room.voted_elsewhere')}</ScreenHelp>
+      )}
       {keepCode && (
         <>
           <Alert.Root status='warning' layout='ballot' mt='5' role='status'>

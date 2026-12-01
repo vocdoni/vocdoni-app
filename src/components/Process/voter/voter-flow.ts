@@ -51,7 +51,8 @@ export type VoterScreen =
   // An open set of two or more questions the vote shows together: all its questions on one screen, cast once.
   | { kind: 'roomSet'; set: number[]; paused: boolean }
   | { kind: 'roomQuestion'; index: number; paused: boolean }
-  | { kind: 'roomVoted'; index: number; record: RoomRecord }
+  // Together, two or more open questions cast: `set` names them all (the screen says so, never one number).
+  | { kind: 'roomVoted'; index: number; record: RoomRecord; set?: number[] }
   | { kind: 'roomSkipped'; index: number }
   | { kind: 'roomMissed'; index: number; result?: true; record?: RoomMissedRecord }
   | { kind: 'roomClosedVoted'; index: number }
@@ -81,7 +82,10 @@ export type VoterFacts = {
   loaded: boolean
   /** `useElection().status`: computed from the questions, UPCOMING before the start. */
   status: QuestionStatus | null
-  /** The room (`null` when every question is open now: the classic all-at-once flow, `roomNeeded`). */
+  /**
+   * The room (`null` when every question is open now: the classic all-at-once flow, `roomNeeded`). A together vote with
+   * more than one question keeps it (`togetherSet` in the provider).
+   */
   room?: RoomFacts | null
   /** The vote shows questions opened together on one screen, see ~utils/voter-layout. */
   openSetTogether?: boolean
@@ -430,8 +434,9 @@ export const lateCastOf = (
   endedAt <= local.castFailedAt + VOTER_CLOCK_TOLERANCE_MS
 
 /**
- * The room's layout: it shows unless every question is open now (or canceled), the classic all-at-once flow. An open
- * question this voter may not vote joins the room only while another is votable; with none, the vote is not theirs.
+ * The room's layout: it shows unless every question is open now (or canceled), the classic all-at-once flow; a together
+ * vote with two or more questions keeps it (`togetherSet` in the provider). An open question this voter may not vote
+ * joins the room only while another is votable; with none, the vote is not theirs.
  */
 export const roomNeeded = (questions: readonly Pick<RoomQuestion, 'state' | 'eligible'>[]): boolean =>
   questions.some((question) => question.state !== 'open' && question.state !== 'canceled') ||
@@ -452,6 +457,14 @@ export const roomGroupKey = (questions: readonly RoomQuestion[]): string =>
   roomGroup(questions)
     .map((index) => questions[index].id)
     .join(',')
+
+/**
+ * The open questions this voter may vote and has cast: what the voted screen names when the vote shows them together.
+ */
+const openCastSet = (questions: readonly RoomQuestion[]): number[] =>
+  questions.flatMap((question, index) =>
+    question.state === 'open' && isRoomEligible(question) && isRoomCast(question) ? [index] : []
+  )
 
 /**
  * The open question the room shows: the first of the open set this voter can vote and has not answered yet, else the
@@ -527,7 +540,15 @@ const deriveRoomScreen = (
   const open = shownOpenIndex(questions, facts.answered)
   if (open !== -1) {
     const question = questions[open]
-    if (isRoomCast(question)) return { kind: 'roomVoted', index: open, record: question.cast as RoomRecord }
+    if (isRoomCast(question)) {
+      // Together, every open question cast is named, not only the first; an error on any of them shows as one.
+      const castSet = facts.openSetTogether ? openCastSet(questions) : []
+      if (castSet.length > 1) {
+        const record = castSet.some((index) => questions[index].cast === 'lost') ? 'lost' : question.cast
+        return { kind: 'roomVoted', index: open, record: record as RoomRecord, set: castSet }
+      }
+      return { kind: 'roomVoted', index: open, record: question.cast as RoomRecord }
+    }
     if (local.skipped.includes(question.id)) return { kind: 'roomSkipped', index: open }
     if (local.parked === roomGroupKey(questions)) return { kind: 'roomOpen', index: open }
     const set = roomFormSet(questions, voteState)

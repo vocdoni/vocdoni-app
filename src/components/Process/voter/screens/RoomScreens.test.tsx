@@ -148,6 +148,37 @@ describe('frame 3: vote cast', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('voter.room.lost_help')
   })
 
+  it('a together set cast at once: the set wording names it, with no number', () => {
+    const all = testRoom([
+      ['open', 'recorded'],
+      ['open', 'recorded'],
+      ['open', 'recorded'],
+    ])
+    renderWithFlow(
+      <RoomVotedScreen index={0} record='recorded' set={[0, 1, 2]} />,
+      flowIn({ kind: 'roomVoted', index: 0, record: 'recorded', set: [0, 1, 2] }, all)
+    )
+    expect(document.querySelector('[data-part="success-disc"]')).not.toBeNull()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('voter.room.voted_title_set')
+    expect(screen.queryByText('voter.room.voted_title')).toBeNull()
+  })
+
+  it('a together set with a lost vote: the set wording and the error notice, no tick', () => {
+    renderWithFlow(
+      <RoomVotedScreen index={0} record='lost' set={[0, 1]} />,
+      flowIn(
+        { kind: 'roomVoted', index: 0, record: 'lost', set: [0, 1] },
+        testRoom([
+          ['open', 'lost'],
+          ['open', 'recorded'],
+        ])
+      )
+    )
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('voter.room.lost_title_set')
+    expect(document.querySelector('[data-part="success-disc"]')).toBeNull()
+    expect(screen.getByRole('alert')).toHaveTextContent('voter.room.lost_title')
+  })
+
   it('anonymous census: the code to keep now, with copy and download (board V4VoterWideMore 12 in this mode)', () => {
     renderWithFlow(
       <RoomVotedScreen index={1} record='recorded' />,

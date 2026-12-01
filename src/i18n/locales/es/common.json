@@ -1936,13 +1936,15 @@
       "question": "Pregunta {{current}} de {{total}}",
       "review": "Revisión",
       "room_lost": "Pregunta {{current}} de {{total}}, error: tu voto no se ha registrado",
+      "room_lost_set": "Preguntas {{current}} de {{total}}, error: tus votos no se han registrado",
       "room_none_one": "Ninguna pregunta abierta. {{count}} de {{total}} cerrada",
       "room_none_many": "Ninguna pregunta abierta. {{count}} de {{total}} cerradas",
       "room_none_other": "Ninguna pregunta abierta. {{count}} de {{total}} cerradas",
       "room_not_started": "Todavía no se ha abierto ninguna pregunta",
       "room_open": "Pregunta {{current}} de {{total}}, abierta ahora",
       "room_skipped": "Pregunta {{current}} de {{total}}, abierta. No la has votado.",
-      "room_voted": "Pregunta {{current}} de {{total}}, ya has votado"
+      "room_voted": "Pregunta {{current}} de {{total}}, ya has votado",
+      "room_voted_set": "Preguntas {{current}} de {{total}}, ya has votado"
     },
     "question": {
       "approval_over": "Elige como máximo {{max}}. Desmarca las que sobren para continuar.",
@@ -2065,6 +2067,7 @@
       "live": "En directo. Se actualiza sola.",
       "lost_help": "Tu voto se autorizó, pero no ha llegado al registro y este dispositivo no puede volver a enviarlo. Ponte en contacto con la organización.",
       "lost_title": "Ha habido un error al enviar tu voto",
+      "lost_title_set": "Algunos de tus votos no se han registrado",
       "missed_help": "No la has votado.",
       "missed_title": "La pregunta {{number}} se ha cerrado",
       "next": "La siguiente",
@@ -2109,7 +2112,9 @@
       "vote_question": "Vota la pregunta {{number}}",
       "vote_question_set": "Vota estas preguntas",
       "voted_elsewhere": "Ya habías votado esta pregunta desde otro dispositivo.",
+      "voted_elsewhere_set": "Ya habías votado una de estas preguntas desde otro dispositivo.",
       "voted_title": "Voto emitido en la pregunta {{number}}",
+      "voted_title_set": "Votos emitidos en estas preguntas",
       "will_vote": "Votarás: <answer>{{answer}}</answer>"
     },
     "sending": {

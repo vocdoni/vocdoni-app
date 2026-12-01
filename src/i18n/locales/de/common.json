@@ -1897,12 +1897,14 @@
       "question": "Frage {{current}} von {{total}}",
       "review": "Überprüfung",
       "room_lost": "Frage {{current}} von {{total}}, Fehler: deine Stimme wurde nicht erfasst",
+      "room_lost_set": "Fragen {{current}} von {{total}}, Fehler: deine Stimmen wurden nicht erfasst",
       "room_none_one": "Keine Frage geöffnet. {{count}} von {{total}} geschlossen",
       "room_none_other": "Keine Frage geöffnet. {{count}} von {{total}} geschlossen",
       "room_not_started": "Noch keine Frage geöffnet",
       "room_open": "Frage {{current}} von {{total}}, jetzt geöffnet",
       "room_skipped": "Frage {{current}} von {{total}}, geöffnet. Du hast nicht abgestimmt.",
-      "room_voted": "Frage {{current}} von {{total}}, du hast abgestimmt"
+      "room_voted": "Frage {{current}} von {{total}}, du hast abgestimmt",
+      "room_voted_set": "Fragen {{current}} von {{total}}, du hast abgestimmt"
     },
     "question": {
       "approval_over": "Wähle höchstens {{max}}. Entferne die überzähligen, um fortzufahren.",
@@ -2010,6 +2012,7 @@
       "live": "Live. Aktualisiert sich von selbst.",
       "lost_help": "Deine Stimme wurde autorisiert, ist aber nicht im Register angekommen, und dieses Gerät kann sie nicht erneut senden. Wende dich an die Organisation.",
       "lost_title": "Beim Senden deiner Stimme ist ein Fehler aufgetreten",
+      "lost_title_set": "Einige deiner Stimmen wurden nicht erfasst",
       "missed_help": "Du hast dazu nicht abgestimmt.",
       "missed_title": "Frage {{number}} wurde geschlossen",
       "next": "Als Nächstes",
@@ -2054,7 +2057,9 @@
       "vote_question": "Bei Frage {{number}} abstimmen",
       "vote_question_set": "Bei diesen Fragen abstimmen",
       "voted_elsewhere": "Du hattest diese Frage bereits auf einem anderen Gerät abgestimmt.",
+      "voted_elsewhere_set": "Du hattest eine dieser Fragen bereits auf einem anderen Gerät abgestimmt.",
       "voted_title": "Stimme zu Frage {{number}} abgegeben",
+      "voted_title_set": "Stimmen zu diesen Fragen abgegeben",
       "will_vote": "Du wählst: <answer>{{answer}}</answer>"
     },
     "sending": {
@@ -2239,7 +2244,7 @@
       "mode": {
         "all": "Alle auf einmal, auf einem einzigen Stimmzettel",
         "by_question": "Frage für Frage, sobald sie geöffnet werden",
-        "by_question_together": "Während sie geöffnet werden, gemeinsam auf einem Bildschirm"
+        "by_question_together": "Während sie geöffnet werden, gemeinsam auf einer Seite"
       },
       "options_label": "Optionen von Frage {{number}}",
       "points_one": "{{count, number}} Punkt",

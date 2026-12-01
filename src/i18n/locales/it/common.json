@@ -1936,13 +1936,15 @@
       "question": "Domanda {{current}} di {{total}}",
       "review": "Riepilogo",
       "room_lost": "Domanda {{current}} di {{total}}, errore: il tuo voto non è stato registrato",
+      "room_lost_set": "Domande {{current}} di {{total}}, errore: i tuoi voti non sono stati registrati",
       "room_none_one": "Nessuna domanda aperta. {{count}} di {{total}} chiusa",
       "room_none_many": "Nessuna domanda aperta. {{count}} di {{total}} chiuse",
       "room_none_other": "Nessuna domanda aperta. {{count}} di {{total}} chiuse",
       "room_not_started": "Non si è ancora aperta nessuna domanda",
       "room_open": "Domanda {{current}} di {{total}}, aperta ora",
       "room_skipped": "Domanda {{current}} di {{total}}, aperta. Non l'hai votata.",
-      "room_voted": "Domanda {{current}} di {{total}}, hai già votato"
+      "room_voted": "Domanda {{current}} di {{total}}, hai già votato",
+      "room_voted_set": "Domande {{current}} di {{total}}, hai già votato"
     },
     "question": {
       "approval_over": "Scegline al massimo {{max}}. Deseleziona le altre per continuare.",
@@ -2065,6 +2067,7 @@
       "live": "In diretta. Si aggiorna da sola.",
       "lost_help": "Il tuo voto è stato autorizzato, ma non è arrivato nel registro e questo dispositivo non può inviarlo di nuovo. Contatta l’organizzazione.",
       "lost_title": "Si è verificato un errore durante l’invio del tuo voto",
+      "lost_title_set": "Alcuni dei tuoi voti non sono stati registrati",
       "missed_help": "Non l'hai votata.",
       "missed_title": "La domanda {{number}} si è chiusa",
       "next": "La prossima",
@@ -2109,7 +2112,9 @@
       "vote_question": "Vota la domanda {{number}}",
       "vote_question_set": "Vota queste domande",
       "voted_elsewhere": "Avevi già votato questa domanda da un altro dispositivo.",
+      "voted_elsewhere_set": "Avevi già votato una di queste domande da un altro dispositivo.",
       "voted_title": "Voto espresso sulla domanda {{number}}",
+      "voted_title_set": "Voti espressi su queste domande",
       "will_vote": "Voterai: <answer>{{answer}}</answer>"
     },
     "sending": {

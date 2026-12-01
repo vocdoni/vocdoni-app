@@ -133,7 +133,16 @@ export const roomRail = (room: RoomFacts, skipped: readonly string[], expanded: 
   return entries
 }
 
-export type RoomProgressKind = 'notStarted' | 'open' | 'paused' | 'voted' | 'lost' | 'skipped' | 'none'
+export type RoomProgressKind =
+  | 'notStarted'
+  | 'open'
+  | 'paused'
+  | 'voted'
+  | 'votedSet'
+  | 'lost'
+  | 'lostSet'
+  | 'skipped'
+  | 'none'
 /** What the strip says and how far its line goes: `value` of `total` (StepProgress). */
 export type RoomProgress = { kind: RoomProgressKind; current: number; closed: number; total: number; value: number }
 
@@ -162,8 +171,12 @@ export const roomProgress = (room: RoomFacts, screen: VoterScreen): RoomProgress
     // An open set on one screen: its place is the set's last question (the line runs to it).
     case 'roomSet':
       return at(screen.paused ? 'paused' : 'open', screen.set[screen.set.length - 1])
-    case 'roomVoted':
-      return at(screen.record === 'lost' ? 'lost' : 'voted', screen.index)
+    // Several open questions cast together: their place is the set's last question, as on roomSet.
+    case 'roomVoted': {
+      const lost = screen.record === 'lost'
+      if (screen.set) return at(lost ? 'lostSet' : 'votedSet', screen.set[screen.set.length - 1])
+      return at(lost ? 'lost' : 'voted', screen.index)
+    }
     case 'roomSkipped':
       return at('skipped', screen.index)
     // An open set answered in one form: its place is the set's last question (the line runs to it).

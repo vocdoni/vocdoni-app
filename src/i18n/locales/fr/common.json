@@ -1936,13 +1936,15 @@
       "question": "Question {{current}} sur {{total}}",
       "review": "Vérification",
       "room_lost": "Question {{current}} sur {{total}}, erreur : votre vote n'a pas été enregistré",
+      "room_lost_set": "Questions {{current}} sur {{total}}, erreur : vos votes n'ont pas été enregistrés",
       "room_none_one": "Aucune question ouverte. {{count}} sur {{total}} fermée",
       "room_none_many": "Aucune question ouverte. {{count}} sur {{total}} fermées",
       "room_none_other": "Aucune question ouverte. {{count}} sur {{total}} fermées",
       "room_not_started": "Aucune question n'est encore ouverte",
       "room_open": "Question {{current}} sur {{total}}, ouverte maintenant",
       "room_skipped": "Question {{current}} sur {{total}}, ouverte. Vous n'y avez pas voté.",
-      "room_voted": "Question {{current}} sur {{total}}, vous avez voté"
+      "room_voted": "Question {{current}} sur {{total}}, vous avez voté",
+      "room_voted_set": "Questions {{current}} sur {{total}}, vous avez voté"
     },
     "question": {
       "approval_over": "Choisissez-en {{max}} au maximum. Désélectionnez les autres pour continuer.",
@@ -2065,6 +2067,7 @@
       "live": "En direct. Se met à jour tout seul.",
       "lost_help": "Votre vote a été autorisé, mais il n'est pas arrivé dans le registre et cet appareil ne peut pas le renvoyer. Contactez l'organisation.",
       "lost_title": "Une erreur s'est produite lors de l'envoi de votre vote",
+      "lost_title_set": "Certains de vos votes n'ont pas été enregistrés",
       "missed_help": "Vous n'y avez pas voté.",
       "missed_title": "La question {{number}} s'est fermée",
       "next": "La suivante",
@@ -2109,7 +2112,9 @@
       "vote_question": "Voter sur la question {{number}}",
       "vote_question_set": "Voter sur ces questions",
       "voted_elsewhere": "Vous aviez déjà voté sur cette question depuis un autre appareil.",
+      "voted_elsewhere_set": "Vous aviez déjà voté sur l'une de ces questions depuis un autre appareil.",
       "voted_title": "Vote émis sur la question {{number}}",
+      "voted_title_set": "Votes émis sur ces questions",
       "will_vote": "Vous voterez : <answer>{{answer}}</answer>"
     },
     "sending": {
