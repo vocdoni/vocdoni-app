@@ -2238,7 +2238,8 @@
       },
       "mode": {
         "all": "Denak batera, boto-txartel bakarrean",
-        "by_question": "Galderaz galdera, irekitzen diren heinean"
+        "by_question": "Galderaz galdera, irekitzen diren heinean",
+        "by_question_together": "Irekitzen diren heinean, denak batera pantaila bakarrean"
       },
       "options_label": "{{number}}. galderaren aukerak",
       "points_one": "{{count, number}} puntu",

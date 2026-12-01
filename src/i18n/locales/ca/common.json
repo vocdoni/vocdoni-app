@@ -2304,7 +2304,8 @@
       },
       "mode": {
         "all": "Totes alhora, en una sola papereta",
-        "by_question": "Pregunta per pregunta, a mesura que s'obren"
+        "by_question": "Pregunta per pregunta, a mesura que s'obren",
+        "by_question_together": "A mesura que s'obren, totes juntes en una sola pantalla"
       },
       "options_label": "Opcions de la pregunta {{number}}",
       "points_one": "{{count, number}} punt",

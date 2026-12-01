@@ -2304,7 +2304,8 @@
       },
       "mode": {
         "all": "Tutte insieme, in un’unica scheda",
-        "by_question": "Domanda per domanda, man mano che si aprono"
+        "by_question": "Domanda per domanda, man mano che si aprono",
+        "by_question_together": "Man mano che si aprono, tutte insieme in un’unica schermata"
       },
       "options_label": "Opzioni della domanda {{number}}",
       "points_one": "{{count, number}} punto",

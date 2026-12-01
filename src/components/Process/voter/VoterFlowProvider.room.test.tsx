@@ -982,4 +982,39 @@ describe('VoterFlowProvider, an open set shown together (voterLayout together)',
     expect(probe.current?.screen).toEqual({ kind: 'question', index: 1, paused: false, set: true })
     expect(probe.current?.form).toEqual([1, 2])
   })
+
+  it('a together vote with every question open is one set on one screen, cast in one batch', async () => {
+    sdk.statuses = ['ONGOING', 'ONGOING', 'ONGOING']
+    sdk.checkVoted = []
+    await renderFlow()
+    expect(probe.current?.facts.room).not.toBeNull()
+    expect(probe.current?.screen).toEqual({ kind: 'roomSet', set: [0, 1, 2], paused: false })
+    act(() => sdk.watch?.({ '0': '0' }, { name: '0' }))
+    act(() => sdk.watch?.({ '1': '1' }, { name: '1' }))
+    act(() => sdk.watch?.({ '2': '0' }, { name: '2' }))
+    await act(async () => {
+      await probe.current?.castQuestion(2)
+    })
+    expect(sdk.vote).toHaveBeenCalledTimes(1)
+    expect(sdk.vote.mock.calls[0][0]).toEqual({ '0': '0', '1': '1', '2': '0' })
+  })
+
+  it('a vote with every question open and no together layout keeps the classic flow', async () => {
+    sdk.voterLayout = undefined
+    sdk.statuses = ['ONGOING', 'ONGOING', 'ONGOING']
+    sdk.checkVoted = []
+    await renderFlow()
+    expect(probe.current?.facts.openSetTogether).toBe(false)
+    expect(probe.current?.facts.room).toBeNull()
+    expect(probe.current?.screen.kind).not.toMatch(/^room/)
+  })
+
+  it('a together vote with one question left open is not the room: the classic flow', async () => {
+    sdk.statuses = ['CANCELED', 'CANCELED', 'ONGOING']
+    sdk.checkVoted = []
+    await renderFlow()
+    expect(probe.current?.facts.openSetTogether).toBe(true)
+    expect(probe.current?.facts.room).toBeNull()
+    expect(probe.current?.screen.kind).not.toMatch(/^room/)
+  })
 })

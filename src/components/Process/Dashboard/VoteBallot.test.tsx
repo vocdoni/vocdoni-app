@@ -160,6 +160,19 @@ describe('VoteBallot', () => {
     expect(screen.getByText('Question by question, as they open')).toBeInTheDocument()
   })
 
+  it('names the question-by-question mode of a vote whose open set shows together', () => {
+    const layout = { voterLayout: 'together' }
+    renderBallot(
+      createProcess({
+        initialStatus: 'PAUSED',
+        questions: QUESTIONS.map((question) => ({ ...question, metadata: layout })),
+      })
+    )
+
+    expect(screen.getByText('As you open them, together on one screen')).toBeInTheDocument()
+    expect(screen.queryByText('Question by question, as they open')).not.toBeInTheDocument()
+  })
+
   it('says the ballot is fixed and lets a manager cancel and duplicate a live vote', () => {
     renderBallot(createProcess())
 

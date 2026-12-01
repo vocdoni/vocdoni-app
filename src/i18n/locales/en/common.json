@@ -2238,7 +2238,8 @@
       },
       "mode": {
         "all": "All at once, on a single ballot",
-        "by_question": "Question by question, as they open"
+        "by_question": "Question by question, as they open",
+        "by_question_together": "As you open them, together on one screen"
       },
       "options_label": "Options of question {{number}}",
       "points_one": "{{count, number}} point",

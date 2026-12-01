@@ -282,7 +282,13 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
   // A whole-vote pause of a vote not created question by question keeps its classic paused screens: the data cannot
   // tell it from a question-by-question vote with nothing opened yet, so only the creation flag does.
   const classicPause = !!election && !isQuestionByQuestion(election) && status === 'PAUSED'
-  const room = roomFacts && roomNeeded(roomFacts.questions) && !classicPause ? roomFacts : null
+  // The vote shows its open set on one screen (`roomSet`): nothing steps through it, the stepped navigation is off.
+  const together = !!election && showsOpenSetTogether(election)
+  // A together vote with every question open is still one set on one screen, not the classic form.
+  // One question stays classic.
+  const togetherSet =
+    together && !!roomFacts && roomFacts.questions.filter((question) => question.state !== 'canceled').length > 1
+  const room = roomFacts && (roomNeeded(roomFacts.questions) || togetherSet) && !classicPause ? roomFacts : null
 
   // The open set's key: a parked frame belongs to the set it was left on, so a changed set forgets it.
   const openKey = room ? roomGroupKey(room.questions) || null : null
@@ -302,8 +308,6 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
   // Kept by its key: `room` is rebuilt on every render, and the navigation callbacks below depend on the set.
   const formKey = room ? (roomFormSet(room.questions, room.voteState) ?? []).join(',') : ''
   const form = useMemo(() => (formKey ? formKey.split(',').map(Number) : null), [formKey])
-  // The vote shows its open set on one screen (`roomSet`): nothing steps through it, the stepped navigation is off.
-  const together = !!election && showsOpenSetTogether(election)
   const steppedForm = together ? null : form
   const inForm = useCallback((index: number) => !steppedForm || steppedForm.includes(index), [steppedForm])
 
@@ -380,7 +384,8 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
 
   // The heading of a new screen takes the focus, but not on the first paint.
   // The question's index is part of the key: a question that opens moves the focus to its title (auto-navigation).
-  // An open set's key is its questions: a question that joins the set moves the focus to the new heading.
+  // An open set's key is its questions: a question that joins the set remounts the screen, and the focus goes to
+  // the set's heading at the top.
   const screenKey =
     screen.kind === 'roomSet'
       ? `${screen.kind}:${screen.set.join(',')}`

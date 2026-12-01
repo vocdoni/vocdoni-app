@@ -2238,7 +2238,8 @@
       },
       "mode": {
         "all": "Alle auf einmal, auf einem einzigen Stimmzettel",
-        "by_question": "Frage für Frage, sobald sie geöffnet werden"
+        "by_question": "Frage für Frage, sobald sie geöffnet werden",
+        "by_question_together": "Während sie geöffnet werden, gemeinsam auf einem Bildschirm"
       },
       "options_label": "Optionen von Frage {{number}}",
       "points_one": "{{count, number}} Punkt",

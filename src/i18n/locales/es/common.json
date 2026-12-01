@@ -2304,7 +2304,8 @@
       },
       "mode": {
         "all": "Todas a la vez, en una sola papeleta",
-        "by_question": "Pregunta a pregunta, a medida que se abren"
+        "by_question": "Pregunta a pregunta, a medida que se abren",
+        "by_question_together": "A medida que se abren, todas juntas en una sola pantalla"
       },
       "options_label": "Opciones de la pregunta {{number}}",
       "points_one": "{{count, number}} punto",

@@ -2304,7 +2304,8 @@
       },
       "mode": {
         "all": "Toutes en même temps, sur un seul bulletin",
-        "by_question": "Question par question, au fur et à mesure de leur ouverture"
+        "by_question": "Question par question, au fur et à mesure de leur ouverture",
+        "by_question_together": "Au fur et à mesure de leur ouverture, toutes ensemble sur un seul écran"
       },
       "options_label": "Options de la question {{number}}",
       "points_one": "{{count, number}} point",

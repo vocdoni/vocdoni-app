@@ -9,6 +9,7 @@ import { useVoteText } from '~i18n/use-vote-text'
 import { getPublicProcessPath } from '~src/ssr/public-pages'
 import { ChevronRightIcon } from '~theme/icons'
 import { quantity } from '~utils/numbers'
+import { showsOpenSetTogether } from '~utils/voter-layout'
 import { BallotQuestion } from './ballot/BallotQuestion'
 import { BallotStatus } from './ballot/BallotStatus'
 import { SummaryCardHeader } from './summary/SummaryCardHeader'
@@ -64,7 +65,9 @@ const BallotPaper = ({ model }: { model: SummaryModel }) => {
       id: 'mode',
       label: t('votes.ballot.label.mode', { defaultValue: 'How they are voted' }),
       value: byQuestion
-        ? t('votes.ballot.mode.by_question', { defaultValue: 'Question by question, as they open' })
+        ? showsOpenSetTogether(election)
+          ? t('votes.ballot.mode.by_question_together', { defaultValue: 'As you open them, together on one screen' })
+          : t('votes.ballot.mode.by_question', { defaultValue: 'Question by question, as they open' })
         : t('votes.ballot.mode.all', { defaultValue: 'All at once, on a single ballot' }),
     },
     ...(overwrite === undefined

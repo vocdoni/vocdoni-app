@@ -3,7 +3,8 @@ import { isQuestionByQuestion } from '~src/types/voting-process'
 
 /**
  * How voters see an open set of questions on a vote that starts paused: one per screen (`oneByOne`) or all on one
- * screen (`together`). Stored on every question under `metadata.voterLayout`; a vote without it keeps one per screen.
+ * screen (`together`). Stored on every question under `metadata.voterLayout`; a vote without it keeps one per screen,
+ * and a vote that did not start paused ignores the key.
  */
 const VOTER_LAYOUT_KEY = 'voterLayout'
 const ONE_BY_ONE = 'oneByOne'
