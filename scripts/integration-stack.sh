@@ -305,8 +305,8 @@ cmd_run() {
   #    evidence you need to diagnose a failed run, and tearing them down would
   #    destroy exactly that.
   #  - It stops with `compose down`, NOT `down -v`. Keeping the volumes preserves
-  #    vocone's chain data and indexer (`vocone_run`, `vocone_pg`) across local
-  #    runs. `scripts/integration-stack.sh down` is the explicit full clean, and is
+  #    vocone's chain (`vocone_pg`) across local runs.
+  #    `scripts/integration-stack.sh down` is the explicit full clean, and is
   #    what CI uses.
   if [ -n "${INTEGRATION_KEEP_STACK:-}" ]; then
     echo "== INTEGRATION_KEEP_STACK set — leaving the stack up. Inbox: $INTEGRATION_MAILHOG_URL" >&2

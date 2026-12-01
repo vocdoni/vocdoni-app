@@ -35,8 +35,8 @@ It cleans up after itself, with two deliberate exceptions:
   the container logs are the evidence you need to diagnose the failure; tearing
   them down would destroy exactly that. Stop it with
   `scripts/integration-stack.sh down` when you are done.
-- **It stops containers but keeps volumes**, so vocone's chain data and
-  indexer (`vocone_run` and `vocone_pg`) persist across local runs.
+- **It stops containers but keeps volumes**, so vocone's chain (`vocone_pg`)
+  persists across local runs.
   `scripts/integration-stack.sh down` is the explicit full clean (`down -v`),
   and is what CI uses.
 

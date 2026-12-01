@@ -23,8 +23,8 @@ When a PR depends on an unmerged `saas-backend`, `vocdoni-sequencer` or `vocdoni
 
 - Keys: `vocdoni-sequencer=`, `saas-backend=`, `integrator-sdk=` (the SDK repo, built, packed and installed through pnpm
   overrides for that run only). Each is optional. A ref is a SHA, branch, tag, or PR number (bare `760` or `#760`).
-  Upstreams are built from source, so the run takes longer. A `vocdoni-sequencer` ref must include 62b1ae30 (the
-  `voconed migrate` subcommand) or be later; see `integration/README.md`, "Pinning upstream commits".
+  Upstreams are built from source, so the run takes longer. A `vocdoni-sequencer` ref must include 2f724eeb (the
+  grouped `VOCONED_*` setting names) or be later; see `integration/README.md`, "Pinning upstream commits".
 - A comment without a SHA is **sticky**, a bare `/integration` included: every later push re-runs the suite, against the
   refs at their current heads, or against the `:main` images and npm packages for a bare `/integration`. A later sticky
   comment replaces the earlier one. Any SHA makes it a one-shot run that leaves the sticky state alone.
