@@ -237,6 +237,7 @@ describe('waitForCensusPayment', () => {
       const outcome = await waitForCensusPayment(readHistory, processId, [], {
         ...clock,
         knownTopUpIds: [],
+        topUpAmountCents: 300,
         recover,
       })
 
@@ -258,6 +259,7 @@ describe('waitForCensusPayment', () => {
       const outcome = await waitForCensusPayment(readHistory, processId, [], {
         ...clock,
         knownTopUpIds: [],
+        topUpAmountCents: 300,
         recover,
       })
 
@@ -296,6 +298,57 @@ describe('waitForCensusPayment', () => {
       expect(recover).not.toHaveBeenCalled()
     })
 
+    it('does not recover for a new top-up of another amount, even after the grace period', async () => {
+      const clock = fakeClock()
+      const otherAmount = entry({ id: 't-other', kind: 'topup', amountCents: 5000, processId: undefined })
+      const readHistory = vi.fn().mockResolvedValue([otherAmount])
+      const recover = vi.fn()
+
+      const outcome = await waitForCensusPayment(readHistory, processId, [], {
+        ...clock,
+        timeoutMs: 60_000,
+        knownTopUpIds: [],
+        topUpAmountCents: 300,
+        recover,
+      })
+
+      expect(outcome).toEqual({ status: 'timeout' })
+      expect(recover).not.toHaveBeenCalled()
+    })
+
+    it('recovers for a new top-up of the amount of this payment, not for another one next to it', async () => {
+      const clock = fakeClock()
+      const otherAmount = entry({ id: 't-other', kind: 'topup', amountCents: 5000, processId: undefined })
+      const readHistory = vi.fn().mockResolvedValue([otherAmount, topUp])
+      const recover = vi.fn().mockResolvedValue({ status: 'bought', amountCents: 300, currency: 'eur' })
+
+      const outcome = await waitForCensusPayment(readHistory, processId, [], {
+        ...clock,
+        knownTopUpIds: [],
+        topUpAmountCents: 300,
+        recover,
+      })
+
+      expect(outcome).toEqual({ status: 'bought', amountCents: 300, currency: 'eur' })
+      expect(recover).toHaveBeenCalledTimes(1)
+    })
+
+    it('does not recover without the amount of this payment, even with the snapshot of the top-ups', async () => {
+      const clock = fakeClock()
+      const readHistory = vi.fn().mockResolvedValue([topUp])
+      const recover = vi.fn()
+
+      const outcome = await waitForCensusPayment(readHistory, processId, [], {
+        ...clock,
+        timeoutMs: 60_000,
+        knownTopUpIds: [],
+        recover,
+      })
+
+      expect(outcome).toEqual({ status: 'timeout' })
+      expect(recover).not.toHaveBeenCalled()
+    })
+
     it('recovers again after a recovery that answers nothing, and returns what it bought', async () => {
       const clock = fakeClock()
       const readHistory = vi.fn().mockResolvedValue([topUp])
@@ -307,6 +360,7 @@ describe('waitForCensusPayment', () => {
       const outcome = await waitForCensusPayment(readHistory, processId, [], {
         ...clock,
         knownTopUpIds: [],
+        topUpAmountCents: 300,
         recover,
       })
 
@@ -323,6 +377,7 @@ describe('waitForCensusPayment', () => {
         ...clock,
         timeoutMs: 60_000,
         knownTopUpIds: [],
+        topUpAmountCents: 300,
         recover,
       })
 
@@ -332,11 +387,11 @@ describe('waitForCensusPayment', () => {
       expect(recover.mock.calls.length).toBeLessThan(readHistory.mock.calls.length)
     })
 
-    it('recovers a later top-up after a short recovery for an unrelated one, and returns what it bought', async () => {
+    it('recovers a later top-up after a short recovery for an earlier one of the same amount, and returns what it bought', async () => {
       const clock = fakeClock()
-      const other = entry({ id: 't-other', kind: 'topup', amountCents: 5000, processId: undefined })
+      const other = entry({ id: 't-other', kind: 'topup', amountCents: 300, processId: undefined })
       let reads = 0
-      // An unrelated top-up is in the ledger from the start; this payment's top-up is credited later
+      // Another admin's top-up of the same amount is in the ledger from the start; this one is credited later
       const readHistory = vi.fn(async () => {
         reads++
         return reads < 4 ? [other] : [topUp, other]
@@ -349,6 +404,7 @@ describe('waitForCensusPayment', () => {
       const outcome = await waitForCensusPayment(readHistory, processId, [], {
         ...clock,
         knownTopUpIds: [],
+        topUpAmountCents: 300,
         recover,
       })
 
@@ -369,6 +425,7 @@ describe('waitForCensusPayment', () => {
       const outcome = await waitForCensusPayment(readHistory, processId, [], {
         ...clock,
         knownTopUpIds: [],
+        topUpAmountCents: 300,
         recover,
       })
 
@@ -385,6 +442,7 @@ describe('waitForCensusPayment', () => {
         ...clock,
         timeoutMs: 60_000,
         knownTopUpIds: [],
+        topUpAmountCents: 300,
         recover,
       })
 
@@ -405,6 +463,7 @@ describe('waitForCensusPayment', () => {
         ...clock,
         signal: controller.signal,
         knownTopUpIds: [],
+        topUpAmountCents: 300,
         recover,
       })
 
@@ -425,6 +484,7 @@ describe('waitForCensusPayment', () => {
         ...clock,
         signal: controller.signal,
         knownTopUpIds: [],
+        topUpAmountCents: 300,
         recover,
       })
 

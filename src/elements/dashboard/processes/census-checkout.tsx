@@ -27,6 +27,8 @@ const CensusCheckoutPage = () => {
       returned={sessionId !== undefined}
       knownIds={stored?.knownIds}
       knownTopUpIds={stored?.knownTopUpIds}
+      topUpAmountCents={stored?.topUpAmountCents}
+      redirectStatus={searchParams.get('redirect_status') ?? undefined}
       onBought={() => markMemberDraftBought(id)}
     />
   )

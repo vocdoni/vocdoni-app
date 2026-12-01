@@ -111,12 +111,17 @@ The request and response types are in `@vocdoni/api-types` (`ProcessQuote`, `Pro
   places): the card step says so and shows any surplus that stays in the wallet afterwards, computed from the live
   balance (`due` minus the balance) and never from the link's `shortfall`, which can be stale. A refusal with
   `shortfallCents` 0 says the wallet pays, with no card. After a card payment the wait looks for a new `payment` of the
-  process; a new `topup` with no `payment` within 5 s triggers one more call to the endpoint (guarded by `recoveryRef`,
-  once per mount). An empty `clientSecret` means the wallet bought the room, and an error keeps waiting for the ledger.
-  A `clientSecret` (`short`) does not end the wait: this payment's own debit may still land, so a later `payment` gives
-  `paid`, and only at the deadline is the "credited, still short" outcome shown. A `bought` recovery counts even after
-  the view was left, and never a second card form. The sessionStorage snapshot
-  holds `knownTopUpIds` next to `knownIds`; a snapshot without it, or a return without `censusSize`, means no recovery.
+  process. A new `topup` of this checkout's amount (the card top-up's `amountCents`; a top-up of another amount is
+  never this payment's) with no `payment` within 5 s triggers a call to the endpoint. `recoveryRef` only guards a call
+  in flight: a failed call is retried on the next read until the deadline. An empty `clientSecret` means the wallet
+  bought the room. A `clientSecret` (`short`) does not end the wait: this payment's own debit may still land, so a later
+  `payment` gives `paid`. The top-ups seen so far are then handled, and a later new top-up of that amount gets its own
+  grace period and recovery. Only at the deadline is the "credited, still short" outcome shown. A `bought` recovery
+  counts even after the view was left, and never a second card form. The sessionStorage snapshot holds `knownTopUpIds`
+  and `topUpAmountCents` next to `knownIds`; a snapshot without them, or a return without `censusSize`, means no
+  recovery. A redirect return whose `redirect_status` is `failed`, `requires_payment_method` or `canceled` gets neutral
+  copy, with no wait. Any other status (`processing`, for bank and async methods) waits for a `payment` but never
+  recovers a top-up; only `succeeded` (or no status) may recover.
 - **Refused member kept** (`src/components/Memberbase/Members/memberDraft.ts`): when the add-member form is refused for
   voter places and the user picks "Add voter places", the typed member is kept in memory only (never in storage or
   history), with its password as the hash that was sent. `CensusCheckout`'s `onBought` (bought outcomes only, never a

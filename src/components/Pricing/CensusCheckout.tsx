@@ -33,8 +33,13 @@ type Room = { censusSize: number; dueCents?: number; shortfallCents?: number }
 // The payment's snapshot of the ledger and of the room, kept across a redirect-based payment (3DS, bank
 // redirect). The return URL carries only the session id, so the room is read back from here.
 const PENDING_KEY = 'census-checkout-pending'
-// `knownTopUpIds` is optional: a snapshot stored by the previous version has none, so it cannot recover
-export type StoredPending = Room & { processId: string; knownIds: string[]; knownTopUpIds?: string[] }
+// `knownTopUpIds` and `topUpAmountCents` are optional: an older snapshot has neither, so it cannot recover
+export type StoredPending = Room & {
+  processId: string
+  knownIds: string[]
+  knownTopUpIds?: string[]
+  topUpAmountCents?: number
+}
 
 // The ledger as it was before the payment: its payments of the process, and its top-ups
 type LedgerSnapshot = { knownIds: string[]; knownTopUpIds: string[] }
@@ -78,6 +83,7 @@ type Step =
       redirected: boolean
       knownIds: string[]
       knownTopUpIds?: string[]
+      topUpAmountCents?: number
       censusSize?: number
     }
   | { name: 'bought'; amountCents: number; currency?: string }
@@ -98,6 +104,11 @@ export type CensusCheckoutProps = {
   knownIds?: string[]
   // The top-ups of the ledger snapshot. Without them a credited top-up is not recovered, only waited for.
   knownTopUpIds?: string[]
+  // The card top-up of this checkout, EUR cents. Without it no top-up is recovered.
+  topUpAmountCents?: number
+  // The `redirect_status` Stripe put on the return URL. A declined one gets no wait; any other status but
+  // `succeeded` is waited for, without recovering a top-up, since it may still land.
+  redirectStatus?: string
   // Called when the places are confirmed bought, never on a timeout
   onBought?: () => void
 }
@@ -107,12 +118,29 @@ const errorMessage = (error: unknown) => (error instanceof Error ? error.message
 const censusCheckoutErrorMessage = (t: ReturnType<typeof useTranslation>['t'], error: unknown) =>
   censusGrowthPaymentErrorMessage(t, error) ?? errorMessage(error)
 
+// Stripe statuses that say the payment did not go through: no debit is coming, so there is nothing to wait for
+const DECLINED_REDIRECT_STATUSES = ['failed', 'requires_payment_method', 'canceled']
+
 // Where a redirect return starts: waiting when the payment was snapshotted, else neutral copy, since
-// nothing says whether the room was bought
-const stepAfterReturn = (knownIds?: string[], knownTopUpIds?: string[], censusSize?: number): Step =>
-  knownIds
-    ? { name: 'waiting', redirected: true, knownIds, knownTopUpIds, censusSize }
-    : { name: 'timeout', confirmed: false }
+// nothing says whether the room was bought. Only a succeeded payment (or one with no status) may recover a top-up.
+const stepAfterReturn = (
+  snapshot: { knownIds?: string[]; knownTopUpIds?: string[]; topUpAmountCents?: number; censusSize?: number },
+  redirectStatus?: string
+): Step => {
+  if (!snapshot.knownIds || (redirectStatus !== undefined && DECLINED_REDIRECT_STATUSES.includes(redirectStatus))) {
+    return { name: 'timeout', confirmed: false }
+  }
+  // A `processing` payment (bank and async methods) can still land: it is waited for, without the recovery inputs
+  const recoverable = redirectStatus === undefined || redirectStatus === 'succeeded'
+  return {
+    name: 'waiting',
+    redirected: true,
+    knownIds: snapshot.knownIds,
+    knownTopUpIds: recoverable ? snapshot.knownTopUpIds : undefined,
+    topUpAmountCents: recoverable ? snapshot.topUpAmountCents : undefined,
+    censusSize: snapshot.censusSize,
+  }
+}
 
 /**
  * Buy room in a process census, so the members that were refused can be added (the census growth
@@ -127,6 +155,8 @@ export const CensusCheckout = ({
   returned = false,
   knownIds,
   knownTopUpIds,
+  topUpAmountCents,
+  redirectStatus,
   onBought,
 }: CensusCheckoutProps) => {
   const { t, i18n } = useTranslation()
@@ -143,7 +173,9 @@ export const CensusCheckout = ({
     window.location.origin
   )
   const [step, setStep] = useState<Step>(() =>
-    returned ? stepAfterReturn(knownIds, knownTopUpIds, censusSize) : { name: 'ready' }
+    returned
+      ? stepAfterReturn({ knownIds, knownTopUpIds, topUpAmountCents, censusSize }, redirectStatus)
+      : { name: 'ready' }
   )
   const [error, setError] = useState<string>()
   // At most one recovery in flight: a StrictMode remount or a second wait must not buy the room twice
@@ -208,13 +240,16 @@ export const CensusCheckout = ({
   useEffect(() => {
     if (step.name !== 'waiting') return
     const controller = new AbortController()
-    // Without the snapshot of the top-ups, or without the size to buy, a credited top-up is only waited for
+    // Without the top-up snapshot, its amount or the size to buy, a credited top-up is only waited for
     const size = step.censusSize
     const recover =
-      step.knownTopUpIds && size !== undefined && size >= 1 ? () => latest.current.recoverRoom(size) : undefined
+      step.knownTopUpIds && step.topUpAmountCents !== undefined && size !== undefined && size >= 1
+        ? () => latest.current.recoverRoom(size)
+        : undefined
     waitForCensusPayment(() => latest.current.readHistory(), processId, step.knownIds, {
       signal: controller.signal,
       knownTopUpIds: step.knownTopUpIds,
+      topUpAmountCents: step.topUpAmountCents,
       recover,
     })
       .then((outcome) => {
@@ -312,7 +347,14 @@ export const CensusCheckout = ({
             snapshotPayments={snapshotPayments}
             onPaid={(snapshot) => {
               if (snapshot === null) setStep({ name: 'timeout', confirmed: true })
-              else setStep({ name: 'waiting', redirected: false, ...snapshot, censusSize: step.censusSize })
+              else
+                setStep({
+                  name: 'waiting',
+                  redirected: false,
+                  ...snapshot,
+                  topUpAmountCents: step.amountCents,
+                  censusSize: step.censusSize,
+                })
             }}
           />
         )
@@ -555,7 +597,7 @@ const CheckoutFormFields = ({
     // Taken before the payment: the debit it causes is the one new payment of this process in the ledger,
     // and the top-up it credits is the one new top-up
     const snapshot = await snapshotPayments()
-    if (snapshot) writeStoredPending({ processId, ...room, ...snapshot })
+    if (snapshot) writeStoredPending({ processId, ...room, ...snapshot, topUpAmountCents: amountCents })
     else clearStoredPending()
     try {
       const result = await checkout.confirm({ redirect: 'if_required' })

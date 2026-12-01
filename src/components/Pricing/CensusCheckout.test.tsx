@@ -71,13 +71,9 @@ const renderCheckout = (props: Partial<CensusCheckoutProps> = {}, queryClient = 
 
 // The redirect return: the page as the router mounts it on the return route, and the URL it is at
 const returnPath = `/admin/process/${processId}/census/checkout/return/cs_test_session`
-const CurrentPath = () => {
-  const { pathname, search } = useLocation()
-  return <output data-testid='current-path'>{`${pathname}${search}`}</output>
-}
-const renderReturn = (queryClient = createTestQueryClient()) =>
+const renderReturnAt = (search: string, queryClient = createTestQueryClient()) =>
   render(
-    <TestMemoryRouter initialEntries={[returnPath]}>
+    <TestMemoryRouter initialEntries={[`${returnPath}${search}`]}>
       <RouteTree>
         <Route path={Routes.dashboard.census.checkout} element={<CensusCheckoutPage />} />
         <Route path={Routes.dashboard.census.checkoutReturn} element={<CensusCheckoutPage />} />
@@ -86,6 +82,11 @@ const renderReturn = (queryClient = createTestQueryClient()) =>
     </TestMemoryRouter>,
     { queryClient }
   )
+const CurrentPath = () => {
+  const { pathname, search } = useLocation()
+  return <output data-testid='current-path'>{`${pathname}${search}`}</output>
+}
+const renderReturn = (queryClient = createTestQueryClient()) => renderReturnAt('', queryClient)
 
 // The room the page was left with, as the return route finds it in storage
 const storeRoom = (knownIds: string[] = []) =>
@@ -198,6 +199,7 @@ describe('CensusCheckout', () => {
       shortfallCents: 300,
       knownIds: ['old'],
       knownTopUpIds: [],
+      topUpAmountCents: 300,
     })
     await waitFor(() => expect(sessionStorage.getItem(PENDING_KEY)).toBeNull())
   })
@@ -500,7 +502,22 @@ describe('CensusCheckout', () => {
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ['organizations', 'wallet'] })
   })
 
-  it('allows the recovery on a redirect return with the top-up snapshot and the size', async () => {
+  it('allows the recovery on a redirect return with the top-up snapshot, its amount and the size', async () => {
+    sessionStorage.setItem(
+      PENDING_KEY,
+      JSON.stringify({ processId, censusSize: 1200, knownIds: [], knownTopUpIds: ['t0'], topUpAmountCents: 300 })
+    )
+    waitForCensusPayment.mockReturnValue(new Promise(() => undefined))
+    renderReturn()
+
+    await screen.findByText('Payment received. Adding the voter places…')
+    const options = waitForCensusPayment.mock.calls[0][3]
+    expect(options.knownTopUpIds).toEqual(['t0'])
+    expect(options.topUpAmountCents).toBe(300)
+    expect(options.recover).toEqual(expect.any(Function))
+  })
+
+  it('does not allow the recovery for a snapshot stored before the top-up amount was kept', async () => {
     sessionStorage.setItem(
       PENDING_KEY,
       JSON.stringify({ processId, censusSize: 1200, knownIds: [], knownTopUpIds: ['t0'] })
@@ -509,9 +526,59 @@ describe('CensusCheckout', () => {
     renderReturn()
 
     await screen.findByText('Payment received. Adding the voter places…')
+    expect(waitForCensusPayment.mock.calls[0][3].recover).toBeUndefined()
+  })
+
+  it('waits with recovery allowed on a redirect return that Stripe confirmed', async () => {
+    sessionStorage.setItem(
+      PENDING_KEY,
+      JSON.stringify({ processId, censusSize: 1200, knownIds: [], knownTopUpIds: [], topUpAmountCents: 300 })
+    )
+    waitForCensusPayment.mockReturnValue(new Promise(() => undefined))
+    renderReturnAt('?redirect_status=succeeded')
+
+    await screen.findByText('Payment received. Adding the voter places…')
+    expect(waitForCensusPayment).toHaveBeenCalledTimes(1)
+    expect(waitForCensusPayment.mock.calls[0][3].recover).toEqual(expect.any(Function))
+  })
+
+  it('waits for a processing payment on a redirect return, and never recovers a top-up for it', async () => {
+    sessionStorage.setItem(
+      PENDING_KEY,
+      JSON.stringify({ processId, censusSize: 1200, knownIds: [], knownTopUpIds: ['t0'], topUpAmountCents: 300 })
+    )
+    waitForCensusPayment.mockResolvedValue({
+      status: 'paid',
+      entry: { id: 'p1', kind: 'payment', processId, amountCents: -300, orgAddress: '0x1234', createdAt: '' },
+    })
+    renderReturnAt('?redirect_status=processing')
+
+    expect(
+      await screen.findByText('Voter places added: €3 was charged from your wallet. Try adding the members again.')
+    ).toBeInTheDocument()
     const options = waitForCensusPayment.mock.calls[0][3]
-    expect(options.knownTopUpIds).toEqual(['t0'])
-    expect(options.recover).toEqual(expect.any(Function))
+    expect(options.recover).toBeUndefined()
+    expect(options.knownTopUpIds).toBeUndefined()
+    expect(options.topUpAmountCents).toBeUndefined()
+  })
+
+  it('neither waits nor recovers on a redirect return that Stripe declined, and claims nothing', async () => {
+    sessionStorage.setItem(
+      PENDING_KEY,
+      JSON.stringify({ processId, censusSize: 1200, knownIds: [], knownTopUpIds: [], topUpAmountCents: 300 })
+    )
+    renderReturnAt('?redirect_status=requires_payment_method')
+
+    expect(
+      await screen.findByText(
+        'We are still waiting for the places to be added. Try adding the members again in a moment.'
+      )
+    ).toBeInTheDocument()
+    expect(waitForCensusPayment).not.toHaveBeenCalled()
+    expect(mutateAsync).not.toHaveBeenCalled()
+    expect(screen.queryByText(/Voter places added/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Your payment was added/)).not.toBeInTheDocument()
+    expect(sessionStorage.getItem(PENDING_KEY)).toBeNull()
   })
 
   it('does not allow the recovery for a snapshot stored before the top-ups were kept', async () => {

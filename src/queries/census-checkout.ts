@@ -59,6 +59,8 @@ export type WaitForCensusPaymentOptions = {
   signal?: AbortSignal
   // The top-ups in the snapshot taken before the payment. Undefined means no recovery.
   knownTopUpIds?: string[]
+  // The amount of this payment's top-up: only a new top-up of that amount is its, never another admin's
+  topUpAmountCents?: number
   // How long a new top-up may wait for its payment before the room is bought again
   graceMs?: number
   // Calls the census checkout again: it debits the room from a top-up the backend credited without a debit
@@ -87,6 +89,7 @@ export const waitForCensusPayment = async (
     now = Date.now,
     signal,
     knownTopUpIds,
+    topUpAmountCents,
     graceMs = 5000,
     recover,
   }: WaitForCensusPaymentOptions = {}
@@ -108,10 +111,16 @@ export const waitForCensusPayment = async (
       )
       if (entry) return signal?.aborted ? undefined : { status: 'paid', entry }
 
-      // The top-up is credited but no debit followed: calling the checkout again debits it (it cannot double charge)
-      if (recover && knownTopUpIds) {
+      // The top-up is credited but no debit followed: calling the checkout again debits it (it cannot double charge).
+      // Only a top-up of this payment's amount is its own: a redirect can return whatever the bank did
+      if (recover && knownTopUpIds && topUpAmountCents !== undefined) {
         const newTopUpIds = history
-          .filter((candidate) => candidate.kind === 'topup' && !handledTopUpIds.has(candidate.id))
+          .filter(
+            (candidate) =>
+              candidate.kind === 'topup' &&
+              candidate.amountCents === topUpAmountCents &&
+              !handledTopUpIds.has(candidate.id)
+          )
           .map((candidate) => candidate.id)
         if (newTopUpIds.length) firstSeen ??= now()
         if (firstSeen !== undefined && now() - firstSeen >= graceMs) {
