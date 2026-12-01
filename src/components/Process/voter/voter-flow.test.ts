@@ -1087,6 +1087,34 @@ describe('deriveVoterScreen: question by question (boards V4VoterWideLive, M4Vot
       expect(screen(together(one))).toEqual({ kind: 'roomVoted', index: 0, record: 'recorded' })
     })
 
+    it('a together set shows its most cautious record: lost, then authorised, recorded only when all are', () => {
+      const authorised = roomOf([
+        ['open', 'recorded'],
+        ['open', 'authorised'],
+      ])
+      expect(screen(together(authorised))).toEqual({
+        kind: 'roomVoted',
+        index: 0,
+        record: 'authorised',
+        set: [0, 1],
+      })
+      const lostLast = roomOf([
+        ['open', 'authorised'],
+        ['open', 'lost'],
+      ])
+      expect(screen(together(lostLast))).toEqual({ kind: 'roomVoted', index: 0, record: 'lost', set: [0, 1] })
+      const allRecorded = roomOf([
+        ['open', 'recorded'],
+        ['open', 'recorded'],
+      ])
+      expect(screen(together(allRecorded))).toEqual({
+        kind: 'roomVoted',
+        index: 0,
+        record: 'recorded',
+        set: [0, 1],
+      })
+    })
+
     it('a vote that does not show its set together names the first question only', () => {
       const cast = roomOf([
         ['open', 'recorded'],

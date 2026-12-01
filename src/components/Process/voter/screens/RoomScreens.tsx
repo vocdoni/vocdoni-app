@@ -91,6 +91,20 @@ export const RoomOpenScreen = ({ index }: { index: number }) => {
   )
 }
 
+/** The anonymous census's code to keep now: the warning and the receipt card (V4VoterWideMore 12, plan Q9). */
+const KeepCode = () => (
+  <>
+    <Alert.Root status='warning' layout='ballot' mt='5' role='status'>
+      <Alert.Content>
+        <Alert.Description>
+          <Trans i18nKey='voter.receipt.anonymous_warning' components={{ strong: <strong /> }} />
+        </Alert.Description>
+      </Alert.Content>
+    </Alert.Root>
+    <ReceiptCard anonymous />
+  </>
+)
+
 /**
  * Frame 3: the open question is cast: the tick and the title, never the answer (gate-3 F1, owner ruling 2026-11-24: a
  * cast that started here is not the vote the chain holds when another device voted first). An anonymous census shows
@@ -112,11 +126,15 @@ export const RoomVotedScreen = ({
   const { election, moved, anonymous, voteIds, state } = useVoterFlow()
   const { titleOf } = useRoomTexts()
   const ids = (set ?? [index]).map((questionIndex) => election.questions[questionIndex].id)
+  const keepCode = anonymous && ids.some((id) => !!voteIds[id])
+  // A set's other questions may hold a recorded vote, so its receipt shows beside the lost or authorised notice.
+  const setKeepCode = !!set && keepCode
   if (record === 'authorised') {
     return (
       <VoterScreenFrame kind='roomVoted' privateContent>
         <ScreenHeading focus={moved}>{t('voter.voted.anonymous_title')}</ScreenHeading>
         <ScreenHelp>{t('voter.voted.anonymous_help')}</ScreenHelp>
+        {setKeepCode && <KeepCode />}
         <Preparing />
       </VoterScreenFrame>
     )
@@ -140,11 +158,11 @@ export const RoomVotedScreen = ({
           </>
         )}
         <RoomCastNotice kind='lost' />
+        {setKeepCode && <KeepCode />}
         <Preparing />
       </VoterScreenFrame>
     )
   }
-  const keepCode = anonymous && ids.some((id) => !!voteIds[id])
   const votedElsewhere = state.votedElsewhere !== null && ids.includes(state.votedElsewhere)
   return (
     <VoterScreenFrame kind='roomVoted' privateContent>
@@ -156,18 +174,7 @@ export const RoomVotedScreen = ({
       {votedElsewhere && (
         <ScreenHelp>{t(set ? 'voter.room.voted_elsewhere_set' : 'voter.room.voted_elsewhere')}</ScreenHelp>
       )}
-      {keepCode && (
-        <>
-          <Alert.Root status='warning' layout='ballot' mt='5' role='status'>
-            <Alert.Content>
-              <Alert.Description>
-                <Trans i18nKey='voter.receipt.anonymous_warning' components={{ strong: <strong /> }} />
-              </Alert.Description>
-            </Alert.Content>
-          </Alert.Root>
-          <ReceiptCard anonymous />
-        </>
-      )}
+      {keepCode && <KeepCode />}
       <Preparing />
     </VoterScreenFrame>
   )

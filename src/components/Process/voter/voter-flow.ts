@@ -518,6 +518,16 @@ const roomFormScreen = (
   return { kind: 'review', paused, set: true, index: set[set.length - 1] }
 }
 
+// The more cautious a question's record, the higher: a together set shows the highest of its questions' records.
+const RECORD_CAUTION: Record<RoomRecord, number> = { recorded: 0, authorised: 1, lost: 2 }
+
+/** A together set's record: `lost` if any question is lost, else `authorised` if any is, `recorded` only when all are. */
+const setRecord = (records: readonly RoomRecord[]): RoomRecord =>
+  records.reduce<RoomRecord>(
+    (most, record) => (RECORD_CAUTION[record] > RECORD_CAUTION[most] ? record : most),
+    'recorded'
+  )
+
 /**
  * The room's frame for an identified voter (boards V4VoterWideLive / M4VoterLive): the open set decides, after the
  * voter's own cast, skip and park. An open set of two or more is one screen (`roomSet`) when the vote shows it
@@ -544,8 +554,8 @@ const deriveRoomScreen = (
       // Together, every open question cast is named, not only the first; an error on any of them shows as one.
       const castSet = facts.openSetTogether ? openCastSet(questions) : []
       if (castSet.length > 1) {
-        const record = castSet.some((index) => questions[index].cast === 'lost') ? 'lost' : question.cast
-        return { kind: 'roomVoted', index: open, record: record as RoomRecord, set: castSet }
+        const record = setRecord(castSet.map((index) => questions[index].cast as RoomRecord))
+        return { kind: 'roomVoted', index: open, record, set: castSet }
       }
       return { kind: 'roomVoted', index: open, record: question.cast as RoomRecord }
     }
