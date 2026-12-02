@@ -37,7 +37,13 @@ export const RoomQuestionScreen = ({ index, paused }: { index: number; paused: b
       <QuestionBody
         index={index}
         helpId={helpId}
-        kicker={<ScreenKicker wide>{t('voter.room.open_label', { number: index + 1 })}</ScreenKicker>}
+        kicker={
+          <ScreenKicker wide>
+            {paused
+              ? t('voter.room.paused_label', { number: index + 1 })
+              : t('voter.room.open_label', { number: index + 1 })}
+          </ScreenKicker>
+        }
       />
       <WillVoteHint answer={answer} />
       <RoomCastError failed={failed} />

@@ -96,6 +96,36 @@ describe('RoomStepProgress', () => {
     expect(screen.getByText('voter.progress.room_none')).toBeInTheDocument()
   })
 
+  it('names the questions of a cast set, voted or lost, and not only the last one', () => {
+    renderWithFlow(
+      <RoomStepProgress />,
+      testFlow({
+        screen: { kind: 'roomVoted', index: 1, record: 'recorded', set: [1, 2] },
+        election: testElection({ initialStatus: 'PAUSED', questions: questions(3) }),
+        facts: testFacts({ room: testRoom([['closed', 'recorded'], 'open', 'open']) }),
+      })
+    )
+    expect(screen.getByText('voter.progress.room_voted_set')).toBeInTheDocument()
+  })
+
+  it('names the questions of a cast set whose vote was lost', () => {
+    renderWithFlow(
+      <RoomStepProgress />,
+      testFlow({
+        screen: { kind: 'roomVoted', index: 1, record: 'lost', set: [1, 2] },
+        election: testElection({ initialStatus: 'PAUSED', questions: questions(3) }),
+        facts: testFacts({
+          room: testRoom([
+            ['closed', 'recorded'],
+            ['open', 'lost'],
+            ['open', 'lost'],
+          ]),
+        }),
+      })
+    )
+    expect(screen.getByText('voter.progress.room_lost_set')).toBeInTheDocument()
+  })
+
   it('never says "ja has votat" for a lost vote (gate-3 F2)', () => {
     renderWithFlow(
       <RoomStepProgress />,

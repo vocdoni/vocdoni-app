@@ -143,8 +143,18 @@ export type RoomProgressKind =
   | 'lostSet'
   | 'skipped'
   | 'none'
-/** What the strip says and how far its line goes: `value` of `total` (StepProgress). */
-export type RoomProgress = { kind: RoomProgressKind; current: number; closed: number; total: number; value: number }
+/**
+ * What the strip says and how far its line goes: `value` of `total` (StepProgress). `places` names a cast set's
+ * questions (1-based, among the votable ones) for the votedSet and lostSet kinds.
+ */
+export type RoomProgress = {
+  kind: RoomProgressKind
+  current: number
+  closed: number
+  total: number
+  value: number
+  places?: number[]
+}
 
 /**
  * The strip below `lg` (R6, R7): "Encara no s'ha obert cap pregunta" (line empty); the open question's place with
@@ -157,10 +167,15 @@ export const roomProgress = (room: RoomFacts, screen: VoterScreen): RoomProgress
   const votable = room.questions.filter(isRoomEligible)
   const total = votable.length
   const closed = votable.filter(isClosed).length
+  const placeOf = (index: number): number => votable.indexOf(room.questions[index]) + 1
   const at = (kind: RoomProgressKind, index: number): RoomProgress => {
-    const current = votable.indexOf(room.questions[index]) + 1
+    const current = placeOf(index)
     return { kind, current, closed, total, value: current }
   }
+  const atSet = (kind: RoomProgressKind, set: readonly number[]): RoomProgress => ({
+    ...at(kind, set[set.length - 1]),
+    places: set.map(placeOf),
+  })
   switch (screen.kind) {
     case 'roomNotStarted':
       return { kind: 'notStarted', current: 0, closed, total, value: 0 }
@@ -171,10 +186,10 @@ export const roomProgress = (room: RoomFacts, screen: VoterScreen): RoomProgress
     // An open set on one screen: its place is the set's last question (the line runs to it).
     case 'roomSet':
       return at(screen.paused ? 'paused' : 'open', screen.set[screen.set.length - 1])
-    // Several open questions cast together: their place is the set's last question, as on roomSet.
+    // Several open questions cast together: the strip names them, and its line runs to the set's last question.
     case 'roomVoted': {
       const lost = screen.record === 'lost'
-      if (screen.set) return at(lost ? 'lostSet' : 'votedSet', screen.set[screen.set.length - 1])
+      if (screen.set) return atSet(lost ? 'lostSet' : 'votedSet', screen.set)
       return at(lost ? 'lost' : 'voted', screen.index)
     }
     case 'roomSkipped':

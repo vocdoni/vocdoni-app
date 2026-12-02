@@ -488,7 +488,7 @@ describe('VoterFlowProvider, question by question', () => {
     await act(async () => {
       await probe.current?.castQuestion(1)
     })
-    expect(probe.current?.state).toMatchObject({ votedElsewhere: null, uncertain: [] })
+    expect(probe.current?.state).toMatchObject({ votedElsewhere: [], uncertain: [] })
     await waitFor(() => expect(probe.current?.facts.room?.questions[1].cast).toBe('recorded'))
   })
 
@@ -512,7 +512,7 @@ describe('VoterFlowProvider, question by question', () => {
       release()
       await new Promise((resolve) => setTimeout(resolve, 0))
     })
-    expect(probe.current?.state.votedElsewhere).toBeNull()
+    expect(probe.current?.state.votedElsewhere).toEqual([])
   })
 
   it('says a confirmed question is on chain with the flow notice, whatever the SDK helper answers (#118)', async () => {
@@ -835,10 +835,25 @@ describe('VoterFlowProvider, question by question', () => {
         await probe.current?.cast()
       })
       expect(probe.current?.state).toMatchObject({
-        votedElsewhere: null,
+        votedElsewhere: [],
         castError: 'errors.vote_partial',
         castQuestionId: 'q3',
       })
+    })
+
+    it('a set refused with every question already on chain: every question reads voted elsewhere', async () => {
+      setOpen()
+      await renderFlow()
+      answerBoth()
+      sdk.vote.mockImplementationOnce(async () => {
+        sdk.checkVoted.push('q2', 'q3')
+        sdk.errors = { root: { vote: { message: 'errors.vote_failed' } } }
+        return false
+      })
+      await act(async () => {
+        await probe.current?.cast()
+      })
+      expect(probe.current?.state.votedElsewhere).toEqual(['q2', 'q3'])
     })
 
     it('a set that grows while the voter is on it: the step is kept, the new question is asked', async () => {

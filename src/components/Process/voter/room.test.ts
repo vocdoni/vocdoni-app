@@ -137,15 +137,18 @@ describe('roomProgress: the strip label and line (R6, R7)', () => {
     expect(roomProgress(FOUR, { kind: 'roomVoted', index: 2, record: 'recorded' })?.kind).toBe('voted')
     // A lost vote never reads "ja has votat" (gate-3 F2).
     expect(roomProgress(FOUR, { kind: 'roomVoted', index: 2, record: 'lost' })?.kind).toBe('lost')
-    // Together, every open question cast: the strip names the set, its place the set's last question.
+    // Together, every open question cast: the strip names the set's places among the votable ones (2 and 3 of 3).
     expect(roomProgress(pair, { kind: 'roomVoted', index: 1, record: 'recorded', set: [1, 2] })).toEqual({
       kind: 'votedSet',
       current: 3,
       closed: 1,
       total: 3,
       value: 3,
+      places: [2, 3],
     })
-    expect(roomProgress(pair, { kind: 'roomVoted', index: 1, record: 'lost', set: [1, 2] })?.kind).toBe('lostSet')
+    expect(roomProgress(pair, { kind: 'roomVoted', index: 1, record: 'lost', set: [1, 2] })).toEqual(
+      expect.objectContaining({ kind: 'lostSet', places: [2, 3] })
+    )
     // The strip counts the questions this voter may vote: question 3 is the second of three.
     expect(roomProgress(leftOut(FOUR, 'q2'), { kind: 'roomQuestion', index: 2, paused: false })).toEqual({
       kind: 'open',

@@ -38,7 +38,8 @@ export type RoomFacts = { voteState: VoteState; questions: RoomQuestion[] }
  * The one thing the voter page shows (spec D4). The `room*` kinds are a question-by-question vote's frames (boards
  * V4VoterWideLive / M4VoterLive): 0 `roomNotStarted`, 1 `roomOpen`, 2 `roomQuestion` (paused: V4VoterWideMore 2),
  * 3 `roomVoted`, 3b `roomSkipped`, 3c `roomMissed`, 4 `roomNone`. When the creator shows each closed question's
- * result to voters: 3d `roomMissed` with `result`, 3e `roomClosedVoted`. `results` is SP5's (V4VoterWideMore 9 to 11).
+ * result to voters: 3d `roomMissed` with `result`, 3e `roomClosedVoted`. A together vote's open set of two or more is
+ * `roomSet` on one screen, and its cast is 3 `roomVoted` with `set`. `results` is SP5's (V4VoterWideMore 9 to 11).
  */
 export type VoterScreen =
   | { kind: 'identify'; notice?: 'sessionExpired' }
@@ -161,8 +162,8 @@ export type VoterLocalState = {
   uncertain: readonly string[]
   /** Question by question: the questions whose refused cast came after they closed (`lateCastOf`). */
   late: readonly string[]
-  /** Question by question: a cast here sent nothing because the check found the question already voted elsewhere. */
-  votedElsewhere: string | null
+  /** Question by question: the questions a cast found already voted elsewhere, so it sent nothing for them. */
+  votedElsewhere: readonly string[]
   /** The questions the voter was seen ineligible for this session: kept once the check stops saying so (after the end). */
   ineligible: readonly string[]
   notice: 'sessionExpired' | null
@@ -180,7 +181,7 @@ export type VoterAction =
   | { type: 'resume'; questionId: string }
   | { type: 'castSucceeded' }
   | { type: 'castFailed'; message: string; unconfirmed?: boolean; at?: number; questionId?: string }
-  | { type: 'castFoundVoted'; questionId: string }
+  | { type: 'castFoundVoted'; questionIds: readonly string[] }
   | { type: 'castLate'; questionId: string }
   | { type: 'castRefused'; questionId: string; message: string }
   | { type: 'ineligibleSeen'; questionIds: readonly string[] }
@@ -225,7 +226,7 @@ export const initialVoterState: VoterLocalState = {
   castSet: [],
   uncertain: [],
   late: [],
-  votedElsewhere: null,
+  votedElsewhere: [],
   ineligible: [],
   notice: null,
 }
@@ -298,8 +299,10 @@ export const voterReducer = (state: VoterLocalState, action: VoterAction): Voter
         uncertain: unconfirmed ? uncertain : state.uncertain,
       }
     }
-    case 'castFoundVoted':
-      return { ...state, votedElsewhere: action.questionId }
+    case 'castFoundVoted': {
+      const added = action.questionIds.filter((questionId) => !state.votedElsewhere.includes(questionId))
+      return added.length ? { ...state, votedElsewhere: [...state.votedElsewhere, ...added] } : state
+    }
     case 'castLate':
       return state.late.includes(action.questionId) ? state : { ...state, late: [...state.late, action.questionId] }
     case 'ineligibleSeen': {

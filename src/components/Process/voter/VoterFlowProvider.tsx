@@ -235,8 +235,9 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     questions.some((question) => settledQuestion(question.id) && !ineligibleOf(question.id))
 
   // The room, from the polled process read and the voter's state: the open set decides the frame (`roomNeeded`), and a
-  // together vote keeps its room too (`togetherSet`), however it was created. `roomNow` is the server's instant on the
-  // first frame, so server and browser pick the same one.
+  // together vote (started paused with the together layout, `showsOpenSetTogether`) of two or more questions keeps its
+  // room too (`togetherSet`), even with every question open. `roomNow` is the server's instant on the first frame, so
+  // server and browser pick the same one.
   const roomFacts: RoomFacts | null = election
     ? {
         voteState: deriveVoteState(election, roomNow),
@@ -529,7 +530,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
             dispatch(
               earlier
                 ? { type: 'questionCastSucceeded' }
-                : { type: 'castFoundVoted', questionId: questions[askedSet[0]].id }
+                : { type: 'castFoundVoted', questionIds: askedSet.map((member) => questions[member].id) }
             )
           }
         } else {

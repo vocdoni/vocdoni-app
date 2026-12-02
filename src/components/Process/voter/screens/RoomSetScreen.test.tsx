@@ -93,6 +93,10 @@ describe('the open set on one screen (roomSet)', () => {
   it('paused: the notice on top, the cast off, the note says so', () => {
     renderWithFlow(<RoomSetScreen set={[1, 2]} paused />, flowWith({ state: chosen }))
     expect(screen.getByRole('status')).toHaveTextContent('voter.paused.notice_title')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('voter.room.paused_title_set')
+    expect(screen.queryByText('voter.room.open_title_set')).toBeNull()
+    expect(screen.getAllByText('voter.room.paused_label')).toHaveLength(2)
+    expect(screen.queryByText('voter.room.open_label')).toBeNull()
     expect(screen.getByTestId('voter-cast')).toHaveAttribute('aria-disabled', 'true')
     expect(screen.getByText('voter.status.paused')).toBeInTheDocument()
   })

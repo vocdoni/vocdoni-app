@@ -1334,6 +1334,14 @@ describe('question by question helpers', () => {
 })
 
 describe('voterReducer: question by question', () => {
+  it('keeps every question a cast found voted elsewhere, once each', () => {
+    let state = voterReducer(initialVoterState, { type: 'castFoundVoted', questionIds: ['q1', 'q2'] })
+    expect(state.votedElsewhere).toEqual(['q1', 'q2'])
+    state = voterReducer(state, { type: 'castFoundVoted', questionIds: ['q2', 'q3'] })
+    expect(state.votedElsewhere).toEqual(['q1', 'q2', 'q3'])
+    expect(voterReducer(state, { type: 'castFoundVoted', questionIds: ['q1'] })).toBe(state)
+  })
+
   it('parks, skips and resumes by question id', () => {
     let state = voterReducer(initialVoterState, { type: 'park', questionId: 'q3' })
     expect(state.parked).toBe('q3')

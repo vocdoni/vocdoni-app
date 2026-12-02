@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { StepProgress } from '~components/ui/StepProgress'
 import { StepRail, type StepRailItem } from '~components/ui/StepRail'
 import { useVoterFlow } from '../flow-context'
-import { textOf } from '../format'
+import { formatQuestionNumbers, textOf } from '../format'
 import { roomProgress, roomRail, type RoomNote, type RoomProgress, type RoomRailExpanded } from '../room'
 
 // Literal keys, so the extractor sees every one.
@@ -94,8 +94,8 @@ export const RoomRail = () => {
   return <StepRail items={items} />
 }
 
-const progressLabel = (t: TFunction, progress: RoomProgress): string => {
-  const { current, total, closed } = progress
+const progressLabel = (t: TFunction, language: string, progress: RoomProgress): string => {
+  const { current, total, closed, places = [] } = progress
   switch (progress.kind) {
     case 'notStarted':
       return t('voter.progress.room_not_started')
@@ -106,11 +106,11 @@ const progressLabel = (t: TFunction, progress: RoomProgress): string => {
     case 'voted':
       return t('voter.progress.room_voted', { current, total })
     case 'votedSet':
-      return t('voter.progress.room_voted_set', { current, total })
+      return t('voter.progress.room_voted_set', { numbers: formatQuestionNumbers(places, language), total })
     case 'lost':
       return t('voter.progress.room_lost', { current, total })
     case 'lostSet':
-      return t('voter.progress.room_lost_set', { current, total })
+      return t('voter.progress.room_lost_set', { numbers: formatQuestionNumbers(places, language), total })
     case 'skipped':
       return t('voter.progress.room_skipped', { current, total })
     case 'none':
@@ -120,9 +120,11 @@ const progressLabel = (t: TFunction, progress: RoomProgress): string => {
 
 /** The strip's label and line below `lg` on a question-by-question vote (R6, R7). */
 export const RoomStepProgress = () => {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { facts, screen } = useVoterFlow()
   const progress = facts.room ? roomProgress(facts.room, screen) : null
   if (!progress) return null
-  return <StepProgress label={progressLabel(t, progress)} value={progress.value} total={progress.total} />
+  return (
+    <StepProgress label={progressLabel(t, i18n.language, progress)} value={progress.value} total={progress.total} />
+  )
 }

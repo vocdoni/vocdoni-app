@@ -66,6 +66,8 @@ describe('frame 2: voting the open question (board V4VoterWideLive 2)', () => {
   it('paused: the notice on top, the cast off, the note says so (board V4VoterWideMore 2)', () => {
     renderWithFlow(<RoomQuestionScreen index={1} paused />, flowWith({ state: chosen }))
     expect(screen.getByRole('status')).toHaveTextContent('voter.paused.notice_title')
+    expect(screen.getByText('voter.room.paused_label')).toBeInTheDocument()
+    expect(screen.queryByText('voter.room.open_label')).toBeNull()
     expect(screen.getByTestId('voter-cast')).toHaveAttribute('aria-disabled', 'true')
     expect(screen.getByText('voter.status.paused')).toBeInTheDocument()
   })

@@ -179,6 +179,65 @@ describe('frame 3: vote cast', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('voter.room.lost_title')
   })
 
+  it('a together set where every vote was lost: the plural notice names both questions', () => {
+    renderWithFlow(
+      <RoomVotedScreen index={0} record='lost' set={[0, 1]} />,
+      flowIn(
+        { kind: 'roomVoted', index: 0, record: 'lost', set: [0, 1] },
+        testRoom([
+          ['open', 'lost'],
+          ['open', 'lost'],
+        ])
+      )
+    )
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('voter.room.lost_title_set')
+    expect(screen.getByRole('alert')).toHaveTextContent('voter.room.lost_title_several')
+    expect(screen.getByRole('alert')).toHaveTextContent('voter.room.lost_help_several')
+    expect(screen.queryByText('voter.room.lost_title')).toBeNull()
+  })
+
+  it('a together set voted elsewhere on only one question: the wording names that question alone', () => {
+    renderWithFlow(
+      <RoomVotedScreen index={0} record='recorded' set={[0, 1]} />,
+      flowIn(
+        { kind: 'roomVoted', index: 0, record: 'recorded', set: [0, 1] },
+        testRoom([
+          ['open', 'recorded'],
+          ['open', 'recorded'],
+        ]),
+        { state: { ...initialVoterState, votedElsewhere: ['q2'] } }
+      )
+    )
+    expect(screen.getByText('voter.room.voted_elsewhere_some')).toBeInTheDocument()
+    expect(screen.queryByText('voter.room.voted_elsewhere_set')).toBeNull()
+  })
+
+  it('a together set voted elsewhere on every question: the set wording', () => {
+    renderWithFlow(
+      <RoomVotedScreen index={0} record='recorded' set={[0, 1]} />,
+      flowIn(
+        { kind: 'roomVoted', index: 0, record: 'recorded', set: [0, 1] },
+        testRoom([
+          ['open', 'recorded'],
+          ['open', 'recorded'],
+        ]),
+        { state: { ...initialVoterState, votedElsewhere: ['q1', 'q2'] } }
+      )
+    )
+    expect(screen.getByText('voter.room.voted_elsewhere_set')).toBeInTheDocument()
+    expect(screen.queryByText('voter.room.voted_elsewhere_some')).toBeNull()
+  })
+
+  it('a single question voted elsewhere: the one-question wording', () => {
+    renderWithFlow(
+      <RoomVotedScreen index={1} record='recorded' />,
+      flowIn({ kind: 'roomVoted', index: 1, record: 'recorded' }, OPEN, {
+        state: { ...initialVoterState, votedElsewhere: ['q2'] },
+      })
+    )
+    expect(screen.getByText('voter.room.voted_elsewhere')).toBeInTheDocument()
+  })
+
   it('a together set with a recorded and a lost vote on an anonymous census: the lost notice and the code to keep', () => {
     renderWithFlow(
       <RoomVotedScreen index={0} record='lost' set={[0, 1]} />,

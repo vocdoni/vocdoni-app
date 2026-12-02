@@ -37,7 +37,9 @@ export const RoomSetScreen = ({ set, paused }: { set: readonly number[]; paused:
     <VoterScreenFrame kind='roomSet' privateContent>
       {paused && <PausedNotice />}
       <ScreenKicker>{t('voter.room.kicker_set')}</ScreenKicker>
-      <ScreenHeading focus={moved}>{t('voter.room.open_title_set')}</ScreenHeading>
+      <ScreenHeading focus={moved}>
+        {paused ? t('voter.room.paused_title_set') : t('voter.room.open_title_set')}
+      </ScreenHeading>
       {set.map((index) => {
         const question = election.questions[index]
         const notice = lockedNotice(question.id)
@@ -53,7 +55,13 @@ export const RoomSetScreen = ({ set, paused }: { set: readonly number[]; paused:
               index={index}
               inSet
               helpId={helpIdOf(index)}
-              kicker={<ScreenKicker>{t('voter.room.open_label', { number: index + 1 })}</ScreenKicker>}
+              kicker={
+                <ScreenKicker>
+                  {paused
+                    ? t('voter.room.paused_label', { number: index + 1 })
+                    : t('voter.room.open_label', { number: index + 1 })}
+                </ScreenKicker>
+              }
             />
             <WillVoteHint answer={answer} />
           </Box>
