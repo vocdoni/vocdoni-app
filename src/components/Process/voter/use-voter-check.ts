@@ -32,8 +32,8 @@ type VoterCheckInput = {
   /** Changes whenever the process status or any question status changes: the check runs again. */
   statusKey: string
   /**
-   * The fallback for a check without `votableNow`: while it runs, `canVote: false` means ineligible; the backend zeroes
-   * every `canVote` once the vote ends (the SDK allows five minutes of clock skew).
+   * The fallback for a check without `votableNow`, and for an unrecognised `reason`: while it runs, `canVote: false`
+   * means ineligible; the backend zeroes every `canVote` once the vote ends (the SDK allows five minutes of skew).
    */
   running: boolean
 }
