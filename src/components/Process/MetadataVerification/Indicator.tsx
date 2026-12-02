@@ -1,15 +1,14 @@
-import { Box, Button, Flex, Icon, Popover, Portal, Spinner, Text } from '@chakra-ui/react'
-import type { IconType } from 'react-icons'
+import { Box, Button, Flex, type FlexProps, Icon, Popover, Portal, Spinner, Text } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
-import { RiQuestionLine, RiShieldCheckLine, RiShieldCrossLine, RiShieldLine } from 'react-icons/ri'
+import { ErrorIcon, HelpIcon, SecurityIcon, ShieldCheckIcon } from '~theme/icons'
 import { useMetadataVerificationContext } from './context'
 import type { ContentField, FieldCheck, HashCheck } from './verify'
 
-const STATUS_STYLE: Record<HashCheck, { icon: IconType; color: string }> = {
-  verified: { icon: RiShieldCheckLine, color: 'green.600' },
-  mismatch: { icon: RiShieldCrossLine, color: 'red.600' },
-  unverifiable: { icon: RiQuestionLine, color: 'texts.subtle' },
-  'no-hash': { icon: RiShieldLine, color: 'texts.subtle' },
+const STATUS_STYLE: Record<HashCheck, { icon: typeof ShieldCheckIcon; color: FlexProps['color'] }> = {
+  verified: { icon: ShieldCheckIcon, color: 'status.success.fg' },
+  mismatch: { icon: ErrorIcon, color: 'status.error.fg' },
+  unverifiable: { icon: HelpIcon, color: 'fg.muted' },
+  'no-hash': { icon: SecurityIcon, color: 'fg.muted' },
 }
 
 const useStatusLabels = () => {
@@ -114,14 +113,14 @@ const Row = ({
     <Flex
       justifyContent='space-between'
       alignItems='center'
-      gap={3}
+      gap='3'
       fontSize={nested ? 'xs' : 'sm'}
-      ps={nested ? 3 : 0}
+      ps={nested ? '3' : '0'}
     >
       <Text truncate title={title ?? label}>
         {label}
       </Text>
-      <Flex alignItems='center' gap={1} color={color} flexShrink={0}>
+      <Flex alignItems='center' gap='1' color={color} flexShrink={0}>
         <Icon as={icon} />
         <Text>{item[status]}</Text>
       </Flex>
@@ -145,7 +144,7 @@ export const MetadataVerificationIndicator = () => {
 
   if (pending) {
     return (
-      <Flex alignItems='center' gap={2} fontSize='sm' color='texts.subtle'>
+      <Flex alignItems='center' gap='2' fontSize='sm' color='fg.muted'>
         <Spinner size='xs' />
         <Text>{t('process.verification.checking', { defaultValue: 'Checking content…' })}</Text>
       </Flex>
@@ -181,7 +180,7 @@ export const MetadataVerificationIndicator = () => {
   return (
     <Popover.Root positioning={{ placement: 'bottom-start' }}>
       <Popover.Trigger asChild>
-        <Button variant='ghost' size='xs' alignSelf='start' px={1} color={color} data-status={status}>
+        <Button variant='ghost' size='xs' alignSelf='start' px='1' color={color} data-status={status}>
           <Icon as={icon} />
           {headline[status]}
         </Button>
@@ -189,15 +188,15 @@ export const MetadataVerificationIndicator = () => {
       <Portal>
         <Popover.Positioner>
           <Popover.Content>
-            <Popover.Body display='flex' flexDirection='column' gap={3}>
+            <Popover.Body display='flex' flexDirection='column' gap='3'>
               <Popover.Title fontWeight='bold'>
                 {t('process.verification.title', { defaultValue: 'Content verification' })}
               </Popover.Title>
               <Text fontSize='sm'>{description[status]}</Text>
               {entries.length > 0 && (
-                <Box display='flex' flexDirection='column' gap={1}>
+                <Box display='flex' flexDirection='column' gap='1'>
                   {entries.map(({ key, label, document }) => (
-                    <Box key={key} display='flex' flexDirection='column' gap={1}>
+                    <Box key={key} display='flex' flexDirection='column' gap='1'>
                       <Row label={label} title={document.metadataURL} status={document.status} />
                       {/* Only what did not check out: a verified field is the expected case. */}
                       {document.fields
@@ -215,8 +214,8 @@ export const MetadataVerificationIndicator = () => {
                 </Box>
               )}
               {media.length > 0 && (
-                <Box display='flex' flexDirection='column' gap={1}>
-                  <Text fontSize='xs' fontWeight='bold' color='texts.subtle'>
+                <Box display='flex' flexDirection='column' gap='1'>
+                  <Text fontSize='xs' fontWeight='bold' color='fg.muted'>
                     {t('process.verification.images', { defaultValue: 'Images' })}
                   </Text>
                   {media.map((medium) => (
@@ -233,12 +232,12 @@ export const MetadataVerificationIndicator = () => {
               )}
               {/* Only the structured images (header, choice images) are hash-checked; anything else is
                   only as good as the text that links it, which the comparison covers. */}
-              <Text fontSize='xs' color='texts.subtle'>
+              <Text fontSize='xs' color='fg.muted'>
                 {t('process.verification.url_only_note', {
                   defaultValue: 'Images embedded in descriptions and the video are covered only by their URL.',
                 })}
               </Text>
-              <Text fontSize='xs' color='texts.subtle'>
+              <Text fontSize='xs' color='fg.muted'>
                 {t('process.verification.footnote', {
                   defaultValue: 'Checked in your browser by hashing the content and comparing it with the Vochain.',
                 })}
