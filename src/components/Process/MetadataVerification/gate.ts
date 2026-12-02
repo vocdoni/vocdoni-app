@@ -65,20 +65,44 @@ export const resolveMediaSrc = (url: string | undefined, { hasParent, data, blob
   return hasParent ? undefined : url
 }
 
+const ascii = (view: Uint8Array, start: number, end: number) => String.fromCharCode(...view.subarray(start, end))
+
+const startsWith = (view: Uint8Array, signature: number[]) =>
+  view.length >= signature.length && signature.every((byte, i) => view[i] === byte)
+
 /**
- * MIME type to give an image blob. Raster formats are sniffed by the browser from the bytes
- * themselves, but SVG is only rendered with an explicit type.
+ * The raster image type named by the bytes' signature, or SVG by its markup; undefined for
+ * anything else. Only these signatures are trusted to give a blob a type.
  */
 export const imageMimeType = (bytes: ArrayBuffer): string | undefined => {
+  const view = new Uint8Array(bytes)
+  if (startsWith(view, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) return 'image/png'
+  if (startsWith(view, [0xff, 0xd8, 0xff])) return 'image/jpeg'
+  if (/^GIF8[79]a$/.test(ascii(view, 0, 6))) return 'image/gif'
+  if (ascii(view, 0, 4) === 'RIFF' && ascii(view, 8, 12) === 'WEBP') return 'image/webp'
+  if (ascii(view, 4, 8) === 'ftyp' && /^avi[fs]$/.test(ascii(view, 8, 12))) return 'image/avif'
   const head = new TextDecoder()
-    .decode(new Uint8Array(bytes, 0, Math.min(bytes.byteLength, 512)))
+    .decode(view.subarray(0, 512))
     .replace(/^\uFEFF/, '')
     .trimStart()
   if (/^<svg[\s>]/i.test(head) || (/^<\?xml/i.test(head) && /<svg[\s>]/i.test(head))) return 'image/svg+xml'
   return undefined
 }
 
-/** Creates one object URL per verified image from its hashed bytes. */
+const RASTER_TYPES = new Set(['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'image/avif'])
+
+const dataUrl = (bytes: ArrayBuffer, type: string) => {
+  const view = new Uint8Array(bytes)
+  let binary = ''
+  for (let i = 0; i < view.length; i += 0x8000) binary += String.fromCharCode(...view.subarray(i, i + 0x8000))
+  return `data:${type};base64,${btoa(binary)}`
+}
+
+/**
+ * Creates one URL per verified image from its hashed bytes. Only a recognised raster image
+ * gets a same-origin blob: URL, typed; opened on its own, anything else there (SVG, HTML)
+ * would run its scripts as the app, so it gets an opaque-origin data: URL instead.
+ */
 export const createBlobUrls = (
   media: MediaVerification[],
   createObjectURL: (blob: Blob) => string = (blob) => URL.createObjectURL(blob)
@@ -87,7 +111,18 @@ export const createBlobUrls = (
   for (const medium of media) {
     if (medium.status !== 'verified' || !medium.bytes || urls[medium.url]) continue
     const type = imageMimeType(medium.bytes)
-    urls[medium.url] = createObjectURL(new Blob([medium.bytes], type ? { type } : {}))
+    urls[medium.url] =
+      type && RASTER_TYPES.has(type)
+        ? createObjectURL(new Blob([medium.bytes], { type }))
+        : dataUrl(medium.bytes, type ?? 'application/octet-stream')
   }
   return urls
+}
+
+/** Releases the blob: URLs made by createBlobUrls; data: URLs hold nothing to release. */
+export const revokeBlobUrls = (
+  urls: Record<string, string>,
+  revokeObjectURL: (url: string) => void = (url) => URL.revokeObjectURL(url)
+) => {
+  for (const url of Object.values(urls)) if (url.startsWith('blob:')) revokeObjectURL(url)
 }

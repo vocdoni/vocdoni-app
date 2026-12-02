@@ -1,4 +1,4 @@
-import { createBlobUrls, imageMimeType, resolveMediaSrc, voteGate } from './gate'
+import { createBlobUrls, imageMimeType, resolveMediaSrc, revokeBlobUrls, voteGate } from './gate'
 import type { MediaVerification, ProcessVerification } from './verify'
 
 const HEADER = 'https://cdn.example.org/header.png'
@@ -115,36 +115,69 @@ describe('resolveMediaSrc', () => {
   })
 })
 
+const PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00]
+const bytesFrom = (...parts: (number[] | string)[]) =>
+  new Uint8Array(parts.flatMap((part) => (typeof part === 'string' ? [...part].map((c) => c.charCodeAt(0)) : part)))
+    .buffer as ArrayBuffer
+
 describe('imageMimeType', () => {
-  it('types SVG explicitly, with or without an XML prolog', () => {
+  it('types SVG, with or without an XML prolog', () => {
     expect(imageMimeType(bytesOf('<svg xmlns="http://www.w3.org/2000/svg"></svg>'))).toBe('image/svg+xml')
     expect(imageMimeType(bytesOf('<?xml version="1.0"?>\n<svg></svg>'))).toBe('image/svg+xml')
   })
 
-  it('leaves raster formats to the browser', () => {
-    expect(imageMimeType(new Uint8Array([0x89, 0x50, 0x4e, 0x47]).buffer)).toBeUndefined()
+  it('types raster formats by their signature', () => {
+    expect(imageMimeType(bytesFrom(PNG))).toBe('image/png')
+    expect(imageMimeType(bytesFrom([0xff, 0xd8, 0xff, 0xe0]))).toBe('image/jpeg')
+    expect(imageMimeType(bytesFrom('GIF89a'))).toBe('image/gif')
+    expect(imageMimeType(bytesFrom('RIFF', [0, 0, 0, 0], 'WEBPVP8 '))).toBe('image/webp')
+    expect(imageMimeType(bytesFrom([0, 0, 0, 0x1c], 'ftypavif'))).toBe('image/avif')
+  })
+
+  it('types nothing else', () => {
+    expect(imageMimeType(bytesOf('<html><script>alert(1)</script></html>'))).toBeUndefined()
+    expect(imageMimeType(bytesFrom([0x89, 0x50, 0x4e, 0x47]))).toBeUndefined()
   })
 })
 
 describe('createBlobUrls', () => {
-  it('makes one object URL per verified image, from the hashed bytes', () => {
+  it('makes one URL per verified image, from the hashed bytes', () => {
     const blobs: Blob[] = []
     const create = (blob: Blob) => {
       blobs.push(blob)
       return `blob:${blobs.length}`
     }
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg"></svg>'
+    const html = '<html><script>alert(1)</script></html>'
+    const PAGE = 'https://cdn.example.org/page.png'
 
     const urls = createBlobUrls(
       [
-        verified(HEADER, 'header-bytes'),
-        verified(IMAGE, '<svg></svg>'),
+        { url: HEADER, committed: true, status: 'verified', bytes: bytesFrom(PNG) },
+        verified(IMAGE, svg),
+        verified(PAGE, html),
         { url: 'https://cdn.example.org/bad.png', committed: true, status: 'mismatch' },
       ],
       create
     )
 
-    expect(urls).toEqual({ [HEADER]: 'blob:1', [IMAGE]: 'blob:2' })
-    expect(blobs[0].size).toBe('header-bytes'.length)
-    expect(blobs[1].type).toBe('image/svg+xml')
+    // Only a typed raster image is a same-origin blob: URL; SVG or unknown bytes would run
+    // their scripts there, so they become opaque-origin data: URLs.
+    expect(urls).toEqual({
+      [HEADER]: 'blob:1',
+      [IMAGE]: `data:image/svg+xml;base64,${btoa(svg)}`,
+      [PAGE]: `data:application/octet-stream;base64,${btoa(html)}`,
+    })
+    expect(blobs).toHaveLength(1)
+    expect(blobs[0].type).toBe('image/png')
+    expect(blobs[0].size).toBe(PNG.length)
+  })
+})
+
+describe('revokeBlobUrls', () => {
+  it('revokes blob: URLs and skips data: URLs', () => {
+    const revoke = vi.fn()
+    revokeBlobUrls({ [HEADER]: 'blob:1', [IMAGE]: 'data:image/svg+xml;base64,PHN2Zz4=' }, revoke)
+    expect(revoke.mock.calls).toEqual([['blob:1']])
   })
 })
