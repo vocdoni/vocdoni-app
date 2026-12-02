@@ -71,6 +71,40 @@ describe('review', () => {
     expect(screen.getByText('Question 1')).toBeInTheDocument()
   })
 
+  // A cast held open by a paused answer already landed the codes of the answers it cast: review keeps them in view.
+  describe('the codes already landed while a paused answer is held', () => {
+    const held = { ...initialVoterState, dropped: [{ questionId: 'q2', reason: 'paused' }] }
+    const code = 'c81e'.padEnd(64, '0')
+
+    it('a plain census shows the receipt card, without the anonymous warning', () => {
+      renderWithFlow(<ReviewScreen paused={false} />, testFlow({ state: held, voteIds: { q1: code } }))
+      expect(screen.getByText('voter.receipt.card_title')).toBeInTheDocument()
+      expect(screen.queryByText(/voter\.receipt\.anonymous_warning/)).toBeNull()
+    })
+
+    it('an anonymous census shows the code to keep, with its warning', () => {
+      renderWithFlow(<ReviewScreen paused={false} />, testFlow({ anonymous: true, state: held, voteIds: { q1: code } }))
+      expect(screen.getByText(/voter\.receipt\.anonymous_warning/)).toBeInTheDocument()
+      expect(screen.getByText('voter.receipt.card_title')).toBeInTheDocument()
+    })
+
+    it('shows nothing without a held answer, with only a final drop, or on an open set answered in one form', () => {
+      const cases = [
+        testFlow({ state: initialVoterState, voteIds: { q1: code } }),
+        testFlow({
+          state: { ...initialVoterState, dropped: [{ questionId: 'q2', reason: 'zero_weight' }] },
+          voteIds: { q1: code },
+        }),
+        testFlow({ state: held, form: [1], voteIds: { q1: code } }),
+      ]
+      for (const flow of cases) {
+        const { unmount } = renderWithFlow(<ReviewScreen paused={false} />, flow)
+        expect(screen.queryByText('voter.receipt.card_title')).toBeNull()
+        unmount()
+      }
+    })
+  })
+
   it('arms the cast after a moment, casts once on a tap, stays off while casting or paused, and shows a failure', async () => {
     const flow = testFlow({ state: answered })
     const { unmount } = renderWithFlow(<ReviewScreen paused={false} />, flow)

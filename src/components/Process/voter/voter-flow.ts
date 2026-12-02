@@ -119,12 +119,20 @@ export type VoterFacts = {
 /** An answer the SDK left out of a cast: its question was not votable now (`useElection().droppedQuestions`). */
 export type DroppedAnswer = { questionId: string; reason?: string }
 
-// react-components' `CLOSED_REASONS`, which the package does not export: a question closed or canceled stays so.
+// react-components' `CLOSED_REASONS`, which the package does not export: the notice reads a closed or canceled question as
+// "can no longer be voted".
 const CLOSED_REASONS: readonly QuestionNotVotableReason[] = ['closed', 'canceled']
-
-/** A dropped answer that can never be cast again (its question closed or was canceled), not one that may reopen. */
-export const isFinalDrop = (drop: Pick<DroppedAnswer, 'reason'>): boolean =>
+export const readsClosed = (drop: Pick<DroppedAnswer, 'reason'>): boolean =>
   drop.reason !== undefined && (CLOSED_REASONS as readonly string[]).includes(drop.reason)
+
+// The reasons that pass by themselves: a pause, a start not reached, the CSP briefly unable to answer. Any other reason,
+// an unknown one or none, is final.
+const REOPENING_REASONS: readonly QuestionNotVotableReason[] = ['paused', 'not_started', 'unavailable']
+export const mayReopen = (drop: Pick<DroppedAnswer, 'reason'>): boolean =>
+  drop.reason !== undefined && (REOPENING_REASONS as readonly string[]).includes(drop.reason)
+
+/** A cast held on review by a dropped answer that may still be cast. */
+export const heldByDrop = (local: Pick<VoterLocalState, 'dropped'>): boolean => local.dropped.some(mayReopen)
 
 /** Where the voter navigated. Only this is mirrored to `history.state`; answers never leave memory. */
 export type VoterStep = { name: 'welcome' } | { name: 'question'; index: number } | { name: 'review' }
@@ -305,7 +313,7 @@ export const voterReducer = (state: VoterLocalState, action: VoterAction): Voter
     case 'castSucceeded':
       return {
         ...state,
-        castDone: state.dropped.every(isFinalDrop),
+        castDone: !heldByDrop(state),
         castError: null,
         castUnconfirmed: false,
       }
@@ -321,7 +329,7 @@ export const voterReducer = (state: VoterLocalState, action: VoterAction): Voter
       return {
         ...state,
         dropped: [...action.questions],
-        castDone: state.castDone && action.questions.every(isFinalDrop),
+        castDone: state.castDone && !action.questions.some(mayReopen),
       }
     }
     case 'castFailed': {

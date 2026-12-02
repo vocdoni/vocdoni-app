@@ -38,8 +38,8 @@ import {
   formValuesFor,
   historyStateFor,
   initialVoterState,
+  heldByDrop,
   isAnswered,
-  isFinalDrop,
   isRoomCast,
   isRoomEligible,
   lateCastOf,
@@ -325,7 +325,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
   const steppedForm = together ? null : form
   const inForm = useCallback((index: number) => !steppedForm || steppedForm.includes(index), [steppedForm])
 
-  const reopenable = state.dropped.some((drop) => !isFinalDrop(drop))
+  const reopenable = heldByDrop(state)
   const facts: VoterFacts = {
     loaded: !!election,
     status,

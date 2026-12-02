@@ -1,7 +1,7 @@
 import { Alert } from '@chakra-ui/react'
 import { useReactComponentsLocalize } from '@vocdoni/react-components'
 import { useVoterFlow } from '../flow-context'
-import { isFinalDrop } from '../voter-flow'
+import { readsClosed } from '../voter-flow'
 
 /**
  * The answers a cast left out, one line each, in the SDK's words: the question closed, or cannot be voted right now.
@@ -17,7 +17,7 @@ export const DroppedAnswersNotice = () => {
         {dropped.map(({ index, reason }) => (
           <Alert.Description key={index}>
             {localize(
-              isFinalDrop({ reason }) ? 'errors.vote_dropped_question' : 'errors.vote_dropped_question_not_votable',
+              readsClosed({ reason }) ? 'errors.vote_dropped_question' : 'errors.vote_dropped_question_not_votable',
               { number: index + 1 }
             )}
           </Alert.Description>

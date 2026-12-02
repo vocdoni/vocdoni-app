@@ -307,17 +307,42 @@ describe('voter page transitions (AC4)', () => {
     await onScreen('canceled')
   })
 
-  it('a question the check reads as not votable is left out of the cast, and review says so until it is cast', async () => {
+  it('a question the check reads as not votable for good is left out of the cast, and the receipt says so', async () => {
     renderPage()
     await identify()
     await answerBoth()
-    // q2 cannot be voted now, but may be later: the SDK's check drops its answer and casts the other one alone.
     server.notVotable = { q2: 'zero_weight' }
+    fireEvent.click(screen.getByTestId('voter-cast'))
+    await onScreen('receipt')
+    expect(screen.getByText('errors.vote_dropped_question_not_votable')).toBeInTheDocument()
+    expect(Object.keys(server.signed)).toEqual(['q1'])
+  })
+
+  // A paused question may open again: review holds the voter, and shows the code of the answer that landed.
+  it('a paused question is left out of the cast: review keeps it with the landed code, and the closed screen keeps the code', async () => {
+    renderPage()
+    await identify()
+    await answerBoth()
+    server.notVotable = { q2: 'paused' }
     fireEvent.click(screen.getByTestId('voter-cast'))
     expect(await screen.findByText('errors.vote_dropped_question_not_votable')).toBeInTheDocument()
     expect(current()).toHaveAttribute('data-screen', 'review')
+    expect(within(current()).getByText('voter.receipt.card_title')).toBeInTheDocument()
+    expect(within(current()).getByText('vote-1')).toBeInTheDocument()
     expect(Object.keys(server.signed)).toEqual(['q1'])
-    // Once q2 is votable again, the voter casts it, and the receipt no longer says it was left out.
+    // The vote ends while q2 is still held: the closed screen keeps the code that landed.
+    pushServer(makeProcess({ status: 'ENDED' }))
+    await onScreen('closed')
+    expect(within(current()).getByText('vote-1')).toBeInTheDocument()
+  })
+
+  it('a paused question is cast on review once it is votable again, and the receipt has both codes', async () => {
+    renderPage()
+    await identify()
+    await answerBoth()
+    server.notVotable = { q2: 'paused' }
+    fireEvent.click(screen.getByTestId('voter-cast'))
+    await screen.findByText('errors.vote_dropped_question_not_votable')
     server.notVotable = {}
     await waitFor(() => expect(screen.getByTestId('voter-cast')).toBeEnabled())
     fireEvent.click(screen.getByTestId('voter-cast'))

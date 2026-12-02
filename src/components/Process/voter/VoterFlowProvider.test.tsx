@@ -120,10 +120,12 @@ describe('VoterFlowProvider cast', () => {
   })
 
   // The SDK drops an answer its check reads as not votable now; the rest is cast. A question that may reopen keeps the
-  // voter on review, so they can cast it again; one that closed ends on the receipt, as before.
+  // voter on review, so they can cast it again; any other reason ends on the receipt, as before.
   it.each([
     { reason: 'paused', screen: 'review' },
     { reason: 'closed', screen: 'receipt' },
+    { reason: 'zero_weight', screen: 'receipt' },
+    { reason: undefined, screen: 'receipt' },
   ])('after a cast that drops an answer ($reason), the screen is $screen', async ({ reason, screen }) => {
     sdk.vote.mockClear()
     sdk.vote.mockImplementationOnce(async () => {
@@ -143,7 +145,7 @@ describe('VoterFlowProvider cast', () => {
       await probe.current?.cast()
     })
     await waitFor(() => expect(probe.current?.dropped).toEqual([{ index: 1, reason }]))
-    expect(probe.current?.state.castDone).toBe(reason === 'closed')
+    expect(probe.current?.state.castDone).toBe(screen === 'receipt')
     expect(probe.current?.screen.kind).toBe(screen)
   })
 

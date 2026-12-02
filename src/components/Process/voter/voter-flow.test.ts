@@ -9,13 +9,16 @@ import {
   droppedShownOn,
   firstUnanswered,
   formValuesFor,
+  heldByDrop,
   historyStateFor,
   initialVoterState,
   isAnswered,
   isRoomCast,
   lastClosedIndex,
   lateCastOf,
+  mayReopen,
   ON_CHAIN_NOTICE,
+  readsClosed,
   roomCastOf,
   roomFormSet,
   roomGroup,
@@ -1457,16 +1460,35 @@ describe('dropped answers: the SDK left them out of a cast', () => {
   // Whichever of the cast and the drop the flow hears first, a drop that may reopen keeps the cast open (review).
   it.each([
     ['paused', false],
-    ['zero_weight', false],
-    [undefined, false],
+    ['not_started', false],
+    ['unavailable', false],
+    ['zero_weight', true],
+    ['signature_limit_reached', true],
+    ['not_in_census', true],
+    ['not_eligible', true],
+    ['not_published', true],
     ['closed', true],
     ['canceled', true],
+    ['some_new_reason', true],
+    [undefined, true],
   ])('a drop with reason %s leaves castDone %s, in either order', (reason, done) => {
     const drop = { type: 'castDropped' as const, questions: [{ questionId: 'q2', reason }] }
     const dropFirst = voterReducer(voterReducer(initialVoterState, drop), { type: 'castSucceeded' })
     const castFirst = voterReducer(voterReducer(initialVoterState, { type: 'castSucceeded' }), drop)
     expect(dropFirst.castDone).toBe(done)
     expect(castFirst.castDone).toBe(done)
+  })
+
+  it('only a closed or canceled drop reads as closed, and only a temporary one may reopen', () => {
+    expect(readsClosed({ reason: 'closed' })).toBe(true)
+    expect(readsClosed({ reason: 'canceled' })).toBe(true)
+    expect(readsClosed({ reason: 'paused' })).toBe(false)
+    expect(readsClosed({})).toBe(false)
+    expect(mayReopen({ reason: 'paused' })).toBe(true)
+    expect(mayReopen({ reason: 'closed' })).toBe(false)
+    expect(mayReopen({})).toBe(false)
+    expect(heldByDrop({ dropped: [{ questionId: 'q2', reason: 'paused' }] })).toBe(true)
+    expect(heldByDrop({ dropped: [{ questionId: 'q2', reason: 'zero_weight' }] })).toBe(false)
   })
 
   it('a new set of drops decides castDone again; an equal set changes nothing', () => {

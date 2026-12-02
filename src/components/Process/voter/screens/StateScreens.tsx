@@ -24,7 +24,7 @@ import {
 import { useShowResultsAction } from '../parts/ShowResultsButton'
 import { VoterActionBar } from '../parts/VoterActionBar'
 import { hasExplorerFor } from '../receipt'
-import type { VoterScreenKind } from '../voter-flow'
+import { heldByDrop, type VoterScreenKind } from '../voter-flow'
 
 type CentredProps = {
   kind: VoterScreenKind
@@ -134,6 +134,7 @@ export const UpcomingScreen = () => {
  * What a cast that failed as the vote closed left on chain, in one true sentence (gate F6, gate-2 N2): nothing, some
  * questions (how many, with their codes), or not known (it may have landed: "Comprova el teu vot" asks again). Once
  * every question is on chain (a vote from another device, or one recovered at the end) nothing is said about it.
+ * A cast held open by a dropped answer (`heldByDrop`) shows its codes too, as the review does.
  */
 const useFailedCast = () => {
   const { t } = useTranslation()
@@ -162,7 +163,7 @@ const useFailedCast = () => {
     failed,
     unknown: failed && unknown > 0,
     sentence,
-    receipt: state.castError !== null && recorded > 0,
+    receipt: (state.castError !== null || heldByDrop(state)) && recorded > 0,
   }
 }
 
