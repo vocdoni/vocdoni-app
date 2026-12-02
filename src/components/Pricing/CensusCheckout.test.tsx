@@ -1,6 +1,6 @@
 import { ApiErrorCode, VocdoniApiError } from '@vocdoni/api-client'
 import userEvent from '@testing-library/user-event'
-import { Route, Routes as RouteTree, useLocation } from 'react-router'
+import { Route, Routes as RouteTree, useLocation, useNavigate } from 'react-router'
 import CensusCheckoutPage from '~elements/dashboard/processes/census-checkout'
 import { Routes } from '~src/router/routes'
 import { createTestQueryClient, render, screen, TestMemoryRouter, waitFor } from '~src/test-utils'
@@ -82,6 +82,10 @@ const renderReturnAt = (search: string, queryClient = createTestQueryClient()) =
     </TestMemoryRouter>,
     { queryClient }
   )
+const GoTo = ({ path }: { path: string }) => {
+  const navigate = useNavigate()
+  return <button onClick={() => navigate(path)}>go</button>
+}
 const CurrentPath = () => {
   const { pathname, search } = useLocation()
   return <output data-testid='current-path'>{`${pathname}${search}`}</output>
@@ -321,6 +325,31 @@ describe('CensusCheckout', () => {
       await waits[0].recover()
 
       expect(mutateAsync.mock.calls[1][0]).toMatchObject({ processId })
+    })
+
+    it('leaves the wait behind when the page moves on to another process', async () => {
+      const user = userEvent.setup()
+      const otherPath = '/admin/process/6650f0c0c0c0c0c0c0c0c0c1/census/checkout?size=5'
+      const waits = captureWaits()
+      mutateAsync.mockResolvedValueOnce({ clientSecret: 'cs_test', sessionId: 'cs', amountCents: 300, currency: 'eur' })
+      render(
+        <TestMemoryRouter
+          initialEntries={[`/admin/process/${processId}/census/checkout?size=1200&due=500&shortfall=300`]}
+        >
+          <RouteTree>
+            <Route path={Routes.dashboard.census.checkout} element={<CensusCheckoutPage />} />
+          </RouteTree>
+          <GoTo path={otherPath} />
+        </TestMemoryRouter>
+      )
+      await user.click(buyButton())
+      await user.click(await screen.findByRole('button', { name: 'Pay €2.42' }))
+      await waitFor(() => expect(waits).toHaveLength(1))
+
+      await user.click(screen.getByRole('button', { name: 'go' }))
+
+      await waitFor(() => expect(waits[0].signal.aborted).toBe(true))
+      expect(waits).toHaveLength(1)
     })
   })
 

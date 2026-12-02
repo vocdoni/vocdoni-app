@@ -6,8 +6,14 @@ import { markMemberDraftBought } from '~components/Memberbase/Members/memberDraf
 // A whole number from a search param, or undefined when it is missing or not one
 const wholeNumber = (value: string | null) => (value !== null && /^\d+$/.test(value) ? Number(value) : undefined)
 
+// Keyed by process: a checkout left for another process must not carry its wait, snapshot or room there
 const CensusCheckoutPage = () => {
-  const { id = '', sessionId } = useParams()
+  const { id = '' } = useParams()
+  return <ProcessCensusCheckout key={id} id={id} />
+}
+
+const ProcessCensusCheckout = ({ id }: { id: string }) => {
+  const { sessionId } = useParams()
   const [searchParams] = useSearchParams()
   // The return URL carries only the session id, so the room the payment was made for comes from storage.
   // Read once on mount: the URL is replaced after the return, and the room must stay the same.
