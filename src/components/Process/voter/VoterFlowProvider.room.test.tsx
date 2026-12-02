@@ -18,6 +18,8 @@ const sdk = vi.hoisted(() => ({
   checkOnlyIneligible: [] as string[],
   // Metadata of question 2 (its creator's result setting), for a test that closes it.
   q2Metadata: undefined as Record<string, unknown> | undefined,
+  // The answers the SDK left out of the last cast (`droppedQuestions`).
+  dropped: [] as { questionId: string; reason?: string }[],
   // Holds the membership check until released, to let a sign-out overtake a re-check.
   holdCheck: undefined as Promise<void> | undefined,
   checkCalls: 0,
@@ -156,6 +158,9 @@ vi.mock('@vocdoni/react-components', async (importOriginal) => {
     get pendingVotes() {
       return sdk.pendingVotes
     },
+    get droppedQuestions() {
+      return sdk.dropped
+    },
     get voterQuestions() {
       return ids.map((questionId) => ({ questionId, hasVoted: sdk.checkVoted.includes(questionId) }))
     },
@@ -202,6 +207,7 @@ beforeEach(() => {
   sdk.notEligible = []
   sdk.checkOnlyIneligible = []
   sdk.q2Metadata = undefined
+  sdk.dropped = []
   sdk.holdCheck = undefined
   sdk.checkCalls = 0
   sdk.clearErrors.mockClear()
@@ -243,6 +249,14 @@ describe('VoterFlowProvider, question by question', () => {
       ],
     })
     expect(probe.current?.screen).toEqual({ kind: 'roomQuestion', index: 1, paused: false })
+  })
+
+  it('lists the answers the SDK left out of the last cast by question index, with its reason', async () => {
+    const { reread } = await renderFlow()
+    expect(probe.current?.dropped).toEqual([])
+    sdk.dropped = [{ questionId: 'q3', reason: 'closed' }]
+    reread()
+    expect(probe.current?.dropped).toEqual([{ index: 2, reason: 'closed' }])
   })
 
   it('a vote that started paused hides its results while every question is open (R11)', async () => {

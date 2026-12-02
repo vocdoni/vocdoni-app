@@ -24,6 +24,8 @@ export type VoterFlow = {
   statuses: (string | undefined)[]
   /** Per question, in order: what the chain is known to hold of its vote (`chainRecordOf`). */
   chain: ChainRecord[]
+  /** The answers the last cast left out because their question was not votable now (`useElection().droppedQuestions`). */
+  dropped: readonly { index: number; reason?: string }[]
   // Navigation (each pushes the step to history.state).
   start: () => void
   next: (index: number) => void

@@ -134,6 +134,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     isAbleToVote,
     voteIds,
     weight,
+    droppedQuestions = [],
   } = useElection()
   const csp = useCspAuthContext()
   const { fmethods, vote } = useQuestionsForm()
@@ -383,6 +384,12 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     if (resultsOpen && id) void queryClient.invalidateQueries({ queryKey: electionQueryKeys.election(id) })
   }, [resultsOpen, id, queryClient])
 
+  // The SDK dropped an answer its question no longer takes: read the process now, or the room still shows it open.
+  const droppedKey = droppedQuestions.map((entry) => entry.questionId).join(',')
+  useEffect(() => {
+    if (droppedKey && id) void queryClient.invalidateQueries({ queryKey: electionQueryKeys.election(id) })
+  }, [droppedKey]) // eslint-disable-line react-hooks/exhaustive-deps
+
   // The heading of a new screen takes the focus, but not on the first paint.
   // The question's index is part of the key: a question that opens moves the focus to its title (auto-navigation).
   // An open set's key is its questions: a question that joins the set remounts the screen, and the focus goes to
@@ -596,6 +603,10 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     voteIds,
     lockedNotice,
     statuses: questions.map((question) => voteStatus[question.id]),
+    dropped: questions.flatMap((question, index) => {
+      const entry = droppedQuestions.find((item) => item.questionId === question.id)
+      return entry ? [{ index, reason: entry.reason }] : []
+    }),
     chain: questions.map((question) =>
       chainRecordOf({
         onChain: onChain(question.id) || !!voteIds[question.id] || votedIds.includes(question.id),

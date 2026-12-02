@@ -82,6 +82,7 @@ export const testFlow = (over: Partial<VoterFlow> = {}): VoterFlow => ({
   lockedNotice: () => undefined,
   statuses: [],
   chain: [],
+  dropped: [],
   start: vi.fn(),
   next: vi.fn(),
   back: vi.fn(),

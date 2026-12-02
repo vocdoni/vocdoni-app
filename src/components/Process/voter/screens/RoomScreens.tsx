@@ -8,6 +8,7 @@ import { SuccessDisc } from '~components/ui/SuccessDisc'
 import { tallyIsPublic } from '~utils/question-tally'
 import { useVoterFlow } from '../flow-context'
 import { formatQuestionNumbers, textOf } from '../format'
+import { DroppedAnswersNotice } from '../parts/DroppedAnswersNotice'
 import { ReceiptCard } from '../parts/ReceiptCard'
 import { RoomCastNotice } from '../parts/RoomCastNotice'
 import { ScreenHeading, ScreenHelp, ScreenHint, ScreenKicker, VoterScreenFrame } from '../parts/ScreenParts'
@@ -124,6 +125,8 @@ export const RoomVotedScreen = ({
   const { titleOf } = useRoomTexts()
   const indexes = set ?? [index]
   const ids = indexes.map((questionIndex) => election.questions[questionIndex].id)
+  // The SDK keeps its dropped answers until the next vote, so only the frame of the cast that dropped them names them.
+  const ofDroppingCast = ids.some((id) => state.castSet.includes(id))
   const keepCode = anonymous && ids.some((id) => !!voteIds[id])
   // A set's other questions may hold a recorded vote, so its receipt shows beside the lost or authorised notice.
   const setKeepCode = !!set && keepCode
@@ -140,6 +143,7 @@ export const RoomVotedScreen = ({
       <VoterScreenFrame kind='roomVoted' privateContent>
         <ScreenHeading focus={moved}>{t('voter.voted.anonymous_title')}</ScreenHeading>
         <ScreenHelp>{t('voter.voted.anonymous_help')}</ScreenHelp>
+        {ofDroppingCast && <DroppedAnswersNotice />}
         {setKeepCode && <KeepCode />}
         <Preparing />
       </VoterScreenFrame>
@@ -164,6 +168,7 @@ export const RoomVotedScreen = ({
           </>
         )}
         <RoomCastNotice kind='lost' several={lost.length > 1} />
+        {ofDroppingCast && <DroppedAnswersNotice />}
         {setKeepCode && <KeepCode />}
         <Preparing />
       </VoterScreenFrame>
@@ -185,6 +190,7 @@ export const RoomVotedScreen = ({
       </ScreenHeading>
       {/* "Emet el vot" found it already voted: the vote here is not the one on record (owner ruling 2026-11-24). */}
       {elsewhere.length > 0 && <ScreenHelp>{elsewhereHelp()}</ScreenHelp>}
+      {ofDroppingCast && <DroppedAnswersNotice />}
       {keepCode && <KeepCode />}
       <Preparing />
     </VoterScreenFrame>

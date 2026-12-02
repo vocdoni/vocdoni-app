@@ -91,6 +91,8 @@ const server = {
   /** The connection drops right after the batch is relayed. */
   dropAfterRelay: false,
   offline: false,
+  /** Questions the check reads as not votable now, with the reason it gives. */
+  notVotable: {} as Record<string, string>,
 }
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
@@ -114,6 +116,8 @@ const fetchStub = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => 
         canVote: true,
         hasVoted: server.voted || server.votedQuestions.has(id),
         hasSigned: server.voted || id in server.signed,
+        votableNow: !(id in server.notVotable),
+        reason: server.notVotable[id],
       })),
     })
   }
@@ -191,6 +195,7 @@ beforeEach(() => {
   server.check = 'ok'
   server.dropAfterRelay = false
   server.offline = false
+  server.notVotable = {}
   queryClient = createTestQueryClient()
 })
 afterEach(() => {
@@ -298,6 +303,18 @@ describe('voter page transitions (AC4)', () => {
     await identify()
     pushServer(makeProcess({ status: 'CANCELED' }))
     await onScreen('canceled')
+  })
+
+  it('a question the check reads as not votable is left out of the cast, and the receipt says so', async () => {
+    renderPage()
+    await identify()
+    await answerBoth()
+    // q2 can no longer be voted after review: the SDK's check drops its answer and casts the other one alone.
+    server.notVotable = { q2: 'zero_weight' }
+    fireEvent.click(screen.getByTestId('voter-cast'))
+    await onScreen('receipt')
+    expect(screen.getByTestId('vote-receipt')).toHaveTextContent('errors.vote_dropped_question_not_votable')
+    expect(Object.keys(server.signed)).toEqual(['q1'])
   })
 
   it('a confirmed vote goes from sending to the receipt', async () => {
