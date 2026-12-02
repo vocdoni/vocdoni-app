@@ -9,6 +9,8 @@ const sdk = vi.hoisted(() => ({
   errors: {} as Record<string, unknown>,
   // The answers the SDK left out of the last cast (`droppedQuestions`), set by a test's `vote()`.
   dropped: [] as { questionId: string; reason?: string }[],
+  // The check's questions when a test sets them; the default answer otherwise.
+  checkQuestions: undefined as Record<string, unknown>[] | undefined,
 }))
 vi.mock('@vocdoni/react-components', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@vocdoni/react-components')>()
@@ -49,12 +51,14 @@ vi.mock('@vocdoni/react-components', async (importOriginal) => {
     authToken: 'tok',
     check: async () => ({
       belongsToProcess: true,
-      questions: election.questions.map((question) => ({
-        questionId: question.id,
-        canVote: true,
-        hasVoted: false,
-        hasSigned: false,
-      })),
+      questions:
+        sdk.checkQuestions ??
+        election.questions.map((question) => ({
+          questionId: question.id,
+          canVote: true,
+          hasVoted: false,
+          hasSigned: false,
+        })),
     }),
     clearVoter: () => undefined,
     voting: false,
@@ -91,6 +95,22 @@ describe('VoterFlowProvider cast', () => {
   afterEach(() => {
     sdk.errors = {}
     sdk.dropped = []
+    sdk.checkQuestions = undefined
+  })
+
+  it('the check reads the vote over when every question is closed, whatever the device clock says', async () => {
+    sdk.checkQuestions = [
+      { questionId: 'q1', canVote: false, hasVoted: false, hasSigned: false, votableNow: false, reason: 'closed' },
+      { questionId: 'q2', canVote: false, hasVoted: false, hasSigned: false, votableNow: false, reason: 'closed' },
+    ]
+    render(
+      <AllProviders>
+        <VoterFlowProvider brand={{ branded: false, name: 'Ateneu' }}>
+          <Probe />
+        </VoterFlowProvider>
+      </AllProviders>
+    )
+    await waitFor(() => expect(probe.current?.facts.endedBySchedule).toBe(true))
   })
 
   it('drops the outcome of a cast that settles after the voter signed out, so the next voter gets no receipt', async () => {
