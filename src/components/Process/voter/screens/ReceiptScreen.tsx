@@ -3,7 +3,6 @@ import { useReactComponentsLocalize } from '@vocdoni/react-components'
 import { Trans, useTranslation } from 'react-i18next'
 import { SuccessDisc } from '~components/ui/SuccessDisc'
 import { useVoterFlow } from '../flow-context'
-import { DroppedAnswersNotice } from '../parts/DroppedAnswersNotice'
 import { ReceiptCard } from '../parts/ReceiptCard'
 import { NoticeCard, ScreenHeading, ScreenHelp, VoterScreenFrame } from '../parts/ScreenParts'
 import { useShowResultsAction } from '../parts/ShowResultsButton'
@@ -43,7 +42,6 @@ export const ReceiptScreen = () => {
             ? t('voter.receipt.help_anonymous', { count: recorded })
             : t('voter.receipt.help', { count: recorded })}
         </ScreenHelp>
-        <DroppedAnswersNotice />
         {keepCodes && (
           <Alert.Root status='warning' layout='ballot' mt='5' role='status'>
             <Alert.Content>

@@ -257,6 +257,27 @@ describe('VoterFlowProvider, question by question', () => {
     sdk.dropped = [{ questionId: 'q3', reason: 'closed' }]
     reread()
     expect(probe.current?.dropped).toEqual([{ index: 2, reason: 'closed' }])
+    expect(probe.current?.state.dropped).toEqual([{ questionId: 'q3', reason: 'closed' }])
+  })
+
+  // A cast that fails and drops an answer: the frame names the dropped answer, unless the SDK's sentence already does.
+  it('names the answer a failed cast dropped on the question frame, not when the SDK sentence names it', async () => {
+    await renderFlow()
+    act(() => sdk.watch?.({ '1': '1' }, { name: '1' }))
+    sdk.dropped = [{ questionId: 'q2', reason: 'paused' }]
+    sdk.vote.mockResolvedValueOnce(false)
+    sdk.errors = { root: { vote: { message: 'errors.vote_failed' } } }
+    await act(async () => {
+      await probe.current?.castQuestion(1)
+    })
+    expect(probe.current?.screen).toEqual({ kind: 'roomQuestion', index: 1, paused: false })
+    expect(probe.current?.dropped).toEqual([{ index: 1, reason: 'paused' }])
+    sdk.vote.mockResolvedValueOnce(false)
+    sdk.errors = { root: { vote: { message: 'errors.vote_closed_question' } } }
+    await act(async () => {
+      await probe.current?.castQuestion(1)
+    })
+    expect(probe.current?.dropped).toEqual([])
   })
 
   it('a vote that started paused hides its results while every question is open (R11)', async () => {
@@ -429,6 +450,30 @@ describe('VoterFlowProvider, question by question', () => {
     sdk.errors = { root: { vote: { message: 'errors.vote_no_open_question' } } }
     await act(async () => {
       await probe.current?.castQuestion(1)
+    })
+    expect(probe.current?.state).toMatchObject({ castError: 'errors.vote_no_open_question', castQuestionId: 'q2' })
+  })
+
+  it("keeps the SDK's sentence when the process is read again while the re-check runs (defect 3)", async () => {
+    await renderFlow()
+    act(() => sdk.watch?.({ '1': '1' }, { name: '1' }))
+    sdk.vote.mockResolvedValueOnce(false)
+    sdk.errors = { root: { vote: { message: 'errors.vote_no_open_question' } } }
+    let release = () => {}
+    sdk.holdCheck = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    const before = sdk.checkCalls
+    let pending: Promise<void> | undefined
+    act(() => {
+      pending = probe.current?.castQuestion(1)
+    })
+    await waitFor(() => expect(sdk.checkCalls).toBeGreaterThan(before))
+    // The form resets when the process read changes: its errors are cleared while the re-check is held.
+    sdk.errors = {}
+    await act(async () => {
+      release()
+      await pending
     })
     expect(probe.current?.state).toMatchObject({ castError: 'errors.vote_no_open_question', castQuestionId: 'q2' })
   })

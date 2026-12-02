@@ -289,46 +289,19 @@ describe('frame 3: vote cast', () => {
 })
 
 describe('frame 3: an answer the SDK left out of the cast', () => {
-  // The cast sent q1 and q2; the SDK dropped q1 (closed). Frame 3 of q2 is that cast's frame.
-  const dropped = [{ index: 0, reason: 'closed' }]
-  const castOfBoth = { ...initialVoterState, castSet: ['q1', 'q2'] }
-  const voted = (record: 'recorded' | 'lost', over: Parameters<typeof testFlow>[0] = {}) =>
-    flowIn(
-      { kind: 'roomVoted', index: 1, record },
+  // The notice is the flow's, above the screen (VoterView): the frame itself names no dropped answer.
+  it('does not repeat the dropped answer on the frame of the cast', () => {
+    const flow = flowIn(
+      { kind: 'roomVoted', index: 1, record: 'recorded' },
       testRoom([
         ['closed', 'recorded'],
-        ['open', record],
+        ['open', 'recorded'],
       ]),
-      over
+      { state: { ...initialVoterState, castSet: ['q1', 'q2'] }, dropped: [{ index: 0, reason: 'closed' }] }
     )
-
-  it('says that the answer to the closed question was not counted', () => {
-    renderWithFlow(<RoomVotedScreen index={1} record='recorded' />, voted('recorded', { state: castOfBoth, dropped }))
+    renderWithFlow(<RoomVotedScreen index={1} record='recorded' />, flow)
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('voter.room.voted_title')
-    expect(screen.getByText('errors.vote_dropped_question')).toBeInTheDocument()
-  })
-
-  it('uses the SDK sentence for a question that cannot be voted right now', () => {
-    renderWithFlow(
-      <RoomVotedScreen index={1} record='recorded' />,
-      voted('recorded', { state: castOfBoth, dropped: [{ index: 0, reason: 'zero_weight' }] })
-    )
-    expect(screen.getByText('errors.vote_dropped_question_not_votable')).toBeInTheDocument()
-  })
-
-  it('is said on a lost cast too', () => {
-    renderWithFlow(<RoomVotedScreen index={1} record='lost' />, voted('lost', { state: castOfBoth, dropped }))
-    expect(screen.getByRole('alert')).toHaveTextContent('voter.room.lost_title')
-    expect(screen.getByText('errors.vote_dropped_question')).toBeInTheDocument()
-  })
-
-  it('is not repeated on the frame of a later cast, which the SDK list no longer describes', () => {
-    renderWithFlow(
-      <RoomVotedScreen index={1} record='recorded' />,
-      voted('recorded', { state: { ...initialVoterState, castSet: ['q3'] }, dropped })
-    )
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('voter.room.voted_title')
-    expect(screen.queryByText('errors.vote_dropped_question')).toBeNull()
+    expect(screen.queryByText(/^errors\.vote_dropped/)).toBeNull()
   })
 })
 

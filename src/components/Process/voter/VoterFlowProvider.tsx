@@ -33,11 +33,13 @@ import { useVoterCheck, voterCheckKey } from './use-voter-check'
 import {
   chainRecordOf,
   deriveVoterScreen,
+  droppedShownOn,
   firstUnanswered,
   formValuesFor,
   historyStateFor,
   initialVoterState,
   isAnswered,
+  isFinalDrop,
   isRoomCast,
   isRoomEligible,
   lateCastOf,
@@ -51,6 +53,7 @@ import {
   roomCastOf,
   voterReducer,
   WELCOME,
+  type DroppedAnswer,
   type RoomFacts,
   type RoomQuestion,
   type VoterFacts,
@@ -61,6 +64,15 @@ const SETTLED = new Set(['confirmed', 'signed', 'unconfirmed', 'ineligible'])
 // The vote counts as running for the check's `canVote` only while more than this is left before its end.
 const ENDS_SOON_MS = 5 * 60_000
 const ENDED_STATUSES = ['ENDED', 'RESULTS', 'CANCELED']
+// The localized sentences the SDK gives for a question it refused (`errors.vote_<key>`).
+const NAMED_REFUSALS = [
+  'no_open_question',
+  'no_open_questions',
+  'closed_question',
+  'closed_questions',
+  'not_votable_question',
+  'not_votable_questions',
+]
 
 type FormErrors = Record<string, { message?: unknown } | undefined> & { root?: { vote?: { message?: unknown } } }
 
@@ -134,7 +146,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     isAbleToVote,
     voteIds,
     weight,
-    droppedQuestions = [],
+    droppedQuestions,
   } = useElection()
   const csp = useCspAuthContext()
   const { fmethods, vote } = useQuestionsForm()
@@ -313,6 +325,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
   const steppedForm = together ? null : form
   const inForm = useCallback((index: number) => !steppedForm || steppedForm.includes(index), [steppedForm])
 
+  const reopenable = state.dropped.some((drop) => !isFinalDrop(drop))
   const facts: VoterFacts = {
     loaded: !!election,
     status,
@@ -327,8 +340,9 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     challengePending: csp.currentStep === 1,
     membership,
     voterStateReady: voterQuestions.length > 0,
-    hasVoted: hasVoted || votedElsewhere,
-    isAbleToVote,
+    // The SDK counts the vote done without a dropped answer, but one that may be cast again keeps it open: review shows it.
+    hasVoted: (hasVoted && !reopenable) || votedElsewhere,
+    isAbleToVote: isAbleToVote || reopenable,
     voting,
     everyQuestionSettled: settledBySdk || votedElsewhere,
     questionCount: questions.length,
@@ -384,12 +398,6 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     if (resultsOpen && id) void queryClient.invalidateQueries({ queryKey: electionQueryKeys.election(id) })
   }, [resultsOpen, id, queryClient])
 
-  // The SDK dropped an answer its question no longer takes: read the process now, or the room still shows it open.
-  const droppedKey = droppedQuestions.map((entry) => entry.questionId).join(',')
-  useEffect(() => {
-    if (droppedKey && id) void queryClient.invalidateQueries({ queryKey: electionQueryKeys.election(id) })
-  }, [droppedKey]) // eslint-disable-line react-hooks/exhaustive-deps
-
   // The heading of a new screen takes the focus, but not on the first paint.
   // The question's index is part of the key: a question that opens moves the focus to its title (auto-navigation).
   // An open set's key is its questions: a question that joins the set remounts the screen, and the focus goes to
@@ -411,6 +419,20 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
   latestRoom.current = room
   const castingRef = useRef(false)
   const [casting, setCasting] = useState(false)
+
+  // The SDK keeps its dropped answers only until the next vote(): the flow keeps them until its own next cast. Keyed by
+  // identity, as the SDK builds a new list on every cast, so a cast that drops the same questions again is kept too.
+  useEffect(() => {
+    if (droppedQuestions.length) dispatch({ type: 'castDropped', questions: droppedQuestions })
+  }, [droppedQuestions])
+  // Read the process once the cast has settled, so the room stops showing a dropped question as open. Held until then:
+  // the form resets when the process read changes, and that would drop the sentence of a cast still running.
+  const refetchedFor = useRef<readonly DroppedAnswer[] | null>(null)
+  useEffect(() => {
+    if (casting || voting || !state.dropped.length || refetchedFor.current === state.dropped || !id) return
+    refetchedFor.current = state.dropped
+    void queryClient.invalidateQueries({ queryKey: electionQueryKeys.election(id) })
+  }, [casting, voting, state.dropped]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // A refused cast. The SDK's eligibility refusals are not failed casts: a stale form sits on the first open question
   // still to vote (else on the one being cast), and a refusal with no question left shows nothing, the check decides.
@@ -510,15 +532,16 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
         const result = await vote(values)
         // A sign-out or a lost session while the cast ran: its outcome belongs to the voter who left.
         if (session !== sessionRef.current) return
+        // Read before the re-check: the form resets when the process read changes, and that would drop the SDK's sentence.
+        const failure = castFailureOf(
+          fmethods.formState.errors as FormErrors,
+          questions.length,
+          localize('errors.vote_unconfirmed')
+        )
         const fresh = result === false ? await check().catch(() => null) : null
         // A sign-out or a lost session while the re-check ran: the finding belongs to the voter who left.
         if (session !== sessionRef.current) return
         if (result === false) {
-          const failure = castFailureOf(
-            fmethods.formState.errors as FormErrors,
-            questions.length,
-            localize('errors.vote_unconfirmed')
-          )
           // Landed in part: the failure shows on the first question still to vote, and no other device is blamed.
           const landed = askedSet.filter(
             (member) =>
@@ -590,6 +613,15 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     const held = roomHeldSet(latestRoom.current?.questions ?? [], latestRoom.current?.voteState ?? 'live')
     dispatch({ type: 'park', questionId: held.map((member) => questions[member].id).join(',') || questions[index].id })
   }
+  // The SDK's own sentence names a question it refused as not open, closed or votable, and the drop notice stays behind it.
+  const namesRefusal =
+    state.castError !== null && NAMED_REFUSALS.map((key) => localize(`errors.vote_${key}`)).includes(state.castError)
+  const shownDropped = droppedShownOn(
+    screen,
+    state,
+    questions.map((question) => question.id),
+    namesRefusal
+  )
   const flow: VoterFlow = {
     screen,
     moved,
@@ -604,7 +636,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     lockedNotice,
     statuses: questions.map((question) => voteStatus[question.id]),
     dropped: questions.flatMap((question, index) => {
-      const entry = droppedQuestions.find((item) => item.questionId === question.id)
+      const entry = shownDropped.find((item) => item.questionId === question.id)
       return entry ? [{ index, reason: entry.reason }] : []
     }),
     chain: questions.map((question) =>

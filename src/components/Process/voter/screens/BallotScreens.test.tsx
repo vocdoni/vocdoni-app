@@ -224,17 +224,6 @@ describe('receipt', () => {
     expect(screen.queryByText('vote.disabled.signed')).toBeNull()
   })
 
-  it('says which answer the SDK left out of the cast, and nothing when it left none out', () => {
-    const { unmount } = renderWithFlow(<ReceiptScreen />, testFlow({ voteIds: { q1: 'a3f1000000000000009c2e' } }))
-    expect(screen.queryByText(/^errors\.vote_dropped_question/)).toBeNull()
-    unmount()
-    renderWithFlow(
-      <ReceiptScreen />,
-      testFlow({ voteIds: { q1: 'a3f1000000000000009c2e' }, dropped: [{ index: 1, reason: 'zero_weight' }] })
-    )
-    expect(screen.getByText('errors.vote_dropped_question_not_votable')).toBeInTheDocument()
-  })
-
   it('leaves a plain census exactly as it was: no warning, no copy or download', () => {
     renderWithFlow(<ReceiptScreen />, testFlow({ voteIds: { q1: 'a3f1000000000000009c2e' } }))
     const receipt = screen.getByTestId('vote-receipt')

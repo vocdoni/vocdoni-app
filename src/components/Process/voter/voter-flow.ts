@@ -1,4 +1,4 @@
-import type { QuestionStatus } from '@vocdoni/api-types'
+import type { QuestionNotVotableReason, QuestionStatus } from '@vocdoni/api-types'
 import { BallotType, questionSelectionRange, tryInferQuestionBallotType } from '@vocdoni/ballot'
 import type { QuestionState, VoteState } from '~utils/vote-state'
 import { VOTER_CLOCK_TOLERANCE_MS } from './live'
@@ -116,6 +116,16 @@ export type VoterFacts = {
   answered: readonly boolean[]
 }
 
+/** An answer the SDK left out of a cast: its question was not votable now (`useElection().droppedQuestions`). */
+export type DroppedAnswer = { questionId: string; reason?: string }
+
+// react-components' `CLOSED_REASONS`, which the package does not export: a question closed or canceled stays so.
+const CLOSED_REASONS: readonly QuestionNotVotableReason[] = ['closed', 'canceled']
+
+/** A dropped answer that can never be cast again (its question closed or was canceled), not one that may reopen. */
+export const isFinalDrop = (drop: Pick<DroppedAnswer, 'reason'>): boolean =>
+  drop.reason !== undefined && (CLOSED_REASONS as readonly string[]).includes(drop.reason)
+
 /** Where the voter navigated. Only this is mirrored to `history.state`; answers never leave memory. */
 export type VoterStep = { name: 'welcome' } | { name: 'question'; index: number } | { name: 'review' }
 
@@ -132,6 +142,11 @@ export type VoterLocalState = {
   memos: Record<string, string>
   /** A cast of this session was confirmed. */
   castDone: boolean
+  /**
+   * The answers the last cast left out (the SDK's `droppedQuestions`), kept until the next cast: the frame that follows
+   * the cast names them (`droppedShownOn`). Memory only, like `answers`.
+   */
+  dropped: readonly DroppedAnswer[]
   /**
    * The answers of the last cast, as sent (gate F2): review shows these for a question already on chain, never an
    * answer typed after it (or for another device's vote). Memory only, like `answers`. All at once only: no room frame
@@ -180,6 +195,7 @@ export type VoterAction =
   | { type: 'skip'; questionId: string }
   | { type: 'resume'; questionId: string }
   | { type: 'castSucceeded' }
+  | { type: 'castDropped'; questions: readonly DroppedAnswer[] }
   | { type: 'castFailed'; message: string; unconfirmed?: boolean; at?: number; questionId?: string }
   | { type: 'castFoundVoted'; questionIds: readonly string[] }
   | { type: 'castLate'; questionId: string }
@@ -214,6 +230,7 @@ export const initialVoterState: VoterLocalState = {
   memos: {},
   sent: {},
   castDone: false,
+  dropped: [],
   castError: null,
   castUnconfirmed: false,
   castFailedAt: null,
@@ -252,6 +269,7 @@ export const voterReducer = (state: VoterLocalState, action: VoterAction): Voter
         castError: null,
         castUnconfirmed: false,
         sent: { ...state.answers },
+        dropped: [],
         viewResults: false,
         castQuestionId: action.questionId ?? null,
         castSet: action.questionIds ?? [],
@@ -283,8 +301,29 @@ export const voterReducer = (state: VoterLocalState, action: VoterAction): Voter
         skipped: state.skipped.filter((questionId) => questionId !== action.questionId),
         viewResults: false,
       }
+    // A dropped answer that may be cast again keeps the voter on review (as a partial cast does), so they can cast it.
     case 'castSucceeded':
-      return { ...state, castDone: true, castError: null, castUnconfirmed: false }
+      return {
+        ...state,
+        castDone: state.dropped.every(isFinalDrop),
+        castError: null,
+        castUnconfirmed: false,
+      }
+    // The SDK reports its drops after the cast returns: the same drops change nothing, a new set re-decides castDone.
+    case 'castDropped': {
+      const same =
+        action.questions.length === state.dropped.length &&
+        action.questions.every(
+          (drop, index) =>
+            drop.questionId === state.dropped[index].questionId && drop.reason === state.dropped[index].reason
+        )
+      if (same) return state
+      return {
+        ...state,
+        dropped: [...action.questions],
+        castDone: state.castDone && action.questions.every(isFinalDrop),
+      }
+    }
     case 'castFailed': {
       const unconfirmed = action.unconfirmed ?? false
       // Kept per question: a later answer clears `castUnconfirmed`, not what is known of each question's vote.
@@ -337,6 +376,59 @@ export const voterReducer = (state: VoterLocalState, action: VoterAction): Voter
     case 'signedOut':
       return { ...initialVoterState, notice: action.notice ?? null }
   }
+}
+
+/** The frame's questions by index, or undefined when it is not about specific questions. */
+const framedIndexesOf = (screen: VoterScreen): readonly number[] | undefined => {
+  switch (screen.kind) {
+    case 'roomVoted':
+      return screen.set ?? [screen.index]
+    case 'roomSet':
+      return screen.set
+    case 'roomQuestion':
+    case 'roomClosedVoted':
+    case 'roomMissed':
+      return [screen.index]
+    case 'question':
+      return screen.set ? [screen.index] : undefined
+    case 'review':
+      return screen.set && screen.index !== undefined ? [screen.index] : undefined
+    default:
+      return undefined
+  }
+}
+
+// The frames that name the dropped answers: the receipt, the review, the question and the room's frames. Not the states
+// (sending, already voted, results), which say nothing about a cast.
+const DROP_FRAMES: ReadonlySet<VoterScreenKind> = new Set<VoterScreenKind>([
+  'receipt',
+  'review',
+  'question',
+  'roomVoted',
+  'roomQuestion',
+  'roomSet',
+  'roomClosedVoted',
+  'roomNone',
+  'roomMissed',
+])
+
+/**
+ * The dropped answers a frame names. None when the SDK's sentence already names them (`errorSaysIt`), on a frame that
+ * is not a cast's, or on a frame about questions this cast did not send: a question that is not part of the cast is
+ * never told it was dropped.
+ */
+export const droppedShownOn = (
+  screen: VoterScreen,
+  local: Pick<VoterLocalState, 'dropped' | 'castSet'>,
+  questionIds: readonly string[],
+  errorSaysIt: boolean
+): readonly DroppedAnswer[] => {
+  if (errorSaysIt || !local.dropped.length || !DROP_FRAMES.has(screen.kind)) return []
+  const framed = framedIndexesOf(screen)
+  if (framed && local.castSet.length > 0 && !framed.some((index) => local.castSet.includes(questionIds[index]))) {
+    return []
+  }
+  return local.dropped
 }
 
 /** The questions the last cast sent: an open set's, else the one question it was for. */

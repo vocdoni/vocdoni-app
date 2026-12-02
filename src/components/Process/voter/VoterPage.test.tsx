@@ -86,6 +86,8 @@ const server = {
   votedQuestions: new Set<string>(),
   /** Questions the CSP signed, with the nullifier sign-info reports for them. */
   signed: {} as Record<string, string>,
+  /** The questions of the last signed batch: what the next relay carries, and lands. */
+  batch: [] as string[],
   /** What the membership check answers once the voter has identified: `empty` lists no question. */
   check: 'ok' as 'ok' | 'empty' | 'unauthorized',
   /** The connection drops right after the batch is relayed. */
@@ -127,6 +129,7 @@ const fetchStub = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => 
   }
   if (pathname === '/processes/p1/sign-batch') {
     const body = JSON.parse(await request.text())
+    server.batch = body.ballots.map((ballot: { upstreamId: string }) => QUESTION_OF[ballot.upstreamId])
     for (const ballot of body.ballots as { upstreamId: string; address: string }[]) {
       try {
         server.signed[QUESTION_OF[ballot.upstreamId]] = voteNullifier(ballot.address, ballot.upstreamId)
@@ -162,16 +165,14 @@ const fetchStub = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => 
       })
     }
     if (server.jobs === 'hold') await new Promise<void>((resolve) => (releaseJob = resolve))
-    server.voted = true
+    // Only the questions the batch carried land: a question the SDK dropped from it is not on chain.
+    for (const id of server.batch) server.votedQuestions.add(id)
     return json(200, {
       jobId: 'job-1',
       type: 'relay_votes',
       status: 'completed',
       result: {
-        votes: [
-          { status: 'completed', voteID: 'vote-1' },
-          { status: 'completed', voteID: 'vote-2' },
-        ],
+        votes: server.batch.map((_id, index) => ({ status: 'completed', voteID: `vote-${index + 1}` })),
       },
     })
   }
@@ -192,6 +193,7 @@ beforeEach(() => {
   server.voted = false
   server.votedQuestions = new Set()
   server.signed = {}
+  server.batch = []
   server.check = 'ok'
   server.dropAfterRelay = false
   server.offline = false
@@ -305,15 +307,33 @@ describe('voter page transitions (AC4)', () => {
     await onScreen('canceled')
   })
 
-  it('a question the check reads as not votable is left out of the cast, and the receipt says so', async () => {
+  it('a question the check reads as not votable is left out of the cast, and review says so until it is cast', async () => {
     renderPage()
     await identify()
     await answerBoth()
-    // q2 can no longer be voted after review: the SDK's check drops its answer and casts the other one alone.
+    // q2 cannot be voted now, but may be later: the SDK's check drops its answer and casts the other one alone.
     server.notVotable = { q2: 'zero_weight' }
     fireEvent.click(screen.getByTestId('voter-cast'))
+    expect(await screen.findByText('errors.vote_dropped_question_not_votable')).toBeInTheDocument()
+    expect(current()).toHaveAttribute('data-screen', 'review')
+    expect(Object.keys(server.signed)).toEqual(['q1'])
+    // Once q2 is votable again, the voter casts it, and the receipt no longer says it was left out.
+    server.notVotable = {}
+    await waitFor(() => expect(screen.getByTestId('voter-cast')).toBeEnabled())
+    fireEvent.click(screen.getByTestId('voter-cast'))
     await onScreen('receipt')
-    expect(screen.getByTestId('vote-receipt')).toHaveTextContent('errors.vote_dropped_question_not_votable')
+    expect(Object.keys(server.signed)).toEqual(['q1', 'q2'])
+    expect(screen.queryByText('errors.vote_dropped_question_not_votable')).toBeNull()
+  })
+
+  it('a question that closed is left out of the cast, and the receipt says so', async () => {
+    renderPage()
+    await identify()
+    await answerBoth()
+    server.notVotable = { q2: 'closed' }
+    fireEvent.click(screen.getByTestId('voter-cast'))
+    await onScreen('receipt')
+    expect(screen.getByText('errors.vote_dropped_question')).toBeInTheDocument()
     expect(Object.keys(server.signed)).toEqual(['q1'])
   })
 

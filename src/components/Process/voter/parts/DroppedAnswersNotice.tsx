@@ -1,9 +1,7 @@
 import { Alert } from '@chakra-ui/react'
 import { useReactComponentsLocalize } from '@vocdoni/react-components'
 import { useVoterFlow } from '../flow-context'
-
-// react-components' `CLOSED_REASONS`, which the package does not export.
-const CLOSED_REASONS = ['closed', 'canceled']
+import { isFinalDrop } from '../voter-flow'
 
 /**
  * The answers a cast left out, one line each, in the SDK's words: the question closed, or cannot be voted right now.
@@ -14,14 +12,12 @@ export const DroppedAnswersNotice = () => {
   const { dropped } = useVoterFlow()
   if (!dropped.length) return null
   return (
-    <Alert.Root status='warning' layout='ballot' mt='5' role='status'>
+    <Alert.Root status='warning' layout='ballot' mb='5' role='status'>
       <Alert.Content>
         {dropped.map(({ index, reason }) => (
           <Alert.Description key={index}>
             {localize(
-              reason !== undefined && CLOSED_REASONS.includes(reason)
-                ? 'errors.vote_dropped_question'
-                : 'errors.vote_dropped_question_not_votable',
+              isFinalDrop({ reason }) ? 'errors.vote_dropped_question' : 'errors.vote_dropped_question_not_votable',
               { number: index + 1 }
             )}
           </Alert.Description>

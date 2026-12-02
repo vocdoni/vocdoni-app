@@ -7,6 +7,8 @@ import { VoterFlowProvider } from './VoterFlowProvider'
 const sdk = vi.hoisted(() => ({
   vote: vi.fn(async (_values: Record<string, unknown>): Promise<string | false> => 'vote-1'),
   errors: {} as Record<string, unknown>,
+  // The answers the SDK left out of the last cast (`droppedQuestions`), set by a test's `vote()`.
+  dropped: [] as { questionId: string; reason?: string }[],
 }))
 vi.mock('@vocdoni/react-components', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@vocdoni/react-components')>()
@@ -62,6 +64,9 @@ vi.mock('@vocdoni/react-components', async (importOriginal) => {
     voterQuestions: election.questions.map((question) => ({ questionId: question.id, hasVoted: false })),
     hasVoted: false,
     isAbleToVote: true,
+    get droppedQuestions() {
+      return sdk.dropped
+    },
     voteIds: {},
     weight: null,
   }
@@ -85,6 +90,7 @@ const Probe = () => {
 describe('VoterFlowProvider cast', () => {
   afterEach(() => {
     sdk.errors = {}
+    sdk.dropped = []
   })
 
   it('drops the outcome of a cast that settles after the voter signed out, so the next voter gets no receipt', async () => {
@@ -111,6 +117,34 @@ describe('VoterFlowProvider cast', () => {
     })
     expect(probe.current?.state.castDone).toBe(false)
     expect(probe.current?.casting).toBe(false)
+  })
+
+  // The SDK drops an answer its check reads as not votable now; the rest is cast. A question that may reopen keeps the
+  // voter on review, so they can cast it again; one that closed ends on the receipt, as before.
+  it.each([
+    { reason: 'paused', screen: 'review' },
+    { reason: 'closed', screen: 'receipt' },
+  ])('after a cast that drops an answer ($reason), the screen is $screen', async ({ reason, screen }) => {
+    sdk.vote.mockClear()
+    sdk.vote.mockImplementationOnce(async () => {
+      sdk.dropped = [{ questionId: 'q2', reason }]
+      return 'v1'
+    })
+    render(
+      <AllProviders>
+        <VoterFlowProvider brand={{ branded: false, name: 'Ateneu' }}>
+          <Probe />
+        </VoterFlowProvider>
+      </AllProviders>
+    )
+    await waitFor(() => expect(probe.current).toBeDefined())
+    act(() => probe.current?.start())
+    await act(async () => {
+      await probe.current?.cast()
+    })
+    await waitFor(() => expect(probe.current?.dropped).toEqual([{ index: 1, reason }]))
+    expect(probe.current?.state.castDone).toBe(reason === 'closed')
+    expect(probe.current?.screen.kind).toBe(screen)
   })
 
   it('reports an exception from vote() on review instead of leaving it unhandled (gate F14)', async () => {
