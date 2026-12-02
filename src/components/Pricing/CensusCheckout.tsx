@@ -21,6 +21,7 @@ import {
   waitForCensusPayment,
   type CensusRecovery,
 } from '~queries/census-checkout'
+import { isPermanentFailure } from '~queries/process-checkout'
 import { useWallet, useWalletAccess } from '~queries/wallet'
 import { Routes } from '~src/router/routes'
 import { currency } from '~utils/numbers'
@@ -190,13 +191,13 @@ export const CensusCheckout = ({
 
   // Calls the checkout again for a top-up the backend credited without debiting the room. An empty
   // client secret means the wallet covers the room now; a client secret means it is still short, and
-  // then no second card form is opened.
-  const recoverRoom = async (size: number): Promise<CensusRecovery | undefined> => {
+  // then no second card form is opened. The process is passed in: the wait may outlive the page's process.
+  const recoverRoom = async (id: string, size: number): Promise<CensusRecovery | undefined> => {
     if (recoveryRef.current) return undefined
     recoveryRef.current = true
     try {
       const response = await buyRoom.mutateAsync({
-        processId,
+        processId: id,
         censusSize: size,
         locale: i18n.resolvedLanguage,
         returnURL: returnURL.toString(),
@@ -206,11 +207,13 @@ export const CensusCheckout = ({
         ? { status: 'short' }
         : { status: 'bought', amountCents: response.amountCents, currency: response.currency }
     } catch (err) {
-      // A 400 may mean the debit landed: its ledger entry ends the wait, so nothing is claimed here
+      // A permanent refusal (see isPermanentFailure) may mean the debit landed: rethrown so the wait stops
+      // recovering, while its ledger entry still ends it. Anything else is transient: nothing is claimed here
+      if (isPermanentFailure(err)) throw err
       console.warn('could not buy the places from the wallet', err)
       return undefined
     } finally {
-      // A failed call is retried by the next read of the wait, so the guard is released either way
+      // The guard is released either way, so a transient failure is retried by the next read of the wait
       recoveryRef.current = false
     }
   }
@@ -244,7 +247,7 @@ export const CensusCheckout = ({
     const size = step.censusSize
     const recover =
       step.knownTopUpIds && step.topUpAmountCents !== undefined && size !== undefined && size >= 1
-        ? () => latest.current.recoverRoom(size)
+        ? () => latest.current.recoverRoom(processId, size)
         : undefined
     waitForCensusPayment(() => latest.current.readHistory(), processId, step.knownIds, {
       signal: controller.signal,
@@ -277,9 +280,10 @@ export const CensusCheckout = ({
 
   const balanceCents = wallet?.balanceCents
   const currencyCode = wallet?.currency?.toUpperCase()
-  // No shortfall and a balance that covers the price: the backend debits the room without a card payment
+  // No shortfall and a balance that covers the price: the backend debits the room without a card payment.
+  // Without a loaded balance and price, the page cannot say that, so it says nothing
   const walletCovers =
-    shortfallCents === 0 && (balanceCents === undefined || dueCents === undefined || balanceCents >= dueCents)
+    shortfallCents === 0 && balanceCents !== undefined && dueCents !== undefined && balanceCents >= dueCents
   const backToMembers = (
     <Button asChild variant='outline'>
       <RouterLink to={Routes.dashboard.memberbase.base}>

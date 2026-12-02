@@ -102,18 +102,23 @@ export const waitForCensusPayment = async (
   const handledTopUpIds = new Set(knownTopUpIds)
   // The recovery found the wallet still short: this payment's own debit may still land, so the wait goes on
   let short = false
+  // The recovery was refused for good (see isPermanentFailure): it is not called again, but the ledger is still
+  // polled, since the refusal may mean the debit has landed
+  let recoveryRefused = false
   while (!signal?.aborted) {
     try {
       const history = await readHistory()
+      // Aborted during the read: the view has left, so no payment is claimed and no room is bought
+      if (signal?.aborted) return undefined
       const entry = history.find(
         (candidate) =>
           candidate.kind === 'payment' && candidate.processId === processId && !knownIds.includes(candidate.id)
       )
-      if (entry) return signal?.aborted ? undefined : { status: 'paid', entry }
+      if (entry) return { status: 'paid', entry }
 
       // The top-up is credited but no debit followed: calling the checkout again debits it (it cannot double charge).
       // Only a top-up of this payment's amount is its own: a redirect can return whatever the bank did
-      if (recover && knownTopUpIds && topUpAmountCents !== undefined) {
+      if (recover && knownTopUpIds && topUpAmountCents !== undefined && !recoveryRefused) {
         const newTopUpIds = history
           .filter(
             (candidate) =>
@@ -124,11 +129,14 @@ export const waitForCensusPayment = async (
           .map((candidate) => candidate.id)
         if (newTopUpIds.length) firstSeen ??= now()
         if (firstSeen !== undefined && now() - firstSeen >= graceMs) {
-          const result = await recover().catch(() => undefined)
+          const result = await recover().catch((error) => {
+            if (isPermanentFailure(error)) recoveryRefused = true
+            return undefined
+          })
           // A room bought during the recovery is returned even when the wait was aborted: the wallet was debited
           if (result?.status === 'bought') return result
           if (signal?.aborted) return undefined
-          // A failed recovery (undefined) is retried on the next read; a short one is done with these top-ups,
+          // A transient failure (undefined) is retried on the next read; a short one is done with these top-ups,
           // so only a top-up that shows up later starts its own grace period
           if (result?.status === 'short') {
             newTopUpIds.forEach((id) => handledTopUpIds.add(id))

@@ -269,6 +269,61 @@ describe('CensusCheckout', () => {
     expect(mutateAsync).toHaveBeenCalledTimes(2)
   })
 
+  describe('recovery of the wait', () => {
+    // The options each call of the mocked wait received, so a test can call the recovery of an earlier wait
+    const captureWaits = () => {
+      const waits: any[] = []
+      waitForCensusPayment.mockImplementation((_read: unknown, _id: unknown, _known: unknown, opts: any) => {
+        waits.push(opts)
+        return new Promise(() => undefined)
+      })
+      return waits
+    }
+    const payCredited = async () => {
+      const user = userEvent.setup()
+      mutateAsync.mockResolvedValueOnce({
+        clientSecret: 'cs_test',
+        sessionId: 'cs_session',
+        amountCents: 300,
+        currency: 'eur',
+      })
+      const rendered = renderCheckout()
+      await user.click(buyButton())
+      await user.click(await screen.findByRole('button', { name: 'Pay €2.42' }))
+      return rendered
+    }
+
+    it('stops at a permanent refusal, and buys again once the guard is released', async () => {
+      const waits = captureWaits()
+      await payCredited()
+      mutateAsync.mockRejectedValueOnce(new VocdoniApiError(409, { error: 'conflict' }, 'conflict'))
+      mutateAsync.mockResolvedValueOnce({ clientSecret: '', amountCents: 300, currency: 'eur' })
+      await waitFor(() => expect(waits).toHaveLength(1))
+
+      await expect(waits[0].recover()).rejects.toThrow('conflict')
+      await expect(waits[0].recover()).resolves.toEqual({ status: 'bought', amountCents: 300, currency: 'eur' })
+      expect(mutateAsync).toHaveBeenCalledTimes(3)
+    })
+
+    it('buys for the process of its wait, even after the page moved on to another process', async () => {
+      const otherProcessId = '6650f0c0c0c0c0c0c0c0c0c1'
+      const waits = captureWaits()
+      const { rerender } = await payCredited()
+      await waitFor(() => expect(waits).toHaveLength(1))
+      mutateAsync.mockResolvedValueOnce({ clientSecret: '', amountCents: 300, currency: 'eur' })
+
+      rerender(
+        <TestMemoryRouter initialEntries={[`/admin/process/${otherProcessId}/census/checkout`]}>
+          <CensusCheckout processId={otherProcessId} censusSize={1200} dueCents={500} shortfallCents={300} />
+        </TestMemoryRouter>
+      )
+      await waitFor(() => expect(waits).toHaveLength(2))
+      await waits[0].recover()
+
+      expect(mutateAsync.mock.calls[1][0]).toMatchObject({ processId })
+    })
+  })
+
   it('buys the room again after a recovery that failed, once the failure is over', async () => {
     const user = userEvent.setup()
     vi.spyOn(console, 'warn').mockImplementation(() => undefined)
@@ -717,6 +772,13 @@ describe('CensusCheckout', () => {
 
   it('does not say the wallet covers the places when the balance is below the price', () => {
     renderCheckout({ shortfallCents: 0, dueCents: 2000 })
+
+    expect(screen.queryByText(/Your wallet covers it/)).not.toBeInTheDocument()
+  })
+
+  it('does not say the wallet covers the places when the wallet is not loaded', () => {
+    wallet.balanceCents = undefined
+    renderCheckout({ shortfallCents: 0, dueCents: 500 })
 
     expect(screen.queryByText(/Your wallet covers it/)).not.toBeInTheDocument()
   })

@@ -225,6 +225,31 @@ describe('waitForCensusPayment', () => {
     expect(readHistory).toHaveBeenCalledTimes(1)
   })
 
+  it('does not recover when aborted during a ledger read after the grace period, and resolves to undefined', async () => {
+    const clock = fakeClock()
+    const topUp = entry({ id: 't-new', kind: 'topup', amountCents: 300, processId: undefined })
+    const controller = new AbortController()
+    let reads = 0
+    // The view is left while the third read is in flight, after the top-up has waited out the grace period
+    const readHistory = vi.fn(async () => {
+      reads++
+      if (reads === 3) controller.abort()
+      return [topUp]
+    })
+    const recover = vi.fn().mockResolvedValue({ status: 'bought', amountCents: 300, currency: 'eur' })
+
+    const outcome = await waitForCensusPayment(readHistory, processId, [], {
+      ...clock,
+      signal: controller.signal,
+      knownTopUpIds: [],
+      topUpAmountCents: 300,
+      recover,
+    })
+
+    expect(outcome).toBeUndefined()
+    expect(recover).not.toHaveBeenCalled()
+  })
+
   describe('recovery of a top-up credited without a debit', () => {
     const topUp = entry({ id: 't-new', kind: 'topup', amountCents: 300, processId: undefined })
     const payment = entry({ id: 'p-new', amountCents: -300 })
@@ -385,6 +410,27 @@ describe('waitForCensusPayment', () => {
       expect(recover.mock.calls.length).toBeGreaterThan(1)
       // At most one retry per read: a retry never skips the sleep between polls
       expect(recover.mock.calls.length).toBeLessThan(readHistory.mock.calls.length)
+    })
+
+    it('calls the recovery once for a permanent refusal, and still resolves paid when the debit lands', async () => {
+      const clock = fakeClock()
+      let reads = 0
+      const readHistory = vi.fn(async () => {
+        reads++
+        return reads < 5 ? [topUp] : [payment, topUp]
+      })
+      // A 409 can mean the backend's own debit has just landed: the ledger entry still ends the wait
+      const recover = vi.fn().mockRejectedValue(new VocdoniApiError(409, { error: 'conflict' }, 'conflict'))
+
+      const outcome = await waitForCensusPayment(readHistory, processId, [], {
+        ...clock,
+        knownTopUpIds: [],
+        topUpAmountCents: 300,
+        recover,
+      })
+
+      expect(outcome).toEqual({ status: 'paid', entry: expect.objectContaining({ id: 'p-new' }) })
+      expect(recover).toHaveBeenCalledTimes(1)
     })
 
     it('recovers a later top-up after a short recovery for an earlier one of the same amount, and returns what it bought', async () => {
