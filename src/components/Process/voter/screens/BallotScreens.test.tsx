@@ -71,8 +71,8 @@ describe('review', () => {
     expect(screen.getByText('Question 1')).toBeInTheDocument()
   })
 
-  // A cast held open by a paused answer already landed the codes of the answers it cast: review keeps them in view.
-  describe('the codes already landed while a paused answer is held', () => {
+  // A cast that landed some answers and left others to retry: review keeps the landed codes in view.
+  describe('the codes already landed when the voter is back on review', () => {
     const held = { ...initialVoterState, dropped: [{ questionId: 'q2', reason: 'paused' }] }
     const code = 'c81e'.padEnd(64, '0')
 
@@ -88,13 +88,16 @@ describe('review', () => {
       expect(screen.getByText('voter.receipt.card_title')).toBeInTheDocument()
     })
 
-    it('shows nothing without a held answer, with only a final drop, or on an open set answered in one form', () => {
+    // A paused drop that turns final on the retry: no drop is held any more, and the code must stay in view.
+    it('keeps them once the retry is refused for good', () => {
+      const refused = { ...initialVoterState, castError: 'errors.vote_not_votable_question', castFailedAt: 1 }
+      renderWithFlow(<ReviewScreen paused={false} />, testFlow({ state: refused, voteIds: { q1: code } }))
+      expect(screen.getByText('voter.receipt.card_title')).toBeInTheDocument()
+    })
+
+    it('shows nothing before any code landed, or on an open set answered in one form', () => {
       const cases = [
-        testFlow({ state: initialVoterState, voteIds: { q1: code } }),
-        testFlow({
-          state: { ...initialVoterState, dropped: [{ questionId: 'q2', reason: 'zero_weight' }] },
-          voteIds: { q1: code },
-        }),
+        testFlow({ state: held, voteIds: {} }),
         testFlow({ state: held, form: [1], voteIds: { q1: code } }),
       ]
       for (const flow of cases) {

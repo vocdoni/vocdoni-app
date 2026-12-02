@@ -6,7 +6,7 @@ import { ReviewRow as reviewRowRecipe } from '~theme/recipes/voterLists'
 import { useVoterFlow } from '../flow-context'
 import { describeAnswer, textOf } from '../format'
 import { VOTER_CAST_ARM_MS } from '../live'
-import { heldByDrop, ON_CHAIN_NOTICE } from '../voter-flow'
+import { ON_CHAIN_NOTICE } from '../voter-flow'
 import { KeepCodes } from '../parts/KeepCodes'
 import { PausedNotice } from '../parts/PausedNotice'
 import { ReceiptCard } from '../parts/ReceiptCard'
@@ -68,8 +68,9 @@ export const ReviewScreen = ({ paused }: { paused: boolean }) => {
   } = useVoterFlow()
   // The open set's questions when it is answered in one form (`roomFormSet`); the classic form lists the whole vote.
   const listed = form ?? election.questions.map((_question, index) => index)
-  // A cast held open by a dropped answer already landed some codes: show them here, as the closed screen does.
-  const codes = !form && heldByDrop(state) && election.questions.some((question) => !!voteIds[question.id])
+  // Back on review with some codes already landed (an answer dropped or refused, even for good on a retry): keep them
+  // in view, as the closed screen does. A room's open set has its own frames for them.
+  const codes = !form && election.questions.some((question) => !!voteIds[question.id])
   const words = {
     blank: t('voter.question.blank'),
     ranked: (position: number, label: string) => t('voter.answer.ranked_item', { position, label }),
