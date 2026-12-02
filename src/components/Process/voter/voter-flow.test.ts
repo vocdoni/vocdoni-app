@@ -6,15 +6,19 @@ import {
   batchSize,
   chainRecordOf,
   deriveVoterScreen,
+  droppedShownOn,
   firstUnanswered,
   formValuesFor,
+  heldByDrop,
   historyStateFor,
   initialVoterState,
   isAnswered,
   isRoomCast,
   lastClosedIndex,
   lateCastOf,
+  mayReopen,
   ON_CHAIN_NOTICE,
+  readsClosed,
   roomCastOf,
   roomFormSet,
   roomGroup,
@@ -27,6 +31,7 @@ import {
   type RoomFacts,
   type VoterFacts,
   type VoterLocalState,
+  type VoterScreen,
 } from './voter-flow'
 import { VOTER_CLOCK_TOLERANCE_MS } from './live'
 import type { QuestionState, VoteState } from '~utils/vote-state'
@@ -1448,5 +1453,102 @@ describe('voterReducer: an open set cast, every question of it', () => {
       castQuestionId: 'q3',
       castError: 'refused',
     })
+  })
+})
+
+describe('dropped answers: the SDK left them out of a cast', () => {
+  // Whichever of the cast and the drop the flow hears first, a drop that may reopen keeps the cast open (review).
+  it.each([
+    ['paused', false],
+    ['not_started', false],
+    ['unavailable', false],
+    ['zero_weight', true],
+    ['signature_limit_reached', true],
+    ['not_in_census', true],
+    ['not_eligible', true],
+    ['not_published', true],
+    ['closed', true],
+    ['canceled', true],
+    ['some_new_reason', true],
+    [undefined, true],
+  ])('a drop with reason %s leaves castDone %s, in either order', (reason, done) => {
+    const drop = { type: 'castDropped' as const, questions: [{ questionId: 'q2', reason }] }
+    const dropFirst = voterReducer(voterReducer(initialVoterState, drop), { type: 'castSucceeded' })
+    const castFirst = voterReducer(voterReducer(initialVoterState, { type: 'castSucceeded' }), drop)
+    expect(dropFirst.castDone).toBe(done)
+    expect(castFirst.castDone).toBe(done)
+  })
+
+  it('only a closed or canceled drop reads as closed, and only a temporary one may reopen', () => {
+    expect(readsClosed({ reason: 'closed' })).toBe(true)
+    expect(readsClosed({ reason: 'canceled' })).toBe(true)
+    expect(readsClosed({ reason: 'paused' })).toBe(false)
+    expect(readsClosed({})).toBe(false)
+    expect(mayReopen({ reason: 'paused' })).toBe(true)
+    expect(mayReopen({ reason: 'closed' })).toBe(false)
+    expect(mayReopen({})).toBe(false)
+    expect(heldByDrop({ dropped: [{ questionId: 'q2', reason: 'paused' }] })).toBe(true)
+    expect(heldByDrop({ dropped: [{ questionId: 'q2', reason: 'zero_weight' }] })).toBe(false)
+  })
+
+  it('a new set of drops decides castDone again; an equal set changes nothing', () => {
+    const closed = voterReducer(initialVoterState, { type: 'castSucceeded' })
+    const dropped = voterReducer(closed, { type: 'castDropped', questions: [{ questionId: 'q2', reason: 'paused' }] })
+    expect(dropped.castDone).toBe(false)
+    expect(voterReducer(dropped, { type: 'castDropped', questions: [{ questionId: 'q2', reason: 'paused' }] })).toBe(
+      dropped
+    )
+  })
+
+  it('a cast starts with no dropped answers, and signing out forgets them', () => {
+    const dropping = voterReducer(initialVoterState, {
+      type: 'castDropped',
+      questions: [{ questionId: 'q2', reason: 'paused' }],
+    })
+    expect(voterReducer(dropping, { type: 'castStarted', questionIds: ['q1', 'q2'] }).dropped).toEqual([])
+    expect(voterReducer(dropping, { type: 'signedOut' }).dropped).toEqual([])
+  })
+
+  // q1 and q2 were cast together and q1 was dropped; q3 was not part of the cast.
+  const cast: Partial<VoterLocalState> = {
+    dropped: [{ questionId: 'q1', reason: 'paused' }],
+    castSet: ['q1', 'q2'],
+  }
+  const ids = ['q1', 'q2', 'q3']
+  const shownOn = (frame: VoterScreen, over: Partial<VoterLocalState> = {}, errorSaysIt = false) =>
+    droppedShownOn(frame, { ...initialVoterState, ...cast, ...over }, ids, errorSaysIt)
+
+  it('shows on the receipt, on the all-at-once review and on a room with nothing open', () => {
+    expect(shownOn({ kind: 'receipt' })).toEqual(cast.dropped)
+    expect(shownOn({ kind: 'review', paused: false }, { castSet: [] })).toEqual(cast.dropped)
+    expect(shownOn({ kind: 'roomNone' })).toEqual(cast.dropped)
+  })
+
+  it('shows on the dropped question of the cast, and on the surviving one once it closes', () => {
+    expect(shownOn({ kind: 'roomQuestion', index: 0, paused: false })).toEqual(cast.dropped)
+    expect(shownOn({ kind: 'roomClosedVoted', index: 1 })).toEqual(cast.dropped)
+    expect(shownOn({ kind: 'roomVoted', index: 1, record: 'recorded', set: [0, 1] })).toEqual(cast.dropped)
+    expect(shownOn({ kind: 'roomSet', set: [0, 1], paused: false })).toEqual(cast.dropped)
+  })
+
+  it('is never shown on a frame about a question outside the cast', () => {
+    expect(shownOn({ kind: 'roomQuestion', index: 2, paused: false })).toEqual([])
+    expect(shownOn({ kind: 'roomClosedVoted', index: 2 })).toEqual([])
+    expect(shownOn({ kind: 'question', index: 2, paused: false, set: true })).toEqual([])
+  })
+
+  it('is not shown on the states that say nothing of a cast', () => {
+    expect(shownOn({ kind: 'sending' })).toEqual([])
+    expect(shownOn({ kind: 'alreadyVoted' })).toEqual([])
+    expect(shownOn({ kind: 'results', state: 'final' })).toEqual([])
+  })
+
+  it('is not shown when the SDK sentence already says why the cast failed', () => {
+    expect(shownOn({ kind: 'receipt' }, {}, true)).toEqual([])
+    expect(shownOn({ kind: 'roomQuestion', index: 0, paused: false }, {}, true)).toEqual([])
+  })
+
+  it('is empty when nothing was dropped', () => {
+    expect(shownOn({ kind: 'receipt' }, { dropped: [] })).toEqual([])
   })
 })

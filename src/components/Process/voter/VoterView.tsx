@@ -5,6 +5,7 @@ import { StepProgress } from '~components/ui/StepProgress'
 import { VoterShell, type VoterShellColumn } from '~components/ui/VoterShell'
 import { useVoterFlow } from './flow-context'
 import { textOf } from './format'
+import { DroppedAnswersNotice } from './parts/DroppedAnswersNotice'
 import { VoterLegalLinks } from './parts/VoterActionBar'
 import { VoterBrandLogo } from './parts/VoterBrandLogo'
 import { VoterRail } from './parts/VoterRail'
@@ -215,6 +216,7 @@ export const VoterView = ({ publicLanguageLinks }: { publicLanguageLinks?: Recor
       column={columnOf(screen)}
       credit={{ text: t('voter.credit.text'), brand: t('voter.credit.brand'), links: <VoterLegalLinks /> }}
     >
+      <DroppedAnswersNotice />
       <Screen screen={screen} />
       {showsLegalNotice(screen.kind) && <StaticLegalNotice orgName={brand.name} variant='voter' />}
     </VoterShell>

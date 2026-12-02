@@ -288,6 +288,23 @@ describe('frame 3: vote cast', () => {
   })
 })
 
+describe('frame 3: an answer the SDK left out of the cast', () => {
+  // The notice is the flow's, above the screen (VoterView): the frame itself names no dropped answer.
+  it('does not repeat the dropped answer on the frame of the cast', () => {
+    const flow = flowIn(
+      { kind: 'roomVoted', index: 1, record: 'recorded' },
+      testRoom([
+        ['closed', 'recorded'],
+        ['open', 'recorded'],
+      ]),
+      { state: { ...initialVoterState, castSet: ['q1', 'q2'] }, dropped: [{ index: 0, reason: 'closed' }] }
+    )
+    renderWithFlow(<RoomVotedScreen index={1} record='recorded' />, flow)
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('voter.room.voted_title')
+    expect(screen.queryByText(/^errors\.vote_dropped/)).toBeNull()
+  })
+})
+
 describe('frame 3b: skipped', () => {
   it('says nothing was sent and offers to vote it while open', () => {
     const flow = flowIn({ kind: 'roomSkipped', index: 1 }, testRoom([['closed', 'recorded'], 'open', 'toOpen']))

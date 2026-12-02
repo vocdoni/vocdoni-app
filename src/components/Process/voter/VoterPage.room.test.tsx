@@ -1,7 +1,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import type { VotingProcessResponse } from '@vocdoni/api-types'
 import { electionQueryKeys } from '@vocdoni/react-components'
-import * as providers from '@vocdoni/react-providers'
 import { QueryClient } from '@tanstack/react-query'
 import { AllProviders, createTestQueryClient } from '~src/test-utils'
 import type { ProcessBrand } from '~utils/process-brand'
@@ -14,12 +13,6 @@ vi.mock('@vocdoni/react-components', async (importOriginal) => importOriginal())
 const NOW = Date.UTC(2026, 5, 15, 10, 0, 0)
 const hex = (c: string) => c.repeat(64)
 const brand: ProcessBrand = { branded: false, name: 'Ateneu' }
-
-// SDK #118 signs the open questions only; 4.1.0 batches every unvoted one and the CSP refuses the batch. The casts
-// below need #118: they skip themselves on 4.1.0 (the published lockfile) and run with the local override (plan
-// Merge 0). Remove the guard with the bump.
-const SDK_CASTS_OPEN_ONLY = 'NoOpenQuestionError' in providers
-const describeCasts = SDK_CASTS_OPEN_ONLY ? describe : describe.skip
 
 type Status = 'ONGOING' | 'PAUSED' | 'ENDED' | 'RESULTS' | 'CANCELED'
 const single = (n: number, status: Status, voteCount = 0, secret = false) => ({
@@ -73,12 +66,26 @@ const qbqProcess = (statuses: Status[], voteCounts: number[] = statuses.map(() =
     })),
   }) as unknown as VotingProcessResponse
 
+// The check's answer on whether a sign request made now would pass: only an open question is votable.
+const votableNowOf = (status: Status) =>
+  status === 'ONGOING' ? { votableNow: true } : { votableNow: false, reason: status === 'PAUSED' ? 'paused' : 'closed' }
+
 const QUESTION_OF: Record<string, string> = { [hex('1')]: 'q1', [hex('2')]: 'q2', [hex('3')]: 'q3' }
 const server = {
   process: qbqProcess(['PAUSED', 'PAUSED', 'PAUSED']),
   voted: new Set<string>(),
   batches: [] as string[][],
+  /** How long the check takes, in ms: a slow check leaves the cast's re-check to overlap the process read. */
+  checkDelay: 0,
+  /** Whether the check says `votableNow`: a backend that does not sends none, and a refused sign then is the answer. */
+  sendsVotableNow: true,
+  /** Questions the check reads as not votable now, with its reason, whatever the process read says. */
+  notVotable: {} as Record<string, string>,
 }
+const votableOf = (id: string) =>
+  id in server.notVotable
+    ? { votableNow: false, reason: server.notVotable[id] }
+    : votableNowOf(server.process.questions.find((q) => q.id === id)?.status as Status)
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
 let lastBatch: string[] = []
@@ -90,6 +97,7 @@ const fetchStub = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => 
   if (pathname === '/processes/p1/results') return json(404, { error: 'none' })
   if (pathname === '/processes/p1/auth/0') return json(200, { authToken: 'tok' })
   if (pathname === '/processes/p1/check') {
+    await new Promise((resolve) => setTimeout(resolve, server.checkDelay))
     return json(200, {
       belongsToProcess: true,
       questions: ['q1', 'q2', 'q3'].map((id, i) => ({
@@ -98,6 +106,7 @@ const fetchStub = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => 
         canVote: true,
         hasVoted: server.voted.has(id),
         hasSigned: server.voted.has(id),
+        ...(server.sendsVotableNow ? votableOf(id) : {}),
       })),
     })
   }
@@ -144,6 +153,9 @@ beforeEach(() => {
   server.process = qbqProcess(['PAUSED', 'PAUSED', 'PAUSED'])
   server.voted = new Set()
   server.batches = []
+  server.checkDelay = 0
+  server.sendsVotableNow = true
+  server.notVotable = {}
   lastBatch = []
   queryClient = createTestQueryClient()
 })
@@ -233,7 +245,7 @@ describe('question by question on the real SDK (boards V4VoterWideLive)', () => 
     expect(screen.queryByText('voter.room.voted_help')).toBeNull()
   })
 
-  describeCasts('casting (needs SDK #118)', () => {
+  describe('casting', () => {
     it('casts the open question alone, shows frame 3, then 4 when it closes, then the next one', async () => {
       server.process = qbqProcess(['RESULTS', 'ONGOING', 'PAUSED'], [4, 0, 0])
       renderPage(server.process)
@@ -270,17 +282,41 @@ describe('question by question on the real SDK (boards V4VoterWideLive)', () => 
       expect(server.batches).toEqual([])
     })
 
-    it('a question that closes as it is cast: nothing is signed, the facts show 3c', async () => {
+    it.each([
+      { sendsVotableNow: true, batches: [] as string[][] },
+      { sendsVotableNow: false, batches: [['q1']] },
+    ])(
+      'a question that closes as it is cast, the check sending votableNow: $sendsVotableNow, is 3c',
+      async ({ sendsVotableNow, batches }) => {
+        server.sendsVotableNow = sendsVotableNow
+        server.process = qbqProcess(['ONGOING', 'PAUSED', 'PAUSED'])
+        renderPage(server.process)
+        await identify('roomQuestion')
+        fireEvent.click(within(current()).getByDisplayValue('0'))
+        await waitFor(() => expect(screen.getByTestId('voter-cast')).not.toHaveAttribute('aria-disabled'))
+        // The backend closed it; the page has not read it yet. Nothing is signed when the check says it is closed; without
+        // that answer the CSP signs, refuses the batch, and the page reads the process again.
+        server.process = qbqProcess(['RESULTS', 'PAUSED', 'PAUSED'], [2, 0, 0])
+        fireEvent.click(screen.getByTestId('voter-cast'))
+        await onScreen('roomMissed')
+        expect(server.batches).toEqual(batches)
+        expect(server.voted.size).toBe(0)
+      }
+    )
+
+    it("keeps the SDK's sentence when the process is read again during the cast's re-check (defect 3)", async () => {
       server.process = qbqProcess(['ONGOING', 'PAUSED', 'PAUSED'])
       renderPage(server.process)
       await identify('roomQuestion')
       fireEvent.click(within(current()).getByDisplayValue('0'))
       await waitFor(() => expect(screen.getByTestId('voter-cast')).not.toHaveAttribute('aria-disabled'))
-      // The backend closed it; the page has not read it yet.
-      server.process = qbqProcess(['RESULTS', 'PAUSED', 'PAUSED'], [2, 0, 0])
+      // The organiser pauses the question on the server; the page has not read it yet, and the check is slow. A vote
+      // keeps the paused question the frame's (a paused question reads as paused only with votes).
+      server.process = qbqProcess(['PAUSED', 'PAUSED', 'PAUSED'], [1, 0, 0])
+      server.checkDelay = 300
       fireEvent.click(screen.getByTestId('voter-cast'))
-      await onScreen('roomMissed')
-      expect(server.voted.size).toBe(0)
+      await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('errors.vote_no_open_questions'))
+      expect(server.batches).toEqual([])
     })
 
     it('an open set of two is one screen: both questions, one cast of both answers', async () => {
@@ -296,6 +332,76 @@ describe('question by question on the real SDK (boards V4VoterWideLive)', () => 
       fireEvent.click(screen.getByTestId('voter-cast'))
       await onScreen('roomVoted')
       expect(server.batches).toEqual([['q2', 'q3']])
+    })
+  })
+
+  describe('a dropped answer', () => {
+    // The open pair, answered in the stepped form: each single choice moves on, then the review arms its button.
+    const answerBoth = async () => {
+      server.process = qbqProcess(['ONGOING', 'ONGOING', 'PAUSED'])
+      renderPage(server.process)
+      await identify('question')
+      fireEvent.click(within(current()).getByDisplayValue('0'))
+      await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Question 2'))
+      fireEvent.click(within(current()).getByDisplayValue('0'))
+      await onScreen('review')
+      await waitFor(() => expect(screen.getByTestId('voter-cast')).toBeEnabled(), { timeout: 4000 })
+    }
+
+    it('a question of the pair closes as it is cast: the rest is cast and the frame says the other was not counted', async () => {
+      await answerBoth()
+      // The backend closed question 1; the page has not read it yet, so the SDK's own check finds it closed.
+      server.process = qbqProcess(['RESULTS', 'ONGOING', 'PAUSED'])
+      fireEvent.click(screen.getByTestId('voter-cast'))
+      // The page reads the process again on its own, so the frame follows the cast without a poll.
+      await onScreen('roomVoted')
+      expect(server.batches).toEqual([['q2']])
+      expect([...server.voted]).toEqual(['q2'])
+      expect(screen.queryByRole('alert')).toBeNull()
+      expect(screen.getByText('errors.vote_dropped_question')).toBeInTheDocument()
+    })
+
+    it('the other question of the pair closes as it is cast: the first one is cast and named as not counted', async () => {
+      await answerBoth()
+      server.process = qbqProcess(['ONGOING', 'RESULTS', 'PAUSED'])
+      fireEvent.click(screen.getByTestId('voter-cast'))
+      await onScreen('roomVoted')
+      expect(server.batches).toEqual([['q1']])
+      expect([...server.voted]).toEqual(['q1'])
+      expect(screen.getByText('errors.vote_dropped_question')).toBeInTheDocument()
+    })
+
+    it('a question of the pair the check reads as not votable now is left out, and the frame that follows says so', async () => {
+      await answerBoth()
+      // q1 is still open on the process read, but the check says it cannot be voted now: q2 is cast alone.
+      server.notVotable = { q1: 'unavailable' }
+      fireEvent.click(screen.getByTestId('voter-cast'))
+      await onScreen('roomQuestion')
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Question 1')
+      expect(server.batches).toEqual([['q2']])
+      expect(await screen.findByText('errors.vote_dropped_question_not_votable')).toBeInTheDocument()
+    })
+
+    it('the notice follows the pair through the frames after its cast, and not onto a question outside it', async () => {
+      await answerBoth()
+      server.process = qbqProcess(['RESULTS', 'ONGOING', 'PAUSED'])
+      fireEvent.click(screen.getByTestId('voter-cast'))
+      await onScreen('roomVoted')
+      expect(server.batches).toEqual([['q2']])
+      pushServer(qbqProcess(['RESULTS', 'RESULTS', 'PAUSED'], [4, 0, 0]))
+      await waitFor(() => expect(screen.getByText('errors.vote_dropped_question')).toBeInTheDocument())
+      pushServer(qbqProcess(['RESULTS', 'RESULTS', 'ONGOING'], [4, 1, 0]))
+      await onScreen('roomQuestion')
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Question 3')
+      expect(screen.queryByText(/errors\.vote_dropped/)).toBeNull()
+    })
+
+    it('a pair that stays open is cast whole, with nothing said as not counted', async () => {
+      await answerBoth()
+      fireEvent.click(screen.getByTestId('voter-cast'))
+      await onScreen('roomVoted')
+      expect(server.batches).toEqual([['q1', 'q2']])
+      expect(screen.queryByText(/errors\.vote_dropped/)).toBeNull()
     })
   })
 })

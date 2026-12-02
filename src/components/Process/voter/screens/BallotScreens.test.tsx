@@ -71,6 +71,43 @@ describe('review', () => {
     expect(screen.getByText('Question 1')).toBeInTheDocument()
   })
 
+  // A cast that landed some answers and left others to retry: review keeps the landed codes in view.
+  describe('the codes already landed when the voter is back on review', () => {
+    const held = { ...initialVoterState, dropped: [{ questionId: 'q2', reason: 'paused' }] }
+    const code = 'c81e'.padEnd(64, '0')
+
+    it('a plain census shows the receipt card, without the anonymous warning', () => {
+      renderWithFlow(<ReviewScreen paused={false} />, testFlow({ state: held, voteIds: { q1: code } }))
+      expect(screen.getByText('voter.receipt.card_title')).toBeInTheDocument()
+      expect(screen.queryByText(/voter\.receipt\.anonymous_warning/)).toBeNull()
+    })
+
+    it('an anonymous census shows the code to keep, with its warning', () => {
+      renderWithFlow(<ReviewScreen paused={false} />, testFlow({ anonymous: true, state: held, voteIds: { q1: code } }))
+      expect(screen.getByText(/voter\.receipt\.anonymous_warning/)).toBeInTheDocument()
+      expect(screen.getByText('voter.receipt.card_title')).toBeInTheDocument()
+    })
+
+    // A paused drop that turns final on the retry: no drop is held any more, and the code must stay in view.
+    it('keeps them once the retry is refused for good', () => {
+      const refused = { ...initialVoterState, castError: 'errors.vote_not_votable_question', castFailedAt: 1 }
+      renderWithFlow(<ReviewScreen paused={false} />, testFlow({ state: refused, voteIds: { q1: code } }))
+      expect(screen.getByText('voter.receipt.card_title')).toBeInTheDocument()
+    })
+
+    it('shows nothing before any code landed, or on an open set answered in one form', () => {
+      const cases = [
+        testFlow({ state: held, voteIds: {} }),
+        testFlow({ state: held, form: [1], voteIds: { q1: code } }),
+      ]
+      for (const flow of cases) {
+        const { unmount } = renderWithFlow(<ReviewScreen paused={false} />, flow)
+        expect(screen.queryByText('voter.receipt.card_title')).toBeNull()
+        unmount()
+      }
+    })
+  })
+
   it('arms the cast after a moment, casts once on a tap, stays off while casting or paused, and shows a failure', async () => {
     const flow = testFlow({ state: answered })
     const { unmount } = renderWithFlow(<ReviewScreen paused={false} />, flow)

@@ -86,11 +86,15 @@ const server = {
   votedQuestions: new Set<string>(),
   /** Questions the CSP signed, with the nullifier sign-info reports for them. */
   signed: {} as Record<string, string>,
+  /** The questions of the last signed batch: what the next relay carries, and lands. */
+  batch: [] as string[],
   /** What the membership check answers once the voter has identified: `empty` lists no question. */
   check: 'ok' as 'ok' | 'empty' | 'unauthorized',
   /** The connection drops right after the batch is relayed. */
   dropAfterRelay: false,
   offline: false,
+  /** Questions the check reads as not votable now, with the reason it gives. */
+  notVotable: {} as Record<string, string>,
 }
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
@@ -114,6 +118,8 @@ const fetchStub = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => 
         canVote: true,
         hasVoted: server.voted || server.votedQuestions.has(id),
         hasSigned: server.voted || id in server.signed,
+        votableNow: !(id in server.notVotable),
+        reason: server.notVotable[id],
       })),
     })
   }
@@ -123,6 +129,7 @@ const fetchStub = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => 
   }
   if (pathname === '/processes/p1/sign-batch') {
     const body = JSON.parse(await request.text())
+    server.batch = body.ballots.map((ballot: { upstreamId: string }) => QUESTION_OF[ballot.upstreamId])
     for (const ballot of body.ballots as { upstreamId: string; address: string }[]) {
       try {
         server.signed[QUESTION_OF[ballot.upstreamId]] = voteNullifier(ballot.address, ballot.upstreamId)
@@ -158,16 +165,14 @@ const fetchStub = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => 
       })
     }
     if (server.jobs === 'hold') await new Promise<void>((resolve) => (releaseJob = resolve))
-    server.voted = true
+    // Only the questions the batch carried land: a question the SDK dropped from it is not on chain.
+    for (const id of server.batch) server.votedQuestions.add(id)
     return json(200, {
       jobId: 'job-1',
       type: 'relay_votes',
       status: 'completed',
       result: {
-        votes: [
-          { status: 'completed', voteID: 'vote-1' },
-          { status: 'completed', voteID: 'vote-2' },
-        ],
+        votes: server.batch.map((_id, index) => ({ status: 'completed', voteID: `vote-${index + 1}` })),
       },
     })
   }
@@ -188,9 +193,11 @@ beforeEach(() => {
   server.voted = false
   server.votedQuestions = new Set()
   server.signed = {}
+  server.batch = []
   server.check = 'ok'
   server.dropAfterRelay = false
   server.offline = false
+  server.notVotable = {}
   queryClient = createTestQueryClient()
 })
 afterEach(() => {
@@ -298,6 +305,61 @@ describe('voter page transitions (AC4)', () => {
     await identify()
     pushServer(makeProcess({ status: 'CANCELED' }))
     await onScreen('canceled')
+  })
+
+  it('a question the check reads as not votable for good is left out of the cast, and the receipt says so', async () => {
+    renderPage()
+    await identify()
+    await answerBoth()
+    server.notVotable = { q2: 'zero_weight' }
+    fireEvent.click(screen.getByTestId('voter-cast'))
+    await onScreen('receipt')
+    expect(screen.getByText('errors.vote_dropped_question_not_votable')).toBeInTheDocument()
+    expect(Object.keys(server.signed)).toEqual(['q1'])
+  })
+
+  // A paused question may open again: review holds the voter, and shows the code of the answer that landed.
+  it('a paused question is left out of the cast: review keeps it with the landed code, and the closed screen keeps the code', async () => {
+    renderPage()
+    await identify()
+    await answerBoth()
+    server.notVotable = { q2: 'paused' }
+    fireEvent.click(screen.getByTestId('voter-cast'))
+    expect(await screen.findByText('errors.vote_dropped_question_not_votable')).toBeInTheDocument()
+    expect(current()).toHaveAttribute('data-screen', 'review')
+    expect(within(current()).getByText('voter.receipt.card_title')).toBeInTheDocument()
+    expect(within(current()).getByText('vote-1')).toBeInTheDocument()
+    expect(Object.keys(server.signed)).toEqual(['q1'])
+    // The vote ends while q2 is still held: the closed screen keeps the code that landed.
+    pushServer(makeProcess({ status: 'ENDED' }))
+    await onScreen('closed')
+    expect(within(current()).getByText('vote-1')).toBeInTheDocument()
+  })
+
+  it('a paused question is cast on review once it is votable again, and the receipt has both codes', async () => {
+    renderPage()
+    await identify()
+    await answerBoth()
+    server.notVotable = { q2: 'paused' }
+    fireEvent.click(screen.getByTestId('voter-cast'))
+    await screen.findByText('errors.vote_dropped_question_not_votable')
+    server.notVotable = {}
+    await waitFor(() => expect(screen.getByTestId('voter-cast')).toBeEnabled())
+    fireEvent.click(screen.getByTestId('voter-cast'))
+    await onScreen('receipt')
+    expect(Object.keys(server.signed)).toEqual(['q1', 'q2'])
+    expect(screen.queryByText('errors.vote_dropped_question_not_votable')).toBeNull()
+  })
+
+  it('a question that closed is left out of the cast, and the receipt says so', async () => {
+    renderPage()
+    await identify()
+    await answerBoth()
+    server.notVotable = { q2: 'closed' }
+    fireEvent.click(screen.getByTestId('voter-cast'))
+    await onScreen('receipt')
+    expect(screen.getByText('errors.vote_dropped_question')).toBeInTheDocument()
+    expect(Object.keys(server.signed)).toEqual(['q1'])
   })
 
   it('a confirmed vote goes from sending to the receipt', async () => {

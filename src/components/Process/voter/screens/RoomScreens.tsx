@@ -1,14 +1,14 @@
-import { Alert, Box, Button, Card, Heading, Status } from '@chakra-ui/react'
+import { Box, Button, Card, Heading, Status } from '@chakra-ui/react'
 import type { VotingProcessQuestion } from '@vocdoni/api-types'
 import { useId } from 'react'
-import { Trans, useTranslation } from 'react-i18next'
+import { useTranslation } from 'react-i18next'
 import { QuestionResultBars } from '~components/Process/Dashboard/QuestionResultBars'
 import { AgendaList } from '~components/ui/AgendaList'
 import { SuccessDisc } from '~components/ui/SuccessDisc'
 import { tallyIsPublic } from '~utils/question-tally'
 import { useVoterFlow } from '../flow-context'
 import { formatQuestionNumbers, textOf } from '../format'
-import { ReceiptCard } from '../parts/ReceiptCard'
+import { KeepCodes } from '../parts/KeepCodes'
 import { RoomCastNotice } from '../parts/RoomCastNotice'
 import { ScreenHeading, ScreenHelp, ScreenHint, ScreenKicker, VoterScreenFrame } from '../parts/ScreenParts'
 import { VoterActionBar } from '../parts/VoterActionBar'
@@ -91,20 +91,6 @@ export const RoomOpenScreen = ({ index }: { index: number }) => {
   )
 }
 
-/** The anonymous census's code to keep now: the warning and the receipt card (V4VoterWideMore 12, plan Q9). */
-const KeepCode = () => (
-  <>
-    <Alert.Root status='warning' layout='ballot' mt='5' role='status'>
-      <Alert.Content>
-        <Alert.Description>
-          <Trans i18nKey='voter.receipt.anonymous_warning' components={{ strong: <strong /> }} />
-        </Alert.Description>
-      </Alert.Content>
-    </Alert.Root>
-    <ReceiptCard anonymous />
-  </>
-)
-
 /**
  * Frame 3: the open question is cast: the tick and the title, never the answer (gate-3 F1). An anonymous census shows
  * the code to keep now (plan Q9). `authorised` and `lost` have their own wording; a lost set names its lost questions
@@ -140,7 +126,7 @@ export const RoomVotedScreen = ({
       <VoterScreenFrame kind='roomVoted' privateContent>
         <ScreenHeading focus={moved}>{t('voter.voted.anonymous_title')}</ScreenHeading>
         <ScreenHelp>{t('voter.voted.anonymous_help')}</ScreenHelp>
-        {setKeepCode && <KeepCode />}
+        {setKeepCode && <KeepCodes />}
         <Preparing />
       </VoterScreenFrame>
     )
@@ -164,7 +150,7 @@ export const RoomVotedScreen = ({
           </>
         )}
         <RoomCastNotice kind='lost' several={lost.length > 1} />
-        {setKeepCode && <KeepCode />}
+        {setKeepCode && <KeepCodes />}
         <Preparing />
       </VoterScreenFrame>
     )
@@ -185,7 +171,7 @@ export const RoomVotedScreen = ({
       </ScreenHeading>
       {/* "Emet el vot" found it already voted: the vote here is not the one on record (owner ruling 2026-11-24). */}
       {elsewhere.length > 0 && <ScreenHelp>{elsewhereHelp()}</ScreenHelp>}
-      {keepCode && <KeepCode />}
+      {keepCode && <KeepCodes />}
       <Preparing />
     </VoterScreenFrame>
   )
