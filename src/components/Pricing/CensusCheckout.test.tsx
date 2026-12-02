@@ -323,7 +323,8 @@ describe('CensusCheckout', () => {
           <CensusCheckout processId={otherProcessId} censusSize={1200} dueCents={500} shortfallCents={300} />
         </TestMemoryRouter>
       )
-      await waitFor(() => expect(waits).toHaveLength(2))
+      await waitFor(() => expect(waits[0].signal.aborted).toBe(true))
+      expect(waits).toHaveLength(1)
       await waits[0].recover()
 
       expect(mutateAsync.mock.calls[1][0]).toMatchObject({ processId })
@@ -803,6 +804,12 @@ describe('CensusCheckout', () => {
 
   it('does not say the wallet covers the places when the balance is below the price', () => {
     renderCheckout({ shortfallCents: 0, dueCents: 2000 })
+
+    expect(screen.queryByText(/Your wallet covers it/)).not.toBeInTheDocument()
+  })
+
+  it('does not say the wallet covers the places when the page has no price', () => {
+    renderCheckout({ shortfallCents: 0, dueCents: undefined })
 
     expect(screen.queryByText(/Your wallet covers it/)).not.toBeInTheDocument()
   })

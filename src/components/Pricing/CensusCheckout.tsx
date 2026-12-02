@@ -148,7 +148,10 @@ const stepAfterReturn = (
  * refused with 40178). Inline, not a Dialog: a modal focus trap breaks Stripe's 3D Secure lightbox.
  * The room is only there once the backend has debited it, so success is read from the wallet ledger.
  */
-export const CensusCheckout = ({
+// Keyed by process: a wait, its snapshot and its recovery never carry over to another process
+export const CensusCheckout = (props: CensusCheckoutProps) => <CensusCheckoutView key={props.processId} {...props} />
+
+const CensusCheckoutView = ({
   processId,
   censusSize,
   dueCents,
