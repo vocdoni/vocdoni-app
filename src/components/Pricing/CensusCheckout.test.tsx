@@ -297,7 +297,8 @@ describe('CensusCheckout', () => {
       return rendered
     }
 
-    it('stops at a permanent refusal, and buys again once the guard is released', async () => {
+    it('logs and rethrows a permanent refusal, and buys again once the guard is released', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
       const waits = captureWaits()
       await payCredited()
       mutateAsync.mockRejectedValueOnce(new VocdoniApiError(409, { error: 'conflict' }, 'conflict'))
@@ -305,6 +306,7 @@ describe('CensusCheckout', () => {
       await waitFor(() => expect(waits).toHaveLength(1))
 
       await expect(waits[0].recover()).rejects.toThrow('conflict')
+      expect(warn).toHaveBeenCalledWith('could not buy the places from the wallet', expect.any(VocdoniApiError))
       await expect(waits[0].recover()).resolves.toEqual({ status: 'bought', amountCents: 300, currency: 'eur' })
       expect(mutateAsync).toHaveBeenCalledTimes(3)
     })

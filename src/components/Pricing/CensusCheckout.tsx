@@ -209,8 +209,8 @@ export const CensusCheckout = ({
     } catch (err) {
       // A permanent refusal (see isPermanentFailure) may mean the debit landed: rethrown so the wait stops
       // recovering, while its ledger entry still ends it. Anything else is transient: nothing is claimed here
-      if (isPermanentFailure(err)) throw err
       console.warn('could not buy the places from the wallet', err)
+      if (isPermanentFailure(err)) throw err
       return undefined
     } finally {
       // The guard is released either way, so a transient failure is retried by the next read of the wait
