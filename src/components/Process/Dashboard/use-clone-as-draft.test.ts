@@ -175,6 +175,17 @@ describe('useCloneAsDraft', () => {
       )
     })
 
+    it('keeps the layout choice on every question of a question-by-question source', async () => {
+      mockQuestionByQuestion = true
+      await cloneWith(
+        createMockElection([{ title: 'Option 1' }], { initialStatus: 'PAUSED' } as Partial<VotingProcessResponse>, {
+          metadata: { voterLayout: 'oneByOne' },
+        })
+      )
+
+      expect(clonedRequest().questions[0].metadata).toEqual({ voterLayout: 'oneByOne' })
+    })
+
     it('never adds a mode to an all-at-once source', async () => {
       mockQuestionByQuestion = true
       await cloneWith(createMockElection([{ title: 'Option 1' }]))

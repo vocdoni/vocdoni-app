@@ -50,7 +50,10 @@ export type VoterFlow = {
   skip: (index: number) => void
   /** Question by question: "Vota ara", "Vota la pregunta N": back to the open question's ballot (frame 2). */
   resume: (index: number) => void
-  /** The open set answered in one form (`roomFormSet`): its questions, or null for the classic form. */
+  /**
+   * The open set (`roomFormSet`): its questions, in both layouts. Null when no set is open. The stepped navigation
+   * through it runs only when the vote is one question per screen.
+   */
   form: readonly number[] | null
   /** Question by question: "Emet el vot" casts the open set the question belongs to, all its answers in one call (SDK #118). */
   castQuestion: (index: number) => Promise<void>

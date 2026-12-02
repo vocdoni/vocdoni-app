@@ -25,6 +25,7 @@ import type { ProcessBrand } from '~utils/process-brand'
 import { useNow } from '~utils/use-now'
 import { deriveQuestionState, deriveVoteState, hasEndedBySchedule } from '~utils/vote-state'
 import { voterSeesQuestionResult, voterSeesResults } from '~utils/voter-results'
+import { showsOpenSetTogether } from '~utils/voter-layout'
 import { VoterFlowContext, type VoterFlow } from './flow-context'
 import { VOTER_CLOCK_TOLERANCE_MS, VOTER_POLL_MS, VOTER_STATE_GRACE_MS } from './live'
 import { useOwnedAnswers } from './use-owned-answers'
@@ -233,9 +234,10 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     questions.every((question) => settledQuestion(question.id)) &&
     questions.some((question) => settledQuestion(question.id) && !ineligibleOf(question.id))
 
-  // The room, from the polled process read and the voter's state: the open set decides the frame (`roomNeeded`), not
-  // how the vote was created. `roomNow` is the server's instant on the first frame, so server and browser pick the same
-  // one.
+  // The room, from the polled process read and the voter's state: the open set decides the frame (`roomNeeded`), and a
+  // together vote (started paused with the together layout, `showsOpenSetTogether`) of two or more questions keeps its
+  // room too (`togetherSet`), even with every question open. `roomNow` is the server's instant on the first frame, so
+  // server and browser pick the same one.
   const roomFacts: RoomFacts | null = election
     ? {
         voteState: deriveVoteState(election, roomNow),
@@ -281,7 +283,13 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
   // A whole-vote pause of a vote not created question by question keeps its classic paused screens: the data cannot
   // tell it from a question-by-question vote with nothing opened yet, so only the creation flag does.
   const classicPause = !!election && !isQuestionByQuestion(election) && status === 'PAUSED'
-  const room = roomFacts && roomNeeded(roomFacts.questions) && !classicPause ? roomFacts : null
+  // The vote shows its open set on one screen (`roomSet`): nothing steps through it, the stepped navigation is off.
+  const together = !!election && showsOpenSetTogether(election)
+  // A together vote with every question open is still one set on one screen, not the classic form.
+  // One question stays classic.
+  const togetherSet =
+    together && !!roomFacts && roomFacts.questions.filter((question) => question.state !== 'canceled').length > 1
+  const room = roomFacts && (roomNeeded(roomFacts.questions) || togetherSet) && !classicPause ? roomFacts : null
 
   // The open set's key: a parked frame belongs to the set it was left on, so a changed set forgets it.
   const openKey = room ? roomGroupKey(room.questions) || null : null
@@ -301,12 +309,14 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
   // Kept by its key: `room` is rebuilt on every render, and the navigation callbacks below depend on the set.
   const formKey = room ? (roomFormSet(room.questions, room.voteState) ?? []).join(',') : ''
   const form = useMemo(() => (formKey ? formKey.split(',').map(Number) : null), [formKey])
-  const inForm = useCallback((index: number) => !form || form.includes(index), [form])
+  const steppedForm = together ? null : form
+  const inForm = useCallback((index: number) => !steppedForm || steppedForm.includes(index), [steppedForm])
 
   const facts: VoterFacts = {
     loaded: !!election,
     status,
     room,
+    openSetTogether: together,
     byQuestion: !!election && isQuestionByQuestion(election),
     // `hydrating ||`: the first client render repeats the server's HTML, which read the server's own clock.
     endedBySchedule: (hydrating || clockTrusted) && (endPassed || (!!election && hasEndedBySchedule(election, now))),
@@ -375,7 +385,14 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
 
   // The heading of a new screen takes the focus, but not on the first paint.
   // The question's index is part of the key: a question that opens moves the focus to its title (auto-navigation).
-  const screenKey = 'index' in screen ? `${screen.kind}:${screen.index}` : screen.kind
+  // An open set's key is its questions: a question that joins the set remounts the screen, and the focus goes to
+  // the set's heading at the top. A cast set keys the same way, so closing one of its questions remounts it too.
+  const screenKey =
+    screen.kind === 'roomSet' || (screen.kind === 'roomVoted' && screen.set)
+      ? `${screen.kind}:${screen.set.join(',')}`
+      : 'index' in screen
+        ? `${screen.kind}:${screen.index}`
+        : screen.kind
   const [firstScreen] = useState(screenKey)
   const movedRef = useRef(false)
   if (screenKey !== firstScreen) movedRef.current = true
@@ -513,7 +530,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
             dispatch(
               earlier
                 ? { type: 'questionCastSucceeded' }
-                : { type: 'castFoundVoted', questionId: questions[askedSet[0]].id }
+                : { type: 'castFoundVoted', questionIds: askedSet.map((member) => questions[member].id) }
             )
           }
         } else {
@@ -592,7 +609,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     back: (index) => {
       const previous = openQuestionBefore(index)
       // Nothing before it in the form (its first question, or the ones before it are locked): the room, where the set waits.
-      if (previous === -1 && form) return park(index)
+      if (previous === -1 && steppedForm) return park(index)
       go(previous === -1 ? WELCOME : { name: 'question', index: previous })
     },
     goTo: (index) => go({ name: 'question', index }),

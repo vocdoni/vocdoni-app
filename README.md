@@ -120,7 +120,9 @@ there, here's a list of variables you can use:
   creation wizard. Unset or any other value leaves the option available. Read at runtime.
 - `QUESTION_BY_QUESTION` set it to `false` (or `0`) to hide the "Open the questions yourself" switch from the process
   wizard, which starts a vote with its questions paused. Unset or any other value offers it. It only hides the
-  switch: votes that started paused are managed either way. Read at runtime.
+  switch: votes that started paused are managed either way. While the questions start paused, the wizard also shows a
+  "Question by question" switch that decides whether questions opened together are answered one per screen or all on
+  one screen. Read at runtime.
 - `CERT_GATEWAY_URL` the base https origin of the certificate gateway, port included (for example
   `https://cert.vocdoni.io:15140`). When unset, the "digital certificate" voter sign-in option is hidden.
   Each sign-in attempt goes to a fresh random subdomain of it, on the same port (for example

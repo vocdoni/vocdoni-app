@@ -111,6 +111,10 @@ export const formatVoteReturnDay = (
   }).format(date)
 }
 
+/** Question numbers as a list in the language: "2", "2 and 3", "2, 3 and 4". */
+export const formatQuestionNumbers = (numbers: readonly number[], language: string): string =>
+  new Intl.ListFormat(language, { type: 'conjunction' }).format(numbers.map(String))
+
 /** "20:00", or "20:00 CET" with the zone (the opening time always carries it: spec D4 "upcoming", audit F18). */
 export const formatVoteTime = (
   date: Date,

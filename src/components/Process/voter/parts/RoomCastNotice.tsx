@@ -23,12 +23,11 @@ const RoomCheckVote = () => {
 }
 
 /**
- * A cast of a question-by-question vote that did not land, said as an error (owner ruling 2026-11-24). `lost`: signed
- * and not on the ledger, with nothing this device can re-send. `unknown`: sent, and the answer was lost, so it may have
- * landed: a warning, with the way to check. `late`: the relay refused because the question closed between the voter
- * pressing the button and the relay receiving it. Announced, as the all-at-once flow's failed cast is.
+ * A cast of a question-by-question vote that did not land, said as an error. `lost`: signed, not on the ledger, nothing
+ * to re-send. `unknown`: may have landed, a warning with the way to check. `late`: the question closed before the relay
+ * received it. `several`: more than one question was lost.
  */
-export const RoomCastNotice = ({ kind }: { kind: 'lost' | 'unknown' | 'late' }) => {
+export const RoomCastNotice = ({ kind, several = false }: { kind: 'lost' | 'unknown' | 'late'; several?: boolean }) => {
   const { t } = useTranslation()
   if (kind === 'late') {
     return (
@@ -41,12 +40,18 @@ export const RoomCastNotice = ({ kind }: { kind: 'lost' | 'unknown' | 'late' }) 
     )
   }
   const lost = kind === 'lost'
+  const title = lost
+    ? t(several ? 'voter.room.lost_title_several' : 'voter.room.lost_title')
+    : t('voter.room.unconfirmed_title')
+  const help = lost
+    ? t(several ? 'voter.room.lost_help_several' : 'voter.room.lost_help')
+    : t('voter.room.unconfirmed_help')
   return (
     <>
       <Alert.Root status={lost ? 'error' : 'warning'} layout='ballot' mt='6' role='alert'>
         <Alert.Content>
-          <Alert.Title>{lost ? t('voter.room.lost_title') : t('voter.room.unconfirmed_title')}</Alert.Title>
-          <Alert.Description>{lost ? t('voter.room.lost_help') : t('voter.room.unconfirmed_help')}</Alert.Description>
+          <Alert.Title>{title}</Alert.Title>
+          <Alert.Description>{help}</Alert.Description>
         </Alert.Content>
       </Alert.Root>
       {!lost && <RoomCheckVote />}

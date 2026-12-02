@@ -1376,6 +1376,10 @@
       "scroll_to_load": "Scorri per caricare altro..."
     },
     "new_option": "Aggiungi una nuova opzione",
+    "one_by_one": {
+      "hint": "Quando apri più domande insieme, i votanti rispondono una per schermata. Disattiva l'opzione per mostrarle tutte su un'unica schermata.",
+      "label": "Domanda per domanda"
+    },
     "option": {
       "description_placeholder": "Descrizione (opzionale)",
       "placeholder": "Opzione {{number}}",
@@ -1932,13 +1936,15 @@
       "question": "Domanda {{current}} di {{total}}",
       "review": "Riepilogo",
       "room_lost": "Domanda {{current}} di {{total}}, errore: il tuo voto non è stato registrato",
+      "room_lost_set": "Domande {{numbers}} di {{total}}, errore: alcuni dei tuoi voti non sono stati registrati",
       "room_none_one": "Nessuna domanda aperta. {{count}} di {{total}} chiusa",
       "room_none_many": "Nessuna domanda aperta. {{count}} di {{total}} chiuse",
       "room_none_other": "Nessuna domanda aperta. {{count}} di {{total}} chiuse",
       "room_not_started": "Non si è ancora aperta nessuna domanda",
       "room_open": "Domanda {{current}} di {{total}}, aperta ora",
       "room_skipped": "Domanda {{current}} di {{total}}, aperta. Non l'hai votata.",
-      "room_voted": "Domanda {{current}} di {{total}}, hai già votato"
+      "room_voted": "Domanda {{current}} di {{total}}, hai già votato",
+      "room_voted_set": "Domande {{numbers}} di {{total}}, hai già votato"
     },
     "question": {
       "approval_over": "Scegline al massimo {{max}}. Deseleziona le altre per continuare.",
@@ -2060,7 +2066,12 @@
       "late_title": "Il tuo voto è arrivato troppo tardi",
       "live": "In diretta. Si aggiorna da sola.",
       "lost_help": "Il tuo voto è stato autorizzato, ma non è arrivato nel registro e questo dispositivo non può inviarlo di nuovo. Contatta l’organizzazione.",
+      "lost_help_several": "I tuoi voti sono stati autorizzati, ma non sono arrivati nel registro e questo dispositivo non può inviarli di nuovo. Contatta l’organizzazione.",
       "lost_title": "Si è verificato un errore durante l’invio del tuo voto",
+      "lost_title_set_one": "Il tuo voto sulla domanda {{numbers}} non è stato registrato",
+      "lost_title_set_many": "I tuoi voti sulle domande {{numbers}} non sono stati registrati",
+      "lost_title_set_other": "I tuoi voti sulle domande {{numbers}} non sono stati registrati",
+      "lost_title_several": "Si è verificato un errore durante l’invio dei tuoi voti",
       "missed_help": "Non l'hai votata.",
       "missed_title": "La domanda {{number}} si è chiusa",
       "next": "La prossima",
@@ -2074,6 +2085,8 @@
       "open_label_set": "Domande aperte ora",
       "open_title": "C'è una domanda aperta",
       "open_title_set": "Ci sono domande aperte",
+      "paused_label": "Domanda {{number}}, in pausa",
+      "paused_title_set": "Queste domande sono in pausa",
       "preparing": "La domanda successiva è in preparazione. Comparirà qui da sola quando si aprirà.",
       "questions": "Le domande",
       "result_title": "Risultato",
@@ -2105,7 +2118,12 @@
       "vote_question": "Vota la domanda {{number}}",
       "vote_question_set": "Vota queste domande",
       "voted_elsewhere": "Avevi già votato questa domanda da un altro dispositivo.",
+      "voted_elsewhere_set": "Avevi già votato queste domande da un altro dispositivo.",
+      "voted_elsewhere_some_one": "Avevi già votato la domanda {{numbers}} da un altro dispositivo.",
+      "voted_elsewhere_some_many": "Avevi già votato le domande {{numbers}} da un altro dispositivo.",
+      "voted_elsewhere_some_other": "Avevi già votato le domande {{numbers}} da un altro dispositivo.",
       "voted_title": "Voto espresso sulla domanda {{number}}",
+      "voted_title_set": "Voti espressi su queste domande",
       "will_vote": "Voterai: <answer>{{answer}}</answer>"
     },
     "sending": {
@@ -2300,7 +2318,8 @@
       },
       "mode": {
         "all": "Tutte insieme, in un’unica scheda",
-        "by_question": "Domanda per domanda, man mano che si aprono"
+        "by_question": "Domanda per domanda, man mano che si aprono",
+        "by_question_together": "Man mano che si aprono, tutte insieme in un’unica schermata"
       },
       "options_label": "Opzioni della domanda {{number}}",
       "points_one": "{{count, number}} punto",

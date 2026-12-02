@@ -4,6 +4,7 @@ import {
   formatVoteDay,
   formatVoteReturnDay,
   formatVoteTime,
+  formatQuestionNumbers,
   maskContact,
   resultKind,
   resultsFinal,
@@ -49,6 +50,17 @@ describe('maskContact', () => {
     expect(maskContact('+34 600 123 678')).toBe('•••678')
     expect(maskContact('12')).toBe('•••')
     expect(maskContact(undefined)).toBe('•••')
+  })
+})
+
+describe('formatQuestionNumbers', () => {
+  it('joins one, two or three question numbers as a list in the language', () => {
+    expect(formatQuestionNumbers([2], 'en')).toBe('2')
+    expect(formatQuestionNumbers([2, 3], 'en')).toBe('2 and 3')
+    expect(formatQuestionNumbers([2, 3, 4], 'en')).toBe('2, 3, and 4')
+    expect(formatQuestionNumbers([2], 'ca')).toBe('2')
+    expect(formatQuestionNumbers([2, 3], 'ca')).toBe('2 i 3')
+    expect(formatQuestionNumbers([2, 3, 4], 'ca')).toBe('2, 3 i 4')
   })
 })
 

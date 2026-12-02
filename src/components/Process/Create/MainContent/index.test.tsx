@@ -64,6 +64,7 @@ describe('Questions', () => {
 
   describe('start paused', () => {
     const label = /Open the questions yourself/
+    const oneByOneLabel = /Question by question/
 
     it('lets the organizer open the questions themselves when the flag is on', async () => {
       const user = userEvent.setup()
@@ -76,6 +77,26 @@ describe('Questions', () => {
       await user.click(screen.getByRole('checkbox', { name: label }))
 
       expect(screen.getByRole('checkbox', { name: label })).toBeChecked()
+    })
+
+    it('shows the question by question switch only once the questions start paused', async () => {
+      const user = userEvent.setup()
+      render(<QuestionsHarness questionCount={1} />, { appEnv: { QUESTION_BY_QUESTION: true } })
+
+      expect(screen.queryByRole('checkbox', { name: oneByOneLabel })).not.toBeInTheDocument()
+
+      await user.click(screen.getByRole('checkbox', { name: label }))
+
+      expect(screen.getByRole('checkbox', { name: oneByOneLabel })).not.toBeChecked()
+    })
+
+    it('toggles the one by one choice of a paused vote', async () => {
+      const user = userEvent.setup()
+      render(<QuestionsHarness questionCount={1} startPaused />, { appEnv: { QUESTION_BY_QUESTION: true } })
+
+      await user.click(screen.getByRole('checkbox', { name: oneByOneLabel }))
+
+      expect(screen.getByRole('checkbox', { name: oneByOneLabel })).toBeChecked()
     })
 
     it('hides the switch when the flag is off', () => {

@@ -1376,6 +1376,10 @@
       "scroll_to_load": "Role para carregar mais..."
     },
     "new_option": "Adicionar uma nova opção",
+    "one_by_one": {
+      "hint": "Quando você abre várias perguntas de uma vez, os eleitores respondem uma por tela. Desative para mostrar todas em uma só tela.",
+      "label": "Pergunta a pergunta"
+    },
     "option": {
       "description_placeholder": "Descrição (opcional)",
       "placeholder": "Opção {{number}}",
@@ -1932,13 +1936,15 @@
       "question": "Pergunta {{current}} de {{total}}",
       "review": "Revisão",
       "room_lost": "Pergunta {{current}} de {{total}}, erro: seu voto não foi registrado",
+      "room_lost_set": "Perguntas {{numbers}} de {{total}}, erro: alguns dos seus votos não foram registrados",
       "room_none_one": "Nenhuma pergunta aberta. {{count}} de {{total}} fechada",
       "room_none_many": "Nenhuma pergunta aberta. {{count}} de {{total}} fechadas",
       "room_none_other": "Nenhuma pergunta aberta. {{count}} de {{total}} fechadas",
       "room_not_started": "Nenhuma pergunta foi aberta ainda",
       "room_open": "Pergunta {{current}} de {{total}}, aberta agora",
       "room_skipped": "Pergunta {{current}} de {{total}}, aberta. Você não votou nela.",
-      "room_voted": "Pergunta {{current}} de {{total}}, você já votou"
+      "room_voted": "Pergunta {{current}} de {{total}}, você já votou",
+      "room_voted_set": "Perguntas {{numbers}} de {{total}}, você já votou"
     },
     "question": {
       "approval_over": "Escolha no máximo {{max}}. Desmarque as excedentes para continuar.",
@@ -2060,7 +2066,12 @@
       "late_title": "Seu voto chegou tarde demais",
       "live": "Ao vivo. Atualiza sozinha.",
       "lost_help": "Seu voto foi autorizado, mas não chegou ao registro e este dispositivo não pode enviá-lo de novo. Entre em contato com a organização.",
+      "lost_help_several": "Seus votos foram autorizados, mas não chegaram ao registro e este dispositivo não pode enviá-los de novo. Entre em contato com a organização.",
       "lost_title": "Houve um erro ao enviar seu voto",
+      "lost_title_set_one": "Seu voto na pergunta {{numbers}} não foi registrado",
+      "lost_title_set_many": "Seus votos nas perguntas {{numbers}} não foram registrados",
+      "lost_title_set_other": "Seus votos nas perguntas {{numbers}} não foram registrados",
+      "lost_title_several": "Ocorreu um erro ao enviar seus votos",
       "missed_help": "Você não votou nela.",
       "missed_title": "A pergunta {{number}} foi fechada",
       "next": "A próxima",
@@ -2074,6 +2085,8 @@
       "open_label_set": "Perguntas abertas agora",
       "open_title": "Há uma pergunta aberta",
       "open_title_set": "Há perguntas abertas",
+      "paused_label": "Pergunta {{number}}, pausada",
+      "paused_title_set": "Estas perguntas estão pausadas",
       "preparing": "A próxima pergunta está sendo preparada. Ela vai aparecer aqui sozinha quando abrir.",
       "questions": "As perguntas",
       "result_title": "Resultado",
@@ -2105,7 +2118,12 @@
       "vote_question": "Vote na pergunta {{number}}",
       "vote_question_set": "Vote nestas perguntas",
       "voted_elsewhere": "Você já tinha votado nesta pergunta de outro dispositivo.",
+      "voted_elsewhere_set": "Você já tinha votado nestas perguntas de outro dispositivo.",
+      "voted_elsewhere_some_one": "Você já tinha votado na pergunta {{numbers}} de outro dispositivo.",
+      "voted_elsewhere_some_many": "Você já tinha votado nas perguntas {{numbers}} de outro dispositivo.",
+      "voted_elsewhere_some_other": "Você já tinha votado nas perguntas {{numbers}} de outro dispositivo.",
       "voted_title": "Voto registrado na pergunta {{number}}",
+      "voted_title_set": "Votos registrados nestas perguntas",
       "will_vote": "Você vai votar: <answer>{{answer}}</answer>"
     },
     "sending": {
@@ -2300,7 +2318,8 @@
       },
       "mode": {
         "all": "Todas de uma vez, em uma única cédula",
-        "by_question": "Pergunta a pergunta, à medida que são abertas"
+        "by_question": "Pergunta a pergunta, à medida que são abertas",
+        "by_question_together": "À medida que são abertas, todas juntas em uma única tela"
       },
       "options_label": "Opções da pergunta {{number}}",
       "points_one": "{{count, number}} ponto",

@@ -131,6 +131,7 @@ describe('useFormToVotingProcessRequest', () => {
       description: 'Test Description',
       autoStart: true,
       startPaused: false,
+      oneByOne: false,
       showVoterResults: false,
       startDate: '',
       startTime: '',

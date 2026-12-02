@@ -148,6 +148,132 @@ describe('frame 3: vote cast', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('voter.room.lost_help')
   })
 
+  it('a together set cast at once: the set wording names it, with no number', () => {
+    const all = testRoom([
+      ['open', 'recorded'],
+      ['open', 'recorded'],
+      ['open', 'recorded'],
+    ])
+    renderWithFlow(
+      <RoomVotedScreen index={0} record='recorded' set={[0, 1, 2]} />,
+      flowIn({ kind: 'roomVoted', index: 0, record: 'recorded', set: [0, 1, 2] }, all)
+    )
+    expect(document.querySelector('[data-part="success-disc"]')).not.toBeNull()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('voter.room.voted_title_set')
+    expect(screen.queryByText('voter.room.voted_title')).toBeNull()
+  })
+
+  it('a together set with a lost vote: the set wording and the error notice, no tick', () => {
+    renderWithFlow(
+      <RoomVotedScreen index={0} record='lost' set={[0, 1]} />,
+      flowIn(
+        { kind: 'roomVoted', index: 0, record: 'lost', set: [0, 1] },
+        testRoom([
+          ['open', 'lost'],
+          ['open', 'recorded'],
+        ])
+      )
+    )
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('voter.room.lost_title_set')
+    expect(document.querySelector('[data-part="success-disc"]')).toBeNull()
+    expect(screen.getByRole('alert')).toHaveTextContent('voter.room.lost_title')
+  })
+
+  it('a together set where every vote was lost: the plural notice names both questions', () => {
+    renderWithFlow(
+      <RoomVotedScreen index={0} record='lost' set={[0, 1]} />,
+      flowIn(
+        { kind: 'roomVoted', index: 0, record: 'lost', set: [0, 1] },
+        testRoom([
+          ['open', 'lost'],
+          ['open', 'lost'],
+        ])
+      )
+    )
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('voter.room.lost_title_set')
+    expect(screen.getByRole('alert')).toHaveTextContent('voter.room.lost_title_several')
+    expect(screen.getByRole('alert')).toHaveTextContent('voter.room.lost_help_several')
+    expect(screen.queryByText('voter.room.lost_title')).toBeNull()
+  })
+
+  it('a together set voted elsewhere on only one question: the wording names that question alone', () => {
+    renderWithFlow(
+      <RoomVotedScreen index={0} record='recorded' set={[0, 1]} />,
+      flowIn(
+        { kind: 'roomVoted', index: 0, record: 'recorded', set: [0, 1] },
+        testRoom([
+          ['open', 'recorded'],
+          ['open', 'recorded'],
+        ]),
+        { state: { ...initialVoterState, votedElsewhere: ['q2'] } }
+      )
+    )
+    expect(screen.getByText('voter.room.voted_elsewhere_some')).toBeInTheDocument()
+    expect(screen.queryByText('voter.room.voted_elsewhere_set')).toBeNull()
+  })
+
+  it('a together set voted elsewhere on every question: the set wording', () => {
+    renderWithFlow(
+      <RoomVotedScreen index={0} record='recorded' set={[0, 1]} />,
+      flowIn(
+        { kind: 'roomVoted', index: 0, record: 'recorded', set: [0, 1] },
+        testRoom([
+          ['open', 'recorded'],
+          ['open', 'recorded'],
+        ]),
+        { state: { ...initialVoterState, votedElsewhere: ['q1', 'q2'] } }
+      )
+    )
+    expect(screen.getByText('voter.room.voted_elsewhere_set')).toBeInTheDocument()
+    expect(screen.queryByText('voter.room.voted_elsewhere_some')).toBeNull()
+  })
+
+  it('a single question voted elsewhere: the one-question wording', () => {
+    renderWithFlow(
+      <RoomVotedScreen index={1} record='recorded' />,
+      flowIn({ kind: 'roomVoted', index: 1, record: 'recorded' }, OPEN, {
+        state: { ...initialVoterState, votedElsewhere: ['q2'] },
+      })
+    )
+    expect(screen.getByText('voter.room.voted_elsewhere')).toBeInTheDocument()
+  })
+
+  it('a together set with a recorded and a lost vote on an anonymous census: the lost notice and the code to keep', () => {
+    renderWithFlow(
+      <RoomVotedScreen index={0} record='lost' set={[0, 1]} />,
+      flowIn(
+        { kind: 'roomVoted', index: 0, record: 'lost', set: [0, 1] },
+        testRoom([
+          ['open', 'recorded'],
+          ['open', 'lost'],
+        ]),
+        { anonymous: true, voteIds: { q1: 'c81e'.padEnd(64, '0') } }
+      )
+    )
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('voter.room.lost_title_set')
+    expect(screen.getByRole('alert')).toHaveTextContent('voter.room.lost_title')
+    expect(screen.getByText(/voter\.receipt\.anonymous_warning/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /voter\.receipt\.copy/ })).toBeInTheDocument()
+    expect(document.querySelector('[data-part="success-disc"]')).toBeNull()
+  })
+
+  it('a together set recorded and authorised: no tick, the authorised wording', () => {
+    renderWithFlow(
+      <RoomVotedScreen index={0} record='authorised' set={[0, 1]} />,
+      flowIn(
+        { kind: 'roomVoted', index: 0, record: 'authorised', set: [0, 1] },
+        testRoom([
+          ['open', 'recorded'],
+          ['open', 'authorised'],
+        ]),
+        { anonymous: true, voteIds: { q1: 'c81e'.padEnd(64, '0') } }
+      )
+    )
+    expect(document.querySelector('[data-part="success-disc"]')).toBeNull()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('voter.voted.anonymous_title')
+    expect(screen.queryByText('voter.room.voted_title_set')).toBeNull()
+  })
+
   it('anonymous census: the code to keep now, with copy and download (board V4VoterWideMore 12 in this mode)', () => {
     renderWithFlow(
       <RoomVotedScreen index={1} record='recorded' />,

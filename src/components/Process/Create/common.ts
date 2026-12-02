@@ -66,6 +66,11 @@ export type Process = {
   draft?: boolean
   /** The questions start paused and the organizer opens them from the vote's page (`initialStatus: 'PAUSED'`). */
   startPaused: boolean
+  /**
+   * Only with startPaused: voters step through questions opened together one per screen (metadata.voterLayout);
+   * off shows them on one screen.
+   */
+  oneByOne: boolean
   /** Voters see the results on the voting page, whether or not the questions start paused (`metadata.voterResults`). */
   showVoterResults: boolean
 }
@@ -97,5 +102,6 @@ export const defaultProcessValues: Process = {
   censusType: CensusTypes.CSP,
   streamUri: '',
   startPaused: false,
+  oneByOne: false,
   showVoterResults: false,
 }

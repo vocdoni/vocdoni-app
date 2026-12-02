@@ -12,6 +12,10 @@ export type CreateVotingProcessRequestWithMode = CreateVotingProcessRequest & { 
 /** A process read with the untyped fields this app relies on: the mode and the legacy projection flag. */
 export type VotingProcessWithMode = VotingProcessResponse & { initialStatus?: InitialStatus; legacy?: boolean }
 
+/**
+ * The vote started paused: the organizer opens its questions by hand. The voter's layout is a separate choice, see
+ * `~utils/voter-layout`.
+ */
 export const isQuestionByQuestion = (process: VotingProcessResponse | null | undefined): boolean =>
   (process as VotingProcessWithMode | null | undefined)?.initialStatus === 'PAUSED'
 

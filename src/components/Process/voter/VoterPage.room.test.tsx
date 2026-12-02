@@ -50,8 +50,9 @@ const single = (n: number, status: Status, voteCount = 0, secret = false) => ({
   metadata: {},
   results: { voteCount, maxVoters: 10, finalResults: status === 'RESULTS', results: [] },
 })
-// A question-by-question vote (created PAUSED); three questions in these statuses.
-const qbqProcess = (statuses: Status[], voteCounts: number[] = statuses.map(() => 0)) =>
+// A question-by-question vote (created PAUSED); three questions in these statuses. `layout`: the creator's choice on
+// every question (`voterLayout`), unset for a vote that predates it.
+const qbqProcess = (statuses: Status[], voteCounts: number[] = statuses.map(() => 0), layout?: 'together') =>
   ({
     id: 'p1',
     orgAddress: 'abc',
@@ -66,6 +67,7 @@ const qbqProcess = (statuses: Status[], voteCounts: number[] = statuses.map(() =
     census: { authFields: ['memberNumber'], twoFaFields: [], weighted: false, anonymous: false },
     questions: statuses.map((status, index) => ({
       ...single(index + 1, status, voteCounts[index]),
+      metadata: layout ? { voterLayout: layout } : {},
       endedAt:
         status === 'RESULTS' || status === 'ENDED' ? new Date(NOW - (10 - index) * 60_000).toISOString() : undefined,
     })),
@@ -279,6 +281,21 @@ describe('question by question on the real SDK (boards V4VoterWideLive)', () => 
       fireEvent.click(screen.getByTestId('voter-cast'))
       await onScreen('roomMissed')
       expect(server.voted.size).toBe(0)
+    })
+
+    it('an open set of two is one screen: both questions, one cast of both answers', async () => {
+      server.process = qbqProcess(['RESULTS', 'ONGOING', 'ONGOING'], [4, 0, 0], 'together')
+      renderPage(server.process)
+      await identify('roomSet')
+      expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument()
+      const [first, second] = within(current()).getAllByDisplayValue('0')
+      fireEvent.click(first)
+      expect(screen.getByTestId('voter-cast')).toHaveAttribute('aria-disabled', 'true')
+      fireEvent.click(second)
+      await waitFor(() => expect(screen.getByTestId('voter-cast')).not.toHaveAttribute('aria-disabled'))
+      fireEvent.click(screen.getByTestId('voter-cast'))
+      await onScreen('roomVoted')
+      expect(server.batches).toEqual([['q2', 'q3']])
     })
   })
 })

@@ -17,6 +17,7 @@ import { QuestionScreen } from './screens/QuestionScreen'
 import { ReceiptScreen } from './screens/ReceiptScreen'
 import { ResultsScreen } from './screens/ResultsScreen'
 import { RoomQuestionScreen } from './screens/RoomQuestionScreen'
+import { RoomSetScreen } from './screens/RoomSetScreen'
 import {
   RoomClosedVotedScreen,
   RoomMissedScreen,
@@ -56,6 +57,7 @@ const COLUMN: Partial<Record<VoterScreenKind, VoterShellColumn>> = {
   roomNotStarted: 'rail',
   roomOpen: 'rail',
   roomQuestion: 'rail',
+  roomSet: 'rail',
   roomVoted: 'rail',
   roomSkipped: 'rail',
   roomMissed: 'rail',
@@ -111,8 +113,17 @@ const Screen = ({ screen }: { screen: VoterScreen }) => {
       return <RoomOpenScreen key={screen.index} index={screen.index} />
     case 'roomQuestion':
       return <RoomQuestionScreen key={screen.index} index={screen.index} paused={screen.paused} />
+    case 'roomSet':
+      return <RoomSetScreen key={screen.set.join(',')} set={screen.set} paused={screen.paused} />
     case 'roomVoted':
-      return <RoomVotedScreen key={screen.index} index={screen.index} record={screen.record} />
+      return (
+        <RoomVotedScreen
+          key={screen.set?.join(',') ?? screen.index}
+          index={screen.index}
+          record={screen.record}
+          set={screen.set}
+        />
+      )
     case 'roomSkipped':
       return <RoomSkippedScreen key={screen.index} index={screen.index} />
     case 'roomMissed':

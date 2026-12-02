@@ -1345,6 +1345,10 @@
       "scroll_to_load": "Gehiago kargatzeko korritu..."
     },
     "new_option": "Gehitu aukera berria",
+    "one_by_one": {
+      "hint": "Hainbat galdera batera irekitzen dituzunean, botogileek pantaila bakoitzean galdera bat erantzuten dute. Itzali galdera guztiak pantaila bakarrean erakusteko.",
+      "label": "Galderaz galdera"
+    },
     "option": {
       "description_placeholder": "Deskribapena (aukerakoa)",
       "placeholder": "{{number}}. aukera",
@@ -1893,12 +1897,14 @@
       "question": "Galdera: {{current}}/{{total}}",
       "review": "Berrikuspena",
       "room_lost": "Galdera: {{current}}/{{total}}, errorea: zure botoa ez da erregistratu",
+      "room_lost_set": "Galderak: {{numbers}} (guztira {{total}}), errorea: zure botoetako batzuk ez dira erregistratu",
       "room_none_one": "Ez dago galderarik irekita. {{count}}/{{total}} itxita",
       "room_none_other": "Ez dago galderarik irekita. {{count}}/{{total}} itxita",
       "room_not_started": "Oraindik ez da galderarik ireki",
       "room_open": "Galdera: {{current}}/{{total}}, orain irekita",
       "room_skipped": "Galdera: {{current}}/{{total}}, irekita. Ez duzu bozkatu.",
-      "room_voted": "Galdera: {{current}}/{{total}}, bozkatu duzu"
+      "room_voted": "Galdera: {{current}}/{{total}}, bozkatu duzu",
+      "room_voted_set": "Galderak: {{numbers}} (guztira {{total}}), bozkatu dituzu"
     },
     "question": {
       "approval_over": "Gehienez {{max}} aukeratu. Kendu gainerakoak jarraitzeko.",
@@ -2005,7 +2011,11 @@
       "late_title": "Zure botoa berandu iritsi da",
       "live": "Zuzenean. Bere kabuz eguneratzen da.",
       "lost_help": "Zure botoa baimendu zen, baina ez da erregistrora iritsi eta gailu honek ezin du berriro bidali. Jarri harremanetan erakundearekin.",
+      "lost_help_several": "Zure botoak baimendu ziren, baina ez dira erregistrora iritsi eta gailu honek ezin ditu berriro bidali. Jarri harremanetan erakundearekin.",
       "lost_title": "Errore bat gertatu da zure botoa bidaltzean",
+      "lost_title_set_one": "{{numbers}}. galderaren gaineko zure botoa ez da erregistratu",
+      "lost_title_set_other": "{{numbers}} galderen gaineko zure botoak ez dira erregistratu",
+      "lost_title_several": "Errore bat gertatu da zure botoak bidaltzean",
       "missed_help": "Ez duzu bozkatu.",
       "missed_title": "{{number}}. galdera itxi da",
       "next": "Hurrengoa",
@@ -2019,6 +2029,8 @@
       "open_label_set": "Orain irekita dauden galderak",
       "open_title": "Galdera bat irekita dago",
       "open_title_set": "Galderak irekita daude",
+      "paused_label": "{{number}}. galdera, pausatuta",
+      "paused_title_set": "Galdera hauek pausatuta daude",
       "preparing": "Hurrengo galdera prestatzen ari da. Hemen agertuko da bere kabuz, irekitzen denean.",
       "questions": "Galderak",
       "result_title": "Emaitza",
@@ -2050,7 +2062,11 @@
       "vote_question": "Bozkatu {{number}}. galderan",
       "vote_question_set": "Bozkatu galdera hauetan",
       "voted_elsewhere": "Galdera honetan beste gailu batetik bozkatu zenuen jada.",
+      "voted_elsewhere_set": "Galdera hauetan beste gailu batetik bozkatu zenuen jada.",
+      "voted_elsewhere_some_one": "{{numbers}}. galderan beste gailu batetik bozkatu zenuen jada.",
+      "voted_elsewhere_some_other": "{{numbers}} galderetan beste gailu batetik bozkatu zenuen jada.",
       "voted_title": "Botoa eman da {{number}}. galderan",
+      "voted_title_set": "Botoak eman dira galdera hauetan",
       "will_vote": "Hau bozkatuko duzu: <answer>{{answer}}</answer>"
     },
     "sending": {
@@ -2234,7 +2250,8 @@
       },
       "mode": {
         "all": "Denak batera, boto-txartel bakarrean",
-        "by_question": "Galderaz galdera, irekitzen diren heinean"
+        "by_question": "Galderaz galdera, irekitzen diren heinean",
+        "by_question_together": "Irekitzen diren heinean, denak batera pantaila bakarrean"
       },
       "options_label": "{{number}}. galderaren aukerak",
       "points_one": "{{count, number}} puntu",

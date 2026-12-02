@@ -56,6 +56,7 @@ import { isQuoteOnly, useProcessPrice } from '~queries/process-price'
 import { useWalletAccess } from '~queries/wallet'
 import { Routes } from '~routes'
 import { AnalyticsEvents } from '~utils/analytics'
+import { voterLayoutMetadata } from '~utils/voter-layout'
 import { voterResultsMetadata } from '~utils/voter-results'
 import { LiveStreamingInput } from './LiveStreamingInput'
 import { getStoredDraftId, useStoredDraftId } from './draft-storage'
@@ -595,7 +596,11 @@ export const useFormToVotingProcessRequest = () => {
             choices: question.options.map((q, i) => ({ value: i, description: q.description, image: q.image })),
           }
         : {}
-      const metadata: Record<string, unknown> = { ...extended, ...voterResultsMetadata(showVoterResults) }
+      const metadata: Record<string, unknown> = {
+        ...extended,
+        ...voterResultsMetadata(showVoterResults),
+        ...(form.startPaused ? voterLayoutMetadata(!!form.oneByOne) : {}),
+      }
 
       if (question.type === SelectorTypes.Multiple) {
         const maxChoices =

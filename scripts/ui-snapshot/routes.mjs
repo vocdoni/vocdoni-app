@@ -37,6 +37,7 @@ import {
   V_QBQ_READY,
   V_QBQ_RESULTS,
   V_QBQ_RESULTS_MISSED,
+  V_QBQ_TOGETHER,
   V_QBQ_UPCOMING,
   V_QBQ_WEIGHTED,
   V_PAUSED,
@@ -117,6 +118,10 @@ const QBQ_ARMED = [['wait', onScreen('roomQuestion', '[data-testid="voter-cast"]
 const QBQ_BACK = [['css', onScreen('roomQuestion', '[data-scope="action-bar"] button:not([data-testid])')]]
 const QBQ_SKIP = [['button', /^(Do not vote on this question|No votar aquesta pregunta)$/]]
 const SHOW_THEM = [['button', /^(Show them|Mostra-les)$/]]
+// Together (`roomSet`): both open questions answered, the first and the second card of the same choice (`>> nth=`).
+const SET_CHOICE = onScreen('roomSet', 'label[data-choice-card]:has(input[value="0"])')
+const SET_CHOOSE = [[['css', `${SET_CHOICE} >> nth=0`]], [['css', `${SET_CHOICE} >> nth=1`]]]
+const SET_ARMED = [['wait', onScreen('roomSet', '[data-testid="voter-cast"]:not([aria-disabled])')]]
 const VERIFY_RECEIPT = [['css', '[data-testid="voter-verify-receipt"]']]
 const SHORT_CODE = [['fill', 'input[name="code"]', 'a3f1\u20269c2e']]
 const voter = (slug, id, states) => ({ slug, path: `/processes/${id}`, auth: false, ...(states && { states }) })
@@ -313,6 +318,10 @@ export const ROUTES = [
   ]),
   voter('voter-qbq-paused', V_QBQ_HELD, [{ slug: 'paused', open: IDENTIFY }]),
   voter('voter-qbq-ended', V_QBQ_ENDED, [{ slug: 'already-voted', open: [CHECK_VOTE, ...IDENTIFY] }]),
+  voter('voter-qbq-together', V_QBQ_TOGETHER, [
+    { slug: 'set', open: IDENTIFY },
+    { slug: 'answered', open: [...IDENTIFY, ...SET_CHOOSE, SET_ARMED] },
+  ]),
   voter('voter-qbq-upcoming', V_QBQ_UPCOMING),
   // The result switch (R5): the question that just closed shows its tally, to a voter who voted it (3e) and to one who
   // did not (3d).
