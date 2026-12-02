@@ -1,6 +1,6 @@
 import { useElection } from '@vocdoni/react-components'
 import { createContext, type PropsWithChildren, useCallback, useContext, useEffect, useMemo, useState } from 'react'
-import { createBlobUrls, resolveMediaSrc, voteGate, type VoteGate } from './gate'
+import { createBlobUrls, resolveMediaSrc, revokeBlobUrls, voteGate, type VoteGate } from './gate'
 import { useMetadataVerification, type MetadataVerificationSource } from './useMetadataVerification'
 import type { ProcessVerification } from './verify'
 
@@ -38,7 +38,7 @@ export const MetadataVerificationProvider = ({
   useEffect(() => {
     const urls = createBlobUrls(data?.media ?? [])
     setBlobUrls(urls)
-    return () => Object.values(urls).forEach((url) => URL.revokeObjectURL(url))
+    return () => revokeBlobUrls(urls)
   }, [data])
 
   const srcFor = useCallback(
