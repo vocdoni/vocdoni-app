@@ -186,7 +186,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
   const roomNow = hydrating || clockTrusted || end === undefined || now.getTime() < end ? now : new Date(end - 1)
   const running =
     status !== null && !ENDED_STATUSES.includes(status) && (end === undefined || end - roomNow.getTime() > ENDS_SOON_MS)
-  const { membership, votedElsewhere, votedIds, ineligibleIds } = useVoterCheck({
+  const { membership, votedElsewhere, votedIds, ineligibleIds, endedByCheck } = useVoterCheck({
     id,
     authToken,
     connected,
@@ -333,7 +333,9 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     openSetTogether: together,
     byQuestion: !!election && isQuestionByQuestion(election),
     // `hydrating ||`: the first client render repeats the server's HTML, which read the server's own clock.
-    endedBySchedule: (hydrating || clockTrusted) && (endPassed || (!!election && hasEndedBySchedule(election, now))),
+    // The check reads the server's clock, so an untrusted device clock does not hold the vote open.
+    endedBySchedule:
+      ((hydrating || clockTrusted) && (endPassed || (!!election && hasEndedBySchedule(election, now)))) || endedByCheck,
     secretUntilTheEnd: !!election && isSecretUntilTheEnd(election),
     resultsShown: voterSeesResults(election?.questions),
     connected,
