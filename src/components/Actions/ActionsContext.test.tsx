@@ -136,6 +136,10 @@ const showEndable = (process: VotingProcessResponse) => {
 
 const button = (key: string) => screen.queryByRole('button', { name: new RegExp(key) })
 
+/** The dialog's focus trap only arms on the next animation frame, and closing before that never returns focus. */
+const armedDialog = () =>
+  waitFor(() => expect(screen.getByRole('dialog')).toContainElement(document.activeElement as HTMLElement))
+
 beforeEach(() => {
   vi.clearAllMocks()
   localStorage.clear()
@@ -167,10 +171,10 @@ describe('header actions', () => {
     show(election())
 
     fireEvent.click(button('actions.end')!)
-    fireEvent.click(await screen.findByRole('button', { name: 'Continue the vote' }))
+    await armedDialog()
+    fireEvent.click(screen.getByRole('button', { name: 'Continue the vote' }))
 
-    // Focus returns after the dialog's exit, which a loaded machine can make slower than waitFor's default
-    await waitFor(() => expect(button('actions.end')).toHaveFocus(), { timeout: 5000 })
+    await waitFor(() => expect(button('actions.end')).toHaveFocus())
   })
 
   it('returns focus to "More" once the vote has ended and the End button is gone', async () => {
@@ -179,7 +183,8 @@ describe('header actions', () => {
     showEndable(election())
 
     fireEvent.click(button('actions.end')!)
-    fireEvent.click(await screen.findByRole('button', { name: 'End the vote' }))
+    await armedDialog()
+    fireEvent.click(screen.getByRole('button', { name: 'End the vote' }))
 
     await waitFor(() => expect(button('actions.end')).not.toBeInTheDocument())
     await waitFor(() => expect(screen.getByRole('button', { name: 'More' })).toHaveFocus())
