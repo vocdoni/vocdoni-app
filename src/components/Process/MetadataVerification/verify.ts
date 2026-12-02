@@ -174,7 +174,7 @@ export class ResourceTooLargeError extends Error {
   }
 }
 
-export const toHex = (bytes: Uint8Array): string => Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
+const toHex = (bytes: Uint8Array): string => Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
 
 /** SHA-256 through WebCrypto, as lowercase hex. */
 export const createSha256Hex =
@@ -215,7 +215,7 @@ export const readMediaHashes = (metadata: unknown): Record<string, string> => {
 }
 
 /** Parses metadata bytes as JSON; undefined when they are not valid JSON. */
-export const parseMetadata = (bytes: ArrayBuffer | Uint8Array): unknown => {
+const parseMetadata = (bytes: ArrayBuffer | Uint8Array): unknown => {
   try {
     return JSON.parse(new TextDecoder().decode(bytes))
   } catch {
@@ -576,7 +576,7 @@ export const displayedImages = (election: DisplayedProcess): Array<{ url: string
 }
 
 /** Largest resource the browser downloads to hash. Larger ones are reported as too large. */
-export const MAX_VERIFIABLE_BYTES = 25 * 1024 * 1024
+const MAX_VERIFIABLE_BYTES = 25 * 1024 * 1024
 
 /**
  * {@link FetchBytes} on top of `fetch`: no credentials (public resources only), and a byte cap
