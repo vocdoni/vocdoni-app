@@ -9,7 +9,7 @@ import {
   submitBallot,
   voterScreen,
 } from './helpers/flows'
-import { expect, prepareContext, test } from './helpers/fixtures'
+import { checkBallotOption, expect, prepareContext, test } from './helpers/fixtures'
 
 /**
  * The single-screen voter journey: a vote created with "Question by question" off. Email 2FA census of two
@@ -52,7 +52,7 @@ test.describe('the single-screen voter journey', () => {
         const group = ballot.getByRole('radiogroup', { name: question.title })
         // The fields stay disabled until the SDK reports the voter able to vote, which can land after identification.
         await expect(group.locator('input[type="radio"]').first()).toBeEnabled({ timeout: 60_000 })
-        await group.locator('input[type="radio"][value="0"]').check({ force: true })
+        await checkBallotOption(group.locator('input[type="radio"][value="0"]'))
       }
 
       await submitBallot(voter)

@@ -8,7 +8,7 @@ import {
   signUpWithOrganization,
   voterScreen,
 } from './helpers/flows'
-import { expect, prepareContext, test } from './helpers/fixtures'
+import { checkBallotOption, expect, prepareContext, test } from './helpers/fixtures'
 import type { Page } from '@playwright/test'
 
 /**
@@ -110,7 +110,7 @@ test.describe('voter layouts of a paused vote', () => {
       for (const question of QUESTIONS.slice(0, 2)) {
         const group = set.getByRole('radiogroup', { name: question.title })
         await expect(group.locator('input[type="radio"]').first()).toBeEnabled({ timeout: 60_000 })
-        await group.locator('input[type="radio"][value="0"]').check({ force: true })
+        await checkBallotOption(group.locator('input[type="radio"][value="0"]'))
       }
       await voter.getByTestId('voter-cast').click()
       await expect.poll(() => signBatches, { timeout: 180_000 }).toEqual([2])
@@ -136,7 +136,7 @@ test.describe('voter layouts of a paused vote', () => {
       await expect(radios(QUESTIONS[1].title)).toBeDisabled()
       await expect(radios(QUESTIONS[2].title)).toBeDisabled()
 
-      await first.locator('input[type="radio"][value="0"]').check({ force: true })
+      await checkBallotOption(first.locator('input[type="radio"][value="0"]'))
       await voter.getByTestId('voter-cast').click()
       // One cast sends only the open question; the screen stays the same one.
       await expect.poll(() => signBatches, { timeout: 180_000 }).toEqual([1])
