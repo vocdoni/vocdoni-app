@@ -1381,7 +1381,8 @@
       "label": "Galderak zeuk irekitzea"
     },
     "voter_layout": {
-      "locked": "Zirriborro honek badu konfigurazio hau. Hemen ezin duzu aldatu."
+      "locked": "Zirriborro honek badu konfigurazio hau. Hemen ezin duzu aldatu.",
+      "title": "Nola erantzuten duten botoemaileek"
     },
     "voter_results": {
       "help_all": "Bozkatzaileek emaitzak bozketa-orrian ikus ditzakete. Amaiera arte ezkutuan dauden emaitzak bozketa amaitzean agertzen dira.",

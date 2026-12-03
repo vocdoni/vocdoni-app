@@ -1381,7 +1381,8 @@
       "label": "Open the questions yourself"
     },
     "voter_layout": {
-      "locked": "This draft already has these settings. You can't change them here."
+      "locked": "This draft already has these settings. You can't change them here.",
+      "title": "How voters answer"
     },
     "voter_results": {
       "help_all": "Voters can see the results on the voting page. Results hidden until the end appear when the vote ends.",

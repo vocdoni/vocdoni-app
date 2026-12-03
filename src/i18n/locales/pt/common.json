@@ -1412,7 +1412,8 @@
       "label": "Abrir tu as perguntas"
     },
     "voter_layout": {
-      "locked": "Este rascunho já tem estas definições. Não as podes alterar aqui."
+      "locked": "Este rascunho já tem estas definições. Não as podes alterar aqui.",
+      "title": "Como respondem os votantes"
     },
     "voter_results": {
       "help_all": "Quem vota pode ver os resultados na página de votação. Os resultados ocultos até ao fim aparecem quando a votação termina.",

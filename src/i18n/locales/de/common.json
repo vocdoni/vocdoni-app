@@ -1381,7 +1381,8 @@
       "label": "Fragen selbst öffnen"
     },
     "voter_layout": {
-      "locked": "Dieser Entwurf hat diese Einstellungen bereits. Du kannst sie hier nicht ändern."
+      "locked": "Dieser Entwurf hat diese Einstellungen bereits. Du kannst sie hier nicht ändern.",
+      "title": "So antworten die Wählenden"
     },
     "voter_results": {
       "help_all": "Die Abstimmenden sehen die Ergebnisse auf der Abstimmungsseite. Bis zum Ende verborgene Ergebnisse erscheinen, wenn die Abstimmung endet.",

@@ -78,6 +78,7 @@ describe('Questions', () => {
     it('offers question by question and starting paused on every vote when the flag is on, both off', () => {
       render(<QuestionsHarness questionCount={1} />, { appEnv: { QUESTION_BY_QUESTION: true } })
 
+      expect(screen.getByRole('heading', { name: 'How voters answer' })).toBeInTheDocument()
       expect(names()).toEqual(['oneByOne', 'startPaused'])
       expect(screen.getByRole('checkbox', { name: oneByOneLabel })).not.toBeChecked()
       expect(screen.getByRole('checkbox', { name: oneByOneLabel })).toBeEnabled()

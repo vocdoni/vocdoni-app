@@ -1412,7 +1412,8 @@
       "label": "Abre tú mismo las preguntas"
     },
     "voter_layout": {
-      "locked": "Este borrador ya tiene esta configuración. Aquí no la puedes cambiar."
+      "locked": "Este borrador ya tiene esta configuración. Aquí no la puedes cambiar.",
+      "title": "Cómo responden los votantes"
     },
     "voter_results": {
       "help_all": "Quien vota puede ver los resultados en la página de votación. Los resultados ocultos hasta el final aparecen cuando acaba la votación.",

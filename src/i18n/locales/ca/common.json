@@ -1412,7 +1412,8 @@
       "label": "Obre tu mateix les preguntes"
     },
     "voter_layout": {
-      "locked": "Aquest esborrany ja té aquesta configuració. Aquí no la pots canviar."
+      "locked": "Aquest esborrany ja té aquesta configuració. Aquí no la pots canviar.",
+      "title": "Com responen els votants"
     },
     "voter_results": {
       "help_all": "Qui vota pot veure els resultats a la pàgina de votació. Els resultats ocults fins al final apareixen quan acaba la votació.",

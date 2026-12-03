@@ -1412,7 +1412,8 @@
       "label": "Apri tu le domande"
     },
     "voter_layout": {
-      "locked": "Questa bozza ha già queste impostazioni. Qui non puoi cambiarle."
+      "locked": "Questa bozza ha già queste impostazioni. Qui non puoi cambiarle.",
+      "title": "Come rispondono i votanti"
     },
     "voter_results": {
       "help_all": "Chi vota può vedere i risultati nella pagina di voto. I risultati nascosti fino alla fine compaiono quando la votazione finisce.",

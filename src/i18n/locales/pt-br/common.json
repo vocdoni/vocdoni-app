@@ -1412,7 +1412,8 @@
       "label": "Abrir você mesmo as perguntas"
     },
     "voter_layout": {
-      "locked": "Este rascunho já tem essas configurações. Você não pode alterá-las aqui."
+      "locked": "Este rascunho já tem essas configurações. Você não pode alterá-las aqui.",
+      "title": "Como os eleitores respondem"
     },
     "voter_results": {
       "help_all": "Quem vota pode ver os resultados na página de votação. Os resultados ocultos até o fim aparecem quando a votação terminar.",

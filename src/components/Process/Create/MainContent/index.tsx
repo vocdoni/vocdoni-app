@@ -101,6 +101,9 @@ const VoterLayoutCard = () => {
 
   return (
     <Card.Root variant='section' size='sm' gap='4'>
+      <Card.Header>
+        <Card.Title>{t('process_create.voter_layout.title', { defaultValue: 'How voters answer' })}</Card.Title>
+      </Card.Header>
       <FormSwitch
         name='oneByOne'
         label={t('process_create.one_by_one.label', { defaultValue: 'Question by question' })}

@@ -1412,7 +1412,8 @@
       "label": "Ouvrir les questions vous-même"
     },
     "voter_layout": {
-      "locked": "Ce brouillon a déjà ces réglages. Vous ne pouvez pas les modifier ici."
+      "locked": "Ce brouillon a déjà ces réglages. Vous ne pouvez pas les modifier ici.",
+      "title": "Comment les votants répondent"
     },
     "voter_results": {
       "help_all": "Les votants peuvent voir les résultats sur la page de vote. Les résultats masqués jusqu'à la fin apparaissent à la clôture du vote.",
