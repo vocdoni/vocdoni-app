@@ -1,6 +1,7 @@
 import { Button } from '@chakra-ui/react'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useVoteGate, VoteGateNotice } from '~components/Process/MetadataVerification/VoteGateNotice'
 import { useVoterFlow } from '../flow-context'
 import { describeAnswer } from '../format'
 import { PausedNotice } from '../parts/PausedNotice'
@@ -26,6 +27,7 @@ export const RoomQuestionScreen = ({ index, paused }: { index: number; paused: b
     ? ''
     : describeAnswer(question, state.answers[String(index)], { blank: t('voter.question.blank'), ranked: () => '' })
   const failed = state.castError !== null && state.castQuestionId === question.id
+  const gate = useVoteGate()
 
   const noteId = useId()
   const helpId = useId()
@@ -47,6 +49,7 @@ export const RoomQuestionScreen = ({ index, paused }: { index: number; paused: b
       />
       <WillVoteHint answer={answer} />
       <RoomCastError failed={failed} />
+      {!notice && <VoteGateNotice />}
       {!notice && <RoomSkipAside label={t('voter.room.skip')} onSkip={() => skip(index)} />}
       <VoterActionBar
         secondary={
@@ -56,7 +59,7 @@ export const RoomQuestionScreen = ({ index, paused }: { index: number; paused: b
         }
         primary={
           <RoomCastButton
-            ready={!paused && answered}
+            ready={!paused && answered && gate === 'allowed'}
             failed={failed}
             describedBy={reason}
             onCast={() => void castQuestion(index)}

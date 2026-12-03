@@ -1,6 +1,11 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
+import {
+  MetadataVerificationContext,
+  type MetadataVerificationContextValue,
+} from '~components/Process/MetadataVerification/context'
 import { renderWithFlow, testElection, testFacts, testFlow, testRoom } from '../test-flow'
+import { VOTER_CAST_ARM_MS } from '../live'
 import { initialVoterState } from '../voter-flow'
 import { RoomQuestionScreen } from './RoomQuestionScreen'
 
@@ -134,5 +139,41 @@ describe('frame 2: voting the open question (board V4VoterWideLive 2)', () => {
     expect(screen.queryByRole('button', { name: 'voter.room.skip' })).toBeNull()
     expect(screen.queryByText(/voter\.room\.will_vote/)).toBeNull()
     await waitFor(() => expect(screen.getByTestId('voter-cast')).toBeEnabled())
+  })
+
+  it('keeps the cast off while the ballot content is checked, and when it does not match', async () => {
+    const withGate = (gate: MetadataVerificationContextValue['gate']) => {
+      const flow = flowWith({
+        state: chosen,
+        facts: testFacts({ room: testRoom([['closed', 'recorded'], 'open']), answered: [true, true] }),
+      })
+      const value: MetadataVerificationContextValue = {
+        enabled: true,
+        pending: gate === 'pending',
+        failed: false,
+        gate,
+        srcFor: (url) => url,
+      }
+      return {
+        flow,
+        ...renderWithFlow(
+          <MetadataVerificationContext.Provider value={value}>
+            <RoomQuestionScreen index={1} paused={false} />
+          </MetadataVerificationContext.Provider>,
+          flow
+        ),
+      }
+    }
+    const pending = withGate('pending')
+    expect(screen.getByRole('status')).toHaveTextContent('Checking the ballot content')
+    // Past the arming delay: only the gate keeps it off.
+    await act(() => new Promise((resolve) => setTimeout(resolve, VOTER_CAST_ARM_MS + 50)))
+    expect(screen.getByTestId('voter-cast')).toHaveAttribute('aria-disabled', 'true')
+    fireEvent.click(screen.getByTestId('voter-cast'))
+    expect(pending.flow.castQuestion).not.toHaveBeenCalled()
+    pending.unmount()
+    withGate('blocked')
+    expect(screen.getByRole('alert')).toHaveTextContent(/doesn't match what the organizer committed/)
+    expect(screen.getByTestId('voter-cast')).toHaveAttribute('aria-disabled', 'true')
   })
 })
