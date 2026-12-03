@@ -160,7 +160,8 @@ disabled, its state line.
 - Selecting an open, uncast question shows today's answerable frame for it, not `roomRead`.
 - While the voter is on `roomRead`, a question opening does not move them; the screen shows a notice with a link to
   the open question.
-- A voted question shows the option this voter chose while the session holds it; after a reload, only "voted".
+- A voted question ticks the option(s) this voter's landed cast chose while the session holds it (a ranked question
+  says "You voted: X" instead); voted from another device says so; after a reload, only "voted".
 
 ### Organizer summary
 
@@ -205,7 +206,7 @@ applying to paused votes only.
   nothing. From `roomAll` the cast set is exactly `roomGroup`: the "question pressed on that has closed" extension of
   `castQuestion` does not apply. The chain refuses a closed question regardless; that is the backstop, not the rule.
 - Live updates: a question that closes while the voter is answering turns disabled in place and reads "closed, you
-  did not vote it" (the `closedMissed` note); its unsent answer is discarded from the form values and never sent. The
+  did not vote it" (the `closedMissed` note); its unsent answer is never sent (it stays in the flow's memory and shows again if the question reopens). The
   late-cast notice stays what it is: only for a cast that was sent and refused after the close. Updates never remount
   the screen. A non-paused together vote (row 2, `roomSet`) polls at `VOTER_POLL_MS` (30 s), a paused-start one at `VOTER_QBQ_POLL_MS`
   (10 s).
