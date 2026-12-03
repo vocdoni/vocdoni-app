@@ -365,6 +365,23 @@ describe('question by question on the real SDK (boards V4VoterWideLive)', () => 
     expect(current()).toHaveAttribute('data-screen', 'roomAll')
   })
 
+  it('browsing every question one per screen: a paused question reads disabled and registers no answer', async () => {
+    const process = qbqProcess(['RESULTS', 'ONGOING', 'PAUSED'], [4, 0, 1])
+    process.questions.forEach((question) => (question.metadata = { voterQuestions: 'all' }))
+    server.process = process
+    renderPage(server.process)
+    await identify('roomQuestion')
+    fireEvent.click(screen.getByRole('button', { name: 'voter.room.read_next' }))
+    await onScreen('roomRead')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Question 3')
+    const options = within(current()).getAllByRole('radio')
+    expect(options).toHaveLength(2)
+    for (const option of options) expect(option).toBeDisabled()
+    // The open question's field may outlive its screen; the read-only one never gets one.
+    expect(Object.keys(form.current?.fmethods.control._fields ?? {})).not.toContain('2')
+    expect(server.batches).toEqual([])
+  })
+
   describe('a dropped answer', () => {
     // The open pair, answered in the stepped form: each single choice moves on, then the review arms its button.
     const answerBoth = async () => {

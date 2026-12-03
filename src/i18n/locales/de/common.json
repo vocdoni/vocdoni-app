@@ -2041,6 +2041,8 @@
       "paused_title_set": "Diese Fragen sind pausiert",
       "preparing": "Die nächste Frage wird vorbereitet. Sie erscheint hier von selbst, sobald sie sich öffnet.",
       "questions": "Die Fragen",
+      "read_next": "Nächste Frage",
+      "read_prev": "Vorherige Frage",
       "result_title": "Ergebnis",
       "show_them": "Anzeigen",
       "skip": "Bei dieser Frage nicht abstimmen",

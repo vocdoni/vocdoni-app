@@ -306,6 +306,8 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
   const room = roomFacts && (roomNeeded(roomFacts.questions) || togetherSet) && !classicPause ? roomFacts : null
   // A paused together vote that shows every question has one frame for all of it (`roomAll`).
   const allQuestions = togetherSet && showsAllQuestions(election)
+  // One question per screen with every question shown: the voter browses to any question they may vote.
+  const browsable = !together && showsAllQuestions(election)
 
   // The open set's key: a parked frame belongs to the set it was left on, so a changed set forgets it.
   const openKey = room ? roomGroupKey(room.questions) || null : null
@@ -336,6 +338,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     openSetTogether: together,
     togetherClassic,
     allQuestions,
+    browsable,
     byQuestion: !!election && isQuestionByQuestion(election),
     // `hydrating ||`: the first client render repeats the server's HTML, which read the server's own clock.
     endedBySchedule: (hydrating || clockTrusted) && (endPassed || (!!election && hasEndedBySchedule(election, now))),
@@ -634,6 +637,16 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
   if (!election) return null
 
   const first = openQuestionAfter(-1)
+  // An open question still to vote opens its ballot, as the room shows it; any other one is read (`roomRead`).
+  const readQuestion = (index: number) => {
+    const roomQuestions = latestRoom.current?.questions ?? []
+    const question = roomQuestions[index]
+    if (!browsable || !question || !isRoomEligible(question)) return
+    if (!roomGroup(roomQuestions).includes(index)) return dispatch({ type: 'read', questionId: question.id })
+    dispatch({ type: 'read', questionId: null })
+    groupIdsOf(index).forEach((questionId) => dispatch({ type: 'resume', questionId }))
+    if (steppedForm?.includes(index)) go({ name: 'question', index })
+  }
   const park = (index: number) => {
     const held = roomHeldSet(latestRoom.current?.questions ?? [], latestRoom.current?.voteState ?? 'live')
     dispatch({ type: 'park', questionId: held.map((member) => questions[member].id).join(',') || questions[index].id })
@@ -692,6 +705,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     skip: (index) => groupIdsOf(index).forEach((questionId) => dispatch({ type: 'skip', questionId })),
     resume: (index) => groupIdsOf(index).forEach((questionId) => dispatch({ type: 'resume', questionId })),
     castQuestion,
+    readQuestion,
     castGroup: async () => {
       const group = roomGroup(latestRoom.current?.questions ?? [])
       if (group.length) await castQuestion(group[0])

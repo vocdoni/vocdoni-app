@@ -138,4 +138,15 @@ describe('RoomStepProgress', () => {
     expect(screen.getByText('voter.progress.room_lost')).toBeInTheDocument()
     expect(screen.queryByText('voter.progress.room_voted')).toBeNull()
   })
+
+  it('makes each question a link to it when the vote shows every question', () => {
+    const flow = testFlow({
+      screen: { kind: 'roomQuestion', index: 1, paused: false },
+      election: testElection({ initialStatus: 'PAUSED', questions: questions(3) }),
+      facts: testFacts({ room: testRoom([['closed', 'recorded'], 'open', 'toOpen']), browsable: true }),
+    })
+    renderWithFlow(<RoomRail />, flow)
+    fireEvent.click(screen.getByRole('button', { name: /Question 3/ }))
+    expect(flow.readQuestion).toHaveBeenCalledWith(2)
+  })
 })

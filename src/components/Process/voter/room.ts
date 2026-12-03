@@ -27,6 +27,7 @@ export const ROOM_SCREENS: ReadonlySet<VoterScreenKind> = new Set<VoterScreenKin
   'roomQuestion',
   'roomSet',
   'roomAll',
+  'roomRead',
   'roomVoted',
   'roomSkipped',
   'roomMissed',
@@ -136,6 +137,7 @@ export const roomRail = (room: RoomFacts, skipped: readonly string[], expanded: 
 
 export type RoomProgressKind =
   | 'notStarted'
+  | 'read'
   | 'open'
   | 'paused'
   | 'voted'
@@ -187,6 +189,8 @@ export const roomProgress = (room: RoomFacts, screen: VoterScreen): RoomProgress
     // An open set on one screen: its place is the set's last question (the line runs to it).
     case 'roomSet':
       return at(screen.paused ? 'paused' : 'open', screen.set[screen.set.length - 1])
+    case 'roomRead':
+      return at('read', screen.index)
     // Every question on one screen: the line runs to the last open one, or to the closed ones when none is open.
     case 'roomAll': {
       const group = roomGroup(room.questions)

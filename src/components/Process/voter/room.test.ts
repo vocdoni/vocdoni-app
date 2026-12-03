@@ -187,6 +187,7 @@ describe('room helpers', () => {
         'roomNotStarted',
         'roomOpen',
         'roomQuestion',
+        'roomRead',
         'roomSet',
         'roomSkipped',
         'roomVoted',

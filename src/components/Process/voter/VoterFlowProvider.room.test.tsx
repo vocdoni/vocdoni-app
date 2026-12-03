@@ -1309,3 +1309,52 @@ describe('VoterFlowProvider, every question on one screen (voterLayout together,
     expect(probe.current?.screen).toEqual({ kind: 'roomQuestion', index: 1, paused: false })
   })
 })
+
+describe('VoterFlowProvider, browsing every question one per screen (voterQuestions all)', () => {
+  beforeEach(() => {
+    sdk.voterQuestions = 'all'
+  })
+
+  it('reads a question that is not open, stays on it when another opens, and opens the ballot of an open one', async () => {
+    sdk.statuses = ['RESULTS', 'ONGOING', 'PAUSED']
+    const { reread } = await renderFlow()
+    expect(probe.current?.facts.browsable).toBe(true)
+    expect(probe.current?.screen).toEqual({ kind: 'roomQuestion', index: 1, paused: false })
+    act(() => probe.current?.readQuestion(2))
+    expect(probe.current?.screen).toEqual({ kind: 'roomRead', index: 2 })
+    sdk.statuses = ['RESULTS', 'ONGOING', 'ONGOING']
+    reread()
+    await waitFor(() => expect(probe.current?.facts.room?.questions[2].state).toBe('open'))
+    expect(probe.current?.screen).toEqual({ kind: 'roomRead', index: 2 })
+    act(() => probe.current?.readQuestion(1))
+    expect(probe.current?.screen).toEqual({ kind: 'question', index: 1, paused: false, set: true })
+  })
+
+  it('reads a voted question with the answer this session landed, and none after a reload', async () => {
+    sdk.statuses = ['RESULTS', 'ONGOING', 'PAUSED']
+    const { unmount, reread } = await renderFlow()
+    act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
+    await act(async () => {
+      await probe.current?.castQuestion(1)
+    })
+    sdk.checkVoted = ['q1', 'q2']
+    reread()
+    act(() => probe.current?.readQuestion(1))
+    expect(probe.current?.screen).toEqual({ kind: 'roomRead', index: 1 })
+    expect(probe.current?.state.landed['1']).toBe('0')
+    unmount()
+    await renderFlow()
+    act(() => probe.current?.readQuestion(1))
+    expect(probe.current?.screen).toEqual({ kind: 'roomRead', index: 1 })
+    expect(probe.current?.state.landed['1']).toBeUndefined()
+  })
+
+  it('a vote that does not show every question never browses', async () => {
+    sdk.voterQuestions = undefined
+    sdk.statuses = ['RESULTS', 'ONGOING', 'PAUSED']
+    await renderFlow()
+    expect(probe.current?.facts.browsable).toBe(false)
+    act(() => probe.current?.readQuestion(2))
+    expect(probe.current?.screen).toEqual({ kind: 'roomQuestion', index: 1, paused: false })
+  })
+})

@@ -2097,6 +2097,8 @@
       "paused_title_set": "Estas preguntas están en pausa",
       "preparing": "Se está preparando la siguiente pregunta. Aparecerá aquí sola cuando se abra.",
       "questions": "Las preguntas",
+      "read_next": "Pregunta siguiente",
+      "read_prev": "Pregunta anterior",
       "result_title": "Resultado",
       "show_them": "Muéstralas",
       "skip": "No votar esta pregunta",

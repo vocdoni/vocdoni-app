@@ -42,11 +42,12 @@ export const noteText = (t: TFunction, note: RoomNote): string => {
 
 /**
  * A question-by-question vote's agenda from `lg` (board V4VoterWideLive): each question's state for this voter, the
- * long agenda folded (1b). Not a navigation: the open question's ballot comes by itself.
+ * long agenda folded (1b). Not a navigation, the open question's ballot comes by itself, unless the vote shows every
+ * question: then each row goes to its question (`readQuestion`).
  */
 export const RoomRail = () => {
   const { t } = useTranslation()
-  const { election, facts, state } = useVoterFlow()
+  const { election, facts, state, readQuestion } = useVoterFlow()
   const [expanded, setExpanded] = useState<RoomRailExpanded>({ closed: false, more: false })
   if (!facts.room) return null
   const items: StepRailItem[] = roomRail(facts.room, state.skipped, expanded).map((entry) => {
@@ -89,6 +90,7 @@ export const RoomRail = () => {
       title: textOf(question.title as Parameters<typeof textOf>[0]),
       state: entry.state,
       detail: noteText(t, entry.note),
+      onSelect: facts.browsable ? () => readQuestion(entry.index) : undefined,
     }
   })
   return <StepRail items={items} />
@@ -99,6 +101,8 @@ const progressLabel = (t: TFunction, language: string, progress: RoomProgress): 
   switch (progress.kind) {
     case 'notStarted':
       return t('voter.progress.room_not_started')
+    case 'read':
+      return t('voter.progress.question', { current, total })
     case 'open':
       return t('voter.progress.room_open', { current, total })
     case 'paused':

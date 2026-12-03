@@ -10,6 +10,7 @@ import { VoterLegalLinks } from './parts/VoterActionBar'
 import { VoterBrandLogo } from './parts/VoterBrandLogo'
 import { VoterRail } from './parts/VoterRail'
 import { VoterTopActions } from './parts/VoterTopActions'
+import { RoomBrowse } from './parts/RoomBrowse'
 import { RoomRail, RoomStepProgress } from './parts/RoomRail'
 import { VoteLiveLine, VoteStatusLine } from './parts/VoteStatusLine'
 import { CodeScreen } from './screens/CodeScreen'
@@ -19,6 +20,7 @@ import { ReceiptScreen } from './screens/ReceiptScreen'
 import { ResultsScreen } from './screens/ResultsScreen'
 import { RoomQuestionScreen } from './screens/RoomQuestionScreen'
 import { RoomAllScreen } from './screens/RoomAllScreen'
+import { RoomReadScreen } from './screens/RoomReadScreen'
 import { RoomSetScreen } from './screens/RoomSetScreen'
 import {
   RoomClosedVotedScreen,
@@ -61,6 +63,7 @@ const COLUMN: Partial<Record<VoterScreenKind, VoterShellColumn>> = {
   roomQuestion: 'rail',
   roomSet: 'rail',
   roomAll: 'rail',
+  roomRead: 'rail',
   roomVoted: 'rail',
   roomSkipped: 'rail',
   roomMissed: 'rail',
@@ -121,6 +124,8 @@ const Screen = ({ screen }: { screen: VoterScreen }) => {
     // One key for the whole vote: a question opening, closing or being cast changes it in place.
     case 'roomAll':
       return <RoomAllScreen />
+    case 'roomRead':
+      return <RoomReadScreen key={screen.index} index={screen.index} />
     case 'roomVoted':
       return (
         <RoomVotedScreen
@@ -223,6 +228,8 @@ export const VoterView = ({ publicLanguageLinks }: { publicLanguageLinks?: Recor
     >
       <DroppedAnswersNotice />
       <Screen screen={screen} />
+      {/* The ballot and a whole-vote pause are browsed too (RoomBrowse needs the room): phones have no rail links. */}
+      {(isRoomScreen(screen) || ['question', 'review', 'paused'].includes(screen.kind)) && <RoomBrowse />}
       {showsLegalNotice(screen.kind) && <StaticLegalNotice orgName={brand.name} variant='voter' />}
     </VoterShell>
   )

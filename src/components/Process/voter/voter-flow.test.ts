@@ -1032,6 +1032,42 @@ describe('deriveVoterScreen: question by question (boards V4VoterWideLive, M4Vot
     })
   })
 
+  describe('browsing every question one per screen (browsable: a paused vote that shows every question)', () => {
+    const browse = (room: RoomFacts, over: Partial<VoterFacts> = {}): Partial<VoterFacts> =>
+      qbq(room, { browsable: true, ...over })
+    const room = roomOf([['closed', 'recorded', 1], 'open', 'toOpen'])
+
+    it('shows the question the voter is reading, read-only, and stays on it when another opens', () => {
+      expect(screen(browse(room), { reading: 'q3' })).toEqual({ kind: 'roomRead', index: 2 })
+      expect(screen(browse(room), { reading: 'q1' })).toEqual({ kind: 'roomRead', index: 0 })
+      const opened = roomOf([['closed', 'recorded', 1], 'open', 'open'])
+      expect(screen(browse(opened), { reading: 'q3' })).toEqual({ kind: 'roomRead', index: 2 })
+    })
+
+    it('without a question being read, the room decides as it does today', () => {
+      expect(screen(browse(room))).toEqual({ kind: 'roomQuestion', index: 1, paused: false })
+    })
+
+    it('never reads a question this voter may not vote, nor one on a vote that does not show every question', () => {
+      const ineligible = roomOf([['closed', 'recorded', 1], 'open', 'toOpen'])
+      ineligible.questions[2] = { ...ineligible.questions[2], eligible: false }
+      expect(screen(browse(ineligible), { reading: 'q3' })).toEqual({ kind: 'roomQuestion', index: 1, paused: false })
+      expect(screen(qbq(room), { reading: 'q3' })).toEqual({ kind: 'roomQuestion', index: 1, paused: false })
+    })
+
+    it('leaves the end and the results as they were', () => {
+      expect(screen(browse(room, { endedBySchedule: true }), { reading: 'q3' })).toEqual({ kind: 'closed' })
+      expect(screen(browse(room), { reading: 'q3', viewResults: true })).toEqual({ kind: 'results', state: 'hidden' })
+    })
+
+    it('reads a question, or stops reading, through the reducer; a sign-out forgets it', () => {
+      const reading = voterReducer(local(), { type: 'read', questionId: 'q2' })
+      expect(reading.reading).toBe('q2')
+      expect(voterReducer(reading, { type: 'read', questionId: null }).reading).toBeNull()
+      expect(voterReducer(reading, { type: 'signedOut' }).reading).toBeNull()
+    })
+  })
+
   describe('every question on one screen (allQuestions: a paused together vote that shows every question)', () => {
     const all = (room: RoomFacts, over: Partial<VoterFacts> = {}): Partial<VoterFacts> =>
       qbq(room, { openSetTogether: true, allQuestions: true, ...over })

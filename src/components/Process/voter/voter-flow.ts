@@ -54,6 +54,8 @@ export type VoterScreen =
   | { kind: 'roomSet'; set: number[]; paused: boolean }
   // Every question this voter may vote on one screen, the open ones answerable: the same frame for the whole vote.
   | { kind: 'roomAll' }
+  // A question the voter browsed to on a vote that shows every question, read-only: it does not follow the open set.
+  | { kind: 'roomRead'; index: number }
   | { kind: 'roomQuestion'; index: number; paused: boolean }
   // Together, two or more open questions cast: `set` names them all (the screen says so, never one number).
   | { kind: 'roomVoted'; index: number; record: RoomRecord; set?: number[] }
@@ -97,6 +99,8 @@ export type VoterFacts = {
   togetherClassic?: boolean
   /** A paused together vote of two or more questions whose voters see every question: one frame, `roomAll`. */
   allQuestions?: boolean
+  /** A paused vote, one question per screen, whose voters see every question: they browse to any one (`roomRead`). */
+  browsable?: boolean
   /** The scheduled end has passed by the clock, or the end-instant timer fired. */
   endedBySchedule: boolean
   /** The vote was created question by question (started paused): its results wait for each question to close (R11). */
@@ -198,6 +202,8 @@ export type VoterLocalState = {
   votedElsewhere: readonly string[]
   /** The questions the voter was seen ineligible for this session: kept once the check stops saying so (after the end). */
   ineligible: readonly string[]
+  /** Browsing every question: the question the voter is reading (`roomRead`), until they pick an open one to vote. */
+  reading: string | null
   notice: 'sessionExpired' | null
 }
 
@@ -220,6 +226,7 @@ export type VoterAction =
   | { type: 'castRefused'; questionId: string; message: string }
   | { type: 'ineligibleSeen'; questionIds: readonly string[] }
   | { type: 'openChanged'; questionId: string | null }
+  | { type: 'read'; questionId: string | null }
   | { type: 'checkReceipt' }
   | { type: 'leaveReceipt' }
   | { type: 'viewResults'; on: boolean }
@@ -264,6 +271,7 @@ export const initialVoterState: VoterLocalState = {
   late: [],
   votedElsewhere: [],
   ineligible: [],
+  reading: null,
   notice: null,
 }
 
@@ -389,6 +397,8 @@ export const voterReducer = (state: VoterLocalState, action: VoterAction): Voter
       return action.questionId === null || state.parked === null || state.parked === action.questionId
         ? state
         : { ...state, parked: null }
+    case 'read':
+      return { ...state, reading: action.questionId, viewResults: false }
     case 'checkReceipt':
       return { ...state, checkReceipt: true, viewResults: false }
     case 'leaveReceipt':
@@ -667,6 +677,10 @@ const deriveRoomScreen = (
   }
   if (local.viewResults) return results
   if (facts.allQuestions) return { kind: 'roomAll' }
+  if (facts.browsable && local.reading) {
+    const reading = questions.findIndex((question) => question.id === local.reading)
+    if (reading !== -1 && isRoomEligible(questions[reading])) return { kind: 'roomRead', index: reading }
+  }
   if (facts.togetherClassic) {
     // The cast that lands the last of them ends on the receipt (`castDone`); a voter back later reads the classic end.
     if (

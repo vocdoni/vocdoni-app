@@ -2041,6 +2041,8 @@
       "paused_title_set": "These questions are paused",
       "preparing": "The next question is being prepared. It will show here by itself when it opens.",
       "questions": "The questions",
+      "read_next": "Next question",
+      "read_prev": "Previous question",
       "result_title": "Result",
       "show_them": "Show them",
       "skip": "Do not vote on this question",

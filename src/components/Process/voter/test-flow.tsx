@@ -102,6 +102,7 @@ export const testFlow = (over: Partial<VoterFlow> = {}): VoterFlow => ({
   resume: vi.fn(),
   castQuestion: vi.fn(async () => undefined),
   castGroup: vi.fn(async () => undefined),
+  readQuestion: vi.fn(),
   leaveReceipt: vi.fn(),
   form: null,
   ...over,
