@@ -2034,6 +2034,7 @@
       "note_weighted": "Zure botoak {{weight}} balio du. Behin emanda, ezin da aldatu.",
       "open_label": "{{number}}. galdera, orain irekita",
       "open_label_set": "Orain irekita dauden galderak",
+      "open_now": "Orain irekita dauden galderak: {{numbers}}",
       "open_title": "Galdera bat irekita dago",
       "open_title_set": "Galderak irekita daude",
       "paused_label": "{{number}}. galdera, pausatuta",
@@ -2074,7 +2075,8 @@
       "voted_elsewhere_some_other": "{{numbers}} galderetan beste gailu batetik bozkatu zenuen jada.",
       "voted_title": "Botoa eman da {{number}}. galderan",
       "voted_title_set": "Botoak eman dira galdera hauetan",
-      "will_vote": "Hau bozkatuko duzu: <answer>{{answer}}</answer>"
+      "will_vote": "Hau bozkatuko duzu: <answer>{{answer}}</answer>",
+      "you_voted": "Hau bozkatu duzu: <answer>{{answer}}</answer>"
     },
     "sending": {
       "authorizing": "Botoa baimentzen",

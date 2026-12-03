@@ -2034,6 +2034,7 @@
       "note_weighted": "Your vote counts {{weight}}. Once cast, it can't be changed.",
       "open_label": "Question {{number}}, open now",
       "open_label_set": "Questions open now",
+      "open_now": "Questions open now: {{numbers}}",
       "open_title": "A question is open",
       "open_title_set": "Questions are open",
       "paused_label": "Question {{number}}, paused",
@@ -2074,7 +2075,8 @@
       "voted_elsewhere_some_other": "You had already voted on questions {{numbers}} from another device.",
       "voted_title": "Vote cast on question {{number}}",
       "voted_title_set": "Votes cast on these questions",
-      "will_vote": "You will vote: <answer>{{answer}}</answer>"
+      "will_vote": "You will vote: <answer>{{answer}}</answer>",
+      "you_voted": "You voted: <answer>{{answer}}</answer>"
     },
     "sending": {
       "authorizing": "Authorizing the vote",

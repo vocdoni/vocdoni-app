@@ -2090,6 +2090,7 @@
       "note_weighted": "Seu voto vale {{weight}}. Depois de enviado, não pode ser alterado.",
       "open_label": "Pergunta {{number}}, aberta agora",
       "open_label_set": "Perguntas abertas agora",
+      "open_now": "Perguntas abertas agora: {{numbers}}",
       "open_title": "Há uma pergunta aberta",
       "open_title_set": "Há perguntas abertas",
       "paused_label": "Pergunta {{number}}, pausada",
@@ -2131,7 +2132,8 @@
       "voted_elsewhere_some_other": "Você já tinha votado nas perguntas {{numbers}} de outro dispositivo.",
       "voted_title": "Voto registrado na pergunta {{number}}",
       "voted_title_set": "Votos registrados nestas perguntas",
-      "will_vote": "Você vai votar: <answer>{{answer}}</answer>"
+      "will_vote": "Você vai votar: <answer>{{answer}}</answer>",
+      "you_voted": "Você votou: <answer>{{answer}}</answer>"
     },
     "sending": {
       "authorizing": "Autorizando o voto",

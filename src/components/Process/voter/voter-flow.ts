@@ -39,7 +39,8 @@ export type RoomFacts = { voteState: VoteState; questions: RoomQuestion[] }
  * V4VoterWideLive / M4VoterLive): 0 `roomNotStarted`, 1 `roomOpen`, 2 `roomQuestion` (paused: V4VoterWideMore 2),
  * 3 `roomVoted`, 3b `roomSkipped`, 3c `roomMissed`, 4 `roomNone`. When the creator shows each closed question's
  * result to voters: 3d `roomMissed` with `result`, 3e `roomClosedVoted`. A together vote's open set of two or more is
- * `roomSet` on one screen, and its cast is 3 `roomVoted` with `set`. `results` is SP5's (V4VoterWideMore 9 to 11).
+ * `roomSet` on one screen, and its cast is 3 `roomVoted` with `set`. A together vote that shows every question has one
+ * frame, `roomAll`, for all of it. `results` is SP5's (V4VoterWideMore 9 to 11).
  */
 export type VoterScreen =
   | { kind: 'identify'; notice?: 'sessionExpired' }
@@ -51,6 +52,8 @@ export type VoterScreen =
   | { kind: 'roomOpen'; index: number }
   // An open set of two or more questions the vote shows together: all its questions on one screen, cast once.
   | { kind: 'roomSet'; set: number[]; paused: boolean }
+  // Every question this voter may vote on one screen, the open ones answerable: the same frame for the whole vote.
+  | { kind: 'roomAll' }
   | { kind: 'roomQuestion'; index: number; paused: boolean }
   // Together, two or more open questions cast: `set` names them all (the screen says so, never one number).
   | { kind: 'roomVoted'; index: number; record: RoomRecord; set?: number[] }
@@ -92,6 +95,8 @@ export type VoterFacts = {
   openSetTogether?: boolean
   /** A together vote that did not start paused: the classic welcome comes before its room, the classic end after. */
   togetherClassic?: boolean
+  /** A paused together vote of two or more questions whose voters see every question: one frame, `roomAll`. */
+  allQuestions?: boolean
   /** The scheduled end has passed by the clock, or the end-instant timer fired. */
   endedBySchedule: boolean
   /** The vote was created question by question (started paused): its results wait for each question to close (R11). */
@@ -163,6 +168,8 @@ export type VoterLocalState = {
    * names an answer (gate-3 F1, owner ruling 2026-11-24).
    */
   sent: Record<string, Answer>
+  /** The answers of the casts this session landed, by question index: what a read-only voted question names. */
+  landed: Record<string, Answer>
   /** The SDK's sentence for the last failed cast; kept by the flow because a poll resets the form's errors. */
   castError: string | null
   /** The last failed cast could not learn whether its votes landed (the SDK's `errors.vote_unconfirmed`). */
@@ -208,6 +215,7 @@ export type VoterAction =
   | { type: 'castDropped'; questions: readonly DroppedAnswer[] }
   | { type: 'castFailed'; message: string; unconfirmed?: boolean; at?: number; questionId?: string }
   | { type: 'castFoundVoted'; questionIds: readonly string[] }
+  | { type: 'castLanded'; keys: readonly string[] }
   | { type: 'castLate'; questionId: string }
   | { type: 'castRefused'; questionId: string; message: string }
   | { type: 'ineligibleSeen'; questionIds: readonly string[] }
@@ -239,6 +247,7 @@ export const initialVoterState: VoterLocalState = {
   answers: {},
   memos: {},
   sent: {},
+  landed: {},
   castDone: false,
   dropped: [],
   castError: null,
@@ -283,6 +292,11 @@ export const voterReducer = (state: VoterLocalState, action: VoterAction): Voter
         viewResults: false,
         castQuestionId: action.questionId ?? null,
         castSet: action.questionIds ?? [],
+      }
+    case 'castLanded':
+      return {
+        ...state,
+        landed: { ...state.landed, ...Object.fromEntries(action.keys.map((key) => [key, state.sent[key]])) },
       }
     case 'questionCastSucceeded': {
       // Question by question: frame 3 follows from the SDK's state; the receipt is the all-at-once screen.
@@ -417,6 +431,7 @@ const DROP_FRAMES: ReadonlySet<VoterScreenKind> = new Set<VoterScreenKind>([
   'roomVoted',
   'roomQuestion',
   'roomSet',
+  'roomAll',
   'roomClosedVoted',
   'roomNone',
   'roomMissed',
@@ -651,6 +666,7 @@ const deriveRoomScreen = (
     return questions.some(isRoomCast) ? { kind: 'alreadyVoted' } : { kind: 'closed' }
   }
   if (local.viewResults) return results
+  if (facts.allQuestions) return { kind: 'roomAll' }
   if (facts.togetherClassic) {
     // The cast that lands the last of them ends on the receipt (`castDone`); a voter back later reads the classic end.
     if (
@@ -733,7 +749,8 @@ export const deriveVoterScreen = (facts: VoterFacts, asked: VoterLocalState): Vo
   // Results the creator hid are never shown, whatever asked for them.
   const local = asked.viewResults && !facts.resultsShown ? { ...asked, viewResults: false } : asked
   if (!facts.loaded) return { kind: 'checking' }
-  if (facts.voting) return { kind: 'sending' }
+  // Every question on one screen keeps that screen while a cast is sent: it is never remounted while the vote runs.
+  if (facts.voting && !facts.allQuestions) return { kind: 'sending' }
   // One code is checked on the Explorer with no identification, from any screen that links to it ("Enrere" leaves).
   if (local.verifyReceipt) return { kind: 'verifyReceipt' }
   // A canceled vote wins over the receipt: if the vote is canceled after the voter casts, the page switches live.

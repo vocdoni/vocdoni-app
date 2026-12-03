@@ -2090,6 +2090,7 @@
       "note_weighted": "Votre vote compte pour {{weight}}. Une fois émis, il ne peut plus être modifié.",
       "open_label": "Question {{number}}, ouverte maintenant",
       "open_label_set": "Questions ouvertes maintenant",
+      "open_now": "Questions ouvertes maintenant : {{numbers}}",
       "open_title": "Une question est ouverte",
       "open_title_set": "Des questions sont ouvertes",
       "paused_label": "Question {{number}}, en pause",
@@ -2131,7 +2132,8 @@
       "voted_elsewhere_some_other": "Vous aviez déjà voté sur les questions {{numbers}} depuis un autre appareil.",
       "voted_title": "Vote émis sur la question {{number}}",
       "voted_title_set": "Votes émis sur ces questions",
-      "will_vote": "Vous voterez : <answer>{{answer}}</answer>"
+      "will_vote": "Vous voterez : <answer>{{answer}}</answer>",
+      "you_voted": "Vous avez voté : <answer>{{answer}}</answer>"
     },
     "sending": {
       "authorizing": "Autorisation du vote",

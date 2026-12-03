@@ -1,5 +1,5 @@
 import type { RoomFacts, RoomQuestion, VoterScreen, VoterScreenKind } from './voter-flow'
-import { isRoomCast, isRoomEligible } from './voter-flow'
+import { isRoomCast, isRoomEligible, roomGroup } from './voter-flow'
 
 // The question-by-question rail and strip (boards V4VoterWideLive / M4VoterLive 0 to 4 and 1b; rulings R6, R7).
 
@@ -26,6 +26,7 @@ export const ROOM_SCREENS: ReadonlySet<VoterScreenKind> = new Set<VoterScreenKin
   'roomOpen',
   'roomQuestion',
   'roomSet',
+  'roomAll',
   'roomVoted',
   'roomSkipped',
   'roomMissed',
@@ -186,6 +187,12 @@ export const roomProgress = (room: RoomFacts, screen: VoterScreen): RoomProgress
     // An open set on one screen: its place is the set's last question (the line runs to it).
     case 'roomSet':
       return at(screen.paused ? 'paused' : 'open', screen.set[screen.set.length - 1])
+    // Every question on one screen: the line runs to the last open one, or to the closed ones when none is open.
+    case 'roomAll': {
+      const group = roomGroup(room.questions)
+      if (group.length) return at('open', group[group.length - 1])
+      return { kind: 'none', current: 0, closed, total, value: closed }
+    }
     // Several open questions cast together: the strip names them, and its line runs to the set's last question.
     case 'roomVoted': {
       const lost = screen.record === 'lost'

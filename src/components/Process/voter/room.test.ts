@@ -180,6 +180,7 @@ describe('room helpers', () => {
   it('lists the room screens', () => {
     expect([...ROOM_SCREENS].sort()).toEqual(
       [
+        'roomAll',
         'roomClosedVoted',
         'roomMissed',
         'roomNone',

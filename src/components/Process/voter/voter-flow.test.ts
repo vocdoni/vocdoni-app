@@ -1032,6 +1032,41 @@ describe('deriveVoterScreen: question by question (boards V4VoterWideLive, M4Vot
     })
   })
 
+  describe('every question on one screen (allQuestions: a paused together vote that shows every question)', () => {
+    const all = (room: RoomFacts, over: Partial<VoterFacts> = {}): Partial<VoterFacts> =>
+      qbq(room, { openSetTogether: true, allQuestions: true, ...over })
+
+    it('replaces every room frame while the vote runs', () => {
+      const rooms = [
+        roomOf([['closed', 'recorded', 1], 'open', 'toOpen']),
+        roomOf([['closed', 'recorded', 1], 'open', 'open']),
+        roomOf([['closed', 'recorded', 1], ['open', 'recorded'], 'toOpen']),
+        roomOf([['closed', 'none', 1], 'toOpen', 'toOpen']),
+        roomOf(['toOpen', 'toOpen', 'toOpen'], 'ready'),
+        roomOf([['closed', 'recorded', 1], 'paused', 'paused'], 'paused'),
+      ]
+      for (const room of rooms) expect(screen(all(room))).toEqual({ kind: 'roomAll' })
+      const open = roomOf(['open', 'open', 'toOpen'])
+      expect(screen(all(open), { skipped: ['q1', 'q2'] })).toEqual({ kind: 'roomAll' })
+      expect(screen(all(open), { parked: 'q1,q2' })).toEqual({ kind: 'roomAll' })
+    })
+
+    it('stays on screen while a cast is sent, so the screen is never remounted', () => {
+      expect(screen(all(roomOf(['open', 'open', 'toOpen'])), {})).toEqual({ kind: 'roomAll' })
+      expect(screen({ ...all(roomOf(['open', 'open', 'toOpen'])), voting: true })).toEqual({ kind: 'roomAll' })
+    })
+
+    it('leaves what comes before the room as it was: identification, the end and the results', () => {
+      const room = roomOf([['closed', 'recorded', 1], 'open', 'toOpen'])
+      expect(screen(all(room, { connected: false }))).toEqual({ kind: 'identify' })
+      expect(screen(all(room, { endedBySchedule: true }))).toEqual({ kind: 'closed' })
+      expect(screen(all(room), { viewResults: true })).toEqual({ kind: 'results', state: 'hidden' })
+      expect(screen(all(roomOf([['closed', 'recorded', 1], 'closed', 'closed'], 'closed')))).toEqual({
+        kind: 'alreadyVoted',
+      })
+    })
+  })
+
   describe('a vote that did not start paused shown together (togetherClassic: the classic welcome and end wrap it)', () => {
     const together = (room: RoomFacts, over: Partial<VoterFacts> = {}): Partial<VoterFacts> =>
       qbq(room, { openSetTogether: true, togetherClassic: true, ...over })

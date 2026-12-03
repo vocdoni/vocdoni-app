@@ -2034,6 +2034,7 @@
       "note_weighted": "Deine Stimme zählt {{weight}}. Einmal abgegeben, lässt sie sich nicht mehr ändern.",
       "open_label": "Frage {{number}}, jetzt geöffnet",
       "open_label_set": "Jetzt geöffnete Fragen",
+      "open_now": "Jetzt geöffnete Fragen: {{numbers}}",
       "open_title": "Eine Frage ist geöffnet",
       "open_title_set": "Fragen sind geöffnet",
       "paused_label": "Frage {{number}}, pausiert",
@@ -2074,7 +2075,8 @@
       "voted_elsewhere_some_other": "Du hattest die Fragen {{numbers}} bereits auf einem anderen Gerät abgestimmt.",
       "voted_title": "Stimme zu Frage {{number}} abgegeben",
       "voted_title_set": "Stimmen zu diesen Fragen abgegeben",
-      "will_vote": "Du wählst: <answer>{{answer}}</answer>"
+      "will_vote": "Du wählst: <answer>{{answer}}</answer>",
+      "you_voted": "Du hast gewählt: <answer>{{answer}}</answer>"
     },
     "sending": {
       "authorizing": "Stimme wird autorisiert",

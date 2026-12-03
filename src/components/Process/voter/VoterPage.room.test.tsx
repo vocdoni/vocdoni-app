@@ -8,7 +8,14 @@ import { VoterPage } from './VoterPage'
 
 // The real SDK (providers, question form and fields): only the network is faked. The setup file stubs
 // react-components' hooks for component tests; this suite needs the real ones.
-vi.mock('@vocdoni/react-components', async (importOriginal) => importOriginal())
+// `form` holds the question form the app last read, unchanged, for a test that reads the answers it registered.
+const form = vi.hoisted(() => ({
+  current: undefined as undefined | { fmethods: { getValues: () => object; control: { _fields: object } } },
+}))
+vi.mock('@vocdoni/react-components', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@vocdoni/react-components')>()
+  return { ...actual, useQuestionsForm: () => (form.current = actual.useQuestionsForm()) }
+})
 
 const NOW = Date.UTC(2026, 5, 15, 10, 0, 0)
 const hex = (c: string) => c.repeat(64)
@@ -333,6 +340,29 @@ describe('question by question on the real SDK (boards V4VoterWideLive)', () => 
       await onScreen('roomVoted')
       expect(server.batches).toEqual([['q2', 'q3']])
     })
+  })
+
+  it('every question on one screen: the closed and paused ones register no answer, and only the open one is cast', async () => {
+    const process = qbqProcess(['RESULTS', 'ONGOING', 'PAUSED'], [4, 0, 1])
+    process.questions.forEach((question) => (question.metadata = { voterLayout: 'together', voterQuestions: 'all' }))
+    server.process = process
+    server.voted.add('q1')
+    renderPage(server.process)
+    await identify('roomAll')
+    // The SDK's form seeds every question's value with '' on load, so registration is read from react-hook-form's
+    // `_fields`: only the open question has a field, the read-only ones are drawn without one.
+    expect(Object.keys(form.current?.fmethods.control._fields ?? {})).toEqual(['1'])
+    fireEvent.click(
+      within(current())
+        .getAllByDisplayValue('0')
+        .find((input) => !(input as HTMLInputElement).disabled)!
+    )
+    await waitFor(() => expect(screen.getByTestId('voter-cast')).not.toHaveAttribute('aria-disabled'))
+    fireEvent.click(screen.getByTestId('voter-cast'))
+    await waitFor(() => expect(server.voted.has('q2')).toBe(true), { timeout: 4000 })
+    expect(server.batches).toEqual([['q2']])
+    expect(form.current?.fmethods.getValues()).toMatchObject({ '0': '', '2': '' })
+    expect(current()).toHaveAttribute('data-screen', 'roomAll')
   })
 
   describe('a dropped answer', () => {

@@ -9,7 +9,7 @@ import { formatQuestionNumbers, textOf } from '../format'
 import { roomProgress, roomRail, type RoomNote, type RoomProgress, type RoomRailExpanded } from '../room'
 
 // Literal keys, so the extractor sees every one.
-const noteText = (t: TFunction, note: RoomNote): string => {
+export const noteText = (t: TFunction, note: RoomNote): string => {
   switch (note) {
     case 'waiting':
       return t('voter.room.state.waiting')

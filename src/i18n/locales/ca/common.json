@@ -2090,6 +2090,7 @@
       "note_weighted": "El teu vot val {{weight}}. Un cop emès no es pot canviar.",
       "open_label": "Pregunta {{number}}, oberta ara",
       "open_label_set": "Preguntes obertes ara",
+      "open_now": "Preguntes obertes ara: {{numbers}}",
       "open_title": "Hi ha una pregunta oberta",
       "open_title_set": "Hi ha preguntes obertes",
       "paused_label": "Pregunta {{number}}, en pausa",
@@ -2131,7 +2132,8 @@
       "voted_elsewhere_some_other": "Ja havies votat les preguntes {{numbers}} des d'un altre dispositiu.",
       "voted_title": "Vot emès a la pregunta {{number}}",
       "voted_title_set": "Vots emesos a aquestes preguntes",
-      "will_vote": "Votaràs: <answer>{{answer}}</answer>"
+      "will_vote": "Votaràs: <answer>{{answer}}</answer>",
+      "you_voted": "Has votat: <answer>{{answer}}</answer>"
     },
     "sending": {
       "authorizing": "Autoritzant el vot",

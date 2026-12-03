@@ -35,6 +35,8 @@ const sdk = vi.hoisted(() => ({
   status: 'ONGOING',
   // The creator's layout choice, on every question's metadata (`voterLayout`); unset for a vote that predates it.
   voterLayout: undefined as 'together' | undefined,
+  // Which questions its voters see (`voterQuestions`); unset for a vote that predates it.
+  voterQuestions: undefined as 'all' | undefined,
   endDate: '2099-12-01T19:00:00.000Z',
   // The form's watcher `useOwnedAnswers` subscribes: calling it is how the flow hears a choice.
   watch: undefined as undefined | ((values: Record<string, unknown>, info: { name?: string }) => void),
@@ -75,7 +77,7 @@ vi.mock('@vocdoni/react-components', async (importOriginal) => {
   // One object per read, so a test that changes the read gives the provider a new process, as a poll would.
   let cached: { key: string; value: unknown } | undefined
   const electionOf = () => {
-    const key = `${sdk.q3Votes}|${sdk.statuses.join(',')}|${sdk.endDate}|${sdk.initialStatus}|${sdk.voterLayout}`
+    const key = `${sdk.q3Votes}|${sdk.statuses.join(',')}|${sdk.endDate}|${sdk.initialStatus}|${sdk.voterLayout}|${sdk.voterQuestions}`
     if (cached?.key === key) return cached.value as ReturnType<typeof build>
     const value = build()
     cached = { key, value }
@@ -83,7 +85,13 @@ vi.mock('@vocdoni/react-components', async (importOriginal) => {
   }
   const ended = (status: string, at: string) => (['RESULTS', 'ENDED'].includes(status) ? at : undefined)
   const withLayout = (metadata?: Record<string, unknown>) =>
-    sdk.voterLayout ? { ...metadata, voterLayout: sdk.voterLayout } : metadata
+    sdk.voterLayout || sdk.voterQuestions
+      ? {
+          ...metadata,
+          ...(sdk.voterLayout ? { voterLayout: sdk.voterLayout } : {}),
+          ...(sdk.voterQuestions ? { voterQuestions: sdk.voterQuestions } : {}),
+        }
+      : metadata
   const build = () => ({
     id: 'p1',
     initialStatus: sdk.initialStatus,
@@ -217,6 +225,7 @@ beforeEach(() => {
   sdk.clearErrors.mockClear()
   sdk.q3Votes = 0
   sdk.voterLayout = undefined
+  sdk.voterQuestions = undefined
   vi.restoreAllMocks()
   sdk.statuses = ['RESULTS', 'ONGOING', 'PAUSED']
   sdk.initialStatus = 'PAUSED'
@@ -1193,5 +1202,110 @@ describe('VoterFlowProvider, an open set shown together (voterLayout together)',
     await renderFlow()
     expect(probe.current?.facts.room).not.toBeNull()
     expect(probe.current?.screen).toEqual({ kind: 'roomVoted', index: 0, record: 'recorded', set: [0, 1, 2] })
+  })
+})
+
+describe('VoterFlowProvider, every question on one screen (voterLayout together, voterQuestions all)', () => {
+  beforeEach(() => {
+    sdk.voterLayout = 'together'
+    sdk.voterQuestions = 'all'
+  })
+
+  it('casts only the open questions, whatever answers the disabled ones hold', async () => {
+    sdk.statuses = ['RESULTS', 'ONGOING', 'PAUSED']
+    await renderFlow()
+    expect(probe.current?.screen).toEqual({ kind: 'roomAll' })
+    // Question 1 (closed, voted) and 3 (to open) hold answers too: neither is sent.
+    act(() => sdk.watch?.({ '0': '1' }, { name: '0' }))
+    act(() => sdk.watch?.({ '2': '1' }, { name: '2' }))
+    act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
+    await act(async () => {
+      await probe.current?.castGroup()
+    })
+    expect(sdk.vote).toHaveBeenCalledTimes(1)
+    expect(sdk.vote.mock.calls[0][0]).toEqual({ '1': '0' })
+  })
+
+  it('leaves out a paused question and an open one already voted', async () => {
+    sdk.q3Votes = 1
+    sdk.statuses = ['ONGOING', 'ONGOING', 'PAUSED']
+    sdk.checkVoted = ['q1']
+    await renderFlow()
+    expect(probe.current?.facts.room?.questions.map((question) => question.state)).toEqual(['open', 'open', 'paused'])
+    expect(probe.current?.facts.room?.questions[0].cast).toBe('recorded')
+    act(() => sdk.watch?.({ '0': '1' }, { name: '0' }))
+    act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
+    act(() => sdk.watch?.({ '2': '1' }, { name: '2' }))
+    await act(async () => {
+      await probe.current?.castGroup()
+    })
+    expect(sdk.vote).toHaveBeenCalledTimes(1)
+    expect(sdk.vote.mock.calls[0][0]).toEqual({ '1': '0' })
+  })
+
+  it('keeps the answers of a cast that landed, and only those, for the read-only questions', async () => {
+    sdk.statuses = ['RESULTS', 'ONGOING', 'PAUSED']
+    await renderFlow()
+    act(() => sdk.watch?.({ '2': '1' }, { name: '2' }))
+    act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
+    await act(async () => {
+      await probe.current?.castGroup()
+    })
+    expect(probe.current?.state.landed).toEqual({ '1': '0' })
+  })
+
+  it('a cast the check then finds voted elsewhere lands nothing: no answer is named for it', async () => {
+    sdk.statuses = ['RESULTS', 'ONGOING', 'PAUSED']
+    await renderFlow()
+    act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
+    sdk.vote.mockImplementationOnce(async () => {
+      sdk.checkVoted = ['q1', 'q2']
+      return false
+    })
+    await act(async () => {
+      await probe.current?.castGroup()
+    })
+    expect(probe.current?.state.votedElsewhere).toEqual(['q2'])
+    expect(probe.current?.state.sent['1']).toBe('0')
+    expect(probe.current?.state.landed).toEqual({})
+  })
+
+  it('a question that closes while answered stays on the same screen and is left out of the cast', async () => {
+    sdk.statuses = ['RESULTS', 'ONGOING', 'ONGOING']
+    const { reread } = await renderFlow()
+    act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
+    act(() => sdk.watch?.({ '2': '1' }, { name: '2' }))
+    sdk.statuses = ['RESULTS', 'ONGOING', 'RESULTS']
+    reread()
+    await waitFor(() => expect(probe.current?.facts.room?.questions[2].state).toBe('closed'))
+    expect(probe.current?.screen).toEqual({ kind: 'roomAll' })
+    await act(async () => {
+      await probe.current?.castGroup()
+    })
+    expect(sdk.vote.mock.calls[0][0]).toEqual({ '1': '0' })
+  })
+
+  it('casts nothing when no question is open', async () => {
+    sdk.statuses = ['RESULTS', 'PAUSED', 'PAUSED']
+    await renderFlow()
+    expect(probe.current?.screen).toEqual({ kind: 'roomAll' })
+    await act(async () => {
+      await probe.current?.castGroup()
+    })
+    expect(sdk.vote).not.toHaveBeenCalled()
+  })
+
+  it('a vote with one question left keeps the single room question', async () => {
+    sdk.statuses = ['CANCELED', 'CANCELED', 'ONGOING']
+    sdk.checkVoted = []
+    await renderFlow()
+    expect(probe.current?.screen.kind).not.toBe('roomAll')
+  })
+
+  it('without the together layout, every question stays one per screen', async () => {
+    sdk.voterLayout = undefined
+    sdk.statuses = ['RESULTS', 'ONGOING', 'PAUSED']
+    await renderFlow()
+    expect(probe.current?.screen).toEqual({ kind: 'roomQuestion', index: 1, paused: false })
   })
 })

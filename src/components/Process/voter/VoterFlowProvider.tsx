@@ -25,7 +25,7 @@ import type { ProcessBrand } from '~utils/process-brand'
 import { useNow } from '~utils/use-now'
 import { deriveQuestionState, deriveVoteState, hasEndedBySchedule } from '~utils/vote-state'
 import { voterSeesQuestionResult, voterSeesResults } from '~utils/voter-results'
-import { showsOpenSetTogether } from '~utils/voter-layout'
+import { showsAllQuestions, showsOpenSetTogether } from '~utils/voter-layout'
 import { VoterFlowContext, type VoterFlow } from './flow-context'
 import { VOTER_CLOCK_TOLERANCE_MS, VOTER_POLL_MS, VOTER_STATE_GRACE_MS } from './live'
 import { useOwnedAnswers } from './use-owned-answers'
@@ -304,6 +304,8 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
   const togetherSet =
     together && !!roomFacts && roomFacts.questions.filter((question) => question.state !== 'canceled').length > 1
   const room = roomFacts && (roomNeeded(roomFacts.questions) || togetherSet) && !classicPause ? roomFacts : null
+  // A paused together vote that shows every question has one frame for all of it (`roomAll`).
+  const allQuestions = togetherSet && showsAllQuestions(election)
 
   // The open set's key: a parked frame belongs to the set it was left on, so a changed set forgets it.
   const openKey = room ? roomGroupKey(room.questions) || null : null
@@ -333,6 +335,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     room,
     openSetTogether: together,
     togetherClassic,
+    allQuestions,
     byQuestion: !!election && isQuestionByQuestion(election),
     // `hydrating ||`: the first client render repeats the server's HTML, which read the server's own clock.
     endedBySchedule: (hydrating || clockTrusted) && (endPassed || (!!election && hasEndedBySchedule(election, now))),
@@ -566,6 +569,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
             )
           }
         } else {
+          dispatch({ type: 'castLanded', keys: askedSet.map(String) })
           // A together vote that did not start paused ends on the receipt once nothing it may vote is left uncast.
           const allCast = roomQuestions.every(
             (entry, member) =>
@@ -688,6 +692,10 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     skip: (index) => groupIdsOf(index).forEach((questionId) => dispatch({ type: 'skip', questionId })),
     resume: (index) => groupIdsOf(index).forEach((questionId) => dispatch({ type: 'resume', questionId })),
     castQuestion,
+    castGroup: async () => {
+      const group = roomGroup(latestRoom.current?.questions ?? [])
+      if (group.length) await castQuestion(group[0])
+    },
     casting,
     signOut,
     showResults: (on) => dispatch({ type: 'viewResults', on }),

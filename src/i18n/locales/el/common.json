@@ -2034,6 +2034,7 @@
       "note_weighted": "Η ψήφος σας μετράει {{weight}}. Μόλις υποβληθεί, δεν μπορεί να αλλάξει.",
       "open_label": "Ερώτηση {{number}}, ανοιχτή τώρα",
       "open_label_set": "Ερωτήσεις ανοιχτές τώρα",
+      "open_now": "Ερωτήσεις ανοιχτές τώρα: {{numbers}}",
       "open_title": "Μια ερώτηση είναι ανοιχτή",
       "open_title_set": "Οι ερωτήσεις είναι ανοιχτές",
       "paused_label": "Ερώτηση {{number}}, σε παύση",
@@ -2074,7 +2075,8 @@
       "voted_elsewhere_some_other": "Είχατε ήδη ψηφίσει στις ερωτήσεις {{numbers}} από άλλη συσκευή.",
       "voted_title": "Η ψήφος υποβλήθηκε στην ερώτηση {{number}}",
       "voted_title_set": "Οι ψήφοι υποβλήθηκαν σε αυτές τις ερωτήσεις",
-      "will_vote": "Θα ψηφίσετε: <answer>{{answer}}</answer>"
+      "will_vote": "Θα ψηφίσετε: <answer>{{answer}}</answer>",
+      "you_voted": "Ψηφίσατε: <answer>{{answer}}</answer>"
     },
     "sending": {
       "authorizing": "Εξουσιοδότηση της ψήφου",

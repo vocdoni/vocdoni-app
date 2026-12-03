@@ -2090,6 +2090,7 @@
       "note_weighted": "Il tuo voto vale {{weight}}. Una volta espresso, non si può cambiare.",
       "open_label": "Domanda {{number}}, aperta ora",
       "open_label_set": "Domande aperte ora",
+      "open_now": "Domande aperte ora: {{numbers}}",
       "open_title": "C'è una domanda aperta",
       "open_title_set": "Ci sono domande aperte",
       "paused_label": "Domanda {{number}}, in pausa",
@@ -2131,7 +2132,8 @@
       "voted_elsewhere_some_other": "Avevi già votato le domande {{numbers}} da un altro dispositivo.",
       "voted_title": "Voto espresso sulla domanda {{number}}",
       "voted_title_set": "Voti espressi su queste domande",
-      "will_vote": "Voterai: <answer>{{answer}}</answer>"
+      "will_vote": "Voterai: <answer>{{answer}}</answer>",
+      "you_voted": "Hai votato: <answer>{{answer}}</answer>"
     },
     "sending": {
       "authorizing": "Autorizzazione del voto",

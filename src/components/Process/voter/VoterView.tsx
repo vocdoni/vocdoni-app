@@ -18,6 +18,7 @@ import { QuestionScreen } from './screens/QuestionScreen'
 import { ReceiptScreen } from './screens/ReceiptScreen'
 import { ResultsScreen } from './screens/ResultsScreen'
 import { RoomQuestionScreen } from './screens/RoomQuestionScreen'
+import { RoomAllScreen } from './screens/RoomAllScreen'
 import { RoomSetScreen } from './screens/RoomSetScreen'
 import {
   RoomClosedVotedScreen,
@@ -59,6 +60,7 @@ const COLUMN: Partial<Record<VoterScreenKind, VoterShellColumn>> = {
   roomOpen: 'rail',
   roomQuestion: 'rail',
   roomSet: 'rail',
+  roomAll: 'rail',
   roomVoted: 'rail',
   roomSkipped: 'rail',
   roomMissed: 'rail',
@@ -116,6 +118,9 @@ const Screen = ({ screen }: { screen: VoterScreen }) => {
       return <RoomQuestionScreen key={screen.index} index={screen.index} paused={screen.paused} />
     case 'roomSet':
       return <RoomSetScreen key={screen.set.join(',')} set={screen.set} paused={screen.paused} />
+    // One key for the whole vote: a question opening, closing or being cast changes it in place.
+    case 'roomAll':
+      return <RoomAllScreen />
     case 'roomVoted':
       return (
         <RoomVotedScreen
