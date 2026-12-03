@@ -1377,7 +1377,7 @@
     },
     "new_option": "Adicionar uma nova opção",
     "one_by_one": {
-      "hint": "Quando você abre várias perguntas de uma vez, os eleitores respondem uma por tela. Desative para mostrar todas em uma só tela.",
+      "hint": "Os eleitores respondem uma pergunta por tela. Desative para mostrar as perguntas em uma só tela.",
       "label": "Pergunta a pergunta"
     },
     "option": {
@@ -1402,11 +1402,17 @@
       "title": "Visibilidade dos resultados"
     },
     "settings": "Configurações",
+    "show_all": {
+      "hint": "Os eleitores veem todas as perguntas na página de votação, inclusive as que ainda não foram abertas. Desative para mostrar só as perguntas abertas agora.",
+      "label": "Mostrar todas as perguntas"
+    },
     "start_datetime": "Data e hora de início",
     "start_paused": {
       "hint": "As perguntas começam pausadas. Você as abre na página da votação, uma a uma, em grupos ou todas de uma vez.",
-      "label": "Abrir você mesmo as perguntas",
-      "locked": "Este rascunho já começa pausado. Aqui você não pode mudar isso."
+      "label": "Abrir você mesmo as perguntas"
+    },
+    "voter_layout": {
+      "locked": "Este rascunho já tem essas configurações. Você não pode alterá-las aqui."
     },
     "voter_results": {
       "help_all": "Quem vota pode ver os resultados na página de votação. Os resultados ocultos até o fim aparecem quando a votação terminar.",

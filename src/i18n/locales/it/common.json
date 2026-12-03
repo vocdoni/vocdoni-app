@@ -1377,7 +1377,7 @@
     },
     "new_option": "Aggiungi una nuova opzione",
     "one_by_one": {
-      "hint": "Quando apri più domande insieme, i votanti rispondono una per schermata. Disattiva l'opzione per mostrarle tutte su un'unica schermata.",
+      "hint": "I votanti rispondono a una domanda per schermata. Disattiva l'opzione per mostrare le domande su un'unica schermata.",
       "label": "Domanda per domanda"
     },
     "option": {
@@ -1402,11 +1402,17 @@
       "title": "Visibilità risultati"
     },
     "settings": "Impostazioni",
+    "show_all": {
+      "hint": "I votanti vedono tutte le domande nella pagina di voto, comprese quelle non ancora aperte. Disattiva l'opzione per mostrare solo le domande aperte ora.",
+      "label": "Mostra tutte le domande"
+    },
     "start_datetime": "Data e ora di inizio",
     "start_paused": {
       "hint": "Le domande partono in pausa. Le apri dalla pagina della votazione, una alla volta, a gruppi o tutte insieme.",
-      "label": "Apri tu le domande",
-      "locked": "Questa bozza parte già in pausa. Qui non puoi cambiarla."
+      "label": "Apri tu le domande"
+    },
+    "voter_layout": {
+      "locked": "Questa bozza ha già queste impostazioni. Qui non puoi cambiarle."
     },
     "voter_results": {
       "help_all": "Chi vota può vedere i risultati nella pagina di voto. I risultati nascosti fino alla fine compaiono quando la votazione finisce.",

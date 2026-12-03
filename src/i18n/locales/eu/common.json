@@ -1346,7 +1346,7 @@
     },
     "new_option": "Gehitu aukera berria",
     "one_by_one": {
-      "hint": "Hainbat galdera batera irekitzen dituzunean, botogileek pantaila bakoitzean galdera bat erantzuten dute. Itzali galdera guztiak pantaila bakarrean erakusteko.",
+      "hint": "Botogileek galdera bat erantzuten dute pantaila bakoitzean. Itzali galderak pantaila bakarrean erakusteko.",
       "label": "Galderaz galdera"
     },
     "option": {
@@ -1371,11 +1371,17 @@
       "title": "Emaitzen ikusgaitasuna"
     },
     "settings": "Konfigurazioa",
+    "show_all": {
+      "hint": "Botogileek galdera guztiak ikusten dituzte bozketa-orrian, oraindik ireki ez direnak barne. Itzali orain irekita dauden galderak bakarrik erakusteko.",
+      "label": "Erakutsi galdera guztiak"
+    },
     "start_datetime": "Hasiera-data eta -ordua",
     "start_paused": {
       "hint": "Galderak pausatuta hasten dira. Bozketaren orritik irekitzen dituzu, banan-banan, taldeka edo guztiak batera.",
-      "label": "Galderak zeuk irekitzea",
-      "locked": "Zirriborro honek dagoeneko pausatuta hasten da. Hemen ezin duzu aldatu."
+      "label": "Galderak zeuk irekitzea"
+    },
+    "voter_layout": {
+      "locked": "Zirriborro honek badu konfigurazio hau. Hemen ezin duzu aldatu."
     },
     "voter_results": {
       "help_all": "Bozkatzaileek emaitzak bozketa-orrian ikus ditzakete. Amaiera arte ezkutuan dauden emaitzak bozketa amaitzean agertzen dira.",

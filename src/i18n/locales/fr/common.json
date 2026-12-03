@@ -1377,7 +1377,7 @@
     },
     "new_option": "Ajouter une nouvelle option",
     "one_by_one": {
-      "hint": "Lorsque vous ouvrez plusieurs questions ensemble, les électeurs y répondent une par écran. Désactivez cette option pour les afficher toutes sur un seul écran.",
+      "hint": "Les électeurs répondent à une question par écran. Désactivez cette option pour afficher les questions sur un seul écran.",
       "label": "Question par question"
     },
     "option": {
@@ -1402,11 +1402,17 @@
       "title": "Visibilité des résultats"
     },
     "settings": "Paramètres",
+    "show_all": {
+      "hint": "Les électeurs voient toutes les questions sur la page de vote, y compris celles qui ne sont pas encore ouvertes. Désactivez cette option pour n'afficher que les questions ouvertes maintenant.",
+      "label": "Afficher toutes les questions"
+    },
     "start_datetime": "Date et heure de début",
     "start_paused": {
       "hint": "Les questions démarrent en pause. Vous les ouvrez depuis la page du vote, une par une, par groupes ou toutes à la fois.",
-      "label": "Ouvrir les questions vous-même",
-      "locked": "Ce brouillon démarre déjà en pause. Vous ne pouvez pas le modifier ici."
+      "label": "Ouvrir les questions vous-même"
+    },
+    "voter_layout": {
+      "locked": "Ce brouillon a déjà ces réglages. Vous ne pouvez pas les modifier ici."
     },
     "voter_results": {
       "help_all": "Les votants peuvent voir les résultats sur la page de vote. Les résultats masqués jusqu'à la fin apparaissent à la clôture du vote.",

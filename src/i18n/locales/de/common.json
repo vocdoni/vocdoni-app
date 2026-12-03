@@ -1346,7 +1346,7 @@
     },
     "new_option": "Neue Option hinzufügen",
     "one_by_one": {
-      "hint": "Wenn du mehrere Fragen gleichzeitig öffnest, beantworten die Wählenden sie jeweils auf einer eigenen Seite. Schalte es aus, um alle auf einer Seite zu zeigen.",
+      "hint": "Die Wählenden beantworten eine Frage pro Seite. Schalte es aus, um die Fragen auf einer Seite zu zeigen.",
       "label": "Frage für Frage"
     },
     "option": {
@@ -1371,11 +1371,17 @@
       "title": "Sichtbarkeit der Ergebnisse"
     },
     "settings": "Einstellungen",
+    "show_all": {
+      "hint": "Die Wählenden sehen auf der Abstimmungsseite alle Fragen, auch die noch nicht geöffneten. Schalte es aus, um nur die gerade geöffneten Fragen zu zeigen.",
+      "label": "Alle Fragen zeigen"
+    },
     "start_datetime": "Startdatum und -uhrzeit",
     "start_paused": {
       "hint": "Die Fragen starten pausiert. Du öffnest sie auf der Seite der Abstimmung einzeln, in Gruppen oder alle auf einmal.",
-      "label": "Fragen selbst öffnen",
-      "locked": "Dieser Entwurf startet bereits pausiert. Hier kannst du das nicht ändern."
+      "label": "Fragen selbst öffnen"
+    },
+    "voter_layout": {
+      "locked": "Dieser Entwurf hat diese Einstellungen bereits. Du kannst sie hier nicht ändern."
     },
     "voter_results": {
       "help_all": "Die Abstimmenden sehen die Ergebnisse auf der Abstimmungsseite. Bis zum Ende verborgene Ergebnisse erscheinen, wenn die Abstimmung endet.",

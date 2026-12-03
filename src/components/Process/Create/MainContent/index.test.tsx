@@ -28,11 +28,16 @@ vi.mock('~components/Layout/Uploader', () => ({
   ImageUploader: () => <div data-testid='image-uploader' />,
 }))
 
-const QuestionsHarness = ({ questionCount, startPaused = false }: { questionCount: number; startPaused?: boolean }) => {
+type HarnessProps = { questionCount: number; startPaused?: boolean } & Partial<
+  Pick<Process, 'oneByOne' | 'draftTogether'>
+>
+
+const QuestionsHarness = ({ questionCount, startPaused = false, ...over }: HarnessProps) => {
   const methods = useForm<Process>({
     defaultValues: {
       ...defaultProcessValues,
       startPaused,
+      ...over,
       questions: Array.from({ length: questionCount }, () => ({ ...defaultQuestion })),
     },
   })
@@ -62,47 +67,58 @@ describe('Questions', () => {
     expect(screen.getByText(/at most 15 questions/)).toBeInTheDocument()
   })
 
-  describe('start paused', () => {
+  describe('the voter layout card', () => {
     const label = /Open the questions yourself/
     const oneByOneLabel = /Question by question/
+    const showAllLabel = /Show every question/
+    // The question cards have checkboxes of their own: the card's switches are the named ones.
+    const switches = () => screen.queryAllByRole('checkbox').filter((checkbox) => checkbox.hasAttribute('name'))
+    const names = () => switches().map((checkbox) => checkbox.getAttribute('name'))
 
-    it('lets the organizer open the questions themselves when the flag is on', async () => {
-      const user = userEvent.setup()
+    it('offers question by question and starting paused on every vote when the flag is on, both off', () => {
       render(<QuestionsHarness questionCount={1} />, { appEnv: { QUESTION_BY_QUESTION: true } })
 
-      expect(screen.getByRole('checkbox', { name: label })).not.toBeChecked()
-      expect(screen.getByRole('checkbox', { name: label })).toBeEnabled()
-      expect(screen.getByRole('checkbox', { name: label })).toHaveAccessibleDescription(/start paused/)
-
-      await user.click(screen.getByRole('checkbox', { name: label }))
-
-      expect(screen.getByRole('checkbox', { name: label })).toBeChecked()
-    })
-
-    it('shows the question by question switch only once the questions start paused', async () => {
-      const user = userEvent.setup()
-      render(<QuestionsHarness questionCount={1} />, { appEnv: { QUESTION_BY_QUESTION: true } })
-
-      expect(screen.queryByRole('checkbox', { name: oneByOneLabel })).not.toBeInTheDocument()
-
-      await user.click(screen.getByRole('checkbox', { name: label }))
-
+      expect(names()).toEqual(['oneByOne', 'startPaused'])
       expect(screen.getByRole('checkbox', { name: oneByOneLabel })).not.toBeChecked()
+      expect(screen.getByRole('checkbox', { name: oneByOneLabel })).toBeEnabled()
+      expect(screen.getByRole('checkbox', { name: oneByOneLabel })).toHaveAccessibleDescription(
+        /one question per screen/
+      )
+      expect(screen.getByRole('checkbox', { name: label })).not.toBeChecked()
+      expect(screen.getByRole('checkbox', { name: label })).toHaveAccessibleDescription(/start paused/)
+      expect(screen.queryByRole('checkbox', { name: showAllLabel })).not.toBeInTheDocument()
     })
 
-    it('toggles the one by one choice of a paused vote', async () => {
+    it('toggles question by question on a vote that does not start paused', async () => {
       const user = userEvent.setup()
-      render(<QuestionsHarness questionCount={1} startPaused />, { appEnv: { QUESTION_BY_QUESTION: true } })
+      render(<QuestionsHarness questionCount={1} />, { appEnv: { QUESTION_BY_QUESTION: true } })
 
       await user.click(screen.getByRole('checkbox', { name: oneByOneLabel }))
 
       expect(screen.getByRole('checkbox', { name: oneByOneLabel })).toBeChecked()
     })
 
-    it('hides the switch when the flag is off', () => {
+    it('shows the show every question switch, on, only once the questions start paused', async () => {
+      const user = userEvent.setup()
+      render(<QuestionsHarness questionCount={1} />, { appEnv: { QUESTION_BY_QUESTION: true } })
+
+      await user.click(screen.getByRole('checkbox', { name: label }))
+
+      expect(names()).toEqual(['oneByOne', 'startPaused', 'showAllQuestions'])
+      expect(screen.getByRole('checkbox', { name: showAllLabel })).toBeChecked()
+      expect(screen.getByRole('checkbox', { name: showAllLabel })).toHaveAccessibleDescription(/voting page/)
+
+      await user.click(screen.getByRole('checkbox', { name: showAllLabel }))
+      expect(screen.getByRole('checkbox', { name: showAllLabel })).not.toBeChecked()
+
+      await user.click(screen.getByRole('checkbox', { name: label }))
+      expect(screen.queryByRole('checkbox', { name: showAllLabel })).not.toBeInTheDocument()
+    })
+
+    it('hides the card when the flag is off', () => {
       render(<QuestionsHarness questionCount={1} />, { appEnv: { QUESTION_BY_QUESTION: false } })
 
-      expect(screen.queryByRole('checkbox', { name: label })).not.toBeInTheDocument()
+      expect(switches()).toEqual([])
     })
 
     it('keeps a draft that started paused on, read-only, when the flag is off', () => {
@@ -111,8 +127,17 @@ describe('Questions', () => {
       })
 
       expect(screen.getByRole('checkbox', { name: label })).toBeChecked()
-      expect(screen.getByRole('checkbox', { name: label })).toBeDisabled()
-      expect(screen.getByRole('checkbox', { name: label })).toHaveAccessibleDescription(/can't change it here/)
+      for (const checkbox of switches()) expect(checkbox).toBeDisabled()
+      expect(names()).toEqual(['oneByOne', 'startPaused', 'showAllQuestions'])
+      expect(screen.getByText(/can't change them here/)).toBeInTheDocument()
+    })
+
+    it('keeps a draft stored together read-only when the flag is off', () => {
+      render(<QuestionsHarness questionCount={1} draftTogether />, { appEnv: { QUESTION_BY_QUESTION: false } })
+
+      expect(names()).toEqual(['oneByOne', 'startPaused'])
+      expect(screen.getByRole('checkbox', { name: oneByOneLabel })).not.toBeChecked()
+      for (const checkbox of switches()) expect(checkbox).toBeDisabled()
     })
   })
 })

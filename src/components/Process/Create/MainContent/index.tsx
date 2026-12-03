@@ -1,4 +1,4 @@
-import { Box, Button, HStack, Icon, Switch, Text, VStack } from '@chakra-ui/react'
+import { Box, Button, Card, HStack, Icon, Switch, Text, VStack } from '@chakra-ui/react'
 import {
   closestCenter,
   DndContext,
@@ -48,7 +48,7 @@ const DeleteQuestionModal = ({ open, onOpenChange, removeQuestion }) => {
 }
 
 type FormSwitchProps = {
-  name: 'startPaused' | 'oneByOne'
+  name: 'startPaused' | 'oneByOne' | 'showAllQuestions'
   label: string
   hint: string
   disabled?: boolean
@@ -86,51 +86,57 @@ const FormSwitch = ({ name, label, hint, disabled = false }: FormSwitchProps) =>
   )
 }
 
-const StartPausedSwitch = () => {
+/**
+ * How voters see the questions, in one card above them. With the flag off only a draft that already made a choice
+ * (started paused, or stored together) shows it, read-only, so the save keeps what the draft holds.
+ */
+const VoterLayoutCard = () => {
   const { t } = useTranslation()
   const { control } = useFormContext<Process>()
-  const { QUESTION_BY_QUESTION: startPausedEnabled } = useAppEnv()
+  const { QUESTION_BY_QUESTION: enabled } = useAppEnv()
   const startPaused = useWatch({ control, name: 'startPaused' })
+  const draftTogether = useWatch({ control, name: 'draftTogether' })
 
-  // With the flag off the switch is hidden, unless a draft already started paused: then it shows on, disabled.
-  if (!startPausedEnabled && !startPaused) return null
+  if (!enabled && !startPaused && !draftTogether) return null
 
   return (
-    <FormSwitch
-      name='startPaused'
-      label={t('process_create.start_paused.label', { defaultValue: 'Open the questions yourself' })}
-      hint={
-        startPausedEnabled
-          ? t('process_create.start_paused.hint', {
-              defaultValue:
-                "The questions start paused. You open them one by one, in groups or all at once, from the vote's page.",
-            })
-          : t('process_create.start_paused.locked', {
-              defaultValue: "This draft already starts paused. You can't change it here.",
-            })
-      }
-      disabled={!startPausedEnabled}
-    />
-  )
-}
-
-// Only a paused vote has a layout choice: its voters see the questions opened together one per screen or on one screen
-const OneByOneSwitch = () => {
-  const { t } = useTranslation()
-  const { control } = useFormContext<Process>()
-  const startPaused = useWatch({ control, name: 'startPaused' })
-
-  if (!startPaused) return null
-
-  return (
-    <FormSwitch
-      name='oneByOne'
-      label={t('process_create.one_by_one.label', { defaultValue: 'Question by question' })}
-      hint={t('process_create.one_by_one.hint', {
-        defaultValue:
-          'When you open several questions together, voters answer them one per screen. Turn it off to show them all on one screen.',
-      })}
-    />
+    <Card.Root variant='section' size='sm' gap='4'>
+      <FormSwitch
+        name='oneByOne'
+        label={t('process_create.one_by_one.label', { defaultValue: 'Question by question' })}
+        hint={t('process_create.one_by_one.hint', {
+          defaultValue: 'Voters answer one question per screen. Turn it off to show the questions on one screen.',
+        })}
+        disabled={!enabled}
+      />
+      <FormSwitch
+        name='startPaused'
+        label={t('process_create.start_paused.label', { defaultValue: 'Open the questions yourself' })}
+        hint={t('process_create.start_paused.hint', {
+          defaultValue:
+            "The questions start paused. You open them one by one, in groups or all at once, from the vote's page.",
+        })}
+        disabled={!enabled}
+      />
+      {startPaused && (
+        <FormSwitch
+          name='showAllQuestions'
+          label={t('process_create.show_all.label', { defaultValue: 'Show every question' })}
+          hint={t('process_create.show_all.hint', {
+            defaultValue:
+              'Voters see every question on the voting page, including the ones not open yet. Turn it off to show only the questions open now.',
+          })}
+          disabled={!enabled}
+        />
+      )}
+      {!enabled && (
+        <Text textStyle='caption' color='fg.muted'>
+          {t('process_create.voter_layout.locked', {
+            defaultValue: "This draft already has these settings. You can't change them here.",
+          })}
+        </Text>
+      )}
+    </Card.Root>
   )
 }
 
@@ -215,8 +221,7 @@ export const Questions = () => {
 
   return (
     <VStack align='stretch' gap='4'>
-      <StartPausedSwitch />
-      <OneByOneSwitch />
+      <VoterLayoutCard />
       <DndContext
         sensors={sensors}
         collisionDetection={closestCenter}

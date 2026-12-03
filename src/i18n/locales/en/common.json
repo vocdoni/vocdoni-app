@@ -1346,7 +1346,7 @@
     },
     "new_option": "Add a new option",
     "one_by_one": {
-      "hint": "When you open several questions together, voters answer them one per screen. Turn it off to show them all on one screen.",
+      "hint": "Voters answer one question per screen. Turn it off to show the questions on one screen.",
       "label": "Question by question"
     },
     "option": {
@@ -1371,11 +1371,17 @@
       "title": "Result visibility"
     },
     "settings": "Settings",
+    "show_all": {
+      "hint": "Voters see every question on the voting page, including the ones not open yet. Turn it off to show only the questions open now.",
+      "label": "Show every question"
+    },
     "start_datetime": "Start date and time",
     "start_paused": {
       "hint": "The questions start paused. You open them one by one, in groups or all at once, from the vote's page.",
-      "label": "Open the questions yourself",
-      "locked": "This draft already starts paused. You can't change it here."
+      "label": "Open the questions yourself"
+    },
+    "voter_layout": {
+      "locked": "This draft already has these settings. You can't change them here."
     },
     "voter_results": {
       "help_all": "Voters can see the results on the voting page. Results hidden until the end appear when the vote ends.",

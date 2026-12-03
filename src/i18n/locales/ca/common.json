@@ -1377,7 +1377,7 @@
     },
     "new_option": "Afegeix una opció",
     "one_by_one": {
-      "hint": "Quan obres diverses preguntes alhora, els votants les responen una per pantalla. Desactiva-ho per mostrar-les totes en una sola pantalla.",
+      "hint": "Els votants responen una pregunta per pantalla. Desactiva-ho per mostrar les preguntes en una sola pantalla.",
       "label": "Pregunta per pregunta"
     },
     "option": {
@@ -1402,11 +1402,17 @@
       "title": "Visibilitat dels resultats"
     },
     "settings": "Configuració",
+    "show_all": {
+      "hint": "Els votants veuen totes les preguntes a la pàgina de votació, també les que encara no s'han obert. Desactiva-ho per mostrar només les preguntes obertes ara.",
+      "label": "Mostra totes les preguntes"
+    },
     "start_datetime": "Data i hora d'inici",
     "start_paused": {
       "hint": "Les preguntes comencen en pausa. Les obres des de la pàgina de la votació, una a una, en grups o totes alhora.",
-      "label": "Obre tu mateix les preguntes",
-      "locked": "Aquest esborrany ja comença en pausa. Aquí no el pots canviar."
+      "label": "Obre tu mateix les preguntes"
+    },
+    "voter_layout": {
+      "locked": "Aquest esborrany ja té aquesta configuració. Aquí no la pots canviar."
     },
     "voter_results": {
       "help_all": "Qui vota pot veure els resultats a la pàgina de votació. Els resultats ocults fins al final apareixen quan acaba la votació.",
