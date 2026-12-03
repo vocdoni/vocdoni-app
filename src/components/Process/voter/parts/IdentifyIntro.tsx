@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { MetadataVerificationIndicator } from '~components/Process/MetadataVerification/Indicator'
 import { AgendaList } from '~components/ui/AgendaList'
 import { useVoterFlow } from '../flow-context'
 import { textOf } from '../format'
@@ -26,6 +27,7 @@ export const IdentifyIntro = ({ help }: { help: ReactNode }) => {
     <>
       <ScreenLead>{t('voter.welcome.lead')}</ScreenLead>
       <VoterMedia />
+      <MetadataVerificationIndicator />
       <AgendaList
         mt='ballot.agenda'
         label={t('voter.agenda')}

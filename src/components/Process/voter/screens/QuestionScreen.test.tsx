@@ -9,6 +9,13 @@ vi.mock('../parts/QuestionBody', () => ({
   QuestionBody: ({ index }: { index: number }) => <h1>Question {index + 1}</h1>,
 }))
 
+// Whether the last cast was refused for a stale ballot; the reload itself is BallotUpdateProvider's.
+const ballotUpdate = vi.hoisted(() => ({ updated: false }))
+vi.mock('~components/Process/BallotUpdate', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('~components/Process/BallotUpdate')>()),
+  useBallotUpdate: () => ({ updated: ballotUpdate.updated, report: () => {}, clear: () => {} }),
+}))
+
 const answered = { ...initialVoterState, answers: { '0': '1', '1': '0' } }
 const OPEN = testRoom(['open', 'open'])
 const flowOn = (room: RoomFacts, over: Partial<VoterFlow> = {}) =>
@@ -84,6 +91,18 @@ describe('QuestionScreen, votable', () => {
     unmount()
     renderWithFlow(<QuestionScreen index={1} votable />, flowOn(OPEN, { state: failed }))
     expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('a cast refused for a stale ballot: says the ballot was updated, not the error', () => {
+    ballotUpdate.updated = true
+    try {
+      const stale = { ...answered, castError: 'errors.vote_failed_unknown', castQuestionId: 'q1' }
+      renderWithFlow(<QuestionScreen index={0} votable />, flowOn(OPEN, { state: stale }))
+      expect(screen.getByRole('alert')).toHaveTextContent('The ballot has been updated')
+      expect(screen.queryByText('errors.vote_failed_unknown')).toBeNull()
+    } finally {
+      ballotUpdate.updated = false
+    }
   })
 })
 
