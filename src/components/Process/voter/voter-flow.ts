@@ -212,7 +212,7 @@ export type VoterAction =
   | { type: 'restore'; step: VoterStep }
   | { type: 'answer'; key: string; value: Answer }
   | { type: 'memo'; key: string; value: string }
-  | { type: 'castStarted'; questionId?: string; questionIds?: readonly string[] }
+  | { type: 'castStarted'; questionId?: string; questionIds?: readonly string[]; unlanded?: readonly string[] }
   | { type: 'questionCastSucceeded' }
   | { type: 'park'; questionId: string }
   | { type: 'skip'; questionId: string }
@@ -221,7 +221,7 @@ export type VoterAction =
   | { type: 'castDropped'; questions: readonly DroppedAnswer[] }
   | { type: 'castFailed'; message: string; unconfirmed?: boolean; at?: number; questionId?: string }
   | { type: 'castFoundVoted'; questionIds: readonly string[] }
-  | { type: 'castLanded'; keys: readonly string[] }
+  | { type: 'castLanded'; keys: readonly string[]; questionIds: readonly string[] }
   | { type: 'castLate'; questionId: string }
   | { type: 'castRefused'; questionId: string; message: string }
   | { type: 'ineligibleSeen'; questionIds: readonly string[] }
@@ -297,15 +297,19 @@ export const voterReducer = (state: VoterLocalState, action: VoterAction): Voter
         castUnconfirmed: false,
         sent: { ...state.answers },
         dropped: [],
+        // An answer the last cast dropped never landed: `dropped` is cleared here, so it is forgotten here too.
+        landed: Object.fromEntries(Object.entries(state.landed).filter(([key]) => !action.unlanded?.includes(key))),
         viewResults: false,
         castQuestionId: action.questionId ?? null,
         castSet: action.questionIds ?? [],
       }
-    case 'castLanded':
-      return {
-        ...state,
-        landed: { ...state.landed, ...Object.fromEntries(action.keys.map((key) => [key, state.sent[key]])) },
-      }
+    case 'castLanded': {
+      // `questionIds[i]` is the question of `keys[i]`; one the SDK dropped from this cast never landed.
+      const kept = action.keys.filter(
+        (_, i) => !state.dropped.some((drop) => drop.questionId === action.questionIds[i])
+      )
+      return { ...state, landed: { ...state.landed, ...Object.fromEntries(kept.map((key) => [key, state.sent[key]])) } }
+    }
     case 'questionCastSucceeded': {
       // Question by question: frame 3 follows from the SDK's state; the receipt is the all-at-once screen.
       const sent = castIdsOf(state)

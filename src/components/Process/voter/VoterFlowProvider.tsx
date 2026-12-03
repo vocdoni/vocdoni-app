@@ -524,6 +524,9 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
         type: 'castStarted',
         questionId: questions[askedSet[0]].id,
         questionIds: askedSet.map((member) => questions[member].id),
+        unlanded: latest.current.dropped.map((drop) =>
+          String(questions.findIndex((entry) => entry.id === drop.questionId))
+        ),
       })
       try {
         // Only the asked set's answers: the SDK signs the batch it is given, and locks what its own form locks.
@@ -572,7 +575,11 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
             )
           }
         } else {
-          dispatch({ type: 'castLanded', keys: askedSet.map(String) })
+          dispatch({
+            type: 'castLanded',
+            keys: askedSet.map(String),
+            questionIds: askedSet.map((member) => questions[member].id),
+          })
           // A together vote that did not start paused ends on the receipt once nothing it may vote is left uncast.
           const allCast = roomQuestions.every(
             (entry, member) =>

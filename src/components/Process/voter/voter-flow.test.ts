@@ -1614,6 +1614,21 @@ describe('dropped answers: the SDK left them out of a cast', () => {
     expect(voterReducer(dropping, { type: 'signedOut' }).dropped).toEqual([])
   })
 
+  it('a cast forgets the answers the last one dropped from what landed', () => {
+    const state = local({ landed: { '1': '0', '2': '1' }, dropped: [{ questionId: 'q2', reason: 'paused' }] })
+    expect(voterReducer(state, { type: 'castStarted', unlanded: ['1'] }).landed).toEqual({ '2': '1' })
+  })
+
+  it('a cast that landed never records the question the SDK dropped from it', () => {
+    const state = local({
+      sent: { '0': '1', '1': '0' },
+      dropped: [{ questionId: 'q2', reason: 'paused' }],
+    })
+    expect(voterReducer(state, { type: 'castLanded', keys: ['0', '1'], questionIds: ['q1', 'q2'] }).landed).toEqual({
+      '0': '1',
+    })
+  })
+
   // q1 and q2 were cast together and q1 was dropped; q3 was not part of the cast.
   const cast: Partial<VoterLocalState> = {
     dropped: [{ questionId: 'q1', reason: 'paused' }],
