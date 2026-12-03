@@ -19,6 +19,8 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from 'react'
+import { useBallotUpdate } from '~components/Process/BallotUpdate'
+import { isStaleBallotError } from '~components/Process/stale-ballot'
 import { useCspAuthContext } from '~components/Process/voter/csp/CspStepsProvider'
 import { isQuestionByQuestion } from '~src/types/voting-process'
 import type { ProcessBrand } from '~utils/process-brand'
@@ -148,6 +150,9 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
   const { fmethods, vote } = useQuestionsForm()
   const localize = useReactComponentsLocalize()
   const queryClient = useQueryClient()
+  const ballotUpdate = useBallotUpdate()
+  const reportStaleBallot = ballotUpdate?.report
+  const clearStaleBallot = ballotUpdate?.clear
   const clock = useNow(VOTER_POLL_MS)
   const serverNow = useContext(VoterServerNow)
   const hydrating = useHydrating()
@@ -438,13 +443,15 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
   // dated: only a relay's refusal can have come after a close.
   const failCast = useCallback(
     (failure: ReturnType<typeof castFailureOf>, questionId: string) => {
+      // A ballot that changed under the voter reloads the process; the cast error then says so (`BallotUpdatedNotice`).
+      if (isStaleBallotError(failure.message)) reportStaleBallot?.()
       if (isEligibilityRefusal(failure.message, localize)) {
         dispatch({ type: 'castFailed', message: localize('errors.vote_ineligible_question'), questionId })
       } else {
         dispatch({ type: 'castFailed', ...failure, at: Date.now() + serverOffset, questionId })
       }
     },
-    [localize, serverOffset]
+    [localize, reportStaleBallot, serverOffset]
   )
 
   // The SDK publishes what a cast did in its state (`voteStatus`, `voterQuestions`, `droppedQuestions`), so the outcome
@@ -565,6 +572,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     async (index: number) => {
       const question = questions[index]
       if (!question || castingRef.current || voting) return
+      clearStaleBallot?.()
       const key = String(index)
       // A refusal sends nothing, but never passes in silence: the question says why, as a failed cast does.
       const refuse = (message: string) => dispatch({ type: 'castRefused', questionId: question.id, message })
@@ -624,6 +632,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
         // `vote()` reports its failures through the form, but anything it throws must still end with a sentence on
         // the question (the SDK's generic one, from an empty message), not an unhandled rejection. It holds no answer.
         console.error('Voter cast failed:', error)
+        if (isStaleBallotError(error)) reportStaleBallot?.()
         if (session === sessionRef.current) {
           dispatch({ type: 'castFailed', message: '', at: Date.now() + serverOffset, questionId: question.id })
         }
@@ -638,6 +647,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     },
     [
       check,
+      clearStaleBallot,
       fmethods,
       id,
       localize,
@@ -646,6 +656,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
       pendingVotes,
       queryClient,
       questions,
+      reportStaleBallot,
       serverOffset,
       vote,
       voteStatus,
@@ -659,6 +670,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     const roomQuestions = latestRoom.current?.questions ?? []
     const group = roomGroup(roomQuestions)
     if (!group.length || castingRef.current || voting) return
+    clearStaleBallot?.()
     const refuse = (questionId: string, message: string) => dispatch({ type: 'castRefused', questionId, message })
     const answeredNow = questions.map((question, member) =>
       isAnswered(question, latest.current.answers[String(member)], !!lockedNotice(question.id))
@@ -738,6 +750,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
       }
     } catch (error) {
       console.error('Voter cast failed:', error)
+      if (isStaleBallotError(error)) reportStaleBallot?.()
       if (session === sessionRef.current) dispatch({ type: 'castFailed', message: '', at: Date.now() + serverOffset })
       void queryClient.invalidateQueries({ queryKey: voterCheckKey(id) })
     } finally {
@@ -749,6 +762,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     }
   }, [
     check,
+    clearStaleBallot,
     fmethods,
     id,
     localize,
@@ -757,6 +771,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     pendingVotes,
     queryClient,
     questions,
+    reportStaleBallot,
     serverOffset,
     vote,
     voteStatus,
