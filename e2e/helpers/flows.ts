@@ -214,6 +214,11 @@ export type ProcessSpec = {
    */
   oneByOne?: boolean
   /**
+   * The create form's "Show every question" switch, on when a paused start is chosen: voters see every question, not
+   * only the open ones. Meaningful with `startPaused`; `false` turns it off.
+   */
+  showAllQuestions?: boolean
+  /**
    * "Show the results to voters": the voting page offers the live count and the results. Off by default, as in the
    * wizard, so a spec that reads results turns it on.
    */
@@ -300,6 +305,12 @@ export const fillProcessWizard = async (page: Page, spec: ProcessSpec): Promise<
     const startPaused = page.locator('input[name="startPaused"]')
     await toggleSwitch(page.locator('[data-scope="switch"]').filter({ has: startPaused }))
     await expect(startPaused).toBeChecked()
+
+    if (spec.showAllQuestions === false) {
+      const showAll = page.locator('input[name="showAllQuestions"]')
+      await toggleSwitch(page.locator('[data-scope="switch"]').filter({ has: showAll }))
+      await expect(showAll).not.toBeChecked()
+    }
   }
 
   for (const [index, question] of spec.questions.entries()) {
