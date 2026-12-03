@@ -27,6 +27,10 @@ describe('useFormToVotingProcessRequest start paused', () => {
     expect(build(true, flag)).toMatchObject({ initialStatus: 'PAUSED' })
   })
 
+  it.each([true, false])('always commits the metadata hash (paused %s)', (paused) => {
+    expect(build(paused, true)).toMatchObject({ commitMetadataHash: true })
+  })
+
   it.each([true, false])('leaves initialStatus out when the questions start open (flag %s)', (flag) => {
     expect(build(false, flag)).not.toHaveProperty('initialStatus')
   })
