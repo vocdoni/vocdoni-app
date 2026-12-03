@@ -31,6 +31,8 @@ const sdk = vi.hoisted(() => ({
   // Question by question only when PAUSED: any other value reads the process as an all-at-once vote (no room).
   // As the API sends it: 'PAUSED' for a vote created question by question, else nothing.
   initialStatus: 'PAUSED' as string | undefined,
+  // The process status the SDK computes (`useElection().status`).
+  status: 'ONGOING',
   // The creator's layout choice, on every question's metadata (`voterLayout`); unset for a vote that predates it.
   voterLayout: undefined as 'together' | undefined,
   endDate: '2099-12-01T19:00:00.000Z',
@@ -146,7 +148,9 @@ vi.mock('@vocdoni/react-components', async (importOriginal) => {
     get election() {
       return electionOf()
     },
-    status: 'ONGOING',
+    get status() {
+      return sdk.status
+    },
     connected: true,
     authToken: 'tok',
     check,
@@ -216,6 +220,7 @@ beforeEach(() => {
   vi.restoreAllMocks()
   sdk.statuses = ['RESULTS', 'ONGOING', 'PAUSED']
   sdk.initialStatus = 'PAUSED'
+  sdk.status = 'ONGOING'
   sdk.endDate = '2099-12-01T19:00:00.000Z'
 })
 
@@ -1047,14 +1052,104 @@ describe('VoterFlowProvider, an open set shown together (voterLayout together)',
     expect(sdk.vote).not.toHaveBeenCalled()
   })
 
-  it('a vote that did not start paused keeps the stepped set, whatever its questions say', async () => {
+  it('a vote that did not start paused: the welcome, its open questions on one screen, then the receipt', async () => {
     sdk.initialStatus = undefined
     sdk.statuses = ['RESULTS', 'ONGOING', 'ONGOING']
     await renderFlow()
-    expect(probe.current?.facts.openSetTogether).toBe(false)
+    expect(probe.current?.facts.openSetTogether).toBe(true)
+    expect(probe.current?.screen).toEqual({ kind: 'welcome' })
+    act(() => probe.current?.start())
+    expect(probe.current?.screen).toEqual({ kind: 'roomSet', set: [1, 2], paused: false })
+    act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
+    act(() => sdk.watch?.({ '2': '1' }, { name: '2' }))
+    await act(async () => {
+      await probe.current?.castQuestion(1)
+    })
+    expect(sdk.vote.mock.calls[0][0]).toEqual({ '1': '0', '2': '1' })
+    expect(probe.current?.screen).toEqual({ kind: 'receipt' })
+  })
+
+  it('a vote that did not start paused, with every question open, runs in the room too', async () => {
+    sdk.initialStatus = undefined
+    sdk.statuses = ['ONGOING', 'ONGOING', 'ONGOING']
+    sdk.checkVoted = []
+    await renderFlow()
     expect(probe.current?.facts.room).not.toBeNull()
-    expect(probe.current?.screen).toEqual({ kind: 'question', index: 1, paused: false, set: true })
-    expect(probe.current?.form).toEqual([1, 2])
+    act(() => probe.current?.start())
+    expect(probe.current?.screen).toEqual({ kind: 'roomSet', set: [0, 1, 2], paused: false })
+  })
+
+  it('a vote that did not start paused, paused as a whole: the classic paused screen, then the room with its answers', async () => {
+    sdk.initialStatus = undefined
+    sdk.statuses = ['ONGOING', 'ONGOING', 'ONGOING']
+    sdk.checkVoted = []
+    const { reread } = await renderFlow()
+    act(() => probe.current?.start())
+    act(() => sdk.watch?.({ '0': '1' }, { name: '0' }))
+    sdk.status = 'PAUSED'
+    sdk.statuses = ['PAUSED', 'PAUSED', 'PAUSED']
+    reread()
+    await waitFor(() => expect(probe.current?.facts.room).toBeNull())
+    expect(probe.current?.screen).toMatchObject({ kind: 'question', paused: true })
+    sdk.status = 'ONGOING'
+    sdk.statuses = ['ONGOING', 'ONGOING', 'ONGOING']
+    reread()
+    await waitFor(() => expect(probe.current?.screen).toEqual({ kind: 'roomSet', set: [0, 1, 2], paused: false }))
+    expect(probe.current?.state.answers['0']).toBe('1')
+  })
+
+  it('a vote that did not start paused: a cast that leaves a votable question uncast does not end on the receipt', async () => {
+    sdk.initialStatus = undefined
+    sdk.statuses = ['ONGOING', 'ONGOING', 'PAUSED']
+    sdk.checkVoted = []
+    await renderFlow()
+    act(() => probe.current?.start())
+    act(() => sdk.watch?.({ '0': '0' }, { name: '0' }))
+    act(() => sdk.watch?.({ '1': '1' }, { name: '1' }))
+    await act(async () => {
+      await probe.current?.castQuestion(0)
+    })
+    expect(sdk.vote.mock.calls[0][0]).toEqual({ '0': '0', '1': '1' })
+    expect(probe.current?.screen.kind).not.toBe('receipt')
+  })
+
+  it('a vote that did not start paused: a cast the SDK refuses does not end on the receipt', async () => {
+    sdk.initialStatus = undefined
+    sdk.statuses = ['ONGOING', 'ONGOING', 'ONGOING']
+    sdk.checkVoted = []
+    sdk.vote.mockResolvedValueOnce(false)
+    sdk.errors = { root: { vote: { message: 'errors.vote_failed' } } }
+    await renderFlow()
+    act(() => probe.current?.start())
+    for (const key of ['0', '1', '2']) act(() => sdk.watch?.({ [key]: '0' }, { name: key }))
+    await act(async () => {
+      await probe.current?.castQuestion(0)
+    })
+    expect(sdk.vote).toHaveBeenCalledTimes(1)
+    expect(probe.current?.screen.kind).not.toBe('receipt')
+  })
+
+  it('a vote that started paused, shown together, never ends on the receipt once everything is cast', async () => {
+    sdk.initialStatus = 'PAUSED'
+    sdk.voterLayout = 'together'
+    sdk.statuses = ['ONGOING', 'ONGOING', 'ONGOING']
+    sdk.checkVoted = []
+    await renderFlow()
+    for (const key of ['0', '1', '2']) act(() => sdk.watch?.({ [key]: '0' }, { name: key }))
+    await act(async () => {
+      await probe.current?.castQuestion(0)
+    })
+    expect(sdk.vote).toHaveBeenCalledTimes(1)
+    expect(probe.current?.screen.kind).not.toBe('receipt')
+  })
+
+  it('a vote that did not start paused with one question left keeps the classic flow', async () => {
+    sdk.initialStatus = undefined
+    sdk.statuses = ['CANCELED', 'CANCELED', 'ONGOING']
+    sdk.checkVoted = []
+    await renderFlow()
+    expect(probe.current?.facts.room).toBeNull()
+    expect(probe.current?.screen.kind).not.toMatch(/^room/)
   })
 
   it('a together vote with every question open is one set on one screen, cast in one batch', async () => {

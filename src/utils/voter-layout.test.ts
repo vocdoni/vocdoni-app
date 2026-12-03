@@ -24,8 +24,8 @@ describe('voter layout', () => {
     expect(voterLayoutChoice(null)).toBeNull()
   })
 
-  it('shows the open set together only on a paused vote with the together choice', () => {
-    expect(showsOpenSetTogether(process([q('together')]))).toBe(false)
+  it('shows the questions together on any vote with the together choice', () => {
+    expect(showsOpenSetTogether(process([q('together')]))).toBe(true)
     expect(showsOpenSetTogether(process([q()], 'PAUSED'))).toBe(false)
     expect(showsOpenSetTogether(process([q('together')], 'PAUSED'))).toBe(true)
     expect(showsOpenSetTogether(process([q('oneByOne')], 'PAUSED'))).toBe(false)

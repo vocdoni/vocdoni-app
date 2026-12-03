@@ -1032,6 +1032,40 @@ describe('deriveVoterScreen: question by question (boards V4VoterWideLive, M4Vot
     })
   })
 
+  describe('a vote that did not start paused shown together (togetherClassic: the classic welcome and end wrap it)', () => {
+    const together = (room: RoomFacts, over: Partial<VoterFacts> = {}): Partial<VoterFacts> =>
+      qbq(room, { openSetTogether: true, togetherClassic: true, ...over })
+    const started = { step: { name: 'question', index: 0 } as const }
+
+    it('welcomes the voter first, then shows every open question on one screen', () => {
+      const open = roomOf(['open', 'open', 'open'])
+      expect(screen(together(open))).toEqual({ kind: 'welcome' })
+      expect(screen(together(open), started)).toEqual({ kind: 'roomSet', set: [0, 1, 2], paused: false })
+    })
+
+    it('ends on the receipt after the cast, and on the classic voted screen for a voter back with all of it cast', () => {
+      const cast = roomOf([
+        ['open', 'recorded'],
+        ['open', 'recorded'],
+        ['canceled', 'none'],
+      ])
+      expect(screen(together(cast), { ...started, castDone: true })).toEqual({ kind: 'receipt' })
+      expect(screen(together(cast))).toEqual({ kind: 'alreadyVoted' })
+      expect(screen(together(cast), started)).toEqual({ kind: 'alreadyVoted' })
+    })
+
+    it('behaves as a paused together vote once a question closed without the voter', () => {
+      const closed = roomOf([['closed', 'none', 1], 'open', 'open'])
+      expect(screen(together(closed), started)).toEqual({ kind: 'roomSet', set: [1, 2], paused: false })
+      const rest = roomOf([
+        ['closed', 'none', 1],
+        ['open', 'recorded'],
+        ['open', 'recorded'],
+      ])
+      expect(screen(together(rest), started)).toMatchObject({ kind: 'roomVoted', set: [1, 2] })
+    })
+  })
+
   describe('an open set shown together on one screen (openSetTogether: the vote shows its questions together)', () => {
     const together = (room: RoomFacts, over: Partial<VoterFacts> = {}): Partial<VoterFacts> =>
       qbq(room, { openSetTogether: true, ...over })

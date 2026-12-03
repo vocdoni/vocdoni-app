@@ -2,9 +2,8 @@ import type { VotingProcessResponse } from '@vocdoni/api-types'
 import { isQuestionByQuestion } from '~src/types/voting-process'
 
 /**
- * How voters see an open set of questions on a vote that starts paused: one per screen (`oneByOne`) or all on one
- * screen (`together`). Stored on every question under `metadata.voterLayout`; a vote without it keeps one per screen,
- * and a vote that did not start paused ignores the key.
+ * How voters see the questions: one per screen (`oneByOne`) or all on one screen (`together`). Stored on every question
+ * under `metadata.voterLayout`; a vote without it keeps one per screen.
  */
 const VOTER_LAYOUT_KEY = 'voterLayout'
 const ONE_BY_ONE = 'oneByOne'
@@ -42,9 +41,9 @@ export const voterQuestionsChoice = (
   questions: readonly WithMetadata[] | null | undefined
 ): VoterQuestionsChoice | null => firstChoice(questions, VOTER_QUESTIONS_KEY, [ALL, OPEN])
 
-/** The vote is paused and its voters see the open set of questions together on one screen. */
+/** Voters see the open questions together on one screen, whether or not the vote started paused. */
 export const showsOpenSetTogether = (process: VotingProcessResponse | null | undefined): boolean =>
-  isQuestionByQuestion(process) && voterLayoutChoice(process?.questions) === TOGETHER
+  voterLayoutChoice(process?.questions) === TOGETHER
 
 /** The vote is paused and its voters see every question, not only the open ones. */
 export const showsAllQuestions = (process: VotingProcessResponse | null | undefined): boolean =>

@@ -248,8 +248,8 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     questions.some((question) => settledQuestion(question.id) && !ineligibleOf(question.id))
 
   // The room, from the polled process read and the voter's state: the open set decides the frame (`roomNeeded`), and a
-  // together vote (started paused with the together layout, `showsOpenSetTogether`) of two or more questions keeps its
-  // room too (`togetherSet`), even with every question open. `roomNow` is the server's instant on the first frame, so
+  // together vote (`showsOpenSetTogether`, started paused or not) of two or more questions keeps its room too
+  // (`togetherSet`), even with every question open. `roomNow` is the server's instant on the first frame, so
   // server and browser pick the same one.
   const roomFacts: RoomFacts | null = election
     ? {
@@ -298,6 +298,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
   const classicPause = !!election && !isQuestionByQuestion(election) && status === 'PAUSED'
   // The vote shows its open set on one screen (`roomSet`): nothing steps through it, the stepped navigation is off.
   const together = !!election && showsOpenSetTogether(election)
+  const togetherClassic = together && !isQuestionByQuestion(election)
   // A together vote with every question open is still one set on one screen, not the classic form.
   // One question stays classic.
   const togetherSet =
@@ -331,6 +332,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     status,
     room,
     openSetTogether: together,
+    togetherClassic,
     byQuestion: !!election && isQuestionByQuestion(election),
     // `hydrating ||`: the first client render repeats the server's HTML, which read the server's own clock.
     endedBySchedule: (hydrating || clockTrusted) && (endPassed || (!!election && hasEndedBySchedule(election, now))),
@@ -564,7 +566,12 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
             )
           }
         } else {
-          dispatch({ type: 'questionCastSucceeded' })
+          // A together vote that did not start paused ends on the receipt once nothing it may vote is left uncast.
+          const allCast = roomQuestions.every(
+            (entry, member) =>
+              !isRoomEligible(entry) || entry.state === 'canceled' || isRoomCast(entry) || askedSet.includes(member)
+          )
+          dispatch({ type: togetherClassic && allCast ? 'castSucceeded' : 'questionCastSucceeded' })
         }
         void queryClient.invalidateQueries({ queryKey: voterCheckKey(id) })
       } catch (error) {
@@ -576,7 +583,21 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
         setCasting(false)
       }
     },
-    [check, failCast, fmethods, id, localize, lockedNotice, onChain, queryClient, questions, serverOffset, vote, voting]
+    [
+      check,
+      failCast,
+      fmethods,
+      id,
+      localize,
+      lockedNotice,
+      onChain,
+      queryClient,
+      questions,
+      serverOffset,
+      togetherClassic,
+      vote,
+      voting,
+    ]
   )
 
   const signOut = useCallback(() => {

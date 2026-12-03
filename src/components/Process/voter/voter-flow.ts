@@ -90,6 +90,8 @@ export type VoterFacts = {
   room?: RoomFacts | null
   /** The vote shows questions opened together on one screen, see ~utils/voter-layout. */
   openSetTogether?: boolean
+  /** A together vote that did not start paused: the classic welcome comes before its room, the classic end after. */
+  togetherClassic?: boolean
   /** The scheduled end has passed by the clock, or the end-instant timer fired. */
   endedBySchedule: boolean
   /** The vote was created question by question (started paused): its results wait for each question to close (R11). */
@@ -649,6 +651,15 @@ const deriveRoomScreen = (
     return questions.some(isRoomCast) ? { kind: 'alreadyVoted' } : { kind: 'closed' }
   }
   if (local.viewResults) return results
+  if (facts.togetherClassic) {
+    // The cast that lands the last of them ends on the receipt (`castDone`); a voter back later reads the classic end.
+    if (
+      questions.every((question) => !isRoomEligible(question) || question.state === 'canceled' || isRoomCast(question))
+    ) {
+      return { kind: 'alreadyVoted' }
+    }
+    if (local.step.name === 'welcome') return { kind: 'welcome' }
+  }
 
   const open = shownOpenIndex(questions, facts.answered)
   if (open !== -1) {
