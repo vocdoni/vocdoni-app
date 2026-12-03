@@ -692,7 +692,7 @@ const deriveRoomScreen = (
     ) {
       return { kind: 'alreadyVoted' }
     }
-    if (local.step.name === 'welcome') return { kind: 'welcome' }
+    if (local.step.name === 'welcome' && roomGroup(questions).length) return { kind: 'welcome' }
   }
 
   const open = shownOpenIndex(questions, facts.answered)

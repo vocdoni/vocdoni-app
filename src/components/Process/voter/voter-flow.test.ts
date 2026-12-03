@@ -1125,6 +1125,11 @@ describe('deriveVoterScreen: question by question (boards V4VoterWideLive, M4Vot
       expect(screen(together(cast), started)).toEqual({ kind: 'alreadyVoted' })
     })
 
+    it('skips the welcome when nothing is open to answer', () => {
+      const none = roomOf([['closed', 'none', 1], 'toOpen'])
+      expect(screen(together(none))).not.toEqual({ kind: 'welcome' })
+    })
+
     it('behaves as a paused together vote once a question closed without the voter', () => {
       const closed = roomOf([['closed', 'none', 1], 'open', 'open'])
       expect(screen(together(closed), started)).toEqual({ kind: 'roomSet', set: [1, 2], paused: false })
