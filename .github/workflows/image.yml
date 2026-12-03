@@ -1,0 +1,93 @@
+name: Image
+
+# Publishes ghcr.io/vocdoni/vocdoni-app:<sha> and :<branch>; release manifests in
+# vocdoni/vocdoni-infra pin these by digest. Config is read at runtime (src/app-env-build.ts),
+# so one image serves every environment. Pull requests only build it.
+on:
+  push:
+    branches: [develop, 'hotfix/**']
+  pull_request:
+  # Builds the image of any commit, such as the one a deploy branch runs before it switches to images.
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Full 40-character commit to build, or only retag if its image exists
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+# Runs for the same commit queue, so the second one finds the image and retags it.
+concurrency:
+  group: image-${{ github.event_name == 'pull_request' && github.ref || inputs.sha || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  IMAGE: ghcr.io/vocdoni/vocdoni-app
+  SHA: ${{ inputs.sha || github.sha }}
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Dispatched sha is a full commit
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          [[ $SHA =~ ^[0-9a-f]{40}$ ]] || { echo "::error::sha must be a full 40-character commit"; exit 1; }
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha }}
+      - uses: docker/setup-buildx-action@v4
+      # Branch tags only on pushes: a dispatched commit need not be its branch's head.
+      - name: Image tags
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=ref,event=branch,enable=${{ github.event_name == 'push' }}
+            type=raw,value=${{ env.SHA }}
+          labels: |
+            org.opencontainers.image.revision=${{ env.SHA }}
+      - name: Login to GitHub Container Registry
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # An already-built commit keeps its first build, so :<sha> never changes digest.
+      - name: Existing image of this commit
+        id: existing
+        if: github.event_name != 'pull_request'
+        run: |
+          if docker buildx imagetools inspect "$IMAGE:$SHA" >/dev/null 2>&1; then
+            echo found=true >>"$GITHUB_OUTPUT"
+          else
+            echo found=false >>"$GITHUB_OUTPUT"
+          fi
+      - name: Build and push
+        if: steps.existing.outputs.found != 'true'
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            COMMIT_SHA=${{ env.SHA }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Tag the existing image
+        if: steps.existing.outputs.found == 'true'
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }}
+        run: |
+          args=()
+          while IFS= read -r t; do [ -n "$t" ] && args+=(--tag "$t"); done <<<"$TAGS"
+          docker buildx imagetools create "${args[@]}" "$IMAGE:$SHA"
