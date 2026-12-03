@@ -14,7 +14,8 @@ Owner decisions so far (2026-12-03):
 - After a submit the same screen updates live: newly opened questions turn active, sent ones show as voted.
 - With "Show every question" on, the voter navigates to every question, disabled ones included, and sees its full
   content (description, options) read-only.
-- A non-paused single-screen vote keeps the classic welcome and receipt screens.
+- A non-paused single-screen vote shows the same screen as a paused single-screen vote with "Show every question"
+  off (`roomSet`, every question being open), wrapped in the classic welcome and receipt screens.
 - A voter reading a disabled question is not moved when another opens; a notice links to it.
 - A read-only voted question shows the option chosen in this session; after a reload, only "voted".
 
@@ -116,7 +117,7 @@ Restoring the form (`votingProcessToForm`, for a draft and for a clone opened in
 | # | Layout | Paused | Show every question | Voter sees |
 |---|---|---|---|---|
 | 1 | oneByOne | no | n/a | Today: one per screen, review, one submit, receipt |
-| 2 | together | no | n/a | **New:** welcome, then `roomAll`, then the classic receipt once every votable question is on chain |
+| 2 | together | no | n/a | **New:** welcome, then `roomSet` (today's row 5 screen; every question is open), then the classic receipt once every votable question is on chain |
 | 3 | oneByOne | yes | off | Today: room, one open question per screen |
 | 4 | oneByOne | yes | on | **New:** room as today, plus `roomRead` browsing of every votable question |
 | 5 | together | yes | off | Today: the open set on one screen (`roomSet`, unchanged) |
@@ -124,10 +125,17 @@ Restoring the form (`votingProcessToForm`, for a draft and for a clone opened in
 
 A together vote with one question (not counting canceled ones) keeps today's screens: classic when it did not start
 paused, the single room question when it did. A whole-vote pause of a non-paused vote keeps its classic paused
-screens (`classicPause`), and on resume returns to `roomAll` with the answers kept.
+screens (`classicPause`), and on resume returns to `roomSet` with the answers kept.
 
-**The all-questions screen (`roomAll`, rows 2 and 6).** A non-paused together vote of two or more questions runs in
-the room (through `togetherSet`), not in the classic question/review steps.
+**Row 2 (non-paused, together).** It runs in the room through `togetherSet` (the guard drop above), so its question
+screen is `roomSet`, unchanged, exactly as row 5 shows it. Around it:
+
+- The classic `welcome` screen comes first, as for a classic vote.
+- Once every votable question of the vote is on chain, the classic `receipt` screen shows instead of the room's voted
+  frame.
+- If a question closes or the voter is ineligible for some, the room behaves as it does for row 5 today.
+
+**The all-questions screen (`roomAll`, row 6).**
 
 - It lists every question this voter may vote (`isRoomEligible`), in agenda order, each with its state. The
   answerable ones are exactly `roomGroup(room.questions)`; every other one renders disabled with its state line
@@ -137,8 +145,6 @@ the room (through `togetherSet`), not in the classic question/review steps.
   Everything decided before the room in `deriveVoterScreen` (canceled, upcoming, over, results, identification, not
   eligible) is unchanged. A whole-vote pause of a paused-start vote shows `roomAll` with every question disabled and
   the paused notice.
-- Row 2 only: the classic `welcome` screen comes first, as for a classic vote. Once every votable question of the
-  vote is on chain, the classic `receipt` screen shows instead of `roomAll`. Row 6 has neither.
 - It has no skip and no park: no "do not vote these questions" and no "Enrere".
 - The submit is enabled when `roomGroup` is non-empty and every member is answered. With nothing answerable it is
   disabled and its note says so.
@@ -169,7 +175,7 @@ applying to paused votes only.
 |---|---|
 | Reuse `voterLayout` only, no new key | Cannot express "show every question" without changing what existing paused votes show |
 | A new process-level field | Needs a backend change; question metadata already carries the layout |
-| Extend `RoomSetScreen` for rows 2 and 6 | It takes the answerable set only, gates on every member and remounts on set change; row 5 must stay as is |
+| Extend `RoomSetScreen` for row 6 | It takes the answerable set only, gates on every member and remounts on set change; row 5 must stay as is |
 | Row 2 on the classic cast path | Cannot show a closed question disabled nor update after a submit |
 | Hide not-open questions from the rail when "Show every question" is off | Changes existing votes; out of scope |
 
@@ -194,14 +200,14 @@ applying to paused votes only.
   value can pick a layout, nothing else.
 - "Show every question" is a layout choice, not a confidentiality control: every question and its options are in the
   public process read, and the agenda lists every title either way.
-- Disabled questions are never submitted. The submit of `roomAll` calls `castQuestion` with the first index of
+- Disabled questions are never submitted (`roomAll`). The submit of `roomAll` calls `castQuestion` with the first index of
   `roomGroup(room.questions)`, read when pressed, never with a fixed list position; with an empty group it does
   nothing. From `roomAll` the cast set is exactly `roomGroup`: the "question pressed on that has closed" extension of
   `castQuestion` does not apply. The chain refuses a closed question regardless; that is the backstop, not the rule.
 - Live updates: a question that closes while the voter is answering turns disabled in place and reads "closed, you
   did not vote it" (the `closedMissed` note); its unsent answer is discarded from the form values and never sent. The
   late-cast notice stays what it is: only for a cast that was sent and refused after the close. Updates never remount
-  the screen. A non-paused together vote polls at `VOTER_POLL_MS` (30 s), a paused-start one at `VOTER_QBQ_POLL_MS`
+  the screen. A non-paused together vote (row 2, `roomSet`) polls at `VOTER_POLL_MS` (30 s), a paused-start one at `VOTER_QBQ_POLL_MS`
   (10 s).
 - SSR: the layout readers depend on metadata only; an unidentified voter's first frame is `identify`, so no new
   hydration mismatch.
@@ -215,7 +221,7 @@ applying to paused votes only.
 - [ ] AC3: with the flag off, a new form writes neither key; a restored draft keeps the keys it had; a clone carries
   neither (`Create/index.test.tsx`, `use-clone-as-draft.test.ts`).
 - [ ] AC4: each row of the Voter page table yields its screen kind: rows 1, 3, 5 the kinds they yield today (unchanged
-  tests); row 2 `welcome` → `roomAll` → `receipt`; row 6 `roomAll`; row 4 `roomRead` for a disabled question
+  tests); row 2 `welcome` → `roomSet` → `receipt`; row 6 `roomAll`; row 4 `roomRead` for a disabled question
   (`voter-flow.test.ts`, `VoterFlowProvider.room.test.tsx`, `VoterPage.room.test.tsx`).
 - [ ] AC5: on `roomAll`, with an answer held for a question that is to open, closed, paused or already voted, the
   values passed to the SDK's `vote()` hold only the keys of `roomGroup` (`VoterFlowProvider.room.test.tsx`, asserting
@@ -225,8 +231,8 @@ applying to paused votes only.
 - [ ] AC8: `pnpm test:e2e:stack` green, with one journey per layout of a non-paused vote.
 - [ ] AC9: `voterLayout` or `voterQuestions` holding any other value, or a non-string, reads as absent; the first
   question with a valid value decides (`utils/voter-layout.test.ts`).
-- [ ] AC10: a non-paused together vote paused as a whole shows the classic paused screen, and `roomAll` with its
-  answers on resume; a together vote with one question never shows `roomAll` (`VoterFlowProvider.room.test.tsx`).
+- [ ] AC10: a non-paused together vote paused as a whole shows the classic paused screen, and `roomSet` with its
+  answers on resume; a together vote with one question shows neither `roomSet` nor `roomAll` (`VoterFlowProvider.room.test.tsx`).
 - [ ] AC11: on `roomAll`, a question that closes in a refetch turns disabled without remounting the screen, and the
   submit sends the remaining open ones only (`VoterFlowProvider.room.test.tsx`).
 - [ ] AC12: "How they are voted" shows the line of each of the six rows (`VoteBallot.test.tsx`).
