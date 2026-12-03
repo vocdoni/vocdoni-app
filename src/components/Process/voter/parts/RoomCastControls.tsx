@@ -1,6 +1,7 @@
 import { Alert, Button, Text } from '@chakra-ui/react'
 import { useReactComponentsLocalize } from '@vocdoni/react-components'
 import { Trans, useTranslation } from 'react-i18next'
+import { BallotUpdatedNotice, useBallotUpdate } from '~components/Process/BallotUpdate'
 import { useVoterFlow } from '../flow-context'
 import { BallotAside } from './BallotAside'
 import { RoomCastNotice } from './RoomCastNotice'
@@ -61,12 +62,17 @@ export const RoomCastNote = ({ id, paused }: { id: string; paused: boolean }) =>
   )
 }
 
-/** A failed cast of the ballot: an unknown outcome as a warning, anything else as the SDK's error sentence. */
+/**
+ * A failed cast of the ballot: an unknown outcome as a warning, a stale ballot as "The ballot has been updated" (the
+ * reloaded questions are on screen), anything else as the SDK's error sentence.
+ */
 export const RoomCastError = ({ failed }: { failed: boolean }) => {
   const localize = useReactComponentsLocalize()
   const { state } = useVoterFlow()
+  const ballotUpdated = !!useBallotUpdate()?.updated
   if (!failed) return null
   if (state.castUnconfirmed) return <RoomCastNotice kind='unknown' />
+  if (ballotUpdated) return <BallotUpdatedNotice />
   return (
     <Alert.Root status='error' layout='ballot' mt='6' role='alert'>
       <Alert.Content>

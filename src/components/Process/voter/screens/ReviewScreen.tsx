@@ -2,6 +2,7 @@ import { Alert, Box, Button, Card, useSlotRecipe } from '@chakra-ui/react'
 import { useReactComponentsLocalize } from '@vocdoni/react-components'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
+import { BallotUpdatedNotice, useBallotUpdate } from '~components/Process/BallotUpdate'
 import { ReviewRow as reviewRowRecipe } from '~theme/recipes/voterLists'
 import { useVoterFlow } from '../flow-context'
 import { describeAnswer, textOf } from '../format'
@@ -76,6 +77,8 @@ export const ReviewScreen = ({ paused }: { paused: boolean }) => {
     ranked: (position: number, label: string) => t('voter.answer.ranked_item', { position, label }),
   }
   const failed = state.castError !== null
+  // A ballot changed under the voter: the reloaded questions are listed above, to review before casting again.
+  const ballotUpdated = !!useBallotUpdate()?.updated
   const message = state.castError || localize('errors.vote_failed_unknown')
   // "Emet el vot" sits where "Continua" was on a phone and this screen replaces the question inside the same tap: the
   // button stays off (the `disabled` attribute, same size and place) for a moment, so neither the second tap of a
@@ -135,7 +138,8 @@ export const ReviewScreen = ({ paused }: { paused: boolean }) => {
         })}
       </Card.Root>
       {codes && (anonymous ? <KeepCodes /> : <ReceiptCard />)}
-      {failed && (
+      {failed && ballotUpdated && <BallotUpdatedNotice />}
+      {failed && !ballotUpdated && (
         <Alert.Root status='error' layout='ballot' mt='6' role='alert'>
           <Alert.Content>
             <Alert.Description>{message}</Alert.Description>

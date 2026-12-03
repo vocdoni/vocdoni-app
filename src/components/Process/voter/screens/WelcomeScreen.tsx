@@ -1,5 +1,6 @@
 import { Button } from '@chakra-ui/react'
 import { Trans, useTranslation } from 'react-i18next'
+import { MetadataVerificationIndicator } from '~components/Process/MetadataVerification/Indicator'
 import { AgendaList } from '~components/ui/AgendaList'
 import { useVoterFlow } from '../flow-context'
 import { textOf } from '../format'
@@ -24,6 +25,7 @@ export const WelcomeScreen = () => {
       </ScreenHeading>
       <ScreenLead>{t('voter.welcome.lead')}</ScreenLead>
       <VoterMedia />
+      <MetadataVerificationIndicator />
       <AgendaList
         mt='ballot.agenda'
         label={t('voter.agenda')}

@@ -19,6 +19,8 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from 'react'
+import { useBallotUpdate } from '~components/Process/BallotUpdate'
+import { isStaleBallotError } from '~components/Process/stale-ballot'
 import { useCspAuthContext } from '~components/Process/voter/csp/CspStepsProvider'
 import { isQuestionByQuestion } from '~src/types/voting-process'
 import type { ProcessBrand } from '~utils/process-brand'
@@ -152,6 +154,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
   const { fmethods, vote } = useQuestionsForm()
   const localize = useReactComponentsLocalize()
   const queryClient = useQueryClient()
+  const reportStaleBallot = useBallotUpdate()?.report
   const clock = useNow(VOTER_POLL_MS)
   const serverNow = useContext(VoterServerNow)
   const hydrating = useHydrating()
@@ -438,6 +441,8 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
   // still to vote (else on the one being cast), and a refusal with no question left shows nothing, the check decides.
   const failCast = useCallback(
     (failure: ReturnType<typeof castFailureOf>, castingId?: string) => {
+      // A ballot that changed under the voter reloads the process; review then says so (`BallotUpdatedNotice`).
+      if (isStaleBallotError(failure.message)) reportStaleBallot?.()
       const refusal = eligibilityRefusalOf(failure.message, localize)
       if (refusal.none) return
       if (refusal.changed) {
@@ -450,7 +455,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
         dispatch({ type: 'castFailed', ...failure, at: Date.now() + serverOffset, questionId: castingId })
       }
     },
-    [localize, serverOffset]
+    [localize, reportStaleBallot, serverOffset]
   )
 
   const cast = useCallback(async () => {
@@ -479,13 +484,26 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
       // sentence (the SDK's generic one, from an empty message), not an unhandled rejection (gate F14). The error
       // holds no answer.
       console.error('Voter cast failed:', error)
+      if (isStaleBallotError(error)) reportStaleBallot?.()
       if (session === sessionRef.current) dispatch({ type: 'castFailed', message: '', at: Date.now() + serverOffset })
       void queryClient.invalidateQueries({ queryKey: voterCheckKey(id) })
     } finally {
       castingRef.current = false
       setCasting(false)
     }
-  }, [answered, failCast, fmethods, id, localize, queryClient, questions, serverOffset, vote, voting])
+  }, [
+    answered,
+    failCast,
+    fmethods,
+    id,
+    localize,
+    queryClient,
+    questions,
+    reportStaleBallot,
+    serverOffset,
+    vote,
+    voting,
+  ])
 
   // The open set's cast: the open questions this voter may vote (answered in the form) and the question the cast was
   // pressed on. Only the asked set's answers are sent: the room leaves out the questions this voter may not vote.
@@ -569,6 +587,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
         void queryClient.invalidateQueries({ queryKey: voterCheckKey(id) })
       } catch (error) {
         console.error('Voter cast failed:', error)
+        if (isStaleBallotError(error)) reportStaleBallot?.()
         if (session === sessionRef.current) dispatch({ type: 'castFailed', message: '', at: Date.now() + serverOffset })
         void queryClient.invalidateQueries({ queryKey: voterCheckKey(id) })
       } finally {
@@ -576,7 +595,21 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
         setCasting(false)
       }
     },
-    [check, failCast, fmethods, id, localize, lockedNotice, onChain, queryClient, questions, serverOffset, vote, voting]
+    [
+      check,
+      failCast,
+      fmethods,
+      id,
+      localize,
+      lockedNotice,
+      onChain,
+      queryClient,
+      questions,
+      reportStaleBallot,
+      serverOffset,
+      vote,
+      voting,
+    ]
   )
 
   const signOut = useCallback(() => {
