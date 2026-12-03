@@ -1,6 +1,7 @@
 import type { VotingProcessResponse } from '@vocdoni/api-types'
 import { ComponentsProvider, ConfirmProvider, ElectionProvider, QuestionsFormProvider } from '@vocdoni/react-components'
 import { BallotUpdateProvider } from '~components/Process/BallotUpdate'
+import { MetadataVerificationProvider } from '~components/Process/MetadataVerification/context'
 import { CrispNicknameObserver } from '~components/Process/CrispNickname'
 import { CspAuthProvider } from '~components/Process/voter/csp/CspStepsProvider'
 import { PrefetchedStaleTime } from '~constants'
@@ -50,9 +51,12 @@ export const VoterPage = ({ id, election, fetchedAt, brand, publicLanguageLinks 
               processId={id}
             >
               <BallotUpdateProvider>
-                <VoterFlowProvider brand={brand} endPassed={live.endPassed}>
-                  <VoterView publicLanguageLinks={publicLanguageLinks} />
-                </VoterFlowProvider>
+                {/* One ballot verification for the page: indicator, vote gate and verified images. */}
+                <MetadataVerificationProvider>
+                  <VoterFlowProvider brand={brand} endPassed={live.endPassed}>
+                    <VoterView publicLanguageLinks={publicLanguageLinks} />
+                  </VoterFlowProvider>
+                </MetadataVerificationProvider>
               </BallotUpdateProvider>
             </CspAuthProvider>
           </QuestionsFormProvider>

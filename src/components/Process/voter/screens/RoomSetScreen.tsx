@@ -1,6 +1,7 @@
 import { Box } from '@chakra-ui/react'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useVoteGate, VoteGateNotice } from '~components/Process/MetadataVerification/VoteGateNotice'
 import { useVoterFlow } from '../flow-context'
 import { describeAnswer } from '../format'
 import { QuestionBody } from '../parts/QuestionBody'
@@ -20,6 +21,8 @@ export const RoomSetScreen = ({ set }: { set: readonly number[] }) => {
   const { send, skip, incomplete } = splitGroupCast(set, facts.answered, state.answers)
   const ready = send.length > 0 && incomplete.length === 0
   const failed = state.castError !== null && set.some((index) => election.questions[index].id === state.castQuestionId)
+  const openToVote = set.some((index) => !lockedNotice(election.questions[index].id))
+  const gate = useVoteGate()
   // The off cast points at the help lines of the questions started and not valid, or of all when none is answered.
   const baseId = useId()
   const helpIdOf = (index: number) => `${baseId}-help-${index}`
@@ -58,8 +61,16 @@ export const RoomSetScreen = ({ set }: { set: readonly number[] }) => {
         )
       })}
       <RoomCastError failed={failed} />
+      {openToVote && <VoteGateNotice />}
       <VoterActionBar
-        primary={<RoomCastButton ready={ready} failed={failed} describedBy={reason} onCast={() => void castGroup()} />}
+        primary={
+          <RoomCastButton
+            ready={ready && gate === 'allowed'}
+            failed={failed}
+            describedBy={reason}
+            onCast={() => void castGroup()}
+          />
+        }
         note={<RoomCastNote id={noteId} paused={false} />}
       />
     </VoterScreenFrame>

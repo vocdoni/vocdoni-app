@@ -17,6 +17,11 @@ vi.mock('@vocdoni/react-components', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@vocdoni/react-components')>()
   return { ...actual, useQuestionsForm: () => (form.current = actual.useQuestionsForm()) }
 })
+// The ballot content check has its own tests (MetadataVerification/); here it has nothing to check.
+vi.mock('~components/Process/MetadataVerification/useMetadataVerification', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('~components/Process/MetadataVerification/useMetadataVerification')>()),
+  useMetadataVerification: () => ({ enabled: false, data: undefined, isPending: false, isError: false }),
+}))
 
 const NOW = Date.UTC(2026, 5, 15, 10, 0, 0)
 const hex = (c: string) => c.repeat(64)
