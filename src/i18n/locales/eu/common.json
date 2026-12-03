@@ -2260,9 +2260,12 @@
         "title": "Botoa ezin da jada aldatu"
       },
       "mode": {
-        "all": "Denak batera, boto-txartel bakarrean",
+        "all": "Denak batera, galdera bat pantaila bakoitzean",
+        "all_together": "Denak batera, pantaila bakarrean",
         "by_question": "Galderaz galdera, irekitzen diren heinean",
-        "by_question_together": "Irekitzen diren heinean, denak batera pantaila bakarrean"
+        "by_question_all": "Galderaz galdera, galdera guztiak ikusgai",
+        "by_question_together": "Irekitzen diren heinean, denak batera pantaila bakarrean",
+        "by_question_together_all": "Irekitzen diren heinean, pantaila bakarrean galdera guztiak ikusgai"
       },
       "options_label": "{{number}}. galderaren aukerak",
       "points_one": "{{count, number}} puntu",

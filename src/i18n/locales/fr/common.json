@@ -2328,9 +2328,12 @@
         "title": "Le bulletin ne peut plus être modifié"
       },
       "mode": {
-        "all": "Toutes en même temps, sur un seul bulletin",
+        "all": "Toutes en même temps, une question par écran",
+        "all_together": "Toutes en même temps, sur un seul écran",
         "by_question": "Question par question, au fur et à mesure de leur ouverture",
-        "by_question_together": "Au fur et à mesure de leur ouverture, toutes ensemble sur un seul écran"
+        "by_question_all": "Question par question, avec toutes les questions visibles",
+        "by_question_together": "Au fur et à mesure de leur ouverture, toutes ensemble sur un seul écran",
+        "by_question_together_all": "Au fur et à mesure de leur ouverture, sur un seul écran avec toutes les questions visibles"
       },
       "options_label": "Options de la question {{number}}",
       "points_one": "{{count, number}} point",

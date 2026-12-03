@@ -2328,9 +2328,12 @@
         "title": "La papereta ja no es pot canviar"
       },
       "mode": {
-        "all": "Totes alhora, en una sola papereta",
+        "all": "Totes alhora, una pregunta per pantalla",
+        "all_together": "Totes alhora, en una sola pantalla",
         "by_question": "Pregunta per pregunta, a mesura que s'obren",
-        "by_question_together": "A mesura que s'obren, totes juntes en una sola pantalla"
+        "by_question_all": "Pregunta per pregunta, amb totes les preguntes visibles",
+        "by_question_together": "A mesura que s'obren, totes juntes en una sola pantalla",
+        "by_question_together_all": "A mesura que s'obren, en una sola pantalla amb totes les preguntes visibles"
       },
       "options_label": "Opcions de la pregunta {{number}}",
       "points_one": "{{count, number}} punt",

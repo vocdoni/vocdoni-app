@@ -2328,9 +2328,12 @@
         "title": "O boletim já não pode ser alterado"
       },
       "mode": {
-        "all": "Todas de uma vez, num só boletim",
+        "all": "Todas de uma vez, uma pergunta por ecrã",
+        "all_together": "Todas de uma vez, num só ecrã",
         "by_question": "Pergunta a pergunta, à medida que abrem",
-        "by_question_together": "À medida que abrem, todas juntas num só ecrã"
+        "by_question_all": "Pergunta a pergunta, com todas as perguntas visíveis",
+        "by_question_together": "À medida que abrem, todas juntas num só ecrã",
+        "by_question_together_all": "À medida que abrem, num só ecrã com todas as perguntas visíveis"
       },
       "options_label": "Opções da pergunta {{number}}",
       "points_one": "{{count, number}} ponto",

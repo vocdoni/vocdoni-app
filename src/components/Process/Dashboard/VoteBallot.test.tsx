@@ -149,7 +149,7 @@ describe('VoteBallot', () => {
       .map((term) => term.textContent)
     expect(labels).toEqual(['Questions', 'How they are voted', 'Vote overwrite', 'Results'])
     expect(within(facts).getByText('2')).toBeInTheDocument()
-    expect(within(facts).getByText('All at once, on a single ballot')).toBeInTheDocument()
+    expect(within(facts).getByText('All at once, one question per screen')).toBeInTheDocument()
     expect(within(facts).getByText('Disabled')).toBeInTheDocument()
   })
 
@@ -174,6 +174,29 @@ describe('VoteBallot', () => {
     // The count does not say question by question beside a mode that says otherwise.
     expect(screen.getByText('2 questions')).toBeInTheDocument()
     expect(screen.queryByText(/question by question/)).not.toBeInTheDocument()
+  })
+
+  it.each([
+    [undefined, {}, 'All at once, one question per screen'],
+    [undefined, { voterLayout: 'together' }, 'All at once, on one screen'],
+    ['PAUSED', {}, 'Question by question, as they open'],
+    ['PAUSED', { voterQuestions: 'all' }, 'Question by question, with every question visible'],
+    ['PAUSED', { voterLayout: 'together' }, 'As they open, together on one screen'],
+    [
+      'PAUSED',
+      { voterLayout: 'together', voterQuestions: 'all' },
+      'As they open, on one screen with every question visible',
+    ],
+  ])('names how a vote is voted (initialStatus %s, metadata %o)', (initialStatus, metadata, line) => {
+    renderBallot(
+      createProcess({
+        ...(initialStatus ? { initialStatus } : {}),
+        questions: QUESTIONS.map((question) => ({ ...question, metadata })),
+      } as never)
+    )
+
+    const facts = screen.getByRole('region', { name: 'How voting works' })
+    expect(within(facts).getByText(line)).toBeInTheDocument()
   })
 
   it('says the ballot is fixed and lets a manager cancel and duplicate a live vote', () => {

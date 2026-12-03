@@ -2260,9 +2260,12 @@
         "title": "Der Stimmzettel kann nicht mehr geändert werden"
       },
       "mode": {
-        "all": "Alle auf einmal, auf einem einzigen Stimmzettel",
+        "all": "Alle auf einmal, eine Frage pro Seite",
+        "all_together": "Alle auf einmal, auf einer Seite",
         "by_question": "Frage für Frage, sobald sie geöffnet werden",
-        "by_question_together": "Während sie geöffnet werden, gemeinsam auf einer Seite"
+        "by_question_all": "Frage für Frage, mit allen Fragen sichtbar",
+        "by_question_together": "Während sie geöffnet werden, gemeinsam auf einer Seite",
+        "by_question_together_all": "Während sie geöffnet werden, auf einer Seite mit allen Fragen sichtbar"
       },
       "options_label": "Optionen von Frage {{number}}",
       "points_one": "{{count, number}} Punkt",

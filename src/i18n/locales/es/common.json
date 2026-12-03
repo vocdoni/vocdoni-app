@@ -2328,9 +2328,12 @@
         "title": "La papeleta ya no se puede cambiar"
       },
       "mode": {
-        "all": "Todas a la vez, en una sola papeleta",
+        "all": "Todas a la vez, una pregunta por pantalla",
+        "all_together": "Todas a la vez, en una sola pantalla",
         "by_question": "Pregunta a pregunta, a medida que se abren",
-        "by_question_together": "A medida que se abren, todas juntas en una sola pantalla"
+        "by_question_all": "Pregunta a pregunta, con todas las preguntas visibles",
+        "by_question_together": "A medida que se abren, todas juntas en una sola pantalla",
+        "by_question_together_all": "A medida que se abren, en una sola pantalla con todas las preguntas visibles"
       },
       "options_label": "Opciones de la pregunta {{number}}",
       "points_one": "{{count, number}} punto",

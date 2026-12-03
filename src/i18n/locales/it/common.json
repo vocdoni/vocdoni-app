@@ -2328,9 +2328,12 @@
         "title": "La scheda non può più essere modificata"
       },
       "mode": {
-        "all": "Tutte insieme, in un’unica scheda",
+        "all": "Tutte insieme, una domanda per schermata",
+        "all_together": "Tutte insieme, in un’unica schermata",
         "by_question": "Domanda per domanda, man mano che si aprono",
-        "by_question_together": "Man mano che si aprono, tutte insieme in un’unica schermata"
+        "by_question_all": "Domanda per domanda, con tutte le domande visibili",
+        "by_question_together": "Man mano che si aprono, tutte insieme in un’unica schermata",
+        "by_question_together_all": "Man mano che si aprono, in un’unica schermata con tutte le domande visibili"
       },
       "options_label": "Opzioni della domanda {{number}}",
       "points_one": "{{count, number}} punto",

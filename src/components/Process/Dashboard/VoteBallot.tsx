@@ -9,7 +9,7 @@ import { useVoteText } from '~i18n/use-vote-text'
 import { getPublicProcessPath } from '~src/ssr/public-pages'
 import { ChevronRightIcon } from '~theme/icons'
 import { quantity } from '~utils/numbers'
-import { showsOpenSetTogether } from '~utils/voter-layout'
+import { showsAllQuestions, showsOpenSetTogether } from '~utils/voter-layout'
 import { BallotQuestion } from './ballot/BallotQuestion'
 import { BallotStatus } from './ballot/BallotStatus'
 import { SummaryCardHeader } from './summary/SummaryCardHeader'
@@ -46,7 +46,9 @@ const BallotPaper = ({ model }: { model: SummaryModel }) => {
   const { election, byQuestion, state, secret } = model
   const count = election.questions.length
   // Together, the count stays plain: the mode line already says the questions open together.
-  const togetherSet = byQuestion && showsOpenSetTogether(election)
+  const together = showsOpenSetTogether(election)
+  const togetherSet = byQuestion && together
+  const allQuestions = showsAllQuestions(election)
   const description = text(election.description)?.trim()
   const overwrite = shared(election.questions.map((question) => !!question.ballotProtocol?.maxVoteOverwrites))
   let results: string
@@ -66,11 +68,22 @@ const BallotPaper = ({ model }: { model: SummaryModel }) => {
     {
       id: 'mode',
       label: t('votes.ballot.label.mode', { defaultValue: 'How they are voted' }),
-      value: byQuestion
-        ? showsOpenSetTogether(election)
-          ? t('votes.ballot.mode.by_question_together', { defaultValue: 'As they open, together on one screen' })
-          : t('votes.ballot.mode.by_question', { defaultValue: 'Question by question, as they open' })
-        : t('votes.ballot.mode.all', { defaultValue: 'All at once, on a single ballot' }),
+      // One line per layout: one per screen or together, then whether voters of a paused vote see every question.
+      value: !byQuestion
+        ? together
+          ? t('votes.ballot.mode.all_together', { defaultValue: 'All at once, on one screen' })
+          : t('votes.ballot.mode.all', { defaultValue: 'All at once, one question per screen' })
+        : together
+          ? allQuestions
+            ? t('votes.ballot.mode.by_question_together_all', {
+                defaultValue: 'As they open, on one screen with every question visible',
+              })
+            : t('votes.ballot.mode.by_question_together', { defaultValue: 'As they open, together on one screen' })
+          : allQuestions
+            ? t('votes.ballot.mode.by_question_all', {
+                defaultValue: 'Question by question, with every question visible',
+              })
+            : t('votes.ballot.mode.by_question', { defaultValue: 'Question by question, as they open' }),
     },
     ...(overwrite === undefined
       ? []
