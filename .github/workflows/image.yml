@@ -60,15 +60,19 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      # An already-built commit keeps its first build, so :<sha> never changes digest.
+      # An already-built commit keeps its first build, so :<sha> never changes digest. Only a
+      # not-found answer means absent; any other registry error fails rather than rebuild.
       - name: Existing image of this commit
         id: existing
         if: github.event_name != 'pull_request'
         run: |
-          if docker buildx imagetools inspect "$IMAGE:$SHA" >/dev/null 2>&1; then
+          if out=$(docker buildx imagetools inspect "$IMAGE:$SHA" 2>&1); then
             echo found=true >>"$GITHUB_OUTPUT"
-          else
+          elif grep -qiE 'not found|manifest unknown|name unknown' <<<"$out"; then
             echo found=false >>"$GITHUB_OUTPUT"
+          else
+            echo "$out" >&2
+            exit 1
           fi
       - name: Build and push
         if: steps.existing.outputs.found != 'true'
