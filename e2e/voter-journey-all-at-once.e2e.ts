@@ -50,6 +50,8 @@ test.describe('the all-at-once voter journey', () => {
       title: `E2E journey ${seed}`,
       questions: QUESTIONS,
       voterResults: true,
+      // One question per screen, the stepped flow this journey covers (the form's default is every question on one).
+      oneByOne: true,
     })
     expect(processId).toBeTruthy()
 

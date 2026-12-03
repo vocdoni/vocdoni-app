@@ -118,11 +118,12 @@ there, here's a list of variables you can use:
   read at runtime, so a single build/image can be branded with `docker run -e SHOW_ORG_LOGO=true`.
 - `DISABLE_ANONYMOUS_VOTING` set it to `true` to hide the anonymous voting option from the process
   creation wizard. Unset or any other value leaves the option available. Read at runtime.
-- `QUESTION_BY_QUESTION` set it to `false` (or `0`) to hide the "Open the questions yourself" switch from the process
-  wizard, which starts a vote with its questions paused. Unset or any other value offers it. It only hides the
-  switch: votes that started paused are managed either way. While the questions start paused, the wizard also shows a
-  "Question by question" switch that decides whether questions opened together are answered one per screen or all on
-  one screen. Read at runtime.
+- `QUESTION_BY_QUESTION` set it to `false` (or `0`) to hide the voter layout card from the process wizard. Unset or
+  any other value offers it, with three switches: "Question by question" (voters answer one question per screen; off,
+  the default, shows them on one screen), "Open the questions yourself" (the vote starts with its questions paused)
+  and, on a paused vote, "Show every question" (voters see every question, not only the open ones; on by default). It
+  only hides the card: a draft that already made a choice shows it read-only and keeps it, and published votes keep
+  their layout either way. Read at runtime.
 - `CERT_GATEWAY_URL` the base https origin of the certificate gateway, port included (for example
   `https://cert.vocdoni.io:15140`). When unset, the "digital certificate" voter sign-in option is hidden.
   Each sign-in attempt goes to a fresh random subdomain of it, on the same port (for example

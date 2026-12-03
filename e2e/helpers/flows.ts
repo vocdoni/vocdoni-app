@@ -209,6 +209,11 @@ export type ProcessSpec = {
    */
   startPaused?: boolean
   /**
+   * The create form's "Question by question" switch, off on a new form: voters answer one question per screen. On by
+   * default here, so the specs keep stepping through the questions; `false` keeps every question on one screen.
+   */
+  oneByOne?: boolean
+  /**
    * "Show the results to voters": the voting page offers the live count and the results. Off by default, as in the
    * wizard, so a spec that reads results turns it on.
    */
@@ -283,6 +288,12 @@ export const fillProcessWizard = async (page: Page, spec: ProcessSpec): Promise<
 
   await page.reload()
   await expect(page.locator('input[name="title"]')).toHaveValue(spec.title)
+
+  if (spec.oneByOne ?? true) {
+    const oneByOne = page.locator('input[name="oneByOne"]')
+    await toggleSwitch(page.locator('[data-scope="switch"]').filter({ has: oneByOne }))
+    await expect(oneByOne).toBeChecked()
+  }
 
   if (spec.startPaused) {
     // Same switch shape as the voter-results one below: the hidden input carries the form field name.
