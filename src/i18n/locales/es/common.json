@@ -1349,13 +1349,13 @@
         "stream": "Vídeo"
       },
       "footnote": "Comprobado en tu navegador calculando el hash del contenido y comparándolo con la Vochain.",
+      "images": "Imágenes",
       "item": {
         "mismatch": "No coincide",
         "no_hash": "Sin hash",
         "unverifiable": "No verificable",
         "verified": "Verificado"
       },
-      "media": "Imágenes y vídeo",
       "process": "Datos de la votación",
       "question": "Pregunta {{number}}",
       "status": {
@@ -1364,7 +1364,12 @@
         "unverifiable": "Contenido no verificable",
         "verified": "Contenido verificado"
       },
-      "title": "Verificación del contenido"
+      "title": "Verificación del contenido",
+      "video_url": "Vídeo: URL verificada; el contenido del vídeo no está cubierto."
+    },
+    "vote_gate": {
+      "blocked": "El contenido de la papeleta no coincide con lo que registró la organización, así que no se puede emitir el voto. Inténtalo más tarde o contacta con la organización.",
+      "pending": "Comprobando el contenido de la papeleta antes de votar…"
     },
     "voters": "Votantes",
     "voting_method": {

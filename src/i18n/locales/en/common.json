@@ -1319,13 +1319,13 @@
         "stream": "Video"
       },
       "footnote": "Checked in your browser by hashing the content and comparing it with the Vochain.",
+      "images": "Images",
       "item": {
         "mismatch": "Does not match",
         "no_hash": "No hash",
         "unverifiable": "Not verifiable",
         "verified": "Verified"
       },
-      "media": "Images and video",
       "process": "Vote details",
       "question": "Question {{number}}",
       "status": {
@@ -1334,7 +1334,12 @@
         "unverifiable": "Content not verifiable",
         "verified": "Content verified"
       },
-      "title": "Content verification"
+      "title": "Content verification",
+      "video_url": "Video: URL verified; the video content itself is not covered."
+    },
+    "vote_gate": {
+      "blocked": "The ballot content doesn't match what the organizer committed, so the vote can't be cast. Try again later or contact the organizer.",
+      "pending": "Checking the ballot content before you vote…"
     },
     "voters": "Voters",
     "voting_method": {

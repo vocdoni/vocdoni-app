@@ -40,6 +40,7 @@ import {
 import { ChangeEvent, type ComponentProps, isValidElement, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CheckIcon } from '~theme/icons'
+import { useVerifiedMediaSrc } from '~components/Process/MetadataVerification/context'
 import { ConfirmDialogContent, ConfirmDialogShell } from '~components/ui/ConfirmDialog'
 import { Markdown } from '~components/ui/Markdown'
 import { StatusBadge, type StatusBadgeProps } from '~components/ui/StatusBadge'
@@ -73,6 +74,12 @@ const clearLeader = (choices: { votes?: string }[]) => {
 }
 
 const markdown = (value?: string) => (value ? <Markdown>{value}</Markdown> : null)
+
+/** An image rendered from its verified bytes on the voter page (see `useVerifiedMediaSrc`). */
+const VerifiedImage = ({ src, ...props }: ImageProps) => {
+  const verifiedSrc = useVerifiedMediaSrc(typeof src === 'string' ? src : undefined)
+  return verifiedSrc ? <Image src={verifiedSrc} {...props} /> : null
+}
 
 // The public ballot's radio mark, drawn here for the `card` context; the voter page's (`voter`) is drawn by its recipe.
 // The input is invisible, so its keyboard focus is drawn on the mark, as Chakra's radiomark draws it.
@@ -125,9 +132,11 @@ export const ChoiceCard = ({
   const [loaded, setLoaded] = useState(false)
   const imageRef = useRef<HTMLImageElement>(null)
 
-  const imageDefault = image?.default
-  const imageThumbnail = image?.thumbnail ?? imageDefault
-  const hasImage = Boolean(imageThumbnail)
+  // On the voter page a committed image is rendered from its verified bytes; the slot keeps
+  // its layout (and skeleton) while those are still being checked.
+  const hasImage = Boolean(image?.thumbnail ?? image?.default)
+  const imageDefault = useVerifiedMediaSrc(image?.default)
+  const imageThumbnail = useVerifiedMediaSrc(image?.thumbnail ?? image?.default)
 
   // An image can already be fully loaded before React attaches `onLoad` — it
   // happens with cached responses and, on SSR pages, with images the browser
@@ -335,9 +344,9 @@ export const electionComponents: ComponentsPartialDefinition = {
       </StatusBadge>
     )
   ),
-  ElectionHeader: defineComponent<'ElectionHeader', ImageProps>(({ src, alt, ...props }) =>
-    src ? <Image src={src} alt={alt} {...props} /> : null
-  ),
+  ElectionHeader: defineComponent<'ElectionHeader', ImageProps>(({ src, alt, ...props }) => (
+    <VerifiedImage src={src} alt={alt} {...props} />
+  )),
   ElectionQuestions: defineComponent<'ElectionQuestions', BoxProps>(({ form, ...props }) => {
     const recipe = useSlotRecipe({ key: 'ElectionQuestions' })
     const styles = recipe({ layout: 'list' })
@@ -392,7 +401,7 @@ export const electionComponents: ComponentsPartialDefinition = {
       const recipe = useSlotRecipe({ key: 'QuestionChoice' })
       const layout = dataAttrs?.['data-layout'] === 'grid' ? 'grid' : 'list'
       const styles = recipe({ layout, context: 'card' })
-      const imageSrc = image?.thumbnail ?? image?.default
+      const imageSrc = useVerifiedMediaSrc(image?.thumbnail ?? image?.default)
 
       // In the grid the select stays in the card body: the recipe pins `[data-choice-control]` over the image,
       // where a select would cover the title of a card without one.
