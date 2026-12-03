@@ -1,5 +1,12 @@
 import type { VotingProcessResponse } from '@vocdoni/api-types'
-import { showsOpenSetTogether, voterLayoutChoice, voterLayoutMetadata } from './voter-layout'
+import {
+  showsAllQuestions,
+  showsOpenSetTogether,
+  voterLayoutChoice,
+  voterLayoutMetadata,
+  voterQuestionsChoice,
+  voterQuestionsMetadata,
+} from './voter-layout'
 
 const q = (voterLayout?: unknown) => ({ metadata: voterLayout === undefined ? { choices: [] } : { voterLayout } })
 
@@ -24,6 +31,32 @@ describe('voter layout', () => {
     expect(showsOpenSetTogether(process([q('oneByOne')], 'PAUSED'))).toBe(false)
     expect(showsOpenSetTogether(null)).toBe(false)
     expect(showsOpenSetTogether(undefined)).toBe(false)
+  })
+
+  it('reads the first valid questions choice and ignores unknown values or non-strings', () => {
+    const v = (voterQuestions?: unknown) => ({ metadata: voterQuestions === undefined ? {} : { voterQuestions } })
+    expect(voterQuestionsChoice([v('all')])).toBe('all')
+    expect(voterQuestionsChoice([v('open')])).toBe('open')
+    expect(voterQuestionsChoice([v('every'), v(1), v(true), v('all')])).toBe('all')
+    expect(voterQuestionsChoice([v(), v('open'), v('all')])).toBe('open')
+    expect(voterQuestionsChoice([v(['all'])])).toBeNull()
+    expect(voterQuestionsChoice([v()])).toBeNull()
+    expect(voterQuestionsChoice(undefined)).toBeNull()
+    expect(voterLayoutChoice([q(1), q({ together: true })])).toBeNull()
+  })
+
+  it('shows every question only on a paused vote whose questions say all', () => {
+    const v = (voterQuestions?: string) => ({ metadata: voterQuestions ? { voterQuestions } : {} })
+    expect(showsAllQuestions(process([v('all')], 'PAUSED'))).toBe(true)
+    expect(showsAllQuestions(process([v('all')]))).toBe(false)
+    expect(showsAllQuestions(process([v('open')], 'PAUSED'))).toBe(false)
+    expect(showsAllQuestions(process([v()], 'PAUSED'))).toBe(false)
+    expect(showsAllQuestions(null)).toBe(false)
+  })
+
+  it('writes the questions choice to every question', () => {
+    expect(voterQuestionsMetadata(true)).toEqual({ voterQuestions: 'all' })
+    expect(voterQuestionsMetadata(false)).toEqual({ voterQuestions: 'open' })
   })
 
   it('writes the layout choice to every question', () => {

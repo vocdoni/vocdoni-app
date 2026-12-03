@@ -10,25 +10,52 @@ const VOTER_LAYOUT_KEY = 'voterLayout'
 const ONE_BY_ONE = 'oneByOne'
 const TOGETHER = 'together'
 
+/**
+ * Which questions the voters of a paused vote see: every one (`all`) or the ones open now (`open`). Stored on every
+ * question under `metadata.voterQuestions`; a vote without it shows the open ones.
+ */
+const VOTER_QUESTIONS_KEY = 'voterQuestions'
+const ALL = 'all'
+const OPEN = 'open'
+
 export type VoterLayoutChoice = typeof ONE_BY_ONE | typeof TOGETHER
+export type VoterQuestionsChoice = typeof ALL | typeof OPEN
 
 type WithMetadata = { metadata?: Record<string, unknown> | null } | null | undefined
 
-const choiceOf = (question: WithMetadata): VoterLayoutChoice | null => {
-  const value = question?.metadata?.[VOTER_LAYOUT_KEY]
-  if (value === ONE_BY_ONE || value === TOGETHER) return value
-  return null
-}
+// The first question that carries a valid value decides for the whole vote; any other value reads as absent.
+const firstChoice = <T extends string>(
+  questions: readonly WithMetadata[] | null | undefined,
+  key: string,
+  valid: readonly T[]
+): T | null =>
+  (questions ?? [])
+    .map((question) => question?.metadata?.[key])
+    .find((value): value is T => (valid as readonly unknown[]).includes(value)) ?? null
 
 /** The creator's layout choice, from the first question that carries a valid one; null when none does. */
 export const voterLayoutChoice = (questions: readonly WithMetadata[] | null | undefined): VoterLayoutChoice | null =>
-  (questions ?? []).map(choiceOf).find((choice) => choice !== null) ?? null
+  firstChoice(questions, VOTER_LAYOUT_KEY, [ONE_BY_ONE, TOGETHER])
+
+/** The creator's questions choice, from the first question that carries a valid one; null when none does. */
+export const voterQuestionsChoice = (
+  questions: readonly WithMetadata[] | null | undefined
+): VoterQuestionsChoice | null => firstChoice(questions, VOTER_QUESTIONS_KEY, [ALL, OPEN])
 
 /** The vote is paused and its voters see the open set of questions together on one screen. */
 export const showsOpenSetTogether = (process: VotingProcessResponse | null | undefined): boolean =>
   isQuestionByQuestion(process) && voterLayoutChoice(process?.questions) === TOGETHER
 
-/** The metadata entry merged into every question of a new paused vote. */
+/** The vote is paused and its voters see every question, not only the open ones. */
+export const showsAllQuestions = (process: VotingProcessResponse | null | undefined): boolean =>
+  isQuestionByQuestion(process) && voterQuestionsChoice(process?.questions) === ALL
+
+/** The metadata entry merged into every question for the layout choice. */
 export const voterLayoutMetadata = (oneByOne: boolean): Record<string, unknown> => ({
   [VOTER_LAYOUT_KEY]: oneByOne ? ONE_BY_ONE : TOGETHER,
+})
+
+/** The metadata entry merged into every question of a paused vote for the questions choice. */
+export const voterQuestionsMetadata = (all: boolean): Record<string, unknown> => ({
+  [VOTER_QUESTIONS_KEY]: all ? ALL : OPEN,
 })
