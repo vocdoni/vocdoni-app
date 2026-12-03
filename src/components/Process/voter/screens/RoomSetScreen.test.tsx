@@ -14,6 +14,13 @@ vi.mock('../parts/QuestionBody', () => ({
   ),
 }))
 
+// Whether the last cast was refused for a stale ballot; the reload itself is BallotUpdateProvider's.
+const ballotUpdate = vi.hoisted(() => ({ updated: false }))
+vi.mock('~components/Process/BallotUpdate', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('~components/Process/BallotUpdate')>()),
+  useBallotUpdate: () => ({ updated: ballotUpdate.updated, report: () => {} }),
+}))
+
 const threeQuestions = testElection({
   questions: [1, 2, 3].map((n) => ({
     id: `q${n}`,
@@ -119,6 +126,19 @@ describe('the open set on one screen (roomSet)', () => {
     const unknown = { ...chosen, castError: 'errors.vote_unconfirmed', castQuestionId: 'q3', castUnconfirmed: true }
     renderWithFlow(<RoomSetScreen set={[1, 2]} paused={false} />, flowWith({ state: unknown }))
     expect(screen.getByRole('alert')).toHaveTextContent('voter.room.unconfirmed_title')
+  })
+
+  it('a cast refused for a stale ballot: says the ballot was updated, not the error', () => {
+    ballotUpdate.updated = true
+    try {
+      const stale = { ...chosen, castError: 'errors.vote_failed_unknown', castQuestionId: 'q3' }
+      renderWithFlow(<RoomSetScreen set={[1, 2]} paused={false} />, flowWith({ state: stale }))
+      expect(screen.getByRole('alert')).toHaveTextContent('The ballot has been updated')
+      expect(screen.queryByText('errors.vote_failed_unknown')).toBeNull()
+      expect(screen.getByTestId('voter-cast')).toHaveTextContent('voter.review.retry')
+    } finally {
+      ballotUpdate.updated = false
+    }
   })
 
   it('puts the weight in the note on a weighted census', () => {
