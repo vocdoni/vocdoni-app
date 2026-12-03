@@ -10,6 +10,7 @@ import { QueryKeys } from '~queries/keys'
 import { useAppEnv } from '~src/app-env'
 import { Routes } from '~src/router/routes'
 import { isQuestionByQuestion, type CreateVotingProcessRequestWithMode } from '~src/types/voting-process'
+import { withoutVoterLayout } from '~utils/voter-layout'
 import { useCreateProcess } from '../Create'
 import { votingProcessToCreateRequest } from '../Create/draft-mapping'
 
@@ -32,8 +33,8 @@ const anyCloning = () => cloning.size > 0
 
 /**
  * Copies a process into a new draft and opens it in the wizard. Takes the process, so list rows (which have no
- * ElectionProvider) and the vote page share it. Starting paused travels only while QUESTION_BY_QUESTION is on:
- * with it off nobody could manage the copy's paused questions from the wizard, so the copy starts open and says so.
+ * ElectionProvider) and the vote page share it. Starting paused and the voter layout travel only while
+ * QUESTION_BY_QUESTION is on: with it off the copy starts open, shows the default layout and says so.
  */
 export const useCloneAsDraft = () => {
   const { t } = useTranslation()
@@ -51,8 +52,12 @@ export const useCloneAsDraft = () => {
     setCloning(sourceId, true)
 
     const sourceIsByQuestion = isQuestionByQuestion(process)
+    const copy = votingProcessToCreateRequest(process, process.orgAddress, disableAnonymousVoting)
     const request: CreateVotingProcessRequestWithMode = {
-      ...votingProcessToCreateRequest(process, process.orgAddress, disableAnonymousVoting),
+      ...copy,
+      questions: questionByQuestion
+        ? copy.questions
+        : copy.questions.map((question) => ({ ...question, metadata: withoutVoterLayout(question.metadata) })),
       ...(sourceIsByQuestion && questionByQuestion ? { initialStatus: 'PAUSED' as const } : {}),
     }
 

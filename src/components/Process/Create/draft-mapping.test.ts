@@ -80,22 +80,46 @@ describe('votingProcessToForm', () => {
     const withLayout = (voterLayout?: string) =>
       question([{ title: 'Option 1' }], { id: 'q1', metadata: voterLayout ? { voterLayout } : undefined })
 
-    it('reads on for a paused vote that predates the choice', () => {
+    it('reads on for a vote that predates the choice, paused or not', () => {
       expect(
         votingProcessToForm(process({ initialStatus: 'PAUSED', questions: [withLayout()] } as never)).oneByOne
       ).toBe(true)
+      expect(votingProcessToForm(process({ questions: [withLayout()] })).oneByOne).toBe(true)
     })
 
-    it('reads off when the questions say together, and on when they say one by one', () => {
+    it('reads off when the questions say together, and on when they say one by one, paused or not', () => {
       const together = process({ initialStatus: 'PAUSED', questions: [withLayout('together')] } as never)
       const oneByOne = process({ initialStatus: 'PAUSED', questions: [withLayout('oneByOne')] } as never)
 
       expect(votingProcessToForm(together).oneByOne).toBe(false)
       expect(votingProcessToForm(oneByOne).oneByOne).toBe(true)
+      expect(votingProcessToForm(process({ questions: [withLayout('together')] })).oneByOne).toBe(false)
+      expect(votingProcessToForm(process({ questions: [withLayout('oneByOne')] })).oneByOne).toBe(true)
     })
 
-    it('stays off for a vote that does not start paused', () => {
-      expect(votingProcessToForm(process({ questions: [withLayout('oneByOne')] })).oneByOne).toBe(false)
+    it('remembers a stored together layout, so a save with the flag off keeps it', () => {
+      expect(votingProcessToForm(process({ questions: [withLayout('together')] })).draftTogether).toBe(true)
+      expect(votingProcessToForm(process({ questions: [withLayout('oneByOne')] })).draftTogether).toBe(false)
+      expect(votingProcessToForm(process({ questions: [withLayout()] })).draftTogether).toBe(false)
+    })
+  })
+
+  describe('the show every question switch', () => {
+    const withQuestions = (voterQuestions?: string) =>
+      question([{ title: 'Option 1' }], { id: 'q1', metadata: voterQuestions ? { voterQuestions } : undefined })
+
+    it('reads the stored choice of a paused vote, and off for one that predates it', () => {
+      const paused = (voterQuestions?: string) =>
+        votingProcessToForm(process({ initialStatus: 'PAUSED', questions: [withQuestions(voterQuestions)] } as never))
+
+      expect(paused('all').showAllQuestions).toBe(true)
+      expect(paused('open').showAllQuestions).toBe(false)
+      expect(paused().showAllQuestions).toBe(false)
+    })
+
+    it('holds the default on for a vote that does not start paused', () => {
+      expect(votingProcessToForm(process({ questions: [withQuestions()] })).showAllQuestions).toBe(true)
+      expect(votingProcessToForm(process({ questions: [withQuestions('open')] })).showAllQuestions).toBe(true)
     })
   })
 

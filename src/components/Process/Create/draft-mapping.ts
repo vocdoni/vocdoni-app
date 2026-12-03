@@ -9,7 +9,7 @@ import type {
 } from '@vocdoni/api-types'
 import { format } from 'date-fns'
 import { isQuestionByQuestion } from '~src/types/voting-process'
-import { voterLayoutChoice } from '~utils/voter-layout'
+import { voterLayoutChoice, voterQuestionsChoice } from '~utils/voter-layout'
 import { voterResultsChoice } from '~utils/voter-results'
 import { defaultProcessValues, Process, SelectorTypes } from './common'
 import { TwoFAMethod } from './VoterAuthentication/utils'
@@ -57,6 +57,7 @@ export const votingProcessToForm = (process: VotingProcessResponse, disableAnony
   const authFields = process.census?.authFields ?? []
   const twoFaFields = process.census?.twoFaFields ?? []
   const twoFaMethod = twoFaMethodOf(twoFaFields)
+  const layout = voterLayoutChoice(questions)
 
   return {
     ...defaultProcessValues,
@@ -69,8 +70,11 @@ export const votingProcessToForm = (process: VotingProcessResponse, disableAnony
     endTime: endDate ? format(endDate, 'HH:mm') : '',
     streamUri: process.streamUri ?? '',
     startPaused: isQuestionByQuestion(process),
-    // A paused vote that predates the choice has none and voters get one per screen, so the switch reads on.
-    oneByOne: isQuestionByQuestion(process) && voterLayoutChoice(questions) !== 'together',
+    // A vote that predates the choice shows one per screen, so the switch reads on; only a new blank form starts off.
+    oneByOne: layout !== 'together',
+    // A paused vote that predates the choice shows the open questions; any other vote holds the default.
+    showAllQuestions: isQuestionByQuestion(process) ? voterQuestionsChoice(questions) === 'all' : true,
+    draftTogether: layout === 'together',
     // Off unless the creator chose to show them; a vote that predates the choice starts off, as a new one does.
     showVoterResults: voterResultsChoice(questions) === 'shown',
     resultVisibility: isSecretUntilTheEnd(process) ? 'hidden' : 'live',

@@ -56,7 +56,7 @@ import { isQuoteOnly, useProcessPrice } from '~queries/process-price'
 import { useWalletAccess } from '~queries/wallet'
 import { Routes } from '~routes'
 import { AnalyticsEvents } from '~utils/analytics'
-import { voterLayoutMetadata } from '~utils/voter-layout'
+import { voterLayoutMetadata, voterQuestionsMetadata } from '~utils/voter-layout'
 import { voterResultsMetadata } from '~utils/voter-results'
 import { LiveStreamingInput } from './LiveStreamingInput'
 import { getStoredDraftId, useStoredDraftId } from './draft-storage'
@@ -560,7 +560,7 @@ export const useCreateProcess = () => {
 }
 
 export const useFormToVotingProcessRequest = () => {
-  const { DISABLE_ANONYMOUS_VOTING: disableAnonymousVoting } = useAppEnv()
+  const { DISABLE_ANONYMOUS_VOTING: disableAnonymousVoting, QUESTION_BY_QUESTION: questionByQuestion } = useAppEnv()
   const { organization } = useOrganization()
 
   const parseLocalDateTime = (dateStr?: string, timeStr?: string): string | undefined => {
@@ -584,6 +584,10 @@ export const useFormToVotingProcessRequest = () => {
     const secretUntilTheEnd = form.resultVisibility === 'hidden'
     // Every question carries whether voters see the results on the voting page, in both voting modes.
     const showVoterResults = !!form.showVoterResults
+    // With the flag off a new form writes no layout, and a draft's stored together layout survives the save: the PUT
+    // replaces everything.
+    const layout =
+      questionByQuestion || (form.draftTogether && !form.oneByOne) ? voterLayoutMetadata(!!form.oneByOne) : {}
 
     const questions: VotingProcessQuestionRequest[] = form.questions.map((question) => {
       const choices: Choice[] = question.options.map((q: Option, i: number) => ({
@@ -599,7 +603,8 @@ export const useFormToVotingProcessRequest = () => {
       const metadata: Record<string, unknown> = {
         ...extended,
         ...voterResultsMetadata(showVoterResults),
-        ...(form.startPaused ? voterLayoutMetadata(!!form.oneByOne) : {}),
+        ...layout,
+        ...(form.startPaused ? voterQuestionsMetadata(!!form.showAllQuestions) : {}),
       }
 
       if (question.type === SelectorTypes.Multiple) {

@@ -35,8 +35,8 @@ describe('useFormToVotingProcessRequest start paused', () => {
 describe('useFormToVotingProcessRequest results for voters', () => {
   it.each([false, true])('writes the choice on every question (startPaused %s)', (startPaused) => {
     const questions = [defaultQuestion, defaultQuestion]
-    // A paused vote also carries its layout choice (together by default); an open one carries none
-    const layout = startPaused ? { voterLayout: 'together' } : {}
+    // The layout goes on every vote (together by default); a paused vote also says which questions voters see.
+    const layout = { voterLayout: 'together', ...(startPaused ? { voterQuestions: 'all' } : {}) }
     const on = build(startPaused, true, { showVoterResults: true, questions })
     expect(on.questions.map((question) => question.metadata)).toEqual([
       { voterResults: 'shown', ...layout },
@@ -57,20 +57,52 @@ describe('useFormToVotingProcessRequest results for voters', () => {
 })
 
 describe('useFormToVotingProcessRequest voter layout', () => {
+  const metadataOf = (request: ReturnType<typeof build>) => request.questions.map((question) => question.metadata)
+
   it.each([
-    [false, 'together'],
-    [true, 'oneByOne'],
-  ])('writes the layout on every question of a paused vote (oneByOne %s)', (oneByOne, voterLayout) => {
-    const questions = [defaultQuestion, defaultQuestion]
-    const request = build(true, true, { oneByOne, questions })
-    expect(request.questions.map((question) => question.metadata)).toEqual([
-      { voterResults: 'hidden', voterLayout },
-      { voterResults: 'hidden', voterLayout },
-    ])
+    [false, false, 'together'],
+    [false, true, 'oneByOne'],
+    [true, false, 'together'],
+    [true, true, 'oneByOne'],
+  ])(
+    'writes the layout on every question with the flag on (startPaused %s, oneByOne %s)',
+    (startPaused, oneByOne, voterLayout) => {
+      const request = build(startPaused, true, { oneByOne, questions: [defaultQuestion, defaultQuestion] })
+      expect(metadataOf(request)).toEqual([
+        expect.objectContaining({ voterLayout }),
+        expect.objectContaining({ voterLayout }),
+      ])
+    }
+  )
+
+  it.each([
+    [true, true, 'all'],
+    [true, false, 'open'],
+    [false, true, 'all'],
+    [false, false, 'open'],
+  ])(
+    'writes which questions voters see on a paused vote (flag %s, showAllQuestions %s)',
+    (flag, showAllQuestions, voterQuestions) => {
+      const request = build(true, flag, { showAllQuestions, questions: [defaultQuestion, defaultQuestion] })
+      expect(metadataOf(request)).toEqual([
+        expect.objectContaining({ voterQuestions }),
+        expect.objectContaining({ voterQuestions }),
+      ])
+    }
+  )
+
+  it('never writes which questions voters see on a vote that does not start paused', () => {
+    const request = build(false, true, { showAllQuestions: true, questions: [defaultQuestion] })
+    expect(request.questions[0].metadata).not.toHaveProperty('voterQuestions')
   })
 
-  it('leaves the layout out when the questions start open', () => {
-    const request = build(false, true, { oneByOne: true, questions: [defaultQuestion] })
-    expect(request.questions[0].metadata).not.toHaveProperty('voterLayout')
+  it('writes no layout from a new form with the flag off', () => {
+    const request = build(false, false, { questions: [defaultQuestion] })
+    expect(request.questions[0].metadata).toEqual({ voterResults: 'hidden' })
+  })
+
+  it('keeps the stored together layout of a draft saved with the flag off', () => {
+    const request = build(false, false, { oneByOne: false, draftTogether: true, questions: [defaultQuestion] })
+    expect(request.questions[0].metadata).toEqual({ voterResults: 'hidden', voterLayout: 'together' })
   })
 })

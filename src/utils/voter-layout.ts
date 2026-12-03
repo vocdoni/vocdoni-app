@@ -55,6 +55,15 @@ export const voterLayoutMetadata = (oneByOne: boolean): Record<string, unknown> 
   [VOTER_LAYOUT_KEY]: oneByOne ? ONE_BY_ONE : TOGETHER,
 })
 
+/** A question's metadata without the layout choices, for a copy made with QUESTION_BY_QUESTION off. */
+export const withoutVoterLayout = (
+  metadata: Record<string, unknown> | undefined
+): Record<string, unknown> | undefined => {
+  if (!metadata) return metadata
+  const { [VOTER_LAYOUT_KEY]: _layout, [VOTER_QUESTIONS_KEY]: _questions, ...rest } = metadata
+  return rest
+}
+
 /** The metadata entry merged into every question of a paused vote for the questions choice. */
 export const voterQuestionsMetadata = (all: boolean): Record<string, unknown> => ({
   [VOTER_QUESTIONS_KEY]: all ? ALL : OPEN,

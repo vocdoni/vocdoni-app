@@ -132,6 +132,7 @@ describe('useFormToVotingProcessRequest', () => {
       autoStart: true,
       startPaused: false,
       oneByOne: false,
+      showAllQuestions: true,
       showVoterResults: false,
       startDate: '',
       startTime: '',
