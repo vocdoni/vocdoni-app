@@ -123,6 +123,10 @@ describe('votingProcessToForm', () => {
     })
   })
 
+  it('commits the metadata hash on a clone request', () => {
+    expect(votingProcessToCreateRequest(process(), 'organization').commitMetadataHash).toBe(true)
+  })
+
   describe('extended info', () => {
     it('is off when no choice carries a description or an image', () => {
       expect(votingProcessToForm(process()).questions[0].extendedInfo).toBe(false)
