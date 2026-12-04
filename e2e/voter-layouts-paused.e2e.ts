@@ -15,10 +15,8 @@ import { checkBallotOption, expect, prepareContext, test } from './helpers/fixtu
 import type { Page } from '@playwright/test'
 
 /**
- * The voter layouts of a vote that starts paused, each to the voted view with one code per question: D (one per
- * screen, only the open questions), E (one per screen, every question browsable), F (one screen, only the open
- * questions) and G (one screen, every question, the closed ones disabled). Auth-only `memberNumber` census, organiser
- * and voter in two contexts. Each wait on the voter's poll is up to 90 seconds.
+ * The paused voter layouts D to G (see e2e/README.md), each to the voted view with one code per question, on an
+ * auth-only `memberNumber` census. Each wait on the voter's poll is up to 90 seconds.
  */
 
 const AUTO = { timeout: 90_000 }

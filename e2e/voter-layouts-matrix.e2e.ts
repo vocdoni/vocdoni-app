@@ -3,7 +3,6 @@ import {
   authenticateVoterWithOtp,
   chooseVoterLayout,
   createAndPublishTwoFactorProcess,
-  fillBallot,
   importMembers,
   receiptCodes,
   signUpWithOrganization,
@@ -14,11 +13,8 @@ import { checkBallotOption, expect, prepareContext, test } from './helpers/fixtu
 import type { Page } from '@playwright/test'
 
 /**
- * The rest of the voter layout matrix (see the PR's "Behaviour matrix"): what the dialog asks for each of the eight
- * choices, B (one per screen, every question shown, which behaves as A until the SDK casts a subset) and C with every
- * question shown. A, C with only the open questions and D to G have their own specs. A question closing while the
- * vote is not paused (A as D, B as E, C as F or G) has no organiser control to drive it from the UI, so no e2e covers it.
- * Organiser and voter in two contexts.
+ * The voter layouts no other spec covers (see e2e/README.md): the dialog for all eight choices and C with every
+ * question shown. B cannot be saved from the dialog (it stores A), so no vote is built for it.
  */
 
 const QUESTIONS = ['First question', 'Second question', 'Third question'].map((title) => ({
@@ -73,36 +69,6 @@ test.describe('voter layout matrix', () => {
       if (asked) await expect(checked(layout.showAllQuestions ? 'all' : 'open'), id).toBeChecked()
       await page.keyboard.press('Escape')
       await expect(dialog).toBeHidden()
-    }
-  })
-
-  test('B: one per screen with every question shown steps through and casts like A', async ({ page, browser }) => {
-    const seed = String(Date.now()).slice(-6)
-    const members = makeMembers(2, seed)
-    await signUpWithOrganization(page, `B Org ${seed}`)
-    await importMembers(page, members)
-    const processId = await createAndPublishTwoFactorProcess(page, {
-      title: `E2E layout B ${seed}`,
-      questions: QUESTIONS,
-      oneByOne: true,
-      showAllQuestions: true,
-    })
-    expect(processId).toBeTruthy()
-
-    const context = await browser.newContext()
-    await prepareContext(context)
-    const voter = await context.newPage()
-    try {
-      await voter.goto(`/processes/${processId}`)
-      await authenticateVoterWithOtp(voter, members[0])
-      await fillBallot(
-        voter,
-        QUESTIONS.map((_, question) => ({ question, type: 'single' as const, choices: [0] }))
-      )
-      await submitBallot(voter)
-      expect(await receiptCodes(voter.getByTestId('vote-receipt'))).toHaveLength(1)
-    } finally {
-      await context.close()
     }
   })
 
