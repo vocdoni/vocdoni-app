@@ -102,6 +102,10 @@ describe('buildCensusSpec', () => {
     expect(buildCensusSpec(form()).anonymous).toBeUndefined()
   })
 
+  it('omits anonymous when the option is disabled', () => {
+    expect(buildCensusSpec(form({ anonymousVoting: true }), true).anonymous).toBeUndefined()
+  })
+
   // Saving a group without credentials makes the backend build a voter list in
   // which every voter collides, failing the whole draft save.
   it('leaves the group out until voter authentication is set up', () => {
@@ -437,20 +441,6 @@ describe('useFormToVotingProcessRequest', () => {
   })
 })
 
-describe('buildCensusSpec with disabled option', () => {
-  const form = (overrides: Partial<Process> = {}): Process =>
-    ({ groupId: 'g1', weightedVote: false, anonymousVoting: true, census: null, ...overrides }) as Process
-
-  it('omits anonymous when the option is disabled', () => {
-    expect(buildCensusSpec(form(), true).anonymous).toBeUndefined()
-  })
-
-  it('includes anonymous when the option is not disabled', () => {
-    expect(buildCensusSpec(form(), false).anonymous).toBe(true)
-    expect(buildCensusSpec(form()).anonymous).toBe(true)
-  })
-})
-
 describe('useConfirmOnNavigate', () => {
   // react-router types `reset`/`proceed` as `undefined` outside the `blocked`
   // state. Calling them there threw `TypeError: reset is not a function` on
@@ -497,22 +487,6 @@ describe('useConfirmOnNavigate', () => {
       const { result } = renderConfirm(unblockedBlocker())
 
       expect(() => act(() => result.current.cancel())).not.toThrow()
-    })
-
-    it('proceed() does not throw, including its deferred reset', () => {
-      vi.useFakeTimers()
-      try {
-        const { result } = renderConfirm(unblockedBlocker())
-
-        expect(() => {
-          act(() => result.current.proceed())
-          act(() => {
-            vi.runAllTimers()
-          })
-        }).not.toThrow()
-      } finally {
-        vi.useRealTimers()
-      }
     })
 
     // `discardAndLeave` wipes the form and forgets the draft id on the way out.

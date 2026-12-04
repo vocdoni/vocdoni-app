@@ -1,6 +1,6 @@
 import { useIsMutating, useMutation, useQueryClient } from '@tanstack/react-query'
 import { VocdoniApiError } from '@vocdoni/api-client'
-import type { AuthRequest, OrgMemberAuthField, OrgMemberTwoFaField } from '@vocdoni/api-types'
+import type { OrgMemberAuthField, OrgMemberTwoFaField } from '@vocdoni/api-types'
 import { useElectionAuth } from '@vocdoni/react-components'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
@@ -153,24 +153,6 @@ const useTranslateCspError = (step: CspAuthStep) => {
 // the dialog that started them: closing the modal unmounts the step (and its
 // mutation observer), but not the request.
 export const cspAuthMutationKey = ['csp', 'auth']
-
-// Step 0 — identify the participant against the process census. For auth-only
-// censuses (no 2FA fields) the provider already marks the voter connected.
-export const useCspAuth0 = () => {
-  const { auth0 } = useElectionAuth()
-  const translateError = useTranslateCspError('identify')
-
-  return useMutation<void, Error, AuthRequest>({
-    mutationKey: [...cspAuthMutationKey, 0],
-    mutationFn: async (participant) => {
-      try {
-        await auth0(participant)
-      } catch (error) {
-        throw translateError(error)
-      }
-    },
-  })
-}
 
 // Step 1 — confirm the 2FA challenge (OTP); marks the voter connected.
 export const useCspAuth1 = () => {
