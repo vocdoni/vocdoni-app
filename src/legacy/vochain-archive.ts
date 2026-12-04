@@ -9,13 +9,15 @@
  */
 import { VOCDONI_NETWORKS } from '@vocdoni/api-client'
 import { decodeResults, type DecodedQuestionResults } from '@vocdoni/ballot'
-import { getVocdoniNetwork } from '~utils/vocdoni-network'
+import { getVocdoniNetwork, TRY_GATEWAY_URL } from '~utils/vocdoni-network'
 
 export type LocalizedText = Record<string, string | undefined>
 
-/** Vochain gateway base URL per app environment — same defaults the legacy SDK used. */
-export const getVochainGatewayUrl = (environment: string = 'dev') =>
-  VOCDONI_NETWORKS[getVocdoniNetwork(environment)].gateway
+/** Vochain gateway base URL per app environment — the legacy SDK defaults, and TRY's own (no SDK network). */
+export const getVochainGatewayUrl = (environment: string = 'dev') => {
+  const network = getVocdoniNetwork(environment)
+  return network ? VOCDONI_NETWORKS[network].gateway : TRY_GATEWAY_URL
+}
 
 /** Thrown for gateway 404s so page loaders can render a proper not-found. */
 export class VochainNotFoundError extends Error {
