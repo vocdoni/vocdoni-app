@@ -341,7 +341,8 @@ export const VoterLayoutCard = () => {
           unmountOnExit
         >
           <Dialog.Trigger asChild>
-            <Button variant='outline' size='sm' alignSelf='start'>
+            {/* data-testid: the e2e create helper opens the dialog here; the card's only other handle is its copy. */}
+            <Button variant='outline' size='sm' alignSelf='start' data-testid='voter-layout-edit'>
               {t('process_create.voter_layout.edit', { defaultValue: 'Edit' })}
             </Button>
           </Dialog.Trigger>

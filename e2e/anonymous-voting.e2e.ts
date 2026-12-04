@@ -65,9 +65,9 @@ test.describe('voting on an anonymous census', () => {
 
       await castVote(voter, 0)
 
-      // The receipt is a one-time thing on an anonymous census, and the receipt
-      // screen says so: this is the only moment the voter can save it. The warning
-      // is the receipt's one non-empty status region, so the check does not depend on copy.
+      // The receipt is a one-time thing on an anonymous census, and the voted
+      // view says so: this is the only moment the voter can save it. The warning
+      // is the view's one non-empty status region, so the check does not depend on copy.
       await expect(voter.getByTestId('vote-receipt').getByRole('status').filter({ hasText: /\S/ })).toBeVisible()
 
       // The envelope carried a valid blind signature and the chain accepted it:

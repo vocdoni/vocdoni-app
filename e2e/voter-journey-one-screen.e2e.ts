@@ -12,8 +12,9 @@ import {
 import { checkBallotOption, expect, prepareContext, test } from './helpers/fixtures'
 
 /**
- * The single-screen voter journey: a vote created with "Question by question" off. Email 2FA census of two
- * single-choice questions: the welcome, both questions on one screen (`roomSet`), one cast and the receipt.
+ * The single-screen voter journey (combination C): a vote whose questions are all on one screen and open at the start.
+ * Email 2FA census of two single-choice questions: the welcome, both questions on one screen (`roomSet`), one cast and
+ * the voted view, with one code per question.
  */
 
 const QUESTIONS: QuestionSpec[] = [

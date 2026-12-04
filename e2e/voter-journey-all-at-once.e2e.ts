@@ -5,11 +5,11 @@ import {
   endVote,
   importMembers,
   pauseVote,
-  receiptCodes,
   resumeVote,
   signUpWithOrganization,
   submitBallot,
   voterScreen,
+  votedCodes,
 } from './helpers/flows'
 import { expect, prepareContext, test } from './helpers/fixtures'
 
@@ -17,7 +17,7 @@ import { expect, prepareContext, test } from './helpers/fixtures'
  * Flow 8: the all-at-once voter journey, end to end, with the screens the other specs skip.
  *
  * Email 2FA census of two single-choice questions. The voter walks welcome, both questions, review, "Change" on the
- * first question, cast and the receipt; identifies again after a reload for the already-voted screen and the
+ * first question, cast and the voted view; identifies again after a reload for the voted view and the
  * provisional results; a second member sees the paused screen and is moved on when the organiser resumes; the end
  * brings the closed screen and the final results. The voter's page polls the process every 30 seconds with jitter, so
  * every "auto" wait gives it 90.
@@ -90,15 +90,16 @@ test.describe('the all-at-once voter journey', () => {
       await expect(voterScreen(voter, 'review')).toContainText('Disagree first')
 
       await submitBallot(voter)
-      const castCodes = await receiptCodes(voter.getByTestId('vote-receipt'))
+      // One question per screen: the voted view shows one code at a time.
+      const castCodes = await votedCodes(voter, 2)
       expect(castCodes).toHaveLength(2)
 
       // --- 3. identify again: the vote is on chain, and the results are provisional
       // A voter's CSP session does not survive a reload.
       await voter.reload()
-      await authenticateVoterWithOtp(voter, first, 'alreadyVoted')
-      expect(await receiptCodes(voterScreen(voter, 'alreadyVoted'))).toEqual(castCodes)
-      await voterScreen(voter, 'alreadyVoted')
+      await authenticateVoterWithOtp(voter, first, 'voted')
+      expect(await votedCodes(voter, 2)).toEqual(castCodes)
+      await voterScreen(voter, 'voted')
         .getByRole('button', { name: /^Show the results$/ })
         .click()
       const results = voterScreen(voter, 'results')
@@ -109,7 +110,7 @@ test.describe('the all-at-once voter journey', () => {
         .locator('[data-scope="action-bar"]')
         .getByRole('button', { name: /^Back$/ })
         .click()
-      await expect(voterScreen(voter, 'alreadyVoted')).toBeVisible()
+      await expect(voterScreen(voter, 'voted')).toBeVisible()
 
       // --- 4. paused: a second member waits, and moves on by itself on resume
       await pauseVote(page, processId)
