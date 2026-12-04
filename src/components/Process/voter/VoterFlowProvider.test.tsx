@@ -214,19 +214,48 @@ describe('VoterFlowProvider cast', () => {
   })
 
   // The SDK drops an answer its check reads as not votable now; the rest is cast. A question that may reopen keeps the
-  // voter on review, so they can cast it again; any other reason ends the cast, and review stays until the next read
-  // brings the room that decides, so the voted view never flashes before it (F11).
+  // voter on review, so they can cast it again. A closed one waits on review for the room the next read brings (F11);
+  // any other reason gets no room, so the cast ends on the voted view.
   it.each([
-    { reason: 'paused', done: false },
-    { reason: 'closed', done: true },
-    { reason: 'zero_weight', done: true },
-    { reason: undefined, done: true },
-  ])('after a cast that drops an answer ($reason), the screen is review (done: $done)', async ({ reason, done }) => {
+    { reason: 'paused', done: false, kind: 'review' },
+    { reason: 'closed', done: true, kind: 'review' },
+    { reason: 'zero_weight', done: true, kind: 'voted' },
+    { reason: undefined, done: true, kind: 'voted' },
+  ])(
+    'after a cast that drops an answer ($reason), the screen is $kind (done: $done)',
+    async ({ reason, done, kind }) => {
+      sdk.vote.mockClear()
+      sdk.vote.mockImplementationOnce(async () => {
+        // The dropped question is not on chain: only the other one landed.
+        sdk.voteStatus = { q1: 'confirmed' }
+        sdk.dropped = [{ questionId: 'q2', reason }]
+        return 'v1'
+      })
+      render(
+        <AllProviders>
+          <VoterFlowProvider brand={{ branded: false, name: 'Ateneu' }}>
+            <Probe />
+          </VoterFlowProvider>
+        </AllProviders>
+      )
+      await waitFor(() => expect(probe.current).toBeDefined())
+      act(() => probe.current?.start())
+      // Its answer stays in the flow, so review still counts it answered once it is no longer locked.
+      act(() => sdk.answer?.({ '1': '0' }, { name: '1' }))
+      await act(async () => {
+        await probe.current?.cast()
+      })
+      await waitFor(() => expect(probe.current?.dropped).toEqual([{ index: 1, reason }]))
+      expect(probe.current?.state.castDone).toBe(done)
+      expect(probe.current?.screen.kind).toBe(kind)
+    }
+  )
+
+  it('a retry that fails before the SDK reports its drops does not show the voted view (gate F1)', async () => {
     sdk.vote.mockClear()
     sdk.vote.mockImplementationOnce(async () => {
-      // The dropped question is not on chain: only the other one landed.
       sdk.voteStatus = { q1: 'confirmed' }
-      sdk.dropped = [{ questionId: 'q2', reason }]
+      sdk.dropped = [{ questionId: 'q2', reason: 'zero_weight' }]
       return 'v1'
     })
     render(
@@ -238,14 +267,20 @@ describe('VoterFlowProvider cast', () => {
     )
     await waitFor(() => expect(probe.current).toBeDefined())
     act(() => probe.current?.start())
-    // Its answer stays in the flow, so review still counts it answered once it is no longer locked.
     act(() => sdk.answer?.({ '1': '0' }, { name: '1' }))
     await act(async () => {
       await probe.current?.cast()
     })
-    await waitFor(() => expect(probe.current?.dropped).toEqual([{ index: 1, reason }]))
-    expect(probe.current?.state.castDone).toBe(done)
+    await waitFor(() => expect(probe.current?.screen.kind).toBe('voted'))
+    // The retry throws before the SDK republishes its drops, so `dropped` stays empty after `castStarted`.
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    sdk.vote.mockRejectedValueOnce(new Error('offline'))
+    await act(async () => {
+      await probe.current?.cast()
+    })
+    expect(probe.current?.state.castDone).toBe(false)
     expect(probe.current?.screen.kind).toBe('review')
+    logged.mockRestore()
   })
 
   it('reports an exception from vote() on review instead of leaving it unhandled (gate F14)', async () => {

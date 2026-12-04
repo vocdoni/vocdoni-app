@@ -304,6 +304,8 @@ export const voterReducer = (state: VoterLocalState, action: VoterAction): Voter
         castUnconfirmed: false,
         sent: { ...state.answers },
         dropped: [],
+        // A retry that fails before the SDK republishes its drops must not read as the last cast done.
+        castDone: false,
         // An answer the last cast dropped never landed: `dropped` is cleared here, so it is forgotten here too.
         landed: Object.fromEntries(Object.entries(state.landed).filter(([key]) => !action.unlanded?.includes(key))),
         viewResults: false,
@@ -832,10 +834,10 @@ export const deriveVoterScreen = (facts: VoterFacts, asked: VoterLocalState): Vo
     return { kind: 'notEligible' }
   }
   // Nothing left to cast while the vote runs: the voted view, whatever the layout, and the results open over it. A
-  // classic cast that just landed shows it before the room's facts catch up, unless it dropped an answer: the room
-  // that read brings may still hold something to cast, so the voted view would only flash.
+  // classic cast that just landed shows it before the room's facts catch up, unless it dropped a closed question: the
+  // room that read brings may still hold something to cast, so the voted view would only flash. Other drops get no room.
   const running = !over && facts.room?.voteState !== 'closed'
-  const castAll = local.castDone && !facts.room && !local.dropped.length
+  const castAll = local.castDone && !facts.room && !local.dropped.some(readsClosed)
   if (running && ((facts.room && nothingLeftToCast(facts.room.questions)) || castAll)) {
     return local.viewResults ? results : votedScreen(facts, local)
   }

@@ -313,7 +313,9 @@ describe('voter page transitions (AC4)', () => {
     await answerBoth()
     server.notVotable = { q2: 'zero_weight' }
     fireEvent.click(screen.getByTestId('voter-cast'))
-    await onScreen('voted')
+    // The settled screen, not a frame on the way to it.
+    await act(() => vi.advanceTimersByTimeAsync(5000))
+    expect(current()).toHaveAttribute('data-screen', 'voted')
     expect(screen.getByText('errors.vote_dropped_question_not_votable')).toBeInTheDocument()
     expect(Object.keys(server.signed)).toEqual(['q1'])
   })
@@ -357,7 +359,11 @@ describe('voter page transitions (AC4)', () => {
     await answerBoth()
     server.notVotable = { q2: 'closed' }
     fireEvent.click(screen.getByTestId('voter-cast'))
-    await onScreen('voted')
+    // The process read after the drop finds q2 closed: that read's room ends the cast, review holds until it lands.
+    const process = makeProcess()
+    server.process = { ...process, questions: [process.questions[0], { ...process.questions[1], status: 'ENDED' }] }
+    await act(() => vi.advanceTimersByTimeAsync(5000))
+    expect(current()).toHaveAttribute('data-screen', 'roomVoted')
     expect(screen.getByText('errors.vote_dropped_question')).toBeInTheDocument()
     expect(Object.keys(server.signed)).toEqual(['q1'])
   })

@@ -5,19 +5,27 @@ import { QuestionReadOnly } from './QuestionReadOnly'
 import { ReceiptActions, receiptEntriesOf } from './ReceiptCard'
 
 /**
- * The questions visible to this voter (spec D4), read-only, each with its vote and receipt (spec D1), or the one at
- * `index`. An anonymous census adds one copy and one download for every code held, as the platform cannot show them
- * again. `castOnly`: never every question, for the screens after the end (nothing open), which D2 does not change.
+ * The questions visible to this voter (spec D4), or the ones they cast when there is no room, read-only, each with its
+ * vote and receipt (spec D1), or the one at `index`. An anonymous census adds a copy and a download for every code.
  */
-export const VotedQuestions = ({ index, castOnly = false }: { index?: number; castOnly?: boolean }) => {
-  const { election, facts, anonymous, voteIds } = useVoterFlow()
+export const VotedQuestions = ({
+  index,
+  castOnly = false,
+}: {
+  index?: number
+  /** Never every question: the screens after the end (nothing open), which D2 does not change. */
+  castOnly?: boolean
+}) => {
+  const { election, facts, anonymous, voteIds, chain, statuses } = useVoterFlow()
   const entries = anonymous ? receiptEntriesOf(election, voteIds) : []
   const shown =
     index !== undefined
       ? [index]
       : election.questions.flatMap((_question, at) => {
           const entry = facts.room?.questions[at]
-          return !entry || isRoomVisible(entry, !castOnly && facts.showAll) ? [at] : []
+          // No room: a status keeps an `unconfirmed` vote, which the chain record reads as missing.
+          const cast = chain[at] !== 'missing' || (!!statuses[at] && statuses[at] !== 'ineligible')
+          return (entry ? isRoomVisible(entry, !castOnly && facts.showAll) : cast) ? [at] : []
         })
   return (
     <>

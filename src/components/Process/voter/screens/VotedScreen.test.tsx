@@ -51,6 +51,26 @@ describe('the voted view (spec D2)', () => {
     expect(screen.queryByText(/voter\.receipt\.help/)).not.toBeInTheDocument()
   })
 
+  // Gate F4: with no room (a cast that dropped an answer for good, a classic vote paused as a whole), a question the
+  // voter did not cast would read "Open now".
+  it.each([
+    { status: undefined, listed: ['Question 1'] },
+    { status: 'ineligible', listed: ['Question 1'] },
+    { status: 'unconfirmed', listed: ['Question 1', 'Question 2'] },
+  ])('with no room, lists only the questions the voter cast (q2 $status)', ({ status, listed }) => {
+    renderWithFlow(
+      <VotedScreen />,
+      voted({
+        facts: testFacts(),
+        chain: ['recorded', 'missing'],
+        statuses: ['confirmed', status],
+        voteIds: { q1: CODES.q1 },
+      })
+    )
+    expect(screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual(listed)
+    expect(screen.queryByText('voter.room.state.open')).not.toBeInTheDocument()
+  })
+
   it('shows the question asked for alone, one per screen', () => {
     renderWithFlow(<VotedScreen index={1} />, voted({ screen: { kind: 'voted', index: 1 } }))
     expect(screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual(['Question 2'])
