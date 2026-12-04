@@ -19,9 +19,10 @@ on:
 permissions:
   contents: read
 
-# Runs for the same commit queue, so the second one finds the image and retags it.
+# Runs for the same commit queue, so the second one finds the image and retags it. Tag runs never
+# build, so they get their own group, where no run of the commit can cancel them while pending.
 concurrency:
-  group: image-${{ github.event_name == 'pull_request' && github.ref || inputs.sha || github.sha }}
+  group: image-${{ (github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref_type == 'tag')) && github.ref || inputs.sha || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
@@ -46,7 +47,7 @@ jobs:
           ref: ${{ inputs.sha }}
       - uses: docker/setup-buildx-action@v4
       # Branch tags only on pushes: a dispatched commit need not be its branch's head. A tag push
-      # adds the tag name to the commit's image, so the release shares the digest tested as :<sha>.
+      # only adds the tag name to the commit's existing :<sha>, so the release is the tested image.
       - name: Image tags
         id: meta
         uses: docker/metadata-action@v6
@@ -57,7 +58,7 @@ jobs:
           tags: |
             type=ref,event=branch,enable=${{ github.event_name == 'push' }}
             type=ref,event=tag,enable=${{ github.event_name == 'push' && github.ref_type == 'tag' }}
-            type=raw,value=${{ env.SHA }}
+            type=raw,value=${{ env.SHA }},enable=${{ !(github.event_name == 'push' && github.ref_type == 'tag') }}
           labels: |
             org.opencontainers.image.revision=${{ env.SHA }}
       - name: Login to GitHub Container Registry
@@ -82,6 +83,11 @@ jobs:
           }
           sha=$(digest "$IMAGE:$SHA")
           if [ "$IS_TAG" = true ]; then
+            # A build here would publish an untested image under the release tag.
+            if [ -z "$sha" ]; then
+              echo "::error::no :$SHA image yet; dispatch the Image workflow for $SHA (or wait for its branch build) and re-run this tag run"
+              exit 1
+            fi
             version=$(digest "$IMAGE:$VERSION")
             if [ -n "$version" ] && [ "$version" != "$sha" ]; then
               echo "::error::$IMAGE:$VERSION already published for another image"
@@ -92,7 +98,7 @@ jobs:
       # A dispatched commit whose Dockerfile lacks the COMMIT_SHA arg reports `unknown` in
       # build-commit unless the deploy sets COMMIT_SHA.
       - name: Build and push
-        if: steps.existing.outputs.found != 'true'
+        if: steps.existing.outputs.found != 'true' && !(github.event_name == 'push' && github.ref_type == 'tag')
         uses: docker/build-push-action@v7
         with:
           context: .
