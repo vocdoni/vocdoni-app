@@ -7,18 +7,24 @@ database + saas-backend + MailHog) started from `integration/docker-compose.ci.y
 They are **not** part of `pnpm test` — that stays a fast, unit-only run. These
 need docker, a live chain and a few minutes.
 
-## Why this exists
+## Ownership
 
-The generic voting lifecycle (org → members → census → publish → vote →
-tallies) is already covered by
-[integrator-sdk](https://github.com/vocdoni/integrator-sdk)'s integration suite.
-What had no coverage anywhere is what _this app_ owns: the signup/auth UX and
-the voter-facing 2FA journey. Both hinge on emails — OTP codes and verification
-links — which were invisible in dev and unassertable in CI.
+Three repositories test the stack, each for what it owns:
 
-The MailHog inbox in the stack fixes that in both directions: the suite reads
-codes out of it programmatically, and **you can browse it at
-<http://localhost:8025>** while debugging a 2FA flow by hand.
+- The voting lifecycle (org → members → census → publish → vote → tallies) and every SDK function belong to
+  [integrator-sdk](https://github.com/vocdoni/vocdoni-integrator-sdk)'s integration suite (`integration/*.itest.ts`).
+- Endpoint responses belong to [saas-backend](https://github.com/vocdoni/saas-backend)'s API tests (`api/*_test.go`).
+- This suite keeps only what this app owns: OTP signup, the CSP and email 2FA and member-password identification,
+  the voter UI journeys, and the pay-per-process checkout.
+
+Before adding a spec, check those repositories. If a contract is missing there, open an issue in that repository
+instead of adding a duplicate here. Prefer an assertion in a spec that already reaches the screen: each new spec pays
+about 30 seconds of signup, member import and publish per project. Prefer Vitest when a mocked SDK can prove the
+behaviour.
+
+The MailHog inbox in the stack makes the OTP codes and verification links that the email journeys hinge on readable:
+the suite reads them programmatically, and **you can browse it at <http://localhost:8025>** while debugging a 2FA flow
+by hand.
 
 ## Running
 
@@ -56,10 +62,10 @@ pnpm test:e2e -- --headed                # watch it happen
 pnpm test:e2e:ui                         # Playwright's UI mode
 ```
 
-Every spec runs twice, once per project in `playwright.config.ts`: `chromium`
-and `mobile-chrome` (the `Pixel 7` preset — 412x839, `isMobile`, `hasTouch`, on
-chromium). Both are part of the same `pnpm test:e2e`; add
-`--project=mobile-chrome` to iterate on one.
+Every spec except `payg-checkout` and `member-password-voting` runs twice, once per project in
+`playwright.config.ts`: `chromium` and `mobile-chrome` (the `Pixel 7` preset — 412x839, `isMobile`,
+`hasTouch`, on chromium). Those two run in `chromium` only. Both projects are part of the same
+`pnpm test:e2e`; add `--project=mobile-chrome` to iterate on one.
 
 Below `md` the create wizard's Settings panel is a drawer that starts closed
 and, open, covers the Publish button — `flows.ts` opens and closes it around
@@ -102,14 +108,11 @@ plans were retired fails signup with `no default plan available`.
 | Spec                                 | Journey                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `signup-otp.e2e.ts`                  | Register → read the verification code out of the emailed message (and check its link points back at this app) → verify → create an organization → land in `/admin`. Plus the negative case: a wrong code is rejected.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| `csp-2fa-voting.e2e.ts`              | The whole organizer→voter chain: signup → organization → CSV memberbase import → create a process with `memberNumber` credentials and an **email 2FA** census → publish on-chain → then, in a separate browser context, identify as a voter, receive the OTP, submit it and cast a ballot. Plus: a non-member gets no OTP mailed to them.                                                                                                                                                                                                                                                                                                                                                                    |
 | `weighted-question-matrix.e2e.ts`    | The manual QA "creating processes matrix", folded into one journey: a **weighted** census (memberbase weight column → voting power) and one process mixing single+extended, multi+plain and multi+extended questions — each question its own on-chain election, voted in one batch. Asserts the voter sees their weight and that public tallies count it (7, not 1) per selected choice.                                                                                                                                                                                                                                                                                                                     |
-| `anonymous-voting.e2e.ts`            | The CSP + 2FA journey again, with **anonymous ballots** switched on in the wizard: the CSP blind-signs a ballot it never sees (a `blindPoint` → `blindSign` proof) instead of signing the voter's address. Asserts the one-time receipt notice after casting, and that a never-authenticated observer sees the ballot counted on-chain.                                                                                                                                                                                                                                                                                                                                                                      |
-| `member-password-voting.e2e.ts`      | A census authenticated by `memberNumber` + **member password**, no 2FA: the passwords come in through the CSV import, a wrong password gets the generic not-in-census error, the right one logs in and votes. Asserts no request from either browser carries a plaintext password (the app sends only the org-salted hash).                                                                                                                                                                                                                                                                                                                                                                                  |
-| `check-vote-after-end.e2e.ts`        | A plain CSP + email 2FA vote closing five minutes after publishing: a member votes and notes the receipt codes, then a storage-less context (another device) waits for the closed screen, clicks "Check your vote", identifies again and must see the same codes on the already-voted screen. A refusal from the backend names the step and the HTTP error. About ten minutes, so it sets its own timeout.                                                                                                                                                                                                                                                                                                   |
+| `member-password-voting.e2e.ts`      | **Chromium only.** A census authenticated by `memberNumber` + **member password**, no 2FA: the passwords come in through the CSV import, a wrong password gets the generic not-in-census error, the right one logs in and votes. Asserts no request from either browser carries a plaintext password (the app sends only the org-salted hash).                                                                                                                                                                                                                                                                                                                                                               |
 | `question-by-question-voting.e2e.ts` | A question-by-question vote (create form "Open the questions yourself", auth-only `memberNumber` census), organiser and voter in two contexts: the voter identifies first and sees the not-started room, then follows the organiser with no reload through every room frame (open question, cast with exactly one ballot in the `sign-batch` request, the closed question's result, skip, back and "Vote now", missed, cast again), the closed screen and the results; a second context checks the receipt (two codes) and an observer reads the per-question counts. It fails if the app runs with `QUESTION_BY_QUESTION=false`, which hides the switch. Each wait on the voter's poll is up to 90 seconds. |
-| `voter-journey-all-at-once.e2e.ts`   | The all-at-once voter journey on a two-question email 2FA census: welcome, both questions, review, "Change" on the first question, cast and the receipt; a reload and a second identification for the already-voted screen and the provisional results; the paused screen for a second member and its move to welcome on resume; the end, the closed screen and the final results.                                                                                                                                                                                                                                                                                                                           |
-| `payg-checkout.e2e.ts`               | Opt-in (Stripe mode, see below): a census above the free size is refused at Publish for lack of balance → pay through Stripe Checkout Elements in the test sandbox → the backend credits the wallet, debits the process and publishes it. Also a wallet top-up from the billing page, checked against the ledger.                                                                                                                                                                                                                                                                                                                                                                                            |
+| `voter-journey-all-at-once.e2e.ts`   | The all-at-once voter journey on a two-question email 2FA census: an outsider is refused, with no code mailed to them; welcome, both questions, review, "Change" on the first question, cast and the receipt; a reload and a second identification for the already-voted screen and the provisional results; the paused screen for a second member and its move to welcome on resume; the end, the closed screen, the final results, and the vote checked from another device after the end (same receipt codes).                                                                                                                                                                                            |
+| `payg-checkout.e2e.ts`               | Opt-in (Stripe mode, see below), chromium only: a census above the free size is refused at Publish for lack of balance → pay through Stripe Checkout Elements in the test sandbox → the backend credits the wallet, debits the process and publishes it. Also a wallet top-up from the billing page, checked against the ledger.                                                                                                                                                                                                                                                                                                                                                                             |
 
 Everything runs through the UI. Nothing is provisioned behind the app's back, so
 a break anywhere along that chain fails here.
@@ -211,7 +214,7 @@ stays in the test account. A run cancelled before that cleanup is swept by
 
 ## CI
 
-`.github/workflows/integration.yml` runs this — both projects — on pushes to
+`.github/workflows/integration.yml` runs this (both projects, the chromium-only specs in `chromium`) on pushes to
 `develop` (the integration branch), on pull requests targeting `stage` or `main`
 (the two promotions that actually reach users), and on any pull request with
 a sticky `/integration` comment (see [integration/README.md](../integration/README.md)).
