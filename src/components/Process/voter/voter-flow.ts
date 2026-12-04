@@ -39,8 +39,7 @@ export type RoomFacts = { voteState: VoteState; questions: RoomQuestion[] }
  * V4VoterWideLive / M4VoterLive): 0 `roomNotStarted`, 1 `roomOpen`, 2 `roomQuestion` (paused: V4VoterWideMore 2),
  * 3 `roomVoted`, 3b `roomSkipped`, 3c `roomMissed`, 4 `roomNone`. When the creator shows each closed question's
  * result to voters: 3d `roomMissed` with `result`, 3e `roomClosedVoted`. A together vote's open set of two or more is
- * `roomSet` on one screen, and its cast is 3 `roomVoted` with `set`. A together vote that shows every question has one
- * frame, `roomAll`, for all of it. `results` is SP5's (V4VoterWideMore 9 to 11).
+ * `roomSet` on one screen, and its cast is 3 `roomVoted` with `set`. `results` is SP5's (V4VoterWideMore 9 to 11).
  */
 export type VoterScreen =
   | { kind: 'identify'; notice?: 'sessionExpired' }
