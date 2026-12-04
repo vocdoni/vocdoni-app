@@ -3,6 +3,8 @@ name: Image
 # Publishes ghcr.io/vocdoni/vocdoni-app:<sha> and :<branch>, or only :<tag> for release tags; release
 # manifests in vocdoni/vocdoni-infra pin these by digest. Config is read at runtime
 # (src/app-env-build.ts), so one image serves every environment. Pull requests only build it.
+# Pushes to develop then deploy that digest to the DEV app (vocdoni-app-dev); the `dev` environment
+# holds DIGITALOCEAN_ACCESS_TOKEN and GHCR_PULL_CREDENTIALS (`user:token`, read:packages).
 on:
   push:
     branches: [develop, 'h/**']
@@ -35,6 +37,8 @@ jobs:
     permissions:
       contents: read
       packages: write
+    outputs:
+      digest: ${{ steps.digest.outputs.digest }}
     steps:
       - name: Dispatched sha is a full commit
         if: github.event_name == 'workflow_dispatch'
@@ -115,3 +119,51 @@ jobs:
           args=()
           while IFS= read -r t; do [ -n "$t" ] && args+=(--tag "$t"); done <<<"$TAGS"
           docker buildx imagetools create "${args[@]}" "$IMAGE:$SHA"
+      - name: Digest
+        id: digest
+        if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+        # The assignment fails the step on a registry error, so deploy-dev never gets an empty digest.
+        run: |
+          digest=$(docker buildx imagetools inspect "$IMAGE:$SHA" --format '{{.Manifest.Digest}}')
+          echo "digest=$digest" >>"$GITHUB_OUTPUT"
+
+  deploy-dev:
+    needs: image
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: dev
+    # Only the newest develop push matters on DEV.
+    concurrency:
+      group: deploy-dev
+      cancel-in-progress: true
+    env:
+      APP_ID: 80727107-495a-45cc-a1c1-49325b0de76a
+      COMPONENT: vocdoni-app
+      DIGEST: ${{ needs.image.outputs.digest }}
+    steps:
+      - uses: digitalocean/action-doctl@v2
+        with:
+          token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
+      # Swaps a GitHub source for the image on the first run. COMMIT_SHA is dropped because the image
+      # carries its commit and a runtime value would override it. The secret's credentials win over
+      # the live ones, so rotating them is a secret update.
+      - name: Point the DEV app at the digest
+        env:
+          CREDS: ${{ secrets.GHCR_PULL_CREDENTIALS }}
+        run: |
+          set -euo pipefail
+          umask 077
+          trap 'rm -f "$RUNNER_TEMP/spec.json"' EXIT
+          doctl apps spec get "$APP_ID" --format json \
+            | jq --arg c "$COMPONENT" --arg d "$DIGEST" '
+                (.services[] | select(.name == $c)) |= (
+                  .image = ({registry_type: "GHCR", registry: "vocdoni", repository: "vocdoni-app", digest: $d}
+                    + ({registry_credentials: (($ENV.CREDS | select(. != "")) // .image.registry_credentials)}
+                       | with_entries(select(.value != null))))
+                  | del(.github, .dockerfile_path, .source_dir)
+                  | .envs = ((.envs // []) | map(select(.key != "COMMIT_SHA"))))' >"$RUNNER_TEMP/spec.json"
+          doctl apps update "$APP_ID" --spec "$RUNNER_TEMP/spec.json" --wait >/dev/null
+          live=$(doctl apps get "$APP_ID" -o json | jq -r --arg c "$COMPONENT" \
+            '.[0].active_deployment.spec.services[] | select(.name == $c) | .image.digest // empty')
+          [ "$live" = "$DIGEST" ] || { echo "::error::DEV runs ${live:-a non-image source}, not $DIGEST"; exit 1; }
