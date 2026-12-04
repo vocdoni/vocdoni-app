@@ -42,14 +42,22 @@ describe('useVoterIdentify errors', () => {
     mockAuthError(40029)
     const { result } = renderHook(() => useVoterIdentify(), { wrapper: AllProviders })
 
-    await expect(result.current.mutateAsync({})).rejects.toMatchObject({ message: messages.participantNotFound })
+    await expect(result.current.mutateAsync({})).rejects.toMatchObject({
+      message: messages.participantNotFound,
+      known: true,
+      mismatch: true,
+    })
   })
 
   it('maps 40802 to participant not found message', async () => {
     mockAuthError(40802)
     const { result } = renderHook(() => useVoterIdentify(), { wrapper: AllProviders })
 
-    await expect(result.current.mutateAsync({})).rejects.toMatchObject({ message: messages.participantNotFound })
+    await expect(result.current.mutateAsync({})).rejects.toMatchObject({
+      message: messages.participantNotFound,
+      known: true,
+      mismatch: true,
+    })
   })
 
   it.each([40029, 40802])('maps %i to the password-aware message when the census asks for a password', async (code) => {
@@ -63,7 +71,11 @@ describe('useVoterIdentify errors', () => {
     )
     const { result } = renderHook(() => useVoterIdentify(), { wrapper })
 
-    await expect(result.current.mutateAsync({})).rejects.toMatchObject({ message: messages.credentialsOrPassword })
+    await expect(result.current.mutateAsync({})).rejects.toMatchObject({
+      message: messages.credentialsOrPassword,
+      known: true,
+      mismatch: true,
+    })
   })
 
   it('keeps the participant not found message when the census has no password', async () => {
@@ -75,42 +87,66 @@ describe('useVoterIdentify errors', () => {
     )
     const { result } = renderHook(() => useVoterIdentify(), { wrapper })
 
-    await expect(result.current.mutateAsync({})).rejects.toMatchObject({ message: messages.participantNotFound })
+    await expect(result.current.mutateAsync({})).rejects.toMatchObject({
+      message: messages.participantNotFound,
+      known: true,
+      mismatch: true,
+    })
   })
 
   it('maps 40017 with retryAfter under an hour to a minutes message', async () => {
     mockAuthError(40017, 'max attempts', { retryAfter: 90 })
     const { result } = renderHook(() => useVoterIdentify(), { wrapper: AllProviders })
 
-    await expect(result.current.mutateAsync({})).rejects.toMatchObject({ message: messages.tooManyAttemptsMinutes })
+    await expect(result.current.mutateAsync({})).rejects.toMatchObject({
+      message: messages.tooManyAttemptsMinutes,
+      known: true,
+      mismatch: false,
+    })
   })
 
   it('maps 40017 with retryAfter of an hour or more to an hours message', async () => {
     mockAuthError(40017, 'max attempts', { retryAfter: 7200 })
     const { result } = renderHook(() => useVoterIdentify(), { wrapper: AllProviders })
 
-    await expect(result.current.mutateAsync({})).rejects.toMatchObject({ message: messages.tooManyAttemptsHours })
+    await expect(result.current.mutateAsync({})).rejects.toMatchObject({
+      message: messages.tooManyAttemptsHours,
+      known: true,
+      mismatch: false,
+    })
   })
 
   it('maps 40017 without retryAfter to a generic message', async () => {
     mockAuthError(40017, 'max attempts')
     const { result } = renderHook(() => useVoterIdentify(), { wrapper: AllProviders })
 
-    await expect(result.current.mutateAsync({})).rejects.toMatchObject({ message: messages.tooManyAttempts })
+    await expect(result.current.mutateAsync({})).rejects.toMatchObject({
+      message: messages.tooManyAttempts,
+      known: true,
+      mismatch: false,
+    })
   })
 
   it('maps 40103 to requests on cooldown message', async () => {
     mockAuthError(40103)
     const { result } = renderHook(() => useVoterIdentify(), { wrapper: AllProviders })
 
-    await expect(result.current.mutateAsync({})).rejects.toMatchObject({ message: messages.requestsOnCooldown })
+    await expect(result.current.mutateAsync({})).rejects.toMatchObject({
+      message: messages.requestsOnCooldown,
+      known: true,
+      mismatch: false,
+    })
   })
 
   it('maps 40801 to zero voting weight message', async () => {
     mockAuthError(40801)
     const { result } = renderHook(() => useVoterIdentify(), { wrapper: AllProviders })
 
-    await expect(result.current.mutateAsync({})).rejects.toMatchObject({ message: messages.zeroVotingWeight })
+    await expect(result.current.mutateAsync({})).rejects.toMatchObject({
+      message: messages.zeroVotingWeight,
+      known: true,
+      mismatch: false,
+    })
   })
 
   it('keeps the API message for unmapped codes', async () => {
