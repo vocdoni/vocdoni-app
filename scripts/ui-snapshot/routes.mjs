@@ -256,7 +256,10 @@ export const ROUTES = [
       open: [...MULTIPLE, [['mock', `/processes/${V_LIVE}`, VOTER_LIVE_PAUSED]], [['refocus']]],
     },
   ]),
-  { ...voter('voter-sending', V_LIVE, [{ slug: 'sending', open: CAST }]), mock: { '/jobs/job-relay': RELAY_PENDING } },
+  {
+    ...voter('voter-sending', V_LIVE, [{ slug: 'sending', open: CAST }]),
+    mock: { '/jobs/job-relay-3': RELAY_PENDING },
+  },
   voter('voter-secret', V_SECRET, [
     { slug: 'welcome', open: IDENTIFY },
     { slug: 'review-failed', open: CAST },
