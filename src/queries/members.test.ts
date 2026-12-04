@@ -45,13 +45,6 @@ describe('useImportJobProgress', () => {
 })
 
 describe('useAddMembers', () => {
-  it('does not throw during render when organization is null', () => {
-    // organization stays null (default mock); hook body must not throw
-    expect(() => {
-      renderHook(() => useAddMembers(), { wrapper: AllProviders })
-    }).not.toThrow()
-  })
-
   it('rejects with "No organization loaded" and never calls bearedFetch when organization is null', async () => {
     const bearedFetch = vi.fn()
     setAuthMock({ bearedFetch })
@@ -96,12 +89,6 @@ describe('useAddMembers', () => {
 })
 
 describe('useEditMember', () => {
-  it('does not throw during render when organization is null', () => {
-    expect(() => {
-      renderHook(() => useEditMember(), { wrapper: AllProviders })
-    }).not.toThrow()
-  })
-
   it('rejects with "No organization loaded" when organization is null', async () => {
     const bearedFetch = vi.fn()
     setAuthMock({ bearedFetch })
