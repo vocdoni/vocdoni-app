@@ -584,10 +584,14 @@ export const useFormToVotingProcessRequest = () => {
     const secretUntilTheEnd = form.resultVisibility === 'hidden'
     // Every question carries whether voters see the results on the voting page, in both voting modes.
     const showVoterResults = !!form.showVoterResults
-    // With the flag off a new form writes no layout, and a draft's stored together layout survives the save: the PUT
-    // replaces everything.
+    // With the flag off a new form writes no layout, and a draft's stored choices survive the save: the PUT replaces
+    // everything.
     const layout =
       questionByQuestion || (form.draftTogether && !form.oneByOne) ? voterLayoutMetadata(!!form.oneByOne) : {}
+    const shown =
+      questionByQuestion || form.startPaused || form.draftQuestions
+        ? voterQuestionsMetadata(!!form.showAllQuestions)
+        : {}
 
     const questions: VotingProcessQuestionRequest[] = form.questions.map((question) => {
       const choices: Choice[] = question.options.map((q: Option, i: number) => ({
@@ -604,7 +608,7 @@ export const useFormToVotingProcessRequest = () => {
         ...extended,
         ...voterResultsMetadata(showVoterResults),
         ...layout,
-        ...(form.startPaused ? voterQuestionsMetadata(!!form.showAllQuestions) : {}),
+        ...shown,
       }
 
       if (question.type === SelectorTypes.Multiple) {

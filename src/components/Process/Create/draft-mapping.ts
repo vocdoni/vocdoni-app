@@ -58,6 +58,7 @@ export const votingProcessToForm = (process: VotingProcessResponse, disableAnony
   const twoFaFields = process.census?.twoFaFields ?? []
   const twoFaMethod = twoFaMethodOf(twoFaFields)
   const layout = voterLayoutChoice(questions)
+  const shown = voterQuestionsChoice(questions)
 
   return {
     ...defaultProcessValues,
@@ -72,9 +73,10 @@ export const votingProcessToForm = (process: VotingProcessResponse, disableAnony
     startPaused: isQuestionByQuestion(process),
     // A vote that predates the choice shows one per screen, so the switch reads on; only a new blank form starts off.
     oneByOne: layout !== 'together',
-    // A paused vote that predates the choice shows the open questions; any other vote holds the default.
-    showAllQuestions: isQuestionByQuestion(process) ? voterQuestionsChoice(questions) === 'all' : true,
+    // A vote that predates the choice shows the open questions, paused or not.
+    showAllQuestions: shown === 'all',
     draftTogether: layout === 'together',
+    draftQuestions: shown !== null,
     // Off unless the creator chose to show them; a vote that predates the choice starts off, as a new one does.
     showVoterResults: voterResultsChoice(questions) === 'shown',
     resultVisibility: isSecretUntilTheEnd(process) ? 'hidden' : 'live',

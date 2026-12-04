@@ -104,22 +104,30 @@ describe('votingProcessToForm', () => {
     })
   })
 
-  describe('the show every question switch', () => {
+  describe('the show every question choice', () => {
     const withQuestions = (voterQuestions?: string) =>
       question([{ title: 'Option 1' }], { id: 'q1', metadata: voterQuestions ? { voterQuestions } : undefined })
+    const restore = (paused: boolean, voterQuestions?: string) =>
+      votingProcessToForm(
+        process({ ...(paused ? { initialStatus: 'PAUSED' } : {}), questions: [withQuestions(voterQuestions)] } as never)
+      )
 
-    it('reads the stored choice of a paused vote, and off for one that predates it', () => {
-      const paused = (voterQuestions?: string) =>
-        votingProcessToForm(process({ initialStatus: 'PAUSED', questions: [withQuestions(voterQuestions)] } as never))
-
-      expect(paused('all').showAllQuestions).toBe(true)
-      expect(paused('open').showAllQuestions).toBe(false)
-      expect(paused().showAllQuestions).toBe(false)
+    it.each([true, false])('reads the stored choice, and off for a vote that predates it (paused %s)', (paused) => {
+      expect(restore(paused, 'all').showAllQuestions).toBe(true)
+      expect(restore(paused, 'open').showAllQuestions).toBe(false)
+      expect(restore(paused).showAllQuestions).toBe(false)
     })
 
-    it('holds the default on for a vote that does not start paused', () => {
-      expect(votingProcessToForm(process({ questions: [withQuestions()] })).showAllQuestions).toBe(true)
-      expect(votingProcessToForm(process({ questions: [withQuestions('open')] })).showAllQuestions).toBe(true)
+    it('restores a draft with no questions as a new form: one per screen on, every question off', () => {
+      const empty = votingProcessToForm(process({ questions: [] }))
+      expect(empty.oneByOne).toBe(true)
+      expect(empty.showAllQuestions).toBe(false)
+    })
+
+    it('remembers that the draft carried the choice, so a save with the flag off keeps it', () => {
+      expect(restore(false, 'all').draftQuestions).toBe(true)
+      expect(restore(false, 'open').draftQuestions).toBe(true)
+      expect(restore(false).draftQuestions).toBe(false)
     })
   })
 

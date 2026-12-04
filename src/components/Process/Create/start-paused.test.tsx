@@ -1,8 +1,10 @@
+import type { VotingProcessResponse } from '@vocdoni/api-types'
 import type { ReactNode } from 'react'
 import { AllProviders, renderHook } from '~src/test-utils'
 import { setReactProvidersMock } from '~src/test-utils-react-providers-mock'
 import { CensusTypes } from '../Census/CensusType'
 import { defaultProcessValues, defaultQuestion, Process } from './common'
+import { votingProcessToForm } from './draft-mapping'
 import { useFormToVotingProcessRequest } from './index'
 
 vi.mock('~components/AnalyticsProvider', () => ({ useAnalytics: () => ({ trackPlausibleEvent: vi.fn() }) }))
@@ -35,8 +37,8 @@ describe('useFormToVotingProcessRequest start paused', () => {
 describe('useFormToVotingProcessRequest results for voters', () => {
   it.each([false, true])('writes the choice on every question (startPaused %s)', (startPaused) => {
     const questions = [defaultQuestion, defaultQuestion]
-    // The layout goes on every vote (together by default); a paused vote also says which questions voters see.
-    const layout = { voterLayout: 'together', ...(startPaused ? { voterQuestions: 'all' } : {}) }
+    // Both layout choices go on every vote: together and only the open questions by default.
+    const layout = { voterLayout: 'together', voterQuestions: 'open' }
     const on = build(startPaused, true, { showVoterResults: true, questions })
     expect(on.questions.map((question) => question.metadata)).toEqual([
       { voterResults: 'shown', ...layout },
@@ -81,9 +83,9 @@ describe('useFormToVotingProcessRequest voter layout', () => {
     [false, true, 'all'],
     [false, false, 'open'],
   ])(
-    'writes which questions voters see on a paused vote (flag %s, showAllQuestions %s)',
-    (flag, showAllQuestions, voterQuestions) => {
-      const request = build(true, flag, { showAllQuestions, questions: [defaultQuestion, defaultQuestion] })
+    'writes which questions voters see on every vote with the flag on (startPaused %s, showAllQuestions %s)',
+    (startPaused, showAllQuestions, voterQuestions) => {
+      const request = build(startPaused, true, { showAllQuestions, questions: [defaultQuestion, defaultQuestion] })
       expect(metadataOf(request)).toEqual([
         expect.objectContaining({ voterQuestions }),
         expect.objectContaining({ voterQuestions }),
@@ -91,9 +93,14 @@ describe('useFormToVotingProcessRequest voter layout', () => {
     }
   )
 
-  it('never writes which questions voters see on a vote that does not start paused', () => {
-    const request = build(false, true, { showAllQuestions: true, questions: [defaultQuestion] })
-    expect(request.questions[0].metadata).not.toHaveProperty('voterQuestions')
+  it.each([true, false])('writes it on a paused vote with the flag off (showAllQuestions %s)', (showAllQuestions) => {
+    const request = build(true, false, { showAllQuestions, questions: [defaultQuestion] })
+    expect(request.questions[0].metadata).toMatchObject({ voterQuestions: showAllQuestions ? 'all' : 'open' })
+  })
+
+  it('keeps the stored choice of a draft that does not start paused, saved with the flag off', () => {
+    const request = build(false, false, { showAllQuestions: true, draftQuestions: true, questions: [defaultQuestion] })
+    expect(request.questions[0].metadata).toEqual({ voterResults: 'hidden', voterQuestions: 'all' })
   })
 
   it('writes no layout from a new form with the flag off', () => {
@@ -105,4 +112,24 @@ describe('useFormToVotingProcessRequest voter layout', () => {
     const request = build(false, false, { oneByOne: false, draftTogether: true, questions: [defaultQuestion] })
     expect(request.questions[0].metadata).toEqual({ voterResults: 'hidden', voterLayout: 'together' })
   })
+})
+
+describe('the three voter layout choices round trip', () => {
+  const combinations = [true, false].flatMap((oneByOne) =>
+    [true, false].flatMap((startPaused) =>
+      [true, false].map((showAllQuestions) => ({ oneByOne, startPaused, showAllQuestions }))
+    )
+  )
+
+  it.each(combinations)(
+    'restores what it wrote (oneByOne $oneByOne, startPaused $startPaused, showAllQuestions $showAllQuestions)',
+    (choices) => {
+      const request = build(choices.startPaused, true, { ...choices, questions: [defaultQuestion, defaultQuestion] })
+      const stored = {
+        initialStatus: request.initialStatus,
+        questions: request.questions.map((question, index) => ({ ...question, id: `q${index}` })),
+      } as unknown as VotingProcessResponse
+      expect(votingProcessToForm(stored)).toMatchObject(choices)
+    }
+  )
 })

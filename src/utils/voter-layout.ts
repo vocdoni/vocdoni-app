@@ -10,7 +10,7 @@ const ONE_BY_ONE = 'oneByOne'
 const TOGETHER = 'together'
 
 /**
- * Which questions the voters of a paused vote see: every one (`all`) or the ones open now (`open`). Stored on every
+ * Which questions voters see: every one (`all`), or the ones open now and the ones they voted (`open`). Stored on every
  * question under `metadata.voterQuestions`; a vote without it shows the open ones.
  */
 const VOTER_QUESTIONS_KEY = 'voterQuestions'
@@ -63,7 +63,7 @@ export const withoutVoterLayout = (
   return rest
 }
 
-/** The metadata entry merged into every question of a paused vote for the questions choice. */
+/** The metadata entry merged into every question for the questions choice. */
 export const voterQuestionsMetadata = (all: boolean): Record<string, unknown> => ({
   [VOTER_QUESTIONS_KEY]: all ? ALL : OPEN,
 })

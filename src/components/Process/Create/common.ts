@@ -68,10 +68,12 @@ export type Process = {
   startPaused: boolean
   /** Voters answer one question per screen (`metadata.voterLayout`); off shows them all on one screen. */
   oneByOne: boolean
-  /** Only with startPaused: voters see every question, not only the open ones (`metadata.voterQuestions`). */
+  /** Voters see every question, not only the open ones and the ones they voted (`metadata.voterQuestions`). */
   showAllQuestions: boolean
   /** The restored draft carries the together layout: a save with QUESTION_BY_QUESTION off keeps it. */
   draftTogether?: boolean
+  /** The restored draft carries the questions choice: a save with QUESTION_BY_QUESTION off keeps it. */
+  draftQuestions?: boolean
   /** Voters see the results on the voting page, whether or not the questions start paused (`metadata.voterResults`). */
   showVoterResults: boolean
 }
@@ -104,6 +106,6 @@ export const defaultProcessValues: Process = {
   streamUri: '',
   startPaused: false,
   oneByOne: false,
-  showAllQuestions: true,
+  showAllQuestions: false,
   showVoterResults: false,
 }

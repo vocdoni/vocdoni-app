@@ -99,18 +99,18 @@ describe('Questions', () => {
       expect(screen.getByRole('checkbox', { name: oneByOneLabel })).toBeChecked()
     })
 
-    it('shows the show every question switch, on, only once the questions start paused', async () => {
+    it('shows the show every question switch, off, only once the questions start paused', async () => {
       const user = userEvent.setup()
       render(<QuestionsHarness questionCount={1} />, { appEnv: { QUESTION_BY_QUESTION: true } })
 
       await user.click(screen.getByRole('checkbox', { name: label }))
 
       expect(names()).toEqual(['oneByOne', 'startPaused', 'showAllQuestions'])
-      expect(screen.getByRole('checkbox', { name: showAllLabel })).toBeChecked()
+      expect(screen.getByRole('checkbox', { name: showAllLabel })).not.toBeChecked()
       expect(screen.getByRole('checkbox', { name: showAllLabel })).toHaveAccessibleDescription(/voting page/)
 
       await user.click(screen.getByRole('checkbox', { name: showAllLabel }))
-      expect(screen.getByRole('checkbox', { name: showAllLabel })).not.toBeChecked()
+      expect(screen.getByRole('checkbox', { name: showAllLabel })).toBeChecked()
 
       await user.click(screen.getByRole('checkbox', { name: label }))
       expect(screen.queryByRole('checkbox', { name: showAllLabel })).not.toBeInTheDocument()
