@@ -258,7 +258,7 @@ export const ROUTES = [
   ]),
   {
     ...voter('voter-sending', V_LIVE, [{ slug: 'sending', open: CAST }]),
-    mock: { '/jobs/job-relay-3': RELAY_PENDING },
+    mock: { [`/jobs/${RELAY_PENDING.jobId}`]: RELAY_PENDING },
   },
   voter('voter-secret', V_SECRET, [
     { slug: 'welcome', open: IDENTIFY },
