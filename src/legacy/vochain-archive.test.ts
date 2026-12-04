@@ -47,6 +47,16 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+describe('getVochainGatewayUrl', () => {
+  it('uses the SDK gateway of each network, and its own for TRY, which the SDK does not know', () => {
+    expect(getVochainGatewayUrl('prod')).toBe('https://api.vocdoni.io/v2')
+    expect(getVochainGatewayUrl('stg')).toBe('https://api-stg.vocdoni.net/v2')
+    expect(getVochainGatewayUrl('dev')).toBe('https://api-dev.vocdoni.net/v2')
+    expect(getVochainGatewayUrl('try')).toBe('https://api-try.vocdoni.net/v2')
+    expect(getVochainGatewayUrl('unknown')).toBe('https://api-dev.vocdoni.net/v2')
+  })
+})
+
 describe('isLegacyProcessId', () => {
   it('matches 64-hex vochain ids with or without 0x and rejects Mongo ids', () => {
     expect(isLegacyProcessId(rawElection.electionId)).toBe(true)
