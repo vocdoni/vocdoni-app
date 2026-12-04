@@ -104,7 +104,7 @@ export type VoterFacts = {
    * questions (`roomAll`, spec D4).
    */
   allQuestions?: boolean
-  /** One question per screen, paused or with a question not open now: the voter browses the visible ones (`roomRead`). */
+  /** One per screen, paused or with a question not open now: the voter browses the visible ones (`roomRead`). */
   browsable?: boolean
   /** The voter sees every question they may vote (`voterQuestions: 'all'`); off, only the visible ones (spec D4). */
   showAll?: boolean
@@ -445,8 +445,8 @@ const framedIndexesOf = (screen: VoterScreen): readonly number[] | undefined => 
   }
 }
 
-// The frames that name the dropped answers: the voted view, the review, the question and the room's frames. Not the states
-// (sending, already voted, results), which say nothing about a cast.
+// The frames that name the dropped answers: the voted view, the review, the question and the room's frames. Not the
+// states (sending, already voted, results), which say nothing about a cast.
 const DROP_FRAMES: ReadonlySet<VoterScreenKind> = new Set<VoterScreenKind>([
   'voted',
   'review',
@@ -549,7 +549,7 @@ export const nothingLeftToCast = (questions: readonly RoomQuestion[]): boolean =
   return mine.length > 0 && mine.every(isRoomCast)
 }
 
-/** The voted view: one question at a time, the one being read or else the first, unless the vote shows them together. */
+/** The voted view: one question at a time, the one being read or else the first, unless shown together. */
 const votedScreen = (facts: VoterFacts, local: VoterLocalState): VoterScreen => {
   // No room, no rail and no Previous/Next (a classic vote paused as a whole): every question on the one screen.
   if (facts.openSetTogether || !facts.room) return { kind: 'voted' }
@@ -833,9 +833,9 @@ export const deriveVoterScreen = (facts: VoterFacts, asked: VoterLocalState): Vo
   ) {
     return { kind: 'notEligible' }
   }
-  // Nothing left to cast while the vote runs: the voted view, whatever the layout, and the results open over it. A
-  // classic cast that just landed shows it before the room's facts catch up, unless it dropped a closed question: the
-  // room that read brings may still hold something to cast, so the voted view would only flash. Other drops get no room.
+  // Nothing left to cast while the vote runs: the voted view, with the results over it. A classic cast shows it before
+  // the room's facts catch up, unless it dropped a closed question: the read then brings a room that may still hold
+  // something to cast, so the voted view would only flash. Other drops bring no room.
   const running = !over && facts.room?.voteState !== 'closed'
   const castAll = local.castDone && !facts.room && !local.dropped.some(readsClosed)
   if (running && ((facts.room && nothingLeftToCast(facts.room.questions)) || castAll)) {

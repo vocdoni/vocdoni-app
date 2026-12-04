@@ -4,8 +4,8 @@ import { useVoterFlow } from '../flow-context'
 import { isRoomVisible } from '../voter-flow'
 
 /**
- * "Previous question" and "Next question" on a vote that shows every question one per screen, or on the voted view one
- * per screen, over the questions visible to this voter (spec D4): the way to browse them on every width (the rail links from `lg`).
+ * "Previous question" and "Next question" over the questions visible to this voter (spec D4), one per screen while
+ * voting or on the voted view: the way to browse them on every width (the rail links from `lg`).
  */
 export const RoomBrowse = () => {
   const { t } = useTranslation()

@@ -14,7 +14,7 @@ import { isRoomCast, isRoomVisible, roomGroup } from '../voter-flow'
 
 /**
  * The questions visible to this voter on one screen (`roomAll`, spec D4): the open ones answerable, the rest read-only
- * with their state. One "Emet el vot" casts exactly the open ones (`castGroup`); no skip and no "Enrere". The screen is never
+ * with their state. One "Emet el vot" casts exactly the open ones (`castGroup`); no skip and no "Enrere". Never
  * remounted while the vote runs, so a question that opens or closes changes in place and the live region says so.
  */
 export const RoomAllScreen = () => {

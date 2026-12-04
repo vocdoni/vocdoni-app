@@ -59,7 +59,7 @@ export const VotedScreen = ({ index }: { index?: number }) => {
           <NoticeCard
             title={locked === 'signed' ? localize('vote.disabled.signed') : localize('vote.disabled.unconfirmed')}
           >
-            {/* An anonymous vote authorised elsewhere: its code is checked on the Explorer, from the code kept then. */}
+            {/* An anonymous vote authorised elsewhere: its code is checked on the Explorer, from the code kept. */}
             {locked === 'signed' && anonymous && hasExplorerFor(election.chainId) ? (
               <InlineAction onClick={() => verifyReceipt(true)} testId='voter-verify-receipt'>
                 {t('voter.verify.title')}
