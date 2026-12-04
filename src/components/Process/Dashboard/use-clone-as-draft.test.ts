@@ -196,6 +196,14 @@ describe('useCloneAsDraft', () => {
       expect(clonedRequest().questions[0].metadata).toEqual({ voterResults: 'shown' })
     })
 
+    it('keeps the layout choices of a source that did not start paused with the flag off', async () => {
+      const metadata = { voterLayout: 'together', voterQuestions: 'all' }
+      await cloneWith(createMockElection([{ title: 'Option 1' }], {}, { metadata }))
+
+      expect(clonedRequest().questions[0].metadata).toEqual(metadata)
+      expect(mockToast).toHaveBeenCalledWith(expect.objectContaining({ description: undefined }))
+    })
+
     it('copies the layout choices as they are with the flag on', async () => {
       mockQuestionByQuestion = true
       const metadata = { voterLayout: 'together', voterQuestions: 'all' }
