@@ -19,8 +19,8 @@ on:
 permissions:
   contents: read
 
-# Runs for the same commit queue, so the second one finds the image and retags it. Tag runs get
-# their own group, where no run of the commit can cancel them, and wait for :<sha> instead.
+# Runs for the same commit queue, so the second one finds the image and retags it. Tag runs build
+# only the version tag, in their own group, so no run of the commit can cancel them.
 concurrency:
   group: image-${{ (github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref_type == 'tag')) && github.ref || inputs.sha || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -47,7 +47,7 @@ jobs:
           ref: ${{ inputs.sha }}
       - uses: docker/setup-buildx-action@v4
       # Branch tags only on pushes: a dispatched commit need not be its branch's head. A tag push
-      # only adds the tag name to the commit's :<sha>, so the release and the commit share one digest.
+      # builds the commit under the tag name alone, so it never touches :<sha>.
       - name: Image tags
         id: meta
         uses: docker/metadata-action@v6
@@ -68,9 +68,9 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      # An already-built commit keeps its first build, so :<sha> never changes digest, and a version
-      # tag never moves to another image. Only a not-found answer means absent.
-      - name: Existing image of this commit
+      # :<sha> and a version tag each keep their first build, so a re-run never moves them to another
+      # digest. Only a not-found answer means absent.
+      - name: Existing image
         id: existing
         if: github.event_name != 'pull_request'
         env:
@@ -81,26 +81,14 @@ jobs:
             if out=$(docker buildx imagetools inspect "$1" --format '{{.Manifest.Digest}}' 2>&1); then echo "$out"
             elif ! grep -qiE 'not found|manifest unknown|name unknown' <<<"$out"; then echo "$out" >&2; return 1; fi
           }
-          sha=$(digest "$IMAGE:$SHA")
-          if [ "$IS_TAG" = true ]; then
-            # Never build here: it could race the commit's own build and give :<sha> two digests. A tag
-            # pushed with its branch waits for that build (up to 40 min) instead.
-            for _ in $(seq 80); do [ -n "$sha" ] && break; sleep 30; sha=$(digest "$IMAGE:$SHA"); done
-            if [ -z "$sha" ]; then
-              echo "::error::no :$SHA image after 40 min; dispatch the Image workflow for $SHA from a branch and re-run this tag run"
-              exit 1
-            fi
-            version=$(digest "$IMAGE:$VERSION")
-            if [ -n "$version" ] && [ "$version" != "$sha" ]; then
-              echo "::error::$IMAGE:$VERSION already published for another image"
-              exit 1
-            fi
-          fi
-          echo "found=$([ -n "$sha" ] && echo true || echo false)" >>"$GITHUB_OUTPUT"
+          if [ "$IS_TAG" = true ]; then ref=$VERSION; else ref=$SHA; fi
+          found=$(digest "$IMAGE:$ref")
+          if [ -n "$found" ] && [ "$IS_TAG" = true ]; then echo "::notice::$IMAGE:$ref already published"; fi
+          echo "found=$([ -n "$found" ] && echo true || echo false)" >>"$GITHUB_OUTPUT"
       # A dispatched commit whose Dockerfile lacks the COMMIT_SHA arg reports `unknown` in
       # build-commit unless the deploy sets COMMIT_SHA.
       - name: Build and push
-        if: steps.existing.outputs.found != 'true' && !(github.event_name == 'push' && github.ref_type == 'tag')
+        if: steps.existing.outputs.found != 'true'
         uses: docker/build-push-action@v7
         with:
           context: .
@@ -114,7 +102,7 @@ jobs:
           # Other refs' caches are unreadable from develop and only evict its entries.
           cache-to: ${{ github.event_name == 'push' && github.ref == 'refs/heads/develop' && 'type=gha,mode=max' || '' }}
       - name: Tag the existing image
-        if: steps.existing.outputs.found == 'true'
+        if: steps.existing.outputs.found == 'true' && !(github.event_name == 'push' && github.ref_type == 'tag')
         env:
           TAGS: ${{ steps.meta.outputs.tags }}
         run: |
