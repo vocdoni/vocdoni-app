@@ -119,9 +119,9 @@ there, here's a list of variables you can use:
 - `DISABLE_ANONYMOUS_VOTING` set it to `true` to hide the anonymous voting option from the process
   creation wizard. Unset or any other value leaves the option available. Read at runtime.
 - `QUESTION_BY_QUESTION` set it to `false` (or `0`) to hide the voter layout card from the process wizard. Unset or
-  any other value offers it, with three switches: "Question by question" (voters answer one question per screen; off,
-  the default, shows them on one screen), "Open the questions yourself" (the vote starts with its questions paused)
-  and, on a paused vote, "Show every question" (voters see every question, not only the open ones; on by default). It
+  any other value offers it, edited in a dialog with a preview: how voters see the questions (one per screen, or all on
+  one screen, the default), when they open (at the start, the default, or paused until the organiser opens them) and
+  which ones voters see (only the open ones and the ones they voted, the default, or every question). It
   only hides the card: a draft that already made a choice shows it read-only and keeps it, and published votes keep
   their layout either way. Read at runtime.
 - `CERT_GATEWAY_URL` the base https origin of the certificate gateway, port included (for example
