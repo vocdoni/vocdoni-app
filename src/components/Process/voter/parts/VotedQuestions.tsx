@@ -23,8 +23,8 @@ export const VotedQuestions = ({
       ? [index]
       : election.questions.flatMap((_question, at) => {
           const entry = facts.room?.questions[at]
-          // No room: a status keeps an `unconfirmed` vote, which the chain record reads as missing.
-          const cast = chain[at] !== 'missing' || (!!statuses[at] && statuses[at] !== 'ineligible')
+          // No room: a signed or `unconfirmed` vote stays listed, though the chain record reads it as missing.
+          const cast = chain[at] !== 'missing' || statuses[at] === 'signed' || statuses[at] === 'unconfirmed'
           return (entry ? isRoomVisible(entry, !castOnly && facts.showAll) : cast) ? [at] : []
         })
   return (
