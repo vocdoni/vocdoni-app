@@ -69,7 +69,7 @@ const importFile = async (filedata: string[][]) => {
   await user.click(screen.getByRole('button', { name: 'Import' }))
   const input = document.querySelector('input[type="file"]') as HTMLInputElement
   await user.upload(input, new File(['x'], 'members.csv', { type: 'text/csv' }))
-  // Selecting a file must not close the drawer.
+  // The drawer is still showing after the upload.
   expect(screen.getByRole('dialog')).toBeInTheDocument()
   await screen.findByText('Map Columns')
 
