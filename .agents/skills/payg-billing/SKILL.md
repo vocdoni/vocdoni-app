@@ -104,14 +104,36 @@ The request and response types are in `@vocdoni/api-types` (`ProcessQuote`, `Pro
   admins, negative-balance warning, paginated ledger. A top-up is confirmed only by a new `topup` entry of the requested
   amount (polls every 3 s for 2 minutes).
 - **Top-up form** (`TopUp.tsx`): presets and a free amount (100 to 10,000,000 cents, at most 2 decimals), then Stripe.
-- **Buying voter places** (`CensusCheckout.tsx`): adding or importing members to a published vote can be refused with
-  a growth quote; `useBuyRoomAction` gives admins an "Add voter places" action to
-  `/admin/process/:id/census/checkout`. If the wallet covers it the backend debits at once (empty `clientSecret`);
-  otherwise Stripe, then a new `payment` ledger entry for the process confirms it.
+- **Buying voter places** (`CensusCheckout.tsx`): adding or importing members to a published vote can be refused with a
+  growth quote; `useBuyRoomAction` gives admins an "Add voter places" action to `/admin/process/:id/census/checkout`.
+  The backend debits the room at once when the wallet covers it (empty `clientSecret`). On a shortfall the checkout is a
+  wallet top-up of at least €1 (`amountCents` is the top-up, not the places): the card step says so and shows any
+  surplus that stays in the wallet afterwards, computed from the live balance (`due` minus the balance) and never from
+  the link's `shortfall`, which can be stale. A refusal with `shortfallCents` 0 says the wallet pays, with no card, once
+  the loaded balance covers `due`. After a card payment the wait looks for a new `payment` of the process. A new `topup`
+  of this checkout's amount (the card top-up's `amountCents`; a top-up of another amount is never this payment's) with
+  no `payment` within 5 s triggers a call to the endpoint. `recoveryRef` only guards a call in flight: a transient
+  failure is retried on the next read until the deadline, while a permanent refusal (`isPermanentFailure`) stops
+  recovery for the rest of the wait, which still reads the ledger for the `payment`. An empty `clientSecret` means the
+  wallet bought the room. A `clientSecret` (`short`) does not end the wait: this payment's own debit may still land, so
+  a later `payment` gives `paid`. The top-ups seen so far are then handled, and a later new top-up of that amount gets
+  its own grace period and recovery. Only at the deadline is the "credited, still short" outcome shown. A `bought`
+  recovery counts even after the view was left, and never a second card form. The sessionStorage snapshot holds
+  `knownTopUpIds` and `topUpAmountCents` next to `knownIds`; a snapshot without them, or a return without `censusSize`,
+  means no recovery. A redirect return whose `redirect_status` is `failed`, `requires_payment_method` or `canceled` gets
+  neutral copy, with no wait. Any other status (`processing`, for bank and async methods) waits for a `payment` but
+  never recovers a top-up; only `succeeded` (or no status) may recover.
+- **Refused member kept** (`src/components/Memberbase/Members/memberDraft.ts`): when the add-member form is refused for
+  voter places and the user picks "Add voter places", the typed member is kept in memory only (never in storage or
+  history), with its password as the hash that was sent. `CensusCheckout`'s `onBought` (bought outcomes only, never a
+  timeout) marks it, and the members list's add form (`restoreDraft`) reopens it filled in and sends it once
+  (`restoredRef`); otherwise it only reopens, and the user submits again. It is cleared on use, on cancel, on logout and
+  on organization switch. A full-page redirect loses it. Import, add to group and add to census do not keep theirs.
 
 ## Tests
 
 - Unit: `src/components/Pricing/*.test.ts(x)`, `src/components/Wallet/*.test.tsx`,
+  `src/components/Memberbase/Members/memberDraft.test.ts`,
   `src/components/Process/Create/PublishReview/*.test.ts(x)` (the publish dialog, card and wallet steps, summary),
   `src/queries/{wallet,process-price,process-checkout,census-checkout}.test.ts`, `src/utils/numbers.test.ts`.
   `payment-errors.test.ts` checks every locale's `quote_required` copy states the 50,000 limit.
