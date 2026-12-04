@@ -21,11 +21,12 @@ export const ToastProvider = ({ children }: PropsWithChildren) => {
               <Box flex='1'>
                 {toast.title ? <Toast.Title>{toast.title}</Toast.Title> : null}
                 {toast.description ? <Toast.Description>{toast.description}</Toast.Description> : null}
+                {toast.action ? (
+                  // Below the text, not beside it: a long message beside the button wraps into a narrow column.
+                  // Zag already runs `action.onClick` and dismisses the toast: passing it again ran it twice
+                  <Toast.ActionTrigger mt='3'>{toast.action.label}</Toast.ActionTrigger>
+                ) : null}
               </Box>
-              {toast.action ? (
-                // Zag already runs `action.onClick` and dismisses the toast: passing it again ran it twice
-                <Toast.ActionTrigger>{toast.action.label}</Toast.ActionTrigger>
-              ) : null}
               {toast.closable ? <Toast.CloseTrigger aria-label={t('close', { defaultValue: 'Close' })} /> : null}
             </Toast.Root>
           )}
