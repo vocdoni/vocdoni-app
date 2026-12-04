@@ -1,26 +1,30 @@
-import { makeMembers } from './helpers/data'
+import { makeMembers, uniqueEmail } from './helpers/data'
 import {
   authenticateVoterWithOtp,
   createAndPublishTwoFactorProcess,
   endVote,
   importMembers,
+  openIdentifyModal,
   pauseVote,
   receiptCodes,
   resumeVote,
   signUpWithOrganization,
   submitBallot,
   voterScreen,
+  waitForHydration,
 } from './helpers/flows'
-import { expect, prepareContext, test } from './helpers/fixtures'
+import { checkCheckbox, expect, prepareContext, test } from './helpers/fixtures'
+import { inboxFor, MailSubjects } from './helpers/mailhog'
 
 /**
  * Flow 8: the all-at-once voter journey, end to end, with the screens the other specs skip.
  *
- * Email 2FA census of two single-choice questions. The voter walks welcome, both questions, review, "Change" on the
- * first question, cast and the receipt; identifies again after a reload for the already-voted screen and the
- * provisional results; a second member sees the paused screen and is moved on when the organiser resumes; the end
- * brings the closed screen and the final results. The voter's page polls the process every 30 seconds with jitter, so
- * every "auto" wait gives it 90.
+ * Email 2FA census of two single-choice questions. An outsider who is not in the census gets no code mailed; the voter
+ * walks welcome, both questions, review, "Change" on the first question, cast and the receipt; identifies again after
+ * a reload for the already-voted screen and the provisional results; a second member sees the paused screen and is
+ * moved on when the organiser resumes; the end brings the closed screen, the final results, and a storage-less device
+ * that checks the vote after the end and gets the same receipt codes. The voter's page polls the process every 30
+ * seconds with jitter, so every "auto" wait gives it 90.
  */
 
 /** A screen follows the organiser's change with no reload: one poll, with its jitter, and some slack. */
@@ -38,7 +42,10 @@ test.describe('the all-at-once voter journey', () => {
   // Signup, publish, a vote, a second identification, a pause and the end with its count.
   test.setTimeout(25 * 60_000)
 
-  test('a member votes, changes an answer, checks the vote and follows pause and end', async ({ page, browser }) => {
+  test('an outsider gets no code, a member votes and changes an answer, and the vote is checked after the end', async ({
+    page,
+    browser,
+  }) => {
     const seed = String(Date.now()).slice(-6)
     const members = makeMembers(3, seed)
     const [first, second] = members
@@ -52,6 +59,28 @@ test.describe('the all-at-once voter journey', () => {
       voterResults: true,
     })
     expect(processId).toBeTruthy()
+
+    // --- 1b. an outsider is refused, and no code is mailed to them -----------
+    // A genuinely unique address, not a member's: `makeMembers` seeds addresses from the last 6 digits of Date.now(),
+    // which repeat against the same MailHog inbox, and the inbox check below has no `since` filter.
+    const stranger = { memberNumber: '000000-not-a-member', email: uniqueEmail('stranger') }
+    const strangerContext = await browser.newContext()
+    await prepareContext(strangerContext)
+    try {
+      const outsider = await strangerContext.newPage()
+      await outsider.goto(`/processes/${processId}`)
+
+      const screen = await openIdentifyModal(outsider)
+      await screen.locator('input[name="memberNumber"]').fill(stranger.memberNumber)
+      await screen.locator('input[name="contact"]').fill(stranger.email)
+      await checkCheckbox(screen)
+      await screen.locator('button[type="submit"]').click()
+
+      // The voter is told nobody matches, with every field marked and none named.
+      await expect(screen.getByText(/found no one with these details/i).first()).toBeVisible({ timeout: 30_000 })
+    } finally {
+      await strangerContext.close()
+    }
 
     const voterContext = await browser.newContext()
     await prepareContext(voterContext)
@@ -73,6 +102,10 @@ test.describe('the all-at-once voter journey', () => {
       // --- 2. welcome, both questions, review, change, cast ------------------
       await voter.goto(`/processes/${processId}`)
       await authenticateVoterWithOtp(voter, first)
+      // The member's code mail went into the same queue later, so a mail to the outsider would have arrived by now.
+      const strangerInbox = await inboxFor(stranger.email)
+      expect(strangerInbox.filter((mail) => mail.subject.includes(MailSubjects.twoFactorChallenge))).toHaveLength(0)
+
       await voterScreen(voter, 'welcome').locator('[data-scope="action-bar"] button').first().click()
       await answer(0)
       await answer(0)
@@ -129,6 +162,24 @@ test.describe('the all-at-once voter journey', () => {
           timeout: 180_000,
         }
       )
+
+      // --- 6. another device checks the vote after the end: same receipt codes ---
+      // No storage, so no CSP session: the closed screen offers the check, which identifies again.
+      const afterEndContext = await browser.newContext()
+      await prepareContext(afterEndContext)
+      try {
+        const afterEnd = await afterEndContext.newPage()
+        await afterEnd.goto(`/processes/${processId}`)
+        await expect(voterScreen(afterEnd, 'closed')).toBeVisible({ timeout: 60_000 })
+
+        const checkVote = afterEnd.getByTestId('voter-check-vote')
+        await waitForHydration(checkVote, 30_000)
+        await checkVote.click()
+        await authenticateVoterWithOtp(afterEnd, first, 'alreadyVoted')
+        expect(await receiptCodes(voterScreen(afterEnd, 'alreadyVoted'))).toEqual(castCodes)
+      } finally {
+        await afterEndContext.close()
+      }
     } finally {
       await secondContext.close()
       await voterContext.close()
