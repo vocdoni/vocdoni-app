@@ -1,12 +1,12 @@
 name: Image
 
-# Publishes ghcr.io/vocdoni/vocdoni-app:<sha> and :<branch>, and :vX.Y.Z for v* tags; release
+# Publishes ghcr.io/vocdoni/vocdoni-app:<sha> and :<branch>, and :<tag> for release tags; release
 # manifests in vocdoni/vocdoni-infra pin these by digest. Config is read at runtime
 # (src/app-env-build.ts), so one image serves every environment. Pull requests only build it.
 on:
   push:
-    branches: [develop, 'hotfix/**']
-    tags: ['v*']
+    branches: [develop, 'h/**']
+    tags: ['v*', '[0-9]+.[0-9]+.[0-9]+*']
   pull_request:
   # Builds the image of any commit, such as the one a deploy branch runs before it switches to images.
   workflow_dispatch:
@@ -19,10 +19,9 @@ on:
 permissions:
   contents: read
 
-# Runs for the same commit queue, so the second one finds the image and retags it. A tag run
-# keys on its ref: a later run of the commit must not replace it while it is pending.
+# Runs for the same commit queue, so the second one finds the image and retags it.
 concurrency:
-  group: image-${{ (github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref_type == 'tag')) && github.ref || inputs.sha || github.sha }}
+  group: image-${{ github.event_name == 'pull_request' && github.ref || inputs.sha || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
@@ -47,7 +46,7 @@ jobs:
           ref: ${{ inputs.sha }}
       - uses: docker/setup-buildx-action@v4
       # Branch tags only on pushes: a dispatched commit need not be its branch's head. A tag push
-      # is a separate build, so it publishes only :vX.Y.Z and leaves :<sha> on the first build.
+      # adds the tag name to the commit's image, so the release shares the digest tested as :<sha>.
       - name: Image tags
         id: meta
         uses: docker/metadata-action@v6
@@ -58,7 +57,7 @@ jobs:
           tags: |
             type=ref,event=branch,enable=${{ github.event_name == 'push' }}
             type=ref,event=tag,enable=${{ github.event_name == 'push' && github.ref_type == 'tag' }}
-            type=raw,value=${{ env.SHA }},enable=${{ !(github.event_name == 'push' && github.ref_type == 'tag') }}
+            type=raw,value=${{ env.SHA }}
           labels: |
             org.opencontainers.image.revision=${{ env.SHA }}
       - name: Login to GitHub Container Registry
@@ -68,20 +67,30 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      # An already-built commit keeps its first build, so :<sha> never changes digest. Only a
-      # not-found answer means absent; any other registry error fails rather than rebuild.
+      # An already-built commit keeps its first build, so :<sha> never changes digest, and a version
+      # tag never moves to another image. Only a not-found answer means absent.
       - name: Existing image of this commit
         id: existing
-        if: github.event_name != 'pull_request' && !(github.event_name == 'push' && github.ref_type == 'tag')
+        if: github.event_name != 'pull_request'
+        env:
+          IS_TAG: ${{ github.event_name == 'push' && github.ref_type == 'tag' }}
+          VERSION: ${{ steps.meta.outputs.version }}
         run: |
-          if out=$(docker buildx imagetools inspect "$IMAGE:$SHA" 2>&1); then
-            echo found=true >>"$GITHUB_OUTPUT"
-          elif grep -qiE 'not found|manifest unknown|name unknown' <<<"$out"; then
-            echo found=false >>"$GITHUB_OUTPUT"
-          else
-            echo "$out" >&2
-            exit 1
+          digest() {
+            if out=$(docker buildx imagetools inspect "$1" --format '{{.Manifest.Digest}}' 2>&1); then echo "$out"
+            elif ! grep -qiE 'not found|manifest unknown|name unknown' <<<"$out"; then echo "$out" >&2; return 1; fi
+          }
+          sha=$(digest "$IMAGE:$SHA")
+          if [ "$IS_TAG" = true ]; then
+            version=$(digest "$IMAGE:$VERSION")
+            if [ -n "$version" ] && [ "$version" != "$sha" ]; then
+              echo "::error::$IMAGE:$VERSION already published for another image"
+              exit 1
+            fi
           fi
+          echo "found=$([ -n "$sha" ] && echo true || echo false)" >>"$GITHUB_OUTPUT"
+      # A dispatched commit whose Dockerfile lacks the COMMIT_SHA arg reports `unknown` in
+      # build-commit unless the deploy sets COMMIT_SHA.
       - name: Build and push
         if: steps.existing.outputs.found != 'true'
         uses: docker/build-push-action@v7
@@ -94,7 +103,8 @@ jobs:
           build-args: |
             COMMIT_SHA=${{ env.SHA }}
           cache-from: type=gha
-          cache-to: type=gha,mode=max
+          # Other refs' caches are unreadable from develop and only evict its entries.
+          cache-to: ${{ github.event_name == 'push' && github.ref == 'refs/heads/develop' && 'type=gha,mode=max' || '' }}
       - name: Tag the existing image
         if: steps.existing.outputs.found == 'true'
         env:
