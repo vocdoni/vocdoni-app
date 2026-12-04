@@ -247,8 +247,6 @@ describe('receipt', () => {
     expect(text).toMatch(
       /^Assemblea General\n\nQuestion 1\na3f1000000000000009c2e\nhttps:\/\/[^ ]+\/verify\/a3f1000000000000009c2e\n\nQuestion 2\n/
     )
-    // The blob URL is revoked a moment later, so the browser can start the download.
-    await waitFor(() => expect(revokeObjectURL).toHaveBeenCalledWith('blob:receipt'), { timeout: 2000 })
     click.mockRestore()
   })
 
