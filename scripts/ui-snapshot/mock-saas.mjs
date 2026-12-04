@@ -839,7 +839,12 @@ export const VOTER_QBQ_PAUSED = voterQbq(V_QBQ_LIVE, [CLOSED_1, CLOSED_2, ['PAUS
 /** V_RESULTS_SECRET extended by the organiser: open and secret again (the hidden results capture). */
 export const VOTER_RESULTS_SECRET_REOPENED = voterVote(V_RESULTS_SECRET, { secret: true })
 /** A relay that never settles (the sending capture). */
-export const RELAY_PENDING = { jobId: 'job-relay-3', type: 'relay_votes', status: 'pending', result: { votes: [] } }
+export const RELAY_PENDING = {
+  jobId: `job-relay-${VOTER_QUESTIONS.length}`,
+  type: 'relay_votes',
+  status: 'pending',
+  result: { votes: [] },
+}
 /** A handler's answer that leaves the request open (the checking capture). */
 export const HANG = Symbol('hang')
 
