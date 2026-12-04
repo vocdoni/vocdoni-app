@@ -7,14 +7,16 @@ import net from 'node:net'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
-import { A11Y_UPDATE_FLAG, checkA11y, safeAudit } from './a11y.mjs'
+import { A11Y_UPDATE_FLAG, checkA11y, compareA11y, safeAudit } from './a11y.mjs'
+import { readBaseline } from './baseline.mjs'
 import { FAKE_TOKEN, FIXED_NOW, MOCK_PORT, ORG, TOKEN_EXPIRY, startMock } from './mock-saas.mjs'
 import { captureName, captureNames, DEFAULT_MODES, DEFAULT_VIEWPORTS, ROUTES, statesAt } from './routes.mjs'
 import { checkStress, loadSpec, probe, STRESS_MODULE, stressAlias, UPDATE_FLAG } from './stress.mjs'
 
 const USAGE = `pnpm ui:snapshot -- --label <name> [--primary-color <hex>] [--url <base>] [--routes a,b]
                     [--viewports 1440,390] [--modes light,dark] [--no-warmup] [--build]
-                    [--theme stress] [${UPDATE_FLAG}] [--a11y] [${A11Y_UPDATE_FLAG}] [--lang ca]`
+                    [--theme stress] [${UPDATE_FLAG}] [--a11y] [${A11Y_UPDATE_FLAG}] [--lang ca]
+                    [--jobs 1-8 (needs --build or --url)] [--checks-only (needs --a11y or --theme stress)]`
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const OUT_ROOT = path.join(ROOT, '.ui-snapshot')
@@ -94,6 +96,8 @@ const parseCli = () => {
       a11y: { type: 'boolean', default: false },
       'update-a11y-baseline': { type: 'boolean', default: false },
       lang: { type: 'string', default: 'en' },
+      jobs: { type: 'string', default: '1' },
+      'checks-only': { type: 'boolean', default: false },
       help: { type: 'boolean', short: 'h', default: false },
     },
   })
@@ -121,6 +125,13 @@ const parseCli = () => {
   if (values.lang !== 'en' && (stress || values.a11y))
     fail('--lang is for side-by-side checks: run stress and a11y in en')
   if (values.build && values.url) fail('--build starts the app itself: drop --url')
+  const concurrency = Number(values.jobs)
+  if (!/^\d+$/.test(values.jobs) || concurrency < 1 || concurrency > 8) {
+    fail(`--jobs takes a whole number from 1 to 8 (got "${values.jobs}")`)
+  }
+  // The dev server compiles pages on demand and reloads them mid-capture; parallel jobs make that likelier.
+  if (concurrency > 1 && !values.build && !values.url) fail('--jobs above 1 needs --build or --url')
+  if (values['checks-only'] && !values.a11y && !stress) fail('--checks-only needs --a11y or --theme stress')
   let base = DEFAULT_BASE
   if (values.url) {
     let u
@@ -157,6 +168,8 @@ const parseCli = () => {
     a11y: values.a11y,
     updateA11yBaseline: values['update-a11y-baseline'],
     lang: values.lang,
+    concurrency,
+    checksOnly: values['checks-only'],
   }
 }
 
@@ -701,6 +714,17 @@ const gitInfo = () => {
 
 const RELOAD_RE = /new dependencies optimized|optimized dependencies changed|page reload/i
 
+const HERE = path.dirname(fileURLToPath(import.meta.url))
+// Whether a capture has a count its ratchet baseline does not allow, as checkStress and checkA11y count them.
+const overBaseline = (file, { stress, a11y }) => {
+  const stressBefore = readBaseline(path.join(HERE, 'stress-baseline.json'))[file] ?? {}
+  const a11yBaseline = readBaseline(path.join(HERE, 'a11y-baseline.json'))
+  return (
+    (!!stress && Object.entries(stress).some(([key, { count }]) => count > (stressBefore[key] ?? 0))) ||
+    (!!a11y && compareA11y([{ file, a11y }], a11yBaseline).added.length > 0)
+  )
+}
+
 const main = async () => {
   const opts = parseCli()
   const authKey = readAuthStorageKey()
@@ -870,20 +894,31 @@ const main = async () => {
 
     const captures = []
     const captureStart = app ? app.log().length : 0
-    const save = async (page, name, fullPage) => {
-      const styles = await page.evaluate(collectStyles, STYLE_PROPS)
-      fs.writeFileSync(path.join(outDir, `${name}.json`), JSON.stringify(styles))
-      await page.screenshot({
+    const screenshot = (page, name, fullPage) =>
+      page.screenshot({
         path: path.join(outDir, `${name}.png`),
         fullPage,
         animations: 'disabled',
         caret: 'hide',
         scale: 'css',
       })
+    // --checks-only keeps neither the styles nor the screenshot (shotIfFlagged keeps one for a failing capture).
+    const save = async (page, name, fullPage) => {
+      if (opts.checksOnly) return null
+      const styles = await page.evaluate(collectStyles, STYLE_PROPS)
+      fs.writeFileSync(path.join(outDir, `${name}.json`), JSON.stringify(styles))
+      await screenshot(page, name, fullPage)
       return Object.keys(styles.elements).length
     }
+    const shotIfFlagged = async (page, name, fullPage, checks) => {
+      if (opts.checksOnly && overBaseline(name, checks)) await screenshot(page, name, fullPage)
+    }
+    const described = (elements) => (elements === null ? 'checks only' : `${elements} elements`)
 
-    for (const { route, width, mode, states } of jobs) {
+    // A job is one route at one width and mode: its route capture, then its states in order. Each job has its own
+    // browser context; the shared pieces it writes are only touched between awaits, so jobs can run side by side.
+    const runJob = async (job, jobIndex) => {
+      const { route, width, mode, states } = job
       if (interrupted) return // the signal handler is stopping everything
       const t0 = Date.now()
       const base = { route: route.slug, viewport: width, mode }
@@ -894,7 +929,9 @@ const main = async () => {
         const elements = await save(visited.page, name, true)
         const stress = stressSpec && (await probe(visited.page, stressSpec))
         const a11y = opts.a11y && (await safeAudit(visited.page))
+        await shotIfFlagged(visited.page, name, true, { stress, a11y })
         captures.push({
+          order: [jobIndex, -1],
           ...base,
           state: null,
           file: name,
@@ -908,12 +945,12 @@ const main = async () => {
           ...(stress && { stress }),
           ...(a11y && { a11y }),
         })
-        console.log(`${name}: ${elements} elements, ${Date.now() - t0} ms`)
+        console.log(`${name}: ${described(elements)}, ${Date.now() - t0} ms`)
       } catch (e) {
-        captures.push({ ...base, state: null, error: String(e.message || e).slice(0, 500) })
+        captures.push({ order: [jobIndex, -1], ...base, state: null, error: String(e.message || e).slice(0, 500) })
         console.log(`${captureName(route, width, mode)}: ERROR ${e.message}`)
         await visited?.context.close()
-        continue
+        return
       }
       for (const [i, state] of states.entries()) {
         const s0 = Date.now()
@@ -942,7 +979,9 @@ const main = async () => {
           const elements = await save(visited.page, name, false)
           const stress = stressSpec && (await probe(visited.page, stressSpec))
           const a11y = opts.a11y && (await safeAudit(visited.page))
+          await shotIfFlagged(visited.page, name, false, { stress, a11y })
           captures.push({
+            order: [jobIndex, i],
             ...base,
             state: state.slug,
             file: name,
@@ -956,14 +995,32 @@ const main = async () => {
             ...(stress && { stress }),
             ...(a11y && { a11y }),
           })
-          console.log(`${name}: ${elements} elements, ${Date.now() - s0} ms`)
+          console.log(`${name}: ${described(elements)}, ${Date.now() - s0} ms`)
         } catch (e) {
-          captures.push({ ...base, state: state.slug, error: String(e.message || e).slice(0, 500) })
+          captures.push({
+            order: [jobIndex, i],
+            ...base,
+            state: state.slug,
+            error: String(e.message || e).slice(0, 500),
+          })
           console.log(`${name}: ERROR ${e.message}`)
         }
       }
       await visited.context.close()
     }
+
+    // Workers take the next job from one shared index, so jobs start in list order.
+    let nextJob = 0
+    const worker = async () => {
+      while (nextJob < jobs.length) {
+        const index = nextJob++
+        await runJob(jobs[index], index)
+      }
+    }
+    await Promise.all(Array.from({ length: Math.min(opts.concurrency, jobs.length) }, worker))
+    // Workers finish in any order: back to job order, then drop the tag so the output keeps its shape.
+    captures.sort((a, b) => a.order[0] - b.order[0] || a.order[1] - b.order[1])
+    for (const capture of captures) delete capture.order
 
     if (interrupted) return
     const reloads = app
