@@ -91,10 +91,9 @@ jobs:
           CALCOM_EVENT_SLUG: ${{ secrets.CALCOM_EVENT_SLUG }}
           SAAS_URL: https://saas-api-stg.vocdoni.net
 
-  # Renders the app against the snapshot's mock SaaS (no docker, no backend) in two legs. Both fail on counts above
-  # their baseline: stress-baseline.json (leaks of stock values) and a11y-baseline.json (axe violations).
-  # Both legs serve a production build (--build): the dev server warm-up took most of the 30 minutes.
-  # See scripts/ui-snapshot/README.md.
+  # Two legs render the app against the snapshot's mock SaaS and fail on counts above their baseline. Both serve a
+  # production build (--build; the dev server warm-up took most of the 30 minutes) and render 4 captures at a time
+  # (--jobs 4), keeping only the reports and screenshots of captures over their baseline (--checks-only).
   ui-snapshot:
     name: ${{ matrix.name }}
     runs-on: ubuntu-22.04
@@ -104,8 +103,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: Stress theme, label: stress, args: --theme stress --build }
-          - { name: Accessibility (axe), label: a11y, args: --a11y --build }
+          - { name: Stress theme, label: stress, args: --theme stress --build --jobs 4 --checks-only }
+          - { name: Accessibility (axe), label: a11y, args: --a11y --build --jobs 4 --checks-only }
 
     steps:
       - name: Checkout
