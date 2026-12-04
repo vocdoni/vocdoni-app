@@ -1,0 +1,126 @@
+name: Image
+
+# Publishes ghcr.io/vocdoni/vocdoni-app:<sha> and :<branch>, or only :<tag> for release tags; release
+# manifests in vocdoni/vocdoni-infra pin these by digest. Config is read at runtime
+# (src/app-env-build.ts), so one image serves every environment. Pull requests only build it.
+on:
+  push:
+    branches: [develop, 'h/**']
+    tags: ['v[0-9]+.[0-9]+.[0-9]+*', '[0-9]+.[0-9]+.[0-9]+*']
+  pull_request:
+  # Builds the image of any commit, such as the one a deploy branch runs before it switches to images.
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Full 40-character commit to build, or only retag if its image exists
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+# Runs for the same commit queue (GitHub keeps one pending), so the next one finds the image and
+# retags it. Tag runs build only the version tag in their own group, out of the commit's queue.
+concurrency:
+  group: image-${{ (github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref_type == 'tag')) && github.ref || inputs.sha || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  IMAGE: ghcr.io/vocdoni/vocdoni-app
+  SHA: ${{ inputs.sha || github.sha }}
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Dispatched sha is a full commit
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          [[ $SHA =~ ^[0-9a-f]{40}$ ]] || { echo "::error::sha must be a full 40-character commit"; exit 1; }
+          # Only a tag push publishes a version tag, never a dispatched sha.
+          [[ $GITHUB_REF_TYPE != tag ]] || { echo "::error::dispatch from a branch, not a tag"; exit 1; }
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha }}
+      - uses: docker/setup-buildx-action@v4
+      # Branch tags only on pushes: a dispatched commit need not be its branch's head. A tag push
+      # builds the commit under the tag name alone, so it never touches :<sha>.
+      - name: Image tags
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.IMAGE }}
+          # The default flavor would add :latest on tag pushes.
+          flavor: latest=false
+          tags: |
+            type=ref,event=branch,enable=${{ github.event_name == 'push' }}
+            type=ref,event=tag,enable=${{ github.event_name == 'push' && github.ref_type == 'tag' }}
+            type=raw,value=${{ env.SHA }},enable=${{ !(github.event_name == 'push' && github.ref_type == 'tag') }}
+          labels: |
+            org.opencontainers.image.revision=${{ env.SHA }}
+      - name: Login to GitHub Container Registry
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # :<sha> and a version tag each keep their first build, so a re-run never moves them to another
+      # digest. Only a not-found answer means absent.
+      - name: Existing image
+        id: existing
+        if: github.event_name != 'pull_request'
+        env:
+          IS_TAG: ${{ github.event_name == 'push' && github.ref_type == 'tag' }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          digest() {
+            if out=$(docker buildx imagetools inspect "$1" --format '{{.Manifest.Digest}}' 2>&1); then echo "$out"
+            elif ! grep -qiE 'not found|manifest unknown|name unknown' <<<"$out"; then echo "$out" >&2; return 1; fi
+          }
+          if [ "$IS_TAG" = true ]; then
+            # The tag filter is a glob, so it also lets through 1.2.3.4 or v1.2.3foo.
+            [[ $GITHUB_REF_NAME =~ ^v?[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] \
+              || { echo "::error::$GITHUB_REF_NAME is not [v]X.Y.Z or [v]X.Y.Z-<pre-release>"; exit 1; }
+            ref=$VERSION
+          else ref=$SHA; fi
+          found=$(digest "$IMAGE:$ref")
+          if [ -n "$found" ] && [ "$IS_TAG" = true ]; then
+            # A tag deleted and re-pushed on another commit must not pass on the old commit's image.
+            config=$(docker buildx imagetools inspect "$IMAGE:$ref" --format '{{json .Image}}')
+            rev=$(grep -oE '"org.opencontainers.image.revision": *"[^"]*"' <<<"$config" | sed -E 's/.*"([^"]*)"$/\1/' || true)
+            if [ -z "$rev" ]; then
+              echo "::error::$IMAGE:$ref already published with no revision label, by an unknown builder"; exit 1
+            elif [ "$rev" != "$SHA" ]; then
+              echo "::error::$IMAGE:$ref already published for commit $rev"; exit 1
+            fi
+            echo "::notice::$IMAGE:$ref already published"
+          fi
+          echo "found=$([ -n "$found" ] && echo true || echo false)" >>"$GITHUB_OUTPUT"
+      # A dispatched commit whose Dockerfile lacks the COMMIT_SHA arg reports `unknown` in
+      # build-commit unless the deploy sets COMMIT_SHA.
+      - name: Build and push
+        if: steps.existing.outputs.found != 'true'
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            COMMIT_SHA=${{ env.SHA }}
+          cache-from: type=gha
+          # Other refs' caches are unreadable from develop and only evict its entries.
+          cache-to: ${{ github.event_name == 'push' && github.ref == 'refs/heads/develop' && 'type=gha,mode=max' || '' }}
+      - name: Tag the existing image
+        if: steps.existing.outputs.found == 'true' && !(github.event_name == 'push' && github.ref_type == 'tag')
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }}
+        run: |
+          args=()
+          while IFS= read -r t; do [ -n "$t" ] && args+=(--tag "$t"); done <<<"$TAGS"
+          docker buildx imagetools create "${args[@]}" "$IMAGE:$SHA"
