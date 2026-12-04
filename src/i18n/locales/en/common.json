@@ -1345,10 +1345,6 @@
       "scroll_to_load": "Scroll to load more..."
     },
     "new_option": "Add a new option",
-    "one_by_one": {
-      "hint": "Voters answer one question per screen. Turn it off to show the questions on one screen.",
-      "label": "Question by question"
-    },
     "option": {
       "description_placeholder": "Description (optional)",
       "placeholder": "Option {{number}}",
@@ -1371,18 +1367,59 @@
       "title": "Result visibility"
     },
     "settings": "Settings",
-    "show_all": {
-      "hint": "Voters see every question on the voting page, including the ones not open yet. Turn it off to show only the questions open now.",
-      "label": "Show every question"
-    },
     "start_datetime": "Start date and time",
-    "start_paused": {
-      "hint": "The questions start paused. You open them one by one, in groups or all at once, from the vote's page.",
-      "label": "Open the questions yourself"
-    },
     "voter_layout": {
+      "edit": "Edit",
+      "layout": {
+        "label": "How do voters see the questions?",
+        "one_by_one": "One per screen",
+        "one_by_one_help": "Voters answer one question at a time and review their answers before voting.",
+        "together": "All on one screen",
+        "together_help": "Voters see every question together and vote on all of them at once."
+      },
       "locked": "This draft already has these settings. You can't change them here.",
-      "title": "How voters answer"
+      "opening": {
+        "label": "When do questions open?",
+        "paused": "I open them",
+        "paused_help": "Questions start paused. You open and close them from the vote's page, one by one or in groups.",
+        "start": "When the vote starts",
+        "start_help": "Every question opens at the start and closes when the vote ends."
+      },
+      "preview": {
+        "by_question": "Voters see the questions you open, one per screen, and vote on each one while it is open. Questions they voted on stay available to review. Paused and closed questions are hidden.",
+        "by_question_all": "Voters can browse every question, one per screen, and vote on each one while it is open. Paused and closed questions show their status.",
+        "by_question_together": "Voters see the questions you open on one screen and vote on them together. Questions they voted on stay visible. Paused and closed questions are hidden.",
+        "by_question_together_all": "Voters see every question on one screen and vote on the open ones. Paused and closed questions show their status.",
+        "closed": "Closed",
+        "hide": "Hide preview",
+        "one_by_one": "Voters answer one question per screen and review their answers before voting. They vote on every question at once. Afterwards they see each question with their vote and its receipt.",
+        "open": "Open now",
+        "question": "Question {{number}}",
+        "show": "Show preview",
+        "step": "Question {{current}} of {{total}}",
+        "title": "What voters see",
+        "together": "Voters see every question on one screen and vote on all of them at once. If you close a question early, voters who haven't voted on it no longer see it.",
+        "together_all": "Voters see every question on one screen and vote on all of them at once. If you close a question early, it stays visible to voters, without voting on it.",
+        "voted": "Voted",
+        "waiting": "Not opened yet"
+      },
+      "save": "Save",
+      "summary": {
+        "all": "Visible to voters: every question",
+        "one_by_one": "Questions: one per screen",
+        "open": "Visible to voters: only the open questions",
+        "paused": "Opening: you open them",
+        "start": "Opening: when the vote starts",
+        "together": "Questions: all on one screen"
+      },
+      "title": "How voters answer",
+      "visibility": {
+        "all": "All",
+        "all_help": "Voters also see the questions that are paused, not opened yet or closed, without voting on them.",
+        "label": "Which questions do voters see?",
+        "open": "Only the open ones",
+        "open_help": "Voters see the questions they can answer now and the ones they already voted on."
+      }
     },
     "voter_results": {
       "help_all": "Voters can see the results on the voting page. Results hidden until the end appear when the vote ends.",
@@ -2064,11 +2101,13 @@
         "open_skipped": "Open. You haven't voted on it.",
         "open_voted": "You voted. Waiting for it to close.",
         "paused": "Paused",
+        "voted": "Voted",
         "waiting": "Not opened yet"
       },
       "unconfirmed_help": "There was a connection error while sending it. It may have been recorded.",
       "unconfirmed_title": "We could not confirm your vote",
       "vote_now": "Vote now",
+      "vote_open_questions": "Vote on the open questions",
       "vote_question": "Vote on question {{number}}",
       "vote_question_set": "Vote on these questions",
       "voted_elsewhere": "You had already voted on this question from another device.",
@@ -2123,6 +2162,7 @@
       "title": "You have already voted"
     },
     "welcome": {
+      "continue": "Continue voting",
       "lead": "These are the questions of this vote.",
       "start": "Start voting"
     }
@@ -2262,6 +2302,7 @@
       "mode": {
         "all": "All at once, one question per screen",
         "all_together": "All at once, on one screen",
+        "all_together_all": "All at once, on one screen, with closed questions visible",
         "by_question": "Question by question, as they open",
         "by_question_all": "Question by question, with every question visible",
         "by_question_together": "As they open, together on one screen",

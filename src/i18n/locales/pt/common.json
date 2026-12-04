@@ -1376,10 +1376,6 @@
       "scroll_to_load": "Desce para carregar mais…"
     },
     "new_option": "Adicionar uma nova opção",
-    "one_by_one": {
-      "hint": "Os votantes respondem a uma pergunta por ecrã. Desativa para mostrar as perguntas num só ecrã.",
-      "label": "Pergunta a pergunta"
-    },
     "option": {
       "description_placeholder": "Descrição (opcional)",
       "placeholder": "Opção {{number}}",
@@ -1402,18 +1398,59 @@
       "title": "Visibilidade dos resultados"
     },
     "settings": "Definições",
-    "show_all": {
-      "hint": "Os votantes veem todas as perguntas na página de votação, incluindo as que ainda não foram abertas. Desativa para mostrar só as perguntas abertas agora.",
-      "label": "Mostrar todas as perguntas"
-    },
     "start_datetime": "Data e hora de início",
-    "start_paused": {
-      "hint": "As perguntas começam em pausa. Abre-las a partir da página da votação, uma a uma, em grupos ou todas de uma vez.",
-      "label": "Abrir tu as perguntas"
-    },
     "voter_layout": {
+      "edit": "Editar",
+      "layout": {
+        "label": "Como veem os votantes as perguntas?",
+        "one_by_one": "Uma por ecrã",
+        "one_by_one_help": "Os votantes respondem a uma pergunta de cada vez e reveem as respostas antes de votar.",
+        "together": "Todas num ecrã",
+        "together_help": "Os votantes veem todas as perguntas juntas e votam em todas de uma vez."
+      },
       "locked": "Este rascunho já tem estas definições. Não as podes alterar aqui.",
-      "title": "Como respondem os votantes"
+      "opening": {
+        "label": "Quando abrem as perguntas?",
+        "paused": "Abro-as eu",
+        "paused_help": "As perguntas começam em pausa. Abres e fechas as perguntas na página da votação, uma a uma ou em grupos.",
+        "start": "Quando a votação começa",
+        "start_help": "Todas as perguntas abrem no início e fecham quando a votação termina."
+      },
+      "preview": {
+        "by_question": "Os votantes veem as perguntas que abres, uma por ecrã, e votam em cada uma enquanto está aberta. As perguntas em que votaram continuam disponíveis para rever. As perguntas em pausa e fechadas ficam ocultas.",
+        "by_question_all": "Os votantes podem percorrer todas as perguntas, uma por ecrã, e votar em cada uma enquanto está aberta. As perguntas em pausa e fechadas mostram o seu estado.",
+        "by_question_together": "Os votantes veem as perguntas que abres num ecrã e votam nelas em conjunto. As perguntas em que votaram continuam visíveis. As perguntas em pausa e fechadas ficam ocultas.",
+        "by_question_together_all": "Os votantes veem todas as perguntas num ecrã e votam nas abertas. As perguntas em pausa e fechadas mostram o seu estado.",
+        "closed": "Fechada",
+        "hide": "Ocultar a pré-visualização",
+        "one_by_one": "Os votantes respondem a uma pergunta por ecrã e reveem as respostas antes de votar. Votam em todas as perguntas de uma vez. Depois veem cada pergunta com o seu voto e o respetivo comprovativo.",
+        "open": "Aberta agora",
+        "question": "Pergunta {{number}}",
+        "show": "Mostrar a pré-visualização",
+        "step": "Pergunta {{current}} de {{total}}",
+        "title": "O que os votantes veem",
+        "together": "Os votantes veem todas as perguntas num ecrã e votam em todas de uma vez. Se fechares uma pergunta antes do tempo, os votantes que não votaram nela deixam de a ver.",
+        "together_all": "Os votantes veem todas as perguntas num ecrã e votam em todas de uma vez. Se fechares uma pergunta antes do tempo, continua visível para os votantes, sem poderem votar nela.",
+        "voted": "Votada",
+        "waiting": "Ainda não foi aberta"
+      },
+      "save": "Guardar",
+      "summary": {
+        "all": "Visíveis para os votantes: todas as perguntas",
+        "one_by_one": "Perguntas: uma por ecrã",
+        "open": "Visíveis para os votantes: só as perguntas abertas",
+        "paused": "Abertura: abres tu",
+        "start": "Abertura: quando a votação começa",
+        "together": "Perguntas: todas num ecrã"
+      },
+      "title": "Como respondem os votantes",
+      "visibility": {
+        "all": "Todas",
+        "all_help": "Os votantes também veem as perguntas em pausa, ainda não abertas ou fechadas, sem poderem votar nelas.",
+        "label": "Que perguntas veem os votantes?",
+        "open": "Só as abertas",
+        "open_help": "Os votantes veem as perguntas a que podem responder agora e aquelas em que já votaram."
+      }
     },
     "voter_results": {
       "help_all": "Quem vota pode ver os resultados na página de votação. Os resultados ocultos até ao fim aparecem quando a votação termina.",
@@ -2120,11 +2157,13 @@
         "open_skipped": "Aberta. Não votaste nela.",
         "open_voted": "Já votaste. A aguardar que feche.",
         "paused": "Em pausa",
+        "voted": "Votada",
         "waiting": "Ainda não foi aberta"
       },
       "unconfirmed_help": "Ocorreu um erro de ligação ao enviá-lo. Pode ter sido registado.",
       "unconfirmed_title": "Não conseguimos confirmar o teu voto",
       "vote_now": "Vota agora",
+      "vote_open_questions": "Vota nas perguntas abertas",
       "vote_question": "Vota na pergunta {{number}}",
       "vote_question_set": "Vota nestas perguntas",
       "voted_elsewhere": "Já tinhas votado nesta pergunta a partir de outro dispositivo.",
@@ -2182,6 +2221,7 @@
       "title": "Já votaste"
     },
     "welcome": {
+      "continue": "Continuar a votar",
       "lead": "Estas são as perguntas desta votação.",
       "start": "Começar a votar"
     }
@@ -2330,6 +2370,7 @@
       "mode": {
         "all": "Todas de uma vez, uma pergunta por ecrã",
         "all_together": "Todas de uma vez, num só ecrã",
+        "all_together_all": "Todas de uma vez, num só ecrã, com as perguntas fechadas visíveis",
         "by_question": "Pergunta a pergunta, à medida que abrem",
         "by_question_all": "Pergunta a pergunta, com todas as perguntas visíveis",
         "by_question_together": "À medida que abrem, todas juntas num só ecrã",

@@ -1345,10 +1345,6 @@
       "scroll_to_load": "Gehiago kargatzeko korritu..."
     },
     "new_option": "Gehitu aukera berria",
-    "one_by_one": {
-      "hint": "Botogileek galdera bat erantzuten dute pantaila bakoitzean. Itzali galderak pantaila bakarrean erakusteko.",
-      "label": "Galderaz galdera"
-    },
     "option": {
       "description_placeholder": "Deskribapena (aukerakoa)",
       "placeholder": "{{number}}. aukera",
@@ -1371,18 +1367,59 @@
       "title": "Emaitzen ikusgaitasuna"
     },
     "settings": "Konfigurazioa",
-    "show_all": {
-      "hint": "Botogileek galdera guztiak ikusten dituzte bozketa-orrian, oraindik ireki ez direnak barne. Itzali orain irekita dauden galderak bakarrik erakusteko.",
-      "label": "Erakutsi galdera guztiak"
-    },
     "start_datetime": "Hasiera-data eta -ordua",
-    "start_paused": {
-      "hint": "Galderak pausatuta hasten dira. Bozketaren orritik irekitzen dituzu, banan-banan, taldeka edo guztiak batera.",
-      "label": "Galderak zeuk irekitzea"
-    },
     "voter_layout": {
+      "edit": "Editatu",
+      "layout": {
+        "label": "Nola ikusten dituzte botoemaileek galderak?",
+        "one_by_one": "Bat pantailako",
+        "one_by_one_help": "Botoemaileek galdera bati erantzuten diote aldi bakoitzean, eta erantzunak berrikusten dituzte bozkatu aurretik.",
+        "together": "Denak pantaila batean",
+        "together_help": "Botoemaileek galdera guztiak batera ikusten dituzte eta denak batera bozkatzen dituzte."
+      },
       "locked": "Zirriborro honek badu konfigurazio hau. Hemen ezin duzu aldatu.",
-      "title": "Nola erantzuten duten botoemaileek"
+      "opening": {
+        "label": "Noiz irekitzen dira galderak?",
+        "paused": "Nik irekitzen ditut",
+        "paused_help": "Galderak pausatuta hasten dira. Bozketaren orritik irekitzen eta ixten dituzu, banan-banan edo taldeka.",
+        "start": "Bozketa hastean",
+        "start_help": "Galdera guztiak hasieran irekitzen dira eta bozketa amaitzean ixten dira."
+      },
+      "preview": {
+        "by_question": "Botoemaileek zuk irekitzen dituzun galderak ikusten dituzte, bat pantailako, eta bakoitza irekita dagoen bitartean bozkatzen dute. Bozkatu dituzten galderak berrikusteko eskuragarri jarraitzen dute. Pausatutako eta itxitako galderak ezkutatuta daude.",
+        "by_question_all": "Botoemaileek galdera guztiak arakatu ditzakete, bat pantailako, eta bakoitza irekita dagoen bitartean bozkatu. Pausatutako eta itxitako galderek beren egoera erakusten dute.",
+        "by_question_together": "Botoemaileek zuk irekitzen dituzun galderak pantaila batean ikusten dituzte eta batera bozkatzen dituzte. Bozkatu dituzten galderak ikusgai jarraitzen dute. Pausatutako eta itxitako galderak ezkutatuta daude.",
+        "by_question_together_all": "Botoemaileek galdera guztiak pantaila batean ikusten dituzte eta irekitakoak bozkatzen dituzte. Pausatutako eta itxitako galderek beren egoera erakusten dute.",
+        "closed": "Itxita",
+        "hide": "Ezkutatu aurrebista",
+        "one_by_one": "Botoemaileek galdera bat erantzuten dute pantailako, eta erantzunak berrikusten dituzte bozkatu aurretik. Galdera guztiak batera bozkatzen dituzte. Ondoren, galdera bakoitza ikusten dute bere botoarekin eta ziurtagiriarekin.",
+        "open": "Orain irekita",
+        "question": "{{number}}. galdera",
+        "show": "Erakutsi aurrebista",
+        "step": "{{current}}/{{total}} galdera",
+        "title": "Zer ikusten duten botoemaileek",
+        "together": "Botoemaileek galdera guztiak pantaila batean ikusten dituzte eta denak batera bozkatzen dituzte. Galdera bat garaiz aurretik ixten baduzu, bozkatu ez duten botoemaileek ez dute gehiago ikusiko.",
+        "together_all": "Botoemaileek galdera guztiak pantaila batean ikusten dituzte eta denak batera bozkatzen dituzte. Galdera bat garaiz aurretik ixten baduzu, botoemaileentzat ikusgai jarraituko du, bozkatu ezin badute ere.",
+        "voted": "Bozkatuta",
+        "waiting": "Oraindik ireki gabe"
+      },
+      "save": "Gorde",
+      "summary": {
+        "all": "Botoemaileentzat ikusgai: galdera guztiak",
+        "one_by_one": "Galderak: bat pantailako",
+        "open": "Botoemaileentzat ikusgai: irekitako galderak bakarrik",
+        "paused": "Irekiera: zuk irekitzen dituzu",
+        "start": "Irekiera: bozketa hastean",
+        "together": "Galderak: denak pantaila batean"
+      },
+      "title": "Nola erantzuten duten botoemaileek",
+      "visibility": {
+        "all": "Denak",
+        "all_help": "Botoemaileek pausatutako, oraindik ireki gabeko eta itxitako galderak ere ikusten dituzte, bozkatu gabe.",
+        "label": "Zer galdera ikusten dituzte botoemaileek?",
+        "open": "Irekitakoak bakarrik",
+        "open_help": "Botoemaileek orain erantzun ditzaketen galderak eta dagoeneko bozkatu dituztenak ikusten dituzte."
+      }
     },
     "voter_results": {
       "help_all": "Bozkatzaileek emaitzak bozketa-orrian ikus ditzakete. Amaiera arte ezkutuan dauden emaitzak bozketa amaitzean agertzen dira.",
@@ -2064,11 +2101,13 @@
         "open_skipped": "Irekita. Ez duzu bozkatu.",
         "open_voted": "Bozkatu duzu. Itxi arte zain.",
         "paused": "Pausatuta",
+        "voted": "Bozkatuta",
         "waiting": "Oraindik ireki gabe"
       },
       "unconfirmed_help": "Konexio-errore bat gertatu da bidaltzean. Baliteke erregistratuta egotea.",
       "unconfirmed_title": "Ezin izan dugu zure botoa berretsi",
       "vote_now": "Bozkatu orain",
+      "vote_open_questions": "Bozkatu irekitako galderak",
       "vote_question": "Bozkatu {{number}}. galderan",
       "vote_question_set": "Bozkatu galdera hauetan",
       "voted_elsewhere": "Galdera honetan beste gailu batetik bozkatu zenuen jada.",
@@ -2123,6 +2162,7 @@
       "title": "Dagoeneko bozkatu duzu"
     },
     "welcome": {
+      "continue": "Jarraitu bozkatzen",
       "lead": "Hauek dira bozketa honen galderak.",
       "start": "Hasi bozkatzen"
     }
@@ -2262,6 +2302,7 @@
       "mode": {
         "all": "Denak batera, galdera bat pantaila bakoitzean",
         "all_together": "Denak batera, pantaila bakarrean",
+        "all_together_all": "Denak batera, pantaila bakarrean, itxitako galderak ikusgai",
         "by_question": "Galderaz galdera, irekitzen diren heinean",
         "by_question_all": "Galderaz galdera, galdera guztiak ikusgai",
         "by_question_together": "Irekitzen diren heinean, denak batera pantaila bakarrean",

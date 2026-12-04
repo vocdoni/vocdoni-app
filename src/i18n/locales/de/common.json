@@ -1345,10 +1345,6 @@
       "scroll_to_load": "Scrollen, um mehr zu laden…"
     },
     "new_option": "Neue Option hinzufügen",
-    "one_by_one": {
-      "hint": "Die Wählenden beantworten eine Frage pro Seite. Schalte es aus, um die Fragen auf einer Seite zu zeigen.",
-      "label": "Frage für Frage"
-    },
     "option": {
       "description_placeholder": "Beschreibung (optional)",
       "placeholder": "Option {{number}}",
@@ -1371,18 +1367,59 @@
       "title": "Sichtbarkeit der Ergebnisse"
     },
     "settings": "Einstellungen",
-    "show_all": {
-      "hint": "Die Wählenden sehen auf der Abstimmungsseite alle Fragen, auch die noch nicht geöffneten. Schalte es aus, um nur die gerade geöffneten Fragen zu zeigen.",
-      "label": "Alle Fragen zeigen"
-    },
     "start_datetime": "Startdatum und -uhrzeit",
-    "start_paused": {
-      "hint": "Die Fragen starten pausiert. Du öffnest sie auf der Seite der Abstimmung einzeln, in Gruppen oder alle auf einmal.",
-      "label": "Fragen selbst öffnen"
-    },
     "voter_layout": {
+      "edit": "Bearbeiten",
+      "layout": {
+        "label": "Wie sehen die Wählenden die Fragen?",
+        "one_by_one": "Eine pro Seite",
+        "one_by_one_help": "Die Wählenden beantworten eine Frage nach der anderen und prüfen ihre Antworten, bevor sie abstimmen.",
+        "together": "Alle auf einer Seite",
+        "together_help": "Die Wählenden sehen alle Fragen zusammen und stimmen über alle auf einmal ab."
+      },
       "locked": "Dieser Entwurf hat diese Einstellungen bereits. Du kannst sie hier nicht ändern.",
-      "title": "So antworten die Wählenden"
+      "opening": {
+        "label": "Wann werden die Fragen geöffnet?",
+        "paused": "Ich öffne sie",
+        "paused_help": "Die Fragen beginnen pausiert. Du öffnest und schließt sie auf der Seite der Abstimmung, einzeln oder in Gruppen.",
+        "start": "Wenn die Abstimmung beginnt",
+        "start_help": "Alle Fragen werden zu Beginn geöffnet und geschlossen, wenn die Abstimmung endet."
+      },
+      "preview": {
+        "by_question": "Die Wählenden sehen die Fragen, die du öffnest, eine pro Seite, und stimmen über jede ab, solange sie geöffnet ist. Fragen, bei denen sie abgestimmt haben, bleiben zum Nachsehen verfügbar. Pausierte und geschlossene Fragen sind ausgeblendet.",
+        "by_question_all": "Die Wählenden können alle Fragen durchblättern, eine pro Seite, und über jede abstimmen, solange sie geöffnet ist. Pausierte und geschlossene Fragen zeigen ihren Status.",
+        "by_question_together": "Die Wählenden sehen die Fragen, die du öffnest, auf einer Seite und stimmen gemeinsam über sie ab. Fragen, bei denen sie abgestimmt haben, bleiben sichtbar. Pausierte und geschlossene Fragen sind ausgeblendet.",
+        "by_question_together_all": "Die Wählenden sehen alle Fragen auf einer Seite und stimmen über die geöffneten ab. Pausierte und geschlossene Fragen zeigen ihren Status.",
+        "closed": "Geschlossen",
+        "hide": "Vorschau ausblenden",
+        "one_by_one": "Die Wählenden beantworten eine Frage pro Seite und prüfen ihre Antworten, bevor sie abstimmen. Sie stimmen über alle Fragen auf einmal ab. Danach sehen sie jede Frage mit ihrer Stimme und deren Beleg.",
+        "open": "Jetzt geöffnet",
+        "question": "Frage {{number}}",
+        "show": "Vorschau anzeigen",
+        "step": "Frage {{current}} von {{total}}",
+        "title": "Was die Wählenden sehen",
+        "together": "Die Wählenden sehen alle Fragen auf einer Seite und stimmen über alle auf einmal ab. Wenn du eine Frage vorzeitig schließt, sehen sie die Wählenden, die noch nicht darüber abgestimmt haben, nicht mehr.",
+        "together_all": "Die Wählenden sehen alle Fragen auf einer Seite und stimmen über alle auf einmal ab. Wenn du eine Frage vorzeitig schließt, bleibt sie für die Wählenden sichtbar, ohne dass sie darüber abstimmen können.",
+        "voted": "Abgestimmt",
+        "waiting": "Noch nicht geöffnet"
+      },
+      "save": "Speichern",
+      "summary": {
+        "all": "Für Wählende sichtbar: alle Fragen",
+        "one_by_one": "Fragen: eine pro Seite",
+        "open": "Für Wählende sichtbar: nur die geöffneten Fragen",
+        "paused": "Öffnung: du öffnest sie",
+        "start": "Öffnung: wenn die Abstimmung beginnt",
+        "together": "Fragen: alle auf einer Seite"
+      },
+      "title": "So antworten die Wählenden",
+      "visibility": {
+        "all": "Alle",
+        "all_help": "Die Wählenden sehen auch pausierte, noch nicht geöffnete und geschlossene Fragen, ohne darüber abzustimmen.",
+        "label": "Welche Fragen sehen die Wählenden?",
+        "open": "Nur die geöffneten",
+        "open_help": "Die Wählenden sehen die Fragen, die sie jetzt beantworten können, und die, bei denen sie schon abgestimmt haben."
+      }
     },
     "voter_results": {
       "help_all": "Die Abstimmenden sehen die Ergebnisse auf der Abstimmungsseite. Bis zum Ende verborgene Ergebnisse erscheinen, wenn die Abstimmung endet.",
@@ -2064,11 +2101,13 @@
         "open_skipped": "Geöffnet. Du hast nicht abgestimmt.",
         "open_voted": "Du hast abgestimmt. Wir warten, bis sie schließt.",
         "paused": "Pausiert",
+        "voted": "Abgestimmt",
         "waiting": "Noch nicht geöffnet"
       },
       "unconfirmed_help": "Beim Senden ist ein Verbindungsfehler aufgetreten. Sie wurde möglicherweise erfasst.",
       "unconfirmed_title": "Wir konnten deine Stimme nicht bestätigen",
       "vote_now": "Jetzt abstimmen",
+      "vote_open_questions": "Bei den geöffneten Fragen abstimmen",
       "vote_question": "Bei Frage {{number}} abstimmen",
       "vote_question_set": "Bei diesen Fragen abstimmen",
       "voted_elsewhere": "Du hattest diese Frage bereits auf einem anderen Gerät abgestimmt.",
@@ -2123,6 +2162,7 @@
       "title": "Du hast bereits abgestimmt"
     },
     "welcome": {
+      "continue": "Weiter abstimmen",
       "lead": "Das sind die Fragen dieser Abstimmung.",
       "start": "Abstimmung beginnen"
     }
@@ -2262,6 +2302,7 @@
       "mode": {
         "all": "Alle auf einmal, eine Frage pro Seite",
         "all_together": "Alle auf einmal, auf einer Seite",
+        "all_together_all": "Alle auf einmal, auf einer Seite, mit sichtbaren geschlossenen Fragen",
         "by_question": "Frage für Frage, sobald sie geöffnet werden",
         "by_question_all": "Frage für Frage, mit allen Fragen sichtbar",
         "by_question_together": "Während sie geöffnet werden, gemeinsam auf einer Seite",

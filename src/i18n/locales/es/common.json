@@ -1376,10 +1376,6 @@
       "scroll_to_load": "Desplázate para cargar más..."
     },
     "new_option": "Añadir nueva opción",
-    "one_by_one": {
-      "hint": "Los votantes responden una pregunta por pantalla. Desactívalo para mostrar las preguntas en una sola pantalla.",
-      "label": "Pregunta a pregunta"
-    },
     "option": {
       "description_placeholder": "Descripción (opcional)",
       "placeholder": "Opción {{number}}",
@@ -1402,18 +1398,59 @@
       "title": "Visibilidad de resultados"
     },
     "settings": "Configuración",
-    "show_all": {
-      "hint": "Los votantes ven todas las preguntas en la página de votación, también las que aún no se han abierto. Desactívalo para mostrar solo las preguntas abiertas ahora.",
-      "label": "Mostrar todas las preguntas"
-    },
     "start_datetime": "Fecha y hora de inicio",
-    "start_paused": {
-      "hint": "Las preguntas empiezan en pausa. Las abres desde la página de la votación, una a una, por grupos o todas a la vez.",
-      "label": "Abre tú mismo las preguntas"
-    },
     "voter_layout": {
+      "edit": "Editar",
+      "layout": {
+        "label": "¿Cómo ven los votantes las preguntas?",
+        "one_by_one": "Una por pantalla",
+        "one_by_one_help": "Los votantes responden una pregunta cada vez y revisan sus respuestas antes de votar.",
+        "together": "Todas en una pantalla",
+        "together_help": "Los votantes ven todas las preguntas juntas y las votan todas a la vez."
+      },
       "locked": "Este borrador ya tiene esta configuración. Aquí no la puedes cambiar.",
-      "title": "Cómo responden los votantes"
+      "opening": {
+        "label": "¿Cuándo se abren las preguntas?",
+        "paused": "Las abro yo",
+        "paused_help": "Las preguntas empiezan en pausa. Las abres y las cierras desde la página de la votación, una a una o en grupos.",
+        "start": "Cuando empieza la votación",
+        "start_help": "Todas las preguntas se abren al inicio y se cierran cuando termina la votación."
+      },
+      "preview": {
+        "by_question": "Los votantes ven las preguntas que abres, una por pantalla, y votan cada una mientras está abierta. Las preguntas que han votado siguen disponibles para revisarlas. Las preguntas en pausa y las cerradas quedan ocultas.",
+        "by_question_all": "Los votantes pueden recorrer todas las preguntas, una por pantalla, y votar cada una mientras está abierta. Las preguntas en pausa y las cerradas muestran su estado.",
+        "by_question_together": "Los votantes ven las preguntas que abres en una pantalla y las votan juntas. Las preguntas que han votado siguen visibles. Las preguntas en pausa y las cerradas quedan ocultas.",
+        "by_question_together_all": "Los votantes ven todas las preguntas en una pantalla y votan las abiertas. Las preguntas en pausa y las cerradas muestran su estado.",
+        "closed": "Cerrada",
+        "hide": "Ocultar la vista previa",
+        "one_by_one": "Los votantes responden una pregunta por pantalla y revisan sus respuestas antes de votar. Votan todas las preguntas a la vez. Después ven cada pregunta con su voto y su comprobante.",
+        "open": "Abierta ahora",
+        "question": "Pregunta {{number}}",
+        "show": "Mostrar la vista previa",
+        "step": "Pregunta {{current}} de {{total}}",
+        "title": "Qué ven los votantes",
+        "together": "Los votantes ven todas las preguntas en una pantalla y las votan todas a la vez. Si cierras una pregunta antes de tiempo, los votantes que no la han votado dejan de verla.",
+        "together_all": "Los votantes ven todas las preguntas en una pantalla y las votan todas a la vez. Si cierras una pregunta antes de tiempo, sigue visible para los votantes, sin poder votarla.",
+        "voted": "Votada",
+        "waiting": "Aún no se ha abierto"
+      },
+      "save": "Guardar",
+      "summary": {
+        "all": "Visibles para los votantes: todas las preguntas",
+        "one_by_one": "Preguntas: una por pantalla",
+        "open": "Visibles para los votantes: solo las preguntas abiertas",
+        "paused": "Apertura: las abres tú",
+        "start": "Apertura: cuando empieza la votación",
+        "together": "Preguntas: todas en una pantalla"
+      },
+      "title": "Cómo responden los votantes",
+      "visibility": {
+        "all": "Todas",
+        "all_help": "Los votantes también ven las preguntas en pausa, las que aún no se han abierto y las cerradas, sin poder votarlas.",
+        "label": "¿Qué preguntas ven los votantes?",
+        "open": "Solo las abiertas",
+        "open_help": "Los votantes ven las preguntas que pueden responder ahora y las que ya han votado."
+      }
     },
     "voter_results": {
       "help_all": "Quien vota puede ver los resultados en la página de votación. Los resultados ocultos hasta el final aparecen cuando acaba la votación.",
@@ -2120,11 +2157,13 @@
         "open_skipped": "Abierta. No la has votado.",
         "open_voted": "Has votado. Esperando a que se cierre.",
         "paused": "En pausa",
+        "voted": "Votada",
         "waiting": "Aún no se ha abierto"
       },
       "unconfirmed_help": "Ha habido un error de conexión al enviarlo. Es posible que se haya registrado.",
       "unconfirmed_title": "No hemos podido confirmar tu voto",
       "vote_now": "Vota ahora",
+      "vote_open_questions": "Vota las preguntas abiertas",
       "vote_question": "Vota la pregunta {{number}}",
       "vote_question_set": "Vota estas preguntas",
       "voted_elsewhere": "Ya habías votado esta pregunta desde otro dispositivo.",
@@ -2182,6 +2221,7 @@
       "title": "Ya has votado"
     },
     "welcome": {
+      "continue": "Seguir votando",
       "lead": "Estas son las preguntas de esta votación.",
       "start": "Empezar a votar"
     }
@@ -2330,6 +2370,7 @@
       "mode": {
         "all": "Todas a la vez, una pregunta por pantalla",
         "all_together": "Todas a la vez, en una sola pantalla",
+        "all_together_all": "Todas a la vez, en una sola pantalla, con las preguntas cerradas visibles",
         "by_question": "Pregunta a pregunta, a medida que se abren",
         "by_question_all": "Pregunta a pregunta, con todas las preguntas visibles",
         "by_question_together": "A medida que se abren, todas juntas en una sola pantalla",
