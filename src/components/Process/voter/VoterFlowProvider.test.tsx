@@ -13,6 +13,8 @@ const sdk = vi.hoisted(() => ({
   voteStatus: { q1: 'confirmed', q2: 'confirmed' } as Record<string, string>,
   // The form's change listener (`useOwnedAnswers`): a test answers through it, as the voter's taps do.
   answer: undefined as undefined | ((values: Record<string, unknown>, info: { name?: string }) => void),
+  status: 'ONGOING',
+  hasVoted: false,
 }))
 vi.mock('@vocdoni/react-components', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@vocdoni/react-components')>()
@@ -51,7 +53,9 @@ vi.mock('@vocdoni/react-components', async (importOriginal) => {
   // One value for every render, as the SDK's state is between changes.
   const state = {
     election,
-    status: 'ONGOING',
+    get status() {
+      return sdk.status
+    },
     connected: true,
     authToken: 'tok',
     check: async () => ({
@@ -70,8 +74,12 @@ vi.mock('@vocdoni/react-components', async (importOriginal) => {
     },
     pendingVotes: {},
     voterQuestions: election.questions.map((question) => ({ questionId: question.id, hasVoted: false })),
-    hasVoted: false,
-    isAbleToVote: true,
+    get hasVoted() {
+      return sdk.hasVoted
+    },
+    get isAbleToVote() {
+      return !sdk.hasVoted
+    },
     get droppedQuestions() {
       return sdk.dropped
     },
@@ -100,6 +108,23 @@ describe('VoterFlowProvider cast', () => {
     sdk.errors = {}
     sdk.dropped = []
     sdk.voteStatus = { q1: 'confirmed', q2: 'confirmed' }
+    sdk.status = 'ONGOING'
+    sdk.hasVoted = false
+  })
+
+  // A classic vote paused as a whole has no room, so no rail and no Previous/Next: the voted view lists every question.
+  it('the voted view of a vote paused as a whole, one per screen, shows every question at once', async () => {
+    sdk.status = 'PAUSED'
+    sdk.hasVoted = true
+    render(
+      <AllProviders>
+        <VoterFlowProvider brand={{ branded: false, name: 'Ateneu' }}>
+          <Probe />
+        </VoterFlowProvider>
+      </AllProviders>
+    )
+    await waitFor(() => expect(probe.current?.screen).toEqual({ kind: 'voted' }))
+    expect(probe.current?.facts.room).toBeNull()
   })
 
   // The classic cast names the answers it landed, as a room cast does (R1); a failed one names none.
@@ -189,15 +214,18 @@ describe('VoterFlowProvider cast', () => {
   })
 
   // The SDK drops an answer its check reads as not votable now; the rest is cast. A question that may reopen keeps the
-  // voter on review, so they can cast it again; any other reason ends on the receipt, as before.
+  // voter on review, so they can cast it again; any other reason ends the cast, and review stays until the next read
+  // brings the room that decides, so the voted view never flashes before it (F11).
   it.each([
-    { reason: 'paused', screen: 'review' },
-    { reason: 'closed', screen: 'receipt' },
-    { reason: 'zero_weight', screen: 'receipt' },
-    { reason: undefined, screen: 'receipt' },
-  ])('after a cast that drops an answer ($reason), the screen is $screen', async ({ reason, screen }) => {
+    { reason: 'paused', done: false },
+    { reason: 'closed', done: true },
+    { reason: 'zero_weight', done: true },
+    { reason: undefined, done: true },
+  ])('after a cast that drops an answer ($reason), the screen is review (done: $done)', async ({ reason, done }) => {
     sdk.vote.mockClear()
     sdk.vote.mockImplementationOnce(async () => {
+      // The dropped question is not on chain: only the other one landed.
+      sdk.voteStatus = { q1: 'confirmed' }
       sdk.dropped = [{ questionId: 'q2', reason }]
       return 'v1'
     })
@@ -210,12 +238,14 @@ describe('VoterFlowProvider cast', () => {
     )
     await waitFor(() => expect(probe.current).toBeDefined())
     act(() => probe.current?.start())
+    // Its answer stays in the flow, so review still counts it answered once it is no longer locked.
+    act(() => sdk.answer?.({ '1': '0' }, { name: '1' }))
     await act(async () => {
       await probe.current?.cast()
     })
     await waitFor(() => expect(probe.current?.dropped).toEqual([{ index: 1, reason }]))
-    expect(probe.current?.state.castDone).toBe(screen === 'receipt')
-    expect(probe.current?.screen.kind).toBe(screen)
+    expect(probe.current?.state.castDone).toBe(done)
+    expect(probe.current?.screen.kind).toBe('review')
   })
 
   it('reports an exception from vote() on review instead of leaving it unhandled (gate F14)', async () => {

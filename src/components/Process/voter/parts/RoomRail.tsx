@@ -47,7 +47,9 @@ export const noteText = (t: TFunction, note: RoomNote): string => {
  */
 export const RoomRail = () => {
   const { t } = useTranslation()
-  const { election, facts, state, readQuestion } = useVoterFlow()
+  const { election, facts, state, screen, readQuestion } = useVoterFlow()
+  // Rows are links where the voter browses one question at a time: every question shown, or the voted view.
+  const links = screen.kind === 'voted' ? screen.index !== undefined : !!facts.browsable
   const [expanded, setExpanded] = useState<RoomRailExpanded>({ closed: false, more: false })
   if (!facts.room) return null
   const items: StepRailItem[] = roomRail(facts.room, state.skipped, expanded).map((entry) => {
@@ -90,7 +92,7 @@ export const RoomRail = () => {
       title: textOf(question.title as Parameters<typeof textOf>[0]),
       state: entry.state,
       detail: noteText(t, entry.note),
-      onSelect: facts.browsable ? () => readQuestion(entry.index) : undefined,
+      onSelect: links ? () => readQuestion(entry.index) : undefined,
     }
   })
   return <StepRail items={items} />

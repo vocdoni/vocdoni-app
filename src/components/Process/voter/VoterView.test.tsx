@@ -44,6 +44,10 @@ describe('VoterView, question by question', () => {
       { kind: 'roomVoted', index: 0, record: 'recorded' },
       { kind: 'roomVoted', index: 1, record: 'recorded' },
     ],
+    [
+      { kind: 'voted', index: 0 },
+      { kind: 'voted', index: 1 },
+    ],
   ])('moves the focus to the new heading when %o turns to another question (gate-3 F9)', (from, to) => {
     const { rerender } = render(view(from))
     const first = screen.getByRole('heading', { level: 1 })

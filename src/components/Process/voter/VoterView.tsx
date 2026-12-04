@@ -16,7 +16,6 @@ import { VoteLiveLine, VoteStatusLine } from './parts/VoteStatusLine'
 import { CodeScreen } from './screens/CodeScreen'
 import { IdentifyScreen } from './screens/IdentifyScreen'
 import { QuestionScreen } from './screens/QuestionScreen'
-import { ReceiptScreen } from './screens/ReceiptScreen'
 import { ResultsScreen } from './screens/ResultsScreen'
 import { RoomQuestionScreen } from './screens/RoomQuestionScreen'
 import { RoomAllScreen } from './screens/RoomAllScreen'
@@ -44,6 +43,7 @@ import {
   UpcomingScreen,
 } from './screens/StateScreens'
 import { VerifyReceiptScreen } from './screens/VerifyReceiptScreen'
+import { VotedScreen } from './screens/VotedScreen'
 import { WelcomeScreen } from './screens/WelcomeScreen'
 import { isRoomScreen } from './room'
 import type { VoterScreen, VoterScreenKind } from './voter-flow'
@@ -55,7 +55,7 @@ const COLUMN: Partial<Record<VoterScreenKind, VoterShellColumn>> = {
   question: 'rail',
   review: 'rail',
   sending: 'sending',
-  receipt: 'rail',
+  voted: 'rail',
   verifyReceipt: 'narrow',
   results: 'results',
   roomNotStarted: 'rail',
@@ -93,8 +93,9 @@ const Screen = ({ screen }: { screen: VoterScreen }) => {
       return <ReviewScreen paused={screen.paused} />
     case 'sending':
       return <SendingScreen />
-    case 'receipt':
-      return <ReceiptScreen />
+    // Keyed by its question, as every indexed room frame: the heading takes the focus and the change is announced.
+    case 'voted':
+      return <VotedScreen key={screen.index} index={screen.index} />
     case 'alreadyVoted':
       return <AlreadyVotedScreen />
     case 'verifyReceipt':

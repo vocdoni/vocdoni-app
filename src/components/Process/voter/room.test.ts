@@ -199,6 +199,7 @@ describe('room helpers', () => {
         'roomSet',
         'roomSkipped',
         'roomVoted',
+        'voted',
       ].sort()
     )
   })

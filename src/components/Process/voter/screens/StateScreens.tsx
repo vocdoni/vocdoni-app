@@ -10,7 +10,6 @@ import { closedAt } from '~utils/vote-state'
 import { useVoterFlow } from '../flow-context'
 import { formatVoteDay, formatVoteTime, textOf, voterTurnout, type Turnout } from '../format'
 import { CheckVoteAction } from '../parts/CheckVoteAction'
-import { ReceiptCard } from '../parts/ReceiptCard'
 import {
   InlineAction,
   LocalText,
@@ -21,7 +20,9 @@ import {
   ScreenKicker,
   VoterScreenFrame,
 } from '../parts/ScreenParts'
+import { ReceiptCard } from '../parts/ReceiptCard'
 import { useShowResultsAction } from '../parts/ShowResultsButton'
+import { VotedQuestions } from '../parts/VotedQuestions'
 import { VoterActionBar } from '../parts/VoterActionBar'
 import { hasExplorerFor } from '../receipt'
 import { heldByDrop, type VoterScreenKind } from '../voter-flow'
@@ -293,8 +294,8 @@ export const NotEligibleScreen = () => {
 }
 
 /**
- * Board V4VoterWideLive 5 (the cast time is omitted: nothing feeds it): the receipt codes the SDK recovered, or why
- * there are none (an anonymous census in another tab, a vote signed but not confirmable from here). A vote the chain
+ * Board V4VoterWideLive 5 (the cast time is omitted: nothing feeds it), once the vote is over: each question with the
+ * receipt code the SDK recovered (spec D1), or why there are none (an anonymous census in another tab, a vote signed but not confirmable from here). A vote the chain
  * does not hold (`unconfirmed`) gets no success mark and no "Ja has votat" (gate F3): the vote's title, the codes of
  * what did land, and the SDK's sentence about what did not.
  */
@@ -350,7 +351,7 @@ export const AlreadyVotedScreen = () => {
       body={lost ? undefined : t('voter.voted.body')}
       privateContent
     >
-      {hasCodes ? <ReceiptCard anonymous={anonymous} /> : null}
+      {hasCodes ? <VotedQuestions castOnly /> : null}
       {locked ? (
         <NoticeCard
           title={locked === 'signed' ? localize('vote.disabled.signed') : localize('vote.disabled.unconfirmed')}

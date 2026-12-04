@@ -43,6 +43,7 @@ import {
   isRoomCast,
   isRoomEligible,
   lateCastOf,
+  nothingLeftToCast,
   ON_CHAIN_NOTICE,
   roomFormSet,
   roomGroup,
@@ -303,7 +304,10 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
   // One question stays classic.
   const togetherSet =
     together && !!roomFacts && roomFacts.questions.filter((question) => question.state !== 'canceled').length > 1
-  const room = roomFacts && (roomNeeded(roomFacts.questions) || togetherSet) && !classicPause ? roomFacts : null
+  // Nothing left to cast keeps the room too: the voted view reads each question's record and browses them like it.
+  const allCast = !!roomFacts && nothingLeftToCast(roomFacts.questions)
+  const room =
+    roomFacts && (roomNeeded(roomFacts.questions) || togetherSet || allCast) && !classicPause ? roomFacts : null
   // A paused vote whose voters see every question: one frame for all of it (`roomAll`) when together, else browsing.
   const showAll = !!election && isQuestionByQuestion(election) && showsAllQuestions(election)
   const allQuestions = togetherSet && showAll
@@ -593,12 +597,12 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
             keys: askedSet.map(String),
             questionIds: askedSet.map((member) => questions[member].id),
           })
-          // A together vote that did not start paused ends on the receipt once nothing it may vote is left uncast.
-          const allCast = roomQuestions.every(
+          // The cast that leaves nothing to cast is the one the voted view thanks the voter for (`castDone`).
+          const lastCast = roomQuestions.every(
             (entry, member) =>
               !isRoomEligible(entry) || entry.state === 'canceled' || isRoomCast(entry) || askedSet.includes(member)
           )
-          dispatch({ type: togetherClassic && allCast ? 'castSucceeded' : 'questionCastSucceeded' })
+          dispatch({ type: lastCast ? 'castSucceeded' : 'questionCastSucceeded' })
         }
         void queryClient.invalidateQueries({ queryKey: voterCheckKey(id) })
       } catch (error) {
@@ -610,21 +614,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
         setCasting(false)
       }
     },
-    [
-      check,
-      failCast,
-      fmethods,
-      id,
-      localize,
-      lockedNotice,
-      onChain,
-      queryClient,
-      questions,
-      serverOffset,
-      togetherClassic,
-      vote,
-      voting,
-    ]
+    [check, failCast, fmethods, id, localize, lockedNotice, onChain, queryClient, questions, serverOffset, vote, voting]
   )
 
   const signOut = useCallback(() => {
@@ -661,7 +651,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
   const readQuestion = (index: number) => {
     const roomQuestions = latestRoom.current?.questions ?? []
     const question = roomQuestions[index]
-    if (!browsable || !question || !isRoomEligible(question)) return
+    if (!(browsable || allCast) || !question || !isRoomEligible(question)) return
     if (!roomGroup(roomQuestions).includes(index)) return dispatch({ type: 'read', questionId: question.id })
     dispatch({ type: 'read', questionId: null })
     groupIdsOf(index).forEach((questionId) => dispatch({ type: 'resume', questionId }))

@@ -307,13 +307,13 @@ describe('voter page transitions (AC4)', () => {
     await onScreen('canceled')
   })
 
-  it('a question the check reads as not votable for good is left out of the cast, and the receipt says so', async () => {
+  it('a question the check reads as not votable for good is left out of the cast, and the voted view says so', async () => {
     renderPage()
     await identify()
     await answerBoth()
     server.notVotable = { q2: 'zero_weight' }
     fireEvent.click(screen.getByTestId('voter-cast'))
-    await onScreen('receipt')
+    await onScreen('voted')
     expect(screen.getByText('errors.vote_dropped_question_not_votable')).toBeInTheDocument()
     expect(Object.keys(server.signed)).toEqual(['q1'])
   })
@@ -336,7 +336,7 @@ describe('voter page transitions (AC4)', () => {
     expect(within(current()).getByText('vote-1')).toBeInTheDocument()
   })
 
-  it('a paused question is cast on review once it is votable again, and the receipt has both codes', async () => {
+  it('a paused question is cast on review once it is votable again, and the voted view has both codes', async () => {
     renderPage()
     await identify()
     await answerBoth()
@@ -346,23 +346,23 @@ describe('voter page transitions (AC4)', () => {
     server.notVotable = {}
     await waitFor(() => expect(screen.getByTestId('voter-cast')).toBeEnabled())
     fireEvent.click(screen.getByTestId('voter-cast'))
-    await onScreen('receipt')
+    await onScreen('voted')
     expect(Object.keys(server.signed)).toEqual(['q1', 'q2'])
     expect(screen.queryByText('errors.vote_dropped_question_not_votable')).toBeNull()
   })
 
-  it('a question that closed is left out of the cast, and the receipt says so', async () => {
+  it('a question that closed is left out of the cast, and the voted view says so', async () => {
     renderPage()
     await identify()
     await answerBoth()
     server.notVotable = { q2: 'closed' }
     fireEvent.click(screen.getByTestId('voter-cast'))
-    await onScreen('receipt')
+    await onScreen('voted')
     expect(screen.getByText('errors.vote_dropped_question')).toBeInTheDocument()
     expect(Object.keys(server.signed)).toEqual(['q1'])
   })
 
-  it('a confirmed vote goes from sending to the receipt', async () => {
+  it('a confirmed vote goes from sending to the voted view', async () => {
     server.jobs = 'hold'
     renderPage()
     await identify()
@@ -371,7 +371,7 @@ describe('voter page transitions (AC4)', () => {
     await onScreen('sending')
     await waitFor(() => expect(releaseJob).toBeDefined())
     act(() => releaseJob?.())
-    await onScreen('receipt')
+    await onScreen('voted')
     expect(screen.getByTestId('vote-receipt')).toHaveTextContent('vote-1')
   })
 
@@ -395,7 +395,7 @@ describe('voter page transitions (AC4)', () => {
     expect(signBatchCalls()).toHaveLength(0)
     await waitFor(() => expect(screen.getByTestId('voter-cast')).toBeEnabled())
     fireEvent.click(screen.getByTestId('voter-cast'))
-    await onScreen('receipt')
+    await onScreen('voted')
     expect(signBatchCalls()).toHaveLength(1)
   })
 
@@ -414,7 +414,7 @@ describe('voter page transitions (AC4)', () => {
     expect(screen.getByTestId('voter-cast')).toHaveTextContent('voter.review.retry')
     server.votes = 'ok'
     fireEvent.click(screen.getByTestId('voter-cast'))
-    await onScreen('receipt')
+    await onScreen('voted')
   })
 
   // Gate F2: question 1 lands, question 2 fails. Question 1 is on chain: no route may change its answer, review shows
@@ -449,7 +449,7 @@ describe('voter page transitions (AC4)', () => {
     await waitFor(() => expect(screen.getByTestId('voter-cast')).toBeEnabled())
     fetchStub.mockClear()
     fireEvent.click(screen.getByTestId('voter-cast'))
-    await onScreen('receipt')
+    await onScreen('voted')
     // Re-sent from the stored transaction: nothing is signed again, question 1 least of all.
     expect(signBatchCalls()).toHaveLength(0)
   })
@@ -509,7 +509,7 @@ describe('voter page transitions (AC4)', () => {
     await onScreen('alreadyVoted')
   })
 
-  it('a secret open vote: the receipt offers the results, and they open as "hidden" with the date', async () => {
+  it('a secret open vote: the voted view offers the results, and they open as "hidden" with the date', async () => {
     server.process = makeProcess({ secret: true })
     server.jobs = 'hold'
     renderPage()
@@ -519,7 +519,7 @@ describe('voter page transitions (AC4)', () => {
     await onScreen('sending')
     await waitFor(() => expect(releaseJob).toBeDefined())
     act(() => releaseJob?.())
-    await onScreen('receipt')
+    await onScreen('voted')
     expect(within(current()).queryByText(/voter\.receipt\.results_later/)).toBeNull()
     fireEvent.click(within(current()).getByRole('button', { name: 'voter.results.show' }))
     await onScreen('results')
@@ -527,7 +527,7 @@ describe('voter page transitions (AC4)', () => {
     expect(within(current()).queryAllByRole('progressbar')).toHaveLength(0)
   })
 
-  it('offline then online while sending: the screen stays, then settles on the receipt', async () => {
+  it('offline then online while sending: the screen stays, then settles on the voted view', async () => {
     server.dropAfterRelay = true
     renderPage()
     await identify()
@@ -540,7 +540,7 @@ describe('voter page transitions (AC4)', () => {
     server.offline = false
     server.voted = true
     await act(() => vi.advanceTimersByTimeAsync(5_000))
-    await onScreen('receipt')
+    await onScreen('voted')
   })
 
   // The guard of audit F1 (preflight F1): the SDK form resets every field when the process read changes identity.
@@ -811,7 +811,7 @@ describe('voter legal notice placement', () => {
     ['question', false],
     ['review', false],
     ['sending', false],
-    ['receipt', false],
+    ['voted', false],
     ['code', false],
     ['checking', false],
   ])('%s: %s', (kind, shown) => {
@@ -918,15 +918,15 @@ describe('voter results follow the vote with no reload (SP5)', () => {
     expect(document.querySelector('[data-leading]')).not.toBeNull()
   })
 
-  it('the receipt offers the results and "Enrere" comes back to it', async () => {
+  it('the voted view offers the results and "Enrere" comes back to it', async () => {
     renderPage()
     await identify()
     await answerBoth()
     fireEvent.click(screen.getByTestId('voter-cast'))
-    await onScreen('receipt')
+    await onScreen('voted')
     fireEvent.click(within(current()).getByRole('button', { name: 'voter.results.show' }))
     await onScreen('results')
     fireEvent.click(within(current()).getByRole('button', { name: 'voter.back' }))
-    await onScreen('receipt')
+    await onScreen('voted')
   })
 })

@@ -33,6 +33,7 @@ export const ROOM_SCREENS: ReadonlySet<VoterScreenKind> = new Set<VoterScreenKin
   'roomMissed',
   'roomClosedVoted',
   'roomNone',
+  'voted',
 ])
 
 export const isRoomScreen = (screen: VoterScreen): boolean => ROOM_SCREENS.has(screen.kind)
@@ -212,6 +213,9 @@ export const roomProgress = (room: RoomFacts, screen: VoterScreen): RoomProgress
       return at(screen.paused ? 'paused' : 'open', screen.set[screen.set.length - 1])
     case 'roomRead':
       return at('read', screen.index)
+    // The voted view: the question read, one at a time; together, every question is on screen and the strip is empty.
+    case 'voted':
+      return screen.index !== undefined ? at('read', screen.index) : null
     // Every question on one screen: the line runs to the last open one, or to the closed ones when none is open.
     case 'roomAll': {
       const group = roomGroup(room.questions)

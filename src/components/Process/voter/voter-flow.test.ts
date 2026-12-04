@@ -17,6 +17,7 @@ import {
   lastClosedIndex,
   lateCastOf,
   mayReopen,
+  nothingLeftToCast,
   ON_CHAIN_NOTICE,
   readsClosed,
   roomCastOf,
@@ -92,11 +93,14 @@ describe('deriveVoterScreen: precedence, first match wins', () => {
     expect(screen({ voting: true, connected: false })).toEqual({ kind: 'sending' })
   })
 
-  it('2. receipt: a cast confirmed in this session, even once the vote closes (but not if canceled)', () => {
-    expect(screen({ status: 'ENDED' }, { castDone: true })).toEqual({ kind: 'receipt' })
+  it('2. voted: a cast this session landed shows the voted view while the vote runs, and the closed screen after it', () => {
+    expect(screen({}, { castDone: true })).toEqual({ kind: 'voted' })
+    expect(screen({ status: 'ENDED' }, { castDone: true })).toEqual({ kind: 'closed' })
+    // A cast that dropped an answer waits for the room the next read brings, so the voted view does not flash (F11).
+    expect(screen({}, { castDone: true, dropped: [{ questionId: 'q2', reason: 'closed' }] }).kind).not.toBe('voted')
   })
 
-  it('3. canceled: wins over the receipt so the page turns live when the org cancels after the voter cast', () => {
+  it('3. canceled: wins over the voted view so the page turns live when the org cancels after the voter cast', () => {
     expect(screen({ status: 'CANCELED', connected: false })).toEqual({ kind: 'canceled' })
     expect(screen({ status: 'CANCELED' }, { castDone: true })).toEqual({ kind: 'canceled' })
   })
@@ -166,9 +170,9 @@ describe('deriveVoterScreen: precedence, first match wins', () => {
     expect(screen({ membership: 'notInProcess', isAbleToVote: false })).toEqual({ kind: 'notEligible' })
   })
 
-  it('12. alreadyVoted: every question on chain, or signed and not castable from this tab', () => {
-    expect(screen({ hasVoted: true, isAbleToVote: false })).toEqual({ kind: 'alreadyVoted' })
-    expect(screen({ isAbleToVote: false, everyQuestionSettled: true })).toEqual({ kind: 'alreadyVoted' })
+  it('12. voted while the vote runs: every question on chain, or signed and not castable from this tab', () => {
+    expect(screen({ hasVoted: true, isAbleToVote: false })).toEqual({ kind: 'voted' })
+    expect(screen({ isAbleToVote: false, everyQuestionSettled: true })).toEqual({ kind: 'voted' })
     // Settled but still able to vote (a pending re-send) is not "already voted".
     expect(screen({ everyQuestionSettled: true }, { step: { name: 'question', index: 0 } }).kind).toBe('question')
   })
@@ -181,11 +185,9 @@ describe('deriveVoterScreen: precedence, first match wins', () => {
     expect(screen({ status: 'ENDED', connected: false }, { checkReceipt: true })).toEqual({ kind: 'identify' })
   })
 
-  it('12c-bis. every question open to the member is settled: already voted, not ineligible', () => {
+  it('12c-bis. every question open to the member is settled: voted, not ineligible', () => {
     // `hasVoted` is false (a question is not on chain) but every question left is settled for this voter.
-    expect(screen({ isAbleToVote: false, everyQuestionSettled: true, hasVoted: false })).toEqual({
-      kind: 'alreadyVoted',
-    })
+    expect(screen({ isAbleToVote: false, everyQuestionSettled: true, hasVoted: false })).toEqual({ kind: 'voted' })
   })
 
   it('12c. a member who can vote no question of an ongoing vote lands on notEligible (addition, for the owner)', () => {
@@ -214,7 +216,7 @@ describe('deriveVoterScreen: precedence, first match wins', () => {
 })
 
 describe('deriveVoterScreen: results links', () => {
-  it('shows results in place of identify, closed, alreadyVoted and the local step', () => {
+  it('shows results in place of identify, closed, the voted view and the local step', () => {
     expect(screen({ connected: false }, { viewResults: true })).toEqual({ kind: 'results', state: 'provisional' })
     expect(screen({ status: 'ENDED' }, { viewResults: true })).toEqual({ kind: 'results', state: 'final' })
     expect(screen({ hasVoted: true, isAbleToVote: false }, { viewResults: true })).toEqual({
@@ -228,8 +230,8 @@ describe('deriveVoterScreen: results links', () => {
     const hidden = { resultsShown: false }
     expect(screen({ ...hidden, connected: false }, { viewResults: true }).kind).toBe('identify')
     expect(screen({ ...hidden, status: 'ENDED' }, { viewResults: true }).kind).toBe('closed')
-    expect(screen({ ...hidden, hasVoted: true, isAbleToVote: false }, { viewResults: true }).kind).toBe('alreadyVoted')
-    expect(screen(hidden, { castDone: true, viewResults: true }).kind).toBe('receipt')
+    expect(screen({ ...hidden, hasVoted: true, isAbleToVote: false }, { viewResults: true }).kind).toBe('voted')
+    expect(screen(hidden, { castDone: true, viewResults: true }).kind).toBe('voted')
   })
 
   it('never over sending, canceled, upcoming or a pending code', () => {
@@ -239,8 +241,8 @@ describe('deriveVoterScreen: results links', () => {
     expect(screen({ connected: false, challengePending: true }, { viewResults: true }).kind).toBe('code')
   })
 
-  it('opens the results over the receipt that offers them, and goes back to it (R19 Q1)', () => {
-    expect(screen({}, { castDone: true })).toEqual({ kind: 'receipt' })
+  it('opens the results over the voted view that offers them, and goes back to it (R19 Q1)', () => {
+    expect(screen({}, { castDone: true })).toEqual({ kind: 'voted' })
     expect(screen({}, { castDone: true, viewResults: true })).toEqual({ kind: 'results', state: 'provisional' })
     expect(screen({ status: 'ENDED' }, { castDone: true, viewResults: true })).toEqual({
       kind: 'results',
@@ -630,7 +632,7 @@ describe('verifyReceipt ("Verifica el teu comprovant", anonymous census)', () =>
       state: 'final',
     })
     expect(screen({ status: 'ENDED', connected: false })).toEqual({ kind: 'closed' })
-    expect(screen({ hasVoted: true })).toEqual({ kind: 'alreadyVoted' })
+    expect(screen({ hasVoted: true })).toEqual({ kind: 'voted' })
   })
 
   it('never interrupts a cast in flight', () => {
@@ -698,12 +700,12 @@ describe('deriveVoterScreen: question by question (boards V4VoterWideLive, M4Vot
       index: 2,
       record: 'recorded',
     })
-    // Every question cast while the last one is still open: frame 3, not "Ja has votat".
+    // Every question cast while the last one is still open: nothing is left to cast, so the voted view (spec D2).
     const last = roomOf([
       ['closed', 'recorded', 1],
       ['open', 'recorded'],
     ])
-    expect(screen(qbq(last, { hasVoted: true }))).toEqual({ kind: 'roomVoted', index: 1, record: 'recorded' })
+    expect(screen(qbq(last, { hasVoted: true }))).toEqual({ kind: 'voted', index: 0 })
   })
 
   it('3c. the question that closed last was not cast, skipped or not: closed without voting', () => {
@@ -1114,15 +1116,15 @@ describe('deriveVoterScreen: question by question (boards V4VoterWideLive, M4Vot
       expect(screen(together(open), started)).toEqual({ kind: 'roomSet', set: [0, 1, 2], paused: false })
     })
 
-    it('ends on the receipt after the cast, and on the classic voted screen for a voter back with all of it cast', () => {
+    it('ends on the voted view, every question on one screen, after the cast and for a voter back later', () => {
       const cast = roomOf([
         ['open', 'recorded'],
         ['open', 'recorded'],
         ['canceled', 'none'],
       ])
-      expect(screen(together(cast), { ...started, castDone: true })).toEqual({ kind: 'receipt' })
-      expect(screen(together(cast))).toEqual({ kind: 'alreadyVoted' })
-      expect(screen(together(cast), started)).toEqual({ kind: 'alreadyVoted' })
+      expect(screen(together(cast), { ...started, castDone: true })).toEqual({ kind: 'voted' })
+      expect(screen(together(cast))).toEqual({ kind: 'voted' })
+      expect(screen(together(cast), started)).toEqual({ kind: 'voted' })
     })
 
     it('skips the welcome when nothing is open to answer', () => {
@@ -1185,43 +1187,27 @@ describe('deriveVoterScreen: question by question (boards V4VoterWideLive, M4Vot
     })
 
     it('the voted screen names every open question cast together, once the whole set is cast', () => {
-      const cast = roomOf([
-        ['open', 'recorded'],
-        ['open', 'recorded'],
-        ['open', 'recorded'],
-      ])
+      // A question still to open: something is left to cast, so the room's frame, not the voted view.
+      const cast = roomOf([['open', 'recorded'], ['open', 'recorded'], ['open', 'recorded'], 'toOpen'])
       expect(screen(together(cast))).toEqual({ kind: 'roomVoted', index: 0, record: 'recorded', set: [0, 1, 2] })
       // A set cast with one error says so; a lone cast question names no set.
-      const lost = roomOf([
-        ['open', 'recorded'],
-        ['open', 'lost'],
-        ['open', 'recorded'],
-      ])
+      const lost = roomOf([['open', 'recorded'], ['open', 'lost'], ['open', 'recorded'], 'toOpen'])
       expect(screen(together(lost))).toEqual({ kind: 'roomVoted', index: 0, record: 'lost', set: [0, 1, 2] })
       const one = roomOf([['open', 'recorded'], 'toOpen'])
       expect(screen(together(one))).toEqual({ kind: 'roomVoted', index: 0, record: 'recorded' })
     })
 
     it('a together set shows its most cautious record: lost, then authorised, recorded only when all are', () => {
-      const authorised = roomOf([
-        ['open', 'recorded'],
-        ['open', 'authorised'],
-      ])
+      const authorised = roomOf([['open', 'recorded'], ['open', 'authorised'], 'toOpen'])
       expect(screen(together(authorised))).toEqual({
         kind: 'roomVoted',
         index: 0,
         record: 'authorised',
         set: [0, 1],
       })
-      const lostLast = roomOf([
-        ['open', 'authorised'],
-        ['open', 'lost'],
-      ])
+      const lostLast = roomOf([['open', 'authorised'], ['open', 'lost'], 'toOpen'])
       expect(screen(together(lostLast))).toEqual({ kind: 'roomVoted', index: 0, record: 'lost', set: [0, 1] })
-      const allRecorded = roomOf([
-        ['open', 'recorded'],
-        ['open', 'recorded'],
-      ])
+      const allRecorded = roomOf([['open', 'recorded'], ['open', 'recorded'], 'toOpen'])
       expect(screen(together(allRecorded))).toEqual({
         kind: 'roomVoted',
         index: 0,
@@ -1231,11 +1217,7 @@ describe('deriveVoterScreen: question by question (boards V4VoterWideLive, M4Vot
     })
 
     it('a vote that does not show its set together names the first question only', () => {
-      const cast = roomOf([
-        ['open', 'recorded'],
-        ['open', 'recorded'],
-        ['open', 'recorded'],
-      ])
+      const cast = roomOf([['open', 'recorded'], ['open', 'recorded'], ['open', 'recorded'], 'toOpen'])
       expect(screen(qbq(cast))).toEqual({ kind: 'roomVoted', index: 0, record: 'recorded' })
     })
 
@@ -1322,7 +1304,7 @@ describe('deriveVoterScreen: question by question (boards V4VoterWideLive, M4Vot
     expect(screen({ status: 'ENDED' }, { checkReceipt: true })).toEqual(
       screen({ status: 'ENDED', room: null }, { checkReceipt: true })
     )
-    expect(screen({ hasVoted: true })).toEqual({ kind: 'alreadyVoted' })
+    expect(screen({ hasVoted: true })).toEqual({ kind: 'voted' })
   })
 
   it('4. none open after a cast question, or between questions: no unavailable screen', () => {
@@ -1643,8 +1625,8 @@ describe('dropped answers: the SDK left them out of a cast', () => {
   const shownOn = (frame: VoterScreen, over: Partial<VoterLocalState> = {}, errorSaysIt = false) =>
     droppedShownOn(frame, { ...initialVoterState, ...cast, ...over }, ids, errorSaysIt)
 
-  it('shows on the receipt, on the all-at-once review and on a room with nothing open', () => {
-    expect(shownOn({ kind: 'receipt' })).toEqual(cast.dropped)
+  it('shows on the voted view, on the all-at-once review and on a room with nothing open', () => {
+    expect(shownOn({ kind: 'voted' })).toEqual(cast.dropped)
     expect(shownOn({ kind: 'review', paused: false }, { castSet: [] })).toEqual(cast.dropped)
     expect(shownOn({ kind: 'roomNone' })).toEqual(cast.dropped)
   })
@@ -1669,11 +1651,102 @@ describe('dropped answers: the SDK left them out of a cast', () => {
   })
 
   it('is not shown when the SDK sentence already says why the cast failed', () => {
-    expect(shownOn({ kind: 'receipt' }, {}, true)).toEqual([])
+    expect(shownOn({ kind: 'voted' }, {}, true)).toEqual([])
     expect(shownOn({ kind: 'roomQuestion', index: 0, paused: false }, {}, true)).toEqual([])
   })
 
   it('is empty when nothing was dropped', () => {
-    expect(shownOn({ kind: 'receipt' }, { dropped: [] })).toEqual([])
+    expect(shownOn({ kind: 'voted' }, { dropped: [] })).toEqual([])
+  })
+})
+
+describe('the voted view: nothing left to cast while the vote runs (spec D2)', () => {
+  const cast = roomOf([['closed', 'recorded', 1], ['open', 'recorded'], 'canceled'])
+  const paused = (room: RoomFacts, over: Partial<VoterFacts> = {}) => qbq(room, { byQuestion: true, ...over })
+
+  it('nothing is left once every question this voter may vote, canceled ones aside, is cast', () => {
+    expect(nothingLeftToCast(cast.questions)).toBe(true)
+    // A vote the chain does not hold, or one authorised elsewhere, cannot be cast again from here either.
+    expect(
+      nothingLeftToCast(
+        roomOf([
+          ['open', 'lost'],
+          ['closed', 'authorised', 1],
+        ]).questions
+      )
+    ).toBe(true)
+    expect(nothingLeftToCast(roomOf([['open', 'recorded'], 'toOpen']).questions)).toBe(false)
+    expect(
+      nothingLeftToCast(
+        roomOf([
+          ['open', 'recorded'],
+          ['closed', 'none', 1],
+        ]).questions
+      )
+    ).toBe(false)
+    expect(
+      nothingLeftToCast(
+        roomOf([
+          ['open', 'recorded'],
+          ['closed', 'unknown', 1],
+        ]).questions
+      )
+    ).toBe(false)
+    // Nothing cast at all is not "voted", nor a vote the voter may vote none of.
+    expect(nothingLeftToCast(roomOf(['canceled']).questions)).toBe(false)
+    const ineligible = roomOf([['open', 'recorded'], 'toOpen'])
+    ineligible.questions[1] = { ...ineligible.questions[1], eligible: false }
+    expect(nothingLeftToCast(ineligible.questions)).toBe(true)
+  })
+
+  it.each([
+    ['one per screen (A, D, E): the first question', {}, { kind: 'voted', index: 0 }],
+    ['together (C, F, G): every question on one screen', { openSetTogether: true }, { kind: 'voted' }],
+  ] as const)('%s', (_case, layout, expected) => {
+    expect(screen(paused(cast, layout))).toEqual(expected)
+    expect(screen(paused(cast, { ...layout, togetherClassic: true }))).toEqual(expected)
+    expect(screen(paused(cast, { ...layout, allQuestions: true }))).toEqual(expected)
+    expect(screen(paused(cast, { ...layout, browsable: true }))).toEqual(expected)
+  })
+
+  it('one per screen shows the question the voter browsed to', () => {
+    expect(screen(paused(cast), { reading: 'q2' })).toEqual({ kind: 'voted', index: 1 })
+    // A question this voter may not vote is never the one shown.
+    const ineligible = roomOf([
+      ['closed', 'recorded', 1],
+      ['open', 'recorded'],
+    ])
+    ineligible.questions[0] = { ...ineligible.questions[0], eligible: false }
+    expect(screen(paused(ineligible))).toEqual({ kind: 'voted', index: 1 })
+    expect(screen(paused(ineligible), { reading: 'q1' })).toEqual({ kind: 'voted', index: 1 })
+  })
+
+  it('comes after identification and before every room frame, and the results open over it', () => {
+    expect(screen(paused(cast, { connected: false }))).toEqual({ kind: 'identify' })
+    expect(screen(paused(cast, { membership: 'pending' }))).toEqual({ kind: 'checking' })
+    expect(screen(paused(cast), { viewResults: true })).toEqual({ kind: 'results', state: 'hidden' })
+    expect(screen(paused(cast), { step: { name: 'question', index: 1 } })).toEqual({ kind: 'voted', index: 0 })
+  })
+
+  it('a lost vote counts, the view saying so per question; a classic vote reloaded with every question on chain too', () => {
+    expect(
+      screen(
+        paused(
+          roomOf([
+            ['open', 'lost'],
+            ['open', 'recorded'],
+          ])
+        )
+      )
+    ).toEqual({ kind: 'voted', index: 0 })
+    expect(screen({ hasVoted: true, isAbleToVote: false })).toEqual({ kind: 'voted' })
+  })
+
+  it('is over with the vote: the closed screen, and "Check your vote" reads the codes on the already-voted one', () => {
+    expect(screen(paused(cast, { endedBySchedule: true }))).toEqual({ kind: 'closed' })
+    expect(screen(paused(cast, { status: 'ENDED' }), { checkReceipt: true })).toEqual({ kind: 'alreadyVoted' })
+    const over = roomOf([['closed', 'recorded', 1], 'canceled'], 'closed')
+    expect(screen(paused(over, { status: 'PROCESS_UNKNOWN' }))).toEqual({ kind: 'alreadyVoted' })
+    expect(screen({ status: 'ENDED', hasVoted: true }, { checkReceipt: true })).toEqual({ kind: 'alreadyVoted' })
   })
 })

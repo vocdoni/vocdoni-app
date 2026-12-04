@@ -1061,7 +1061,7 @@ describe('VoterFlowProvider, an open set shown together (voterLayout together)',
     expect(sdk.vote).not.toHaveBeenCalled()
   })
 
-  it('a vote that did not start paused: the welcome, its open questions on one screen, then the receipt', async () => {
+  it('a vote that did not start paused: the welcome, its open questions on one screen, then the voted view', async () => {
     sdk.initialStatus = undefined
     sdk.statuses = ['RESULTS', 'ONGOING', 'ONGOING']
     await renderFlow()
@@ -1071,11 +1071,15 @@ describe('VoterFlowProvider, an open set shown together (voterLayout together)',
     expect(probe.current?.screen).toEqual({ kind: 'roomSet', set: [1, 2], paused: false })
     act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
     act(() => sdk.watch?.({ '2': '1' }, { name: '2' }))
+    sdk.vote.mockImplementationOnce(async () => {
+      sdk.voteStatus = { q2: 'confirmed', q3: 'confirmed' }
+      return 'vote-2'
+    })
     await act(async () => {
       await probe.current?.castQuestion(1)
     })
     expect(sdk.vote.mock.calls[0][0]).toEqual({ '1': '0', '2': '1' })
-    expect(probe.current?.screen).toEqual({ kind: 'receipt' })
+    await waitFor(() => expect(probe.current?.screen).toEqual({ kind: 'voted' }))
   })
 
   it('a vote that did not start paused, with every question open, runs in the room too', async () => {
@@ -1107,7 +1111,7 @@ describe('VoterFlowProvider, an open set shown together (voterLayout together)',
     expect(probe.current?.state.answers['0']).toBe('1')
   })
 
-  it('a vote that did not start paused: a cast that leaves a votable question uncast does not end on the receipt', async () => {
+  it('a vote that did not start paused: a cast that leaves a votable question uncast does not end on the voted view', async () => {
     sdk.initialStatus = undefined
     sdk.statuses = ['ONGOING', 'ONGOING', 'PAUSED']
     sdk.checkVoted = []
@@ -1119,10 +1123,10 @@ describe('VoterFlowProvider, an open set shown together (voterLayout together)',
       await probe.current?.castQuestion(0)
     })
     expect(sdk.vote.mock.calls[0][0]).toEqual({ '0': '0', '1': '1' })
-    expect(probe.current?.screen.kind).not.toBe('receipt')
+    expect(probe.current?.screen.kind).not.toBe('voted')
   })
 
-  it('a vote that did not start paused: a cast the SDK refuses does not end on the receipt', async () => {
+  it('a vote that did not start paused: a cast the SDK refuses does not end on the voted view', async () => {
     sdk.initialStatus = undefined
     sdk.statuses = ['ONGOING', 'ONGOING', 'ONGOING']
     sdk.checkVoted = []
@@ -1135,21 +1139,25 @@ describe('VoterFlowProvider, an open set shown together (voterLayout together)',
       await probe.current?.castQuestion(0)
     })
     expect(sdk.vote).toHaveBeenCalledTimes(1)
-    expect(probe.current?.screen.kind).not.toBe('receipt')
+    expect(probe.current?.screen.kind).not.toBe('voted')
   })
 
-  it('a vote that started paused, shown together, never ends on the receipt once everything is cast', async () => {
+  it('a vote that started paused, shown together, ends on the voted view once everything is cast (spec D2)', async () => {
     sdk.initialStatus = 'PAUSED'
     sdk.voterLayout = 'together'
     sdk.statuses = ['ONGOING', 'ONGOING', 'ONGOING']
     sdk.checkVoted = []
     await renderFlow()
     for (const key of ['0', '1', '2']) act(() => sdk.watch?.({ [key]: '0' }, { name: key }))
+    sdk.vote.mockImplementationOnce(async () => {
+      sdk.voteStatus = { q1: 'confirmed', q2: 'confirmed', q3: 'confirmed' }
+      return 'vote-2'
+    })
     await act(async () => {
       await probe.current?.castQuestion(0)
     })
     expect(sdk.vote).toHaveBeenCalledTimes(1)
-    expect(probe.current?.screen.kind).not.toBe('receipt')
+    await waitFor(() => expect(probe.current?.screen).toEqual({ kind: 'voted' }))
   })
 
   it('a vote that did not start paused with one question left keeps the classic flow', async () => {
@@ -1196,12 +1204,12 @@ describe('VoterFlowProvider, an open set shown together (voterLayout together)',
     expect(probe.current?.screen.kind).not.toMatch(/^room/)
   })
 
-  it('a together vote with every question open and cast: the voted screen names the whole set', async () => {
+  it('a together vote with every question open and cast: the voted view (spec D2)', async () => {
     sdk.statuses = ['ONGOING', 'ONGOING', 'ONGOING']
     sdk.checkVoted = ['q1', 'q2', 'q3']
     await renderFlow()
     expect(probe.current?.facts.room).not.toBeNull()
-    expect(probe.current?.screen).toEqual({ kind: 'roomVoted', index: 0, record: 'recorded', set: [0, 1, 2] })
+    expect(probe.current?.screen).toEqual({ kind: 'voted' })
   })
 })
 
