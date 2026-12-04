@@ -122,7 +122,10 @@ jobs:
       - name: Digest
         id: digest
         if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
-        run: echo "digest=$(docker buildx imagetools inspect "$IMAGE:$SHA" --format '{{.Manifest.Digest}}')" >>"$GITHUB_OUTPUT"
+        # The assignment fails the step on a registry error, so deploy-dev never gets an empty digest.
+        run: |
+          digest=$(docker buildx imagetools inspect "$IMAGE:$SHA" --format '{{.Manifest.Digest}}')
+          echo "digest=$digest" >>"$GITHUB_OUTPUT"
 
   deploy-dev:
     needs: image
