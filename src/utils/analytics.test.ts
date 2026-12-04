@@ -889,7 +889,7 @@ describe('AnalyticsEvents export', () => {
     vi.resetModules()
   })
 
-  it('exports AnalyticsEvents (plural) with all event name constants', async () => {
+  it('keeps the legacy Plausible/GTM event names', async () => {
     const analytics = (await import('./analytics')) as unknown as Record<string, unknown>
     const events = analytics.AnalyticsEvents as Record<string, string>
     expect(events).toBeDefined()
