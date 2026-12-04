@@ -83,7 +83,13 @@ jobs:
           }
           if [ "$IS_TAG" = true ]; then ref=$VERSION; else ref=$SHA; fi
           found=$(digest "$IMAGE:$ref")
-          if [ -n "$found" ] && [ "$IS_TAG" = true ]; then echo "::notice::$IMAGE:$ref already published"; fi
+          if [ -n "$found" ] && [ "$IS_TAG" = true ]; then
+            # A tag deleted and re-pushed on another commit must not pass on the old commit's image.
+            docker buildx imagetools inspect "$IMAGE:$ref" --format '{{json .Image}}' \
+              | grep -q "\"org.opencontainers.image.revision\": *\"$SHA\"" \
+              || { echo "::error::$IMAGE:$ref already published for another commit"; exit 1; }
+            echo "::notice::$IMAGE:$ref already published"
+          fi
           echo "found=$([ -n "$found" ] && echo true || echo false)" >>"$GITHUB_OUTPUT"
       # A dispatched commit whose Dockerfile lacks the COMMIT_SHA arg reports `unknown` in
       # build-commit unless the deploy sets COMMIT_SHA.
