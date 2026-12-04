@@ -149,12 +149,18 @@ const jobWaitTimesOut =
   }
 
 describe('ProcessCheckout', () => {
+  const originalMatchMedia = window.matchMedia
+
   afterEach(() => {
+    window.matchMedia = originalMatchMedia
     clockSpy?.mockRestore()
     sessionStorage.clear()
   })
 
   beforeEach(() => {
+    // Reduced motion skips the success pause; the pause itself is pinned by the successMs test below.
+    window.matchMedia = (q: string) =>
+      ({ ...originalMatchMedia(q), matches: q.includes('prefers-reduced-motion: reduce') }) as MediaQueryList
     vi.clearAllMocks()
     state.wallet = { balanceCents: 0, currency: 'eur', history: [], pagination: {} }
     state.checkout = readyCheckout()
@@ -567,9 +573,13 @@ describe('ProcessCheckout', () => {
       expect(api.publish).toHaveBeenCalledTimes(1)
       expect(api.checkout).toHaveBeenCalledTimes(1)
       expect(screen.queryByRole('button', { name: /and publish/ })).not.toBeInTheDocument()
+      expect(await screen.findByRole('link', { name: 'Open wallet' })).toHaveAttribute(
+        'href',
+        '/admin/settings/billing'
+      )
     })
 
-    it('reads the payment on a 409 (40177): paid publishes, a completed one waits, anything else is an error', async () => {
+    it('publishes a payment that reads as paid on a 409 (40177)', async () => {
       const conflict = apiError(409, ApiErrorCode.PaymentSessionConflict)
       api.checkout.mockRejectedValue(conflict)
       api.getCheckout.mockResolvedValue({ status: 'paid', amountCents: 1000, currency: 'eur' })
@@ -642,20 +652,5 @@ describe('ProcessCheckout', () => {
     expect(screen.queryByRole('button', { name: 'Close' })).not.toBeInTheDocument()
     await userEvent.setup().keyboard('{Escape}')
     expect(onClose).not.toHaveBeenCalled()
-  })
-
-  it('offers the wallet page when a wallet publish is refused for the shortfall', async () => {
-    api.checkout.mockRejectedValue(apiError(400))
-    api.publish.mockRejectedValue(
-      apiError(402, ApiErrorCode.PaymentRequired, {
-        lines: [],
-        totalCents: 1000,
-        balanceCents: 0,
-        shortfallCents: 1000,
-      })
-    )
-    renderView()
-
-    expect(await screen.findByRole('link', { name: 'Open wallet' })).toHaveAttribute('href', '/admin/settings/billing')
   })
 })
