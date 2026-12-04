@@ -106,19 +106,20 @@ describe('Questions', () => {
       expect(within(group(VISIBILITY)).getByRole('radio', { name: /Only the open ones/ })).toBeChecked()
     })
 
-    // One text and schematic per combination; question by question with every question shown reads as one per screen for now.
+    // One text and schematic per combination; question by question with every question shown reads as one per screen
+    // for now. One per screen numbers its step by the question shown, hidden ones included (gate F5).
     it.each([
-      [true, false, false, /answer one question per screen and review/, 1],
-      [true, false, true, /answer one question per screen and review/, 1],
-      [false, false, false, /no longer see it/, 2],
-      [false, false, true, /it stays visible to voters/, 3],
-      [true, true, false, /questions you open, one per screen/, 1],
-      [true, true, true, /can browse every question, one per screen/, 1],
-      [false, true, false, /questions you open on one screen/, 2],
-      [false, true, true, /vote on the open ones/, 4],
+      [true, false, false, /answer one question per screen and review/, 1, 'Question 1 of 3'],
+      [true, false, true, /answer one question per screen and review/, 1, 'Question 1 of 3'],
+      [false, false, false, /no longer see it/, 2, null],
+      [false, false, true, /it stays visible to voters/, 3, null],
+      [true, true, false, /questions you open, one per screen/, 1, 'Question 3 of 4'],
+      [true, true, true, /can browse every question, one per screen/, 1, 'Question 3 of 4'],
+      [false, true, false, /questions you open on one screen/, 2, null],
+      [false, true, true, /vote on the open ones/, 4, null],
     ])(
       'shows what voters see (oneByOne %s, startPaused %s, showAllQuestions %s)',
-      async (oneByOne, startPaused, showAllQuestions, text, questions) => {
+      async (oneByOne, startPaused, showAllQuestions, text, questions, step) => {
         const user = userEvent.setup()
         render(<QuestionsHarness questionCount={1} />, onFlag)
         await user.click(screen.getByRole('button', { name: 'Edit' }))
@@ -138,6 +139,7 @@ describe('Questions', () => {
         expect(preview).toHaveTextContent(text)
         // The schematic's question cards, not its "Question 1 of 3" step line.
         expect(preview.textContent?.match(/Question \d(?! of)/g)).toHaveLength(questions)
+        expect(preview.textContent?.match(/Question \d of \d/)?.[0] ?? null).toBe(step)
         expect(preview).not.toHaveAttribute('aria-live')
         expect(preview.querySelector('[aria-live]')).toBeNull()
       }

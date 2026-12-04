@@ -125,8 +125,8 @@ const VoterLayoutPreview = ({ choices }: { choices: VoterLayoutChoices }) => {
           <Text textStyle='caption' color='fg.muted'>
             {t('process_create.voter_layout.preview.step', {
               defaultValue: 'Question {{current}} of {{total}}',
-              current: current + 1,
-              total: samples.length,
+              current: samples[current].number,
+              total: choices.startPaused ? 4 : 3,
             })}
           </Text>
         )}
