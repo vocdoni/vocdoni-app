@@ -178,6 +178,10 @@ export const createSaasClient = (apiUrl: string) => {
 
 export type SaasClient = ReturnType<typeof createSaasClient>
 
+/** The saas-backend the stack serves, from the same env the SSR server reads (`SAAS_URL`). */
+export const saasApiUrl = (): string =>
+  (process.env.SAAS_URL || `http://localhost:${process.env.INTEGRATION_HOST_PORT || 8080}`).replace(/\/$/, '')
+
 /**
  * Clients for the local integration stack, read from its env. Throws when either
  * Stripe key is missing or live, so call it only after the spec's skip check.
@@ -191,12 +195,8 @@ export const localStack = (): { stripe: StripeClient; saas: SaasClient } => {
     throw new Error('INTEGRATION_STRIPE_PUBLIC_KEY is not set: the app needs the test publishable key (pk_test_...)')
   }
   assertTestKey(process.env.INTEGRATION_STRIPE_PUBLIC_KEY, 'INTEGRATION_STRIPE_PUBLIC_KEY')
-  const saasUrl = (process.env.SAAS_URL || `http://localhost:${process.env.INTEGRATION_HOST_PORT || 8080}`).replace(
-    /\/$/,
-    ''
-  )
   return {
     stripe: createStripeClient(assertTestKey(key, 'INTEGRATION_STRIPE_SECRET_KEY')),
-    saas: createSaasClient(saasUrl),
+    saas: createSaasClient(saasApiUrl()),
   }
 }

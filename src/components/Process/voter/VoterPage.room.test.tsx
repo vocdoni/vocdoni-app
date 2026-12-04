@@ -4,6 +4,7 @@ import { electionQueryKeys } from '@vocdoni/react-components'
 import { QueryClient } from '@tanstack/react-query'
 import { AllProviders, createTestQueryClient } from '~src/test-utils'
 import type { ProcessBrand } from '~utils/process-brand'
+import { VOTER_CAST_ARM_MS } from './live'
 import { VoterPage } from './VoterPage'
 
 // The real SDK (providers, question form and fields): only the network is faked. The setup file stubs
@@ -251,6 +252,7 @@ describe('question by question on the real SDK (boards V4VoterWideLive)', () => 
       renderPage(server.process)
       await identify('roomQuestion')
       fireEvent.click(within(current()).getByDisplayValue('0'))
+      await act(() => vi.advanceTimersByTimeAsync(VOTER_CAST_ARM_MS))
       await waitFor(() => expect(screen.getByTestId('voter-cast')).not.toHaveAttribute('aria-disabled'))
       fireEvent.click(screen.getByTestId('voter-cast'))
       await onScreen('roomVoted')
@@ -270,6 +272,7 @@ describe('question by question on the real SDK (boards V4VoterWideLive)', () => 
       renderPage(server.process)
       await identify('roomQuestion')
       fireEvent.click(within(current()).getByDisplayValue('0'))
+      await act(() => vi.advanceTimersByTimeAsync(VOTER_CAST_ARM_MS))
       await waitFor(() => expect(screen.getByTestId('voter-cast')).not.toHaveAttribute('aria-disabled'))
       // The other device voted; this page has not heard of it (no focus, no poll).
       server.voted.add('q1')
@@ -293,6 +296,7 @@ describe('question by question on the real SDK (boards V4VoterWideLive)', () => 
         renderPage(server.process)
         await identify('roomQuestion')
         fireEvent.click(within(current()).getByDisplayValue('0'))
+        await act(() => vi.advanceTimersByTimeAsync(VOTER_CAST_ARM_MS))
         await waitFor(() => expect(screen.getByTestId('voter-cast')).not.toHaveAttribute('aria-disabled'))
         // The backend closed it; the page has not read it yet. Nothing is signed when the check says it is closed; without
         // that answer the CSP signs, refuses the batch, and the page reads the process again.
@@ -309,6 +313,7 @@ describe('question by question on the real SDK (boards V4VoterWideLive)', () => 
       renderPage(server.process)
       await identify('roomQuestion')
       fireEvent.click(within(current()).getByDisplayValue('0'))
+      await act(() => vi.advanceTimersByTimeAsync(VOTER_CAST_ARM_MS))
       await waitFor(() => expect(screen.getByTestId('voter-cast')).not.toHaveAttribute('aria-disabled'))
       // The organiser pauses the question on the server; the page has not read it yet, and the check is slow. A vote
       // keeps the paused question the frame's (a paused question reads as paused only with votes).
@@ -328,6 +333,7 @@ describe('question by question on the real SDK (boards V4VoterWideLive)', () => 
       fireEvent.click(first)
       expect(screen.getByTestId('voter-cast')).toHaveAttribute('aria-disabled', 'true')
       fireEvent.click(second)
+      await act(() => vi.advanceTimersByTimeAsync(VOTER_CAST_ARM_MS))
       await waitFor(() => expect(screen.getByTestId('voter-cast')).not.toHaveAttribute('aria-disabled'))
       fireEvent.click(screen.getByTestId('voter-cast'))
       await onScreen('roomVoted')
@@ -345,6 +351,7 @@ describe('question by question on the real SDK (boards V4VoterWideLive)', () => 
       await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Question 2'))
       fireEvent.click(within(current()).getByDisplayValue('0'))
       await onScreen('review')
+      await act(() => vi.advanceTimersByTimeAsync(VOTER_CAST_ARM_MS))
       await waitFor(() => expect(screen.getByTestId('voter-cast')).toBeEnabled(), { timeout: 4000 })
     }
 
