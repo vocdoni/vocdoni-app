@@ -326,19 +326,20 @@ describe('question by question on the real SDK (boards V4VoterWideLive)', () => 
       expect(server.batches).toEqual([])
     })
 
-    it('an open set of two is one screen: both questions, one cast of both answers', async () => {
+    // F (spec D4): the closed question this voter did not vote is on no screen.
+    it('an open set of two is one screen: both questions, one cast of both answers, the closed uncast one hidden', async () => {
       server.process = qbqProcess(['RESULTS', 'ONGOING', 'ONGOING'], [4, 0, 0], 'together')
       renderPage(server.process)
-      await identify('roomSet')
-      expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument()
+      await identify('roomAll')
+      expect(within(current()).queryByText('Question 1')).toBeNull()
       const [first, second] = within(current()).getAllByDisplayValue('0')
       fireEvent.click(first)
       expect(screen.getByTestId('voter-cast')).toHaveAttribute('aria-disabled', 'true')
       fireEvent.click(second)
       await waitFor(() => expect(screen.getByTestId('voter-cast')).not.toHaveAttribute('aria-disabled'))
       fireEvent.click(screen.getByTestId('voter-cast'))
-      await onScreen('roomVoted')
-      expect(server.batches).toEqual([['q2', 'q3']])
+      await waitFor(() => expect(server.batches).toEqual([['q2', 'q3']]), { timeout: 4000 })
+      expect(current()).toHaveAttribute('data-screen', 'roomAll')
     })
   })
 

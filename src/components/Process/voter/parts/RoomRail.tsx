@@ -6,6 +6,7 @@ import { StepProgress } from '~components/ui/StepProgress'
 import { StepRail, type StepRailItem } from '~components/ui/StepRail'
 import { useVoterFlow } from '../flow-context'
 import { formatQuestionNumbers, textOf } from '../format'
+import { isRoomVisible } from '../voter-flow'
 import { roomProgress, roomRail, type RoomNote, type RoomProgress, type RoomRailExpanded } from '../room'
 
 // Literal keys, so the extractor sees every one.
@@ -48,7 +49,7 @@ export const noteText = (t: TFunction, note: RoomNote): string => {
 export const RoomRail = () => {
   const { t } = useTranslation()
   const { election, facts, state, screen, readQuestion } = useVoterFlow()
-  // Rows are links where the voter browses one question at a time: every question shown, or the voted view.
+  // Rows are links where the voter browses one question at a time, to a visible question only (spec D4).
   const links = screen.kind === 'voted' ? screen.index !== undefined : !!facts.browsable
   const [expanded, setExpanded] = useState<RoomRailExpanded>({ closed: false, more: false })
   if (!facts.room) return null
@@ -92,7 +93,10 @@ export const RoomRail = () => {
       title: textOf(question.title as Parameters<typeof textOf>[0]),
       state: entry.state,
       detail: noteText(t, entry.note),
-      onSelect: links ? () => readQuestion(entry.index) : undefined,
+      onSelect:
+        links && isRoomVisible(facts.room.questions[entry.index], facts.showAll)
+          ? () => readQuestion(entry.index)
+          : undefined,
     }
   })
   return <StepRail items={items} />

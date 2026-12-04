@@ -143,10 +143,24 @@ describe('RoomStepProgress', () => {
     const flow = testFlow({
       screen: { kind: 'roomQuestion', index: 1, paused: false },
       election: testElection({ initialStatus: 'PAUSED', questions: questions(3) }),
-      facts: testFacts({ room: testRoom([['closed', 'recorded'], 'open', 'toOpen']), browsable: true }),
+      facts: testFacts({ room: testRoom([['closed', 'recorded'], 'open', 'toOpen']), browsable: true, showAll: true }),
     })
     renderWithFlow(<RoomRail />, flow)
     fireEvent.click(screen.getByRole('button', { name: /Question 3/ }))
     expect(flow.readQuestion).toHaveBeenCalledWith(2)
+  })
+
+  // R2-AC5: with s off the rail still lists an uncast question that is not open, as text, not as a link.
+  it('links only the visible questions when the vote shows the open ones (spec D4)', () => {
+    const flow = testFlow({
+      screen: { kind: 'roomQuestion', index: 1, paused: false },
+      election: testElection({ initialStatus: 'PAUSED', questions: questions(3) }),
+      facts: testFacts({ room: testRoom([['closed', 'recorded'], 'open', 'toOpen']), browsable: true }),
+    })
+    renderWithFlow(<RoomRail />, flow)
+    expect(screen.getByRole('button', { name: /Question 1/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Question 2/ })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Question 3/ })).toBeNull()
+    expect(screen.getByText('Question 3')).toBeInTheDocument()
   })
 })

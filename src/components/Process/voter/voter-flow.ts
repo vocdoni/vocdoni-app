@@ -99,10 +99,15 @@ export type VoterFacts = {
   openSetTogether?: boolean
   /** A together vote that did not start paused: the classic welcome comes before its room, the classic end after. */
   togetherClassic?: boolean
-  /** A paused together vote of two or more questions whose voters see every question: one frame, `roomAll`. */
+  /**
+   * A together vote of two or more questions, paused or with a question not open now: one frame lists the visible
+   * questions (`roomAll`, spec D4).
+   */
   allQuestions?: boolean
-  /** A paused vote, one question per screen, whose voters see every question: they browse to any one (`roomRead`). */
+  /** One question per screen, paused or with a question not open now: the voter browses the visible ones (`roomRead`). */
   browsable?: boolean
+  /** The voter sees every question they may vote (`voterQuestions: 'all'`); off, only the visible ones (spec D4). */
+  showAll?: boolean
   /** The scheduled end has passed by the clock, or the end-instant timer fired. */
   endedBySchedule: boolean
   /** The vote was created question by question (started paused): its results wait for each question to close (R11). */
@@ -547,8 +552,9 @@ const votedScreen = (facts: VoterFacts, local: VoterLocalState): VoterScreen => 
   // No room, no rail and no Previous/Next (a classic vote paused as a whole): every question on the one screen.
   if (facts.openSetTogether || !facts.room) return { kind: 'voted' }
   const questions = facts.room.questions
-  const reading = questions.findIndex((question) => question.id === local.reading && isRoomEligible(question))
-  return { kind: 'voted', index: reading !== -1 ? reading : Math.max(questions.findIndex(isRoomEligible), 0) }
+  const visible = (question: RoomQuestion) => isRoomVisible(question, facts.showAll)
+  const reading = questions.findIndex((question) => question.id === local.reading && visible(question))
+  return { kind: 'voted', index: reading !== -1 ? reading : Math.max(questions.findIndex(visible), 0) }
 }
 
 /** The question that closed last: the latest end time, else the agenda's order. -1 when none has closed. */
@@ -566,6 +572,15 @@ export const lastClosedIndex = (questions: readonly RoomQuestion[]): number => {
 
 /** The voter may vote this question: the check does not leave them out of it (`canVote`). */
 export const isRoomEligible = (question: Pick<RoomQuestion, 'eligible'>): boolean => question.eligible !== false
+
+const SEEN_CASTS: ReadonlySet<RoomCast> = new Set<RoomCast>(['recorded', 'authorised', 'lost', 'unknown', 'late'])
+
+/**
+ * The question shows to this voter (spec D4): they may vote it, and they see every question, or it is open now, or
+ * they cast it, whatever came of the cast.
+ */
+export const isRoomVisible = (question: Pick<RoomQuestion, 'eligible' | 'state' | 'cast'>, showAll = false): boolean =>
+  isRoomEligible(question) && (showAll || question.state === 'open' || SEEN_CASTS.has(question.cast))
 
 /**
  * Whether a pending cast was refused after its question ended, so the close is why it did not count. `castFailedAt` is
@@ -700,12 +715,16 @@ const deriveRoomScreen = (
     return questions.some(isRoomCast) ? { kind: 'alreadyVoted' } : { kind: 'closed' }
   }
   if (local.viewResults) return results
-  if (facts.allQuestions) return { kind: 'roomAll' }
+  // A vote that did not start paused keeps its welcome while something is open to answer (R19).
+  if (facts.togetherClassic && local.step.name === 'welcome' && roomGroup(questions).length) return { kind: 'welcome' }
+  // With nothing visible (nothing open, nothing cast), the frames below say why.
+  if (facts.allQuestions && questions.some((question) => isRoomVisible(question, facts.showAll))) {
+    return { kind: 'roomAll' }
+  }
   if (facts.browsable && local.reading) {
     const reading = questions.findIndex((question) => question.id === local.reading)
-    if (reading !== -1 && isRoomEligible(questions[reading])) return { kind: 'roomRead', index: reading }
+    if (reading !== -1 && isRoomVisible(questions[reading], facts.showAll)) return { kind: 'roomRead', index: reading }
   }
-  if (facts.togetherClassic && local.step.name === 'welcome' && roomGroup(questions).length) return { kind: 'welcome' }
 
   const open = shownOpenIndex(questions, facts.answered)
   if (open !== -1) {

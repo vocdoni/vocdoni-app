@@ -42,6 +42,7 @@ import {
   isAnswered,
   isRoomCast,
   isRoomEligible,
+  isRoomVisible,
   lateCastOf,
   nothingLeftToCast,
   ON_CHAIN_NOTICE,
@@ -308,10 +309,15 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
   const allCast = !!roomFacts && nothingLeftToCast(roomFacts.questions)
   const room =
     roomFacts && (roomNeeded(roomFacts.questions) || togetherSet || allCast) && !classicPause ? roomFacts : null
-  // A paused vote whose voters see every question: one frame for all of it (`roomAll`) when together, else browsing.
-  const showAll = !!election && isQuestionByQuestion(election) && showsAllQuestions(election)
-  const allQuestions = togetherSet && showAll
-  const browsable = !together && showAll
+  // A vote that did not start paused acts as its paused counterpart once a question is not open (spec §Combinations):
+  // together, one frame lists the visible questions (`roomAll`); one per screen, the voter browses them.
+  const showAll = !!election && showsAllQuestions(election)
+  // Not `roomNeeded`: a question this voter may not vote keeps the room, but no question is closed to them.
+  const notAllOpen =
+    !!roomFacts && roomFacts.questions.some((question) => question.state !== 'open' && question.state !== 'canceled')
+  const pausedLike = !!election && (isQuestionByQuestion(election) || notAllOpen)
+  const allQuestions = togetherSet && pausedLike
+  const browsable = !together && pausedLike
 
   // The open set's key: a parked frame belongs to the set it was left on, so a changed set forgets it.
   const openKey = room ? roomGroupKey(room.questions) || null : null
@@ -343,6 +349,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     togetherClassic,
     allQuestions,
     browsable,
+    showAll,
     byQuestion: !!election && isQuestionByQuestion(election),
     // `hydrating ||`: the first client render repeats the server's HTML, which read the server's own clock.
     endedBySchedule: (hydrating || clockTrusted) && (endPassed || (!!election && hasEndedBySchedule(election, now))),
@@ -651,7 +658,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
   const readQuestion = (index: number) => {
     const roomQuestions = latestRoom.current?.questions ?? []
     const question = roomQuestions[index]
-    if (!(browsable || allCast) || !question || !isRoomEligible(question)) return
+    if (!(browsable || allCast) || !question || !isRoomVisible(question, showAll)) return
     if (!roomGroup(roomQuestions).includes(index)) return dispatch({ type: 'read', questionId: question.id })
     dispatch({ type: 'read', questionId: null })
     groupIdsOf(index).forEach((questionId) => dispatch({ type: 'resume', questionId }))

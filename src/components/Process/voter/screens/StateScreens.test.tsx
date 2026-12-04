@@ -335,7 +335,7 @@ describe('state screens', () => {
     renderWithFlow(
       <AlreadyVotedScreen />,
       testFlow({
-        facts: testFacts({ status: 'ENDED', room: testRoom([['closed', 'recorded'], 'closed']) }),
+        facts: testFacts({ status: 'ENDED', showAll: true, room: testRoom([['closed', 'recorded'], 'closed']) }),
         chain: ['recorded', 'missing'],
         statuses: ['confirmed', 'missing'],
         voteIds: { q1: 'a3f1000000000000009c2e' },

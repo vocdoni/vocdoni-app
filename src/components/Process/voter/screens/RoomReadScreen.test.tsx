@@ -22,7 +22,7 @@ const flowWith = (room: ReturnType<typeof testRoom>, over: Parameters<typeof tes
   testFlow({
     screen: { kind: 'roomRead', index: 2 },
     election: threeQuestions,
-    facts: testFacts({ room, browsable: true, questionCount: 3 }),
+    facts: testFacts({ room, browsable: true, showAll: true, questionCount: 3 }),
     ...over,
   })
 
