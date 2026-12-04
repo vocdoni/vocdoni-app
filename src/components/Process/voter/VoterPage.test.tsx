@@ -392,6 +392,7 @@ describe('voter page transitions (AC4)', () => {
     fireEvent.click(screen.getByTestId('voter-continue'))
     expect(current()).toHaveAttribute('data-screen', 'review')
     await act(() => vi.advanceTimersByTimeAsync(100))
+    expect(screen.getByTestId('voter-cast')).toBeDisabled()
     fireEvent.click(screen.getByTestId('voter-cast'))
     await act(() => vi.advanceTimersByTimeAsync(100))
     expect(current()).toHaveAttribute('data-screen', 'review')
