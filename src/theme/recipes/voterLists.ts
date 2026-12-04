@@ -118,7 +118,7 @@ export const ReviewRow = defineSlotRecipe({
 // següent"): a 12px label, then rows under a rule, 11px above and below, each a 14px mono number 14px before the
 // title, with an optional quiet note under it; a rule closes the list.
 export const AgendaList = defineSlotRecipe({
-  slots: ['root', 'label', 'list', 'item', 'number', 'body', 'note'],
+  slots: ['root', 'label', 'list', 'item', 'number', 'tick', 'body', 'note'],
   base: {
     root: { display: 'flex', flexDirection: 'column', gap: '2' },
     label: { textStyle: 'caption', color: 'fg.subtle' },
@@ -133,6 +133,7 @@ export const AgendaList = defineSlotRecipe({
       textStyle: 'ballot-body',
     },
     number: { flexShrink: 0, w: '3.5', textStyle: 'ballot-code', color: 'fg.subtle' },
+    tick: { boxSize: '3.5', color: 'fg' },
     body: { display: 'flex', flexDirection: 'column', minW: '0' },
     note: { textStyle: 'body', color: 'fg.subtle' },
   },

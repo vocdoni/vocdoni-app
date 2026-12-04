@@ -21,13 +21,13 @@ const election = testElection({
   })),
 })
 const room = testRoom(['closed', 'closed', 'toOpen'])
-const view = (screenValue: VoterScreen) => (
+const view = (screenValue: VoterScreen, browsable = false) => (
   <VoterFlowContext.Provider
     value={testFlow({
       screen: screenValue,
       moved: true,
       election,
-      facts: testFacts({ room }),
+      facts: testFacts({ room, browsable, showAll: browsable }),
     })}
   >
     <VoterView />
@@ -43,6 +43,10 @@ describe('VoterView, question by question', () => {
     [
       { kind: 'roomVoted', index: 0, record: 'recorded' },
       { kind: 'roomVoted', index: 1, record: 'recorded' },
+    ],
+    [
+      { kind: 'voted', index: 0 },
+      { kind: 'voted', index: 1 },
     ],
   ])('moves the focus to the new heading when %o turns to another question (gate-3 F9)', (from, to) => {
     const { rerender } = render(view(from))
@@ -73,5 +77,16 @@ describe('VoterView, question by question', () => {
 
   it('the open set carries no legal notice, like the question it replaces', () => {
     expect(showsLegalNotice('roomSet')).toBe(false)
+  })
+  it.each<VoterScreen>([
+    { kind: 'question', index: 0, paused: false, set: true },
+    { kind: 'review', paused: false, set: true, index: 1 },
+    { kind: 'paused' },
+  ])('offers the next question on %o when the vote shows every question (F9)', (screenValue) => {
+    const { unmount } = render(view(screenValue, true))
+    expect(screen.getByRole('button', { name: 'voter.room.read_next' })).toBeInTheDocument()
+    unmount()
+    render(view(screenValue))
+    expect(screen.queryByRole('button', { name: 'voter.room.read_next' })).not.toBeInTheDocument()
   })
 })

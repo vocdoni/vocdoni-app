@@ -1382,10 +1382,6 @@
       "scroll_to_load": "Role para carregar mais..."
     },
     "new_option": "Adicionar uma nova opção",
-    "one_by_one": {
-      "hint": "Quando você abre várias perguntas de uma vez, os eleitores respondem uma por tela. Desative para mostrar todas em uma só tela.",
-      "label": "Pergunta a pergunta"
-    },
     "option": {
       "description_placeholder": "Descrição (opcional)",
       "placeholder": "Opção {{number}}",
@@ -1409,10 +1405,70 @@
     },
     "settings": "Configurações",
     "start_datetime": "Data e hora de início",
-    "start_paused": {
-      "hint": "As perguntas começam pausadas. Você as abre na página da votação, uma a uma, em grupos ou todas de uma vez.",
-      "label": "Abrir você mesmo as perguntas",
-      "locked": "Este rascunho já começa pausado. Aqui você não pode mudar isso."
+    "voter_layout": {
+      "description": "Escolha quando cada pergunta abre e como os eleitores as percorrem.",
+      "edit": "Alterar",
+      "layout": {
+        "label": "Como as perguntas são mostradas?",
+        "one_by_one": "Uma por tela",
+        "one_by_one_help": "Os eleitores respondem a uma pergunta por vez e revisam as respostas antes de votar. Ideal para muitas perguntas ou perguntas longas.",
+        "together": "Todas em uma tela",
+        "together_help": "Os eleitores veem todas as perguntas juntas e votam em todas de uma vez. Ideal para poucas perguntas curtas."
+      },
+      "locked": "Este rascunho já tem essas configurações. Você não pode alterá-las aqui.",
+      "no": "Não",
+      "opening": {
+        "label": "Quem abre as perguntas?",
+        "paused": "Eu abro",
+        "paused_help": "As perguntas começam pausadas. Você abre e fecha as perguntas na página da votação, uma a uma ou em grupos. Ideal para uma reunião ao vivo.",
+        "start": "Automaticamente",
+        "start_help": "Todas as perguntas são abertas no início e fechadas quando a votação termina. Ideal para votações que duram vários dias."
+      },
+      "preview": {
+        "by_question": "Os eleitores veem as perguntas que você abre, uma por tela, e votam em cada uma enquanto está aberta. As perguntas em que votaram continuam disponíveis para revisar. As perguntas pausadas e fechadas ficam ocultas.",
+        "by_question_all": "Os eleitores podem percorrer todas as perguntas, uma por tela, e votar em cada uma enquanto está aberta. As perguntas pausadas e fechadas mostram o seu status.",
+        "by_question_together": "Os eleitores veem as perguntas que você abre em uma tela e votam nelas juntas. As perguntas em que votaram continuam visíveis. As perguntas pausadas e fechadas ficam ocultas.",
+        "by_question_together_all": "Os eleitores veem todas as perguntas em uma tela e votam nas abertas. As perguntas pausadas e fechadas mostram o seu status.",
+        "closed": "Fechada",
+        "example": "Um exemplo com perguntas fictícias",
+        "hidden": "Oculta para os eleitores",
+        "hide": "Ocultar a prévia",
+        "one_by_one": "Os eleitores respondem a uma pergunta por tela e revisam as respostas antes de votar. Votam em todas as perguntas de uma vez. Depois veem cada pergunta com o voto e o comprovante.",
+        "open": "Aberta agora",
+        "question": "Pergunta {{number}}",
+        "show": "Mostrar a prévia",
+        "step": "Pergunta {{current}} de {{total}}",
+        "title": "O que os eleitores veem",
+        "together": "Os eleitores veem todas as perguntas em uma tela e votam em todas de uma vez. Se você fechar uma pergunta antes da hora, os eleitores que não votaram nela deixam de vê-la.",
+        "together_all": "Os eleitores veem todas as perguntas em uma tela e votam em todas de uma vez. Se você fechar uma pergunta antes da hora, ela continua visível para os eleitores, sem que possam votar nela.",
+        "voted": "Votada",
+        "waiting": "Ainda não foi aberta"
+      },
+      "save": "Salvar",
+      "summary": {
+        "closed_early": "Uma pergunta fechada antes da hora",
+        "layout": {
+          "label": "Como são mostradas"
+        },
+        "not_open": "Uma pergunta que não está aberta",
+        "opening": {
+          "label": "Abertura das perguntas",
+          "paused": "Quando eu abro",
+          "start": "Quando a votação começa"
+        },
+        "visible": "Visível para os eleitores"
+      },
+      "title": "Como os eleitores veem as perguntas",
+      "usual": "Esta é a configuração padrão. Você pode alterá-la até publicar.",
+      "visibility": {
+        "all_help": "Os eleitores também veem as perguntas pausadas, ainda não abertas ou fechadas, sem poder votar nelas.",
+        "closed_hide_help": "Os eleitores que não votaram nela deixam de vê-la.",
+        "closed_keep_help": "Eles a veem como fechada, sem poder votar nela.",
+        "closed_label": "Se uma pergunta fechar, os eleitores ainda a veem?",
+        "label": "Os eleitores veem as perguntas que não estão abertas?",
+        "open_help": "Os eleitores veem as perguntas que podem responder agora e aquelas em que já votaram."
+      },
+      "yes": "Sim"
     },
     "voter_results": {
       "help_all": "Quem vota pode ver os resultados na página de votação. Os resultados ocultos até o fim aparecem quando a votação terminar.",
@@ -2089,12 +2145,15 @@
       "note_weighted": "Seu voto vale {{weight}}. Depois de enviado, não pode ser alterado.",
       "open_label": "Pergunta {{number}}, aberta agora",
       "open_label_set": "Perguntas abertas agora",
+      "open_now": "Perguntas abertas agora: {{numbers}}",
       "open_title": "Há uma pergunta aberta",
       "open_title_set": "Há perguntas abertas",
       "paused_label": "Pergunta {{number}}, pausada",
       "paused_title_set": "Estas perguntas estão pausadas",
       "preparing": "A próxima pergunta está sendo preparada. Ela vai aparecer aqui sozinha quando abrir.",
       "questions": "As perguntas",
+      "read_next": "Próxima pergunta",
+      "read_prev": "Pergunta anterior",
       "result_title": "Resultado",
       "show_them": "Mostrar",
       "skip": "Não votar nesta pergunta",
@@ -2116,11 +2175,13 @@
         "open_skipped": "Aberta. Você não votou nela.",
         "open_voted": "Você votou. Aguardando o fechamento.",
         "paused": "Pausada",
+        "voted": "Votada",
         "waiting": "Ainda não foi aberta"
       },
       "unconfirmed_help": "Houve um erro de conexão ao enviá-lo. Ele pode ter sido registrado.",
       "unconfirmed_title": "Não conseguimos confirmar seu voto",
       "vote_now": "Vote agora",
+      "vote_open_questions": "Vote nas perguntas abertas",
       "vote_question": "Vote na pergunta {{number}}",
       "vote_question_set": "Vote nestas perguntas",
       "voted_elsewhere": "Você já tinha votado nesta pergunta de outro dispositivo.",
@@ -2130,7 +2191,8 @@
       "voted_elsewhere_some_other": "Você já tinha votado nas perguntas {{numbers}} de outro dispositivo.",
       "voted_title": "Voto registrado na pergunta {{number}}",
       "voted_title_set": "Votos registrados nestas perguntas",
-      "will_vote": "Você vai votar: <answer>{{answer}}</answer>"
+      "will_vote": "Você vai votar: <answer>{{answer}}</answer>",
+      "you_voted": "Você votou: <answer>{{answer}}</answer>"
     },
     "sending": {
       "authorizing": "Autorizando o voto",
@@ -2177,6 +2239,7 @@
       "title": "Você já votou"
     },
     "welcome": {
+      "continue": "Continuar votando",
       "lead": "Estas são as perguntas desta votação.",
       "start": "Começar a votar"
     }
@@ -2323,9 +2386,13 @@
         "title": "A cédula não pode mais ser alterada"
       },
       "mode": {
-        "all": "Todas de uma vez, em uma única cédula",
+        "all": "Todas de uma vez, uma pergunta por tela",
+        "all_together": "Todas de uma vez, em uma única tela",
+        "all_together_all": "Todas de uma vez, em uma única tela, com as perguntas fechadas visíveis",
         "by_question": "Pergunta a pergunta, à medida que são abertas",
-        "by_question_together": "À medida que são abertas, todas juntas em uma única tela"
+        "by_question_all": "Pergunta a pergunta, com todas as perguntas visíveis",
+        "by_question_together": "À medida que são abertas, todas juntas em uma única tela",
+        "by_question_together_all": "À medida que são abertas, em uma única tela com todas as perguntas visíveis"
       },
       "options_label": "Opções da pergunta {{number}}",
       "points_one": "{{count, number}} ponto",

@@ -76,16 +76,17 @@ export const RoomCastError = ({ failed }: { failed: boolean }) => {
   )
 }
 
-/** What the ballot will send, named in its answer. Nothing when no answer is shown. */
-export const WillVoteHint = ({ answer }: { answer: string }) => {
+/** What the ballot will send, or (`sent`) what this session sent, named in its answer. Nothing when none is shown. */
+export const WillVoteHint = ({ answer, sent = false }: { answer: string; sent?: boolean }) => {
   if (!answer) return null
+  const components = { answer: <Text as='strong' color='fg' fontWeight='semibold' /> }
   return (
     <ScreenHint>
-      <Trans
-        i18nKey='voter.room.will_vote'
-        values={{ answer }}
-        components={{ answer: <Text as='strong' color='fg' fontWeight='semibold' /> }}
-      />
+      {sent ? (
+        <Trans i18nKey='voter.room.you_voted' values={{ answer }} components={components} />
+      ) : (
+        <Trans i18nKey='voter.room.will_vote' values={{ answer }} components={components} />
+      )}
     </ScreenHint>
   )
 }

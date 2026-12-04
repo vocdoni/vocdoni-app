@@ -48,6 +48,8 @@ test.describe('question-by-question voting', () => {
       title: `E2E question by question ${seed}`,
       questions: QUESTIONS,
       startPaused: true,
+      // Row 3 of the voter layouts: only the open question, one per screen.
+      showAllQuestions: false,
       voterResults: true,
       // Credentials only: the journey does not wait on email.
       twoFactor: false,

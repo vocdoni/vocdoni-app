@@ -743,8 +743,13 @@ export const V_QBQ_ANON_SIGNED = '650000000000000000001018'
 // (3e) or did not (3d).
 export const V_QBQ_RESULTS = '65000000000000000000101a'
 export const V_QBQ_RESULTS_MISSED = '65000000000000000000101b'
-// Together (`metadata.voterLayout`): the open set of two questions shows on one screen, cast at once (`roomSet`).
+// Together (`metadata.voterLayout`), only the open questions shown: the two open ones on one screen (`roomAll`).
 export const V_QBQ_TOGETHER = '65000000000000000000101c'
+// Together, every question shown (`metadata.voterQuestions: 'all'`): one voted, one open, the rest muted (spec D6).
+export const V_QBQ_ALL = '65000000000000000000101d'
+// Nothing left to cast while the vote runs (spec D2): the voted view, one per screen and together.
+export const V_QBQ_DONE = '65000000000000000000101e'
+export const V_QBQ_DONE_TOGETHER = '65000000000000000000101f'
 
 // Twenty questions for board 1b: the four of the board's open part (13 to 16) in place.
 const QBQ_TWENTY = Array.from({ length: 20 }, (_x, i) => {
@@ -787,10 +792,14 @@ const QBQ_VOTED = {
   [V_QBQ_ENDED]: [1, 2],
   [V_QBQ_RESULTS]: [1, 2, 3],
   [V_QBQ_RESULTS_MISSED]: [1, 2],
+  [V_QBQ_ALL]: [1],
+  [V_QBQ_DONE]: [1, 2, 3],
+  [V_QBQ_DONE_TOGETHER]: [1, 2, 3],
 }
 const SHOWS_RESULT = { metadata: { voterResults: 'perQuestion' } }
 // The creator's layout choice, on every question (`voterLayoutChoice` reads the first one that carries it).
 const TOGETHER = { metadata: { voterLayout: 'together' } }
+const TOGETHER_ALL = { metadata: { voterLayout: 'together', voterQuestions: 'all' } }
 const CLOSED_1 = ['RESULTS', closedAt('09:41:00')]
 const CLOSED_2 = ['RESULTS', closedAt('09:53:00')]
 PROCESSES.push(
@@ -821,6 +830,18 @@ PROCESSES.push(
     ['ONGOING', TOGETHER],
     ['ONGOING', TOGETHER],
     ['PAUSED', TOGETHER],
+  ]),
+  voterQbq(V_QBQ_ALL, [
+    [CLOSED_1[0], { ...CLOSED_1[1], ...TOGETHER_ALL }],
+    [CLOSED_2[0], { ...CLOSED_2[1], ...TOGETHER_ALL }],
+    ['ONGOING', TOGETHER_ALL],
+    ['PAUSED', TOGETHER_ALL],
+  ]),
+  voterQbq(V_QBQ_DONE, [CLOSED_1, CLOSED_2, 'ONGOING']),
+  voterQbq(V_QBQ_DONE_TOGETHER, [
+    [CLOSED_1[0], { ...CLOSED_1[1], ...TOGETHER }],
+    [CLOSED_2[0], { ...CLOSED_2[1], ...TOGETHER }],
+    ['ONGOING', TOGETHER],
   ]),
   // Question 3 just closed with a public tally and the result switch on every question.
   ...[V_QBQ_RESULTS, V_QBQ_RESULTS_MISSED].map((id) =>

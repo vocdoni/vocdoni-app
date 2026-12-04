@@ -59,6 +59,10 @@ export type VoterFlow = {
   form: readonly number[] | null
   /** Question by question: "Emet el vot" casts the open set the question belongs to, all its answers in one call (SDK #118). */
   castQuestion: (index: number) => Promise<void>
+  /** Every question on one screen: casts the open questions this voter may vote, exactly those, read when pressed. */
+  castGroup: () => Promise<void>
+  /** Browsing every question: goes to a question, its ballot when it is open and still to vote, else read-only. */
+  readQuestion: (index: number) => void
   /** Leaves "Comprova el teu vot" for the closed screen again. */
   leaveReceipt: () => void
 }

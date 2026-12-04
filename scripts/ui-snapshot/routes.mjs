@@ -28,8 +28,11 @@ import {
   V_CHECKING,
   V_LIVE,
   V_NOT_IN,
+  V_QBQ_ALL,
   V_QBQ_ANON_SIGNED,
   V_QBQ_BETWEEN,
+  V_QBQ_DONE,
+  V_QBQ_DONE_TOGETHER,
   V_QBQ_ENDED,
   V_QBQ_HELD,
   V_QBQ_LIVE,
@@ -118,10 +121,10 @@ const QBQ_ARMED = [['wait', onScreen('roomQuestion', '[data-testid="voter-cast"]
 const QBQ_BACK = [['css', onScreen('roomQuestion', '[data-scope="action-bar"] button:not([data-testid])')]]
 const QBQ_SKIP = [['button', /^(Do not vote on this question|No votar aquesta pregunta)$/]]
 const SHOW_THEM = [['button', /^(Show them|Mostra-les)$/]]
-// Together (`roomSet`): both open questions answered, the first and the second card of the same choice (`>> nth=`).
-const SET_CHOICE = onScreen('roomSet', 'label[data-choice-card]:has(input[value="0"])')
+// Together, only the open questions (`roomAll`): both answered, the first and the second card of the same choice.
+const SET_CHOICE = onScreen('roomAll', 'label[data-choice-card]:has(input[value="0"])')
 const SET_CHOOSE = [[['css', `${SET_CHOICE} >> nth=0`]], [['css', `${SET_CHOICE} >> nth=1`]]]
-const SET_ARMED = [['wait', onScreen('roomSet', '[data-testid="voter-cast"]:not([aria-disabled])')]]
+const SET_ARMED = [['wait', onScreen('roomAll', '[data-testid="voter-cast"]:not([aria-disabled])')]]
 const VERIFY_RECEIPT = [['css', '[data-testid="voter-verify-receipt"]']]
 const SHORT_CODE = [['fill', 'input[name="code"]', 'a3f1\u20269c2e']]
 const voter = (slug, id, states) => ({ slug, path: `/processes/${id}`, auth: false, ...(states && { states }) })
@@ -199,6 +202,8 @@ export const ROUTES = [
         open: [[['button', /^(Configure|Edit) Voter Authentication$/i]]],
         viewports: DESKTOP,
       },
+      // "How voters answer": its dialog, with the preview on the right (folded behind "Show preview" on a phone).
+      { slug: 'voter-layout-dialog', open: [[['css', '[data-testid="voter-layout-edit"]']]] },
       // The publish dialog over the valid draft; the mock's balance covers the price, so no card step.
       // No state presses a publish button: the wallet step is captured without pressing its pay button.
       { slug: 'publish-summary', open: [[['button', /^Publish$/]]] },
@@ -249,7 +254,7 @@ export const ROUTES = [
     { slug: 'question-multiple', open: MULTIPLE },
     { slug: 'question-ranked', open: RANKED },
     { slug: 'review', open: REVIEW },
-    { slug: 'receipt', open: CAST },
+    { slug: 'voted', open: CAST },
     // The organisation pauses the vote while the voter answers question 2: the next read says so.
     {
       slug: 'paused-mid-ballot',
@@ -322,15 +327,20 @@ export const ROUTES = [
     { slug: 'set', open: IDENTIFY },
     { slug: 'answered', open: [...IDENTIFY, ...SET_CHOOSE, SET_ARMED] },
   ]),
+  // Every question on one screen: the voted one tagged, the closed and paused ones muted (spec D6).
+  voter('voter-qbq-all', V_QBQ_ALL, [{ slug: 'all', open: IDENTIFY }]),
+  // Nothing left to cast while the vote runs (spec D2): the voted view, one question per screen and together.
+  voter('voter-qbq-done', V_QBQ_DONE, [{ slug: 'voted', open: IDENTIFY }]),
+  voter('voter-qbq-done-together', V_QBQ_DONE_TOGETHER, [{ slug: 'voted', open: IDENTIFY }]),
   voter('voter-qbq-upcoming', V_QBQ_UPCOMING),
   // The result switch (R5): the question that just closed shows its tally, to a voter who voted it (3e) and to one who
   // did not (3d).
   voter('voter-qbq-results', V_QBQ_RESULTS, [{ slug: 'closed-voted', open: IDENTIFY }]),
   voter('voter-qbq-results-missed', V_QBQ_RESULTS_MISSED, [{ slug: 'missed-result', open: IDENTIFY }]),
   voter('voter-qbq-anon-signed', V_QBQ_ANON_SIGNED, [{ slug: 'authorised', open: IDENTIFY }]),
-  // Anonymous censuses (boards V4VoterWideMore 12 to 14b): the receipt that must be kept (copy and download), a vote
+  // Anonymous censuses (boards V4VoterWideMore 12 to 14b): the voted view whose codes must be kept (copy and download), a vote
   // signed from another device (no codes to show), and the verify page from the closed screen and from that vote.
-  voter('voter-anon-cast', V_ANON, [{ slug: 'receipt', open: CAST }]),
+  voter('voter-anon-cast', V_ANON, [{ slug: 'voted', open: CAST }]),
   voter('voter-anon-signed', V_ANON_SIGNED, [
     { slug: 'authorised', open: IDENTIFY },
     { slug: 'verify', open: [...IDENTIFY, VERIFY_RECEIPT] },

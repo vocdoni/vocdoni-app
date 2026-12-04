@@ -51,6 +51,10 @@ export type VoterScreen =
   | { kind: 'roomOpen'; index: number }
   // An open set of two or more questions the vote shows together: all its questions on one screen, cast once.
   | { kind: 'roomSet'; set: number[]; paused: boolean }
+  // Every question this voter may vote on one screen, the open ones answerable: the same frame for the whole vote.
+  | { kind: 'roomAll' }
+  // A question the voter browsed to on a vote that shows every question, read-only: it does not follow the open set.
+  | { kind: 'roomRead'; index: number }
   | { kind: 'roomQuestion'; index: number; paused: boolean }
   // Together, two or more open questions cast: `set` names them all (the screen says so, never one number).
   | { kind: 'roomVoted'; index: number; record: RoomRecord; set?: number[] }
@@ -62,7 +66,9 @@ export type VoterScreen =
   | { kind: 'question'; index: number; paused: boolean; set?: true }
   | { kind: 'review'; paused: boolean; set?: true; index?: number }
   | { kind: 'sending' }
-  | { kind: 'receipt' }
+  // Nothing is left to cast while the vote runs (spec D2): every question read-only with its vote and receipt. One
+  // question at a time (`index`) unless the vote shows its questions together.
+  | { kind: 'voted'; index?: number }
   | { kind: 'alreadyVoted' }
   | { kind: 'verifyReceipt' }
   | { kind: 'upcoming' }
@@ -90,6 +96,17 @@ export type VoterFacts = {
   room?: RoomFacts | null
   /** The vote shows questions opened together on one screen, see ~utils/voter-layout. */
   openSetTogether?: boolean
+  /** A together vote that did not start paused: the classic welcome comes before its room, the classic end after. */
+  togetherClassic?: boolean
+  /**
+   * A together vote of two or more questions, paused or with a question not open now: one frame lists the visible
+   * questions (`roomAll`, spec D4).
+   */
+  allQuestions?: boolean
+  /** One per screen, paused or with a question not open now: the voter browses the visible ones (`roomRead`). */
+  browsable?: boolean
+  /** The voter sees every question they may vote (`voterQuestions: 'all'`); off, only the visible ones (spec D4). */
+  showAll?: boolean
   /** The scheduled end has passed by the clock, or the end-instant timer fired. */
   endedBySchedule: boolean
   /** The vote was created question by question (started paused): its results wait for each question to close (R11). */
@@ -148,7 +165,7 @@ export type VoterLocalState = {
   answers: Record<string, Answer>
   /** Free-text memos of open-value choices, keyed by question index (the SDK's `memo.<index>` fields). */
   memos: Record<string, string>
-  /** A cast of this session was confirmed. */
+  /** A cast of this session left nothing to cast: the voted view thanks the voter for it in its head. */
   castDone: boolean
   /**
    * The answers the last cast left out (the SDK's `droppedQuestions`), kept until the next cast: the frame that follows
@@ -161,6 +178,8 @@ export type VoterLocalState = {
    * names an answer (gate-3 F1, owner ruling 2026-11-24).
    */
   sent: Record<string, Answer>
+  /** The answers of the casts this session landed, by question index: what a read-only voted question names. */
+  landed: Record<string, Answer>
   /** The SDK's sentence for the last failed cast; kept by the flow because a poll resets the form's errors. */
   castError: string | null
   /** The last failed cast could not learn whether its votes landed (the SDK's `errors.vote_unconfirmed`). */
@@ -189,6 +208,8 @@ export type VoterLocalState = {
   votedElsewhere: readonly string[]
   /** The questions the voter was seen ineligible for this session: kept once the check stops saying so (after the end). */
   ineligible: readonly string[]
+  /** Browsing every question: the question the voter is reading (`roomRead`), until they pick an open one to vote. */
+  reading: string | null
   notice: 'sessionExpired' | null
 }
 
@@ -197,7 +218,7 @@ export type VoterAction =
   | { type: 'restore'; step: VoterStep }
   | { type: 'answer'; key: string; value: Answer }
   | { type: 'memo'; key: string; value: string }
-  | { type: 'castStarted'; questionId?: string; questionIds?: readonly string[] }
+  | { type: 'castStarted'; questionId?: string; questionIds?: readonly string[]; unlanded?: readonly string[] }
   | { type: 'questionCastSucceeded' }
   | { type: 'park'; questionId: string }
   | { type: 'skip'; questionId: string }
@@ -206,10 +227,12 @@ export type VoterAction =
   | { type: 'castDropped'; questions: readonly DroppedAnswer[] }
   | { type: 'castFailed'; message: string; unconfirmed?: boolean; at?: number; questionId?: string }
   | { type: 'castFoundVoted'; questionIds: readonly string[] }
+  | { type: 'castLanded'; keys: readonly string[]; questionIds: readonly string[] }
   | { type: 'castLate'; questionId: string }
   | { type: 'castRefused'; questionId: string; message: string }
   | { type: 'ineligibleSeen'; questionIds: readonly string[] }
   | { type: 'openChanged'; questionId: string | null }
+  | { type: 'read'; questionId: string | null }
   | { type: 'checkReceipt' }
   | { type: 'leaveReceipt' }
   | { type: 'viewResults'; on: boolean }
@@ -237,6 +260,7 @@ export const initialVoterState: VoterLocalState = {
   answers: {},
   memos: {},
   sent: {},
+  landed: {},
   castDone: false,
   dropped: [],
   castError: null,
@@ -253,6 +277,7 @@ export const initialVoterState: VoterLocalState = {
   late: [],
   votedElsewhere: [],
   ineligible: [],
+  reading: null,
   notice: null,
 }
 
@@ -278,10 +303,21 @@ export const voterReducer = (state: VoterLocalState, action: VoterAction): Voter
         castUnconfirmed: false,
         sent: { ...state.answers },
         dropped: [],
+        // A retry that fails before the SDK republishes its drops must not read as the last cast done.
+        castDone: false,
+        // An answer the last cast dropped never landed: `dropped` is cleared here, so it is forgotten here too.
+        landed: Object.fromEntries(Object.entries(state.landed).filter(([key]) => !action.unlanded?.includes(key))),
         viewResults: false,
         castQuestionId: action.questionId ?? null,
         castSet: action.questionIds ?? [],
       }
+    case 'castLanded': {
+      // `questionIds[i]` is the question of `keys[i]`; one the SDK dropped from this cast never landed.
+      const kept = action.keys.filter(
+        (_, i) => !state.dropped.some((drop) => drop.questionId === action.questionIds[i])
+      )
+      return { ...state, landed: { ...state.landed, ...Object.fromEntries(kept.map((key) => [key, state.sent[key]])) } }
+    }
     case 'questionCastSucceeded': {
       // Question by question: frame 3 follows from the SDK's state; the receipt is the all-at-once screen.
       const sent = castIdsOf(state)
@@ -373,6 +409,8 @@ export const voterReducer = (state: VoterLocalState, action: VoterAction): Voter
       return action.questionId === null || state.parked === null || state.parked === action.questionId
         ? state
         : { ...state, parked: null }
+    case 'read':
+      return { ...state, reading: action.questionId, viewResults: false }
     case 'checkReceipt':
       return { ...state, checkReceipt: true, viewResults: false }
     case 'leaveReceipt':
@@ -406,15 +444,16 @@ const framedIndexesOf = (screen: VoterScreen): readonly number[] | undefined => 
   }
 }
 
-// The frames that name the dropped answers: the receipt, the review, the question and the room's frames. Not the states
-// (sending, already voted, results), which say nothing about a cast.
+// The frames that name the dropped answers: the voted view, the review, the question and the room's frames. Not the
+// states (sending, already voted, results), which say nothing about a cast.
 const DROP_FRAMES: ReadonlySet<VoterScreenKind> = new Set<VoterScreenKind>([
-  'receipt',
+  'voted',
   'review',
   'question',
   'roomVoted',
   'roomQuestion',
   'roomSet',
+  'roomAll',
   'roomClosedVoted',
   'roomNone',
   'roomMissed',
@@ -500,6 +539,25 @@ const CAST: ReadonlySet<RoomCast> = new Set<RoomCast>(['recorded', 'authorised',
 /** The voter cast this question: on chain, authorised from another tab, or signed and lost. Nothing is left to vote. */
 export const isRoomCast = (question: Pick<RoomQuestion, 'cast'>): boolean => CAST.has(question.cast)
 
+/**
+ * Nothing is left for this voter to cast (spec D2): every question they may vote that is not canceled is cast, and at
+ * least one is. A cast the chain does not hold (`lost`) counts: it cannot be cast again from here.
+ */
+export const nothingLeftToCast = (questions: readonly RoomQuestion[]): boolean => {
+  const mine = questions.filter((question) => isRoomEligible(question) && question.state !== 'canceled')
+  return mine.length > 0 && mine.every(isRoomCast)
+}
+
+/** The voted view: one question at a time, the one being read or else the first, unless shown together. */
+const votedScreen = (facts: VoterFacts, local: VoterLocalState): VoterScreen => {
+  // No room, no rail and no Previous/Next (a classic vote paused as a whole): every question on the one screen.
+  if (facts.openSetTogether || !facts.room) return { kind: 'voted' }
+  const questions = facts.room.questions
+  const visible = (question: RoomQuestion) => isRoomVisible(question, facts.showAll)
+  const reading = questions.findIndex((question) => question.id === local.reading && visible(question))
+  return { kind: 'voted', index: reading !== -1 ? reading : Math.max(questions.findIndex(visible), 0) }
+}
+
 /** The question that closed last: the latest end time, else the agenda's order. -1 when none has closed. */
 export const lastClosedIndex = (questions: readonly RoomQuestion[]): number => {
   let last = -1
@@ -515,6 +573,15 @@ export const lastClosedIndex = (questions: readonly RoomQuestion[]): number => {
 
 /** The voter may vote this question: the check does not leave them out of it (`canVote`). */
 export const isRoomEligible = (question: Pick<RoomQuestion, 'eligible'>): boolean => question.eligible !== false
+
+const SEEN_CASTS: ReadonlySet<RoomCast> = new Set<RoomCast>(['recorded', 'authorised', 'lost', 'unknown', 'late'])
+
+/**
+ * The question shows to this voter (spec D4): they may vote it, and they see every question, or it is open now, or
+ * they cast it, whatever came of the cast.
+ */
+export const isRoomVisible = (question: Pick<RoomQuestion, 'eligible' | 'state' | 'cast'>, showAll = false): boolean =>
+  isRoomEligible(question) && (showAll || question.state === 'open' || SEEN_CASTS.has(question.cast))
 
 /**
  * Whether a pending cast was refused after its question ended, so the close is why it did not count. `castFailedAt` is
@@ -649,6 +716,16 @@ const deriveRoomScreen = (
     return questions.some(isRoomCast) ? { kind: 'alreadyVoted' } : { kind: 'closed' }
   }
   if (local.viewResults) return results
+  // A vote that did not start paused keeps its welcome while something is open to answer (R19).
+  if (facts.togetherClassic && local.step.name === 'welcome' && roomGroup(questions).length) return { kind: 'welcome' }
+  // With nothing visible (nothing open, nothing cast), the frames below say why.
+  if (facts.allQuestions && questions.some((question) => isRoomVisible(question, facts.showAll))) {
+    return { kind: 'roomAll' }
+  }
+  if (facts.browsable && local.reading) {
+    const reading = questions.findIndex((question) => question.id === local.reading)
+    if (reading !== -1 && isRoomVisible(questions[reading], facts.showAll)) return { kind: 'roomRead', index: reading }
+  }
 
   const open = shownOpenIndex(questions, facts.answered)
   if (open !== -1) {
@@ -722,17 +799,15 @@ export const deriveVoterScreen = (facts: VoterFacts, asked: VoterLocalState): Vo
   // Results the creator hid are never shown, whatever asked for them.
   const local = asked.viewResults && !facts.resultsShown ? { ...asked, viewResults: false } : asked
   if (!facts.loaded) return { kind: 'checking' }
-  if (facts.voting) return { kind: 'sending' }
+  // Every question on one screen keeps that screen while a cast is sent: it is never remounted while the vote runs.
+  if (facts.voting && !facts.allQuestions) return { kind: 'sending' }
   // One code is checked on the Explorer with no identification, from any screen that links to it ("Enrere" leaves).
   if (local.verifyReceipt) return { kind: 'verifyReceipt' }
-  // A canceled vote wins over the receipt: if the vote is canceled after the voter casts, the page switches live.
+  // A canceled vote wins over the voted view: if the vote is canceled after the voter casts, the page switches live.
   if (facts.status === 'CANCELED') return { kind: 'canceled' }
-  // The receipt offers the results (R19 Q1): they open over it while asked for, and "Enrere" comes back to it.
-  if (local.castDone && !local.viewResults) return { kind: 'receipt' }
   if (facts.status === 'UPCOMING') return { kind: 'upcoming' }
 
   const results: VoterScreen = { kind: 'results', state: resultsStateOf(facts) }
-  if (local.castDone) return results
   const over = isVoteOver(facts)
   if (over && !local.checkReceipt) return local.viewResults ? results : { kind: 'closed' }
   // A question-by-question vote between two questions mixes ended and paused ones (PROCESS_UNKNOWN): not unavailable.
@@ -757,11 +832,20 @@ export const deriveVoterScreen = (facts: VoterFacts, asked: VoterLocalState): Vo
   ) {
     return { kind: 'notEligible' }
   }
+  // Nothing left to cast while the vote runs: the voted view, with the results over it. A classic cast shows it before
+  // the room's facts catch up, unless it dropped a closed question: the read then brings a room that may still hold
+  // something to cast, so the voted view would only flash. Other drops bring no room.
+  const running = !over && facts.room?.voteState !== 'closed'
+  const castAll = local.castDone && !facts.room && !local.dropped.some(readsClosed)
+  if (running && ((facts.room && nothingLeftToCast(facts.room.questions)) || castAll)) {
+    return local.viewResults ? results : votedScreen(facts, local)
+  }
   // Question by question: its own frames. They come before the all-at-once rules below, because with SDK #118
   // `isAbleToVote` is false whenever no question the voter can still vote is open.
   if (facts.room) return deriveRoomScreen(facts, facts.room, local, results)
   if (facts.hasVoted || (!facts.isAbleToVote && facts.everyQuestionSettled)) {
-    return local.viewResults ? results : { kind: 'alreadyVoted' }
+    if (local.viewResults) return results
+    return over ? { kind: 'alreadyVoted' } : votedScreen(facts, local)
   }
   // Reached only with "Comprova el teu vot" on an ended vote: this voter did not vote.
   if (over) return local.viewResults ? results : { kind: 'closed' }

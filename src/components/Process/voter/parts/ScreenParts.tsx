@@ -40,10 +40,12 @@ type HeadingProps = {
   /** Takes the focus when it mounts after a screen change (spec D4 "Accessibility"). */
   focus?: boolean
   id?: string
+  /** A question that is neither open nor voted: the title in the muted ink (spec D6). */
+  muted?: boolean
 } & Pick<BoxProps, 'mt'>
 
 /** The screen's one `h1`, focusable from script only. */
-export const ScreenHeading = ({ children, focus = false, id, mt = '2' }: HeadingProps) => {
+export const ScreenHeading = ({ children, focus = false, id, mt = '2', muted = false }: HeadingProps) => {
   const ref = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
     if (focus) ref.current?.focus()
@@ -55,6 +57,7 @@ export const ScreenHeading = ({ children, focus = false, id, mt = '2' }: Heading
       id={id}
       tabIndex={-1}
       textStyle='ballot-title'
+      color={muted ? 'fg.muted' : undefined}
       mt={mt}
       _focusVisible={{ outline: 'none' }}
     >

@@ -10,14 +10,16 @@ import { VoterLegalLinks } from './parts/VoterActionBar'
 import { VoterBrandLogo } from './parts/VoterBrandLogo'
 import { VoterRail } from './parts/VoterRail'
 import { VoterTopActions } from './parts/VoterTopActions'
+import { RoomBrowse } from './parts/RoomBrowse'
 import { RoomRail, RoomStepProgress } from './parts/RoomRail'
 import { VoteLiveLine, VoteStatusLine } from './parts/VoteStatusLine'
 import { CodeScreen } from './screens/CodeScreen'
 import { IdentifyScreen } from './screens/IdentifyScreen'
 import { QuestionScreen } from './screens/QuestionScreen'
-import { ReceiptScreen } from './screens/ReceiptScreen'
 import { ResultsScreen } from './screens/ResultsScreen'
 import { RoomQuestionScreen } from './screens/RoomQuestionScreen'
+import { RoomAllScreen } from './screens/RoomAllScreen'
+import { RoomReadScreen } from './screens/RoomReadScreen'
 import { RoomSetScreen } from './screens/RoomSetScreen'
 import {
   RoomClosedVotedScreen,
@@ -41,6 +43,7 @@ import {
   UpcomingScreen,
 } from './screens/StateScreens'
 import { VerifyReceiptScreen } from './screens/VerifyReceiptScreen'
+import { VotedScreen } from './screens/VotedScreen'
 import { WelcomeScreen } from './screens/WelcomeScreen'
 import { isRoomScreen } from './room'
 import type { VoterScreen, VoterScreenKind } from './voter-flow'
@@ -52,13 +55,15 @@ const COLUMN: Partial<Record<VoterScreenKind, VoterShellColumn>> = {
   question: 'rail',
   review: 'rail',
   sending: 'sending',
-  receipt: 'rail',
+  voted: 'rail',
   verifyReceipt: 'narrow',
   results: 'results',
   roomNotStarted: 'rail',
   roomOpen: 'rail',
   roomQuestion: 'rail',
   roomSet: 'rail',
+  roomAll: 'rail',
+  roomRead: 'rail',
   roomVoted: 'rail',
   roomSkipped: 'rail',
   roomMissed: 'rail',
@@ -88,8 +93,9 @@ const Screen = ({ screen }: { screen: VoterScreen }) => {
       return <ReviewScreen paused={screen.paused} />
     case 'sending':
       return <SendingScreen />
-    case 'receipt':
-      return <ReceiptScreen />
+    // Keyed by its question, as every indexed room frame: the heading takes the focus and the change is announced.
+    case 'voted':
+      return <VotedScreen key={screen.index} index={screen.index} />
     case 'alreadyVoted':
       return <AlreadyVotedScreen />
     case 'verifyReceipt':
@@ -116,6 +122,11 @@ const Screen = ({ screen }: { screen: VoterScreen }) => {
       return <RoomQuestionScreen key={screen.index} index={screen.index} paused={screen.paused} />
     case 'roomSet':
       return <RoomSetScreen key={screen.set.join(',')} set={screen.set} paused={screen.paused} />
+    // One key for the whole vote: a question opening, closing or being cast changes it in place.
+    case 'roomAll':
+      return <RoomAllScreen />
+    case 'roomRead':
+      return <RoomReadScreen key={screen.index} index={screen.index} />
     case 'roomVoted':
       return (
         <RoomVotedScreen
@@ -218,6 +229,8 @@ export const VoterView = ({ publicLanguageLinks }: { publicLanguageLinks?: Recor
     >
       <DroppedAnswersNotice />
       <Screen screen={screen} />
+      {/* The ballot and a whole-vote pause are browsed too (RoomBrowse needs the room): phones have no rail links. */}
+      {(isRoomScreen(screen) || ['question', 'review', 'paused'].includes(screen.kind)) && <RoomBrowse />}
       {showsLegalNotice(screen.kind) && <StaticLegalNotice orgName={brand.name} variant='voter' />}
     </VoterShell>
   )

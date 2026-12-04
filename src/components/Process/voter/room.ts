@@ -1,5 +1,5 @@
 import type { RoomFacts, RoomQuestion, VoterScreen, VoterScreenKind } from './voter-flow'
-import { isRoomCast, isRoomEligible } from './voter-flow'
+import { isRoomCast, isRoomEligible, roomGroup } from './voter-flow'
 
 // The question-by-question rail and strip (boards V4VoterWideLive / M4VoterLive 0 to 4 and 1b; rulings R6, R7).
 
@@ -26,11 +26,14 @@ export const ROOM_SCREENS: ReadonlySet<VoterScreenKind> = new Set<VoterScreenKin
   'roomOpen',
   'roomQuestion',
   'roomSet',
+  'roomAll',
+  'roomRead',
   'roomVoted',
   'roomSkipped',
   'roomMissed',
   'roomClosedVoted',
   'roomNone',
+  'voted',
 ])
 
 export const isRoomScreen = (screen: VoterScreen): boolean => ROOM_SCREENS.has(screen.kind)
@@ -68,6 +71,27 @@ export const roomRowOf = (question: RoomQuestion, skipped: boolean): { state: Ro
     default:
       return { state: 'pending', note: 'waiting' }
   }
+}
+
+/**
+ * The tag beside a read-only question's title (spec D6): voted only for a vote the chain holds; an anonymous vote
+ * authorised elsewhere (`signed`) or one the chain does not hold where the rail has no sentence for it (`unconfirmed`)
+ * keeps the SDK's sentence; any other question its rail note. Muted: neither open nor voted.
+ */
+export type ReadOnlyTag = RoomNote | 'voted' | 'signed' | 'unconfirmed'
+
+export const readOnlyTagOf = (
+  entry: RoomQuestion | undefined,
+  { skipped, voted, status }: { skipped: boolean; voted: boolean; status?: string }
+): { tag: ReadOnlyTag; muted: boolean } => {
+  const open = !entry || entry.state === 'open'
+  if (voted) return { tag: 'voted', muted: false }
+  if (entry?.cast === 'authorised' || status === 'signed') return { tag: 'signed', muted: !open }
+  if (!entry) return { tag: status === 'unconfirmed' ? 'unconfirmed' : 'open', muted: false }
+  // The rail has no sentence for a lost vote on a question that is paused or not open yet: the SDK's says it.
+  if (entry.cast === 'lost' && entry.state !== 'open' && entry.state !== 'closed')
+    return { tag: 'unconfirmed', muted: true }
+  return { tag: roomRowOf(entry, skipped).note, muted: !open }
 }
 
 /** From this many questions the rail folds (board 1b is drawn with 20; plan Q5). */
@@ -135,6 +159,7 @@ export const roomRail = (room: RoomFacts, skipped: readonly string[], expanded: 
 
 export type RoomProgressKind =
   | 'notStarted'
+  | 'read'
   | 'open'
   | 'paused'
   | 'voted'
@@ -186,6 +211,17 @@ export const roomProgress = (room: RoomFacts, screen: VoterScreen): RoomProgress
     // An open set on one screen: its place is the set's last question (the line runs to it).
     case 'roomSet':
       return at(screen.paused ? 'paused' : 'open', screen.set[screen.set.length - 1])
+    case 'roomRead':
+      return at('read', screen.index)
+    // The voted view: the question read, one at a time; together, every question is on screen and the strip is empty.
+    case 'voted':
+      return screen.index !== undefined ? at('read', screen.index) : null
+    // Every question on one screen: the line runs to the last open one, or to the closed ones when none is open.
+    case 'roomAll': {
+      const group = roomGroup(room.questions)
+      if (group.length) return at('open', group[group.length - 1])
+      return { kind: 'none', current: 0, closed, total, value: closed }
+    }
     // Several open questions cast together: the strip names them, and its line runs to the set's last question.
     case 'roomVoted': {
       const lost = screen.record === 'lost'

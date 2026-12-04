@@ -203,11 +203,20 @@ export type ProcessSpec = {
    */
   endsInMinutes?: number
   /**
-   * The create form's "Open the questions yourself" switch: the questions start paused and the organiser opens them
-   * from the vote's page. The switch is hidden only when the app runs with
-   * QUESTION_BY_QUESTION=false.
+   * "How voters answer", "When do questions open?": "I open them", the questions start paused and the organiser opens
+   * them from the vote's page. The dialog is read-only when the app runs with QUESTION_BY_QUESTION=false.
    */
   startPaused?: boolean
+  /**
+   * "How voters answer", "How do voters see the questions?": one per screen, all on one screen on a new form. On by
+   * default here, so the specs keep stepping through the questions; `false` keeps every question on one screen.
+   */
+  oneByOne?: boolean
+  /**
+   * "How voters answer", "Which questions do voters see?": every question, not only the open ones and the ones the
+   * voter cast. Off by default, as on a new form.
+   */
+  showAllQuestions?: boolean
   /**
    * "Show the results to voters": the voting page offers the live count and the results. Off by default, as in the
    * wizard, so a spec that reads results turns it on.
@@ -253,6 +262,32 @@ const fillQuestion = async (page: Page, index: number, question: QuestionSpec): 
 }
 
 /**
+ * Sets "How voters see the questions" in its dialog: each choice is a segment whose hidden input carries the value, and
+ * the segment (a label) is the click target. One per screen with every question open has no third question. Save is
+ * the footer's last button.
+ */
+export const chooseVoterLayout = async (
+  page: Page,
+  choices: { oneByOne: boolean; startPaused: boolean; showAllQuestions: boolean }
+): Promise<void> => {
+  await page.getByTestId('voter-layout-edit').click()
+  const dialog = page.getByRole('dialog')
+  const values = [choices.oneByOne ? 'oneByOne' : 'together', choices.startPaused ? 'paused' : 'start']
+  if (choices.startPaused || !choices.oneByOne) values.push(choices.showAllQuestions ? 'all' : 'open')
+  for (const value of values) {
+    // `has` resolves inside each segment, so its locator must not be dialog-scoped.
+    const selector = `input[value="${value}"]`
+    await dialog
+      .locator('[data-part="item"]')
+      .filter({ has: page.locator(selector) })
+      .click()
+    await expect(dialog.locator(selector)).toBeChecked()
+  }
+  await dialog.locator('.chakra-dialog__footer button').last().click()
+  await expect(dialog).toBeHidden()
+}
+
+/**
  * Fills the create wizard up to its Settings panel, stopping before Publish, so
  * the caller can publish or assert on what Publish does. `twoFactor` (on by
  * default) adds the emailed OTP to the memberNumber census.
@@ -284,12 +319,11 @@ export const fillProcessWizard = async (page: Page, spec: ProcessSpec): Promise<
   await page.reload()
   await expect(page.locator('input[name="title"]')).toHaveValue(spec.title)
 
-  if (spec.startPaused) {
-    // Same switch shape as the voter-results one below: the hidden input carries the form field name.
-    const startPaused = page.locator('input[name="startPaused"]')
-    await toggleSwitch(page.locator('[data-scope="switch"]').filter({ has: startPaused }))
-    await expect(startPaused).toBeChecked()
-  }
+  await chooseVoterLayout(page, {
+    oneByOne: spec.oneByOne ?? true,
+    startPaused: !!spec.startPaused,
+    showAllQuestions: !!spec.showAllQuestions,
+  })
 
   for (const [index, question] of spec.questions.entries()) {
     // The restored draft holds one default question; the rest are appended.
@@ -551,9 +585,8 @@ export const fillBallot = async (page: Page, selections: BallotSelection[]): Pro
  * Casts the reviewed ballot and waits for the whole batch to be recorded.
  *
  * The review screen is the confirmation: "Emet el vot" (`voter-cast`) casts with no dialog (the button arms a
- * moment after the screen appears; the click waits for it). Waits for the
- * receipt (`vote-receipt`), not for the sending screen to go: the receipt renders only once every question of the
- * process is on chain, so this is also the multi-question completion check.
+ * moment after the screen appears; the click waits for it). Waits for the voted view (`vote-receipt`), not for the
+ * sending screen to go: it renders only once nothing is left to cast, so this is also the multi-question check.
  */
 export const submitBallot = async (page: Page): Promise<void> => {
   await page.getByTestId('voter-cast').click()
@@ -674,7 +707,10 @@ export const castOpenQuestion = async (page: Page, value: number): Promise<void>
   await expect(question.locator('input[type="radio"]').first()).toBeEnabled({ timeout: 60_000 })
   await question.locator(`input[type="radio"][value="${value}"]`).check({ force: true })
   await page.getByTestId('voter-cast').click()
-  await expect(voterScreen(page, 'roomVoted')).toBeVisible({ timeout: 180_000 })
+  // The voted view once nothing is left to cast, else frame 3.
+  await expect(
+    page.locator('[data-testid="voter-screen"]:is([data-screen="roomVoted"], [data-screen="voted"])')
+  ).toBeVisible({ timeout: 180_000 })
 }
 
 /** The receipt codes (the vote ids in the Explorer links) shown in `screen`, sorted. */
@@ -683,4 +719,20 @@ export const receiptCodes = async (screen: Locator): Promise<string[]> => {
   await expect(links.first()).toBeVisible()
   const hrefs = await links.evaluateAll((anchors) => anchors.map((anchor) => (anchor as HTMLAnchorElement).href))
   return hrefs.map((href) => href.split('/verify/')[1]).sort()
+}
+
+/**
+ * Every receipt code on the voted view, sorted, once it holds `count`. One question per screen shows one code at a
+ * time, so "Next question" pages through them; together, every code is on the one screen.
+ */
+export const votedCodes = async (page: Page, count: number): Promise<string[]> => {
+  const view = page.getByTestId('vote-receipt')
+  await expect(view).toBeVisible({ timeout: 180_000 })
+  const codes = new Set<string>()
+  for (;;) {
+    for (const code of await receiptCodes(view)) codes.add(code)
+    if (codes.size >= count) return [...codes].sort()
+    await page.getByRole('button', { name: 'Next question', exact: true }).click()
+    await expect.poll(async () => (await receiptCodes(view)).some((code) => !codes.has(code))).toBe(true)
+  }
 }

@@ -6,10 +6,11 @@ import { StepProgress } from '~components/ui/StepProgress'
 import { StepRail, type StepRailItem } from '~components/ui/StepRail'
 import { useVoterFlow } from '../flow-context'
 import { formatQuestionNumbers, textOf } from '../format'
+import { isRoomVisible } from '../voter-flow'
 import { roomProgress, roomRail, type RoomNote, type RoomProgress, type RoomRailExpanded } from '../room'
 
 // Literal keys, so the extractor sees every one.
-const noteText = (t: TFunction, note: RoomNote): string => {
+export const noteText = (t: TFunction, note: RoomNote): string => {
   switch (note) {
     case 'waiting':
       return t('voter.room.state.waiting')
@@ -42,11 +43,17 @@ const noteText = (t: TFunction, note: RoomNote): string => {
 
 /**
  * A question-by-question vote's agenda from `lg` (board V4VoterWideLive): each question's state for this voter, the
- * long agenda folded (1b). Not a navigation: the open question's ballot comes by itself.
+ * long agenda folded (1b). Not a navigation, the open question's ballot comes by itself, unless the vote shows every
+ * question: then each row goes to its question (`readQuestion`).
  */
 export const RoomRail = () => {
   const { t } = useTranslation()
-  const { election, facts, state } = useVoterFlow()
+  const { election, facts, state, screen, readQuestion } = useVoterFlow()
+  // Rows are links where the voter browses one question at a time, to a visible question only (spec D4).
+  const links = screen.kind === 'voted' ? screen.index !== undefined : !!facts.browsable
+  // The question on screen, read or answered (spec D7 b); a screen of several questions marks none.
+  const several = screen.kind === 'review' || ('set' in screen && Array.isArray(screen.set))
+  const onScreen = !several && 'index' in screen && screen.index !== undefined ? screen.index : -1
   const [expanded, setExpanded] = useState<RoomRailExpanded>({ closed: false, more: false })
   if (!facts.room) return null
   const items: StepRailItem[] = roomRail(facts.room, state.skipped, expanded).map((entry) => {
@@ -88,7 +95,12 @@ export const RoomRail = () => {
       number: String(entry.index + 1),
       title: textOf(question.title as Parameters<typeof textOf>[0]),
       state: entry.state,
+      current: entry.index === onScreen,
       detail: noteText(t, entry.note),
+      onSelect:
+        links && isRoomVisible(facts.room.questions[entry.index], facts.showAll)
+          ? () => readQuestion(entry.index)
+          : undefined,
     }
   })
   return <StepRail items={items} />
@@ -99,6 +111,8 @@ const progressLabel = (t: TFunction, language: string, progress: RoomProgress): 
   switch (progress.kind) {
     case 'notStarted':
       return t('voter.progress.room_not_started')
+    case 'read':
+      return t('voter.progress.question', { current, total })
     case 'open':
       return t('voter.progress.room_open', { current, total })
     case 'paused':

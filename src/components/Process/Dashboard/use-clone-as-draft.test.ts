@@ -186,6 +186,36 @@ describe('useCloneAsDraft', () => {
       expect(clonedRequest().questions[0].metadata).toEqual({ voterLayout: 'oneByOne' })
     })
 
+    it('strips the layout choices from every question with the flag off', async () => {
+      await cloneWith(
+        createMockElection([{ title: 'Option 1' }], { initialStatus: 'PAUSED' } as Partial<VotingProcessResponse>, {
+          metadata: { voterLayout: 'together', voterQuestions: 'all', voterResults: 'shown' },
+        })
+      )
+
+      expect(clonedRequest().questions[0].metadata).toEqual({ voterResults: 'shown' })
+    })
+
+    it('keeps the layout choices of a source that did not start paused with the flag off', async () => {
+      const metadata = { voterLayout: 'together', voterQuestions: 'all' }
+      await cloneWith(createMockElection([{ title: 'Option 1' }], {}, { metadata }))
+
+      expect(clonedRequest().questions[0].metadata).toEqual(metadata)
+      expect(mockToast).toHaveBeenCalledWith(expect.objectContaining({ description: undefined }))
+    })
+
+    it('copies the layout choices as they are with the flag on', async () => {
+      mockQuestionByQuestion = true
+      const metadata = { voterLayout: 'together', voterQuestions: 'all' }
+      await cloneWith(
+        createMockElection([{ title: 'Option 1' }], { initialStatus: 'PAUSED' } as Partial<VotingProcessResponse>, {
+          metadata,
+        })
+      )
+
+      expect(clonedRequest().questions[0].metadata).toEqual(metadata)
+    })
+
     it('never adds a mode to an all-at-once source', async () => {
       mockQuestionByQuestion = true
       await cloneWith(createMockElection([{ title: 'Option 1' }]))

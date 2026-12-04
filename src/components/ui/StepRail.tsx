@@ -15,14 +15,16 @@ export type StepRailItem = {
   detail?: ReactNode
   /** Makes the row a button that goes to that step. */
   onSelect?: () => void
+  /** The step on screen (`aria-current`); `state: 'now'` only says it is open now. */
+  current?: boolean
 }
 
 export type StepRailProps = {
   items: StepRailItem[]
 }
 
-/** The voter's numbered agenda (from `lg`, inside VoterShell's rail): to come, current (`aria-current`), done, skipped (closed without the voter's
- * vote) and a fold row. */
+/** The voter's numbered agenda (from `lg`, inside VoterShell's rail): to come, now, done, skipped (closed without the
+ * voter's vote) and a fold row; the step on screen carries `aria-current`. */
 export const StepRail = ({ items }: StepRailProps) => {
   const styles = useSlotRecipe({ recipe: stepRailRecipe })()
   return (
@@ -43,7 +45,7 @@ export const StepRail = ({ items }: StepRailProps) => {
             )}
           </>
         )
-        const current = item.state === 'now' ? 'step' : undefined
+        const current = item.current ? 'step' : undefined
         return (
           <Box as='li' key={item.id} css={styles.item}>
             {item.onSelect ? (

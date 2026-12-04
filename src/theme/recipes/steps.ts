@@ -24,6 +24,8 @@ export const StepRail = defineSlotRecipe({
       color: 'fg.subtle',
       '&[data-state=done]': { color: 'fg.muted' },
       '&[data-state=now]': { color: 'fg', fontWeight: 'semibold' },
+      // The step on screen, open or not: its title reads as strongly as an open one.
+      '&[aria-current=step]': { color: 'fg', fontWeight: 'semibold' },
       '&:is(button)': {
         ...touchTarget,
         cursor: 'button',

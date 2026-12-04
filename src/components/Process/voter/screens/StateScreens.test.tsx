@@ -4,7 +4,7 @@ import enCommon from '~i18n/locales/en/common.json'
 import { createTestI18n } from '~src/test-utils'
 import type { VoterFlow } from '../flow-context'
 import { formatVoteDay, formatVoteTime } from '../format'
-import { renderWithFlow, testElection, testFacts, testFlow } from '../test-flow'
+import { renderWithFlow, testElection, testFacts, testFlow, testRoom } from '../test-flow'
 import { initialVoterState } from '../voter-flow'
 import { VoteClosedLine, VoteStatusLine } from '../parts/VoteStatusLine'
 import { PausedNotice } from '../parts/PausedNotice'
@@ -322,9 +322,26 @@ describe('state screens', () => {
   })
 
   it('alreadyVoted shows the recovered codes, kept out of replays', () => {
-    renderWithFlow(<AlreadyVotedScreen />, testFlow({ voteIds: { q1: 'a3f1000000000000009c2e' } }))
+    renderWithFlow(
+      <AlreadyVotedScreen />,
+      testFlow({ chain: ['recorded'], statuses: ['confirmed'], voteIds: { q1: 'a3f1000000000000009c2e' } })
+    )
     expect(screen.getByText('a3f1…9c2e')).toBeInTheDocument()
     expect(screen.getByTestId('voter-screen')).toHaveClass('ph-no-capture')
+  })
+
+  // The end keeps its screen (D2 is for a running vote): only what the voter cast, never a question they missed.
+  it('alreadyVoted lists only the questions the voter cast', () => {
+    renderWithFlow(
+      <AlreadyVotedScreen />,
+      testFlow({
+        facts: testFacts({ status: 'ENDED', showAll: true, room: testRoom([['closed', 'recorded'], 'closed']) }),
+        chain: ['recorded', 'missing'],
+        statuses: ['confirmed', 'missing'],
+        voteIds: { q1: 'a3f1000000000000009c2e' },
+      })
+    )
+    expect(screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual(['Question 1'])
   })
 
   it('offers no results when the creator hid them from voters', () => {
@@ -407,7 +424,12 @@ describe('state screens', () => {
     it('keeps the current screen with its codes when this tab holds them', () => {
       renderWithFlow(
         <AlreadyVotedScreen />,
-        testFlow({ anonymous: true, statuses: ['signed', 'signed'], voteIds: { q1: 'a3f1000000000000009c2e' } })
+        testFlow({
+          anonymous: true,
+          chain: ['recorded', 'missing'],
+          statuses: ['signed', 'signed'],
+          voteIds: { q1: 'a3f1000000000000009c2e' },
+        })
       )
       expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('voter.voted.title')
       expect(screen.getByText('a3f1…9c2e')).toBeInTheDocument()
@@ -453,7 +475,11 @@ describe('state screens', () => {
   it('alreadyVoted never says "Ja has votat" for a vote the chain does not hold (gate F3)', () => {
     renderWithFlow(
       <AlreadyVotedScreen />,
-      testFlow({ statuses: ['confirmed', 'unconfirmed'], voteIds: { q1: 'a3f1000000000000009c2e' } })
+      testFlow({
+        chain: ['recorded', 'missing'],
+        statuses: ['confirmed', 'unconfirmed'],
+        voteIds: { q1: 'a3f1000000000000009c2e' },
+      })
     )
     const frame = screen.getByTestId('voter-screen')
     expect(frame).not.toHaveTextContent('voter.voted.title')
@@ -461,7 +487,8 @@ describe('state screens', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Assemblea General')
     // What landed keeps its code; what did not is said in the SDK's sentence, next to it.
     expect(screen.getByText('a3f1…9c2e')).toBeInTheDocument()
-    expect(screen.getByText('vote.disabled.unconfirmed')).toBeInTheDocument()
+    // Once under the head, once as the question's tag.
+    expect(screen.getAllByText('vote.disabled.unconfirmed')).toHaveLength(2)
   })
 })
 

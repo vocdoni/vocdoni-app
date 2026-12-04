@@ -1,5 +1,6 @@
-import { Box, useSlotRecipe, type BoxProps } from '@chakra-ui/react'
+import { Box, Icon, useSlotRecipe, VisuallyHidden, type BoxProps } from '@chakra-ui/react'
 import { useId, type ReactNode } from 'react'
+import { CheckIcon } from '~theme/icons'
 import { AgendaList as agendaListRecipe } from '~theme/recipes/voterLists'
 
 export type AgendaListItem = {
@@ -9,6 +10,8 @@ export type AgendaListItem = {
   title: ReactNode
   /** A quiet line under the title. */
   note?: ReactNode
+  /** A step already done: a tick in place of the number, with this text for screen readers ("Voted"). */
+  done?: string
 }
 
 export type AgendaListProps = {
@@ -30,10 +33,13 @@ export const AgendaList = ({ label, items, ...props }: AgendaListProps) => {
         {items.map((item) => (
           <Box as='li' key={item.id} css={styles.item}>
             <Box as='span' css={styles.number} aria-hidden>
-              {item.number}
+              {item.done ? <Icon as={CheckIcon} css={styles.tick} /> : item.number}
             </Box>
             <Box as='span' css={styles.body}>
-              <span>{item.title}</span>
+              <span>
+                {item.title}
+                {item.done && <VisuallyHidden>{` (${item.done})`}</VisuallyHidden>}
+              </span>
               {item.note && (
                 <Box as='span' css={styles.note}>
                   {item.note}

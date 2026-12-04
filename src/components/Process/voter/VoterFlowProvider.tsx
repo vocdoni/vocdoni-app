@@ -25,7 +25,7 @@ import type { ProcessBrand } from '~utils/process-brand'
 import { useNow } from '~utils/use-now'
 import { deriveQuestionState, deriveVoteState, hasEndedBySchedule } from '~utils/vote-state'
 import { voterSeesQuestionResult, voterSeesResults } from '~utils/voter-results'
-import { showsOpenSetTogether } from '~utils/voter-layout'
+import { showsAllQuestions, showsOpenSetTogether } from '~utils/voter-layout'
 import { VoterFlowContext, type VoterFlow } from './flow-context'
 import { VOTER_CLOCK_TOLERANCE_MS, VOTER_POLL_MS, VOTER_STATE_GRACE_MS } from './live'
 import { useOwnedAnswers } from './use-owned-answers'
@@ -42,7 +42,9 @@ import {
   isAnswered,
   isRoomCast,
   isRoomEligible,
+  isRoomVisible,
   lateCastOf,
+  nothingLeftToCast,
   ON_CHAIN_NOTICE,
   roomFormSet,
   roomGroup,
@@ -248,8 +250,8 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     questions.some((question) => settledQuestion(question.id) && !ineligibleOf(question.id))
 
   // The room, from the polled process read and the voter's state: the open set decides the frame (`roomNeeded`), and a
-  // together vote (started paused with the together layout, `showsOpenSetTogether`) of two or more questions keeps its
-  // room too (`togetherSet`), even with every question open. `roomNow` is the server's instant on the first frame, so
+  // together vote (`showsOpenSetTogether`, started paused or not) of two or more questions keeps its room too
+  // (`togetherSet`), even with every question open. `roomNow` is the server's instant on the first frame, so
   // server and browser pick the same one.
   const roomFacts: RoomFacts | null = election
     ? {
@@ -298,11 +300,24 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
   const classicPause = !!election && !isQuestionByQuestion(election) && status === 'PAUSED'
   // The vote shows its open set on one screen (`roomSet`): nothing steps through it, the stepped navigation is off.
   const together = !!election && showsOpenSetTogether(election)
+  const togetherClassic = together && !isQuestionByQuestion(election)
   // A together vote with every question open is still one set on one screen, not the classic form.
   // One question stays classic.
   const togetherSet =
     together && !!roomFacts && roomFacts.questions.filter((question) => question.state !== 'canceled').length > 1
-  const room = roomFacts && (roomNeeded(roomFacts.questions) || togetherSet) && !classicPause ? roomFacts : null
+  // Nothing left to cast keeps the room too: the voted view reads each question's record and browses them like it.
+  const allCast = !!roomFacts && nothingLeftToCast(roomFacts.questions)
+  const room =
+    roomFacts && (roomNeeded(roomFacts.questions) || togetherSet || allCast) && !classicPause ? roomFacts : null
+  // A vote that did not start paused acts as its paused counterpart once a question is not open (spec §Combinations):
+  // together, one frame lists the visible questions (`roomAll`); one per screen, the voter browses them.
+  const showAll = !!election && showsAllQuestions(election)
+  // Not `roomNeeded`: a question this voter may not vote keeps the room, but no question is closed to them.
+  const notAllOpen =
+    !!roomFacts && roomFacts.questions.some((question) => question.state !== 'open' && question.state !== 'canceled')
+  const pausedLike = !!election && (isQuestionByQuestion(election) || notAllOpen)
+  const allQuestions = togetherSet && pausedLike
+  const browsable = !together && pausedLike
 
   // The open set's key: a parked frame belongs to the set it was left on, so a changed set forgets it.
   const openKey = room ? roomGroupKey(room.questions) || null : null
@@ -331,6 +346,10 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     status,
     room,
     openSetTogether: together,
+    togetherClassic,
+    allQuestions,
+    browsable,
+    showAll,
     byQuestion: !!election && isQuestionByQuestion(election),
     // `hydrating ||`: the first client render repeats the server's HTML, which read the server's own clock.
     endedBySchedule: (hydrating || clockTrusted) && (endPassed || (!!election && hasEndedBySchedule(election, now))),
@@ -458,7 +477,14 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     castingRef.current = true
     setCasting(true)
     const session = sessionRef.current
-    dispatch({ type: 'castStarted' })
+    // What this cast sends: every question the SDK does not lock (one on chain, or being re-sent, is skipped).
+    const sentIndexes = questions.flatMap((question, index) => (lockedNotice(question.id) ? [] : [index]))
+    dispatch({
+      type: 'castStarted',
+      unlanded: latest.current.dropped.map((drop) =>
+        String(questions.findIndex((entry) => entry.id === drop.questionId))
+      ),
+    })
     try {
       fmethods.clearErrors('root')
       const result = await vote(formValuesFor(latest.current))
@@ -471,6 +497,12 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
         // process again and let the facts decide. Never a sign out.
         if (id) void queryClient.invalidateQueries({ queryKey: electionQueryKeys.election(id) })
       } else {
+        // A failed cast lands nothing here: the check reads what reached the chain, never naming an answer (R1).
+        dispatch({
+          type: 'castLanded',
+          keys: sentIndexes.map(String),
+          questionIds: sentIndexes.map((index) => questions[index].id),
+        })
         dispatch({ type: 'castSucceeded' })
       }
       void queryClient.invalidateQueries({ queryKey: voterCheckKey(id) })
@@ -485,7 +517,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
       castingRef.current = false
       setCasting(false)
     }
-  }, [answered, failCast, fmethods, id, localize, queryClient, questions, serverOffset, vote, voting])
+  }, [answered, failCast, fmethods, id, localize, lockedNotice, queryClient, questions, serverOffset, vote, voting])
 
   // The open set's cast: the open questions this voter may vote (answered in the form) and the question the cast was
   // pressed on. Only the asked set's answers are sent: the room leaves out the questions this voter may not vote.
@@ -516,6 +548,9 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
         type: 'castStarted',
         questionId: questions[askedSet[0]].id,
         questionIds: askedSet.map((member) => questions[member].id),
+        unlanded: latest.current.dropped.map((drop) =>
+          String(questions.findIndex((entry) => entry.id === drop.questionId))
+        ),
       })
       try {
         // Only the asked set's answers: the SDK signs the batch it is given, and locks what its own form locks.
@@ -564,7 +599,17 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
             )
           }
         } else {
-          dispatch({ type: 'questionCastSucceeded' })
+          dispatch({
+            type: 'castLanded',
+            keys: askedSet.map(String),
+            questionIds: askedSet.map((member) => questions[member].id),
+          })
+          // The cast that leaves nothing to cast is the one the voted view thanks the voter for (`castDone`).
+          const lastCast = roomQuestions.every(
+            (entry, member) =>
+              !isRoomEligible(entry) || entry.state === 'canceled' || isRoomCast(entry) || askedSet.includes(member)
+          )
+          dispatch({ type: lastCast ? 'castSucceeded' : 'questionCastSucceeded' })
         }
         void queryClient.invalidateQueries({ queryKey: voterCheckKey(id) })
       } catch (error) {
@@ -609,6 +654,16 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
   if (!election) return null
 
   const first = openQuestionAfter(-1)
+  // An open question still to vote opens its ballot, as the room shows it; any other one is read (`roomRead`).
+  const readQuestion = (index: number) => {
+    const roomQuestions = latestRoom.current?.questions ?? []
+    const question = roomQuestions[index]
+    if (!(browsable || allCast) || !question || !isRoomVisible(question, showAll)) return
+    if (!roomGroup(roomQuestions).includes(index)) return dispatch({ type: 'read', questionId: question.id })
+    dispatch({ type: 'read', questionId: null })
+    groupIdsOf(index).forEach((questionId) => dispatch({ type: 'resume', questionId }))
+    if (steppedForm?.includes(index)) go({ name: 'question', index })
+  }
   const park = (index: number) => {
     const held = roomHeldSet(latestRoom.current?.questions ?? [], latestRoom.current?.voteState ?? 'live')
     dispatch({ type: 'park', questionId: held.map((member) => questions[member].id).join(',') || questions[index].id })
@@ -667,6 +722,11 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     skip: (index) => groupIdsOf(index).forEach((questionId) => dispatch({ type: 'skip', questionId })),
     resume: (index) => groupIdsOf(index).forEach((questionId) => dispatch({ type: 'resume', questionId })),
     castQuestion,
+    readQuestion,
+    castGroup: async () => {
+      const group = roomGroup(latestRoom.current?.questions ?? [])
+      if (group.length) await castQuestion(group[0])
+    },
     casting,
     signOut,
     showResults: (on) => dispatch({ type: 'viewResults', on }),

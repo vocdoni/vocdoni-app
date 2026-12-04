@@ -260,11 +260,14 @@ decides.
 | `voter-qbq-anon-signed`    | `V_QBQ_ANON_SIGNED`    | `authorised`: anonymous census, signed from another device                                                             | anonymous         |
 | `voter-qbq-results`        | `V_QBQ_RESULTS`        | `closed-voted`: question 3 closed with its public result, and the member voted it                                      | 3e                |
 | `voter-qbq-results-missed` | `V_QBQ_RESULTS_MISSED` | `missed-result`: the same, and the member did not vote question 3                                                      | 3d                |
-| `voter-qbq-together`       | `V_QBQ_TOGETHER`       | `set`: questions 2 and 3 open on one screen, unanswered; `answered`: both answered, cast armed (`roomSet`, `together`) | together          |
+| `voter-qbq-together`       | `V_QBQ_TOGETHER`       | `set`: questions 2 and 3 open on one screen, unanswered; `answered`: both answered, cast armed (`roomAll`, `together`) | together          |
+| `voter-qbq-all`            | `V_QBQ_ALL`            | `all`: every question on one screen, the voted one tagged, the closed and paused ones muted (`voterQuestions: 'all'`)  | D6                |
+| `voter-qbq-done`           | `V_QBQ_DONE`           | `voted`: nothing left to cast, the voted view one question per screen                                                  | D2                |
+| `voter-qbq-done-together`  | `V_QBQ_DONE_TOGETHER`  | `voted`: the same, every question on one screen (`together`)                                                           | D2                |
 
 ```bash
 UI_SNAPSHOT_PORT=3009 pnpm ui:snapshot -- --label qbq --viewports 1440,768,390 --modes light,dark --lang ca \
-  --routes voter-qbq-ready,voter-qbq-live,voter-qbq-between,voter-qbq-many,voter-qbq-weighted,voter-qbq-paused,voter-qbq-ended,voter-qbq-upcoming,voter-qbq-anon-signed,voter-qbq-results,voter-qbq-results-missed,voter-qbq-together
+  --routes voter-qbq-ready,voter-qbq-live,voter-qbq-between,voter-qbq-many,voter-qbq-weighted,voter-qbq-paused,voter-qbq-ended,voter-qbq-upcoming,voter-qbq-anon-signed,voter-qbq-results,voter-qbq-results-missed,voter-qbq-together,voter-qbq-all,voter-qbq-done,voter-qbq-done-together
 ```
 
 `voted` casts through the SDK: it needs SDK #118 installed (vocdoni-integrator-sdk#118); on 4.1.0 the capture shows the
@@ -287,7 +290,7 @@ nullifier, and `/blind-point`, `/blind-sign` and `/votes/verify` stand in for th
 
 | route               | vote            | states                                                                                                                   |
 | ------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `voter-anon-cast`   | `V_ANON`        | `receipt` (12): the cast through the blind CSP, the receipt with its keep-the-codes warning, copy, download              |
+| `voter-anon-cast`   | `V_ANON`        | `voted` (12): the cast through the blind CSP, the voted view with its keep-the-codes warning, copy, download             |
 | `voter-anon-signed` | `V_ANON_SIGNED` | `authorised` (13): identified, signed from another device, no codes; `verify` (14): its link opened                      |
 | `voter-anon-ended`  | `V_ANON_ENDED`  | the closed screen; `verify` (14) from it; `verify-short-code` (14b): `a3f1…9c2e` typed and submitted, so the error shows |
 

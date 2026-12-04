@@ -20,6 +20,7 @@ export const VoterRail = () => {
       number: String(index + 1),
       title: textOf(question.title as Parameters<typeof textOf>[0]),
       state: index === current ? 'now' : done ? 'done' : 'pending',
+      current: index === current,
       detail: done
         ? describeAnswer(question, shownAnswer(state, String(index), notice), words) || undefined
         : undefined,
@@ -32,6 +33,7 @@ export const VoterRail = () => {
     number: String(election.questions.length + 1),
     title: t('voter.rail.review'),
     state: screen.kind === 'review' ? 'now' : 'pending',
+    current: screen.kind === 'review',
     onSelect: screen.kind !== 'review' && reachable === -1 ? review : undefined,
   })
   return <StepRail items={items} />

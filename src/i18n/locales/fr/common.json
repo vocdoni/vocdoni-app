@@ -1382,10 +1382,6 @@
       "scroll_to_load": "Faites défiler pour en charger davantage…"
     },
     "new_option": "Ajouter une nouvelle option",
-    "one_by_one": {
-      "hint": "Lorsque vous ouvrez plusieurs questions ensemble, les électeurs y répondent une par écran. Désactivez cette option pour les afficher toutes sur un seul écran.",
-      "label": "Question par question"
-    },
     "option": {
       "description_placeholder": "Description (facultatif)",
       "placeholder": "Option {{number}}",
@@ -1409,10 +1405,70 @@
     },
     "settings": "Paramètres",
     "start_datetime": "Date et heure de début",
-    "start_paused": {
-      "hint": "Les questions démarrent en pause. Vous les ouvrez depuis la page du vote, une par une, par groupes ou toutes à la fois.",
-      "label": "Ouvrir les questions vous-même",
-      "locked": "Ce brouillon démarre déjà en pause. Vous ne pouvez pas le modifier ici."
+    "voter_layout": {
+      "description": "Choisissez quand chaque question s'ouvre et comment les votants les parcourent.",
+      "edit": "Modifier",
+      "layout": {
+        "label": "Comment les questions sont-elles affichées ?",
+        "one_by_one": "Une par écran",
+        "one_by_one_help": "Les votants répondent à une question à la fois et vérifient leurs réponses avant de voter. Idéal pour de nombreuses questions ou des questions longues.",
+        "together": "Toutes sur un écran",
+        "together_help": "Les votants voient toutes les questions ensemble et votent sur toutes en même temps. Idéal pour quelques questions courtes."
+      },
+      "locked": "Ce brouillon a déjà ces réglages. Vous ne pouvez pas les modifier ici.",
+      "no": "Non",
+      "opening": {
+        "label": "Qui ouvre les questions ?",
+        "paused": "Je les ouvre",
+        "paused_help": "Les questions commencent en pause. Vous les ouvrez et les fermez depuis la page du vote, une par une ou par groupes. Idéal pour une réunion en direct.",
+        "start": "Automatiquement",
+        "start_help": "Toutes les questions s'ouvrent au début et se ferment à la fin du vote. Idéal pour les votes qui durent plusieurs jours."
+      },
+      "preview": {
+        "by_question": "Les votants voient les questions que vous ouvrez, une par écran, et votent sur chacune tant qu'elle est ouverte. Les questions sur lesquelles ils ont voté restent consultables. Les questions en pause et fermées sont masquées.",
+        "by_question_all": "Les votants peuvent parcourir toutes les questions, une par écran, et voter sur chacune tant qu'elle est ouverte. Les questions en pause et fermées affichent leur statut.",
+        "by_question_together": "Les votants voient les questions que vous ouvrez sur un écran et votent dessus ensemble. Les questions sur lesquelles ils ont voté restent visibles. Les questions en pause et fermées sont masquées.",
+        "by_question_together_all": "Les votants voient toutes les questions sur un écran et votent sur celles qui sont ouvertes. Les questions en pause et fermées affichent leur statut.",
+        "closed": "Fermée",
+        "example": "Un exemple avec des questions fictives",
+        "hidden": "Masquée pour les votants",
+        "hide": "Masquer l'aperçu",
+        "one_by_one": "Les votants répondent à une question par écran et vérifient leurs réponses avant de voter. Ils votent sur toutes les questions en même temps. Ensuite, ils voient chaque question avec leur vote et son reçu.",
+        "open": "Ouverte maintenant",
+        "question": "Question {{number}}",
+        "show": "Afficher l'aperçu",
+        "step": "Question {{current}} sur {{total}}",
+        "title": "Ce que voient les votants",
+        "together": "Les votants voient toutes les questions sur un écran et votent sur toutes en même temps. Si vous fermez une question plus tôt, les votants qui n'ont pas voté dessus ne la voient plus.",
+        "together_all": "Les votants voient toutes les questions sur un écran et votent sur toutes en même temps. Si vous fermez une question plus tôt, elle reste visible pour les votants, sans qu'ils puissent voter dessus.",
+        "voted": "Votée",
+        "waiting": "Pas encore ouverte"
+      },
+      "save": "Enregistrer",
+      "summary": {
+        "closed_early": "Une question fermée plus tôt",
+        "layout": {
+          "label": "Affichage des questions"
+        },
+        "not_open": "Une question non ouverte",
+        "opening": {
+          "label": "Ouverture des questions",
+          "paused": "Quand je les ouvre",
+          "start": "Au début du vote"
+        },
+        "visible": "Visible pour les votants"
+      },
+      "title": "Comment les votants voient les questions",
+      "usual": "C'est la configuration habituelle. Vous pouvez la modifier jusqu'à la publication.",
+      "visibility": {
+        "all_help": "Les votants voient aussi les questions en pause, pas encore ouvertes ou fermées, sans pouvoir voter dessus.",
+        "closed_hide_help": "Les votants qui n'ont pas voté dessus ne la voient plus.",
+        "closed_keep_help": "Ils la voient comme fermée, sans pouvoir voter dessus.",
+        "closed_label": "Si une question se ferme, les votants la voient-ils encore ?",
+        "label": "Les votants voient-ils les questions qui ne sont pas ouvertes ?",
+        "open_help": "Les votants voient les questions auxquelles ils peuvent répondre maintenant et celles sur lesquelles ils ont déjà voté."
+      },
+      "yes": "Oui"
     },
     "voter_results": {
       "help_all": "Les votants peuvent voir les résultats sur la page de vote. Les résultats masqués jusqu'à la fin apparaissent à la clôture du vote.",
@@ -2089,12 +2145,15 @@
       "note_weighted": "Votre vote compte pour {{weight}}. Une fois émis, il ne peut plus être modifié.",
       "open_label": "Question {{number}}, ouverte maintenant",
       "open_label_set": "Questions ouvertes maintenant",
+      "open_now": "Questions ouvertes maintenant : {{numbers}}",
       "open_title": "Une question est ouverte",
       "open_title_set": "Des questions sont ouvertes",
       "paused_label": "Question {{number}}, en pause",
       "paused_title_set": "Ces questions sont en pause",
       "preparing": "La question suivante est en préparation. Elle apparaîtra ici toute seule à son ouverture.",
       "questions": "Les questions",
+      "read_next": "Question suivante",
+      "read_prev": "Question précédente",
       "result_title": "Résultat",
       "show_them": "Les afficher",
       "skip": "Ne pas voter sur cette question",
@@ -2116,11 +2175,13 @@
         "open_skipped": "Ouverte. Vous n'y avez pas voté.",
         "open_voted": "Vous avez voté. En attente de sa fermeture.",
         "paused": "En pause",
+        "voted": "Votée",
         "waiting": "Pas encore ouverte"
       },
       "unconfirmed_help": "Une erreur de connexion s'est produite lors de l'envoi. Il a peut-être été enregistré.",
       "unconfirmed_title": "Nous n'avons pas pu confirmer votre vote",
       "vote_now": "Voter maintenant",
+      "vote_open_questions": "Voter sur les questions ouvertes",
       "vote_question": "Voter sur la question {{number}}",
       "vote_question_set": "Voter sur ces questions",
       "voted_elsewhere": "Vous aviez déjà voté sur cette question depuis un autre appareil.",
@@ -2130,7 +2191,8 @@
       "voted_elsewhere_some_other": "Vous aviez déjà voté sur les questions {{numbers}} depuis un autre appareil.",
       "voted_title": "Vote émis sur la question {{number}}",
       "voted_title_set": "Votes émis sur ces questions",
-      "will_vote": "Vous voterez : <answer>{{answer}}</answer>"
+      "will_vote": "Vous voterez : <answer>{{answer}}</answer>",
+      "you_voted": "Vous avez voté : <answer>{{answer}}</answer>"
     },
     "sending": {
       "authorizing": "Autorisation du vote",
@@ -2177,6 +2239,7 @@
       "title": "Vous avez déjà voté"
     },
     "welcome": {
+      "continue": "Continuer à voter",
       "lead": "Voici les questions de ce vote.",
       "start": "Commencer à voter"
     }
@@ -2323,9 +2386,13 @@
         "title": "Le bulletin ne peut plus être modifié"
       },
       "mode": {
-        "all": "Toutes en même temps, sur un seul bulletin",
+        "all": "Toutes en même temps, une question par écran",
+        "all_together": "Toutes en même temps, sur un seul écran",
+        "all_together_all": "Toutes en même temps, sur un seul écran, avec les questions fermées visibles",
         "by_question": "Question par question, au fur et à mesure de leur ouverture",
-        "by_question_together": "Au fur et à mesure de leur ouverture, toutes ensemble sur un seul écran"
+        "by_question_all": "Question par question, avec toutes les questions visibles",
+        "by_question_together": "Au fur et à mesure de leur ouverture, toutes ensemble sur un seul écran",
+        "by_question_together_all": "Au fur et à mesure de leur ouverture, sur un seul écran avec toutes les questions visibles"
       },
       "options_label": "Options de la question {{number}}",
       "points_one": "{{count, number}} point",

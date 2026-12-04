@@ -560,13 +560,15 @@ visible and accessible string as a prop and hold no logic: the page translates a
 - `StepProgress`: the strip's label and the 3px line on its bottom rule (`label`, `value`, `total`); the label is a
   polite live region that announces each change, and the bar under it is `aria-hidden`; nothing for a one-question vote.
 - `StepRail`: the numbered agenda from `lg` (`items`: `number`, `title`, `state` `pending`, `now`, `done`, `skipped` or `more`, `detail`,
-  `onSelect` to make the row a button); the current step has `aria-current='step'`. `skipped` is a question that closed
+  `onSelect` to make the row a button, `current` for the step on screen); the `current` row has `aria-current='step'`
+  and reads in `fg` semibold, whatever its `state` (`now` only says the question is open now). `skipped` is a question that closed
   without the voter's vote: its number ringed in `fg.subtle`, muted, no tick; `more` is a fold row ("+4") with its count
   at 11px (`ballot-figure-fold`).
 - `ActionBar`: the buttons (`primary`, `secondary`, `note`, `credit`, `label`; `noteDescribesPrimary` when the note explains the main action). Fixed to the bottom below `md`, padded
   for the home indicator, the credit inside it; a row in the flow from `md`. Inside `VoterShell` the column keeps clear
   of it and the foot's credit hides below `md`.
-- `AgendaList`: the ruled list of questions (`label`, `items` with `number`, `title`, `note`).
+- `AgendaList`: the ruled list of questions (`label`, `items` with `number`, `title`, `note`, `done`): a `done` item
+  draws a tick in place of its number, and its text ("Voted") is read after the title by screen readers.
 - `PhaseList`: the phases while a vote is sent (`items` with `state` `done`, `now` or `next`); the current disc turns
   unless the reader asks for less motion.
 - `SuccessDisc`: the green disc over a vote that landed (decoration only).
