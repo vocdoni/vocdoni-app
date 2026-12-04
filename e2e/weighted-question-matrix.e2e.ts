@@ -1,4 +1,5 @@
 import { makeMembers } from './helpers/data'
+import { createSaasClient, saasApiUrl } from './helpers/stripe'
 import {
   authenticateVoterWithOtp,
   createAndPublishTwoFactorProcess,
@@ -47,13 +48,16 @@ test.describe('weighted voting across the question matrix', () => {
     const organizationName = `Weighted Org ${seed}`
 
     // --- organizer -------------------------------------------------------
-    await signUpWithOrganization(page, organizationName)
+    const organizer = await signUpWithOrganization(page, organizationName)
     await importMembers(page, members)
 
+    // Read before the wizard fills the end, so the stored end is checked against the same clock.
+    const scheduledAt = Date.now()
     const processId = await createAndPublishTwoFactorProcess(page, {
       title: `E2E matrix ${seed}`,
       weighted: true,
       voterResults: true,
+      endsInMinutes: 120,
       // Choice labels are unique across questions on purpose: the results
       // assertions below locate tally rows by them.
       questions: [
@@ -82,6 +86,14 @@ test.describe('weighted voting across the question matrix', () => {
       ],
     })
     expect(processId).toBeTruthy()
+
+    // The wizard's end fields are app-owned, so this proves they reach the backend; closing is proven in Vitest.
+    const saas = createSaasClient(saasApiUrl())
+    const token = await saas.login(organizer.email, organizer.password)
+    const { endDate } = await saas.getProcess(token, processId)
+    // The wizard fills the end somewhere between these two instants, at minute resolution
+    expect(Date.parse(endDate)).toBeGreaterThanOrEqual(scheduledAt + 119 * 60_000)
+    expect(Date.parse(endDate)).toBeLessThanOrEqual(Date.now() + 122 * 60_000)
 
     // --- voter -----------------------------------------------------------
     const voterContext = await browser.newContext()
