@@ -74,6 +74,7 @@ vi.mock('~components/Account/SaasAccountProvider', () => ({
 
 vi.mock('~components/AnalyticsProvider', () => ({
   AnalyticsProvider: ({ children }: { children: ReactNode }) => <>{children}</>,
+  useAnalytics: () => ({ trackEvent: vi.fn() }),
 }))
 
 vi.mock('~components/Cookies/CookieConsent', () => ({
@@ -89,13 +90,15 @@ describe('Providers', () => {
   // the rest), which on a loaded machine takes well over the default
   // timeout. Timing out here used to cascade into the test below: the abandoned
   // render kept settling and its language detection landed mid-assertion.
-  it('mounts without crashing', async () => {
+  it('mounts the real route tree and settles on a route without a router error', async () => {
     const { Providers } = await import('./Providers')
-    expect(() => render(<Providers />)).not.toThrow()
+    render(<Providers />)
     // The router outlives the unmount (RoutesProvider never disposes it), so let its
     // redirects (`/` to `/admin` to the signed-out sign-in page) land here, not mid-way
     // through a later test.
     await waitFor(() => expect(window.location.pathname).toBe('/account/signin'), { timeout: 25000 })
+    // React Router renders a render error in its own boundary, so only the page text shows it
+    expect(screen.queryByText(/Unexpected Application Error/i)).not.toBeInTheDocument()
   }, 30000)
 
   it('does not overwrite the persisted preferred language when rendering a public page in english', async () => {
