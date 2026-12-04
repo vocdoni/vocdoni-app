@@ -1,5 +1,4 @@
 import type { VotingProcessResponse } from '@vocdoni/api-types'
-import { isQuestionByQuestion } from '~src/types/voting-process'
 
 /**
  * How voters see the questions: one per screen (`oneByOne`) or all on one screen (`together`). Stored on every question
@@ -45,9 +44,9 @@ export const voterQuestionsChoice = (
 export const showsOpenSetTogether = (process: VotingProcessResponse | null | undefined): boolean =>
   voterLayoutChoice(process?.questions) === TOGETHER
 
-/** The vote is paused and its voters see every question, not only the open ones. */
+/** The voters see every question, not only the open ones and the ones they voted. */
 export const showsAllQuestions = (process: VotingProcessResponse | null | undefined): boolean =>
-  isQuestionByQuestion(process) && voterQuestionsChoice(process?.questions) === ALL
+  voterQuestionsChoice(process?.questions) === ALL
 
 /** The metadata entry merged into every question for the layout choice. */
 export const voterLayoutMetadata = (oneByOne: boolean): Record<string, unknown> => ({

@@ -45,10 +45,11 @@ describe('voter layout', () => {
     expect(voterLayoutChoice([q(1), q({ together: true })])).toBeNull()
   })
 
-  it('shows every question only on a paused vote whose questions say all', () => {
+  it('shows every question on any vote whose questions say all', () => {
     const v = (voterQuestions?: string) => ({ metadata: voterQuestions ? { voterQuestions } : {} })
     expect(showsAllQuestions(process([v('all')], 'PAUSED'))).toBe(true)
-    expect(showsAllQuestions(process([v('all')]))).toBe(false)
+    expect(showsAllQuestions(process([v('all')]))).toBe(true)
+    expect(showsAllQuestions(process([v('open')]))).toBe(false)
     expect(showsAllQuestions(process([v('open')], 'PAUSED'))).toBe(false)
     expect(showsAllQuestions(process([v()], 'PAUSED'))).toBe(false)
     expect(showsAllQuestions(null)).toBe(false)

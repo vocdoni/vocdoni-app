@@ -304,10 +304,10 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
   const togetherSet =
     together && !!roomFacts && roomFacts.questions.filter((question) => question.state !== 'canceled').length > 1
   const room = roomFacts && (roomNeeded(roomFacts.questions) || togetherSet) && !classicPause ? roomFacts : null
-  // A paused together vote that shows every question has one frame for all of it (`roomAll`).
-  const allQuestions = togetherSet && showsAllQuestions(election)
-  // One question per screen with every question shown: the voter browses to any question they may vote.
-  const browsable = !together && showsAllQuestions(election)
+  // A paused vote whose voters see every question: one frame for all of it (`roomAll`) when together, else browsing.
+  const showAll = !!election && isQuestionByQuestion(election) && showsAllQuestions(election)
+  const allQuestions = togetherSet && showAll
+  const browsable = !together && showAll
 
   // The open set's key: a parked frame belongs to the set it was left on, so a changed set forgets it.
   const openKey = room ? roomGroupKey(room.questions) || null : null

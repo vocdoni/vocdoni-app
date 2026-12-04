@@ -68,10 +68,15 @@ const BallotPaper = ({ model }: { model: SummaryModel }) => {
     {
       id: 'mode',
       label: t('votes.ballot.label.mode', { defaultValue: 'How they are voted' }),
-      // One line per layout: one per screen or together, then whether voters of a paused vote see every question.
+      // One line per layout: one per screen or together, then whether voters see every question. One per screen, not
+      // paused, reads the same either way: its voters cast every question at once.
       value: !byQuestion
         ? together
-          ? t('votes.ballot.mode.all_together', { defaultValue: 'All at once, on one screen' })
+          ? allQuestions
+            ? t('votes.ballot.mode.all_together_all', {
+                defaultValue: 'All at once, on one screen, with closed questions visible',
+              })
+            : t('votes.ballot.mode.all_together', { defaultValue: 'All at once, on one screen' })
           : t('votes.ballot.mode.all', { defaultValue: 'All at once, one question per screen' })
         : together
           ? allQuestions

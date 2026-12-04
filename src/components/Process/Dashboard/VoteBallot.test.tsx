@@ -179,6 +179,14 @@ describe('VoteBallot', () => {
   it.each([
     [undefined, {}, 'All at once, one question per screen'],
     [undefined, { voterLayout: 'together' }, 'All at once, on one screen'],
+    [undefined, { voterLayout: 'together', voterQuestions: 'open' }, 'All at once, on one screen'],
+    [
+      undefined,
+      { voterLayout: 'together', voterQuestions: 'all' },
+      'All at once, on one screen, with closed questions visible',
+    ],
+    // Question by question with every question visible is voted as one per screen until a cast can leave some out.
+    [undefined, { voterLayout: 'oneByOne', voterQuestions: 'all' }, 'All at once, one question per screen'],
     ['PAUSED', {}, 'Question by question, as they open'],
     ['PAUSED', { voterQuestions: 'all' }, 'Question by question, with every question visible'],
     ['PAUSED', { voterLayout: 'together' }, 'As they open, together on one screen'],
@@ -187,7 +195,7 @@ describe('VoteBallot', () => {
       { voterLayout: 'together', voterQuestions: 'all' },
       'As they open, on one screen with every question visible',
     ],
-  ])('names how a vote is voted (initialStatus %s, metadata %o)', (initialStatus, metadata, line) => {
+  ])('names how a vote is voted (initialStatus %s, metadata %j)', (initialStatus, metadata, line) => {
     renderBallot(
       createProcess({
         ...(initialStatus ? { initialStatus } : {}),
