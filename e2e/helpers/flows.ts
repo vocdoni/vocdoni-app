@@ -196,6 +196,11 @@ export type ProcessSpec = {
   /** Email 2FA on top of the credentials. Defaults to on. */
   twoFactor?: boolean
   /**
+   * Closing time, in minutes from now (the pickers have minute resolution, so it ends within the minute after).
+   * Unset, the wizard's end fields stay as they are.
+   */
+  endsInMinutes?: number
+  /**
    * The create form's "Open the questions yourself" switch: the questions start paused and the organiser opens them
    * from the vote's page. The switch is hidden only when the app runs with
    * QUESTION_BY_QUESTION=false.
@@ -311,6 +316,20 @@ export const fillProcessWizard = async (page: Page, spec: ProcessSpec): Promise<
     const showResults = page.locator('input[name="showVoterResults"]')
     await toggleSwitch(page.locator('[data-scope="switch"]').filter({ has: showResults }))
     await expect(showResults).toBeChecked()
+  }
+
+  if (spec.endsInMinutes !== undefined) {
+    // Formatted in the browser so the picker sees its own time zone, whatever the runner's.
+    const { date, time } = await page.evaluate((minutes) => {
+      const end = new Date(Date.now() + minutes * 60_000 + 60_000)
+      const two = (n: number) => String(n).padStart(2, '0')
+      return {
+        date: `${end.getFullYear()}-${two(end.getMonth() + 1)}-${two(end.getDate())}`,
+        time: `${two(end.getHours())}:${two(end.getMinutes())}`,
+      }
+    }, spec.endsInMinutes)
+    await page.locator('input[name="endDate"]').fill(date)
+    await page.locator('input[name="endTime"]').fill(time)
   }
 
   if (spec.weighted) {
