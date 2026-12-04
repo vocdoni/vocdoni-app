@@ -1,4 +1,4 @@
-import { Box, Button, Card, HStack, Icon, Switch, Text, VStack } from '@chakra-ui/react'
+import { Box, Button, HStack, Icon, Text, VStack } from '@chakra-ui/react'
 import {
   closestCenter,
   DndContext,
@@ -10,23 +10,15 @@ import {
 } from '@dnd-kit/core'
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
 import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable'
-import { memo, useCallback, useId, useMemo, useState } from 'react'
-import {
-  Controller,
-  FieldArrayWithId,
-  FormProvider,
-  useFieldArray,
-  useFormContext,
-  UseFormReturn,
-  useWatch,
-} from 'react-hook-form'
+import { memo, useCallback, useMemo, useState } from 'react'
+import { FieldArrayWithId, FormProvider, useFieldArray, useFormContext, UseFormReturn } from 'react-hook-form'
 import { Trans, useTranslation } from 'react-i18next'
 import { AddIcon } from '~theme/icons'
 import { ConfirmDialog } from '~components/ui/ConfirmDialog'
 import { MaxQuestionsPerProcess } from '~constants'
-import { useAppEnv } from '~src/app-env'
 import { defaultQuestion, Process } from '../common'
 import { QuestionForm } from './QuestionForm'
+import { VoterLayoutCard } from './VoterLayout'
 
 const DeleteQuestionModal = ({ open, onOpenChange, removeQuestion }) => {
   const { t } = useTranslation()
@@ -44,100 +36,6 @@ const DeleteQuestionModal = ({ open, onOpenChange, removeQuestion }) => {
       confirmText={t('process.create.question.delete.delete_button', { defaultValue: 'Delete' })}
       onConfirm={removeQuestion}
     />
-  )
-}
-
-type FormSwitchProps = {
-  name: 'startPaused' | 'oneByOne' | 'showAllQuestions'
-  label: string
-  hint: string
-  disabled?: boolean
-}
-
-const FormSwitch = ({ name, label, hint, disabled = false }: FormSwitchProps) => {
-  const { control } = useFormContext<Process>()
-  const helpId = useId()
-
-  return (
-    <Controller
-      control={control}
-      name={name}
-      render={({ field }) => (
-        <Box>
-          <Switch.Root
-            name={field.name}
-            checked={!!field.value}
-            disabled={disabled}
-            onCheckedChange={({ checked }) => field.onChange(checked)}
-          >
-            <Switch.HiddenInput onBlur={field.onBlur} aria-describedby={helpId} />
-            {/* The stock control gap is 8px and the thumb is its only child: 0 keeps the stress theme clean */}
-            <Switch.Control gap='0'>
-              <Switch.Thumb />
-            </Switch.Control>
-            <Switch.Label>{label}</Switch.Label>
-          </Switch.Root>
-          <Text id={helpId} textStyle='caption' color='fg.muted' mt='1'>
-            {hint}
-          </Text>
-        </Box>
-      )}
-    />
-  )
-}
-
-/**
- * How voters see the questions, in one card above them. With the flag off only a draft that already made a choice
- * (started paused, or stored together) shows it, read-only, so the save keeps what the draft holds.
- */
-const VoterLayoutCard = () => {
-  const { t } = useTranslation()
-  const { control } = useFormContext<Process>()
-  const { QUESTION_BY_QUESTION: enabled } = useAppEnv()
-  const startPaused = useWatch({ control, name: 'startPaused' })
-  const draftTogether = useWatch({ control, name: 'draftTogether' })
-
-  if (!enabled && !startPaused && !draftTogether) return null
-
-  return (
-    <Card.Root variant='section' size='sm' gap='4'>
-      <Card.Title>{t('process_create.voter_layout.title', { defaultValue: 'How voters answer' })}</Card.Title>
-      <FormSwitch
-        name='oneByOne'
-        label={t('process_create.one_by_one.label', { defaultValue: 'Question by question' })}
-        hint={t('process_create.one_by_one.hint', {
-          defaultValue: 'Voters answer one question per screen. Turn it off to show the questions on one screen.',
-        })}
-        disabled={!enabled}
-      />
-      <FormSwitch
-        name='startPaused'
-        label={t('process_create.start_paused.label', { defaultValue: 'Open the questions yourself' })}
-        hint={t('process_create.start_paused.hint', {
-          defaultValue:
-            "The questions start paused. You open them one by one, in groups or all at once, from the vote's page.",
-        })}
-        disabled={!enabled}
-      />
-      {startPaused && (
-        <FormSwitch
-          name='showAllQuestions'
-          label={t('process_create.show_all.label', { defaultValue: 'Show every question' })}
-          hint={t('process_create.show_all.hint', {
-            defaultValue:
-              'Voters see every question on the voting page, including the ones not open yet. Turn it off to show only the questions open now.',
-          })}
-          disabled={!enabled}
-        />
-      )}
-      {!enabled && (
-        <Text textStyle='caption' color='fg.muted'>
-          {t('process_create.voter_layout.locked', {
-            defaultValue: "This draft already has these settings. You can't change them here.",
-          })}
-        </Text>
-      )}
-    </Card.Root>
   )
 }
 
