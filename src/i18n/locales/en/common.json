@@ -1369,21 +1369,23 @@
     "settings": "Settings",
     "start_datetime": "Start date and time",
     "voter_layout": {
-      "edit": "Edit",
+      "description": "Choose when each question opens and how voters go through them.",
+      "edit": "Change",
       "layout": {
-        "label": "How do voters see the questions?",
+        "label": "How are the questions shown?",
         "one_by_one": "One per screen",
-        "one_by_one_help": "Voters answer one question at a time and review their answers before voting.",
+        "one_by_one_help": "Voters answer one question at a time and review their answers before voting. Best for many or long questions.",
         "together": "All on one screen",
-        "together_help": "Voters see every question together and vote on all of them at once."
+        "together_help": "Voters see every question together and vote on all of them at once. Best for a few short questions."
       },
       "locked": "This draft already has these settings. You can't change them here.",
+      "no": "No",
       "opening": {
-        "label": "When do questions open?",
+        "label": "Who opens the questions?",
         "paused": "I open them",
-        "paused_help": "Questions start paused. You open and close them from the vote's page, one by one or in groups.",
-        "start": "When the vote starts",
-        "start_help": "Every question opens at the start and closes when the vote ends."
+        "paused_help": "Questions start paused. You open and close them from the vote's page, one by one or in groups. Best for a live meeting.",
+        "start": "Automatically",
+        "start_help": "Every question opens at the start and closes when the vote ends. Best for votes that run over several days."
       },
       "preview": {
         "by_question": "Voters see the questions you open, one per screen, and vote on each one while it is open. Questions they voted on stay available to review. Paused and closed questions are hidden.",
@@ -1391,6 +1393,8 @@
         "by_question_together": "Voters see the questions you open on one screen and vote on them together. Questions they voted on stay visible. Paused and closed questions are hidden.",
         "by_question_together_all": "Voters see every question on one screen and vote on the open ones. Paused and closed questions show their status.",
         "closed": "Closed",
+        "example": "An example with sample questions",
+        "hidden": "Hidden from voters",
         "hide": "Hide preview",
         "one_by_one": "Voters answer one question per screen and review their answers before voting. They vote on every question at once. Afterwards they see each question with their vote and its receipt.",
         "open": "Open now",
@@ -1405,21 +1409,29 @@
       },
       "save": "Save",
       "summary": {
-        "all": "Visible to voters: every question",
-        "one_by_one": "Questions: one per screen",
-        "open": "Visible to voters: only the open questions",
-        "paused": "Opening: you open them",
-        "start": "Opening: when the vote starts",
-        "together": "Questions: all on one screen"
+        "closed_early": "A question closed early",
+        "layout": {
+          "label": "Questions shown"
+        },
+        "not_open": "A question that isn't open",
+        "opening": {
+          "label": "Questions open",
+          "paused": "When I open them",
+          "start": "When the vote starts"
+        },
+        "visible": "Visible to voters"
       },
-      "title": "How voters answer",
+      "title": "How voters see the questions",
+      "usual": "This is the usual setup. You can change it until you publish.",
       "visibility": {
-        "all": "All",
         "all_help": "Voters also see the questions that are paused, not opened yet or closed, without voting on them.",
-        "label": "Which questions do voters see?",
-        "open": "Only the open ones",
+        "closed_hide_help": "Voters who haven't voted on it no longer see it.",
+        "closed_keep_help": "They see it as closed, without voting on it.",
+        "closed_label": "If a question closes, do voters still see it?",
+        "label": "Do voters see questions that aren't open?",
         "open_help": "Voters see the questions they can answer now and the ones they already voted on."
-      }
+      },
+      "yes": "Yes"
     },
     "voter_results": {
       "help_all": "Voters can see the results on the voting page. Results hidden until the end appear when the vote ends.",

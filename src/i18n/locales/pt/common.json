@@ -1400,21 +1400,23 @@
     "settings": "Definições",
     "start_datetime": "Data e hora de início",
     "voter_layout": {
-      "edit": "Editar",
+      "description": "Escolhe quando cada pergunta abre e como os votantes as percorrem.",
+      "edit": "Alterar",
       "layout": {
-        "label": "Como veem os votantes as perguntas?",
+        "label": "Como são mostradas as perguntas?",
         "one_by_one": "Uma por ecrã",
-        "one_by_one_help": "Os votantes respondem a uma pergunta de cada vez e reveem as respostas antes de votar.",
+        "one_by_one_help": "Os votantes respondem a uma pergunta de cada vez e reveem as respostas antes de votar. Ideal para muitas perguntas ou perguntas longas.",
         "together": "Todas num ecrã",
-        "together_help": "Os votantes veem todas as perguntas juntas e votam em todas de uma vez."
+        "together_help": "Os votantes veem todas as perguntas juntas e votam em todas de uma vez. Ideal para poucas perguntas curtas."
       },
       "locked": "Este rascunho já tem estas definições. Não as podes alterar aqui.",
+      "no": "Não",
       "opening": {
-        "label": "Quando abrem as perguntas?",
+        "label": "Quem abre as perguntas?",
         "paused": "Abro-as eu",
-        "paused_help": "As perguntas começam em pausa. Abres e fechas as perguntas na página da votação, uma a uma ou em grupos.",
-        "start": "Quando a votação começa",
-        "start_help": "Todas as perguntas abrem no início e fecham quando a votação termina."
+        "paused_help": "As perguntas começam em pausa. Abres e fechas as perguntas na página da votação, uma a uma ou em grupos. Ideal para uma reunião em direto.",
+        "start": "Automaticamente",
+        "start_help": "Todas as perguntas abrem no início e fecham quando a votação termina. Ideal para votações que duram vários dias."
       },
       "preview": {
         "by_question": "Os votantes veem as perguntas que abres, uma por ecrã, e votam em cada uma enquanto está aberta. As perguntas em que votaram continuam disponíveis para rever. As perguntas em pausa e fechadas ficam ocultas.",
@@ -1422,6 +1424,8 @@
         "by_question_together": "Os votantes veem as perguntas que abres num ecrã e votam nelas em conjunto. As perguntas em que votaram continuam visíveis. As perguntas em pausa e fechadas ficam ocultas.",
         "by_question_together_all": "Os votantes veem todas as perguntas num ecrã e votam nas abertas. As perguntas em pausa e fechadas mostram o seu estado.",
         "closed": "Fechada",
+        "example": "Um exemplo com perguntas de amostra",
+        "hidden": "Oculta para os votantes",
         "hide": "Ocultar a pré-visualização",
         "one_by_one": "Os votantes respondem a uma pergunta por ecrã e reveem as respostas antes de votar. Votam em todas as perguntas de uma vez. Depois veem cada pergunta com o seu voto e o respetivo comprovativo.",
         "open": "Aberta agora",
@@ -1436,21 +1440,29 @@
       },
       "save": "Guardar",
       "summary": {
-        "all": "Visíveis para os votantes: todas as perguntas",
-        "one_by_one": "Perguntas: uma por ecrã",
-        "open": "Visíveis para os votantes: só as perguntas abertas",
-        "paused": "Abertura: abres tu",
-        "start": "Abertura: quando a votação começa",
-        "together": "Perguntas: todas num ecrã"
+        "closed_early": "Uma pergunta fechada antes do tempo",
+        "layout": {
+          "label": "Como são mostradas"
+        },
+        "not_open": "Uma pergunta que não está aberta",
+        "opening": {
+          "label": "Abertura das perguntas",
+          "paused": "Quando as abro eu",
+          "start": "Quando a votação começa"
+        },
+        "visible": "Visível para os votantes"
       },
-      "title": "Como respondem os votantes",
+      "title": "Como os votantes veem as perguntas",
+      "usual": "Esta é a configuração habitual. Podes alterá-la até publicares.",
       "visibility": {
-        "all": "Todas",
         "all_help": "Os votantes também veem as perguntas em pausa, ainda não abertas ou fechadas, sem poderem votar nelas.",
-        "label": "Que perguntas veem os votantes?",
-        "open": "Só as abertas",
+        "closed_hide_help": "Os votantes que não votaram nela deixam de a ver.",
+        "closed_keep_help": "Veem-na como fechada, sem poderem votar nela.",
+        "closed_label": "Se uma pergunta fechar, os votantes continuam a vê-la?",
+        "label": "Os votantes veem as perguntas que não estão abertas?",
         "open_help": "Os votantes veem as perguntas a que podem responder agora e aquelas em que já votaram."
-      }
+      },
+      "yes": "Sim"
     },
     "voter_results": {
       "help_all": "Quem vota pode ver os resultados na página de votação. Os resultados ocultos até ao fim aparecem quando a votação termina.",

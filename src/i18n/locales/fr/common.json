@@ -1400,21 +1400,23 @@
     "settings": "Paramètres",
     "start_datetime": "Date et heure de début",
     "voter_layout": {
+      "description": "Choisissez quand chaque question s'ouvre et comment les votants les parcourent.",
       "edit": "Modifier",
       "layout": {
-        "label": "Comment les votants voient-ils les questions ?",
+        "label": "Comment les questions sont-elles affichées ?",
         "one_by_one": "Une par écran",
-        "one_by_one_help": "Les votants répondent à une question à la fois et vérifient leurs réponses avant de voter.",
+        "one_by_one_help": "Les votants répondent à une question à la fois et vérifient leurs réponses avant de voter. Idéal pour de nombreuses questions ou des questions longues.",
         "together": "Toutes sur un écran",
-        "together_help": "Les votants voient toutes les questions ensemble et votent sur toutes en même temps."
+        "together_help": "Les votants voient toutes les questions ensemble et votent sur toutes en même temps. Idéal pour quelques questions courtes."
       },
       "locked": "Ce brouillon a déjà ces réglages. Vous ne pouvez pas les modifier ici.",
+      "no": "Non",
       "opening": {
-        "label": "Quand les questions s'ouvrent-elles ?",
+        "label": "Qui ouvre les questions ?",
         "paused": "Je les ouvre",
-        "paused_help": "Les questions commencent en pause. Vous les ouvrez et les fermez depuis la page du vote, une par une ou par groupes.",
-        "start": "Au début du vote",
-        "start_help": "Toutes les questions s'ouvrent au début et se ferment à la fin du vote."
+        "paused_help": "Les questions commencent en pause. Vous les ouvrez et les fermez depuis la page du vote, une par une ou par groupes. Idéal pour une réunion en direct.",
+        "start": "Automatiquement",
+        "start_help": "Toutes les questions s'ouvrent au début et se ferment à la fin du vote. Idéal pour les votes qui durent plusieurs jours."
       },
       "preview": {
         "by_question": "Les votants voient les questions que vous ouvrez, une par écran, et votent sur chacune tant qu'elle est ouverte. Les questions sur lesquelles ils ont voté restent consultables. Les questions en pause et fermées sont masquées.",
@@ -1422,6 +1424,8 @@
         "by_question_together": "Les votants voient les questions que vous ouvrez sur un écran et votent dessus ensemble. Les questions sur lesquelles ils ont voté restent visibles. Les questions en pause et fermées sont masquées.",
         "by_question_together_all": "Les votants voient toutes les questions sur un écran et votent sur celles qui sont ouvertes. Les questions en pause et fermées affichent leur statut.",
         "closed": "Fermée",
+        "example": "Un exemple avec des questions fictives",
+        "hidden": "Masquée pour les votants",
         "hide": "Masquer l'aperçu",
         "one_by_one": "Les votants répondent à une question par écran et vérifient leurs réponses avant de voter. Ils votent sur toutes les questions en même temps. Ensuite, ils voient chaque question avec leur vote et son reçu.",
         "open": "Ouverte maintenant",
@@ -1436,21 +1440,29 @@
       },
       "save": "Enregistrer",
       "summary": {
-        "all": "Visibles pour les votants : toutes les questions",
-        "one_by_one": "Questions : une par écran",
-        "open": "Visibles pour les votants : seulement les questions ouvertes",
-        "paused": "Ouverture : vous les ouvrez",
-        "start": "Ouverture : au début du vote",
-        "together": "Questions : toutes sur un écran"
+        "closed_early": "Une question fermée plus tôt",
+        "layout": {
+          "label": "Affichage des questions"
+        },
+        "not_open": "Une question non ouverte",
+        "opening": {
+          "label": "Ouverture des questions",
+          "paused": "Quand je les ouvre",
+          "start": "Au début du vote"
+        },
+        "visible": "Visible pour les votants"
       },
-      "title": "Comment les votants répondent",
+      "title": "Comment les votants voient les questions",
+      "usual": "C'est la configuration habituelle. Vous pouvez la modifier jusqu'à la publication.",
       "visibility": {
-        "all": "Toutes",
         "all_help": "Les votants voient aussi les questions en pause, pas encore ouvertes ou fermées, sans pouvoir voter dessus.",
-        "label": "Quelles questions les votants voient-ils ?",
-        "open": "Seulement les ouvertes",
+        "closed_hide_help": "Les votants qui n'ont pas voté dessus ne la voient plus.",
+        "closed_keep_help": "Ils la voient comme fermée, sans pouvoir voter dessus.",
+        "closed_label": "Si une question se ferme, les votants la voient-ils encore ?",
+        "label": "Les votants voient-ils les questions qui ne sont pas ouvertes ?",
         "open_help": "Les votants voient les questions auxquelles ils peuvent répondre maintenant et celles sur lesquelles ils ont déjà voté."
-      }
+      },
+      "yes": "Oui"
     },
     "voter_results": {
       "help_all": "Les votants peuvent voir les résultats sur la page de vote. Les résultats masqués jusqu'à la fin apparaissent à la clôture du vote.",

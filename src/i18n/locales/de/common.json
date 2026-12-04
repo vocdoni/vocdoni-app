@@ -1369,21 +1369,23 @@
     "settings": "Einstellungen",
     "start_datetime": "Startdatum und -uhrzeit",
     "voter_layout": {
-      "edit": "Bearbeiten",
+      "description": "Lege fest, wann jede Frage geöffnet wird und wie die Wählenden sie durchgehen.",
+      "edit": "Ändern",
       "layout": {
-        "label": "Wie sehen die Wählenden die Fragen?",
+        "label": "Wie werden die Fragen angezeigt?",
         "one_by_one": "Eine pro Seite",
-        "one_by_one_help": "Die Wählenden beantworten eine Frage nach der anderen und prüfen ihre Antworten, bevor sie abstimmen.",
+        "one_by_one_help": "Die Wählenden beantworten eine Frage nach der anderen und prüfen ihre Antworten, bevor sie abstimmen. Ideal für viele oder lange Fragen.",
         "together": "Alle auf einer Seite",
-        "together_help": "Die Wählenden sehen alle Fragen zusammen und stimmen über alle auf einmal ab."
+        "together_help": "Die Wählenden sehen alle Fragen zusammen und stimmen über alle auf einmal ab. Ideal für wenige kurze Fragen."
       },
       "locked": "Dieser Entwurf hat diese Einstellungen bereits. Du kannst sie hier nicht ändern.",
+      "no": "Nein",
       "opening": {
-        "label": "Wann werden die Fragen geöffnet?",
+        "label": "Wer öffnet die Fragen?",
         "paused": "Ich öffne sie",
-        "paused_help": "Die Fragen beginnen pausiert. Du öffnest und schließt sie auf der Seite der Abstimmung, einzeln oder in Gruppen.",
-        "start": "Wenn die Abstimmung beginnt",
-        "start_help": "Alle Fragen werden zu Beginn geöffnet und geschlossen, wenn die Abstimmung endet."
+        "paused_help": "Die Fragen beginnen pausiert. Du öffnest und schließt sie auf der Seite der Abstimmung, einzeln oder in Gruppen. Ideal für eine Live-Versammlung.",
+        "start": "Automatisch",
+        "start_help": "Alle Fragen werden zu Beginn geöffnet und geschlossen, wenn die Abstimmung endet. Ideal für Abstimmungen, die mehrere Tage laufen."
       },
       "preview": {
         "by_question": "Die Wählenden sehen die Fragen, die du öffnest, eine pro Seite, und stimmen über jede ab, solange sie geöffnet ist. Fragen, bei denen sie abgestimmt haben, bleiben zum Nachsehen verfügbar. Pausierte und geschlossene Fragen sind ausgeblendet.",
@@ -1391,6 +1393,8 @@
         "by_question_together": "Die Wählenden sehen die Fragen, die du öffnest, auf einer Seite und stimmen gemeinsam über sie ab. Fragen, bei denen sie abgestimmt haben, bleiben sichtbar. Pausierte und geschlossene Fragen sind ausgeblendet.",
         "by_question_together_all": "Die Wählenden sehen alle Fragen auf einer Seite und stimmen über die geöffneten ab. Pausierte und geschlossene Fragen zeigen ihren Status.",
         "closed": "Geschlossen",
+        "example": "Ein Beispiel mit Beispielfragen",
+        "hidden": "Für die Wählenden ausgeblendet",
         "hide": "Vorschau ausblenden",
         "one_by_one": "Die Wählenden beantworten eine Frage pro Seite und prüfen ihre Antworten, bevor sie abstimmen. Sie stimmen über alle Fragen auf einmal ab. Danach sehen sie jede Frage mit ihrer Stimme und deren Beleg.",
         "open": "Jetzt geöffnet",
@@ -1405,21 +1409,29 @@
       },
       "save": "Speichern",
       "summary": {
-        "all": "Für Wählende sichtbar: alle Fragen",
-        "one_by_one": "Fragen: eine pro Seite",
-        "open": "Für Wählende sichtbar: nur die geöffneten Fragen",
-        "paused": "Öffnung: du öffnest sie",
-        "start": "Öffnung: wenn die Abstimmung beginnt",
-        "together": "Fragen: alle auf einer Seite"
+        "closed_early": "Eine vorzeitig geschlossene Frage",
+        "layout": {
+          "label": "Anzeige der Fragen"
+        },
+        "not_open": "Eine nicht geöffnete Frage",
+        "opening": {
+          "label": "Öffnung der Fragen",
+          "paused": "Wenn ich sie öffne",
+          "start": "Wenn die Abstimmung beginnt"
+        },
+        "visible": "Für die Wählenden sichtbar"
       },
-      "title": "So antworten die Wählenden",
+      "title": "Wie die Wählenden die Fragen sehen",
+      "usual": "Das ist die übliche Einstellung. Du kannst sie ändern, bis du veröffentlichst.",
       "visibility": {
-        "all": "Alle",
         "all_help": "Die Wählenden sehen auch pausierte, noch nicht geöffnete und geschlossene Fragen, ohne darüber abzustimmen.",
-        "label": "Welche Fragen sehen die Wählenden?",
-        "open": "Nur die geöffneten",
+        "closed_hide_help": "Wählende, die nicht darüber abgestimmt haben, sehen sie nicht mehr.",
+        "closed_keep_help": "Sie sehen die Frage als geschlossen, ohne darüber abstimmen zu können.",
+        "closed_label": "Wenn eine Frage geschlossen wird, sehen die Wählenden sie dann noch?",
+        "label": "Sehen die Wählenden Fragen, die nicht geöffnet sind?",
         "open_help": "Die Wählenden sehen die Fragen, die sie jetzt beantworten können, und die, bei denen sie schon abgestimmt haben."
-      }
+      },
+      "yes": "Ja"
     },
     "voter_results": {
       "help_all": "Die Abstimmenden sehen die Ergebnisse auf der Abstimmungsseite. Bis zum Ende verborgene Ergebnisse erscheinen, wenn die Abstimmung endet.",

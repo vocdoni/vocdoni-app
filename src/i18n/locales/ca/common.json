@@ -1400,21 +1400,23 @@
     "settings": "Configuració",
     "start_datetime": "Data i hora d'inici",
     "voter_layout": {
-      "edit": "Edita",
+      "description": "Tria quan s'obre cada pregunta i com les recorren els votants.",
+      "edit": "Canvia",
       "layout": {
-        "label": "Com veuen les preguntes els votants?",
+        "label": "Com es mostren les preguntes?",
         "one_by_one": "Una per pantalla",
-        "one_by_one_help": "Els votants responen una pregunta cada vegada i revisen les respostes abans de votar.",
+        "one_by_one_help": "Els votants responen una pregunta cada vegada i revisen les respostes abans de votar. Ideal per a moltes preguntes o preguntes llargues.",
         "together": "Totes en una pantalla",
-        "together_help": "Els votants veuen totes les preguntes juntes i les voten totes alhora."
+        "together_help": "Els votants veuen totes les preguntes juntes i les voten totes alhora. Ideal per a poques preguntes curtes."
       },
       "locked": "Aquest esborrany ja té aquesta configuració. Aquí no la pots canviar.",
+      "no": "No",
       "opening": {
-        "label": "Quan s'obren les preguntes?",
+        "label": "Qui obre les preguntes?",
         "paused": "Les obro jo",
-        "paused_help": "Les preguntes comencen en pausa. Les obres i les tanques des de la pàgina de la votació, una a una o en grups.",
-        "start": "Quan comença la votació",
-        "start_help": "Totes les preguntes s'obren a l'inici i es tanquen quan acaba la votació."
+        "paused_help": "Les preguntes comencen en pausa. Les obres i les tanques des de la pàgina de la votació, una a una o en grups. Ideal per a una reunió en directe.",
+        "start": "Automàticament",
+        "start_help": "Totes les preguntes s'obren a l'inici i es tanquen quan acaba la votació. Ideal per a votacions que duren diversos dies."
       },
       "preview": {
         "by_question": "Els votants veuen les preguntes que obres, una per pantalla, i voten cadascuna mentre està oberta. Les preguntes que han votat continuen disponibles per revisar-les. Les preguntes en pausa i les tancades queden amagades.",
@@ -1422,6 +1424,8 @@
         "by_question_together": "Els votants veuen les preguntes que obres en una pantalla i les voten juntes. Les preguntes que han votat continuen visibles. Les preguntes en pausa i les tancades queden amagades.",
         "by_question_together_all": "Els votants veuen totes les preguntes en una pantalla i voten les obertes. Les preguntes en pausa i les tancades mostren el seu estat.",
         "closed": "Tancada",
+        "example": "Un exemple amb preguntes de mostra",
+        "hidden": "Amagada per als votants",
         "hide": "Amaga la previsualització",
         "one_by_one": "Els votants responen una pregunta per pantalla i revisen les respostes abans de votar. Voten totes les preguntes alhora. Després veuen cada pregunta amb el seu vot i el comprovant.",
         "open": "Oberta ara",
@@ -1436,21 +1440,29 @@
       },
       "save": "Desa",
       "summary": {
-        "all": "Visibles per als votants: totes les preguntes",
-        "one_by_one": "Preguntes: una per pantalla",
-        "open": "Visibles per als votants: només les preguntes obertes",
-        "paused": "Obertura: les obres tu",
-        "start": "Obertura: quan comença la votació",
-        "together": "Preguntes: totes en una pantalla"
+        "closed_early": "Una pregunta tancada abans d'hora",
+        "layout": {
+          "label": "Com es mostren"
+        },
+        "not_open": "Una pregunta que no és oberta",
+        "opening": {
+          "label": "Obertura de les preguntes",
+          "paused": "Quan les obro jo",
+          "start": "Quan comença la votació"
+        },
+        "visible": "Visible per als votants"
       },
-      "title": "Com responen els votants",
+      "title": "Com veuen les preguntes els votants",
+      "usual": "Aquesta és la configuració habitual. Pots canviar-la fins que publiquis.",
       "visibility": {
-        "all": "Totes",
         "all_help": "Els votants també veuen les preguntes en pausa, les que encara no s'han obert i les tancades, sense poder-les votar.",
-        "label": "Quines preguntes veuen els votants?",
-        "open": "Només les obertes",
+        "closed_hide_help": "Els votants que no hi han votat deixen de veure-la.",
+        "closed_keep_help": "La veuen com a tancada, sense poder-hi votar.",
+        "closed_label": "Si una pregunta es tanca, els votants la continuen veient?",
+        "label": "Els votants veuen les preguntes que no són obertes?",
         "open_help": "Els votants veuen les preguntes que poden respondre ara i les que ja han votat."
-      }
+      },
+      "yes": "Sí"
     },
     "voter_results": {
       "help_all": "Qui vota pot veure els resultats a la pàgina de votació. Els resultats ocults fins al final apareixen quan acaba la votació.",

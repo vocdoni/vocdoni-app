@@ -1369,21 +1369,23 @@
     "settings": "Konfigurazioa",
     "start_datetime": "Hasiera-data eta -ordua",
     "voter_layout": {
-      "edit": "Editatu",
+      "description": "Aukeratu noiz irekitzen den galdera bakoitza eta nola ibiltzen diren botoemaileak haietatik.",
+      "edit": "Aldatu",
       "layout": {
-        "label": "Nola ikusten dituzte botoemaileek galderak?",
+        "label": "Nola erakusten dira galderak?",
         "one_by_one": "Bat pantailako",
-        "one_by_one_help": "Botoemaileek galdera bati erantzuten diote aldi bakoitzean, eta erantzunak berrikusten dituzte bozkatu aurretik.",
+        "one_by_one_help": "Botoemaileek galdera bati erantzuten diote aldi bakoitzean, eta erantzunak berrikusten dituzte bozkatu aurretik. Galdera askotarako edo luzeetarako egokia.",
         "together": "Denak pantaila batean",
-        "together_help": "Botoemaileek galdera guztiak batera ikusten dituzte eta denak batera bozkatzen dituzte."
+        "together_help": "Botoemaileek galdera guztiak batera ikusten dituzte eta denak batera bozkatzen dituzte. Galdera gutxi eta laburretarako egokia."
       },
       "locked": "Zirriborro honek badu konfigurazio hau. Hemen ezin duzu aldatu.",
+      "no": "Ez",
       "opening": {
-        "label": "Noiz irekitzen dira galderak?",
+        "label": "Nork irekitzen ditu galderak?",
         "paused": "Nik irekitzen ditut",
-        "paused_help": "Galderak pausatuta hasten dira. Bozketaren orritik irekitzen eta ixten dituzu, banan-banan edo taldeka.",
-        "start": "Bozketa hastean",
-        "start_help": "Galdera guztiak hasieran irekitzen dira eta bozketa amaitzean ixten dira."
+        "paused_help": "Galderak pausatuta hasten dira. Bozketaren orritik irekitzen eta ixten dituzu, banan-banan edo taldeka. Zuzeneko bilera baterako egokia.",
+        "start": "Automatikoki",
+        "start_help": "Galdera guztiak hasieran irekitzen dira eta bozketa amaitzean ixten dira. Zenbait egunez irauten duten bozketetarako egokia."
       },
       "preview": {
         "by_question": "Botoemaileek zuk irekitzen dituzun galderak ikusten dituzte, bat pantailako, eta bakoitza irekita dagoen bitartean bozkatzen dute. Bozkatu dituzten galderak berrikusteko eskuragarri jarraitzen dute. Pausatutako eta itxitako galderak ezkutatuta daude.",
@@ -1391,6 +1393,8 @@
         "by_question_together": "Botoemaileek zuk irekitzen dituzun galderak pantaila batean ikusten dituzte eta batera bozkatzen dituzte. Bozkatu dituzten galderak ikusgai jarraitzen dute. Pausatutako eta itxitako galderak ezkutatuta daude.",
         "by_question_together_all": "Botoemaileek galdera guztiak pantaila batean ikusten dituzte eta irekitakoak bozkatzen dituzte. Pausatutako eta itxitako galderek beren egoera erakusten dute.",
         "closed": "Itxita",
+        "example": "Adibide bat lagineko galderekin",
+        "hidden": "Botoemaileentzat ezkutuan",
         "hide": "Ezkutatu aurrebista",
         "one_by_one": "Botoemaileek galdera bat erantzuten dute pantailako, eta erantzunak berrikusten dituzte bozkatu aurretik. Galdera guztiak batera bozkatzen dituzte. Ondoren, galdera bakoitza ikusten dute bere botoarekin eta ziurtagiriarekin.",
         "open": "Orain irekita",
@@ -1405,21 +1409,29 @@
       },
       "save": "Gorde",
       "summary": {
-        "all": "Botoemaileentzat ikusgai: galdera guztiak",
-        "one_by_one": "Galderak: bat pantailako",
-        "open": "Botoemaileentzat ikusgai: irekitako galderak bakarrik",
-        "paused": "Irekiera: zuk irekitzen dituzu",
-        "start": "Irekiera: bozketa hastean",
-        "together": "Galderak: denak pantaila batean"
+        "closed_early": "Garaiz aurretik itxitako galdera bat",
+        "layout": {
+          "label": "Nola erakusten diren"
+        },
+        "not_open": "Irekita ez dagoen galdera bat",
+        "opening": {
+          "label": "Galderen irekiera",
+          "paused": "Nik irekitzen ditudanean",
+          "start": "Bozketa hastean"
+        },
+        "visible": "Botoemaileentzat ikusgai"
       },
-      "title": "Nola erantzuten duten botoemaileek",
+      "title": "Nola ikusten dituzten galderak botoemaileek",
+      "usual": "Hau da ohiko konfigurazioa. Argitaratu arte alda dezakezu.",
       "visibility": {
-        "all": "Denak",
         "all_help": "Botoemaileek pausatutako, oraindik ireki gabeko eta itxitako galderak ere ikusten dituzte, bozkatu gabe.",
-        "label": "Zer galdera ikusten dituzte botoemaileek?",
-        "open": "Irekitakoak bakarrik",
+        "closed_hide_help": "Bozkatu ez duten botoemaileek ez dute gehiago ikusiko.",
+        "closed_keep_help": "Itxita ikusten dute, bertan bozkatu gabe.",
+        "closed_label": "Galdera bat ixten bada, botoemaileek ikusten jarraitzen dute?",
+        "label": "Botoemaileek irekita ez dauden galderak ikusten dituzte?",
         "open_help": "Botoemaileek orain erantzun ditzaketen galderak eta dagoeneko bozkatu dituztenak ikusten dituzte."
-      }
+      },
+      "yes": "Bai"
     },
     "voter_results": {
       "help_all": "Bozkatzaileek emaitzak bozketa-orrian ikus ditzakete. Amaiera arte ezkutuan dauden emaitzak bozketa amaitzean agertzen dira.",
