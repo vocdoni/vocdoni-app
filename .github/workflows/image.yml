@@ -19,8 +19,8 @@ on:
 permissions:
   contents: read
 
-# Runs for the same commit queue, so the second one finds the image and retags it. Tag runs never
-# build, so they get their own group, where no run of the commit can cancel them while pending.
+# Runs for the same commit queue, so the second one finds the image and retags it. Tag runs get
+# their own group, where no run of the commit can cancel them, and wait for :<sha> instead.
 concurrency:
   group: image-${{ (github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref_type == 'tag')) && github.ref || inputs.sha || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -47,7 +47,7 @@ jobs:
           ref: ${{ inputs.sha }}
       - uses: docker/setup-buildx-action@v4
       # Branch tags only on pushes: a dispatched commit need not be its branch's head. A tag push
-      # only adds the tag name to the commit's existing :<sha>, so the release is the tested image.
+      # only adds the tag name to the commit's :<sha>, so the release and the commit share one digest.
       - name: Image tags
         id: meta
         uses: docker/metadata-action@v6
@@ -83,9 +83,11 @@ jobs:
           }
           sha=$(digest "$IMAGE:$SHA")
           if [ "$IS_TAG" = true ]; then
-            # A build here would publish an untested image under the release tag.
+            # Never build here: it could race the commit's own build and give :<sha> two digests. A tag
+            # pushed with its branch waits for that build (up to 40 min) instead.
+            for _ in $(seq 80); do [ -n "$sha" ] && break; sleep 30; sha=$(digest "$IMAGE:$SHA"); done
             if [ -z "$sha" ]; then
-              echo "::error::no :$SHA image yet; dispatch the Image workflow for $SHA (or wait for its branch build) and re-run this tag run"
+              echo "::error::no :$SHA image after 40 min; dispatch the Image workflow for $SHA from a branch and re-run this tag run"
               exit 1
             fi
             version=$(digest "$IMAGE:$VERSION")
