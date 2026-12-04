@@ -1,12 +1,12 @@
 name: Image
 
-# Publishes ghcr.io/vocdoni/vocdoni-app:<sha> and :<branch>, and :<tag> for release tags; release
+# Publishes ghcr.io/vocdoni/vocdoni-app:<sha> and :<branch>, or only :<tag> for release tags; release
 # manifests in vocdoni/vocdoni-infra pin these by digest. Config is read at runtime
 # (src/app-env-build.ts), so one image serves every environment. Pull requests only build it.
 on:
   push:
     branches: [develop, 'h/**']
-    tags: ['v*', '[0-9]+.[0-9]+.[0-9]+*']
+    tags: ['v[0-9]+.[0-9]+.[0-9]+*', '[0-9]+.[0-9]+.[0-9]+*']
   pull_request:
   # Builds the image of any commit, such as the one a deploy branch runs before it switches to images.
   workflow_dispatch:
@@ -19,8 +19,8 @@ on:
 permissions:
   contents: read
 
-# Runs for the same commit queue, so the second one finds the image and retags it. Tag runs build
-# only the version tag, in their own group, so no run of the commit can cancel them.
+# Runs for the same commit queue (GitHub keeps one pending), so the next one finds the image and
+# retags it. Tag runs build only the version tag in their own group, out of the commit's queue.
 concurrency:
   group: image-${{ (github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref_type == 'tag')) && github.ref || inputs.sha || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -85,8 +85,8 @@ jobs:
           found=$(digest "$IMAGE:$ref")
           if [ -n "$found" ] && [ "$IS_TAG" = true ]; then
             # A tag deleted and re-pushed on another commit must not pass on the old commit's image.
-            docker buildx imagetools inspect "$IMAGE:$ref" --format '{{json .Image}}' \
-              | grep -q "\"org.opencontainers.image.revision\": *\"$SHA\"" \
+            config=$(docker buildx imagetools inspect "$IMAGE:$ref" --format '{{json .Image}}')
+            grep -q "\"org.opencontainers.image.revision\": *\"$SHA\"" <<<"$config" \
               || { echo "::error::$IMAGE:$ref already published for another commit"; exit 1; }
             echo "::notice::$IMAGE:$ref already published"
           fi
