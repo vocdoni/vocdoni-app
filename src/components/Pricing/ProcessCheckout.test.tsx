@@ -375,16 +375,25 @@ describe('ProcessCheckout', () => {
     })
 
     it('shows "Vote published", announces it, and hands off only after the beat', async () => {
-      const { onPublished } = renderView({ start: { kind: 'publishing' }, successMs: 300 })
+      // Only timers are faked: findByText would wait on a faked setTimeout
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+      try {
+        const { onPublished } = renderView({ start: { kind: 'publishing' }, successMs: 300 })
+        await act(() => vi.advanceTimersByTimeAsync(0))
 
-      expect(await screen.findByText('Vote published', visible)).toBeInTheDocument()
-      expect(screen.getByRole('status')).toHaveTextContent('Vote published')
-      // Still showing: the hand-off waits for the beat, and the dialog cannot be dismissed meanwhile
-      expect(onPublished).not.toHaveBeenCalled()
-      expect(screen.queryByRole('button', { name: 'Close' })).not.toBeInTheDocument()
+        expect(screen.getByText('Vote published', visible)).toBeInTheDocument()
+        expect(screen.getByRole('status')).toHaveTextContent('Vote published')
+        // Still showing: the hand-off waits for the beat, and the dialog cannot be dismissed meanwhile
+        await act(() => vi.advanceTimersByTimeAsync(299))
+        expect(onPublished).not.toHaveBeenCalled()
+        expect(screen.queryByRole('button', { name: 'Close' })).not.toBeInTheDocument()
 
-      await waitFor(() => expect(onPublished).toHaveBeenCalledWith(processId), { timeout: 2000 })
-      expect(onPublished).toHaveBeenCalledTimes(1)
+        await act(() => vi.advanceTimersByTimeAsync(1))
+        expect(onPublished).toHaveBeenCalledTimes(1)
+        expect(onPublished).toHaveBeenCalledWith(processId)
+      } finally {
+        vi.useRealTimers()
+      }
     })
   })
 
