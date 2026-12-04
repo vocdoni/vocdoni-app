@@ -81,13 +81,22 @@ jobs:
             if out=$(docker buildx imagetools inspect "$1" --format '{{.Manifest.Digest}}' 2>&1); then echo "$out"
             elif ! grep -qiE 'not found|manifest unknown|name unknown' <<<"$out"; then echo "$out" >&2; return 1; fi
           }
-          if [ "$IS_TAG" = true ]; then ref=$VERSION; else ref=$SHA; fi
+          if [ "$IS_TAG" = true ]; then
+            # The tag filter is a glob, so it also lets through 1.2.3.4 or v1.2.3foo.
+            [[ $GITHUB_REF_NAME =~ ^v?[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] \
+              || { echo "::error::$GITHUB_REF_NAME is not [v]X.Y.Z or [v]X.Y.Z-<pre-release>"; exit 1; }
+            ref=$VERSION
+          else ref=$SHA; fi
           found=$(digest "$IMAGE:$ref")
           if [ -n "$found" ] && [ "$IS_TAG" = true ]; then
             # A tag deleted and re-pushed on another commit must not pass on the old commit's image.
             config=$(docker buildx imagetools inspect "$IMAGE:$ref" --format '{{json .Image}}')
-            grep -q "\"org.opencontainers.image.revision\": *\"$SHA\"" <<<"$config" \
-              || { echo "::error::$IMAGE:$ref already published for another commit"; exit 1; }
+            rev=$(grep -oE '"org.opencontainers.image.revision": *"[^"]*"' <<<"$config" | sed -E 's/.*"([^"]*)"$/\1/' || true)
+            if [ -z "$rev" ]; then
+              echo "::error::$IMAGE:$ref already published with no revision label, by an unknown builder"; exit 1
+            elif [ "$rev" != "$SHA" ]; then
+              echo "::error::$IMAGE:$ref already published for commit $rev"; exit 1
+            fi
             echo "::notice::$IMAGE:$ref already published"
           fi
           echo "found=$([ -n "$found" ] && echo true || echo false)" >>"$GITHUB_OUTPUT"
