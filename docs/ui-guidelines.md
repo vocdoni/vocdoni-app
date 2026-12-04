@@ -669,9 +669,9 @@ it when the code goes.
    `style-inventory.ts` so the scanner skips them; add a new one there too.
 
 5. **Mind the collision.** A raw token whose dashed name equals a nested semantic path (a raw `elevation-rest` next to a
-   semantic `elevation.rest`) shares a CSS variable with it and white-screens the app at runtime. The "token names" test
-   in `system.test.ts` fails on it, in the stock and a branded system. Parents with a `DEFAULT` and raw names without
-   the dashed form of a semantic path avoid it.
+   semantic `elevation.rest`) shares a CSS variable with it and white-screens the app at runtime. The "has no two tokens
+   sharing a CSS variable" test in `surface.test.ts` fails on it, in the stock and a branded system. Parents with a
+   `DEFAULT` and raw names without the dashed form of a semantic path avoid it.
 6. **Regenerate the typings** with `pnpm chakra:typegen` (nothing to commit: the output lives in `node_modules`), then
    check a page in both colour modes, with and without `PRIMARY_COLOR`. If `tsc` complains about a recipe variant or
    token that exists, the generated typings are stale: run typegen again.
@@ -705,7 +705,7 @@ escape is not a way around the ratchet.
 | Check                                                 | Command                                             | In CI                                                                    |
 | ----------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------ |
 | Types, including `strictTokens`                       | `pnpm lint`                                         | `Lint` step of `Build (dev)` / `Build (stg)`                             |
-| Theme integrity (real tokens, no shared CSS variable) | `pnpm test src/theme/system.test.ts`                | `Test` step of the same jobs                                             |
+| Theme integrity (real tokens, no shared CSS variable) | `pnpm test src/theme/system.test.ts src/theme/surface.test.ts` | `Test` step of the same jobs                                             |
 | Style inventory                                       | `pnpm test src/theme/style-inventory.test.ts`       | `Test` step of the same jobs                                             |
 | Stress theme                                          | `pnpm ui:snapshot -- --label stress --theme stress` | `Stress theme` job (any PR that touches what renders, whatever its base) |
 | Accessibility (axe)                                   | `pnpm ui:snapshot -- --label a11y --a11y`           | `Accessibility (axe)` job (same trigger as `Stress theme`)               |
