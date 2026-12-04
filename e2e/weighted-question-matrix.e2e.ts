@@ -23,7 +23,7 @@ import { expect, prepareContext, test } from './helpers/fixtures'
  * single/multi × plain/extended matrix at once.
  *
  * The non-weighted single-choice-plain corner is already covered by
- * `csp-2fa-voting.e2e.ts`, so this spec takes the rest in one weighted
+ * `voter-journey-all-at-once.e2e.ts`, so this spec takes the rest in one weighted
  * process: single+extended, multi+plain and multi+extended questions, voted in
  * one batch by a member whose voting power is 7. The weight is asserted at
  * both ends — the voter sees it before voting, and the public results tally 7
@@ -140,12 +140,12 @@ test.describe('weighted voting across the question matrix', () => {
       // carries its unit.
       const tallyRow = (choice: string) => results.locator('div').filter({ hasText: choice }).last()
 
-      await expect(tallyRow('Reject renewal')).toContainText('7 weighted votes')
-      await expect(tallyRow('Approve renewal')).toContainText('0 weighted votes')
-      await expect(tallyRow('Alice Example')).toContainText('7 weighted votes')
-      await expect(tallyRow('Bob Example')).toContainText('7 weighted votes')
-      await expect(tallyRow('New park')).toContainText('7 weighted votes')
-      await expect(tallyRow('New library')).toContainText('0 weighted votes')
+      await expect(tallyRow('Reject renewal')).toContainText(/(?<!\d)7 weighted votes/)
+      await expect(tallyRow('Approve renewal')).toContainText(/(?<!\d)0 weighted votes/)
+      await expect(tallyRow('Alice Example')).toContainText(/(?<!\d)7 weighted votes/)
+      await expect(tallyRow('Bob Example')).toContainText(/(?<!\d)7 weighted votes/)
+      await expect(tallyRow('New park')).toContainText(/(?<!\d)7 weighted votes/)
+      await expect(tallyRow('New library')).toContainText(/(?<!\d)0 weighted votes/)
     } finally {
       await observerContext.close()
     }
