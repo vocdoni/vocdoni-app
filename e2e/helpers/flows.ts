@@ -262,21 +262,20 @@ const fillQuestion = async (page: Page, index: number, question: QuestionSpec): 
 }
 
 /**
- * Sets "How voters answer" in its dialog: each choice is a radio card whose hidden input carries the value, and the
- * card (a label) is the click target. Save is the footer's last button.
+ * Sets "How voters see the questions" in its dialog: each choice is a segment whose hidden input carries the value, and
+ * the segment (a label) is the click target. One per screen with every question open has no third question. Save is
+ * the footer's last button.
  */
-const chooseVoterLayout = async (
+export const chooseVoterLayout = async (
   page: Page,
   choices: { oneByOne: boolean; startPaused: boolean; showAllQuestions: boolean }
 ): Promise<void> => {
   await page.getByTestId('voter-layout-edit').click()
   const dialog = page.getByRole('dialog')
-  for (const value of [
-    choices.oneByOne ? 'oneByOne' : 'together',
-    choices.startPaused ? 'paused' : 'start',
-    choices.showAllQuestions ? 'all' : 'open',
-  ]) {
-    // `has` resolves inside each card, so its locator must not be dialog-scoped.
+  const values = [choices.oneByOne ? 'oneByOne' : 'together', choices.startPaused ? 'paused' : 'start']
+  if (choices.startPaused || !choices.oneByOne) values.push(choices.showAllQuestions ? 'all' : 'open')
+  for (const value of values) {
+    // `has` resolves inside each segment, so its locator must not be dialog-scoped.
     const selector = `input[value="${value}"]`
     await dialog
       .locator('[data-part="item"]')
