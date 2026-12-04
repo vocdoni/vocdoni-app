@@ -7,11 +7,20 @@ import net from 'node:net'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
-import { A11Y_UPDATE_FLAG, checkA11y, compareA11y, safeAudit } from './a11y.mjs'
+import { A11Y_BASELINE, A11Y_UPDATE_FLAG, checkA11y, compareA11y, safeAudit } from './a11y.mjs'
 import { readBaseline } from './baseline.mjs'
 import { FAKE_TOKEN, FIXED_NOW, MOCK_PORT, ORG, TOKEN_EXPIRY, startMock } from './mock-saas.mjs'
 import { captureName, captureNames, DEFAULT_MODES, DEFAULT_VIEWPORTS, ROUTES, statesAt } from './routes.mjs'
-import { checkStress, loadSpec, probe, STRESS_MODULE, stressAlias, UPDATE_FLAG } from './stress.mjs'
+import {
+  checkStress,
+  loadSpec,
+  overStressBaseline,
+  probe,
+  STRESS_BASELINE,
+  STRESS_MODULE,
+  stressAlias,
+  UPDATE_FLAG,
+} from './stress.mjs'
 
 const USAGE = `pnpm ui:snapshot -- --label <name> [--primary-color <hex>] [--url <base>] [--routes a,b]
                     [--viewports 1440,390] [--modes light,dark] [--no-warmup] [--build]
@@ -714,16 +723,10 @@ const gitInfo = () => {
 
 const RELOAD_RE = /new dependencies optimized|optimized dependencies changed|page reload/i
 
-const HERE = path.dirname(fileURLToPath(import.meta.url))
 // Whether a capture has a count its ratchet baseline does not allow, as checkStress and checkA11y count them.
-const overBaseline = (file, { stress, a11y }) => {
-  const stressBefore = readBaseline(path.join(HERE, 'stress-baseline.json'))[file] ?? {}
-  const a11yBaseline = readBaseline(path.join(HERE, 'a11y-baseline.json'))
-  return (
-    (!!stress && Object.entries(stress).some(([key, { count }]) => count > (stressBefore[key] ?? 0))) ||
-    (!!a11y && compareA11y([{ file, a11y }], a11yBaseline).added.length > 0)
-  )
-}
+const overBaseline = (file, { stress, a11y }, baselines) =>
+  (!!stress && overStressBaseline(baselines.stress[file] ?? {}, stress).length > 0) ||
+  (!!a11y && compareA11y([{ file, a11y }], baselines.a11y).added.length > 0)
 
 const main = async () => {
   const opts = parseCli()
@@ -894,6 +897,10 @@ const main = async () => {
 
     const captures = []
     const captureStart = app ? app.log().length : 0
+    // Read once, not per capture: the baselines only change after every capture has run.
+    const baselines = opts.checksOnly
+      ? { stress: readBaseline(STRESS_BASELINE), a11y: readBaseline(A11Y_BASELINE) }
+      : null
     const screenshot = (page, name, fullPage) =>
       page.screenshot({
         path: path.join(outDir, `${name}.png`),
@@ -911,7 +918,7 @@ const main = async () => {
       return Object.keys(styles.elements).length
     }
     const shotIfFlagged = async (page, name, fullPage, checks) => {
-      if (opts.checksOnly && overBaseline(name, checks)) await screenshot(page, name, fullPage)
+      if (opts.checksOnly && overBaseline(name, checks, baselines)) await screenshot(page, name, fullPage)
     }
     const described = (elements) => (elements === null ? 'checks only' : `${elements} elements`)
 
