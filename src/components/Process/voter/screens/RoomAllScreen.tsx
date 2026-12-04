@@ -91,7 +91,7 @@ export const RoomAllScreen = () => {
           </Box>
         )
       })}
-      {keepCode && <KeepCodes />}
+      {keepCode && <KeepCodes actionsOnly />}
       <RoomCastError failed={failed} />
       <VoterActionBar
         primary={<RoomCastButton ready={ready} failed={failed} describedBy={reason} onCast={() => void castGroup()} />}

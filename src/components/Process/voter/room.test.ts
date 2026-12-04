@@ -1,5 +1,13 @@
 import type { QuestionState } from '~utils/vote-state'
-import { ROOM_SCREENS, roomNextIndex, roomProgress, roomRail, roomRowOf, type RoomRailEntry } from './room'
+import {
+  readOnlyTagOf,
+  ROOM_SCREENS,
+  roomNextIndex,
+  roomProgress,
+  roomRail,
+  roomRowOf,
+  type RoomRailEntry,
+} from './room'
 import type { RoomCast, RoomFacts, RoomQuestion } from './voter-flow'
 
 const q = (state: QuestionState, cast: RoomCast = 'none', id = 'q', showsResult = false): RoomQuestion => ({
@@ -193,5 +201,41 @@ describe('room helpers', () => {
         'roomVoted',
       ].sort()
     )
+  })
+})
+
+describe('readOnlyTagOf: the tag of a read-only question (spec D6)', () => {
+  const tagOf = (entry: RoomQuestion | undefined, status?: string) =>
+    readOnlyTagOf(entry, { skipped: false, voted: entry?.cast === 'recorded', status })
+
+  it.each<[string, RoomQuestion | undefined, string | undefined, ReturnType<typeof readOnlyTagOf>]>([
+    ['a closed question the chain holds', q('closed', 'recorded'), undefined, { tag: 'voted', muted: false }],
+    ['an open question the chain holds', q('open', 'recorded'), undefined, { tag: 'voted', muted: false }],
+    ['an anonymous vote authorised elsewhere', q('closed', 'authorised'), undefined, { tag: 'signed', muted: true }],
+    ['a closed vote the chain does not hold', q('closed', 'lost'), undefined, { tag: 'closedLost', muted: true }],
+    ['a closed vote of unknown outcome', q('closed', 'unknown'), undefined, { tag: 'closedUnknown', muted: true }],
+    ['a closed vote refused late', q('closed', 'late'), undefined, { tag: 'closedLate', muted: true }],
+    ['a closed question not voted', q('closed'), undefined, { tag: 'closedMissed', muted: true }],
+    ['a paused question', q('paused'), undefined, { tag: 'paused', muted: true }],
+    ['a paused question whose vote was lost', q('paused', 'lost'), undefined, { tag: 'unconfirmed', muted: true }],
+    [
+      'a question not open yet whose vote was lost',
+      q('toOpen', 'lost'),
+      undefined,
+      { tag: 'unconfirmed', muted: true },
+    ],
+    ['a question not opened yet', q('toOpen'), undefined, { tag: 'waiting', muted: true }],
+    ['a canceled question', q('canceled'), undefined, { tag: 'canceled', muted: true }],
+    ['an open question', q('open'), undefined, { tag: 'open', muted: false }],
+    ['an open vote the chain does not hold', q('open', 'lost'), undefined, { tag: 'openLost', muted: false }],
+    ['outside the room, voted', undefined, 'confirmed', { tag: 'open', muted: false }],
+    ['outside the room, signed elsewhere', undefined, 'signed', { tag: 'signed', muted: false }],
+    ['outside the room, not on chain', undefined, 'unconfirmed', { tag: 'unconfirmed', muted: false }],
+  ])('%s', (_case, entry, status, expected) => {
+    expect(tagOf(entry, status)).toEqual(expected)
+  })
+
+  it('reads voted from the caller, so a question outside the room the chain holds is voted', () => {
+    expect(readOnlyTagOf(undefined, { skipped: false, voted: true })).toEqual({ tag: 'voted', muted: false })
   })
 })

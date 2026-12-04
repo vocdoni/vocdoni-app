@@ -466,7 +466,14 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     castingRef.current = true
     setCasting(true)
     const session = sessionRef.current
-    dispatch({ type: 'castStarted' })
+    // What this cast sends: every question the SDK does not lock (one on chain, or being re-sent, is skipped).
+    const sentIndexes = questions.flatMap((question, index) => (lockedNotice(question.id) ? [] : [index]))
+    dispatch({
+      type: 'castStarted',
+      unlanded: latest.current.dropped.map((drop) =>
+        String(questions.findIndex((entry) => entry.id === drop.questionId))
+      ),
+    })
     try {
       fmethods.clearErrors('root')
       const result = await vote(formValuesFor(latest.current))
@@ -479,6 +486,12 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
         // process again and let the facts decide. Never a sign out.
         if (id) void queryClient.invalidateQueries({ queryKey: electionQueryKeys.election(id) })
       } else {
+        // A failed cast lands nothing here: the check reads what reached the chain, never naming an answer (R1).
+        dispatch({
+          type: 'castLanded',
+          keys: sentIndexes.map(String),
+          questionIds: sentIndexes.map((index) => questions[index].id),
+        })
         dispatch({ type: 'castSucceeded' })
       }
       void queryClient.invalidateQueries({ queryKey: voterCheckKey(id) })
@@ -493,7 +506,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
       castingRef.current = false
       setCasting(false)
     }
-  }, [answered, failCast, fmethods, id, localize, queryClient, questions, serverOffset, vote, voting])
+  }, [answered, failCast, fmethods, id, localize, lockedNotice, queryClient, questions, serverOffset, vote, voting])
 
   // The open set's cast: the open questions this voter may vote (answered in the form) and the question the cast was
   // pressed on. Only the asked set's answers are sent: the room leaves out the questions this voter may not vote.

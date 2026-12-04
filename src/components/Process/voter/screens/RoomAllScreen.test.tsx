@@ -56,7 +56,7 @@ describe('every question on one screen (roomAll)', () => {
       'Question 4',
     ])
     expect(screen.getAllByText('voter.room.open_label')).toHaveLength(2)
-    expect(screen.getByText('voter.room.state.closed')).toBeInTheDocument()
+    expect(screen.getByText('voter.room.state.voted')).toBeInTheDocument()
     expect(screen.getByText('voter.room.state.waiting')).toBeInTheDocument()
     expect(screen.getByText('About 4')).toBeInTheDocument()
     for (const option of screen.getAllByRole('radio')) expect(option).toBeDisabled()
@@ -156,6 +156,16 @@ describe('every question on one screen (roomAll)', () => {
     unmount()
     renderWithFlow(<RoomAllScreen />, flowWith({ anonymous: true, voteIds: { q1: 'c81e'.padEnd(64, '0') } }))
     expect(screen.getByText(/voter\.receipt\.anonymous_warning/)).toBeInTheDocument()
+  })
+
+  it('an anonymous code is listed once, with its question, and the codes can still be copied', () => {
+    const code = 'c81e'.padEnd(64, '0')
+    renderWithFlow(
+      <RoomAllScreen />,
+      flowWith({ anonymous: true, voteIds: { q1: code }, chain: ['recorded', 'missing', 'missing', 'missing'] })
+    )
+    expect(screen.getAllByRole('link', { name: /^c81e/ })).toHaveLength(1)
+    expect(screen.getByRole('button', { name: 'voter.receipt.copy' })).toBeInTheDocument()
   })
 
   it('one open question: no "open together" kicker, and the heading speaks of one', () => {

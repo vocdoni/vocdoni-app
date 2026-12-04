@@ -9,8 +9,21 @@ import { downloadText, receiptClipboardText, receiptText, verifyUrlFor, type Rec
 
 const COPIED_MS = 2500
 
+/** Every code the voter holds, with its question's title and where to verify it, in the agenda's order. */
+export const receiptEntriesOf = (
+  election: ReturnType<typeof useVoterFlow>['election'],
+  voteIds: Record<string, string>
+): ReceiptEntry[] =>
+  election.questions
+    .filter((question) => voteIds[question.id])
+    .map((question) => ({
+      title: textOf(question.title as Parameters<typeof textOf>[0]),
+      code: voteIds[question.id],
+      url: verifyUrlFor(election.chainId, voteIds[question.id]),
+    }))
+
 /** "Copia els codis" and "Baixa'ls": the anonymous receipt's way out, as the platform cannot show it again. */
-const ReceiptActions = ({ entries }: { entries: ReceiptEntry[] }) => {
+export const ReceiptActions = ({ entries }: { entries: ReceiptEntry[] }) => {
   const { t } = useTranslation()
   const { election } = useVoterFlow()
   const [outcome, setOutcome] = useState<'copied' | 'failed'>()
@@ -70,11 +83,7 @@ export const ReceiptCard = ({ anonymous = false }: { anonymous?: boolean }) => {
   const { t } = useTranslation()
   const { election, voteIds } = useVoterFlow()
   const held = election.questions.filter((question) => voteIds[question.id])
-  const entries: ReceiptEntry[] = held.map((question) => ({
-    title: textOf(question.title as Parameters<typeof textOf>[0]),
-    code: voteIds[question.id],
-    url: verifyUrlFor(election.chainId, voteIds[question.id]),
-  }))
+  const entries = receiptEntriesOf(election, voteIds)
   const items: ReceiptCode[] = held.map((question, index) => ({
     id: question.id,
     title: entries[index].title,

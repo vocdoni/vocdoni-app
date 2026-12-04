@@ -9,6 +9,10 @@ const sdk = vi.hoisted(() => ({
   errors: {} as Record<string, unknown>,
   // The answers the SDK left out of the last cast (`droppedQuestions`), set by a test's `vote()`.
   dropped: [] as { questionId: string; reason?: string }[],
+  // Both questions on chain by default, so the flow counts them answered and `cast` reaches `vote()`.
+  voteStatus: { q1: 'confirmed', q2: 'confirmed' } as Record<string, string>,
+  // The form's change listener (`useOwnedAnswers`): a test answers through it, as the voter's taps do.
+  answer: undefined as undefined | ((values: Record<string, unknown>, info: { name?: string }) => void),
 }))
 vi.mock('@vocdoni/react-components', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@vocdoni/react-components')>()
@@ -32,7 +36,10 @@ vi.mock('@vocdoni/react-components', async (importOriginal) => {
     })),
   }
   const fmethods = {
-    watch: () => ({ unsubscribe: () => undefined }),
+    watch: (listener: (values: Record<string, unknown>, info: { name?: string }) => void) => {
+      sdk.answer = listener
+      return { unsubscribe: () => undefined }
+    },
     setValue: () => undefined,
     reset: () => undefined,
     trigger: async () => true,
@@ -58,8 +65,9 @@ vi.mock('@vocdoni/react-components', async (importOriginal) => {
     }),
     clearVoter: () => undefined,
     voting: false,
-    // Both questions are on chain, so the flow counts them answered and `cast` reaches `vote()`.
-    voteStatus: { q1: 'confirmed', q2: 'confirmed' },
+    get voteStatus() {
+      return sdk.voteStatus
+    },
     pendingVotes: {},
     voterQuestions: election.questions.map((question) => ({ questionId: question.id, hasVoted: false })),
     hasVoted: false,
@@ -91,6 +99,67 @@ describe('VoterFlowProvider cast', () => {
   afterEach(() => {
     sdk.errors = {}
     sdk.dropped = []
+    sdk.voteStatus = { q1: 'confirmed', q2: 'confirmed' }
+  })
+
+  // The classic cast names the answers it landed, as a room cast does (R1); a failed one names none.
+  it.each([
+    ['lands every answer it sent', 'v1' as const, { '0': '1', '1': '0' }],
+    ['lands nothing when vote() fails', false as const, {}],
+  ])('a classic cast %s', async (_case, result, landed) => {
+    sdk.voteStatus = {}
+    sdk.vote.mockResolvedValueOnce(result)
+    render(
+      <AllProviders>
+        <VoterFlowProvider brand={{ branded: false, name: 'Ateneu' }}>
+          <Probe />
+        </VoterFlowProvider>
+      </AllProviders>
+    )
+    await waitFor(() => expect(probe.current).toBeDefined())
+    act(() => {
+      sdk.answer?.({ '0': '1' }, { name: '0' })
+      sdk.answer?.({ '1': '0' }, { name: '1' })
+    })
+    await act(async () => {
+      await probe.current?.cast()
+    })
+    expect(sdk.vote).toHaveBeenLastCalledWith({ '0': '1', '1': '0' })
+    expect(probe.current?.state.landed).toEqual(landed)
+  })
+
+  // R18 on the classic cast: an answer the SDK dropped is never kept as landed.
+  it('a classic cast does not land the answer the SDK dropped', async () => {
+    sdk.voteStatus = {}
+    let settle!: (result: string) => void
+    sdk.vote.mockReturnValueOnce(new Promise((resolve) => (settle = resolve)))
+    // A new element on every call: rerendering the same one would bail out and never re-read the SDK's state.
+    const tree = () => (
+      <AllProviders>
+        <VoterFlowProvider brand={{ branded: false, name: 'Ateneu' }}>
+          <Probe />
+        </VoterFlowProvider>
+      </AllProviders>
+    )
+    const view = render(tree())
+    await waitFor(() => expect(probe.current).toBeDefined())
+    act(() => {
+      sdk.answer?.({ '0': '1' }, { name: '0' })
+      sdk.answer?.({ '1': '0' }, { name: '1' })
+    })
+    let sending: Promise<void> | undefined
+    await act(async () => {
+      sending = probe.current?.cast()
+    })
+    // The SDK publishes its drops while the cast runs, before it resolves.
+    sdk.dropped = [{ questionId: 'q2', reason: 'closed' }]
+    sdk.voteStatus = { q1: 'confirmed' }
+    await act(async () => view.rerender(tree()))
+    await act(async () => {
+      settle('v1')
+      await sending
+    })
+    expect(probe.current?.state.landed).toEqual({ '0': '1' })
   })
 
   it('drops the outcome of a cast that settles after the voter signed out, so the next voter gets no receipt', async () => {

@@ -62,6 +62,79 @@ describe('one question read-only (roomRead)', () => {
     expect(screen.queryByRole('radio', { checked: true })).not.toBeInTheDocument()
     expect(screen.queryByText('voter.room.you_voted')).not.toBeInTheDocument()
   })
+
+  it('ticks nothing for a voted question whose answer the SDK dropped, even with a landed entry (R18)', () => {
+    renderWithFlow(
+      <RoomReadScreen index={0} />,
+      flowWith(testRoom([['closed', 'recorded'], 'toOpen', 'toOpen']), {
+        screen: { kind: 'roomRead', index: 0 },
+        state: { ...initialVoterState, landed: { '0': '1' }, dropped: [{ questionId: 'q1', reason: 'closed' }] },
+      })
+    )
+    expect(screen.queryByRole('radio', { checked: true })).not.toBeInTheDocument()
+  })
+})
+
+describe('a voted question: its vote and its receipt (spec D1, D6)', () => {
+  const code = 'a'.repeat(64)
+  const voted = testRoom([['closed', 'recorded'], 'toOpen', 'toOpen'])
+  const at = (over: Parameters<typeof testFlow>[0] = {}) =>
+    flowWith(voted, { screen: { kind: 'roomRead', index: 0 }, chain: ['recorded', 'missing', 'missing'], ...over })
+
+  it('tags it voted and links its code to where it is verified', () => {
+    renderWithFlow(<RoomReadScreen index={0} />, at({ voteIds: { q1: code } }))
+    expect(screen.getByText('voter.room.state.voted')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'aaaa…aaaa' })).toHaveAttribute('href', expect.stringContaining(code))
+  })
+
+  it('shows no code when none is held, and says why for an anonymous vote', () => {
+    const { unmount } = renderWithFlow(<RoomReadScreen index={0} />, at())
+    expect(screen.getByText('voter.room.state.voted')).toBeInTheDocument()
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+    expect(screen.queryByText('aside.anonymous_receipt_gone')).not.toBeInTheDocument()
+    unmount()
+    renderWithFlow(<RoomReadScreen index={0} />, at({ anonymous: true }))
+    expect(screen.getByText('aside.anonymous_receipt_gone')).toBeInTheDocument()
+  })
+
+  it.each([
+    ['lost', 'voter.room.state.closed_lost'],
+    ['unknown', 'voter.room.state.closed_unknown'],
+    ['late', 'voter.room.state.closed_late'],
+  ] as const)('a %s vote keeps its sentence: no tick, no code', (cast, sentence) => {
+    const room = testRoom([['closed', cast], 'toOpen', 'toOpen'])
+    renderWithFlow(
+      <RoomReadScreen index={0} />,
+      flowWith(room, {
+        screen: { kind: 'roomRead', index: 0 },
+        chain: ['unknown', 'missing', 'missing'],
+        voteIds: {},
+        state: { ...initialVoterState, landed: { '0': '1' } },
+      })
+    )
+    expect(screen.getByText(sentence)).toBeInTheDocument()
+    expect(screen.queryByText('voter.room.state.voted')).not.toBeInTheDocument()
+    expect(screen.queryByRole('radio', { checked: true })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+  })
+
+  it('an anonymous vote authorised elsewhere says so in the SDK words, with no code', () => {
+    const room = testRoom([['closed', 'authorised'], 'toOpen', 'toOpen'])
+    renderWithFlow(
+      <RoomReadScreen index={0} />,
+      flowWith(room, { screen: { kind: 'roomRead', index: 0 }, chain: ['unknown', 'missing', 'missing'] })
+    )
+    expect(screen.getByText('vote.disabled.signed')).toBeInTheDocument()
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+  })
+
+  it('mutes the title of a question neither open nor voted, and not a voted one', () => {
+    const { unmount } = renderWithFlow(<RoomReadScreen index={2} />, at({ screen: { kind: 'roomRead', index: 2 } }))
+    expect(screen.getByRole('heading', { level: 1 })).toHaveStyle({ color: 'var(--chakra-colors-fg-muted)' })
+    unmount()
+    renderWithFlow(<RoomReadScreen index={0} />, at())
+    expect(screen.getByRole('heading', { level: 1 })).not.toHaveStyle({ color: 'var(--chakra-colors-fg-muted)' })
+  })
 })
 
 describe('previous and next question (RoomBrowse)', () => {

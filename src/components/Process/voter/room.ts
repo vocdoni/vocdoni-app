@@ -72,6 +72,27 @@ export const roomRowOf = (question: RoomQuestion, skipped: boolean): { state: Ro
   }
 }
 
+/**
+ * The tag beside a read-only question's title (spec D6): voted only for a vote the chain holds; an anonymous vote
+ * authorised elsewhere (`signed`) or one the chain does not hold where the rail has no sentence for it (`unconfirmed`)
+ * keeps the SDK's sentence; any other question its rail note. Muted: neither open nor voted.
+ */
+export type ReadOnlyTag = RoomNote | 'voted' | 'signed' | 'unconfirmed'
+
+export const readOnlyTagOf = (
+  entry: RoomQuestion | undefined,
+  { skipped, voted, status }: { skipped: boolean; voted: boolean; status?: string }
+): { tag: ReadOnlyTag; muted: boolean } => {
+  const open = !entry || entry.state === 'open'
+  if (voted) return { tag: 'voted', muted: false }
+  if (entry?.cast === 'authorised' || status === 'signed') return { tag: 'signed', muted: !open }
+  if (!entry) return { tag: status === 'unconfirmed' ? 'unconfirmed' : 'open', muted: false }
+  // The rail has no sentence for a lost vote on a question that is paused or not open yet: the SDK's says it.
+  if (entry.cast === 'lost' && entry.state !== 'open' && entry.state !== 'closed')
+    return { tag: 'unconfirmed', muted: true }
+  return { tag: roomRowOf(entry, skipped).note, muted: !open }
+}
+
 /** From this many questions the rail folds (board 1b is drawn with 20; plan Q5). */
 const ROOM_RAIL_FOLD_FROM = 9
 /** The questions shown after the open one (or the next to open) before the rest fold. */

@@ -1,29 +1,56 @@
-import { Box, Heading, useSlotRecipe } from '@chakra-ui/react'
+import { Box, Heading, Status, useSlotRecipe } from '@chakra-ui/react'
 import { BallotType, tryInferQuestionBallotType } from '@vocdoni/ballot'
-import { getQuestionChoiceMeta, hasExtendedChoiceMeta, QuestionChoice } from '@vocdoni/react-components'
+import {
+  getQuestionChoiceMeta,
+  hasExtendedChoiceMeta,
+  QuestionChoice,
+  useReactComponentsLocalize,
+} from '@vocdoni/react-components'
+import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { Markdown } from '~components/ui/Markdown'
 import { useVoterFlow } from '../flow-context'
 import { describeAnswer, textOf } from '../format'
-import { roomRowOf } from '../room'
+import { readOnlyTagOf, type ReadOnlyTag } from '../room'
 import { questionTitleId } from '../voter-components'
+import { QuestionVote } from './QuestionVote'
 import { WillVoteHint } from './RoomCastControls'
 import { noteText } from './RoomRail'
-import { ScreenHeading, ScreenHelp, ScreenKicker } from './ScreenParts'
+import { ScreenHeading, ScreenHelp } from './ScreenParts'
 import { VoterDescription } from './VoterDescription'
 
+const tagText = (t: TFunction, localize: (key: string) => string, tag: ReadOnlyTag): string => {
+  switch (tag) {
+    case 'voted':
+      return t('voter.room.state.voted')
+    case 'signed':
+      return localize('vote.disabled.signed')
+    case 'unconfirmed':
+      return localize('vote.disabled.unconfirmed')
+    default:
+      return noteText(t, tag)
+  }
+}
+
 /**
- * A question the voter cannot answer now, read-only: its state, title, description and options, disabled. A question
- * whose cast landed in this session ticks that answer (a ranking says it in words); after a reload nothing holds it.
- * `heading`: the screen's own h1 (one question on the screen), else an h2 among others.
+ * A question the voter cannot answer now, read-only: its state tag, title, description and options, disabled, and for a
+ * vote the chain holds its receipt. A question whose cast landed in this session ticks that answer (a ranking says it
+ * in words); after a reload nothing holds it. `heading`: the screen's own h1 (one question on the screen), else an h2.
  */
 export const QuestionReadOnly = ({ index, heading = false }: { index: number; heading?: boolean }) => {
   const { t } = useTranslation()
-  const { election, facts, state, moved } = useVoterFlow()
+  const localize = useReactComponentsLocalize()
+  const { election, facts, state, moved, chain, statuses } = useVoterFlow()
   const styles = useSlotRecipe({ key: 'ElectionQuestions' })({ layout: 'voter' })
   const question = election.questions[index]
   const entry = facts.room?.questions[index]
-  const note = entry ? roomRowOf(entry, state.skipped.includes(entry.id)).note : null
+  // In the room its cast says it; outside it, every question is open and the chain record says it (the same inputs).
+  const voted = entry ? entry.cast === 'recorded' : chain[index] === 'recorded'
+  const { tag, muted } = readOnlyTagOf(entry, {
+    skipped: !!entry && state.skipped.includes(entry.id),
+    voted,
+    status: statuses[index],
+  })
   const title = textOf(question.title as Parameters<typeof textOf>[0])
   const description = textOf(question.description as Parameters<typeof textOf>[0])
   const titleId = questionTitleId(String(index))
@@ -31,9 +58,7 @@ export const QuestionReadOnly = ({ index, heading = false }: { index: number; he
   const multiple = type === BallotType.MultiChoice || type === BallotType.Approval
   // Only a vote this session landed names its answer: one found already voted is another device's.
   const landed =
-    entry?.cast === 'recorded' && !state.dropped.some((drop) => drop.questionId === entry.id)
-      ? state.landed[String(index)]
-      : undefined
+    voted && !state.dropped.some((drop) => drop.questionId === question.id) ? state.landed[String(index)] : undefined
   // A ranking reads as positions, not ticks: it keeps the "You voted" line, as does a vote that ticks nothing (blank).
   const chosen = type === BallotType.Ranked ? [] : [landed ?? []].flat()
   const ticked = question.choices.some((choice) => chosen.includes(String(choice.value)))
@@ -54,13 +79,17 @@ export const QuestionReadOnly = ({ index, heading = false }: { index: number; he
 
   return (
     <>
-      {note && <ScreenKicker>{noteText(t, note)}</ScreenKicker>}
+      {/* The tag's word carries the state; the muted title only echoes it. */}
+      <Status.Root size='ballot' tone={tag === 'voted' || tag === 'open' ? 'success' : 'gray'}>
+        <Status.Indicator />
+        {tagText(t, localize, tag)}
+      </Status.Root>
       {heading ? (
-        <ScreenHeading focus={moved} id={titleId}>
+        <ScreenHeading focus={moved} id={titleId} muted={muted}>
           {title}
         </ScreenHeading>
       ) : (
-        <Heading as='h2' id={titleId} textStyle='ballot-open-title' mt='1.5'>
+        <Heading as='h2' id={titleId} textStyle='ballot-open-title' mt='1.5' color={muted ? 'fg.muted' : undefined}>
           {title}
         </Heading>
       )}
@@ -89,7 +118,8 @@ export const QuestionReadOnly = ({ index, heading = false }: { index: number; he
         </Box>
       </Box>
       <WillVoteHint answer={sent} sent />
-      {entry && state.votedElsewhere.includes(entry.id) && <ScreenHelp>{t('voter.room.voted_elsewhere')}</ScreenHelp>}
+      {state.votedElsewhere.includes(question.id) && <ScreenHelp>{t('voter.room.voted_elsewhere')}</ScreenHelp>}
+      <QuestionVote index={index} />
     </>
   )
 }
