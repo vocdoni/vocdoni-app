@@ -377,6 +377,7 @@
     "not_found_description": "La pàgina que cerques no existeix o ha estat moguda.",
     "reload": "Recarrega",
     "return_to_home": "Torna a l'inici",
+    "service_unavailable": "El servei no està disponible temporalment. Torna-ho a provar d'aquí a uns minuts.",
     "title": "Error"
   },
   "footer": {
