@@ -23,6 +23,23 @@ describe('welcome', () => {
     expect(screen.getByTestId('voter-screen')).toHaveClass('ph-no-capture')
   })
 
+  // Spec D7 c: after a reload with one of two questions on chain (C), the welcome says so and ticks only that one.
+  it('continues a partial vote: "Continue voting", and a tick with its text on the voted question only', () => {
+    const flow = testFlow({
+      chain: ['recorded', 'missing'],
+      statuses: ['confirmed', 'signed'],
+      facts: testFacts({ openSetTogether: true, togetherClassic: true }),
+    })
+    renderWithFlow(<WelcomeScreen />, flow)
+    fireEvent.click(screen.getByRole('button', { name: 'voter.welcome.continue' }))
+    expect(flow.start).toHaveBeenCalled()
+    const rows = within(screen.getByRole('list', { name: 'voter.agenda' })).getAllByRole('listitem')
+    expect(rows[0]).toHaveTextContent('voter.room.state.voted')
+    expect(rows[0].querySelector('svg')).not.toBeNull()
+    expect(rows[1]).not.toHaveTextContent('voter.room.state.voted')
+    expect(rows[1].querySelector('svg')).toBeNull()
+  })
+
   it('shows neither the vote count nor the census size (ruling R23)', () => {
     const census = { authFields: ['memberNumber'], twoFaFields: [], weighted: false, anonymous: false, size: 312 }
     renderWithFlow(<WelcomeScreen />, testFlow({ election: testElection({ census }) }))

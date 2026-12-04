@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import { renderWithFlow, testElection, testFacts, testFlow, testRoom } from '../test-flow'
 import { initialVoterState } from '../voter-flow'
 import { RoomBrowse } from '../parts/RoomBrowse'
@@ -38,12 +38,25 @@ describe('one question read-only (roomRead)', () => {
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 
-  it('says when a question opens, and links to its ballot', () => {
+  // Spec D7 a: the sentence stays in the notice; the way to the ballot is the action bar's button.
+  it('says when a question opens, and the action bar goes to its ballot', () => {
     const flow = flowWith(testRoom([['closed', 'recorded'], 'open', 'toOpen']))
     renderWithFlow(<RoomReadScreen index={2} />, flow)
     expect(screen.getByRole('status')).toHaveTextContent('voter.room.open_title')
-    fireEvent.click(screen.getByRole('button', { name: 'voter.room.vote_question' }))
+    expect(within(screen.getByRole('status')).queryByRole('button')).toBeNull()
+    const bar = screen.getByRole('region', { name: 'voter.actions_label' })
+    fireEvent.click(within(bar).getByRole('button', { name: 'voter.room.vote_question' }))
     expect(flow.readQuestion).toHaveBeenCalledWith(1)
+  })
+
+  it('names the open questions when several are open, and offers no button when none is', () => {
+    const flow = flowWith(testRoom([['closed', 'recorded'], 'open', 'open']))
+    const { unmount } = renderWithFlow(<RoomReadScreen index={0} />, flow)
+    fireEvent.click(screen.getByRole('button', { name: 'voter.room.vote_open_questions' }))
+    expect(flow.readQuestion).toHaveBeenCalledWith(1)
+    unmount()
+    renderWithFlow(<RoomReadScreen index={0} />, flowWith(testRoom([['closed', 'recorded'], 'toOpen', 'toOpen'])))
+    expect(screen.queryByRole('region', { name: 'voter.actions_label' })).toBeNull()
   })
 
   it('ticks the answer this session landed for a voted question, and none it only sent', () => {

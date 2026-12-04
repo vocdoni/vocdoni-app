@@ -51,6 +51,9 @@ export const RoomRail = () => {
   const { election, facts, state, screen, readQuestion } = useVoterFlow()
   // Rows are links where the voter browses one question at a time, to a visible question only (spec D4).
   const links = screen.kind === 'voted' ? screen.index !== undefined : !!facts.browsable
+  // The question on screen, read or answered (spec D7 b); a screen of several questions marks none.
+  const several = screen.kind === 'review' || ('set' in screen && Array.isArray(screen.set))
+  const onScreen = !several && 'index' in screen && screen.index !== undefined ? screen.index : -1
   const [expanded, setExpanded] = useState<RoomRailExpanded>({ closed: false, more: false })
   if (!facts.room) return null
   const items: StepRailItem[] = roomRail(facts.room, state.skipped, expanded).map((entry) => {
@@ -92,6 +95,7 @@ export const RoomRail = () => {
       number: String(entry.index + 1),
       title: textOf(question.title as Parameters<typeof textOf>[0]),
       state: entry.state,
+      current: entry.index === onScreen,
       detail: noteText(t, entry.note),
       onSelect:
         links && isRoomVisible(facts.room.questions[entry.index], facts.showAll)

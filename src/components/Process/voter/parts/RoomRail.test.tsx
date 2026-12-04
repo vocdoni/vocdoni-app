@@ -150,6 +150,24 @@ describe('RoomStepProgress', () => {
     expect(flow.readQuestion).toHaveBeenCalledWith(2)
   })
 
+  // Spec D7 b: reading question 1 while question 2 is open, the read row is the current one.
+  it('marks the question on screen as current, not the open one', () => {
+    renderWithFlow(
+      <RoomRail />,
+      testFlow({
+        screen: { kind: 'roomRead', index: 0 },
+        election: testElection({ initialStatus: 'PAUSED', questions: questions(3) }),
+        facts: testFacts({
+          room: testRoom([['closed', 'recorded'], 'open', 'toOpen']),
+          browsable: true,
+          showAll: true,
+        }),
+      })
+    )
+    expect(screen.getByRole('button', { name: /Question 1/ })).toHaveAttribute('aria-current', 'step')
+    expect(screen.getByRole('button', { name: /Question 2/ })).not.toHaveAttribute('aria-current')
+  })
+
   // R2-AC5: with s off the rail still lists an uncast question that is not open, as text, not as a link.
   it('links only the visible questions when the vote shows the open ones (spec D4)', () => {
     const flow = testFlow({
