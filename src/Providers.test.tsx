@@ -6,8 +6,8 @@ import { LanguageRoutingContext } from '~i18n/LanguageRoutingContext'
 import { PUBLIC_LANGUAGE_STORAGE_KEY } from '~i18n/public-language'
 import { loadLanguages } from './i18n'
 
-// The language-switch test needs a RoutesProvider it can drive, but `mounts without
-// crashing` below is the only place the *real* route tree gets smoke-tested (see #1746:
+// The language-switch test needs a RoutesProvider it can drive, but `mounts the real
+// route tree` below is the only place the *real* route tree gets smoke-tested (see #1746:
 // a broken router/route module only shows up when it is actually mounted). So the mock
 // forwards to the real provider unless a test opts into the probe.
 let routesProviderStub: ((props: { basename?: string }) => ReactNode) | null = null
@@ -65,6 +65,7 @@ vi.mock('~components/Auth/useAuth', () => ({
   useAuth: () => ({
     isAuthenticated: false,
     user: null,
+    login: { mutateAsync: vi.fn(), reset: vi.fn() },
   }),
 }))
 
@@ -98,6 +99,14 @@ describe('Providers', () => {
       render(<Providers />)
       // React Router renders a render error in its own boundary, so only the page text shows it
       await waitFor(() => expect(window.location.pathname).not.toBe('/'))
+      // The landing route is lazy: wait until it rendered, or failed, before looking for the error
+      await waitFor(
+        () =>
+          expect(
+            screen.queryByText(/Unexpected Application Error/i) ?? document.querySelector('input[type="email"]')
+          ).toBeTruthy(),
+        { timeout: 10000 }
+      )
       expect(screen.queryByText(/Unexpected Application Error/i)).not.toBeInTheDocument()
     } finally {
       window.history.replaceState(null, '', previousUrl)
