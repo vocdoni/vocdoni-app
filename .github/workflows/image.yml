@@ -1,11 +1,12 @@
 name: Image
 
-# Publishes ghcr.io/vocdoni/vocdoni-app:<sha> and :<branch>; release manifests in
-# vocdoni/vocdoni-infra pin these by digest. Config is read at runtime (src/app-env-build.ts),
-# so one image serves every environment. Pull requests only build it.
+# Publishes ghcr.io/vocdoni/vocdoni-app:<sha> and :<branch>, and :vX.Y.Z for v* tags; release
+# manifests in vocdoni/vocdoni-infra pin these by digest. Config is read at runtime
+# (src/app-env-build.ts), so one image serves every environment. Pull requests only build it.
 on:
   push:
     branches: [develop, 'hotfix/**']
+    tags: ['v*']
   pull_request:
   # Builds the image of any commit, such as the one a deploy branch runs before it switches to images.
   workflow_dispatch:
@@ -18,9 +19,10 @@ on:
 permissions:
   contents: read
 
-# Runs for the same commit queue, so the second one finds the image and retags it.
+# Runs for the same commit queue, so the second one finds the image and retags it. A tag run
+# keys on its ref: a later run of the commit must not replace it while it is pending.
 concurrency:
-  group: image-${{ github.event_name == 'pull_request' && github.ref || inputs.sha || github.sha }}
+  group: image-${{ (github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref_type == 'tag')) && github.ref || inputs.sha || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
@@ -38,19 +40,25 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         run: |
           [[ $SHA =~ ^[0-9a-f]{40}$ ]] || { echo "::error::sha must be a full 40-character commit"; exit 1; }
+          # Only a tag push publishes a version tag, never a dispatched sha.
+          [[ $GITHUB_REF_TYPE != tag ]] || { echo "::error::dispatch from a branch, not a tag"; exit 1; }
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.sha }}
       - uses: docker/setup-buildx-action@v4
-      # Branch tags only on pushes: a dispatched commit need not be its branch's head.
+      # Branch tags only on pushes: a dispatched commit need not be its branch's head. A tag push
+      # is a separate build, so it publishes only :vX.Y.Z and leaves :<sha> on the first build.
       - name: Image tags
         id: meta
         uses: docker/metadata-action@v6
         with:
           images: ${{ env.IMAGE }}
+          # The default flavor would add :latest on tag pushes.
+          flavor: latest=false
           tags: |
             type=ref,event=branch,enable=${{ github.event_name == 'push' }}
-            type=raw,value=${{ env.SHA }}
+            type=ref,event=tag,enable=${{ github.event_name == 'push' && github.ref_type == 'tag' }}
+            type=raw,value=${{ env.SHA }},enable=${{ !(github.event_name == 'push' && github.ref_type == 'tag') }}
           labels: |
             org.opencontainers.image.revision=${{ env.SHA }}
       - name: Login to GitHub Container Registry
@@ -64,7 +72,7 @@ jobs:
       # not-found answer means absent; any other registry error fails rather than rebuild.
       - name: Existing image of this commit
         id: existing
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && !(github.event_name == 'push' && github.ref_type == 'tag')
         run: |
           if out=$(docker buildx imagetools inspect "$IMAGE:$SHA" 2>&1); then
             echo found=true >>"$GITHUB_OUTPUT"
