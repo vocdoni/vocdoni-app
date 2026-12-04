@@ -17,14 +17,8 @@ import { checkCheckbox, expect, prepareContext, test } from './helpers/fixtures'
 import { inboxFor, MailSubjects } from './helpers/mailhog'
 
 /**
- * Flow 8: the all-at-once voter journey, end to end, with the screens the other specs skip.
- *
- * Email 2FA census of two single-choice questions. An outsider who is not in the census gets no code mailed; the voter
- * walks welcome, both questions, review, "Change" on the first question, cast and the receipt; identifies again after
- * a reload for the already-voted screen and the provisional results; a second member sees the paused screen and is
- * moved on when the organiser resumes; the end brings the closed screen, the final results, and a storage-less device
- * that checks the vote after the end and gets the same receipt codes. The voter's page polls the process every 30
- * seconds with jitter, so every "auto" wait gives it 90.
+ * The all-at-once voter journey on an email 2FA census, with the screens the other specs skip. The voter's page polls
+ * every 30 seconds with jitter, so every "auto" wait gives it 90.
  */
 
 /** A screen follows the organiser's change with no reload: one poll, with its jitter, and some slack. */
@@ -39,7 +33,7 @@ const QUESTIONS = [
 ]
 
 test.describe('the all-at-once voter journey', () => {
-  // Signup, publish, a vote, a second identification, a pause and the end with its count.
+  // Signup, publish, an outsider refusal, a vote, a pause, the end and the check after it.
   test.setTimeout(25 * 60_000)
 
   test('an outsider gets no code, a member votes and changes an answer, and the vote is checked after the end', async ({
