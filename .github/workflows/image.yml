@@ -153,11 +153,13 @@ jobs:
           CREDS: ${{ secrets.GHCR_PULL_CREDENTIALS }}
         run: |
           set -euo pipefail
+          umask 077
+          trap 'rm -f "$RUNNER_TEMP/spec.json"' EXIT
           doctl apps spec get "$APP_ID" --format json \
-            | jq --arg c "$COMPONENT" --arg d "$DIGEST" --arg creds "$CREDS" '
+            | jq --arg c "$COMPONENT" --arg d "$DIGEST" '
                 (.services[] | select(.name == $c)) |= (
                   .image = ({registry_type: "GHCR", registry: "vocdoni", repository: "vocdoni-app", digest: $d}
-                    + ({registry_credentials: (($creds | select(. != "")) // .image.registry_credentials)}
+                    + ({registry_credentials: (($ENV.CREDS | select(. != "")) // .image.registry_credentials)}
                        | with_entries(select(.value != null))))
                   | del(.github, .dockerfile_path, .source_dir)
                   | .envs = ((.envs // []) | map(select(.key != "COMMIT_SHA"))))' >"$RUNNER_TEMP/spec.json"
