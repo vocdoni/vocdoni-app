@@ -18,13 +18,16 @@ export const ToastProvider = ({ children }: PropsWithChildren) => {
           {(toast) => (
             <Toast.Root w='fit' maxW='sm' mx='auto'>
               <Toast.Indicator />
-              <Box flex='1'>
+              {/* A column: the description is inline, so without it the action would join its last line */}
+              <Box flex='1' display='flex' flexDirection='column'>
                 {toast.title ? <Toast.Title>{toast.title}</Toast.Title> : null}
                 {toast.description ? <Toast.Description>{toast.description}</Toast.Description> : null}
                 {toast.action ? (
                   // Below the text, not beside it: a long message beside the button wraps into a narrow column.
                   // Zag already runs `action.onClick` and dismisses the toast: passing it again ran it twice
-                  <Toast.ActionTrigger mt='3'>{toast.action.label}</Toast.ActionTrigger>
+                  <Toast.ActionTrigger mt='3' alignSelf='flex-start'>
+                    {toast.action.label}
+                  </Toast.ActionTrigger>
                 ) : null}
               </Box>
               {toast.closable ? <Toast.CloseTrigger aria-label={t('close', { defaultValue: 'Close' })} /> : null}
