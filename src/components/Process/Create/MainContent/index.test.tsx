@@ -1,5 +1,6 @@
 import userEvent from '@testing-library/user-event'
 import { FormProvider, useForm } from 'react-hook-form'
+import { useEffect } from 'react'
 import { MaxQuestionsPerProcess } from '~constants'
 import { render, screen, waitFor, within } from '~src/test-utils'
 import { defaultProcessValues, defaultQuestion, Process } from '../common'
@@ -33,9 +34,11 @@ type HarnessProps = {
   startPaused?: boolean
   /** Called on every render with the form's values and whether it is dirty. */
   onValues?: (values: Process, dirty: boolean) => void
+  /** Values set after the first render, as a draft lands. */
+  restore?: Partial<Pick<Process, 'oneByOne' | 'startPaused'>>
 } & Partial<Pick<Process, 'oneByOne' | 'draftTogether' | 'draftQuestions' | 'showAllQuestions'>>
 
-const QuestionsHarness = ({ questionCount, startPaused = false, onValues, ...over }: HarnessProps) => {
+const QuestionsHarness = ({ questionCount, startPaused = false, onValues, restore, ...over }: HarnessProps) => {
   const methods = useForm<Process>({
     defaultValues: {
       ...defaultProcessValues,
@@ -46,6 +49,11 @@ const QuestionsHarness = ({ questionCount, startPaused = false, onValues, ...ove
   })
 
   onValues?.(methods.watch(), methods.formState.isDirty)
+  useEffect(() => {
+    if (!restore) return
+    for (const [name, value] of Object.entries(restore)) methods.setValue(name as 'oneByOne' | 'startPaused', value)
+    // Once, like a draft's restore.
+  }, [])
 
   return (
     <FormProvider {...methods}>
@@ -131,6 +139,17 @@ describe('Questions', () => {
       const add = screen.getByRole('button', { name: 'Add question' })
       const card = screen.getByRole('heading', { name: /^How voters see the questions/ })
       expect(card.compareDocumentPosition(add) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    })
+
+    it('unfolds when a draft with other choices lands after the first render', async () => {
+      render(<QuestionsHarness questionCount={1} restore={{ oneByOne: true, startPaused: true }} />, onFlag)
+
+      await waitFor(() =>
+        expect(screen.getByRole('button', { name: /^How voters see the questions/ })).toHaveAttribute(
+          'aria-expanded',
+          'true'
+        )
+      )
     })
 
     it('opens unfolded, following the choices, and drops the reassurance once they are not the usual ones', () => {

@@ -23,6 +23,7 @@ import { useTranslation } from 'react-i18next'
 import { CloseButton } from '~components/ui/CloseButton'
 import { DialogHeader } from '~components/ui/DialogHeader'
 import { type Fact, FactList } from '~components/ui/FactList'
+import { Footnote } from '~components/ui/Footnote'
 import { SectionHeader } from '~components/ui/SectionHeader'
 import { StatusBadge } from '~components/ui/StatusBadge'
 import { useAppEnv } from '~src/app-env'
@@ -225,10 +226,9 @@ const VoterLayoutPreview = ({ choices }: { choices: VoterLayoutChoices }) => {
 type ChoiceOption = { value: string; label: string; help: string }
 
 /**
- * One setting as a question over two short segments, and one line under them that explains the segment chosen. The
- * long wording lives in that line, so each question stays as small as its answer. Arrow keys move within it, Tab goes
- * to the next one. `labelRoom` and `helpRoom` are the wordings of a variant of this question that is not shown now: they
- * keep their room, so switching variants does not move what follows.
+ * One setting as a question over two segments, with one line under them that explains the segment chosen.
+ * `labelRoom` and `helpRoom` are the wordings of a variant not shown now: they keep its room, so switching variants
+ * does not move what follows.
  */
 const ChoiceGroup = ({
   label,
@@ -290,11 +290,9 @@ const ChoiceGroup = ({
 }
 
 /**
- * The third question, worded for what it changes. With questions the organizer opens it is whether voters see the ones
- * that are not open. With every question open from the start it is only whether one closed early stays visible. One per
- * screen with every question open has no such choice yet (a cast cannot leave questions out), so it is not asked: it
- * stays in place, invisible, so the dialog does not change height when the layout changes (on a phone the dialog fills
- * the screen, so there it takes no room).
+ * The third question, worded for the opening mode. One per screen with every question open does not ask it (a cast
+ * cannot leave questions out yet): it then stays invisible to keep the dialog's height, except on a phone, where the
+ * dialog fills the screen and it takes no room.
  */
 const VisibilityGroup = ({
   choices,
@@ -458,7 +456,7 @@ const VoterLayoutForm = ({ initial, onClose }: { initial: VoterLayoutChoices; on
               {previewOpen
                 ? t('process_create.voter_layout.preview.hide', { defaultValue: 'Hide preview' })
                 : t('process_create.voter_layout.preview.show', { defaultValue: 'Show preview' })}
-              <Icon as={ChevronDownIcon} />
+              <Icon as={ChevronDownIcon} transform={previewOpen ? 'rotate(180deg)' : undefined} />
             </Button>
             <Box
               display={{ base: previewOpen ? 'block' : 'none', md: 'block' }}
@@ -527,17 +525,25 @@ export const VoterLayoutCard = () => {
     control,
     name: ['oneByOne', 'startPaused', 'showAllQuestions', 'draftTogether', 'draftQuestions'],
   })
+  const usual = !oneByOne && !startPaused && !showAllQuestions
+  // A draft's choices land after the first render, so the fold follows every change of setup, not only the first.
+  const [folded, setFolded] = useState({ usual, value: usual ? [] : ['choices'] })
+  if (folded.usual !== usual) setFolded({ usual, value: usual ? [] : ['choices'] })
 
   if (!enabled && !startPaused && !draftTogether && !draftQuestions) return null
 
   const title = t('process_create.voter_layout.title', { defaultValue: 'How voters see the questions' })
-  const usual = !oneByOne && !startPaused && !showAllQuestions
   const card = (
     <Card.Root variant='frame' as='section' aria-label={title}>
       {/* The usual setup needs no reading, so the choices wait folded; any other setup opens unfolded. The arrow is the
           fold's trigger, at the left of the title and its description. */}
-      <AccordionRoot collapsible defaultValue={usual ? [] : ['choices']}>
-        <AccordionItem value='choices' border='[none]'>
+      <AccordionRoot
+        variant='plain'
+        collapsible
+        value={folded.value}
+        onValueChange={({ value }) => setFolded({ usual, value })}
+      >
+        <AccordionItem value='choices'>
           <Card.Header>
             <SectionHeader
               title={
@@ -568,17 +574,15 @@ export const VoterLayoutCard = () => {
           <AccordionItemContent>
             <FactList facts={summaryFacts(t, { oneByOne, startPaused, showAllQuestions })} />
             {(usual || !enabled) && (
-              <Card.Footer pt='3'>
-                <Text textStyle='caption' color='fg.muted'>
-                  {enabled
-                    ? t('process_create.voter_layout.usual', {
-                        defaultValue: 'This is the usual setup. You can change it until you publish.',
-                      })
-                    : t('process_create.voter_layout.locked', {
-                        defaultValue: "This draft already has these settings. You can't change them here.",
-                      })}
-                </Text>
-              </Card.Footer>
+              <Footnote px='card' py='3'>
+                {enabled
+                  ? t('process_create.voter_layout.usual', {
+                      defaultValue: 'This is the usual setup. You can change it until you publish.',
+                    })
+                  : t('process_create.voter_layout.locked', {
+                      defaultValue: "This draft already has these settings. You can't change them here.",
+                    })}
+              </Footnote>
             )}
           </AccordionItemContent>
         </AccordionItem>
