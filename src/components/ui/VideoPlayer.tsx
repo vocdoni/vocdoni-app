@@ -1,14 +1,16 @@
 import { chakra, Icon, useSlotRecipe } from '@chakra-ui/react'
-import { ComponentProps, useEffect, useRef, useState } from 'react'
-import ReactPlayer from 'react-player'
+import { ComponentProps, lazy, Suspense, useEffect, useRef, useState } from 'react'
+import type ReactPlayerType from 'react-player'
 import { ResumeIcon } from '~theme/icons'
 import { VideoPreview as videoPreviewRecipe } from '~theme/recipes/videoPreview'
+
+const ReactPlayer = lazy(() => import('react-player'))
 
 const ATTACH_RETRY_MS = 100
 const ATTACH_MAX_TRIES = 50
 
 type VideoPlayerProps = Omit<
-  ComponentProps<typeof ReactPlayer>,
+  ComponentProps<typeof ReactPlayerType>,
   'ref' | 'light' | 'previewAriaLabel' | 'onClickPreview' | 'playIcon' | 'previewTabIndex'
 > & {
   // react-player has no prop for the iframe's title, so it is set on the iframe itself.
@@ -86,18 +88,20 @@ export const VideoPlayer = ({ title, preview, playing, onPlay, onPause, ...props
   }
 
   return (
-    <ReactPlayer
-      ref={setHost}
-      {...props}
-      playing={preview === undefined ? playing : !paused}
-      onPlay={(event) => {
-        setPaused(false)
-        onPlay?.(event)
-      }}
-      onPause={(event) => {
-        setPaused(true)
-        onPause?.(event)
-      }}
-    />
+    <Suspense fallback={null}>
+      <ReactPlayer
+        ref={setHost}
+        {...props}
+        playing={preview === undefined ? playing : !paused}
+        onPlay={(event) => {
+          setPaused(false)
+          onPlay?.(event)
+        }}
+        onPause={(event) => {
+          setPaused(true)
+          onPause?.(event)
+        }}
+      />
+    </Suspense>
   )
 }

@@ -10,7 +10,6 @@ import {
   VStack,
 } from '@chakra-ui/react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { linkSaasOAuth } from '@vocdoni/rainbowkit-wallets'
 import { useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
@@ -71,6 +70,7 @@ const AccountForm = ({ profile }: { profile?: User }) => {
   const linkProvider = useMutation({
     mutationFn: async (provider: OAuthProvider) => {
       if (!bearer) throw new Error('Missing auth token')
+      const { linkSaasOAuth } = await import('@vocdoni/rainbowkit-wallets')
       return linkSaasOAuth({
         oAuthServiceUrl: appEnv.OAUTH_URL,
         oAuthServiceProvider: provider,

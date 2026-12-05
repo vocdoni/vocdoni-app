@@ -6,6 +6,7 @@ import ts from 'typescript'
 // Libraries only some screens use must be reached through lazy() or import() instead.
 const ROOT = path.resolve(__dirname, '../..')
 const SPA_ENTRY = path.join(ROOT, 'src/pages/@lang/@catchAll/+Page.tsx')
+const PUBLIC_PROCESS_ENTRY = path.join(ROOT, 'src/pages/shared/PublicProcessPage.tsx')
 const LAZY_ONLY = [
   /^lexical$/,
   /^@lexical\//,
@@ -18,7 +19,9 @@ const LAZY_ONLY = [
   /^@wagmi\//,
   /^viem/,
   /^@vocdoni\/rainbowkit-wallets/,
+  /^crisp-sdk-web/,
 ]
+const PUBLIC_PROCESS_LAZY_ONLY = [...LAZY_ONLY, /^xlsx/, /^@react-pdf\/renderer/]
 
 // The app's tsconfig, so the `~` path aliases resolve as they do in the build.
 const host = { ...ts.sys, onUnRecoverableConfigFileDiagnostic: () => {} }
@@ -44,7 +47,7 @@ const staticImports = (file: string) => {
   })
 }
 
-const findLazyOnlyImports = (entry: string) => {
+const findLazyOnlyImports = (entry: string, lazyOnly: RegExp[] = LAZY_ONLY) => {
   const parent = new Map<string, string | null>([[entry, null]])
   const queue = [entry]
   const offenders: string[] = []
@@ -56,7 +59,7 @@ const findLazyOnlyImports = (entry: string) => {
     for (const specifier of staticImports(file)) {
       const isPackage = !specifier.startsWith('.') && !specifier.startsWith('~')
       if (isPackage) {
-        if (LAZY_ONLY.some((pattern) => pattern.test(specifier)))
+        if (lazyOnly.some((pattern) => pattern.test(specifier)))
           offenders.push(`${specifier} via ${chain(file).join(' -> ')}`)
         continue
       }
@@ -83,6 +86,22 @@ describe('SPA entry static imports', () => {
       ])
     )
     expect(visited.length).toBeGreaterThan(100)
+    expect(offenders).toEqual([])
+  })
+})
+
+describe('PublicProcessPage static imports', () => {
+  it('reaches no heavy library that the voter page does not need upfront', () => {
+    const { offenders, visited } = findLazyOnlyImports(PUBLIC_PROCESS_ENTRY, PUBLIC_PROCESS_LAZY_ONLY)
+
+    expect(visited).toEqual(
+      expect.arrayContaining([
+        'src/AppProviders.tsx',
+        'src/elements/PublicLayout.tsx',
+        'src/elements/processes/PublicPage.tsx',
+        'src/components/Process/voter/VoterPage.tsx',
+      ])
+    )
     expect(offenders).toEqual([])
   })
 })

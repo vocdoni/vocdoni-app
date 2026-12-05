@@ -1,4 +1,4 @@
-import { createTestI18n, render, screen, TestMemoryRouter } from '~src/test-utils'
+import { act, createTestI18n, render, screen, TestMemoryRouter } from '~src/test-utils'
 import PublicLayout from './PublicLayout'
 
 vi.mock('~components/Auth/useAuth', () => ({
@@ -22,14 +22,18 @@ const renderLayout = async (logo?: typeof organizationLogo) => {
     },
   })
 
-  return render(
-    <TestMemoryRouter>
-      <PublicLayout pathname='/en/processes/abc' organizationLogo={logo}>
-        <div>content</div>
-      </PublicLayout>
-    </TestMemoryRouter>,
-    { i18nInstance }
-  )
+  let rendered: ReturnType<typeof render>
+  await act(async () => {
+    rendered = render(
+      <TestMemoryRouter>
+        <PublicLayout pathname='/en/processes/abc' organizationLogo={logo}>
+          <div>content</div>
+        </PublicLayout>
+      </TestMemoryRouter>,
+      { i18nInstance }
+    )
+  })
+  return rendered!
 }
 
 // Whether a process page shows its organisation's logo is decided by its brand, on the server (resolveProcessBrand);
