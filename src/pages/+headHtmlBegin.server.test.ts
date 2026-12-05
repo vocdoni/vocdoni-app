@@ -67,7 +67,18 @@ describe('headHtmlBegin', () => {
     expect(html).not.toContain("getItem('theme-preference')")
   })
 
+  it('ignores x-forwarded-host for custom organisation domain matching unless TRUST_PROXY=true', () => {
+    const html = headHtmlBegin(
+      context('/src/pages/@lang/@catchAll', '/en', {
+        headers: { host: 'app.example', 'x-forwarded-host': 'org.example:8443, proxy.example' },
+        appEnv: { CUSTOM_ORGANIZATION_DOMAINS: { 'org.example': '0xabc' } },
+      })
+    )
+    expect(html).toContain("getItem('theme-preference')")
+  })
+
   it('makes the root follow the system on a custom organisation domain, matching the host without its port', () => {
+    vi.stubEnv('TRUST_PROXY', 'true')
     const html = headHtmlBegin(
       context('/src/pages/@lang/@catchAll', '/en', {
         headers: { 'x-forwarded-host': 'org.example:8443, proxy.example' },

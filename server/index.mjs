@@ -28,8 +28,11 @@ let viteServer
 if (isProduction && !process.env.APP_URL?.trim()) {
   console.warn(
     '⚠️  WARNING: APP_URL is not set in production mode.\n' +
-      '  The SSR cache will derive its partition key from the x-forwarded-host header.\n' +
-      '  This requires a trusted reverse proxy to set this header correctly.\n' +
+      '  The SSR cache will derive its partition key from request host headers' +
+      (process.env.TRUST_PROXY === 'true'
+        ? ' (including X-Forwarded-Host).'
+        : ' (Host only; set TRUST_PROXY=true behind a reverse proxy).') +
+      '\n' +
       '  Without APP_URL configured, different origins may share cache entries incorrectly.\n' +
       '  Set APP_URL environment variable to ensure consistent cache partitioning.'
   )

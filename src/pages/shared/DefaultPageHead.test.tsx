@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import i18n from '~i18n'
 
 const pageContext = vi.hoisted(() => ({ current: {} as any }))
@@ -14,6 +14,10 @@ const render = (context: any) => {
 }
 
 describe('DefaultPageHead', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
   it('points og and twitter images at the route language card on the configured origin', () => {
     const html = render({
       routeParams: { lang: 'ca' },
@@ -32,6 +36,7 @@ describe('DefaultPageHead', () => {
   })
 
   it('rebuilds the origin from forwarded headers and falls back to the English card', () => {
+    vi.stubEnv('TRUST_PROXY', 'true')
     const html = render({
       routeParams: { lang: 'xx' },
       headers: { host: 'internal:3000', 'x-forwarded-host': 'vote.example.org', 'x-forwarded-proto': 'https' },
