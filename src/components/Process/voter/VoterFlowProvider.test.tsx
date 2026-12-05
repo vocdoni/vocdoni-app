@@ -1,7 +1,7 @@
 import { act, render, waitFor } from '@testing-library/react'
 import { AllProviders } from '~src/test-utils'
 import { useVoterFlow, type VoterFlow } from './flow-context'
-import { VoterFlowProvider } from './VoterFlowProvider'
+import { VoterFlowProvider, VoterServerNow } from './VoterFlowProvider'
 
 // The SDK hooks the provider reads, stubbed: here only what `cast` does with a `vote()` that throws matters.
 const sdk = vi.hoisted(() => ({
@@ -9,6 +9,10 @@ const sdk = vi.hoisted(() => ({
   errors: {} as Record<string, unknown>,
   // The answers the SDK left out of the last cast (`droppedQuestions`), set by a test's `vote()`.
   dropped: [] as { questionId: string; reason?: string }[],
+  // The check's questions when a test sets them; the default answer otherwise.
+  checkQuestions: undefined as Record<string, unknown>[] | undefined,
+  // Null once the voter's session is gone: the check query is then disabled and its data goes with it.
+  authToken: 'tok' as string | null,
 }))
 vi.mock('@vocdoni/react-components', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@vocdoni/react-components')>()
@@ -46,15 +50,19 @@ vi.mock('@vocdoni/react-components', async (importOriginal) => {
     election,
     status: 'ONGOING',
     connected: true,
-    authToken: 'tok',
+    get authToken() {
+      return sdk.authToken
+    },
     check: async () => ({
       belongsToProcess: true,
-      questions: election.questions.map((question) => ({
-        questionId: question.id,
-        canVote: true,
-        hasVoted: false,
-        hasSigned: false,
-      })),
+      questions:
+        sdk.checkQuestions ??
+        election.questions.map((question) => ({
+          questionId: question.id,
+          canVote: true,
+          hasVoted: false,
+          hasSigned: false,
+        })),
     }),
     clearVoter: () => undefined,
     voting: false,
@@ -87,10 +95,51 @@ const Probe = () => {
   return null
 }
 
+describe('VoterFlowProvider end by the check', () => {
+  // A device clock an hour behind the server's: not trusted, so the vote's end is only read from the check.
+  const BEHIND_MS = 60 * 60_000
+  const closed = [
+    { questionId: 'q1', canVote: false, hasVoted: false, hasSigned: false, votableNow: false, reason: 'closed' },
+    { questionId: 'q2', canVote: false, hasVoted: false, hasSigned: false, votableNow: false, reason: 'closed' },
+  ]
+  const tree = (serverNow: number) => (
+    <AllProviders>
+      <VoterServerNow.Provider value={serverNow}>
+        <VoterFlowProvider brand={{ branded: false, name: 'Ateneu' }}>
+          <Probe />
+        </VoterFlowProvider>
+      </VoterServerNow.Provider>
+    </AllProviders>
+  )
+
+  afterEach(() => {
+    sdk.checkQuestions = undefined
+    sdk.authToken = 'tok'
+  })
+
+  it('the check reads the vote over when every question is closed, whatever the device clock says', async () => {
+    sdk.checkQuestions = closed
+    render(tree(Date.now() + BEHIND_MS))
+    await waitFor(() => expect(probe.current?.facts.endedBySchedule).toBe(true))
+  })
+
+  it('keeps the end the check read after its data goes (a lost session), for this process', async () => {
+    sdk.checkQuestions = closed
+    const { rerender } = render(tree(Date.now() + BEHIND_MS))
+    await waitFor(() => expect(probe.current?.facts.endedBySchedule).toBe(true))
+    sdk.authToken = null
+    rerender(tree(Date.now() + BEHIND_MS))
+    // The check's data is gone: no answer, so nothing it reads is left.
+    await waitFor(() => expect(probe.current?.facts.membership).toBe('pending'))
+    expect(probe.current?.facts.endedBySchedule).toBe(true)
+  })
+})
+
 describe('VoterFlowProvider cast', () => {
   afterEach(() => {
     sdk.errors = {}
     sdk.dropped = []
+    sdk.checkQuestions = undefined
   })
 
   it('drops the outcome of a cast that settles after the voter signed out, so the next voter gets no receipt', async () => {
