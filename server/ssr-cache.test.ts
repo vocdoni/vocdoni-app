@@ -73,11 +73,25 @@ describe('getCacheKey', () => {
   it('returns the pathname for organization routes', () => {
     expect(getCacheKey('/en/organization/0xabc123')).toBe('/en/organization/0xabc123')
     expect(getCacheKey('/ca/organization/0xdef')).toBe('/ca/organization/0xdef')
+    expect(getCacheKey('/pt-br/organization/0xabc123')).toBe('/pt-br/organization/0xabc123')
+    expect(getCacheKey('/pt-br/organization/0xabc123/')).toBe('/pt-br/organization/0xabc123')
   })
 
   it('returns the pathname for processes routes', () => {
     expect(getCacheKey('/es/processes/0xprocess')).toBe('/es/processes/0xprocess')
     expect(getCacheKey('/it/processes/0xid')).toBe('/it/processes/0xid')
+    expect(getCacheKey('/pt-br/processes/0xprocess')).toBe('/pt-br/processes/0xprocess')
+    expect(getCacheKey('/pt-br/processes/0xprocess/')).toBe('/pt-br/processes/0xprocess')
+  })
+
+  it('returns null for invalid locale prefixes', () => {
+    expect(getCacheKey('/pt-br-extra/processes/0xid')).toBeNull()
+    expect(getCacheKey('/english/processes/0xid')).toBeNull()
+    expect(getCacheKey('/PT-BR/processes/0xid')).toBeNull()
+    expect(getCacheKey('/a/processes/0xid')).toBeNull()
+    expect(getCacheKey('/pt-/organization/0xabc')).toBeNull()
+    expect(getCacheKey('/-br/organization/0xabc')).toBeNull()
+    expect(getCacheKey('/pt_br/organization/0xabc')).toBeNull()
   })
 
   it('prefixes the key with origin when provided', () => {
@@ -107,7 +121,7 @@ describe('ssrCache byte-based size calculation', () => {
     const testCache = new LRUCache({
       max: 10,
       maxSize: 10, // 10 bytes hard cap
-      sizeCalculation: (entry) => new TextEncoder().encode(entry.body).length,
+      sizeCalculation: (entry) => Math.max(1, Buffer.byteLength(entry.body, 'utf8')),
       ttlResolution: 0,
     })
 
@@ -129,6 +143,12 @@ describe('ssrCache byte-based size calculation', () => {
     // The first entry ('one-byte') should be evicted because it was LRU
     expect(testCache.get('one-byte')).toBeUndefined()
   })
+
+  it('clamps empty bodies to size 1 so lru-cache does not throw', () => {
+    expect(() => ssrCache.set('/en/organization/0xempty', { body: '', statusCode: 200, headers: [] })).not.toThrow()
+    expect(ssrCache.get('/en/organization/0xempty')).toEqual({ body: '', statusCode: 200, headers: [] })
+    expect(ssrCache.calculatedSize).toBe(1)
+  })
 })
 
 // ---------------------------------------------------------------------------
@@ -138,14 +158,17 @@ describe('getTtl', () => {
   it('returns null for non-cacheable paths', () => {
     expect(getTtl('/plans')).toBeNull()
     expect(getTtl('/en/other')).toBeNull()
+    expect(getTtl('/pt-br-extra/processes/0xprocess')).toBeNull()
   })
 
   it('returns 5 minutes (300 000 ms) for organization routes', () => {
     expect(getTtl('/en/organization/0xabc')).toBe(5 * 60 * 1000)
+    expect(getTtl('/pt-br/organization/0xabc')).toBe(5 * 60 * 1000)
   })
 
   it('returns 1 minute (60 000 ms) for processes routes', () => {
     expect(getTtl('/en/processes/0xprocess')).toBe(1 * 60 * 1000)
+    expect(getTtl('/pt-br/processes/0xprocess')).toBe(1 * 60 * 1000)
   })
 })
 
@@ -281,9 +304,46 @@ describe('createSsrCacheMiddleware', () => {
 
       await mw(makeReq('/en/organization/0xabc'), makeRes(), next)
       await mw(makeReq('/ca/organization/0xabc'), makeRes(), next)
+      await mw(makeReq('/pt-br/organization/0xabc'), makeRes(), next)
 
-      expect(ssrCache.size).toBe(2)
+      expect(ssrCache.size).toBe(3)
+      expect(renderPage).toHaveBeenCalledTimes(3)
+    })
+
+    it('caches /pt-br/processes and /pt-br/organization routes', async () => {
+      const renderPage = makeRenderPage()
+      const mw = createSsrCacheMiddleware({ renderPage, getViteServer: () => null, isProduction: true })
+
+      for (const path of ['/pt-br/processes/0xproc', '/pt-br/organization/0xorg']) {
+        const res1 = makeRes()
+        await mw(makeReq(path), res1, next)
+        expect(res1.headers['X-SSR-Cache']).toBe('MISS')
+
+        const res2 = makeRes()
+        await mw(makeReq(path), res2, next)
+        expect(res2.headers['X-SSR-Cache']).toBe('HIT')
+        expect(res2._body).toBe('<html>page</html>')
+      }
+
       expect(renderPage).toHaveBeenCalledTimes(2)
+      expect(ssrCache.size).toBe(2)
+    })
+
+    it('caches empty 200 responses without throwing in lru-cache', async () => {
+      const renderPage = makeRenderPage({ statusCode: 200, body: '' })
+      const mw = createSsrCacheMiddleware({ renderPage, getViteServer: () => null, isProduction: true })
+
+      const res1 = makeRes()
+      await mw(makeReq('/en/organization/0xempty'), res1, next)
+      expect(next).not.toHaveBeenCalled()
+      expect(res1.headers['X-SSR-Cache']).toBe('MISS')
+      expect(ssrCache.size).toBe(1)
+
+      const res2 = makeRes()
+      await mw(makeReq('/en/organization/0xempty'), res2, next)
+      expect(res2.headers['X-SSR-Cache']).toBe('HIT')
+      expect(res2._body).toBe('')
+      expect(renderPage).toHaveBeenCalledOnce()
     })
 
     it('different Host headers produce separate cache entries', async () => {
@@ -489,6 +549,41 @@ describe('createSsrCacheMiddleware', () => {
       expect(res1._body).toBe('<html>page</html>')
       expect(res2._body).toBe('<html>page</html>')
       expect(res3._body).toBe('<html>page</html>')
+    })
+
+    it('coalesces concurrent /pt-br/processes and /pt-br/organization requests', async () => {
+      for (const path of ['/pt-br/processes/0xproc', '/pt-br/organization/0xorg']) {
+        ssrCache.clear()
+        let resolveRender!: (v: any) => void
+        const renderPage = vi.fn(
+          () =>
+            new Promise((resolve) => {
+              resolveRender = resolve
+            })
+        )
+        const mw = createSsrCacheMiddleware({ renderPage, getViteServer: () => null, isProduction: true })
+
+        const res1 = makeRes()
+        const res2 = makeRes()
+        const p1 = mw(makeReq(path), res1, next)
+        const p2 = mw(makeReq(path), res2, next)
+
+        resolveRender({
+          httpResponse: {
+            statusCode: 200,
+            headers: [['content-type', 'text/html']],
+            getBody: async () => '<html>pt-br</html>',
+          },
+        })
+
+        await Promise.all([p1, p2])
+
+        expect(renderPage).toHaveBeenCalledOnce()
+        expect(res1.headers['X-SSR-Cache']).toBe('MISS')
+        expect(res2.headers['X-SSR-Cache']).toBe('COALESCED')
+        expect(res1._body).toBe('<html>pt-br</html>')
+        expect(res2._body).toBe('<html>pt-br</html>')
+      }
     })
   })
 })
