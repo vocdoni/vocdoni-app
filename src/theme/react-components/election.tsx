@@ -147,6 +147,8 @@ export const ChoiceCard = ({
       css={styles.image}
       src={imageThumbnail}
       alt={label}
+      loading='lazy'
+      decoding='async'
       onLoad={() => setLoaded(true)}
       // Don't let a failed request hang as an eternal skeleton either.
       onError={() => setLoaded(true)}
@@ -230,7 +232,7 @@ export const ChoiceCard = ({
                   <CloseButton css={styles.modalClose} />
                 </Dialog.CloseTrigger>
                 <Dialog.Body css={styles.modalBody}>
-                  <Image src={imageDefault} alt={label} css={styles.modalImage} />
+                  <Image src={imageDefault} alt={label} loading='lazy' decoding='async' css={styles.modalImage} />
                   <Text css={styles.modalLabel}>{label}</Text>
                   {description ? <Box css={styles.modalDescription}>{markdown(description)}</Box> : null}
                 </Dialog.Body>
@@ -281,7 +283,7 @@ export const ChoiceCard = ({
                 <CloseButton css={styles.modalClose} />
               </Dialog.CloseTrigger>
               <Dialog.Body css={styles.modalBody}>
-                <Image src={imageDefault} alt={label} css={styles.modalImage} />
+                <Image src={imageDefault} alt={label} loading='lazy' decoding='async' css={styles.modalImage} />
                 <Text css={styles.modalLabel}>{label}</Text>
                 {description ? <Box css={styles.modalDescription}>{markdown(description)}</Box> : null}
               </Dialog.Body>
@@ -442,6 +444,8 @@ export const electionComponents: ComponentsPartialDefinition = {
                   css={styles.image}
                   src={linkifyIpfs(imageSrc)}
                   alt={label}
+                  loading='lazy'
+                  decoding='async'
                   data-can-open-modal={canOpenImageModal ? 'true' : undefined}
                 />
               </Box>
