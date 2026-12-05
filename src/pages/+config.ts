@@ -12,4 +12,6 @@ export default {
   // Forward the server-resolved runtime env (set on globalContext in
   // +onCreateGlobalContext.server.ts) to the client.
   passToClient: ['appEnv'],
+  // Vike's hover prefetch fires vite:preloadError in a stale tab, which would reload the page on a hover.
+  prefetch: { staticAssets: false },
 } satisfies Config
