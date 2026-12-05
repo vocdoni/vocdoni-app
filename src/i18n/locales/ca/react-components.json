@@ -1,7 +1,7 @@
 {
   "actions": {
     "cancel": "Cancel·la",
-    "cancel_button": "Cancel",
+    "cancel_button": "Cancel·lar",
     "cancel_description": "Atenció: cancel·lar \"{{ election.title.default }}\" no es pot desfer i anul·larà tots els vots emesos.",
     "continue": "Reobre el procés immediatament, si s'ha pausat",
     "continue_description": "Reobrint el procés de votació \"{{ election.title.default }}\"",

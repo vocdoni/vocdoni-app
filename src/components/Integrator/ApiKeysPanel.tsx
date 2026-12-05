@@ -28,10 +28,10 @@ import { ApiKey, useApiKeys, useRevokeApiKey } from '~src/queries/integrators'
 import { useTableAsCards } from '~components/ui/useTableAsCards'
 import { CreateApiKeyButton } from './CreateApiKeyModal'
 
-const formatDate = (value?: string) => {
+const formatDate = (value: string | undefined, language: string) => {
   if (!value) return '—'
   const d = new Date(value)
-  return isNaN(d.getTime()) ? value : d.toLocaleDateString()
+  return isNaN(d.getTime()) ? value : d.toLocaleDateString(language)
 }
 
 const useStatus = () => {
@@ -70,7 +70,7 @@ const ApiKeyCard = ({
   revokeDisabled: boolean
   onRevoke: () => void
 }) => {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
 
   return (
     <Card.Root variant='list-item' gap='3' justifyContent='flex-start' flexWrap='nowrap'>
@@ -104,11 +104,11 @@ const ApiKeyCard = ({
         <SimpleGrid columns={2} gap='2' mt='3' pt='3' borderTop='sm' borderColor='border'>
           <Stat.Root size='sm'>
             <Stat.Label>{t('integrators.api_keys.last_used', { defaultValue: 'Last used' })}</Stat.Label>
-            <Stat.ValueText>{formatDate(k.lastUsedAt)}</Stat.ValueText>
+            <Stat.ValueText>{formatDate(k.lastUsedAt, i18n.language)}</Stat.ValueText>
           </Stat.Root>
           <Stat.Root size='sm'>
             <Stat.Label>{t('integrators.api_keys.expires', { defaultValue: 'Expires' })}</Stat.Label>
-            <Stat.ValueText>{formatDate(k.expiresAt)}</Stat.ValueText>
+            <Stat.ValueText>{formatDate(k.expiresAt, i18n.language)}</Stat.ValueText>
           </Stat.Root>
         </SimpleGrid>
       </Box>
@@ -117,7 +117,7 @@ const ApiKeyCard = ({
 }
 
 const ApiKeysPanel = () => {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const toast = useToast()
   const keys = useApiKeys()
   const revoke = useRevokeApiKey()
@@ -236,8 +236,8 @@ const ApiKeysPanel = () => {
                           ))}
                         </HStack>
                       </Table.Cell>
-                      <Table.Cell>{formatDate(k.lastUsedAt)}</Table.Cell>
-                      <Table.Cell>{formatDate(k.expiresAt)}</Table.Cell>
+                      <Table.Cell>{formatDate(k.lastUsedAt, i18n.language)}</Table.Cell>
+                      <Table.Cell>{formatDate(k.expiresAt, i18n.language)}</Table.Cell>
                       <Table.Cell>
                         <StatusBadge colorPalette={s.palette}>{s.label}</StatusBadge>
                       </Table.Cell>
