@@ -30,8 +30,8 @@ Env is runtime-injected (see `src/app-env-build.ts`), so a single Docker image w
      path or the event URL is a voting path, including events carrying an older dashboard URL.
    - `AnalyticsProvider` also mounts on the public voting pages (`PublicProcessPage` renders
      `AppProviders`), so its init effect bails out on a voting path before *any* sink starts —
-     Plausible's `init` would otherwise auto-capture a ballot pageview, and the GTM branch (`/`) is
-     only ever reached on the `HOME_PROCESS_ID` voting homepage.
+     Plausible's `init` would otherwise auto-capture a ballot pageview, and GTM would otherwise load
+     once cookie consent is accepted.
    Consequently there are **no voter-side events** in the taxonomy; election participation BI
    comes from admin-side events (`process_results_viewed`) and, later, the backend. These guards cover
    the sinks this app owns, not third-party tags configured in an external GTM container.
@@ -39,6 +39,9 @@ Env is runtime-injected (see `src/app-env-build.ts`), so a single Docker image w
    `persistence: 'memory'` (no cookies/localStorage) and anonymous events only
    (`person_profiles: 'identified_only'`). On accept: persistence upgrades and dashboard users are
    `identify()`d. On reject: `opt_out_capturing()` — full silence.
+   GTM is stricter: its container loads only once the banner is accepted (never on voting pages) and gets
+   a `consent_update` (granted on load and re-acceptance, denied on revocation); `trackGTMEvent` drops
+   events while consent is not granted.
 3. **URL scrubbing.** `sanitizeAnalyticsUrl` strips `email`, `token`, `code` query params from
    `$current_url`/`$referrer`; exception payloads get email addresses redacted.
 4. **Session replay** only for authenticated users who accepted consent, with `maskAllInputs`; ballot

@@ -6,6 +6,7 @@ import { COOKIE_CONSENT_CHANGE_EVENT, getCookieConsent, watchCrossSiteConsent } 
 import { useProfile } from '~queries/account'
 import { useAppEnv, useLanguagesEnv } from '~src/app-env'
 import {
+  applyGTMConsent,
   applyPosthogConsent,
   identifyPosthogUser,
   initializeGTM,
@@ -56,10 +57,9 @@ const useAnalyticsProvider = () => {
     // This provider also mounts on the public voting pages (PublicProcessPage
     // renders AppProviders), so the privacy boundary has to gate *every*
     // app-owned sink, not just PostHog: Plausible's init auto-captures a ballot
-    // pageview, and the GTM condition below (`/`) is only ever true on the
-    // HOME_PROCESS_ID voting homepage, which would inject the container into a
-    // ballot. Voting pages are always fresh documents, so checking once at
-    // mount is enough.
+    // pageview, and GTM would inject its container into a ballot once cookies
+    // are accepted. Voting pages are always fresh documents, so checking once
+    // at mount (and on consent changes) is enough.
     const votingRoutes = { homeProcessId, supportedLanguages: Object.keys(languagesMap) }
     if (isVotingPath(window.location.pathname, votingRoutes)) return
 
@@ -67,7 +67,7 @@ const useAnalyticsProvider = () => {
       initializePlausible({ domain: plausibleDomain }, analyticsClientId)
     }
 
-    if (gtmContainerId && window.location.pathname === '/') {
+    if (gtmContainerId && consent === 'accepted') {
       initializeGTM({ gtmId: gtmContainerId }, analyticsClientId)
     }
 
@@ -93,6 +93,7 @@ const useAnalyticsProvider = () => {
 
   useEffect(() => {
     applyPosthogConsent(consent)
+    applyGTMConsent(consent)
   }, [consent])
 
   // Session replay only for consented, authenticated dashboard users
