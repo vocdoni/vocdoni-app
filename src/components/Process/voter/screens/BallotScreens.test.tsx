@@ -1,6 +1,11 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import {
+  MetadataVerificationContext,
+  type MetadataVerificationContextValue,
+} from '~components/Process/MetadataVerification/context'
 import { createTestI18n } from '~src/test-utils'
 import { renderWithFlow, testElection, testFacts, testFlow } from '../test-flow'
+import { VOTER_CAST_ARM_MS } from '../live'
 import { initialVoterState } from '../voter-flow'
 import { ReceiptScreen } from './ReceiptScreen'
 import { QuestionScreen } from './QuestionScreen'
@@ -132,6 +137,39 @@ describe('review', () => {
     )
     expect(screen.getByRole('alert')).toHaveTextContent('Your vote could not be cast: x')
     expect(screen.getByTestId('voter-cast')).toHaveTextContent('voter.review.retry')
+  })
+
+  it('keeps the cast off while the ballot content is checked, and when it does not match', async () => {
+    const withGate = (gate: MetadataVerificationContextValue['gate']) => {
+      const flow = testFlow({ state: answered })
+      const value: MetadataVerificationContextValue = {
+        enabled: true,
+        pending: gate === 'pending',
+        failed: false,
+        gate,
+        srcFor: (url) => url,
+      }
+      return {
+        flow,
+        ...renderWithFlow(
+          <MetadataVerificationContext.Provider value={value}>
+            <ReviewScreen paused={false} />
+          </MetadataVerificationContext.Provider>,
+          flow
+        ),
+      }
+    }
+    const pending = withGate('pending')
+    expect(screen.getByRole('status')).toHaveTextContent('Checking the ballot content')
+    // Past the arming delay: only the gate keeps it off.
+    await act(() => new Promise((resolve) => setTimeout(resolve, VOTER_CAST_ARM_MS + 50)))
+    expect(screen.getByTestId('voter-cast')).toBeDisabled()
+    fireEvent.click(screen.getByTestId('voter-cast'))
+    expect(pending.flow.cast).not.toHaveBeenCalled()
+    pending.unmount()
+    withGate('blocked')
+    expect(screen.getByRole('alert')).toHaveTextContent(/doesn't match what the organizer committed/)
+    expect(screen.getByTestId('voter-cast')).toBeDisabled()
   })
 })
 

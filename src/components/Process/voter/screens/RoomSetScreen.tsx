@@ -1,6 +1,7 @@
 import { Box, Button } from '@chakra-ui/react'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useVoteGate, VoteGateNotice } from '~components/Process/MetadataVerification/VoteGateNotice'
 import { useVoterFlow } from '../flow-context'
 import { describeAnswer } from '../format'
 import { PausedNotice } from '../parts/PausedNotice'
@@ -18,7 +19,9 @@ export const RoomSetScreen = ({ set, paused }: { set: readonly number[]; paused:
   const { t } = useTranslation()
   const { election, facts, state, moved, lockedNotice, park, skip, castQuestion } = useVoterFlow()
   const allAnswered = set.every((index) => facts.answered[index])
+  const openToVote = set.some((index) => !lockedNotice(election.questions[index].id))
   const failed = state.castError !== null && set.some((index) => election.questions[index].id === state.castQuestionId)
+  const gate = useVoteGate()
   // The help line of each question that still needs an answer is what the disabled cast points at.
   const baseId = useId()
   const helpIdOf = (index: number) => `${baseId}-help-${index}`
@@ -68,9 +71,8 @@ export const RoomSetScreen = ({ set, paused }: { set: readonly number[]; paused:
         )
       })}
       <RoomCastError failed={failed} />
-      {set.some((index) => !lockedNotice(election.questions[index].id)) && (
-        <RoomSkipAside label={t('voter.room.skip_set')} onSkip={() => skip(set[0])} />
-      )}
+      {openToVote && <VoteGateNotice />}
+      {openToVote && <RoomSkipAside label={t('voter.room.skip_set')} onSkip={() => skip(set[0])} />}
       <VoterActionBar
         secondary={
           <Button variant='outline' size='ballot' onClick={() => park(set[0])}>
@@ -79,7 +81,7 @@ export const RoomSetScreen = ({ set, paused }: { set: readonly number[]; paused:
         }
         primary={
           <RoomCastButton
-            ready={!paused && allAnswered}
+            ready={!paused && allAnswered && gate === 'allowed'}
             failed={failed}
             describedBy={reason}
             onCast={() => void castQuestion(set[0])}

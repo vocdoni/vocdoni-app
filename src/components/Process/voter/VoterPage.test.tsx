@@ -19,6 +19,11 @@ import { showsLegalNotice } from './VoterView'
 // The real SDK (providers, question form and fields): only the network is faked. The setup file stubs
 // react-components' hooks for component tests; this suite needs the real ones.
 vi.mock('@vocdoni/react-components', async (importOriginal) => importOriginal())
+// The ballot content check has its own tests (MetadataVerification/); here it has nothing to check.
+vi.mock('~components/Process/MetadataVerification/useMetadataVerification', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('~components/Process/MetadataVerification/useMetadataVerification')>()),
+  useMetadataVerification: () => ({ enabled: false, data: undefined, isPending: false, isError: false }),
+}))
 
 const NOW = Date.UTC(2026, 5, 15, 10, 0, 0)
 const hex = (c: string) => c.repeat(64)
