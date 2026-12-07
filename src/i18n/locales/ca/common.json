@@ -322,6 +322,10 @@
     "delete_title": "Elimina el compte"
   },
   "delete_my_account": "Elimina el meu compte",
+  "demo_banner": {
+    "full": "Entorn de demostració, només per a proves: els pagaments no són reals i les dades es poden esborrar en qualsevol moment. Votacions reals: <appLink>app.vocdoni.io</appLink>",
+    "short": "Votació de demostració, només per a proves."
+  },
   "description": "Descripció",
   "do_it_later": "Fes-ho més tard",
   "drafts": {

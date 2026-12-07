@@ -9,7 +9,7 @@ vi.mock('~components/Layout/CrispChat', () => ({ default: () => null }))
 
 const organizationLogo = { src: 'https://cdn/acme.png', name: 'Acme' }
 
-const renderLayout = async (logo?: typeof organizationLogo) => {
+const renderLayout = async (logo?: typeof organizationLogo, environment?: string) => {
   const i18nInstance = await createTestI18n({
     useReactI18next: true,
     resources: {
@@ -28,7 +28,7 @@ const renderLayout = async (logo?: typeof organizationLogo) => {
         <div>content</div>
       </PublicLayout>
     </TestMemoryRouter>,
-    { i18nInstance }
+    { i18nInstance, appEnv: environment ? { VOCDONI_ENVIRONMENT: environment } : undefined }
   )
 }
 
@@ -59,5 +59,12 @@ describe('PublicLayout', () => {
     await renderLayout()
     // Header (one visible variant) plus footer.
     expect(screen.getAllByRole('img', { name: 'Vocdoni logo' }).length).toBeGreaterThanOrEqual(2)
+  })
+
+  // Every public page carries the TRY notice, once, from the layout.
+  it('shows the demo notice once on TRY', async () => {
+    await renderLayout(undefined, 'try')
+
+    expect(screen.getAllByRole('link', { name: 'app.vocdoni.io' })).toHaveLength(1)
   })
 })
