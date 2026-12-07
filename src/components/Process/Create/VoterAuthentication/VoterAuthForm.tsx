@@ -1,4 +1,5 @@
 import {
+  Alert,
   Box,
   Button,
   CheckboxCard,
@@ -26,6 +27,7 @@ import { DialogHeader } from '~components/ui/DialogHeader'
 import { PreviewPane } from '~components/ui/PreviewPane'
 import type { Group } from '~src/queries/groups'
 import { useAppEnv } from '~src/app-env'
+import { isDemoEnvironment } from '~utils/vocdoni-network'
 import { buildCensusSpec } from '../census-spec'
 import { Census, Process } from '../common'
 import { MemberCheck } from './MemberCheck'
@@ -48,6 +50,9 @@ import {
 import { VoterSignInPreview } from './VoterSignInPreview'
 
 const codeMethods: CodeMethod[] = ['none', 'email', 'sms', 'voter_choice']
+
+// One of the test ranges saas-backend's VOCDONI_SMSTESTPREFIXES sets on TRY (vocdoni-infra releases/try.yaml).
+const TRY_SMS_TEST_PREFIX = '+34600000'
 
 const getCodeMethodLabel = (t: TFunction, method: CodeMethod) => {
   switch (method) {
@@ -159,7 +164,11 @@ type VoterAuthFormProps = {
 export const VoterAuthForm = ({ census, group, onCancel, onSave }: VoterAuthFormProps) => {
   const { t, i18n } = useTranslation()
   const toast = useToast()
-  const { DISABLE_ANONYMOUS_VOTING: disableAnonymousVoting, CERT_GATEWAY_URL: certGatewayUrl } = useAppEnv()
+  const {
+    DISABLE_ANONYMOUS_VOTING: disableAnonymousVoting,
+    CERT_GATEWAY_URL: certGatewayUrl,
+    VOCDONI_ENVIRONMENT,
+  } = useAppEnv()
   const { control: processControl } = useFormContext<Process>()
   const [groupId, anonymousVoting, weightedVote] = useWatch({
     control: processControl,
@@ -428,6 +437,19 @@ export const VoterAuthForm = ({ census, group, onCancel, onSave }: VoterAuthForm
                   </RadioCard.Root>
                 )}
               />
+              {isDemoEnvironment(VOCDONI_ENVIRONMENT) && (codeMethod === 'sms' || codeMethod === 'voter_choice') && (
+                <Alert.Root status='info' size='sm' mt='3'>
+                  <Alert.Content>
+                    <Alert.Description>
+                      {t('voter_auth.code.demo_sms_note', {
+                        prefix: TRY_SMS_TEST_PREFIX,
+                        defaultValue:
+                          'In this demo, SMS delivery is limited. Test numbers starting with {{prefix}} always work: their code is the last 6 digits of the number.',
+                      })}
+                    </Alert.Description>
+                  </Alert.Content>
+                </Alert.Root>
+              )}
               <Box mt='4'>
                 <ProtectionMeter credentials={credentials} codeMethod={codeMethod} certAuth={certAuth} />
               </Box>
