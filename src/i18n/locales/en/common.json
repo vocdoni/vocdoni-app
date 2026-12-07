@@ -320,6 +320,10 @@
     "delete_title": "Delete Account"
   },
   "delete_my_account": "Delete my account",
+  "demo_banner": {
+    "full": "Demo environment for testing only: payments are not real and data may be deleted at any time. Real elections: <appLink>app.vocdoni.io</appLink>",
+    "short": "Demo vote, for testing only."
+  },
   "description": "Description",
   "do_it_later": "Do it later",
   "drafts": {

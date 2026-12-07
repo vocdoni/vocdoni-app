@@ -72,6 +72,13 @@ export const link = defineRecipe({
         _hover: { color: 'accent.fg.hover' },
         _dark: { color: '[inherit]', _hover: { color: 'link.fg.hover' } },
       },
+      // A link inside the text of an alert or band: weight and an underline set it apart, as colour is never the only
+      // signal and a tinted band can bring the accent close to the text around it.
+      inline: {
+        fontWeight: 'semibold',
+        textDecoration: 'underline',
+        _hover: { textDecoration: 'underline' },
+      },
       unstyled: {
         textDecoration: 'none',
         _hover: {
