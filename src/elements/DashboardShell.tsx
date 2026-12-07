@@ -9,6 +9,7 @@ import { OrganizationGate } from '~components/Organization/OrganizationGate'
 import { DashboardMenuConfig } from '~components/Dashboard/Menu/menus'
 import { DashboardTopBar } from '~components/Dashboard/TopBar'
 import AnnouncementBanner from '~components/Layout/AnnouncementBanner'
+import DemoBanner from '~components/Layout/DemoBanner'
 import SupportChat from '~components/SupportChat'
 import { LocalStorageKeys } from '~constants'
 import { DashboardLayoutContext, DashboardOutletContext } from '~elements/DashboardLayoutContext'
@@ -54,6 +55,7 @@ const DashboardShell: React.FC<{ menu: DashboardMenuConfig }> = ({ menu }) => {
 
           <Flex flex='1 1 0' flexDirection='column' minW='0'>
             <DashboardTopBar isMenuOpen={isOpen} onOpenMenu={onOpen} />
+            <DemoBanner />
             <AnnouncementBanner />
             <OrganizationGate>
               <DashboardOutlet context={{ reduced: reducedValue } satisfies DashboardOutletContext} />

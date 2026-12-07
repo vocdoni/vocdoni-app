@@ -3,10 +3,13 @@ import { networkFromChainId, VOCDONI_NETWORKS, type VocdoniNetwork } from '@vocd
 // TRY runs its own chain (vocdoni/TRY/*): the SDK has no network for it, and there is no explorer.
 export const TRY_GATEWAY_URL = 'https://api-try.vocdoni.net/v2'
 
+/** TRY is the public demo (try.vocdoni.io): test-mode payments and no guarantee that its data is kept. */
+export const isDemoEnvironment = (environment: string | undefined): boolean => environment?.toLowerCase() === 'try'
+
 // The app environment (`VOCDONI_ENVIRONMENT`) → SDK network: none for `try`, and anything unknown falls back to dev.
 export const getVocdoniNetwork = (environment: string = 'dev'): VocdoniNetwork | undefined => {
   const env = environment.toLowerCase()
-  if (env === 'try') return undefined
+  if (isDemoEnvironment(env)) return undefined
   return env === 'prod' || env === 'stg' ? env : 'dev'
 }
 
