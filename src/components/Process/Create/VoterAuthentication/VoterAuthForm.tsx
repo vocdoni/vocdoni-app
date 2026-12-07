@@ -1,4 +1,5 @@
 import {
+  Alert,
   Box,
   Button,
   CheckboxCard,
@@ -158,7 +159,11 @@ type VoterAuthFormProps = {
 export const VoterAuthForm = ({ census, group, onCancel, onSave }: VoterAuthFormProps) => {
   const { t, i18n } = useTranslation()
   const toast = useToast()
-  const { DISABLE_ANONYMOUS_VOTING: disableAnonymousVoting, CERT_GATEWAY_URL: certGatewayUrl } = useAppEnv()
+  const {
+    DISABLE_ANONYMOUS_VOTING: disableAnonymousVoting,
+    CERT_GATEWAY_URL: certGatewayUrl,
+    VOCDONI_ENVIRONMENT,
+  } = useAppEnv()
   const { control: processControl } = useFormContext<Process>()
   const [groupId, anonymousVoting, weightedVote] = useWatch({
     control: processControl,
@@ -427,6 +432,18 @@ export const VoterAuthForm = ({ census, group, onCancel, onSave }: VoterAuthForm
                   </RadioCard.Root>
                 )}
               />
+              {VOCDONI_ENVIRONMENT === 'try' && (codeMethod === 'sms' || codeMethod === 'voter_choice') && (
+                <Alert.Root status='info' size='sm' mt='3'>
+                  <Alert.Content>
+                    <Alert.Description>
+                      {t('voter_auth.code.demo_sms_note', {
+                        defaultValue:
+                          'In this demo, SMS codes only reach test numbers starting with +34600000. The code is the last 6 digits of the number.',
+                      })}
+                    </Alert.Description>
+                  </Alert.Content>
+                </Alert.Root>
+              )}
               <Box mt='4'>
                 <ProtectionMeter credentials={credentials} codeMethod={codeMethod} certAuth={certAuth} />
               </Box>

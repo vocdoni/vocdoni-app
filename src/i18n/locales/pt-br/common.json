@@ -242,6 +242,7 @@
       "credentials_or_password_incorrect": "Não foi possível verificar sua identidade. Confira suas credenciais e sua senha e tente novamente.",
       "participant_not_found": "O eleitor não consta na lista de participantes ou as credenciais fornecidas estão incorretas.",
       "requests_on_cooldown": "Muitas solicitações. Aguarde um momento antes de tentar novamente.",
+      "sms_unavailable": "Não conseguimos enviar um código por SMS para este número. Use outro jeito de recebê-lo ou entre em contato com a organização.",
       "too_many_attempts": "Muitas tentativas. Tente novamente mais tarde.",
       "too_many_attempts_hours_one": "Muitas tentativas. Tente novamente em {{count}} hora.",
       "too_many_attempts_hours_many": "Muitas tentativas. Tente novamente em {{count}} horas.",
@@ -2202,6 +2203,7 @@
       "not_a_certificate": "Voters need a certificate already installed: idCAT Mòbil and Cl@ve are not certificates."
     },
     "code": {
+      "demo_sms_note": "Nesta demo, os códigos SMS chegam apenas a números de teste que começam com +34600000. O código são os últimos 6 dígitos do número.",
       "description": "Antes de votar, enviamos um código de 6 dígitos para o e-mail ou telefone do eleitor. Ele comprova que o eleitor é o titular, para que ninguém vote com os dados de outra pessoa.",
       "email_description": "Enviado para o e-mail da sua lista de membros.",
       "email_label": "E-mail",

@@ -242,6 +242,7 @@
       "credentials_or_password_incorrect": "We couldn't verify your identity. Check your credentials and your password and try again.",
       "participant_not_found": "The voter is not listed in the census, or the provided credentials are incorrect.",
       "requests_on_cooldown": "Too many requests. Please wait a moment before trying again.",
+      "sms_unavailable": "We can't send a code by SMS to this number. Use another way to receive it, or contact the organization.",
       "too_many_attempts": "Too many attempts. Please try again later.",
       "too_many_attempts_hours_one": "Too many attempts. Please try again in {{count}} hour.",
       "too_many_attempts_hours_other": "Too many attempts. Please try again in {{count}} hours.",
@@ -2142,6 +2143,7 @@
       "not_a_certificate": "Voters need a certificate already installed: idCAT Mòbil and Cl@ve are not certificates."
     },
     "code": {
+      "demo_sms_note": "In this demo, SMS codes only reach test numbers starting with +34600000. The code is the last 6 digits of the number.",
       "description": "Before voting, we send a 6-digit code to the voter's email or phone. It proves they own it, so nobody can vote with someone else's details.",
       "email_description": "Sent to the email in your member list.",
       "email_label": "Email",

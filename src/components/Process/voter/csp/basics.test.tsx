@@ -25,6 +25,8 @@ const messages = {
   tooManyAttempts: 'Too many attempts. Please try again later.',
   tooManyAttemptsMinutes: 'Too many attempts. Please try again in 2 minutes.',
   tooManyAttemptsHours: 'Too many attempts. Please try again in 2 hours.',
+  smsUnavailable:
+    "We can't send a code by SMS to this number. Use another way to receive it, or contact the organization.",
 }
 
 const mockAuthError = (code: number, error = 'server error', data?: Record<string, unknown>) => {
@@ -112,6 +114,13 @@ describe('useCspAuth0 errors', () => {
     await expect(result.current.mutateAsync({})).rejects.toThrow(messages.zeroVotingWeight)
   })
 
+  it('maps 40025 to the sms_unavailable message on the identify step', async () => {
+    mockAuthError(40025)
+    const { result } = renderHook(() => useCspAuth0(), { wrapper: AllProviders })
+
+    await expect(result.current.mutateAsync({})).rejects.toThrow(messages.smsUnavailable)
+  })
+
   it('keeps the API message for unmapped codes', async () => {
     mockAuthError(50000, 'unexpected failure')
     const { result } = renderHook(() => useCspAuth0(), { wrapper: AllProviders })
@@ -133,6 +142,17 @@ describe('translateCspError', () => {
     [40801, 'csp.errors.zero_voting_weight'],
   ])('says it recognised %i', (code, message) => {
     expect(translateCspError(apiError(code), t)).toEqual({ message, known: true })
+  })
+
+  it.each([
+    ['identify', 'csp.errors.sms_unavailable'],
+    ['resend', 'csp.errors.sms_unavailable'],
+  ] as const)('maps 40025 on the %s step to the sms_unavailable message', (step, message) => {
+    expect(translateCspError(apiError(40025), t, { step })).toEqual({ message, known: true })
+  })
+
+  it('does not map 40025 on the code step', () => {
+    expect(translateCspError(apiError(40025), t, { step: 'code' })).toEqual({ message: 'server error', known: false })
   })
 
   it('words a failed match without blaming a field when the census asks for a password', () => {
