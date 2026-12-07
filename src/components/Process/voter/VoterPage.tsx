@@ -1,5 +1,6 @@
 import type { VotingProcessResponse } from '@vocdoni/api-types'
 import { ComponentsProvider, ConfirmProvider, ElectionProvider, QuestionsFormProvider } from '@vocdoni/react-components'
+import DemoBanner from '~components/Layout/DemoBanner'
 import { CrispNicknameObserver } from '~components/Process/CrispNickname'
 import { CspAuthProvider } from '~components/Process/voter/csp/CspStepsProvider'
 import { PrefetchedStaleTime } from '~constants'
@@ -31,30 +32,34 @@ export const VoterPage = ({ id, election, fetchedAt, brand, publicLanguageLinks 
   const live = useVoterLive(id, election)
   const census = election?.census
   return (
-    <ElectionProvider
-      id={id}
-      election={election}
-      queryOptions={{ ...live.queryOptions, staleTime: PrefetchedStaleTime, initialDataUpdatedAt: fetchedAt }}
-      resultsQueryOptions={live.resultsQueryOptions}
-    >
-      {/* Names the voter in the support chat once the identify screen's details are accepted. */}
-      <CrispNicknameObserver />
-      <ComponentsProvider components={VOTER_COMPONENTS}>
-        <ConfirmProvider>
-          <QuestionsFormProvider>
-            <CspAuthProvider
-              censusData={
-                census ? { authFields: census.authFields ?? [], twoFaFields: census.twoFaFields ?? [] } : null
-              }
-              processId={id}
-            >
-              <VoterFlowProvider brand={brand} endPassed={live.endPassed}>
-                <VoterView publicLanguageLinks={publicLanguageLinks} />
-              </VoterFlowProvider>
-            </CspAuthProvider>
-          </QuestionsFormProvider>
-        </ConfirmProvider>
-      </ComponentsProvider>
-    </ElectionProvider>
+    <>
+      {/* The voter page renders outside PublicLayout, so it mounts the demo notice itself. */}
+      <DemoBanner short />
+      <ElectionProvider
+        id={id}
+        election={election}
+        queryOptions={{ ...live.queryOptions, staleTime: PrefetchedStaleTime, initialDataUpdatedAt: fetchedAt }}
+        resultsQueryOptions={live.resultsQueryOptions}
+      >
+        {/* Names the voter in the support chat once the identify screen's details are accepted. */}
+        <CrispNicknameObserver />
+        <ComponentsProvider components={VOTER_COMPONENTS}>
+          <ConfirmProvider>
+            <QuestionsFormProvider>
+              <CspAuthProvider
+                censusData={
+                  census ? { authFields: census.authFields ?? [], twoFaFields: census.twoFaFields ?? [] } : null
+                }
+                processId={id}
+              >
+                <VoterFlowProvider brand={brand} endPassed={live.endPassed}>
+                  <VoterView publicLanguageLinks={publicLanguageLinks} />
+                </VoterFlowProvider>
+              </CspAuthProvider>
+            </QuestionsFormProvider>
+          </ConfirmProvider>
+        </ComponentsProvider>
+      </ElectionProvider>
+    </>
   )
 }

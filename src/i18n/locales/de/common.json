@@ -320,6 +320,10 @@
     "delete_title": "Konto löschen"
   },
   "delete_my_account": "Mein Konto löschen",
+  "demo_banner": {
+    "full": "Demo-Umgebung, nur zum Testen: Zahlungen sind nicht echt und Daten können jederzeit gelöscht werden. Echte Abstimmungen: <appLink>app.vocdoni.io</appLink>",
+    "short": "Demo-Abstimmung, nur zum Testen."
+  },
   "description": "Beschreibung",
   "do_it_later": "Später erledigen",
   "drafts": {
