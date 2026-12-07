@@ -53,6 +53,17 @@ describe('translateCspError', () => {
     expect(translateCspError(apiError(code), t, { step })).toEqual({ message, known: true })
   })
 
+  it.each(['identify', 'resend'] as const)('words 40025 on the %s step as an SMS it cannot send', (step) => {
+    expect(translateCspError(apiError(40025), t, { step })).toEqual({
+      message: 'csp.errors.sms_unavailable',
+      known: true,
+    })
+  })
+
+  it('does not word 40025 on the code step', () => {
+    expect(translateCspError(apiError(40025), t, { step: 'code' })).toEqual({ message: 'server error', known: false })
+  })
+
   it('words those codes only on their own step, and 40017 with the generic message elsewhere', () => {
     expect(translateCspError(apiError(40001), t, { step: 'identify' })).toEqual({
       message: 'server error',

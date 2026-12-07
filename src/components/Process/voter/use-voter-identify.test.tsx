@@ -24,6 +24,8 @@ const messages = {
   tooManyAttempts: 'Too many attempts. Please try again later.',
   tooManyAttemptsMinutes: 'Too many attempts. Please try again in 2 minutes.',
   tooManyAttemptsHours: 'Too many attempts. Please try again in 2 hours.',
+  smsUnavailable:
+    "We can't send a code by SMS to this number. Use another way to receive it, or contact the organization.",
 }
 
 const mockAuthError = (code: number, error = 'server error', data?: Record<string, unknown>) => {
@@ -34,6 +36,16 @@ beforeEach(() => {
 })
 
 describe('useVoterIdentify errors', () => {
+  it('maps 40025 to the sms_unavailable message', async () => {
+    mockAuthError(40025)
+    const { result } = renderHook(() => useVoterIdentify(), { wrapper: AllProviders })
+
+    await expect(result.current.mutateAsync({})).rejects.toMatchObject({
+      message: messages.smsUnavailable,
+      known: true,
+    })
+  })
+
   it('maps 40029 to participant not found message', async () => {
     mockAuthError(40029)
     const { result } = renderHook(() => useVoterIdentify(), { wrapper: AllProviders })
