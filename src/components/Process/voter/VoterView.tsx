@@ -1,5 +1,6 @@
 import { Box } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
+import DemoBanner from '~components/Layout/DemoBanner'
 import { StaticLegalNotice } from '~components/Layout/LegalNotice'
 import { VoterShell, type VoterShellColumn } from '~components/ui/VoterShell'
 import { useVoterFlow } from './flow-context'
@@ -132,6 +133,7 @@ export const VoterView = ({ publicLanguageLinks }: { publicLanguageLinks?: Recor
 
   return (
     <VoterShell
+      banner={<DemoBanner short />}
       name={brand.name}
       logo={brand.logo ? <VoterBrandLogo src={brand.logo} name={brand.name} /> : undefined}
       actions={<VoterTopActions publicLanguageLinks={publicLanguageLinks} />}

@@ -50,6 +50,8 @@ export type VoterShellHead = {
 }
 
 export type VoterShellProps = {
+  /** A page-wide notice over the top bar; inside the shell so it counts towards the shell's full-height floor. */
+  banner?: ReactNode
   /** The organisation's name, beside its logo or the Vocdoni symbol. */
   name: string
   /** The organisation's logo, when the vote shows it; the Vocdoni symbol otherwise. */
@@ -80,6 +82,7 @@ export type VoterShellProps = {
  * and takes the credit below `md`.
  */
 export const VoterShell = ({
+  banner,
   name,
   logo,
   actions,
@@ -104,6 +107,7 @@ export const VoterShell = ({
   return (
     <VoterShellStylesContext.Provider value={styles}>
       <Box css={styles.root} data-scope='voter-shell' data-part='root'>
+        {banner}
         <Box as='header' css={styles.topbar}>
           <Box css={styles.brand}>{logo ?? <VocdoniLogo minimal aria-hidden color='fg' css={styles.symbol} />}</Box>
           <Text as='span' css={styles.name}>

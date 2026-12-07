@@ -20,6 +20,18 @@ describe('VoterShell', () => {
     expect(screen.getByText('Votació feta amb')).toBeInTheDocument()
   })
 
+  // The root holds the full-height floor: a banner outside it would make every voter page scroll by its height.
+  it('puts the banner inside the frame, before the top bar', () => {
+    render(
+      <VoterShell name='Ateneu' banner={<div role='alert'>Demo</div>} credit={credit}>
+        <p>content</p>
+      </VoterShell>
+    )
+
+    const root = document.querySelector('[data-scope="voter-shell"][data-part="root"]')
+    expect(root?.firstElementChild).toBe(screen.getByRole('alert'))
+  })
+
   it('carries the credit links in its foot', () => {
     render(
       <VoterShell name='Ateneu' credit={{ ...credit, links: <a href='/privacy'>Política de privacitat</a> }}>

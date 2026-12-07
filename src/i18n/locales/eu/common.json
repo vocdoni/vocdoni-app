@@ -320,6 +320,10 @@
     "delete_title": "Ezabatu kontua"
   },
   "delete_my_account": "Ezabatu nire kontua",
+  "demo_banner": {
+    "full": "Demo-ingurunea, probetarako soilik: ordainketak ez dira benetakoak eta datuak edozein unetan ezaba daitezke. Benetako hauteskundeak: <appLink>app.vocdoni.io</appLink>",
+    "short": "Demo-bozketa, probetarako soilik."
+  },
   "description": "Deskribapena",
   "do_it_later": "Geroago egin",
   "drafts": {
