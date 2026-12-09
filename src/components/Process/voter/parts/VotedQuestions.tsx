@@ -1,19 +1,19 @@
 import { Box, Card } from '@chakra-ui/react'
 import { useVoterFlow } from '../flow-context'
-import { isRoomVisible } from '../voter-flow'
+import { isRoomEligible, isRoomVisible } from '../voter-flow'
 import { QuestionReadOnly } from './QuestionReadOnly'
 import { ReceiptActions, receiptEntriesOf } from './ReceiptCard'
 
 /**
- * The questions visible to this voter (spec D4), or the ones they cast when there is no room, read-only, each with its
- * vote and receipt (spec D1), or the one at `index`. An anonymous census adds a copy and a download for every code.
+ * The questions this voter may vote, or the ones they cast when there is no room, read-only, each with its vote and
+ * receipt, or the one at `index`. An anonymous census adds a copy and a download for every code.
  */
 export const VotedQuestions = ({
   index,
   castOnly = false,
 }: {
   index?: number
-  /** Never every question: the screens after the end (nothing open), which D2 does not change. */
+  /** Only the open or cast questions: the screens after the end, which list what the voter took part in. */
   castOnly?: boolean
 }) => {
   const { election, facts, anonymous, voteIds, chain, statuses } = useVoterFlow()
@@ -25,7 +25,8 @@ export const VotedQuestions = ({
           const entry = facts.room?.questions[at]
           // No room: a signed or `unconfirmed` vote stays listed, though the chain record reads it as missing.
           const cast = chain[at] !== 'missing' || statuses[at] === 'signed' || statuses[at] === 'unconfirmed'
-          return (entry ? isRoomVisible(entry, !castOnly && facts.showAll) : cast) ? [at] : []
+          if (!entry) return cast ? [at] : []
+          return (castOnly ? isRoomVisible(entry) : isRoomEligible(entry)) ? [at] : []
         })
   return (
     <>

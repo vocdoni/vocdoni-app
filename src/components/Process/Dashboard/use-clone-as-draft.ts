@@ -10,7 +10,7 @@ import { QueryKeys } from '~queries/keys'
 import { useAppEnv } from '~src/app-env'
 import { Routes } from '~src/router/routes'
 import { isQuestionByQuestion, type CreateVotingProcessRequestWithMode } from '~src/types/voting-process'
-import { withoutVoterLayout } from '~utils/voter-layout'
+import { withoutVoterLayout, withoutVoterQuestions } from '~utils/voter-layout'
 import { useCreateProcess } from '../Create'
 import { votingProcessToCreateRequest } from '../Create/draft-mapping'
 
@@ -56,10 +56,14 @@ export const useCloneAsDraft = () => {
     const request: CreateVotingProcessRequestWithMode = {
       ...copy,
       // Only a source that started paused changes shape without the flag; any other keeps its layout, as a draft does.
-      questions:
-        questionByQuestion || !sourceIsByQuestion
-          ? copy.questions
-          : copy.questions.map((question) => ({ ...question, metadata: withoutVoterLayout(question.metadata) })),
+      // The questions choice older votes stored is never copied.
+      questions: copy.questions.map((question) => ({
+        ...question,
+        metadata:
+          questionByQuestion || !sourceIsByQuestion
+            ? withoutVoterQuestions(question.metadata)
+            : withoutVoterLayout(question.metadata),
+      })),
       ...(sourceIsByQuestion && questionByQuestion ? { initialStatus: 'PAUSED' as const } : {}),
     }
 

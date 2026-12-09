@@ -8,16 +8,10 @@ const VOTER_LAYOUT_KEY = 'voterLayout'
 const ONE_BY_ONE = 'oneByOne'
 const TOGETHER = 'together'
 
-/**
- * Which questions voters see: every one (`all`), or the ones open now and the ones they voted (`open`). Stored on every
- * question under `metadata.voterQuestions`; a vote without it shows the open ones.
- */
+// Which questions voters saw, a choice older votes stored. It is ignored on read, and a copy drops it.
 const VOTER_QUESTIONS_KEY = 'voterQuestions'
-const ALL = 'all'
-const OPEN = 'open'
 
 export type VoterLayoutChoice = typeof ONE_BY_ONE | typeof TOGETHER
-export type VoterQuestionsChoice = typeof ALL | typeof OPEN
 
 type WithMetadata = { metadata?: Record<string, unknown> | null } | null | undefined
 
@@ -35,18 +29,9 @@ const firstChoice = <T extends string>(
 export const voterLayoutChoice = (questions: readonly WithMetadata[] | null | undefined): VoterLayoutChoice | null =>
   firstChoice(questions, VOTER_LAYOUT_KEY, [ONE_BY_ONE, TOGETHER])
 
-/** The creator's questions choice, from the first question that carries a valid one; null when none does. */
-export const voterQuestionsChoice = (
-  questions: readonly WithMetadata[] | null | undefined
-): VoterQuestionsChoice | null => firstChoice(questions, VOTER_QUESTIONS_KEY, [ALL, OPEN])
-
 /** Voters see the open questions together on one screen, whether or not the vote started paused. */
 export const showsOpenSetTogether = (process: VotingProcessResponse | null | undefined): boolean =>
   voterLayoutChoice(process?.questions) === TOGETHER
-
-/** The voters see every question, not only the open ones and the ones they voted. */
-export const showsAllQuestions = (process: VotingProcessResponse | null | undefined): boolean =>
-  voterQuestionsChoice(process?.questions) === ALL
 
 /** The metadata entry merged into every question for the layout choice. */
 export const voterLayoutMetadata = (oneByOne: boolean): Record<string, unknown> => ({
@@ -62,7 +47,11 @@ export const withoutVoterLayout = (
   return rest
 }
 
-/** The metadata entry merged into every question for the questions choice. */
-export const voterQuestionsMetadata = (all: boolean): Record<string, unknown> => ({
-  [VOTER_QUESTIONS_KEY]: all ? ALL : OPEN,
-})
+/** A question's metadata without the questions choice older votes stored. */
+export const withoutVoterQuestions = (
+  metadata: Record<string, unknown> | undefined
+): Record<string, unknown> | undefined => {
+  if (!metadata) return metadata
+  const { [VOTER_QUESTIONS_KEY]: _questions, ...rest } = metadata
+  return rest
+}

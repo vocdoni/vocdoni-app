@@ -6,7 +6,7 @@ import { StepProgress } from '~components/ui/StepProgress'
 import { StepRail, type StepRailItem } from '~components/ui/StepRail'
 import { useVoterFlow } from '../flow-context'
 import { formatQuestionNumbers, textOf } from '../format'
-import { isRoomVisible } from '../voter-flow'
+import { isRoomEligible } from '../voter-flow'
 import { roomProgress, roomRail, type RoomNote, type RoomProgress, type RoomRailExpanded } from '../room'
 
 // Literal keys, so the extractor sees every one.
@@ -98,9 +98,7 @@ export const RoomRail = () => {
       current: entry.index === onScreen,
       detail: noteText(t, entry.note),
       onSelect:
-        links && isRoomVisible(facts.room.questions[entry.index], facts.showAll)
-          ? () => readQuestion(entry.index)
-          : undefined,
+        links && isRoomEligible(facts.room.questions[entry.index]) ? () => readQuestion(entry.index) : undefined,
     }
   })
   return <StepRail items={items} />

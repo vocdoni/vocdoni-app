@@ -9,7 +9,7 @@ import type {
 } from '@vocdoni/api-types'
 import { format } from 'date-fns'
 import { isQuestionByQuestion } from '~src/types/voting-process'
-import { voterLayoutChoice, voterQuestionsChoice } from '~utils/voter-layout'
+import { voterLayoutChoice } from '~utils/voter-layout'
 import { voterResultsChoice } from '~utils/voter-results'
 import { defaultProcessValues, Process, SelectorTypes } from './common'
 import { TwoFAMethod } from './VoterAuthentication/utils'
@@ -58,7 +58,6 @@ export const votingProcessToForm = (process: VotingProcessResponse, disableAnony
   const twoFaFields = process.census?.twoFaFields ?? []
   const twoFaMethod = twoFaMethodOf(twoFaFields)
   const layout = voterLayoutChoice(questions)
-  const shown = voterQuestionsChoice(questions)
 
   return {
     ...defaultProcessValues,
@@ -73,10 +72,7 @@ export const votingProcessToForm = (process: VotingProcessResponse, disableAnony
     startPaused: isQuestionByQuestion(process),
     // A vote that predates the choice shows one per screen, so the switch reads on; only a new blank form starts off.
     oneByOne: layout !== 'together',
-    // A vote that predates the choice shows the open questions, paused or not.
-    showAllQuestions: shown === 'all',
     draftTogether: layout === 'together',
-    draftQuestions: shown !== null,
     // Off unless the creator chose to show them; a vote that predates the choice starts off, as a new one does.
     showVoterResults: voterResultsChoice(questions) === 'shown',
     resultVisibility: isSecretUntilTheEnd(process) ? 'hidden' : 'live',

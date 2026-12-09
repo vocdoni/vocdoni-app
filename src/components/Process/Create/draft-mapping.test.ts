@@ -104,31 +104,13 @@ describe('votingProcessToForm', () => {
     })
   })
 
-  describe('the show every question choice', () => {
-    const withQuestions = (voterQuestions?: string) =>
-      question([{ title: 'Option 1' }], { id: 'q1', metadata: voterQuestions ? { voterQuestions } : undefined })
-    const restore = (paused: boolean, voterQuestions?: string) =>
-      votingProcessToForm(
-        process({ ...(paused ? { initialStatus: 'PAUSED' } : {}), questions: [withQuestions(voterQuestions)] } as never)
-      )
+  it('ignores a stored questions choice', () => {
+    const stored = question([{ title: 'Option 1' }], { id: 'q1', metadata: { voterQuestions: 'all' } })
+    expect(votingProcessToForm(process({ questions: [stored] }))).not.toHaveProperty('showAllQuestions')
+  })
 
-    it.each([true, false])('reads the stored choice, and off for a vote that predates it (paused %s)', (paused) => {
-      expect(restore(paused, 'all').showAllQuestions).toBe(true)
-      expect(restore(paused, 'open').showAllQuestions).toBe(false)
-      expect(restore(paused).showAllQuestions).toBe(false)
-    })
-
-    it('restores a draft with no questions as a new form: one per screen on, every question off', () => {
-      const empty = votingProcessToForm(process({ questions: [] }))
-      expect(empty.oneByOne).toBe(true)
-      expect(empty.showAllQuestions).toBe(false)
-    })
-
-    it('remembers that the draft carried the choice, so a save with the flag off keeps it', () => {
-      expect(restore(false, 'all').draftQuestions).toBe(true)
-      expect(restore(false, 'open').draftQuestions).toBe(true)
-      expect(restore(false).draftQuestions).toBe(false)
-    })
+  it('restores a draft with no questions as a new form: one per screen on', () => {
+    expect(votingProcessToForm(process({ questions: [] })).oneByOne).toBe(true)
   })
 
   describe('results on the voter screen', () => {

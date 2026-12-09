@@ -56,7 +56,7 @@ import { isQuoteOnly, useProcessPrice } from '~queries/process-price'
 import { useWalletAccess } from '~queries/wallet'
 import { Routes } from '~routes'
 import { AnalyticsEvents } from '~utils/analytics'
-import { voterLayoutMetadata, voterQuestionsMetadata } from '~utils/voter-layout'
+import { voterLayoutMetadata } from '~utils/voter-layout'
 import { voterResultsMetadata } from '~utils/voter-results'
 import { LiveStreamingInput } from './LiveStreamingInput'
 import { getStoredDraftId, useStoredDraftId } from './draft-storage'
@@ -588,10 +588,6 @@ export const useFormToVotingProcessRequest = () => {
     // everything.
     const layout =
       questionByQuestion || (form.draftTogether && !form.oneByOne) ? voterLayoutMetadata(!!form.oneByOne) : {}
-    const shown =
-      questionByQuestion || form.startPaused || form.draftQuestions
-        ? voterQuestionsMetadata(!!form.showAllQuestions)
-        : {}
 
     const questions: VotingProcessQuestionRequest[] = form.questions.map((question) => {
       const choices: Choice[] = question.options.map((q: Option, i: number) => ({
@@ -608,7 +604,6 @@ export const useFormToVotingProcessRequest = () => {
         ...extended,
         ...voterResultsMetadata(showVoterResults),
         ...layout,
-        ...shown,
       }
 
       if (question.type === SelectorTypes.Multiple) {

@@ -1410,7 +1410,6 @@
         "together_help": "Els votants veuen totes les preguntes juntes i les voten totes alhora. Ideal per a poques preguntes curtes."
       },
       "locked": "Aquest esborrany ja té aquesta configuració. Aquí no la pots canviar.",
-      "no": "No",
       "opening": {
         "label": "Qui obre les preguntes?",
         "paused": "Les obro jo",
@@ -1419,13 +1418,10 @@
         "start_help": "Totes les preguntes s'obren a l'inici i es tanquen quan acaba la votació. Ideal per a votacions que duren diversos dies."
       },
       "preview": {
-        "by_question": "Els votants veuen les preguntes que obres, una per pantalla, i voten cadascuna mentre està oberta. Les preguntes que han votat continuen disponibles per revisar-les. Les preguntes en pausa i les tancades queden amagades.",
         "by_question_all": "Els votants poden recórrer totes les preguntes, una per pantalla, i votar cadascuna mentre està oberta. Les preguntes en pausa i les tancades mostren el seu estat.",
-        "by_question_together": "Els votants veuen les preguntes que obres en una pantalla i les voten juntes. Les preguntes que han votat continuen visibles. Les preguntes en pausa i les tancades queden amagades.",
         "by_question_together_all": "Els votants veuen totes les preguntes en una pantalla i voten les obertes. Les preguntes en pausa i les tancades mostren el seu estat.",
         "closed": "Tancada",
         "example": "Un exemple amb preguntes de mostra",
-        "hidden": "Amagada per als votants",
         "hide": "Amaga la previsualització",
         "one_by_one": "Els votants responen una pregunta per pantalla i revisen les respostes abans de votar. Voten totes les preguntes alhora. Després veuen cada pregunta amb el seu vot i el comprovant.",
         "open": "Oberta ara",
@@ -1433,36 +1429,23 @@
         "show": "Mostra la previsualització",
         "step": "Pregunta {{current}} de {{total}}",
         "title": "Què veuen els votants",
-        "together": "Els votants veuen totes les preguntes en una pantalla i les voten totes alhora. Si tanques una pregunta abans d'hora, els votants que no l'han votada ja no la veuen.",
         "together_all": "Els votants veuen totes les preguntes en una pantalla i les voten totes alhora. Si tanques una pregunta abans d'hora, continua visible per als votants, sense poder-la votar.",
         "voted": "Votada",
         "waiting": "Encara no s'ha obert"
       },
       "save": "Desa",
       "summary": {
-        "closed_early": "Una pregunta tancada abans d'hora",
         "layout": {
           "label": "Com es mostren"
         },
-        "not_open": "Una pregunta que no és oberta",
         "opening": {
           "label": "Obertura de les preguntes",
           "paused": "Quan les obro jo",
           "start": "Quan comença la votació"
-        },
-        "visible": "Visible per als votants"
+        }
       },
       "title": "Com veuen les preguntes els votants",
-      "usual": "Aquesta és la configuració habitual. Pots canviar-la fins que publiquis.",
-      "visibility": {
-        "all_help": "Els votants també veuen les preguntes en pausa, les que encara no s'han obert i les tancades, sense poder-les votar.",
-        "closed_hide_help": "Els votants que no hi han votat deixen de veure-la.",
-        "closed_keep_help": "La veuen com a tancada, sense poder-hi votar.",
-        "closed_label": "Si una pregunta es tanca, els votants la continuen veient?",
-        "label": "Els votants veuen les preguntes que no són obertes?",
-        "open_help": "Els votants veuen les preguntes que poden respondre ara i les que ja han votat."
-      },
-      "yes": "Sí"
+      "usual": "Aquesta és la configuració habitual. Pots canviar-la fins que publiquis."
     },
     "voter_results": {
       "help_all": "Qui vota pot veure els resultats a la pàgina de votació. Els resultats ocults fins al final apareixen quan acaba la votació.",
@@ -2382,11 +2365,8 @@
       "mode": {
         "all": "Totes alhora, una pregunta per pantalla",
         "all_together": "Totes alhora, en una sola pantalla",
-        "all_together_all": "Totes alhora, en una sola pantalla, amb les preguntes tancades visibles",
         "by_question": "Pregunta per pregunta, a mesura que s'obren",
-        "by_question_all": "Pregunta per pregunta, amb totes les preguntes visibles",
-        "by_question_together": "A mesura que s'obren, totes juntes en una sola pantalla",
-        "by_question_together_all": "A mesura que s'obren, en una sola pantalla amb totes les preguntes visibles"
+        "by_question_together": "A mesura que s'obren, totes juntes en una sola pantalla"
       },
       "options_label": "Opcions de la pregunta {{number}}",
       "points_one": "{{count, number}} punt",

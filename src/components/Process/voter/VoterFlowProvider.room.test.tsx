@@ -989,7 +989,7 @@ describe('VoterFlowProvider, an open set shown together (voterLayout together)',
   it('answers the open questions on one screen, with no stepped form, and casts them once (F)', async () => {
     sdk.statuses = ['RESULTS', 'ONGOING', 'ONGOING']
     await renderFlow()
-    expect(probe.current?.facts).toMatchObject({ openSetTogether: true, allQuestions: true, showAll: false })
+    expect(probe.current?.facts).toMatchObject({ openSetTogether: true, allQuestions: true })
     expect(probe.current?.screen).toEqual({ kind: 'roomAll' })
     act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
     act(() => sdk.watch?.({ '2': '1' }, { name: '2' }))
@@ -1014,12 +1014,12 @@ describe('VoterFlowProvider, an open set shown together (voterLayout together)',
     expect(probe.current?.state.answers['1']).toBe('0')
   })
 
-  it('with nothing open and nothing cast, F keeps the frame that says why (spec D4)', async () => {
+  it('with nothing open and nothing cast, F still lists every question', async () => {
     sdk.checkVoted = []
     sdk.statuses = ['PAUSED', 'PAUSED', 'PAUSED']
     await renderFlow()
     expect(probe.current?.facts.allQuestions).toBe(true)
-    expect(probe.current?.screen.kind).not.toBe('roomAll')
+    expect(probe.current?.screen).toEqual({ kind: 'roomAll' })
   })
 
   // C, every question open: the open set on one screen, with its park and skip.
@@ -1204,10 +1204,9 @@ describe('VoterFlowProvider, an open set shown together (voterLayout together)',
   })
 })
 
-describe('VoterFlowProvider, every question on one screen (voterLayout together, voterQuestions all)', () => {
+describe('VoterFlowProvider, every question on one screen (voterLayout together)', () => {
   beforeEach(() => {
     sdk.voterLayout = 'together'
-    sdk.voterQuestions = 'all'
   })
 
   it('casts only the open questions, whatever answers the disabled ones hold', async () => {
@@ -1309,11 +1308,7 @@ describe('VoterFlowProvider, every question on one screen (voterLayout together,
   })
 })
 
-describe('VoterFlowProvider, browsing every question one per screen (voterQuestions all)', () => {
-  beforeEach(() => {
-    sdk.voterQuestions = 'all'
-  })
-
+describe('VoterFlowProvider, browsing every question one per screen', () => {
   it('reads a question that is not open, stays on it when another opens, and opens the ballot of an open one', async () => {
     sdk.statuses = ['RESULTS', 'ONGOING', 'PAUSED']
     const { reread } = await renderFlow()
@@ -1348,35 +1343,26 @@ describe('VoterFlowProvider, browsing every question one per screen (voterQuesti
     expect(probe.current?.state.landed['1']).toBeUndefined()
   })
 
-  // Spec §Combinations: A in the room acts as D, B as E (B renders as A until D5).
-  it.each([
-    ['A', undefined, false],
-    ['B', 'all' as const, true],
-  ])('%s, once a question is not open, browses like its paused counterpart', async (_case, shown, showAll) => {
+  it('a vote that did not start paused, once a question is not open, browses like its paused counterpart', async () => {
     sdk.initialStatus = undefined
-    sdk.voterQuestions = shown
     sdk.statuses = ['RESULTS', 'ONGOING', 'ONGOING']
     await renderFlow()
-    expect(probe.current?.facts).toMatchObject({ browsable: true, allQuestions: false, showAll })
+    expect(probe.current?.facts).toMatchObject({ browsable: true, allQuestions: false })
     act(() => probe.current?.readQuestion(0))
     expect(probe.current?.screen).toEqual({ kind: 'roomRead', index: 0 })
   })
 
-  // R2-AC5, D: with s off (here no `voterQuestions` key, read as 'open'), only the visible questions are browsed.
   it.each([
     ['open', 'open' as const],
+    ['all', 'all' as const],
     ['no key', undefined],
-  ])(
-    'a vote that shows only the open questions (%s) browses the voted ones, never one not open and uncast',
-    async (_case, shown) => {
-      sdk.voterQuestions = shown
-      sdk.statuses = ['RESULTS', 'ONGOING', 'PAUSED']
-      await renderFlow()
-      expect(probe.current?.facts).toMatchObject({ browsable: true, showAll: false })
-      act(() => probe.current?.readQuestion(2))
-      expect(probe.current?.screen).toEqual({ kind: 'roomQuestion', index: 1, paused: false })
-      act(() => probe.current?.readQuestion(0))
-      expect(probe.current?.screen).toEqual({ kind: 'roomRead', index: 0 })
-    }
-  )
+  ])('a vote that stores %s as its questions choice browses every question', async (_case, shown) => {
+    sdk.voterQuestions = shown
+    sdk.statuses = ['RESULTS', 'ONGOING', 'PAUSED']
+    await renderFlow()
+    act(() => probe.current?.readQuestion(2))
+    expect(probe.current?.screen).toEqual({ kind: 'roomRead', index: 2 })
+    act(() => probe.current?.readQuestion(0))
+    expect(probe.current?.screen).toEqual({ kind: 'roomRead', index: 0 })
+  })
 })

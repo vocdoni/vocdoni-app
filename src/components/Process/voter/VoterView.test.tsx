@@ -27,7 +27,7 @@ const view = (screenValue: VoterScreen, browsable = false) => (
       screen: screenValue,
       moved: true,
       election,
-      facts: testFacts({ room, browsable, showAll: browsable }),
+      facts: testFacts({ room, browsable }),
     })}
   >
     <VoterView />

@@ -1410,7 +1410,6 @@
         "together_help": "I votanti vedono tutte le domande insieme e le votano tutte in una volta. Ideale per poche domande brevi."
       },
       "locked": "Questa bozza ha già queste impostazioni. Qui non puoi cambiarle.",
-      "no": "No",
       "opening": {
         "label": "Chi apre le domande?",
         "paused": "Le apro io",
@@ -1419,13 +1418,10 @@
         "start_help": "Tutte le domande si aprono all'inizio e si chiudono quando la votazione termina. Ideale per votazioni che durano più giorni."
       },
       "preview": {
-        "by_question": "I votanti vedono le domande che apri, una per schermata, e votano ciascuna finché è aperta. Le domande che hanno votato restano disponibili da rivedere. Le domande in pausa e chiuse sono nascoste.",
         "by_question_all": "I votanti possono scorrere tutte le domande, una per schermata, e votare ciascuna finché è aperta. Le domande in pausa e chiuse mostrano il loro stato.",
-        "by_question_together": "I votanti vedono le domande che apri in un'unica schermata e le votano insieme. Le domande che hanno votato restano visibili. Le domande in pausa e chiuse sono nascoste.",
         "by_question_together_all": "I votanti vedono tutte le domande in un'unica schermata e votano quelle aperte. Le domande in pausa e chiuse mostrano il loro stato.",
         "closed": "Chiusa",
         "example": "Un esempio con domande di prova",
-        "hidden": "Nascosta ai votanti",
         "hide": "Nascondi l'anteprima",
         "one_by_one": "I votanti rispondono a una domanda per schermata e controllano le risposte prima di votare. Votano tutte le domande in una volta. Poi vedono ogni domanda con il proprio voto e la relativa ricevuta.",
         "open": "Aperta ora",
@@ -1433,36 +1429,23 @@
         "show": "Mostra l'anteprima",
         "step": "Domanda {{current}} di {{total}}",
         "title": "Cosa vedono i votanti",
-        "together": "I votanti vedono tutte le domande in un'unica schermata e le votano tutte in una volta. Se chiudi una domanda in anticipo, i votanti che non l'hanno votata non la vedono più.",
         "together_all": "I votanti vedono tutte le domande in un'unica schermata e le votano tutte in una volta. Se chiudi una domanda in anticipo, resta visibile ai votanti, senza poterla votare.",
         "voted": "Votata",
         "waiting": "Non ancora aperta"
       },
       "save": "Salva",
       "summary": {
-        "closed_early": "Una domanda chiusa in anticipo",
         "layout": {
           "label": "Come vengono mostrate"
         },
-        "not_open": "Una domanda non aperta",
         "opening": {
           "label": "Apertura delle domande",
           "paused": "Quando le apro io",
           "start": "Quando inizia la votazione"
-        },
-        "visible": "Visibile ai votanti"
+        }
       },
       "title": "Come vedono le domande i votanti",
-      "usual": "Questa è la configurazione abituale. Puoi cambiarla fino alla pubblicazione.",
-      "visibility": {
-        "all_help": "I votanti vedono anche le domande in pausa, non ancora aperte o chiuse, senza poterle votare.",
-        "closed_hide_help": "I votanti che non l'hanno votata non la vedono più.",
-        "closed_keep_help": "La vedono come chiusa, senza poter votare.",
-        "closed_label": "Se una domanda si chiude, i votanti la vedono ancora?",
-        "label": "I votanti vedono le domande che non sono aperte?",
-        "open_help": "I votanti vedono le domande a cui possono rispondere ora e quelle che hanno già votato."
-      },
-      "yes": "Sì"
+      "usual": "Questa è la configurazione abituale. Puoi cambiarla fino alla pubblicazione."
     },
     "voter_results": {
       "help_all": "Chi vota può vedere i risultati nella pagina di voto. I risultati nascosti fino alla fine compaiono quando la votazione finisce.",
@@ -2382,11 +2365,8 @@
       "mode": {
         "all": "Tutte insieme, una domanda per schermata",
         "all_together": "Tutte insieme, in un’unica schermata",
-        "all_together_all": "Tutte insieme, in un’unica schermata, con le domande chiuse visibili",
         "by_question": "Domanda per domanda, man mano che si aprono",
-        "by_question_all": "Domanda per domanda, con tutte le domande visibili",
-        "by_question_together": "Man mano che si aprono, tutte insieme in un’unica schermata",
-        "by_question_together_all": "Man mano che si aprono, in un’unica schermata con tutte le domande visibili"
+        "by_question_together": "Man mano che si aprono, tutte insieme in un’unica schermata"
       },
       "options_label": "Opzioni della domanda {{number}}",
       "points_one": "{{count, number}} punto",

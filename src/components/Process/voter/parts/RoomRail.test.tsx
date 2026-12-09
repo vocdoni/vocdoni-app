@@ -143,7 +143,7 @@ describe('RoomStepProgress', () => {
     const flow = testFlow({
       screen: { kind: 'roomQuestion', index: 1, paused: false },
       election: testElection({ initialStatus: 'PAUSED', questions: questions(3) }),
-      facts: testFacts({ room: testRoom([['closed', 'recorded'], 'open', 'toOpen']), browsable: true, showAll: true }),
+      facts: testFacts({ room: testRoom([['closed', 'recorded'], 'open', 'toOpen']), browsable: true }),
     })
     renderWithFlow(<RoomRail />, flow)
     fireEvent.click(screen.getByRole('button', { name: /Question 3/ }))
@@ -160,7 +160,6 @@ describe('RoomStepProgress', () => {
         facts: testFacts({
           room: testRoom([['closed', 'recorded'], 'open', 'toOpen']),
           browsable: true,
-          showAll: true,
         }),
       })
     )
@@ -169,7 +168,7 @@ describe('RoomStepProgress', () => {
   })
 
   // R2-AC5: with s off the rail still lists an uncast question that is not open, as text, not as a link.
-  it('links only the visible questions when the vote shows the open ones (spec D4)', () => {
+  it('links every question the voter may vote, open or not', () => {
     const flow = testFlow({
       screen: { kind: 'roomQuestion', index: 1, paused: false },
       election: testElection({ initialStatus: 'PAUSED', questions: questions(3) }),
@@ -178,7 +177,6 @@ describe('RoomStepProgress', () => {
     renderWithFlow(<RoomRail />, flow)
     expect(screen.getByRole('button', { name: /Question 1/ })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Question 2/ })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /Question 3/ })).toBeNull()
-    expect(screen.getByText('Question 3')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Question 3/ })).toBeInTheDocument()
   })
 })

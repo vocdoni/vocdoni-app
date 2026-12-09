@@ -10,7 +10,7 @@ import { QuestionReadOnly } from '../parts/QuestionReadOnly'
 import { RoomCastButton, RoomCastError, RoomCastNote, WillVoteHint } from '../parts/RoomCastControls'
 import { ScreenHeading, ScreenKicker, VoterScreenFrame } from '../parts/ScreenParts'
 import { VoterActionBar } from '../parts/VoterActionBar'
-import { isRoomCast, isRoomVisible, roomGroup } from '../voter-flow'
+import { isRoomCast, isRoomEligible, roomGroup } from '../voter-flow'
 
 /**
  * The questions visible to this voter on one screen (`roomAll`, spec D4): the open ones answerable, the rest read-only
@@ -64,7 +64,7 @@ export const RoomAllScreen = () => {
           : t('voter.room.none_title')}
       </VisuallyHidden>
       {questions.map((question, index) => {
-        if (!isRoomVisible(question, facts.showAll)) return null
+        if (!isRoomEligible(question)) return null
         if (!group.includes(index)) {
           return (
             <Box key={question.id} mt='10'>

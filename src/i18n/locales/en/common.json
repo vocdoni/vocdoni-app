@@ -1379,7 +1379,6 @@
         "together_help": "Voters see every question together and vote on all of them at once. Best for a few short questions."
       },
       "locked": "This draft already has these settings. You can't change them here.",
-      "no": "No",
       "opening": {
         "label": "Who opens the questions?",
         "paused": "I open them",
@@ -1388,13 +1387,10 @@
         "start_help": "Every question opens at the start and closes when the vote ends. Best for votes that run over several days."
       },
       "preview": {
-        "by_question": "Voters see the questions you open, one per screen, and vote on each one while it is open. Questions they voted on stay available to review. Paused and closed questions are hidden.",
         "by_question_all": "Voters can browse every question, one per screen, and vote on each one while it is open. Paused and closed questions show their status.",
-        "by_question_together": "Voters see the questions you open on one screen and vote on them together. Questions they voted on stay visible. Paused and closed questions are hidden.",
         "by_question_together_all": "Voters see every question on one screen and vote on the open ones. Paused and closed questions show their status.",
         "closed": "Closed",
         "example": "An example with sample questions",
-        "hidden": "Hidden from voters",
         "hide": "Hide preview",
         "one_by_one": "Voters answer one question per screen and review their answers before voting. They vote on every question at once. Afterwards they see each question with their vote and its receipt.",
         "open": "Open now",
@@ -1402,36 +1398,23 @@
         "show": "Show preview",
         "step": "Question {{current}} of {{total}}",
         "title": "What voters see",
-        "together": "Voters see every question on one screen and vote on all of them at once. If you close a question early, voters who haven't voted on it no longer see it.",
         "together_all": "Voters see every question on one screen and vote on all of them at once. If you close a question early, it stays visible to voters, without voting on it.",
         "voted": "Voted",
         "waiting": "Not opened yet"
       },
       "save": "Save",
       "summary": {
-        "closed_early": "A question closed early",
         "layout": {
           "label": "Questions shown"
         },
-        "not_open": "A question that isn't open",
         "opening": {
           "label": "Questions open",
           "paused": "When I open them",
           "start": "When the vote starts"
-        },
-        "visible": "Visible to voters"
+        }
       },
       "title": "How voters see the questions",
-      "usual": "This is the usual setup. You can change it until you publish.",
-      "visibility": {
-        "all_help": "Voters also see the questions that are paused, not opened yet or closed, without voting on them.",
-        "closed_hide_help": "Voters who haven't voted on it no longer see it.",
-        "closed_keep_help": "They see it as closed, without voting on it.",
-        "closed_label": "If a question closes, do voters still see it?",
-        "label": "Do voters see questions that aren't open?",
-        "open_help": "Voters see the questions they can answer now and the ones they already voted on."
-      },
-      "yes": "Yes"
+      "usual": "This is the usual setup. You can change it until you publish."
     },
     "voter_results": {
       "help_all": "Voters can see the results on the voting page. Results hidden until the end appear when the vote ends.",
@@ -2314,11 +2297,8 @@
       "mode": {
         "all": "All at once, one question per screen",
         "all_together": "All at once, on one screen",
-        "all_together_all": "All at once, on one screen, with closed questions visible",
         "by_question": "Question by question, as they open",
-        "by_question_all": "Question by question, with every question visible",
-        "by_question_together": "As they open, together on one screen",
-        "by_question_together_all": "As they open, on one screen with every question visible"
+        "by_question_together": "As they open, together on one screen"
       },
       "options_label": "Options of question {{number}}",
       "points_one": "{{count, number}} point",

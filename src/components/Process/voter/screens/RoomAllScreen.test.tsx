@@ -38,7 +38,7 @@ const flowWith = (over: Parameters<typeof testFlow>[0] = {}) =>
   testFlow({
     screen: { kind: 'roomAll' },
     election: fourQuestions,
-    facts: testFacts({ showAll: true, room: room(), answered: [true, true, true, false], questionCount: 4 }),
+    facts: testFacts({ room: room(), answered: [true, true, true, false], questionCount: 4 }),
     state: { ...initialVoterState, answers: { '1': '0', '2': '1' }, landed: { '0': '1' } },
     ...over,
   })
@@ -66,7 +66,7 @@ describe('every question on one screen (roomAll)', () => {
   })
 
   // R2-AC5, F: with s off, the question not open and not cast is on no screen.
-  it('lists only the visible questions when the vote shows the open ones (spec D4)', () => {
+  it('lists every question the voter may vote, open or not', () => {
     renderWithFlow(
       <RoomAllScreen />,
       flowWith({ facts: testFacts({ room: room(), answered: [true, true, true, false], questionCount: 4 }) })
@@ -75,6 +75,7 @@ describe('every question on one screen (roomAll)', () => {
       'Question 1',
       'Question 2',
       'Question 3',
+      'Question 4',
     ])
   })
 
@@ -86,10 +87,7 @@ describe('every question on one screen (roomAll)', () => {
   it('leaves out the questions this voter may not vote', () => {
     const ineligible = room()
     ineligible.questions[3] = { ...ineligible.questions[3], eligible: false }
-    renderWithFlow(
-      <RoomAllScreen />,
-      flowWith({ facts: testFacts({ showAll: true, room: ineligible, questionCount: 4 }) })
-    )
+    renderWithFlow(<RoomAllScreen />, flowWith({ facts: testFacts({ room: ineligible, questionCount: 4 }) }))
     expect(screen.queryByRole('heading', { name: 'Question 4' })).not.toBeInTheDocument()
   })
 
@@ -114,7 +112,7 @@ describe('every question on one screen (roomAll)', () => {
 
   it('names no answer for a question whose cast did not land', () => {
     const lost = testRoom([['closed', 'lost'], 'open', 'open', 'toOpen'])
-    renderWithFlow(<RoomAllScreen />, flowWith({ facts: testFacts({ showAll: true, room: lost, questionCount: 4 }) }))
+    renderWithFlow(<RoomAllScreen />, flowWith({ facts: testFacts({ room: lost, questionCount: 4 }) }))
     expect(screen.queryByRole('radio', { checked: true })).not.toBeInTheDocument()
     expect(screen.queryByText('voter.room.you_voted')).not.toBeInTheDocument()
   })
@@ -189,7 +187,7 @@ describe('every question on one screen (roomAll)', () => {
     renderWithFlow(
       <RoomAllScreen />,
       flowWith({
-        facts: testFacts({ showAll: true, room: one, answered: [true, true, false, false], questionCount: 4 }),
+        facts: testFacts({ room: one, answered: [true, true, false, false], questionCount: 4 }),
       })
     )
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('voter.room.open_title')
@@ -210,7 +208,7 @@ describe('every question on one screen (roomAll)', () => {
   it('keeps the cast off with nothing open, and says so', () => {
     const none = testRoom([['closed', 'recorded'], 'toOpen', 'toOpen', 'toOpen'])
     const flow = flowWith({
-      facts: testFacts({ showAll: true, room: none, answered: [true, false, false, false], questionCount: 4 }),
+      facts: testFacts({ room: none, answered: [true, false, false, false], questionCount: 4 }),
     })
     renderWithFlow(<RoomAllScreen />, flow)
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('voter.room.none_title')
@@ -226,7 +224,7 @@ describe('every question on one screen (roomAll)', () => {
 
   it('a paused vote shows every question disabled with the paused notice', () => {
     const paused = testRoom([['closed', 'recorded'], 'paused', 'paused', 'toOpen'], 'paused')
-    renderWithFlow(<RoomAllScreen />, flowWith({ facts: testFacts({ showAll: true, room: paused, questionCount: 4 }) }))
+    renderWithFlow(<RoomAllScreen />, flowWith({ facts: testFacts({ room: paused, questionCount: 4 }) }))
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('voter.room.paused_title_set')
     expect(screen.queryByText('voter.room.open_label')).not.toBeInTheDocument()
     expect(screen.getAllByText('voter.room.state.paused')).toHaveLength(2)
@@ -246,7 +244,7 @@ describe('every question on one screen (roomAll)', () => {
     rerender(
       ui({
         ...flow,
-        facts: testFacts({ showAll: true, room: closed, answered: [true, true, true, false], questionCount: 4 }),
+        facts: testFacts({ room: closed, answered: [true, true, true, false], questionCount: 4 }),
       })
     )
     expect(screen.getByRole('heading', { level: 1 })).toBe(heading)

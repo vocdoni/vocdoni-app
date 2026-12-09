@@ -1037,7 +1037,7 @@ describe('deriveVoterScreen: question by question (boards V4VoterWideLive, M4Vot
 
   describe('browsing every question one per screen (browsable: a paused vote that shows every question)', () => {
     const browse = (room: RoomFacts, over: Partial<VoterFacts> = {}): Partial<VoterFacts> =>
-      qbq(room, { browsable: true, showAll: true, ...over })
+      qbq(room, { browsable: true, ...over })
     const room = roomOf([['closed', 'recorded', 1], 'open', 'toOpen'])
 
     it('shows the question the voter is reading, read-only, and stays on it when another opens', () => {
@@ -1073,7 +1073,7 @@ describe('deriveVoterScreen: question by question (boards V4VoterWideLive, M4Vot
 
   describe('every question on one screen (allQuestions: a paused together vote that shows every question)', () => {
     const all = (room: RoomFacts, over: Partial<VoterFacts> = {}): Partial<VoterFacts> =>
-      qbq(room, { openSetTogether: true, allQuestions: true, showAll: true, ...over })
+      qbq(room, { openSetTogether: true, allQuestions: true, ...over })
 
     it('replaces every room frame while the vote runs', () => {
       const rooms = [
@@ -1106,9 +1106,8 @@ describe('deriveVoterScreen: question by question (boards V4VoterWideLive, M4Vot
     })
   })
 
-  // Spec D4 with s off: a question shows when it is open now or the voter cast it; R2-AC5.
-  describe('only the open questions shown (showAll off, spec D4)', () => {
-    it('isRoomVisible: open, or cast whatever came of it, or every question shown', () => {
+  describe('every question the voter may vote shows, whatever the vote stored about it', () => {
+    it('isRoomVisible: open, or cast whatever came of it (the lists after the end)', () => {
       const room = roomOf([
         ['closed', 'recorded', 1],
         ['closed', 'none', 1],
@@ -1129,23 +1128,21 @@ describe('deriveVoterScreen: question by question (boards V4VoterWideLive, M4Vot
         true,
         false,
       ])
-      expect(room.questions.every((question) => isRoomVisible(question, true))).toBe(true)
-      expect(isRoomVisible({ ...room.questions[2], eligible: false }, true)).toBe(false)
+      expect(isRoomVisible({ ...room.questions[2], eligible: false })).toBe(false)
     })
 
-    it('one per screen (D): a voted closed question is read, an uncast one not open never is', () => {
+    it('one per screen: a question not open and not cast is read too', () => {
       const room = roomOf([['closed', 'recorded', 1], 'open', 'paused'])
       const d = qbq(room, { browsable: true })
       expect(screen(d, { reading: 'q1' })).toEqual({ kind: 'roomRead', index: 0 })
-      expect(screen(d, { reading: 'q3' })).toEqual({ kind: 'roomQuestion', index: 1, paused: false })
+      expect(screen(d, { reading: 'q3' })).toEqual({ kind: 'roomRead', index: 2 })
     })
 
-    it('one screen (F): roomAll while a question is visible, the frame that says why while none is', () => {
+    it('one screen: roomAll while the voter may vote any question', () => {
       const f = (room: RoomFacts) => qbq(room, { openSetTogether: true, allQuestions: true })
       expect(screen(f(roomOf([['closed', 'none', 1], 'open', 'toOpen'])))).toEqual({ kind: 'roomAll' })
       expect(screen(f(roomOf([['closed', 'recorded', 1], 'toOpen', 'toOpen'])))).toEqual({ kind: 'roomAll' })
-      expect(screen(f(roomOf(['toOpen', 'toOpen', 'toOpen'], 'ready')))).toEqual({ kind: 'roomNotStarted' })
-      expect(screen(f(roomOf([['closed', 'none', 1], 'toOpen', 'toOpen'])))).toMatchObject({ kind: 'roomMissed' })
+      expect(screen(f(roomOf([['closed', 'none', 1], 'toOpen', 'toOpen'])))).toEqual({ kind: 'roomAll' })
     })
 
     it('a vote that did not start paused (C) keeps its welcome first, then acts as F once a question is not open', () => {

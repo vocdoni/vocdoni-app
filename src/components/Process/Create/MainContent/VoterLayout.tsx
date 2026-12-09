@@ -9,7 +9,6 @@ import {
   Card,
   Dialog,
   Grid,
-  HStack,
   Icon,
   Portal,
   SegmentGroup,
@@ -27,44 +26,34 @@ import { Footnote } from '~components/ui/Footnote'
 import { SectionHeader } from '~components/ui/SectionHeader'
 import { StatusBadge } from '~components/ui/StatusBadge'
 import { useAppEnv } from '~src/app-env'
-import { ChevronDownIcon, HideIcon, ViewIcon } from '~theme/icons'
+import { ChevronDownIcon, ViewIcon } from '~theme/icons'
 import type { Process } from '../common'
 
-/** The three choices the dialog edits, as the form holds them. */
-type VoterLayoutChoices = Pick<Process, 'oneByOne' | 'startPaused' | 'showAllQuestions'>
+/** The two choices the dialog edits, as the form holds them. */
+type VoterLayoutChoices = Pick<Process, 'oneByOne' | 'startPaused'>
 
 type SampleState = 'open' | 'voted' | 'closed' | 'waiting'
-// `muted`: not open now. `hidden`: not shown to voters at all (a muted question they did not vote on, unless every
-// question is shown).
-type Sample = { number: number; state: SampleState; muted: boolean; hidden: boolean }
+// `muted`: not open now.
+type Sample = { number: number; state: SampleState; muted: boolean }
 
-const sampleOf = (number: number, state: SampleState, showAllQuestions: boolean): Sample => {
-  const muted = state === 'closed' || state === 'waiting'
-  return { number, state, muted, hidden: muted && !showAllQuestions }
-}
+const sampleOf = (number: number, state: SampleState): Sample => ({
+  number,
+  state,
+  muted: state === 'closed' || state === 'waiting',
+})
 
 // A vote that opens every question at once has three open (together, one is closed early to show what that does); one
 // the organizer opens has one voted, one closed, one open and one not opened yet.
-const samplesOf = ({ oneByOne, startPaused, showAllQuestions }: VoterLayoutChoices): Sample[] => {
+const samplesOf = ({ oneByOne, startPaused }: VoterLayoutChoices): Sample[] => {
   if (!startPaused) {
-    if (oneByOne) return [1, 2, 3].map((number) => sampleOf(number, 'open', showAllQuestions))
-    return [
-      sampleOf(1, 'open', showAllQuestions),
-      sampleOf(2, 'closed', showAllQuestions),
-      sampleOf(3, 'open', showAllQuestions),
-    ]
+    if (oneByOne) return [1, 2, 3].map((number) => sampleOf(number, 'open'))
+    return [sampleOf(1, 'open'), sampleOf(2, 'closed'), sampleOf(3, 'open')]
   }
-  return [
-    sampleOf(1, 'voted', showAllQuestions),
-    sampleOf(2, 'closed', showAllQuestions),
-    sampleOf(3, 'open', showAllQuestions),
-    sampleOf(4, 'waiting', showAllQuestions),
-  ]
+  return [sampleOf(1, 'voted'), sampleOf(2, 'closed'), sampleOf(3, 'open'), sampleOf(4, 'waiting')]
 }
 
-// Literal keys, so the extractor sees every one. Question by question and every question shown, not paused, reads as
-// one per screen until a cast can leave questions out.
-const previewText = (t: TFunction, { oneByOne, startPaused, showAllQuestions }: VoterLayoutChoices): string => {
+// Literal keys, so the extractor sees every one.
+const previewText = (t: TFunction, { oneByOne, startPaused }: VoterLayoutChoices): string => {
   if (!startPaused) {
     if (oneByOne) {
       return t('process_create.voter_layout.preview.one_by_one', {
@@ -72,36 +61,21 @@ const previewText = (t: TFunction, { oneByOne, startPaused, showAllQuestions }: 
           'Voters answer one question per screen and review their answers before voting. They vote on every question at once. Afterwards they see each question with their vote and its receipt.',
       })
     }
-    return showAllQuestions
-      ? t('process_create.voter_layout.preview.together_all', {
-          defaultValue:
-            'Voters see every question on one screen and vote on all of them at once. If you close a question early, it stays visible to voters, without voting on it.',
-        })
-      : t('process_create.voter_layout.preview.together', {
-          defaultValue:
-            "Voters see every question on one screen and vote on all of them at once. If you close a question early, voters who haven't voted on it no longer see it.",
-        })
+    return t('process_create.voter_layout.preview.together_all', {
+      defaultValue:
+        'Voters see every question on one screen and vote on all of them at once. If you close a question early, it stays visible to voters, without voting on it.',
+    })
   }
   if (oneByOne) {
-    return showAllQuestions
-      ? t('process_create.voter_layout.preview.by_question_all', {
-          defaultValue:
-            'Voters can browse every question, one per screen, and vote on each one while it is open. Paused and closed questions show their status.',
-        })
-      : t('process_create.voter_layout.preview.by_question', {
-          defaultValue:
-            'Voters see the questions you open, one per screen, and vote on each one while it is open. Questions they voted on stay available to review. Paused and closed questions are hidden.',
-        })
+    return t('process_create.voter_layout.preview.by_question_all', {
+      defaultValue:
+        'Voters can browse every question, one per screen, and vote on each one while it is open. Paused and closed questions show their status.',
+    })
   }
-  return showAllQuestions
-    ? t('process_create.voter_layout.preview.by_question_together_all', {
-        defaultValue:
-          'Voters see every question on one screen and vote on the open ones. Paused and closed questions show their status.',
-      })
-    : t('process_create.voter_layout.preview.by_question_together', {
-        defaultValue:
-          'Voters see the questions you open on one screen and vote on them together. Questions they voted on stay visible. Paused and closed questions are hidden.',
-      })
+  return t('process_create.voter_layout.preview.by_question_together_all', {
+    defaultValue:
+      'Voters see every question on one screen and vote on the open ones. Paused and closed questions show their status.',
+  })
 }
 
 const sampleTag = (t: TFunction, state: SampleState): string => {
@@ -137,15 +111,13 @@ const Reserve = ({ active, children }: { active: number; children: ReactNode[] }
 )
 
 const COMBINATIONS: VoterLayoutChoices[] = [false, true].flatMap((oneByOne) =>
-  [false, true].flatMap((startPaused) =>
-    [false, true].map((showAllQuestions) => ({ oneByOne, startPaused, showAllQuestions }))
-  )
+  [false, true].map((startPaused) => ({ oneByOne, startPaused }))
 )
 // The schematic with the most rows: every question of a vote the organizer opens, all on one screen.
-const TALLEST: VoterLayoutChoices = { oneByOne: false, startPaused: true, showAllQuestions: true }
+const TALLEST: VoterLayoutChoices = { oneByOne: false, startPaused: true }
 
 const sameChoices = (a: VoterLayoutChoices, b: VoterLayoutChoices) =>
-  a.oneByOne === b.oneByOne && a.startPaused === b.startPaused && a.showAllQuestions === b.showAllQuestions
+  a.oneByOne === b.oneByOne && a.startPaused === b.startPaused
 
 /** The voter's screen as a sketch, hidden from assistive tech. */
 const PreviewSchematic = ({ choices }: { choices: VoterLayoutChoices }) => {
@@ -159,18 +131,9 @@ const PreviewSchematic = ({ choices }: { choices: VoterLayoutChoices }) => {
     <Stack gap='2' aria-hidden>
       {shown.map((sample) => (
         <Card.Root key={sample.number} variant={sample.muted ? 'note' : 'section'} size='sm' gap='1'>
-          {sample.hidden ? (
-            <HStack gap='1.5' color='fg.muted'>
-              <Icon as={HideIcon} />
-              <Text textStyle='caption'>
-                {t('process_create.voter_layout.preview.hidden', { defaultValue: 'Hidden from voters' })}
-              </Text>
-            </HStack>
-          ) : (
-            <StatusBadge colorPalette={sample.state === 'open' || sample.state === 'voted' ? 'success' : 'gray'}>
-              {sampleTag(t, sample.state)}
-            </StatusBadge>
-          )}
+          <StatusBadge colorPalette={sample.state === 'open' || sample.state === 'voted' ? 'success' : 'gray'}>
+            {sampleTag(t, sample.state)}
+          </StatusBadge>
           <Text textStyle='body-sm'>
             {t('process_create.voter_layout.preview.question', {
               defaultValue: 'Question {{number}}',
@@ -193,9 +156,8 @@ const PreviewSchematic = ({ choices }: { choices: VoterLayoutChoices }) => {
 }
 
 /**
- * What voters see with these choices: the sentence, then a schematic of their screen. A question they do not see stays
- * in the schematic, marked as hidden, so a missing number is never a mystery. The sentence and the schematic keep the
- * room of the longest one, so the card never changes height.
+ * What voters see with these choices: the sentence, then a schematic of their screen. The sentence and the schematic
+ * keep the room of the longest one, so the card never changes height.
  */
 const VoterLayoutPreview = ({ choices }: { choices: VoterLayoutChoices }) => {
   const { t } = useTranslation()
@@ -289,67 +251,6 @@ const ChoiceGroup = ({
   )
 }
 
-/**
- * The third question, worded for the opening mode. One per screen with every question open does not ask it (a cast
- * cannot leave questions out yet): it then stays invisible to keep the dialog's height, except on a phone, where the
- * dialog fills the screen and it takes no room.
- */
-const VisibilityGroup = ({
-  choices,
-  onChange,
-}: {
-  choices: VoterLayoutChoices
-  onChange: (showAllQuestions: boolean) => void
-}) => {
-  const { t } = useTranslation()
-  const asked = choices.startPaused || !choices.oneByOne
-
-  const paused = {
-    label: t('process_create.voter_layout.visibility.label', {
-      defaultValue: "Do voters see questions that aren't open?",
-    }),
-    no: t('process_create.voter_layout.visibility.open_help', {
-      defaultValue: 'Voters see the questions they can answer now and the ones they already voted on.',
-    }),
-    yes: t('process_create.voter_layout.visibility.all_help', {
-      defaultValue: 'Voters also see the questions that are paused, not opened yet or closed, without voting on them.',
-    }),
-  }
-  const closed = {
-    label: t('process_create.voter_layout.visibility.closed_label', {
-      defaultValue: 'If a question closes, do voters still see it?',
-    }),
-    no: t('process_create.voter_layout.visibility.closed_hide_help', {
-      defaultValue: "Voters who haven't voted on it no longer see it.",
-    }),
-    yes: t('process_create.voter_layout.visibility.closed_keep_help', {
-      defaultValue: 'They see it as closed, without voting on it.',
-    }),
-  }
-  const shown = choices.startPaused ? paused : closed
-  const other = choices.startPaused ? closed : paused
-
-  const group = (
-    <ChoiceGroup
-      label={shown.label}
-      labelRoom={[other.label]}
-      helpRoom={[other.no, other.yes]}
-      value={choices.showAllQuestions ? 'all' : 'open'}
-      onChange={(next) => onChange(next === 'all')}
-      options={[
-        { value: 'open', label: t('process_create.voter_layout.no', { defaultValue: 'No' }), help: shown.no },
-        { value: 'all', label: t('process_create.voter_layout.yes', { defaultValue: 'Yes' }), help: shown.yes },
-      ]}
-    />
-  )
-  if (asked) return group
-  return (
-    <Box visibility='hidden' display={{ base: 'none', md: 'block' }} aria-hidden data-inactive=''>
-      {group}
-    </Box>
-  )
-}
-
 /** The dialog's body: its own copy of the choices, seeded when it opens, written to the form only on Save. */
 const VoterLayoutForm = ({ initial, onClose }: { initial: VoterLayoutChoices; onClose: () => void }) => {
   const { t } = useTranslation()
@@ -358,11 +259,8 @@ const VoterLayoutForm = ({ initial, onClose }: { initial: VoterLayoutChoices; on
   const [previewOpen, setPreviewOpen] = useState(false)
   const set = (next: Partial<VoterLayoutChoices>) => setChoices((current) => ({ ...current, ...next }))
   const save = () => {
-    // A choice the screen did not ask is not stored, so it cannot switch on later by surprise.
-    const asked = choices.startPaused || !choices.oneByOne
     setValue('oneByOne', choices.oneByOne, { shouldDirty: true })
     setValue('startPaused', choices.startPaused, { shouldDirty: true })
-    setValue('showAllQuestions', asked && choices.showAllQuestions, { shouldDirty: true })
     onClose()
   }
 
@@ -430,7 +328,6 @@ const VoterLayoutForm = ({ initial, onClose }: { initial: VoterLayoutChoices; on
                 },
               ]}
             />
-            <VisibilityGroup choices={choices} onChange={(showAllQuestions) => set({ showAllQuestions })} />
           </Stack>
           {/* The voter's side on its own surface, as in the sign-in dialog. */}
           <Box
@@ -479,37 +376,23 @@ const VoterLayoutForm = ({ initial, onClose }: { initial: VoterLayoutChoices; on
   )
 }
 
-/** The current choices as label and value rows. A question the dialog does not ask has no row. */
-const summaryFacts = (t: TFunction, { oneByOne, startPaused, showAllQuestions }: VoterLayoutChoices): Fact[] => {
-  const facts: Fact[] = [
-    {
-      id: 'opening',
-      label: t('process_create.voter_layout.summary.opening.label', { defaultValue: 'Questions open' }),
-      value: startPaused
-        ? t('process_create.voter_layout.summary.opening.paused', { defaultValue: 'When I open them' })
-        : t('process_create.voter_layout.summary.opening.start', { defaultValue: 'When the vote starts' }),
-    },
-    {
-      id: 'layout',
-      label: t('process_create.voter_layout.summary.layout.label', { defaultValue: 'Questions shown' }),
-      value: oneByOne
-        ? t('process_create.voter_layout.layout.one_by_one', { defaultValue: 'One per screen' })
-        : t('process_create.voter_layout.layout.together', { defaultValue: 'All on one screen' }),
-    },
-  ]
-  if (startPaused || !oneByOne) {
-    facts.push({
-      id: 'visibility',
-      label: startPaused
-        ? t('process_create.voter_layout.summary.not_open', { defaultValue: "A question that isn't open" })
-        : t('process_create.voter_layout.summary.closed_early', { defaultValue: 'A question closed early' }),
-      value: showAllQuestions
-        ? t('process_create.voter_layout.summary.visible', { defaultValue: 'Visible to voters' })
-        : t('process_create.voter_layout.preview.hidden', { defaultValue: 'Hidden from voters' }),
-    })
-  }
-  return facts
-}
+/** The current choices as label and value rows. */
+const summaryFacts = (t: TFunction, { oneByOne, startPaused }: VoterLayoutChoices): Fact[] => [
+  {
+    id: 'opening',
+    label: t('process_create.voter_layout.summary.opening.label', { defaultValue: 'Questions open' }),
+    value: startPaused
+      ? t('process_create.voter_layout.summary.opening.paused', { defaultValue: 'When I open them' })
+      : t('process_create.voter_layout.summary.opening.start', { defaultValue: 'When the vote starts' }),
+  },
+  {
+    id: 'layout',
+    label: t('process_create.voter_layout.summary.layout.label', { defaultValue: 'Questions shown' }),
+    value: oneByOne
+      ? t('process_create.voter_layout.layout.one_by_one', { defaultValue: 'One per screen' })
+      : t('process_create.voter_layout.layout.together', { defaultValue: 'All on one screen' }),
+  },
+]
 
 /**
  * How voters see the questions, in one card above them: the current choices in rows and a Change button that opens the
@@ -521,16 +404,16 @@ export const VoterLayoutCard = () => {
   const { control, getValues } = useFormContext<Process>()
   const { QUESTION_BY_QUESTION: enabled } = useAppEnv()
   const [open, setOpen] = useState(false)
-  const [oneByOne, startPaused, showAllQuestions, draftTogether, draftQuestions] = useWatch({
+  const [oneByOne, startPaused, draftTogether] = useWatch({
     control,
-    name: ['oneByOne', 'startPaused', 'showAllQuestions', 'draftTogether', 'draftQuestions'],
+    name: ['oneByOne', 'startPaused', 'draftTogether'],
   })
-  const usual = !oneByOne && !startPaused && !showAllQuestions
+  const usual = !oneByOne && !startPaused
   // A draft's choices land after the first render, so the fold follows every change of setup, not only the first.
   const [folded, setFolded] = useState({ usual, value: usual ? [] : ['choices'] })
   if (folded.usual !== usual) setFolded({ usual, value: usual ? [] : ['choices'] })
 
-  if (!enabled && !startPaused && !draftTogether && !draftQuestions) return null
+  if (!enabled && !startPaused && !draftTogether) return null
 
   const title = t('process_create.voter_layout.title', { defaultValue: 'How voters see the questions' })
   const card = (
@@ -572,7 +455,7 @@ export const VoterLayoutCard = () => {
             />
           </Card.Header>
           <AccordionItemContent>
-            <FactList facts={summaryFacts(t, { oneByOne, startPaused, showAllQuestions })} />
+            <FactList facts={summaryFacts(t, { oneByOne, startPaused })} />
             {(usual || !enabled) && (
               <Footnote px='card' py='3'>
                 {enabled
@@ -619,7 +502,6 @@ export const VoterLayoutCard = () => {
               initial={{
                 oneByOne: getValues('oneByOne'),
                 startPaused: getValues('startPaused'),
-                showAllQuestions: getValues('showAllQuestions'),
               }}
               onClose={() => setOpen(false)}
             />

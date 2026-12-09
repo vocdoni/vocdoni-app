@@ -327,12 +327,14 @@ describe('question by question on the real SDK (boards V4VoterWideLive)', () => 
     })
 
     // F (spec D4): the closed question this voter did not vote is on no screen.
-    it('an open set of two is one screen: both questions, one cast of both answers, the closed uncast one hidden', async () => {
+    it('an open set of two is one screen: both questions, one cast of both answers, the closed one read-only', async () => {
       server.process = qbqProcess(['RESULTS', 'ONGOING', 'ONGOING'], [4, 0, 0], 'together')
       renderPage(server.process)
       await identify('roomAll')
-      expect(within(current()).queryByText('Question 1')).toBeNull()
-      const [first, second] = within(current()).getAllByDisplayValue('0')
+      expect(within(current()).getByText('Question 1')).toBeInTheDocument()
+      const [first, second] = within(current())
+        .getAllByDisplayValue('0')
+        .filter((input) => !(input as HTMLInputElement).disabled)
       fireEvent.click(first)
       expect(screen.getByTestId('voter-cast')).toHaveAttribute('aria-disabled', 'true')
       fireEvent.click(second)

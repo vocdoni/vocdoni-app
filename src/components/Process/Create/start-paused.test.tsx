@@ -37,8 +37,8 @@ describe('useFormToVotingProcessRequest start paused', () => {
 describe('useFormToVotingProcessRequest results for voters', () => {
   it.each([false, true])('writes the choice on every question (startPaused %s)', (startPaused) => {
     const questions = [defaultQuestion, defaultQuestion]
-    // Both layout choices go on every vote: together and only the open questions by default.
-    const layout = { voterLayout: 'together', voterQuestions: 'open' }
+    // The layout goes on every vote, together by default.
+    const layout = { voterLayout: 'together' }
     const on = build(startPaused, true, { showVoterResults: true, questions })
     expect(on.questions.map((question) => question.metadata)).toEqual([
       { voterResults: 'shown', ...layout },
@@ -78,29 +78,13 @@ describe('useFormToVotingProcessRequest voter layout', () => {
   )
 
   it.each([
-    [true, true, 'all'],
-    [true, false, 'open'],
-    [false, true, 'all'],
-    [false, false, 'open'],
-  ])(
-    'writes which questions voters see on every vote with the flag on (startPaused %s, showAllQuestions %s)',
-    (startPaused, showAllQuestions, voterQuestions) => {
-      const request = build(startPaused, true, { showAllQuestions, questions: [defaultQuestion, defaultQuestion] })
-      expect(metadataOf(request)).toEqual([
-        expect.objectContaining({ voterQuestions }),
-        expect.objectContaining({ voterQuestions }),
-      ])
-    }
-  )
-
-  it.each([true, false])('writes it on a paused vote with the flag off (showAllQuestions %s)', (showAllQuestions) => {
-    const request = build(true, false, { showAllQuestions, questions: [defaultQuestion] })
-    expect(request.questions[0].metadata).toMatchObject({ voterQuestions: showAllQuestions ? 'all' : 'open' })
-  })
-
-  it('keeps the stored choice of a draft that does not start paused, saved with the flag off', () => {
-    const request = build(false, false, { showAllQuestions: true, draftQuestions: true, questions: [defaultQuestion] })
-    expect(request.questions[0].metadata).toEqual({ voterResults: 'hidden', voterQuestions: 'all' })
+    [true, true],
+    [true, false],
+    [false, true],
+    [false, false],
+  ])('never writes which questions voters see (startPaused %s, flag %s)', (startPaused, flag) => {
+    const request = build(startPaused, flag, { questions: [defaultQuestion, defaultQuestion] })
+    metadataOf(request).forEach((metadata) => expect(metadata).not.toHaveProperty('voterQuestions'))
   })
 
   it('writes no layout from a new form with the flag off', () => {
@@ -114,22 +98,17 @@ describe('useFormToVotingProcessRequest voter layout', () => {
   })
 })
 
-describe('the three voter layout choices round trip', () => {
+describe('the two voter layout choices round trip', () => {
   const combinations = [true, false].flatMap((oneByOne) =>
-    [true, false].flatMap((startPaused) =>
-      [true, false].map((showAllQuestions) => ({ oneByOne, startPaused, showAllQuestions }))
-    )
+    [true, false].map((startPaused) => ({ oneByOne, startPaused }))
   )
 
-  it.each(combinations)(
-    'restores what it wrote (oneByOne $oneByOne, startPaused $startPaused, showAllQuestions $showAllQuestions)',
-    (choices) => {
-      const request = build(choices.startPaused, true, { ...choices, questions: [defaultQuestion, defaultQuestion] })
-      const stored = {
-        initialStatus: request.initialStatus,
-        questions: request.questions.map((question, index) => ({ ...question, id: `q${index}` })),
-      } as unknown as VotingProcessResponse
-      expect(votingProcessToForm(stored)).toMatchObject(choices)
-    }
-  )
+  it.each(combinations)('restores what it wrote (oneByOne $oneByOne, startPaused $startPaused)', (choices) => {
+    const request = build(choices.startPaused, true, { ...choices, questions: [defaultQuestion, defaultQuestion] })
+    const stored = {
+      initialStatus: request.initialStatus,
+      questions: request.questions.map((question, index) => ({ ...question, id: `q${index}` })),
+    } as unknown as VotingProcessResponse
+    expect(votingProcessToForm(stored)).toMatchObject(choices)
+  })
 })

@@ -1410,7 +1410,6 @@
         "together_help": "Os eleitores veem todas as perguntas juntas e votam em todas de uma vez. Ideal para poucas perguntas curtas."
       },
       "locked": "Este rascunho já tem essas configurações. Você não pode alterá-las aqui.",
-      "no": "Não",
       "opening": {
         "label": "Quem abre as perguntas?",
         "paused": "Eu abro",
@@ -1419,13 +1418,10 @@
         "start_help": "Todas as perguntas são abertas no início e fechadas quando a votação termina. Ideal para votações que duram vários dias."
       },
       "preview": {
-        "by_question": "Os eleitores veem as perguntas que você abre, uma por tela, e votam em cada uma enquanto está aberta. As perguntas em que votaram continuam disponíveis para revisar. As perguntas pausadas e fechadas ficam ocultas.",
         "by_question_all": "Os eleitores podem percorrer todas as perguntas, uma por tela, e votar em cada uma enquanto está aberta. As perguntas pausadas e fechadas mostram o seu status.",
-        "by_question_together": "Os eleitores veem as perguntas que você abre em uma tela e votam nelas juntas. As perguntas em que votaram continuam visíveis. As perguntas pausadas e fechadas ficam ocultas.",
         "by_question_together_all": "Os eleitores veem todas as perguntas em uma tela e votam nas abertas. As perguntas pausadas e fechadas mostram o seu status.",
         "closed": "Fechada",
         "example": "Um exemplo com perguntas fictícias",
-        "hidden": "Oculta para os eleitores",
         "hide": "Ocultar a prévia",
         "one_by_one": "Os eleitores respondem a uma pergunta por tela e revisam as respostas antes de votar. Votam em todas as perguntas de uma vez. Depois veem cada pergunta com o voto e o comprovante.",
         "open": "Aberta agora",
@@ -1433,36 +1429,23 @@
         "show": "Mostrar a prévia",
         "step": "Pergunta {{current}} de {{total}}",
         "title": "O que os eleitores veem",
-        "together": "Os eleitores veem todas as perguntas em uma tela e votam em todas de uma vez. Se você fechar uma pergunta antes da hora, os eleitores que não votaram nela deixam de vê-la.",
         "together_all": "Os eleitores veem todas as perguntas em uma tela e votam em todas de uma vez. Se você fechar uma pergunta antes da hora, ela continua visível para os eleitores, sem que possam votar nela.",
         "voted": "Votada",
         "waiting": "Ainda não foi aberta"
       },
       "save": "Salvar",
       "summary": {
-        "closed_early": "Uma pergunta fechada antes da hora",
         "layout": {
           "label": "Como são mostradas"
         },
-        "not_open": "Uma pergunta que não está aberta",
         "opening": {
           "label": "Abertura das perguntas",
           "paused": "Quando eu abro",
           "start": "Quando a votação começa"
-        },
-        "visible": "Visível para os eleitores"
+        }
       },
       "title": "Como os eleitores veem as perguntas",
-      "usual": "Esta é a configuração padrão. Você pode alterá-la até publicar.",
-      "visibility": {
-        "all_help": "Os eleitores também veem as perguntas pausadas, ainda não abertas ou fechadas, sem poder votar nelas.",
-        "closed_hide_help": "Os eleitores que não votaram nela deixam de vê-la.",
-        "closed_keep_help": "Eles a veem como fechada, sem poder votar nela.",
-        "closed_label": "Se uma pergunta fechar, os eleitores ainda a veem?",
-        "label": "Os eleitores veem as perguntas que não estão abertas?",
-        "open_help": "Os eleitores veem as perguntas que podem responder agora e aquelas em que já votaram."
-      },
-      "yes": "Sim"
+      "usual": "Esta é a configuração padrão. Você pode alterá-la até publicar."
     },
     "voter_results": {
       "help_all": "Quem vota pode ver os resultados na página de votação. Os resultados ocultos até o fim aparecem quando a votação terminar.",
@@ -2382,11 +2365,8 @@
       "mode": {
         "all": "Todas de uma vez, uma pergunta por tela",
         "all_together": "Todas de uma vez, em uma única tela",
-        "all_together_all": "Todas de uma vez, em uma única tela, com as perguntas fechadas visíveis",
         "by_question": "Pergunta a pergunta, à medida que são abertas",
-        "by_question_all": "Pergunta a pergunta, com todas as perguntas visíveis",
-        "by_question_together": "À medida que são abertas, todas juntas em uma única tela",
-        "by_question_together_all": "À medida que são abertas, em uma única tela com todas as perguntas visíveis"
+        "by_question_together": "À medida que são abertas, todas juntas em uma única tela"
       },
       "options_label": "Opções da pergunta {{number}}",
       "points_one": "{{count, number}} ponto",
