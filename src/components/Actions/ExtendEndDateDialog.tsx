@@ -48,6 +48,7 @@ const showPicker = (ref: MutableRefObject<HTMLInputElement | null>) => {
 type Bounds = { min: Date; max: Date }
 
 type ExtendEndDateFormProps = {
+  open: boolean
   election: VotingProcessResponse
   bounds: Bounds
   now: Date
@@ -63,6 +64,7 @@ type ExtendEndDateFormProps = {
 
 /** The date and time inputs, prefilled with the current end, or the end a failed change sent, read-only to resend. */
 const ExtendEndDateForm = ({
+  open,
   election,
   bounds,
   now,
@@ -76,6 +78,7 @@ const ExtendEndDateForm = ({
   const { t } = useTranslation()
   const { dateAt } = useVoteText()
   const list = useNumberList()
+  const toast = useToast()
   const { formRef, setIsSubmitting } = useModalForm()
   const dateRef = useRef<HTMLInputElement | null>(null)
 
@@ -83,6 +86,7 @@ const ExtendEndDateForm = ({
     register,
     handleSubmit,
     reset,
+    trigger,
     formState: { errors, isSubmitting },
   } = useForm<EndFormValues>({ defaultValues: formValuesOf(failure?.endDate ?? election.endDate) })
 
@@ -94,6 +98,11 @@ const ExtendEndDateForm = ({
   useEffect(() => {
     if (failure) reset(formValuesOf(failure.endDate))
   }, [failure, reset])
+
+  // A form still mounted at reopening keeps what was typed, so each opening starts from the current end.
+  useEffect(() => {
+    if (open && !failure) reset(formValuesOf(election.endDate))
+  }, [open])
 
   const failedQuestions = election.questions
     .map((question, index) => ({ question, number: index + 1 }))
@@ -162,9 +171,21 @@ const ExtendEndDateForm = ({
     return problem ? messageFor(problem) : true
   }
 
+  // Shown only while the dialog is closed: an open one already says it in its alert.
+  useEffect(() => {
+    if (failure && !open) toast({ title: messageFor(failure.kind), type: 'error' })
+  }, [failure])
+
   const dateRegister = register('endDate', {
     required: { value: true, message: t('form.error.field_is_required') },
     validate: timing,
+  })
+  // The timing check reads both fields, so a fixed time must clear a date error too.
+  const timeRegister = register('endTime', {
+    required: { value: true, message: t('form.error.field_is_required') },
+    onChange: () => {
+      if (errors.endDate) void trigger('endDate')
+    },
   })
 
   const onSubmit = handleSubmit((values) => onChange(parseFormDateTime(values.endDate, values.endTime)))
@@ -232,7 +253,7 @@ const ExtendEndDateForm = ({
                 type='time'
                 aria-label={t('votes.extend.end_time', { defaultValue: 'New end time' })}
                 readOnly={retrying}
-                {...register('endTime', { required: { value: true, message: t('form.error.field_is_required') } })}
+                {...timeRegister}
               />
             </Box>
           </HStack>
@@ -308,6 +329,7 @@ export const ExtendEndDateDialog = ({ open, onClose, finalFocusEl, endDateChange
     >
       {bounds && (
         <ExtendEndDateForm
+          open={open}
           election={election}
           bounds={bounds}
           now={now}

@@ -24,6 +24,12 @@ const openQuestion = (id: string) => ({ id, status: 'ONGOING', upstreamId: `chai
 const stored = { id: 'p1', published: true, questions: [openQuestion('q1'), openQuestion('q2')] }
 const refreshed = { id: 'p1', questions: [] } as unknown as VotingProcessResponse
 const RAW = 'raw backend text'
+const ENDED_UNFINISHED =
+  'invalid data provided: the process already ended at 2026-12-30T10:00:00Z; an ended process cannot be extended: ' +
+  'a previous extension is unfinished: send endDate 2026-12-31T20:00:00Z to finish it'
+const CLOSING_UNFINISHED =
+  'invalid data provided: the process ends at 2026-12-31T10:00:00Z, less than 7 minutes from now; it is too close to ' +
+  'its end to be extended safely: a previous extension is unfinished: send endDate 2026-12-31T20:00:00Z to finish it'
 
 const refusal = (message: string, status = 400, code = 40037) =>
   new ApiError({ error: message, code }, { status } as Response)
@@ -138,9 +144,7 @@ describe('useProcessEndDateChange', () => {
   })
 
   it('takes the date the backend asks for to finish an unfinished change', async () => {
-    bearedFetch.mockRejectedValueOnce(
-      refusal('a previous extension is unfinished: send endDate 2026-12-31T20:00:00Z to finish it')
-    )
+    bearedFetch.mockRejectedValueOnce(refusal(CLOSING_UNFINISHED))
     const { result } = setup()
 
     await act(() => result.current.end.change(END))
@@ -198,7 +202,7 @@ describe('useProcessEndDateChange', () => {
     expect(result.current.end.lastFailure).toEqual({ endDate: SENT, failedQuestionIds: [], kind: 'failed' })
   })
 
-  it('reports a job that never lands as a timeout the organiser can retry', async () => {
+  it('reports a job that never lands as a timeout that leaves the date editable', async () => {
     client.jobs.waitFor.mockRejectedValueOnce(new Error('Timed out waiting for job job-1 after 420000ms'))
     const { result } = setup()
 
@@ -206,6 +210,7 @@ describe('useProcessEndDateChange', () => {
 
     expect(outcome).toEqual({ ok: false, kind: 'timeout' })
     expect(result.current.end.lastFailure?.kind).toBe('timeout')
+    expect(endDateErrorRetryable('timeout')).toBe(false)
   })
 
   it('keeps a change that moved under the request as changed, not as a partial to resend', async () => {
@@ -303,12 +308,33 @@ describe('endDateErrorKind', () => {
     [refusal('the vote is too close to its end to be extended safely'), 'closing'],
     [refusal('the new end must be later than the current end date'), 'tooSoon'],
     [refusal('process duration exceeds the limit of 90 days'), 'tooLong'],
-    [refusal('a previous extension is unfinished: send endDate 2026-12-31T20:00:00Z to finish it'), 'unfinished'],
+    [refusal(ENDED_UNFINISHED), 'unfinished'],
+    [refusal(CLOSING_UNFINISHED), 'unfinished'],
     [refusal('something else the backend says'), 'other'],
     [new Error('Timed out waiting for job job-1 after 300000ms'), 'timeout'],
     [new JobFailedError({ jobId: 'j', status: 'failed' } as never), 'failed'],
     [new TypeError('Failed to fetch'), 'other'],
   ])('maps %# to its organiser kind', (error, kind) => {
     expect(endDateErrorKind(error)).toBe(kind)
+  })
+})
+
+describe('endDateErrorRetryable', () => {
+  it.each([
+    ['busy', true],
+    ['unfinished', true],
+    ['partial', true],
+    ['failed', true],
+    ['timeout', false],
+    ['other', false],
+    ['changed', false],
+    ['refused', false],
+    ['ended', false],
+    ['closing', false],
+    ['tooSoon', false],
+    ['tooLong', false],
+    ['unavailable', false],
+  ] as const)('%s is retryable: %s', (kind, retryable) => {
+    expect(endDateErrorRetryable(kind)).toBe(retryable)
   })
 })

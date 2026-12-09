@@ -57,27 +57,22 @@ export const endDateErrorKind = (error: unknown): EndDateErrorKind => {
   if (error instanceof ApiError) {
     if (error.response?.status === 503) return 'busy'
     const message = getApiErrorMessage(error) ?? ''
+    // Tested first: the timing refusal that names an unfinished change also says the process ended or is closing.
+    if (UNFINISHED.test(message)) return 'unfinished'
     if (/already ended|no open \(READY or PAUSED\) published questions/.test(message)) return 'ended'
     if (/process is not published|process has no end date/.test(message)) return 'unavailable'
     if (/too close to its end to be extended safely/.test(message)) return 'closing'
     if (/must be later than the current end date/.test(message)) return 'tooSoon'
     if (/duration exceeds the limit/.test(message)) return 'tooLong'
-    if (UNFINISHED.test(message)) return 'unfinished'
     return 'other'
   }
   if (error instanceof Error && error.message.startsWith('Timed out waiting for job')) return 'timeout'
   return 'other'
 }
 
-// A refusal of the date needs another date; every other failure is finished by sending the same one again.
-const RETRYABLE: ReadonlySet<EndDateErrorKind> = new Set([
-  'busy',
-  'unfinished',
-  'partial',
-  'failed',
-  'timeout',
-  'other',
-])
+// Only these are finished by sending the same end again. A refusal of the date needs another date, and a timeout or
+// an unknown error leaves the inputs editable, since the organiser can resend the same end from there.
+const RETRYABLE: ReadonlySet<EndDateErrorKind> = new Set(['busy', 'unfinished', 'partial', 'failed'])
 
 export const endDateErrorRetryable = (kind: EndDateErrorKind) => RETRYABLE.has(kind)
 
