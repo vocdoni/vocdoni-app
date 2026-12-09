@@ -23,8 +23,16 @@ export type EndDateErrorKind =
   | 'timeout'
   | 'other'
 
-/** What a failed change leaves for the organiser: the end to send again, and the questions it did not finish. */
-export type EndDateFailure = { endDate: string; failedQuestionIds: string[]; kind: EndDateErrorKind }
+/**
+ * What a failed change leaves for the organiser: the end to send again, the questions it did not finish, and whether
+ * a resend can finish it.
+ */
+export type EndDateFailure = {
+  endDate: string
+  failedQuestionIds: string[]
+  kind: EndDateErrorKind
+  retryable: boolean
+}
 
 type EndDateChangeOutcome = { ok: true } | { ok: false; kind: EndDateErrorKind }
 
@@ -70,8 +78,8 @@ export const endDateErrorKind = (error: unknown): EndDateErrorKind => {
   return 'other'
 }
 
-// Only these are finished by sending the same end again. A refusal of the date needs another date, and a timeout or
-// an unknown error leaves the inputs editable, since the organiser can resend the same end from there.
+// Only these are finished by sending the same end again: a refusal of the date needs another date. A timeout or an
+// unknown error is not retryable on its own; a retry that hits one stays retryable (see the mutation).
 const RETRYABLE: ReadonlySet<EndDateErrorKind> = new Set(['busy', 'unfinished', 'partial', 'failed'])
 
 export const endDateErrorRetryable = (kind: EndDateErrorKind) => RETRYABLE.has(kind)
@@ -93,9 +101,9 @@ export const useProcessEndDateChange = (processId: string | undefined) => {
   const [lastFailure, setLastFailure] = useState<EndDateFailure>()
   const processKey = QueryKeys.election.process(processId)
 
-  const mutation = useMutation<EndDateChangeOutcome, never, string>({
+  const mutation = useMutation<EndDateChangeOutcome, never, { endDate: string; retrying: boolean }>({
     mutationKey: QueryKeys.process.endDateChange(processId),
-    mutationFn: async (endDate) => {
+    mutationFn: async ({ endDate, retrying }) => {
       if (!processId) return { ok: false, kind: 'other' }
       // A poll that left before the change must not land after it.
       await queryClient.cancelQueries({ queryKey: processKey })
@@ -113,7 +121,9 @@ export const useProcessEndDateChange = (processId: string | undefined) => {
         const kind = endDateErrorKind(error)
         if (kind === 'other') console.error('End date change failed', error)
         const failed = error instanceof JobFailedError ? failedQuestionIds(error.job) : []
-        setLastFailure({ endDate: unfinishedEndDate(error) ?? endDate, failedQuestionIds: failed, kind })
+        // A Save of the same end is refused while the window is open, so a failed retry stays retryable.
+        const retryable = endDateErrorRetryable(kind) || (retrying && (kind === 'other' || kind === 'timeout'))
+        setLastFailure({ endDate: unfinishedEndDate(error) ?? endDate, failedQuestionIds: failed, kind, retryable })
         outcome = { ok: false, kind }
       }
       try {
@@ -131,11 +141,11 @@ export const useProcessEndDateChange = (processId: string | undefined) => {
   })
 
   return {
-    change: (date: Date) => mutation.mutateAsync(toRfc3339Seconds(date)),
+    change: (date: Date) => mutation.mutateAsync({ endDate: toRfc3339Seconds(date), retrying: false }),
     /** Sends the failed end again, exactly as it was sent (or as the backend asked for it). */
     retry: async () => {
       if (!lastFailure) return undefined
-      return mutation.mutateAsync(lastFailure.endDate)
+      return mutation.mutateAsync({ endDate: lastFailure.endDate, retrying: lastFailure.retryable })
     },
     pending: mutation.isPending,
     lastFailure,
