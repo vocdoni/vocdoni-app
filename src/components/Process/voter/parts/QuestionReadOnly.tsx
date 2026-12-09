@@ -35,6 +35,51 @@ const tagText = (t: TFunction, localize: (key: string) => string, tag: ReadOnlyT
   }
 }
 
+/** What a question's tag and "You voted" line read: its state for this voter, and the answer this session landed. */
+export const useQuestionRecord = (index: number, { skipped }: { skipped: boolean }) => {
+  const { t } = useTranslation()
+  const { election, facts, state, chain, statuses } = useVoterFlow()
+  const question = election.questions[index]
+  const entry = facts.room?.questions[index]
+  // In the room its cast says it; outside it, every question is open and the chain record says it (the same inputs).
+  const voted = entry ? entry.cast === 'recorded' : chain[index] === 'recorded'
+  const { tag, muted } = readOnlyTagOf(entry, { skipped, voted, status: statuses[index] })
+  const type = tryInferQuestionBallotType(question as Parameters<typeof tryInferQuestionBallotType>[0])
+  // Only a vote this session landed names its answer: one found already voted is another device's.
+  const landed =
+    voted && !state.dropped.some((drop) => drop.questionId === question.id) ? state.landed[String(index)] : undefined
+  // A ranking reads as positions, not ticks.
+  const chosen = type === BallotType.Ranked ? [] : [landed ?? []].flat()
+  const ticked = question.choices.some((choice) => chosen.includes(String(choice.value)))
+  // The answer this session landed, in words ("You voted: X"); empty when none is known.
+  const answer =
+    landed !== undefined
+      ? describeAnswer(
+          question,
+          landed,
+          {
+            blank: t('voter.question.blank'),
+            ranked: (position: number, label: string) => t('voter.answer.ranked_item', { position, label }),
+          },
+          { positions: true }
+        )
+      : ''
+  return { entry, tag, muted, type, chosen, ticked, answer }
+}
+
+/** A question's state tag for this voter ("Voted", "Closed. You didn't vote on it."…), in the ballot's status line. */
+export const QuestionTag = ({ tag }: { tag: ReadOnlyTag }) => {
+  const { t } = useTranslation()
+  const localize = useReactComponentsLocalize()
+  return (
+    // The tag's word carries the state; a muted title only echoes it.
+    <Status.Root size='ballot' tone={tag === 'voted' || tag === 'open' ? 'success' : 'gray'}>
+      <Status.Indicator />
+      {tagText(t, localize, tag)}
+    </Status.Root>
+  )
+}
+
 /**
  * A question the voter cannot answer now, read-only: its state tag, title, description and disabled options, the
  * receipt of a vote the chain holds, and while the vote runs its result when `questionResultShown`. Only a cast this
@@ -51,52 +96,23 @@ export const QuestionReadOnly = ({
   focus?: boolean
 }) => {
   const { t } = useTranslation()
-  const localize = useReactComponentsLocalize()
-  const { election, facts, state, moved, chain, statuses } = useVoterFlow()
+  const { election, facts, state, moved } = useVoterFlow()
   const styles = useSlotRecipe({ key: 'ElectionQuestions' })({ layout: 'voter' })
   const question = election.questions[index]
-  const entry = facts.room?.questions[index]
-  const running = !isVoteOver(facts) && facts.room?.voteState !== 'closed'
-  // In the room its cast says it; outside it, every question is open and the chain record says it (the same inputs).
-  const voted = entry ? entry.cast === 'recorded' : chain[index] === 'recorded'
-  const { tag, muted } = readOnlyTagOf(entry, {
-    skipped: !!entry && state.skipped.includes(entry.id),
-    voted,
-    status: statuses[index],
+  const { entry, tag, muted, type, chosen, ticked, answer } = useQuestionRecord(index, {
+    skipped: !!facts.room?.questions[index] && state.skipped.includes(question.id),
   })
+  const running = !isVoteOver(facts) && facts.room?.voteState !== 'closed'
   const title = textOf(question.title as Parameters<typeof textOf>[0])
   const description = textOf(question.description as Parameters<typeof textOf>[0])
   const titleId = questionTitleId(String(index))
-  const type = tryInferQuestionBallotType(question as Parameters<typeof tryInferQuestionBallotType>[0])
   const multiple = type === BallotType.MultiChoice || type === BallotType.Approval
-  // Only a vote this session landed names its answer: one found already voted is another device's.
-  const landed =
-    voted && !state.dropped.some((drop) => drop.questionId === question.id) ? state.landed[String(index)] : undefined
-  // A ranking reads as positions, not ticks: it keeps the "You voted" line, as does a vote that ticks nothing (blank).
-  const chosen = type === BallotType.Ranked ? [] : [landed ?? []].flat()
-  const ticked = question.choices.some((choice) => chosen.includes(String(choice.value)))
-  const sent =
-    landed !== undefined && !ticked
-      ? describeAnswer(
-          question,
-          landed,
-          {
-            blank: t('voter.question.blank'),
-            ranked: (position: number, label: string) => t('voter.answer.ranked_item', { position, label }),
-          },
-          { positions: true }
-        )
-      : ''
   const grid = question.choices.some((choice) => !!getQuestionChoiceMeta(choice).image)
   const presentation = question.choices.some(hasExtendedChoiceMeta) ? 'extended' : 'basic'
 
   return (
     <>
-      {/* The tag's word carries the state; the muted title only echoes it. */}
-      <Status.Root size='ballot' tone={tag === 'voted' || tag === 'open' ? 'success' : 'gray'}>
-        <Status.Indicator />
-        {tagText(t, localize, tag)}
-      </Status.Root>
+      <QuestionTag tag={tag} />
       {heading ? (
         <ScreenHeading focus={focus ?? moved} id={titleId} muted={muted}>
           {title}
@@ -130,7 +146,8 @@ export const QuestionReadOnly = ({
           ))}
         </Box>
       </Box>
-      <WillVoteHint answer={sent} sent />
+      {/* A ticked answer says itself; a ranking or a blank vote keeps the line. */}
+      <WillVoteHint answer={ticked ? '' : answer} sent />
       {state.votedElsewhere.includes(question.id) && <ScreenHelp>{t('voter.room.voted_elsewhere')}</ScreenHelp>}
       <QuestionVote index={index} />
       {running && entry && questionResultShown(election, question, entry) && <QuestionResultCard index={index} />}

@@ -4,9 +4,8 @@ import { useVoterFlow } from '../flow-context'
 import { ReceiptActions, ReceiptCard, receiptEntriesOf } from './ReceiptCard'
 
 /**
- * The anonymous census's code to keep now: the warning and the receipt card (V4VoterWideMore 12, plan Q9). Shared by
- * the room frames and the review, where a cast held open shows the codes it already landed. `actionsOnly`: each code
- * is already shown with its question, so only copy and download are added.
+ * The anonymous census's codes to keep now: the warning and the receipt card (V4VoterWideMore 12), on the screen that
+ * follows a cast. `actionsOnly`: each code is already shown with its question, so only copy and download are added.
  */
 export const KeepCodes = ({ actionsOnly = false }: { actionsOnly?: boolean }) => {
   const { election, voteIds } = useVoterFlow()

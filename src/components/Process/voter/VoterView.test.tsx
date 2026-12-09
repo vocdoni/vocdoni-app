@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { render } from '~src/test-utils'
 import { VoterFlowContext } from './flow-context'
 import { testElection, testFacts, testFlow, testRoom } from './test-flow'
@@ -54,9 +54,20 @@ describe('VoterView', () => {
     expect(document.activeElement).not.toBe(screen.queryByRole('heading', { level: 1 }))
   })
 
-  it('shows the rail and the strip on the walk and the summary', () => {
+  it('shows the rail and the strip on a question of the walk', () => {
+    render(view({ kind: 'question', index: 0, votable: false }))
+    const rail = screen.getByRole('complementary', { name: 'voter.agenda' })
+    expect(within(rail).getByRole('button', { name: /Question 1/ })).toBeInTheDocument()
+    expect(document.querySelector('[data-part="strip"]')).not.toBeNull()
+  })
+
+  it("shows the summary in the centred column, with the vote's head and no rail", () => {
     render(view({ kind: 'summary' }))
-    expect(screen.getAllByRole('button', { name: /Question 1/ }).length).toBeGreaterThan(0)
+    expect(screen.getByTestId('voter-screen')).toHaveAttribute('data-screen', 'summary')
+    expect(screen.queryByRole('complementary')).toBeNull()
+    expect(document.querySelector('[data-part="strip"]')).toHaveTextContent('Assemblea General')
+    expect(document.querySelector('[data-part="column-head"]')).toHaveTextContent('Assemblea General')
+    expect(document.querySelector('[data-part="strip"]')).not.toHaveTextContent('voter.progress.question')
   })
 
   it('shows the open set on one screen, its heading focused again when the set changes', () => {

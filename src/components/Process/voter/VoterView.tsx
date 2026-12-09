@@ -18,6 +18,7 @@ import { RoomAllScreen } from './screens/RoomAllScreen'
 import { RoomSetScreen } from './screens/RoomSetScreen'
 import { RoomOpenScreen, RoomSkippedScreen } from './screens/RoomScreens'
 import { SendingScreen } from './screens/SendingScreen'
+import { SummaryScreen } from './screens/SummaryScreen'
 import {
   AlreadyVotedScreen,
   CanceledScreen,
@@ -36,7 +37,7 @@ const COLUMN: Partial<Record<VoterScreenKind, VoterShellColumn>> = {
   identify: 'narrow',
   code: 'code',
   question: 'rail',
-  summary: 'rail',
+  summary: 'results',
   sending: 'sending',
   voted: 'rail',
   verifyReceipt: 'narrow',
@@ -77,7 +78,7 @@ const Screen = ({ screen }: { screen: VoterScreen }) => {
     case 'question':
       return <QuestionScreen key={screen.index} index={screen.index} votable={screen.votable} />
     case 'summary':
-      return <VotedScreen summary />
+      return <SummaryScreen />
     case 'sending':
       return <SendingScreen />
     case 'voted':
@@ -151,7 +152,8 @@ export const VoterView = ({ publicLanguageLinks }: { publicLanguageLinks?: Recor
       head={room ? { title, status } : undefined}
       progress={room ? <RoomStepProgress /> : undefined}
       rail={
-        room ? (
+        // The summary is a centred column: the head without the agenda.
+        room && screen.kind !== 'summary' ? (
           // The agenda carries what the voter cast: kept out of session replays.
           <Box className='ph-no-capture'>
             <RoomRail />

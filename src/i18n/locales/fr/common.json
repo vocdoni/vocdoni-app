@@ -2179,8 +2179,14 @@
       "opened_many_one": "{{count}} question est ouverte",
       "opened_many_many": "{{count}} questions sont ouvertes",
       "opened_many_other": "{{count}} questions sont ouvertes",
+      "question_number": "Question {{number}}",
       "summary": "Récapitulatif",
+      "summary_note_one": "Le reçu ci-dessous vous permet de vérifier que votre vote a été comptabilisé, sans révéler ce que vous avez voté.",
+      "summary_note_many": "Les reçus ci-dessous vous permettent de vérifier que vos votes ont été comptabilisés, sans révéler ce que vous avez voté.",
+      "summary_note_other": "Les reçus ci-dessous vous permettent de vérifier que vos votes ont été comptabilisés, sans révéler ce que vous avez voté.",
       "to_summary": "Aller au récapitulatif",
+      "view_question": "Voir la question",
+      "view_question_label": "Voir la question {{number}}",
       "vote": "Voter"
     },
     "welcome": {

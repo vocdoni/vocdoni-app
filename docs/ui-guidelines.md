@@ -550,8 +550,8 @@ Shared components (`src/components/ui/`, each with its recipe in `src/theme/reci
 visible and accessible string as a prop and hold no logic: the page translates and decides.
 
 - `VoterShell`: the frame. Top bar (56px, 64px from `lg`) with the organisation's `logo` or the Vocdoni symbol, its
-  `name` and `actions`; the vote's `head` (title, status) as the strip below `lg`, with `progress` under it, and as the
-  `rail`'s head from `lg`; the column (`column`: `rail`, `narrow`, `code`, `sending`, `status`, `results`); the
+  `name` and `actions`; the vote's `head` (title, status) as the strip below `lg`, with `progress` under it, and from
+  `lg` as the `rail`'s head, or over the column (the `columnHead` slot) on a screen with no `rail`; the column (`column`: `rail`, `narrow`, `code`, `sending`, `status`, `results`); the
   `credit` at the foot.
 - `VoterCredit`: "Votació feta amb" and the Vocdoni wordmark in ink (`text`, `brand`).
 - `StepProgress`: the strip's label and the 3px line on its bottom rule (`label`, `value`, `total`); the label is a

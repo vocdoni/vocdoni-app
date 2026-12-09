@@ -2179,8 +2179,14 @@
       "opened_many_one": "C'è {{count}} domanda aperta",
       "opened_many_many": "Ci sono {{count}} domande aperte",
       "opened_many_other": "Ci sono {{count}} domande aperte",
+      "question_number": "Domanda {{number}}",
       "summary": "Riepilogo",
+      "summary_note_one": "La ricevuta qui sotto serve a verificare che il tuo voto sia stato conteggiato, senza rivelare cosa hai votato.",
+      "summary_note_many": "Le ricevute qui sotto servono a verificare che i tuoi voti siano stati conteggiati, senza rivelare cosa hai votato.",
+      "summary_note_other": "Le ricevute qui sotto servono a verificare che i tuoi voti siano stati conteggiati, senza rivelare cosa hai votato.",
       "to_summary": "Vai al riepilogo",
+      "view_question": "Mostra la domanda",
+      "view_question_label": "Mostra la domanda {{number}}",
       "vote": "Vota"
     },
     "welcome": {

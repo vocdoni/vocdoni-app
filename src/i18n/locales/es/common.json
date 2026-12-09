@@ -2179,8 +2179,14 @@
       "opened_many_one": "Hay {{count}} pregunta abierta",
       "opened_many_many": "Hay {{count}} preguntas abiertas",
       "opened_many_other": "Hay {{count}} preguntas abiertas",
+      "question_number": "Pregunta {{number}}",
       "summary": "Resumen",
+      "summary_note_one": "El comprobante de abajo sirve para confirmar que tu voto se ha contado, sin decir qué has votado.",
+      "summary_note_many": "Los comprobantes de abajo sirven para confirmar que tus votos se han contado, sin decir qué has votado.",
+      "summary_note_other": "Los comprobantes de abajo sirven para confirmar que tus votos se han contado, sin decir qué has votado.",
       "to_summary": "Ir al resumen",
+      "view_question": "Ver la pregunta",
+      "view_question_label": "Ver la pregunta {{number}}",
       "vote": "Vota"
     },
     "welcome": {

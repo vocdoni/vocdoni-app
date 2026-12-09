@@ -71,30 +71,6 @@ describe('the voted view (spec D2)', () => {
     expect(screen.queryByText('voter.room.state.open')).not.toBeInTheDocument()
   })
 
-  it('the summary of the walk: no results link, "Previous" back to the last question of the walk', () => {
-    const flow = voted({
-      screen: { kind: 'summary' },
-      walk: [0, 1],
-      facts: testFacts({ room: testRoom(['open', 'open']) }),
-    })
-    renderWithFlow(<VotedScreen summary />, flow)
-    expect(screen.getByTestId('voter-screen')).toHaveAttribute('data-screen', 'summary')
-    expect(screen.queryByRole('button', { name: /results/ })).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'voter.room.read_prev' }))
-    expect(flow.goTo).toHaveBeenCalledWith({ name: 'question', index: 1 })
-  })
-
-  it('the summary of a vote paused as a whole carries the paused notice', () => {
-    renderWithFlow(
-      <VotedScreen summary />,
-      voted({
-        screen: { kind: 'summary' },
-        facts: testFacts({ status: 'PAUSED', wholePause: true, room: testRoom(['paused', 'paused'], 'paused') }),
-      })
-    )
-    expect(screen.getByRole('status')).toHaveTextContent('voter.paused.notice_title')
-  })
-
   it('counts only the answers the chain holds, and says once why another one is missing (gate F3)', async () => {
     const i18nInstance = await createTestI18n({
       resources: {

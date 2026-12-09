@@ -279,7 +279,10 @@ describe('the walk on the real SDK', () => {
     renderPage(server.process)
     await identify('summary')
     pushServer(qbqProcess(['ONGOING', 'PAUSED', 'PAUSED']))
-    await waitFor(() => expect(screen.getByRole('button', { name: /Question 1/ })).toBeInTheDocument())
+    // The summary offers "Vote" on the question that opened, and stays on screen.
+    await waitFor(() =>
+      expect(within(current()).getByRole('button', { name: 'voter.room.vote_question' })).toBeInTheDocument()
+    )
     expect(current()).toHaveAttribute('data-screen', 'summary')
     // Let the re-reads the change started settle inside the test.
     await act(() => new Promise((resolve) => setTimeout(resolve, 200)))

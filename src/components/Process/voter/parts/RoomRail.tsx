@@ -100,15 +100,14 @@ export const RoomRail = () => {
           : undefined,
     }
   })
+  // The rail is not drawn on the summary itself (`VoterView`), so its row is never the current one.
   if (onWalk) {
-    const summary = screen.kind === 'summary'
     items.push({
       id: 'summary',
       number: '',
       title: t('voter.walk.summary'),
-      state: summary ? 'now' : 'pending',
-      current: summary,
-      onSelect: summary || casting ? undefined : () => goTo(SUMMARY),
+      state: 'pending',
+      onSelect: casting ? undefined : () => goTo(SUMMARY),
     })
   }
   return <StepRail items={items} />

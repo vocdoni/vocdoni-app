@@ -2121,8 +2121,13 @@
       "opened": "{{number}}. galdera irekita dago",
       "opened_many_one": "{{count}} galdera irekita dago",
       "opened_many_other": "{{count}} galdera irekita daude",
+      "question_number": "{{number}}. galdera",
       "summary": "Laburpena",
+      "summary_note_one": "Beheko ziurtagiriak zure botoa zenbatu dela egiaztatzeko balio du, zer bozkatu duzun esan gabe.",
+      "summary_note_other": "Beheko ziurtagiriek zure botoak zenbatu direla egiaztatzeko balio dute, zer bozkatu duzun esan gabe.",
       "to_summary": "Joan laburpenera",
+      "view_question": "Ikusi galdera",
+      "view_question_label": "Ikusi {{number}}. galdera",
       "vote": "Bozkatu"
     },
     "welcome": {

@@ -2121,8 +2121,13 @@
       "opened": "Question {{number}} is open",
       "opened_many_one": "{{count}} question is open",
       "opened_many_other": "{{count}} questions are open",
+      "question_number": "Question {{number}}",
       "summary": "Summary",
+      "summary_note_one": "Your receipt below lets you check your vote was counted, without revealing what you voted.",
+      "summary_note_other": "Your receipts below let you check your votes were counted, without revealing what you voted.",
       "to_summary": "Go to summary",
+      "view_question": "View question",
+      "view_question_label": "View question {{number}}",
       "vote": "Vote"
     },
     "welcome": {

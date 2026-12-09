@@ -2179,8 +2179,14 @@
       "opened_many_one": "Hi ha {{count}} pregunta oberta",
       "opened_many_many": "Hi ha {{count}} preguntes obertes",
       "opened_many_other": "Hi ha {{count}} preguntes obertes",
+      "question_number": "Pregunta {{number}}",
       "summary": "Resum",
+      "summary_note_one": "El comprovant de sota serveix per confirmar que el teu vot s'ha comptat, sense dir què has votat.",
+      "summary_note_many": "Els comprovants de sota serveixen per confirmar que els teus vots s'han comptat, sense dir què has votat.",
+      "summary_note_other": "Els comprovants de sota serveixen per confirmar que els teus vots s'han comptat, sense dir què has votat.",
       "to_summary": "Ves al resum",
+      "view_question": "Mostra la pregunta",
+      "view_question_label": "Mostra la pregunta {{number}}",
       "vote": "Vota"
     },
     "welcome": {

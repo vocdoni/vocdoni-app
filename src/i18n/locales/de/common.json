@@ -2121,8 +2121,13 @@
       "opened": "Frage {{number}} ist geöffnet",
       "opened_many_one": "{{count}} Frage ist geöffnet",
       "opened_many_other": "{{count}} Fragen sind geöffnet",
+      "question_number": "Frage {{number}}",
       "summary": "Übersicht",
+      "summary_note_one": "Mit der Quittung unten kannst du prüfen, ob deine Stimme gezählt wurde, ohne zu verraten, wie du abgestimmt hast.",
+      "summary_note_other": "Mit den Quittungen unten kannst du prüfen, ob deine Stimmen gezählt wurden, ohne zu verraten, wie du abgestimmt hast.",
       "to_summary": "Zur Übersicht",
+      "view_question": "Frage ansehen",
+      "view_question_label": "Frage {{number}} ansehen",
       "vote": "Abstimmen"
     },
     "welcome": {
