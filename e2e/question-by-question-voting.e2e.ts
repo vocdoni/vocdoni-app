@@ -1,5 +1,6 @@
 import { makeMembers } from './helpers/data'
 import {
+  abstain,
   castOpenQuestion,
   closeQuestion,
   createAndPublishTwoFactorProcess,
@@ -7,9 +8,14 @@ import {
   identifyWithMemberNumber,
   importMembers,
   openQuestion,
+  previousQuestion,
   receiptCodes,
   signUpWithOrganization,
+  summaryResults,
+  summaryVote,
+  trackSignBatches,
   voterScreen,
+  walkQuestion,
 } from './helpers/flows'
 import { expect, prepareContext, test } from './helpers/fixtures'
 
@@ -18,13 +24,15 @@ import { expect, prepareContext, test } from './helpers/fixtures'
  *
  * The organiser opens and closes the questions in turn; the voter's page follows by itself (it polls the
  * process every 10 seconds with jitter while the vote is live, every 30 outside it; every "auto" wait below gives it
- * 90). Covers every room frame the voter can reach: not started, the open question, cast, the closed question's result,
- * skipped, parked ("Vota ara") and missed, then the closed vote, its results and the receipt checked from another device.
+ * 90). Covers the walk as the questions open: the summary while nothing is open, a question voted from it with exactly
+ * one ballot in the `sign-batch` request, its result once it closes, an abstention, "Previous question", a question that
+ * closes on screen and one that opens while the voter reads another, then the closed vote, its results and the receipt
+ * checked from another device.
  *
  * Needs the app server to run without QUESTION_BY_QUESTION=false (it is on by default).
  */
 
-/** A frame follows the organiser's change with no reload: one poll, with its jitter, and some slack. */
+/** A screen follows the organiser's change with no reload: one poll, with its jitter, and some slack. */
 const AUTO = { timeout: 90_000 }
 
 const QUESTIONS = ['First question', 'Second question', 'Third question'].map((title) => ({
@@ -48,8 +56,6 @@ test.describe('question-by-question voting', () => {
       title: `E2E question by question ${seed}`,
       questions: QUESTIONS,
       startPaused: true,
-      // Row 3 of the voter layouts: only the open question, one per screen.
-      showAllQuestions: false,
       voterResults: true,
       // Credentials only: the journey does not wait on email.
       twoFactor: false,
@@ -59,78 +65,65 @@ test.describe('question-by-question voting', () => {
     const voterContext = await browser.newContext()
     await prepareContext(voterContext)
     const voter = await voterContext.newPage()
+    const summary = voterScreen(voter, 'summary')
+    const heading = () => walkQuestion(voter).getByRole('heading', { level: 1 })
 
     try {
-      // --- 2. voter identifies first, as in an all-at-once vote ---------------
+      // --- 2. voter identifies first: nothing is open, so the summary -------
       await voter.goto(`/processes/${processId}`)
-      await identifyWithMemberNumber(voter, member, 'roomNotStarted')
+      await identifyWithMemberNumber(voter, member, 'summary')
 
       // --- 3. every sign-batch request of the voter ---------------------------
-      const signBatches: number[] = []
-      voter.on('request', (request) => {
-        if (!request.url().includes('/sign-batch')) return
-        const body = request.postDataJSON() as { ballots?: unknown[] } | null
-        signBatches.push(body?.ballots?.length ?? -1)
-      })
+      const signBatches = trackSignBatches(voter)
 
-      // --- 4. the first question opens ---------------------------------------
+      // --- 4. the first question opens: the summary offers it, and stays -------
       await openQuestion(page, processId, 0)
-      await expect(voterScreen(voter, 'roomQuestion')).toBeVisible(AUTO)
-      await expect(voterScreen(voter, 'roomQuestion').getByRole('heading', { level: 1 })).toHaveText(QUESTIONS[0].title)
+      await expect(summaryVote(voter, 0)).toBeVisible(AUTO)
+      await summaryVote(voter, 0).click()
+      await expect(walkQuestion(voter, true)).toBeVisible()
+      await expect(heading()).toHaveText(QUESTIONS[0].title)
 
-      // --- 5. cast it: one ballot, and the room says so ----------------------
+      // --- 5. cast it: one ballot, and nothing else is votable, so the summary -
       await castOpenQuestion(voter, 0)
+      await expect(summary).toBeVisible()
       expect(signBatches).toEqual([1])
 
-      // --- 6. between questions ----------------------------------------------
-      // The vote shows its results per question, so the voter who cast the first one sees it closed with its result
-      // (frame 3e) until the next question opens, not the none-open frame.
+      // --- 6. it closes: its result stays on the summary ----------------------
       await closeQuestion(page, processId, 0)
-      await expect(voterScreen(voter, 'roomClosedVoted')).toBeVisible(AUTO)
-      await expect(voterScreen(voter, 'roomClosedVoted').getByRole('heading', { level: 1 })).toHaveText(
-        'Question 1 has closed'
-      )
       // The card shows once the tally is public: the organiser's count, polled by the voter.
-      await expect(voterScreen(voter, 'roomClosedVoted').getByRole('region', { name: 'Result' })).toBeVisible({
-        timeout: 120_000,
-      })
+      await expect(summaryResults(voter, 0)).toBeVisible({ timeout: 120_000 })
+
+      // --- 7. the second opens: abstain, then come back to it ------------------
       await openQuestion(page, processId, 1)
-      await expect(voterScreen(voter, 'roomQuestion')).toBeVisible(AUTO)
-      await expect(voterScreen(voter, 'roomQuestion').getByRole('heading', { level: 1 })).toHaveText(QUESTIONS[1].title)
+      await expect(summaryVote(voter, 1)).toBeVisible(AUTO)
+      await summaryVote(voter, 1).click()
+      await expect(heading()).toHaveText(QUESTIONS[1].title)
+      // Abstaining sends nothing and moves to the next question of the walk, not opened yet.
+      await abstain(voter)
+      await expect(walkQuestion(voter, false)).toBeVisible()
+      await expect(heading()).toHaveText(QUESTIONS[2].title)
+      await previousQuestion(voter).click()
+      await expect(walkQuestion(voter, true)).toBeVisible()
+      await expect(heading()).toHaveText(QUESTIONS[1].title)
 
-      // --- 7. skip, come back, park, resume: nothing is sent ------------------
-      await voterScreen(voter, 'roomQuestion')
-        .getByRole('button', { name: /do not vote on this question/i })
-        .click()
-      await expect(voterScreen(voter, 'roomSkipped')).toBeVisible()
-      // The outline button in the column ("Vote on question 2").
-      await voterScreen(voter, 'roomSkipped')
-        .getByRole('button', { name: /^Vote on question 2$/ })
-        .click()
-      await expect(voterScreen(voter, 'roomQuestion')).toBeVisible()
-      // The action bar's secondary leaves the ballot for the room, its primary goes back to it.
-      await voterScreen(voter, 'roomQuestion')
-        .locator('[data-scope="action-bar"]')
-        .getByRole('button', { name: /^Back$/ })
-        .click()
-      await expect(voterScreen(voter, 'roomOpen')).toBeVisible()
-      await voterScreen(voter, 'roomOpen')
-        .locator('[data-scope="action-bar"]')
-        .getByRole('button', { name: /^Vote now$/ })
-        .click()
-      await expect(voterScreen(voter, 'roomQuestion')).toBeVisible()
-
-      // --- 8. it closes unvoted ------------------------------------------------
+      // --- 8. it closes unvoted while on screen: read-only in place -----------
       await closeQuestion(page, processId, 1)
-      await expect(voterScreen(voter, 'roomMissed')).toBeVisible(AUTO)
-      // Skipping cast nothing: no sign-batch request since step 5.
+      await expect(walkQuestion(voter, false)).toBeVisible(AUTO)
+      await expect(heading()).toHaveText(QUESTIONS[1].title)
+      // Abstaining cast nothing: no sign-batch request since step 5.
       expect(signBatches).toEqual([1])
 
-      // --- 9. the third question, cast with the second choice ------------------
+      // --- 9. the third opens while the voter reads the second: the notice leads to it
       await openQuestion(page, processId, 2)
-      await expect(voterScreen(voter, 'roomQuestion')).toBeVisible(AUTO)
-      await expect(voterScreen(voter, 'roomQuestion').getByRole('heading', { level: 1 })).toHaveText(QUESTIONS[2].title)
+      const notice = walkQuestion(voter, false)
+        .getByRole('status')
+        .filter({ has: voter.getByRole('button') })
+      await expect(notice).toBeVisible(AUTO)
+      await notice.getByRole('button').click()
+      await expect(walkQuestion(voter, true)).toBeVisible()
+      await expect(heading()).toHaveText(QUESTIONS[2].title)
       await castOpenQuestion(voter, 1)
+      await expect(summary).toBeVisible()
       expect(signBatches).toEqual([1, 1])
 
       // --- 10. the vote ends; the voter's page moves to the closed screen -----

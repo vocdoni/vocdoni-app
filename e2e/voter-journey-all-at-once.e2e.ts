@@ -1,26 +1,34 @@
 import { makeMembers } from './helpers/data'
 import {
+  abstain,
   authenticateVoterWithOtp,
   createAndPublishTwoFactorProcess,
   endVote,
   importMembers,
   pauseVote,
+  previousQuestion,
+  receiptCodes,
   resumeVote,
   signUpWithOrganization,
-  submitBallot,
-  voterScreen,
+  summaryResults,
+  summaryVote,
+  trackSignBatches,
+  voteQuestion,
   votedCodes,
+  voterScreen,
+  walkQuestion,
 } from './helpers/flows'
 import { expect, prepareContext, test } from './helpers/fixtures'
 
 /**
- * Flow 8: the all-at-once voter journey, end to end, with the screens the other specs skip.
+ * Flow 8: the walk, one question per screen, end to end, with the screens the other specs skip.
  *
- * Email 2FA census of two single-choice questions. The voter walks welcome, both questions, review, "Change" on the
- * first question, cast and the voted view; identifies again after a reload for the voted view and the
- * provisional results; a second member sees the paused screen and is moved on when the organiser resumes; the end
- * brings the closed screen and the final results. The voter's page polls the process every 30 seconds with jitter, so
- * every "auto" wait gives it 90.
+ * Email 2FA census of two single-choice questions, both open from the start. The voter votes question 1, abstains on
+ * question 2, reaches the summary, votes question 2 from it and sees both receipts; each cast signs exactly one ballot
+ * (`sign-batch`). After a reload a second identification lands on the summary with the same codes and each question's
+ * provisional result. A second member identifies while the vote is paused and lands on the summary with the paused
+ * notice; on resume the summary offers the vote without moving them. The end brings the closed screen and the final
+ * results. The voter's page polls the process every 30 seconds with jitter, so every "auto" wait gives it 90.
  */
 
 /** A screen follows the organiser's change with no reload: one poll, with its jitter, and some slack. */
@@ -34,11 +42,14 @@ const QUESTIONS = [
   { title: string; choices: [{ label: string }, { label: string }] },
 ]
 
-test.describe('the all-at-once voter journey', () => {
-  // Signup, publish, a vote, a second identification, a pause and the end with its count.
+test.describe('the walk voter journey', () => {
+  // Signup, publish, two casts, a second identification, a pause and the end with its count.
   test.setTimeout(25 * 60_000)
 
-  test('a member votes, changes an answer, checks the vote and follows pause and end', async ({ page, browser }) => {
+  test('a member votes one question, abstains on the other, votes it from the summary and follows pause and end', async ({
+    page,
+    browser,
+  }) => {
     const seed = String(Date.now()).slice(-6)
     const members = makeMembers(3, seed)
     const [first, second] = members
@@ -50,7 +61,7 @@ test.describe('the all-at-once voter journey', () => {
       title: `E2E journey ${seed}`,
       questions: QUESTIONS,
       voterResults: true,
-      // One question per screen, the stepped flow this journey covers (the form's default is every question on one).
+      // One question per screen, the walk this journey covers (the form's default is every question on one).
       oneByOne: true,
     })
     expect(processId).toBeTruthy()
@@ -61,65 +72,68 @@ test.describe('the all-at-once voter journey', () => {
     const secondContext = await browser.newContext()
     await prepareContext(secondContext)
     const secondVoter = await secondContext.newPage()
-
-    /** Picks the ballot value on the question on display and moves on. */
-    const answer = async (value: number) => {
-      const question = voterScreen(voter, 'question')
-      // The fields stay disabled until the SDK reports the voter able to vote, which can land after identification.
-      await expect(question.locator('input[type="radio"]').first()).toBeEnabled({ timeout: 60_000 })
-      await question.locator(`input[type="radio"][value="${value}"]`).check({ force: true })
-      await voter.getByTestId('voter-continue').click()
-    }
+    const heading = () => walkQuestion(voter).getByRole('heading', { level: 1 })
 
     try {
-      // --- 2. welcome, both questions, review, change, cast ------------------
+      // --- 2. vote question 1, abstain on question 2 ------------------------
       await voter.goto(`/processes/${processId}`)
+      const signBatches = trackSignBatches(voter)
       await authenticateVoterWithOtp(voter, first)
-      await voterScreen(voter, 'welcome').locator('[data-scope="action-bar"] button').first().click()
-      await answer(0)
-      await answer(0)
-      const review = voterScreen(voter, 'review')
-      await expect(review).toBeVisible({ timeout: 30_000 })
-      await expect(review).toContainText('Agree first')
+      await expect(heading()).toHaveText(QUESTIONS[0].title)
+      // The first question of the walk has no "Previous question".
+      await expect(previousQuestion(voter)).toBeHidden()
+      await voteQuestion(voter, { question: 0, type: 'single', choices: [0] })
+      // The cast signed question 1 alone, and the walk moved on to question 2, still votable.
+      await expect.poll(() => signBatches, { timeout: 60_000 }).toEqual([1])
+      await expect(walkQuestion(voter, true)).toBeVisible()
+      await expect(heading()).toHaveText(QUESTIONS[1].title)
 
-      // "Change" on question 1 goes back to its ballot; "Continua" returns to the review with the new answer.
-      await review.getByRole('button', { name: /^Change your answer to First question$/ }).click()
-      await expect(voterScreen(voter, 'question')).toBeVisible()
-      await answer(1)
-      await expect(voterScreen(voter, 'review')).toBeVisible({ timeout: 30_000 })
-      await expect(voterScreen(voter, 'review')).toContainText('Disagree first')
+      // "Abstain on this question" sends nothing; after the last question the walk reaches the summary.
+      await abstain(voter)
+      const summary = voterScreen(voter, 'summary')
+      await expect(summary).toBeVisible()
+      expect(signBatches).toEqual([1])
+      expect(await receiptCodes(summary)).toHaveLength(1)
 
-      await submitBallot(voter)
-      // One question per screen: the voted view shows one code at a time.
+      // --- 3. vote question 2 from the summary -------------------------------
+      await summaryVote(voter, 1).click()
+      await expect(walkQuestion(voter, true)).toBeVisible()
+      await expect(heading()).toHaveText(QUESTIONS[1].title)
+      await voteQuestion(voter, { question: 1, type: 'single', choices: [1] })
+      // Nothing is left to vote: the cast lands on the summary, with both receipts.
+      await expect(summary).toBeVisible()
+      await expect.poll(() => signBatches, { timeout: 60_000 }).toEqual([1, 1])
       const castCodes = await votedCodes(voter, 2)
       expect(castCodes).toHaveLength(2)
+      await expect(summaryVote(voter, 0)).toBeHidden()
+      await expect(summaryVote(voter, 1)).toBeHidden()
 
-      // --- 3. identify again: the vote is on chain, and the results are provisional
+      // --- 4. identify again: the summary, the same codes, the provisional results
       // A voter's CSP session does not survive a reload.
       await voter.reload()
-      await authenticateVoterWithOtp(voter, first, 'voted')
+      await authenticateVoterWithOtp(voter, first, 'summary')
       expect(await votedCodes(voter, 2)).toEqual(castCodes)
-      await voterScreen(voter, 'voted')
-        .getByRole('button', { name: /^Show the results$/ })
-        .click()
-      const results = voterScreen(voter, 'results')
-      await expect(results).toBeVisible()
-      await expect(results.getByRole('heading', { level: 1, name: 'Provisional results' })).toBeVisible()
-      await expect(voter.getByTestId('process-vote-count')).toContainText(/^1\b/, { timeout: 120_000 })
-      await results
-        .locator('[data-scope="action-bar"]')
-        .getByRole('button', { name: /^Back$/ })
-        .click()
-      await expect(voterScreen(voter, 'voted')).toBeVisible()
+      // Each question the voter voted shows its result once the tally is public.
+      await expect(summaryResults(voter)).toHaveCount(2, { timeout: 120_000 })
 
-      // --- 4. paused: a second member waits, and moves on by itself on resume
+      // --- 5. paused: a second member lands on the summary, and is offered the vote on resume
       await pauseVote(page, processId)
       await secondVoter.goto(`/processes/${processId}`)
-      await authenticateVoterWithOtp(secondVoter, second, 'paused')
+      // The page's HTML is cached for a minute, so it may still read the vote open: the member identifies once the
+      // page shows the pause, as the landing is decided from what the page knows then.
+      await expect(secondVoter.locator('[data-vote-status="paused"] >> visible=true').first()).toBeVisible({
+        timeout: 120_000,
+      })
+      await authenticateVoterWithOtp(secondVoter, second, 'summary')
+      const secondSummary = voterScreen(secondVoter, 'summary')
+      // The paused notice: the summary's one status region for a voter with no code.
+      await expect(secondSummary.getByRole('status')).toBeVisible()
+      await expect(summaryVote(secondVoter, 0)).toBeHidden()
       await resumeVote(page, processId)
-      await expect(voterScreen(secondVoter, 'welcome')).toBeVisible(AUTO)
+      await expect(summaryVote(secondVoter, 0)).toBeVisible(AUTO)
+      await expect(secondSummary).toBeVisible()
 
-      // --- 5. the end: closed, then the final results -------------------------
+      // --- 6. the end: closed, then the final results -------------------------
       await endVote(page, processId)
       await expect(voterScreen(voter, 'closed')).toBeVisible(AUTO)
       await voterScreen(voter, 'closed')

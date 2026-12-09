@@ -5,7 +5,9 @@ import {
   createAndPublishTwoFactorProcess,
   importMembers,
   openPublicCount,
+  receiptCodes,
   signUpWithOrganization,
+  voterScreen,
 } from './helpers/flows'
 import { expect, prepareContext, test } from './helpers/fixtures'
 import { MailSubjects, waitForEmail } from './helpers/mailhog'
@@ -65,10 +67,14 @@ test.describe('voting on an anonymous census', () => {
 
       await castVote(voter, 0)
 
-      // The receipt is a one-time thing on an anonymous census, and the voted
-      // view says so: this is the only moment the voter can save it. The warning
-      // is the view's one non-empty status region, so the check does not depend on copy.
-      await expect(voter.getByTestId('vote-receipt').getByRole('status').filter({ hasText: /\S/ })).toBeVisible()
+      // The receipt is one-time on an anonymous census: the summary right after the cast is the only
+      // moment to save it. Its warning is the one non-empty status region, so the check needs no copy.
+      const receipt = voter.getByTestId('vote-receipt')
+      await expect(voterScreen(voter, 'summary')).toBeVisible()
+      await expect(receipt.getByRole('status').filter({ hasText: /\S/ })).toBeVisible()
+      expect(new Set(await receiptCodes(receipt)).size).toBe(1)
+      await expect(receipt.getByRole('button', { name: /^Copy the codes$/ })).toBeVisible()
+      await expect(receipt.getByRole('button', { name: /^Download them$/ })).toBeVisible()
 
       // The envelope carried a valid blind signature and the chain accepted it:
       // read the count back in a session that never authenticated.

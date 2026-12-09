@@ -213,11 +213,6 @@ export type ProcessSpec = {
    */
   oneByOne?: boolean
   /**
-   * "How voters answer", "Which questions do voters see?": every question, not only the open ones and the ones the
-   * voter cast. Off by default, as on a new form.
-   */
-  showAllQuestions?: boolean
-  /**
    * "Show the results to voters": the voting page offers the live count and the results. Off by default, as in the
    * wizard, so a spec that reads results turns it on.
    */
@@ -262,18 +257,17 @@ const fillQuestion = async (page: Page, index: number, question: QuestionSpec): 
 }
 
 /**
- * Sets "How voters see the questions" in its dialog: each choice is a segment whose hidden input carries the value, and
- * the segment (a label) is the click target. One per screen with every question open has no third question. Save is
- * the footer's last button.
+ * Sets "How voters see the questions" in its dialog, its two questions: who opens them and how they are shown. Each
+ * choice is a segment whose hidden input carries the value, and the segment (a label) is the click target. Save is the
+ * footer's last button.
  */
 export const chooseVoterLayout = async (
   page: Page,
-  choices: { oneByOne: boolean; startPaused: boolean; showAllQuestions: boolean }
+  choices: { oneByOne: boolean; startPaused: boolean }
 ): Promise<void> => {
   await page.getByTestId('voter-layout-edit').click()
   const dialog = page.getByRole('dialog')
   const values = [choices.oneByOne ? 'oneByOne' : 'together', choices.startPaused ? 'paused' : 'start']
-  if (choices.startPaused || !choices.oneByOne) values.push(choices.showAllQuestions ? 'all' : 'open')
   for (const value of values) {
     // `has` resolves inside each segment, so its locator must not be dialog-scoped.
     const selector = `input[value="${value}"]`
@@ -322,7 +316,6 @@ export const fillProcessWizard = async (page: Page, spec: ProcessSpec): Promise<
   await chooseVoterLayout(page, {
     oneByOne: spec.oneByOne ?? true,
     startPaused: !!spec.startPaused,
-    showAllQuestions: !!spec.showAllQuestions,
   })
 
   for (const [index, question] of spec.questions.entries()) {
@@ -489,12 +482,12 @@ export const waitForHydration = async (locator: Locator, timeout = 60_000): Prom
 
 /**
  * Authenticates a voter against a 2FA census: identify (credentials + contact) → read the emailed OTP → the code
- * screen. Leaves the voter on the welcome screen (or `landing`), ready to vote.
+ * screen. Leaves the voter on `landing`: by default the walk's first question, votable when every question is open.
  */
 export const authenticateVoterWithOtp = async (
   page: Page,
   member: TestMember,
-  landing = 'welcome'
+  landing = 'question'
 ): Promise<string> => {
   const screen = await openIdentifyModal(page)
 
@@ -519,8 +512,8 @@ export const authenticateVoterWithOtp = async (
   // in-flight request.
   await fillPinInput(voterScreen(page, 'code'), otp)
 
-  // Identified: the page moves to the welcome screen once the membership check answers (`landing` names another
-  // screen for the flows that identify to check a vote, which lands on `alreadyVoted`).
+  // Identified: the page lands once the membership check answers (the walk's first votable question, else its summary;
+  // a together vote's open set; `alreadyVoted` for the flows that identify to check a vote).
   await expect(voterScreen(page, landing)).toBeVisible({ timeout: 60_000 })
 
   return otp
@@ -528,7 +521,7 @@ export const authenticateVoterWithOtp = async (
 
 /**
  * Submits the identify screen on an auth-only census of `memberNumber` + `password`: fills both, accepts the terms
- * and submits. The caller asserts the outcome (the welcome screen on success, an error on the identify screen
+ * and submits. The caller asserts the outcome (the walk's first question on success, an error on the identify screen
  * otherwise), and may call it again on the same screen to retry.
  */
 export const submitPasswordLogin = async (screen: Locator, memberNumber: string, password: string): Promise<void> => {
@@ -541,8 +534,8 @@ export const submitPasswordLogin = async (screen: Locator, memberNumber: string,
 }
 
 /**
- * One question's selections on the voting form. `choices` holds ballot values
- * ("0", "1", … as rendered on the inputs), so nothing depends on option labels.
+ * One question's selections on its ballot. `choices` holds ballot values ("0", "1", … as rendered on the inputs), so
+ * nothing depends on option labels.
  */
 export type BallotSelection = {
   /** Question position in the form — matches the wizard's question order. */
@@ -552,41 +545,66 @@ export type BallotSelection = {
   choices: number[]
 }
 
+/** The walk's question on screen, votable or read-only (`data-votable`). */
+export const walkQuestion = (page: Page, votable?: boolean): Locator =>
+  page.locator(
+    `[data-testid="voter-screen"][data-screen="question"]${votable === undefined ? '' : `[data-votable="${votable}"]`}`
+  )
+
 /**
- * Answers the ballot one question per screen, from the welcome screen (or a question already on screen) to review.
+ * Answers the votable question on screen, casting nothing.
  *
  * Single-choice questions render hidden radios carrying the ballot value, so they need `check({ force })` (the
  * visible card intercepts the click). Multiple-choice questions render Chakra checkboxes whose parts carry
- * deterministic ids (`question-<q>-choice-<value>-control`): the visible control is the click target. "Continua"
- * (`voter-continue`) moves to the next question, and after the last one to review.
+ * deterministic ids (`question-<q>-choice-<value>-control`): the visible control is the click target.
  */
-export const fillBallot = async (page: Page, selections: BallotSelection[]): Promise<void> => {
-  const welcome = voterScreen(page, 'welcome')
-  if (await welcome.isVisible()) await welcome.locator('[data-scope="action-bar"] [data-part="primary"] button').click()
-  for (const selection of [...selections].sort((a, b) => a.question - b.question)) {
-    const question = voterScreen(page, 'question')
-    // The fields stay disabled until the SDK reports the voter able to vote, which can land after identification.
-    await expect(question.locator('input:is([type="radio"], [type="checkbox"])').first()).toBeEnabled({
-      timeout: 60_000,
-    })
-    for (const value of selection.choices) {
-      if (selection.type === 'single') {
-        await question.locator(`input[type="radio"][value="${value}"]`).check({ force: true })
-      } else {
-        await question.locator(`[id="question-${selection.question}-choice-${value}-control"]`).click()
-      }
+export const fillBallot = async (page: Page, selection: BallotSelection): Promise<void> => {
+  const question = walkQuestion(page, true)
+  // The fields stay disabled until the SDK reports the voter able to vote, which can land after identification.
+  await expect(question.locator('input:is([type="radio"], [type="checkbox"])').first()).toBeEnabled({
+    timeout: 60_000,
+  })
+  for (const value of selection.choices) {
+    if (selection.type === 'single') {
+      await question.locator(`input[type="radio"][value="${value}"]`).check({ force: true })
+    } else {
+      await question.locator(`[id="question-${selection.question}-choice-${value}-control"]`).click()
     }
-    await page.getByTestId('voter-continue').click()
   }
-  await expect(voterScreen(page, 'review')).toBeVisible({ timeout: 30_000 })
 }
 
 /**
- * Casts the reviewed ballot and waits for the whole batch to be recorded.
- *
- * The review screen is the confirmation: "Emet el vot" (`voter-cast`) casts with no dialog (the button arms a
- * moment after the screen appears; the click waits for it). Waits for the voted view (`vote-receipt`), not for the
- * sending screen to go: it renders only once nothing is left to cast, so this is also the multi-question check.
+ * "Vote" (`voter-cast`) on the walk's question on screen, which casts it alone, then waits for the walk to move on:
+ * to the next question of the walk, or to the summary. The button arms a moment after the screen appears; the click
+ * waits for it. A cast that fails keeps the voter on the question, so the wait times out on it.
+ */
+export const castQuestion = async (page: Page): Promise<void> => {
+  const title = await walkQuestion(page, true).getByRole('heading', { level: 1 }).textContent()
+  await page.getByTestId('voter-cast').click()
+  const another = walkQuestion(page).filter({
+    hasNot: page.getByRole('heading', { level: 1, name: title ?? '', exact: true }),
+  })
+  await expect(voterScreen(page, 'summary').or(another)).toBeVisible({ timeout: 180_000 })
+}
+
+/** Answers the walk's question on screen and casts it alone (`fillBallot`, `castQuestion`). */
+export const voteQuestion = async (page: Page, selection: BallotSelection): Promise<void> => {
+  await fillBallot(page, selection)
+  await castQuestion(page)
+}
+
+/** "Previous question", the action bar's secondary button on a question of the walk or the summary. */
+export const previousQuestion = (page: Page): Locator =>
+  voterScreen(page).locator('[data-scope="action-bar"] [data-part="secondary"] button')
+
+/** "Abstain on this question", the action bar's third button: it sends nothing and moves on along the walk. */
+export const abstain = async (page: Page): Promise<void> => {
+  await walkQuestion(page, true).locator('[data-scope="action-bar"] [data-part="tertiary"] button').click()
+}
+
+/**
+ * Casts the ballot on screen and waits for the receipts (`vote-receipt`): a together vote's set, cast once, or the
+ * walk's last votable question, whose cast lands on the summary.
  */
 export const submitBallot = async (page: Page): Promise<void> => {
   await page.getByTestId('voter-cast').click()
@@ -594,12 +612,12 @@ export const submitBallot = async (page: Page): Promise<void> => {
 }
 
 /**
- * Casts a vote for the choice at `choiceIndex` on the (single) question and
- * waits for the process to record it.
+ * Casts a vote for the choice at `choiceIndex` on the (single) question and waits for the summary that records it.
  */
 export const castVote = async (page: Page, choiceIndex: number): Promise<void> => {
-  await fillBallot(page, [{ question: 0, type: 'single', choices: [choiceIndex] }])
+  await fillBallot(page, { question: 0, type: 'single', choices: [choiceIndex] })
   await submitBallot(page)
+  await expect(voterScreen(page, 'summary')).toBeVisible()
 }
 
 /**
@@ -615,7 +633,8 @@ export const openPublicCount = async (page: Page): Promise<Locator> => {
 
 /**
  * Authenticates a voter on an auth-only census (credentials, no one-time code): fills the member number, accepts the
- * terms and submits. Leaves the voter on `landing` (a question-by-question vote lands on a `room*` screen).
+ * terms and submits. Leaves the voter on `landing` (a vote with nothing open yet lands on the walk's `summary`, a
+ * together vote on `roomAll`).
  */
 export const identifyWithMemberNumber = async (page: Page, member: TestMember, landing: string): Promise<void> => {
   const screen = await openIdentifyModal(page)
@@ -697,20 +716,38 @@ export const resumeVote = async (page: Page, processId: string): Promise<void> =
 }
 
 /**
- * Picks `value` on the open question's ballot (frame 2) and casts it; waits for frame 3. Single choice only: the
- * ballot value is on the hidden radio, like `fillBallot`. "Emet el vot" arms a moment after the screen appears and the
- * click waits for it.
+ * Picks `value` on the walk's votable question on screen and casts it alone; waits for the walk to move on. Single
+ * choice only: the ballot value is on the hidden radio, like `fillBallot`.
  */
 export const castOpenQuestion = async (page: Page, value: number): Promise<void> => {
-  const question = voterScreen(page, 'roomQuestion')
+  const question = walkQuestion(page, true)
   // The fields stay disabled until the SDK reports the voter able to vote, which can land after the screen shows.
   await expect(question.locator('input[type="radio"]').first()).toBeEnabled({ timeout: 60_000 })
   await question.locator(`input[type="radio"][value="${value}"]`).check({ force: true })
-  await page.getByTestId('voter-cast').click()
-  // The voted view once nothing is left to cast, else frame 3.
-  await expect(
-    page.locator('[data-testid="voter-screen"]:is([data-screen="roomVoted"], [data-screen="voted"])')
-  ).toBeVisible({ timeout: 180_000 })
+  await castQuestion(page)
+}
+
+/**
+ * The summary's way to a question that opened: the one button of its block while it is votable ("Vote"). The summary
+ * leaves the voter where they are when a question opens, so a spec that waits for one waits on this.
+ */
+export const summaryVote = (page: Page, index: number): Locator =>
+  voterScreen(page, 'summary').locator(`[data-question-index="${index}"][data-votable="true"] button`)
+
+/** The result cards on the summary, of one question's block or of every block: the regions inside a block. */
+export const summaryResults = (page: Page, index?: number): Locator =>
+  voterScreen(page, 'summary')
+    .locator(index === undefined ? '[data-question-index]' : `[data-question-index="${index}"]`)
+    .getByRole('region')
+
+/** The ballot sizes of the voter's `sign-batch` requests, so a spec can tell what each cast signed. */
+export const trackSignBatches = (page: Page): number[] => {
+  const sizes: number[] = []
+  page.on('request', (request) => {
+    if (!request.url().includes('/sign-batch')) return
+    sizes.push((request.postDataJSON() as { ballots?: unknown[] } | null)?.ballots?.length ?? -1)
+  })
+  return sizes
 }
 
 /** The receipt codes (the vote ids in the Explorer links) shown in `screen`, sorted. */
@@ -722,17 +759,14 @@ export const receiptCodes = async (screen: Locator): Promise<string[]> => {
 }
 
 /**
- * Every receipt code on the voted view, sorted, once it holds `count`. One question per screen shows one code at a
- * time, so "Next question" pages through them; together, every code is on the one screen.
+ * Every receipt code on the summary (or a together vote's voted view), sorted, once it holds `count`: both list every
+ * question with its code.
  */
 export const votedCodes = async (page: Page, count: number): Promise<string[]> => {
   const view = page.getByTestId('vote-receipt')
   await expect(view).toBeVisible({ timeout: 180_000 })
-  const codes = new Set<string>()
-  for (;;) {
-    for (const code of await receiptCodes(view)) codes.add(code)
-    if (codes.size >= count) return [...codes].sort()
-    await page.getByRole('button', { name: 'Next question', exact: true }).click()
-    await expect.poll(async () => (await receiptCodes(view)).some((code) => !codes.has(code))).toBe(true)
-  }
+  await expect
+    .poll(async () => new Set(await receiptCodes(view)).size, { timeout: 60_000 })
+    .toBeGreaterThanOrEqual(count)
+  return [...new Set(await receiptCodes(view))].sort()
 }

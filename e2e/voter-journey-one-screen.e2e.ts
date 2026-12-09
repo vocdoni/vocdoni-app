@@ -13,8 +13,8 @@ import { checkBallotOption, expect, prepareContext, test } from './helpers/fixtu
 
 /**
  * The single-screen voter journey (combination C): a vote whose questions are all on one screen and open at the start.
- * Email 2FA census of two single-choice questions: the welcome, both questions on one screen (`roomSet`), one cast and
- * the voted view, with one code per question.
+ * Email 2FA census of two single-choice questions: identification lands on both questions on one screen (`roomSet`),
+ * one cast and the voted view, with one code per question.
  */
 
 const QUESTIONS: QuestionSpec[] = [
@@ -44,11 +44,9 @@ test.describe('the single-screen voter journey', () => {
     const voter = await voterContext.newPage()
     try {
       await voter.goto(`/processes/${processId}`)
-      await authenticateVoterWithOtp(voter, members[0])
-      await voterScreen(voter, 'welcome').locator('[data-scope="action-bar"] button').first().click()
+      await authenticateVoterWithOtp(voter, members[0], 'roomSet')
 
       const ballot = voterScreen(voter, 'roomSet')
-      await expect(ballot).toBeVisible({ timeout: 30_000 })
       for (const question of QUESTIONS) {
         const group = ballot.getByRole('radiogroup', { name: question.title })
         // The fields stay disabled until the SDK reports the voter able to vote, which can land after identification.
