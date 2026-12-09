@@ -186,7 +186,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
   const roomNow = hydrating || clockTrusted || end === undefined || now.getTime() < end ? now : new Date(end - 1)
   const running =
     status !== null && !ENDED_STATUSES.includes(status) && (end === undefined || end - roomNow.getTime() > ENDS_SOON_MS)
-  const { membership, votedElsewhere, votedIds, ineligibleIds, endedByCheck } = useVoterCheck({
+  const { membership, votedElsewhere, votedIds, ineligibleIds, endedByCheck, checkKnown } = useVoterCheck({
     id,
     authToken,
     connected,
@@ -194,12 +194,13 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     statusKey,
     running,
   })
-  // The end the check read is permanent, but the check's data goes with a lost session: latched per process id, so a
-  // new process starts over.
+  // The check's data goes with a lost session, so the end it read is kept for this process id until the check answers
+  // it votable: an end date the organiser repairs reopens the vote.
   const [endedId, setEndedId] = useState<string | null>(null)
   useEffect(() => {
-    if (endedByCheck && id && endedId !== id) setEndedId(id)
-  }, [endedByCheck, id, endedId])
+    if (endedByCheck && id) setEndedId(id)
+    else if (checkKnown) setEndedId(null)
+  }, [endedByCheck, checkKnown, id])
   const endedLatched = endedByCheck || (!!id && endedId === id)
   // A question is ineligible when the SDK says so on connect, or the check does (`canVote: false`, not `closed`).
   const ineligibleOf = (questionId: string) =>

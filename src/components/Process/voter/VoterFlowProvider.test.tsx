@@ -1,7 +1,8 @@
 import { act, render, waitFor } from '@testing-library/react'
-import { AllProviders } from '~src/test-utils'
+import { AllProviders, createTestQueryClient } from '~src/test-utils'
 import { useVoterFlow, type VoterFlow } from './flow-context'
 import { VoterFlowProvider, VoterServerNow } from './VoterFlowProvider'
+import { voterCheckKey } from './use-voter-check'
 
 // The SDK hooks the provider reads, stubbed: here only what `cast` does with a `vote()` that throws matters.
 const sdk = vi.hoisted(() => ({
@@ -13,6 +14,8 @@ const sdk = vi.hoisted(() => ({
   checkQuestions: undefined as Record<string, unknown>[] | undefined,
   // Null once the voter's session is gone: the check query is then disabled and its data goes with it.
   authToken: 'tok' as string | null,
+  // The process the flow is on: 'p1' unless a test switches to another one.
+  processId: 'p1',
 }))
 vi.mock('@vocdoni/react-components', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@vocdoni/react-components')>()
@@ -45,9 +48,13 @@ vi.mock('@vocdoni/react-components', async (importOriginal) => {
       return { errors: sdk.errors }
     },
   }
+  // Another process, with the same questions, for a test that switches to it.
+  const other = { ...election, id: 'p2' }
   // One value for every render, as the SDK's state is between changes.
   const state = {
-    election,
+    get election() {
+      return sdk.processId === 'p2' ? other : election
+    },
     status: 'ONGOING',
     connected: true,
     get authToken() {
@@ -102,8 +109,10 @@ describe('VoterFlowProvider end by the check', () => {
     { questionId: 'q1', canVote: false, hasVoted: false, hasSigned: false, votableNow: false, reason: 'closed' },
     { questionId: 'q2', canVote: false, hasVoted: false, hasSigned: false, votableNow: false, reason: 'closed' },
   ]
+  // One client for every render: a rerender must keep the cached check, as the app's own provider does.
+  const queryClient = createTestQueryClient()
   const tree = (serverNow: number) => (
-    <AllProviders>
+    <AllProviders queryClient={queryClient}>
       <VoterServerNow.Provider value={serverNow}>
         <VoterFlowProvider brand={{ branded: false, name: 'Ateneu' }}>
           <Probe />
@@ -115,6 +124,8 @@ describe('VoterFlowProvider end by the check', () => {
   afterEach(() => {
     sdk.checkQuestions = undefined
     sdk.authToken = 'tok'
+    sdk.processId = 'p1'
+    queryClient.clear()
   })
 
   it('the check reads the vote over when every question is closed, whatever the device clock says', async () => {
@@ -132,6 +143,35 @@ describe('VoterFlowProvider end by the check', () => {
     // The check's data is gone: no answer, so nothing it reads is left.
     await waitFor(() => expect(probe.current?.facts.membership).toBe('pending'))
     expect(probe.current?.facts.endedBySchedule).toBe(true)
+  })
+
+  it('releases the end when the check answers votable again (a repaired end date)', async () => {
+    sdk.checkQuestions = closed
+    const { rerender } = render(tree(Date.now() + BEHIND_MS))
+    await waitFor(() => expect(probe.current?.facts.endedBySchedule).toBe(true))
+    sdk.checkQuestions = closed.map((question) => ({
+      questionId: question.questionId,
+      canVote: true,
+      hasVoted: false,
+      hasSigned: false,
+      votableNow: true,
+    }))
+    await act(async () => {
+      await queryClient.invalidateQueries({ queryKey: voterCheckKey('p1') })
+    })
+    rerender(tree(Date.now() + BEHIND_MS))
+    await waitFor(() => expect(probe.current?.facts.endedBySchedule).toBe(false))
+  })
+
+  it('does not carry the end into another process', async () => {
+    sdk.checkQuestions = closed
+    const { rerender } = render(tree(Date.now() + BEHIND_MS))
+    await waitFor(() => expect(probe.current?.facts.endedBySchedule).toBe(true))
+    sdk.processId = 'p2'
+    sdk.checkQuestions = undefined
+    rerender(tree(Date.now() + BEHIND_MS))
+    await waitFor(() => expect(probe.current?.facts.membership).toBe('ok'))
+    expect(probe.current?.facts.endedBySchedule).toBe(false)
   })
 })
 

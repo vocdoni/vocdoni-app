@@ -1,14 +1,20 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { VocdoniApiError } from '@vocdoni/api-client'
-import type { ProcessCheckResponse, ProcessQuestionStatus } from '@vocdoni/api-types'
+import type { ProcessCheckResponse, ProcessQuestionStatus, QuestionNotVotableReason } from '@vocdoni/api-types'
 import { useEffect, useRef, useState } from 'react'
 import { checkRetryDelay, jitterFactor } from './live'
 import type { Membership } from './voter-flow'
 
 export const voterCheckKey = (id: string | undefined) => ['voter-check', id] as const
 
+const CLOSED: QuestionNotVotableReason = 'closed'
+const ZERO_WEIGHT: QuestionNotVotableReason = 'zero_weight'
+
 /** The reasons that explain `canVote: false` as "not this voter's question" (saas-backend's /check precedence). */
-const NOT_THEIRS: ReadonlySet<string> = new Set(['not_in_census', 'not_eligible'])
+const NOT_THEIRS: ReadonlySet<QuestionNotVotableReason> = new Set<QuestionNotVotableReason>([
+  'not_in_census',
+  'not_eligible',
+])
 
 /** The check answers `votableNow`, so its `reason` can be read. Absent (an older backend) is unknown, never false. */
 const reportsVotableNow = (questions: readonly ProcessQuestionStatus[]): boolean =>
@@ -94,7 +100,7 @@ export const useVoterCheck = ({ id, authToken, connected, check, statusKey, runn
   // A zero weight is the voter's, on every question: nothing to vote, unless something was already cast.
   const zeroWeight =
     known &&
-    answers.some((question) => question.reason === 'zero_weight') &&
+    answers.some((question) => question.reason === ZERO_WEIGHT) &&
     !answers.some((question) => question.hasVoted || question.hasSigned)
 
   let membership: Membership = 'pending'
@@ -123,13 +129,15 @@ export const useVoterCheck = ({ id, authToken, connected, check, statusKey, runn
             if (question.canVote !== false || question.hasVoted || question.hasSigned) return false
             // An unrecognised future reason keeps the old rule: it is not `closed`, the only reason that is the end.
             if (!known) return true
-            return NOT_THEIRS.has(question.reason ?? '') || (question.reason !== 'closed' && heuristic)
+            return (
+              NOT_THEIRS.has(question.reason as QuestionNotVotableReason) || (question.reason !== CLOSED && heuristic)
+            )
           })
           .map((question) => question.questionId)
       : []
   // canVote: false explained by `closed` is the process past its end by the server's clock; a single ended question
   // alone keeps canVote, so it does not count.
-  const endedByCheck = known && answers.some((question) => question.canVote === false && question.reason === 'closed')
+  const endedByCheck = known && answers.some((question) => question.canVote === false && question.reason === CLOSED)
   // Every question this voter may vote is on chain: a vote cast from another device, or the only questions open to
   // them (audit F9). A question the check leaves them out of counts as no open question.
   const votedElsewhere =
@@ -138,5 +146,5 @@ export const useVoterCheck = ({ id, authToken, connected, check, statusKey, runn
     answers.every((question) => question.hasVoted || ineligibleIds.includes(question.questionId))
   // The questions the check's last answer lists as on chain, re-read after every cast and when a status changes.
   const votedIds = answers.filter((question) => question.hasVoted).map((question) => question.questionId)
-  return { membership, votedElsewhere, votedIds, ineligibleIds, endedByCheck }
+  return { membership, votedElsewhere, votedIds, ineligibleIds, endedByCheck, checkKnown: known }
 }

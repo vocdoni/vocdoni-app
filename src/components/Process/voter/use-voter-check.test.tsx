@@ -253,7 +253,7 @@ describe('useVoterCheck', () => {
   })
 
   describe('when the check reports votableNow', () => {
-    it('reads eligibility from the reason: not_eligible is ineligible, closed is the end, not a voter question', async () => {
+    it('reads the reason: not_eligible makes the question ineligible, closed ends the vote', async () => {
       const check = vi.fn().mockResolvedValue({
         belongsToProcess: true,
         questions: [
