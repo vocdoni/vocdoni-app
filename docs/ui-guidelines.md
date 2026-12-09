@@ -511,7 +511,7 @@ The voter scale (tokens):
 | A field that failed | `shadow.invalid` (a 2px inner ring in `status.error.fg`) | |
 
 Text roles, in the voter's tracking (`letterSpacings.voter`) on the running line height unless they name their own:
-`ballot-title` (a question's title, 32px semibold), `ballot-kicker` (14px medium), `ballot-lead` (the welcome line,
+`ballot-title` (a question's title, 32px semibold), `ballot-kicker` (14px medium), `ballot-lead` (identify's lead,
 18px), `ballot-body` (16px: help, field values, agenda rows, the shell's root), `ballot-hint` (15px: hints, notices,
 receipt rows), `ballot-label` (a field's label, 15px medium), `ballot-button` (17px, the button recipe sets the
 weight), `ballot-rail-title` (the vote's title, 15px, 17px from `lg`, semibold), `ballot-rail-meta` (13px, 14px from

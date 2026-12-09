@@ -119,11 +119,11 @@ there, here's a list of variables you can use:
 - `DISABLE_ANONYMOUS_VOTING` set it to `true` to hide the anonymous voting option from the process
   creation wizard. Unset or any other value leaves the option available. Read at runtime.
 - `QUESTION_BY_QUESTION` set it to `false` (or `0`) to hide the voter layout card from the process wizard. Unset or
-  any other value offers it, edited in a dialog with a preview: how voters see the questions (one per screen, or all on
-  one screen, the default), when they open (at the start, the default, or paused until the organiser opens them) and
-  which ones voters see (only the open ones and the ones they voted, the default, or every question). It
-  only hides the card: a draft that already made a choice shows it read-only and keeps it, and published votes keep
-  their layout either way. Read at runtime.
+  any other value offers it, edited in a dialog with a preview: how voters see the questions (one per screen, which
+  voters walk question by question to a summary and cast one at a time, or all on one screen, the default) and when
+  they open (at the start, the default, or paused until the organiser opens them). Voters see every question either
+  way. It only hides the card: a draft that already made a choice shows it read-only and keeps it, and published votes
+  keep their layout either way. Read at runtime.
 - `CERT_GATEWAY_URL` the base https origin of the certificate gateway, port included (for example
   `https://cert.vocdoni.io:15140`). When unset, the "digital certificate" voter sign-in option is hidden.
   Each sign-in attempt goes to a fresh random subdomain of it, on the same port (for example
