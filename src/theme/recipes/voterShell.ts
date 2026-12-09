@@ -187,7 +187,7 @@ export const VoterShell = defineSlotRecipe({
     // measure, anchored left.
     column: {
       full: {},
-      lead: { main: { pe: { lg: '[calc({sizes.ballot.column} - {sizes.lead})]' } } },
+      lead: { main: { pe: { lg: 'ballot.lead' } } },
     },
   },
   defaultVariants: { column: 'lead' },

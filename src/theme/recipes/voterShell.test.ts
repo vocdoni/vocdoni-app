@@ -61,7 +61,7 @@ describe('voter shell recipe', () => {
 
   it('keeps a lead column at the 560px measure from lg, anchored left, and a full one at 600px', () => {
     expect(at(layer(shell({ column: 'lead' }).main), '64rem')).toMatchObject({
-      paddingInlineEnd: 'calc(var(--chakra-sizes-ballot-column) - var(--chakra-sizes-lead))',
+      paddingInlineEnd: 'var(--chakra-spacing-ballot-lead)',
     })
     expect(at(layer(shell({ column: 'full' }).main), '64rem')).not.toHaveProperty('paddingInlineEnd')
   })

@@ -185,6 +185,9 @@ const spacing = defineTokens.spacing({
     agenda: { value: '{spacing.ballot.options}' },
     // Above the light rule that sets a choice apart under a ballot's answers (V4VoterWideLive 2): the options' 22px.
     aside: { value: '{spacing.ballot.options}' },
+    // What keeps a `lead` column's text at the 560px measure inside the 600px column (sizes `ballot.column` less
+    // `lead`). A token, not a calc of the two sizes, so the stress theme moves it.
+    lead: { value: '40px' },
   },
 })
 
