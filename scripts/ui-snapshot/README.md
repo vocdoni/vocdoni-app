@@ -231,8 +231,19 @@ The `voter-*` routes render every screen of the voter page (spec AC3) with the b
 types into a field, `['wait', selector]` waits for a visible match and clicks nothing, `['mock', pathname, body]` answers a mock path with that JSON from then on (in this page only) and
 `['refocus']` fires the page's focus event, so react-query refetches what is stale. The auth-only censuses accept the
 member number `A-1001`; any other number is a failed match. The main vote (`voter-live`) has a fictional description
-and the secret one (`voter-secret`) an inline header image, so identify and welcome show both. Run them at the boards'
-three widths, in Catalan to compare:
+and the secret one (`voter-secret`) an inline header image, so identify shows both. Each route's own capture is its
+first screen: on a live vote, identify with the agenda. Identifying lands on the walk's first question left to vote;
+"Vote" casts that question alone, and "Abstain on this question" and "Next" move on without casting.
+
+| route            | states                                                                                                                                                                                                                                                                                         |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `voter-live`     | `question-single`, `question-multiple`, `question-ranked`: the three questions, the first answered; `voted-first`: question 1 cast, on question 2; `read-only-voted`: back on question 1; `summary-some-voted`: one voted, two abstained; `summary-voted`: all three cast; `paused-mid-ballot` |
+| `voter-sending`  | `sending`: question 1 cast, the relay never settles                                                                                                                                                                                                                                            |
+| `voter-locked`   | `locked`: question 1 cast, a relay that refuses the vote                                                                                                                                                                                                                                       |
+| `voter-secret`   | `question`; `cast-failed`: no published keys, so the SDK refuses the cast                                                                                                                                                                                                                      |
+| `voter-weighted` | `question-weighted`: question 1 answered, with the weight                                                                                                                                                                                                                                      |
+
+Run them at the boards' three widths, in Catalan to compare:
 
 ```bash
 UI_SNAPSHOT_PORT=3009 pnpm ui:snapshot -- --label voter --viewports 1440,768,390 --modes light --lang ca \
@@ -244,36 +255,36 @@ UI_SNAPSHOT_PORT=3009 pnpm ui:snapshot -- --label voter --viewports 1440,768,390
 process read (`['mock', …]`) and refocuses the page.
 
 Question by question (boards V4VoterWideLive / M4VoterLive and the QbQ cases of V4VoterWideMore): every vote below uses
-the boards' questions on the voter census (member `A-1001`), so each route is identify, then the frame the open question
-decides.
+the boards' questions on the voter census (member `A-1001`), so each route is identify, then the walk from the question
+the voter lands on (the summary when none is left to vote).
 
-| route                      | vote                   | states                                                                                                                 | board frame       |
-| -------------------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------------- |
-| `voter-qbq-ready`          | `V_QBQ_READY`          | `not-started`: nothing opened yet                                                                                      | not started       |
-| `voter-qbq-live`           | `V_QBQ_LIVE`           | `identify-mismatch`, `question`, `question-chosen`, `room-open`, `skipped`, `voted`, `missed`, `paused-mid-ballot`     | 1 to 3c, M2       |
-| `voter-qbq-between`        | `V_QBQ_BETWEEN`        | `none-open`: three closed, none open                                                                                   | between questions |
-| `voter-qbq-many`           | `V_QBQ_MANY`           | `question` (1440), `room-open`, `unfolded` (1440): twenty questions, the rail folded then shown                        | 1b                |
-| `voter-qbq-weighted`       | `V_QBQ_WEIGHTED`       | `question-weighted`: a weighted census                                                                                 | weighted          |
-| `voter-qbq-paused`         | `V_QBQ_HELD`           | `paused`: paused as a whole on a question the member voted                                                             | M1                |
-| `voter-qbq-ended`          | `V_QBQ_ENDED`          | `already-voted`: through "Comprova el teu vot"                                                                         | closed            |
-| `voter-qbq-upcoming`       | `V_QBQ_UPCOMING`       | every question paused before the start date                                                                            | not started       |
-| `voter-qbq-anon-signed`    | `V_QBQ_ANON_SIGNED`    | `authorised`: anonymous census, signed from another device                                                             | anonymous         |
-| `voter-qbq-results`        | `V_QBQ_RESULTS`        | `closed-voted`: question 3 closed with its public result, and the member voted it                                      | 3e                |
-| `voter-qbq-results-missed` | `V_QBQ_RESULTS_MISSED` | `missed-result`: the same, and the member did not vote question 3                                                      | 3d                |
-| `voter-qbq-together`       | `V_QBQ_TOGETHER`       | `set`: questions 2 and 3 open on one screen, unanswered; `answered`: both answered, cast armed (`roomAll`, `together`) | together          |
-| `voter-qbq-all`            | `V_QBQ_ALL`            | `all`: every question on one screen, the voted one tagged, the closed and paused ones muted (`voterQuestions: 'all'`)  | D6                |
-| `voter-qbq-done`           | `V_QBQ_DONE`           | `voted`: nothing left to cast, the voted view one question per screen                                                  | D2                |
-| `voter-qbq-done-together`  | `V_QBQ_DONE_TOGETHER`  | `voted`: the same, every question on one screen (`together`)                                                           | D2                |
+| route                      | vote                   | states                                                                                                                                                                                                  | board frame       |
+| -------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| `voter-qbq-ready`          | `V_QBQ_READY`          | `not-started`: nothing opened yet                                                                                                                                                                       | not started       |
+| `voter-qbq-live`           | `V_QBQ_LIVE`           | `identify-mismatch`, `question` (question 3), `question-chosen`, `read-only-closed` (question 2), `not-opened` (question 4), `summary-some-voted`, `voted` (the summary), `missed`, `paused-mid-ballot` | 1 to 3c, M2       |
+| `voter-qbq-between`        | `V_QBQ_BETWEEN`        | `none-open`: three closed, none open                                                                                                                                                                    | between questions |
+| `voter-qbq-many`           | `V_QBQ_MANY`           | `question` (1440), `unfolded` (1440): twenty questions, the agenda folded then shown; `summary`: the walk to its end                                                                                    | 1b                |
+| `voter-qbq-weighted`       | `V_QBQ_WEIGHTED`       | `question-weighted`: a weighted census                                                                                                                                                                  | weighted          |
+| `voter-qbq-paused`         | `V_QBQ_HELD`           | `paused`: paused as a whole on a question the member voted                                                                                                                                              | M1                |
+| `voter-qbq-ended`          | `V_QBQ_ENDED`          | `already-voted`: through "Comprova el teu vot"                                                                                                                                                          | closed            |
+| `voter-qbq-upcoming`       | `V_QBQ_UPCOMING`       | every question paused before the start date                                                                                                                                                             | not started       |
+| `voter-qbq-anon-signed`    | `V_QBQ_ANON_SIGNED`    | `authorised`: anonymous census, signed from another device                                                                                                                                              | anonymous         |
+| `voter-qbq-results`        | `V_QBQ_RESULTS`        | `summary`: every question voted or closed, with the results; `closed-voted`: question 3 closed with its public result, and the member voted it                                                          | 3e                |
+| `voter-qbq-results-missed` | `V_QBQ_RESULTS_MISSED` | `missed-result`: the same, and the member did not vote question 3                                                                                                                                       | 3d                |
+| `voter-qbq-together`       | `V_QBQ_TOGETHER`       | `set`: every question on one screen, questions 2 and 3 open and unanswered; `answered`: both answered, cast armed (`roomAll`, `together`)                                                               | together          |
+| `voter-qbq-all`            | `V_QBQ_ALL`            | `all`: the same with one question voted: the voted one tagged, the closed and paused ones muted                                                                                                         | D6                |
+| `voter-qbq-done`           | `V_QBQ_DONE`           | `summary-all-voted`: nothing left to vote, the summary with every question voted                                                                                                                        | D2                |
+| `voter-qbq-done-together`  | `V_QBQ_DONE_TOGETHER`  | `voted`: nothing left to cast, the voted view of a together vote                                                                                                                                        | D2                |
 
 ```bash
 UI_SNAPSHOT_PORT=3009 pnpm ui:snapshot -- --label qbq --viewports 1440,768,390 --modes light,dark --lang ca \
   --routes voter-qbq-ready,voter-qbq-live,voter-qbq-between,voter-qbq-many,voter-qbq-weighted,voter-qbq-paused,voter-qbq-ended,voter-qbq-upcoming,voter-qbq-anon-signed,voter-qbq-results,voter-qbq-results-missed,voter-qbq-together,voter-qbq-all,voter-qbq-done,voter-qbq-done-together
 ```
 
-`voted` casts through the SDK: it needs SDK #118 installed (vocdoni-integrator-sdk#118); on 4.1.0 the capture shows the
-refusal on frame 2. `missed` and `paused-mid-ballot` serve the process read again (question 3 closed, or the whole vote
+The captures that cast (`voted`, `voted-first`, `summary-voted`, `sending`, `voter-anon-cast`) cast one question at a
+time: they need the SDK release with vocdoni-integrator-sdk#154 (the `only` option). `missed` and `paused-mid-ballot` serve the process read again (question 3 closed, or the whole vote
 paused), refocus the page (hidden, then visible, so react-query sees a change) and wait for the screen they lead to
-(`['wait', selector]`, a step that clicks nothing), so the room follows it with no reload. `question-chosen` and
+(`['wait', selector]`, a step that clicks nothing), so the question turns read-only in place with no reload. `question-chosen` and
 `question-weighted` wait for the primary to arm (800 ms). A question-by-question vote that has not started has every
 question paused, as the backend reports it: the page says "not started", not "open until".
 
@@ -288,11 +299,11 @@ The anonymous-census routes (boards V4VoterWideMore 12 to 14b) use censuses with
 answers as the backend does: `/check` never says `hasVoted`, `/sign-info` lists consumed questions with no address or
 nullifier, and `/blind-point`, `/blind-sign` and `/votes/verify` stand in for the blind CSP and the chain.
 
-| route               | vote            | states                                                                                                                   |
-| ------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `voter-anon-cast`   | `V_ANON`        | `voted` (12): the cast through the blind CSP, the voted view with its keep-the-codes warning, copy, download             |
-| `voter-anon-signed` | `V_ANON_SIGNED` | `authorised` (13): identified, signed from another device, no codes; `verify` (14): its link opened                      |
-| `voter-anon-ended`  | `V_ANON_ENDED`  | the closed screen; `verify` (14) from it; `verify-short-code` (14b): `a3f1…9c2e` typed and submitted, so the error shows |
+| route               | vote            | states                                                                                                                                          |
+| ------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `voter-anon-cast`   | `V_ANON`        | `summary` (12): the three questions cast through the blind CSP, the summary with every code in full, its keep-the-codes warning, copy, download |
+| `voter-anon-signed` | `V_ANON_SIGNED` | `authorised` (13): identified, signed from another device, no codes; `verify` (14): its link opened                                             |
+| `voter-anon-ended`  | `V_ANON_ENDED`  | the closed screen; `verify` (14) from it; `verify-short-code` (14b): `a3f1…9c2e` typed and submitted, so the error shows                        |
 
 ```bash
 pnpm ui:snapshot -- --label anon --lang ca --viewports 1440 --modes light \
