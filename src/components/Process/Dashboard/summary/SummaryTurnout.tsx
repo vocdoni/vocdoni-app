@@ -120,7 +120,7 @@ export const SummaryTurnout = ({ model, identified }: SummaryTurnoutProps) => {
             <Text textStyle={line} color='fg.muted'>
               <Trans
                 i18nKey='votes.summary.turnout.abstention_identified'
-                defaults='<b>Abstention among those identified: {{abstained}}</b>, {{percent}}%. They identified and did not vote.'
+                defaults='<b>Abstention among those identified: {{abstained}}</b>, {{percent}}%.'
                 values={{ abstained: quantity(idle), percent: idlePercent }}
                 components={{ b }}
               />
