@@ -8,6 +8,11 @@ export type ActionBarProps = {
   primary?: ReactNode
   /** The way back or out ("Enrere", "Surt"), an `outline` Button at size `ballot`: it keeps its width. */
   secondary?: ReactNode
+  /**
+   * A third action after the main one, an `outline` Button at size `ballot`. With it, below `md` the main action takes
+   * the bar's width and the other two share the row under it, their labels wrapping; the note takes a row of its own.
+   */
+  tertiary?: ReactNode
   /** A quiet line: above the buttons below `md`, after them from `md` ("Un cop emès no es pot canviar."). */
   note?: ReactNode
   /** The "made with Vocdoni" line (`VoterCredit`): shown under the buttons below `md`, where the bar covers the foot. */
@@ -19,18 +24,25 @@ export type ActionBarProps = {
 /**
  * The voter page's buttons (boards V4Voter*, M4Voter*; recipe `questionDock` variant `ballot`): a bar fixed to the
  * bottom of a phone, padded for the home indicator, and a row in the flow from `md`. Inside VoterShell, the column keeps
- * clear of it and the shell's foot hides its credit below `md`.
+ * clear of it (by its `data-layout`) and the shell's foot hides its credit below `md`.
  */
 export const ActionBar = ({
   label,
   primary,
   secondary,
+  tertiary,
   note,
   credit,
   noteDescribesPrimary = false,
 }: ActionBarProps) => {
-  const styles = useSlotRecipe({ key: 'questionDock' })({ variant: 'ballot' })
+  const layout = tertiary ? 'stacked' : 'row'
+  const styles = useSlotRecipe({ key: 'questionDock' })({ variant: 'ballot', layout })
   const noteId = useId()
+  // The stacked bar's lower two buttons share a phone's row: a long label wraps rather than overflowing its half.
+  const wrapping = (button: ReactNode) =>
+    layout === 'stacked' && isValidElement<{ multiline?: boolean }>(button)
+      ? cloneElement(button, { multiline: true })
+      : button
   // A note that explains the action is read with it, whatever the order on screen: the note follows the buttons in the
   // DOM.
   const described =
@@ -40,12 +52,28 @@ export const ActionBar = ({
         })
       : primary
   return (
-    <Box as='section' aria-label={label} css={styles.root} data-scope='action-bar' data-part='root'>
+    <Box
+      as='section'
+      aria-label={label}
+      css={styles.root}
+      data-scope='action-bar'
+      data-part='root'
+      data-layout={layout}
+    >
       <Box css={styles.actions}>
-        {secondary && <Box css={styles.secondary}>{secondary}</Box>}
+        {secondary && (
+          <Box css={styles.secondary} data-part='secondary'>
+            {wrapping(secondary)}
+          </Box>
+        )}
         {described && (
           <Box css={styles.primary} data-part='primary'>
             {described}
+          </Box>
+        )}
+        {tertiary && (
+          <Box css={styles.tertiary} data-part='tertiary'>
+            {wrapping(tertiary)}
           </Box>
         )}
       </Box>

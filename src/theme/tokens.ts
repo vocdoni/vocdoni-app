@@ -179,7 +179,12 @@ const spacing = defineTokens.spacing({
   // for the action bar (ui/ActionBar), and above a question's options below `lg`.
   ballot: {
     gutter: { value: '72px' },
-    dock: { value: '150px' },
+    dock: {
+      DEFAULT: { value: '150px' },
+      // The bar of three buttons and its note at its tallest: a 320px screen, the longest locale's weighted-vote note
+      // and three-line labels.
+      stacked: { value: '331px' },
+    },
     options: { value: '22px' },
     // Above the agenda list on the welcome screen: the same 22px.
     agenda: { value: '{spacing.ballot.options}' },

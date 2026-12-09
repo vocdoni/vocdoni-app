@@ -649,6 +649,7 @@ describe('voter tokens', () => {
     expect(value('spacing.step')).toBe('9px')
     expect(value('spacing.ballot.gutter')).toBe('72px')
     expect(value('spacing.ballot.dock')).toBe('150px')
+    expect(value('spacing.ballot.dock.stacked')).toBe('331px')
     expect(value('spacing.ballot.options')).toBe('22px')
     expect(value('spacing.ballot.agenda')).toBe('var(--chakra-spacing-ballot-options)')
     expect(value('spacing.mark')).toBe('1px')

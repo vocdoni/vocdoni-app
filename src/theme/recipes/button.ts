@@ -542,9 +542,10 @@ export const Button = defineRecipe({
         fontSize: { base: '[inherit]', md: '[inherit]', lg: '[inherit]' },
       },
     },
-    // The voter scale: a wrapping label keeps the 52px height, the secondary is 550, and the unavailable look stays
-    // sunken at every width with a 16px label in 550.
-    { multiline: true, size: 'ballot', css: { minH: 'control.ballot' } },
+    // The voter scale: a wrapping label keeps the 52px height and centres its lines, and a word longer than the
+    // button breaks (`anywhere`, unlike `break-word`, also lets the button shrink below it). The secondary is 550, and
+    // the unavailable look stays sunken at every width with a 16px label in 550.
+    { multiline: true, size: 'ballot', css: { minH: 'control.ballot', textAlign: 'center', overflowWrap: 'anywhere' } },
     { variant: 'outline', size: 'ballot', css: { fontWeight: 'medium-plus' } },
     {
       variant: 'off',
