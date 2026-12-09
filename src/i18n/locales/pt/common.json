@@ -2478,6 +2478,33 @@
     "error": {
       "other": "Algo correu mal. Recarrega a página e tenta novamente."
     },
+    "extend": {
+      "choose_another": "Escolher outra data",
+      "current": "A votação fecha {{date}}.",
+      "done": "A data de fim foi prolongada",
+      "end_time": "Nova hora de fim",
+      "error": {
+        "changed": "A votação mudou enquanto a editavas. Verifica o fim e tenta novamente.",
+        "closing": "A votação está próxima demais do fim para ser prolongada em segurança.",
+        "ended": "A votação já terminou, por isso o fim não pode mudar.",
+        "failed": "Não foi possível alterar a data de fim. Tenta novamente.",
+        "partial_one": "Não foi possível prolongar a pergunta {{numbers}}. Tenta novamente para a concluir.",
+        "partial_many": "Não foi possível prolongar as perguntas {{numbers}}. Tenta novamente para as concluir.",
+        "partial_other": "Não foi possível prolongar as perguntas {{numbers}}. Tenta novamente para as concluir.",
+        "refused": "Não foi possível alterar a data de fim. Escolhe outra e tenta novamente.",
+        "too_long": "A votação pode durar, no máximo, {{days}} dias desde o início.",
+        "too_soon": "O novo fim tem de ser pelo menos {{minutes}} minutos depois do atual.",
+        "unavailable": "Esta votação já não pode alterar a data de fim.",
+        "unfinished": "Uma alteração anterior não terminou. Tenta novamente para a concluir."
+      },
+      "new_end": "Nova data e hora de fim",
+      "pending": "Demora cerca de um minuto por pergunta.",
+      "range": "Entre {{min}} e {{max}}",
+      "retry": "Tentar novamente",
+      "submit": "Guardar a nova data de fim",
+      "subtitle": "As perguntas abertas mantêm-se abertas até ao novo fim. O novo fim só pode ser posterior ao atual.",
+      "title": "Prolongar a data de fim"
+    },
     "header": {
       "line": {
         "by_question_canceled": "A {{day}}, às {{time}}. Os votos foram descartados.",
@@ -2631,6 +2658,7 @@
       "duplicate_vote": "Duplicar a votação",
       "end_now": "Terminar agora",
       "end_vote": "Terminar a votação",
+      "extend_end": "Prolongar a data de fim",
       "more": "Mais",
       "more_actions": "Mais ações",
       "pause": "Pausar",

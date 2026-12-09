@@ -16,6 +16,7 @@ const client = {
   jobs: { waitFor: vi.fn() },
 }
 let canManage = true
+let isAdmin = true
 
 vi.mock('@vocdoni/react-components', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@vocdoni/react-components')>()
@@ -27,7 +28,7 @@ vi.mock('~src/providers/ApiClientProvider', async (importOriginal) => ({
   useApiClient: () => ({ client }),
 }))
 vi.mock('~components/Auth/useAuth', () => ({ useAuth: () => ({ currentAddress: '0xorg' }) }))
-vi.mock('~queries/votes', () => ({ useCanManageVotes: () => canManage }))
+vi.mock('~queries/votes', () => ({ useVotePermissions: () => ({ canManage, isAdmin }) }))
 
 const question = (id: string, status: VotingProcessQuestion['status'], voteCount?: number) =>
   ({ id, status, results: voteCount === undefined ? undefined : { voteCount } }) as VotingProcessQuestion
@@ -140,10 +141,26 @@ const button = (key: string) => screen.queryByRole('button', { name: new RegExp(
 const armedDialog = () =>
   waitFor(() => expect(screen.getByRole('dialog')).toContainElement(document.activeElement as HTMLElement))
 
+/** Whether the user administers the vote and may extend its end, as the extend menu item reads them. */
+const ExtendProbe = () => {
+  const { isAdmin, canExtend } = useActions()
+  return <output data-testid='extend'>{`${isAdmin}:${canExtend}`}</output>
+}
+
+const showExtend = (process: VotingProcessResponse) => {
+  mockElection(process, 'ONGOING', null)
+  return renderWithProviders(
+    <ActionsProvider>
+      <ExtendProbe />
+    </ActionsProvider>
+  )
+}
+
 beforeEach(() => {
   vi.clearAllMocks()
   localStorage.clear()
   canManage = true
+  isAdmin = true
   client.elections.bulkSetQuestionStatus.mockResolvedValue({ jobId: 'job-1' })
   client.jobs.waitFor.mockResolvedValue({})
   client.elections.get.mockResolvedValue(election())
@@ -424,5 +441,45 @@ describe('whole-vote pause through the real provider', () => {
       questions: [{ id: 'q1' }, { id: 'q2' }],
     })
     expect(localStorage.getItem('votes.pause.held.p1')).toBeNull()
+  })
+})
+
+describe('extending the end date', () => {
+  // An all-at-once vote with one open question on chain, started a day ago and due in a day: live, and extendable.
+  const DAY = 24 * 60 * 60_000
+  const open = (overrides: Partial<VotingProcessResponse> = {}) =>
+    election({
+      initialStatus: undefined,
+      startDate: new Date(Date.now() - DAY).toISOString(),
+      endDate: new Date(Date.now() + DAY).toISOString(),
+      questions: [{ id: 'q1', status: 'ONGOING', upstreamId: 'chain-1' } as VotingProcessQuestion],
+      ...overrides,
+    } as never)
+
+  it('lets an admin extend a live vote of the organisation', () => {
+    showExtend(open())
+
+    expect(screen.getByTestId('extend')).toHaveTextContent('true:true')
+  })
+
+  it('keeps a manager from extending it', () => {
+    isAdmin = false
+    showExtend(open())
+
+    expect(screen.getByTestId('extend')).toHaveTextContent('false:false')
+  })
+
+  it('refuses a vote that has closed', () => {
+    showExtend(
+      open({ questions: [{ id: 'q1', status: 'ENDED', upstreamId: 'chain-1' } as VotingProcessQuestion] } as never)
+    )
+
+    expect(screen.getByTestId('extend')).toHaveTextContent('true:false')
+  })
+
+  it('refuses inside the closing window, though the admin still sees the item', () => {
+    showExtend(open({ endDate: new Date(Date.now() + 4 * 60_000).toISOString() }))
+
+    expect(screen.getByTestId('extend')).toHaveTextContent('true:false')
   })
 })

@@ -2392,6 +2392,32 @@
     "error": {
       "other": "Something went wrong. Reload the page and try again."
     },
+    "extend": {
+      "choose_another": "Choose another date",
+      "current": "The vote now ends {{date}}.",
+      "done": "The end date was extended",
+      "end_time": "New end time",
+      "error": {
+        "changed": "The vote changed while you were editing it. Check its end and try again.",
+        "closing": "The vote is too close to its end to be extended safely.",
+        "ended": "The vote has already ended, so its end cannot change.",
+        "failed": "The end date could not be changed. Try again.",
+        "partial_one": "Question {{numbers}} could not be extended. Try again to finish it.",
+        "partial_other": "Questions {{numbers}} could not be extended. Try again to finish them.",
+        "refused": "The end date could not be changed. Choose another end and try again.",
+        "too_long": "The vote can run for {{days}} days from its start at most.",
+        "too_soon": "The new end must be at least {{minutes}} minutes after the current one.",
+        "unavailable": "This vote can no longer change its end date.",
+        "unfinished": "An earlier change did not finish. Try again to finish it."
+      },
+      "new_end": "New end date and time",
+      "pending": "This takes about a minute per question.",
+      "range": "Between {{min}} and {{max}}",
+      "retry": "Try again",
+      "submit": "Save the new end date",
+      "subtitle": "Open questions stay open until the new end. The new end can only be later than the current one.",
+      "title": "Extend the end date"
+    },
     "header": {
       "line": {
         "by_question_canceled": "On {{day}} at {{time}}. The votes were discarded.",
@@ -2535,6 +2561,7 @@
       "duplicate_vote": "Duplicate the vote",
       "end_now": "End now",
       "end_vote": "End the vote",
+      "extend_end": "Extend the end date",
       "more": "More",
       "more_actions": "More actions",
       "pause": "Pause",

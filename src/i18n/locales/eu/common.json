@@ -2392,6 +2392,32 @@
     "error": {
       "other": "Zerbait gaizki joan da. Kargatu berriro orria eta saiatu berriro."
     },
+    "extend": {
+      "choose_another": "Aukeratu beste data bat",
+      "current": "Bozketa {{date}} amaituko da.",
+      "done": "Amaiera-data luzatu da",
+      "end_time": "Amaiera-ordu berria",
+      "error": {
+        "changed": "Bozketa aldatu egin da editatzen ari zinen bitartean. Egiaztatu amaiera eta saiatu berriro.",
+        "closing": "Bozketa amaieratik oso gertu dago segurtasunez luzatzeko.",
+        "ended": "Bozketa jada amaitu da, eta haren amaiera ezin da aldatu.",
+        "failed": "Amaiera-data ezin izan da aldatu. Saiatu berriro.",
+        "partial_one": "{{numbers}} galdera ezin izan da luzatu. Saiatu berriro amaitzeko.",
+        "partial_other": "{{numbers}} galderak ezin izan dira luzatu. Saiatu berriro amaitzeko.",
+        "refused": "Amaiera-data ezin izan da aldatu. Aukeratu beste amaiera bat eta saiatu berriro.",
+        "too_long": "Bozketak {{days}} egun izan ditzake gehienez, hasieratik zenbatuta.",
+        "too_soon": "Amaiera berria gutxienez {{minutes}} minutu beranduago izan behar da, oraingoaren aldean.",
+        "unavailable": "Bozketa honek ezin du bere amaiera-data aldatu jada.",
+        "unfinished": "Aurreko aldaketa ez da amaitu. Saiatu berriro amaitzeko."
+      },
+      "new_end": "Amaiera-data eta -ordu berriak",
+      "pending": "Minutu bat inguru behar du galdera bakoitzeko.",
+      "range": "{{min}} eta {{max}} artean",
+      "retry": "Saiatu berriro",
+      "submit": "Gorde amaiera-data berria",
+      "subtitle": "Irekita dauden galderak irekita jarraituko dute amaiera berria iritsi arte. Amaiera berria oraingoa baino beranduagoa baino ezin da izan.",
+      "title": "Luzatu amaiera-data"
+    },
     "header": {
       "line": {
         "by_question_canceled": "{{day}}, {{time}}. Botoak baztertu dira.",
@@ -2535,6 +2561,7 @@
       "duplicate_vote": "Bikoiztu bozketa",
       "end_now": "Amaitu orain",
       "end_vote": "Amaitu bozketa",
+      "extend_end": "Luzatu amaiera-data",
       "more": "Gehiago",
       "more_actions": "Ekintza gehiago",
       "pause": "Pausatu",

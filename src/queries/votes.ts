@@ -135,15 +135,15 @@ export const useDeleteDraft = () => {
 }
 
 /**
- * Whether the current user may change a vote of the selected organization: admins and managers (the roles with
- * `processWritePermission`). Other roles see states without buttons. False until the profile loads.
- * Call it once per screen (the actions provider and the list page), never per button or row: every `useProfile`
- * instance runs its own connection-retry effect.
+ * Managers and admins may change the votes of the selected organization, and only admins extend their end dates. All
+ * false until the profile loads. Call it once per screen, never per button or row: every `useProfile` runs its own retry.
  */
-export const useCanManageVotes = () => {
+export const useVotePermissions = () => {
   const { currentAddress } = useAuth()
   const { data: profile } = useProfile()
   const membership = profile?.organizations.find((org) => sameAddress(org.organization.address, currentAddress))
   const role = membership?.role.toLowerCase()
-  return role === 'admin' || role === 'manager'
+  return { canManage: role === 'admin' || role === 'manager', isAdmin: role === 'admin' }
 }
+
+export const useCanManageVotes = () => useVotePermissions().canManage
