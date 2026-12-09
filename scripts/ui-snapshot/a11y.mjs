@@ -10,7 +10,7 @@ import { captureNames, DEFAULT_MODES, DEFAULT_VIEWPORTS } from './routes.mjs'
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(HERE, '../..')
 
-const A11Y_BASELINE = path.join(HERE, 'a11y-baseline.json')
+export const A11Y_BASELINE = path.join(HERE, 'a11y-baseline.json')
 export const A11Y_UPDATE_FLAG = '--update-a11y-baseline'
 export const A11Y_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 

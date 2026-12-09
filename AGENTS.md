@@ -126,11 +126,9 @@ The full rules are in `DESIGN.md` and `docs/ui-guidelines.md`; `src/theme/style-
 
 - Vitest and Testing Library (`jsdom`). Prefer behaviour over implementation details; keep tests next to the code; run
   targeted tests while iterating.
-- `e2e/` is a Playwright suite against a disposable full backend (`integration/`), deliberately outside `pnpm test`. It
-  covers what only this app owns (OTP signup, the CSP and email 2FA voter journey, the pay-per-process checkout in
-  Stripe mode); the generic voting lifecycle is covered upstream in integrator-sdk. Read `e2e/README.md` before touching
-  it. Prefer structural selectors over translated copy; add a `data-testid` only when there is no other handle, with a
-  comment saying why.
+- `e2e/` is a Playwright suite against a disposable full backend (`integration/`), outside `pnpm test`. It keeps only
+  what this app owns; before adding a spec, check the repos that own the rest ([Ownership](e2e/README.md#ownership)).
+  Read `e2e/README.md` first; prefer structural selectors, and a `data-testid` only with a comment saying why.
 
 ## Branching and CI
 

@@ -11,6 +11,7 @@ import { certAuthStorageKey } from '~components/Process/CertAuth/cert-auth'
 import { buildAppEnv } from '~src/app-env-build'
 import { AllProviders, createTestQueryClient } from '~src/test-utils'
 import type { ProcessBrand } from '~utils/process-brand'
+import { VOTER_CAST_ARM_MS } from './live'
 import type { VoterScreenKind } from './voter-flow'
 import { VoterServerNow } from './VoterFlowProvider'
 import { VoterPage } from './VoterPage'
@@ -244,6 +245,7 @@ const answerBoth = async () => {
   fireEvent.click(screen.getByTestId('voter-continue'))
   await onScreen('review')
   // "Emet el vot" arms a moment after review appears (gate F1).
+  await act(() => vi.advanceTimersByTimeAsync(VOTER_CAST_ARM_MS))
   await waitFor(() => expect(screen.getByTestId('voter-cast')).toBeEnabled())
 }
 const signBatchCalls = () =>
@@ -344,6 +346,7 @@ describe('voter page transitions (AC4)', () => {
     fireEvent.click(screen.getByTestId('voter-cast'))
     await screen.findByText('errors.vote_dropped_question_not_votable')
     server.notVotable = {}
+    await act(() => vi.advanceTimersByTimeAsync(VOTER_CAST_ARM_MS))
     await waitFor(() => expect(screen.getByTestId('voter-cast')).toBeEnabled())
     fireEvent.click(screen.getByTestId('voter-cast'))
     await onScreen('receipt')
@@ -389,10 +392,12 @@ describe('voter page transitions (AC4)', () => {
     fireEvent.click(screen.getByTestId('voter-continue'))
     expect(current()).toHaveAttribute('data-screen', 'review')
     await act(() => vi.advanceTimersByTimeAsync(100))
+    expect(screen.getByTestId('voter-cast')).toBeDisabled()
     fireEvent.click(screen.getByTestId('voter-cast'))
     await act(() => vi.advanceTimersByTimeAsync(100))
     expect(current()).toHaveAttribute('data-screen', 'review')
     expect(signBatchCalls()).toHaveLength(0)
+    await act(() => vi.advanceTimersByTimeAsync(VOTER_CAST_ARM_MS))
     await waitFor(() => expect(screen.getByTestId('voter-cast')).toBeEnabled())
     fireEvent.click(screen.getByTestId('voter-cast'))
     await onScreen('receipt')
@@ -446,6 +451,7 @@ describe('voter page transitions (AC4)', () => {
       window.dispatchEvent(new PopStateEvent('popstate', { state: { voterStep: { name: 'review' } } }))
     })
     await onScreen('review')
+    await act(() => vi.advanceTimersByTimeAsync(VOTER_CAST_ARM_MS))
     await waitFor(() => expect(screen.getByTestId('voter-cast')).toBeEnabled())
     fetchStub.mockClear()
     fireEvent.click(screen.getByTestId('voter-cast'))
