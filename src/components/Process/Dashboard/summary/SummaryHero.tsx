@@ -11,7 +11,7 @@ import type { SummaryModel } from './use-summary-model'
 export const SUMMARY_COLUMNS = '[minmax(0, 1fr) {sizes.facts}]'
 
 /** What the headline says: how many voted, of how many, and the share; or that nobody has. */
-const useHeadline = ({ byQuestion, state, count, countUnknown, total, percent }: SummaryModel): string => {
+const useHeadline = ({ countIsFloor, state, count, countUnknown, total, percent }: SummaryModel): string => {
   const { t } = useTranslation()
   if (countUnknown) return t('votes.summary.count_unknown', { defaultValue: 'The turnout could not be loaded.' })
   if (count === 0)
@@ -20,7 +20,7 @@ const useHeadline = ({ byQuestion, state, count, countUnknown, total, percent }:
       : t('votes.summary.headline.nobody_yet', { defaultValue: 'Nobody has voted yet.' })
   // No census size: the count alone, which is known.
   if (total === undefined || percent === undefined)
-    return byQuestion
+    return countIsFloor
       ? t('votes.summary.headline.any_count', {
           defaultValue_one: 'At least {{count, number}} person has voted on a question.',
           defaultValue_other: 'At least {{count, number}} people have voted on a question.',
@@ -32,7 +32,7 @@ const useHeadline = ({ byQuestion, state, count, countUnknown, total, percent }:
           count,
         })
   // The plural follows the voters ("1 of 312 people has voted"); the census is a plain figure.
-  return byQuestion
+  return countIsFloor
     ? t('votes.summary.headline.any_of', {
         defaultValue_one: 'At least {{count, number}} of {{total}} people has voted on a question, {{percent}}%.',
         defaultValue_other: 'At least {{count, number}} of {{total}} people have voted on a question, {{percent}}%.',
@@ -85,12 +85,12 @@ export const SummaryHero = ({ model }: { model: SummaryModel }) => {
   const labelId = useId()
   const headline = useHeadline(model)
   const second = useSecondLine(model)
-  const { byQuestion, state, count, countUnknown, total, percent } = model
+  const { countIsFloor, state, count, countUnknown, total, percent } = model
   const padding = { px: { base: '4', md: 'card', lg: '6' } } as const
 
   // The bar needs a census to measure against, and a count to draw.
   const bar = !countUnknown && total !== undefined
-  const barLabel = byQuestion
+  const barLabel = countIsFloor
     ? t('votes.summary.ruler_label_any', {
         defaultValue: 'At least {{voted}} of {{total}} people voted on a question, {{percent}}%',
         voted: count,

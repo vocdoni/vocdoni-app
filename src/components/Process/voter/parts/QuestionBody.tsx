@@ -32,7 +32,7 @@ const helpFor = (t: TFunction, question: VotingProcessQuestion): string => {
 }
 
 // The SDK's form errors that stop a cast, unlike its selection checks (required, min, max, a ranking not finished),
-// which the hint and the off "Continua" already say: a ballot type this app cannot cast, and a choice it cannot encode.
+// which the hint and the off "Vote" already say: a ballot type this app cannot cast, and a choice it cannot encode.
 const castBlockers = new Set(['unsupported', 'encode'])
 
 /**
@@ -46,11 +46,14 @@ export const QuestionBody = ({
   kicker,
   helpId,
   inSet = false,
+  focus,
 }: {
   index: number
   kicker?: ReactNode
   helpId?: string
   inSet?: boolean
+  /** Whether the heading takes the focus when it mounts; the screen's own rule (`moved`) by default. */
+  focus?: boolean
 }) => {
   const { t } = useTranslation()
   const localize = useReactComponentsLocalize()
@@ -84,7 +87,11 @@ export const QuestionBody = ({
           {textOf(question.title as Parameters<typeof textOf>[0])}
         </Heading>
       ) : (
-        <ScreenHeading focus={moved} id={questionTitleId(String(index))} mt={kicker ? { base: '0', lg: '2' } : '0'}>
+        <ScreenHeading
+          focus={focus ?? moved}
+          id={questionTitleId(String(index))}
+          mt={kicker ? { base: '0', lg: '2' } : '0'}
+        >
           {textOf(question.title as Parameters<typeof textOf>[0])}
         </ScreenHeading>
       )}

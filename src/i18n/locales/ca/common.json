@@ -1405,7 +1405,7 @@
       "layout": {
         "label": "Com es mostren les preguntes?",
         "one_by_one": "Una per pantalla",
-        "one_by_one_help": "Els votants responen una pregunta cada vegada i revisen les respostes abans de votar. Ideal per a moltes preguntes o preguntes llargues.",
+        "one_by_one_help": "Els votants veuen una pregunta cada cop i voten cadascuna per separat. Ideal per a moltes preguntes o preguntes llargues.",
         "together": "Totes en una pantalla",
         "together_help": "Els votants veuen totes les preguntes juntes i les voten totes alhora. Ideal per a poques preguntes curtes."
       },
@@ -1423,7 +1423,7 @@
         "closed": "Tancada",
         "example": "Un exemple amb preguntes de mostra",
         "hide": "Amaga la previsualització",
-        "one_by_one": "Els votants responen una pregunta per pantalla i revisen les respostes abans de votar. Voten totes les preguntes alhora. Després veuen cada pregunta amb el seu vot i el comprovant.",
+        "one_by_one": "Els votants veuen una pregunta per pantalla i voten cadascuna per separat, o s'hi abstenen. Al final, un resum mostra cada pregunta amb el seu vot i el comprovant.",
         "open": "Oberta ara",
         "question": "Pregunta {{number}}",
         "show": "Mostra la previsualització",
@@ -1962,28 +1962,18 @@
       "card_title": "Creus que és un error?",
       "title": "No tens dret a vot en aquesta votació"
     },
-    "not_you": "No ets tu? <exit>Surt</exit>",
     "paused": {
-      "body": "L'entitat ha aturat la votació temporalment. Ara mateix no es pot votar.",
-      "card_body": "Aquesta pàgina s'actualitza sola quan es reprengui. La votació es tanca {{date}} a les {{time}}.",
-      "card_title": "Torna-hi d'aquí a una estona",
       "notice_body": "No tanquis la pàgina: podràs continuar quan es reprengui.",
       "notice_end": "La votació es tanca el {{date}} a les {{time}}.",
       "notice_title": "La votació s'ha aturat temporalment."
     },
     "progress": {
       "question": "Pregunta {{current}} de {{total}}",
-      "review": "Revisió",
-      "room_lost": "Pregunta {{current}} de {{total}}, error: el teu vot no s'ha registrat",
-      "room_lost_set": "Preguntes {{numbers}} de {{total}}, error: alguns dels teus vots no s'han registrat",
       "room_none_one": "Cap pregunta oberta. {{count}} de {{total}} tancada",
       "room_none_many": "Cap pregunta oberta. {{count}} de {{total}} tancades",
       "room_none_other": "Cap pregunta oberta. {{count}} de {{total}} tancades",
-      "room_not_started": "Encara no s'ha obert cap pregunta",
       "room_open": "Pregunta {{current}} de {{total}}, oberta ara",
-      "room_skipped": "Pregunta {{current}} de {{total}}, oberta. No l'has votada.",
-      "room_voted": "Pregunta {{current}} de {{total}}, ja has votat",
-      "room_voted_set": "Preguntes {{numbers}} de {{total}}, ja has votat"
+      "room_skipped": "Pregunta {{current}} de {{total}}, oberta. No l'has votada."
     },
     "question": {
       "approval_over": "Tria {{max}} com a màxim. Desmarca les que sobren per continuar.",
@@ -2008,12 +1998,8 @@
       "missing_one": "En falta {{count}}.",
       "missing_many": "En falten {{count}}.",
       "missing_other": "En falten {{count}}.",
-      "rank_all": "Ordena-les totes",
       "rank_position": "A la posició {{position}} de {{total}}. Toca-la per treure-la.",
       "rank_unranked": "Sense ordenar. Toca-la per posar-la a la posició {{position}}."
-    },
-    "rail": {
-      "review": "Revisa i emet el vot"
     },
     "receipt": {
       "anonymous_warning": "<strong>Vot anònim:</strong> desa ara aquest comprovant, la plataforma no te'l podrà tornar a mostrar.",
@@ -2080,26 +2066,16 @@
     },
     "review": {
       "cast": "Emet el vot",
-      "change": "Canvia",
-      "change_label": "Canvia la resposta a {{question}}",
-      "kicker": "Últim pas",
       "note": "Un cop emès no es pot canviar.",
-      "retry": "Torna-ho a provar",
-      "title": "Això és el que votaràs",
-      "weight_label": "Pes del teu vot",
-      "weight_value": "El teu vot val {{weight}}"
+      "retry": "Torna-ho a provar"
     },
     "room": {
-      "closed_label": "Pregunta {{number}}, tancada",
-      "closed_title": "La pregunta {{number}} s'ha tancat",
-      "closed_voted_help": "Has votat.",
       "fold_closed": "Preguntes {{from}} a {{to}}",
       "fold_closed_note": "Tancades.",
       "fold_more_one": "{{count}} pregunta més",
       "fold_more_many": "{{count}} preguntes més",
       "fold_more_other": "{{count}} preguntes més",
       "fold_more_note": "De la {{from}} a la {{to}}.",
-      "kicker": "Les preguntes s'obren una a una.",
       "kicker_set": "Les preguntes s'obren juntes.",
       "late_help": "El teu vot ha arribat quan la pregunta ja s'havia tancat i no s'ha comptat.",
       "late_title": "El teu vot ha arribat massa tard",
@@ -2107,38 +2083,23 @@
       "lost_help": "El teu vot es va autoritzar, però no ha arribat al registre i aquest dispositiu no el pot tornar a enviar. Posa't en contacte amb l'organització.",
       "lost_help_several": "Els teus vots es van autoritzar, però no han arribat al registre i aquest dispositiu no els pot tornar a enviar. Posa't en contacte amb l'organització.",
       "lost_title": "Hi ha hagut un error en enviar el teu vot",
-      "lost_title_set_one": "El teu vot a la pregunta {{numbers}} no s'ha registrat",
-      "lost_title_set_many": "Els teus vots a les preguntes {{numbers}} no s'han registrat",
-      "lost_title_set_other": "Els teus vots a les preguntes {{numbers}} no s'han registrat",
       "lost_title_several": "Hi ha hagut un error en enviar els teus vots",
-      "missed_help": "No l'has votada.",
-      "missed_title": "La pregunta {{number}} s'ha tancat",
-      "next": "La següent",
       "none_body": "Quan se n'obri una, apareixerà aquí sola. No cal que recarreguis la pàgina.",
       "none_title": "Ara mateix no hi ha cap pregunta oberta",
-      "not_started_body": "Quan l'organització obri la primera pregunta, apareixerà aquí sola. No cal que recarreguis la pàgina.",
       "not_started_line": "Encara no ha començat",
-      "not_started_title": "La votació encara no ha començat",
       "note_weighted": "El teu vot val {{weight}}. Un cop emès no es pot canviar.",
       "open_label": "Pregunta {{number}}, oberta ara",
       "open_label_set": "Preguntes obertes ara",
       "open_now": "Preguntes obertes ara: {{numbers}}",
       "open_title": "Hi ha una pregunta oberta",
       "open_title_set": "Hi ha preguntes obertes",
-      "paused_label": "Pregunta {{number}}, en pausa",
       "paused_title_set": "Aquestes preguntes estan en pausa",
-      "preparing": "S'està preparant la pregunta següent. Apareixerà aquí sola quan s'obri.",
-      "questions": "Les preguntes",
-      "read_next": "Pregunta següent",
       "read_prev": "Pregunta anterior",
       "result_provisional": "Resultat provisional",
       "result_title": "Resultat",
       "show_them": "Mostra-les",
-      "skip": "No votar aquesta pregunta",
       "skip_set": "No votar aquestes preguntes",
-      "skipped_help": "No s'ha enviat res. Mentre segueixi oberta, encara la pots votar.",
       "skipped_help_set": "No s'ha enviat res. Mentre segueixin obertes, encara les pots votar.",
-      "skipped_title": "No has votat la pregunta {{number}}",
       "skipped_title_set": "No has votat aquestes preguntes",
       "state": {
         "canceled": "Cancel·lada",
@@ -2159,16 +2120,9 @@
       "unconfirmed_help": "Hi ha hagut un error de connexió en enviar-lo. Pot ser que s'hagi registrat.",
       "unconfirmed_title": "No hem pogut confirmar el teu vot",
       "vote_now": "Vota ara",
-      "vote_open_questions": "Vota les preguntes obertes",
       "vote_question": "Vota la pregunta {{number}}",
       "vote_question_set": "Vota aquestes preguntes",
       "voted_elsewhere": "Ja havies votat aquesta pregunta des d'un altre dispositiu.",
-      "voted_elsewhere_set": "Ja havies votat aquestes preguntes des d'un altre dispositiu.",
-      "voted_elsewhere_some_one": "Ja havies votat la pregunta {{numbers}} des d'un altre dispositiu.",
-      "voted_elsewhere_some_many": "Ja havies votat les preguntes {{numbers}} des d'un altre dispositiu.",
-      "voted_elsewhere_some_other": "Ja havies votat les preguntes {{numbers}} des d'un altre dispositiu.",
-      "voted_title": "Vot emès a la pregunta {{number}}",
-      "voted_title_set": "Vots emesos a aquestes preguntes",
       "will_vote": "Votaràs: <answer>{{answer}}</answer>",
       "you_voted": "Has votat: <answer>{{answer}}</answer>"
     },
@@ -2216,10 +2170,21 @@
       "body": "No es pot tornar a votar.",
       "title": "Ja has votat"
     },
+    "walk": {
+      "abstain": "Abstén-te en aquesta pregunta",
+      "abstain_note": "Abstenir-te no envia res. Pots votar aquesta pregunta mentre segueixi oberta.",
+      "next": "Següent",
+      "not_votable": "Ara no es pot votar la pregunta {{number}}.",
+      "opened": "La pregunta {{number}} és oberta",
+      "opened_many_one": "Hi ha {{count}} pregunta oberta",
+      "opened_many_many": "Hi ha {{count}} preguntes obertes",
+      "opened_many_other": "Hi ha {{count}} preguntes obertes",
+      "summary": "Resum",
+      "to_summary": "Ves al resum",
+      "vote": "Vota"
+    },
     "welcome": {
-      "continue": "Continua votant",
-      "lead": "Aquestes són les preguntes d'aquesta votació.",
-      "start": "Comença a votar"
+      "lead": "Aquestes són les preguntes d'aquesta votació."
     }
   },
   "voter_anonymity": "Anonimat del votant",

@@ -35,7 +35,7 @@ const VoterHint = ({ question, index }: Pick<QuestionProps, 'question' | 'index'
   const answer = state.answers[index]
   const values = Array.isArray(answer) ? answer.filter((value) => value !== '') : []
   const type = tryInferQuestionBallotType(question as Parameters<typeof tryInferQuestionBallotType>[0])
-  // A capped approval says why "Continua" is off once the voter goes past the cap, as the other ranges do not need to.
+  // A capped approval says why "Vote" is off once the voter goes past the cap, as the other ranges do not need to.
   const cap = approvalCap(question as Parameters<typeof approvalCap>[0])
   let text = ''
   if (type === BallotType.MultiChoice && values.length > 0) {
@@ -91,7 +91,7 @@ const BlankVote = ({ question: _question, index }: Pick<QuestionProps, 'question
 }
 
 /**
- * The voter page's slots (spec D4, audit F3). The review screen is the confirmation: `ConfirmShell` renders the
+ * The voter page's slots. Each question's "Vote" is the confirmation: `ConfirmShell` renders the
  * prompt bare while it is open and `QuestionsConfirmation` confirms once on mount, so the SDK's own `vote()` casts
  * with no dialog. The question, its options and its errors take the voter look; the dashboard preview, the summary
  * and the archive keep the app-wide slots, which this set is composed over.
@@ -176,10 +176,10 @@ export const voterComponents: ComponentsPartialDefinition = {
       )
     }
   ),
-  // A question's field validation says nothing here: the hint and the off "Continua" already do. The SDK's locked
+  // A question's field validation says nothing here: the hint and the off "Vote" already do. The SDK's locked
   // question notices come through this slot as `variant='field'` too, but carry the question's id, so they stay. The
   // unsupported-question notice and a choice that cannot be encoded arrive with the same props as a selection check,
-  // so the question screen shows those itself, from the form error's type (`QuestionScreen`).
+  // so the question screen shows those itself, from the form error's type (`QuestionBody`).
   QuestionsError: defineComponent<'QuestionsError'>(({ error, variant, ...props }) => {
     const locked = 'data-question-id' in props
     if (variant === 'field' && !locked) return null

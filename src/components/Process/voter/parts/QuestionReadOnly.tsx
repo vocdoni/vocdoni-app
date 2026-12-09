@@ -36,12 +36,20 @@ const tagText = (t: TFunction, localize: (key: string) => string, tag: ReadOnlyT
 }
 
 /**
- * A question the voter cannot answer now, read-only: its state tag, title, description and options, disabled, for a
- * vote the chain holds its receipt, and while the vote runs its result when `questionResultShown`. A question whose
- * cast landed in this session ticks that answer (a ranking says it in words); after a reload nothing holds it.
- * `heading`: the screen's own h1 (one question on the screen), else an h2.
+ * A question the voter cannot answer now, read-only: its state tag, title, description and disabled options, the
+ * receipt of a vote the chain holds, and while the vote runs its result when `questionResultShown`. Only a cast this
+ * session landed ticks its answer (a ranking says it in words). `heading`: the screen's own h1, else an h2.
  */
-export const QuestionReadOnly = ({ index, heading = false }: { index: number; heading?: boolean }) => {
+export const QuestionReadOnly = ({
+  index,
+  heading = false,
+  focus,
+}: {
+  index: number
+  heading?: boolean
+  /** Whether the heading takes the focus when it mounts; the screen's own rule (`moved`) by default. */
+  focus?: boolean
+}) => {
   const { t } = useTranslation()
   const localize = useReactComponentsLocalize()
   const { election, facts, state, moved, chain, statuses } = useVoterFlow()
@@ -90,7 +98,7 @@ export const QuestionReadOnly = ({ index, heading = false }: { index: number; he
         {tagText(t, localize, tag)}
       </Status.Root>
       {heading ? (
-        <ScreenHeading focus={moved} id={titleId} muted={muted}>
+        <ScreenHeading focus={focus ?? moved} id={titleId} muted={muted}>
           {title}
         </ScreenHeading>
       ) : (

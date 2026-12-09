@@ -49,8 +49,6 @@ export const testFacts = (over: Partial<VoterFacts> = {}): VoterFacts => ({
   hasVoted: false,
   isAbleToVote: true,
   voting: false,
-  everyQuestionSettled: false,
-  questionCount: 2,
   answered: [false, false],
   ...over,
 })
@@ -69,7 +67,7 @@ export const testRoom = (
 
 /** A flow value for a screen test: every action is a spy. */
 export const testFlow = (over: Partial<VoterFlow> = {}): VoterFlow => ({
-  screen: { kind: 'welcome' },
+  screen: { kind: 'question', index: 0, votable: true },
   moved: false,
   election: testElection(),
   brand: { branded: false, name: 'Ateneu de Vallnova' },
@@ -83,14 +81,9 @@ export const testFlow = (over: Partial<VoterFlow> = {}): VoterFlow => ({
   statuses: [],
   chain: [],
   dropped: [],
-  start: vi.fn(),
-  next: vi.fn(),
-  back: vi.fn(),
+  walk: [0, 1],
   goTo: vi.fn(),
-  change: vi.fn(),
-  review: vi.fn(),
   chooseBlank: vi.fn(),
-  cast: vi.fn(async () => undefined),
   casting: false,
   signOut: vi.fn(),
   showResults: vi.fn(),
@@ -102,7 +95,6 @@ export const testFlow = (over: Partial<VoterFlow> = {}): VoterFlow => ({
   resume: vi.fn(),
   castQuestion: vi.fn(async () => undefined),
   castGroup: vi.fn(async () => undefined),
-  readQuestion: vi.fn(),
   leaveReceipt: vi.fn(),
   form: null,
   ...over,

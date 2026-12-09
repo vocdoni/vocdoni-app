@@ -1,5 +1,6 @@
 import type { VotingProcessResponse } from '@vocdoni/api-types'
 import {
+  castsEachQuestionAlone,
   showsOpenSetTogether,
   voterLayoutChoice,
   voterLayoutMetadata,
@@ -30,6 +31,16 @@ describe('voter layout', () => {
     expect(showsOpenSetTogether(process([q('oneByOne')], 'PAUSED'))).toBe(false)
     expect(showsOpenSetTogether(null)).toBe(false)
     expect(showsOpenSetTogether(undefined)).toBe(false)
+  })
+
+  it('casts each question alone on a vote that started paused, or one per screen with two or more questions', () => {
+    expect(castsEachQuestionAlone(process([q()], 'PAUSED'))).toBe(true)
+    expect(castsEachQuestionAlone(process([q('together'), q('together')], 'PAUSED'))).toBe(true)
+    expect(castsEachQuestionAlone(process([q(), q()]))).toBe(true)
+    expect(castsEachQuestionAlone(process([q('oneByOne'), q('oneByOne')]))).toBe(true)
+    expect(castsEachQuestionAlone(process([q('together'), q('together')]))).toBe(false)
+    expect(castsEachQuestionAlone(process([q()]))).toBe(false)
+    expect(castsEachQuestionAlone(null)).toBe(false)
   })
 
   it('ignores a layout value that is not a string', () => {

@@ -80,8 +80,10 @@ export const StepRail = defineSlotRecipe({
 // The voter's step progress in the strip below `lg` (ui/StepProgress, v148): the label ("Pregunta 2 de 4") 12px under
 // the vote's head, and the 3px line (Progress `line`) on the strip's bottom rule, centred on it (1px above, 1px below).
 export const StepProgress = defineSlotRecipe({
-  slots: ['label', 'bar'],
+  slots: ['row', 'label', 'bar'],
   base: {
+    // With an action, the label and the action share the line, the action at its end.
+    row: { display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '3' },
     label: { display: 'block', mt: '3', textStyle: 'ballot-progress', color: 'fg.muted' },
     bar: {
       position: 'absolute',

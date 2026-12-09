@@ -1,8 +1,8 @@
 import { processVoteCount } from '@vocdoni/api-client'
 import type { VotingProcessQuestion, VotingProcessResponse } from '@vocdoni/api-types'
 import { BallotType, questionSelectionRange, tryInferQuestionBallotType } from '@vocdoni/ballot'
-import { isQuestionByQuestion } from '~src/types/voting-process'
 import { deriveQuestionState } from '~utils/vote-state'
+import { castsEachQuestionAlone } from '~utils/voter-layout'
 import type { Answer } from './voter-flow'
 
 type Text = string | Record<string, string | undefined> | undefined
@@ -140,13 +140,13 @@ const choiceLabel = (question: VotingProcessQuestion, value: string): string => 
 export type AnswerWords = {
   /** "Vot en blanc". */
   blank: string
-  /** "1. Teulada": a ranked position on review. */
+  /** "1. Teulada": a ranked position on a read-only question. */
   ranked: (position: number, label: string) => string
 }
 
 /**
- * An answer as words, for the rail ("Teulada, Calefacció, Rampa") and the review ("1. Teulada, 2. Calefacció, 3.
- * Rampa"): one formatter for both, `positions` adds the ranks on review.
+ * An answer as words, for the rail ("Teulada, Calefacció, Rampa") and a read-only question ("1. Teulada,
+ * 2. Calefacció, 3. Rampa"): one formatter for both, `positions` adds the ranks.
  */
 export const describeAnswer = (
   question: VotingProcessQuestion,
@@ -171,7 +171,7 @@ export type Turnout = {
   count: number
   total?: number
   /**
-   * The count is a floor: a question-by-question vote counts each question's voters apart, and the figure is the
+   * The count is a floor: where each question is cast alone its voters are counted apart, and the figure is the
    * highest of them, so more people may have voted on another question (the organiser's "at least").
    */
   atLeast?: boolean
@@ -179,8 +179,8 @@ export type Turnout = {
 
 /**
  * Who has voted, for the closed screen and the results (spec D4 "Turnout", audit F16): nothing when the deployment
- * hides counts; the denominator is the questions' `maxVoters` when the read carries it. Question by question the
- * count is the highest per-question one, so it is flagged `atLeast`, as the organiser's headline words it.
+ * hides counts; the denominator is the questions' `maxVoters` when the read carries it. Where each question is cast
+ * alone the count is the highest per-question one, so it is flagged `atLeast`, as the organiser's headline words it.
  */
 export const voterTurnout = (
   election: Pick<VotingProcessResponse, 'questions'>,
@@ -190,7 +190,7 @@ export const voterTurnout = (
   const results = election.questions.map((question) => ({ ...question.results, questionId: question.id }))
   const count = processVoteCount({ questions: results } as Parameters<typeof processVoteCount>[0])
   const totals = election.questions.map((question) => question.results?.maxVoters ?? 0).filter((value) => value > 0)
-  const atLeast = count > 0 && isQuestionByQuestion(election as VotingProcessResponse)
+  const atLeast = count > 0 && castsEachQuestionAlone(election as VotingProcessResponse)
   return { count, ...(totals.length ? { total: Math.max(...totals) } : {}), ...(atLeast ? { atLeast } : {}) }
 }
 

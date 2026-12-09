@@ -1,13 +1,5 @@
 import type { QuestionState } from '~utils/vote-state'
-import {
-  readOnlyTagOf,
-  ROOM_SCREENS,
-  roomNextIndex,
-  roomProgress,
-  roomRail,
-  roomRowOf,
-  type RoomRailEntry,
-} from './room'
+import { readOnlyTagOf, roomProgress, roomRail, roomRowOf, type RoomRailEntry } from './room'
 import type { RoomCast, RoomFacts, RoomQuestion } from './voter-flow'
 
 const q = (state: QuestionState, cast: RoomCast = 'none', id = 'q', showsResult = false): RoomQuestion => ({
@@ -121,87 +113,37 @@ describe('roomRail: folds a long agenda (board 1b, 20 questions)', () => {
   })
 })
 
-describe('roomProgress: the strip label and line (R6, R7)', () => {
+describe('roomProgress: the strip of a together vote', () => {
   it('reads the frame on screen', () => {
-    expect(roomProgress(FOUR, { kind: 'roomQuestion', index: 2, paused: false })).toEqual({
-      kind: 'open',
-      current: 3,
-      closed: 2,
-      total: 4,
-      value: 3,
-    })
-    expect(roomProgress(FOUR, { kind: 'roomQuestion', index: 2, paused: true })?.kind).toBe('paused')
     // An open set on one screen: its place is the set's last question.
     const pair = room([q('closed', 'recorded'), q('open'), q('open')])
-    expect(roomProgress(pair, { kind: 'roomSet', set: [1, 2], paused: false })).toEqual({
+    expect(roomProgress(pair, { kind: 'roomSet', set: [1, 2] })).toEqual({
       kind: 'open',
       current: 3,
       closed: 1,
       total: 3,
       value: 3,
     })
-    expect(roomProgress(pair, { kind: 'roomSet', set: [1, 2], paused: true })?.kind).toBe('paused')
     expect(roomProgress(FOUR, { kind: 'roomOpen', index: 2 })?.kind).toBe('open')
-    expect(roomProgress(FOUR, { kind: 'roomVoted', index: 2, record: 'recorded' })?.kind).toBe('voted')
-    // A lost vote never reads "ja has votat" (gate-3 F2).
-    expect(roomProgress(FOUR, { kind: 'roomVoted', index: 2, record: 'lost' })?.kind).toBe('lost')
-    // Together, every open question cast: the strip names the set's places among the votable ones (2 and 3 of 3).
-    expect(roomProgress(pair, { kind: 'roomVoted', index: 1, record: 'recorded', set: [1, 2] })).toEqual({
-      kind: 'votedSet',
-      current: 3,
-      closed: 1,
-      total: 3,
-      value: 3,
-      places: [2, 3],
-    })
-    expect(roomProgress(pair, { kind: 'roomVoted', index: 1, record: 'lost', set: [1, 2] })).toEqual(
-      expect.objectContaining({ kind: 'lostSet', places: [2, 3] })
-    )
+    expect(roomProgress(FOUR, { kind: 'roomSkipped', index: 2 })?.kind).toBe('skipped')
     // The strip counts the questions this voter may vote: question 3 is the second of three.
-    expect(roomProgress(leftOut(FOUR, 'q2'), { kind: 'roomQuestion', index: 2, paused: false })).toEqual({
+    expect(roomProgress(leftOut(FOUR, 'q2'), { kind: 'roomOpen', index: 2 })).toEqual({
       kind: 'open',
       current: 2,
       closed: 1,
       total: 3,
       value: 2,
     })
-    expect(roomProgress(FOUR, { kind: 'roomSkipped', index: 2 })?.kind).toBe('skipped')
-    expect(roomProgress(FOUR, { kind: 'roomClosedVoted', index: 1 })).toEqual(roomProgress(FOUR, { kind: 'roomNone' }))
-    expect(roomProgress(FOUR, { kind: 'roomNone' })).toEqual({
+    expect(roomProgress(FOUR, { kind: 'roomAll' })).toMatchObject({ kind: 'open', current: 3 })
+    expect(roomProgress(room([q('closed', 'recorded'), q('toOpen')]), { kind: 'roomAll' })).toEqual({
       kind: 'none',
       current: 0,
-      closed: 2,
-      total: 4,
-      value: 2,
+      closed: 1,
+      total: 2,
+      value: 1,
     })
-    expect(roomProgress(FOUR, { kind: 'roomNotStarted' })).toMatchObject({ kind: 'notStarted', value: 0 })
-    expect(roomProgress(FOUR, { kind: 'welcome' })).toBeNull()
-  })
-})
-
-describe('room helpers', () => {
-  it('finds the next question to open', () => {
-    expect(roomNextIndex(FOUR)).toBe(3)
-    expect(roomNextIndex(room([q('closed', 'recorded')]))).toBe(-1)
-  })
-
-  it('lists the room screens', () => {
-    expect([...ROOM_SCREENS].sort()).toEqual(
-      [
-        'roomAll',
-        'roomClosedVoted',
-        'roomMissed',
-        'roomNone',
-        'roomNotStarted',
-        'roomOpen',
-        'roomQuestion',
-        'roomRead',
-        'roomSet',
-        'roomSkipped',
-        'roomVoted',
-        'voted',
-      ].sort()
-    )
+    // The walk has its own strip.
+    expect(roomProgress(FOUR, { kind: 'question', index: 2, votable: true })).toBeNull()
   })
 })
 

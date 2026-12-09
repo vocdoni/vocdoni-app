@@ -3,13 +3,15 @@ import { AllProviders } from '~src/test-utils'
 import { useVoterFlow, type VoterFlow } from './flow-context'
 import { VoterFlowProvider } from './VoterFlowProvider'
 
-// The SDK hooks the provider reads, stubbed: here only what `cast` does with a `vote()` that throws matters.
+// The SDK hooks the provider reads, stubbed: a vote that did not start paused, both questions open.
 const sdk = vi.hoisted(() => ({
-  vote: vi.fn(async (_values: Record<string, unknown>): Promise<string | false> => 'vote-1'),
+  vote: vi.fn(
+    async (_values: Record<string, unknown>, _options?: { only?: string[] }): Promise<string | false> => 'vote-1'
+  ),
   errors: {} as Record<string, unknown>,
   // The answers the SDK left out of the last cast (`droppedQuestions`), set by a test's `vote()`.
   dropped: [] as { questionId: string; reason?: string }[],
-  // Both questions on chain by default, so the flow counts them answered and `cast` reaches `vote()`.
+  // Both questions on chain by default: nothing is left to vote.
   voteStatus: { q1: 'confirmed', q2: 'confirmed' } as Record<string, string>,
   // The form's change listener (`useOwnedAnswers`): a test answers through it, as the voter's taps do.
   answer: undefined as undefined | ((values: Record<string, unknown>, info: { name?: string }) => void),
@@ -86,7 +88,10 @@ vi.mock('@vocdoni/react-components', async (importOriginal) => {
     voteIds: {},
     weight: null,
   }
-  const form = { fmethods, vote: (values: Record<string, unknown>) => sdk.vote(values) }
+  const form = {
+    fmethods,
+    vote: (values: Record<string, unknown>, options?: { only?: string[] }) => sdk.vote(values, options),
+  }
   return {
     ...actual,
     useElection: () => state,
@@ -103,7 +108,24 @@ const Probe = () => {
   return null
 }
 
-describe('VoterFlowProvider cast', () => {
+const tree = () => (
+  <AllProviders>
+    <VoterFlowProvider brand={{ branded: false, name: 'Ateneu' }}>
+      <Probe />
+    </VoterFlowProvider>
+  </AllProviders>
+)
+const renderFlow = async () => {
+  const view = render(tree())
+  await waitFor(() => expect(probe.current?.facts.membership).toBe('ok'))
+  return view
+}
+
+describe('VoterFlowProvider, a vote that did not start paused', () => {
+  beforeEach(() => {
+    sdk.vote.mockClear()
+    sdk.voteStatus = {}
+  })
   afterEach(() => {
     sdk.errors = {}
     sdk.dropped = []
@@ -112,235 +134,87 @@ describe('VoterFlowProvider cast', () => {
     sdk.hasVoted = false
   })
 
-  // A classic vote paused as a whole has no room, so no rail and no Previous/Next: the voted view lists every question.
-  it('the voted view of a vote paused as a whole, one per screen, shows every question at once', async () => {
-    sdk.status = 'PAUSED'
-    sdk.hasVoted = true
-    render(
-      <AllProviders>
-        <VoterFlowProvider brand={{ branded: false, name: 'Ateneu' }}>
-          <Probe />
-        </VoterFlowProvider>
-      </AllProviders>
-    )
-    await waitFor(() => expect(probe.current?.screen).toEqual({ kind: 'voted' }))
-    expect(probe.current?.facts.room).toBeNull()
+  it('walks its questions one per screen, from the first', async () => {
+    await renderFlow()
+    await waitFor(() => expect(probe.current?.screen).toEqual({ kind: 'question', index: 0, votable: true }))
+    expect(probe.current?.walk).toEqual([0, 1])
   })
 
-  // The classic cast names the answers it landed, as a room cast does (R1); a failed one names none.
-  it.each([
-    ['lands every answer it sent', 'v1' as const, { '0': '1', '1': '0' }],
-    ['lands nothing when vote() fails', false as const, {}],
-  ])('a classic cast %s', async (_case, result, landed) => {
-    sdk.voteStatus = {}
-    sdk.vote.mockResolvedValueOnce(result)
-    render(
-      <AllProviders>
-        <VoterFlowProvider brand={{ branded: false, name: 'Ateneu' }}>
-          <Probe />
-        </VoterFlowProvider>
-      </AllProviders>
-    )
-    await waitFor(() => expect(probe.current).toBeDefined())
-    act(() => {
-      sdk.answer?.({ '0': '1' }, { name: '0' })
-      sdk.answer?.({ '1': '0' }, { name: '1' })
-    })
-    await act(async () => {
-      await probe.current?.cast()
-    })
-    expect(sdk.vote).toHaveBeenLastCalledWith({ '0': '1', '1': '0' })
-    expect(probe.current?.state.landed).toEqual(landed)
-  })
-
-  // R18 on the classic cast: an answer the SDK dropped is never kept as landed.
-  it('a classic cast does not land the answer the SDK dropped', async () => {
-    sdk.voteStatus = {}
-    let settle!: (result: string) => void
-    sdk.vote.mockReturnValueOnce(new Promise((resolve) => (settle = resolve)))
-    // A new element on every call: rerendering the same one would bail out and never re-read the SDK's state.
-    const tree = () => (
-      <AllProviders>
-        <VoterFlowProvider brand={{ branded: false, name: 'Ateneu' }}>
-          <Probe />
-        </VoterFlowProvider>
-      </AllProviders>
-    )
-    const view = render(tree())
-    await waitFor(() => expect(probe.current).toBeDefined())
-    act(() => {
-      sdk.answer?.({ '0': '1' }, { name: '0' })
-      sdk.answer?.({ '1': '0' }, { name: '1' })
-    })
-    let sending: Promise<void> | undefined
-    await act(async () => {
-      sending = probe.current?.cast()
-    })
-    // The SDK publishes its drops while the cast runs, before it resolves.
-    sdk.dropped = [{ questionId: 'q2', reason: 'closed' }]
-    sdk.voteStatus = { q1: 'confirmed' }
-    await act(async () => view.rerender(tree()))
-    await act(async () => {
-      settle('v1')
-      await sending
-    })
-    expect(probe.current?.state.landed).toEqual({ '0': '1' })
-  })
-
-  it('drops the outcome of a cast that settles after the voter signed out, so the next voter gets no receipt', async () => {
-    sdk.vote.mockClear()
-    let settle!: (result: string | false) => void
-    sdk.vote.mockReturnValueOnce(new Promise((resolve) => (settle = resolve)))
-    render(
-      <AllProviders>
-        <VoterFlowProvider brand={{ branded: false, name: 'Ateneu' }}>
-          <Probe />
-        </VoterFlowProvider>
-      </AllProviders>
-    )
-    await waitFor(() => expect(probe.current).toBeDefined())
-    let sending: Promise<void> | undefined
-    await act(async () => {
-      sending = probe.current?.cast()
-    })
-    expect(sdk.vote).toHaveBeenCalledTimes(1)
-    act(() => probe.current?.signOut())
-    await act(async () => {
-      settle('vote-1')
-      await sending
-    })
-    expect(probe.current?.state.castDone).toBe(false)
-    expect(probe.current?.casting).toBe(false)
-  })
-
-  // The SDK drops an answer its check reads as not votable now; the rest is cast. A question that may reopen keeps the
-  // voter on review, so they can cast it again. A closed one waits on review for the room the next read brings (F11);
-  // any other reason gets no room, so the cast ends on the voted view.
-  it.each([
-    { reason: 'paused', done: false, kind: 'review' },
-    { reason: 'closed', done: true, kind: 'review' },
-    { reason: 'zero_weight', done: true, kind: 'voted' },
-    { reason: undefined, done: true, kind: 'voted' },
-  ])(
-    'after a cast that drops an answer ($reason), the screen is $kind (done: $done)',
-    async ({ reason, done, kind }) => {
-      sdk.vote.mockClear()
-      sdk.vote.mockImplementationOnce(async () => {
-        // The dropped question is not on chain: only the other one landed.
-        sdk.voteStatus = { q1: 'confirmed' }
-        sdk.dropped = [{ questionId: 'q2', reason }]
-        return 'v1'
-      })
-      render(
-        <AllProviders>
-          <VoterFlowProvider brand={{ branded: false, name: 'Ateneu' }}>
-            <Probe />
-          </VoterFlowProvider>
-        </AllProviders>
-      )
-      await waitFor(() => expect(probe.current).toBeDefined())
-      act(() => probe.current?.start())
-      // Its answer stays in the flow, so review still counts it answered once it is no longer locked.
-      act(() => sdk.answer?.({ '1': '0' }, { name: '1' }))
-      await act(async () => {
-        await probe.current?.cast()
-      })
-      await waitFor(() => expect(probe.current?.dropped).toEqual([{ index: 1, reason }]))
-      expect(probe.current?.state.castDone).toBe(done)
-      expect(probe.current?.screen.kind).toBe(kind)
-    }
-  )
-
-  it('a retry that fails before the SDK reports its drops does not show the voted view (gate F1)', async () => {
-    sdk.vote.mockClear()
+  it('casts each question alone and moves on to the next', async () => {
+    await renderFlow()
+    act(() => sdk.answer?.({ '0': '1' }, { name: '0' }))
+    // The SDK's relay confirms the question it sent.
     sdk.vote.mockImplementationOnce(async () => {
       sdk.voteStatus = { q1: 'confirmed' }
-      sdk.dropped = [{ questionId: 'q2', reason: 'zero_weight' }]
-      return 'v1'
+      return 'vote-1'
     })
-    render(
-      <AllProviders>
-        <VoterFlowProvider brand={{ branded: false, name: 'Ateneu' }}>
-          <Probe />
-        </VoterFlowProvider>
-      </AllProviders>
-    )
-    await waitFor(() => expect(probe.current).toBeDefined())
-    act(() => probe.current?.start())
-    act(() => sdk.answer?.({ '1': '0' }, { name: '1' }))
     await act(async () => {
-      await probe.current?.cast()
+      await probe.current?.castQuestion(0)
     })
-    await waitFor(() => expect(probe.current?.screen.kind).toBe('voted'))
-    // The retry throws before the SDK republishes its drops, so `dropped` stays empty after `castStarted`.
-    const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined)
-    sdk.vote.mockRejectedValueOnce(new Error('offline'))
-    await act(async () => {
-      await probe.current?.cast()
-    })
-    expect(probe.current?.state.castDone).toBe(false)
-    expect(probe.current?.screen.kind).toBe('review')
-    logged.mockRestore()
+    expect(sdk.vote.mock.calls[0]).toEqual([{ '0': '1' }, { only: ['q1'] }])
+    expect(probe.current?.state.landed).toEqual({ '0': '1' })
+    expect(probe.current?.screen).toEqual({ kind: 'question', index: 1, votable: true })
   })
 
-  it('reports an exception from vote() on review instead of leaving it unhandled (gate F14)', async () => {
+  it('a vote paused as a whole with every question cast lands on the summary', async () => {
+    sdk.status = 'PAUSED'
+    sdk.hasVoted = true
+    sdk.voteStatus = { q1: 'confirmed', q2: 'confirmed' }
+    await renderFlow()
+    await waitFor(() => expect(probe.current?.screen).toEqual({ kind: 'summary' }))
+  })
+
+  it('an answer the SDK dropped is not landed: the voter stays on the question, with the drop named', async () => {
+    let land: (value: string) => void = () => undefined
+    sdk.vote.mockImplementationOnce(() => new Promise<string>((resolve) => (land = resolve)))
+    const { rerender } = await renderFlow()
+    act(() => sdk.answer?.({ '0': '1' }, { name: '0' }))
+    let cast: Promise<void> | undefined
+    act(() => {
+      cast = probe.current?.castQuestion(0)
+    })
+    // The SDK publishes the drop during the cast, before `vote()` returns another question's vote id.
+    sdk.dropped = [{ questionId: 'q1', reason: 'paused' }]
+    rerender(tree())
+    await act(async () => {
+      land('v2')
+      await cast
+    })
+    expect(probe.current?.state.landed).toEqual({})
+    await waitFor(() => expect(probe.current?.dropped).toEqual([{ index: 0, reason: 'paused' }]))
+    expect(probe.current?.screen).toEqual({ kind: 'question', index: 0, votable: true })
+  })
+
+  it('reports an exception from vote() on the question instead of leaving it unhandled', async () => {
     const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined)
     sdk.vote.mockRejectedValueOnce(new Error('boom'))
-    render(
-      <AllProviders>
-        <VoterFlowProvider brand={{ branded: false, name: 'Ateneu' }}>
-          <Probe />
-        </VoterFlowProvider>
-      </AllProviders>
-    )
-    await waitFor(() => expect(probe.current).toBeDefined())
+    await renderFlow()
+    act(() => sdk.answer?.({ '0': '1' }, { name: '0' }))
     await act(async () => {
-      await probe.current?.cast()
+      await probe.current?.castQuestion(0)
     })
     expect(sdk.vote).toHaveBeenCalledTimes(1)
-    // An empty message: review shows the SDK's own generic sentence.
-    expect(probe.current?.state.castError).toBe('')
+    // An empty message: the question shows the SDK's own generic sentence.
+    expect(probe.current?.state).toMatchObject({ castError: '', castQuestionId: 'q1' })
     expect(probe.current?.casting).toBe(false)
     expect(logged).toHaveBeenCalledWith('Voter cast failed:', expect.any(Error))
     logged.mockRestore()
   })
 
-  // The SDK refuses a cast over eligibility before it signs anything: the form says so, and it is not a failed cast.
-  it('a stale form is not a failed cast: no late or unknown outcome, its sentence is kept (SDK 4.3)', async () => {
-    sdk.vote.mockResolvedValueOnce(false)
-    sdk.errors = { root: { vote: { message: 'errors.vote_eligibility_changed' } } }
-    render(
-      <AllProviders>
-        <VoterFlowProvider brand={{ branded: false, name: 'Ateneu' }}>
-          <Probe />
-        </VoterFlowProvider>
-      </AllProviders>
-    )
-    await waitFor(() => expect(probe.current).toBeDefined())
+  it('drops the outcome of a cast that settles after the voter signed out, so the next voter gets no receipt', async () => {
+    let land: (value: string) => void = () => undefined
+    sdk.vote.mockImplementationOnce(() => new Promise<string>((resolve) => (land = resolve)))
+    await renderFlow()
+    act(() => sdk.answer?.({ '0': '1' }, { name: '0' }))
+    let cast: Promise<void> | undefined
+    act(() => {
+      cast = probe.current?.castQuestion(0)
+    })
+    act(() => probe.current?.signOut())
     await act(async () => {
-      await probe.current?.cast()
+      land('v1')
+      await cast
     })
-    expect(probe.current?.state).toMatchObject({
-      castError: 'errors.vote_eligibility_changed',
-      castUnconfirmed: false,
-      castFailedAt: null,
-    })
-  })
-
-  it('no question left to this voter: the cast shows no failed sentence, the check decides (SDK 4.3)', async () => {
-    sdk.vote.mockResolvedValueOnce(false)
-    sdk.errors = { root: { vote: { message: 'errors.vote_ineligible_questions' } } }
-    render(
-      <AllProviders>
-        <VoterFlowProvider brand={{ branded: false, name: 'Ateneu' }}>
-          <Probe />
-        </VoterFlowProvider>
-      </AllProviders>
-    )
-    await waitFor(() => expect(probe.current).toBeDefined())
-    await act(async () => {
-      await probe.current?.cast()
-    })
-    expect(probe.current?.state).toMatchObject({ castError: null, castDone: false })
+    expect(probe.current?.state).toMatchObject({ landed: {}, castDone: false, justCast: false })
   })
 })

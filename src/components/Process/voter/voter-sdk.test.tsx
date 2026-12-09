@@ -19,7 +19,7 @@ import { useOwnedAnswers } from './use-owned-answers'
 import { formValuesFor, initialVoterState, voterReducer } from './voter-flow'
 import { VoterFlowContext } from './flow-context'
 import { QuestionScreen } from './screens/QuestionScreen'
-import { testFacts, testFlow } from './test-flow'
+import { testFacts, testFlow, testRoom } from './test-flow'
 
 // The real SDK everywhere: the setup file stubs react-components' hooks for component tests.
 vi.mock('@vocdoni/react-components', async (importOriginal) => importOriginal())
@@ -232,7 +232,7 @@ describe('answers owned by the flow survive the SDK form reset (audit F1)', () =
   })
 })
 
-describe('casting through the SDK vote() with the review screen as the confirmation (audit F3)', () => {
+describe('casting through the SDK vote() with no confirmation dialog', () => {
   it('signs every question in one batch with no dialog, and keeps the SDK sentence when it fails', async () => {
     signBatch = () => ({ signatures: [] })
     renderVoter()
@@ -300,7 +300,7 @@ describe('the question screen shows the errors that stop a cast and hides the se
   }
   const renderQuestion = (
     election = process(),
-    flow = testFlow({ election, facts: testFacts({ questionCount: 2 }) })
+    flow = testFlow({ election, facts: testFacts({ room: testRoom(['open', 'open']) }) })
   ) =>
     render(
       <AllProviders>
@@ -310,7 +310,7 @@ describe('the question screen shows the errors that stop a cast and hides the se
               <QuestionsFormProvider>
                 <VoterFlowContext.Provider value={flow}>
                   <Form />
-                  <QuestionScreen index={0} paused={false} />
+                  <QuestionScreen index={0} votable />
                 </VoterFlowContext.Provider>
               </QuestionsFormProvider>
             </ConfirmProvider>
@@ -321,11 +321,12 @@ describe('the question screen shows the errors that stop a cast and hides the se
   // The test i18n has no react-components strings, so the SDK's localiser answers with the key.
   const unsupportedNotice = 'errors.question_unsupported'
 
-  it('offers Back on the first question too, to the welcome screen (a phone has no rail)', () => {
-    const flow = testFlow({ election: process(), facts: testFacts({ questionCount: 2 }) })
+  it('the first question offers no "Previous", and abstaining moves on (a phone has no rail)', () => {
+    const flow = testFlow({ election: process(), facts: testFacts({ room: testRoom(['open', 'open']) }) })
     renderQuestion(process(), flow)
-    fireEvent.click(screen.getByRole('button', { name: 'voter.back' }))
-    expect(flow.back).toHaveBeenCalledWith(0)
+    expect(screen.queryByRole('button', { name: 'voter.room.read_prev' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'voter.walk.abstain' }))
+    expect(flow.goTo).toHaveBeenCalledWith({ name: 'question', index: 1 })
   })
 
   it('shows the SDK notice of a question whose ballot type is not supported, once', async () => {

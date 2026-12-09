@@ -21,72 +21,56 @@ const election = testElection({
   })),
 })
 const room = testRoom(['closed', 'closed', 'toOpen'])
-const view = (screenValue: VoterScreen, browsable = false) => (
+const view = (screenValue: VoterScreen, together = false) => (
   <VoterFlowContext.Provider
     value={testFlow({
       screen: screenValue,
       moved: true,
       election,
-      facts: testFacts({ room, browsable }),
+      walk: together ? [] : [0, 1, 2],
+      facts: testFacts({ room, openSetTogether: together }),
     })}
   >
     <VoterView />
   </VoterFlowContext.Provider>
 )
 
-describe('VoterView, question by question', () => {
-  it.each<[VoterScreen, VoterScreen]>([
-    [
-      { kind: 'roomMissed', index: 0 },
-      { kind: 'roomMissed', index: 1 },
-    ],
-    [
-      { kind: 'roomVoted', index: 0, record: 'recorded' },
-      { kind: 'roomVoted', index: 1, record: 'recorded' },
-    ],
-    [
-      { kind: 'voted', index: 0 },
-      { kind: 'voted', index: 1 },
-    ],
-  ])('moves the focus to the new heading when %o turns to another question (gate-3 F9)', (from, to) => {
-    const { rerender } = render(view(from))
+describe('VoterView', () => {
+  it('moves the focus to the new heading when the walk turns to another question', () => {
+    const { rerender } = render(view({ kind: 'question', index: 0, votable: false }))
     const first = screen.getByRole('heading', { level: 1 })
     expect(first).toHaveFocus()
-    // The voter moved on (the rail, a link); then the same frame comes back for the next question.
     first.blur()
-    rerender(view(to))
+    rerender(view({ kind: 'question', index: 1, votable: false }))
     expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
   })
 
-  it('shows the open set on one screen, its heading focused again when the set changes (gate-3 F9)', () => {
-    const { rerender } = render(view({ kind: 'roomSet', set: [0, 1], paused: false }))
+  it('a question that turns votable in place keeps the focus where it was', () => {
+    const { rerender } = render(view({ kind: 'question', index: 2, votable: false }))
+    const next = screen.getByRole('button', { name: 'voter.walk.to_summary' })
+    next.focus()
+    rerender(view({ kind: 'question', index: 2, votable: true }))
+    expect(screen.getByRole('heading', { level: 2, name: 'Question 3' })).not.toHaveFocus()
+    expect(document.activeElement).not.toBe(screen.queryByRole('heading', { level: 1 }))
+  })
+
+  it('shows the rail and the strip on the walk and the summary', () => {
+    render(view({ kind: 'summary' }))
+    expect(screen.getAllByRole('button', { name: /Question 1/ }).length).toBeGreaterThan(0)
+  })
+
+  it('shows the open set on one screen, its heading focused again when the set changes', () => {
+    const { rerender } = render(view({ kind: 'roomSet', set: [0, 1] }, true))
     expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
     expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(2)
-    rerender(view({ kind: 'roomSet', set: [1, 2], paused: false }))
+    rerender(view({ kind: 'roomSet', set: [1, 2] }, true))
     expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
   })
 
-  it('a cast set that loses a question remounts on the single question, its heading focused (gate-3 F9)', () => {
-    const { rerender } = render(view({ kind: 'roomVoted', index: 0, record: 'recorded', set: [0, 1] }))
-    const first = screen.getByRole('heading', { level: 1 })
-    expect(first).toHaveFocus()
-    first.blur()
-    rerender(view({ kind: 'roomVoted', index: 0, record: 'recorded' }))
-    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
-  })
-
-  it('the open set carries no legal notice, like the question it replaces', () => {
+  it('the walk and the open set carry no legal notice, the screens around them do', () => {
     expect(showsLegalNotice('roomSet')).toBe(false)
-  })
-  it.each<VoterScreen>([
-    { kind: 'question', index: 0, paused: false, set: true },
-    { kind: 'review', paused: false, set: true, index: 1 },
-    { kind: 'paused' },
-  ])('offers the next question on %o when the vote shows every question (F9)', (screenValue) => {
-    const { unmount } = render(view(screenValue, true))
-    expect(screen.getByRole('button', { name: 'voter.room.read_next' })).toBeInTheDocument()
-    unmount()
-    render(view(screenValue))
-    expect(screen.queryByRole('button', { name: 'voter.room.read_next' })).not.toBeInTheDocument()
+    expect(showsLegalNotice('question')).toBe(false)
+    expect(showsLegalNotice('summary')).toBe(false)
+    expect(showsLegalNotice('identify')).toBe(true)
   })
 })

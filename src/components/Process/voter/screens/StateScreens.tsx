@@ -135,13 +135,14 @@ export const UpcomingScreen = () => {
  * What a cast that failed as the vote closed left on chain, in one true sentence (gate F6, gate-2 N2): nothing, some
  * questions (how many, with their codes), or not known (it may have landed: "Comprova el teu vot" asks again). Once
  * every question is on chain (a vote from another device, or one recovered at the end) nothing is said about it.
- * A cast held open by a dropped answer (`heldByDrop`) shows its codes too, as the review does.
+ * A cast held open by a dropped answer (`heldByDrop`) shows its codes too, as its question does.
  */
 const useFailedCast = () => {
   const { t } = useTranslation()
-  const { election, state, chain } = useVoterFlow()
-  // A question-by-question voter cast only the questions they tried: one never cast is not an answer that failed.
-  const byQuestion = isQuestionByQuestion(election)
+  const { election, state, chain, facts } = useVoterFlow()
+  // Casting one question at a time (the walk, or a vote that started paused), the voter cast only the questions they
+  // tried: one never cast is not an answer that failed.
+  const byQuestion = isQuestionByQuestion(election) || !facts.openSetTogether
   const records = election.questions.flatMap((question, index) => {
     const record = chain[index] ?? 'missing'
     // Never asked to vote it (its eligibility): not one the cast left missing.
@@ -215,32 +216,6 @@ export const ClosedScreen = () => {
         // is asked of the chain again, which only a sign-in reaches (`chain`).
         note={anonymous || !facts.connected || cast.unknown ? <CheckVoteAction chain={cast.unknown} /> : undefined}
       />
-    </Centred>
-  )
-}
-
-/** Board V4VoterWideMore 1: paused before the voter started; the page resumes by itself. */
-export const PausedScreen = () => {
-  const { t } = useTranslation()
-  const { election } = useVoterFlow()
-  const { title, day, time } = useVoteTexts()
-  const end = resolveEndDate(election)
-  return (
-    <Centred
-      kind='paused'
-      headingMt='2.5'
-      kicker={
-        <Status.Root size='ballot' tone='warning'>
-          <Status.Indicator />
-          {t('voter.status.paused')}
-        </Status.Root>
-      }
-      title={title}
-      body={t('voter.paused.body')}
-    >
-      <NoticeCard title={t('voter.paused.card_title')}>
-        {end ? <LocalText>{t('voter.paused.card_body', { date: day(end), time: time(end) })}</LocalText> : null}
-      </NoticeCard>
     </Centred>
   )
 }

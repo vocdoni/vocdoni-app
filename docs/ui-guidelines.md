@@ -515,8 +515,7 @@ Text roles, in the voter's tracking (`letterSpacings.voter`) on the running line
 18px), `ballot-body` (16px: help, field values, agenda rows, the shell's root), `ballot-hint` (15px: hints, notices,
 receipt rows), `ballot-label` (a field's label, 15px medium), `ballot-button` (17px, the button recipe sets the
 weight), `ballot-rail-title` (the vote's title, 15px, 17px from `lg`, semibold), `ballot-rail-meta` (13px, 14px from
-`lg`), `ballot-progress` (the strip's label, 13px medium), `ballot-status` (13.5px medium), `ballot-row-value` (a review
-value, 16px, 17px from `lg`, 550), `ballot-phase` (17px), `ballot-open-title` (22px semibold), `ballot-caption` (15px,
+`lg`), `ballot-progress` (the strip's label, 13px medium), `ballot-status` (13.5px medium), `ballot-phase` (17px), `ballot-open-title` (22px semibold), `ballot-caption` (15px,
 550), `ballot-result-title` (17px semibold), and in mono `ballot-code-digit` (26px),
 `ballot-rank` (15px), `ballot-figure` (12px), `ballot-figure-fold` (11px, no tracking: a fold's "+4" in the agenda's badge), `ballot-receipt` (13px), `ballot-code` (13px with no tracking: agenda
 numbers, a share); the top bar's `topbar-name` (15px, 550), `topbar-link` (14px medium) and `topbar-lang` (13px medium on
@@ -540,8 +539,6 @@ Recipes at the voter scale:
   from `lg`) under it; the hint at 15px, 14px under the options.
 - `Card variant='ballot'` (thin ring, 12px corners, rows 14px and 18px in; its title is `ballot-body` in semibold) and
   `'ballot-notice'` (one notice: padded 18px and 20px, a semibold title over a quiet note).
-- `ReviewRow` (the review card's rows, `first` for the card's top row and `shaded` for the vote-weight row): a label
-  in `body` over its value, the Change action in `ballot-caption` on the right, a hairline above it.
 - `ElectionHeader`: the organiser's header image on the voter page, cut to the card's 12px corners.
 - `Alert layout='ballot'` with `status='warning'` or `'error'`: a tinted band in ink with the inner hairline, 12px
   corners, 15px text with a semibold lead sentence, no icon. The page sets `role='status'` or `role='alert'`.
@@ -559,6 +556,7 @@ visible and accessible string as a prop and hold no logic: the page translates a
 - `VoterCredit`: "Votació feta amb" and the Vocdoni wordmark in ink (`text`, `brand`).
 - `StepProgress`: the strip's label and the 3px line on its bottom rule (`label`, `value`, `total`); the label is a
   polite live region that announces each change, and the bar under it is `aria-hidden`; nothing for a one-question vote.
+  `action` puts a text action at the label's end (the `row` slot), shown with one question too.
 - `StepRail`: the numbered agenda from `lg` (`items`: `number`, `title`, `state` `pending`, `now`, `done`, `skipped` or `more`, `detail`,
   `onSelect` to make the row a button, `current` for the step on screen); the `current` row has `aria-current='step'`
   and reads in `fg` semibold, whatever its `state` (`now` only says the question is open now). With a step on screen, the other
@@ -573,8 +571,7 @@ visible and accessible string as a prop and hold no logic: the page translates a
   row of buttons too wide for the column wraps. The bar carries `data-layout` (`row` or `stacked`). Inside `VoterShell` the column keeps clear
   of it (`spacing.ballot.dock`, `.dock.stacked`) and the foot's credit hides below `md`. The DOM keeps secondary, main, tertiary at every width, so the reading
   and focus order is the desktop's; below `md` only the look moves the main action up (`order`), as it does the note.
-- `AgendaList`: the ruled list of questions (`label`, `items` with `number`, `title`, `note`, `done`): a `done` item
-  draws a tick in place of its number, and its text ("Voted") is read after the title by screen readers.
+- `AgendaList`: the ruled list of questions (`label`, `items` with `number`, `title`).
 - `PhaseList`: the phases while a vote is sent (`items` with `state` `done`, `now` or `next`); the current disc turns
   unless the reader asks for less motion.
 - `SuccessDisc`: the green disc over a vote that landed (decoration only).

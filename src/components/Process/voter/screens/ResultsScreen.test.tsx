@@ -16,7 +16,7 @@ const PROTOCOL = {
   costFromWeight: false,
 }
 
-/** Two single-choice questions with a tally: 6 and 3 of 9 voters each, in a census of 12. */
+/** Two single-choice questions with a tally: 6 and 3 of 9 voters each, in a census of 12. Together: the count is exact. */
 const tallied = ({
   results = [['6', '3']],
   voteCount = 9,
@@ -37,6 +37,7 @@ const tallied = ({
       ballotProtocol: PROTOCOL,
       secretUntilTheEnd: secret,
       status: 'ONGOING',
+      metadata: { voterLayout: 'together' },
       results: { voteCount, maxVoters: 12, finalResults, results },
     })),
   }) as VotingProcessResponse
@@ -55,7 +56,7 @@ describe('ResultsScreen', () => {
     expect(screen.getByTestId('voter-screen')).toHaveAttribute('data-screen', 'results')
     expect(title()).toHaveTextContent('voter.results.provisional_title')
     expect(screen.getByText('voter.status.open_until')).toBeInTheDocument()
-    expect(screen.getByTestId('process-vote-count')).toHaveTextContent('voter.results.turnout')
+    expect(screen.getByTestId('process-vote-count')).toHaveTextContent(/^voter\.results\.turnout$/)
     expect(screen.getByText(/voter\.results\.provisional_note/)).toBeInTheDocument()
     expect(screen.getAllByRole('progressbar')).toHaveLength(4)
     expect(leading()).toBeNull()
@@ -83,11 +84,18 @@ describe('ResultsScreen', () => {
     expect(screen.getByTestId('process-vote-count')).toHaveTextContent(/^voter\.results\.turnout_any_share$/)
   })
 
+  it('hedges the count one question per screen, where each question is cast alone', () => {
+    const walk = tallied()
+    walk.questions = walk.questions.map((question) => ({ ...question, metadata: undefined }))
+    show('provisional', { election: walk })
+    expect(screen.getByTestId('process-vote-count')).toHaveTextContent(/^voter\.results\.turnout_any$/)
+  })
+
   it('final (board M11): the closed line, the share of the census, the leading choice set apart and never named', () => {
     show('final', { election: tallied({ finalResults: true }), facts: testFacts({ status: 'RESULTS' }) })
     expect(title()).toHaveTextContent('voter.results.final_title')
     expect(screen.getByText('voter.results.closed_on')).toBeInTheDocument()
-    expect(screen.getByTestId('process-vote-count')).toHaveTextContent('voter.results.turnout_share')
+    expect(screen.getByTestId('process-vote-count')).toHaveTextContent(/^voter\.results\.turnout_share$/)
     expect(screen.getByText('Yes 1').closest('[data-leading]')).not.toBeNull()
     expect(screen.getByText('No 1').closest('[data-leading]')).toBeNull()
     expect(screen.queryByText(/winner|guanya/i)).toBeNull()

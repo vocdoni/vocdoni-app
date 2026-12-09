@@ -7,19 +7,22 @@ import type { VoterScreenKind } from '../voter-flow'
 
 type FrameProps = {
   kind: VoterScreenKind
-  /** Screens from `welcome` on show the agenda, answers or vote ids: kept out of session replays (audit F13). */
+  /** Screens that show the voter's answers or vote ids: kept out of session replays. */
   privateContent?: boolean
+  /** A question of the walk: whether it can be voted now (`data-votable`, the e2e handle of its state). */
+  votable?: boolean
   children: ReactNode
 }
 
 /**
  * The main column's content for one screen. `data-screen` is the e2e handle of the screen on display.
  */
-export const VoterScreenFrame = ({ kind, privateContent = false, children }: FrameProps) => (
+export const VoterScreenFrame = ({ kind, privateContent = false, votable, children }: FrameProps) => (
   // data-testid: the e2e suite waits on the screen being shown, and the screens share every structural element.
   <Box
     data-testid='voter-screen'
     data-screen={kind}
+    data-votable={votable === undefined ? undefined : String(votable)}
     className={privateContent ? 'ph-no-capture' : undefined}
     display='flex'
     flexDirection='column'

@@ -521,6 +521,35 @@ describe('VoteSummary', () => {
     })
   })
 
+  // Not started paused: one per screen casts each question alone, so the count is a floor; together it is exact.
+  describe('a vote of two questions that did not start paused', () => {
+    const withLayout = (voterLayout?: string) =>
+      createProcess({
+        questions: [question('q1', 'ONGOING', 184), question('q2', 'ONGOING', 150)].map((entry) =>
+          voterLayout ? { ...entry, metadata: { voterLayout } } : entry
+        ),
+      })
+
+    it('words the count as a floor one question per screen, and keeps the rows and the calendar of its kind', () => {
+      renderSummary(withLayout(), 184)
+
+      expect(
+        screen.getByRole('heading', { name: 'At least 184 of 312 people have voted on a question, 59%.' })
+      ).toBeInTheDocument()
+      expect(
+        screen.getByRole('progressbar', { name: 'At least 184 of 312 people voted on a question, 59%' })
+      ).toBeInTheDocument()
+      expect(screen.getByText('Vote opened')).toBeInTheDocument()
+    })
+
+    it('words the count as exact when the questions are shown together', () => {
+      renderSummary(withLayout('together'), 184)
+
+      expect(screen.getByRole('heading', { name: '184 of 312 people have voted, 59%.' })).toBeInTheDocument()
+      expect(screen.getByRole('progressbar', { name: '184 of 312 people voted, 59%' })).toBeInTheDocument()
+    })
+  })
+
   describe('a question-by-question vote', () => {
     const questions = [
       question('q1', 'ENDED', 200, ['150', '50']),

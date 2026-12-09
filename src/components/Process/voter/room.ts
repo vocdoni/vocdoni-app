@@ -1,7 +1,7 @@
-import type { RoomFacts, RoomQuestion, VoterScreen, VoterScreenKind } from './voter-flow'
+import type { RoomFacts, RoomQuestion, VoterScreen } from './voter-flow'
 import { isRoomCast, isRoomEligible, roomGroup } from './voter-flow'
 
-// The question-by-question rail and strip (boards V4VoterWideLive / M4VoterLive 0 to 4 and 1b; rulings R6, R7).
+// The rail and the strip of the walk and of a together vote.
 
 /** A question's look in the rail (ui/StepRail state) and which note goes under its title. */
 export type RoomRowState = 'pending' | 'now' | 'done' | 'skipped'
@@ -19,24 +19,6 @@ export type RoomNote =
   | 'closedUnknown'
   | 'closedLate'
   | 'canceled'
-
-/** The frames of a question-by-question vote: they carry the strip, the progress line and the rail. */
-export const ROOM_SCREENS: ReadonlySet<VoterScreenKind> = new Set<VoterScreenKind>([
-  'roomNotStarted',
-  'roomOpen',
-  'roomQuestion',
-  'roomSet',
-  'roomAll',
-  'roomRead',
-  'roomVoted',
-  'roomSkipped',
-  'roomMissed',
-  'roomClosedVoted',
-  'roomNone',
-  'voted',
-])
-
-export const isRoomScreen = (screen: VoterScreen): boolean => ROOM_SCREENS.has(screen.kind)
 
 const CLOSED = new Set(['closed', 'notOpened', 'canceled'])
 const isClosed = (question: RoomQuestion) => CLOSED.has(question.state)
@@ -157,93 +139,37 @@ export const roomRail = (room: RoomFacts, skipped: readonly string[], expanded: 
   return entries
 }
 
-export type RoomProgressKind =
-  | 'notStarted'
-  | 'read'
-  | 'open'
-  | 'paused'
-  | 'voted'
-  | 'votedSet'
-  | 'lost'
-  | 'lostSet'
-  | 'skipped'
-  | 'none'
-/**
- * What the strip says and how far its line goes: `value` of `total` (StepProgress). `places` names a cast set's
- * questions (1-based, among the votable ones) for the votedSet and lostSet kinds.
- */
-export type RoomProgress = {
-  kind: RoomProgressKind
-  current: number
-  closed: number
-  total: number
-  value: number
-  places?: number[]
-}
+export type RoomProgressKind = 'open' | 'skipped' | 'none'
+/** What a together vote's strip says and how far its line goes: `value` of `total` (StepProgress). */
+export type RoomProgress = { kind: RoomProgressKind; current: number; closed: number; total: number; value: number }
 
 /**
- * The strip below `lg` (R6, R7): "Encara no s'ha obert cap pregunta" (line empty); the open question's place with
- * "oberta ara", "ja has votat" or "No l'has votada" (line to its end); a lost vote says it was not recorded, never
- * "ja has votat" (gate-3 F2); "Cap pregunta oberta. 3 de 4 tancades" (line to the closed ones). A held question reads
- * its place alone. Null off the room frames.
+ * A together vote's strip below `lg`: the open set's last question with "open now", or "You haven't voted on it" once
+ * skipped (line to its place); "No question open. 3 of 4 closed" (line to the closed ones). Null on any other screen.
  */
 export const roomProgress = (room: RoomFacts, screen: VoterScreen): RoomProgress | null => {
   // The strip counts the questions this voter may vote, so its places run over those alone (the rail keeps the numbers).
   const votable = room.questions.filter(isRoomEligible)
   const total = votable.length
   const closed = votable.filter(isClosed).length
-  const placeOf = (index: number): number => votable.indexOf(room.questions[index]) + 1
   const at = (kind: RoomProgressKind, index: number): RoomProgress => {
-    const current = placeOf(index)
+    const current = votable.indexOf(room.questions[index]) + 1
     return { kind, current, closed, total, value: current }
   }
-  const atSet = (kind: RoomProgressKind, set: readonly number[]): RoomProgress => ({
-    ...at(kind, set[set.length - 1]),
-    places: set.map(placeOf),
-  })
   switch (screen.kind) {
-    case 'roomNotStarted':
-      return { kind: 'notStarted', current: 0, closed, total, value: 0 }
     case 'roomOpen':
       return at('open', screen.index)
-    case 'roomQuestion':
-      return at(screen.paused ? 'paused' : 'open', screen.index)
-    // An open set on one screen: its place is the set's last question (the line runs to it).
     case 'roomSet':
-      return at(screen.paused ? 'paused' : 'open', screen.set[screen.set.length - 1])
-    case 'roomRead':
-      return at('read', screen.index)
-    // The voted view: the question read, one at a time; together, every question is on screen and the strip is empty.
-    case 'voted':
-      return screen.index !== undefined ? at('read', screen.index) : null
+      return at('open', screen.set[screen.set.length - 1])
     // Every question on one screen: the line runs to the last open one, or to the closed ones when none is open.
     case 'roomAll': {
       const group = roomGroup(room.questions)
       if (group.length) return at('open', group[group.length - 1])
       return { kind: 'none', current: 0, closed, total, value: closed }
     }
-    // Several open questions cast together: the strip names them, and its line runs to the set's last question.
-    case 'roomVoted': {
-      const lost = screen.record === 'lost'
-      if (screen.set) return atSet(lost ? 'lostSet' : 'votedSet', screen.set)
-      return at(lost ? 'lost' : 'voted', screen.index)
-    }
     case 'roomSkipped':
       return at('skipped', screen.index)
-    // An open set answered in one form: its place is the set's last question (the line runs to it).
-    case 'question':
-      return screen.set ? at('open', screen.index) : null
-    case 'review':
-      return screen.set && screen.index !== undefined ? at('open', screen.index) : null
-    case 'roomMissed':
-    case 'roomClosedVoted':
-    case 'roomNone':
-      return { kind: 'none', current: 0, closed, total, value: closed }
     default:
       return null
   }
 }
-
-/** The next question to open ("La següent"), or -1. */
-export const roomNextIndex = (room: RoomFacts): number =>
-  room.questions.findIndex((question) => question.state === 'toOpen')

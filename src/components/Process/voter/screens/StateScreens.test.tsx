@@ -14,7 +14,6 @@ import {
   CheckingScreen,
   ClosedScreen,
   NotEligibleScreen,
-  PausedScreen,
   UnavailableScreen,
   UpcomingScreen,
 } from './StateScreens'
@@ -42,7 +41,7 @@ describe('state screens', () => {
   it('closed shows the turnout with its denominator, the results and "Comprova el teu vot" for a visitor', () => {
     const flow = testFlow({ facts: testFacts({ status: 'ENDED', connected: false }) })
     renderWithFlow(<ClosedScreen />, flow)
-    expect(screen.getByTestId('process-vote-count')).toHaveTextContent('voter.closed.turnout')
+    expect(screen.getByTestId('process-vote-count')).toHaveTextContent(/^voter\.closed\.turnout/)
     fireEvent.click(screen.getByRole('button', { name: 'voter.results.show' }))
     expect(flow.showResults).toHaveBeenCalledWith(true)
     fireEvent.click(screen.getByRole('button', { name: 'voter.results.check_vote' }))
@@ -55,9 +54,21 @@ describe('state screens', () => {
     expect(screen.getByTestId('process-vote-count')).toHaveTextContent(/^voter\.closed\.turnout_any$/)
   })
 
-  it('closed does not hedge an all-at-once count', () => {
-    renderWithFlow(<ClosedScreen />, testFlow({ facts: testFacts({ status: 'ENDED', connected: false }) }))
+  it('closed does not hedge the count of a together vote, nor of a vote with one question', () => {
+    const together = testElection()
+    together.questions = together.questions.map((question) => ({ ...question, metadata: { voterLayout: 'together' } }))
+    const facts = testFacts({ status: 'ENDED', connected: false })
+    const { unmount } = renderWithFlow(<ClosedScreen />, testFlow({ election: together, facts }))
     expect(screen.getByTestId('process-vote-count')).toHaveTextContent(/^voter\.closed\.turnout$/)
+    unmount()
+    const single = testElection({ questions: testElection().questions.slice(0, 1) })
+    renderWithFlow(<ClosedScreen />, testFlow({ election: single, facts }))
+    expect(screen.getByTestId('process-vote-count')).toHaveTextContent(/^voter\.closed\.turnout$/)
+  })
+
+  it('closed hedges the count one question per screen: a voter may have voted on one question only', () => {
+    renderWithFlow(<ClosedScreen />, testFlow({ facts: testFacts({ status: 'ENDED', connected: false }) }))
+    expect(screen.getByTestId('process-vote-count')).toHaveTextContent(/^voter\.closed\.turnout_any$/)
   })
 
   it('closed tells a signed-in member who checked their vote that none of theirs was found', () => {
@@ -131,16 +142,20 @@ describe('state screens', () => {
     unmount()
     renderWithFlow(
       <ClosedScreen />,
-      testFlow({ facts: testFacts({ status: 'ENDED' }), state: { ...initialVoterState, castError: '' } })
+      testFlow({
+        facts: testFacts({ status: 'ENDED', openSetTogether: true }),
+        state: { ...initialVoterState, castError: '' },
+      })
     )
     expect(screen.getByRole('alert')).toHaveTextContent('voter.closed.not_cast')
   })
 
   // Gate-2 N2: the sentence follows what the chain is known to hold, never "not recorded" for an answer that is.
+  // A together vote's batch: every question of it was tried.
   describe('closed after a cast that failed as the vote closed (gate-2 N2)', () => {
     const closedWith = (chain: VoterFlow['chain'], voteIds: Record<string, string> = {}) => {
       const flow = testFlow({
-        facts: testFacts({ status: 'ENDED' }),
+        facts: testFacts({ status: 'ENDED', openSetTogether: true }),
         state: { ...initialVoterState, castError: 'x' },
         chain,
         voteIds,
@@ -235,6 +250,37 @@ describe('state screens', () => {
       expect(screen.getByRole('alert')).toHaveTextContent('Only 1 of your 2 answers was recorded')
     })
 
+    // One question per screen casts each question alone, whether or not the vote started paused.
+    it('counts only the questions tried on a walk that did not start paused', async () => {
+      const [first, second] = testElection().questions
+      const flow = testFlow({
+        election: testElection({ questions: [first, second, { ...second, id: 'q3' }] }),
+        facts: testFacts({ status: 'ENDED' }),
+        state: { ...initialVoterState, castError: 'x', castQuestionId: 'q2' },
+        chain: ['recorded', 'missing', 'missing'],
+      })
+      const i18nInstance = await createTestI18n({
+        resources: {
+          en: { common: { 'voter.closed.partly_cast': 'Only {{count}} of your {{total}} answers was recorded' } },
+        },
+      })
+      renderWithFlow(<ClosedScreen />, flow, { i18nInstance })
+      expect(screen.getByRole('alert')).toHaveTextContent('Only 1 of your 2 answers was recorded')
+    })
+
+    it('says nothing of a failed cast on a walk when the only question cast is on chain', () => {
+      renderWithFlow(
+        <ClosedScreen />,
+        testFlow({
+          facts: testFacts({ status: 'ENDED' }),
+          state: { ...initialVoterState, castError: 'x', castQuestionId: 'q1' },
+          chain: ['recorded', 'missing'],
+          voteIds: { q1: 'a3f1000000000000009c2e' },
+        })
+      )
+      expect(screen.queryByRole('alert')).toBeNull()
+    })
+
     // The check forgets a question's ineligibility once the vote ends: the session's own record still keeps it out.
     it('does not count a question the voter was seen ineligible for as missing, even after the end', () => {
       const flow = testFlow({
@@ -273,9 +319,7 @@ describe('state screens', () => {
     expect(screen.queryByText('voter.unavailable.body')).toBeNull()
   })
 
-  it('paused and canceled say what happens, with no ballot', () => {
-    renderWithFlow(<PausedScreen />, testFlow({ facts: testFacts({ status: 'PAUSED' }) }))
-    expect(screen.getByText('voter.paused.card_title')).toBeInTheDocument()
+  it('canceled says what happens, with no ballot', () => {
     renderWithFlow(<CanceledScreen />, testFlow({ facts: testFacts({ status: 'CANCELED' }) }))
     expect(screen.getByText('voter.canceled.card_title')).toBeInTheDocument()
   })

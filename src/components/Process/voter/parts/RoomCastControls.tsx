@@ -8,31 +8,35 @@ import { ScreenHint } from './ScreenParts'
 import { useCastArm } from './useCastArm'
 
 /**
- * The cast of a question-by-question ballot (its cast label, or the retry label after a failure): off, and described by
- * `describedBy`, until the ballot is `ready` and armed; then primary, running `onCast`.
+ * The cast of a question-by-question ballot (its cast label, or the retry label after a failure): off until the ballot
+ * is `ready` and armed; then primary, running `onCast`. Described by `describedBy` either way.
  */
 export const RoomCastButton = ({
   ready,
   failed,
   describedBy,
+  label,
   onCast,
 }: {
   ready: boolean
   failed: boolean
   describedBy?: string
+  /** The cast's words when it has not failed; the together cast's by default. */
+  label?: string
   onCast: () => void
 }) => {
   const { t } = useTranslation()
   const { facts, casting } = useVoterFlow()
   const armed = useCastArm()
-  const castLabel = failed ? t('voter.review.retry') : t('voter.review.cast')
+  const castLabel = failed ? t('voter.review.retry') : (label ?? t('voter.review.cast'))
   // Until the button is armed it shows the unavailable look too, so an answered ballot goes from off to primary and
   // never through a third grey.
   return ready && armed ? (
-    // data-testid: the cast step e2e waits on, as on review.
+    // data-testid: the cast step e2e waits on.
     <Button
       size='ballot'
       data-testid='voter-cast'
+      aria-describedby={describedBy}
       disabled={casting || facts.voting}
       loading={casting}
       onClick={onCast}

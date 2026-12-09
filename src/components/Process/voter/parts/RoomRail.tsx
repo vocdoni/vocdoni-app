@@ -5,8 +5,8 @@ import { useTranslation } from 'react-i18next'
 import { StepProgress } from '~components/ui/StepProgress'
 import { StepRail, type StepRailItem } from '~components/ui/StepRail'
 import { useVoterFlow } from '../flow-context'
-import { formatQuestionNumbers, textOf } from '../format'
-import { isRoomEligible } from '../voter-flow'
+import { textOf } from '../format'
+import { SUMMARY } from '../voter-flow'
 import { roomProgress, roomRail, type RoomNote, type RoomProgress, type RoomRailExpanded } from '../room'
 
 // Literal keys, so the extractor sees every one.
@@ -42,20 +42,17 @@ export const noteText = (t: TFunction, note: RoomNote): string => {
 }
 
 /**
- * A question-by-question vote's agenda from `lg` (board V4VoterWideLive): each question's state for this voter, the
- * long agenda folded (1b). Not a navigation, the open question's ballot comes by itself, unless the vote shows every
- * question: then each row goes to its question (`readQuestion`).
+ * The agenda from `lg`: each question's state for this voter, the long agenda folded. On the walk every question of
+ * it is a link to its screen, a canceled one stays unlinked, and a last row goes to the summary. A together vote's rows
+ * are not links: its questions are on one screen.
  */
 export const RoomRail = () => {
   const { t } = useTranslation()
-  const { election, facts, state, screen, readQuestion } = useVoterFlow()
-  // Rows are links where the voter browses one question at a time, to a visible question only (spec D4).
-  const links = screen.kind === 'voted' ? screen.index !== undefined : !!facts.browsable
-  // The question on screen, read or answered (spec D7 b); a screen of several questions marks none.
-  const several = screen.kind === 'review' || ('set' in screen && Array.isArray(screen.set))
-  const onScreen = !several && 'index' in screen && screen.index !== undefined ? screen.index : -1
+  const { facts, state, screen, walk, casting, goTo, election } = useVoterFlow()
+  const onScreen = screen.kind === 'question' ? screen.index : -1
   const [expanded, setExpanded] = useState<RoomRailExpanded>({ closed: false, more: false })
   if (!facts.room) return null
+  const onWalk = !facts.openSetTogether
   const items: StepRailItem[] = roomRail(facts.room, state.skipped, expanded).map((entry) => {
     if (entry.kind === 'closed') {
       return {
@@ -98,31 +95,30 @@ export const RoomRail = () => {
       current: entry.index === onScreen,
       detail: noteText(t, entry.note),
       onSelect:
-        links && isRoomEligible(facts.room.questions[entry.index]) ? () => readQuestion(entry.index) : undefined,
+        onWalk && walk.includes(entry.index) && !casting
+          ? () => goTo({ name: 'question', index: entry.index })
+          : undefined,
     }
   })
+  if (onWalk) {
+    const summary = screen.kind === 'summary'
+    items.push({
+      id: 'summary',
+      number: '',
+      title: t('voter.walk.summary'),
+      state: summary ? 'now' : 'pending',
+      current: summary,
+      onSelect: summary || casting ? undefined : () => goTo(SUMMARY),
+    })
+  }
   return <StepRail items={items} />
 }
 
-const progressLabel = (t: TFunction, language: string, progress: RoomProgress): string => {
-  const { current, total, closed, places = [] } = progress
+const progressLabel = (t: TFunction, progress: RoomProgress): string => {
+  const { current, total, closed } = progress
   switch (progress.kind) {
-    case 'notStarted':
-      return t('voter.progress.room_not_started')
-    case 'read':
-      return t('voter.progress.question', { current, total })
     case 'open':
       return t('voter.progress.room_open', { current, total })
-    case 'paused':
-      return t('voter.progress.question', { current, total })
-    case 'voted':
-      return t('voter.progress.room_voted', { current, total })
-    case 'votedSet':
-      return t('voter.progress.room_voted_set', { numbers: formatQuestionNumbers(places, language), total })
-    case 'lost':
-      return t('voter.progress.room_lost', { current, total })
-    case 'lostSet':
-      return t('voter.progress.room_lost_set', { numbers: formatQuestionNumbers(places, language), total })
     case 'skipped':
       return t('voter.progress.room_skipped', { current, total })
     case 'none':
@@ -130,13 +126,29 @@ const progressLabel = (t: TFunction, language: string, progress: RoomProgress): 
   }
 }
 
-/** The strip's label and line below `lg` on a question-by-question vote (R6, R7). */
+/**
+ * The strip's label and line below `lg`. On the walk: "Question N of M" over the walk, with the way to the summary
+ * beside it (the summary itself shows no step). A together vote: its set's place (`roomProgress`).
+ */
 export const RoomStepProgress = () => {
-  const { t, i18n } = useTranslation()
-  const { facts, screen } = useVoterFlow()
+  const { t } = useTranslation()
+  const { facts, screen, walk, casting, goTo } = useVoterFlow()
+  if (screen.kind === 'question') {
+    const current = walk.indexOf(screen.index) + 1
+    return (
+      <StepProgress
+        label={t('voter.progress.question', { current, total: walk.length })}
+        value={current}
+        total={walk.length}
+        action={
+          <Button variant='text-action' disabled={casting} onClick={() => goTo(SUMMARY)}>
+            {t('voter.walk.summary')}
+          </Button>
+        }
+      />
+    )
+  }
   const progress = facts.room ? roomProgress(facts.room, screen) : null
   if (!progress) return null
-  return (
-    <StepProgress label={progressLabel(t, i18n.language, progress)} value={progress.value} total={progress.total} />
-  )
+  return <StepProgress label={progressLabel(t, progress)} value={progress.value} total={progress.total} />
 }

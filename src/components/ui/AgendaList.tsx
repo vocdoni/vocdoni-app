@@ -1,6 +1,5 @@
-import { Box, Icon, useSlotRecipe, VisuallyHidden, type BoxProps } from '@chakra-ui/react'
+import { Box, useSlotRecipe, type BoxProps } from '@chakra-ui/react'
 import { useId, type ReactNode } from 'react'
-import { CheckIcon } from '~theme/icons'
 import { AgendaList as agendaListRecipe } from '~theme/recipes/voterLists'
 
 export type AgendaListItem = {
@@ -8,19 +7,15 @@ export type AgendaListItem = {
   /** "1", "2"… */
   number: string
   title: ReactNode
-  /** A quiet line under the title. */
-  note?: ReactNode
-  /** A step already done: a tick in place of the number, with this text for screen readers ("Voted"). */
-  done?: string
 }
 
 export type AgendaListProps = {
-  /** The list's label and accessible name: "Preguntes a votar", "La següent". */
+  /** The list's label and accessible name: "Preguntes a votar". */
   label: string
   items: AgendaListItem[]
 } & Omit<BoxProps, 'css'>
 
-/** The questions of a vote as a ruled list (the welcome screen), or the next one when none is open. */
+/** The questions of a vote as a ruled list, on identify. */
 export const AgendaList = ({ label, items, ...props }: AgendaListProps) => {
   const styles = useSlotRecipe({ recipe: agendaListRecipe })()
   const labelId = useId()
@@ -33,18 +28,10 @@ export const AgendaList = ({ label, items, ...props }: AgendaListProps) => {
         {items.map((item) => (
           <Box as='li' key={item.id} css={styles.item}>
             <Box as='span' css={styles.number} aria-hidden>
-              {item.done ? <Icon as={CheckIcon} css={styles.tick} /> : item.number}
+              {item.number}
             </Box>
             <Box as='span' css={styles.body}>
-              <span>
-                {item.title}
-                {item.done && <VisuallyHidden>{` (${item.done})`}</VisuallyHidden>}
-              </span>
-              {item.note && (
-                <Box as='span' css={styles.note}>
-                  {item.note}
-                </Box>
-              )}
+              <span>{item.title}</span>
             </Box>
           </Box>
         ))}

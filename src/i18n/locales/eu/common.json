@@ -1374,7 +1374,7 @@
       "layout": {
         "label": "Nola erakusten dira galderak?",
         "one_by_one": "Bat pantailako",
-        "one_by_one_help": "Botoemaileek galdera bati erantzuten diote aldi bakoitzean, eta erantzunak berrikusten dituzte bozkatu aurretik. Galdera askotarako edo luzeetarako egokia.",
+        "one_by_one_help": "Botoemaileek galdera bat ikusten dute aldi bakoitzean, eta bakoitza bere aldetik bozkatzen dute. Galdera asko edo luzeak dituztenentzat egokia.",
         "together": "Denak pantaila batean",
         "together_help": "Botoemaileek galdera guztiak batera ikusten dituzte eta denak batera bozkatzen dituzte. Galdera gutxi eta laburretarako egokia."
       },
@@ -1392,7 +1392,7 @@
         "closed": "Itxita",
         "example": "Adibide bat lagineko galderekin",
         "hide": "Ezkutatu aurrebista",
-        "one_by_one": "Botoemaileek galdera bat erantzuten dute pantailako, eta erantzunak berrikusten dituzte bozkatu aurretik. Galdera guztiak batera bozkatzen dituzte. Ondoren, galdera bakoitza ikusten dute bere botoarekin eta ziurtagiriarekin.",
+        "one_by_one": "Botoemaileek galdera bat ikusten dute pantaila bakoitzean, eta bakoitza bere aldetik bozkatzen dute, edo abstenitu egiten dira. Amaieran, laburpen batek galdera bakoitza erakusten du, bere botoarekin eta ziurtagiriarekin.",
         "open": "Orain irekita",
         "question": "{{number}}. galdera",
         "show": "Erakutsi aurrebista",
@@ -1923,27 +1923,17 @@
       "card_title": "Akats bat dela uste duzu?",
       "title": "Ez duzu botorik bozketa honetan"
     },
-    "not_you": "Ez zara zu? <exit>Irten</exit>",
     "paused": {
-      "body": "Erakundeak bozketa aldi baterako gelditu du. Une honetan ezin da bozkatu.",
-      "card_body": "Orri hau bere kabuz eguneratuko da bozketa berriro hasten denean. Bozketa itxiko da: {{date}}, {{time}}.",
-      "card_title": "Itzuli geroxeago",
       "notice_body": "Ez itxi orria: bozketa berriro hasten denean jarraitu ahal izango duzu.",
       "notice_end": "Bozketa itxiko da: {{date}}, {{time}}.",
       "notice_title": "Bozketa aldi baterako gelditu da."
     },
     "progress": {
       "question": "Galdera: {{current}}/{{total}}",
-      "review": "Berrikuspena",
-      "room_lost": "Galdera: {{current}}/{{total}}, errorea: zure botoa ez da erregistratu",
-      "room_lost_set": "Galderak: {{numbers}} (guztira {{total}}), errorea: zure botoetako batzuk ez dira erregistratu",
       "room_none_one": "Ez dago galderarik irekita. {{count}}/{{total}} itxita",
       "room_none_other": "Ez dago galderarik irekita. {{count}}/{{total}} itxita",
-      "room_not_started": "Oraindik ez da galderarik ireki",
       "room_open": "Galdera: {{current}}/{{total}}, orain irekita",
-      "room_skipped": "Galdera: {{current}}/{{total}}, irekita. Ez duzu bozkatu.",
-      "room_voted": "Galdera: {{current}}/{{total}}, bozkatu duzu",
-      "room_voted_set": "Galderak: {{numbers}} (guztira {{total}}), bozkatu dituzu"
+      "room_skipped": "Galdera: {{current}}/{{total}}, irekita. Ez duzu bozkatu."
     },
     "question": {
       "approval_over": "Gehienez {{max}} aukeratu. Kendu gainerakoak jarraitzeko.",
@@ -1963,12 +1953,8 @@
       "help_single": "Aukeratu erantzun bat.",
       "missing_one": "{{count}} falta da.",
       "missing_other": "{{count}} falta dira.",
-      "rank_all": "Ordenatu guztiak",
       "rank_position": "{{position}}. postuan ({{total}} guztira). Sakatu kentzeko.",
       "rank_unranked": "Ordenatu gabe. Sakatu {{position}}. postuan jartzeko."
-    },
-    "rail": {
-      "review": "Berrikusi eta eman botoa"
     },
     "receipt": {
       "anonymous_warning": "<strong>Boto anonimoa:</strong> gorde ziurtagiri hau orain; plataformak ezin izango dizu berriro erakutsi.",
@@ -2026,25 +2012,15 @@
     },
     "review": {
       "cast": "Eman botoa",
-      "change": "Aldatu",
-      "change_label": "Aldatu galdera honen erantzuna: {{question}}",
-      "kicker": "Azken urratsa",
       "note": "Behin emanda, ezin da aldatu.",
-      "retry": "Saiatu berriro",
-      "title": "Hau da bozkatuko duzuna",
-      "weight_label": "Zure botoaren pisua",
-      "weight_value": "Zure botoak {{weight}} balio du"
+      "retry": "Saiatu berriro"
     },
     "room": {
-      "closed_label": "{{number}}. galdera, itxita",
-      "closed_title": "{{number}}. galdera itxi da",
-      "closed_voted_help": "Bozkatu duzu.",
       "fold_closed": "{{from}}-{{to}} galderak",
       "fold_closed_note": "Itxita.",
       "fold_more_one": "Beste {{count}} galdera",
       "fold_more_other": "Beste {{count}} galdera",
       "fold_more_note": "{{from}}. galderatik {{to}}. galderara.",
-      "kicker": "Galderak banan-banan irekitzen dira.",
       "kicker_set": "Galderak elkarrekin irekitzen dira.",
       "late_help": "Zure botoa galdera itxi ondoren iritsi zen eta ez da zenbatu.",
       "late_title": "Zure botoa berandu iritsi da",
@@ -2052,37 +2028,23 @@
       "lost_help": "Zure botoa baimendu zen, baina ez da erregistrora iritsi eta gailu honek ezin du berriro bidali. Jarri harremanetan erakundearekin.",
       "lost_help_several": "Zure botoak baimendu ziren, baina ez dira erregistrora iritsi eta gailu honek ezin ditu berriro bidali. Jarri harremanetan erakundearekin.",
       "lost_title": "Errore bat gertatu da zure botoa bidaltzean",
-      "lost_title_set_one": "{{numbers}}. galderaren gaineko zure botoa ez da erregistratu",
-      "lost_title_set_other": "{{numbers}} galderen gaineko zure botoak ez dira erregistratu",
       "lost_title_several": "Errore bat gertatu da zure botoak bidaltzean",
-      "missed_help": "Ez duzu bozkatu.",
-      "missed_title": "{{number}}. galdera itxi da",
-      "next": "Hurrengoa",
       "none_body": "Bat irekitzen denean, hemen agertuko da bere kabuz. Ez duzu orria berrkargatu beharrik.",
       "none_title": "Une honetan ez dago galderarik irekita",
-      "not_started_body": "Erakundeak lehen galdera irekitzen duenean, hemen agertuko da berez. Ez duzu orria berriz kargatu behar.",
       "not_started_line": "Ez da oraindik hasi",
-      "not_started_title": "Bozketa ez da oraindik hasi",
       "note_weighted": "Zure botoak {{weight}} balio du. Behin emanda, ezin da aldatu.",
       "open_label": "{{number}}. galdera, orain irekita",
       "open_label_set": "Orain irekita dauden galderak",
       "open_now": "Orain irekita dauden galderak: {{numbers}}",
       "open_title": "Galdera bat irekita dago",
       "open_title_set": "Galderak irekita daude",
-      "paused_label": "{{number}}. galdera, pausatuta",
       "paused_title_set": "Galdera hauek pausatuta daude",
-      "preparing": "Hurrengo galdera prestatzen ari da. Hemen agertuko da bere kabuz, irekitzen denean.",
-      "questions": "Galderak",
-      "read_next": "Hurrengo galdera",
       "read_prev": "Aurreko galdera",
       "result_provisional": "Behin-behineko emaitza",
       "result_title": "Emaitza",
       "show_them": "Erakutsi",
-      "skip": "Galdera hau ez bozkatu",
       "skip_set": "Galdera hauek ez bozkatu",
-      "skipped_help": "Ez da ezer bidali. Irekita dagoen bitartean, oraindik bozka dezakezu.",
       "skipped_help_set": "Ez da ezer bidali. Irekita dauden bitartean, oraindik bozka ditzakezu.",
-      "skipped_title": "Ez duzu {{number}}. galderan bozkatu",
       "skipped_title_set": "Ez duzu galdera hauetan bozkatu",
       "state": {
         "canceled": "Bertan behera utzita",
@@ -2103,15 +2065,9 @@
       "unconfirmed_help": "Konexio-errore bat gertatu da bidaltzean. Baliteke erregistratuta egotea.",
       "unconfirmed_title": "Ezin izan dugu zure botoa berretsi",
       "vote_now": "Bozkatu orain",
-      "vote_open_questions": "Bozkatu irekitako galderak",
       "vote_question": "Bozkatu {{number}}. galderan",
       "vote_question_set": "Bozkatu galdera hauetan",
       "voted_elsewhere": "Galdera honetan beste gailu batetik bozkatu zenuen jada.",
-      "voted_elsewhere_set": "Galdera hauetan beste gailu batetik bozkatu zenuen jada.",
-      "voted_elsewhere_some_one": "{{numbers}}. galderan beste gailu batetik bozkatu zenuen jada.",
-      "voted_elsewhere_some_other": "{{numbers}} galderetan beste gailu batetik bozkatu zenuen jada.",
-      "voted_title": "Botoa eman da {{number}}. galderan",
-      "voted_title_set": "Botoak eman dira galdera hauetan",
       "will_vote": "Hau bozkatuko duzu: <answer>{{answer}}</answer>",
       "you_voted": "Hau bozkatu duzu: <answer>{{answer}}</answer>"
     },
@@ -2157,10 +2113,20 @@
       "body": "Ezin da berriro bozkatu.",
       "title": "Dagoeneko bozkatu duzu"
     },
+    "walk": {
+      "abstain": "Abstenitu galdera honetan",
+      "abstain_note": "Abstenitzeak ez du ezer bidaltzen. Galdera hau irekita dagoen bitartean bozka dezakezu.",
+      "next": "Hurrengoa",
+      "not_votable": "{{number}}. galdera ezin da orain bozkatu.",
+      "opened": "{{number}}. galdera irekita dago",
+      "opened_many_one": "{{count}} galdera irekita dago",
+      "opened_many_other": "{{count}} galdera irekita daude",
+      "summary": "Laburpena",
+      "to_summary": "Joan laburpenera",
+      "vote": "Bozkatu"
+    },
     "welcome": {
-      "continue": "Jarraitu bozkatzen",
-      "lead": "Hauek dira bozketa honen galderak.",
-      "start": "Hasi bozkatzen"
+      "lead": "Hauek dira bozketa honen galderak."
     }
   },
   "voter_anonymity": "Boto-emaileen anonimotasuna",

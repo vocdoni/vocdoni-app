@@ -13,18 +13,18 @@ import { VoterActionBar } from '../parts/VoterActionBar'
 import { isRoomCast, isRoomEligible, roomGroup } from '../voter-flow'
 
 /**
- * The questions visible to this voter on one screen (`roomAll`, spec D4): the open ones answerable, the rest read-only
- * with their state. One "Emet el vot" casts exactly the open ones (`castGroup`); no skip and no "Enrere". Never
- * remounted while the vote runs, so a question that opens or closes changes in place and the live region says so.
+ * A together vote's questions on one screen (`roomAll`): the open ones answerable, the rest read-only with their state
+ * and result. One cast sends exactly the open ones (`castGroup`); no skip and no "Back". Never remounted while the
+ * vote runs, so a question that opens or closes changes in place and the live region says so.
  */
 export const RoomAllScreen = () => {
   const { t, i18n } = useTranslation()
   const { election, facts, state, moved, lockedNotice, castGroup, anonymous, voteIds } = useVoterFlow()
   const questions = facts.room?.questions ?? []
-  // The anonymous code exists only in this session: shown as soon as one of its votes lands, as `roomVoted` does.
+  // The anonymous code exists only in this session: shown as soon as one of its votes lands, as a question of the walk does.
   const keepCode = anonymous && questions.some((question) => isRoomCast(question) && !!voteIds[question.id])
   const group = roomGroup(questions)
-  const paused = facts.room?.voteState === 'paused'
+  const paused = !!facts.wholePause
   const ready = !paused && group.length > 0 && group.every((index) => facts.answered[index])
   const failed = state.castError !== null
   const baseId = useId()

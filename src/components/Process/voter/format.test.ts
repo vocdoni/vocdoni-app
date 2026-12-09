@@ -158,15 +158,28 @@ describe('textOf', () => {
 })
 
 describe('voterTurnout', () => {
+  // A together vote: each voter casts every question at once, so the count is exact.
+  const metadata = { voterLayout: 'together' }
   const election = {
     questions: [
-      { id: 'q1', results: { voteCount: 184, maxVoters: 312 } },
-      { id: 'q2', results: { voteCount: 180, maxVoters: 312 } },
+      { id: 'q1', metadata, results: { voteCount: 184, maxVoters: 312 } },
+      { id: 'q2', metadata, results: { voteCount: 180, maxVoters: 312 } },
     ],
   } as never
 
   it('counts the most voted question and takes the census from the read', () => {
     expect(voterTurnout(election, {})).toEqual({ count: 184, total: 312 })
+  })
+
+  it('says "at least" one question per screen, where each question is cast alone, unless the vote has one', () => {
+    const walk = {
+      questions: [
+        { id: 'q1', results: { voteCount: 184, maxVoters: 312 } },
+        { id: 'q2', results: { voteCount: 180, maxVoters: 312 } },
+      ],
+    } as never
+    expect(voterTurnout(walk, {})).toEqual({ count: 184, total: 312, atLeast: true })
+    expect(voterTurnout({ questions: [{ id: 'q1', results: { voteCount: 3 } }] } as never, {})).toEqual({ count: 3 })
   })
 
   it('says "at least" question by question, where the count is the highest per-question one', () => {

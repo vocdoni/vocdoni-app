@@ -1374,7 +1374,7 @@
       "layout": {
         "label": "Wie werden die Fragen angezeigt?",
         "one_by_one": "Eine pro Seite",
-        "one_by_one_help": "Die Wählenden beantworten eine Frage nach der anderen und prüfen ihre Antworten, bevor sie abstimmen. Ideal für viele oder lange Fragen.",
+        "one_by_one_help": "Die Wählenden sehen jeweils eine Frage und stimmen bei jeder einzeln ab. Ideal für viele oder lange Fragen.",
         "together": "Alle auf einer Seite",
         "together_help": "Die Wählenden sehen alle Fragen zusammen und stimmen über alle auf einmal ab. Ideal für wenige kurze Fragen."
       },
@@ -1392,7 +1392,7 @@
         "closed": "Geschlossen",
         "example": "Ein Beispiel mit Beispielfragen",
         "hide": "Vorschau ausblenden",
-        "one_by_one": "Die Wählenden beantworten eine Frage pro Seite und prüfen ihre Antworten, bevor sie abstimmen. Sie stimmen über alle Fragen auf einmal ab. Danach sehen sie jede Frage mit ihrer Stimme und deren Beleg.",
+        "one_by_one": "Die Wählenden sehen eine Frage pro Seite und stimmen bei jeder einzeln ab oder enthalten sich. Am Ende zeigt eine Übersicht jede Frage mit ihrer Stimme und deren Beleg.",
         "open": "Jetzt geöffnet",
         "question": "Frage {{number}}",
         "show": "Vorschau anzeigen",
@@ -1923,27 +1923,17 @@
       "card_title": "Hältst du das für einen Fehler?",
       "title": "Du bist in dieser Abstimmung nicht stimmberechtigt"
     },
-    "not_you": "Nicht du? <exit>Abmelden</exit>",
     "paused": {
-      "body": "Die Organisation hat die Abstimmung vorübergehend pausiert. Gerade kannst du nicht abstimmen.",
-      "card_body": "Diese Seite aktualisiert sich von selbst, sobald es weitergeht. Die Abstimmung endet am {{date}} um {{time}}.",
-      "card_title": "Schau später wieder vorbei",
       "notice_body": "Schließ die Seite nicht: Du kannst weitermachen, sobald es weitergeht.",
       "notice_end": "Die Abstimmung endet am {{date}} um {{time}}.",
       "notice_title": "Die Abstimmung wurde vorübergehend pausiert."
     },
     "progress": {
       "question": "Frage {{current}} von {{total}}",
-      "review": "Überprüfung",
-      "room_lost": "Frage {{current}} von {{total}}, Fehler: deine Stimme wurde nicht erfasst",
-      "room_lost_set": "Fragen {{numbers}} von {{total}}, Fehler: einige deiner Stimmen wurden nicht erfasst",
       "room_none_one": "Keine Frage geöffnet. {{count}} von {{total}} geschlossen",
       "room_none_other": "Keine Frage geöffnet. {{count}} von {{total}} geschlossen",
-      "room_not_started": "Noch keine Frage geöffnet",
       "room_open": "Frage {{current}} von {{total}}, jetzt geöffnet",
-      "room_skipped": "Frage {{current}} von {{total}}, geöffnet. Du hast nicht abgestimmt.",
-      "room_voted": "Frage {{current}} von {{total}}, du hast abgestimmt",
-      "room_voted_set": "Fragen {{numbers}} von {{total}}, du hast abgestimmt"
+      "room_skipped": "Frage {{current}} von {{total}}, geöffnet. Du hast nicht abgestimmt."
     },
     "question": {
       "approval_over": "Wähle höchstens {{max}}. Entferne die überzähligen, um fortzufahren.",
@@ -1963,12 +1953,8 @@
       "help_single": "Wähle eine Antwort.",
       "missing_one": "Noch {{count}} fehlt.",
       "missing_other": "Noch {{count}} fehlen.",
-      "rank_all": "Alle ordnen",
       "rank_position": "Auf Platz {{position}} von {{total}}. Antippen, um sie zu entfernen.",
       "rank_unranked": "Noch nicht eingeordnet. Antippen, um sie auf Platz {{position}} zu setzen."
-    },
-    "rail": {
-      "review": "Überprüfen und abstimmen"
     },
     "receipt": {
       "anonymous_warning": "<strong>Anonyme Stimmabgabe:</strong> Speichere diese Quittung jetzt, die Plattform kann sie dir nicht erneut anzeigen.",
@@ -2026,25 +2012,15 @@
     },
     "review": {
       "cast": "Stimme abgeben",
-      "change": "Ändern",
-      "change_label": "Antwort zu {{question}} ändern",
-      "kicker": "Letzter Schritt",
       "note": "Einmal abgegeben, lässt sie sich nicht mehr ändern.",
-      "retry": "Erneut versuchen",
-      "title": "So stimmst du ab",
-      "weight_label": "Dein Stimmgewicht",
-      "weight_value": "Deine Stimme zählt {{weight}}"
+      "retry": "Erneut versuchen"
     },
     "room": {
-      "closed_label": "Frage {{number}}, geschlossen",
-      "closed_title": "Frage {{number}} wurde geschlossen",
-      "closed_voted_help": "Du hast abgestimmt.",
       "fold_closed": "Fragen {{from}} bis {{to}}",
       "fold_closed_note": "Geschlossen.",
       "fold_more_one": "{{count}} weitere Frage",
       "fold_more_other": "{{count}} weitere Fragen",
       "fold_more_note": "Von {{from}} bis {{to}}.",
-      "kicker": "Die Fragen öffnen sich nacheinander.",
       "kicker_set": "Die Fragen öffnen sich gemeinsam.",
       "late_help": "Deine Stimme ist nach dem Schliessen der Frage eingegangen und wurde nicht gezählt.",
       "late_title": "Deine Stimme ist zu spät angekommen",
@@ -2052,37 +2028,23 @@
       "lost_help": "Deine Stimme wurde autorisiert, ist aber nicht im Register angekommen, und dieses Gerät kann sie nicht erneut senden. Wende dich an die Organisation.",
       "lost_help_several": "Deine Stimmen wurden autorisiert, sind aber nicht im Register angekommen, und dieses Gerät kann sie nicht erneut senden. Wende dich an die Organisation.",
       "lost_title": "Beim Senden deiner Stimme ist ein Fehler aufgetreten",
-      "lost_title_set_one": "Deine Stimme zu Frage {{numbers}} wurde nicht erfasst",
-      "lost_title_set_other": "Deine Stimmen zu den Fragen {{numbers}} wurden nicht erfasst",
       "lost_title_several": "Beim Senden deiner Stimmen ist ein Fehler aufgetreten",
-      "missed_help": "Du hast dazu nicht abgestimmt.",
-      "missed_title": "Frage {{number}} wurde geschlossen",
-      "next": "Als Nächstes",
       "none_body": "Sobald eine geöffnet wird, erscheint sie hier von selbst. Du musst die Seite nicht neu laden.",
       "none_title": "Im Moment ist keine Frage geöffnet",
-      "not_started_body": "Sobald die Organisation die erste Frage öffnet, erscheint sie hier von selbst. Du musst die Seite nicht neu laden.",
       "not_started_line": "Noch nicht begonnen",
-      "not_started_title": "Die Abstimmung hat noch nicht begonnen",
       "note_weighted": "Deine Stimme zählt {{weight}}. Einmal abgegeben, lässt sie sich nicht mehr ändern.",
       "open_label": "Frage {{number}}, jetzt geöffnet",
       "open_label_set": "Jetzt geöffnete Fragen",
       "open_now": "Jetzt geöffnete Fragen: {{numbers}}",
       "open_title": "Eine Frage ist geöffnet",
       "open_title_set": "Fragen sind geöffnet",
-      "paused_label": "Frage {{number}}, pausiert",
       "paused_title_set": "Diese Fragen sind pausiert",
-      "preparing": "Die nächste Frage wird vorbereitet. Sie erscheint hier von selbst, sobald sie sich öffnet.",
-      "questions": "Die Fragen",
-      "read_next": "Nächste Frage",
       "read_prev": "Vorherige Frage",
       "result_provisional": "Vorläufiges Ergebnis",
       "result_title": "Ergebnis",
       "show_them": "Anzeigen",
-      "skip": "Bei dieser Frage nicht abstimmen",
       "skip_set": "Bei diesen Fragen nicht abstimmen",
-      "skipped_help": "Es wurde nichts gesendet. Solange sie geöffnet bleibt, kannst du noch abstimmen.",
       "skipped_help_set": "Es wurde nichts gesendet. Solange sie geöffnet bleiben, kannst du noch abstimmen.",
-      "skipped_title": "Du hast bei Frage {{number}} nicht abgestimmt",
       "skipped_title_set": "Du hast bei diesen Fragen nicht abgestimmt",
       "state": {
         "canceled": "Abgebrochen",
@@ -2103,15 +2065,9 @@
       "unconfirmed_help": "Beim Senden ist ein Verbindungsfehler aufgetreten. Sie wurde möglicherweise erfasst.",
       "unconfirmed_title": "Wir konnten deine Stimme nicht bestätigen",
       "vote_now": "Jetzt abstimmen",
-      "vote_open_questions": "Bei den geöffneten Fragen abstimmen",
       "vote_question": "Bei Frage {{number}} abstimmen",
       "vote_question_set": "Bei diesen Fragen abstimmen",
       "voted_elsewhere": "Du hattest diese Frage bereits auf einem anderen Gerät abgestimmt.",
-      "voted_elsewhere_set": "Du hattest diese Fragen bereits auf einem anderen Gerät abgestimmt.",
-      "voted_elsewhere_some_one": "Du hattest Frage {{numbers}} bereits auf einem anderen Gerät abgestimmt.",
-      "voted_elsewhere_some_other": "Du hattest die Fragen {{numbers}} bereits auf einem anderen Gerät abgestimmt.",
-      "voted_title": "Stimme zu Frage {{number}} abgegeben",
-      "voted_title_set": "Stimmen zu diesen Fragen abgegeben",
       "will_vote": "Du wählst: <answer>{{answer}}</answer>",
       "you_voted": "Du hast gewählt: <answer>{{answer}}</answer>"
     },
@@ -2157,10 +2113,20 @@
       "body": "Du kannst nicht noch einmal abstimmen.",
       "title": "Du hast bereits abgestimmt"
     },
+    "walk": {
+      "abstain": "Bei dieser Frage enthalten",
+      "abstain_note": "Eine Enthaltung sendet nichts. Solange die Frage geöffnet bleibt, kannst du noch abstimmen.",
+      "next": "Weiter",
+      "not_votable": "Bei Frage {{number}} kann gerade nicht abgestimmt werden.",
+      "opened": "Frage {{number}} ist geöffnet",
+      "opened_many_one": "{{count}} Frage ist geöffnet",
+      "opened_many_other": "{{count}} Fragen sind geöffnet",
+      "summary": "Übersicht",
+      "to_summary": "Zur Übersicht",
+      "vote": "Abstimmen"
+    },
     "welcome": {
-      "continue": "Weiter abstimmen",
-      "lead": "Das sind die Fragen dieser Abstimmung.",
-      "start": "Abstimmung beginnen"
+      "lead": "Das sind die Fragen dieser Abstimmung."
     }
   },
   "voter_anonymity": "Anonymität der Wählenden",
