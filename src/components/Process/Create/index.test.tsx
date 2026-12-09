@@ -379,6 +379,27 @@ describe('useFormToVotingProcessRequest', () => {
       ])
     })
 
+    it('keeps the stored title of a restored blank choice', () => {
+      const { result } = renderHook(() => useFormToVotingProcessRequest())
+      const req = result.current(
+        {
+          ...mockForm,
+          questions: [
+            {
+              ...defaultQuestion,
+              title: 'Q',
+              blankChoice: true,
+              blankChoiceTitle: 'Vot en blanc',
+              options: [{ option: 'A' }, { option: 'B' }],
+            },
+          ],
+        },
+        censusSpec()
+      )
+
+      expect(req.questions[0].choices![2]).toEqual({ title: { default: 'Vot en blanc' }, value: 2, blank: true })
+    })
+
     it('appends the blank choice last on a multiple-choice question, without counting it in the limits', () => {
       const { result } = renderHook(() => useFormToVotingProcessRequest())
       const req = result.current(

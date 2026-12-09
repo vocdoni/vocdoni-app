@@ -196,6 +196,24 @@ describe('votingProcessToForm', () => {
         expect(form.questions[0].options.map((option) => option.option)).toEqual(['Option 1', 'Option 2'])
       })
 
+      it('keeps the stored title of the blank choice', () => {
+        const form = votingProcessToForm(
+          process({
+            questions: [
+              question([{ title: 'Option 1' }, { title: 'Option 2' }], {
+                choices: [
+                  { title: { default: 'Option 1' }, value: 0 },
+                  { title: { default: 'Option 2' }, value: 1 },
+                  { title: { default: 'Vot en blanc' }, value: 2, blank: true },
+                ] as VotingProcessQuestion['choices'],
+              }),
+            ],
+          })
+        )
+
+        expect(form.questions[0].blankChoiceTitle).toBe('Vot en blanc')
+      })
+
       it('leaves the flag off when the question has no blank choice', () => {
         const form = votingProcessToForm(withBlank(false))
 

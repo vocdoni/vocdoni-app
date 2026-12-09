@@ -98,7 +98,7 @@ export const votingProcessToForm = (process: VotingProcessResponse, disableAnony
           // The blank choice is restored as the toggle, not as one of the options.
           const allChoices = (question.choices ?? []) as BlankableChoice[]
           const optionChoices = allChoices.filter((choice) => !choice.blank)
-          const hasBlankChoice = optionChoices.length < allChoices.length
+          const blankChoice = allChoices.find((choice) => choice.blank)
 
           return {
             title: localStr(question.title),
@@ -116,7 +116,7 @@ export const votingProcessToForm = (process: VotingProcessResponse, disableAnony
             maxNumberOfChoices: isMultiChoice
               ? (question.typeSetup?.maxChoices ?? question.ballotProtocol?.maxCount ?? optionChoices.length)
               : null,
-            ...(hasBlankChoice && { blankChoice: true }),
+            ...(blankChoice && { blankChoice: true, blankChoiceTitle: localStr(blankChoice.title) }),
             options: optionChoices.map((choice) => {
               const meta = metas.find((entry) => entry.value === choice.value)
 

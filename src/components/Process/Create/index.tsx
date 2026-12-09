@@ -594,7 +594,10 @@ export const useFormToVotingProcessRequest = () => {
       // The blank choice goes last, after the options, so it stays out of the option indexes and limits.
       if (question.blankChoice) {
         choices.push({
-          title: { default: t('process_create.blank_choice.title', { defaultValue: 'Blank vote' }) },
+          title: {
+            default:
+              question.blankChoiceTitle || t('process_create.blank_choice.title', { defaultValue: 'Blank vote' }),
+          },
           value: question.options.length,
           blank: true,
         })
