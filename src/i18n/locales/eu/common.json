@@ -242,6 +242,7 @@
       "credentials_or_password_incorrect": "Ezin izan dugu zure identitatea egiaztatu. Egiaztatu zure kredentzialak eta pasahitza, eta saiatu berriro.",
       "participant_not_found": "Botogilea ez dago erroldan edo emandako kredentzialak ez dira zuzenak.",
       "requests_on_cooldown": "Eskaera gehiegi. Itxaron pixka bat berriro saiatu aurretik.",
+      "sms_unavailable": "Ezin dugu SMS bidezko kode bat bidali zenbaki honetara. Erabili beste modu bat jasotzeko edo jarri harremanetan erakundearekin.",
       "too_many_attempts": "Saiakera gehiegi. Saiatu berriro geroago.",
       "too_many_attempts_hours_one": "Saiakera gehiegi. Saiatu berriro {{count}} ordu barru.",
       "too_many_attempts_hours_other": "Saiakera gehiegi. Saiatu berriro {{count}} ordu barru.",
@@ -2138,6 +2139,7 @@
       "not_a_certificate": "Voters need a certificate already installed: idCAT Mòbil and Cl@ve are not certificates."
     },
     "code": {
+      "demo_sms_note": "Demo honetan, SMS kodeak +34600000-rekin hasten diren proba-zenbakietara soilik iristen dira. Kodea zenbakiaren azken 6 digituak dira.",
       "description": "Botoa eman aurretik, 6 digituko kode bat bidaltzen diegu botogilearen helbide elektronikora edo telefonora. Horrek frogatzen du berea dela, eta, beraz, inork ezin du beste norbaiten datuekin bozkatu.",
       "email_description": "Zure kide-zerrendako helbide elektronikora bidaltzen da.",
       "email_label": "Helbide elektronikoa",

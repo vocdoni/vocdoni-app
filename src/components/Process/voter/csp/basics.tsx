@@ -102,6 +102,16 @@ export const translateCspError = (
           })
         )
       }
+      case 40025:
+        // SMS delivery is unavailable for this number (e.g. test-only environment with no real SMS gateway).
+        if (step === 'identify' || step === 'resend')
+          return known(
+            t('csp.errors.sms_unavailable', {
+              defaultValue:
+                "We can't send a code by SMS to this number. Use another way to receive it, or contact the organization.",
+            })
+          )
+        break
       case 40103:
         return known(
           t('csp.errors.requests_on_cooldown', {

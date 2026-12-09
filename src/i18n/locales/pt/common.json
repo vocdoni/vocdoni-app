@@ -242,6 +242,7 @@
       "credentials_or_password_incorrect": "Não foi possível verificar a tua identidade. Confirma as tuas credenciais e a tua palavra-passe e tenta novamente.",
       "participant_not_found": "O votante não consta da lista de participantes ou as credenciais fornecidas estão incorretas.",
       "requests_on_cooldown": "Demasiados pedidos. Aguarda um momento antes de tentar novamente.",
+      "sms_unavailable": "Não podemos enviar um código por SMS para este número. Use outra forma de o receber ou contacte a organização.",
       "too_many_attempts": "Demasiadas tentativas. Tenta novamente mais tarde.",
       "too_many_attempts_hours_one": "Demasiadas tentativas. Tenta novamente daqui a {{count}} hora.",
       "too_many_attempts_hours_many": "Demasiadas tentativas. Tenta novamente daqui a {{count}} horas.",
@@ -2198,6 +2199,7 @@
       "not_a_certificate": "Voters need a certificate already installed: idCAT Mòbil and Cl@ve are not certificates."
     },
     "code": {
+      "demo_sms_note": "Nesta demo, os códigos SMS chegam apenas a números de teste que começam com +34600000. O código são os últimos 6 dígitos do número.",
       "description": "Antes de votar, enviamos um código de 6 dígitos para o email ou telemóvel do votante. Isto prova que lhe pertence, para que ninguém vote com os dados de outra pessoa.",
       "email_description": "Enviado para o email da tua base de membros.",
       "email_label": "Email",
