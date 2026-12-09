@@ -92,6 +92,10 @@ describe('Providers', () => {
   it('mounts without crashing', async () => {
     const { Providers } = await import('./Providers')
     expect(() => render(<Providers />)).not.toThrow()
+    // The router outlives the unmount (RoutesProvider never disposes it), so let its
+    // redirects (`/` to `/admin` to the signed-out sign-in page) land here, not mid-way
+    // through a later test.
+    await waitFor(() => expect(window.location.pathname).toBe('/account/signin'), { timeout: 25000 })
   }, 30000)
 
   it('does not overwrite the persisted preferred language when rendering a public page in english', async () => {
