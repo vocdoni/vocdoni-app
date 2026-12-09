@@ -20,13 +20,16 @@ import { useTranslation } from 'react-i18next'
 import { ModalForm, useModalForm } from '~components/Form/ModalForm'
 import { parseFormDateTime } from '~components/Process/Create/common'
 import { useToast } from '~components/Toast'
-import { MaxProcessDurationDays } from '~constants'
 import { useVoteText } from '~i18n/use-vote-text'
-import type { EndDateErrorKind, EndDateChange, EndDateFailure } from '~queries/process-end-date-change'
-import { endDateProblem, extensionBounds, MIN_LEAD_MS } from '~utils/end-date-extension'
+import {
+  type EndDateChange,
+  type EndDateErrorKind,
+  type EndDateFailure,
+  useEndDateErrorMessage,
+} from '~queries/process-end-date-change'
+import { type EndDateProblem, endDateProblem, extensionBounds } from '~utils/end-date-extension'
 import { useActions } from './ActionsContext'
 import { trackProcessAction } from './track'
-import { useNumberList } from './vote-questions'
 
 type EndFormValues = { endDate: string; endTime: string }
 
@@ -72,8 +75,7 @@ const ExtendEndDateForm = ({
 }: ExtendEndDateFormProps) => {
   const { t } = useTranslation()
   const { dateAt } = useVoteText()
-  const list = useNumberList()
-  const toast = useToast()
+  const message = useEndDateErrorMessage()
   const { formRef, setIsSubmitting } = useModalForm()
   const dateRef = useRef<HTMLInputElement | null>(null)
 
@@ -99,77 +101,14 @@ const ExtendEndDateForm = ({
     if (open && !failure) reset(formValuesOf(election.endDate))
   }, [open])
 
-  const failedQuestions = election.questions
-    .map((question, index) => ({ question, number: index + 1 }))
-    .filter(({ question }) => failure?.failedQuestionIds.includes(question.id))
-
-  // Says what happened in the organiser's words, never the backend's text. Shared by the field checks and the alert.
-  const messageFor = (kind: EndDateErrorKind): string => {
-    switch (kind) {
-      case 'busy':
-        return t('votes.manage.error.busy', {
-          defaultValue: 'Another change is under way. Try again in a few seconds.',
-        })
-      case 'timeout':
-        return t('votes.manage.error.timeout', {
-          defaultValue: 'This is taking longer than expected. The state will update on its own.',
-        })
-      case 'unavailable':
-        return t('votes.extend.error.unavailable', {
-          defaultValue: 'This vote can no longer change its end date.',
-        })
-      case 'ended':
-        return t('votes.extend.error.ended', { defaultValue: 'The vote has already ended, so its end cannot change.' })
-      case 'closing':
-        return t('votes.extend.error.closing', {
-          defaultValue: 'The vote is too close to its end to be extended safely.',
-        })
-      case 'tooSoon':
-        return t('votes.extend.error.too_soon', {
-          defaultValue: 'The new end must be at least {{minutes}} minutes after the current one.',
-          minutes: MIN_LEAD_MS / 60_000,
-        })
-      case 'tooLong':
-        return t('votes.extend.error.too_long', {
-          defaultValue: 'The vote can run for {{days}} days from its start at most.',
-          days: MaxProcessDurationDays,
-        })
-      case 'unfinished':
-        return t('votes.extend.error.unfinished', {
-          defaultValue: 'An earlier change did not finish. Try again to finish it.',
-        })
-      case 'changed':
-        return t('votes.extend.error.changed', {
-          defaultValue: 'The vote changed while you were editing it. Check its end and try again.',
-        })
-      case 'partial':
-        return t('votes.extend.error.partial', {
-          defaultValue_one: 'Question {{numbers}} could not be extended. Try again to finish it.',
-          defaultValue_other: 'Questions {{numbers}} could not be extended. Try again to finish them.',
-          count: failedQuestions.length,
-          numbers: list(failedQuestions),
-        })
-      case 'failed':
-        return t('votes.extend.error.failed', { defaultValue: 'The end date could not be changed. Try again.' })
-      case 'refused':
-        return t('votes.extend.error.refused', {
-          defaultValue: 'The end date could not be changed. Choose another end and try again.',
-        })
-      case 'other':
-        return t('votes.error.other', { defaultValue: 'Something went wrong. Reload the page and try again.' })
-    }
-  }
+  // Shared by the field checks and the alert.
+  const messageFor = (kind: EndDateErrorKind | EndDateProblem) => message(kind, failure, election)
 
   const timing = (_date: string, values: EndFormValues) => {
     if (!values.endDate || !values.endTime) return true
     const problem = endDateProblem(election, parseFormDateTime(values.endDate, values.endTime), now)
     return problem ? messageFor(problem) : true
   }
-
-  // Shown only while the dialog is closed: an open one already says it in its alert.
-  useEffect(() => {
-    if (failure && !open) toast({ title: messageFor(failure.kind), type: 'error' })
-  }, [failure])
 
   const dateRegister = register('endDate', {
     required: { value: true, message: t('form.error.field_is_required') },
@@ -216,7 +155,7 @@ const ExtendEndDateForm = ({
               <Alert.Description>{messageFor(failure.kind)}</Alert.Description>
             </Alert.Content>
             {retrying && (
-              <Button type='button' variant='ghost' disabled={pending} onClick={onChooseAnother}>
+              <Button variant='ghost' disabled={pending} onClick={onChooseAnother}>
                 {t('votes.extend.choose_another', { defaultValue: 'Choose another date' })}
               </Button>
             )}
@@ -240,7 +179,7 @@ const ExtendEndDateForm = ({
                 min={format(bounds.min, 'yyyy-MM-dd')}
                 max={format(bounds.max, 'yyyy-MM-dd')}
                 readOnly={retrying}
-                onFocus={() => !retrying && showPicker(dateRef)}
+                onClick={() => !retrying && showPicker(dateRef)}
               />
             </Box>
             <Box flex='1'>
@@ -288,6 +227,10 @@ export const ExtendEndDateDialog = ({ open, onClose, finalFocusEl, endDateChange
   const { now } = useActions()
   const toast = useToast()
   const { change, retry, pending, lastFailure, reset } = endDateChange
+  // A refusal is said once and not kept: the next opening shows the current end. A failure a resend can finish stays.
+  useEffect(() => {
+    if (!open && lastFailure && !lastFailure.retryable) reset()
+  }, [open])
   if (!election) return null
 
   const bounds = extensionBounds(election)

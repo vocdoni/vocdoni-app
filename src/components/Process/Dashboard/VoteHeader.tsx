@@ -309,7 +309,11 @@ const VoteMenu = ({ election, state, moreRef }: HeaderPartProps & { moreRef: Ref
   const [cancelling, setCancelling] = useState(false)
   const [extending, setExtending] = useState(false)
   // Held here, not in the dialog: a failed change must stay retryable after the window closes and the item goes.
-  const endDateChange = useProcessEndDateChange(election.id)
+  const endDateChange = useProcessEndDateChange(election.id, extending)
+  // A vote that ended while its dialog was open cannot show it any more: the menu must not keep it marked open.
+  useEffect(() => {
+    if (extending && !extensionBounds(election)) setExtending(false)
+  }, [extending, election])
   // The dialog opens only with bounds, so a retry without them would be a menu item that does nothing.
   const retryableFailure = !!endDateChange.lastFailure?.retryable && !!extensionBounds(election)
 

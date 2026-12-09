@@ -9,7 +9,7 @@ export const PER_QUESTION_MS = 60_000
 
 const DAY_MS = 24 * 60 * 60_000
 
-type EndDateProblem = 'tooSoon' | 'tooLong' | 'closing'
+export type EndDateProblem = 'tooSoon' | 'tooLong' | 'closing' | 'invalid'
 
 const parseDate = (value: string | undefined) => {
   const date = value ? new Date(value) : undefined
@@ -56,6 +56,8 @@ export const endDateProblem = (process: VotingProcessResponse, date: Date, now: 
   const closesAt = extensionClosesAt(process)
   if (!bounds || !closesAt) return undefined
   if (now >= closesAt) return 'closing'
+  // Compares false with both bounds, so an unparsable date would pass for a valid one.
+  if (isNaN(date.getTime())) return 'invalid'
   if (date < bounds.min) return 'tooSoon'
   if (date > bounds.max) return 'tooLong'
   return undefined

@@ -1,7 +1,7 @@
 import userEvent from '@testing-library/user-event'
 import type { VotingProcessResponse } from '@vocdoni/api-types'
 import type { ReactNode } from 'react'
-import { render, screen, TestMemoryRouter } from '~src/test-utils'
+import { render, screen, TestMemoryRouter, waitFor } from '~src/test-utils'
 import { setReactProvidersMock } from '~src/test-utils-react-providers-mock'
 import type { EndDateFailure } from '~queries/process-end-date-change'
 import { VoteHeader } from './VoteHeader'
@@ -10,10 +10,12 @@ import { VoteHeader } from './VoteHeader'
 let currentElection: VotingProcessResponse
 let extendable = false
 let lastFailure: EndDateFailure | undefined
+let extendDialogOpen = false
 
 afterEach(() => {
   extendable = false
   lastFailure = undefined
+  extendDialogOpen = false
 })
 
 vi.mock('@vocdoni/react-components', async (importOriginal) => {
@@ -33,7 +35,10 @@ vi.mock('~components/Actions', () => {
     ActionEnd: ActionButton,
     CancelVoteDialog: () => null,
     EndVoteDialog: () => null,
-    ExtendEndDateDialog: () => null,
+    ExtendEndDateDialog: ({ open }: { open: boolean }) => {
+      extendDialogOpen = open
+      return null
+    },
   }
 })
 vi.mock('~components/Actions/ActionsContext', async () => {
@@ -189,4 +194,28 @@ it("links the explorer of the vote's own chain, and leaves the link out on an un
 
   await open({ ...live, chainId: 'vocdoni/TEST/1' } as VotingProcessResponse)
   expect(screen.queryByRole('menuitem', { name: 'View in explorer' })).toBeNull()
+})
+
+it('closes the end-date dialog once the vote has no open question left to extend', async () => {
+  extendable = true
+  setReactProvidersMock({ useElection: () => ({ election: live, status: 'ONGOING' }) })
+  const { rerender } = render(
+    <TestMemoryRouter>
+      <VoteHeader />
+    </TestMemoryRouter>
+  )
+  await userEvent.click(screen.getByRole('button', { name: 'More actions' }))
+  await userEvent.click(await screen.findByRole('menuitem', { name: 'Extend the end date' }))
+  expect(extendDialogOpen).toBe(true)
+
+  // The vote ended while its dialog was open: the dialog cannot show, so the menu must not keep it marked open.
+  const ended = { ...live, questions: [{ ...live.questions[0], status: 'ENDED' }] } as unknown as VotingProcessResponse
+  setReactProvidersMock({ useElection: () => ({ election: ended, status: 'ENDED' }) })
+  rerender(
+    <TestMemoryRouter>
+      <VoteHeader />
+    </TestMemoryRouter>
+  )
+
+  await waitFor(() => expect(extendDialogOpen).toBe(false))
 })
