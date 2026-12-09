@@ -482,7 +482,7 @@ Not in `ui/`: `LabelledSeparator` (`~components/Layout/Separators`), a hairline 
 `ModalForm` (`~components/Form/ModalForm`) is a dialog wrapping a short form, with Cancel and a submit action that
 submits the form inside it and shows its loading state. The form inside must take `formRef` and `setIsSubmitting` from
 `useModalForm()` (as `src/components/Account/Password.tsx` does), otherwise submit does nothing and no loading state
-shows.
+shows. Pass `finalFocusEl` when the control that opened it can go (a menu item), so focus returns to the menu's trigger.
 
 New user-facing text in any of these goes through `t(…)`, like everywhere else (see `AGENTS.md`).
 
