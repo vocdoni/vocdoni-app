@@ -12,6 +12,12 @@ describe('TurnoutBar', () => {
     expect(screen.getByText('312')).toBeInTheDocument()
   })
 
+  it('ends the caption line with a note in words', () => {
+    render(<TurnoutBar caption='231 of 252 voted' aside='Abstention: 21, 8%' value={231} max={252} label='turnout' />)
+
+    expect(screen.getByText('Abstention: 21, 8%')).toBeInTheDocument()
+  })
+
   it('passes the ruler props through', () => {
     render(<TurnoutBar caption='400 of 312 voted' value={400} max={312} label='turnout' />)
 

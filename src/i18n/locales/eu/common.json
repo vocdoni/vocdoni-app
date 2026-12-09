@@ -2644,6 +2644,12 @@
         "of_one": "{{total}} pertsonatik {{count, number}}k bozkatu du, %{{percent}}.",
         "of_other": "{{total}} pertsonatik {{count, number}}k bozkatu dute, %{{percent}}."
       },
+      "identified_turnout": {
+        "abstention": "Abstentzioa: {{abstained}}, %{{percent}}",
+        "closed": "<b>Identifikatutako {{identified}} kideetatik {{voted}}k bozkatu dute</b><q>, %{{percent}}</q>",
+        "label": "Identifikatutako {{identified}} kideetatik {{voted}}k bozkatu dute {{number}}. galderan, %{{percent}}.",
+        "live": "<b>Identifikatutako {{identified}} kideetatik {{voted}}k bozkatu dute</b><q>, %{{percent}}</q>"
+      },
       "idle": {
         "by_question_body": "Hasten denean, galderak pausatuta egongo dira eta noiz nahi duzun irekiko dituzu.",
         "by_question_started_body": "Ireki lehen galdera bozketa hasteko.",

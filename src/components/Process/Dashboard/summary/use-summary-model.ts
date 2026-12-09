@@ -31,6 +31,11 @@ export type SummaryModel = {
   countUnknown: boolean
   /** The census size; without it there is no share to show. */
   total?: number
+  /**
+   * Members who entered their credentials on the voting page and had them accepted (a failed attempt does not count),
+   * voters included. Not served yet (vocdoni/saas-backend#962): what depends on it stays hidden until it is.
+   */
+  identified?: number
   percent?: number
   /** Results stay hidden until the vote (or each question) closes. */
   secret: boolean
@@ -67,6 +72,7 @@ export const useSummaryModel = (): SummaryModel | null => {
       count,
       countUnknown: !results && resultsFailed && !carried.length,
       total,
+      identified: undefined,
       percent: percentOf(count, total),
       secret: isSecretUntilTheEnd(election),
       endDate: state === 'closed' ? closed : (earlyEndDate ?? resolveEndDate(election)),

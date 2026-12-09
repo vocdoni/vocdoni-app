@@ -2644,6 +2644,12 @@
         "of_one": "Έχει ψηφίσει {{count, number}} από {{total}} άτομα, το {{percent}}%.",
         "of_other": "Έχουν ψηφίσει {{count, number}} από {{total}} άτομα, το {{percent}}%."
       },
+      "identified_turnout": {
+        "abstention": "Αποχή: {{abstained}}, το {{percent}}%",
+        "closed": "<b>Ψήφισαν {{voted}} από τα {{identified}} ταυτοποιημένα μέλη</b><q>, το {{percent}}%</q>",
+        "label": "{{voted}} από τα {{identified}} ταυτοποιημένα μέλη ψήφισαν στην ερώτηση {{number}}, το {{percent}}%.",
+        "live": "<b>Έχουν ψηφίσει {{voted}} από τα {{identified}} ταυτοποιημένα μέλη</b><q>, το {{percent}}%</q>"
+      },
       "idle": {
         "by_question_body": "Όταν ξεκινήσει, οι ερωτήσεις θα είναι σε παύση και θα τις ανοίγετε όποτε θέλετε.",
         "by_question_started_body": "Ανοίξτε την πρώτη ερώτηση για να ξεκινήσει η ψηφοφορία.",

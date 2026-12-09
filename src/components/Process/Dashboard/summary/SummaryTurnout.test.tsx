@@ -24,7 +24,7 @@ const fill = (name: string) => screen.getByRole('progressbar', { name }).getAttr
 
 describe('SummaryTurnout', () => {
   it('measures the identified and the voters against the census', () => {
-    render(<SummaryTurnout model={model()} identified={201} />)
+    render(<SummaryTurnout model={model({ identified: 201 })} />)
 
     expect(fill('In the census: 312 (members)')).toBe('100')
     expect(Number(fill('Identified: 201 (64% of the census)'))).toBeCloseTo(64.4, 1)
@@ -32,7 +32,7 @@ describe('SummaryTurnout', () => {
   })
 
   it('counts the abstention among the identified and over the census', () => {
-    render(<SummaryTurnout model={model()} identified={201} />)
+    render(<SummaryTurnout model={model({ identified: 201 })} />)
 
     expect(card().getByText(/Abstention among those identified: 17/).parentElement).toHaveTextContent(
       'Abstention among those identified: 17, 8%.'
@@ -54,14 +54,14 @@ describe('SummaryTurnout', () => {
   })
 
   it('never shows fewer identified than voters', () => {
-    render(<SummaryTurnout model={model()} identified={180} />)
+    render(<SummaryTurnout model={model({ identified: 180 })} />)
 
     expect(screen.getByRole('progressbar', { name: 'Identified: 184 (59% of the census)' })).toBeInTheDocument()
     expect(card().getByText(/Abstention among those identified: 0/)).toBeInTheDocument()
   })
 
   it('has no abstention among the identified when nobody identified', () => {
-    render(<SummaryTurnout model={model({ count: 0, percent: 0 })} identified={0} />)
+    render(<SummaryTurnout model={model({ count: 0, percent: 0, identified: 0 })} />)
 
     expect(card().queryByText(/Abstention among those identified/)).toBeNull()
     expect(card().getByText(/Abstention over the census: 312/).parentElement).toHaveTextContent('312, 100%.')
@@ -73,7 +73,7 @@ describe('SummaryTurnout', () => {
     ['no census size', { total: undefined }],
     ['an unknown count', { countUnknown: true }],
   ] as [string, Partial<SummaryModel>][])('shows nothing for %s', (_, overrides) => {
-    render(<SummaryTurnout model={model(overrides)} identified={201} />)
+    render(<SummaryTurnout model={model({ identified: 201, ...overrides })} />)
 
     expect(screen.queryByRole('region', { name: 'Who came in and who voted' })).toBeNull()
   })

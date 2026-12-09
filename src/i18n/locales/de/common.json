@@ -2644,6 +2644,12 @@
         "of_one": "{{count, number}} von {{total}} Personen hat abgestimmt, {{percent}} %.",
         "of_other": "{{count, number}} von {{total}} Personen haben abgestimmt, {{percent}} %."
       },
+      "identified_turnout": {
+        "abstention": "Enthaltung: {{abstained}}, {{percent}} %",
+        "closed": "<b>{{voted}} der {{identified}} identifizierten Mitglieder haben abgestimmt</b><q>, {{percent}} %</q>",
+        "label": "{{voted}} der {{identified}} identifizierten Mitglieder haben über Frage {{number}} abgestimmt, {{percent}} %.",
+        "live": "<b>{{voted}} der {{identified}} identifizierten Mitglieder haben abgestimmt</b><q>, {{percent}} %</q>"
+      },
       "idle": {
         "by_question_body": "Wenn sie beginnt, sind die Fragen pausiert, und du öffnest sie, wann du willst.",
         "by_question_started_body": "Öffne die erste Frage, um die Abstimmung zu beginnen.",

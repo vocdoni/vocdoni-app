@@ -2644,6 +2644,12 @@
         "of_one": "{{count, number}} of {{total}} people has voted, {{percent}}%.",
         "of_other": "{{count, number}} of {{total}} people have voted, {{percent}}%."
       },
+      "identified_turnout": {
+        "abstention": "Abstention: {{abstained}}, {{percent}}%",
+        "closed": "<b>{{voted}} of the {{identified}} identified members voted</b><q>, {{percent}}%</q>",
+        "label": "{{voted}} of the {{identified}} identified members voted on question {{number}}, {{percent}}%.",
+        "live": "<b>{{voted}} of the {{identified}} identified members have voted</b><q>, {{percent}}%</q>"
+      },
       "idle": {
         "by_question_body": "When it starts, the questions start paused and you open them when you choose.",
         "by_question_started_body": "Open the first question to start the vote.",

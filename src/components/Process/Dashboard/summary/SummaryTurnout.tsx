@@ -7,27 +7,18 @@ import { percentOf } from '~utils/vote-state'
 import { SummaryCardHeader } from './SummaryCardHeader'
 import type { SummaryModel } from './use-summary-model'
 
-type SummaryTurnoutProps = {
-  model: SummaryModel
-  /**
-   * Members who entered their credentials on the voting page and had them accepted (a failed attempt does not count),
-   * voters included. The backend does not serve it yet: without it the card leaves out that bar and the abstention
-   * that depends on it.
-   */
-  identified?: number
-}
-
 type Bar = { id: string; title: string; figure: number; note: string; tone: CensusRulerTone; closed?: boolean }
 
 /**
  * "Who came in and who voted": the census, the members who identified and those who voted as three bars on the
  * census' scale, then the abstention among the identified and over the census. All at once only (question by
  * question the count is a floor, so no abstention follows from it), and only with a census size and a count.
+ * Without the identified count (`model.identified`) it leaves out that bar and the abstention that depends on it.
  */
-export const SummaryTurnout = ({ model, identified }: SummaryTurnoutProps) => {
+export const SummaryTurnout = ({ model }: { model: SummaryModel }) => {
   const { t } = useTranslation()
   const titleId = useId()
-  const { state, byQuestion, count, countUnknown, total } = model
+  const { state, byQuestion, count, countUnknown, total, identified } = model
   if (state !== 'live' && state !== 'paused' && state !== 'closed') return null
   if (byQuestion || countUnknown || !total) return null
 

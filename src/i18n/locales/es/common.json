@@ -2751,6 +2751,12 @@
         "of_many": "Han votado {{count, number}} de {{total}} personas, el {{percent}}%.",
         "of_other": "Han votado {{count, number}} de {{total}} personas, el {{percent}}%."
       },
+      "identified_turnout": {
+        "abstention": "Abstención: {{abstained}}, el {{percent}}%",
+        "closed": "<b>Votaron {{voted}} de los {{identified}} miembros identificados</b><q>, el {{percent}}%</q>",
+        "label": "{{voted}} de los {{identified}} miembros identificados han votado la pregunta {{number}}, el {{percent}}%.",
+        "live": "<b>Han votado {{voted}} de los {{identified}} miembros identificados</b><q>, el {{percent}}%</q>"
+      },
       "idle": {
         "by_question_body": "Cuando empiece, las preguntas empezarán en pausa y las abrirás cuando quieras.",
         "by_question_started_body": "Abre la primera pregunta para empezar la votación.",
