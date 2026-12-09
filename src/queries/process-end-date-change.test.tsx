@@ -351,6 +351,20 @@ describe('useProcessEndDateChange', () => {
     })
   })
 
+  it('says a failure as a toast when the organiser left the vote with the dialog open', async () => {
+    let fail: (error: unknown) => void = () => undefined
+    client.jobs.waitFor.mockReturnValueOnce(new Promise((_, reject) => (fail = reject)))
+    const { result, unmount } = setup()
+
+    const sent = result.current.end.change(END)
+    await waitFor(() => expect(client.jobs.waitFor).toHaveBeenCalled())
+    unmount()
+    fail(new Error('Job job-1 failed: boom'))
+    await sent
+
+    expect(toast).toHaveBeenCalledWith(expect.objectContaining({ type: 'error' }))
+  })
+
   it('leaves a failure to the open dialog, without a toast', async () => {
     bearedFetch.mockRejectedValueOnce(refusal(RAW, 503, 50303))
     const { result } = setup()
