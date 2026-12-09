@@ -8,6 +8,7 @@ import { useVoteText } from '~i18n/use-vote-text'
 import { LockIcon } from '~theme/icons'
 import { percentOf } from '~utils/vote-state'
 import { QuestionResultBars } from '../../QuestionResultBars'
+import { QuestionIdentifiedTurnout } from '../QuestionIdentifiedTurnout'
 import { QuestionRowFrame } from './QuestionRow'
 import { useManageText } from './use-manage-text'
 
@@ -16,6 +17,8 @@ export type ActiveQuestionRowProps = {
   number: number
   state: 'open' | 'paused' | 'held'
   electorate?: number
+  /** From `questionIdentified`: with it, the turnout among the identified under the bars replaces the one over them. */
+  identified?: number
   weighted: boolean
   /** Close, or Open and Close on a paused question; none while the vote is paused as a whole. */
   buttons?: ReactNode
@@ -32,6 +35,7 @@ export const ActiveQuestionRow = ({
   number,
   state,
   electorate,
+  identified,
   weighted,
   buttons,
 }: ActiveQuestionRowProps) => {
@@ -79,24 +83,36 @@ export const ActiveQuestionRow = ({
             </Text>
           )}
         </Stack>
-        <TurnoutBar
-          gridColumn={wide}
-          maxW={{ md: 'turnout.max', lg: 'full' }}
-          caption={manageText.turnout(count, electorate)}
-          share={
-            share !== undefined
-              ? t('votes.manage.percent', { defaultValue: '{{percent}}%', percent: share })
-              : undefined
-          }
-          value={count}
-          max={electorate}
-          label={manageText.turnoutLabel(count, electorate, share)}
-          layout='compact'
-        />
+        {!identified && (
+          <TurnoutBar
+            gridColumn={wide}
+            maxW={{ md: 'turnout.max', lg: 'full' }}
+            caption={manageText.turnout(count, electorate)}
+            share={
+              share !== undefined
+                ? t('votes.manage.percent', { defaultValue: '{{percent}}%', percent: share })
+                : undefined
+            }
+            value={count}
+            max={electorate}
+            label={manageText.turnoutLabel(count, electorate, share)}
+            layout='compact'
+          />
+        )}
         {hasBars && (
           <Box gridColumn={wide} maxW={{ md: 'results.detail', lg: 'full' }}>
             <QuestionResultBars question={question} results={question.results} weighted={weighted} />
           </Box>
+        )}
+        {identified && (
+          <QuestionIdentifiedTurnout
+            gridColumn={wide}
+            maxW={{ md: 'results.detail', lg: 'full' }}
+            votes={count}
+            identified={identified}
+            number={number}
+            closed={false}
+          />
         )}
         {/* From `lg` the note's line is a button's height, buttons or not. */}
         <HStack gridColumn='1' gap='1.5' minH={{ lg: 'control.md' }} textStyle='meta' color='fg.subtle' minW='0'>

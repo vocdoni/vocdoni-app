@@ -123,7 +123,7 @@ export const SummaryQuestions = ({ model }: { model: SummaryModel }) => {
     </Card.Body>
   )
 
-  if (byQuestion) return <ByQuestionCard questions={questions} notice={countingNote} />
+  if (byQuestion) return <ByQuestionCard questions={questions} notice={countingNote} identified={model.identified} />
 
   return (
     <Card.Root variant='frame' as='section' aria-labelledby={titleId}>

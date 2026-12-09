@@ -7,6 +7,7 @@ import { TurnoutBar } from '~components/ui/TurnoutBar'
 import { useVoteText } from '~i18n/use-vote-text'
 import { isSettledQuestion, percentOf } from '~utils/vote-state'
 import { QuestionResultBars } from '../../QuestionResultBars'
+import { QuestionIdentifiedTurnout } from '../QuestionIdentifiedTurnout'
 import { useAbstentionsLine } from '../use-abstentions-line'
 import { QuestionRowFrame, RowChevron, RowHead, RowTitleLine } from './QuestionRow'
 import { useManageText } from './use-manage-text'
@@ -15,6 +16,8 @@ export type ClosedQuestionRowProps = {
   question: VotingProcessQuestion
   number: number
   electorate?: number
+  /** From `questionIdentified`: with it, the turnout among the identified under the bars replaces the one over them. */
+  identified?: number
   weighted: boolean
   /** A manager of the vote: only they see who identified and did not answer. */
   canManage: boolean
@@ -31,6 +34,7 @@ export const ClosedQuestionRow = ({
   question,
   number,
   electorate,
+  identified,
   weighted,
   canManage,
   expanded,
@@ -92,20 +96,23 @@ export const ClosedQuestionRow = ({
                   {note}
                 </Text>
               )}
-              <TurnoutBar
-                caption={manageText.turnout(count, electorate)}
-                share={percent || undefined}
-                value={count}
-                max={electorate}
-                label={manageText.turnoutLabel(count, electorate, share)}
-                layout='compact'
-              />
+              {!identified && (
+                <TurnoutBar
+                  caption={manageText.turnout(count, electorate)}
+                  share={percent || undefined}
+                  value={count}
+                  max={electorate}
+                  label={manageText.turnoutLabel(count, electorate, share)}
+                  layout='compact'
+                />
+              )}
               {abstentions && (
                 <Text textStyle='meta' color='fg.subtle'>
                   {abstentions}
                 </Text>
               )}
               <QuestionResultBars question={question} results={results} weighted={weighted} final={settled} />
+              {identified && <QuestionIdentifiedTurnout votes={count} identified={identified} number={number} closed />}
             </Stack>
           )}
         </Box>
