@@ -3,9 +3,11 @@ name: Image
 # Publishes ghcr.io/vocdoni/vocdoni-app:<sha> and :<branch>, or only :<tag> for release tags; release
 # manifests in vocdoni/vocdoni-infra pin these by digest. Config is read at runtime
 # (src/app-env-build.ts), so one image serves every environment. Pull requests only build it.
+# Pushes to the default branch then ask vocdoni-infra to deploy that image to DEV (vocdoni-app-dev).
 on:
   push:
-    branches: [develop, 'h/**']
+    # develop and main: the default branch is moving from develop to main.
+    branches: [develop, main, 'h/**']
     tags: ['v[0-9]+.[0-9]+.[0-9]+*', '[0-9]+.[0-9]+.[0-9]+*']
   pull_request:
   # Builds the image of any commit, such as the one a deploy branch runs before it switches to images.
@@ -35,6 +37,10 @@ jobs:
     permissions:
       contents: read
       packages: write
+    # What this run built, or the existing :<sha> whose revision label is this commit (a re-run, or a
+    # build by dispatch or another ref).
+    outputs:
+      digest: ${{ steps.build.outputs.digest || steps.existing.outputs.digest }}
     steps:
       - name: Dispatched sha is a full commit
         if: github.event_name == 'workflow_dispatch'
@@ -88,8 +94,9 @@ jobs:
             ref=$VERSION
           else ref=$SHA; fi
           found=$(digest "$IMAGE:$ref")
-          if [ -n "$found" ] && [ "$IS_TAG" = true ]; then
-            # A tag deleted and re-pushed on another commit must not pass on the old commit's image.
+          if [ -n "$found" ]; then
+            # A tag re-pushed on another commit, or a :<sha> pushed by hand, must not pass on another
+            # commit's image.
             config=$(docker buildx imagetools inspect "$IMAGE:$ref" --format '{{json .Image}}')
             rev=$(grep -oE '"org.opencontainers.image.revision": *"[^"]*"' <<<"$config" | sed -E 's/.*"([^"]*)"$/\1/' || true)
             if [ -z "$rev" ]; then
@@ -98,11 +105,13 @@ jobs:
               echo "::error::$IMAGE:$ref already published for commit $rev"; exit 1
             fi
             echo "::notice::$IMAGE:$ref already published"
+            echo "digest=$found" >>"$GITHUB_OUTPUT"
           fi
           echo "found=$([ -n "$found" ] && echo true || echo false)" >>"$GITHUB_OUTPUT"
       # A dispatched commit whose Dockerfile lacks the COMMIT_SHA arg reports `unknown` in
       # build-commit unless the deploy sets COMMIT_SHA.
       - name: Build and push
+        id: build
         if: steps.existing.outputs.found != 'true'
         uses: docker/build-push-action@v7
         with:
@@ -114,8 +123,8 @@ jobs:
           build-args: |
             COMMIT_SHA=${{ env.SHA }}
           cache-from: type=gha
-          # Other refs' caches are unreadable from develop and only evict its entries.
-          cache-to: ${{ github.event_name == 'push' && github.ref == 'refs/heads/develop' && 'type=gha,mode=max' || '' }}
+          # Other refs' caches are unreadable from the default branch and only evict its entries.
+          cache-to: ${{ github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && 'type=gha,mode=max' || '' }}
       - name: Tag the existing image
         if: steps.existing.outputs.found == 'true' && !(github.event_name == 'push' && github.ref_type == 'tag')
         env:
@@ -124,3 +133,27 @@ jobs:
           args=()
           while IFS= read -r t; do [ -n "$t" ] && args+=(--tag "$t"); done <<<"$TAGS"
           docker buildx imagetools create "${args[@]}" "$IMAGE:$SHA"
+
+  deploy-dev:
+    needs: image
+    if: >-
+      github.repository == 'vocdoni/vocdoni-app' && github.event_name == 'push'
+      && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    # INFRA_DISPATCH_TOKEN has Actions read and write on vocdoni-infra only; the environment keeps it to
+    # the default branch. vocdoni-infra holds the DO credentials and checks sha, digest and label.
+    environment: dev
+    steps:
+      - name: Ask vocdoni-infra to deploy this commit to DEV
+        env:
+          GH_TOKEN: ${{ secrets.INFRA_DISPATCH_TOKEN }}
+          DIGEST: ${{ needs.image.outputs.digest }}
+        run: |
+          set -euo pipefail
+          [ -n "$DIGEST" ] || { echo "::error::no image digest for $GITHUB_SHA"; exit 1; }
+          [ -n "$GH_TOKEN" ] || { echo "::error::no INFRA_DISPATCH_TOKEN secret in the dev environment"; exit 1; }
+          gh workflow run deploy-dev.yml -R vocdoni/vocdoni-infra --ref main -f component=vocdoni-app \
+            -f sha="$GITHUB_SHA" -f digest="$DIGEST"
+          echo "::notice::vocdoni-infra deploy-dev.yml dispatched for vocdoni-app $GITHUB_SHA ($DIGEST)"
