@@ -7,8 +7,9 @@ import { formatVoteDay, formatVoteTime } from '../format'
 import { LocalText } from './ScreenParts'
 
 /**
- * The vote's status line (conformance LV / ST): "Oberta fins dijous 12 a les 20:00" while open, "Encara no ha començat",
- * "En pausa" or "Cancel·lada". The date is in the visitor's zone, so `LocalText` swaps the server's text after hydration.
+ * The vote's status line (conformance LV / ST): "Oberta fins dijous 12 a les 20:00" while open, "Encara no ha
+ * començat", "En pausa" or "Cancel·lada". The date is in the visitor's zone, so `LocalText` swaps the server's text
+ * after hydration.
  */
 export const VoteStatusLine = ({ context = 'screen' }: { context?: 'head' | 'screen' }) => {
   const { t, i18n } = useTranslation()

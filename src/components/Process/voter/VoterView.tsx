@@ -45,8 +45,8 @@ import { WelcomeScreen } from './screens/WelcomeScreen'
 import { isRoomScreen } from './room'
 import type { VoterScreen, VoterScreenKind } from './voter-flow'
 
-// The screens whose content fills the column from `lg`; the rest keep the text at the lead measure. Either way the column
-// is the same, so its left edge does not move from screen to screen.
+// The screens whose content fills the column from `lg`; the rest keep the text at the lead measure. Either way the
+// column is the same, so its left edge does not move from screen to screen.
 const FULL: ReadonlySet<VoterScreenKind> = new Set<VoterScreenKind>([
   'question',
   'review',

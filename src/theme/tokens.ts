@@ -265,8 +265,9 @@ const sizes = defineTokens.sizes({
   bar: {
     thin: { value: '3px' },
   },
-  // The voter page: its column from `lg` (600px on every screen, beside the agenda rail or not), the rail, the organisation's logo and the Vocdoni symbol in the top bar, the credit's row inside the phone's action
-  // bar, and a one-time code's box (56 by 64; 48 by 58 below `md`).
+  // The voter page: its column from `lg` (600px on every screen, beside the agenda rail or not), the rail, the
+  // organisation's logo and the Vocdoni symbol in the top bar, the credit's row inside the phone's action bar, and a
+  // one-time code's box (56 by 64; 48 by 58 below `md`).
   ballot: {
     column: { value: '600px' },
     rail: { value: '280px' },

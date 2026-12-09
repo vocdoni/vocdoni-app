@@ -111,8 +111,8 @@ describe('voter shell recipe', () => {
     })
   })
 
-  it('lets a long status line wrap inside the strip and the rail head, the dot on its first line (R-2)', () => {
-    for (const slot of [styles.head, styles.railHead]) {
+  it('lets a long status line wrap inside the strip, the rail head and the column, the dot on its first line (R-2)', () => {
+    for (const slot of [styles.head, styles.railHead, styles.main]) {
       const rules = layer(slot)
       expect(rules['& [data-scope="status"][data-part="root"]']).toEqual({
         whiteSpace: 'normal',

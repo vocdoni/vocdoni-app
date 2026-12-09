@@ -145,6 +145,7 @@ export const VoterShell = defineSlotRecipe({
       borderColor: 'border',
     },
     main: {
+      ...WRAPPING_STATUS,
       display: 'flex',
       flexDirection: 'column',
       w: 'full',
