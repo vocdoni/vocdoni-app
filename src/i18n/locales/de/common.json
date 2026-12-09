@@ -1312,6 +1312,10 @@
     },
     "auto_start": "Sofort starten",
     "basic_configuration": "Grundkonfiguration",
+    "blank_choice": {
+      "switch": "Option für leere Stimme hinzufügen",
+      "title": "Leere Stimme"
+    },
     "census": {
       "auth_missing": {
         "action": "Einrichten",

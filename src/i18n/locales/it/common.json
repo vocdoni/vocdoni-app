@@ -1342,6 +1342,10 @@
     },
     "auto_start": "Avvia immediatamente",
     "basic_configuration": "Configurazione base",
+    "blank_choice": {
+      "switch": "Aggiungi un'opzione di scheda bianca",
+      "title": "Scheda bianca"
+    },
     "census": {
       "auth_missing": {
         "action": "Configura",

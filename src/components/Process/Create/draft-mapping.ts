@@ -11,7 +11,7 @@ import { format } from 'date-fns'
 import { isQuestionByQuestion } from '~src/types/voting-process'
 import { voterLayoutChoice } from '~utils/voter-layout'
 import { voterResultsChoice } from '~utils/voter-results'
-import { defaultProcessValues, Process, SelectorTypes } from './common'
+import { BlankableChoice, defaultProcessValues, Process, SelectorTypes } from './common'
 import { TwoFAMethod } from './VoterAuthentication/utils'
 
 /** Resolve a LocalizedInput (string | Record<string,string>) to a plain string. */
@@ -95,6 +95,10 @@ export const votingProcessToForm = (process: VotingProcessResponse, disableAnony
       ? questions.map((question) => {
           const metas = choiceMetas(question)
           const isMultiChoice = question.type === MULTICHOICE_QUESTION_TYPE
+          // The blank choice is restored as the toggle, not as one of the options.
+          const allChoices = (question.choices ?? []) as BlankableChoice[]
+          const optionChoices = allChoices.filter((choice) => !choice.blank)
+          const hasBlankChoice = optionChoices.length < allChoices.length
 
           return {
             title: localStr(question.title),
@@ -110,12 +114,10 @@ export const votingProcessToForm = (process: VotingProcessResponse, disableAnony
             extendedInfo: metas.length > 0,
             minNumberOfChoices: isMultiChoice ? (question.typeSetup?.minChoices ?? 0) : null,
             maxNumberOfChoices: isMultiChoice
-              ? (question.typeSetup?.maxChoices ??
-                question.ballotProtocol?.maxCount ??
-                question.choices?.length ??
-                null)
+              ? (question.typeSetup?.maxChoices ?? question.ballotProtocol?.maxCount ?? optionChoices.length)
               : null,
-            options: (question.choices ?? []).map((choice) => {
+            ...(hasBlankChoice && { blankChoice: true }),
+            options: optionChoices.map((choice) => {
               const meta = metas.find((entry) => entry.value === choice.value)
 
               return {

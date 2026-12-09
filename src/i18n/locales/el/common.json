@@ -1312,6 +1312,10 @@
     },
     "auto_start": "Άμεση έναρξη",
     "basic_configuration": "Βασική ρύθμιση",
+    "blank_choice": {
+      "switch": "Προσθήκη επιλογής λευκής ψήφου",
+      "title": "Λευκή ψήφος"
+    },
     "census": {
       "auth_missing": {
         "action": "Ρύθμιση",

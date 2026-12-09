@@ -1312,6 +1312,10 @@
     },
     "auto_start": "Hasi berehala",
     "basic_configuration": "Oinarrizko konfigurazioa",
+    "blank_choice": {
+      "switch": "Gehitu boto zuriaren aukera",
+      "title": "Boto zuria"
+    },
     "census": {
       "auth_missing": {
         "action": "Konfiguratu",

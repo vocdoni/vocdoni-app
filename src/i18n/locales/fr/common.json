@@ -1342,6 +1342,10 @@
     },
     "auto_start": "Démarrer immédiatement",
     "basic_configuration": "Configuration de base",
+    "blank_choice": {
+      "switch": "Ajouter une option de vote blanc",
+      "title": "Vote blanc"
+    },
     "census": {
       "auth_missing": {
         "action": "Configurer",

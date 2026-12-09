@@ -1312,6 +1312,10 @@
     },
     "auto_start": "Start immediately",
     "basic_configuration": "Basic configuration",
+    "blank_choice": {
+      "switch": "Add a blank vote option",
+      "title": "Blank vote"
+    },
     "census": {
       "auth_missing": {
         "action": "Set it up",

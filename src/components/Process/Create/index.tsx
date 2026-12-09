@@ -16,7 +16,7 @@ import {
 import { MutationObserver, useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { organizationQueryKeys, useOrganization } from '@vocdoni/react-components'
 import { VocdoniApiError } from '@vocdoni/api-client'
-import type { CensusSpec, Choice, CreateVotingProcessRequest, VotingProcessQuestionRequest } from '@vocdoni/api-types'
+import type { CensusSpec, CreateVotingProcessRequest, VotingProcessQuestionRequest } from '@vocdoni/api-types'
 import { addDays } from 'date-fns'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Controller, FormProvider, useForm, useFormContext } from 'react-hook-form'
@@ -62,7 +62,7 @@ import { LiveStreamingInput } from './LiveStreamingInput'
 import { getStoredDraftId, useStoredDraftId } from './draft-storage'
 import { Questions } from './MainContent'
 import { CreateSidebar } from './Sidebar'
-import { defaultProcessValues, Option, parseFormDateTime, Process, SelectorTypes } from './common'
+import { BlankableChoice, defaultProcessValues, Option, parseFormDateTime, Process, SelectorTypes } from './common'
 import { votingProcessToForm } from './draft-mapping'
 import { buildCensusSpec } from './census-spec'
 import { useCensusSetupToast } from './useCensusSetupToast'
@@ -562,6 +562,7 @@ export const useCreateProcess = () => {
 export const useFormToVotingProcessRequest = () => {
   const { DISABLE_ANONYMOUS_VOTING: disableAnonymousVoting } = useAppEnv()
   const { organization } = useOrganization()
+  const { t } = useTranslation()
 
   const parseLocalDateTime = (dateStr?: string, timeStr?: string): string | undefined => {
     if (!dateStr || !timeStr) return undefined
@@ -586,10 +587,18 @@ export const useFormToVotingProcessRequest = () => {
     const showVoterResults = !!form.showVoterResults
 
     const questions: VotingProcessQuestionRequest[] = form.questions.map((question) => {
-      const choices: Choice[] = question.options.map((q: Option, i: number) => ({
+      const choices: BlankableChoice[] = question.options.map((q: Option, i: number) => ({
         title: { default: q.option },
         value: i,
       }))
+      // The blank choice goes last, after the options, so it stays out of the option indexes and limits.
+      if (question.blankChoice) {
+        choices.push({
+          title: { default: t('process_create.blank_choice.title', { defaultValue: 'Blank vote' }) },
+          value: question.options.length,
+          blank: true,
+        })
+      }
 
       const extended: Record<string, unknown> = question.extendedInfo
         ? {
