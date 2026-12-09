@@ -64,7 +64,6 @@ export function getCacheKey(pathname, origin = '') {
 // LRU cache instance
 // Exported so tests can call ssrCache.clear() between runs.
 // ---------------------------------------------------------------------------
-export { LRUCache }
 export const ssrCache = new LRUCache({
   max: 500, // max number of cached pages
   maxSize: 50 * 1024 * 1024, // 50 MB hard cap

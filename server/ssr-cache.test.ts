@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { LRUCache, createSsrCacheMiddleware, getCacheKey, getTtl, ssrCache } from './ssr-cache.mjs'
+import { createSsrCacheMiddleware, getCacheKey, getTtl, ssrCache } from './ssr-cache.mjs'
 
 // ---------------------------------------------------------------------------
 // Minimal Express-like fakes
@@ -115,33 +115,12 @@ describe('ssrCache byte-based size calculation', () => {
     ssrCache.clear()
   })
 
-  it('uses UTF-8 byte encoding for size calculation', () => {
-    // Verify that byte counting is accurate by checking cache behavior
-    // With a small maxSize, we can verify byte-based eviction
-    const testCache = new LRUCache({
-      max: 10,
-      maxSize: 10, // 10 bytes hard cap
-      sizeCalculation: (entry) => Math.max(1, Buffer.byteLength(entry.body, 'utf8')),
-      ttlResolution: 0,
-    })
-
-    // 'a' = 1 byte in UTF-8
-    testCache.set('one-byte', { body: 'a', statusCode: 200, headers: [] })
-    expect(testCache.get('one-byte')).toBeDefined()
-
-    // Adding 9 more single-byte chars should fill the cache (1+9=10 bytes)
-    for (let i = 0; i < 9; i++) {
-      testCache.set(`char-${i}`, { body: 'x', statusCode: 200, headers: [] })
-    }
-    expect(testCache.size).toBe(10) // 10 entries, each 1 byte
-
-    // Adding a 2-byte UTF-8 character should evict the oldest entry (LRU)
-    testCache.set('two-bytes', { body: 'é', statusCode: 200, headers: [] })
-    // Should have 9 entries now (evicted oldest to make room for 2-byte char)
-    expect(testCache.size).toBe(9)
-
-    // The first entry ('one-byte') should be evicted because it was LRU
-    expect(testCache.get('one-byte')).toBeUndefined()
+  it('sizes entries by their UTF-8 byte length', () => {
+    ssrCache.set('/en/organization/0xascii', { body: 'a', statusCode: 200, headers: [] })
+    expect(ssrCache.calculatedSize).toBe(1)
+    // 'é' is one UTF-16 unit but two UTF-8 bytes.
+    ssrCache.set('/en/organization/0xutf8', { body: 'é', statusCode: 200, headers: [] })
+    expect(ssrCache.calculatedSize).toBe(3)
   })
 
   it('clamps empty bodies to size 1 so lru-cache does not throw', () => {
