@@ -1,8 +1,8 @@
 import { VocdoniApiClient } from '@vocdoni/api-client'
 
 /**
- * Stripe and saas-backend clients for the pay-per-process checkout spec. Stripe
- * calls create real test-mode objects, so the spec must clean up what it opens.
+ * Stripe clients for the pay-per-process checkout spec, plus the saas-backend client other specs use too.
+ * Stripe calls create real test-mode objects, so the spec must clean up what it opens.
  */
 
 const STRIPE_API_URL = 'https://api.stripe.com/v1'

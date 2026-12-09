@@ -17,7 +17,7 @@ Three repositories test the stack, each for what it owns:
 - This suite keeps only what this app owns: OTP signup, the CSP and email 2FA and member-password identification,
   the voter UI journeys, and the pay-per-process checkout.
 
-Closing at a scheduled end is proven in Vitest; the backend refusing identification after it belongs to saas-backend.
+Closing at a scheduled end is proven in Vitest; how the backend answers identification after it belongs to saas-backend.
 
 Before adding a spec, check those repositories. If a contract is missing there, open an issue in that repository
 instead of adding a duplicate here. Prefer an assertion in a spec that already reaches the screen: each new spec pays
