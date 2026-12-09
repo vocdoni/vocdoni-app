@@ -173,8 +173,8 @@ describe('VoteSummary', () => {
     it('puts the voting link first in the column beside the questions', () => {
       renderSummary(createProcess({ questions: [question('q1', 'RESULTS', 181, ['150', '31'])] }), 181)
 
-      const order = ['To share', 'Download the results', 'Voting data', 'Calendar'].map((name) =>
-        screen.getByRole('heading', { name })
+      const order = ['To share', 'Who came in and who voted', 'Download the results', 'Voting data', 'Calendar'].map(
+        (name) => screen.getByRole('heading', { name })
       )
       order.reduce((previous, next) => {
         expect(previous.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()

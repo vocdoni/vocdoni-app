@@ -47,4 +47,12 @@ describe('votes theme additions', () => {
     const ruler = system.sva(system.getSlotRecipe('censusRuler'))
     expect(text(ruler({ closed: true }).range)).toContain('--chakra-colors-fg')
   })
+
+  it('draws the whole and a step of a ruler in greys, in both modes', () => {
+    const ruler = system.sva(system.getSlotRecipe('censusRuler'))
+    expect(layer(ruler({ tone: 'whole' }).range)).toMatchObject({ backgroundColor: 'var(--chakra-colors-fg-faint)' })
+    expect(layer(ruler({ tone: 'step' }).range)).toMatchObject({ backgroundColor: 'var(--chakra-colors-fg-subtle)' })
+    // The progress recipe swaps its fill in dark: the tone holds there too.
+    expect(text(ruler({ tone: 'step' }).range)).toMatch(/dark.*--chakra-colors-fg-subtle/)
+  })
 })
