@@ -56,6 +56,23 @@ describe('questionRule', () => {
     })
   })
 
+  it('does not count a blank choice among the options', () => {
+    const rule = questionRule(
+      t,
+      question({
+        type: 'multichoice',
+        typeSetup: { maxChoices: 2, minChoices: 0, uniqueChoices: false },
+        ballotProtocol: { ...PROTOCOL, maxCount: 2, maxValue: 1, maxTotalCost: 2 },
+        choices: [...choices(2), { title: { default: 'Blank vote' }, value: 2, blank: true }],
+      })
+    )
+    expect(rule).toEqual({
+      mark: 'many',
+      note: 'Up to 2 options can be marked.',
+      tag: 'Up to 2 of 2',
+    })
+  })
+
   it('says how many must be marked when the count is fixed', () => {
     const rule = questionRule(
       t,

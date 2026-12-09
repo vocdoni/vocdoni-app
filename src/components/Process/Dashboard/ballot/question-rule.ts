@@ -1,6 +1,7 @@
 import type { VotingProcessQuestion } from '@vocdoni/api-types'
 import { BallotType, questionSelectionRange, tryInferQuestionBallotType } from '@vocdoni/ballot'
 import type { TFunction } from 'i18next'
+import type { BlankableChoice } from '~components/Process/Create/common'
 import { resultTypeLabel } from '~components/Process/resultTypeLabels'
 
 /** The empty mark drawn before each option: a radio, a checkbox, a rank box or a points box. */
@@ -17,7 +18,8 @@ export type QuestionRule = { mark: MarkKind; note: string; tag: string }
 export const questionRule = (t: TFunction, question: VotingProcessQuestion): QuestionRule | null => {
   const type = tryInferQuestionBallotType(question)
   if (!type) return null
-  const options = question.choices.length
+  // A blank vote stands alone, it is not one of the options a voter can mark.
+  const options = question.choices.filter((choice) => !(choice as BlankableChoice).blank).length
 
   switch (type) {
     case BallotType.SingleChoice:
