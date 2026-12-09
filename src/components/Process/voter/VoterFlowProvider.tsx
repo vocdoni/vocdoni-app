@@ -178,15 +178,15 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
 
   const questions = election?.questions ?? []
   const id = election?.id
-  const statusKey = `${sdkStatus}:${questions.map((question) => question.status).join(',')}`
+  const end = election ? resolveEndDate(election)?.getTime() : undefined
+  const statusKey = `${sdkStatus}:${questions.map((question) => question.status).join(',')}:${end}`
   // The room reads the clock only where it can end a question or the vote. A device clock that is not trusted never
   // ends them (gate F4): the room reads it held just short of the scheduled end, and the polled statuses close it,
   // as `facts.endedBySchedule` does for the whole vote (gate-3 F4).
-  const end = election ? resolveEndDate(election)?.getTime() : undefined
   const roomNow = hydrating || clockTrusted || end === undefined || now.getTime() < end ? now : new Date(end - 1)
   const running =
     status !== null && !ENDED_STATUSES.includes(status) && (end === undefined || end - roomNow.getTime() > ENDS_SOON_MS)
-  const { membership, votedElsewhere, votedIds, ineligibleIds, endedByCheck, checkKnown } = useVoterCheck({
+  const { membership, votedElsewhere, votedIds, ineligibleIds, endedByCheck, openByCheck } = useVoterCheck({
     id,
     authToken,
     connected,
@@ -194,14 +194,15 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     statusKey,
     running,
   })
-  // The check's data goes with a lost session, so the end it read is kept for this process id until the check answers
-  // it votable: an end date the organiser repairs reopens the vote.
-  const [endedId, setEndedId] = useState<string | null>(null)
+  // The check's data goes with a lost session, so the end it read is kept for this process and end until the check
+  // answers a question votable. A repaired end date is another end: it drops the latch, and the schedule decides.
+  const endKey = id ? `${id}:${end}` : null
+  const [endedKey, setEndedKey] = useState<string | null>(null)
   useEffect(() => {
-    if (endedByCheck && id) setEndedId(id)
-    else if (checkKnown) setEndedId(null)
-  }, [endedByCheck, checkKnown, id])
-  const endedLatched = endedByCheck || (!!id && endedId === id)
+    if (endedByCheck && endKey) setEndedKey(endKey)
+    else if (openByCheck) setEndedKey(null)
+  }, [endedByCheck, openByCheck, endKey])
+  const endedLatched = endedByCheck || (!!endKey && endedKey === endKey)
   // A question is ineligible when the SDK says so on connect, or the check does (`canVote: false`, not `closed`).
   const ineligibleOf = (questionId: string) =>
     voteStatus[questionId] === 'ineligible' || ineligibleIds.includes(questionId)

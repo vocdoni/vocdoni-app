@@ -35,7 +35,7 @@ type VoterCheckInput = {
   authToken: string | null
   connected: boolean
   check: () => Promise<ProcessCheckResponse>
-  /** Changes whenever the process status or any question status changes: the check runs again. */
+  /** Changes whenever the process status, its end or any question status changes: the check runs again. */
   statusKey: string
   /**
    * The fallback for a check without `votableNow`, and for an unrecognised `reason`: while it runs, `canVote: false`
@@ -138,6 +138,9 @@ export const useVoterCheck = ({ id, authToken, connected, check, statusKey, runn
   // canVote: false explained by `closed` is the process past its end by the server's clock; a single ended question
   // alone keeps canVote, so it does not count.
   const endedByCheck = known && answers.some((question) => question.canVote === false && question.reason === CLOSED)
+  // An answer without `closed` does not mean the vote is open: the backend reports not_in_census and not_eligible
+  // ahead of it, so only a question this voter can cast counts.
+  const openByCheck = known && answers.some((question) => question.canVote === true)
   // Every question this voter may vote is on chain: a vote cast from another device, or the only questions open to
   // them (audit F9). A question the check leaves them out of counts as no open question.
   const votedElsewhere =
@@ -146,5 +149,5 @@ export const useVoterCheck = ({ id, authToken, connected, check, statusKey, runn
     answers.every((question) => question.hasVoted || ineligibleIds.includes(question.questionId))
   // The questions the check's last answer lists as on chain, re-read after every cast and when a status changes.
   const votedIds = answers.filter((question) => question.hasVoted).map((question) => question.questionId)
-  return { membership, votedElsewhere, votedIds, ineligibleIds, endedByCheck, checkKnown: known }
+  return { membership, votedElsewhere, votedIds, ineligibleIds, endedByCheck, openByCheck }
 }
