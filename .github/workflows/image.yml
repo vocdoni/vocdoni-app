@@ -36,6 +36,14 @@ jobs:
       contents: read
       packages: write
     steps:
+      # The tag filter is a glob, so it also lets through 1.2.3.4 or v01.2.3; failing first stops
+      # the run before checkout and build.
+      - name: Check version tag shape
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        run: |
+          n='(0|[1-9][0-9]*)' id='(0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)'
+          [[ $GITHUB_REF_NAME =~ ^v?$n\.$n\.$n(-$id(\.$id)*)?$ ]] \
+            || { echo "::error::$GITHUB_REF_NAME is not semver [v]X.Y.Z or [v]X.Y.Z-<pre-release>"; exit 1; }
       - name: Dispatched sha is a full commit
         if: github.event_name == 'workflow_dispatch'
         run: |
@@ -81,12 +89,7 @@ jobs:
             if out=$(docker buildx imagetools inspect "$1" --format '{{.Manifest.Digest}}' 2>&1); then echo "$out"
             elif ! grep -qiE 'not found|manifest unknown|name unknown' <<<"$out"; then echo "$out" >&2; return 1; fi
           }
-          if [ "$IS_TAG" = true ]; then
-            # The tag filter is a glob, so it also lets through 1.2.3.4 or v1.2.3foo.
-            [[ $GITHUB_REF_NAME =~ ^v?[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] \
-              || { echo "::error::$GITHUB_REF_NAME is not [v]X.Y.Z or [v]X.Y.Z-<pre-release>"; exit 1; }
-            ref=$VERSION
-          else ref=$SHA; fi
+          if [ "$IS_TAG" = true ]; then ref=$VERSION; else ref=$SHA; fi
           found=$(digest "$IMAGE:$ref")
           if [ -n "$found" ] && [ "$IS_TAG" = true ]; then
             # A tag deleted and re-pushed on another commit must not pass on the old commit's image.
