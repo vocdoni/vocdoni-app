@@ -76,7 +76,7 @@ const typeEnd = (date: Date) => {
 
 /** Owns the change as the vote menu does, so a failure outlives the dialog's open state. */
 const DialogWithChange = ({ open, onClose }: { open: boolean; onClose: () => void }) => {
-  const endDateChange = useProcessEndDateChange('p1')
+  const endDateChange = useProcessEndDateChange('p1', open)
   return <ExtendEndDateDialog open={open} onClose={onClose} endDateChange={endDateChange} />
 }
 
@@ -280,7 +280,9 @@ describe('ExtendEndDateDialog', () => {
     rerender(<DialogWithChange open onClose={onClose} />)
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
 
-    expect(await screen.findByText('Something went wrong. Reload the page and try again.')).toBeInTheDocument()
+    // Reloading would drop the failed end, so the retry says to try again rather than to reload.
+    expect(await screen.findByText('The end date could not be changed. Try again.')).toBeInTheDocument()
+    expect(screen.queryByText(/Reload the page/)).toBeNull()
     expect(screen.getByLabelText(DATE)).toHaveAttribute('readonly')
     expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument()
 
@@ -288,6 +290,35 @@ describe('ExtendEndDateDialog', () => {
 
     await waitFor(() => expect(onClose).toHaveBeenCalled())
     expect(bearedFetch).toHaveBeenLastCalledWith('processes/p1/endDate', { method: 'PUT', body: { endDate: finish } })
+  })
+
+  it('clears a refusal when the dialog closes, so reopening shows the current end and no alert', async () => {
+    bearedFetch.mockRejectedValueOnce(refusal('the vote is too close to its end to be extended safely'))
+    const { rerender, onClose } = show()
+
+    typeEnd(later(1, '12:00'))
+    fireEvent.click(screen.getByRole('button', { name: SAVE }))
+    expect(await screen.findByText('The vote is too close to its end to be extended safely.')).toBeInTheDocument()
+
+    rerender(<DialogWithChange open={false} onClose={onClose} />)
+    rerender(<DialogWithChange open onClose={onClose} />)
+
+    expect(screen.queryByText('The vote is too close to its end to be extended safely.')).toBeNull()
+    expect(screen.getByLabelText(DATE)).toHaveValue(format(end, 'yyyy-MM-dd'))
+    expect(screen.getByLabelText(TIME)).toHaveValue(format(end, 'HH:mm'))
+  })
+
+  it('opens the date picker on a click, not on focus, so a focus on error does not open it', () => {
+    const showPicker = vi.fn()
+    Object.defineProperty(HTMLInputElement.prototype, 'showPicker', { configurable: true, value: showPicker })
+    show()
+
+    fireEvent.focus(screen.getByLabelText(DATE))
+    expect(showPicker).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getByLabelText(DATE))
+    expect(showPicker).toHaveBeenCalledTimes(1)
+    delete (HTMLInputElement.prototype as Partial<Record<'showPicker', unknown>>).showPicker
   })
 
   it('shows a failure that lands while the dialog is closed as an error toast', async () => {
@@ -300,7 +331,11 @@ describe('ExtendEndDateDialog', () => {
     await waitFor(() => expect(bearedFetch).toHaveBeenCalled())
 
     rerender(<DialogWithChange open={false} onClose={onClose} />)
-    await act(async () => fail(new JobFailedError({ jobId: 'job-1', status: 'failed' } as never)))
+    // The change's last updates land inside act, as they do before a user can reopen the dialog.
+    await act(async () => {
+      fail(new JobFailedError({ jobId: 'job-1', status: 'failed' } as never))
+      await new Promise((resolve) => setTimeout(resolve, 20))
+    })
 
     expect(toast).toHaveBeenCalledTimes(1)
     expect(toast).toHaveBeenCalledWith(

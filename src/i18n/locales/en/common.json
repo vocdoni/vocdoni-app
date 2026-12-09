@@ -2402,6 +2402,7 @@
         "closing": "The vote is too close to its end to be extended safely.",
         "ended": "The vote has already ended, so its end cannot change.",
         "failed": "The end date could not be changed. Try again.",
+        "invalid_date": "Enter a valid date and time.",
         "partial_one": "Question {{numbers}} could not be extended. Try again to finish it.",
         "partial_other": "Questions {{numbers}} could not be extended. Try again to finish them.",
         "refused": "The end date could not be changed. Choose another end and try again.",

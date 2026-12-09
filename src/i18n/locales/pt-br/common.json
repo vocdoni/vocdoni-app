@@ -2488,6 +2488,7 @@
         "closing": "A votação está próxima demais do término para ser prorrogada com segurança.",
         "ended": "A votação já foi encerrada, então o término não pode mudar.",
         "failed": "Não foi possível alterar a data de término. Tente novamente.",
+        "invalid_date": "Informe uma data e uma hora válidas.",
         "partial_one": "Não foi possível prorrogar a pergunta {{numbers}}. Tente novamente para concluí-la.",
         "partial_many": "Não foi possível prorrogar as perguntas {{numbers}}. Tente novamente para concluí-las.",
         "partial_other": "Não foi possível prorrogar as perguntas {{numbers}}. Tente novamente para concluí-las.",

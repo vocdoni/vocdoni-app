@@ -2488,6 +2488,7 @@
         "closing": "La votación está demasiado cerca de su final para ampliarla con seguridad.",
         "ended": "La votación ya ha terminado, así que su final no puede cambiar.",
         "failed": "No se ha podido cambiar la fecha de finalización. Vuelve a intentarlo.",
+        "invalid_date": "Introduce una fecha y una hora válidas.",
         "partial_one": "No se ha podido ampliar la pregunta {{numbers}}. Vuelve a intentarlo para terminarla.",
         "partial_many": "No se han podido ampliar las preguntas {{numbers}}. Vuelve a intentarlo para terminarlas.",
         "partial_other": "No se han podido ampliar las preguntas {{numbers}}. Vuelve a intentarlo para terminarlas.",

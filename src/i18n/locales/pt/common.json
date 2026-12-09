@@ -2488,6 +2488,7 @@
         "closing": "A votação está próxima demais do fim para ser prolongada em segurança.",
         "ended": "A votação já terminou, por isso o fim não pode mudar.",
         "failed": "Não foi possível alterar a data de fim. Tenta novamente.",
+        "invalid_date": "Introduz uma data e uma hora válidas.",
         "partial_one": "Não foi possível prolongar a pergunta {{numbers}}. Tenta novamente para a concluir.",
         "partial_many": "Não foi possível prolongar as perguntas {{numbers}}. Tenta novamente para as concluir.",
         "partial_other": "Não foi possível prolongar as perguntas {{numbers}}. Tenta novamente para as concluir.",

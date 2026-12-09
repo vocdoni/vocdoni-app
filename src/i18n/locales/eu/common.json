@@ -2402,6 +2402,7 @@
         "closing": "Bozketa amaieratik oso gertu dago segurtasunez luzatzeko.",
         "ended": "Bozketa jada amaitu da, eta haren amaiera ezin da aldatu.",
         "failed": "Amaiera-data ezin izan da aldatu. Saiatu berriro.",
+        "invalid_date": "Sartu baliozko data eta ordua.",
         "partial_one": "{{numbers}} galdera ezin izan da luzatu. Saiatu berriro amaitzeko.",
         "partial_other": "{{numbers}} galderak ezin izan dira luzatu. Saiatu berriro amaitzeko.",
         "refused": "Amaiera-data ezin izan da aldatu. Aukeratu beste amaiera bat eta saiatu berriro.",

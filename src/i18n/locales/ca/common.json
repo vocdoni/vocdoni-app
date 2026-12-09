@@ -2488,6 +2488,7 @@
         "closing": "La votació està massa a prop del final per ampliar-la amb seguretat.",
         "ended": "La votació ja ha acabat, així que el final no es pot canviar.",
         "failed": "No s'ha pogut canviar la data de finalització. Torna-ho a provar.",
+        "invalid_date": "Introdueix una data i una hora vàlides.",
         "partial_one": "No s'ha pogut ampliar la pregunta {{numbers}}. Torna-ho a provar per acabar-la.",
         "partial_many": "No s'han pogut ampliar les preguntes {{numbers}}. Torna-ho a provar per acabar-les.",
         "partial_other": "No s'han pogut ampliar les preguntes {{numbers}}. Torna-ho a provar per acabar-les.",

@@ -105,6 +105,10 @@ describe('endDateProblem', () => {
     expect(endDateProblem(process(), new Date(MIN.getTime() - 1000), CLOSES_AT)).toBe('closing')
   })
 
+  it('refuses an unparsable date as invalid, since it passes both bounds checks', () => {
+    expect(endDateProblem(process(), new Date('not a date'), NOW)).toBe('invalid')
+  })
+
   it('has no problem to report for a vote that cannot be extended', () => {
     expect(endDateProblem(process({ published: false } as never), MIN, NOW)).toBeUndefined()
   })

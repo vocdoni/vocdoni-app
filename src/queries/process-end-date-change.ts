@@ -1,11 +1,22 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { JobFailedError } from '@vocdoni/api-client'
 import type { JobStatusResponse, VotingProcessResponse } from '@vocdoni/api-types'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useNumberList } from '~components/Actions/vote-questions'
 import { ApiEndpoints, ApiError, getApiErrorMessage } from '~components/Auth/api'
 import { useAuth } from '~components/Auth/useAuth'
+import { useToast } from '~components/Toast'
+import { MaxProcessDurationDays } from '~constants'
 import { useApiClient } from '~src/providers/ApiClientProvider'
-import { openQuestionCount, PER_QUESTION_MS, toRfc3339Seconds } from '~utils/end-date-extension'
+import {
+  type EndDateProblem,
+  extensionBounds,
+  MIN_LEAD_MS,
+  openQuestionCount,
+  PER_QUESTION_MS,
+  toRfc3339Seconds,
+} from '~utils/end-date-extension'
 import { QueryKeys } from './keys'
 
 export type EndDateErrorKind =
@@ -36,8 +47,8 @@ export type EndDateFailure = {
 
 type EndDateChangeOutcome = { ok: true } | { ok: false; kind: EndDateErrorKind }
 
-// A job's base allowance, on top of about a minute per open question.
-const WAIT_BASE_MS = 5 * 60_000
+// The backend fails a dropped transaction after about 15 minutes, so a job is waited for at least that long.
+const WAIT_BASE_MS = 15 * 60_000
 
 const failedQuestionIds = (job: JobStatusResponse | undefined) =>
   (job?.result?.questions ?? []).filter((entry) => entry.status === 'failed').map((entry) => entry.questionId)
@@ -64,6 +75,8 @@ export const endDateErrorKind = (error: unknown): EndDateErrorKind => {
   }
   if (error instanceof ApiError) {
     if (error.response?.status === 503) return 'busy'
+    // 409 40905: an earlier change for the same question is still pending, so the same send works in a few seconds.
+    if (error.response?.status === 409 && error.apiError?.code === 40905) return 'busy'
     const message = getApiErrorMessage(error) ?? ''
     // Tested first: the timing refusal that names an unfinished change also says the process ended or is closing.
     if (UNFINISHED.test(message)) return 'unfinished'
@@ -91,15 +104,101 @@ const unfinishedEndDate = (error: unknown) => {
 }
 
 /**
- * The one way the vote screens change the end date: send it, wait for its job, then re-read the process whatever the
- * outcome. The failure stays in memory until reset, so a retry survives the dialog closing.
+ * The organiser's words for a failure or a refused date, never the backend's text. `failure` and `process` only name
+ * the questions a partial failure left and tell a retry apart from a first attempt.
  */
-export const useProcessEndDateChange = (processId: string | undefined) => {
+export const useEndDateErrorMessage = () => {
+  const { t } = useTranslation()
+  const list = useNumberList()
+
+  return (
+    kind: EndDateErrorKind | EndDateProblem,
+    failure?: EndDateFailure,
+    process?: VotingProcessResponse
+  ): string => {
+    const failedQuestions = (process?.questions ?? [])
+      .map((question, index) => ({ question, number: index + 1 }))
+      .filter(({ question }) => failure?.failedQuestionIds.includes(question.id))
+
+    switch (kind) {
+      case 'busy':
+        return t('votes.manage.error.busy', {
+          defaultValue: 'Another change is under way. Try again in a few seconds.',
+        })
+      case 'timeout':
+        return t('votes.manage.error.timeout', {
+          defaultValue: 'This is taking longer than expected. The state will update on its own.',
+        })
+      case 'unavailable':
+        return t('votes.extend.error.unavailable', {
+          defaultValue: 'This vote can no longer change its end date.',
+        })
+      case 'ended':
+        return t('votes.extend.error.ended', { defaultValue: 'The vote has already ended, so its end cannot change.' })
+      case 'closing':
+        return t('votes.extend.error.closing', {
+          defaultValue: 'The vote is too close to its end to be extended safely.',
+        })
+      case 'tooSoon':
+        return t('votes.extend.error.too_soon', {
+          defaultValue: 'The new end must be at least {{minutes}} minutes after the current one.',
+          minutes: MIN_LEAD_MS / 60_000,
+        })
+      case 'tooLong':
+        return t('votes.extend.error.too_long', {
+          defaultValue: 'The vote can run for {{days}} days from its start at most.',
+          days: MaxProcessDurationDays,
+        })
+      case 'invalid':
+        return t('votes.extend.error.invalid_date', { defaultValue: 'Enter a valid date and time.' })
+      case 'unfinished':
+        return t('votes.extend.error.unfinished', {
+          defaultValue: 'An earlier change did not finish. Try again to finish it.',
+        })
+      case 'changed':
+        return t('votes.extend.error.changed', {
+          defaultValue: 'The vote changed while you were editing it. Check its end and try again.',
+        })
+      case 'partial':
+        return t('votes.extend.error.partial', {
+          defaultValue_one: 'Question {{numbers}} could not be extended. Try again to finish it.',
+          defaultValue_other: 'Questions {{numbers}} could not be extended. Try again to finish them.',
+          count: failedQuestions.length,
+          numbers: list(failedQuestions),
+        })
+      case 'failed':
+        return t('votes.extend.error.failed', { defaultValue: 'The end date could not be changed. Try again.' })
+      case 'refused':
+        return t('votes.extend.error.refused', {
+          defaultValue: 'The end date could not be changed. Choose another end and try again.',
+        })
+      case 'other':
+        // A retry keeps its failed end in the form, and reloading would drop it: so it says to try again.
+        return failure?.retryable
+          ? t('votes.extend.error.failed', { defaultValue: 'The end date could not be changed. Try again.' })
+          : t('votes.error.other', { defaultValue: 'Something went wrong. Reload the page and try again.' })
+    }
+  }
+}
+
+/**
+ * The one way the vote screens change the end date: send it, wait for its job, then re-read the process whatever the
+ * outcome. A failure the open dialog cannot show is told as a toast, and one a resend can finish stays in memory until
+ * reset, so a retry survives the dialog closing.
+ */
+export const useProcessEndDateChange = (processId: string | undefined, dialogOpen: boolean) => {
   const { client } = useApiClient()
   const { bearedFetch } = useAuth()
   const queryClient = useQueryClient()
+  const toast = useToast()
+  const message = useEndDateErrorMessage()
   const [lastFailure, setLastFailure] = useState<EndDateFailure>()
   const processKey = QueryKeys.election.process(processId)
+  // A job ends long after the call that started it, so the dialog's state is read from a ref when it does.
+  const dialogOpenRef = useRef(dialogOpen)
+  useEffect(() => {
+    dialogOpenRef.current = dialogOpen
+  }, [dialogOpen])
 
   const mutation = useMutation<EndDateChangeOutcome, never, { endDate: string; retrying: boolean }>({
     mutationKey: QueryKeys.process.endDateChange(processId),
@@ -110,6 +209,7 @@ export const useProcessEndDateChange = (processId: string | undefined) => {
       const process = queryClient.getQueryData<VotingProcessResponse>(processKey)
       const timeoutMs = WAIT_BASE_MS + PER_QUESTION_MS * (process ? openQuestionCount(process) : 0)
       let outcome: EndDateChangeOutcome
+      let failure: EndDateFailure | undefined
       try {
         const { jobId } = await bearedFetch<{ jobId: string }>(
           ApiEndpoints.ProcessEndDate.replace('{processId}', processId),
@@ -123,7 +223,7 @@ export const useProcessEndDateChange = (processId: string | undefined) => {
         const failed = error instanceof JobFailedError ? failedQuestionIds(error.job) : []
         // A Save of the same end is refused while the window is open, so a failed retry stays retryable.
         const retryable = endDateErrorRetryable(kind) || (retrying && (kind === 'other' || kind === 'timeout'))
-        setLastFailure({ endDate: unfinishedEndDate(error) ?? endDate, failedQuestionIds: failed, kind, retryable })
+        failure = { endDate: unfinishedEndDate(error) ?? endDate, failedQuestionIds: failed, kind, retryable }
         outcome = { ok: false, kind }
       }
       try {
@@ -132,6 +232,13 @@ export const useProcessEndDateChange = (processId: string | undefined) => {
         queryClient.setQueryData(processKey, refreshed)
       } catch {
         // The page's own poll catches up; a failed re-read must not hide the change's outcome.
+      }
+      if (failure) {
+        const current = queryClient.getQueryData<VotingProcessResponse>(processKey)
+        // The dialog is shown only while the vote can still be extended: a vote that ended meanwhile closes it.
+        const shown = dialogOpenRef.current && !!current && !!extensionBounds(current)
+        setLastFailure(failure.retryable || shown ? failure : undefined)
+        if (!shown) toast({ title: message(failure.kind, failure, current), type: 'error' })
       }
       void queryClient.invalidateQueries({ queryKey: QueryKeys.election.results(processId) })
       void queryClient.invalidateQueries({ queryKey: QueryKeys.organization.votesAll })

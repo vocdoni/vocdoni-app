@@ -13,16 +13,25 @@ const client = {
   jobs: { waitFor: vi.fn() },
 }
 const bearedFetch = vi.fn()
+const toast = vi.fn()
 
 vi.mock('~src/providers/ApiClientProvider', () => ({ useApiClient: () => ({ client }) }))
 vi.mock('~components/Auth/useAuth', () => ({ useAuth: () => ({ bearedFetch }) }))
+vi.mock('~components/Toast', () => ({ useToast: () => toast }))
 
 const END = new Date('2026-12-31T23:59:59.500Z')
 const SENT = '2026-12-31T23:59:59Z'
 const JOB = { url: 'processes/p1/endDate', init: { method: 'PUT', body: { endDate: SENT } } }
 const openQuestion = (id: string) => ({ id, status: 'ONGOING', upstreamId: `chain-${id}` }) as VotingProcessQuestion
-const stored = { id: 'p1', published: true, questions: [openQuestion('q1'), openQuestion('q2')] }
-const refreshed = { id: 'p1', questions: [] } as unknown as VotingProcessResponse
+// Extendable as stored and as re-read, so a failure is kept for the open dialog (see the toast tests for the rest).
+const stored = {
+  id: 'p1',
+  published: true,
+  startDate: '2026-12-01T00:00:00Z',
+  endDate: '2026-12-30T10:00:00Z',
+  questions: [openQuestion('q1'), openQuestion('q2')],
+}
+const refreshed = { ...stored } as unknown as VotingProcessResponse
 const RAW = 'raw backend text'
 const ENDED_UNFINISHED =
   'invalid data provided: the process already ended at 2026-12-30T10:00:00Z; an ended process cannot be extended: ' +
@@ -46,15 +55,16 @@ const jobFailed = (errors: string[], allFailed = false) =>
     },
   } as never)
 
-const setup = (process: unknown = stored) => {
+const setup = (process: unknown = stored, dialogOpen = true) => {
   const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false }, queries: { retry: false } } })
   queryClient.setQueryData(QueryKeys.election.process('p1'), process)
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   )
-  const hook = renderHook(() => ({ end: useProcessEndDateChange('p1'), running: useIsStatusJobRunning('p1') }), {
-    wrapper,
-  })
+  const hook = renderHook(
+    () => ({ end: useProcessEndDateChange('p1', dialogOpen), running: useIsStatusJobRunning('p1') }),
+    { wrapper }
+  )
   return { queryClient, ...hook }
 }
 
@@ -75,8 +85,8 @@ describe('useProcessEndDateChange', () => {
 
     expect(outcome).toEqual({ ok: true })
     expect(bearedFetch).toHaveBeenCalledWith(JOB.url, JOB.init)
-    // Five minutes plus a minute for each of the two open questions
-    expect(client.jobs.waitFor).toHaveBeenCalledWith('job-1', { timeoutMs: 7 * 60_000 })
+    // Fifteen minutes plus a minute for each of the two open questions
+    expect(client.jobs.waitFor).toHaveBeenCalledWith('job-1', { timeoutMs: 17 * 60_000 })
     expect(queryClient.getQueryData(QueryKeys.election.process('p1'))).toEqual(refreshed)
     expect(invalidate).toHaveBeenCalledWith({ queryKey: QueryKeys.election.results('p1') })
     expect(invalidate).toHaveBeenCalledWith({ queryKey: QueryKeys.organization.votesAll })
@@ -308,6 +318,63 @@ describe('useProcessEndDateChange', () => {
     expect(outcome).toEqual({ ok: false, kind: 'ended' })
   })
 
+  it('says a refusal as a toast and keeps no failure when the dialog is closed', async () => {
+    bearedFetch.mockRejectedValueOnce(refusal('the vote is too close to its end to be extended safely'))
+    const { result } = setup(stored, false)
+
+    await act(() => result.current.end.change(END))
+
+    expect(toast).toHaveBeenCalledTimes(1)
+    expect(toast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: 'The vote is too close to its end to be extended safely.',
+        type: 'error',
+      })
+    )
+    expect(result.current.end.lastFailure).toBeUndefined()
+  })
+
+  it('says a retryable failure as a toast and keeps it when the dialog is closed', async () => {
+    bearedFetch.mockRejectedValueOnce(refusal(RAW, 503, 50303))
+    const { result } = setup(stored, false)
+
+    await act(() => result.current.end.change(END))
+
+    expect(toast).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'Another change is under way. Try again in a few seconds.', type: 'error' })
+    )
+    expect(result.current.end.lastFailure).toEqual({
+      endDate: SENT,
+      failedQuestionIds: [],
+      kind: 'busy',
+      retryable: true,
+    })
+  })
+
+  it('leaves a failure to the open dialog, without a toast', async () => {
+    bearedFetch.mockRejectedValueOnce(refusal(RAW, 503, 50303))
+    const { result } = setup()
+
+    await act(() => result.current.end.change(END))
+
+    expect(toast).not.toHaveBeenCalled()
+    expect(result.current.end.lastFailure?.kind).toBe('busy')
+  })
+
+  it('says the vote ended as a toast when it ended while the dialog was open, and keeps no failure', async () => {
+    client.jobs.waitFor.mockRejectedValueOnce(jobFailed(['no open question left to extend; nothing was changed'], true))
+    // The re-read finds no open question: the dialog closes, so nothing is left on screen to show the failure.
+    client.elections.get.mockResolvedValueOnce({ ...stored, questions: [] })
+    const { result } = setup(stored, true)
+
+    await act(() => result.current.end.change(END))
+
+    expect(toast).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'The vote has already ended, so its end cannot change.', type: 'error' })
+    )
+    expect(result.current.end.lastFailure).toBeUndefined()
+  })
+
   it('keeps the failure until it is reset', async () => {
     bearedFetch.mockRejectedValueOnce(refusal(RAW, 503, 50303))
     const { result } = setup()
@@ -322,6 +389,8 @@ describe('useProcessEndDateChange', () => {
 describe('endDateErrorKind', () => {
   it.each([
     [refusal(RAW, 503, 50303), 'busy'],
+    [refusal(RAW, 409, 40905), 'busy'],
+    [refusal(RAW, 409, 40901), 'other'],
     [refusal('process has already ended'), 'ended'],
     [refusal('process has no open (READY or PAUSED) published questions to extend'), 'ended'],
     [refusal('process is not published'), 'unavailable'],
