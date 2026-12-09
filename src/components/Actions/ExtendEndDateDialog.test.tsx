@@ -2,7 +2,8 @@ import { JobFailedError } from '@vocdoni/api-client'
 import type { VotingProcessResponse } from '@vocdoni/api-types'
 import { format } from 'date-fns'
 import { ApiError } from '~components/Auth/api'
-import { fireEvent, renderWithProviders, screen, waitFor } from '~src/test-utils'
+import { toRfc3339Seconds } from '~utils/end-date-extension'
+import { act, fireEvent, renderWithProviders, screen, waitFor } from '~src/test-utils'
 import { setReactProvidersMock } from '~src/test-utils-react-providers-mock'
 import { useProcessEndDateChange } from '~queries/process-end-date-change'
 import { ExtendEndDateDialog } from './ExtendEndDateDialog'
@@ -13,7 +14,8 @@ const client = {
 }
 const bearedFetch = vi.fn()
 const toast = vi.fn()
-const NOW = new Date()
+// Noon, so the 90-day limit falls mid-day (DST shifts it by an hour at most) and the time-only test never straddles it.
+const NOW = new Date(new Date().setHours(12, 0, 0, 0))
 
 vi.mock('@vocdoni/react-components', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@vocdoni/react-components')>()
@@ -52,6 +54,9 @@ const DATE = 'New end date and time'
 const TIME = 'New end time'
 const SAVE = 'Save the new end date'
 const RAW = 'raw backend text'
+const TOO_LONG = 'The vote can run for 90 days from its start at most.'
+// The vote as the page reads it: a test moves its end to show the dialog picks it up on reopening.
+let shown = vote
 
 const refusal = (message: string, status = 400, code = 40037) =>
   new ApiError({ error: message, code }, { status } as Response)
@@ -77,7 +82,7 @@ const DialogWithChange = ({ open, onClose }: { open: boolean; onClose: () => voi
 
 const show = (open = true, onClose = vi.fn()) => {
   setReactProvidersMock({
-    useElection: () => ({ election: vote, status: 'ONGOING', results: null, loading: {}, errors: {} }),
+    useElection: () => ({ election: shown, status: 'ONGOING', results: null, loading: {}, errors: {} }),
   })
   return { onClose, ...renderWithProviders(<DialogWithChange open={open} onClose={onClose} />) }
 }
@@ -88,6 +93,7 @@ beforeEach(() => {
   bearedFetch.mockResolvedValue({ jobId: 'job-1' })
   client.jobs.waitFor.mockResolvedValue({ status: 'completed' })
   client.elections.get.mockResolvedValue(vote)
+  shown = vote
 })
 
 describe('ExtendEndDateDialog', () => {
@@ -180,6 +186,7 @@ describe('ExtendEndDateDialog', () => {
     expect(await screen.findByText('The vote is too close to its end to be extended safely.')).toBeInTheDocument()
     expect(screen.getByLabelText(DATE)).not.toHaveAttribute('readonly')
     expect(screen.getByRole('button', { name: SAVE })).toBeInTheDocument()
+    expect(toast).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'error' }))
   })
 
   it('keeps a busy failure, with its date to resend, when it is closed and opened again', async () => {
@@ -230,5 +237,96 @@ describe('ExtendEndDateDialog', () => {
       await screen.findByText('The end date could not be changed. Choose another end and try again.')
     ).toBeInTheDocument()
     expect(screen.getByLabelText(DATE)).not.toHaveAttribute('readonly')
+  })
+
+  it('sends the date the backend asks for on "Try again", though the client would refuse that date', async () => {
+    const finish = toRfc3339Seconds(new Date(NOW.getTime() + 2 * 60_000))
+    bearedFetch.mockRejectedValueOnce(
+      refusal(
+        'invalid data provided: the process ends at 2026-12-11T10:00:00Z, less than 7 minutes from now; it is too close ' +
+          `to its end to be extended safely: a previous extension is unfinished: send endDate ${finish} to finish it`
+      )
+    )
+    const { onClose } = show()
+
+    typeEnd(later(1, '12:00'))
+    fireEvent.click(screen.getByRole('button', { name: SAVE }))
+
+    expect(await screen.findByText('An earlier change did not finish. Try again to finish it.')).toBeInTheDocument()
+    expect(screen.getByLabelText(DATE)).toHaveValue(format(new Date(finish), 'yyyy-MM-dd'))
+    expect(screen.getByLabelText(TIME)).toHaveValue(format(new Date(finish), 'HH:mm'))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+
+    await waitFor(() => expect(onClose).toHaveBeenCalled())
+    expect(bearedFetch).toHaveBeenLastCalledWith('processes/p1/endDate', { method: 'PUT', body: { endDate: finish } })
+  })
+
+  it('shows a failure that lands while the dialog is closed as an error toast', async () => {
+    let fail: (reason: unknown) => void = () => undefined
+    client.jobs.waitFor.mockReturnValueOnce(new Promise((_, reject) => (fail = reject)))
+    const { rerender, onClose } = show()
+
+    typeEnd(later(1, '12:00'))
+    fireEvent.click(screen.getByRole('button', { name: SAVE }))
+    await waitFor(() => expect(bearedFetch).toHaveBeenCalled())
+
+    rerender(<DialogWithChange open={false} onClose={onClose} />)
+    await act(async () => fail(new JobFailedError({ jobId: 'job-1', status: 'failed' } as never)))
+
+    expect(toast).toHaveBeenCalledTimes(1)
+    expect(toast).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'The end date could not be changed. Try again.', type: 'error' })
+    )
+    // Reopening shows the failure in the alert again, without a second toast.
+    rerender(<DialogWithChange open onClose={onClose} />)
+    expect(await screen.findByText('The end date could not be changed. Try again.')).toBeInTheDocument()
+    expect(toast).toHaveBeenCalledTimes(1)
+  })
+
+  it('opens on the current end after a change, even when the vote moved on while it was closed', async () => {
+    const { rerender, onClose } = show()
+    const chosen = later(1, '12:00')
+    client.elections.get.mockResolvedValue({ ...vote, endDate: chosen.toISOString() } as VotingProcessResponse)
+
+    typeEnd(chosen)
+    fireEvent.click(screen.getByRole('button', { name: SAVE }))
+    await waitFor(() => expect(onClose).toHaveBeenCalled())
+
+    // Another admin moves the end again before this one reopens the dialog.
+    const moved = later(2, '08:30')
+    shown = { ...vote, endDate: moved.toISOString() } as VotingProcessResponse
+    rerender(<DialogWithChange open={false} onClose={onClose} />)
+    rerender(<DialogWithChange open onClose={onClose} />)
+
+    expect(screen.getByLabelText(DATE)).toHaveValue(format(moved, 'yyyy-MM-dd'))
+    expect(screen.getByLabelText(TIME)).toHaveValue(format(moved, 'HH:mm'))
+  })
+
+  it('opens on the current end after a cancel, not on the date typed before it', () => {
+    const { rerender, onClose } = show()
+    typeEnd(later(3, '09:00'))
+
+    rerender(<DialogWithChange open={false} onClose={onClose} />)
+    rerender(<DialogWithChange open onClose={onClose} />)
+
+    expect(screen.getByLabelText(DATE)).toHaveValue(format(end, 'yyyy-MM-dd'))
+    expect(screen.getByLabelText(TIME)).toHaveValue(format(end, 'HH:mm'))
+  })
+
+  it('clears a date error once only the time is fixed', async () => {
+    show()
+    // Ninety days from the start is the last day the vote may run to: 23:59 of that day passes it, 00:00 does not.
+    const last = new Date(start.getTime() + 90 * DAY)
+
+    fireEvent.change(screen.getByLabelText(DATE), { target: { value: format(last, 'yyyy-MM-dd') } })
+    fireEvent.change(screen.getByLabelText(TIME), { target: { value: '23:59' } })
+    fireEvent.click(screen.getByRole('button', { name: SAVE }))
+    expect(await screen.findByText(TOO_LONG)).toBeInTheDocument()
+
+    fireEvent.change(screen.getByLabelText(TIME), { target: { value: '00:00' } })
+
+    await waitFor(() => expect(screen.queryByText(TOO_LONG)).toBeNull())
+    expect(bearedFetch).not.toHaveBeenCalled()
   })
 })
