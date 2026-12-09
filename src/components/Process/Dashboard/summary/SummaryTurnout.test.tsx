@@ -35,7 +35,7 @@ describe('SummaryTurnout', () => {
     render(<SummaryTurnout model={model()} identified={201} />)
 
     expect(card().getByText(/Abstention among those identified: 17/).parentElement).toHaveTextContent(
-      'Abstention among those identified: 17, 8%. They identified and did not vote.'
+      'Abstention among those identified: 17, 8%.'
     )
     expect(card().getByText(/Abstention over the census: 128/).parentElement).toHaveTextContent(
       'Abstention over the census: 128, 41%.'

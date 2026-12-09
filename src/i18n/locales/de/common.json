@@ -2702,7 +2702,7 @@
       "share_title": "Zum Teilen",
       "turnout": {
         "abstention_census": "<b>Enthaltung bezogen auf die Teilnehmerliste: {{abstained}}</b>, {{percent}} %.",
-        "abstention_identified": "<b>Enthaltung unter den Identifizierten: {{abstained}}</b>, {{percent}} %. Sie haben sich identifiziert und nicht abgestimmt.",
+        "abstention_identified": "<b>Enthaltung unter den Identifizierten: {{abstained}}</b>, {{percent}} %.",
         "bar_label": "{{title}}: {{figure}} ({{note}})",
         "census": "Auf der Teilnehmerliste",
         "identified": "Haben sich identifiziert",

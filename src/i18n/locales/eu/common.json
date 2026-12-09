@@ -2702,7 +2702,7 @@
       "share_title": "Partekatzeko",
       "turnout": {
         "abstention_census": "<b>Abstentzioa erroldarekiko: {{abstained}}</b>, %{{percent}}.",
-        "abstention_identified": "<b>Abstentzioa identifikatutakoen artean: {{abstained}}</b>, %{{percent}}. Identifikatu dira eta ez dute bozkatu.",
+        "abstention_identified": "<b>Abstentzioa identifikatutakoen artean: {{abstained}}</b>, %{{percent}}.",
         "bar_label": "{{title}}: {{figure}} ({{note}})",
         "census": "Erroldan",
         "identified": "Identifikatu dira",

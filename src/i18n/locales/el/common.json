@@ -2702,7 +2702,7 @@
       "share_title": "Για κοινοποίηση",
       "turnout": {
         "abstention_census": "<b>Αποχή επί του μητρώου: {{abstained}}</b>, το {{percent}}%.",
-        "abstention_identified": "<b>Αποχή μεταξύ των ταυτοποιημένων: {{abstained}}</b>, το {{percent}}%. Ταυτοποιήθηκαν και δεν ψήφισαν.",
+        "abstention_identified": "<b>Αποχή μεταξύ των ταυτοποιημένων: {{abstained}}</b>, το {{percent}}%.",
         "bar_label": "{{title}}: {{figure}} ({{note}})",
         "census": "Στο μητρώο",
         "identified": "Ταυτοποιήθηκαν",

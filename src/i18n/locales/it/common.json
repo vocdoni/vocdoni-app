@@ -2814,7 +2814,7 @@
       "share_title": "Da condividere",
       "turnout": {
         "abstention_census": "<b>Astensione sul censimento: {{abstained}}</b>, il {{percent}}%.",
-        "abstention_identified": "<b>Astensione tra gli identificati: {{abstained}}</b>, il {{percent}}%. Si sono identificati e non hanno votato.",
+        "abstention_identified": "<b>Astensione tra gli identificati: {{abstained}}</b>, il {{percent}}%.",
         "bar_label": "{{title}}: {{figure}} ({{note}})",
         "census": "Nel censimento",
         "identified": "Si sono identificati",
