@@ -158,7 +158,8 @@ describe('ProcessCheckout', () => {
   })
 
   beforeEach(() => {
-    // Reduced motion skips the success pause; the pause itself is pinned by the successMs test below.
+    // Reduced motion skips the success pause; the successMs test below pins the hand-off timing, and
+    // PublishDialog.test.tsx runs the default pause.
     window.matchMedia = (q: string) =>
       ({ ...originalMatchMedia(q), matches: q.includes('prefers-reduced-motion: reduce') }) as MediaQueryList
     vi.clearAllMocks()
