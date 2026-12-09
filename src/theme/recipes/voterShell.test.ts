@@ -1,3 +1,6 @@
+import { ChakraProvider, Status } from '@chakra-ui/react'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { system } from '../system'
 import { VoterShell } from './voterShell'
@@ -8,6 +11,8 @@ const at = (rules: Rules, min: '48rem' | '64rem' | '80rem') =>
   rules[`@media screen and (min-width: ${min})`] as Rules | undefined
 const shell = system.sva(VoterShell)
 const WITH_BAR = '&:has([data-scope="action-bar"][data-part="root"])'
+const STATUS_ROOT = '& .chakra-status__root'
+const STATUS_DOT = '& .chakra-status__indicator'
 
 describe('voter shell recipe', () => {
   const styles = shell({})
@@ -111,14 +116,22 @@ describe('voter shell recipe', () => {
     })
   })
 
-  it('lets a long status line wrap inside the strip, the rail head and the column, the dot on its first line (R-2)', () => {
+  it('lets a long status line wrap in the strip, the rail head and the column, the dot on its first line (R-2)', () => {
+    const markup = renderToStaticMarkup(
+      createElement(ChakraProvider, {
+        value: system,
+        children: createElement(Status.Root, null, createElement(Status.Indicator)),
+      })
+    )
+    const status = new DOMParser().parseFromString(markup, 'text/html')
+    for (const selector of [STATUS_ROOT, STATUS_DOT]) expect(status.querySelector(selector.slice(2))).not.toBeNull()
     for (const slot of [styles.head, styles.railHead, styles.main]) {
       const rules = layer(slot)
-      expect(rules['& [data-scope="status"][data-part="root"]']).toEqual({
+      expect(rules[STATUS_ROOT]).toEqual({
         whiteSpace: 'normal',
         alignItems: 'flex-start',
       })
-      expect(rules['& [data-scope="status"][data-part="indicator"]']).toEqual({
+      expect(rules[STATUS_DOT]).toEqual({
         flexShrink: 0,
         marginTop: 'var(--chakra-spacing-1\\.5)',
       })

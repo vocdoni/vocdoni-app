@@ -4,11 +4,11 @@ import { defineSlotRecipe, type SystemStyleObject } from '@chakra-ui/react'
 // hands it the credit.
 const WITH_BAR = '&:has([data-scope="action-bar"][data-part="root"])'
 
-// The vote's status line in the strip and the rail head: a long date wraps inside the column instead of running past
-// it (conformance pass 2, R-2), the dot on the first line.
+// The vote's status line in the strip, the rail head and the column: a long date wraps instead of running past the
+// column (conformance pass 2, R-2), the dot on the first line. Chakra's Status carries classes, not data-part.
 const WRAPPING_STATUS = {
-  '& [data-scope="status"][data-part="root"]': { whiteSpace: 'normal', alignItems: 'flex-start' },
-  '& [data-scope="status"][data-part="indicator"]': { flexShrink: 0, mt: '1.5' },
+  '& .chakra-status__root': { whiteSpace: 'normal', alignItems: 'flex-start' },
+  '& .chakra-status__indicator': { flexShrink: 0, mt: '1.5' },
 } satisfies SystemStyleObject
 
 // The voter page's frame (ui/VoterShell), boards V4Voter* and M4Voter*: the top bar, the vote's strip below `lg`, the
