@@ -2811,7 +2811,21 @@
       "share_note": "Ligação para a urna digital. Partilha-a com as pessoas com direito de voto.",
       "share_note_closed": "Ligação para a página pública da votação, com os resultados.",
       "share_note_ready": "A votação ainda não começou. Partilha o link para que os votantes o tenham pronto quando começar.",
-      "share_title": "Para partilhar"
+      "share_title": "Para partilhar",
+      "turnout": {
+        "abstention_census": "<b>Abstenção sobre a lista de participantes: {{abstained}}</b>, {{percent}}%.",
+        "abstention_identified": "<b>Abstenção entre os identificados: {{abstained}}</b>, {{percent}}%. Identificaram-se e não votaram.",
+        "bar_label": "{{title}}: {{figure}} ({{note}})",
+        "census": "Na lista de participantes",
+        "identified": "Identificaram-se",
+        "identified_note": "Identifica-se quem entra na página de votação com as suas credenciais. Não significa que esteja lá agora.",
+        "members_one": "membro",
+        "members_many": "membros",
+        "members_other": "membros",
+        "share": "{{percent}}% da lista",
+        "title": "Quem entrou e quem votou",
+        "voted": "Votaram"
+      }
     },
     "time_left": "Faltam {{duration}}",
     "waiting": {

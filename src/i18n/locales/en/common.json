@@ -2699,7 +2699,20 @@
       "share_note": "Link to the digital ballot box. Share it with the eligible voters.",
       "share_note_closed": "Link to the public page of the vote, with its results.",
       "share_note_ready": "The vote has not opened yet. Share the link so voters have it ready when it starts.",
-      "share_title": "To share"
+      "share_title": "To share",
+      "turnout": {
+        "abstention_census": "<b>Abstention over the census: {{abstained}}</b>, {{percent}}%.",
+        "abstention_identified": "<b>Abstention among those identified: {{abstained}}</b>, {{percent}}%. They identified and did not vote.",
+        "bar_label": "{{title}}: {{figure}} ({{note}})",
+        "census": "In the census",
+        "identified": "Identified",
+        "identified_note": "A member is identified when they enter the voting page with their credentials. It does not mean they are there now.",
+        "members_one": "member",
+        "members_other": "members",
+        "share": "{{percent}}% of the census",
+        "title": "Who came in and who voted",
+        "voted": "Voted"
+      }
     },
     "time_left": "{{duration}} left",
     "waiting": {

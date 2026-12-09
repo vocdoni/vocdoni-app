@@ -18,13 +18,20 @@ export type RulerProps = {
   layout?: ConditionalValue<CensusRulerLayout>
 }
 
-export type CensusRulerProps = Omit<ProgressRootProps, 'value' | 'max' | 'variant' | 'children'> & RulerProps
+export type CensusRulerTone = 'count' | 'whole' | 'step'
+
+export type CensusRulerProps = Omit<ProgressRootProps, 'value' | 'max' | 'variant' | 'children'> &
+  RulerProps & {
+    /** Among bars read against each other: `count` (default, the accent), `whole` (what they are measured against)
+     * or `step` (a figure on the way to the count). */
+    tone?: CensusRulerTone
+  }
 
 const share = (part: number, max?: number) => (max && max > 0 ? Math.min(Math.max((part / max) * 100, 0), 100) : 0)
 
 /** A turnout bar with its scale: 0 and the total. */
-export const CensusRuler = ({ value, max, label, closed = false, layout, ...props }: CensusRulerProps) => {
-  const styles = useSlotRecipe({ key: 'censusRuler' })({ layout, closed })
+export const CensusRuler = ({ value, max, label, closed = false, layout, tone, ...props }: CensusRulerProps) => {
+  const styles = useSlotRecipe({ key: 'censusRuler' })({ layout, closed, tone })
   const percent = share(value, max)
   const start = '0'
   const total = max ? quantity(max) : ''

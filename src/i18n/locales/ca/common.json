@@ -2811,7 +2811,21 @@
       "share_note": "Enllaç a l'urna digital. Comparteix-lo amb les persones amb dret a vot.",
       "share_note_closed": "Enllaç a la pàgina pública de la votació, amb els resultats.",
       "share_note_ready": "La votació encara no s'ha obert. Comparteix l'enllaç perquè els votants el tinguin a punt quan comenci.",
-      "share_title": "Per compartir"
+      "share_title": "Per compartir",
+      "turnout": {
+        "abstention_census": "<b>Abstenció sobre el cens: {{abstained}}</b>, el {{percent}}%.",
+        "abstention_identified": "<b>Abstenció entre els identificats: {{abstained}}</b>, el {{percent}}%. S'han identificat i no han votat.",
+        "bar_label": "{{title}}: {{figure}} ({{note}})",
+        "census": "Al cens",
+        "identified": "S'han identificat",
+        "identified_note": "S'identifica qui entra a la pàgina de votació amb les seves credencials. No vol dir que hi sigui ara.",
+        "members_one": "membre",
+        "members_many": "membres",
+        "members_other": "membres",
+        "share": "el {{percent}}% del cens",
+        "title": "Qui ha entrat i qui ha votat",
+        "voted": "Han votat"
+      }
     },
     "time_left": "Queden {{duration}}",
     "waiting": {

@@ -34,6 +34,13 @@ export const CensusRuler = defineSlotRecipe({
       true: { range: { bgColor: 'fg' } },
       false: {},
     },
+    // What the fill stands for when bars are read against each other: the count itself (the accent), the whole it is
+    // measured against, or a step on the way to it. The progress recipe swaps its fill in dark, hence both modes.
+    tone: {
+      count: {},
+      whole: { range: { bgColor: 'fg.faint', _dark: { bgColor: 'fg.faint' } } },
+      step: { range: { bgColor: 'fg.subtle', _dark: { bgColor: 'fg.subtle' } } },
+    },
   },
-  defaultVariants: { layout: 'scale', closed: false },
+  defaultVariants: { layout: 'scale', closed: false, tone: 'count' },
 })
