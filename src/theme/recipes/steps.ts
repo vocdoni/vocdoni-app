@@ -23,7 +23,9 @@ export const StepRail = defineSlotRecipe({
       textStyle: 'ballot-hint',
       color: 'fg.subtle',
       '&[data-state=done]': { color: 'fg.muted' },
-      '&[data-state=now]': { color: 'fg', fontWeight: 'semibold' },
+      '&[data-state=now]:not([data-aside])': { color: 'fg', fontWeight: 'semibold' },
+      // An open step while another one is on screen: its badge says it is open, its title steps back.
+      '&[data-aside]': { color: 'fg.muted' },
       // The step on screen, open or not: its title reads as strongly as an open one.
       '&[aria-current=step]': { color: 'fg', fontWeight: 'semibold' },
       '&:is(button)': {
@@ -48,11 +50,16 @@ export const StepRail = defineSlotRecipe({
       // Forced colours drop the ring's box shadow, so a pending badge would vanish; its border keeps the shape.
       _highContrast: { borderWidth: 'mark' },
       '&[data-state=done]': { bg: 'bg.inverted', color: 'fg.inverted', boxShadow: '[none]' },
-      '&[data-state=now]': {
+      '&[data-state=now]:not([data-aside])': {
         bg: 'accent.solid',
         color: 'accent.contrast',
         boxShadow: 'shadow.edge.inner',
         fontWeight: 'semibold',
+      },
+      // Open, with another step on screen: the accent as a ring, so only the step on screen is filled.
+      '&[data-aside]': {
+        boxShadow: '[inset 0 0 0 {borderWidths.mark} {colors.accent.line}]',
+        color: 'accent.fg',
       },
       '&[data-state=skipped]': {
         boxShadow: '[inset 0 0 0 {borderWidths.mark} {colors.fg.subtle}]',

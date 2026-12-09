@@ -561,7 +561,9 @@ visible and accessible string as a prop and hold no logic: the page translates a
   polite live region that announces each change, and the bar under it is `aria-hidden`; nothing for a one-question vote.
 - `StepRail`: the numbered agenda from `lg` (`items`: `number`, `title`, `state` `pending`, `now`, `done`, `skipped` or `more`, `detail`,
   `onSelect` to make the row a button, `current` for the step on screen); the `current` row has `aria-current='step'`
-  and reads in `fg` semibold, whatever its `state` (`now` only says the question is open now). `skipped` is a question that closed
+  and reads in `fg` semibold, whatever its `state` (`now` only says the question is open now). With a step on screen, the other
+  `now` rows step back (`data-aside`): the badge an `accent.line` ring with its number in `accent.fg`, the row in `fg.muted` at the
+  regular weight. `skipped` is a question that closed
   without the voter's vote: its number ringed in `fg.subtle`, muted, no tick; `more` is a fold row ("+4") with its count
   at 11px (`ballot-figure-fold`).
 - `ActionBar`: the buttons (`primary`, `secondary`, `note`, `credit`, `label`; `noteDescribesPrimary` when the note explains the main action). Fixed to the bottom below `md`, padded

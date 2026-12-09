@@ -27,12 +27,15 @@ export type StepRailProps = {
  * voter's vote) and a fold row; the step on screen carries `aria-current`. */
 export const StepRail = ({ items }: StepRailProps) => {
   const styles = useSlotRecipe({ recipe: stepRailRecipe })()
+  const onScreen = items.some((item) => item.current)
   return (
     <Box as='ol' role='list' css={styles.root}>
       {items.map((item) => {
+        // An open step that is not the one on screen: only the step on screen reads strongly.
+        const aside = item.state === 'now' && onScreen && !item.current ? '' : undefined
         const content = (
           <>
-            <Box as='span' css={styles.badge} data-state={item.state} aria-hidden>
+            <Box as='span' css={styles.badge} data-state={item.state} data-aside={aside} aria-hidden>
               {item.state === 'done' ? <Icon as={CheckIcon} css={styles.tick} /> : item.number}
             </Box>
             <Box as='span' css={styles.title}>
@@ -53,13 +56,14 @@ export const StepRail = ({ items }: StepRailProps) => {
                 type='button'
                 css={styles.row}
                 data-state={item.state}
+                data-aside={aside}
                 aria-current={current}
                 onClick={item.onSelect}
               >
                 {content}
               </chakra.button>
             ) : (
-              <Box css={styles.row} data-state={item.state} aria-current={current}>
+              <Box css={styles.row} data-state={item.state} data-aside={aside} aria-current={current}>
                 {content}
               </Box>
             )}
