@@ -72,6 +72,8 @@ export const useSummaryModel = (): SummaryModel | null => {
       count,
       countUnknown: !results && resultsFailed && !carried.length,
       total,
+      // The one place to wire it once the API serves it (vocdoni/saas-backend#962): the card and the question rows
+      // read it from here.
       identified: undefined,
       percent: percentOf(count, total),
       secret: isSecretUntilTheEnd(election),
