@@ -116,7 +116,7 @@ describe('useProcessEndDateChange', () => {
     const outcome = await act(() => result.current.end.change(END))
 
     expect(outcome).toEqual({ ok: false, kind })
-    expect(result.current.end.lastFailure).toEqual({ endDate: SENT, failedQuestionIds: [], kind })
+    expect(result.current.end.lastFailure).toEqual({ endDate: SENT, failedQuestionIds: [], kind, retryable: false })
     expect(client.jobs.waitFor).not.toHaveBeenCalled()
     expect(client.elections.get).toHaveBeenCalledWith('p1')
   })
@@ -129,7 +129,12 @@ describe('useProcessEndDateChange', () => {
 
     expect(outcome).toEqual({ ok: false, kind: 'busy' })
     expect(JSON.stringify(result.current.end.lastFailure)).not.toContain(RAW)
-    expect(result.current.end.lastFailure).toEqual({ endDate: SENT, failedQuestionIds: [], kind: 'busy' })
+    expect(result.current.end.lastFailure).toEqual({
+      endDate: SENT,
+      failedQuestionIds: [],
+      kind: 'busy',
+      retryable: true,
+    })
   })
 
   it('sends the failed end again exactly, without checking the timing again', async () => {
@@ -143,6 +148,28 @@ describe('useProcessEndDateChange', () => {
     expect(bearedFetch).toHaveBeenLastCalledWith(JOB.url, JOB.init)
   })
 
+  it.each([
+    ['a 500 from the backend', () => bearedFetch.mockRejectedValueOnce(refusal(RAW, 500, 50000)), 'other'],
+    ['a network error', () => bearedFetch.mockRejectedValueOnce(new TypeError('Failed to fetch')), 'other'],
+    [
+      'a job that never lands',
+      () => client.jobs.waitFor.mockRejectedValueOnce(new Error('Timed out waiting for job job-1 after 420000ms')),
+      'timeout',
+    ],
+  ])('keeps a retry that fails with %s retryable, for the same end', async (_case, fail, kind) => {
+    bearedFetch.mockRejectedValueOnce(refusal(RAW, 503, 50303))
+    const { result } = setup()
+    await act(() => result.current.end.change(END))
+    fail()
+
+    const outcome = await act(() => result.current.end.retry())
+
+    expect(outcome).toEqual({ ok: false, kind })
+    expect(result.current.end.lastFailure).toEqual({ endDate: SENT, failedQuestionIds: [], kind, retryable: true })
+    await act(() => result.current.end.retry())
+    expect(bearedFetch).toHaveBeenLastCalledWith(JOB.url, JOB.init)
+  })
+
   it('takes the date the backend asks for to finish an unfinished change', async () => {
     bearedFetch.mockRejectedValueOnce(refusal(CLOSING_UNFINISHED))
     const { result } = setup()
@@ -152,6 +179,7 @@ describe('useProcessEndDateChange', () => {
       endDate: '2026-12-31T20:00:00Z',
       failedQuestionIds: [],
       kind: 'unfinished',
+      retryable: true,
     })
 
     await act(() => result.current.end.retry())
@@ -179,7 +207,12 @@ describe('useProcessEndDateChange', () => {
 
     const outcome = await act(() => result.current.end.change(END))
     expect(outcome).toEqual({ ok: false, kind: 'partial' })
-    expect(result.current.end.lastFailure).toEqual({ endDate: SENT, failedQuestionIds: ['q2'], kind: 'partial' })
+    expect(result.current.end.lastFailure).toEqual({
+      endDate: SENT,
+      failedQuestionIds: ['q2'],
+      kind: 'partial',
+      retryable: true,
+    })
 
     client.jobs.waitFor.mockResolvedValueOnce({ status: 'completed' })
     await act(() => result.current.end.retry())
@@ -199,7 +232,12 @@ describe('useProcessEndDateChange', () => {
 
     await act(() => result.current.end.change(END))
 
-    expect(result.current.end.lastFailure).toEqual({ endDate: SENT, failedQuestionIds: [], kind: 'failed' })
+    expect(result.current.end.lastFailure).toEqual({
+      endDate: SENT,
+      failedQuestionIds: [],
+      kind: 'failed',
+      retryable: true,
+    })
   })
 
   it('reports a job that never lands as a timeout that leaves the date editable', async () => {
@@ -209,8 +247,12 @@ describe('useProcessEndDateChange', () => {
     const outcome = await act(() => result.current.end.change(END))
 
     expect(outcome).toEqual({ ok: false, kind: 'timeout' })
-    expect(result.current.end.lastFailure?.kind).toBe('timeout')
-    expect(endDateErrorRetryable('timeout')).toBe(false)
+    expect(result.current.end.lastFailure).toEqual({
+      endDate: SENT,
+      failedQuestionIds: [],
+      kind: 'timeout',
+      retryable: false,
+    })
   })
 
   it('keeps a change that moved under the request as changed, not as a partial to resend', async () => {
@@ -225,8 +267,12 @@ describe('useProcessEndDateChange', () => {
     const outcome = await act(() => result.current.end.change(END))
 
     expect(outcome).toEqual({ ok: false, kind: 'changed' })
-    expect(result.current.end.lastFailure).toEqual({ endDate: SENT, failedQuestionIds: ['q1', 'q2'], kind: 'changed' })
-    expect(endDateErrorRetryable(result.current.end.lastFailure!.kind)).toBe(false)
+    expect(result.current.end.lastFailure).toEqual({
+      endDate: SENT,
+      failedQuestionIds: ['q1', 'q2'],
+      kind: 'changed',
+      retryable: false,
+    })
   })
 
   it('keeps a job that changed nothing and can be resent as failed, so a resend is offered', async () => {

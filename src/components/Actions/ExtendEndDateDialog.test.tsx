@@ -262,6 +262,34 @@ describe('ExtendEndDateDialog', () => {
     expect(bearedFetch).toHaveBeenLastCalledWith('processes/p1/endDate', { method: 'PUT', body: { endDate: finish } })
   })
 
+  it('keeps "Try again" after a retry fails unknown, and resends the same date once the window closes', async () => {
+    const finish = toRfc3339Seconds(new Date(NOW.getTime() + 2 * 60_000))
+    bearedFetch
+      .mockRejectedValueOnce(
+        refusal(`invalid data provided: a previous extension is unfinished: send endDate ${finish} to finish it`)
+      )
+      .mockRejectedValueOnce(refusal(RAW, 500, 50000))
+    const { onClose, rerender } = show()
+
+    typeEnd(later(1, '12:00'))
+    fireEvent.click(screen.getByRole('button', { name: SAVE }))
+    expect(await screen.findByText('An earlier change did not finish. Try again to finish it.')).toBeInTheDocument()
+
+    // The window closes before the retry: a Save of any date would now be refused by the timing check.
+    shown = { ...vote, endDate: new Date(NOW.getTime() + 3 * 60_000).toISOString() } as VotingProcessResponse
+    rerender(<DialogWithChange open onClose={onClose} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+
+    expect(await screen.findByText('Something went wrong. Reload the page and try again.')).toBeInTheDocument()
+    expect(screen.getByLabelText(DATE)).toHaveAttribute('readonly')
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+
+    await waitFor(() => expect(onClose).toHaveBeenCalled())
+    expect(bearedFetch).toHaveBeenLastCalledWith('processes/p1/endDate', { method: 'PUT', body: { endDate: finish } })
+  })
+
   it('shows a failure that lands while the dialog is closed as an error toast', async () => {
     let fail: (reason: unknown) => void = () => undefined
     client.jobs.waitFor.mockReturnValueOnce(new Promise((_, reject) => (fail = reject)))

@@ -21,7 +21,7 @@ import { ResponsiveMenu, type ResponsiveMenuItem } from '~components/ui/Responsi
 import { useVoteText } from '~i18n/use-vote-text'
 import { usePublicLanguage } from '~i18n/usePublicLanguage'
 import { useProcessEarlyEndDate } from '~queries/process-end-date'
-import { endDateErrorRetryable, useProcessEndDateChange } from '~queries/process-end-date-change'
+import { useProcessEndDateChange } from '~queries/process-end-date-change'
 import { Routes } from '~src/router/routes'
 import { getPublicProcessPath } from '~src/ssr/public-pages'
 import { isQuestionByQuestion } from '~src/types/voting-process'
@@ -311,8 +311,7 @@ const VoteMenu = ({ election, state, moreRef }: HeaderPartProps & { moreRef: Ref
   // Held here, not in the dialog: a failed change must stay retryable after the window closes and the item goes.
   const endDateChange = useProcessEndDateChange(election.id)
   // The dialog opens only with bounds, so a retry without them would be a menu item that does nothing.
-  const retryableFailure =
-    !!endDateChange.lastFailure && endDateErrorRetryable(endDateChange.lastFailure.kind) && !!extensionBounds(election)
+  const retryableFailure = !!endDateChange.lastFailure?.retryable && !!extensionBounds(election)
 
   // The explorer only knows on-chain ids, resolved on the process' own chain: an unknown chain has no explorer, so no link.
   const upstreamId = election.questions[0]?.upstreamId

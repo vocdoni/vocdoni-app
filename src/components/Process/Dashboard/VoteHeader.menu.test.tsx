@@ -119,7 +119,7 @@ it('offers the end-date extension to an admin only while it can be extended, bef
 })
 
 it('keeps the extension in the menu after the window closed, while a retryable failure waits', async () => {
-  lastFailure = { endDate: '2026-12-31T23:59:59Z', failedQuestionIds: ['q1'], kind: 'partial' }
+  lastFailure = { endDate: '2026-12-31T23:59:59Z', failedQuestionIds: ['q1'], kind: 'partial', retryable: true }
   currentElection = live
   setReactProvidersMock({ useElection: () => ({ election: live, status: 'ONGOING' }) })
   render(
@@ -134,7 +134,7 @@ it('keeps the extension in the menu after the window closed, while a retryable f
 })
 
 it('leaves the extension out after the window closed when the failure cannot be retried', async () => {
-  lastFailure = { endDate: '2026-12-31T23:59:59Z', failedQuestionIds: [], kind: 'tooSoon' }
+  lastFailure = { endDate: '2026-12-31T23:59:59Z', failedQuestionIds: [], kind: 'tooSoon', retryable: false }
   currentElection = live
   setReactProvidersMock({ useElection: () => ({ election: live, status: 'ONGOING' }) })
   render(
@@ -150,7 +150,7 @@ it('leaves the extension out after the window closed when the failure cannot be 
 })
 
 it('leaves the extension out for a retryable failure when the vote has no extension window', async () => {
-  lastFailure = { endDate: '2026-12-31T23:59:59Z', failedQuestionIds: ['q1'], kind: 'partial' }
+  lastFailure = { endDate: '2026-12-31T23:59:59Z', failedQuestionIds: ['q1'], kind: 'partial', retryable: true }
   const unpublished = { ...live, published: false } as unknown as VotingProcessResponse
   currentElection = unpublished
   setReactProvidersMock({ useElection: () => ({ election: unpublished, status: 'ONGOING' }) })

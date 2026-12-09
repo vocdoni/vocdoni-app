@@ -22,12 +22,7 @@ import { parseFormDateTime } from '~components/Process/Create/common'
 import { useToast } from '~components/Toast'
 import { MaxProcessDurationDays } from '~constants'
 import { useVoteText } from '~i18n/use-vote-text'
-import {
-  endDateErrorRetryable,
-  type EndDateErrorKind,
-  type EndDateChange,
-  type EndDateFailure,
-} from '~queries/process-end-date-change'
+import type { EndDateErrorKind, EndDateChange, EndDateFailure } from '~queries/process-end-date-change'
 import { endDateProblem, extensionBounds, MIN_LEAD_MS } from '~utils/end-date-extension'
 import { useActions } from './ActionsContext'
 import { trackProcessAction } from './track'
@@ -297,7 +292,7 @@ export const ExtendEndDateDialog = ({ open, onClose, finalFocusEl, endDateChange
 
   const bounds = extensionBounds(election)
   // Only a failure that another send can finish keeps the date fixed: a refusal is for the organiser to change.
-  const retrying = !!lastFailure && endDateErrorRetryable(lastFailure.kind)
+  const retrying = !!lastFailure?.retryable
 
   // Runs one send and closes the dialog once the end is set; a refusal or a failure stays on screen with the form.
   const send = async (attempt: () => Promise<{ ok: boolean } | undefined>) => {
