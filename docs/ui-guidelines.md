@@ -537,7 +537,8 @@ Recipes at the voter scale:
   `data-disabled` (a paused vote) quiet the text unless chosen.
 - `ElectionQuestions` and `QuestionsTip` layout `voter`: help 10px under the title, options 10px apart and 22px (28px
   from `lg`) under it; the hint at 15px, 14px under the options.
-- `Card variant='ballot'` (thin ring, 12px corners, rows 14px and 18px in; its title is `ballot-body` in semibold) and
+- `Card variant='ballot'` (thin ring, 12px corners, rows 14px and 18px in; its title is `ballot-body` in semibold; the
+  footer's actions wrap to a second row when one does not hold them) and
   `'ballot-notice'` (one notice: padded 18px and 20px, a semibold title over a quiet note).
 - `ElectionHeader`: the organiser's header image on the voter page, cut to the card's 12px corners.
 - `Alert layout='ballot'` with `status='warning'` or `'error'`: a tinted band in ink with the inner hairline, 12px
