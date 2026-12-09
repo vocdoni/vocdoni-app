@@ -6,7 +6,14 @@ import { isSameDay } from 'date-fns'
 import { type RefObject, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link as RouterLink } from 'react-router'
-import { ActionContinue, ActionEnd, ActionPause, CancelVoteDialog, EndVoteDialog } from '~components/Actions'
+import {
+  ActionContinue,
+  ActionEnd,
+  ActionPause,
+  CancelVoteDialog,
+  EndVoteDialog,
+  ExtendEndDateDialog,
+} from '~components/Actions'
 import { useActions } from '~components/Actions/ActionsContext'
 import { PageTitle } from '~components/ui/PageTitle'
 import { ProcessStatus } from '~components/ui/ProcessStatus'
@@ -14,10 +21,12 @@ import { ResponsiveMenu, type ResponsiveMenuItem } from '~components/ui/Responsi
 import { useVoteText } from '~i18n/use-vote-text'
 import { usePublicLanguage } from '~i18n/usePublicLanguage'
 import { useProcessEarlyEndDate } from '~queries/process-end-date'
+import { endDateErrorRetryable, useProcessEndDateChange } from '~queries/process-end-date-change'
 import { Routes } from '~src/router/routes'
 import { getPublicProcessPath } from '~src/ssr/public-pages'
 import { isQuestionByQuestion } from '~src/types/voting-process'
 import {
+  CalendarIcon,
   CancelIcon,
   ChevronDownIcon,
   ChevronLeftIcon,
@@ -28,6 +37,7 @@ import {
 } from '~theme/icons'
 import { ucfirst } from '~utils/strings'
 import { canCancelVote, canceledAt, closedAt, type VoteState } from '~utils/vote-state'
+import { extensionBounds } from '~utils/end-date-extension'
 import { useCloneAsDraft } from './use-clone-as-draft'
 
 type HeaderPartProps = { election: VotingProcessResponse; state: VoteState; now: Date }
@@ -293,10 +303,16 @@ const VoteActions = ({ moreRef, ...part }: HeaderPartProps & { moreRef: RefObjec
 const VoteMenu = ({ election, state, moreRef }: HeaderPartProps & { moreRef: RefObject<HTMLButtonElement | null> }) => {
   const { t } = useTranslation()
   const { text } = useVoteText()
-  const { canManage } = useActions()
+  const { canManage, canExtend, isAdmin } = useActions()
   const { cloneAsDraft, isCloning } = useCloneAsDraft()
   const publicLanguage = usePublicLanguage()
   const [cancelling, setCancelling] = useState(false)
+  const [extending, setExtending] = useState(false)
+  // Held here, not in the dialog: a failed change must stay retryable after the window closes and the item goes.
+  const endDateChange = useProcessEndDateChange(election.id)
+  // The dialog opens only with bounds, so a retry without them would be a menu item that does nothing.
+  const retryableFailure =
+    !!endDateChange.lastFailure && endDateErrorRetryable(endDateChange.lastFailure.kind) && !!extensionBounds(election)
 
   // The explorer only knows on-chain ids, resolved on the process' own chain: an unknown chain has no explorer, so no link.
   const upstreamId = election.questions[0]?.upstreamId
@@ -334,6 +350,16 @@ const VoteMenu = ({ election, state, moreRef }: HeaderPartProps & { moreRef: Ref
           },
         ]
       : []),
+    ...(canExtend || (isAdmin && retryableFailure)
+      ? [
+          {
+            value: 'extend-end',
+            label: t('votes.page.extend_end', { defaultValue: 'Extend the end date' }),
+            icon: CalendarIcon,
+            onSelect: () => setExtending(true),
+          },
+        ]
+      : []),
     ...(canCancel
       ? [
           {
@@ -363,6 +389,15 @@ const VoteMenu = ({ election, state, moreRef }: HeaderPartProps & { moreRef: Ref
       />
       {canCancel && (
         <CancelVoteDialog open={cancelling} onClose={() => setCancelling(false)} finalFocusEl={() => moreRef.current} />
+      )}
+      {/* Mounted for every admin of a published vote, not only while it can be extended: a failed change stays here. */}
+      {isAdmin && election.published && (
+        <ExtendEndDateDialog
+          open={extending}
+          onClose={() => setExtending(false)}
+          finalFocusEl={() => moreRef.current}
+          endDateChange={endDateChange}
+        />
       )}
     </>
   )

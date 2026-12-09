@@ -45,6 +45,10 @@ vi.mock('~components/Actions/ActionsContext', async () => {
 })
 vi.mock('./use-clone-as-draft', () => ({ useCloneAsDraft: () => ({ cloneAsDraft: vi.fn(), isCloning: false }) }))
 vi.mock('~queries/process-end-date', () => ({ useProcessEarlyEndDate: () => ({ data: earlyEndDate }) }))
+vi.mock('~queries/process-end-date-change', () => ({
+  useProcessEndDateChange: () => ({ lastFailure: undefined }),
+  endDateErrorRetryable: () => false,
+}))
 vi.mock('~components/ui/ResponsiveMenu', () => ({
   ResponsiveMenu: ({
     label,
