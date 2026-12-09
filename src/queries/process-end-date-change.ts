@@ -199,6 +199,13 @@ export const useProcessEndDateChange = (processId: string | undefined, dialogOpe
   useEffect(() => {
     dialogOpenRef.current = dialogOpen
   }, [dialogOpen])
+  // Once the menu unmounts (the organiser left the vote) no dialog can show the outcome, so it is toasted.
+  useEffect(
+    () => () => {
+      dialogOpenRef.current = false
+    },
+    []
+  )
 
   const mutation = useMutation<EndDateChangeOutcome, never, { endDate: string; retrying: boolean }>({
     mutationKey: QueryKeys.process.endDateChange(processId),
