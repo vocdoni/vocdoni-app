@@ -1417,8 +1417,8 @@
       "usual": "Das ist die übliche Einstellung. Du kannst sie ändern, bis du veröffentlichst."
     },
     "voter_results": {
-      "help_all": "Die Abstimmenden sehen die Ergebnisse auf der Abstimmungsseite. Bis zum Ende verborgene Ergebnisse erscheinen, wenn die Abstimmung endet.",
-      "help_by_question": "Die Abstimmenden sehen das Ergebnis jeder Frage, wenn sie schließt, und alle Ergebnisse, wenn die Abstimmung endet.",
+      "help_all": "Die Abstimmenden sehen das Ergebnis jeder Frage, sobald sie darüber abgestimmt haben oder sie schließt, und alle Ergebnisse, wenn die Abstimmung endet. Bis zum Ende verborgene Ergebnisse erscheinen, wenn die Abstimmung endet.",
+      "help_by_question": "Die Abstimmenden sehen das Ergebnis jeder Frage, sobald sie darüber abgestimmt haben oder sie schließt, und alle Ergebnisse, wenn die Abstimmung endet.",
       "help_by_question_hidden": "Bei verborgenen Ergebnissen sehen die Abstimmenden sie alle, wenn die Abstimmung endet.",
       "label": "Ergebnisse den Abstimmenden zeigen"
     },
@@ -2075,6 +2075,7 @@
       "questions": "Die Fragen",
       "read_next": "Nächste Frage",
       "read_prev": "Vorherige Frage",
+      "result_provisional": "Vorläufiges Ergebnis",
       "result_title": "Ergebnis",
       "show_them": "Anzeigen",
       "skip": "Bei dieser Frage nicht abstimmen",

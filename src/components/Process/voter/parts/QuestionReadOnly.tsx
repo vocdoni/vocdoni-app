@@ -11,8 +11,11 @@ import { useTranslation } from 'react-i18next'
 import { Markdown } from '~components/ui/Markdown'
 import { useVoterFlow } from '../flow-context'
 import { describeAnswer, textOf } from '../format'
+import { questionResultShown } from '../question-result'
 import { readOnlyTagOf, type ReadOnlyTag } from '../room'
 import { questionTitleId } from '../voter-components'
+import { isVoteOver } from '../voter-flow'
+import { QuestionResultCard } from './QuestionResultCard'
 import { QuestionVote } from './QuestionVote'
 import { WillVoteHint } from './RoomCastControls'
 import { noteText } from './RoomRail'
@@ -33,9 +36,10 @@ const tagText = (t: TFunction, localize: (key: string) => string, tag: ReadOnlyT
 }
 
 /**
- * A question the voter cannot answer now, read-only: its state tag, title, description and options, disabled, and for a
- * vote the chain holds its receipt. A question whose cast landed in this session ticks that answer (a ranking says it
- * in words); after a reload nothing holds it. `heading`: the screen's own h1 (one question on the screen), else an h2.
+ * A question the voter cannot answer now, read-only: its state tag, title, description and options, disabled, for a
+ * vote the chain holds its receipt, and while the vote runs its result when `questionResultShown`. A question whose
+ * cast landed in this session ticks that answer (a ranking says it in words); after a reload nothing holds it.
+ * `heading`: the screen's own h1 (one question on the screen), else an h2.
  */
 export const QuestionReadOnly = ({ index, heading = false }: { index: number; heading?: boolean }) => {
   const { t } = useTranslation()
@@ -44,6 +48,7 @@ export const QuestionReadOnly = ({ index, heading = false }: { index: number; he
   const styles = useSlotRecipe({ key: 'ElectionQuestions' })({ layout: 'voter' })
   const question = election.questions[index]
   const entry = facts.room?.questions[index]
+  const running = !isVoteOver(facts) && facts.room?.voteState !== 'closed'
   // In the room its cast says it; outside it, every question is open and the chain record says it (the same inputs).
   const voted = entry ? entry.cast === 'recorded' : chain[index] === 'recorded'
   const { tag, muted } = readOnlyTagOf(entry, {
@@ -120,6 +125,7 @@ export const QuestionReadOnly = ({ index, heading = false }: { index: number; he
       <WillVoteHint answer={sent} sent />
       {state.votedElsewhere.includes(question.id) && <ScreenHelp>{t('voter.room.voted_elsewhere')}</ScreenHelp>}
       <QuestionVote index={index} />
+      {running && entry && questionResultShown(election, question, entry) && <QuestionResultCard index={index} />}
     </>
   )
 }

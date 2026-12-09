@@ -1,14 +1,12 @@
-import { Box, Button, Card, Heading, Status } from '@chakra-ui/react'
-import type { VotingProcessQuestion } from '@vocdoni/api-types'
-import { useId } from 'react'
+import { Box, Button, Card, Status } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
-import { QuestionResultBars } from '~components/Process/Dashboard/QuestionResultBars'
 import { AgendaList } from '~components/ui/AgendaList'
 import { SuccessDisc } from '~components/ui/SuccessDisc'
 import { tallyIsPublic } from '~utils/question-tally'
 import { useVoterFlow } from '../flow-context'
 import { formatQuestionNumbers, textOf } from '../format'
 import { KeepCodes } from '../parts/KeepCodes'
+import { QuestionResultCard } from '../parts/QuestionResultCard'
 import { RoomCastNotice } from '../parts/RoomCastNotice'
 import { ScreenHeading, ScreenHelp, ScreenHint, ScreenKicker, VoterScreenFrame } from '../parts/ScreenParts'
 import { VoterActionBar } from '../parts/VoterActionBar'
@@ -199,36 +197,6 @@ export const RoomSkippedScreen = ({ index }: { index: number }) => {
 }
 
 /**
- * 3d and 3e: the closed question's result as a card, until the next question opens. Only a tally the voter may see
- * (it has votes, and a secret one only once the chain made it final): else nothing. The bars are the organiser's as
- * they are, with only a sole leader set apart; nothing names a winner.
- */
-const RoomResultCard = ({ question }: { question: VotingProcessQuestion }) => {
-  const { t } = useTranslation()
-  const { election } = useVoterFlow()
-  const titleId = useId()
-  if (!tallyIsPublic(question)) return null
-  return (
-    <Card.Root variant='ballot' mt='6'>
-      <Box as='section' aria-labelledby={titleId} pt='4.5' px='5' pb='5'>
-        <Heading as='h2' id={titleId} textStyle='ballot-result-title'>
-          {t('voter.room.result_title')}
-        </Heading>
-        <Box mt='3'>
-          <QuestionResultBars
-            question={question}
-            results={question.results}
-            final
-            weighted={election.census?.weighted === true}
-            layout='plain'
-          />
-        </Box>
-      </Box>
-    </Card.Root>
-  )
-}
-
-/**
  * Frame 3c: the question closed and the voter did not vote it: "No l'has votada." No result by default (R11). With
  * `result` (the creator shows it) it is 3d: the title and the result card alone, the rail saying the rest; the line
  * stays only while there is no card to show (owner ruling 2026-11-24). A vote that was cast but is not known to be on
@@ -257,7 +225,7 @@ export const RoomMissedScreen = ({
         {t('voter.room.missed_title', { number })}
       </ScreenHeading>
       {record ? <RoomCastNotice kind={record} /> : !showCard && <ScreenHelp>{t('voter.room.missed_help')}</ScreenHelp>}
-      {showCard && <RoomResultCard question={question} />}
+      {showCard && <QuestionResultCard index={index} />}
       <Preparing />
     </VoterScreenFrame>
   )
@@ -280,7 +248,7 @@ export const RoomClosedVotedScreen = ({ index }: { index: number }) => {
       <ScreenHeading focus={moved} mt={{ base: '0', lg: '2' }}>
         {t('voter.room.closed_title', { number })}
       </ScreenHeading>
-      {showCard ? <RoomResultCard question={question} /> : <ScreenHelp>{t('voter.room.closed_voted_help')}</ScreenHelp>}
+      {showCard ? <QuestionResultCard index={index} /> : <ScreenHelp>{t('voter.room.closed_voted_help')}</ScreenHelp>}
       <Preparing />
     </VoterScreenFrame>
   )

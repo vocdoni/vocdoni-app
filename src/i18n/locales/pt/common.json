@@ -1448,8 +1448,8 @@
       "usual": "Esta é a configuração habitual. Podes alterá-la até publicares."
     },
     "voter_results": {
-      "help_all": "Quem vota pode ver os resultados na página de votação. Os resultados ocultos até ao fim aparecem quando a votação termina.",
-      "help_by_question": "Quem vota vê o resultado de cada pergunta quando fecha, e todos os resultados quando a votação termina.",
+      "help_all": "Quem vota vê o resultado de cada pergunta depois de a votar ou quando fecha, e todos os resultados quando a votação termina. Os resultados ocultos até ao fim aparecem quando a votação termina.",
+      "help_by_question": "Quem vota vê o resultado de cada pergunta depois de a votar ou quando fecha, e todos os resultados quando a votação termina.",
       "help_by_question_hidden": "Com os resultados ocultos, os votantes vão vê-los todos quando a votação terminar.",
       "label": "Mostrar os resultados aos votantes"
     },
@@ -2131,6 +2131,7 @@
       "questions": "As perguntas",
       "read_next": "Pergunta seguinte",
       "read_prev": "Pergunta anterior",
+      "result_provisional": "Resultado provisório",
       "result_title": "Resultado",
       "show_them": "Mostra-as",
       "skip": "Não votar nesta pergunta",

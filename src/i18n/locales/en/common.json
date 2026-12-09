@@ -1417,8 +1417,8 @@
       "usual": "This is the usual setup. You can change it until you publish."
     },
     "voter_results": {
-      "help_all": "Voters can see the results on the voting page. Results hidden until the end appear when the vote ends.",
-      "help_by_question": "Voters see each question's result when it closes, and every result when the vote ends.",
+      "help_all": "Voters see each question's result once they have voted on it or it closes, and every result when the vote ends. Results hidden until the end appear when the vote ends.",
+      "help_by_question": "Voters see each question's result once they have voted on it or it closes, and every result when the vote ends.",
       "help_by_question_hidden": "With the results hidden, voters see them all when the vote ends.",
       "label": "Show the results to voters"
     },
@@ -2075,6 +2075,7 @@
       "questions": "The questions",
       "read_next": "Next question",
       "read_prev": "Previous question",
+      "result_provisional": "Provisional result",
       "result_title": "Result",
       "show_them": "Show them",
       "skip": "Do not vote on this question",

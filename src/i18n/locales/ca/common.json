@@ -1448,8 +1448,8 @@
       "usual": "Aquesta és la configuració habitual. Pots canviar-la fins que publiquis."
     },
     "voter_results": {
-      "help_all": "Qui vota pot veure els resultats a la pàgina de votació. Els resultats ocults fins al final apareixen quan acaba la votació.",
-      "help_by_question": "Qui vota veu el resultat de cada pregunta quan es tanca, i tots els resultats quan acaba la votació.",
+      "help_all": "Qui vota veu el resultat de cada pregunta quan l'ha votada o quan es tanca, i tots els resultats quan acaba la votació. Els resultats ocults fins al final apareixen quan acaba la votació.",
+      "help_by_question": "Qui vota veu el resultat de cada pregunta quan l'ha votada o quan es tanca, i tots els resultats quan acaba la votació.",
       "help_by_question_hidden": "Amb els resultats ocults, els votants els veuran tots quan acabi la votació.",
       "label": "Mostra els resultats als votants"
     },
@@ -2131,6 +2131,7 @@
       "questions": "Les preguntes",
       "read_next": "Pregunta següent",
       "read_prev": "Pregunta anterior",
+      "result_provisional": "Resultat provisional",
       "result_title": "Resultat",
       "show_them": "Mostra-les",
       "skip": "No votar aquesta pregunta",

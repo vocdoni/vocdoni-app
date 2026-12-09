@@ -1417,8 +1417,8 @@
       "usual": "Hau da ohiko konfigurazioa. Argitaratu arte alda dezakezu."
     },
     "voter_results": {
-      "help_all": "Bozkatzaileek emaitzak bozketa-orrian ikus ditzakete. Amaiera arte ezkutuan dauden emaitzak bozketa amaitzean agertzen dira.",
-      "help_by_question": "Bozkatzaileek galdera bakoitzaren emaitza ikusten dute ixten denean, eta emaitza guztiak bozketa amaitzen denean.",
+      "help_all": "Bozkatzaileek galdera bakoitzaren emaitza ikusten dute bozkatu dutenean edo ixten denean, eta emaitza guztiak bozketa amaitzen denean. Amaiera arte ezkutuan dauden emaitzak bozketa amaitzean agertzen dira.",
+      "help_by_question": "Bozkatzaileek galdera bakoitzaren emaitza ikusten dute bozkatu dutenean edo ixten denean, eta emaitza guztiak bozketa amaitzen denean.",
       "help_by_question_hidden": "Emaitzak ezkutuan badaude, bozkatzaileek guztiak ikusiko dituzte bozketa amaitzen denean.",
       "label": "Erakutsi emaitzak bozkatzaileei"
     },
@@ -2075,6 +2075,7 @@
       "questions": "Galderak",
       "read_next": "Hurrengo galdera",
       "read_prev": "Aurreko galdera",
+      "result_provisional": "Behin-behineko emaitza",
       "result_title": "Emaitza",
       "show_them": "Erakutsi",
       "skip": "Galdera hau ez bozkatu",

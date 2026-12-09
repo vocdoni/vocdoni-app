@@ -1448,8 +1448,8 @@
       "usual": "C'est la configuration habituelle. Vous pouvez la modifier jusqu'à la publication."
     },
     "voter_results": {
-      "help_all": "Les votants peuvent voir les résultats sur la page de vote. Les résultats masqués jusqu'à la fin apparaissent à la clôture du vote.",
-      "help_by_question": "Les votants voient le résultat de chaque question à sa fermeture, et tous les résultats à la fin du vote.",
+      "help_all": "Les votants voient le résultat de chaque question dès qu'ils l'ont votée ou à sa fermeture, et tous les résultats à la fin du vote. Les résultats masqués jusqu'à la fin apparaissent à la clôture du vote.",
+      "help_by_question": "Les votants voient le résultat de chaque question dès qu'ils l'ont votée ou à sa fermeture, et tous les résultats à la fin du vote.",
       "help_by_question_hidden": "Avec les résultats masqués, les votants les verront tous à la fin du vote.",
       "label": "Montrer les résultats aux votants"
     },
@@ -2131,6 +2131,7 @@
       "questions": "Les questions",
       "read_next": "Question suivante",
       "read_prev": "Question précédente",
+      "result_provisional": "Résultat provisoire",
       "result_title": "Résultat",
       "show_them": "Les afficher",
       "skip": "Ne pas voter sur cette question",
