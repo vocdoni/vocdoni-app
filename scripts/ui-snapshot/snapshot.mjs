@@ -1049,6 +1049,8 @@ const main = async () => {
       primaryColor: opts.primaryColor ?? null,
       theme: opts.stress ? 'stress' : 'stock',
       a11y: opts.a11y,
+      checksOnly: opts.checksOnly,
+      jobs: opts.concurrency,
       fixedTime: new Date(FIXED_NOW).toISOString(),
       timezone: TIMEZONE,
       locale: LOCALE,
