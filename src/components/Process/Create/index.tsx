@@ -16,7 +16,7 @@ import {
 import { MutationObserver, useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { organizationQueryKeys, useOrganization } from '@vocdoni/react-components'
 import { VocdoniApiError } from '@vocdoni/api-client'
-import type { CensusSpec, CreateVotingProcessRequest, VotingProcessQuestionRequest } from '@vocdoni/api-types'
+import type { CensusSpec, Choice, CreateVotingProcessRequest, VotingProcessQuestionRequest } from '@vocdoni/api-types'
 import { addDays } from 'date-fns'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Controller, FormProvider, useForm, useFormContext } from 'react-hook-form'
@@ -62,15 +62,7 @@ import { LiveStreamingInput } from './LiveStreamingInput'
 import { getStoredDraftId, useStoredDraftId } from './draft-storage'
 import { Questions } from './MainContent'
 import { CreateSidebar } from './Sidebar'
-import {
-  BlankableChoice,
-  blankChoiceLocked,
-  defaultProcessValues,
-  Option,
-  parseFormDateTime,
-  Process,
-  SelectorTypes,
-} from './common'
+import { blankChoiceLocked, defaultProcessValues, Option, parseFormDateTime, Process, SelectorTypes } from './common'
 import { votingProcessToForm } from './draft-mapping'
 import { buildCensusSpec } from './census-spec'
 import { useCensusSetupToast } from './useCensusSetupToast'
@@ -595,7 +587,7 @@ export const useFormToVotingProcessRequest = () => {
     const showVoterResults = !!form.showVoterResults
 
     const questions: VotingProcessQuestionRequest[] = form.questions.map((question) => {
-      const choices: BlankableChoice[] = question.options.map((q: Option, i: number) => ({
+      const choices: Choice[] = question.options.map((q: Option, i: number) => ({
         title: { default: q.option },
         value: i,
       }))

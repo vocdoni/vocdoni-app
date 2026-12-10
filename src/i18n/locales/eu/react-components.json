@@ -100,7 +100,8 @@
     "vote_ineligible_question": "Ez duzu galdera honetan bozkatzeko eskubiderik.",
     "vote_ineligible_questions": "Ez duzu geratzen diren galderetan bozkatzeko eskubiderik.",
     "wrong_data_description": "Emandako datuak ez dira zuzenak",
-    "wrong_data_title": "Datu okerrak"
+    "wrong_data_title": "Datu okerrak",
+    "invalid_ballot": "Zure botoa baztertu da galderaren arauak betetzen ez dituelako, eta beraz ez da eman. Jarri harremanetan erakundearekin."
   },
   "pagination": {
     "next": "Hurrengoa",
@@ -188,6 +189,7 @@
     "voted_description": "Zure botoa egiaztatzeko, identifikatzaile bakar hau erabil dezakezu: {{ id }}",
     "voted_question_description": "«{{ title }}» galderarako zure botoaren identifikatzailea {{ id }} da.",
     "voted_title": "Zure botoa behar bezala erregistratu da!",
-    "weight": "Zure botoaren pisua: "
+    "weight": "Zure botoaren pisua: ",
+    "blank_exclusive": "Hau aukeratzeak beste aukerak garbitzen ditu."
   }
 }

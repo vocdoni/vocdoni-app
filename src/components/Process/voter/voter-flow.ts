@@ -1,5 +1,5 @@
 import type { QuestionNotVotableReason, QuestionStatus } from '@vocdoni/api-types'
-import { BallotType, questionSelectionRange, tryInferQuestionBallotType } from '@vocdoni/ballot'
+import { BallotType, blankChoice, questionSelectionRange, tryInferQuestionBallotType } from '@vocdoni/ballot'
 import type { QuestionState, VoteState } from '~utils/vote-state'
 import { VOTER_CLOCK_TOLERANCE_MS } from './live'
 
@@ -796,8 +796,7 @@ type QuestionShape = Parameters<typeof questionSelectionRange>[0]
  * choice the API refuses the ballot.
  */
 export const blankPick = (question: QuestionShape, answer: string[]): 'alone' | 'mixed' | undefined => {
-  // The published `Choice` has no `blank` until the SDK release.
-  const blank = question.choices.find((choice) => (choice as { blank?: boolean }).blank)
+  const blank = blankChoice(question)
   const picked = answer.filter((value) => value !== '')
   if (!blank || !picked.includes(String(blank.value))) return undefined
   return picked.length === 1 ? 'alone' : 'mixed'

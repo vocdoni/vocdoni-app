@@ -102,7 +102,8 @@
     "vote_ineligible_question": "Vous n'êtes pas autorisé à voter sur cette question.",
     "vote_ineligible_questions": "Vous n'êtes pas autorisé à voter sur les questions restantes.",
     "wrong_data_description": "Les données fournies ne sont pas correctes",
-    "wrong_data_title": "Données incorrectes"
+    "wrong_data_title": "Données incorrectes",
+    "invalid_ballot": "Votre vote a été refusé car il ne respecte pas les règles de la question et n'a donc pas été enregistré. Contactez l'organisation."
   },
   "pagination": {
     "next": "Suivant",
@@ -190,6 +191,7 @@
     "voted_description": "Pour vérifier votre vote, vous pouvez utiliser cet identifiant unique : {{ id }}",
     "voted_question_description": "L'identifiant de votre vote pour « {{ title }} » est {{ id }}.",
     "voted_title": "Votre vote a été enregistré avec succès !",
-    "weight": "Votre poids de vote est de : "
+    "weight": "Votre poids de vote est de : ",
+    "blank_exclusive": "Sélectionner cette option efface les autres choix."
   }
 }

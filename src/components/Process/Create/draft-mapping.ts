@@ -11,7 +11,7 @@ import { format } from 'date-fns'
 import { isQuestionByQuestion } from '~src/types/voting-process'
 import { voterLayoutChoice } from '~utils/voter-layout'
 import { voterResultsChoice } from '~utils/voter-results'
-import { BlankableChoice, defaultProcessValues, Process, SelectorTypes } from './common'
+import { defaultProcessValues, Process, SelectorTypes } from './common'
 import { TwoFAMethod } from './VoterAuthentication/utils'
 
 /** Resolve a LocalizedInput (string | Record<string,string>) to a plain string. */
@@ -96,7 +96,7 @@ export const votingProcessToForm = (process: VotingProcessResponse, disableAnony
           const metas = choiceMetas(question)
           const isMultiChoice = question.type === MULTICHOICE_QUESTION_TYPE
           // The blank choice is restored as the toggle, not as one of the options.
-          const allChoices = (question.choices ?? []) as BlankableChoice[]
+          const allChoices = question.choices ?? []
           const optionChoices = allChoices.filter((choice) => !choice.blank)
           const blankChoice = allChoices.find((choice) => choice.blank)
 
@@ -139,7 +139,7 @@ const questionToRequest = (question: VotingProcessQuestion, secret: boolean): Vo
   // results for the whole vote when any question is secret, so a clone drops it on every multiple-choice question.
   choices:
     secret && question.type === MULTICHOICE_QUESTION_TYPE
-      ? question.choices?.filter((choice) => !(choice as BlankableChoice).blank)
+      ? question.choices?.filter((choice) => !choice.blank)
       : question.choices,
   // A question needs either a named type or a raw ballot protocol; backend-derived
   // questions can come back with an empty type, so fall back to their protocol.

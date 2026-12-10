@@ -1,4 +1,3 @@
-import type { Choice } from '@vocdoni/api-types'
 import { parse } from 'date-fns'
 import { CensusTypes } from '../Census/CensusType'
 import { TwoFAMethod } from './VoterAuthentication/utils'
@@ -43,9 +42,6 @@ export type Question = {
   /** The title the blank choice was created or stored with, so a later save does not rename it to the UI language. */
   blankChoiceTitle?: string
 }
-
-// The published `Choice` type has no `blank` field until the SDK release that adds it.
-export type BlankableChoice = Choice & { blank?: boolean }
 
 export type Census = {
   credentials: string[]
