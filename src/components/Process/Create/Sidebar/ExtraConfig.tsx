@@ -131,8 +131,7 @@ const VoterResults = () => {
               onCheckedChange={({ checked }) => field.onChange(checked)}
             >
               <Switch.HiddenInput onBlur={field.onBlur} aria-describedby={helpId} />
-              {/* The stock control gap is 8px and the thumb is its only child: 0 keeps the stress theme clean */}
-              <Switch.Control gap='0'>
+              <Switch.Control>
                 <Switch.Thumb />
               </Switch.Control>
               <Switch.Label>
