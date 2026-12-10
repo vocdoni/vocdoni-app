@@ -131,6 +131,8 @@ export const textarea = defineRecipe({
 // too pale for the page (`solidEdge`).
 export const switchRecipe = defineSlotRecipe({
   slots: switchAnatomy.keys(),
+  // Chakra's track gap is a raw `0.5rem`: the same size from the scale, so a theme can move it.
+  base: { control: { gap: '2' } },
   variants: {
     variant: {
       solid: {

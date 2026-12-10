@@ -1342,6 +1342,14 @@
     },
     "auto_start": "Avvia immediatamente",
     "basic_configuration": "Configurazione base",
+    "blank_choice": {
+      "locked": "La scheda bianca non è disponibile nelle domande a scelta multipla finché i risultati sono nascosti.",
+      "locked_notice_one": "La scheda bianca è stata disattivata in {{count}} domanda a scelta multipla perché i risultati sono nascosti.",
+      "locked_notice_many": "La scheda bianca è stata disattivata in {{count}} domande a scelta multipla perché i risultati sono nascosti.",
+      "locked_notice_other": "La scheda bianca è stata disattivata in {{count}} domande a scelta multipla perché i risultati sono nascosti.",
+      "switch": "Aggiungi un'opzione di scheda bianca",
+      "title": "Scheda bianca"
+    },
     "census": {
       "auth_missing": {
         "action": "Configura",

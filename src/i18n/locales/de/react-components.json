@@ -100,7 +100,8 @@
     "vote_ineligible_question": "Du bist für diese Frage nicht stimmberechtigt.",
     "vote_ineligible_questions": "Du bist für die verbleibenden Fragen nicht stimmberechtigt.",
     "wrong_data_description": "Die angegebenen Daten sind nicht korrekt",
-    "wrong_data_title": "Falsche Daten"
+    "wrong_data_title": "Falsche Daten",
+    "invalid_ballot": "Deine Stimme wurde abgelehnt, weil sie nicht den Regeln der Frage entspricht, und daher nicht abgegeben. Wende dich an die Organisation."
   },
   "pagination": {
     "next": "Weiter",
@@ -188,6 +189,7 @@
     "voted_description": "Zur Überprüfung deiner Stimme kannst du diese eindeutige Kennung verwenden: {{ id }}",
     "voted_question_description": "Die Kennung deiner Stimme für „{{ title }}“ lautet {{ id }}.",
     "voted_title": "Deine Stimme wurde erfolgreich abgegeben!",
-    "weight": "Dein Stimmgewicht beträgt: "
+    "weight": "Dein Stimmgewicht beträgt: ",
+    "blank_exclusive": "Diese Auswahl hebt die anderen Optionen auf."
   }
 }

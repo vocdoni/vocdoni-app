@@ -17,7 +17,8 @@ export type QuestionRule = { mark: MarkKind; note: string; tag: string }
 export const questionRule = (t: TFunction, question: VotingProcessQuestion): QuestionRule | null => {
   const type = tryInferQuestionBallotType(question)
   if (!type) return null
-  const options = question.choices.length
+  // A blank vote stands alone, it is not one of the options a voter can mark.
+  const options = question.choices.filter((choice) => !choice.blank).length
 
   switch (type) {
     case BallotType.SingleChoice:

@@ -485,6 +485,20 @@ describe('isAnswered', () => {
     expect(isAnswered(blankable, '')).toBe(false)
   })
 
+  it('multiple choice: the blank choice is an answer alone, under any minimum, and never with others', () => {
+    const base = multiple(2, 3)
+    const withBlank = {
+      ...base,
+      choices: [...base.choices.slice(0, 2), { ...base.choices[2], blank: true }],
+    } as VotingProcessQuestion
+    expect(isAnswered(withBlank, ['2'])).toBe(true)
+    expect(isAnswered(withBlank, ['0'])).toBe(false)
+    // Blank with another choice is refused by the API, even inside the range.
+    expect(isAnswered(withBlank, ['0', '2'])).toBe(false)
+    expect(isAnswered(withBlank, ['0', '1'])).toBe(true)
+    expect(isAnswered(base, ['2'])).toBe(false)
+  })
+
   it('ranked: every position filled', () => {
     expect(isAnswered(ranked, ['2', '0', '1'])).toBe(true)
     expect(isAnswered(ranked, ['2', '', '1'])).toBe(false)

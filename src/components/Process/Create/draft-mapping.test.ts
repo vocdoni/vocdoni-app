@@ -175,6 +175,74 @@ describe('votingProcessToForm', () => {
       expect(form.questions.map((q) => q.extendedInfo)).toEqual([true, false])
     })
 
+    describe('blank choice', () => {
+      const withBlank = (blank: boolean) =>
+        process({
+          questions: [
+            question([{ title: 'Option 1' }, { title: 'Option 2' }], {
+              choices: [
+                { title: { default: 'Option 1' }, value: 0 },
+                { title: { default: 'Option 2' }, value: 1 },
+                ...(blank ? [{ title: { default: 'Blank vote' }, value: 2, blank: true }] : []),
+              ] as VotingProcessQuestion['choices'],
+            }),
+          ],
+        })
+
+      it('restores the blank choice as the toggle, not as an option', () => {
+        const form = votingProcessToForm(withBlank(true))
+
+        expect(form.questions[0].blankChoice).toBe(true)
+        expect(form.questions[0].options.map((option) => option.option)).toEqual(['Option 1', 'Option 2'])
+      })
+
+      it('keeps the stored title of the blank choice', () => {
+        const form = votingProcessToForm(
+          process({
+            questions: [
+              question([{ title: 'Option 1' }, { title: 'Option 2' }], {
+                choices: [
+                  { title: { default: 'Option 1' }, value: 0 },
+                  { title: { default: 'Option 2' }, value: 1 },
+                  { title: { default: 'Vot en blanc' }, value: 2, blank: true },
+                ] as VotingProcessQuestion['choices'],
+              }),
+            ],
+          })
+        )
+
+        expect(form.questions[0].blankChoiceTitle).toBe('Vot en blanc')
+      })
+
+      it('leaves the flag off when the question has no blank choice', () => {
+        const form = votingProcessToForm(withBlank(false))
+
+        expect(form.questions[0].blankChoice).toBeFalsy()
+        expect(form.questions[0].options).toHaveLength(2)
+      })
+
+      it('does not count the blank choice in the restored multi-choice limit', () => {
+        const [first] = votingProcessToForm(
+          process({
+            questions: [
+              {
+                ...question([{ title: 'A' }, { title: 'B' }], { type: 'multichoice', typeSetup: undefined }),
+                choices: [
+                  { title: { default: 'A' }, value: 0 },
+                  { title: { default: 'B' }, value: 1 },
+                  { title: { default: 'Blank vote' }, value: 2, blank: true },
+                ] as VotingProcessQuestion['choices'],
+                ballotProtocol: undefined,
+              },
+            ],
+          })
+        ).questions
+
+        expect(first.blankChoice).toBe(true)
+        expect(first.maxNumberOfChoices).toBe(2)
+      })
+    })
+
     it('maps each choice back to its own description and image', () => {
       const form = votingProcessToForm(
         process({
@@ -420,6 +488,89 @@ describe('votingProcessToCreateRequest', () => {
 
     expect(request.questions[0].type).toBeUndefined()
     expect(request.questions[0].ballotProtocol).toEqual(BALLOT_PROTOCOL)
+  })
+
+  it('keeps the blank flag on a cloned choice', () => {
+    const request = votingProcessToCreateRequest(
+      process({
+        questions: [
+          question([{ title: 'A' }], {
+            choices: [
+              { title: { default: 'A' }, value: 0 },
+              { title: { default: 'Blank vote' }, value: 1, blank: true },
+            ] as VotingProcessQuestion['choices'],
+          }),
+        ],
+      }),
+      '0xorg'
+    )
+
+    expect(request.questions[0].choices).toEqual([
+      { title: { default: 'A' }, value: 0 },
+      { title: { default: 'Blank vote' }, value: 1, blank: true },
+    ])
+  })
+
+  it('drops the blank choice of a cloned multiple-choice question that is secret until the end', () => {
+    const request = votingProcessToCreateRequest(
+      process({
+        questions: [
+          question([{ title: 'A' }], {
+            type: 'multichoice',
+            secretUntilTheEnd: true,
+            choices: [
+              { title: { default: 'A' }, value: 0 },
+              { title: { default: 'Blank vote' }, value: 1, blank: true },
+            ] as VotingProcessQuestion['choices'],
+          }),
+        ],
+      }),
+      '0xorg'
+    )
+
+    expect(request.questions[0].choices).toEqual([{ title: { default: 'A' }, value: 0 }])
+  })
+
+  it('drops the blank choice of a live multiple-choice question when another question is secret until the end', () => {
+    const request = votingProcessToCreateRequest(
+      process({
+        questions: [
+          question([{ title: 'A' }], {
+            type: 'multichoice',
+            choices: [
+              { title: { default: 'A' }, value: 0 },
+              { title: { default: 'Blank vote' }, value: 1, blank: true },
+            ] as VotingProcessQuestion['choices'],
+          }),
+          question([{ title: 'B' }], { secretUntilTheEnd: true }),
+        ],
+      }),
+      '0xorg'
+    )
+
+    expect(request.questions[0].choices).toEqual([{ title: { default: 'A' }, value: 0 }])
+  })
+
+  it('keeps the blank choice of a cloned single-choice question that is secret until the end', () => {
+    const request = votingProcessToCreateRequest(
+      process({
+        questions: [
+          question([{ title: 'A' }], {
+            secretUntilTheEnd: true,
+            choices: [
+              { title: { default: 'A' }, value: 0 },
+              { title: { default: 'Blank vote' }, value: 1, blank: true },
+            ] as VotingProcessQuestion['choices'],
+          }),
+        ],
+      }),
+      '0xorg'
+    )
+
+    expect(request.questions[0].choices).toEqual([
+      { title: { default: 'A' }, value: 0 },
+      { title: { default: 'Blank vote' }, value: 1, blank: true },
+    ])
   })
 
   it('copies the process texts and every question with its choices', () => {
