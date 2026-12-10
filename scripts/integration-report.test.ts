@@ -73,7 +73,7 @@ describe('integration-report.sh', () => {
         '- integrator-sdk: npm (lockfile)',
         `- Run: ${RUN_URL}`,
         '',
-        'Pushes to this PR also run the suite, against the `:main` images and npm packages. `/integration reset` turns that off, except on a PR into stage or main. A push whose merge with the base predates this behaviour still treats a bare `/integration` as one-shot.',
+        'Pushes to this PR also run the suite, against the `:main` images and npm packages. `/integration reset` turns that off. A push whose merge with the base predates this behaviour still treats a bare `/integration` as one-shot.',
         '',
       ].join('\n')
     )
@@ -152,7 +152,7 @@ describe('integration-report.sh', () => {
   it('reports a reset', () => {
     expect(report({ RESET: 'true', RESULT: '' })).toBe(
       [
-        'Sticky integration run cleared; pushes to this PR no longer re-run the suite unless it targets stage or main.',
+        'Sticky integration run cleared; pushes to this PR no longer re-run the suite.',
         '',
         `- Run: ${RUN_URL}`,
         '',
@@ -189,13 +189,11 @@ describe('integration-report.sh', () => {
     expect(out).toContain(
       'No ref is pinned: this PR has a sticky `/integration` comment with no refs, so it ran against the :main images and npm packages.'
     )
-    expect(out).not.toContain('this PR targets stage or main')
   })
 
-  it('says a push run on stage or main ran unpinned, and includes its failure output', () => {
-    const out = report({ EVENT: 'pull_request', RESULT: 'failure', FAILURE: 'Error: boom' })
+  it('includes the failure output of a failed push run', () => {
+    const out = report({ EVENT: 'pull_request', STICKY: 'true', RESULT: 'failure', FAILURE: 'Error: boom' })
     expect(out.startsWith('❌ Integration run on push: **failure**\n')).toBe(true)
-    expect(out).toContain('No ref is pinned: this PR targets stage or main, so it ran against the :main images')
     expect(out).toContain('<summary>Failure output</summary>')
     expect(out).not.toContain('<!--')
   })

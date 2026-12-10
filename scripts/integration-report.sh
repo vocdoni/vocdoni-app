@@ -94,10 +94,8 @@ if [ "$EVENT" = pull_request ]; then
   echo
   if [ -n "$SEQUENCER_REF$SAAS_REF$SDK_REF" ]; then
     echo "The refs come from this PR's sticky \`/integration\` comment, re-resolved on this push."
-  elif [ "$STICKY" = true ]; then
-    echo "No ref is pinned: this PR has a sticky \`/integration\` comment with no refs, so it ran against the :main images and npm packages."
   else
-    echo "No ref is pinned: this PR targets stage or main, so it ran against the :main images and npm packages."
+    echo "No ref is pinned: this PR has a sticky \`/integration\` comment with no refs, so it ran against the :main images and npm packages."
   fi
   failure_block "$excerpt"
   exit 0
@@ -121,7 +119,7 @@ fi
       echo "❌ Integration run: **error** resolving the PR ($RESOLVE), see the run log; comment again to retry."
     fi
   elif [ "$RESET" = true ]; then
-    echo "Sticky integration run cleared; pushes to this PR no longer re-run the suite unless it targets stage or main."
+    echo "Sticky integration run cleared; pushes to this PR no longer re-run the suite."
     echo
     echo "- Run: $RUN_URL"
   else
@@ -137,7 +135,7 @@ fi
       echo "These refs are re-resolved on every push to this PR until \`/integration reset\`."
     elif [ "$STICKY" = true ]; then
       echo
-      echo "Pushes to this PR also run the suite, against the \`:main\` images and npm packages. \`/integration reset\` turns that off, except on a PR into stage or main. A push whose merge with the base predates this behaviour still treats a bare \`/integration\` as one-shot."
+      echo "Pushes to this PR also run the suite, against the \`:main\` images and npm packages. \`/integration reset\` turns that off. A push whose merge with the base predates this behaviour still treats a bare \`/integration\` as one-shot."
     else
       echo
       echo "One-shot run: pushes to this PR keep running as they did before this comment."
