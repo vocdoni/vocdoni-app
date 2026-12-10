@@ -9,7 +9,7 @@ import type {
 } from '@vocdoni/api-types'
 import { format } from 'date-fns'
 import { isQuestionByQuestion } from '~src/types/voting-process'
-import { voterLayoutChoice } from '~utils/voter-layout'
+import { showsOpenSetTogether, voterLayoutChoice } from '~utils/voter-layout'
 import { voterResultsChoice } from '~utils/voter-results'
 import { defaultProcessValues, Process, SelectorTypes } from './common'
 import { TwoFAMethod } from './VoterAuthentication/utils'
@@ -70,8 +70,8 @@ export const votingProcessToForm = (process: VotingProcessResponse, disableAnony
     endTime: endDate ? format(endDate, 'HH:mm') : '',
     streamUri: process.streamUri ?? '',
     startPaused: isQuestionByQuestion(process),
-    // A vote that predates the choice shows one per screen, so the switch reads on; only a new blank form starts off.
-    oneByOne: layout !== 'together',
+    // A vote that predates the choice reads as its voters see it: together, unless it started paused.
+    oneByOne: !showsOpenSetTogether(process),
     draftTogether: layout === 'together',
     // Off unless the creator chose to show them; a vote that predates the choice starts off, as a new one does.
     showVoterResults: voterResultsChoice(questions) === 'shown',
