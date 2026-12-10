@@ -1343,6 +1343,7 @@
     "auto_start": "Iniciar de inmediato",
     "basic_configuration": "Configuración básica",
     "blank_choice": {
+      "locked": "El voto en blanco no está disponible en preguntas de elección múltiple mientras los resultados están ocultos.",
       "switch": "Añadir una opción de voto en blanco",
       "title": "Voto en blanco"
     },

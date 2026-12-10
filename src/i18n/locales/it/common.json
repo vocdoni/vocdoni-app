@@ -1343,6 +1343,7 @@
     "auto_start": "Avvia immediatamente",
     "basic_configuration": "Configurazione base",
     "blank_choice": {
+      "locked": "La scheda bianca non è disponibile nelle domande a scelta multipla finché i risultati sono nascosti.",
       "switch": "Aggiungi un'opzione di scheda bianca",
       "title": "Scheda bianca"
     },

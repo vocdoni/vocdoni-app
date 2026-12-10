@@ -1343,6 +1343,7 @@
     "auto_start": "Démarrer immédiatement",
     "basic_configuration": "Configuration de base",
     "blank_choice": {
+      "locked": "Le vote blanc n'est pas disponible pour les questions à choix multiple tant que les résultats sont masqués.",
       "switch": "Ajouter une option de vote blanc",
       "title": "Vote blanc"
     },

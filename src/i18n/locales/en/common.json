@@ -1313,6 +1313,7 @@
     "auto_start": "Start immediately",
     "basic_configuration": "Basic configuration",
     "blank_choice": {
+      "locked": "Blank votes are not available on multiple choice questions while results are hidden.",
       "switch": "Add a blank vote option",
       "title": "Blank vote"
     },

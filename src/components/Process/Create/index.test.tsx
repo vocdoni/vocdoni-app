@@ -360,6 +360,48 @@ describe('useFormToVotingProcessRequest', () => {
       expect(req.questions[1].typeSetup).toEqual({ maxChoices: 2, minChoices: 1, uniqueChoices: false })
     })
 
+    it('leaves the blank choice out of a multiple-choice question when results are hidden', () => {
+      const { result } = renderHook(() => useFormToVotingProcessRequest())
+      const req = result.current(
+        {
+          ...mockForm,
+          resultVisibility: 'hidden',
+          questions: [
+            {
+              ...defaultQuestion,
+              title: 'Q',
+              type: SelectorTypes.Multiple,
+              blankChoice: true,
+              options: [{ option: 'A' }, { option: 'B' }],
+            },
+          ],
+        },
+        censusSpec()
+      )
+
+      expect(req.questions[0].choices).toEqual([
+        { title: { default: 'A' }, value: 0 },
+        { title: { default: 'B' }, value: 1 },
+      ])
+      expect(req.questions[0].secretUntilTheEnd).toBe(true)
+    })
+
+    it('keeps the blank choice of a single-choice question when results are hidden', () => {
+      const { result } = renderHook(() => useFormToVotingProcessRequest())
+      const req = result.current(
+        {
+          ...mockForm,
+          resultVisibility: 'hidden',
+          questions: [
+            { ...defaultQuestion, title: 'Q', blankChoice: true, options: [{ option: 'A' }, { option: 'B' }] },
+          ],
+        },
+        censusSpec()
+      )
+
+      expect(req.questions[0].choices?.[2]).toEqual({ title: { default: 'Blank vote' }, value: 2, blank: true })
+    })
+
     it('appends the blank choice last, flagged blank, on a single-choice question', () => {
       const { result } = renderHook(() => useFormToVotingProcessRequest())
       const req = result.current(
@@ -405,6 +447,7 @@ describe('useFormToVotingProcessRequest', () => {
       const req = result.current(
         {
           ...mockForm,
+          resultVisibility: 'live',
           questions: [
             {
               ...defaultQuestion,

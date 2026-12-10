@@ -135,7 +135,11 @@ export const votingProcessToForm = (process: VotingProcessResponse, disableAnony
 const questionToRequest = (question: VotingProcessQuestion): VotingProcessQuestionRequest => ({
   title: question.title,
   description: question.description,
-  choices: question.choices,
+  // A secret multiple-choice question cannot carry a blank choice (the API refuses it), so a clone drops it.
+  choices:
+    question.secretUntilTheEnd && question.type === MULTICHOICE_QUESTION_TYPE
+      ? question.choices?.filter((choice) => !(choice as BlankableChoice).blank)
+      : question.choices,
   // A question needs either a named type or a raw ballot protocol; backend-derived
   // questions can come back with an empty type, so fall back to their protocol.
   // uniqueChoices must be false on multichoice (the API rejects it since ballot

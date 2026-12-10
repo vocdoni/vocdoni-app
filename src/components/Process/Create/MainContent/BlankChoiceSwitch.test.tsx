@@ -1,7 +1,8 @@
+import { act } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { FormProvider, useForm, UseFormReturn } from 'react-hook-form'
 import { render, screen } from '~src/test-utils'
-import { defaultProcessValues, defaultQuestion, Process } from '../common'
+import { defaultProcessValues, defaultQuestion, Process, SelectorTypes } from '../common'
 import { BlankChoiceSwitch } from './BlankChoiceSwitch'
 
 // Exposes the form the switches write to, so the tests can read the stored values.
@@ -9,10 +10,12 @@ let form: UseFormReturn<Process>
 
 const BlankChoiceSwitchHarness = ({
   questions = defaultProcessValues.questions,
+  resultVisibility = defaultProcessValues.resultVisibility,
 }: {
   questions?: Process['questions']
+  resultVisibility?: Process['resultVisibility']
 }) => {
-  const methods = useForm<Process>({ defaultValues: { ...defaultProcessValues, questions } })
+  const methods = useForm<Process>({ defaultValues: { ...defaultProcessValues, questions, resultVisibility } })
   form = methods
 
   return (
@@ -59,5 +62,63 @@ describe('BlankChoiceSwitch', () => {
 
     expect(first).not.toBeChecked()
     expect(form.getValues('questions.0.blankChoiceTitle')).toBeUndefined()
+  })
+
+  describe('with hidden results', () => {
+    const multiple = { ...defaultQuestion, type: SelectorTypes.Multiple }
+    const hint = 'Blank votes are not available on multiple choice questions while results are hidden.'
+
+    it('locks the switch on a multiple choice question while results are hidden', () => {
+      render(<BlankChoiceSwitchHarness questions={[multiple]} />)
+      const switchInput = screen.getByRole('checkbox', { name: 'Add a blank vote option' })
+
+      expect(switchInput).toBeDisabled()
+      expect(switchInput).not.toBeChecked()
+      expect(switchInput).toHaveAccessibleDescription(hint)
+    })
+
+    it('keeps the switch available on a single choice question while results are hidden', () => {
+      render(<BlankChoiceSwitchHarness questions={[{ ...defaultQuestion }, multiple]} />)
+      const [single, multipleSwitch] = screen.getAllByRole('checkbox', { name: 'Add a blank vote option' })
+
+      expect(single).toBeEnabled()
+      expect(multipleSwitch).toBeDisabled()
+      expect(screen.getAllByText(hint)).toHaveLength(1)
+    })
+
+    it('keeps the switch available on a multiple choice question with live results', () => {
+      render(<BlankChoiceSwitchHarness questions={[multiple]} resultVisibility='live' />)
+
+      expect(screen.getByRole('checkbox', { name: 'Add a blank vote option' })).toBeEnabled()
+      expect(screen.queryByText(hint)).not.toBeInTheDocument()
+    })
+
+    it('shows a stored blank choice as off once the question is locked', () => {
+      render(
+        <BlankChoiceSwitchHarness
+          questions={[{ ...defaultQuestion, blankChoice: true, blankChoiceTitle: 'Vot en blanc' }]}
+        />
+      )
+      const switchInput = screen.getByRole('checkbox', { name: 'Add a blank vote option' })
+      expect(switchInput).toBeChecked()
+
+      act(() => form.setValue('questions.0.type', SelectorTypes.Multiple))
+
+      expect(switchInput).toBeDisabled()
+      expect(switchInput).not.toBeChecked()
+    })
+
+    it('unlocks when the results become live', () => {
+      render(<BlankChoiceSwitchHarness questions={[{ ...multiple, blankChoice: true }]} />)
+      const switchInput = screen.getByRole('checkbox', { name: 'Add a blank vote option' })
+      expect(switchInput).toBeDisabled()
+      expect(switchInput).not.toBeChecked()
+
+      act(() => form.setValue('resultVisibility', 'live'))
+
+      expect(switchInput).toBeEnabled()
+      expect(switchInput).toBeChecked()
+      expect(screen.queryByText(hint)).not.toBeInTheDocument()
+    })
   })
 })

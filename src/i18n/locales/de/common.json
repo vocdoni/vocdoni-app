@@ -1313,6 +1313,7 @@
     "auto_start": "Sofort starten",
     "basic_configuration": "Grundkonfiguration",
     "blank_choice": {
+      "locked": "Leere Stimmen sind bei Fragen mit Mehrfachauswahl nicht verfügbar, solange die Ergebnisse verborgen sind.",
       "switch": "Option für leere Stimme hinzufügen",
       "title": "Leere Stimme"
     },

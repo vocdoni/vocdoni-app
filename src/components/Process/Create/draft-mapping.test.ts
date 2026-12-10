@@ -511,6 +511,48 @@ describe('votingProcessToCreateRequest', () => {
     ])
   })
 
+  it('drops the blank choice of a cloned multiple-choice question that is secret until the end', () => {
+    const request = votingProcessToCreateRequest(
+      process({
+        questions: [
+          question([{ title: 'A' }], {
+            type: 'multichoice',
+            secretUntilTheEnd: true,
+            choices: [
+              { title: { default: 'A' }, value: 0 },
+              { title: { default: 'Blank vote' }, value: 1, blank: true },
+            ] as VotingProcessQuestion['choices'],
+          }),
+        ],
+      }),
+      '0xorg'
+    )
+
+    expect(request.questions[0].choices).toEqual([{ title: { default: 'A' }, value: 0 }])
+  })
+
+  it('keeps the blank choice of a cloned single-choice question that is secret until the end', () => {
+    const request = votingProcessToCreateRequest(
+      process({
+        questions: [
+          question([{ title: 'A' }], {
+            secretUntilTheEnd: true,
+            choices: [
+              { title: { default: 'A' }, value: 0 },
+              { title: { default: 'Blank vote' }, value: 1, blank: true },
+            ] as VotingProcessQuestion['choices'],
+          }),
+        ],
+      }),
+      '0xorg'
+    )
+
+    expect(request.questions[0].choices).toEqual([
+      { title: { default: 'A' }, value: 0 },
+      { title: { default: 'Blank vote' }, value: 1, blank: true },
+    ])
+  })
+
   it('copies the process texts and every question with its choices', () => {
     const request = votingProcessToCreateRequest(
       process({

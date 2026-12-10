@@ -1313,6 +1313,7 @@
     "auto_start": "Hasi berehala",
     "basic_configuration": "Oinarrizko konfigurazioa",
     "blank_choice": {
+      "locked": "Boto zuria ez dago erabilgarri aukera anitzeko galderetan emaitzak ezkutuan dauden bitartean.",
       "switch": "Gehitu boto zuriaren aukera",
       "title": "Boto zuria"
     },

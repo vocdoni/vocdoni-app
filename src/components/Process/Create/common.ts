@@ -113,3 +113,7 @@ export const defaultProcessValues: Process = {
   oneByOne: false,
   showVoterResults: false,
 }
+
+/** A blank vote cannot be counted on a multiple-choice question while results stay hidden, and the API refuses it. */
+export const blankChoiceLocked = (resultVisibility: Process['resultVisibility'], type: SelectorTypes): boolean =>
+  resultVisibility === 'hidden' && type === SelectorTypes.Multiple

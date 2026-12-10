@@ -1343,6 +1343,7 @@
     "auto_start": "Comença immediatament",
     "basic_configuration": "Configuració bàsica",
     "blank_choice": {
+      "locked": "El vot en blanc no està disponible en preguntes d'elecció múltiple mentre els resultats estan ocults.",
       "switch": "Afegeix una opció de vot en blanc",
       "title": "Vot en blanc"
     },
