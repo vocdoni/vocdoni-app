@@ -57,7 +57,7 @@ describe('RoomRail', () => {
     ])
   })
 
-  it('links every question of the walk and the summary, and marks the question on screen as current', () => {
+  it('links every other question of the walk and the summary, and marks the question on screen as current', () => {
     const flow = testFlow({
       screen: { kind: 'question', index: 0, votable: false },
       walk: [0, 1, 2],
@@ -65,7 +65,12 @@ describe('RoomRail', () => {
       facts: testFacts({ room: testRoom([['closed', 'recorded'], 'open', 'toOpen']) }),
     })
     renderWithFlow(<RoomRail />, flow)
-    expect(screen.getByRole('button', { name: /Question 1/ })).toHaveAttribute('aria-current', 'step')
+    // The question on screen is no link: a move to it would clear its cast's error and push a duplicate step.
+    expect(screen.queryByRole('button', { name: /Question 1/ })).toBeNull()
+    const current = screen.getByText('Question 1').closest('[aria-current]')
+    expect(current).toHaveAttribute('aria-current', 'step')
+    fireEvent.click(current as Element)
+    expect(flow.goTo).not.toHaveBeenCalled()
     expect(screen.getByRole('button', { name: /Question 2/ })).not.toHaveAttribute('aria-current')
     fireEvent.click(screen.getByRole('button', { name: /Question 3/ }))
     expect(flow.goTo).toHaveBeenCalledWith({ name: 'question', index: 2 })

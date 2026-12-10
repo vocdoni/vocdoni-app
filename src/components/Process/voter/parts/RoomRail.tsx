@@ -43,8 +43,8 @@ export const noteText = (t: TFunction, note: RoomNote): string => {
 
 /**
  * The agenda from `lg`: each question's state for this voter, the long agenda folded. On the walk every question of
- * it is a link to its screen, a canceled one stays unlinked, and a last row goes to the summary. A together vote's rows
- * are not links: its questions are on one screen.
+ * it but the one on screen is a link to its screen, a canceled one stays unlinked, and a last row goes to the summary.
+ * A together vote's rows are not links: its questions are on one screen.
  */
 export const RoomRail = () => {
   const { t } = useTranslation()
@@ -94,8 +94,9 @@ export const RoomRail = () => {
       state: entry.state,
       current: entry.index === onScreen,
       detail: noteText(t, entry.note),
+      // Not the question on screen: a move to it would push a duplicate step and drop its cast's sentence.
       onSelect:
-        onWalk && walk.includes(entry.index) && !casting
+        onWalk && walk.includes(entry.index) && entry.index !== onScreen && !casting
           ? () => goTo({ name: 'question', index: entry.index })
           : undefined,
     }

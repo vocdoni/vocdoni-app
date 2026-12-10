@@ -57,7 +57,7 @@ describe('VoterView', () => {
   it('shows the rail and the strip on a question of the walk', () => {
     render(view({ kind: 'question', index: 0, votable: false }))
     const rail = screen.getByRole('complementary', { name: 'voter.agenda' })
-    expect(within(rail).getByRole('button', { name: /Question 1/ })).toBeInTheDocument()
+    expect(within(rail).getByText('Question 1').closest('[aria-current]')).toHaveAttribute('aria-current', 'step')
     expect(document.querySelector('[data-part="strip"]')).not.toBeNull()
   })
 
