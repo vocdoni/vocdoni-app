@@ -1,6 +1,5 @@
 import { isSecretUntilTheEnd } from '@vocdoni/api-client'
 import type {
-  CreateVotingProcessRequest,
   LocalizedInput,
   VotingProcessQuestion,
   VotingProcessQuestionRequest,
@@ -8,7 +7,7 @@ import type {
   VotingProcessResponse,
 } from '@vocdoni/api-types'
 import { format } from 'date-fns'
-import { isQuestionByQuestion } from '~src/types/voting-process'
+import { isQuestionByQuestion, type CreateVotingProcessRequestWithMode } from '~src/types/voting-process'
 import { voterLayoutChoice } from '~utils/voter-layout'
 import { voterResultsChoice } from '~utils/voter-results'
 import { defaultProcessValues, Process, SelectorTypes } from './common'
@@ -162,8 +161,9 @@ export const votingProcessToCreateRequest = (
   process: VotingProcessResponse,
   orgAddress: string,
   disableAnonymous?: boolean
-): CreateVotingProcessRequest => ({
+): CreateVotingProcessRequestWithMode => ({
   orgAddress,
+  commitMetadataHash: true,
   title: process.title,
   description: process.description,
   header: process.header,

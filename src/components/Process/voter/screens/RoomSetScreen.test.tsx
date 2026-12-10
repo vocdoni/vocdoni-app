@@ -1,6 +1,11 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
+import {
+  MetadataVerificationContext,
+  type MetadataVerificationContextValue,
+} from '~components/Process/MetadataVerification/context'
 import { renderWithFlow, testElection, testFacts, testFlow, testRoom } from '../test-flow'
+import { VOTER_CAST_ARM_MS } from '../live'
 import { initialVoterState } from '../voter-flow'
 import { RoomSetScreen } from './RoomSetScreen'
 
@@ -12,6 +17,13 @@ vi.mock('../parts/QuestionBody', () => ({
       <div id={helpId}>voter.question.help_single</div>
     </div>
   ),
+}))
+
+// Whether the last cast was refused for a stale ballot; the reload itself is BallotUpdateProvider's.
+const ballotUpdate = vi.hoisted(() => ({ updated: false }))
+vi.mock('~components/Process/BallotUpdate', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('~components/Process/BallotUpdate')>()),
+  useBallotUpdate: () => ({ updated: ballotUpdate.updated, report: () => {} }),
 }))
 
 const threeQuestions = testElection({
@@ -121,6 +133,19 @@ describe('the open set on one screen (roomSet)', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('voter.room.unconfirmed_title')
   })
 
+  it('a cast refused for a stale ballot: says the ballot was updated, not the error', () => {
+    ballotUpdate.updated = true
+    try {
+      const stale = { ...chosen, castError: 'errors.vote_failed_unknown', castQuestionId: 'q3' }
+      renderWithFlow(<RoomSetScreen set={[1, 2]} paused={false} />, flowWith({ state: stale }))
+      expect(screen.getByRole('alert')).toHaveTextContent('The ballot has been updated')
+      expect(screen.queryByText('errors.vote_failed_unknown')).toBeNull()
+      expect(screen.getByTestId('voter-cast')).toHaveTextContent('voter.review.retry')
+    } finally {
+      ballotUpdate.updated = false
+    }
+  })
+
   it('puts the weight in the note on a weighted census', () => {
     renderWithFlow(
       <RoomSetScreen set={[1, 2]} paused={false} />,
@@ -136,5 +161,38 @@ describe('the open set on one screen (roomSet)', () => {
     })
     renderWithFlow(<RoomSetScreen set={[1, 2]} paused={false} />, locked)
     expect(screen.queryByRole('button', { name: 'voter.room.skip_set' })).toBeNull()
+  })
+
+  it('keeps the cast off while the ballot content is checked, and when it does not match', async () => {
+    const withGate = (gate: MetadataVerificationContextValue['gate']) => {
+      const flow = flowWith({ state: chosen })
+      const value: MetadataVerificationContextValue = {
+        enabled: true,
+        pending: gate === 'pending',
+        failed: false,
+        gate,
+        srcFor: (url) => url,
+      }
+      return {
+        flow,
+        ...renderWithFlow(
+          <MetadataVerificationContext.Provider value={value}>
+            <RoomSetScreen set={[1, 2]} paused={false} />
+          </MetadataVerificationContext.Provider>,
+          flow
+        ),
+      }
+    }
+    const pending = withGate('pending')
+    expect(screen.getByRole('status')).toHaveTextContent('Checking the ballot content')
+    // Past the arming delay: only the gate keeps it off.
+    await act(() => new Promise((resolve) => setTimeout(resolve, VOTER_CAST_ARM_MS + 50)))
+    expect(screen.getByTestId('voter-cast')).toHaveAttribute('aria-disabled', 'true')
+    fireEvent.click(screen.getByTestId('voter-cast'))
+    expect(pending.flow.castQuestion).not.toHaveBeenCalled()
+    pending.unmount()
+    withGate('blocked')
+    expect(screen.getByRole('alert')).toHaveTextContent(/doesn't match what the organizer committed/)
+    expect(screen.getByTestId('voter-cast')).toHaveAttribute('aria-disabled', 'true')
   })
 })

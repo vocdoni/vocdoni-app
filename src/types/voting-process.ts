@@ -7,7 +7,14 @@ import type { CreateVotingProcessRequest, VotingProcessResponse } from '@vocdoni
  */
 export type InitialStatus = 'PAUSED'
 
-export type CreateVotingProcessRequestWithMode = CreateVotingProcessRequest & { initialStatus?: InitialStatus }
+/**
+ * `commitMetadataHash` (saas-backend#740, untyped in @vocdoni/api-types) makes every election commit its metadata
+ * hash on chain; this app always sets it, since its voting client attests the hash in every vote.
+ */
+export type CreateVotingProcessRequestWithMode = CreateVotingProcessRequest & {
+  initialStatus?: InitialStatus
+  commitMetadataHash?: boolean
+}
 
 /** A process read with the untyped fields this app relies on: the mode and the legacy projection flag. */
 export type VotingProcessWithMode = VotingProcessResponse & { initialStatus?: InitialStatus; legacy?: boolean }

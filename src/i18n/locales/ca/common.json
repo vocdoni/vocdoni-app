@@ -1042,6 +1042,10 @@
         "title": "Vot privat"
       }
     },
+    "ballot_updated": {
+      "description": "L'organització ha canviat el contingut d'aquesta votació després que l'obrissis. Revisa les preguntes actualitzades i torna a votar.",
+      "title": "La papereta s'ha actualitzat"
+    },
     "checkout": {
       "cancel_open": "Cancel·la el pagament obert",
       "check_again": "Torna a comprovar",
@@ -1321,6 +1325,53 @@
       "votes_cast_one": "{{votes}} vot emès",
       "votes_cast_many": "{{votes}} vots emesos",
       "votes_cast_other": "{{votes}} vots emesos"
+    },
+    "verification": {
+      "ballot": "Text de la papereta",
+      "checking": "Comprovant el contingut…",
+      "description": {
+        "mismatch": "Part del que mostra aquesta pàgina no coincideix amb la versió registrada a la Vochain. Contacta amb l'organització abans de votar.",
+        "no_hash": "Aquesta votació es va publicar sense un hash del contingut a la Vochain, així que el seu contingut no es pot comprovar.",
+        "unverifiable": "El teu navegador no ha pogut comprovar aquest contingut amb la Vochain.",
+        "verified": "El que mostra aquesta pàgina coincideix, byte a byte, amb la versió que l'organització va registrar a la Vochain."
+      },
+      "field": {
+        "choice_description": "Descripció de l'opció {{number}}",
+        "choice_image": "Imatge de l'opció {{number}}",
+        "choice_title": "Text de l'opció {{number}}",
+        "choice_value": "Valor de l'opció {{number}}",
+        "choices": "Nombre d'opcions",
+        "header": "Imatge de capçalera",
+        "process_description": "Descripció de la votació",
+        "process_title": "Títol de la votació",
+        "question_description": "Descripció de la pregunta",
+        "question_list": "Llista de preguntes",
+        "question_title": "Pregunta",
+        "stream": "Vídeo"
+      },
+      "footnote": "Comprovat al teu navegador calculant el hash del contingut i comparant-lo amb la Vochain.",
+      "images": "Imatges",
+      "item": {
+        "mismatch": "No coincideix",
+        "no_hash": "Sense hash",
+        "unverifiable": "No verificable",
+        "verified": "Verificat"
+      },
+      "process": "Dades de la votació",
+      "question": "Pregunta {{number}}",
+      "status": {
+        "mismatch": "El contingut no coincideix",
+        "no_hash": "Sense hash del contingut a la cadena",
+        "unverifiable": "Contingut no verificable",
+        "verified": "Contingut verificat"
+      },
+      "title": "Verificació del contingut",
+      "url_only_note": "Les imatges incrustades a les descripcions i el vídeo només estan coberts per la seva URL.",
+      "video_url": "Vídeo: URL verificada; el contingut del vídeo no està cobert."
+    },
+    "vote_gate": {
+      "blocked": "El contingut de la papereta no coincideix amb el que va registrar l'organització, així que no es pot emetre el vot. Torna-ho a provar més tard o contacta amb l'organització.",
+      "pending": "Comprovant el contingut de la papereta abans de votar…"
     },
     "voters": "Votants",
     "voting_method": {

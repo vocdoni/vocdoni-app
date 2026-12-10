@@ -644,6 +644,8 @@ export const useFormToVotingProcessRequest = () => {
       // Sent on create and on every update: the draft PUT replaces everything and an absent `initialStatus`
       // resets it. The flag only hides the switch.
       ...(form.startPaused ? { initialStatus: 'PAUSED' as const } : {}),
+      // Also on every update, for the same reason.
+      commitMetadataHash: true,
     }
   }
 }
