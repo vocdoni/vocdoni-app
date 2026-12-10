@@ -6,13 +6,15 @@ import {
   type ComponentsPartialDefinition,
 } from '@vocdoni/react-components'
 import { BallotType, questionSelectionRange, tryInferQuestionBallotType } from '@vocdoni/ballot'
-import { useEffect, useId, useRef, type ComponentProps, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useId, useRef, type ComponentProps, type ReactNode } from 'react'
+import { useFormContext } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { Markdown } from '~components/ui/Markdown'
 import { RankBadge } from '~components/ui/RankBadge'
 import { uiScaffoldComponents } from '~theme/react-components'
 import { ChoiceCard } from '~theme/react-components/election'
 import { useVoterFlow } from './flow-context'
+import { clearFormAnswer } from './use-owned-answers'
 import { allowsBlankVote, approvalCap } from './voter-flow'
 
 /** A question's error as the voter page draws it: under the options, in the error colour, announced. */
@@ -27,6 +29,32 @@ export const questionTitleId = (index: string) => `voter-question-${index}-title
 
 type QuestionProps = ComponentProps<ComponentsDefinition['ElectionQuestion']>
 type RankProps = ComponentProps<ComponentsDefinition['QuestionRankChoice']>
+type ChoiceProps = ComponentProps<ComponentsDefinition['QuestionChoice']>
+
+// The question an option belongs to: the SDK hands a choice no field name, and only the question slot knows it.
+const QuestionIndexContext = createContext<string | undefined>(undefined)
+
+/**
+ * An option of the voter's ballot. The SDK's single choice ignores an uncheck, so a chosen radio pressed again clears
+ * the answer here, as an untouched question has it; a checkbox already toggles through the SDK.
+ */
+const VoterChoice = (props: ChoiceProps) => {
+  const index = useContext(QuestionIndexContext)
+  const form = useFormContext()
+  const deselectable = props.controlType === 'radio' && index !== undefined && form !== null
+  const onSelect = ((checked: boolean) => {
+    if (checked) props.onSelect(true)
+    else if (deselectable) clearFormAnswer(form, index)
+  }) as ChoiceProps['onSelect']
+  return (
+    <ChoiceCard
+      {...props}
+      context='voter'
+      deselectable={deselectable}
+      onSelect={props.controlType === 'radio' ? onSelect : props.onSelect}
+    />
+  )
+}
 
 /** "1 of 2 chosen. You can leave it like this." or "1 left.": the board's hint under the options, from the flow's answer. */
 const VoterHint = ({ question, index }: Pick<QuestionProps, 'question' | 'index'>) => {
@@ -117,14 +145,14 @@ export const voterComponents: ComponentsPartialDefinition = {
           aria-labelledby={questionTitleId(index)}
           css={styles.stack}
         >
-          {fields}
+          <QuestionIndexContext.Provider value={index}>{fields}</QuestionIndexContext.Provider>
           {allowsBlankVote(question) && <BlankVote question={question} index={index} />}
         </Box>
         <VoterHint question={question} index={index} />
       </Box>
     )
   }),
-  QuestionChoice: defineComponent<'QuestionChoice'>((props) => <ChoiceCard {...props} context='voter' />),
+  QuestionChoice: defineComponent<'QuestionChoice'>((props) => <VoterChoice {...props} />),
   // Tap to rank (board V4VoterWide 6): an option takes the next free place, a second tap gives it back. The SDK's
   // ordering and its swap rule stay the SDK's: the slot only calls `onRank`. The button is named by what it shows
   // (the badge is hidden from assistive tech), and the place it holds or would take is its description: a name that

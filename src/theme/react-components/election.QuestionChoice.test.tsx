@@ -1,6 +1,6 @@
 import userEvent from '@testing-library/user-event'
-import { render, screen } from '~src/test-utils'
-import { electionComponents } from './election'
+import { fireEvent, render, screen } from '~src/test-utils'
+import { ChoiceCard, electionComponents } from './election'
 
 const QuestionChoice = electionComponents.QuestionChoice!
 
@@ -157,5 +157,38 @@ describe('electionComponents.QuestionChoice', () => {
     )
 
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
+  })
+
+  it('reports an unchoose for a chosen radio pressed again only when it is deselectable', () => {
+    const onSelect = vi.fn()
+    const props = {
+      choice: { value: 1, title: { default: 'Choice' } } as any,
+      value: '1',
+      label: 'Choice',
+      selected: true,
+      disabled: false,
+      controlType: 'radio' as const,
+      presentation: 'basic' as const,
+      selectionMode: 'single' as const,
+      compact: true,
+      hasImage: false,
+      canOpenImageModal: false,
+      dataAttrs: { 'data-layout': 'list' },
+      onSelect,
+    }
+    const { rerender } = render(<ChoiceCard {...props} />)
+    fireEvent.click(screen.getByText('Choice'))
+    expect(onSelect).not.toHaveBeenCalled()
+
+    rerender(<ChoiceCard {...props} deselectable />)
+    fireEvent.click(screen.getByText('Choice'))
+    expect(onSelect).toHaveBeenCalledTimes(1)
+    expect(onSelect).toHaveBeenCalledWith(false)
+
+    onSelect.mockClear()
+    rerender(<ChoiceCard {...props} deselectable selected={false} />)
+    fireEvent.click(screen.getByText('Choice'))
+    expect(onSelect).toHaveBeenCalledTimes(1)
+    expect(onSelect).toHaveBeenCalledWith(true)
   })
 })

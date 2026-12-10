@@ -1,9 +1,20 @@
 import { useQuestionsForm } from '@vocdoni/react-components'
 import { useCallback, useEffect, useRef, type Dispatch } from 'react'
+import type { FieldValues, UseFormReturn } from 'react-hook-form'
 import type { Answer, VoterAction } from './voter-flow'
 
 const QUESTION_FIELD = /^\d+$/
 const MEMO_FIELD = /^memo\.(\d+)$/
+
+/**
+ * Puts a question's answer back to the value the SDK form gives an untouched question, `''` for every ballot type
+ * (`QuestionsFormProvider` resets each field to it). The watch below copies the change into the flow.
+ */
+export const clearFormAnswer = (form: Pick<UseFormReturn<FieldValues>, 'getValues' | 'setValue'>, key: string) => {
+  const value: unknown = form.getValues(key)
+  if (value === '' || value === undefined) return
+  form.setValue(key, '', { shouldDirty: true })
+}
 
 /**
  * The flow owns the answers (audit F1). Every change the voter makes in the SDK form is copied into the flow; a reset

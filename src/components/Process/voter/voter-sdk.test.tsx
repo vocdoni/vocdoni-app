@@ -1,4 +1,5 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import type { VotingProcessResponse } from '@vocdoni/api-types'
 import {
   ComponentsProvider,
@@ -11,12 +12,12 @@ import {
   useQuestionsForm,
 } from '@vocdoni/react-components'
 import { useQueryClient } from '@tanstack/react-query'
-import { useReducer } from 'react'
+import { useReducer, type ReactNode } from 'react'
 import { AllProviders } from '~src/test-utils'
 import { uiScaffoldComponents } from '~theme/react-components'
 import { voterComponents } from './voter-components'
 import { useOwnedAnswers } from './use-owned-answers'
-import { formValuesFor, initialVoterState, voterReducer } from './voter-flow'
+import { formValuesFor, initialVoterState, isAnswered, voterReducer } from './voter-flow'
 import { VoterFlowContext } from './flow-context'
 import { QuestionScreen } from './screens/QuestionScreen'
 import { testFacts, testFlow, testRoom } from './test-flow'
@@ -363,5 +364,129 @@ describe('the question screen shows the errors that stop a cast and hides the se
     })
     expect(screen.queryByText('Select an option')).toBeNull()
     expect(screen.queryByRole('alert')).toBeNull()
+  })
+})
+
+describe('a chosen option is unchosen by pressing it again', () => {
+  // The flow's answers for real (the reducer and the copy from the SDK form), so the hint, the blank vote and "Vote"
+  // follow the form as on the voter page.
+  const LiveFlow = ({ children }: { children: ReactNode }) => {
+    const [state, dispatch] = useReducer(voterReducer, initialVoterState)
+    useOwnedAnswers(state.answers, state.memos, dispatch)
+    const { fmethods } = useQuestionsForm()
+    const election = useElection()
+    handle.current = { state, fmethods, election }
+    const questions = election.election?.questions ?? []
+    const flow = testFlow({
+      election: election.election as VotingProcessResponse,
+      state,
+      facts: testFacts({
+        room: testRoom(['open', 'open']),
+        answered: questions.map((item, index) => isAnswered(item as never, state.answers[String(index)])),
+      }),
+      chooseBlank: (index, on) => fmethods.setValue(String(index), on ? [] : ''),
+    })
+    return <VoterFlowContext.Provider value={flow}>{children}</VoterFlowContext.Provider>
+  }
+  const renderLive = (election = process()) =>
+    render(
+      <AllProviders>
+        <ElectionProvider id='p1' election={election} queryOptions={{ staleTime: Infinity }}>
+          <ComponentsProvider components={composeComponents(uiScaffoldComponents, voterComponents)}>
+            <ConfirmProvider>
+              <QuestionsFormProvider>
+                <LiveFlow>
+                  <QuestionScreen index={0} votable />
+                </LiveFlow>
+              </QuestionsFormProvider>
+            </ConfirmProvider>
+          </ComponentsProvider>
+        </ElectionProvider>
+      </AllProviders>
+    )
+  const identifyLive = async () => {
+    await act(() => handle.current.election.auth0({ memberNumber: '1' }))
+    await waitFor(() => expect(handle.current.election.isAbleToVote).toBe(true))
+  }
+  const cast = () => screen.getByTestId('voter-cast')
+  const armed = () => waitFor(() => expect(cast()).not.toHaveAttribute('aria-disabled'))
+  const value = () => handle.current.fmethods.getValues()['0']
+  // A multiple choice of three options that allows choosing none (a pick-slot protocol reserving abstain values).
+  const blankable = {
+    ...question(1),
+    choices: [0, 1, 2].map((choice) => ({ title: { default: `Option ${choice}` }, value: choice })),
+    type: 'multichoice',
+    typeSetup: { maxChoices: 2, minChoices: 0, uniqueChoices: false },
+    ballotProtocol: { ...question(1).ballotProtocol, maxCount: 2, maxValue: 4, uniqueValues: true },
+  }
+
+  it('a single choice: pressed again by mouse, nothing is chosen, the value is empty and "Vote" is off', async () => {
+    renderLive()
+    await identifyLive()
+    const yes = screen.getByRole('radio', { name: 'Yes' })
+    fireEvent.click(yes)
+    await armed()
+    expect(value()).toBe('0')
+    fireEvent.click(yes)
+    await waitFor(() => expect(yes).not.toBeChecked())
+    expect(screen.getAllByRole('radio').some((radio) => (radio as HTMLInputElement).checked)).toBe(false)
+    expect(value()).toBe('')
+    expect(handle.current.state.answers['0']).toBe('')
+    expect(cast()).toHaveAttribute('aria-disabled')
+  })
+
+  it('a single choice: Space on the chosen radio unchooses it', async () => {
+    const user = userEvent.setup()
+    renderLive()
+    await identifyLive()
+    const yes = screen.getByRole('radio', { name: 'Yes' })
+    await user.click(screen.getByText('Yes'))
+    expect(yes).toBeChecked()
+    yes.focus()
+    await user.keyboard(' ')
+    await waitFor(() => expect(yes).not.toBeChecked())
+    expect(value()).toBe('')
+  })
+
+  it('a single choice still moves the choice from one option to another', async () => {
+    renderLive()
+    await identifyLive()
+    fireEvent.click(screen.getByRole('radio', { name: 'Yes' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'No' }))
+    await waitFor(() => expect(screen.getByRole('radio', { name: 'No' })).toBeChecked())
+    expect(screen.getByRole('radio', { name: 'Yes' })).not.toBeChecked()
+    expect(value()).toBe('1')
+    await armed()
+  })
+
+  it('a disabled question ignores the press on its chosen option', async () => {
+    renderLive()
+    // Not identified: the SDK draws the options disabled.
+    act(() => handle.current.fmethods.setValue('0', '0'))
+    const yes = await screen.findByRole('radio', { name: 'Yes', checked: true })
+    expect(yes).toBeDisabled()
+    fireEvent.click(within(yes.closest('label')!).getByText('Yes'))
+    fireEvent.click(yes)
+    expect(yes).toBeChecked()
+    expect(value()).toBe('0')
+  })
+
+  it('a multiple choice and its blank vote keep toggling', async () => {
+    renderLive(process([blankable as never, question(2)]))
+    await identifyLive()
+    const option = screen.getByRole('checkbox', { name: 'Option 1' })
+    fireEvent.click(option)
+    await waitFor(() => expect(value()).toEqual(['1']))
+    fireEvent.click(option)
+    await waitFor(() => expect(value()).toEqual([]))
+    // An empty list is the blank vote: it reads chosen, and toggles off and on again.
+    const blank = screen.getByRole('checkbox', { name: 'voter.question.blank' })
+    await waitFor(() => expect(blank).toBeChecked())
+    fireEvent.click(blank)
+    await waitFor(() => expect(blank).not.toBeChecked())
+    expect(value()).toBe('')
+    fireEvent.click(blank)
+    await waitFor(() => expect(blank).toBeChecked())
+    expect(value()).toEqual([])
   })
 })

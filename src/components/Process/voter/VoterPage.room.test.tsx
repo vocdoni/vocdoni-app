@@ -317,6 +317,46 @@ describe('the walk on the real SDK', () => {
     await act(() => new Promise((resolve) => setTimeout(resolve, 200)))
   })
 
+  it('unchooses the chosen option when it is pressed again, and "Vote" turns off', async () => {
+    server.process = qbqProcess(['ONGOING', 'PAUSED', 'PAUSED'])
+    renderPage(server.process)
+    await identify('question')
+    const yes = within(current()).getByDisplayValue('0')
+    fireEvent.click(yes)
+    await armed()
+    expect(yes).toBeChecked()
+    // Pressed on the card's text, as a voter taps the option.
+    fireEvent.click(within(current()).getByText('Yes 1'))
+    await waitFor(() => expect(yes).not.toBeChecked())
+    expect(radios().some((input) => input.checked)).toBe(false)
+    expect(form.current?.fmethods.getValues()).toMatchObject({ '0': '' })
+    expect(screen.getByTestId('voter-cast')).toHaveAttribute('aria-disabled')
+    // Chosen again, "Vote" is on at once, as for any choice made once the screen is armed.
+    fireEvent.click(yes)
+    await armed()
+    expect(server.batches).toEqual([])
+  })
+
+  it('every question on one screen: pressing a chosen option again unchooses it and turns the cast off', async () => {
+    const process = qbqProcess(['ONGOING', 'ONGOING', 'PAUSED'])
+    process.questions.forEach((question) => (question.metadata = { voterLayout: 'together', voterQuestions: 'all' }))
+    server.process = process
+    renderPage(server.process)
+    await identify('roomAll')
+    const [first, second] = within(current())
+      .getAllByDisplayValue('0')
+      .filter((input) => !(input as HTMLInputElement).disabled)
+    fireEvent.click(first)
+    fireEvent.click(second)
+    await armed()
+    fireEvent.click(first)
+    await waitFor(() => expect(first).not.toBeChecked())
+    expect(second).toBeChecked()
+    expect(form.current?.fmethods.getValues()).toMatchObject({ '0': '', '1': '0' })
+    expect(screen.getByTestId('voter-cast')).toHaveAttribute('aria-disabled')
+    expect(server.batches).toEqual([])
+  })
+
   it('shows no results while the vote runs', async () => {
     server.process = qbqProcess(['RESULTS', 'ONGOING', 'PAUSED'], [4, 1, 0])
     renderPage(server.process)
