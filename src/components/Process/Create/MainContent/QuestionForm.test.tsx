@@ -68,6 +68,14 @@ describe('QuestionForm', () => {
     expect(screen.queryByTestId('image-uploader')).not.toBeInTheDocument()
   })
 
+  it('offers the blank vote switch for single and multiple choice questions', () => {
+    render(
+      <QuestionFormHarness questions={[{ ...defaultQuestion }, { ...defaultQuestion, type: SelectorTypes.Multiple }]} />
+    )
+
+    expect(screen.getAllByRole('checkbox', { name: 'Add a blank vote option' })).toHaveLength(2)
+  })
+
   it('shows the selection limits only for multiple-choice questions', () => {
     render(
       <QuestionFormHarness questions={[{ ...defaultQuestion }, { ...defaultQuestion, type: SelectorTypes.Multiple }]} />

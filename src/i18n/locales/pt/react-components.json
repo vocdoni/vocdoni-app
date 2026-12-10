@@ -102,7 +102,8 @@
     "vote_ineligible_question": "Não tens direito a votar nesta pergunta.",
     "vote_ineligible_questions": "Não tens direito a votar nas perguntas que faltam.",
     "wrong_data_description": "Os dados indicados não estão corretos",
-    "wrong_data_title": "Dados incorretos"
+    "wrong_data_title": "Dados incorretos",
+    "invalid_ballot": "O teu voto foi recusado porque não cumpre as regras da pergunta, por isso não foi registado. Contacta a organização."
   },
   "pagination": {
     "next": "Seguinte",
@@ -190,6 +191,7 @@
     "voted_description": "Para verificares o teu voto, podes utilizar este identificador único: {{ id }}",
     "voted_question_description": "O identificador do teu voto para «{{ title }}» é {{ id }}.",
     "voted_title": "O teu voto foi registado com sucesso!",
-    "weight": "O teu poder de voto é: "
+    "weight": "O teu poder de voto é: ",
+    "blank_exclusive": "Ao selecionar esta opção, as outras são desmarcadas."
   }
 }

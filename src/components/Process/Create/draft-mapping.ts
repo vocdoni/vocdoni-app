@@ -95,6 +95,10 @@ export const votingProcessToForm = (process: VotingProcessResponse, disableAnony
       ? questions.map((question) => {
           const metas = choiceMetas(question)
           const isMultiChoice = question.type === MULTICHOICE_QUESTION_TYPE
+          // The blank choice is restored as the toggle, not as one of the options.
+          const allChoices = question.choices ?? []
+          const optionChoices = allChoices.filter((choice) => !choice.blank)
+          const blankChoice = allChoices.find((choice) => choice.blank)
 
           return {
             title: localStr(question.title),
@@ -110,12 +114,10 @@ export const votingProcessToForm = (process: VotingProcessResponse, disableAnony
             extendedInfo: metas.length > 0,
             minNumberOfChoices: isMultiChoice ? (question.typeSetup?.minChoices ?? 0) : null,
             maxNumberOfChoices: isMultiChoice
-              ? (question.typeSetup?.maxChoices ??
-                question.ballotProtocol?.maxCount ??
-                question.choices?.length ??
-                null)
+              ? (question.typeSetup?.maxChoices ?? question.ballotProtocol?.maxCount ?? optionChoices.length)
               : null,
-            options: (question.choices ?? []).map((choice) => {
+            ...(blankChoice && { blankChoice: true, blankChoiceTitle: localStr(blankChoice.title) }),
+            options: optionChoices.map((choice) => {
               const meta = metas.find((entry) => entry.value === choice.value)
 
               return {
@@ -130,10 +132,15 @@ export const votingProcessToForm = (process: VotingProcessResponse, disableAnony
   }
 }
 
-const questionToRequest = (question: VotingProcessQuestion): VotingProcessQuestionRequest => ({
+const questionToRequest = (question: VotingProcessQuestion, secret: boolean): VotingProcessQuestionRequest => ({
   title: question.title,
   description: question.description,
-  choices: question.choices,
+  // A secret multiple-choice question cannot carry a blank choice (the API refuses it), and the wizard hides
+  // results for the whole vote when any question is secret, so a clone drops it on every multiple-choice question.
+  choices:
+    secret && question.type === MULTICHOICE_QUESTION_TYPE
+      ? question.choices?.filter((choice) => !choice.blank)
+      : question.choices,
   // A question needs either a named type or a raw ballot protocol; backend-derived
   // questions can come back with an empty type, so fall back to their protocol.
   // uniqueChoices must be false on multichoice (the API rejects it since ballot
@@ -179,5 +186,5 @@ export const votingProcessToCreateRequest = (
     // send back for one.
     groupId: process.census?.groupId,
   },
-  questions: (process.questions ?? []).map(questionToRequest),
+  questions: (process.questions ?? []).map((question) => questionToRequest(question, isSecretUntilTheEnd(process))),
 })

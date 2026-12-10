@@ -1,5 +1,5 @@
 import type { QuestionNotVotableReason, QuestionStatus } from '@vocdoni/api-types'
-import { BallotType, questionSelectionRange, tryInferQuestionBallotType } from '@vocdoni/ballot'
+import { BallotType, blankChoice, questionSelectionRange, tryInferQuestionBallotType } from '@vocdoni/ballot'
 import type { QuestionState, VoteState } from '~utils/vote-state'
 import { VOTER_CLOCK_TOLERANCE_MS } from './live'
 
@@ -792,6 +792,17 @@ export const deriveVoterScreen = (facts: VoterFacts, asked: VoterLocalState): Vo
 type QuestionShape = Parameters<typeof questionSelectionRange>[0]
 
 /**
+ * Whether the answer picks the blank choice: alone it is a complete answer under any minimum, and with any other
+ * choice the API refuses the ballot.
+ */
+export const blankPick = (question: QuestionShape, answer: string[]): 'alone' | 'mixed' | undefined => {
+  const blank = blankChoice(question)
+  const picked = answer.filter((value) => value !== '')
+  if (!blank || !picked.includes(String(blank.value))) return undefined
+  return picked.length === 1 ? 'alone' : 'mixed'
+}
+
+/**
  * Whether a question's answer is complete (audit F4): the gate for "Continua", for reaching review by any route and
  * for "Emet el vot". The SDK validates only the mounted field, so the flow decides. A locked question (its vote is
  * being re-sent, or signed and not castable from here) counts as done.
@@ -805,6 +816,8 @@ export const isAnswered = (question: QuestionShape, answer: Answer | undefined, 
   switch (type) {
     case BallotType.MultiChoice: {
       if (!Array.isArray(answer)) return false
+      const blank = blankPick(question, answer)
+      if (blank) return blank === 'alone'
       const { min, max } = questionSelectionRange(question)
       const count = answer.filter((value) => value !== '').length
       return count >= min && count <= max
@@ -813,6 +826,8 @@ export const isAnswered = (question: QuestionShape, answer: Answer | undefined, 
       // At least one, and no more than the question's cap. Nothing else checks the cap: the SDK's approval field
       // asks for one or more and the encoder does not count them, so this rule is the only guard (gate F10, gate-2 N4).
       if (!Array.isArray(answer)) return false
+      const blank = blankPick(question, answer)
+      if (blank) return blank === 'alone'
       const count = answer.filter((value) => value !== '').length
       return count >= 1 && count <= questionSelectionRange(question).max
     }

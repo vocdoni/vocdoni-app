@@ -109,7 +109,7 @@ describe('the voter question slot', () => {
       costFromWeight: false,
     },
   }
-  const renderQuestion = (answer: unknown) => {
+  const renderQuestion = (answer: unknown, shown: typeof question = question) => {
     const flow = testFlow({
       state: { ...initialVoterState, answers: answer === undefined ? {} : { '1': answer as string[] } },
     })
@@ -117,7 +117,7 @@ describe('the voter question slot', () => {
       <AllProviders>
         <VoterFlowContext.Provider value={flow}>
           <Question
-            question={question}
+            question={shown}
             index='1'
             layout='list'
             invalid={false}
@@ -147,6 +147,28 @@ describe('the voter question slot', () => {
   it('counts the choices against the limit and says when it can be left as it is', () => {
     renderQuestion(['0'])
     expect(screen.getByText('voter.question.chosen voter.question.can_leave')).toBeInTheDocument()
+  })
+
+  describe('with a blank choice and a range of two to three', () => {
+    const withBlank = {
+      ...question,
+      choices: [
+        ...[0, 1, 2].map((value) => ({ title: { default: `P${value}` }, value })),
+        { title: { default: 'Blank' }, value: 3, blank: true },
+      ],
+      typeSetup: { maxChoices: 3, minChoices: 2, uniqueChoices: false },
+      ballotProtocol: { ...question.ballotProtocol, maxCount: 3 },
+    }
+
+    it('shows no count for a blank vote alone, which is a complete answer', () => {
+      renderQuestion(['3'], withBlank)
+      expect(document.querySelector('[aria-live="polite"]')).toBeEmptyDOMElement()
+    })
+
+    it('counts two ordinary choices against the range', () => {
+      renderQuestion(['0', '1'], withBlank)
+      expect(screen.getByText('voter.question.chosen voter.question.can_leave')).toBeInTheDocument()
+    })
   })
 
   it('says how many a capped approval takes, and asks for the extra ones to go past the cap', () => {

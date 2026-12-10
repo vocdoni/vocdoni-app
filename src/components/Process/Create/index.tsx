@@ -62,7 +62,7 @@ import { LiveStreamingInput } from './LiveStreamingInput'
 import { getStoredDraftId, useStoredDraftId } from './draft-storage'
 import { Questions } from './MainContent'
 import { CreateSidebar } from './Sidebar'
-import { defaultProcessValues, Option, parseFormDateTime, Process, SelectorTypes } from './common'
+import { blankChoiceLocked, defaultProcessValues, Option, parseFormDateTime, Process, SelectorTypes } from './common'
 import { votingProcessToForm } from './draft-mapping'
 import { buildCensusSpec } from './census-spec'
 import { useCensusSetupToast } from './useCensusSetupToast'
@@ -562,6 +562,7 @@ export const useCreateProcess = () => {
 export const useFormToVotingProcessRequest = () => {
   const { DISABLE_ANONYMOUS_VOTING: disableAnonymousVoting } = useAppEnv()
   const { organization } = useOrganization()
+  const { t } = useTranslation()
 
   const parseLocalDateTime = (dateStr?: string, timeStr?: string): string | undefined => {
     if (!dateStr || !timeStr) return undefined
@@ -590,6 +591,18 @@ export const useFormToVotingProcessRequest = () => {
         title: { default: q.option },
         value: i,
       }))
+      // The blank choice goes last, after the options, so it stays out of the option indexes and limits.
+      // It is never sent for a locked question (multiple choice with hidden results): the API refuses it.
+      if (question.blankChoice && !blankChoiceLocked(form.resultVisibility, question.type)) {
+        choices.push({
+          title: {
+            default:
+              question.blankChoiceTitle || t('process_create.blank_choice.title', { defaultValue: 'Blank vote' }),
+          },
+          value: question.options.length,
+          blank: true,
+        })
+      }
 
       const extended: Record<string, unknown> = question.extendedInfo
         ? {

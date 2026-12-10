@@ -1312,6 +1312,13 @@
     },
     "auto_start": "Sofort starten",
     "basic_configuration": "Grundkonfiguration",
+    "blank_choice": {
+      "locked": "Leere Stimmen sind bei Fragen mit Mehrfachauswahl nicht verfügbar, solange die Ergebnisse verborgen sind.",
+      "locked_notice_one": "Die leere Stimme wurde bei {{count}} Frage mit Mehrfachauswahl deaktiviert, weil die Ergebnisse verborgen sind.",
+      "locked_notice_other": "Die leere Stimme wurde bei {{count}} Fragen mit Mehrfachauswahl deaktiviert, weil die Ergebnisse verborgen sind.",
+      "switch": "Option für leere Stimme hinzufügen",
+      "title": "Leere Stimme"
+    },
     "census": {
       "auth_missing": {
         "action": "Einrichten",
