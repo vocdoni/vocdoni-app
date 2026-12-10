@@ -172,10 +172,11 @@ describe('voterTurnout', () => {
   })
 
   it('says "at least" one question per screen, where each question is cast alone, unless the vote has one', () => {
+    const oneByOne = { voterLayout: 'oneByOne' }
     const walk = {
       questions: [
-        { id: 'q1', results: { voteCount: 184, maxVoters: 312 } },
-        { id: 'q2', results: { voteCount: 180, maxVoters: 312 } },
+        { id: 'q1', metadata: oneByOne, results: { voteCount: 184, maxVoters: 312 } },
+        { id: 'q2', metadata: oneByOne, results: { voteCount: 180, maxVoters: 312 } },
       ],
     } as never
     expect(voterTurnout(walk, {})).toEqual({ count: 184, total: 312, atLeast: true })

@@ -149,7 +149,7 @@ describe('VoteBallot', () => {
       .map((term) => term.textContent)
     expect(labels).toEqual(['Questions', 'How they are voted', 'Vote overwrite', 'Results'])
     expect(within(facts).getByText('2')).toBeInTheDocument()
-    expect(within(facts).getByText('All at once, one question per screen')).toBeInTheDocument()
+    expect(within(facts).getByText('All at once, on one screen')).toBeInTheDocument()
     expect(within(facts).getByText('Disabled')).toBeInTheDocument()
   })
 
@@ -177,7 +177,7 @@ describe('VoteBallot', () => {
   })
 
   it.each([
-    [undefined, {}, 'All at once, one question per screen'],
+    [undefined, {}, 'All at once, on one screen'],
     [undefined, { voterLayout: 'together' }, 'All at once, on one screen'],
     // A stored questions choice is ignored: every question shows to voters.
     [undefined, { voterLayout: 'together', voterQuestions: 'all' }, 'All at once, on one screen'],

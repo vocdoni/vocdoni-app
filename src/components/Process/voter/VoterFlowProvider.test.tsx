@@ -48,6 +48,7 @@ vi.mock('@vocdoni/react-components', async (importOriginal) => {
       ],
       type: 'singlechoice',
       status: 'ONGOING',
+      metadata: { voterLayout: 'oneByOne' },
     })),
   }
   const fmethods = {

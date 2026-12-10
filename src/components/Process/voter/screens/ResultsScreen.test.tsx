@@ -86,7 +86,7 @@ describe('ResultsScreen', () => {
 
   it('hedges the count one question per screen, where each question is cast alone', () => {
     const walk = tallied()
-    walk.questions = walk.questions.map((question) => ({ ...question, metadata: undefined }))
+    walk.questions = walk.questions.map((question) => ({ ...question, metadata: { voterLayout: 'oneByOne' } }))
     show('provisional', { election: walk })
     expect(screen.getByTestId('process-vote-count')).toHaveTextContent(/^voter\.results\.turnout_any$/)
   })

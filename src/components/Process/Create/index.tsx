@@ -584,8 +584,8 @@ export const useFormToVotingProcessRequest = () => {
     const secretUntilTheEnd = form.resultVisibility === 'hidden'
     // Every question carries whether voters see the results on the voting page, in both voting modes.
     const showVoterResults = !!form.showVoterResults
-    // With the flag off a new form writes no layout, and a draft's stored choices survive the save: the PUT replaces
-    // everything.
+    // With the flag off a new form writes no layout (voters see it together unless it started paused), and a draft's
+    // stored choices survive the save: the PUT replaces everything.
     const layout =
       questionByQuestion || (form.draftTogether && !form.oneByOne) ? voterLayoutMetadata(!!form.oneByOne) : {}
 

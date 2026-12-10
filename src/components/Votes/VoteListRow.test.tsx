@@ -183,7 +183,7 @@ describe('VoteListRow content', () => {
     } as unknown as VotingProcessResultsResponse
     const two = (metadata?: Record<string, unknown>) =>
       make({ questions: [question('ENDED', { metadata }), question('ENDED', { id: 'q2', metadata })] })
-    const { unmount } = renderRow(two(), { results })
+    const { unmount } = renderRow(two({ voterLayout: 'oneByOne' }), { results })
     expect(screen.getByRole('article')).toHaveTextContent('2 questions, 312 voters. At least 66% turnout.')
     unmount()
     renderRow(two({ voterLayout: 'together' }), { results })

@@ -531,7 +531,7 @@ describe('VoteSummary', () => {
       })
 
     it('words the count as a floor one question per screen, and keeps the rows and the calendar of its kind', () => {
-      renderSummary(withLayout(), 184)
+      renderSummary(withLayout('oneByOne'), 184)
 
       expect(
         screen.getByRole('heading', { name: 'At least 184 of 312 people have voted on a question, 59%.' })
@@ -540,6 +540,12 @@ describe('VoteSummary', () => {
         screen.getByRole('progressbar', { name: 'At least 184 of 312 people voted on a question, 59%' })
       ).toBeInTheDocument()
       expect(screen.getByText('Vote opened')).toBeInTheDocument()
+    })
+
+    it('words the count as exact when no layout is stored: together unless the vote started paused', () => {
+      renderSummary(withLayout(), 184)
+
+      expect(screen.getByRole('heading', { name: '184 of 312 people have voted, 59%.' })).toBeInTheDocument()
     })
 
     it('words the count as exact when the questions are shown together', () => {

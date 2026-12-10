@@ -69,7 +69,12 @@ describe('state screens', () => {
   })
 
   it('closed hedges the count one question per screen: a voter may have voted on one question only', () => {
-    renderWithFlow(<ClosedScreen />, testFlow({ facts: testFacts({ status: 'ENDED', connected: false }) }))
+    const walk = testElection()
+    walk.questions = walk.questions.map((question) => ({ ...question, metadata: { voterLayout: 'oneByOne' } }))
+    renderWithFlow(
+      <ClosedScreen />,
+      testFlow({ election: walk, facts: testFacts({ status: 'ENDED', connected: false }) })
+    )
     expect(screen.getByTestId('process-vote-count')).toHaveTextContent(/^voter\.closed\.turnout_any$/)
   })
 

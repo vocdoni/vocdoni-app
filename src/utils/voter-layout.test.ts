@@ -27,6 +27,10 @@ describe('voter layout', () => {
   it('shows the questions together on any vote with the together choice', () => {
     expect(showsOpenSetTogether(process([q('together')]))).toBe(true)
     expect(showsOpenSetTogether(process([q()], 'PAUSED'))).toBe(false)
+    expect(showsOpenSetTogether(process([q()]))).toBe(true)
+    expect(showsOpenSetTogether(process([q(), q()]))).toBe(true)
+    expect(showsOpenSetTogether(process([q('sideways')]))).toBe(true)
+    expect(showsOpenSetTogether(process([q('oneByOne')]))).toBe(false)
     expect(showsOpenSetTogether(process([q('together')], 'PAUSED'))).toBe(true)
     expect(showsOpenSetTogether(process([q('oneByOne')], 'PAUSED'))).toBe(false)
     expect(showsOpenSetTogether(null)).toBe(false)
@@ -36,7 +40,8 @@ describe('voter layout', () => {
   it('casts each question alone on a vote that started paused, or one per screen with two or more questions', () => {
     expect(castsEachQuestionAlone(process([q()], 'PAUSED'))).toBe(true)
     expect(castsEachQuestionAlone(process([q('together'), q('together')], 'PAUSED'))).toBe(true)
-    expect(castsEachQuestionAlone(process([q(), q()]))).toBe(true)
+    expect(castsEachQuestionAlone(process([q(), q()], 'PAUSED'))).toBe(true)
+    expect(castsEachQuestionAlone(process([q(), q()]))).toBe(false)
     expect(castsEachQuestionAlone(process([q('oneByOne'), q('oneByOne')]))).toBe(true)
     expect(castsEachQuestionAlone(process([q('together'), q('together')]))).toBe(false)
     expect(castsEachQuestionAlone(process([q()]))).toBe(false)

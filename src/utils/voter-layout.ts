@@ -3,7 +3,7 @@ import { isQuestionByQuestion } from '~src/types/voting-process'
 
 /**
  * How voters see the questions: one per screen (`oneByOne`) or all on one screen (`together`). Stored on every question
- * under `metadata.voterLayout`; a vote without it keeps one per screen.
+ * under `metadata.voterLayout`; a vote without it is together, unless it started paused.
  */
 const VOTER_LAYOUT_KEY = 'voterLayout'
 const ONE_BY_ONE = 'oneByOne'
@@ -30,9 +30,15 @@ const firstChoice = <T extends string>(
 export const voterLayoutChoice = (questions: readonly WithMetadata[] | null | undefined): VoterLayoutChoice | null =>
   firstChoice(questions, VOTER_LAYOUT_KEY, [ONE_BY_ONE, TOGETHER])
 
-/** Voters see the open questions together on one screen, whether or not the vote started paused. */
-export const showsOpenSetTogether = (process: VotingProcessResponse | null | undefined): boolean =>
-  voterLayoutChoice(process?.questions) === TOGETHER
+/**
+ * Voters see the open questions together on one screen. With no stored choice that holds unless the vote started
+ * paused, so votes published before the choice existed keep their single cast.
+ */
+export const showsOpenSetTogether = (process: VotingProcessResponse | null | undefined): boolean => {
+  if (!process) return false
+  const choice = voterLayoutChoice(process.questions)
+  return choice ? choice === TOGETHER : !isQuestionByQuestion(process)
+}
 
 /**
  * Voters cast each question alone: the vote started paused, or it shows two or more questions one per screen. A voter

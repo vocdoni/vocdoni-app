@@ -39,8 +39,8 @@ const sdk = vi.hoisted(() => ({
   initialStatus: 'PAUSED' as string | undefined,
   // The process status the SDK computes (`useElection().status`).
   status: 'ONGOING',
-  // The creator's layout choice, on every question's metadata (`voterLayout`); unset for a vote that predates it.
-  voterLayout: undefined as 'together' | undefined,
+  // The creator's layout choice, on every question's metadata (`voterLayout`); unset for a vote that predates it (together unless paused).
+  voterLayout: undefined as 'together' | 'oneByOne' | undefined,
   // Which questions its voters see (`voterQuestions`); unset for a vote that predates it.
   voterQuestions: undefined as 'all' | 'open' | undefined,
   endDate: '2099-12-01T19:00:00.000Z',
@@ -991,6 +991,7 @@ describe('VoterFlowProvider, the walk', () => {
 
   it('a vote that did not start paused walks too, and a paused question of it reads paused', async () => {
     sdk.initialStatus = undefined
+    sdk.voterLayout = 'oneByOne'
     sdk.statuses = ['ONGOING', 'ONGOING', 'PAUSED']
     sdk.checkVoted = []
     await renderFlow()
@@ -1002,6 +1003,7 @@ describe('VoterFlowProvider, the walk', () => {
   // The walk casts one question at a time: question 3, never reached, is not one of the answers that failed.
   it('a cast that fails as the vote closes counts only the questions tried on the closed screen', async () => {
     sdk.initialStatus = undefined
+    sdk.voterLayout = 'oneByOne'
     sdk.statuses = ['ONGOING', 'ONGOING', 'ONGOING']
     const i18nInstance = await createTestI18n({
       resources: { en: { common: { 'voter.closed.partly_cast': 'Only {{count}} of your {{total}} answers' } } },
@@ -1036,6 +1038,7 @@ describe('VoterFlowProvider, the walk', () => {
 
   it('a vote paused as a whole lands on the summary, with the pause known to every screen', async () => {
     sdk.initialStatus = undefined
+    sdk.voterLayout = 'oneByOne'
     sdk.statuses = ['PAUSED', 'PAUSED', 'PAUSED']
     sdk.status = 'PAUSED'
     sdk.checkVoted = []
