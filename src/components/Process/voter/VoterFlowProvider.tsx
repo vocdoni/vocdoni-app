@@ -181,14 +181,16 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
   const roomNow = hydrating || clockTrusted || end === undefined || now.getTime() < end ? now : new Date(end - 1)
   const running =
     status !== null && !ENDED_STATUSES.includes(status) && (end === undefined || end - roomNow.getTime() > ENDS_SOON_MS)
-  const { membership, votedElsewhere, votedIds, ineligibleIds, endedByCheck, openByCheck } = useVoterCheck({
-    id,
-    authToken,
-    connected,
-    check,
-    statusKey,
-    running,
-  })
+  const { membership, checkFailed, votedElsewhere, votedIds, ineligibleIds, endedByCheck, openByCheck } = useVoterCheck(
+    {
+      id,
+      authToken,
+      connected,
+      check,
+      statusKey,
+      running,
+    }
+  )
   // The check's data goes with a lost session, so the end it read is kept for this process and end until the check
   // answers a question votable. A repaired end date is another end: it drops the latch, and the schedule decides.
   const endKey = id ? `${id}:${end}` : null
@@ -331,6 +333,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     connected,
     challengePending: csp.currentStep === 1,
     membership,
+    checkFailed,
     voterStateReady: voterQuestions.length > 0,
     // The SDK counts the vote done without a dropped answer, but one that may be cast again keeps it open: its question shows it.
     hasVoted: (hasVoted && !reopenable) || votedElsewhere,

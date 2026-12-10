@@ -90,6 +90,8 @@ export type VoterFacts = {
   /** A one-time code was sent and waits to be typed (CspAuthProvider step 1; the SDK does not expose it). */
   challengePending: boolean
   membership: Membership
+  /** The flow's check failed and has no answer yet (it keeps retrying): `membership` stays `pending`. */
+  checkFailed: boolean
   /** The SDK has published the voter's per-question state. */
   voterStateReady: boolean
   /** Every question is on chain (the SDK, or the flow's own check for a vote cast from another device). */
@@ -597,9 +599,10 @@ export const deriveVoterScreen = (facts: VoterFacts, asked: VoterLocalState): Vo
   const over = isVoteOver(facts)
   if (over && !local.checkReceipt) {
     if (local.viewResults) return results
-    // A connected voter's casts are known once the check and the SDK's state are in: closed before them would flash.
-    if (facts.connected && (facts.membership === 'idle' || facts.membership === 'pending')) return { kind: 'checking' }
-    if (facts.connected && facts.membership === 'ok' && !facts.voterStateReady) return { kind: 'checking' }
+    // The check's answer is awaited, unless it already failed: the room holds its `votedIds`, so `ok` decides at once.
+    if (facts.connected && (facts.membership === 'idle' || (facts.membership === 'pending' && !facts.checkFailed))) {
+      return { kind: 'checking' }
+    }
     // A connected voter who cast keeps their codes. A failed cast stays closed: that screen says what it left on chain.
     const cast =
       facts.connected &&
