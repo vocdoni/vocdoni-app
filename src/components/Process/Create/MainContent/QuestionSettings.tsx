@@ -79,6 +79,9 @@ export const QuestionSettings = ({
                 getValues('resultVisibility') === 'hidden' &&
                 getValues(`questions.${index}.blankChoice`)
               ) {
+                // Cleared, not just hidden by the switch: going back to live results must not bring the blank back.
+                setValue(`questions.${index}.blankChoice`, false, { shouldDirty: true })
+                setValue(`questions.${index}.blankChoiceTitle`, undefined, { shouldDirty: true })
                 notifyBlankChoiceLocked(1)
               }
             }

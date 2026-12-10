@@ -531,6 +531,26 @@ describe('votingProcessToCreateRequest', () => {
     expect(request.questions[0].choices).toEqual([{ title: { default: 'A' }, value: 0 }])
   })
 
+  it('drops the blank choice of a live multiple-choice question when another question is secret until the end', () => {
+    const request = votingProcessToCreateRequest(
+      process({
+        questions: [
+          question([{ title: 'A' }], {
+            type: 'multichoice',
+            choices: [
+              { title: { default: 'A' }, value: 0 },
+              { title: { default: 'Blank vote' }, value: 1, blank: true },
+            ] as VotingProcessQuestion['choices'],
+          }),
+          question([{ title: 'B' }], { secretUntilTheEnd: true }),
+        ],
+      }),
+      '0xorg'
+    )
+
+    expect(request.questions[0].choices).toEqual([{ title: { default: 'A' }, value: 0 }])
+  })
+
   it('keeps the blank choice of a cloned single-choice question that is secret until the end', () => {
     const request = votingProcessToCreateRequest(
       process({

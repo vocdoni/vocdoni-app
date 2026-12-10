@@ -125,7 +125,12 @@ describe('ExtraConfig results for voters', () => {
 })
 
 describe('ExtraConfig blank vote notice', () => {
-  const multipleBlank = { ...defaultQuestion, type: SelectorTypes.Multiple, blankChoice: true }
+  const multipleBlank = {
+    ...defaultQuestion,
+    type: SelectorTypes.Multiple,
+    blankChoice: true,
+    blankChoiceTitle: 'Blank vote',
+  }
   const pickResultVisibility = async (option: string) => {
     const user = userEvent.setup()
     await user.click(screen.getByRole('combobox', { name: 'Result visibility' }))
@@ -153,6 +158,22 @@ describe('ExtraConfig blank vote notice', () => {
         type: 'info',
       })
     )
+    expect(form.getValues('questions.0.blankChoice')).toBe(false)
+    expect(form.getValues('questions.0.blankChoiceTitle')).toBeUndefined()
+    expect(form.getValues('questions.1.blankChoice')).toBe(false)
+    expect(form.getValues('questions.1.blankChoiceTitle')).toBeUndefined()
+    // A single-choice question is not locked, so its blank vote stays on.
+    expect(form.getValues('questions.2.blankChoice')).toBe(true)
+  })
+
+  it('keeps the blank option off after results go live again in the same session', async () => {
+    render(<Harness resultVisibility='live' questions={[multipleBlank]} />)
+
+    await pickResultVisibility('Hidden until the end')
+    await pickResultVisibility('Live results')
+
+    expect(form.getValues('questions.0.blankChoice')).toBe(false)
+    expect(form.getValues('questions.0.blankChoiceTitle')).toBeUndefined()
   })
 
   it('says nothing when no blank option gets locked', async () => {

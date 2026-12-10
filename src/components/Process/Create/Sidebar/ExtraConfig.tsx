@@ -154,6 +154,7 @@ export const ExtraConfig = () => {
   const {
     control,
     getValues,
+    setValue,
     formState: { errors },
   } = useFormContext<Process>()
   const { required } = useValidations()
@@ -191,11 +192,15 @@ export const ExtraConfig = () => {
                   const becameHidden = opt.value === 'hidden' && field.value !== 'hidden'
                   field.onChange(opt.value)
                   if (becameHidden) {
-                    notifyBlankChoiceLocked(
-                      getValues('questions').filter(
-                        (question) => question.blankChoice && question.type === SelectorTypes.Multiple
-                      ).length
+                    // Cleared, not just hidden by the switch: going back to live results must not bring the blank back.
+                    const locked = getValues('questions').flatMap((question, index) =>
+                      question.blankChoice && question.type === SelectorTypes.Multiple ? [index] : []
                     )
+                    locked.forEach((index) => {
+                      setValue(`questions.${index}.blankChoice`, false, { shouldDirty: true })
+                      setValue(`questions.${index}.blankChoiceTitle`, undefined, { shouldDirty: true })
+                    })
+                    notifyBlankChoiceLocked(locked.length)
                   }
                 }}
                 options={resultVisibilityOptions}

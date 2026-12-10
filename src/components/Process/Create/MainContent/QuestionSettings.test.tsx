@@ -64,11 +64,11 @@ describe('QuestionSettings', () => {
   })
 
   describe('blank vote notice', () => {
-    const blankChoice = { ...defaultQuestion, blankChoice: true }
+    const blankChoice = { ...defaultQuestion, blankChoice: true, blankChoiceTitle: 'Blank vote' }
 
-    const pickQuestionType = async (option: string) => {
+    const pickQuestionType = async (option: string, index = 0) => {
       const user = userEvent.setup()
-      await user.click(screen.getByRole('combobox', { name: 'Question type' }))
+      await user.click(screen.getAllByRole('combobox', { name: 'Question type' })[index])
       await user.click(await screen.findByText(option))
     }
 
@@ -84,6 +84,18 @@ describe('QuestionSettings', () => {
           type: 'info',
         })
       )
+      expect(form.getValues('questions.0.blankChoice')).toBe(false)
+      expect(form.getValues('questions.0.blankChoiceTitle')).toBeUndefined()
+    })
+
+    it('leaves the blank option of the other questions on', async () => {
+      render(<QuestionSettingsHarness resultVisibility='hidden' questions={[blankChoice, blankChoice]} />)
+
+      await pickQuestionType('Multiple choice', 1)
+
+      expect(form.getValues('questions.0.blankChoice')).toBe(true)
+      expect(form.getValues('questions.1.blankChoice')).toBe(false)
+      expect(form.getValues('questions.1.blankChoiceTitle')).toBeUndefined()
     })
 
     it('says nothing with live results', async () => {
