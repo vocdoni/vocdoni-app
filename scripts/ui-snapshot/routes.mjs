@@ -110,6 +110,8 @@ const ABSTAIN = [['css', walkQuestion(true, '[data-scope="action-bar"] [data-par
 const NEXT = [['button', /^(Next|Següent|Go to summary|Ves al resum)$/]]
 const PREVIOUS = [['button', /^(Previous question|Pregunta anterior)$/]]
 const SUMMARY = [['wait', onScreen('summary', 'h1')]]
+// A question's title on the summary, which opens its screen.
+const FROM_SUMMARY = (index) => [['css', onScreen('summary', `[data-question-index="${index}"] h2 button`)]]
 // V_LIVE's three questions in turn: a single choice, a multiple choice (one pick) and a ranking of three.
 const SINGLE = [...IDENTIFY, SINGLE_CHOICE]
 const MULTIPLE = [...IDENTIFY, ABSTAIN, MULTIPLE_CHOICE]
@@ -366,10 +368,10 @@ export const ROUTES = [
   // (3e) and to one who did not (3d).
   voter('voter-qbq-results', V_QBQ_RESULTS, [
     { slug: 'summary', open: IDENTIFY },
-    { slug: 'closed-voted', open: [...IDENTIFY, PREVIOUS, PREVIOUS] },
+    { slug: 'closed-voted', open: [...IDENTIFY, FROM_SUMMARY(2)] },
   ]),
   voter('voter-qbq-results-missed', V_QBQ_RESULTS_MISSED, [
-    { slug: 'missed-result', open: [...IDENTIFY, PREVIOUS, PREVIOUS] },
+    { slug: 'missed-result', open: [...IDENTIFY, FROM_SUMMARY(2)] },
   ]),
   voter('voter-qbq-anon-signed', V_QBQ_ANON_SIGNED, [{ slug: 'authorised', open: IDENTIFY }]),
   // Anonymous censuses (boards V4VoterWideMore 12 to 14b): the summary right after a cast, whose codes must be kept

@@ -127,10 +127,10 @@ Questions are readable only after identifying, so the extended-info and weight a
 The create helper sets "How voters see the questions" in its dialog (`voter-layout-edit` opens it): one question per
 screen unless a spec passes `oneByOne: false`, and questions open at the start unless it passes `startPaused`. The
 dialog needs `QUESTION_BY_QUESTION` on, as `playwright.config.ts` pins it. `castQuestion` waits for the next question
-or the summary, `summaryVote` is a question's "Vote" on the summary, `trackSignBatches` counts the ballots of each
-`sign-batch` request and `votedCodes` reads every code on the summary. Together the specs cover the four combinations:
-A `voter-journey-all-at-once`, C `voter-journey-one-screen` and `voter-layouts-matrix`, D
-`question-by-question-voting` and `voter-layouts-paused`, F `voter-layouts-paused`.
+or the summary, `summaryVote` is a question's "Vote" on the summary and `summaryTitle` its title, which opens it,
+`trackSignBatches` counts the ballots of each `sign-batch` request and `votedCodes` reads every code on the summary.
+Together the specs cover the four combinations: A `voter-journey-all-at-once`, C `voter-journey-one-screen` and
+`voter-layouts-matrix`, D `question-by-question-voting` and `voter-layouts-paused`, F `voter-layouts-paused`.
 
 ## Pay-per-process checkout
 
@@ -175,9 +175,9 @@ stays in the test account. A run cancelled before that cleanup is swept by
 - `helpers/flows.ts` — reusable journeys (`signUpWithOrganization`,
   `createOrganization`, `importMembers`, `createAndPublishTwoFactorProcess`,
   `authenticateVoterWithOtp`, `identifyWithMemberNumber`, `fillBallot`, `castQuestion`/`voteQuestion`, `abstain`,
-  `previousQuestion`, `submitBallot`, `castVote`, `summaryVote`, `summaryResults`, `trackSignBatches`, `votedCodes`,
-  and for question-by-question votes `openQuestion`/`closeQuestion`/`endVote`/`pauseVote`/`resumeVote` on the
-  organiser's page and `castOpenQuestion` on the voter's).
+  `previousQuestion`, `submitBallot`, `castVote`, `summaryVote`, `summaryTitle`, `summaryResults`, `trackSignBatches`,
+  `votedCodes`, and for question-by-question votes `openQuestion`/`closeQuestion`/`endVote`/`pauseVote`/`resumeVote`
+  on the organiser's page and `castOpenQuestion` on the voter's).
 - `helpers/fixtures.ts` — the `test` export to use instead of
   `@playwright/test` (it suppresses the cookie banner, which otherwise blocks
   clicks), plus helpers for Chakra's checkbox / switch / pin-input / combobox.

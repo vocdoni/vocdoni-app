@@ -8,6 +8,7 @@ import {
   previousQuestion,
   type ProcessSpec,
   signUpWithOrganization,
+  summaryTitle,
   summaryVote,
   trackSignBatches,
   votedCodes,
@@ -99,8 +100,8 @@ test.describe('voter layouts of a paused vote', () => {
     try {
       const heading = () => walkQuestion(voter).getByRole('heading', { level: 1 })
 
-      // From the summary, "Previous question" goes to the last question, read-only.
-      await previousQuestion(voter).click()
+      // From the summary, a question's title goes to it: the last one, read-only.
+      await summaryTitle(voter, 2).click()
       await expect(walkQuestion(voter, false)).toBeVisible()
       await expect(heading()).toHaveText(QUESTIONS[2].title)
       await expect(walkQuestion(voter).locator('input[type="radio"]').first()).toBeDisabled()

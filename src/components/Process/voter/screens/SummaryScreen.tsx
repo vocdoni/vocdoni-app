@@ -1,4 +1,4 @@
-import { Box, Button, Heading } from '@chakra-ui/react'
+import { Box, Button, Flex, Heading, Link } from '@chakra-ui/react'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SuccessDisc } from '~components/ui/SuccessDisc'
@@ -12,13 +12,12 @@ import { QuestionVote } from '../parts/QuestionVote'
 import { LockedVoteNotice, useReceiptState } from '../parts/ReceiptHead'
 import { WillVoteHint } from '../parts/RoomCastControls'
 import { ScreenHeading, ScreenHelp, ScreenKicker, VoterScreenFrame } from '../parts/ScreenParts'
-import { VoterActionBar } from '../parts/VoterActionBar'
 import { questionResultShown } from '../question-result'
-import { questionBefore, roomGroup, SUMMARY } from '../voter-flow'
+import { roomGroup } from '../voter-flow'
 
 /**
  * One question of the walk on the summary, with no options: its number, state, title, the answer this session cast,
- * its receipt and result, and one way to its screen ("Vote" while it is votable).
+ * its receipt and result. The title and the button beside it ("Vote" while it is votable) open its screen.
  */
 const SummaryQuestion = ({ index, votable }: { index: number; votable: boolean }) => {
   const { t } = useTranslation()
@@ -36,13 +35,22 @@ const SummaryQuestion = ({ index, votable }: { index: number; votable: boolean }
     <Box as='section' aria-labelledby={titleId} mt='10' data-question-index={index} data-votable={votable}>
       <ScreenKicker>{t('voter.walk.question_number', { number })}</ScreenKicker>
       <QuestionTag tag={tag} />
-      <Heading as='h2' id={titleId} textStyle='ballot-open-title' mt='1.5' color={muted ? 'fg.muted' : undefined}>
-        {textOf(question.title as Parameters<typeof textOf>[0])}
-      </Heading>
-      <WillVoteHint answer={answer} sent />
-      <QuestionVote index={index} />
-      {entry && questionResultShown(election, question, entry) && <QuestionResultCard index={index} />}
-      <Box mt='4'>
+      {/* The title opens the question too, as the button beside it does. */}
+      <Flex mt='1.5' gap='4' wrap='wrap' justify='space-between' align='center'>
+        <Heading
+          as='h2'
+          id={titleId}
+          textStyle='ballot-open-title'
+          flex='1'
+          minW='48'
+          color={muted ? 'fg.muted' : undefined}
+        >
+          <Link asChild variant='title'>
+            <button type='button' disabled={casting} onClick={open}>
+              {textOf(question.title as Parameters<typeof textOf>[0])}
+            </button>
+          </Link>
+        </Heading>
         {votable ? (
           <Button
             size='ballot-sm'
@@ -63,7 +71,10 @@ const SummaryQuestion = ({ index, votable }: { index: number; votable: boolean }
             {t('voter.walk.view_question')}
           </Button>
         )}
-      </Box>
+      </Flex>
+      <WillVoteHint answer={answer} sent />
+      <QuestionVote index={index} />
+      {entry && questionResultShown(election, question, entry) && <QuestionResultCard index={index} />}
     </Box>
   )
 }
@@ -75,10 +86,9 @@ const SummaryQuestion = ({ index, votable }: { index: number; votable: boolean }
  */
 export const SummaryScreen = () => {
   const { t } = useTranslation()
-  const { facts, state, walk, casting, moved, goTo } = useVoterFlow()
+  const { facts, state, walk, moved } = useVoterFlow()
   const questions = facts.room?.questions ?? []
   const votable = roomGroup(questions)
-  const last = questionBefore(questions, SUMMARY)
   const { recorded, hasCodes, lost, locked, keepCodes, unseen } = useReceiptState()
   // A question that opened since the last cast takes the thanks back: something is left to vote.
   const thanks = state.castDone && votable.length === 0 && !lost && !unseen
@@ -107,20 +117,6 @@ export const SummaryScreen = () => {
           <SummaryQuestion key={index} index={index} votable={votable.includes(index)} />
         ))}
       </Box>
-      {last !== undefined && (
-        <VoterActionBar
-          secondary={
-            <Button
-              variant='outline'
-              size='ballot'
-              disabled={casting}
-              onClick={() => goTo({ name: 'question', index: last })}
-            >
-              {t('voter.room.read_prev')}
-            </Button>
-          }
-        />
-      )}
     </VoterScreenFrame>
   )
 }

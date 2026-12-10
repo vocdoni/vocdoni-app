@@ -593,7 +593,7 @@ export const voteQuestion = async (page: Page, selection: BallotSelection): Prom
   await castQuestion(page)
 }
 
-/** "Previous question", the action bar's secondary button on a question of the walk or the summary. */
+/** "Previous question", the action bar's secondary button on a question of the walk. */
 export const previousQuestion = (page: Page): Locator =>
   voterScreen(page).locator('[data-scope="action-bar"] [data-part="secondary"] button')
 
@@ -728,11 +728,15 @@ export const castOpenQuestion = async (page: Page, value: number): Promise<void>
 }
 
 /**
- * The summary's way to a question that opened: the one button of its block while it is votable ("Vote"). The summary
+ * The summary's way to a question that opened: the button beside its title while it is votable ("Vote"). The summary
  * leaves the voter where they are when a question opens, so a spec that waits for one waits on this.
  */
 export const summaryVote = (page: Page, index: number): Locator =>
-  voterScreen(page, 'summary').locator(`[data-question-index="${index}"][data-votable="true"] button`)
+  voterScreen(page, 'summary').locator(`[data-question-index="${index}"][data-votable="true"] h2 + button`)
+
+/** A question's title on the summary, which opens its screen whatever the question's state. */
+export const summaryTitle = (page: Page, index: number): Locator =>
+  voterScreen(page, 'summary').locator(`[data-question-index="${index}"] h2 button`)
 
 /** The result cards on the summary, of one question's block or of every block: the regions inside a block. */
 export const summaryResults = (page: Page, index?: number): Locator =>

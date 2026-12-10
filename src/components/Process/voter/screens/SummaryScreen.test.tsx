@@ -67,13 +67,16 @@ describe('SummaryScreen', () => {
     const flow = summary(['open', ['open', 'recorded'], 'closed'])
     renderWithFlow(<SummaryScreen />, flow)
     const [first, second, third] = blocks()
-    fireEvent.click(within(first).getByRole('button', { name: 'voter.room.vote_question' }))
+    const vote = within(first).getByRole('button', { name: 'voter.room.vote_question' })
+    expect(vote).toHaveTextContent('voter.walk.vote')
+    fireEvent.click(vote)
     expect(flow.goTo).toHaveBeenCalledWith({ name: 'question', index: 0 })
-    expect(within(first).getByRole('button')).toHaveTextContent('voter.walk.vote')
     expect(within(second).queryByRole('button', { name: 'voter.room.vote_question' })).toBeNull()
     fireEvent.click(within(second).getByRole('button', { name: 'voter.walk.view_question_label' }))
     expect(flow.goTo).toHaveBeenCalledWith({ name: 'question', index: 1 })
-    expect(within(third).getByRole('button')).toHaveTextContent('voter.walk.view_question')
+    expect(within(third).getByRole('button', { name: 'voter.walk.view_question_label' })).toHaveTextContent(
+      'voter.walk.view_question'
+    )
     // The e2e handles of a block: which question it is, and whether its one button is "Vote".
     expect(first).toHaveAttribute('data-question-index', '0')
     expect(first).toHaveAttribute('data-votable', 'true')
@@ -149,12 +152,22 @@ describe('SummaryScreen', () => {
     expect(disc()).toBeNull()
   })
 
-  it('"Previous question" goes to the last question of the walk, and offers no results', () => {
-    const flow = summary(['open', 'open'])
+  it("a title opens its question, whatever the question's state", () => {
+    const flow = summary(['open', 'closed', 'toOpen'])
     renderWithFlow(<SummaryScreen />, flow)
+    blocks().forEach((block, index) => {
+      const title = within(within(block).getAllByRole('heading', { level: 2 })[0]).getByRole('button')
+      expect(title).toHaveTextContent(`Question ${index + 1}`)
+      fireEvent.click(title)
+      expect(flow.goTo).toHaveBeenLastCalledWith({ name: 'question', index })
+    })
+  })
+
+  it('has no action bar, and offers no results', () => {
+    renderWithFlow(<SummaryScreen />, summary(['open', 'open']))
     expect(screen.queryByRole('button', { name: /results/ })).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'voter.room.read_prev' }))
-    expect(flow.goTo).toHaveBeenCalledWith({ name: 'question', index: 1 })
+    expect(screen.queryByRole('button', { name: 'voter.room.read_prev' })).toBeNull()
+    expect(screen.getByTestId('voter-screen').querySelector('[data-scope="action-bar"]')).toBeNull()
   })
 
   it('a vote paused as a whole carries the paused notice, and no question offers "Vote"', () => {
