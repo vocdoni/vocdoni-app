@@ -499,7 +499,7 @@ The voter scale (tokens):
 | Button and field height | `sizes.control.ballot` | 52px at every width |
 | Radio, checkbox, phase disc | `sizes.mark.ballot` | 22px |
 | One-time code box | `sizes.ballot.code.width`, `.height` (`.touch` below `md`) | 56 by 64; 48 by 58 |
-| Column from `lg` | `sizes.ballot.column` (beside the rail), `.narrow`, `.code`, `.sending`, `.results`; `lead` on a status screen | 600, 440, 480, 520, 640, 560px |
+| Column from `lg` | `sizes.ballot.column` on every screen; text at the `lead` measure inside it unless the screen fills it | 600px; 560px |
 | Rail, logo, Vocdoni symbol, credit row in the phone bar | `sizes.ballot.rail`, `.logo`, `.symbol`, `.credit` | 280, 30, 22, 38px |
 | Wordmark in the credit | `sizes.wordmark.credit` (`wordmark` keeps its 125px width) | 13px tall |
 | Step progress line | `sizes.bar.thin` | 3px |
@@ -551,8 +551,10 @@ visible and accessible string as a prop and hold no logic: the page translates a
 
 - `VoterShell`: the frame. Top bar (56px, 64px from `lg`) with the organisation's `logo` or the Vocdoni symbol, its
   `name` and `actions`; the vote's `head` (title, status) as the strip below `lg`, with `progress` under it, and from
-  `lg` as the `rail`'s head, or over the column (the `columnHead` slot) on a screen with no `rail`; the column (`column`: `rail`, `narrow`, `code`, `sending`, `status`, `results`); the
-  `credit` at the foot.
+  `lg` as the `rail`'s head, or over the column (the `columnHead` slot) on a screen with no `rail`; the column, one
+  width on every screen so its left edge never moves (`column`: `full` for the question, the summary, the room and the
+  results, `lead` keeps the text at 560px, anchored left), held in the centre track from `xl` with the rail on its
+  left; the `credit` at the foot.
 - `VoterCredit`: "Votació feta amb" and the Vocdoni wordmark in ink (`text`, `brand`).
 - `StepProgress`: the strip's label and the 3px line on its bottom rule (`label`, `value`, `total`); the label is a
   polite live region that announces each change, and the bar under it is `aria-hidden`; nothing for a one-question vote.
@@ -674,9 +676,9 @@ it when the code goes.
    `style-inventory.ts` so the scanner skips them; add a new one there too.
 
 5. **Mind the collision.** A raw token whose dashed name equals a nested semantic path (a raw `elevation-rest` next to a
-   semantic `elevation.rest`) shares a CSS variable with it and white-screens the app at runtime. The "token names" test
-   in `system.test.ts` fails on it, in the stock and a branded system. Parents with a `DEFAULT` and raw names without
-   the dashed form of a semantic path avoid it.
+   semantic `elevation.rest`) shares a CSS variable with it and white-screens the app at runtime. The "has no two tokens
+   sharing a CSS variable" test in `surface.test.ts` fails on it, in the stock and a branded system. Parents with a
+   `DEFAULT` and raw names without the dashed form of a semantic path avoid it.
 6. **Regenerate the typings** with `pnpm chakra:typegen` (nothing to commit: the output lives in `node_modules`), then
    check a page in both colour modes, with and without `PRIMARY_COLOR`. If `tsc` complains about a recipe variant or
    token that exists, the generated typings are stale: run typegen again.
@@ -707,14 +709,14 @@ escape is not a way around the ratchet.
 
 ## The checks
 
-| Check                                                 | Command                                             | In CI                                                                    |
-| ----------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------ |
-| Types, including `strictTokens`                       | `pnpm lint`                                         | `Lint` step of `Build (dev)` / `Build (stg)`                             |
-| Theme integrity (real tokens, no shared CSS variable) | `pnpm test src/theme/system.test.ts`                | `Test` step of the same jobs                                             |
-| Style inventory                                       | `pnpm test src/theme/style-inventory.test.ts`       | `Test` step of the same jobs                                             |
-| Stress theme                                          | `pnpm ui:snapshot -- --label stress --theme stress` | `Stress theme` job (any PR that touches what renders, whatever its base) |
-| Accessibility (axe)                                   | `pnpm ui:snapshot -- --label a11y --a11y`           | `Accessibility (axe)` job (same trigger as `Stress theme`)               |
-| Offline snapshot and diff                             | `pnpm ui:snapshot`, `pnpm ui:diff`                  | not run                                                                  |
+| Check                                                 | Command                                                        | In CI                                                                    |
+| ----------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Types, including `strictTokens`                       | `pnpm lint`                                                    | `Lint` step of `Build (dev)` / `Build (stg)`                             |
+| Theme integrity (real tokens, no shared CSS variable) | `pnpm test src/theme/system.test.ts src/theme/surface.test.ts` | `Test` step of the same jobs                                             |
+| Style inventory                                       | `pnpm test src/theme/style-inventory.test.ts`                  | `Test` step of the same jobs                                             |
+| Stress theme                                          | `pnpm ui:snapshot -- --label stress --theme stress`            | `Stress theme` job (any PR that touches what renders, whatever its base) |
+| Accessibility (axe)                                   | `pnpm ui:snapshot -- --label a11y --a11y`                      | `Accessibility (axe)` job (same trigger as `Stress theme`)               |
+| Offline snapshot and diff                             | `pnpm ui:snapshot`, `pnpm ui:diff`                             | not run                                                                  |
 
 The build jobs run on PRs to `develop`, `stage` and `d/**` only; on a PR to any other base (a stacked PR), run
 `pnpm lint` and `pnpm test` yourself.

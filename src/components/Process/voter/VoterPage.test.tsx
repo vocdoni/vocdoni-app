@@ -11,6 +11,7 @@ import { certAuthStorageKey } from '~components/Process/CertAuth/cert-auth'
 import { buildAppEnv } from '~src/app-env-build'
 import { AllProviders, createTestQueryClient } from '~src/test-utils'
 import type { ProcessBrand } from '~utils/process-brand'
+import { VOTER_CAST_ARM_MS } from './live'
 import type { VoterScreenKind } from './voter-flow'
 import { VoterServerNow } from './VoterFlowProvider'
 import { VoterPage } from './VoterPage'
@@ -237,8 +238,8 @@ const choose = (question: number, value: number) => {
 // Answers question 1 and waits for its "Vote", which arms a moment after the question appears.
 const answerFirst = async () => {
   choose(0, 1)
-  await act(() => vi.advanceTimersByTimeAsync(1000))
-  expect(screen.getByTestId('voter-cast')).not.toHaveAttribute('aria-disabled')
+  await act(() => vi.advanceTimersByTimeAsync(VOTER_CAST_ARM_MS))
+  await waitFor(() => expect(screen.getByTestId('voter-cast')).not.toHaveAttribute('aria-disabled'))
 }
 const signBatchCalls = () =>
   fetchStub.mock.calls.filter(([input]) =>
@@ -319,7 +320,7 @@ describe('voter page transitions (AC4)', () => {
     fireEvent.click(screen.getByTestId('voter-cast'))
     await act(() => vi.advanceTimersByTimeAsync(100))
     expect(signBatchCalls()).toHaveLength(0)
-    await act(() => vi.advanceTimersByTimeAsync(1000))
+    await act(() => vi.advanceTimersByTimeAsync(VOTER_CAST_ARM_MS))
     fireEvent.click(screen.getByTestId('voter-cast'))
     await waitFor(() => expect(heading()).toHaveTextContent('Question 2'))
     expect(signBatchCalls()).toHaveLength(1)

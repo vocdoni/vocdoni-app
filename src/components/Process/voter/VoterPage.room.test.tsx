@@ -4,6 +4,7 @@ import { electionQueryKeys } from '@vocdoni/react-components'
 import { QueryClient } from '@tanstack/react-query'
 import { AllProviders, createTestQueryClient } from '~src/test-utils'
 import type { ProcessBrand } from '~utils/process-brand'
+import { VOTER_CAST_ARM_MS } from './live'
 import { VoterPage } from './VoterPage'
 
 // The real SDK (providers, question form and fields): only the network is faked. The setup file stubs
@@ -264,7 +265,10 @@ const heading = () => screen.getByRole('heading', { level: 1 })
 const radios = () => Array.from(current().querySelectorAll<HTMLInputElement>('input[type="radio"]'))
 
 describe('the walk on the real SDK', () => {
-  const armed = () => waitFor(() => expect(screen.getByTestId('voter-cast')).not.toHaveAttribute('aria-disabled'))
+  const armed = async () => {
+    await act(() => vi.advanceTimersByTimeAsync(VOTER_CAST_ARM_MS))
+    await waitFor(() => expect(screen.getByTestId('voter-cast')).not.toHaveAttribute('aria-disabled'))
+  }
   // A failed cast has settled once its sentence shows.
   const failedShown = () =>
     waitFor(() => expect(within(current()).getAllByRole('alert').length).toBeGreaterThan(0), { timeout: 4000 })
@@ -553,6 +557,7 @@ describe('the walk on the real SDK', () => {
       fireEvent.click(first)
       expect(screen.getByTestId('voter-cast')).toHaveAttribute('aria-disabled', 'true')
       fireEvent.click(second)
+      await act(() => vi.advanceTimersByTimeAsync(VOTER_CAST_ARM_MS))
       await waitFor(() => expect(screen.getByTestId('voter-cast')).not.toHaveAttribute('aria-disabled'))
       fireEvent.click(screen.getByTestId('voter-cast'))
       await waitFor(() => expect(server.batches).toEqual([['q2', 'q3']]), { timeout: 4000 })

@@ -191,8 +191,6 @@ export type ProcessSpec = {
   questions: QuestionSpec[]
   /** Weighted by the memberbase voting-power column ("One person, one vote" otherwise). */
   weighted?: boolean
-  /** Blind-CSP census: the CSP signs a ballot it cannot read. Defaults to off. */
-  anonymous?: boolean
   /** The credentials voters identify with, as checkbox values (API field names). Defaults to `memberNumber`. */
   credentials?: string[]
   /** Email 2FA on top of the credentials. Defaults to on. */
@@ -341,7 +339,7 @@ export const fillProcessWizard = async (page: Page, spec: ProcessSpec): Promise<
   await selectComboboxOption(page, page.locator('#resultVisibility'), /Live results/i)
 
   if (spec.voterResults) {
-    // Same switch shape as the anonymous one below: the hidden input carries the form field name.
+    // Same switch shape as the start-paused one above: the hidden input carries the form field name.
     const showResults = page.locator('input[name="showVoterResults"]')
     await toggleSwitch(page.locator('[data-scope="switch"]').filter({ has: showResults }))
     await expect(showResults).toBeChecked()
@@ -365,15 +363,6 @@ export const fillProcessWizard = async (page: Page, spec: ProcessSpec): Promise<
     // Votes weighted by the memberbase voting-power column — the members must
     // have been imported with weights or the census validation below rejects.
     await selectComboboxOption(page, page.locator('#weightedVote'), /Weighted by voting power/i)
-  }
-
-  if (spec.anonymous) {
-    // The switch's hidden input carries the form field name, so this does not
-    // depend on the translated label. Clicking the visible control, as a user
-    // would, is what flips it — the input itself is hidden.
-    const anonymous = page.locator('input[name="anonymousVoting"]')
-    await toggleSwitch(page.locator('[data-scope="switch"]').filter({ has: anonymous }))
-    await expect(anonymous).toBeChecked()
   }
 
   // The census is the group; voter authentication cannot be configured until

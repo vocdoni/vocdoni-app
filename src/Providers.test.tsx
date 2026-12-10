@@ -6,8 +6,8 @@ import { LanguageRoutingContext } from '~i18n/LanguageRoutingContext'
 import { PUBLIC_LANGUAGE_STORAGE_KEY } from '~i18n/public-language'
 import { loadLanguages } from './i18n'
 
-// The language-switch test needs a RoutesProvider it can drive, but `mounts without
-// crashing` below is the only place the *real* route tree gets smoke-tested (see #1746:
+// The language-switch test needs a RoutesProvider it can drive, but `mounts the real
+// route tree` below is the only place the *real* route tree gets smoke-tested (see #1746:
 // a broken router/route module only shows up when it is actually mounted). So the mock
 // forwards to the real provider unless a test opts into the probe.
 let routesProviderStub: ((props: { basename?: string }) => ReactNode) | null = null
@@ -65,6 +65,7 @@ vi.mock('~components/Auth/useAuth', () => ({
   useAuth: () => ({
     isAuthenticated: false,
     user: null,
+    login: { mutateAsync: vi.fn(), reset: vi.fn() },
   }),
 }))
 
@@ -74,6 +75,7 @@ vi.mock('~components/Account/SaasAccountProvider', () => ({
 
 vi.mock('~components/AnalyticsProvider', () => ({
   AnalyticsProvider: ({ children }: { children: ReactNode }) => <>{children}</>,
+  useAnalytics: () => ({ trackEvent: vi.fn() }),
 }))
 
 vi.mock('~components/Cookies/CookieConsent', () => ({
@@ -89,9 +91,23 @@ describe('Providers', () => {
   // the rest), which on a loaded machine takes well over the default
   // timeout. Timing out here used to cascade into the test below: the abandoned
   // render kept settling and its language detection landed mid-assertion.
-  it('mounts without crashing', async () => {
+  it('mounts the real route tree and settles on a route without a router error', async () => {
     const { Providers } = await import('./Providers')
-    expect(() => render(<Providers />)).not.toThrow()
+    render(<Providers />)
+    // The router outlives the unmount (RoutesProvider never disposes it), so let its
+    // redirects (`/` to `/admin` to the signed-out sign-in page) land here, not mid-way
+    // through a later test.
+    await waitFor(() => expect(window.location.pathname).toBe('/account/signin'), { timeout: 25000 })
+    // The landing route is lazy: wait until it rendered, or failed, before looking for the error.
+    // React Router renders a render error in its own boundary, so only the page text shows it
+    await waitFor(
+      () =>
+        expect(
+          screen.queryByText(/Unexpected Application Error/i) ?? document.querySelector('input[type="email"]')
+        ).toBeTruthy(),
+      { timeout: 10000 }
+    )
+    expect(screen.queryByText(/Unexpected Application Error/i)).not.toBeInTheDocument()
   }, 30000)
 
   it('does not overwrite the persisted preferred language when rendering a public page in english', async () => {

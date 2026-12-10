@@ -280,13 +280,13 @@ export const ROUTES = [
   ]),
   {
     ...voter('voter-sending', V_LIVE, [{ slug: 'sending', open: [...SINGLE, ARMED, CAST_IT] }]),
-    mock: { '/jobs/job-relay': RELAY_PENDING },
+    mock: { [`/jobs/${RELAY_PENDING.jobId}`]: RELAY_PENDING },
   },
   {
     ...voter('voter-locked', V_LIVE, [
       { slug: 'locked', open: [...SINGLE, ARMED, CAST_IT, [['wait', walkQuestion(true, '[role="alert"]')]]] },
     ]),
-    mock: { '/jobs/job-relay': RELAY_REFUSED },
+    mock: { [`/jobs/${RELAY_REFUSED.jobId}`]: RELAY_REFUSED },
   },
   voter('voter-secret', V_SECRET, [
     { slug: 'question', open: IDENTIFY },

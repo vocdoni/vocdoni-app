@@ -75,7 +75,10 @@ export type VoterFacts = {
   allQuestions?: boolean
   /** The whole vote is paused: every question screen, the summary and `roomAll` carry the paused notice. */
   wholePause?: boolean
-  /** The scheduled end has passed by the clock, or the end-instant timer fired. */
+  /**
+   * The vote is over by a clock: the scheduled end passed (a trusted device clock, or the end-instant timer), or the
+   * voter check reads the process ended (the server's clock).
+   */
   endedBySchedule: boolean
   /** The vote was created question by question (started paused): its results wait for each question to close. */
   byQuestion?: boolean

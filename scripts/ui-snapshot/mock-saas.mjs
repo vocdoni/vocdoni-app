@@ -858,11 +858,13 @@ export const VOTER_QBQ_MISSED = voterQbq(V_QBQ_LIVE, [CLOSED_1, CLOSED_2, ['RESU
 export const VOTER_QBQ_PAUSED = voterQbq(V_QBQ_LIVE, [CLOSED_1, CLOSED_2, ['PAUSED', { voted: true }], 'PAUSED'])
 /** V_RESULTS_SECRET extended by the organiser: open and secret again (the hidden results capture). */
 export const VOTER_RESULTS_SECRET_REOPENED = voterVote(V_RESULTS_SECRET, { secret: true })
+/** The job of a cast along the walk: one question, so a batch of one (see POST /votes). */
+const WALK_RELAY_JOB = 'job-relay-1'
 /** A relay that never settles (the sending capture). */
-export const RELAY_PENDING = { jobId: 'job-relay', type: 'relay_votes', status: 'pending', result: { votes: [] } }
+export const RELAY_PENDING = { jobId: WALK_RELAY_JOB, type: 'relay_votes', status: 'pending', result: { votes: [] } }
 /** A relay that refuses its vote: the signed transaction stays stored, so the question reads locked. */
 export const RELAY_REFUSED = {
-  jobId: 'job-relay',
+  jobId: WALK_RELAY_JOB,
   type: 'relay_votes',
   status: 'completed',
   result: { votes: [{ status: 'failed', error: 'relay refused' }] },
@@ -978,14 +980,14 @@ on('GET', '/organizations/[^/]+/censuses', () => ({
 on('GET', '/organizations/[^/]+/users', () => TEAM)
 on('GET', '/organizations/[^/]+/users/pending', () => PENDING)
 on('GET', '/jobs', () => ({ jobs: [], pagination: pagination(0) }))
-// The voter's relay (POST /votes): one outcome per vote of the last batch, all on chain. Before the generic job.
-let lastBatch = 0
-on('GET', '/jobs/job-relay', () => ({
-  jobId: 'job-relay',
+// The voter's relay (POST /votes): one outcome per vote of its batch, all on chain. The job id carries the batch size,
+// so two casts in flight never share a count. Before the generic job.
+on('GET', '/jobs/job-relay-(\\d+)', (m) => ({
+  jobId: `job-relay-${m[1]}`,
   type: 'relay_votes',
   status: 'completed',
   result: {
-    votes: Array.from({ length: lastBatch }, (_, i) => ({
+    votes: Array.from({ length: Number(m[1]) }, (_, i) => ({
       status: 'completed',
       voteID: hex64(String.fromCharCode(97 + i)),
     })),
@@ -1206,14 +1208,7 @@ on('POST', '/processes/([0-9a-f]{24})/blind-sign', (m, q, body) => ({
 on('POST', '/votes/verify', (m, q, body) => ({
   votes: (bodyOf(body).nullifiers ?? []).map((nullifier) => ({ nullifier, verified: true })),
 }))
-on('POST', '/votes', (m, q, body) => {
-  try {
-    lastBatch = (JSON.parse(body || '{}').votes ?? []).length
-  } catch {
-    lastBatch = 0
-  }
-  return { jobId: 'job-relay' }
-})
+on('POST', '/votes', (m, q, body) => ({ jobId: `job-relay-${(bodyOf(body).votes ?? []).length}` }))
 on('GET', '/processes/([0-9a-f]{24})/questions/([^/]+)', (m) => {
   const p = PROCESSES.find((x) => x.id === m[1]) || PROCESSES[0]
   return p.questions.find((qq) => qq.id === m[2]) || p.questions[0]

@@ -1,6 +1,6 @@
 import userEvent from '@testing-library/user-event'
-import i18n from 'i18next'
 import { FieldErrors, FormProvider, useController, useForm, UseFormReturn, useFormContext } from 'react-hook-form'
+import { Routes } from '~routes'
 import { Group, withMembersCount } from '~src/queries/groups'
 import { act, render, screen, TestMemoryRouter, waitFor } from '~src/test-utils'
 import { Census, defaultProcessValues, Process } from '../common'
@@ -181,14 +181,14 @@ describe('CensusCreation', () => {
     expect(mockUseGroup).toHaveBeenCalledWith('group-9', true)
   })
 
-  it('renders group empty state without crashing', () => {
-    i18n.addResource(
-      'en',
-      'common',
-      'process_create.census.group.no_groups',
-      'To start a vote, you first need to create a group of eligible voters from your memberbase. <0/>.'
+  it('points to the memberbase to create a group when there are none', () => {
+    render(<CensusCreationHarness />)
+
+    expect(screen.getByText(/you first need to create a group/i)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Create one here' })).toHaveAttribute(
+      'href',
+      Routes.dashboard.memberbase.base
     )
-    expect(() => render(<CensusCreationHarness />)).not.toThrow()
   })
 
   // The controls that edit the group and the census only render once the

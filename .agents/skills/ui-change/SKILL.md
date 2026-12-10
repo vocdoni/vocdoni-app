@@ -83,7 +83,7 @@ If the issue or a reviewer asks for something that breaks these, say so in the P
 | Style inventory: ratchet count went up                              | A px size, px spacing or palette step was added: use a token. Never update the baseline               |
 | Style inventory: ratchet count went down                            | Good. Lock it in: `UPDATE_STYLE_BASELINE=1 npx vitest run src/theme/style-inventory.test.ts`          |
 | Style inventory: an exception excuses nothing                       | The code it covered is gone; remove the `STYLE_EXCEPTIONS` entry                                      |
-| `system.test.ts`: unknown token / collision                         | A typo (Chakra drops unknown tokens silently) or a raw token whose dashed name equals a semantic path |
+| `system.test.ts`: unknown token; `surface.test.ts`: collision       | A typo (Chakra drops unknown tokens silently) or a raw token whose dashed name equals a semantic path |
 | `tsc` rejects a token or variant that exists                        | Stale typings: `pnpm chakra:typegen`                                                                  |
 | Stress theme job reports a new leak                                 | Something bypasses the theme (a stock value); fix it, do not raise `stress-baseline.json`             |
 | Axe job reports a new violation                                     | Fix it; `a11y-baseline.json` is refreshed from a CI artifact only (`scripts/ui-snapshot/README.md`)   |

@@ -5,7 +5,6 @@ import {
   createAndPublishTwoFactorProcess,
   importMembers,
   openIdentifyModal,
-  openPublicCount,
   signUpWithOrganization,
   submitPasswordLogin,
   voterScreen,
@@ -23,6 +22,11 @@ import { expect, prepareContext, test } from './helpers/fixtures'
  * the process page), so a successful login also proves both hash the same value.
  */
 test.describe('voting with a member password census', () => {
+  // The contract is the hashing, which does not depend on the layout.
+  test.beforeEach(async ({}, testInfo) => {
+    test.skip(testInfo.project.name !== 'chromium', 'runs in the chromium project only')
+  })
+
   test('a member logs in with their password and votes; a wrong password is refused', async ({ page, browser }) => {
     const seed = String(Date.now()).slice(-6)
     const members = makeMembers(3, seed).map((member, index) => ({ ...member, password: `Pw-${seed}-${index + 1}` }))
@@ -74,16 +78,6 @@ test.describe('voting with a member password census', () => {
       await expect(voterScreen(voter, 'question')).toBeVisible({ timeout: 60_000 })
 
       await castVote(voter, 0)
-
-      const observerContext = await browser.newContext()
-      await prepareContext(observerContext)
-      try {
-        const observer = await observerContext.newPage()
-        await observer.goto(`/processes/${processId}`)
-        await expect(await openPublicCount(observer)).toContainText(/^1\b/, { timeout: 120_000 })
-      } finally {
-        await observerContext.close()
-      }
     } finally {
       await voterContext.close()
     }

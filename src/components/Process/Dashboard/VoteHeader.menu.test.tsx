@@ -37,9 +37,6 @@ vi.mock('~components/Actions/ActionsContext', async () => {
 vi.mock('~components/ui/useIsMobile', () => ({ useIsMobile: () => false }))
 vi.mock('./use-clone-as-draft', () => ({ useCloneAsDraft: () => ({ cloneAsDraft: vi.fn(), isCloning: false }) }))
 vi.mock('~queries/process-end-date', () => ({ useProcessEarlyEndDate: () => ({ data: null }) }))
-vi.mock('../VotingReportPdf/VotingReportPdfButton', () => ({
-  useVotingReportPdfDownload: () => ({ report: {}, isPendingResults: false, isGenerating: false, download: vi.fn() }),
-}))
 
 const live = {
   id: '0xabc',

@@ -31,19 +31,16 @@ import { VerifyReceiptScreen } from './screens/VerifyReceiptScreen'
 import { VotedScreen } from './screens/VotedScreen'
 import type { VoterScreen, VoterScreenKind } from './voter-flow'
 
-// The column's width from `lg` per screen, as the boards set it; the rest are 560px.
-const COLUMN: Partial<Record<VoterScreenKind, VoterShellColumn>> = {
-  identify: 'narrow',
-  code: 'code',
-  question: 'rail',
-  summary: 'results',
-  sending: 'sending',
-  voted: 'rail',
-  verifyReceipt: 'narrow',
-  results: 'results',
-  roomSet: 'rail',
-  roomAll: 'rail',
-}
+// The screens whose content fills the column from `lg`; the rest keep the text at the lead measure. Either way the
+// column is the same, so its left edge does not move from screen to screen.
+const FULL: ReadonlySet<VoterScreenKind> = new Set<VoterScreenKind>([
+  'question',
+  'summary',
+  'voted',
+  'results',
+  'roomSet',
+  'roomAll',
+])
 
 /** The screens that keep the vote's head, the strip's progress and the agenda: the walk's and a together vote's. */
 const AGENDA_SCREENS: ReadonlySet<VoterScreenKind> = new Set<VoterScreenKind>([
@@ -54,9 +51,9 @@ const AGENDA_SCREENS: ReadonlySet<VoterScreenKind> = new Set<VoterScreenKind>([
   'voted',
 ])
 
-// The hidden results are a status screen (560px, board M9); the figures take the results column (640px, M10, M11).
+// The hidden results are a status screen (board M9): only the figures fill the column.
 const columnOf = (screen: VoterScreen): VoterShellColumn =>
-  screen.kind === 'results' && screen.state === 'hidden' ? 'status' : (COLUMN[screen.kind] ?? 'status')
+  FULL.has(screen.kind) && !(screen.kind === 'results' && screen.state === 'hidden') ? 'full' : 'lead'
 
 const Screen = ({ screen }: { screen: VoterScreen }) => {
   switch (screen.kind) {

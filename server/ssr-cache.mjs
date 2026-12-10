@@ -8,8 +8,8 @@ const TTL_PROCESSES = 1 * 60 * 1000 // 1 minute  — vote counts / status change
 const TTL_DEFAULT = 2 * 60 * 1000 // 2 minutes  — defensive fallback
 
 // Matches /<lang>/organization/<addr>  and  /<lang>/processes/<id>
-// Only two-letter lang codes are accepted to match the app's locale set.
-const CACHEABLE_PATTERN = /^\/[a-z]{2}\/(organization|processes)\/[^/]+$/
+// Accepts two-letter and hyphenated BCP-47 locale prefixes used by the app (e.g. en, pt-br).
+const CACHEABLE_PATTERN = /^\/[a-z]{2}(?:-[a-z]{2})?\/(organization|processes)\/[^/]+$/
 
 // ---------------------------------------------------------------------------
 // Internal helpers
@@ -64,11 +64,10 @@ export function getCacheKey(pathname, origin = '') {
 // LRU cache instance
 // Exported so tests can call ssrCache.clear() between runs.
 // ---------------------------------------------------------------------------
-export { LRUCache }
 export const ssrCache = new LRUCache({
   max: 500, // max number of cached pages
   maxSize: 50 * 1024 * 1024, // 50 MB hard cap
-  sizeCalculation: (entry) => new TextEncoder().encode(entry.body).length,
+  sizeCalculation: (entry) => Math.max(1, Buffer.byteLength(entry.body, 'utf8')),
   ttl: TTL_DEFAULT, // default TTL; per-entry TTL is set on cache.set()
   // Use Date.now() so vi.useFakeTimers() works in tests.
   // ttlResolution:0 disables the cachedNow debounce so each staleness check

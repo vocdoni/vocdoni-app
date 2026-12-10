@@ -62,7 +62,7 @@ describe('VoterShell', () => {
         progress={<div>Pregunta 1 de 4</div>}
         rail={<ol aria-label='steps' />}
         railLabel='Preguntes a votar'
-        column='rail'
+        column='full'
         credit={credit}
       >
         <p>content</p>
@@ -80,7 +80,7 @@ describe('VoterShell', () => {
 
   it('with a head and no rail, puts the head in the strip and over the column, and draws no rail', () => {
     render(
-      <VoterShell name='Ateneu' head={{ title: 'Assemblea General Ordinària 2026' }} column='results' credit={credit}>
+      <VoterShell name='Ateneu' head={{ title: 'Assemblea General Ordinària 2026' }} column='full' credit={credit}>
         <p>content</p>
       </VoterShell>
     )

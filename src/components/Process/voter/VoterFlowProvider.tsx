@@ -173,15 +173,15 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
 
   const questions = election?.questions ?? []
   const id = election?.id
-  const statusKey = `${sdkStatus}:${questions.map((question) => question.status).join(',')}`
+  const end = election ? resolveEndDate(election)?.getTime() : undefined
+  const statusKey = `${sdkStatus}:${questions.map((question) => question.status).join(',')}:${end}`
   // The room reads the clock only where it can end a question or the vote. A device clock that is not trusted never
   // ends them (gate F4): the room reads it held just short of the scheduled end, and the polled statuses close it,
   // as `facts.endedBySchedule` does for the whole vote (gate-3 F4).
-  const end = election ? resolveEndDate(election)?.getTime() : undefined
   const roomNow = hydrating || clockTrusted || end === undefined || now.getTime() < end ? now : new Date(end - 1)
   const running =
     status !== null && !ENDED_STATUSES.includes(status) && (end === undefined || end - roomNow.getTime() > ENDS_SOON_MS)
-  const { membership, votedElsewhere, votedIds, ineligibleIds } = useVoterCheck({
+  const { membership, votedElsewhere, votedIds, ineligibleIds, endedByCheck, openByCheck } = useVoterCheck({
     id,
     authToken,
     connected,
@@ -189,7 +189,16 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     statusKey,
     running,
   })
-  // A question is ineligible when the SDK says so on connect, or the check does (`canVote: false`).
+  // The check's data goes with a lost session, so the end it read is kept for this process and end until the check
+  // answers a question votable. A repaired end date is another end: it drops the latch, and the schedule decides.
+  const endKey = id ? `${id}:${end}` : null
+  const [endedKey, setEndedKey] = useState<string | null>(null)
+  useEffect(() => {
+    if (endedByCheck && endKey) setEndedKey(endKey)
+    else if (openByCheck) setEndedKey(null)
+  }, [endedByCheck, openByCheck, endKey])
+  const endedLatched = endedByCheck || (!!endKey && endedKey === endKey)
+  // A question is ineligible when the SDK says so on connect, or the check does (`canVote: false`, not `closed`).
   const ineligibleOf = (questionId: string) =>
     voteStatus[questionId] === 'ineligible' || ineligibleIds.includes(questionId)
 
@@ -216,7 +225,8 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
       voterQuestions.some((entry) => entry.questionId === questionId && entry.hasVoted),
     [voteStatus, voterQuestions]
   )
-  // The questions the voter was seen ineligible for this session: the check forgets them once the vote ends.
+  // The questions the voter was seen ineligible for this session. A check without `votableNow` forgets them once the
+  // vote ends; with `reason`, not_in_census and not_eligible outlive the end.
   const ineligibleNow = questions.filter((question) => ineligibleOf(question.id)).map((question) => question.id)
   const ineligibleKey = ineligibleNow.join(',')
   useEffect(() => {
@@ -261,7 +271,8 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
             }
             return base
           })()
-          // Once the vote ends the check stops saying so: a question seen ineligible, and not on chain, stays hidden.
+          // Once the vote ends a check without `votableNow` stops saying so: a question seen ineligible, not on chain,
+          // stays hidden.
           const sessionHidden = !running && state.ineligible.includes(question.id) && !isRoomCast({ cast })
           return {
             id: question.id,
@@ -312,7 +323,9 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     wholePause,
     byQuestion,
     // `hydrating ||`: the first client render repeats the server's HTML, which read the server's own clock.
-    endedBySchedule: (hydrating || clockTrusted) && (endPassed || (!!election && hasEndedBySchedule(election, now))),
+    // The check reads the server's clock, so an untrusted device clock does not hold the vote open.
+    endedBySchedule:
+      ((hydrating || clockTrusted) && (endPassed || (!!election && hasEndedBySchedule(election, now)))) || endedLatched,
     secretUntilTheEnd: !!election && isSecretUntilTheEnd(election),
     resultsShown: voterSeesResults(election?.questions),
     connected,
