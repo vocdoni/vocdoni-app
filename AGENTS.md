@@ -133,12 +133,13 @@ The full rules are in `DESIGN.md` and `docs/ui-guidelines.md`; `src/theme/style-
 ## Branching and CI
 
 - `main` is the default branch and the only trunk: branch off it and open PRs against it. Deploys are not tied to
-  branches: each push to `main` publishes `ghcr.io/vocdoni/vocdoni-app:<sha>`, app-dev.vocdoni.io follows `main`, and
-  vocdoni-infra pins a commit's image for app-stg and production.
-- Hotfixes for a deployed commit go to a branch cut from that commit (`h/<name>`), only when asked, and the fix also
-  lands on `main` in its own PR. Nothing runs the integration suite on an `h/` branch by itself: run it (a
-  `/integration` comment on a PR into the branch) before the commit is pinned. `d/<name>` branches are long-lived
-  client deployments: do not branch from or target them unless the task is about that deployment.
+  branches. Each push to `main` publishes `ghcr.io/vocdoni/vocdoni-app:<sha>` and asks vocdoni-infra to deploy it to
+  app-dev.vocdoni.io; vocdoni-infra then pins a commit's image for app-stg, and from there for production.
+- Hotfixes for a deployed commit, only when asked: the fix lands on `main` first, then goes with `git cherry-pick -x`
+  to an `h/<name>` branch cut from the deployed commit. vocdoni-infra pins a commit that is not on `main` only from a
+  hotfix branch, with every fix already on `main`. Nothing runs the integration suite there by itself: run it before
+  the commit is pinned (`integration/README.md`). `d/<name>` branches are long-lived client deployments: do not branch
+  from or target them unless the task is about that deployment.
 - CI (`.github/workflows/test.yml`) runs lint, tests and a build on PRs to `main`, `h/**` and `d/**` only. On any other
   base (a stacked PR), and on an `h/` branch whose commit has a `test.yml` without `h/**`, run `pnpm lint` and
   `pnpm test` yourself.

@@ -6,8 +6,7 @@ name: Image
 # Pushes to the default branch then ask vocdoni-infra to deploy that image to DEV (vocdoni-app-dev).
 on:
   push:
-    # develop and main: the default branch is moving from develop to main.
-    branches: [develop, main, 'h/**']
+    branches: [main, 'h/**']
     tags: ['v[0-9]+.[0-9]+.[0-9]+*', '[0-9]+.[0-9]+.[0-9]+*']
   pull_request:
   # Builds the image of any commit, such as the one a deploy branch runs before it switches to images.
