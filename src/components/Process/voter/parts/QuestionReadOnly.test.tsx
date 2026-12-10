@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react'
 import { renderWithFlow, testElection, testFacts, testFlow, testRoom } from '../test-flow'
-import type { RoomCast } from '../voter-flow'
+import { initialVoterState, type RoomCast } from '../voter-flow'
 import type { QuestionState } from '~utils/vote-state'
 import { QuestionReadOnly } from './QuestionReadOnly'
 
@@ -70,5 +70,28 @@ describe('QuestionReadOnly, its result', () => {
       testFlow({ election: tie, facts: testFacts({ room: testRoom([['closed', 'none'], 'open']) }) })
     )
     expect(document.querySelector('[data-leading]')).toBeNull()
+  })
+
+  it('shows the result in place of the options, and says the answer this session cast in words', () => {
+    renderWithFlow(
+      <QuestionReadOnly index={0} />,
+      testFlow({
+        election,
+        facts: testFacts({ room: testRoom([['open', 'recorded'], 'open']) }),
+        chain: ['recorded', 'missing'],
+        state: { ...initialVoterState, landed: { '0': '1' } },
+      })
+    )
+    expect(screen.getByRole('region', { name: 'voter.room.result_provisional' })).toBeInTheDocument()
+    expect(screen.queryByRole('group')).toBeNull()
+    expect(screen.queryByRole('radio')).toBeNull()
+    expect(screen.getByText('voter.room.you_voted')).toBeInTheDocument()
+  })
+
+  it('keeps the disabled options of a question with no result to show', () => {
+    renderRead(['toOpen', 'open'])
+    expect(screen.queryByRole('heading', { name: /voter\.room\.result/ })).toBeNull()
+    expect(within(screen.getByRole('group')).getAllByRole('radio')).toHaveLength(2)
+    for (const radio of screen.getAllByRole('radio')) expect(radio).toBeDisabled()
   })
 })

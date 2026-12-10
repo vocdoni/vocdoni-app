@@ -81,9 +81,10 @@ export const QuestionTag = ({ tag }: { tag: ReadOnlyTag }) => {
 }
 
 /**
- * A question the voter cannot answer now, read-only: its state tag, title, description and disabled options, the
- * receipt of a vote the chain holds, and while the vote runs its result when `questionResultShown`. Only a cast this
- * session landed ticks its answer (a ranking says it in words). `heading`: the screen's own h1, else an h2.
+ * A question the voter cannot answer now, read-only: its state tag, title, description, the receipt of a vote the
+ * chain holds, and either its disabled options or, while the vote runs, its result when `questionResultShown`: the
+ * result names every option. Only a cast this session landed ticks its answer (in words with no options to tick, and
+ * for a ranking). `heading`: the screen's own h1, else an h2.
  */
 export const QuestionReadOnly = ({
   index,
@@ -101,6 +102,7 @@ export const QuestionReadOnly = ({
   const question = election.questions[index]
   const { entry, tag, muted, type, chosen, ticked, answer } = useQuestionRecord(index, { skipped: false })
   const running = !isVoteOver(facts) && facts.room?.voteState !== 'closed'
+  const result = running && !!entry && questionResultShown(election, question, entry)
   const title = textOf(question.title as Parameters<typeof textOf>[0])
   const description = textOf(question.description as Parameters<typeof textOf>[0])
   const titleId = questionTitleId(String(index))
@@ -125,30 +127,32 @@ export const QuestionReadOnly = ({
           <Markdown>{description}</Markdown>
         </VoterDescription>
       ) : null}
-      <Box css={styles.container}>
-        <Box role='group' aria-labelledby={titleId} aria-disabled css={styles.stack}>
-          {question.choices.map((choice) => (
-            <QuestionChoice
-              key={choice.value}
-              choice={choice}
-              value={String(choice.value)}
-              controlType={multiple ? 'checkbox' : 'radio'}
-              selectionMode={multiple ? 'multiple' : 'single'}
-              presentation={presentation}
-              compact={!grid}
-              dataAttrs={{ 'data-layout': grid ? 'grid' : 'list' }}
-              selected={chosen.includes(String(choice.value))}
-              disabled
-              onSelect={() => undefined}
-            />
-          ))}
+      {!result && (
+        <Box css={styles.container}>
+          <Box role='group' aria-labelledby={titleId} aria-disabled css={styles.stack}>
+            {question.choices.map((choice) => (
+              <QuestionChoice
+                key={choice.value}
+                choice={choice}
+                value={String(choice.value)}
+                controlType={multiple ? 'checkbox' : 'radio'}
+                selectionMode={multiple ? 'multiple' : 'single'}
+                presentation={presentation}
+                compact={!grid}
+                dataAttrs={{ 'data-layout': grid ? 'grid' : 'list' }}
+                selected={chosen.includes(String(choice.value))}
+                disabled
+                onSelect={() => undefined}
+              />
+            ))}
+          </Box>
         </Box>
-      </Box>
-      {/* A ticked answer says itself; a ranking or a blank vote keeps the line. */}
-      <WillVoteHint answer={ticked ? '' : answer} sent />
+      )}
+      {/* A ticked answer says itself; a ranking, a blank vote or one with no options on screen keeps the line. */}
+      <WillVoteHint answer={ticked && !result ? '' : answer} sent />
       {state.votedElsewhere.includes(question.id) && <ScreenHelp>{t('voter.room.voted_elsewhere')}</ScreenHelp>}
       <QuestionVote index={index} />
-      {running && entry && questionResultShown(election, question, entry) && <QuestionResultCard index={index} />}
+      {result && <QuestionResultCard index={index} />}
     </>
   )
 }
