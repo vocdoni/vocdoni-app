@@ -1,95 +1,83 @@
 {
   "create-draft--publish-cost-1440-dark": {
-    "spacing 2px": 5,
-    "spacing 8px": 8
+    "spacing 8px": 3
   },
   "create-draft--publish-cost-1440-light": {
-    "spacing 2px": 5,
-    "spacing 8px": 8
+    "spacing 8px": 3
   },
   "create-draft--publish-cost-390-dark": {
-    "spacing 2px": 2,
-    "spacing 8px": 4
+    "spacing 8px": 1
   },
   "create-draft--publish-cost-390-light": {
-    "spacing 2px": 2,
-    "spacing 8px": 4
+    "spacing 8px": 1
   },
   "create-draft--publish-summary-1440-dark": {
-    "spacing 2px": 5,
-    "spacing 8px": 8
+    "spacing 8px": 3
   },
   "create-draft--publish-summary-1440-light": {
-    "spacing 2px": 5,
-    "spacing 8px": 8
+    "spacing 8px": 3
   },
   "create-draft--publish-summary-390-dark": {
-    "spacing 2px": 2,
-    "spacing 8px": 4
+    "spacing 8px": 1
   },
   "create-draft--publish-summary-390-light": {
-    "spacing 2px": 2,
-    "spacing 8px": 4
+    "spacing 8px": 1
   },
   "create-draft--publish-wallet-1440-dark": {
-    "spacing 2px": 5,
-    "spacing 8px": 8
+    "spacing 8px": 3
   },
   "create-draft--publish-wallet-1440-light": {
-    "spacing 2px": 5,
-    "spacing 8px": 8
+    "spacing 8px": 3
   },
   "create-draft--publish-wallet-390-dark": {
-    "spacing 2px": 2,
-    "spacing 8px": 4
+    "spacing 8px": 1
   },
   "create-draft--publish-wallet-390-light": {
-    "spacing 2px": 2,
-    "spacing 8px": 4
+    "spacing 8px": 1
   },
   "create-draft--voter-auth-dialog-1440-dark": {
     "grey color #ffffff": 5,
-    "spacing 8px": 7
+    "spacing 8px": 3
   },
   "create-draft--voter-auth-dialog-1440-light": {
     "grey color #ffffff": 5,
-    "spacing 8px": 7
+    "spacing 8px": 3
   },
   "create-draft-1440-dark": {
-    "spacing 8px": 7
+    "spacing 8px": 3
   },
   "create-draft-1440-light": {
-    "spacing 8px": 7
+    "spacing 8px": 3
   },
   "create-draft-390-dark": {
-    "spacing 8px": 3
+    "spacing 8px": 1
   },
   "create-draft-390-light": {
-    "spacing 8px": 3
+    "spacing 8px": 1
   },
   "create-empty--publish-errors-1440-dark": {
-    "spacing 8px": 4
+    "spacing 8px": 1
   },
   "create-empty--publish-errors-1440-light": {
-    "spacing 8px": 4
+    "spacing 8px": 1
   },
   "create-empty--publish-errors-390-dark": {
-    "spacing 8px": 4
+    "spacing 8px": 1
   },
   "create-empty--publish-errors-390-light": {
-    "spacing 8px": 4
+    "spacing 8px": 1
   },
   "create-empty-1440-dark": {
-    "spacing 8px": 4
+    "spacing 8px": 1
   },
   "create-empty-1440-light": {
-    "spacing 8px": 4
+    "spacing 8px": 1
   },
   "create-empty-390-dark": {
-    "spacing 8px": 2
+    "spacing 8px": 1
   },
   "create-empty-390-light": {
-    "spacing 8px": 2
+    "spacing 8px": 1
   },
   "dashboard--user-menu-1440-dark": {
     "spacing 2px": 1
@@ -98,32 +86,16 @@
     "spacing 2px": 1
   },
   "memberbase-members--add-member-1440-dark": {
-    "grey color #ffffff": 11,
     "radius 6px": 2
   },
   "memberbase-members--add-member-1440-light": {
-    "grey color #ffffff": 11,
     "radius 6px": 2
   },
   "memberbase-members--add-member-390-dark": {
-    "grey color #ffffff": 11,
     "radius 6px": 2
   },
   "memberbase-members--add-member-390-light": {
-    "grey color #ffffff": 11,
     "radius 6px": 2
-  },
-  "memberbase-members-1440-dark": {
-    "grey color #ffffff": 11
-  },
-  "memberbase-members-1440-light": {
-    "grey color #ffffff": 11
-  },
-  "memberbase-members-390-dark": {
-    "grey color #ffffff": 11
-  },
-  "memberbase-members-390-light": {
-    "grey color #ffffff": 11
   },
   "plans-loggedin-1440-dark": {
     "font-size 16px": 6
@@ -196,17 +168,5 @@
   },
   "settings-team-390-light": {
     "spacing 8px": 4
-  },
-  "signup-1440-dark": {
-    "grey color #ffffff": 2
-  },
-  "signup-1440-light": {
-    "grey color #ffffff": 2
-  },
-  "signup-390-dark": {
-    "grey color #ffffff": 2
-  },
-  "signup-390-light": {
-    "grey color #ffffff": 2
   }
 }
