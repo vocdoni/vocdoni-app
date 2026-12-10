@@ -188,6 +188,30 @@ describe('deriveVoterScreen: precedence, first match wins', () => {
     }
   })
 
+  it('once the vote is over, a connected voter waits for the check and the SDK state before closed or their codes', () => {
+    const some = roomOf([['closed', 'recorded', 1], 'closed'], 'closed')
+    expect(screen({ status: 'ENDED', room: some, voterStateReady: false })).toEqual({ kind: 'checking' })
+    expect(screen({ status: 'ENDED', room: some, membership: 'pending' })).toEqual({ kind: 'checking' })
+    expect(screen({ status: 'ENDED', room: some, membership: 'idle' })).toEqual({ kind: 'checking' })
+    expect(screen({ endedBySchedule: true, room: some, voterStateReady: false })).toEqual({ kind: 'checking' })
+    expect(screen({ status: 'ENDED', room: some })).toEqual({ kind: 'alreadyVoted' })
+    const none = roomOf(['closed', 'closed'], 'closed')
+    expect(screen({ status: 'ENDED', room: none, voterStateReady: false })).toEqual({ kind: 'checking' })
+    expect(screen({ status: 'ENDED', room: none })).toEqual({ kind: 'closed' })
+    expect(screen({ status: 'ENDED', room: some, voterStateReady: false }, { viewResults: true })).toEqual({
+      kind: 'results',
+      state: 'final',
+    })
+  })
+
+  it('once the vote is over, a check that failed or found no member shows closed, with no wait', () => {
+    const some = roomOf([['closed', 'recorded', 1], 'closed'], 'closed')
+    for (const membership of ['unavailable', 'sessionLost', 'notInProcess'] as const) {
+      expect(screen({ status: 'ENDED', room: some, membership })).toEqual({ kind: 'closed' })
+      expect(screen({ status: 'ENDED', room: some, membership, voterStateReady: false })).toEqual({ kind: 'closed' })
+    }
+  })
+
   it('once the vote is over, a connected voter with nothing cast, or a failed cast, stays on closed', () => {
     const none = roomOf(['closed', ['closed', 'unknown', 1]], 'closed')
     expect(screen({ status: 'ENDED', room: none })).toEqual({ kind: 'closed' })

@@ -597,8 +597,15 @@ export const deriveVoterScreen = (facts: VoterFacts, asked: VoterLocalState): Vo
   const over = isVoteOver(facts)
   if (over && !local.checkReceipt) {
     if (local.viewResults) return results
+    // A connected voter's casts are known once the check and the SDK's state are in: closed before them would flash.
+    if (facts.connected && (facts.membership === 'idle' || facts.membership === 'pending')) return { kind: 'checking' }
+    if (facts.connected && facts.membership === 'ok' && !facts.voterStateReady) return { kind: 'checking' }
     // A connected voter who cast keeps their codes. A failed cast stays closed: that screen says what it left on chain.
-    const cast = facts.connected && local.castError === null && !!facts.room?.questions.some(isRoomCast)
+    const cast =
+      facts.connected &&
+      facts.membership === 'ok' &&
+      local.castError === null &&
+      !!facts.room?.questions.some(isRoomCast)
     return cast ? { kind: 'alreadyVoted' } : { kind: 'closed' }
   }
   // A question-by-question vote between two questions mixes ended and paused ones (PROCESS_UNKNOWN): not unavailable.
