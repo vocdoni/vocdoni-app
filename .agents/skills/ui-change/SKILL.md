@@ -70,7 +70,7 @@ If the issue or a reviewer asks for something that breaks these, say so in the P
    - `pnpm lint` (types, including `strictTokens`) and `pnpm test` (style inventory, theme integrity, contrast).
    - Look at the screen in light and dark mode, with and without `PRIMARY_COLOR`, on a phone width and a desktop.
    - Keyboard: every control reachable, focus visible, dialogs return focus.
-   - For a change meant to look the same: `pnpm ui:snapshot -- --label before` on `develop`, `--label after` on the
+   - For a change meant to look the same: `pnpm ui:snapshot -- --label before` on `main`, `--label after` on the
      branch, `pnpm ui:diff -- before after` (see `scripts/ui-snapshot/README.md`).
    - For a change meant to look different: before and after screenshots in the PR, both modes. CI also runs the stress
      theme and axe jobs on PRs that touch what renders.

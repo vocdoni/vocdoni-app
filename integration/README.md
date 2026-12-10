@@ -143,7 +143,7 @@ Each key is optional:
   SHAs and the run link. A failed run's comment includes the failing step's output.
   A push run on a PR with a sticky comment posts a new comment each time, with
   the same details.
-- The comment trigger runs the workflow file from `develop` (the default branch),
+- The comment trigger runs the workflow file from `main` (the default branch),
   so changes to the workflow only take effect once merged.
 
 ### One-shot or sticky
@@ -158,15 +158,15 @@ Each key is optional:
 - `/integration reset` clears the sticky state, and takes no other token.
 - Only sticky comments from users with write access count, checked the same way as
   comment runs. Other comments are ignored for this purpose.
-- A sticky comment also runs the end-to-end job on pull requests into `develop`,
-  which otherwise skip it, so every push to that PR runs the suite.
+- A sticky comment also runs the end-to-end job on a pull request, which otherwise
+  skips it, so every push to that PR runs the suite.
 - A push to an upstream PR does not trigger a run: comment the same line again, or
   re-run the workflow from the Actions tab.
 - The `pull_request` run takes the workflow and the sticky scripts from the PR's
   merge commit, so a push re-runs the suite once the PR's branch or its base has
   this behaviour. The push report comes from the base branch's
-  `integration-report.sh`. Open PRs into `develop` pick up a change here on their
-  next push, unless they conflict with `develop`.
+  `integration-report.sh`. Open PRs into `main` pick up a change here on their
+  next push, unless they conflict with `main`.
 
 ### Actions tab
 
@@ -232,11 +232,12 @@ goes red with no change in this repo can be reproduced locally. Locally, the
 `VOCDONI_SEQUENCER_IMAGE` and `SAAS_BACKEND_IMAGE` environment variables override the
 `:main` images (see [Pinning upstream commits](#pinning-upstream-commits)).
 
-PRs into `stage` or `main` also run against `saas-backend:main`, the only tag
-saas-backend publishes besides `latest`. A `develop` → `stage` release PR carries
-`develop`'s code and needs no pin. Hotfix PRs into `stage` or `main` and `stage` →
-`main` release PRs carry older code that can break on backend changes it never
-saw: their `integration-stack.sh` fails on `GET /plans`, which `:main` dropped with
-pay-per-process. On those, pin the backend branch the base deploys against:
-`/integration saas-backend=stage` for a hotfix into `stage`, `saas-backend=lts`
-for a PR into `main`.
+PRs into `main` run against `saas-backend:main`, the only tag saas-backend publishes
+besides `latest`. Nothing runs the suite on a `hotfix/` branch by itself: run it before
+the commit is pinned, with a comment on a PR into the branch or with Run workflow on
+the branch. A hotfix branch cut from an older deployed commit carries code that can
+break on backend changes it never saw: its `integration-stack.sh` fails on
+`GET /plans`, which `:main` dropped with pay-per-process. So pin the saas-backend
+commit the target environment runs (its `sha` in vocdoni-infra's
+`releases/<env>.yaml`), `/integration saas-backend=<sha>`, and comment again after
+a later push: a SHA pin is a one-shot run.
