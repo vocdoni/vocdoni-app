@@ -142,8 +142,8 @@ The full rules are in `DESIGN.md` and `docs/ui-guidelines.md`; `src/theme/style-
   from or target them unless the task is about that deployment.
 - CI (`.github/workflows/test.yml`) runs lint, tests and a build on PRs to `main`, `hotfix/**` and `d/**` only. On any
   other base (a stacked PR), and on a `hotfix/` branch whose commit has a `test.yml` without `hotfix/**`, run
-  `pnpm lint` and `pnpm test` yourself. If that commit has no `image.yml` either, build its image with Run workflow on
-  the Image workflow from `main`.
+  `pnpm lint` and `pnpm test` yourself. If its `image.yml` lacks `hotfix/**` too, or is missing, build the image with
+  Run workflow on the Image workflow from `main`.
 - The integration workflow runs on merges into `main`, on PRs with a sticky `/integration` comment, and on demand. When
   a PR depends on an unmerged `saas-backend`, `vocdoni-sequencer` or `vocdoni-integrator-sdk` change, post a PR comment
   holding only `/integration <key>=<PR>` (keys: `saas-backend`, `vocdoni-sequencer`, `integrator-sdk`; no signature)

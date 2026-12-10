@@ -218,7 +218,7 @@ builds. A branch runs the workflows of its own commit, so a `hotfix/` branch cut
 from a commit without these triggers gets no such run and no image: build the
 image with the Image workflow's Run workflow, from `main`, giving the commit.
 
-A hotfix for a deployed commit lands on `main` first, then goes with `git cherry-pick -x` to a branch cut from the deployed commit (e.g. `hotfix/sdk-0.5.1`), whose pushes publish an image. vocdoni-infra pins a commit that is not on `main` only from a hotfix branch whose fixes are all on `main`.
+A hotfix for a deployed commit lands on `main` first, then goes with `git cherry-pick -x` to a branch cut from the deployed commit (e.g. `hotfix/sdk-0.5.1`). vocdoni-infra pins a commit that is not on `main` only from a hotfix branch whose fixes are all on `main`.
 
 ## Contributing
 
