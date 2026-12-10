@@ -23,6 +23,7 @@ import { CloseButton } from '~components/ui/CloseButton'
 import { DialogHeader } from '~components/ui/DialogHeader'
 import { type Fact, FactList } from '~components/ui/FactList'
 import { Footnote } from '~components/ui/Footnote'
+import { PreviewPane } from '~components/ui/PreviewPane'
 import { SectionHeader } from '~components/ui/SectionHeader'
 import { StatusBadge } from '~components/ui/StatusBadge'
 import { useAppEnv } from '~src/app-env'
@@ -330,15 +331,7 @@ const VoterLayoutForm = ({ initial, onClose }: { initial: VoterLayoutChoices; on
             />
           </Stack>
           {/* The voter's side on its own surface, as in the sign-in dialog. */}
-          <Box
-            px='6'
-            pt={{ base: '3', md: '5' }}
-            pb={{ base: '4', md: '6' }}
-            bg='surface.inset'
-            borderColor='border'
-            borderStartWidth={{ md: 'hairline' }}
-            borderTopWidth={{ base: 'hairline', md: '[0]' }}
-          >
+          <PreviewPane>
             {/* On phones the preview would sit a screen below the choices, so it folds away behind a toggle there. */}
             <Button
               variant='disclosure'
@@ -363,7 +356,7 @@ const VoterLayoutForm = ({ initial, onClose }: { initial: VoterLayoutChoices; on
             >
               <VoterLayoutPreview choices={choices} />
             </Box>
-          </Box>
+          </PreviewPane>
         </Grid>
       </Dialog.Body>
       <Dialog.Footer px='6' py='3' borderTopWidth='hairline'>

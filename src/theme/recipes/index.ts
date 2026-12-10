@@ -39,6 +39,7 @@ import { OrganizationDescription, OrganizationImage, OrganizationName } from './
 import { Pagination, PaginationButton } from './pagination'
 import { PinInput } from './pinInput'
 import { Popover } from './popover'
+import { PreviewPane } from './previewPane'
 import { Progress } from './progress'
 import { PublishReview } from './publishReview'
 import { QuestionDock } from './questionDock'
@@ -85,6 +86,7 @@ export const recipes: Record<string, RecipeDefinition> = {
   chromeBar: ChromeBar,
   dashedRule: DashedRule,
   footnote: Footnote,
+  previewPane: PreviewPane,
   timelineMark: TimelineMark,
   timelineThread: TimelineThread,
 }
