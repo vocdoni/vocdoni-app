@@ -62,8 +62,11 @@ const setup = (process: unknown = stored, dialogOpen = true) => {
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   )
   const hook = renderHook(
-    () => ({ end: useProcessEndDateChange('p1', dialogOpen), running: useIsStatusJobRunning('p1') }),
-    { wrapper }
+    ({ processId }: { processId: string }) => ({
+      end: useProcessEndDateChange(processId, dialogOpen),
+      running: useIsStatusJobRunning(processId),
+    }),
+    { wrapper, initialProps: { processId: 'p1' } }
   )
   return { queryClient, ...hook }
 }
@@ -387,6 +390,63 @@ describe('useProcessEndDateChange', () => {
       expect.objectContaining({ title: 'The vote has already ended, so its end cannot change.', type: 'error' })
     )
     expect(result.current.end.lastFailure).toBeUndefined()
+  })
+
+  it('drops a failure when the hook moves to another vote, so its retry never sends the end to that vote', async () => {
+    bearedFetch.mockRejectedValueOnce(refusal(RAW, 503, 50303))
+    const { result, rerender } = setup()
+    await act(() => result.current.end.change(END))
+    expect(result.current.end.lastFailure?.retryable).toBe(true)
+
+    rerender({ processId: 'p2' })
+
+    expect(result.current.end.lastFailure).toBeUndefined()
+    expect(await act(() => result.current.end.retry())).toBeUndefined()
+    expect(bearedFetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('clears a refusal once the next change starts, so its alert does not outlast the attempt', async () => {
+    bearedFetch.mockRejectedValueOnce(refusal('the vote is too close to its end to be extended safely'))
+    const { result } = setup()
+    await act(() => result.current.end.change(END))
+    expect(result.current.end.lastFailure?.kind).toBe('closing')
+    bearedFetch.mockReturnValueOnce(new Promise(() => undefined))
+
+    act(() => {
+      void result.current.end.change(END)
+    })
+
+    await waitFor(() => expect(bearedFetch).toHaveBeenCalledTimes(2))
+    expect(result.current.end.lastFailure).toBeUndefined()
+  })
+
+  it('keeps a retryable failure while its retry runs, since the retry needs its date', async () => {
+    bearedFetch.mockRejectedValueOnce(refusal(RAW, 503, 50303))
+    const { result } = setup()
+    await act(() => result.current.end.change(END))
+    const failure = result.current.end.lastFailure
+    bearedFetch.mockReturnValueOnce(new Promise(() => undefined))
+
+    act(() => {
+      void result.current.end.retry()
+    })
+
+    await waitFor(() => expect(bearedFetch).toHaveBeenCalledTimes(2))
+    expect(result.current.end.lastFailure).toEqual(failure)
+  })
+
+  it('reports a first-attempt timeout as information, not as an error toast', async () => {
+    client.jobs.waitFor.mockRejectedValueOnce(new Error('Timed out waiting for job job-1 after 420000ms'))
+    const { result } = setup(stored, false)
+
+    await act(() => result.current.end.change(END))
+
+    expect(toast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: 'This is taking longer than expected. The state will update on its own.',
+        type: 'info',
+      })
+    )
   })
 
   it('keeps the failure until it is reset', async () => {

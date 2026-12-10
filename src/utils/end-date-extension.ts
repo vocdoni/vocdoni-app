@@ -22,8 +22,8 @@ export const openQuestionCount = (process: VotingProcessResponse): number =>
 
 /**
  * The earliest and latest end an extension may set, or undefined when it cannot be extended at all (a draft, missing
- * dates, or no question left open). The minimum is measured from the stored end cut to whole seconds, as the backend
- * compares it.
+ * dates, or no question left open). The minimum is cut to whole seconds, as the backend compares it, then rounded up to a
+ * whole minute, the step the form shows and takes.
  */
 export const extensionBounds = (process: VotingProcessResponse): { min: Date; max: Date } | undefined => {
   const end = parseDate(process.endDate)
@@ -31,7 +31,7 @@ export const extensionBounds = (process: VotingProcessResponse): { min: Date; ma
   if (!process.published || !end || !start || !openQuestionCount(process)) return undefined
   const storedEnd = Math.floor(end.getTime() / 1000) * 1000
   return {
-    min: new Date(storedEnd + MIN_LEAD_MS),
+    min: new Date(Math.ceil((storedEnd + MIN_LEAD_MS) / 60_000) * 60_000),
     max: new Date(start.getTime() + MaxProcessDurationDays * DAY_MS),
   }
 }

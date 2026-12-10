@@ -149,7 +149,7 @@ const ExtendEndDateForm = ({
         </Text>
 
         {failure && (
-          <Alert.Root status='error'>
+          <Alert.Root status={failure.kind === 'timeout' ? 'info' : 'error'} role='alert'>
             <Alert.Indicator />
             <Alert.Content>
               <Alert.Description>{messageFor(failure.kind)}</Alert.Description>

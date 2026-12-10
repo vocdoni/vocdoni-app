@@ -303,7 +303,7 @@ const VoteActions = ({ moreRef, ...part }: HeaderPartProps & { moreRef: RefObjec
 const VoteMenu = ({ election, state, moreRef }: HeaderPartProps & { moreRef: RefObject<HTMLButtonElement | null> }) => {
   const { t } = useTranslation()
   const { text } = useVoteText()
-  const { canManage, canExtend, isAdmin } = useActions()
+  const { canManage, canExtend, isAdmin, disabled } = useActions()
   const { cloneAsDraft, isCloning } = useCloneAsDraft()
   const publicLanguage = usePublicLanguage()
   const [cancelling, setCancelling] = useState(false)
@@ -359,6 +359,8 @@ const VoteMenu = ({ election, state, moreRef }: HeaderPartProps & { moreRef: Ref
             value: 'extend-end',
             label: t('votes.page.extend_end', { defaultValue: 'Extend the end date' }),
             icon: CalendarIcon,
+            // A status change of the vote is running: the end must not move under it.
+            disabled,
             onSelect: () => setExtending(true),
           },
         ]
@@ -493,7 +495,8 @@ export const VoteHeader = () => {
         }}
       >
         <VoteActions {...part} moreRef={moreRef} />
-        <VoteMenu {...part} moreRef={moreRef} />
+        {/* Keyed by vote: a failed change and its dialog must not carry over to another vote. */}
+        <VoteMenu key={election.id} {...part} moreRef={moreRef} />
       </Flex>
     </Grid>
   )
