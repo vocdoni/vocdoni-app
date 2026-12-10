@@ -132,18 +132,19 @@ The full rules are in `DESIGN.md` and `docs/ui-guidelines.md`; `src/theme/style-
 
 ## Branching and CI
 
-- `develop` is the default and integration branch: branch off it and open PRs against it. It deploys to
-  app-dev.vocdoni.io. `stage` (app-stg) and `main` (production) only receive release PRs, `develop` → `stage` → `main`.
-- Hotfixes for a deployed version branch from `stage` or `main` (`h/<name>`) and PR back to it, only when asked.
-  `d/<name>` branches are long-lived client deployments: do not branch from or target them unless the task is about
-  that deployment.
-- CI (`.github/workflows/test.yml`) runs lint, tests and a build on PRs to `develop`, `stage` and `d/**` only. On any
-  other base (a stacked PR, `main`, an `h/` branch) run `pnpm lint` and `pnpm test` yourself.
-- The integration workflow runs on merges into `develop`, on PRs to `stage` or `main`, and on demand. When a PR depends
-  on an unmerged `saas-backend`, `vocdoni-sequencer` or `vocdoni-integrator-sdk` change, post a PR comment holding only
-  `/integration <key>=<PR>` (keys: `saas-backend`, `vocdoni-sequencer`, `integrator-sdk`; no signature) and do not merge
-  until the upstream change is deployed or published: the `integration-pinning` skill has the syntax and the merge
-  rules. The README's "Branching and deploys" has the deploy links.
+- `main` is the only long-lived branch and the default: branch off it and open PRs against it. Deploys are not tied to
+  branches: each push to `main` publishes `ghcr.io/vocdoni/vocdoni-app:<sha>`, app-dev.vocdoni.io follows `main`, and
+  vocdoni-infra pins a commit's image for app-stg and production.
+- Hotfixes for a deployed commit branch from that commit (`h/<name>`), only when asked, and the fix also lands on `main`
+  in its own PR. `d/<name>` branches are long-lived client deployments: do not branch from or target them unless the
+  task is about that deployment.
+- CI (`.github/workflows/test.yml`) runs lint, tests and a build on PRs to `main` and `d/**` only. On any other base (a
+  stacked PR, an `h/` branch) run `pnpm lint` and `pnpm test` yourself.
+- The integration workflow runs on merges into `main`, on PRs with a sticky `/integration` comment, and on demand. When
+  a PR depends on an unmerged `saas-backend`, `vocdoni-sequencer` or `vocdoni-integrator-sdk` change, post a PR comment
+  holding only `/integration <key>=<PR>` (keys: `saas-backend`, `vocdoni-sequencer`, `integrator-sdk`; no signature)
+  and do not merge until the upstream change is deployed or published: the `integration-pinning` skill has the syntax
+  and the merge rules. The README's "Branching and deploys" has the deploy links.
 
 ## Commits and pull requests
 

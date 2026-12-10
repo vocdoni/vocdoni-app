@@ -167,9 +167,9 @@ For Vike SSR pages, the same shared providers are reused, but the page entry com
 - White-label customization support
 
 ## Deployment Architecture
-- `develop` branch → app-dev.vocdoni.io (dev environment)
-- `stage` branch → deprecated staging environment
-- `main` branch → app.vocdoni.io (production environment)
+- `main` is the only long-lived branch; deploys pin a commit's image through vocdoni-infra, not a branch
+- app-dev.vocdoni.io (dev environment) follows the head of `main`
+- app.vocdoni.io (production environment) runs the commit pinned for it
 
 When generating code suggestions, prioritize patterns and conventions already established in the codebase. Always consider the multi-tenant nature of the application and the Web3/blockchain integration requirements.
 

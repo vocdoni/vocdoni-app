@@ -28,23 +28,22 @@ When a PR depends on an unmerged `saas-backend`, `vocdoni-sequencer` or `vocdoni
 - A comment without a SHA is **sticky**, a bare `/integration` included: every later push re-runs the suite, against the
   refs at their current heads, or against the `:main` images and npm packages for a bare `/integration`. A later sticky
   comment replaces the earlier one. Any SHA makes it a one-shot run that leaves the sticky state alone.
-  `/integration reset` clears it, so pushes to a PR into `develop` stop running the suite.
-- Only users with write access can trigger it. The comment trigger runs the workflow from `develop` and replies with a
-  PR comment; a failed run's reply includes the failing step's output. Re-runs on push show up as the
-  Integration check and post a new PR comment each time.
+  `/integration reset` clears it, so pushes to the PR stop running the suite.
+- Only users with write access can trigger it. The comment trigger runs the workflow from `main` (the default branch)
+  and replies with a PR comment; a failed run's reply includes the failing step's output. Re-runs on push show up as
+  the Integration check and post a new PR comment each time.
 
 ## When it runs
 
-The workflow runs on merges into `develop`, on PRs to `stage` or `main`, on any PR with a sticky `/integration`
-comment, and on a `/integration` comment. A sticky comment also runs the e2e job on PRs into `develop`, which otherwise
-skip it. Pushes to the upstream PR re-run nothing here: push to this PR or comment again.
+The workflow runs on merges into `main`, on any PR with a sticky `/integration` comment, and on a `/integration`
+comment. Other PRs skip the e2e job. Pushes to the upstream PR re-run nothing here: push to this PR or comment again.
 
 ## Merging a pinned PR
 
 A green pinned run is not a green light:
 
 - `saas-backend` or `vocdoni-sequencer`: merge only after the upstream change is merged **and deployed** to the environment
-  the base branch uses (`develop` → api-dev and vochain dev).
+  the base branch uses (`main` → api-dev and vochain dev).
 - `integrator-sdk`: merge only after it is published to npm and bumped here; the pinned run commits nothing.
 - The pin only reaches the e2e job. Lint, type checks and unit tests (`test.yml`) still use the lockfile packages, so a
   PR that needs unpublished SDK API stays red there until the bump.

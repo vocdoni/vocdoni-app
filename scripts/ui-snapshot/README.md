@@ -10,7 +10,7 @@ browser blocks every request to a host other than localhost.
 ## Commands
 
 ```bash
-# 1. Baseline, e.g. on develop
+# 1. Baseline, e.g. on main
 pnpm ui:snapshot -- --label before
 
 # 2. Your change, same machine

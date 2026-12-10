@@ -7,7 +7,7 @@
 </p>
 
 <p align="center" width="100%">
-    <a href="https://github.com/vocdoni/vocdoni-app/commits/develop/"><img src="https://img.shields.io/github/commit-activity/m/vocdoni/vocdoni-app" /></a>
+    <a href="https://github.com/vocdoni/vocdoni-app/commits/main/"><img src="https://img.shields.io/github/commit-activity/m/vocdoni/vocdoni-app" /></a>
     <a href="https://github.com/vocdoni/vocdoni-app/issues"><img src="https://img.shields.io/github/issues/vocdoni/vocdoni-app" /></a>
     <a href="https://chat.vocdoni.io"><img src="https://img.shields.io/badge/discord-join%20chat-blue.svg" /></a>
     <a href="https://twitter.com/vocdoni"><img src="https://img.shields.io/twitter/follow/vocdoni.svg?style=social&label=Follow" /></a>
@@ -204,28 +204,19 @@ files. The best way to work with translations is:
 
 ### Branching and deploys
 
-Three branches are linked to deploys:
+`main` is the only long-lived branch ([![GitHub Actions Workflow Status][build badge main]][github commits]): feature branches PR into it. Deploys are not tied to branches. Each push to `main` publishes `ghcr.io/vocdoni/vocdoni-app:<sha>`, and vocdoni-infra pins a commit for staging and production:
 
-- [![GitHub Actions Workflow Status][build badge develop]][app-dev.vocdoni.io] linked to SaaS api-dev and vochain dev.
-- [![GitHub Actions Workflow Status][build badge stage]][app-stg.vocdoni.io] linked to SaaS api-stg and vochain LTS.
-- [![GitHub Actions Workflow Status][build badge main]][app.vocdoni.io] linked to SaaS api-lts and vochain LTS.
+- [app-dev.vocdoni.io] runs the head of `main`, linked to SaaS api-dev and vochain dev.
+- [app-stg.vocdoni.io] runs the commit pinned for staging, linked to SaaS api-stg and vochain LTS.
+- [app.vocdoni.io] runs the commit pinned for production, linked to SaaS api-lts and vochain LTS.
 
 Only `app.vocdoni.io` allows search engines to crawl: every other hostname serves a `robots.txt` with `Disallow: /`, decided per request in `server/robots.mjs`.
 
-Pushes and pull requests to `develop` and `stage` are validated by the GitHub
+Pushes and pull requests to `main` and `d/**` are validated by the GitHub
 Actions test workflow, which runs lint, test, and env-specific production
 builds.
 
-The common flow to follow when deploying to `main` is passing through all the
-other stages:
-
-    branch from develop => merge to develop => merge to stage => merge to main
-
-The only exception should be when fixing specific versions to a deployment, in
-such case, a hotfix should be created from the desired branch to be updated:
-
-    branch from stage (i.e. h/sdk-0.4.1) => PR to stage
-    branch from main (i.e. h/sdk-0.5.0) => PR to main
+A hotfix for a deployed commit branches from that commit (e.g. `h/sdk-0.5.1`), gets its image on push, and is pinned by vocdoni-infra; the fix also goes to `main` in its own PR.
 
 ## Contributing
 
@@ -256,8 +247,6 @@ Copyright © 2025 Vocdoni.
 [discord badge]: https://img.shields.io/badge/discord-join%20chat-blue.svg
 [github issues badge]: https://img.shields.io/github/issues/vocdoni/vocdoni-app
 [twitter badge]: https://img.shields.io/twitter/follow/vocdoni?style=social&label=Follow
-[build badge develop]: https://img.shields.io/github/actions/workflow/status/vocdoni/vocdoni-app/test.yml?branch=develop&label=develop
-[build badge stage]: https://img.shields.io/github/actions/workflow/status/vocdoni/vocdoni-app/test.yml?branch=stage&label=stage
 [build badge main]: https://img.shields.io/github/actions/workflow/status/vocdoni/vocdoni-app/test.yml?branch=main&label=main
 
 [discord invite]: https://chat.vocdoni.io
