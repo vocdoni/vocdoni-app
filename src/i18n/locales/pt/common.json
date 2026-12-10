@@ -2503,6 +2503,7 @@
       "pending": "Demora cerca de um minuto por pergunta.",
       "range": "Entre {{min}} e {{max}}",
       "retry": "Tentar novamente",
+      "running": "A prolongar a data de fim. Pode demorar alguns minutos.",
       "submit": "Guardar a nova data de fim",
       "subtitle": "As perguntas abertas mantêm-se abertas até ao novo fim. O novo fim só pode ser posterior ao atual.",
       "title": "Prolongar a data de fim"

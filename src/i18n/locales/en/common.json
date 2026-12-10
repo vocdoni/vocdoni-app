@@ -2416,6 +2416,7 @@
       "pending": "This takes about a minute per question.",
       "range": "Between {{min}} and {{max}}",
       "retry": "Try again",
+      "running": "Extending the end date. This can take a few minutes.",
       "submit": "Save the new end date",
       "subtitle": "Open questions stay open until the new end. The new end can only be later than the current one.",
       "title": "Extend the end date"

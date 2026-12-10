@@ -2503,6 +2503,7 @@
       "pending": "Cela prend environ une minute par question.",
       "range": "Entre {{min}} et {{max}}",
       "retry": "Réessayer",
+      "running": "Prolongation de la date de fin en cours. Cela peut prendre quelques minutes.",
       "submit": "Enregistrer la nouvelle date de fin",
       "subtitle": "Les questions ouvertes restent ouvertes jusqu'à la nouvelle fin. La nouvelle fin ne peut être que postérieure à l'actuelle.",
       "title": "Prolonger la date de fin"

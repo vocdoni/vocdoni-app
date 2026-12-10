@@ -2503,6 +2503,7 @@
       "pending": "Ci vuole circa un minuto per domanda.",
       "range": "Tra {{min}} e {{max}}",
       "retry": "Riprova",
+      "running": "Proroga della data di fine in corso. Può richiedere alcuni minuti.",
       "submit": "Salva la nuova data di fine",
       "subtitle": "Le domande aperte restano aperte fino alla nuova fine. La nuova fine può essere solo successiva a quella attuale.",
       "title": "Prolunga la data di fine"

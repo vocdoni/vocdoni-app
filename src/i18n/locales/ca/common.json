@@ -2503,6 +2503,7 @@
       "pending": "Triga aproximadament un minut per pregunta.",
       "range": "Entre {{min}} i {{max}}",
       "retry": "Torna-ho a provar",
+      "running": "S'està ampliant la data de finalització. Pot trigar uns minuts.",
       "submit": "Desa la nova data de finalització",
       "subtitle": "Les preguntes obertes continuen obertes fins al nou final. El nou final només pot ser més tard que l'actual.",
       "title": "Amplia la data de finalització"

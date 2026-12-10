@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { notifyManager, QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { JobFailedError } from '@vocdoni/api-client'
 import type { VotingProcessQuestion, VotingProcessResponse } from '@vocdoni/api-types'
@@ -7,6 +7,9 @@ import { ApiError } from '~components/Auth/api'
 import { QueryKeys } from './keys'
 import { endDateErrorKind, endDateErrorRetryable, useProcessEndDateChange } from './process-end-date-change'
 import { useIsStatusJobRunning } from './status-job'
+
+// Cache writes reach the observers on a timer, which `act` does not wait for: notify at once, so each read sees its change.
+notifyManager.setScheduler((callback) => callback())
 
 const client = {
   elections: { get: vi.fn() },
@@ -45,6 +48,20 @@ const refusal = (message: string, status = 400, code = 40037) =>
   new ApiError({ error: message, code }, { status } as Response)
 
 /** A failed job; `allFailed` marks every question as failed, as the backend does for a job that changed nothing. */
+/** A partial job: question `failedId` failed and the first question completed. */
+const partialJob = (failedId: string) =>
+  new JobFailedError({
+    jobId: 'job-1',
+    status: 'failed',
+    type: 'set_process_end_date',
+    result: {
+      questions: [
+        { questionId: 'q1', status: 'completed' },
+        { questionId: failedId, status: 'failed', error: RAW },
+      ],
+    },
+  } as never)
+
 const jobFailed = (errors: string[], allFailed = false) =>
   new JobFailedError({
     jobId: 'job-1',
@@ -63,13 +80,13 @@ const setup = (process: unknown = stored, dialogOpen = true) => {
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   )
   const hook = renderHook(
-    ({ processId }: { processId: string }) => ({
+    ({ processId, dialogOpen }: { processId: string; dialogOpen: boolean }) => ({
       end: useProcessEndDateChange(processId, dialogOpen),
       running: useIsStatusJobRunning(processId),
     }),
-    { wrapper, initialProps: { processId: 'p1' } }
+    { wrapper, initialProps: { processId: 'p1', dialogOpen } }
   )
-  return { queryClient, ...hook }
+  return { queryClient, wrapper, ...hook }
 }
 
 beforeEach(() => {
@@ -416,7 +433,7 @@ describe('useProcessEndDateChange', () => {
     await act(() => result.current.end.change(END))
     expect(result.current.end.lastFailure?.retryable).toBe(true)
 
-    rerender({ processId: 'p2' })
+    rerender({ processId: 'p2', dialogOpen: true })
 
     expect(result.current.end.lastFailure).toBeUndefined()
     expect(await act(() => result.current.end.retry())).toBeUndefined()
@@ -463,6 +480,90 @@ describe('useProcessEndDateChange', () => {
       expect.objectContaining({
         title: 'This is taking longer than expected. The state will update on its own.',
         type: 'info',
+      })
+    )
+  })
+
+  it('keeps a retryable failure across leaving the vote, and resends the same end when the organiser comes back', async () => {
+    let fail: (error: unknown) => void = () => undefined
+    client.jobs.waitFor.mockReturnValueOnce(new Promise((_, reject) => (fail = reject)))
+    const { wrapper, result, unmount } = setup()
+    const sent = result.current.end.change(END)
+    await waitFor(() => expect(client.jobs.waitFor).toHaveBeenCalled())
+    unmount()
+    fail(jobFailed(['could not read the election of question q1; nothing was changed: timeout'], true))
+    await sent
+
+    const back = renderHook(() => useProcessEndDateChange('p1', false), { wrapper })
+    expect(back.result.current.lastFailure).toMatchObject({ endDate: SENT, kind: 'failed', retryable: true })
+    await act(() => back.result.current.retry())
+    expect(bearedFetch).toHaveBeenLastCalledWith(JOB.url, JOB.init)
+
+    const other = renderHook(() => useProcessEndDateChange('p2', false), { wrapper })
+    expect(other.result.current.lastFailure).toBeUndefined()
+  })
+
+  it('says once, as information, that a change still runs when its dialog closes', async () => {
+    let finish: (value: unknown) => void = () => undefined
+    client.jobs.waitFor.mockReturnValueOnce(new Promise((resolve) => (finish = resolve)))
+    const { result, rerender } = setup(stored, true)
+    let sent: Promise<unknown> = Promise.resolve()
+    act(() => {
+      sent = result.current.end.change(END)
+    })
+    await waitFor(() => expect(client.jobs.waitFor).toHaveBeenCalled())
+
+    rerender({ processId: 'p1', dialogOpen: false })
+    rerender({ processId: 'p1', dialogOpen: true })
+    rerender({ processId: 'p1', dialogOpen: false })
+    await act(async () => {
+      finish({ status: 'completed' })
+      await sent
+    })
+
+    expect(toast).toHaveBeenCalledTimes(1)
+    expect(toast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: 'Extending the end date. This can take a few minutes.',
+        description: 'For “Team lunch”',
+        type: 'info',
+      })
+    )
+  })
+
+  it('says nothing about a running change when the dialog closes after the change finished', async () => {
+    const { result, rerender } = setup(stored, true)
+    await act(() => result.current.end.change(END))
+
+    rerender({ processId: 'p1', dialogOpen: false })
+
+    expect(toast).not.toHaveBeenCalled()
+  })
+
+  it('falls back to the generic failure, without a vote line, when the vote can no longer be read', async () => {
+    client.jobs.waitFor.mockRejectedValueOnce(partialJob('q2'))
+    client.elections.get.mockRejectedValueOnce(new Error('network down'))
+    const { result } = setup(null, false)
+
+    await act(() => result.current.end.change(END))
+
+    expect(toast).toHaveBeenCalledTimes(1)
+    const [shown] = toast.mock.calls[0]
+    expect(shown).toMatchObject({ title: 'The end date could not be changed. Try again.', type: 'error' })
+    expect(shown.description).toBeUndefined()
+  })
+
+  it('falls back to the generic failure when no failed question can be numbered, keeping the vote line', async () => {
+    client.jobs.waitFor.mockRejectedValueOnce(partialJob('q9'))
+    const { result } = setup(stored, false)
+
+    await act(() => result.current.end.change(END))
+
+    expect(toast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: 'The end date could not be changed. Try again.',
+        description: 'For “Team lunch”',
+        type: 'error',
       })
     )
   })

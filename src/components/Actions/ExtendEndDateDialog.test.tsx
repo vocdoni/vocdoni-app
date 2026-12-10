@@ -16,6 +16,8 @@ const bearedFetch = vi.fn()
 const toast = vi.fn()
 // Noon, so the 90-day limit falls mid-day (DST shifts it by an hour at most) and the time-only test never straddles it.
 const NOW = new Date(new Date().setHours(12, 0, 0, 0))
+// The clock the dialog reads: a test moves it, and it is back at NOW afterwards.
+const clock = vi.hoisted(() => ({ now: new Date(new Date().setHours(12, 0, 0, 0)) }))
 
 vi.mock('@vocdoni/react-components', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@vocdoni/react-components')>()
@@ -31,7 +33,7 @@ vi.mock('~components/Toast', async (importOriginal) => ({
   ...(await importOriginal<typeof import('~components/Toast')>()),
   useToast: () => toast,
 }))
-vi.mock('./ActionsContext', () => ({ useActions: () => ({ now: NOW }) }))
+vi.mock('./ActionsContext', () => ({ useActions: () => ({ now: clock.now }) }))
 
 const DAY = 24 * 60 * 60_000
 // Started a day ago and due in two days: the new end may fall between the next five minutes and 89 days from now.
@@ -357,7 +359,11 @@ describe('ExtendEndDateDialog', () => {
       await new Promise((resolve) => setTimeout(resolve, 20))
     })
 
-    expect(toast).toHaveBeenCalledTimes(1)
+    // The closed dialog says the change still runs, then how it ended.
+    expect(toast).toHaveBeenCalledTimes(2)
+    expect(toast).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'Extending the end date. This can take a few minutes.', type: 'info' })
+    )
     expect(toast).toHaveBeenCalledWith(
       expect.objectContaining({
         title: 'The end date could not be changed. Try again.',
@@ -368,7 +374,7 @@ describe('ExtendEndDateDialog', () => {
     // Reopening shows the failure in the alert again, without a second toast.
     rerender(<DialogWithChange open onClose={onClose} />)
     expect(await screen.findByText('The end date could not be changed. Try again.')).toBeInTheDocument()
-    expect(toast).toHaveBeenCalledTimes(1)
+    expect(toast).toHaveBeenCalledTimes(2)
   })
 
   it('shows a first-attempt timeout as an alert, since the state updates on its own', async () => {
@@ -428,5 +434,40 @@ describe('ExtendEndDateDialog', () => {
 
     await waitFor(() => expect(screen.queryByText(TOO_LONG)).toBeNull())
     expect(bearedFetch).not.toHaveBeenCalled()
+  })
+})
+
+describe('ExtendEndDateDialog on a repeated hour', () => {
+  const zone = process.env.TZ
+  // Europe/Madrid repeats 02:00 to 03:00 on 25 October 2026. The earliest end is 02:30 CET, the second 02:30.
+  const repeated = {
+    ...vote,
+    startDate: '2026-10-01T00:00:00Z',
+    endDate: '2026-10-25T01:25:00Z',
+  } as unknown as VotingProcessResponse
+
+  beforeEach(() => {
+    process.env.TZ = 'Europe/Madrid'
+    clock.now = new Date('2026-10-25T00:30:00Z')
+    shown = repeated
+  })
+
+  afterEach(() => {
+    if (zone === undefined) delete process.env.TZ
+    else process.env.TZ = zone
+    clock.now = NOW
+  })
+
+  it('saves the earliest end as it is, not an hour before it', async () => {
+    show()
+
+    expect(screen.getByLabelText(TIME)).toHaveValue('02:30')
+    fireEvent.click(screen.getByRole('button', { name: SAVE }))
+
+    await waitFor(() => expect(bearedFetch).toHaveBeenCalled())
+    expect(bearedFetch).toHaveBeenCalledWith('processes/p1/endDate', {
+      method: 'PUT',
+      body: { endDate: '2026-10-25T01:30:00Z' },
+    })
   })
 })

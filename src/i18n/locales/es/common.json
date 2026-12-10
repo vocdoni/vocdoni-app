@@ -2503,6 +2503,7 @@
       "pending": "Tarda un minuto aproximadamente por pregunta.",
       "range": "Entre {{min}} y {{max}}",
       "retry": "Volver a intentarlo",
+      "running": "Se está ampliando la fecha de finalización. Puede tardar unos minutos.",
       "submit": "Guardar la nueva fecha de finalización",
       "subtitle": "Las preguntas abiertas siguen abiertas hasta el nuevo final. El nuevo final solo puede ser posterior al actual.",
       "title": "Ampliar la fecha de finalización"

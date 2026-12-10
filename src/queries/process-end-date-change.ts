@@ -1,7 +1,7 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { JobFailedError } from '@vocdoni/api-client'
 import type { JobStatusResponse, VotingProcessResponse } from '@vocdoni/api-types'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNumberList } from '~components/Actions/vote-questions'
 import { ApiEndpoints, ApiError, getApiErrorMessage } from '~components/Auth/api'
@@ -136,7 +136,9 @@ export const useEndDateErrorMessage = () => {
       .map((question, index) => ({ question, number: index + 1 }))
       .filter(({ question }) => failure?.failedQuestionIds.includes(question.id))
 
-    switch (kind) {
+    // Without a numbered question there is nothing to name, so the generic sentence stands in for a partial failure.
+    const shown = kind === 'partial' && !failedQuestions.length ? 'failed' : kind
+    switch (shown) {
       case 'busy':
         return t('votes.manage.error.busy', {
           defaultValue: 'Another change is under way. Try again in a few seconds.',
@@ -197,10 +199,20 @@ export const useEndDateErrorMessage = () => {
   }
 }
 
+/** The vote's "For “title”" line of a toast, or none for a vote that cannot be read any more. */
+const useForVoteDescription = () => {
+  const { t } = useTranslation()
+  const { text } = useVoteText()
+  return (process: VotingProcessResponse | undefined) => {
+    const title = text(process?.title)
+    return title ? t('votes.extend.for_vote', { defaultValue: 'For “{{title}}”', title }) : undefined
+  }
+}
+
 /**
  * The one way the vote screens change the end date: send it, wait for its job, then re-read the process whatever the
- * outcome. A failure the open dialog cannot show is told as a toast, and one a resend can finish stays in memory until
- * reset, so a retry survives the dialog closing.
+ * outcome. A failure the open dialog cannot show is told as a toast, and one a resend can finish stays in the query
+ * cache until reset, so a retry survives leaving the vote.
  */
 export const useProcessEndDateChange = (processId: string | undefined, dialogOpen: boolean) => {
   const { client } = useApiClient()
@@ -208,10 +220,21 @@ export const useProcessEndDateChange = (processId: string | undefined, dialogOpe
   const queryClient = useQueryClient()
   const toast = useToast()
   const message = useEndDateErrorMessage()
-  const { text } = useVoteText()
   const { t } = useTranslation()
-  const [lastFailure, setLastFailure] = useState<EndDateFailure>()
+  const forVote = useForVoteDescription()
   const processKey = QueryKeys.election.process(processId)
+  // Keyed per vote, so a retry never sends one vote's end to another; kept in the cache, so it outlives the menu.
+  const failureKey = QueryKeys.process.endDateFailure(processId)
+  const { data: storedFailure } = useQuery<EndDateFailure | null>({
+    queryKey: failureKey,
+    // Only the change writes it: the query never fetches, and it is not collected while the organiser is elsewhere.
+    queryFn: () => null,
+    enabled: false,
+    gcTime: Infinity,
+    staleTime: Infinity,
+  })
+  const lastFailure = storedFailure ?? undefined
+  const setLastFailure = (failure: EndDateFailure | null) => queryClient.setQueryData(failureKey, failure)
   // A job ends long after the call that started it, so the dialog's state is read from a ref when it does.
   const dialogOpenRef = useRef(dialogOpen)
   useEffect(() => {
@@ -224,17 +247,30 @@ export const useProcessEndDateChange = (processId: string | undefined, dialogOpe
     },
     []
   )
-  // A failure holds the end of one vote: another vote's retry would send that end to the wrong process.
+  // The dialog can close while a change runs, which takes minutes: one notice says so, the outcome follows.
+  const noticeDueRef = useRef(false)
   useEffect(() => {
-    setLastFailure(undefined)
-  }, [processId])
+    if (dialogOpen || !noticeDueRef.current) return
+    noticeDueRef.current = false
+    toast({
+      title: t('votes.extend.running', { defaultValue: 'Extending the end date. This can take a few minutes.' }),
+      description: forVote(queryClient.getQueryData<VotingProcessResponse>(processKey)),
+      type: 'info',
+    })
+  }, [dialogOpen])
 
   const mutation = useMutation<EndDateChangeOutcome, never, { endDate: string; retrying: boolean }>({
     mutationKey: QueryKeys.process.endDateChange(processId),
+    onMutate: () => {
+      noticeDueRef.current = true
+    },
+    onSettled: () => {
+      noticeDueRef.current = false
+    },
     mutationFn: async ({ endDate, retrying }) => {
       if (!processId) return { ok: false, kind: 'other' }
       // A failure a resend cannot finish is over once the next change starts; a retryable one waits for its retry.
-      setLastFailure((current) => (current?.retryable ? current : undefined))
+      if (!queryClient.getQueryData<EndDateFailure | null>(failureKey)?.retryable) setLastFailure(null)
       // A poll that left before the change must not land after it.
       await queryClient.cancelQueries({ queryKey: processKey })
       const process = queryClient.getQueryData<VotingProcessResponse>(processKey)
@@ -269,17 +305,17 @@ export const useProcessEndDateChange = (processId: string | undefined, dialogOpe
         const current = queryClient.getQueryData<VotingProcessResponse>(processKey)
         // The dialog is shown only while the vote can still be extended: a vote that ended meanwhile closes it.
         const shown = dialogOpenRef.current && !!current && !!extensionBounds(current)
-        setLastFailure(failure.retryable || shown ? failure : undefined)
+        setLastFailure(failure.retryable || shown ? failure : null)
         // A timeout only says the state will update on its own, so it is information, as in useStatusJob.
         if (!shown) {
           toast({
             title: message(failure.kind, failure, current),
-            description: t('votes.extend.for_vote', { defaultValue: 'For “{{title}}”', title: text(current?.title) }),
+            description: forVote(current),
             type: failure.kind === 'timeout' ? 'info' : 'error',
           })
         }
       } else {
-        setLastFailure(undefined)
+        setLastFailure(null)
       }
       void queryClient.invalidateQueries({ queryKey: QueryKeys.election.results(processId) })
       void queryClient.invalidateQueries({ queryKey: QueryKeys.organization.votesAll })
@@ -297,7 +333,7 @@ export const useProcessEndDateChange = (processId: string | undefined, dialogOpe
     },
     pending: mutation.isPending,
     lastFailure,
-    reset: () => setLastFailure(undefined),
+    reset: () => setLastFailure(null),
   }
 }
 

@@ -2416,6 +2416,7 @@
       "pending": "Minutu bat inguru behar du galdera bakoitzeko.",
       "range": "{{min}} eta {{max}} artean",
       "retry": "Saiatu berriro",
+      "running": "Amaiera-data luzatzen ari da. Minutu batzuk behar izan ditzake.",
       "submit": "Gorde amaiera-data berria",
       "subtitle": "Irekita dauden galderak irekita jarraituko dute amaiera berria iritsi arte. Amaiera berria oraingoa baino beranduagoa baino ezin da izan.",
       "title": "Luzatu amaiera-data"

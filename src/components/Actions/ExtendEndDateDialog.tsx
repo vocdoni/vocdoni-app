@@ -39,6 +39,16 @@ const formValuesOf = (value: string | Date): EndFormValues => {
   return { endDate: format(date, 'yyyy-MM-dd'), endTime: format(date, 'HH:mm') }
 }
 
+/**
+ * The form's date and time as an instant. On a repeated hour (DST fall-back) it parses to the first occurrence, an hour
+ * before the earliest end the form prefilled, so that end is kept as it is.
+ */
+const instantOf = (values: EndFormValues, min: Date): Date => {
+  const parsed = parseFormDateTime(values.endDate, values.endTime)
+  const sameMinute = format(parsed, 'yyyy-MM-dd HH:mm') === format(min, 'yyyy-MM-dd HH:mm')
+  return parsed < min && sameMinute ? min : parsed
+}
+
 const showPicker = (ref: MutableRefObject<HTMLInputElement | null>) => {
   if (ref.current && 'showPicker' in ref.current) ref.current.showPicker()
 }
@@ -106,7 +116,7 @@ const ExtendEndDateForm = ({
 
   const timing = (_date: string, values: EndFormValues) => {
     if (!values.endDate || !values.endTime) return true
-    const problem = endDateProblem(election, parseFormDateTime(values.endDate, values.endTime), now)
+    const problem = endDateProblem(election, instantOf(values, bounds.min), now)
     return problem ? messageFor(problem) : true
   }
 
@@ -122,7 +132,7 @@ const ExtendEndDateForm = ({
     },
   })
 
-  const onSubmit = handleSubmit((values) => onChange(parseFormDateTime(values.endDate, values.endTime)))
+  const onSubmit = handleSubmit((values) => onChange(instantOf(values, bounds.min)))
 
   return (
     // The window is checked here, with its own messages: the browser's min and max would block the submit first.

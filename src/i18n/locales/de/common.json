@@ -2416,6 +2416,7 @@
       "pending": "Das dauert etwa eine Minute pro Frage.",
       "range": "Zwischen {{min}} und {{max}}",
       "retry": "Erneut versuchen",
+      "running": "Das Enddatum wird verlängert. Das kann einige Minuten dauern.",
       "submit": "Neues Enddatum speichern",
       "subtitle": "Offene Fragen bleiben bis zum neuen Ende offen. Das neue Ende kann nur später liegen als das aktuelle.",
       "title": "Enddatum verlängern"
