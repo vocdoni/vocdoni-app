@@ -671,6 +671,8 @@ const VOTER_TALLIES = [
     ['111', '71', '39'],
   ],
 ]
+// A vote that predates the layout choice reads together, so the walk fixtures store one per screen.
+const ONE_BY_ONE = { voterLayout: 'oneByOne' }
 const voterVote = (
   id,
   {
@@ -703,6 +705,7 @@ const voterVote = (
       // A secret question with no published keys: the SDK refuses the cast before signing (the failed cast).
       secretUntilTheEnd: secret,
       ...shape,
+      metadata: { ...shape?.metadata, ...ONE_BY_ONE },
     })),
   })
 // The results' ended votes closed on this day (before the browser's clock), so the page reads them as over.
