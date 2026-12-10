@@ -397,16 +397,16 @@ export const VoterLayoutCard = () => {
   const { control, getValues } = useFormContext<Process>()
   const { QUESTION_BY_QUESTION: enabled } = useAppEnv()
   const [open, setOpen] = useState(false)
-  const [oneByOne, startPaused, draftTogether] = useWatch({
+  const [oneByOne, startPaused, draftLayout] = useWatch({
     control,
-    name: ['oneByOne', 'startPaused', 'draftTogether'],
+    name: ['oneByOne', 'startPaused', 'draftLayout'],
   })
   const usual = !oneByOne && !startPaused
   // A draft's choices land after the first render, so the fold follows every change of setup, not only the first.
   const [folded, setFolded] = useState({ usual, value: usual ? [] : ['choices'] })
   if (folded.usual !== usual) setFolded({ usual, value: usual ? [] : ['choices'] })
 
-  if (!enabled && !startPaused && !draftTogether) return null
+  if (!enabled && !startPaused && !draftLayout) return null
 
   const title = t('process_create.voter_layout.title', { defaultValue: 'How voters see the questions' })
   const card = (

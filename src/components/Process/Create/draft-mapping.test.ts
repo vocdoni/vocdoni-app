@@ -97,10 +97,11 @@ describe('votingProcessToForm', () => {
       expect(votingProcessToForm(process({ questions: [withLayout('oneByOne')] })).oneByOne).toBe(true)
     })
 
-    it('remembers a stored together layout, so a save with the flag off keeps it', () => {
-      expect(votingProcessToForm(process({ questions: [withLayout('together')] })).draftTogether).toBe(true)
-      expect(votingProcessToForm(process({ questions: [withLayout('oneByOne')] })).draftTogether).toBe(false)
-      expect(votingProcessToForm(process({ questions: [withLayout()] })).draftTogether).toBe(false)
+    it('remembers a stored layout, either one, so a save with the flag off keeps it', () => {
+      expect(votingProcessToForm(process({ questions: [withLayout('together')] })).draftLayout).toBe(true)
+      expect(votingProcessToForm(process({ questions: [withLayout('oneByOne')] })).draftLayout).toBe(true)
+      expect(votingProcessToForm(process({ questions: [withLayout()] })).draftLayout).toBe(false)
+      expect(votingProcessToForm(process({ questions: [withLayout('sideways')] })).draftLayout).toBe(false)
     })
   })
 

@@ -72,7 +72,7 @@ export const votingProcessToForm = (process: VotingProcessResponse, disableAnony
     startPaused: isQuestionByQuestion(process),
     // A vote that predates the choice reads as its voters see it: together, unless it started paused.
     oneByOne: !showsOpenSetTogether(process),
-    draftTogether: layout === 'together',
+    draftLayout: layout !== null,
     // Off unless the creator chose to show them; a vote that predates the choice starts off, as a new one does.
     showVoterResults: voterResultsChoice(questions) === 'shown',
     resultVisibility: isSecretUntilTheEnd(process) ? 'hidden' : 'live',

@@ -92,9 +92,12 @@ describe('useFormToVotingProcessRequest voter layout', () => {
     expect(request.questions[0].metadata).toEqual({ voterResults: 'hidden' })
   })
 
-  it('keeps the stored together layout of a draft saved with the flag off', () => {
-    const request = build(false, false, { oneByOne: false, draftTogether: true, questions: [defaultQuestion] })
-    expect(request.questions[0].metadata).toEqual({ voterResults: 'hidden', voterLayout: 'together' })
+  it.each([
+    [false, 'together'],
+    [true, 'oneByOne'],
+  ])('keeps the stored layout of a draft saved with the flag off (oneByOne %s)', (oneByOne, voterLayout) => {
+    const request = build(false, false, { oneByOne, draftLayout: true, questions: [defaultQuestion] })
+    expect(request.questions[0].metadata).toEqual({ voterResults: 'hidden', voterLayout })
   })
 })
 

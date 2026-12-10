@@ -36,7 +36,7 @@ type HarnessProps = {
   onValues?: (values: Process, dirty: boolean) => void
   /** Values set after the first render, as a draft lands. */
   restore?: Partial<Pick<Process, 'oneByOne' | 'startPaused'>>
-} & Partial<Pick<Process, 'oneByOne' | 'draftTogether'>>
+} & Partial<Pick<Process, 'oneByOne' | 'draftLayout'>>
 
 const QuestionsHarness = ({ questionCount, startPaused = false, onValues, restore, ...over }: HarnessProps) => {
   const methods = useForm<Process>({
@@ -300,7 +300,8 @@ describe('Questions', () => {
 
     it.each([
       ['started paused', { startPaused: true }],
-      ['stored together', { draftTogether: true }],
+      ['stored together', { draftLayout: true }],
+      ['stored one per screen', { draftLayout: true, oneByOne: true }],
     ])('keeps a draft %s read-only when the flag is off', (_case, over) => {
       render(<QuestionsHarness questionCount={1} {...over} />, { appEnv: { QUESTION_BY_QUESTION: false } })
 
