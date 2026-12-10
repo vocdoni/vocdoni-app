@@ -633,11 +633,13 @@ describe('VoterFlowProvider, every question on one screen (voterLayout together)
     expect(probe.current?.state.landed).toEqual({})
   })
 
-  it('a cast of two that lands one keeps its answer, and says the failure on the other', async () => {
+  // Renders the together screen with question 2 read-only once recorded, and runs a cast whose SDK status passes
+  // through `inFlight` (rendered while the cast runs) before it ends on `final`.
+  const castTwoHeld = async (inFlight: Record<string, string>, final: Record<string, string>) => {
     sdk.statuses = ['RESULTS', 'ONGOING', 'ONGOING']
     const ReadOnlyQ2 = () =>
       useVoterFlow().facts.room?.questions[1].cast === 'recorded' ? <QuestionReadOnly index={1} /> : null
-    render(
+    const view = () => (
       <AllProviders>
         <VoterFlowProvider brand={{ branded: false, name: 'Ateneu' }}>
           <Probe />
@@ -645,18 +647,38 @@ describe('VoterFlowProvider, every question on one screen (voterLayout together)
         </VoterFlowProvider>
       </AllProviders>
     )
+    const { rerender } = render(view())
     await waitFor(() => expect(probe.current?.facts.membership).toBe('ok'))
     act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
     act(() => sdk.watch?.({ '2': '1' }, { name: '2' }))
-    sdk.vote.mockImplementationOnce(async () => {
-      sdk.checkVoted = ['q1', 'q2']
-      sdk.voteStatus = { q2: 'confirmed', q3: 'failed' }
-      sdk.errors = { root: { vote: { message: 'errors.vote_failed' } } }
-      return false
+    let finish: () => void = () => undefined
+    sdk.vote.mockImplementationOnce(
+      () =>
+        new Promise<string | false>(
+          (resolve) =>
+            (finish = () => {
+              sdk.checkVoted = ['q1', 'q2']
+              sdk.voteStatus = final
+              sdk.errors = { root: { vote: { message: 'errors.vote_failed' } } }
+              resolve(false)
+            })
+        )
+    )
+    let cast: Promise<void> | undefined
+    act(() => {
+      cast = probe.current?.castGroup()
     })
+    sdk.voteStatus = inFlight
+    rerender(view())
     await act(async () => {
-      await probe.current?.castGroup()
+      finish()
+      await cast
     })
+  }
+
+  it('a cast of two that lands one keeps its answer, and says the failure on the other', async () => {
+    // The SDK signs and sends both questions; the relay confirms question 2 and refuses question 3.
+    await castTwoHeld({ q2: 'submitting', q3: 'submitting' }, { q2: 'confirmed', q3: 'failed' })
     expect(probe.current?.state).toMatchObject({
       landed: { '1': '0' },
       votedElsewhere: [],
@@ -669,30 +691,9 @@ describe('VoterFlowProvider, every question on one screen (voterLayout together)
   })
 
   it('a cast of two that fails on one, while the other is found on chain unrelayed, names no answer for it', async () => {
-    sdk.statuses = ['RESULTS', 'ONGOING', 'ONGOING']
-    const ReadOnlyQ2 = () =>
-      useVoterFlow().facts.room?.questions[1].cast === 'recorded' ? <QuestionReadOnly index={1} /> : null
-    render(
-      <AllProviders>
-        <VoterFlowProvider brand={{ branded: false, name: 'Ateneu' }}>
-          <Probe />
-          <ReadOnlyQ2 />
-        </VoterFlowProvider>
-      </AllProviders>
-    )
-    await waitFor(() => expect(probe.current?.facts.membership).toBe('ok'))
-    act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
-    act(() => sdk.watch?.({ '2': '1' }, { name: '2' }))
-    // Another device cast question 2 while this page was stale: the relay confirmed nothing of this cast.
-    sdk.vote.mockImplementationOnce(async () => {
-      sdk.checkVoted = ['q1', 'q2']
-      sdk.voteStatus = { q3: 'failed' }
-      sdk.errors = { root: { vote: { message: 'errors.vote_failed' } } }
-      return false
-    })
-    await act(async () => {
-      await probe.current?.castGroup()
-    })
+    // Another device cast question 2 while this page was stale: the SDK's own check marks it 'confirmed' as the cast
+    // begins, and signs and sends question 3 alone, which the relay refuses.
+    await castTwoHeld({ q2: 'confirmed', q3: 'submitting' }, { q2: 'confirmed', q3: 'failed' })
     expect(probe.current?.state).toMatchObject({
       landed: {},
       votedElsewhere: ['q2'],

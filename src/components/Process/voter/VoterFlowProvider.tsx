@@ -492,6 +492,16 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     void queryClient.invalidateQueries({ queryKey: voterCheckKey(id) })
   }, [settleTurn]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // The questions signed or sent since the last together cast began. The SDK also marks 'confirmed', as a cast begins,
+  // a question its own check finds on chain, so 'confirmed' alone does not say this device relayed it.
+  const sentInCast = useRef<Set<string>>(new Set())
+  useEffect(() => {
+    if (!castingRef.current) return
+    for (const [questionId, status] of Object.entries(voteStatus)) {
+      if (status === 'signing' || status === 'submitting' || status === 'confirming') sentInCast.current.add(questionId)
+    }
+  }, [voteStatus])
+
   // A together cast that landed in part, settled as the walk's is: each question by `castOutcomeOf`, so one found on
   // chain that this device neither relayed nor held is another device's, and no answer is named for it.
   const settlingGroup = useRef<{
@@ -508,12 +518,13 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     settlingGroup.current = null
     castingRef.current = false
     setCasting(false)
-    if (cast.session !== sessionRef.current) return
+    if (cast.session !== sessionRef.current || cast.members.some((member) => !questions[member])) return
     const outcomeOf = (member: number) => {
       const questionId = questions[member].id
       const before = cast.before[member]
       return castOutcomeOf({
-        relayed: voteStatus[questionId] === 'confirmed' && !before.confirmedBefore,
+        relayed:
+          voteStatus[questionId] === 'confirmed' && !before.confirmedBefore && sentInCast.current.has(questionId),
         dropped: droppedQuestions.some((drop) => drop.questionId === questionId),
         heldBefore: before.heldBefore,
         onChainBefore: before.onChainBefore,
@@ -665,6 +676,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
         ]
       })
     )
+    sentInCast.current = new Set()
     castingRef.current = true
     setCasting(true)
     dispatch({
@@ -697,7 +709,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
       const fresh = result === false ? await check().catch(() => null) : null
       if (session !== sessionRef.current) return
       if (result === false) {
-        // The SDK publishes which questions it relayed in its state, a render after `vote()` resolves.
+        // The SDK publishes each question's status in its state, a render after `vote()` resolves.
         settlingGroup.current = {
           members: askedSet,
           session,
