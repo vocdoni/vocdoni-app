@@ -37,6 +37,8 @@ const DAY = 24 * 60 * 60_000
 // Started a day ago and due in two days: the new end may fall between the next five minutes and 89 days from now.
 const start = new Date(NOW.getTime() - DAY)
 const end = new Date(NOW.getTime() + 2 * DAY)
+// The earliest valid end: five minutes after the current one, which is what the form starts from.
+const earliest = new Date(end.getTime() + 5 * 60_000)
 const vote = {
   id: 'p1',
   orgAddress: '0xorg',
@@ -97,12 +99,24 @@ beforeEach(() => {
 })
 
 describe('ExtendEndDateDialog', () => {
-  it('prefills the new end with the current one, and says what range is allowed', () => {
+  it('prefills the new end with the earliest valid one, and says what range is allowed', () => {
     show()
 
-    expect(screen.getByLabelText(DATE)).toHaveValue(format(end, 'yyyy-MM-dd'))
-    expect(screen.getByLabelText(TIME)).toHaveValue(format(end, 'HH:mm'))
+    expect(screen.getByLabelText(DATE)).toHaveValue(format(earliest, 'yyyy-MM-dd'))
+    expect(screen.getByLabelText(TIME)).toHaveValue(format(earliest, 'HH:mm'))
     expect(screen.getByText(/Between .+ and .+/)).toBeInTheDocument()
+  })
+
+  it('saves the prefilled earliest end as it is, without editing it', async () => {
+    show()
+
+    fireEvent.click(screen.getByRole('button', { name: SAVE }))
+
+    await waitFor(() => expect(bearedFetch).toHaveBeenCalled())
+    expect(bearedFetch).toHaveBeenCalledWith('processes/p1/endDate', {
+      method: 'PUT',
+      body: { endDate: toRfc3339Seconds(earliest) },
+    })
   })
 
   it('refuses an end less than five minutes after the current one, on the field', async () => {
@@ -138,7 +152,13 @@ describe('ExtendEndDateDialog', () => {
       body: { endDate: chosen.toISOString().replace('.000Z', 'Z') },
     })
     expect(client.elections.get).toHaveBeenCalledWith('p1')
-    expect(toast).toHaveBeenCalledWith(expect.objectContaining({ title: 'The end date was extended', type: 'success' }))
+    expect(toast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: 'The end date was extended',
+        description: 'For “A vote”',
+        type: 'success',
+      })
+    )
   })
 
   it('lists the question that failed by its number, then sends the same end again on "Try again"', async () => {
@@ -190,7 +210,7 @@ describe('ExtendEndDateDialog', () => {
   })
 
   it('keeps a busy failure, with its date to resend, when it is closed and opened again', async () => {
-    bearedFetch.mockRejectedValueOnce(refusal(RAW, 503, 50303))
+    bearedFetch.mockRejectedValueOnce(refusal(RAW, 503, 50301))
     const { rerender, onClose } = show()
 
     typeEnd(later(1, '12:00'))
@@ -205,7 +225,7 @@ describe('ExtendEndDateDialog', () => {
   })
 
   it('lets the organiser leave retry mode to choose another date', async () => {
-    bearedFetch.mockRejectedValueOnce(refusal(RAW, 503, 50303))
+    bearedFetch.mockRejectedValueOnce(refusal(RAW, 503, 50301))
     show()
 
     typeEnd(later(1, '12:00'))
@@ -292,7 +312,7 @@ describe('ExtendEndDateDialog', () => {
     expect(bearedFetch).toHaveBeenLastCalledWith('processes/p1/endDate', { method: 'PUT', body: { endDate: finish } })
   })
 
-  it('clears a refusal when the dialog closes, so reopening shows the current end and no alert', async () => {
+  it('clears a refusal when the dialog closes, so reopening shows the earliest end and no alert', async () => {
     bearedFetch.mockRejectedValueOnce(refusal('the vote is too close to its end to be extended safely'))
     const { rerender, onClose } = show()
 
@@ -304,8 +324,8 @@ describe('ExtendEndDateDialog', () => {
     rerender(<DialogWithChange open onClose={onClose} />)
 
     expect(screen.queryByText('The vote is too close to its end to be extended safely.')).toBeNull()
-    expect(screen.getByLabelText(DATE)).toHaveValue(format(end, 'yyyy-MM-dd'))
-    expect(screen.getByLabelText(TIME)).toHaveValue(format(end, 'HH:mm'))
+    expect(screen.getByLabelText(DATE)).toHaveValue(format(earliest, 'yyyy-MM-dd'))
+    expect(screen.getByLabelText(TIME)).toHaveValue(format(earliest, 'HH:mm'))
   })
 
   it('opens the date picker on a click, not on focus, so a focus on error does not open it', () => {
@@ -339,7 +359,11 @@ describe('ExtendEndDateDialog', () => {
 
     expect(toast).toHaveBeenCalledTimes(1)
     expect(toast).toHaveBeenCalledWith(
-      expect.objectContaining({ title: 'The end date could not be changed. Try again.', type: 'error' })
+      expect.objectContaining({
+        title: 'The end date could not be changed. Try again.',
+        description: 'For “A vote”',
+        type: 'error',
+      })
     )
     // Reopening shows the failure in the alert again, without a second toast.
     rerender(<DialogWithChange open onClose={onClose} />)
@@ -359,7 +383,7 @@ describe('ExtendEndDateDialog', () => {
     )
   })
 
-  it('opens on the current end after a change, even when the vote moved on while it was closed', async () => {
+  it('opens on the earliest end after a change, even when the vote moved on while it was closed', async () => {
     const { rerender, onClose } = show()
     const chosen = later(1, '12:00')
     client.elections.get.mockResolvedValue({ ...vote, endDate: chosen.toISOString() } as VotingProcessResponse)
@@ -374,19 +398,20 @@ describe('ExtendEndDateDialog', () => {
     rerender(<DialogWithChange open={false} onClose={onClose} />)
     rerender(<DialogWithChange open onClose={onClose} />)
 
-    expect(screen.getByLabelText(DATE)).toHaveValue(format(moved, 'yyyy-MM-dd'))
-    expect(screen.getByLabelText(TIME)).toHaveValue(format(moved, 'HH:mm'))
+    const movedEarliest = new Date(moved.getTime() + 5 * 60_000)
+    expect(screen.getByLabelText(DATE)).toHaveValue(format(movedEarliest, 'yyyy-MM-dd'))
+    expect(screen.getByLabelText(TIME)).toHaveValue(format(movedEarliest, 'HH:mm'))
   })
 
-  it('opens on the current end after a cancel, not on the date typed before it', () => {
+  it('opens on the earliest end after a cancel, not on the date typed before it', () => {
     const { rerender, onClose } = show()
     typeEnd(later(3, '09:00'))
 
     rerender(<DialogWithChange open={false} onClose={onClose} />)
     rerender(<DialogWithChange open onClose={onClose} />)
 
-    expect(screen.getByLabelText(DATE)).toHaveValue(format(end, 'yyyy-MM-dd'))
-    expect(screen.getByLabelText(TIME)).toHaveValue(format(end, 'HH:mm'))
+    expect(screen.getByLabelText(DATE)).toHaveValue(format(earliest, 'yyyy-MM-dd'))
+    expect(screen.getByLabelText(TIME)).toHaveValue(format(earliest, 'HH:mm'))
   })
 
   it('clears a date error once only the time is fixed', async () => {

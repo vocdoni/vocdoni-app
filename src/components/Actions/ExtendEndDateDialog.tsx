@@ -60,7 +60,7 @@ type ExtendEndDateFormProps = {
   onChooseAnother: () => void
 }
 
-/** The date and time inputs, prefilled with the current end, or the end a failed change sent, read-only to resend. */
+/** The date and time inputs, prefilled with the earliest valid end, or the failed end to resend (read-only). */
 const ExtendEndDateForm = ({
   open,
   election,
@@ -85,7 +85,7 @@ const ExtendEndDateForm = ({
     reset,
     trigger,
     formState: { errors, isSubmitting },
-  } = useForm<EndFormValues>({ defaultValues: formValuesOf(failure?.endDate ?? election.endDate) })
+  } = useForm<EndFormValues>({ defaultValues: formValuesOf(failure?.endDate ?? bounds.min) })
 
   useEffect(() => {
     setIsSubmitting(isSubmitting || pending)
@@ -96,9 +96,9 @@ const ExtendEndDateForm = ({
     if (failure) reset(formValuesOf(failure.endDate))
   }, [failure, reset])
 
-  // A form still mounted at reopening keeps what was typed, so each opening starts from the current end.
+  // A form still mounted at reopening keeps what was typed, so each opening starts from the earliest valid end.
   useEffect(() => {
-    if (open && !failure) reset(formValuesOf(election.endDate))
+    if (open && !failure) reset(formValuesOf(bounds.min))
   }, [open])
 
   // Shared by the field checks and the alert.
@@ -224,6 +224,7 @@ type ExtendEndDateDialogProps = {
 export const ExtendEndDateDialog = ({ open, onClose, finalFocusEl, endDateChange }: ExtendEndDateDialogProps) => {
   const { t } = useTranslation()
   const { election } = useElection()
+  const { text } = useVoteText()
   const { now } = useActions()
   const toast = useToast()
   const { change, retry, pending, lastFailure, reset } = endDateChange
@@ -243,8 +244,10 @@ export const ExtendEndDateDialog = ({ open, onClose, finalFocusEl, endDateChange
     const outcome = await attempt()
     if (!outcome?.ok) return
     reset()
+    // Shown once the dialog has closed, possibly after the organiser moved on to another vote: the title says which.
     toast({
       title: t('votes.extend.done', { defaultValue: 'The end date was extended' }),
+      description: t('votes.extend.for_vote', { defaultValue: 'For “{{title}}”', title: text(election.title) }),
       type: 'success',
     })
     onClose()

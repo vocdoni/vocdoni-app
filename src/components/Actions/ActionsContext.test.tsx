@@ -477,7 +477,7 @@ describe('extending the end date', () => {
     expect(screen.getByTestId('extend')).toHaveTextContent('true:false')
   })
 
-  it('refuses inside the closing window, though the admin still sees the item', () => {
+  it('refuses an admin inside the closing window', () => {
     showExtend(open({ endDate: new Date(Date.now() + 4 * 60_000).toISOString() }))
 
     expect(screen.getByTestId('extend')).toHaveTextContent('true:false')
