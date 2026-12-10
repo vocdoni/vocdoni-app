@@ -1,6 +1,7 @@
 import { act, render, screen, waitFor } from '@testing-library/react'
 import { AllProviders, createTestI18n } from '~src/test-utils'
 import { useVoterFlow, type VoterFlow } from './flow-context'
+import { QuestionReadOnly } from './parts/QuestionReadOnly'
 import { ClosedScreen } from './screens/StateScreens'
 import { VoterFlowProvider, VoterServerNow } from './VoterFlowProvider'
 
@@ -619,6 +620,64 @@ describe('VoterFlowProvider, every question on one screen (voterLayout together)
     expect(probe.current?.state.votedElsewhere).toEqual(['q2'])
     expect(probe.current?.state.sent['1']).toBe('0')
     expect(probe.current?.state.landed).toEqual({})
+  })
+
+  it('a cast of two that lands one keeps its answer, and says the failure on the other', async () => {
+    sdk.statuses = ['RESULTS', 'ONGOING', 'ONGOING']
+    const ReadOnlyQ2 = () =>
+      useVoterFlow().facts.room?.questions[1].cast === 'recorded' ? <QuestionReadOnly index={1} /> : null
+    render(
+      <AllProviders>
+        <VoterFlowProvider brand={{ branded: false, name: 'Ateneu' }}>
+          <Probe />
+          <ReadOnlyQ2 />
+        </VoterFlowProvider>
+      </AllProviders>
+    )
+    await waitFor(() => expect(probe.current?.facts.membership).toBe('ok'))
+    act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
+    act(() => sdk.watch?.({ '2': '1' }, { name: '2' }))
+    sdk.vote.mockImplementationOnce(async () => {
+      sdk.checkVoted = ['q1', 'q2']
+      sdk.errors = { root: { vote: { message: 'errors.vote_failed' } } }
+      return false
+    })
+    await act(async () => {
+      await probe.current?.castGroup()
+    })
+    expect(probe.current?.state).toMatchObject({
+      landed: { '1': '0' },
+      votedElsewhere: [],
+      castError: 'errors.vote_failed',
+      castQuestionId: 'q3',
+    })
+    // The read-only question ticks the answer that landed, as for a set that landed whole.
+    expect(await screen.findByRole('radio', { name: 'Yes' })).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'No' })).not.toBeChecked()
+  })
+
+  it('a set whose earlier cast had an unknown outcome, found whole on chain, is this device’s and names its answers', async () => {
+    sdk.statuses = ['RESULTS', 'ONGOING', 'ONGOING']
+    await renderFlow()
+    act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
+    act(() => sdk.watch?.({ '2': '1' }, { name: '2' }))
+    sdk.vote.mockImplementationOnce(async () => {
+      sdk.errors = { root: { vote: { message: 'errors.vote_unconfirmed' } } }
+      return false
+    })
+    await act(async () => {
+      await probe.current?.castGroup()
+    })
+    expect(probe.current?.state.uncertain).toEqual(['q2', 'q3'])
+    sdk.vote.mockImplementationOnce(async () => {
+      sdk.checkVoted = ['q1', 'q2', 'q3']
+      sdk.errors = { root: { vote: { message: 'errors.vote_failed' } } }
+      return false
+    })
+    await act(async () => {
+      await probe.current?.castGroup()
+    })
+    expect(probe.current?.state).toMatchObject({ landed: { '1': '0', '2': '1' }, votedElsewhere: [] })
   })
 
   it('a question that closes while answered stays on the same screen and is left out of the cast', async () => {

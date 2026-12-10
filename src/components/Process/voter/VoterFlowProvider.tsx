@@ -639,14 +639,21 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
             fresh?.questions.some((entry) => entry.questionId === questions[member].id && entry.hasVoted)
         )
         const stillToVote = askedSet.find((member) => !landedNow.includes(member)) ?? askedSet[0]
-        failCast(failure, questions[stillToVote].id)
-        if (id) void queryClient.invalidateQueries({ queryKey: electionQueryKeys.election(id) })
         // Every question of the cast is on chain, and none was before: another device voted them first. An
         // unconfirmed cast never counts, nor a set whose earlier cast had an unknown outcome: that one is this device's.
-        if (!failure.unconfirmed && landedNow.length === askedSet.length) {
-          const earlier = ids.some((questionId) => latest.current.uncertain.includes(questionId))
-          dispatch(earlier ? { type: 'questionCastSucceeded' } : { type: 'castFoundVoted', questionIds: ids })
+        const whole = !failure.unconfirmed && landedNow.length === askedSet.length
+        const earlier = ids.some((questionId) => latest.current.uncertain.includes(questionId))
+        // What landed of this device's cast names its answers, as a cast that landed whole does.
+        if (landedNow.length && !(whole && !earlier)) {
+          dispatch({
+            type: 'castLanded',
+            keys: landedNow.map(String),
+            questionIds: landedNow.map((member) => questions[member].id),
+          })
         }
+        failCast(failure, questions[stillToVote].id)
+        if (id) void queryClient.invalidateQueries({ queryKey: electionQueryKeys.election(id) })
+        if (whole) dispatch(earlier ? { type: 'questionCastSucceeded' } : { type: 'castFoundVoted', questionIds: ids })
       } else {
         dispatch({ type: 'castLanded', keys: askedSet.map(String), questionIds: ids })
         // The cast that leaves nothing to cast is the one the voted view thanks the voter for (`castDone`).
