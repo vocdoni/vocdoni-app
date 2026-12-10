@@ -32,15 +32,14 @@ name: Integration
 # moved" rather than "this repo is broken". That must not gate the normal
 # lint/unit/build job.
 #
-# Where it runs, and why: on every merge into `develop` (the integration point,
-# where a break should surface), on pull requests promoting `develop` onward to
-# `stage` or to `main` (production), and on any pull request with a sticky `/integration`
+# Where it runs, and why: on every merge into `main` (the trunk, whose commits deploys pin,
+# where a break should surface), and on any pull request with a sticky `/integration`
 # comment: the moments where shipping a broken email/2FA journey would actually reach users.
-# Other feature PRs targeting `develop` deliberately do NOT run it: they are already
-# covered by test.yml, and this job costs several minutes and a live chain.
+# Other pull requests deliberately do NOT run it: they are already covered by test.yml,
+# and this job costs several minutes and a live chain.
 on:
   push:
-    branches: [develop]
+    branches: [main]
   pull_request:
   workflow_dispatch:
     inputs:
@@ -218,8 +217,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     # Same grouping as e2e: a pinned run is never cancelled by a push or another comment.
+    # A push run is keyed by its commit: any `main` commit can be pinned for a deploy, so a later merge
+    # must not cancel its run.
     concurrency:
-      group: integration-${{ (github.event_name == 'issue_comment' || github.event_name == 'workflow_dispatch') && github.run_id || github.ref }}
+      group: integration-${{ (github.event_name == 'issue_comment' || github.event_name == 'workflow_dispatch') && github.run_id || github.event_name == 'push' && github.sha || github.ref }}
       cancel-in-progress: true
     permissions:
       contents: read
@@ -336,10 +337,9 @@ jobs:
     #
     # A failed or cancelled images job skips this job; a skipped one (no pins) does not.
     #
-    # For a pull_request the job runs when the base is stage or main, or when the PR has a sticky
-    # `/integration` comment, with or without refs (resolve's sticky output). Other feature PRs
-    # into develop run only test.yml.
-    if: ${{ !cancelled() && needs.resolve.outputs.reset != 'true' && (needs.resolve.result == 'success' || (needs.resolve.result == 'skipped' && github.event_name != 'issue_comment')) && (needs.images.result == 'success' || needs.images.result == 'skipped') && (github.event_name != 'pull_request' || github.base_ref == 'stage' || github.base_ref == 'main' || needs.resolve.outputs.vocdoni_sequencer_ref != '' || needs.resolve.outputs.saas_backend_ref != '' || needs.resolve.outputs.integrator_sdk_ref != '' || needs.resolve.outputs.sticky == 'true') }}
+    # For a pull_request the job runs only when the PR has a sticky `/integration` comment, with or
+    # without refs (resolve's sticky output). Other PRs run only test.yml.
+    if: ${{ !cancelled() && needs.resolve.outputs.reset != 'true' && (needs.resolve.result == 'success' || (needs.resolve.result == 'skipped' && github.event_name != 'issue_comment')) && (needs.images.result == 'success' || needs.images.result == 'skipped') && (github.event_name != 'pull_request' || needs.resolve.outputs.vocdoni_sequencer_ref != '' || needs.resolve.outputs.saas_backend_ref != '' || needs.resolve.outputs.integrator_sdk_ref != '' || needs.resolve.outputs.sticky == 'true') }}
     runs-on: ubuntu-latest
     # The suite publishes real on-chain processes and casts real votes, running
     # twice (desktop and mobile). An SDK build adds a lot of time, and so does
@@ -350,8 +350,10 @@ jobs:
     # Every comment and dispatch run gets its own group, so a pinned run is never
     # cancelled by a push or another comment. Queue order between groups is not
     # guaranteed, so "newest wins" could not be relied on.
+    # A push run is keyed by its commit: any `main` commit can be pinned for a deploy, so a later merge
+    # must not cancel its run.
     concurrency:
-      group: integration-${{ (github.event_name == 'issue_comment' || github.event_name == 'workflow_dispatch') && github.run_id || github.ref }}
+      group: integration-${{ (github.event_name == 'issue_comment' || github.event_name == 'workflow_dispatch') && github.run_id || github.event_name == 'push' && github.sha || github.ref }}
       cancel-in-progress: true
     permissions:
       contents: read
@@ -640,8 +642,8 @@ jobs:
           SAAS_URL: http://localhost:8080
         run: |
           if [ ! -f scripts/integration-stripe-sweep.mjs ]; then
-            # A comment run uses this workflow on a checkout that can predate the sweep (a release or
-            # hotfix PR into stage or main). The sweep is a backstop and must not turn the run red.
+            # A comment run uses this workflow on a checkout that can predate the sweep (a hotfix PR into a
+            # `hotfix/` branch cut from an older commit). The sweep is a backstop and must not turn the run red.
             echo "::notice::scripts/integration-stripe-sweep.mjs is not in this checkout, nothing to sweep"
             exit 0
           fi

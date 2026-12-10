@@ -3,8 +3,8 @@ name: Test
 on:
   push:
     branches:
-      - develop
-      - stage
+      - main
+      - hotfix/**
       - d/**
   pull_request:
 
@@ -19,8 +19,8 @@ jobs:
     runs-on: ubuntu-22.04
     environment: develop
     if: >
-      (github.event_name == 'push' && (github.ref == 'refs/heads/develop')) ||
-      (github.event_name == 'pull_request' && github.base_ref == 'develop')
+      (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/hotfix/'))) ||
+      (github.event_name == 'pull_request' && (github.base_ref == 'main' || startsWith(github.base_ref, 'hotfix/')))
 
     steps:
       - name: Checkout
@@ -56,10 +56,10 @@ jobs:
     name: Build (stg)
     runs-on: ubuntu-22.04
     environment: stage
-    # Only run for pushes/PRs to stage branch or d/** branches
+    # Only run for pushes/PRs to d/** branches
     if: >
-      (github.event_name == 'push' && (github.ref == 'refs/heads/stage' || startsWith(github.ref, 'refs/heads/d/'))) ||
-      (github.event_name == 'pull_request' && (github.base_ref == 'stage' || startsWith(github.base_ref, 'd/')))
+      (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/d/')) ||
+      (github.event_name == 'pull_request' && startsWith(github.base_ref, 'd/'))
 
     steps:
       - name: Checkout
