@@ -15,6 +15,7 @@ import {
   summaryVote,
   trackSignBatches,
   voterScreen,
+  waitForHydration,
   walkQuestion,
 } from './helpers/flows'
 import { expect, prepareContext, test } from './helpers/fixtures'
@@ -144,7 +145,9 @@ test.describe('question-by-question voting', () => {
         const other = await otherContext.newPage()
         await other.goto(`/processes/${processId}`)
         await expect(voterScreen(other, 'closed')).toBeVisible({ timeout: 60_000 })
-        await other.getByTestId('voter-check-vote').click()
+        const checkVote = other.getByTestId('voter-check-vote')
+        await waitForHydration(checkVote, 30_000)
+        await checkVote.click()
         await identifyWithMemberNumber(other, member, 'alreadyVoted')
         expect(await receiptCodes(voterScreen(other, 'alreadyVoted'))).toHaveLength(2)
       } finally {
