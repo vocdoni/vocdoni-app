@@ -26,8 +26,8 @@ import { expect, prepareContext, test } from './helpers/fixtures'
  * process every 10 seconds with jitter while the vote is live, every 30 outside it; every "auto" wait below gives it
  * 90). Covers the walk as the questions open: the summary while nothing is open, a question voted from it with exactly
  * one ballot in the `sign-batch` request, its result once it closes, an abstention, "Previous question", a question that
- * closes on screen and one that opens while the voter reads another, then the voter's codes once the vote ends, its results and the receipt
- * checked from another device.
+ * closes on screen and one that opens while the voter reads another, then the voter's codes once the vote ends, its
+ * results and the receipt checked from another device.
  *
  * Needs the app server to run without QUESTION_BY_QUESTION=false (it is on by default).
  */
