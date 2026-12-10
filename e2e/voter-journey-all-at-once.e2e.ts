@@ -163,10 +163,11 @@ test.describe('the walk voter journey', () => {
       await expect(summaryVote(secondVoter, 0)).toBeVisible(AUTO)
       await expect(secondSummary).toBeVisible()
 
-      // --- 6. the end: closed, then the final results -------------------------
+      // --- 6. the end: the voter keeps their codes, then the final results -------------------------
       await endVote(page, processId)
-      await expect(voterScreen(voter, 'closed')).toBeVisible(AUTO)
-      await voterScreen(voter, 'closed')
+      await expect(voterScreen(voter, 'alreadyVoted')).toBeVisible(AUTO)
+      expect(await receiptCodes(voterScreen(voter, 'alreadyVoted'))).toEqual(castCodes)
+      await voterScreen(voter, 'alreadyVoted')
         .getByRole('button', { name: /^Show the results$/ })
         .click()
       await expect(voterScreen(voter, 'results')).toBeVisible()
