@@ -1,7 +1,8 @@
 import { act, render, waitFor } from '@testing-library/react'
-import { AllProviders } from '~src/test-utils'
+import { AllProviders, createTestQueryClient } from '~src/test-utils'
 import { useVoterFlow, type VoterFlow } from './flow-context'
-import { VoterFlowProvider } from './VoterFlowProvider'
+import { VoterFlowProvider, VoterServerNow } from './VoterFlowProvider'
+import { voterCheckKey } from './use-voter-check'
 
 // The SDK hooks the provider reads, stubbed: here only what `cast` does with a `vote()` that throws matters.
 const sdk = vi.hoisted(() => ({
@@ -9,6 +10,14 @@ const sdk = vi.hoisted(() => ({
   errors: {} as Record<string, unknown>,
   // The answers the SDK left out of the last cast (`droppedQuestions`), set by a test's `vote()`.
   dropped: [] as { questionId: string; reason?: string }[],
+  // The check's questions when a test sets them; the default answer otherwise.
+  checkQuestions: undefined as Record<string, unknown>[] | undefined,
+  // Null once the voter's session is gone: the check query is then disabled and its data goes with it.
+  authToken: 'tok' as string | null,
+  // The process the flow is on: 'p1' unless a test switches to another one.
+  processId: 'p1',
+  // The process's end, read by the schedule and the latch's key: a test moves it to repair the date.
+  endDate: '2099-12-01T19:00:00.000Z',
 }))
 vi.mock('@vocdoni/react-components', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@vocdoni/react-components')>()
@@ -18,7 +27,9 @@ vi.mock('@vocdoni/react-components', async (importOriginal) => {
     title: { default: 'Assemblea' },
     description: { default: '' },
     startDate: '2026-06-01T00:00:00.000Z',
-    endDate: '2099-12-01T19:00:00.000Z',
+    get endDate() {
+      return sdk.endDate
+    },
     census: { authFields: ['memberNumber'], twoFaFields: [], weighted: false, anonymous: false },
     questions: [1, 2].map((n) => ({
       id: `q${n}`,
@@ -41,20 +52,28 @@ vi.mock('@vocdoni/react-components', async (importOriginal) => {
       return { errors: sdk.errors }
     },
   }
+  // Another process, with the same questions, for a test that switches to it.
+  const other = { ...election, id: 'p2' }
   // One value for every render, as the SDK's state is between changes.
   const state = {
-    election,
+    get election() {
+      return sdk.processId === 'p2' ? other : election
+    },
     status: 'ONGOING',
     connected: true,
-    authToken: 'tok',
+    get authToken() {
+      return sdk.authToken
+    },
     check: async () => ({
       belongsToProcess: true,
-      questions: election.questions.map((question) => ({
-        questionId: question.id,
-        canVote: true,
-        hasVoted: false,
-        hasSigned: false,
-      })),
+      questions:
+        sdk.checkQuestions ??
+        election.questions.map((question) => ({
+          questionId: question.id,
+          canVote: true,
+          hasVoted: false,
+          hasSigned: false,
+        })),
     }),
     clearVoter: () => undefined,
     voting: false,
@@ -87,10 +106,122 @@ const Probe = () => {
   return null
 }
 
+describe('VoterFlowProvider end by the check', () => {
+  // A device clock an hour behind the server's: not trusted, so the vote's end is only read from the check.
+  const BEHIND_MS = 60 * 60_000
+  const closed = [
+    { questionId: 'q1', canVote: false, hasVoted: false, hasSigned: false, votableNow: false, reason: 'closed' },
+    { questionId: 'q2', canVote: false, hasVoted: false, hasSigned: false, votableNow: false, reason: 'closed' },
+  ]
+  // One client for every render: a rerender must keep the cached check, as the app's own provider does.
+  const queryClient = createTestQueryClient()
+  const tree = (serverNow: number) => (
+    <AllProviders queryClient={queryClient}>
+      <VoterServerNow.Provider value={serverNow}>
+        <VoterFlowProvider brand={{ branded: false, name: 'Ateneu' }}>
+          <Probe />
+        </VoterFlowProvider>
+      </VoterServerNow.Provider>
+    </AllProviders>
+  )
+
+  afterEach(() => {
+    sdk.checkQuestions = undefined
+    sdk.authToken = 'tok'
+    sdk.processId = 'p1'
+    sdk.endDate = '2099-12-01T19:00:00.000Z'
+    queryClient.clear()
+  })
+
+  it('the check reads the vote over when every question is closed, whatever the device clock says', async () => {
+    sdk.checkQuestions = closed
+    render(tree(Date.now() + BEHIND_MS))
+    await waitFor(() => expect(probe.current?.facts.endedBySchedule).toBe(true))
+  })
+
+  it('keeps the end the check read after its data goes (a lost session), for this process', async () => {
+    sdk.checkQuestions = closed
+    const { rerender } = render(tree(Date.now() + BEHIND_MS))
+    await waitFor(() => expect(probe.current?.facts.endedBySchedule).toBe(true))
+    sdk.authToken = null
+    rerender(tree(Date.now() + BEHIND_MS))
+    // The check's data is gone: no answer, so nothing it reads is left.
+    await waitFor(() => expect(probe.current?.facts.membership).toBe('pending'))
+    expect(probe.current?.facts.endedBySchedule).toBe(true)
+  })
+
+  it('releases the end when the check answers votable again (a repaired end date)', async () => {
+    sdk.checkQuestions = closed
+    render(tree(Date.now() + BEHIND_MS))
+    await waitFor(() => expect(probe.current?.facts.endedBySchedule).toBe(true))
+    sdk.checkQuestions = closed.map((question) => ({
+      questionId: question.questionId,
+      canVote: true,
+      hasVoted: false,
+      hasSigned: false,
+      votableNow: true,
+    }))
+    await act(async () => {
+      await queryClient.invalidateQueries({ queryKey: voterCheckKey('p1') })
+    })
+    await waitFor(() => expect(probe.current?.facts.endedBySchedule).toBe(false))
+  })
+
+  it('reopens the vote when the end date moves later, without the check asked by hand', async () => {
+    // The end the check read as closed is in the past; the trusted clock lets the schedule end the vote too.
+    sdk.endDate = new Date(Date.now() - BEHIND_MS).toISOString()
+    sdk.checkQuestions = closed
+    const { rerender } = render(tree(Date.now()))
+    await waitFor(() => expect(probe.current?.facts.membership).toBe('ok'))
+    await waitFor(() => expect(probe.current?.facts.endedBySchedule).toBe(true))
+    sdk.endDate = new Date(Date.now() + BEHIND_MS).toISOString()
+    sdk.checkQuestions = closed.map((question) => ({
+      questionId: question.questionId,
+      canVote: true,
+      hasVoted: false,
+      hasSigned: false,
+      votableNow: true,
+    }))
+    rerender(tree(Date.now()))
+    await waitFor(() => expect(probe.current?.facts.endedBySchedule).toBe(false))
+  })
+
+  it('keeps the end when the check answers but no question is votable', async () => {
+    sdk.checkQuestions = closed
+    const { rerender } = render(tree(Date.now() + BEHIND_MS))
+    await waitFor(() => expect(probe.current?.facts.endedBySchedule).toBe(true))
+    sdk.checkQuestions = closed.map((question) => ({
+      questionId: question.questionId,
+      canVote: false,
+      hasVoted: false,
+      hasSigned: false,
+      votableNow: false,
+      reason: 'not_eligible',
+    }))
+    await act(async () => {
+      await queryClient.invalidateQueries({ queryKey: voterCheckKey('p1') })
+    })
+    rerender(tree(Date.now() + BEHIND_MS))
+    expect(probe.current?.facts.endedBySchedule).toBe(true)
+  })
+
+  it('does not carry the end into another process', async () => {
+    sdk.checkQuestions = closed
+    const { rerender } = render(tree(Date.now() + BEHIND_MS))
+    await waitFor(() => expect(probe.current?.facts.endedBySchedule).toBe(true))
+    sdk.processId = 'p2'
+    sdk.checkQuestions = undefined
+    rerender(tree(Date.now() + BEHIND_MS))
+    await waitFor(() => expect(probe.current?.facts.membership).toBe('ok'))
+    expect(probe.current?.facts.endedBySchedule).toBe(false)
+  })
+})
+
 describe('VoterFlowProvider cast', () => {
   afterEach(() => {
     sdk.errors = {}
     sdk.dropped = []
+    sdk.checkQuestions = undefined
   })
 
   it('drops the outcome of a cast that settles after the voter signed out, so the next voter gets no receipt', async () => {

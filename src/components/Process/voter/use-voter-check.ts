@@ -1,11 +1,24 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { VocdoniApiError } from '@vocdoni/api-client'
-import type { ProcessCheckResponse } from '@vocdoni/api-types'
+import type { ProcessCheckResponse, ProcessQuestionStatus, QuestionNotVotableReason } from '@vocdoni/api-types'
 import { useEffect, useRef, useState } from 'react'
 import { checkRetryDelay, jitterFactor } from './live'
 import type { Membership } from './voter-flow'
 
 export const voterCheckKey = (id: string | undefined) => ['voter-check', id] as const
+
+const CLOSED: QuestionNotVotableReason = 'closed'
+const ZERO_WEIGHT: QuestionNotVotableReason = 'zero_weight'
+
+/** The reasons that explain `canVote: false` as "not this voter's question" (saas-backend's /check precedence). */
+const NOT_THEIRS: ReadonlySet<QuestionNotVotableReason> = new Set<QuestionNotVotableReason>([
+  'not_in_census',
+  'not_eligible',
+])
+
+/** The check answers `votableNow`, so its `reason` can be read. Absent (an older backend) is unknown, never false. */
+const reportsVotableNow = (questions: readonly ProcessQuestionStatus[]): boolean =>
+  questions.some((question) => typeof question.votableNow === 'boolean')
 
 const isUnauthorized = (error: unknown) => error instanceof VocdoniApiError && error.status === 401
 
@@ -22,11 +35,11 @@ type VoterCheckInput = {
   authToken: string | null
   connected: boolean
   check: () => Promise<ProcessCheckResponse>
-  /** Changes whenever the process status or any question status changes: the check runs again. */
+  /** Changes whenever the process status, its end or any question status changes: the check runs again. */
   statusKey: string
   /**
-   * While it runs, `canVote: false` means ineligible; the backend zeroes every `canVote` once the vote ends (the SDK
-   * allows five minutes of clock skew).
+   * The fallback for a check without `votableNow`, and for an unrecognised `reason`: while it runs, `canVote: false`
+   * means ineligible; the backend zeroes every `canVote` once the vote ends (the SDK allows five minutes of skew).
    */
   running: boolean
 }
@@ -82,6 +95,14 @@ export const useVoterCheck = ({ id, authToken, connected, check, statusKey, runn
     if (connected) void queryClient.invalidateQueries({ queryKey: voterCheckKey(id) })
   }, [statusKey, connected, id, queryClient])
 
+  const answers = query.data?.questions ?? []
+  const known = reportsVotableNow(answers)
+  // A zero weight is the voter's, on every question: nothing to vote, unless something was already cast.
+  const zeroWeight =
+    known &&
+    answers.some((question) => question.reason === ZERO_WEIGHT) &&
+    !answers.some((question) => question.hasVoted || question.hasSigned)
+
   let membership: Membership = 'pending'
   if (!connected) membership = 'idle'
   else if (query.status === 'error' && isUnauthorized(query.error)) membership = 'sessionLost'
@@ -93,19 +114,33 @@ export const useVoterCheck = ({ id, authToken, connected, check, statusKey, runn
   // A member the check lists no question for has nothing to vote here: the same screen as a non-member, with "Surt",
   // not a wait for a per-question state that never comes and a false "session expired" (gate F9).
   else if (query.data) {
-    membership = query.data.belongsToProcess && query.data.questions.length > 0 ? 'ok' : 'notInProcess'
+    membership = query.data.belongsToProcess && answers.length > 0 && !zeroWeight ? 'ok' : 'notInProcess'
   }
 
-  const answers = query.data?.questions ?? []
-  // The questions this voter is not eligible for (a question restricted to part of the census). After the end the
-  // backend reads every question `canVote: false`, which is no eligibility answer: it counts only while the vote runs.
-  // Voted or signed questions are never ineligible, as the SDK checks those first.
+  // The questions restricted away from this voter (never a voted or signed one, as the SDK checks those first). With
+  // `reason` it is the check's own word and outlives the end; without it, `canVote: false` counts only while the vote
+  // runs, as the backend zeroes every question after the end.
+  const heuristic = answers.some((question) => question.canVote === true) || running
+  const countsIneligible = known || heuristic
   const ineligibleIds =
-    query.data?.belongsToProcess && (answers.some((question) => question.canVote === true) || running)
+    query.data?.belongsToProcess && countsIneligible
       ? answers
-          .filter((question) => question.canVote === false && !question.hasVoted && !question.hasSigned)
+          .filter((question) => {
+            if (question.canVote !== false || question.hasVoted || question.hasSigned) return false
+            // An unrecognised future reason keeps the old rule: it is not `closed`, the only reason that is the end.
+            if (!known) return true
+            return (
+              NOT_THEIRS.has(question.reason as QuestionNotVotableReason) || (question.reason !== CLOSED && heuristic)
+            )
+          })
           .map((question) => question.questionId)
       : []
+  // canVote: false explained by `closed` is the process past its end by the server's clock; a single ended question
+  // alone keeps canVote, so it does not count.
+  const endedByCheck = known && answers.some((question) => question.canVote === false && question.reason === CLOSED)
+  // An answer without `closed` does not mean the vote is open: the backend reports not_in_census and not_eligible
+  // ahead of it, so only a question this voter can cast counts.
+  const openByCheck = known && answers.some((question) => question.canVote === true)
   // Every question this voter may vote is on chain: a vote cast from another device, or the only questions open to
   // them (audit F9). A question the check leaves them out of counts as no open question.
   const votedElsewhere =
@@ -114,5 +149,5 @@ export const useVoterCheck = ({ id, authToken, connected, check, statusKey, runn
     answers.every((question) => question.hasVoted || ineligibleIds.includes(question.questionId))
   // The questions the check's last answer lists as on chain, re-read after every cast and when a status changes.
   const votedIds = answers.filter((question) => question.hasVoted).map((question) => question.questionId)
-  return { membership, votedElsewhere, votedIds, ineligibleIds }
+  return { membership, votedElsewhere, votedIds, ineligibleIds, endedByCheck, openByCheck }
 }
