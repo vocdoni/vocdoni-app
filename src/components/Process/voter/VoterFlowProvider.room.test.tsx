@@ -39,7 +39,8 @@ const sdk = vi.hoisted(() => ({
   initialStatus: 'PAUSED' as string | undefined,
   // The process status the SDK computes (`useElection().status`).
   status: 'ONGOING',
-  // The creator's layout choice, on every question's metadata (`voterLayout`); unset for a vote that predates it (together unless paused).
+  // The creator's layout choice, on every question's metadata (`voterLayout`); unset for a vote that predates it
+  // (together unless it started paused).
   voterLayout: undefined as 'together' | 'oneByOne' | undefined,
   // Which questions its voters see (`voterQuestions`); unset for a vote that predates it.
   voterQuestions: undefined as 'all' | 'open' | undefined,
@@ -561,6 +562,16 @@ describe('VoterFlowProvider, every question on one screen (voterLayout together)
     sdk.voterLayout = 'together'
   })
 
+  it('a vote with no stored layout that did not start paused shows its open set together', async () => {
+    sdk.initialStatus = undefined
+    sdk.voterLayout = undefined
+    sdk.statuses = ['ONGOING', 'ONGOING', 'ONGOING']
+    sdk.checkVoted = []
+    await renderFlow()
+    expect(probe.current?.facts.openSetTogether).toBe(true)
+    expect(probe.current?.screen).toEqual({ kind: 'roomSet', set: [0, 1, 2] })
+  })
+
   it('casts only the open questions, whatever answers the disabled ones hold', async () => {
     sdk.statuses = ['RESULTS', 'ONGOING', 'PAUSED']
     await renderFlow()
@@ -656,7 +667,7 @@ describe('VoterFlowProvider, every question on one screen (voterLayout together)
     expect(screen.getByRole('radio', { name: 'No' })).not.toBeChecked()
   })
 
-  it('a set whose earlier cast had an unknown outcome, found whole on chain, is this device’s and names its answers', async () => {
+  it('a set whose earlier cast had an unknown outcome, found whole on chain, names its answers', async () => {
     sdk.statuses = ['RESULTS', 'ONGOING', 'ONGOING']
     await renderFlow()
     act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
