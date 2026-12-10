@@ -17,7 +17,8 @@ import { useAnonymityLabels } from '~components/Process/anonymityLabels'
 import { Tooltip } from '~components/ui/Tooltip'
 import { useAppEnv } from '~src/app-env'
 import { useValidations } from '~utils/validation'
-import { Process } from '../common'
+import { Process, SelectorTypes } from '../common'
+import { useBlankChoiceLockedToast } from '../useBlankChoiceLockedToast'
 
 type SelectOption<T = string> = {
   value: T
@@ -152,10 +153,12 @@ export const ExtraConfig = () => {
   const { t } = useTranslation()
   const {
     control,
+    getValues,
     formState: { errors },
   } = useFormContext<Process>()
   const { required } = useValidations()
   const { DISABLE_ANONYMOUS_VOTING: disableAnonymousVoting } = useAppEnv()
+  const notifyBlankChoiceLocked = useBlankChoiceLockedToast()
 
   const resultVisibilityOptions: SelectOption[] = [
     { value: 'live', label: t('process_create.result_visibility.live', 'Live results') },
@@ -183,7 +186,18 @@ export const ExtraConfig = () => {
               <Select
                 inputId='resultVisibility'
                 value={resultVisibilityOptions.find((opt) => opt.value === field.value)}
-                onChange={(opt) => field.onChange(opt.value)}
+                onChange={(opt) => {
+                  // Only a user pick lands here (a draft restores the field with reset), so the notice never shows on load.
+                  const becameHidden = opt.value === 'hidden' && field.value !== 'hidden'
+                  field.onChange(opt.value)
+                  if (becameHidden) {
+                    notifyBlankChoiceLocked(
+                      getValues('questions').filter(
+                        (question) => question.blankChoice && question.type === SelectorTypes.Multiple
+                      ).length
+                    )
+                  }
+                }}
                 options={resultVisibilityOptions}
                 placeholder={t('process_create.result_visibility.live', 'Live results')}
               />

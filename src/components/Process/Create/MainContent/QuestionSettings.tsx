@@ -1,8 +1,9 @@
 import { Box, FieldRoot as FormControl, HStack, Switch } from '@chakra-ui/react'
-import { Control, Controller, UseFormSetValue } from 'react-hook-form'
+import { Control, Controller, useFormContext, UseFormSetValue } from 'react-hook-form'
 import { Trans, useTranslation } from 'react-i18next'
 import { Select } from '~components/Form/Select'
 import { Process, SelectorTypes } from '../common'
+import { useBlankChoiceLockedToast } from '../useBlankChoiceLockedToast'
 
 interface SelectOption {
   value: SelectorTypes
@@ -26,6 +27,8 @@ export const QuestionSettings = ({
   setValue: UseFormSetValue<Process>
 }) => {
   const { t } = useTranslation()
+  const { getValues } = useFormContext<Process>()
+  const notifyBlankChoiceLocked = useBlankChoiceLockedToast()
 
   return (
     <HStack gap='4' flexWrap='wrap' justifyContent='flex-end'>
@@ -62,12 +65,21 @@ export const QuestionSettings = ({
             ]
 
             const handleOnChange = (option: SelectOption) => {
+              const becameMultiple = option?.value === SelectorTypes.Multiple && field.value !== SelectorTypes.Multiple
               field.onChange(option?.value)
               // Choice limits only apply to multiple choice: drop the ones left
               // behind so they can't leak into the published question.
               if (option?.value === SelectorTypes.Single) {
                 setValue(`questions.${index}.minNumberOfChoices`, null)
                 setValue(`questions.${index}.maxNumberOfChoices`, null)
+              }
+              // Only a user pick lands here, so the notice never shows on a draft load.
+              if (
+                becameMultiple &&
+                getValues('resultVisibility') === 'hidden' &&
+                getValues(`questions.${index}.blankChoice`)
+              ) {
+                notifyBlankChoiceLocked(1)
               }
             }
 

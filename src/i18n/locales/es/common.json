@@ -1344,6 +1344,9 @@
     "basic_configuration": "Configuración básica",
     "blank_choice": {
       "locked": "El voto en blanco no está disponible en preguntas de elección múltiple mientras los resultados están ocultos.",
+      "locked_notice_one": "Se ha desactivado el voto en blanco en {{count}} pregunta de elección múltiple porque los resultados están ocultos.",
+      "locked_notice_many": "Se ha desactivado el voto en blanco en {{count}} preguntas de elección múltiple porque los resultados están ocultos.",
+      "locked_notice_other": "Se ha desactivado el voto en blanco en {{count}} preguntas de elección múltiple porque los resultados están ocultos.",
       "switch": "Añadir una opción de voto en blanco",
       "title": "Voto en blanco"
     },

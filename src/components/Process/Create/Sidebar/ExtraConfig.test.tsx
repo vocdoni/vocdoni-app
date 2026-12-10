@@ -1,8 +1,20 @@
+import { act } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { FormProvider, useForm, useFormContext } from 'react-hook-form'
+import { FormProvider, useForm, useFormContext, UseFormReturn } from 'react-hook-form'
 import { render, screen } from '~src/test-utils'
-import { defaultProcessValues, Process } from '../common'
+import { defaultProcessValues, defaultQuestion, Process, SelectorTypes } from '../common'
 import { ExtraConfig } from './ExtraConfig'
+
+const mockToast = vi.fn()
+
+// The test render wraps the app's ToastProvider, so keep the rest of the module real.
+vi.mock('~components/Toast', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('~components/Toast')>()),
+  useToast: () => mockToast,
+}))
+
+// Exposes the form the sidebar writes to, so the tests can set values the way a draft load does.
+let form: UseFormReturn<Process>
 
 const AnonymityWatcher = () => {
   const { watch } = useFormContext<Process>()
@@ -18,11 +30,16 @@ const AnonymityWatcher = () => {
 const Harness = ({
   startPaused = false,
   resultVisibility = defaultProcessValues.resultVisibility,
+  questions = defaultProcessValues.questions,
 }: {
   startPaused?: boolean
   resultVisibility?: Process['resultVisibility']
+  questions?: Process['questions']
 }) => {
-  const methods = useForm<Process>({ defaultValues: { ...defaultProcessValues, startPaused, resultVisibility } })
+  const methods = useForm<Process>({
+    defaultValues: { ...defaultProcessValues, startPaused, resultVisibility, questions },
+  })
+  form = methods
 
   return (
     <FormProvider {...methods}>
@@ -104,5 +121,72 @@ describe('ExtraConfig results for voters', () => {
     await user.click(screen.getByRole('checkbox', { name: label }))
 
     expect(screen.getByTestId('form-showVoterResults')).toHaveTextContent('true')
+  })
+})
+
+describe('ExtraConfig blank vote notice', () => {
+  const multipleBlank = { ...defaultQuestion, type: SelectorTypes.Multiple, blankChoice: true }
+  const pickResultVisibility = async (option: string) => {
+    const user = userEvent.setup()
+    await user.click(screen.getByRole('combobox', { name: 'Result visibility' }))
+    await user.click(await screen.findByText(option))
+  }
+
+  beforeEach(() => {
+    mockToast.mockClear()
+  })
+
+  it('tells the organizer how many blank options hiding the results turned off', async () => {
+    render(
+      <Harness
+        resultVisibility='live'
+        questions={[multipleBlank, multipleBlank, { ...defaultQuestion, blankChoice: true }]}
+      />
+    )
+
+    await pickResultVisibility('Hidden until the end')
+
+    expect(mockToast).toHaveBeenCalledTimes(1)
+    expect(mockToast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: 'Blank votes were turned off on 2 multiple choice questions because results are hidden.',
+        type: 'info',
+      })
+    )
+  })
+
+  it('says nothing when no blank option gets locked', async () => {
+    render(
+      <Harness
+        resultVisibility='live'
+        questions={[
+          { ...defaultQuestion, blankChoice: true },
+          { ...defaultQuestion, type: SelectorTypes.Multiple },
+        ]}
+      />
+    )
+
+    await pickResultVisibility('Hidden until the end')
+
+    expect(mockToast).not.toHaveBeenCalled()
+  })
+
+  it('says nothing when the results become live', async () => {
+    render(<Harness resultVisibility='hidden' questions={[multipleBlank]} />)
+
+    await pickResultVisibility('Live results')
+
+    expect(mockToast).not.toHaveBeenCalled()
+  })
+
+  it('says nothing on load or on a programmatic change', () => {
+    const { unmount } = render(<Harness resultVisibility='hidden' questions={[multipleBlank]} />)
+    expect(mockToast).not.toHaveBeenCalled()
+    unmount()
+
+    render(<Harness resultVisibility='live' questions={[multipleBlank]} />)
+    act(() => form.setValue('resultVisibility', 'hidden'))
+
+    expect(mockToast).not.toHaveBeenCalled()
   })
 })

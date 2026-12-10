@@ -1344,6 +1344,9 @@
     "basic_configuration": "Configuration de base",
     "blank_choice": {
       "locked": "Le vote blanc n'est pas disponible pour les questions à choix multiple tant que les résultats sont masqués.",
+      "locked_notice_one": "Le vote blanc a été désactivé pour {{count}} question à choix multiple, car les résultats sont masqués.",
+      "locked_notice_many": "Le vote blanc a été désactivé pour {{count}} questions à choix multiple, car les résultats sont masqués.",
+      "locked_notice_other": "Le vote blanc a été désactivé pour {{count}} questions à choix multiple, car les résultats sont masqués.",
       "switch": "Ajouter une option de vote blanc",
       "title": "Vote blanc"
     },

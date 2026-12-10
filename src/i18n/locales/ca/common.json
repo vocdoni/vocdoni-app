@@ -1344,6 +1344,9 @@
     "basic_configuration": "Configuració bàsica",
     "blank_choice": {
       "locked": "El vot en blanc no està disponible en preguntes d'elecció múltiple mentre els resultats estan ocults.",
+      "locked_notice_one": "S'ha desactivat el vot en blanc en {{count}} pregunta d'elecció múltiple perquè els resultats estan ocults.",
+      "locked_notice_many": "S'ha desactivat el vot en blanc en {{count}} preguntes d'elecció múltiple perquè els resultats estan ocults.",
+      "locked_notice_other": "S'ha desactivat el vot en blanc en {{count}} preguntes d'elecció múltiple perquè els resultats estan ocults.",
       "switch": "Afegeix una opció de vot en blanc",
       "title": "Vot en blanc"
     },
