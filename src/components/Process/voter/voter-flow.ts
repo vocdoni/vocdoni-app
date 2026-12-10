@@ -595,7 +595,12 @@ export const deriveVoterScreen = (facts: VoterFacts, asked: VoterLocalState): Vo
 
   const results: VoterScreen = { kind: 'results', state: resultsStateOf(facts) }
   const over = isVoteOver(facts)
-  if (over && !local.checkReceipt) return local.viewResults ? results : { kind: 'closed' }
+  if (over && !local.checkReceipt) {
+    if (local.viewResults) return results
+    // A connected voter who cast keeps their codes. A failed cast stays closed: that screen says what it left on chain.
+    const cast = facts.connected && local.castError === null && !!facts.room?.questions.some(isRoomCast)
+    return cast ? { kind: 'alreadyVoted' } : { kind: 'closed' }
+  }
   // A question-by-question vote between two questions mixes ended and paused ones (PROCESS_UNKNOWN): not unavailable.
   if (facts.status === null || !facts.room || facts.room.questions.length === 0) return { kind: 'unavailable' }
 

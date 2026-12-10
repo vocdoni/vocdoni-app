@@ -169,6 +169,32 @@ describe('deriveVoterScreen: precedence, first match wins', () => {
     expect(screen({ status: 'ENDED', connected: false }, { checkReceipt: true })).toEqual({ kind: 'identify' })
   })
 
+  it('once the vote is over, a connected voter who cast keeps their codes (already voted)', () => {
+    const all = roomOf(
+      [
+        ['closed', 'recorded', 1],
+        ['closed', 'recorded', 2],
+      ],
+      'closed'
+    )
+    const some = roomOf([['closed', 'recorded', 1], 'closed'], 'closed')
+    const anonymous = roomOf([['closed', 'authorised', 1], 'closed'], 'closed')
+    for (const room of [all, some, anonymous]) {
+      expect(screen({ status: 'ENDED', room })).toEqual({ kind: 'alreadyVoted' })
+      expect(screen({ endedBySchedule: true, room })).toEqual({ kind: 'alreadyVoted' })
+      expect(screen({ status: 'ENDED', room }, { viewResults: true })).toEqual({ kind: 'results', state: 'final' })
+      expect(screen({ status: 'ENDED', room }, { checkReceipt: true })).toEqual({ kind: 'alreadyVoted' })
+      expect(screen({ status: 'ENDED', room, connected: false })).toEqual({ kind: 'closed' })
+    }
+  })
+
+  it('once the vote is over, a connected voter with nothing cast, or a failed cast, stays on closed', () => {
+    const none = roomOf(['closed', ['closed', 'unknown', 1]], 'closed')
+    expect(screen({ status: 'ENDED', room: none })).toEqual({ kind: 'closed' })
+    const some = roomOf([['closed', 'recorded', 1], 'closed'], 'closed')
+    expect(screen({ status: 'ENDED', room: some }, { castError: 'errors.vote_failed' })).toEqual({ kind: 'closed' })
+  })
+
   it('a member who may vote no question, and cast none, lands on notEligible', () => {
     const none = roomOf(['open', 'open'])
     none.questions = none.questions.map((entry) => ({ ...entry, eligible: false }))
