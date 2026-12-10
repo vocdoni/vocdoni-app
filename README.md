@@ -212,12 +212,13 @@ files. The best way to work with translations is:
 
 Only `app.vocdoni.io` allows search engines to crawl: every other hostname serves a `robots.txt` with `Disallow: /`, decided per request in `server/robots.mjs`.
 
-Pushes and pull requests to `main`, `h/**` and `d/**` are validated by the
+Pushes and pull requests to `main`, `hotfix/**` and `d/**` are validated by the
 GitHub Actions test workflow, which runs lint, test, and env-specific production
-builds. A branch runs the workflows of its own commit, so an `h/` branch cut
-from a commit without these triggers gets no such run.
+builds. A branch runs the workflows of its own commit, so a `hotfix/` branch cut
+from a commit without these triggers gets no such run and no image: build the
+image with the Image workflow's Run workflow, from `main`, giving the commit.
 
-A hotfix for a deployed commit lands on `main` first, then goes with `git cherry-pick -x` to a branch cut from the deployed commit (e.g. `h/sdk-0.5.1`), whose pushes publish an image. vocdoni-infra pins a commit that is not on `main` only from a hotfix branch whose fixes are all on `main`.
+A hotfix for a deployed commit lands on `main` first, then goes with `git cherry-pick -x` to a branch cut from the deployed commit (e.g. `hotfix/sdk-0.5.1`), whose pushes publish an image. vocdoni-infra pins a commit that is not on `main` only from a hotfix branch whose fixes are all on `main`.
 
 ## Contributing
 

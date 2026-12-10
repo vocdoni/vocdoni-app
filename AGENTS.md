@@ -136,13 +136,14 @@ The full rules are in `DESIGN.md` and `docs/ui-guidelines.md`; `src/theme/style-
   branches. Each push to `main` publishes `ghcr.io/vocdoni/vocdoni-app:<sha>` and asks vocdoni-infra to deploy it to
   app-dev.vocdoni.io; vocdoni-infra then pins a commit's image for app-stg, and from there for production.
 - Hotfixes for a deployed commit, only when asked: the fix lands on `main` first, then goes with `git cherry-pick -x`
-  to an `h/<name>` branch cut from the deployed commit. vocdoni-infra pins a commit that is not on `main` only from a
-  hotfix branch, with every fix already on `main`. Nothing runs the integration suite there by itself: run it before
+  to a `hotfix/<name>` branch cut from the deployed commit. vocdoni-infra pins a commit that is not on `main` only from
+  such a branch, with every fix already on `main`. Nothing runs the integration suite there by itself: run it before
   the commit is pinned (`integration/README.md`). `d/<name>` branches are long-lived client deployments: do not branch
   from or target them unless the task is about that deployment.
-- CI (`.github/workflows/test.yml`) runs lint, tests and a build on PRs to `main`, `h/**` and `d/**` only. On any other
-  base (a stacked PR), and on an `h/` branch whose commit has a `test.yml` without `h/**`, run `pnpm lint` and
-  `pnpm test` yourself.
+- CI (`.github/workflows/test.yml`) runs lint, tests and a build on PRs to `main`, `hotfix/**` and `d/**` only. On any
+  other base (a stacked PR), and on a `hotfix/` branch whose commit has a `test.yml` without `hotfix/**`, run
+  `pnpm lint` and `pnpm test` yourself. If that commit has no `image.yml` either, build its image with Run workflow on
+  the Image workflow from `main`.
 - The integration workflow runs on merges into `main`, on PRs with a sticky `/integration` comment, and on demand. When
   a PR depends on an unmerged `saas-backend`, `vocdoni-sequencer` or `vocdoni-integrator-sdk` change, post a PR comment
   holding only `/integration <key>=<PR>` (keys: `saas-backend`, `vocdoni-sequencer`, `integrator-sdk`; no signature)

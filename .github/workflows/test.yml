@@ -4,7 +4,7 @@ on:
   push:
     branches:
       - main
-      - h/**
+      - hotfix/**
       - d/**
   pull_request:
 
@@ -19,8 +19,8 @@ jobs:
     runs-on: ubuntu-22.04
     environment: develop
     if: >
-      (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/h/'))) ||
-      (github.event_name == 'pull_request' && (github.base_ref == 'main' || startsWith(github.base_ref, 'h/')))
+      (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/hotfix/'))) ||
+      (github.event_name == 'pull_request' && (github.base_ref == 'main' || startsWith(github.base_ref, 'hotfix/')))
 
     steps:
       - name: Checkout

@@ -642,8 +642,8 @@ jobs:
           SAAS_URL: http://localhost:8080
         run: |
           if [ ! -f scripts/integration-stripe-sweep.mjs ]; then
-            # A comment run uses this workflow on a checkout that can predate the sweep (a hotfix PR into an
-            # `h/` branch cut from an older commit). The sweep is a backstop and must not turn the run red.
+            # A comment run uses this workflow on a checkout that can predate the sweep (a hotfix PR into a
+            # `hotfix/` branch cut from an older commit). The sweep is a backstop and must not turn the run red.
             echo "::notice::scripts/integration-stripe-sweep.mjs is not in this checkout, nothing to sweep"
             exit 0
           fi
