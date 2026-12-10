@@ -58,7 +58,7 @@ const previewText = (t: TFunction, { oneByOne, startPaused }: VoterLayoutChoices
     if (oneByOne) {
       return t('process_create.voter_layout.preview.one_by_one', {
         defaultValue:
-          'Voters answer one question per screen and review their answers before voting. They vote on every question at once. Afterwards they see each question with their vote and its receipt.',
+          'Voters see one question per screen and vote on each one on its own, or abstain on it. A summary at the end shows each question with their vote and its receipt.',
       })
     }
     return t('process_create.voter_layout.preview.together_all', {
@@ -323,7 +323,7 @@ const VoterLayoutForm = ({ initial, onClose }: { initial: VoterLayoutChoices; on
                   label: t('process_create.voter_layout.layout.one_by_one', { defaultValue: 'One per screen' }),
                   help: t('process_create.voter_layout.layout.one_by_one_help', {
                     defaultValue:
-                      'Voters answer one question at a time and review their answers before voting. Best for many or long questions.',
+                      'Voters see one question at a time and vote on each one on its own. Best for many or long questions.',
                   }),
                 },
               ]}

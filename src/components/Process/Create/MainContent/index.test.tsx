@@ -224,7 +224,7 @@ describe('Questions', () => {
     // One text and schematic per combination, every question shown. One per screen numbers its step by the question
     // shown.
     it.each([
-      [true, false, /answer one question per screen and review/, 1, 'Question 1 of 3'],
+      [true, false, /see one question per screen and vote on each one on its own/, 1, 'Question 1 of 3'],
       [false, false, /it stays visible to voters/, 3, null],
       [true, true, /can browse every question, one per screen/, 1, 'Question 3 of 4'],
       [false, true, /vote on the open ones/, 4, null],
