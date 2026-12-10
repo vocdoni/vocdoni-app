@@ -492,6 +492,58 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     void queryClient.invalidateQueries({ queryKey: voterCheckKey(id) })
   }, [settleTurn]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // A together cast that landed in part, settled as the walk's is: each question by `castOutcomeOf`, so one found on
+  // chain that this device neither relayed nor held is another device's, and no answer is named for it.
+  const settlingGroup = useRef<{
+    members: readonly number[]
+    session: number
+    failure: ReturnType<typeof castFailureOf>
+    checkedOnChain: readonly string[]
+    before: Record<number, { heldBefore: boolean; onChainBefore: boolean; confirmedBefore: boolean }>
+  } | null>(null)
+  const [groupSettleTurn, setGroupSettleTurn] = useState(0)
+  useEffect(() => {
+    const cast = settlingGroup.current
+    if (!cast) return
+    settlingGroup.current = null
+    castingRef.current = false
+    setCasting(false)
+    if (cast.session !== sessionRef.current) return
+    const outcomeOf = (member: number) => {
+      const questionId = questions[member].id
+      const before = cast.before[member]
+      return castOutcomeOf({
+        relayed: voteStatus[questionId] === 'confirmed' && !before.confirmedBefore,
+        dropped: droppedQuestions.some((drop) => drop.questionId === questionId),
+        heldBefore: before.heldBefore,
+        onChainBefore: before.onChainBefore,
+        onChainNow: cast.checkedOnChain.includes(questionId) || onChain(questionId),
+        unconfirmed: cast.failure.unconfirmed,
+      })
+    }
+    const outcomes = cast.members.map(outcomeOf)
+    const landed = cast.members.filter((_, at) => outcomes[at] === 'landed')
+    const elsewhere = cast.members.filter((_, at) => outcomes[at] === 'votedElsewhere')
+    const stillToVote =
+      cast.members.find((member) => !landed.includes(member) && !elsewhere.includes(member)) ?? cast.members[0]
+    if (landed.length) {
+      dispatch({
+        type: 'castLanded',
+        keys: landed.map(String),
+        questionIds: landed.map((member) => questions[member].id),
+      })
+    }
+    // The failure shows on the first question still to vote.
+    failCast(cast.failure, questions[stillToVote].id)
+    if (id) void queryClient.invalidateQueries({ queryKey: electionQueryKeys.election(id) })
+    if (elsewhere.length) dispatch({ type: 'castFoundVoted', questionIds: elsewhere.map((at) => questions[at].id) })
+    // Nothing of the set is left to vote, and some of it is this device's: no failure to show.
+    if (landed.length && landed.length + elsewhere.length === cast.members.length) {
+      dispatch({ type: 'questionCastSucceeded' })
+    }
+    void queryClient.invalidateQueries({ queryKey: voterCheckKey(id) })
+  }, [groupSettleTurn]) // eslint-disable-line react-hooks/exhaustive-deps
+
   // The walk's cast: this question's answer and memo alone, named in `only`, so no other question is encoded or
   // signed. Its outcome is read for this question alone (`castOutcomeOf`).
   const castQuestion = useCallback(
@@ -599,8 +651,20 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     )
     if (unanswered !== undefined) return refuse(questions[unanswered].id, localize('validation.required'))
     const session = sessionRef.current
-    // Which of them were already on chain: a cast that landed some of them is not "another device".
-    const onChainAtPress = new Set(askedSet.filter((member) => onChain(questions[member].id)))
+    // What the SDK held for each question at the press: a partial outcome is read against it.
+    const before = Object.fromEntries(
+      askedSet.map((member) => {
+        const questionId = questions[member].id
+        return [
+          member,
+          {
+            heldBefore: !!pendingVotes[questionId] || latest.current.uncertain.includes(questionId),
+            onChainBefore: onChain(questionId),
+            confirmedBefore: voteStatus[questionId] === 'confirmed',
+          },
+        ]
+      })
+    )
     castingRef.current = true
     setCasting(true)
     dispatch({
@@ -611,6 +675,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
         String(questions.findIndex((entry) => entry.id === drop.questionId))
       ),
     })
+    let handed = false
     try {
       const all = formValuesFor(latest.current) as Record<string, unknown> & { memo?: Record<string, string> }
       const values: Record<string, unknown> = {}
@@ -632,28 +697,16 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
       const fresh = result === false ? await check().catch(() => null) : null
       if (session !== sessionRef.current) return
       if (result === false) {
-        // Landed in part: the failure shows on the first question still to vote, and no other device is blamed.
-        const landedNow = askedSet.filter(
-          (member) =>
-            !onChainAtPress.has(member) &&
-            fresh?.questions.some((entry) => entry.questionId === questions[member].id && entry.hasVoted)
-        )
-        const stillToVote = askedSet.find((member) => !landedNow.includes(member)) ?? askedSet[0]
-        // Every question of the cast is on chain, and none was before: another device voted them first. An
-        // unconfirmed cast never counts, nor a set whose earlier cast had an unknown outcome: that one is this device's.
-        const whole = !failure.unconfirmed && landedNow.length === askedSet.length
-        const earlier = ids.some((questionId) => latest.current.uncertain.includes(questionId))
-        // What landed of this device's cast names its answers, as a cast that landed whole does.
-        if (landedNow.length && !(whole && !earlier)) {
-          dispatch({
-            type: 'castLanded',
-            keys: landedNow.map(String),
-            questionIds: landedNow.map((member) => questions[member].id),
-          })
+        // The SDK publishes which questions it relayed in its state, a render after `vote()` resolves.
+        settlingGroup.current = {
+          members: askedSet,
+          session,
+          failure,
+          checkedOnChain: (fresh?.questions ?? []).filter((entry) => entry.hasVoted).map((entry) => entry.questionId),
+          before,
         }
-        failCast(failure, questions[stillToVote].id)
-        if (id) void queryClient.invalidateQueries({ queryKey: electionQueryKeys.election(id) })
-        if (whole) dispatch(earlier ? { type: 'questionCastSucceeded' } : { type: 'castFoundVoted', questionIds: ids })
+        handed = true
+        setGroupSettleTurn((turn) => turn + 1)
       } else {
         dispatch({ type: 'castLanded', keys: askedSet.map(String), questionIds: ids })
         // The cast that leaves nothing to cast is the one the voted view thanks the voter for (`castDone`).
@@ -663,28 +716,32 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
         )
         dispatch({ type: lastCast ? 'castSucceeded' : 'questionCastSucceeded' })
         if (id) void queryClient.invalidateQueries({ queryKey: electionQueryKeys.election(id) })
+        void queryClient.invalidateQueries({ queryKey: voterCheckKey(id) })
       }
-      void queryClient.invalidateQueries({ queryKey: voterCheckKey(id) })
     } catch (error) {
       console.error('Voter cast failed:', error)
       if (session === sessionRef.current) dispatch({ type: 'castFailed', message: '', at: Date.now() + serverOffset })
       void queryClient.invalidateQueries({ queryKey: voterCheckKey(id) })
     } finally {
-      castingRef.current = false
-      setCasting(false)
+      // A cast handed to the settling effect stays "casting" until its outcome is read.
+      if (!handed) {
+        castingRef.current = false
+        setCasting(false)
+      }
     }
   }, [
     check,
-    failCast,
     fmethods,
     id,
     localize,
     lockedNotice,
     onChain,
+    pendingVotes,
     queryClient,
     questions,
     serverOffset,
     vote,
+    voteStatus,
     voting,
   ])
 

@@ -650,6 +650,7 @@ describe('VoterFlowProvider, every question on one screen (voterLayout together)
     act(() => sdk.watch?.({ '2': '1' }, { name: '2' }))
     sdk.vote.mockImplementationOnce(async () => {
       sdk.checkVoted = ['q1', 'q2']
+      sdk.voteStatus = { q2: 'confirmed', q3: 'failed' }
       sdk.errors = { root: { vote: { message: 'errors.vote_failed' } } }
       return false
     })
@@ -664,6 +665,41 @@ describe('VoterFlowProvider, every question on one screen (voterLayout together)
     })
     // The read-only question ticks the answer that landed, as for a set that landed whole.
     expect(await screen.findByRole('radio', { name: 'Yes' })).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'No' })).not.toBeChecked()
+  })
+
+  it('a cast of two that fails on one, while the other is found on chain unrelayed, names no answer for it', async () => {
+    sdk.statuses = ['RESULTS', 'ONGOING', 'ONGOING']
+    const ReadOnlyQ2 = () =>
+      useVoterFlow().facts.room?.questions[1].cast === 'recorded' ? <QuestionReadOnly index={1} /> : null
+    render(
+      <AllProviders>
+        <VoterFlowProvider brand={{ branded: false, name: 'Ateneu' }}>
+          <Probe />
+          <ReadOnlyQ2 />
+        </VoterFlowProvider>
+      </AllProviders>
+    )
+    await waitFor(() => expect(probe.current?.facts.membership).toBe('ok'))
+    act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
+    act(() => sdk.watch?.({ '2': '1' }, { name: '2' }))
+    // Another device cast question 2 while this page was stale: the relay confirmed nothing of this cast.
+    sdk.vote.mockImplementationOnce(async () => {
+      sdk.checkVoted = ['q1', 'q2']
+      sdk.voteStatus = { q3: 'failed' }
+      sdk.errors = { root: { vote: { message: 'errors.vote_failed' } } }
+      return false
+    })
+    await act(async () => {
+      await probe.current?.castGroup()
+    })
+    expect(probe.current?.state).toMatchObject({
+      landed: {},
+      votedElsewhere: ['q2'],
+      castError: 'errors.vote_failed',
+      castQuestionId: 'q3',
+    })
+    expect(await screen.findByRole('radio', { name: 'Yes' })).not.toBeChecked()
     expect(screen.getByRole('radio', { name: 'No' })).not.toBeChecked()
   })
 
