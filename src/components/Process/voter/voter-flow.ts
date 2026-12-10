@@ -795,7 +795,7 @@ type QuestionShape = Parameters<typeof questionSelectionRange>[0]
  * Whether the answer picks the blank choice: alone it is a complete answer under any minimum, and with any other
  * choice the API refuses the ballot.
  */
-const blankPick = (question: QuestionShape, answer: string[]): 'alone' | 'mixed' | undefined => {
+export const blankPick = (question: QuestionShape, answer: string[]): 'alone' | 'mixed' | undefined => {
   // The published `Choice` has no `blank` until the SDK release.
   const blank = question.choices.find((choice) => (choice as { blank?: boolean }).blank)
   const picked = answer.filter((value) => value !== '')
