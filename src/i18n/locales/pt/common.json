@@ -1342,6 +1342,14 @@
     },
     "auto_start": "Iniciar imediatamente",
     "basic_configuration": "Configuração básica",
+    "blank_choice": {
+      "locked": "O voto em branco não está disponível em perguntas de escolha múltipla enquanto os resultados estão ocultos.",
+      "locked_notice_one": "O voto em branco foi desativado em {{count}} pergunta de escolha múltipla porque os resultados estão ocultos.",
+      "locked_notice_many": "O voto em branco foi desativado em {{count}} perguntas de escolha múltipla porque os resultados estão ocultos.",
+      "locked_notice_other": "O voto em branco foi desativado em {{count}} perguntas de escolha múltipla porque os resultados estão ocultos.",
+      "switch": "Adicionar uma opção de voto em branco",
+      "title": "Voto em branco"
+    },
     "census": {
       "auth_missing": {
         "action": "Configurar",

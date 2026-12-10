@@ -102,7 +102,8 @@
     "vote_ineligible_question": "Non hai il diritto di votare su questa domanda.",
     "vote_ineligible_questions": "Non hai il diritto di votare sulle domande rimanenti.",
     "wrong_data_description": "I dati specificati non sono corretti",
-    "wrong_data_title": "Dati errati"
+    "wrong_data_title": "Dati errati",
+    "invalid_ballot": "Il tuo voto è stato rifiutato perché non rispetta le regole della domanda, quindi non è stato espresso. Contatta l'organizzazione."
   },
   "pagination": {
     "next": "Successiva",
@@ -190,6 +191,7 @@
     "voted_description": "Per verificare il voto, è possibile utilizzare questo identificatore univoco: {{ id }}",
     "voted_question_description": "L'identificatore del tuo voto per \"{{ title }}\" è {{ id }}.",
     "voted_title": "Voto espresso con successo!",
-    "weight": "Il tuo potere di voto è: "
+    "weight": "Il tuo potere di voto è: ",
+    "blank_exclusive": "Selezionare questa opzione cancella le altre scelte."
   }
 }

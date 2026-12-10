@@ -15,7 +15,7 @@ import { uiScaffoldComponents } from '~theme/react-components'
 import { ChoiceCard } from '~theme/react-components/election'
 import { useVoterFlow } from './flow-context'
 import { clearFormAnswer } from './use-owned-answers'
-import { allowsBlankVote, approvalCap } from './voter-flow'
+import { allowsBlankVote, approvalCap, blankPick } from './voter-flow'
 
 /** A question's error as the voter page draws it: under the options, in the error colour, announced. */
 export const QuestionErrorLine = ({ children }: { children: ReactNode }) => (
@@ -65,14 +65,16 @@ const VoterHint = ({ question, index }: Pick<QuestionProps, 'question' | 'index'
   const type = tryInferQuestionBallotType(question as Parameters<typeof tryInferQuestionBallotType>[0])
   // A capped approval says why "Vote" is off once the voter goes past the cap, as the other ranges do not need to.
   const cap = approvalCap(question as Parameters<typeof approvalCap>[0])
+  // A blank vote alone is a complete answer, not a pick, so the hint has nothing to count.
+  const blankAlone = Array.isArray(answer) && blankPick(question as Parameters<typeof blankPick>[0], answer) === 'alone'
   let text = ''
-  if (type === BallotType.MultiChoice && values.length > 0) {
+  if (type === BallotType.MultiChoice && values.length > 0 && !blankAlone) {
     const { min, max } = questionSelectionRange(question as Parameters<typeof questionSelectionRange>[0])
     text = t('voter.question.chosen', { count: values.length, max })
     if (values.length >= min && values.length < max) text = `${text} ${t('voter.question.can_leave')}`
-  } else if (cap !== undefined && values.length > cap) {
+  } else if (cap !== undefined && values.length > cap && !blankAlone) {
     text = t('voter.question.approval_over', { max: cap })
-  } else if (cap !== undefined && values.length > 0) {
+  } else if (cap !== undefined && values.length > 0 && !blankAlone) {
     text = t('voter.question.chosen', { count: values.length, max: cap })
   } else if (type === BallotType.Ranked) {
     const missing = question.choices.length - values.length

@@ -102,7 +102,8 @@
     "vote_ineligible_question": "No tens dret a votar en aquesta pregunta.",
     "vote_ineligible_questions": "No tens dret a votar en les preguntes que queden.",
     "wrong_data_description": "Les dades especificades no són correctes",
-    "wrong_data_title": "Dades incorrectes"
+    "wrong_data_title": "Dades incorrectes",
+    "invalid_ballot": "El teu vot ha estat rebutjat perquè no segueix les regles de la pregunta, així que no s'ha emès. Posa't en contacte amb l'organització."
   },
   "pagination": {
     "next": "Següent",
@@ -190,6 +191,7 @@
     "voted_description": "Per verificar el teu vot, pots utilitzar aquesta identificació única: {{ id }}",
     "voted_question_description": "L'identificador del teu vot per a «{{ title }}» és {{ id }}.",
     "voted_title": "El teu vot s'ha registrat amb èxit!",
-    "weight": "El teu poder de vot és: "
+    "weight": "El teu poder de vot és: ",
+    "blank_exclusive": "Triar-ho esborra les altres opcions."
   }
 }
