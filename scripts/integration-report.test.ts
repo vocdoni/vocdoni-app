@@ -185,14 +185,14 @@ describe('integration-report.sh', () => {
   })
 
   it('says a push run with a bare sticky comment ran unpinned', () => {
-    const out = report({ EVENT: 'pull_request', STICKY: 'true' })
+    const out = report({ EVENT: 'pull_request' })
     expect(out).toContain(
       'No ref is pinned: this PR has a sticky `/integration` comment with no refs, so it ran against the :main images and npm packages.'
     )
   })
 
   it('includes the failure output of a failed push run', () => {
-    const out = report({ EVENT: 'pull_request', STICKY: 'true', RESULT: 'failure', FAILURE: 'Error: boom' })
+    const out = report({ EVENT: 'pull_request', RESULT: 'failure', FAILURE: 'Error: boom' })
     expect(out.startsWith('❌ Integration run on push: **failure**\n')).toBe(true)
     expect(out).toContain('<summary>Failure output</summary>')
     expect(out).not.toContain('<!--')

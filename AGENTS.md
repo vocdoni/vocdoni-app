@@ -136,10 +136,12 @@ The full rules are in `DESIGN.md` and `docs/ui-guidelines.md`; `src/theme/style-
   branches: each push to `main` publishes `ghcr.io/vocdoni/vocdoni-app:<sha>`, app-dev.vocdoni.io follows `main`, and
   vocdoni-infra pins a commit's image for app-stg and production.
 - Hotfixes for a deployed commit go to a branch cut from that commit (`h/<name>`), only when asked, and the fix also
-  lands on `main` in its own PR. `d/<name>` branches are long-lived client deployments: do not branch from or target
-  them unless the task is about that deployment.
+  lands on `main` in its own PR. Nothing runs the integration suite on an `h/` branch by itself: run it (a
+  `/integration` comment on a PR into the branch) before the commit is pinned. `d/<name>` branches are long-lived
+  client deployments: do not branch from or target them unless the task is about that deployment.
 - CI (`.github/workflows/test.yml`) runs lint, tests and a build on PRs to `main`, `h/**` and `d/**` only. On any other
-  base (a stacked PR) run `pnpm lint` and `pnpm test` yourself.
+  base (a stacked PR), and on an `h/` branch whose commit has a `test.yml` without `h/**`, run `pnpm lint` and
+  `pnpm test` yourself.
 - The integration workflow runs on merges into `main`, on PRs with a sticky `/integration` comment, and on demand. When
   a PR depends on an unmerged `saas-backend`, `vocdoni-sequencer` or `vocdoni-integrator-sdk` change, post a PR comment
   holding only `/integration <key>=<PR>` (keys: `saas-backend`, `vocdoni-sequencer`, `integrator-sdk`; no signature)

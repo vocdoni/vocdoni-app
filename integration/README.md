@@ -233,7 +233,8 @@ goes red with no change in this repo can be reproduced locally. Locally, the
 `:main` images (see [Pinning upstream commits](#pinning-upstream-commits)).
 
 PRs into `main` run against `saas-backend:main`, the only tag saas-backend publishes
-besides `latest`. A hotfix PR into an `h/` branch cut from an older deployed commit
+besides `latest`. Nothing runs the suite on an `h/` hotfix branch by itself, so
+comment `/integration` on a PR into it before its commit is pinned. A hotfix PR into an `h/` branch cut from an older deployed commit
 carries code that can break on backend changes it never saw: its `integration-stack.sh`
 fails on `GET /plans`, which `:main` dropped with pay-per-process. On those, pin the
 saas-backend commit the target environment runs (its `sha` in vocdoni-infra's
