@@ -132,16 +132,10 @@ export const votingProcessToForm = (process: VotingProcessResponse, disableAnony
   }
 }
 
-// The API takes one blank choice and expands it itself to the question's minimum: a clone sends the first one only.
-const withOneBlankChoice = (choices: VotingProcessQuestion['choices']): VotingProcessQuestion['choices'] => {
-  const blank = (choices as BlankableChoice[]).find((choice) => choice.blank)
-  return choices.filter((choice) => !(choice as BlankableChoice).blank || choice === blank)
-}
-
 const questionToRequest = (question: VotingProcessQuestion): VotingProcessQuestionRequest => ({
   title: question.title,
   description: question.description,
-  choices: withOneBlankChoice(question.choices ?? []),
+  choices: question.choices,
   // A question needs either a named type or a raw ballot protocol; backend-derived
   // questions can come back with an empty type, so fall back to their protocol.
   // uniqueChoices must be false on multichoice (the API rejects it since ballot
