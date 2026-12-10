@@ -712,7 +712,7 @@ escape is not a way around the ratchet.
 | Accessibility (axe)                                   | `pnpm ui:snapshot -- --label a11y --a11y`                      | `Accessibility (axe)` job (same trigger as `Stress theme`)               |
 | Offline snapshot and diff                             | `pnpm ui:snapshot`, `pnpm ui:diff`                             | not run                                                                  |
 
-The build jobs run on PRs to `main` and `d/**` only; on a PR to any other base (a stacked PR), run
+The build jobs run on PRs to `main`, `h/**` and `d/**` only; on a PR to any other base (a stacked PR), run
 `pnpm lint` and `pnpm test` yourself.
 
 ### Style inventory

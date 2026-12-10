@@ -132,14 +132,14 @@ The full rules are in `DESIGN.md` and `docs/ui-guidelines.md`; `src/theme/style-
 
 ## Branching and CI
 
-- `main` is the only long-lived branch and the default: branch off it and open PRs against it. Deploys are not tied to
+- `main` is the default branch and the only trunk: branch off it and open PRs against it. Deploys are not tied to
   branches: each push to `main` publishes `ghcr.io/vocdoni/vocdoni-app:<sha>`, app-dev.vocdoni.io follows `main`, and
   vocdoni-infra pins a commit's image for app-stg and production.
-- Hotfixes for a deployed commit branch from that commit (`h/<name>`), only when asked, and the fix also lands on `main`
-  in its own PR. `d/<name>` branches are long-lived client deployments: do not branch from or target them unless the
-  task is about that deployment.
-- CI (`.github/workflows/test.yml`) runs lint, tests and a build on PRs to `main` and `d/**` only. On any other base (a
-  stacked PR, an `h/` branch) run `pnpm lint` and `pnpm test` yourself.
+- Hotfixes for a deployed commit go to a branch cut from that commit (`h/<name>`), only when asked, and the fix also
+  lands on `main` in its own PR. `d/<name>` branches are long-lived client deployments: do not branch from or target
+  them unless the task is about that deployment.
+- CI (`.github/workflows/test.yml`) runs lint, tests and a build on PRs to `main`, `h/**` and `d/**` only. On any other
+  base (a stacked PR) run `pnpm lint` and `pnpm test` yourself.
 - The integration workflow runs on merges into `main`, on PRs with a sticky `/integration` comment, and on demand. When
   a PR depends on an unmerged `saas-backend`, `vocdoni-sequencer` or `vocdoni-integrator-sdk` change, post a PR comment
   holding only `/integration <key>=<PR>` (keys: `saas-backend`, `vocdoni-sequencer`, `integrator-sdk`; no signature)
@@ -153,8 +153,8 @@ The full rules are in `DESIGN.md` and `docs/ui-guidelines.md`; `src/theme/style-
 - PR descriptions say what changed, why, and how it was verified; visible UI changes include before and after
   screenshots (light and dark).
 - Before a feature or fix that no issue or open PR tracks, suggest opening an issue first (offer to draft it) and link
-  it from the PR (`Closes #123`, or `Refs #123` for partial work). Skip this for small fixes, dependency bumps, release
-  PRs and reviews, when the user says no issue is needed, and when running as a delegated subagent with no user to ask.
+  it from the PR (`Closes #123`, or `Refs #123` for partial work). Skip this for small fixes, dependency bumps and
+  reviews, when the user says no issue is needed, and when running as a delegated subagent with no user to ask.
 
 ## Before finishing
 

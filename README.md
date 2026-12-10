@@ -204,7 +204,7 @@ files. The best way to work with translations is:
 
 ### Branching and deploys
 
-`main` is the only long-lived branch ([![GitHub Actions Workflow Status][build badge main]][github commits]): feature branches PR into it. Deploys are not tied to branches. Each push to `main` publishes `ghcr.io/vocdoni/vocdoni-app:<sha>`, and vocdoni-infra pins a commit for staging and production:
+`main` is the trunk ([![GitHub Actions Workflow Status][build badge main]][github commits]): feature branches PR into it. Deploys are not tied to branches. Each push to `main` publishes `ghcr.io/vocdoni/vocdoni-app:<sha>`, and vocdoni-infra pins a commit for staging and production:
 
 - [app-dev.vocdoni.io] runs the head of `main`, linked to SaaS api-dev and vochain dev.
 - [app-stg.vocdoni.io] runs the commit pinned for staging, linked to SaaS api-stg and vochain LTS.
@@ -212,11 +212,11 @@ files. The best way to work with translations is:
 
 Only `app.vocdoni.io` allows search engines to crawl: every other hostname serves a `robots.txt` with `Disallow: /`, decided per request in `server/robots.mjs`.
 
-Pushes and pull requests to `main` and `d/**` are validated by the GitHub
+Pushes and pull requests to `main`, `h/**` and `d/**` are validated by the GitHub
 Actions test workflow, which runs lint, test, and env-specific production
 builds.
 
-A hotfix for a deployed commit branches from that commit (e.g. `h/sdk-0.5.1`), gets its image on push, and is pinned by vocdoni-infra; the fix also goes to `main` in its own PR.
+A hotfix for a deployed commit goes to a branch cut from that commit (e.g. `h/sdk-0.5.1`), which gets its image on push and is pinned by vocdoni-infra; the fix also goes to `main` in its own PR.
 
 ## Contributing
 

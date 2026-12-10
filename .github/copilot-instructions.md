@@ -167,7 +167,7 @@ For Vike SSR pages, the same shared providers are reused, but the page entry com
 - White-label customization support
 
 ## Deployment Architecture
-- `main` is the only long-lived branch; deploys pin a commit's image through vocdoni-infra, not a branch
+- `main` is the trunk; deploys pin a commit's image through vocdoni-infra, not a branch
 - app-dev.vocdoni.io (dev environment) follows the head of `main`
 - app.vocdoni.io (production environment) runs the commit pinned for it
 
