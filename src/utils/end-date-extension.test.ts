@@ -38,6 +38,12 @@ describe('extensionBounds', () => {
     expect(bounds?.min).toEqual(MIN)
   })
 
+  it('rounds the minimum up to a whole minute, so the minute the form shows can be typed', () => {
+    const bounds = extensionBounds(process({ endDate: '2026-03-01T10:00:30Z' } as never))
+
+    expect(bounds?.min).toEqual(new Date('2026-03-01T10:06:00Z'))
+  })
+
   it('has no bounds for a draft, a missing date, or a vote with no question left open', () => {
     expect(extensionBounds(process({ published: false } as never))).toBeUndefined()
     expect(extensionBounds(process({ endDate: undefined } as never))).toBeUndefined()

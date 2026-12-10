@@ -11,9 +11,11 @@ let currentElection: VotingProcessResponse
 let extendable = false
 let lastFailure: EndDateFailure | undefined
 let extendDialogOpen = false
+let running = false
 
 afterEach(() => {
   extendable = false
+  running = false
   lastFailure = undefined
   extendDialogOpen = false
 })
@@ -51,7 +53,7 @@ vi.mock('~components/Actions/ActionsContext', async () => {
         canManage: true,
         isAdmin: true,
         canExtend: extendable,
-        disabled: false,
+        disabled: running,
         now,
         state,
         votePause: { isHeld: false, heldQuestionIds: [] },
@@ -121,6 +123,22 @@ it('offers the end-date extension to an admin only while it can be extended, bef
     'Extend the end date',
     'Cancel the vote',
   ])
+})
+
+it('disables the extension while a status change of the vote runs', async () => {
+  extendable = true
+  running = true
+  currentElection = live
+  setReactProvidersMock({ useElection: () => ({ election: live, status: 'ONGOING' }) })
+  render(
+    <TestMemoryRouter>
+      <VoteHeader />
+    </TestMemoryRouter>
+  )
+
+  await userEvent.click(screen.getByRole('button', { name: 'More actions' }))
+
+  expect(await screen.findByRole('menuitem', { name: 'Extend the end date' })).toHaveAttribute('data-disabled')
 })
 
 it('keeps the extension in the menu after the window closed, while a retryable failure waits', async () => {

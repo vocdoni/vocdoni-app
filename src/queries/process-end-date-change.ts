@@ -206,11 +206,17 @@ export const useProcessEndDateChange = (processId: string | undefined, dialogOpe
     },
     []
   )
+  // A failure holds the end of one vote: another vote's retry would send that end to the wrong process.
+  useEffect(() => {
+    setLastFailure(undefined)
+  }, [processId])
 
   const mutation = useMutation<EndDateChangeOutcome, never, { endDate: string; retrying: boolean }>({
     mutationKey: QueryKeys.process.endDateChange(processId),
     mutationFn: async ({ endDate, retrying }) => {
       if (!processId) return { ok: false, kind: 'other' }
+      // A failure a resend cannot finish is over once the next change starts; a retryable one waits for its retry.
+      setLastFailure((current) => (current?.retryable ? current : undefined))
       // A poll that left before the change must not land after it.
       await queryClient.cancelQueries({ queryKey: processKey })
       const process = queryClient.getQueryData<VotingProcessResponse>(processKey)
@@ -245,7 +251,15 @@ export const useProcessEndDateChange = (processId: string | undefined, dialogOpe
         // The dialog is shown only while the vote can still be extended: a vote that ended meanwhile closes it.
         const shown = dialogOpenRef.current && !!current && !!extensionBounds(current)
         setLastFailure(failure.retryable || shown ? failure : undefined)
-        if (!shown) toast({ title: message(failure.kind, failure, current), type: 'error' })
+        // A timeout only says the state will update on its own, so it is information, as in useStatusJob.
+        if (!shown) {
+          toast({
+            title: message(failure.kind, failure, current),
+            type: failure.kind === 'timeout' ? 'info' : 'error',
+          })
+        }
+      } else {
+        setLastFailure(undefined)
       }
       void queryClient.invalidateQueries({ queryKey: QueryKeys.election.results(processId) })
       void queryClient.invalidateQueries({ queryKey: QueryKeys.organization.votesAll })

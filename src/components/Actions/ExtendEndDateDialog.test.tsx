@@ -347,6 +347,18 @@ describe('ExtendEndDateDialog', () => {
     expect(toast).toHaveBeenCalledTimes(1)
   })
 
+  it('shows a first-attempt timeout as an alert, since the state updates on its own', async () => {
+    client.jobs.waitFor.mockRejectedValueOnce(new Error('Timed out waiting for job job-1 after 420000ms'))
+    show()
+
+    typeEnd(later(1, '12:00'))
+    fireEvent.click(screen.getByRole('button', { name: SAVE }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'This is taking longer than expected. The state will update on its own.'
+    )
+  })
+
   it('opens on the current end after a change, even when the vote moved on while it was closed', async () => {
     const { rerender, onClose } = show()
     const chosen = later(1, '12:00')
