@@ -511,6 +511,28 @@ describe('votingProcessToCreateRequest', () => {
     ])
   })
 
+  it('sends one blank choice when the cloned question carries a blank group', () => {
+    const request = votingProcessToCreateRequest(
+      process({
+        questions: [
+          question([{ title: 'A' }], {
+            choices: [
+              { title: { default: 'A' }, value: 0 },
+              { title: { default: 'Blank vote' }, value: 1, blank: true },
+              { title: { default: 'Blank vote' }, value: 2, blank: true },
+            ] as VotingProcessQuestion['choices'],
+          }),
+        ],
+      }),
+      '0xorg'
+    )
+
+    expect(request.questions[0].choices).toEqual([
+      { title: { default: 'A' }, value: 0 },
+      { title: { default: 'Blank vote' }, value: 1, blank: true },
+    ])
+  })
+
   it('copies the process texts and every question with its choices', () => {
     const request = votingProcessToCreateRequest(
       process({
