@@ -11,22 +11,18 @@ const MAILHOG_URL = (
   process.env.MAILHOG_URL || `http://localhost:${process.env.INTEGRATION_MAILHOG_PORT || 8025}`
 ).replace(/\/$/, '')
 
-/** Subjects the backend sends, from saas-backend/assets/*_en.yaml. */
+/** Subjects the backend sends, from saas-backend/assets/mail/i18n/en.yaml. */
 export const MailSubjects = {
   /** Account signup verification. Body: `Your Vocdoni verification code is: <code>`. */
-  accountVerification: 'Verify Your Vocdoni Account',
+  accountVerification: 'Verify your Vocdoni account',
   /**
-   * CSP 2FA challenge. Full subject is `Verification Code - <organization>`,
-   * body `Your verification code is: <code>`.
-   *
-   * NOTE the overlap: the account-verification body contains this body as a
-   * substring, so a code extracted by body pattern alone can come from the
-   * wrong mail. Always select by subject (and recipient) first — which is what
-   * `waitForEmail` does.
+   * CSP 2FA challenge. Full subject is `Your code to vote at <organization>`, and
+   * the body carries the code on a line of its own. Always select a mail by
+   * subject (and recipient) first, which is what `waitForEmail` does.
    */
-  twoFactorChallenge: 'Verification Code',
-  passwordReset: 'Vocdoni password reset',
-  organizationInvite: 'Vocdoni organization invitation',
+  twoFactorChallenge: 'Your code to vote at',
+  passwordReset: 'Reset your Vocdoni password',
+  organizationInvite: "You've been invited to manage",
 } as const
 
 export type Email = {
@@ -146,11 +142,11 @@ export const waitForEmail = async ({
 /**
  * The numeric/alphanumeric code out of a verification or 2FA mail.
  *
- * Matches the shared tail of both templates (`…verification code is: <code>`)
- * — safe only because the caller already picked the right mail by subject.
+ * Account mails say `…code is: <code>`; the 2FA mail has the code alone on a
+ * line. Safe only because the caller already picked the right mail by subject.
  */
 export const extractCode = (email: Email): string => {
-  const match = email.body.match(/verification code is:\s*([A-Za-z0-9]+)/)
+  const match = email.body.match(/code is:\s*([A-Za-z0-9]+)/) ?? email.body.match(/^\s*([A-Za-z0-9]{4,8})\s*$/m)
   if (!match) {
     throw new Error(`No verification code in "${email.subject}". Body was:\n${email.body}`)
   }
