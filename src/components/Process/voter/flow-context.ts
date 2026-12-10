@@ -41,14 +41,6 @@ export type VoterFlow = {
   recheck: () => void
   /** Opens or leaves "Verify your receipt" (anonymous census). */
   verifyReceipt: (on: boolean) => void
-  /** Together: "Back" leaves the open set for `roomOpen`. */
-  park: (index: number) => void
-  /** Together: "Do not vote on these questions" (`roomSkipped`). Casts nothing. */
-  skip: (index: number) => void
-  /** Together: back to the open set from `roomOpen` or `roomSkipped`. */
-  resume: (index: number) => void
-  /** Together: the open set when it has two or more questions, else null. */
-  form: readonly number[] | null
   /** The walk's "Vote": casts this question alone (`only`), then moves on when it lands. */
   castQuestion: (index: number) => Promise<void>
   /** Together: casts the votable questions, exactly those (`only`), read when pressed. */

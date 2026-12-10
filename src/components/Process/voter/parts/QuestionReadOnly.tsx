@@ -99,9 +99,7 @@ export const QuestionReadOnly = ({
   const { election, facts, state, moved } = useVoterFlow()
   const styles = useSlotRecipe({ key: 'ElectionQuestions' })({ layout: 'voter' })
   const question = election.questions[index]
-  const { entry, tag, muted, type, chosen, ticked, answer } = useQuestionRecord(index, {
-    skipped: !!facts.room?.questions[index] && state.skipped.includes(question.id),
-  })
+  const { entry, tag, muted, type, chosen, ticked, answer } = useQuestionRecord(index, { skipped: false })
   const running = !isVoteOver(facts) && facts.room?.voteState !== 'closed'
   const title = textOf(question.title as Parameters<typeof textOf>[0])
   const description = textOf(question.description as Parameters<typeof textOf>[0])

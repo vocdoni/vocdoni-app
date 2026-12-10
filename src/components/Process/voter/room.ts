@@ -24,7 +24,7 @@ const CLOSED = new Set(['closed', 'notOpened', 'canceled'])
 const isClosed = (question: RoomQuestion) => CLOSED.has(question.state)
 
 /**
- * One question's row: to open, open ("Oberta ara", or "No l'has votada" once skipped), cast and open ("Has votat.
+ * One question's row: to open, open ("Oberta ara", or "No l'has votada" on the summary), cast and open ("Has votat.
  * Esperant que es tanqui."), closed and cast ("Tancada", a tick), closed and not cast ("Tancada. No l'has votada.", the
  * quiet ring). A held (paused) question stays current; a canceled one is quiet. Only a vote the chain holds (or the CSP
  * authorised, anonymous) gets the tick: a lost one says it was not recorded, one of unknown outcome that it could not
@@ -103,14 +103,14 @@ const anchorOf = (questions: readonly RoomQuestion[]): number => {
  * three next, and folds the rest into a last row; each fold opens on its own ("Mostra-les"). A group folds only when it
  * would hide two rows or more. The folds count the rows shown: a question this voter may not vote has none.
  */
-export const roomRail = (room: RoomFacts, skipped: readonly string[], expanded: RoomRailExpanded): RoomRailEntry[] => {
+export const roomRail = (room: RoomFacts, expanded: RoomRailExpanded): RoomRailEntry[] => {
   const { questions } = room
   // Each row keeps its agenda number, so the numbers of the shown rows may skip.
   const shown = questions.flatMap((question, index) => (isRoomEligible(question) ? [index] : []))
   const rows = shown.map((index) => ({
     kind: 'row' as const,
     index,
-    ...roomRowOf(questions[index], skipped.includes(questions[index].id)),
+    ...roomRowOf(questions[index], false),
   }))
   if (rows.length < ROOM_RAIL_FOLD_FROM) return rows
   const visible = shown.map((index) => questions[index])
@@ -139,13 +139,13 @@ export const roomRail = (room: RoomFacts, skipped: readonly string[], expanded: 
   return entries
 }
 
-export type RoomProgressKind = 'open' | 'skipped' | 'none'
+export type RoomProgressKind = 'open' | 'none'
 /** What a together vote's strip says and how far its line goes: `value` of `total` (StepProgress). */
 export type RoomProgress = { kind: RoomProgressKind; current: number; closed: number; total: number; value: number }
 
 /**
- * A together vote's strip below `lg`: the open set's last question with "open now", or "You haven't voted on it" once
- * skipped (line to its place); "No question open. 3 of 4 closed" (line to the closed ones). Null on any other screen.
+ * A together vote's strip below `lg`: the open set's last question with "open now" (line to its place); "No question
+ * open. 3 of 4 closed" (line to the closed ones). Null on any other screen.
  */
 export const roomProgress = (room: RoomFacts, screen: VoterScreen): RoomProgress | null => {
   // The strip counts the questions this voter may vote, so its places run over those alone (the rail keeps the numbers).
@@ -157,8 +157,6 @@ export const roomProgress = (room: RoomFacts, screen: VoterScreen): RoomProgress
     return { kind, current, closed, total, value: current }
   }
   switch (screen.kind) {
-    case 'roomOpen':
-      return at('open', screen.index)
     case 'roomSet':
       return at('open', screen.set[screen.set.length - 1])
     // Every question on one screen: the line runs to the last open one, or to the closed ones when none is open.
@@ -167,8 +165,6 @@ export const roomProgress = (room: RoomFacts, screen: VoterScreen): RoomProgress
       if (group.length) return at('open', group[group.length - 1])
       return { kind: 'none', current: 0, closed, total, value: closed }
     }
-    case 'roomSkipped':
-      return at('skipped', screen.index)
     default:
       return null
   }

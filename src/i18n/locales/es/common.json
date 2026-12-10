@@ -1972,8 +1972,7 @@
       "room_none_one": "Ninguna pregunta abierta. {{count}} de {{total}} cerrada",
       "room_none_many": "Ninguna pregunta abierta. {{count}} de {{total}} cerradas",
       "room_none_other": "Ninguna pregunta abierta. {{count}} de {{total}} cerradas",
-      "room_open": "Pregunta {{current}} de {{total}}, abierta ahora",
-      "room_skipped": "Pregunta {{current}} de {{total}}, abierta. No la has votado."
+      "room_open": "Pregunta {{current}} de {{total}}, abierta ahora"
     },
     "question": {
       "approval_over": "Elige como máximo {{max}}. Desmarca las que sobren para continuar.",
@@ -2089,7 +2088,6 @@
       "not_started_line": "Aún no ha empezado",
       "note_weighted": "Tu voto vale {{weight}}. Una vez emitido, no se puede cambiar.",
       "open_label": "Pregunta {{number}}, abierta ahora",
-      "open_label_set": "Preguntas abiertas ahora",
       "open_now": "Preguntas abiertas ahora: {{numbers}}",
       "open_title": "Hay una pregunta abierta",
       "open_title_set": "Hay preguntas abiertas",
@@ -2098,9 +2096,6 @@
       "result_provisional": "Resultado provisional",
       "result_title": "Resultado",
       "show_them": "Muéstralas",
-      "skip_set": "No votar estas preguntas",
-      "skipped_help_set": "No se ha enviado nada. Mientras sigan abiertas, aún puedes votarlas.",
-      "skipped_title_set": "No has votado estas preguntas",
       "state": {
         "canceled": "Cancelada",
         "closed": "Cerrada",
@@ -2119,9 +2114,7 @@
       },
       "unconfirmed_help": "Ha habido un error de conexión al enviarlo. Es posible que se haya registrado.",
       "unconfirmed_title": "No hemos podido confirmar tu voto",
-      "vote_now": "Vota ahora",
       "vote_question": "Vota la pregunta {{number}}",
-      "vote_question_set": "Vota estas preguntas",
       "voted_elsewhere": "Ya habías votado esta pregunta desde otro dispositivo.",
       "will_vote": "Votarás: <answer>{{answer}}</answer>",
       "you_voted": "Has votado: <answer>{{answer}}</answer>"

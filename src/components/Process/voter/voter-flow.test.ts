@@ -340,11 +340,6 @@ describe('deriveVoterScreen: a together vote keeps its screens', () => {
     expect(screen(together(OPEN3))).toEqual({ kind: 'roomSet', set: [0, 1, 2] })
   })
 
-  it('the set left with "Back", or skipped', () => {
-    expect(screen(together(OPEN3), { parked: 'q1,q2,q3' })).toEqual({ kind: 'roomOpen', index: 0 })
-    expect(screen(together(OPEN3), { skipped: ['q2'] })).toEqual({ kind: 'roomSkipped', index: 0 })
-  })
-
   it('every question on one screen once one is not open, or the vote is paused as a whole', () => {
     expect(screen(together(roomOf(['open', 'open', 'closed']), { allQuestions: true }))).toEqual({ kind: 'roomAll' })
     // A set cast in part lists every question too.
@@ -877,17 +872,6 @@ describe('voterReducer: question by question', () => {
     expect(voterReducer(state, { type: 'castFoundVoted', questionIds: ['q1'] })).toBe(state)
   })
 
-  it('parks, skips and resumes by question id', () => {
-    let state = voterReducer(initialVoterState, { type: 'park', questionId: 'q3' })
-    expect(state.parked).toBe('q3')
-    state = voterReducer(state, { type: 'skip', questionId: 'q3' })
-    expect(state).toMatchObject({ parked: null, skipped: ['q3'] })
-    state = voterReducer(state, { type: 'skip', questionId: 'q3' })
-    expect(state.skipped).toEqual(['q3'])
-    state = voterReducer(state, { type: 'resume', questionId: 'q3' })
-    expect(state).toMatchObject({ parked: null, skipped: [] })
-  })
-
   it('a question cast records the question it was for and never opens the receipt', () => {
     let state = voterReducer({ ...initialVoterState, answers: { '2': '0' } }, { type: 'castStarted', questionId: 'q3' })
     expect(state).toMatchObject({ castQuestionId: 'q3', sent: { '2': '0' } })
@@ -895,19 +879,6 @@ describe('voterReducer: question by question', () => {
     expect(state).toMatchObject({ castDone: false, castError: null })
     // A cast that names no question clears it.
     expect(voterReducer(state, { type: 'castStarted' }).castQuestionId).toBeNull()
-  })
-
-  it('forgets a parked question once another question is the open one', () => {
-    let state = voterReducer(initialVoterState, { type: 'park', questionId: 'q2' })
-    // Question 2 closes and question 3 opens: the frame parked on question 2 has nothing left to show.
-    state = voterReducer(state, { type: 'openChanged', questionId: 'q3' })
-    expect(state.parked).toBeNull()
-  })
-
-  it('keeps a parked question while it stays the open one, or while no question is open (a paused vote)', () => {
-    const parked = voterReducer(initialVoterState, { type: 'park', questionId: 'q2' })
-    expect(voterReducer(parked, { type: 'openChanged', questionId: 'q2' }).parked).toBe('q2')
-    expect(voterReducer(parked, { type: 'openChanged', questionId: null }).parked).toBe('q2')
   })
 
   it('a refused cast says why on its question and sends nothing, so an earlier unknown outcome stays', () => {
@@ -937,12 +908,9 @@ describe('voterReducer: question by question', () => {
     expect(voterReducer(unknown, { type: 'castRefused', questionId: 'q2', message: 'a refusal' })).toEqual(unknown)
   })
 
-  it('signing out forgets what was parked and skipped', () => {
-    const state = voterReducer(
-      { ...initialVoterState, parked: 'q1', skipped: ['q2'], uncertain: ['q2'] },
-      { type: 'signedOut' }
-    )
-    expect(state).toMatchObject({ parked: null, skipped: [], castQuestionId: null, uncertain: [] })
+  it('signing out forgets the last cast and its unknown outcomes', () => {
+    const state = voterReducer({ ...initialVoterState, castQuestionId: 'q1', uncertain: ['q2'] }, { type: 'signedOut' })
+    expect(state).toMatchObject({ castQuestionId: null, uncertain: [] })
   })
 
   it('keeps an unknown outcome per question until that question is cast, whatever is answered meanwhile (gate-3 F3)', () => {
@@ -954,13 +922,6 @@ describe('voterReducer: question by question', () => {
     state = voterReducer(state, { type: 'castStarted', questionId: 'q2' })
     state = voterReducer(state, { type: 'questionCastSucceeded' })
     expect(state.uncertain).toEqual([])
-  })
-})
-
-describe('voterReducer: a group of questions', () => {
-  it('resuming one question of a parked group unparks the group', () => {
-    const state = voterReducer({ ...initialVoterState, parked: 'q2,q3' }, { type: 'resume', questionId: 'q3' })
-    expect(state.parked).toBeNull()
   })
 })
 

@@ -57,18 +57,18 @@ describe('roomRail: folds a long agenda (board 1b, 20 questions)', () => {
     entries.map((entry) => (entry.kind === 'row' ? entry.index + 1 : `${entry.kind}:${entry.from}-${entry.to}`))
 
   it('keeps a short agenda whole', () => {
-    expect(kinds(roomRail(FOUR, [], { closed: false, more: false }))).toEqual([1, 2, 3, 4])
+    expect(kinds(roomRail(FOUR, { closed: false, more: false }))).toEqual([1, 2, 3, 4])
   })
 
   it('folds the closed ones, shows the open one and the three next, folds the rest', () => {
-    const entries = roomRail(twenty, [], { closed: false, more: false })
+    const entries = roomRail(twenty, { closed: false, more: false })
     expect(kinds(entries)).toEqual(['closed:1-12', 13, 14, 15, 16, 'more:17-20'])
     expect(entries.at(-1)).toEqual({ kind: 'more', from: 17, to: 20, count: 4 })
   })
 
   it('unfolds each group on its own', () => {
-    expect(kinds(roomRail(twenty, [], { closed: true, more: false }))).toHaveLength(17)
-    expect(kinds(roomRail(twenty, [], { closed: false, more: true }))).toEqual([
+    expect(kinds(roomRail(twenty, { closed: true, more: false }))).toHaveLength(17)
+    expect(kinds(roomRail(twenty, { closed: false, more: true }))).toEqual([
       'closed:1-12',
       13,
       14,
@@ -82,7 +82,7 @@ describe('roomRail: folds a long agenda (board 1b, 20 questions)', () => {
   })
 
   it('drops the rows of questions the voter may not vote, and keeps the agenda numbers of the others', () => {
-    expect(kinds(roomRail(leftOut(FOUR, 'q2'), [], { closed: false, more: false }))).toEqual([1, 3, 4])
+    expect(kinds(roomRail(leftOut(FOUR, 'q2'), { closed: false, more: false }))).toEqual([1, 3, 4])
   })
 
   it('counts only the rows shown toward the fold, so a hidden question does not start one', () => {
@@ -90,11 +90,11 @@ describe('roomRail: folds a long agenda (board 1b, 20 questions)', () => {
       ...Array.from({ length: 4 }, () => q('closed', 'recorded')),
       ...Array.from({ length: 5 }, () => q('toOpen')),
     ])
-    expect(kinds(roomRail(leftOut(nine, 'q9'), [], { closed: false, more: false }))).toEqual([1, 2, 3, 4, 5, 6, 7, 8])
+    expect(kinds(roomRail(leftOut(nine, 'q9'), { closed: false, more: false }))).toEqual([1, 2, 3, 4, 5, 6, 7, 8])
   })
 
   it('never anchors on a hidden open question: the next shown question is the anchor', () => {
-    expect(kinds(roomRail(leftOut(twenty, 'q13'), [], { closed: false, more: false }))).toEqual([
+    expect(kinds(roomRail(leftOut(twenty, 'q13'), { closed: false, more: false }))).toEqual([
       'closed:1-12',
       14,
       15,
@@ -109,7 +109,7 @@ describe('roomRail: folds a long agenda (board 1b, 20 questions)', () => {
       ...Array.from({ length: 4 }, () => q('closed', 'recorded')),
       ...Array.from({ length: 5 }, () => q('toOpen')),
     ])
-    expect(kinds(roomRail(nine, [], { closed: false, more: false }))).toEqual(['closed:1-4', 5, 6, 7, 8, 9])
+    expect(kinds(roomRail(nine, { closed: false, more: false }))).toEqual(['closed:1-4', 5, 6, 7, 8, 9])
   })
 })
 
@@ -124,10 +124,8 @@ describe('roomProgress: the strip of a together vote', () => {
       total: 3,
       value: 3,
     })
-    expect(roomProgress(FOUR, { kind: 'roomOpen', index: 2 })?.kind).toBe('open')
-    expect(roomProgress(FOUR, { kind: 'roomSkipped', index: 2 })?.kind).toBe('skipped')
     // The strip counts the questions this voter may vote: question 3 is the second of three.
-    expect(roomProgress(leftOut(FOUR, 'q2'), { kind: 'roomOpen', index: 2 })).toEqual({
+    expect(roomProgress(leftOut(FOUR, 'q2'), { kind: 'roomAll' })).toEqual({
       kind: 'open',
       current: 2,
       closed: 1,

@@ -48,12 +48,12 @@ export const noteText = (t: TFunction, note: RoomNote): string => {
  */
 export const RoomRail = () => {
   const { t } = useTranslation()
-  const { facts, state, screen, walk, casting, goTo, election } = useVoterFlow()
+  const { facts, screen, walk, casting, goTo, election } = useVoterFlow()
   const onScreen = screen.kind === 'question' ? screen.index : -1
   const [expanded, setExpanded] = useState<RoomRailExpanded>({ closed: false, more: false })
   if (!facts.room) return null
   const onWalk = !facts.openSetTogether
-  const items: StepRailItem[] = roomRail(facts.room, state.skipped, expanded).map((entry) => {
+  const items: StepRailItem[] = roomRail(facts.room, expanded).map((entry) => {
     if (entry.kind === 'closed') {
       return {
         id: 'fold-closed',
@@ -118,8 +118,6 @@ const progressLabel = (t: TFunction, progress: RoomProgress): string => {
   switch (progress.kind) {
     case 'open':
       return t('voter.progress.room_open', { current, total })
-    case 'skipped':
-      return t('voter.progress.room_skipped', { current, total })
     case 'none':
       return t('voter.progress.room_none', { count: closed, total })
   }

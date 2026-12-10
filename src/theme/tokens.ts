@@ -188,8 +188,6 @@ const spacing = defineTokens.spacing({
     options: { value: '22px' },
     // Above the agenda list on the welcome screen: the same 22px.
     agenda: { value: '{spacing.ballot.options}' },
-    // Above the light rule that sets a choice apart under a ballot's answers (V4VoterWideLive 2): the options' 22px.
-    aside: { value: '{spacing.ballot.options}' },
   },
 })
 

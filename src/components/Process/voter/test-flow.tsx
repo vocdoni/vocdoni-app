@@ -90,13 +90,9 @@ export const testFlow = (over: Partial<VoterFlow> = {}): VoterFlow => ({
   checkReceipt: vi.fn(),
   recheck: vi.fn(),
   verifyReceipt: vi.fn(),
-  park: vi.fn(),
-  skip: vi.fn(),
-  resume: vi.fn(),
   castQuestion: vi.fn(async () => undefined),
   castGroup: vi.fn(async () => undefined),
   leaveReceipt: vi.fn(),
-  form: null,
   ...over,
 })
 

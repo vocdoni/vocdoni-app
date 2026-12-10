@@ -60,9 +60,9 @@ describe('every question on one screen (roomAll)', () => {
     expect(screen.getByText('voter.room.state.waiting')).toBeInTheDocument()
     expect(screen.getByText('About 4')).toBeInTheDocument()
     for (const option of screen.getAllByRole('radio')) expect(option).toBeDisabled()
-    // No skip and no way back to the room.
-    expect(screen.queryByRole('button', { name: 'voter.room.skip_set' })).not.toBeInTheDocument()
+    // No way back and no way to leave the questions unvoted: the cast alone.
     expect(screen.queryByRole('button', { name: 'voter.back' })).not.toBeInTheDocument()
+    expect(document.querySelector('[data-scope="action-bar"] [data-part="secondary"]')).toBeNull()
   })
 
   // R2-AC5, F: with s off, the question not open and not cast is on no screen.

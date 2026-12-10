@@ -541,8 +541,6 @@ describe('voter legal notice placement', () => {
     ['canceled', true],
     ['notEligible', true],
     ['unavailable', true],
-    ['roomOpen', true],
-    ['roomSkipped', true],
     ['results', true],
     ['question', false],
     ['summary', false],

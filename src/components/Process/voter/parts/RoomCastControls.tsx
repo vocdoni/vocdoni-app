@@ -2,7 +2,6 @@ import { Alert, Button, Text } from '@chakra-ui/react'
 import { useReactComponentsLocalize } from '@vocdoni/react-components'
 import { Trans, useTranslation } from 'react-i18next'
 import { useVoterFlow } from '../flow-context'
-import { BallotAside } from './BallotAside'
 import { RoomCastNotice } from './RoomCastNotice'
 import { ScreenHint } from './ScreenParts'
 import { useCastArm } from './useCastArm'
@@ -94,12 +93,3 @@ export const WillVoteHint = ({ answer, sent = false }: { answer: string; sent?: 
     </ScreenHint>
   )
 }
-
-/** "No votar aquesta pregunta" (or the set's), set apart under the ballot: it casts nothing. */
-export const RoomSkipAside = ({ label, onSkip }: { label: string; onSkip: () => void }) => (
-  <BallotAside>
-    <Button variant='text-action' onClick={onSkip}>
-      {label}
-    </Button>
-  </BallotAside>
-)

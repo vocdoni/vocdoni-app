@@ -16,7 +16,6 @@ import { QuestionScreen } from './screens/QuestionScreen'
 import { ResultsScreen } from './screens/ResultsScreen'
 import { RoomAllScreen } from './screens/RoomAllScreen'
 import { RoomSetScreen } from './screens/RoomSetScreen'
-import { RoomOpenScreen, RoomSkippedScreen } from './screens/RoomScreens'
 import { SendingScreen } from './screens/SendingScreen'
 import { SummaryScreen } from './screens/SummaryScreen'
 import {
@@ -42,20 +41,16 @@ const COLUMN: Partial<Record<VoterScreenKind, VoterShellColumn>> = {
   voted: 'rail',
   verifyReceipt: 'narrow',
   results: 'results',
-  roomOpen: 'rail',
   roomSet: 'rail',
   roomAll: 'rail',
-  roomSkipped: 'rail',
 }
 
 /** The screens that keep the vote's head, the strip's progress and the agenda: the walk's and a together vote's. */
 const AGENDA_SCREENS: ReadonlySet<VoterScreenKind> = new Set<VoterScreenKind>([
   'question',
   'summary',
-  'roomOpen',
   'roomSet',
   'roomAll',
-  'roomSkipped',
   'voted',
 ])
 
@@ -97,20 +92,16 @@ const Screen = ({ screen }: { screen: VoterScreen }) => {
       return <NotEligibleScreen />
     case 'results':
       return <ResultsScreen state={screen.state} />
-    case 'roomOpen':
-      return <RoomOpenScreen key={screen.index} index={screen.index} />
     case 'roomSet':
       return <RoomSetScreen key={screen.set.join(',')} set={screen.set} />
     // One key for the whole vote: a question opening, closing or being cast changes it in place.
     case 'roomAll':
       return <RoomAllScreen />
-    case 'roomSkipped':
-      return <RoomSkippedScreen key={screen.index} index={screen.index} />
   }
 }
 
-// The screens that carry the legal notice: identification, a together vote's set left or skipped and the state
-// screens. The ballot, the sending and the receipt stay clear of it.
+// The screens that carry the legal notice: identification and the state screens. The ballot, the sending and the
+// receipt stay clear of it.
 const LEGAL_NOTICE_SCREENS: ReadonlySet<VoterScreenKind> = new Set<VoterScreenKind>([
   'identify',
   'alreadyVoted',
@@ -119,8 +110,6 @@ const LEGAL_NOTICE_SCREENS: ReadonlySet<VoterScreenKind> = new Set<VoterScreenKi
   'canceled',
   'notEligible',
   'unavailable',
-  'roomOpen',
-  'roomSkipped',
   'results',
 ])
 

@@ -165,9 +165,8 @@ const textLink = defineStyle({
   },
 })
 
-// Underlined text in the vote's link tone, sized by the text around it: a choice set apart from the screen's buttons
-// ("No votar aquesta pregunta") and the agenda's "Mostra-les" (boards V4VoterWideLive 1b, 2). Its hit area still
-// reaches 44px (`touchTarget`).
+// Underlined text in the vote's link tone, sized by the text around it: an action inside a sentence, as the agenda's
+// "Mostra-les" (board V4VoterWideLive 1b). Its hit area still reaches 44px (`touchTarget`).
 const textAction = defineStyle({
   ...touchTarget,
   h: 'auto',

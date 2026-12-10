@@ -474,7 +474,7 @@ describe('VoterFlowProvider, question by question', () => {
       act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
       sdk.statuses = ['RESULTS', 'RESULTS', 'ONGOING']
       reread()
-      await waitFor(() => expect(probe.current?.form).toBeNull())
+      await waitFor(() => expect(probe.current?.facts.room?.questions[1].state).toBe('closed'))
       act(() => sdk.watch?.({ '2': '1' }, { name: '2' }))
       await act(async () => {
         await probe.current?.castQuestion(2)
@@ -527,7 +527,7 @@ describe('VoterFlowProvider, an open set shown together (voterLayout together)',
     expect(probe.current?.screen).toEqual({ kind: 'roomAll' })
   })
 
-  // C, every question open: the open set on one screen, with its park and skip.
+  // C, every question open: the open set on one screen.
   // C once a question is not open acts as F.
   // A question this voter may not vote keeps the room, but none is closed to them: C stays the open set.
   it('a paused together vote with every question open is one screen, cast in one batch', async () => {
@@ -1006,17 +1006,6 @@ describe('VoterFlowProvider, a together vote', () => {
     })
     expect(sdk.vote).toHaveBeenCalledTimes(1)
     expect(sdk.vote.mock.calls[0][1]).toEqual({ only: ['q1', 'q2', 'q3'] })
-  })
-
-  it('parks, skips and resumes the open set', async () => {
-    await renderFlow()
-    act(() => probe.current?.park(0))
-    expect(probe.current?.screen).toEqual({ kind: 'roomOpen', index: 0 })
-    act(() => probe.current?.resume(0))
-    expect(probe.current?.screen).toEqual({ kind: 'roomSet', set: [0, 1, 2] })
-    act(() => probe.current?.skip(0))
-    expect(probe.current?.screen).toEqual({ kind: 'roomSkipped', index: 0 })
-    expect(sdk.vote).not.toHaveBeenCalled()
   })
 
   it('a question not open shows every question on one screen', async () => {

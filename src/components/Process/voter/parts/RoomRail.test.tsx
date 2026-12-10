@@ -96,7 +96,7 @@ describe('RoomRail', () => {
     renderWithFlow(
       <RoomRail />,
       testFlow({
-        screen: { kind: 'roomOpen', index: 12 },
+        screen: { kind: 'roomAll' },
         walk: [],
         election: testElection({ initialStatus: 'PAUSED', questions: questions(20) }),
         facts: testFacts({ room, openSetTogether: true }),
@@ -144,12 +144,12 @@ describe('RoomStepProgress', () => {
     renderWithFlow(
       <RoomStepProgress />,
       testFlow({
-        screen: { kind: 'roomSkipped', index: 1 },
+        screen: { kind: 'roomSet', set: [1, 2] },
         walk: [],
         election: testElection({ questions: questions(3) }),
         facts: testFacts({ openSetTogether: true, room: testRoom([['closed', 'recorded'], 'open', 'open']) }),
       })
     )
-    expect(screen.getByText('voter.progress.room_skipped')).toBeInTheDocument()
+    expect(screen.getByText('voter.progress.room_open')).toBeInTheDocument()
   })
 })

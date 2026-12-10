@@ -1972,8 +1972,7 @@
       "room_none_one": "Nenhuma pergunta aberta. {{count}} de {{total}} fechada",
       "room_none_many": "Nenhuma pergunta aberta. {{count}} de {{total}} fechadas",
       "room_none_other": "Nenhuma pergunta aberta. {{count}} de {{total}} fechadas",
-      "room_open": "Pergunta {{current}} de {{total}}, aberta agora",
-      "room_skipped": "Pergunta {{current}} de {{total}}, aberta. Não votaste nela."
+      "room_open": "Pergunta {{current}} de {{total}}, aberta agora"
     },
     "question": {
       "approval_over": "Escolhe no máximo {{max}}. Desmarca as que sobram para continuar.",
@@ -2089,7 +2088,6 @@
       "not_started_line": "Ainda não começou",
       "note_weighted": "O teu voto vale {{weight}}. Depois de enviado, não pode ser alterado.",
       "open_label": "Pergunta {{number}}, aberta agora",
-      "open_label_set": "Perguntas abertas agora",
       "open_now": "Perguntas abertas agora: {{numbers}}",
       "open_title": "Há uma pergunta aberta",
       "open_title_set": "Há perguntas abertas",
@@ -2098,9 +2096,6 @@
       "result_provisional": "Resultado provisório",
       "result_title": "Resultado",
       "show_them": "Mostra-as",
-      "skip_set": "Não votar nestas perguntas",
-      "skipped_help_set": "Não foi enviado nada. Enquanto continuarem abertas, ainda podes votar nelas.",
-      "skipped_title_set": "Não votaste nestas perguntas",
       "state": {
         "canceled": "Cancelada",
         "closed": "Fechada",
@@ -2119,9 +2114,7 @@
       },
       "unconfirmed_help": "Ocorreu um erro de ligação ao enviá-lo. Pode ter sido registado.",
       "unconfirmed_title": "Não conseguimos confirmar o teu voto",
-      "vote_now": "Vota agora",
       "vote_question": "Vota na pergunta {{number}}",
-      "vote_question_set": "Vota nestas perguntas",
       "voted_elsewhere": "Já tinhas votado nesta pergunta a partir de outro dispositivo.",
       "will_vote": "Vais votar: <answer>{{answer}}</answer>",
       "you_voted": "Votaste: <answer>{{answer}}</answer>"

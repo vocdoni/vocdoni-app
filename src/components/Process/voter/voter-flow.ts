@@ -32,8 +32,8 @@ export type RoomFacts = { voteState: VoteState; questions: RoomQuestion[] }
 
 /**
  * The one thing the voter page shows. One per screen is the walk: `question` (votable or read-only) and `summary`. A
- * together vote of two or more questions keeps its own screens: `roomSet` (its open set), `roomOpen` and `roomSkipped`
- * (the set left with "Back" or skipped), `roomAll` (every question, once one is not open) and `voted`.
+ * together vote of two or more questions keeps its own screens: `roomSet` (its open set), `roomAll` (every question,
+ * once one is not open) and `voted`.
  */
 export type VoterScreen =
   | { kind: 'identify'; notice?: 'sessionExpired' }
@@ -43,10 +43,8 @@ export type VoterScreen =
   | { kind: 'unavailable'; refused?: true }
   | { kind: 'question'; index: number; votable: boolean }
   | { kind: 'summary' }
-  | { kind: 'roomOpen'; index: number }
   | { kind: 'roomSet'; set: number[] }
   | { kind: 'roomAll' }
-  | { kind: 'roomSkipped'; index: number }
   | { kind: 'sending' }
   // A together vote with nothing left to cast while it runs: every question read-only with its vote and receipt.
   | { kind: 'voted' }
@@ -155,10 +153,6 @@ export type VoterLocalState = {
   viewResults: boolean
   /** "Verify your receipt" (anonymous census): the page where one receipt code is checked on the Explorer. */
   verifyReceipt: boolean
-  /** Together: the open set the voter left with "Back" (`roomOpen`), its ids joined (`roomGroupKey`). */
-  parked: string | null
-  /** Together: the questions skipped with "Do not vote on these questions" (`roomSkipped`). Nothing was cast. */
-  skipped: readonly string[]
   /** The question of the last cast, so its error shows on that question only. */
   castQuestionId: string | null
   /** Every question the last cast sent (a together set's), so a refusal late counts for each. */
@@ -184,9 +178,6 @@ export type VoterAction =
   | { type: 'memo'; key: string; value: string }
   | { type: 'castStarted'; questionId?: string; questionIds?: readonly string[]; unlanded?: readonly string[] }
   | { type: 'questionCastSucceeded' }
-  | { type: 'park'; questionId: string }
-  | { type: 'skip'; questionId: string }
-  | { type: 'resume'; questionId: string }
   | { type: 'castSucceeded' }
   | { type: 'castDropped'; questions: readonly DroppedAnswer[] }
   | { type: 'castFailed'; message: string; unconfirmed?: boolean; at?: number; questionId?: string }
@@ -195,7 +186,6 @@ export type VoterAction =
   | { type: 'castLate'; questionId: string }
   | { type: 'castRefused'; questionId: string; message: string }
   | { type: 'ineligibleSeen'; questionIds: readonly string[] }
-  | { type: 'openChanged'; questionId: string | null }
   | { type: 'checkReceipt' }
   | { type: 'leaveReceipt' }
   | { type: 'viewResults'; on: boolean }
@@ -220,8 +210,6 @@ export const initialVoterState: VoterLocalState = {
   checkReceipt: false,
   viewResults: false,
   verifyReceipt: false,
-  parked: null,
-  skipped: [],
   castQuestionId: null,
   castSet: [],
   uncertain: [],
@@ -288,23 +276,6 @@ export const voterReducer = (state: VoterLocalState, action: VoterAction): Voter
         uncertain: state.uncertain.filter((questionId) => !sent.includes(questionId)),
       }
     }
-    case 'park':
-      return { ...state, parked: action.questionId, viewResults: false }
-    case 'skip':
-      return {
-        ...state,
-        skipped: state.skipped.includes(action.questionId) ? state.skipped : [...state.skipped, action.questionId],
-        parked: null,
-        viewResults: false,
-      }
-    case 'resume':
-      return {
-        ...state,
-        // The parked key is the open set's ids, so resuming any one of them unparks the set.
-        parked: state.parked?.split(',').includes(action.questionId) ? null : state.parked,
-        skipped: state.skipped.filter((questionId) => questionId !== action.questionId),
-        viewResults: false,
-      }
     // A dropped answer that may be cast again keeps the cast open, so it does not read as the last one done.
     case 'castSucceeded': {
       const sent = castIdsOf(state)
@@ -365,12 +336,6 @@ export const voterReducer = (state: VoterLocalState, action: VoterAction): Voter
         castUnconfirmed: false,
         castFailedAt: null,
       }
-    // A parked set belongs to the set it was left on: once another set is the open one, it is forgotten. No open
-    // question (a paused vote) keeps it.
-    case 'openChanged':
-      return action.questionId === null || state.parked === null || state.parked === action.questionId
-        ? state
-        : { ...state, parked: null }
     case 'checkReceipt':
       return { ...state, checkReceipt: true, viewResults: false }
     case 'leaveReceipt':
@@ -532,12 +497,6 @@ export const roomGroup = (questions: readonly RoomQuestion[]): number[] =>
     question.state === 'open' && !isRoomCast(question) && isRoomEligible(question) ? [index] : []
   )
 
-/** The open set's key, the ids joined: "Back" parks the set it was pressed on, and a new set is not parked. */
-export const roomGroupKey = (questions: readonly RoomQuestion[]): string =>
-  roomGroup(questions)
-    .map((index) => questions[index].id)
-    .join(',')
-
 /** The walk: the questions this voter may vote that are not canceled, by index, in agenda order. */
 export const walkOf = (questions: readonly RoomQuestion[]): number[] =>
   questions.flatMap((question, index) => (isRoomEligible(question) && question.state !== 'canceled' ? [index] : []))
@@ -606,8 +565,8 @@ export const castOutcomeOf = ({
   return 'failed'
 }
 
-/** A together vote's screen: its open set, the set left or skipped, else every question on one screen. */
-const togetherScreen = (facts: VoterFacts, room: RoomFacts, local: VoterLocalState): VoterScreen => {
+/** A together vote's screen: its open set, else every question on one screen. */
+const togetherScreen = (facts: VoterFacts, room: RoomFacts): VoterScreen => {
   const { questions } = room
   if (nothingLeftToCast(questions)) return { kind: 'voted' }
   if (facts.allQuestions) return { kind: 'roomAll' }
@@ -615,9 +574,6 @@ const togetherScreen = (facts: VoterFacts, room: RoomFacts, local: VoterLocalSta
   const open = questions.filter((question) => question.state === 'open' && isRoomEligible(question))
   // Every open question still to vote, two or more: the set. A set cast in part lists them all (`roomAll`).
   if (group.length < 2 || group.length !== open.length) return { kind: 'roomAll' }
-  if (group.some((index) => local.skipped.includes(questions[index].id)))
-    return { kind: 'roomSkipped', index: group[0] }
-  if (local.parked === roomGroupKey(questions)) return { kind: 'roomOpen', index: group[0] }
   return { kind: 'roomSet', set: group }
 }
 
@@ -660,7 +616,7 @@ export const deriveVoterScreen = (facts: VoterFacts, asked: VoterLocalState): Vo
     return questions.some(isRoomCast) ? { kind: 'alreadyVoted' } : { kind: 'closed' }
   }
   if (local.viewResults) return results
-  if (facts.openSetTogether) return togetherScreen(facts, facts.room, local)
+  if (facts.openSetTogether) return togetherScreen(facts, facts.room)
   // Every question of the voter's canceled: nothing is left to walk.
   if (!walkOf(questions).length) return { kind: 'notEligible' }
   const step = walkStep(questions, local.step)

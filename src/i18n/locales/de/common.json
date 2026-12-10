@@ -1932,8 +1932,7 @@
       "question": "Frage {{current}} von {{total}}",
       "room_none_one": "Keine Frage geöffnet. {{count}} von {{total}} geschlossen",
       "room_none_other": "Keine Frage geöffnet. {{count}} von {{total}} geschlossen",
-      "room_open": "Frage {{current}} von {{total}}, jetzt geöffnet",
-      "room_skipped": "Frage {{current}} von {{total}}, geöffnet. Du hast nicht abgestimmt."
+      "room_open": "Frage {{current}} von {{total}}, jetzt geöffnet"
     },
     "question": {
       "approval_over": "Wähle höchstens {{max}}. Entferne die überzähligen, um fortzufahren.",
@@ -2034,7 +2033,6 @@
       "not_started_line": "Noch nicht begonnen",
       "note_weighted": "Deine Stimme zählt {{weight}}. Einmal abgegeben, lässt sie sich nicht mehr ändern.",
       "open_label": "Frage {{number}}, jetzt geöffnet",
-      "open_label_set": "Jetzt geöffnete Fragen",
       "open_now": "Jetzt geöffnete Fragen: {{numbers}}",
       "open_title": "Eine Frage ist geöffnet",
       "open_title_set": "Fragen sind geöffnet",
@@ -2043,9 +2041,6 @@
       "result_provisional": "Vorläufiges Ergebnis",
       "result_title": "Ergebnis",
       "show_them": "Anzeigen",
-      "skip_set": "Bei diesen Fragen nicht abstimmen",
-      "skipped_help_set": "Es wurde nichts gesendet. Solange sie geöffnet bleiben, kannst du noch abstimmen.",
-      "skipped_title_set": "Du hast bei diesen Fragen nicht abgestimmt",
       "state": {
         "canceled": "Abgebrochen",
         "closed": "Geschlossen",
@@ -2064,9 +2059,7 @@
       },
       "unconfirmed_help": "Beim Senden ist ein Verbindungsfehler aufgetreten. Sie wurde möglicherweise erfasst.",
       "unconfirmed_title": "Wir konnten deine Stimme nicht bestätigen",
-      "vote_now": "Jetzt abstimmen",
       "vote_question": "Bei Frage {{number}} abstimmen",
-      "vote_question_set": "Bei diesen Fragen abstimmen",
       "voted_elsewhere": "Du hattest diese Frage bereits auf einem anderen Gerät abgestimmt.",
       "will_vote": "Du wählst: <answer>{{answer}}</answer>",
       "you_voted": "Du hast gewählt: <answer>{{answer}}</answer>"

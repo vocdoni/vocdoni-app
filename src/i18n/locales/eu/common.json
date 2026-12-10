@@ -1932,8 +1932,7 @@
       "question": "Galdera: {{current}}/{{total}}",
       "room_none_one": "Ez dago galderarik irekita. {{count}}/{{total}} itxita",
       "room_none_other": "Ez dago galderarik irekita. {{count}}/{{total}} itxita",
-      "room_open": "Galdera: {{current}}/{{total}}, orain irekita",
-      "room_skipped": "Galdera: {{current}}/{{total}}, irekita. Ez duzu bozkatu."
+      "room_open": "Galdera: {{current}}/{{total}}, orain irekita"
     },
     "question": {
       "approval_over": "Gehienez {{max}} aukeratu. Kendu gainerakoak jarraitzeko.",
@@ -2034,7 +2033,6 @@
       "not_started_line": "Ez da oraindik hasi",
       "note_weighted": "Zure botoak {{weight}} balio du. Behin emanda, ezin da aldatu.",
       "open_label": "{{number}}. galdera, orain irekita",
-      "open_label_set": "Orain irekita dauden galderak",
       "open_now": "Orain irekita dauden galderak: {{numbers}}",
       "open_title": "Galdera bat irekita dago",
       "open_title_set": "Galderak irekita daude",
@@ -2043,9 +2041,6 @@
       "result_provisional": "Behin-behineko emaitza",
       "result_title": "Emaitza",
       "show_them": "Erakutsi",
-      "skip_set": "Galdera hauek ez bozkatu",
-      "skipped_help_set": "Ez da ezer bidali. Irekita dauden bitartean, oraindik bozka ditzakezu.",
-      "skipped_title_set": "Ez duzu galdera hauetan bozkatu",
       "state": {
         "canceled": "Bertan behera utzita",
         "closed": "Itxita",
@@ -2064,9 +2059,7 @@
       },
       "unconfirmed_help": "Konexio-errore bat gertatu da bidaltzean. Baliteke erregistratuta egotea.",
       "unconfirmed_title": "Ezin izan dugu zure botoa berretsi",
-      "vote_now": "Bozkatu orain",
       "vote_question": "Bozkatu {{number}}. galderan",
-      "vote_question_set": "Bozkatu galdera hauetan",
       "voted_elsewhere": "Galdera honetan beste gailu batetik bozkatu zenuen jada.",
       "will_vote": "Hau bozkatuko duzu: <answer>{{answer}}</answer>",
       "you_voted": "Hau bozkatu duzu: <answer>{{answer}}</answer>"

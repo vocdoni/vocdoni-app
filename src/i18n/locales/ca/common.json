@@ -1972,8 +1972,7 @@
       "room_none_one": "Cap pregunta oberta. {{count}} de {{total}} tancada",
       "room_none_many": "Cap pregunta oberta. {{count}} de {{total}} tancades",
       "room_none_other": "Cap pregunta oberta. {{count}} de {{total}} tancades",
-      "room_open": "Pregunta {{current}} de {{total}}, oberta ara",
-      "room_skipped": "Pregunta {{current}} de {{total}}, oberta. No l'has votada."
+      "room_open": "Pregunta {{current}} de {{total}}, oberta ara"
     },
     "question": {
       "approval_over": "Tria {{max}} com a màxim. Desmarca les que sobren per continuar.",
@@ -2089,7 +2088,6 @@
       "not_started_line": "Encara no ha començat",
       "note_weighted": "El teu vot val {{weight}}. Un cop emès no es pot canviar.",
       "open_label": "Pregunta {{number}}, oberta ara",
-      "open_label_set": "Preguntes obertes ara",
       "open_now": "Preguntes obertes ara: {{numbers}}",
       "open_title": "Hi ha una pregunta oberta",
       "open_title_set": "Hi ha preguntes obertes",
@@ -2098,9 +2096,6 @@
       "result_provisional": "Resultat provisional",
       "result_title": "Resultat",
       "show_them": "Mostra-les",
-      "skip_set": "No votar aquestes preguntes",
-      "skipped_help_set": "No s'ha enviat res. Mentre segueixin obertes, encara les pots votar.",
-      "skipped_title_set": "No has votat aquestes preguntes",
       "state": {
         "canceled": "Cancel·lada",
         "closed": "Tancada",
@@ -2119,9 +2114,7 @@
       },
       "unconfirmed_help": "Hi ha hagut un error de connexió en enviar-lo. Pot ser que s'hagi registrat.",
       "unconfirmed_title": "No hem pogut confirmar el teu vot",
-      "vote_now": "Vota ara",
       "vote_question": "Vota la pregunta {{number}}",
-      "vote_question_set": "Vota aquestes preguntes",
       "voted_elsewhere": "Ja havies votat aquesta pregunta des d'un altre dispositiu.",
       "will_vote": "Votaràs: <answer>{{answer}}</answer>",
       "you_voted": "Has votat: <answer>{{answer}}</answer>"

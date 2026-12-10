@@ -1972,8 +1972,7 @@
       "room_none_one": "Nessuna domanda aperta. {{count}} di {{total}} chiusa",
       "room_none_many": "Nessuna domanda aperta. {{count}} di {{total}} chiuse",
       "room_none_other": "Nessuna domanda aperta. {{count}} di {{total}} chiuse",
-      "room_open": "Domanda {{current}} di {{total}}, aperta ora",
-      "room_skipped": "Domanda {{current}} di {{total}}, aperta. Non l'hai votata."
+      "room_open": "Domanda {{current}} di {{total}}, aperta ora"
     },
     "question": {
       "approval_over": "Scegline al massimo {{max}}. Deseleziona le altre per continuare.",
@@ -2089,7 +2088,6 @@
       "not_started_line": "Non ancora iniziata",
       "note_weighted": "Il tuo voto vale {{weight}}. Una volta espresso, non si può cambiare.",
       "open_label": "Domanda {{number}}, aperta ora",
-      "open_label_set": "Domande aperte ora",
       "open_now": "Domande aperte ora: {{numbers}}",
       "open_title": "C'è una domanda aperta",
       "open_title_set": "Ci sono domande aperte",
@@ -2098,9 +2096,6 @@
       "result_provisional": "Risultato provvisorio",
       "result_title": "Risultato",
       "show_them": "Mostrale",
-      "skip_set": "Non votare queste domande",
-      "skipped_help_set": "Non è stato inviato nulla. Finché restano aperte, puoi ancora votarle.",
-      "skipped_title_set": "Non hai votato queste domande",
       "state": {
         "canceled": "Annullata",
         "closed": "Chiusa",
@@ -2119,9 +2114,7 @@
       },
       "unconfirmed_help": "Si è verificato un errore di connessione durante l’invio. Potrebbe essere stato registrato.",
       "unconfirmed_title": "Non siamo riusciti a confermare il tuo voto",
-      "vote_now": "Vota ora",
       "vote_question": "Vota la domanda {{number}}",
-      "vote_question_set": "Vota queste domande",
       "voted_elsewhere": "Avevi già votato questa domanda da un altro dispositivo.",
       "will_vote": "Voterai: <answer>{{answer}}</answer>",
       "you_voted": "Hai votato: <answer>{{answer}}</answer>"

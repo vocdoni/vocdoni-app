@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { renderWithFlow, testElection, testFacts, testFlow, testRoom } from '../test-flow'
 import { initialVoterState } from '../voter-flow'
@@ -41,7 +41,7 @@ const flowWith = (over: Parameters<typeof testFlow>[0] = {}) =>
 const chosen = { ...initialVoterState, answers: { '1': '0', '2': '1' } }
 
 describe('the open set on one screen (roomSet)', () => {
-  it('shows every question of the set under one heading, with its place and the skip of the set', () => {
+  it('shows every question of the set under one heading, with its place', () => {
     renderWithFlow(<RoomSetScreen set={[1, 2]} />, flowWith({ state: chosen }))
     expect(screen.getByTestId('voter-screen')).toHaveAttribute('data-screen', 'roomSet')
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('voter.room.open_title_set')
@@ -49,7 +49,17 @@ describe('the open set on one screen (roomSet)', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Question 2' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 2, name: 'Question 3' })).toBeInTheDocument()
     expect(screen.getAllByText('voter.room.open_label')).toHaveLength(2)
-    expect(screen.getByRole('button', { name: 'voter.room.skip_set' })).toBeInTheDocument()
+  })
+
+  it('offers the cast alone: no "Back" and no way to leave the set unvoted', () => {
+    renderWithFlow(<RoomSetScreen set={[1, 2]} />, flowWith({ state: chosen }))
+    expect(screen.getAllByRole('button')).toEqual([screen.getByTestId('voter-cast')])
+    expect(screen.queryByRole('button', { name: 'voter.back' })).toBeNull()
+    expect(screen.queryByRole('link')).toBeNull()
+    const bar = screen.getByRole('region', { name: 'voter.actions_label' })
+    expect(bar.querySelector('[data-part="secondary"]')).toBeNull()
+    expect(bar.querySelector('[data-part="tertiary"]')).toBeNull()
+    expect(within(bar).getByText('voter.review.note')).toBeInTheDocument()
   })
 
   it('the armed cast is described by the finality note', async () => {
@@ -86,15 +96,6 @@ describe('the open set on one screen (roomSet)', () => {
     expect(flow.castGroup).toHaveBeenCalledTimes(1)
   })
 
-  it('skips the set, and parks it back to the room', () => {
-    const flow = flowWith({ state: chosen })
-    renderWithFlow(<RoomSetScreen set={[1, 2]} />, flow)
-    fireEvent.click(screen.getByRole('button', { name: 'voter.room.skip_set' }))
-    expect(flow.skip).toHaveBeenCalledWith(1)
-    fireEvent.click(screen.getByRole('button', { name: 'voter.back' }))
-    expect(flow.park).toHaveBeenCalledWith(1)
-  })
-
   it('shows a failed cast of this set once, with "Torna-ho a provar"', () => {
     const failed = { ...chosen, castError: 'errors.vote_no_open_question', castQuestionId: 'q3' }
     const { unmount } = renderWithFlow(<RoomSetScreen set={[1, 2]} />, flowWith({ state: failed }))
@@ -115,14 +116,5 @@ describe('the open set on one screen (roomSet)', () => {
   it('puts the weight in the note on a weighted census', () => {
     renderWithFlow(<RoomSetScreen set={[1, 2]} />, flowWith({ weighted: true, weight: 3, state: chosen }))
     expect(screen.getByText('voter.room.note_weighted')).toBeInTheDocument()
-  })
-
-  it('offers no skip when every question of the set is locked', () => {
-    const locked = flowWith({
-      state: chosen,
-      lockedNotice: (id) => (id === 'q2' || id === 'q3' ? 'vote.pending_resend' : undefined),
-    })
-    renderWithFlow(<RoomSetScreen set={[1, 2]} />, locked)
-    expect(screen.queryByRole('button', { name: 'voter.room.skip_set' })).toBeNull()
   })
 })

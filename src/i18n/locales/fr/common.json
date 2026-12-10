@@ -1972,8 +1972,7 @@
       "room_none_one": "Aucune question ouverte. {{count}} sur {{total}} fermée",
       "room_none_many": "Aucune question ouverte. {{count}} sur {{total}} fermées",
       "room_none_other": "Aucune question ouverte. {{count}} sur {{total}} fermées",
-      "room_open": "Question {{current}} sur {{total}}, ouverte maintenant",
-      "room_skipped": "Question {{current}} sur {{total}}, ouverte. Vous n'y avez pas voté."
+      "room_open": "Question {{current}} sur {{total}}, ouverte maintenant"
     },
     "question": {
       "approval_over": "Choisissez-en {{max}} au maximum. Désélectionnez les autres pour continuer.",
@@ -2089,7 +2088,6 @@
       "not_started_line": "Pas encore commencé",
       "note_weighted": "Votre vote compte pour {{weight}}. Une fois émis, il ne peut plus être modifié.",
       "open_label": "Question {{number}}, ouverte maintenant",
-      "open_label_set": "Questions ouvertes maintenant",
       "open_now": "Questions ouvertes maintenant : {{numbers}}",
       "open_title": "Une question est ouverte",
       "open_title_set": "Des questions sont ouvertes",
@@ -2098,9 +2096,6 @@
       "result_provisional": "Résultat provisoire",
       "result_title": "Résultat",
       "show_them": "Les afficher",
-      "skip_set": "Ne pas voter sur ces questions",
-      "skipped_help_set": "Rien n'a été envoyé. Tant qu'elles restent ouvertes, vous pouvez encore y voter.",
-      "skipped_title_set": "Vous n'avez pas voté sur ces questions",
       "state": {
         "canceled": "Annulée",
         "closed": "Fermée",
@@ -2119,9 +2114,7 @@
       },
       "unconfirmed_help": "Une erreur de connexion s'est produite lors de l'envoi. Il a peut-être été enregistré.",
       "unconfirmed_title": "Nous n'avons pas pu confirmer votre vote",
-      "vote_now": "Voter maintenant",
       "vote_question": "Voter sur la question {{number}}",
-      "vote_question_set": "Voter sur ces questions",
       "voted_elsewhere": "Vous aviez déjà voté sur cette question depuis un autre appareil.",
       "will_vote": "Vous voterez : <answer>{{answer}}</answer>",
       "you_voted": "Vous avez voté : <answer>{{answer}}</answer>"

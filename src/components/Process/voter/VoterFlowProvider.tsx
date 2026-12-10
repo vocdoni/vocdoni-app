@@ -46,7 +46,6 @@ import {
   ON_CHAIN_NOTICE,
   roomCastOf,
   roomGroup,
-  roomGroupKey,
   sameStep,
   stepAfterCast,
   stepFromHistory,
@@ -295,9 +294,6 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
   const walkKey = room && !togetherSet ? walkOf(room.questions).join(',') : ''
   const walk = useMemo(() => (walkKey ? walkKey.split(',').map(Number) : []), [walkKey])
 
-  // The open set's key: a parked frame belongs to the set it was left on, so a changed set forgets it.
-  const openKey = room ? roomGroupKey(room.questions) || null : null
-
   const lateIds = (room?.questions ?? []).flatMap((question) =>
     question.cast === 'late' && !state.late.includes(question.id) ? [question.id] : []
   )
@@ -305,13 +301,6 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
   useEffect(() => {
     lateIds.forEach((questionId) => dispatch({ type: 'castLate', questionId }))
   }, [lateKey]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => {
-    dispatch({ type: 'openChanged', questionId: openKey })
-  }, [openKey])
-  // A together vote's open set, kept by its key: `room` is rebuilt on every render.
-  const formKey = togetherSet && room ? roomGroup(room.questions).join(',') : ''
-  const form = useMemo(() => (formKey.includes(',') ? formKey.split(',').map(Number) : null), [formKey])
 
   const reopenable = heldByDrop(state)
   const facts: VoterFacts = {
@@ -687,12 +676,6 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     dispatch({ type: 'signedOut' })
   }, [clearVoter, csp, forgetAll])
 
-  // The ids a together skip, park or resume acts on: the open set.
-  const groupIdsOf = (index: number): string[] => {
-    const group = roomGroup(latestRoom.current?.questions ?? [])
-    return (group.includes(index) ? group : [index]).map((member) => questions[member].id)
-  }
-
   if (!election) return null
 
   // The SDK's own sentence names a question it refused as not open, closed or votable, and the drop notice stays behind it.
@@ -734,10 +717,6 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
       if (!castingRef.current) go(step)
     },
     chooseBlank: (index, on) => fmethods.setValue(String(index), on ? [] : ''),
-    form,
-    park: (index) => dispatch({ type: 'park', questionId: groupIdsOf(index).join(',') }),
-    skip: (index) => groupIdsOf(index).forEach((questionId) => dispatch({ type: 'skip', questionId })),
-    resume: (index) => groupIdsOf(index).forEach((questionId) => dispatch({ type: 'resume', questionId })),
     castQuestion,
     castGroup,
     casting,

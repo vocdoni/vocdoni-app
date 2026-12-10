@@ -1932,8 +1932,7 @@
       "question": "Question {{current}} of {{total}}",
       "room_none_one": "No question open. {{count}} of {{total}} closed",
       "room_none_other": "No question open. {{count}} of {{total}} closed",
-      "room_open": "Question {{current}} of {{total}}, open now",
-      "room_skipped": "Question {{current}} of {{total}}, open. You haven't voted on it."
+      "room_open": "Question {{current}} of {{total}}, open now"
     },
     "question": {
       "approval_over": "Choose at most {{max}}. Deselect the extra ones to continue.",
@@ -2034,7 +2033,6 @@
       "not_started_line": "Not started yet",
       "note_weighted": "Your vote counts {{weight}}. Once cast, it can't be changed.",
       "open_label": "Question {{number}}, open now",
-      "open_label_set": "Questions open now",
       "open_now": "Questions open now: {{numbers}}",
       "open_title": "A question is open",
       "open_title_set": "Questions are open",
@@ -2043,9 +2041,6 @@
       "result_provisional": "Provisional result",
       "result_title": "Result",
       "show_them": "Show them",
-      "skip_set": "Do not vote on these questions",
-      "skipped_help_set": "Nothing was sent. While they stay open, you can still vote on them.",
-      "skipped_title_set": "You haven't voted on these questions",
       "state": {
         "canceled": "Canceled",
         "closed": "Closed",
@@ -2064,9 +2059,7 @@
       },
       "unconfirmed_help": "There was a connection error while sending it. It may have been recorded.",
       "unconfirmed_title": "We could not confirm your vote",
-      "vote_now": "Vote now",
       "vote_question": "Vote on question {{number}}",
-      "vote_question_set": "Vote on these questions",
       "voted_elsewhere": "You had already voted on this question from another device.",
       "will_vote": "You will vote: <answer>{{answer}}</answer>",
       "you_voted": "You voted: <answer>{{answer}}</answer>"
