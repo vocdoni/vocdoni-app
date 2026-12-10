@@ -2484,7 +2484,6 @@
       "done": "La date de fin a été prolongée",
       "end_time": "Nouvelle heure de fin",
       "error": {
-        "changed": "Le vote a changé pendant que vous le modifiiez. Vérifiez sa fin et réessayez.",
         "closing": "Le vote est trop proche de sa fin pour être prolongé en toute sécurité.",
         "ended": "Le vote est déjà terminé, sa fin ne peut donc pas changer.",
         "failed": "La date de fin n'a pas pu être modifiée. Réessayez.",
@@ -2496,8 +2495,10 @@
         "too_long": "Le vote ne peut pas durer plus de {{days}} jours à compter de son début.",
         "too_soon": "La nouvelle fin doit être au moins {{minutes}} minutes après l'actuelle.",
         "unavailable": "Ce vote ne peut plus modifier sa date de fin.",
+        "unavailable_later": "Le service est occupé à terminer d’autres modifications. Réessayez dans quelques minutes.",
         "unfinished": "Une modification précédente n'a pas abouti. Réessayez pour la finaliser."
       },
+      "for_vote": "Pour « {{title}} »",
       "new_end": "Nouvelle date et heure de fin",
       "pending": "Cela prend environ une minute par question.",
       "range": "Entre {{min}} et {{max}}",

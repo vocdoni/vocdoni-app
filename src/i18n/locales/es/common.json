@@ -2484,7 +2484,6 @@
       "done": "Se ha ampliado la fecha de finalización",
       "end_time": "Nueva hora de finalización",
       "error": {
-        "changed": "La votación ha cambiado mientras la editabas. Revisa su final y vuelve a intentarlo.",
         "closing": "La votación está demasiado cerca de su final para ampliarla con seguridad.",
         "ended": "La votación ya ha terminado, así que su final no puede cambiar.",
         "failed": "No se ha podido cambiar la fecha de finalización. Vuelve a intentarlo.",
@@ -2496,8 +2495,10 @@
         "too_long": "La votación puede durar {{days}} días como máximo desde su inicio.",
         "too_soon": "El nuevo final debe ser al menos {{minutes}} minutos posterior al actual.",
         "unavailable": "Esta votación ya no puede cambiar su fecha de finalización.",
+        "unavailable_later": "El servicio está ocupado terminando otros cambios. Inténtalo de nuevo en unos minutos.",
         "unfinished": "Un cambio anterior no ha terminado. Vuelve a intentarlo para terminarlo."
       },
+      "for_vote": "Para «{{title}}»",
       "new_end": "Nueva fecha y hora de finalización",
       "pending": "Tarda un minuto aproximadamente por pregunta.",
       "range": "Entre {{min}} y {{max}}",

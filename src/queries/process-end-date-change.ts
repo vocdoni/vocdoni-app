@@ -8,6 +8,7 @@ import { ApiEndpoints, ApiError, getApiErrorMessage } from '~components/Auth/api
 import { useAuth } from '~components/Auth/useAuth'
 import { useToast } from '~components/Toast'
 import { MaxProcessDurationDays } from '~constants'
+import { useVoteText } from '~i18n/use-vote-text'
 import { useApiClient } from '~src/providers/ApiClientProvider'
 import {
   type EndDateProblem,
@@ -26,8 +27,8 @@ export type EndDateErrorKind =
   | 'tooSoon'
   | 'tooLong'
   | 'unfinished'
-  | 'changed'
   | 'unavailable'
+  | 'unavailableLater'
   | 'partial'
   | 'failed'
   | 'refused'
@@ -55,12 +56,14 @@ const failedQuestionIds = (job: JobStatusResponse | undefined) =>
 
 // The backend tells its refusals apart by the message, all with one error code.
 const UNFINISHED = /send endDate (\S+) to finish it/
-// Failed jobs of the endpoint: the end moved under the request, or no question could change at all.
-const CHANGED_MEANWHILE = /end date changed to \S+ since this request was validated/
+// Failed jobs of the endpoint: no question could change at all, or a question is too close to its end.
 const NOTHING_CHANGED = /nothing was changed/
 const NO_OPEN_QUESTION = /no open question left to extend/
+const TOO_SOON = /too soon to extend safely/
 // Only these nothing-changed refusals are cleared by sending the same end again; the rest need another date.
 const RESENDABLE = /send the same endDate again|could not read the election/
+
+const LONG_UNAVAILABLE: ReadonlySet<number | undefined> = new Set([50303, 50304])
 
 /**
  * Maps a failed change to the message the organiser reads. A question skipped as closed is `completed` with `noOp`, so
@@ -68,15 +71,22 @@ const RESENDABLE = /send the same endDate again|could not read the election/
  */
 export const endDateErrorKind = (error: unknown): EndDateErrorKind => {
   if (error instanceof JobFailedError) {
-    if (CHANGED_MEANWHILE.test(error.message)) return 'changed'
     if (NO_OPEN_QUESTION.test(error.message)) return 'ended'
-    if (NOTHING_CHANGED.test(error.message)) return RESENDABLE.test(error.message) ? 'failed' : 'refused'
+    if (NOTHING_CHANGED.test(error.message)) {
+      if (RESENDABLE.test(error.message)) return 'failed'
+      return TOO_SOON.test(error.message) ? 'closing' : 'refused'
+    }
     return failedQuestionIds(error.job).length ? 'partial' : 'failed'
   }
   if (error instanceof ApiError) {
-    if (error.response?.status === 503) return 'busy'
+    const status = error.response?.status
+    // 50303 (draining a dropped transaction, up to 30 minutes) and 50304 (maintenance) outlast a few seconds.
+    if (status === 503 && LONG_UNAVAILABLE.has(error.apiError?.code)) return 'unavailableLater'
+    if (status === 503) return 'busy'
     // 409 40905: an earlier change for the same question is still pending, so the same send works in a few seconds.
-    if (error.response?.status === 409 && error.apiError?.code === 40905) return 'busy'
+    if (status === 409 && error.apiError?.code === 40905) return 'busy'
+    // A 500 is answered before any job is created, so the same send is safe to make again.
+    if (status === 500) return 'failed'
     const message = getApiErrorMessage(error) ?? ''
     // Tested first: the timing refusal that names an unfinished change also says the process ended or is closing.
     if (UNFINISHED.test(message)) return 'unfinished'
@@ -93,7 +103,13 @@ export const endDateErrorKind = (error: unknown): EndDateErrorKind => {
 
 // Only these are finished by sending the same end again: a refusal of the date needs another date. A timeout or an
 // unknown error is not retryable on its own; a retry that hits one stays retryable (see the mutation).
-const RETRYABLE: ReadonlySet<EndDateErrorKind> = new Set(['busy', 'unfinished', 'partial', 'failed'])
+const RETRYABLE: ReadonlySet<EndDateErrorKind> = new Set([
+  'busy',
+  'unavailableLater',
+  'unfinished',
+  'partial',
+  'failed',
+])
 
 export const endDateErrorRetryable = (kind: EndDateErrorKind) => RETRYABLE.has(kind)
 
@@ -155,9 +171,9 @@ export const useEndDateErrorMessage = () => {
         return t('votes.extend.error.unfinished', {
           defaultValue: 'An earlier change did not finish. Try again to finish it.',
         })
-      case 'changed':
-        return t('votes.extend.error.changed', {
-          defaultValue: 'The vote changed while you were editing it. Check its end and try again.',
+      case 'unavailableLater':
+        return t('votes.extend.error.unavailable_later', {
+          defaultValue: 'The service is busy finishing other changes. Try again in a few minutes.',
         })
       case 'partial':
         return t('votes.extend.error.partial', {
@@ -192,6 +208,8 @@ export const useProcessEndDateChange = (processId: string | undefined, dialogOpe
   const queryClient = useQueryClient()
   const toast = useToast()
   const message = useEndDateErrorMessage()
+  const { text } = useVoteText()
+  const { t } = useTranslation()
   const [lastFailure, setLastFailure] = useState<EndDateFailure>()
   const processKey = QueryKeys.election.process(processId)
   // A job ends long after the call that started it, so the dialog's state is read from a ref when it does.
@@ -234,7 +252,8 @@ export const useProcessEndDateChange = (processId: string | undefined, dialogOpe
         const kind = endDateErrorKind(error)
         if (kind === 'other') console.error('End date change failed', error)
         const failed = error instanceof JobFailedError ? failedQuestionIds(error.job) : []
-        // A Save of the same end is refused while the window is open, so a failed retry stays retryable.
+        // Once the window has closed the form's timing check refuses any Save; while it is open, a repeat of the
+        // stored end is a no-op the backend accepts, so a failed retry stays retryable.
         const retryable = endDateErrorRetryable(kind) || (retrying && (kind === 'other' || kind === 'timeout'))
         failure = { endDate: unfinishedEndDate(error) ?? endDate, failedQuestionIds: failed, kind, retryable }
         outcome = { ok: false, kind }
@@ -255,6 +274,7 @@ export const useProcessEndDateChange = (processId: string | undefined, dialogOpe
         if (!shown) {
           toast({
             title: message(failure.kind, failure, current),
+            description: t('votes.extend.for_vote', { defaultValue: 'For “{{title}}”', title: text(current?.title) }),
             type: failure.kind === 'timeout' ? 'info' : 'error',
           })
         }

@@ -2398,7 +2398,6 @@
       "done": "Amaiera-data luzatu da",
       "end_time": "Amaiera-ordu berria",
       "error": {
-        "changed": "Bozketa aldatu egin da editatzen ari zinen bitartean. Egiaztatu amaiera eta saiatu berriro.",
         "closing": "Bozketa amaieratik oso gertu dago segurtasunez luzatzeko.",
         "ended": "Bozketa jada amaitu da, eta haren amaiera ezin da aldatu.",
         "failed": "Amaiera-data ezin izan da aldatu. Saiatu berriro.",
@@ -2409,8 +2408,10 @@
         "too_long": "Bozketak {{days}} egun izan ditzake gehienez, hasieratik zenbatuta.",
         "too_soon": "Amaiera berria gutxienez {{minutes}} minutu beranduago izan behar da, oraingoaren aldean.",
         "unavailable": "Bozketa honek ezin du bere amaiera-data aldatu jada.",
+        "unavailable_later": "Zerbitzua beste aldaketa batzuk amaitzen ari da. Saiatu berriro minutu batzuk barru.",
         "unfinished": "Aurreko aldaketa ez da amaitu. Saiatu berriro amaitzeko."
       },
+      "for_vote": "«{{title}}» bozketarako",
       "new_end": "Amaiera-data eta -ordu berriak",
       "pending": "Minutu bat inguru behar du galdera bakoitzeko.",
       "range": "{{min}} eta {{max}} artean",

@@ -2484,7 +2484,6 @@
       "done": "A data de término foi prorrogada",
       "end_time": "Novo horário de término",
       "error": {
-        "changed": "A votação mudou enquanto você a editava. Confira o término e tente novamente.",
         "closing": "A votação está próxima demais do término para ser prorrogada com segurança.",
         "ended": "A votação já foi encerrada, então o término não pode mudar.",
         "failed": "Não foi possível alterar a data de término. Tente novamente.",
@@ -2496,8 +2495,10 @@
         "too_long": "A votação pode durar no máximo {{days}} dias a partir do início.",
         "too_soon": "O novo término precisa ser pelo menos {{minutes}} minutos posterior ao atual.",
         "unavailable": "Esta votação não pode mais alterar a data de término.",
+        "unavailable_later": "O serviço está ocupado concluindo outras alterações. Tente novamente em alguns minutos.",
         "unfinished": "Uma alteração anterior não foi concluída. Tente novamente para concluí-la."
       },
+      "for_vote": "Para “{{title}}”",
       "new_end": "Nova data e horário de término",
       "pending": "Leva cerca de um minuto por pergunta.",
       "range": "Entre {{min}} e {{max}}",

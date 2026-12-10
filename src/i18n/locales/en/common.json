@@ -2398,7 +2398,6 @@
       "done": "The end date was extended",
       "end_time": "New end time",
       "error": {
-        "changed": "The vote changed while you were editing it. Check its end and try again.",
         "closing": "The vote is too close to its end to be extended safely.",
         "ended": "The vote has already ended, so its end cannot change.",
         "failed": "The end date could not be changed. Try again.",
@@ -2409,8 +2408,10 @@
         "too_long": "The vote can run for {{days}} days from its start at most.",
         "too_soon": "The new end must be at least {{minutes}} minutes after the current one.",
         "unavailable": "This vote can no longer change its end date.",
+        "unavailable_later": "The service is busy finishing other changes. Try again in a few minutes.",
         "unfinished": "An earlier change did not finish. Try again to finish it."
       },
+      "for_vote": "For “{{title}}”",
       "new_end": "New end date and time",
       "pending": "This takes about a minute per question.",
       "range": "Between {{min}} and {{max}}",

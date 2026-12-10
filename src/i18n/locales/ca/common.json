@@ -2484,7 +2484,6 @@
       "done": "S'ha ampliat la data de finalització",
       "end_time": "Nova hora de finalització",
       "error": {
-        "changed": "La votació ha canviat mentre l'editaves. Revisa'n el final i torna-ho a provar.",
         "closing": "La votació està massa a prop del final per ampliar-la amb seguretat.",
         "ended": "La votació ja ha acabat, així que el final no es pot canviar.",
         "failed": "No s'ha pogut canviar la data de finalització. Torna-ho a provar.",
@@ -2496,8 +2495,10 @@
         "too_long": "La votació pot durar {{days}} dies com a màxim des de l'inici.",
         "too_soon": "El nou final ha de ser almenys {{minutes}} minuts posterior a l'actual.",
         "unavailable": "Aquesta votació ja no pot canviar la data de finalització.",
+        "unavailable_later": "El servei està ocupat acabant altres canvis. Torna-ho a provar d’aquí a uns minuts.",
         "unfinished": "Un canvi anterior no ha acabat. Torna-ho a provar per acabar-lo."
       },
+      "for_vote": "Per a «{{title}}»",
       "new_end": "Nova data i hora de finalització",
       "pending": "Triga aproximadament un minut per pregunta.",
       "range": "Entre {{min}} i {{max}}",

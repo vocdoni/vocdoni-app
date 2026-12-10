@@ -26,6 +26,7 @@ const openQuestion = (id: string) => ({ id, status: 'ONGOING', upstreamId: `chai
 // Extendable as stored and as re-read, so a failure is kept for the open dialog (see the toast tests for the rest).
 const stored = {
   id: 'p1',
+  title: 'Team lunch',
   published: true,
   startDate: '2026-12-01T00:00:00Z',
   endDate: '2026-12-30T10:00:00Z',
@@ -135,7 +136,7 @@ describe('useProcessEndDateChange', () => {
   })
 
   it('tells a busy backend apart and keeps the same end to send again', async () => {
-    bearedFetch.mockRejectedValueOnce(refusal(RAW, 503, 50303))
+    bearedFetch.mockRejectedValueOnce(refusal(RAW, 503, 50301))
     const { result } = setup()
 
     const outcome = await act(() => result.current.end.change(END))
@@ -146,6 +147,39 @@ describe('useProcessEndDateChange', () => {
       endDate: SENT,
       failedQuestionIds: [],
       kind: 'busy',
+      retryable: true,
+    })
+  })
+
+  it.each([
+    ['draining a dropped transaction', 50303],
+    ['under maintenance', 50304],
+  ])('tells a backend %s apart, which needs minutes, and keeps the same end to send again', async (_case, code) => {
+    bearedFetch.mockRejectedValueOnce(refusal(RAW, 503, code))
+    const { result } = setup()
+
+    const outcome = await act(() => result.current.end.change(END))
+
+    expect(outcome).toEqual({ ok: false, kind: 'unavailableLater' })
+    expect(result.current.end.lastFailure).toEqual({
+      endDate: SENT,
+      failedQuestionIds: [],
+      kind: 'unavailableLater',
+      retryable: true,
+    })
+  })
+
+  it('offers a first-attempt 500 as a retry, since the backend created no job', async () => {
+    bearedFetch.mockRejectedValueOnce(refusal(RAW, 500, 50004))
+    const { result } = setup()
+
+    const outcome = await act(() => result.current.end.change(END))
+
+    expect(outcome).toEqual({ ok: false, kind: 'failed' })
+    expect(result.current.end.lastFailure).toEqual({
+      endDate: SENT,
+      failedQuestionIds: [],
+      kind: 'failed',
       retryable: true,
     })
   })
@@ -162,7 +196,7 @@ describe('useProcessEndDateChange', () => {
   })
 
   it.each([
-    ['a 500 from the backend', () => bearedFetch.mockRejectedValueOnce(refusal(RAW, 500, 50000)), 'other'],
+    ['a 500 from the backend', () => bearedFetch.mockRejectedValueOnce(refusal(RAW, 500, 50000)), 'failed'],
     ['a network error', () => bearedFetch.mockRejectedValueOnce(new TypeError('Failed to fetch')), 'other'],
     [
       'a job that never lands',
@@ -268,26 +302,6 @@ describe('useProcessEndDateChange', () => {
     })
   })
 
-  it('keeps a change that moved under the request as changed, not as a partial to resend', async () => {
-    client.jobs.waitFor.mockRejectedValueOnce(
-      jobFailed(
-        ['the end date changed to 2026-12-31T20:00:00Z since this request was validated; send a new request'],
-        true
-      )
-    )
-    const { result } = setup()
-
-    const outcome = await act(() => result.current.end.change(END))
-
-    expect(outcome).toEqual({ ok: false, kind: 'changed' })
-    expect(result.current.end.lastFailure).toEqual({
-      endDate: SENT,
-      failedQuestionIds: ['q1', 'q2'],
-      kind: 'changed',
-      retryable: false,
-    })
-  })
-
   it('keeps a job that changed nothing and can be resent as failed, so a resend is offered', async () => {
     client.jobs.waitFor.mockRejectedValueOnce(
       jobFailed(['could not read the election of question q1; nothing was changed: timeout'], true)
@@ -337,14 +351,18 @@ describe('useProcessEndDateChange', () => {
     expect(result.current.end.lastFailure).toBeUndefined()
   })
 
-  it('says a retryable failure as a toast and keeps it when the dialog is closed', async () => {
-    bearedFetch.mockRejectedValueOnce(refusal(RAW, 503, 50303))
+  it('says a retryable failure as a toast naming the vote, and keeps it when the dialog is closed', async () => {
+    bearedFetch.mockRejectedValueOnce(refusal(RAW, 503, 50301))
     const { result } = setup(stored, false)
 
     await act(() => result.current.end.change(END))
 
     expect(toast).toHaveBeenCalledWith(
-      expect.objectContaining({ title: 'Another change is under way. Try again in a few seconds.', type: 'error' })
+      expect.objectContaining({
+        title: 'Another change is under way. Try again in a few seconds.',
+        description: 'For “Team lunch”',
+        type: 'error',
+      })
     )
     expect(result.current.end.lastFailure).toEqual({
       endDate: SENT,
@@ -369,7 +387,7 @@ describe('useProcessEndDateChange', () => {
   })
 
   it('leaves a failure to the open dialog, without a toast', async () => {
-    bearedFetch.mockRejectedValueOnce(refusal(RAW, 503, 50303))
+    bearedFetch.mockRejectedValueOnce(refusal(RAW, 503, 50301))
     const { result } = setup()
 
     await act(() => result.current.end.change(END))
@@ -462,17 +480,16 @@ describe('useProcessEndDateChange', () => {
 
 describe('endDateErrorKind', () => {
   it.each([
-    [refusal(RAW, 503, 50303), 'busy'],
+    [refusal(RAW, 503, 50301), 'busy'],
+    [refusal(RAW, 503, 50303), 'unavailableLater'],
+    [refusal(RAW, 503, 50304), 'unavailableLater'],
+    [refusal(RAW, 500, 50004), 'failed'],
     [refusal(RAW, 409, 40905), 'busy'],
     [refusal(RAW, 409, 40901), 'other'],
     [refusal('process has already ended'), 'ended'],
     [refusal('process has no open (READY or PAUSED) published questions to extend'), 'ended'],
     [refusal('process is not published'), 'unavailable'],
     [refusal('process has no end date'), 'unavailable'],
-    [
-      jobFailed(['the end date changed to 2026-12-31T20:00:00Z since this request was validated; send a new request']),
-      'changed',
-    ],
     [jobFailed(['no open question left to extend; nothing was changed'], true), 'ended'],
     [jobFailed(['could not read the election of question q1; nothing was changed: boom'], true), 'failed'],
     [
@@ -486,7 +503,11 @@ describe('endDateErrorKind', () => {
     ],
     [
       jobFailed(['question q1 ends at 2026-12-31T20:00:00Z, too soon to extend safely; nothing was changed'], true),
-      'refused',
+      'closing',
+    ],
+    [
+      jobFailed(['question q1 ended at 2026-12-31T20:00:00Z, too soon to extend safely; nothing was changed'], true),
+      'closing',
     ],
     [
       jobFailed(['endDate 2027-01-01T00:00:00Z is too soon to extend 2 questions safely; nothing was changed'], true),
@@ -516,13 +537,13 @@ describe('endDateErrorRetryable', () => {
     ['failed', true],
     ['timeout', false],
     ['other', false],
-    ['changed', false],
     ['refused', false],
     ['ended', false],
     ['closing', false],
     ['tooSoon', false],
     ['tooLong', false],
     ['unavailable', false],
+    ['unavailableLater', true],
   ] as const)('%s is retryable: %s', (kind, retryable) => {
     expect(endDateErrorRetryable(kind)).toBe(retryable)
   })
