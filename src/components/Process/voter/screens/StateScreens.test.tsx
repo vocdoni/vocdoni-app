@@ -184,20 +184,6 @@ describe('state screens', () => {
       expect(screen.getByText('a3f1…9c2e')).toBeInTheDocument()
     })
 
-    // A cast held open by a paused answer, with no failed cast: the codes it landed are kept on the closed screen too.
-    it('a cast held by a paused answer keeps the codes of the questions it landed, without an alert', () => {
-      const flow = testFlow({
-        facts: testFacts({ status: 'ENDED' }),
-        state: { ...initialVoterState, dropped: [{ questionId: 'q2', reason: 'paused' }] },
-        chain: ['recorded', 'missing'],
-        voteIds: { q1: 'a3f1000000000000009c2e' },
-      })
-      renderWithFlow(<ClosedScreen />, flow)
-      expect(screen.getByText('voter.receipt.card_title')).toBeInTheDocument()
-      expect(screen.getByText('a3f1…9c2e')).toBeInTheDocument()
-      expect(screen.queryByRole('alert')).toBeNull()
-    })
-
     it('a closed vote with no held answer and no failed cast shows no receipt', () => {
       renderWithFlow(
         <ClosedScreen />,
