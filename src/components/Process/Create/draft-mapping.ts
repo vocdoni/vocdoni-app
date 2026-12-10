@@ -141,7 +141,7 @@ const withOneBlankChoice = (choices: VotingProcessQuestion['choices']): VotingPr
 const questionToRequest = (question: VotingProcessQuestion): VotingProcessQuestionRequest => ({
   title: question.title,
   description: question.description,
-  choices: withOneBlankChoice(question.choices),
+  choices: withOneBlankChoice(question.choices ?? []),
   // A question needs either a named type or a raw ballot protocol; backend-derived
   // questions can come back with an empty type, so fall back to their protocol.
   // uniqueChoices must be false on multichoice (the API rejects it since ballot

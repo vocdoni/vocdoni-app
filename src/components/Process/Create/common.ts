@@ -40,7 +40,7 @@ export type Question = {
   minNumberOfChoices: number | null
   /** Adds an explicit blank vote choice after the options. */
   blankChoice?: boolean
-  /** The stored title of a restored blank choice, kept so a save does not rename it to the UI language. */
+  /** The title the blank choice was created or stored with, so a later save does not rename it to the UI language. */
   blankChoiceTitle?: string
 }
 

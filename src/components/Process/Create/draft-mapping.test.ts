@@ -533,6 +533,15 @@ describe('votingProcessToCreateRequest', () => {
     ])
   })
 
+  it('clones a question with no choices list as an empty list', () => {
+    const request = votingProcessToCreateRequest(
+      process({ questions: [question([], { choices: null as unknown as VotingProcessQuestion['choices'] })] }),
+      '0xorg'
+    )
+
+    expect(request.questions[0].choices).toEqual([])
+  })
+
   it('copies the process texts and every question with its choices', () => {
     const request = votingProcessToCreateRequest(
       process({

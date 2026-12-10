@@ -195,7 +195,7 @@ export const QuestionForm = memo(({ index, total, onRemove, questionId, control,
         </DndContext>
 
         <Box mt='2'>
-          <BlankChoiceSwitch index={index} control={control} />
+          <BlankChoiceSwitch index={index} control={control} setValue={setValue} />
         </Box>
       </DashboardBox>
     </div>
