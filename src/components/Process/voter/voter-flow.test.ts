@@ -189,21 +189,29 @@ describe('deriveVoterScreen: precedence, first match wins', () => {
     }
   })
 
-  it('once the vote is over, a connected voter waits for the check, then decides from the room alone', () => {
+  it('once the vote is over, a connected voter waits for the check and the SDK state before closed or their codes', () => {
     const some = roomOf([['closed', 'recorded', 1], 'closed'], 'closed')
     const none = roomOf(['closed', 'closed'], 'closed')
     expect(screen({ status: 'ENDED', room: some, membership: 'pending' })).toEqual({ kind: 'checking' })
     expect(screen({ status: 'ENDED', room: some, membership: 'idle' })).toEqual({ kind: 'checking' })
     expect(screen({ status: 'ENDED', room: some })).toEqual({ kind: 'alreadyVoted' })
-    // No wait for the SDK's state: the room already holds what the check found on chain.
-    expect(screen({ status: 'ENDED', room: some, voterStateReady: false })).toEqual({ kind: 'alreadyVoted' })
-    expect(screen({ endedBySchedule: true, room: some, voterStateReady: false })).toEqual({ kind: 'alreadyVoted' })
-    expect(screen({ status: 'ENDED', room: none, voterStateReady: false })).toEqual({ kind: 'closed' })
+    expect(screen({ status: 'ENDED', room: some, voterStateReady: false })).toEqual({ kind: 'checking' })
+    expect(screen({ endedBySchedule: true, room: some, voterStateReady: false })).toEqual({ kind: 'checking' })
+    expect(screen({ status: 'ENDED', room: none, voterStateReady: false })).toEqual({ kind: 'checking' })
     expect(screen({ status: 'ENDED', room: none })).toEqual({ kind: 'closed' })
     expect(screen({ status: 'ENDED', room: some, voterStateReady: false }, { viewResults: true })).toEqual({
       kind: 'results',
       state: 'final',
     })
+  })
+
+  it('once the vote is over, a cast only the SDK reports waits for its state, then shows the codes', () => {
+    for (const cast of ['authorised', 'lost'] as const) {
+      const room = roomOf([['closed', cast, 1], 'closed'], 'closed')
+      expect(screen({ status: 'ENDED', room, voterStateReady: false })).toEqual({ kind: 'checking' })
+      expect(screen({ endedBySchedule: true, room, voterStateReady: false })).toEqual({ kind: 'checking' })
+      expect(screen({ status: 'ENDED', room, voterStateReady: true })).toEqual({ kind: 'alreadyVoted' })
+    }
   })
 
   it('a check that failed with no answer shows closed after the end, and still checking before it', () => {

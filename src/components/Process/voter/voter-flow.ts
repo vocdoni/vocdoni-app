@@ -599,10 +599,12 @@ export const deriveVoterScreen = (facts: VoterFacts, asked: VoterLocalState): Vo
   const over = isVoteOver(facts)
   if (over && !local.checkReceipt) {
     if (local.viewResults) return results
-    // The check's answer is awaited, unless it already failed: the room holds its `votedIds`, so `ok` decides at once.
+    // The room's casts and codes are complete only once the check and the SDK's state are in. A check that failed with
+    // no answer shows closed instead; the wait for the SDK's state ends with a sign-out after VOTER_STATE_GRACE_MS.
     if (facts.connected && (facts.membership === 'idle' || (facts.membership === 'pending' && !facts.checkFailed))) {
       return { kind: 'checking' }
     }
+    if (facts.connected && facts.membership === 'ok' && !facts.voterStateReady) return { kind: 'checking' }
     // A connected voter who cast keeps their codes. A failed cast stays closed: that screen says what it left on chain.
     const cast =
       facts.connected &&
