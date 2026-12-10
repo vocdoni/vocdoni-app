@@ -212,11 +212,13 @@ describe('deriveVoterScreen: precedence, first match wins', () => {
     }
   })
 
-  it('once the vote is over, a connected voter with nothing cast, or a failed cast, stays on closed', () => {
+  it('once the vote is over, a connected voter with nothing cast, or a failed cast, gets closed once checked', () => {
     const none = roomOf(['closed', ['closed', 'unknown', 1]], 'closed')
     expect(screen({ status: 'ENDED', room: none })).toEqual({ kind: 'closed' })
     const some = roomOf([['closed', 'recorded', 1], 'closed'], 'closed')
-    expect(screen({ status: 'ENDED', room: some }, { castError: 'errors.vote_failed' })).toEqual({ kind: 'closed' })
+    const failed = { castError: 'errors.vote_failed' }
+    expect(screen({ status: 'ENDED', room: some, membership: 'pending' }, failed)).toEqual({ kind: 'checking' })
+    expect(screen({ status: 'ENDED', room: some }, failed)).toEqual({ kind: 'closed' })
   })
 
   it('a member who may vote no question, and cast none, lands on notEligible', () => {
