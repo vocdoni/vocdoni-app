@@ -337,6 +337,26 @@ describe('the walk on the real SDK', () => {
     expect(server.batches).toEqual([])
   })
 
+  it('abstaining clears the answer chosen on that question, and no other', async () => {
+    server.process = qbqProcess(['ONGOING', 'ONGOING', 'PAUSED'])
+    renderPage(server.process)
+    await identify('question')
+    fireEvent.click(within(current()).getByDisplayValue('1'))
+    fireEvent.click(within(current()).getByRole('button', { name: 'voter.walk.abstain' }))
+    await waitFor(() => expect(heading()).toHaveTextContent('Question 2'))
+    expect(form.current?.fmethods.getValues()).toMatchObject({ '0': '' })
+    fireEvent.click(within(current()).getByDisplayValue('0'))
+    await back('Question 1')
+    expect(radios().some((input) => input.checked)).toBe(false)
+    // Past the arming delay: "Vote" stays off because nothing is chosen.
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1000)
+    })
+    expect(screen.getByTestId('voter-cast')).toHaveAttribute('aria-disabled')
+    expect(form.current?.fmethods.getValues()).toMatchObject({ '0': '', '1': '0' })
+    expect(server.batches).toEqual([])
+  })
+
   it('every question on one screen: pressing a chosen option again unchooses it and turns the cast off', async () => {
     const process = qbqProcess(['ONGOING', 'ONGOING', 'PAUSED'])
     process.questions.forEach((question) => (question.metadata = { voterLayout: 'together', voterQuestions: 'all' }))

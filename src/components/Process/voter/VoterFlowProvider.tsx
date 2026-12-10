@@ -28,7 +28,7 @@ import { voterSeesQuestionResult, voterSeesResults } from '~utils/voter-results'
 import { showsOpenSetTogether } from '~utils/voter-layout'
 import { VoterFlowContext, type VoterFlow } from './flow-context'
 import { VOTER_CLOCK_TOLERANCE_MS, VOTER_POLL_MS, VOTER_STATE_GRACE_MS } from './live'
-import { useOwnedAnswers } from './use-owned-answers'
+import { clearFormAnswer, useOwnedAnswers } from './use-owned-answers'
 import { useVoterCheck, voterCheckKey } from './use-voter-check'
 import {
   castOutcomeOf,
@@ -717,6 +717,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
       if (!castingRef.current) go(step)
     },
     chooseBlank: (index, on) => fmethods.setValue(String(index), on ? [] : ''),
+    clearAnswer: (index) => clearFormAnswer(fmethods, String(index)),
     castQuestion,
     castGroup,
     casting,

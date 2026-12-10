@@ -21,7 +21,8 @@ import { questionBefore, roomGroup, stepAfter } from '../voter-flow'
  */
 export const QuestionScreen = ({ index, votable }: { index: number; votable: boolean }) => {
   const { t } = useTranslation()
-  const { election, facts, state, walk, casting, anonymous, voteIds, lockedNotice, goTo, castQuestion } = useVoterFlow()
+  const { election, facts, state, walk, casting, anonymous, voteIds, lockedNotice, goTo, castQuestion, clearAnswer } =
+    useVoterFlow()
   const question = election.questions[index]
   const questions = facts.room?.questions ?? []
   const entry = questions[index]
@@ -149,7 +150,16 @@ export const QuestionScreen = ({ index, votable }: { index: number; votable: boo
             notice ? (
               next('outline')
             ) : (
-              <Button variant='outline' size='ballot' disabled={casting} onClick={() => goTo(after)}>
+              <Button
+                variant='outline'
+                size='ballot'
+                disabled={casting}
+                onClick={() => {
+                  // An abstention leaves nothing chosen, so coming back, the summary and the rail show no answer.
+                  clearAnswer(index)
+                  goTo(after)
+                }}
+              >
                 {t('voter.walk.abstain')}
               </Button>
             )

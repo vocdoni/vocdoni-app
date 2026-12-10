@@ -46,11 +46,23 @@ describe('QuestionScreen, votable', () => {
     const flow = flowOn(OPEN)
     renderWithFlow(<QuestionScreen index={1} votable />, flow)
     expect(screen.getByText(/voter\.walk\.abstain_note/)).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'voter.walk.abstain' }))
-    expect(flow.goTo).toHaveBeenCalledWith({ name: 'summary' })
     fireEvent.click(screen.getByRole('button', { name: 'voter.room.read_prev' }))
     expect(flow.goTo).toHaveBeenCalledWith({ name: 'question', index: 0 })
+    expect(flow.clearAnswer).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'voter.walk.abstain' }))
+    expect(flow.goTo).toHaveBeenCalledWith({ name: 'summary' })
     expect(flow.castQuestion).not.toHaveBeenCalled()
+  })
+
+  it('"Abstain on this question" clears this question\'s answer before moving on', () => {
+    const flow = flowOn(OPEN)
+    renderWithFlow(<QuestionScreen index={1} votable />, flow)
+    fireEvent.click(screen.getByRole('button', { name: 'voter.walk.abstain' }))
+    expect(flow.clearAnswer).toHaveBeenCalledTimes(1)
+    expect(flow.clearAnswer).toHaveBeenCalledWith(1)
+    expect(vi.mocked(flow.clearAnswer).mock.invocationCallOrder[0]).toBeLessThan(
+      vi.mocked(flow.goTo).mock.invocationCallOrder[0]
+    )
   })
 
   it('a locked question offers "Try again" and "Next", and no abstention', () => {
@@ -62,6 +74,7 @@ describe('QuestionScreen, votable', () => {
     expect(screen.queryByRole('button', { name: 'voter.walk.abstain' })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'voter.walk.next' }))
     expect(flow.goTo).toHaveBeenCalledWith({ name: 'question', index: 1 })
+    expect(flow.clearAnswer).not.toHaveBeenCalled()
   })
 
   it('shows a failed cast of this question, and no other question', () => {
@@ -82,6 +95,7 @@ describe('QuestionScreen, read-only', () => {
     expect(screen.queryByTestId('voter-cast')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'voter.walk.next' }))
     expect(flow.goTo).toHaveBeenCalledWith({ name: 'question', index: 1 })
+    expect(flow.clearAnswer).not.toHaveBeenCalled()
   })
 
   it('the last question of the walk leads to the summary', () => {

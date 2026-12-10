@@ -32,6 +32,8 @@ export type VoterFlow = {
   goTo: (step: VoterStep) => void
   /** Writes a blank vote (an empty list) into the SDK form for a question that allows one, or takes it back. */
   chooseBlank: (index: number, on: boolean) => void
+  /** Puts a question's answer in the SDK form back to an untouched question's (`clearFormAnswer`); casts nothing. */
+  clearAnswer: (index: number) => void
   /** From the tap on the cast until the SDK settles and the flow has read the outcome. */
   casting: boolean
   signOut: () => void
