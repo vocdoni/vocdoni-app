@@ -114,7 +114,9 @@ export const votingProcessToForm = (process: VotingProcessResponse, disableAnony
             extendedInfo: metas.length > 0,
             minNumberOfChoices: isMultiChoice ? (question.typeSetup?.minChoices ?? 0) : null,
             maxNumberOfChoices: isMultiChoice
-              ? (question.typeSetup?.maxChoices ?? question.ballotProtocol?.maxCount ?? optionChoices.length)
+              ? // A dense protocol's maxCount also counts the blank group's fields, which are not options.
+                (question.typeSetup?.maxChoices ??
+                Math.min(question.ballotProtocol?.maxCount ?? optionChoices.length, optionChoices.length))
               : null,
             ...(blankChoice && { blankChoice: true, blankChoiceTitle: localStr(blankChoice.title) }),
             options: optionChoices.map((choice) => {

@@ -221,6 +221,34 @@ describe('votingProcessToForm', () => {
         expect(form.questions[0].options).toHaveLength(2)
       })
 
+      it('caps a restored limit at the options when it falls back to a protocol counting the blank group', () => {
+        const [first] = votingProcessToForm(
+          process({
+            questions: [
+              {
+                ...question([{ title: 'A' }, { title: 'B' }, { title: 'C' }], {
+                  type: 'multichoice',
+                  secretUntilTheEnd: true,
+                  typeSetup: undefined,
+                }),
+                choices: [
+                  { title: { default: 'A' }, value: 0 },
+                  { title: { default: 'B' }, value: 1 },
+                  { title: { default: 'C' }, value: 2 },
+                  { title: { default: 'Blank vote' }, value: 3, blank: true },
+                  { title: { default: 'Blank vote' }, value: 4, blank: true },
+                ] as VotingProcessQuestion['choices'],
+                ballotProtocol: { ...BALLOT_PROTOCOL, maxCount: 5 },
+              },
+            ],
+          })
+        ).questions
+
+        expect(first.maxNumberOfChoices).toBe(3)
+        expect(first.blankChoice).toBe(true)
+        expect(first.options).toHaveLength(3)
+      })
+
       it('does not count the blank choice in the restored multi-choice limit', () => {
         const [first] = votingProcessToForm(
           process({

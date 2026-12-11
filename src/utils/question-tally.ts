@@ -4,6 +4,15 @@ import { BallotType, decodeQuestionResults, tryInferQuestionBallotType } from '@
 export type Tally = { key: string; value?: number; votes: number }
 
 /**
+ * The choices a ballot or a results table shows: the blank group of a secret multiple choice (K copies, all marked by
+ * one blank vote) reads as its first blank, as `@vocdoni/react-components` shows it.
+ */
+export const visibleChoices = <T extends { blank?: boolean }>(choices: T[]): T[] => {
+  const first = choices.find((choice) => choice.blank === true)
+  return choices.filter((choice) => choice.blank !== true || choice === first)
+}
+
+/**
  * A question's tally, one entry per choice in ballot order, then the abstentions of a multiple-choice question. Null
  * while there is none to read: not served yet, or a legacy question whose ballot type cannot be told.
  */
@@ -12,7 +21,7 @@ export const tallyOf = (question: VotingProcessQuestion, results?: QuestionResul
   try {
     const decoded = decodeQuestionResults(question, results.results)
     const byChoice = new Map<number | 'abstain', number>(decoded.map((entry) => [entry.choice, entry.votes] as const))
-    const rows: Tally[] = question.choices.map((choice) => ({
+    const rows: Tally[] = visibleChoices(question.choices).map((choice) => ({
       key: String(choice.value),
       value: choice.value,
       votes: byChoice.get(choice.value) ?? 0,
