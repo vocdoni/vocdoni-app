@@ -278,6 +278,27 @@ describe('buildCertificateData', () => {
     })
   })
 
+  it('reports the served blank votes and abstentions, and leaves them out when not served', () => {
+    const served = buildCertificateData({
+      election: createElection(),
+      results: createResults({
+        questions: [{ ...createQuestionResults(), blankVotes: '3', abstentions: 0 } as never],
+      }),
+      t: translate,
+      now: new Date('2026-01-03T10:00:00Z'),
+    })
+    const missing = buildCertificateData({
+      election: createElection(),
+      results: createResults(),
+      t: translate,
+      now: new Date('2026-01-03T10:00:00Z'),
+    })
+
+    expect(served.votingProcessQuestions[0]).toMatchObject({ blankVotes: '3', abstentions: '0' })
+    expect(missing.votingProcessQuestions[0].blankVotes).toBeUndefined()
+    expect(missing.votingProcessQuestions[0].abstentions).toBeUndefined()
+  })
+
   it('degrades to not-available values when the results are missing', () => {
     const data = buildCertificateData({
       election: createElection(),

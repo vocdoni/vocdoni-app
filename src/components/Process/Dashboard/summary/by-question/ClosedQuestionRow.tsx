@@ -7,6 +7,7 @@ import { TurnoutBar } from '~components/ui/TurnoutBar'
 import { useVoteText } from '~i18n/use-vote-text'
 import { isSettledQuestion, percentOf } from '~utils/vote-state'
 import { QuestionResultBars } from '../../QuestionResultBars'
+import { useAbstentionsLine } from '../QuestionRows'
 import { QuestionRowFrame, RowChevron, RowHead, RowTitleLine } from './QuestionRow'
 import { useManageText } from './use-manage-text'
 
@@ -43,6 +44,7 @@ export const ClosedQuestionRow = ({
   const share = percentOf(count, electorate)
   const percent = share !== undefined ? t('votes.manage.percent', { defaultValue: '{{percent}}%', percent: share }) : ''
   const note = manageText.note(question)
+  const abstentions = useAbstentionsLine(question)
 
   return (
     <QuestionRowFrame number={number}>
@@ -95,6 +97,11 @@ export const ClosedQuestionRow = ({
                 label={manageText.turnoutLabel(count, electorate, share)}
                 layout='compact'
               />
+              {abstentions && (
+                <Text textStyle='meta' color='fg.subtle'>
+                  {abstentions}
+                </Text>
+              )}
               <QuestionResultBars question={question} results={results} weighted={weighted} final={settled} />
             </Stack>
           )}

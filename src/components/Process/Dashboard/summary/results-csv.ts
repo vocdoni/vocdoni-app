@@ -2,7 +2,15 @@ import type { LocalizedInput, VotingProcessResponse, VotingProcessResultsRespons
 import { tryInferQuestionBallotType } from '@vocdoni/ballot'
 import type { TFunction } from 'i18next'
 import { resultTypeLabel } from '~components/Process/resultTypeLabels'
-import { tallyBase, tallyOf, tallyUnit, type Tally, type TallyUnit } from '~utils/question-tally'
+import {
+  abstentionsOf,
+  blankVotesOf,
+  tallyBase,
+  tallyOf,
+  tallyUnit,
+  type Tally,
+  type TallyUnit,
+} from '~utils/question-tally'
 import { isSettledQuestion, questionElectorate } from '~utils/vote-state'
 
 // `useVoteText().text`: a localized title in the reader's language.
@@ -50,8 +58,9 @@ const unitLabel = (t: TFunction, unit: TallyUnit) => {
 
 /**
  * The results as one table, a row per option, each carrying its question's context (method, unit, how many answered,
- * census), so a spreadsheet can filter and pivot it. The share is of the question's tally total, so one question's
- * shares add up to 100, even for a multiple choice; the people who answered are in their own column.
+ * census, blank votes, abstentions), so a spreadsheet can filter and pivot it. The share is of the question's tally
+ * total, so one question's shares add up to 100, even for a multiple choice; the people who answered are in their own
+ * column.
  */
 export const resultsCsvRows = (
   election: VotingProcessResponse,
@@ -73,6 +82,8 @@ export const resultsCsvRows = (
       t('votes.downloads.csv.share', { defaultValue: 'Share (%)' }),
       t('votes.downloads.csv.answered', { defaultValue: 'People who answered' }),
       t('votes.downloads.csv.census', { defaultValue: 'Census' }),
+      t('votes.downloads.csv.blank_votes', { defaultValue: 'Blank votes' }),
+      t('votes.downloads.csv.abstentions', { defaultValue: 'Identified, did not answer' }),
     ],
   ]
 
@@ -83,6 +94,8 @@ export const resultsCsvRows = (
     const unit = unitLabel(t, tallyUnit(question, weighted))
     const answered = merged?.voteCount ?? ''
     const census = questionElectorate(question, election, canManage) ?? ''
+    const blankVotes = blankVotesOf(merged) ?? ''
+    const abstentions = abstentionsOf(merged) ?? ''
     const optionOf = (entry: Tally) => {
       const choice = question.choices.find((candidate) => candidate.value === entry.value)
       return choice ? text(choice.title) : t('votes.manage.abstention', { defaultValue: 'Abstention' })
@@ -90,7 +103,19 @@ export const resultsCsvRows = (
     for (const entry of tally) {
       // One decimal, as a number: the file's dialect writes its decimal mark.
       const share = base > 0 ? Math.round((entry.votes / base) * 1000) / 10 : 0
-      rows.push([index + 1, text(question.title), method, optionOf(entry), entry.votes, unit, share, answered, census])
+      rows.push([
+        index + 1,
+        text(question.title),
+        method,
+        optionOf(entry),
+        entry.votes,
+        unit,
+        share,
+        answered,
+        census,
+        blankVotes,
+        abstentions,
+      ])
     }
   })
   return rows

@@ -3,6 +3,22 @@ import { BallotType, decodeQuestionResults, tryInferQuestionBallotType } from '@
 
 export type Tally = { key: string; value?: number; votes: number }
 
+// shortcut: @vocdoni/api-types lacks these two fields until vocdoni-integrator-sdk#162 ships; drop it on that bump.
+type ExtraCounts = { blankVotes?: string; abstentions?: number }
+
+/** The blank choice's tally, in the tally's unit (weight on a weighted census); undefined when not served. */
+export const blankVotesOf = (results?: QuestionResults): number | undefined => {
+  const value = (results as ExtraCounts | undefined)?.blankVotes
+  return value ? Number(value) : undefined
+}
+
+/**
+ * Eligible members who identified and did not answer the question, frozen at its close. Undefined (never 0) on legacy
+ * processes and when the backend cannot count them.
+ */
+export const abstentionsOf = (results?: QuestionResults): number | undefined =>
+  (results as ExtraCounts | undefined)?.abstentions
+
 /**
  * A question's tally, one entry per choice in ballot order, then the abstentions of a multiple-choice question. Null
  * while there is none to read: not served yet, or a legacy question whose ballot type cannot be told.

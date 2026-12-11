@@ -242,6 +242,24 @@ describe('VoteSummary', () => {
       expect(resultsViewed()).toHaveLength(1)
     })
 
+    it('shows the served abstentions instead of the estimated blank line', () => {
+      const served = (count: number, votes: number) => {
+        const entry = question('q1', 'ONGOING', votes)
+        return { ...entry, results: { ...entry.results, abstentions: count } }
+      }
+      renderSummary(createProcess({ questions: [served(5, 181), question('q2', 'ONGOING', 184)] }), 184)
+
+      expect(screen.getByText('5 eligible people identified themselves and did not answer it.')).toBeInTheDocument()
+      expect(screen.queryByText('3 of the 184 voters left it blank.')).not.toBeInTheDocument()
+    })
+
+    it('says everyone eligible who identified answered when the served abstentions are zero', () => {
+      const entry = question('q1', 'ONGOING', 184)
+      renderSummary(createProcess({ questions: [{ ...entry, results: { ...entry.results, abstentions: 0 } }] }), 184)
+
+      expect(screen.getByText('Everyone eligible who identified themselves answered it.')).toBeInTheDocument()
+    })
+
     it('says nobody left a question blank when everyone answered it', () => {
       renderSummary(createProcess({ questions: [question('q1', 'ONGOING', 184)] }), 184)
 

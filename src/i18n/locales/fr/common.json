@@ -1547,6 +1547,8 @@
     "voting_process": {
       "card": {
         "abstain": "Abstention",
+        "abstentions": "Identifiés, sans réponse",
+        "blank_votes": "Votes blancs",
         "item": "Total des votes",
         "option": "Option",
         "outcome_label": "Méthode de vote",
@@ -2409,8 +2411,10 @@
     },
     "downloads": {
       "csv": {
+        "abstentions": "Identifiés, sans réponse",
         "action": "Télécharger les résultats en CSV",
         "answered": "Personnes ayant répondu",
+        "blank_votes": "Votes blancs",
         "census": "Liste électorale",
         "method": "Méthode",
         "note": "Le résultat de chaque option, question par question.",
@@ -2677,6 +2681,10 @@
       "ready": "Prêt"
     },
     "summary": {
+      "abstentions_one": "{{count, number}} personne ayant le droit d'y répondre s'est identifiée et n'y a pas répondu.",
+      "abstentions_many": "{{count, number}} personnes ayant le droit d'y répondre se sont identifiées et n'y ont pas répondu.",
+      "abstentions_other": "{{count, number}} personnes ayant le droit d'y répondre se sont identifiées et n'y ont pas répondu.",
+      "abstentions_none": "Toutes les personnes ayant le droit d'y répondre qui se sont identifiées y ont répondu.",
       "all_open": "Toutes ouvertes à la fois",
       "answered": "Participation : {{answered}} sur {{total}}",
       "answered_count_label_one": "{{count, number}} personne a répondu à la question {{number}}.",

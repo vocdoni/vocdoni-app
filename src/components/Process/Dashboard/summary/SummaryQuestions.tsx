@@ -91,6 +91,8 @@ export const SummaryQuestions = ({ model }: { model: SummaryModel }) => {
       return {
         ...question,
         results: {
+          // The served entry fills what the process read lacks (abstentions, blank votes); the read wins, as its count.
+          ...tally,
           ...question.results,
           results: tally.results,
           finalResults: tally.finalResults ?? question.results?.finalResults,
