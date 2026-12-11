@@ -1,17 +1,8 @@
-import { act } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { FormProvider, useForm, useFormContext, UseFormReturn } from 'react-hook-form'
 import { render, screen } from '~src/test-utils'
 import { defaultProcessValues, defaultQuestion, Process, SelectorTypes } from '../common'
 import { ExtraConfig } from './ExtraConfig'
-
-const mockToast = vi.fn()
-
-// The test render wraps the app's ToastProvider, so keep the rest of the module real.
-vi.mock('~components/Toast', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('~components/Toast')>()),
-  useToast: () => mockToast,
-}))
 
 // Exposes the form the sidebar writes to, so the tests can set values the way a draft load does.
 let form: UseFormReturn<Process>
@@ -124,90 +115,22 @@ describe('ExtraConfig results for voters', () => {
   })
 })
 
-describe('ExtraConfig blank vote notice', () => {
-  const multipleBlank = {
-    ...defaultQuestion,
-    type: SelectorTypes.Multiple,
-    blankChoice: true,
-    blankChoiceTitle: 'Blank vote',
-  }
-  const pickResultVisibility = async (option: string) => {
+describe('ExtraConfig result visibility', () => {
+  it('keeps the blank option of a multiple choice question when the results become hidden', async () => {
+    const multipleBlank = {
+      ...defaultQuestion,
+      type: SelectorTypes.Multiple,
+      blankChoice: true,
+      blankChoiceTitle: 'Blank vote',
+    }
+    render(<Harness resultVisibility='live' questions={[multipleBlank]} />)
+
     const user = userEvent.setup()
     await user.click(screen.getByRole('combobox', { name: 'Result visibility' }))
-    await user.click(await screen.findByText(option))
-  }
+    await user.click(await screen.findByText('Hidden until the end'))
 
-  beforeEach(() => {
-    mockToast.mockClear()
-  })
-
-  it('tells the organizer how many blank options hiding the results turned off', async () => {
-    render(
-      <Harness
-        resultVisibility='live'
-        questions={[multipleBlank, multipleBlank, { ...defaultQuestion, blankChoice: true }]}
-      />
-    )
-
-    await pickResultVisibility('Hidden until the end')
-
-    expect(mockToast).toHaveBeenCalledTimes(1)
-    expect(mockToast).toHaveBeenCalledWith(
-      expect.objectContaining({
-        title: 'Blank votes were turned off on 2 multiple choice questions because results are hidden.',
-        type: 'info',
-      })
-    )
-    expect(form.getValues('questions.0.blankChoice')).toBe(false)
-    expect(form.getValues('questions.0.blankChoiceTitle')).toBeUndefined()
-    expect(form.getValues('questions.1.blankChoice')).toBe(false)
-    expect(form.getValues('questions.1.blankChoiceTitle')).toBeUndefined()
-    // A single-choice question is not locked, so its blank vote stays on.
-    expect(form.getValues('questions.2.blankChoice')).toBe(true)
-  })
-
-  it('keeps the blank option off after results go live again in the same session', async () => {
-    render(<Harness resultVisibility='live' questions={[multipleBlank]} />)
-
-    await pickResultVisibility('Hidden until the end')
-    await pickResultVisibility('Live results')
-
-    expect(form.getValues('questions.0.blankChoice')).toBe(false)
-    expect(form.getValues('questions.0.blankChoiceTitle')).toBeUndefined()
-  })
-
-  it('says nothing when no blank option gets locked', async () => {
-    render(
-      <Harness
-        resultVisibility='live'
-        questions={[
-          { ...defaultQuestion, blankChoice: true },
-          { ...defaultQuestion, type: SelectorTypes.Multiple },
-        ]}
-      />
-    )
-
-    await pickResultVisibility('Hidden until the end')
-
-    expect(mockToast).not.toHaveBeenCalled()
-  })
-
-  it('says nothing when the results become live', async () => {
-    render(<Harness resultVisibility='hidden' questions={[multipleBlank]} />)
-
-    await pickResultVisibility('Live results')
-
-    expect(mockToast).not.toHaveBeenCalled()
-  })
-
-  it('says nothing on load or on a programmatic change', () => {
-    const { unmount } = render(<Harness resultVisibility='hidden' questions={[multipleBlank]} />)
-    expect(mockToast).not.toHaveBeenCalled()
-    unmount()
-
-    render(<Harness resultVisibility='live' questions={[multipleBlank]} />)
-    act(() => form.setValue('resultVisibility', 'hidden'))
-
-    expect(mockToast).not.toHaveBeenCalled()
+    expect(form.getValues('resultVisibility')).toBe('hidden')
+    expect(form.getValues('questions.0.blankChoice')).toBe(true)
+    expect(form.getValues('questions.0.blankChoiceTitle')).toBe('Blank vote')
   })
 })

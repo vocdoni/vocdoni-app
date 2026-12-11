@@ -360,7 +360,7 @@ describe('useFormToVotingProcessRequest', () => {
       expect(req.questions[1].typeSetup).toEqual({ maxChoices: 2, minChoices: 1, uniqueChoices: false })
     })
 
-    it('leaves the blank choice out of a multiple-choice question when results are hidden', () => {
+    it('sends one blank choice on a multiple-choice question when results are hidden', () => {
       const { result } = renderHook(() => useFormToVotingProcessRequest())
       const req = result.current(
         {
@@ -382,6 +382,7 @@ describe('useFormToVotingProcessRequest', () => {
       expect(req.questions[0].choices).toEqual([
         { title: { default: 'A' }, value: 0 },
         { title: { default: 'B' }, value: 1 },
+        { title: { default: 'Blank vote' }, value: 2, blank: true },
       ])
       expect(req.questions[0].secretUntilTheEnd).toBe(true)
     })
