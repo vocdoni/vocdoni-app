@@ -1,7 +1,7 @@
 {
   "actions": {
     "cancel": "Annulla",
-    "cancel_button": "Cancel",
+    "cancel_button": "Annulla",
     "cancel_description": "Attenzione: annullare \"{{ election.title.default }}\" è irreversibile e annullerà tutti i voti precedenti.",
     "continue": "Riprendi immediatamente il processo, nel caso fosse stato messo in pausa",
     "continue_description": "Ripresa del processo di voto \"{{ election.title.default }}\"...",
