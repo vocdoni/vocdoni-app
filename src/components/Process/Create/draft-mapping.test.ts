@@ -236,6 +236,34 @@ describe('votingProcessToForm', () => {
         expect(form.questions[0].options).toHaveLength(2)
       })
 
+      it('caps a restored limit at the options when it falls back to a protocol counting the blank group', () => {
+        const [first] = votingProcessToForm(
+          process({
+            questions: [
+              {
+                ...question([{ title: 'A' }, { title: 'B' }, { title: 'C' }], {
+                  type: 'multichoice',
+                  secretUntilTheEnd: true,
+                  typeSetup: undefined,
+                }),
+                choices: [
+                  { title: { default: 'A' }, value: 0 },
+                  { title: { default: 'B' }, value: 1 },
+                  { title: { default: 'C' }, value: 2 },
+                  { title: { default: 'Blank vote' }, value: 3, blank: true },
+                  { title: { default: 'Blank vote' }, value: 4, blank: true },
+                ] as VotingProcessQuestion['choices'],
+                ballotProtocol: { ...BALLOT_PROTOCOL, maxCount: 5 },
+              },
+            ],
+          })
+        ).questions
+
+        expect(first.maxNumberOfChoices).toBe(3)
+        expect(first.blankChoice).toBe(true)
+        expect(first.options).toHaveLength(3)
+      })
+
       it('does not count the blank choice in the restored multi-choice limit', () => {
         const [first] = votingProcessToForm(
           process({
@@ -526,16 +554,20 @@ describe('votingProcessToCreateRequest', () => {
     ])
   })
 
-  it('drops the blank choice of a cloned multiple-choice question that is secret until the end', () => {
+  it('sends only the first blank of the group a cloned secret multiple-choice question reads back', () => {
     const request = votingProcessToCreateRequest(
       process({
         questions: [
-          question([{ title: 'A' }], {
+          question([{ title: 'A' }, { title: 'B' }, { title: 'C' }], {
             type: 'multichoice',
             secretUntilTheEnd: true,
+            typeSetup: { maxChoices: 2, minChoices: 2, uniqueChoices: false },
             choices: [
               { title: { default: 'A' }, value: 0 },
-              { title: { default: 'Blank vote' }, value: 1, blank: true },
+              { title: { default: 'B' }, value: 1 },
+              { title: { default: 'C' }, value: 2 },
+              { title: { default: 'Blank vote' }, value: 3, blank: true },
+              { title: { default: 'Blank vote' }, value: 4, blank: true },
             ] as VotingProcessQuestion['choices'],
           }),
         ],
@@ -543,27 +575,12 @@ describe('votingProcessToCreateRequest', () => {
       '0xorg'
     )
 
-    expect(request.questions[0].choices).toEqual([{ title: { default: 'A' }, value: 0 }])
-  })
-
-  it('drops the blank choice of a live multiple-choice question when another question is secret until the end', () => {
-    const request = votingProcessToCreateRequest(
-      process({
-        questions: [
-          question([{ title: 'A' }], {
-            type: 'multichoice',
-            choices: [
-              { title: { default: 'A' }, value: 0 },
-              { title: { default: 'Blank vote' }, value: 1, blank: true },
-            ] as VotingProcessQuestion['choices'],
-          }),
-          question([{ title: 'B' }], { secretUntilTheEnd: true }),
-        ],
-      }),
-      '0xorg'
-    )
-
-    expect(request.questions[0].choices).toEqual([{ title: { default: 'A' }, value: 0 }])
+    expect(request.questions[0].choices).toEqual([
+      { title: { default: 'A' }, value: 0 },
+      { title: { default: 'B' }, value: 1 },
+      { title: { default: 'C' }, value: 2 },
+      { title: { default: 'Blank vote' }, value: 3, blank: true },
+    ])
   })
 
   it('keeps the blank choice of a cloned single-choice question that is secret until the end', () => {

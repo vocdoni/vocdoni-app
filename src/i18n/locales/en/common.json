@@ -1313,9 +1313,6 @@
     "auto_start": "Start immediately",
     "basic_configuration": "Basic configuration",
     "blank_choice": {
-      "locked": "Blank votes are not available on multiple choice questions while results are hidden.",
-      "locked_notice_one": "Blank votes were turned off on {{count}} multiple choice question because results are hidden.",
-      "locked_notice_other": "Blank votes were turned off on {{count}} multiple choice questions because results are hidden.",
       "switch": "Add a blank vote option",
       "title": "Blank vote"
     },

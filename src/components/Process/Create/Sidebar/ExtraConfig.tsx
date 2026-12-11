@@ -17,8 +17,7 @@ import { useAnonymityLabels } from '~components/Process/anonymityLabels'
 import { Tooltip } from '~components/ui/Tooltip'
 import { useAppEnv } from '~src/app-env'
 import { useValidations } from '~utils/validation'
-import { Process, SelectorTypes } from '../common'
-import { useBlankChoiceLockedToast } from '../useBlankChoiceLockedToast'
+import { Process } from '../common'
 
 type SelectOption<T = string> = {
   value: T
@@ -154,13 +153,10 @@ export const ExtraConfig = () => {
   const { t } = useTranslation()
   const {
     control,
-    getValues,
-    setValue,
     formState: { errors },
   } = useFormContext<Process>()
   const { required } = useValidations()
   const { DISABLE_ANONYMOUS_VOTING: disableAnonymousVoting } = useAppEnv()
-  const notifyBlankChoiceLocked = useBlankChoiceLockedToast()
 
   const resultVisibilityOptions: SelectOption[] = [
     { value: 'live', label: t('process_create.result_visibility.live', 'Live results') },
@@ -188,22 +184,7 @@ export const ExtraConfig = () => {
               <Select
                 inputId='resultVisibility'
                 value={resultVisibilityOptions.find((opt) => opt.value === field.value)}
-                onChange={(opt) => {
-                  // Only a user pick lands here (a draft restores the field with reset), so the notice never shows on load.
-                  const becameHidden = opt.value === 'hidden' && field.value !== 'hidden'
-                  field.onChange(opt.value)
-                  if (becameHidden) {
-                    // Cleared, not just hidden by the switch: going back to live results must not bring the blank back.
-                    const locked = getValues('questions').flatMap((question, index) =>
-                      question.blankChoice && question.type === SelectorTypes.Multiple ? [index] : []
-                    )
-                    locked.forEach((index) => {
-                      setValue(`questions.${index}.blankChoice`, false, { shouldDirty: true })
-                      setValue(`questions.${index}.blankChoiceTitle`, undefined, { shouldDirty: true })
-                    })
-                    notifyBlankChoiceLocked(locked.length)
-                  }
-                }}
+                onChange={(opt) => field.onChange(opt.value)}
                 options={resultVisibilityOptions}
                 placeholder={t('process_create.result_visibility.live', 'Live results')}
               />

@@ -4,6 +4,7 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Markdown } from '~components/ui/Markdown'
 import { useVoteText } from '~i18n/use-vote-text'
+import { visibleChoices } from '~utils/question-tally'
 import { questionRule } from './question-rule'
 
 type BallotQuestionProps = {
@@ -46,7 +47,7 @@ export const BallotQuestion = ({ question, index, plain = false }: BallotQuestio
       <chakra.ul
         aria-label={t('votes.ballot.options_label', { defaultValue: 'Options of question {{number}}', number })}
       >
-        {question.choices.map((choice, position) => (
+        {visibleChoices(question.choices).map((choice, position) => (
           <chakra.li key={`${choice.value}-${position}`} css={styles.option}>
             {rule && (
               <chakra.span aria-hidden css={styles.mark}>

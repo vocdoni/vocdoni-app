@@ -62,7 +62,7 @@ import { LiveStreamingInput } from './LiveStreamingInput'
 import { getStoredDraftId, useStoredDraftId } from './draft-storage'
 import { Questions } from './MainContent'
 import { CreateSidebar } from './Sidebar'
-import { blankChoiceLocked, defaultProcessValues, Option, parseFormDateTime, Process, SelectorTypes } from './common'
+import { defaultProcessValues, Option, parseFormDateTime, Process, SelectorTypes } from './common'
 import { votingProcessToForm } from './draft-mapping'
 import { buildCensusSpec } from './census-spec'
 import { useCensusSetupToast } from './useCensusSetupToast'
@@ -594,9 +594,9 @@ export const useFormToVotingProcessRequest = () => {
         title: { default: q.option },
         value: i,
       }))
-      // The blank choice goes last, after the options, so it stays out of the option indexes and limits.
-      // It is never sent for a locked question (multiple choice with hidden results): the API refuses it.
-      if (question.blankChoice && !blankChoiceLocked(form.resultVisibility, question.type)) {
+      // The blank choice goes last, after the options, so it stays out of the option indexes and limits. One is sent
+      // even on a secret multiple choice: the SDK builds the group the backend stores there.
+      if (question.blankChoice) {
         choices.push({
           title: {
             default:
