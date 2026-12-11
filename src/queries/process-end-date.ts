@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
-import { computeProcessStatus, networkFromChainId, VOCDONI_NETWORKS } from '@vocdoni/api-client'
+import { computeProcessStatus } from '@vocdoni/api-client'
 import type { QuestionStatus, VotingProcessResponse } from '@vocdoni/api-types'
+
+import { getChainGatewayUrl } from '~utils/vocdoni-network'
 
 import { QueryKeys } from './keys'
 
@@ -42,13 +44,11 @@ const fetchQuestionEndDate = async (gatewayUrl: string, upstreamId: string): Pro
  * Returns null when no question can be read, leaving callers on the configured `endDate`.
  */
 export const fetchOnChainEndDate = async (election: VotingProcessResponse): Promise<Date | null> => {
-  // Read from the process' own chain, not VOCDONI_ENVIRONMENT. A chain the SDK does not know has no gateway.
-  const network = networkFromChainId(election.chainId)
+  // Read from the process' own chain, not VOCDONI_ENVIRONMENT. An unknown chain has no gateway.
+  const gatewayUrl = getChainGatewayUrl(election.chainId)
   const upstreamIds = election.questions.map((question) => question.upstreamId).filter((id): id is string => !!id)
 
-  if (!network || !upstreamIds.length) return null
-
-  const gatewayUrl = VOCDONI_NETWORKS[network].gateway
+  if (!gatewayUrl || !upstreamIds.length) return null
 
   const endDates = (await Promise.all(upstreamIds.map((id) => fetchQuestionEndDate(gatewayUrl, id)))).filter(
     (date): date is Date => date !== null

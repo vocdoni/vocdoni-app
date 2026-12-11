@@ -60,21 +60,24 @@ const AddressBtn = ({ ...props }) => {
             </Button>
           </MenuItem>
 
-          <MenuItem value='open-explorer' disabled={!explorerOrganization} asChild>
-            <Button
-              variant='menu-item'
-              onClick={() => explorerOrganization && window.open(explorerOrganization, '_blank')}
-              display='flex'
-              justifyContent='start'
-              alignItems='center'
-              borderRadius='sm'
-            >
-              <HStack gap='2'>
-                <ExternalLinkIcon />
-                <Text as='span'>{t('open_in_explorer')}</Text>
-              </HStack>
-            </Button>
-          </MenuItem>
+          {/* An environment with no explorer (TRY) has nothing to open. */}
+          {clientEnv && (
+            <MenuItem value='open-explorer' disabled={!explorerOrganization} asChild>
+              <Button
+                variant='menu-item'
+                onClick={() => explorerOrganization && window.open(explorerOrganization, '_blank')}
+                display='flex'
+                justifyContent='start'
+                alignItems='center'
+                borderRadius='sm'
+              >
+                <HStack gap='2'>
+                  <ExternalLinkIcon />
+                  <Text as='span'>{t('open_in_explorer')}</Text>
+                </HStack>
+              </Button>
+            </MenuItem>
+          )}
         </MenuContent>
       </MenuPositioner>
     </MenuRoot>

@@ -18,4 +18,8 @@ describe('getVocdoniClientConfig', () => {
   it('resolves the stg environment to the stg network', () => {
     expect(getVocdoniClientConfig('stg')).toEqual({ clientEnv: 'stg' })
   })
+
+  it('resolves the try environment to no SDK network, since TRY has no explorer', () => {
+    expect(getVocdoniClientConfig('try')).toEqual({ clientEnv: undefined })
+  })
 })
