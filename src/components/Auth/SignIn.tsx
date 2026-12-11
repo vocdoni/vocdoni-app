@@ -47,6 +47,8 @@ type SignInProps = {
   signUpRoute?: string
   recoveryRoute?: string
   verifyNextRoute?: string
+  // Where a Google sign-in that created the account lands.
+  googleRegisteredRoute?: string
 }
 
 const SignIn = ({
@@ -55,6 +57,7 @@ const SignIn = ({
   signUpRoute = Routes.auth.signUp,
   recoveryRoute = Routes.auth.recovery,
   verifyNextRoute,
+  googleRegisteredRoute = Routes.auth.organizationCreate,
 }: SignInProps) => {
   const { t } = useTranslation()
   const toast = useToast()
@@ -177,7 +180,7 @@ const SignIn = ({
           <OrSeparator my='6' />
         </Box>
       </FormProvider>
-      <GoogleAuth />
+      <GoogleAuth successRoute={successRoute} registeredRoute={googleRegisteredRoute} />
 
       <Text
         display={'flex'}

@@ -39,6 +39,9 @@ export enum ApiEndpoints {
   OrganizationGroups = 'organizations/{address}/groups',
   OrganizationGroup = 'organizations/{address}/groups/{groupId}',
   OrganizationGroupMembers = 'organizations/{address}/groups/{groupId}/members',
+  OAuthExchange = 'oauth/exchange',
+  OAuthLinkStart = 'auth/oauth/{provider}/start',
+  OAuthStart = 'oauth/{provider}/start',
   OAuthUnlink = 'auth/oauth/{provider}',
   Password = 'users/password',
   PasswordRecovery = 'users/password/recovery',
@@ -56,12 +59,18 @@ export enum ErrorCode {
   BadRequest = 400,
   Unauthorized = 401,
   // Custom API errors
+  AuthenticationRequired = 40001,
   MalformedJSONBody = 40004,
   UserNotVerified = 40014,
   UserAlreadyVerified = 40015,
   VerificationMaxAttempts = 40017,
   DraftLimitReached = 40031,
   UserAlreadyHasPassword = 40045,
+  ProviderAlreadyLinkedToThisAccount = 40042,
+  ProviderAlreadyLinkedToAnotherAccount = 40044,
+  OAuthLinkRequired = 40906,
+  OAuthEmailMismatch = 40907,
+  Maintenance = 50304,
 }
 
 interface IApiError {

@@ -17,7 +17,15 @@ const IntegratorsSignup = () => {
 
   // Integrators have no standalone verify route: render the verification form inline right after
   // registering, and send the verified user to the integrators app (where the org is provisioned).
-  return <SignUp signInRoute={Routes.integrators.signIn} verifyInline verifyNextRoute={Routes.integrators.base} />
+  return (
+    <SignUp
+      signInRoute={Routes.integrators.signIn}
+      verifyInline
+      verifyNextRoute={Routes.integrators.base}
+      googleSuccessRoute={Routes.integrators.base}
+      googleRegisteredRoute={Routes.integrators.base}
+    />
+  )
 }
 
 export default IntegratorsSignup
