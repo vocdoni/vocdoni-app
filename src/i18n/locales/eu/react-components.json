@@ -101,7 +101,11 @@
     "vote_ineligible_questions": "Ez duzu geratzen diren galderetan bozkatzeko eskubiderik.",
     "wrong_data_description": "Emandako datuak ez dira zuzenak",
     "wrong_data_title": "Datu okerrak",
-    "invalid_ballot": "Zure botoa baztertu da galderaren arauak betetzen ez dituelako, eta beraz ez da eman. Jarri harremanetan erakundearekin."
+    "invalid_ballot": "Zure botoa baztertu da galderaren arauak betetzen ez dituelako, eta beraz ez da eman. Jarri harremanetan erakundearekin.",
+    "vote_already_voted_question": "Dagoeneko bozkatu duzu galdera honetan.",
+    "vote_already_voted_questions": "Dagoeneko bozkatu duzu galdera hauetan.",
+    "vote_refused_unavailable": "Bozketa anonimoa ez dago erabilgarri une honetan. Saiatu berriro geroago.",
+    "vote_refused_unknown_election": "Zure paperetak bozketa honetakoa ez den galdera bat dauka. Kargatu berriro orria eta saiatu berriro."
   },
   "pagination": {
     "next": "Hurrengoa",

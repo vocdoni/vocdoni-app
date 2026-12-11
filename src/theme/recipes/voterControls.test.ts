@@ -55,8 +55,14 @@ describe('voter controls', () => {
     expect(media(styles)).toEqual([])
   })
 
-  it('keeps a wrapping voter label at least 52px tall', () => {
-    expect(layer(button({ size: 'ballot', multiline: true })).minHeight).toBe('var(--chakra-sizes-control-ballot)')
+  it('keeps a wrapping voter label at least 52px tall, its lines centred and a word too long for it broken', () => {
+    expect(layer(button({ size: 'ballot', multiline: true }))).toMatchObject({
+      minHeight: 'var(--chakra-sizes-control-ballot)',
+      whiteSpace: 'normal',
+      textAlign: 'center',
+      overflowWrap: 'anywhere',
+    })
+    expect(layer(button({ size: 'md', multiline: true })).overflowWrap).toBeUndefined()
   })
 
   it('draws the language tag as a 22px-line tag ringed in the strong grey, with a 44px hit area', () => {

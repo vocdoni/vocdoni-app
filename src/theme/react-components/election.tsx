@@ -100,12 +100,15 @@ export type ChoiceCardProps = ComponentProps<ComponentsDefinition['QuestionChoic
   context?: 'card' | 'voter'
   /** A quiet option (the voter's blank vote): its text in the subtle ink until chosen. */
   quiet?: boolean
+  /** A chosen radio pressed again reports `onSelect(false)`, which a native radio never does. */
+  deselectable?: boolean
 }
 
 /** One option of a single or multiple choice question, as the `QuestionChoice` slot renders it. */
 export const ChoiceCard = ({
   context = 'card',
   quiet = false,
+  deselectable = false,
   value,
   label,
   description,
@@ -261,6 +264,8 @@ export const ChoiceCard = ({
             checked={selected}
             disabled={disabled}
             onChange={(event: ChangeEvent<HTMLInputElement>) => onSelect(event.target.checked)}
+            // A click on a checked radio fires no change; Space and a tap on the label both arrive here as a click.
+            onClick={deselectable && selected ? () => onSelect(false) : undefined}
             className='peer'
             style={{ position: 'absolute', opacity: 0, pointerEvents: 'none' }}
           />

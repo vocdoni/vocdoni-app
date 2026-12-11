@@ -149,5 +149,7 @@ export const useVoterCheck = ({ id, authToken, connected, check, statusKey, runn
     answers.every((question) => question.hasVoted || ineligibleIds.includes(question.questionId))
   // The questions the check's last answer lists as on chain, re-read after every cast and when a status changes.
   const votedIds = answers.filter((question) => question.hasVoted).map((question) => question.questionId)
-  return { membership, votedElsewhere, votedIds, ineligibleIds, endedByCheck, openByCheck }
+  // The check failed (retrying behind) and has no answer to keep: a screen that cannot wait on it can stop waiting.
+  const checkFailed = query.status === 'error' && !query.data
+  return { membership, checkFailed, votedElsewhere, votedIds, ineligibleIds, endedByCheck, openByCheck }
 }

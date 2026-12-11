@@ -149,7 +149,7 @@ describe('VoteBallot', () => {
       .map((term) => term.textContent)
     expect(labels).toEqual(['Questions', 'How they are voted', 'Vote overwrite', 'Results'])
     expect(within(facts).getByText('2')).toBeInTheDocument()
-    expect(within(facts).getByText('All at once, on a single ballot')).toBeInTheDocument()
+    expect(within(facts).getByText('All at once, on one screen')).toBeInTheDocument()
     expect(within(facts).getByText('Disabled')).toBeInTheDocument()
   })
 
@@ -174,6 +174,28 @@ describe('VoteBallot', () => {
     // The count does not say question by question beside a mode that says otherwise.
     expect(screen.getByText('2 questions')).toBeInTheDocument()
     expect(screen.queryByText(/question by question/)).not.toBeInTheDocument()
+  })
+
+  it.each([
+    [undefined, {}, 'All at once, on one screen'],
+    [undefined, { voterLayout: 'together' }, 'All at once, on one screen'],
+    // A stored questions choice is ignored: every question shows to voters.
+    [undefined, { voterLayout: 'together', voterQuestions: 'all' }, 'All at once, on one screen'],
+    [undefined, { voterLayout: 'oneByOne', voterQuestions: 'all' }, 'All at once, one question per screen'],
+    ['PAUSED', {}, 'Question by question, as they open'],
+    ['PAUSED', { voterQuestions: 'all' }, 'Question by question, as they open'],
+    ['PAUSED', { voterLayout: 'together' }, 'As they open, together on one screen'],
+    ['PAUSED', { voterLayout: 'together', voterQuestions: 'open' }, 'As they open, together on one screen'],
+  ])('names how a vote is voted (initialStatus %s, metadata %j)', (initialStatus, metadata, line) => {
+    renderBallot(
+      createProcess({
+        ...(initialStatus ? { initialStatus } : {}),
+        questions: QUESTIONS.map((question) => ({ ...question, metadata })),
+      } as never)
+    )
+
+    const facts = screen.getByRole('region', { name: 'How voting works' })
+    expect(within(facts).getByText(line)).toBeInTheDocument()
   })
 
   it('says the ballot is fixed and lets a manager cancel and duplicate a live vote', () => {

@@ -109,14 +109,15 @@ const VoterResults = () => {
   const help = !startPaused
     ? t('process_create.voter_results.help_all', {
         defaultValue:
-          'Voters can see the results on the voting page. Results hidden until the end appear when the vote ends.',
+          "Voters see each question's result once they have voted on it or it closes, and every result when the vote ends. Results hidden until the end appear when the vote ends.",
       })
     : resultVisibility === 'hidden'
       ? t('process_create.voter_results.help_by_question_hidden', {
           defaultValue: 'With the results hidden, voters see them all when the vote ends.',
         })
       : t('process_create.voter_results.help_by_question', {
-          defaultValue: "Voters see each question's result when it closes, and every result when the vote ends.",
+          defaultValue:
+            "Voters see each question's result once they have voted on it or it closes, and every result when the vote ends.",
         })
 
   return (

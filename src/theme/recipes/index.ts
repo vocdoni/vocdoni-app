@@ -2,7 +2,6 @@ import { defineRecipe, RecipeDefinition, SlotRecipeDefinition } from '@chakra-ui
 import { Alert } from './alert'
 import { Avatar } from './avatar'
 import { Badge, Code } from './badge'
-import { BallotAside } from './ballotAside'
 import { BallotDescription } from './ballotDescription'
 import { BallotPaper } from './ballotPaper'
 import { Button } from './button'
@@ -40,6 +39,7 @@ import { OrganizationDescription, OrganizationImage, OrganizationName } from './
 import { Pagination, PaginationButton } from './pagination'
 import { PinInput } from './pinInput'
 import { Popover } from './popover'
+import { PreviewPane } from './previewPane'
 import { Progress } from './progress'
 import { PublishReview } from './publishReview'
 import { QuestionDock } from './questionDock'
@@ -60,7 +60,6 @@ import { heading, link, text } from './typography'
 
 export const recipes: Record<string, RecipeDefinition> = {
   badge: Badge,
-  ballotAside: BallotAside,
   ballotDescription: BallotDescription,
   button: Button,
   code: Code,
@@ -87,6 +86,7 @@ export const recipes: Record<string, RecipeDefinition> = {
   chromeBar: ChromeBar,
   dashedRule: DashedRule,
   footnote: Footnote,
+  previewPane: PreviewPane,
   timelineMark: TimelineMark,
   timelineThread: TimelineThread,
 }

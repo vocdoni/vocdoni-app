@@ -170,6 +170,18 @@ describe('useVoterCheck', () => {
     expect(result.current.membership).toBe('pending')
   })
 
+  it('reports a check that failed with no answer, and not once one has answered', async () => {
+    const check = vi.fn().mockRejectedValueOnce(new Error('503')).mockResolvedValue(member)
+    const { result } = run(check)
+    expect(result.current.checkFailed).toBe(false)
+    await advance(0)
+    expect(result.current.membership).toBe('pending')
+    expect(result.current.checkFailed).toBe(true)
+    await advance(10_000)
+    expect(result.current.membership).toBe('ok')
+    expect(result.current.checkFailed).toBe(false)
+  })
+
   it('a 401 on a background check still ends the session, even with an answer kept', async () => {
     const check = vi
       .fn()

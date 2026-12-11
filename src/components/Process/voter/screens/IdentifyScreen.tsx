@@ -18,7 +18,7 @@ import { textOf } from '../format'
 import { InlineAction, ScreenHeading, ScreenHelp, VoterScreenFrame } from '../parts/ScreenParts'
 import { VoterActionBar } from '../parts/VoterActionBar'
 import { VoteStatusLine } from '../parts/VoteStatusLine'
-import { VoterMedia } from '../parts/VoterMedia'
+import { IdentifyIntro } from '../parts/IdentifyIntro'
 import { VoterTermsField } from '../parts/VoterTermsField'
 import { showsLiveResults } from '../voter-flow'
 import { useVoterIdentify } from '../use-voter-identify'
@@ -120,9 +120,10 @@ const FieldsIdentifyScreen = ({ notice }: { notice?: 'sessionExpired' }) => {
       <ScreenHeading focus={moved} mt='2.5'>
         {textOf(election.title as Parameters<typeof textOf>[0])}
       </ScreenHeading>
-      {/* After "Comprova el teu vot" on an ended vote the voter identifies to check, not to vote (gate F7). */}
-      <ScreenHelp>{state.checkReceipt ? t('voter.results.check_vote') : t('voter.identify.help')}</ScreenHelp>
-      <VoterMedia />
+      {/* After "Comprova el teu vot" on an ended vote the voter identifies to check, not to vote. */}
+      <IdentifyIntro
+        help={<ScreenHelp>{state.checkReceipt ? t('voter.results.check_vote') : t('voter.identify.help')}</ScreenHelp>}
+      />
       {notice === 'sessionExpired' && !failure && (
         <Alert.Root status='warning' layout='ballot' mt='5' role='status'>
           <Alert.Content>

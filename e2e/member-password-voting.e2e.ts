@@ -75,7 +75,7 @@ test.describe('voting with a member password census', () => {
 
       // The right one logs in straight away: no 2FA on this census.
       await submitPasswordLogin(screen, member.memberNumber, member.password)
-      await expect(voterScreen(voter, 'welcome')).toBeVisible({ timeout: 60_000 })
+      await expect(voterScreen(voter, 'question')).toBeVisible({ timeout: 60_000 })
 
       await castVote(voter, 0)
     } finally {

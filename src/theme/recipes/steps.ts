@@ -23,7 +23,11 @@ export const StepRail = defineSlotRecipe({
       textStyle: 'ballot-hint',
       color: 'fg.subtle',
       '&[data-state=done]': { color: 'fg.muted' },
-      '&[data-state=now]': { color: 'fg', fontWeight: 'semibold' },
+      '&[data-state=now]:not([data-aside])': { color: 'fg', fontWeight: 'semibold' },
+      // An open step while another one is on screen: its badge says it is open, its title steps back.
+      '&[data-aside]': { color: 'fg.muted' },
+      // The step on screen, open or not: its title reads as strongly as an open one.
+      '&[aria-current=step]': { color: 'fg', fontWeight: 'semibold' },
       '&:is(button)': {
         ...touchTarget,
         cursor: 'button',
@@ -46,11 +50,16 @@ export const StepRail = defineSlotRecipe({
       // Forced colours drop the ring's box shadow, so a pending badge would vanish; its border keeps the shape.
       _highContrast: { borderWidth: 'mark' },
       '&[data-state=done]': { bg: 'bg.inverted', color: 'fg.inverted', boxShadow: '[none]' },
-      '&[data-state=now]': {
+      '&[data-state=now]:not([data-aside])': {
         bg: 'accent.solid',
         color: 'accent.contrast',
         boxShadow: 'shadow.edge.inner',
         fontWeight: 'semibold',
+      },
+      // Open, with another step on screen: the accent as a ring, so only the step on screen is filled.
+      '&[data-aside]': {
+        boxShadow: '[inset 0 0 0 {borderWidths.mark} {colors.accent.line}]',
+        color: 'accent.fg',
       },
       '&[data-state=skipped]': {
         boxShadow: '[inset 0 0 0 {borderWidths.mark} {colors.fg.subtle}]',
@@ -71,8 +80,10 @@ export const StepRail = defineSlotRecipe({
 // The voter's step progress in the strip below `lg` (ui/StepProgress, v148): the label ("Pregunta 2 de 4") 12px under
 // the vote's head, and the 3px line (Progress `line`) on the strip's bottom rule, centred on it (1px above, 1px below).
 export const StepProgress = defineSlotRecipe({
-  slots: ['label', 'bar'],
+  slots: ['row', 'label', 'bar'],
   base: {
+    // With an action, the label and the action share the line, the action at its end.
+    row: { display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '3' },
     label: { display: 'block', mt: '3', textStyle: 'ballot-progress', color: 'fg.muted' },
     bar: {
       position: 'absolute',

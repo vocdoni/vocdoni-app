@@ -165,9 +165,8 @@ const textLink = defineStyle({
   },
 })
 
-// Underlined text in the vote's link tone, sized by the text around it: a choice set apart from the screen's buttons
-// ("No votar aquesta pregunta") and the agenda's "Mostra-les" (boards V4VoterWideLive 1b, 2). Its hit area still
-// reaches 44px (`touchTarget`).
+// Underlined text in the vote's link tone, sized by the text around it: an action inside a sentence, as the agenda's
+// "Mostra-les" (board V4VoterWideLive 1b). Its hit area still reaches 44px (`touchTarget`).
 const textAction = defineStyle({
   ...touchTarget,
   h: 'auto',
@@ -542,9 +541,10 @@ export const Button = defineRecipe({
         fontSize: { base: '[inherit]', md: '[inherit]', lg: '[inherit]' },
       },
     },
-    // The voter scale: a wrapping label keeps the 52px height, the secondary is 550, and the unavailable look stays
-    // sunken at every width with a 16px label in 550.
-    { multiline: true, size: 'ballot', css: { minH: 'control.ballot' } },
+    // The voter scale: a wrapping label keeps the 52px height and centres its lines, and a word longer than the
+    // button breaks (`anywhere`, unlike `break-word`, also lets the button shrink below it). The secondary is 550, and
+    // the unavailable look stays sunken at every width with a 16px label in 550.
+    { multiline: true, size: 'ballot', css: { minH: 'control.ballot', textAlign: 'center', overflowWrap: 'anywhere' } },
     { variant: 'outline', size: 'ballot', css: { fontWeight: 'medium-plus' } },
     {
       variant: 'off',
