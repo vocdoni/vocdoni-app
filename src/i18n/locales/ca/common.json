@@ -2490,6 +2490,36 @@
     "error": {
       "other": "Alguna cosa no ha anat bé. Torna a carregar la pàgina i prova-ho de nou."
     },
+    "extend": {
+      "choose_another": "Tria una altra data",
+      "current": "La votació tanca {{date}}.",
+      "done": "S'ha ampliat la data de finalització",
+      "end_time": "Nova hora de finalització",
+      "error": {
+        "closing": "La votació està massa a prop del final per ampliar-la amb seguretat.",
+        "ended": "La votació ja ha acabat, així que el final no es pot canviar.",
+        "failed": "No s'ha pogut canviar la data de finalització. Torna-ho a provar.",
+        "invalid_date": "Introdueix una data i una hora vàlides.",
+        "partial_one": "No s'ha pogut ampliar la pregunta {{numbers}}. Torna-ho a provar per acabar-la.",
+        "partial_many": "No s'han pogut ampliar les preguntes {{numbers}}. Torna-ho a provar per acabar-les.",
+        "partial_other": "No s'han pogut ampliar les preguntes {{numbers}}. Torna-ho a provar per acabar-les.",
+        "refused": "No s'ha pogut canviar la data de finalització. Tria-ne una altra i torna-ho a provar.",
+        "too_long": "La votació pot durar {{days}} dies com a màxim des de l'inici.",
+        "too_soon": "El nou final ha de ser almenys {{minutes}} minuts posterior a l'actual.",
+        "unavailable": "Aquesta votació ja no pot canviar la data de finalització.",
+        "unavailable_later": "El servei està ocupat acabant altres canvis. Torna-ho a provar d’aquí a uns minuts.",
+        "unfinished": "Un canvi anterior no ha acabat. Torna-ho a provar per acabar-lo."
+      },
+      "for_vote": "Per a «{{title}}»",
+      "new_end": "Nova data i hora de finalització",
+      "pending": "Triga aproximadament un minut per pregunta.",
+      "range": "Entre {{min}} i {{max}}",
+      "retry": "Torna-ho a provar",
+      "running": "S'està ampliant la data de finalització. Pot trigar uns minuts.",
+      "submit": "Desa la nova data de finalització",
+      "subtitle": "Les preguntes obertes continuen obertes fins al nou final. El nou final només pot ser més tard que l'actual.",
+      "title": "Amplia la data de finalització"
+    },
     "header": {
       "line": {
         "by_question_canceled": "El {{day}} a les {{time}}. Els vots s'han descartat.",
@@ -2643,6 +2673,7 @@
       "duplicate_vote": "Duplica la votació",
       "end_now": "Finalitza ara",
       "end_vote": "Finalitza la votació",
+      "extend_end": "Amplia la data de finalització",
       "more": "Més",
       "more_actions": "Més accions",
       "pause": "Pausa",

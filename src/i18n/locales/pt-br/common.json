@@ -2490,6 +2490,36 @@
     "error": {
       "other": "Algo deu errado. Recarregue a página e tente novamente."
     },
+    "extend": {
+      "choose_another": "Escolher outra data",
+      "current": "A votação encerra {{date}}.",
+      "done": "A data de término foi prorrogada",
+      "end_time": "Novo horário de término",
+      "error": {
+        "closing": "A votação está próxima demais do término para ser prorrogada com segurança.",
+        "ended": "A votação já foi encerrada, então o término não pode mudar.",
+        "failed": "Não foi possível alterar a data de término. Tente novamente.",
+        "invalid_date": "Informe uma data e uma hora válidas.",
+        "partial_one": "Não foi possível prorrogar a pergunta {{numbers}}. Tente novamente para concluí-la.",
+        "partial_many": "Não foi possível prorrogar as perguntas {{numbers}}. Tente novamente para concluí-las.",
+        "partial_other": "Não foi possível prorrogar as perguntas {{numbers}}. Tente novamente para concluí-las.",
+        "refused": "Não foi possível alterar a data de término. Escolha outra e tente novamente.",
+        "too_long": "A votação pode durar no máximo {{days}} dias a partir do início.",
+        "too_soon": "O novo término precisa ser pelo menos {{minutes}} minutos posterior ao atual.",
+        "unavailable": "Esta votação não pode mais alterar a data de término.",
+        "unavailable_later": "O serviço está ocupado concluindo outras alterações. Tente novamente em alguns minutos.",
+        "unfinished": "Uma alteração anterior não foi concluída. Tente novamente para concluí-la."
+      },
+      "for_vote": "Para “{{title}}”",
+      "new_end": "Nova data e horário de término",
+      "pending": "Leva cerca de um minuto por pergunta.",
+      "range": "Entre {{min}} e {{max}}",
+      "retry": "Tentar novamente",
+      "running": "Estendendo a data de término. Isso pode levar alguns minutos.",
+      "submit": "Salvar a nova data de término",
+      "subtitle": "As perguntas abertas continuam abertas até o novo término. O novo término só pode ser posterior ao atual.",
+      "title": "Prorrogar a data de término"
+    },
     "header": {
       "line": {
         "by_question_canceled": "Em {{day}}, às {{time}}. Os votos foram descartados.",
@@ -2643,6 +2673,7 @@
       "duplicate_vote": "Duplicar a votação",
       "end_now": "Encerrar agora",
       "end_vote": "Encerrar a votação",
+      "extend_end": "Prorrogar a data de término",
       "more": "Mais",
       "more_actions": "Mais ações",
       "pause": "Pausar",

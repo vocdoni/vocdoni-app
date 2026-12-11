@@ -2405,6 +2405,35 @@
     "error": {
       "other": "Etwas ist schiefgelaufen. Lade die Seite neu und versuche es noch einmal."
     },
+    "extend": {
+      "choose_another": "Anderes Datum wählen",
+      "current": "Die Abstimmung endet am {{date}}.",
+      "done": "Das Enddatum wurde verlängert",
+      "end_time": "Neue Endzeit",
+      "error": {
+        "closing": "Die Abstimmung ist zu nah an ihrem Ende, um sie sicher zu verlängern.",
+        "ended": "Die Abstimmung ist bereits beendet, daher lässt sich das Ende nicht mehr ändern.",
+        "failed": "Das Enddatum konnte nicht geändert werden. Versuche es erneut.",
+        "invalid_date": "Gib ein gültiges Datum und eine gültige Uhrzeit ein.",
+        "partial_one": "Frage {{numbers}} konnte nicht verlängert werden. Versuche es erneut, um sie abzuschließen.",
+        "partial_other": "Fragen {{numbers}} konnten nicht verlängert werden. Versuche es erneut, um sie abzuschließen.",
+        "refused": "Das Enddatum konnte nicht geändert werden. Wähle ein anderes Ende und versuche es erneut.",
+        "too_long": "Die Abstimmung kann höchstens {{days}} Tage ab ihrem Start dauern.",
+        "too_soon": "Das neue Ende muss mindestens {{minutes}} Minuten nach dem aktuellen liegen.",
+        "unavailable": "Diese Abstimmung kann ihr Enddatum nicht mehr ändern.",
+        "unavailable_later": "Der Dienst ist gerade mit dem Abschluss anderer Änderungen beschäftigt. Versuche es in ein paar Minuten erneut.",
+        "unfinished": "Eine frühere Änderung wurde nicht abgeschlossen. Versuche es erneut, um sie abzuschließen."
+      },
+      "for_vote": "Für „{{title}}“",
+      "new_end": "Neues Enddatum und neue Endzeit",
+      "pending": "Das dauert etwa eine Minute pro Frage.",
+      "range": "Zwischen {{min}} und {{max}}",
+      "retry": "Erneut versuchen",
+      "running": "Das Enddatum wird verlängert. Das kann einige Minuten dauern.",
+      "submit": "Neues Enddatum speichern",
+      "subtitle": "Offene Fragen bleiben bis zum neuen Ende offen. Das neue Ende kann nur später liegen als das aktuelle.",
+      "title": "Enddatum verlängern"
+    },
     "header": {
       "line": {
         "by_question_canceled": "Am {{day}} um {{time}}. Die Stimmen wurden verworfen.",
@@ -2548,6 +2577,7 @@
       "duplicate_vote": "Abstimmung duplizieren",
       "end_now": "Jetzt beenden",
       "end_vote": "Abstimmung beenden",
+      "extend_end": "Enddatum verlängern",
       "more": "Mehr",
       "more_actions": "Weitere Aktionen",
       "pause": "Pausieren",

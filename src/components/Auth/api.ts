@@ -23,6 +23,7 @@ export enum ApiEndpoints {
   OrganizationApiKey = 'integrator/organizations/{orgAddress}/apikeys/{keyId}',
   Login = 'auth/login',
   Job = 'jobs/{jobId}',
+  ProcessEndDate = 'processes/{processId}/endDate',
   Me = 'users/me',
   Organization = 'organizations/{address}',
   OrganizationUsers = 'organizations/{address}/users',

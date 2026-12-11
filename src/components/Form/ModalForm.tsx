@@ -29,9 +29,20 @@ interface ModalFormProps {
   children: React.ReactNode
   submitText?: string
   cancelText?: string
+  /** Where focus goes when it closes, when the control that opened it is gone (a menu item). */
+  finalFocusEl?: () => HTMLElement | null
 }
 
-export const ModalForm = ({ isOpen, onClose, title, subtitle, children, submitText, cancelText }: ModalFormProps) => {
+export const ModalForm = ({
+  isOpen,
+  onClose,
+  title,
+  subtitle,
+  children,
+  submitText,
+  cancelText,
+  finalFocusEl,
+}: ModalFormProps) => {
   const { t } = useTranslation()
   const [isSubmitting, setIsSubmitting] = React.useState(false)
   const formRef = React.useRef<HTMLFormElement>(null)
@@ -48,7 +59,7 @@ export const ModalForm = ({ isOpen, onClose, title, subtitle, children, submitTe
 
   return (
     <ModalFormContext.Provider value={contextValue}>
-      <Dialog.Root open={isOpen} onOpenChange={({ open }) => !open && onClose()}>
+      <Dialog.Root open={isOpen} onOpenChange={({ open }) => !open && onClose()} finalFocusEl={finalFocusEl}>
         <Dialog.Backdrop />
         <Dialog.Positioner>
           <Dialog.Content>

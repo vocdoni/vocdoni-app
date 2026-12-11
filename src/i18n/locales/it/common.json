@@ -2490,6 +2490,36 @@
     "error": {
       "other": "Qualcosa è andato storto. Ricarica la pagina e riprova."
     },
+    "extend": {
+      "choose_another": "Scegli un'altra data",
+      "current": "La votazione si chiude {{date}}.",
+      "done": "La data di fine è stata prorogata",
+      "end_time": "Nuova ora di fine",
+      "error": {
+        "closing": "La votazione è troppo vicina alla fine per essere prorogata in sicurezza.",
+        "ended": "La votazione è già terminata, quindi la sua fine non può cambiare.",
+        "failed": "Non è stato possibile cambiare la data di fine. Riprova.",
+        "invalid_date": "Inserisci una data e un'ora valide.",
+        "partial_one": "Non è stato possibile prorogare la domanda {{numbers}}. Riprova per completarla.",
+        "partial_many": "Non è stato possibile prorogare le domande {{numbers}}. Riprova per completarle.",
+        "partial_other": "Non è stato possibile prorogare le domande {{numbers}}. Riprova per completarle.",
+        "refused": "Non è stato possibile cambiare la data di fine. Scegli un'altra fine e riprova.",
+        "too_long": "La votazione può durare al massimo {{days}} giorni dal suo inizio.",
+        "too_soon": "La nuova fine deve essere almeno {{minutes}} minuti dopo quella attuale.",
+        "unavailable": "Questa votazione non può più cambiare la data di fine.",
+        "unavailable_later": "Il servizio è occupato a completare altre modifiche. Riprova tra qualche minuto.",
+        "unfinished": "Una modifica precedente non è stata completata. Riprova per completarla."
+      },
+      "for_vote": "Per «{{title}}»",
+      "new_end": "Nuova data e ora di fine",
+      "pending": "Ci vuole circa un minuto per domanda.",
+      "range": "Tra {{min}} e {{max}}",
+      "retry": "Riprova",
+      "running": "Proroga della data di fine in corso. Può richiedere alcuni minuti.",
+      "submit": "Salva la nuova data di fine",
+      "subtitle": "Le domande aperte restano aperte fino alla nuova fine. La nuova fine può essere solo successiva a quella attuale.",
+      "title": "Prolunga la data di fine"
+    },
     "header": {
       "line": {
         "by_question_canceled": "Il {{day}} alle {{time}}. I voti sono stati scartati.",
@@ -2643,6 +2673,7 @@
       "duplicate_vote": "Duplica la votazione",
       "end_now": "Termina ora",
       "end_vote": "Termina la votazione",
+      "extend_end": "Prolunga la data di fine",
       "more": "Altro",
       "more_actions": "Altre azioni",
       "pause": "Metti in pausa",

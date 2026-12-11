@@ -2490,6 +2490,36 @@
     "error": {
       "other": "Algo no ha ido bien. Vuelve a cargar la página e inténtalo de nuevo."
     },
+    "extend": {
+      "choose_another": "Elegir otra fecha",
+      "current": "La votación termina el {{date}}.",
+      "done": "Se ha ampliado la fecha de finalización",
+      "end_time": "Nueva hora de finalización",
+      "error": {
+        "closing": "La votación está demasiado cerca de su final para ampliarla con seguridad.",
+        "ended": "La votación ya ha terminado, así que su final no puede cambiar.",
+        "failed": "No se ha podido cambiar la fecha de finalización. Vuelve a intentarlo.",
+        "invalid_date": "Introduce una fecha y una hora válidas.",
+        "partial_one": "No se ha podido ampliar la pregunta {{numbers}}. Vuelve a intentarlo para terminarla.",
+        "partial_many": "No se han podido ampliar las preguntas {{numbers}}. Vuelve a intentarlo para terminarlas.",
+        "partial_other": "No se han podido ampliar las preguntas {{numbers}}. Vuelve a intentarlo para terminarlas.",
+        "refused": "No se ha podido cambiar la fecha de finalización. Elige otra y vuelve a intentarlo.",
+        "too_long": "La votación puede durar {{days}} días como máximo desde su inicio.",
+        "too_soon": "El nuevo final debe ser al menos {{minutes}} minutos posterior al actual.",
+        "unavailable": "Esta votación ya no puede cambiar su fecha de finalización.",
+        "unavailable_later": "El servicio está ocupado terminando otros cambios. Inténtalo de nuevo en unos minutos.",
+        "unfinished": "Un cambio anterior no ha terminado. Vuelve a intentarlo para terminarlo."
+      },
+      "for_vote": "Para «{{title}}»",
+      "new_end": "Nueva fecha y hora de finalización",
+      "pending": "Tarda un minuto aproximadamente por pregunta.",
+      "range": "Entre {{min}} y {{max}}",
+      "retry": "Volver a intentarlo",
+      "running": "Se está ampliando la fecha de finalización. Puede tardar unos minutos.",
+      "submit": "Guardar la nueva fecha de finalización",
+      "subtitle": "Las preguntas abiertas siguen abiertas hasta el nuevo final. El nuevo final solo puede ser posterior al actual.",
+      "title": "Ampliar la fecha de finalización"
+    },
     "header": {
       "line": {
         "by_question_canceled": "El {{day}} a las {{time}}. Los votos se han descartado.",
@@ -2643,6 +2673,7 @@
       "duplicate_vote": "Duplicar la votación",
       "end_now": "Finalizar ahora",
       "end_vote": "Finalizar la votación",
+      "extend_end": "Ampliar la fecha de finalización",
       "more": "Más",
       "more_actions": "Más acciones",
       "pause": "Pausar",

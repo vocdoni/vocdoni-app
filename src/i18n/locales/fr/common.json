@@ -2490,6 +2490,36 @@
     "error": {
       "other": "Une erreur s'est produite. Rechargez la page et réessayez."
     },
+    "extend": {
+      "choose_another": "Choisir une autre date",
+      "current": "Le vote se termine le {{date}}.",
+      "done": "La date de fin a été prolongée",
+      "end_time": "Nouvelle heure de fin",
+      "error": {
+        "closing": "Le vote est trop proche de sa fin pour être prolongé en toute sécurité.",
+        "ended": "Le vote est déjà terminé, sa fin ne peut donc pas changer.",
+        "failed": "La date de fin n'a pas pu être modifiée. Réessayez.",
+        "invalid_date": "Saisissez une date et une heure valides.",
+        "partial_one": "La question {{numbers}} n'a pas pu être prolongée. Réessayez pour la finaliser.",
+        "partial_many": "Les questions {{numbers}} n'ont pas pu être prolongées. Réessayez pour les finaliser.",
+        "partial_other": "Les questions {{numbers}} n'ont pas pu être prolongées. Réessayez pour les finaliser.",
+        "refused": "La date de fin n'a pas pu être modifiée. Choisissez une autre fin et réessayez.",
+        "too_long": "Le vote ne peut pas durer plus de {{days}} jours à compter de son début.",
+        "too_soon": "La nouvelle fin doit être au moins {{minutes}} minutes après l'actuelle.",
+        "unavailable": "Ce vote ne peut plus modifier sa date de fin.",
+        "unavailable_later": "Le service est occupé à terminer d’autres modifications. Réessayez dans quelques minutes.",
+        "unfinished": "Une modification précédente n'a pas abouti. Réessayez pour la finaliser."
+      },
+      "for_vote": "Pour « {{title}} »",
+      "new_end": "Nouvelle date et heure de fin",
+      "pending": "Cela prend environ une minute par question.",
+      "range": "Entre {{min}} et {{max}}",
+      "retry": "Réessayer",
+      "running": "Prolongation de la date de fin en cours. Cela peut prendre quelques minutes.",
+      "submit": "Enregistrer la nouvelle date de fin",
+      "subtitle": "Les questions ouvertes restent ouvertes jusqu'à la nouvelle fin. La nouvelle fin ne peut être que postérieure à l'actuelle.",
+      "title": "Prolonger la date de fin"
+    },
     "header": {
       "line": {
         "by_question_canceled": "Le {{day}} à {{time}}. Les votes ont été écartés.",
@@ -2643,6 +2673,7 @@
       "duplicate_vote": "Dupliquer le vote",
       "end_now": "Terminer maintenant",
       "end_vote": "Terminer le vote",
+      "extend_end": "Prolonger la date de fin",
       "more": "Plus",
       "more_actions": "Plus d'actions",
       "pause": "Mettre en pause",
