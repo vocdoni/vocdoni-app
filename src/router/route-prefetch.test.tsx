@@ -1,4 +1,5 @@
 import type { RouteObject } from 'react-router'
+import { installStaleChunkReload } from '~utils/stale-chunk-reload'
 import { prefetchRouteCode } from './route-prefetch'
 
 const page = async () => ({ Component: () => null })
@@ -57,5 +58,29 @@ describe('prefetchRouteCode', () => {
   it('does nothing for a path no route matches or before the routes exist', () => {
     expect(() => prefetchRouteCode(undefined, '/admin')).not.toThrow()
     expect(() => prefetchRouteCode([{ path: '/admin' }], '/nowhere')).not.toThrow()
+  })
+
+  it('does not reload the page when the prefetched code is gone', async () => {
+    const target = new EventTarget()
+    const reload = vi.fn()
+    const win = {
+      addEventListener: target.addEventListener.bind(target),
+      removeEventListener: target.removeEventListener.bind(target),
+      navigator: { onLine: true },
+      sessionStorage: { getItem: () => null, setItem: () => undefined },
+      location: { reload },
+    } as unknown as Window
+    const cleanup = installStaleChunkReload(win)
+    // Vite dispatches the event before it rejects the import.
+    const failing = () => {
+      target.dispatchEvent(new Event('vite:preloadError'))
+      return Promise.reject(new Error('chunk'))
+    }
+
+    prefetchRouteCode([{ path: '/admin/profile', lazy: failing }], '/admin/profile')
+    await Promise.resolve()
+
+    expect(reload).not.toHaveBeenCalled()
+    cleanup()
   })
 })

@@ -1,5 +1,6 @@
 import { createContext, type ReactNode, useCallback, useContext } from 'react'
 import { matchRoutes, type RouteObject } from 'react-router'
+import { withoutStaleChunkReload } from '~utils/stale-chunk-reload'
 
 type PrefetchRoute = (to: string) => void
 
@@ -10,8 +11,8 @@ type PrefetchRoute = (to: string) => void
  */
 export const prefetchRouteCode = (routes: RouteObject[] | undefined, to: string, hops = 0) => {
   for (const { route } of matchRoutes(routes ?? [], to) ?? []) {
-    // A failure surfaces on the real navigation, through the route's error boundary.
-    if (typeof route.lazy === 'function') Promise.resolve(route.lazy()).catch(() => undefined)
+    // A failure surfaces on the real navigation (error boundary or reload); a hover must not reload the page.
+    if (typeof route.lazy === 'function') withoutStaleChunkReload(route.lazy).catch(() => undefined)
     // An index redirect (a section sending to its first tab) is followed to the tab's code too
     const next = (route.handle as { redirectsTo?: string } | undefined)?.redirectsTo
     if (next && hops < 2) prefetchRouteCode(routes, next, hops + 1)
