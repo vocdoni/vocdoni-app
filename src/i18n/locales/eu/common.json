@@ -2650,6 +2650,12 @@
         "of_one": "{{total}} pertsonatik {{count, number}}k bozkatu du, %{{percent}}.",
         "of_other": "{{total}} pertsonatik {{count, number}}k bozkatu dute, %{{percent}}."
       },
+      "identified_turnout": {
+        "abstention": "Abstentzioa: {{abstained}}, %{{percent}}",
+        "closed": "<b>Identifikatutako {{identified}} kideetatik {{voted}}k bozkatu dute</b><q>, %{{percent}}</q>",
+        "label": "Identifikatutako {{identified}} kideetatik {{voted}}k bozkatu dute {{number}}. galderan, %{{percent}}.",
+        "live": "<b>Identifikatutako {{identified}} kideetatik {{voted}}k bozkatu dute</b><q>, %{{percent}}</q>"
+      },
       "idle": {
         "by_question_body": "Hasten denean, galderak pausatuta egongo dira eta noiz nahi duzun irekiko dituzu.",
         "by_question_started_body": "Ireki lehen galdera bozketa hasteko.",
@@ -2705,7 +2711,20 @@
       "share_note": "Hautestontzi digitalerako esteka. Partekatu boto-eskubidea dutenekin.",
       "share_note_closed": "Bozketaren orri publikorako esteka, emaitzekin.",
       "share_note_ready": "Bozketa oraindik ez da hasi. Partekatu esteka, botzatzaileek prest izateko hasten denean.",
-      "share_title": "Partekatzeko"
+      "share_title": "Partekatzeko",
+      "turnout": {
+        "abstention_census": "<b>Abstentzioa erroldarekiko: {{abstained}}</b>, %{{percent}}.",
+        "abstention_identified": "<b>Abstentzioa identifikatutakoen artean: {{abstained}}</b>, %{{percent}}.",
+        "bar_label": "{{title}}: {{figure}} ({{note}})",
+        "census": "Erroldan",
+        "identified": "Identifikatu dira",
+        "identified_note": "Bozketa-orrian bere kredentzialekin sartzen dena identifikatzen da. Horrek ez du esan nahi orain bertan dagoenik.",
+        "members_one": "kide",
+        "members_other": "kide",
+        "share": "erroldaren %{{percent}}",
+        "title": "Nor sartu den eta nork bozkatu duen",
+        "voted": "Bozkatu dute"
+      }
     },
     "time_left": "{{duration}} geratzen dira",
     "waiting": {

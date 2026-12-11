@@ -18,6 +18,7 @@ import {
   waitingQuestionIds,
 } from '~utils/vote-state'
 import { ActiveQuestionRow } from './ActiveQuestionRow'
+import { questionIdentified } from '../QuestionIdentifiedTurnout'
 import { ClosedQuestionRow } from './ClosedQuestionRow'
 import { CloseQuestionDialog } from './CloseQuestionDialog'
 import { ActiveButtons, OpenAllButton, OpenButton, type QuestionControls } from './QuestionButtons'
@@ -37,9 +38,11 @@ export type ByQuestionCardProps = {
   questions: VotingProcessQuestion[]
   /** A line under the header ("The results are being counted"). */
   notice?: ReactNode
+  /** Members who identified in the vote (`SummaryModel.identified`): each question's votes are measured against it. */
+  identified?: number
 }
 
-export const ByQuestionCard = ({ questions, notice }: ByQuestionCardProps) => {
+export const ByQuestionCard = ({ questions, notice, identified }: ByQuestionCardProps) => {
   const { t } = useTranslation()
   const { election } = useElection()
   const { dateAt, text } = useVoteText()
@@ -214,7 +217,7 @@ export const ByQuestionCard = ({ questions, notice }: ByQuestionCardProps) => {
         <Box as='ol'>
           {questions.map((question, index) => {
             const state = states[index]
-            const common = { question, number: index + 1 }
+            const common = { question, number: index + 1, identified: questionIdentified(question, identified) }
             if (state === 'closed') {
               return (
                 <ClosedQuestionRow

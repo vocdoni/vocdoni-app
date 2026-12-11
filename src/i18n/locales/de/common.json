@@ -2650,6 +2650,12 @@
         "of_one": "{{count, number}} von {{total}} Personen hat abgestimmt, {{percent}} %.",
         "of_other": "{{count, number}} von {{total}} Personen haben abgestimmt, {{percent}} %."
       },
+      "identified_turnout": {
+        "abstention": "Enthaltung: {{abstained}}, {{percent}} %",
+        "closed": "<b>{{voted}} der {{identified}} identifizierten Mitglieder haben abgestimmt</b><q>, {{percent}} %</q>",
+        "label": "{{voted}} der {{identified}} identifizierten Mitglieder haben über Frage {{number}} abgestimmt, {{percent}} %.",
+        "live": "<b>{{voted}} der {{identified}} identifizierten Mitglieder haben abgestimmt</b><q>, {{percent}} %</q>"
+      },
       "idle": {
         "by_question_body": "Wenn sie beginnt, sind die Fragen pausiert, und du öffnest sie, wann du willst.",
         "by_question_started_body": "Öffne die erste Frage, um die Abstimmung zu beginnen.",
@@ -2705,7 +2711,20 @@
       "share_note": "Link zur digitalen Wahlurne. Teile ihn mit den Stimmberechtigten.",
       "share_note_closed": "Link zur öffentlichen Seite der Abstimmung, mit ihren Ergebnissen.",
       "share_note_ready": "Die Abstimmung hat noch nicht begonnen. Teile den Link, damit die Wähler ihn bereit haben, wenn es losgeht.",
-      "share_title": "Zum Teilen"
+      "share_title": "Zum Teilen",
+      "turnout": {
+        "abstention_census": "<b>Enthaltung bezogen auf die Teilnehmerliste: {{abstained}}</b>, {{percent}} %.",
+        "abstention_identified": "<b>Enthaltung unter den Identifizierten: {{abstained}}</b>, {{percent}} %.",
+        "bar_label": "{{title}}: {{figure}} ({{note}})",
+        "census": "Auf der Teilnehmerliste",
+        "identified": "Haben sich identifiziert",
+        "identified_note": "Als identifiziert gilt, wer die Abstimmungsseite mit seinen Zugangsdaten betritt. Das heißt nicht, dass die Person gerade dort ist.",
+        "members_one": "Mitglied",
+        "members_other": "Mitglieder",
+        "share": "{{percent}} % der Teilnehmerliste",
+        "title": "Wer hereingekommen ist und wer abgestimmt hat",
+        "voted": "Haben abgestimmt"
+      }
     },
     "time_left": "Noch {{duration}}",
     "waiting": {

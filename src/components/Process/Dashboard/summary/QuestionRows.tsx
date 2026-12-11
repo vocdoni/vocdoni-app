@@ -7,6 +7,7 @@ import { quantity } from '~utils/numbers'
 import { tallyIsPublic } from '~utils/question-tally'
 import { percentOf, questionElectorate, type QuestionState } from '~utils/vote-state'
 import { QuestionResultBars } from '../QuestionResultBars'
+import { QuestionIdentifiedTurnout, questionIdentified } from './QuestionIdentifiedTurnout'
 import { questionKind } from './question-kind'
 import type { SummaryModel } from './use-summary-model'
 
@@ -102,8 +103,8 @@ const QuestionTurnout = ({ question, index, model }: RowProps) => {
 
 /**
  * A question of an all-at-once vote: its number, title and how it is answered, then (once voting has begun) how many
- * answered it and how many left it blank, and last, when the results are public, a bar per choice. No sentence says
- * who wins. From `lg` the turnout and bars run the row's width; below it they keep a readable width on a tablet.
+ * answered it and how many left it blank, and last, when the results are public, a bar per choice. With the identified
+ * count, those two lines give way to the turnout among the identified, under the bars. No sentence says who wins. From `lg` the turnout and bars run the row's width; below it they keep a readable width on a tablet.
  */
 export const AllAtOnceRow = ({ question, index, model }: RowProps) => {
   const { t } = useTranslation()
@@ -119,6 +120,7 @@ export const AllAtOnceRow = ({ question, index, model }: RowProps) => {
   // not for someone the API does not tell whether it has one.
   const showBlank = started && voters > 0 && model.canManage && !question.eligibleMemberIds?.length
   const readable = { md: 'lg', lg: 'full' } as const
+  const identified = started ? questionIdentified(question, model.identified) : undefined
 
   return (
     <Card.Body pt={{ base: '3', lg: '3.5' }} pb={{ base: '3', lg: '4' }}>
@@ -139,12 +141,12 @@ export const AllAtOnceRow = ({ question, index, model }: RowProps) => {
               </Text>
             )}
           </Box>
-          {started && (
+          {started && !identified && (
             <Box maxW={readable}>
               <QuestionTurnout question={question} index={index} model={model} />
             </Box>
           )}
-          {showBlank && (
+          {showBlank && !identified && (
             <Text textStyle={{ base: 'body', lg: 'body-sm' }} color='fg.subtle'>
               {blank > 0
                 ? t('votes.summary.blank', {
@@ -161,6 +163,15 @@ export const AllAtOnceRow = ({ question, index, model }: RowProps) => {
             <Box maxW={readable}>
               <RowBars question={question} model={model} final={!!question.results?.finalResults} />
             </Box>
+          )}
+          {identified && (
+            <QuestionIdentifiedTurnout
+              maxW={readable}
+              votes={votes}
+              identified={identified}
+              number={index + 1}
+              closed={model.state === 'closed'}
+            />
           )}
         </Stack>
       </Grid>

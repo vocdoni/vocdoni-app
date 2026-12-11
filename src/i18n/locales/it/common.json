@@ -2758,6 +2758,12 @@
         "of_many": "Hanno votato {{count, number}} persone su {{total}}, il {{percent}}%.",
         "of_other": "Hanno votato {{count, number}} persone su {{total}}, il {{percent}}%."
       },
+      "identified_turnout": {
+        "abstention": "Astensione: {{abstained}}, il {{percent}}%",
+        "closed": "<b>Hanno votato {{voted}} dei {{identified}} membri identificati</b><q>, il {{percent}}%</q>",
+        "label": "{{voted}} dei {{identified}} membri identificati hanno votato la domanda {{number}}, il {{percent}}%.",
+        "live": "<b>Hanno votato {{voted}} dei {{identified}} membri identificati</b><q>, il {{percent}}%</q>"
+      },
       "idle": {
         "by_question_body": "Quando inizia, le domande sono in pausa e le apri quando vuoi.",
         "by_question_started_body": "Apri la prima domanda per iniziare la votazione.",
@@ -2818,7 +2824,21 @@
       "share_note": "Link all'urna digitale. Condividilo con chi ha diritto di voto.",
       "share_note_closed": "Link alla pagina pubblica della votazione, con i risultati.",
       "share_note_ready": "La votazione non è ancora aperta. Condividi il link così i votanti lo avranno pronto quando inizia.",
-      "share_title": "Da condividere"
+      "share_title": "Da condividere",
+      "turnout": {
+        "abstention_census": "<b>Astensione sul censimento: {{abstained}}</b>, il {{percent}}%.",
+        "abstention_identified": "<b>Astensione tra gli identificati: {{abstained}}</b>, il {{percent}}%.",
+        "bar_label": "{{title}}: {{figure}} ({{note}})",
+        "census": "Nel censimento",
+        "identified": "Si sono identificati",
+        "identified_note": "Si identifica chi entra nella pagina di voto con le proprie credenziali. Non significa che sia lì adesso.",
+        "members_one": "membro",
+        "members_many": "membri",
+        "members_other": "membri",
+        "share": "il {{percent}}% del censimento",
+        "title": "Chi è entrato e chi ha votato",
+        "voted": "Hanno votato"
+      }
     },
     "time_left": "Mancano {{duration}}",
     "waiting": {

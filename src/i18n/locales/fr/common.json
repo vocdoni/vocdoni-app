@@ -2758,6 +2758,12 @@
         "of_many": "{{count, number}} personnes sur {{total}} ont voté, soit {{percent}} %.",
         "of_other": "{{count, number}} personnes sur {{total}} ont voté, soit {{percent}} %."
       },
+      "identified_turnout": {
+        "abstention": "Abstention : {{abstained}}, soit {{percent}} %",
+        "closed": "<b>{{voted}} des {{identified}} membres identifiés ont voté</b><q>, soit {{percent}} %</q>",
+        "label": "{{voted}} des {{identified}} membres identifiés ont voté à la question {{number}}, soit {{percent}} %.",
+        "live": "<b>{{voted}} des {{identified}} membres identifiés ont voté</b><q>, soit {{percent}} %</q>"
+      },
       "idle": {
         "by_question_body": "Quand il commencera, les questions seront en pause et vous les ouvrirez quand vous voudrez.",
         "by_question_started_body": "Ouvrez la première question pour commencer le vote.",
@@ -2818,7 +2824,21 @@
       "share_note": "Lien vers l'urne numérique. Partagez-le avec les personnes ayant le droit de vote.",
       "share_note_closed": "Lien vers la page publique du vote, avec ses résultats.",
       "share_note_ready": "Le vote n'a pas encore commencé. Partagez le lien pour que les votants l'aient à portée de main quand il débutera.",
-      "share_title": "À partager"
+      "share_title": "À partager",
+      "turnout": {
+        "abstention_census": "<b>Abstention sur la liste électorale : {{abstained}}</b>, soit {{percent}} %.",
+        "abstention_identified": "<b>Abstention parmi les membres identifiés : {{abstained}}</b>, soit {{percent}} %.",
+        "bar_label": "{{title}}: {{figure}} ({{note}})",
+        "census": "Sur la liste électorale",
+        "identified": "Se sont identifiés",
+        "identified_note": "Un membre est identifié quand il entre sur la page de vote avec ses identifiants. Cela ne veut pas dire qu'il y est en ce moment.",
+        "members_one": "membre",
+        "members_many": "membres",
+        "members_other": "membres",
+        "share": "{{percent}} % de la liste électorale",
+        "title": "Qui est entré et qui a voté",
+        "voted": "Ont voté"
+      }
     },
     "time_left": "{{duration}} restant",
     "waiting": {

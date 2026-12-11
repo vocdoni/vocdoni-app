@@ -2758,6 +2758,12 @@
         "of_many": "Han votado {{count, number}} de {{total}} personas, el {{percent}}%.",
         "of_other": "Han votado {{count, number}} de {{total}} personas, el {{percent}}%."
       },
+      "identified_turnout": {
+        "abstention": "Abstención: {{abstained}}, el {{percent}}%",
+        "closed": "<b>Votaron {{voted}} de los {{identified}} miembros identificados</b><q>, el {{percent}}%</q>",
+        "label": "{{voted}} de los {{identified}} miembros identificados han votado la pregunta {{number}}, el {{percent}}%.",
+        "live": "<b>Han votado {{voted}} de los {{identified}} miembros identificados</b><q>, el {{percent}}%</q>"
+      },
       "idle": {
         "by_question_body": "Cuando empiece, las preguntas empezarán en pausa y las abrirás cuando quieras.",
         "by_question_started_body": "Abre la primera pregunta para empezar la votación.",
@@ -2818,7 +2824,21 @@
       "share_note": "Enlace a la urna digital. Compártelo con las personas con derecho a voto.",
       "share_note_closed": "Enlace a la página pública de la votación, con sus resultados.",
       "share_note_ready": "La votación aún no ha comenzado. Comparte el enlace para que los votantes lo tengan listo cuando empiece.",
-      "share_title": "Para compartir"
+      "share_title": "Para compartir",
+      "turnout": {
+        "abstention_census": "<b>Abstención sobre el censo: {{abstained}}</b>, el {{percent}}%.",
+        "abstention_identified": "<b>Abstención entre los identificados: {{abstained}}</b>, el {{percent}}%.",
+        "bar_label": "{{title}}: {{figure}} ({{note}})",
+        "census": "En el censo",
+        "identified": "Se han identificado",
+        "identified_note": "Se identifica quien entra en la página de votación con sus credenciales. No significa que esté ahí ahora.",
+        "members_one": "miembro",
+        "members_many": "miembros",
+        "members_other": "miembros",
+        "share": "el {{percent}}% del censo",
+        "title": "Quién ha entrado y quién ha votado",
+        "voted": "Han votado"
+      }
     },
     "time_left": "Quedan {{duration}}",
     "waiting": {
