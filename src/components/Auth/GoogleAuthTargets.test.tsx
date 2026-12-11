@@ -17,7 +17,9 @@ vi.mock('~components/Auth/useAuth', () => ({
   }),
 }))
 vi.mock('~components/AnalyticsProvider', () => ({ useAnalytics: () => ({ trackEvent: vi.fn() }) }))
-vi.mock('~src/queries/account', () => ({ useSignupFromInvite: () => ({ isPending: false, isSuccess: false, mutate: vi.fn() }) }))
+vi.mock('~src/queries/account', () => ({
+  useSignupFromInvite: () => ({ isPending: false, isSuccess: false, mutate: vi.fn() }),
+}))
 vi.mock('~src/app-env', async (importOriginal) => {
   const actual = await importOriginal<typeof import('~src/app-env')>()
   return { ...actual, useAppEnv: () => ({ PRIVACY_POLICY_URL: '', TERMS_OF_SERVICE_URL: '' }) }
@@ -42,9 +44,7 @@ beforeEach(() => {
 describe('GoogleAuth return targets', () => {
   it('integrators signin passes registeredRoute to Google button', () => {
     renderWithOutlet(<IntegratorsSignin />, '/signin')
-    expect(googleProps).toHaveBeenCalledWith(
-      expect.objectContaining({ registeredRoute: Routes.integrators.base })
-    )
+    expect(googleProps).toHaveBeenCalledWith(expect.objectContaining({ registeredRoute: Routes.integrators.base }))
   })
 
   it('integrators signup passes both routes to Google button', () => {
@@ -59,7 +59,13 @@ describe('GoogleAuth return targets', () => {
 
   it('invite signup passes invite URL to both Google routes', () => {
     const router = createTestMemoryRouter(
-      [{ path: '/', element: <Outlet context={outletContext} />, children: [{ path: '*', element: <SignUp invite={{ address: '0xabc', code: 'c', email: 'a@b.c' }} /> }] }],
+      [
+        {
+          path: '/',
+          element: <Outlet context={outletContext} />,
+          children: [{ path: '*', element: <SignUp invite={{ address: '0xabc', code: 'c', email: 'a@b.c' }} /> }],
+        },
+      ],
       { initialEntries: ['/account/invite?address=0xabc&code=c&email=a@b.c'] }
     )
     render(<TestRouterProvider router={router} />)

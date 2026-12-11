@@ -213,7 +213,6 @@ const appEnv = (mockUrl, primaryColor) => ({
   SAAS_URL: mockUrl,
   // Server-rendered dates use the same zone as the browser.
   TZ: TIMEZONE,
-  OAUTH_URL: `${mockUrl}/oauth`,
   APP_URL: DEFAULT_BASE,
   VOCDONI_ENVIRONMENT: 'dev',
   PRIMARY_COLOR: primaryColor || '',

@@ -27,7 +27,11 @@ describe('oauthFlow', () => {
   it('starts a login flow and keeps the verifier in this tab only', async () => {
     fetchMock.mockResolvedValueOnce(okJSON({ authorizationURL: 'https://accounts.google.com/o?x=1' }))
     const leave = vi.fn()
-    await startOAuth('login', { returnTo: '/admin', registeredTo: '/account/create-organization', errorTo: '/account/signin' }, { leave })
+    await startOAuth(
+      'login',
+      { returnTo: '/admin', registeredTo: '/account/create-organization', errorTo: '/account/signin' },
+      { leave }
+    )
 
     const [url, init] = fetchMock.mock.calls[0]
     expect(url).toMatch(/^https:\/\/saas\.test\/oauth\/google\/start\?/)
@@ -45,7 +49,11 @@ describe('oauthFlow', () => {
 
   it('sends the bearer on a link flow', async () => {
     fetchMock.mockResolvedValueOnce(okJSON({ authorizationURL: 'https://idp/' }))
-    await startOAuth('link', { returnTo: '/admin/profile', registeredTo: '/admin/profile', errorTo: '/admin/profile' }, { bearer: 'jwt', leave: vi.fn() })
+    await startOAuth(
+      'link',
+      { returnTo: '/admin/profile', registeredTo: '/admin/profile', errorTo: '/admin/profile' },
+      { bearer: 'jwt', leave: vi.fn() }
+    )
     const [url, init] = fetchMock.mock.calls[0]
     expect(url).toMatch(/\/auth\/oauth\/google\/start\?/)
     expect((init.headers as Headers).get('Authorization')).toBe('Bearer jwt')
@@ -60,10 +68,24 @@ describe('oauthFlow', () => {
   })
 
   it('takes a flow once and expires it', () => {
-    saveOAuthFlow({ verifier: 'v', intent: 'login', returnTo: '/', registeredTo: '/', errorTo: '/', createdAt: Date.now() })
+    saveOAuthFlow({
+      verifier: 'v',
+      intent: 'login',
+      returnTo: '/',
+      registeredTo: '/',
+      errorTo: '/',
+      createdAt: Date.now(),
+    })
     expect(takeOAuthFlow()?.verifier).toBe('v')
     expect(takeOAuthFlow()).toBeNull()
-    saveOAuthFlow({ verifier: 'v', intent: 'login', returnTo: '/', registeredTo: '/', errorTo: '/', createdAt: Date.now() - 11 * 60_000 })
+    saveOAuthFlow({
+      verifier: 'v',
+      intent: 'login',
+      returnTo: '/',
+      registeredTo: '/',
+      errorTo: '/',
+      createdAt: Date.now() - 11 * 60_000,
+    })
     expect(takeOAuthFlow()).toBeNull()
     sessionStorage.setItem('vocdoni.oauth.flow', '{bad')
     expect(takeOAuthFlow()).toBeNull()

@@ -6,19 +6,10 @@ import ts from 'typescript'
 // Libraries only some screens use must be reached through lazy() or import() instead.
 const ROOT = path.resolve(__dirname, '../..')
 const SPA_ENTRY = path.join(ROOT, 'src/pages/@lang/@catchAll/+Page.tsx')
-const LAZY_ONLY = [
-  /^lexical$/,
-  /^@lexical\//,
-  /^prismjs/,
-  /^react-player/,
-  /^@calcom\//,
-  /^@stripe\//,
-  /^gsap/,
-  /^wagmi/,
-  /^@wagmi\//,
-  /^viem/,
-  /^@vocdoni\/rainbowkit-wallets/,
-]
+const LAZY_ONLY = [/^lexical$/, /^@lexical\//, /^prismjs/, /^react-player/, /^@calcom\//, /^@stripe\//, /^gsap/]
+
+// Packages removed with the wallet-based sign-in stack; they must never re-enter the bundle.
+const NEVER_IN_BUNDLE = [/^wagmi/, /^@wagmi\//, /^viem/, /^@vocdoni\/rainbowkit-wallets/]
 
 // The app's tsconfig, so the `~` path aliases resolve as they do in the build.
 const host = { ...ts.sys, onUnRecoverableConfigFileDiagnostic: () => {} }
@@ -48,6 +39,7 @@ const findLazyOnlyImports = (entry: string) => {
   const parent = new Map<string, string | null>([[entry, null]])
   const queue = [entry]
   const offenders: string[] = []
+  const removedOffenders: string[] = []
   const chain = (file: string | null): string[] =>
     file ? [...chain(parent.get(file) ?? null), path.relative(ROOT, file)] : []
 
@@ -58,6 +50,8 @@ const findLazyOnlyImports = (entry: string) => {
       if (isPackage) {
         if (LAZY_ONLY.some((pattern) => pattern.test(specifier)))
           offenders.push(`${specifier} via ${chain(file).join(' -> ')}`)
+        if (NEVER_IN_BUNDLE.some((pattern) => pattern.test(specifier)))
+          removedOffenders.push(`${specifier} via ${chain(file).join(' -> ')}`)
         continue
       }
       const resolved = ts.resolveModuleName(specifier, file, compilerOptions, ts.sys).resolvedModule?.resolvedFileName
@@ -66,12 +60,12 @@ const findLazyOnlyImports = (entry: string) => {
       queue.push(resolved)
     }
   }
-  return { offenders, visited: [...parent.keys()].map((file) => path.relative(ROOT, file)) }
+  return { offenders, removedOffenders, visited: [...parent.keys()].map((file) => path.relative(ROOT, file)) }
 }
 
 describe('SPA entry static imports', () => {
   it('reaches no library that only some screens use', () => {
-    const { offenders, visited } = findLazyOnlyImports(SPA_ENTRY)
+    const { offenders, removedOffenders, visited } = findLazyOnlyImports(SPA_ENTRY)
 
     // The walk must really follow the `~` aliases, or an empty list proves nothing.
     expect(visited).toEqual(
@@ -84,5 +78,7 @@ describe('SPA entry static imports', () => {
     )
     expect(visited.length).toBeGreaterThan(100)
     expect(offenders).toEqual([])
+    // wagmi / viem / rainbowkit-wallets were removed; they must not re-enter via any path.
+    expect(removedOffenders).toEqual([])
   })
 })

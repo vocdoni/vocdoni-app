@@ -4,8 +4,11 @@ import { VocdoniApiError } from '@vocdoni/api-client'
 import { ReactNode } from 'react'
 import { saveMemberDraft, takeMemberDraft } from '~components/Memberbase/Members/memberDraft'
 import { AllProviders, createTestQueryClient } from '~src/test-utils'
-import { OAuthStorageKeys, OAuthWalletStorageKeys } from './oauthStorage'
 import { useAuthProvider } from './useAuthProvider'
+
+// Inline keys from the former OAuthStorageKeys / OAuthWalletStorageKeys (deleted with the wallet stack).
+const AUTH_REGISTERED = 'authRegistered'
+const WALLET_SEED = 'localstorage-wallet-seed'
 
 const draftFor = (organization: string) => ({
   organization,
@@ -48,13 +51,12 @@ describe('useAuthProvider logout', () => {
   })
 
   it('clears auth storage keys on logout', () => {
-    // Token/expiry are persisted by the react-providers AuthProvider under the
-    // `${AUTH_STORAGE_KEY}` keys; the rainbowkit keys (authToken/authExpiry/authRegistered)
-    // are cleared by clearOAuthStorage().
+    // Token/expiry are persisted by the react-providers AuthProvider under the `auth.*` keys.
+    // The former wallet-based sign-in keys are cleared by clearOAuthStorage().
     localStorage.setItem('auth.token', 'token')
     localStorage.setItem('auth.expiry', 'expiry')
-    localStorage.setItem(OAuthStorageKeys.Registered, 'true')
-    localStorage.setItem(OAuthWalletStorageKeys.Seed, 'seed')
+    localStorage.setItem(AUTH_REGISTERED, 'true')
+    localStorage.setItem(WALLET_SEED, 'seed')
 
     const { result } = renderHook(() => useAuthProvider(), { wrapper: AllProviders })
 
@@ -64,9 +66,9 @@ describe('useAuthProvider logout', () => {
 
     expect(localStorage.getItem('auth.token')).toBeFalsy()
     expect(localStorage.getItem('auth.expiry')).toBeFalsy()
-    expect(localStorage.getItem(OAuthStorageKeys.Registered)).toBeFalsy()
-    // The Google OAuth wallet seed goes too, or the next Google sign-in would reuse it.
-    expect(localStorage.getItem(OAuthWalletStorageKeys.Seed)).toBeNull()
+    expect(localStorage.getItem(AUTH_REGISTERED)).toBeFalsy()
+    // The Google OAuth wallet seed goes too, so it cannot survive into a new session.
+    expect(localStorage.getItem(WALLET_SEED)).toBeNull()
   })
 
   it('clears the query cache on logout so the next account does not inherit a stale profile', () => {

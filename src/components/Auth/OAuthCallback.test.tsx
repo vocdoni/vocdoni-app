@@ -10,8 +10,14 @@ const toastMock = vi.fn()
 const rememberMock = vi.fn()
 const invalidateMock = vi.fn()
 
-vi.mock('./api', async () => ({ ...(await vi.importActual<typeof import('./api')>('./api')), api: (...a: unknown[]) => apiMock(...a) }))
-vi.mock('~components/Toast', async () => ({ ...(await vi.importActual<typeof import('~components/Toast')>('~components/Toast')), useToast: () => toastMock }))
+vi.mock('./api', async () => ({
+  ...(await vi.importActual<typeof import('./api')>('./api')),
+  api: (...a: unknown[]) => apiMock(...a),
+}))
+vi.mock('~components/Toast', async () => ({
+  ...(await vi.importActual<typeof import('~components/Toast')>('~components/Toast')),
+  useToast: () => toastMock,
+}))
 vi.mock('~components/Auth/useAuth', () => ({ useAuth: () => getAuthMock() }))
 vi.mock('~utils/analytics', async () => ({
   ...(await vi.importActual<typeof import('~utils/analytics')>('~utils/analytics')),
@@ -23,7 +29,15 @@ vi.mock('@tanstack/react-query', async () => ({
 }))
 
 const flow = (over = {}) =>
-  saveOAuthFlow({ verifier: 'ver', intent: 'login', returnTo: '/admin', registeredTo: '/new', errorTo: '/account/signin', createdAt: Date.now(), ...over })
+  saveOAuthFlow({
+    verifier: 'ver',
+    intent: 'login',
+    returnTo: '/admin',
+    registeredTo: '/new',
+    errorTo: '/account/signin',
+    createdAt: Date.now(),
+    ...over,
+  })
 
 const renderAt = (hash: string) => {
   window.history.replaceState(null, '', '/account/oauth/callback' + hash)
@@ -103,7 +117,10 @@ describe('OAuthCallback', () => {
     await screen.findByText('at /account/signin')
     expect(apiMock).not.toHaveBeenCalled()
     expect(toastMock).toHaveBeenCalledWith(expect.objectContaining({ status: 'error' }))
-    expect(sent).toContainEqual({ name: AnalyticsEvents.AuthFailed, props: { method: 'google', reason: 'unverified_email' } })
+    expect(sent).toContainEqual({
+      name: AnalyticsEvents.AuthFailed,
+      props: { method: 'google', reason: 'unverified_email' },
+    })
   })
 
   it('maps exchange errors', async () => {

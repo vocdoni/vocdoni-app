@@ -11,10 +11,6 @@ import { Routes } from './routes'
 
 // A cold load of /admin with the real session state (useAuthProvider), only the network faked.
 
-vi.mock('wagmi', () => ({
-  useDisconnect: () => ({ disconnect: vi.fn() }),
-}))
-
 vi.mock('~components/Auth/authQueries', () => ({
   useLogin: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useRegister: () => ({ mutateAsync: vi.fn(), isPending: false }),

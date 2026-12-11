@@ -14,8 +14,8 @@ const StorageKey = SessionStorageKeys.AuthVertical
 /**
  * Session, not local: the branding belongs to this visit. It exists because the query string is
  * lost twice in the auth flow — the `navigate(Routes.auth.verify)` after signup, and the Google
- * OAuth round-trip. Storage can throw (private mode, disabled cookies); a missing vertical is not
- * worth breaking a login over.
+ * redirect (the tab leaves for Google and comes back on `/account/oauth/callback`). Storage can
+ * throw (private mode, disabled cookies); a missing vertical is not worth breaking a login over.
  */
 const readStoredVertical = (): VerticalSlug | null => {
   try {

@@ -18,12 +18,12 @@ const noTestThemes = (): Plugin => ({
 
 // https://vitejs.dev/config/
 //
-// Public runtime env (SAAS_URL, OAUTH_URL, …) is NO LONGER baked into the bundle
-// here. It is resolved on the server from process.env (see src/app-env-build.ts),
-// stored on Vike's globalContext in src/pages/+onCreateGlobalContext.server.ts, and
-// forwarded to the client via `passToClient: ['appEnv']` (src/pages/+config.ts).
-// This keeps a single Docker image configurable at runtime with `docker run -e ...`
-// instead of freezing values at build time.
+// Public runtime env (SAAS_URL, …) is NO LONGER baked into the bundle here. It is
+// resolved on the server from process.env (see src/app-env-build.ts), stored on
+// Vike's globalContext in src/pages/+onCreateGlobalContext.server.ts, and forwarded
+// to the client via `passToClient: ['appEnv']` (src/pages/+config.ts). This keeps a
+// single Docker image configurable at runtime with `docker run -e ...` instead of
+// freezing values at build time.
 const viteconfig = ({ mode }: { mode: string }) => {
   // load env variables from .env files
   process.env = { ...process.env, ...loadEnv(mode, process.cwd(), '') }

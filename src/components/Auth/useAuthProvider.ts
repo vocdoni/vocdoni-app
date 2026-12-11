@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, ApiEndpoints, ApiParams } from '~components/Auth/api'
 import { useLogin, useRegister, useVerifyMail } from '~components/Auth/authQueries'
-import { clearOAuthStorage, OAuthStorageKeys } from '~components/Auth/oauthStorage'
+import { clearOAuthStorage } from '~components/Auth/oauthStorage'
 import { clearMemberDraft } from '~components/Memberbase/Members/memberDraft'
 import { useToast } from '~components/Toast'
 import { useApiClient } from '~src/providers/ApiClientProvider'
@@ -162,7 +162,7 @@ export const useAuthProvider = () => {
   }, [refetchAddresses])
 
   const logout = useCallback(() => {
-    // Includes the Google OAuth wallet seed: removing it is what disconnecting the wagmi connector did.
+    // Drops what the wallet-based Google sign-in left in storage.
     clearOAuthStorage()
     clearMemberDraft()
     sdkLogout()
@@ -207,18 +207,7 @@ export const useAuthProvider = () => {
     // Set only when the address list could not be read at all (after retries).
     // Distinguishes "this account owns no organizations" from "we don't know".
     addressesError,
-    // Inject a session obtained out-of-band (OAuth). Reads token + expiry from the
-    // rainbowkit storage the OAuth wallet wrote.
+    // Injects a session obtained out-of-band (the OAuth callback).
     setSession,
   }
-}
-
-/**
- * Injects a token obtained out-of-band (e.g. the Google OAuth wallet, which persists it
- * under the rainbowkit AuthStorageKeys) into the react-providers session.
- */
-export const readOAuthSession = () => {
-  const token = getStorageItem(OAuthStorageKeys.Token)
-  if (!token) return null
-  return { token, expirity: getStorageItem(OAuthStorageKeys.Expiry) ?? '' }
 }

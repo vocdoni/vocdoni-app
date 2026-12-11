@@ -24,16 +24,25 @@ const OAuthCallback = () => {
 
   // explicit keys so the translation extractor finds every message
   const messages: Record<OAuthErrorSlug, string> = {
-    expired: t('oauth.error.expired', { defaultValue: 'The sign-in took too long or was opened in another tab. Please try again.' }),
+    expired: t('oauth.error.expired', {
+      defaultValue: 'The sign-in took too long or was opened in another tab. Please try again.',
+    }),
     denied: t('oauth.error.denied', { defaultValue: 'Google sign-in was cancelled.' }),
     unverified_email: t('oauth.error.unverified_email', { defaultValue: 'Your Google account email is not verified.' }),
     server: t('oauth.error.server', { defaultValue: 'Something went wrong. Please try again.' }),
     link_required: t('oauth.error.link_required', {
-      defaultValue: 'An account with this email already exists. Sign in with your password and link Google from your Account page.',
+      defaultValue:
+        'An account with this email already exists. Sign in with your password and link Google from your Account page.',
     }),
-    email_mismatch: t('oauth.error.email_mismatch', { defaultValue: 'That Google account uses a different email than this account.' }),
-    already_linked: t('oauth.error.already_linked', { defaultValue: 'That Google account is already linked to another account.' }),
-    already_linked_self: t('oauth.error.already_linked_self', { defaultValue: 'Google is already linked to this account.' }),
+    email_mismatch: t('oauth.error.email_mismatch', {
+      defaultValue: 'That Google account uses a different email than this account.',
+    }),
+    already_linked: t('oauth.error.already_linked', {
+      defaultValue: 'That Google account is already linked to another account.',
+    }),
+    already_linked_self: t('oauth.error.already_linked_self', {
+      defaultValue: 'Google is already linked to this account.',
+    }),
     maintenance: t('oauth.error.maintenance', {
       defaultValue: 'We are under scheduled maintenance. Please try again in a few minutes.',
     }),
@@ -56,7 +65,11 @@ const OAuthCallback = () => {
       if (flow?.intent !== 'link') {
         events.push({ name: AnalyticsEvents.AuthFailed, props: { method: 'google', reason: slug } })
       }
-      toast({ status: 'error', title: t('oauth.error.title', { defaultValue: 'Google sign-in failed' }), description: messages[slug] })
+      toast({
+        status: 'error',
+        title: t('oauth.error.title', { defaultValue: 'Google sign-in failed' }),
+        description: messages[slug],
+      })
       finish(to)
     }
 

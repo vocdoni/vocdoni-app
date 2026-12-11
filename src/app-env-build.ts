@@ -15,7 +15,6 @@ export type AppEnv = {
   title?: string
   STRIPE_PUBLIC_KEY?: string
   SAAS_URL?: string
-  OAUTH_URL?: string
   PRIORITY_SUPPORT_PHONE?: string
   CALCOM_EVENT_SLUG?: string
   VIDEO_TUTORIAL?: Record<string, string>
@@ -225,7 +224,6 @@ export const buildAppEnv = (env: EnvSource = {}): AppEnvObject => {
     APP_URL: env.APP_URL,
     STRIPE_PUBLIC_KEY: env.STRIPE_PUBLIC_KEY,
     SAAS_URL: trimTrailingSlash(env.SAAS_URL || 'https://saas-api-dev.vocdoni.net'),
-    OAUTH_URL: env.OAUTH_URL || 'https://oauth.vocdoni.io',
     PRIORITY_SUPPORT_PHONE: env.PRIORITY_SUPPORT_PHONE,
     CALCOM_EVENT_SLUG: env.CALCOM_EVENT_SLUG,
     VIDEO_TUTORIAL: resolveVideoTutorials(env.VIDEO_TUTORIAL),
