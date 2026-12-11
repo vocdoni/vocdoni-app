@@ -2,7 +2,7 @@ import { Badge, Box, Card, Flex, Heading, HStack, Image, Link, Progress, Text, V
 import { SectionHeader } from '~components/ui/SectionHeader'
 import { useTranslation } from 'react-i18next'
 import { ExternalLinkIcon } from '~theme/icons'
-import Editor from '~components/Editor'
+import { Markdown } from '~components/ui/Markdown'
 import { StatusBadge, type StatusBadgeColor } from '~components/ui/StatusBadge'
 import { useDateFns } from '~i18n/use-date-fns'
 import { useAppEnv } from '~src/app-env'
@@ -90,7 +90,7 @@ const ArchiveProcessView = ({ election }: { election: LegacyElection }) => {
         </Text>
       </Box>
 
-      {description && <Editor defaultValue={description} disabled />}
+      {description && <Markdown>{description}</Markdown>}
 
       <VStack align='stretch' gap='4'>
         {election.questions.map((question, questionIndex) => (

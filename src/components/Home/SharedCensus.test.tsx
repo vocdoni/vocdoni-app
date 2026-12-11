@@ -95,15 +95,14 @@ vi.mock('~components/Layout/Footer', () => ({
   default: () => <div>Footer</div>,
 }))
 
-const editorValues: Array<{ value: unknown; type: string }> = []
+const markdownValues: Array<{ value: unknown; type: string }> = []
 
-vi.mock('~components/Editor', () => ({
-  __esModule: true,
-  default: ({ defaultValue }: { defaultValue?: string }) => {
-    editorValues.push({ value: defaultValue, type: typeof defaultValue })
+vi.mock('~components/ui/Markdown', () => ({
+  Markdown: ({ children }: { children?: string }) => {
+    markdownValues.push({ value: children, type: typeof children })
     return (
-      <div data-testid='editor' data-value={JSON.stringify(defaultValue)}>
-        {defaultValue}
+      <div data-testid='markdown' data-value={JSON.stringify(children)}>
+        {children}
       </div>
     )
   },
@@ -216,14 +215,14 @@ describe('SharedCensus', () => {
     }
     i18nState.resolvedLanguage = 'es'
     i18nState.language = 'es'
-    editorValues.length = 0
+    markdownValues.length = 0
     states.client.connected = false
     states.client.account = { address: 'user-1' }
 
     const { default: SharedCensus } = await import('./SharedCensus')
     const { getByTestId, getByText } = await renderSharedCensus(<SharedCensus />)
 
-    expect(editorValues[0]).toEqual({ value: 'Siempre ES\n\nSolo ES', type: 'string' })
+    expect(markdownValues[0]).toEqual({ value: 'Siempre ES\n\nSolo ES', type: 'string' })
     expect(getByTestId('shared-census-pretext')).toBeInTheDocument()
     expect(getByText('Connect')).toBeInTheDocument()
   })
@@ -250,7 +249,7 @@ describe('SharedCensus', () => {
       ...appEnvOverride,
       SHARED_CENSUS_CONNECTED_TEXT: JSON.stringify({ en: 'Only when in EN' }) as unknown as Record<string, string>,
     }
-    editorValues.length = 0
+    markdownValues.length = 0
     states.election.connected = true
     states.client.connected = true
     setAuthMock({ isAuthenticated: true, currentAddress: 'org-1' })
@@ -258,7 +257,7 @@ describe('SharedCensus', () => {
     const { default: SharedCensus } = await import('./SharedCensus')
     const { getByTestId, queryByText } = await renderSharedCensus(<SharedCensus />)
 
-    expect(editorValues[0]).toEqual({ value: 'Always EN\n\nOnly when in EN', type: 'string' })
+    expect(markdownValues[0]).toEqual({ value: 'Always EN\n\nOnly when in EN', type: 'string' })
     expect(getByTestId('shared-census-pretext')).toBeInTheDocument()
     expect(queryByText('Connect')).not.toBeInTheDocument()
   })
@@ -276,14 +275,14 @@ describe('SharedCensus', () => {
       ...appEnvOverride,
       SHARED_CENSUS_CONNECTED_TEXT: JSON.stringify({ en: 'Connected EN' }) as unknown as Record<string, string>,
     }
-    editorValues.length = 0
+    markdownValues.length = 0
     states.client.connected = false
     setAuthMock({ isAuthenticated: false, currentAddress: undefined })
 
     const { default: SharedCensus } = await import('./SharedCensus')
     const { rerender } = await renderSharedCensus(<SharedCensus />)
 
-    expect(editorValues.at(-1)).toEqual({ value: 'Always EN\n\nDisconnected EN', type: 'string' })
+    expect(markdownValues.at(-1)).toEqual({ value: 'Always EN\n\nDisconnected EN', type: 'string' })
 
     states.election.connected = true
     states.client.connected = true
@@ -291,7 +290,7 @@ describe('SharedCensus', () => {
 
     rerender(<SharedCensus />)
 
-    expect(editorValues.at(-1)).toEqual({ value: 'Always EN\n\nConnected EN', type: 'string' })
+    expect(markdownValues.at(-1)).toEqual({ value: 'Always EN\n\nConnected EN', type: 'string' })
   })
 
   it('falls back to default language when current language is not available', async () => {
@@ -308,12 +307,12 @@ describe('SharedCensus', () => {
     }
     i18nState.resolvedLanguage = 'fr'
     i18nState.language = 'fr'
-    editorValues.length = 0
+    markdownValues.length = 0
 
     const { default: SharedCensus } = await import('./SharedCensus')
     const { getByTestId } = await renderSharedCensus(<SharedCensus />)
 
-    expect(editorValues[0]).toEqual({ value: 'Siempre', type: 'string' })
+    expect(markdownValues[0]).toEqual({ value: 'Siempre', type: 'string' })
     expect(getByTestId('shared-census-pretext')).toBeInTheDocument()
   })
 
@@ -335,14 +334,14 @@ describe('SharedCensus', () => {
     states.election.connected = true
     states.client.connected = true
     setAuthMock({ isAuthenticated: true, currentAddress: 'org-1' })
-    editorValues.length = 0
+    markdownValues.length = 0
 
     const { default: SharedCensus } = await import('./SharedCensus')
     const { getByTestId } = await renderSharedCensus(<SharedCensus />)
 
     expect(getByTestId('shared-census-pretext')).toBeInTheDocument()
     expect(getByTestId('shared-census-stream')).toBeInTheDocument()
-    expect(editorValues[0]).toEqual({ value: 'Always EN', type: 'string' })
+    expect(markdownValues[0]).toEqual({ value: 'Always EN', type: 'string' })
   })
 
   it('shows only the stream when no pretext is provided', async () => {
@@ -350,7 +349,7 @@ describe('SharedCensus', () => {
     states.election.connected = true
     states.client.connected = true
     setAuthMock({ isAuthenticated: true, currentAddress: 'org-1' })
-    editorValues.length = 0
+    markdownValues.length = 0
 
     const { default: SharedCensus } = await import('./SharedCensus')
     const { queryByTestId, getByTestId } = await renderSharedCensus(<SharedCensus />)

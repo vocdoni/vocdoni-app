@@ -1,7 +1,6 @@
 import { Box, Flex } from '@chakra-ui/react'
-import { PropsWithChildren, ReactNode } from 'react'
+import { lazy, PropsWithChildren, ReactNode, Suspense, useEffect, useState } from 'react'
 import AnnouncementBanner from '~components/Layout/AnnouncementBanner'
-import CrispChat from '~components/Layout/CrispChat'
 import Footer from '~components/Layout/Footer'
 import Navbar from '~components/Navbar'
 import { PageContainer } from '~components/ui/PageContainer'
@@ -10,6 +9,8 @@ import { Routes } from '~routes'
 import { useLanguagesEnv } from '~src/app-env'
 import { useFollowSystemColorMode } from '~theme/color-mode'
 import type { HeaderOrganizationLogo } from '~src/pages/shared/headerOrganizationLogo'
+
+const CrispChat = lazy(() => import('~components/Layout/CrispChat'))
 
 type PublicLayoutProps = PropsWithChildren<{
   pathname: string
@@ -44,6 +45,8 @@ const PublicLayout = ({
 }: PublicLayoutProps) => {
   // The voter has no appearance control and always follows the system.
   useFollowSystemColorMode()
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
   const normalizedPathname = stripPublicLanguagePrefix(pathname, Object.keys(useLanguagesEnv()))
   const isOrganizationPage = normalizedPathname === '/organization' || normalizedPathname.includes('/organization/')
   const footerBg = isOrganizationPage ? 'footer.bg.muted' : 'footer.bg'
@@ -62,7 +65,11 @@ const PublicLayout = ({
           )}
         </PageContainer>
       </Box>
-      {enableChat ? <CrispChat /> : null}
+      {enableChat && mounted ? (
+        <Suspense fallback={null}>
+          <CrispChat />
+        </Suspense>
+      ) : null}
       {showLimitedAnnouncementBanner && <AnnouncementBanner limited />}
       <PageContainer asChild>
         <Flex

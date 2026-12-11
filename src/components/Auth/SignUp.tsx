@@ -10,7 +10,7 @@ import {
   Link,
   Text,
 } from '@chakra-ui/react'
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Controller, FormProvider, useForm } from 'react-hook-form'
 import { Trans, useTranslation } from 'react-i18next'
 import { Navigate, NavLink, useOutletContext } from 'react-router'
@@ -27,7 +27,7 @@ import { useSignupFromInvite } from '~src/queries/account'
 import { Routes } from '~src/router/routes'
 import { AnalyticsEvents, rememberSignupMethod } from '~utils/analytics'
 import { withParam } from '~utils/url'
-import GoogleAuth from './GoogleAuth'
+const GoogleAuth = lazy(() => import('./GoogleAuth'))
 
 export type InviteFields = {
   code: string
@@ -252,7 +252,15 @@ const SignUp = ({
           <OrSeparator />
         </Flex>
       </FormProvider>
-      <GoogleAuth />
+      <Suspense
+        fallback={
+          <Button variant='outline' w='full' loading>
+            {t('signin_google')}
+          </Button>
+        }
+      >
+        <GoogleAuth />
+      </Suspense>
 
       <Text
         display={'flex'}
