@@ -6,12 +6,15 @@ import { COOKIE_CONSENT_CHANGE_EVENT, getCookieConsent, watchCrossSiteConsent } 
 import { useProfile } from '~queries/account'
 import { useAppEnv, useLanguagesEnv } from '~src/app-env'
 import {
+  AnalyticsEvent,
   applyPosthogConsent,
   identifyPosthogUser,
   initializeGTM,
   initializePlausible,
   initializePosthog,
+  isOAuthCallbackPath,
   isVotingPath,
+  OAUTH_CALLBACK_DONE_EVENT,
   PosthogConsent,
   registerPosthogSuperProperties,
   resetPosthogUser,
@@ -40,6 +43,21 @@ const useAnalyticsProvider = () => {
   const { i18n } = useTranslation()
   const [consent, setConsent] = useState<PosthogConsent>(() => getCookieConsent())
 
+  // the callback page initializes nothing until it has scrubbed the code from its URL
+  const [onOAuthCallback, setOnOAuthCallback] = useState(
+    () => typeof window !== 'undefined' && isOAuthCallbackPath(window.location.pathname)
+  )
+  const pendingOAuthEvents = useRef<AnalyticsEvent[]>([])
+  useEffect(() => {
+    if (!onOAuthCallback) return
+    const done = (e: Event) => {
+      pendingOAuthEvents.current = (e as CustomEvent<AnalyticsEvent[]>).detail ?? []
+      setOnOAuthCallback(false)
+    }
+    window.addEventListener(OAUTH_CALLBACK_DONE_EVENT, done)
+    return () => window.removeEventListener(OAUTH_CALLBACK_DONE_EVENT, done)
+  }, [onOAuthCallback])
+
   useEffect(() => {
     const syncConsent = () => setConsent(getCookieConsent())
     window.addEventListener(COOKIE_CONSENT_CHANGE_EVENT, syncConsent)
@@ -62,6 +80,7 @@ const useAnalyticsProvider = () => {
     // mount is enough.
     const votingRoutes = { homeProcessId, supportedLanguages: Object.keys(languagesMap) }
     if (isVotingPath(window.location.pathname, votingRoutes)) return
+    if (onOAuthCallback) return
 
     if (plausibleDomain) {
       initializePlausible({ domain: plausibleDomain }, analyticsClientId)
@@ -80,6 +99,9 @@ const useAnalyticsProvider = () => {
         ...votingRoutes,
       })
     }
+
+    // events the OAuth callback held back until the code left the URL
+    pendingOAuthEvents.current.splice(0).forEach(trackAnalyticsEvent)
   }, [
     gtmContainerId,
     plausibleDomain,
@@ -89,6 +111,7 @@ const useAnalyticsProvider = () => {
     consent,
     homeProcessId,
     languagesMap,
+    onOAuthCallback,
   ])
 
   useEffect(() => {

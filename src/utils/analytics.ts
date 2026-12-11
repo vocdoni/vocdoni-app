@@ -219,6 +219,13 @@ export const isVotingPath = (
   )
 }
 
+// The OAuth callback carries a single-use login code in its fragment: no sink may record it.
+const OAUTH_CALLBACK_PATH = /^\/([a-z]{2}(-[a-z]{2})?\/)?account\/oauth\/callback\/?$/i
+export const isOAuthCallbackPath = (pathname: string) => OAUTH_CALLBACK_PATH.test(pathname)
+// Dispatched on window once the callback has scrubbed its URL and navigated away; detail holds the
+// events it could not send while analytics were off.
+export const OAUTH_CALLBACK_DONE_EVENT = 'vocdoni:oauth-callback-done'
+
 // Query params that may carry PII (signup redirects carry `?email=`,
 // password-reset links carry tokens) and must never reach analytics.
 const SENSITIVE_QUERY_PARAMS = ['email', 'token', 'code']
@@ -266,6 +273,7 @@ const EXCEPTION_PAYLOAD_KEYS = ['$exception_message', '$exception_values', '$exc
 const posthogBeforeSend = (event: CaptureResult | null, votingRoutes: VotingRouteConfig = {}): CaptureResult | null => {
   if (!event) return null
   if (canUseBrowserAnalytics() && isVotingPath(window.location.pathname, votingRoutes)) return null
+  if (canUseBrowserAnalytics() && isOAuthCallbackPath(window.location.pathname)) return null
 
   const currentUrl = event.properties?.$current_url
   let pathname = ''
@@ -277,6 +285,7 @@ const posthogBeforeSend = (event: CaptureResult | null, votingRoutes: VotingRout
     }
   }
   if (pathname && isVotingPath(pathname, votingRoutes)) return null
+  if (pathname && isOAuthCallbackPath(pathname)) return null
 
   if (typeof currentUrl === 'string') {
     event.properties.$current_url = sanitizeAnalyticsUrl(currentUrl)

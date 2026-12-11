@@ -456,6 +456,43 @@ describe('posthog before_send guard', () => {
 
     expect(posthogBeforeSend(event)).not.toBeNull()
   })
+
+  it('drops any event whose $current_url is the oauth callback', async () => {
+    const posthogBeforeSend = await beforeSendFromInit()
+
+    const event = { event: '$pageview', properties: { $current_url: 'https://app.test/account/oauth/callback#code=x' } }
+    expect(posthogBeforeSend(event)).toBeNull()
+  })
+
+  it('drops events without a url when the window is on the oauth callback', async () => {
+    const posthogBeforeSend = await beforeSendFromInit()
+
+    window.history.pushState({}, '', '/account/oauth/callback')
+    const event = { event: '$snapshot', properties: {} }
+    expect(posthogBeforeSend(event)).toBeNull()
+  })
+})
+
+describe('isOAuthCallbackPath', () => {
+  beforeEach(() => {
+    vi.resetModules()
+  })
+
+  it('matches the callback path with and without language prefixes', async () => {
+    const { isOAuthCallbackPath } = await import('./analytics')
+
+    expect(isOAuthCallbackPath('/account/oauth/callback')).toBe(true)
+    expect(isOAuthCallbackPath('/ca/account/oauth/callback')).toBe(true)
+    expect(isOAuthCallbackPath('/pt-br/account/oauth/callback/')).toBe(true)
+  })
+
+  it('does not match unrelated paths', async () => {
+    const { isOAuthCallbackPath } = await import('./analytics')
+
+    expect(isOAuthCallbackPath('/account/signin')).toBe(false)
+    expect(isOAuthCallbackPath('/admin')).toBe(false)
+    expect(isOAuthCallbackPath('/account/oauth')).toBe(false)
+  })
 })
 
 describe('posthog initialization', () => {
