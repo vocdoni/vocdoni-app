@@ -1551,6 +1551,8 @@
     "voting_process": {
       "card": {
         "abstain": "Enthalten",
+        "abstentions": "Identifiziert, nicht beantwortet",
+        "blank_votes": "Leere Stimmen",
         "item": "Stimmen gesamt",
         "option": "Option",
         "outcome_label": "Abstimmungsmethode",
@@ -2336,8 +2338,10 @@
     },
     "downloads": {
       "csv": {
+        "abstentions": "Identifiziert, nicht beantwortet",
         "action": "Ergebnisse als CSV herunterladen",
         "answered": "Personen, die geantwortet haben",
+        "blank_votes": "Leere Stimmen",
         "census": "Teilnehmerliste",
         "method": "Methode",
         "note": "Das Ergebnis jeder Option, Frage für Frage.",
@@ -2587,6 +2591,9 @@
       "ready": "Bereit"
     },
     "summary": {
+      "abstentions_one": "{{count, number}} berechtigte Person hat sich identifiziert und sie nicht beantwortet.",
+      "abstentions_other": "{{count, number}} berechtigte Personen haben sich identifiziert und sie nicht beantwortet.",
+      "abstentions_none": "Alle Berechtigten, die sich identifiziert haben, haben sie beantwortet.",
       "all_open": "Alle gleichzeitig offen",
       "answered": "Beteiligung: {{answered}} von {{total}}",
       "answered_count_label_one": "{{count, number}} Person hat Frage {{number}} beantwortet.",

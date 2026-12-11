@@ -8,6 +8,7 @@ import { tallyIsPublic } from '~utils/question-tally'
 import { percentOf, questionElectorate, type QuestionState } from '~utils/vote-state'
 import { QuestionResultBars } from '../QuestionResultBars'
 import { questionKind } from './question-kind'
+import { useAbstentionsLine } from './use-abstentions-line'
 import type { SummaryModel } from './use-summary-model'
 
 type RowProps = { question: VotingProcessQuestion; index: number; model: SummaryModel }
@@ -118,6 +119,8 @@ export const AllAtOnceRow = ({ question, index, model }: RowProps) => {
   // "Left it blank" only holds when every voter could answer it: never for a question with its own electorate, and
   // not for someone the API does not tell whether it has one.
   const showBlank = started && voters > 0 && model.canManage && !question.eligibleMemberIds?.length
+  // The backend's count, when served, replaces the estimate: it also counts who identified and never voted.
+  const abstentions = useAbstentionsLine(question, model.canManage)
   const readable = { md: 'lg', lg: 'full' } as const
 
   return (
@@ -144,17 +147,23 @@ export const AllAtOnceRow = ({ question, index, model }: RowProps) => {
               <QuestionTurnout question={question} index={index} model={model} />
             </Box>
           )}
-          {showBlank && (
+          {started && abstentions ? (
             <Text textStyle={{ base: 'body', lg: 'body-sm' }} color='fg.subtle'>
-              {blank > 0
-                ? t('votes.summary.blank', {
-                    defaultValue_one: '{{count, number}} of the {{voters}} voters left it blank.',
-                    defaultValue_other: '{{count, number}} of the {{voters}} voters left it blank.',
-                    count: blank,
-                    voters: quantity(voters),
-                  })
-                : t('votes.summary.blank_none', { defaultValue: 'Nobody left it blank.' })}
+              {abstentions}
             </Text>
+          ) : (
+            showBlank && (
+              <Text textStyle={{ base: 'body', lg: 'body-sm' }} color='fg.subtle'>
+                {blank > 0
+                  ? t('votes.summary.blank', {
+                      defaultValue_one: '{{count, number}} of the {{voters}} voters left it blank.',
+                      defaultValue_other: '{{count, number}} of the {{voters}} voters left it blank.',
+                      count: blank,
+                      voters: quantity(voters),
+                    })
+                  : t('votes.summary.blank_none', { defaultValue: 'Nobody left it blank.' })}
+              </Text>
+            )
           )}
           {/* The tally last, as the board draws it: Gestió is where the results are read. */}
           {tallyIsPublic(question) && (

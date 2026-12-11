@@ -1551,6 +1551,8 @@
     "voting_process": {
       "card": {
         "abstain": "Abstain",
+        "abstentions": "Identified, did not answer",
+        "blank_votes": "Blank votes",
         "item": "Total votes",
         "option": "Option",
         "outcome_label": "Voting method",
@@ -2336,8 +2338,10 @@
     },
     "downloads": {
       "csv": {
+        "abstentions": "Identified, did not answer",
         "action": "Download the results in CSV",
         "answered": "People who answered",
+        "blank_votes": "Blank votes",
         "census": "Census",
         "method": "Method",
         "note": "The result of each option, question by question.",
@@ -2587,6 +2591,9 @@
       "ready": "Ready"
     },
     "summary": {
+      "abstentions_one": "{{count, number}} eligible person identified themselves and did not answer it.",
+      "abstentions_other": "{{count, number}} eligible people identified themselves and did not answer it.",
+      "abstentions_none": "Everyone eligible who identified themselves answered it.",
       "all_open": "All open at once",
       "answered": "Turnout: {{answered}} of {{total}}",
       "answered_count_label_one": "{{count, number}} person answered question {{number}}.",
