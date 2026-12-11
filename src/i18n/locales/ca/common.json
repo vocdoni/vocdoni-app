@@ -1586,6 +1586,8 @@
     "voting_process": {
       "card": {
         "abstain": "Abstenció",
+        "abstentions": "Identificats sense respondre",
+        "blank_votes": "Vots en blanc",
         "item": "Total de vots",
         "option": "Opció",
         "outcome_label": "Mètode de votació",
@@ -2421,8 +2423,10 @@
     },
     "downloads": {
       "csv": {
+        "abstentions": "Identificats sense respondre",
         "action": "Baixa els resultats en CSV",
         "answered": "Persones que han respost",
+        "blank_votes": "Vots en blanc",
         "census": "Cens",
         "method": "Mètode",
         "note": "El resultat de cada opció, pregunta per pregunta.",
@@ -2689,6 +2693,10 @@
       "ready": "Preparada"
     },
     "summary": {
+      "abstentions_one": "{{count, number}} persona amb dret a respondre-la s'ha identificat i no l'ha resposta.",
+      "abstentions_many": "{{count, number}} persones amb dret a respondre-la s'han identificat i no l'han resposta.",
+      "abstentions_other": "{{count, number}} persones amb dret a respondre-la s'han identificat i no l'han resposta.",
+      "abstentions_none": "Tothom amb dret a respondre-la que s'ha identificat l'ha resposta.",
       "all_open": "Totes obertes alhora",
       "answered": "Participació: {{answered}} de {{total}}",
       "answered_count_label_one": "Ha respost la pregunta {{number}} {{count, number}} persona.",

@@ -4,6 +4,17 @@ import { BallotType, decodeQuestionResults, tryInferQuestionBallotType } from '@
 export type Tally = { key: string; value?: number; votes: number }
 
 /**
+ * The results with the blank votes and abstentions the served entry has and they lack. The counts come with or without
+ * a tally (a secret question has none until it ends), so they are merged even when the tally is not.
+ */
+export const withServedCounts = (results?: QuestionResults, served?: QuestionResults): QuestionResults | undefined => {
+  const blankVotes = results?.blankVotes ?? served?.blankVotes
+  const abstentions = results?.abstentions ?? served?.abstentions
+  if (blankVotes === results?.blankVotes && abstentions === results?.abstentions) return results
+  return { ...results, blankVotes, abstentions }
+}
+
+/**
  * A question's tally, one entry per choice in ballot order, then the abstentions of a multiple-choice question. Null
  * while there is none to read: not served yet, or a legacy question whose ballot type cannot be told.
  */

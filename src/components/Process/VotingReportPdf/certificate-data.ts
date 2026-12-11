@@ -67,6 +67,9 @@ export type CertificateQuestion = {
   votingMethod: string
   countingBasisLabel: string
   submittedBallots: string
+  /** Absent when the API serves no count, so the report leaves the field out rather than print a guess. */
+  blankVotes?: string
+  abstentions?: string
   votingPowerUsed: string
   eligibleVotingPower: string
   isWeighted: boolean
@@ -630,6 +633,8 @@ export const buildCertificateData = ({
             votingMethod: getVotingMethod(question, t, isWeighted),
             countingBasisLabel,
             submittedBallots: questionResults ? String(questionResults.voteCount ?? 0) : notAvailableLabel,
+            blankVotes: questionResults?.blankVotes,
+            abstentions: questionResults?.abstentions?.toString(),
             votingPowerUsed: questionTotal === null ? notAvailableLabel : String(questionTotal),
             eligibleVotingPower: totalEligibleVotingPower,
             isWeighted,

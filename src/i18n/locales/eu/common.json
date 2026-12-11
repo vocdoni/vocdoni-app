@@ -1554,6 +1554,8 @@
     "voting_process": {
       "card": {
         "abstain": "Abstenitu",
+        "abstentions": "Identifikatuak, erantzun gabe",
+        "blank_votes": "Boto zuriak",
         "item": "Boto guztira",
         "option": "Aukera",
         "outcome_label": "Bozketa-metodoa",
@@ -2339,8 +2341,10 @@
     },
     "downloads": {
       "csv": {
+        "abstentions": "Identifikatuak, erantzun gabe",
         "action": "Deskargatu emaitzak CSV formatuan",
         "answered": "Erantzun duten pertsonak",
+        "blank_votes": "Boto zuriak",
         "census": "Erroldea",
         "method": "Metodoa",
         "note": "Aukera bakoitzaren emaitza, galderaz galdera.",
@@ -2590,6 +2594,9 @@
       "ready": "Prest"
     },
     "summary": {
+      "abstentions_one": "Erantzuteko eskubidea duen {{count, number}} pertsonak identifikatu da eta ez du erantzun.",
+      "abstentions_other": "Erantzuteko eskubidea duten {{count, number}} pertsonak identifikatu dira eta ez dute erantzun.",
+      "abstentions_none": "Identifikatu diren eskubidedun guztiek erantzun dute.",
       "all_open": "Denak batera irekita",
       "answered": "Parte-hartzea: {{total}}etik {{answered}}",
       "answered_count_label_one": "{{count, number}} pertsonak erantzun dio {{number}}. galderari.",
