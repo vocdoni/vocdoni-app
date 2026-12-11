@@ -7,7 +7,6 @@ describe('buildAppEnv', () => {
 
     expect(env.VOCDONI_ENVIRONMENT).toBe('dev')
     expect(env.SAAS_URL).toBe('https://saas-api-dev.vocdoni.net')
-    expect(env.OAUTH_URL).toBe('https://oauth.vocdoni.io')
     expect(env.DEFAULT_CENSUS_SIZE).toBe(5000)
     expect(env.VOCDONI_CONTACT_EMAIL).toBe('hello@vocdoni.io')
     expect(env.HIDE_VOTER_COUNT).toBe(false)

@@ -52,6 +52,9 @@ describe('GoogleAuth', () => {
     await userEvent.click(screen.getByRole('button'))
     await waitFor(() => expect(toastMock).toHaveBeenCalled())
     expect(localStorage.getItem('redirectTo')).toBe('/admin/x')
-    expect(trackEventMock).toHaveBeenCalledWith({ name: AnalyticsEvents.AuthFailed, props: { method: 'google', reason: 'oauth_error' } })
+    expect(trackEventMock).toHaveBeenCalledWith({
+      name: AnalyticsEvents.AuthFailed,
+      props: { method: 'google', reason: 'oauth_error' },
+    })
   })
 })
