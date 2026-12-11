@@ -1,5 +1,6 @@
-import { render } from '@testing-library/react'
+import { act, render, waitFor } from '@testing-library/react'
 import { AnalyticsProvider } from './AnalyticsProvider'
+import { OAUTH_CALLBACK_DONE_EVENT } from '~utils/analytics'
 
 // The provider pulls the whole dashboard context in; stub every source so the
 // test only exercises what it reports to PostHog.
@@ -8,6 +9,7 @@ const registerPosthogSuperProperties = vi.fn()
 const initializePosthog = vi.fn()
 const initializePlausible = vi.fn()
 const initializeGTM = vi.fn()
+const trackAnalyticsEvent = vi.fn()
 
 vi.mock('~utils/analytics', async (importOriginal) => {
   const actual = await importOriginal<typeof import('~utils/analytics')>()
@@ -22,6 +24,7 @@ vi.mock('~utils/analytics', async (importOriginal) => {
     setPosthogSessionRecording: vi.fn(),
     setPosthogOrganization: (...args: unknown[]) => setPosthogOrganization(...args),
     registerPosthogSuperProperties: (...args: unknown[]) => registerPosthogSuperProperties(...args),
+    trackAnalyticsEvent: (...args: unknown[]) => trackAnalyticsEvent(...args),
   }
 })
 
@@ -157,4 +160,22 @@ describe('AnalyticsProvider consent handling', () => {
 
     expect(initializePosthog).toHaveBeenCalledWith(expect.objectContaining({ consent: null }))
   })
+})
+
+it('sends the events the OAuth callback held back once analytics initialize', async () => {
+  window.history.pushState({}, '', '/account/oauth/callback')
+  trackAnalyticsEvent.mockClear()
+  initializePosthog.mockClear()
+  render(<AnalyticsProvider>{null}</AnalyticsProvider>)
+  expect(initializePosthog).not.toHaveBeenCalled()
+
+  const event = { name: 'user_logged_in', props: { method: 'google' } }
+  window.history.pushState({}, '', '/admin')
+  act(() => {
+    window.dispatchEvent(new CustomEvent(OAUTH_CALLBACK_DONE_EVENT, { detail: [event] }))
+  })
+  await waitFor(() => expect(trackAnalyticsEvent).toHaveBeenCalledTimes(1))
+  // forEach passes the index and array too: compare the first argument only
+  expect(trackAnalyticsEvent.mock.calls[0][0]).toEqual(event)
+  expect(initializePosthog).toHaveBeenCalled()
 })
