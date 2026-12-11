@@ -375,6 +375,7 @@
     "not_found_description": "Bilatzen ari zaren orria ez dago edo lekuz aldatu da.",
     "reload": "Kargatu berriro",
     "return_to_home": "Itzuli hasierara",
+    "service_unavailable": "Zerbitzua aldi baterako ez dago erabilgarri. Saiatu berriro minutu batzuk barru.",
     "title": "Errorea"
   },
   "footer": {

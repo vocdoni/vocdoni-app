@@ -375,6 +375,7 @@
     "not_found_description": "Die gesuchte Seite existiert nicht oder wurde verschoben.",
     "reload": "Neu laden",
     "return_to_home": "Zurück zur Startseite",
+    "service_unavailable": "Der Dienst ist vorübergehend nicht verfügbar. Bitte versuche es in ein paar Minuten erneut.",
     "title": "Fehler"
   },
   "footer": {
