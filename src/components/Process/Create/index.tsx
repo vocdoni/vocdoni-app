@@ -560,7 +560,7 @@ export const useCreateProcess = () => {
 }
 
 export const useFormToVotingProcessRequest = () => {
-  const { DISABLE_ANONYMOUS_VOTING: disableAnonymousVoting } = useAppEnv()
+  const { DISABLE_ANONYMOUS_VOTING: disableAnonymousVoting, QUESTION_BY_QUESTION: questionByQuestion } = useAppEnv()
   const { organization } = useOrganization()
   const { t } = useTranslation()
 
@@ -585,6 +585,9 @@ export const useFormToVotingProcessRequest = () => {
     const secretUntilTheEnd = form.resultVisibility === 'hidden'
     // Every question carries whether voters see the results on the voting page, in both voting modes.
     const showVoterResults = !!form.showVoterResults
+    // With the flag off a new form writes no layout (voters see it together unless it started paused), and a draft's
+    // stored choices survive the save: the PUT replaces everything.
+    const layout = questionByQuestion || form.draftLayout ? voterLayoutMetadata(!!form.oneByOne) : {}
 
     const questions: VotingProcessQuestionRequest[] = form.questions.map((question) => {
       const choices: Choice[] = question.options.map((q: Option, i: number) => ({
@@ -612,7 +615,7 @@ export const useFormToVotingProcessRequest = () => {
       const metadata: Record<string, unknown> = {
         ...extended,
         ...voterResultsMetadata(showVoterResults),
-        ...(form.startPaused ? voterLayoutMetadata(!!form.oneByOne) : {}),
+        ...layout,
       }
 
       if (question.type === SelectorTypes.Multiple) {
@@ -1054,7 +1057,7 @@ const ProcessCreateView = () => {
             paddingBottom='4'
           >
             {/* Top bar with draft status and sidebar toggle */}
-            <HStack position='sticky' top='[0px]' p='2' bg='surface.canvas' zIndex='contents'>
+            <HStack gap='2' position='sticky' top='[0px]' p='2' bg='surface.canvas' zIndex='contents'>
               {effectiveDraftId && (
                 <StatusBadge colorPalette='gray'>
                   <Trans i18nKey='process.create.status.draft'>Draft</Trans>

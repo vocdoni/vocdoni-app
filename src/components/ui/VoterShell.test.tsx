@@ -78,6 +78,20 @@ describe('VoterShell', () => {
     expect(within(rail).getByRole('list', { name: 'steps' })).toBeInTheDocument()
   })
 
+  it('with a head and no rail, puts the head in the strip and over the column, and draws no rail', () => {
+    render(
+      <VoterShell name='Ateneu' head={{ title: 'Assemblea General Ordinària 2026' }} column='full' credit={credit}>
+        <p>content</p>
+      </VoterShell>
+    )
+
+    expect(screen.queryByRole('complementary')).not.toBeInTheDocument()
+    const strip = document.querySelector('[data-part="strip"]') as HTMLElement
+    expect(within(strip).getByText('Assemblea General Ordinària 2026')).toBeInTheDocument()
+    const columnHead = within(screen.getByRole('main')).getByText('Assemblea General Ordinària 2026')
+    expect(columnHead.closest('[data-part="column-head"]')).not.toBeNull()
+  })
+
   it('marks its column and foot so an action bar can take the credit', () => {
     render(
       <VoterShell name='Ateneu' credit={credit}>

@@ -31,4 +31,16 @@ describe('StepProgress', () => {
     expect(screen.queryByRole('progressbar', { hidden: true })).not.toBeInTheDocument()
     expect(screen.queryByText('Pregunta 1 de 1')).not.toBeInTheDocument()
   })
+
+  it('puts an action at the label end, and keeps it with one question', () => {
+    const { unmount } = render(
+      <StepProgress label='Pregunta 2 de 4' value={2} total={4} action={<button>Summary</button>} />
+    )
+    expect(screen.getByText('Pregunta 2 de 4')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Summary' })).toBeInTheDocument()
+    unmount()
+    render(<StepProgress label='Pregunta 1 de 1' value={1} total={1} action={<button>Summary</button>} />)
+    expect(screen.getByRole('button', { name: 'Summary' })).toBeInTheDocument()
+    expect(screen.queryByText('Pregunta 1 de 1')).not.toBeInTheDocument()
+  })
 })

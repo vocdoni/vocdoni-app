@@ -11,6 +11,7 @@ const at = (rules: Rules, min: '48rem' | '64rem' | '80rem') =>
   rules[`@media screen and (min-width: ${min})`] as Rules | undefined
 const shell = system.sva(VoterShell)
 const WITH_BAR = '&:has([data-scope="action-bar"][data-part="root"])'
+const WITH_STACKED_BAR = '&:has([data-scope="action-bar"][data-part="root"][data-layout="stacked"])'
 const STATUS_ROOT = '& .chakra-status__root'
 const STATUS_DOT = '& .chakra-status__indicator'
 
@@ -84,6 +85,18 @@ describe('voter shell recipe', () => {
     const foot = root[`${WITH_BAR} [data-scope="voter-shell"][data-part="foot"]`] as Rules
     expect(foot.display).toBe('none')
     expect(at(foot, '48rem')).toEqual({ display: 'flex' })
+  })
+
+  it('keeps the column clear of the taller bar of three buttons below md, and of either bar alike from md', () => {
+    const root = layer(styles.root)
+    const main = root[`${WITH_STACKED_BAR} [data-scope="voter-shell"][data-part="main"]`] as Rules
+    expect(main.paddingBottom).toBe('calc(var(--chakra-spacing-ballot-dock-stacked) + env(safe-area-inset-bottom))')
+    expect(at(main, '48rem')).toEqual({ paddingBottom: 'var(--chakra-spacing-10)' })
+    // Later in the sheet than the two-button bar's rule, and more specific: it wins where both match.
+    const selectors = Object.keys(root)
+    expect(selectors.indexOf(`${WITH_STACKED_BAR} [data-scope="voter-shell"][data-part="main"]`)).toBeGreaterThan(
+      selectors.indexOf(`${WITH_BAR} [data-scope="voter-shell"][data-part="main"]`)
+    )
   })
 
   it('puts an organisation logo on the light tile in dark mode, and leaves the symbol in ink', () => {

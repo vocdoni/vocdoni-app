@@ -23,6 +23,7 @@ import { getApiErrorMessage } from '~components/Auth/api'
 import { AUTH_FIELDS, getAuthFieldLabel } from './fields'
 import { useToast } from '~components/Toast'
 import { DialogHeader } from '~components/ui/DialogHeader'
+import { PreviewPane } from '~components/ui/PreviewPane'
 import type { Group } from '~src/queries/groups'
 import { useAppEnv } from '~src/app-env'
 import { buildCensusSpec } from '../census-spec'
@@ -436,15 +437,7 @@ export const VoterAuthForm = ({ census, group, onCancel, onSave }: VoterAuthForm
           {/* The voter's side on its own backdrop: a different surface, not just a
               hairline, is what makes it read as a separate zone. In dark mode the
               page colour sits one step below the dialog (bg.muted would be brighter). */}
-          <Box
-            px='6'
-            pt={{ base: '3', md: '5' }}
-            pb={{ base: '4', md: '6' }}
-            bg='surface.inset'
-            borderColor='border'
-            borderStartWidth={{ md: 'hairline' }}
-            borderTopWidth={{ base: 'hairline', md: '[0]' }}
-          >
+          <PreviewPane>
             {/* On phones the preview would sit two screens below the controls,
                 so it folds away behind a toggle there. */}
             <Button
@@ -470,7 +463,7 @@ export const VoterAuthForm = ({ census, group, onCancel, onSave }: VoterAuthForm
             >
               <VoterSignInPreview credentials={credentials} codeMethod={codeMethod} certAuth={certAuth} />
             </Box>
-          </Box>
+          </PreviewPane>
         </Grid>
       </Dialog.Body>
       <Dialog.Footer

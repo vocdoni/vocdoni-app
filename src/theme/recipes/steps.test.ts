@@ -21,11 +21,17 @@ describe('step rail recipe', () => {
 
   it('turns the current row semibold in ink and a done one muted', () => {
     const row = layer(styles.row)
-    expect(row['&[data-state=now]']).toEqual({
+    expect(row['&[data-state=now]:not([data-aside])']).toEqual({
       color: 'var(--chakra-colors-fg)',
       fontWeight: 'var(--chakra-font-weights-semibold)',
     })
     expect(row['&[data-state=done]']).toEqual({ color: 'var(--chakra-colors-fg-muted)' })
+  })
+
+  it('mutes an open row set aside by the step on screen, at the regular weight', () => {
+    const row = layer(styles.row)
+    expect(row['&[data-aside]']).toEqual({ color: 'var(--chakra-colors-fg-muted)' })
+    expect(row['&[data-state=now]']).toBeUndefined()
   })
 
   it('rings a skipped badge in the quiet ink with its number muted, and draws a fold badge at 11px', () => {
@@ -53,10 +59,15 @@ describe('step rail recipe', () => {
       fontFamily: 'var(--chakra-fonts-figure)',
       fontSize: 'var(--chakra-font-sizes-xs)',
     })
-    expect(badge['&[data-state=now]']).toMatchObject({
+    expect(badge['&[data-state=now]:not([data-aside])']).toMatchObject({
       background: 'var(--chakra-colors-accent-solid)',
       color: 'var(--chakra-colors-accent-contrast)',
       boxShadow: 'var(--chakra-shadows-shadow-edge-inner)',
+    })
+    // Open beside the step on screen: the accent as a ring, no fill.
+    expect(badge['&[data-aside]']).toEqual({
+      boxShadow: 'inset 0 0 0 var(--chakra-border-widths-mark) var(--chakra-colors-accent-line)',
+      color: 'var(--chakra-colors-accent-fg)',
     })
     expect(badge['&[data-state=done]']).toMatchObject({
       background: 'var(--chakra-colors-bg-inverted)',

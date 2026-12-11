@@ -51,7 +51,7 @@ const single = (n: number, status: Status, voteCount = 0, secret = false) => ({
   // A secret question is cast sealed to the keykeepers' keys; the provider refuses to cast it before they are published.
   encryptionKeys: secret ? [{ index: 0, key: hex('3') }] : undefined,
   status,
-  metadata: {},
+  metadata: { voterLayout: 'oneByOne' },
   results: { voteCount, maxVoters: 10, finalResults: status === 'RESULTS', results: [] },
 })
 const makeProcess = ({
@@ -227,7 +227,7 @@ const identify = async () => {
   fireEvent.change(within(current()).getByRole('textbox'), { target: { value: '42' } })
   fireEvent.click(within(current()).getByRole('checkbox', { hidden: true }))
   fireEvent.click(within(current()).getByRole('button', { name: 'voter.continue' }))
-  await onScreen('welcome')
+  await onScreen('question')
 }
 const choose = (question: number, value: number) => {
   const input = within(current()).getByDisplayValue(String(value)) as HTMLInputElement
@@ -235,18 +235,11 @@ const choose = (question: number, value: number) => {
   expect(input).toBeChecked()
   void question
 }
-const answerBoth = async () => {
-  fireEvent.click(within(current()).getByRole('button', { name: 'voter.welcome.start' }))
-  await onScreen('question')
+// Answers question 1 and waits for its "Vote", which arms a moment after the question appears.
+const answerFirst = async () => {
   choose(0, 1)
-  fireEvent.click(screen.getByTestId('voter-continue'))
-  await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Question 2'))
-  choose(1, 0)
-  fireEvent.click(screen.getByTestId('voter-continue'))
-  await onScreen('review')
-  // "Emet el vot" arms a moment after review appears (gate F1).
   await act(() => vi.advanceTimersByTimeAsync(VOTER_CAST_ARM_MS))
-  await waitFor(() => expect(screen.getByTestId('voter-cast')).toBeEnabled())
+  await waitFor(() => expect(screen.getByTestId('voter-cast')).not.toHaveAttribute('aria-disabled'))
 }
 const signBatchCalls = () =>
   fetchStub.mock.calls.filter(([input]) =>
@@ -281,316 +274,65 @@ describe('voter page transitions (AC4)', () => {
     server.process = makeProcess({ endDate: new Date(NOW + 120_000).toISOString() })
     renderPage()
     await identify()
-    fireEvent.click(within(current()).getByRole('button', { name: 'voter.welcome.start' }))
-    await onScreen('question')
     await act(() => vi.advanceTimersByTimeAsync(121_000))
     await onScreen('closed')
     fireEvent.click(within(current()).getByRole('button', { name: 'voter.results.show' }))
     await onScreen('results')
   })
 
-  it('a pause and a resume keep the answers', async () => {
+  it('a pause and a resume keep the answer: the question turns read-only, then votable again', async () => {
     renderPage()
     await identify()
-    await answerBoth()
+    await answerFirst()
     pushServer(makeProcess({ status: 'PAUSED' }))
-    await waitFor(() => expect(screen.getByTestId('voter-cast')).toBeDisabled())
-    expect(within(current()).getByText('Yes 2')).toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByTestId('voter-cast')).toBeNull())
     pushServer(makeProcess({ status: 'ONGOING' }))
     await waitFor(() => expect(screen.getByTestId('voter-cast')).toBeEnabled())
-    expect(within(current()).getByText('No 1')).toBeInTheDocument()
-    expect(within(current()).getByText('Yes 2')).toBeInTheDocument()
+    expect(within(current()).getByDisplayValue('1')).toBeChecked()
   })
 
-  it('a cancel moves the welcome screen, once identified, to canceled', async () => {
+  it('a cancel moves the question screen, once identified, to canceled', async () => {
     renderPage()
     await identify()
     pushServer(makeProcess({ status: 'CANCELED' }))
     await onScreen('canceled')
   })
 
-  it('a question the check reads as not votable for good is left out of the cast, and the receipt says so', async () => {
-    renderPage()
-    await identify()
-    await answerBoth()
-    server.notVotable = { q2: 'zero_weight' }
-    fireEvent.click(screen.getByTestId('voter-cast'))
-    await onScreen('receipt')
-    expect(screen.getByText('errors.vote_dropped_question_not_votable')).toBeInTheDocument()
-    expect(Object.keys(server.signed)).toEqual(['q1'])
-  })
-
-  // A paused question may open again: review holds the voter, and shows the code of the answer that landed.
-  it('a paused question is left out of the cast: review keeps it with the landed code, and the closed screen keeps the code', async () => {
-    renderPage()
-    await identify()
-    await answerBoth()
-    server.notVotable = { q2: 'paused' }
-    fireEvent.click(screen.getByTestId('voter-cast'))
-    expect(await screen.findByText('errors.vote_dropped_question_not_votable')).toBeInTheDocument()
-    expect(current()).toHaveAttribute('data-screen', 'review')
-    expect(within(current()).getByText('voter.receipt.card_title')).toBeInTheDocument()
-    expect(within(current()).getByText('vote-1')).toBeInTheDocument()
-    expect(Object.keys(server.signed)).toEqual(['q1'])
-    // The vote ends while q2 is still held: the closed screen keeps the code that landed.
-    pushServer(makeProcess({ status: 'ENDED' }))
-    await onScreen('closed')
-    expect(within(current()).getByText('vote-1')).toBeInTheDocument()
-  })
-
-  it('a paused question is cast on review once it is votable again, and the receipt has both codes', async () => {
-    renderPage()
-    await identify()
-    await answerBoth()
-    server.notVotable = { q2: 'paused' }
-    fireEvent.click(screen.getByTestId('voter-cast'))
-    await screen.findByText('errors.vote_dropped_question_not_votable')
-    server.notVotable = {}
-    await act(() => vi.advanceTimersByTimeAsync(VOTER_CAST_ARM_MS))
-    await waitFor(() => expect(screen.getByTestId('voter-cast')).toBeEnabled())
-    fireEvent.click(screen.getByTestId('voter-cast'))
-    await onScreen('receipt')
-    expect(Object.keys(server.signed)).toEqual(['q1', 'q2'])
-    expect(screen.queryByText('errors.vote_dropped_question_not_votable')).toBeNull()
-  })
-
-  it('a question that closed is left out of the cast, and the receipt says so', async () => {
-    renderPage()
-    await identify()
-    await answerBoth()
-    server.notVotable = { q2: 'closed' }
-    fireEvent.click(screen.getByTestId('voter-cast'))
-    await onScreen('receipt')
-    expect(screen.getByText('errors.vote_dropped_question')).toBeInTheDocument()
-    expect(Object.keys(server.signed)).toEqual(['q1'])
-  })
-
-  it('a confirmed vote goes from sending to the receipt', async () => {
+  it('a confirmed vote goes from sending to the next question', async () => {
     server.jobs = 'hold'
     renderPage()
     await identify()
-    await answerBoth()
+    await answerFirst()
     fireEvent.click(screen.getByTestId('voter-cast'))
     await onScreen('sending')
     await waitFor(() => expect(releaseJob).toBeDefined())
     act(() => releaseJob?.())
-    await onScreen('receipt')
-    expect(screen.getByTestId('vote-receipt')).toHaveTextContent('vote-1')
+    await waitFor(() => expect(heading()).toHaveTextContent('Question 2'))
+    expect(current()).toHaveAttribute('data-screen', 'question')
   })
 
-  // Gate F1: on a phone "Emet el vot" appears under the finger that tapped "Continua", inside the same tap.
-  it('the second tap of a double tap on the last "Continua" does not cast; a tap once it is armed does', async () => {
+  // On a phone "Vote" appears under the finger that tapped the step before it, inside the same tap.
+  it('a tap on "Vote" as the question appears does not cast; a tap once it is armed does', async () => {
     renderPage()
     await identify()
-    fireEvent.click(within(current()).getByRole('button', { name: 'voter.welcome.start' }))
-    await onScreen('question')
     choose(0, 1)
-    fireEvent.click(screen.getByTestId('voter-continue'))
-    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Question 2'))
-    choose(1, 0)
     fetchStub.mockClear()
-    fireEvent.click(screen.getByTestId('voter-continue'))
-    expect(current()).toHaveAttribute('data-screen', 'review')
-    await act(() => vi.advanceTimersByTimeAsync(100))
-    expect(screen.getByTestId('voter-cast')).toBeDisabled()
     fireEvent.click(screen.getByTestId('voter-cast'))
     await act(() => vi.advanceTimersByTimeAsync(100))
-    expect(current()).toHaveAttribute('data-screen', 'review')
     expect(signBatchCalls()).toHaveLength(0)
     await act(() => vi.advanceTimersByTimeAsync(VOTER_CAST_ARM_MS))
-    await waitFor(() => expect(screen.getByTestId('voter-cast')).toBeEnabled())
     fireEvent.click(screen.getByTestId('voter-cast'))
-    await onScreen('receipt')
+    await waitFor(() => expect(heading()).toHaveTextContent('Question 2'))
     expect(signBatchCalls()).toHaveLength(1)
   })
 
-  it('a relay failure goes back to review with the SDK sentence; the signed ballots wait to be re-sent', async () => {
-    server.votes = 'reject'
+  it('a poll that changes the results keeps the answer on screen', async () => {
     renderPage()
     await identify()
-    await answerBoth()
-    fireEvent.click(screen.getByTestId('voter-cast'))
-    await onScreen('review')
-    await waitFor(() => expect(within(current()).getByRole('alert')).toHaveTextContent('errors.vote_failed'))
-    // The SDK's sentence for this failure, not the generic fallback that also contains `errors.vote_failed` (gate F11).
-    expect(within(current()).getByRole('alert')).not.toHaveTextContent('errors.vote_failed_unknown')
-    // The CSP signed both questions: their answers can no longer change, and "Torna-ho a provar" re-sends them.
-    expect(within(current()).getAllByText('vote.pending_resend')).toHaveLength(2)
-    expect(screen.getByTestId('voter-cast')).toHaveTextContent('voter.review.retry')
-    server.votes = 'ok'
-    fireEvent.click(screen.getByTestId('voter-cast'))
-    await onScreen('receipt')
-  })
-
-  // Gate F2: question 1 lands, question 2 fails. Question 1 is on chain: no route may change its answer, review shows
-  // what was sent for it, and the retry re-sends question 2 only.
-  it('after a partial cast the question on chain is locked everywhere and only the failed one is re-sent', async () => {
-    server.jobs = 'partial'
-    renderPage()
-    await identify()
-    await answerBoth()
-    fireEvent.click(screen.getByTestId('voter-cast'))
-    await onScreen('review')
-    await waitFor(() => expect(within(current()).getByRole('alert')).toHaveTextContent('errors.vote_partial'))
-    // Review: the answer that was sent for question 1, with no "Canvia"; question 2 waits to be re-sent.
-    expect(within(current()).getByText('No 1')).toBeInTheDocument()
-    expect(within(current()).getByText('vote.pending_resend')).toBeInTheDocument()
-    expect(within(current()).queryAllByRole('button', { name: 'voter.review.change_label' })).toHaveLength(0)
-    // The rail does not offer question 1.
-    const rail = document.querySelector('[data-scope="voter-shell"][data-part="rail"]') as HTMLElement
-    expect(within(rail).queryByRole('button', { name: /Question 1/ })).toBeNull()
-    // The browser's Back to question 1 shows the notice, with no field to change.
-    act(() => {
-      window.dispatchEvent(new PopStateEvent('popstate', { state: { voterStep: { name: 'question', index: 0 } } }))
-    })
-    await onScreen('question')
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Question 1')
-    expect(within(current()).getByText('vote.disabled.voted')).toBeInTheDocument()
-    expect(within(current()).queryAllByRole('radio')).toHaveLength(0)
-    act(() => {
-      window.dispatchEvent(new PopStateEvent('popstate', { state: { voterStep: { name: 'review' } } }))
-    })
-    await onScreen('review')
-    await act(() => vi.advanceTimersByTimeAsync(VOTER_CAST_ARM_MS))
-    await waitFor(() => expect(screen.getByTestId('voter-cast')).toBeEnabled())
-    fetchStub.mockClear()
-    fireEvent.click(screen.getByTestId('voter-cast'))
-    await onScreen('receipt')
-    // Re-sent from the stored transaction: nothing is signed again, question 1 least of all.
-    expect(signBatchCalls()).toHaveLength(0)
-  })
-
-  // Gate F6: the review that would show the error is gone once the vote closes.
-  it('a cast that fails as the vote closes says on the closed screen that the vote was not recorded', async () => {
-    server.process = makeProcess({ endDate: new Date(NOW + 5_000).toISOString() })
-    server.votes = 'reject'
-    renderPage()
-    await identify()
-    await answerBoth()
-    fireEvent.click(screen.getByTestId('voter-cast'))
-    await act(() => vi.advanceTimersByTimeAsync(6_000))
-    await onScreen('closed')
-    expect(within(current()).getByRole('alert')).toHaveTextContent('voter.closed.not_cast')
-  })
-
-  // Gate-2 N2 (a): question 1 lands, question 2 is refused, the voter does not retry, the vote closes.
-  it('a partial cast as the vote closes says how many answers were recorded, with their code', async () => {
-    server.process = makeProcess({ endDate: new Date(NOW + 5_000).toISOString() })
-    server.jobs = 'partial'
-    renderPage()
-    await identify()
-    await answerBoth()
-    fireEvent.click(screen.getByTestId('voter-cast'))
-    await act(() => vi.advanceTimersByTimeAsync(6_000))
-    await onScreen('closed')
-    const alert = within(current()).getByRole('alert')
-    expect(alert).toHaveTextContent('voter.closed.partly_cast')
-    expect(alert).not.toHaveTextContent('voter.closed.not_cast')
-    expect(within(current()).getByText('voter.receipt.card_title')).toBeInTheDocument()
-  })
-
-  // Gate-2 N2 (b): the relay's answer is lost and the chain cannot be read for the SDK's two minutes, then the vote
-  // closes. The vote may have landed: the screen says so, and "Comprova el teu vot" reads the chain again.
-  it('a cast whose landing could not be checked as the vote closes says it may be recorded, then checks', async () => {
-    server.process = makeProcess({ endDate: new Date(NOW + 300_000).toISOString() })
-    server.dropAfterRelay = true
-    renderPage()
-    await identify()
-    await answerBoth()
-    fireEvent.click(screen.getByTestId('voter-cast'))
-    await onScreen('sending')
-    // The SDK gives up on learning the outcome after about three minutes (since the api-client 2.8 and react 4.1 bump).
-    // The clock moves in 5 s steps, as it does for a real tab: one 185 s jump fires the process polls and the SDK's
-    // checks out of order and ends on its generic failure instead.
-    for (let elapsed = 0; elapsed < 185_000; elapsed += 5_000) await act(() => vi.advanceTimersByTimeAsync(5_000))
-    await onScreen('review')
-    expect(within(current()).getByRole('alert')).toHaveTextContent('errors.vote_unconfirmed')
-    await act(() => vi.advanceTimersByTimeAsync(120_000))
-    await onScreen('closed')
-    expect(within(current()).getByRole('alert')).toHaveTextContent('voter.closed.unconfirmed')
-    // It had landed.
-    server.offline = false
-    server.voted = true
-    fireEvent.click(within(current()).getByRole('button', { name: 'voter.results.check_vote' }))
-    await onScreen('alreadyVoted')
-  })
-
-  it('a secret open vote: the receipt offers the results, and they open as "hidden" with the date', async () => {
-    server.process = makeProcess({ secret: true })
-    server.jobs = 'hold'
-    renderPage()
-    await identify()
-    await answerBoth()
-    fireEvent.click(screen.getByTestId('voter-cast'))
-    await onScreen('sending')
-    await waitFor(() => expect(releaseJob).toBeDefined())
-    act(() => releaseJob?.())
-    await onScreen('receipt')
-    expect(within(current()).queryByText(/voter\.receipt\.results_later/)).toBeNull()
-    fireEvent.click(within(current()).getByRole('button', { name: 'voter.results.show' }))
-    await onScreen('results')
-    expect(within(current()).getByText('voter.results.hidden_help')).toBeInTheDocument()
-    expect(within(current()).queryAllByRole('progressbar')).toHaveLength(0)
-  })
-
-  it('offline then online while sending: the screen stays, then settles on the receipt', async () => {
-    server.dropAfterRelay = true
-    renderPage()
-    await identify()
-    await answerBoth()
-    fireEvent.click(screen.getByTestId('voter-cast'))
-    await onScreen('sending')
-    // The SDK keeps checking the chain every 2.5 s while the outcome is unknown.
-    await act(() => vi.advanceTimersByTimeAsync(10_000))
-    expect(current()).toHaveAttribute('data-screen', 'sending')
-    server.offline = false
-    server.voted = true
-    await act(() => vi.advanceTimersByTimeAsync(5_000))
-    await onScreen('receipt')
-  })
-
-  // The guard of audit F1 (preflight F1): the SDK form resets every field when the process read changes identity.
-  // The waits let react-query deliver the new read and the reset (and the flow's restore after it) run before the
-  // check, so the selection on screen is asserted after the reset, not before it.
-  it('a poll that changes the results keeps the answers on screen and in review (audit F1)', async () => {
-    renderPage()
-    await identify()
-    fireEvent.click(within(current()).getByRole('button', { name: 'voter.welcome.start' }))
-    await onScreen('question')
     choose(0, 1)
     pushServer(makeProcess({ voteCount: 7 }))
     await act(() => vi.advanceTimersByTimeAsync(2000))
     expect(within(current()).getByDisplayValue('1')).toBeChecked()
-    fireEvent.click(screen.getByTestId('voter-continue'))
-    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Question 2'))
-    choose(1, 0)
-    pushServer(makeProcess({ voteCount: 8 }))
-    await act(() => vi.advanceTimersByTimeAsync(2000))
-    expect(within(current()).getByDisplayValue('0')).toBeChecked()
-    fireEvent.click(screen.getByTestId('voter-continue'))
-    await onScreen('review')
-    expect(within(current()).getByText('No 1')).toBeInTheDocument()
-    expect(within(current()).getByText('Yes 2')).toBeInTheDocument()
-  })
-
-  it('reaching review through history with question 2 unanswered lands on question 2 (audit F4)', async () => {
-    renderPage()
-    await identify()
-    fireEvent.click(within(current()).getByRole('button', { name: 'voter.welcome.start' }))
-    await onScreen('question')
-    choose(0, 1)
-    fireEvent.click(screen.getByTestId('voter-continue'))
-    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Question 2'))
-    act(() => {
-      window.dispatchEvent(new PopStateEvent('popstate', { state: { voterStep: { name: 'review' } } }))
-    })
-    await onScreen('question')
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Question 2')
-    // The new screen's heading takes the focus.
-    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus())
-    // The answers stay out of session replays: the column and the agenda (preflight F17).
-    expect(current()).toHaveClass('ph-no-capture')
-    expect(document.querySelector('[data-scope="voter-shell"][data-part="rail"] .ph-no-capture')).not.toBeNull()
   })
 
   it('server-renders the identify screen in the brand of the vote, with the button off until hydration', () => {
@@ -642,12 +384,12 @@ describe('voter page certificate sign-in', () => {
       </AllProviders>
     )
 
-  it('redeems the gateway code at step 0 of an auth-only census, then reaches the welcome screen', async () => {
+  it('redeems the gateway code at step 0 of an auth-only census, then reaches the first question', async () => {
     server.process = certProcess()
     landOnCertReturn(`certCode=${CERT_CODE}&state=${CERT_STATE}`)
     renderCertPage()
 
-    await onScreen('welcome')
+    await onScreen('question')
     expect(await bodiesTo('/processes/p1/auth/0')).toEqual([
       expect.objectContaining({ certCode: CERT_CODE, codeVerifier: CERT_VERIFIER }),
     ])
@@ -676,7 +418,7 @@ describe('voter page certificate sign-in', () => {
     const user = userEvent.setup({ advanceTimers: (ms) => vi.advanceTimersByTimeAsync(ms) })
     await user.click(current().querySelector<HTMLInputElement>('input[data-part="input"]')!)
     await user.keyboard('123456')
-    await onScreen('welcome')
+    await onScreen('question')
     expect(await bodiesTo('/processes/p1/auth/1')).toHaveLength(1)
     escape.mockRestore()
   })
@@ -787,9 +529,6 @@ describe('voter page shell', () => {
     expect(screen.getByRole('main')).toContainElement(notice)
     expect(within(notice).getByRole('link', { name: 'vocdoni.io' })).toHaveAttribute('target', '_blank')
     await identify()
-    expect(screen.getByTestId('layout-legal-notice')).toBeInTheDocument()
-    fireEvent.click(within(current()).getByRole('button', { name: 'voter.welcome.start' }))
-    await onScreen('question')
     expect(screen.queryByTestId('layout-legal-notice')).toBeNull()
   })
 })
@@ -797,27 +536,19 @@ describe('voter page shell', () => {
 describe('voter legal notice placement', () => {
   it.each<[VoterScreenKind, boolean]>([
     ['identify', true],
-    ['welcome', true],
     ['alreadyVoted', true],
     ['upcoming', true],
     ['closed', true],
-    ['paused', true],
     ['canceled', true],
     ['notEligible', true],
     ['unavailable', true],
-    ['roomNotStarted', true],
-    ['roomOpen', true],
-    ['roomSkipped', true],
-    ['roomMissed', true],
-    ['roomClosedVoted', true],
-    ['roomNone', true],
-    ['roomQuestion', false],
-    ['roomVoted', false],
     ['results', true],
     ['question', false],
-    ['review', false],
+    ['summary', false],
+    ['roomSet', false],
+    ['roomAll', false],
     ['sending', false],
-    ['receipt', false],
+    ['voted', false],
     ['code', false],
     ['checking', false],
   ])('%s: %s', (kind, shown) => {
@@ -922,17 +653,5 @@ describe('voter results follow the vote with no reload (SP5)', () => {
     await waitFor(() => expect(heading()).toHaveTextContent('voter.results.final_title'))
     expect(screen.getAllByRole('progressbar')).toHaveLength(4)
     expect(document.querySelector('[data-leading]')).not.toBeNull()
-  })
-
-  it('the receipt offers the results and "Enrere" comes back to it', async () => {
-    renderPage()
-    await identify()
-    await answerBoth()
-    fireEvent.click(screen.getByTestId('voter-cast'))
-    await onScreen('receipt')
-    fireEvent.click(within(current()).getByRole('button', { name: 'voter.results.show' }))
-    await onScreen('results')
-    fireEvent.click(within(current()).getByRole('button', { name: 'voter.back' }))
-    await onScreen('receipt')
   })
 })

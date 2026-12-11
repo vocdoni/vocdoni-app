@@ -1358,10 +1358,6 @@
       "scroll_to_load": "Scroll to load more..."
     },
     "new_option": "Add a new option",
-    "one_by_one": {
-      "hint": "When you open several questions together, voters answer them one per screen. Turn it off to show them all on one screen.",
-      "label": "Question by question"
-    },
     "option": {
       "description_placeholder": "Description (optional)",
       "placeholder": "Option {{number}}",
@@ -1385,14 +1381,57 @@
     },
     "settings": "Settings",
     "start_datetime": "Start date and time",
-    "start_paused": {
-      "hint": "The questions start paused. You open them one by one, in groups or all at once, from the vote's page.",
-      "label": "Open the questions yourself",
-      "locked": "This draft already starts paused. You can't change it here."
+    "voter_layout": {
+      "description": "Choose when each question opens and how voters go through them.",
+      "edit": "Change",
+      "layout": {
+        "label": "How are the questions shown?",
+        "one_by_one": "One per screen",
+        "one_by_one_help": "Voters see one question at a time and vote on each one on its own. Best for many or long questions.",
+        "together": "All on one screen",
+        "together_help": "Voters see every question together and vote on all of them at once. Best for a few short questions."
+      },
+      "locked": "This draft already has these settings. You can't change them here.",
+      "opening": {
+        "label": "Who opens the questions?",
+        "paused": "I open them",
+        "paused_help": "Questions start paused. You open and close them from the vote's page, one by one or in groups. Best for a live meeting.",
+        "start": "Automatically",
+        "start_help": "Every question opens at the start and closes when the vote ends. Best for votes that run over several days."
+      },
+      "preview": {
+        "by_question_all": "Voters can browse every question, one per screen, and vote on each one while it is open. Paused and closed questions show their status.",
+        "by_question_together_all": "Voters see every question on one screen and vote on the open ones. Paused and closed questions show their status.",
+        "closed": "Closed",
+        "example": "An example with sample questions",
+        "hide": "Hide preview",
+        "one_by_one": "Voters see one question per screen and vote on each one on its own, or abstain on it. A summary at the end shows each question with their vote and its receipt.",
+        "open": "Open now",
+        "question": "Question {{number}}",
+        "show": "Show preview",
+        "step": "Question {{current}} of {{total}}",
+        "title": "What voters see",
+        "together_all": "Voters see every question on one screen and vote on all of them at once. If you close a question early, it stays visible to voters, without voting on it.",
+        "voted": "Voted",
+        "waiting": "Not opened yet"
+      },
+      "save": "Save",
+      "summary": {
+        "layout": {
+          "label": "Questions shown"
+        },
+        "opening": {
+          "label": "Questions open",
+          "paused": "When I open them",
+          "start": "When the vote starts"
+        }
+      },
+      "title": "How voters see the questions",
+      "usual": "This is the usual setup. You can change it until you publish."
     },
     "voter_results": {
-      "help_all": "Voters can see the results on the voting page. Results hidden until the end appear when the vote ends.",
-      "help_by_question": "Voters see each question's result when it closes, and every result when the vote ends.",
+      "help_all": "Voters see each question's result once they have voted on it or it closes, and every result when the vote ends. Results hidden until the end appear when the vote ends.",
+      "help_by_question": "Voters see each question's result once they have voted on it or it closes, and every result when the vote ends.",
       "help_by_question_hidden": "With the results hidden, voters see them all when the vote ends.",
       "label": "Show the results to voters"
     },
@@ -1898,27 +1937,16 @@
       "card_title": "Think it's a mistake?",
       "title": "You're not entitled to take part in this vote"
     },
-    "not_you": "Not you? <exit>Sign out</exit>",
     "paused": {
-      "body": "The organization has paused the vote for now. You can't vote right now.",
-      "card_body": "This page updates by itself when it resumes. The vote closes on {{date}} at {{time}}.",
-      "card_title": "Come back in a while",
       "notice_body": "Don't close the page: you can continue when it resumes.",
       "notice_end": "The vote closes on {{date}} at {{time}}.",
       "notice_title": "The vote has been paused for now."
     },
     "progress": {
       "question": "Question {{current}} of {{total}}",
-      "review": "Review",
-      "room_lost": "Question {{current}} of {{total}}, error: your vote was not recorded",
-      "room_lost_set": "Questions {{numbers}} of {{total}}, error: some of your votes were not recorded",
       "room_none_one": "No question open. {{count}} of {{total}} closed",
       "room_none_other": "No question open. {{count}} of {{total}} closed",
-      "room_not_started": "No question has opened yet",
-      "room_open": "Question {{current}} of {{total}}, open now",
-      "room_skipped": "Question {{current}} of {{total}}, open. You haven't voted on it.",
-      "room_voted": "Question {{current}} of {{total}}, you have voted",
-      "room_voted_set": "Questions {{numbers}} of {{total}}, you have voted"
+      "room_open": "Question {{current}} of {{total}}, open now"
     },
     "question": {
       "approval_over": "Choose at most {{max}}. Deselect the extra ones to continue.",
@@ -1938,12 +1966,8 @@
       "help_single": "Choose one answer.",
       "missing_one": "{{count}} left.",
       "missing_other": "{{count}} left.",
-      "rank_all": "Rank them all",
       "rank_position": "In place {{position}} of {{total}}. Tap to remove it.",
       "rank_unranked": "Not ranked yet. Tap to put it in place {{position}}."
-    },
-    "rail": {
-      "review": "Review and cast your vote"
     },
     "receipt": {
       "anonymous_warning": "<strong>Anonymous vote:</strong> save this receipt now, the platform will not be able to show it again.",
@@ -2001,25 +2025,15 @@
     },
     "review": {
       "cast": "Cast your vote",
-      "change": "Change",
-      "change_label": "Change your answer to {{question}}",
-      "kicker": "Last step",
       "note": "Once cast, it can't be changed.",
-      "retry": "Try again",
-      "title": "This is what you'll vote",
-      "weight_label": "Your vote's weight",
-      "weight_value": "Your vote counts {{weight}}"
+      "retry": "Try again"
     },
     "room": {
-      "closed_label": "Question {{number}}, closed",
-      "closed_title": "Question {{number}} has closed",
-      "closed_voted_help": "You voted.",
       "fold_closed": "Questions {{from}} to {{to}}",
       "fold_closed_note": "Closed.",
       "fold_more_one": "{{count}} more question",
       "fold_more_other": "{{count}} more questions",
       "fold_more_note": "From {{from}} to {{to}}.",
-      "kicker": "Questions open one at a time.",
       "kicker_set": "Questions open together.",
       "late_help": "Your vote arrived after the question had closed and was not counted.",
       "late_title": "Your vote arrived too late",
@@ -2027,34 +2041,20 @@
       "lost_help": "Your vote was authorized, but it did not reach the record and this device cannot send it again. Contact the organization.",
       "lost_help_several": "Your votes were authorized, but they did not reach the record and this device cannot send them again. Contact the organization.",
       "lost_title": "There was an error sending your vote",
-      "lost_title_set_one": "Your vote on question {{numbers}} was not recorded",
-      "lost_title_set_other": "Your votes on questions {{numbers}} were not recorded",
       "lost_title_several": "There was an error sending your votes",
-      "missed_help": "You didn't vote on it.",
-      "missed_title": "Question {{number}} has closed",
-      "next": "Next",
       "none_body": "When one opens, it will appear here by itself. You don't need to reload the page.",
       "none_title": "No question is open right now",
-      "not_started_body": "When the organization opens the first question, it will show here by itself. There is no need to reload the page.",
       "not_started_line": "Not started yet",
-      "not_started_title": "The vote has not started yet",
       "note_weighted": "Your vote counts {{weight}}. Once cast, it can't be changed.",
       "open_label": "Question {{number}}, open now",
-      "open_label_set": "Questions open now",
+      "open_now": "Questions open now: {{numbers}}",
       "open_title": "A question is open",
       "open_title_set": "Questions are open",
-      "paused_label": "Question {{number}}, paused",
       "paused_title_set": "These questions are paused",
-      "preparing": "The next question is being prepared. It will show here by itself when it opens.",
-      "questions": "The questions",
+      "read_prev": "Previous question",
+      "result_provisional": "Provisional result",
       "result_title": "Result",
       "show_them": "Show them",
-      "skip": "Do not vote on this question",
-      "skip_set": "Do not vote on these questions",
-      "skipped_help": "Nothing was sent. While it stays open, you can still vote on it.",
-      "skipped_help_set": "Nothing was sent. While they stay open, you can still vote on them.",
-      "skipped_title": "You haven't voted on question {{number}}",
-      "skipped_title_set": "You haven't voted on these questions",
       "state": {
         "canceled": "Canceled",
         "closed": "Closed",
@@ -2068,20 +2068,15 @@
         "open_skipped": "Open. You haven't voted on it.",
         "open_voted": "You voted. Waiting for it to close.",
         "paused": "Paused",
+        "voted": "Voted",
         "waiting": "Not opened yet"
       },
       "unconfirmed_help": "There was a connection error while sending it. It may have been recorded.",
       "unconfirmed_title": "We could not confirm your vote",
-      "vote_now": "Vote now",
       "vote_question": "Vote on question {{number}}",
-      "vote_question_set": "Vote on these questions",
       "voted_elsewhere": "You had already voted on this question from another device.",
-      "voted_elsewhere_set": "You had already voted on these questions from another device.",
-      "voted_elsewhere_some_one": "You had already voted on question {{numbers}} from another device.",
-      "voted_elsewhere_some_other": "You had already voted on questions {{numbers}} from another device.",
-      "voted_title": "Vote cast on question {{number}}",
-      "voted_title_set": "Votes cast on these questions",
-      "will_vote": "You will vote: <answer>{{answer}}</answer>"
+      "will_vote": "You will vote: <answer>{{answer}}</answer>",
+      "you_voted": "You voted: <answer>{{answer}}</answer>"
     },
     "sending": {
       "authorizing": "Authorizing the vote",
@@ -2125,9 +2120,25 @@
       "body": "You can't vote again.",
       "title": "You have already voted"
     },
+    "walk": {
+      "abstain": "Abstain on this question",
+      "abstain_note": "Abstaining sends nothing. You can vote on this question while it stays open.",
+      "next": "Next",
+      "not_votable": "Question {{number}} can't be voted on now.",
+      "opened": "Question {{number}} is open",
+      "opened_many_one": "{{count}} question is open",
+      "opened_many_other": "{{count}} questions are open",
+      "question_number": "Question {{number}}",
+      "summary": "Summary",
+      "summary_note_one": "Your receipt below lets you check your vote was counted, without revealing what you voted.",
+      "summary_note_other": "Your receipts below let you check your votes were counted, without revealing what you voted.",
+      "to_summary": "Go to summary",
+      "view_question": "View question",
+      "view_question_label": "View question {{number}}",
+      "vote": "Vote"
+    },
     "welcome": {
-      "lead": "These are the questions of this vote.",
-      "start": "Start voting"
+      "lead": "These are the questions of this vote."
     }
   },
   "voter_anonymity": "Voter anonymity",
@@ -2263,7 +2274,8 @@
         "title": "The ballot can no longer be changed"
       },
       "mode": {
-        "all": "All at once, on a single ballot",
+        "all": "All at once, one question per screen",
+        "all_together": "All at once, on one screen",
         "by_question": "Question by question, as they open",
         "by_question_together": "As they open, together on one screen"
       },

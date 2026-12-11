@@ -7,6 +7,7 @@ import { QueryKeys } from '~queries/keys'
 import { useActions } from '~components/Actions/ActionsContext'
 import { useProcessEarlyEndDate } from '~queries/process-end-date'
 import { isQuestionByQuestion } from '~src/types/voting-process'
+import { castsEachQuestionAlone } from '~utils/voter-layout'
 import {
   closedAt,
   closedBeforeSchedule,
@@ -23,10 +24,12 @@ export type SummaryModel = {
   /** The page's state (`useActions().state`), whole-vote pause included. */
   state: VoteState
   /**
-   * People who voted: the highest per-question count (hence "at least" question by question), from the served results
-   * or, while they are missing, from the counts the process read carries.
+   * People who voted: the highest per-question count, from the served results or, while they are missing, from the
+   * counts the process read carries.
    */
   count: number
+  /** Voters cast each question alone (`castsEachQuestionAlone`), so `count` is a floor: "at least". */
+  countIsFloor: boolean
   /** No count to show: the results request failed and the process read carries none. */
   countUnknown: boolean
   /** The census size; without it there is no share to show. */
@@ -65,6 +68,7 @@ export const useSummaryModel = (): SummaryModel | null => {
       byQuestion,
       state,
       count,
+      countIsFloor: castsEachQuestionAlone(election),
       countUnknown: !results && resultsFailed && !carried.length,
       total,
       percent: percentOf(count, total),

@@ -647,8 +647,8 @@ const VOTER_QUESTIONS = [
     },
   ],
 ]
-// The voter flow's demo media: a description on the main vote and a header image on the secret one, so identify and
-// welcome show both in the captures. The image is inline, like the brand logo, so no request leaves.
+// The voter flow's demo media: a description on the main vote and a header image on the secret one, so identify shows
+// both in the captures. The image is inline, like the brand logo, so no request leaves.
 const VOTER_DESCRIPTION =
   'The yearly general assembly of a made-up residents association. Everything on this page is fictional: the ' +
   'accounts, the candidates and the investments.'
@@ -671,6 +671,8 @@ const VOTER_TALLIES = [
     ['111', '71', '39'],
   ],
 ]
+// A vote that predates the layout choice reads together, so the walk fixtures store one per screen.
+const ONE_BY_ONE = { voterLayout: 'oneByOne' }
 const voterVote = (
   id,
   {
@@ -700,9 +702,10 @@ const voterVote = (
       }),
       id: boardQuestionId(id, i + 1),
       description: ml(''),
-      // A secret question with no published keys: the SDK refuses the cast before signing (the failed review).
+      // A secret question with no published keys: the SDK refuses the cast before signing (the failed cast).
       secretUntilTheEnd: secret,
       ...shape,
+      metadata: { ...shape?.metadata, ...ONE_BY_ONE },
     })),
   })
 // The results' ended votes closed on this day (before the browser's clock), so the page reads them as over.
@@ -743,8 +746,13 @@ export const V_QBQ_ANON_SIGNED = '650000000000000000001018'
 // (3e) or did not (3d).
 export const V_QBQ_RESULTS = '65000000000000000000101a'
 export const V_QBQ_RESULTS_MISSED = '65000000000000000000101b'
-// Together (`metadata.voterLayout`): the open set of two questions shows on one screen, cast at once (`roomSet`).
+// Together (`metadata.voterLayout`): every question on one screen (`roomAll`), the two open ones to vote.
 export const V_QBQ_TOGETHER = '65000000000000000000101c'
+// Together, one question voted: the voted one tagged, the open one to vote, the rest muted.
+export const V_QBQ_ALL = '65000000000000000000101d'
+// Nothing left to cast while the vote runs (spec D2): the voted view, one per screen and together.
+export const V_QBQ_DONE = '65000000000000000000101e'
+export const V_QBQ_DONE_TOGETHER = '65000000000000000000101f'
 
 // Twenty questions for board 1b: the four of the board's open part (13 to 16) in place.
 const QBQ_TWENTY = Array.from({ length: 20 }, (_x, i) => {
@@ -787,6 +795,9 @@ const QBQ_VOTED = {
   [V_QBQ_ENDED]: [1, 2],
   [V_QBQ_RESULTS]: [1, 2, 3],
   [V_QBQ_RESULTS_MISSED]: [1, 2],
+  [V_QBQ_ALL]: [1],
+  [V_QBQ_DONE]: [1, 2, 3],
+  [V_QBQ_DONE_TOGETHER]: [1, 2, 3],
 }
 const SHOWS_RESULT = { metadata: { voterResults: 'perQuestion' } }
 // The creator's layout choice, on every question (`voterLayoutChoice` reads the first one that carries it).
@@ -822,6 +833,18 @@ PROCESSES.push(
     ['ONGOING', TOGETHER],
     ['PAUSED', TOGETHER],
   ]),
+  voterQbq(V_QBQ_ALL, [
+    [CLOSED_1[0], { ...CLOSED_1[1], ...TOGETHER }],
+    [CLOSED_2[0], { ...CLOSED_2[1], ...TOGETHER }],
+    ['ONGOING', TOGETHER],
+    ['PAUSED', TOGETHER],
+  ]),
+  voterQbq(V_QBQ_DONE, [CLOSED_1, CLOSED_2, 'ONGOING']),
+  voterQbq(V_QBQ_DONE_TOGETHER, [
+    [CLOSED_1[0], { ...CLOSED_1[1], ...TOGETHER }],
+    [CLOSED_2[0], { ...CLOSED_2[1], ...TOGETHER }],
+    ['ONGOING', TOGETHER],
+  ]),
   // Question 3 just closed with a public tally and the result switch on every question.
   ...[V_QBQ_RESULTS, V_QBQ_RESULTS_MISSED].map((id) =>
     voterQbq(id, [
@@ -838,12 +861,16 @@ export const VOTER_QBQ_MISSED = voterQbq(V_QBQ_LIVE, [CLOSED_1, CLOSED_2, ['RESU
 export const VOTER_QBQ_PAUSED = voterQbq(V_QBQ_LIVE, [CLOSED_1, CLOSED_2, ['PAUSED', { voted: true }], 'PAUSED'])
 /** V_RESULTS_SECRET extended by the organiser: open and secret again (the hidden results capture). */
 export const VOTER_RESULTS_SECRET_REOPENED = voterVote(V_RESULTS_SECRET, { secret: true })
+/** The job of a cast along the walk: one question, so a batch of one (see POST /votes). */
+const WALK_RELAY_JOB = 'job-relay-1'
 /** A relay that never settles (the sending capture). */
-export const RELAY_PENDING = {
-  jobId: `job-relay-${VOTER_QUESTIONS.length}`,
+export const RELAY_PENDING = { jobId: WALK_RELAY_JOB, type: 'relay_votes', status: 'pending', result: { votes: [] } }
+/** A relay that refuses its vote: the signed transaction stays stored, so the question reads locked. */
+export const RELAY_REFUSED = {
+  jobId: WALK_RELAY_JOB,
   type: 'relay_votes',
-  status: 'pending',
-  result: { votes: [] },
+  status: 'completed',
+  result: { votes: [{ status: 'failed', error: 'relay refused' }] },
 }
 /** A handler's answer that leaves the request open (the checking capture). */
 export const HANG = Symbol('hang')

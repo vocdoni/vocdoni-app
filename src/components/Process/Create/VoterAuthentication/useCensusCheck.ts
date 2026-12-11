@@ -1,6 +1,6 @@
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiErrorCode, isApiError, VocdoniApiError } from '@vocdoni/api-client'
-import type { CensusSpec } from '@vocdoni/api-types'
+import type { CensusSpec, CensusValidationErrorData } from '@vocdoni/api-types'
 import { useOrganization } from '@vocdoni/react-components'
 import { useEffect, useRef, useState } from 'react'
 import { useApiClient } from '~src/providers/ApiClientProvider'
@@ -50,11 +50,13 @@ export type CensusCheckOutcome = {
 const DEBOUNCE_MS = 450
 const STALE_MS = 60_000
 
+// The same code also carries a CSP sign refusal, whose data holds no member lists.
+const isCensusData = (data: unknown): data is CensusValidationErrorData =>
+  !!data && typeof data === 'object' && ('duplicates' in data || 'missingData' in data)
+
 const readIssues = (error: unknown): CensusCheckIssues | null => {
-  if (!isApiError(error, ApiErrorCode.InvalidData) || !error.data) return null
-  // 40037 also carries a blind round's sign refusal, which is no census issue.
-  const data = error.data
-  if (!('duplicates' in data)) return null
+  if (!isApiError(error, ApiErrorCode.InvalidData) || !isCensusData(error.data)) return null
+  const { data } = error
 
   const issues = {
     memberIds: data.memberIds ?? [],

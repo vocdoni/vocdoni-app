@@ -70,11 +70,10 @@ export type Process = {
   draft?: boolean
   /** The questions start paused and the organizer opens them from the vote's page (`initialStatus: 'PAUSED'`). */
   startPaused: boolean
-  /**
-   * Only with startPaused: voters step through questions opened together one per screen (metadata.voterLayout);
-   * off shows them on one screen.
-   */
+  /** Voters answer one question per screen (`metadata.voterLayout`); off shows them all on one screen. */
   oneByOne: boolean
+  /** The restored draft stores a layout, either one: a save with QUESTION_BY_QUESTION off keeps it. */
+  draftLayout?: boolean
   /** Voters see the results on the voting page, whether or not the questions start paused (`metadata.voterResults`). */
   showVoterResults: boolean
 }

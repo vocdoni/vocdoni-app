@@ -104,10 +104,10 @@
     "wrong_data_description": "I dati specificati non sono corretti",
     "wrong_data_title": "Dati errati",
     "invalid_ballot": "Il tuo voto è stato rifiutato perché non rispetta le regole della domanda, quindi non è stato espresso. Contatta l'organizzazione.",
-    "vote_already_voted_question": "Hai già votato questa domanda.",
-    "vote_already_voted_questions": "Hai già votato queste domande.",
-    "vote_refused_unavailable": "Il voto anonimo non è disponibile al momento. Riprova più tardi.",
-    "vote_refused_unknown_election": "La tua scheda include una domanda che non fa parte di questa votazione. Ricarica la pagina e riprova."
+    "vote_already_voted_question": "Hai già votato su questa domanda.",
+    "vote_already_voted_questions": "Hai già votato su queste domande.",
+    "vote_refused_unavailable": "Il voto anonimo è temporaneamente non disponibile. Riprova più tardi.",
+    "vote_refused_unknown_election": "La tua scheda contiene una domanda che non fa parte di questa votazione. Ricarica la pagina e riprova."
   },
   "pagination": {
     "next": "Successiva",

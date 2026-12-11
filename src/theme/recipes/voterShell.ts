@@ -3,6 +3,8 @@ import { defineSlotRecipe, type SystemStyleObject } from '@chakra-ui/react'
 // Where the shell keeps clear of the phone's action bar (ui/ActionBar, recipe `questionDock` variant `ballot`) and
 // hands it the credit.
 const WITH_BAR = '&:has([data-scope="action-bar"][data-part="root"])'
+// The bar of three buttons is taller: its own clearance, which wins over the one above by its extra attribute.
+const WITH_STACKED_BAR = '&:has([data-scope="action-bar"][data-part="root"][data-layout="stacked"])'
 
 // The vote's status line in the strip, the rail head and the column: a long date wraps instead of running past the
 // column (conformance pass 2, R-2), the dot on the first line. Chakra's Status carries classes, not data-part.
@@ -28,6 +30,7 @@ export const VoterShell = defineSlotRecipe({
     'body',
     'rail',
     'railHead',
+    'columnHead',
     'main',
     'foot',
     'credit',
@@ -46,6 +49,9 @@ export const VoterShell = defineSlotRecipe({
       // With an action bar: below `md` the column keeps clear of the fixed bar and the credit moves into the bar.
       [`${WITH_BAR} [data-scope="voter-shell"][data-part="main"]`]: {
         pb: { base: '[calc({spacing.ballot.dock} + env(safe-area-inset-bottom))]', md: '10' },
+      },
+      [`${WITH_STACKED_BAR} [data-scope="voter-shell"][data-part="main"]`]: {
+        pb: { base: '[calc({spacing.ballot.dock.stacked} + env(safe-area-inset-bottom))]', md: '10' },
       },
       [`${WITH_BAR} [data-scope="voter-shell"][data-part="foot"]`]: {
         display: { base: 'none', md: 'flex' },
@@ -141,6 +147,17 @@ export const VoterShell = defineSlotRecipe({
       flexDirection: 'column',
       gap: '1',
       pb: '5',
+      borderBottomWidth: 'hairline',
+      borderColor: 'border',
+    },
+    // From `lg`, a screen with the vote's head and no rail: the head over the column, ruled off as the rail's.
+    columnHead: {
+      ...WRAPPING_STATUS,
+      display: { base: 'none', lg: 'flex' },
+      flexDirection: 'column',
+      gap: '1',
+      pb: '5',
+      mb: '8',
       borderBottomWidth: 'hairline',
       borderColor: 'border',
     },

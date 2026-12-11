@@ -13,30 +13,32 @@ const questions = (count: number) =>
   }))
 
 describe('RoomRail', () => {
-  it('gives each question its state and note', () => {
+  it('gives each question its state and note, and ends the walk with the summary', () => {
     renderWithFlow(
       <RoomRail />,
       testFlow({
-        screen: { kind: 'roomQuestion', index: 2, paused: false },
+        screen: { kind: 'question', index: 2, votable: true },
+        walk: [0, 1, 2, 3],
         election: testElection({ initialStatus: 'PAUSED', questions: questions(4) }),
         facts: testFacts({ room: testRoom([['closed', 'recorded'], 'closed', 'open', 'toOpen']) }),
       })
     )
     const rows = within(screen.getByRole('list')).getAllByRole('listitem')
-    expect(rows.map((row) => row.textContent)).toEqual([
+    expect(rows.slice(0, 4).map((row) => row.textContent)).toEqual([
       'Question 1voter.room.state.closed',
       '2Question 2voter.room.state.closed_missed',
       '3Question 3voter.room.state.open',
       '4Question 4voter.room.state.waiting',
     ])
-    expect(rows[1].firstElementChild).toHaveAttribute('data-state', 'skipped')
+    expect(rows[4]).toHaveTextContent('voter.walk.summary')
   })
 
-  it('draws no tick for a vote the chain does not hold, open or closed (gate-3 F2, F3)', () => {
+  it('draws no tick for a vote the chain does not hold, open or closed', () => {
     renderWithFlow(
       <RoomRail />,
       testFlow({
-        screen: { kind: 'roomVoted', index: 2, record: 'lost' },
+        screen: { kind: 'question', index: 2, votable: false },
+        walk: [0, 1, 2],
         election: testElection({ initialStatus: 'PAUSED', questions: questions(3) }),
         facts: testFacts({
           room: testRoom([
@@ -48,15 +50,49 @@ describe('RoomRail', () => {
       })
     )
     const rows = within(screen.getByRole('list')).getAllByRole('listitem')
-    expect(rows.map((row) => row.textContent)).toEqual([
+    expect(rows.slice(0, 3).map((row) => row.textContent)).toEqual([
       '1Question 1voter.room.state.closed_lost',
       '2Question 2voter.room.state.closed_unknown',
       '3Question 3voter.room.state.open_lost',
     ])
-    expect(rows.map((row) => row.firstElementChild?.getAttribute('data-state'))).toEqual(['skipped', 'skipped', 'now'])
   })
 
-  it('folds a long agenda and unfolds each group (board 1b)', () => {
+  it('links every other question of the walk and the summary, and marks the question on screen as current', () => {
+    const flow = testFlow({
+      screen: { kind: 'question', index: 0, votable: false },
+      walk: [0, 1, 2],
+      election: testElection({ initialStatus: 'PAUSED', questions: questions(3) }),
+      facts: testFacts({ room: testRoom([['closed', 'recorded'], 'open', 'toOpen']) }),
+    })
+    renderWithFlow(<RoomRail />, flow)
+    // The question on screen is no link: a move to it would clear its cast's error and push a duplicate step.
+    expect(screen.queryByRole('button', { name: /Question 1/ })).toBeNull()
+    const current = screen.getByText('Question 1').closest('[aria-current]')
+    expect(current).toHaveAttribute('aria-current', 'step')
+    fireEvent.click(current as Element)
+    expect(flow.goTo).not.toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: /Question 2/ })).not.toHaveAttribute('aria-current')
+    fireEvent.click(screen.getByRole('button', { name: /Question 3/ }))
+    expect(flow.goTo).toHaveBeenCalledWith({ name: 'question', index: 2 })
+    fireEvent.click(screen.getByRole('button', { name: /voter.walk.summary/ }))
+    expect(flow.goTo).toHaveBeenCalledWith({ name: 'summary' })
+  })
+
+  it('a together vote lists its questions as text, not links, with no summary row', () => {
+    renderWithFlow(
+      <RoomRail />,
+      testFlow({
+        screen: { kind: 'roomAll' },
+        walk: [],
+        facts: testFacts({ openSetTogether: true, room: testRoom([['closed', 'recorded'], 'open', 'open']) }),
+        election: testElection({ questions: questions(3) }),
+      })
+    )
+    expect(screen.queryByRole('button')).toBeNull()
+    expect(screen.queryByText('voter.walk.summary')).toBeNull()
+  })
+
+  it('folds a long agenda and unfolds each group', () => {
     const room = testRoom(
       Array.from({ length: 20 }, (_x, index) =>
         index < 12 ? (['closed', 'recorded'] as const) : index === 12 ? 'open' : 'toOpen'
@@ -65,9 +101,10 @@ describe('RoomRail', () => {
     renderWithFlow(
       <RoomRail />,
       testFlow({
-        screen: { kind: 'roomOpen', index: 12 },
+        screen: { kind: 'roomAll' },
+        walk: [],
         election: testElection({ initialStatus: 'PAUSED', questions: questions(20) }),
-        facts: testFacts({ room }),
+        facts: testFacts({ room, openSetTogether: true }),
       })
     )
     expect(within(screen.getByRole('list')).getAllByRole('listitem')).toHaveLength(6)
@@ -82,60 +119,42 @@ describe('RoomRail', () => {
 })
 
 describe('RoomStepProgress', () => {
-  it('says where the room is and fills the line to it', () => {
-    renderWithFlow(
-      <RoomStepProgress />,
-      testFlow({
-        screen: { kind: 'roomNone' },
-        election: testElection({ initialStatus: 'PAUSED', questions: questions(4) }),
-        facts: testFacts({
-          room: testRoom([['closed', 'recorded'], ['closed', 'recorded'], ['closed', 'recorded'], 'toOpen']),
-        }),
-      })
-    )
-    expect(screen.getByText('voter.progress.room_none')).toBeInTheDocument()
+  it('on the walk: the place among the voter questions, and "Summary" to jump there', () => {
+    const flow = testFlow({
+      screen: { kind: 'question', index: 1, votable: true },
+      walk: [0, 1, 2],
+      election: testElection({ initialStatus: 'PAUSED', questions: questions(3) }),
+      facts: testFacts({ room: testRoom([['closed', 'recorded'], 'open', 'toOpen']) }),
+    })
+    renderWithFlow(<RoomStepProgress />, flow)
+    expect(screen.getByText('voter.progress.question')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'voter.walk.summary' }))
+    expect(flow.goTo).toHaveBeenCalledWith({ name: 'summary' })
   })
 
-  it('names the questions of a cast set, voted or lost, and not only the last one', () => {
+  it('"Summary" waits while a cast runs', () => {
     renderWithFlow(
       <RoomStepProgress />,
       testFlow({
-        screen: { kind: 'roomVoted', index: 1, record: 'recorded', set: [1, 2] },
+        screen: { kind: 'question', index: 1, votable: true },
+        casting: true,
         election: testElection({ initialStatus: 'PAUSED', questions: questions(3) }),
-        facts: testFacts({ room: testRoom([['closed', 'recorded'], 'open', 'open']) }),
+        facts: testFacts({ room: testRoom([['closed', 'recorded'], 'open', 'toOpen']) }),
       })
     )
-    expect(screen.getByText('voter.progress.room_voted_set')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'voter.walk.summary' })).toBeDisabled()
   })
 
-  it('names the questions of a cast set whose vote was lost', () => {
+  it('a together vote says where the set is', () => {
     renderWithFlow(
       <RoomStepProgress />,
       testFlow({
-        screen: { kind: 'roomVoted', index: 1, record: 'lost', set: [1, 2] },
-        election: testElection({ initialStatus: 'PAUSED', questions: questions(3) }),
-        facts: testFacts({
-          room: testRoom([
-            ['closed', 'recorded'],
-            ['open', 'lost'],
-            ['open', 'lost'],
-          ]),
-        }),
+        screen: { kind: 'roomSet', set: [1, 2] },
+        walk: [],
+        election: testElection({ questions: questions(3) }),
+        facts: testFacts({ openSetTogether: true, room: testRoom([['closed', 'recorded'], 'open', 'open']) }),
       })
     )
-    expect(screen.getByText('voter.progress.room_lost_set')).toBeInTheDocument()
-  })
-
-  it('never says "ja has votat" for a lost vote (gate-3 F2)', () => {
-    renderWithFlow(
-      <RoomStepProgress />,
-      testFlow({
-        screen: { kind: 'roomVoted', index: 1, record: 'lost' },
-        election: testElection({ initialStatus: 'PAUSED', questions: questions(3) }),
-        facts: testFacts({ room: testRoom([['closed', 'recorded'], ['open', 'lost'], 'toOpen']) }),
-      })
-    )
-    expect(screen.getByText('voter.progress.room_lost')).toBeInTheDocument()
-    expect(screen.queryByText('voter.progress.room_voted')).toBeNull()
+    expect(screen.getByText('voter.progress.room_open')).toBeInTheDocument()
   })
 })

@@ -7,17 +7,15 @@ export type AgendaListItem = {
   /** "1", "2"… */
   number: string
   title: ReactNode
-  /** A quiet line under the title. */
-  note?: ReactNode
 }
 
 export type AgendaListProps = {
-  /** The list's label and accessible name: "Preguntes a votar", "La següent". */
+  /** The list's label and accessible name: "Preguntes a votar". */
   label: string
   items: AgendaListItem[]
 } & Omit<BoxProps, 'css'>
 
-/** The questions of a vote as a ruled list (the welcome screen), or the next one when none is open. */
+/** The questions of a vote as a ruled list, on identify. */
 export const AgendaList = ({ label, items, ...props }: AgendaListProps) => {
   const styles = useSlotRecipe({ recipe: agendaListRecipe })()
   const labelId = useId()
@@ -34,11 +32,6 @@ export const AgendaList = ({ label, items, ...props }: AgendaListProps) => {
             </Box>
             <Box as='span' css={styles.body}>
               <span>{item.title}</span>
-              {item.note && (
-                <Box as='span' css={styles.note}>
-                  {item.note}
-                </Box>
-              )}
             </Box>
           </Box>
         ))}

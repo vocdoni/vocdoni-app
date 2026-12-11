@@ -177,15 +177,6 @@ export const textStyles = defineTextStyles({
   'ballot-status': {
     value: { fontSize: 'ballot.status', lineHeight: 'moderate', fontWeight: 'medium', letterSpacing: 'voter' },
   },
-  // A review row's value: 16px, 17px from `lg`.
-  'ballot-row-value': {
-    value: {
-      fontSize: { base: 'lg', lg: 'ballot.option' },
-      lineHeight: 'moderate',
-      fontWeight: 'medium-plus',
-      letterSpacing: 'voter',
-    },
-  },
   // A phase while the vote is sent (ui/PhaseList); the current one turns semibold in its recipe.
   'ballot-phase': { value: { fontSize: 'ballot.option', lineHeight: 'moderate', letterSpacing: 'voter' } },
   // The open question's title in its card on a question-by-question vote.

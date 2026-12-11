@@ -63,10 +63,12 @@ export const link = defineRecipe({
           textDecoration: 'none',
         },
       },
-      // A title that opens what it names (a list row's): the heading's own ink and weight, the accent on hover.
+      // A title that opens what it names (a list row's): the heading's own ink and weight, the accent on hover. Its
+      // lines start at the start when it is a button, which centres them.
       title: {
         color: '[inherit]',
         fontWeight: '[inherit]',
+        textAlign: 'start',
         _hover: { color: 'accent.fg.hover' },
         _dark: { color: '[inherit]', _hover: { color: 'link.fg.hover' } },
       },

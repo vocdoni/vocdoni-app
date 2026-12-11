@@ -21,10 +21,11 @@ import {
   VoterScreenFrame,
 } from '../parts/ScreenParts'
 import { useShowResultsAction } from '../parts/ShowResultsButton'
+import { VotedQuestions } from '../parts/VotedQuestions'
 import { VoteClosedLine, VoteStatusLine } from '../parts/VoteStatusLine'
 import { VoterActionBar } from '../parts/VoterActionBar'
 import { hasExplorerFor } from '../receipt'
-import { heldByDrop, type VoterScreenKind } from '../voter-flow'
+import type { VoterScreenKind } from '../voter-flow'
 
 type CentredProps = {
   kind: VoterScreenKind
@@ -135,13 +136,13 @@ export const UpcomingScreen = () => {
  * What a cast that failed as the vote closed left on chain, in one true sentence (gate F6, gate-2 N2): nothing, some
  * questions (how many, with their codes), or not known (it may have landed: "Comprova el teu vot" asks again). Once
  * every question is on chain (a vote from another device, or one recovered at the end) nothing is said about it.
- * A cast held open by a dropped answer (`heldByDrop`) shows its codes too, as the review does.
  */
 const useFailedCast = () => {
   const { t } = useTranslation()
-  const { election, state, chain } = useVoterFlow()
-  // A question-by-question voter cast only the questions they tried: one never cast is not an answer that failed.
-  const byQuestion = isQuestionByQuestion(election)
+  const { election, state, chain, facts } = useVoterFlow()
+  // Casting one question at a time (the walk, or a vote that started paused), the voter cast only the questions they
+  // tried: one never cast is not an answer that failed.
+  const byQuestion = isQuestionByQuestion(election) || !facts.openSetTogether
   const records = election.questions.flatMap((question, index) => {
     const record = chain[index] ?? 'missing'
     // Never asked to vote it (its eligibility): not one the cast left missing.
@@ -164,7 +165,7 @@ const useFailedCast = () => {
     failed,
     unknown: failed && unknown > 0,
     sentence,
-    receipt: (state.castError !== null || heldByDrop(state)) && recorded > 0,
+    receipt: state.castError !== null && recorded > 0,
   }
 }
 
@@ -211,32 +212,6 @@ export const ClosedScreen = () => {
         // is asked of the chain again, which only a sign-in reaches (`chain`).
         note={anonymous || !facts.connected || cast.unknown ? <CheckVoteAction chain={cast.unknown} /> : undefined}
       />
-    </Centred>
-  )
-}
-
-/** Board V4VoterWideMore 1: paused before the voter started; the page resumes by itself. */
-export const PausedScreen = () => {
-  const { t } = useTranslation()
-  const { election } = useVoterFlow()
-  const { title, day, time } = useVoteTexts()
-  const end = resolveEndDate(election)
-  return (
-    <Centred
-      kind='paused'
-      headingMt='2.5'
-      kicker={
-        <Status.Root size='ballot' tone='warning'>
-          <Status.Indicator />
-          {t('voter.status.paused')}
-        </Status.Root>
-      }
-      title={title}
-      body={t('voter.paused.body')}
-    >
-      <NoticeCard title={t('voter.paused.card_title')}>
-        {end ? <LocalText>{t('voter.paused.card_body', { date: day(end), time: time(end) })}</LocalText> : null}
-      </NoticeCard>
     </Centred>
   )
 }
@@ -290,10 +265,9 @@ export const NotEligibleScreen = () => {
 }
 
 /**
- * Board V4VoterWideLive 5 (the cast time is omitted: nothing feeds it): the receipt codes the SDK recovered, or why
- * there are none (an anonymous census in another tab, a vote signed but not confirmable from here). A vote the chain
- * does not hold (`unconfirmed`) gets no success mark and no "Ja has votat" (gate F3): the vote's title, the codes of
- * what did land, and the SDK's sentence about what did not.
+ * Once the vote is over: each question with the receipt code the SDK recovered (spec D1), or why there is none. A vote
+ * the chain does not hold (`unconfirmed`) gets no success mark and no "Ja has votat" (gate F3): the vote's title, the
+ * codes of what did land, and the SDK's sentence about what did not.
  */
 export const AlreadyVotedScreen = () => {
   const { t } = useTranslation()
@@ -347,7 +321,7 @@ export const AlreadyVotedScreen = () => {
       body={lost ? undefined : t('voter.voted.body')}
       privateContent
     >
-      {hasCodes ? <ReceiptCard anonymous={anonymous} /> : null}
+      {hasCodes ? <VotedQuestions castOnly /> : null}
       {locked ? (
         <NoticeCard
           title={locked === 'signed' ? localize('vote.disabled.signed') : localize('vote.disabled.unconfirmed')}

@@ -1,13 +1,19 @@
-import { act, render, waitFor } from '@testing-library/react'
-import { AllProviders } from '~src/test-utils'
+import { act, render, screen, waitFor } from '@testing-library/react'
+import { AllProviders, createTestI18n } from '~src/test-utils'
 import { useVoterFlow, type VoterFlow } from './flow-context'
+import { QuestionReadOnly } from './parts/QuestionReadOnly'
+import { ClosedScreen } from './screens/StateScreens'
 import { VoterFlowProvider, VoterServerNow } from './VoterFlowProvider'
 
 // A question-by-question vote: question 1 closed and voted, 2 open, 3 to open. The stubbed SDK state is fixed, so
 // these tests read the facts and what `castQuestion` hands to `vote()`; the transitions run on the real SDK
 // (VoterPage.room.test.tsx).
 const sdk = vi.hoisted(() => ({
-  vote: vi.fn(async (_values: Record<string, unknown>): Promise<string | false> => 'vote-2'),
+  vote: vi.fn(
+    async (_values: Record<string, unknown>, _options?: { only?: string[] }): Promise<string | false> => 'vote-2'
+  ),
+  // Vote ids the SDK publishes besides question 1's (`useElection().voteIds`).
+  voteIds: {} as Record<string, string>,
   voteStatus: {} as Record<string, string>,
   pendingVotes: {} as Record<string, true>,
   errors: {} as Record<string, unknown>,
@@ -31,9 +37,16 @@ const sdk = vi.hoisted(() => ({
   // Question by question only when PAUSED: any other value reads the process as an all-at-once vote (no room).
   // As the API sends it: 'PAUSED' for a vote created question by question, else nothing.
   initialStatus: 'PAUSED' as string | undefined,
-  // The creator's layout choice, on every question's metadata (`voterLayout`); unset for a vote that predates it.
-  voterLayout: undefined as 'together' | undefined,
+  // The process status the SDK computes (`useElection().status`).
+  status: 'ONGOING',
+  // The creator's layout choice, on every question's metadata (`voterLayout`); unset for a vote that predates it
+  // (together unless it started paused).
+  voterLayout: undefined as 'together' | 'oneByOne' | undefined,
+  // Which questions its voters see (`voterQuestions`); unset for a vote that predates it.
+  voterQuestions: undefined as 'all' | 'open' | undefined,
   endDate: '2099-12-01T19:00:00.000Z',
+  // Whether a voter is identified (`useElection().connected`).
+  connected: true,
   // The form's watcher `useOwnedAnswers` subscribes: calling it is how the flow hears a choice.
   watch: undefined as undefined | ((values: Record<string, unknown>, info: { name?: string }) => void),
 }))
@@ -73,7 +86,7 @@ vi.mock('@vocdoni/react-components', async (importOriginal) => {
   // One object per read, so a test that changes the read gives the provider a new process, as a poll would.
   let cached: { key: string; value: unknown } | undefined
   const electionOf = () => {
-    const key = `${sdk.q3Votes}|${sdk.statuses.join(',')}|${sdk.endDate}|${sdk.initialStatus}|${sdk.voterLayout}`
+    const key = `${sdk.q3Votes}|${sdk.statuses.join(',')}|${sdk.endDate}|${sdk.initialStatus}|${sdk.voterLayout}|${sdk.voterQuestions}`
     if (cached?.key === key) return cached.value as ReturnType<typeof build>
     const value = build()
     cached = { key, value }
@@ -81,7 +94,13 @@ vi.mock('@vocdoni/react-components', async (importOriginal) => {
   }
   const ended = (status: string, at: string) => (['RESULTS', 'ENDED'].includes(status) ? at : undefined)
   const withLayout = (metadata?: Record<string, unknown>) =>
-    sdk.voterLayout ? { ...metadata, voterLayout: sdk.voterLayout } : metadata
+    sdk.voterLayout || sdk.voterQuestions
+      ? {
+          ...metadata,
+          ...(sdk.voterLayout ? { voterLayout: sdk.voterLayout } : {}),
+          ...(sdk.voterQuestions ? { voterQuestions: sdk.voterQuestions } : {}),
+        }
+      : metadata
   const build = () => ({
     id: 'p1',
     initialStatus: sdk.initialStatus,
@@ -146,8 +165,12 @@ vi.mock('@vocdoni/react-components', async (importOriginal) => {
     get election() {
       return electionOf()
     },
-    status: 'ONGOING',
-    connected: true,
+    get status() {
+      return sdk.status
+    },
+    get connected() {
+      return sdk.connected
+    },
     authToken: 'tok',
     check,
     clearVoter: () => undefined,
@@ -167,11 +190,14 @@ vi.mock('@vocdoni/react-components', async (importOriginal) => {
     hasVoted: false,
     isAbleToVote: true,
     get voteIds() {
-      return sdk.checkVoted.includes('q1') ? { q1: 'vote-1' } : {}
+      return { ...(sdk.checkVoted.includes('q1') ? { q1: 'vote-1' } : {}), ...sdk.voteIds }
     },
     weight: null,
   }
-  const form = { fmethods, vote: (values: Record<string, unknown>) => sdk.vote(values) }
+  const form = {
+    fmethods,
+    vote: (values: Record<string, unknown>, options?: { only?: string[] }) => sdk.vote(values, options),
+  }
   return { ...actual, useElection: () => state, useQuestionsForm: () => form }
 })
 vi.mock('~components/Process/voter/csp/CspStepsProvider', () => ({
@@ -200,6 +226,7 @@ const renderFlow = async (serverNow?: number) => {
 
 beforeEach(() => {
   sdk.vote.mockClear()
+  sdk.voteIds = {}
   sdk.voteStatus = {}
   sdk.pendingVotes = {}
   sdk.errors = {}
@@ -213,10 +240,13 @@ beforeEach(() => {
   sdk.clearErrors.mockClear()
   sdk.q3Votes = 0
   sdk.voterLayout = undefined
+  sdk.voterQuestions = undefined
   vi.restoreAllMocks()
   sdk.statuses = ['RESULTS', 'ONGOING', 'PAUSED']
   sdk.initialStatus = 'PAUSED'
+  sdk.status = 'ONGOING'
   sdk.endDate = '2099-12-01T19:00:00.000Z'
+  sdk.connected = true
 })
 
 // Answers the open question 2 and makes its cast fail, the way a refusal after the close does.
@@ -232,25 +262,6 @@ const castOpenQuestionForLateness = async () => {
 }
 
 describe('VoterFlowProvider, question by question', () => {
-  it('reads each question into the room: state, cast and whether its result shows', async () => {
-    await renderFlow()
-    expect(probe.current?.facts.room).toEqual({
-      voteState: 'live',
-      questions: [
-        {
-          id: 'q1',
-          state: 'closed',
-          cast: 'recorded',
-          endedAt: Date.parse('2026-06-15T09:41:00.000Z'),
-          showsResult: true,
-        },
-        { id: 'q2', state: 'open', cast: 'none', endedAt: null, showsResult: false },
-        { id: 'q3', state: 'toOpen', cast: 'none', endedAt: null, showsResult: false },
-      ],
-    })
-    expect(probe.current?.screen).toEqual({ kind: 'roomQuestion', index: 1, paused: false })
-  })
-
   it('lists the answers the SDK left out of the last cast by question index, with its reason', async () => {
     const { reread } = await renderFlow()
     expect(probe.current?.dropped).toEqual([])
@@ -261,174 +272,12 @@ describe('VoterFlowProvider, question by question', () => {
   })
 
   // A cast that fails and drops an answer: the frame names the dropped answer, unless the SDK's sentence already does.
-  it('names the answer a failed cast dropped on the question frame, not when the SDK sentence names it', async () => {
-    await renderFlow()
-    act(() => sdk.watch?.({ '1': '1' }, { name: '1' }))
-    sdk.dropped = [{ questionId: 'q2', reason: 'paused' }]
-    sdk.vote.mockResolvedValueOnce(false)
-    sdk.errors = { root: { vote: { message: 'errors.vote_failed' } } }
-    await act(async () => {
-      await probe.current?.castQuestion(1)
-    })
-    expect(probe.current?.screen).toEqual({ kind: 'roomQuestion', index: 1, paused: false })
-    expect(probe.current?.dropped).toEqual([{ index: 1, reason: 'paused' }])
-    sdk.vote.mockResolvedValueOnce(false)
-    sdk.errors = { root: { vote: { message: 'errors.vote_closed_question' } } }
-    await act(async () => {
-      await probe.current?.castQuestion(1)
-    })
-    expect(probe.current?.dropped).toEqual([])
-  })
-
-  it('a vote that started paused hides its results while every question is open (R11)', async () => {
-    sdk.statuses = ['ONGOING', 'ONGOING', 'ONGOING']
-    await renderFlow()
-    expect(probe.current?.facts.room).toBeNull()
-    act(() => probe.current?.showResults(true))
-    expect(probe.current?.screen).toEqual({ kind: 'results', state: 'hidden' })
-  })
-
-  it('parks, skips and resumes the open question', async () => {
-    await renderFlow()
-    act(() => probe.current?.park(1))
-    expect(probe.current?.screen).toEqual({ kind: 'roomOpen', index: 1 })
-    act(() => probe.current?.resume(1))
-    expect(probe.current?.screen.kind).toBe('roomQuestion')
-    act(() => probe.current?.skip(1))
-    expect(probe.current?.screen).toEqual({ kind: 'roomSkipped', index: 1 })
-    expect(sdk.vote).not.toHaveBeenCalled()
-  })
-
-  it('skips and parks the whole open set: nothing is cast for any of its questions', async () => {
-    sdk.statuses = ['RESULTS', 'ONGOING', 'ONGOING']
-    await renderFlow()
-    act(() => probe.current?.park(1))
-    expect(probe.current?.screen).toEqual({ kind: 'roomOpen', index: 1 })
-    act(() => probe.current?.resume(1))
-    act(() => probe.current?.skip(1))
-    expect(probe.current?.screen).toEqual({ kind: 'roomSkipped', index: 1 })
-    expect(probe.current?.state.skipped).toEqual(['q2', 'q3'])
-    expect(sdk.vote).not.toHaveBeenCalled()
-  })
-
-  it('an all-open vote where no question is for this voter is not the room: not eligible', async () => {
-    sdk.statuses = ['ONGOING', 'ONGOING', 'ONGOING']
-    sdk.notEligible = ['q1', 'q2', 'q3']
-    await renderFlow()
-    expect(probe.current?.facts.room).toBeNull()
-    expect(probe.current?.screen.kind).not.toMatch(/^room/)
-  })
-
-  it('keeps a parked set parked when the vote is paused: the held question does not show its ballot', async () => {
-    sdk.statuses = ['RESULTS', 'ONGOING', 'ONGOING']
-    const { reread } = await renderFlow()
-    act(() => probe.current?.park(1))
-    expect(probe.current?.state.parked).toBe('q2,q3')
-    sdk.statuses = ['RESULTS', 'PAUSED', 'PAUSED']
-    reread()
-    await waitFor(() => expect(probe.current?.facts.room?.voteState).toBe('paused'))
-    expect(probe.current?.screen).toEqual({ kind: 'paused' })
-  })
-
-  it('parks and skips the held set of a whole-vote pause, not its first question alone', async () => {
-    sdk.statuses = ['RESULTS', 'ONGOING', 'ONGOING']
-    const { reread } = await renderFlow()
-    sdk.statuses = ['RESULTS', 'PAUSED', 'PAUSED']
-    sdk.q3Votes = 2
-    reread()
-    await waitFor(() => expect(probe.current?.facts.room?.voteState).toBe('paused'))
-    expect(probe.current?.screen).toMatchObject({ kind: 'question', paused: true, set: true })
-    act(() => probe.current?.park(1))
-    expect(probe.current?.state.parked).toBe('q2,q3')
-    act(() => probe.current?.skip(1))
-    expect(probe.current?.state.skipped).toEqual(['q2', 'q3'])
-  })
-
-  it('forgets the frame parked on a question once a later one opens, so it shows its ballot when it opens again', async () => {
-    const { reread } = await renderFlow()
-    act(() => probe.current?.park(1))
-    expect(probe.current?.screen).toEqual({ kind: 'roomOpen', index: 1 })
-    sdk.statuses = ['RESULTS', 'RESULTS', 'ONGOING']
-    reread()
-    await waitFor(() => expect(probe.current?.screen).toEqual({ kind: 'roomQuestion', index: 2, paused: false }))
-    expect(probe.current?.state.parked).toBeNull()
-    // Question 2 opens again (a later status read): its ballot, not the frame parked before.
-    sdk.statuses = ['RESULTS', 'ONGOING', 'PAUSED']
-    reread()
-    await waitFor(() => expect(probe.current?.screen).toEqual({ kind: 'roomQuestion', index: 1, paused: false }))
-  })
-
-  it('casts the open question with its answer alone (SDK #118 signs the open ones only)', async () => {
-    await renderFlow()
-    act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
-    await act(async () => {
-      await probe.current?.castQuestion(1)
-    })
-    expect(sdk.vote).toHaveBeenCalledTimes(1)
-    expect(sdk.vote.mock.calls[0][0]).toEqual({ '1': '0' })
-    expect(probe.current?.state).toMatchObject({ castQuestionId: 'q2', castError: null, castDone: false })
-  })
-
   it('casts nothing for an unanswered question, nor twice at once', async () => {
     await renderFlow()
     await act(async () => {
       await probe.current?.castQuestion(1)
     })
     expect(sdk.vote).not.toHaveBeenCalled()
-  })
-
-  it('a stale form is not a failed cast: its sentence sits on the first question still to vote (SDK 4.3)', async () => {
-    await renderFlow()
-    act(() => sdk.watch?.({ '1': '1' }, { name: '1' }))
-    sdk.vote.mockResolvedValueOnce(false)
-    sdk.errors = { root: { vote: { message: 'errors.vote_eligibility_changed' } } }
-    await act(async () => {
-      await probe.current?.castQuestion(1)
-    })
-    expect(probe.current?.state).toMatchObject({
-      castError: 'errors.vote_eligibility_changed',
-      castQuestionId: 'q2',
-      castUnconfirmed: false,
-      castFailedAt: null,
-    })
-  })
-
-  it('a stale form sits on the open question being cast, not on a closed one left unvoted (SDK 4.3)', async () => {
-    // Question 1 closed and never cast, question 2 open: the first question still to vote is 2, not 1.
-    sdk.checkVoted = []
-    await renderFlow()
-    act(() => sdk.watch?.({ '1': '1' }, { name: '1' }))
-    sdk.vote.mockResolvedValueOnce(false)
-    sdk.errors = { root: { vote: { message: 'errors.vote_eligibility_changed' } } }
-    await act(async () => {
-      await probe.current?.castQuestion(1)
-    })
-    expect(probe.current?.state).toMatchObject({ castError: 'errors.vote_eligibility_changed', castQuestionId: 'q2' })
-  })
-
-  it('no question left to this voter: no failed sentence, and the check is read again (SDK 4.3)', async () => {
-    await renderFlow()
-    act(() => sdk.watch?.({ '1': '1' }, { name: '1' }))
-    const before = sdk.checkCalls
-    sdk.notEligible = ['q2']
-    sdk.vote.mockResolvedValueOnce(false)
-    sdk.errors = { root: { vote: { message: 'errors.vote_ineligible_question' } } }
-    await act(async () => {
-      await probe.current?.castQuestion(1)
-    })
-    expect(probe.current?.state.castError).toBeNull()
-    expect(sdk.checkCalls).toBeGreaterThan(before)
-    // The lone question is gone from the room: the last closed question is what the voter sees.
-    await waitFor(() => expect(probe.current?.screen).toEqual({ kind: 'roomClosedVoted', index: 0 }))
-  })
-
-  it('a voter the check leaves out of every question is not settled, and not eligible to vote (SDK 4.3)', async () => {
-    sdk.checkVoted = []
-    sdk.notEligible = ['q1', 'q2', 'q3']
-    sdk.voteStatus = { q1: 'ineligible', q2: 'ineligible', q3: 'ineligible' }
-    await renderFlow()
-    await waitFor(() => expect(probe.current?.screen).toEqual({ kind: 'notEligible' }))
-    expect(probe.current?.facts.everyQuestionSettled).toBe(false)
   })
 
   it('keeps the questions the voter was seen ineligible for once the check stops saying so (SDK 4.3)', async () => {
@@ -509,26 +358,25 @@ describe('VoterFlowProvider, question by question', () => {
   })
 
   // The late reading outlives the refusal's error: answering the next question clears the error, not the late close.
-  it('keeps a late cast late once the voter answers the next question (gate-3 F2)', async () => {
+  // An earlier cast of this device whose outcome was unknown may have landed: the re-check finding it is this device's
+  // vote, not one cast from another device.
+  it("a refusal the voter walked away from still reads as late once the question's end is read", async () => {
     const endedAt = Date.parse('2026-06-15T10:41:00.000Z')
-    sdk.statuses = ['RESULTS', 'RESULTS', 'PAUSED']
     vi.useFakeTimers({ toFake: ['Date'] })
-    vi.setSystemTime(endedAt - 2_000)
+    vi.setSystemTime(endedAt + 1_000)
     try {
-      await renderFlow(endedAt + 2_000)
+      const { reread } = await renderFlow()
       await castOpenQuestionForLateness()
-      expect(probe.current?.facts.room?.questions[1].cast).toBe('late')
-      act(() => sdk.watch?.({ '1': '1', '2': '0' }, { name: '2' }))
+      act(() => probe.current?.goTo({ name: 'summary' }))
       expect(probe.current?.state.castError).toBeNull()
+      sdk.statuses = ['RESULTS', 'RESULTS', 'PAUSED']
+      reread()
       expect(probe.current?.facts.room?.questions[1].cast).toBe('late')
-      expect(probe.current?.screen).toEqual({ kind: 'roomMissed', index: 1, record: 'late' })
     } finally {
       vi.useRealTimers()
     }
   })
 
-  // An earlier cast of this device whose outcome was unknown may have landed: the re-check finding it is this device's
-  // vote, not one cast from another device.
   it("settles an earlier unknown-outcome cast as this device's vote when a retry is refused (gate-3 F4)", async () => {
     await renderFlow()
     act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
@@ -572,6 +420,7 @@ describe('VoterFlowProvider, question by question', () => {
       await new Promise((resolve) => setTimeout(resolve, 0))
     })
     expect(probe.current?.state.votedElsewhere).toEqual([])
+    expect(probe.current?.casting).toBe(false)
   })
 
   it('says a confirmed question is on chain with the flow notice, whatever the SDK helper answers (#118)', async () => {
@@ -582,85 +431,13 @@ describe('VoterFlowProvider, question by question', () => {
     expect(probe.current?.lockedNotice('q3')).toBeUndefined()
   })
 
-  it('a cast of unknown outcome is never "No l\'has votada" once its question closes (gate-3 F3)', async () => {
-    const { reread } = await renderFlow()
-    act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
-    sdk.vote.mockResolvedValueOnce(false)
-    sdk.errors = { root: { vote: { message: 'errors.vote_unconfirmed' } } }
-    sdk.pendingVotes = { q2: true }
-    sdk.voteStatus = { q2: 'failed' }
-    await act(async () => {
-      await probe.current?.castQuestion(1)
-    })
-    expect(probe.current?.state).toMatchObject({ castUnconfirmed: true, uncertain: ['q2'] })
-    // The voter goes on typing (the flag the all-at-once flow reads is cleared), and the question closes.
-    act(() => sdk.watch?.({ '1': '1' }, { name: '1' }))
-    sdk.statuses = ['RESULTS', 'RESULTS', 'PAUSED']
-    reread()
-    await waitFor(() => expect(probe.current?.screen).toEqual({ kind: 'roomMissed', index: 1, record: 'unknown' }))
-  })
-
-  it('keeps the room open on a device clock past the end until the polled statuses close it (gate-3 F4)', async () => {
-    // The server rendered the page an hour ago; the vote ends half an hour after that; the device reads now.
-    const serverNow = Date.now() - 60 * 60_000
-    sdk.endDate = new Date(serverNow + 30 * 60_000).toISOString()
-    const { reread } = await renderFlow(serverNow)
-    expect(probe.current?.facts.room?.voteState).toBe('live')
-    expect(probe.current?.screen).toEqual({ kind: 'roomQuestion', index: 1, paused: false })
-    sdk.statuses = ['RESULTS', 'RESULTS', 'RESULTS']
-    reread()
-    await waitFor(() => expect(probe.current?.facts.room?.voteState).toBe('closed'))
-  })
-
   it('a trusted clock past the end closes the room, as before', async () => {
     sdk.endDate = new Date(Date.now() - 60_000).toISOString()
     await renderFlow(Date.now())
     expect(probe.current?.facts.room?.voteState).toBe('closed')
   })
 
-  it('casts the open set together once every question of it is answered (SDK signs them all)', async () => {
-    sdk.statuses = ['RESULTS', 'ONGOING', 'ONGOING']
-    await renderFlow()
-    expect(probe.current?.screen).toEqual({ kind: 'question', index: 1, paused: false, set: true })
-    act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
-    await act(async () => {
-      await probe.current?.castQuestion(1)
-    })
-    // Question 3 is still to answer: nothing is sent yet.
-    expect(sdk.vote).not.toHaveBeenCalled()
-    act(() => sdk.watch?.({ '2': '1' }, { name: '2' }))
-    await act(async () => {
-      await probe.current?.castQuestion(2)
-    })
-    expect(sdk.vote).toHaveBeenCalledTimes(1)
-    expect(sdk.vote.mock.calls[0][0]).toEqual({ '1': '0', '2': '1' })
-  })
-
   // No room reads the question (an all-at-once process): the refusal blames the room, never this voter's eligibility.
-  it('says the question is not loaded, not that the voter is not eligible, when no room reads it', async () => {
-    sdk.initialStatus = 'ONGOING'
-    // Every question open: no room, so no open set reads it.
-    sdk.statuses = ['ONGOING', 'ONGOING', 'ONGOING']
-    await renderFlow()
-    act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
-    await act(async () => {
-      await probe.current?.castQuestion(1)
-    })
-    expect(sdk.vote).not.toHaveBeenCalled()
-    expect(probe.current?.state).toMatchObject({ castQuestionId: 'q2', castError: 'errors.vote_failed_unknown' })
-  })
-
-  it('casts nothing for an open question the check leaves this voter out of (gate-3 F10)', async () => {
-    sdk.notEligible = ['q2']
-    await renderFlow()
-    await waitFor(() => expect(probe.current?.screen).toEqual({ kind: 'roomClosedVoted', index: 0 }))
-    act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
-    await act(async () => {
-      await probe.current?.castQuestion(1)
-    })
-    expect(sdk.vote).not.toHaveBeenCalled()
-  })
-
   // A refused cast sends nothing, and it is never silent: the question says why, as a failed cast does.
   it('says why an unanswered question is not cast, without sending it (no silent no-op)', async () => {
     await renderFlow()
@@ -682,152 +459,6 @@ describe('VoterFlowProvider, question by question', () => {
     expect(probe.current?.state).toMatchObject({ castQuestionId: 'q2', castError: 'errors.vote_failed_unknown' })
   })
 
-  // A refused cast of a partly answered set names the first question still unanswered, and sends nothing.
-  it('casts nothing until every question of the open set is answered, and says which one is missing', async () => {
-    sdk.statuses = ['RESULTS', 'ONGOING', 'ONGOING']
-    await renderFlow()
-    act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
-    await act(async () => {
-      await probe.current?.castQuestion(1)
-    })
-    expect(sdk.vote).not.toHaveBeenCalled()
-    expect(probe.current?.state).toMatchObject({ castError: 'validation.required', castQuestionId: 'q3' })
-  })
-
-  // An open set of two is one form: question, question, review, then one cast of both answers (SDK #118 signs both).
-  it('answers an open set of two as one form and casts it once from review', async () => {
-    sdk.statuses = ['RESULTS', 'ONGOING', 'ONGOING']
-    await renderFlow()
-    expect(probe.current?.screen).toEqual({ kind: 'question', index: 1, paused: false, set: true })
-    act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
-    await waitFor(() => expect(probe.current?.screen).toEqual({ kind: 'question', index: 2, paused: false, set: true }))
-    act(() => sdk.watch?.({ '2': '1' }, { name: '2' }))
-    await waitFor(() => expect(probe.current?.screen).toEqual({ kind: 'review', paused: false, set: true, index: 2 }))
-    expect(probe.current?.form).toEqual([1, 2])
-    expect(sdk.vote).not.toHaveBeenCalled()
-    await act(async () => {
-      await probe.current?.cast()
-    })
-    expect(sdk.vote).toHaveBeenCalledTimes(1)
-    expect(sdk.vote.mock.calls[0][0]).toEqual({ '1': '0', '2': '1' })
-  })
-
-  // The room leaves out a question this voter may not vote, so the cast carries the set's answers only.
-  it('sends vote() only the eligible open question, never one this voter may not vote (SDK 4.3)', async () => {
-    sdk.statuses = ['RESULTS', 'ONGOING', 'ONGOING']
-    sdk.notEligible = ['q3']
-    await renderFlow()
-    expect(probe.current?.screen).toEqual({ kind: 'roomQuestion', index: 1, paused: false })
-    act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
-    await act(async () => {
-      await probe.current?.castQuestion(1)
-    })
-    expect(sdk.vote).toHaveBeenCalledTimes(1)
-    expect(Object.keys(sdk.vote.mock.calls[0][0])).toEqual(['1'])
-    expect(sdk.clearErrors).toHaveBeenCalledWith('root')
-  })
-
-  // The check alone calls the question ineligible (the SDK's status is not 'ineligible'): the answer is still sent,
-  // and no placeholder stands in for it. The SDK's refusal is a stale form, shown on that question.
-  it('sends an open question only the check calls ineligible, as answered, and a stale refusal lands on it', async () => {
-    sdk.checkOnlyIneligible = ['q2']
-    await renderFlow()
-    expect(probe.current?.facts.room?.questions[1].state).toBe('open')
-    expect(probe.current?.facts.room?.questions[1].eligible).toBeUndefined()
-    act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
-    sdk.vote.mockResolvedValueOnce(false)
-    sdk.errors = { root: { vote: { message: 'errors.vote_eligibility_changed' } } }
-    await act(async () => {
-      await probe.current?.castQuestion(1)
-    })
-    expect(sdk.vote).toHaveBeenCalledTimes(1)
-    expect(sdk.vote.mock.calls[0][0]).toEqual({ '1': '0' })
-    expect(probe.current?.state).toMatchObject({ castError: 'errors.vote_eligibility_changed', castQuestionId: 'q2' })
-  })
-
-  // The session saw the question ineligible, then the vote ended and the check stopped saying so: a question on chain
-  // still shows its closed frame, and a question not on chain stays hidden (the session's sighting).
-  it('keeps a question the check called ineligible in the room once voted, and shows its closed frame', async () => {
-    sdk.checkOnlyIneligible = ['q2']
-    sdk.q2Metadata = { voterResults: 'perQuestion' }
-    sdk.vote.mockImplementationOnce(async () => {
-      sdk.checkVoted.push('q2')
-      return 'vote-2'
-    })
-    const { reread } = await renderFlow()
-    act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
-    await act(async () => {
-      await probe.current?.castQuestion(1)
-    })
-    expect(probe.current?.facts.room?.questions[1]).toMatchObject({ cast: 'recorded' })
-    expect(probe.current?.facts.room?.questions[1].eligible).toBeUndefined()
-    sdk.statuses = ['RESULTS', 'RESULTS', 'PAUSED']
-    reread()
-    await waitFor(() => expect(probe.current?.screen).toEqual({ kind: 'roomClosedVoted', index: 1 }))
-    expect(probe.current?.facts.room?.questions[1].eligible).toBeUndefined()
-  })
-
-  // A set of an eligible question and one only the check calls ineligible: the SDK signs both, so both answers are sent.
-  it('casts a set with a question only the check calls ineligible as open: both answers go to vote()', async () => {
-    sdk.statuses = ['RESULTS', 'ONGOING', 'ONGOING']
-    sdk.checkOnlyIneligible = ['q3']
-    await renderFlow()
-    expect(probe.current?.facts.room?.questions[2].eligible).toBeUndefined()
-    act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
-    act(() => sdk.watch?.({ '2': '1' }, { name: '2' }))
-    await act(async () => {
-      await probe.current?.castQuestion(1)
-    })
-    expect(sdk.vote).toHaveBeenCalledTimes(1)
-    expect(sdk.vote.mock.calls[0][0]).toEqual({ '1': '0', '2': '1' })
-  })
-
-  // A refused cast is a failure: it is never completed by the check, and the check is read again.
-  it('a failed cast of an open set is a failure, not a completed one, and the check is read again', async () => {
-    sdk.statuses = ['RESULTS', 'ONGOING', 'ONGOING']
-    await renderFlow()
-    act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
-    act(() => sdk.watch?.({ '2': '1' }, { name: '2' }))
-    const before = sdk.checkCalls
-    sdk.vote.mockResolvedValueOnce(false)
-    sdk.errors = { root: { vote: { message: 'errors.vote_failed' } } }
-    await act(async () => {
-      await probe.current?.castQuestion(2)
-    })
-    expect(probe.current?.state).toMatchObject({
-      castError: 'errors.vote_failed',
-      castDone: false,
-      castQuestionId: 'q2',
-    })
-    expect(sdk.checkCalls).toBeGreaterThan(before)
-  })
-
-  // The stale form's refusal sits on the first open question still to vote, not on the one that was pressed.
-  it('eligibility changed lands on the first open question still to vote, not the pressed one (SDK 4.3)', async () => {
-    sdk.statuses = ['RESULTS', 'ONGOING', 'ONGOING']
-    await renderFlow()
-    act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
-    act(() => sdk.watch?.({ '2': '1' }, { name: '2' }))
-    sdk.vote.mockResolvedValueOnce(false)
-    sdk.errors = { root: { vote: { message: 'errors.vote_eligibility_changed' } } }
-    await act(async () => {
-      await probe.current?.castQuestion(2)
-    })
-    expect(probe.current?.state).toMatchObject({ castError: 'errors.vote_eligibility_changed', castQuestionId: 'q2' })
-  })
-
-  // All paused, then all opened: nothing is left to open one by one, so the classic single form (welcome first).
-  it('all questions paused, then all opened at once: the classic single form, not the room', async () => {
-    sdk.initialStatus = 'PAUSED'
-    sdk.statuses = ['PAUSED', 'PAUSED', 'PAUSED']
-    const { reread } = await renderFlow()
-    expect(probe.current?.facts.room).not.toBeNull()
-    sdk.statuses = ['ONGOING', 'ONGOING', 'ONGOING']
-    reread()
-    await waitFor(() => expect(probe.current?.facts.room).toBeNull())
-    expect(probe.current?.screen).toEqual({ kind: 'welcome' })
-  })
-
   describe('an open set cast, every question of it (SDK signs the set in one batch)', () => {
     const answerBoth = () => {
       act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
@@ -839,129 +470,19 @@ describe('VoterFlowProvider, question by question', () => {
       sdk.voteStatus = { q2: 'failed', q3: 'failed' }
     }
 
-    it('a set refused after it closed: every member reads late, not only the first', async () => {
-      const endedAt = Date.parse('2026-06-15T11:41:00.000Z')
-      setOpen()
-      vi.useFakeTimers({ toFake: ['Date'] })
-      vi.setSystemTime(endedAt - 2_000)
-      try {
-        const { reread } = await renderFlow(endedAt - 2_000)
-        answerBoth()
-        sdk.vote.mockResolvedValueOnce(false)
-        await act(async () => {
-          await probe.current?.cast()
-        })
-        sdk.statuses = ['RESULTS', 'RESULTS', 'RESULTS']
-        vi.setSystemTime(endedAt + 2_000)
-        reread()
-        await waitFor(() => expect(probe.current?.facts.room?.questions[1].cast).toBe('late'))
-        expect(probe.current?.facts.room?.questions[2].cast).toBe('late')
-      } finally {
-        vi.useRealTimers()
-      }
-    })
-
-    it('a set with an unknown outcome, then closed: every member reads unknown, not not voted', async () => {
-      setOpen()
-      const { reread } = await renderFlow()
-      answerBoth()
-      sdk.vote.mockImplementationOnce(async () => {
-        sdk.errors = { root: { vote: { message: 'errors.vote_unconfirmed' } } }
-        return false
-      })
-      await act(async () => {
-        await probe.current?.cast()
-      })
-      sdk.statuses = ['RESULTS', 'RESULTS', 'RESULTS']
-      reread()
-      await waitFor(() => expect(probe.current?.facts.room?.questions[1].state).toBe('closed'))
-      expect(probe.current?.facts.room?.questions[1].cast).toBe('unknown')
-      expect(probe.current?.facts.room?.questions[2].cast).toBe('unknown')
-      // The whole vote is over (question 1 was cast), so the frame is the over-vote one, not a question's.
-      expect(probe.current?.screen).toEqual({ kind: 'alreadyVoted' })
-    })
-
-    it('a partial landing is no other device and shows its error on the question still to vote', async () => {
-      setOpen()
-      await renderFlow()
-      answerBoth()
-      sdk.vote.mockImplementationOnce(async () => {
-        sdk.checkVoted.push('q2')
-        sdk.errors = { root: { vote: { message: 'errors.vote_partial' } } }
-        return false
-      })
-      await act(async () => {
-        await probe.current?.cast()
-      })
-      expect(probe.current?.state).toMatchObject({
-        votedElsewhere: [],
-        castError: 'errors.vote_partial',
-        castQuestionId: 'q3',
-      })
-    })
-
-    it('a set refused with every question already on chain: every question reads voted elsewhere', async () => {
-      setOpen()
-      await renderFlow()
-      answerBoth()
-      sdk.vote.mockImplementationOnce(async () => {
-        sdk.checkVoted.push('q2', 'q3')
-        sdk.errors = { root: { vote: { message: 'errors.vote_failed' } } }
-        return false
-      })
-      await act(async () => {
-        await probe.current?.cast()
-      })
-      expect(probe.current?.state.votedElsewhere).toEqual(['q2', 'q3'])
-    })
-
-    it('a set that grows while the voter is on it: the step is kept, the new question is asked', async () => {
-      sdk.statuses = ['RESULTS', 'ONGOING', 'PAUSED']
-      const { reread } = await renderFlow()
-      act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
-      expect(probe.current?.screen).toEqual({ kind: 'roomQuestion', index: 1, paused: false })
-      sdk.statuses = ['RESULTS', 'ONGOING', 'ONGOING']
-      reread()
-      await waitFor(() => expect(probe.current?.form).toEqual([1, 2]))
-      expect(probe.current?.screen).toEqual({ kind: 'question', index: 2, paused: false, set: true })
-      act(() => sdk.watch?.({ '2': '1' }, { name: '2' }))
-      await waitFor(() => expect(probe.current?.screen).toEqual({ kind: 'review', paused: false, set: true, index: 2 }))
-    })
-
     it('a set that shrinks to one: its answer to a question that closed is not sent', async () => {
       sdk.statuses = ['RESULTS', 'ONGOING', 'ONGOING']
       const { reread } = await renderFlow()
       act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
       sdk.statuses = ['RESULTS', 'RESULTS', 'ONGOING']
       reread()
-      await waitFor(() => expect(probe.current?.form).toBeNull())
+      await waitFor(() => expect(probe.current?.facts.room?.questions[1].state).toBe('closed'))
       act(() => sdk.watch?.({ '2': '1' }, { name: '2' }))
       await act(async () => {
         await probe.current?.castQuestion(2)
       })
       expect(sdk.vote).toHaveBeenCalledTimes(1)
       expect(Object.keys(sdk.vote.mock.calls[0][0])).toEqual(['2'])
-    })
-
-    it('a question that closed since the press is cast with the open set answers, not alone', async () => {
-      sdk.statuses = ['RESULTS', 'ONGOING', 'ONGOING']
-      const { reread } = await renderFlow()
-      answerBoth()
-      sdk.statuses = ['RESULTS', 'RESULTS', 'ONGOING']
-      reread()
-      await waitFor(() => expect(probe.current?.facts.room?.questions[1].state).toBe('closed'))
-      await act(async () => {
-        await probe.current?.castQuestion(1)
-      })
-      expect(Object.keys(sdk.vote.mock.calls[0][0])).toEqual(['1', '2'])
-    })
-
-    it('"Enrere" from the set\'s second question, with the first locked, parks the set rather than going to welcome', async () => {
-      setOpen()
-      sdk.pendingVotes = { q2: true }
-      await renderFlow()
-      act(() => probe.current?.back(2))
-      expect(probe.current?.screen).toEqual({ kind: 'roomOpen', index: 2 })
     })
   })
 })
@@ -971,132 +492,636 @@ describe('VoterFlowProvider, an open set shown together (voterLayout together)',
     sdk.voterLayout = 'together'
   })
 
-  it('answers an open set of two on one screen, with no stepped form, and casts it once', async () => {
+  // F: a paused together vote lists its visible questions on one screen, cast in one batch.
+  it('answers the open questions on one screen, with no stepped form, and casts them once (F)', async () => {
     sdk.statuses = ['RESULTS', 'ONGOING', 'ONGOING']
     await renderFlow()
-    expect(probe.current?.facts.openSetTogether).toBe(true)
-    expect(probe.current?.screen).toEqual({ kind: 'roomSet', set: [1, 2], paused: false })
-    expect(probe.current?.form).toEqual([1, 2])
+    expect(probe.current?.facts).toMatchObject({ openSetTogether: true, allQuestions: true })
+    expect(probe.current?.screen).toEqual({ kind: 'roomAll' })
     act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
-    expect(probe.current?.screen).toEqual({ kind: 'roomSet', set: [1, 2], paused: false })
     act(() => sdk.watch?.({ '2': '1' }, { name: '2' }))
-    expect(probe.current?.screen).toEqual({ kind: 'roomSet', set: [1, 2], paused: false })
+    expect(probe.current?.screen).toEqual({ kind: 'roomAll' })
     expect(sdk.vote).not.toHaveBeenCalled()
     await act(async () => {
-      await probe.current?.castQuestion(1)
+      await probe.current?.castGroup()
     })
     expect(sdk.vote).toHaveBeenCalledTimes(1)
     expect(sdk.vote.mock.calls[0][0]).toEqual({ '1': '0', '2': '1' })
   })
 
-  it('casts the open set together once every question of it is answered (SDK signs them all)', async () => {
-    sdk.statuses = ['RESULTS', 'ONGOING', 'ONGOING']
-    await renderFlow()
-    expect(probe.current?.screen).toEqual({ kind: 'roomSet', set: [1, 2], paused: false })
-    act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
-    await act(async () => {
-      await probe.current?.castQuestion(1)
-    })
-    // Question 3 is still to answer: nothing is sent yet.
-    expect(sdk.vote).not.toHaveBeenCalled()
-    act(() => sdk.watch?.({ '2': '1' }, { name: '2' }))
-    await act(async () => {
-      await probe.current?.castQuestion(2)
-    })
-    expect(sdk.vote).toHaveBeenCalledTimes(1)
-    expect(sdk.vote.mock.calls[0][0]).toEqual({ '1': '0', '2': '1' })
-  })
-
-  it('a set that grows while the voter is on it: the answer is kept, the new question joins the same screen', async () => {
+  it('a question that opens joins the same screen, and the answer is kept (F)', async () => {
     sdk.statuses = ['RESULTS', 'ONGOING', 'PAUSED']
     const { reread } = await renderFlow()
     act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
-    expect(probe.current?.screen).toEqual({ kind: 'roomQuestion', index: 1, paused: false })
+    expect(probe.current?.screen).toEqual({ kind: 'roomAll' })
     sdk.statuses = ['RESULTS', 'ONGOING', 'ONGOING']
     reread()
-    await waitFor(() => expect(probe.current?.screen).toEqual({ kind: 'roomSet', set: [1, 2], paused: false }))
+    await waitFor(() => expect(probe.current?.facts.room?.questions[2].state).toBe('open'))
+    expect(probe.current?.screen).toEqual({ kind: 'roomAll' })
     expect(probe.current?.state.answers['1']).toBe('0')
-    act(() => sdk.watch?.({ '2': '1' }, { name: '2' }))
-    expect(probe.current?.screen).toEqual({ kind: 'roomSet', set: [1, 2], paused: false })
   })
 
-  it('parks and skips the held set of a whole-vote pause, not its first question alone', async () => {
-    sdk.statuses = ['RESULTS', 'ONGOING', 'ONGOING']
-    const { reread } = await renderFlow()
-    sdk.statuses = ['RESULTS', 'PAUSED', 'PAUSED']
-    sdk.q3Votes = 2
-    reread()
-    await waitFor(() => expect(probe.current?.facts.room?.voteState).toBe('paused'))
-    expect(probe.current?.screen).toMatchObject({ kind: 'roomSet', paused: true, set: [1, 2] })
-    act(() => probe.current?.park(1))
-    expect(probe.current?.state.parked).toBe('q2,q3')
-    act(() => probe.current?.skip(1))
-    expect(probe.current?.state.skipped).toEqual(['q2', 'q3'])
-  })
-
-  it("parks and skips the open set on one screen: the set stays the form, so its wording is the set's", async () => {
-    sdk.statuses = ['RESULTS', 'ONGOING', 'ONGOING']
+  it('with nothing open and nothing cast, F still lists every question', async () => {
+    sdk.checkVoted = []
+    sdk.statuses = ['PAUSED', 'PAUSED', 'PAUSED']
     await renderFlow()
-    act(() => probe.current?.park(1))
-    expect(probe.current?.screen).toEqual({ kind: 'roomOpen', index: 1 })
-    expect(probe.current?.form).toEqual([1, 2])
-    act(() => probe.current?.resume(1))
-    act(() => probe.current?.skip(1))
-    expect(probe.current?.screen).toEqual({ kind: 'roomSkipped', index: 1 })
-    expect(probe.current?.form).toEqual([1, 2])
-    expect(sdk.vote).not.toHaveBeenCalled()
+    expect(probe.current?.facts.allQuestions).toBe(true)
+    expect(probe.current?.screen).toEqual({ kind: 'roomAll' })
   })
 
-  it('a vote that did not start paused keeps the stepped set, whatever its questions say', async () => {
-    sdk.initialStatus = undefined
-    sdk.statuses = ['RESULTS', 'ONGOING', 'ONGOING']
-    await renderFlow()
-    expect(probe.current?.facts.openSetTogether).toBe(false)
-    expect(probe.current?.facts.room).not.toBeNull()
-    expect(probe.current?.screen).toEqual({ kind: 'question', index: 1, paused: false, set: true })
-    expect(probe.current?.form).toEqual([1, 2])
-  })
-
-  it('a together vote with every question open is one set on one screen, cast in one batch', async () => {
+  // C, every question open: the open set on one screen.
+  // C once a question is not open acts as F.
+  // A question this voter may not vote keeps the room, but none is closed to them: C stays the open set.
+  it('a paused together vote with every question open is one screen, cast in one batch', async () => {
     sdk.statuses = ['ONGOING', 'ONGOING', 'ONGOING']
     sdk.checkVoted = []
     await renderFlow()
     expect(probe.current?.facts.room).not.toBeNull()
-    expect(probe.current?.screen).toEqual({ kind: 'roomSet', set: [0, 1, 2], paused: false })
+    expect(probe.current?.screen).toEqual({ kind: 'roomAll' })
     act(() => sdk.watch?.({ '0': '0' }, { name: '0' }))
     act(() => sdk.watch?.({ '1': '1' }, { name: '1' }))
     act(() => sdk.watch?.({ '2': '0' }, { name: '2' }))
     await act(async () => {
-      await probe.current?.castQuestion(2)
+      await probe.current?.castGroup()
     })
     expect(sdk.vote).toHaveBeenCalledTimes(1)
     expect(sdk.vote.mock.calls[0][0]).toEqual({ '0': '0', '1': '1', '2': '0' })
   })
 
-  it('a vote with every question open and no together layout keeps the classic flow', async () => {
-    sdk.voterLayout = undefined
-    sdk.statuses = ['ONGOING', 'ONGOING', 'ONGOING']
-    sdk.checkVoted = []
-    await renderFlow()
-    expect(probe.current?.facts.openSetTogether).toBe(false)
-    expect(probe.current?.facts.room).toBeNull()
-    expect(probe.current?.screen.kind).not.toMatch(/^room/)
-  })
-
-  it('a together vote with one question left open is not the room: the classic flow', async () => {
-    sdk.statuses = ['CANCELED', 'CANCELED', 'ONGOING']
-    sdk.checkVoted = []
-    await renderFlow()
-    expect(probe.current?.facts.openSetTogether).toBe(true)
-    expect(probe.current?.facts.room).toBeNull()
-    expect(probe.current?.screen.kind).not.toMatch(/^room/)
-  })
-
-  it('a together vote with every question open and cast: the voted screen names the whole set', async () => {
+  it('a together vote with every question open and cast: the voted view (spec D2)', async () => {
     sdk.statuses = ['ONGOING', 'ONGOING', 'ONGOING']
     sdk.checkVoted = ['q1', 'q2', 'q3']
     await renderFlow()
     expect(probe.current?.facts.room).not.toBeNull()
-    expect(probe.current?.screen).toEqual({ kind: 'roomVoted', index: 0, record: 'recorded', set: [0, 1, 2] })
+    expect(probe.current?.screen).toEqual({ kind: 'voted' })
+  })
+})
+
+describe('VoterFlowProvider, every question on one screen (voterLayout together)', () => {
+  beforeEach(() => {
+    sdk.voterLayout = 'together'
+  })
+
+  it('a vote with no stored layout that did not start paused shows its open set together', async () => {
+    sdk.initialStatus = undefined
+    sdk.voterLayout = undefined
+    sdk.statuses = ['ONGOING', 'ONGOING', 'ONGOING']
+    sdk.checkVoted = []
+    await renderFlow()
+    expect(probe.current?.facts.openSetTogether).toBe(true)
+    expect(probe.current?.screen).toEqual({ kind: 'roomSet', set: [0, 1, 2] })
+  })
+
+  it('casts only the open questions, whatever answers the disabled ones hold', async () => {
+    sdk.statuses = ['RESULTS', 'ONGOING', 'PAUSED']
+    await renderFlow()
+    expect(probe.current?.screen).toEqual({ kind: 'roomAll' })
+    // Question 1 (closed, voted) and 3 (to open) hold answers too: neither is sent.
+    act(() => sdk.watch?.({ '0': '1' }, { name: '0' }))
+    act(() => sdk.watch?.({ '2': '1' }, { name: '2' }))
+    act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
+    await act(async () => {
+      await probe.current?.castGroup()
+    })
+    expect(sdk.vote).toHaveBeenCalledTimes(1)
+    expect(sdk.vote.mock.calls[0][0]).toEqual({ '1': '0' })
+  })
+
+  it('leaves out a paused question and an open one already voted', async () => {
+    sdk.q3Votes = 1
+    sdk.statuses = ['ONGOING', 'ONGOING', 'PAUSED']
+    sdk.checkVoted = ['q1']
+    await renderFlow()
+    expect(probe.current?.facts.room?.questions.map((question) => question.state)).toEqual(['open', 'open', 'paused'])
+    expect(probe.current?.facts.room?.questions[0].cast).toBe('recorded')
+    act(() => sdk.watch?.({ '0': '1' }, { name: '0' }))
+    act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
+    act(() => sdk.watch?.({ '2': '1' }, { name: '2' }))
+    await act(async () => {
+      await probe.current?.castGroup()
+    })
+    expect(sdk.vote).toHaveBeenCalledTimes(1)
+    expect(sdk.vote.mock.calls[0][0]).toEqual({ '1': '0' })
+  })
+
+  it('keeps the answers of a cast that landed, and only those, for the read-only questions', async () => {
+    sdk.statuses = ['RESULTS', 'ONGOING', 'PAUSED']
+    await renderFlow()
+    act(() => sdk.watch?.({ '2': '1' }, { name: '2' }))
+    act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
+    await act(async () => {
+      await probe.current?.castGroup()
+    })
+    expect(probe.current?.state.landed).toEqual({ '1': '0' })
+  })
+
+  it('a cast the check then finds voted elsewhere lands nothing: no answer is named for it', async () => {
+    sdk.statuses = ['RESULTS', 'ONGOING', 'PAUSED']
+    await renderFlow()
+    act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
+    // On a plain census the SDK recovers the vote id of a vote cast elsewhere: no proof the cast landed.
+    sdk.vote.mockImplementationOnce(async () => {
+      sdk.checkVoted = ['q1', 'q2']
+      sdk.voteIds = { q2: 'vote-elsewhere' }
+      return false
+    })
+    await act(async () => {
+      await probe.current?.castGroup()
+    })
+    expect(probe.current?.state.votedElsewhere).toEqual(['q2'])
+    expect(probe.current?.state.sent['1']).toBe('0')
+    expect(probe.current?.state.landed).toEqual({})
+  })
+
+  // Renders the together screen with question 2 read-only once recorded, and runs a cast whose SDK status passes
+  // through `inFlight` (rendered while the cast runs) before it ends on `final`.
+  const castTwoHeld = async (inFlight: Record<string, string>, final: Record<string, string>) => {
+    sdk.statuses = ['RESULTS', 'ONGOING', 'ONGOING']
+    const ReadOnlyQ2 = () =>
+      useVoterFlow().facts.room?.questions[1].cast === 'recorded' ? <QuestionReadOnly index={1} /> : null
+    const view = () => (
+      <AllProviders>
+        <VoterFlowProvider brand={{ branded: false, name: 'Ateneu' }}>
+          <Probe />
+          <ReadOnlyQ2 />
+        </VoterFlowProvider>
+      </AllProviders>
+    )
+    const { rerender } = render(view())
+    await waitFor(() => expect(probe.current?.facts.membership).toBe('ok'))
+    act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
+    act(() => sdk.watch?.({ '2': '1' }, { name: '2' }))
+    let finish: () => void = () => undefined
+    sdk.vote.mockImplementationOnce(
+      () =>
+        new Promise<string | false>(
+          (resolve) =>
+            (finish = () => {
+              sdk.checkVoted = ['q1', 'q2']
+              sdk.voteStatus = final
+              sdk.errors = { root: { vote: { message: 'errors.vote_failed' } } }
+              resolve(false)
+            })
+        )
+    )
+    let cast: Promise<void> | undefined
+    act(() => {
+      cast = probe.current?.castGroup()
+    })
+    sdk.voteStatus = inFlight
+    rerender(view())
+    await act(async () => {
+      finish()
+      await cast
+    })
+  }
+
+  it('a cast of two that lands one keeps its answer, and says the failure on the other', async () => {
+    // The SDK signs and sends both questions; the relay confirms question 2 and refuses question 3.
+    await castTwoHeld({ q2: 'submitting', q3: 'submitting' }, { q2: 'confirmed', q3: 'failed' })
+    expect(probe.current?.state).toMatchObject({
+      landed: { '1': '0' },
+      votedElsewhere: [],
+      castError: 'errors.vote_failed',
+      castQuestionId: 'q3',
+    })
+    // The read-only question ticks the answer that landed, as for a set that landed whole.
+    expect(await screen.findByRole('radio', { name: 'Yes' })).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'No' })).not.toBeChecked()
+  })
+
+  it('a cast of two that fails on one, while the other is found on chain unrelayed, names no answer for it', async () => {
+    // Another device cast question 2 while this page was stale: the SDK's own check marks it 'confirmed' as the cast
+    // begins, and signs and sends question 3 alone, which the relay refuses.
+    await castTwoHeld({ q2: 'confirmed', q3: 'submitting' }, { q2: 'confirmed', q3: 'failed' })
+    expect(probe.current?.state).toMatchObject({
+      landed: {},
+      votedElsewhere: ['q2'],
+      castError: 'errors.vote_failed',
+      castQuestionId: 'q3',
+    })
+    expect(await screen.findByRole('radio', { name: 'Yes' })).not.toBeChecked()
+    expect(screen.getByRole('radio', { name: 'No' })).not.toBeChecked()
+  })
+
+  it('a set whose earlier cast had an unknown outcome, found whole on chain, names its answers', async () => {
+    sdk.statuses = ['RESULTS', 'ONGOING', 'ONGOING']
+    await renderFlow()
+    act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
+    act(() => sdk.watch?.({ '2': '1' }, { name: '2' }))
+    sdk.vote.mockImplementationOnce(async () => {
+      sdk.errors = { root: { vote: { message: 'errors.vote_unconfirmed' } } }
+      return false
+    })
+    await act(async () => {
+      await probe.current?.castGroup()
+    })
+    expect(probe.current?.state.uncertain).toEqual(['q2', 'q3'])
+    sdk.vote.mockImplementationOnce(async () => {
+      sdk.checkVoted = ['q1', 'q2', 'q3']
+      sdk.errors = { root: { vote: { message: 'errors.vote_failed' } } }
+      return false
+    })
+    await act(async () => {
+      await probe.current?.castGroup()
+    })
+    expect(probe.current?.state).toMatchObject({ landed: { '1': '0', '2': '1' }, votedElsewhere: [] })
+  })
+
+  it('a question that closes while answered stays on the same screen and is left out of the cast', async () => {
+    sdk.statuses = ['RESULTS', 'ONGOING', 'ONGOING']
+    const { reread } = await renderFlow()
+    act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
+    act(() => sdk.watch?.({ '2': '1' }, { name: '2' }))
+    sdk.statuses = ['RESULTS', 'ONGOING', 'RESULTS']
+    reread()
+    await waitFor(() => expect(probe.current?.facts.room?.questions[2].state).toBe('closed'))
+    expect(probe.current?.screen).toEqual({ kind: 'roomAll' })
+    await act(async () => {
+      await probe.current?.castGroup()
+    })
+    expect(sdk.vote.mock.calls[0][0]).toEqual({ '1': '0' })
+  })
+
+  it('casts nothing when no question is open', async () => {
+    sdk.statuses = ['RESULTS', 'PAUSED', 'PAUSED']
+    await renderFlow()
+    expect(probe.current?.screen).toEqual({ kind: 'roomAll' })
+    await act(async () => {
+      await probe.current?.castGroup()
+    })
+    expect(sdk.vote).not.toHaveBeenCalled()
+  })
+
+  it('a vote with one question left keeps the single room question', async () => {
+    sdk.statuses = ['CANCELED', 'CANCELED', 'ONGOING']
+    sdk.checkVoted = []
+    await renderFlow()
+    expect(probe.current?.screen.kind).not.toBe('roomAll')
+  })
+})
+
+describe('VoterFlowProvider, the walk', () => {
+  const answerQ2 = () => act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
+  // The SDK's relay confirms question 2 during the cast (`voteStatus`), as only a relay of this device does.
+  const relaysQ2 = () =>
+    sdk.vote.mockImplementationOnce(async () => {
+      sdk.voteStatus = { ...sdk.voteStatus, q2: 'confirmed' }
+      return 'vote-2'
+    })
+
+  it('lands on the first votable question and stores it in history once, without a new entry', async () => {
+    const replace = vi.spyOn(window.history, 'replaceState')
+    const push = vi.spyOn(window.history, 'pushState')
+    await renderFlow()
+    await waitFor(() => expect(probe.current?.screen).toEqual({ kind: 'question', index: 1, votable: true }))
+    expect(probe.current?.walk).toEqual([0, 1, 2])
+    expect(probe.current?.state.step).toEqual({ name: 'question', index: 1 })
+    expect(replace.mock.calls.map(([state]) => (state as { voterStep?: unknown })?.voterStep)).toContainEqual({
+      name: 'question',
+      index: 1,
+    })
+    expect(push).not.toHaveBeenCalled()
+  })
+
+  it('moves to any question of the walk and to the summary, and Back restores the step', async () => {
+    await renderFlow()
+    act(() => probe.current?.goTo({ name: 'question', index: 0 }))
+    expect(probe.current?.screen).toEqual({ kind: 'question', index: 0, votable: false })
+    expect(window.history.state.voterStep).toEqual({ name: 'question', index: 0 })
+    // A question to open, read-only: the vote started paused and it has no votes.
+    act(() => probe.current?.goTo({ name: 'question', index: 2 }))
+    expect(probe.current?.screen).toEqual({ kind: 'question', index: 2, votable: false })
+    act(() => probe.current?.goTo({ name: 'summary' }))
+    expect(probe.current?.screen).toEqual({ kind: 'summary' })
+    act(() => {
+      window.dispatchEvent(new PopStateEvent('popstate', { state: { voterStep: { name: 'question', index: 0 } } }))
+    })
+    expect(probe.current?.screen).toEqual({ kind: 'question', index: 0, votable: false })
+  })
+
+  it('Forward after Back restores the later step', async () => {
+    await renderFlow()
+    act(() => probe.current?.goTo({ name: 'question', index: 0 }))
+    act(() => probe.current?.goTo({ name: 'summary' }))
+    act(() => {
+      window.dispatchEvent(new PopStateEvent('popstate', { state: { voterStep: { name: 'question', index: 0 } } }))
+    })
+    expect(probe.current?.screen).toEqual({ kind: 'question', index: 0, votable: false })
+    act(() => {
+      window.dispatchEvent(new PopStateEvent('popstate', { state: { voterStep: { name: 'summary' } } }))
+    })
+    expect(probe.current?.screen).toEqual({ kind: 'summary' })
+  })
+
+  it('a step from history is ignored while nobody is identified', async () => {
+    const { reread } = await renderFlow()
+    act(() => probe.current?.signOut())
+    sdk.connected = false
+    reread()
+    act(() => {
+      window.dispatchEvent(new PopStateEvent('popstate', { state: { voterStep: { name: 'question', index: 0 } } }))
+    })
+    expect(probe.current?.state.step).toBeNull()
+    sdk.connected = true
+    reread()
+    await waitFor(() => expect(probe.current?.screen).toEqual({ kind: 'question', index: 1, votable: true }))
+  })
+
+  it('a question that opens while the voter reads it turns votable in place', async () => {
+    const { reread } = await renderFlow()
+    act(() => probe.current?.goTo({ name: 'question', index: 2 }))
+    sdk.statuses = ['RESULTS', 'ONGOING', 'ONGOING']
+    reread()
+    await waitFor(() => expect(probe.current?.screen).toEqual({ kind: 'question', index: 2, votable: true }))
+  })
+
+  it('casts the question alone, naming it in `only`, and the last cast moves to the summary', async () => {
+    await renderFlow()
+    answerQ2()
+    relaysQ2()
+    await act(async () => {
+      await probe.current?.castQuestion(1)
+    })
+    expect(sdk.vote).toHaveBeenCalledTimes(1)
+    expect(sdk.vote.mock.calls[0]).toEqual([{ '1': '0' }, { only: ['q2'] }])
+    expect(probe.current?.state).toMatchObject({
+      castQuestionId: 'q2',
+      castError: null,
+      castDone: true,
+      justCast: true,
+    })
+    expect(probe.current?.screen).toEqual({ kind: 'summary' })
+  })
+
+  it('a cast that leaves another question votable moves to the next question, not the summary', async () => {
+    sdk.statuses = ['RESULTS', 'ONGOING', 'ONGOING']
+    await renderFlow()
+    answerQ2()
+    relaysQ2()
+    await act(async () => {
+      await probe.current?.castQuestion(1)
+    })
+    expect(sdk.vote.mock.calls[0][1]).toEqual({ only: ['q2'] })
+    expect(probe.current?.state.castDone).toBe(false)
+    expect(probe.current?.screen).toEqual({ kind: 'question', index: 2, votable: true })
+  })
+
+  it('the relay confirming the question is a landing, though the cast reports another question failed', async () => {
+    sdk.statuses = ['RESULTS', 'ONGOING', 'ONGOING']
+    await renderFlow()
+    answerQ2()
+    sdk.vote.mockImplementationOnce(async () => {
+      sdk.voteStatus = { q2: 'confirmed', q3: 'failed' }
+      sdk.errors = { root: { vote: { message: 'errors.vote_failed' } } }
+      return false
+    })
+    await act(async () => {
+      await probe.current?.castQuestion(1)
+    })
+    expect(probe.current?.state.castError).toBeNull()
+    expect(probe.current?.state.landed).toEqual({ '1': '0' })
+    expect(probe.current?.screen).toEqual({ kind: 'question', index: 2, votable: true })
+  })
+
+  it('a question the check then finds on chain was voted elsewhere: nothing landed, no error', async () => {
+    await renderFlow()
+    answerQ2()
+    // On a plain census the SDK recovers the vote id of a vote cast elsewhere: no proof the cast landed.
+    sdk.vote.mockImplementationOnce(async () => {
+      sdk.checkVoted = ['q1', 'q2']
+      sdk.voteIds = { q2: 'vote-elsewhere' }
+      return false
+    })
+    await act(async () => {
+      await probe.current?.castQuestion(1)
+    })
+    expect(probe.current?.state).toMatchObject({ votedElsewhere: ['q2'], castError: null, landed: {} })
+  })
+
+  it('an unknown outcome keeps the voter on the question, with the sentence and the doubt on it', async () => {
+    await renderFlow()
+    answerQ2()
+    sdk.pendingVotes = { q2: true }
+    sdk.vote.mockResolvedValueOnce(false)
+    sdk.errors = { root: { vote: { message: 'errors.vote_unconfirmed' } } }
+    await act(async () => {
+      await probe.current?.castQuestion(1)
+    })
+    expect(probe.current?.state).toMatchObject({ castQuestionId: 'q2', castUnconfirmed: true, uncertain: ['q2'] })
+    expect(probe.current?.screen).toEqual({ kind: 'question', index: 1, votable: true })
+  })
+
+  it('a refusal for eligibility says the voter may no longer vote this question, and is not dated as late', async () => {
+    await renderFlow()
+    answerQ2()
+    sdk.vote.mockResolvedValueOnce(false)
+    sdk.errors = { root: { vote: { message: 'errors.vote_eligibility_changed' } } }
+    await act(async () => {
+      await probe.current?.castQuestion(1)
+    })
+    expect(probe.current?.state).toMatchObject({
+      castError: 'errors.vote_ineligible_question',
+      castQuestionId: 'q2',
+      castFailedAt: null,
+    })
+  })
+
+  it('a failed cast keeps the voter on the question; moving away drops its sentence', async () => {
+    await renderFlow()
+    answerQ2()
+    sdk.vote.mockResolvedValueOnce(false)
+    sdk.errors = { root: { vote: { message: 'errors.vote_failed' } } }
+    await act(async () => {
+      await probe.current?.castQuestion(1)
+    })
+    expect(probe.current?.state).toMatchObject({ castError: 'errors.vote_failed', castQuestionId: 'q2' })
+    expect(probe.current?.screen).toEqual({ kind: 'question', index: 1, votable: true })
+    act(() => probe.current?.goTo({ name: 'summary' }))
+    expect(probe.current?.state.castError).toBeNull()
+  })
+
+  // The browser's Back cannot be turned off while a cast runs: the step is put back, so the cast's outcome is seen.
+  const castHeld = (settle: (resolve: (value: string | false) => void) => void) => {
+    let finish: () => void = () => undefined
+    sdk.vote.mockImplementationOnce(() => new Promise<string | false>((resolve) => (finish = () => settle(resolve))))
+    let cast: Promise<void> | undefined
+    act(() => {
+      cast = probe.current?.castQuestion(1)
+    })
+    return async () => {
+      await act(async () => {
+        finish()
+        await cast
+      })
+    }
+  }
+  const back = (state: unknown) =>
+    act(() => {
+      window.dispatchEvent(new PopStateEvent('popstate', { state }))
+    })
+
+  it('Back during a cast that fails keeps the voter on the question, with the sentence', async () => {
+    await renderFlow()
+    answerQ2()
+    const settle = castHeld((resolve) => {
+      sdk.voteStatus = { q2: 'failed' }
+      sdk.errors = { root: { vote: { message: 'errors.vote_failed' } } }
+      resolve(false)
+    })
+    back({ voterStep: { name: 'question', index: 0 } })
+    expect(probe.current?.screen).toEqual({ kind: 'question', index: 1, votable: true })
+    expect(window.history.state.voterStep).toEqual({ name: 'question', index: 1 })
+    await settle()
+    expect(probe.current?.state).toMatchObject({ castError: 'errors.vote_failed', castQuestionId: 'q2' })
+    expect(probe.current?.screen).toEqual({ kind: 'question', index: 1, votable: true })
+  })
+
+  it('Back during a cast that lands goes on as a cast without Back does', async () => {
+    sdk.statuses = ['RESULTS', 'ONGOING', 'ONGOING']
+    await renderFlow()
+    answerQ2()
+    const settle = castHeld((resolve) => {
+      sdk.voteStatus = { q2: 'confirmed' }
+      resolve('vote-2')
+    })
+    back({ voterStep: { name: 'question', index: 0 } })
+    await settle()
+    expect(probe.current?.state.landed).toEqual({ '1': '0' })
+    expect(probe.current?.screen).toEqual({ kind: 'question', index: 2, votable: true })
+    expect(window.history.state.voterStep).toEqual({ name: 'question', index: 2 })
+  })
+
+  it('Back past the walk during a cast is not held: the page it leaves for is not given a step', async () => {
+    await renderFlow()
+    answerQ2()
+    const settle = castHeld((resolve) => {
+      sdk.voteStatus = { q2: 'confirmed' }
+      resolve('vote-2')
+    })
+    const push = vi.spyOn(window.history, 'pushState')
+    back(null)
+    expect(push).not.toHaveBeenCalled()
+    await settle()
+  })
+
+  it('goTo does nothing while a cast runs', async () => {
+    await renderFlow()
+    answerQ2()
+    let land: (value: string) => void = () => undefined
+    sdk.vote.mockImplementationOnce(() => new Promise<string>((resolve) => (land = resolve)))
+    let cast: Promise<void> | undefined
+    act(() => {
+      cast = probe.current?.castQuestion(1)
+    })
+    act(() => probe.current?.goTo({ name: 'question', index: 0 }))
+    expect(probe.current?.state.step).toEqual({ name: 'question', index: 1 })
+    await act(async () => {
+      land('vote-2')
+      await cast
+    })
+  })
+
+  it('a vote that stored the removed questions choice walks every question of the voter', async () => {
+    sdk.voterQuestions = 'open'
+    await renderFlow()
+    expect(probe.current?.walk).toEqual([0, 1, 2])
+    expect(probe.current?.facts.openSetTogether).toBe(false)
+  })
+
+  it('a step from history that is not on the walk lands the voter again', async () => {
+    await renderFlow()
+    act(() => {
+      window.dispatchEvent(new PopStateEvent('popstate', { state: { voterStep: { name: 'review' } } }))
+    })
+    await waitFor(() => expect(probe.current?.screen).toEqual({ kind: 'question', index: 1, votable: true }))
+  })
+
+  it('a vote that did not start paused walks too, and a paused question of it reads paused', async () => {
+    sdk.initialStatus = undefined
+    sdk.voterLayout = 'oneByOne'
+    sdk.statuses = ['ONGOING', 'ONGOING', 'PAUSED']
+    sdk.checkVoted = []
+    await renderFlow()
+    await waitFor(() => expect(probe.current?.screen).toEqual({ kind: 'question', index: 0, votable: true }))
+    expect(probe.current?.facts.room?.questions[2].state).toBe('paused')
+    expect(probe.current?.facts.byQuestion).toBe(false)
+  })
+
+  // The walk casts one question at a time: question 3, never reached, is not one of the answers that failed.
+  it('a cast that fails as the vote closes counts only the questions tried on the closed screen', async () => {
+    sdk.initialStatus = undefined
+    sdk.voterLayout = 'oneByOne'
+    sdk.statuses = ['ONGOING', 'ONGOING', 'ONGOING']
+    const i18nInstance = await createTestI18n({
+      resources: { en: { common: { 'voter.closed.partly_cast': 'Only {{count}} of your {{total}} answers' } } },
+    })
+    const ClosedOnly = () => (useVoterFlow().screen.kind === 'closed' ? <ClosedScreen /> : null)
+    const closedTree = () => (
+      <AllProviders i18nInstance={i18nInstance}>
+        <VoterFlowProvider brand={{ branded: false, name: 'Ateneu' }}>
+          <Probe />
+          <ClosedOnly />
+        </VoterFlowProvider>
+      </AllProviders>
+    )
+    const view = render(closedTree())
+    await waitFor(() => expect(probe.current?.screen).toEqual({ kind: 'question', index: 1, votable: true }))
+    answerQ2()
+    sdk.vote.mockImplementationOnce(async () => {
+      sdk.voteStatus = { q2: 'failed' }
+      sdk.errors = { root: { vote: { message: 'errors.vote_failed' } } }
+      return false
+    })
+    await act(async () => {
+      await probe.current?.castQuestion(1)
+    })
+    expect(probe.current?.state).toMatchObject({ castError: 'errors.vote_failed', castQuestionId: 'q2' })
+    sdk.statuses = ['ENDED', 'ENDED', 'ENDED']
+    sdk.status = 'ENDED'
+    view.rerender(closedTree())
+    await waitFor(() => expect(probe.current?.screen).toEqual({ kind: 'closed' }))
+    expect(screen.getByRole('alert')).toHaveTextContent('Only 1 of your 2 answers')
+  })
+
+  it('a vote paused as a whole lands on the summary, with the pause known to every screen', async () => {
+    sdk.initialStatus = undefined
+    sdk.voterLayout = 'oneByOne'
+    sdk.statuses = ['PAUSED', 'PAUSED', 'PAUSED']
+    sdk.status = 'PAUSED'
+    sdk.checkVoted = []
+    await renderFlow()
+    await waitFor(() => expect(probe.current?.screen).toEqual({ kind: 'summary' }))
+    expect(probe.current?.facts.wholePause).toBe(true)
+  })
+})
+
+describe('VoterFlowProvider, a together vote', () => {
+  beforeEach(() => {
+    sdk.voterLayout = 'together'
+    sdk.initialStatus = undefined
+    sdk.statuses = ['ONGOING', 'ONGOING', 'ONGOING']
+    sdk.checkVoted = []
+  })
+
+  it('casts the open set once, naming each of its questions in `only`', async () => {
+    await renderFlow()
+    expect(probe.current?.screen).toEqual({ kind: 'roomSet', set: [0, 1, 2] })
+    expect(probe.current?.walk).toEqual([])
+    act(() => sdk.watch?.({ '0': '0' }, { name: '0' }))
+    act(() => sdk.watch?.({ '1': '1' }, { name: '1' }))
+    act(() => sdk.watch?.({ '2': '0' }, { name: '2' }))
+    await act(async () => {
+      await probe.current?.castGroup()
+    })
+    expect(sdk.vote).toHaveBeenCalledTimes(1)
+    expect(sdk.vote.mock.calls[0][1]).toEqual({ only: ['q1', 'q2', 'q3'] })
+  })
+
+  it('a question not open shows every question on one screen', async () => {
+    sdk.statuses = ['RESULTS', 'ONGOING', 'ONGOING']
+    await renderFlow()
+    expect(probe.current?.screen).toEqual({ kind: 'roomAll' })
+    expect(probe.current?.facts.allQuestions).toBe(true)
   })
 })

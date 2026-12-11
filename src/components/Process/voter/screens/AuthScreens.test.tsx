@@ -115,6 +115,45 @@ describe('identify', () => {
     expect(screen.getByText('voter.results.check_vote')).toBeInTheDocument()
   })
 
+  it('shows the welcome lead and every question not canceled above the help line and the form', () => {
+    const election = testElection()
+    const questions = election.questions.map((question, index) =>
+      index === 1 ? { ...question, status: 'CANCELED' } : question
+    )
+    renderWithFlow(
+      <IdentifyScreen />,
+      testFlow({
+        election: {
+          ...election,
+          questions: [...questions, { ...questions[0], id: 'q3', title: { default: 'Question 3' } }],
+        } as never,
+        facts: testFacts({ connected: false }),
+      })
+    )
+    const lead = screen.getByText('voter.welcome.lead')
+    const agenda = screen.getByRole('list', { name: 'voter.agenda' })
+    expect(agenda).toHaveTextContent('Question 1')
+    expect(agenda).not.toHaveTextContent('Question 2')
+    expect(agenda).toHaveTextContent('3Question 3')
+    const help = screen.getByText('voter.identify.help')
+    const field = screen.getByRole('textbox', { name: /Member Number/ })
+    expect(lead.compareDocumentPosition(agenda) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(agenda.compareDocumentPosition(help) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(help.compareDocumentPosition(field) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('reached by "Comprova el teu vot" it shows neither the lead nor the agenda', () => {
+    renderWithFlow(
+      <IdentifyScreen />,
+      testFlow({
+        facts: testFacts({ connected: false, status: 'ENDED' }),
+        state: { ...initialVoterState, checkReceipt: true },
+      })
+    )
+    expect(screen.queryByText('voter.welcome.lead')).toBeNull()
+    expect(screen.queryByRole('list', { name: 'voter.agenda' })).toBeNull()
+  })
+
   it('from "Comprova el teu vot" Back leaves the check for the closed screen, and a plain identify has no Back', () => {
     const flow = testFlow({
       facts: testFacts({ connected: false, status: 'ENDED' }),

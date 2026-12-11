@@ -1390,10 +1390,6 @@
       "scroll_to_load": "Desplázate para cargar más..."
     },
     "new_option": "Añadir nueva opción",
-    "one_by_one": {
-      "hint": "Cuando abres varias preguntas a la vez, los votantes responden una por pantalla. Desactívalo para mostrarlas todas en una sola pantalla.",
-      "label": "Pregunta a pregunta"
-    },
     "option": {
       "description_placeholder": "Descripción (opcional)",
       "placeholder": "Opción {{number}}",
@@ -1417,14 +1413,57 @@
     },
     "settings": "Configuración",
     "start_datetime": "Fecha y hora de inicio",
-    "start_paused": {
-      "hint": "Las preguntas empiezan en pausa. Las abres desde la página de la votación, una a una, por grupos o todas a la vez.",
-      "label": "Abre tú mismo las preguntas",
-      "locked": "Este borrador ya empieza en pausa. Aquí no puedes cambiarlo."
+    "voter_layout": {
+      "description": "Elige cuándo se abre cada pregunta y cómo las recorren los votantes.",
+      "edit": "Cambiar",
+      "layout": {
+        "label": "¿Cómo se muestran las preguntas?",
+        "one_by_one": "Una por pantalla",
+        "one_by_one_help": "Los votantes ven una pregunta cada vez y votan cada una por separado. Ideal para muchas preguntas o preguntas largas.",
+        "together": "Todas en una pantalla",
+        "together_help": "Los votantes ven todas las preguntas juntas y las votan todas a la vez. Ideal para pocas preguntas cortas."
+      },
+      "locked": "Este borrador ya tiene esta configuración. Aquí no la puedes cambiar.",
+      "opening": {
+        "label": "¿Quién abre las preguntas?",
+        "paused": "Las abro yo",
+        "paused_help": "Las preguntas empiezan en pausa. Las abres y las cierras desde la página de la votación, una a una o en grupos. Ideal para una reunión en directo.",
+        "start": "Automáticamente",
+        "start_help": "Todas las preguntas se abren al inicio y se cierran cuando termina la votación. Ideal para votaciones que duran varios días."
+      },
+      "preview": {
+        "by_question_all": "Los votantes pueden recorrer todas las preguntas, una por pantalla, y votar cada una mientras está abierta. Las preguntas en pausa y las cerradas muestran su estado.",
+        "by_question_together_all": "Los votantes ven todas las preguntas en una pantalla y votan las abiertas. Las preguntas en pausa y las cerradas muestran su estado.",
+        "closed": "Cerrada",
+        "example": "Un ejemplo con preguntas de muestra",
+        "hide": "Ocultar la vista previa",
+        "one_by_one": "Los votantes ven una pregunta por pantalla y votan cada una por separado, o se abstienen. Al final, un resumen muestra cada pregunta con su voto y su comprobante.",
+        "open": "Abierta ahora",
+        "question": "Pregunta {{number}}",
+        "show": "Mostrar la vista previa",
+        "step": "Pregunta {{current}} de {{total}}",
+        "title": "Qué ven los votantes",
+        "together_all": "Los votantes ven todas las preguntas en una pantalla y las votan todas a la vez. Si cierras una pregunta antes de tiempo, sigue visible para los votantes, sin poder votarla.",
+        "voted": "Votada",
+        "waiting": "Aún no se ha abierto"
+      },
+      "save": "Guardar",
+      "summary": {
+        "layout": {
+          "label": "Cómo se muestran"
+        },
+        "opening": {
+          "label": "Apertura de las preguntas",
+          "paused": "Cuando las abro yo",
+          "start": "Cuando empieza la votación"
+        }
+      },
+      "title": "Cómo ven los votantes las preguntas",
+      "usual": "Esta es la configuración habitual. Puedes cambiarla hasta que publiques."
     },
     "voter_results": {
-      "help_all": "Quien vota puede ver los resultados en la página de votación. Los resultados ocultos hasta el final aparecen cuando acaba la votación.",
-      "help_by_question": "Quien vota ve el resultado de cada pregunta cuando se cierra, y todos los resultados cuando acaba la votación.",
+      "help_all": "Quien vota ve el resultado de cada pregunta cuando la ha votado o cuando se cierra, y todos los resultados cuando acaba la votación. Los resultados ocultos hasta el final aparecen cuando acaba la votación.",
+      "help_by_question": "Quien vota ve el resultado de cada pregunta cuando la ha votado o cuando se cierra, y todos los resultados cuando acaba la votación.",
       "help_by_question_hidden": "Con los resultados ocultos, los votantes los verán todos cuando acabe la votación.",
       "label": "Mostrar los resultados a los votantes"
     },
@@ -1938,28 +1977,17 @@
       "card_title": "¿Crees que es un error?",
       "title": "No tienes derecho a voto en esta votación"
     },
-    "not_you": "¿No eres tú? <exit>Cerrar sesión</exit>",
     "paused": {
-      "body": "La organización ha detenido la votación temporalmente. Ahora mismo no se puede votar.",
-      "card_body": "Esta página se actualiza sola cuando se reanude. La votación se cierra el {{date}} a las {{time}}.",
-      "card_title": "Vuelve dentro de un rato",
       "notice_body": "No cierres la página: podrás continuar cuando se reanude.",
       "notice_end": "La votación se cierra el {{date}} a las {{time}}.",
       "notice_title": "La votación se ha detenido temporalmente."
     },
     "progress": {
       "question": "Pregunta {{current}} de {{total}}",
-      "review": "Revisión",
-      "room_lost": "Pregunta {{current}} de {{total}}, error: tu voto no se ha registrado",
-      "room_lost_set": "Preguntas {{numbers}} de {{total}}, error: algunos de tus votos no se han registrado",
       "room_none_one": "Ninguna pregunta abierta. {{count}} de {{total}} cerrada",
       "room_none_many": "Ninguna pregunta abierta. {{count}} de {{total}} cerradas",
       "room_none_other": "Ninguna pregunta abierta. {{count}} de {{total}} cerradas",
-      "room_not_started": "Todavía no se ha abierto ninguna pregunta",
-      "room_open": "Pregunta {{current}} de {{total}}, abierta ahora",
-      "room_skipped": "Pregunta {{current}} de {{total}}, abierta. No la has votado.",
-      "room_voted": "Pregunta {{current}} de {{total}}, ya has votado",
-      "room_voted_set": "Preguntas {{numbers}} de {{total}}, ya has votado"
+      "room_open": "Pregunta {{current}} de {{total}}, abierta ahora"
     },
     "question": {
       "approval_over": "Elige como máximo {{max}}. Desmarca las que sobren para continuar.",
@@ -1984,12 +2012,8 @@
       "missing_one": "Falta {{count}}.",
       "missing_many": "Faltan {{count}}.",
       "missing_other": "Faltan {{count}}.",
-      "rank_all": "Ordenarlas todas",
       "rank_position": "En la posición {{position}} de {{total}}. Tócala para quitarla.",
       "rank_unranked": "Sin ordenar. Tócala para ponerla en la posición {{position}}."
-    },
-    "rail": {
-      "review": "Revisa y emite el voto"
     },
     "receipt": {
       "anonymous_warning": "<strong>Voto anónimo:</strong> guarda ahora este comprobante, la plataforma no podrá volver a mostrártelo.",
@@ -2056,26 +2080,16 @@
     },
     "review": {
       "cast": "Emitir el voto",
-      "change": "Cambiar",
-      "change_label": "Cambiar la respuesta a {{question}}",
-      "kicker": "Último paso",
       "note": "Una vez emitido, no se puede cambiar.",
-      "retry": "Volver a intentarlo",
-      "title": "Esto es lo que votarás",
-      "weight_label": "Peso de tu voto",
-      "weight_value": "Tu voto vale {{weight}}"
+      "retry": "Volver a intentarlo"
     },
     "room": {
-      "closed_label": "Pregunta {{number}}, cerrada",
-      "closed_title": "La pregunta {{number}} se ha cerrado",
-      "closed_voted_help": "Has votado.",
       "fold_closed": "Preguntas {{from}} a {{to}}",
       "fold_closed_note": "Cerradas.",
       "fold_more_one": "{{count}} pregunta más",
       "fold_more_many": "{{count}} preguntas más",
       "fold_more_other": "{{count}} preguntas más",
       "fold_more_note": "De la {{from}} a la {{to}}.",
-      "kicker": "Las preguntas se abren una a una.",
       "kicker_set": "Las preguntas se abren juntas.",
       "late_help": "Tu voto llegó después de que se cerrara la pregunta y no se ha contabilizado.",
       "late_title": "Tu voto llegó demasiado tarde",
@@ -2083,35 +2097,20 @@
       "lost_help": "Tu voto se autorizó, pero no ha llegado al registro y este dispositivo no puede volver a enviarlo. Ponte en contacto con la organización.",
       "lost_help_several": "Tus votos se autorizaron, pero no han llegado al registro y este dispositivo no puede volver a enviarlos. Ponte en contacto con la organización.",
       "lost_title": "Ha habido un error al enviar tu voto",
-      "lost_title_set_one": "Tu voto de la pregunta {{numbers}} no se ha registrado",
-      "lost_title_set_many": "Tus votos de las preguntas {{numbers}} no se han registrado",
-      "lost_title_set_other": "Tus votos de las preguntas {{numbers}} no se han registrado",
       "lost_title_several": "Ha habido un error al enviar tus votos",
-      "missed_help": "No la has votado.",
-      "missed_title": "La pregunta {{number}} se ha cerrado",
-      "next": "La siguiente",
       "none_body": "Cuando se abra una, aparecerá aquí sola. No hace falta que recargues la página.",
       "none_title": "Ahora mismo no hay ninguna pregunta abierta",
-      "not_started_body": "Cuando la organización abra la primera pregunta, aparecerá aquí sola. No hace falta que recargues la página.",
       "not_started_line": "Aún no ha empezado",
-      "not_started_title": "La votación aún no ha empezado",
       "note_weighted": "Tu voto vale {{weight}}. Una vez emitido, no se puede cambiar.",
       "open_label": "Pregunta {{number}}, abierta ahora",
-      "open_label_set": "Preguntas abiertas ahora",
+      "open_now": "Preguntas abiertas ahora: {{numbers}}",
       "open_title": "Hay una pregunta abierta",
       "open_title_set": "Hay preguntas abiertas",
-      "paused_label": "Pregunta {{number}}, en pausa",
       "paused_title_set": "Estas preguntas están en pausa",
-      "preparing": "Se está preparando la siguiente pregunta. Aparecerá aquí sola cuando se abra.",
-      "questions": "Las preguntas",
+      "read_prev": "Pregunta anterior",
+      "result_provisional": "Resultado provisional",
       "result_title": "Resultado",
       "show_them": "Muéstralas",
-      "skip": "No votar esta pregunta",
-      "skip_set": "No votar estas preguntas",
-      "skipped_help": "No se ha enviado nada. Mientras siga abierta, aún puedes votarla.",
-      "skipped_help_set": "No se ha enviado nada. Mientras sigan abiertas, aún puedes votarlas.",
-      "skipped_title": "No has votado la pregunta {{number}}",
-      "skipped_title_set": "No has votado estas preguntas",
       "state": {
         "canceled": "Cancelada",
         "closed": "Cerrada",
@@ -2125,21 +2124,15 @@
         "open_skipped": "Abierta. No la has votado.",
         "open_voted": "Has votado. Esperando a que se cierre.",
         "paused": "En pausa",
+        "voted": "Votada",
         "waiting": "Aún no se ha abierto"
       },
       "unconfirmed_help": "Ha habido un error de conexión al enviarlo. Es posible que se haya registrado.",
       "unconfirmed_title": "No hemos podido confirmar tu voto",
-      "vote_now": "Vota ahora",
       "vote_question": "Vota la pregunta {{number}}",
-      "vote_question_set": "Vota estas preguntas",
       "voted_elsewhere": "Ya habías votado esta pregunta desde otro dispositivo.",
-      "voted_elsewhere_set": "Ya habías votado estas preguntas desde otro dispositivo.",
-      "voted_elsewhere_some_one": "Ya habías votado la pregunta {{numbers}} desde otro dispositivo.",
-      "voted_elsewhere_some_many": "Ya habías votado las preguntas {{numbers}} desde otro dispositivo.",
-      "voted_elsewhere_some_other": "Ya habías votado las preguntas {{numbers}} desde otro dispositivo.",
-      "voted_title": "Voto emitido en la pregunta {{number}}",
-      "voted_title_set": "Votos emitidos en estas preguntas",
-      "will_vote": "Votarás: <answer>{{answer}}</answer>"
+      "will_vote": "Votarás: <answer>{{answer}}</answer>",
+      "you_voted": "Has votado: <answer>{{answer}}</answer>"
     },
     "sending": {
       "authorizing": "Autorizando el voto",
@@ -2185,9 +2178,27 @@
       "body": "No se puede volver a votar.",
       "title": "Ya has votado"
     },
+    "walk": {
+      "abstain": "Abstente en esta pregunta",
+      "abstain_note": "Abstenerte no envía nada. Puedes votar esta pregunta mientras siga abierta.",
+      "next": "Siguiente",
+      "not_votable": "Ahora no se puede votar la pregunta {{number}}.",
+      "opened": "La pregunta {{number}} está abierta",
+      "opened_many_one": "Hay {{count}} pregunta abierta",
+      "opened_many_many": "Hay {{count}} preguntas abiertas",
+      "opened_many_other": "Hay {{count}} preguntas abiertas",
+      "question_number": "Pregunta {{number}}",
+      "summary": "Resumen",
+      "summary_note_one": "El comprobante de abajo sirve para confirmar que tu voto se ha contado, sin decir qué has votado.",
+      "summary_note_many": "Los comprobantes de abajo sirven para confirmar que tus votos se han contado, sin decir qué has votado.",
+      "summary_note_other": "Los comprobantes de abajo sirven para confirmar que tus votos se han contado, sin decir qué has votado.",
+      "to_summary": "Ir al resumen",
+      "view_question": "Ver la pregunta",
+      "view_question_label": "Ver la pregunta {{number}}",
+      "vote": "Vota"
+    },
     "welcome": {
-      "lead": "Estas son las preguntas de esta votación.",
-      "start": "Empezar a votar"
+      "lead": "Estas son las preguntas de esta votación."
     }
   },
   "voter_anonymity": "Anonimato del votante",
@@ -2332,7 +2343,8 @@
         "title": "La papeleta ya no se puede cambiar"
       },
       "mode": {
-        "all": "Todas a la vez, en una sola papeleta",
+        "all": "Todas a la vez, una pregunta por pantalla",
+        "all_together": "Todas a la vez, en una sola pantalla",
         "by_question": "Pregunta a pregunta, a medida que se abren",
         "by_question_together": "A medida que se abren, todas juntas en una sola pantalla"
       },

@@ -36,7 +36,8 @@ export const VoteStatusLine = ({ context = 'screen' }: { context?: 'head' | 'scr
   // question-by-question vote held between questions reads PROCESS_UNKNOWN from the SDK, so its room says it too.
   if (facts.status === 'PAUSED' || facts.room?.voteState === 'paused') {
     return (
-      <Status.Root size='ballot' tone='warning'>
+      // data-vote-status: the e2e waits for a page to have read the pause, and the line's words are translated copy.
+      <Status.Root size='ballot' tone='warning' data-vote-status='paused'>
         <Status.Indicator />
         {t('voter.status.paused')}
       </Status.Root>
