@@ -23,7 +23,6 @@ import {
 } from '@vocdoni/ballot'
 import { useElection } from '@vocdoni/react-components'
 
-import { abstentionsOf, blankVotesOf } from '~utils/question-tally'
 import { getAnonymityLabels } from '~components/Process/anonymityLabels'
 import { type TFunction } from 'i18next'
 
@@ -634,8 +633,8 @@ export const buildCertificateData = ({
             votingMethod: getVotingMethod(question, t, isWeighted),
             countingBasisLabel,
             submittedBallots: questionResults ? String(questionResults.voteCount ?? 0) : notAvailableLabel,
-            blankVotes: blankVotesOf(questionResults),
-            abstentions: abstentionsOf(questionResults)?.toString(),
+            blankVotes: questionResults?.blankVotes,
+            abstentions: questionResults?.abstentions?.toString(),
             votingPowerUsed: questionTotal === null ? notAvailableLabel : String(questionTotal),
             eligibleVotingPower: totalEligibleVotingPower,
             isWeighted,

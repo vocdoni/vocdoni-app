@@ -3,32 +3,15 @@ import { BallotType, decodeQuestionResults, tryInferQuestionBallotType } from '@
 
 export type Tally = { key: string; value?: number; votes: number }
 
-// shortcut: @vocdoni/api-types lacks these two fields until vocdoni-integrator-sdk#162 ships; drop it on that bump.
-type ExtraCounts = { blankVotes?: string; abstentions?: number }
-
-/**
- * The blank choice's tally, in the tally's unit (weight on a weighted census), as served: a weight can pass 2^53, so it
- * stays a string. Undefined when not served.
- */
-export const blankVotesOf = (results?: QuestionResults): string | undefined =>
-  (results as ExtraCounts | undefined)?.blankVotes || undefined
-
-/**
- * Eligible members who identified and did not answer the question, frozen at its close. Undefined (never 0) on legacy
- * processes and when the backend cannot count them.
- */
-export const abstentionsOf = (results?: QuestionResults): number | undefined =>
-  (results as ExtraCounts | undefined)?.abstentions
-
 /**
  * The results with the blank votes and abstentions the served entry has and they lack. The counts come with or without
  * a tally (a secret question has none until it ends), so they are merged even when the tally is not.
  */
 export const withServedCounts = (results?: QuestionResults, served?: QuestionResults): QuestionResults | undefined => {
-  const blankVotes = blankVotesOf(results) ?? blankVotesOf(served)
-  const abstentions = abstentionsOf(results) ?? abstentionsOf(served)
-  if (blankVotes === blankVotesOf(results) && abstentions === abstentionsOf(results)) return results
-  return { ...results, blankVotes, abstentions } as QuestionResults
+  const blankVotes = results?.blankVotes ?? served?.blankVotes
+  const abstentions = results?.abstentions ?? served?.abstentions
+  if (blankVotes === results?.blankVotes && abstentions === results?.abstentions) return results
+  return { ...results, blankVotes, abstentions }
 }
 
 /**

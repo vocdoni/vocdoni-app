@@ -282,7 +282,7 @@ describe('buildCertificateData', () => {
     const served = buildCertificateData({
       election: createElection(),
       results: createResults({
-        questions: [{ ...createQuestionResults(), blankVotes: '3', abstentions: 0 } as never],
+        questions: [{ ...createQuestionResults(), blankVotes: '3', abstentions: 0 }],
       }),
       t: translate,
       now: new Date('2026-01-03T10:00:00Z'),
