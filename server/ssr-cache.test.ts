@@ -354,9 +354,40 @@ describe('createSsrCacheMiddleware', () => {
       }
     })
 
+    it('ignores x-forwarded-host and x-forwarded-proto unless TRUST_PROXY=true', async () => {
+      const previousAppUrl = process.env.APP_URL
+      const previousTrustProxy = process.env.TRUST_PROXY
+      delete process.env.APP_URL
+      delete process.env.TRUST_PROXY
+
+      try {
+        const renderPage = makeRenderPage()
+        const mw = createSsrCacheMiddleware({ renderPage, getViteServer: () => null, isProduction: true })
+
+        await mw(
+          makeReq('/en/organization/0xabc', 'GET', {
+            host: 'app.example.org',
+            'x-forwarded-host': 'evil.example',
+            'x-forwarded-proto': 'http',
+          }),
+          makeRes(),
+          next
+        )
+
+        expect(Array.from(ssrCache.keys())).toEqual(['https://app.example.org/en/organization/0xabc'])
+      } finally {
+        if (previousAppUrl === undefined) delete process.env.APP_URL
+        else process.env.APP_URL = previousAppUrl
+        if (previousTrustProxy === undefined) delete process.env.TRUST_PROXY
+        else process.env.TRUST_PROXY = previousTrustProxy
+      }
+    })
+
     it('keys the cache on the first forwarded host only, never a poisoned list', async () => {
       const previous = process.env.APP_URL
+      const previousTrustProxy = process.env.TRUST_PROXY
       delete process.env.APP_URL
+      process.env.TRUST_PROXY = 'true'
 
       try {
         const renderPage = makeRenderPage()
@@ -370,13 +401,18 @@ describe('createSsrCacheMiddleware', () => {
 
         expect(Array.from(ssrCache.keys())).toEqual(['http://localhost:13000/en/organization/0xabc'])
       } finally {
-        process.env.APP_URL = previous
+        if (previous === undefined) delete process.env.APP_URL
+        else process.env.APP_URL = previous
+        if (previousTrustProxy === undefined) delete process.env.TRUST_PROXY
+        else process.env.TRUST_PROXY = previousTrustProxy
       }
     })
 
     it('ignores a junk forwarded proto and uses the default scheme', async () => {
       const previous = process.env.APP_URL
+      const previousTrustProxy = process.env.TRUST_PROXY
       delete process.env.APP_URL
+      process.env.TRUST_PROXY = 'true'
 
       try {
         const renderPage = makeRenderPage()
@@ -404,13 +440,18 @@ describe('createSsrCacheMiddleware', () => {
           'https://app.example.org/en/organization/0xabc',
         ])
       } finally {
-        process.env.APP_URL = previous
+        if (previous === undefined) delete process.env.APP_URL
+        else process.env.APP_URL = previous
+        if (previousTrustProxy === undefined) delete process.env.TRUST_PROXY
+        else process.env.TRUST_PROXY = previousTrustProxy
       }
     })
 
     it('falls back to a path-only cache key when the forwarded host is invalid', async () => {
       const previous = process.env.APP_URL
+      const previousTrustProxy = process.env.TRUST_PROXY
       delete process.env.APP_URL
+      process.env.TRUST_PROXY = 'true'
 
       try {
         const renderPage = makeRenderPage()
@@ -420,7 +461,10 @@ describe('createSsrCacheMiddleware', () => {
 
         expect(Array.from(ssrCache.keys())).toEqual(['/en/organization/0xabc'])
       } finally {
-        process.env.APP_URL = previous
+        if (previous === undefined) delete process.env.APP_URL
+        else process.env.APP_URL = previous
+        if (previousTrustProxy === undefined) delete process.env.TRUST_PROXY
+        else process.env.TRUST_PROXY = previousTrustProxy
       }
     })
 

@@ -99,8 +99,17 @@ export const isLegacyProcessId = (id?: string): id is string => !!id && /^(0x)?[
 
 const strip0x = (id: string) => id.replace(/^0x/i, '').toLowerCase()
 
-const gatewayFetch = async <T>(gateway: string, path: string, resource: string): Promise<T> => {
-  const response = await fetch(`${gateway}${path}`)
+const GATEWAY_FETCH_TIMEOUT_MS = 10_000
+
+const gatewayFetch = async <T>(
+  gateway: string,
+  path: string,
+  resource: string,
+  timeoutMs: number = GATEWAY_FETCH_TIMEOUT_MS
+): Promise<T> => {
+  const response = await fetch(`${gateway}${path}`, {
+    signal: AbortSignal.timeout(timeoutMs),
+  })
 
   if (response.status === 404) throw new VochainNotFoundError(resource)
   if (!response.ok) throw new Error(`vochain gateway request failed (${response.status}) for ${path}`)

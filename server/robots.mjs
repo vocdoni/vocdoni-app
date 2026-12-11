@@ -20,7 +20,7 @@ export function robotsTxt(hostname) {
 
 /**
  * Hostname of the public origin the request was made for, resolved like the rest of the
- * server does (APP_URL, then X-Forwarded-Host, then Host), so it holds behind a proxy.
+ * server does (APP_URL, then X-Forwarded-Host when TRUST_PROXY=true, then Host).
  * @param {import('express').Request} req
  * @returns {string} The hostname, or '' when no valid origin can be derived
  */
