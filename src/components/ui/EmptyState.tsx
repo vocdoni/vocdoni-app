@@ -38,7 +38,16 @@ export const EmptyState = ({
         <IconComponent />
       </ChakraEmptyState.Indicator>
     )}
-    {image && <Image src={image} alt={imageAlt ?? ''} _dark={{ filter: 'invert(70%)' }} {...imageProps} />}
+    {image && (
+      <Image
+        src={image}
+        alt={imageAlt ?? ''}
+        loading='lazy'
+        decoding='async'
+        _dark={{ filter: 'invert(70%)' }}
+        {...imageProps}
+      />
+    )}
     <ChakraEmptyState.Title as={titleAs}>{title}</ChakraEmptyState.Title>
     {description && <ChakraEmptyState.Description>{description}</ChakraEmptyState.Description>}
     {children}
