@@ -179,12 +179,15 @@ const spacing = defineTokens.spacing({
   // for the action bar (ui/ActionBar), and above a question's options below `lg`.
   ballot: {
     gutter: { value: '72px' },
-    dock: { value: '150px' },
+    dock: {
+      DEFAULT: { value: '150px' },
+      // The bar of three buttons and its note at its tallest: a 320px screen, the longest locale's weighted-vote note
+      // and three-line labels.
+      stacked: { value: '331px' },
+    },
     options: { value: '22px' },
     // Above the agenda list on the welcome screen: the same 22px.
     agenda: { value: '{spacing.ballot.options}' },
-    // Above the light rule that sets a choice apart under a ballot's answers (V4VoterWideLive 2): the options' 22px.
-    aside: { value: '{spacing.ballot.options}' },
     // What keeps a `lead` column's text at the 560px measure inside the 600px column (sizes `ballot.column` less
     // `lead`). A token, not a calc of the two sizes, so the stress theme moves it.
     lead: { value: '40px' },

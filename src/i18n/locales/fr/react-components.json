@@ -104,8 +104,8 @@
     "wrong_data_description": "Les données fournies ne sont pas correctes",
     "wrong_data_title": "Données incorrectes",
     "invalid_ballot": "Votre vote a été refusé car il ne respecte pas les règles de la question et n'a donc pas été enregistré. Contactez l'organisation.",
-    "vote_already_voted_question": "Vous avez déjà voté pour cette question.",
-    "vote_already_voted_questions": "Vous avez déjà voté pour ces questions.",
+    "vote_already_voted_question": "Vous avez déjà voté sur cette question.",
+    "vote_already_voted_questions": "Vous avez déjà voté sur ces questions.",
     "vote_refused_unavailable": "Le vote anonyme est temporairement indisponible. Réessayez plus tard.",
     "vote_refused_unknown_election": "Votre bulletin contient une question qui ne fait pas partie de ce vote. Rechargez la page et réessayez."
   },

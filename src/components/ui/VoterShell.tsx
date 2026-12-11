@@ -56,7 +56,10 @@ export type VoterShellProps = {
   logo?: ReactNode
   /** The end of the top bar: the language tag, "Surt". */
   actions?: ReactNode
-  /** The vote's title and status: the strip below `lg`, the rail's head from `lg`. Only on screens with the agenda. */
+  /**
+   * The vote's title and status: the strip below `lg`; from `lg` the rail's head, or over the column when there is no
+   * rail.
+   */
   head?: VoterShellHead
   /** The step progress (ui/StepProgress), under the strip's head below `lg`. */
   progress?: ReactNode
@@ -115,13 +118,18 @@ export const VoterShell = ({
           </Box>
         )}
         <Box css={styles.body}>
-          {(head || rail) && (
+          {rail && (
             <Box as='aside' aria-label={railLabel} css={styles.rail} data-scope='voter-shell' data-part='rail'>
               {head && <Box css={styles.railHead}>{headContent}</Box>}
               {rail}
             </Box>
           )}
           <Box as='main' css={styles.main} data-scope='voter-shell' data-part='main'>
+            {head && !rail && (
+              <Box css={styles.columnHead} data-scope='voter-shell' data-part='column-head'>
+                {headContent}
+              </Box>
+            )}
             {children}
           </Box>
         </Box>

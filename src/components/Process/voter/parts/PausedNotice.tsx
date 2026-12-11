@@ -6,7 +6,7 @@ import { formatVoteDay, formatVoteTime } from '../format'
 import { LocalText } from './ScreenParts'
 
 /**
- * Above a question or the review while the vote is paused (board V4VoterWideMore 2): nothing is lost.
+ * Above a question, the summary or every question on one screen while the vote is paused (board V4VoterWideMore 2): nothing is lost.
  * It carries the closing date, which the head no longer shows while the vote is paused.
  */
 export const PausedNotice = () => {

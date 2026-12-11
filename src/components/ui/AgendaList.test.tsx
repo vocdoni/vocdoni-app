@@ -2,13 +2,13 @@ import { render, screen, within } from '~src/test-utils'
 import { AgendaList } from './AgendaList'
 
 describe('AgendaList', () => {
-  it('is a list named by its label, with each title and its note', () => {
+  it('is a list named by its label, with each title', () => {
     render(
       <AgendaList
         label='Preguntes a votar'
         items={[
           { id: 'q1', number: '1', title: 'Comptes anuals de 2025' },
-          { id: 'q2', number: '2', title: 'Dues vocalies', note: 'Fins a 2 persones' },
+          { id: 'q2', number: '2', title: 'Dues vocalies' },
         ]}
       />
     )
@@ -17,6 +17,6 @@ describe('AgendaList', () => {
     const rows = within(list).getAllByRole('listitem')
     expect(rows).toHaveLength(2)
     expect(rows[0]).toHaveTextContent('Comptes anuals de 2025')
-    expect(within(rows[1]).getByText('Fins a 2 persones')).toBeInTheDocument()
+    expect(rows[1]).toHaveTextContent('2Dues vocalies')
   })
 })

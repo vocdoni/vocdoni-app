@@ -49,7 +49,7 @@ export const AuthSummary = ({ census, anonymousVoting, checkStatus, checkIssues 
 
   return (
     <Card.Root variant='section' size='sm'>
-      <HStack justify='space-between' mb='3'>
+      <HStack gap='2' justify='space-between' mb='3'>
         <Text fontWeight='semibold'>{t('voter_auth.summary.title', { defaultValue: 'Voter sign-in' })}</Text>
         <StatusBadge colorPalette={protectionLevelPalettes[level]}>{getProtectionLevelTitle(t, level)}</StatusBadge>
       </HStack>

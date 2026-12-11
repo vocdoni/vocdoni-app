@@ -106,7 +106,7 @@
     "invalid_ballot": "O teu voto foi recusado porque não cumpre as regras da pergunta, por isso não foi registado. Contacta a organização.",
     "vote_already_voted_question": "Já votaste nesta pergunta.",
     "vote_already_voted_questions": "Já votaste nestas perguntas.",
-    "vote_refused_unavailable": "O voto anónimo não está disponível neste momento. Tenta novamente mais tarde.",
+    "vote_refused_unavailable": "A votação anónima está temporariamente indisponível. Tenta novamente mais tarde.",
     "vote_refused_unknown_election": "O teu boletim inclui uma pergunta que não faz parte desta votação. Recarrega a página e tenta novamente."
   },
   "pagination": {

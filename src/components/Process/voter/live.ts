@@ -28,8 +28,8 @@ const VOTER_CHECK_RETRY_MS = 5_000
 /** Its ceiling: each failure doubles the wait up to this (gate F5). */
 const VOTER_CHECK_RETRY_MAX_MS = 60_000
 /**
- * How long "Emet el vot" stays off after review appears (gate F1): on a phone it sits where "Continua" was, so the
- * second tap of a double tap meant for "Continua" must never cast.
+ * How long "Vote" stays off after it appears: on a phone it sits where the tap that brought it landed, so the second
+ * tap of a double tap must never cast.
  */
 export const VOTER_CAST_ARM_MS = 800
 /**

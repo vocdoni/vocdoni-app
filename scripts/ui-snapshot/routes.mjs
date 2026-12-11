@@ -21,6 +21,7 @@ import {
   P_ONGOING,
   P_QBQ,
   RELAY_PENDING,
+  RELAY_REFUSED,
   V_2FA,
   V_ANON,
   V_ANON_ENDED,
@@ -28,8 +29,11 @@ import {
   V_CHECKING,
   V_LIVE,
   V_NOT_IN,
+  V_QBQ_ALL,
   V_QBQ_ANON_SIGNED,
   V_QBQ_BETWEEN,
+  V_QBQ_DONE,
+  V_QBQ_DONE_TOGETHER,
   V_QBQ_ENDED,
   V_QBQ_HELD,
   V_QBQ_LIVE,
@@ -91,18 +95,29 @@ const IDENTIFY = [
   [['css', '[data-scope="checkbox"][data-part="control"]']],
   [['css', onScreen('identify', 'button[type="submit"]')]],
 ]
-const START = [...IDENTIFY, [['css', onScreen('welcome', '[data-scope="action-bar"] button')]]]
-const CONTINUE = [['css', '[data-testid="voter-continue"]']]
-const SINGLE = [...START, [['css', onScreen('question', 'label[data-choice-card]:has(input[value="0"])')]]]
-const MULTIPLE = [...SINGLE, CONTINUE, [['css', '[id="question-1-choice-0-control"]']]]
-const RANKED = [
-  ...MULTIPLE,
-  CONTINUE,
-  [['css', onScreen('question', 'button[data-choice-value="0"]')]],
-  [['css', onScreen('question', 'button[data-choice-value="1"]')]],
-]
-const REVIEW = [...RANKED, [['css', onScreen('question', 'button[data-choice-value="2"]')]], CONTINUE]
-const CAST = [...REVIEW, [['css', '[data-testid="voter-cast"]']]]
+// The walk: identify lands on the first question left to vote. "Vote" casts it alone; "Abstain on this question" and
+// "Next" move on without casting.
+const walkQuestion = (votable, selector) =>
+  `[data-testid="voter-screen"][data-screen="question"][data-votable="${votable}"] ${selector}`
+const CHOOSE = (selector) => [['css', walkQuestion(true, selector)]]
+const SINGLE_CHOICE = CHOOSE('label[data-choice-card]:has(input[value="0"])')
+const MULTIPLE_CHOICE = CHOOSE('[id="question-1-choice-0-control"]')
+const RANK = [0, 1, 2].map((value) => CHOOSE(`button[data-choice-value="${value}"]`))
+// The primary arms 800 ms after the question shows (VOTER_CAST_ARM_MS): a capture of the chosen ballot waits for it.
+const ARMED = [['wait', walkQuestion(true, '[data-testid="voter-cast"]:not([aria-disabled])')]]
+const CAST_IT = [['css', walkQuestion(true, '[data-testid="voter-cast"]')]]
+const ABSTAIN = [['css', walkQuestion(true, '[data-scope="action-bar"] [data-part="tertiary"] button')]]
+const NEXT = [['button', /^(Next|Següent|Go to summary|Ves al resum)$/]]
+const PREVIOUS = [['button', /^(Previous question|Pregunta anterior)$/]]
+const SUMMARY = [['wait', onScreen('summary', 'h1')]]
+// A question's title on the summary, which opens its screen.
+const FROM_SUMMARY = (index) => [['css', onScreen('summary', `[data-question-index="${index}"] h2 button`)]]
+// V_LIVE's three questions in turn: a single choice, a multiple choice (one pick) and a ranking of three.
+const SINGLE = [...IDENTIFY, SINGLE_CHOICE]
+const MULTIPLE = [...IDENTIFY, ABSTAIN, MULTIPLE_CHOICE]
+const RANKED = [...IDENTIFY, ABSTAIN, ABSTAIN, ...RANK]
+const CAST_FIRST = [...SINGLE, ARMED, CAST_IT]
+const CAST_ALL = [...CAST_FIRST, MULTIPLE_CHOICE, ARMED, CAST_IT, ...RANK, ARMED, CAST_IT, SUMMARY]
 // The results (boards V4VoterWideMore 9 to 11). The buttons are named in both languages the captures run in.
 const SHOW_RESULTS = [['button', /^(Show the results|Mostra els resultats)$/]]
 const CHECK_VOTE = [['button', /^(Check your vote|Comprova el teu vot)$/]]
@@ -111,17 +126,12 @@ const COUNTING = [CHECK_VOTE, ...IDENTIFY, SHOW_RESULTS]
 // Anonymous censuses: "Verifica el teu comprovant" is a link on the closed screen and on the authorised-vote screen; the
 // shortened code of the boards (14b) is not a whole code, so submitting it shows the error under the field.
 // Question by question (boards V4VoterWideLive / M4VoterLive and the QbQ cases of V4VoterWideMore): identify, then the
-// frame the open question decides. Captures with a cast need SDK #118 (plan Merge 0).
-const QBQ_CHOOSE = [['css', onScreen('roomQuestion', 'label[data-choice-card]:has(input[value="0"])')]]
-// The primary arms 800 ms after the question shows (VOTER_CAST_ARM_MS): a capture of the chosen ballot waits for it.
-const QBQ_ARMED = [['wait', onScreen('roomQuestion', '[data-testid="voter-cast"]:not([aria-disabled])')]]
-const QBQ_BACK = [['css', onScreen('roomQuestion', '[data-scope="action-bar"] button:not([data-testid])')]]
-const QBQ_SKIP = [['button', /^(Do not vote on this question|No votar aquesta pregunta)$/]]
+// walk from the open question.
 const SHOW_THEM = [['button', /^(Show them|Mostra-les)$/]]
-// Together (`roomSet`): both open questions answered, the first and the second card of the same choice (`>> nth=`).
-const SET_CHOICE = onScreen('roomSet', 'label[data-choice-card]:has(input[value="0"])')
+// Together, every question on one screen (`roomAll`): both open ones answered, the first card of each.
+const SET_CHOICE = onScreen('roomAll', 'label[data-choice-card]:has(input[value="0"])')
 const SET_CHOOSE = [[['css', `${SET_CHOICE} >> nth=0`]], [['css', `${SET_CHOICE} >> nth=1`]]]
-const SET_ARMED = [['wait', onScreen('roomSet', '[data-testid="voter-cast"]:not([aria-disabled])')]]
+const SET_ARMED = [['wait', onScreen('roomAll', '[data-testid="voter-cast"]:not([aria-disabled])')]]
 const VERIFY_RECEIPT = [['css', '[data-testid="voter-verify-receipt"]']]
 const SHORT_CODE = [['fill', 'input[name="code"]', 'a3f1\u20269c2e']]
 const voter = (slug, id, states) => ({ slug, path: `/processes/${id}`, auth: false, ...(states && { states }) })
@@ -199,6 +209,8 @@ export const ROUTES = [
         open: [[['button', /^(Configure|Edit) Voter Authentication$/i]]],
         viewports: DESKTOP,
       },
+      // "How voters answer": its dialog, with the preview on the right (folded behind "Show preview" on a phone).
+      { slug: 'voter-layout-dialog', open: [[['css', '[data-testid="voter-layout-edit"]']]] },
       // The publish dialog over the valid draft; the mock's balance covers the price, so no card step.
       // No state presses a publish button: the wallet step is captured without pressing its pay button.
       { slug: 'publish-summary', open: [[['button', /^Publish$/]]] },
@@ -240,29 +252,45 @@ export const ROUTES = [
   // the Vocdoni mark and Fil blue (vote-ongoing is the plain vote of the main organisation).
   { slug: 'vote-branded', path: `/processes/${P_BRANDED}`, auth: false },
   { slug: 'vote-brand-off', path: `/processes/${P_BRAND_OFF}`, auth: false },
-  // The voter flow, one route per vote: the route itself is its first screen; run at 1440, 768 and 390 (README.md
-  // "Voter flow").
+  // The voter flow, one route per vote: the route itself is its first screen (identify, with the agenda on a live
+  // vote); run at 1440, 768 and 390 (README.md "Voter flow").
   voter('voter-live', V_LIVE, [
     { slug: 'identify-mismatch', open: [[['fill', 'input[name="memberNumber"]', '0000']], ...IDENTIFY.slice(1)] },
-    { slug: 'welcome', open: IDENTIFY },
-    { slug: 'question-single', open: SINGLE },
+    { slug: 'question-single', open: [...SINGLE, ARMED] },
     { slug: 'question-multiple', open: MULTIPLE },
     { slug: 'question-ranked', open: RANKED },
-    { slug: 'review', open: REVIEW },
-    { slug: 'receipt', open: CAST },
+    // The first question cast: the walk moves on to the second, and the summary lists one voted and two left.
+    {
+      slug: 'voted-first',
+      open: [...CAST_FIRST, [['wait', walkQuestion(true, '[id="question-1-choice-0-control"]')]]],
+    },
+    { slug: 'read-only-voted', open: [...CAST_FIRST, PREVIOUS] },
+    { slug: 'summary-some-voted', open: [...CAST_FIRST, ABSTAIN, ABSTAIN, SUMMARY] },
+    { slug: 'summary-voted', open: CAST_ALL },
     // The organisation pauses the vote while the voter answers question 2: the next read says so.
     {
       slug: 'paused-mid-ballot',
-      open: [...MULTIPLE, [['mock', `/processes/${V_LIVE}`, VOTER_LIVE_PAUSED]], [['refocus']]],
+      open: [
+        ...MULTIPLE,
+        [['mock', `/processes/${V_LIVE}`, VOTER_LIVE_PAUSED]],
+        [['refocus']],
+        [['wait', walkQuestion(false, '[role="status"]')]],
+      ],
     },
   ]),
   {
-    ...voter('voter-sending', V_LIVE, [{ slug: 'sending', open: CAST }]),
+    ...voter('voter-sending', V_LIVE, [{ slug: 'sending', open: [...SINGLE, ARMED, CAST_IT] }]),
     mock: { [`/jobs/${RELAY_PENDING.jobId}`]: RELAY_PENDING },
   },
+  {
+    ...voter('voter-locked', V_LIVE, [
+      { slug: 'locked', open: [...SINGLE, ARMED, CAST_IT, [['wait', walkQuestion(true, '[role="alert"]')]]] },
+    ]),
+    mock: { [`/jobs/${RELAY_REFUSED.jobId}`]: RELAY_REFUSED },
+  },
   voter('voter-secret', V_SECRET, [
-    { slug: 'welcome', open: IDENTIFY },
-    { slug: 'review-failed', open: CAST },
+    { slug: 'question', open: IDENTIFY },
+    { slug: 'cast-failed', open: [...SINGLE, ARMED, CAST_IT] },
   ]),
   voter('voter-2fa', V_2FA, [
     {
@@ -274,7 +302,7 @@ export const ROUTES = [
       ],
     },
   ]),
-  voter('voter-weighted', V_WEIGHTED, [{ slug: 'review-weighted', open: REVIEW }]),
+  voter('voter-weighted', V_WEIGHTED, [{ slug: 'question-weighted', open: [...SINGLE, ARMED] }]),
   voter('voter-voted', V_VOTED, [{ slug: 'already-voted', open: IDENTIFY }]),
   voter('voter-not-in', V_NOT_IN, [{ slug: 'not-eligible', open: IDENTIFY }]),
   voter('voter-checking', V_CHECKING, [{ slug: 'checking', open: IDENTIFY }]),
@@ -283,41 +311,46 @@ export const ROUTES = [
   voter('voter-paused', V_PAUSED, [{ slug: 'paused', open: IDENTIFY }]),
   voter('voter-canceled', B_AAO_CANCELED),
   voter('voter-qbq-ready', V_QBQ_READY, [{ slug: 'not-started', open: IDENTIFY }]),
+  // Questions 1 and 2 closed and voted, 3 open, 4 not opened yet: identify lands on question 3.
   voter('voter-qbq-live', V_QBQ_LIVE, [
     { slug: 'identify-mismatch', open: [[['fill', 'input[name="memberNumber"]', '0000']], ...IDENTIFY.slice(1)] },
     { slug: 'question', open: IDENTIFY },
-    { slug: 'question-chosen', open: [...IDENTIFY, QBQ_CHOOSE, QBQ_ARMED] },
-    { slug: 'room-open', open: [...IDENTIFY, QBQ_BACK] },
-    { slug: 'skipped', open: [...IDENTIFY, QBQ_SKIP] },
-    { slug: 'voted', open: [...IDENTIFY, QBQ_CHOOSE, [['css', '[data-testid="voter-cast"]']]] },
+    { slug: 'question-chosen', open: [...IDENTIFY, SINGLE_CHOICE, ARMED] },
+    { slug: 'read-only-closed', open: [...IDENTIFY, PREVIOUS] },
+    { slug: 'not-opened', open: [...IDENTIFY, ABSTAIN] },
+    { slug: 'summary-some-voted', open: [...IDENTIFY, ABSTAIN, NEXT, SUMMARY] },
+    { slug: 'voted', open: [...IDENTIFY, SINGLE_CHOICE, ARMED, CAST_IT, SUMMARY] },
+    // Question 3 closes while on screen: it turns read-only in place.
     {
       slug: 'missed',
       open: [
         ...IDENTIFY,
+        [['wait', walkQuestion(true, 'h1')]],
         [['mock', `/processes/${V_QBQ_LIVE}`, VOTER_QBQ_MISSED]],
         [['refocus']],
-        [['wait', onScreen('roomMissed', 'h1')]],
+        [['wait', walkQuestion(false, 'h1')]],
       ],
     },
     {
       slug: 'paused-mid-ballot',
       open: [
         ...IDENTIFY,
-        QBQ_CHOOSE,
+        SINGLE_CHOICE,
         [['mock', `/processes/${V_QBQ_LIVE}`, VOTER_QBQ_PAUSED]],
         [['refocus']],
-        [['wait', onScreen('roomQuestion', '[role="status"]')]],
+        [['wait', walkQuestion(false, '[role="status"]')]],
       ],
     },
   ]),
   voter('voter-qbq-between', V_QBQ_BETWEEN, [{ slug: 'none-open', open: IDENTIFY }]),
+  // Twenty questions, twelve closed: the agenda folds them (desktop), and the summary lists the walk.
   voter('voter-qbq-many', V_QBQ_MANY, [
     { slug: 'question', open: IDENTIFY, viewports: DESKTOP },
-    { slug: 'room-open', open: [...IDENTIFY, QBQ_BACK] },
-    { slug: 'unfolded', open: [...IDENTIFY, QBQ_BACK, SHOW_THEM, SHOW_THEM], viewports: DESKTOP },
+    { slug: 'unfolded', open: [...IDENTIFY, SHOW_THEM, SHOW_THEM], viewports: DESKTOP },
+    { slug: 'summary', open: [...IDENTIFY, ABSTAIN, ...Array(7).fill(NEXT), SUMMARY] },
   ]),
   voter('voter-qbq-weighted', V_QBQ_WEIGHTED, [
-    { slug: 'question-weighted', open: [...IDENTIFY, QBQ_CHOOSE, QBQ_ARMED] },
+    { slug: 'question-weighted', open: [...IDENTIFY, SINGLE_CHOICE, ARMED] },
   ]),
   voter('voter-qbq-paused', V_QBQ_HELD, [{ slug: 'paused', open: IDENTIFY }]),
   voter('voter-qbq-ended', V_QBQ_ENDED, [{ slug: 'already-voted', open: [CHECK_VOTE, ...IDENTIFY] }]),
@@ -325,15 +358,26 @@ export const ROUTES = [
     { slug: 'set', open: IDENTIFY },
     { slug: 'answered', open: [...IDENTIFY, ...SET_CHOOSE, SET_ARMED] },
   ]),
+  // Together, one question voted: the voted one tagged, the closed and paused ones muted.
+  voter('voter-qbq-all', V_QBQ_ALL, [{ slug: 'all', open: IDENTIFY }]),
+  // Nothing left to vote while the vote runs: the summary with every question voted, and a together vote's voted view.
+  voter('voter-qbq-done', V_QBQ_DONE, [{ slug: 'summary-all-voted', open: IDENTIFY }]),
+  voter('voter-qbq-done-together', V_QBQ_DONE_TOGETHER, [{ slug: 'voted', open: IDENTIFY }]),
   voter('voter-qbq-upcoming', V_QBQ_UPCOMING),
-  // The result switch (R5): the question that just closed shows its tally, to a voter who voted it (3e) and to one who
-  // did not (3d).
-  voter('voter-qbq-results', V_QBQ_RESULTS, [{ slug: 'closed-voted', open: IDENTIFY }]),
-  voter('voter-qbq-results-missed', V_QBQ_RESULTS_MISSED, [{ slug: 'missed-result', open: IDENTIFY }]),
+  // The result switch: the summary, then question 3, which just closed, with its tally, to a voter who voted it
+  // (3e) and to one who did not (3d).
+  voter('voter-qbq-results', V_QBQ_RESULTS, [
+    { slug: 'summary', open: IDENTIFY },
+    { slug: 'closed-voted', open: [...IDENTIFY, FROM_SUMMARY(2)] },
+  ]),
+  voter('voter-qbq-results-missed', V_QBQ_RESULTS_MISSED, [
+    { slug: 'missed-result', open: [...IDENTIFY, FROM_SUMMARY(2)] },
+  ]),
   voter('voter-qbq-anon-signed', V_QBQ_ANON_SIGNED, [{ slug: 'authorised', open: IDENTIFY }]),
-  // Anonymous censuses (boards V4VoterWideMore 12 to 14b): the receipt that must be kept (copy and download), a vote
-  // signed from another device (no codes to show), and the verify page from the closed screen and from that vote.
-  voter('voter-anon-cast', V_ANON, [{ slug: 'receipt', open: CAST }]),
+  // Anonymous censuses (boards V4VoterWideMore 12 to 14b): the summary right after a cast, whose codes must be kept
+  // (copy and download), a vote signed from another device (no codes to show), and the verify page from the closed
+  // screen and from that vote.
+  voter('voter-anon-cast', V_ANON, [{ slug: 'summary', open: CAST_ALL }]),
   voter('voter-anon-signed', V_ANON_SIGNED, [
     { slug: 'authorised', open: IDENTIFY },
     { slug: 'verify', open: [...IDENTIFY, VERIFY_RECEIPT] },

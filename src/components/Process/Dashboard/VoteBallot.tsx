@@ -46,7 +46,8 @@ const BallotPaper = ({ model }: { model: SummaryModel }) => {
   const { election, byQuestion, state, secret } = model
   const count = election.questions.length
   // Together, the count stays plain: the mode line already says the questions open together.
-  const togetherSet = byQuestion && showsOpenSetTogether(election)
+  const together = showsOpenSetTogether(election)
+  const togetherSet = byQuestion && together
   const description = text(election.description)?.trim()
   const overwrite = shared(election.questions.map((question) => !!question.ballotProtocol?.maxVoteOverwrites))
   let results: string
@@ -66,11 +67,13 @@ const BallotPaper = ({ model }: { model: SummaryModel }) => {
     {
       id: 'mode',
       label: t('votes.ballot.label.mode', { defaultValue: 'How they are voted' }),
-      value: byQuestion
-        ? showsOpenSetTogether(election)
+      value: !byQuestion
+        ? together
+          ? t('votes.ballot.mode.all_together', { defaultValue: 'All at once, on one screen' })
+          : t('votes.ballot.mode.all', { defaultValue: 'All at once, one question per screen' })
+        : together
           ? t('votes.ballot.mode.by_question_together', { defaultValue: 'As they open, together on one screen' })
-          : t('votes.ballot.mode.by_question', { defaultValue: 'Question by question, as they open' })
-        : t('votes.ballot.mode.all', { defaultValue: 'All at once, on a single ballot' }),
+          : t('votes.ballot.mode.by_question', { defaultValue: 'Question by question, as they open' }),
     },
     ...(overwrite === undefined
       ? []

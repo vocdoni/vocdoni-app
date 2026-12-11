@@ -1,5 +1,5 @@
 import type { QuestionState } from '~utils/vote-state'
-import { ROOM_SCREENS, roomNextIndex, roomProgress, roomRail, roomRowOf, type RoomRailEntry } from './room'
+import { readOnlyTagOf, roomProgress, roomRail, roomRowOf, type RoomRailEntry } from './room'
 import type { RoomCast, RoomFacts, RoomQuestion } from './voter-flow'
 
 const q = (state: QuestionState, cast: RoomCast = 'none', id = 'q', showsResult = false): RoomQuestion => ({
@@ -57,18 +57,18 @@ describe('roomRail: folds a long agenda (board 1b, 20 questions)', () => {
     entries.map((entry) => (entry.kind === 'row' ? entry.index + 1 : `${entry.kind}:${entry.from}-${entry.to}`))
 
   it('keeps a short agenda whole', () => {
-    expect(kinds(roomRail(FOUR, [], { closed: false, more: false }))).toEqual([1, 2, 3, 4])
+    expect(kinds(roomRail(FOUR, { closed: false, more: false }))).toEqual([1, 2, 3, 4])
   })
 
   it('folds the closed ones, shows the open one and the three next, folds the rest', () => {
-    const entries = roomRail(twenty, [], { closed: false, more: false })
+    const entries = roomRail(twenty, { closed: false, more: false })
     expect(kinds(entries)).toEqual(['closed:1-12', 13, 14, 15, 16, 'more:17-20'])
     expect(entries.at(-1)).toEqual({ kind: 'more', from: 17, to: 20, count: 4 })
   })
 
   it('unfolds each group on its own', () => {
-    expect(kinds(roomRail(twenty, [], { closed: true, more: false }))).toHaveLength(17)
-    expect(kinds(roomRail(twenty, [], { closed: false, more: true }))).toEqual([
+    expect(kinds(roomRail(twenty, { closed: true, more: false }))).toHaveLength(17)
+    expect(kinds(roomRail(twenty, { closed: false, more: true }))).toEqual([
       'closed:1-12',
       13,
       14,
@@ -82,7 +82,7 @@ describe('roomRail: folds a long agenda (board 1b, 20 questions)', () => {
   })
 
   it('drops the rows of questions the voter may not vote, and keeps the agenda numbers of the others', () => {
-    expect(kinds(roomRail(leftOut(FOUR, 'q2'), [], { closed: false, more: false }))).toEqual([1, 3, 4])
+    expect(kinds(roomRail(leftOut(FOUR, 'q2'), { closed: false, more: false }))).toEqual([1, 3, 4])
   })
 
   it('counts only the rows shown toward the fold, so a hidden question does not start one', () => {
@@ -90,11 +90,11 @@ describe('roomRail: folds a long agenda (board 1b, 20 questions)', () => {
       ...Array.from({ length: 4 }, () => q('closed', 'recorded')),
       ...Array.from({ length: 5 }, () => q('toOpen')),
     ])
-    expect(kinds(roomRail(leftOut(nine, 'q9'), [], { closed: false, more: false }))).toEqual([1, 2, 3, 4, 5, 6, 7, 8])
+    expect(kinds(roomRail(leftOut(nine, 'q9'), { closed: false, more: false }))).toEqual([1, 2, 3, 4, 5, 6, 7, 8])
   })
 
   it('never anchors on a hidden open question: the next shown question is the anchor', () => {
-    expect(kinds(roomRail(leftOut(twenty, 'q13'), [], { closed: false, more: false }))).toEqual([
+    expect(kinds(roomRail(leftOut(twenty, 'q13'), { closed: false, more: false }))).toEqual([
       'closed:1-12',
       14,
       15,
@@ -109,87 +109,74 @@ describe('roomRail: folds a long agenda (board 1b, 20 questions)', () => {
       ...Array.from({ length: 4 }, () => q('closed', 'recorded')),
       ...Array.from({ length: 5 }, () => q('toOpen')),
     ])
-    expect(kinds(roomRail(nine, [], { closed: false, more: false }))).toEqual(['closed:1-4', 5, 6, 7, 8, 9])
+    expect(kinds(roomRail(nine, { closed: false, more: false }))).toEqual(['closed:1-4', 5, 6, 7, 8, 9])
   })
 })
 
-describe('roomProgress: the strip label and line (R6, R7)', () => {
+describe('roomProgress: the strip of a together vote', () => {
   it('reads the frame on screen', () => {
-    expect(roomProgress(FOUR, { kind: 'roomQuestion', index: 2, paused: false })).toEqual({
-      kind: 'open',
-      current: 3,
-      closed: 2,
-      total: 4,
-      value: 3,
-    })
-    expect(roomProgress(FOUR, { kind: 'roomQuestion', index: 2, paused: true })?.kind).toBe('paused')
     // An open set on one screen: its place is the set's last question.
     const pair = room([q('closed', 'recorded'), q('open'), q('open')])
-    expect(roomProgress(pair, { kind: 'roomSet', set: [1, 2], paused: false })).toEqual({
+    expect(roomProgress(pair, { kind: 'roomSet', set: [1, 2] })).toEqual({
       kind: 'open',
       current: 3,
       closed: 1,
       total: 3,
       value: 3,
     })
-    expect(roomProgress(pair, { kind: 'roomSet', set: [1, 2], paused: true })?.kind).toBe('paused')
-    expect(roomProgress(FOUR, { kind: 'roomOpen', index: 2 })?.kind).toBe('open')
-    expect(roomProgress(FOUR, { kind: 'roomVoted', index: 2, record: 'recorded' })?.kind).toBe('voted')
-    // A lost vote never reads "ja has votat" (gate-3 F2).
-    expect(roomProgress(FOUR, { kind: 'roomVoted', index: 2, record: 'lost' })?.kind).toBe('lost')
-    // Together, every open question cast: the strip names the set's places among the votable ones (2 and 3 of 3).
-    expect(roomProgress(pair, { kind: 'roomVoted', index: 1, record: 'recorded', set: [1, 2] })).toEqual({
-      kind: 'votedSet',
-      current: 3,
-      closed: 1,
-      total: 3,
-      value: 3,
-      places: [2, 3],
-    })
-    expect(roomProgress(pair, { kind: 'roomVoted', index: 1, record: 'lost', set: [1, 2] })).toEqual(
-      expect.objectContaining({ kind: 'lostSet', places: [2, 3] })
-    )
     // The strip counts the questions this voter may vote: question 3 is the second of three.
-    expect(roomProgress(leftOut(FOUR, 'q2'), { kind: 'roomQuestion', index: 2, paused: false })).toEqual({
+    expect(roomProgress(leftOut(FOUR, 'q2'), { kind: 'roomAll' })).toEqual({
       kind: 'open',
       current: 2,
       closed: 1,
       total: 3,
       value: 2,
     })
-    expect(roomProgress(FOUR, { kind: 'roomSkipped', index: 2 })?.kind).toBe('skipped')
-    expect(roomProgress(FOUR, { kind: 'roomClosedVoted', index: 1 })).toEqual(roomProgress(FOUR, { kind: 'roomNone' }))
-    expect(roomProgress(FOUR, { kind: 'roomNone' })).toEqual({
+    expect(roomProgress(FOUR, { kind: 'roomAll' })).toMatchObject({ kind: 'open', current: 3 })
+    expect(roomProgress(room([q('closed', 'recorded'), q('toOpen')]), { kind: 'roomAll' })).toEqual({
       kind: 'none',
       current: 0,
-      closed: 2,
-      total: 4,
-      value: 2,
+      closed: 1,
+      total: 2,
+      value: 1,
     })
-    expect(roomProgress(FOUR, { kind: 'roomNotStarted' })).toMatchObject({ kind: 'notStarted', value: 0 })
-    expect(roomProgress(FOUR, { kind: 'welcome' })).toBeNull()
+    // The walk has its own strip.
+    expect(roomProgress(FOUR, { kind: 'question', index: 2, votable: true })).toBeNull()
   })
 })
 
-describe('room helpers', () => {
-  it('finds the next question to open', () => {
-    expect(roomNextIndex(FOUR)).toBe(3)
-    expect(roomNextIndex(room([q('closed', 'recorded')]))).toBe(-1)
+describe('readOnlyTagOf: the tag of a read-only question (spec D6)', () => {
+  const tagOf = (entry: RoomQuestion | undefined, status?: string) =>
+    readOnlyTagOf(entry, { skipped: false, voted: entry?.cast === 'recorded', status })
+
+  it.each<[string, RoomQuestion | undefined, string | undefined, ReturnType<typeof readOnlyTagOf>]>([
+    ['a closed question the chain holds', q('closed', 'recorded'), undefined, { tag: 'voted', muted: false }],
+    ['an open question the chain holds', q('open', 'recorded'), undefined, { tag: 'voted', muted: false }],
+    ['an anonymous vote authorised elsewhere', q('closed', 'authorised'), undefined, { tag: 'signed', muted: true }],
+    ['a closed vote the chain does not hold', q('closed', 'lost'), undefined, { tag: 'closedLost', muted: true }],
+    ['a closed vote of unknown outcome', q('closed', 'unknown'), undefined, { tag: 'closedUnknown', muted: true }],
+    ['a closed vote refused late', q('closed', 'late'), undefined, { tag: 'closedLate', muted: true }],
+    ['a closed question not voted', q('closed'), undefined, { tag: 'closedMissed', muted: true }],
+    ['a paused question', q('paused'), undefined, { tag: 'paused', muted: true }],
+    ['a paused question whose vote was lost', q('paused', 'lost'), undefined, { tag: 'unconfirmed', muted: true }],
+    [
+      'a question not open yet whose vote was lost',
+      q('toOpen', 'lost'),
+      undefined,
+      { tag: 'unconfirmed', muted: true },
+    ],
+    ['a question not opened yet', q('toOpen'), undefined, { tag: 'waiting', muted: true }],
+    ['a canceled question', q('canceled'), undefined, { tag: 'canceled', muted: true }],
+    ['an open question', q('open'), undefined, { tag: 'open', muted: false }],
+    ['an open vote the chain does not hold', q('open', 'lost'), undefined, { tag: 'openLost', muted: false }],
+    ['outside the room, voted', undefined, 'confirmed', { tag: 'open', muted: false }],
+    ['outside the room, signed elsewhere', undefined, 'signed', { tag: 'signed', muted: false }],
+    ['outside the room, not on chain', undefined, 'unconfirmed', { tag: 'unconfirmed', muted: false }],
+  ])('%s', (_case, entry, status, expected) => {
+    expect(tagOf(entry, status)).toEqual(expected)
   })
 
-  it('lists the room screens', () => {
-    expect([...ROOM_SCREENS].sort()).toEqual(
-      [
-        'roomClosedVoted',
-        'roomMissed',
-        'roomNone',
-        'roomNotStarted',
-        'roomOpen',
-        'roomQuestion',
-        'roomSet',
-        'roomSkipped',
-        'roomVoted',
-      ].sort()
-    )
+  it('reads voted from the caller, so a question outside the room the chain holds is voted', () => {
+    expect(readOnlyTagOf(undefined, { skipped: false, voted: true })).toEqual({ tag: 'voted', muted: false })
   })
 })
