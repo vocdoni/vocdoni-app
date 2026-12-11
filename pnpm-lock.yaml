@@ -93,26 +93,26 @@ importers:
         specifier: ^2.4.1
         version: 2.4.1(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
       '@vocdoni/api-client':
-        specifier: ^2.10.0
-        version: 2.10.0
+        specifier: ^2.11.0
+        version: 2.11.0
       '@vocdoni/api-types':
-        specifier: ^2.8.0
-        version: 2.8.0
+        specifier: ^2.9.0
+        version: 2.9.0
       '@vocdoni/api-voting':
-        specifier: ^1.3.6
-        version: 1.3.6
+        specifier: ^1.3.7
+        version: 1.3.7
       '@vocdoni/ballot':
-        specifier: ^1.5.0
-        version: 1.5.0
+        specifier: ^1.6.0
+        version: 1.6.0
       '@vocdoni/rainbowkit-wallets':
         specifier: ^1.0.0
         version: 1.0.0(805eb3c842a795a643a4beed41a41efe)
       '@vocdoni/react-components':
-        specifier: ^4.5.0
-        version: 4.5.0(@tanstack/react-query@5.90.16(react@19.2.7))(@vocdoni/api-client@2.10.0)(@vocdoni/api-types@2.8.0)(@vocdoni/ballot@1.5.0)(@vocdoni/react-providers@4.4.2(@tanstack/react-query@5.90.16(react@19.2.7))(@vocdoni/api-client@2.10.0)(@vocdoni/api-types@2.8.0)(@vocdoni/api-voting@1.3.6)(react@19.2.7))(date-fns@4.1.0)(i18next@25.8.13(typescript@5.9.3))(react-i18next@16.5.4(i18next@25.8.13(typescript@5.9.3))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(typescript@5.9.3))(react-router-dom@7.18.3(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react@19.2.7)
+        specifier: ^4.6.0
+        version: 4.6.0(@tanstack/react-query@5.90.16(react@19.2.7))(@vocdoni/api-client@2.11.0)(@vocdoni/api-types@2.9.0)(@vocdoni/ballot@1.6.0)(@vocdoni/react-providers@4.5.0(@tanstack/react-query@5.90.16(react@19.2.7))(@vocdoni/api-client@2.11.0)(@vocdoni/api-types@2.9.0)(@vocdoni/api-voting@1.3.7)(react@19.2.7))(date-fns@4.1.0)(i18next@25.8.13(typescript@5.9.3))(react-i18next@16.5.4(i18next@25.8.13(typescript@5.9.3))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(typescript@5.9.3))(react-router-dom@7.18.3(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react@19.2.7)
       '@vocdoni/react-providers':
-        specifier: ^4.4.2
-        version: 4.4.2(@tanstack/react-query@5.90.16(react@19.2.7))(@vocdoni/api-client@2.10.0)(@vocdoni/api-types@2.8.0)(@vocdoni/api-voting@1.3.6)(react@19.2.7)
+        specifier: ^4.5.0
+        version: 4.5.0(@tanstack/react-query@5.90.16(react@19.2.7))(@vocdoni/api-client@2.11.0)(@vocdoni/api-types@2.9.0)(@vocdoni/api-voting@1.3.7)(react@19.2.7)
       buffer:
         specifier: ^6.0.3
         version: 6.0.3
@@ -317,6 +317,10 @@ packages:
     resolution: {integrity: sha512-9NhCeYjq9+3uxgdtp20LSiJXJvN0FeCtNGpJxuMFZ1Kv3cWUNb6DOhJwUvcVCzKGR66cw4njwM6hrJLqgOwbcw==}
     engines: {node: '>=6.9.0'}
 
+  '@babel/code-frame@7.29.17':
+    resolution: {integrity: sha512-IdlVpcDeoDATtN2cfmnVk0A4XJKhu7SlpGuSaiOFdko09YC1MD07WokWUSEdw5R2o4o8VObX2LzViQW6VXnzkA==}
+    engines: {node: '>=6.9.0'}
+
   '@babel/code-frame@7.29.7':
     resolution: {integrity: sha512-Aup7aUOfpbAUg2ROOJN6Iw5f9DMBlzu0mIkm/malLQFN/YQgO48wCj0Kxa3sEHJvPVFg7siR+qRInwXd2qhQKw==}
     engines: {node: '>=6.9.0'}
@@ -415,6 +419,10 @@ packages:
     resolution: {integrity: sha512-qSs4ifwzKJSV39ucNjsvc6WVHs6b7S03sOh2OcHF9UHfVPqWWALUsNUVzhSBiItjRZoLHx7nIarVjqKVusUZ1Q==}
     engines: {node: '>=6.9.0'}
 
+  '@babel/helper-validator-identifier@7.29.17':
+    resolution: {integrity: sha512-AG+olLB+teKhkQ2WYJeaZqJwNLjtWTz1waQIP/tEYITzVzpdHLP7IXx2c/bH2JTsNCgvWlkqdCv91xcb8lul8Q==}
+    engines: {node: '>=6.9.0'}
+
   '@babel/helper-validator-identifier@7.29.7':
     resolution: {integrity: sha512-qehxGkRj55h/ff8EMaJ+cYhyaKlHIxqYDn682wQD7RNp9UujOQsHog2uS0r2vzr4pW+sXf90NeeayjcNaX3fFg==}
     engines: {node: '>=6.9.0'}
@@ -472,6 +480,10 @@ packages:
 
   '@babel/runtime@7.28.6':
     resolution: {integrity: sha512-05WQkdpL9COIMz4LjTxGpPNCdlpyimKppYNoJ5Di5EUObifl8t4tuLuUBBZEpoLYOmfvIWrsp9fCl0HoPRVTdA==}
+    engines: {node: '>=6.9.0'}
+
+  '@babel/runtime@7.29.17':
+    resolution: {integrity: sha512-CvlZdpED5dsu21yK0DfpXksJWt1zeW09lY49hp7P9cA5Qedx/QkwEs1PfluSJjijH9i94oT9LmtgGWlPY8ISzw==}
     engines: {node: '>=6.9.0'}
 
   '@babel/runtime@7.29.7':
@@ -1340,6 +1352,10 @@ packages:
 
   '@noble/hashes@1.8.0':
     resolution: {integrity: sha512-jCs9ldd7NwzpgXDIf6P3+NrHh9/sD6CQdxHyjQI+h/6rDNo88ypBxxz45UDuZHz9r3tNz7N/VInSVoVdtXEI4A==}
+    engines: {node: ^14.21.3 || >=16}
+
+  '@noble/hashes@1.8.2':
+    resolution: {integrity: sha512-VikVyIydzTgljeRv24Tm3dC6OlUzV9maz6WNtXgNsXXqSWsLggZ5SiVRjnIOuPIscCxpV/8PszvRW2mpsVgKBA==}
     engines: {node: ^14.21.3 || >=16}
 
   '@nodelib/fs.scandir@2.1.5':
@@ -2744,17 +2760,17 @@ packages:
   '@vitest/utils@5.0.5':
     resolution: {integrity: sha512-/rBu7gzLDQI/SC79Tn98b5DwOgaHU/Gt4I9OVeP3YofzNaYtbImRCOJQmT1S6vOJg9gEIlWC+r3QxKkjuSa1nQ==}
 
-  '@vocdoni/api-client@2.10.0':
-    resolution: {integrity: sha512-1qYLE5SJRJuryXeedkhmHA0+To8DOArFYkP8hz8H7n9cDPtP66QjXGjUBDz/fvvI91v6CpaZ2oLF1gGVsMyHnw==}
+  '@vocdoni/api-client@2.11.0':
+    resolution: {integrity: sha512-zgR/qsUxiSBg5/djoUfKBaGphnkpcMieOeUzXZgv79wqq0bydVM8qC3PvInDRZSWQy7FZJpo9FG8hSpAMvupcw==}
 
-  '@vocdoni/api-types@2.8.0':
-    resolution: {integrity: sha512-7I/2bjhZqy4rvUdo7p/TCswT3LswVZGNnhoGbaV2yxtWQvnS4c22URKDU8NnPGuOZrXzFERNcEviyYPUuqTIow==}
+  '@vocdoni/api-types@2.9.0':
+    resolution: {integrity: sha512-Abh4jnROOLP66IC0ZskdDBxLxzXwB4RuDQx4luQ0f2DosrrH5qpgkYk+AwWLCP42M1uG97Gu/UahuZlAN7EMQg==}
 
-  '@vocdoni/api-voting@1.3.6':
-    resolution: {integrity: sha512-LBQ6pxpMTGC4pZYE+R2rYS3WN2O9luW0zO2Br25Yz5nGwXF0Xp/jbwYQ5ycAbh4Ie03Sd1z5BMapIhjj1yrJyw==}
+  '@vocdoni/api-voting@1.3.7':
+    resolution: {integrity: sha512-l5ho41z5r5mYVIEV/BBkP796tway2z9NpY5H3QeCL3Ixj7gQIk6kLMPBgtJNLoxPrCiVs5ppg2g29BGYfeE3GA==}
 
-  '@vocdoni/ballot@1.5.0':
-    resolution: {integrity: sha512-4AsN/xlGe64Ksnj2fZlLTTL6aw078b4qZJkNWZsOCTvgFf9rlabnBST+kaAdMhPKNutFNO+y5MgoR9AFy1UmCA==}
+  '@vocdoni/ballot@1.6.0':
+    resolution: {integrity: sha512-uCnPoJJQ37QpX7PiQR2ZN2rv0x6ImtAKVSHDbxzYIn/fDJXIsAF10I+FVDY+53Tfz5ys9L4wZRVoS1mIWzNZVw==}
 
   '@vocdoni/proto@1.15.14':
     resolution: {integrity: sha512-Tz+Bk+cOYgo7ofjUEemlAFwhVa7mg/T+4cJyh0ulqGJJLGGLuxUPbzx2BkXPySno7S6CNZGizefC5YYE/UHeLw==}
@@ -2770,14 +2786,14 @@ packages:
       viem: ^2.37.1
       wagmi: ^2.16.9
 
-  '@vocdoni/react-components@4.5.0':
-    resolution: {integrity: sha512-Ak1ibBsHV55bLm2ed6wv81SXoqh2xrs5W/vqmsRD/NrkqxrcWDXr+p9dwOL5uxH6GliT2XsvGctzSJv/C5iDOw==}
+  '@vocdoni/react-components@4.6.0':
+    resolution: {integrity: sha512-ORzkI92MPrQrUxUXxArX5/hsL85tRABEA8libouwJW6pKgUolLYjGoJmEd+FF+IN06QIDjUbyYSN5eLPKR8EHA==}
     peerDependencies:
       '@tanstack/react-query': ^5.0.0
-      '@vocdoni/api-client': ^2.10.0
-      '@vocdoni/api-types': ^2.8.0
+      '@vocdoni/api-client': ^2.11.0
+      '@vocdoni/api-types': ^2.9.0
       '@vocdoni/ballot': '>=0.1.2 <2'
-      '@vocdoni/react-providers': ^4.4.2
+      '@vocdoni/react-providers': ^4.5.0
       date-fns: ^4.1.0
       i18next: ^25.0.0
       react: '>=18.0.0'
@@ -2787,12 +2803,12 @@ packages:
       react-router-dom:
         optional: true
 
-  '@vocdoni/react-providers@4.4.2':
-    resolution: {integrity: sha512-X7w0Ub0Orto/h69Z4qZQl1ym1cP49+a/O3ASnb6aMYG+g4pvfqF65kazz3LVmFF+3rXjD5jLdWG9/laHCUvC+g==}
+  '@vocdoni/react-providers@4.5.0':
+    resolution: {integrity: sha512-ETGam1lTxUZe1/7X2bAmKDXlLgVPBiWOmqWpO6qxbC6FWZvAX7MgfPMV8LbhnOLOaJfc0iNEV81ZAOdp0o8ZEg==}
     peerDependencies:
       '@tanstack/react-query': ^5.0.0
-      '@vocdoni/api-client': ^2.10.0
-      '@vocdoni/api-types': ^2.8.0
+      '@vocdoni/api-client': ^2.11.0
+      '@vocdoni/api-types': ^2.9.0
       '@vocdoni/api-voting': '>=1.3.0 <2'
       react: '>=18.0.0'
 
@@ -3177,8 +3193,8 @@ packages:
     resolution: {integrity: sha512-5cvg6CtKwfgdmVqY1WIiXKc3Q1bkRqGLi+2W/6ao+6Y7gu/RCwRuAhGEzh5B4KlszSuTLgZYuqFqo5bImjNKng==}
     engines: {node: '>= 0.6'}
 
-  acorn@8.15.0:
-    resolution: {integrity: sha512-NZyJarBfL7nWwIq+FDL6Zp/yHEhePMNnnJ0y3qfieCrmNvYct8uvtiV41UvlSe6apAfk0fY1FbWx+NwfmpvtTg==}
+  acorn@8.19.2:
+    resolution: {integrity: sha512-UlXz1bm+5jr58+6wbIbp2doUeFW8j+aQzLQjdP5o3jymYJ4GzQcYgqEKrMXG+4GSaQ3UB6pF6TmtxQwLmLq6gA==}
     engines: {node: '>=0.4.0'}
     hasBin: true
 
@@ -3643,6 +3659,9 @@ packages:
   csstype@3.2.3:
     resolution: {integrity: sha512-z1HGKcYy2xA8AGQfwrn0PAy+PB7X/GSj3UVJW9qKyn43xWa+gl5nXmU4qqLMRzWVLFC8KusUX8T/0kCiOYpAIQ==}
 
+  csstype@3.2.4:
+    resolution: {integrity: sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ==}
+
   cuer@0.0.3:
     resolution: {integrity: sha512-f/UNxRMRCYtfLEGECAViByA3JNflZImOk11G9hwSd+44jvzrc99J35u5l+fbdQ2+ZG441GvOpaeGYBmWquZsbQ==}
     peerDependencies:
@@ -3708,8 +3727,8 @@ packages:
     resolution: {integrity: sha512-1BiQVoK8C9gUbQU6NzAtO/tkz2qOFpEObMWpcFvhx4fYnj4Oc5yzaJN/LD36ihkVUdXyh5ZekzX+yM+ty/SrPg==}
     engines: {node: '>=14.16'}
 
-  dedent@1.7.1:
-    resolution: {integrity: sha512-9JmrhGZpOlEgOLdQgSm0zxFaYoQon408V1v49aqTWuXENVlnCuY9JBZcXZiCsZQWDjTm5Qf/nIvAy77mXDAjEg==}
+  dedent@1.7.2:
+    resolution: {integrity: sha512-WzMx3mW98SN+zn3hgemf4OzdmyNhhhKz5Ay0pUfQiMQ3e1g+xmTJWp/pKdwKVXhdSkAEGIIzqeuWrL3mV/AXbA==}
     peerDependencies:
       babel-plugin-macros: ^3.1.0
     peerDependenciesMeta:
@@ -4549,8 +4568,8 @@ packages:
   lexical@0.34.0:
     resolution: {integrity: sha512-oqQ87i49oGRt8u9qIXow+fWeqN6luRMtYAa1GAx1l9AaR3A8Tfrgnmj2+13ej6CMPK6JunKaUXbd+7FDy+s8XQ==}
 
-  lib0@0.2.117:
-    resolution: {integrity: sha512-DeXj9X5xDCjgKLU/7RR+/HQEVzuuEUiwldwOGsHK/sfAfELGWEyTcf0x+uOvCvK3O2zPmZePXWL85vtia6GyZw==}
+  lib0@0.2.120:
+    resolution: {integrity: sha512-/a2eRImR8sZbmMVKe2we1/KukDQkuPyPf8yol6epvCu2PH6hurjcRI3mdGFFAi0uGoRJGyns99JquZgxwW1tQg==}
     engines: {node: '>=16'}
     hasBin: true
 
@@ -5276,8 +5295,8 @@ packages:
     resolution: {integrity: sha512-vYt7UD1U9Wg6138shLtLOvdAu+8DsC/ilFtEVHcH+wydcSpNE20AfSOduf6MkRFahL5FY7X1oU7nKVZFtfq8Fg==}
     engines: {node: '>=6'}
 
-  qr@0.5.3:
-    resolution: {integrity: sha512-BSrGdNXa8z6PfEYWtvITV21mQ4asR4UCj38Fa3MUUoFAtYzFK/swEQXF+OeBuNbHPFfs3PzpZuK0BXizWXgFOQ==}
+  qr@0.7.2:
+    resolution: {integrity: sha512-yovYRuacJBJkG9fWSwcB2bKZhr58c04DpOXguDU+rAAoJZdi6/J3DtlomkKqdd1MutIptIK+kigWmT7LKz8y7A==}
     engines: {node: '>= 20.19.0'}
 
   qrcode@1.5.3:
@@ -5414,8 +5433,8 @@ packages:
     resolution: {integrity: sha512-z6F7K9bV85EfseRCp2bzrpyQ0Gkw1uLoCel9XBVWPg/TjRj94SkJzUTGfOa4bs7iJvBWtQG0Wq7wnI0syw3EBQ==}
     engines: {node: '>=0.10.0'}
 
-  react-remove-scroll-bar@2.3.8:
-    resolution: {integrity: sha512-9r+yi9+mgU33AKcj6IbT9oRCO78WriSj6t/cF8DWBZJ9aOGPOTEDvdUDz1FwKim7QXWwmHqtdHnRJfhAxEG46Q==}
+  react-remove-scroll-bar@2.3.9:
+    resolution: {integrity: sha512-U6bw41y+wEfQ0cIkoAsQOjJh1X73O4QA9HukDUY3wFeFyFWfKMHt4P7l44hfM6WesWeOH3gR3zHyInHNvKKcXg==}
     engines: {node: '>=10'}
     peerDependencies:
       '@types/react': '*'
@@ -5636,6 +5655,11 @@ packages:
 
   semver@7.8.5:
     resolution: {integrity: sha512-Y7/KDsb8LjooZpwaqGyulO6DQlksgCncchHGk+sZIY4SBvUocMBEFH5Ur1fI4dV+Jvl0w6cjvucaIi40puRioA==}
+    engines: {node: '>=10'}
+    hasBin: true
+
+  semver@7.8.6:
+    resolution: {integrity: sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw==}
     engines: {node: '>=10'}
     hasBin: true
 
@@ -5943,6 +5967,9 @@ packages:
   tslib@2.8.1:
     resolution: {integrity: sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w==}
 
+  tslib@2.9.1:
+    resolution: {integrity: sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==}
+
   tweetnacl@1.0.3:
     resolution: {integrity: sha512-6rt+RN7aOi1nGMyC4Xa5DdYiukl2UWCbcJft7YhxReBGQD7OAM8Pbxw6YMo4r2diNEA8FEmu32YOn9rhaiE5yw==}
 
@@ -5968,6 +5995,10 @@ packages:
 
   ua-parser-js@1.0.41:
     resolution: {integrity: sha512-LbBDqdIC5s8iROCUjMbW1f5dJQTEFB1+KO9ogbvlb3nm9n4YHa5p4KTvFPWvh2Hs8gZMBuiB1/8+pdfe/tDPug==}
+    hasBin: true
+
+  ua-parser-js@1.0.42:
+    resolution: {integrity: sha512-aJEnHmvqbgJ9BB5LNNApWxdALWqKVLqCJI5hYeDTO63gGhcHbS9dPcn77WoaFE6vkXTX/5P21yuM/G39p3r4Pg==}
     hasBin: true
 
   ufo@1.6.2:
@@ -6090,8 +6121,8 @@ packages:
       uploadthing:
         optional: true
 
-  up-fetch@2.6.1:
-    resolution: {integrity: sha512-4fWXql+u539ulvBHT9mrDBLnBA2wRaD9aRZdg2J576HnVKr+r9YWq/36skBGtvz6gAImmfFg49RlOIAdbSzDlg==}
+  up-fetch@2.6.3:
+    resolution: {integrity: sha512-Th2ULVFb12TbpEZvXx13Giplk7WfL368HI80yRrkDrNaNUYNQ6StNbQGj3J7RMbglkER/dKIgb3sgpb7dT8SfA==}
     engines: {node: '>=18'}
 
   update-browserslist-db@1.3.2:
@@ -6682,6 +6713,12 @@ snapshots:
       js-tokens: 4.0.0
       picocolors: 1.1.1
 
+  '@babel/code-frame@7.29.17':
+    dependencies:
+      '@babel/helper-validator-identifier': 7.29.17
+      js-tokens: 4.0.0
+      picocolors: 1.1.1
+
   '@babel/code-frame@7.29.7':
     dependencies:
       '@babel/helper-validator-identifier': 7.29.7
@@ -6823,6 +6860,8 @@ snapshots:
 
   '@babel/helper-validator-identifier@7.28.5': {}
 
+  '@babel/helper-validator-identifier@7.29.17': {}
+
   '@babel/helper-validator-identifier@7.29.7': {}
 
   '@babel/helper-validator-option@7.29.7': {}
@@ -6873,6 +6912,8 @@ snapshots:
   '@babel/runtime@7.28.4': {}
 
   '@babel/runtime@7.28.6': {}
+
+  '@babel/runtime@7.29.17': {}
 
   '@babel/runtime@7.29.7': {}
 
@@ -7858,7 +7899,7 @@ snapshots:
     dependencies:
       '@ethereumjs/tx': 4.2.0
       '@metamask/superstruct': 3.2.1
-      '@noble/hashes': 1.8.0
+      '@noble/hashes': 1.8.2
       '@scure/base': 1.2.6
       '@types/debug': 4.1.12
       '@types/lodash': 4.17.21
@@ -7875,7 +7916,7 @@ snapshots:
       '@ethereumjs/tx': 4.2.0
       '@types/debug': 4.1.13
       debug: 4.4.3
-      semver: 7.8.5
+      semver: 7.8.6
       superstruct: 1.0.4
     transitivePeerDependencies:
       - supports-color
@@ -7884,7 +7925,7 @@ snapshots:
     dependencies:
       '@ethereumjs/tx': 4.2.0
       '@metamask/superstruct': 3.2.1
-      '@noble/hashes': 1.8.0
+      '@noble/hashes': 1.8.2
       '@scure/base': 1.2.6
       '@types/debug': 4.1.13
       debug: 4.4.3
@@ -7898,7 +7939,7 @@ snapshots:
     dependencies:
       '@ethereumjs/tx': 4.2.0
       '@metamask/superstruct': 3.2.1
-      '@noble/hashes': 1.8.0
+      '@noble/hashes': 1.8.2
       '@scure/base': 1.2.6
       '@types/debug': 4.1.13
       debug: 4.4.3
@@ -7986,6 +8027,8 @@ snapshots:
   '@noble/hashes@1.7.1': {}
 
   '@noble/hashes@1.8.0': {}
+
+  '@noble/hashes@1.8.2': {}
 
   '@nodelib/fs.scandir@2.1.5':
     dependencies:
@@ -8117,7 +8160,7 @@ snapshots:
       react: 19.2.7
       react-dom: 19.2.7(react@19.2.7)
       react-remove-scroll: 2.6.2(@types/react@19.2.17)(react@19.2.7)
-      ua-parser-js: 1.0.41
+      ua-parser-js: 1.0.42
       viem: 2.43.5(bufferutil@4.1.0)(typescript@5.9.3)(utf-8-validate@5.0.10)(zod@4.6.7)
       wagmi: 2.19.5(@tanstack/query-core@5.90.16)(@tanstack/react-query@5.90.16(react@19.2.7))(@types/react@19.2.17)(bufferutil@4.1.0)(encoding@0.1.13)(fastestsmallesttextencoderdecoder@1.0.22)(react@19.2.7)(typescript@5.9.3)(utf-8-validate@5.0.10)(viem@2.43.5(bufferutil@4.1.0)(typescript@5.9.3)(utf-8-validate@5.0.10)(zod@4.6.7))(zod@4.6.7)
     transitivePeerDependencies:
@@ -9314,8 +9357,8 @@ snapshots:
 
   '@testing-library/dom@10.4.1':
     dependencies:
-      '@babel/code-frame': 7.29.7
-      '@babel/runtime': 7.29.7
+      '@babel/code-frame': 7.29.17
+      '@babel/runtime': 7.29.17
       '@types/aria-query': 5.0.4
       aria-query: 5.3.0
       dom-accessibility-api: 0.5.16
@@ -9553,8 +9596,8 @@ snapshots:
       '@vanilla-extract/private': 1.0.9
       css-what: 6.2.2
       cssesc: 3.0.0
-      csstype: 3.2.3
-      dedent: 1.7.1(babel-plugin-macros@3.1.0)
+      csstype: 3.2.4
+      dedent: 1.7.2(babel-plugin-macros@3.1.0)
       deep-object-diff: 1.1.9
       deepmerge: 4.3.1
       lru-cache: 10.4.3
@@ -9642,25 +9685,25 @@ snapshots:
       convert-source-map: 2.0.0
       tinyrainbow: 3.2.0
 
-  '@vocdoni/api-client@2.10.0':
+  '@vocdoni/api-client@2.11.0':
     dependencies:
-      '@vocdoni/api-types': 2.8.0
-      '@vocdoni/ballot': 1.5.0
-      up-fetch: 2.6.1
+      '@vocdoni/api-types': 2.9.0
+      '@vocdoni/ballot': 1.6.0
+      up-fetch: 2.6.3
 
-  '@vocdoni/api-types@2.8.0': {}
+  '@vocdoni/api-types@2.9.0': {}
 
-  '@vocdoni/api-voting@1.3.6':
+  '@vocdoni/api-voting@1.3.7':
     dependencies:
       '@noble/curves': 1.9.7
-      '@noble/hashes': 1.8.0
-      '@vocdoni/api-types': 2.8.0
+      '@noble/hashes': 1.8.2
+      '@vocdoni/api-types': 2.9.0
       '@vocdoni/proto': 1.15.14
       tweetnacl: 1.0.3
 
-  '@vocdoni/ballot@1.5.0':
+  '@vocdoni/ballot@1.6.0':
     dependencies:
-      '@vocdoni/api-types': 2.8.0
+      '@vocdoni/api-types': 2.9.0
 
   '@vocdoni/proto@1.15.14':
     dependencies:
@@ -9679,13 +9722,13 @@ snapshots:
       viem: 2.43.5(bufferutil@4.1.0)(typescript@5.9.3)(utf-8-validate@5.0.10)(zod@4.6.7)
       wagmi: 2.19.5(@tanstack/query-core@5.90.16)(@tanstack/react-query@5.90.16(react@19.2.7))(@types/react@19.2.17)(bufferutil@4.1.0)(encoding@0.1.13)(fastestsmallesttextencoderdecoder@1.0.22)(react@19.2.7)(typescript@5.9.3)(utf-8-validate@5.0.10)(viem@2.43.5(bufferutil@4.1.0)(typescript@5.9.3)(utf-8-validate@5.0.10)(zod@4.6.7))(zod@4.6.7)
 
-  '@vocdoni/react-components@4.5.0(@tanstack/react-query@5.90.16(react@19.2.7))(@vocdoni/api-client@2.10.0)(@vocdoni/api-types@2.8.0)(@vocdoni/ballot@1.5.0)(@vocdoni/react-providers@4.4.2(@tanstack/react-query@5.90.16(react@19.2.7))(@vocdoni/api-client@2.10.0)(@vocdoni/api-types@2.8.0)(@vocdoni/api-voting@1.3.6)(react@19.2.7))(date-fns@4.1.0)(i18next@25.8.13(typescript@5.9.3))(react-i18next@16.5.4(i18next@25.8.13(typescript@5.9.3))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(typescript@5.9.3))(react-router-dom@7.18.3(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react@19.2.7)':
+  '@vocdoni/react-components@4.6.0(@tanstack/react-query@5.90.16(react@19.2.7))(@vocdoni/api-client@2.11.0)(@vocdoni/api-types@2.9.0)(@vocdoni/ballot@1.6.0)(@vocdoni/react-providers@4.5.0(@tanstack/react-query@5.90.16(react@19.2.7))(@vocdoni/api-client@2.11.0)(@vocdoni/api-types@2.9.0)(@vocdoni/api-voting@1.3.7)(react@19.2.7))(date-fns@4.1.0)(i18next@25.8.13(typescript@5.9.3))(react-i18next@16.5.4(i18next@25.8.13(typescript@5.9.3))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(typescript@5.9.3))(react-router-dom@7.18.3(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react@19.2.7)':
     dependencies:
       '@tanstack/react-query': 5.90.16(react@19.2.7)
-      '@vocdoni/api-client': 2.10.0
-      '@vocdoni/api-types': 2.8.0
-      '@vocdoni/ballot': 1.5.0
-      '@vocdoni/react-providers': 4.4.2(@tanstack/react-query@5.90.16(react@19.2.7))(@vocdoni/api-client@2.10.0)(@vocdoni/api-types@2.8.0)(@vocdoni/api-voting@1.3.6)(react@19.2.7)
+      '@vocdoni/api-client': 2.11.0
+      '@vocdoni/api-types': 2.9.0
+      '@vocdoni/ballot': 1.6.0
+      '@vocdoni/react-providers': 4.5.0(@tanstack/react-query@5.90.16(react@19.2.7))(@vocdoni/api-client@2.11.0)(@vocdoni/api-types@2.9.0)(@vocdoni/api-voting@1.3.7)(react@19.2.7)
       date-fns: 4.1.0
       i18next: 25.8.13(typescript@5.9.3)
       latinize: 0.5.0
@@ -9695,12 +9738,12 @@ snapshots:
     optionalDependencies:
       react-router-dom: 7.18.3(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
 
-  '@vocdoni/react-providers@4.4.2(@tanstack/react-query@5.90.16(react@19.2.7))(@vocdoni/api-client@2.10.0)(@vocdoni/api-types@2.8.0)(@vocdoni/api-voting@1.3.6)(react@19.2.7)':
+  '@vocdoni/react-providers@4.5.0(@tanstack/react-query@5.90.16(react@19.2.7))(@vocdoni/api-client@2.11.0)(@vocdoni/api-types@2.9.0)(@vocdoni/api-voting@1.3.7)(react@19.2.7)':
     dependencies:
       '@tanstack/react-query': 5.90.16(react@19.2.7)
-      '@vocdoni/api-client': 2.10.0
-      '@vocdoni/api-types': 2.8.0
-      '@vocdoni/api-voting': 1.3.6
+      '@vocdoni/api-client': 2.11.0
+      '@vocdoni/api-types': 2.9.0
+      '@vocdoni/api-voting': 1.3.7
       react: 19.2.7
 
   '@wagmi/connectors@6.2.0(@tanstack/react-query@5.90.16(react@19.2.7))(@types/react@19.2.17)(@wagmi/core@2.22.1(@tanstack/query-core@5.90.16)(@types/react@19.2.17)(react@19.2.7)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.2.7))(viem@2.43.5(bufferutil@4.1.0)(typescript@5.9.3)(utf-8-validate@5.0.10)(zod@4.6.7)))(bufferutil@4.1.0)(encoding@0.1.13)(fastestsmallesttextencoderdecoder@1.0.22)(react@19.2.7)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.2.7))(utf-8-validate@5.0.10)(viem@2.43.5(bufferutil@4.1.0)(typescript@5.9.3)(utf-8-validate@5.0.10)(zod@4.6.7))(wagmi@2.19.5(@tanstack/query-core@5.90.16)(@tanstack/react-query@5.90.16(react@19.2.7))(@types/react@19.2.17)(bufferutil@4.1.0)(encoding@0.1.13)(fastestsmallesttextencoderdecoder@1.0.22)(react@19.2.7)(typescript@5.9.3)(utf-8-validate@5.0.10)(viem@2.43.5(bufferutil@4.1.0)(typescript@5.9.3)(utf-8-validate@5.0.10)(zod@4.6.7))(zod@4.6.7))(zod@4.6.7)':
@@ -10875,7 +10918,7 @@ snapshots:
       mime-types: 3.0.2
       negotiator: 1.0.0
 
-  acorn@8.15.0:
+  acorn@8.19.2:
     optional: true
 
   agent-base@6.0.2:
@@ -10923,7 +10966,7 @@ snapshots:
 
   async-mutex@0.2.6:
     dependencies:
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   asynckit@0.4.0: {}
 
@@ -11287,9 +11330,11 @@ snapshots:
 
   csstype@3.2.3: {}
 
+  csstype@3.2.4: {}
+
   cuer@0.0.3(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(typescript@5.9.3):
     dependencies:
-      qr: 0.5.3
+      qr: 0.7.2
       react: 19.2.7
       react-dom: 19.2.7(react@19.2.7)
     optionalDependencies:
@@ -11361,7 +11406,7 @@ snapshots:
 
   decode-uri-component@0.5.0: {}
 
-  dedent@1.7.1(babel-plugin-macros@3.1.0):
+  dedent@1.7.2(babel-plugin-macros@3.1.0):
     optionalDependencies:
       babel-plugin-macros: 3.1.0
 
@@ -11441,7 +11486,7 @@ snapshots:
       '@ecies/ciphers': 0.2.5(@noble/ciphers@1.3.0)
       '@noble/ciphers': 1.3.0
       '@noble/curves': 1.9.7
-      '@noble/hashes': 1.8.0
+      '@noble/hashes': 1.8.2
 
   ee-first@1.1.1: {}
 
@@ -12301,7 +12346,7 @@ snapshots:
 
   lexical@0.34.0: {}
 
-  lib0@0.2.117:
+  lib0@0.2.120:
     dependencies:
       isomorphic.js: 0.2.5
 
@@ -12566,7 +12611,7 @@ snapshots:
 
   media-query-parser@2.0.2:
     dependencies:
-      '@babel/runtime': 7.29.7
+      '@babel/runtime': 7.29.17
 
   media-tracks@0.3.4: {}
 
@@ -12947,8 +12992,8 @@ snapshots:
   ox@0.6.7(typescript@5.9.3)(zod@4.6.7):
     dependencies:
       '@adraffy/ens-normalize': 1.11.1
-      '@noble/curves': 1.9.7
-      '@noble/hashes': 1.8.0
+      '@noble/curves': 1.8.1
+      '@noble/hashes': 1.7.1
       '@scure/bip32': 1.6.2
       '@scure/bip39': 1.5.4
       abitype: 1.0.8(typescript@5.9.3)(zod@4.6.7)
@@ -12962,7 +13007,7 @@ snapshots:
     dependencies:
       '@adraffy/ens-normalize': 1.11.1
       '@noble/curves': 1.9.7
-      '@noble/hashes': 1.8.0
+      '@noble/hashes': 1.8.2
       '@scure/bip32': 1.7.0
       '@scure/bip39': 1.6.0
       abitype: 1.2.3(typescript@5.9.3)(zod@4.6.7)
@@ -12977,7 +13022,7 @@ snapshots:
       '@adraffy/ens-normalize': 1.11.1
       '@noble/ciphers': 1.3.0
       '@noble/curves': 1.9.1
-      '@noble/hashes': 1.8.0
+      '@noble/hashes': 1.8.2
       '@scure/bip32': 1.7.0
       '@scure/bip39': 1.6.0
       abitype: 1.2.3(typescript@5.9.3)(zod@4.6.7)
@@ -13255,7 +13300,7 @@ snapshots:
 
   punycode@2.3.1: {}
 
-  qr@0.5.3: {}
+  qr@0.7.2: {}
 
   qrcode@1.5.3:
     dependencies:
@@ -13404,20 +13449,20 @@ snapshots:
 
   react-refresh@0.17.0: {}
 
-  react-remove-scroll-bar@2.3.8(@types/react@19.2.17)(react@19.2.7):
+  react-remove-scroll-bar@2.3.9(@types/react@19.2.17)(react@19.2.7):
     dependencies:
       react: 19.2.7
       react-style-singleton: 2.2.3(@types/react@19.2.17)(react@19.2.7)
-      tslib: 2.8.1
+      tslib: 2.9.1
     optionalDependencies:
       '@types/react': 19.2.17
 
   react-remove-scroll@2.6.2(@types/react@19.2.17)(react@19.2.7):
     dependencies:
       react: 19.2.7
-      react-remove-scroll-bar: 2.3.8(@types/react@19.2.17)(react@19.2.7)
+      react-remove-scroll-bar: 2.3.9(@types/react@19.2.17)(react@19.2.7)
       react-style-singleton: 2.2.3(@types/react@19.2.17)(react@19.2.7)
-      tslib: 2.8.1
+      tslib: 2.9.1
       use-callback-ref: 1.3.3(@types/react@19.2.17)(react@19.2.7)
       use-sidecar: 1.1.3(@types/react@19.2.17)(react@19.2.7)
     optionalDependencies:
@@ -13467,7 +13512,7 @@ snapshots:
     dependencies:
       get-nonce: 1.0.1
       react: 19.2.7
-      tslib: 2.8.1
+      tslib: 2.9.1
     optionalDependencies:
       '@types/react': 19.2.17
 
@@ -13677,6 +13722,8 @@ snapshots:
   semver@7.7.4: {}
 
   semver@7.8.5: {}
+
+  semver@7.8.6: {}
 
   send@1.2.1:
     dependencies:
@@ -13903,7 +13950,7 @@ snapshots:
   terser@5.44.1:
     dependencies:
       '@jridgewell/source-map': 0.3.11
-      acorn: 8.15.0
+      acorn: 8.19.2
       commander: 2.20.3
       source-map-support: 0.5.21
     optional: true
@@ -13976,6 +14023,8 @@ snapshots:
 
   tslib@2.8.1: {}
 
+  tslib@2.9.1: {}
+
   tweetnacl@1.0.3: {}
 
   twitch-video-element@0.1.6: {}
@@ -14001,6 +14050,8 @@ snapshots:
   typescript@5.9.3: {}
 
   ua-parser-js@1.0.41: {}
+
+  ua-parser-js@1.0.42: {}
 
   ufo@1.6.2: {}
 
@@ -14080,7 +14131,7 @@ snapshots:
     optionalDependencies:
       idb-keyval: 6.2.2
 
-  up-fetch@2.6.1: {}
+  up-fetch@2.6.3: {}
 
   update-browserslist-db@1.3.2(browserslist@4.28.8):
     dependencies:
@@ -14093,7 +14144,7 @@ snapshots:
   use-callback-ref@1.3.3(@types/react@19.2.17)(react@19.2.7):
     dependencies:
       react: 19.2.7
-      tslib: 2.8.1
+      tslib: 2.9.1
     optionalDependencies:
       '@types/react': 19.2.17
 
@@ -14107,7 +14158,7 @@ snapshots:
     dependencies:
       detect-node-es: 1.1.0
       react: 19.2.7
-      tslib: 2.8.1
+      tslib: 2.9.1
     optionalDependencies:
       '@types/react': 19.2.17
 
@@ -14506,7 +14557,7 @@ snapshots:
 
   yjs@13.6.27:
     dependencies:
-      lib0: 0.2.117
+      lib0: 0.2.120
 
   yoctocolors@2.2.0: {}
 

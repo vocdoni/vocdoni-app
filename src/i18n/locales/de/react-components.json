@@ -101,7 +101,11 @@
     "vote_ineligible_questions": "Du bist für die verbleibenden Fragen nicht stimmberechtigt.",
     "wrong_data_description": "Die angegebenen Daten sind nicht korrekt",
     "wrong_data_title": "Falsche Daten",
-    "invalid_ballot": "Deine Stimme wurde abgelehnt, weil sie nicht den Regeln der Frage entspricht, und daher nicht abgegeben. Wende dich an die Organisation."
+    "invalid_ballot": "Deine Stimme wurde abgelehnt, weil sie nicht den Regeln der Frage entspricht, und daher nicht abgegeben. Wende dich an die Organisation.",
+    "vote_already_voted_question": "Du hast bei dieser Frage bereits abgestimmt.",
+    "vote_already_voted_questions": "Du hast bei diesen Fragen bereits abgestimmt.",
+    "vote_refused_unavailable": "Die anonyme Abstimmung ist gerade nicht verfügbar. Versuche es später erneut.",
+    "vote_refused_unknown_election": "Dein Stimmzettel enthält eine Frage, die nicht zu dieser Abstimmung gehört. Lade die Seite neu und versuche es erneut."
   },
   "pagination": {
     "next": "Weiter",

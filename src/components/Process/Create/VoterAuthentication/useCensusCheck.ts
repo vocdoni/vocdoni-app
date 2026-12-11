@@ -52,12 +52,15 @@ const STALE_MS = 60_000
 
 const readIssues = (error: unknown): CensusCheckIssues | null => {
   if (!isApiError(error, ApiErrorCode.InvalidData) || !error.data) return null
+  // 40037 also carries a blind round's sign refusal, which is no census issue.
+  const data = error.data
+  if (!('duplicates' in data)) return null
 
   const issues = {
-    memberIds: error.data.memberIds ?? [],
-    duplicates: error.data.duplicates ?? [],
-    missingData: error.data.missingData ?? [],
-    notFound: error.data.notFound ?? [],
+    memberIds: data.memberIds ?? [],
+    duplicates: data.duplicates ?? [],
+    missingData: data.missingData ?? [],
+    notFound: data.notFound ?? [],
   }
   return issues.duplicates.length || issues.missingData.length ? issues : null
 }
