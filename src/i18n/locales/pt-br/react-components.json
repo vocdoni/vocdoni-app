@@ -103,7 +103,11 @@
     "vote_ineligible_questions": "Você não tem direito a votar nas perguntas restantes.",
     "wrong_data_description": "Os dados informados não estão corretos",
     "wrong_data_title": "Dados incorretos",
-    "invalid_ballot": "Seu voto foi recusado porque não segue as regras da pergunta, então não foi registrado. Entre em contato com a organização."
+    "invalid_ballot": "Seu voto foi recusado porque não segue as regras da pergunta, então não foi registrado. Entre em contato com a organização.",
+    "vote_already_voted_question": "Você já votou nesta pergunta.",
+    "vote_already_voted_questions": "Você já votou nestas perguntas.",
+    "vote_refused_unavailable": "A votação anônima está temporariamente indisponível. Tente novamente mais tarde.",
+    "vote_refused_unknown_election": "Sua cédula inclui uma pergunta que não faz parte desta votação. Recarregue a página e tente novamente."
   },
   "pagination": {
     "next": "Próximo",
