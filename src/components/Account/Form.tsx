@@ -10,20 +10,19 @@ import {
   VStack,
 } from '@chakra-ui/react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { linkSaasOAuth } from '@vocdoni/rainbowkit-wallets'
 import { useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { GoogleIcon, LinkIcon } from '~theme/icons'
 import { apiErrorDetails, ApiEndpoints, ErrorCode, getApiErrorMessage } from '~components/Auth/api'
+import { useStartOAuth } from '~components/Auth/oauthFlow'
 import { useAuth } from '~components/Auth/useAuth'
 import { ConfirmDialog } from '~components/ui/ConfirmDialog'
 import { PageTitle } from '~components/ui/PageTitle'
 import { useToast } from '~components/Toast'
 import { OAuthProvider, OAuthProviders } from '~constants'
 import { QueryKeys } from '~queries/keys'
-import { useAppEnv } from '~src/app-env'
 import { User, useUpdateProfile } from '~src/queries/account'
 import { Routes } from '~src/router/routes'
 import { ChangePasswordButton } from './Password'
@@ -37,10 +36,10 @@ interface ProfileFormData {
 const AccountForm = ({ profile }: { profile?: User }) => {
   const { t } = useTranslation()
   const toast = useToast()
-  const appEnv = useAppEnv()
   const updateProfile = useUpdateProfile()
   const queryClient = useQueryClient()
   const { bearedFetch, bearer } = useAuth()
+  const { start: startOAuthFlow } = useStartOAuth()
   const navigate = useNavigate()
   const [linkingProvider, setLinkingProvider] = useState<OAuthProvider | null>(null)
   const [unlinkingProvider, setUnlinkingProvider] = useState<OAuthProvider | null>(null)
@@ -68,36 +67,21 @@ const AccountForm = ({ profile }: { profile?: User }) => {
     google: GoogleIcon,
   }
 
+  // the tab leaves for Google; the callback route finishes the link and shows the result
   const linkProvider = useMutation({
     mutationFn: async (provider: OAuthProvider) => {
       if (!bearer) throw new Error('Missing auth token')
-      return linkSaasOAuth({
-        oAuthServiceUrl: appEnv.OAUTH_URL,
-        oAuthServiceProvider: provider,
-        saasBackendUrl: appEnv.SAAS_URL,
-        provider,
-        authToken: bearer,
-      })
+      const back = Routes.dashboard.profile
+      await startOAuthFlow('link', { returnTo: back, registeredTo: back, errorTo: back }, { bearer, provider })
     },
-    onMutate: (provider) => {
-      setLinkingProvider(provider)
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: QueryKeys.profile })
-      toast({
-        title: t('oauth.link.success', { defaultValue: 'Provider linked successfully' }),
-        status: 'success',
-      })
-    },
+    onMutate: (provider) => setLinkingProvider(provider),
     onError: (error: Error) => {
+      setLinkingProvider(null)
       toast({
         title: t('oauth.link.error', { defaultValue: 'Failed to link provider' }),
         description: error.message,
         status: 'error',
       })
-    },
-    onSettled: () => {
-      setLinkingProvider(null)
     },
   })
 
