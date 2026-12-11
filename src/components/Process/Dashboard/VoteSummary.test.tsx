@@ -260,6 +260,33 @@ describe('VoteSummary', () => {
       expect(screen.getByText('Everyone eligible who identified themselves answered it.')).toBeInTheDocument()
     })
 
+    it('hides the served abstentions from someone who does not manage the vote', () => {
+      canManage = false
+      const entry = question('q1', 'ONGOING', 181)
+      renderSummary(createProcess({ questions: [{ ...entry, results: { ...entry.results, abstentions: 5 } }] }), 181)
+
+      expect(screen.queryByText(/identified themselves/)).not.toBeInTheDocument()
+    })
+
+    it('shows the abstentions of a served entry that has no tally yet', () => {
+      const election = createProcess({ questions: [question('q1', 'ONGOING', 181)] })
+      currentElection = election
+      setReactProvidersMock({
+        useElection: () => ({
+          election,
+          results: { questions: [{ questionId: 'q1', voteCount: 181, results: [], abstentions: 7 }] },
+        }),
+      })
+      render(
+        <TestMemoryRouter>
+          <VoteSummary />
+        </TestMemoryRouter>,
+        { queryClient: createTestQueryClient() }
+      )
+
+      expect(screen.getByText('7 eligible people identified themselves and did not answer it.')).toBeInTheDocument()
+    })
+
     it('says nobody left a question blank when everyone answered it', () => {
       renderSummary(createProcess({ questions: [question('q1', 'ONGOING', 184)] }), 184)
 

@@ -63,8 +63,21 @@ describe('resultsCsvRows', () => {
     const rows = resultsCsvRows(process([question('q1', 'Budget', 5, ['3', '2'])]), served, t, text, true)
 
     expect(rows.slice(1).map((row) => row.slice(9))).toEqual([
-      [2, 0],
-      [2, 0],
+      ['2', 0],
+      ['2', 0],
+    ])
+  })
+
+  it('writes the served counts of a question whose served entry has no tally yet', () => {
+    const served = {
+      id: 'p1',
+      questions: [{ questionId: 'q1', voteCount: 5, results: [], abstentions: 4 }],
+    } as unknown as VotingProcessResultsResponse
+    const rows = resultsCsvRows(process([question('q1', 'Budget', 5, ['3', '2'])]), served, t, text, true)
+
+    expect(rows.slice(1).map((row) => row.slice(9))).toEqual([
+      ['', 4],
+      ['', 4],
     ])
   })
 

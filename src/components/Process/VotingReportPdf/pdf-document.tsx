@@ -557,7 +557,8 @@ export const VotingCertificateDocument = ({ data, t, capturedPages, onCapturePag
               const countFields = [
                 question.blankVotes !== undefined && {
                   label: t('process_pdf.voting_process.card.blank_votes', { defaultValue: 'Blank votes' }),
-                  value: question.blankVotes,
+                  // A weighted census counts weight here, worded as the card's other weights are.
+                  value: question.isWeighted ? formatVotingPowerShort(question.blankVotes) : question.blankVotes,
                 },
                 question.abstentions !== undefined && {
                   label: t('process_pdf.voting_process.card.abstentions', {

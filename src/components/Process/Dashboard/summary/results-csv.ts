@@ -10,6 +10,7 @@ import {
   tallyUnit,
   type Tally,
   type TallyUnit,
+  withServedCounts,
 } from '~utils/question-tally'
 import { isSettledQuestion, questionElectorate } from '~utils/vote-state'
 
@@ -21,7 +22,9 @@ export const questionTallies = (election: VotingProcessResponse, results?: Votin
   const served = new Map((results?.questions ?? []).map((entry) => [entry.questionId, entry]))
   return election.questions.map((question) => {
     const entry = served.get(question.id)
-    const merged = entry?.results?.length ? { ...question.results, ...entry } : question.results
+    const merged = entry?.results?.length
+      ? { ...question.results, ...entry }
+      : withServedCounts(question.results, entry)
     return { question, results: merged, tally: tallyOf(question, merged) }
   })
 }

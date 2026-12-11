@@ -634,7 +634,7 @@ export const buildCertificateData = ({
             votingMethod: getVotingMethod(question, t, isWeighted),
             countingBasisLabel,
             submittedBallots: questionResults ? String(questionResults.voteCount ?? 0) : notAvailableLabel,
-            blankVotes: blankVotesOf(questionResults)?.toString(),
+            blankVotes: blankVotesOf(questionResults),
             abstentions: abstentionsOf(questionResults)?.toString(),
             votingPowerUsed: questionTotal === null ? notAvailableLabel : String(questionTotal),
             eligibleVotingPower: totalEligibleVotingPower,
