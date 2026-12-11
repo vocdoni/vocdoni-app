@@ -21,9 +21,10 @@ vi.mock('~src/queries/account', () => ({
 }))
 
 const bearedFetchMock = vi.fn().mockResolvedValue(undefined)
-const linkSaasOAuthMock = vi.fn().mockResolvedValue(undefined)
-
+const startOAuthMock = vi.fn()
 const navigateMock = vi.fn()
+
+vi.mock('~components/Auth/oauthFlow', () => ({ useStartOAuth: () => ({ start: startOAuthMock, pending: false }) }))
 
 vi.mock('react-router', async () => {
   const actual = await vi.importActual<typeof import('react-router')>('react-router')
@@ -40,10 +41,6 @@ vi.mock('~components/Auth/useAuth', () => ({
   }),
 }))
 
-vi.mock('@vocdoni/rainbowkit-wallets', () => ({
-  linkSaasOAuth: (...args: unknown[]) => linkSaasOAuthMock(...args),
-}))
-
 const baseProfile = {
   id: 'user-1',
   email: 'ada@example.com',
@@ -57,8 +54,9 @@ const baseProfile = {
 describe('AccountForm', () => {
   beforeEach(() => {
     bearedFetchMock.mockClear()
-    navigateMock.mockClear()
     toastSpy.mockClear()
+    startOAuthMock.mockClear()
+    navigateMock.mockClear()
   })
 
   it('shows unlink action for linked providers', () => {
@@ -112,11 +110,28 @@ describe('AccountForm', () => {
 
     await user.click(screen.getByRole('button', { name: /link google account/i }))
 
-    expect(linkSaasOAuthMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        provider: 'google',
-        authToken: 'token',
-      })
+    expect(startOAuthMock).toHaveBeenCalledWith(
+      'link',
+      { returnTo: '/admin/profile', registeredTo: '/admin/profile', errorTo: '/admin/profile' },
+      { bearer: 'token', provider: 'google' }
+    )
+  })
+
+  it('shows error toast when link fails', async () => {
+    const user = userEvent.setup()
+    startOAuthMock.mockRejectedValueOnce(new Error('down'))
+
+    render(<AccountForm profile={{ ...baseProfile, providers: [] }} />)
+
+    await user.click(screen.getByRole('button', { name: /link google account/i }))
+
+    await waitFor(() =>
+      expect(toastSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: 'Failed to link provider',
+          description: 'down',
+        })
+      )
     )
   })
 
