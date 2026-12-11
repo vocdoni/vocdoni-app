@@ -103,7 +103,11 @@
     "vote_ineligible_questions": "No tens dret a votar en les preguntes que queden.",
     "wrong_data_description": "Les dades especificades no són correctes",
     "wrong_data_title": "Dades incorrectes",
-    "invalid_ballot": "El teu vot ha estat rebutjat perquè no segueix les regles de la pregunta, així que no s'ha emès. Posa't en contacte amb l'organització."
+    "invalid_ballot": "El teu vot ha estat rebutjat perquè no segueix les regles de la pregunta, així que no s'ha emès. Posa't en contacte amb l'organització.",
+    "vote_already_voted_question": "Ja has votat aquesta pregunta.",
+    "vote_already_voted_questions": "Ja has votat aquestes preguntes.",
+    "vote_refused_unavailable": "El vot anònim no està disponible ara mateix. Torna-ho a provar més tard.",
+    "vote_refused_unknown_election": "La teva papereta inclou una pregunta que no forma part d'aquesta votació. Torna a carregar la pàgina i torna-ho a provar."
   },
   "pagination": {
     "next": "Següent",
