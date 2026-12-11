@@ -447,9 +447,6 @@
       "voting_issue": "Problema de votação"
     }
   },
-  "google_oauth_conflict_error": "Já existe uma conta com este e-mail. Faça login usando seu método de acesso existente.",
-  "google_oauth_error": "Erro de OAuth do Google",
-  "google_oauth_error_description": "Erro de OAuth do Google, tente novamente",
   "group": {
     "actions": {
       "cancel": "Cancelar",
@@ -893,11 +890,27 @@
   "new_voting": "Nova votação",
   "not_registred_yet": "Ainda não tem uma conta?",
   "oauth": {
+    "callback": {
+      "loading": "Entrando…"
+    },
+    "error": {
+      "already_linked": "Essa conta Google já está vinculada a outra conta.",
+      "already_linked_self": "O Google já está vinculado a esta conta.",
+      "denied": "O login com o Google foi cancelado.",
+      "email_mismatch": "Essa conta Google usa um e-mail diferente desta conta.",
+      "expired": "O login demorou muito ou foi aberto em outra aba. Por favor, tente novamente.",
+      "link_required": "Já existe uma conta com este e-mail. Entre com sua senha e vincule o Google na página da sua conta.",
+      "maintenance": "Estamos em manutenção programada. Por favor, tente novamente em alguns minutos.",
+      "server": "Algo deu errado. Por favor, tente novamente.",
+      "title": "Falha ao entrar com o Google",
+      "unverified_email": "O e-mail da sua conta Google não está verificado."
+    },
     "link": {
       "action": "Vincular conta {{provider}}",
       "error": "Falha ao vincular o provedor",
       "success": "Provedor vinculado com sucesso"
     },
+    "linked_existing": "O Google agora está vinculado à sua conta existente.",
     "title": "Conectar contas",
     "unlink": {
       "action": "Desvincular {{provider}}",

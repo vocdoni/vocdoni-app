@@ -447,9 +447,6 @@
       "voting_issue": "Problème de vote"
     }
   },
-  "google_oauth_conflict_error": "Un compte avec cette adresse e-mail existe déjà. Veuillez vous connecter avec votre méthode existante.",
-  "google_oauth_error": "Erreur OAuth Google",
-  "google_oauth_error_description": "Erreur OAuth Google, veuillez réessayer",
   "group": {
     "actions": {
       "cancel": "Annuler",
@@ -893,11 +890,27 @@
   "new_voting": "Nouveau vote",
   "not_registred_yet": "Vous n'avez pas de compte ?",
   "oauth": {
+    "callback": {
+      "loading": "Connexion en cours…"
+    },
+    "error": {
+      "already_linked": "Ce compte Google est déjà lié à un autre compte.",
+      "already_linked_self": "Google est déjà lié à ce compte.",
+      "denied": "La connexion Google a été annulée.",
+      "email_mismatch": "Ce compte Google utilise une adresse e-mail différente de ce compte.",
+      "expired": "La connexion a pris trop de temps ou a été ouverte dans un autre onglet. Veuillez réessayer.",
+      "link_required": "Un compte avec cet e-mail existe déjà. Connectez-vous avec votre mot de passe et liez Google depuis la page de votre compte.",
+      "maintenance": "Nous sommes en maintenance programmée. Veuillez réessayer dans quelques minutes.",
+      "server": "Quelque chose a mal tourné. Veuillez réessayer.",
+      "title": "Échec de la connexion Google",
+      "unverified_email": "L'adresse e-mail de votre compte Google n'est pas vérifiée."
+    },
     "link": {
       "action": "Lier le compte {{provider}}",
       "error": "Échec de la liaison du fournisseur",
       "success": "Fournisseur lié avec succès"
     },
+    "linked_existing": "Google est maintenant lié à votre compte existant.",
     "title": "Connecter les comptes",
     "unlink": {
       "action": "Délier {{provider}}",

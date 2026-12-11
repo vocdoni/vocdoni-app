@@ -445,9 +445,6 @@
       "voting_issue": "Bozketa-arazoa"
     }
   },
-  "google_oauth_conflict_error": "Posta elektroniko honekin lotutako kontu bat dago dagoeneko. Mesedez, hasi saioa zure egungo metodoarekin.",
-  "google_oauth_error": "Google OAuth errorea",
-  "google_oauth_error_description": "Google OAuth errorea, saiatu berriro",
   "group": {
     "actions": {
       "cancel": "Utzi",
@@ -874,11 +871,27 @@
   "new_voting": "Bozketa berria",
   "not_registred_yet": "Ez duzu konturik?",
   "oauth": {
+    "callback": {
+      "loading": "Saioa hasten…"
+    },
+    "error": {
+      "already_linked": "Google kontu hori beste kontu bati dagoeneko lotuta dago.",
+      "already_linked_self": "Google dagoeneko lotuta dago kontu honetara.",
+      "denied": "Google bidezko saioa-hasiera utzi da.",
+      "email_mismatch": "Google kontu horrek kontu honetakoa ez den helbide elektroniko bat erabiltzen du.",
+      "expired": "Saioa hasteak denbora gehiegi hartu du edo beste fitxa batean ireki da. Saiatu berriro.",
+      "link_required": "Helbide elektroniko honekin kontu bat dagoeneko badago. Hasi saioa pasahitzarekin eta lotu Google zure kontu orritik.",
+      "maintenance": "Programatutako mantentze lanetan gaude. Saiatu berriro minutu batzuetan.",
+      "server": "Zerbait gaizki joan da. Saiatu berriro.",
+      "title": "Huts egin du Google bidezko saio-hasierak",
+      "unverified_email": "Zure Google kontuaren helbide elektronikoa ez dago egiaztatuta."
+    },
     "link": {
       "action": "Lotu {{provider}} kontua",
       "error": "Ezin izan da hornitzailea lotu",
       "success": "Hornitzailea behar bezala lotu da"
     },
+    "linked_existing": "Google orain zure kontu existentera lotuta dago.",
     "title": "Konektatu kontuak",
     "unlink": {
       "action": "Deslotu {{provider}}",

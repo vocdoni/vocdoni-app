@@ -447,9 +447,6 @@
       "voting_issue": "Problema de votació"
     }
   },
-  "google_oauth_conflict_error": "Ja existeix un compte amb aquest correu electrònic. Si us plau, inicia sessió amb el teu mètode existent.",
-  "google_oauth_error": "Error d'OAuth de Google",
-  "google_oauth_error_description": "Error d'OAuth de Google, si us plau torna-ho a provar",
   "group": {
     "actions": {
       "cancel": "Cancel·la",
@@ -893,11 +890,27 @@
   "new_voting": "Nova votació",
   "not_registred_yet": "No tens un compte?",
   "oauth": {
+    "callback": {
+      "loading": "Iniciant la sessió…"
+    },
+    "error": {
+      "already_linked": "Aquest compte de Google ja està vinculat a un altre compte.",
+      "already_linked_self": "Google ja està vinculat a aquest compte.",
+      "denied": "L'inici de sessió amb Google s'ha cancel·lat.",
+      "email_mismatch": "Aquest compte de Google utilitza un correu electrònic diferent al d'aquest compte.",
+      "expired": "L'inici de sessió ha tardat massa o s'ha obert en una altra pestanya. Torneu-ho a intentar.",
+      "link_required": "Ja existeix un compte amb aquest correu electrònic. Inicieu sessió amb la contrasenya i vinculeu Google des de la pàgina del vostre compte.",
+      "maintenance": "Estem en manteniment programat. Torneu-ho a intentar d'aquí a uns minuts.",
+      "server": "Alguna cosa ha fallat. Torneu-ho a intentar.",
+      "title": "Error d'inici de sessió amb Google",
+      "unverified_email": "El correu electrònic del vostre compte de Google no s'ha verificat."
+    },
     "link": {
       "action": "Enllaça el compte de {{provider}}",
       "error": "No s'ha pogut enllaçar el proveïdor",
       "success": "Proveïdor enllaçat correctament"
     },
+    "linked_existing": "Google ara està vinculat al vostre compte existent.",
     "title": "Connecta comptes",
     "unlink": {
       "action": "Desenllaça {{provider}}",

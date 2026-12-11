@@ -447,9 +447,6 @@
       "voting_issue": "Problema di voto"
     }
   },
-  "google_oauth_conflict_error": "Esiste già un account con questa email. Accedi utilizzando il metodo che hai utilizzato in precedenza.",
-  "google_oauth_error": "Errore Google OAuth",
-  "google_oauth_error_description": "Errore Google OAuth, riprovare",
   "group": {
     "actions": {
       "cancel": "Annulla",
@@ -893,11 +890,27 @@
   "new_voting": "Nuovo voto",
   "not_registred_yet": "Non hai un account?",
   "oauth": {
+    "callback": {
+      "loading": "Accesso in corso…"
+    },
+    "error": {
+      "already_linked": "Quell'account Google è già collegato a un altro account.",
+      "already_linked_self": "Google è già collegato a questo account.",
+      "denied": "L'accesso con Google è stato annullato.",
+      "email_mismatch": "Quell'account Google usa un'email diversa da questo account.",
+      "expired": "L'accesso ha impiegato troppo tempo o è stato aperto in un'altra scheda. Riprova.",
+      "link_required": "Esiste già un account con questa email. Accedi con la tua password e collega Google dalla pagina del tuo account.",
+      "maintenance": "Siamo in manutenzione programmata. Riprova tra qualche minuto.",
+      "server": "Qualcosa è andato storto. Riprova.",
+      "title": "Accesso con Google non riuscito",
+      "unverified_email": "L'email del tuo account Google non è verificata."
+    },
     "link": {
       "action": "Collega l'account {{provider}}",
       "error": "Impossibile collegare il provider",
       "success": "Provider collegato con successo"
     },
+    "linked_existing": "Google è ora collegato al tuo account esistente.",
     "title": "Collega account",
     "unlink": {
       "action": "Scollega {{provider}}",

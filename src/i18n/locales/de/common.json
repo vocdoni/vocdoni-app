@@ -445,9 +445,6 @@
       "voting_issue": "Problem bei der Abstimmung"
     }
   },
-  "google_oauth_conflict_error": "Ein Konto mit dieser E-Mail-Adresse existiert bereits. Bitte melde dich mit deiner bisherigen Methode an.",
-  "google_oauth_error": "Google OAuth-Fehler",
-  "google_oauth_error_description": "Google OAuth-Fehler, bitte versuche es erneut",
   "group": {
     "actions": {
       "cancel": "Abbrechen",
@@ -874,11 +871,27 @@
   "new_voting": "Neue Abstimmung",
   "not_registred_yet": "Noch kein Konto?",
   "oauth": {
+    "callback": {
+      "loading": "Anmeldung läuft…"
+    },
+    "error": {
+      "already_linked": "Dieses Google-Konto ist bereits mit einem anderen Konto verknüpft.",
+      "already_linked_self": "Google ist bereits mit diesem Konto verknüpft.",
+      "denied": "Die Google-Anmeldung wurde abgebrochen.",
+      "email_mismatch": "Dieses Google-Konto verwendet eine andere E-Mail-Adresse als dieses Konto.",
+      "expired": "Die Anmeldung hat zu lange gedauert oder wurde in einem anderen Tab geöffnet. Bitte versuche es erneut.",
+      "link_required": "Es existiert bereits ein Konto mit dieser E-Mail-Adresse. Melde dich mit deinem Passwort an und verknüpfe Google auf deiner Kontoseite.",
+      "maintenance": "Wir führen geplante Wartungsarbeiten durch. Bitte versuche es in einigen Minuten erneut.",
+      "server": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
+      "title": "Google-Anmeldung fehlgeschlagen",
+      "unverified_email": "Die E-Mail-Adresse deines Google-Kontos ist nicht verifiziert."
+    },
     "link": {
       "action": "{{provider}}-Konto verknüpfen",
       "error": "Anbieter konnte nicht verknüpft werden",
       "success": "Anbieter erfolgreich verknüpft"
     },
+    "linked_existing": "Google ist jetzt mit deinem bestehenden Konto verknüpft.",
     "title": "Konten verbinden",
     "unlink": {
       "action": "{{provider}} trennen",

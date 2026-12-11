@@ -445,9 +445,6 @@
       "voting_issue": "Voting issue"
     }
   },
-  "google_oauth_conflict_error": "An account with this email already exists. Please sign in using your existing method.",
-  "google_oauth_error": "Google OAuth Error",
-  "google_oauth_error_description": "Google OAuth error, please try again",
   "group": {
     "actions": {
       "cancel": "Cancel",
@@ -874,11 +871,27 @@
   "new_voting": "New vote",
   "not_registred_yet": "Don't have an account?",
   "oauth": {
+    "callback": {
+      "loading": "Signing you in…"
+    },
+    "error": {
+      "already_linked": "That Google account is already linked to another account.",
+      "already_linked_self": "Google is already linked to this account.",
+      "denied": "Google sign-in was cancelled.",
+      "email_mismatch": "That Google account uses a different email than this account.",
+      "expired": "The sign-in took too long or was opened in another tab. Please try again.",
+      "link_required": "An account with this email already exists. Sign in with your password and link Google from your Account page.",
+      "maintenance": "We are under scheduled maintenance. Please try again in a few minutes.",
+      "server": "Something went wrong. Please try again.",
+      "title": "Google sign-in failed",
+      "unverified_email": "Your Google account email is not verified."
+    },
     "link": {
       "action": "Link {{provider}} account",
       "error": "Failed to link provider",
       "success": "Provider linked successfully"
     },
+    "linked_existing": "Google is now linked to your existing account.",
     "title": "Connect accounts",
     "unlink": {
       "action": "Unlink {{provider}}",
