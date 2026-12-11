@@ -20,7 +20,6 @@ interface ImportMeta {
     DEFAULT_CENSUS_SIZE: number
     STRIPE_PUBLIC_KEY: string
     SAAS_URL: string
-    OAUTH_URL: string
     PRIORITY_SUPPORT_PHONE: string
     CALCOM_EVENT_SLUG: string
     VIDEO_TUTORIAL: Record<string, string>

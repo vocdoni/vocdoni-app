@@ -12,7 +12,6 @@ Vocdoni UI Scaffold is a multi-tenant SaaS platform for creating and managing bl
 - **UI Library**: Chakra UI for components and theming
 - **State Management**: TanStack Query for server state, React Hook Form for forms
 - **Routing**: Vike for SSR entry routing + React Router v6 for the SPA portion
-- **Web3**: Wagmi + RainbowKit for wallet integration
 - **Blockchain**: Vocdoni SDK for voting protocol
 - **Internationalization**: i18next (English, Spanish, Catalan)
 - **Styling**: Emotion (via Chakra UI)
@@ -42,7 +41,7 @@ Vocdoni UI Scaffold is a multi-tenant SaaS platform for creating and managing bl
 ### Provider Hierarchy
 The app uses a nested provider structure in `src/Providers.tsx`:
 ```
-Theme → WagmiConfig → QueryClientProvider → ClientProvider → SaasProviders → RoutesProvider
+Theme → QueryClientProvider → ClientProvider → SaasProviders → RoutesProvider
 ```
 Where `SaasProviders` wraps: `AuthProvider → SubscriptionProvider → SaasAccountProvider`
 
@@ -107,12 +106,6 @@ For Vike SSR pages, the same shared providers are reused, but the page entry com
 - Use descriptive keys for translation strings
 - Translation keys should be snake_cased
 
-### Web3/Wagmi Integration
-- Use Wagmi hooks for wallet operations
-- Handle wallet connection states properly
-- Implement proper error handling for blockchain transactions
-- Use RainbowKit for wallet connection UI
-
 ### Environment Variables
 - Use the existing app environment helpers when reading app-specific runtime config.
 - Prefer `AppEnv` / related helpers for app-defined env values and `import.meta.env` only for Vite-provided built-ins when appropriate.
@@ -171,6 +164,6 @@ For Vike SSR pages, the same shared providers are reused, but the page entry com
 - app-dev.vocdoni.io (dev environment) is deployed from each push to `main`
 - app.vocdoni.io (production environment) runs the commit pinned for it, after staging
 
-When generating code suggestions, prioritize patterns and conventions already established in the codebase. Always consider the multi-tenant nature of the application and the Web3/blockchain integration requirements.
+When generating code suggestions, prioritize patterns and conventions already established in the codebase. Always consider the multi-tenant nature of the application.
 
 Do not reinterpret the application logic or make assumptions about the flow. Do not propose adjustments unless there is a clear contradiction with what is documented or stated in comments. If the flow seems incomplete or ambiguous, stick to the existing patterns and comments without inventing alternatives.

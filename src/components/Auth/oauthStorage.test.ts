@@ -1,15 +1,4 @@
-import { AuthStorageKeys, clearAuthStorageKeys, clearLocalStorageWalletSeed } from '@vocdoni/rainbowkit-wallets'
-import { clearOAuthStorage, OAuthStorageKeys, OAuthWalletStorageKeys } from './oauthStorage'
-
-const removedKeys = (clear: () => void) => {
-  const spy = vi.spyOn(Storage.prototype, 'removeItem')
-  clear()
-  const keys = spy.mock.calls.map(
-    ([key], index) => `${spy.mock.contexts[index] === sessionStorage ? 'session' : 'local'}:${key}`
-  )
-  spy.mockRestore()
-  return keys.sort()
-}
+import { clearOAuthStorage } from './oauthStorage'
 
 describe('OAuth storage', () => {
   beforeEach(() => {
@@ -17,31 +6,22 @@ describe('OAuth storage', () => {
     sessionStorage.clear()
   })
 
-  it('reads the keys the OAuth connector writes', () => {
-    expect(OAuthStorageKeys).toEqual(AuthStorageKeys)
-  })
-
-  it('clears the same keys as the package clears a session and its wallet seed', () => {
-    expect(removedKeys(clearOAuthStorage)).toEqual(
-      removedKeys(() => {
-        clearAuthStorageKeys()
-        clearLocalStorageWalletSeed()
-      })
-    )
-  })
-
-  it('drops the stored token and the wallet seed', () => {
-    localStorage.setItem(OAuthStorageKeys.Token, 'token')
-    localStorage.setItem(OAuthStorageKeys.Expiry, 'expiry')
-    localStorage.setItem(OAuthStorageKeys.Registered, 'true')
-    localStorage.setItem(OAuthWalletStorageKeys.Seed, '{"type":"plain","pk":"0x1"}')
-    sessionStorage.setItem(OAuthWalletStorageKeys.SeedEncryption, 'secret')
-    localStorage.setItem('signerAddress', '0xabc')
+  it('removes the wallet-based sign-in keys and leaves unrelated storage intact', () => {
+    localStorage.setItem('authToken', 'token')
+    localStorage.setItem('authExpiry', 'expiry')
+    localStorage.setItem('authRegistered', 'true')
+    localStorage.setItem('localstorage-wallet-seed', '{"type":"plain","pk":"0x1"}')
+    sessionStorage.setItem('session-wallet-encryption-key', 'secret')
+    localStorage.setItem('auth.token', 'sdk-token')
 
     clearOAuthStorage()
 
-    expect(localStorage.length).toBe(1)
-    expect(localStorage.getItem('signerAddress')).toBe('0xabc')
-    expect(sessionStorage.length).toBe(0)
+    expect(localStorage.getItem('authToken')).toBeNull()
+    expect(localStorage.getItem('authExpiry')).toBeNull()
+    expect(localStorage.getItem('authRegistered')).toBeNull()
+    expect(localStorage.getItem('localstorage-wallet-seed')).toBeNull()
+    expect(sessionStorage.getItem('session-wallet-encryption-key')).toBeNull()
+    // The SDK's own token lives under a different key and must not be touched.
+    expect(localStorage.getItem('auth.token')).toBe('sdk-token')
   })
 })
