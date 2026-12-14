@@ -1,7 +1,7 @@
 import type { VotingProcessResponse } from '@vocdoni/api-types'
 import {
-  castsEachQuestionAlone,
   showsOpenSetTogether,
+  turnoutIsFloor,
   voterLayoutChoice,
   voterLayoutMetadata,
   withoutVoterLayout,
@@ -37,15 +37,14 @@ describe('voter layout', () => {
     expect(showsOpenSetTogether(undefined)).toBe(false)
   })
 
-  it('casts each question alone on a vote that started paused, or one per screen with two or more questions', () => {
-    expect(castsEachQuestionAlone(process([q()], 'PAUSED'))).toBe(true)
-    expect(castsEachQuestionAlone(process([q('together'), q('together')], 'PAUSED'))).toBe(true)
-    expect(castsEachQuestionAlone(process([q(), q()], 'PAUSED'))).toBe(true)
-    expect(castsEachQuestionAlone(process([q(), q()]))).toBe(false)
-    expect(castsEachQuestionAlone(process([q('oneByOne'), q('oneByOne')]))).toBe(true)
-    expect(castsEachQuestionAlone(process([q('together'), q('together')]))).toBe(false)
-    expect(castsEachQuestionAlone(process([q()]))).toBe(false)
-    expect(castsEachQuestionAlone(null)).toBe(false)
+  it('counts turnout as a floor on a vote that started paused or has two or more questions', () => {
+    expect(turnoutIsFloor(process([q()], 'PAUSED'))).toBe(true)
+    expect(turnoutIsFloor(process([q('together'), q('together')], 'PAUSED'))).toBe(true)
+    expect(turnoutIsFloor(process([q(), q()]))).toBe(true)
+    expect(turnoutIsFloor(process([q('oneByOne'), q('oneByOne')]))).toBe(true)
+    expect(turnoutIsFloor(process([q('together'), q('together')]))).toBe(true)
+    expect(turnoutIsFloor(process([q()]))).toBe(false)
+    expect(turnoutIsFloor(null)).toBe(false)
   })
 
   it('ignores a layout value that is not a string', () => {

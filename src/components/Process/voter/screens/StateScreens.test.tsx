@@ -56,13 +56,16 @@ describe('state screens', () => {
     expect(screen.getByTestId('process-vote-count')).toHaveTextContent(/^voter\.closed\.turnout_any$/)
   })
 
-  it('closed does not hedge the count of a together vote, nor of a vote with one question', () => {
+  it('closed hedges the count of a together vote with two questions, which a voter may skip', () => {
     const together = testElection()
     together.questions = together.questions.map((question) => ({ ...question, metadata: { voterLayout: 'together' } }))
     const facts = testFacts({ status: 'ENDED', connected: false })
-    const { unmount } = renderWithFlow(<ClosedScreen />, testFlow({ election: together, facts }))
-    expect(screen.getByTestId('process-vote-count')).toHaveTextContent(/^voter\.closed\.turnout$/)
-    unmount()
+    renderWithFlow(<ClosedScreen />, testFlow({ election: together, facts }))
+    expect(screen.getByTestId('process-vote-count')).toHaveTextContent(/^voter\.closed\.turnout_any$/)
+  })
+
+  it('closed does not hedge the count of a vote with one question', () => {
+    const facts = testFacts({ status: 'ENDED', connected: false })
     const single = testElection({ questions: testElection().questions.slice(0, 1) })
     renderWithFlow(<ClosedScreen />, testFlow({ election: single, facts }))
     expect(screen.getByTestId('process-vote-count')).toHaveTextContent(/^voter\.closed\.turnout$/)

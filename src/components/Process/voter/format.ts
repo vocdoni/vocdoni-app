@@ -2,7 +2,7 @@ import { processVoteCount } from '@vocdoni/api-client'
 import type { VotingProcessQuestion, VotingProcessResponse } from '@vocdoni/api-types'
 import { BallotType, questionSelectionRange, tryInferQuestionBallotType } from '@vocdoni/ballot'
 import { deriveQuestionState } from '~utils/vote-state'
-import { castsEachQuestionAlone } from '~utils/voter-layout'
+import { turnoutIsFloor } from '~utils/voter-layout'
 import type { Answer } from './voter-flow'
 
 type Text = string | Record<string, string | undefined> | undefined
@@ -179,8 +179,8 @@ export type Turnout = {
 
 /**
  * Who has voted, for the closed screen and the results (spec D4 "Turnout", audit F16): nothing when the deployment
- * hides counts; the denominator is the questions' `maxVoters` when the read carries it. Where each question is cast
- * alone the count is the highest per-question one, so it is flagged `atLeast`, as the organiser's headline words it.
+ * hides counts; the denominator is the questions' `maxVoters` when the read carries it. Where a voter may vote some
+ * questions only the count is the highest per-question one, so it is flagged `atLeast`, as the organiser's headline words it.
  */
 export const voterTurnout = (
   election: Pick<VotingProcessResponse, 'questions'>,
@@ -190,7 +190,7 @@ export const voterTurnout = (
   const results = election.questions.map((question) => ({ ...question.results, questionId: question.id }))
   const count = processVoteCount({ questions: results } as Parameters<typeof processVoteCount>[0])
   const totals = election.questions.map((question) => question.results?.maxVoters ?? 0).filter((value) => value > 0)
-  const atLeast = count > 0 && castsEachQuestionAlone(election as VotingProcessResponse)
+  const atLeast = count > 0 && turnoutIsFloor(election as VotingProcessResponse)
   return { count, ...(totals.length ? { total: Math.max(...totals) } : {}), ...(atLeast ? { atLeast } : {}) }
 }
 
