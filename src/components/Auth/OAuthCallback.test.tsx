@@ -6,6 +6,7 @@ import { saveOAuthFlow } from './oauthFlow'
 import OAuthCallback from './OAuthCallback'
 
 const apiMock = vi.fn()
+const bearedFetchMock = vi.fn()
 const toastMock = vi.fn()
 const rememberMock = vi.fn()
 const invalidateMock = vi.fn()
@@ -60,7 +61,7 @@ const collect = (e: Event) => sent.push(...((e as CustomEvent<unknown[]>).detail
 beforeEach(() => {
   sessionStorage.clear()
   vi.clearAllMocks()
-  setAuthMock({ setSession: vi.fn(), refreshAddresses: vi.fn(), bearer: 'jwt' })
+  setAuthMock({ setSession: vi.fn(), refreshAddresses: vi.fn(), bearer: 'jwt', bearedFetch: bearedFetchMock })
   sent = []
   window.addEventListener(OAUTH_CALLBACK_DONE_EVENT, collect)
 })
@@ -77,7 +78,8 @@ describe('OAuthCallback', () => {
     expect(window.location.hash).toBe('')
     await screen.findByText('at /admin')
     expect(apiMock.mock.calls[0][1].body).toEqual({ code: 'abc', codeVerifier: 'ver' })
-    expect((apiMock.mock.calls[0][1].headers as Headers | undefined)?.has('Authorization') ?? false).toBe(false)
+    // login must not send a bearer
+    expect(bearedFetchMock).not.toHaveBeenCalled()
     expect(getAuthMock().setSession).toHaveBeenCalledWith({ token: 't', expirity: 'e' })
     await waitFor(() => expect(done).toHaveBeenCalled())
     expect(sent).toContainEqual({ name: AnalyticsEvents.UserLoggedIn, props: { method: 'google' } })
@@ -101,12 +103,17 @@ describe('OAuthCallback', () => {
     expect(toastMock).toHaveBeenCalledWith(expect.objectContaining({ status: 'info' }))
   })
 
-  it('finishes a link flow with the bearer', async () => {
+  it('finishes a link flow via bearedFetch', async () => {
     flow({ intent: 'link', returnTo: '/admin/profile', errorTo: '/admin/profile' })
-    apiMock.mockResolvedValueOnce({ token: 't2', expirity: 'e', registered: false, linked: false })
+    // link uses bearedFetch (bearer header managed by auth context), not plain api
+    bearedFetchMock.mockResolvedValueOnce({ token: 't2', expirity: 'e', registered: false, linked: false })
     renderAt('#code=abc')
     await screen.findByText('at /admin/profile')
-    expect((apiMock.mock.calls[0][1].headers as Headers).get('Authorization')).toBe('Bearer jwt')
+    expect(bearedFetchMock).toHaveBeenCalledWith(
+      expect.stringContaining('exchange'),
+      expect.objectContaining({ method: 'POST', body: { code: 'abc', codeVerifier: 'ver' } })
+    )
+    expect(apiMock).not.toHaveBeenCalled()
     expect(invalidateMock).toHaveBeenCalled()
     expect(toastMock).toHaveBeenCalledWith(expect.objectContaining({ status: 'success' }))
   })
@@ -133,9 +140,19 @@ describe('OAuthCallback', () => {
     expect(getAuthMock().setSession).not.toHaveBeenCalled()
   })
 
-  it('treats a missing flow (another tab, or a reload) as expired', async () => {
+  it('treats a missing flow as expired for a logged-out user', async () => {
     renderAt('#code=abc')
     await screen.findByText('at /account/signin')
     expect(apiMock).not.toHaveBeenCalled()
+    expect(toastMock).toHaveBeenCalledWith(expect.objectContaining({ status: 'error' }))
+  })
+
+  it('navigates to dashboard silently when no flow and already logged in', async () => {
+    setAuthMock({ isAuthenticated: true, setSession: vi.fn(), refreshAddresses: vi.fn(), bearedFetch: bearedFetchMock })
+    renderAt('#code=abc')
+    await screen.findByText('at /admin')
+    expect(apiMock).not.toHaveBeenCalled()
+    expect(bearedFetchMock).not.toHaveBeenCalled()
+    expect(toastMock).not.toHaveBeenCalled()
   })
 })
