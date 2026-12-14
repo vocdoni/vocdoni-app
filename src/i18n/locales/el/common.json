@@ -2072,6 +2072,7 @@
       "unconfirmed_title": "Δεν μπορέσαμε να επιβεβαιώσουμε την ψήφο σας",
       "vote_question": "Ψηφίστε την ερώτηση {{number}}",
       "voted_elsewhere": "Είχατε ήδη ψηφίσει σε αυτή την ερώτηση από άλλη συσκευή.",
+      "will_abstain": "Θα απέχετε από αυτή την ερώτηση. Παραμένει ανοιχτή.",
       "will_vote": "Θα ψηφίσετε: <answer>{{answer}}</answer>",
       "you_voted": "Ψηφίσατε: <answer>{{answer}}</answer>"
     },

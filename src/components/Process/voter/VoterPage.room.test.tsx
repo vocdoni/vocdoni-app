@@ -361,7 +361,7 @@ describe('the walk on the real SDK', () => {
     expect(server.batches).toEqual([])
   })
 
-  it('every question on one screen: pressing a chosen option again unchooses it and turns the cast off', async () => {
+  it('every question on one screen: pressing a chosen option again unchooses it, and the cast is off once none is chosen', async () => {
     const process = qbqProcess(['ONGOING', 'ONGOING', 'PAUSED'])
     process.questions.forEach((question) => (question.metadata = { voterLayout: 'together', voterQuestions: 'all' }))
     server.process = process
@@ -377,6 +377,10 @@ describe('the walk on the real SDK', () => {
     await waitFor(() => expect(first).not.toBeChecked())
     expect(second).toBeChecked()
     expect(form.current?.fmethods.getValues()).toMatchObject({ '0': '', '1': '0' })
+    // The question left empty is an abstention: the other one can still be cast.
+    expect(screen.getByTestId('voter-cast')).not.toHaveAttribute('aria-disabled')
+    fireEvent.click(second)
+    await waitFor(() => expect(second).not.toBeChecked())
     expect(screen.getByTestId('voter-cast')).toHaveAttribute('aria-disabled')
     expect(server.batches).toEqual([])
   })

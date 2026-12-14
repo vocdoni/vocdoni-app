@@ -2127,6 +2127,7 @@
       "unconfirmed_title": "No hem pogut confirmar el teu vot",
       "vote_question": "Vota la pregunta {{number}}",
       "voted_elsewhere": "Ja havies votat aquesta pregunta des d'un altre dispositiu.",
+      "will_abstain": "T'absteindràs en aquesta pregunta. Continua oberta.",
       "will_vote": "Votaràs: <answer>{{answer}}</answer>",
       "you_voted": "Has votat: <answer>{{answer}}</answer>"
     },

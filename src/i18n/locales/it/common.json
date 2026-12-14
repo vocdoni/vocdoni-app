@@ -2127,6 +2127,7 @@
       "unconfirmed_title": "Non siamo riusciti a confermare il tuo voto",
       "vote_question": "Vota la domanda {{number}}",
       "voted_elsewhere": "Avevi già votato questa domanda da un altro dispositivo.",
+      "will_abstain": "Ti asterrai su questa domanda. Resta aperta.",
       "will_vote": "Voterai: <answer>{{answer}}</answer>",
       "you_voted": "Hai votato: <answer>{{answer}}</answer>"
     },

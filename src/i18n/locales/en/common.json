@@ -2072,6 +2072,7 @@
       "unconfirmed_title": "We could not confirm your vote",
       "vote_question": "Vote on question {{number}}",
       "voted_elsewhere": "You had already voted on this question from another device.",
+      "will_abstain": "You will abstain on this question. It stays open.",
       "will_vote": "You will vote: <answer>{{answer}}</answer>",
       "you_voted": "You voted: <answer>{{answer}}</answer>"
     },

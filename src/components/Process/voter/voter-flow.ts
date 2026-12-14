@@ -693,6 +693,26 @@ export const isAnswered = (question: QuestionShape, answer: Answer | undefined, 
   }
 }
 
+/** Whether an answer holds no choice at all: the voter has not picked anything (`undefined`, `''`, `[]`, blanks). */
+export const isEmptyAnswer = (answer: Answer | undefined): boolean =>
+  answer === undefined || (Array.isArray(answer) ? answer.every((value) => value === '') : answer === '')
+
+/**
+ * A together cast's group split by what the voter did. `send`: answered (a blank vote on a min-0 question included),
+ * `skip`: nothing picked, an abstention that sends nothing, `incomplete`: started but not valid, which blocks the cast.
+ * Answered wins over empty, so a min-0 question cleared on purpose (`[]`) is sent as a blank vote.
+ */
+export const splitGroupCast = (
+  group: readonly number[],
+  answered: readonly boolean[],
+  answers: Record<string, Answer | undefined>
+): { send: number[]; skip: number[]; incomplete: number[] } => {
+  const send = group.filter((index) => answered[index])
+  const rest = group.filter((index) => !answered[index])
+  const skip = rest.filter((index) => isEmptyAnswer(answers[String(index)]))
+  return { send, skip, incomplete: rest.filter((index) => !skip.includes(index)) }
+}
+
 /** A multiple-choice question whose range lets the voter choose nothing: the SDK accepts a blank vote. */
 export const allowsBlankVote = (question: QuestionShape): boolean =>
   tryInferQuestionBallotType(question) === BallotType.MultiChoice && questionSelectionRange(question).min === 0

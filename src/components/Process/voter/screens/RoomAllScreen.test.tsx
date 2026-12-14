@@ -205,6 +205,45 @@ describe('every question on one screen (roomAll)', () => {
     expect(flow.castGroup).toHaveBeenCalledTimes(1)
   })
 
+  it('keeps the cast off with none of the open questions answered', () => {
+    const flow = flowWith({
+      state: initialVoterState,
+      facts: testFacts({ room: room(), answered: [true, false, false, false] }),
+    })
+    renderWithFlow(<RoomAllScreen />, flow)
+    const cast = screen.getByTestId('voter-cast')
+    expect(cast).toHaveAttribute('aria-disabled', 'true')
+    expect(screen.queryByText('voter.room.will_abstain')).toBeNull()
+    fireEvent.click(cast)
+    expect(flow.castGroup).not.toHaveBeenCalled()
+  })
+
+  it('arms the cast with one open question answered, and says the empty one will not be voted', async () => {
+    const flow = flowWith({
+      state: { ...initialVoterState, answers: { '1': '0' }, landed: { '0': '1' } },
+      facts: testFacts({ room: room(), answered: [true, true, false, false] }),
+    })
+    renderWithFlow(<RoomAllScreen />, flow)
+    await waitFor(() => expect(screen.getByTestId('voter-cast')).not.toHaveAttribute('aria-disabled'), {
+      timeout: 3000,
+    })
+    expect(screen.getAllByText('voter.room.will_abstain')).toHaveLength(1)
+    fireEvent.click(screen.getByTestId('voter-cast'))
+    expect(flow.castGroup).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps the cast off for an answer started and not valid, and points at that question', () => {
+    const flow = flowWith({
+      state: { ...initialVoterState, answers: { '1': '0', '2': ['1'] }, landed: { '0': '1' } },
+      facts: testFacts({ room: room(), answered: [true, true, false, false] }),
+    })
+    renderWithFlow(<RoomAllScreen />, flow)
+    const cast = screen.getByTestId('voter-cast')
+    expect(cast).toHaveAttribute('aria-disabled', 'true')
+    expect(cast.getAttribute('aria-describedby')).toMatch(/-help-2$/)
+    expect(screen.queryByText('voter.room.will_abstain')).toBeNull()
+  })
+
   it('keeps the cast off with nothing open, and says so', () => {
     const none = testRoom([['closed', 'recorded'], 'toOpen', 'toOpen', 'toOpen'])
     const flow = flowWith({

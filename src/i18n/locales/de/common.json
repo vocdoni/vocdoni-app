@@ -2072,6 +2072,7 @@
       "unconfirmed_title": "Wir konnten deine Stimme nicht bestätigen",
       "vote_question": "Bei Frage {{number}} abstimmen",
       "voted_elsewhere": "Du hattest diese Frage bereits auf einem anderen Gerät abgestimmt.",
+      "will_abstain": "Du enthältst dich bei dieser Frage. Sie bleibt geöffnet.",
       "will_vote": "Du wählst: <answer>{{answer}}</answer>",
       "you_voted": "Du hast gewählt: <answer>{{answer}}</answer>"
     },

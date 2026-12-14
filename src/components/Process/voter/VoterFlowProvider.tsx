@@ -46,6 +46,7 @@ import {
   ON_CHAIN_NOTICE,
   roomCastOf,
   roomGroup,
+  splitGroupCast,
   sameStep,
   stepAfterCast,
   stepFromHistory,
@@ -652,18 +653,20 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     ]
   )
 
-  // A together vote's cast: the votable questions, exactly those, named in `only`.
+  // A together vote's cast: the votable questions the voter answered, exactly those, named in `only`. One left empty is
+  // an abstention and stays open; one started and invalid refuses the cast.
   const castGroup = useCallback(async () => {
     const roomQuestions = latestRoom.current?.questions ?? []
-    const askedSet = roomGroup(roomQuestions)
-    if (!askedSet.length || castingRef.current || voting) return
-    const ids = askedSet.map((member) => questions[member].id)
+    const group = roomGroup(roomQuestions)
+    if (!group.length || castingRef.current || voting) return
     const refuse = (questionId: string, message: string) => dispatch({ type: 'castRefused', questionId, message })
-    const unanswered = askedSet.find(
-      (member) =>
-        !isAnswered(questions[member], latest.current.answers[String(member)], !!lockedNotice(questions[member].id))
+    const answeredNow = questions.map((question, member) =>
+      isAnswered(question, latest.current.answers[String(member)], !!lockedNotice(question.id))
     )
-    if (unanswered !== undefined) return refuse(questions[unanswered].id, localize('validation.required'))
+    const { send: askedSet, incomplete } = splitGroupCast(group, answeredNow, latest.current.answers)
+    if (incomplete.length) return refuse(questions[incomplete[0]].id, localize('validation.required'))
+    if (!askedSet.length) return
+    const ids = askedSet.map((member) => questions[member].id)
     const session = sessionRef.current
     // What the SDK held for each question at the press: a partial outcome is read against it.
     const before = Object.fromEntries(

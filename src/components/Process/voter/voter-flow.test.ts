@@ -13,6 +13,7 @@ import {
   historyStateFor,
   initialVoterState,
   isAnswered,
+  isEmptyAnswer,
   isRoomCast,
   isRoomVisible,
   landingStep,
@@ -27,6 +28,7 @@ import {
   sendingPhase,
   stepAfter,
   stepAfterCast,
+  splitGroupCast,
   stepFromHistory,
   SUMMARY,
   voterReducer,
@@ -875,6 +877,34 @@ describe('isAnswered', () => {
     // A dense multiple choice always asks for one at least, whatever its typeSetup says.
     expect(allowsBlankVote(multiple(0, 2))).toBe(false)
     expect(allowsBlankVote(single)).toBe(false)
+  })
+})
+
+describe('isEmptyAnswer', () => {
+  it.each([
+    [undefined, true],
+    ['', true],
+    [[], true],
+    [['', ''], true],
+    [['1'], false],
+    ['1', false],
+  ])('%j is empty: %s', (answer, empty) => {
+    expect(isEmptyAnswer(answer)).toBe(empty)
+  })
+})
+
+describe('splitGroupCast', () => {
+  it('sends the answered, skips the empty, and holds back what was started and is not valid', () => {
+    const answers = { '0': '1', '1': '', '2': ['1'] }
+    expect(splitGroupCast([0, 1, 2], [true, false, false], answers)).toEqual({ send: [0], skip: [1], incomplete: [2] })
+  })
+
+  it('sends a min-0 question cleared on purpose, and skips one never touched', () => {
+    expect(splitGroupCast([0, 1], [true, false], { '0': [], '1': '' })).toEqual({
+      send: [0],
+      skip: [1],
+      incomplete: [],
+    })
   })
 })
 

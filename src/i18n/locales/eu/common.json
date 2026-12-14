@@ -2072,6 +2072,7 @@
       "unconfirmed_title": "Ezin izan dugu zure botoa berretsi",
       "vote_question": "Bozkatu {{number}}. galderan",
       "voted_elsewhere": "Galdera honetan beste gailu batetik bozkatu zenuen jada.",
+      "will_abstain": "Galdera honetan abstenituko zara. Irekita jarraitzen du.",
       "will_vote": "Hau bozkatuko duzu: <answer>{{answer}}</answer>",
       "you_voted": "Hau bozkatu duzu: <answer>{{answer}}</answer>"
     },

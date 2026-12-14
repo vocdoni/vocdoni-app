@@ -1118,6 +1118,47 @@ describe('VoterFlowProvider, a together vote', () => {
     expect(sdk.vote.mock.calls[0][1]).toEqual({ only: ['q1', 'q2', 'q3'] })
   })
 
+  it('casts the answered questions and leaves an empty one open, then lets it be voted alone', async () => {
+    sdk.statuses = ['ONGOING', 'ONGOING', 'CANCELED']
+    await renderFlow()
+    expect(probe.current?.screen).toEqual({ kind: 'roomSet', set: [0, 1] })
+    act(() => sdk.watch?.({ '0': '0' }, { name: '0' }))
+    sdk.vote.mockImplementationOnce(async () => {
+      sdk.checkVoted = ['q1']
+      sdk.voteIds = { q1: 'vote-1' }
+      return 'vote-1'
+    })
+    await act(async () => {
+      await probe.current?.castGroup()
+    })
+    expect(sdk.vote).toHaveBeenCalledTimes(1)
+    expect(sdk.vote.mock.calls[0][0]).toEqual({ '0': '0' })
+    expect(sdk.vote.mock.calls[0][1]).toEqual({ only: ['q1'] })
+    expect(probe.current?.state.landed).toEqual({ '0': '0' })
+    expect(probe.current?.screen).toEqual({ kind: 'roomAll' })
+    expect(probe.current?.screen).not.toEqual({ kind: 'voted' })
+    act(() => sdk.watch?.({ '1': '1' }, { name: '1' }))
+    sdk.vote.mockImplementationOnce(async () => {
+      sdk.checkVoted = ['q1', 'q2']
+      sdk.voteIds = { q1: 'vote-1', q2: 'vote-2' }
+      return 'vote-2'
+    })
+    await act(async () => {
+      await probe.current?.castGroup()
+    })
+    expect(sdk.vote).toHaveBeenCalledTimes(2)
+    expect(sdk.vote.mock.calls[1][1]).toEqual({ only: ['q2'] })
+    expect(probe.current?.screen).toEqual({ kind: 'voted' })
+  })
+
+  it('sends nothing when nothing is answered', async () => {
+    await renderFlow()
+    await act(async () => {
+      await probe.current?.castGroup()
+    })
+    expect(sdk.vote).not.toHaveBeenCalled()
+  })
+
   it('a question not open shows every question on one screen', async () => {
     sdk.statuses = ['RESULTS', 'ONGOING', 'ONGOING']
     await renderFlow()

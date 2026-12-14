@@ -7,14 +7,14 @@ import { KeepCodes } from '../parts/KeepCodes'
 import { PausedNotice } from '../parts/PausedNotice'
 import { QuestionBody } from '../parts/QuestionBody'
 import { QuestionReadOnly } from '../parts/QuestionReadOnly'
-import { RoomCastButton, RoomCastError, RoomCastNote, WillVoteHint } from '../parts/RoomCastControls'
+import { RoomCastButton, RoomCastError, RoomCastNote, WillAbstainHint, WillVoteHint } from '../parts/RoomCastControls'
 import { ScreenHeading, ScreenKicker, VoterScreenFrame } from '../parts/ScreenParts'
 import { VoterActionBar } from '../parts/VoterActionBar'
-import { isRoomCast, isRoomEligible, roomGroup } from '../voter-flow'
+import { isRoomCast, isRoomEligible, roomGroup, splitGroupCast } from '../voter-flow'
 
 /**
  * A together vote's questions on one screen (`roomAll`): the open ones answerable, the rest read-only with their state
- * and result. One cast sends exactly the open ones (`castGroup`); no skip and no "Back". Never remounted while the
+ * and result. One cast sends the open ones that are answered (`castGroup`), the rest stay open; no skip and no "Back". Never remounted while the
  * vote runs, so a question that opens or closes changes in place and the live region says so.
  */
 export const RoomAllScreen = () => {
@@ -25,7 +25,8 @@ export const RoomAllScreen = () => {
   const keepCode = anonymous && questions.some((question) => isRoomCast(question) && !!voteIds[question.id])
   const group = roomGroup(questions)
   const paused = !!facts.wholePause
-  const ready = !paused && group.length > 0 && group.every((index) => facts.answered[index])
+  const { send, skip, incomplete } = splitGroupCast(group, facts.answered, state.answers)
+  const ready = !paused && send.length > 0 && incomplete.length === 0
   const failed = state.castError !== null
   const baseId = useId()
   const helpIdOf = (index: number) => `${baseId}-help-${index}`
@@ -34,10 +35,7 @@ export const RoomAllScreen = () => {
     paused || !group.length
       ? noteId
       : !ready
-        ? group
-            .filter((index) => !facts.answered[index])
-            .map(helpIdOf)
-            .join(' ')
+        ? (incomplete.length ? incomplete : group).map(helpIdOf).join(' ')
         : undefined
 
   return (
@@ -87,7 +85,7 @@ export const RoomAllScreen = () => {
               helpId={helpIdOf(index)}
               kicker={<ScreenKicker>{t('voter.room.open_label', { number: index + 1 })}</ScreenKicker>}
             />
-            <WillVoteHint answer={answer} />
+            {ready && skip.includes(index) ? <WillAbstainHint /> : <WillVoteHint answer={answer} />}
           </Box>
         )
       })}
