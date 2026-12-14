@@ -1386,7 +1386,7 @@
         "one_by_one": "Bat pantailako",
         "one_by_one_help": "Botoemaileek galdera bat ikusten dute aldi bakoitzean, eta bakoitza bere aldetik bozkatzen dute. Galdera asko edo luzeak dituztenentzat egokia.",
         "together": "Denak pantaila batean",
-        "together_help": "Botoemaileek galdera guztiak batera ikusten dituzte eta denak batera bozkatzen dituzte. Galdera gutxi eta laburretarako egokia."
+        "together_help": "Botoemaileek galdera guztiak batera ikusten dituzte eta erantzunak aldi berean bidaltzen dituzte. Erantzun gabe utzitako galdera abstentzioa da. Galdera gutxi eta laburretarako egokia."
       },
       "locked": "Zirriborro honek badu konfigurazio hau. Hemen ezin duzu aldatu.",
       "opening": {
@@ -1408,7 +1408,7 @@
         "show": "Erakutsi aurrebista",
         "step": "{{current}}/{{total}} galdera",
         "title": "Zer ikusten duten botoemaileek",
-        "together_all": "Botoemaileek galdera guztiak pantaila batean ikusten dituzte eta denak batera bozkatzen dituzte. Galdera bat garaiz aurretik ixten baduzu, botoemaileentzat ikusgai jarraituko du, bozkatu ezin badute ere.",
+        "together_all": "Botoemaileek galdera guztiak pantaila batean ikusten dituzte eta erantzunak aldi berean bidaltzen dituzte. Erantzun gabe utzitako galdera abstentzioa da. Galdera bat garaiz aurretik ixten baduzu, botoemaileentzat ikusgai jarraituko du, bozkatu ezin badute ere.",
         "voted": "Bozkatuta",
         "waiting": "Oraindik ireki gabe"
       },
@@ -2072,6 +2072,7 @@
       "unconfirmed_title": "Ezin izan dugu zure botoa berretsi",
       "vote_question": "Bozkatu {{number}}. galderan",
       "voted_elsewhere": "Galdera honetan beste gailu batetik bozkatu zenuen jada.",
+      "will_abstain": "Galdera honetan abstenituko zara. Irekita dagoen bitartean bozka dezakezu.",
       "will_vote": "Hau bozkatuko duzu: <answer>{{answer}}</answer>",
       "you_voted": "Hau bozkatu duzu: <answer>{{answer}}</answer>"
     },

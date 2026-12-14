@@ -93,3 +93,9 @@ export const WillVoteHint = ({ answer, sent = false }: { answer: string; sent?: 
     </ScreenHint>
   )
 }
+
+/** Under a question left empty when the others are cast: it sends nothing and stays open. */
+export const WillAbstainHint = () => {
+  const { t } = useTranslation()
+  return <ScreenHint>{t('voter.room.will_abstain')}</ScreenHint>
+}

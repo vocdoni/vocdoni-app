@@ -4,31 +4,29 @@ import { useTranslation } from 'react-i18next'
 import { useVoterFlow } from '../flow-context'
 import { describeAnswer } from '../format'
 import { QuestionBody } from '../parts/QuestionBody'
-import { RoomCastButton, RoomCastError, RoomCastNote, WillVoteHint } from '../parts/RoomCastControls'
+import { RoomCastButton, RoomCastError, RoomCastNote, WillAbstainHint, WillVoteHint } from '../parts/RoomCastControls'
 import { ScreenHeading, ScreenKicker, VoterScreenFrame } from '../parts/ScreenParts'
 import { VoterActionBar } from '../parts/VoterActionBar'
+import { canCastHere, splitGroupCast } from '../voter-flow'
 
 /**
  * A together vote's open set, two or more questions (`roomSet`): every question on one screen, each with what will be
- * sent, and one cast that sends them all. The note says it is final; a voter who does not cast sends nothing.
+ * sent, and one cast that sends the answered ones. A question left empty is an abstention: it sends nothing and stays
+ * open. The note says it is final; a voter who does not cast sends nothing.
  */
 export const RoomSetScreen = ({ set }: { set: readonly number[] }) => {
   const { t } = useTranslation()
   const { election, facts, state, moved, lockedNotice, castGroup } = useVoterFlow()
-  const allAnswered = set.every((index) => facts.answered[index])
+  const { send, skip, incomplete } = splitGroupCast(set, facts.answered, state.answers)
+  const ready = send.length > 0 && incomplete.length === 0
   const failed = state.castError !== null && set.some((index) => election.questions[index].id === state.castQuestionId)
-  // The help line of each question that still needs an answer is what the disabled cast points at.
+  // The off cast points at the help lines of the questions started and not valid, or of all when none is answered.
   const baseId = useId()
   const helpIdOf = (index: number) => `${baseId}-help-${index}`
 
   const noteId = useId()
-  // Answered, the cast is described by the note under it: the vote is final.
-  const reason = !allAnswered
-    ? set
-        .filter((index) => !facts.answered[index])
-        .map(helpIdOf)
-        .join(' ')
-    : noteId
+  // Ready, the cast is described by the note under it: the vote is final.
+  const reason = ready ? noteId : (incomplete.length ? incomplete : set).map(helpIdOf).join(' ')
 
   return (
     <VoterScreenFrame kind='roomSet' privateContent>
@@ -51,15 +49,17 @@ export const RoomSetScreen = ({ set }: { set: readonly number[] }) => {
               helpId={helpIdOf(index)}
               kicker={<ScreenKicker>{t('voter.room.open_label', { number: index + 1 })}</ScreenKicker>}
             />
-            <WillVoteHint answer={answer} />
+            {skip.includes(index) ? (
+              ready && canCastHere(question) && <WillAbstainHint />
+            ) : (
+              <WillVoteHint answer={answer} />
+            )}
           </Box>
         )
       })}
       <RoomCastError failed={failed} />
       <VoterActionBar
-        primary={
-          <RoomCastButton ready={allAnswered} failed={failed} describedBy={reason} onCast={() => void castGroup()} />
-        }
+        primary={<RoomCastButton ready={ready} failed={failed} describedBy={reason} onCast={() => void castGroup()} />}
         note={<RoomCastNote id={noteId} paused={false} />}
       />
     </VoterScreenFrame>

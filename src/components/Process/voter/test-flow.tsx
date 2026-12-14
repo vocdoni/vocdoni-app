@@ -84,7 +84,6 @@ export const testFlow = (over: Partial<VoterFlow> = {}): VoterFlow => ({
   dropped: [],
   walk: [0, 1],
   goTo: vi.fn(),
-  chooseBlank: vi.fn(),
   clearAnswer: vi.fn(),
   casting: false,
   signOut: vi.fn(),

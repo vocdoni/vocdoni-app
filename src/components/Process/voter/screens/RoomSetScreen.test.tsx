@@ -68,13 +68,38 @@ describe('the open set on one screen (roomSet)', () => {
     expect(screen.getByRole('button', { name: 'voter.review.cast' })).toHaveAccessibleDescription('voter.review.note')
   })
 
-  it('keeps the cast off until every question is answered, and points at the ones still to answer', () => {
+  it('keeps the cast off with nothing answered, and names no abstention', () => {
+    const flow = flowWith({
+      state: initialVoterState,
+      facts: testFacts({ room: testRoom([['closed', 'recorded'], 'open', 'open']), answered: [true, false, false] }),
+    })
+    renderWithFlow(<RoomSetScreen set={[1, 2]} />, flow)
+    const cast = screen.getByTestId('voter-cast')
+    expect(cast).toHaveAttribute('aria-disabled', 'true')
+    expect(screen.queryByText('voter.room.will_abstain')).toBeNull()
+    fireEvent.click(cast)
+    expect(flow.castGroup).not.toHaveBeenCalled()
+  })
+
+  it('arms the cast with one of two answered, and says the empty one will not be voted', async () => {
     const flow = flowWith({
       state: { ...initialVoterState, answers: { '1': '0' } },
-      facts: testFacts({
-        room: testRoom([['closed', 'recorded'], 'open', 'open']),
-        answered: [true, true, false],
-      }),
+      facts: testFacts({ room: testRoom([['closed', 'recorded'], 'open', 'open']), answered: [true, true, false] }),
+    })
+    renderWithFlow(<RoomSetScreen set={[1, 2]} />, flow)
+    await waitFor(() => expect(screen.getByTestId('voter-cast')).not.toHaveAttribute('aria-disabled'), {
+      timeout: 3000,
+    })
+    expect(screen.getAllByText('voter.room.will_abstain')).toHaveLength(1)
+    expect(screen.getByText('voter.room.will_vote')).toBeInTheDocument()
+    fireEvent.click(screen.getByTestId('voter-cast'))
+    expect(flow.castGroup).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps the cast off for an answer started and not valid, and points at that question', () => {
+    const flow = flowWith({
+      state: { ...initialVoterState, answers: { '1': '0', '2': ['1'] } },
+      facts: testFacts({ room: testRoom([['closed', 'recorded'], 'open', 'open']), answered: [true, true, false] }),
     })
     renderWithFlow(<RoomSetScreen set={[1, 2]} />, flow)
     const cast = screen.getByTestId('voter-cast')
@@ -82,8 +107,36 @@ describe('the open set on one screen (roomSet)', () => {
     const described = document.getElementById(cast.getAttribute('aria-describedby') ?? '')
     expect(described?.textContent).toBe('voter.question.help_single')
     expect(cast.getAttribute('aria-describedby')).toMatch(/-help-2$/)
+    expect(screen.queryByText('voter.room.will_abstain')).toBeNull()
     fireEvent.click(cast)
     expect(flow.castGroup).not.toHaveBeenCalled()
+  })
+
+  it('names no abstention under a question that cannot be cast here', async () => {
+    const quadratic = testElection({
+      questions: threeQuestions.questions.map((question, index) =>
+        index === 2 ? { ...question, type: undefined, metadata: { type: { name: 'quadratic' } } } : question
+      ),
+    })
+    const flow = flowWith({
+      election: quadratic,
+      state: { ...initialVoterState, answers: { '1': '0' } },
+      facts: testFacts({ room: testRoom([['closed', 'recorded'], 'open', 'open']), answered: [true, true, false] }),
+    })
+    renderWithFlow(<RoomSetScreen set={[1, 2]} />, flow)
+    await waitFor(() => expect(screen.getByTestId('voter-cast')).not.toHaveAttribute('aria-disabled'), {
+      timeout: 3000,
+    })
+    expect(screen.queryByText('voter.room.will_abstain')).toBeNull()
+  })
+
+  it('does not say "You will vote" under a question emptied again, which is skipped', () => {
+    const flow = flowWith({
+      state: { ...initialVoterState, answers: { '1': '0', '2': [] } },
+      facts: testFacts({ room: testRoom([['closed', 'recorded'], 'open', 'open']), answered: [true, true, false] }),
+    })
+    renderWithFlow(<RoomSetScreen set={[1, 2]} />, flow)
+    expect(screen.getAllByText('voter.room.will_vote')).toHaveLength(1)
   })
 
   it('casts the whole set once, after the arming moment', async () => {

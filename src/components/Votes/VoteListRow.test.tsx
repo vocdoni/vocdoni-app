@@ -176,7 +176,7 @@ describe('VoteListRow content', () => {
     expect(screen.getByRole('article')).toHaveTextContent('1 question, 312 voters. At least 66% turnout.')
   })
 
-  it('says "at least" for a closed vote of two questions one per screen, and not when they are shown together', () => {
+  it('says "at least" for a closed vote of two questions, one per screen or together', () => {
     const results = {
       id: 'p1',
       questions: [{ questionId: 'q1', finalResults: true, voteCount: 205, results: [['198', '7']] }],
@@ -187,7 +187,7 @@ describe('VoteListRow content', () => {
     expect(screen.getByRole('article')).toHaveTextContent('2 questions, 312 voters. At least 66% turnout.')
     unmount()
     renderRow(two({ voterLayout: 'together' }), { results })
-    expect(screen.getByRole('article')).toHaveTextContent('2 questions, 312 voters. 66% turnout.')
+    expect(screen.getByRole('article')).toHaveTextContent('2 questions, 312 voters. At least 66% turnout.')
   })
 
   it('tells a live vote by when it closes, without the month in the current month', () => {

@@ -184,7 +184,7 @@ describe('Questions', () => {
       await user.click(screen.getByRole('button', { name: 'Change' }))
 
       expect(group(OPENING)).toHaveAccessibleDescription(/closes when the vote ends/)
-      expect(group(LAYOUT)).toHaveAccessibleDescription(/vote on all of them at once/)
+      expect(group(LAYOUT)).toHaveAccessibleDescription(/A question left unanswered is an abstention/)
       await user.click(within(group(OPENING)).getByRole('radio', { name: 'I open them' }))
       expect(group(OPENING)).toHaveAccessibleDescription(/open and close them from the vote's page/)
     })

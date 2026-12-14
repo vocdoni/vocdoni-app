@@ -1417,7 +1417,7 @@
         "one_by_one": "Una per pantalla",
         "one_by_one_help": "Els votants veuen una pregunta cada cop i voten cadascuna per separat. Ideal per a moltes preguntes o preguntes llargues.",
         "together": "Totes en una pantalla",
-        "together_help": "Els votants veuen totes les preguntes juntes i les voten totes alhora. Ideal per a poques preguntes curtes."
+        "together_help": "Els votants veuen totes les preguntes juntes i emeten les respostes d'un sol cop. Una pregunta sense respondre és una abstenció. Ideal per a poques preguntes curtes."
       },
       "locked": "Aquest esborrany ja té aquesta configuració. Aquí no la pots canviar.",
       "opening": {
@@ -1439,7 +1439,7 @@
         "show": "Mostra la previsualització",
         "step": "Pregunta {{current}} de {{total}}",
         "title": "Què veuen els votants",
-        "together_all": "Els votants veuen totes les preguntes en una pantalla i les voten totes alhora. Si tanques una pregunta abans d'hora, continua visible per als votants, sense poder-la votar.",
+        "together_all": "Els votants veuen totes les preguntes en una pantalla i emeten les respostes d'un sol cop. Una pregunta sense respondre és una abstenció. Si tanques una pregunta abans d'hora, continua visible per als votants, sense poder-la votar.",
         "voted": "Votada",
         "waiting": "Encara no s'ha obert"
       },
@@ -2127,6 +2127,7 @@
       "unconfirmed_title": "No hem pogut confirmar el teu vot",
       "vote_question": "Vota la pregunta {{number}}",
       "voted_elsewhere": "Ja havies votat aquesta pregunta des d'un altre dispositiu.",
+      "will_abstain": "T'absteindràs en aquesta pregunta. Pots votar-la mentre segueixi oberta.",
       "will_vote": "Votaràs: <answer>{{answer}}</answer>",
       "you_voted": "Has votat: <answer>{{answer}}</answer>"
     },

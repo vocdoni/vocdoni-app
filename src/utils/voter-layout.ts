@@ -41,11 +41,11 @@ export const showsOpenSetTogether = (process: VotingProcessResponse | null | und
 }
 
 /**
- * Voters cast each question alone: the vote started paused, or it shows two or more questions one per screen. A voter
- * may then vote some questions only, so the highest per-question count is a floor of who voted, not the number.
+ * Voters may vote some questions only: the vote started paused, or it has two or more questions, which a voter can
+ * leave empty even when they are together. The highest per-question count is then a floor of who voted, not the number.
  */
-export const castsEachQuestionAlone = (process: VotingProcessResponse | null | undefined): boolean =>
-  isQuestionByQuestion(process) || ((process?.questions.length ?? 0) > 1 && !showsOpenSetTogether(process))
+export const turnoutIsFloor = (process: VotingProcessResponse | null | undefined): boolean =>
+  isQuestionByQuestion(process) || (process?.questions.length ?? 0) > 1
 
 /** The metadata entry merged into every question for the layout choice. */
 export const voterLayoutMetadata = (oneByOne: boolean): Record<string, unknown> => ({

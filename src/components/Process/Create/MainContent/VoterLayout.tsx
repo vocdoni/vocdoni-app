@@ -64,7 +64,7 @@ const previewText = (t: TFunction, { oneByOne, startPaused }: VoterLayoutChoices
     }
     return t('process_create.voter_layout.preview.together_all', {
       defaultValue:
-        'Voters see every question on one screen and vote on all of them at once. If you close a question early, it stays visible to voters, without voting on it.',
+        'Voters see every question on one screen and cast their answers in one go. A question left unanswered is an abstention. If you close a question early, it stays visible to voters, without voting on it.',
     })
   }
   if (oneByOne) {
@@ -316,7 +316,7 @@ const VoterLayoutForm = ({ initial, onClose }: { initial: VoterLayoutChoices; on
                   label: t('process_create.voter_layout.layout.together', { defaultValue: 'All on one screen' }),
                   help: t('process_create.voter_layout.layout.together_help', {
                     defaultValue:
-                      'Voters see every question together and vote on all of them at once. Best for a few short questions.',
+                      'Voters see every question together and cast their answers in one go. A question left unanswered is an abstention. Best for a few short questions.',
                   }),
                 },
                 {

@@ -566,7 +566,7 @@ describe('VoteSummary', () => {
     })
   })
 
-  // Not started paused: one per screen casts each question alone, so the count is a floor; together it is exact.
+  // Not started paused: a voter may vote some questions only, whatever the layout, so the count is a floor.
   describe('a vote of two questions that did not start paused', () => {
     const withLayout = (voterLayout?: string) =>
       createProcess({
@@ -587,17 +587,23 @@ describe('VoteSummary', () => {
       expect(screen.getByText('Vote opened')).toBeInTheDocument()
     })
 
-    it('words the count as exact when no layout is stored: together unless the vote started paused', () => {
+    it('words the count as a floor when no layout is stored: together unless the vote started paused', () => {
       renderSummary(withLayout(), 184)
 
-      expect(screen.getByRole('heading', { name: '184 of 312 people have voted, 59%.' })).toBeInTheDocument()
+      expect(
+        screen.getByRole('heading', { name: 'At least 184 of 312 people have voted on a question, 59%.' })
+      ).toBeInTheDocument()
     })
 
-    it('words the count as exact when the questions are shown together', () => {
+    it('words the count as a floor when the questions are shown together', () => {
       renderSummary(withLayout('together'), 184)
 
-      expect(screen.getByRole('heading', { name: '184 of 312 people have voted, 59%.' })).toBeInTheDocument()
-      expect(screen.getByRole('progressbar', { name: '184 of 312 people voted, 59%' })).toBeInTheDocument()
+      expect(
+        screen.getByRole('heading', { name: 'At least 184 of 312 people have voted on a question, 59%.' })
+      ).toBeInTheDocument()
+      expect(
+        screen.getByRole('progressbar', { name: 'At least 184 of 312 people voted on a question, 59%' })
+      ).toBeInTheDocument()
     })
   })
 

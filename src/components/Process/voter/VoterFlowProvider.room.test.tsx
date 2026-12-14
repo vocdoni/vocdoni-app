@@ -24,6 +24,8 @@ const sdk = vi.hoisted(() => ({
   checkOnlyIneligible: [] as string[],
   // Metadata of question 2 (its creator's result setting), for a test that closes it.
   q2Metadata: undefined as Record<string, unknown> | undefined,
+  // Makes question 2 a multiple choice of three options picking at least this many (up to two).
+  q2MultiMin: undefined as number | undefined,
   // The answers the SDK left out of the last cast (`droppedQuestions`).
   dropped: [] as { questionId: string; reason?: string }[],
   // Holds the membership check until released, to let a sign-out overtake a re-check.
@@ -120,7 +122,32 @@ vi.mock('@vocdoni/react-components', async (importOriginal) => {
           voterResults: 'perQuestion',
         })
       ),
-      question(2, sdk.statuses[1], ended(sdk.statuses[1], '2026-06-15T10:41:00.000Z'), 3, withLayout(sdk.q2Metadata)),
+      {
+        ...question(
+          2,
+          sdk.statuses[1],
+          ended(sdk.statuses[1], '2026-06-15T10:41:00.000Z'),
+          3,
+          withLayout(sdk.q2Metadata)
+        ),
+        ...(sdk.q2MultiMin === undefined
+          ? {}
+          : {
+              type: 'multichoice',
+              choices: [0, 1, 2].map((value) => ({ title: { default: `Option ${value}` }, value })),
+              typeSetup: { maxChoices: 2, minChoices: sdk.q2MultiMin, uniqueChoices: false },
+              // As the SDK's pick-slot protocol: a value beyond the options is an abstain slot, so min 0 is valid.
+              ballotProtocol: {
+                maxCount: 2,
+                maxValue: 4,
+                maxVoteOverwrites: 0,
+                costExponent: 1,
+                uniqueValues: true,
+                maxTotalCost: 0,
+                costFromWeight: false,
+              },
+            }),
+      },
       question(3, sdk.statuses[2], ended(sdk.statuses[2], '2026-06-15T11:41:00.000Z'), sdk.q3Votes, withLayout()),
     ],
   })
@@ -239,6 +266,7 @@ beforeEach(() => {
   sdk.checkCalls = 0
   sdk.clearErrors.mockClear()
   sdk.q3Votes = 0
+  sdk.q2MultiMin = undefined
   sdk.voterLayout = undefined
   sdk.voterQuestions = undefined
   vi.restoreAllMocks()
@@ -1116,6 +1144,95 @@ describe('VoterFlowProvider, a together vote', () => {
     })
     expect(sdk.vote).toHaveBeenCalledTimes(1)
     expect(sdk.vote.mock.calls[0][1]).toEqual({ only: ['q1', 'q2', 'q3'] })
+  })
+
+  it('casts the answered questions and leaves an empty one open, then lets it be voted alone', async () => {
+    sdk.statuses = ['ONGOING', 'ONGOING', 'CANCELED']
+    await renderFlow()
+    expect(probe.current?.screen).toEqual({ kind: 'roomSet', set: [0, 1] })
+    act(() => sdk.watch?.({ '0': '0' }, { name: '0' }))
+    sdk.vote.mockImplementationOnce(async () => {
+      sdk.checkVoted = ['q1']
+      sdk.voteIds = { q1: 'vote-1' }
+      return 'vote-1'
+    })
+    await act(async () => {
+      await probe.current?.castGroup()
+    })
+    expect(sdk.vote).toHaveBeenCalledTimes(1)
+    expect(sdk.vote.mock.calls[0][0]).toEqual({ '0': '0' })
+    expect(sdk.vote.mock.calls[0][1]).toEqual({ only: ['q1'] })
+    expect(probe.current?.state.landed).toEqual({ '0': '0' })
+    expect(probe.current?.screen).toEqual({ kind: 'roomAll' })
+    expect(probe.current?.screen).not.toEqual({ kind: 'voted' })
+    act(() => sdk.watch?.({ '1': '1' }, { name: '1' }))
+    sdk.vote.mockImplementationOnce(async () => {
+      sdk.checkVoted = ['q1', 'q2']
+      sdk.voteIds = { q1: 'vote-1', q2: 'vote-2' }
+      return 'vote-2'
+    })
+    await act(async () => {
+      await probe.current?.castGroup()
+    })
+    expect(sdk.vote).toHaveBeenCalledTimes(2)
+    expect(sdk.vote.mock.calls[1][1]).toEqual({ only: ['q2'] })
+    expect(probe.current?.screen).toEqual({ kind: 'voted' })
+  })
+
+  it('refuses an answer started and not valid, naming that question, and sends nothing', async () => {
+    sdk.statuses = ['ONGOING', 'ONGOING', 'CANCELED']
+    sdk.q2MultiMin = 2
+    await renderFlow()
+    act(() => sdk.watch?.({ '0': '0' }, { name: '0' }))
+    act(() => sdk.watch?.({ '1': ['1'] }, { name: '1' }))
+    await act(async () => {
+      await probe.current?.castGroup()
+    })
+    expect(sdk.vote).not.toHaveBeenCalled()
+    expect(probe.current?.state).toMatchObject({ castQuestionId: 'q2', castError: 'validation.required' })
+  })
+
+  it('a cast of one answered question that is not confirmed holds only that question, and retries it alone', async () => {
+    sdk.statuses = ['ONGOING', 'ONGOING', 'CANCELED']
+    await renderFlow()
+    act(() => sdk.watch?.({ '0': '0' }, { name: '0' }))
+    sdk.vote.mockImplementationOnce(async () => {
+      sdk.errors = { root: { vote: { message: 'errors.vote_unconfirmed' } } }
+      return false
+    })
+    await act(async () => {
+      await probe.current?.castGroup()
+    })
+    expect(probe.current?.state).toMatchObject({ castSet: ['q1'], castQuestionId: 'q1', uncertain: ['q1'] })
+    expect(probe.current?.screen).toEqual({ kind: 'roomSet', set: [0, 1] })
+    sdk.errors = {}
+    await act(async () => {
+      await probe.current?.castGroup()
+    })
+    expect(sdk.vote).toHaveBeenCalledTimes(2)
+    expect(sdk.vote.mock.calls[1][1]).toEqual({ only: ['q1'] })
+  })
+
+  it('leaves out a min-0 multiple choice with nothing picked, as an abstention', async () => {
+    sdk.statuses = ['ONGOING', 'ONGOING', 'ONGOING']
+    sdk.q2MultiMin = 0
+    await renderFlow()
+    act(() => sdk.watch?.({ '0': '0' }, { name: '0' }))
+    act(() => sdk.watch?.({ '1': [] }, { name: '1' }))
+    await act(async () => {
+      await probe.current?.castGroup()
+    })
+    expect(sdk.vote).toHaveBeenCalledTimes(1)
+    expect(sdk.vote.mock.calls[0][0]).toEqual({ '0': '0' })
+    expect(sdk.vote.mock.calls[0][1]).toEqual({ only: ['q1'] })
+  })
+
+  it('sends nothing when nothing is answered', async () => {
+    await renderFlow()
+    await act(async () => {
+      await probe.current?.castGroup()
+    })
+    expect(sdk.vote).not.toHaveBeenCalled()
   })
 
   it('a question not open shows every question on one screen', async () => {

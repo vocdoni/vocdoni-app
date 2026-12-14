@@ -1417,7 +1417,7 @@
         "one_by_one": "Uma por ecrã",
         "one_by_one_help": "Os votantes veem uma pergunta de cada vez e votam em cada uma separadamente. Ideal para muitas perguntas ou perguntas longas.",
         "together": "Todas num ecrã",
-        "together_help": "Os votantes veem todas as perguntas juntas e votam em todas de uma vez. Ideal para poucas perguntas curtas."
+        "together_help": "Os votantes veem todas as perguntas juntas e enviam as respostas de uma só vez. Uma pergunta sem resposta é uma abstenção. Ideal para poucas perguntas curtas."
       },
       "locked": "Este rascunho já tem estas definições. Não as podes alterar aqui.",
       "opening": {
@@ -1439,7 +1439,7 @@
         "show": "Mostrar a pré-visualização",
         "step": "Pergunta {{current}} de {{total}}",
         "title": "O que os votantes veem",
-        "together_all": "Os votantes veem todas as perguntas num ecrã e votam em todas de uma vez. Se fechares uma pergunta antes do tempo, continua visível para os votantes, sem poderem votar nela.",
+        "together_all": "Os votantes veem todas as perguntas num ecrã e enviam as respostas de uma só vez. Uma pergunta sem resposta é uma abstenção. Se fechares uma pergunta antes do tempo, continua visível para os votantes, sem poderem votar nela.",
         "voted": "Votada",
         "waiting": "Ainda não foi aberta"
       },
@@ -2127,6 +2127,7 @@
       "unconfirmed_title": "Não conseguimos confirmar o teu voto",
       "vote_question": "Vota na pergunta {{number}}",
       "voted_elsewhere": "Já tinhas votado nesta pergunta a partir de outro dispositivo.",
+      "will_abstain": "Vais abster-te nesta pergunta. Podes votar nela enquanto continuar aberta.",
       "will_vote": "Vais votar: <answer>{{answer}}</answer>",
       "you_voted": "Votaste: <answer>{{answer}}</answer>"
     },

@@ -1417,7 +1417,7 @@
         "one_by_one": "Une par écran",
         "one_by_one_help": "Les votants voient une question à la fois et votent sur chacune séparément. Idéal pour de nombreuses questions ou des questions longues.",
         "together": "Toutes sur un écran",
-        "together_help": "Les votants voient toutes les questions ensemble et votent sur toutes en même temps. Idéal pour quelques questions courtes."
+        "together_help": "Les votants voient toutes les questions ensemble et envoient leurs réponses en une seule fois. Une question laissée sans réponse est une abstention. Idéal pour quelques questions courtes."
       },
       "locked": "Ce brouillon a déjà ces réglages. Vous ne pouvez pas les modifier ici.",
       "opening": {
@@ -1439,7 +1439,7 @@
         "show": "Afficher l'aperçu",
         "step": "Question {{current}} sur {{total}}",
         "title": "Ce que voient les votants",
-        "together_all": "Les votants voient toutes les questions sur un écran et votent sur toutes en même temps. Si vous fermez une question plus tôt, elle reste visible pour les votants, sans qu'ils puissent voter dessus.",
+        "together_all": "Les votants voient toutes les questions sur un écran et envoient leurs réponses en une seule fois. Une question laissée sans réponse est une abstention. Si vous fermez une question plus tôt, elle reste visible pour les votants, sans qu'ils puissent voter dessus.",
         "voted": "Votée",
         "waiting": "Pas encore ouverte"
       },
@@ -2127,6 +2127,7 @@
       "unconfirmed_title": "Nous n'avons pas pu confirmer votre vote",
       "vote_question": "Voter sur la question {{number}}",
       "voted_elsewhere": "Vous aviez déjà voté sur cette question depuis un autre appareil.",
+      "will_abstain": "Vous vous abstiendrez sur cette question. Vous pouvez y voter tant qu'elle reste ouverte.",
       "will_vote": "Vous voterez : <answer>{{answer}}</answer>",
       "you_voted": "Vous avez voté : <answer>{{answer}}</answer>"
     },

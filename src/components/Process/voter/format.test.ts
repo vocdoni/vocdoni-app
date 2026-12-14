@@ -158,7 +158,7 @@ describe('textOf', () => {
 })
 
 describe('voterTurnout', () => {
-  // A together vote: each voter casts every question at once, so the count is exact.
+  // A together vote of two questions: a voter may leave one empty, so the count is a floor.
   const metadata = { voterLayout: 'together' }
   const election = {
     questions: [
@@ -167,11 +167,11 @@ describe('voterTurnout', () => {
     ],
   } as never
 
-  it('counts the most voted question and takes the census from the read', () => {
-    expect(voterTurnout(election, {})).toEqual({ count: 184, total: 312 })
+  it('counts the most voted question as a floor and takes the census from the read', () => {
+    expect(voterTurnout(election, {})).toEqual({ count: 184, total: 312, atLeast: true })
   })
 
-  it('says "at least" one question per screen, where each question is cast alone, unless the vote has one', () => {
+  it('says "at least" one question per screen, unless the vote has one', () => {
     const oneByOne = { voterLayout: 'oneByOne' }
     const walk = {
       questions: [
