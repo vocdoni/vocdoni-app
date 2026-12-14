@@ -39,7 +39,7 @@ const AccountForm = ({ profile }: { profile?: User }) => {
   const updateProfile = useUpdateProfile()
   const queryClient = useQueryClient()
   const { bearedFetch, bearer } = useAuth()
-  const { start: startOAuthFlow } = useStartOAuth()
+  const { start: startOAuthFlow, pending: oauthStartPending } = useStartOAuth()
   const navigate = useNavigate()
   const [linkingProvider, setLinkingProvider] = useState<OAuthProvider | null>(null)
   const [unlinkingProvider, setUnlinkingProvider] = useState<OAuthProvider | null>(null)
@@ -79,7 +79,7 @@ const AccountForm = ({ profile }: { profile?: User }) => {
       setLinkingProvider(null)
       toast({
         title: t('oauth.link.error', { defaultValue: 'Failed to link provider' }),
-        description: error.message,
+        description: getApiErrorMessage(error),
         status: 'error',
       })
     },
@@ -234,7 +234,9 @@ const AccountForm = ({ profile }: { profile?: User }) => {
               const providerLabel = formatProviderLabel(provider)
               const isLinked = linkedProviders.has(provider)
               const isUnlinking = unlinkingProvider === provider && unlinkProvider.isPending
-              const isLinking = linkingProvider === provider && linkProvider.isPending
+              // useStartOAuth().pending stays true until the page unloads, so the button
+              // remains disabled after the mutation resolves but before navigation completes.
+              const isLinking = linkingProvider === provider && (linkProvider.isPending || oauthStartPending)
               const linkLabel = t('oauth.link.action', {
                 defaultValue: 'Link {{provider}} account',
                 provider: providerLabel,
