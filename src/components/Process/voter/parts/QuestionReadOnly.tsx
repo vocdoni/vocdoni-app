@@ -9,6 +9,7 @@ import {
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { Markdown } from '~components/ui/Markdown'
+import { visibleChoices } from '~utils/question-tally'
 import { useVoterFlow } from '../flow-context'
 import { describeAnswer, textOf } from '../format'
 import { questionResultShown } from '../question-result'
@@ -130,7 +131,7 @@ export const QuestionReadOnly = ({
       {!result && (
         <Box css={styles.container}>
           <Box role='group' aria-labelledby={titleId} aria-disabled css={styles.stack}>
-            {question.choices.map((choice) => (
+            {visibleChoices(question.choices).map((choice) => (
               <QuestionChoice
                 key={choice.value}
                 choice={choice}

@@ -816,6 +816,16 @@ describe('isAnswered', () => {
       q({ metadata: { type: { name: 'approval' } }, typeSetup: { maxChoices, minChoices: 1, uniqueChoices: false } })
     expect(approvalCap(approval(2))).toBe(2)
     expect(approvalCap(approval(3))).toBeUndefined()
+    // A secret multiple choice's blank group is no option: every option may still be approved of.
+    const withBlankGroup = {
+      ...approval(3),
+      choices: [
+        ...approval(3).choices,
+        { title: { default: 'Blank vote' }, value: 3, blank: true },
+        { title: { default: 'Blank vote' }, value: 4, blank: true },
+      ],
+    } as VotingProcessQuestion
+    expect(approvalCap(withBlankGroup)).toBeUndefined()
     expect(approvalCap(approval())).toBeUndefined()
     expect(approvalCap(single)).toBeUndefined()
   })

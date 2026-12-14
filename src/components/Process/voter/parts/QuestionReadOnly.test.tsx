@@ -30,6 +30,39 @@ const renderRead = (
     testFlow({ election, facts: testFacts({ room: testRoom(rows), ...over }) })
   )
 
+describe('QuestionReadOnly, its options', () => {
+  // A secret multiple choice with minChoices 2 stores its blank as two copies (#2195).
+  it('lists a blank group once while the question is paused', () => {
+    const grouped = testElection({
+      ...election,
+      questions: [
+        {
+          ...election.questions[0],
+          type: 'multichoice',
+          secretUntilTheEnd: true,
+          typeSetup: { maxChoices: 2, minChoices: 2, uniqueChoices: false },
+          choices: [
+            { title: { default: 'A' }, value: 0 },
+            { title: { default: 'B' }, value: 1 },
+            { title: { default: 'C' }, value: 2 },
+            { title: { default: 'Blank vote' }, value: 3, blank: true },
+            { title: { default: 'Blank vote' }, value: 4, blank: true },
+          ],
+          results: { voteCount: 0 },
+        },
+        election.questions[1],
+      ],
+    })
+    renderWithFlow(
+      <QuestionReadOnly index={0} />,
+      testFlow({ election: grouped, facts: testFacts({ room: testRoom(['paused', 'open']) }) })
+    )
+
+    expect(screen.getAllByText('Blank vote')).toHaveLength(1)
+    expect(screen.getByText('C')).toBeInTheDocument()
+  })
+})
+
 describe('QuestionReadOnly, its result', () => {
   it('shows a provisional result under an open question once the voter’s vote is on chain', () => {
     renderRead([['open', 'recorded'], 'open'])

@@ -724,7 +724,9 @@ export const canCastHere = (question: QuestionShape): boolean => {
 export const approvalCap = (question: QuestionShape): number | undefined => {
   if (tryInferQuestionBallotType(question) !== BallotType.Approval) return undefined
   const { max } = questionSelectionRange(question)
-  return max < question.choices.length ? max : undefined
+  // A blank (a secret multiple choice stores it as a group of copies) is not an option to approve of.
+  const options = question.choices.filter((choice) => !choice.blank).length
+  return max < options ? max : undefined
 }
 
 /** What the chain is known to hold of one question's vote (gate-2 N2): on it, not on it, or not known from here. */
