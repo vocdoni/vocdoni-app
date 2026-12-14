@@ -6,7 +6,7 @@ import { saveMemberDraft, takeMemberDraft } from '~components/Memberbase/Members
 import { AllProviders, createTestQueryClient } from '~src/test-utils'
 import { useAuthProvider } from './useAuthProvider'
 
-// Inline keys from the former OAuthStorageKeys / OAuthWalletStorageKeys (deleted with the wallet stack).
+// Keys clearOAuthStorage removes; inlined to avoid importing them from production code.
 const AUTH_REGISTERED = 'authRegistered'
 const WALLET_SEED = 'localstorage-wallet-seed'
 

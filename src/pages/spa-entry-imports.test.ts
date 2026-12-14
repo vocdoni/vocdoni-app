@@ -78,7 +78,7 @@ describe('SPA entry static imports', () => {
     )
     expect(visited.length).toBeGreaterThan(100)
     expect(offenders).toEqual([])
-    // wagmi / viem / rainbowkit-wallets were removed; they must not re-enter via any path.
+    // Wallet packages (wagmi, viem, rainbowkit-wallets) must not enter the bundle.
     expect(removedOffenders).toEqual([])
   })
 })
