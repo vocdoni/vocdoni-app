@@ -51,7 +51,13 @@ Env is runtime-injected (see `src/app-env-build.ts`), so a single Docker image w
    rows. Member search and the add/edit member form are covered by `maskAllInputs`. Surrounding
    chrome — tabs, headings, buttons, counts, group names — stays visible, so replays remain usable.
    **When adding a component that renders member fields, add `className='ph-no-capture'` to it.**
-6. **Opting a field back in.** `maskAllInputs` hides every input value, including ones that are not
+6. **OAuth callback is analytics-dark until it navigates away.** `/account/oauth/callback` (with or
+   without a language prefix) carries a single-use authorization code in its URL fragment.
+   `isOAuthCallbackPath` (`src/utils/analytics.ts`) identifies it; `AnalyticsProvider` suppresses all
+   sink initialization there until `OAuthCallback` dispatches `OAUTH_CALLBACK_DONE_EVENT` after scrubbing
+   the URL and completing the exchange. That event carries the queued sign-in or sign-up events, which
+   `AnalyticsProvider` replays once analytics are live.
+7. **Opting a field back in.** `maskAllInputs` hides every input value, including ones that are not
    personal data. `posthogMaskInput` (wired as `maskInputFn`) restores the value for inputs inside a
    `data-ph-unmask` subtree; passwords are never restored. The only current use is the organization
    name in Settings → Organization details (`Organization/Form.tsx`).
