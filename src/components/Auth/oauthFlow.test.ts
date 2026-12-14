@@ -91,6 +91,30 @@ describe('oauthFlow', () => {
     expect(takeOAuthFlow()).toBeNull()
   })
 
+  it('returns null from takeOAuthFlow when storage access is blocked', () => {
+    vi.spyOn(sessionStorage, 'getItem').mockImplementation(() => {
+      throw new DOMException('Blocked', 'SecurityError')
+    })
+    expect(takeOAuthFlow()).toBeNull()
+    vi.restoreAllMocks()
+  })
+
+  it('propagates the error from saveOAuthFlow when storage is blocked', () => {
+    // Replace sessionStorage via stubGlobal (cleaned up by afterEach's unstubAllGlobals)
+    // so the spy doesn't affect jsdom's internal storage calls.
+    vi.stubGlobal('sessionStorage', {
+      setItem: () => {
+        throw new DOMException('Blocked', 'SecurityError')
+      },
+      getItem: () => null,
+      removeItem: () => {},
+      clear: () => {},
+    })
+    expect(() =>
+      saveOAuthFlow({ verifier: 'v', intent: 'login', returnTo: '/', registeredTo: '/', errorTo: '/', createdAt: 0 })
+    ).toThrow()
+  })
+
   it('maps exchange errors to toast slugs', () => {
     const err = (code: number) => new ApiError({ error: 'x', code })
     expect(oauthErrorSlug(err(ErrorCode.AuthenticationRequired))).toBe('expired')

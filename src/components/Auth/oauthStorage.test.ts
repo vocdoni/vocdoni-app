@@ -24,4 +24,20 @@ describe('OAuth storage', () => {
     // The SDK's own token lives under a different key and must not be touched.
     expect(localStorage.getItem('auth.token')).toBe('sdk-token')
   })
+
+  it('does not throw when storage access is blocked', () => {
+    // Restore spies in finally so jsdom teardown is not affected by the throwing mock.
+    const spyLs = vi.spyOn(localStorage, 'removeItem').mockImplementation(() => {
+      throw new DOMException('Blocked', 'SecurityError')
+    })
+    const spySs = vi.spyOn(sessionStorage, 'removeItem').mockImplementation(() => {
+      throw new DOMException('Blocked', 'SecurityError')
+    })
+    try {
+      clearOAuthStorage()
+    } finally {
+      spyLs.mockRestore()
+      spySs.mockRestore()
+    }
+  })
 })

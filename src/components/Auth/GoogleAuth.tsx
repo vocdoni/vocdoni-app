@@ -24,8 +24,11 @@ const GoogleAuth = ({ successRoute, registeredRoute, leave }: GoogleAuthProps) =
   const onClick = async () => {
     // the page AccountProtectedRoute saved before sending the user to sign in; cleared now so it
     // cannot hijack a later password sign-in, put back if the flow does not start
-    const saved = localStorage.getItem('redirectTo')
-    localStorage.removeItem('redirectTo')
+    let saved: string | null = null
+    try {
+      saved = localStorage.getItem('redirectTo')
+      localStorage.removeItem('redirectTo')
+    } catch {}
     try {
       await start('login', {
         returnTo: saved || successRoute,
@@ -33,7 +36,11 @@ const GoogleAuth = ({ successRoute, registeredRoute, leave }: GoogleAuthProps) =
         errorTo: location.pathname + location.search,
       })
     } catch (error) {
-      if (saved) localStorage.setItem('redirectTo', saved)
+      if (saved) {
+        try {
+          localStorage.setItem('redirectTo', saved)
+        } catch {}
+      }
       console.error('Google sign-in could not start', error)
       trackEvent({ name: AnalyticsEvents.AuthFailed, props: { method: 'google', reason: 'oauth_error' } })
       toast({

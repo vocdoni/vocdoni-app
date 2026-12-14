@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import type { OAuthProvider } from '~constants'
 import { api, ApiEndpoints, apiErrorDetails, ErrorCode } from './api'
 
 // The PKCE verifier and where to land afterwards, kept in this tab only: the backend redirects
@@ -47,12 +48,20 @@ export const createVerifier = () => base64url(crypto.getRandomValues(new Uint8Ar
 export const challengeOf = async (verifier: string) =>
   base64url(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))))
 
+// saveOAuthFlow throws when storage is blocked so startOAuth surfaces the error rather than
+// redirecting without a verifier.
 export const saveOAuthFlow = (flow: OAuthFlow) => sessionStorage.setItem(FLOW_KEY, JSON.stringify(flow))
 
-// takeOAuthFlow returns the pending flow once; a missing, stale or unreadable entry is null.
+// takeOAuthFlow returns the pending flow once; a missing, stale, unreadable, or inaccessible
+// entry is null.
 export const takeOAuthFlow = (): OAuthFlow | null => {
-  const raw = sessionStorage.getItem(FLOW_KEY)
-  sessionStorage.removeItem(FLOW_KEY)
+  let raw: string | null = null
+  try {
+    raw = sessionStorage.getItem(FLOW_KEY)
+    sessionStorage.removeItem(FLOW_KEY)
+  } catch {
+    return null
+  }
   if (!raw) return null
   try {
     const flow = JSON.parse(raw) as OAuthFlow
@@ -65,7 +74,7 @@ export const takeOAuthFlow = (): OAuthFlow | null => {
 
 type StartOptions = {
   bearer?: string
-  provider?: string
+  provider?: OAuthProvider
   leave?: (url: string) => void
 }
 
