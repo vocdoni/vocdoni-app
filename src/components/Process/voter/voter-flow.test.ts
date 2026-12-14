@@ -1,7 +1,6 @@
 import type { VotingProcessQuestion } from '@vocdoni/api-types'
 import { encodeQuestionSelections, questionSelectionRange } from '@vocdoni/ballot'
 import {
-  allowsBlankVote,
   approvalCap,
   batchSize,
   castOutcomeOf,
@@ -773,9 +772,12 @@ describe('isAnswered', () => {
     expect(isAnswered(multiple(1, 2), ['0'])).toBe(true)
     expect(isAnswered(multiple(1, 2), ['0', '1', '2'])).toBe(false)
     expect(isAnswered(multiple(1, 2), [])).toBe(false)
-    // A blank vote is an empty list the voter chose; an untouched field ('') is not an answer.
-    expect(isAnswered(blankable, [])).toBe(true)
+    // Picking nothing is never an answer, whatever the minimum: it is an abstention.
+    expect(isAnswered(blankable, [])).toBe(false)
     expect(isAnswered(blankable, '')).toBe(false)
+    expect(isAnswered(blankable, ['1'])).toBe(true)
+    expect(isAnswered(multiple(0, 2), [])).toBe(false)
+    expect(isAnswered(multiple(0, 2), ['0'])).toBe(true)
   })
 
   it('multiple choice: the blank choice is an answer alone, under any minimum, and never with others', () => {
@@ -871,13 +873,6 @@ describe('isAnswered', () => {
     expect(isAnswered(single, undefined, true)).toBe(true)
     expect(isAnswered(q({ type: '' }), '1')).toBe(false)
   })
-
-  it('offers a blank vote only where the range allows choosing nothing', () => {
-    expect(allowsBlankVote(blankable)).toBe(true)
-    // A dense multiple choice always asks for one at least, whatever its typeSetup says.
-    expect(allowsBlankVote(multiple(0, 2))).toBe(false)
-    expect(allowsBlankVote(single)).toBe(false)
-  })
 })
 
 describe('isEmptyAnswer', () => {
@@ -899,10 +894,10 @@ describe('splitGroupCast', () => {
     expect(splitGroupCast([0, 1, 2], [true, false, false], answers)).toEqual({ send: [0], skip: [1], incomplete: [2] })
   })
 
-  it('sends a min-0 question cleared on purpose, and skips one never touched', () => {
-    expect(splitGroupCast([0, 1], [true, false], { '0': [], '1': '' })).toEqual({
+  it('skips a question with nothing picked, a min-0 multiple choice cleared included', () => {
+    expect(splitGroupCast([0, 1, 2], [true, false, false], { '0': '1', '1': [], '2': '' })).toEqual({
       send: [0],
-      skip: [1],
+      skip: [1, 2],
       incomplete: [],
     })
   })

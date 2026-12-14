@@ -368,7 +368,7 @@ describe('the question screen shows the errors that stop a cast and hides the se
 })
 
 describe('a chosen option is unchosen by pressing it again', () => {
-  // The flow's answers for real (the reducer and the copy from the SDK form), so the hint, the blank vote and "Vote"
+  // The flow's answers for real (the reducer and the copy from the SDK form), so the hint and "Vote"
   // follow the form as on the voter page.
   const LiveFlow = ({ children }: { children: ReactNode }) => {
     const [state, dispatch] = useReducer(voterReducer, initialVoterState)
@@ -384,7 +384,6 @@ describe('a chosen option is unchosen by pressing it again', () => {
         room: testRoom(['open', 'open']),
         answered: questions.map((item, index) => isAnswered(item as never, state.answers[String(index)])),
       }),
-      chooseBlank: (index, on) => fmethods.setValue(String(index), on ? [] : ''),
     })
     return <VoterFlowContext.Provider value={flow}>{children}</VoterFlowContext.Provider>
   }
@@ -411,7 +410,7 @@ describe('a chosen option is unchosen by pressing it again', () => {
   const cast = () => screen.getByTestId('voter-cast')
   const armed = () => waitFor(() => expect(cast()).not.toHaveAttribute('aria-disabled'))
   const value = () => handle.current.fmethods.getValues()['0']
-  // A multiple choice of three options that allows choosing none (a pick-slot protocol reserving abstain values).
+  // A multiple choice of three options with a minimum of none (a pick-slot protocol reserving abstain values).
   const blankable = {
     ...question(1),
     choices: [0, 1, 2].map((choice) => ({ title: { default: `Option ${choice}` }, value: choice })),
@@ -471,22 +470,32 @@ describe('a chosen option is unchosen by pressing it again', () => {
     expect(value()).toBe('0')
   })
 
-  it('a multiple choice and its blank vote keep toggling', async () => {
+  it('a multiple choice that allows a minimum of none has no blank row, and "Vote" stays off with nothing picked', async () => {
     renderLive(process([blankable as never, question(2)]))
     await identifyLive()
     const option = screen.getByRole('checkbox', { name: 'Option 1' })
     fireEvent.click(option)
     await waitFor(() => expect(value()).toEqual(['1']))
+    await armed()
     fireEvent.click(option)
-    await waitFor(() => expect(value()).toEqual([]))
-    // An empty list is the blank vote: it reads chosen, and toggles off and on again.
-    const blank = screen.getByRole('checkbox', { name: 'voter.question.blank' })
+    await waitFor(() => expect(option).not.toBeChecked())
+    expect(screen.queryByRole('checkbox', { name: 'voter.question.blank' })).toBeNull()
+    expect(cast()).toHaveAttribute('aria-disabled')
+  })
+
+  it('an explicit blank choice picked alone is a complete answer, and toggles', async () => {
+    const withBlank = {
+      ...blankable,
+      choices: [...blankable.choices.slice(0, 2), { title: { default: 'Blank option' }, value: 2, blank: true }],
+    }
+    renderLive(process([withBlank as never, question(2)]))
+    await identifyLive()
+    const blank = screen.getByRole('checkbox', { name: /Blank option/ })
+    fireEvent.click(blank)
     await waitFor(() => expect(blank).toBeChecked())
+    await armed()
     fireEvent.click(blank)
     await waitFor(() => expect(blank).not.toBeChecked())
-    expect(value()).toBe('')
-    fireEvent.click(blank)
-    await waitFor(() => expect(blank).toBeChecked())
-    expect(value()).toEqual([])
+    expect(cast()).toHaveAttribute('aria-disabled')
   })
 })

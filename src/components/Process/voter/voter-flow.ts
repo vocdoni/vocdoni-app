@@ -675,7 +675,8 @@ export const isAnswered = (question: QuestionShape, answer: Answer | undefined, 
       if (blank) return blank === 'alone'
       const { min, max } = questionSelectionRange(question)
       const count = answer.filter((value) => value !== '').length
-      return count >= min && count <= max
+      // Picking nothing is an abstention, whatever the minimum: only an explicit blank choice is a blank vote.
+      return count >= Math.max(min, 1) && count <= max
     }
     case BallotType.Approval: {
       // At least one, and no more than the question's cap. Nothing else checks the cap: the SDK's approval field
@@ -698,10 +699,9 @@ export const isEmptyAnswer = (answer: Answer | undefined): boolean =>
   answer === undefined || (Array.isArray(answer) ? answer.every((value) => value === '') : answer === '')
 
 /**
- * A together cast's group split by what the voter did. `send`: answered (a blank vote on a min-0 question included),
- * `skip`: nothing picked, an abstention that sends nothing, `incomplete`: started but not valid, which blocks the cast.
- * Answered wins over empty, so a min-0 question cleared on purpose (`[]`) is sent as a blank vote. A question that
- * cannot be cast here (`canCastHere`) is never answered, so it lands in `skip` and the others are cast without it.
+ * A together cast's group split by what the voter did. `send`: answered (the explicit blank choice picked alone
+ * included), `skip`: nothing picked, an abstention that sends nothing, `incomplete`: started but not valid, which
+ * blocks the cast. A question that cannot be cast here (`canCastHere`) is never answered, so it lands in `skip`.
  */
 export const splitGroupCast = (
   group: readonly number[],
@@ -719,10 +719,6 @@ export const canCastHere = (question: QuestionShape): boolean => {
   const type = tryInferQuestionBallotType(question)
   return type !== undefined && type !== BallotType.Budget && type !== BallotType.Quadratic
 }
-
-/** A multiple-choice question whose range lets the voter choose nothing: the SDK accepts a blank vote. */
-export const allowsBlankVote = (question: QuestionShape): boolean =>
-  tryInferQuestionBallotType(question) === BallotType.MultiChoice && questionSelectionRange(question).min === 0
 
 /** The most options an approval question lets the voter approve of, when that is fewer than its options. */
 export const approvalCap = (question: QuestionShape): number | undefined => {

@@ -132,11 +132,10 @@ describe('the voter question slot', () => {
     return flow
   }
 
-  it('labels the options by the screen heading and offers a blank vote the SDK accepts', async () => {
-    const flow = renderQuestion(undefined)
+  it('labels the options by the screen heading, and draws no blank row where the question has no blank choice', () => {
+    renderQuestion(undefined)
     expect(screen.getByRole('group')).toHaveAttribute('aria-labelledby', 'voter-question-1-title')
-    await userEvent.click(screen.getByText('voter.question.blank'))
-    expect(flow.chooseBlank).toHaveBeenCalledWith(1, true)
+    expect(screen.queryByText('voter.question.blank')).toBeNull()
   })
 
   it('keeps the live hint in the page while it has nothing to say, so its first message is announced', () => {

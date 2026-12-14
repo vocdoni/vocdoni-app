@@ -811,7 +811,6 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     goTo: (step) => {
       if (!castingRef.current) go(step)
     },
-    chooseBlank: (index, on) => fmethods.setValue(String(index), on ? [] : ''),
     clearAnswer: (index) => clearFormAnswer(fmethods, String(index)),
     castQuestion,
     castGroup,

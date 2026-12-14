@@ -1213,17 +1213,18 @@ describe('VoterFlowProvider, a together vote', () => {
     expect(sdk.vote.mock.calls[1][1]).toEqual({ only: ['q1'] })
   })
 
-  it('sends a multiple choice cleared on purpose as a blank vote, and leaves an untouched question out', async () => {
+  it('leaves out a min-0 multiple choice with nothing picked, as an abstention', async () => {
     sdk.statuses = ['ONGOING', 'ONGOING', 'ONGOING']
     sdk.q2MultiMin = 0
     await renderFlow()
+    act(() => sdk.watch?.({ '0': '0' }, { name: '0' }))
     act(() => sdk.watch?.({ '1': [] }, { name: '1' }))
     await act(async () => {
       await probe.current?.castGroup()
     })
     expect(sdk.vote).toHaveBeenCalledTimes(1)
-    expect(sdk.vote.mock.calls[0][0]).toEqual({ '1': [] })
-    expect(sdk.vote.mock.calls[0][1]).toEqual({ only: ['q2'] })
+    expect(sdk.vote.mock.calls[0][0]).toEqual({ '0': '0' })
+    expect(sdk.vote.mock.calls[0][1]).toEqual({ only: ['q1'] })
   })
 
   it('sends nothing when nothing is answered', async () => {

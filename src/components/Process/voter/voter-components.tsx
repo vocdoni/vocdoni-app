@@ -15,7 +15,7 @@ import { uiScaffoldComponents } from '~theme/react-components'
 import { ChoiceCard } from '~theme/react-components/election'
 import { useVoterFlow } from './flow-context'
 import { clearFormAnswer } from './use-owned-answers'
-import { allowsBlankVote, approvalCap, blankPick } from './voter-flow'
+import { approvalCap, blankPick } from './voter-flow'
 
 /** A question's error as the voter page draws it: under the options, in the error colour, announced. */
 export const QuestionErrorLine = ({ children }: { children: ReactNode }) => (
@@ -88,38 +88,6 @@ const VoterHint = ({ question, index }: Pick<QuestionProps, 'question' | 'index'
   )
 }
 
-/** The blank vote row, a quiet option, for a multiple choice question that allows choosing nothing. */
-const BlankVote = ({ question: _question, index }: Pick<QuestionProps, 'question' | 'index'>) => {
-  const { t } = useTranslation()
-  const { state, facts, chooseBlank } = useVoterFlow()
-  const answer = state.answers[index]
-  const chosen = Array.isArray(answer) && answer.length === 0
-  const label = t('voter.question.blank')
-  return (
-    <ChoiceCard
-      context='voter'
-      quiet
-      choice={{ title: { default: label }, value: -1 } as QuestionProps['question']['choices'][number]}
-      value='blank'
-      label={label}
-      compact
-      hasImage={false}
-      canOpenImageModal={false}
-      presentation='basic'
-      selectionMode='multiple'
-      controlType='checkbox'
-      selected={chosen}
-      disabled={!facts.isAbleToVote || facts.status !== 'ONGOING'}
-      dataAttrs={{
-        'data-choice-card': '',
-        'data-choice-control': '',
-        'data-choice-id-base': `question-${index}-choice-blank`,
-      }}
-      onSelect={(checked) => chooseBlank(Number(index), checked)}
-    />
-  )
-}
-
 /**
  * The voter page's slots. Each question's "Vote" is the confirmation: `ConfirmShell` renders the
  * prompt bare while it is open and `QuestionsConfirmation` confirms once on mount, so the SDK's own `vote()` casts
@@ -148,7 +116,6 @@ export const voterComponents: ComponentsPartialDefinition = {
           css={styles.stack}
         >
           <QuestionIndexContext.Provider value={index}>{fields}</QuestionIndexContext.Provider>
-          {allowsBlankVote(question) && <BlankVote question={question} index={index} />}
         </Box>
         <VoterHint question={question} index={index} />
       </Box>
