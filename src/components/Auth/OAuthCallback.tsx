@@ -18,7 +18,7 @@ const OAuthCallback = () => {
   const toast = useToast()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const { setSession, refreshAddresses, bearer } = useAuth()
+  const { setSession, refreshAddresses, bearedFetch, isAuthenticated } = useAuth()
   // StrictMode runs effects twice; the flow and the code are single-use
   const ran = useRef(false)
 
@@ -67,24 +67,37 @@ const OAuthCallback = () => {
       }
       toast({
         status: 'error',
-        title: t('oauth.error.title', { defaultValue: 'Google sign-in failed' }),
+        title:
+          flow?.intent === 'link'
+            ? t('oauth.link.error', { defaultValue: 'Failed to link provider' })
+            : t('oauth.error.title', { defaultValue: 'Google sign-in failed' }),
         description: messages[slug],
       })
       finish(to)
     }
 
-    if (!flow) return fail('expired', Routes.auth.signIn)
+    // No stored flow: revisiting the callback after success (Back button). Redirect silently
+    // when already logged in; show expired error only for logged-out users.
+    if (!flow) {
+      if (isAuthenticated) return finish(Routes.dashboard.base)
+      return fail('expired', Routes.auth.signIn)
+    }
     const errorParam = params.get('error')
     const code = params.get('code')
     if (errorParam || !code) return fail(isOAuthErrorSlug(errorParam) ? errorParam : 'server', flow.errorTo)
 
-    const headers = new Headers()
-    if (flow.intent === 'link' && bearer) headers.set('Authorization', `Bearer ${bearer}`)
-    api<ExchangeResponse>(ApiEndpoints.OAuthExchange, {
-      method: 'POST',
-      body: { code, codeVerifier: flow.verifier },
-      headers,
-    })
+    // only a link proves the signed-in user to the backend; a login sends no bearer
+    const exchange =
+      flow.intent === 'link'
+        ? bearedFetch<ExchangeResponse>(ApiEndpoints.OAuthExchange, {
+            method: 'POST',
+            body: { code, codeVerifier: flow.verifier },
+          })
+        : api<ExchangeResponse>(ApiEndpoints.OAuthExchange, {
+            method: 'POST',
+            body: { code, codeVerifier: flow.verifier },
+          })
+    exchange
       .then((resp) => {
         setSession({ token: resp.token, expirity: resp.expirity })
         if (flow.intent === 'link') {
