@@ -4,9 +4,7 @@ Google sign-in runs through the backend: the app asks the API to start the flow,
 `<API>/oauth/google/callback`, and the API sends the browser to `<app>/account/oauth/callback` with a one-time
 code the app exchanges for a session. The rules (when an existing account is linked automatically, what
 blocks it) are saas-backend's, in its Google OIDC design spec; this checklist checks that a real browser and
-the real Google reach each of them. `<app>` and `<API>` are the app and API URLs of the environment under test.
-Cases tagged `smoke` run after every deploy to STG or LTS; the `full` ones per release, or on DEV when a change
-touches Google sign-in.
+the real Google reach each of them. See [README.md](README.md) for environments and how to run it.
 
 ## What you need
 
