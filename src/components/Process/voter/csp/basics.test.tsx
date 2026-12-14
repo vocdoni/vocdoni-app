@@ -54,7 +54,10 @@ describe('translateCspError', () => {
   })
 
   it.each(['identify', 'resend'] as const)('words 40025 on the %s step as an SMS it cannot send', (step) => {
-    expect(translateCspError(apiError(40025), t, { step })).toEqual({ message: 'csp.errors.sms_unavailable', known: true })
+    expect(translateCspError(apiError(40025), t, { step })).toEqual({
+      message: 'csp.errors.sms_unavailable',
+      known: true,
+    })
   })
 
   it('does not word 40025 on the code step', () => {

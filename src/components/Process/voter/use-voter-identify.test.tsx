@@ -40,7 +40,10 @@ describe('useVoterIdentify errors', () => {
     mockAuthError(40025)
     const { result } = renderHook(() => useVoterIdentify(), { wrapper: AllProviders })
 
-    await expect(result.current.mutateAsync({})).rejects.toMatchObject({ message: messages.smsUnavailable, known: true })
+    await expect(result.current.mutateAsync({})).rejects.toMatchObject({
+      message: messages.smsUnavailable,
+      known: true,
+    })
   })
 
   it('maps 40029 to participant not found message', async () => {
