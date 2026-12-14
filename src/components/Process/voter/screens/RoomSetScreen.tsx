@@ -7,7 +7,7 @@ import { QuestionBody } from '../parts/QuestionBody'
 import { RoomCastButton, RoomCastError, RoomCastNote, WillAbstainHint, WillVoteHint } from '../parts/RoomCastControls'
 import { ScreenHeading, ScreenKicker, VoterScreenFrame } from '../parts/ScreenParts'
 import { VoterActionBar } from '../parts/VoterActionBar'
-import { splitGroupCast } from '../voter-flow'
+import { canCastHere, splitGroupCast } from '../voter-flow'
 
 /**
  * A together vote's open set, two or more questions (`roomSet`): every question on one screen, each with what will be
@@ -20,7 +20,7 @@ export const RoomSetScreen = ({ set }: { set: readonly number[] }) => {
   const { send, skip, incomplete } = splitGroupCast(set, facts.answered, state.answers)
   const ready = send.length > 0 && incomplete.length === 0
   const failed = state.castError !== null && set.some((index) => election.questions[index].id === state.castQuestionId)
-  // The help line of each question that still needs an answer is what the disabled cast points at.
+  // The off cast points at the help lines of the questions started and not valid, or of all when none is answered.
   const baseId = useId()
   const helpIdOf = (index: number) => `${baseId}-help-${index}`
 
@@ -49,7 +49,11 @@ export const RoomSetScreen = ({ set }: { set: readonly number[] }) => {
               helpId={helpIdOf(index)}
               kicker={<ScreenKicker>{t('voter.room.open_label', { number: index + 1 })}</ScreenKicker>}
             />
-            {ready && skip.includes(index) ? <WillAbstainHint /> : <WillVoteHint answer={answer} />}
+            {skip.includes(index) ? (
+              ready && canCastHere(question) && <WillAbstainHint />
+            ) : (
+              <WillVoteHint answer={answer} />
+            )}
           </Box>
         )
       })}

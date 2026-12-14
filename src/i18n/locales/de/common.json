@@ -1386,7 +1386,7 @@
         "one_by_one": "Eine pro Seite",
         "one_by_one_help": "Die Wählenden sehen jeweils eine Frage und stimmen bei jeder einzeln ab. Ideal für viele oder lange Fragen.",
         "together": "Alle auf einer Seite",
-        "together_help": "Die Wählenden sehen alle Fragen zusammen und stimmen über alle auf einmal ab. Ideal für wenige kurze Fragen."
+        "together_help": "Die Wählenden sehen alle Fragen zusammen und geben ihre Antworten in einem Zug ab. Eine unbeantwortete Frage gilt als Enthaltung. Ideal für wenige kurze Fragen."
       },
       "locked": "Dieser Entwurf hat diese Einstellungen bereits. Du kannst sie hier nicht ändern.",
       "opening": {
@@ -1408,7 +1408,7 @@
         "show": "Vorschau anzeigen",
         "step": "Frage {{current}} von {{total}}",
         "title": "Was die Wählenden sehen",
-        "together_all": "Die Wählenden sehen alle Fragen auf einer Seite und stimmen über alle auf einmal ab. Wenn du eine Frage vorzeitig schließt, bleibt sie für die Wählenden sichtbar, ohne dass sie darüber abstimmen können.",
+        "together_all": "Die Wählenden sehen alle Fragen auf einer Seite und geben ihre Antworten in einem Zug ab. Eine unbeantwortete Frage gilt als Enthaltung. Wenn du eine Frage vorzeitig schließt, bleibt sie für die Wählenden sichtbar, ohne dass sie darüber abstimmen können.",
         "voted": "Abgestimmt",
         "waiting": "Noch nicht geöffnet"
       },
@@ -2072,7 +2072,7 @@
       "unconfirmed_title": "Wir konnten deine Stimme nicht bestätigen",
       "vote_question": "Bei Frage {{number}} abstimmen",
       "voted_elsewhere": "Du hattest diese Frage bereits auf einem anderen Gerät abgestimmt.",
-      "will_abstain": "Du enthältst dich bei dieser Frage. Sie bleibt geöffnet.",
+      "will_abstain": "Du enthältst dich bei dieser Frage. Du kannst noch abstimmen, solange sie geöffnet bleibt.",
       "will_vote": "Du wählst: <answer>{{answer}}</answer>",
       "you_voted": "Du hast gewählt: <answer>{{answer}}</answer>"
     },

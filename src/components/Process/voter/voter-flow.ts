@@ -700,7 +700,8 @@ export const isEmptyAnswer = (answer: Answer | undefined): boolean =>
 /**
  * A together cast's group split by what the voter did. `send`: answered (a blank vote on a min-0 question included),
  * `skip`: nothing picked, an abstention that sends nothing, `incomplete`: started but not valid, which blocks the cast.
- * Answered wins over empty, so a min-0 question cleared on purpose (`[]`) is sent as a blank vote.
+ * Answered wins over empty, so a min-0 question cleared on purpose (`[]`) is sent as a blank vote. A question that
+ * cannot be cast here (`canCastHere`) is never answered, so it lands in `skip` and the others are cast without it.
  */
 export const splitGroupCast = (
   group: readonly number[],
@@ -711,6 +712,12 @@ export const splitGroupCast = (
   const rest = group.filter((index) => !answered[index])
   const skip = rest.filter((index) => isEmptyAnswer(answers[String(index)]))
   return { send, skip, incomplete: rest.filter((index) => !skip.includes(index)) }
+}
+
+/** Whether this app has a field for the question's ballot: budget, quadratic and unsupported types have none. */
+export const canCastHere = (question: QuestionShape): boolean => {
+  const type = tryInferQuestionBallotType(question)
+  return type !== undefined && type !== BallotType.Budget && type !== BallotType.Quadratic
 }
 
 /** A multiple-choice question whose range lets the voter choose nothing: the SDK accepts a blank vote. */

@@ -16,7 +16,10 @@ const PROTOCOL = {
   costFromWeight: false,
 }
 
-/** Two single-choice questions with a tally: 6 and 3 of 9 voters each, in a census of 12. With two questions the count is a floor: a voter may skip one. */
+/**
+ * Two single-choice questions with a tally: 6 and 3 of 9 voters each, in a census of 12. With two questions the count
+ * is a floor: a voter may skip one.
+ */
 const tallied = ({
   results = [['6', '3']],
   voteCount = 9,
@@ -91,7 +94,7 @@ describe('ResultsScreen', () => {
     expect(screen.getByTestId('process-vote-count')).toHaveTextContent(/^voter\.results\.turnout$/)
   })
 
-  it('hedges the count one question per screen, where each question is cast alone', () => {
+  it('hedges the count one question per screen', () => {
     const walk = tallied()
     walk.questions = walk.questions.map((question) => ({ ...question, metadata: { voterLayout: 'oneByOne' } }))
     show('provisional', { election: walk })

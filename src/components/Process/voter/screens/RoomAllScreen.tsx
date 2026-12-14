@@ -10,12 +10,12 @@ import { QuestionReadOnly } from '../parts/QuestionReadOnly'
 import { RoomCastButton, RoomCastError, RoomCastNote, WillAbstainHint, WillVoteHint } from '../parts/RoomCastControls'
 import { ScreenHeading, ScreenKicker, VoterScreenFrame } from '../parts/ScreenParts'
 import { VoterActionBar } from '../parts/VoterActionBar'
-import { isRoomCast, isRoomEligible, roomGroup, splitGroupCast } from '../voter-flow'
+import { canCastHere, isRoomCast, isRoomEligible, roomGroup, splitGroupCast } from '../voter-flow'
 
 /**
  * A together vote's questions on one screen (`roomAll`): the open ones answerable, the rest read-only with their state
- * and result. One cast sends the open ones that are answered (`castGroup`), the rest stay open; no skip and no "Back". Never remounted while the
- * vote runs, so a question that opens or closes changes in place and the live region says so.
+ * and result. One cast sends the open ones that are answered (`castGroup`), the rest stay open; no skip and no "Back".
+ * Never remounted while the vote runs, so a question that opens or closes changes in place and the live region says so.
  */
 export const RoomAllScreen = () => {
   const { t, i18n } = useTranslation()
@@ -85,7 +85,11 @@ export const RoomAllScreen = () => {
               helpId={helpIdOf(index)}
               kicker={<ScreenKicker>{t('voter.room.open_label', { number: index + 1 })}</ScreenKicker>}
             />
-            {ready && skip.includes(index) ? <WillAbstainHint /> : <WillVoteHint answer={answer} />}
+            {skip.includes(index) ? (
+              ready && canCastHere(election.questions[index]) && <WillAbstainHint />
+            ) : (
+              <WillVoteHint answer={answer} />
+            )}
           </Box>
         )
       })}

@@ -153,7 +153,7 @@ describe('state screens', () => {
       <ClosedScreen />,
       testFlow({
         facts: testFacts({ status: 'ENDED', openSetTogether: true }),
-        state: { ...initialVoterState, castError: '' },
+        state: { ...initialVoterState, castError: '', castSet: ['q1', 'q2'] },
       })
     )
     expect(screen.getByRole('alert')).toHaveTextContent('voter.closed.not_cast')
@@ -165,7 +165,7 @@ describe('state screens', () => {
     const closedWith = (chain: VoterFlow['chain'], voteIds: Record<string, string> = {}) => {
       const flow = testFlow({
         facts: testFacts({ status: 'ENDED', openSetTogether: true }),
-        state: { ...initialVoterState, castError: 'x' },
+        state: { ...initialVoterState, castError: 'x', castSet: ['q1', 'q2'] },
         chain,
         voteIds,
       })
@@ -234,6 +234,24 @@ describe('state screens', () => {
         election: testElection({ initialStatus: 'PAUSED', questions: [first, second, { ...second, id: 'q3' }] }),
         facts: testFacts({ status: 'ENDED' }),
         state: { ...initialVoterState, castError: 'x', castQuestionId: 'q2' },
+        chain: ['recorded', 'missing', 'missing'],
+      })
+      const i18nInstance = await createTestI18n({
+        resources: {
+          en: { common: { 'voter.closed.partly_cast': 'Only {{count}} of your {{total}} answers was recorded' } },
+        },
+      })
+      renderWithFlow(<ClosedScreen />, flow, { i18nInstance })
+      expect(screen.getByRole('alert')).toHaveTextContent('Only 1 of your 2 answers was recorded')
+    })
+
+    // A together cast sends the answered questions only: the one left empty is not an answer that failed.
+    it('counts only the questions sent by a together cast, not the one left empty', async () => {
+      const [first, second] = testElection().questions
+      const flow = testFlow({
+        election: testElection({ questions: [first, second, { ...second, id: 'q3' }] }),
+        facts: testFacts({ status: 'ENDED', openSetTogether: true }),
+        state: { ...initialVoterState, castError: 'x', castQuestionId: 'q2', castSet: ['q2'] },
         chain: ['recorded', 'missing', 'missing'],
       })
       const i18nInstance = await createTestI18n({

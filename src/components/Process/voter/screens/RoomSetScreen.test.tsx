@@ -108,6 +108,35 @@ describe('the open set on one screen (roomSet)', () => {
     expect(described?.textContent).toBe('voter.question.help_single')
     expect(cast.getAttribute('aria-describedby')).toMatch(/-help-2$/)
     expect(screen.queryByText('voter.room.will_abstain')).toBeNull()
+    fireEvent.click(cast)
+    expect(flow.castGroup).not.toHaveBeenCalled()
+  })
+
+  it('names no abstention under a question that cannot be cast here', async () => {
+    const quadratic = testElection({
+      questions: threeQuestions.questions.map((question, index) =>
+        index === 2 ? { ...question, type: undefined, metadata: { type: { name: 'quadratic' } } } : question
+      ),
+    })
+    const flow = flowWith({
+      election: quadratic,
+      state: { ...initialVoterState, answers: { '1': '0' } },
+      facts: testFacts({ room: testRoom([['closed', 'recorded'], 'open', 'open']), answered: [true, true, false] }),
+    })
+    renderWithFlow(<RoomSetScreen set={[1, 2]} />, flow)
+    await waitFor(() => expect(screen.getByTestId('voter-cast')).not.toHaveAttribute('aria-disabled'), {
+      timeout: 3000,
+    })
+    expect(screen.queryByText('voter.room.will_abstain')).toBeNull()
+  })
+
+  it('does not say "You will vote" under a question emptied again, which is skipped', () => {
+    const flow = flowWith({
+      state: { ...initialVoterState, answers: { '1': '0', '2': [] } },
+      facts: testFacts({ room: testRoom([['closed', 'recorded'], 'open', 'open']), answered: [true, true, false] }),
+    })
+    renderWithFlow(<RoomSetScreen set={[1, 2]} />, flow)
+    expect(screen.getAllByText('voter.room.will_vote')).toHaveLength(1)
   })
 
   it('casts the whole set once, after the arming moment', async () => {

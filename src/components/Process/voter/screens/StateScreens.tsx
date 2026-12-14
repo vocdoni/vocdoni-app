@@ -5,7 +5,6 @@ import { useId, type ComponentProps, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SuccessDisc } from '~components/ui/SuccessDisc'
 import { useAppEnv } from '~src/app-env'
-import { isQuestionByQuestion } from '~src/types/voting-process'
 import { useVoterFlow } from '../flow-context'
 import { formatVoteDay, formatVoteTime, textOf, voterTurnout, type Turnout } from '../format'
 import { CheckVoteAction } from '../parts/CheckVoteAction'
@@ -139,15 +138,14 @@ export const UpcomingScreen = () => {
  */
 const useFailedCast = () => {
   const { t } = useTranslation()
-  const { election, state, chain, facts } = useVoterFlow()
-  // Casting one question at a time (the walk, or a vote that started paused), the voter cast only the questions they
-  // tried: one never cast is not an answer that failed.
-  const byQuestion = isQuestionByQuestion(election) || !facts.openSetTogether
+  const { election, state, chain } = useVoterFlow()
+  // The voter cast only the questions they sent (a together cast leaves out the ones left empty): one never sent is
+  // not an answer that failed.
   const records = election.questions.flatMap((question, index) => {
     const record = chain[index] ?? 'missing'
     // Never asked to vote it (its eligibility): not one the cast left missing.
     if (record === 'missing' && state.ineligible.includes(question.id)) return []
-    const tried = !byQuestion || record !== 'missing' || question.id === state.castQuestionId
+    const tried = record !== 'missing' || question.id === state.castQuestionId || state.castSet.includes(question.id)
     return tried ? [record] : []
   })
   const total = records.length

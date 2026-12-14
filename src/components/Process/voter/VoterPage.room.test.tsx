@@ -361,7 +361,7 @@ describe('the walk on the real SDK', () => {
     expect(server.batches).toEqual([])
   })
 
-  it('every question on one screen: pressing a chosen option again unchooses it, and the cast is off once none is chosen', async () => {
+  it('one screen: pressing a chosen option unchooses it, and the cast is off once none is chosen', async () => {
     const process = qbqProcess(['ONGOING', 'ONGOING', 'PAUSED'])
     process.questions.forEach((question) => (question.metadata = { voterLayout: 'together', voterQuestions: 'all' }))
     server.process = process

@@ -286,7 +286,8 @@ export const buildCertificateData = ({
   const earlyEndDatetime = formatUtcDateTime(earlyEndDate)
 
   // Ballots cast: per-question counts from the results endpoint; the process-level
-  // figure is the max across questions (every voter votes every question).
+  // figure is the highest per-question count, a floor of who voted when a voter may leave a question unvoted
+  // (`turnoutIsFloor`).
   const questionsResults = new Map((results?.questions ?? []).map((entry) => [entry.questionId, entry]))
   const count = results ? processVoteCount(results) : null
 

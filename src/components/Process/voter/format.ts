@@ -171,8 +171,8 @@ export type Turnout = {
   count: number
   total?: number
   /**
-   * The count is a floor: where each question is cast alone its voters are counted apart, and the figure is the
-   * highest of them, so more people may have voted on another question (the organiser's "at least").
+   * The count is a floor: a voter may vote some questions only, and the figure is the highest per-question count, so
+   * more people may have voted on another question (the organiser's "at least").
    */
   atLeast?: boolean
 }
@@ -180,7 +180,7 @@ export type Turnout = {
 /**
  * Who has voted, for the closed screen and the results (spec D4 "Turnout", audit F16): nothing when the deployment
  * hides counts; the denominator is the questions' `maxVoters` when the read carries it. Where a voter may vote some
- * questions only the count is the highest per-question one, so it is flagged `atLeast`, as the organiser's headline words it.
+ * questions only the count is the highest per-question one, so it is flagged `atLeast`, as the headline words it.
  */
 export const voterTurnout = (
   election: Pick<VotingProcessResponse, 'questions'>,

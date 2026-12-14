@@ -40,6 +40,7 @@ describe('voter layout', () => {
   it('counts turnout as a floor on a vote that started paused or has two or more questions', () => {
     expect(turnoutIsFloor(process([q()], 'PAUSED'))).toBe(true)
     expect(turnoutIsFloor(process([q('together'), q('together')], 'PAUSED'))).toBe(true)
+    expect(turnoutIsFloor(process([q(), q()], 'PAUSED'))).toBe(true)
     expect(turnoutIsFloor(process([q(), q()]))).toBe(true)
     expect(turnoutIsFloor(process([q('oneByOne'), q('oneByOne')]))).toBe(true)
     expect(turnoutIsFloor(process([q('together'), q('together')]))).toBe(true)

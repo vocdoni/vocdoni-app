@@ -1386,7 +1386,7 @@
         "one_by_one": "One per screen",
         "one_by_one_help": "Voters see one question at a time and vote on each one on its own. Best for many or long questions.",
         "together": "All on one screen",
-        "together_help": "Voters see every question together and vote on all of them at once. Best for a few short questions."
+        "together_help": "Voters see every question together and cast their answers in one go. A question left unanswered is an abstention. Best for a few short questions."
       },
       "locked": "This draft already has these settings. You can't change them here.",
       "opening": {
@@ -1408,7 +1408,7 @@
         "show": "Show preview",
         "step": "Question {{current}} of {{total}}",
         "title": "What voters see",
-        "together_all": "Voters see every question on one screen and vote on all of them at once. If you close a question early, it stays visible to voters, without voting on it.",
+        "together_all": "Voters see every question on one screen and cast their answers in one go. A question left unanswered is an abstention. If you close a question early, it stays visible to voters, without voting on it.",
         "voted": "Voted",
         "waiting": "Not opened yet"
       },
@@ -2072,7 +2072,7 @@
       "unconfirmed_title": "We could not confirm your vote",
       "vote_question": "Vote on question {{number}}",
       "voted_elsewhere": "You had already voted on this question from another device.",
-      "will_abstain": "You will abstain on this question. It stays open.",
+      "will_abstain": "You will abstain on this question. You can vote on it while it stays open.",
       "will_vote": "You will vote: <answer>{{answer}}</answer>",
       "you_voted": "You voted: <answer>{{answer}}</answer>"
     },
