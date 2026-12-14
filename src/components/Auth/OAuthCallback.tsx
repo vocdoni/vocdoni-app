@@ -7,6 +7,7 @@ import { useToast } from '~components/Toast'
 import { QueryKeys } from '~src/queries/keys'
 import { Routes } from '~src/router/routes'
 import { AnalyticsEvent, AnalyticsEvents, OAUTH_CALLBACK_DONE_EVENT, rememberSignupMethod } from '~utils/analytics'
+import { safeAppPath } from '~utils/url'
 import { api, ApiEndpoints } from './api'
 import { isOAuthErrorSlug, oauthErrorSlug, OAuthErrorSlug, takeOAuthFlow } from './oauthFlow'
 import { useAuth } from './useAuth'
@@ -58,7 +59,7 @@ const OAuthCallback = () => {
     const events: AnalyticsEvent[] = []
 
     const finish = (to: string) => {
-      navigate(to, { replace: true })
+      navigate(safeAppPath(to, Routes.dashboard.base), { replace: true })
       window.dispatchEvent(new CustomEvent(OAUTH_CALLBACK_DONE_EVENT, { detail: events }))
     }
     const fail = (slug: OAuthErrorSlug, to: string) => {

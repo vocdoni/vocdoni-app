@@ -16,6 +16,7 @@ import { useToast } from '~components/Toast'
 import { AuthOutletContextType } from '~elements/LayoutAuth'
 import { Routes } from '~src/router/routes'
 import { AnalyticsEvents } from '~utils/analytics'
+import { safeAppPath } from '~utils/url'
 import GoogleAuth from './GoogleAuth'
 
 type FormData = ILoginParams
@@ -98,7 +99,7 @@ const SignIn = ({
         trackEvent({ name: AnalyticsEvents.UserLoggedIn, props: { method: 'password' } })
         const redirect = localStorage.getItem('redirectTo')
         localStorage.removeItem('redirectTo')
-        navigate(redirect || successRoute)
+        navigate(safeAppPath(redirect, successRoute))
       })
       .catch(async (e) => {
         if (e instanceof UnverifiedApiError && email) {
