@@ -787,7 +787,9 @@
     "detail": {
       "close": "Schließen",
       "delete": "Löschen",
-      "discard": "Änderungen verwerfen"
+      "discard": "Änderungen verwerfen",
+      "discard_description": "Die Änderungen an diesem Mitglied wurden nicht gespeichert.",
+      "discard_title": "Änderungen verwerfen?"
     },
     "empty": {
       "clear_search": "Suche zurücksetzen",

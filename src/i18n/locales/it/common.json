@@ -801,7 +801,9 @@
     "detail": {
       "close": "Chiudi",
       "delete": "Elimina",
-      "discard": "Scarta le modifiche"
+      "discard": "Scarta le modifiche",
+      "discard_description": "Le modifiche a questo membro non sono state salvate.",
+      "discard_title": "Scartare le modifiche?"
     },
     "empty": {
       "clear_search": "Cancella la ricerca",

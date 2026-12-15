@@ -787,7 +787,9 @@
     "detail": {
       "close": "Close",
       "delete": "Delete",
-      "discard": "Discard changes"
+      "discard": "Discard changes",
+      "discard_description": "The changes to this member haven't been saved.",
+      "discard_title": "Discard your changes?"
     },
     "empty": {
       "clear_search": "Clear the search",

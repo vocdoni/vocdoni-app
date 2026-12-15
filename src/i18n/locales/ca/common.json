@@ -801,7 +801,9 @@
     "detail": {
       "close": "Tanca",
       "delete": "Elimina",
-      "discard": "Descarta els canvis"
+      "discard": "Descarta els canvis",
+      "discard_description": "Els canvis d'aquest membre no s'han desat.",
+      "discard_title": "Descarta els canvis?"
     },
     "empty": {
       "clear_search": "Esborra la cerca",

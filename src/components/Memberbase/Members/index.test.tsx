@@ -1,7 +1,16 @@
-import type { ReactNode } from 'react'
-import { MemoryRouter } from 'react-router'
+import { createContext, useContext } from 'react'
 import userEvent from '@testing-library/user-event'
-import { cleanup, fireEvent, render, screen, TestMemoryRouter, waitFor, within } from '~src/test-utils'
+import {
+  act,
+  cleanup,
+  createTestMemoryRouter,
+  fireEvent,
+  render,
+  screen,
+  TestRouterProvider,
+  waitFor,
+  within,
+} from '~src/test-utils'
 import { resetReactProvidersMock, setReactProvidersMock } from '~src/test-utils-react-providers-mock'
 import { TableProvider } from '../TableProvider'
 import MembersTable from './index'
@@ -111,19 +120,47 @@ type TableState = { isFetching?: boolean; isPlaceholderData?: boolean }
 
 const hideColumn = (id: string) => columns.map((column) => (column.id === id ? { ...column, visible: false } : column))
 
+// The rows come from a context, so a test can swap them with rerender and keep the router's state.
+const RowsContext = createContext<any[]>(members)
+
+const MembersRoute = ({ state, tableColumns }: { state: TableState; tableColumns: typeof columns }) => {
+  const rows = useContext(RowsContext)
+
+  return (
+    <TableProvider data={rows} initialColumns={tableColumns} {...state}>
+      <MembersTable />
+    </TableProvider>
+  )
+}
+
+// A data router, as the app has: MembersTable blocks navigation with useBlocker.
 const renderMembers = (
   url = '/admin/memberbase/members/1',
   state: TableState = {},
   rows: any[] = members,
   tableColumns = columns
-) =>
-  render(
-    <TestMemoryRouter initialEntries={[url]}>
-      <TableProvider data={rows} initialColumns={tableColumns} {...state}>
-        <MembersTable />
-      </TableProvider>
-    </TestMemoryRouter>
+) => {
+  const router = createTestMemoryRouter(
+    [{ path: '*', element: <MembersRoute state={state} tableColumns={tableColumns} /> }],
+    { initialEntries: [url] }
   )
+  const view = render(
+    <RowsContext.Provider value={rows}>
+      <TestRouterProvider router={router} />
+    </RowsContext.Provider>
+  )
+
+  return {
+    ...view,
+    router,
+    setRows: (next: any[]) =>
+      view.rerender(
+        <RowsContext.Provider value={next}>
+          <TestRouterProvider router={router} />
+        </RowsContext.Provider>
+      ),
+  }
+}
 
 describe('MembersTable layout', () => {
   it('names the row checkbox of a member with no name, email or number', () => {
@@ -220,32 +257,20 @@ describe('MembersTable range summary', () => {
       useRoutedPagination: () => ({ page, pagination: { lastPage: Math.ceil(totalItems / 10), totalItems } }),
     })
 
-  const renderWithRouter = (url: string, state: TableState = {}) =>
-    render(
-      <TableProvider data={members} initialColumns={columns} {...state}>
-        <MembersTable />
-      </TableProvider>,
-      {
-        wrapper: ({ children }: { children: ReactNode }) => (
-          <MemoryRouter initialEntries={[url]}>{children}</MemoryRouter>
-        ),
-      }
-    )
-
   afterEach(() => {
     outletContext.debouncedSearch = ''
   })
 
   it('shows the rows on screen out of the whole memberbase, locale formatted', () => {
     mockPagination(1, 1234)
-    renderWithRouter('/admin/memberbase/members/1')
+    renderMembers('/admin/memberbase/members/1')
 
     expect(screen.getByText('Showing 1–2 of 1,234 members')).toBeInTheDocument()
   })
 
   it('offsets the range by the current page and rows per page', () => {
     mockPagination(3, 42)
-    renderWithRouter('/admin/memberbase/members/3?limit=20')
+    renderMembers('/admin/memberbase/members/3?limit=20')
 
     expect(screen.getByText('Showing 41–42 of 42 members')).toBeInTheDocument()
   })
@@ -253,7 +278,7 @@ describe('MembersTable range summary', () => {
   it('counts search results instead of members while searching', () => {
     outletContext.debouncedSearch = 'a'
     mockPagination(1, 2)
-    renderWithRouter('/admin/memberbase/members/1')
+    renderMembers('/admin/memberbase/members/1')
 
     expect(screen.getByText('Showing 1–2 of 2 results')).toBeInTheDocument()
     expect(screen.queryByText(/of 2 members/)).not.toBeInTheDocument()
@@ -261,7 +286,7 @@ describe('MembersTable range summary', () => {
 
   it('shows no range while the rows on screen are the previous page', () => {
     mockPagination(2, 43)
-    renderWithRouter('/admin/memberbase/members/2', { isFetching: true, isPlaceholderData: true })
+    renderMembers('/admin/memberbase/members/2', { isFetching: true, isPlaceholderData: true })
 
     expect(screen.queryByText(/^Showing/)).not.toBeInTheDocument()
   })
@@ -525,6 +550,74 @@ describe('MembersTable toolbar and rows', () => {
   })
 })
 
+describe('MembersTable unsaved member edits', () => {
+  beforeEach(() => {
+    setDesktop(true)
+    navigateMock.mockClear()
+  })
+
+  afterEach(() => {
+    navigateMock.mockReset()
+    resetReactProvidersMock()
+  })
+
+  // The sort headers navigate through the router, so a blocked move reaches the dialog.
+  const useRouterForNavigation = (router: ReturnType<typeof renderMembers>['router']) =>
+    navigateMock.mockImplementation((to: string) => router.navigate(to))
+
+  it('moves on without asking when the open row has no edits', async () => {
+    const user = userEvent.setup()
+    const { router } = renderMembers()
+    useRouterForNavigation(router)
+
+    await user.click(screen.getByRole('button', { name: "Open Ada Lovelace's card" }))
+    await user.click(screen.getByRole('button', { name: 'Last Name' }))
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(router.state.location.search).toBe('?sortBy=surname&sortOrder=asc')
+  })
+
+  it('asks before a page change drops the edits, and cancel keeps them', async () => {
+    const user = userEvent.setup()
+    const { router } = renderMembers()
+    useRouterForNavigation(router)
+
+    await user.click(screen.getByRole('button', { name: "Open Ada Lovelace's card" }))
+    await user.type(screen.getByLabelText('First Name'), 'X')
+    // The blocked navigation lands after the act scope; findByRole waits for it
+    act(() => {
+      void router.navigate('/admin/memberbase/members/2')
+    })
+
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByText('Discard your changes?')).toBeInTheDocument()
+    expect(within(dialog).getByText("The changes to this member haven't been saved.")).toBeInTheDocument()
+
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(router.state.location.pathname).toBe('/admin/memberbase/members/1')
+    expect(screen.getByLabelText('First Name')).toHaveValue('AdaX')
+  })
+
+  it('asks before a sort change, and confirm drops the edits and moves on', async () => {
+    const user = userEvent.setup()
+    const { router } = renderMembers()
+    useRouterForNavigation(router)
+
+    await user.click(screen.getByRole('button', { name: "Open Ada Lovelace's card" }))
+    await user.type(screen.getByLabelText('First Name'), 'X')
+    await user.click(screen.getByRole('button', { name: 'Last Name' }))
+
+    const dialog = await screen.findByRole('dialog')
+    await user.click(within(dialog).getByRole('button', { name: 'Discard changes' }))
+
+    await waitFor(() => expect(router.state.location.search).toBe('?sortBy=surname&sortOrder=asc'))
+    expect(screen.queryByLabelText('First Name')).not.toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  })
+})
+
 describe('MembersTable member rows opened in place', () => {
   beforeEach(() => {
     setDesktop(true)
@@ -548,18 +641,11 @@ describe('MembersTable member rows opened in place', () => {
 
   it('keeps a row closed when its member comes back after leaving the list, without moving focus', async () => {
     const user = userEvent.setup()
-    const page = (rows: any[]) => (
-      <TestMemoryRouter initialEntries={['/admin/memberbase/members/1']}>
-        <TableProvider data={rows} initialColumns={columns}>
-          <MembersTable />
-        </TableProvider>
-      </TestMemoryRouter>
-    )
-    const view = render(page(members))
+    const view = renderMembers()
 
     await user.click(screen.getByRole('button', { name: "Open Ada Lovelace's card" }))
-    view.rerender(page([members[1]]))
-    view.rerender(page(members))
+    view.setRows([members[1]])
+    view.setRows(members)
 
     expect(screen.getByRole('button', { name: "Open Ada Lovelace's card" })).toHaveAttribute('aria-expanded', 'false')
     expect(screen.queryByLabelText('First Name')).not.toBeInTheDocument()
