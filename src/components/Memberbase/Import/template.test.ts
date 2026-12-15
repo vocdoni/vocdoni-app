@@ -1,5 +1,6 @@
 import { read, utils } from 'xlsx'
 import { MEMBER_FIELD_IDS } from '../fields'
+import { csvDialect } from '~utils/csv'
 import { autoMatch } from './autoMatch'
 import { templateBlob, templateRows } from './template'
 
@@ -22,7 +23,7 @@ describe('member template', () => {
   })
 
   it('writes the XLSX with every cell as text', async () => {
-    const blob = templateBlob('xlsx', templateRows(fields))
+    const blob = templateBlob('xlsx', templateRows(fields), csvDialect('en'))
     const book = read(await bytesOf(blob), { type: 'array' })
     const rows = utils.sheet_to_json<string[]>(book.Sheets[book.SheetNames[0]], { header: 1, raw: true })
     expect(rows[1]).toContain('00123')
@@ -30,7 +31,7 @@ describe('member template', () => {
   })
 
   it('writes the CSV with semicolons and a byte order mark', async () => {
-    const bytes = await bytesOf(templateBlob('csv', templateRows(fields)))
+    const bytes = await bytesOf(templateBlob('csv', templateRows(fields), csvDialect('es')))
     expect([...bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf])
     expect(new TextDecoder().decode(bytes).startsWith('Label name;Label surname;')).toBe(true)
   })

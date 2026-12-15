@@ -26,7 +26,7 @@ import { SectionHeader } from '~components/ui/SectionHeader'
 import { MaxMembersPerOrg } from '~constants'
 import { useMembersCount } from '~queries/members'
 import { AnalyticsEvents, trackAnalyticsEvent } from '~utils/analytics'
-import { downloadBlob } from '~utils/download'
+import { csvDialect, downloadBlob } from '~utils/csv'
 import { quantity } from '~utils/numbers'
 import { useMemberFields } from '../fields'
 import { isKnownHeader } from './autoMatch'
@@ -38,14 +38,16 @@ export const LARGE_FILE_ROWS = 2000
 /** Downloads the member template in the admin's language. */
 const useDownloadTemplate = () => {
   const fields = useMemberFields()
+  const { i18n } = useTranslation()
   return useCallback(
     async (format: TemplateFormat) => {
       // Loaded on the click: the xlsx writer stays out of the wizard until a template is asked for
       const { TEMPLATE_FILE_NAMES, templateBlob, templateRows } = await import('./template')
-      downloadBlob(templateBlob(format, templateRows(fields)), TEMPLATE_FILE_NAMES[format])
+      const blob = templateBlob(format, templateRows(fields), csvDialect(i18n.language))
+      downloadBlob(blob, TEMPLATE_FILE_NAMES[format])
       trackAnalyticsEvent({ name: AnalyticsEvents.MembersTemplateDownloaded, props: { format, surface: 'import' } })
     },
-    [fields]
+    [fields, i18n]
   )
 }
 

@@ -1,5 +1,5 @@
 import { utils, write } from 'xlsx'
-import { csvBlob } from '~utils/download'
+import { type CsvDialect, toCsv } from '~utils/csv'
 import type { MemberField, MemberFieldId } from '../fields'
 
 export type TemplateFormat = 'xlsx' | 'csv'
@@ -34,8 +34,8 @@ export const templateRows = (fields: Pick<MemberField, 'id' | 'label'>[]): strin
 
 const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 
-export const templateBlob = (format: TemplateFormat, rows: string[][]): Blob => {
-  if (format === 'csv') return csvBlob(rows)
+export const templateBlob = (format: TemplateFormat, rows: string[][], dialect: CsvDialect): Blob => {
+  if (format === 'csv') return new Blob([toCsv(rows, dialect)], { type: 'text/csv;charset=utf-8' })
   // Every cell is text, so member numbers keep their leading zeros and phones their "+"
   const sheet = utils.aoa_to_sheet(rows)
   sheet['!cols'] = rows[0].map((header) => ({ wch: Math.max(14, header.length + 2) }))
