@@ -447,6 +447,24 @@ describe('MembersTable deleting', () => {
   })
 })
 
+describe('MembersTable delete list names', () => {
+  it('lists a member with only an email by that email', async () => {
+    setDesktop(true)
+    const user = userEvent.setup()
+    renderMembers('/admin/memberbase/members/1', {}, [
+      { id: '4', name: '', surname: '', email: 'only@example.test', phone: '', memberNumber: '' },
+    ])
+
+    await user.click(screen.getByRole('checkbox', { name: 'Select only@example.test' }))
+    await user.click(screen.getByRole('button', { name: 'Delete' }))
+
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByText('Delete only@example.test?')).toBeInTheDocument()
+    expect(within(dialog).getByText('only@example.test')).toBeInTheDocument()
+    expect(within(dialog).queryByText('this member')).not.toBeInTheDocument()
+  })
+})
+
 describe('MembersTable toolbar and rows', () => {
   beforeEach(() => {
     membersCount.total = 0

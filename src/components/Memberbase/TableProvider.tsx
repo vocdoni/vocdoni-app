@@ -21,6 +21,8 @@ export type SelectedRow = {
   id: string
   name: string
   surname: string
+  email: string
+  memberNumber: string
 }
 
 const STORAGE_KEY = 'table_columns_visibility'
@@ -86,7 +88,7 @@ const useTableProvider = ({
     if (checked) {
       const newSelections = data
         .filter((item) => !isSelected(item.id))
-        .map(({ id, name, surname }) => ({ id, name, surname }))
+        .map(({ id, name, surname, email, memberNumber }) => ({ id, name, surname, email, memberNumber }))
       setSelectedRows((prev) => [...prev, ...newSelections])
     } else {
       const visibleIds = new Set(data.map((item) => item.id))
@@ -98,7 +100,10 @@ const useTableProvider = ({
     if (checked) {
       const item = data.find((i) => i.id === id)
       if (item) {
-        setSelectedRows((prev) => [...prev, { id: item.id, name: item.name, surname: item.surname }])
+        setSelectedRows((prev) => [
+          ...prev,
+          { id: item.id, name: item.name, surname: item.surname, email: item.email, memberNumber: item.memberNumber },
+        ])
       }
     } else {
       setSelectedRows((prev) => prev.filter((row) => row.id !== id))
