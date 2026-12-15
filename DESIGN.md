@@ -62,7 +62,8 @@ Use the piece that already exists for each job. The full list, with props, is in
   settings). Long multi-step work (creating a vote) is a page.
 - **Row opened in place**: editing one row of a table whose fields are the row's own data, when the neighbouring rows
   should stay in view (a member in the members list). The row expands under itself, one row at a time, the trigger
-  carries `aria-expanded`, and the form's actions sit at its end. Opening another row never drops unsaved changes: the open row stays, and focus moves to its Discard changes button. Not for adding (use a side panel) and not for anything
+  carries `aria-expanded`, and the form's actions sit at its end. Opening another row never drops unsaved changes: the
+  open row stays, and focus moves to its Discard changes button. Not for adding (use a side panel) and not for anything
   with steps.
 - **Side panel** (`PanelDrawer`): editing or adding one thing while keeping the list behind it in view (add a group,
   add a member). Its actions are pinned in its `footer`.
