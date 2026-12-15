@@ -791,7 +791,7 @@
     },
     "empty": {
       "clear_search": "Garbitu bilaketa",
-      "no_match_search": "Ez dago kiderik «{{search}}» izenean, abizenean, e-mailean edo zenbakian duena.",
+      "no_match_search": "Ez dago izenean, abizenean, e-mailean edo zenbakian «{{search}}» duen kiderik.",
       "no_match_title": "Ez dago bat datorren kiderik"
     },
     "fields": {
@@ -833,7 +833,7 @@
       "clear_search": "Garbitu bilaketa",
       "clear_selection": "Kendu hautapena",
       "clear_sort": "Kendu ordenazioa",
-      "close_card": "Itxi {{name}}ren txartela",
+      "close_card": "Itxi txartela: {{name}}",
       "count_one": "{{count, number}} kide",
       "count_other": "{{count, number}} kide",
       "count_of_one": "{{count, number}} kide, guztira {{total, number}}",
@@ -856,7 +856,7 @@
       "no_email": "Ez dago e-mailik",
       "no_results": "Ez da kiderik aurkitu",
       "number_column": "Zk.",
-      "open_card": "Ireki {{name}}ren txartela",
+      "open_card": "Ireki txartela: {{name}}",
       "remaining_members_one": "+{{count}} gehiago",
       "remaining_members_other": "+{{count}} gehiago",
       "search": "Izena, abizenak, e-maila edo zenbakia",
