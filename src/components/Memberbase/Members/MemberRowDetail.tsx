@@ -27,9 +27,9 @@ export const MemberDetailForm = ({ member, onClose, actionRef, onChangesChange }
     formRef.current?.querySelector<HTMLInputElement>('input')?.focus()
   }, [])
 
-  // Escape closes the form only when there is nothing to lose
+  // Escape closes the form only when there is nothing to lose, and not while a save is in flight
   const onKeyDown = (event: React.KeyboardEvent) => {
-    if (event.key === 'Escape' && !hasChanges) onClose()
+    if (event.key === 'Escape' && !hasChanges && !isSubmitting) onClose()
   }
 
   useEffect(() => {
@@ -53,7 +53,7 @@ export const MemberDetailForm = ({ member, onClose, actionRef, onChangesChange }
             {t('members.detail.delete', { defaultValue: 'Delete' })}
           </Button>
           <Box flex='1' />
-          <Button ref={actionRef} variant='outline' size='sm' onClick={onClose}>
+          <Button ref={actionRef} variant='outline' size='sm' onClick={onClose} disabled={isSubmitting}>
             {hasChanges
               ? t('members.detail.discard', { defaultValue: 'Discard changes' })
               : t('members.detail.close', { defaultValue: 'Close' })}
