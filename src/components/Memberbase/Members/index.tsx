@@ -93,7 +93,12 @@ const MembersTable = () => {
   return (
     <>
       <ImportProgress />
-      <Flex justify='space-between' align='flex-end' gap='4'>
+      <Flex
+        direction={{ base: 'column', md: 'row' }}
+        justify='space-between'
+        align={{ base: 'flex-start', md: 'flex-end' }}
+        gap='4'
+      >
         <Flex direction='column' gap='1'>
           {isCountKnown && <Text textStyle='body-strong'>{countText}</Text>}
           <Flex align='center' gap='2' flexWrap='wrap'>
