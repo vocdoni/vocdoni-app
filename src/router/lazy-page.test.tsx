@@ -1,5 +1,5 @@
-import { act, render, screen } from '@testing-library/react'
-import { type ComponentType, Suspense } from 'react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { type ComponentType, Suspense, useState } from 'react'
 import { createMemoryRouter, Outlet, RouterProvider } from 'react-router'
 import { lazyElement, lazyPage } from './lazy-page'
 
@@ -41,7 +41,7 @@ describe('lazyPage', () => {
     expect(await screen.findByText('route error')).toBeInTheDocument()
   })
 
-  it('reloads the page when a route whose code failed to fetch is rendered', async () => {
+  it('reloads the page when a route whose code failed to fetch is rendered, without showing the error element', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined)
     const failing = async (): Promise<{ default: ComponentType }> => {
       throw new Error(`Failed to fetch dynamically imported module: ${PAGE_URL}`)
@@ -52,8 +52,47 @@ describe('lazyPage', () => {
 
     render(<RouterProvider router={router} />)
 
-    expect(await screen.findByText('route error')).toBeInTheDocument()
+    await waitFor(() => expect(reload).toHaveBeenCalledTimes(1))
+    expect(screen.queryByText('route error')).not.toBeInTheDocument()
+  })
+
+  it('does not reload again when a parent re-renders before the page unloads', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    const failing = async (): Promise<{ default: ComponentType }> => {
+      throw new Error(`Failed to fetch dynamically imported module: ${PAGE_URL}`)
+    }
+    const Layout = () => {
+      const [count, setCount] = useState(0)
+      return (
+        <div>
+          <button onClick={() => setCount(count + 1)}>bump {count}</button>
+          <Suspense fallback={<div>loading</div>}>
+            <Outlet />
+          </Suspense>
+        </div>
+      )
+    }
+    const router = createMemoryRouter(
+      [
+        {
+          element: <Layout />,
+          children: [
+            { path: '/', element: <div>home</div> },
+            { path: '/x', lazy: lazyPage(failing), errorElement: <div>route error</div> },
+          ],
+        },
+      ],
+      { initialEntries: ['/'] }
+    )
+    render(<RouterProvider router={router} />)
+    expect(await screen.findByText('home')).toBeInTheDocument()
+
+    await act(() => router.navigate('/x'))
+    await waitFor(() => expect(reload).toHaveBeenCalledTimes(1))
+    fireEvent.click(screen.getByRole('button', { name: /bump/ }))
+
     expect(reload).toHaveBeenCalledTimes(1)
+    expect(screen.queryByText('route error')).not.toBeInTheDocument()
   })
 
   it('shows the error element without reloading when the module throws while evaluating', async () => {
@@ -71,24 +110,25 @@ describe('lazyPage', () => {
     expect(reload).not.toHaveBeenCalled()
   })
 
-  it('does not reload again when the same broken route is visited a second time', async () => {
+  it('does not reload again when the same broken route is visited in a new document', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined)
     const failing = async (): Promise<{ default: ComponentType }> => {
       throw new Error(`Failed to fetch dynamically imported module: ${PAGE_URL}`)
     }
-    const router = createMemoryRouter(
-      [
-        { path: '/', element: <div>home</div> },
-        { path: '/x', lazy: lazyPage(failing), errorElement: <div>route error</div> },
-      ],
+    const firstDocument = createMemoryRouter(
+      [{ path: '/x', lazy: lazyPage(failing), errorElement: <div>route error</div> }],
       { initialEntries: ['/x'] }
     )
+    const { unmount } = render(<RouterProvider router={firstDocument} />)
+    await waitFor(() => expect(reload).toHaveBeenCalledTimes(1))
+    unmount()
 
-    render(<RouterProvider router={router} />)
-    expect(await screen.findByText('route error')).toBeInTheDocument()
-    await act(() => router.navigate('/'))
-    expect(await screen.findByText('home')).toBeInTheDocument()
-    await act(() => router.navigate('/x'))
+    // A reload starts a new document with a fresh module graph, so the route gets a new lazyPage.
+    const newDocument = createMemoryRouter(
+      [{ path: '/x', lazy: lazyPage(failing), errorElement: <div>route error</div> }],
+      { initialEntries: ['/x'] }
+    )
+    render(<RouterProvider router={newDocument} />)
 
     expect(await screen.findByText('route error')).toBeInTheDocument()
     expect(reload).toHaveBeenCalledTimes(1)
@@ -125,13 +165,51 @@ describe('lazyElement', () => {
     render(<RouterProvider router={router} />)
   }
 
-  it('reloads once for a fetch error and reaches the route error element', async () => {
+  it('does not reload for a fetch error until the element renders', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    let rejectLoad: (error: unknown) => void = () => undefined
+    const Page = lazyElement(
+      () =>
+        new Promise<{ default: ComponentType }>((_, reject) => {
+          rejectLoad = reject
+        })
+    )
+    const router = createMemoryRouter(
+      [
+        { path: '/', element: <div>home</div> },
+        {
+          path: '/x',
+          element: (
+            <Suspense fallback={<div>loading</div>}>
+              <Page />
+            </Suspense>
+          ),
+          errorElement: <div>route error</div>,
+        },
+      ],
+      { initialEntries: ['/x'] }
+    )
+    render(<RouterProvider router={router} />)
+    await act(() => router.navigate('/'))
+    expect(await screen.findByText('home')).toBeInTheDocument()
+
+    await act(async () => {
+      rejectLoad(new Error(`Failed to fetch dynamically imported module: ${PAGE_URL}`))
+    })
+    expect(reload).not.toHaveBeenCalled()
+
+    await act(() => router.navigate('/x'))
+    await waitFor(() => expect(reload).toHaveBeenCalledTimes(1))
+    expect(screen.queryByText('route error')).not.toBeInTheDocument()
+  })
+
+  it('reloads once a fetch error renders, without showing the error element', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined)
 
     renderRoute(() => Promise.reject(new Error(`Failed to fetch dynamically imported module: ${PAGE_URL}`)))
 
-    expect(await screen.findByText('route error')).toBeInTheDocument()
-    expect(reload).toHaveBeenCalledTimes(1)
+    await waitFor(() => expect(reload).toHaveBeenCalledTimes(1))
+    expect(screen.queryByText('route error')).not.toBeInTheDocument()
   })
 
   it('reaches the route error element without reloading for any other rejection', async () => {

@@ -20,6 +20,7 @@ const fakeWindow = ({ onLine = true }: { onLine?: boolean } = {}) => {
 describe('reloadForStaleChunk', () => {
   afterEach(() => {
     vi.useRealTimers()
+    vi.unstubAllGlobals()
   })
 
   it.each([
@@ -30,7 +31,7 @@ describe('reloadForStaleChunk', () => {
   ])('reloads once for the fetch error "%s"', (message) => {
     const { win, reload } = fakeWindow()
 
-    reloadForStaleChunk(new Error(message), win)
+    expect(reloadForStaleChunk(new Error(message), win)).toBe(true)
 
     expect(reload).toHaveBeenCalledTimes(1)
   })
@@ -38,7 +39,7 @@ describe('reloadForStaleChunk', () => {
   it('does not reload for an error that is not a chunk fetch', () => {
     const { win, reload } = fakeWindow()
 
-    reloadForStaleChunk(new Error('boom'), win)
+    expect(reloadForStaleChunk(new Error('boom'), win)).toBe(false)
 
     expect(reload).not.toHaveBeenCalled()
   })
@@ -46,7 +47,7 @@ describe('reloadForStaleChunk', () => {
   it('does not reload for a rejection that is not an Error', () => {
     const { win, reload } = fakeWindow()
 
-    reloadForStaleChunk(`Failed to fetch dynamically imported module: ${PAGE_URL}`, win)
+    expect(reloadForStaleChunk(`Failed to fetch dynamically imported module: ${PAGE_URL}`, win)).toBe(false)
 
     expect(reload).not.toHaveBeenCalled()
   })
@@ -58,8 +59,8 @@ describe('reloadForStaleChunk', () => {
 
     reloadForStaleChunk(error, win)
     vi.advanceTimersByTime(61_000)
-    reloadForStaleChunk(error, win)
 
+    expect(reloadForStaleChunk(error, win)).toBe(false)
     expect(reload).toHaveBeenCalledTimes(1)
   })
 
@@ -75,10 +76,24 @@ describe('reloadForStaleChunk', () => {
     expect(reload).toHaveBeenCalledTimes(2)
   })
 
+  it('reloads once per build for a Safari message that carries no chunk URL', () => {
+    const { win, reload } = fakeWindow()
+    const error = new Error('Importing a module script failed.')
+
+    reloadForStaleChunk(error, win)
+    reloadForStaleChunk(error, win)
+    expect(reload).toHaveBeenCalledTimes(1)
+
+    vi.stubGlobal('__BUILD_ID__', 'build-2')
+    reloadForStaleChunk(error, win)
+
+    expect(reload).toHaveBeenCalledTimes(2)
+  })
+
   it('does not reload while offline', () => {
     const { win, reload } = fakeWindow({ onLine: false })
 
-    reloadForStaleChunk(new Error(`Failed to fetch dynamically imported module: ${PAGE_URL}`), win)
+    expect(reloadForStaleChunk(new Error(`Failed to fetch dynamically imported module: ${PAGE_URL}`), win)).toBe(false)
 
     expect(reload).not.toHaveBeenCalled()
   })
@@ -91,7 +106,7 @@ describe('reloadForStaleChunk', () => {
       },
     })
 
-    reloadForStaleChunk(new Error(`Failed to fetch dynamically imported module: ${PAGE_URL}`), win)
+    expect(reloadForStaleChunk(new Error(`Failed to fetch dynamically imported module: ${PAGE_URL}`), win)).toBe(false)
 
     expect(reload).not.toHaveBeenCalled()
   })
