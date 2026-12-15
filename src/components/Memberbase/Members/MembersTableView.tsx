@@ -132,7 +132,7 @@ const MemberTableItem = ({ member, open, onToggle, onClose, openRow }: MemberTab
           </Text>
         </Table.Cell>
         <Table.Cell className='ph-no-capture'>
-          <Link asChild variant='title'>
+          <Link asChild variant='title' textStyle='body-strong'>
             <button type='button' aria-expanded={open} onClick={onToggle}>
               {member.name || alias}
             </button>
