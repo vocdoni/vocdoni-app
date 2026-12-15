@@ -55,9 +55,16 @@ export const Table = defineSlotRecipe({
         },
       },
     },
-    // Opt-in: the same hover and selection on rows that are not `interactive`.
+    // Opt-in: the same hover and selection on rows that are not `interactive`. The header row does not tint.
     rowStates: {
       true: {
+        header: {
+          '& tr': {
+            _hover: {
+              bg: 'transparent',
+            },
+          },
+        },
         row: {
           _hover: {
             bg: 'state.hover.bg',
