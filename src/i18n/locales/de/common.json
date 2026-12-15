@@ -695,39 +695,43 @@
       "success": "Mitglied erfolgreich hinzugefügt!",
       "title": "Mitglied hinzufügen"
     },
+    "censuses": {
+      "title": "Teilnehmerlisten"
+    },
     "delete_member": {
-      "cancel": "Abbrechen",
+      "and_more_one": "und {{count}} weitere",
+      "and_more_other": "und {{count}} weitere",
+      "cancel": "Nein, zurück",
       "delete": "Löschen",
+      "delete_one": "Mitglied löschen",
+      "delete_other": "{{count}} Mitglieder löschen",
       "error_one": "Fehler beim Löschen des Mitglieds",
       "error_other": "Fehler beim Löschen der Mitglieder",
       "loading": "Mitglieder werden geladen...",
-      "subtitle_one": "Möchtest du wirklich {{count}} Mitglied löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
-      "subtitle_other": "Möchtest du wirklich {{count}} Mitglieder löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
+      "subtitle": "Sie werden aus der Mitgliederliste und aus allen Teilnehmerlisten entfernt, in denen sie stehen. Diese Aktion kann nicht rückgängig gemacht werden.",
       "success_one": "Mitglied erfolgreich gelöscht",
       "success_other": "Mitglieder erfolgreich gelöscht",
-      "title": "Mitglieder löschen"
+      "title_one": "{{name}} löschen?",
+      "title_other": "{{count}} Mitglieder löschen?"
     },
     "download_template": {
       "subtitle": "Lade die Vorlage mit deinen gewählten Spalten herunter, trage deine Mitgliedsdaten ein und lade die Datei hoch, um deine Mitgliederliste einzurichten. Sobald sie fertig ist, kannst du Abstimmungen erstellen.",
       "title": "Import-Vorlage herunterladen"
     },
     "edit_member": {
-      "description": "Bearbeite die Mitgliedsdaten unten.",
       "error": "Fehler beim Aktualisieren des Mitglieds.",
       "missing_id": "Fehlende Mitglieds-ID für die Aktualisierung.",
-      "success": "Mitglied erfolgreich aktualisiert!",
-      "title": "Mitglied bearbeiten"
+      "success": "Mitglied erfolgreich aktualisiert!"
     },
     "form": {
       "cancel": "Abbrechen",
+      "national_id_hidden": "ID-Nummer verborgen. Gib eine neue ein, um sie zu ersetzen.",
+      "national_id_will_be_removed": "Die gespeicherte ID-Nummer wird beim Speichern entfernt.",
       "password_set": "Ein Passwort ist gespeichert. Gib ein neues ein, um es zu ersetzen.",
       "password_will_be_removed": "Das gespeicherte Passwort wird beim Speichern entfernt.",
       "phone_warning": "Telefonnummer ausgeblendet. Änderungen hier überschreiben sie.",
       "phone_will_be_removed": "Die gespeicherte Telefonnummer wird beim Speichern entfernt.",
       "save": "Änderungen speichern"
-    },
-    "groups": {
-      "title": "Gruppen"
     },
     "import": {
       "password_rows_skipped_one": "{{count}} Zeile wurde nicht importiert, weil das Passwort die Anforderungen nicht erfüllt (mindestens 6 Zeichen, darunter ein Buchstabe und eine Zahl): Zeile {{lines}}.",
@@ -766,12 +770,21 @@
       }
     },
     "members": {
-      "title": "Mitglieder"
+      "title": "Alle Mitglieder"
     },
-    "subtitle": "Verwalte die Mitglieder deiner Organisation und erstelle Gruppen",
-    "title": "Mitgliederverwaltung"
+    "title": "Mitglieder"
   },
   "members": {
+    "detail": {
+      "close": "Schließen",
+      "delete": "Löschen",
+      "discard": "Änderungen verwerfen"
+    },
+    "empty": {
+      "clear_search": "Suche zurücksetzen",
+      "no_match_search": "Kein Mitglied hat „{{search}}“ in Name, Nachname, E-Mail oder Nummer.",
+      "no_match_title": "Keine passenden Mitglieder"
+    },
     "fields": {
       "birth_date": "Geburtsdatum",
       "email": "E-Mail",
@@ -785,11 +798,9 @@
     },
     "list": {
       "empty_description": "Füge dein erstes Mitglied hinzu, um zu beginnen.",
-      "error": "Mitglieder konnten nicht geladen werden",
-      "no_search_results_description": "Versuche, deine Suchbegriffe anzupassen."
+      "error": "Mitglieder konnten nicht geladen werden"
     },
     "table": {
-      "actions": "Aktionen",
       "add_to_census": "Zur Teilnehmerliste hinzufügen",
       "add_to_census_button_one": "{{count}} Mitglied hinzufügen",
       "add_to_census_button_other": "{{count}} Mitglieder hinzufügen",
@@ -810,29 +821,37 @@
       "add_to_group_success": "Mitglieder erfolgreich zur Gruppe hinzugefügt",
       "bulk_delete": "Löschen",
       "cancel": "Abbrechen",
+      "clear_search": "Suche löschen",
+      "clear_selection": "Auswahl aufheben",
       "clear_sort": "Sortierung aufheben",
+      "close_card": "Karte von {{name}} schließen",
+      "count_one": "{{count, number}} Mitglied",
+      "count_other": "{{count, number}} Mitglieder",
+      "count_of_one": "{{count, number}} Mitglied von {{total, number}}",
+      "count_of_other": "{{count, number}} Mitglieder von {{total, number}}",
       "create_group": "Gruppe erstellen",
       "create_group_error": "Fehler beim Erstellen der Gruppe",
       "create_group_form_description": "Erstelle eine neue Gruppe aus den ausgewählten Mitgliedern. Diese wird für zukünftige Abstimmungsprozesse organisiert.",
       "create_group_form_title": "Neue Gruppe erstellen",
       "create_group_success": "Gruppe erfolgreich erstellt",
-      "delete": "Löschen",
-      "delete_all": "Löschen (Alle)",
-      "edit": "Bearbeiten",
+      "delete_all": "Alle Mitglieder löschen",
       "group_description": "Beschreibung (optional)",
       "group_description_placeholder": "Gib eine kurze Beschreibung der Gruppe ein",
       "group_members": "Ausgewählte Mitglieder",
       "group_members_count_one": "{{count}} Mitglied ausgewählt",
       "group_members_count_other": "{{count}} Mitglieder ausgewählt",
       "group_name": "Gruppenname",
-      "manage_columns": "Spalten verwalten",
-      "manage_columns_description": "Passe an, welche Spalten in der Mitgliedertabelle angezeigt werden.",
+      "more_actions": "Weitere Aktionen",
       "no_active_processes": "Keine aktiven Prozesse gefunden",
-      "no_filter_results": "Keine Mitglieder mit diesen Attributen",
+      "no_contact": "Keine E-Mail oder Mobilnummer",
+      "no_email": "Keine E-Mail",
       "no_results": "Keine Mitglieder gefunden",
+      "number_column": "Nr.",
+      "open_card": "Karte von {{name}} öffnen",
       "remaining_members_one": "+{{count}} weitere",
       "remaining_members_other": "+{{count}} weitere",
-      "search": "Mitglieder suchen...",
+      "search": "Name, Nachname, E-Mail oder Nummer",
+      "search_label": "Mitglieder suchen",
       "select_all": "Alle auswählen",
       "select_group": "Gruppe auswählen",
       "select_hint": "Mitglieder auswählen, um Sammelaktionen durchzuführen",
@@ -840,6 +859,8 @@
       "select_process": "Prozess auswählen",
       "selected_one": "Ausgewählt: <strong>{{count}} Mitglied</strong>",
       "selected_other": "Ausgewählt: <strong>{{count}} Mitglieder</strong>",
+      "selected_short_one": "{{count}} ausgewählt",
+      "selected_short_other": "{{count}} ausgewählt",
       "showing_members_one": "Zeige {{from, number}}–{{to, number}} von {{count, number}} Mitglied",
       "showing_members_other": "Zeige {{from, number}}–{{to, number}} von {{count, number}} Mitgliedern",
       "showing_results_one": "Zeige {{from, number}}–{{to, number}} von {{count, number}} Ergebnis",
@@ -847,8 +868,7 @@
       "sort_by": "Nach {{column}} sortieren",
       "sorted_by_asc": "Sortiert nach {{column}}, aufsteigend",
       "sorted_by_desc": "Sortiert nach {{column}}, absteigend",
-      "this_member": "dieses Mitglied",
-      "toggle_column": "Spalte {{column}} ein-/ausblenden"
+      "this_member": "dieses Mitglied"
     }
   },
   "membership_size": {

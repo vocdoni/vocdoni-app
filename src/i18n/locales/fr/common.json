@@ -700,42 +700,48 @@
       "success": "Membre ajouté avec succès !",
       "title": "Ajouter un membre"
     },
+    "censuses": {
+      "title": "Listes électorales"
+    },
     "delete_member": {
-      "cancel": "Annuler",
+      "and_more_one": "et {{count}} de plus",
+      "and_more_many": "et {{count}} de plus",
+      "and_more_other": "et {{count}} de plus",
+      "cancel": "Non, retour",
       "delete": "Supprimer",
+      "delete_one": "Supprimer le membre",
+      "delete_many": "Supprimer {{count}} membres",
+      "delete_other": "Supprimer {{count}} membres",
       "error_one": "Erreur lors de la suppression du membre",
       "error_many": "Erreur lors de la suppression des membres",
       "error_other": "Erreur lors de la suppression des membres",
       "loading": "Chargement des membres à supprimer…",
-      "subtitle_one": "Voulez-vous vraiment supprimer {{count}} membre ? Cette action est irréversible.",
-      "subtitle_many": "Voulez-vous vraiment supprimer {{count}} membres ? Cette action est irréversible.",
-      "subtitle_other": "Voulez-vous vraiment supprimer {{count}} membres ? Cette action est irréversible.",
+      "subtitle": "Ils seront retirés de la liste des membres et de toutes les listes électorales où ils figurent. Cette action est irréversible.",
       "success_one": "Membre supprimé avec succès",
       "success_many": "Membres supprimés avec succès",
       "success_other": "Membres supprimés avec succès",
-      "title": "Supprimer des membres"
+      "title_one": "Supprimer {{name}} ?",
+      "title_many": "Supprimer {{count}} membres ?",
+      "title_other": "Supprimer {{count}} membres ?"
     },
     "download_template": {
       "subtitle": "Téléchargez le modèle avec les colonnes choisies, ajoutez vos données de membres et chargez le fichier pour configurer votre base de membres. Une fois prête, vous pourrez commencer à créer des votes.",
       "title": "Télécharger le modèle d'importation"
     },
     "edit_member": {
-      "description": "Modifiez les informations du membre ci-dessous.",
       "error": "Erreur lors de la mise à jour du membre.",
       "missing_id": "Identifiant du membre manquant pour la mise à jour.",
-      "success": "Membre mis à jour avec succès !",
-      "title": "Modifier un membre"
+      "success": "Membre mis à jour avec succès !"
     },
     "form": {
       "cancel": "Annuler",
+      "national_id_hidden": "Numéro d'identification masqué. Saisissez-en un nouveau pour le remplacer.",
+      "national_id_will_be_removed": "Le numéro d'identification enregistré sera supprimé lors de l'enregistrement.",
       "password_set": "Un mot de passe est enregistré. Saisissez-en un nouveau pour le remplacer.",
       "password_will_be_removed": "Le mot de passe enregistré sera supprimé lors de l'enregistrement.",
       "phone_warning": "Numéro de téléphone masqué. Toute modification ici l'écrasera.",
       "phone_will_be_removed": "Le numéro de téléphone enregistré sera supprimé lors de l'enregistrement.",
       "save": "Enregistrer les modifications"
-    },
-    "groups": {
-      "title": "Groupes"
     },
     "import": {
       "password_rows_skipped_one": "{{count}} ligne n'a pas été importée car son mot de passe ne respecte pas les exigences (au moins 6 caractères, dont une lettre et un chiffre) : ligne {{lines}}.",
@@ -775,12 +781,21 @@
       }
     },
     "members": {
-      "title": "Membres"
+      "title": "Tous les membres"
     },
-    "subtitle": "Gérez les membres de votre organisation et créez des groupes",
-    "title": "Base de membres"
+    "title": "Membres"
   },
   "members": {
+    "detail": {
+      "close": "Fermer",
+      "delete": "Supprimer",
+      "discard": "Abandonner les modifications"
+    },
+    "empty": {
+      "clear_search": "Effacer la recherche",
+      "no_match_search": "Aucun membre ne contient « {{search}} » dans son nom, son nom de famille, son e-mail ou son numéro.",
+      "no_match_title": "Aucun membre ne correspond"
+    },
     "fields": {
       "birth_date": "Date de naissance",
       "email": "E-mail",
@@ -794,11 +809,9 @@
     },
     "list": {
       "empty_description": "Ajoutez votre premier membre pour commencer.",
-      "error": "Impossible de charger les membres",
-      "no_search_results_description": "Essayez d'ajuster vos termes de recherche."
+      "error": "Impossible de charger les membres"
     },
     "table": {
-      "actions": "Actions",
       "add_to_census": "Ajouter à la liste électorale",
       "add_to_census_button_one": "Ajouter {{count}} membre",
       "add_to_census_button_many": "Ajouter {{count}} membres",
@@ -824,15 +837,22 @@
       "add_to_group_success": "Membres ajoutés au groupe avec succès",
       "bulk_delete": "Supprimer",
       "cancel": "Annuler",
+      "clear_search": "Effacer la recherche",
+      "clear_selection": "Désélectionner",
       "clear_sort": "Annuler le tri",
+      "close_card": "Fermer la fiche de {{name}}",
+      "count_one": "{{count, number}} membre",
+      "count_many": "{{count, number}} membres",
+      "count_other": "{{count, number}} membres",
+      "count_of_one": "{{count, number}} membre sur {{total, number}}",
+      "count_of_many": "{{count, number}} membres sur {{total, number}}",
+      "count_of_other": "{{count, number}} membres sur {{total, number}}",
       "create_group": "Créer un groupe",
       "create_group_error": "Erreur lors de la création du groupe",
       "create_group_form_description": "Créez un nouveau groupe à partir des membres sélectionnés. Cela les organisera pour les futurs processus de vote.",
       "create_group_form_title": "Créer un nouveau groupe",
       "create_group_success": "Groupe créé avec succès",
-      "delete": "Supprimer",
-      "delete_all": "Supprimer (tous)",
-      "edit": "Modifier",
+      "delete_all": "Supprimer tous les membres",
       "group_description": "Description (facultatif)",
       "group_description_placeholder": "Saisissez une brève description du groupe",
       "group_members": "Membres sélectionnés",
@@ -840,15 +860,18 @@
       "group_members_count_many": "{{count}} membres sélectionnés",
       "group_members_count_other": "{{count}} membres sélectionnés",
       "group_name": "Nom du groupe",
-      "manage_columns": "Gérer les colonnes",
-      "manage_columns_description": "Personnalisez les colonnes affichées dans le tableau des membres.",
+      "more_actions": "Plus d'actions",
       "no_active_processes": "Aucun processus actif trouvé",
-      "no_filter_results": "Aucun membre ne correspond à ces attributs",
+      "no_contact": "Ni e-mail ni mobile",
+      "no_email": "Aucun e-mail",
       "no_results": "Aucun membre trouvé",
+      "number_column": "N°",
+      "open_card": "Ouvrir la fiche de {{name}}",
       "remaining_members_one": "+{{count}} de plus",
       "remaining_members_many": "+{{count}} de plus",
       "remaining_members_other": "+{{count}} de plus",
-      "search": "Rechercher des membres…",
+      "search": "Nom, nom de famille, e-mail ou numéro",
+      "search_label": "Rechercher des membres",
       "select_all": "Tout sélectionner",
       "select_group": "Sélectionner un groupe",
       "select_hint": "Sélectionnez des membres pour effectuer des actions groupées",
@@ -857,6 +880,9 @@
       "selected_one": "Sélectionné : <strong>{{count}} membre</strong>",
       "selected_many": "Sélectionnés : <strong>{{count}} membres</strong>",
       "selected_other": "Sélectionnés : <strong>{{count}} membres</strong>",
+      "selected_short_one": "{{count}} sélectionné",
+      "selected_short_many": "{{count}} sélectionnés",
+      "selected_short_other": "{{count}} sélectionnés",
       "showing_members_one": "Affichage de {{from, number}}–{{to, number}} sur {{count, number}} membre",
       "showing_members_many": "Affichage de {{from, number}}–{{to, number}} sur {{count, number}} membres",
       "showing_members_other": "Affichage de {{from, number}}–{{to, number}} sur {{count, number}} membres",
@@ -866,8 +892,7 @@
       "sort_by": "Trier par {{column}}",
       "sorted_by_asc": "Trié par {{column}}, croissant",
       "sorted_by_desc": "Trié par {{column}}, décroissant",
-      "this_member": "ce membre",
-      "toggle_column": "Afficher/masquer la colonne {{column}}"
+      "this_member": "ce membre"
     }
   },
   "membership_size": {

@@ -695,39 +695,43 @@
       "success": "Kidea ongi gehitu da!",
       "title": "Gehitu kidea"
     },
+    "censuses": {
+      "title": "Erroldeak"
+    },
     "delete_member": {
-      "cancel": "Utzi",
+      "and_more_one": "eta {{count}} gehiago",
+      "and_more_other": "eta {{count}} gehiago",
+      "cancel": "Ez, itzuli",
       "delete": "Ezabatu",
+      "delete_one": "Ezabatu kidea",
+      "delete_other": "Ezabatu {{count}} kide",
       "error_one": "Errorea kidea ezabatzean",
       "error_other": "Errorea kideak ezabatzean",
       "loading": "Ezabatzeko kideak kargatzen...",
-      "subtitle_one": "Ziur zaude kide bat ezabatu nahi duzula? Ekintza hau ezin da desegin.",
-      "subtitle_other": "Ziur zaude {{count}} kide ezabatu nahi dituzula? Ekintza hau ezin da desegin.",
+      "subtitle": "Kideen zerrendatik eta kide horiek dauden erroldeetatik kenduko dira. Ekintza hau ezin da desegin.",
       "success_one": "Kidea ongi ezabatu da",
       "success_other": "Kideak ongi ezabatu dira",
-      "title": "Ezabatu kideak"
+      "title_one": "{{name}} ezabatu?",
+      "title_other": "{{count}} kide ezabatu?"
     },
     "download_template": {
       "subtitle": "Deskargatu txantiloia hautatutako zutabeekin, gehitu zure kideen datuak eta kargatu fitxategia zure kide-oinarria konfiguratzeko. Behin prest dagoela, bozketak sortzen has zaitezke.",
       "title": "Deskargatu inportazio-txantiloia"
     },
     "edit_member": {
-      "description": "Editatu kidearen datuak behean.",
       "error": "Errorea kidea eguneratzean.",
       "missing_id": "Editatu beharreko kidearen IDa falta da.",
-      "success": "Kidea ongi eguneratu da!",
-      "title": "Editatu kidea"
+      "success": "Kidea ongi eguneratu da!"
     },
     "form": {
       "cancel": "Utzi",
+      "national_id_hidden": "Nortasun-zenbakia ezkutatuta dago. Idatzi berri bat ordezkatzeko.",
+      "national_id_will_be_removed": "Gordetako nortasun-zenbakia kendu egingo da gordetzean.",
       "password_set": "Pasahitz bat gordeta dago. Idatzi berri bat ordezkatzeko.",
       "password_will_be_removed": "Gordetako pasahitza kendu egingo da gordetzean.",
       "phone_warning": "Telefono-zenbakia ezkutatuta. Hemen egindako aldaketa gainidatziko du.",
       "phone_will_be_removed": "Gordetako telefono-zenbakia kendu egingo da gordetzean.",
       "save": "Gorde aldaketak"
-    },
-    "groups": {
-      "title": "Taldeak"
     },
     "import": {
       "password_rows_skipped_one": "{{count}} errenkada ez da inportatu, bere pasahitzak ez dituelako betetzen baldintzak (gutxienez 6 karaktere, letra bat eta zenbaki bat barne): {{lines}}. lerroa.",
@@ -766,12 +770,21 @@
       }
     },
     "members": {
-      "title": "Kideak"
+      "title": "Kide guztiak"
     },
-    "subtitle": "Kudeatu zure erakundeko kideak eta sortu taldeak",
-    "title": "Kide-oinarria"
+    "title": "Kideak"
   },
   "members": {
+    "detail": {
+      "close": "Itxi",
+      "delete": "Ezabatu",
+      "discard": "Baztertu aldaketak"
+    },
+    "empty": {
+      "clear_search": "Garbitu bilaketa",
+      "no_match_search": "Ez dago kiderik «{{search}}» izenean, abizenean, e-mailean edo zenbakian duena.",
+      "no_match_title": "Ez dago bat datorren kiderik"
+    },
     "fields": {
       "birth_date": "Jaioteguna",
       "email": "Posta elektronikoa",
@@ -785,11 +798,9 @@
     },
     "list": {
       "empty_description": "Gehitu zure lehen kidea hasiera emateko.",
-      "error": "Ezin izan dira kideak kargatu",
-      "no_search_results_description": "Saiatu bilaketa-terminoak aldatzen."
+      "error": "Ezin izan dira kideak kargatu"
     },
     "table": {
-      "actions": "Ekintzak",
       "add_to_census": "Gehitu erroldara",
       "add_to_census_button_one": "Gehitu {{count}} kide",
       "add_to_census_button_other": "Gehitu {{count}} kide",
@@ -810,29 +821,37 @@
       "add_to_group_success": "Kideak behar bezala gehitu dira taldera",
       "bulk_delete": "Ezabatu",
       "cancel": "Utzi",
+      "clear_search": "Garbitu bilaketa",
+      "clear_selection": "Kendu hautapena",
       "clear_sort": "Kendu ordenazioa",
+      "close_card": "Itxi {{name}}ren txartela",
+      "count_one": "{{count, number}} kide",
+      "count_other": "{{count, number}} kide",
+      "count_of_one": "{{count, number}} kide, guztira {{total, number}}",
+      "count_of_other": "{{count, number}} kide, guztira {{total, number}}",
       "create_group": "Sortu taldea",
       "create_group_error": "Errorea taldea sortzean",
       "create_group_form_description": "Sortu talde berri bat hautatutako kideetatik. Honek antolatuko ditu etorkizuneko boto-emate-prozesuetarako.",
       "create_group_form_title": "Sortu talde berria",
       "create_group_success": "Taldea behar bezala sortu da",
-      "delete": "Ezabatu",
-      "delete_all": "Ezabatu (Guztiak)",
-      "edit": "Editatu",
+      "delete_all": "Ezabatu kide guztiak",
       "group_description": "Deskribapena (aukerakoa)",
       "group_description_placeholder": "Sartu taldearen deskribapen labur bat",
       "group_members": "Hautatutako kideak",
       "group_members_count_one": "Kide bat hautatuta",
       "group_members_count_other": "{{count}} kide hautatuta",
       "group_name": "Taldearen izena",
-      "manage_columns": "Kudeatu zutabeak",
-      "manage_columns_description": "Pertsonalizatu kideen taulan zer zutabe agertzen diren.",
+      "more_actions": "Ekintza gehiago",
       "no_active_processes": "Ez da prozesu aktiborik aurkitu",
-      "no_filter_results": "Ez dago atributu hauekin bat datorren kiderik",
+      "no_contact": "Ez dago e-mailik ez telefono mugikorrik",
+      "no_email": "Ez dago e-mailik",
       "no_results": "Ez da kiderik aurkitu",
+      "number_column": "Zk.",
+      "open_card": "Ireki {{name}}ren txartela",
       "remaining_members_one": "+{{count}} gehiago",
       "remaining_members_other": "+{{count}} gehiago",
-      "search": "Bilatu kideak...",
+      "search": "Izena, abizenak, e-maila edo zenbakia",
+      "search_label": "Bilatu kideak",
       "select_all": "Hautatu denak",
       "select_group": "Hautatu taldea",
       "select_hint": "Hautatu kideak ekintza masiboak egiteko",
@@ -840,6 +859,8 @@
       "select_process": "Hautatu prozesua",
       "selected_one": "Hautatuta: <strong>Kide bat</strong>",
       "selected_other": "Hautatuta: <strong>{{count}} kide</strong>",
+      "selected_short_one": "{{count}} hautatuta",
+      "selected_short_other": "{{count}} hautatuta",
       "showing_members_one": "{{from, number}}–{{to, number}} erakusten, guztira {{count, number}} kide",
       "showing_members_other": "{{from, number}}–{{to, number}} erakusten, guztira {{count, number}} kide",
       "showing_results_one": "{{from, number}}–{{to, number}} erakusten, guztira {{count, number}} emaitza",
@@ -847,8 +868,7 @@
       "sort_by": "Ordenatu honen arabera: {{column}}",
       "sorted_by_asc": "Honen arabera ordenatuta: {{column}}, gorantz",
       "sorted_by_desc": "Honen arabera ordenatuta: {{column}}, beherantz",
-      "this_member": "kide hau",
-      "toggle_column": "Txandakatu {{column}} zutabea"
+      "this_member": "kide hau"
     }
   },
   "membership_size": {
