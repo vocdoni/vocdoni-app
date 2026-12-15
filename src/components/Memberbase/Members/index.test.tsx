@@ -447,6 +447,18 @@ describe('MembersTable deleting', () => {
   })
 })
 
+describe('MembersTable names without a first name', () => {
+  it('shows a no first name placeholder once, and keeps the alias as the accessible name', () => {
+    setDesktop(true)
+    renderMembers('/admin/memberbase/members/1', {}, [
+      { id: '5', name: '', surname: 'Lovelace', email: '', phone: '', memberNumber: '' },
+    ])
+
+    expect(screen.getByRole('button', { name: 'Lovelace' })).toHaveTextContent('No first name')
+    expect(screen.getAllByText('Lovelace')).toHaveLength(1)
+  })
+})
+
 describe('MembersTable delete list names', () => {
   it('lists a member with only an email by that email', async () => {
     setDesktop(true)

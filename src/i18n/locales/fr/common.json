@@ -878,6 +878,7 @@
       "no_active_processes": "Aucun processus actif trouvé",
       "no_contact": "Ni e-mail ni mobile",
       "no_email": "Aucun e-mail",
+      "no_name": "Pas de prénom",
       "no_results": "Aucun membre trouvé",
       "number_column": "N°",
       "open_card": "Ouvrir la fiche : {{name}}",
