@@ -78,6 +78,13 @@ describe('usePaginatedMembers sorting', () => {
     )
   })
 
+  it('asks for 25 members a page unless the URL sets a limit', async () => {
+    const { bearedFetch } = renderMembersHook('/')
+
+    await waitFor(() => expect(bearedFetch).toHaveBeenCalled())
+    expect(bearedFetch).toHaveBeenCalledWith('organizations/0xorg/members?page=1&limit=25&search=')
+  })
+
   it('fetches again with the new sort when the URL sort changes', async () => {
     const bearedFetch = vi.fn().mockResolvedValue({ members: [], pagination: {} })
     setAuthMock({ bearedFetch })
@@ -97,7 +104,7 @@ describe('usePaginatedMembers sorting', () => {
 
     await waitFor(() => expect(bearedFetch).toHaveBeenCalledTimes(2))
     expect(bearedFetch).toHaveBeenLastCalledWith(
-      'organizations/0xorg/members?page=1&limit=10&search=&sortBy=surname&sortOrder=desc'
+      'organizations/0xorg/members?page=1&limit=25&search=&sortBy=surname&sortOrder=desc'
     )
   })
 
@@ -106,7 +113,7 @@ describe('usePaginatedMembers sorting', () => {
 
     await waitFor(() => expect(bearedFetch).toHaveBeenCalled())
     expect(bearedFetch).toHaveBeenCalledWith(
-      'organizations/0xorg/members?page=1&limit=10&search=a%3Fb%26sortBy%3Demail&sortBy=name&sortOrder=desc'
+      'organizations/0xorg/members?page=1&limit=25&search=a%3Fb%26sortBy%3Demail&sortBy=name&sortOrder=desc'
     )
   })
 
@@ -114,7 +121,7 @@ describe('usePaginatedMembers sorting', () => {
     const { bearedFetch } = renderMembersHook('/?sortBy=phone&sortOrder=desc')
 
     await waitFor(() => expect(bearedFetch).toHaveBeenCalled())
-    expect(bearedFetch).toHaveBeenCalledWith('organizations/0xorg/members?page=1&limit=10&search=')
+    expect(bearedFetch).toHaveBeenCalledWith('organizations/0xorg/members?page=1&limit=25&search=')
   })
 
   it('asks for a single row and ignores the sort for count-only queries', async () => {

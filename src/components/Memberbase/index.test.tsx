@@ -36,19 +36,19 @@ describe('MemberbaseTabs member count', () => {
     membersQuery.data = { members: [], pagination: { totalItems: 1234, lastPage: 124, currentPage: 1 } }
     renderTabs()
 
-    expect(await screen.findByRole('tab', { name: /Members/ })).toHaveTextContent('Members1,234')
+    expect(await screen.findByRole('tab', { name: /All members/ })).toHaveTextContent('All members1,234')
   })
 
   it('shows an empty memberbase as zero', async () => {
     membersQuery.data = { members: [], pagination: { totalItems: 0, lastPage: 1, currentPage: 1 } }
     renderTabs()
 
-    expect(await screen.findByRole('tab', { name: /Members/ })).toHaveTextContent('Members0')
+    expect(await screen.findByRole('tab', { name: /All members/ })).toHaveTextContent('All members0')
   })
 
   it('shows no count until the total is known', async () => {
     renderTabs()
 
-    expect(await screen.findByRole('tab', { name: /Members/ })).toHaveTextContent(/^Members$/)
+    expect(await screen.findByRole('tab', { name: /All members/ })).toHaveTextContent(/^All members$/)
   })
 })

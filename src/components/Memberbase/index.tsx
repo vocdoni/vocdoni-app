@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { generatePath } from 'react-router'
 import { LocalStorageKeys } from '~components/Auth/useAuthProvider'
 import { useAuth } from '~components/Auth/useAuth'
-import { PageSubtitle, PageTitle } from '~components/ui/PageTitle'
+import { PageTitle } from '~components/ui/PageTitle'
 import { RoutedTabs, type RoutedTab } from '~components/ui/RoutedTabs'
 import { Routes } from '~routes'
 import { useMembersCount } from '~src/queries/members'
@@ -32,11 +32,14 @@ export const MemberbaseTabs = () => {
   const { total: membersTotal } = useMembersCount()
   const menuItems: RoutedTab[] = [
     {
-      label: t('memberbase.members.title', { defaultValue: 'Members' }),
+      label: t('memberbase.members.title', { defaultValue: 'All members' }),
       route: generatePath(Routes.dashboard.memberbase.members, { page: '1' }),
       count: membersTotal,
     },
-    { label: t('memberbase.groups.title', { defaultValue: 'Groups' }), route: Routes.dashboard.memberbase.groups },
+    {
+      label: t('memberbase.censuses.title', { defaultValue: 'Censuses' }),
+      route: Routes.dashboard.memberbase.censuses,
+    },
   ]
   const submitSearch = () => {
     setDebouncedSearch(search)
@@ -63,14 +66,9 @@ export const MemberbaseTabs = () => {
     <>
       <PageTitle>
         {t('memberbase.title', {
-          defaultValue: 'Memberbase',
+          defaultValue: 'Members',
         })}
       </PageTitle>
-      <PageSubtitle>
-        {t('memberbase.subtitle', {
-          defaultValue: "Manage your organization's members and create groups",
-        })}
-      </PageSubtitle>
       <RoutedTabs
         tabs={menuItems}
         outletContext={{ setJobId, jobId, search, setSearch, debouncedSearch, submitSearch }}

@@ -59,6 +59,7 @@ import { QueryKeys } from '~src/queries/keys'
 import {
   DEFAULT_MEMBER_SORT,
   isMemberSortField,
+  MEMBERS_PAGE_SIZE,
   Member,
   MemberSort,
   MemberSortField,
@@ -513,7 +514,7 @@ const CreateGroupButton = ({ children, members, total, ...rest }: CreateGroupBut
           isClosable: true,
         })
         onClose()
-        navigate(Routes.dashboard.memberbase.groups)
+        navigate(Routes.dashboard.memberbase.censuses)
       },
       onError: (error: Error) => {
         toast({
@@ -985,7 +986,7 @@ const MembersRangeSummary = () => {
   const { t } = useTranslation()
   const { debouncedSearch } = useOutletContext<MemberbaseTabsContext>()
   const { page, pagination } = useRoutedPagination()
-  const { limit } = useUrlPagination()
+  const { limit } = useUrlPagination(MEMBERS_PAGE_SIZE)
   const { data, isPlaceholderData } = useTable()
   const count = pagination?.totalItems
 
@@ -1117,7 +1118,7 @@ const MembersTable = () => {
               onAddToCensus={openAddToCensus}
             />
             <Box pt='4'>
-              <RoutedPaginatedTableFooter summary={<MembersRangeSummary />} />
+              <RoutedPaginatedTableFooter rowsPerPage={false} summary={<MembersRangeSummary />} />
             </Box>
           </Box>
         ) : (
@@ -1163,7 +1164,7 @@ const MembersTable = () => {
                 onAddToCensus={openAddToCensus}
               />
               <Table.Caption p='4'>
-                <RoutedPaginatedTableFooter summary={<MembersRangeSummary />} />
+                <RoutedPaginatedTableFooter rowsPerPage={false} summary={<MembersRangeSummary />} />
               </Table.Caption>
             </Table.Root>
           </Table.ScrollArea>
