@@ -1,4 +1,4 @@
-import { Box, Button, Flex, Icon, Text } from '@chakra-ui/react'
+import { Button, Flex, Icon, Text } from '@chakra-ui/react'
 import { censusGrowthPaymentErrorMessage, paymentErrorToastOptions } from '~components/Pricing/payment-errors'
 import { useBuyRoomAction } from '~components/Pricing/useBuyRoomAction'
 import { useState } from 'react'
@@ -73,10 +73,10 @@ export const AddMembersToGroupDrawer = ({ isOpen, onClose }: AddMembersToGroupDr
         getOptionLabel={(option) => (
           <Flex align='center' gap='2'>
             {option.title}
-            <Box fontSize='sm' color='fg.muted'>
+            <Text textStyle='body-sm' color='fg.muted'>
               <Icon as={UsersIcon} />
               {option.membersCount}
-            </Box>
+            </Text>
           </Flex>
         )}
         getOptionValue={(option) => option.id}
