@@ -116,7 +116,7 @@ const columns = [
   { id: 'weight', label: 'Voting power (Weight)', visible: true },
 ]
 
-type TableState = { isFetching?: boolean; isPlaceholderData?: boolean }
+type TableState = { loading?: boolean; isFetching?: boolean; isPlaceholderData?: boolean }
 
 const hideColumn = (id: string) => columns.map((column) => (column.id === id ? { ...column, visible: false } : column))
 
@@ -460,9 +460,15 @@ describe('MembersTable toolbar and rows', () => {
     resetReactProvidersMock()
   })
 
-  it('shows no count until the totals are known', () => {
-    setReactProvidersMock({ useRoutedPagination: () => ({ page: 1, pagination: undefined }) })
-    renderMembers()
+  it('shows no count until the list has loaded', () => {
+    // The page's fallback pagination while the first page loads
+    setReactProvidersMock({
+      useRoutedPagination: () => ({
+        page: 1,
+        pagination: { totalItems: 0, currentPage: 0, lastPage: 0, previousPage: null, nextPage: null },
+      }),
+    })
+    renderMembers('/admin/memberbase/members/1', { loading: true, isFetching: true }, [])
 
     expect(screen.queryByText(/^\d[\d,]* members?$/)).not.toBeInTheDocument()
     expect(screen.getByText('Sorted by First Name, ascending')).toBeInTheDocument()

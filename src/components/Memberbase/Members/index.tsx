@@ -35,7 +35,8 @@ const MembersTable = () => {
   const [isDeleteModalOpen, setDeleteModalOpen] = useState(false)
   const { open: isAddToGroupOpen, onOpen: onOpenAddToGroup, onClose: onAddToGroupClose } = useDisclosure()
   const { open: isAddToCensusOpen, onOpen: onOpenAddToCensus, onClose: onAddToCensusClose } = useDisclosure()
-  const { allVisibleSelected, someSelected, selectedRows, toggleAll, isPlaceholderData, data } = useTable()
+  const { allVisibleSelected, someSelected, selectedRows, toggleAll, isPlaceholderData, data, isLoading, error } =
+    useTable()
   const openMember = useOpenMember(data)
   const { debouncedSearch } = useOutletContext<MemberbaseTabsContext>()
   const { total } = useMembersCount()
@@ -55,8 +56,8 @@ const MembersTable = () => {
     email: t('members.fields.email', { defaultValue: 'Email' }),
   }
   const count = pagination?.totalItems ?? 0
-  // Nothing is said until the totals are known: "0 members" or "of undefined" would be wrong while loading.
-  const isCountKnown = pagination?.totalItems !== undefined && (!debouncedSearch || total !== undefined)
+  // Nothing is said until the list has loaded: its fallback pagination reads "0 members" while loading.
+  const isCountKnown = !isLoading && !error && (!debouncedSearch || total !== undefined)
   const countText = debouncedSearch
     ? t('members.table.count_of', {
         defaultValue: '{{count, number}} member of {{total, number}}',
