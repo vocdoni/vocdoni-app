@@ -304,7 +304,11 @@ const sizes = defineTokens.sizes({
       DEFAULT: { value: '112px' },
       tablet: { value: '104px' },
     },
+    // The height of a list's empty or loading message, so a list with nothing yet does not collapse.
+    placeholder: { value: '150px' },
   },
+  // The width of a list's search field.
+  search: { value: '300px' },
   // Minimum height of a row of controls, so a row with a button and one without line up.
   toolbar: { value: '42px' },
   // Square controls drawn by recipes: the support chat launcher (button `floating`) and link `icon-button`.

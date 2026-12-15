@@ -62,8 +62,14 @@ export const Table = defineSlotRecipe({
           _hover: {
             bg: 'state.hover.bg',
           },
+          // The checked rows are tinted; the open row (`data-current`) is marked by its accent rule.
           _selected: {
             bg: 'accent.subtle',
+            boxShadow: '[none]',
+          },
+          _current: {
+            bg: 'accent.subtle',
+            boxShadow: '[inset {borderWidths.thick} 0 0 {colors.accent.line}]',
           },
         },
       },

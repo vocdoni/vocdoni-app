@@ -1,15 +1,17 @@
-import { Button, Flex, Icon, IconButton, Input, InputGroup } from '@chakra-ui/react'
+import { Flex, Icon, Input, InputGroup } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
-import { DeleteIcon, SearchIcon } from '~theme/icons'
+import { SearchIcon } from '~theme/icons'
 import { useOutletContext } from 'react-router'
+import { CloseButton } from '~components/ui/CloseButton'
+import { ResponsiveMenu } from '~components/ui/ResponsiveMenu'
 import { useMembersCount } from '~src/queries/members'
 import { MemberbaseTabsContext } from '..'
 
 type MemberFiltersProps = {
-  onDelete: () => void
+  onDeleteAll: () => void
 }
 
-export const MemberFilters = ({ onDelete }: MemberFiltersProps) => {
+export const MemberFilters = ({ onDeleteAll }: MemberFiltersProps) => {
   const { t } = useTranslation()
   const { search, setSearch, submitSearch } = useOutletContext<MemberbaseTabsContext>()
   const { total } = useMembersCount()
@@ -24,30 +26,41 @@ export const MemberFilters = ({ onDelete }: MemberFiltersProps) => {
   }
 
   return (
-    <Flex gap='2' flexDir={{ base: 'column', md: 'row' }}>
+    <Flex gap='2' align='center'>
       <InputGroup
-        maxW='[300px]'
+        maxW='search'
         as='form'
         onSubmit={handleSubmit}
+        startElement={<Icon as={SearchIcon} />}
         endElement={
-          <IconButton size='xs' variant='plain' aria-label='search' type='submit'>
-            <Icon as={SearchIcon} />
-          </IconButton>
+          search ? (
+            <CloseButton
+              size='xs'
+              aria-label={t('members.table.clear_search', { defaultValue: 'Clear search' })}
+              onClick={() => setSearch('')}
+            />
+          ) : undefined
         }
       >
         <Input
-          placeholder={t('members.table.search', { defaultValue: 'Search members...' })}
+          aria-label={t('members.table.search_label', { defaultValue: 'Search members' })}
+          placeholder={t('members.table.search', { defaultValue: 'Name, surname, email or number' })}
           value={search}
           onChange={handleSearchChange}
         />
       </InputGroup>
       {total >= 1 && (
-        <Button variant='danger' onClick={onDelete}>
-          <Icon as={DeleteIcon} />
-          {t('members.table.delete_all', {
-            defaultValue: 'Delete (All)',
-          })}
-        </Button>
+        <ResponsiveMenu
+          label={t('members.table.more_actions', { defaultValue: 'More actions' })}
+          items={[
+            {
+              value: 'delete-all',
+              label: t('members.table.delete_all', { defaultValue: 'Delete all members' }),
+              danger: true,
+              onSelect: onDeleteAll,
+            },
+          ]}
+        />
       )}
     </Flex>
   )

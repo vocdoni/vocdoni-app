@@ -61,6 +61,12 @@ export const Card = defineSlotRecipe({
     footer: { px: { base: '4', md: 'card' }, pb: '4' },
   },
   variants: {
+    // A card whose rows can be selected: its header tints while one of them is selected (`Card.Header data-selected`).
+    selectable: {
+      true: {
+        header: { '&[data-selected]': { bg: 'accent.subtle' } },
+      },
+    },
     // Chakra's sizes only set the title style and `--card-padding`; every title is a control label.
     size: {
       sm: { title: title },

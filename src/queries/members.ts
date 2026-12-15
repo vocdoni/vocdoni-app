@@ -85,7 +85,7 @@ export type MemberSort = { sortBy: MemberSortField; sortOrder: SortOrder }
 // What the backend orders by when the URL carries no sort. The UI shows it as the active sort too.
 export const DEFAULT_MEMBER_SORT: MemberSort = { sortBy: 'name', sortOrder: 'asc' }
 
-export const isMemberSortField = (value: unknown): value is MemberSortField =>
+const isMemberSortField = (value: unknown): value is MemberSortField =>
   MEMBER_SORT_FIELDS.includes(value as MemberSortField)
 
 // Header click cycle, starting from the active sort: a different column starts at asc, the same

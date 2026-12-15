@@ -1,4 +1,4 @@
-import { type DialogRootProps } from '@chakra-ui/react'
+import { List, type DialogRootProps } from '@chakra-ui/react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useOrganization } from '@vocdoni/react-components'
 import { useTranslation } from 'react-i18next'
@@ -7,7 +7,11 @@ import { useToast } from '~components/Toast'
 import { QueryKeys } from '~src/queries/keys'
 import { useDeleteMembers, useMembersCount } from '~src/queries/members'
 import { useTable } from '../TableProvider'
+import { memberAlias } from './memberAlias'
 import { useGoToFirstPage } from './membersNavigation'
+
+// The names listed in the dialog; the rest are counted.
+const LISTED_NAMES = 6
 
 export enum DeleteModes {
   SELECTED = 'selected',
@@ -70,29 +74,55 @@ export const DeleteMemberModal = ({ isOpen, onClose, mode, ...props }: DeleteMem
     }
   }
 
+  const singleName = !isDeleteAllMode && selectedRows.length === 1 ? memberAlias(selectedRows[0]) : ''
+  const fallbackName = t('members.table.this_member', { defaultValue: 'this member' })
+
   return (
     <ConfirmDialog
-      layout='inline'
-      title={t('memberbase.delete_member.title', { defaultValue: 'Delete Members' })}
+      title={t('memberbase.delete_member.title', {
+        defaultValue: 'Delete {{name}}?',
+        defaultValue_other: 'Delete {{count}} members?',
+        count: selectedCount,
+        name: singleName || fallbackName,
+      })}
       description={
         isFetchingAll
           ? t('memberbase.delete_member.loading', {
               defaultValue: 'Loading members to delete...',
             })
           : t('memberbase.delete_member.subtitle', {
-              defaultValue: 'Are you sure you want to delete {{count}} member? This action cannot be undone.',
-              defaultValue_other: 'Are you sure you want to delete {{count}} members? This action cannot be undone.',
-              count: selectedCount,
+              defaultValue:
+                'They will be removed from the members list and from every census they are in. This cannot be undone.',
             })
       }
       open={isOpen}
       onOpenChange={({ open }) => (!open ? onClose() : undefined)}
-      cancelText={t('memberbase.delete_member.cancel', { defaultValue: 'Cancel' })}
-      confirmText={t('memberbase.delete_member.delete', { defaultValue: 'Delete' })}
+      cancelText={t('memberbase.delete_member.cancel', { defaultValue: 'No, go back' })}
+      confirmText={t('memberbase.delete_member.delete', {
+        defaultValue: 'Delete member',
+        defaultValue_other: 'Delete {{count}} members',
+        count: selectedCount,
+      })}
       loading={deleteMutation.isPending || isFetchingAll}
       onConfirm={handleDelete}
       confirmProps={{ disabled: isFetchingAll || selectedCount === 0 }}
       {...props}
-    />
+    >
+      {!isDeleteAllMode && selectedRows.length > 0 && (
+        <List.Root variant='marker'>
+          {selectedRows.slice(0, LISTED_NAMES).map((row) => (
+            <List.Item key={row.id}>{memberAlias(row) || fallbackName}</List.Item>
+          ))}
+          {selectedRows.length > LISTED_NAMES && (
+            <List.Item>
+              {t('memberbase.delete_member.and_more', {
+                defaultValue: 'and {{count}} more',
+                count: selectedRows.length - LISTED_NAMES,
+              })}
+            </List.Item>
+          )}
+        </List.Root>
+      )}
+    </ConfirmDialog>
   )
 }

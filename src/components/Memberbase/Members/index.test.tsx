@@ -1,12 +1,14 @@
 import type { ReactNode } from 'react'
 import { MemoryRouter } from 'react-router'
 import userEvent from '@testing-library/user-event'
-import { fireEvent, render, screen, TestMemoryRouter, waitFor, within } from '~src/test-utils'
-import { setReactProvidersMock } from '~src/test-utils-react-providers-mock'
+import { cleanup, fireEvent, render, screen, TestMemoryRouter, waitFor, within } from '~src/test-utils'
+import { resetReactProvidersMock, setReactProvidersMock } from '~src/test-utils-react-providers-mock'
 import { TableProvider } from '../TableProvider'
 import MembersTable from './index'
 
 const outletContext = vi.hoisted(() => ({ debouncedSearch: '' }))
+const membersCount = vi.hoisted(() => ({ total: 0 }))
+const setSearchMock = vi.hoisted(() => vi.fn())
 
 // MembersTable mounts filters, drawers and the delete modal that hit member/group
 // queries on render; stub them so the test stays focused on the breakpoint swap.
@@ -18,7 +20,7 @@ vi.mock('~src/queries/members', async (importOriginal) => {
   const actual = await importOriginal<typeof import('~src/queries/members')>()
   return {
     ...actual,
-    useMembersCount: () => ({ total: 0, isFetching: false }),
+    useMembersCount: () => ({ total: membersCount.total, isFetching: false }),
     useDeleteMembers: () => ({ mutate: vi.fn(), mutateAsync: vi.fn(), isPending: false }),
   }
 })
@@ -82,7 +84,7 @@ vi.mock('react-router', async (importOriginal) => {
     useNavigate: () => navigateMock,
     useOutletContext: () => ({
       search: '',
-      setSearch: vi.fn(),
+      setSearch: setSearchMock,
       submitSearch: vi.fn(),
       debouncedSearch: outletContext.debouncedSearch,
       jobId: null,
@@ -238,27 +240,6 @@ describe('MembersTable range summary', () => {
   })
 })
 
-describe('MembersTable manage columns', () => {
-  it('does not offer the password column, which the API never returns', async () => {
-    const user = userEvent.setup()
-    render(
-      <TestMemoryRouter initialEntries={['/admin/memberbase/members/1']}>
-        <TableProvider
-          data={members}
-          initialColumns={[...columns, { id: 'password', label: 'Password', visible: false }]}
-        >
-          <MembersTable />
-        </TableProvider>
-      </TestMemoryRouter>
-    )
-
-    await user.click(screen.getByRole('button', { name: 'Manage Columns' }))
-
-    expect(await screen.findByRole('checkbox', { name: /Toggle column Email/ })).toBeInTheDocument()
-    expect(screen.queryByText('Password')).not.toBeInTheDocument()
-  })
-})
-
 describe('MembersTable column sorting', () => {
   beforeEach(() => {
     navigateMock.mockClear()
@@ -267,15 +248,11 @@ describe('MembersTable column sorting', () => {
 
   const sortButton = (label: string) => screen.queryByRole('button', { name: label })
 
-  it('only makes first name, last name, email and member number sortable', () => {
+  it('makes the number, first name, last name and email columns sortable', () => {
     renderMembers()
 
-    for (const label of ['First Name', 'Last Name', 'Email', 'Member Number']) {
+    for (const label of ['No.', 'First Name', 'Last Name', 'Email']) {
       expect(sortButton(label)).toBeInTheDocument()
-    }
-    for (const label of ['Phone', 'Voting power (Weight)']) {
-      expect(screen.getByRole('columnheader', { name: label })).toBeInTheDocument()
-      expect(sortButton(label)).not.toBeInTheDocument()
     }
   })
 
@@ -283,7 +260,7 @@ describe('MembersTable column sorting', () => {
     renderMembers()
 
     expect(screen.getByRole('columnheader', { name: 'First Name' })).toHaveAttribute('aria-sort', 'ascending')
-    for (const label of ['Last Name', 'Email', 'Member Number']) {
+    for (const label of ['Last Name', 'Email', 'No.']) {
       expect(screen.getByRole('columnheader', { name: label })).not.toHaveAttribute('aria-sort')
     }
   })
@@ -338,33 +315,33 @@ describe('MembersTable column sorting', () => {
   it('switches to another column ascending (single-column sort)', () => {
     renderMembers('/admin/memberbase/members/1?sortBy=name&sortOrder=desc')
 
-    fireEvent.click(sortButton('Member Number'))
+    fireEvent.click(sortButton('No.'))
 
     expect(navigateMock).toHaveBeenCalledWith('/admin/memberbase/members/1?sortBy=memberNumber&sortOrder=asc')
   })
 })
 
-describe('MembersTable sort indicator', () => {
+describe('MembersTable sort line', () => {
   beforeEach(() => {
     navigateMock.mockClear()
   })
 
-  it('stays hidden while the sorted column header is on screen', () => {
-    setDesktop(true)
-    renderMembers('/admin/memberbase/members/1?sortBy=email&sortOrder=desc')
-
-    expect(screen.queryByText(/^Sorted by/)).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Clear sort' })).not.toBeInTheDocument()
-  })
-
-  it('stays hidden for the default sort, which the URL does not carry', () => {
+  it('names the default sort, which the URL does not carry, without a Clear sort button', () => {
     setDesktop(false)
     renderMembers('/admin/memberbase/members/1')
 
-    expect(screen.queryByText(/^Sorted by/)).not.toBeInTheDocument()
+    expect(screen.getByText('Sorted by First Name, ascending')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Clear sort' })).not.toBeInTheDocument()
   })
 
-  it('shows the sort on mobile, where no sort headers exist, and clears it', async () => {
+  it('names the sort in the descending wording on desktop too', () => {
+    setDesktop(true)
+    renderMembers('/admin/memberbase/members/1?sortBy=email&sortOrder=desc')
+
+    expect(screen.getByText('Sorted by Email, descending')).toBeInTheDocument()
+  })
+
+  it('offers Clear sort on mobile, where no sort headers exist, and clears it', async () => {
     setDesktop(false)
     const user = userEvent.setup()
     renderMembers('/admin/memberbase/members/2?limit=20&sortBy=name&sortOrder=asc')
@@ -373,17 +350,6 @@ describe('MembersTable sort indicator', () => {
     await user.click(screen.getByRole('button', { name: 'Clear sort' }))
 
     expect(navigateMock).toHaveBeenCalledWith('/admin/memberbase/members/1?limit=20')
-  })
-
-  it('shows the sort when its column is hidden on desktop, with the descending wording', async () => {
-    setDesktop(true)
-    const user = userEvent.setup()
-    renderMembers('/admin/memberbase/members/1?sortBy=email&sortOrder=desc', {}, members, hideColumn('email'))
-
-    expect(screen.getByText('Sorted by Email, descending')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Clear sort' }))
-
-    expect(navigateMock).toHaveBeenCalledWith('/admin/memberbase/members/1')
   })
 })
 
@@ -419,13 +385,116 @@ describe('MembersTable deleting', () => {
     const user = userEvent.setup()
     renderMembers('/admin/memberbase/members/3?limit=20&sortBy=email&sortOrder=desc')
 
-    await user.click(screen.getAllByRole('button', { name: 'Actions' })[0])
-    await user.click(await screen.findByRole('menuitem', { name: 'Delete' }))
-    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Delete' }))
+    await user.click(screen.getByRole('checkbox', { name: 'Select Ada Lovelace' }))
+    await user.click(screen.getByRole('button', { name: 'Delete' }))
+    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Delete member' }))
 
     await waitFor(() =>
       expect(navigateMock).toHaveBeenCalledWith('/admin/memberbase/members/1?limit=20&sortBy=email&sortOrder=desc')
     )
+  })
+})
+
+describe('MembersTable toolbar and rows', () => {
+  beforeEach(() => {
+    membersCount.total = 0
+    setSearchMock.mockClear()
+    setDesktop(true)
+  })
+
+  afterEach(() => {
+    outletContext.debouncedSearch = ''
+    membersCount.total = 0
+    resetReactProvidersMock()
+  })
+
+  it('shows no count until the totals are known', () => {
+    setReactProvidersMock({ useRoutedPagination: () => ({ page: 1, pagination: undefined }) })
+    renderMembers()
+
+    expect(screen.queryByText(/^\d[\d,]* members?$/)).not.toBeInTheDocument()
+    expect(screen.getByText('Sorted by First Name, ascending')).toBeInTheDocument()
+
+    setReactProvidersMock({ useRoutedPagination: () => ({ page: 1, pagination: { totalItems: 2 } }) })
+    outletContext.debouncedSearch = 'a'
+    membersCount.total = undefined as unknown as number
+    cleanup()
+    renderMembers()
+
+    expect(screen.queryByText(/^\d[\d,]* members? of /)).not.toBeInTheDocument()
+  })
+
+  it('shows a clear search empty state and clears the search from it', async () => {
+    outletContext.debouncedSearch = 'zzz'
+    const user = userEvent.setup()
+    renderMembers('/admin/memberbase/members/1', {}, [])
+
+    expect(screen.getByText('No members match')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Clear the search' }))
+
+    expect(setSearchMock).toHaveBeenCalledWith('')
+  })
+
+  it('swaps the search for the selection bar while rows are ticked, and clears the selection', async () => {
+    const user = userEvent.setup()
+    renderMembers()
+
+    expect(screen.getByRole('textbox', { name: 'Search members' })).toBeInTheDocument()
+    await user.click(screen.getByRole('checkbox', { name: 'Select Ada Lovelace' }))
+
+    expect(screen.getByText('1 selected')).toBeInTheDocument()
+    expect(screen.queryByRole('textbox', { name: 'Search members' })).not.toBeInTheDocument()
+    expect(screen.getByRole('cell', { name: 'Ada' }).closest('tr')).toHaveAttribute('aria-selected', 'true')
+
+    await user.click(screen.getByRole('button', { name: 'Clear selection' }))
+
+    expect(screen.queryByText('1 selected')).not.toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Search members' })).toBeInTheDocument()
+  })
+
+  it('says why a member has no email, without printing a phone number', () => {
+    renderMembers('/admin/memberbase/members/1', {}, [
+      { id: '3', name: 'Grace', surname: 'Hopper', email: '', phone: '600000002', memberNumber: '3' },
+      { id: '4', name: 'Edsger', surname: 'Dijkstra', email: '', phone: '', memberNumber: '4' },
+    ])
+
+    expect(screen.getByText('No email')).toBeInTheDocument()
+    expect(screen.getByText('No email or mobile')).toBeInTheDocument()
+    expect(screen.queryByText('600000002')).not.toBeInTheDocument()
+  })
+
+  it('offers delete all from the toolbar menu once there are members', async () => {
+    membersCount.total = 2
+    const user = userEvent.setup()
+    renderMembers()
+
+    await user.click(screen.getByRole('button', { name: 'More actions' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Delete all members' }))
+
+    expect(within(await screen.findByRole('dialog')).getByText('Delete 2 members?')).toBeInTheDocument()
+  })
+
+  it('lists up to six names in the delete dialog and counts the rest', async () => {
+    const many = Array.from({ length: 7 }, (_, index) => ({
+      id: `${index + 10}`,
+      name: `Name${index}`,
+      surname: 'Member',
+      email: `member${index}@example.test`,
+      phone: '',
+      memberNumber: `${index}`,
+    }))
+    const user = userEvent.setup()
+    renderMembers('/admin/memberbase/members/1', {}, many)
+
+    await user.click(screen.getByRole('checkbox', { name: 'Select all' }))
+    await user.click(screen.getByRole('button', { name: 'Delete' }))
+
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByText('Delete 7 members?')).toBeInTheDocument()
+    expect(within(dialog).getByText('Name0 Member')).toBeInTheDocument()
+    expect(within(dialog).getByText('Name5 Member')).toBeInTheDocument()
+    expect(within(dialog).queryByText('Name6 Member')).not.toBeInTheDocument()
+    expect(within(dialog).getByText('and 1 more')).toBeInTheDocument()
   })
 })
 
@@ -436,11 +505,11 @@ describe('MembersTable placeholder rows', () => {
 
   const expectRowsLocked = (locked: boolean) => {
     const [selectAll, ...rowCheckboxes] = screen.getAllByRole('checkbox')
-    const actions = screen.getAllByRole('button', { name: 'Actions' })
+    const expandButtons = screen.getAllByRole('button', { name: /^Open / })
     expect(rowCheckboxes).toHaveLength(members.length)
-    expect(actions).toHaveLength(members.length)
+    expect(expandButtons).toHaveLength(members.length)
     // Row controls sit in a container that is inert while locked, so they can't be focused or clicked.
-    for (const control of [...rowCheckboxes, ...actions]) {
+    for (const control of [...rowCheckboxes, ...expandButtons]) {
       expect(control.closest('[inert]') !== null).toBe(locked)
     }
     // The select-all headers sit outside that container, so they are disabled instead.
