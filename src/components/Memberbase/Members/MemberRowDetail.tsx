@@ -1,0 +1,87 @@
+import { Box, Button, Flex, Grid, Table } from '@chakra-ui/react'
+import { type Ref, useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { type Member } from '~src/queries/members'
+import { DeleteMemberModal, DeleteModes } from './DeleteMembersDialog'
+import { MemberFields } from './MemberFields'
+import { useMemberForm } from './useMemberForm'
+
+type MemberDetailFormProps = {
+  member: Member
+  onClose: () => void
+  // The list's Discard-or-Close button, focused when the list refuses to switch rows over these changes
+  actionRef?: Ref<HTMLButtonElement>
+  onChangesChange?: (changed: boolean) => void
+}
+
+// The edit form of one member, opened under its table row or phone card.
+export const MemberDetailForm = ({ member, onClose, actionRef, onChangesChange }: MemberDetailFormProps) => {
+  const { t } = useTranslation()
+  const [isDeleteOpen, setDeleteOpen] = useState(false)
+  const form = useMemberForm({ member, onDone: onClose })
+  const { methods, formId, onSubmit, isSubmitting, hasChanges } = form
+  const formRef = useRef<HTMLDivElement>(null)
+
+  // The first input is the first column. Not methods.setFocus: the form's reset on open drops the field refs it needs.
+  useEffect(() => {
+    formRef.current?.querySelector<HTMLInputElement>('input')?.focus()
+  }, [])
+
+  // Escape closes the form only when there is nothing to lose
+  const onKeyDown = (event: React.KeyboardEvent) => {
+    if (event.key === 'Escape' && !hasChanges) onClose()
+  }
+
+  useEffect(() => {
+    onChangesChange?.(hasChanges)
+    return () => onChangesChange?.(false)
+  }, [hasChanges])
+
+  return (
+    <>
+      <Box as='form' ref={formRef} id={formId} onSubmit={methods.handleSubmit(onSubmit)} onKeyDown={onKeyDown}>
+        <Grid
+          templateColumns={{ base: '1fr', md: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)' }}
+          columnGap='3'
+          rowGap='3.5'
+          p='4'
+        >
+          <MemberFields form={form} />
+        </Grid>
+        <Flex align='center' gap='2' px='4' pb='4'>
+          <Button variant='danger' size='sm' onClick={() => setDeleteOpen(true)}>
+            {t('members.detail.delete', { defaultValue: 'Delete' })}
+          </Button>
+          <Box flex='1' />
+          <Button ref={actionRef} variant='outline' size='sm' onClick={onClose}>
+            {hasChanges
+              ? t('members.detail.discard', { defaultValue: 'Discard changes' })
+              : t('members.detail.close', { defaultValue: 'Close' })}
+          </Button>
+          <Button type='submit' size='sm' loading={isSubmitting} disabled={!hasChanges}>
+            {t('memberbase.form.save', { defaultValue: 'Save changes' })}
+          </Button>
+        </Flex>
+      </Box>
+      {isDeleteOpen && (
+        <DeleteMemberModal
+          isOpen
+          onClose={() => setDeleteOpen(false)}
+          mode={DeleteModes.SELECTED}
+          rows={[{ id: member.id, name: member.name, surname: member.surname }]}
+        />
+      )}
+    </>
+  )
+}
+
+type MemberRowDetailProps = MemberDetailFormProps
+
+// Sits right under the member's row, in normal flow so the rows around it stay in view.
+export const MemberRowDetail = ({ member, onClose, actionRef, onChangesChange }: MemberRowDetailProps) => (
+  <Table.Row data-current>
+    <Table.Cell colSpan={6} className='ph-no-capture'>
+      <MemberDetailForm member={member} onClose={onClose} actionRef={actionRef} onChangesChange={onChangesChange} />
+    </Table.Cell>
+  </Table.Row>
+)

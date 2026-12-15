@@ -1,5 +1,5 @@
 import { Flex, IconButton } from '@chakra-ui/react'
-import { useState } from 'react'
+import { type Ref, type RefObject, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { InlineLoader } from '~components/ui/Loader'
 import { ChevronDownIcon, ChevronRightIcon } from '~theme/icons'
@@ -22,27 +22,45 @@ export const placeholderRowsStyle = (isUpdatingRows: boolean, isPlaceholderData:
   transition: '[opacity 0.15s ease-out]' as const,
 })
 
-// One member is open at a time: opening another closes the first, and a second click closes it.
+export type OpenRow = {
+  actionRef: RefObject<HTMLButtonElement | null>
+  onChangesChange: (changed: boolean) => void
+}
+
+// One member is open at a time: opening another closes the first, and a second click closes it. While the open
+// row has unsaved changes, opening or closing a row keeps it open and focuses its Discard changes button.
 export const useOpenMember = () => {
   const [openId, setOpenId] = useState<string | null>(null)
-  const toggleOpen = (id: string) => setOpenId((current) => (current === id ? null : id))
+  const [hasChanges, setHasChanges] = useState(false)
+  const actionRef = useRef<HTMLButtonElement>(null)
+  const toggleOpen = (id: string) => {
+    if (hasChanges) {
+      actionRef.current?.focus()
+      return
+    }
+    setOpenId((current) => (current === id ? null : id))
+  }
+  // The row's own close (save, discard), which is allowed to drop the changes it has just dealt with
+  const closeOpen = () => setOpenId(null)
 
-  return { openId, toggleOpen }
+  return { openId, toggleOpen, closeOpen, openRow: { actionRef, onChangesChange: setHasChanges } }
 }
 
 type MemberExpandButtonProps = {
   member: Member
   open: boolean
   onToggle: () => void
+  ref?: Ref<HTMLButtonElement>
 }
 
 // Shared by the table row and the phone card, so both name the member the same way.
-export const MemberExpandButton = ({ member, open, onToggle }: MemberExpandButtonProps) => {
+export const MemberExpandButton = ({ member, open, onToggle, ref }: MemberExpandButtonProps) => {
   const { t } = useTranslation()
   const name = memberAlias(member) || t('members.table.this_member', { defaultValue: 'this member' })
 
   return (
     <IconButton
+      ref={ref}
       variant='ghost'
       size='xs'
       aria-expanded={open}

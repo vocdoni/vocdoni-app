@@ -9,9 +9,10 @@ type MemberCardProps = {
   member: Member
   actions?: ReactNode
   selectable?: boolean
+  children?: ReactNode
 }
 
-const MemberCard = ({ member, actions, selectable = true }: MemberCardProps) => {
+const MemberCard = ({ member, actions, selectable = true, children }: MemberCardProps) => {
   const { t } = useTranslation()
   const { isSelected, toggleOne } = useTable()
   const alias = memberAlias(member)
@@ -50,6 +51,7 @@ const MemberCard = ({ member, actions, selectable = true }: MemberCardProps) => 
           </Text>
         )}
       </Card.Body>
+      {children}
     </Card.Root>
   )
 }
