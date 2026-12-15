@@ -10,6 +10,7 @@ import { clearMemberDraft, takeMemberDraft } from './memberDraft'
 import { MemberDetailForm } from './MemberRowDetail'
 
 const editMutate = vi.hoisted(() => vi.fn())
+const editState = vi.hoisted(() => ({ isPending: false }))
 const buyRoomAction = vi.hoisted(() => vi.fn())
 
 // The toast action needs the router and the signed-in account, which this test does not set up
@@ -19,7 +20,7 @@ vi.mock('~components/Pricing/useBuyRoomAction', () => ({
 
 vi.mock('~src/queries/members', () => ({
   useAddMembers: () => ({ mutate: vi.fn(), isPending: false }),
-  useEditMember: () => ({ mutate: editMutate, isPending: false }),
+  useEditMember: () => ({ mutate: editMutate, isPending: editState.isPending }),
   useMembersCount: () => ({ total: 2, isFetching: false }),
   useDeleteMembers: () => ({ mutate: vi.fn(), mutateAsync: vi.fn(), isPending: false }),
 }))
@@ -55,6 +56,7 @@ const ORG = '0x00000000000000000000000000000000000000AA'
 describe('MemberDetailForm edit', () => {
   beforeEach(() => {
     editMutate.mockClear()
+    editState.isPending = false
     buyRoomAction.mockReset().mockReturnValue(undefined)
   })
 
@@ -289,6 +291,19 @@ describe('MemberDetailForm edit', () => {
     await user.keyboard('{Escape}')
 
     expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps the row open while a save is in flight, from Close and Escape alike', async () => {
+    const user = userEvent.setup()
+    const onClose = vi.fn()
+    editState.isPending = true
+    render(<MemberDetailForm member={member} onClose={onClose} />)
+
+    await screen.findByLabelText('Name')
+    expect(screen.getByRole('button', { name: 'Close' })).toBeDisabled()
+    await user.keyboard('{Escape}')
+
+    expect(onClose).not.toHaveBeenCalled()
   })
 
   it('closes on Escape only while nothing changed', async () => {
