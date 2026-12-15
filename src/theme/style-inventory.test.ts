@@ -174,7 +174,7 @@ describe('style inventory scanner', () => {
     const file = 'src/components/ui/EmptyState.tsx'
     expect(categoriesOf(`<Image _dark={{ filter: 'invert(100%)' }} />`, file)).toEqual([])
     expect(categoriesOf(`<Box _dark={{ bg: 'bg.muted' }} />`, file)).toEqual(['colorModeLogic'])
-    const members = 'src/components/Memberbase/Members/index.tsx'
+    const members = 'src/components/Memberbase/Members/AddToCensusDrawer.tsx'
     expect(categoriesOf(`<Select isLoading />`, members)).toEqual([])
     expect(categoriesOf(`<Button isLoading />`, members)).toEqual(['v2Prop'])
     expect(categoriesOf(`<Select isInvalid />`, members)).toEqual(['v2Prop'])

@@ -1,13 +1,12 @@
-import { Flex, Stack } from '@chakra-ui/react'
-import { InlineLoader } from '~components/ui/Loader'
+import { Stack } from '@chakra-ui/react'
 import { useTable } from '../TableProvider'
 import MemberCard from './MemberCard'
-import { MembersListProps, placeholderRowsStyle } from './MembersTableView'
-import { MemberActions } from './index'
+import { MemberExpandButton, MembersLoading, placeholderRowsStyle, useOpenMember } from './MembersShared'
 import { EmptyMembersMessage } from './MembersEmpty'
 
-export const MembersCardList = ({ openDeleteSelected, onAddToGroup, onAddToCensus }: MembersListProps) => {
+export const MembersCardList = () => {
   const { data = [], isFetching, isUpdatingRows, isPlaceholderData } = useTable()
+  const { openId, toggleOpen } = useOpenMember()
 
   if (!data.length) return isFetching ? <MembersLoading /> : <EmptyMembersMessage />
 
@@ -18,21 +17,10 @@ export const MembersCardList = ({ openDeleteSelected, onAddToGroup, onAddToCensu
           key={member.id}
           member={member}
           actions={
-            <MemberActions
-              member={member}
-              onDelete={() => openDeleteSelected(member)}
-              onAddToGroup={() => onAddToGroup(member)}
-              onAddToCensus={() => onAddToCensus(member)}
-            />
+            <MemberExpandButton member={member} open={openId === member.id} onToggle={() => toggleOpen(member.id)} />
           }
         />
       ))}
     </Stack>
   )
 }
-
-export const MembersLoading = () => (
-  <Flex justify='center' align='center' height='[150px]'>
-    <InlineLoader color='fg.muted' />
-  </Flex>
-)

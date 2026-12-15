@@ -1,29 +1,24 @@
-import { Button, Checkbox, Flex, Icon, Table } from '@chakra-ui/react'
+import { Button, Checkbox, Flex, Icon, Link, Table, Text } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
 import { ChevronDownIcon, ChevronUpIcon } from '~theme/icons'
 import { Member, MemberSort, MemberSortField, SortOrder } from '~src/queries/members'
-import { TableColumn, useTable } from '../TableProvider'
-import { maskIfNeeded } from './maskIfNeeded'
-import { memberAlias } from './memberAlias'
-import { MemberActions } from './index'
+import { useTable } from '../TableProvider'
 import { EmptyMembersMessage } from './MembersEmpty'
-import { MembersLoading } from './MembersCards'
-
-export type MembersListProps = {
-  openDeleteSelected: (member: Member) => void
-  onAddToGroup: (member: Member) => void
-  onAddToCensus: (member: Member) => void
-}
+import { memberAlias } from './memberAlias'
+import { MemberExpandButton, MembersLoading, placeholderRowsStyle, useOpenMember } from './MembersShared'
 
 type MemberTableItemProps = {
   member: Member
-  openDeleteSelected: () => void
-  onAddToGroup: () => void
-  onAddToCensus: () => void
+  open: boolean
+  onToggle: () => void
 }
 
-export const MembersList = ({ openDeleteSelected, onAddToGroup, onAddToCensus }: MembersListProps) => {
+// The checkbox, number, first and last name, email and the expand button.
+const COLUMN_COUNT = 6
+
+export const MembersList = () => {
   const { data = [], isFetching, isUpdatingRows, isPlaceholderData } = useTable()
+  const { openId, toggleOpen } = useOpenMember()
 
   return (
     <Table.Body {...placeholderRowsStyle(isUpdatingRows, isPlaceholderData)}>
@@ -33,48 +28,29 @@ export const MembersList = ({ openDeleteSelected, onAddToGroup, onAddToCensus }:
         <MemberTableItem
           key={member.id}
           member={member}
-          openDeleteSelected={() => openDeleteSelected(member)}
-          onAddToGroup={() => onAddToGroup(member)}
-          onAddToCensus={() => onAddToCensus(member)}
+          open={openId === member.id}
+          onToggle={() => toggleOpen(member.id)}
         />
       ))}
     </Table.Body>
   )
 }
 
-// Rows a fetch will replace stay in place but faded. Only placeholder rows (another page, sort or
-// search) are `inert`: a same-key refetch can land while a row's menu or edit drawer, rendered
-// inside this container, is open. Select-all sits outside and is disabled instead.
-export const placeholderRowsStyle = (isUpdatingRows: boolean, isPlaceholderData: boolean) => ({
-  'aria-busy': isUpdatingRows || undefined,
-  inert: isPlaceholderData || undefined,
-  opacity: isUpdatingRows ? ('dimmed' as const) : ('[1]' as const),
-  transition: '[opacity 0.15s ease-out]' as const,
-})
+const MembersLoadingRow = () => (
+  <Table.Row>
+    <Table.Cell colSpan={COLUMN_COUNT}>
+      <MembersLoading />
+    </Table.Cell>
+  </Table.Row>
+)
 
-const MembersLoadingRow = () => {
-  const { columns } = useTable()
-
-  return (
-    <Table.Row>
-      <Table.Cell colSpan={columns.filter((c) => c.visible).length + 2}>
-        <MembersLoading />
-      </Table.Cell>
-    </Table.Row>
-  )
-}
-
-const EmptyMembers = () => {
-  const { columns } = useTable()
-
-  return (
-    <Table.Row>
-      <Table.Cell colSpan={columns.filter((c) => c.visible).length + 2}>
-        <EmptyMembersMessage />
-      </Table.Cell>
-    </Table.Row>
-  )
-}
+const EmptyMembers = () => (
+  <Table.Row>
+    <Table.Cell colSpan={COLUMN_COUNT}>
+      <EmptyMembersMessage />
+    </Table.Cell>
+  </Table.Row>
+)
 
 // The caret for the active direction is drawn at full strength, the other one stays faint.
 const sortCaretStyle = (active: boolean) =>
@@ -83,14 +59,14 @@ const sortCaretStyle = (active: boolean) =>
 const ARIA_SORT: Record<SortOrder, 'ascending' | 'descending'> = { asc: 'ascending', desc: 'descending' }
 
 type SortableColumnHeaderProps = {
-  column: TableColumn
+  label: string
   field: MemberSortField
   // The active sort, the default one included when the URL has none.
   sort: MemberSort
   onToggleSort: (field: MemberSortField) => void
 }
 
-export const SortableColumnHeader = ({ column, field, sort, onToggleSort }: SortableColumnHeaderProps) => {
+export const SortableColumnHeader = ({ label, field, sort, onToggleSort }: SortableColumnHeaderProps) => {
   const { t } = useTranslation()
   const order = sort.sortBy === field ? sort.sortOrder : null
   return (
@@ -106,9 +82,9 @@ export const SortableColumnHeader = ({ column, field, sort, onToggleSort }: Sort
         color='[inherit]'
         gap='1'
         onClick={() => onToggleSort(field)}
-        title={t('members.table.sort_by', { defaultValue: 'Sort by {{column}}', column: column.label })}
+        title={t('members.table.sort_by', { defaultValue: 'Sort by {{column}}', column: label })}
       >
-        {column.label}
+        {label}
         <Flex direction='column' aria-hidden gap='0' lineHeight='[0]' ms='0.5'>
           <Icon as={ChevronUpIcon} boxSize='icon.sm' mb='[-5px]' {...sortCaretStyle(order === 'asc')} />
           <Icon as={ChevronDownIcon} boxSize='icon.sm' mt='[-5px]' {...sortCaretStyle(order === 'desc')} />
@@ -118,13 +94,13 @@ export const SortableColumnHeader = ({ column, field, sort, onToggleSort }: Sort
   )
 }
 
-const MemberTableItem = ({ member, openDeleteSelected, onAddToGroup, onAddToCensus }: MemberTableItemProps) => {
+const MemberTableItem = ({ member, open, onToggle }: MemberTableItemProps) => {
   const { t } = useTranslation()
-  const { isSelected, toggleOne, columns } = useTable()
+  const { isSelected, toggleOne } = useTable()
   const alias = memberAlias(member) || t('members.table.this_member', { defaultValue: 'this member' })
 
   return (
-    <Table.Row>
+    <Table.Row aria-selected={isSelected(member.id)} data-current={open || undefined}>
       {/* ph-no-capture: the checkbox's aria-label carries the member's name, which autocapture would keep. */}
       <Table.Cell className='ph-no-capture'>
         <Checkbox.Root
@@ -137,21 +113,36 @@ const MemberTableItem = ({ member, openDeleteSelected, onAddToGroup, onAddToCens
           <Checkbox.Control />
         </Checkbox.Root>
       </Table.Cell>
-      {columns
-        .filter((column) => column.visible)
-        .map((column) => (
-          // ph-no-capture: member data is never recorded in session replays
-          <Table.Cell key={column.id} className='ph-no-capture'>
-            {maskIfNeeded(column.id, member[column.id])}
-          </Table.Cell>
-        ))}
-      <Table.Cell>
-        <MemberActions
-          member={member}
-          onDelete={openDeleteSelected}
-          onAddToGroup={onAddToGroup}
-          onAddToCensus={onAddToCensus}
-        />
+      <Table.Cell className='ph-no-capture'>
+        <Text textStyle='figure' color='fg.muted'>
+          {member.memberNumber}
+        </Text>
+      </Table.Cell>
+      <Table.Cell className='ph-no-capture'>
+        <Link asChild variant='title'>
+          <button type='button' aria-expanded={open} onClick={onToggle}>
+            {member.name || alias}
+          </button>
+        </Link>
+      </Table.Cell>
+      <Table.Cell className='ph-no-capture'>
+        <Text textStyle='body-strong'>{member.surname}</Text>
+      </Table.Cell>
+      <Table.Cell className='ph-no-capture'>
+        {member.email ? (
+          <Text textStyle='body-sm' color='fg.muted' truncate>
+            {member.email}
+          </Text>
+        ) : (
+          <Text textStyle='body-sm' color='fg.subtle'>
+            {member.phone
+              ? t('members.table.no_email', { defaultValue: 'No email' })
+              : t('members.table.no_contact', { defaultValue: 'No email or mobile' })}
+          </Text>
+        )}
+      </Table.Cell>
+      <Table.Cell width='table.action' className='ph-no-capture'>
+        <MemberExpandButton member={member} open={open} onToggle={onToggle} />
       </Table.Cell>
     </Table.Row>
   )
