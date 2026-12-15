@@ -48,9 +48,11 @@ Env is runtime-injected (see `src/app-env-build.ts`), so a single Docker image w
    (`Memberbase/Members/MembersTableView.tsx`), member cards (`MemberCard.tsx` — the checkbox `aria-label`
    embeds the member name, so the whole card is excluded), the expanded member row form
    (`MemberRowDetail.tsx`), group member table cells
-   (`GroupsBoard.tsx`), and the CSV import error list (`Members/Import.tsx`), which quotes offending
-   rows. Member search and the add/edit member form are covered by `maskAllInputs`. Surrounding
-   chrome — tabs, headings, buttons, counts, group names — stays visible, so replays remain usable.
+   (`GroupsBoard.tsx`), and the import wizard: the sample values (`Import/MatchStep.tsx`), the review
+   table (`Import/ReviewStep.tsx`), the failed rows and receipt (`Import/DoneStep.tsx`), and the progress
+   banner's error list (`Import/ImportProgress.tsx`), which quotes offending rows. Member search and the
+   add/edit member form are covered by `maskAllInputs`. Surrounding chrome — tabs, headings, buttons,
+   counts, group names — stays visible, so replays remain usable.
    **When adding a component that renders member fields, add `className='ph-no-capture'` to it.**
 6. **OAuth callback is analytics-dark until it navigates away.** `/account/oauth/callback` (with or
    without a language prefix) carries a single-use authorization code in its URL fragment.
