@@ -4,12 +4,12 @@ import { Member } from '~src/queries/members'
 import { useTable } from '../TableProvider'
 import MemberCard from './MemberCard'
 import { MemberDetailForm } from './MemberRowDetail'
-import { MemberExpandButton, MembersLoading, OpenRow, placeholderRowsStyle, useOpenMember } from './MembersShared'
+import { MemberExpandButton, MembersLoading, OpenMember, OpenRow, placeholderRowsStyle } from './MembersShared'
 import { EmptyMembersMessage } from './MembersEmpty'
 
-export const MembersCardList = () => {
+export const MembersCardList = ({ openMember }: { openMember: OpenMember }) => {
   const { data = [], isFetching, isUpdatingRows, isPlaceholderData } = useTable()
-  const { openId, toggleOpen, closeOpen, openRow } = useOpenMember(data)
+  const { openId, toggleOpen, closeOpen, openRow } = openMember
 
   if (!data.length) return isFetching ? <MembersLoading /> : <EmptyMembersMessage />
 

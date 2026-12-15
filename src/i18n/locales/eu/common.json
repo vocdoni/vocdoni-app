@@ -778,7 +778,9 @@
     "detail": {
       "close": "Itxi",
       "delete": "Ezabatu",
-      "discard": "Baztertu aldaketak"
+      "discard": "Baztertu aldaketak",
+      "discard_description": "Kide honen aldaketak ez dira gorde.",
+      "discard_title": "Baztertu aldaketak?"
     },
     "empty": {
       "clear_search": "Garbitu bilaketa",

@@ -7,7 +7,7 @@ import { useTable } from '../TableProvider'
 import { EmptyMembersMessage } from './MembersEmpty'
 import { memberAlias } from './memberAlias'
 import { MemberRowDetail } from './MemberRowDetail'
-import { MemberExpandButton, MembersLoading, OpenRow, placeholderRowsStyle, useOpenMember } from './MembersShared'
+import { MemberExpandButton, MembersLoading, OpenMember, OpenRow, placeholderRowsStyle } from './MembersShared'
 
 type MemberTableItemProps = {
   member: Member
@@ -20,9 +20,9 @@ type MemberTableItemProps = {
 // The checkbox, number, first and last name, email and the expand button.
 const COLUMN_COUNT = 6
 
-export const MembersList = () => {
+export const MembersList = ({ openMember }: { openMember: OpenMember }) => {
   const { data = [], isFetching, isUpdatingRows, isPlaceholderData } = useTable()
-  const { openId, toggleOpen, closeOpen, openRow } = useOpenMember(data)
+  const { openId, toggleOpen, closeOpen, openRow } = openMember
 
   return (
     <Table.Body {...placeholderRowsStyle(isUpdatingRows, isPlaceholderData)}>

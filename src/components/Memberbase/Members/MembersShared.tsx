@@ -1,6 +1,8 @@
 import { Flex, IconButton } from '@chakra-ui/react'
 import { type Ref, type RefObject, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { type Blocker, useBlocker } from 'react-router'
+import { ConfirmDialog } from '~components/ui/ConfirmDialog'
 import { InlineLoader } from '~components/ui/Loader'
 import { ChevronDownIcon, ChevronRightIcon } from '~theme/icons'
 import { type Member } from '~src/queries/members'
@@ -33,6 +35,8 @@ export const useOpenMember = (members: Member[]) => {
   const [openId, setOpenId] = useState<string | null>(null)
   const [hasChanges, setHasChanges] = useState(false)
   const actionRef = useRef<HTMLButtonElement>(null)
+  // A page, sort or search change would unmount the open row and drop its edits, so it waits for a decision.
+  const blocker = useBlocker(hasChanges)
   // A member that left the list (a new page, sort or search) closes, so it does not reopen when it comes back.
   useEffect(() => {
     if (openId && !members.some((member) => member.id === openId)) setOpenId(null)
@@ -47,7 +51,37 @@ export const useOpenMember = (members: Member[]) => {
   // The row's own close (save, discard), which is allowed to drop the changes it has just dealt with
   const closeOpen = () => setOpenId(null)
 
-  return { openId, toggleOpen, closeOpen, openRow: { actionRef, onChangesChange: setHasChanges } }
+  return { openId, toggleOpen, closeOpen, openRow: { actionRef, onChangesChange: setHasChanges }, blocker }
+}
+
+export type OpenMember = ReturnType<typeof useOpenMember>
+
+type DiscardChangesDialogProps = {
+  blocker: Blocker
+  onDiscard: () => void
+}
+
+// Asks before a navigation drops the edits of the open row. Confirm drops them and goes on; closing keeps them.
+export const DiscardChangesDialog = ({ blocker, onDiscard }: DiscardChangesDialogProps) => {
+  const { t } = useTranslation()
+
+  return (
+    <ConfirmDialog
+      open={blocker.state === 'blocked'}
+      onOpenChange={({ open }) => {
+        if (!open && blocker.state === 'blocked') blocker.reset()
+      }}
+      title={t('members.detail.discard_title', { defaultValue: 'Discard your changes?' })}
+      description={t('members.detail.discard_description', {
+        defaultValue: "The changes to this member haven't been saved.",
+      })}
+      confirmText={t('members.detail.discard', { defaultValue: 'Discard changes' })}
+      onConfirm={() => {
+        onDiscard()
+        if (blocker.state === 'blocked') blocker.proceed()
+      }}
+    />
+  )
 }
 
 type MemberExpandButtonProps = {

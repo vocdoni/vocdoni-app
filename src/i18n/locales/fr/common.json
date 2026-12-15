@@ -789,7 +789,9 @@
     "detail": {
       "close": "Fermer",
       "delete": "Supprimer",
-      "discard": "Abandonner les modifications"
+      "discard": "Abandonner les modifications",
+      "discard_description": "Les modifications de ce membre n'ont pas été enregistrées.",
+      "discard_title": "Abandonner vos modifications ?"
     },
     "empty": {
       "clear_search": "Effacer la recherche",

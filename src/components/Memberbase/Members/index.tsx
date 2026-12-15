@@ -24,6 +24,7 @@ import { MembersCardList } from './MembersCards'
 import { useGoToFirstPage, writeMemberSort } from './membersNavigation'
 import { MembersRangeSummary } from './MembersFooter'
 import { MembersHeaderActions } from './MembersHeaderActions'
+import { DiscardChangesDialog, useOpenMember } from './MembersShared'
 import { type MemberbaseTabsContext } from '..'
 
 const SORTABLE_COLUMNS: MemberSortField[] = ['memberNumber', 'name', 'surname', 'email']
@@ -34,7 +35,8 @@ const MembersTable = () => {
   const [isDeleteModalOpen, setDeleteModalOpen] = useState(false)
   const { open: isAddToGroupOpen, onOpen: onOpenAddToGroup, onClose: onAddToGroupClose } = useDisclosure()
   const { open: isAddToCensusOpen, onOpen: onOpenAddToCensus, onClose: onAddToCensusClose } = useDisclosure()
-  const { allVisibleSelected, someSelected, selectedRows, toggleAll, isPlaceholderData } = useTable()
+  const { allVisibleSelected, someSelected, selectedRows, toggleAll, isPlaceholderData, data } = useTable()
+  const openMember = useOpenMember(data)
   const { debouncedSearch } = useOutletContext<MemberbaseTabsContext>()
   const { total } = useMembersCount()
   const { pagination } = useRoutedPagination()
@@ -139,7 +141,7 @@ const MembersTable = () => {
               <Checkbox.Control />
               <Checkbox.Label>{t('members.table.select_all', { defaultValue: 'Select all' })}</Checkbox.Label>
             </Checkbox.Root>
-            <MembersCardList />
+            <MembersCardList openMember={openMember} />
             <Box pt='4'>
               <RoutedPaginatedTableFooter rowsPerPage={false} summary={<MembersRangeSummary />} />
             </Box>
@@ -173,7 +175,7 @@ const MembersTable = () => {
                   <Table.ColumnHeader width='table.action' />
                 </Table.Row>
               </Table.Header>
-              <MembersList />
+              <MembersList openMember={openMember} />
               <Table.Caption p='4'>
                 <RoutedPaginatedTableFooter rowsPerPage={false} summary={<MembersRangeSummary />} />
               </Table.Caption>
@@ -181,6 +183,7 @@ const MembersTable = () => {
           </Table.ScrollArea>
         )}
       </Card.Root>
+      <DiscardChangesDialog blocker={openMember.blocker} onDiscard={openMember.closeOpen} />
       <DeleteMemberModal isOpen={isDeleteModalOpen} onClose={() => setDeleteModalOpen(false)} mode={deleteMode} />
       <AddMembersToGroupDrawer isOpen={isAddToGroupOpen} onClose={onAddToGroupClose} />
       <AddMembersToCensusDrawer isOpen={isAddToCensusOpen} onClose={onAddToCensusClose} />
