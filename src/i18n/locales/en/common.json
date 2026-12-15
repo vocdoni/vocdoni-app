@@ -814,6 +814,11 @@
         "receipt_trimmed_other": "Removed extra spaces from {{formattedCount}} cells."
       },
       "failed": "The import couldn’t start",
+      "leave": {
+        "confirm": "Leave without importing",
+        "description": "Your file hasn’t been imported yet. If you leave now, you’ll need to upload it again.",
+        "title": "Leave the import?"
+      },
       "match": {
         "extra": "Keep as extra info",
         "fields": "Member fields",

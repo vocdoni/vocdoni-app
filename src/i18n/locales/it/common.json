@@ -840,6 +840,11 @@
         "receipt_trimmed_other": "Abbiamo tolto gli spazi in più da {{formattedCount}} celle."
       },
       "failed": "Non è stato possibile avviare l’importazione",
+      "leave": {
+        "confirm": "Esci senza importare",
+        "description": "Il tuo file non è ancora stato importato. Se esci ora, dovrai caricarlo di nuovo.",
+        "title": "Uscire dall’importazione?"
+      },
       "match": {
         "extra": "Tieni come info aggiuntiva",
         "fields": "Campi del membro",

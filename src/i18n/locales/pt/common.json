@@ -840,6 +840,11 @@
         "receipt_trimmed_other": "Removemos espaços a mais de {{formattedCount}} células."
       },
       "failed": "Não foi possível iniciar a importação",
+      "leave": {
+        "confirm": "Sair sem importar",
+        "description": "O teu ficheiro ainda não foi importado. Se saíres agora, terás de o carregar outra vez.",
+        "title": "Sair da importação?"
+      },
       "match": {
         "extra": "Manter como informação extra",
         "fields": "Campos do membro",

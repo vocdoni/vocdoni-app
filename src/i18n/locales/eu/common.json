@@ -814,6 +814,11 @@
         "receipt_trimmed_other": "{{formattedCount}} gelaxkatako soberako zuriuneak kendu ditugu."
       },
       "failed": "Ezin izan da inportazioa hasi",
+      "leave": {
+        "confirm": "Utzi inportatu gabe",
+        "description": "Zure fitxategia oraindik ez da inportatu. Orain uzten baduzu, berriro igo beharko duzu.",
+        "title": "Inportazioa utzi?"
+      },
       "match": {
         "extra": "Gorde informazio gehigarri gisa",
         "fields": "Kidearen eremuak",

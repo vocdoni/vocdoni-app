@@ -814,6 +814,11 @@
         "receipt_trimmed_other": "Überflüssige Leerzeichen aus {{formattedCount}} Zellen entfernt."
       },
       "failed": "Der Import konnte nicht starten",
+      "leave": {
+        "confirm": "Ohne Import verlassen",
+        "description": "Deine Datei wurde noch nicht importiert. Wenn du jetzt gehst, musst du sie erneut hochladen.",
+        "title": "Import verlassen?"
+      },
       "match": {
         "extra": "Als Zusatzangabe behalten",
         "fields": "Mitgliederfelder",

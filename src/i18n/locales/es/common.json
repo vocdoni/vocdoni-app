@@ -840,6 +840,11 @@
         "receipt_trimmed_other": "Hemos quitado los espacios sobrantes de {{formattedCount}} celdas."
       },
       "failed": "No se ha podido iniciar la importación",
+      "leave": {
+        "confirm": "Salir sin importar",
+        "description": "Tu archivo todavía no se ha importado. Si sales ahora, tendrás que subirlo de nuevo.",
+        "title": "¿Salir de la importación?"
+      },
       "match": {
         "extra": "Guardar como información adicional",
         "fields": "Campos del miembro",
