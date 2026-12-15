@@ -1,17 +1,12 @@
-import {
-  installStaleChunkReload,
-  STALE_CHUNK_RELOAD_KEY,
-  STALE_CHUNK_RELOAD_WINDOW_MS,
-  withoutStaleChunkReload,
-} from './stale-chunk-reload'
+import { reloadForStaleChunk } from './stale-chunk-reload'
+
+const PAGE_URL = 'https://app.test/assets/page-abc.js'
+const CSS_URL = '/assets/x.css'
 
 const fakeWindow = ({ onLine = true }: { onLine?: boolean } = {}) => {
-  const target = new EventTarget()
   const storage = new Map<string, string>()
   const reload = vi.fn()
   const win = {
-    addEventListener: target.addEventListener.bind(target),
-    removeEventListener: target.removeEventListener.bind(target),
     navigator: { onLine },
     sessionStorage: {
       getItem: (key: string) => storage.get(key) ?? null,
@@ -19,98 +14,84 @@ const fakeWindow = ({ onLine = true }: { onLine?: boolean } = {}) => {
     },
     location: { reload },
   } as unknown as Window
-  const failChunk = () => {
-    const event = new Event('vite:preloadError', { cancelable: true })
-    target.dispatchEvent(event)
-    return event
-  }
-  return { win, reload, storage, failChunk }
+  return { win, reload }
 }
 
-describe('installStaleChunkReload', () => {
+describe('reloadForStaleChunk', () => {
   afterEach(() => {
     vi.useRealTimers()
   })
 
-  it('reloads once when a chunk fails to load, and lets the error propagate', () => {
-    const { win, reload, failChunk } = fakeWindow()
-    installStaleChunkReload(win)
+  it.each([
+    `Failed to fetch dynamically imported module: ${PAGE_URL}`,
+    `error loading dynamically imported module: ${PAGE_URL}`,
+    'Importing a module script failed.',
+    `Unable to preload CSS for ${CSS_URL}`,
+  ])('reloads once for the fetch error "%s"', (message) => {
+    const { win, reload } = fakeWindow()
 
-    const event = failChunk()
+    reloadForStaleChunk(new Error(message), win)
 
     expect(reload).toHaveBeenCalledTimes(1)
-    expect(event.defaultPrevented).toBe(false)
   })
 
-  it('does not reload again within the window, so a broken build cannot loop', () => {
+  it('does not reload for an error that is not a chunk fetch', () => {
+    const { win, reload } = fakeWindow()
+
+    reloadForStaleChunk(new Error('boom'), win)
+
+    expect(reload).not.toHaveBeenCalled()
+  })
+
+  it('does not reload for a rejection that is not an Error', () => {
+    const { win, reload } = fakeWindow()
+
+    reloadForStaleChunk(`Failed to fetch dynamically imported module: ${PAGE_URL}`, win)
+
+    expect(reload).not.toHaveBeenCalled()
+  })
+
+  it('does not reload again for the same failure, even after a minute', () => {
     vi.useFakeTimers()
-    const { win, reload, failChunk } = fakeWindow()
-    installStaleChunkReload(win)
+    const { win, reload } = fakeWindow()
+    const error = new Error(`Failed to fetch dynamically imported module: ${PAGE_URL}`)
 
-    failChunk()
-    vi.advanceTimersByTime(STALE_CHUNK_RELOAD_WINDOW_MS - 1)
-    failChunk()
+    reloadForStaleChunk(error, win)
+    vi.advanceTimersByTime(61_000)
+    reloadForStaleChunk(error, win)
+
     expect(reload).toHaveBeenCalledTimes(1)
+  })
 
-    vi.advanceTimersByTime(1)
-    failChunk()
+  it('reloads again for a different chunk, but not when the first one fails again', () => {
+    const { win, reload } = fakeWindow()
+    const first = new Error(`Failed to fetch dynamically imported module: ${PAGE_URL}`)
+    const second = new Error('Failed to fetch dynamically imported module: https://app.test/assets/other-def.js')
+
+    reloadForStaleChunk(first, win)
+    reloadForStaleChunk(second, win)
+    reloadForStaleChunk(first, win)
+
     expect(reload).toHaveBeenCalledTimes(2)
   })
 
-  it('remembers the last reload across page loads through sessionStorage', () => {
-    const { win, reload, storage, failChunk } = fakeWindow()
-    storage.set(STALE_CHUNK_RELOAD_KEY, String(Date.now()))
-    installStaleChunkReload(win)
-
-    failChunk()
-
-    expect(reload).not.toHaveBeenCalled()
-  })
-
   it('does not reload while offline', () => {
-    const { win, reload, failChunk } = fakeWindow({ onLine: false })
-    installStaleChunkReload(win)
+    const { win, reload } = fakeWindow({ onLine: false })
 
-    failChunk()
-
-    expect(reload).not.toHaveBeenCalled()
-  })
-
-  it('stops listening after cleanup', () => {
-    const { win, reload, failChunk } = fakeWindow()
-    const cleanup = installStaleChunkReload(win)
-
-    cleanup()
-    failChunk()
+    reloadForStaleChunk(new Error(`Failed to fetch dynamically imported module: ${PAGE_URL}`), win)
 
     expect(reload).not.toHaveBeenCalled()
-  })
-
-  it('does not reload while a wrapped prefetch is pending, and reloads again once it settles', async () => {
-    const { win, reload, failChunk } = fakeWindow()
-    installStaleChunkReload(win)
-    let fail!: (e: Error) => void
-    const pending = withoutStaleChunkReload(() => new Promise<void>((_, reject) => (fail = reject)))
-
-    failChunk()
-    expect(reload).not.toHaveBeenCalled()
-
-    fail(new Error('chunk'))
-    await expect(pending).rejects.toThrow('chunk')
-    failChunk()
-    expect(reload).toHaveBeenCalledTimes(1)
   })
 
   it('does not reload when sessionStorage is unavailable, since nothing would stop a loop', () => {
-    const { win, reload, failChunk } = fakeWindow()
+    const { win, reload } = fakeWindow()
     Object.defineProperty(win, 'sessionStorage', {
       get: () => {
         throw new Error('denied')
       },
     })
-    installStaleChunkReload(win)
 
-    failChunk()
+    reloadForStaleChunk(new Error(`Failed to fetch dynamically imported module: ${PAGE_URL}`), win)
 
     expect(reload).not.toHaveBeenCalled()
   })

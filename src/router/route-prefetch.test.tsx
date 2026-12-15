@@ -1,10 +1,14 @@
 import type { RouteObject } from 'react-router'
-import { installStaleChunkReload } from '~utils/stale-chunk-reload'
+import { lazyPage } from './lazy-page'
 import { prefetchRouteCode } from './route-prefetch'
 
 const page = async () => ({ Component: () => null })
 
 describe('prefetchRouteCode', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
   it('starts the code of every route the path matches, and only those', () => {
     const section = vi.fn(page)
     const tab = vi.fn(page)
@@ -61,26 +65,15 @@ describe('prefetchRouteCode', () => {
   })
 
   it('does not reload the page when the prefetched code is gone', async () => {
-    const target = new EventTarget()
     const reload = vi.fn()
-    const win = {
-      addEventListener: target.addEventListener.bind(target),
-      removeEventListener: target.removeEventListener.bind(target),
-      navigator: { onLine: true },
-      sessionStorage: { getItem: () => null, setItem: () => undefined },
-      location: { reload },
-    } as unknown as Window
-    const cleanup = installStaleChunkReload(win)
-    // Vite dispatches the event before it rejects the import.
-    const failing = () => {
-      target.dispatchEvent(new Event('vite:preloadError'))
-      return Promise.reject(new Error('chunk'))
-    }
+    vi.stubGlobal('location', { ...window.location, reload })
+    const failing = lazyPage(() =>
+      Promise.reject(new Error('Failed to fetch dynamically imported module: https://app.test/assets/page-abc.js'))
+    )
 
     prefetchRouteCode([{ path: '/admin/profile', lazy: failing }], '/admin/profile')
-    await Promise.resolve()
+    await new Promise((resolve) => setTimeout(resolve, 0))
 
     expect(reload).not.toHaveBeenCalled()
-    cleanup()
   })
 })
