@@ -159,6 +159,8 @@ describe('ExtendEndDateDialog', () => {
         title: 'The end date was extended',
         description: 'For “A vote”',
         type: 'success',
+        duration: 7000,
+        closable: true,
       })
     )
   })
@@ -420,6 +422,18 @@ describe('ExtendEndDateDialog', () => {
     expect(screen.getByLabelText(TIME)).toHaveValue(format(earliest, 'HH:mm'))
   })
 
+  it('says a five-digit year is invalid, and lets Save send again without a request', async () => {
+    show()
+
+    fireEvent.change(screen.getByLabelText(DATE), { target: { value: '12026-01-01' } })
+    fireEvent.change(screen.getByLabelText(TIME), { target: { value: '12:00' } })
+    fireEvent.click(screen.getByRole('button', { name: SAVE }))
+
+    expect(await screen.findByText('Enter a valid date and time.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: SAVE })).toBeEnabled()
+    expect(bearedFetch).not.toHaveBeenCalled()
+  })
+
   it('clears a date error once only the time is fixed', async () => {
     show()
     // Ninety days from the start is the last day the vote may run to: 23:59 of that day passes it, 00:00 does not.
@@ -469,5 +483,30 @@ describe('ExtendEndDateDialog on a repeated hour', () => {
       method: 'PUT',
       body: { endDate: '2026-10-25T01:30:00Z' },
     })
+  })
+
+  it('saves a time later in the repeated hour as its second occurrence, 02:45 CET', async () => {
+    show()
+
+    fireEvent.change(screen.getByLabelText(DATE), { target: { value: '2026-10-25' } })
+    fireEvent.change(screen.getByLabelText(TIME), { target: { value: '02:45' } })
+    fireEvent.click(screen.getByRole('button', { name: SAVE }))
+
+    await waitFor(() => expect(bearedFetch).toHaveBeenCalled())
+    expect(bearedFetch).toHaveBeenCalledWith('processes/p1/endDate', {
+      method: 'PUT',
+      body: { endDate: '2026-10-25T01:45:00Z' },
+    })
+  })
+
+  it('still refuses a time in the repeated hour before the earliest end, 02:15 CET', async () => {
+    show()
+
+    fireEvent.change(screen.getByLabelText(DATE), { target: { value: '2026-10-25' } })
+    fireEvent.change(screen.getByLabelText(TIME), { target: { value: '02:15' } })
+    fireEvent.click(screen.getByRole('button', { name: SAVE }))
+
+    expect(await screen.findByText('The new end must be at least 5 minutes after the current one.')).toBeInTheDocument()
+    expect(bearedFetch).not.toHaveBeenCalled()
   })
 })

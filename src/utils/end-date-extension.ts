@@ -42,9 +42,14 @@ export const extensionClosesAt = (process: VotingProcessResponse): Date | undefi
   return end ? new Date(end.getTime() - MIN_LEAD_MS - PER_QUESTION_MS * openQuestionCount(process)) : undefined
 }
 
-/** Whether the organiser may extend the end now: only while the vote runs, and before the closing window. */
+/**
+ * Whether the organiser may extend the end now: only while the vote runs, and before the closing window. A question-by-
+ * question vote that has started but has no question open yet reads as `ready`, and counts as running too.
+ */
 export const canExtendEndDate = (process: VotingProcessResponse, state: VoteState, now: Date): boolean => {
-  if (state !== 'live' && state !== 'paused') return false
+  const start = parseDate(process.startDate)
+  const running = state === 'live' || state === 'paused' || (state === 'ready' && !!start && now >= start)
+  if (!running) return false
   const bounds = extensionBounds(process)
   const closesAt = extensionClosesAt(process)
   return !!bounds && !!closesAt && now < closesAt && bounds.min <= bounds.max

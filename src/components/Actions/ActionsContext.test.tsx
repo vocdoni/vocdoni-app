@@ -469,6 +469,29 @@ describe('extending the end date', () => {
     expect(screen.getByTestId('extend')).toHaveTextContent('false:false')
   })
 
+  it('lets an admin extend a started question-by-question vote before any question opens', () => {
+    showExtend(
+      open({
+        initialStatus: 'PAUSED',
+        questions: [{ id: 'q1', status: 'PAUSED', upstreamId: 'chain-1' } as VotingProcessQuestion],
+      } as never)
+    )
+
+    expect(screen.getByTestId('extend')).toHaveTextContent('true:true')
+  })
+
+  it('refuses a question-by-question vote that has not started yet', () => {
+    showExtend(
+      open({
+        initialStatus: 'PAUSED',
+        startDate: new Date(Date.now() + DAY).toISOString(),
+        questions: [{ id: 'q1', status: 'PAUSED', upstreamId: 'chain-1' } as VotingProcessQuestion],
+      } as never)
+    )
+
+    expect(screen.getByTestId('extend')).toHaveTextContent('true:false')
+  })
+
   it('refuses a vote that has closed', () => {
     showExtend(
       open({ questions: [{ id: 'q1', status: 'ENDED', upstreamId: 'chain-1' } as VotingProcessQuestion] } as never)

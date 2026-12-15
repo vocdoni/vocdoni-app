@@ -13,7 +13,7 @@ import {
 } from '@chakra-ui/react'
 import type { VotingProcessResponse } from '@vocdoni/api-types'
 import { useElection } from '@vocdoni/react-components'
-import { format } from 'date-fns'
+import { addHours, format } from 'date-fns'
 import { type MutableRefObject, useEffect, useRef } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
@@ -40,13 +40,15 @@ const formValuesOf = (value: string | Date): EndFormValues => {
 }
 
 /**
- * The form's date and time as an instant. On a repeated hour (DST fall-back) it parses to the first occurrence, an hour
- * before the earliest end the form prefilled, so that end is kept as it is.
+ * The form's date and time as an instant. On a repeated hour (DST fall-back) a wall time parses to its first occurrence;
+ * when that is before the earliest end and its second occurrence reads the same, the second one is meant.
  */
 const instantOf = (values: EndFormValues, min: Date): Date => {
   const parsed = parseFormDateTime(values.endDate, values.endTime)
-  const sameMinute = format(parsed, 'yyyy-MM-dd HH:mm') === format(min, 'yyyy-MM-dd HH:mm')
-  return parsed < min && sameMinute ? min : parsed
+  // An unparsable date has no wall time to compare, and the timing check reports it as invalid.
+  if (isNaN(parsed.getTime()) || parsed >= min) return parsed
+  const later = addHours(parsed, 1)
+  return format(later, 'yyyy-MM-dd HH:mm') === format(parsed, 'yyyy-MM-dd HH:mm') ? later : parsed
 }
 
 const showPicker = (ref: MutableRefObject<HTMLInputElement | null>) => {
@@ -259,6 +261,8 @@ export const ExtendEndDateDialog = ({ open, onClose, finalFocusEl, endDateChange
       title: t('votes.extend.done', { defaultValue: 'The end date was extended' }),
       description: t('votes.extend.for_vote', { defaultValue: 'For “{{title}}”', title: text(election.title) }),
       type: 'success',
+      duration: 7000,
+      closable: true,
     })
     onClose()
   }

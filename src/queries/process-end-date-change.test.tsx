@@ -169,22 +169,25 @@ describe('useProcessEndDateChange', () => {
   })
 
   it.each([
-    ['draining a dropped transaction', 50303],
-    ['under maintenance', 50304],
-  ])('tells a backend %s apart, which needs minutes, and keeps the same end to send again', async (_case, code) => {
-    bearedFetch.mockRejectedValueOnce(refusal(RAW, 503, code))
-    const { result } = setup()
+    ['draining a dropped transaction', 50303, 'the vote is recovering a dropped transaction, retry later'],
+    ['under maintenance', 50304, RAW],
+  ])(
+    'tells a backend %s apart, which needs minutes, and keeps the same end to send again',
+    async (_case, code, text) => {
+      bearedFetch.mockRejectedValueOnce(refusal(text, 503, code))
+      const { result } = setup()
 
-    const outcome = await act(() => result.current.end.change(END))
+      const outcome = await act(() => result.current.end.change(END))
 
-    expect(outcome).toEqual({ ok: false, kind: 'unavailableLater' })
-    expect(result.current.end.lastFailure).toEqual({
-      endDate: SENT,
-      failedQuestionIds: [],
-      kind: 'unavailableLater',
-      retryable: true,
-    })
-  })
+      expect(outcome).toEqual({ ok: false, kind: 'unavailableLater' })
+      expect(result.current.end.lastFailure).toEqual({
+        endDate: SENT,
+        failedQuestionIds: [],
+        kind: 'unavailableLater',
+        retryable: true,
+      })
+    }
+  )
 
   it('offers a first-attempt 500 as a retry, since the backend created no job', async () => {
     bearedFetch.mockRejectedValueOnce(refusal(RAW, 500, 50004))
@@ -352,6 +355,15 @@ describe('useProcessEndDateChange', () => {
     expect(outcome).toEqual({ ok: false, kind: 'ended' })
   })
 
+  it('says a failure as a toast that stays until closed or seven seconds', async () => {
+    bearedFetch.mockRejectedValueOnce(refusal('the vote is too close to its end to be extended safely'))
+    const { result } = setup(stored, false)
+
+    await act(() => result.current.end.change(END))
+
+    expect(toast).toHaveBeenCalledWith(expect.objectContaining({ duration: 7000, closable: true }))
+  })
+
   it('says a refusal as a toast and keeps no failure when the dialog is closed', async () => {
     bearedFetch.mockRejectedValueOnce(refusal('the vote is too close to its end to be extended safely'))
     const { result } = setup(stored, false)
@@ -397,7 +409,7 @@ describe('useProcessEndDateChange', () => {
     const sent = result.current.end.change(END)
     await waitFor(() => expect(client.jobs.waitFor).toHaveBeenCalled())
     unmount()
-    fail(new Error('Job job-1 failed: boom'))
+    fail(jobFailed(['boom']))
     await sent
 
     expect(toast).toHaveBeenCalledWith(expect.objectContaining({ type: 'error' }))
@@ -481,6 +493,35 @@ describe('useProcessEndDateChange', () => {
         title: 'This is taking longer than expected. The state will update on its own.',
         type: 'info',
       })
+    )
+  })
+
+  it.each([
+    ['a 503 that gives up', refusal(RAW, 503, 50301)],
+    ['a network error', new TypeError('Failed to fetch')],
+  ])('reports a wait that gives up on %s as a timeout, since the job may still complete', async (_, error) => {
+    client.jobs.waitFor.mockRejectedValueOnce(error)
+    const { result } = setup(stored, false)
+
+    await act(() => result.current.end.change(END))
+
+    expect(toast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: 'This is taking longer than expected. The state will update on its own.',
+        type: 'info',
+      })
+    )
+    expect(result.current.end.lastFailure).toBeUndefined()
+  })
+
+  it('keeps a failed send as a failure, not a timeout', async () => {
+    bearedFetch.mockRejectedValueOnce(refusal(RAW, 503, 50301))
+    const { result } = setup(stored, false)
+
+    await act(() => result.current.end.change(END))
+
+    expect(toast).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'Another change is under way. Try again in a few seconds.', type: 'error' })
     )
   })
 
@@ -582,7 +623,9 @@ describe('useProcessEndDateChange', () => {
 describe('endDateErrorKind', () => {
   it.each([
     [refusal(RAW, 503, 50301), 'busy'],
-    [refusal(RAW, 503, 50303), 'unavailableLater'],
+    [refusal('the org is locked by another change, retry in 10 seconds', 503, 50303), 'busy'],
+    [refusal('the vote is recovering a dropped transaction, retry later', 503, 50303), 'unavailableLater'],
+    [refusal(RAW, 503, 50303), 'busy'],
     [refusal(RAW, 503, 50304), 'unavailableLater'],
     [refusal(RAW, 500, 50004), 'failed'],
     [refusal(RAW, 409, 40905), 'busy'],

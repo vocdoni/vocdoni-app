@@ -63,7 +63,8 @@ const TOO_SOON = /too soon to extend safely/
 // Only these nothing-changed refusals are cleared by sending the same end again; the rest need another date.
 const RESENDABLE = /send the same endDate again|could not read the election/
 
-const LONG_UNAVAILABLE: ReadonlySet<number | undefined> = new Set([50303, 50304])
+// The 503 of a dropped transaction being drained, which can take up to 30 minutes.
+const DRAIN = /recovering a dropped transaction/
 
 /**
  * Maps a failed change to the message the organiser reads. A question skipped as closed is `completed` with `noOp`, so
@@ -80,14 +81,15 @@ export const endDateErrorKind = (error: unknown): EndDateErrorKind => {
   }
   if (error instanceof ApiError) {
     const status = error.response?.status
-    // 50303 (draining a dropped transaction, up to 30 minutes) and 50304 (maintenance) outlast a few seconds.
-    if (status === 503 && LONG_UNAVAILABLE.has(error.apiError?.code)) return 'unavailableLater'
+    const message = getApiErrorMessage(error) ?? ''
+    // 50304 is maintenance; 50303 is a short org lock, or the drain of a dropped transaction that takes minutes.
+    if (status === 503 && error.apiError?.code === 50304) return 'unavailableLater'
+    if (status === 503 && error.apiError?.code === 50303 && DRAIN.test(message)) return 'unavailableLater'
     if (status === 503) return 'busy'
     // 409 40905: an earlier change for the same question is still pending, so the same send works in a few seconds.
     if (status === 409 && error.apiError?.code === 40905) return 'busy'
     // A 500 is answered before any job is created, so the same send is safe to make again.
     if (status === 500) return 'failed'
-    const message = getApiErrorMessage(error) ?? ''
     // Tested first: the timing refusal that names an unfinished change also says the process ended or is closing.
     if (UNFINISHED.test(message)) return 'unfinished'
     if (/already ended|no open \(READY or PAUSED\) published questions/.test(message)) return 'ended'
@@ -277,15 +279,18 @@ export const useProcessEndDateChange = (processId: string | undefined, dialogOpe
       const timeoutMs = WAIT_BASE_MS + PER_QUESTION_MS * (process ? openQuestionCount(process) : 0)
       let outcome: EndDateChangeOutcome
       let failure: EndDateFailure | undefined
+      let sent = false
       try {
         const { jobId } = await bearedFetch<{ jobId: string }>(
           ApiEndpoints.ProcessEndDate.replace('{processId}', processId),
           { method: 'PUT', body: { endDate } }
         )
+        sent = true
         await client.jobs.waitFor(jobId, { timeoutMs })
         outcome = { ok: true }
       } catch (error) {
-        const kind = endDateErrorKind(error)
+        // A wait that gives up (a 503 or a network error after failing polls) leaves the job running, as a timeout does.
+        const kind = sent && !(error instanceof JobFailedError) ? 'timeout' : endDateErrorKind(error)
         if (kind === 'other') console.error('End date change failed', error)
         const failed = error instanceof JobFailedError ? failedQuestionIds(error.job) : []
         // Once the window has closed the form's timing check refuses any Save; while it is open, a repeat of the
@@ -312,6 +317,8 @@ export const useProcessEndDateChange = (processId: string | undefined, dialogOpe
             title: message(failure.kind, failure, current),
             description: forVote(current),
             type: failure.kind === 'timeout' ? 'info' : 'error',
+            duration: 7000,
+            closable: true,
           })
         }
       } else {

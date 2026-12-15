@@ -26,6 +26,7 @@ const MIN = new Date('2026-03-01T10:05:00Z')
 const MAX = new Date('2026-04-01T10:00:00Z')
 const NOW = new Date('2026-02-01T10:00:00Z')
 const CLOSES_AT = new Date('2026-03-01T09:54:00Z')
+const START = new Date('2026-01-01T10:00:00Z')
 
 describe('extensionBounds', () => {
   it('starts five minutes after the stored end and stops at ninety days from the start', () => {
@@ -81,8 +82,17 @@ describe('canExtendEndDate', () => {
     expect(canExtendEndDate(process(), state, NOW)).toBe(true)
   })
 
-  it.each(['ready', 'closed', 'canceled', 'draft'] as const)('refuses a %s vote', (state) => {
+  it.each(['closed', 'canceled', 'draft'] as const)('refuses a %s vote', (state) => {
     expect(canExtendEndDate(process(), state, NOW)).toBe(false)
+  })
+
+  it('allows a ready vote from its start on, a question-by-question one before any question opens', () => {
+    expect(canExtendEndDate(process(), 'ready', START)).toBe(true)
+    expect(canExtendEndDate(process(), 'ready', NOW)).toBe(true)
+  })
+
+  it('refuses a ready vote that has not started yet', () => {
+    expect(canExtendEndDate(process(), 'ready', new Date(START.getTime() - 1))).toBe(false)
   })
 
   it('refuses from the closing window on, and allows one millisecond before it', () => {
