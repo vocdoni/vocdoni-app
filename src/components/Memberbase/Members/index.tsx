@@ -127,7 +127,7 @@ const MembersTable = () => {
               onAddToCensus={onOpenAddToCensus}
             />
           ) : (
-            <MemberFilters onDeleteAll={openDeleteAll} />
+            <MemberFilters onDeleteAll={openDeleteAll} searchLocked={openMember.hasChanges} />
           )}
         </Card.Header>
         {isMobile ? (
@@ -184,8 +184,21 @@ const MembersTable = () => {
           </Table.ScrollArea>
         )}
       </Card.Root>
-      <DiscardChangesDialog blocker={openMember.blocker} onDiscard={openMember.closeOpen} />
-      <DeleteMemberModal isOpen={isDeleteModalOpen} onClose={() => setDeleteModalOpen(false)} mode={deleteMode} />
+      <DiscardChangesDialog
+        blocker={openMember.blocker}
+        hasChanges={openMember.hasChanges}
+        isSubmitting={openMember.isSubmitting}
+        onDiscard={openMember.closeOpen}
+      />
+      <DeleteMemberModal
+        isOpen={isDeleteModalOpen}
+        onClose={() => setDeleteModalOpen(false)}
+        mode={deleteMode}
+        onDeleted={(deleted) => {
+          const { openId, closeOpen } = openMember
+          if (openId && (deleted === 'all' || deleted.includes(openId))) closeOpen()
+        }}
+      />
       <AddMembersToGroupDrawer isOpen={isAddToGroupOpen} onClose={onAddToGroupClose} />
       <AddMembersToCensusDrawer isOpen={isAddToCensusOpen} onClose={onAddToCensusClose} />
     </>

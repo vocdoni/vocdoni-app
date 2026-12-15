@@ -18,6 +18,9 @@ import MembersTable from './index'
 const outletContext = vi.hoisted(() => ({ debouncedSearch: '' }))
 const membersCount = vi.hoisted(() => ({ total: 0 }))
 const setSearchMock = vi.hoisted(() => vi.fn())
+// A held save: the mutation stays pending until the test resolves it through its onSuccess
+const editState = vi.hoisted(() => ({ isPending: false }))
+const editMutate = vi.hoisted(() => vi.fn())
 
 // MembersTable mounts filters, drawers and the delete modal that hit member/group
 // queries on render; stub them so the test stays focused on the breakpoint swap.
@@ -31,6 +34,7 @@ vi.mock('~src/queries/members', async (importOriginal) => {
     ...actual,
     useMembersCount: () => ({ total: membersCount.total, isFetching: false }),
     useDeleteMembers: () => ({ mutate: vi.fn(), mutateAsync: vi.fn(), isPending: false }),
+    useEditMember: () => ({ mutate: editMutate, isPending: editState.isPending }),
   }
 })
 
@@ -594,12 +598,74 @@ describe('MembersTable unsaved member edits', () => {
 
   afterEach(() => {
     navigateMock.mockReset()
+    editMutate.mockReset()
+    editState.isPending = false
     resetReactProvidersMock()
   })
 
-  // The sort headers navigate through the router, so a blocked move reaches the dialog.
+  // The sort headers and the delete flow navigate through the router, so a blocked move reaches the dialog.
   const useRouterForNavigation = (router: ReturnType<typeof renderMembers>['router']) =>
     navigateMock.mockImplementation((to: string) => router.navigate(to))
+
+  it('moves to page 1 after deleting the open member from its row, without asking', async () => {
+    const user = userEvent.setup()
+    const { router } = renderMembers('/admin/memberbase/members/2')
+    useRouterForNavigation(router)
+
+    await user.click(screen.getByRole('button', { name: "Open Ada Lovelace's card" }))
+    await user.type(screen.getByLabelText('First Name'), 'X')
+    await user.click(screen.getByRole('button', { name: 'Delete' }))
+    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Delete member' }))
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/admin/memberbase/members/1'))
+    expect(screen.queryByText('Discard your changes?')).not.toBeInTheDocument()
+  })
+
+  it('disables the search while the open row has edits, and enables it once they are discarded', async () => {
+    const user = userEvent.setup()
+    renderMembers()
+
+    await user.click(screen.getByRole('button', { name: "Open Ada Lovelace's card" }))
+    await user.type(screen.getByLabelText('First Name'), 'X')
+
+    expect(screen.getByRole('textbox', { name: 'Search members' })).toBeDisabled()
+    expect(screen.getByText('Save or discard your changes to search')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Discard changes' }))
+
+    expect(screen.getByRole('textbox', { name: 'Search members' })).toBeEnabled()
+    expect(screen.queryByText('Save or discard your changes to search')).not.toBeInTheDocument()
+  })
+
+  it('disables Discard in the dialog while a save is in flight, and moves on when the save lands', async () => {
+    const user = userEvent.setup()
+    const { router, setRows } = renderMembers()
+    useRouterForNavigation(router)
+    editMutate.mockImplementation(() => {
+      editState.isPending = true
+    })
+
+    await user.click(screen.getByRole('button', { name: "Open Ada Lovelace's card" }))
+    await user.type(screen.getByLabelText('First Name'), 'X')
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+    await waitFor(() => expect(editMutate).toHaveBeenCalledTimes(1))
+    setRows([...members])
+
+    await user.click(screen.getByRole('button', { name: 'Last Name' }))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByRole('button', { name: 'Discard changes' })).toBeDisabled()
+    expect(router.state.location.search).toBe('')
+
+    const [, options] = editMutate.mock.calls[0]
+    editState.isPending = false
+    await act(async () => {
+      options.onSuccess()
+    })
+
+    expect(await screen.findByText('Member updated successfully!')).toBeInTheDocument()
+    await waitFor(() => expect(router.state.location.search).toBe('?sortBy=surname&sortOrder=asc'))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  })
 
   it('moves on without asking when the open row has no edits', async () => {
     const user = userEvent.setup()

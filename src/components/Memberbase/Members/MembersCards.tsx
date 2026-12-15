@@ -55,7 +55,7 @@ const MemberCardItem = ({ member, open, onToggle, onClose, openRow }: MemberCard
           member={member}
           onClose={closeCard}
           actionRef={openRow.actionRef}
-          onChangesChange={openRow.onChangesChange}
+          onEditsChange={openRow.onEditsChange}
         />
       )}
     </MemberCard>

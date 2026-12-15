@@ -24,9 +24,11 @@ type DeleteMemberModalProps = {
   mode: DeleteModes
   // Deletes these members instead of the table's selection (a member deleted from its own row)
   rows?: SelectedRow[]
+  // Called once the members are deleted, before the list moves to page 1: 'all' or the deleted ids
+  onDeleted?: (deleted: 'all' | string[]) => void
 } & Omit<DialogRootProps, 'children'>
 
-export const DeleteMemberModal = ({ isOpen, onClose, mode, rows, ...props }: DeleteMemberModalProps) => {
+export const DeleteMemberModal = ({ isOpen, onClose, mode, rows, onDeleted, ...props }: DeleteMemberModalProps) => {
   const { t } = useTranslation()
   const toast = useToast()
   const { organization } = useOrganization()
@@ -49,6 +51,7 @@ export const DeleteMemberModal = ({ isOpen, onClose, mode, rows, ...props }: Del
         if (rows) rows.forEach((row) => toggleOne(row.id, false))
         else resetSelectedRows()
       }
+      onDeleted?.(isDeleteAllMode ? 'all' : ids)
       toast({
         title: t('memberbase.delete_member.success', {
           defaultValue: 'Member deleted successfully',

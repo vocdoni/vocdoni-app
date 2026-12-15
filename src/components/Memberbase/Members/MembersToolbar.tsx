@@ -1,4 +1,4 @@
-import { Flex, Icon, Input, InputGroup } from '@chakra-ui/react'
+import { Flex, Icon, Input, InputGroup, Text } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
 import { SearchIcon } from '~theme/icons'
 import { useOutletContext } from 'react-router'
@@ -9,9 +9,11 @@ import { MemberbaseTabsContext } from '..'
 
 type MemberFiltersProps = {
   onDeleteAll: () => void
+  // The open row has unsaved edits, which a new search would drop: the search waits until they are saved or discarded
+  searchLocked: boolean
 }
 
-export const MemberFilters = ({ onDeleteAll }: MemberFiltersProps) => {
+export const MemberFilters = ({ onDeleteAll, searchLocked }: MemberFiltersProps) => {
   const { t } = useTranslation()
   const { search, setSearch, submitSearch } = useOutletContext<MemberbaseTabsContext>()
   const { total } = useMembersCount()
@@ -26,41 +28,50 @@ export const MemberFilters = ({ onDeleteAll }: MemberFiltersProps) => {
   }
 
   return (
-    <Flex gap='2' align='center'>
-      <InputGroup
-        maxW='search'
-        as='form'
-        onSubmit={handleSubmit}
-        startElement={<Icon as={SearchIcon} />}
-        endElement={
-          search ? (
-            <CloseButton
-              size='xs'
-              aria-label={t('members.table.clear_search', { defaultValue: 'Clear search' })}
-              onClick={() => setSearch('')}
-            />
-          ) : undefined
-        }
-      >
-        <Input
-          aria-label={t('members.table.search_label', { defaultValue: 'Search members' })}
-          placeholder={t('members.table.search', { defaultValue: 'Name, surname, email or number' })}
-          value={search}
-          onChange={handleSearchChange}
-        />
-      </InputGroup>
-      {total >= 1 && (
-        <ResponsiveMenu
-          label={t('members.table.more_actions', { defaultValue: 'More actions' })}
-          items={[
-            {
-              value: 'delete-all',
-              label: t('members.table.delete_all', { defaultValue: 'Delete all members' }),
-              danger: true,
-              onSelect: onDeleteAll,
-            },
-          ]}
-        />
+    <Flex direction='column' gap='1'>
+      <Flex gap='2' align='center'>
+        <InputGroup
+          maxW='search'
+          as='form'
+          onSubmit={handleSubmit}
+          startElement={<Icon as={SearchIcon} />}
+          endElement={
+            search ? (
+              <CloseButton
+                size='xs'
+                disabled={searchLocked}
+                aria-label={t('members.table.clear_search', { defaultValue: 'Clear search' })}
+                onClick={() => setSearch('')}
+              />
+            ) : undefined
+          }
+        >
+          <Input
+            disabled={searchLocked}
+            aria-label={t('members.table.search_label', { defaultValue: 'Search members' })}
+            placeholder={t('members.table.search', { defaultValue: 'Name, surname, email or number' })}
+            value={search}
+            onChange={handleSearchChange}
+          />
+        </InputGroup>
+        {total >= 1 && (
+          <ResponsiveMenu
+            label={t('members.table.more_actions', { defaultValue: 'More actions' })}
+            items={[
+              {
+                value: 'delete-all',
+                label: t('members.table.delete_all', { defaultValue: 'Delete all members' }),
+                danger: true,
+                onSelect: onDeleteAll,
+              },
+            ]}
+          />
+        )}
+      </Flex>
+      {searchLocked && (
+        <Text textStyle='body-sm' color='fg.subtle'>
+          {t('members.table.search_locked', { defaultValue: 'Save or discard your changes to search' })}
+        </Text>
       )}
     </Flex>
   )

@@ -24,19 +24,29 @@ export const placeholderRowsStyle = (isUpdatingRows: boolean, isPlaceholderData:
   transition: '[opacity 0.15s ease-out]' as const,
 })
 
+export type OpenEdits = { hasChanges: boolean; isSubmitting: boolean }
+
+const NO_EDITS: OpenEdits = { hasChanges: false, isSubmitting: false }
+
 export type OpenRow = {
   actionRef: RefObject<HTMLButtonElement | null>
-  onChangesChange: (changed: boolean) => void
+  onEditsChange: (edits: OpenEdits) => void
 }
 
 // One member is open at a time: opening another closes the first, and a second click closes it. While the open
 // row has unsaved changes, opening or closing a row keeps it open and focuses its Discard changes button.
 export const useOpenMember = (members: Member[]) => {
   const [openId, setOpenId] = useState<string | null>(null)
-  const [hasChanges, setHasChanges] = useState(false)
+  const [edits, setEdits] = useState<OpenEdits>(NO_EDITS)
+  const { hasChanges, isSubmitting } = edits
   const actionRef = useRef<HTMLButtonElement>(null)
-  // A page, sort or search change would unmount the open row and drop its edits, so it waits for a decision.
+  // A page or sort change would unmount the open row and drop its edits, so the router asks first. Search is not a
+  // navigation: its input is disabled while the row has edits (see MemberFilters).
   const blocker = useBlocker(hasChanges)
+  // A move the router is holding goes on once the open row has nothing to lose: saved, closed, or its member gone.
+  useEffect(() => {
+    if (blocker.state === 'blocked' && !hasChanges) blocker.proceed()
+  }, [blocker, hasChanges])
   // A member that left the list (a new page, sort or search) closes, so it does not reopen when it comes back.
   useEffect(() => {
     if (openId && !members.some((member) => member.id === openId)) setOpenId(null)
@@ -48,26 +58,42 @@ export const useOpenMember = (members: Member[]) => {
     }
     setOpenId((current) => (current === id ? null : id))
   }
-  // The row's own close (save, discard), which is allowed to drop the changes it has just dealt with
-  const closeOpen = () => setOpenId(null)
+  // The row's own close (save, discard), which is allowed to drop the changes it has just dealt with. The edits are
+  // cleared here too, so a move blocked on them does not show the discard dialog for a row that is already gone.
+  const closeOpen = () => {
+    setOpenId(null)
+    setEdits(NO_EDITS)
+  }
 
-  return { openId, toggleOpen, closeOpen, openRow: { actionRef, onChangesChange: setHasChanges }, blocker }
+  return {
+    openId,
+    toggleOpen,
+    closeOpen,
+    openRow: { actionRef, onEditsChange: setEdits },
+    blocker,
+    hasChanges,
+    isSubmitting,
+  }
 }
 
 export type OpenMember = ReturnType<typeof useOpenMember>
 
 type DiscardChangesDialogProps = {
   blocker: Blocker
+  hasChanges: boolean
+  isSubmitting: boolean
   onDiscard: () => void
 }
 
 // Asks before a navigation drops the edits of the open row. Confirm drops them and goes on; closing keeps them.
-export const DiscardChangesDialog = ({ blocker, onDiscard }: DiscardChangesDialogProps) => {
+// While the row saves, its edits are not discarded: the held move goes on when the save lands.
+export const DiscardChangesDialog = ({ blocker, hasChanges, isSubmitting, onDiscard }: DiscardChangesDialogProps) => {
   const { t } = useTranslation()
 
   return (
     <ConfirmDialog
-      open={blocker.state === 'blocked'}
+      open={blocker.state === 'blocked' && hasChanges}
+      confirmProps={{ disabled: isSubmitting }}
       onOpenChange={({ open }) => {
         if (!open && blocker.state === 'blocked') blocker.reset()
       }}

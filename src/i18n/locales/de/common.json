@@ -864,6 +864,7 @@
       "remaining_members_other": "+{{count}} weitere",
       "search": "Name, Nachname, E-Mail oder Nummer",
       "search_label": "Mitglieder suchen",
+      "search_locked": "Speichere oder verwirf deine Änderungen, um zu suchen",
       "select_all": "Alle auswählen",
       "select_group": "Gruppe auswählen",
       "select_hint": "Mitglieder auswählen, um Sammelaktionen durchzuführen",

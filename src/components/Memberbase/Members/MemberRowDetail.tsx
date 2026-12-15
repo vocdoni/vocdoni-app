@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { type Member } from '~src/queries/members'
 import { DeleteMemberModal, DeleteModes } from './DeleteMembersDialog'
 import { MemberFields } from './MemberFields'
+import { type OpenEdits } from './MembersShared'
 import { useMemberForm } from './useMemberForm'
 
 type MemberDetailFormProps = {
@@ -11,11 +12,11 @@ type MemberDetailFormProps = {
   onClose: () => void
   // The list's Discard-or-Close button, focused when the list refuses to switch rows over these changes
   actionRef?: Ref<HTMLButtonElement>
-  onChangesChange?: (changed: boolean) => void
+  onEditsChange?: (edits: OpenEdits) => void
 }
 
 // The edit form of one member, opened under its table row or phone card.
-export const MemberDetailForm = ({ member, onClose, actionRef, onChangesChange }: MemberDetailFormProps) => {
+export const MemberDetailForm = ({ member, onClose, actionRef, onEditsChange }: MemberDetailFormProps) => {
   const { t } = useTranslation()
   const [isDeleteOpen, setDeleteOpen] = useState(false)
   const form = useMemberForm({ member, onDone: onClose })
@@ -33,9 +34,9 @@ export const MemberDetailForm = ({ member, onClose, actionRef, onChangesChange }
   }
 
   useEffect(() => {
-    onChangesChange?.(hasChanges)
-    return () => onChangesChange?.(false)
-  }, [hasChanges])
+    onEditsChange?.({ hasChanges, isSubmitting })
+    return () => onEditsChange?.({ hasChanges: false, isSubmitting: false })
+  }, [hasChanges, isSubmitting])
 
   return (
     <>
@@ -68,6 +69,7 @@ export const MemberDetailForm = ({ member, onClose, actionRef, onChangesChange }
           isOpen
           onClose={() => setDeleteOpen(false)}
           mode={DeleteModes.SELECTED}
+          onDeleted={() => onClose()}
           rows={[
             {
               id: member.id,
@@ -86,10 +88,10 @@ export const MemberDetailForm = ({ member, onClose, actionRef, onChangesChange }
 type MemberRowDetailProps = MemberDetailFormProps
 
 // Sits right under the member's row, in normal flow so the rows around it stay in view.
-export const MemberRowDetail = ({ member, onClose, actionRef, onChangesChange }: MemberRowDetailProps) => (
+export const MemberRowDetail = ({ member, onClose, actionRef, onEditsChange }: MemberRowDetailProps) => (
   <Table.Row data-current>
     <Table.Cell colSpan={6} className='ph-no-capture'>
-      <MemberDetailForm member={member} onClose={onClose} actionRef={actionRef} onChangesChange={onChangesChange} />
+      <MemberDetailForm member={member} onClose={onClose} actionRef={actionRef} onEditsChange={onEditsChange} />
     </Table.Cell>
   </Table.Row>
 )

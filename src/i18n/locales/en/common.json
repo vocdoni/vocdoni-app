@@ -864,6 +864,7 @@
       "remaining_members_other": "+{{count}} more",
       "search": "Name, surname, email or number",
       "search_label": "Search members",
+      "search_locked": "Save or discard your changes to search",
       "select_all": "Select all",
       "select_group": "Select group",
       "select_hint": "Select members to perform bulk actions",
