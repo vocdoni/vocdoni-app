@@ -82,15 +82,17 @@ export const DeleteMemberModal = ({ isOpen, onClose, mode, rows, ...props }: Del
 
   const singleName = !isDeleteAllMode && selectedRows.length === 1 ? memberAlias(selectedRows[0]) : ''
   const fallbackName = t('members.table.this_member', { defaultValue: 'this member' })
+  const title = t('memberbase.delete_member.title', {
+    defaultValue: 'Delete {{name}}?',
+    defaultValue_other: 'Delete {{count}} members?',
+    count: selectedCount,
+    name: singleName || fallbackName,
+  })
 
   return (
     <ConfirmDialog
-      title={t('memberbase.delete_member.title', {
-        defaultValue: 'Delete {{name}}?',
-        defaultValue_other: 'Delete {{count}} members?',
-        count: selectedCount,
-        name: singleName || fallbackName,
-      })}
+      // ph-no-capture: the title carries the member's name, which session replays must not record.
+      title={singleName ? <span className='ph-no-capture'>{title}</span> : title}
       description={
         isFetchingAll
           ? t('memberbase.delete_member.loading', {
@@ -115,7 +117,8 @@ export const DeleteMemberModal = ({ isOpen, onClose, mode, rows, ...props }: Del
       {...props}
     >
       {!isDeleteAllMode && selectedRows.length > 0 && (
-        <List.Root variant='marker'>
+        // ph-no-capture: the listed names are member data, which session replays must not record.
+        <List.Root variant='marker' className='ph-no-capture'>
           {selectedRows.slice(0, LISTED_NAMES).map((row) => (
             <List.Item key={row.id}>{memberAlias(row) || fallbackName}</List.Item>
           ))}
