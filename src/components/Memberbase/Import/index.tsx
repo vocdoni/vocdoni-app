@@ -260,8 +260,6 @@ export const MembersImport = () => {
         )}
       </Stack>
       <ConfirmDialog
-        layout='inline'
-        separateCancel
         open={blocker.state === 'blocked'}
         onOpenChange={({ open }) => (!open ? blocker.reset?.() : undefined)}
         title={t('members.import.leave.title', { defaultValue: 'Leave the import?' })}

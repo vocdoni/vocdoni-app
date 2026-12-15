@@ -830,7 +830,7 @@
       "failed": "L'importation n'a pas pu démarrer",
       "leave": {
         "confirm": "Quitter sans importer",
-        "description": "Votre fichier n’a pas encore été importé. Si vous quittez maintenant, vous devrez le téléverser à nouveau.",
+        "description": "Votre fichier n’a pas encore été importé. Si vous quittez maintenant, vous devrez le charger à nouveau.",
         "title": "Quitter l’importation ?"
       },
       "match": {
