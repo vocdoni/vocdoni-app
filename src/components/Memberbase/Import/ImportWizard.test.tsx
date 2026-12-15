@@ -260,6 +260,21 @@ describe('MembersImport', () => {
     ).toBeInTheDocument()
   })
 
+  it('calls no API when every row is left out for its password', async () => {
+    setReactProvidersMock({
+      useOrganization: () => ({ organization: { address: '0x00000000000000000000000000000000000000AA' } }),
+    })
+    const user = userEvent.setup()
+    renderWizard()
+    await upload(user, 'Name;Email;Password\nAnna;anna@example.org;abc\n')
+    await user.click(await screen.findByRole('button', { name: 'Continue' }))
+    const importButton = screen.getByRole('button', { name: /^Import/ })
+    expect(importButton).toBeDisabled()
+    await user.click(importButton)
+
+    expect(members.mutateAsync).not.toHaveBeenCalled()
+  })
+
   it('refuses a file that takes the organization past the member limit', async () => {
     // The members it has count too: 49,999 plus the two people in the file
     members.existing = 49_999

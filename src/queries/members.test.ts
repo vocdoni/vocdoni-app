@@ -9,18 +9,10 @@ vi.mock('~components/Auth/useAuth', () => ({
   useAuth: () => getAuthMock(),
 }))
 
-vi.mock('react-router', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('react-router')>()
-  return {
-    ...actual,
-    useOutletContext: () => ({ jobId: 'job-1', setJobId: vi.fn() }),
-  }
-})
-
 describe('useImportJobProgress', () => {
   it('is disabled and does not fetch when organization is null', () => {
     // organization stays null (default mock); query must not fire
-    const { result } = renderHook(() => useImportJobProgress(), {
+    const { result } = renderHook(() => useImportJobProgress('job-1'), {
       wrapper: AllProviders,
     })
 
@@ -35,7 +27,7 @@ describe('useImportJobProgress', () => {
       useOrganization: () => mockUseOrganization({ organization: { address: '0xabc' } }),
     })
 
-    const { result } = renderHook(() => useImportJobProgress(), {
+    const { result } = renderHook(() => useImportJobProgress('job-1'), {
       wrapper: AllProviders,
     })
 

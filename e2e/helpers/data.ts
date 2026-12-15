@@ -54,9 +54,9 @@ export const makeMembers = (count: number, seed: string, weights?: number[]): Te
 }
 
 /**
- * The members as a CSV buffer, matching the importer's expected header names.
- * The weight and password columns only exist when the members carry them — the
- * mapper in `importMembers` mirrors this, so both derive from the same data.
+ * The members as a CSV buffer. The headers are the field ids the import wizard
+ * matches on its own, so `importMembers` maps nothing. The weight and password
+ * columns only exist when the members carry them.
  */
 export const membersCsv = (members: TestMember[]): Buffer => {
   const weighted = members.some((m) => m.weight !== undefined)

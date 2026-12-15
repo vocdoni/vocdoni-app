@@ -91,8 +91,8 @@ export const signUpWithOrganization = async (page: Page, organizationName: strin
 }
 
 /**
- * Imports members through the CSV drawer: upload → map every column → submit →
- * wait until the members table actually lists them.
+ * Imports members through the import wizard: upload → columns auto-matched and
+ * reviewed → submit → receipt → wait until the members table actually lists them.
  *
  * The completion check is the members table, not the progress banner: the
  * banner is an intermediate signal, whereas "the members are in the memberbase"
@@ -102,7 +102,9 @@ export const signUpWithOrganization = async (page: Page, organizationName: strin
 export const importMembers = async (page: Page, members: TestMember[]): Promise<void> => {
   await page.goto('/admin/memberbase/members')
   await page.getByTestId('members-import-open').click()
+  await expect(page).toHaveURL(/\/admin\/memberbase\/import/)
 
+  // The headers are the field ids, so the wizard matches every column by itself
   const fileInput = page.locator('input[type="file"]').first()
   await expect(fileInput).toBeAttached()
   await fileInput.setInputFiles({
@@ -110,22 +112,14 @@ export const importMembers = async (page: Page, members: TestMember[]): Promise<
     mimeType: 'text/csv',
     buffer: membersCsv(members),
   })
+  await expect(page.locator('[data-step="match"]')).toBeVisible()
+  await page.locator('[data-step="match"] button[type="submit"]').click()
 
-  // The mapper starts empty — nothing is auto-detected — so every column the
-  // census will need must be mapped explicitly. The option labels are the CSV's
-  // own header names. `weight` (the voting power a weighted process reads) only
-  // exists when the members carry one, matching what `membersCsv` emitted.
-  const columns = ['name', 'surname', 'email', 'memberNumber']
-  if (members.some((member) => member.weight !== undefined)) columns.push('weight')
-  if (members.some((member) => member.password !== undefined)) columns.push('password')
-  for (const column of columns) {
-    await selectComboboxOption(page, page.locator(`#${column}`), column)
-  }
+  await expect(page.locator('[data-step="review"]')).toBeVisible()
+  await page.locator('[data-step="review"] button[type="submit"]').click()
+  await expect(page.locator('[data-step="done"]')).toBeVisible()
 
-  // `type=submit form=import-members` — targeting the form association avoids
-  // matching on the button's translated label.
-  await page.locator('button[form="import-members"]').click()
-
+  await page.goto('/admin/memberbase/members')
   const [first] = members
   await expect(page.getByText(first.email, { exact: false })).toBeVisible({ timeout: 120_000 })
 }

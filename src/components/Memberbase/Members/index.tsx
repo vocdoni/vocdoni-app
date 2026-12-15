@@ -1,5 +1,5 @@
 import { Box, Button, Card, Checkbox, Flex, Table, Text, useDisclosure } from '@chakra-ui/react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useOutletContext, useSearchParams } from 'react-router'
 import { useRoutedPagination } from '@vocdoni/react-components'
@@ -12,8 +12,10 @@ import {
   useMembersCount,
 } from '~src/queries/members'
 import { useTableAsCards } from '~components/ui/useTableAsCards'
+import { useAuth } from '~components/Auth/useAuth'
+import { ImportProgress } from '../Import/ImportProgress'
+import { getStoredImportJobId, readAccountId, setStoredImportJobId } from '../importJobStorage'
 import { useTable } from '../TableProvider'
-import { ImportProgress } from './Import'
 import { DeleteMemberModal, DeleteModes } from './DeleteMembersDialog'
 import { AddMembersToGroupDrawer } from './AddToGroupDrawer'
 import { AddMembersToCensusDrawer } from './AddToCensusDrawer'
@@ -38,6 +40,12 @@ const MembersTable = () => {
   const { allVisibleSelected, someSelected, selectedRows, toggleAll, isPlaceholderData, data, isLoading, error } =
     useTable()
   const openMember = useOpenMember(data)
+  const { currentAddress } = useAuth()
+  const accountId = readAccountId(currentAddress)
+  const [importJobId, setImportJobId] = useState(() => getStoredImportJobId(accountId))
+  useEffect(() => {
+    setImportJobId(getStoredImportJobId(accountId))
+  }, [accountId])
   const { debouncedSearch } = useOutletContext<MemberbaseTabsContext>()
   const { total } = useMembersCount()
   const { pagination } = useRoutedPagination()
@@ -93,9 +101,14 @@ const MembersTable = () => {
 
   const clearSort = () => goToFirstPage((params) => writeMemberSort(params, null))
 
+  const dismissImport = () => {
+    setStoredImportJobId(null, accountId)
+    setImportJobId(null)
+  }
+
   return (
     <>
-      <ImportProgress />
+      <ImportProgress jobId={importJobId} onDismiss={dismissImport} />
       <Flex
         direction={{ base: 'column', md: 'row' }}
         justify='space-between'

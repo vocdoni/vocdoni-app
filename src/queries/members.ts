@@ -1,11 +1,10 @@
 import { useMutation, useQuery, useQueryClient, type PlaceholderDataFunction } from '@tanstack/react-query'
 import { useOrganization } from '@vocdoni/react-components'
 import { PaginationResponse } from '~src/queries/pagination'
-import { useOutletContext, useParams, useSearchParams } from 'react-router'
+import { useParams, useSearchParams } from 'react-router'
 import { useCallback } from 'react'
 import { ApiEndpoints } from '~components/Auth/api'
 import { useAuth } from '~components/Auth/useAuth'
-import type { MemberbaseTabsContext } from '~components/Memberbase'
 import { requireOrganizationAddress } from '~utils/organization'
 import { QueryKeys } from './keys'
 
@@ -216,20 +215,17 @@ export const useDeleteMembers = () => {
   })
 }
 
-// The import page sits outside the members tabs, so it passes its job id and has no outlet context
-export const useImportJobProgress = (jobId?: string | null) => {
-  const outletContext = useOutletContext<MemberbaseTabsContext | undefined>()
-  const currentJobId = (jobId === undefined ? outletContext?.jobId : jobId) ?? null
+export const useImportJobProgress = (jobId: string | null) => {
   const { bearedFetch } = useAuth()
   const { organization } = useOrganization()
 
   // Authenticated so the response includes per-row import `errors`, which are
   // stripped for anonymous requests.
-  const url = ApiEndpoints.Job.replace('{jobId}', currentJobId ?? '')
+  const url = ApiEndpoints.Job.replace('{jobId}', jobId ?? '')
 
   return useQuery({
-    enabled: Boolean(currentJobId && organization?.address),
-    queryKey: QueryKeys.organization.membersImportProgress(organization?.address, currentJobId ?? undefined),
+    enabled: Boolean(jobId && organization?.address),
+    queryKey: QueryKeys.organization.membersImportProgress(organization?.address, jobId ?? undefined),
     queryFn: () => bearedFetch<ImportJob>(url),
     retry: false,
     // A job's status is only true now, and a revisit must not show it as still running

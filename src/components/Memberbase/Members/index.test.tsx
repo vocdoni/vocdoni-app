@@ -24,8 +24,9 @@ const editMutate = vi.hoisted(() => vi.fn())
 
 // MembersTable mounts filters, drawers and the delete modal that hit member/group
 // queries on render; stub them so the test stays focused on the breakpoint swap.
+const auth = vi.hoisted(() => ({ currentAddress: undefined as string | undefined }))
 vi.mock('~components/Auth/useAuth', () => ({
-  useAuth: () => ({ bearedFetch: vi.fn().mockResolvedValue(null) }),
+  useAuth: () => ({ bearedFetch: vi.fn().mockResolvedValue(null), currentAddress: auth.currentAddress }),
 }))
 
 vi.mock('~src/queries/members', async (importOriginal) => {
@@ -56,10 +57,10 @@ vi.mock('~src/queries/groups', async (importOriginal) => {
   }
 })
 
-// The import UI and add-member manager are orthogonal to the list layout.
-vi.mock('./Import', () => ({
-  ImportMembers: () => null,
-  ImportProgress: () => null,
+// The import progress and add-member manager are orthogonal to the list layout.
+const importProgress = vi.hoisted(() => vi.fn<(props: unknown) => null>(() => null))
+vi.mock('../Import/ImportProgress', () => ({
+  ImportProgress: (props: unknown) => importProgress(props),
 }))
 vi.mock('./Manager', () => ({
   MemberManager: () => null,
@@ -856,5 +857,32 @@ describe('MembersTable placeholder rows', () => {
 
     expectRowsLocked(false)
     expect(screen.getByRole('cell', { name: 'Ada' }).closest('tbody')).not.toHaveAttribute('aria-busy')
+  })
+})
+
+describe('MembersTable import job', () => {
+  afterEach(() => {
+    localStorage.clear()
+    auth.currentAddress = undefined
+  })
+
+  it('follows the signed-in account when it changes', () => {
+    localStorage.setItem('memberbaseImportJobId:0xaaa', 'job-a')
+    localStorage.setItem('memberbaseImportJobId:0xbbb', 'job-b')
+    auth.currentAddress = '0xAAA'
+    const { rerender } = renderMembers()
+
+    expect(importProgress).toHaveBeenLastCalledWith(expect.objectContaining({ jobId: 'job-a' }))
+
+    auth.currentAddress = '0xBBB'
+    rerender(
+      <TestMemoryRouter initialEntries={['/admin/memberbase/members/1']}>
+        <TableProvider data={members} initialColumns={columns}>
+          <MembersTable />
+        </TableProvider>
+      </TestMemoryRouter>
+    )
+
+    expect(importProgress).toHaveBeenLastCalledWith(expect.objectContaining({ jobId: 'job-b' }))
   })
 })

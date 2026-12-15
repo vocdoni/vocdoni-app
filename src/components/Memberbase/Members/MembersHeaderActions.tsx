@@ -1,7 +1,8 @@
 import { Button, Flex, Icon } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
-import { AddIcon } from '~theme/icons'
-import { ImportMembers } from './Import'
+import { Link as RouterLink } from 'react-router'
+import { Routes } from '~routes'
+import { AddIcon, UploadIcon } from '~theme/icons'
 import { MemberManager } from './Manager'
 
 export const MembersHeaderActions = () => {
@@ -9,7 +10,13 @@ export const MembersHeaderActions = () => {
 
   return (
     <Flex gap='2'>
-      <ImportMembers />
+      <Button asChild variant='outline'>
+        {/* data-testid: the e2e flow opens the import wizard through this link */}
+        <RouterLink to={Routes.dashboard.memberbase.import} data-testid='members-import-open'>
+          <Icon as={UploadIcon} />
+          {t('members.import.open', { defaultValue: 'Import members' })}
+        </RouterLink>
+      </Button>
       <MemberManager
         restoreDraft
         control={

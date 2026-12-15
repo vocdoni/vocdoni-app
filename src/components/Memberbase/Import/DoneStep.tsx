@@ -253,7 +253,7 @@ export const DoneStep = ({
             title={t('members.import.done.receipt_title', { defaultValue: 'What we did for you' })}
           />
           {/* ph-no-capture: column names can be personal ("Jordi's notes") */}
-          <List.Root className='ph-no-capture' variant='marker' ps='5' gap='1.5' textStyle='body-sm'>
+          <List.Root className='ph-no-capture' variant='marker' size='compact'>
             {receipt.map((item, index) => (
               <List.Item key={`${item.kind}-${index}`}>{receiptText(item)}</List.Item>
             ))}
@@ -283,7 +283,7 @@ export const DoneStep = ({
             }
           />
           {/* ph-no-capture: names and the backend's messages quote the members' data */}
-          <List.Root className='ph-no-capture' variant='marker' ps='5' gap='1.5' textStyle='body-sm'>
+          <List.Root className='ph-no-capture' variant='marker' size='compact'>
             {failures.rows.slice(0, LISTED_FAILURES).map((row) => (
               <List.Item key={row.tableRow}>
                 <Text as='span' textStyle='figure' color='fg.muted'>
