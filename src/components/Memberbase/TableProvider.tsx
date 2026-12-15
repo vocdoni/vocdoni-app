@@ -77,16 +77,6 @@ const useTableProvider = ({
     setColumnsState((prev) => computeColumns({ initialColumns, prevColumns: prev }))
   }, [initialColumns])
 
-  const setColumns = (updatedColumns: TableColumn[]) => {
-    const visibleIds = updatedColumns.filter((column) => column.visible).map((column) => column.id)
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(visibleIds))
-    } catch (e) {
-      console.warn('Error saving column visibility to localStorage:', e)
-    }
-    setColumnsState(updatedColumns)
-  }
-
   const isSelected = (id: string) => selectedRows.some((row) => row.id === id)
 
   const allVisibleSelected = data.length && data.every((item) => isSelected(item.id))
@@ -132,7 +122,6 @@ const useTableProvider = ({
     toggleAll,
     toggleOne,
     columns,
-    setColumns,
   }
 }
 
