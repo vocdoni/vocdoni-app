@@ -1,3 +1,5 @@
+export const MASK_DOTS = '•••'
+
 const maskedFields = new Set<string>(['phone', 'password'])
 
 // value may be undefined for optional/empty member fields, so guard it before

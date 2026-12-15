@@ -3,7 +3,14 @@ import { ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { AllProviders, createTestQueryClient, TestMemoryRouter } from '~src/test-utils'
 import { getAuthMock, setAuthMock, setReactProvidersMock } from '~src/test-utils-react-providers-mock'
-import { nextMemberSort, parseMemberSort, useMembersCount, usePaginatedMembers } from './members'
+import {
+  nextMemberSort,
+  parseMemberSort,
+  useImportJobProgress,
+  useInvalidateMembers,
+  useMembersCount,
+  usePaginatedMembers,
+} from './members'
 
 vi.mock('~components/Auth/useAuth', () => ({
   useAuth: () => getAuthMock(),
@@ -232,5 +239,52 @@ describe('usePaginatedMembers placeholder data', () => {
     await waitFor(() => expect(bearedFetch).toHaveBeenCalledTimes(2))
     expect(result.current.isPlaceholderData).toBe(false)
     expect(result.current.data).toBeUndefined()
+  })
+})
+
+describe('useInvalidateMembers', () => {
+  it('invalidates the members queries of the current organization', async () => {
+    setAuthMock({ bearedFetch: vi.fn() })
+    setReactProvidersMock({ useOrganization: () => ({ organization: { address: '0xorg' } }) })
+    const queryClient = createTestQueryClient()
+    const invalidate = vi.spyOn(queryClient, 'invalidateQueries').mockResolvedValue(undefined)
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <AllProviders queryClient={queryClient}>
+        <TestMemoryRouter initialEntries={['/']}>{children}</TestMemoryRouter>
+      </AllProviders>
+    )
+    const { result } = renderHook(() => useInvalidateMembers(), { wrapper })
+
+    await result.current()
+
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['organizations', 'members', '0xorg'], exact: false })
+  })
+})
+
+describe('useImportJobProgress', () => {
+  const renderJobHook = (jobId?: string | null) => {
+    const bearedFetch = vi.fn().mockResolvedValue({ status: 'pending' })
+    setAuthMock({ bearedFetch })
+    setReactProvidersMock({ useOrganization: () => ({ organization: { address: '0xorg' } }) })
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <AllProviders queryClient={createTestQueryClient()}>
+        <TestMemoryRouter initialEntries={['/admin/memberbase/import']}>{children}</TestMemoryRouter>
+      </AllProviders>
+    )
+    renderHook(() => useImportJobProgress(jobId), { wrapper })
+    return bearedFetch
+  }
+
+  it('follows the job it is given, outside the members tabs', async () => {
+    const bearedFetch = renderJobHook('job-1')
+
+    await waitFor(() => expect(bearedFetch).toHaveBeenCalledWith(expect.stringContaining('job-1')))
+  })
+
+  it('stays idle without a job id', async () => {
+    const bearedFetch = renderJobHook(null)
+
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(bearedFetch).not.toHaveBeenCalled()
   })
 })

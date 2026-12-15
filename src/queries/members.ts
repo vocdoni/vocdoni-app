@@ -1,4 +1,4 @@
-import { useMutation, useQuery, type PlaceholderDataFunction } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient, type PlaceholderDataFunction } from '@tanstack/react-query'
 import { useOrganization } from '@vocdoni/react-components'
 import { PaginationResponse } from '~src/queries/pagination'
 import { useOutletContext, useParams, useSearchParams } from 'react-router'
@@ -169,6 +169,13 @@ export const useMembersCount = () => {
   return { ...query, total: query.data?.pagination?.totalItems }
 }
 
+export const useInvalidateMembers = () => {
+  const queryClient = useQueryClient()
+  const { organization } = useOrganization()
+  return () =>
+    queryClient.invalidateQueries({ queryKey: QueryKeys.organization.members(organization?.address), exact: false })
+}
+
 export const useAddMembers = (isAsync: boolean = false) => {
   const { bearedFetch } = useAuth()
   const { organization } = useOrganization()
@@ -209,18 +216,20 @@ export const useDeleteMembers = () => {
   })
 }
 
-export const useImportJobProgress = () => {
-  const { jobId } = useOutletContext<MemberbaseTabsContext>()
+// The import page sits outside the members tabs, so it passes its job id and has no outlet context
+export const useImportJobProgress = (jobId?: string | null) => {
+  const outletContext = useOutletContext<MemberbaseTabsContext | undefined>()
+  const currentJobId = (jobId === undefined ? outletContext?.jobId : jobId) ?? null
   const { bearedFetch } = useAuth()
   const { organization } = useOrganization()
 
   // Authenticated so the response includes per-row import `errors`, which are
   // stripped for anonymous requests.
-  const url = ApiEndpoints.Job.replace('{jobId}', jobId)
+  const url = ApiEndpoints.Job.replace('{jobId}', currentJobId ?? '')
 
   return useQuery({
-    enabled: Boolean(jobId && organization?.address),
-    queryKey: QueryKeys.organization.membersImportProgress(organization?.address, jobId),
+    enabled: Boolean(currentJobId && organization?.address),
+    queryKey: QueryKeys.organization.membersImportProgress(organization?.address, currentJobId ?? undefined),
     queryFn: () => bearedFetch<ImportJob>(url),
     retry: false,
     // A job's status is only true now, and a revisit must not show it as still running
