@@ -554,6 +554,24 @@ describe('MembersTable member rows opened in place', () => {
 
     expect(screen.getByLabelText('First Name')).toHaveValue('Alan')
   })
+  it('removes only the deleted member from the selection when deleting from its open row', async () => {
+    const user = userEvent.setup()
+    renderMembers()
+
+    await user.click(screen.getByRole('checkbox', { name: 'Select Ada Lovelace' }))
+    await user.click(screen.getByRole('checkbox', { name: 'Select Alan Turing' }))
+    expect(screen.getByText('2 selected')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: "Open Ada Lovelace's card" }))
+    // The selection bar has a Delete button too; the row's is the one inside its form
+    const rowDelete = screen.getAllByRole('button', { name: 'Delete' }).find((button) => button.closest('form'))
+    await user.click(rowDelete)
+    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Delete member' }))
+
+    expect(await screen.findByText('1 selected')).toBeInTheDocument()
+    expect(screen.getByRole('checkbox', { name: 'Select Ada Lovelace' })).not.toBeChecked()
+    expect(screen.getByRole('checkbox', { name: 'Select Alan Turing' })).toBeChecked()
+  })
 })
 
 // Placeholder rows are the previous page or sort, kept on screen while the requested one loads.
