@@ -1,19 +1,16 @@
-import { useTranslation } from 'react-i18next'
-import { AuthShowcase, useIntegratorTestimonials } from '~components/Auth/vertical'
-import { GenericAccent } from '~components/Auth/vertical/registry'
+import { AuthShowcase, AuthTrustBar, useIntegratorAuth } from '~components/Auth/vertical'
 import { Routes } from '~routes'
 import { AuthLayout } from './LayoutAuth'
 
-// The integrators app shows a partner's quote beside the form, but no trust bar: its logo row is a customer list.
+// Same chrome as the account screens: a partner's quote beside the form and the customer row below it.
 const LayoutIntegratorsAuth = () => {
-  const { t } = useTranslation()
-  const [testimonial] = useIntegratorTestimonials()
-  const label = t('auth.integrators.showcase_label', { defaultValue: 'Integrators' })
+  const { showcase, trustBar } = useIntegratorAuth()
 
   return (
     <AuthLayout
       signInPath={Routes.integrators.signIn}
-      aside={<AuthShowcase vertical={{ accent: GenericAccent, copy: { label }, testimonial }} />}
+      aside={<AuthShowcase vertical={showcase} />}
+      footer={<AuthTrustBar vertical={trustBar} />}
     />
   )
 }
