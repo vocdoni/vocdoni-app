@@ -133,8 +133,13 @@ const MemberTableItem = ({ member, open, onToggle, onClose, openRow }: MemberTab
         </Table.Cell>
         <Table.Cell className='ph-no-capture'>
           <Link asChild variant='title' textStyle='body-strong'>
-            <button type='button' aria-expanded={open} onClick={onToggle}>
-              {member.name || alias}
+            {/* Without a first name, the alias names the button, so the surname is not shown twice. */}
+            <button type='button' aria-expanded={open} aria-label={member.name ? undefined : alias} onClick={onToggle}>
+              {member.name || (
+                <Text as='span' color='fg.subtle'>
+                  {t('members.table.no_name', { defaultValue: 'No first name' })}
+                </Text>
+              )}
             </button>
           </Link>
         </Table.Cell>

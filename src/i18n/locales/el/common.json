@@ -847,6 +847,7 @@
       "no_active_processes": "Δεν βρέθηκαν ενεργές διαδικασίες",
       "no_contact": "Χωρίς email ή κινητό",
       "no_email": "Χωρίς email",
+      "no_name": "Χωρίς όνομα",
       "no_results": "Δεν βρέθηκαν μέλη",
       "number_column": "Αρ.",
       "open_card": "Άνοιγμα κάρτας {{name}}",
