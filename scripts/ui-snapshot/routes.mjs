@@ -230,8 +230,8 @@ export const ROUTES = [
     states: [{ slug: 'add-member', open: [[['button', /^Add member$/i]]] }],
   },
   {
-    slug: 'memberbase-groups',
-    path: '/admin/memberbase/groups',
+    slug: 'memberbase-censuses',
+    path: '/admin/memberbase/censuses',
     states: [{ slug: 'group-menu', open: [[['button', /^More options$/]]] }],
   },
   { slug: 'settings-organization', path: '/admin/settings/organization' },

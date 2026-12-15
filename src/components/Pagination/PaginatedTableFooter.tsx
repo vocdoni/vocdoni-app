@@ -25,9 +25,11 @@ const PageOutOf = ({ page, total }: { page: number; total: number }) => (
 type RoutedPaginatedTableFooterProps = {
   // Optional context rendered before the page indicator, e.g. the range of rows on screen.
   summary?: ReactNode
+  // Off when the page size is fixed, so there is no choice to offer.
+  rowsPerPage?: boolean
 }
 
-const RoutedPaginatedTableFooter = ({ summary }: RoutedPaginatedTableFooterProps) => {
+const RoutedPaginatedTableFooter = ({ summary, rowsPerPage = true }: RoutedPaginatedTableFooterProps) => {
   const { pagination, page } = useRoutedPagination()
 
   if (!pagination) return null
@@ -37,7 +39,7 @@ const RoutedPaginatedTableFooter = ({ summary }: RoutedPaginatedTableFooterProps
 
   return (
     <Box {...rowStyle} justifyContent={{ base: 'flex-start', md: 'space-between' }}>
-      <RowsPerPageSelect />
+      {rowsPerPage && <RowsPerPageSelect />}
       <Box {...rowStyle}>
         {summary}
         <PageOutOf page={currentPage} total={total} />

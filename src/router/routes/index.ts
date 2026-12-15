@@ -61,6 +61,7 @@ export const Routes = {
     memberbase: {
       base: '/admin/memberbase',
       members: '/admin/memberbase/members/:page?',
+      censuses: '/admin/memberbase/censuses',
       groups: '/admin/memberbase/groups',
     },
     census: {
