@@ -1,5 +1,5 @@
 import { Flex, IconButton } from '@chakra-ui/react'
-import { type Ref, type RefObject, useRef, useState } from 'react'
+import { type Ref, type RefObject, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { InlineLoader } from '~components/ui/Loader'
 import { ChevronDownIcon, ChevronRightIcon } from '~theme/icons'
@@ -29,10 +29,14 @@ export type OpenRow = {
 
 // One member is open at a time: opening another closes the first, and a second click closes it. While the open
 // row has unsaved changes, opening or closing a row keeps it open and focuses its Discard changes button.
-export const useOpenMember = () => {
+export const useOpenMember = (members: Member[]) => {
   const [openId, setOpenId] = useState<string | null>(null)
   const [hasChanges, setHasChanges] = useState(false)
   const actionRef = useRef<HTMLButtonElement>(null)
+  // A member that left the list (a new page, sort or search) closes, so it does not reopen when it comes back.
+  useEffect(() => {
+    if (openId && !members.some((member) => member.id === openId)) setOpenId(null)
+  }, [members, openId])
   const toggleOpen = (id: string) => {
     if (hasChanges) {
       actionRef.current?.focus()

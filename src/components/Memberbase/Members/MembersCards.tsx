@@ -9,7 +9,7 @@ import { EmptyMembersMessage } from './MembersEmpty'
 
 export const MembersCardList = () => {
   const { data = [], isFetching, isUpdatingRows, isPlaceholderData } = useTable()
-  const { openId, toggleOpen, closeOpen, openRow } = useOpenMember()
+  const { openId, toggleOpen, closeOpen, openRow } = useOpenMember(data)
 
   if (!data.length) return isFetching ? <MembersLoading /> : <EmptyMembersMessage />
 
