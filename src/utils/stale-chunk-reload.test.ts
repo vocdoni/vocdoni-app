@@ -6,21 +6,22 @@ const CSS_URL = '/assets/x.css'
 const fakeWindow = ({ onLine = true }: { onLine?: boolean } = {}) => {
   const storage = new Map<string, string>()
   const reload = vi.fn()
+  let build = 'build-1'
   const win = {
     navigator: { onLine },
+    document: { querySelector: () => ({ content: build }) },
     sessionStorage: {
       getItem: (key: string) => storage.get(key) ?? null,
       setItem: (key: string, value: string) => storage.set(key, value),
     },
     location: { reload },
   } as unknown as Window
-  return { win, reload }
+  return { win, reload, deploy: (next: string) => (build = next) }
 }
 
 describe('reloadForStaleChunk', () => {
   afterEach(() => {
     vi.useRealTimers()
-    vi.unstubAllGlobals()
   })
 
   it.each([
@@ -77,14 +78,14 @@ describe('reloadForStaleChunk', () => {
   })
 
   it('reloads once per build for a Safari message that carries no chunk URL', () => {
-    const { win, reload } = fakeWindow()
+    const { win, reload, deploy } = fakeWindow()
     const error = new Error('Importing a module script failed.')
 
     reloadForStaleChunk(error, win)
     reloadForStaleChunk(error, win)
     expect(reload).toHaveBeenCalledTimes(1)
 
-    vi.stubGlobal('__BUILD_ID__', 'build-2')
+    deploy('build-2')
     reloadForStaleChunk(error, win)
 
     expect(reload).toHaveBeenCalledTimes(2)

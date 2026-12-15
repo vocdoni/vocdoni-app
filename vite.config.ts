@@ -33,8 +33,6 @@ const viteconfig = ({ mode }: { mode: string }) => {
 
   return defineConfig({
     base,
-    // Identifies the build so the stale-chunk guard resets after each deploy.
-    define: { __BUILD_ID__: JSON.stringify(String(Date.now())) },
     resolve: {
       // The integrator-sdk packages (@vocdoni/api-*, @vocdoni/react-providers) are
       // consumed via pnpm `link:`, so their symlinked node_modules would otherwise

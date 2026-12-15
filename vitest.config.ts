@@ -5,7 +5,6 @@ import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
   plugins: [react(), tsconfigPaths()],
-  define: { __BUILD_ID__: JSON.stringify('test') },
   test: {
     globals: true,
     environment: 'jsdom',
