@@ -31,6 +31,9 @@
     "anonymous_receipt_gone": "Dein Beleg wurde bei der Stimmabgabe angezeigt und kann nicht erneut abgerufen werden."
   },
   "auth": {
+    "integrators": {
+      "showcase_label": "Integratoren"
+    },
     "showcase": {
       "fallback_headline": "Entscheidungen, die deine Mitglieder überprüfen können"
     },
@@ -1790,6 +1793,10 @@
     "granollers": {
       "position": "Kommunikationsverantwortliche(r)",
       "text": "Bei «Granollers Primàries» verstehen wir digitale Beteiligung als ein Schlüsselinstrument zur Erweiterung und Erleichterung der Bürgerbeteiligung. Deshalb suchten wir eine Plattform, die Neutralität, Transparenz und höchste Sicherheit bei Abstimmungsprozessen gewährleistet. Vocdoni bietet all das, und deshalb haben wir es für unsere Vorwahlen gewählt und planen, es auch bei zukünftigen Konsultationen einzusetzen."
+    },
+    "henza": {
+      "position": "Gründer",
+      "text": "Bei Henza suchten wir für die Versammlungen unserer Kunden eine Plattform für verifizierbare Abstimmungen mit spanischsprachiger Oberfläche. Mit Vocdoni haben wir zwei Abstimmungen für einen Verein mit 76 Mitgliedern durchgeführt, ganz ohne Zwischenfälle, und jede unserer Fragen wurde noch am selben Tag geklärt."
     },
     "icoes": {
       "company": "Pflegekammer von Sevilla",

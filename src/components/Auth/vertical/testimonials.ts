@@ -235,3 +235,28 @@ export const useAuthTestimonials = (): AuthTestimonial[] => {
     },
   ]
 }
+
+/**
+ * Quotes for the integrators sign-in panel: partners who run votes for their own clients. Kept out of
+ * the account pool above, which speaks for the customer's own sector. Same wording rules apply: the
+ * Henza quote is the author's approved Spanish text, mirrored from vocdoni.io
+ * (`testimonials_marquee.items.18`).
+ */
+export const useIntegratorTestimonials = (): AuthTestimonial[] => {
+  const { t } = useTranslation()
+
+  return [
+    {
+      id: 'henza',
+      author: 'Alejandro Celada',
+      position: t('testimonials.henza.position', { defaultValue: 'Founder' }),
+      company: 'Henza',
+      quote: t('testimonials.henza.text', {
+        defaultValue:
+          "At Henza we were looking for a verifiable voting platform with a Spanish-language interface for our clients' assemblies. With Vocdoni we ran two votes for an association of 76 members without a single incident, and every question we had was resolved the same day.",
+      }),
+      verticals: ['associations'],
+      logo: 'henza',
+    },
+  ]
+}

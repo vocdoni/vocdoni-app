@@ -31,6 +31,7 @@ export const LogoTones: Record<string, string> = {
   erc: '#301915',
   foodcoop: '#2b2a1f',
   granollers: '#2e1817',
+  henza: '#1a252b',
   icoes: '#152e30',
   intersindical: '#301515',
   omnium: '#301a15',

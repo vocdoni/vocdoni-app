@@ -31,6 +31,9 @@
     "anonymous_receipt_gone": "Zure egiaztagiria bozkatu zenuenean erakutsi zen, eta ezin da berreskuratu."
   },
   "auth": {
+    "integrators": {
+      "showcase_label": "Integradoreak"
+    },
     "showcase": {
       "fallback_headline": "Zure kideek egiazta ditzaketen erabakiak"
     },
@@ -1790,6 +1793,10 @@
     "granollers": {
       "position": "Komunikazio arduraduna",
       "text": "«Granollers Primàries»n, parte-hartze digitala herritarren parte-hartzea zabaltzeko eta errazteko funtsezko tresnatzat ulertzen dugu. Horregatik, boto-emate prozesuetan neutraltasuna, gardentasuna eta segurtasunik handiena bermatzen zituen plataforma baten bila ginen. Vocdoni-k hori guztia eskaintzen du, eta horregatik hautatu genuen gure primarioetarako, eta etorkizuneko kontsultetan erabiltzen jarraitzea aurreikusten dugu."
+    },
+    "henza": {
+      "position": "Sortzailea",
+      "text": "Henzan bozketa egiaztagarriko plataforma bat bilatzen genuen, gaztelaniazko interfazearekin, gure bezeroen batzarretarako. Vocdonirekin bi bozketa antolatu genituen 76 bazkideko elkarte batentzat, inolako gorabeherarik gabe, eta izan genuen zalantza oro egun berean argitu zen."
     },
     "icoes": {
       "company": "Sevillako Erizaintzako Elkargo Ofiziala",

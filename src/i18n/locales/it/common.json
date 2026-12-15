@@ -31,6 +31,9 @@
     "anonymous_receipt_gone": "La tua ricevuta è stata mostrata al momento del voto e non può essere recuperata."
   },
   "auth": {
+    "integrators": {
+      "showcase_label": "Integratori"
+    },
     "showcase": {
       "fallback_headline": "Decisioni che i tuoi membri possono verificare"
     },
@@ -1822,6 +1825,10 @@
     "granollers": {
       "position": "Responsabile della comunicazione",
       "text": "Da «Granollers Primàries» intendiamo la partecipazione digitale come uno strumento chiave per ampliare e facilitare la partecipazione dei cittadini. Per questo cercavamo una piattaforma che garantisse neutralità, trasparenza e la massima sicurezza nei processi di voto. Vocdoni offre tutto questo ed è per questo motivo che l'abbiamo scelto per le nostre primarie e contiamo di continuare a utilizzarla in future consultazioni."
+    },
+    "henza": {
+      "position": "Fondatore",
+      "text": "In Henza cercavamo una piattaforma di voto verificabile e con interfaccia in spagnolo per le assemblee dei nostri clienti. Con Vocdoni abbiamo organizzato due votazioni per un'associazione di 76 soci, senza alcun problema, e ogni dubbio che abbiamo avuto è stato risolto in giornata."
     },
     "icoes": {
       "company": "Ordine Professionale degli Infermieri di Siviglia",
