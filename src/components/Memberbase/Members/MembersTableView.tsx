@@ -22,7 +22,7 @@ const COLUMN_COUNT = 6
 
 export const MembersList = () => {
   const { data = [], isFetching, isUpdatingRows, isPlaceholderData } = useTable()
-  const { openId, toggleOpen, closeOpen, openRow } = useOpenMember()
+  const { openId, toggleOpen, closeOpen, openRow } = useOpenMember(data)
 
   return (
     <Table.Body {...placeholderRowsStyle(isUpdatingRows, isPlaceholderData)}>

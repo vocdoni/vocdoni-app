@@ -546,6 +546,26 @@ describe('MembersTable member rows opened in place', () => {
     expect(screen.getByLabelText('First Name')).toHaveValue('Alan')
   })
 
+  it('keeps a row closed when its member comes back after leaving the list, without moving focus', async () => {
+    const user = userEvent.setup()
+    const page = (rows: any[]) => (
+      <TestMemoryRouter initialEntries={['/admin/memberbase/members/1']}>
+        <TableProvider data={rows} initialColumns={columns}>
+          <MembersTable />
+        </TableProvider>
+      </TestMemoryRouter>
+    )
+    const view = render(page(members))
+
+    await user.click(screen.getByRole('button', { name: "Open Ada Lovelace's card" }))
+    view.rerender(page([members[1]]))
+    view.rerender(page(members))
+
+    expect(screen.getByRole('button', { name: "Open Ada Lovelace's card" })).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByLabelText('First Name')).not.toBeInTheDocument()
+    expect(document.activeElement).toBe(document.body)
+  })
+
   it('hands focus back to the row button when the open row is closed', async () => {
     const user = userEvent.setup()
     renderMembers()
