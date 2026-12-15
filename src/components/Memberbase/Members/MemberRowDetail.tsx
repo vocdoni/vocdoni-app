@@ -68,7 +68,15 @@ export const MemberDetailForm = ({ member, onClose, actionRef, onChangesChange }
           isOpen
           onClose={() => setDeleteOpen(false)}
           mode={DeleteModes.SELECTED}
-          rows={[{ id: member.id, name: member.name, surname: member.surname }]}
+          rows={[
+            {
+              id: member.id,
+              name: member.name,
+              surname: member.surname,
+              email: member.email,
+              memberNumber: member.memberNumber,
+            },
+          ]}
         />
       )}
     </>
