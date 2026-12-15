@@ -1,13 +1,14 @@
 import { Icon, Link, Stack } from '@chakra-ui/react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { generatePath, Link as RouterLink, useNavigate, useSearchParams } from 'react-router'
+import { generatePath, Link as RouterLink, useBlocker, useNavigate, useSearchParams } from 'react-router'
 import { useOrganization } from '@vocdoni/react-components'
 import { useAuth } from '~components/Auth/useAuth'
 import { censusGrowthPaymentErrorMessage, paymentErrorToastOptions } from '~components/Pricing/payment-errors'
 import { useBuyRoomAction } from '~components/Pricing/useBuyRoomAction'
 import type { Table } from '~components/Spreadsheet/readTable'
 import { useToast } from '~components/Toast'
+import { ConfirmDialog } from '~components/ui/ConfirmDialog'
 import { PageSection } from '~components/ui/PageContainer'
 import { PageTitle } from '~components/ui/PageTitle'
 import { Routes } from '~routes'
@@ -75,7 +76,10 @@ export const MembersImport = () => {
   const [decisions, setDecisions] = useState<Record<string, DuplicateDecision>>({})
   const [submitted, setSubmitted] = useState<Submitted>()
 
-  useLeaveGuard(step === 'match' || step === 'review')
+  // Matched or reviewed rows that aren't sent yet: leaving the page or the app would drop them
+  const isUnsent = (step === 'match' || step === 'review') && !addMembers.isPending
+  const blocker = useBlocker(isUnsent)
+  useLeaveGuard(isUnsent)
 
   const labels = useMemo(
     () => Object.fromEntries(fields.map((field) => [field.id, field.label])) as Record<MemberFieldId, string>,
@@ -255,6 +259,19 @@ export const MembersImport = () => {
           />
         )}
       </Stack>
+      <ConfirmDialog
+        layout='inline'
+        separateCancel
+        open={blocker.state === 'blocked'}
+        onOpenChange={({ open }) => (!open ? blocker.reset?.() : undefined)}
+        title={t('members.import.leave.title', { defaultValue: 'Leave the import?' })}
+        description={t('members.import.leave.description', {
+          defaultValue: 'Your file hasn’t been imported yet. If you leave now, you’ll need to upload it again.',
+        })}
+        confirmText={t('members.import.leave.confirm', { defaultValue: 'Leave without importing' })}
+        onCancel={() => blocker.reset?.()}
+        onConfirm={() => blocker.proceed?.()}
+      />
     </PageSection>
   )
 }

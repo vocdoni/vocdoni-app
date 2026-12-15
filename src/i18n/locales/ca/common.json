@@ -828,6 +828,11 @@
         "receipt_trimmed_other": "Hem tret els espais sobrants de {{formattedCount}} cel·les."
       },
       "failed": "No s'ha pogut iniciar la importació",
+      "leave": {
+        "confirm": "Surt sense importar",
+        "description": "El fitxer encara no s’ha importat. Si surts ara, hauràs de tornar-lo a pujar.",
+        "title": "Vols sortir de la importació?"
+      },
       "match": {
         "extra": "Guarda com a informació addicional",
         "fields": "Camps del membre",

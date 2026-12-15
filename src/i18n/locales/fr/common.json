@@ -828,6 +828,11 @@
         "receipt_trimmed_other": "Nous avons supprimé les espaces en trop de {{formattedCount}} cellules."
       },
       "failed": "L'importation n'a pas pu démarrer",
+      "leave": {
+        "confirm": "Quitter sans importer",
+        "description": "Votre fichier n’a pas encore été importé. Si vous quittez maintenant, vous devrez le téléverser à nouveau.",
+        "title": "Quitter l’importation ?"
+      },
       "match": {
         "extra": "Garder comme info supplémentaire",
         "fields": "Champs du membre",

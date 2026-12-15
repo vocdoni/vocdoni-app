@@ -1,6 +1,5 @@
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, Route, Routes } from 'react-router'
-import { render, screen, waitFor, within } from '~src/test-utils'
+import { createTestMemoryRouter, render, screen, TestRouterProvider, waitFor, within } from '~src/test-utils'
 import { setReactProvidersMock } from '~src/test-utils-react-providers-mock'
 import { MembersImport } from './index'
 
@@ -34,15 +33,17 @@ const CSV = [
   'Pere;pere@;;00124;No',
 ].join('\n')
 
-const renderWizard = (url = '/admin/memberbase/import?returnTo=/admin/processes/create') =>
-  render(
-    <MemoryRouter initialEntries={[url]}>
-      <Routes>
-        <Route path='/admin/memberbase/import' element={<MembersImport />} />
-        <Route path='/admin/processes/create' element={<h1>Draft</h1>} />
-      </Routes>
-    </MemoryRouter>
+const renderWizard = (url = '/admin/memberbase/import?returnTo=/admin/processes/create') => {
+  const router = createTestMemoryRouter(
+    [
+      { path: '/admin/memberbase/import', element: <MembersImport /> },
+      { path: '/admin/processes/create', element: <h1>Draft</h1> },
+      { path: '/admin/memberbase/members/:page?', element: <h1>Members</h1> },
+    ],
+    { initialEntries: [url] }
   )
+  return render(<TestRouterProvider router={router} />)
+}
 
 const upload = async (user: ReturnType<typeof userEvent.setup>, csv = CSV) => {
   const input = document.querySelector('input[type="file"]') as HTMLInputElement
@@ -106,6 +107,23 @@ describe('MembersImport', () => {
     const leaveAfter = new Event('beforeunload', { cancelable: true })
     window.dispatchEvent(leaveAfter)
     expect(leaveAfter.defaultPrevented).toBe(false)
+  })
+
+  it('asks before leaving the match step, and stays or leaves on the answer', async () => {
+    const user = userEvent.setup()
+    renderWizard()
+    await upload(user)
+    await screen.findByText('We matched 4 of 5 columns. Check them, then continue.')
+
+    await user.click(screen.getByRole('link', { name: 'Members' }))
+    expect(await screen.findByRole('dialog')).toHaveTextContent('Your file hasn’t been imported yet')
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cancel' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(screen.getByRole('heading', { level: 1, name: 'Import members' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('link', { name: 'Members' }))
+    await user.click(await screen.findByRole('button', { name: 'Leave without importing' }))
+    expect(await screen.findByRole('heading', { name: 'Members' })).toBeInTheDocument()
   })
 
   it('shows the receipt and the rows the job could not take whole', async () => {
