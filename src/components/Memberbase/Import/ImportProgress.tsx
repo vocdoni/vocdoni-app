@@ -55,12 +55,8 @@ export const ImportProgress = ({ jobId, onDismiss }: ImportProgressProps) => {
                     defaultValue: 'Importing your members… You can leave this page: we’ll email you when it’s done.',
                   })}
                 </Text>
-                <Progress.Root
-                  variant='job'
-                  value={job.progress}
-                  aria-label={t('members.import.banner.label', { defaultValue: 'Import progress' })}
-                >
-                  <Progress.Track>
+                <Progress.Root variant='job' value={job.progress}>
+                  <Progress.Track aria-label={t('members.import.banner.label', { defaultValue: 'Import progress' })}>
                     <Progress.Range />
                   </Progress.Track>
                 </Progress.Root>

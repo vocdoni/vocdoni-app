@@ -140,12 +140,8 @@ export const DoneStep = ({
               defaultValue_other: 'Importing {{formattedCount}} members…',
             })}
           </Heading>
-          <Progress.Root
-            variant='job'
-            value={job.progress}
-            aria-label={t('members.import.banner.label', { defaultValue: 'Import progress' })}
-          >
-            <Progress.Track>
+          <Progress.Root variant='job' value={job.progress}>
+            <Progress.Track aria-label={t('members.import.banner.label', { defaultValue: 'Import progress' })}>
               <Progress.Range />
             </Progress.Track>
           </Progress.Root>
