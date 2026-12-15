@@ -74,7 +74,7 @@ export const includedRows = (
 }
 
 export type MembersPayload = {
-  members: Record<string, unknown>[]
+  members: (Record<string, unknown> & { password?: string })[]
   /** The table row each member came from: job errors name members by their position */
   sourceRows: number[]
   /** Birth dates turned from day-first into YYYY-MM-DD */
@@ -95,7 +95,7 @@ export const buildMembersPayload = (
   let europeanDates = 0
   const members = rows.map((index) => {
     const { email, phone, birthDate, ...rest } = records[index]
-    const member: Record<string, unknown> = { ...rest }
+    const member: Record<string, unknown> & { password?: string } = { ...rest }
     if (isValidEmail(email)) member.email = email!.trim()
     if (isValidPhone(phone)) member.phone = cleanPhone(phone!)
     if (birthDate) {
