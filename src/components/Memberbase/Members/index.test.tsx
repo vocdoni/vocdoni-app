@@ -498,6 +498,64 @@ describe('MembersTable toolbar and rows', () => {
   })
 })
 
+describe('MembersTable member rows opened in place', () => {
+  beforeEach(() => {
+    setDesktop(true)
+  })
+
+  afterEach(() => {
+    resetReactProvidersMock()
+  })
+
+  it('opens the edit form under the member row, and opening another row closes the first', async () => {
+    const user = userEvent.setup()
+    renderMembers()
+
+    await user.click(screen.getByRole('button', { name: "Open Ada Lovelace's card" }))
+    expect(screen.getByLabelText('First Name')).toHaveValue('Ada')
+
+    await user.click(screen.getByRole('button', { name: "Open Alan Turing's card" }))
+    expect(screen.getAllByLabelText('First Name')).toHaveLength(1)
+    expect(screen.getByLabelText('First Name')).toHaveValue('Alan')
+  })
+
+  it('hands focus back to the row button when the open row is closed', async () => {
+    const user = userEvent.setup()
+    renderMembers()
+
+    await user.click(screen.getByRole('button', { name: "Open Ada Lovelace's card" }))
+    await user.click(screen.getByRole('button', { name: 'Close' }))
+
+    expect(screen.queryByLabelText('First Name')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: "Open Ada Lovelace's card" })).toHaveFocus()
+  })
+
+  it('keeps the open row while it has unsaved changes, and focuses its Discard changes button', async () => {
+    const user = userEvent.setup()
+    renderMembers()
+
+    await user.click(screen.getByRole('button', { name: "Open Ada Lovelace's card" }))
+    await user.type(screen.getByLabelText('First Name'), 'X')
+    await user.click(screen.getByRole('button', { name: "Open Alan Turing's card" }))
+
+    expect(screen.getByLabelText('First Name')).toHaveValue('AdaX')
+    expect(screen.getByRole('button', { name: 'Discard changes' })).toHaveFocus()
+  })
+
+  it('opens another row once the changes are discarded', async () => {
+    const user = userEvent.setup()
+    renderMembers()
+
+    await user.click(screen.getByRole('button', { name: "Open Ada Lovelace's card" }))
+    await user.type(screen.getByLabelText('First Name'), 'X')
+    await user.click(screen.getByRole('button', { name: "Open Alan Turing's card" }))
+    await user.click(screen.getByRole('button', { name: 'Discard changes' }))
+    await user.click(screen.getByRole('button', { name: "Open Alan Turing's card" }))
+
+    expect(screen.getByLabelText('First Name')).toHaveValue('Alan')
+  })
+})
+
 // Placeholder rows are the previous page or sort, kept on screen while the requested one loads.
 // Selecting or acting on them would target members the user is no longer looking at.
 describe('MembersTable placeholder rows', () => {

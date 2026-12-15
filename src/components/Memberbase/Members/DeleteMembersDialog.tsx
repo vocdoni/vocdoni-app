@@ -6,7 +6,7 @@ import { ConfirmDialog } from '~components/ui/ConfirmDialog'
 import { useToast } from '~components/Toast'
 import { QueryKeys } from '~src/queries/keys'
 import { useDeleteMembers, useMembersCount } from '~src/queries/members'
-import { useTable } from '../TableProvider'
+import { type SelectedRow, useTable } from '../TableProvider'
 import { memberAlias } from './memberAlias'
 import { useGoToFirstPage } from './membersNavigation'
 
@@ -22,16 +22,19 @@ type DeleteMemberModalProps = {
   isOpen: boolean
   onClose: () => void
   mode: DeleteModes
+  // Deletes these members instead of the table's selection (a member deleted from its own row)
+  rows?: SelectedRow[]
 } & Omit<DialogRootProps, 'children'>
 
-export const DeleteMemberModal = ({ isOpen, onClose, mode, ...props }: DeleteMemberModalProps) => {
+export const DeleteMemberModal = ({ isOpen, onClose, mode, rows, ...props }: DeleteMemberModalProps) => {
   const { t } = useTranslation()
   const toast = useToast()
   const { organization } = useOrganization()
   const deleteMutation = useDeleteMembers()
   // Delete-all sends `{ all: true }`, so the dialog only needs the total, not the member rows.
   const { total: allTotal, isFetching: isFetchingAll } = useMembersCount()
-  const { selectedRows, resetSelectedRows } = useTable()
+  const { selectedRows: tableSelection, resetSelectedRows, toggleOne } = useTable()
+  const selectedRows = rows ?? tableSelection
   const queryClient = useQueryClient()
   const goToFirstPage = useGoToFirstPage()
   const selectedCount = mode === DeleteModes.SELECTED ? selectedRows.length : (allTotal ?? 0)
@@ -42,7 +45,10 @@ export const DeleteMemberModal = ({ isOpen, onClose, mode, ...props }: DeleteMem
     try {
       const members = isDeleteAllMode ? { all: true } : ids.length > 0 ? { ids } : {}
       await deleteMutation.mutateAsync(members)
-      if (mode === DeleteModes.SELECTED) resetSelectedRows()
+      if (mode === DeleteModes.SELECTED) {
+        if (rows) rows.forEach((row) => toggleOne(row.id, false))
+        else resetSelectedRows()
+      }
       toast({
         title: t('memberbase.delete_member.success', {
           defaultValue: 'Member deleted successfully',
