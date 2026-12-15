@@ -187,6 +187,33 @@ describe('MembersTable session replay exclusion', () => {
   })
 })
 
+describe('MembersTable replay exclusion of echoed names', () => {
+  afterEach(() => {
+    outletContext.debouncedSearch = ''
+  })
+
+  it('keeps the search term in the empty state out of replays', () => {
+    setDesktop(true)
+    outletContext.debouncedSearch = 'Ada'
+    renderMembers('/admin/memberbase/members/1', {}, [])
+
+    expect(screen.getByText(/has “Ada” in their name/).closest('.ph-no-capture')).not.toBeNull()
+  })
+
+  it('keeps the name in the delete dialog title and list out of replays', async () => {
+    setDesktop(true)
+    const user = userEvent.setup()
+    renderMembers()
+
+    await user.click(screen.getByRole('checkbox', { name: 'Select Ada Lovelace' }))
+    await user.click(screen.getByRole('button', { name: 'Delete' }))
+
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByText('Delete Ada Lovelace?').closest('.ph-no-capture')).not.toBeNull()
+    expect(within(dialog).getByText('Ada Lovelace').closest('.ph-no-capture')).not.toBeNull()
+  })
+})
+
 describe('MembersTable range summary', () => {
   const mockPagination = (page: number, totalItems: number) =>
     setReactProvidersMock({

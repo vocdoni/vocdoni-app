@@ -17,12 +17,15 @@ export const EmptyMembersMessage = () => {
         height='list.placeholder'
         title={t('members.empty.no_match_title', { defaultValue: 'No members match' })}
         description={
-          error
-            ? undefined
-            : t('members.empty.no_match_search', {
+          error ? undefined : (
+            // ph-no-capture: the search can be a member's name or email, which session replays must not record.
+            <span className='ph-no-capture'>
+              {t('members.empty.no_match_search', {
                 defaultValue: 'No member has “{{search}}” in their name, surname, email or number.',
                 search: debouncedSearch,
-              })
+              })}
+            </span>
+          )
         }
       >
         <Button variant='outline' size='sm' onClick={() => setSearch('')}>
