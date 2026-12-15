@@ -49,8 +49,7 @@ describe('ImportProgress', () => {
     render(<ImportProgress jobId='job-1' onDismiss={vi.fn()} />)
 
     expect(screen.getByText(/Importing your members/)).toBeInTheDocument()
-    expect(screen.getByLabelText('Import progress')).toBeInTheDocument()
-    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '40')
+    expect(screen.getByRole('progressbar', { name: 'Import progress' })).toHaveAttribute('aria-valuenow', '40')
   })
 
   it('shows the formatted count when the import completed', () => {

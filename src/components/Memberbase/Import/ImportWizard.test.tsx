@@ -102,6 +102,7 @@ describe('MembersImport', () => {
     })
     expect(localStorage.getItem('memberbaseImportJobId:0xabc')).toBe('job-1')
     expect(screen.getByRole('heading', { name: 'Importing 2 members…' })).toBeInTheDocument()
+    expect(screen.getByRole('progressbar', { name: 'Import progress' })).toBeInTheDocument()
     const leaveAfter = new Event('beforeunload', { cancelable: true })
     window.dispatchEvent(leaveAfter)
     expect(leaveAfter.defaultPrevented).toBe(false)
