@@ -875,6 +875,7 @@
       "remaining_members_other": "+{{count}} a mais",
       "search": "Nome, sobrenome, e-mail ou número",
       "search_label": "Pesquisar membros",
+      "search_locked": "Salve ou descarte suas alterações para pesquisar",
       "select_all": "Selecionar todos",
       "select_group": "Selecionar grupo",
       "select_hint": "Selecione membros para realizar ações em massa",

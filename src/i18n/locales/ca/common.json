@@ -875,6 +875,7 @@
       "remaining_members_other": "+{{count}} més",
       "search": "Nom, cognoms, correu o número",
       "search_label": "Cerca membres",
+      "search_locked": "Desa o descarta els canvis per cercar",
       "select_all": "Selecciona-ho tot",
       "select_group": "Selecciona un grup",
       "select_hint": "Selecciona membres per realitzar accions massives",

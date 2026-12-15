@@ -168,7 +168,7 @@ const MemberTableItem = ({ member, open, onToggle, onClose, openRow }: MemberTab
           member={member}
           onClose={closeRow}
           actionRef={openRow.actionRef}
-          onChangesChange={openRow.onChangesChange}
+          onEditsChange={openRow.onEditsChange}
         />
       )}
     </>

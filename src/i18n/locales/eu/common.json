@@ -855,6 +855,7 @@
       "remaining_members_other": "+{{count}} gehiago",
       "search": "Izena, abizenak, e-maila edo zenbakia",
       "search_label": "Bilatu kideak",
+      "search_locked": "Gorde edo baztertu aldaketak bilatzeko",
       "select_all": "Hautatu denak",
       "select_group": "Hautatu taldea",
       "select_hint": "Hautatu kideak ekintza masiboak egiteko",
