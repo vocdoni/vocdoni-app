@@ -712,42 +712,48 @@
       "success": "Membre afegit correctament!",
       "title": "Afegir membre"
     },
+    "censuses": {
+      "title": "Censos"
+    },
     "delete_member": {
-      "cancel": "Cancel·la",
+      "and_more_one": "i {{count}} més",
+      "and_more_many": "i {{count}} més",
+      "and_more_other": "i {{count}} més",
+      "cancel": "No, torna enrere",
       "delete": "Elimina",
+      "delete_one": "Elimina el membre",
+      "delete_many": "Elimina {{count}} membres",
+      "delete_other": "Elimina {{count}} membres",
       "error_one": "Error en eliminar el membre",
       "error_many": "Error en eliminar els membres",
       "error_other": "Error en eliminar els membres",
       "loading": "S'estan carregant els membres per eliminar...",
-      "subtitle_one": "Segur que vols eliminar {{count}} membre? Aquesta acció no es pot desfer.",
-      "subtitle_many": "Segur que vols eliminar {{count}} membres? Aquesta acció no es pot desfer.",
-      "subtitle_other": "Segur que vols eliminar {{count}} membres? Aquesta acció no es pot desfer.",
+      "subtitle": "S'eliminaran de la llista de membres i de tots els censos on són. Aquesta acció no es pot desfer.",
       "success_one": "Membre eliminat correctament",
       "success_many": "Membres eliminats correctament",
       "success_other": "Membres eliminats correctament",
-      "title": "Eliminar membres"
+      "title_one": "Vols eliminar {{name}}?",
+      "title_many": "Vols eliminar {{count}} membres?",
+      "title_other": "Vols eliminar {{count}} membres?"
     },
     "download_template": {
       "subtitle": "Descarrega la plantilla amb les columnes que hagis escollit, afegeix-hi les dades dels membres i puja el fitxer per configurar la teva base de membres. Un cop estigui llesta, podràs començar a crear votacions.",
       "title": "Descarregar plantilla d'importació"
     },
     "edit_member": {
-      "description": "Edita les dades del membre a continuació.",
       "error": "Error en actualitzar el membre.",
       "missing_id": "Cal l'id del membre per editar-lo.",
-      "success": "Membre actualitzat correctament!",
-      "title": "Editar membre"
+      "success": "Membre actualitzat correctament!"
     },
     "form": {
       "cancel": "Cancel·la",
+      "national_id_hidden": "Número d'identificació amagat. Escriu-ne un de nou per substituir-lo.",
+      "national_id_will_be_removed": "El número d'identificació desat s'eliminarà en desar-ho.",
       "password_set": "Hi ha una contrasenya desada. Escriu-ne una de nova per substituir-la.",
       "password_will_be_removed": "La contrasenya desada s'eliminarà en desar.",
       "phone_warning": "Número de telèfon ocult. Qualsevol canvi aquí el sobreescriurà.",
       "phone_will_be_removed": "El número de telèfon desat s'eliminarà en desar.",
       "save": "Desa els canvis"
-    },
-    "groups": {
-      "title": "Grups"
     },
     "import": {
       "password_rows_skipped_one": "{{count}} fila no s'ha importat perquè la seva contrasenya no compleix els requisits (almenys 6 caràcters, amb una lletra i un número): línia {{lines}}.",
@@ -787,12 +793,21 @@
       }
     },
     "members": {
-      "title": "Membres"
+      "title": "Tots els membres"
     },
-    "subtitle": "Gestiona els membres de la teva organització i crea grups",
-    "title": "Base de membres"
+    "title": "Membres"
   },
   "members": {
+    "detail": {
+      "close": "Tanca",
+      "delete": "Elimina",
+      "discard": "Descarta els canvis"
+    },
+    "empty": {
+      "clear_search": "Esborra la cerca",
+      "no_match_search": "Cap membre té «{{search}}» al nom, cognoms, correu o número.",
+      "no_match_title": "Cap membre coincideix"
+    },
     "fields": {
       "birth_date": "Data de Naixement",
       "email": "Correu electrònic",
@@ -806,11 +821,9 @@
     },
     "list": {
       "empty_description": "Afegeix el teu primer membre per començar.",
-      "error": "No s'han pogut carregar els membres",
-      "no_search_results_description": "Prova d'ajustar els termes de cerca."
+      "error": "No s'han pogut carregar els membres"
     },
     "table": {
-      "actions": "Accions",
       "add_to_census": "Afegeix al cens",
       "add_to_census_button_one": "Afegeix {{count}} membre",
       "add_to_census_button_many": "Afegeix {{count}} membres",
@@ -836,15 +849,22 @@
       "add_to_group_success": "Membres afegits al grup correctament",
       "bulk_delete": "Elimina",
       "cancel": "Cancel·la",
+      "clear_search": "Esborra la cerca",
+      "clear_selection": "Treu la selecció",
       "clear_sort": "Esborra l'ordenació",
+      "close_card": "Tanca la fitxa de {{name}}",
+      "count_one": "{{count, number}} membre",
+      "count_many": "{{count, number}} membres",
+      "count_other": "{{count, number}} membres",
+      "count_of_one": "{{count, number}} membre de {{total, number}}",
+      "count_of_many": "{{count, number}} membres de {{total, number}}",
+      "count_of_other": "{{count, number}} membres de {{total, number}}",
       "create_group": "Crea un grup",
       "create_group_error": "Error en crear el grup",
       "create_group_form_description": "Crea un nou grup a partir dels membres seleccionats. Això els organitzarà per a futurs processos de votació.",
       "create_group_form_title": "Crear un nou grup",
       "create_group_success": "Grup creat correctament",
-      "delete": "Elimina",
-      "delete_all": "Elimina (Tots)",
-      "edit": "Edita",
+      "delete_all": "Elimina tots els membres",
       "group_description": "Descripció (opcional)",
       "group_description_placeholder": "Introdueix una descripció breu del grup",
       "group_members": "Membres seleccionats",
@@ -852,15 +872,18 @@
       "group_members_count_many": "{{count}} membres seleccionats",
       "group_members_count_other": "{{count}} membres seleccionats",
       "group_name": "Nom del grup",
-      "manage_columns": "Gestiona les columnes",
-      "manage_columns_description": "Personalitza quines columnes es mostren a la taula de membres.",
+      "more_actions": "Més accions",
       "no_active_processes": "No s'han trobat processos actius",
-      "no_filter_results": "No hi ha membres que coincideixin amb aquests atributs",
+      "no_contact": "Sense correu ni mòbil",
+      "no_email": "Sense correu",
       "no_results": "No s'ha trobat cap membre",
+      "number_column": "Núm.",
+      "open_card": "Obre la fitxa de {{name}}",
       "remaining_members_one": "+un més",
       "remaining_members_many": "+{{count}} més",
       "remaining_members_other": "+{{count}} més",
-      "search": "Cerca membres...",
+      "search": "Nom, cognoms, correu o número",
+      "search_label": "Cerca membres",
       "select_all": "Selecciona-ho tot",
       "select_group": "Selecciona un grup",
       "select_hint": "Selecciona membres per realitzar accions massives",
@@ -869,6 +892,9 @@
       "selected_one": "Seleccionat: <strong>{{count}} membre</strong>",
       "selected_many": "Seleccionats: <strong>{{count}} membres</strong>",
       "selected_other": "Seleccionats: <strong>{{count}} membres</strong>",
+      "selected_short_one": "{{count}} seleccionat",
+      "selected_short_many": "{{count}} seleccionats",
+      "selected_short_other": "{{count}} seleccionats",
       "showing_members_one": "Mostrant {{from, number}}–{{to, number}} d'{{count, number}} membre",
       "showing_members_many": "Mostrant {{from, number}}–{{to, number}} de {{count, number}} membres",
       "showing_members_other": "Mostrant {{from, number}}–{{to, number}} de {{count, number}} membres",
@@ -878,8 +904,7 @@
       "sort_by": "Ordena per {{column}}",
       "sorted_by_asc": "Ordenat per {{column}}, ascendent",
       "sorted_by_desc": "Ordenat per {{column}}, descendent",
-      "this_member": "aquest membre",
-      "toggle_column": "Commuta la columna {{column}}"
+      "this_member": "aquest membre"
     }
   },
   "membership_size": {
