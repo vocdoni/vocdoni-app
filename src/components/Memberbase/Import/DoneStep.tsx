@@ -19,7 +19,7 @@ import { DownloadFileIcon, SparklesIcon, SuccessIcon } from '~theme/icons'
 import type { Table } from '~components/Spreadsheet/readTable'
 import { SectionHeader } from '~components/ui/SectionHeader'
 import { AnalyticsEvents, trackAnalyticsEvent } from '~utils/analytics'
-import { csvBlob, downloadBlob } from '~utils/download'
+import { csvDialect, downloadTextFile, toCsv } from '~utils/csv'
 import { type FailedRow, type JobError, failedRowsSheet, mapFailedRows } from './failedRows'
 import type { MemberRecord } from './detectIssues'
 import type { ReceiptItem } from './receipt'
@@ -90,7 +90,8 @@ export const DoneStep = ({
       t('members.import.done.problem_column', { defaultValue: 'Problem' }),
       describe
     )
-    downloadBlob(csvBlob(sheet), 'members-import-problems.csv')
+    // Written the way a spreadsheet in the reader's language opens it: separator and decimal mark.
+    downloadTextFile('members-import-problems.csv', toCsv(sheet, csvDialect(i18n.language)), 'text/csv;charset=utf-8')
     trackAnalyticsEvent({
       name: AnalyticsEvents.MembersImportErrorsDownloaded,
       props: { count: failures.rows.length },

@@ -90,7 +90,7 @@ export const MEMBER_FIELDS: readonly MemberFieldDefinition[] = [
     authEligible: true,
     sensitive: true,
     defaultVisible: false,
-    mask: lastChars(3),
+    mask: lastChars(4),
   }),
   field('birthDate', 'members.fields.birth_date', {
     authEligible: true,
@@ -115,7 +115,7 @@ export const getMemberField = (id: string) => MEMBER_FIELDS.find((definition) =>
 
 export type MemberField = MemberFieldDefinition & {
   label: string
-  /** The value as text, masked as the field requires ("On file", "•••23A") */
+  /** The value as text, masked as the field requires ("On file", "•••623A") */
   format: (value?: string | null) => string
 }
 

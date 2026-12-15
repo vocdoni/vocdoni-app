@@ -8,7 +8,7 @@ describe('maskIfNeeded', () => {
   })
 
   it('keeps the last four characters of a national ID', () => {
-    expect(maskIfNeeded('nationalId', '12345678Z')).toBe('•••••678Z')
+    expect(maskIfNeeded('nationalId', '12345678Z')).toBe('•••678Z')
   })
 
   it('fully masks the phone and the password', () => {

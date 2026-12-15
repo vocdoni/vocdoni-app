@@ -1,4 +1,4 @@
-import { toCsv } from '~utils/download'
+import { csvDialect, toCsv } from '~utils/csv'
 import { failedRowsSheet, mapFailedRows, parseJobError } from './failedRows'
 
 describe('parseJobError', () => {
@@ -40,7 +40,10 @@ describe('mapFailedRows', () => {
 
   it('builds a CSV with the original columns and the problem', () => {
     const { rows } = mapFailedRows(['line 1: invalid email "a@"'], sourceRows, table)
-    const csv = toCsv(failedRowsSheet(table, rows, 'Problem', () => 'The email is not valid'))
+    const csv = toCsv(
+      failedRowsSheet(table, rows, 'Problem', () => 'The email is not valid'),
+      csvDialect('es')
+    )
     expect(csv).toBe('﻿Nom;Correu;Problem\r\nAnna;a@;The email is not valid\r\n')
   })
 })
