@@ -870,18 +870,13 @@ describe('MembersTable import job', () => {
     localStorage.setItem('memberbaseImportJobId:0xaaa', 'job-a')
     localStorage.setItem('memberbaseImportJobId:0xbbb', 'job-b')
     auth.currentAddress = '0xAAA'
-    const { rerender } = renderMembers()
+    const { setRows } = renderMembers()
 
     expect(importProgress).toHaveBeenLastCalledWith(expect.objectContaining({ jobId: 'job-a' }))
 
     auth.currentAddress = '0xBBB'
-    rerender(
-      <TestMemoryRouter initialEntries={['/admin/memberbase/members/1']}>
-        <TableProvider data={members} initialColumns={columns}>
-          <MembersTable />
-        </TableProvider>
-      </TestMemoryRouter>
-    )
+    // A new array re-renders the route, as a refetch would; the router keeps its state
+    setRows([...members])
 
     expect(importProgress).toHaveBeenLastCalledWith(expect.objectContaining({ jobId: 'job-b' }))
   })
