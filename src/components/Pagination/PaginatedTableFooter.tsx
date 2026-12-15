@@ -39,9 +39,10 @@ const RoutedPaginatedTableFooter = ({ summary, rowsPerPage = true }: RoutedPagin
 
   return (
     <Box {...rowStyle} justifyContent={{ base: 'flex-start', md: 'space-between' }}>
-      {rowsPerPage && <RowsPerPageSelect />}
-      <Box {...rowStyle}>
-        {summary}
+      {/* Without the page size picker, the summary takes the left so the pager stays on the right. */}
+      {rowsPerPage ? <RowsPerPageSelect /> : summary}
+      <Box {...rowStyle} ms={{ md: 'auto' }}>
+        {rowsPerPage && summary}
         <PageOutOf page={currentPage} total={total} />
         <RoutedPagination
           pagination={pagination}
