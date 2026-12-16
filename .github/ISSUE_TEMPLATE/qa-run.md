@@ -15,9 +15,9 @@ Close this issue when the run is done.
 ## Environment
 
 - Env: DEV / STG / TRY / LTS
-- App: <commit> (image <digest>)
-- API: <commit> (image <digest>)
-- Run by: <person>, with <agent, if any>
+- App: `<commit>` (image `<digest>`)
+- API: `<commit>` (image `<digest>`)
+- Run by: `<person>`, with `<agent, if any>`
 
 ## Scope
 

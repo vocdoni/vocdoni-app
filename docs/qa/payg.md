@@ -13,8 +13,10 @@ the right amount), unless a real top-up of €1 is made and refunded from the St
 
 ## What you need
 
-- An organization admin account with an empty wallet, and a group of 2 members with valid mobile phones (under an
-  SMS test prefix outside LTS; nothing is sent until someone votes).
+- An organization admin account with an empty wallet and a memberbase of 40 members with emails (census.md C3).
+  Groups: one of 2 members with valid mobile phones (under an SMS test prefix outside LTS; nothing is sent until
+  someone votes) and one of exactly 26 members. Above 25 voters every voter costs €0.66 (VAT excluded), so a vote
+  over the 26-member group costs €17.16 and one over "All Members" (40) €26.40.
 - Stripe test cards (DEV, STG, TRY): `4242 4242 4242 4242` pays, `4000 0000 0000 0002` is declined,
   `4000 0027 6000 3184` asks for authentication. Any future expiry date and any CVC.
 - A manager and a viewer of the organization for P10 (auth.md A9-A10).
@@ -24,8 +26,8 @@ Cases run in order: each starts from the state the previous one left.
 ## Cases
 
 **P1. A free vote says so.** `full` A draft over the 2-member group with an email code, saved, shows in its price
-"This voting process is free: it publishes without payment." Over a group of 26 or more the price appears, and the
-publish review adds "If you only want to try it out, pick a census of 25 people or fewer: it's free."
+"This voting process is free: it publishes without payment." Over the 26-member group the price (€17.16) appears,
+and the publish review adds "If you only want to try it out, pick a census of 25 people or fewer: it's free."
 
 **P2. Price of a paid draft.** `smoke` A draft over the 2-member group with "Code by SMS", saved. Its price lists
 an "SMS verification code" line and a "Minimum charge" line for a €1.00 total, says "Prices exclude VAT, which is
@@ -36,7 +38,7 @@ link.
 allowed range; €10 → "Continue to payment" shows "Top-up (VAT excluded)" €10.00, the VAT, the total and Stripe's
 Payment Element. On LTS, close it here unless you run P4 with real money.
 
-**P4. Pay the top-up.** `full` Pay with `4242…` → "Pay <total>". The page waits for Stripe's confirmation, then
+**P4. Pay the top-up.** `full` Pay with `4242…` → "Pay `<total>`". The page waits for Stripe's confirmation, then
 the toast "Your wallet was topped up"; the balance grows by €10.00 and "Movements" lists a "Top-up". On LTS, a real
 €1 top-up refunded from the Stripe dashboard adds a "Stripe refund" movement and takes the balance back.
 
@@ -50,22 +52,23 @@ the balance unchanged; completing it credits the wallet as in P4.
 reads "Publish and pay €1.00", the next step "Pay €1.00 from the balance and the vote is published." → "Pay from
 the balance and publish" → "Vote published". "Billing" shows a "Payment" of €1.00 and the balance €1.00 lower.
 
-**P8. Publish with a card top-up.** `full` With the wallet below a draft's price, publish it: the review's button
-reads "Add <shortfall> and publish", and the card step "Pay <amount> and the vote is published." with the billing
-details and the Payment Element. Paying with `4242…` → "Pay <amount> and publish" goes through "Payment received"
-to "Vote published".
+**P8. Publish with a card top-up.** `full` A draft over "All Members" with an email code (€26.40) is above the
+balance left after P4-P7 (about €19). Publish it: the review's button reads "Add `<shortfall>` and publish", and
+the card step "Pay `<amount>` and the vote is published." with the billing details and the Payment Element. Paying
+with `4242…` → "Pay `<amount>` and publish" goes through "Payment received" to "Vote published".
 
-**P9. An abandoned checkout.** `full` Reach P8's card step and close the tab without paying. The draft's price then
-says "A wallet top-up checkout is open for this draft."; publishing again offers "Resume payment" and "Cancel the
-open payment", and after cancelling it publishes from the wallet or a new top-up.
+**P9. An abandoned checkout.** `full` Create another draft like P8's, reach its card step and close the tab without
+paying. The draft's price then says "A wallet top-up checkout is open for this draft."; publishing again offers
+"Resume payment" and "Cancel the open payment", and after cancelling it publishes from the wallet or a new top-up.
 
 **P10. Roles.** `full` A manager sees "Billing" but gets "Only admins can top up the wallet.", and publishing a
-draft the wallet does not cover tells them "<shortfall> short in the balance. Only an admin can top it up." A
+draft the wallet does not cover tells them "`<shortfall>` short in the balance. Only an admin can top it up." A
 viewer has no "Billing" tab.
 
-**P11. Growing a paid vote's census.** `full` Publish a vote over a group of 26 members, paid from the wallet.
-Adding a 27th member to its census ("Add to census") is refused with the extra cost (about €0.66) and a way to pay
-it from the wallet ("Add voter places"); once paid, adding the member again works.
+**P11. Growing a paid vote's census.** `full` Top up €20 (as in P4), then publish a vote over the 26-member group
+with an email code, paid from the wallet (€17.16). Adding a 27th member to its census ("Add to census") is refused
+with the extra cost (€0.66) and a way to pay it from the wallet ("Add voter places"); once paid, adding the member
+again works.
 
 ## Cleanup
 

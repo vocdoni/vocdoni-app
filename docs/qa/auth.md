@@ -48,7 +48,7 @@ password". A wrong current password gives "Failed to update password"; the right
 "Save Password" give "Password updated successfully", and only the new password signs in afterwards.
 
 **A9. Invite someone without an account.** `full` As A, Settings → "Team" → "Add team member" → B's email, role
-manager → "Send invitation". Toast "Invitation sent successfully!" with "Email sent to <B>", and B is listed as
+manager → "Send invitation". Toast "Invitation sent successfully!" with "Email sent to `<B>`", and B is listed as
 "Invitation Pending". B's emailed link opens "Create your account"; signing up there needs no email code and ends
 on the sign-in page, and B signs in to A's organization.
 
@@ -57,7 +57,7 @@ on the sign-in page, and B signs in to A's organization.
 than one) with read-only access.
 
 **A11. Resend and cancel an invitation.** `full` Invite a fresh address, then from its row "Resend Invitation":
-toast "Invitation resent to <email> successfully". "Cancel Invitation" → confirm: toast "Invitation cancelled
+toast "Invitation resent to `<email>` successfully". "Cancel Invitation" → confirm: toast "Invitation cancelled
 successfully", the row disappears, and the emailed link no longer joins the organization.
 
 **A12. Admin and manager limit.** `full` Invite admins or managers until the organization holds 5, pending

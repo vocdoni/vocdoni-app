@@ -2,8 +2,8 @@
 
 The memberbase holds an organization's members; groups pick members out of it, and a vote's census is built from
 a group when the vote is created. Member data an admin edits or deletes later reaches the censuses of live votes
-(see [voting.md](voting.md), V7-V9); a group's membership does not. See [README.md](README.md) for environments and
-how to run it.
+(see [voting.md](voting.md), V7-V9), and so do members added to the group. See [README.md](README.md) for
+environments and how to run it.
 
 ## What you need
 
@@ -31,16 +31,16 @@ it, and the list's total counts every imported member.
 **C4. Rows the import cannot take.** `full` The invalid phone row is imported with an empty phone, by design.
 Import a second file with a row whose `password` column is `abc`: that row is skipped with the warning "1 row was
 not imported because its password does not meet the requirements (at least 6 characters, including a letter and a
-number): line <n>."
+number): line `<n>`."
 
 **C5. Unsupported file.** `full` Drop a `.txt` or `.pdf` file in the importer: "This file type isn't supported.
 Upload a .csv, .xlsx, .xls or .ods file."
 
 **C6. Member limit on import.** `full` Drop `big.csv`: the importer refuses it before mapping with "This import
-would result in <n> total rows, exceeding the limit of 50,000 members.", counting the members already there.
+would result in `<n>` total rows, exceeding the limit of 50,000 members.", counting the members already there.
 
-**C7. Create a group.** `smoke` Select some members → "Create group" → the drawer says "<n> members selected" → a
-name → "Create group". Toast "Group created successfully"; Memberbase → "Groups" lists it with "<n> members".
+**C7. Create a group.** `smoke` Select some members → "Create group" → the drawer says "`<n>` members selected" → a
+name → "Create group". Toast "Group created successfully"; Memberbase → "Groups" lists it with "`<n>` members".
 
 **C8. The All Members group counts everyone.** `full` With more than 10 members, Groups → "All Members" shows the
 full count, not 10 (regression, #1531). The dashboard's "Usage" card shows the same number as "Memberbase size".
@@ -52,13 +52,15 @@ full count, not 10 (regression, #1531). The dashboard's "Usage" card shows the s
 **C10. Edit and delete a group.** `full` A group's edit action → new name: toast "Group updated successfully".
 Delete it → "Delete Group" → confirm: toast "Group deleted successfully", and its members stay in the memberbase.
 
-**C11. The census of a vote.** `full` Create and publish a vote over a group (voting.md V1), then add a member to
-that group: the vote's census does not grow. On the vote's page, "Check participants" finds a census member by
-email as "Not voted" ("Voted" once they vote); the member added afterwards gives "There is no one in the census
-matching those credentials."
+**C11. The census of a vote.** `full` Create and publish a free vote over a group (voting.md V1). On the vote's
+page, "Check participants" finds a census member by email as "Not voted" ("Voted" once they vote). Add a member to
+that group: the vote's census grows with it, and "Check participants" finds the new member too. (On a paid vote
+the addition first asks for voter places: payg.md P11.)
 
-**C12. Delete everything.** `full` Memberbase → "Delete (All)" → confirm. The list is empty, "All Members" and the
-other groups show 0 members with readable text, not a raw translation key (regression, #1339).
+**C12. Delete everything.** `full` End C11's vote first (voting.md V11): while a vote is live, members someone has
+voted for cannot be deleted, and "Delete (All)" is refused (409, code 40173). Memberbase → "Delete (All)" →
+confirm. The list is empty, "All Members" and the other groups show 0 members with readable text, not a raw
+translation key (regression, #1339).
 
 ## Cleanup
 
