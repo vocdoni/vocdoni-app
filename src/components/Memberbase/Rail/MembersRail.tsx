@@ -14,6 +14,7 @@ import { censusNameError, normalizeCensusName } from '../censusName'
 import { useCensusWriteErrorToast } from '../useCensusWriteErrorToast'
 import { CensusEditList } from './CensusEditList'
 import { LabelsSection } from './LabelsSection'
+import { QuickListsSection } from './QuickListsSection'
 
 // The censuses of the organization beside the members list: all members, or one census's members.
 export const MembersRail = () => {
@@ -118,6 +119,7 @@ export const MembersRail = () => {
         )}
       </FacetSection>
       <LabelsSection />
+      <QuickListsSection />
     </FacetRail>
   )
 }
