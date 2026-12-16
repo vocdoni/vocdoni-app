@@ -266,6 +266,46 @@ export const useMembersSummary = (filter: MemberFilter = {}) => {
   })
 }
 
+// A bulk action that takes ids reads the whole filter this many members at a time, up to the page cap.
+const RESOLVE_PAGE_SIZE = 100
+export const RESOLVE_MAX_PAGES = 50
+
+export type ResolvedMemberIds = {
+  ids: string[]
+  // False when the page cap cut the list short: the caller must not act on a partial selection.
+  complete: boolean
+}
+
+// The ids of every member a filter selects, read page by page. Only enabled when an action needs them.
+export const useResolveMemberIds = (filter: MemberFilter, enabled: boolean) => {
+  const { bearedFetch } = useAuth()
+  const { organization } = useOrganization()
+  const address = organization?.address
+
+  return useQuery<ResolvedMemberIds, Error>({
+    queryKey: [...QueryKeys.organization.members(address), 'ids', memberFilterParams(filter).toString()],
+    enabled: enabled && !!address,
+    // The selection follows the members, so it is never served stale.
+    staleTime: 0,
+    queryFn: async () => {
+      const ids: string[] = []
+      for (let page = 1; page <= RESOLVE_MAX_PAGES; page++) {
+        const query = memberFilterParams(filter)
+        query.set('page', String(page))
+        query.set('limit', String(RESOLVE_PAGE_SIZE))
+        const response = await bearedFetch<MembersResponse>(
+          `${ApiEndpoints.OrganizationMembers.replace('{address}', address)}?${query}`
+        )
+        for (const member of response.members) {
+          if (member.id) ids.push(member.id)
+        }
+        if (!response.pagination.nextPage) return { ids, complete: true }
+      }
+      return { ids, complete: false }
+    },
+  })
+}
+
 export const useAddMembers = (isAsync: boolean = false) => {
   const { bearedFetch } = useAuth()
   const { organization } = useOrganization()
