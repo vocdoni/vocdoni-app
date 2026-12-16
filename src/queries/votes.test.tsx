@@ -6,6 +6,7 @@ import { QueryKeys } from './keys'
 import {
   resultsStaleTime,
   useCanManageVotes,
+  useCensusVotes,
   useDeleteDraft,
   useInvalidateVotes,
   useOrganizationVotes,
@@ -81,6 +82,27 @@ describe('useOrganizationVotes', () => {
     await act(async () => answer(page(['a'], 2)))
 
     expect(client.elections.list).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('useCensusVotes', () => {
+  it('lists the votes of one census, drafts included, once the whole list is read', async () => {
+    client.elections.list.mockResolvedValueOnce({
+      processes: [
+        { id: 'a', published: true, questions: [], census: { groupId: 'g1' } },
+        { id: 'b', published: false, questions: [], census: { groupId: 'g1' } },
+        { id: 'c', published: true, questions: [], census: { groupId: 'g2' } },
+      ],
+      pagination: { totalItems: 3, currentPage: 1, lastPage: 1, previousPage: null, nextPage: null },
+    })
+    const { result } = setup(() => useCensusVotes('g1'))
+    expect(result.current.complete).toBe(false)
+
+    await waitFor(() => expect(result.current.complete).toBe(true))
+    expect(result.current.rows.map(({ process, state }) => [process.id, state])).toEqual([
+      ['a', 'ready'],
+      ['b', 'draft'],
+    ])
   })
 })
 

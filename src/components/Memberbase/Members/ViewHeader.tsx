@@ -5,6 +5,7 @@ import { useOutletContext } from 'react-router'
 import { useAllGroups } from '~src/queries/groups'
 import { useLabels } from '~src/queries/labels'
 import { MemberbaseTabsContext } from '..'
+import { CensusVotesPopover } from './CensusVotesPopover'
 import { conditionLabel } from './conditionLabels'
 import { useCensusParam, useMemberFilters } from './membersNavigation'
 import { useNavigateToVote } from './useNavigateToVote'
@@ -54,6 +55,7 @@ export const ViewHeader = ({ children }: ViewHeaderProps) => {
               : t('memberbase.members.title', { defaultValue: 'All members' }))}
         </Heading>
         {children}
+        {voteGroupId && !hideVote && <CensusVotesPopover groupId={voteGroupId} />}
       </Flex>
       {voteGroupId && !hideVote && (
         <Flex align='center' gap='3' flexWrap='wrap'>
