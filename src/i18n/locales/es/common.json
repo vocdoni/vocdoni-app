@@ -967,7 +967,7 @@
       "error": {
         "limit": "Has alcanzado el límite de etiquetas. Elimina una para crear otra."
       },
-      "limit_hint_one": "Ya tienes {{count}} etiquetas, el máximo. Para crear una, elimina antes una.",
+      "limit_hint_one": "Ya tienes {{count}} etiqueta, el máximo. Para crear otra, elimínala antes.",
       "limit_hint_many": "Ya tienes {{count}} etiquetas, el máximo. Para crear una, elimina antes una.",
       "limit_hint_other": "Ya tienes {{count}} etiquetas, el máximo. Para crear una, elimina antes una.",
       "load_error": "No se han podido cargar las etiquetas",

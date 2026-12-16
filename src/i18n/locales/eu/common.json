@@ -936,7 +936,7 @@
       "error": {
         "limit": "Etiketen muga iritsi duzu. Ezabatu bat beste bat sortzeko."
       },
-      "limit_hint_one": "Dagoeneko {{count}} etiketa dituzu, gehienezkoa. Bat sortzeko, ezabatu lehenik bat.",
+      "limit_hint_one": "Dagoeneko etiketa {{count}} duzu, gehienezkoa. Beste bat sortzeko, ezabatu hura lehenik.",
       "limit_hint_other": "Dagoeneko {{count}} etiketa dituzu, gehienezkoa. Bat sortzeko, ezabatu lehenik bat.",
       "load_error": "Ezin izan dira etiketak kargatu",
       "more_one": "+{{count}}",
@@ -949,9 +949,9 @@
         "too_long": "Izena luzeegia da. Mantendu 28 karaktere edo gutxiago."
       },
       "name_label": "Etiketaren izena",
-      "rename_error": "Ezin izan da etiketa berrizendatu",
-      "rename_named": "Berrizendatu «{{name}}»",
-      "renamed": "«{{old}}» orain «{{name}}» deitzen da.",
+      "rename_error": "Ezin izan da etiketaren izena aldatu",
+      "rename_named": "Aldatu izena: «{{name}}»",
+      "renamed": "«{{old}}» izena orain «{{name}}» da.",
       "save_name": "Gorde izena",
       "title": "Etiketak"
     },

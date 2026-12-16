@@ -936,7 +936,7 @@
       "error": {
         "limit": "You have reached the limit of labels. Delete one to create another."
       },
-      "limit_hint_one": "You already have {{count}} labels, the maximum. To create one, delete one first.",
+      "limit_hint_one": "You already have {{count}} label, the maximum. To create another, delete it first.",
       "limit_hint_other": "You already have {{count}} labels, the maximum. To create one, delete one first.",
       "load_error": "Could not load the labels",
       "more_one": "+{{count}}",
