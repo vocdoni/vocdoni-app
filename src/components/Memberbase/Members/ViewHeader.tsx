@@ -5,6 +5,7 @@ import { useOutletContext } from 'react-router'
 import { useAllGroups } from '~src/queries/groups'
 import { useLabels } from '~src/queries/labels'
 import { MemberbaseTabsContext } from '..'
+import { conditionLabel } from './conditionLabels'
 import { useCensusParam, useMemberFilters } from './membersNavigation'
 import { useNavigateToVote } from './useNavigateToVote'
 
@@ -19,15 +20,18 @@ export const ViewHeader = ({ children }: ViewHeaderProps) => {
   const { censusId } = useCensusParam()
   const { data: groups } = useAllGroups()
   const { data: labelsData } = useLabels()
-  const { labels, isFiltered } = useMemberFilters()
+  const { labels, conditions, isFiltered } = useMemberFilters()
   const { debouncedSearch } = useOutletContext<MemberbaseTabsContext>()
   const navigateToVote = useNavigateToVote()
   const census = censusId ? groups?.censuses.find((group) => group.id === censusId) : undefined
   const voteGroupId = censusId ? census?.id : groups?.autoGroup?.id
   // The vote covers the whole census or memberbase, not the rows a filter or search leaves on screen.
   const hideVote = isFiltered || !!debouncedSearch
-  // All members filtered by labels is titled after them, so the title says which members are on screen.
-  const labelNames = labels.map((id) => labelsData?.labels.find((label) => label.id === id)?.name).filter(Boolean)
+  // All members filtered by labels or conditions is titled after them, so the title says which members are on screen.
+  const filterNames = [
+    ...labels.map((id) => labelsData?.labels.find((label) => label.id === id)?.name).filter(Boolean),
+    ...conditions.map((condition) => conditionLabel(t, condition)),
+  ]
   // A census with no members cannot be voted on yet: the button stays, disabled, with the reason beside it.
   const isEmptyCensus = !!census && census.membersCount === 0
   const emptyHintId = useId()
@@ -43,8 +47,8 @@ export const ViewHeader = ({ children }: ViewHeaderProps) => {
       <Flex direction='column' gap='1'>
         <Heading as='h2' textStyle='view-title'>
           {census?.title ??
-            (!censusId && labelNames.length
-              ? labelNames.join(', ')
+            (!censusId && filterNames.length
+              ? filterNames.join(', ')
               : t('memberbase.members.title', { defaultValue: 'All members' }))}
         </Heading>
         {children}
