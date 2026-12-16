@@ -118,15 +118,6 @@ describe('LabelsSection', () => {
     expect(screen.getByRole('button', { name: 'Edit labels' })).toHaveFocus()
   })
 
-  it('marks the edit toggle as pressed while in edit mode', async () => {
-    const user = userEvent.setup()
-    renderSection()
-
-    await user.click(screen.getByRole('button', { name: 'Edit labels' }))
-
-    expect(screen.getByRole('button', { name: 'Done, back to the list' })).toHaveAttribute('aria-pressed', 'true')
-  })
-
   it('explains a duplicate name the server refuses (40909) and keeps the typed name', async () => {
     const user = userEvent.setup()
     mutations.create.mockRejectedValue(

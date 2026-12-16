@@ -131,27 +131,30 @@ export const useGroup = (groupId: string, enabled: boolean = true) => {
   })
 }
 
-// `allMembersTotal` is the member count an `includeAllMembers` census gets, which the analytics event reports.
-export const useCreateGroup = (allMembersTotal?: number) => {
+export type CreatedGroup = { id: string; membersCount: number }
+
+// The server counts the members of the new census, whatever the body chose them with.
+export const useCreateGroup = () => {
   const { bearedFetch } = useAuth()
   const { organization } = useOrganization()
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: async (body: GroupData) => {
-      const { id } = await bearedFetch<{ id: string }>(
+    mutationFn: async (body: GroupData): Promise<CreatedGroup> => {
+      // The server leaves membersCount out when it is zero.
+      const { id, membersCount } = await bearedFetch<{ id: string; membersCount?: number }>(
         ApiEndpoints.OrganizationGroups.replace('{address}', requireOrganizationAddress(organization)),
         {
           method: 'POST',
           body,
         }
       )
-      return id
+      return { id, membersCount: membersCount ?? 0 }
     },
-    onSuccess: (_data, body) => {
+    onSuccess: (group) => {
       trackAnalyticsEvent({
         name: AnalyticsEvents.MemberGroupCreated,
-        props: { group_size: body?.memberIDs?.length ?? (body?.includeAllMembers ? allMembersTotal : undefined) ?? 0 },
+        props: { group_size: group.membersCount },
       })
       return queryClient.invalidateQueries({
         queryKey: QueryKeys.organization.groups(organization?.address),

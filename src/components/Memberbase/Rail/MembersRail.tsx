@@ -39,7 +39,7 @@ export const MembersRail = () => {
   const create = (name: string) => {
     const title = normalizeCensusName(name)
     return createGroup.mutateAsync({ title, memberIDs: [] }).then(
-      (id) => {
+      (group) => {
         toast({
           title: t('members.censuses.created_empty', {
             defaultValue: 'You created the census "{{name}}". It has no members yet.',
@@ -49,7 +49,7 @@ export const MembersRail = () => {
           duration: 3000,
           isClosable: true,
         })
-        setCensus(id)
+        setCensus(group.id)
         return true
       },
       (error: Error) => {
