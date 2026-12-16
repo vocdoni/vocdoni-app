@@ -10,6 +10,7 @@ import {
   useImportJobProgress,
   useInvalidateMembers,
   useMembersCount,
+  useMembersSearch,
   usePaginatedMembers,
 } from './members'
 
@@ -306,5 +307,55 @@ describe('useImportJobProgress', () => {
 
     await waitFor(() => expect(result.current.isError).toBe(true))
     expect(bearedFetch).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('usePaginatedMembers enabled', () => {
+  it('sends nothing while disabled', async () => {
+    const bearedFetch = vi.fn().mockResolvedValue({ members: [], pagination: {} })
+    setAuthMock({ bearedFetch })
+    setReactProvidersMock({ useOrganization: () => ({ organization: { address: '0xorg' } }) })
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <AllProviders queryClient={createTestQueryClient()}>
+        <TestMemoryRouter initialEntries={['/']}>{children}</TestMemoryRouter>
+      </AllProviders>
+    )
+    const { result } = renderHook(() => usePaginatedMembers({ enabled: false }), { wrapper })
+
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(bearedFetch).not.toHaveBeenCalled()
+    expect(result.current.fetchStatus).toBe('idle')
+  })
+})
+
+describe('useMembersSearch', () => {
+  it('asks for the first 100 members matching the search, in the default order', async () => {
+    const bearedFetch = vi.fn().mockResolvedValue({ members: [{ id: '1' }], pagination: {} })
+    setAuthMock({ bearedFetch })
+    setReactProvidersMock({ useOrganization: () => ({ organization: { address: '0xorg' } }) })
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <AllProviders queryClient={createTestQueryClient()}>
+        <TestMemoryRouter initialEntries={['/?sortBy=email&sortOrder=desc']}>{children}</TestMemoryRouter>
+      </AllProviders>
+    )
+    const { result } = renderHook(() => useMembersSearch('ada', true), { wrapper })
+
+    await waitFor(() => expect(result.current.data?.members).toEqual([{ id: '1' }]))
+    expect(bearedFetch).toHaveBeenCalledWith('organizations/0xorg/members?page=1&limit=100&search=ada')
+  })
+
+  it('sends nothing while disabled', async () => {
+    const bearedFetch = vi.fn().mockResolvedValue({ members: [], pagination: {} })
+    setAuthMock({ bearedFetch })
+    setReactProvidersMock({ useOrganization: () => ({ organization: { address: '0xorg' } }) })
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <AllProviders queryClient={createTestQueryClient()}>
+        <TestMemoryRouter initialEntries={['/']}>{children}</TestMemoryRouter>
+      </AllProviders>
+    )
+    renderHook(() => useMembersSearch('ada', false), { wrapper })
+
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(bearedFetch).not.toHaveBeenCalled()
   })
 })
