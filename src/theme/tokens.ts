@@ -309,6 +309,8 @@ const sizes = defineTokens.sizes({
   },
   // The width of a list's search field.
   search: { value: '300px' },
+  // The column beside a list that filters it (ui/FacetList's rail): full width below `lg`.
+  facets: { value: '220px' },
   // Minimum height of a row of controls, so a row with a button and one without line up.
   toolbar: { value: '42px' },
   // Square controls drawn by recipes: the support chat launcher (button `floating`) and link `icon-button`.

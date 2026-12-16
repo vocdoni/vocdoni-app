@@ -79,6 +79,15 @@ export const textStyles = defineTextStyles({
       letterSpacing: 'heading.section',
     },
   },
+  // The name of the view a list is showing, under the page title.
+  'view-title': {
+    value: {
+      fontSize: { base: 'feature', lg: 'xl' },
+      lineHeight: 'short',
+      fontWeight: 'semibold',
+      letterSpacing: 'heading.section',
+    },
+  },
   // A vote's page title.
   'vote-title': {
     value: {
