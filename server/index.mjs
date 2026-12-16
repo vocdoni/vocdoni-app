@@ -38,25 +38,6 @@ if (isProduction && !process.env.APP_URL?.trim()) {
   )
 }
 
-// The custom-domain check reads the browser's host, which a Host-rewriting proxy only passes on in X-Forwarded-Host.
-const hasCustomDomains = (() => {
-  try {
-    // Same shape rule as resolveCustomOrganizationDomains: only a plain object counts.
-    const domains = JSON.parse(process.env.CUSTOM_ORGANIZATION_DOMAINS || '{}')
-    return !!domains && typeof domains === 'object' && !Array.isArray(domains) && Object.keys(domains).length > 0
-  } catch {
-    return false
-  }
-})()
-if (isProduction && hasCustomDomains && process.env.TRUST_PROXY !== 'true') {
-  console.warn(
-    '⚠️  WARNING: CUSTOM_ORGANIZATION_DOMAINS is set but TRUST_PROXY is not "true".\n' +
-      '  Behind a reverse proxy that rewrites Host, the custom-domain home picks its first-paint colour mode\n' +
-      '  from the wrong host. Set TRUST_PROXY=true only if that proxy overwrites X-Forwarded-Host;\n' +
-      '  without such a proxy, ignore this warning.'
-  )
-}
-
 app.use(securityHeaders({ isProduction }))
 // Before the static and dev middleware, which would otherwise serve public/ files.
 app.use(robotsTxtHandler())
