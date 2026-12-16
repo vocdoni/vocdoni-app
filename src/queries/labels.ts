@@ -4,7 +4,7 @@ import { ApiEndpoints } from '~components/Auth/api'
 import { useAuth } from '~components/Auth/useAuth'
 import { QueryKeys } from '~src/queries/keys'
 import { normalizeLabelName } from '~components/Memberbase/labelName'
-import { useInvalidateMembers } from '~src/queries/members'
+import { type MemberFilter, useInvalidateMembers } from '~src/queries/members'
 import { requireOrganizationAddress } from '~utils/organization'
 
 export type MemberLabel = {
@@ -71,6 +71,34 @@ export const useRenameLabel = () => {
           id
         ),
         { method: 'PUT', body: { name: normalizeLabelName(name) } }
+      ),
+    onSuccess: () => invalidateMembers(),
+  })
+}
+
+// The members to change are named by id, or selected by a filter (an empty filter is every member).
+export type AssignLabelsRequest = { add?: string[]; remove?: string[] } & (
+  | { memberIds: string[] }
+  | { filter: MemberFilter }
+)
+
+export type AssignLabelsResult = {
+  // Members targeted, whether or not they changed
+  matched: number
+  // Per label, how many members got it and how many lost it
+  labels: { id: string; added: number; removed: number }[]
+}
+
+export const useAssignLabels = () => {
+  const { bearedFetch } = useAuth()
+  const { organization } = useOrganization()
+  const invalidateMembers = useInvalidateMembers()
+
+  return useMutation<AssignLabelsResult, Error, AssignLabelsRequest>({
+    mutationFn: (body) =>
+      bearedFetch<AssignLabelsResult>(
+        ApiEndpoints.OrganizationMembersLabels.replace('{address}', requireOrganizationAddress(organization)),
+        { method: 'PUT', body }
       ),
     onSuccess: () => invalidateMembers(),
   })

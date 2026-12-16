@@ -41,6 +41,7 @@ export enum ApiEndpoints {
   OrganizationLabels = 'organizations/{address}/labels',
   OrganizationLabel = 'organizations/{address}/labels/{labelId}',
   OrganizationMembersSummary = 'organizations/{address}/members/summary',
+  OrganizationMembersLabels = 'organizations/{address}/members/labels',
   OAuthUnlink = 'auth/oauth/{provider}',
   Password = 'users/password',
   PasswordRecovery = 'users/password/recovery',

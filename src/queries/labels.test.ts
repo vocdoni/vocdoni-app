@@ -2,7 +2,7 @@ import { act, renderHook, waitFor } from '@testing-library/react'
 import { createElement, type ReactNode } from 'react'
 import { AllProviders, createTestQueryClient } from '~src/test-utils'
 import { getAuthMock, setAuthMock, setReactProvidersMock } from '~src/test-utils-react-providers-mock'
-import { useCreateLabel, useDeleteLabel, useLabels, useRenameLabel } from './labels'
+import { useAssignLabels, useCreateLabel, useDeleteLabel, useLabels, useRenameLabel } from './labels'
 
 vi.mock('~components/Auth/useAuth', () => ({
   useAuth: () => getAuthMock(),
@@ -24,6 +24,40 @@ describe('useLabels', () => {
 
     await waitFor(() => expect(result.current.data).toEqual(response))
     expect(bearedFetch).toHaveBeenCalledWith('organizations/0xorg/labels')
+  })
+})
+
+describe('useAssignLabels', () => {
+  it('sends the labels to add and remove with the member ids, and refreshes the labels and the members', async () => {
+    const response = { matched: 2, labels: [{ id: 'l1', added: 2, removed: 0 }] }
+    const { bearedFetch, queryClient, wrapper } = setup(vi.fn().mockResolvedValue(response))
+    const invalidate = vi.spyOn(queryClient, 'invalidateQueries')
+    const { result } = renderHook(() => useAssignLabels(), { wrapper })
+
+    let assigned
+    await act(async () => {
+      assigned = await result.current.mutateAsync({ add: ['l1'], memberIds: ['m1', 'm2'] })
+    })
+    expect(bearedFetch).toHaveBeenCalledWith('organizations/0xorg/members/labels', {
+      method: 'PUT',
+      body: { add: ['l1'], memberIds: ['m1', 'm2'] },
+    })
+    expect(assigned).toEqual(response)
+    expect(invalidate).toHaveBeenCalledWith(expect.objectContaining({ queryKey: ['organizations', 'labels', '0xorg'] }))
+    expect(invalidate).toHaveBeenCalledWith(
+      expect.objectContaining({ queryKey: ['organizations', 'members', '0xorg'] })
+    )
+  })
+
+  it('sends a filter in place of the ids, an empty one for every member', async () => {
+    const { bearedFetch, wrapper } = setup(vi.fn().mockResolvedValue({ matched: 5, labels: [] }))
+    const { result } = renderHook(() => useAssignLabels(), { wrapper })
+
+    await act(() => result.current.mutateAsync({ remove: ['l1'], filter: {} }))
+    expect(bearedFetch).toHaveBeenCalledWith('organizations/0xorg/members/labels', {
+      method: 'PUT',
+      body: { remove: ['l1'], filter: {} },
+    })
   })
 })
 
