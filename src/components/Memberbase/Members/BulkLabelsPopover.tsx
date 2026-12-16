@@ -202,13 +202,13 @@ const BulkLabelsContent = ({ selection, onDone }: BulkLabelsContentProps) => {
               {nameError && <Field.ErrorText>{nameError}</Field.ErrorText>}
             </Field.Root>
           )}
-          <Flex justify='flex-end'>
-            <Button size='sm' variant='outline' onClick={onDone}>
-              {t('members.labels.bulk.done', { defaultValue: 'Done' })}
-            </Button>
-          </Flex>
         </Stack>
       </Popover.Body>
+      <Popover.Footer>
+        <Button size='sm' variant='outline' onClick={onDone}>
+          {t('members.labels.bulk.done', { defaultValue: 'Done' })}
+        </Button>
+      </Popover.Footer>
     </>
   )
 }

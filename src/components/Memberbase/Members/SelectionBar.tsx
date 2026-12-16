@@ -20,7 +20,7 @@ type MemberBulkActionsProps = {
 
 export const MemberBulkActions = ({ selection, onDelete, onNewCensus }: MemberBulkActionsProps) => {
   const { t } = useTranslation()
-  const { resetSelectedRows, selectAllMatching } = useTable()
+  const { resetSelectedRows, selectAllMatching, leftAllMatching } = useTable()
   const { censusId } = useCensusParam()
   const { data } = useAllGroups()
   const { isPending, addMembers, removeMembers } = useCensusMemberWrites()
@@ -111,6 +111,13 @@ export const MemberBulkActions = ({ selection, onDelete, onNewCensus }: MemberBu
           })}
         </Text>
       )}
+      {leftAllMatching && (
+        <Text textStyle='body-sm' color='fg.subtle'>
+          {t('members.table.left_all_selected', {
+            defaultValue: 'Only the members on this page are selected now.',
+          })}
+        </Text>
+      )}
       <Box flex='1' />
       <BulkSelectionNotice selection={selection} />
       {censusId ? (
@@ -154,19 +161,17 @@ export const MemberBulkActions = ({ selection, onDelete, onNewCensus }: MemberBu
       ) : (
         <>
           <BulkLabelsPopover selection={selection} />
-          {/* Capture, so the request reaches the menu's trigger whichever element the menu clones it onto */}
-          <Box display='contents' onClickCapture={selection.requestIds}>
-            <ResponsiveMenu
-              label={t('members.censuses.add_to', { defaultValue: 'Add to a census' })}
-              trigger={
-                <Button size='sm' variant='outline' disabled={selection.tooMany}>
-                  <Icon as={AddToListIcon} />
-                  {t('members.censuses.add_to', { defaultValue: 'Add to a census' })}
-                </Button>
-              }
-              items={menuItems}
-            />
-          </Box>
+          <ResponsiveMenu
+            label={t('members.censuses.add_to', { defaultValue: 'Add to a census' })}
+            trigger={
+              <Button size='sm' variant='outline' disabled={selection.tooMany}>
+                <Icon as={AddToListIcon} />
+                {t('members.censuses.add_to', { defaultValue: 'Add to a census' })}
+              </Button>
+            }
+            items={menuItems}
+            onOpen={selection.requestIds}
+          />
           <Button size='sm' variant='danger' onClick={() => onDelete()}>
             <Icon as={DeleteIcon} />
             {t('members.table.bulk_delete', { defaultValue: 'Delete' })}
