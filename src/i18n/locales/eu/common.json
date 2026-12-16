@@ -940,6 +940,33 @@
       }
     },
     "labels": {
+      "bulk": {
+        "added_one": "«{{name}}» gehitu duzu {{count}} kideri.",
+        "added_other": "«{{name}}» gehitu duzu {{count}} kideri.",
+        "added_none": "Hautatutako kide guztiek dagoeneko bazuten «{{name}}».",
+        "added_some_one": "«{{name}}» gehitu duzu {{count}} kideri. Gainerako {{others}}ek dagoeneko bazuten.",
+        "added_some_other": "«{{name}}» gehitu duzu {{count}} kideri. Gainerako {{others}}ek dagoeneko bazuten.",
+        "assign_error": "Ezin izan dira kideen etiketak aldatu",
+        "create": "Sortu etiketa",
+        "create_and_add": "Sortu eta gehitu",
+        "done": "Eginda",
+        "empty": "Oraindik ez duzu etiketarik. Sortu bat behean.",
+        "hint": "Markatu etiketa bat hautatutako kide guztiei gehitzeko. Desmarkatu hura guztietatik kentzeko.",
+        "open": "Etiketak",
+        "removed_one": "«{{name}}» kendu duzu {{count}} kidetik.",
+        "removed_other": "«{{name}}» kendu duzu {{count}} kidetik.",
+        "removed_none": "Hautatutako kideetako batek ere ez zuen «{{name}}».",
+        "state_all": "Guztiek daukate",
+        "state_none": "Inork ez dauka",
+        "state_some_one": "{{count}}tik {{have}}k dauka",
+        "state_some_other": "{{count}}tik {{have}}k dauka",
+        "title_one": "Hautatutako kidearen etiketak",
+        "title_other": "Hautatutako {{count}} kideen etiketak",
+        "title_plain": "Hautatutako kideen etiketak",
+        "undo": "Desegin",
+        "undo_error": "Ezin izan da aldaketa desegin",
+        "undone": "Eginda. Etiketak lehengo moduan daude berriro."
+      },
       "create_error": "Ezin izan da etiketa sortu",
       "create_name": "Etiketa berriaren izena",
       "create_placeholder": "Etiketa berria",
@@ -954,6 +981,11 @@
       "delete_error": "Ezin izan da etiketa ezabatu",
       "delete_named": "Ezabatu «{{name}}»",
       "deleted": "«{{name}}» etiketa ezabatu duzu.",
+      "detail": {
+        "empty": "Oraindik ez duzu etiketarik. Sortu bat kideen zerrendako Etiketak atalean.",
+        "heading_one": "Etiketak ({{count}})",
+        "heading_other": "Etiketak ({{count}})"
+      },
       "edit": "Editatu etiketak",
       "edit_done": "Eginda, itzuli zerrendara",
       "empty": "Oraindik ez duzu etiketarik. Sortu lehena behean.",
@@ -987,6 +1019,8 @@
       "label": "Erroldak eta iragazkiak"
     },
     "table": {
+      "all_selected_one": "{{count, number}} guztiak hautatu dira.",
+      "all_selected_other": "{{count, number}} guztiak hautatu dira.",
       "bulk_delete": "Ezabatu",
       "cancel": "Utzi",
       "clear_search": "Garbitu bilaketa",
@@ -998,6 +1032,7 @@
       "count_of_one": "{{count, number}} kide, guztira {{total, number}}",
       "count_of_other": "{{count, number}} kide, guztira {{total, number}}",
       "delete_all": "Ezabatu kide guztiak",
+      "left_all_selected": "Orain orri honetako kideak bakarrik daude hautatuta.",
       "more_actions": "Ekintza gehiago",
       "no_contact": "Ez dago e-mailik ez telefono mugikorrik",
       "no_email": "Ez dago e-mailik",
@@ -1005,10 +1040,19 @@
       "no_results": "Ez da kiderik aurkitu",
       "number_column": "Zk.",
       "open_card": "Ireki txartela: {{name}}",
+      "resolve_error": "Ezin izan dira hautatutako kideak irakurri.",
+      "resolve_retry": "Saiatu berriro",
+      "resolving": "Kideak prest jartzen…",
       "search": "Izena, abizenak, e-maila edo zenbakia",
       "search_label": "Bilatu kideak",
       "search_locked": "Gorde edo baztertu aldaketak bilatzeko",
       "select_all": "Hautatu denak",
+      "select_all_census_one": "Hautatu erroldako {{count, number}} guztiak",
+      "select_all_census_other": "Hautatu erroldako {{count, number}} guztiak",
+      "select_all_matching_one": "Hautatu bat datozen {{count, number}} guztiak",
+      "select_all_matching_other": "Hautatu bat datozen {{count, number}} guztiak",
+      "select_all_members_one": "Hautatu {{count, number}} kide guztiak",
+      "select_all_members_other": "Hautatu {{count, number}} kide guztiak",
       "select_member": "Hautatu {{name}}",
       "selected_short_one": "{{count}} hautatuta",
       "selected_short_other": "{{count}} hautatuta",
@@ -1019,7 +1063,8 @@
       "sort_by": "Ordenatu honen arabera: {{column}}",
       "sorted_by_asc": "Honen arabera ordenatuta: {{column}}, gorantz",
       "sorted_by_desc": "Honen arabera ordenatuta: {{column}}, beherantz",
-      "this_member": "kide hau"
+      "this_member": "kide hau",
+      "too_many": "Kide gehiegi aldi berean aldatzeko. Murriztu zerrenda kide gutxiagorekin."
     }
   },
   "membership_size": {

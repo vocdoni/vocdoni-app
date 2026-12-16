@@ -940,6 +940,33 @@
       }
     },
     "labels": {
+      "bulk": {
+        "added_one": "Du hast „{{name}}“ zu {{count}} Mitglied hinzugefügt.",
+        "added_other": "Du hast „{{name}}“ zu {{count}} Mitgliedern hinzugefügt.",
+        "added_none": "Alle ausgewählten Mitglieder hatten „{{name}}“ bereits.",
+        "added_some_one": "Du hast „{{name}}“ zu {{count}} Mitglied hinzugefügt. Die anderen {{others}} hatten es bereits.",
+        "added_some_other": "Du hast „{{name}}“ zu {{count}} Mitgliedern hinzugefügt. Die anderen {{others}} hatten es bereits.",
+        "assign_error": "Die Labels der Mitglieder konnten nicht geändert werden",
+        "create": "Label erstellen",
+        "create_and_add": "Erstellen und hinzufügen",
+        "done": "Fertig",
+        "empty": "Du hast noch keine Labels. Erstelle unten eins.",
+        "hint": "Hake ein Label an, um es jedem ausgewählten Mitglied hinzuzufügen. Entferne den Haken, um es von allen zu entfernen.",
+        "open": "Labels",
+        "removed_one": "Du hast „{{name}}“ von {{count}} Mitglied entfernt.",
+        "removed_other": "Du hast „{{name}}“ von {{count}} Mitgliedern entfernt.",
+        "removed_none": "Keines der ausgewählten Mitglieder hatte „{{name}}“.",
+        "state_all": "Alle haben es",
+        "state_none": "Keiner hat es",
+        "state_some_one": "{{have}} von {{count}} haben es",
+        "state_some_other": "{{have}} von {{count}} haben es",
+        "title_one": "Labels des ausgewählten Mitglieds",
+        "title_other": "Labels der {{count}} ausgewählten Mitglieder",
+        "title_plain": "Labels der ausgewählten Mitglieder",
+        "undo": "Rückgängig",
+        "undo_error": "Die Änderung konnte nicht rückgängig gemacht werden",
+        "undone": "Fertig. Die Labels sind wieder so, wie sie waren."
+      },
       "create_error": "Das Label konnte nicht erstellt werden",
       "create_name": "Name des neuen Labels",
       "create_placeholder": "Neues Label",
@@ -954,6 +981,11 @@
       "delete_error": "Das Label konnte nicht gelöscht werden",
       "delete_named": "„{{name}}“ löschen",
       "deleted": "Du hast das Label „{{name}}“ gelöscht.",
+      "detail": {
+        "empty": "Du hast noch keine Labels. Erstelle eins unter Labels in der Mitgliederliste.",
+        "heading_one": "Labels ({{count}})",
+        "heading_other": "Labels ({{count}})"
+      },
       "edit": "Labels bearbeiten",
       "edit_done": "Fertig, zurück zur Liste",
       "empty": "Du hast noch keine Labels. Erstelle unten das erste.",
@@ -987,6 +1019,8 @@
       "label": "Teilnehmerlisten und Filter"
     },
     "table": {
+      "all_selected_one": "Alle {{count, number}} sind ausgewählt.",
+      "all_selected_other": "Alle {{count, number}} sind ausgewählt.",
       "bulk_delete": "Löschen",
       "cancel": "Abbrechen",
       "clear_search": "Suche löschen",
@@ -998,6 +1032,7 @@
       "count_of_one": "{{count, number}} Mitglied von {{total, number}}",
       "count_of_other": "{{count, number}} Mitglieder von {{total, number}}",
       "delete_all": "Alle Mitglieder löschen",
+      "left_all_selected": "Jetzt sind nur noch die Mitglieder auf dieser Seite ausgewählt.",
       "more_actions": "Weitere Aktionen",
       "no_contact": "Weder E-Mail noch Mobilnummer",
       "no_email": "Keine E-Mail",
@@ -1005,10 +1040,19 @@
       "no_results": "Keine Mitglieder gefunden",
       "number_column": "Nr.",
       "open_card": "Karte von {{name}} öffnen",
+      "resolve_error": "Die ausgewählten Mitglieder konnten nicht gelesen werden.",
+      "resolve_retry": "Erneut versuchen",
+      "resolving": "Mitglieder werden vorbereitet…",
       "search": "Name, Nachname, E-Mail oder Nummer",
       "search_label": "Mitglieder suchen",
       "search_locked": "Speichere oder verwirf deine Änderungen, um zu suchen",
       "select_all": "Alle auswählen",
+      "select_all_census_one": "Alle {{count, number}} in dieser Teilnehmerliste auswählen",
+      "select_all_census_other": "Alle {{count, number}} in dieser Teilnehmerliste auswählen",
+      "select_all_matching_one": "Alle {{count, number}} passenden auswählen",
+      "select_all_matching_other": "Alle {{count, number}} passenden auswählen",
+      "select_all_members_one": "Alle {{count, number}} Mitglieder auswählen",
+      "select_all_members_other": "Alle {{count, number}} Mitglieder auswählen",
       "select_member": "{{name}} auswählen",
       "selected_short_one": "{{count}} ausgewählt",
       "selected_short_other": "{{count}} ausgewählt",
@@ -1019,7 +1063,8 @@
       "sort_by": "Nach {{column}} sortieren",
       "sorted_by_asc": "Sortiert nach {{column}}, aufsteigend",
       "sorted_by_desc": "Sortiert nach {{column}}, absteigend",
-      "this_member": "dieses Mitglied"
+      "this_member": "dieses Mitglied",
+      "too_many": "Zu viele Mitglieder für eine Änderung auf einmal. Grenze die Liste auf weniger Mitglieder ein."
     }
   },
   "membership_size": {
