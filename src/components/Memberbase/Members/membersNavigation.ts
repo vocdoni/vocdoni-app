@@ -49,8 +49,7 @@ export const useCensusParam = () => {
       if (value) params.set(key, value)
     }
     if (id) params.set('census', id)
-    const query = params.toString()
-    navigate(`${generatePath(Routes.dashboard.memberbase.members, { page: '1' })}${query ? `?${query}` : ''}`, options)
+    navigate(firstPageUrl(params), options)
   }
 
   return { censusId: searchParams.get('census') || null, setCensus }
@@ -74,20 +73,21 @@ export const useMemberFilters = () => {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const goToFirstPage = useGoToFirstPage()
-  const { data: labelsData } = useLabels()
+  const { data: labelsData, isFetching: labelsFetching } = useLabels()
   const labelsParam = searchParams.get('labels')
   const labels = readList(labelsParam)
   const conditions = readList(searchParams.get('conditions')).filter(isMemberCondition)
 
+  // Only a settled list counts: a label created just now is missing from the cache until its refetch lands.
   useEffect(() => {
-    if (!labelsData) return
+    if (!labelsData || labelsFetching) return
     const known = new Set(labelsData.labels.map((label) => label.id))
     const kept = labels.filter((id) => known.has(id))
     if (kept.length === labels.length) return
     const params = new URLSearchParams(searchParams)
     writeList(params, 'labels', kept)
     navigate(firstPageUrl(params), { replace: true })
-  }, [labelsData, labelsParam])
+  }, [labelsData, labelsFetching, labelsParam])
 
   const toggleLabel = (id: string) =>
     goToFirstPage((params) =>
