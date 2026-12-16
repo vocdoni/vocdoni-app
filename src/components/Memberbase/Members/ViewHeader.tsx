@@ -76,6 +76,7 @@ export const ViewHeader = ({ count, children }: ViewHeaderProps) => {
             </Text>
           )}
           <Button
+            multiline
             variant={isEmptyCensus ? 'off' : undefined}
             aria-disabled={isEmptyCensus || undefined}
             aria-describedby={isEmptyCensus ? emptyHintId : undefined}

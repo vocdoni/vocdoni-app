@@ -33,7 +33,7 @@ export const MembersList = ({ openMember }: { openMember: OpenMember }) => {
   const { openId, toggleOpen, closeOpen, deleteOpen, openRow } = openMember
 
   return (
-    <Table.Body data-fades-busy {...placeholderRowsStyle(isUpdatingRows, isPlaceholderData)}>
+    <Table.Body {...placeholderRowsStyle(isUpdatingRows, isPlaceholderData)}>
       {!data.length && isFetching && <MembersLoadingRow />}
       {!data.length && !isFetching && <EmptyMembers />}
       {data.map((member) => (

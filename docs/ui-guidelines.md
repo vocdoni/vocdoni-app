@@ -402,6 +402,9 @@ Chakra v2 props (`colorScheme`, `noOfLines`, `isInvalid`, `isLoading`…) are si
 category and fail the inventory. Forms use Chakra's `Field` anatomy through the existing `FormControl` aliases; do not
 write a custom field wrapper.
 
+A list whose rows a fetch is replacing fades through `globalCss` (`system.ts`): give it `data-fades-busy` and set
+`aria-busy` while it refetches (the members list's `placeholderRowsStyle` does both). No component sets the opacity.
+
 ## Shared components
 
 All in `src/components/ui/`. Use them instead of rebuilding the pattern.

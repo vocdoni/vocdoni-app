@@ -166,10 +166,10 @@ export const createAppSystem = (primaryColor?: string) => {
       'b, strong': {
         fontWeight: 'semibold',
       },
-      // A list a fetch is replacing (`aria-busy`) fades in place: only opacity moves, not at all for reduced motion.
+      // A list a fetch is replacing (`aria-busy`) fades in place, with no transition under reduced motion.
       '[data-fades-busy]': {
         _motionSafe: {
-          transitionProperty: '[opacity]',
+          transitionProperty: 'common',
           transitionDuration: 'fast',
           transitionTimingFunction: 'ease-out',
         },

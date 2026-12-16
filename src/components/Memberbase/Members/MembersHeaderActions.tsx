@@ -9,7 +9,7 @@ export const MembersHeaderActions = () => {
   const { t } = useTranslation()
 
   return (
-    <Flex gap='2'>
+    <Flex gap='2' flexWrap='wrap'>
       <Button asChild variant='outline' size='sm'>
         {/* data-testid: the e2e flow opens the import wizard through this link */}
         <RouterLink to={Routes.dashboard.memberbase.import} data-testid='members-import-open'>

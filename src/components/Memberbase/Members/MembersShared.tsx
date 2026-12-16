@@ -21,6 +21,7 @@ export const MembersLoading = () => (
 // page, sort or search) are `inert`: a same-key refetch can land while a row's card, rendered inside this container,
 // is open. Select-all sits outside and is disabled instead.
 export const placeholderRowsStyle = (isUpdatingRows: boolean, isPlaceholderData: boolean) => ({
+  'data-fades-busy': '',
   'aria-busy': isUpdatingRows || undefined,
   inert: isPlaceholderData || undefined,
 })
