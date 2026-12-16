@@ -10,9 +10,11 @@ import {
   nextMemberSort,
   parseMemberSort,
   useImportJobProgress,
+  memberFilterParams,
   useInvalidateMembers,
   useMembersCount,
   useMembersSearch,
+  useMembersSummary,
   usePaginatedMembers,
 } from './members'
 
@@ -256,17 +258,18 @@ describe('useInvalidateMembers', () => {
     return renderHook(() => useInvalidateMembers(), { wrapper })
   }
 
-  it('invalidates the members and the groups of the current organization, and waits for both', async () => {
+  it('invalidates the members, the groups and the labels of the current organization, and waits for all', async () => {
     setAuthMock({ bearedFetch: vi.fn() })
     setReactProvidersMock({ useOrganization: () => ({ organization: { address: '0xorg' } }) })
     const queryClient = createTestQueryClient()
     const invalidate = vi.spyOn(queryClient, 'invalidateQueries').mockResolvedValue(undefined)
     const { result } = renderInvalidate(queryClient)
 
-    await expect(result.current()).resolves.toEqual([undefined, undefined])
+    await expect(result.current()).resolves.toEqual([undefined, undefined, undefined])
 
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ['organizations', 'members', '0xorg'], exact: false })
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ['organizations', 'groups', '0xorg'], exact: false })
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['organizations', 'labels', '0xorg'], exact: false })
   })
 
   it('refetches an open census while its members are saved or deleted', async () => {
@@ -390,5 +393,62 @@ describe('useMembersSearch', () => {
 
     await new Promise((resolve) => setTimeout(resolve, 0))
     expect(bearedFetch).not.toHaveBeenCalled()
+  })
+})
+
+describe('memberFilterParams', () => {
+  it('adds nothing for an empty filter', () => {
+    expect(memberFilterParams().toString()).toBe('')
+  })
+
+  it('joins the lists with commas and leaves out the empty parts', () => {
+    const params = memberFilterParams({ labels: ['a', '', 'b'], conditions: [] })
+    expect(params.get('labels')).toBe('a,b')
+    expect(params.has('conditions')).toBe(false)
+  })
+
+  it('sends the census as groupId and the search only when set', () => {
+    expect(memberFilterParams({ groupId: 'g1', search: '' }).toString()).toBe('groupId=g1')
+    expect(memberFilterParams({ search: 'ada' }).get('search')).toBe('ada')
+  })
+})
+
+describe('usePaginatedMembers filter', () => {
+  it('sends the filter in the URL', async () => {
+    const bearedFetch = vi.fn().mockResolvedValue({ members: [], pagination: {} })
+    setAuthMock({ bearedFetch })
+    setReactProvidersMock({ useOrganization: () => ({ organization: { address: '0xorg' } }) })
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <AllProviders queryClient={createTestQueryClient()}>
+        <TestMemoryRouter initialEntries={['/']}>{children}</TestMemoryRouter>
+      </AllProviders>
+    )
+    renderHook(
+      () => usePaginatedMembers({ filter: { groupId: 'g1', labels: ['l1', 'l2'], conditions: ['noEmail'] } }),
+      {
+        wrapper,
+      }
+    )
+
+    await waitFor(() => expect(bearedFetch).toHaveBeenCalled())
+    expect(bearedFetch).toHaveBeenCalledWith(
+      'organizations/0xorg/members?page=1&limit=25&search=&labels=l1%2Cl2&conditions=noEmail&groupId=g1'
+    )
+  })
+})
+
+describe('useMembersSummary', () => {
+  it('reads the counts of the members matching the filter', async () => {
+    const summary = { total: 40, matching: 3, conditions: { noEmail: 1 } }
+    const bearedFetch = vi.fn().mockResolvedValue(summary)
+    setAuthMock({ bearedFetch })
+    setReactProvidersMock({ useOrganization: () => ({ organization: { address: '0xorg' } }) })
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <AllProviders queryClient={createTestQueryClient()}>{children}</AllProviders>
+    )
+    const { result } = renderHook(() => useMembersSummary({ groupId: 'g1', labels: ['l1'] }), { wrapper })
+
+    await waitFor(() => expect(result.current.data).toEqual(summary))
+    expect(bearedFetch).toHaveBeenCalledWith('organizations/0xorg/members/summary?labels=l1&groupId=g1')
   })
 })

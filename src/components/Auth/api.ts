@@ -43,6 +43,9 @@ export enum ApiEndpoints {
   OAuthExchange = 'oauth/exchange',
   OAuthLinkStart = 'auth/oauth/{provider}/start',
   OAuthStart = 'oauth/{provider}/start',
+  OrganizationLabels = 'organizations/{address}/labels',
+  OrganizationLabel = 'organizations/{address}/labels/{labelId}',
+  OrganizationMembersSummary = 'organizations/{address}/members/summary',
   OAuthUnlink = 'auth/oauth/{provider}',
   Password = 'users/password',
   PasswordRecovery = 'users/password/recovery',
@@ -73,6 +76,8 @@ export enum ErrorCode {
   OAuthEmailMismatch = 40907,
   CensusMemberAlreadySignedFor = 40173,
   Maintenance = 50304,
+  MaxLabelsReached = 40189,
+  LabelNameAlreadyExists = 40909,
 }
 
 interface IApiError {

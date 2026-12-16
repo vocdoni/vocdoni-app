@@ -40,6 +40,7 @@ export const QueryKeys = {
     // Prefix of every votes list key: what a publish, a draft save or a status change invalidates.
     votesAll: ['organizations', 'votes'],
     groups: (address?: string) => ['organizations', 'groups', address].filter(Boolean),
+    labels: (address?: string) => ['organizations', 'labels', address].filter(Boolean),
     // Pre-flight census validation. `spec` is the normalized census signature, so
     // two orderings of the same credentials share one cache entry.
     censusCheck: (address: string | undefined, spec: string) => [
