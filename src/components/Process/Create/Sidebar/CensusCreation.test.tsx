@@ -65,6 +65,7 @@ const BadgeHarness = ({ groupId = '', census = null }: { groupId?: string; censu
 const groups = [
   { id: 'group-1', title: 'Board', membersCount: 5 },
   { id: 'group-2', title: 'Staff', membersCount: 9 },
+  { id: 'group-3', title: 'Empty', membersCount: 0 },
 ] as Group[]
 
 const configuredCensus: Census = { credentials: ['email'], use2FA: false, use2FAMethod: 'email' }
@@ -131,6 +132,17 @@ describe('GroupSelect', () => {
 
     expect(screen.getByTestId('census')).toHaveTextContent('"credentials":["email"]')
     expect(mockToast).not.toHaveBeenCalled()
+  })
+
+  // The backend refuses a census with no members as a voter census.
+  it('offers no census without members', async () => {
+    const user = userEvent.setup()
+    render(<GroupSelectHarness />)
+
+    await user.click(screen.getByRole('combobox'))
+
+    expect(await screen.findByRole('option', { name: /Empty/ })).toHaveAttribute('aria-disabled', 'true')
+    expect(screen.getByRole('option', { name: /Staff/ })).not.toHaveAttribute('aria-disabled', 'true')
   })
 
   // Drafts restore groupId and census through setValue, not through the select.
