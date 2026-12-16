@@ -6,13 +6,20 @@ export const LABEL_NAME_MAX_LENGTH = 28
 export const normalizeLabelName = (name: string): string => name.normalize('NFC').trim()
 
 // Accents and case are ignored, so "Urgent" and "urgent" clash, as do "Café" and "cafe". Only the combining marks
-// U+0300 to U+036F are stripped, as the backend does, so other scripts keep their marks.
+// U+0300 to U+036F on a Latin letter are stripped, as the backend does: Cyrillic й and ё keep their marks.
+const stripLatinAccents = (name: string): string => {
+  let base = ''
+  let kept = ''
+  for (const char of name.normalize('NFD')) {
+    if (/[\u0300-\u036F]/.test(char) && /\p{Script=Latin}/u.test(base)) continue
+    base = char
+    kept += char
+  }
+  return kept
+}
+
 const comparableName = (name: string): string =>
-  normalizeLabelName(name)
-    .normalize('NFD')
-    .replace(/[\u0300-\u036F]/g, '')
-    .replace(/\s+/g, ' ')
-    .toLowerCase()
+  stripLatinAccents(normalizeLabelName(name)).replace(/\s+/g, ' ').toLowerCase()
 
 const isTaken = (name: string, labels: MemberLabel[], exceptId?: string): boolean =>
   labels.some((label) => label.id !== exceptId && comparableName(label.name) === comparableName(name))
