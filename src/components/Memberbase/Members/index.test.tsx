@@ -809,14 +809,14 @@ describe('MembersTable labels, filters and census', () => {
 
     renderMembers('/admin/memberbase/members/1?labels=l2,l3')
 
-    expect(screen.getByRole('heading', { name: 'Volunteers, Treasury' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Volunteers and Treasury' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Create a vote with all members' })).not.toBeInTheDocument()
   })
 
   it('names the quick lists in the title after the labels', () => {
     renderMembers('/admin/memberbase/members/1?labels=l2&conditions=noEmail,under30')
 
-    expect(screen.getByRole('heading', { name: 'Volunteers, No email, Under 30' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Volunteers, No email, and Under 30' })).toBeInTheDocument()
   })
 
   it('counts the census rows out of the census size while a filter is on', () => {
