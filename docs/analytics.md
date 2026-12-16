@@ -48,7 +48,8 @@ Env is runtime-injected (see `src/app-env-build.ts`), so a single Docker image w
    (`Memberbase/Members/MembersTableView.tsx`), member cards (`MemberCard.tsx` — the checkbox `aria-label`
    embeds the member name, so the whole card is excluded), the expanded member row form
    (`MemberRowDetail.tsx`), the labels cell and its "+N" tooltip (`MemberLabelTags.tsx`), the delete dialog's
-   name list (`Members/DeleteMembersDialog.tsx`), the add members to census dialog's rows and empty search line
+   name list (`Members/DeleteMembersDialog.tsx`), the labels popover of the selection (`Members/BulkLabelsPopover.tsx`) and
+   the row's label toggles (`Members/MemberLabels.tsx`), the add members to census dialog's rows and empty search line
    (`Members/AddMembersToCensusDialog.tsx`), and the import wizard: the sample values (`Import/MatchStep.tsx`), the review
    table (`Import/ReviewStep.tsx`), the failed rows and receipt (`Import/DoneStep.tsx`), and the progress
    banner's error list (`Import/ImportProgress.tsx`), which quotes offending rows. Member search and the

@@ -999,7 +999,8 @@
       "edit_done": "Fet, torna a la llista",
       "empty": "Encara no tens cap etiqueta. Crea la primera a sota.",
       "error": {
-        "limit": "Has arribat al límit d'etiquetes. Elimina'n una per crear-ne una altra."
+        "limit": "Has arribat al límit d'etiquetes. Elimina'n una per crear-ne una altra.",
+        "not_found": "Aquesta etiqueta ja no existeix. Potser l'han eliminat en un altre lloc."
       },
       "limit_hint_one": "Ja tens {{count}} etiqueta, el màxim. Per crear-ne una altra, elimina-la primer.",
       "limit_hint_many": "Ja tens {{count}} etiquetes, el màxim. Per crear-ne una, elimina'n una primer.",
@@ -1084,7 +1085,7 @@
       "sorted_by_asc": "Ordenat per {{column}}, ascendent",
       "sorted_by_desc": "Ordenat per {{column}}, descendent",
       "this_member": "aquest membre",
-      "too_many": "Hi ha massa membres per canviar-los de cop. Redueix la llista a menys membres."
+      "too_many": "Hi ha massa membres per afegir-los a un cens o eliminar-los de cop. Redueix la llista a menys membres."
     }
   },
   "membership_size": {

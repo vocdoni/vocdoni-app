@@ -999,7 +999,8 @@
       "edit_done": "Fatto, torna all'elenco",
       "empty": "Non hai ancora nessuna etichetta. Creane la prima qui sotto.",
       "error": {
-        "limit": "Hai raggiunto il limite di etichette. Eliminane una per crearne un'altra."
+        "limit": "Hai raggiunto il limite di etichette. Eliminane una per crearne un'altra.",
+        "not_found": "Questa etichetta non esiste più. Potrebbe essere stata eliminata altrove."
       },
       "limit_hint_one": "Hai già {{count}} etichetta, il massimo. Per crearne un'altra, elimina prima quella.",
       "limit_hint_many": "Hai già {{count}} etichette, il massimo. Per crearne una, elimina prima un'etichetta.",
@@ -1084,7 +1085,7 @@
       "sorted_by_asc": "Ordinato per {{column}}, crescente",
       "sorted_by_desc": "Ordinato per {{column}}, decrescente",
       "this_member": "questo membro",
-      "too_many": "Troppi membri da modificare in una volta. Restringi la lista a meno membri."
+      "too_many": "Troppi membri per aggiungerli a un censimento o eliminarli in una volta. Restringi l'elenco a meno membri."
     }
   },
   "membership_size": {

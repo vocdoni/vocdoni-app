@@ -20,6 +20,12 @@ describe('labelWriteErrorMessage', () => {
     expect(labelWriteErrorMessage(t, apiError(ErrorCode.MaxLabelsReached))).toContain('limit of labels')
   })
 
+  it('explains a label that was deleted elsewhere', () => {
+    expect(labelWriteErrorMessage(t, apiError(ErrorCode.LabelNotFound))).toBe(
+      'This label no longer exists. It may have been deleted elsewhere.'
+    )
+  })
+
   it('leaves other errors to the caller', () => {
     expect(labelWriteErrorMessage(t, apiError(ErrorCode.UserNotVerified))).toBeUndefined()
     expect(labelWriteErrorMessage(t, new Error('network down'))).toBeUndefined()
