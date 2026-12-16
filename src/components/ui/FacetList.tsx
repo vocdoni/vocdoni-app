@@ -1,5 +1,5 @@
 import { Box, Card, chakra, IconButton, useSlotRecipe } from '@chakra-ui/react'
-import type { ElementType, ReactNode } from 'react'
+import type { ElementType, ReactNode, Ref } from 'react'
 import { CheckIcon } from '~theme/icons'
 import { FacetList as facetListRecipe } from '~theme/recipes/facetList'
 import { quantity } from '~utils/numbers'
@@ -90,7 +90,14 @@ export const FacetItem = ({ label, count, selected, onSelect, icon: Icon, mode =
   )
 }
 
-export type FacetEditAction = { label: string; icon: ElementType; onClick: () => void }
+// `ref` lets the caller return focus to the action once the row's form closes.
+export type FacetEditAction = {
+  label: string
+  icon: ElementType
+  onClick: () => void
+  disabled?: boolean
+  ref?: Ref<HTMLButtonElement>
+}
 
 /** A row in edit mode: its label and an icon button per action, each named and explained by a tooltip. */
 export const FacetEditRow = ({ label, actions }: { label: string; actions: FacetEditAction[] }) => {
@@ -100,9 +107,16 @@ export const FacetEditRow = ({ label, actions }: { label: string; actions: Facet
       <Box as='span' css={styles.itemLabel}>
         {label}
       </Box>
-      {actions.map(({ label: actionLabel, icon: Icon, onClick }) => (
+      {actions.map(({ label: actionLabel, icon: Icon, onClick, disabled, ref }) => (
         <Tooltip key={actionLabel} content={actionLabel} showArrow>
-          <IconButton variant='ghost' size='xs' aria-label={actionLabel} onClick={onClick}>
+          <IconButton
+            ref={ref}
+            variant='ghost'
+            size='xs'
+            aria-label={actionLabel}
+            disabled={disabled}
+            onClick={onClick}
+          >
             <Icon />
           </IconButton>
         </Tooltip>
