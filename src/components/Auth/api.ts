@@ -62,6 +62,7 @@ export enum ErrorCode {
   VerificationMaxAttempts = 40017,
   DraftLimitReached = 40031,
   UserAlreadyHasPassword = 40045,
+  CensusMemberAlreadySignedFor = 40173,
 }
 
 interface IApiError {

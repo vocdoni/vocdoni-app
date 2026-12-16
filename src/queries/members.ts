@@ -36,6 +36,7 @@ type PaginatedMembersProps = {
   search?: string
   // Only the total is needed: asks for a single row and the caller reads `pagination.totalItems`.
   countOnly?: boolean
+  enabled?: boolean
 }
 
 export type ImportJobStatus = 'pending' | 'completed' | 'failed'
@@ -117,7 +118,7 @@ const isSameOrganizationQuery = (queryKey: readonly unknown[], address?: string)
   return prefix.every((part, index) => queryKey[index] === part)
 }
 
-export const usePaginatedMembers = ({ search = '', countOnly = false }: PaginatedMembersProps) => {
+export const usePaginatedMembers = ({ search = '', countOnly = false, enabled = true }: PaginatedMembersProps) => {
   const { bearedFetch } = useAuth()
   const { organization } = useOrganization()
   const { page, limit } = useUrlPagination(MEMBERS_PAGE_SIZE)
@@ -154,7 +155,7 @@ export const usePaginatedMembers = ({ search = '', countOnly = false }: Paginate
       sort?.sortBy ?? null,
       sort?.sortOrder ?? null,
     ],
-    enabled: !!address,
+    enabled: !!address && enabled,
     queryFn: () => bearedFetch<MembersResponse>(fetchUrl),
     // Keep showing the current rows while another page, sort or search loads, so the table doesn't
     // collapse and jump. Only within the same organization, never another org's members.
@@ -166,6 +167,22 @@ export const usePaginatedMembers = ({ search = '', countOnly = false }: Paginate
 export const useMembersCount = () => {
   const query = usePaginatedMembers({ countOnly: true })
   return { ...query, total: query.data?.pagination?.totalItems }
+}
+
+// Members matching a search, from the first 100 rows in the default order. Independent of the URL's page and sort.
+export const useMembersSearch = (search: string, enabled: boolean) => {
+  const { bearedFetch } = useAuth()
+  const { organization } = useOrganization()
+  const address = organization?.address
+
+  const query = new URLSearchParams({ page: '1', limit: '100', search })
+  const fetchUrl = `${ApiEndpoints.OrganizationMembers.replace('{address}', address)}?${query}`
+
+  return useQuery<MembersResponse, Error>({
+    queryKey: [...QueryKeys.organization.members(address), 'search', search],
+    enabled: !!address && enabled,
+    queryFn: () => bearedFetch<MembersResponse>(fetchUrl),
+  })
 }
 
 export const useInvalidateMembers = () => {
