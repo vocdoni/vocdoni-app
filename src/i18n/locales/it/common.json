@@ -1006,7 +1006,7 @@
         "state_all": "Ce l'hanno tutti",
         "state_none": "Nessuno ce l'ha",
         "state_some_one": "Ce l'hanno {{have}} su {{count}}",
-        "state_some_many": "{{have}} su {{count}} ce l'hanno",
+        "state_some_many": "Ce l'hanno {{have}} su {{count}}",
         "state_some_other": "Ce l'hanno {{have}} su {{count}}",
         "title_one": "Etichette del membro selezionato",
         "title_many": "Etichette dei {{count}} membri selezionati",

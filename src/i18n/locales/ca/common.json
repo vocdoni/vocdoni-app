@@ -1006,7 +1006,7 @@
         "state_all": "La tenen tots",
         "state_none": "No la té cap",
         "state_some_one": "La tenen {{have}} de {{count}}",
-        "state_some_many": "{{have}} de {{count}} la tenen",
+        "state_some_many": "La tenen {{have}} de {{count}}",
         "state_some_other": "La tenen {{have}} de {{count}}",
         "title_one": "Etiquetes del membre seleccionat",
         "title_many": "Etiquetes dels {{count}} membres seleccionats",

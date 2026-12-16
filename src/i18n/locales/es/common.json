@@ -1006,7 +1006,7 @@
         "state_all": "La tienen todos",
         "state_none": "No la tiene nadie",
         "state_some_one": "La tienen {{have}} de {{count}}",
-        "state_some_many": "{{have}} de {{count}} la tienen",
+        "state_some_many": "La tienen {{have}} de {{count}}",
         "state_some_other": "La tienen {{have}} de {{count}}",
         "title_one": "Etiquetas del miembro seleccionado",
         "title_many": "Etiquetas de los {{count}} miembros seleccionados",
