@@ -4,20 +4,27 @@ import { useTranslation } from 'react-i18next'
 import { useOutletContext } from 'react-router'
 import { MemberbaseTabsContext } from '..'
 import { useTable } from '../TableProvider'
+import { useMemberFilters } from './membersNavigation'
 
 export const EmptyMembersMessage = () => {
   const { t } = useTranslation()
   const { error } = useTable()
   const { debouncedSearch, setSearch } = useOutletContext<MemberbaseTabsContext>()
+  const { isFiltered, clear } = useMemberFilters()
 
-  if (debouncedSearch) {
+  if (debouncedSearch || isFiltered) {
+    const clearSearch = () => setSearch('')
+    const clearAll = () => {
+      clear()
+      clearSearch()
+    }
     return (
       <EmptyState
         size='sm'
         height='list.placeholder'
         title={t('members.empty.no_match_title', { defaultValue: 'No members match' })}
         description={
-          error ? undefined : (
+          error ? undefined : debouncedSearch ? (
             // ph-no-capture: the search can be a member's name or email, which session replays must not record.
             <span className='ph-no-capture'>
               {t('members.empty.no_match_search', {
@@ -25,12 +32,20 @@ export const EmptyMembersMessage = () => {
                 search: debouncedSearch,
               })}
             </span>
+          ) : (
+            t('members.empty.no_match_filters', { defaultValue: 'No member meets all the filters you have set.' })
           )
         }
       >
-        <Button variant='outline' size='sm' onClick={() => setSearch('')}>
-          {t('members.empty.clear_search', { defaultValue: 'Clear the search' })}
-        </Button>
+        {isFiltered ? (
+          <Button variant='outline' size='sm' onClick={clearAll}>
+            {t('members.empty.clear_filters', { defaultValue: 'Clear filters and search' })}
+          </Button>
+        ) : (
+          <Button variant='outline' size='sm' onClick={clearSearch}>
+            {t('members.empty.clear_search', { defaultValue: 'Clear the search' })}
+          </Button>
+        )}
       </EmptyState>
     )
   }

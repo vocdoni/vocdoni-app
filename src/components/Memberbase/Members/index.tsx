@@ -9,7 +9,7 @@ import {
   MemberSortField,
   nextMemberSort,
   parseMemberSort,
-  useMembersCount,
+  useMembersSummary,
 } from '~src/queries/members'
 import { EmptyState } from '~components/ui/EmptyState'
 import { useTableAsCards } from '~components/ui/useTableAsCards'
@@ -24,7 +24,7 @@ import { MemberFilters } from './MembersToolbar'
 import { MemberBulkActions } from './SelectionBar'
 import { MembersList, SortableColumnHeader } from './MembersTableView'
 import { MembersCardList } from './MembersCards'
-import { useCensusParam, useGoToFirstPage, writeMemberSort } from './membersNavigation'
+import { useCensusParam, useGoToFirstPage, useMemberFilters, writeMemberSort } from './membersNavigation'
 import { MembersRangeSummary } from './MembersFooter'
 import { MembersHeaderActions } from './MembersHeaderActions'
 import { DiscardChangesDialog, useOpenMember } from './MembersShared'
@@ -58,10 +58,12 @@ const MembersTable = () => {
     setImportJobId(getStoredImportJobId(accountId))
   }, [accountId])
   const { debouncedSearch } = useOutletContext<MemberbaseTabsContext>()
-  const { total } = useMembersCount()
-  // A census has no search or sort of its own yet: its rows are the census's members as the API lists them.
+  // The size of the list on screen: the census, else the whole memberbase.
   const { censusId } = useCensusParam()
-  const searching = !censusId && !!debouncedSearch
+  const { data: summary } = useMembersSummary({ groupId: censusId ?? undefined })
+  const total = summary?.total
+  const { labels, conditions, isFiltered } = useMemberFilters()
+  const searching = (!censusId && !!debouncedSearch) || isFiltered
   const { page, pagination } = useRoutedPagination()
   const isCards = useTableAsCards()
   // An open row with unsaved changes keeps its layout: a switch would unmount its form and drop the edits.
@@ -91,8 +93,9 @@ const MembersTable = () => {
   const count = pagination?.totalItems ?? 0
   // Nothing is said until the list has loaded: its fallback pagination reads "0 members" while loading.
   const isCountKnown = !isLoading && !error && (!searching || total !== undefined)
-  // An empty census gets its own message in place of the table, once its members have loaded.
-  const isEmptyCensus = !!censusId && isCountKnown && count === 0
+  // An empty census gets its own message in place of the table, once its members have loaded. A filter that
+  // matches nobody is not an empty census: that case is the table's own empty state.
+  const isEmptyCensus = !!censusId && isCountKnown && count === 0 && !searching
   const countText = searching
     ? t('members.table.count_of', {
         defaultValue: '{{count, number}} member of {{total, number}}',
@@ -128,8 +131,8 @@ const MembersTable = () => {
 
   const clearSort = () => goToFirstPage((params) => writeMemberSort(params, null))
 
-  // The selection belongs to the rows on screen: a census switch shows other rows.
-  useEffect(() => resetSelectedRows(), [censusId])
+  // The selection belongs to the rows on screen: a census or filter change shows other rows.
+  useEffect(() => resetSelectedRows(), [censusId, labels.join(), conditions.join()])
 
   const dismissImport = () => {
     setStoredImportJobId(null, accountId)
@@ -145,34 +148,32 @@ const MembersTable = () => {
             {countText}
           </Text>
         )}
-        {!censusId && (
-          <Flex align='center' gap='2' flexWrap='wrap'>
-            <Text textStyle='body-sm' color='fg.subtle'>
-              {sortText}
-            </Text>
-            {urlSort && (
-              // Sort headers exist only in the desktop table, so on a phone the sort is cleared here.
-              <Button size='xs' variant='outline' hideFrom='md' onClick={clearSort}>
-                {t('members.table.clear_sort', { defaultValue: 'Clear sort' })}
-              </Button>
-            )}
-          </Flex>
-        )}
+        <Flex align='center' gap='2' flexWrap='wrap'>
+          <Text textStyle='body-sm' color='fg.subtle'>
+            {sortText}
+          </Text>
+          {urlSort && (
+            // Sort headers exist only in the desktop table, so on a phone the sort is cleared here.
+            <Button size='xs' variant='outline' hideFrom='md' onClick={clearSort}>
+              {t('members.table.clear_sort', { defaultValue: 'Clear sort' })}
+            </Button>
+          )}
+        </Flex>
       </ViewHeader>
       <Card.Root ref={openMember.openRow.listRef} tabIndex={-1} variant='frame' selectable focusTarget>
         <Card.Header data-selected={selectedRows.length > 0 || undefined}>
           {selectedRows.length > 0 ? (
             <MemberBulkActions onDelete={openDeleteSelected} onNewCensus={onOpenNewCensus} />
-          ) : censusId ? (
-            <Flex justify='flex-end'>
-              <Button size='sm' variant='outline' onClick={onOpenAddMembers}>
-                {t('members.censuses.add_members', { defaultValue: 'Add members' })}
-              </Button>
-            </Flex>
           ) : (
             <Flex justify='space-between' align='center' gap='2' flexWrap='wrap'>
-              <MemberFilters onDeleteAll={openDeleteAll} searchLocked={openMember.hasChanges} />
-              <MembersHeaderActions />
+              <MemberFilters onDeleteAll={censusId ? undefined : openDeleteAll} searchLocked={openMember.hasChanges} />
+              {censusId ? (
+                <Button size='sm' variant='outline' onClick={onOpenAddMembers}>
+                  {t('members.censuses.add_members', { defaultValue: 'Add members' })}
+                </Button>
+              ) : (
+                <MembersHeaderActions />
+              )}
             </Flex>
           )}
         </Card.Header>
@@ -219,19 +220,16 @@ const MembersTable = () => {
                       <Checkbox.Control />
                     </Checkbox.Root>
                   </Table.ColumnHeader>
-                  {SORTABLE_COLUMNS.map((field) =>
-                    censusId ? (
-                      <Table.ColumnHeader key={field}>{sortLabels[field]}</Table.ColumnHeader>
-                    ) : (
-                      <SortableColumnHeader
-                        key={field}
-                        label={sortLabels[field]}
-                        field={field}
-                        sort={activeSort}
-                        onToggleSort={toggleSort}
-                      />
-                    )
-                  )}
+                  {SORTABLE_COLUMNS.map((field) => (
+                    <SortableColumnHeader
+                      key={field}
+                      label={sortLabels[field]}
+                      field={field}
+                      sort={activeSort}
+                      onToggleSort={toggleSort}
+                    />
+                  ))}
+                  <Table.ColumnHeader>{t('members.fields.labels', { defaultValue: 'Labels' })}</Table.ColumnHeader>
                   <Table.ColumnHeader width='table.action' />
                 </Table.Row>
               </Table.Header>

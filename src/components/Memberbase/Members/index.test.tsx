@@ -15,6 +15,7 @@ import { resetReactProvidersMock, setReactProvidersMock } from '~src/test-utils-
 import { generatePath } from 'react-router'
 import { Routes } from '~routes'
 import type { Group } from '~src/queries/groups'
+import type { MemberLabel } from '~src/queries/labels'
 import { TableProvider } from '../TableProvider'
 import MembersTable from './index'
 
@@ -27,6 +28,7 @@ const setSearchMock = vi.hoisted(() => vi.fn())
 const editState = vi.hoisted(() => ({ isPending: false }))
 const editMutate = vi.hoisted(() => vi.fn())
 const invalidateMembers = vi.hoisted(() => vi.fn(() => Promise.resolve([])))
+const labelsState = vi.hoisted(() => ({ labels: [] as MemberLabel[] }))
 
 vi.mock('~components/ui/useTableAsCards', async (importOriginal) => {
   const actual = await importOriginal<typeof import('~components/ui/useTableAsCards')>()
@@ -52,6 +54,7 @@ vi.mock('~src/queries/members', async (importOriginal) => {
   return {
     ...actual,
     useMembersCount: () => ({ total: membersCount.total, isFetching: false }),
+    useMembersSummary: () => ({ data: { total: membersCount.total } }),
     useDeleteMembers: () => ({ mutate: vi.fn(), mutateAsync: vi.fn(), isPending: false }),
     useEditMember: () => ({ mutate: editMutate, isPending: editState.isPending }),
     useInvalidateMembers: () => invalidateMembers,
@@ -64,6 +67,11 @@ vi.mock('@vocdoni/react-components', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@vocdoni/react-components')>()
   const { getReactProvidersMock } = await import('~src/test-utils-react-providers-mock')
   return { ...actual, ...getReactProvidersMock(), RoutedPagination: () => null }
+})
+
+vi.mock('~src/queries/labels', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('~src/queries/labels')>()
+  return { ...actual, useLabels: () => ({ data: { labels: labelsState.labels, max: 10 } }) }
 })
 
 vi.mock('~src/queries/groups', async (importOriginal) => {
@@ -121,6 +129,7 @@ afterEach(() => {
   groupsState.autoGroup = undefined
   groupsState.detail = undefined
   groupUpdate.mutate.mockReset()
+  labelsState.labels = []
 })
 
 vi.mock('react-router', async (importOriginal) => {
@@ -770,6 +779,95 @@ describe('MembersTable toolbar and rows', () => {
     expect(within(dialog).getByText('Name5 Member')).toBeInTheDocument()
     expect(within(dialog).queryByText('Name6 Member')).not.toBeInTheDocument()
     expect(within(dialog).getByText('and 1 more')).toBeInTheDocument()
+  })
+})
+
+const label = (id: string, name: string, count: number): MemberLabel => ({
+  id,
+  name,
+  membersCount: count,
+  createdAt: '2026-01-01T00:00:00Z',
+  updatedAt: '2026-01-01T00:00:00Z',
+})
+
+describe('MembersTable labels, filters and census', () => {
+  beforeEach(() => {
+    setDesktop(true)
+    membersCount.total = 2
+    groupsState.autoGroup = census('auto', 'All members', 2, true)
+    labelsState.labels = [label('l1', 'Board', 1), label('l2', 'Volunteers', 5), label('l3', 'Treasury', 3)]
+  })
+
+  afterEach(() => {
+    outletContext.debouncedSearch = ''
+    membersCount.total = 0
+    setSearchMock.mockClear()
+    navigateMock.mockClear()
+    resetReactProvidersMock()
+  })
+
+  it('adds a labels column before the expand button', () => {
+    renderMembers()
+
+    expect(screen.getByRole('columnheader', { name: 'Labels' })).toBeInTheDocument()
+  })
+
+  it('shows the two rarest labels of a member, and "+N" naming the rest on hover', async () => {
+    const user = userEvent.setup()
+    renderMembers('/admin/memberbase/members/1', {}, [{ ...members[0], labels: ['l2', 'l3', 'l1'] }])
+
+    expect(screen.getByText('Board')).toBeInTheDocument()
+    expect(screen.getByText('Treasury')).toBeInTheDocument()
+    expect(screen.queryByText('Volunteers')).not.toBeInTheDocument()
+    await user.hover(screen.getByText('+1'))
+
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Volunteers')
+  })
+
+  it('names the labels in the title, and hides the vote button, while the list is filtered', () => {
+    const { unmount } = renderMembers()
+
+    expect(screen.getByRole('heading', { name: 'All members' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Create a vote with all members' })).toBeInTheDocument()
+    unmount()
+
+    renderMembers('/admin/memberbase/members/1?labels=l2,l3')
+
+    expect(screen.getByRole('heading', { name: 'Volunteers, Treasury' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Create a vote with all members' })).not.toBeInTheDocument()
+  })
+
+  it('counts the census rows out of the census size while a filter is on', () => {
+    groupsState.censuses = [census('c1', 'Board', 2)]
+    setReactProvidersMock({ useRoutedPagination: () => ({ page: 1, pagination: { totalItems: 1 } }) })
+    renderMembers('/admin/memberbase/members/1?census=c1&labels=l2', {}, [members[0]])
+
+    expect(screen.getByText('1 member of 2')).toBeInTheDocument()
+  })
+
+  it('sorts a census by the columns the table offers', async () => {
+    groupsState.censuses = [census('c1', 'Board', 2)]
+    setReactProvidersMock({ useRoutedPagination: () => ({ page: 1, pagination: { totalItems: 2 } }) })
+    const user = userEvent.setup()
+    renderMembers('/admin/memberbase/members/1?census=c1')
+
+    await user.click(screen.getByRole('button', { name: 'Last Name' }))
+
+    expect(navigateMock).toHaveBeenCalledWith(expect.stringContaining('census=c1&sortBy=surname&sortOrder=asc'))
+  })
+
+  it('shows a filtered empty state that clears the filters, not the empty census message', async () => {
+    groupsState.censuses = [census('c1', 'Board', 0)]
+    const user = userEvent.setup()
+    setReactProvidersMock({ useRoutedPagination: () => ({ page: 1, pagination: { totalItems: 0 } }) })
+    renderMembers('/admin/memberbase/members/1?census=c1&labels=l2', {}, [])
+
+    expect(screen.getByText('No members match')).toBeInTheDocument()
+    expect(screen.queryByText('This census has no members yet.')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Clear filters and search' }))
+
+    expect(navigateMock).toHaveBeenCalledWith(expect.not.stringContaining('labels'))
+    expect(setSearchMock).toHaveBeenCalledWith('')
   })
 })
 

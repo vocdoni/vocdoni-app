@@ -4,7 +4,7 @@ import { PaginationResponse } from '~src/queries/pagination'
 import { ApiEndpoints } from '~components/Auth/api'
 import { useAuth } from '~components/Auth/useAuth'
 import { QueryKeys } from '~src/queries/keys'
-import { Member, MEMBERS_PAGE_SIZE, MemberFilter } from '~src/queries/members'
+import { type MemberFilter } from '~src/queries/members'
 import { AnalyticsEvents, trackAnalyticsEvent } from '~utils/analytics'
 import { requireOrganizationAddress } from '~utils/organization'
 
@@ -28,12 +28,6 @@ export const getNextGroupsPageParam = (lastPage: GroupsResponse) => {
   if (currentPage < lastPageNumber) return currentPage + 1
   return undefined
 }
-
-export type GroupMembers = {
-  members: Partial<Member>[]
-} & PaginationResponse
-
-export type GroupMembersQueryData = GroupMembers
 
 export type GroupData = {
   title: string
@@ -185,35 +179,6 @@ export const useDeleteGroup = () => {
         exact: false,
       })
     },
-  })
-}
-
-// True when two keys differ at most in their last part (the page).
-const sameKeyBeforePage = (a: readonly unknown[], b: readonly unknown[]) =>
-  a.length === b.length && a.slice(0, -1).every((part, index) => part === b[index])
-
-export const useGroupMembers = (groupId: string, page, isOpen: boolean = false) => {
-  const { bearedFetch } = useAuth()
-  const { organization } = useOrganization()
-
-  const baseUrl = ApiEndpoints.OrganizationGroupMembers.replace('{address}', organization?.address).replace(
-    '{groupId}',
-    groupId
-  )
-  const fetchUrl = `${baseUrl}?page=${page}&limit=${MEMBERS_PAGE_SIZE}`
-  const queryKey = [...QueryKeys.organization.groups(organization?.address), groupId, MEMBERS_PAGE_SIZE, page]
-
-  return useQuery<GroupMembers, Error, GroupMembersQueryData>({
-    enabled: !!organization?.address && !!groupId && isOpen,
-    queryKey,
-    queryFn: () => bearedFetch<GroupMembers>(fetchUrl),
-    // Adding, deleting or importing members changes group sizes without invalidating this query
-    staleTime: 0,
-    refetchOnWindowFocus: false,
-    // Keep the current rows on screen while another page loads, but never lend them to another group or
-    // organization: the key is [...prefix, groupId, limit, page], so everything before the page must match.
-    placeholderData: (previousData, previousQuery) =>
-      previousQuery && sameKeyBeforePage(previousQuery.queryKey, queryKey) ? previousData : undefined,
   })
 }
 

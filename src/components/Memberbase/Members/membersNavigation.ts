@@ -53,8 +53,8 @@ const censusPath = (searchParams: URLSearchParams, id: string | null) => {
 }
 
 // The census the members list shows, from `?census=`; no param is all members. Moving to another census
-// (or back to all members) goes to page 1 and keeps the sort. A census always lists pages of MEMBERS_PAGE_SIZE,
-// so the page size is not kept. The label and condition filters are dropped too.
+// (or back to all members) goes to page 1 and keeps the sort. The page size and the label and condition
+// filters are dropped too.
 export const useCensusParam = () => {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()

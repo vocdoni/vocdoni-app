@@ -3,14 +3,7 @@ import { act, renderHook, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { AllProviders, createTestQueryClient } from '~src/test-utils'
 import { getAuthMock, setAuthMock, setReactProvidersMock } from '~src/test-utils-react-providers-mock'
-import {
-  getNextGroupsPageParam,
-  useAllGroups,
-  useDuplicateGroup,
-  useGroupMembers,
-  useUpdateGroup,
-  withMembersCount,
-} from './groups'
+import { getNextGroupsPageParam, useAllGroups, useDuplicateGroup, useUpdateGroup, withMembersCount } from './groups'
 
 vi.mock('~components/Auth/useAuth', () => ({
   useAuth: () => getAuthMock(),
@@ -60,52 +53,6 @@ describe('withMembersCount', () => {
   })
 })
 
-describe('useGroupMembers', () => {
-  const setup = () => {
-    const rows = { members: [{ id: '1' }], pagination: {} }
-    const bearedFetch = vi
-      .fn()
-      .mockResolvedValueOnce(rows)
-      .mockReturnValue(new Promise(() => {}))
-    setAuthMock({ bearedFetch })
-    setReactProvidersMock({ useOrganization: () => ({ organization: { address: '0xorg' } }) })
-    const queryClient = createTestQueryClient()
-    const wrapper = ({ children }: { children: ReactNode }) => createElement(AllProviders, { queryClient, children })
-    return { rows, bearedFetch, wrapper }
-  }
-
-  it('keeps the previous rows while the next page loads', async () => {
-    const { rows, bearedFetch, wrapper } = setup()
-    const { result, rerender } = renderHook(({ page }) => useGroupMembers('g1', page, true), {
-      wrapper,
-      initialProps: { page: 1 },
-    })
-    await waitFor(() => expect(result.current.data).toBeDefined())
-
-    rerender({ page: 2 })
-
-    await waitFor(() => expect(bearedFetch).toHaveBeenCalledTimes(2))
-    expect(bearedFetch).toHaveBeenLastCalledWith(expect.stringContaining('page=2'))
-    expect(result.current.isPlaceholderData).toBe(true)
-    expect(result.current.data).toEqual(expect.objectContaining({ members: rows.members }))
-  })
-
-  it('does not lend its rows to another group', async () => {
-    const { bearedFetch, wrapper } = setup()
-    const { result, rerender } = renderHook(({ id }) => useGroupMembers(id, 1, true), {
-      wrapper,
-      initialProps: { id: 'g1' },
-    })
-    await waitFor(() => expect(result.current.data).toBeDefined())
-
-    rerender({ id: 'g2' })
-
-    await waitFor(() => expect(bearedFetch).toHaveBeenCalledTimes(2))
-    expect(result.current.isPlaceholderData).toBe(false)
-    expect(result.current.data).toBeUndefined()
-  })
-})
-
 describe('group hooks against the API', () => {
   const setup = (bearedFetch: ReturnType<typeof vi.fn>) => {
     setAuthMock({ bearedFetch })
@@ -114,15 +61,6 @@ describe('group hooks against the API', () => {
     const wrapper = ({ children }: { children: ReactNode }) => createElement(AllProviders, { queryClient, children })
     return { wrapper }
   }
-
-  it('requests the members of a group one page at a time, with the page size in the URL', async () => {
-    const bearedFetch = vi.fn().mockResolvedValue({ members: [], pagination: {} })
-    const { wrapper } = setup(bearedFetch)
-    renderHook(() => useGroupMembers('g1', 1, true), { wrapper })
-
-    await waitFor(() => expect(bearedFetch).toHaveBeenCalledTimes(1))
-    expect(bearedFetch).toHaveBeenCalledWith('organizations/0xorg/groups/g1/members?page=1&limit=25')
-  })
 
   it('fetches every page of the groups and splits the auto group from the censuses', async () => {
     const page = (currentPage: number, groups: object[]) => ({
