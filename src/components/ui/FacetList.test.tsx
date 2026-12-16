@@ -21,7 +21,7 @@ describe('FacetList', () => {
 
   it('shows a single row as pressed when it is the one chosen', async () => {
     const onSelect = vi.fn()
-    render(<FacetItem label='All' count={1234} selected={false} onSelect={onSelect} />)
+    const { rerender } = render(<FacetItem label='All' count={1234} selected={false} onSelect={onSelect} />)
 
     const row = screen.getByRole('button', { name: /^All/ })
     expect(row).toHaveAttribute('aria-pressed', 'false')
@@ -29,6 +29,9 @@ describe('FacetList', () => {
 
     await userEvent.click(row)
     expect(onSelect).toHaveBeenCalledTimes(1)
+
+    rerender(<FacetItem label='All' count={1234} selected onSelect={onSelect} />)
+    expect(screen.getByRole('button', { name: /^All/ })).toHaveAttribute('aria-pressed', 'true')
   })
 
   it('shows a multiple row as a checked checkbox', () => {
