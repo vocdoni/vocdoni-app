@@ -1,4 +1,4 @@
-import { Flex, Tag } from '@chakra-ui/react'
+import { Flex, Tag, VisuallyHidden } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
 import { Tooltip } from '~components/ui/Tooltip'
 import { type MemberLabel, useLabels } from '~src/queries/labels'
@@ -28,9 +28,19 @@ export const MemberLabelTags = ({ member }: { member: Member }) => {
         </Tag.Root>
       ))}
       {rest.length > 0 && (
-        <Tooltip content={rest.map((label) => label.name).join(', ')}>
-          <Tag.Root>
+        <Tooltip
+          content={rest.map((label) => label.name).join(', ')}
+          // Member data: the tooltip portals out of the cell, so it carries the replay exclusion itself.
+          contentProps={{ className: 'ph-no-capture' }}
+        >
+          <Tag.Root tabIndex={0}>
             <Tag.Label>{t('members.labels.more', { defaultValue: '+{{count}}', count: rest.length })}</Tag.Label>
+            <VisuallyHidden>
+              {t('members.labels.more_names', {
+                defaultValue: 'Also {{names}}',
+                names: rest.map((label) => label.name).join(', '),
+              })}
+            </VisuallyHidden>
           </Tag.Root>
         </Tooltip>
       )}

@@ -151,10 +151,11 @@ export const parseMemberSort = (searchParams: URLSearchParams): MemberSort | nul
 // Only a query of the same organization may lend its rows as placeholder data. The check is
 // positional on the members key prefix: `search` is also part of the key, so looking for the
 // address anywhere in it would match another organization whose search term equals this address.
-const isSameOrganizationQuery = (queryKey: readonly unknown[], address?: string) => {
+// The census (or null for all members) sits right after the prefix, so a census never lends its rows to another.
+const isSameListQuery = (queryKey: readonly unknown[], address: string | undefined, groupKey: string | null) => {
   if (!address) return false
   const prefix = QueryKeys.organization.members(address)
-  return prefix.every((part, index) => queryKey[index] === part)
+  return prefix.every((part, index) => queryKey[index] === part) && queryKey[prefix.length] === groupKey
 }
 
 export const usePaginatedMembers = ({
@@ -169,6 +170,7 @@ export const usePaginatedMembers = ({
   const [searchParams] = useSearchParams()
   const address = organization?.address
 
+  const groupKey = filter?.groupId ?? null
   const effectivePage = countOnly ? 1 : page
   // `pagination.totalItems` is the size of the whole list whatever the page size, so one row is enough.
   const effectiveLimit = countOnly ? 1 : limit
@@ -188,13 +190,14 @@ export const usePaginatedMembers = ({
   // Stable across renders, so TanStack Query doesn't treat it as a new option on every render.
   const keepSameOrganizationRows = useCallback<PlaceholderDataFunction<MembersResponse, Error>>(
     (previousData, previousQuery) =>
-      previousQuery && isSameOrganizationQuery(previousQuery.queryKey, address) ? previousData : undefined,
-    [address]
+      previousQuery && isSameListQuery(previousQuery.queryKey, address, groupKey) ? previousData : undefined,
+    [address, groupKey]
   )
 
   return useQuery<MembersResponse, Error>({
     queryKey: [
       ...QueryKeys.organization.members(address),
+      groupKey,
       effectivePage,
       effectiveLimit,
       search,
@@ -205,7 +208,7 @@ export const usePaginatedMembers = ({
     enabled: !!address && enabled,
     queryFn: () => bearedFetch<MembersResponse>(fetchUrl),
     // Keep showing the current rows while another page, sort or search loads, so the table doesn't
-    // collapse and jump. Only within the same organization, never another org's members.
+    // collapse and jump. Only within the same organization and census, never another org's or census's members.
     placeholderData: keepSameOrganizationRows,
   })
 }
