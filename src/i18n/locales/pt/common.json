@@ -1035,8 +1035,8 @@
       "no_email": "Sem email",
       "no_phone": "Sem telemóvel",
       "title": "Listas rápidas",
-      "under_18": "Menos de 18",
-      "under_30": "Menos de 30"
+      "under_18": "Menores de 18",
+      "under_30": "Menores de 30"
     },
     "rail": {
       "label": "Listas de participantes e filtros"

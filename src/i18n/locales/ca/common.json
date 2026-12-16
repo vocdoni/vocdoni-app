@@ -1035,8 +1035,8 @@
       "no_email": "Sense correu",
       "no_phone": "Sense mòbil",
       "title": "Llistes ràpides",
-      "under_18": "Menys de 18",
-      "under_30": "Menys de 30"
+      "under_18": "Menors de 18",
+      "under_30": "Menors de 30"
     },
     "rail": {
       "label": "Censos i filtres"
