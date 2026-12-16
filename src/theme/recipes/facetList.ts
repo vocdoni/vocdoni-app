@@ -7,6 +7,7 @@ export const FacetList = defineSlotRecipe({
     // The rule divides sections; the first one sits at the rail's top, so it has none.
     header: {
       display: 'flex',
+      flexWrap: 'wrap',
       alignItems: 'center',
       gap: '2',
       mt: '1.5',
@@ -18,9 +19,10 @@ export const FacetList = defineSlotRecipe({
         borderColor: 'border.muted',
       },
     },
+    // Never shrinks or breaks a word: the action beside it wraps under it instead.
     heading: {
-      flex: '1',
-      minW: '0',
+      flex: '1 0 auto',
+      whiteSpace: 'nowrap',
       textStyle: 'eyebrow',
       color: 'fg.muted',
     },
