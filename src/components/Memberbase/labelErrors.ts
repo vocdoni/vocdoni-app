@@ -11,6 +11,11 @@ export const labelNameErrorMessage = (t: TFunction, error: LabelNameError): stri
       defaultValue: 'The name is too long. Keep it to 28 characters or fewer.',
     })
   }
+  if (error === 'invalid') {
+    return t('members.labels.name_error.invalid', {
+      defaultValue: 'The name has characters that are not allowed, such as a tab or a line break.',
+    })
+  }
   return t('members.labels.name_error.duplicate', { defaultValue: 'You already have a label with this name.' })
 }
 

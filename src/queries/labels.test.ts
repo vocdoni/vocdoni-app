@@ -28,12 +28,12 @@ describe('useLabels', () => {
 })
 
 describe('label mutations', () => {
-  it('creates a label and refreshes the labels and the members', async () => {
+  it('creates a label with the name as the backend stores it, and refreshes the labels and the members', async () => {
     const { bearedFetch, queryClient, wrapper } = setup(vi.fn().mockResolvedValue({ id: 'l1', name: 'Urgent' }))
     const invalidate = vi.spyOn(queryClient, 'invalidateQueries')
     const { result } = renderHook(() => useCreateLabel(), { wrapper })
 
-    await act(() => result.current.mutateAsync('Urgent'))
+    await act(() => result.current.mutateAsync('  Urgent  '))
     expect(bearedFetch).toHaveBeenCalledWith('organizations/0xorg/labels', { method: 'POST', body: { name: 'Urgent' } })
     expect(invalidate).toHaveBeenCalledWith(expect.objectContaining({ queryKey: ['organizations', 'labels', '0xorg'] }))
     expect(invalidate).toHaveBeenCalledWith(
@@ -41,16 +41,22 @@ describe('label mutations', () => {
     )
   })
 
-  it('renames a label by its id', async () => {
-    const { bearedFetch, wrapper } = setup()
+  it('renames a label by its id, and refreshes the labels and the members', async () => {
+    const { bearedFetch, queryClient, wrapper } = setup()
+    const invalidate = vi.spyOn(queryClient, 'invalidateQueries')
     const { result } = renderHook(() => useRenameLabel(), { wrapper })
 
     await act(() => result.current.mutateAsync({ id: 'l1', name: 'Late' }))
     expect(bearedFetch).toHaveBeenCalledWith('organizations/0xorg/labels/l1', { method: 'PUT', body: { name: 'Late' } })
+    expect(invalidate).toHaveBeenCalledWith(expect.objectContaining({ queryKey: ['organizations', 'labels', '0xorg'] }))
+    expect(invalidate).toHaveBeenCalledWith(
+      expect.objectContaining({ queryKey: ['organizations', 'members', '0xorg'] })
+    )
   })
 
-  it('deletes a label by its id and returns how many members lost it', async () => {
-    const { bearedFetch, wrapper } = setup(vi.fn().mockResolvedValue({ removedFrom: 4 }))
+  it('deletes a label by its id, returns how many members lost it, and refreshes the labels and the members', async () => {
+    const { bearedFetch, queryClient, wrapper } = setup(vi.fn().mockResolvedValue({ removedFrom: 4 }))
+    const invalidate = vi.spyOn(queryClient, 'invalidateQueries')
     const { result } = renderHook(() => useDeleteLabel(), { wrapper })
 
     let removed
@@ -59,5 +65,9 @@ describe('label mutations', () => {
     })
     expect(bearedFetch).toHaveBeenCalledWith('organizations/0xorg/labels/l1', { method: 'DELETE' })
     expect(removed).toEqual({ removedFrom: 4 })
+    expect(invalidate).toHaveBeenCalledWith(expect.objectContaining({ queryKey: ['organizations', 'labels', '0xorg'] }))
+    expect(invalidate).toHaveBeenCalledWith(
+      expect.objectContaining({ queryKey: ['organizations', 'members', '0xorg'] })
+    )
   })
 })
