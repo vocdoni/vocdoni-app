@@ -702,7 +702,9 @@
         "description": "Los miembros no se eliminan.",
         "error": "No se pudo eliminar el censo",
         "title": "¿Eliminar «{{name}}»?",
-        "warning": "Hay votaciones que usan este censo: sus miembros dejarán de poder votar en ellas."
+        "warning": "Hay votaciones que usan este censo: sus miembros dejarán de poder votar en ellas.",
+        "warning_draft": "El borrador «{{name}}» se quedará sin censo.",
+        "warning_live": "Hay votaciones que no han terminado y usan este censo: sus miembros dejarán de poder votar en ellas: {{votes}}."
       },
       "delete_named": "Eliminar «{{name}}»",
       "deleted": "Has eliminado el censo «{{name}}».",
@@ -749,7 +751,14 @@
       "rename_named": "Cambiar el nombre de «{{name}}»",
       "renamed": "«{{old}}» ahora se llama «{{name}}».",
       "save_name": "Guardar nombre",
-      "title": "Censos"
+      "title": "Censos",
+      "votes": {
+        "count_one": "Usado en {{count, number}} votación",
+        "count_many": "Usado en {{count, number}} votaciones",
+        "count_other": "Usado en {{count, number}} votaciones",
+        "note": "Las votaciones siguen este censo: añadir o quitar miembros también cambia las votaciones que no han terminado.",
+        "title": "Votaciones con este censo"
+      }
     },
     "detail": {
       "close": "Cerrar",

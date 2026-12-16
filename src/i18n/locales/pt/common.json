@@ -702,7 +702,9 @@
         "description": "Os membros não são eliminados.",
         "error": "Não foi possível eliminar a lista de participantes",
         "title": "Eliminar «{{name}}»?",
-        "warning": "Há votações que usam esta lista de participantes: os seus membros deixarão de poder votar nelas."
+        "warning": "Há votações que usam esta lista de participantes: os seus membros deixarão de poder votar nelas.",
+        "warning_draft": "O rascunho «{{name}}» ficará sem lista de participantes.",
+        "warning_live": "Há votações que ainda não terminaram e usam esta lista de participantes: os seus membros deixarão de poder votar nelas: {{votes}}."
       },
       "delete_named": "Eliminar «{{name}}»",
       "deleted": "Eliminaste a lista de participantes «{{name}}».",
@@ -749,7 +751,14 @@
       "rename_named": "Mudar o nome de «{{name}}»",
       "renamed": "«{{old}}» passa a chamar-se «{{name}}».",
       "save_name": "Guardar nome",
-      "title": "Listas de participantes"
+      "title": "Listas de participantes",
+      "votes": {
+        "count_one": "Usada em {{count, number}} votação",
+        "count_many": "Usada em {{count, number}} votações",
+        "count_other": "Usada em {{count, number}} votações",
+        "note": "As votações seguem esta lista de participantes: adicionar ou remover membros também altera as votações que ainda não terminaram.",
+        "title": "Votações com esta lista de participantes"
+      }
     },
     "detail": {
       "close": "Fechar",

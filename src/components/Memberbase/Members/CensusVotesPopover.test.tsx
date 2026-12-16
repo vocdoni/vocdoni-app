@@ -56,7 +56,9 @@ describe('CensusVotesPopover', () => {
     expect(screen.getByText('Junta')).toBeInTheDocument()
     expect(screen.getByText('Draft')).toBeInTheDocument()
     expect(
-      screen.getByText('Votes follow this census: adding or removing members also changes the votes in progress.')
+      screen.getByText(
+        'Votes follow this census: adding or removing members also changes the votes that have not ended.'
+      )
     ).toBeInTheDocument()
   })
 })

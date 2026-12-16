@@ -692,7 +692,9 @@
         "description": "Die Mitglieder werden nicht gelöscht.",
         "error": "Die Teilnehmerliste konnte nicht gelöscht werden",
         "title": "„{{name}}“ löschen?",
-        "warning": "Abstimmungen nutzen diese Teilnehmerliste: Deren Mitglieder können dort nicht mehr abstimmen."
+        "warning": "Abstimmungen nutzen diese Teilnehmerliste: Deren Mitglieder können dort nicht mehr abstimmen.",
+        "warning_draft": "Der Entwurf „{{name}}“ wird ohne Teilnehmerliste sein.",
+        "warning_live": "Abstimmungen, die noch nicht beendet sind, nutzen diese Teilnehmerliste, und deren Mitglieder können dort nicht mehr abstimmen: {{votes}}."
       },
       "delete_named": "„{{name}}“ löschen",
       "deleted": "Du hast die Teilnehmerliste „{{name}}“ gelöscht.",
@@ -736,7 +738,13 @@
       "rename_named": "„{{name}}“ umbenennen",
       "renamed": "„{{old}}“ heißt jetzt „{{name}}“.",
       "save_name": "Namen speichern",
-      "title": "Teilnehmerlisten"
+      "title": "Teilnehmerlisten",
+      "votes": {
+        "count_one": "Wird in {{count, number}} Abstimmung genutzt",
+        "count_other": "Wird in {{count, number}} Abstimmungen genutzt",
+        "note": "Abstimmungen folgen dieser Teilnehmerliste: Mitglieder hinzuzufügen oder zu entfernen ändert auch die Abstimmungen, die noch nicht beendet sind.",
+        "title": "Abstimmungen mit dieser Teilnehmerliste"
+      }
     },
     "detail": {
       "close": "Schließen",
