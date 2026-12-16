@@ -4,12 +4,14 @@ import { ApiError, ErrorCode } from '~components/Auth/api'
 import { render, screen } from '~src/test-utils'
 import type { Group } from '~src/queries/groups'
 import { MemberBulkActions } from './SelectionBar'
+import { type BulkSelection } from './useBulkSelection'
 
 const mocks = vi.hoisted(() => ({
   censuses: [] as Group[],
   censusId: null as string | null,
   update: vi.fn(),
   resetSelectedRows: vi.fn(),
+  selectAll: vi.fn(),
   toast: vi.fn(),
 }))
 
@@ -30,6 +32,7 @@ vi.mock('../TableProvider', () => ({
   useTable: () => ({
     selectedRows: [{ id: 'm1' }, { id: 'm2' }],
     resetSelectedRows: mocks.resetSelectedRows,
+    selectAllMatching: mocks.selectAll,
   }),
 }))
 
@@ -61,9 +64,21 @@ const growth = {
   currency: 'eur',
 }
 
-const renderBar = () => {
+const rowsSelection: BulkSelection = {
+  count: 2,
+  matching: 2,
+  allMatching: false,
+  filter: {},
+  unfiltered: true,
+  ids: ['m1', 'm2'],
+  complete: true,
+  tooMany: false,
+  canSelectAll: false,
+}
+
+const renderBar = (selection: BulkSelection = rowsSelection) => {
   const onNewCensus = vi.fn()
-  render(<MemberBulkActions onDelete={vi.fn()} onNewCensus={onNewCensus} />)
+  render(<MemberBulkActions selection={selection} onDelete={vi.fn()} onNewCensus={onNewCensus} />)
   return { onNewCensus }
 }
 
@@ -200,5 +215,40 @@ describe('MemberBulkActions: remove from a census', () => {
       expect.objectContaining({ title: '2 members removed from "Board".', type: 'success' })
     )
     expect(mocks.resetSelectedRows).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('MemberBulkActions: every matching member', () => {
+  beforeEach(() => {
+    mocks.censuses = [census('c1', 'Board', 3)]
+    mocks.censusId = null
+    mocks.selectAll.mockReset()
+  })
+
+  it('offers to select all members once the page is all selected', async () => {
+    renderBar({ ...rowsSelection, canSelectAll: true, matching: 30 })
+    await userEvent.click(screen.getByRole('button', { name: 'Select all 30 members' }))
+
+    expect(mocks.selectAll).toHaveBeenCalledTimes(1)
+  })
+
+  it('says every matching member is selected, with no offer left to make', () => {
+    renderBar({
+      ...rowsSelection,
+      allMatching: true,
+      count: 4,
+      matching: 4,
+      unfiltered: false,
+      filter: { search: 'a' },
+    })
+
+    expect(screen.getByText('All 4 are selected.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Select all/ })).not.toBeInTheDocument()
+  })
+
+  it('holds back adding to a census until every matching member is resolved', () => {
+    renderBar({ ...rowsSelection, allMatching: true, complete: false, ids: [] })
+
+    expect(screen.getByRole('button', { name: 'Add to a census' })).toBeDisabled()
   })
 })
