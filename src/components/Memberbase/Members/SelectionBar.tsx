@@ -29,9 +29,7 @@ export const MemberBulkActions = ({ onDelete, onNewCensus }: MemberBulkActionsPr
         onSuccess: () => {
           toast({
             title: t('members.censuses.added', {
-              defaultValue: '{{count}} member added to "{{name}}".',
-              defaultValue_other: '{{count}} members added to "{{name}}".',
-              count: selectedRows.length,
+              defaultValue: 'The selected members are now in "{{name}}".',
               name: census.title,
             }),
             type: 'success',

@@ -133,4 +133,15 @@ describe('NewCensusDialog', () => {
       expect.objectContaining({ title: 'You created the census "Autumn". It has 2 members.', type: 'success' })
     )
   })
+
+  it('creates once when Enter is pressed again before the first create returns', async () => {
+    const user = userEvent.setup()
+    mocks.create.mockReturnValue(new Promise(() => {}))
+    renderDialog()
+    await user.type(screen.getByRole('textbox', { name: 'Census name' }), 'Autumn{Enter}{Enter}')
+
+    await waitFor(() => expect(mocks.create).toHaveBeenCalled())
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(mocks.create).toHaveBeenCalledTimes(1)
+  })
 })
