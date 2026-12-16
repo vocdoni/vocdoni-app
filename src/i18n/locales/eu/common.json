@@ -691,11 +691,15 @@
       "add_to": "Gehitu errolda batera",
       "added": "Hautatutako kideak orain «{{name}}» erroldan daude.",
       "create_error": "Ezin izan da errolda sortu",
+      "create_name": "Errolda berriaren izena",
+      "create_placeholder": "Errolda berria",
+      "create_submit": "Sortu",
       "create_vote": "Sortu botazioa errolda honekin",
       "create_vote_all": "Sortu botazioa kide guztiekin",
       "create_vote_empty": "Gehitu kideak erroldari botazio bat sortzeko.",
       "created_one": "«{{name}}» errolda sortu duzu. Kide {{count}} du.",
       "created_other": "«{{name}}» errolda sortu duzu. {{count}} kide ditu.",
+      "created_empty": "«{{name}}» errolda sortu duzu. Oraindik ez du kiderik.",
       "delete": {
         "confirm": "Ezabatu errolda",
         "description": "Kideak ez dira ezabatuko.",
@@ -710,7 +714,7 @@
       "duplicated": "«{{name}}» bikoiztu duzu «{{duplicate}}» izenarekin.",
       "edit": "Editatu erroldak",
       "edit_done": "Eginda, itzuli zerrendara",
-      "empty": "Oraindik ez duzu erroldarik. Hautatu kideak bat sortzeko.",
+      "empty": "Oraindik ez duzu erroldarik. Sortu lehena behean.",
       "empty_census": "Errolda honek ez du oraindik kiderik.",
       "error": {
         "signed": "Kide horietako batzuek dagoeneko boto-papera dute abian dagoen botazio batean, eta, beraz, ezin dute errolda utzi botazioa amaitu arte."
@@ -727,6 +731,8 @@
       "new": {
         "from_all": "Kide guztiak",
         "from_census": "«{{name}}» erroldako kideak",
+        "from_label": "«{{name}}» etiketa",
+        "from_none": "Kiderik ez",
         "from_selection_one": "Hautatutako kidea",
         "from_selection_other": "Hautatutako {{count}} kideak",
         "name_placeholder": "Adibidez, Udazkeneko batzarra",
@@ -759,7 +765,9 @@
       "discard_title": "Baztertu aldaketak?"
     },
     "empty": {
+      "clear_filters": "Garbitu iragazkiak eta bilaketa",
       "clear_search": "Garbitu bilaketa",
+      "no_match_filters": "Ez dago iragazki guztiak betetzen dituen kiderik.",
       "no_match_search": "Ez dago izenean, abizenean, e-mailean edo zenbakian «{{search}}» duen kiderik.",
       "no_match_title": "Ez dago bat datorren kiderik"
     },
@@ -767,6 +775,7 @@
       "birth_date": "Jaioteguna",
       "email": "Posta elektronikoa",
       "firstname": "Izena",
+      "labels": "Etiketak",
       "member_number": "Kide-zenbakia",
       "national_id": "NAN/AIZ",
       "on_file": "Gordeta (ezkutuan, pribatutasunagatik)",
@@ -930,6 +939,46 @@
         "too_many_rows": "Fitxategi honek {{rows}} errenkada baino gehiago ditu. Zatitu fitxategi txikiagotan eta inportatu banan-banan.",
         "untitled_column": "{{letter}} zutabea"
       }
+    },
+    "labels": {
+      "create_error": "Ezin izan da etiketa sortu",
+      "create_name": "Etiketa berriaren izena",
+      "create_placeholder": "Etiketa berria",
+      "create_submit": "Sortu",
+      "delete": {
+        "confirm": "Ezabatu etiketa",
+        "description_one": "Kide batek galduko du etiketa hau. Kideak ez dira ezabatzen eta erroldak ez dira aldatzen.",
+        "description_other": "{{count}} kidek galduko dute etiketa hau. Kideak ez dira ezabatzen eta erroldak ez dira aldatzen.",
+        "description_none": "Ez dago kiderik etiketa hau duenik. Kideak ez dira ezabatzen eta erroldak ez dira aldatzen.",
+        "title": "«{{name}}» ezabatu?"
+      },
+      "delete_error": "Ezin izan da etiketa ezabatu",
+      "delete_named": "Ezabatu «{{name}}»",
+      "deleted": "«{{name}}» etiketa ezabatu duzu.",
+      "edit": "Editatu etiketak",
+      "edit_done": "Eginda, itzuli zerrendara",
+      "empty": "Oraindik ez duzu etiketarik. Sortu lehena behean.",
+      "error": {
+        "limit": "Etiketen muga iritsi duzu. Ezabatu bat beste bat sortzeko."
+      },
+      "limit_hint_one": "Dagoeneko {{count}} etiketa dituzu, gehienezkoa. Bat sortzeko, ezabatu lehenik bat.",
+      "limit_hint_other": "Dagoeneko {{count}} etiketa dituzu, gehienezkoa. Bat sortzeko, ezabatu lehenik bat.",
+      "load_error": "Ezin izan dira etiketak kargatu",
+      "more_one": "+{{count}}",
+      "more_other": "+{{count}}",
+      "more_names": "Gainera, {{names}}",
+      "name_error": {
+        "duplicate": "Dagoeneko badaukazu izen hau duen etiketa.",
+        "invalid": "Izenak debekatutako karaktereak ditu, esaterako tabulazioa edo lerro-jauzia.",
+        "required": "Etiketak izen bat behar du.",
+        "too_long": "Izena luzeegia da. Mantendu 28 karaktere edo gutxiago."
+      },
+      "name_label": "Etiketaren izena",
+      "rename_error": "Ezin izan da etiketa berrizendatu",
+      "rename_named": "Berrizendatu «{{name}}»",
+      "renamed": "«{{old}}» orain «{{name}}» deitzen da.",
+      "save_name": "Gorde izena",
+      "title": "Etiketak"
     },
     "list": {
       "empty_description": "Gehitu zure lehen kidea hasiera emateko.",
@@ -1478,6 +1527,7 @@
         "title": "Aukeratu nork bozka dezakeen"
       },
       "memberbase": {
+        "empty_hint": "Kiderik gabeko errolda bat ezin da botazio batean erabili. Gehitu kideak lehenik.",
         "label": "Hautatu errolda bat"
       },
       "status": {

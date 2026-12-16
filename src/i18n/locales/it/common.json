@@ -703,12 +703,16 @@
       "add_to": "Aggiungi a un censimento",
       "added": "I membri selezionati ora sono in «{{name}}».",
       "create_error": "Impossibile creare il censimento",
+      "create_name": "Nome del nuovo censimento",
+      "create_placeholder": "Nuovo censimento",
+      "create_submit": "Crea",
       "create_vote": "Crea una votazione con questo censimento",
       "create_vote_all": "Crea una votazione con tutti i membri",
       "create_vote_empty": "Aggiungi membri al censimento per creare una votazione.",
       "created_one": "Hai creato il censimento «{{name}}». Ha {{count}} membro.",
       "created_many": "Hai creato il censimento «{{name}}». Ha {{count}} membri.",
       "created_other": "Hai creato il censimento «{{name}}». Ha {{count}} membri.",
+      "created_empty": "Hai creato il censimento «{{name}}». Non ha ancora membri.",
       "delete": {
         "confirm": "Elimina censimento",
         "description": "I membri non vengono eliminati.",
@@ -723,7 +727,7 @@
       "duplicated": "Hai duplicato «{{name}}» come «{{duplicate}}».",
       "edit": "Modifica censimenti",
       "edit_done": "Fatto, torna all'elenco",
-      "empty": "Non hai ancora nessun censimento. Seleziona dei membri per crearne uno.",
+      "empty": "Non hai ancora nessun censimento. Creane il primo qui sotto.",
       "empty_census": "Questo censimento non ha ancora membri.",
       "error": {
         "signed": "Alcuni di questi membri hanno già la scheda in una votazione in corso, quindi non possono uscire dal suo censimento finché non termina."
@@ -741,6 +745,8 @@
       "new": {
         "from_all": "Tutti i membri",
         "from_census": "I membri di «{{name}}»",
+        "from_label": "Etichetta «{{name}}»",
+        "from_none": "Nessun membro",
         "from_selection_one": "Il membro selezionato",
         "from_selection_many": "I {{count}} membri selezionati",
         "from_selection_other": "I {{count}} membri selezionati",
@@ -775,7 +781,9 @@
       "discard_title": "Scartare le modifiche?"
     },
     "empty": {
+      "clear_filters": "Cancella filtri e ricerca",
       "clear_search": "Cancella la ricerca",
+      "no_match_filters": "Nessun membro soddisfa tutti i filtri che hai impostato.",
       "no_match_search": "Nessun membro ha «{{search}}» nel nome, nel cognome, nell’email o nel numero.",
       "no_match_title": "Nessun membro corrisponde"
     },
@@ -783,6 +791,7 @@
       "birth_date": "Data di nascita",
       "email": "Email",
       "firstname": "Nome",
+      "labels": "Etichette",
       "member_number": "Numero socio",
       "national_id": "ID Nazionale",
       "on_file": "Salvato (nascosto per privacy)",
@@ -964,6 +973,49 @@
         "too_many_rows": "Questo file ha più di {{rows}} righe. Dividilo in file più piccoli e importali uno alla volta.",
         "untitled_column": "Colonna {{letter}}"
       }
+    },
+    "labels": {
+      "create_error": "Impossibile creare l'etichetta",
+      "create_name": "Nome della nuova etichetta",
+      "create_placeholder": "Nuova etichetta",
+      "create_submit": "Crea",
+      "delete": {
+        "confirm": "Elimina etichetta",
+        "description_one": "1 membro perderà questa etichetta. I membri non vengono eliminati e i censimenti non cambiano.",
+        "description_many": "{{count}} membri perderanno questa etichetta. I membri non vengono eliminati e i censimenti non cambiano.",
+        "description_other": "{{count}} membri perderanno questa etichetta. I membri non vengono eliminati e i censimenti non cambiano.",
+        "description_none": "Nessun membro ha questa etichetta. I membri non vengono eliminati e i censimenti non cambiano.",
+        "title": "Eliminare «{{name}}»?"
+      },
+      "delete_error": "Impossibile eliminare l'etichetta",
+      "delete_named": "Elimina «{{name}}»",
+      "deleted": "Hai eliminato l'etichetta «{{name}}».",
+      "edit": "Modifica etichette",
+      "edit_done": "Fatto, torna all'elenco",
+      "empty": "Non hai ancora nessuna etichetta. Creane la prima qui sotto.",
+      "error": {
+        "limit": "Hai raggiunto il limite di etichette. Eliminane una per crearne un'altra."
+      },
+      "limit_hint_one": "Hai già {{count}} etichette, il massimo. Per crearne una, elimina prima un'etichetta.",
+      "limit_hint_many": "Hai già {{count}} etichette, il massimo. Per crearne una, elimina prima un'etichetta.",
+      "limit_hint_other": "Hai già {{count}} etichette, il massimo. Per crearne una, elimina prima un'etichetta.",
+      "load_error": "Impossibile caricare le etichette",
+      "more_one": "+{{count}}",
+      "more_many": "+{{count}}",
+      "more_other": "+{{count}}",
+      "more_names": "Inoltre {{names}}",
+      "name_error": {
+        "duplicate": "Hai già un'etichetta con questo nome.",
+        "invalid": "Il nome contiene caratteri non consentiti, come una tabulazione o un a capo.",
+        "required": "L'etichetta deve avere un nome.",
+        "too_long": "Il nome è troppo lungo. Usa al massimo 28 caratteri."
+      },
+      "name_label": "Nome dell'etichetta",
+      "rename_error": "Impossibile rinominare l'etichetta",
+      "rename_named": "Rinomina «{{name}}»",
+      "renamed": "«{{old}}» ora si chiama «{{name}}».",
+      "save_name": "Salva nome",
+      "title": "Etichette"
     },
     "list": {
       "empty_description": "Aggiungi il tuo primo membro per iniziare.",
@@ -1528,6 +1580,7 @@
         "title": "Scegli chi può votare"
       },
       "memberbase": {
+        "empty_hint": "Un censimento senza membri non si può usare per una votazione. Aggiungi prima dei membri.",
         "label": "Seleziona un censimento"
       },
       "status": {
