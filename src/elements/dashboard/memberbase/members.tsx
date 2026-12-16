@@ -5,7 +5,7 @@ import { useOutletContext } from 'react-router'
 import { ListStateAlert } from '~components/ui/ListStateAlert'
 import { MemberbaseTabsContext } from '~components/Memberbase'
 import MembersTable from '~components/Memberbase/Members'
-import { useCensusParam } from '~components/Memberbase/Members/membersNavigation'
+import { useCensusParam, useMemberFilters } from '~components/Memberbase/Members/membersNavigation'
 import { TableProvider } from '~components/Memberbase/TableProvider'
 import { Routes } from '~routes'
 import { useAllGroups, useGroupMembers } from '~src/queries/groups'
@@ -70,7 +70,12 @@ const Members = () => {
   const { censusId, setCensus } = useCensusParam()
   const { page } = useUrlPagination(MEMBERS_PAGE_SIZE)
   const { data: groups, isSuccess: groupsLoaded, isFetching: groupsFetching } = useAllGroups()
-  const allMembers = usePaginatedMembers({ search: debouncedSearch, enabled: !censusId })
+  const { labels, conditions } = useMemberFilters()
+  const allMembers = usePaginatedMembers({
+    search: debouncedSearch,
+    filter: { labels, conditions },
+    enabled: !censusId,
+  })
   const censusMembers = useGroupMembers(censusId ?? '', page, !!censusId)
   const { data, isLoading, isFetching, isPlaceholderData, error } = censusId ? censusMembers : allMembers
   // A census that is gone (deleted, or never this organization's) shows all members instead. Only a settled list

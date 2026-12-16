@@ -31,6 +31,10 @@ vi.mock('~src/queries/members', () => ({
   useInvalidateMembers: () => () => Promise.resolve([]),
 }))
 
+vi.mock('~src/queries/labels', () => ({
+  useLabels: () => ({ data: undefined }),
+}))
+
 vi.mock('~src/queries/groups', () => ({
   useAllGroups: () => hoisted.groups,
   useGroupMembers: (...args: unknown[]) => hoisted.groupMembers(...args),
