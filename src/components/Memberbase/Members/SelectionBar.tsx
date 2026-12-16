@@ -4,6 +4,7 @@ import { ResponsiveMenu, type ResponsiveMenuItem } from '~components/ui/Responsi
 import { type Group, useAllGroups } from '~src/queries/groups'
 import { AddToListIcon, DeleteIcon } from '~theme/icons'
 import { useTable } from '../TableProvider'
+import { BulkLabelsPopover } from './BulkLabelsPopover'
 import { useCensusParam } from './membersNavigation'
 import { type BulkSelection } from './useBulkSelection'
 import { useCensusMemberWrites } from './useCensusMemberWrites'
@@ -94,6 +95,7 @@ export const MemberBulkActions = ({ selection, onDelete, onNewCensus }: MemberBu
         )
       ) : (
         <>
+          <BulkLabelsPopover selection={selection} />
           <ResponsiveMenu
             label={t('members.censuses.add_to', { defaultValue: 'Add to a census' })}
             trigger={
