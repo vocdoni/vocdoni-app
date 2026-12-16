@@ -5,6 +5,8 @@ import { ChevronDownIcon, ChevronUpIcon } from '~theme/icons'
 import { Member, MemberSort, MemberSortField, SortOrder } from '~src/queries/members'
 import { useTable } from '../TableProvider'
 import { EmptyMembersMessage } from './MembersEmpty'
+import { IncompleteEmail } from './IncompleteEmail'
+import { isIncompleteEmail } from './incompleteEmail'
 import { memberAlias } from './memberAlias'
 import { MemberLabelTags } from './MemberLabelTags'
 import { MemberRowDetail } from './MemberRowDetail'
@@ -155,9 +157,13 @@ const MemberTableItem = ({ member, open, onToggle, onClose, onDelete, openRow }:
         </Table.Cell>
         <Table.Cell className='ph-no-capture'>
           {member.email ? (
-            <Text textStyle='body-sm' color='fg.muted' truncate>
-              {member.email}
-            </Text>
+            isIncompleteEmail(member.email) ? (
+              <IncompleteEmail email={member.email} />
+            ) : (
+              <Text textStyle='body-sm' color='fg.muted' truncate>
+                {member.email}
+              </Text>
+            )
           ) : (
             <Text textStyle='body-sm' color='fg.subtle'>
               {member.phone
