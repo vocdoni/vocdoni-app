@@ -36,6 +36,7 @@ export const MemberLabelTags = ({ member }: { member: Member }) => {
           <Tag.Root tabIndex={0}>
             <Tag.Label>{t('members.labels.more', { defaultValue: '+{{count}}', count: rest.length })}</Tag.Label>
             <VisuallyHidden>
+              {' '}
               {t('members.labels.more_names', {
                 defaultValue: 'Also {{names}}',
                 names: rest.map((label) => label.name).join(', '),
