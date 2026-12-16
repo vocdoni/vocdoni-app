@@ -988,6 +988,17 @@
       "empty_description": "Füge dein erstes Mitglied hinzu, um zu beginnen.",
       "error": "Mitglieder konnten nicht geladen werden"
     },
+    "quick_lists": {
+      "combine_hint": "Wenn du mehr als eine ankreuzt, werden die Mitglieder angezeigt, die alle erfüllen.",
+      "hint": "Aus den Daten jedes Mitglieds berechnet.",
+      "invalid_email": "Unvollständige E-Mail",
+      "no_contact": "Weder E-Mail noch Mobilnummer",
+      "no_email": "Keine E-Mail",
+      "no_phone": "Keine Mobilnummer",
+      "title": "Schnelllisten",
+      "under_18": "Unter 18",
+      "under_30": "Unter 30"
+    },
     "rail": {
       "label": "Teilnehmerlisten und Filter"
     },
@@ -1005,6 +1016,7 @@
       "count_of_one": "{{count, number}} Mitglied von {{total, number}}",
       "count_of_other": "{{count, number}} Mitglieder von {{total, number}}",
       "delete_all": "Alle Mitglieder löschen",
+      "incomplete_email": "Unvollständige E-Mail",
       "left_all_selected": "Jetzt sind nur noch die Mitglieder auf dieser Seite ausgewählt.",
       "more_actions": "Weitere Aktionen",
       "no_contact": "Weder E-Mail noch Mobilnummer",

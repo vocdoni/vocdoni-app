@@ -1027,6 +1027,17 @@
       "empty_description": "Aggiungi il tuo primo membro per iniziare.",
       "error": "Impossibile caricare i membri"
     },
+    "quick_lists": {
+      "combine_hint": "Se ne selezioni più di una, vengono mostrati i membri che le soddisfano tutte.",
+      "hint": "Calcolate dai dati di ciascun membro.",
+      "invalid_email": "Email incompleta",
+      "no_contact": "Senza email né cellulare",
+      "no_email": "Senza email",
+      "no_phone": "Senza cellulare",
+      "title": "Liste rapide",
+      "under_18": "Sotto i 18 anni",
+      "under_30": "Sotto i 30 anni"
+    },
     "rail": {
       "label": "Censimenti e filtri"
     },
@@ -1047,6 +1058,7 @@
       "count_of_many": "{{count, number}} membri su {{total, number}}",
       "count_of_other": "{{count, number}} membri su {{total, number}}",
       "delete_all": "Elimina tutti i membri",
+      "incomplete_email": "Email incompleta",
       "left_all_selected": "Ora sono selezionati solo i membri di questa pagina.",
       "more_actions": "Altre azioni",
       "no_contact": "Nessuna email né cellulare",

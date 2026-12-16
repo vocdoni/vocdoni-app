@@ -988,6 +988,17 @@
       "empty_description": "Gehitu zure lehen kidea hasiera emateko.",
       "error": "Ezin izan dira kideak kargatu"
     },
+    "quick_lists": {
+      "combine_hint": "Batean baino gehiago markatzen badituzu, guztiak betetzen dituzten kideak erakusten dira.",
+      "hint": "Kide bakoitzaren datuetatik kalkulatuta.",
+      "invalid_email": "Osatugabeko e-posta",
+      "no_contact": "E-posta edo telefonorik ez",
+      "no_email": "E-postarik ez",
+      "no_phone": "Telefonorik ez",
+      "title": "Zerrenda azkarrak",
+      "under_18": "18 urte baino gutxiago",
+      "under_30": "30 urte baino gutxiago"
+    },
     "rail": {
       "label": "Erroldak eta iragazkiak"
     },
@@ -1005,6 +1016,7 @@
       "count_of_one": "{{count, number}} kide, guztira {{total, number}}",
       "count_of_other": "{{count, number}} kide, guztira {{total, number}}",
       "delete_all": "Ezabatu kide guztiak",
+      "incomplete_email": "Osatugabeko e-posta",
       "left_all_selected": "Orain orri honetako kideak bakarrik daude hautatuta.",
       "more_actions": "Ekintza gehiago",
       "no_contact": "Ez dago e-mailik ez telefono mugikorrik",
