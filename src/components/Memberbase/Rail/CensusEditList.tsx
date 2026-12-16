@@ -1,8 +1,6 @@
 import { Button, Field, Flex, Input } from '@chakra-ui/react'
-import { type KeyboardEvent, useState } from 'react'
+import { type KeyboardEvent, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { paymentErrorToastOptions } from '~components/Pricing/payment-errors'
-import { useBuyRoomAction } from '~components/Pricing/useBuyRoomAction'
 import { useToast } from '~components/Toast'
 import { ConfirmDialog } from '~components/ui/ConfirmDialog'
 import { FacetEditBox, FacetEditRow } from '~components/ui/FacetList'
@@ -12,7 +10,7 @@ import { useCensusParam } from '../Members/membersNavigation'
 import { censusNameErrorMessage, censusWriteErrorMessage } from '../censusErrors'
 import { censusNameError, nextDuplicateName, normalizeCensusName } from '../censusName'
 
-type CensusRenameFormProps = { census: Group; censuses: Group[]; onDone: () => void }
+type CensusRenameFormProps = { census: Group; censuses: Group[]; onDone: (census: Group) => void }
 
 // Enter saves and Escape cancels; an unchanged name just closes the form.
 const CensusRenameForm = ({ census, censuses, onDone }: CensusRenameFormProps) => {
@@ -24,8 +22,8 @@ const CensusRenameForm = ({ census, censuses, onDone }: CensusRenameFormProps) =
   const error = unchanged ? null : censusNameError(name, censuses, census.id)
 
   const save = () => {
-    if (unchanged) return onDone()
-    if (error) return
+    if (unchanged) return onDone(census)
+    if (error || updateGroup.isPending) return
     const title = normalizeCensusName(name)
     updateGroup.mutate(
       { groupId: census.id, body: { title } },
@@ -41,7 +39,7 @@ const CensusRenameForm = ({ census, censuses, onDone }: CensusRenameFormProps) =
             duration: 3000,
             isClosable: true,
           })
-          onDone()
+          onDone(census)
         },
         onError: () => {
           toast({
@@ -57,7 +55,7 @@ const CensusRenameForm = ({ census, censuses, onDone }: CensusRenameFormProps) =
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'Enter') save()
-    if (event.key === 'Escape') onDone()
+    if (event.key === 'Escape') onDone(census)
   }
 
   return (
@@ -74,7 +72,7 @@ const CensusRenameForm = ({ census, censuses, onDone }: CensusRenameFormProps) =
         {error && <Field.ErrorText>{censusNameErrorMessage(t, error)}</Field.ErrorText>}
       </Field.Root>
       <Flex gap='2' justify='flex-end' mt='2'>
-        <Button size='sm' variant='ghost' onClick={onDone}>
+        <Button size='sm' variant='ghost' onClick={() => onDone(census)}>
           {t('members.table.cancel', { defaultValue: 'Cancel' })}
         </Button>
         <Button size='sm' disabled={!!error || updateGroup.isPending} onClick={save}>
@@ -89,24 +87,23 @@ const CensusRenameForm = ({ census, censuses, onDone }: CensusRenameFormProps) =
 export const CensusEditList = ({ censuses }: { censuses: Group[] }) => {
   const { t } = useTranslation()
   const toast = useToast()
-  const buyRoomAction = useBuyRoomAction()
   const { censusId, setCensus } = useCensusParam()
   const [renamingId, setRenamingId] = useState<string | null>(null)
   const [deleting, setDeleting] = useState<Group | null>(null)
+  // The rename form unmounts with its row's Rename button, so focus goes back to that button once it returns.
+  const focusRenameOf = useRef<string | null>(null)
   const duplicateGroup = useDuplicateGroup()
   const deleteGroup = useDeleteGroup()
 
-  // Refused writes (growth payment, signed members) explain themselves; anything else keeps the title.
-  const showWriteError = (error: Error, title: string) => {
+  // A census with members who already signed for a vote in progress refuses to be deleted.
+  const showDeleteError = (error: Error) => {
     const writeError = censusWriteErrorMessage(t, error)
     toast({
-      title,
+      title: t('members.censuses.delete.error', { defaultValue: 'Could not delete the census' }),
       description: writeError?.message,
       type: 'error',
       duration: 3000,
       isClosable: true,
-      action: buyRoomAction(error),
-      ...(writeError?.payment ? paymentErrorToastOptions : {}),
     })
   }
 
@@ -128,11 +125,13 @@ export const CensusEditList = ({ censuses }: { censuses: Group[] }) => {
           })
           setCensus(id)
         },
-        onError: (error: Error) =>
-          showWriteError(
-            error,
-            t('members.censuses.duplicate_error', { defaultValue: 'Could not duplicate the census' })
-          ),
+        onError: () =>
+          toast({
+            title: t('members.censuses.duplicate_error', { defaultValue: 'Could not duplicate the census' }),
+            type: 'error',
+            duration: 3000,
+            isClosable: true,
+          }),
       }
     )
   }
@@ -154,8 +153,7 @@ export const CensusEditList = ({ censuses }: { censuses: Group[] }) => {
         if (censusId === census.id) setCensus(null)
         setDeleting(null)
       },
-      onError: (error: Error) =>
-        showWriteError(error, t('members.censuses.delete.error', { defaultValue: 'Could not delete the census' })),
+      onError: showDeleteError,
     })
   }
 
@@ -163,7 +161,15 @@ export const CensusEditList = ({ censuses }: { censuses: Group[] }) => {
     <>
       {censuses.map((census) =>
         renamingId === census.id ? (
-          <CensusRenameForm key={census.id} census={census} censuses={censuses} onDone={() => setRenamingId(null)} />
+          <CensusRenameForm
+            key={census.id}
+            census={census}
+            censuses={censuses}
+            onDone={(done) => {
+              focusRenameOf.current = done.id
+              setRenamingId(null)
+            }}
+          />
         ) : (
           <FacetEditRow
             key={census.id}
@@ -176,11 +182,18 @@ export const CensusEditList = ({ censuses }: { censuses: Group[] }) => {
                 }),
                 icon: CopyIcon,
                 onClick: () => duplicate(census),
+                disabled: duplicateGroup.isPending,
               },
               {
                 label: t('members.censuses.rename_named', { defaultValue: 'Rename "{{name}}"', name: census.title }),
                 icon: EditIcon,
                 onClick: () => setRenamingId(census.id),
+                ref: (button) => {
+                  if (button && focusRenameOf.current === census.id) {
+                    focusRenameOf.current = null
+                    button.focus()
+                  }
+                },
               },
               {
                 label: t('members.censuses.delete_named', { defaultValue: 'Delete "{{name}}"', name: census.title }),

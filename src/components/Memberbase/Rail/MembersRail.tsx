@@ -1,5 +1,5 @@
 import { Button } from '@chakra-ui/react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { UsersIcon } from '~theme/icons'
 import { FacetHint, FacetItem, FacetRail, FacetSection } from '~components/ui/FacetList'
@@ -22,6 +22,10 @@ export const MembersRail = () => {
   const [editing, setEditing] = useState(false)
   // Edit mode ends with the last census: there is nothing left to edit.
   const editMode = editing && censuses.length > 0
+  // A census created later must not open straight into edit mode.
+  useEffect(() => {
+    if (!isLoading && censuses.length === 0) setEditing(false)
+  }, [isLoading, censuses.length])
 
   return (
     <FacetRail aria-label={t('members.rail.label', { defaultValue: 'Censuses and filters' })}>
@@ -38,7 +42,7 @@ export const MembersRail = () => {
         title={t('members.censuses.title', { defaultValue: 'Censuses' })}
         action={
           censuses.length > 0 && (
-            <Button variant='link' size='xs' aria-pressed={editMode} onClick={() => setEditing(!editMode)}>
+            <Button variant='link' size='xs' onClick={() => setEditing(!editMode)}>
               {editMode
                 ? t('members.censuses.edit_done', { defaultValue: 'Done, back to the list' })
                 : t('members.censuses.edit', { defaultValue: 'Edit censuses' })}

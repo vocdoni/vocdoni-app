@@ -97,6 +97,27 @@ describe('CensusEditList', () => {
       expect(mutations.update).toHaveBeenCalledWith({ groupId: 'c1', body: { title: 'New name' } }, expect.any(Object))
     })
 
+    it('closes without a request when the name is unchanged', async () => {
+      const user = userEvent.setup()
+      renderList([census('c1', 'Board')])
+
+      await user.click(screen.getByRole('button', { name: 'Rename "Board"' }))
+      await user.click(screen.getByRole('button', { name: 'Save name' }))
+
+      expect(screen.queryByRole('textbox', { name: 'Census name' })).not.toBeInTheDocument()
+      expect(mutations.update).not.toHaveBeenCalled()
+    })
+
+    it('returns focus to the Rename button when the form closes', async () => {
+      const user = userEvent.setup()
+      renderList([census('c1', 'Board')])
+
+      await user.click(screen.getByRole('button', { name: 'Rename "Board"' }))
+      await user.keyboard('{Escape}')
+
+      expect(screen.getByRole('button', { name: 'Rename "Board"' })).toHaveFocus()
+    })
+
     it('closes without saving on Escape', async () => {
       const user = userEvent.setup()
       renderList([census('c1', 'Board')])
@@ -127,18 +148,11 @@ describe('CensusEditList', () => {
   describe('delete', () => {
     it('warns about live votes only when the census has votes', async () => {
       const user = userEvent.setup()
-      const { unmount } = render(
-        <TestRouterProvider
-          router={createTestMemoryRouter(
-            [{ path: '*', element: <CensusEditList censuses={[census('c1', 'Board', ['v1'])]} /> }],
-            { initialEntries: ['/admin/memberbase/members/1'] }
-          )}
-        />
-      )
+      renderList([census('c1', 'Board', ['v1'])], '/admin/memberbase/members/1')
 
       await user.click(screen.getByRole('button', { name: 'Delete "Board"' }))
+
       expect(await screen.findByText(/Votes use this census/)).toBeInTheDocument()
-      unmount()
     })
 
     it('shows no warning for a census without votes', async () => {
