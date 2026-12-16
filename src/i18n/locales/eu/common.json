@@ -1002,8 +1002,8 @@
       "limit_hint_one": "Dagoeneko etiketa {{count}} duzu, gehienezkoa. Beste bat sortzeko, ezabatu hura lehenik.",
       "limit_hint_other": "Dagoeneko {{count}} etiketa dituzu, gehienezkoa. Bat sortzeko, ezabatu lehenik bat.",
       "load_error": "Ezin izan dira etiketak kargatu",
-      "more_one": "+{{count}}",
-      "more_other": "+{{count}}",
+      "more_one": "eta {{count}} gehiago",
+      "more_other": "eta {{count}} gehiago",
       "more_names": "Gainera, {{names}}",
       "name_error": {
         "duplicate": "Badaukazu etiketa bat izen horrekin.",

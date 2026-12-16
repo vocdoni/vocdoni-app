@@ -10,7 +10,7 @@ export const IncompleteEmail = ({ email }: { email: string }) => {
   return (
     <Tooltip content={email} contentProps={{ className: 'ph-no-capture' }}>
       <Flex as='span' align='center' gap='1' tabIndex={0} className='ph-no-capture'>
-        <Icon as={WarningIcon} boxSize='icon.sm' color='fg.warning' aria-hidden />
+        <Icon as={WarningIcon} color='fg.warning' aria-hidden />
         <Text textStyle='body-sm' color='fg.warning'>
           {t('members.table.incomplete_email', { defaultValue: 'Incomplete email' })}
         </Text>

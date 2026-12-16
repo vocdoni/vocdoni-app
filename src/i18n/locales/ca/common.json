@@ -1045,9 +1045,9 @@
       "limit_hint_many": "Ja tens {{count}} etiquetes, el màxim. Per crear-ne una, elimina'n una primer.",
       "limit_hint_other": "Ja tens {{count}} etiquetes, el màxim. Per crear-ne una, elimina'n una primer.",
       "load_error": "No s'han pogut carregar les etiquetes",
-      "more_one": "+{{count}}",
-      "more_many": "+{{count}}",
-      "more_other": "+{{count}}",
+      "more_one": "i {{count}} més",
+      "more_many": "i {{count}} més",
+      "more_other": "i {{count}} més",
       "more_names": "També {{names}}",
       "name_error": {
         "duplicate": "Ja tens una etiqueta que es diu així.",

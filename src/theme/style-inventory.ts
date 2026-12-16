@@ -129,12 +129,6 @@ export const STYLE_EXCEPTIONS: readonly StyleException[] = [
     reason: 'dark artwork in an image (empty-state illustrations) that colour tokens cannot recolour',
   },
   {
-    glob: 'src/components/Memberbase/Members/MembersTableView.tsx',
-    categories: ['rawLineHeight'],
-    match: /^'\[0\]'$/,
-    reason: 'the sort carets stack collapses its line box so the two icons sit flush; no line-height token is 0',
-  },
-  {
     glob: 'src/components/SupportChat/Messages.tsx',
     categories: ['rawDuration'],
     match: /dotBounce/,

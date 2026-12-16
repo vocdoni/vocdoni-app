@@ -1,10 +1,10 @@
-import { Flex, Tag, VisuallyHidden } from '@chakra-ui/react'
+import { Flex, Tag, Text, VisuallyHidden } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
 import { Tooltip } from '~components/ui/Tooltip'
 import { type MemberLabel, useLabels } from '~src/queries/labels'
 import { type Member } from '~src/queries/members'
 
-// Labels shown in full; the rest collapse into a "+N" tag.
+// Labels shown in full; the rest collapse into a plain "and N more" text, one line with them.
 const SHOWN_LABELS = 2
 
 // The labels a member carries, rarest first so the most telling ones show. Labels not loaded yet are left out.
@@ -21,7 +21,7 @@ export const MemberLabelTags = ({ member }: { member: Member }) => {
   const rest = labels.slice(SHOWN_LABELS)
 
   return (
-    <Flex gap='1' flexWrap='wrap' align='center'>
+    <Flex gap='1' align='center' minW='0'>
       {labels.slice(0, SHOWN_LABELS).map((label) => (
         <Tag.Root key={label.id}>
           <Tag.Label>{label.name}</Tag.Label>
@@ -33,8 +33,8 @@ export const MemberLabelTags = ({ member }: { member: Member }) => {
           // Member data: the tooltip portals out of the cell, so it carries the replay exclusion itself.
           contentProps={{ className: 'ph-no-capture' }}
         >
-          <Tag.Root tabIndex={0}>
-            <Tag.Label>{t('members.labels.more', { defaultValue: '+{{count}}', count: rest.length })}</Tag.Label>
+          <Text as='span' tabIndex={0} flexShrink={0} textStyle='caption' color='fg.subtle'>
+            {t('members.labels.more', { defaultValue: 'and {{count}} more', count: rest.length })}
             <VisuallyHidden>
               {' '}
               {t('members.labels.more_names', {
@@ -42,7 +42,7 @@ export const MemberLabelTags = ({ member }: { member: Member }) => {
                 names: rest.map((label) => label.name).join(', '),
               })}
             </VisuallyHidden>
-          </Tag.Root>
+          </Text>
         </Tooltip>
       )}
     </Flex>

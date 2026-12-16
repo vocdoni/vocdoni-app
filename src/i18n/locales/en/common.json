@@ -1002,8 +1002,8 @@
       "limit_hint_one": "You already have {{count}} label, the maximum. To create another, delete it first.",
       "limit_hint_other": "You already have {{count}} labels, the maximum. To create one, delete one first.",
       "load_error": "Could not load the labels",
-      "more_one": "+{{count}}",
-      "more_other": "+{{count}}",
+      "more_one": "and {{count}} more",
+      "more_other": "and {{count}} more",
       "more_names": "Also {{names}}",
       "name_error": {
         "duplicate": "You already have a label with this name.",

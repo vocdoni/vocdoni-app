@@ -1045,9 +1045,9 @@
       "limit_hint_many": "Ya tienes {{count}} etiquetas, el máximo. Para crear otra, elimina una primero.",
       "limit_hint_other": "Ya tienes {{count}} etiquetas, el máximo. Para crear otra, elimina una primero.",
       "load_error": "No se pudieron cargar las etiquetas",
-      "more_one": "+{{count}}",
-      "more_many": "+{{count}}",
-      "more_other": "+{{count}}",
+      "more_one": "y {{count}} más",
+      "more_many": "y {{count}} más",
+      "more_other": "y {{count}} más",
       "more_names": "Además, {{names}}",
       "name_error": {
         "duplicate": "Ya tienes una etiqueta con este nombre.",

@@ -1,7 +1,7 @@
-import { Button, Checkbox, Flex, Icon, Link, Table, Text } from '@chakra-ui/react'
+import { Button, Checkbox, Link, Table, Text } from '@chakra-ui/react'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ChevronDownIcon, ChevronUpIcon } from '~theme/icons'
+import { ChevronsUpDownIcon, SortAscIcon, SortDescIcon } from '~theme/icons'
 import { Member, MemberSort, MemberSortField, SortOrder } from '~src/queries/members'
 import { useTable } from '../TableProvider'
 import { EmptyMembersMessage } from './MembersEmpty'
@@ -67,10 +67,6 @@ const EmptyMembers = () => (
   </Table.Row>
 )
 
-// The caret for the active direction is drawn at full strength, the other one stays faint.
-const sortCaretStyle = (active: boolean) =>
-  active ? ({ color: 'fg' } as const) : ({ color: 'fg.muted', opacity: 'dimmed' } as const)
-
 const ARIA_SORT: Record<SortOrder, 'ascending' | 'descending'> = { asc: 'ascending', desc: 'descending' }
 
 type SortableColumnHeaderProps = {
@@ -88,22 +84,19 @@ export const SortableColumnHeader = ({ label, field, sort, onToggleSort }: Sorta
     // aria-sort goes on the active column only, as the ARIA spec recommends.
     <Table.ColumnHeader aria-sort={order ? ARIA_SORT[order] : undefined}>
       <Button
-        variant='plain'
-        size='sm'
-        px='0'
-        h='auto'
-        minW='0'
-        fontWeight='[inherit]'
-        color='[inherit]'
-        gap='1'
+        variant='sort'
+        data-selected={order ? '' : undefined}
         onClick={() => onToggleSort(field)}
         title={t('members.table.sort_by', { defaultValue: 'Sort by {{column}}', column: label })}
       >
         {label}
-        <Flex direction='column' aria-hidden gap='0' lineHeight='[0]' ms='0.5'>
-          <Icon as={ChevronUpIcon} boxSize='icon.sm' mb='[-5px]' {...sortCaretStyle(order === 'asc')} />
-          <Icon as={ChevronDownIcon} boxSize='icon.sm' mt='[-5px]' {...sortCaretStyle(order === 'desc')} />
-        </Flex>
+        {order === 'asc' ? (
+          <SortAscIcon aria-hidden />
+        ) : order === 'desc' ? (
+          <SortDescIcon aria-hidden />
+        ) : (
+          <ChevronsUpDownIcon aria-hidden />
+        )}
       </Button>
     </Table.ColumnHeader>
   )

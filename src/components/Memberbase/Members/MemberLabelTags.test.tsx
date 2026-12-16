@@ -26,10 +26,10 @@ describe('MemberLabelTags', () => {
     labelsState.labels = [label('l1', 'Board', 1), label('l2', 'Volunteers', 5), label('l3', 'Treasury', 3)]
   })
 
-  it('shows the "+N" tag as a focusable trigger that names the hidden labels', () => {
+  it('shows the rest as a focusable text that names the hidden labels', () => {
     render(<MemberLabelTags member={member(['l2', 'l3', 'l1'])} />)
 
-    const more = screen.getByText('+1').closest('[tabindex]')
+    const more = screen.getByText('and 1 more').closest('[tabindex]')
     expect(more).toHaveAttribute('tabindex', '0')
     expect(more).toHaveTextContent('Also Volunteers')
   })
@@ -38,7 +38,7 @@ describe('MemberLabelTags', () => {
     const user = userEvent.setup()
     render(<MemberLabelTags member={member(['l2', 'l3', 'l1'])} />)
 
-    await user.hover(screen.getByText('+1'))
+    await user.hover(screen.getByText('and 1 more'))
 
     expect(await screen.findByRole('tooltip')).toHaveClass('ph-no-capture')
     expect(screen.getByRole('tooltip')).toHaveTextContent('Volunteers')
