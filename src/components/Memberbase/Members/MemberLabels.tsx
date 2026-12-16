@@ -1,4 +1,4 @@
-import { Checkbox, Fieldset, Flex } from '@chakra-ui/react'
+import { Box, Checkbox, Fieldset, Flex } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
 import { type MemberLabel, useAssignLabels, useLabels } from '~src/queries/labels'
 import { type Member } from '~src/queries/members'
@@ -46,33 +46,36 @@ export const MemberLabels = ({ member }: MemberLabelsProps) => {
   }
 
   return (
-    <Fieldset.Root size='sm' px={{ base: '0', md: '4' }} py='3.5'>
-      <Fieldset.Legend>
-        {t('members.labels.detail.heading', { defaultValue: 'Labels ({{count}})', count: carried.length })}
-      </Fieldset.Legend>
-      {data && labels.length === 0 ? (
-        <Fieldset.HelperText>
-          {t('members.labels.detail.empty', {
-            defaultValue: 'You have no labels yet. Create one under Labels in the members list.',
-          })}
-        </Fieldset.HelperText>
-      ) : (
-        <Flex flexWrap='wrap' gap='2'>
-          {labels.map((label) => (
-            <Checkbox.Root
-              key={label.id}
-              layout='pill'
-              checked={carried.includes(label.id)}
-              disabled={assign.isPending}
-              onCheckedChange={() => toggle(label)}
-            >
-              <Checkbox.HiddenInput />
-              <Checkbox.Control />
-              <Checkbox.Label>{label.name}</Checkbox.Label>
-            </Checkbox.Root>
-          ))}
-        </Flex>
-      )}
-    </Fieldset.Root>
+    // The padding sits outside: a legend is drawn in the fieldset's border, above any padding.
+    <Box px={{ base: '0', md: '4' }} py='3.5'>
+      <Fieldset.Root size='sm'>
+        <Fieldset.Legend>
+          {t('members.labels.detail.heading', { defaultValue: 'Labels ({{count}})', count: carried.length })}
+        </Fieldset.Legend>
+        {data && labels.length === 0 ? (
+          <Fieldset.HelperText>
+            {t('members.labels.detail.empty', {
+              defaultValue: 'You have no labels yet. Create one under Labels in the members list.',
+            })}
+          </Fieldset.HelperText>
+        ) : (
+          <Flex flexWrap='wrap' gap='2'>
+            {labels.map((label) => (
+              <Checkbox.Root
+                key={label.id}
+                layout='pill'
+                checked={carried.includes(label.id)}
+                disabled={assign.isPending}
+                onCheckedChange={() => toggle(label)}
+              >
+                <Checkbox.HiddenInput />
+                <Checkbox.Control />
+                <Checkbox.Label>{label.name}</Checkbox.Label>
+              </Checkbox.Root>
+            ))}
+          </Flex>
+        )}
+      </Fieldset.Root>
+    </Box>
   )
 }
