@@ -96,16 +96,26 @@ describe('withServedCounts', () => {
     abstentions: 0,
   }
 
-  it('fills the blank votes, identified users and abstentions from the served entry', () => {
+  it('fills the blank votes and the abstentions derived from the served counters', () => {
     const merged = withServedCounts({ voteCount: 5, results: [] }, served)
 
-    expect(merged).toEqual({ voteCount: 5, results: [], blankVotes: '2', identifiedUsers: 12, abstentions: 0 })
+    expect(merged).toEqual({ voteCount: 5, results: [], blankVotes: '2', abstentions: 3 })
+    expect(abstentionsOf(merged)).toBe(3)
   })
 
-  it('keeps the results own values, and never takes the served voteCount', () => {
-    const own: CountedQuestionResults = { voteCount: 5, blankVotes: '1', identifiedUsers: 7, abstentions: 3 }
+  it('never subtracts the served identified users from the results own voteCount', () => {
+    const merged = withServedCounts({ voteCount: 11 }, { voteCount: 2, identifiedUsers: 12 })
 
-    expect(withServedCounts(own, served)).toEqual({ voteCount: 5, blankVotes: '1', identifiedUsers: 7, abstentions: 3 })
+    expect(abstentionsOf(merged)).toBe(10)
+    expect(merged?.voteCount).toBe(11)
+  })
+
+  it('keeps the results own counts, legacy ones included', () => {
+    const own: CountedQuestionResults = { voteCount: 5, blankVotes: '1', identifiedUsers: 7 }
+    const legacy: CountedQuestionResults = { voteCount: 5, abstentions: 4 }
+
+    expect(abstentionsOf(withServedCounts(own, served))).toBe(2)
+    expect(abstentionsOf(withServedCounts(legacy, served))).toBe(4)
   })
 
   it('returns the same results when nothing was missing', () => {
@@ -116,11 +126,7 @@ describe('withServedCounts', () => {
   })
 
   it('works without results', () => {
-    expect(withServedCounts(undefined, served)).toEqual({
-      blankVotes: '2',
-      identifiedUsers: 12,
-      abstentions: 0,
-    })
+    expect(withServedCounts(undefined, served)).toEqual({ blankVotes: '2', abstentions: 3 })
     expect(withServedCounts(undefined, undefined)).toBeUndefined()
   })
 })

@@ -27,23 +27,19 @@ export const abstentionsOf = (results?: CountedQuestionResults | null): number |
 }
 
 /**
- * The results with the blank votes, identified users and abstentions the served entry has and they lack. They are
- * merged even without a tally (a secret question has none until it ends); voteCount stays the results' own.
+ * The results with the blank votes and abstentions the served entry has and they lack. They are merged even without a
+ * tally (a secret question has none until it ends). The served abstentions come derived from the served entry's own
+ * counters: its identifiedUsers taken alone would be subtracted from a voteCount read at another time.
  */
 export const withServedCounts = (
   results?: CountedQuestionResults,
   served?: CountedQuestionResults
 ): CountedQuestionResults | undefined => {
   const blankVotes = results?.blankVotes ?? served?.blankVotes
-  const identifiedUsers = results?.identifiedUsers ?? served?.identifiedUsers
-  const abstentions = results?.abstentions ?? served?.abstentions
-  if (
-    blankVotes === results?.blankVotes &&
-    identifiedUsers === results?.identifiedUsers &&
-    abstentions === results?.abstentions
-  )
-    return results
-  return { ...results, blankVotes, identifiedUsers, abstentions }
+  const own = abstentionsOf(results)
+  const abstentions = own ?? abstentionsOf(served)
+  if (blankVotes === results?.blankVotes && abstentions === own) return results
+  return { ...results, blankVotes, abstentions }
 }
 
 /**
