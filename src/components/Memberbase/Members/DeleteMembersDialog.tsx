@@ -1,4 +1,4 @@
-import { List, Text, type DialogRootProps } from '@chakra-ui/react'
+import { List, type DialogRootProps } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
 import { ConfirmDialog } from '~components/ui/ConfirmDialog'
 import { useToast } from '~components/Toast'
@@ -6,6 +6,7 @@ import { useDeleteMembers, useInvalidateMembers, useMembersCount } from '~src/qu
 import { type SelectedRow, useTable } from '../TableProvider'
 import { memberAlias } from './memberAlias'
 import { useGoToFirstPage } from './membersNavigation'
+import { BulkSelectionNotice } from './BulkSelectionNotice'
 import { type BulkSelection } from './useBulkSelection'
 
 // The names listed in the dialog; the rest are counted.
@@ -125,13 +126,7 @@ export const DeleteMemberModal = ({
       confirmProps={{ disabled: isFetchingAll || selectedCount === 0 || !canDelete }}
       {...props}
     >
-      {selection?.tooMany && (
-        <Text textStyle='body-sm' color='fg.subtle'>
-          {t('members.table.too_many', {
-            defaultValue: 'Too many members to change at once. Narrow the list to fewer members.',
-          })}
-        </Text>
-      )}
+      {!isDeleteAllMode && selection && <BulkSelectionNotice selection={selection} />}
       {!isDeleteAllMode && !selection?.allMatching && selectedRows.length > 0 && (
         // ph-no-capture: the listed names are member data, which session replays must not record.
         <List.Root variant='marker' className='ph-no-capture'>

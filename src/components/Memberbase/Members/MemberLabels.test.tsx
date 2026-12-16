@@ -8,6 +8,11 @@ const mocks = vi.hoisted(() => ({
   labels: [] as MemberLabel[],
   assign: vi.fn(),
   toast: vi.fn(),
+  applyLabelChange: vi.fn(),
+}))
+
+vi.mock('../TableProvider', () => ({
+  useTable: () => ({ applyLabelChange: mocks.applyLabelChange }),
 }))
 
 vi.mock('~src/queries/labels', async (importOriginal) => {
@@ -39,6 +44,7 @@ describe('MemberLabels', () => {
     mocks.labels = [label('l1', 'Board', 1), label('l2', 'Volunteers', 0)]
     mocks.assign.mockReset().mockResolvedValue({ matched: 1, labels: [{ id: 'l2', added: 1, removed: 0 }] })
     mocks.toast.mockReset()
+    mocks.applyLabelChange.mockReset()
   })
 
   it('shows the labels the member carries as ticked, with their count', () => {
@@ -56,6 +62,7 @@ describe('MemberLabels', () => {
 
     await waitFor(() => expect(mocks.toast).toHaveBeenCalledTimes(1))
     expect(mocks.assign).toHaveBeenCalledWith({ add: ['l2'], memberIds: ['m1'] })
+    expect(mocks.applyLabelChange).toHaveBeenCalledWith(['m1'], 'l2', true)
     expect(mocks.toast).toHaveBeenCalledWith(
       expect.objectContaining({
         title: 'You added "Volunteers" to 1 member.',

@@ -12,6 +12,8 @@ import { MemberDetailForm } from './MemberRowDetail'
 const editMutate = vi.hoisted(() => vi.fn())
 const editState = vi.hoisted(() => ({ isPending: false }))
 const buyRoomAction = vi.hoisted(() => vi.fn())
+const assignMutate = vi.hoisted(() => vi.fn())
+const labelsState = vi.hoisted(() => ({ labels: [] as { id: string; name: string; membersCount: number }[] }))
 
 // The toast action needs the router and the signed-in account, which this test does not set up
 vi.mock('~components/Pricing/useBuyRoomAction', () => ({
@@ -23,8 +25,8 @@ vi.mock('~src/queries/labels', async (importOriginal) => {
   const actual = await importOriginal<typeof import('~src/queries/labels')>()
   return {
     ...actual,
-    useLabels: () => ({ data: { labels: [], max: 10 } }),
-    useAssignLabels: () => ({ mutateAsync: vi.fn(), isPending: false }),
+    useLabels: () => ({ data: { labels: labelsState.labels, max: 10 } }),
+    useAssignLabels: () => ({ mutateAsync: assignMutate, isPending: false }),
   }
 })
 
@@ -49,6 +51,7 @@ vi.mock('../TableProvider', () => ({
     ],
     selectedRows: [],
     resetSelectedRows: vi.fn(),
+    applyLabelChange: vi.fn(),
   }),
 }))
 
@@ -435,5 +438,24 @@ describe('MemberDetailForm password', () => {
 
     await waitFor(() => expect(editMutate).toHaveBeenCalledTimes(1))
     expect(editMutate.mock.calls[0][0]).toEqual({ id: 'member-1', password: '' })
+  })
+})
+
+describe('MemberDetailForm labels', () => {
+  beforeEach(() => {
+    labelsState.labels = [{ id: 'l1', name: 'Board', membersCount: 0 }]
+    assignMutate.mockReset().mockResolvedValue({ matched: 1, labels: [{ id: 'l1', added: 1, removed: 0 }] })
+  })
+
+  it('ticks a label at once without making the form a change', async () => {
+    const user = userEvent.setup()
+    const onEditsChange = vi.fn()
+    render(<MemberDetailForm member={member} onClose={vi.fn()} onEditsChange={onEditsChange} />)
+    await user.click(screen.getByRole('checkbox', { name: 'Board' }))
+
+    await waitFor(() => expect(assignMutate).toHaveBeenCalledTimes(1))
+    expect(assignMutate).toHaveBeenCalledWith({ add: ['l1'], memberIds: ['member-1'] })
+    expect(screen.getByRole('button', { name: 'Save changes' })).toBeDisabled()
+    expect(onEditsChange).not.toHaveBeenCalledWith(expect.objectContaining({ hasChanges: true }))
   })
 })
