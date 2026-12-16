@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Member } from '~src/queries/members'
 import { useTable } from '../TableProvider'
 import { memberAlias } from './memberAlias'
+import { MemberLabelTags } from './MemberLabelTags'
 
 type MemberCardProps = {
   member: Member
@@ -50,6 +51,7 @@ const MemberCard = ({ member, actions, selectable = true, children }: MemberCard
               : t('members.table.no_contact', { defaultValue: 'No email or mobile' })}
           </Text>
         )}
+        <MemberLabelTags member={member} />
       </Card.Body>
       {children}
     </Card.Root>

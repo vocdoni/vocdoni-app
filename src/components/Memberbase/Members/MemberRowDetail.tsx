@@ -90,7 +90,7 @@ type MemberRowDetailProps = MemberDetailFormProps
 // Sits right under the member's row, in normal flow so the rows around it stay in view.
 export const MemberRowDetail = ({ member, onClose, actionRef, onEditsChange }: MemberRowDetailProps) => (
   <Table.Row data-current>
-    <Table.Cell colSpan={6} className='ph-no-capture'>
+    <Table.Cell colSpan={7} className='ph-no-capture'>
       <MemberDetailForm member={member} onClose={onClose} actionRef={actionRef} onEditsChange={onEditsChange} />
     </Table.Cell>
   </Table.Row>

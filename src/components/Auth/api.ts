@@ -38,7 +38,6 @@ export enum ApiEndpoints {
   OrganizationMembers = 'organizations/{address}/members',
   OrganizationGroups = 'organizations/{address}/groups',
   OrganizationGroup = 'organizations/{address}/groups/{groupId}',
-  OrganizationGroupMembers = 'organizations/{address}/groups/{groupId}/members',
   OrganizationLabels = 'organizations/{address}/labels',
   OrganizationLabel = 'organizations/{address}/labels/{labelId}',
   OrganizationMembersSummary = 'organizations/{address}/members/summary',

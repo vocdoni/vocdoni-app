@@ -1,8 +1,11 @@
 import { Button, Flex, Heading, Text } from '@chakra-ui/react'
 import { type ReactNode, useId } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useOutletContext } from 'react-router'
 import { useAllGroups } from '~src/queries/groups'
-import { useCensusParam } from './membersNavigation'
+import { useLabels } from '~src/queries/labels'
+import { MemberbaseTabsContext } from '..'
+import { useCensusParam, useMemberFilters } from './membersNavigation'
 import { useNavigateToVote } from './useNavigateToVote'
 
 type ViewHeaderProps = {
@@ -15,9 +18,16 @@ export const ViewHeader = ({ children }: ViewHeaderProps) => {
   const { t } = useTranslation()
   const { censusId } = useCensusParam()
   const { data: groups } = useAllGroups()
+  const { data: labelsData } = useLabels()
+  const { labels, isFiltered } = useMemberFilters()
+  const { debouncedSearch } = useOutletContext<MemberbaseTabsContext>()
   const navigateToVote = useNavigateToVote()
   const census = censusId ? groups?.censuses.find((group) => group.id === censusId) : undefined
   const voteGroupId = censusId ? census?.id : groups?.autoGroup?.id
+  // The vote covers the whole census or memberbase, not the rows a filter or search leaves on screen.
+  const hideVote = isFiltered || !!debouncedSearch
+  // All members filtered by labels is titled after them, so the title says which members are on screen.
+  const labelNames = labels.map((id) => labelsData?.labels.find((label) => label.id === id)?.name).filter(Boolean)
   // A census with no members cannot be voted on yet: the button stays, disabled, with the reason beside it.
   const isEmptyCensus = !!census && census.membersCount === 0
   const emptyHintId = useId()
@@ -32,11 +42,14 @@ export const ViewHeader = ({ children }: ViewHeaderProps) => {
     >
       <Flex direction='column' gap='1'>
         <Heading as='h2' textStyle='view-title'>
-          {census?.title ?? t('memberbase.members.title', { defaultValue: 'All members' })}
+          {census?.title ??
+            (!censusId && labelNames.length
+              ? labelNames.join(', ')
+              : t('memberbase.members.title', { defaultValue: 'All members' }))}
         </Heading>
         {children}
       </Flex>
-      {voteGroupId && (
+      {voteGroupId && !hideVote && (
         <Flex align='center' gap='3' flexWrap='wrap'>
           {isEmptyCensus && (
             <Text id={emptyHintId} textStyle='caption' color='fg.subtle'>

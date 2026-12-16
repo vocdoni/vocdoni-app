@@ -6,6 +6,7 @@ import { Member, MemberSort, MemberSortField, SortOrder } from '~src/queries/mem
 import { useTable } from '../TableProvider'
 import { EmptyMembersMessage } from './MembersEmpty'
 import { memberAlias } from './memberAlias'
+import { MemberLabelTags } from './MemberLabelTags'
 import { MemberRowDetail } from './MemberRowDetail'
 import { MemberExpandButton, MembersLoading, OpenMember, OpenRow, placeholderRowsStyle } from './MembersShared'
 
@@ -17,8 +18,8 @@ type MemberTableItemProps = {
   openRow: OpenRow
 }
 
-// The checkbox, number, first and last name, email and the expand button.
-const COLUMN_COUNT = 6
+// The checkbox, number, first and last name, email, labels and the expand button.
+const COLUMN_COUNT = 7
 
 export const MembersList = ({ openMember }: { openMember: OpenMember }) => {
   const { data = [], isFetching, isUpdatingRows, isPlaceholderData } = useTable()
@@ -158,6 +159,9 @@ const MemberTableItem = ({ member, open, onToggle, onClose, openRow }: MemberTab
                 : t('members.table.no_contact', { defaultValue: 'No email or mobile' })}
             </Text>
           )}
+        </Table.Cell>
+        <Table.Cell className='ph-no-capture'>
+          <MemberLabelTags member={member} />
         </Table.Cell>
         <Table.Cell width='table.action' className='ph-no-capture'>
           <MemberExpandButton ref={expandRef} member={member} open={open} onToggle={onToggle} />

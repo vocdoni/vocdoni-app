@@ -8,8 +8,8 @@ import MembersTable from '~components/Memberbase/Members'
 import { useCensusParam, useMemberFilters } from '~components/Memberbase/Members/membersNavigation'
 import { TableProvider } from '~components/Memberbase/TableProvider'
 import { Routes } from '~routes'
-import { useAllGroups, useGroupMembers } from '~src/queries/groups'
-import { MEMBERS_PAGE_SIZE, usePaginatedMembers, useUrlPagination } from '~src/queries/members'
+import { useAllGroups } from '~src/queries/groups'
+import { usePaginatedMembers } from '~src/queries/members'
 
 const useMemberColumns = () => {
   const { t } = useTranslation()
@@ -68,16 +68,12 @@ const Members = () => {
   const columns = useMemberColumns()
   const { debouncedSearch } = useOutletContext<MemberbaseTabsContext>()
   const { censusId, setCensus } = useCensusParam()
-  const { page } = useUrlPagination(MEMBERS_PAGE_SIZE)
   const { data: groups, isSuccess: groupsLoaded, isFetching: groupsFetching } = useAllGroups()
   const { labels, conditions } = useMemberFilters()
-  const allMembers = usePaginatedMembers({
+  const { data, isLoading, isFetching, isPlaceholderData, error } = usePaginatedMembers({
     search: debouncedSearch,
-    filter: { labels, conditions },
-    enabled: !censusId,
+    filter: { labels, conditions, groupId: censusId ?? undefined },
   })
-  const censusMembers = useGroupMembers(censusId ?? '', page, !!censusId)
-  const { data, isLoading, isFetching, isPlaceholderData, error } = censusId ? censusMembers : allMembers
   // A census that is gone (deleted, or never this organization's) shows all members instead. Only a settled list
   // counts: a census just created is missing from the list until its refetch lands.
   const isUnknownCensus =

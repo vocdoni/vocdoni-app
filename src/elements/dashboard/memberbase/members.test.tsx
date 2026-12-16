@@ -13,7 +13,6 @@ const hoisted = vi.hoisted(() => ({
     isPlaceholderData: false,
     error: null,
   })),
-  groupMembers: vi.fn((..._args: unknown[]) => ({ data: undefined, isLoading: false, isFetching: false, error: null })),
   groups: { data: { censuses: [], autoGroup: undefined }, isSuccess: true },
 }))
 
@@ -37,7 +36,6 @@ vi.mock('~src/queries/labels', () => ({
 
 vi.mock('~src/queries/groups', () => ({
   useAllGroups: () => hoisted.groups,
-  useGroupMembers: (...args: unknown[]) => hoisted.groupMembers(...args),
 }))
 
 // The table itself is not under test: stand in for it with the member form, which reads its fields
@@ -83,40 +81,38 @@ describe('members page', () => {
     expect(input).toHaveAttribute('type', 'password')
   })
 
-  it('lists all members, and no census members, without a census in the URL', () => {
+  it('lists all members, without a census or label filter, when the URL has none', () => {
     render(
       <MemoryRouter>
         <Members />
       </MemoryRouter>
     )
 
-    expect(hoisted.paginated).toHaveBeenLastCalledWith(expect.objectContaining({ enabled: true }))
-    expect(hoisted.groupMembers).toHaveBeenLastCalledWith('', 1, false)
+    expect(hoisted.paginated).toHaveBeenLastCalledWith({
+      search: '',
+      filter: { labels: [], conditions: [], groupId: undefined },
+    })
   })
 
-  it('takes the rows of the census in the URL from the group endpoint', async () => {
+  it('takes the rows of the census and the labels in the URL from the members endpoint', async () => {
     hoisted.paginated.mockReturnValue({
-      data: undefined,
+      data: { members: [{ id: 'm1', name: 'Ada' }], pagination: { totalItems: 1, currentPage: 1, lastPage: 1 } },
       isLoading: false,
       isFetching: false,
       isPlaceholderData: false,
       error: null,
     } as never)
-    hoisted.groupMembers.mockReturnValue({
-      data: { members: [{ id: 'm1', name: 'Ada' }], pagination: { totalItems: 1, currentPage: 1, lastPage: 1 } },
-      isLoading: false,
-      isFetching: false,
-      error: null,
-    } as never)
     const router = createTestMemoryRouter([{ path: '*', element: <Members /> }], {
-      initialEntries: ['/admin/memberbase/members/1?census=c1'],
+      initialEntries: ['/admin/memberbase/members/1?census=c1&labels=l1,l2'],
     })
     render(<TestRouterProvider router={router} />)
 
     expect(await screen.findByText('Ada')).toBeInTheDocument()
-    expect(hoisted.groupMembers).toHaveBeenLastCalledWith('c1', 1, true)
-    expect(hoisted.paginated).toHaveBeenLastCalledWith(expect.objectContaining({ enabled: false }))
-    expect(router.state.location.search).toBe('?census=c1')
+    expect(hoisted.paginated).toHaveBeenLastCalledWith({
+      search: '',
+      filter: { labels: ['l1', 'l2'], conditions: [], groupId: 'c1' },
+    })
+    expect(router.state.location.search).toBe('?census=c1&labels=l1,l2')
   })
 
   it('falls back to all members, replacing the entry, for a census that is not there', async () => {
