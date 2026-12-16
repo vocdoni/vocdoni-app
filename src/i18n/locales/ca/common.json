@@ -466,9 +466,7 @@
     }
   },
   "groups_board": {
-    "auto_group": {
-      "title": "Tots els membres"
-    }
+    "auto_group": {}
   },
   "head": {
     "description": "Crea, gestiona i integra eleccions segures i verificables d'extrem a extrem amb Vocdoni. Una plataforma flexible perquè organitzacions, governs i desenvolupadors impulsin la votació digital i la presa de decisions de confiança.",
@@ -771,7 +769,8 @@
       "rename_named": "Canvia el nom de «{{name}}»",
       "renamed": "«{{old}}» ara es diu «{{name}}».",
       "save_name": "Desa el nom",
-      "title": "Censos"
+      "title": "Censos",
+      "all_members": "Tots els membres"
     },
     "detail": {
       "close": "Tanca",

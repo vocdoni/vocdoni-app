@@ -1,7 +1,7 @@
 import { RoutedPaginationProvider } from '@vocdoni/react-components'
 import { useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useOutletContext } from 'react-router'
+import { generatePath, useNavigate, useOutletContext, useSearchParams } from 'react-router'
 import { ListStateAlert } from '~components/ui/ListStateAlert'
 import { MemberbaseTabsContext } from '~components/Memberbase'
 import MembersTable from '~components/Memberbase/Members'
@@ -9,6 +9,7 @@ import { useCensusParam, useMemberFilters } from '~components/Memberbase/Members
 import { TableProvider } from '~components/Memberbase/TableProvider'
 import { Routes } from '~routes'
 import { useAllGroups } from '~src/queries/groups'
+import { useLabels } from '~src/queries/labels'
 import { usePaginatedMembers } from '~src/queries/members'
 
 const useMemberColumns = () => {
@@ -59,6 +60,31 @@ const useMemberColumns = () => {
   )
 }
 
+// A label that no longer exists is dropped from the URL, replacing the entry: the backend answers an unknown label id
+// with 400.
+const usePruneStaleLabels = () => {
+  const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const { labels } = useMemberFilters()
+  const { data: labelsData, isFetching: labelsFetching } = useLabels()
+  const labelsParam = searchParams.get('labels')
+
+  // Only a settled list counts: a label created just now is missing from the cache until its refetch lands.
+  useEffect(() => {
+    if (!labelsData || labelsFetching) return
+    const known = new Set(labelsData.labels.map((label) => label.id))
+    const kept = labels.filter((id) => known.has(id))
+    if (kept.length === labels.length) return
+    const params = new URLSearchParams(searchParams)
+    if (kept.length) params.set('labels', kept.join(','))
+    else params.delete('labels')
+    const query = params.toString()
+    navigate(`${generatePath(Routes.dashboard.memberbase.members, { page: '1' })}${query ? `?${query}` : ''}`, {
+      replace: true,
+    })
+  }, [labelsData, labelsFetching, labelsParam])
+}
+
 const Members = () => {
   const { t } = useTranslation()
   const columns = useMemberColumns()
@@ -66,6 +92,7 @@ const Members = () => {
   const { censusId, setCensus } = useCensusParam()
   const { data: groups, isSuccess: groupsLoaded, isFetching: groupsFetching } = useAllGroups()
   const { labels, conditions } = useMemberFilters()
+  usePruneStaleLabels()
   const { data, isLoading, isFetching, isPlaceholderData, error } = usePaginatedMembers({
     search: debouncedSearch,
     filter: { labels, conditions, groupId: censusId ?? undefined },

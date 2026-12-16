@@ -466,9 +466,7 @@
     }
   },
   "groups_board": {
-    "auto_group": {
-      "title": "Todos los miembros"
-    }
+    "auto_group": {}
   },
   "head": {
     "description": "Crea, gestiona e integra elecciones seguras y verificables de extremo a extremo con Vocdoni. Una plataforma flexible para que organizaciones, gobiernos y desarrolladores impulsen la votación digital y la toma de decisiones de confianza.",
@@ -771,7 +769,8 @@
       "rename_named": "Cambiar el nombre de «{{name}}»",
       "renamed": "«{{old}}» ahora se llama «{{name}}».",
       "save_name": "Guardar nombre",
-      "title": "Censos"
+      "title": "Censos",
+      "all_members": "Todos los miembros"
     },
     "detail": {
       "close": "Cerrar",

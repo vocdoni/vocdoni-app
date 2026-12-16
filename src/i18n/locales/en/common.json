@@ -461,9 +461,7 @@
     }
   },
   "groups_board": {
-    "auto_group": {
-      "title": "All Members"
-    }
+    "auto_group": {}
   },
   "head": {
     "description": "Build, manage, and integrate secure, e2e verifiable elections with Vocdoni. A flexible platform for organizations, governments, and developers to power trusted digital voting and decision-making.",
@@ -755,7 +753,8 @@
       "rename_named": "Rename \"{{name}}\"",
       "renamed": "\"{{old}}\" is now called \"{{name}}\".",
       "save_name": "Save name",
-      "title": "Censuses"
+      "title": "Censuses",
+      "all_members": "All members"
     },
     "detail": {
       "close": "Close",

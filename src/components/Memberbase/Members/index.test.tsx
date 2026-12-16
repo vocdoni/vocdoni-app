@@ -175,8 +175,6 @@ const columns = [
 
 type TableState = { loading?: boolean; isFetching?: boolean; isPlaceholderData?: boolean }
 
-const hideColumn = (id: string) => columns.map((column) => (column.id === id ? { ...column, visible: false } : column))
-
 // The rows come from a context, so a test can swap them with rerender and keep the router's state.
 const RowsContext = createContext<any[]>(members)
 
@@ -656,6 +654,20 @@ describe('MembersTable toolbar and rows', () => {
     )
   })
 
+  it('refetches the members once the census removal lands', async () => {
+    const user = userEvent.setup()
+    setReactProvidersMock({ useRoutedPagination: () => ({ page: 1, pagination: { totalItems: 2 } }) })
+    groupsState.censuses = [census('c1', 'Board', 2)]
+    groupUpdate.mutate.mockImplementation((_variables, options: { onSuccess: () => void }) => options.onSuccess())
+    invalidateMembers.mockClear()
+    renderMembers('/admin/memberbase/members/1?census=c1')
+
+    await user.click(screen.getByRole('checkbox', { name: 'Select Ada Lovelace' }))
+    await user.click(screen.getByRole('button', { name: 'Remove from census' }))
+
+    expect(invalidateMembers).toHaveBeenCalledTimes(1)
+  })
+
   describe('census header', () => {
     beforeEach(() => {
       groupsState.censuses = []
@@ -756,6 +768,14 @@ describe('MembersTable toolbar and rows', () => {
     await user.click(await screen.findByRole('menuitem', { name: 'Delete all members' }))
 
     expect(within(await screen.findByRole('dialog')).getByText('Delete 2 members?')).toBeInTheDocument()
+  })
+
+  it('hides delete all while the list is searched', () => {
+    membersCount.total = 2
+    outletContext.debouncedSearch = 'Ada'
+    renderMembers()
+
+    expect(screen.queryByRole('button', { name: 'More actions' })).not.toBeInTheDocument()
   })
 
   it('lists up to six names in the delete dialog and counts the rest', async () => {

@@ -171,16 +171,20 @@ export const FacetCreate = ({ label, placeholder, submitLabel, validate, onCreat
   const [name, setName] = useState('')
   const [message, setMessage] = useState<string>()
   const [pending, setPending] = useState(false)
+  // A ref, not the state: a second Enter can arrive before React re-renders with the pending state.
+  const inFlight = useRef(false)
   const inputRef = useRef<HTMLInputElement>(null)
 
   const submit = async (event: FormEvent) => {
     event.preventDefault()
-    if (pending) return
+    if (inFlight.current) return
     const problem = validate?.(name)
     setMessage(problem)
     if (problem) return
+    inFlight.current = true
     setPending(true)
     const created = await onCreate(name)
+    inFlight.current = false
     setPending(false)
     if (created) {
       setName('')

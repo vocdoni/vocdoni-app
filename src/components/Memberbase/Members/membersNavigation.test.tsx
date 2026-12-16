@@ -1,8 +1,7 @@
-import { act, renderHook, waitFor } from '@testing-library/react'
+import { act, renderHook } from '@testing-library/react'
 import { ReactNode } from 'react'
-import { generatePath, useLocation, useNavigationType } from 'react-router'
+import { generatePath, useLocation } from 'react-router'
 import { Routes } from '~routes'
-import { QueryKeys } from '~src/queries/keys'
 import { AllProviders, createTestQueryClient, TestMemoryRouter } from '~src/test-utils'
 import { getAuthMock, setAuthMock, setReactProvidersMock } from '~src/test-utils-react-providers-mock'
 import { useCensusParam, useMemberFilters } from './membersNavigation'
@@ -13,23 +12,11 @@ vi.mock('~components/Auth/useAuth', () => ({
 
 const firstPage = generatePath(Routes.dashboard.memberbase.members, { page: '1' })
 
-const labels = [
-  { id: 'l1', name: 'Volunteers', membersCount: 3, createdAt: '', updatedAt: '' },
-  { id: 'l2', name: 'Board', membersCount: 1, createdAt: '', updatedAt: '' },
-]
-
-// `cached` seeds the labels already in the query cache; the fetch then answers `labels`.
-const renderFilters = (
-  url: string,
-  { cached, fetched = labels }: { cached?: typeof labels; fetched?: typeof labels } = {}
-) => {
-  const bearedFetch = vi.fn((path: string) =>
-    Promise.resolve(path.endsWith('/labels') ? { labels: fetched, max: 10 } : { members: [], pagination: {} })
-  )
+const renderFilters = (url: string) => {
+  const bearedFetch = vi.fn(() => Promise.resolve({ members: [], pagination: {} }))
   setAuthMock({ bearedFetch })
   setReactProvidersMock({ useOrganization: () => ({ organization: { address: '0xorg' } }) })
   const queryClient = createTestQueryClient()
-  if (cached) queryClient.setQueryData(QueryKeys.organization.labels('0xorg'), { labels: cached, max: 10 })
   const wrapper = ({ children }: { children: ReactNode }) => (
     <AllProviders queryClient={queryClient}>
       <TestMemoryRouter initialEntries={[url]}>{children}</TestMemoryRouter>
@@ -40,7 +27,6 @@ const renderFilters = (
       filters: useMemberFilters(),
       location: useLocation(),
       census: useCensusParam(),
-      navigationType: useNavigationType(),
     }),
     { wrapper }
   )
@@ -104,22 +90,6 @@ describe('useMemberFilters', () => {
 
     expect(result.current.location.search).toBe('?census=c1')
     expect(result.current.filters.isFiltered).toBe(false)
-  })
-
-  it('removes a label that no longer exists, replacing the entry', async () => {
-    const { result } = renderFilters('/?labels=l1,gone')
-
-    await waitFor(() => expect(new URLSearchParams(result.current.location.search).get('labels')).toBe('l1'))
-    expect(result.current.location.pathname).toBe(firstPage)
-    expect(result.current.navigationType).toBe('REPLACE')
-  })
-
-  it('keeps a label that is only in the cache until the labels settle', async () => {
-    const { result } = renderFilters('/?labels=l2', { cached: [labels[0]], fetched: labels })
-
-    await waitFor(() => expect(result.current.filters.labels).toEqual(['l2']))
-    await waitFor(() => expect(result.current.location.search).toBe('?labels=l2'))
-    expect(result.current.navigationType).toBe('POP')
   })
 })
 

@@ -157,7 +157,7 @@ export const GroupSelect = ({ groups, field, fetchNextPage, hasNextPage, isFetch
         options={groups ?? []}
         value={selected}
         getOptionLabel={(option) =>
-          option.isAutoGroup ? t('groups_board.auto_group.title', { defaultValue: 'All Members' }) : option.title
+          option.isAutoGroup ? t('members.censuses.all_members', { defaultValue: 'All members' }) : option.title
         }
         getOptionValue={(option) => option.id}
         placeholder={t('process_create.group.select', 'Select census')}

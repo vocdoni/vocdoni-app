@@ -461,9 +461,7 @@
     }
   },
   "groups_board": {
-    "auto_group": {
-      "title": "Alle Mitglieder"
-    }
+    "auto_group": {}
   },
   "head": {
     "description": "Erstelle, verwalte und integriere sichere, Ende-zu-Ende-verifizierbare Abstimmungen mit Vocdoni. Eine flexible Plattform für Organisationen, Regierungen und Entwickler für vertrauenswürdige digitale Abstimmungen und Entscheidungsprozesse.",
@@ -755,7 +753,8 @@
       "rename_named": "„{{name}}“ umbenennen",
       "renamed": "„{{old}}“ heißt jetzt „{{name}}“.",
       "save_name": "Namen speichern",
-      "title": "Teilnehmerlisten"
+      "title": "Teilnehmerlisten",
+      "all_members": "Alle Mitglieder"
     },
     "detail": {
       "close": "Schließen",

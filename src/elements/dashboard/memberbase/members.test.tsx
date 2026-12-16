@@ -14,6 +14,7 @@ const hoisted = vi.hoisted(() => ({
     error: null,
   })),
   groups: { data: { censuses: [], autoGroup: undefined }, isSuccess: true },
+  labels: { data: undefined as { labels: { id: string }[] } | undefined, isFetching: false },
 }))
 
 vi.mock('react-router', async (importOriginal) => ({
@@ -31,7 +32,7 @@ vi.mock('~src/queries/members', () => ({
 }))
 
 vi.mock('~src/queries/labels', () => ({
-  useLabels: () => ({ data: undefined }),
+  useLabels: () => hoisted.labels,
 }))
 
 vi.mock('~src/queries/groups', () => ({
@@ -67,6 +68,8 @@ describe('members page', () => {
   beforeEach(() => {
     hoisted.groups.data = { censuses: [census('c1', 'Board')], autoGroup: undefined }
     hoisted.groups.isSuccess = true
+    hoisted.labels.data = undefined
+    hoisted.labels.isFetching = false
   })
 
   it('gives the member form a password input', async () => {
@@ -113,6 +116,29 @@ describe('members page', () => {
       filter: { labels: ['l1', 'l2'], conditions: [], groupId: 'c1' },
     })
     expect(router.state.location.search).toBe('?census=c1&labels=l1,l2')
+  })
+
+  it('drops a label that no longer exists from the URL, replacing the entry', async () => {
+    hoisted.labels.data = { labels: [{ id: 'l1' }] }
+    const router = createTestMemoryRouter([{ path: '*', element: <Members /> }], {
+      initialEntries: ['/admin/memberbase/members/1?labels=l1,gone'],
+    })
+    render(<TestRouterProvider router={router} />)
+
+    await waitFor(() => expect(router.state.location.search).toBe('?labels=l1'))
+    expect(router.state.location.pathname).toBe('/admin/memberbase/members/1')
+    expect(router.state.historyAction).toBe('REPLACE')
+  })
+
+  it('keeps a label until the labels settle', () => {
+    hoisted.labels.data = { labels: [{ id: 'l1' }] }
+    hoisted.labels.isFetching = true
+    const router = createTestMemoryRouter([{ path: '*', element: <Members /> }], {
+      initialEntries: ['/admin/memberbase/members/1?labels=l2'],
+    })
+    render(<TestRouterProvider router={router} />)
+
+    expect(router.state.location.search).toBe('?labels=l2')
   })
 
   it('falls back to all members, replacing the entry, for a census that is not there', async () => {

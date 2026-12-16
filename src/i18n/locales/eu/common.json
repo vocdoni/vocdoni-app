@@ -461,9 +461,7 @@
     }
   },
   "groups_board": {
-    "auto_group": {
-      "title": "Kide guztiak"
-    }
+    "auto_group": {}
   },
   "head": {
     "description": "Sortu, kudeatu eta integratu hauteskunde seguruak eta muturretik muturrera egiaztagarriak Vocdonirekin. Plataforma malgua erakunde, gobernu eta garatzaileentzat, konfiantzazko boto-emate digitala eta erabakiak hartzea bultzatzeko.",
@@ -755,7 +753,8 @@
       "rename_named": "Aldatu izena: «{{name}}»",
       "renamed": "«{{old}}» izena orain «{{name}}» da.",
       "save_name": "Gorde izena",
-      "title": "Erroldak"
+      "title": "Erroldak",
+      "all_members": "Kide guztiak"
     },
     "detail": {
       "close": "Itxi",

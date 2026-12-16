@@ -1,7 +1,5 @@
-import { useEffect } from 'react'
 import { generatePath, useNavigate, useSearchParams } from 'react-router'
 import { Routes } from '~routes'
-import { useLabels } from '~src/queries/labels'
 import { MEMBER_CONDITIONS, MemberCondition, MemberSort } from '~src/queries/members'
 
 // The members list on page 1 with the given query params.
@@ -81,27 +79,12 @@ const isMemberCondition = (value: string): value is MemberCondition =>
   (MEMBER_CONDITIONS as readonly string[]).includes(value)
 
 // The label and condition filters of the members list, from `?labels=` and `?conditions=`. Every change goes to
-// page 1 and keeps the census, the sort and the page size. A label that no longer exists is dropped from the URL
-// (replacing the entry): the backend answers an unknown label id with 400.
+// page 1 and keeps the census, the sort and the page size.
 export const useMemberFilters = () => {
-  const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const goToFirstPage = useGoToFirstPage()
-  const { data: labelsData, isFetching: labelsFetching } = useLabels()
-  const labelsParam = searchParams.get('labels')
-  const labels = readList(labelsParam)
+  const labels = readList(searchParams.get('labels'))
   const conditions = readList(searchParams.get('conditions')).filter(isMemberCondition)
-
-  // Only a settled list counts: a label created just now is missing from the cache until its refetch lands.
-  useEffect(() => {
-    if (!labelsData || labelsFetching) return
-    const known = new Set(labelsData.labels.map((label) => label.id))
-    const kept = labels.filter((id) => known.has(id))
-    if (kept.length === labels.length) return
-    const params = new URLSearchParams(searchParams)
-    writeList(params, 'labels', kept)
-    navigate(firstPageUrl(params), { replace: true })
-  }, [labelsData, labelsFetching, labelsParam])
 
   const toggleLabel = (id: string) =>
     goToFirstPage((params) =>

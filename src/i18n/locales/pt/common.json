@@ -466,9 +466,7 @@
     }
   },
   "groups_board": {
-    "auto_group": {
-      "title": "Todos os membros"
-    }
+    "auto_group": {}
   },
   "head": {
     "description": "Cria, gere e integra votações seguras e verificáveis de ponta a ponta com a Vocdoni. Uma plataforma flexível para organizações, governos e programadores impulsionarem a votação digital e a tomada de decisões de confiança.",
@@ -771,7 +769,8 @@
       "rename_named": "Mudar o nome de «{{name}}»",
       "renamed": "«{{old}}» passa a chamar-se «{{name}}».",
       "save_name": "Guardar nome",
-      "title": "Listas de participantes"
+      "title": "Listas de participantes",
+      "all_members": "Todos os membros"
     },
     "detail": {
       "close": "Fechar",
