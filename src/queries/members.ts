@@ -26,7 +26,7 @@ export type Member = {
 }
 
 // Conditions a member can be filtered by, the keys of the summary's `conditions`.
-const MEMBER_CONDITIONS = ['noEmail', 'noPhone', 'noContact', 'invalidEmail', 'minor', 'under30'] as const
+export const MEMBER_CONDITIONS = ['noEmail', 'noPhone', 'noContact', 'invalidEmail', 'minor', 'under30'] as const
 
 export type MemberCondition = (typeof MEMBER_CONDITIONS)[number]
 
