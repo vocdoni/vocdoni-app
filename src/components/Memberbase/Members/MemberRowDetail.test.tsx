@@ -18,6 +18,16 @@ vi.mock('~components/Pricing/useBuyRoomAction', () => ({
   useBuyRoomAction: () => buyRoomAction,
 }))
 
+// The label toggles read the organization's labels, which this test does not set up
+vi.mock('~src/queries/labels', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('~src/queries/labels')>()
+  return {
+    ...actual,
+    useLabels: () => ({ data: { labels: [], max: 10 } }),
+    useAssignLabels: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  }
+})
+
 vi.mock('~src/queries/members', () => ({
   useAddMembers: () => ({ mutate: vi.fn(), isPending: false }),
   useEditMember: () => ({ mutate: editMutate, isPending: editState.isPending }),

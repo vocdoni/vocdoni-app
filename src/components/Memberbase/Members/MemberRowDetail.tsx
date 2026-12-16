@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { type Member } from '~src/queries/members'
 import { DeleteMemberModal, DeleteModes } from './DeleteMembersDialog'
 import { MemberFields } from './MemberFields'
+import { MemberLabels } from './MemberLabels'
 import { COLUMN_COUNT, type OpenEdits } from './MembersShared'
 import { useMemberForm } from './useMemberForm'
 
@@ -50,6 +51,7 @@ export const MemberDetailForm = ({ member, onClose, onDeleted, actionRef, onEdit
         >
           <MemberFields form={form} />
         </Grid>
+        <MemberLabels member={member} />
         <Flex align='center' gap='2' px='4' pb='4'>
           <Button variant='danger' size='sm' onClick={() => setDeleteOpen(true)}>
             {t('members.detail.delete', { defaultValue: 'Delete' })}
