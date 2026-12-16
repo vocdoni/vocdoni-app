@@ -10,6 +10,9 @@ cast. Each question is its own on-chain election, so a cast can record some answ
 - An organization admin account and a group of 25 members or fewer (census.md C3, C7), so the votes are free:
   two members (**M1**, **M2**) with emails you can read, member numbers, and a phone under an SMS test prefix
   outside LTS (README).
+- Every member of the group has an email, a valid phone and a password of 6+ characters with a letter and a number
+  (import them with `phone` and `password` columns; leave out census.md's row with an invalid phone). The sign-in
+  settings refuse to save while any census member lacks a field they ask for, so V4 and V5 need it.
 - A second browser profile (or a private window) for the voter, signed out.
 - A viewer of the organization for V13 (auth.md A10).
 
@@ -36,10 +39,10 @@ voted" ("Your vote was already authorized" on an anonymous vote) and no ballot.
 payg.md P7). Identify as M2: no SMS is sent to a test-prefix number and its last 6 digits are the code, which leads
 to the ballot.
 
-**V5. Vote with a member password.** `full` Edit M2 to set a password of 6+ characters with a letter and a number.
-In a new vote's sign-in settings, a password alone is refused ("A password alone cannot identify voters…"); use
-"Member Number" plus the password. A wrong password gives "We couldn't verify your identity. Check your credentials
-and your password and try again."; the right one leads to the ballot.
+**V5. Vote with a member password.** `full` In a new vote's sign-in settings, a password alone is refused ("A
+password alone cannot identify voters…"); use "Member Number" plus the password and identify as M2. A wrong
+password gives "We couldn't verify your identity. Check your credentials and your password and try again."; the
+right one leads to the ballot.
 
 **V6. Weighted voting.** `full` Give M1 a "Voting power (Weight)" of 3 and M2 of 1, and publish a vote with "Voting
 power" set to "Weighted by voting power" (the review's "Vote weight" reads "Weighted"). M1's ballot says "Your vote
