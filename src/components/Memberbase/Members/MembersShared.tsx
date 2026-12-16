@@ -17,16 +17,12 @@ export const MembersLoading = () => (
   </Flex>
 )
 
-// Rows a fetch will replace stay in place but faded. Only placeholder rows (another page, sort or
-// search) are `inert`: a same-key refetch can land while a row's card, rendered inside this container,
+// Rows a fetch will replace stay in place but faded (the theme's `data-fades-busy`). Only placeholder rows (another
+// page, sort or search) are `inert`: a same-key refetch can land while a row's card, rendered inside this container,
 // is open. Select-all sits outside and is disabled instead.
 export const placeholderRowsStyle = (isUpdatingRows: boolean, isPlaceholderData: boolean) => ({
   'aria-busy': isUpdatingRows || undefined,
   inert: isPlaceholderData || undefined,
-  opacity: isUpdatingRows ? ('dimmed' as const) : ('opaque' as const),
-  transitionProperty: 'common' as const,
-  transitionDuration: 'fast' as const,
-  transitionTimingFunction: 'ease-out' as const,
 })
 
 export type OpenEdits = { hasChanges: boolean; isSubmitting: boolean }

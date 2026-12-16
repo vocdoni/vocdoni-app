@@ -196,15 +196,17 @@ const MembersTable = () => {
           </Card.Header>
         )}
         {isEmptyCensus ? (
-          <EmptyState
-            size='lg'
-            title={t('members.censuses.empty_census', { defaultValue: 'This census has no members yet.' })}
-          >
-            <Button variant='outline' onClick={onOpenAddMembers}>
-              <Icon as={AddIcon} />
-              {t('members.censuses.add_members', { defaultValue: 'Add members' })}
-            </Button>
-          </EmptyState>
+          <Card.Body px='6'>
+            <EmptyState
+              size='lg'
+              title={t('members.censuses.empty_census', { defaultValue: 'This census has no members yet.' })}
+            >
+              <Button variant='outline' onClick={onOpenAddMembers}>
+                <Icon as={AddIcon} />
+                {t('members.censuses.add_members', { defaultValue: 'Add members' })}
+              </Button>
+            </EmptyState>
+          </Card.Body>
         ) : layout.current ? (
           <Box p='4'>
             <Checkbox.Root

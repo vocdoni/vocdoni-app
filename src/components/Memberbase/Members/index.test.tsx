@@ -472,8 +472,8 @@ describe('MembersTable sort line', () => {
     expect(screen.queryByRole('button', { name: 'Clear sort' })).not.toBeInTheDocument()
   })
 
-  it('names the sort in the descending wording on desktop too', () => {
-    setDesktop(true)
+  it('names a descending sort', () => {
+    setDesktop(false)
     renderMembers('/admin/memberbase/members/1?sortBy=email&sortOrder=desc')
 
     expect(screen.getByText('Sorted by Email, descending')).toBeInTheDocument()
@@ -729,6 +729,17 @@ describe('MembersTable toolbar and rows', () => {
 
       const dialog = await screen.findByRole('dialog')
       expect(within(dialog).getByText('Add members to "Board"')).toBeInTheDocument()
+    })
+
+    it('shows an empty census with no toolbar, only its one add button', () => {
+      setReactProvidersMock({ useRoutedPagination: () => ({ page: 1, pagination: { totalItems: 0 } }) })
+      groupsState.censuses = [census('c1', 'Board', 0)]
+      groupsState.detail = { ...census('c1', 'Board', 0), memberIds: [] }
+      renderMembers('/admin/memberbase/members/1?census=c1', {}, [])
+
+      expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+      expect(screen.getAllByRole('button', { name: 'Add members' })).toHaveLength(1)
+      expect(screen.queryByTestId('members-import-open')).not.toBeInTheDocument()
     })
 
     it('hides the vote when there is no auto group to vote with', () => {

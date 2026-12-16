@@ -14,7 +14,7 @@ export const MembersCardList = ({ openMember }: { openMember: OpenMember }) => {
   if (!data.length) return isFetching ? <MembersLoading /> : <EmptyMembersMessage />
 
   return (
-    <Stack gap='3' {...placeholderRowsStyle(isUpdatingRows, isPlaceholderData)}>
+    <Stack gap='3' data-fades-busy {...placeholderRowsStyle(isUpdatingRows, isPlaceholderData)}>
       {data.map((member) => (
         <MemberCardItem
           key={member.id}
