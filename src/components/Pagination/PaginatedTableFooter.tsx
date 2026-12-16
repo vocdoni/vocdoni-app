@@ -54,7 +54,7 @@ const RoutedPaginatedTableFooter = ({ summary, rowsPerPage = true }: RoutedPagin
   )
 }
 
-export const PaginatedTableFooter = () => {
+const PaginatedTableFooter = () => {
   const { pagination, page } = usePagination()
 
   if (!pagination) return null

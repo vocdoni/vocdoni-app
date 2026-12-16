@@ -1,38 +1,28 @@
+import { Box, Flex } from '@chakra-ui/react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { generatePath } from 'react-router'
+import { Outlet } from 'react-router'
 import { PageTitle } from '~components/ui/PageTitle'
-import { RoutedTabs, type RoutedTab } from '~components/ui/RoutedTabs'
-import { Routes } from '~routes'
-import { useMembersCount } from '~src/queries/members'
+import { MembersRail } from './Rail/MembersRail'
 
 export type MemberbaseTabsContext = {
   search: string
   setSearch: (search: string) => void
   debouncedSearch: string
   submitSearch: () => void
+  resetSearch: () => void
 }
 
 export const MemberbaseTabs = () => {
   const { t } = useTranslation()
   const [search, setSearch] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState(search)
-  // Unfiltered total: this query never carries the search term, so the badge keeps showing the
-  // whole memberbase while the table is filtered.
-  const { total: membersTotal } = useMembersCount()
-  const menuItems: RoutedTab[] = [
-    {
-      label: t('memberbase.members.title', { defaultValue: 'All members' }),
-      route: generatePath(Routes.dashboard.memberbase.members, { page: '1' }),
-      count: membersTotal,
-    },
-    {
-      label: t('memberbase.censuses.title', { defaultValue: 'Censuses' }),
-      route: Routes.dashboard.memberbase.censuses,
-    },
-  ]
   const submitSearch = () => {
     setDebouncedSearch(search)
+  }
+  const resetSearch = () => {
+    setSearch('')
+    setDebouncedSearch('')
   }
 
   useEffect(() => {
@@ -50,7 +40,12 @@ export const MemberbaseTabs = () => {
           defaultValue: 'Members',
         })}
       </PageTitle>
-      <RoutedTabs tabs={menuItems} outletContext={{ search, setSearch, debouncedSearch, submitSearch }} />
+      <Flex direction={{ base: 'column', lg: 'row' }} gap='5' align='flex-start'>
+        <MembersRail resetSearch={resetSearch} />
+        <Box flex='1' minW='0'>
+          <Outlet context={{ search, setSearch, debouncedSearch, submitSearch, resetSearch }} />
+        </Box>
+      </Flex>
     </>
   )
 }

@@ -64,7 +64,7 @@ describe('DashboardMenuOptions', () => {
   })
 
   it('marks memberbase as active on memberbase subroutes', () => {
-    renderMenu('/admin/memberbase/censuses')
+    renderMenu('/admin/memberbase/members/1?census=x')
     expect(getMenuItemElement('Members')).toHaveAttribute('data-active', '')
   })
 

@@ -590,6 +590,28 @@ describe('MembersTable toolbar and rows', () => {
     expect(screen.getByRole('textbox', { name: 'Search members' })).toBeInTheDocument()
   })
 
+  it('lists a census without its search, sort buttons or sort line', () => {
+    renderMembers('/admin/memberbase/members/1?census=c1')
+
+    expect(screen.queryByRole('textbox', { name: 'Search members' })).not.toBeInTheDocument()
+    expect(screen.getByRole('columnheader', { name: 'First Name' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'First Name' })).not.toBeInTheDocument()
+    expect(screen.queryByText('Sorted by First Name, ascending')).not.toBeInTheDocument()
+  })
+
+  it('clears the selection when another census is opened', async () => {
+    const user = userEvent.setup()
+    const { router } = renderMembers()
+
+    await user.click(screen.getByRole('checkbox', { name: 'Select Ada Lovelace' }))
+    expect(screen.getByText('1 selected')).toBeInTheDocument()
+    act(() => {
+      void router.navigate('/admin/memberbase/members/1?census=c1')
+    })
+
+    await waitFor(() => expect(screen.queryByText('1 selected')).not.toBeInTheDocument())
+  })
+
   it('says why a member has no email, without printing a phone number', () => {
     renderMembers('/admin/memberbase/members/1', {}, [
       { id: '3', name: 'Grace', surname: 'Hopper', email: '', phone: '600000002', memberNumber: '3' },
@@ -746,6 +768,24 @@ describe('MembersTable unsaved member edits', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(router.state.location.pathname).toBe('/admin/memberbase/members/1')
     expect(screen.getByLabelText('First name')).toHaveValue('AdaX')
+  })
+
+  it('asks before a census change drops the edits, and cancel keeps them', async () => {
+    const user = userEvent.setup()
+    const { router } = renderMembers()
+
+    await user.click(screen.getByRole('button', { name: "Open Ada Lovelace's card" }))
+    await user.type(screen.getByLabelText('First Name'), 'X')
+    act(() => {
+      void router.navigate('/admin/memberbase/members/1?census=c1')
+    })
+
+    const dialog = await screen.findByRole('dialog')
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(router.state.location.search).toBe('')
+    expect(screen.getByLabelText('First Name')).toHaveValue('AdaX')
   })
 
   it('asks before a sort change, and confirm drops the edits and moves on', async () => {

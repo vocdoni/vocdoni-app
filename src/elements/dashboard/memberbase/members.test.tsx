@@ -1,8 +1,21 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { MemberManager } from '~components/Memberbase/Members/Manager'
-import { render } from '~src/test-utils'
+import { useTable } from '~components/Memberbase/TableProvider'
+import { createTestMemoryRouter, render, TestRouterProvider } from '~src/test-utils'
 import Members from './members'
+
+const hoisted = vi.hoisted(() => ({
+  paginated: vi.fn((..._args: unknown[]) => ({
+    data: undefined,
+    isLoading: false,
+    isFetching: false,
+    isPlaceholderData: false,
+    error: null,
+  })),
+  groupMembers: vi.fn((..._args: unknown[]) => ({ data: undefined, isLoading: false, isFetching: false, error: null })),
+  groups: { data: { censuses: [], autoGroup: undefined }, isSuccess: true },
+}))
 
 vi.mock('react-router', async (importOriginal) => ({
   ...(await importOriginal<typeof import('react-router')>()),
@@ -10,21 +23,49 @@ vi.mock('react-router', async (importOriginal) => ({
 }))
 
 vi.mock('~src/queries/members', () => ({
-  usePaginatedMembers: () => ({ data: undefined, isLoading: false, isFetching: false, error: null }),
+  MEMBERS_PAGE_SIZE: 25,
+  useUrlPagination: () => ({ page: 1, limit: 25 }),
+  usePaginatedMembers: (options: unknown) => hoisted.paginated(options),
   useAddMembers: () => ({ mutate: vi.fn(), isPending: false }),
   useEditMember: () => ({ mutate: vi.fn(), isPending: false }),
 }))
 
+vi.mock('~src/queries/groups', () => ({
+  useAllGroups: () => hoisted.groups,
+  useGroupMembers: (...args: unknown[]) => hoisted.groupMembers(...args),
+}))
+
 // The table itself is not under test: stand in for it with the member form, which reads its fields
-// from the REAL TableProvider the page mounts.
-vi.mock('~components/Memberbase/Members', () => ({ default: () => <MemberManager open /> }))
+// from the REAL TableProvider the page mounts, and a list of the rows it was given.
+vi.mock('~components/Memberbase/Members', () => ({
+  default: () => {
+    const { data } = useTable()
+    return (
+      <>
+        <MemberManager open />
+        <ul>
+          {data.map((member) => (
+            <li key={member.id}>{member.name}</li>
+          ))}
+        </ul>
+      </>
+    )
+  },
+}))
 
 // The toast action needs the router and the signed-in account, which this test does not set up
 vi.mock('~components/Pricing/useBuyRoomAction', () => ({
   useBuyRoomAction: () => () => undefined,
 }))
 
+const census = (id: string, title: string) => ({ id, title, membersCount: 1 })
+
 describe('members page', () => {
+  beforeEach(() => {
+    hoisted.groups.data = { censuses: [census('c1', 'Board')], autoGroup: undefined }
+    hoisted.groups.isSuccess = true
+  })
+
   it('gives the member form a password input', async () => {
     render(
       <MemoryRouter>
@@ -35,5 +76,51 @@ describe('members page', () => {
     const input = await screen.findByLabelText('Password')
     expect(input).toHaveAttribute('name', 'password')
     expect(input).toHaveAttribute('type', 'password')
+  })
+
+  it('lists all members, and no census members, without a census in the URL', () => {
+    render(
+      <MemoryRouter>
+        <Members />
+      </MemoryRouter>
+    )
+
+    expect(hoisted.paginated).toHaveBeenLastCalledWith(expect.objectContaining({ enabled: true }))
+    expect(hoisted.groupMembers).toHaveBeenLastCalledWith('', 1, false)
+  })
+
+  it('takes the rows of the census in the URL from the group endpoint', async () => {
+    hoisted.paginated.mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      isFetching: false,
+      isPlaceholderData: false,
+      error: null,
+    } as never)
+    hoisted.groupMembers.mockReturnValue({
+      data: { members: [{ id: 'm1', name: 'Ada' }], pagination: { totalItems: 1, currentPage: 1, lastPage: 1 } },
+      isLoading: false,
+      isFetching: false,
+      error: null,
+    } as never)
+    const router = createTestMemoryRouter([{ path: '*', element: <Members /> }], {
+      initialEntries: ['/admin/memberbase/members/1?census=c1'],
+    })
+    render(<TestRouterProvider router={router} />)
+
+    expect(await screen.findByText('Ada')).toBeInTheDocument()
+    expect(hoisted.groupMembers).toHaveBeenLastCalledWith('c1', 1, true)
+    expect(hoisted.paginated).toHaveBeenLastCalledWith(expect.objectContaining({ enabled: false }))
+    expect(router.state.location.search).toBe('?census=c1')
+  })
+
+  it('falls back to all members, replacing the entry, for a census that is not there', async () => {
+    const router = createTestMemoryRouter([{ path: '*', element: <Members /> }], {
+      initialEntries: ['/admin/memberbase/members/1?census=gone'],
+    })
+    render(<TestRouterProvider router={router} />)
+
+    await waitFor(() => expect(router.state.location.search).toBe(''))
+    expect(router.state.historyAction).toBe('REPLACE')
   })
 })
