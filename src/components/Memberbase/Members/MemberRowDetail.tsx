@@ -4,8 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { type Member } from '~src/queries/members'
 import { DeleteMemberModal, DeleteModes } from './DeleteMembersDialog'
 import { MemberFields } from './MemberFields'
-import { type OpenEdits } from './MembersShared'
-import { COLUMN_COUNT } from './MembersTableView'
+import { COLUMN_COUNT, type OpenEdits } from './MembersShared'
 import { useMemberForm } from './useMemberForm'
 
 type MemberDetailFormProps = {

@@ -8,6 +8,9 @@ import { ChevronDownIcon, ChevronRightIcon } from '~theme/icons'
 import { type Member } from '~src/queries/members'
 import { memberAlias } from './memberAlias'
 
+// The checkbox, number, first and last name, email, labels and the expand button.
+export const COLUMN_COUNT = 7
+
 export const MembersLoading = () => (
   <Flex justify='center' align='center' height='list.placeholder'>
     <InlineLoader color='fg.muted' />
