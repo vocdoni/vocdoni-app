@@ -266,6 +266,100 @@ describe('useFormDraftSaver', () => {
     }
   })
 
+  it('writes a clean draft on a manual save only', async () => {
+    const saveCooldown = vi.fn()
+    const { result } = renderHook(() => useFormDraftSaver(false, () => form, 'draft-1', vi.fn(), saveCooldown), {
+      wrapper: ({ children }) => <QueryClientProvider client={createTestQueryClient()}>{children}</QueryClientProvider>,
+    })
+
+    await expect(result.current.saveDraft(true)).resolves.toBe('skipped')
+    expect(update).not.toHaveBeenCalled()
+
+    await act(async () => {
+      await expect(result.current.saveDraft(false)).resolves.toBe('saved')
+    })
+    expect(update).toHaveBeenCalledTimes(1)
+    // Nothing was dirty, so there is no leave prompt to snooze
+    expect(saveCooldown).not.toHaveBeenCalled()
+  })
+
+  it('does not write a clean form without a draft, even on a manual save', async () => {
+    const { result } = renderHook(() => useFormDraftSaver(false, () => form, null, vi.fn()), {
+      wrapper: ({ children }) => <QueryClientProvider client={createTestQueryClient()}>{children}</QueryClientProvider>,
+    })
+
+    await expect(result.current.saveDraft(false)).resolves.toBe('skipped')
+    expect(create).not.toHaveBeenCalled()
+  })
+
+  it('writes a requested re-save once, and only for the draft it was requested for', async () => {
+    const { result } = renderHook(() => useFormDraftSaver(false, () => form, 'draft-1', vi.fn()), {
+      wrapper: ({ children }) => <QueryClientProvider client={createTestQueryClient()}>{children}</QueryClientProvider>,
+    })
+
+    act(() => result.current.requestResave('other'))
+    await expect(result.current.saveDraft(true)).resolves.toBe('skipped')
+    expect(update).not.toHaveBeenCalled()
+
+    act(() => result.current.requestResave('draft-1'))
+    await act(async () => {
+      await expect(result.current.saveDraft(true)).resolves.toBe('saved')
+    })
+    expect(update).toHaveBeenCalledTimes(1)
+
+    await expect(result.current.saveDraft(true)).resolves.toBe('skipped')
+    expect(update).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not rebaseline the form on a save that finished after the form left its draft', async () => {
+    const values = { ...form }
+    const inFlight = deferred()
+    update.mockReturnValueOnce(inFlight.promise)
+    const onSaved = vi.fn()
+    const { result, rerender } = renderHook(
+      ({ draftId }: { draftId: string | null }) => useFormDraftSaver(true, () => values, draftId, vi.fn()),
+      {
+        initialProps: { draftId: 'draft-1' as string | null },
+        wrapper: ({ children }) => (
+          <QueryClientProvider client={createTestQueryClient()}>{children}</QueryClientProvider>
+        ),
+      }
+    )
+
+    const saving = result.current.saveDraft(false, onSaved)
+    await waitFor(() => expect(update).toHaveBeenCalledTimes(1))
+    // The form was reset meanwhile: it no longer holds this draft
+    rerender({ draftId: null })
+
+    inFlight.resolve()
+    await act(async () => {
+      await expect(saving).resolves.toBe('saved')
+    })
+    expect(onSaved).not.toHaveBeenCalled()
+  })
+
+  it('hands a manual save the values it sent, not the ones typed while it ran', async () => {
+    const values = { ...form }
+    const inFlight = deferred()
+    update.mockReturnValueOnce(inFlight.promise)
+    const onSaved = vi.fn()
+    const { result } = renderHook(() => useFormDraftSaver(true, () => values, 'draft-1', vi.fn()), {
+      wrapper: ({ children }) => <QueryClientProvider client={createTestQueryClient()}>{children}</QueryClientProvider>,
+    })
+
+    const saving = result.current.saveDraft(false, onSaved)
+    await waitFor(() => expect(update).toHaveBeenCalledTimes(1))
+    values.title = 'Typed meanwhile'
+
+    inFlight.resolve()
+    await act(async () => {
+      await saving
+    })
+
+    expect(onSaved).toHaveBeenCalledTimes(1)
+    expect(onSaved.mock.calls[0][0]).toEqual(expect.objectContaining({ title: 'Draft' }))
+  })
+
   describe('clearPublishedDraftId', () => {
     it('drops the stored id when it points at the published draft', () => {
       persistDraftId(orgAddress, 'draft-1')

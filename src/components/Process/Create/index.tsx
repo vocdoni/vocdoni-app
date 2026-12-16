@@ -291,6 +291,12 @@ export const useFormDraftSaver = (
   // queued before a re-render still updates the draft its predecessor created
   // instead of creating a second one.
   const draftIdRef = useRef(draftId)
+  // A draft opened here is written once more by the next auto-save, without being dirty: the backend
+  // rebuilds its census and price only on a save. Keyed by id, so it never writes onto another draft.
+  const resaveDraftIdRef = useRef<string | null>(null)
+  const requestResave = useCallback((id: string) => {
+    resaveDraftIdRef.current = id
+  }, [])
 
   useEffect(() => {
     draftIdRef.current = draftId
@@ -370,9 +376,10 @@ export const useFormDraftSaver = (
     (getBody: () => CreateVotingProcessRequest) =>
       enqueueWrite(async () => {
         const body = getBody()
-        if (draftIdRef.current) {
-          await updateDraft({ processId: draftIdRef.current, body })
-          return draftIdRef.current
+        const landedId = draftIdRef.current
+        if (landedId) {
+          await updateDraft({ processId: landedId, body })
+          return landedId
         }
         const draftProcessId = await createDraft(body)
         // Record the new id before returning: a publish that fails after this
@@ -389,8 +396,12 @@ export const useFormDraftSaver = (
   )
 
   const saveDraft = useCallback(
-    async (isAutoSave = true) => {
-      if (!isDirty || skipNextSaveRef.current) return 'skipped'
+    async (isAutoSave = true, onSaved?: (sent: Process) => void) => {
+      if (skipNextSaveRef.current) return 'skipped'
+      const openDraftId = draftIdRef.current
+      const resave = !!openDraftId && resaveDraftIdRef.current === openDraftId
+      // A clean form is still written when a draft exists and the user asked for it, or it was just opened
+      if (!isDirty && !(openDraftId && (!isAutoSave || resave))) return 'skipped'
       // A draft can't be created without its owner org: wait for the address to resolve
       // instead of firing a request the API would reject.
       if (!organization?.address) return 'skipped'
@@ -402,17 +413,25 @@ export const useFormDraftSaver = (
       if (isAutoSave && pendingWriteRef.current) return 'skipped'
 
       try {
+        // One attempt only: a draft that refuses the write (locked by its payment) is not retried on every blur
+        resaveDraftIdRef.current = null
         // A draft is an unpublished process, so it is saved through the same
         // structured create/update requests the publish step uses. The values
         // are read when the write runs, not when it is queued, so a save that
         // waited for its turn still sends the latest form.
-        await writeDraft(() => {
+        const sent: { form?: Process } = {}
+        const writtenId = await writeDraft(() => {
           const form = getValues()
+          // What this write really sends; a copy, as RHF mutates its values
+          sent.form = structuredClone(form)
           return formToVotingProcessRequest(form, buildCensusSpec(form, disableAnonymousVoting))
         })
-        saveCooldown?.(saveTimeoutMs)
+        // A clean form has no leave prompt to snooze
+        if (isDirty) saveCooldown?.(saveTimeoutMs)
         setDraftLimitReached(false)
         paymentLockNotifiedRef.current = false
+        // Not when the form has moved to another draft (or none) while the write ran: the rebaseline is for this one
+        if (sent.form && draftIdRef.current === writtenId) onSaved?.(sent.form)
         return 'saved'
       } catch (e) {
         // Check if it's a draft limit error
@@ -504,7 +523,15 @@ export const useFormDraftSaver = (
     [organization?.address, storeDraftId]
   )
 
-  return { saveDraft, skipSave, draftLimitReached, writeDraft, clearPublishedDraftId, createdDraftId }
+  return {
+    saveDraft,
+    skipSave,
+    draftLimitReached,
+    writeDraft,
+    clearPublishedDraftId,
+    createdDraftId,
+    requestResave,
+  }
 }
 
 // Its own component, so the saving state re-renders this button rather than the whole form
@@ -768,7 +795,7 @@ const ProcessCreateView = () => {
     onOpen: openConfirmationModal,
     onClose: () => setLeaveConfirmationOpen(false),
   })
-  const { saveDraft, skipSave, writeDraft, clearPublishedDraftId, createdDraftId } = useFormDraftSaver(
+  const { saveDraft, skipSave, writeDraft, clearPublishedDraftId, createdDraftId, requestResave } = useFormDraftSaver(
     isDirty,
     methods.getValues,
     effectiveDraftId,
@@ -823,10 +850,13 @@ const ProcessCreateView = () => {
     // buildCensusSpec), so a missing one means "not saved yet", not "none":
     // opening it must not clear a picked group.
     const nextGroupId = groupId || !formDraft.groupId ? methods.getValues('groupId') : formDraft.groupId
-    methods.reset({
-      ...formDraft,
-      groupId: nextGroupId,
-    })
+    // The baseline is the draft as stored: a group picked meanwhile (the URL's) is an unsaved change
+    methods.reset(formDraft)
+    if ((nextGroupId ?? '') !== (formDraft.groupId ?? '')) {
+      methods.setValue('groupId', nextGroupId, { shouldDirty: true })
+    }
+    // Not while its payment is open in the publish dialog (a return from checkout): that write would be refused
+    if (effectiveDraftId && !publishDialog) requestResave(effectiveDraftId)
   }, [formDraft, isOwnDraft, groupId, methods])
 
   const resetForm = () => {
@@ -871,11 +901,24 @@ const ProcessCreateView = () => {
     }
   }
 
+  // Rebaselines the form on what a manual save sent. Whatever was typed while it ran stays dirty.
+  const markSaved = (sent: Process) => {
+    // A reset also ends `isSubmitting`: a Publish queued behind this save writes the form itself
+    if (methods.formState.isSubmitting) return
+    methods.reset(sent, {
+      keepValues: true,
+      keepErrors: true,
+      keepIsSubmitted: true,
+      keepSubmitCount: true,
+      keepTouched: true,
+      keepIsSubmitSuccessful: true,
+    })
+  }
+
   const handleManualSave = async () => {
     try {
-      const result = await saveDraft(false)
+      const result = await saveDraft(false, markSaved)
       if (result === 'saved') {
-        methods.reset(methods.getValues(), { keepValues: true, keepErrors: true })
         toast({
           title: t('process.create.save_draft_success', { defaultValue: 'Draft saved' }),
           type: 'success',
