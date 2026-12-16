@@ -152,7 +152,6 @@ const getI18nOptions = ({
   resources: loadedResources(),
   // Keeps the backend for the languages missing from `resources`, when there is one.
   partialBundledLanguages: fetchLanguages,
-  showSupportNotice: false,
   interpolation: {
     escapeValue: false,
   },

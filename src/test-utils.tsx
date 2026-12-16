@@ -52,7 +52,6 @@ export async function createTestI18n({
     lng,
     fallbackLng,
     defaultNS: 'common',
-    showSupportNotice: false,
     interpolation: { escapeValue: false },
     resources,
   })
@@ -65,7 +64,6 @@ i18n.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
   defaultNS: 'common',
-  showSupportNotice: false,
   resources: {
     en: {
       common: {
