@@ -148,10 +148,9 @@ export const parseMemberSort = (searchParams: URLSearchParams): MemberSort | nul
   return isMemberSortField(sortBy) ? { sortBy, sortOrder } : null
 }
 
-// Only a query of the same organization may lend its rows as placeholder data. The check is
-// positional on the members key prefix: `search` is also part of the key, so looking for the
-// address anywhere in it would match another organization whose search term equals this address.
-// The census (or null for all members) sits right after the prefix, so a census never lends its rows to another.
+// Only a query of the same organization and census (null for all members) may lend its rows. The check
+// is positional on the members key prefix: `search` is also part of the key, so looking for the address
+// anywhere in it would match another organization whose search term equals this address.
 const isSameListQuery = (queryKey: readonly unknown[], address: string | undefined, groupKey: string | null) => {
   if (!address) return false
   const prefix = QueryKeys.organization.members(address)
@@ -188,7 +187,7 @@ export const usePaginatedMembers = ({
   const fetchUrl = `${ApiEndpoints.OrganizationMembers.replace('{address}', address)}?${query}`
 
   // Stable across renders, so TanStack Query doesn't treat it as a new option on every render.
-  const keepSameOrganizationRows = useCallback<PlaceholderDataFunction<MembersResponse, Error>>(
+  const keepSameListRows = useCallback<PlaceholderDataFunction<MembersResponse, Error>>(
     (previousData, previousQuery) =>
       previousQuery && isSameListQuery(previousQuery.queryKey, address, groupKey) ? previousData : undefined,
     [address, groupKey]
@@ -209,7 +208,7 @@ export const usePaginatedMembers = ({
     queryFn: () => bearedFetch<MembersResponse>(fetchUrl),
     // Keep showing the current rows while another page, sort or search loads, so the table doesn't
     // collapse and jump. Only within the same organization and census, never another org's or census's members.
-    placeholderData: keepSameOrganizationRows,
+    placeholderData: keepSameListRows,
   })
 }
 
