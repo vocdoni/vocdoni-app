@@ -2,8 +2,10 @@ import { BsGoogle } from 'react-icons/bs'
 import { FaDiscord, FaGithub } from 'react-icons/fa'
 import { FaXTwitter } from 'react-icons/fa6'
 import {
+  LuArrowDown,
   LuArrowLeft,
   LuArrowRight,
+  LuArrowUp,
   LuArrowUpRight,
   LuBold,
   LuBookOpen,
@@ -68,6 +70,7 @@ import {
   LuSmartphone,
   LuSparkles,
   LuStrikethrough,
+  LuTag,
   LuTerminal,
   LuText,
   LuTrash2,
@@ -123,6 +126,8 @@ export const ChevronLeftIcon = LuChevronLeft
 export const ChevronRightIcon = LuChevronRight
 export const ChevronUpIcon = LuChevronUp
 export const ChevronsUpDownIcon = LuChevronsUpDown
+export const SortAscIcon = LuArrowUp
+export const SortDescIcon = LuArrowDown
 export const DragHandleIcon = LuGripVertical
 export const MenuIcon = LuMenu
 export const SidebarIcon = LuPanelLeft
@@ -165,6 +170,7 @@ export const SparklesIcon = LuSparkles
 export const SpreadsheetIcon = LuFileSpreadsheet
 export const SupportIcon = LuHeadset
 export const TerminalIcon = LuTerminal
+export const LabelIcon = LuTag
 export const UnlinkIcon = LuUnlink
 export const UserCheckIcon = LuUserCheck
 export const UserCogIcon = LuUserCog

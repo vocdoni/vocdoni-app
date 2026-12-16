@@ -183,6 +183,18 @@ const textAction = defineStyle({
   _hover: { color: 'accent.fg.hover' },
 })
 
+// A column header that sorts its table: the header's own small text, a hover fill and one icon. The active one carries
+// `data-selected` (its `th` carries `aria-sort`) and is in ink.
+const sort = defineStyle({
+  bg: 'transparent',
+  color: 'fg.subtle',
+  fontWeight: 'medium',
+  borderRadius: 'sm',
+  _hover: { bg: 'state.hover.bg' },
+  _icon: { color: 'fg.faint' },
+  _selected: { color: 'fg', fontWeight: 'semibold', _icon: { color: 'fg' } },
+})
+
 // Dashboard sidebar entry, 32px tall whatever the size (see the compound variants).
 const navItem = defineStyle({
   display: 'flex',
@@ -471,6 +483,7 @@ export const Button = defineRecipe({
       'menu-trigger': menuTrigger,
       segment,
       chip,
+      sort,
       disclosure,
       quiet,
       danger,
@@ -532,6 +545,19 @@ export const Button = defineRecipe({
     },
     // The chip is a smaller control than a button at every width: 36px on a phone, 32px on a tablet, 28px from `lg`.
     { variant: 'chip', css: { h: chipHeight, minW: '0', gap: 'chip', textStyle: 'control-chip' } },
+    // 24px with 6px sides, pulled back by them so its text starts where the header's would.
+    {
+      variant: 'sort',
+      css: {
+        h: '6',
+        minW: '0',
+        px: '1.5',
+        mx: '-1.5',
+        gap: '0.5',
+        textStyle: 'xs',
+        _icon: { width: '3', height: '3' },
+      },
+    },
     // The text action takes no size's sides or text at any width: the size's responsive values come in media queries
     // and would beat the variant's own from `md` and `lg`.
     {

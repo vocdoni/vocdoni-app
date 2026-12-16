@@ -26,6 +26,46 @@ export const checkbox = defineSlotRecipe({
         label: { textStyle: 'ballot-hint' },
       },
     },
+    // Two looks of a checkbox that is not a bare box: a row of a list or panel, and a pill among others that wrap.
+    layout: {
+      // A checkbox that is a row of a list or panel: full width, a menu row's height and hover. Its label grows, so
+      // what follows it (a note) sits at the end.
+      row: {
+        root: {
+          display: 'flex',
+          w: 'full',
+          minH: { base: 'control.row', md: 'control.tablet', lg: '8' },
+          px: '2.5',
+          py: '1',
+          borderRadius: 'sm',
+          cursor: 'button',
+          _hover: { bg: 'state.hover.bg' },
+          _disabled: { cursor: 'unavailable', _hover: { bg: 'transparent' } },
+        },
+        label: { flex: '1', minW: '0', fontWeight: 'medium' },
+      },
+      // A checkbox drawn as a pill among others that wrap (the labels of a member): ringed as a control, tinted with
+      // an accent ring while checked. The box stays inside, so its state never rests on colour alone.
+      pill: {
+        root: {
+          h: { base: 'control.touch', md: 'control.tablet', lg: '7' },
+          ps: '2',
+          pe: '2.5',
+          gap: '2',
+          borderRadius: 'l2',
+          bg: 'surface.control',
+          boxShadow: 'shadow.control',
+          color: 'fg.muted',
+          cursor: 'button',
+          _checked: {
+            bg: 'accent.subtle',
+            boxShadow: '[0 0 0 {borderWidths.hairline} {colors.accent.line}]',
+            color: 'fg',
+          },
+        },
+        label: { fontWeight: 'medium' },
+      },
+    },
     variant: {
       solid: {
         // Chakra's checkmark base paints the control white in every state, so the tick's colour is set for all of them.

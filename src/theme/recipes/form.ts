@@ -47,7 +47,16 @@ export const mobileSafeFontSize = defineStyle({
   },
 })
 
-// One field height, the shared control size: 44px on a phone, 40px on a tablet, 34px from `lg`.
+// The compact field, beside a compact button (`size='sm'`) in a dense row (a rail's or a popover's inline create):
+// 28px from `lg`, the touch heights below it, as the compact button.
+const compact = defineStyle({
+  borderRadius: 'l2',
+  px: '2.5',
+  '--input-height': { base: 'sizes.control.touch', md: 'sizes.control.tablet', lg: 'sizes.7' },
+  ...mobileSafeFontSize,
+})
+
+// The default field height, the shared control size: 44px on a phone, 40px on a tablet, 34px from `lg`.
 const sm = defineStyle({
   borderRadius: 'l2',
   px: '3',
@@ -71,6 +80,7 @@ export const input = defineRecipe({
   base: baseStyle,
   variants: {
     size: {
+      compact,
       sm,
       md,
       '2xl': xxl,
