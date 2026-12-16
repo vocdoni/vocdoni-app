@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { ModalForm, useModalForm } from '~components/Form/ModalForm'
 import { useToast } from '~components/Toast'
 import { useAllGroups, useCreateGroup, useDuplicateGroup } from '~src/queries/groups'
+import { useLabels } from '~src/queries/labels'
 import { useMembersCount } from '~src/queries/members'
 import { useCensusParam } from './membersNavigation'
 import { useTable } from '../TableProvider'
@@ -15,6 +16,8 @@ import { useCensusWriteErrorToast } from '../useCensusWriteErrorToast'
 const FROM_SELECTION = 'selection'
 const FROM_ALL_MEMBERS = 'all'
 const FROM_CENSUS_PREFIX = 'census:'
+const FROM_LABEL_PREFIX = 'label:'
+const FROM_NONE = 'none'
 
 type NewCensusFormData = { name: string; source: string }
 
@@ -28,6 +31,8 @@ const NewCensusForm = () => {
   const { total } = useMembersCount()
   const { data } = useAllGroups()
   const censuses = data?.censuses ?? []
+  const { data: labelsData } = useLabels()
+  const labels = labelsData?.labels ?? []
   const createGroup = useCreateGroup(total)
   const duplicateGroup = useDuplicateGroup()
   // A ref, not the mutation state: a second Enter can arrive before React re-renders.
@@ -52,6 +57,15 @@ const NewCensusForm = () => {
       const groupId = source.slice(FROM_CENSUS_PREFIX.length)
       const id = await duplicateGroup.mutateAsync({ groupId, title })
       return { id, count: censuses.find((census) => census.id === groupId)?.membersCount ?? 0 }
+    }
+    if (source === FROM_NONE) {
+      const id = await createGroup.mutateAsync({ title, memberIDs: [] })
+      return { id, count: 0 }
+    }
+    if (source.startsWith(FROM_LABEL_PREFIX)) {
+      const labelId = source.slice(FROM_LABEL_PREFIX.length)
+      const id = await createGroup.mutateAsync({ title, filter: { labels: [labelId] } })
+      return { id, count: labels.find((label) => label.id === labelId)?.membersCount ?? 0 }
     }
     const memberIDs = selectedRows.map((row) => row.id)
     const id = await createGroup.mutateAsync({ title, memberIDs })
@@ -115,6 +129,7 @@ const NewCensusForm = () => {
                   count: selectedRows.length,
                 })}
               </option>
+              <option value={FROM_NONE}>{t('members.censuses.new.from_none', { defaultValue: 'No members' })}</option>
               <option value={FROM_ALL_MEMBERS}>
                 {t('members.censuses.new.from_all', { defaultValue: 'All members' })}
               </option>
@@ -123,6 +138,14 @@ const NewCensusForm = () => {
                   {t('members.censuses.new.from_census', {
                     defaultValue: 'The members of "{{name}}"',
                     name: census.title,
+                  })}
+                </option>
+              ))}
+              {labels.map((label) => (
+                <option key={label.id} value={`${FROM_LABEL_PREFIX}${label.id}`} disabled={label.membersCount === 0}>
+                  {t('members.censuses.new.from_label', {
+                    defaultValue: 'Label "{{name}}"',
+                    name: label.name,
                   })}
                 </option>
               ))}

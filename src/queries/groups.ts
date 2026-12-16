@@ -4,7 +4,7 @@ import { PaginationResponse } from '~src/queries/pagination'
 import { ApiEndpoints } from '~components/Auth/api'
 import { useAuth } from '~components/Auth/useAuth'
 import { QueryKeys } from '~src/queries/keys'
-import { Member, MEMBERS_PAGE_SIZE } from '~src/queries/members'
+import { Member, MEMBERS_PAGE_SIZE, MemberFilter } from '~src/queries/members'
 import { AnalyticsEvents, trackAnalyticsEvent } from '~utils/analytics'
 import { requireOrganizationAddress } from '~utils/organization'
 
@@ -40,6 +40,8 @@ export type GroupData = {
   description?: string
   memberIDs?: string[]
   includeAllMembers?: boolean
+  // Resolved to members once, at creation: the census does not follow the filter afterwards.
+  filter?: MemberFilter
 }
 
 export type UpdateGroupData = {
