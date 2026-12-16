@@ -26,8 +26,9 @@ export const ViewHeader = ({ children }: ViewHeaderProps) => {
     <Flex
       direction={{ base: 'column', md: 'row' }}
       justify='space-between'
-      align={{ base: 'flex-start', md: 'flex-end' }}
+      align='flex-start'
       gap='4'
+      mb={{ base: '5', md: '6', lg: '8' }}
     >
       <Flex direction='column' gap='1'>
         <Heading as='h2' textStyle='view-title'>

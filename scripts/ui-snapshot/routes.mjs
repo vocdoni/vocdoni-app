@@ -233,11 +233,8 @@ export const ROUTES = [
         slug: 'new-census',
         open: [
           [['css', 'tbody [data-part="control"]']],
-          [['button', /^Add to a census$/]],
-          [
-            ['menuitem', /^New census…$/],
-            ['button', /^New census…$/],
-          ],
+          [named('button', 'Add to a census', 'Afegeix a un cens')],
+          [named('menuitem', 'New census…', 'Cens nou…'), named('button', 'New census…', 'Cens nou…')],
         ],
         viewports: DESKTOP,
       },
@@ -248,9 +245,15 @@ export const ROUTES = [
     slug: 'memberbase-census',
     path: '/admin/memberbase/members/1?census=g00000000000000000000002',
     states: [
-      { slug: 'add-members', open: [[['button', /^Add members$/]]] },
-      { slug: 'edit', open: [[['button', /^Edit censuses$/]]] },
-      { slug: 'delete-confirm', open: [[['button', /^Edit censuses$/]], [['button', /^Delete "Board"$/]]] },
+      { slug: 'add-members', open: [[named('button', 'Add members', 'Afegeix membres')]] },
+      { slug: 'edit', open: [[named('button', 'Edit censuses', 'Edita els censos')]] },
+      {
+        slug: 'delete-confirm',
+        open: [
+          [named('button', 'Edit censuses', 'Edita els censos')],
+          [named('button', 'Delete "Board"', 'Elimina «Board»')],
+        ],
+      },
     ],
   },
   { slug: 'settings-organization', path: '/admin/settings/organization' },
