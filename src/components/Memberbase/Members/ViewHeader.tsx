@@ -11,12 +11,14 @@ import { useCensusParam, useMemberFilters } from './membersNavigation'
 import { useNavigateToVote } from './useNavigateToVote'
 
 type ViewHeaderProps = {
-  // The count and, in all members, the sort line
+  // The count, shown in one row with the votes chip beside it
+  count?: ReactNode
+  // In all members, the sort line
   children: ReactNode
 }
 
 // The title of the list on screen (the census, else all members) with its count and the vote it leads to.
-export const ViewHeader = ({ children }: ViewHeaderProps) => {
+export const ViewHeader = ({ count, children }: ViewHeaderProps) => {
   const { t, i18n } = useTranslation()
   const { censusId } = useCensusParam()
   const { data: groups } = useAllGroups()
@@ -38,6 +40,7 @@ export const ViewHeader = ({ children }: ViewHeaderProps) => {
   // A census with no members cannot be voted on yet: the button stays, disabled, with the reason beside it.
   const isEmptyCensus = !!census && census.membersCount === 0
   const emptyHintId = useId()
+  const votesChip = voteGroupId && !hideVote ? <CensusVotesPopover groupId={voteGroupId} /> : null
 
   return (
     <Flex
@@ -54,8 +57,13 @@ export const ViewHeader = ({ children }: ViewHeaderProps) => {
               ? new Intl.ListFormat(i18n.language, { type: 'conjunction' }).format(filterNames)
               : t('memberbase.members.title', { defaultValue: 'All members' }))}
         </Heading>
+        {(count || votesChip) && (
+          <Flex align='center' gap='3' flexWrap='wrap'>
+            {count}
+            {votesChip}
+          </Flex>
+        )}
         {children}
-        {voteGroupId && !hideVote && <CensusVotesPopover groupId={voteGroupId} />}
       </Flex>
       {voteGroupId && !hideVote && (
         <Flex align='center' gap='3' flexWrap='wrap'>

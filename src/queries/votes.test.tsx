@@ -85,6 +85,23 @@ describe('useOrganizationVotes', () => {
   })
 })
 
+describe('useOrganizationVotes refresh', () => {
+  const observerOptions = (queryClient: QueryClient) =>
+    queryClient.getQueryCache().find({ queryKey: QueryKeys.organization.votes('0xorg') })?.observers[0]?.options
+
+  it('keeps the votes page fresh on every visit and refreshes it each minute', () => {
+    const { queryClient } = setup(() => useOrganizationVotes())
+
+    expect(observerOptions(queryClient)).toMatchObject({ staleTime: 0, refetchInterval: 60_000 })
+  })
+
+  it('lets a census read the list without refreshing it itself', () => {
+    const { queryClient } = setup(() => useCensusVotes('g1'))
+
+    expect(observerOptions(queryClient)).toMatchObject({ staleTime: 30_000, refetchInterval: false })
+  })
+})
+
 describe('useCensusVotes', () => {
   it('lists the votes of one census, drafts included, once the whole list is read', async () => {
     client.elections.list.mockResolvedValueOnce({

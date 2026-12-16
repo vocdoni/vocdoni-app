@@ -150,12 +150,15 @@ const MembersTable = () => {
   return (
     <>
       <ImportProgress jobId={importJobId} onDismiss={dismissImport} />
-      <ViewHeader>
-        {isCountKnown && (
-          <Text textStyle='body-sm' color='fg.subtle'>
-            {countText}
-          </Text>
-        )}
+      <ViewHeader
+        count={
+          isCountKnown && (
+            <Text textStyle='body-sm' color='fg.subtle'>
+              {countText}
+            </Text>
+          )
+        }
+      >
         <Flex align='center' gap='2' flexWrap='wrap'>
           <Text textStyle='body-sm' color='fg.subtle'>
             {sortText}
