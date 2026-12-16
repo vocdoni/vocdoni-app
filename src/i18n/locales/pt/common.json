@@ -692,7 +692,7 @@
       "added": "Os membros selecionados já estão em «{{name}}».",
       "create_error": "Não foi possível criar a lista de participantes",
       "create_name": "Nome da nova lista de participantes",
-      "create_placeholder": "Nova lista de participantes",
+      "create_placeholder": "Nova lista",
       "create_submit": "Criar",
       "create_vote": "Criar uma votação com esta lista de participantes",
       "create_vote_all": "Criar uma votação com todos os membros",
@@ -962,7 +962,7 @@
       "delete_named": "Eliminar «{{name}}»",
       "deleted": "Eliminaste a etiqueta «{{name}}».",
       "edit": "Editar etiquetas",
-      "edit_done": "Feito, voltar à lista",
+      "edit_done": "Concluído, voltar à lista",
       "empty": "Ainda não tens etiquetas. Cria a primeira abaixo.",
       "error": {
         "limit": "Atingiste o limite de etiquetas. Elimina uma para criar outra."

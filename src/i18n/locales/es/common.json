@@ -751,7 +751,7 @@
       "removed_other": "{{count}} miembros quitados de «{{name}}».",
       "rename_error": "No se pudo cambiar el nombre del censo",
       "rename_named": "Cambiar el nombre de «{{name}}»",
-      "renamed": "«{{old}}» se llama ahora «{{name}}».",
+      "renamed": "«{{old}}» ahora se llama «{{name}}».",
       "save_name": "Guardar nombre",
       "title": "Censos"
     },
@@ -763,7 +763,7 @@
       "discard_title": "¿Descartar los cambios?"
     },
     "empty": {
-      "clear_filters": "Quitar filtros y búsqueda",
+      "clear_filters": "Borrar los filtros y la búsqueda",
       "clear_search": "Borrar la búsqueda",
       "no_match_filters": "Ningún miembro cumple todos los filtros que has puesto.",
       "no_match_search": "Ningún miembro tiene «{{search}}» en su nombre, apellidos, correo o número.",
@@ -946,7 +946,7 @@
       }
     },
     "labels": {
-      "create_error": "No se ha podido crear la etiqueta",
+      "create_error": "No se pudo crear la etiqueta",
       "create_name": "Nombre de la nueva etiqueta",
       "create_placeholder": "Nueva etiqueta",
       "create_submit": "Crear",
@@ -958,19 +958,19 @@
         "description_none": "Ningún miembro tiene esta etiqueta. Los miembros no se eliminan y los censos no cambian.",
         "title": "¿Eliminar «{{name}}»?"
       },
-      "delete_error": "No se ha podido eliminar la etiqueta",
+      "delete_error": "No se pudo eliminar la etiqueta",
       "delete_named": "Eliminar «{{name}}»",
       "deleted": "Has eliminado la etiqueta «{{name}}».",
       "edit": "Editar etiquetas",
-      "edit_done": "Listo, volver a la lista",
+      "edit_done": "Hecho, volver a la lista",
       "empty": "Todavía no tienes etiquetas. Crea la primera abajo.",
       "error": {
         "limit": "Has alcanzado el límite de etiquetas. Elimina una para crear otra."
       },
       "limit_hint_one": "Ya tienes {{count}} etiqueta, el máximo. Para crear otra, elimínala antes.",
-      "limit_hint_many": "Ya tienes {{count}} etiquetas, el máximo. Para crear una, elimina antes una.",
-      "limit_hint_other": "Ya tienes {{count}} etiquetas, el máximo. Para crear una, elimina antes una.",
-      "load_error": "No se han podido cargar las etiquetas",
+      "limit_hint_many": "Ya tienes {{count}} etiquetas, el máximo. Para crear otra, elimina una primero.",
+      "limit_hint_other": "Ya tienes {{count}} etiquetas, el máximo. Para crear otra, elimina una primero.",
+      "load_error": "No se pudieron cargar las etiquetas",
       "more_one": "+{{count}}",
       "more_many": "+{{count}}",
       "more_other": "+{{count}}",
@@ -979,10 +979,10 @@
         "duplicate": "Ya tienes una etiqueta con este nombre.",
         "invalid": "El nombre tiene caracteres no permitidos, como un tabulador o un salto de línea.",
         "required": "La etiqueta necesita un nombre.",
-        "too_long": "El nombre es demasiado largo. Déjalo en 28 caracteres o menos."
+        "too_long": "El nombre es demasiado largo. Usa 28 caracteres como máximo."
       },
       "name_label": "Nombre de la etiqueta",
-      "rename_error": "No se ha podido cambiar el nombre de la etiqueta",
+      "rename_error": "No se pudo cambiar el nombre de la etiqueta",
       "rename_named": "Cambiar el nombre de «{{name}}»",
       "renamed": "«{{old}}» ahora se llama «{{name}}».",
       "save_name": "Guardar nombre",

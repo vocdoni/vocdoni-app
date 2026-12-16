@@ -97,7 +97,8 @@ export const LabelsSection = () => {
           <FacetHint>
             {t('members.labels.limit_hint', {
               count: data.max,
-              defaultValue: 'You already have {{count}} labels, the maximum. To create one, delete one first.',
+              defaultValue_one: 'You already have {{count}} label, the maximum. To create another, delete it first.',
+              defaultValue_other: 'You already have {{count}} labels, the maximum. To create one, delete one first.',
             })}
           </FacetHint>
         ) : (

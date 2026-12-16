@@ -943,7 +943,7 @@
       "more_other": "+{{count}}",
       "more_names": "Gainera, {{names}}",
       "name_error": {
-        "duplicate": "Dagoeneko badaukazu izen hau duen etiketa.",
+        "duplicate": "Badaukazu etiketa bat izen horrekin.",
         "invalid": "Izenak debekatutako karaktereak ditu, esaterako tabulazioa edo lerro-jauzia.",
         "required": "Etiketak izen bat behar du.",
         "too_long": "Izena luzeegia da. Mantendu 28 karaktere edo gutxiago."

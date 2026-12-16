@@ -692,7 +692,7 @@
       "added": "Les membres sélectionnés figurent désormais dans « {{name}} ».",
       "create_error": "Impossible de créer la liste électorale",
       "create_name": "Nom de la nouvelle liste électorale",
-      "create_placeholder": "Nouvelle liste électorale",
+      "create_placeholder": "Nouvelle liste",
       "create_submit": "Créer",
       "create_vote": "Créer un vote avec cette liste électorale",
       "create_vote_all": "Créer un vote avec tous les membres",
@@ -700,7 +700,7 @@
       "created_one": "Vous avez créé la liste électorale « {{name}} ». Elle compte {{count}} membre.",
       "created_many": "Vous avez créé la liste électorale « {{name}} ». Elle compte {{count}} membres.",
       "created_other": "Vous avez créé la liste électorale « {{name}} ». Elle compte {{count}} membres.",
-      "created_empty": "Vous avez créé la liste électorale « {{name}} ». Elle ne compte encore aucun membre.",
+      "created_empty": "Vous avez créé la liste électorale « {{name}} ». Elle ne compte encore aucun membre.",
       "delete": {
         "confirm": "Supprimer la liste électorale",
         "description": "Les membres ne sont pas supprimés.",
@@ -733,7 +733,7 @@
       "new": {
         "from_all": "Tous les membres",
         "from_census": "Les membres de « {{name}} »",
-        "from_label": "Étiquette « {{name}} »",
+        "from_label": "Étiquette « {{name}} »",
         "from_none": "Aucun membre",
         "from_selection_one": "Le membre sélectionné",
         "from_selection_many": "Les {{count}} membres sélectionnés",
@@ -751,7 +751,7 @@
       "removed_other": "{{count}} membres retirés de « {{name}} ».",
       "rename_error": "Impossible de renommer la liste électorale",
       "rename_named": "Renommer « {{name}} »",
-      "renamed": "« {{old}} » s'appelle maintenant « {{name}} ».",
+      "renamed": "« {{old}} » s'appelle maintenant « {{name}} ».",
       "save_name": "Enregistrer le nom",
       "title": "Listes électorales"
     },
@@ -956,11 +956,11 @@
         "description_many": "{{count}} membres perdront cette étiquette. Les membres ne sont pas supprimés et les listes électorales ne changent pas.",
         "description_other": "{{count}} membres perdront cette étiquette. Les membres ne sont pas supprimés et les listes électorales ne changent pas.",
         "description_none": "Aucun membre n'a cette étiquette. Les membres ne sont pas supprimés et les listes électorales ne changent pas.",
-        "title": "Supprimer « {{name}} » ?"
+        "title": "Supprimer « {{name}} » ?"
       },
       "delete_error": "Impossible de supprimer l'étiquette",
-      "delete_named": "Supprimer « {{name}} »",
-      "deleted": "Vous avez supprimé l'étiquette « {{name}} ».",
+      "delete_named": "Supprimer « {{name}} »",
+      "deleted": "Vous avez supprimé l'étiquette « {{name}} ».",
       "edit": "Modifier les étiquettes",
       "edit_done": "Terminé, retour à la liste",
       "empty": "Vous n'avez pas encore d'étiquette. Créez la première ci-dessous.",
@@ -983,8 +983,8 @@
       },
       "name_label": "Nom de l'étiquette",
       "rename_error": "Impossible de renommer l'étiquette",
-      "rename_named": "Renommer « {{name}} »",
-      "renamed": "« {{old}} » s'appelle maintenant « {{name}} ».",
+      "rename_named": "Renommer « {{name}} »",
+      "renamed": "« {{old}} » s'appelle maintenant « {{name}} ».",
       "save_name": "Enregistrer le nom",
       "title": "Étiquettes"
     },
