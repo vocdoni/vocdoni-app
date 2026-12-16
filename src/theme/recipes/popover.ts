@@ -9,8 +9,7 @@ const baseStyle = {
     padding: '1',
     borderColor: 'border',
   },
-  // Chakra's own keys, not `p`: its padding of the side and the edge a variant sets is emitted after a shorthand and
-  // would win, so the variant's values override these in place.
+  // Chakra's own padding keys, not `p`: a shorthand would be emitted after the variant's px/pt/pb and zero them.
   header: {
     px: '0',
     pt: '0',
