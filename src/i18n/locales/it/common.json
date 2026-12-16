@@ -996,7 +996,7 @@
       "error": {
         "limit": "Hai raggiunto il limite di etichette. Eliminane una per crearne un'altra."
       },
-      "limit_hint_one": "Hai già {{count}} etichette, il massimo. Per crearne una, elimina prima un'etichetta.",
+      "limit_hint_one": "Hai già {{count}} etichetta, il massimo. Per crearne un'altra, elimina prima quella.",
       "limit_hint_many": "Hai già {{count}} etichette, il massimo. Per crearne una, elimina prima un'etichetta.",
       "limit_hint_other": "Hai già {{count}} etichette, il massimo. Per crearne una, elimina prima un'etichetta.",
       "load_error": "Impossibile caricare le etichette",

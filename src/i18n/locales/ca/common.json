@@ -980,25 +980,25 @@
       "create_placeholder": "Nova etiqueta",
       "create_submit": "Crea",
       "delete": {
-        "confirm": "Esborra l'etiqueta",
-        "description_one": "1 membre perdrà aquesta etiqueta. Els membres no s'esborren i els censos no canvien.",
-        "description_many": "{{count}} membres perdran aquesta etiqueta. Els membres no s'esborren i els censos no canvien.",
-        "description_other": "{{count}} membres perdran aquesta etiqueta. Els membres no s'esborren i els censos no canvien.",
-        "description_none": "Cap membre té aquesta etiqueta. Els membres no s'esborren i els censos no canvien.",
-        "title": "Esborrar «{{name}}»?"
+        "confirm": "Elimina l'etiqueta",
+        "description_one": "1 membre perdrà aquesta etiqueta. Els membres no s'eliminen i els censos no canvien.",
+        "description_many": "{{count}} membres perdran aquesta etiqueta. Els membres no s'eliminen i els censos no canvien.",
+        "description_other": "{{count}} membres perdran aquesta etiqueta. Els membres no s'eliminen i els censos no canvien.",
+        "description_none": "Cap membre té aquesta etiqueta. Els membres no s'eliminen i els censos no canvien.",
+        "title": "Vols eliminar «{{name}}»?"
       },
-      "delete_error": "No s'ha pogut esborrar l'etiqueta",
-      "delete_named": "Esborra «{{name}}»",
-      "deleted": "Has esborrat l'etiqueta «{{name}}».",
+      "delete_error": "No s'ha pogut eliminar l'etiqueta",
+      "delete_named": "Elimina «{{name}}»",
+      "deleted": "Has eliminat l'etiqueta «{{name}}».",
       "edit": "Edita les etiquetes",
       "edit_done": "Fet, torna a la llista",
       "empty": "Encara no tens cap etiqueta. Crea'n la primera a sota.",
       "error": {
-        "limit": "Has arribat al límit d'etiquetes. Esborra'n una per crear-ne una altra."
+        "limit": "Has arribat al límit d'etiquetes. Elimina'n una per crear-ne una altra."
       },
-      "limit_hint_one": "Ja tens {{count}} etiquetes, el màxim. Per crear-ne una, esborra'n una primer.",
-      "limit_hint_many": "Ja tens {{count}} etiquetes, el màxim. Per crear-ne una, esborra'n una primer.",
-      "limit_hint_other": "Ja tens {{count}} etiquetes, el màxim. Per crear-ne una, esborra'n una primer.",
+      "limit_hint_one": "Ja tens {{count}} etiqueta, el màxim. Per crear-ne una altra, elimina-la primer.",
+      "limit_hint_many": "Ja tens {{count}} etiquetes, el màxim. Per crear-ne una, elimina'n una primer.",
+      "limit_hint_other": "Ja tens {{count}} etiquetes, el màxim. Per crear-ne una, elimina'n una primer.",
       "load_error": "No s'han pogut carregar les etiquetes",
       "more_one": "+{{count}}",
       "more_many": "+{{count}}",

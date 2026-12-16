@@ -996,7 +996,7 @@
       "error": {
         "limit": "Vous avez atteint la limite d'étiquettes. Supprimez-en une pour en créer une autre."
       },
-      "limit_hint_one": "Vous avez déjà {{count}} étiquettes, le maximum. Pour en créer une, supprimez-en d'abord une.",
+      "limit_hint_one": "Vous avez déjà {{count}} étiquette, le maximum. Pour en créer une autre, supprimez-la d'abord.",
       "limit_hint_many": "Vous avez déjà {{count}} étiquettes, le maximum. Pour en créer une, supprimez-en d'abord une.",
       "limit_hint_other": "Vous avez déjà {{count}} étiquettes, le maximum. Pour en créer une, supprimez-en d'abord une.",
       "load_error": "Impossible de charger les étiquettes",
