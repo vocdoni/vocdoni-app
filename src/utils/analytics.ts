@@ -10,12 +10,8 @@ type PlausibleConfig = {
   customProperties?: Record<string, string> | ((eventName: string) => Record<string, string>)
 }
 
-type TagManagerArgs = {
-  gtmId: string
-}
-
 export const AnalyticsEvents = {
-  // Legacy events keep their original names so Plausible/GTM history stays
+  // Legacy events keep their original names so Plausible history stays
   // continuous; PostHog receives them renamed via posthogEventNames below.
   AccountSignup: 'Signup',
   OrganizationCreated: 'OrganizationCreated',
@@ -48,20 +44,13 @@ export interface AnalyticsEvent {
 // Set when init starts and resolved once the sink is live (false if it failed), so events tracked
 // in between wait for it instead of being dropped.
 let plausibleReady: Promise<boolean> | null = null
-let gtmReady: Promise<boolean> | null = null
 let plausibleModulePromise: Promise<typeof import('@plausible-analytics/tracker')> | null = null
-let gtmModulePromise: Promise<typeof import('react-gtm-module')> | null = null
 
 const canUseBrowserAnalytics = () => typeof window !== 'undefined'
 
 const loadPlausibleModule = () => {
   plausibleModulePromise ??= import('@plausible-analytics/tracker')
   return plausibleModulePromise
-}
-
-const loadGtmModule = () => {
-  gtmModulePromise ??= import('react-gtm-module')
-  return gtmModulePromise
 }
 
 const addAnalyticsClientIdToPlausibleConfig = (
@@ -88,29 +77,6 @@ const addAnalyticsClientIdToPlausibleConfig = (
       client: analyticsClientId,
     },
   }
-}
-
-export const initializeGTM = (config: TagManagerArgs, analyticsClientId?: string): void => {
-  if (gtmReady) return
-  if (!canUseBrowserAnalytics()) return
-
-  gtmReady = loadGtmModule()
-    .then((TagManager) => {
-      TagManager.initialize(config)
-      if (analyticsClientId) {
-        TagManager.dataLayer({
-          dataLayer: {
-            client: analyticsClientId,
-          },
-        })
-      }
-      return true
-    })
-    .catch((error) => {
-      console.error('Failed to initialize GTM:', error)
-      gtmReady = null
-      return false
-    })
 }
 
 export const initializePlausible = (config: PlausibleConfig, analyticsClientId?: string): void => {
@@ -147,32 +113,11 @@ export const trackPlausibleEvent = (event: AnalyticsEvent): void => {
     })
 }
 
-export const trackGTMEvent = (event: AnalyticsEvent): void => {
-  if (!gtmReady) return
-  if (!canUseBrowserAnalytics()) return
-
-  void gtmReady
-    .then(async (ready) => {
-      if (!ready) return
-      const TagManager = await loadGtmModule()
-      TagManager.dataLayer({
-        dataLayer: {
-          event: event.name,
-          ...event.props,
-        },
-      })
-    })
-    .catch((error) => {
-      console.error('Failed to track GTM event:', error)
-    })
-}
-
 // Fans an event out to every configured sink. Safe to call from hooks or query
 // files without the AnalyticsProvider context: a sink drops events until its init
 // starts, and holds them while it loads.
 export const trackAnalyticsEvent = (event: AnalyticsEvent): void => {
   trackPlausibleEvent(event)
-  trackGTMEvent(event)
   trackPosthogEvent(event)
 }
 
@@ -416,7 +361,7 @@ export const initializePosthog = ({
     })
 }
 
-// Maps legacy event names (kept as-is for Plausible/GTM continuity) to the
+// Maps legacy event names (kept as-is for Plausible continuity) to the
 // snake_case taxonomy used in PostHog. Unmapped names pass through unchanged.
 const posthogEventNames: Record<string, string> = {
   Signup: 'account_signed_up',

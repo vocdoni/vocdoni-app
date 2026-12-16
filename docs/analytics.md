@@ -1,9 +1,9 @@
 # Analytics & PostHog
 
-The app fans analytics out to three sinks — Plausible, GTM, and **PostHog** (EU Cloud) — through a single
+The app fans analytics out to two sinks — Plausible and **PostHog** (EU Cloud) — through a single
 abstraction: `src/utils/analytics.ts` (vendor modules, lazy-loaded) and `src/components/AnalyticsProvider.tsx`
 (React wiring: consent, identity, organization group). PostHog is the primary product-analytics/BI tool;
-Plausible/GTM are kept for continuity.
+Plausible is kept for continuity.
 
 ## Configuration (runtime env)
 
@@ -30,11 +30,9 @@ Env is runtime-injected (see `src/app-env-build.ts`), so a single Docker image w
      path or the event URL is a voting path, including events carrying an older dashboard URL.
    - `AnalyticsProvider` also mounts on the public voting pages (`PublicProcessPage` renders
      `AppProviders`), so its init effect bails out on a voting path before *any* sink starts —
-     Plausible's `init` would otherwise auto-capture a ballot pageview, and the GTM branch (`/`) is
-     only ever reached on the `HOME_PROCESS_ID` voting homepage.
+     Plausible's `init` would otherwise auto-capture a ballot pageview.
    Consequently there are **no voter-side events** in the taxonomy; election participation BI
-   comes from admin-side events (`process_results_viewed`) and, later, the backend. These guards cover
-   the sinks this app owns, not third-party tags configured in an external GTM container.
+   comes from admin-side events (`process_results_viewed`) and, later, the backend.
 2. **Cookieless until consent.** Before the cookie banner is accepted, PostHog runs with
    `persistence: 'memory'` (no cookies/localStorage) and anonymous events only
    (`person_profiles: 'identified_only'`). On accept: persistence upgrades and dashboard users are
@@ -54,11 +52,10 @@ Env is runtime-injected (see `src/app-env-build.ts`), so a single Docker image w
 6. **OAuth callback is analytics-dark until it navigates away.** `/account/oauth/callback` (with or
    without a language prefix) carries a single-use authorization code in its URL fragment.
    `isOAuthCallbackPath` (`src/utils/analytics.ts`) identifies it; `AnalyticsProvider` (every sink, and
-   the PostHog locale, identify, recording and organization settings) and `CookieConsent` (its GTM
-   init) wait there until `OAuthCallback` dispatches `OAUTH_CALLBACK_DONE_EVENT`, once it has scrubbed
+   the PostHog locale, identify, recording and organization settings) waits there until `OAuthCallback` dispatches `OAUTH_CALLBACK_DONE_EVENT`, once it has scrubbed
    the URL, completed the exchange and its navigation away has committed. That event carries the queued
-   sign-in or sign-up events, which `AnalyticsProvider` replays right after init; Plausible and GTM hold
-   events tracked while they load. The client language redirect also skips this page, so a reload
+   sign-in or sign-up events, which `AnalyticsProvider` replays right after init; Plausible holds
+   events tracked while it loads. The client language redirect also skips this page, so a reload
    cannot race the single-use flow.
 7. **Opting a field back in.** `maskAllInputs` hides every input value, including ones that are not
    personal data. `posthogMaskInput` (wired as `maskInputFn`) restores the value for inputs inside a
@@ -96,7 +93,7 @@ marketing site), which is more durable than `$host` across preview hosts and cus
 
 Use `useAnalytics().trackEvent(...)` in components, or `trackAnalyticsEvent(...)` from
 `~utils/analytics` in hooks/query files. Event names live in `AnalyticsEvents`; the six legacy names
-keep their historical strings for Plausible/GTM and are renamed to snake_case for PostHog via
+keep their historical strings for Plausible and are renamed to snake_case for PostHog via
 `posthogEventNames`. New events are snake_case everywhere. Properties must be primitives and must never
 contain voter identifiers, ballot content, emails, or tokens.
 

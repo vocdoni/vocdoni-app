@@ -1,42 +1,51 @@
-import { act } from '@testing-library/react'
-import { render } from '~src/test-utils'
-import { OAUTH_CALLBACK_DONE_EVENT } from '~utils/analytics'
+import userEvent from '@testing-library/user-event'
+import { renderWithProviders, screen } from '~src/test-utils'
 import { CookieConsent } from './CookieConsent'
-
-const initializeGTM = vi.fn()
-
-vi.mock('./utils', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('./utils')>()),
-  initializeGTM: (...args: unknown[]) => initializeGTM(...args),
-}))
-
-beforeEach(() => {
-  initializeGTM.mockClear()
-  localStorage.clear()
-  localStorage.setItem('vocdoni-cookie-consent', 'accepted')
-})
-
-afterEach(() => window.history.pushState({}, '', '/'))
+import { COOKIE_CONSENT_CHANGE_EVENT, getCookieConsent, setCookieConsent } from './utils'
 
 describe('CookieConsent', () => {
-  it('starts GTM on mount for a visitor who already answered the banner', () => {
-    window.history.pushState({}, '', '/admin')
-    render(<CookieConsent />, { appEnv: { GTM_CONTAINER_ID: 'GTM-TEST' } })
+  const onConsentChange = vi.fn()
 
-    expect(initializeGTM).toHaveBeenCalledWith(true, 'GTM-TEST')
+  beforeEach(() => {
+    onConsentChange.mockReset()
+    window.addEventListener(COOKIE_CONSENT_CHANGE_EVENT, onConsentChange)
   })
 
-  // the callback URL carries a single-use code until the callback scrubs it and navigates away
-  it('waits for the OAuth callback to finish before starting GTM', () => {
-    window.history.pushState({}, '', '/en/account/oauth/callback#code=abc')
-    render(<CookieConsent />, { appEnv: { GTM_CONTAINER_ID: 'GTM-TEST' } })
-    expect(initializeGTM).not.toHaveBeenCalled()
+  afterEach(() => {})
 
-    window.history.pushState({}, '', '/en/admin')
-    act(() => {
-      window.dispatchEvent(new CustomEvent(OAUTH_CALLBACK_DONE_EVENT, { detail: [] }))
-    })
+  it('shows the banner when there is no stored choice', () => {
+    renderWithProviders(<CookieConsent />)
 
-    expect(initializeGTM).toHaveBeenCalledWith(true, 'GTM-TEST')
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+  })
+
+  it('stores the acceptance, notifies listeners and closes the banner', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<CookieConsent />)
+
+    await user.click(screen.getByRole('button', { name: 'Accept' }))
+
+    expect(getCookieConsent()).toBe('accepted')
+    expect(onConsentChange).toHaveBeenCalledTimes(1)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('stores the rejection, notifies listeners and closes the banner', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<CookieConsent />)
+
+    await user.click(screen.getByRole('button', { name: 'Reject' }))
+
+    expect(getCookieConsent()).toBe('rejected')
+    expect(onConsentChange).toHaveBeenCalledTimes(1)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('does not show the banner when a choice is already stored', () => {
+    setCookieConsent(true)
+
+    renderWithProviders(<CookieConsent />)
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 })
