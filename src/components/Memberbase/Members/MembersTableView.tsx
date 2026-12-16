@@ -19,7 +19,7 @@ type MemberTableItemProps = {
 }
 
 // The checkbox, number, first and last name, email, labels and the expand button.
-const COLUMN_COUNT = 7
+export const COLUMN_COUNT = 7
 
 export const MembersList = ({ openMember }: { openMember: OpenMember }) => {
   const { data = [], isFetching, isUpdatingRows, isPlaceholderData } = useTable()

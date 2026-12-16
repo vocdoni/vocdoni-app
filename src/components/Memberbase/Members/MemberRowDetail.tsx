@@ -5,6 +5,7 @@ import { type Member } from '~src/queries/members'
 import { DeleteMemberModal, DeleteModes } from './DeleteMembersDialog'
 import { MemberFields } from './MemberFields'
 import { type OpenEdits } from './MembersShared'
+import { COLUMN_COUNT } from './MembersTableView'
 import { useMemberForm } from './useMemberForm'
 
 type MemberDetailFormProps = {
@@ -90,7 +91,7 @@ type MemberRowDetailProps = MemberDetailFormProps
 // Sits right under the member's row, in normal flow so the rows around it stay in view.
 export const MemberRowDetail = ({ member, onClose, actionRef, onEditsChange }: MemberRowDetailProps) => (
   <Table.Row data-current>
-    <Table.Cell colSpan={7} className='ph-no-capture'>
+    <Table.Cell colSpan={COLUMN_COUNT} className='ph-no-capture'>
       <MemberDetailForm member={member} onClose={onClose} actionRef={actionRef} onEditsChange={onEditsChange} />
     </Table.Cell>
   </Table.Row>

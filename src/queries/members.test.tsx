@@ -217,6 +217,32 @@ describe('usePaginatedMembers placeholder data', () => {
     expect(result.current.query.data?.members).toEqual(firstPage.members)
   })
 
+  it('does not lend its rows to another census', async () => {
+    const boardRows = { members: [{ id: '1', name: 'Ada' }], pagination: {} }
+    const bearedFetch = vi
+      .fn()
+      .mockResolvedValueOnce(boardRows)
+      .mockReturnValue(new Promise(() => {}))
+    setAuthMock({ bearedFetch })
+    setReactProvidersMock({ useOrganization: () => ({ organization: { address: '0xorg' } }) })
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <AllProviders queryClient={createTestQueryClient()}>
+        <TestMemoryRouter initialEntries={['/']}>{children}</TestMemoryRouter>
+      </AllProviders>
+    )
+    // The census changes while the list is on screen, as when the rail switches to another census.
+    let groupId: string | undefined = 'board'
+    const { result, rerender } = renderHook(() => usePaginatedMembers({ filter: { groupId } }), { wrapper })
+    await waitFor(() => expect(result.current.data?.members).toEqual(boardRows.members))
+
+    groupId = 'volunteers'
+    rerender()
+
+    await waitFor(() => expect(bearedFetch).toHaveBeenCalledTimes(2))
+    expect(result.current.isPlaceholderData).toBe(false)
+    expect(result.current.data).toBeUndefined()
+  })
+
   it('never lends another organization its rows, even when its search equals the new address', async () => {
     const orgARows = { members: [{ id: '1', name: 'Ada' }], pagination: {} }
     const bearedFetch = vi
