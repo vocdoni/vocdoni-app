@@ -49,4 +49,8 @@ describe('nextDuplicateName', () => {
     expect(name.endsWith(' (2)')).toBe(true)
     expect(Array.from(name).length).toBe(CENSUS_NAME_MAX_LENGTH)
   })
+  it('never leaves a double space where the title is cut', () => {
+    const title = `${'x'.repeat(55)} ${'y'.repeat(4)}`
+    expect(nextDuplicateName(title, [census('a', title)])).toBe(`${'x'.repeat(55)} (2)`)
+  })
 })

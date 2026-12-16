@@ -183,7 +183,7 @@ describe('group hooks against the API', () => {
     const { result } = renderHook(() => useDuplicateGroup(), { wrapper })
 
     await act(async () => {
-      await expect(result.current.mutateAsync({ groupId: 'all', title: 'Copy' })).rejects.toThrow()
+      await expect(result.current.mutateAsync({ groupId: 'all', title: 'Duplicate' })).rejects.toThrow()
     })
     expect(bearedFetch).toHaveBeenCalledTimes(1)
   })
