@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
   update: vi.fn(),
   resetSelectedRows: vi.fn(),
   selectAll: vi.fn(),
+  leftAllMatching: false,
   toast: vi.fn(),
 }))
 
@@ -33,6 +34,7 @@ vi.mock('../TableProvider', () => ({
     selectedRows: [{ id: 'm1' }, { id: 'm2' }],
     resetSelectedRows: mocks.resetSelectedRows,
     selectAllMatching: mocks.selectAll,
+    leftAllMatching: mocks.leftAllMatching,
   }),
 }))
 
@@ -94,6 +96,7 @@ describe('MemberBulkActions: add to a census', () => {
   beforeEach(() => {
     mocks.censuses = [census('c1', 'Board', 3), census('c2', 'Assembly', 0)]
     mocks.censusId = null
+    mocks.leftAllMatching = false
     mocks.update.mockReset()
     mocks.resetSelectedRows.mockReset()
     mocks.toast.mockReset()
@@ -264,5 +267,24 @@ describe('MemberBulkActions: every matching member', () => {
     await openMenu()
 
     expect(requestIds).toHaveBeenCalledTimes(1)
+  })
+
+  it.each(['{Enter}', ' ', '{ArrowDown}'])(
+    'reads the ids when the census menu is opened with the key %j',
+    async (key) => {
+      const requestIds = vi.fn()
+      renderBar({ ...rowsSelection, allMatching: true, complete: false, requestIds })
+      screen.getByRole('button', { name: 'Add to a census' }).focus()
+      await userEvent.keyboard(key)
+
+      expect(await screen.findByRole('menuitem', { name: 'Board · 3' })).toBeInTheDocument()
+      expect(requestIds).toHaveBeenCalledTimes(1)
+    }
+  )
+
+  it('says only the members on the page are selected once a row left "all N" mode', () => {
+    mocks.leftAllMatching = true
+    renderBar(rowsSelection)
+    expect(screen.getByText('Only the members on this page are selected now.')).toBeInTheDocument()
   })
 })

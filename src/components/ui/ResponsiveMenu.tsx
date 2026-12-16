@@ -25,6 +25,8 @@ export type ResponsiveMenuProps = {
   /** Defaults to an icon button with the "more" icon, named by `label`. */
   trigger?: ReactElement
   items: ResponsiveMenuItem[]
+  /** Called each time the menu or sheet opens, however it was opened (pointer or keyboard). */
+  onOpen?: () => void
 }
 
 // Destructive items last, the rest in the order given.
@@ -50,7 +52,7 @@ const ItemContent = ({ item }: { item: ResponsiveMenuItem }) => {
  * rule before the destructive items), a bottom sheet of 52px rows below it (a menu is hard to hit with a thumb).
  * Destructive items come last, in the danger colour; with `href` an item is a link.
  */
-export const ResponsiveMenu = ({ label, title, trigger, items }: ResponsiveMenuProps) => {
+export const ResponsiveMenu = ({ label, title, trigger, items, onOpen }: ResponsiveMenuProps) => {
   const { t } = useTranslation()
   // Behaviour, not look: a phone gets a bottom sheet, wider screens a dropdown. Every user is on the client-only
   // dashboard, so the first render reads the screen.
@@ -69,7 +71,10 @@ export const ResponsiveMenu = ({ label, title, trigger, items }: ResponsiveMenuP
     const opener = cloneElement(trigger ?? defaultTrigger, {
       'aria-haspopup': 'dialog',
       'aria-expanded': open,
-      onClick: () => setOpen(true),
+      onClick: () => {
+        setOpen(true)
+        onOpen?.()
+      },
     } as object)
 
     return (
@@ -130,7 +135,11 @@ export const ResponsiveMenu = ({ label, title, trigger, items }: ResponsiveMenuP
 
   return (
     // 6px under the trigger, as the boards place it.
-    <Menu.Root variant='actions' positioning={{ placement: 'bottom-end', gutter: 6 }}>
+    <Menu.Root
+      variant='actions'
+      positioning={{ placement: 'bottom-end', gutter: 6 }}
+      onOpenChange={(e) => e.open && onOpen?.()}
+    >
       <Menu.Trigger asChild aria-haspopup='menu'>
         {trigger ?? defaultTrigger}
       </Menu.Trigger>

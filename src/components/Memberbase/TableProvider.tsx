@@ -25,6 +25,15 @@ export type SelectedRow = {
   labels?: string[]
 }
 
+const toSelectedRow = ({ id, name, surname, email, memberNumber, labels }: SelectedRow): SelectedRow => ({
+  id,
+  name,
+  surname,
+  email,
+  memberNumber,
+  labels,
+})
+
 const useTableProvider = ({
   data = [],
   error = null,
@@ -36,6 +45,8 @@ const useTableProvider = ({
   const [selectedRows, setSelectedRows] = useState<SelectedRow[]>([])
   // The whole filter is selected, not just the rows on screen: bulk actions resolve its ids.
   const [allMatching, setAllMatching] = useState(false)
+  // Set when unticking a row left that mode, so the selection bar can say the rest of the filter is no longer selected.
+  const [leftAllMatching, setLeftAllMatching] = useState(false)
   // Rows are on screen while a fetch replaces them (a refetch, or placeholder rows of a new page or sort).
   const isUpdatingRows = isFetching && data.length > 0
 
@@ -61,17 +72,14 @@ const useTableProvider = ({
 
   const toggleAll = (checked: boolean) => {
     setAllMatching(false)
+    setLeftAllMatching(false)
+    // Unticking the page in "all N" mode clears the selection: only the rows of other pages would be left.
+    if (!checked && allMatching) {
+      setSelectedRows([])
+      return
+    }
     if (checked) {
-      const newSelections = data
-        .filter((item) => !isSelected(item.id))
-        .map(({ id, name, surname, email, memberNumber, labels }) => ({
-          id,
-          name,
-          surname,
-          email,
-          memberNumber,
-          labels,
-        }))
+      const newSelections = data.filter((item) => !isSelected(item.id)).map(toSelectedRow)
       setSelectedRows((prev) => [...prev, ...newSelections])
     } else {
       const visibleIds = new Set(data.map((item) => item.id))
@@ -81,27 +89,27 @@ const useTableProvider = ({
 
   const toggleOne = (id: string, checked: boolean) => {
     setAllMatching(false)
+    // Unticking one row of "all N" keeps the rows on this page minus that one, not the few ticked on earlier pages.
+    if (!checked && allMatching) {
+      setSelectedRows(data.filter((item) => item.id !== id).map(toSelectedRow))
+      setLeftAllMatching(true)
+      return
+    }
     if (checked) {
+      setLeftAllMatching(false)
       const item = data.find((i) => i.id === id)
       if (item) {
-        setSelectedRows((prev) => [
-          ...prev,
-          {
-            id: item.id,
-            name: item.name,
-            surname: item.surname,
-            email: item.email,
-            memberNumber: item.memberNumber,
-            labels: item.labels,
-          },
-        ])
+        setSelectedRows((prev) => [...prev, toSelectedRow(item)])
       }
     } else {
       setSelectedRows((prev) => prev.filter((row) => row.id !== id))
     }
   }
 
-  const selectAllMatching = () => setAllMatching(true)
+  const selectAllMatching = () => {
+    setLeftAllMatching(false)
+    setAllMatching(true)
+  }
 
   // Brings the selected rows' labels in step with a change made from the table, on any page.
   const applyLabelChange = (memberIds: string[], labelId: string, adding: boolean) => {
@@ -118,6 +126,7 @@ const useTableProvider = ({
   const resetSelectedRows = () => {
     setSelectedRows([])
     setAllMatching(false)
+    setLeftAllMatching(false)
   }
 
   return {
@@ -129,6 +138,7 @@ const useTableProvider = ({
     isUpdatingRows,
     selectedRows,
     allMatching,
+    leftAllMatching,
     allVisibleSelected,
     someSelected,
     selectAllMatching,
