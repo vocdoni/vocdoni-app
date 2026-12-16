@@ -203,7 +203,7 @@ export const useGroupMembers = (groupId: string, page, isOpen: boolean = false) 
     staleTime: 0,
     refetchOnWindowFocus: false,
     // Keep the current rows on screen while another page loads, but never lend them to another group or
-    // organization: the key is [...prefix, groupId, page], so everything before the page must match.
+    // organization: the key is [...prefix, groupId, limit, page], so everything before the page must match.
     placeholderData: (previousData, previousQuery) =>
       previousQuery && sameKeyBeforePage(previousQuery.queryKey, queryKey) ? previousData : undefined,
   })
@@ -232,7 +232,7 @@ export const useUpdateGroup = () => {
   })
 }
 
-// Copies a census's members into a new census with the given title. The auto group stores no member ids, so it
+// Creates a census with the members of another, under the given title. The auto group stores no member ids, so it
 // cannot be duplicated: the UI does not offer it.
 export const useDuplicateGroup = () => {
   const { bearedFetch } = useAuth()

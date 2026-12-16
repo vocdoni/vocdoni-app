@@ -32,7 +32,8 @@ export const nextDuplicateName = (title: string, groups: Group[]): string => {
     const suffix = ` (${n})`
     const candidate = `${Array.from(base)
       .slice(0, CENSUS_NAME_MAX_LENGTH - suffix.length)
-      .join('')}${suffix}`
+      .join('')
+      .trimEnd()}${suffix}`
     if (!isTaken(candidate, groups)) return candidate
   }
 }
