@@ -28,7 +28,7 @@ const NewCensusForm = () => {
   const { total } = useMembersCount()
   const { data } = useAllGroups()
   const censuses = data?.censuses ?? []
-  const createGroup = useCreateGroup()
+  const createGroup = useCreateGroup(total)
   const duplicateGroup = useDuplicateGroup()
   // A ref, not the mutation state: a second Enter can arrive before React re-renders.
   const submitting = useRef(false)

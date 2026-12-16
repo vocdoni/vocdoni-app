@@ -32,7 +32,7 @@ export const ViewHeader = ({ children }: ViewHeaderProps) => {
     >
       <Flex direction='column' gap='1'>
         <Heading as='h2' textStyle='view-title'>
-          {census?.title ?? t('memberbase.members.title', { defaultValue: 'Members' })}
+          {census?.title ?? t('memberbase.members.title', { defaultValue: 'All members' })}
         </Heading>
         {children}
       </Flex>

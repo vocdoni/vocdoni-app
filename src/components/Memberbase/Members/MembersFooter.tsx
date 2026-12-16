@@ -8,7 +8,7 @@ import { useTable } from '../TableProvider'
 import { useCensusParam } from './membersNavigation'
 
 // Range of rows on screen. Its total follows the active search, so the copy switches to
-// "results" while searching; the whole memberbase size lives in the Members tab badge.
+// "results" while searching; the whole memberbase size sits on the rail's All members row.
 export const MembersRangeSummary = () => {
   const { t } = useTranslation()
   const { debouncedSearch } = useOutletContext<MemberbaseTabsContext>()
