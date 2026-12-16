@@ -969,7 +969,8 @@
       "rename_named": "Aldatu izena: «{{name}}»",
       "renamed": "«{{old}}» izena orain «{{name}}» da.",
       "save_name": "Gorde izena",
-      "title": "Erroldak"
+      "title": "Erroldak",
+      "create_vote_all": "Sortu botazioa kide guztiekin"
     },
     "rail": {
       "label": "Erroldak eta iragazkiak"

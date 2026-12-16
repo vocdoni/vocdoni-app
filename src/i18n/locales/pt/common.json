@@ -1008,7 +1008,8 @@
       "rename_named": "Mudar o nome de «{{name}}»",
       "renamed": "«{{old}}» passa a chamar-se «{{name}}».",
       "save_name": "Guardar nome",
-      "title": "Listas de participantes"
+      "title": "Listas de participantes",
+      "create_vote_all": "Criar uma votação com todos os membros"
     },
     "rail": {
       "label": "Listas de participantes e filtros"

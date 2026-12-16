@@ -1,5 +1,5 @@
 import { Button, Flex, Heading, Text } from '@chakra-ui/react'
-import type { ReactNode } from 'react'
+import { type ReactNode, useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAllGroups } from '~src/queries/groups'
 import { useCensusParam } from './membersNavigation'
@@ -20,6 +20,7 @@ export const ViewHeader = ({ children }: ViewHeaderProps) => {
   const voteGroupId = censusId ? census?.id : groups?.autoGroup?.id
   // A census with no members cannot be voted on yet: the button stays, disabled, with the reason beside it.
   const isEmptyCensus = !!census && census.membersCount === 0
+  const emptyHintId = useId()
 
   return (
     <Flex
@@ -37,7 +38,7 @@ export const ViewHeader = ({ children }: ViewHeaderProps) => {
       {voteGroupId && (
         <Flex align='center' gap='3' flexWrap='wrap'>
           {isEmptyCensus && (
-            <Text textStyle='caption' color='fg.subtle'>
+            <Text id={emptyHintId} textStyle='caption' color='fg.subtle'>
               {t('members.censuses.create_vote_empty', {
                 defaultValue: 'Add members to the census to create a vote.',
               })}
@@ -46,9 +47,12 @@ export const ViewHeader = ({ children }: ViewHeaderProps) => {
           <Button
             variant={isEmptyCensus ? 'off' : undefined}
             aria-disabled={isEmptyCensus || undefined}
+            aria-describedby={isEmptyCensus ? emptyHintId : undefined}
             onClick={isEmptyCensus ? undefined : () => navigateToVote(voteGroupId)}
           >
-            {t('members.censuses.create_vote', { defaultValue: 'Create a vote with this census' })}
+            {censusId
+              ? t('members.censuses.create_vote', { defaultValue: 'Create a vote with this census' })
+              : t('members.censuses.create_vote_all', { defaultValue: 'Create a vote with all members' })}
           </Button>
         </Flex>
       )}

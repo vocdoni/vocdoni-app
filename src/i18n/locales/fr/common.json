@@ -1008,7 +1008,8 @@
       "rename_named": "Renommer « {{name}} »",
       "renamed": "« {{old}} » s’appelle maintenant « {{name}} ».",
       "save_name": "Enregistrer le nom",
-      "title": "Listes électorales"
+      "title": "Listes électorales",
+      "create_vote_all": "Créer un vote avec tous les membres"
     },
     "rail": {
       "label": "Listes électorales et filtres"

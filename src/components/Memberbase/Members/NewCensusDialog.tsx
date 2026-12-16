@@ -3,15 +3,14 @@ import { useEffect, useRef } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { ModalForm, useModalForm } from '~components/Form/ModalForm'
-import { paymentErrorToastOptions } from '~components/Pricing/payment-errors'
-import { useBuyRoomAction } from '~components/Pricing/useBuyRoomAction'
 import { useToast } from '~components/Toast'
 import { useAllGroups, useCreateGroup, useDuplicateGroup } from '~src/queries/groups'
 import { useMembersCount } from '~src/queries/members'
 import { useCensusParam } from './membersNavigation'
 import { useTable } from '../TableProvider'
-import { censusNameErrorMessage, censusWriteErrorMessage } from '../censusErrors'
+import { censusNameErrorMessage } from '../censusErrors'
 import { censusNameError, normalizeCensusName } from '../censusName'
+import { useCensusWriteErrorToast } from '../useCensusWriteErrorToast'
 
 const FROM_SELECTION = 'selection'
 const FROM_ALL_MEMBERS = 'all'
@@ -22,7 +21,7 @@ type NewCensusFormData = { name: string; source: string }
 const NewCensusForm = () => {
   const { t } = useTranslation()
   const toast = useToast()
-  const buyRoomAction = useBuyRoomAction()
+  const showWriteError = useCensusWriteErrorToast()
   const { formRef, setIsSubmitting, onClose } = useModalForm()
   const { selectedRows, resetSelectedRows } = useTable()
   const { setCensus } = useCensusParam()
@@ -80,16 +79,10 @@ const NewCensusForm = () => {
       setCensus(id)
       onClose()
     } catch (error) {
-      const writeError = censusWriteErrorMessage(t, error)
-      toast({
-        title: t('members.censuses.create_error', { defaultValue: 'Could not create the census' }),
-        description: writeError?.message,
-        type: 'error',
-        duration: 3000,
-        isClosable: true,
-        action: buyRoomAction(error as Error),
-        ...(writeError?.payment ? paymentErrorToastOptions : {}),
-      })
+      showWriteError(
+        error as Error,
+        t('members.censuses.create_error', { defaultValue: 'Could not create the census' })
+      )
     } finally {
       submitting.current = false
     }

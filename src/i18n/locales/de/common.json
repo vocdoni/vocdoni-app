@@ -969,7 +969,8 @@
       "rename_named": "„{{name}}“ umbenennen",
       "renamed": "„{{old}}“ heißt jetzt „{{name}}“.",
       "save_name": "Name speichern",
-      "title": "Teilnehmerlisten"
+      "title": "Teilnehmerlisten",
+      "create_vote_all": "Abstimmung mit allen Mitgliedern erstellen"
     },
     "rail": {
       "label": "Teilnehmerlisten und Filter"

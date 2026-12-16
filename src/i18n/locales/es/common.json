@@ -1008,7 +1008,8 @@
       "rename_named": "Cambiar el nombre de «{{name}}»",
       "renamed": "«{{old}}» se llama ahora «{{name}}».",
       "save_name": "Guardar nombre",
-      "title": "Censos"
+      "title": "Censos",
+      "create_vote_all": "Crear una votación con todos los miembros"
     },
     "rail": {
       "label": "Censos y filtros"
