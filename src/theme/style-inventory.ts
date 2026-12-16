@@ -114,16 +114,14 @@ export const STYLE_EXCEPTIONS: readonly StyleException[] = [
     categories: ['colorModeLogic'],
     reason: 'the colour-mode implementation itself (useColorMode / useColorModeValue)',
   },
-  ...[
-    'src/components/Layout/SaasSelector.tsx',
-    'src/components/Memberbase/Members/AddToCensusDrawer.tsx',
-    'src/components/Process/Create/Sidebar/CensusCreation.tsx',
-  ].map((glob) => ({
-    glob,
-    categories: ['v2Prop'] as const,
-    match: /^(Select|SelectCustom) isLoading$/,
-    reason: 'isLoading on the react-select wrapper (~components/Form/Select) is a react-select prop',
-  })),
+  ...['src/components/Layout/SaasSelector.tsx', 'src/components/Process/Create/Sidebar/CensusCreation.tsx'].map(
+    (glob) => ({
+      glob,
+      categories: ['v2Prop'] as const,
+      match: /^(Select|SelectCustom) isLoading$/,
+      reason: 'isLoading on the react-select wrapper (~components/Form/Select) is a react-select prop',
+    })
+  ),
   {
     glob: 'src/components/ui/EmptyState.tsx',
     categories: ['colorModeLogic'],

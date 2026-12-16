@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next'
 import { apiErrorDetails, ErrorCode } from '~components/Auth/api'
 import { censusGrowthPaymentErrorMessage } from '~components/Pricing/payment-errors'
+import type { CensusNameError } from './censusName'
 
 export type CensusWriteErrorMessage = { message: string; payment: boolean }
 
@@ -19,4 +20,16 @@ export const censusWriteErrorMessage = (t: TFunction, error: unknown): CensusWri
     }
   }
   return undefined
+}
+
+export const censusNameErrorMessage = (t: TFunction, error: CensusNameError): string => {
+  if (error === 'required') {
+    return t('members.censuses.name_error.required', { defaultValue: 'The census needs a name.' })
+  }
+  if (error === 'too_long') {
+    return t('members.censuses.name_error.too_long', {
+      defaultValue: 'The name is too long. Keep it to 60 characters or fewer.',
+    })
+  }
+  return t('members.censuses.name_error.duplicate', { defaultValue: 'You already have a census with this name.' })
 }

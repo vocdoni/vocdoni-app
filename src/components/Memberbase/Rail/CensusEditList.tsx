@@ -1,7 +1,6 @@
 import { Button, Field, Flex, Input } from '@chakra-ui/react'
 import { type KeyboardEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { TFunction } from 'i18next'
 import { paymentErrorToastOptions } from '~components/Pricing/payment-errors'
 import { useBuyRoomAction } from '~components/Pricing/useBuyRoomAction'
 import { useToast } from '~components/Toast'
@@ -10,20 +9,8 @@ import { FacetEditBox, FacetEditRow } from '~components/ui/FacetList'
 import { type Group, useDeleteGroup, useDuplicateGroup, useUpdateGroup } from '~src/queries/groups'
 import { CopyIcon, DeleteIcon, EditIcon } from '~theme/icons'
 import { useCensusParam } from '../Members/membersNavigation'
-import { censusWriteErrorMessage } from '../censusErrors'
-import { type CensusNameError, censusNameError, nextDuplicateName, normalizeCensusName } from '../censusName'
-
-const censusNameErrorMessage = (t: TFunction, error: CensusNameError) => {
-  if (error === 'required') {
-    return t('members.censuses.name_error.required', { defaultValue: 'The census needs a name.' })
-  }
-  if (error === 'too_long') {
-    return t('members.censuses.name_error.too_long', {
-      defaultValue: 'The name is too long. Keep it to 60 characters or fewer.',
-    })
-  }
-  return t('members.censuses.name_error.duplicate', { defaultValue: 'You already have a census with this name.' })
-}
+import { censusNameErrorMessage, censusWriteErrorMessage } from '../censusErrors'
+import { censusNameError, nextDuplicateName, normalizeCensusName } from '../censusName'
 
 type CensusRenameFormProps = { census: Group; censuses: Group[]; onDone: () => void }
 

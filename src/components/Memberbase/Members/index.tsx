@@ -17,8 +17,7 @@ import { ImportProgress } from '../Import/ImportProgress'
 import { getStoredImportJobId, readAccountId, setStoredImportJobId } from '../importJobStorage'
 import { useTable } from '../TableProvider'
 import { DeleteMemberModal, DeleteModes } from './DeleteMembersDialog'
-import { AddMembersToGroupDrawer } from './AddToGroupDrawer'
-import { AddMembersToCensusDrawer } from './AddToCensusDrawer'
+import { NewCensusDialog } from './NewCensusDialog'
 import { MemberFilters } from './MembersToolbar'
 import { MemberBulkActions } from './SelectionBar'
 import { MembersList, SortableColumnHeader } from './MembersTableView'
@@ -35,8 +34,7 @@ const MembersTable = () => {
   const { t } = useTranslation()
   const [deleteMode, setDeleteMode] = useState<DeleteModes>(DeleteModes.SELECTED)
   const [isDeleteModalOpen, setDeleteModalOpen] = useState(false)
-  const { open: isAddToGroupOpen, onOpen: onOpenAddToGroup, onClose: onAddToGroupClose } = useDisclosure()
-  const { open: isAddToCensusOpen, onOpen: onOpenAddToCensus, onClose: onAddToCensusClose } = useDisclosure()
+  const { open: isNewCensusOpen, onOpen: onOpenNewCensus, onClose: onNewCensusClose } = useDisclosure()
   const {
     allVisibleSelected,
     someSelected,
@@ -151,11 +149,7 @@ const MembersTable = () => {
       <Card.Root variant='frame' selectable>
         <Card.Header data-selected={selectedRows.length > 0 || undefined}>
           {selectedRows.length > 0 ? (
-            <MemberBulkActions
-              onDelete={openDeleteSelected}
-              onAddToGroup={onOpenAddToGroup}
-              onAddToCensus={onOpenAddToCensus}
-            />
+            <MemberBulkActions onDelete={openDeleteSelected} onNewCensus={onOpenNewCensus} />
           ) : (
             <MemberFilters onDeleteAll={openDeleteAll} searchable={!censusId} searchLocked={openMember.hasChanges} />
           )}
@@ -233,8 +227,7 @@ const MembersTable = () => {
           if (openId && (deleted === 'all' || deleted.includes(openId))) closeOpen()
         }}
       />
-      <AddMembersToGroupDrawer isOpen={isAddToGroupOpen} onClose={onAddToGroupClose} />
-      <AddMembersToCensusDrawer isOpen={isAddToCensusOpen} onClose={onAddToCensusClose} />
+      <NewCensusDialog isOpen={isNewCensusOpen} onClose={onNewCensusClose} />
     </>
   )
 }
