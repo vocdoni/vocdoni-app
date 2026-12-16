@@ -23,6 +23,7 @@ const setSearchMock = vi.hoisted(() => vi.fn())
 // A held save: the mutation stays pending until the test resolves it through its onSuccess
 const editState = vi.hoisted(() => ({ isPending: false }))
 const editMutate = vi.hoisted(() => vi.fn())
+const invalidateMembers = vi.hoisted(() => vi.fn(() => Promise.resolve([])))
 
 vi.mock('~components/ui/useTableAsCards', async (importOriginal) => {
   const actual = await importOriginal<typeof import('~components/ui/useTableAsCards')>()
@@ -50,6 +51,7 @@ vi.mock('~src/queries/members', async (importOriginal) => {
     useMembersCount: () => ({ total: membersCount.total, isFetching: false }),
     useDeleteMembers: () => ({ mutate: vi.fn(), mutateAsync: vi.fn(), isPending: false }),
     useEditMember: () => ({ mutate: editMutate, isPending: editState.isPending }),
+    useInvalidateMembers: () => invalidateMembers,
   }
 })
 
@@ -597,6 +599,17 @@ describe('MembersTable toolbar and rows', () => {
     expect(screen.getByRole('columnheader', { name: 'First Name' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'First Name' })).not.toBeInTheDocument()
     expect(screen.queryByText('Sorted by First Name, ascending')).not.toBeInTheDocument()
+  })
+
+  it('refreshes the census rows and counts after deleting members from it', async () => {
+    const user = userEvent.setup()
+    renderMembers('/admin/memberbase/members/1?census=c1')
+
+    await user.click(screen.getByRole('checkbox', { name: 'Select Ada Lovelace' }))
+    await user.click(screen.getByRole('button', { name: 'Delete' }))
+    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Delete member' }))
+
+    await waitFor(() => expect(invalidateMembers).toHaveBeenCalledTimes(1))
   })
 
   it('clears the selection when another census is opened', async () => {

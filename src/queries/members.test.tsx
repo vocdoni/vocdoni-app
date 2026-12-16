@@ -1,7 +1,9 @@
+import { useQuery, type QueryClient } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { ApiError } from '~components/Auth/api'
+import { QueryKeys } from '~src/queries/keys'
 import { AllProviders, createTestQueryClient, TestMemoryRouter } from '~src/test-utils'
 import { getAuthMock, setAuthMock, setReactProvidersMock } from '~src/test-utils-react-providers-mock'
 import {
@@ -245,21 +247,52 @@ describe('usePaginatedMembers placeholder data', () => {
 })
 
 describe('useInvalidateMembers', () => {
-  it('invalidates the members queries of the current organization', async () => {
-    setAuthMock({ bearedFetch: vi.fn() })
-    setReactProvidersMock({ useOrganization: () => ({ organization: { address: '0xorg' } }) })
-    const queryClient = createTestQueryClient()
-    const invalidate = vi.spyOn(queryClient, 'invalidateQueries').mockResolvedValue(undefined)
+  const renderInvalidate = (queryClient: QueryClient) => {
     const wrapper = ({ children }: { children: ReactNode }) => (
       <AllProviders queryClient={queryClient}>
         <TestMemoryRouter initialEntries={['/']}>{children}</TestMemoryRouter>
       </AllProviders>
     )
-    const { result } = renderHook(() => useInvalidateMembers(), { wrapper })
+    return renderHook(() => useInvalidateMembers(), { wrapper })
+  }
 
-    await result.current()
+  it('invalidates the members and the groups of the current organization, and waits for both', async () => {
+    setAuthMock({ bearedFetch: vi.fn() })
+    setReactProvidersMock({ useOrganization: () => ({ organization: { address: '0xorg' } }) })
+    const queryClient = createTestQueryClient()
+    const invalidate = vi.spyOn(queryClient, 'invalidateQueries').mockResolvedValue(undefined)
+    const { result } = renderInvalidate(queryClient)
+
+    await expect(result.current()).resolves.toEqual([undefined, undefined])
 
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ['organizations', 'members', '0xorg'], exact: false })
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['organizations', 'groups', '0xorg'], exact: false })
+  })
+
+  it('refetches an open census while its members are saved or deleted', async () => {
+    setAuthMock({ bearedFetch: vi.fn() })
+    setReactProvidersMock({ useOrganization: () => ({ organization: { address: '0xorg' } }) })
+    const queryClient = createTestQueryClient()
+    const censusFetch = vi.fn().mockResolvedValue({ members: [], pagination: {} })
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <AllProviders queryClient={queryClient}>
+        <TestMemoryRouter initialEntries={['/']}>{children}</TestMemoryRouter>
+      </AllProviders>
+    )
+    renderHook(
+      () =>
+        useQuery({
+          queryKey: [...QueryKeys.organization.groups('0xorg'), 'c1', 25, 1],
+          queryFn: censusFetch,
+        }),
+      { wrapper }
+    )
+    await waitFor(() => expect(censusFetch).toHaveBeenCalledTimes(1))
+    const { result } = renderInvalidate(queryClient)
+
+    await act(() => result.current())
+
+    await waitFor(() => expect(censusFetch).toHaveBeenCalledTimes(2))
   })
 })
 

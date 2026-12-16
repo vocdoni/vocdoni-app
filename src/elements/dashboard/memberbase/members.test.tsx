@@ -28,6 +28,7 @@ vi.mock('~src/queries/members', () => ({
   usePaginatedMembers: (options: unknown) => hoisted.paginated(options),
   useAddMembers: () => ({ mutate: vi.fn(), isPending: false }),
   useEditMember: () => ({ mutate: vi.fn(), isPending: false }),
+  useInvalidateMembers: () => () => Promise.resolve([]),
 }))
 
 vi.mock('~src/queries/groups', () => ({

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Outlet } from 'react-router'
 import { PageTitle } from '~components/ui/PageTitle'
+import { useCensusParam } from './Members/membersNavigation'
 import { MembersRail } from './Rail/MembersRail'
 
 export type MemberbaseTabsContext = {
@@ -10,7 +11,6 @@ export type MemberbaseTabsContext = {
   setSearch: (search: string) => void
   debouncedSearch: string
   submitSearch: () => void
-  resetSearch: () => void
 }
 
 export const MemberbaseTabs = () => {
@@ -20,10 +20,13 @@ export const MemberbaseTabs = () => {
   const submitSearch = () => {
     setDebouncedSearch(search)
   }
-  const resetSearch = () => {
+  const { censusId } = useCensusParam()
+
+  // A census is a different list: the search of the one before does not carry over, however the census was opened.
+  useEffect(() => {
     setSearch('')
     setDebouncedSearch('')
-  }
+  }, [censusId])
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -41,9 +44,9 @@ export const MemberbaseTabs = () => {
         })}
       </PageTitle>
       <Flex direction={{ base: 'column', lg: 'row' }} gap='5' align='flex-start'>
-        <MembersRail resetSearch={resetSearch} />
+        <MembersRail />
         <Box flex='1' minW='0'>
-          <Outlet context={{ search, setSearch, debouncedSearch, submitSearch, resetSearch }} />
+          <Outlet context={{ search, setSearch, debouncedSearch, submitSearch }} />
         </Box>
       </Flex>
     </>

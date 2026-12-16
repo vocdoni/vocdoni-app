@@ -189,10 +189,11 @@ export const useMembersSearch = (search: string, enabled: boolean) => {
 export const useInvalidateMembers = () => {
   const queryClient = useQueryClient()
   const { organization } = useOrganization()
-  return () => {
-    queryClient.invalidateQueries({ queryKey: QueryKeys.organization.members(organization?.address), exact: false })
-    queryClient.invalidateQueries({ queryKey: QueryKeys.organization.groups(organization?.address), exact: false })
-  }
+  return () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: QueryKeys.organization.members(organization?.address), exact: false }),
+      queryClient.invalidateQueries({ queryKey: QueryKeys.organization.groups(organization?.address), exact: false }),
+    ])
 }
 
 export const useAddMembers = (isAsync: boolean = false) => {

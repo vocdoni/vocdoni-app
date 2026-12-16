@@ -65,12 +65,14 @@ const Members = () => {
   const { debouncedSearch } = useOutletContext<MemberbaseTabsContext>()
   const { censusId, setCensus } = useCensusParam()
   const { page } = useUrlPagination(MEMBERS_PAGE_SIZE)
-  const { data: groups, isSuccess: groupsLoaded } = useAllGroups()
+  const { data: groups, isSuccess: groupsLoaded, isFetching: groupsFetching } = useAllGroups()
   const allMembers = usePaginatedMembers({ search: debouncedSearch, enabled: !censusId })
   const censusMembers = useGroupMembers(censusId ?? '', page, !!censusId)
   const { data, isLoading, isFetching, isPlaceholderData, error } = censusId ? censusMembers : allMembers
-  // A census that is gone (deleted, or never this organization's) shows all members instead.
-  const isUnknownCensus = !!censusId && groupsLoaded && !groups?.censuses.some((census) => census.id === censusId)
+  // A census that is gone (deleted, or never this organization's) shows all members instead. Only a settled list
+  // counts: a census just created is missing from the list until its refetch lands.
+  const isUnknownCensus =
+    !!censusId && groupsLoaded && !groupsFetching && !groups?.censuses.some((census) => census.id === censusId)
 
   useEffect(() => {
     if (isUnknownCensus) setCensus(null, { replace: true })
