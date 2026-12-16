@@ -6,6 +6,9 @@ import type { Group } from '~src/queries/groups'
 import { CensusEditList } from './CensusEditList'
 
 const mutations = vi.hoisted(() => ({ update: vi.fn(), duplicate: vi.fn(), remove: vi.fn() }))
+const votesMock = vi.hoisted(() => ({ value: { rows: [], complete: false } as unknown }))
+
+vi.mock('~src/queries/votes', () => ({ useCensusVotes: () => votesMock.value }))
 
 vi.mock('~src/queries/groups', async (importOriginal) => {
   const actual = await importOriginal<typeof import('~src/queries/groups')>()
@@ -46,6 +49,7 @@ const callbacksOf = (mock: ReturnType<typeof vi.fn>) =>
 
 describe('CensusEditList', () => {
   beforeEach(() => {
+    votesMock.value = { rows: [], complete: false }
     mutations.update.mockReset()
     mutations.duplicate.mockReset()
     mutations.remove.mockReset()
@@ -164,6 +168,37 @@ describe('CensusEditList', () => {
       await user.click(screen.getByRole('button', { name: 'Delete "Board"' }))
 
       expect(await screen.findByText(/Votes use this census/)).toBeInTheDocument()
+    })
+
+    it('names the votes in progress and the drafts a deleted census leaves', async () => {
+      const user = userEvent.setup()
+      votesMock.value = {
+        complete: true,
+        rows: [
+          { process: { id: 'v1', title: 'Assemblea', published: true, questions: [] }, state: 'live' },
+          { process: { id: 'd1', title: 'Esborrany', published: false, questions: [] }, state: 'draft' },
+        ],
+      }
+      renderList([census('c1', 'Board', ['v1'])], '/admin/memberbase/members/1')
+
+      await user.click(screen.getByRole('button', { name: 'Delete "Board"' }))
+
+      expect(await screen.findByText(/"Assemblea"/)).toBeInTheDocument()
+      expect(screen.getByText(/The draft "Esborrany" will be left without a census\./)).toBeInTheDocument()
+    })
+
+    it('warns about no vote once every vote that uses the census is over', async () => {
+      const user = userEvent.setup()
+      votesMock.value = {
+        complete: true,
+        rows: [{ process: { id: 'v1', title: 'Acabada', published: true, questions: [] }, state: 'closed' }],
+      }
+      renderList([census('c1', 'Board', ['v1'])], '/admin/memberbase/members/1')
+
+      await user.click(screen.getByRole('button', { name: 'Delete "Board"' }))
+
+      expect(await screen.findByRole('dialog')).toBeInTheDocument()
+      expect(screen.queryByText(/Votes use this census/)).not.toBeInTheDocument()
     })
 
     it('shows no warning for a census without votes', async () => {
