@@ -75,6 +75,7 @@ export const Card = defineSlotRecipe({
         header: {
           px: { base: '4', md: '3' },
           minH: 'control.row',
+          justifyContent: 'center',
           pt: '2.5',
           pb: '2.5',
           borderTopRadius: 'l3',

@@ -186,6 +186,7 @@ const textAction = defineStyle({
 // A column header that sorts its table: the header's own small text, a hover fill and one icon. The active one carries
 // `data-selected` (its `th` carries `aria-sort`) and is in ink.
 const sort = defineStyle({
+  ...touchTarget,
   bg: 'transparent',
   color: 'fg.subtle',
   fontWeight: 'medium',
@@ -555,7 +556,9 @@ export const Button = defineRecipe({
         mx: '-1.5',
         gap: '0.5',
         textStyle: 'xs',
-        _icon: { width: '3', height: '3' },
+        // The size's responsive font and icon would win at `md` and `lg`, so every breakpoint is set.
+        fontSize: { base: 'xs', md: 'xs', lg: 'xs' },
+        _icon: { width: { base: '3', md: '3', lg: '3' }, height: { base: '3', md: '3', lg: '3' } },
       },
     },
     // The text action takes no size's sides or text at any width: the size's responsive values come in media queries

@@ -9,14 +9,18 @@ const baseStyle = {
     padding: '1',
     borderColor: 'border',
   },
+  // Chakra's own keys, not `p`: its padding of the side and the edge a variant sets is emitted after a shorthand and
+  // would win, so the variant's values override these in place.
   header: {
-    p: '0',
+    px: '0',
+    pt: '0',
   },
   body: {
     p: '0',
   },
   footer: {
-    p: '0',
+    px: '0',
+    pb: '0',
   },
 } satisfies Partial<Record<string, SystemStyleObject>>
 

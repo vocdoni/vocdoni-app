@@ -40,7 +40,7 @@ export const checkbox = defineSlotRecipe({
           borderRadius: 'sm',
           cursor: 'button',
           _hover: { bg: 'state.hover.bg' },
-          _disabled: { cursor: 'unavailable', _hover: { bg: 'transparent' } },
+          _disabled: { cursor: 'unavailable' },
         },
         label: { flex: '1', minW: '0', fontWeight: 'medium' },
       },
