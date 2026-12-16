@@ -13,14 +13,37 @@ export const visibleChoices = <T extends { blank?: boolean }>(choices: T[]): T[]
 }
 
 /**
- * The results with the blank votes and abstentions the served entry has and they lack. The counts come with or without
- * a tally (a secret question has none until it ends), so they are merged even when the tally is not.
+ * Both backend shapes of the counts: `identifiedUsers` (saas-backend#994) and the legacy per-question `abstentions`.
+ * Delete this type once the SDK ships `identifiedUsers` and production no longer serves `abstentions`.
  */
-export const withServedCounts = (results?: QuestionResults, served?: QuestionResults): QuestionResults | undefined => {
+export type CountedQuestionResults = QuestionResults & { identifiedUsers?: number; abstentions?: number }
+
+/** Who identified while eligible and did not answer; undefined when it cannot be told. */
+export const abstentionsOf = (results?: CountedQuestionResults | null): number | undefined => {
+  if (typeof results?.identifiedUsers === 'number' && typeof results.voteCount === 'number') {
+    return Math.max(results.identifiedUsers - results.voteCount, 0)
+  }
+  return typeof results?.abstentions === 'number' ? results.abstentions : undefined
+}
+
+/**
+ * The results with the blank votes, identified users and abstentions the served entry has and they lack. They are
+ * merged even without a tally (a secret question has none until it ends); voteCount stays the results' own.
+ */
+export const withServedCounts = (
+  results?: CountedQuestionResults,
+  served?: CountedQuestionResults
+): CountedQuestionResults | undefined => {
   const blankVotes = results?.blankVotes ?? served?.blankVotes
+  const identifiedUsers = results?.identifiedUsers ?? served?.identifiedUsers
   const abstentions = results?.abstentions ?? served?.abstentions
-  if (blankVotes === results?.blankVotes && abstentions === results?.abstentions) return results
-  return { ...results, blankVotes, abstentions }
+  if (
+    blankVotes === results?.blankVotes &&
+    identifiedUsers === results?.identifiedUsers &&
+    abstentions === results?.abstentions
+  )
+    return results
+  return { ...results, blankVotes, identifiedUsers, abstentions }
 }
 
 /**

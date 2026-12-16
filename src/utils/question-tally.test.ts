@@ -1,5 +1,5 @@
 import type { VotingProcessQuestion } from '@vocdoni/api-types'
-import { tallyOf, visibleChoices } from './question-tally'
+import { abstentionsOf, type CountedQuestionResults, tallyOf, visibleChoices, withServedCounts } from './question-tally'
 
 // A secret multiple choice with minChoices 2 stores its blank as a group of two copies, both marked by a blank vote.
 const grouped = {
@@ -55,5 +55,72 @@ describe('tallyOf', () => {
       ['2', 1],
       ['3', 2],
     ])
+  })
+})
+
+describe('abstentionsOf', () => {
+  it('counts the identified users who did not vote', () => {
+    expect(abstentionsOf({ voteCount: 181, identifiedUsers: 188 })).toBe(7)
+  })
+
+  it('clamps to zero when more people voted than were identified', () => {
+    expect(abstentionsOf({ voteCount: 10, identifiedUsers: 8 })).toBe(0)
+  })
+
+  it('prefers identifiedUsers over a legacy abstentions count', () => {
+    expect(abstentionsOf({ voteCount: 181, identifiedUsers: 188, abstentions: 2 })).toBe(7)
+  })
+
+  it('reads a legacy abstentions count, zero included', () => {
+    expect(abstentionsOf({ voteCount: 5, abstentions: 4 })).toBe(4)
+    expect(abstentionsOf({ voteCount: 5, abstentions: 0 })).toBe(0)
+  })
+
+  it('cannot tell without voteCount and without a legacy count', () => {
+    expect(abstentionsOf({ identifiedUsers: 9 })).toBeUndefined()
+  })
+
+  it('is undefined without results', () => {
+    expect(abstentionsOf(undefined)).toBeUndefined()
+    expect(abstentionsOf(null)).toBeUndefined()
+    expect(abstentionsOf({})).toBeUndefined()
+  })
+})
+
+describe('withServedCounts', () => {
+  const served: CountedQuestionResults = {
+    voteCount: 9,
+    results: [['3', '2']],
+    blankVotes: '2',
+    identifiedUsers: 12,
+    abstentions: 0,
+  }
+
+  it('fills the blank votes, identified users and abstentions from the served entry', () => {
+    const merged = withServedCounts({ voteCount: 5, results: [] }, served)
+
+    expect(merged).toEqual({ voteCount: 5, results: [], blankVotes: '2', identifiedUsers: 12, abstentions: 0 })
+  })
+
+  it('keeps the results own values, and never takes the served voteCount', () => {
+    const own: CountedQuestionResults = { voteCount: 5, blankVotes: '1', identifiedUsers: 7, abstentions: 3 }
+
+    expect(withServedCounts(own, served)).toEqual({ voteCount: 5, blankVotes: '1', identifiedUsers: 7, abstentions: 3 })
+  })
+
+  it('returns the same results when nothing was missing', () => {
+    const own: CountedQuestionResults = { voteCount: 5, blankVotes: '1', identifiedUsers: 7, abstentions: 3 }
+
+    expect(withServedCounts(own, served)).toBe(own)
+    expect(withServedCounts(own)).toBe(own)
+  })
+
+  it('works without results', () => {
+    expect(withServedCounts(undefined, served)).toEqual({
+      blankVotes: '2',
+      identifiedUsers: 12,
+      abstentions: 0,
+    })
+    expect(withServedCounts(undefined, undefined)).toBeUndefined()
   })
 })

@@ -3,6 +3,7 @@ import { QueryKeys } from '~queries/keys'
 import { createTestQueryClient, fireEvent, render, screen, TestMemoryRouter, within } from '~src/test-utils'
 import { setReactProvidersMock } from '~src/test-utils-react-providers-mock'
 import { AnalyticsEvents, trackAnalyticsEvent } from '~utils/analytics'
+import type { CountedQuestionResults } from '~utils/question-tally'
 import { VoteSummary } from './VoteSummary'
 
 let phone = false
@@ -242,39 +243,58 @@ describe('VoteSummary', () => {
       expect(resultsViewed()).toHaveLength(1)
     })
 
-    it('shows the served abstentions instead of the estimated blank line', () => {
-      const served = (count: number, votes: number) => {
+    it('shows the identified users who did not answer instead of the estimated blank line', () => {
+      const served = (identifiedUsers: number, votes: number) => {
         const entry = question('q1', 'ONGOING', votes)
-        return { ...entry, results: { ...entry.results, abstentions: count } }
+        const results: CountedQuestionResults = { ...entry.results, identifiedUsers }
+        return { ...entry, results }
       }
-      renderSummary(createProcess({ questions: [served(5, 181), question('q2', 'ONGOING', 184)] }), 184)
+      renderSummary(createProcess({ questions: [served(186, 181), question('q2', 'ONGOING', 184)] }), 184)
 
       expect(screen.getByText('5 eligible people identified themselves and did not answer it.')).toBeInTheDocument()
       expect(screen.queryByText('3 of the 184 voters left it blank.')).not.toBeInTheDocument()
     })
 
-    it('says everyone eligible who identified answered when the served abstentions are zero', () => {
+    it('says everyone eligible who identified answered when every identified user voted', () => {
       const entry = question('q1', 'ONGOING', 184)
-      renderSummary(createProcess({ questions: [{ ...entry, results: { ...entry.results, abstentions: 0 } }] }), 184)
+      const results: CountedQuestionResults = { ...entry.results, identifiedUsers: 184 }
+      renderSummary(createProcess({ questions: [{ ...entry, results }] }), 184)
 
       expect(screen.getByText('Everyone eligible who identified themselves answered it.')).toBeInTheDocument()
     })
 
-    it('hides the served abstentions from someone who does not manage the vote', () => {
+    it('says everyone eligible who identified answered when more people voted than were identified', () => {
+      const entry = question('q1', 'ONGOING', 181)
+      const results: CountedQuestionResults = { ...entry.results, identifiedUsers: 180 }
+      renderSummary(createProcess({ questions: [{ ...entry, results }] }), 181)
+
+      expect(screen.getByText('Everyone eligible who identified themselves answered it.')).toBeInTheDocument()
+    })
+
+    it('shows a legacy served abstentions count', () => {
+      const entry = question('q1', 'ONGOING', 181)
+      const results: CountedQuestionResults = { ...entry.results, abstentions: 5 }
+      renderSummary(createProcess({ questions: [{ ...entry, results }] }), 181)
+
+      expect(screen.getByText('5 eligible people identified themselves and did not answer it.')).toBeInTheDocument()
+    })
+
+    it('hides the identified users from someone who does not manage the vote', () => {
       canManage = false
       const entry = question('q1', 'ONGOING', 181)
-      renderSummary(createProcess({ questions: [{ ...entry, results: { ...entry.results, abstentions: 5 } }] }), 181)
+      const results: CountedQuestionResults = { ...entry.results, identifiedUsers: 186 }
+      renderSummary(createProcess({ questions: [{ ...entry, results }] }), 181)
 
       expect(screen.queryByText(/identified themselves/)).not.toBeInTheDocument()
     })
 
-    it('shows the abstentions of a served entry that has no tally yet', () => {
+    it('shows the identified users of a served entry that has no tally yet', () => {
       const election = createProcess({ questions: [question('q1', 'ONGOING', 181)] })
       currentElection = election
       setReactProvidersMock({
         useElection: () => ({
           election,
-          results: { questions: [{ questionId: 'q1', voteCount: 181, results: [], abstentions: 7 }] },
+          results: { questions: [{ questionId: 'q1', voteCount: 181, results: [], identifiedUsers: 188 }] },
         }),
       })
       render(
