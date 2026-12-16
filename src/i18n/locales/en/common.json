@@ -1016,6 +1016,17 @@
       "empty_description": "Add your first member to get started.",
       "error": "Unable to load members"
     },
+    "quick_lists": {
+      "combine_hint": "If you tick more than one, the members that meet all of them are shown.",
+      "hint": "Built from each member's data.",
+      "invalid_email": "Incomplete email",
+      "no_contact": "No email or mobile",
+      "no_email": "No email",
+      "no_phone": "No mobile",
+      "title": "Quick lists",
+      "under_18": "Under 18",
+      "under_30": "Under 30"
+    },
     "rail": {
       "label": "Censuses and filters"
     },
@@ -1033,6 +1044,7 @@
       "count_of_one": "{{count, number}} member of {{total, number}}",
       "count_of_other": "{{count, number}} members of {{total, number}}",
       "delete_all": "Delete all members",
+      "incomplete_email": "Incomplete email",
       "left_all_selected": "Only the members on this page are selected now.",
       "more_actions": "More actions",
       "no_contact": "No email or mobile",

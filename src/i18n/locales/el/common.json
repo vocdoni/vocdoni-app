@@ -1016,6 +1016,17 @@
       "empty_description": "Προσθέστε το πρώτο σας μέλος για να ξεκινήσετε.",
       "error": "Δεν ήταν δυνατή η φόρτωση των μελών"
     },
+    "quick_lists": {
+      "combine_hint": "Αν επιλέξετε περισσότερες από μία, εμφανίζονται τα μέλη που πληρούν όλες.",
+      "hint": "Υπολογίζεται από τα στοιχεία κάθε μέλους.",
+      "invalid_email": "Ελλιπές email",
+      "no_contact": "Χωρίς email ή κινητό",
+      "no_email": "Χωρίς email",
+      "no_phone": "Χωρίς κινητό",
+      "title": "Γρήγορες λίστες",
+      "under_18": "Κάτω των 18",
+      "under_30": "Κάτω των 30"
+    },
     "rail": {
       "label": "Μητρώα μελών και φίλτρα"
     },
@@ -1033,6 +1044,7 @@
       "count_of_one": "{{count, number}} μέλος από {{total, number}}",
       "count_of_other": "{{count, number}} μέλη από {{total, number}}",
       "delete_all": "Διαγραφή όλων των μελών",
+      "incomplete_email": "Ελλιπές email",
       "left_all_selected": "Τώρα είναι επιλεγμένα μόνο τα μέλη της σελίδας.",
       "more_actions": "Περισσότερες ενέργειες",
       "no_contact": "Χωρίς email ή κινητό",

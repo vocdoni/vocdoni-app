@@ -1059,6 +1059,17 @@
       "empty_description": "Afegeix el teu primer membre per començar.",
       "error": "No s'han pogut carregar els membres"
     },
+    "quick_lists": {
+      "combine_hint": "Si en marques més d'una, es mostren els membres que les compleixen totes.",
+      "hint": "Es calcula a partir de les dades de cada membre.",
+      "invalid_email": "Correu incomplet",
+      "no_contact": "Sense correu ni mòbil",
+      "no_email": "Sense correu",
+      "no_phone": "Sense mòbil",
+      "title": "Llistes ràpides",
+      "under_18": "Menys de 18",
+      "under_30": "Menys de 30"
+    },
     "rail": {
       "label": "Censos i filtres"
     },
@@ -1079,6 +1090,7 @@
       "count_of_many": "{{count, number}} membres de {{total, number}}",
       "count_of_other": "{{count, number}} membres de {{total, number}}",
       "delete_all": "Elimina tots els membres",
+      "incomplete_email": "Correu incomplet",
       "left_all_selected": "Ara només estan seleccionats els membres d'aquesta pàgina.",
       "more_actions": "Més accions",
       "no_contact": "Sense correu ni mòbil",

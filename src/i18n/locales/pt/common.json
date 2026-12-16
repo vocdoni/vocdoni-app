@@ -1059,6 +1059,17 @@
       "empty_description": "Adiciona o teu primeiro membro para começar.",
       "error": "Não foi possível carregar os membros"
     },
+    "quick_lists": {
+      "combine_hint": "Se assinalares mais do que uma, são mostrados os membros que cumprem todas.",
+      "hint": "Calculado a partir dos dados de cada membro.",
+      "invalid_email": "Email incompleto",
+      "no_contact": "Sem email nem telemóvel",
+      "no_email": "Sem email",
+      "no_phone": "Sem telemóvel",
+      "title": "Listas rápidas",
+      "under_18": "Menos de 18",
+      "under_30": "Menos de 30"
+    },
     "rail": {
       "label": "Listas de participantes e filtros"
     },
@@ -1079,6 +1090,7 @@
       "count_of_many": "{{count, number}} membros de {{total, number}}",
       "count_of_other": "{{count, number}} membros de {{total, number}}",
       "delete_all": "Eliminar todos os membros",
+      "incomplete_email": "Email incompleto",
       "left_all_selected": "Agora só estão selecionados os membros desta página.",
       "more_actions": "Mais ações",
       "no_contact": "Sem email nem telemóvel",

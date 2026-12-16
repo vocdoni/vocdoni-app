@@ -1059,6 +1059,17 @@
       "empty_description": "Ajoutez votre premier membre pour commencer.",
       "error": "Impossible de charger les membres"
     },
+    "quick_lists": {
+      "combine_hint": "Si vous en cochez plusieurs, seuls les membres qui répondent à tous les critères sont affichés.",
+      "hint": "Calculé à partir des données de chaque membre.",
+      "invalid_email": "E-mail incomplet",
+      "no_contact": "Ni e-mail ni mobile",
+      "no_email": "Aucun e-mail",
+      "no_phone": "Aucun mobile",
+      "title": "Listes rapides",
+      "under_18": "Moins de 18 ans",
+      "under_30": "Moins de 30 ans"
+    },
     "rail": {
       "label": "Listes électorales et filtres"
     },
@@ -1079,6 +1090,7 @@
       "count_of_many": "{{count, number}} membres sur {{total, number}}",
       "count_of_other": "{{count, number}} membres sur {{total, number}}",
       "delete_all": "Supprimer tous les membres",
+      "incomplete_email": "E-mail incomplet",
       "left_all_selected": "Seuls les membres de cette page sont désormais sélectionnés.",
       "more_actions": "Plus d'actions",
       "no_contact": "Ni e-mail ni mobile",
