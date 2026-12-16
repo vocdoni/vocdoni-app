@@ -1,5 +1,6 @@
 import userEvent from '@testing-library/user-event'
 import { useEffect } from 'react'
+import { ApiError, ErrorCode } from '~components/Auth/api'
 import { act, render, screen, waitFor } from '~src/test-utils'
 import type { MemberLabel } from '~src/queries/labels'
 import { BulkLabelsPopover } from './BulkLabelsPopover'
@@ -10,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   labels: [] as MemberLabel[],
   summary: undefined as { matching: number; labels?: Record<string, number> } | undefined,
   assign: vi.fn(),
+  createLabel: vi.fn(),
   toast: vi.fn(),
 }))
 
@@ -19,7 +21,7 @@ vi.mock('~src/queries/labels', async (importOriginal) => {
     ...actual,
     useLabels: () => ({ data: { labels: mocks.labels, max: 10 } }),
     useAssignLabels: () => ({ mutateAsync: mocks.assign, isPending: false }),
-    useCreateLabel: () => ({ mutateAsync: vi.fn(), isPending: false }),
+    useCreateLabel: () => ({ mutateAsync: mocks.createLabel, isPending: false }),
   }
 })
 
@@ -89,6 +91,7 @@ describe('BulkLabelsPopover', () => {
     mocks.labels = [label('l1', 'Board', 1), label('l2', 'Volunteers', 0)]
     mocks.summary = undefined
     mocks.assign.mockReset()
+    mocks.createLabel.mockReset()
     mocks.toast.mockReset()
   })
 
@@ -178,6 +181,32 @@ describe('BulkLabelsPopover', () => {
     await act(() => mocks.toast.mock.calls[0][0].action.onClick())
 
     expect(mocks.assign).toHaveBeenNthCalledWith(2, { remove: ['l1'], memberIds: ['m2'] })
+  })
+
+  it('creates a label once when Enter is pressed twice', async () => {
+    const user = userEvent.setup()
+    mocks.createLabel.mockReturnValue(new Promise(() => undefined))
+    renderPopover([{ id: 'm1', name: 'Ada', labels: [] }])
+    await openPopover()
+
+    await user.type(screen.getByRole('textbox', { name: 'New label name' }), 'Urgent{Enter}{Enter}')
+
+    expect(mocks.createLabel).toHaveBeenCalledTimes(1)
+  })
+
+  it('names a label deleted elsewhere in the error toast, not the raw backend message', async () => {
+    const user = userEvent.setup()
+    mocks.assign.mockRejectedValue(
+      new ApiError({ error: 'raw backend message', code: ErrorCode.LabelNotFound }, new Response(null, { status: 404 }))
+    )
+    renderPopover([{ id: 'm1', name: 'Ada', labels: [] }])
+    await openPopover()
+    await user.click(await screen.findByRole('checkbox', { name: 'Board' }))
+
+    await waitFor(() => expect(mocks.toast).toHaveBeenCalledTimes(1))
+    expect(mocks.toast).toHaveBeenCalledWith(
+      expect.objectContaining({ description: 'This label no longer exists. It may have been deleted elsewhere.' })
+    )
   })
 
   it('sends the filter and offers no undo when every matching member is selected', async () => {

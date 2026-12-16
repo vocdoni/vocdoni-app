@@ -91,7 +91,7 @@ describe('DeleteMemberModal with every matching member', () => {
 
     expect(screen.getByRole('button', { name: 'Delete 2 members' })).toBeDisabled()
     expect(
-      screen.getByText('Too many members to change at once. Narrow the list to fewer members.')
+      screen.getByText('Too many members to add to a census or delete at once. Narrow the list to fewer members.')
     ).toBeInTheDocument()
   })
 })

@@ -1,4 +1,5 @@
 import userEvent from '@testing-library/user-event'
+import { ApiError, ErrorCode } from '~components/Auth/api'
 import { render, screen, waitFor } from '~src/test-utils'
 import type { MemberLabel } from '~src/queries/labels'
 import type { Member } from '~src/queries/members'
@@ -79,6 +80,20 @@ describe('MemberLabels', () => {
 
     await waitFor(() => expect(mocks.toast).toHaveBeenCalledTimes(1))
     expect(mocks.assign).toHaveBeenCalledWith({ remove: ['l1'], memberIds: ['m1'] })
+  })
+
+  it('explains a label deleted elsewhere instead of the raw backend message', async () => {
+    const user = userEvent.setup()
+    mocks.assign.mockRejectedValue(
+      new ApiError({ error: 'raw backend message', code: ErrorCode.LabelNotFound }, new Response(null, { status: 404 }))
+    )
+    render(<MemberLabels member={member(['l1'])} />)
+    await user.click(screen.getByRole('checkbox', { name: 'Volunteers' }))
+
+    await waitFor(() => expect(mocks.toast).toHaveBeenCalledTimes(1))
+    expect(mocks.toast).toHaveBeenCalledWith(
+      expect.objectContaining({ description: 'This label no longer exists. It may have been deleted elsewhere.' })
+    )
   })
 
   it('says the organization has no labels yet', () => {

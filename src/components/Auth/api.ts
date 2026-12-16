@@ -70,6 +70,7 @@ export enum ErrorCode {
   UserAlreadyVerified = 40015,
   VerificationMaxAttempts = 40017,
   DraftLimitReached = 40031,
+  LabelNotFound = 40037,
   UserAlreadyHasPassword = 40045,
   ProviderAlreadyLinkedToThisAccount = 40042,
   ProviderAlreadyLinkedToAnotherAccount = 40044,

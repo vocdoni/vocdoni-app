@@ -1031,7 +1031,8 @@
       "edit_done": "Terminé, retour à la liste",
       "empty": "Vous n'avez pas encore d'étiquette. Créez la première ci-dessous.",
       "error": {
-        "limit": "Vous avez atteint la limite d'étiquettes. Supprimez-en une pour en créer une autre."
+        "limit": "Vous avez atteint la limite d'étiquettes. Supprimez-en une pour en créer une autre.",
+        "not_found": "Cette étiquette n'existe plus. Elle a peut-être été supprimée ailleurs."
       },
       "limit_hint_one": "Vous avez déjà {{count}} étiquette, le maximum. Pour en créer une autre, supprimez-la d'abord.",
       "limit_hint_many": "Vous avez déjà {{count}} étiquettes, le maximum. Pour en créer une, supprimez-en d'abord une.",
@@ -1116,7 +1117,7 @@
       "sorted_by_asc": "Trié par {{column}}, croissant",
       "sorted_by_desc": "Trié par {{column}}, décroissant",
       "this_member": "ce membre",
-      "too_many": "Trop de membres à modifier à la fois. Réduisez la liste."
+      "too_many": "Trop de membres pour les ajouter à une liste électorale ou les supprimer en une fois. Réduisez la liste à moins de membres."
     }
   },
   "membership_size": {

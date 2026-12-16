@@ -990,7 +990,8 @@
       "edit_done": "Done, back to the list",
       "empty": "You have no labels yet. Create the first one below.",
       "error": {
-        "limit": "You have reached the limit of labels. Delete one to create another."
+        "limit": "You have reached the limit of labels. Delete one to create another.",
+        "not_found": "This label no longer exists. It may have been deleted elsewhere."
       },
       "limit_hint_one": "You already have {{count}} label, the maximum. To create another, delete it first.",
       "limit_hint_other": "You already have {{count}} labels, the maximum. To create one, delete one first.",
@@ -1064,7 +1065,7 @@
       "sorted_by_asc": "Sorted by {{column}}, ascending",
       "sorted_by_desc": "Sorted by {{column}}, descending",
       "this_member": "this member",
-      "too_many": "Too many members to change at once. Narrow the list to fewer members."
+      "too_many": "Too many members to add to a census or delete at once. Narrow the list to fewer members."
     }
   },
   "membership_size": {

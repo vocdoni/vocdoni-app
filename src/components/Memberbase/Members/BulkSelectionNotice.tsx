@@ -15,7 +15,7 @@ export const BulkSelectionNotice = ({ selection }: BulkSelectionNoticeProps) => 
     return (
       <Text textStyle='body-sm' color='fg.subtle'>
         {t('members.table.too_many', {
-          defaultValue: 'Too many members to change at once. Narrow the list to fewer members.',
+          defaultValue: 'Too many members to add to a census or delete at once. Narrow the list to fewer members.',
         })}
       </Text>
     )

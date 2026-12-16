@@ -1,8 +1,8 @@
 import { Box, Checkbox, Flex, Text } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
-import { useToast } from '~components/Toast'
 import { type MemberLabel, useAssignLabels, useLabels } from '~src/queries/labels'
 import { type Member } from '~src/queries/members'
+import { useLabelWriteErrorToast } from '../useLabelWriteErrorToast'
 import { useLabelChangeToast } from './useLabelChangeToast'
 
 type MemberLabelsProps = {
@@ -13,10 +13,10 @@ type MemberLabelsProps = {
 // part of it, and the form does not send labels.
 export const MemberLabels = ({ member }: MemberLabelsProps) => {
   const { t } = useTranslation()
-  const toast = useToast()
   const { data } = useLabels()
   const assign = useAssignLabels()
   const notifyChange = useLabelChangeToast()
+  const showWriteError = useLabelWriteErrorToast()
   const labels = data?.labels ?? []
   const carried = member.labels ?? []
 
@@ -38,13 +38,10 @@ export const MemberLabels = ({ member }: MemberLabelsProps) => {
         changedIds: memberIds,
       })
     } catch (error) {
-      toast({
-        title: t('members.labels.bulk.assign_error', { defaultValue: 'Could not change the labels of the members' }),
-        description: error.message,
-        type: 'error',
-        duration: 3000,
-        isClosable: true,
-      })
+      showWriteError(
+        error,
+        t('members.labels.bulk.assign_error', { defaultValue: 'Could not change the labels of the members' })
+      )
     }
   }
 

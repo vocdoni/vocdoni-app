@@ -1,7 +1,6 @@
 import { Button, Checkbox, Field, Flex, Input, Popover, Stack, Text } from '@chakra-ui/react'
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useToast } from '~components/Toast'
 import {
   type AssignLabelsRequest,
   type MemberLabel,
@@ -14,6 +13,7 @@ import { useTable } from '../TableProvider'
 import { labelNameErrorMessage } from '../labelErrors'
 import { labelNameError } from '../labelName'
 import { useLabelWriteErrorToast } from '../useLabelWriteErrorToast'
+import { useSingleFlight } from '../useSingleFlight'
 import { type BulkSelection } from './useBulkSelection'
 import { useLabelChangeToast } from './useLabelChangeToast'
 
@@ -25,7 +25,6 @@ type BulkLabelsContentProps = {
 // Mounted only while the popover is open, so its queries run on demand.
 const BulkLabelsContent = ({ selection, onDone }: BulkLabelsContentProps) => {
   const { t } = useTranslation()
-  const toast = useToast()
   const baseId = useId()
   const { selectedRows } = useTable()
   const { data } = useLabels()
@@ -33,7 +32,8 @@ const BulkLabelsContent = ({ selection, onDone }: BulkLabelsContentProps) => {
   const assign = useAssignLabels()
   const createLabel = useCreateLabel()
   const notifyChange = useLabelChangeToast()
-  const showCreateError = useLabelWriteErrorToast()
+  const showWriteError = useLabelWriteErrorToast()
+  const flight = useSingleFlight()
   const [name, setName] = useState('')
   const [nameError, setNameError] = useState<string>()
   const labels = data?.labels ?? []
@@ -77,13 +77,10 @@ const BulkLabelsContent = ({ selection, onDone }: BulkLabelsContentProps) => {
         changedIds: flipped,
       })
     } catch (error) {
-      toast({
-        title: t('members.labels.bulk.assign_error', { defaultValue: 'Could not change the labels of the members' }),
-        description: error.message,
-        type: 'error',
-        duration: 3000,
-        isClosable: true,
-      })
+      showWriteError(
+        error,
+        t('members.labels.bulk.assign_error', { defaultValue: 'Could not change the labels of the members' })
+      )
     }
   }
 
@@ -92,19 +89,23 @@ const BulkLabelsContent = ({ selection, onDone }: BulkLabelsContentProps) => {
     if (counted) change(label, !counted.all)
   }
 
+  // One create at a time: a second Enter or click before the first lands would make the same label twice
   const create = async (andAdd: boolean) => {
     const problem = labelNameError(name, labels)
     if (problem) {
       setNameError(labelNameErrorMessage(t, problem))
       return
     }
+    if (!flight.start()) return
     try {
       const label = await createLabel.mutateAsync(name)
       setName('')
       setNameError(undefined)
       if (andAdd) await change(label, true)
     } catch (error) {
-      showCreateError(error, t('members.labels.create_error', { defaultValue: 'Could not create the label' }))
+      showWriteError(error, t('members.labels.create_error', { defaultValue: 'Could not create the label' }))
+    } finally {
+      flight.finish()
     }
   }
 

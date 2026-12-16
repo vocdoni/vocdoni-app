@@ -990,7 +990,8 @@
       "edit_done": "Eginda, itzuli zerrendara",
       "empty": "Oraindik ez duzu etiketarik. Sortu lehena behean.",
       "error": {
-        "limit": "Etiketen muga iritsi duzu. Ezabatu bat beste bat sortzeko."
+        "limit": "Etiketen muga iritsi duzu. Ezabatu bat beste bat sortzeko.",
+        "not_found": "Etiketa hau ez dago jada. Agian beste nonbait ezabatu da."
       },
       "limit_hint_one": "Dagoeneko etiketa {{count}} duzu, gehienezkoa. Beste bat sortzeko, ezabatu hura lehenik.",
       "limit_hint_other": "Dagoeneko {{count}} etiketa dituzu, gehienezkoa. Bat sortzeko, ezabatu lehenik bat.",
@@ -1064,7 +1065,7 @@
       "sorted_by_asc": "Honen arabera ordenatuta: {{column}}, gorantz",
       "sorted_by_desc": "Honen arabera ordenatuta: {{column}}, beherantz",
       "this_member": "kide hau",
-      "too_many": "Kide gehiegi aldi berean aldatzeko. Murriztu zerrenda kide gutxiagorekin."
+      "too_many": "Kide asko daude aldi berean errolda batera gehitzeko edo ezabatzeko. Murriztu zerrenda kide gutxiagora."
     }
   },
   "membership_size": {

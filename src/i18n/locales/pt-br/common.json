@@ -1031,7 +1031,8 @@
       "edit_done": "Concluído, voltar para a lista",
       "empty": "Você ainda não tem etiquetas. Crie a primeira abaixo.",
       "error": {
-        "limit": "Você atingiu o limite de etiquetas. Exclua uma para criar outra."
+        "limit": "Você atingiu o limite de etiquetas. Exclua uma para criar outra.",
+        "not_found": "Esta etiqueta não existe mais. Ela pode ter sido excluída em outro lugar."
       },
       "limit_hint_one": "Você já tem {{count}} etiqueta, o máximo. Para criar outra, exclua-a primeiro.",
       "limit_hint_many": "Você já tem {{count}} etiquetas, o máximo. Para criar uma, exclua uma primeiro.",
@@ -1116,7 +1117,7 @@
       "sorted_by_asc": "Ordenado por {{column}}, crescente",
       "sorted_by_desc": "Ordenado por {{column}}, decrescente",
       "this_member": "este membro",
-      "too_many": "Há membros demais para alterar de uma vez. Reduza a lista para menos membros."
+      "too_many": "Há membros demais para adicioná-los a uma lista de participantes ou excluí-los de uma só vez. Reduza a lista para menos membros."
     }
   },
   "membership_size": {
