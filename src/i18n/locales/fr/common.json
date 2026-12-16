@@ -31,6 +31,9 @@
     "anonymous_receipt_gone": "Votre reçu a été affiché lors de votre vote et ne peut pas être récupéré."
   },
   "auth": {
+    "integrators": {
+      "showcase_label": "Intégrateurs"
+    },
     "showcase": {
       "fallback_headline": "Des décisions que vos membres peuvent vérifier"
     },
@@ -1822,6 +1825,10 @@
     "granollers": {
       "position": "Responsable de la communication",
       "text": "Chez «Granollers Primàries», nous comprenons la participation numérique comme un outil clé pour élargir et faciliter la participation citoyenne. C'est pourquoi nous cherchions une plateforme garantissant neutralité, transparence et sécurité maximale dans les processus de vote. Vocdoni offre tout cela et c'est pour cette raison que nous l'avons choisi pour nos primaires et prévoyons de continuer à l'utiliser dans de futures consultations."
+    },
+    "henza": {
+      "position": "Fondateur",
+      "text": "Chez Henza, nous cherchions une plateforme de vote vérifiable, avec une interface en espagnol, pour les assemblées de nos clients. Avec Vocdoni, nous avons organisé deux votes pour une association de 76 membres, sans le moindre incident, et tous nos doutes ont été levés le jour même."
     },
     "icoes": {
       "company": "Ordre officiel des infirmiers de Séville",

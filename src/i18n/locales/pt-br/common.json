@@ -31,6 +31,9 @@
     "anonymous_receipt_gone": "Seu comprovante foi exibido quando você votou e não pode ser recuperado."
   },
   "auth": {
+    "integrators": {
+      "showcase_label": "Integradoras"
+    },
     "showcase": {
       "fallback_headline": "Decisões que seus membros podem verificar"
     },
@@ -1822,6 +1825,10 @@
     "granollers": {
       "position": "Oficial de comunicação - Granollers Primàries",
       "text": "Na “Granollers Primàries” entendemos a participação digital como uma ferramenta essencial para ampliar e facilitar a participação cidadã. Por isso, estávamos procurando uma plataforma que garantisse neutralidade, transparência e a mais alta segurança nos processos de votação. O Vocdoni oferece tudo isso, e por isso escolhemos para nossas primárias e planejamos continuar usando em futuras consultas."
+    },
+    "henza": {
+      "position": "Fundador",
+      "text": "Na Henza, buscávamos uma plataforma de votação verificável e com interface em espanhol para as assembleias dos nossos clientes. Com a Vocdoni, organizamos duas votações para uma associação de 76 sócios, sem nenhum incidente, e cada dúvida que tivemos foi resolvida no mesmo dia."
     },
     "icoes": {
       "company": "Colégio Oficial de Enfermagem de Sevilha",

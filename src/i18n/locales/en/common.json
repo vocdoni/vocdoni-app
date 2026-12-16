@@ -31,6 +31,9 @@
     "anonymous_receipt_gone": "Your receipt was shown when you voted and cannot be retrieved."
   },
   "auth": {
+    "integrators": {
+      "showcase_label": "Integrators"
+    },
     "showcase": {
       "fallback_headline": "Decisions your members can verify"
     },
@@ -1790,6 +1793,10 @@
     "granollers": {
       "position": "Communications officer",
       "text": "At «Granollers Primàries» we understand digital participation as a key tool to expand and facilitate citizen participation. That is why we were looking for a platform that guaranteed neutrality, transparency and the highest security in voting processes. Vocdoni offers all of this, and that is why we chose it for our primaries and plan to continue using it in future consultations."
+    },
+    "henza": {
+      "position": "Founder",
+      "text": "At Henza we were looking for a verifiable voting platform with a Spanish-language interface for our clients' assemblies. With Vocdoni we ran two votes for an association of 76 members without a single incident, and every question we had was resolved the same day."
     },
     "icoes": {
       "company": "Official College of Nursing of Seville",
