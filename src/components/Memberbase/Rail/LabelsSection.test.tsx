@@ -1,4 +1,6 @@
+import { act } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { ApiError, ErrorCode } from '~components/Auth/api'
 import type { MemberLabel } from '~src/queries/labels'
 import { quantity } from '~utils/numbers'
 import { createTestMemoryRouter, render, screen, TestRouterProvider, waitFor } from '~src/test-utils'
@@ -10,7 +12,7 @@ const data = vi.hoisted(() => ({
   censusLabels: undefined as Record<string, number> | undefined,
 }))
 
-const mutations = vi.hoisted(() => ({ create: vi.fn() }))
+const mutations = vi.hoisted(() => ({ create: vi.fn(), rename: vi.fn(), remove: vi.fn() }))
 
 vi.mock('~src/queries/labels', async (importOriginal) => {
   const actual = await importOriginal<typeof import('~src/queries/labels')>()
@@ -18,6 +20,8 @@ vi.mock('~src/queries/labels', async (importOriginal) => {
     ...actual,
     useLabels: () => ({ data: { labels: data.labels, max: data.max }, isLoading: false, error: null }),
     useCreateLabel: () => ({ mutateAsync: mutations.create }),
+    useRenameLabel: () => ({ mutate: mutations.rename, isPending: false }),
+    useDeleteLabel: () => ({ mutate: mutations.remove, isPending: false }),
   }
 })
 
@@ -93,7 +97,70 @@ describe('LabelsSection', () => {
     renderSection()
 
     expect(screen.queryByRole('textbox', { name: 'New label name' })).not.toBeInTheDocument()
-    expect(screen.getByText('You have reached the limit of labels. Delete one to create another.')).toBeInTheDocument()
+    expect(
+      screen.getByText('You already have 10 labels, the maximum. To create one, delete one first.')
+    ).toBeInTheDocument()
+  })
+
+  it('moves focus to the edit toggle when a create reaches the limit', async () => {
+    const user = userEvent.setup()
+    data.labels = Array.from({ length: 9 }, (_, index) => label(`l${index}`, `Label ${index}`, 0))
+    let resolveCreate: (created: MemberLabel) => void = () => undefined
+    mutations.create.mockImplementation(() => new Promise<MemberLabel>((resolve) => (resolveCreate = resolve)))
+    const router = renderSection()
+
+    await user.type(screen.getByRole('textbox', { name: 'New label name' }), 'Tenth{Enter}')
+    // The create settles first; the refetched list reaches the limit afterwards, as in the app.
+    await act(async () => resolveCreate(label('l9', 'Tenth', 0)))
+    data.labels = [...data.labels, label('l9', 'Tenth', 0)]
+    await act(async () => router.navigate('/admin/memberbase/members/1?refetch=1'))
+
+    expect(screen.getByRole('button', { name: 'Edit labels' })).toHaveFocus()
+  })
+
+  it('marks the edit toggle as pressed while in edit mode', async () => {
+    const user = userEvent.setup()
+    renderSection()
+
+    await user.click(screen.getByRole('button', { name: 'Edit labels' }))
+
+    expect(screen.getByRole('button', { name: 'Done, back to the list' })).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('explains a duplicate name the server refuses (40909) and keeps the typed name', async () => {
+    const user = userEvent.setup()
+    mutations.create.mockRejectedValue(
+      new ApiError(
+        { error: 'raw backend message', code: ErrorCode.LabelNameAlreadyExists },
+        new Response(null, { status: 409 })
+      )
+    )
+    renderSection()
+
+    const input = screen.getByRole('textbox', { name: 'New label name' })
+    await user.type(input, 'Fresh{Enter}')
+
+    expect(await screen.findByText('You already have a label with this name.')).toBeInTheDocument()
+    expect(input).toHaveValue('Fresh')
+  })
+
+  it('explains the label limit the server refuses (40189) and keeps the typed name', async () => {
+    const user = userEvent.setup()
+    mutations.create.mockRejectedValue(
+      new ApiError(
+        { error: 'raw backend message', code: ErrorCode.MaxLabelsReached },
+        new Response(null, { status: 400 })
+      )
+    )
+    renderSection()
+
+    const input = screen.getByRole('textbox', { name: 'New label name' })
+    await user.type(input, 'Fresh{Enter}')
+
+    expect(
+      await screen.findByText('You have reached the limit of labels. Delete one to create another.')
+    ).toBeInTheDocument()
+    expect(input).toHaveValue('Fresh')
   })
 
   it('refuses a name that clashes with an existing label, ignoring accents and case', async () => {

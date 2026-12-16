@@ -1,5 +1,5 @@
 import { Button } from '@chakra-ui/react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FacetCreate, FacetHint, FacetItem, FacetSection } from '~components/ui/FacetList'
 import { ListStateAlert } from '~components/ui/ListStateAlert'
@@ -25,6 +25,7 @@ export const LabelsSection = () => {
   const [editing, setEditing] = useState(false)
   const labels = data?.labels ?? []
   const hasError = !!error && !isLoading
+  const atLimit = !!data && labels.length >= data.max
   // Edit mode ends with the last label: there is nothing left to edit.
   const editMode = editing && labels.length > 0
   // A label created later must not open straight into edit mode.
@@ -32,9 +33,20 @@ export const LabelsSection = () => {
     if (!isLoading && labels.length === 0) setEditing(false)
   }, [isLoading, labels.length])
 
+  // The create field unmounts at the limit, so focus moves to the edit toggle, the next step.
+  const editToggle = useRef<HTMLButtonElement>(null)
+  const focusEditToggle = useRef(false)
+  useEffect(() => {
+    if (atLimit && focusEditToggle.current) editToggle.current?.focus()
+    focusEditToggle.current = false
+  }, [atLimit])
+
   const create = (name: string) =>
     createLabel.mutateAsync(name).then(
-      () => true,
+      () => {
+        focusEditToggle.current = true
+        return true
+      },
       (error: Error) => {
         showWriteError(error, t('members.labels.create_error', { defaultValue: 'Could not create the label' }))
         return false
@@ -81,10 +93,11 @@ export const LabelsSection = () => {
         ))
       )}
       {data &&
-        (labels.length >= data.max ? (
+        (atLimit ? (
           <FacetHint>
-            {t('members.labels.error.limit', {
-              defaultValue: 'You have reached the limit of labels. Delete one to create another.',
+            {t('members.labels.limit_hint', {
+              count: data.max,
+              defaultValue: 'You already have {{count}} labels, the maximum. To create one, delete one first.',
             })}
           </FacetHint>
         ) : (
@@ -97,7 +110,15 @@ export const LabelsSection = () => {
           />
         ))}
       {labels.length > 0 && (
-        <Button variant='link' size='xs' alignSelf='flex-start' ms='2' onClick={() => setEditing(!editMode)}>
+        <Button
+          ref={editToggle}
+          variant='link'
+          size='xs'
+          alignSelf='flex-start'
+          ms='2'
+          aria-pressed={editMode}
+          onClick={() => setEditing(!editMode)}
+        >
           {editMode
             ? t('members.labels.edit_done', { defaultValue: 'Done, back to the list' })
             : t('members.labels.edit', { defaultValue: 'Edit labels' })}
