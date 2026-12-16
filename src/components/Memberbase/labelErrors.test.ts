@@ -30,6 +30,7 @@ describe('labelNameErrorMessage', () => {
   it('explains each name error', () => {
     expect(labelNameErrorMessage(t, 'required')).toBe('The label needs a name.')
     expect(labelNameErrorMessage(t, 'too_long')).toBe('The name is too long. Keep it to 28 characters or fewer.')
+    expect(labelNameErrorMessage(t, 'invalid')).toContain('not allowed')
     expect(labelNameErrorMessage(t, 'duplicate')).toBe('You already have a label with this name.')
   })
 })

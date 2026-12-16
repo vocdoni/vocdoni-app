@@ -258,7 +258,7 @@ export const useMembersSummary = (filter: MemberFilter = {}) => {
   return useQuery<MembersSummary, Error>({
     queryKey: [...QueryKeys.organization.members(address), 'summary', query.toString()],
     enabled: !!address,
-    // Adding, deleting or importing members changes the counts without invalidating this query
+    // Other tabs and the import job change the counts too, so they are never served stale.
     staleTime: 0,
     queryFn: () => bearedFetch<MembersSummary>(fetchUrl),
   })

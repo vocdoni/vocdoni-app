@@ -3,6 +3,7 @@ import { useOrganization } from '@vocdoni/react-components'
 import { ApiEndpoints } from '~components/Auth/api'
 import { useAuth } from '~components/Auth/useAuth'
 import { QueryKeys } from '~src/queries/keys'
+import { normalizeLabelName } from '~components/Memberbase/labelName'
 import { useInvalidateMembers } from '~src/queries/members'
 import { requireOrganizationAddress } from '~utils/organization'
 
@@ -31,7 +32,7 @@ export const useLabels = () => {
   return useQuery<MemberLabels, Error>({
     queryKey: QueryKeys.organization.labels(organization?.address),
     enabled: !!organization?.address,
-    // Assigning labels changes their counts without invalidating this query
+    // Other tabs and the import job change the counts too, so they are never served stale.
     staleTime: 0,
     refetchOnWindowFocus: false,
     queryFn: () =>
@@ -50,7 +51,7 @@ export const useCreateLabel = () => {
         ApiEndpoints.OrganizationLabels.replace('{address}', requireOrganizationAddress(organization)),
         {
           method: 'POST',
-          body: { name },
+          body: { name: normalizeLabelName(name) },
         }
       ),
     onSuccess: () => invalidateMembers(),
@@ -69,7 +70,7 @@ export const useRenameLabel = () => {
           '{labelId}',
           id
         ),
-        { method: 'PUT', body: { name } }
+        { method: 'PUT', body: { name: normalizeLabelName(name) } }
       ),
     onSuccess: () => invalidateMembers(),
   })

@@ -432,3 +432,28 @@ describe('useMembersSummary', () => {
     expect(bearedFetch).toHaveBeenCalledWith('organizations/0xorg/members/summary?labels=l1&groupId=g1')
   })
 })
+
+describe('usePaginatedMembers cache', () => {
+  it('keeps a separate cache entry for each filter', async () => {
+    const bearedFetch = vi.fn().mockResolvedValue({ members: [], pagination: {} })
+    setAuthMock({ bearedFetch })
+    setReactProvidersMock({ useOrganization: () => ({ organization: { address: '0xorg' } }) })
+    const queryClient = createTestQueryClient()
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <AllProviders queryClient={queryClient}>
+        <TestMemoryRouter initialEntries={['/']}>{children}</TestMemoryRouter>
+      </AllProviders>
+    )
+    const { rerender } = renderHook(({ labels }) => usePaginatedMembers({ filter: { labels } }), {
+      wrapper,
+      initialProps: { labels: ['l1'] },
+    })
+
+    await waitFor(() => expect(bearedFetch).toHaveBeenCalledTimes(1))
+    rerender({ labels: ['l2'] })
+
+    await waitFor(() => expect(bearedFetch).toHaveBeenCalledTimes(2))
+    expect(bearedFetch).toHaveBeenLastCalledWith('organizations/0xorg/members?page=1&limit=25&search=&labels=l2')
+    expect(queryClient.getQueryCache().findAll({ queryKey: ['organizations', 'members', '0xorg'] })).toHaveLength(2)
+  })
+})
