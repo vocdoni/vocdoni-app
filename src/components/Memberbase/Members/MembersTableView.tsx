@@ -8,7 +8,14 @@ import { EmptyMembersMessage } from './MembersEmpty'
 import { memberAlias } from './memberAlias'
 import { MemberLabelTags } from './MemberLabelTags'
 import { MemberRowDetail } from './MemberRowDetail'
-import { MemberExpandButton, MembersLoading, OpenMember, OpenRow, placeholderRowsStyle } from './MembersShared'
+import {
+  COLUMN_COUNT,
+  MemberExpandButton,
+  MembersLoading,
+  OpenMember,
+  OpenRow,
+  placeholderRowsStyle,
+} from './MembersShared'
 
 type MemberTableItemProps = {
   member: Member
@@ -18,9 +25,6 @@ type MemberTableItemProps = {
   onDelete: () => void
   openRow: OpenRow
 }
-
-// The checkbox, number, first and last name, email, labels and the expand button.
-export const COLUMN_COUNT = 7
 
 export const MembersList = ({ openMember }: { openMember: OpenMember }) => {
   const { data = [], isFetching, isUpdatingRows, isPlaceholderData } = useTable()
