@@ -682,11 +682,15 @@
       "add_to": "Add to a census",
       "added": "The selected members are now in \"{{name}}\".",
       "create_error": "Could not create the census",
+      "create_name": "New census name",
+      "create_placeholder": "New census",
+      "create_submit": "Create",
       "create_vote": "Create a vote with this census",
       "create_vote_all": "Create a vote with all members",
       "create_vote_empty": "Add members to the census to create a vote.",
       "created_one": "You created the census \"{{name}}\". It has {{count}} member.",
       "created_other": "You created the census \"{{name}}\". It has {{count}} members.",
+      "created_empty": "You created the census \"{{name}}\". It has no members yet.",
       "delete": {
         "confirm": "Delete census",
         "description": "The members are not deleted.",
@@ -701,7 +705,7 @@
       "duplicated": "You duplicated \"{{name}}\" as \"{{duplicate}}\".",
       "edit": "Edit censuses",
       "edit_done": "Done, back to the list",
-      "empty": "You have no censuses yet. Select members to create one.",
+      "empty": "You have no censuses yet. Create the first one below.",
       "empty_census": "This census has no members yet.",
       "error": {
         "signed": "Some of these members already have their ballot in a vote in progress, so they can't leave its census until it ends."
@@ -718,6 +722,8 @@
       "new": {
         "from_all": "All members",
         "from_census": "The members of \"{{name}}\"",
+        "from_label": "Label \"{{name}}\"",
+        "from_none": "No members",
         "from_selection_one": "The selected member",
         "from_selection_other": "The {{count}} selected members",
         "name_placeholder": "For example, Autumn assembly",
@@ -744,7 +750,9 @@
       "discard_title": "Discard your changes?"
     },
     "empty": {
+      "clear_filters": "Clear filters and search",
       "clear_search": "Clear the search",
+      "no_match_filters": "No member meets all the filters you have set.",
       "no_match_search": "No member has “{{search}}” in their name, surname, email or number.",
       "no_match_title": "No members match"
     },
@@ -752,6 +760,7 @@
       "birth_date": "Birth Date",
       "email": "Email",
       "firstname": "First Name",
+      "labels": "Labels",
       "member_number": "Member Number",
       "national_id": "National ID",
       "on_file": "Saved (hidden for privacy)",
@@ -905,6 +914,46 @@
         "too_many_rows": "This file has more than {{rows}} rows. Split it into smaller files and import each one.",
         "untitled_column": "Column {{letter}}"
       }
+    },
+    "labels": {
+      "create_error": "Could not create the label",
+      "create_name": "New label name",
+      "create_placeholder": "New label",
+      "create_submit": "Create",
+      "delete": {
+        "confirm": "Delete label",
+        "description_one": "1 member will lose this label. The members are not deleted and censuses do not change.",
+        "description_other": "{{count}} members will lose this label. The members are not deleted and censuses do not change.",
+        "description_none": "No member has this label. Members are not deleted and censuses do not change.",
+        "title": "Delete \"{{name}}\"?"
+      },
+      "delete_error": "Could not delete the label",
+      "delete_named": "Delete \"{{name}}\"",
+      "deleted": "You deleted the label \"{{name}}\".",
+      "edit": "Edit labels",
+      "edit_done": "Done, back to the list",
+      "empty": "You have no labels yet. Create the first one below.",
+      "error": {
+        "limit": "You have reached the limit of labels. Delete one to create another."
+      },
+      "limit_hint_one": "You already have {{count}} labels, the maximum. To create one, delete one first.",
+      "limit_hint_other": "You already have {{count}} labels, the maximum. To create one, delete one first.",
+      "load_error": "Could not load the labels",
+      "more_one": "+{{count}}",
+      "more_other": "+{{count}}",
+      "more_names": "Also {{names}}",
+      "name_error": {
+        "duplicate": "You already have a label with this name.",
+        "invalid": "The name has characters that are not allowed, such as a tab or a line break.",
+        "required": "The label needs a name.",
+        "too_long": "The name is too long. Keep it to 28 characters or fewer."
+      },
+      "name_label": "Label name",
+      "rename_error": "Could not rename the label",
+      "rename_named": "Rename \"{{name}}\"",
+      "renamed": "\"{{old}}\" is now called \"{{name}}\".",
+      "save_name": "Save name",
+      "title": "Labels"
     },
     "list": {
       "empty_description": "Add your first member to get started.",
@@ -1437,6 +1486,7 @@
         "title": "Choose who can vote"
       },
       "memberbase": {
+        "empty_hint": "A census with no members cannot be used for a vote. Add members to it first.",
         "label": "Select a census"
       },
       "status": {

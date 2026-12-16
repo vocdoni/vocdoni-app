@@ -691,12 +691,16 @@
       "add_to": "Afegeix a un cens",
       "added": "Els membres seleccionats ja són a «{{name}}».",
       "create_error": "No s'ha pogut crear el cens",
+      "create_name": "Nom del nou cens",
+      "create_placeholder": "Nou cens",
+      "create_submit": "Crea",
       "create_vote": "Fes una votació amb aquest cens",
       "create_vote_all": "Fes una votació amb tots els membres",
       "create_vote_empty": "Afegeix membres al cens per poder fer una votació.",
       "created_one": "Has creat el cens «{{name}}». Té {{count}} membre.",
       "created_many": "Has creat el cens «{{name}}». Té {{count}} membres.",
       "created_other": "Has creat el cens «{{name}}». Té {{count}} membres.",
+      "created_empty": "Has creat el cens «{{name}}». Encara no té membres.",
       "delete": {
         "confirm": "Elimina el cens",
         "description": "Els membres no s'eliminen.",
@@ -711,7 +715,7 @@
       "duplicated": "Has duplicat «{{name}}» com a «{{duplicate}}».",
       "edit": "Edita els censos",
       "edit_done": "Fet, torna a la llista",
-      "empty": "Encara no tens cap cens. Selecciona membres per crear-ne un.",
+      "empty": "Encara no tens cap cens. Crea el primer a sota.",
       "empty_census": "Aquest cens encara no té membres.",
       "error": {
         "signed": "Alguns d'aquests membres ja tenen la papereta d'una votació en marxa i no poden sortir del cens fins que acabi."
@@ -729,6 +733,8 @@
       "new": {
         "from_all": "Tots els membres",
         "from_census": "Els membres de «{{name}}»",
+        "from_label": "Etiqueta «{{name}}»",
+        "from_none": "Cap membre",
         "from_selection_one": "El membre seleccionat",
         "from_selection_many": "Els {{count}} membres seleccionats",
         "from_selection_other": "Els {{count}} membres seleccionats",
@@ -757,7 +763,9 @@
       "discard_title": "Descarta els canvis?"
     },
     "empty": {
+      "clear_filters": "Esborra els filtres i la cerca",
       "clear_search": "Esborra la cerca",
+      "no_match_filters": "Cap membre compleix tots els filtres que has definit.",
       "no_match_search": "Cap membre té «{{search}}» al nom, cognoms, correu o número.",
       "no_match_title": "Cap membre coincideix"
     },
@@ -765,6 +773,7 @@
       "birth_date": "Data de Naixement",
       "email": "Correu electrònic",
       "firstname": "Nom",
+      "labels": "Etiquetes",
       "member_number": "Número de Soci",
       "national_id": "Document d'Identitat",
       "on_file": "Desat (ocult per privacitat)",
@@ -935,6 +944,49 @@
         "too_many_rows": "Aquest fitxer té més de {{rows}} files. Divideix-lo en fitxers més petits i importa'ls d'un en un.",
         "untitled_column": "Columna {{letter}}"
       }
+    },
+    "labels": {
+      "create_error": "No s'ha pogut crear l'etiqueta",
+      "create_name": "Nom de la nova etiqueta",
+      "create_placeholder": "Nova etiqueta",
+      "create_submit": "Crea",
+      "delete": {
+        "confirm": "Esborra l'etiqueta",
+        "description_one": "1 membre perdrà aquesta etiqueta. Els membres no s'esborren i els censos no canvien.",
+        "description_many": "{{count}} membres perdran aquesta etiqueta. Els membres no s'esborren i els censos no canvien.",
+        "description_other": "{{count}} membres perdran aquesta etiqueta. Els membres no s'esborren i els censos no canvien.",
+        "description_none": "Cap membre té aquesta etiqueta. Els membres no s'esborren i els censos no canvien.",
+        "title": "Esborrar «{{name}}»?"
+      },
+      "delete_error": "No s'ha pogut esborrar l'etiqueta",
+      "delete_named": "Esborra «{{name}}»",
+      "deleted": "Has esborrat l'etiqueta «{{name}}».",
+      "edit": "Edita les etiquetes",
+      "edit_done": "Fet, torna a la llista",
+      "empty": "Encara no tens cap etiqueta. Crea'n la primera a sota.",
+      "error": {
+        "limit": "Has arribat al límit d'etiquetes. Esborra'n una per crear-ne una altra."
+      },
+      "limit_hint_one": "Ja tens {{count}} etiquetes, el màxim. Per crear-ne una, esborra'n una primer.",
+      "limit_hint_many": "Ja tens {{count}} etiquetes, el màxim. Per crear-ne una, esborra'n una primer.",
+      "limit_hint_other": "Ja tens {{count}} etiquetes, el màxim. Per crear-ne una, esborra'n una primer.",
+      "load_error": "No s'han pogut carregar les etiquetes",
+      "more_one": "+{{count}}",
+      "more_many": "+{{count}}",
+      "more_other": "+{{count}}",
+      "more_names": "També {{names}}",
+      "name_error": {
+        "duplicate": "Ja tens una etiqueta amb aquest nom.",
+        "invalid": "El nom té caràcters no permesos, com un tabulador o un salt de línia.",
+        "required": "L'etiqueta necessita un nom.",
+        "too_long": "El nom és massa llarg. Deixa'l en 28 caràcters o menys."
+      },
+      "name_label": "Nom de l'etiqueta",
+      "rename_error": "No s'ha pogut canviar el nom de l'etiqueta",
+      "rename_named": "Canvia el nom de «{{name}}»",
+      "renamed": "«{{old}}» ara es diu «{{name}}».",
+      "save_name": "Desa el nom",
+      "title": "Etiquetes"
     },
     "list": {
       "empty_description": "Afegeix el teu primer membre per començar.",
@@ -1483,6 +1535,7 @@
         "title": "Tria qui pot votar"
       },
       "memberbase": {
+        "empty_hint": "Un cens sense membres no es pot usar en una votació. Afegeix-li membres primer.",
         "label": "Tria un cens"
       },
       "status": {
