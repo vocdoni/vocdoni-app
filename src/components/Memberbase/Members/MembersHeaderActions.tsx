@@ -10,7 +10,7 @@ export const MembersHeaderActions = () => {
 
   return (
     <Flex gap='2'>
-      <Button asChild variant='outline'>
+      <Button asChild variant='outline' size='sm'>
         {/* data-testid: the e2e flow opens the import wizard through this link */}
         <RouterLink to={Routes.dashboard.memberbase.import} data-testid='members-import-open'>
           <Icon as={UploadIcon} />
@@ -20,7 +20,7 @@ export const MembersHeaderActions = () => {
       <MemberManager
         restoreDraft
         control={
-          <Button>
+          <Button size='sm' variant='outline'>
             <Icon as={AddIcon} />
             {t('memberbase.add_member.button', { defaultValue: 'Add Member' })}
           </Button>

@@ -1,9 +1,10 @@
-import { Button, Flex, Heading, Text } from '@chakra-ui/react'
+import { Button, Flex, Heading, Icon, Text } from '@chakra-ui/react'
 import { type ReactNode, useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useOutletContext } from 'react-router'
 import { useAllGroups } from '~src/queries/groups'
 import { useLabels } from '~src/queries/labels'
+import { ForwardIcon } from '~theme/icons'
 import { MemberbaseTabsContext } from '..'
 import { CensusVotesPopover } from './CensusVotesPopover'
 import { conditionLabel } from './conditionLabels'
@@ -46,9 +47,9 @@ export const ViewHeader = ({ count, children }: ViewHeaderProps) => {
     <Flex
       direction={{ base: 'column', md: 'row' }}
       justify='space-between'
-      align='flex-start'
+      align={{ base: 'flex-start', md: 'flex-end' }}
       gap='4'
-      mb={{ base: '5', md: '6', lg: '8' }}
+      mb='3.5'
     >
       <Flex direction='column' gap='1'>
         <Heading as='h2' textStyle='view-title'>
@@ -68,7 +69,7 @@ export const ViewHeader = ({ count, children }: ViewHeaderProps) => {
       {voteGroupId && !hideVote && (
         <Flex align='center' gap='3' flexWrap='wrap'>
           {isEmptyCensus && (
-            <Text id={emptyHintId} textStyle='caption' color='fg.subtle'>
+            <Text id={emptyHintId} textStyle='caption' color='fg.subtle' maxW='56' textAlign={{ md: 'end' }}>
               {t('members.censuses.create_vote_empty', {
                 defaultValue: 'Add members to the census to create a vote.',
               })}
@@ -83,6 +84,7 @@ export const ViewHeader = ({ count, children }: ViewHeaderProps) => {
             {censusId
               ? t('members.censuses.create_vote', { defaultValue: 'Create a vote with this census' })
               : t('members.censuses.create_vote_all', { defaultValue: 'Create a vote with all members' })}
+            <Icon as={ForwardIcon} />
           </Button>
         </Flex>
       )}

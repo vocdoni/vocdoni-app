@@ -770,7 +770,7 @@
       "discard_title": "Discard your changes?"
     },
     "empty": {
-      "clear_filters": "Clear filters and search",
+      "clear_filters": "Remove filters and search",
       "clear_search": "Clear the search",
       "no_match_filters": "No member meets all the filters you have set.",
       "no_match_search": "No member has “{{search}}” in their name, surname, email or number.",

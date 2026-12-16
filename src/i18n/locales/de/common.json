@@ -770,7 +770,7 @@
       "discard_title": "Änderungen verwerfen?"
     },
     "empty": {
-      "clear_filters": "Filter und Suche zurücksetzen",
+      "clear_filters": "Filter und Suche entfernen",
       "clear_search": "Suche zurücksetzen",
       "no_match_filters": "Kein Mitglied erfüllt alle eingestellten Filter.",
       "no_match_search": "Kein Mitglied hat „{{search}}“ in Name, Nachname, E-Mail oder Nummer.",

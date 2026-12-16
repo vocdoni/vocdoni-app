@@ -770,7 +770,7 @@
       "discard_title": "Baztertu aldaketak?"
     },
     "empty": {
-      "clear_filters": "Garbitu iragazkiak eta bilaketa",
+      "clear_filters": "Kendu iragazkiak eta bilaketa",
       "clear_search": "Garbitu bilaketa",
       "no_match_filters": "Ez dago iragazki guztiak betetzen dituen kiderik.",
       "no_match_search": "Ez dago izenean, abizenean, e-mailean edo zenbakian «{{search}}» duen kiderik.",

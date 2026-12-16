@@ -23,8 +23,10 @@ export const MembersLoading = () => (
 export const placeholderRowsStyle = (isUpdatingRows: boolean, isPlaceholderData: boolean) => ({
   'aria-busy': isUpdatingRows || undefined,
   inert: isPlaceholderData || undefined,
-  opacity: isUpdatingRows ? ('dimmed' as const) : ('[1]' as const),
-  transition: '[opacity 0.15s ease-out]' as const,
+  opacity: isUpdatingRows ? ('dimmed' as const) : ('opaque' as const),
+  transitionProperty: 'common' as const,
+  transitionDuration: 'fast' as const,
+  transitionTimingFunction: 'ease-out' as const,
 })
 
 export type OpenEdits = { hasChanges: boolean; isSubmitting: boolean }

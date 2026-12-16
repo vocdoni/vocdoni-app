@@ -1,4 +1,4 @@
-import { Box, Button, Card, Checkbox, Flex, Table, Text, useDisclosure } from '@chakra-ui/react'
+import { Box, Button, Card, Checkbox, Flex, Icon, Table, Text, useDisclosure } from '@chakra-ui/react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useOutletContext, useSearchParams } from 'react-router'
@@ -15,6 +15,7 @@ import {
 import { EmptyState } from '~components/ui/EmptyState'
 import { useTableAsCards } from '~components/ui/useTableAsCards'
 import { useAuth } from '~components/Auth/useAuth'
+import { AddIcon } from '~theme/icons'
 import { ImportProgress } from '../Import/ImportProgress'
 import { getStoredImportJobId, readAccountId, setStoredImportJobId } from '../importJobStorage'
 import { useTable } from '../TableProvider'
@@ -159,44 +160,48 @@ const MembersTable = () => {
           )
         }
       >
-        <Flex align='center' gap='2' flexWrap='wrap'>
+        <Flex align='center' gap='2' flexWrap='wrap' hideFrom='md'>
           <Text textStyle='body-sm' color='fg.subtle'>
             {sortText}
           </Text>
           {urlSort && (
             // Sort headers exist only in the desktop table, so on a phone the sort is cleared here.
-            <Button size='xs' variant='outline' hideFrom='md' onClick={clearSort}>
+            <Button size='xs' variant='outline' onClick={clearSort}>
               {t('members.table.clear_sort', { defaultValue: 'Clear sort' })}
             </Button>
           )}
         </Flex>
       </ViewHeader>
       <Card.Root ref={openMember.openRow.listRef} tabIndex={-1} variant='frame' selectable focusTarget>
-        <Card.Header data-selected={selectedRows.length > 0 || undefined}>
-          {selectedRows.length > 0 ? (
-            <MemberBulkActions selection={selection} onDelete={openDeleteSelected} onNewCensus={onOpenNewCensus} />
-          ) : (
-            <Flex justify='space-between' align='center' gap='2' flexWrap='wrap'>
-              <MemberFilters
-                onDeleteAll={censusId || searching ? undefined : openDeleteAll}
-                searchLocked={openMember.hasChanges}
-              />
-              {censusId ? (
-                <Button size='sm' variant='outline' onClick={onOpenAddMembers}>
-                  {t('members.censuses.add_members', { defaultValue: 'Add members' })}
-                </Button>
-              ) : (
-                <MembersHeaderActions />
-              )}
-            </Flex>
-          )}
-        </Card.Header>
+        {!isEmptyCensus && (
+          <Card.Header data-selected={selectedRows.length > 0 || undefined}>
+            {selectedRows.length > 0 ? (
+              <MemberBulkActions selection={selection} onDelete={openDeleteSelected} onNewCensus={onOpenNewCensus} />
+            ) : (
+              <Flex justify='space-between' align='center' gap='2' flexWrap='wrap'>
+                <MemberFilters
+                  onDeleteAll={censusId || searching ? undefined : openDeleteAll}
+                  searchLocked={openMember.hasChanges}
+                />
+                {censusId ? (
+                  <Button size='sm' variant='outline' onClick={onOpenAddMembers}>
+                    <Icon as={AddIcon} />
+                    {t('members.censuses.add_members', { defaultValue: 'Add members' })}
+                  </Button>
+                ) : (
+                  <MembersHeaderActions />
+                )}
+              </Flex>
+            )}
+          </Card.Header>
+        )}
         {isEmptyCensus ? (
           <EmptyState
-            size='md'
+            size='lg'
             title={t('members.censuses.empty_census', { defaultValue: 'This census has no members yet.' })}
           >
-            <Button size='sm' variant='outline' onClick={onOpenAddMembers}>
+            <Button variant='outline' onClick={onOpenAddMembers}>
+              <Icon as={AddIcon} />
               {t('members.censuses.add_members', { defaultValue: 'Add members' })}
             </Button>
           </EmptyState>
@@ -248,7 +253,7 @@ const MembersTable = () => {
                 </Table.Row>
               </Table.Header>
               <MembersList openMember={openMember} />
-              <Table.Caption p='4'>
+              <Table.Caption>
                 <RoutedPaginatedTableFooter rowsPerPage={false} summary={<MembersRangeSummary />} />
               </Table.Caption>
             </Table.Root>

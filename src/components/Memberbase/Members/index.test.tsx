@@ -893,7 +893,7 @@ describe('MembersTable labels, filters and census', () => {
 
     expect(screen.getByText('No members match')).toBeInTheDocument()
     expect(screen.queryByText('This census has no members yet.')).not.toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Clear filters and search' }))
+    await user.click(screen.getByRole('button', { name: 'Remove filters and search' }))
 
     expect(navigateMock).toHaveBeenCalledWith(expect.not.stringContaining('labels'))
     expect(setSearchMock).toHaveBeenCalledWith('')

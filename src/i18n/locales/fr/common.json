@@ -787,7 +787,7 @@
       "discard_title": "Abandonner vos modifications ?"
     },
     "empty": {
-      "clear_filters": "Effacer les filtres et la recherche",
+      "clear_filters": "Retirer les filtres et la recherche",
       "clear_search": "Effacer la recherche",
       "no_match_filters": "Aucun membre ne répond à tous les filtres définis.",
       "no_match_search": "Aucun membre ne contient « {{search}} » dans son nom, son nom de famille, son e-mail ou son numéro.",

@@ -787,7 +787,7 @@
       "discard_title": "Scartare le modifiche?"
     },
     "empty": {
-      "clear_filters": "Cancella filtri e ricerca",
+      "clear_filters": "Rimuovi filtri e ricerca",
       "clear_search": "Cancella la ricerca",
       "no_match_filters": "Nessun membro soddisfa tutti i filtri che hai impostato.",
       "no_match_search": "Nessun membro ha «{{search}}» nel nome, nel cognome, nell’email o nel numero.",
