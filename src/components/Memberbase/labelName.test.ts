@@ -42,6 +42,15 @@ describe('labelNameError', () => {
     expect(labelNameError('urgent  now', [label('a', 'Urgent now')])).toBe('duplicate')
   })
 
+  it('keeps Cyrillic marks, so й is not a duplicate of и, nor ё of е', () => {
+    expect(labelNameError('й', [label('a', 'и')])).toBeNull()
+    expect(labelNameError('ё', [label('a', 'е')])).toBeNull()
+  })
+
+  it('folds Latin accents, so é is a duplicate of e', () => {
+    expect(labelNameError('é', [label('a', 'e')])).toBe('duplicate')
+  })
+
   it('keeps the marks of other scripts, so they are not duplicates of the bare letters', () => {
     // Hebrew sheva (U+05B0) is outside the Latin combining range the backend strips
     expect(labelNameError('k', [label('a', 'k\u05B0')])).toBeNull()
