@@ -41,7 +41,9 @@ if (isProduction && !process.env.APP_URL?.trim()) {
 // The custom-domain check reads the browser's host, which a Host-rewriting proxy only passes on in X-Forwarded-Host.
 const hasCustomDomains = (() => {
   try {
-    return Object.keys(JSON.parse(process.env.CUSTOM_ORGANIZATION_DOMAINS || '{}') ?? {}).length > 0
+    // Same shape rule as resolveCustomOrganizationDomains: only a plain object counts.
+    const domains = JSON.parse(process.env.CUSTOM_ORGANIZATION_DOMAINS || '{}')
+    return !!domains && typeof domains === 'object' && !Array.isArray(domains) && Object.keys(domains).length > 0
   } catch {
     return false
   }
