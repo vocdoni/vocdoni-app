@@ -8,7 +8,10 @@ import { CensusEditList } from './CensusEditList'
 const mutations = vi.hoisted(() => ({ update: vi.fn(), duplicate: vi.fn(), remove: vi.fn() }))
 const votesMock = vi.hoisted(() => ({ value: { rows: [], complete: false } as unknown }))
 
-vi.mock('~src/queries/votes', () => ({ useCensusVotes: () => votesMock.value }))
+vi.mock('~src/queries/votes', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('~src/queries/votes')>()),
+  useCensusVotes: () => votesMock.value,
+}))
 
 vi.mock('~src/queries/groups', async (importOriginal) => {
   const actual = await importOriginal<typeof import('~src/queries/groups')>()

@@ -4,11 +4,10 @@ import { useTranslation } from 'react-i18next'
 import { useToast } from '~components/Toast'
 import { ConfirmDialog } from '~components/ui/ConfirmDialog'
 import { FacetEditBox, FacetEditRow } from '~components/ui/FacetList'
-import { useVoteText } from '~i18n/use-vote-text'
 import { type Group, useDeleteGroup, useDuplicateGroup, useUpdateGroup } from '~src/queries/groups'
-import { useCensusVotes } from '~src/queries/votes'
+import { useCensusVotes, useVoteTitle } from '~src/queries/votes'
 import { CopyIcon, DeleteIcon, EditIcon } from '~theme/icons'
-import { type VoteRow, type VoteState } from '~utils/vote-state'
+import { type VoteState } from '~utils/vote-state'
 import { useCensusParam } from '../Members/membersNavigation'
 import { censusNameErrorMessage } from '../censusErrors'
 import { censusNameError, nextDuplicateName, normalizeCensusName } from '../censusName'
@@ -90,6 +89,66 @@ const CensusRenameForm = ({ census, censuses, onDone }: CensusRenameFormProps) =
 // Votes in these states still take the census's members, so deleting it changes them.
 const IN_PROGRESS: VoteState[] = ['ready', 'live', 'paused']
 
+type CensusDeleteDialogProps = {
+  census: Group
+  loading: boolean
+  onCancel: () => void
+  onConfirm: () => void
+}
+
+// Mounted only while a census is being deleted, so the votes that use it are read for this dialog alone.
+const CensusDeleteDialog = ({ census, loading, onCancel, onConfirm }: CensusDeleteDialogProps) => {
+  const { t } = useTranslation()
+  const votes = useCensusVotes(census.id)
+  const voteTitle = useVoteTitle()
+
+  // Until the votes are read in full, the census's own vote count is the only sign of them.
+  const deleteWarning = (): string | undefined => {
+    if (!votes.complete) {
+      return census.censusIds.length > 0
+        ? t('members.censuses.delete.warning', {
+            defaultValue: 'Votes use this census: its members will no longer be able to vote in them.',
+          })
+        : undefined
+    }
+    // Deleting only changes what votes use the census: a draft loses it and a vote in progress loses its members.
+    const inProgress = votes.rows.filter(({ state }) => IN_PROGRESS.includes(state))
+    const sentences: string[] = []
+    if (inProgress.length) {
+      sentences.push(
+        t('members.censuses.delete.warning_live', {
+          defaultValue:
+            'Votes in progress use this census, and their members will no longer be able to vote in them: {{votes}}.',
+          votes: inProgress.map((row) => `"${voteTitle(row)}"`).join(', '),
+        })
+      )
+    }
+    for (const row of votes.rows.filter(({ state }) => state === 'draft')) {
+      sentences.push(
+        t('members.censuses.delete.warning_draft', {
+          defaultValue: 'The draft "{{name}}" will be left without a census.',
+          name: voteTitle(row),
+        })
+      )
+    }
+    return sentences.join(' ') || undefined
+  }
+
+  return (
+    <ConfirmDialog
+      open
+      onOpenChange={({ open }) => (!open ? onCancel() : undefined)}
+      title={t('members.censuses.delete.title', { defaultValue: 'Delete "{{name}}"?', name: census.title })}
+      description={t('members.censuses.delete.description', { defaultValue: 'The members are not deleted.' })}
+      warning={deleteWarning()}
+      confirmText={t('members.censuses.delete.confirm', { defaultValue: 'Delete census' })}
+      cancelText={t('memberbase.delete_member.cancel', { defaultValue: 'No, go back' })}
+      loading={loading}
+      onConfirm={onConfirm}
+    />
+  )
+}
+
 // The census list in edit mode: each row offers duplicate, rename and delete.
 export const CensusEditList = ({ censuses }: { censuses: Group[] }) => {
   const { t } = useTranslation()
@@ -98,9 +157,6 @@ export const CensusEditList = ({ censuses }: { censuses: Group[] }) => {
   const { censusId, setCensus } = useCensusParam()
   const [renamingId, setRenamingId] = useState<string | null>(null)
   const [deleting, setDeleting] = useState<Group | null>(null)
-  // The votes that use the census being deleted, named in its warning.
-  const deletingVotes = useCensusVotes(deleting?.id)
-  const { text } = useVoteText()
   // The rename form unmounts with its row's Rename button, so focus goes back to that button once it returns.
   const focusRenameOf = useRef<string | null>(null)
   const duplicateGroup = useDuplicateGroup()
@@ -166,42 +222,6 @@ export const CensusEditList = ({ censuses }: { censuses: Group[] }) => {
     })
   }
 
-  const voteTitle = ({ process, state }: VoteRow) =>
-    text(process.title) ||
-    (state === 'draft' ? t('drafts.not_defined', { defaultValue: 'Not defined yet' }) : process.id)
-
-  // Deleting only changes what votes use the census: a draft loses it and a vote in progress loses its members.
-  // Until the votes are read in full, the census's own vote count is the only sign of them.
-  const deleteWarning = (census: Group): string | undefined => {
-    if (!deletingVotes.complete) {
-      return census.censusIds.length > 0
-        ? t('members.censuses.delete.warning', {
-            defaultValue: 'Votes use this census: its members will no longer be able to vote in them.',
-          })
-        : undefined
-    }
-    const inProgress = deletingVotes.rows.filter(({ state }) => IN_PROGRESS.includes(state))
-    const sentences: string[] = []
-    if (inProgress.length) {
-      sentences.push(
-        t('members.censuses.delete.warning_live', {
-          defaultValue:
-            'Votes in progress use this census, and their members will no longer be able to vote in them: {{votes}}.',
-          votes: inProgress.map((row) => `"${voteTitle(row)}"`).join(', '),
-        })
-      )
-    }
-    for (const row of deletingVotes.rows.filter(({ state }) => state === 'draft')) {
-      sentences.push(
-        t('members.censuses.delete.warning_draft', {
-          defaultValue: 'The draft "{{name}}" will be left without a census.',
-          name: voteTitle(row),
-        })
-      )
-    }
-    return sentences.join(' ') || undefined
-  }
-
   return (
     <>
       {censuses.map((census) =>
@@ -250,15 +270,10 @@ export const CensusEditList = ({ censuses }: { censuses: Group[] }) => {
         )
       )}
       {deleting && (
-        <ConfirmDialog
-          open
-          onOpenChange={({ open }) => (!open ? setDeleting(null) : undefined)}
-          title={t('members.censuses.delete.title', { defaultValue: 'Delete "{{name}}"?', name: deleting.title })}
-          description={t('members.censuses.delete.description', { defaultValue: 'The members are not deleted.' })}
-          warning={deleteWarning(deleting)}
-          confirmText={t('members.censuses.delete.confirm', { defaultValue: 'Delete census' })}
-          cancelText={t('memberbase.delete_member.cancel', { defaultValue: 'No, go back' })}
+        <CensusDeleteDialog
+          census={deleting}
           loading={deleteGroup.isPending}
+          onCancel={() => setDeleting(null)}
           onConfirm={confirmDelete}
         />
       )}

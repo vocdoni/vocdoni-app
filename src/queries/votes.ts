@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { useAuth } from '~components/Auth/useAuth'
 import { clearStoredDraftId } from '~components/Process/Create/draft-storage'
 import { useToast } from '~components/Toast'
+import { useVoteText } from '~i18n/use-vote-text'
 import { useApiClient } from '~src/providers/ApiClientProvider'
 import { sameAddress } from '~utils/address'
 import { useNow } from '~utils/use-now'
@@ -21,13 +22,18 @@ const VOTES_PAGE_LIMIT = 100
 const VOTES_MAX_PAGES = 50
 // An open list learns about a pause, an early end or a draft made elsewhere (window focus does not refetch).
 const VOTES_REFRESH_MS = 60_000
+// A census's vote list is read by the members page, which only needs to be fresh enough for a count.
+const CENSUS_VOTES_STALE_MS = 30_000
 
 /**
  * Every process of the organization, drafts included, in one cached array. The list API cannot filter by vote
  * state, count per state or sort, so the list derives all three on the client from the full set.
  * `published` is omitted on purpose: a manager then gets drafts too, which `published: false` + `status` cannot.
  */
-export const useOrganizationVotes = () => {
+export const useOrganizationVotes = ({
+  staleTime = 0,
+  refetchInterval = VOTES_REFRESH_MS,
+}: { staleTime?: number; refetchInterval?: number | false } = {}) => {
   const { client } = useApiClient()
   const { organization } = useOrganization()
   const address = organization?.address
@@ -37,8 +43,8 @@ export const useOrganizationVotes = () => {
     enabled: !!address,
     // No stale time (the app default is 30 s): the list refetches on every visit, so a vote published or a draft saved
     // a moment ago shows at once. Filters are child routes of the same mounted page, so they never refetch.
-    staleTime: 0,
-    refetchInterval: VOTES_REFRESH_MS,
+    staleTime,
+    refetchInterval,
     queryFn: async ({ signal }) => {
       if (!address) throw new Error('Cannot list votes with no organization address selected')
       const processes: VotingProcessResponse[] = []
@@ -65,7 +71,8 @@ const VOTES_READ_LIMIT = VOTES_MAX_PAGES * VOTES_PAGE_LIMIT
  * so a count from `rows` is only exact when it is true.
  */
 export const useCensusVotes = (groupId: string | undefined): { rows: VoteRow[]; complete: boolean } => {
-  const { data: processes } = useOrganizationVotes()
+  // No refresh of its own: the votes page keeps the list fresh, and a count a few seconds old is good enough here.
+  const { data: processes } = useOrganizationVotes({ staleTime: CENSUS_VOTES_STALE_MS, refetchInterval: false })
   const now = useNow()
   const memoryVersion = usePauseMemoryVersion()
   const rows = useMemo(
@@ -78,6 +85,15 @@ export const useCensusVotes = (groupId: string | undefined): { rows: VoteRow[]; 
     [processes, groupId, now, memoryVersion]
   )
   return { rows, complete: !!processes && processes.length < VOTES_READ_LIMIT }
+}
+
+/** A vote's name in a list or a sentence: its title, else what a draft without one is called (as the votes list shows). */
+export const useVoteTitle = () => {
+  const { t } = useTranslation()
+  const { text } = useVoteText()
+  return ({ process, state }: VoteRow): string =>
+    text(process.title) ||
+    (state === 'draft' ? t('drafts.not_defined', { defaultValue: 'Not defined yet' }) : process.id)
 }
 
 /**
