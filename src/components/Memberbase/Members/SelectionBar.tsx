@@ -1,13 +1,11 @@
 import { Box, Button, Flex, Icon, Text } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
-import { paymentErrorToastOptions } from '~components/Pricing/payment-errors'
-import { useBuyRoomAction } from '~components/Pricing/useBuyRoomAction'
 import { ResponsiveMenu, type ResponsiveMenuItem } from '~components/ui/ResponsiveMenu'
-import { useToast } from '~components/Toast'
-import { type Group, useAllGroups, useUpdateGroup } from '~src/queries/groups'
+import { type Group, useAllGroups } from '~src/queries/groups'
 import { AddToListIcon, DeleteIcon } from '~theme/icons'
 import { useTable } from '../TableProvider'
-import { censusWriteErrorMessage } from '../censusErrors'
+import { useCensusParam } from './membersNavigation'
+import { useCensusMemberWrites } from './useCensusMemberWrites'
 
 type MemberBulkActionsProps = {
   onDelete: () => void
@@ -16,43 +14,14 @@ type MemberBulkActionsProps = {
 
 export const MemberBulkActions = ({ onDelete, onNewCensus }: MemberBulkActionsProps) => {
   const { t } = useTranslation()
-  const toast = useToast()
-  const buyRoomAction = useBuyRoomAction()
   const { selectedRows, resetSelectedRows } = useTable()
+  const { censusId } = useCensusParam()
   const { data } = useAllGroups()
-  const updateGroup = useUpdateGroup()
+  const { isPending, addMembers, removeMembers } = useCensusMemberWrites()
+  const census = data?.censuses.find((group) => group.id === censusId)
+  const selectedIds = selectedRows.map((row) => row.id)
 
-  const addToCensus = (census: Group) => {
-    updateGroup.mutate(
-      { groupId: census.id, body: { addMembers: selectedRows.map((row) => row.id) } },
-      {
-        onSuccess: () => {
-          toast({
-            title: t('members.censuses.added', {
-              defaultValue: 'The selected members are now in "{{name}}".',
-              name: census.title,
-            }),
-            type: 'success',
-            duration: 3000,
-            isClosable: true,
-          })
-          resetSelectedRows()
-        },
-        onError: (error: Error) => {
-          const writeError = censusWriteErrorMessage(t, error)
-          toast({
-            title: t('members.censuses.add_error', { defaultValue: 'Could not add the members' }),
-            description: writeError?.message,
-            type: 'error',
-            duration: 3000,
-            isClosable: true,
-            action: buyRoomAction(error),
-            ...(writeError?.payment ? paymentErrorToastOptions : {}),
-          })
-        },
-      }
-    )
-  }
+  const addToCensus = (census: Group) => addMembers(census, selectedIds, resetSelectedRows)
 
   const menuItems: ResponsiveMenuItem[] = [
     ...(data?.censuses ?? []).map((census) => ({
@@ -83,20 +52,35 @@ export const MemberBulkActions = ({ onDelete, onNewCensus }: MemberBulkActionsPr
         {t('members.table.clear_selection', { defaultValue: 'Clear selection' })}
       </Button>
       <Box flex='1' />
-      <ResponsiveMenu
-        label={t('members.censuses.add_to', { defaultValue: 'Add to a census' })}
-        trigger={
-          <Button size='sm' variant='outline'>
-            <Icon as={AddToListIcon} />
-            {t('members.censuses.add_to', { defaultValue: 'Add to a census' })}
+      {censusId ? (
+        census && (
+          <Button
+            size='sm'
+            variant='outline'
+            disabled={isPending}
+            onClick={() => removeMembers(census, selectedIds, resetSelectedRows)}
+          >
+            {t('members.censuses.remove', { defaultValue: 'Remove from census' })}
           </Button>
-        }
-        items={menuItems}
-      />
-      <Button size='sm' variant='danger' onClick={() => onDelete()}>
-        <Icon as={DeleteIcon} />
-        {t('members.table.bulk_delete', { defaultValue: 'Delete' })}
-      </Button>
+        )
+      ) : (
+        <>
+          <ResponsiveMenu
+            label={t('members.censuses.add_to', { defaultValue: 'Add to a census' })}
+            trigger={
+              <Button size='sm' variant='outline'>
+                <Icon as={AddToListIcon} />
+                {t('members.censuses.add_to', { defaultValue: 'Add to a census' })}
+              </Button>
+            }
+            items={menuItems}
+          />
+          <Button size='sm' variant='danger' onClick={() => onDelete()}>
+            <Icon as={DeleteIcon} />
+            {t('members.table.bulk_delete', { defaultValue: 'Delete' })}
+          </Button>
+        </>
+      )}
     </Flex>
   )
 }

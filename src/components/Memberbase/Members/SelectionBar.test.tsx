@@ -1,12 +1,13 @@
 import userEvent from '@testing-library/user-event'
 import { ApiErrorCode } from '@vocdoni/api-client'
-import { ApiError } from '~components/Auth/api'
+import { ApiError, ErrorCode } from '~components/Auth/api'
 import { render, screen } from '~src/test-utils'
 import type { Group } from '~src/queries/groups'
 import { MemberBulkActions } from './SelectionBar'
 
 const mocks = vi.hoisted(() => ({
   censuses: [] as Group[],
+  censusId: null as string | null,
   update: vi.fn(),
   resetSelectedRows: vi.fn(),
   toast: vi.fn(),
@@ -20,6 +21,10 @@ vi.mock('~src/queries/groups', async (importOriginal) => {
     useUpdateGroup: () => ({ mutate: mocks.update, isPending: false }),
   }
 })
+
+vi.mock('./membersNavigation', () => ({
+  useCensusParam: () => ({ censusId: mocks.censusId, setCensus: vi.fn() }),
+}))
 
 vi.mock('../TableProvider', () => ({
   useTable: () => ({
@@ -69,6 +74,7 @@ const openMenu = async () => {
 describe('MemberBulkActions: add to a census', () => {
   beforeEach(() => {
     mocks.censuses = [census('c1', 'Board', 3), census('c2', 'Assembly', 0)]
+    mocks.censusId = null
     mocks.update.mockReset()
     mocks.resetSelectedRows.mockReset()
     mocks.toast.mockReset()
@@ -122,5 +128,67 @@ describe('MemberBulkActions: add to a census', () => {
 
     expect(onNewCensus).toHaveBeenCalledTimes(1)
     expect(mocks.update).not.toHaveBeenCalled()
+  })
+})
+
+describe('MemberBulkActions: remove from a census', () => {
+  beforeEach(() => {
+    mocks.censuses = [census('c1', 'Board', 3)]
+    mocks.censusId = 'c1'
+    mocks.update.mockReset()
+    mocks.resetSelectedRows.mockReset()
+    mocks.toast.mockReset()
+  })
+
+  it('offers only removal in a census, with no add menu or delete', () => {
+    renderBar()
+
+    expect(screen.getByRole('button', { name: 'Remove from census' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Add to a census' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument()
+  })
+
+  it('removes the selected members from the census, with no confirmation', async () => {
+    renderBar()
+    await userEvent.click(screen.getByRole('button', { name: 'Remove from census' }))
+
+    expect(mocks.update).toHaveBeenCalledTimes(1)
+    expect(mocks.update).toHaveBeenCalledWith(
+      { groupId: 'c1', body: { removeMembers: ['m1', 'm2'] } },
+      expect.any(Object)
+    )
+  })
+
+  it('says a member with a ballot in a vote in progress cannot leave, and keeps the selection', async () => {
+    mocks.update.mockImplementation((_variables, options) =>
+      options.onError(
+        new ApiError(
+          { error: 'raw', code: ErrorCode.CensusMemberAlreadySignedFor },
+          new Response(null, { status: 400 })
+        )
+      )
+    )
+    renderBar()
+    await userEvent.click(screen.getByRole('button', { name: 'Remove from census' }))
+
+    expect(mocks.toast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: 'Could not remove the members',
+        description: expect.stringContaining('ballot in a vote in progress'),
+        type: 'error',
+      })
+    )
+    expect(mocks.resetSelectedRows).not.toHaveBeenCalled()
+  })
+
+  it('clears the selection and says how many left once removed', async () => {
+    mocks.update.mockImplementation((_variables, options) => options.onSuccess())
+    renderBar()
+    await userEvent.click(screen.getByRole('button', { name: 'Remove from census' }))
+
+    expect(mocks.toast).toHaveBeenCalledWith(
+      expect.objectContaining({ title: '2 members removed from "Board".', type: 'success' })
+    )
+    expect(mocks.resetSelectedRows).toHaveBeenCalledTimes(1)
   })
 })

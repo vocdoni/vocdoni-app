@@ -12,6 +12,9 @@ import {
   within,
 } from '~src/test-utils'
 import { resetReactProvidersMock, setReactProvidersMock } from '~src/test-utils-react-providers-mock'
+import { generatePath } from 'react-router'
+import { Routes } from '~routes'
+import type { Group } from '~src/queries/groups'
 import { TableProvider } from '../TableProvider'
 import MembersTable from './index'
 
@@ -69,7 +72,9 @@ vi.mock('~src/queries/groups', async (importOriginal) => {
     ...actual,
     useGroups: () => ({ data: [], isLoading: false, isFetched: true, error: null }),
     useCreateGroup: () => ({ mutate: vi.fn(), isPending: false }),
-    useUpdateGroup: () => ({ mutate: vi.fn(), isPending: false }),
+    useAllGroups: () => ({ data: { censuses: groupsState.censuses, autoGroup: groupsState.autoGroup } }),
+    useGroup: () => ({ data: groupsState.detail }),
+    useUpdateGroup: () => ({ mutate: groupUpdate.mutate, isPending: false }),
   }
 })
 
@@ -83,6 +88,13 @@ vi.mock('./Manager', () => ({
 }))
 
 const navigateMock = vi.hoisted(() => vi.fn())
+// The groups the census header, the selection bar and the add dialog read
+const groupsState = vi.hoisted(() => ({
+  censuses: [] as Group[],
+  autoGroup: undefined as Group | undefined,
+  detail: undefined as (Group & { memberIds?: string[] }) | undefined,
+}))
+const groupUpdate = vi.hoisted(() => ({ mutate: vi.fn() }))
 
 const originalMatchMedia = window.matchMedia
 
@@ -105,6 +117,9 @@ const setDesktop = (matches: boolean) =>
 
 afterEach(() => {
   Object.defineProperty(window, 'matchMedia', { writable: true, value: originalMatchMedia })
+  groupsState.censuses = []
+  groupsState.autoGroup = undefined
+  groupUpdate.mutate.mockReset()
 })
 
 vi.mock('react-router', async (importOriginal) => {
@@ -127,6 +142,17 @@ const members = [
   { id: '1', name: 'Ada', surname: 'Lovelace', email: 'ada@example.test', phone: '600000000' },
   { id: '2', name: 'Alan', surname: 'Turing', email: 'alan@example.test', phone: '600000001' },
 ] as any
+
+const census = (id: string, title: string, membersCount: number, isAutoGroup = false): Group => ({
+  id,
+  title,
+  description: '',
+  createdAt: '2026-01-01T00:00:00Z',
+  updatedAt: '2026-01-01T00:00:00Z',
+  censusIds: [],
+  membersCount,
+  isAutoGroup,
+})
 
 const columns = [
   { id: 'name', label: 'First name', visible: true },
@@ -593,6 +619,7 @@ describe('MembersTable toolbar and rows', () => {
   })
 
   it('lists a census without its search, sort buttons or sort line', () => {
+    setReactProvidersMock({ useRoutedPagination: () => ({ page: 1, pagination: { totalItems: 2 } }) })
     renderMembers('/admin/memberbase/members/1?census=c1')
 
     expect(screen.queryByRole('textbox', { name: 'Search members' })).not.toBeInTheDocument()
@@ -601,15 +628,73 @@ describe('MembersTable toolbar and rows', () => {
     expect(screen.queryByText('Sorted by First Name, ascending')).not.toBeInTheDocument()
   })
 
-  it('refreshes the census rows and counts after deleting members from it', async () => {
+  it('removes the selected members from the census it shows, without a delete', async () => {
     const user = userEvent.setup()
+    setReactProvidersMock({ useRoutedPagination: () => ({ page: 1, pagination: { totalItems: 2 } }) })
+    groupsState.censuses = [census('c1', 'Board', 2)]
     renderMembers('/admin/memberbase/members/1?census=c1')
 
     await user.click(screen.getByRole('checkbox', { name: 'Select Ada Lovelace' }))
-    await user.click(screen.getByRole('button', { name: 'Delete' }))
-    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Delete member' }))
+    expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Remove from census' }))
 
-    await waitFor(() => expect(invalidateMembers).toHaveBeenCalledTimes(1))
+    expect(groupUpdate.mutate).toHaveBeenCalledTimes(1)
+    expect(groupUpdate.mutate).toHaveBeenCalledWith(
+      { groupId: 'c1', body: { removeMembers: ['1'] } },
+      expect.any(Object)
+    )
+  })
+
+  describe('census header', () => {
+    beforeEach(() => {
+      groupsState.censuses = []
+      groupsState.autoGroup = undefined
+      navigateMock.mockReset()
+    })
+
+    it('titles all members and votes with the auto group', async () => {
+      const user = userEvent.setup()
+      groupsState.autoGroup = census('auto', 'All Members', 2, true)
+      renderMembers()
+
+      expect(screen.getByRole('heading', { level: 2, name: 'Members' })).toBeInTheDocument()
+      await user.click(screen.getByRole('button', { name: 'Create a vote with this census' }))
+
+      expect(navigateMock).toHaveBeenCalledWith(generatePath(Routes.processes.create, { groupId: 'auto' }))
+    })
+
+    it('titles a census with its count and votes with it', async () => {
+      const user = userEvent.setup()
+      setReactProvidersMock({ useRoutedPagination: () => ({ page: 1, pagination: { totalItems: 2 } }) })
+      groupsState.censuses = [census('c1', 'Board', 2)]
+      renderMembers('/admin/memberbase/members/1?census=c1')
+
+      expect(screen.getByRole('heading', { level: 2, name: 'Board' })).toBeInTheDocument()
+      expect(screen.getByText('2 members')).toBeInTheDocument()
+      await user.click(screen.getByRole('button', { name: 'Create a vote with this census' }))
+
+      expect(navigateMock).toHaveBeenCalledWith(generatePath(Routes.processes.create, { groupId: 'c1' }))
+    })
+
+    it('disables the vote of an empty census and says how to enable it', async () => {
+      const user = userEvent.setup()
+      setReactProvidersMock({ useRoutedPagination: () => ({ page: 1, pagination: { totalItems: 0 } }) })
+      groupsState.censuses = [census('c1', 'Board', 0)]
+      renderMembers('/admin/memberbase/members/1?census=c1', {}, [])
+
+      const vote = screen.getByRole('button', { name: 'Create a vote with this census' })
+      expect(vote).toHaveAttribute('aria-disabled', 'true')
+      expect(screen.getByText('Add members to the census to create a vote.')).toBeInTheDocument()
+      await user.click(vote)
+
+      expect(navigateMock).not.toHaveBeenCalled()
+    })
+
+    it('hides the vote when there is no auto group to vote with', () => {
+      renderMembers()
+
+      expect(screen.queryByRole('button', { name: 'Create a vote with this census' })).not.toBeInTheDocument()
+    })
   })
 
   it('clears the selection when another census is opened', async () => {
