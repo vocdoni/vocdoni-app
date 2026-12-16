@@ -1,0 +1,159 @@
+import { Field, Input, NativeSelect, Stack } from '@chakra-ui/react'
+import { useEffect } from 'react'
+import { useForm } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
+import { ModalForm, useModalForm } from '~components/Form/ModalForm'
+import { paymentErrorToastOptions } from '~components/Pricing/payment-errors'
+import { useBuyRoomAction } from '~components/Pricing/useBuyRoomAction'
+import { useToast } from '~components/Toast'
+import { useAllGroups, useCreateGroup, useDuplicateGroup } from '~src/queries/groups'
+import { useMembersCount } from '~src/queries/members'
+import { useCensusParam } from './membersNavigation'
+import { useTable } from '../TableProvider'
+import { censusNameErrorMessage, censusWriteErrorMessage } from '../censusErrors'
+import { censusNameError, normalizeCensusName } from '../censusName'
+
+const FROM_SELECTION = 'selection'
+const FROM_ALL_MEMBERS = 'all'
+const FROM_CENSUS_PREFIX = 'census:'
+
+type NewCensusFormData = { name: string; source: string }
+
+const NewCensusForm = () => {
+  const { t } = useTranslation()
+  const toast = useToast()
+  const buyRoomAction = useBuyRoomAction()
+  const { formRef, setIsSubmitting, onClose } = useModalForm()
+  const { selectedRows, resetSelectedRows } = useTable()
+  const { setCensus } = useCensusParam()
+  const { total } = useMembersCount()
+  const { data } = useAllGroups()
+  const censuses = data?.censuses ?? []
+  const createGroup = useCreateGroup()
+  const duplicateGroup = useDuplicateGroup()
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<NewCensusFormData>({ defaultValues: { name: '', source: FROM_SELECTION } })
+
+  useEffect(() => {
+    setIsSubmitting(isSubmitting)
+  }, [isSubmitting, setIsSubmitting])
+
+  // Creates the census and says how many members it got, so the toast can state it.
+  const create = async (title: string, source: string): Promise<{ id: string; count: number }> => {
+    if (source === FROM_ALL_MEMBERS) {
+      const id = await createGroup.mutateAsync({ title, includeAllMembers: true })
+      return { id, count: total ?? 0 }
+    }
+    if (source.startsWith(FROM_CENSUS_PREFIX)) {
+      const groupId = source.slice(FROM_CENSUS_PREFIX.length)
+      const id = await duplicateGroup.mutateAsync({ groupId, title })
+      return { id, count: censuses.find((census) => census.id === groupId)?.membersCount ?? 0 }
+    }
+    const memberIDs = selectedRows.map((row) => row.id)
+    const id = await createGroup.mutateAsync({ title, memberIDs })
+    return { id, count: memberIDs.length }
+  }
+
+  const onSubmit = async ({ name, source }: NewCensusFormData) => {
+    const title = normalizeCensusName(name)
+    try {
+      const { id, count } = await create(title, source)
+      toast({
+        title: t('members.censuses.created', {
+          defaultValue: 'You created the census "{{name}}". It has {{count}} member.',
+          defaultValue_other: 'You created the census "{{name}}". It has {{count}} members.',
+          name: title,
+          count,
+        }),
+        type: 'success',
+        duration: 3000,
+        isClosable: true,
+      })
+      resetSelectedRows()
+      setCensus(id)
+      onClose()
+    } catch (error) {
+      const writeError = censusWriteErrorMessage(t, error)
+      toast({
+        title: t('members.censuses.create_error', { defaultValue: 'Could not create the census' }),
+        description: writeError?.message,
+        type: 'error',
+        duration: 3000,
+        isClosable: true,
+        action: buyRoomAction(error as Error),
+        ...(writeError?.payment ? paymentErrorToastOptions : {}),
+      })
+    }
+  }
+
+  return (
+    <form ref={formRef} onSubmit={handleSubmit(onSubmit)}>
+      <Stack gap='4'>
+        <Field.Root invalid={!!errors.name}>
+          <Field.Label>{t('members.censuses.name_label', { defaultValue: 'Census name' })}</Field.Label>
+          <Input
+            placeholder={t('members.censuses.new.name_placeholder', { defaultValue: 'For example, Autumn assembly' })}
+            {...register('name', {
+              validate: (value) => {
+                const error = censusNameError(value, censuses)
+                return error ? censusNameErrorMessage(t, error) : true
+              },
+            })}
+          />
+          <Field.ErrorText>{errors.name?.message}</Field.ErrorText>
+        </Field.Root>
+        <Field.Root>
+          <Field.Label>{t('members.censuses.new.start_with', { defaultValue: 'Start with' })}</Field.Label>
+          <NativeSelect.Root>
+            <NativeSelect.Field {...register('source')}>
+              <option value={FROM_SELECTION}>
+                {t('members.censuses.new.from_selection', {
+                  defaultValue: 'The selected member',
+                  defaultValue_other: 'The {{count}} selected members',
+                  count: selectedRows.length,
+                })}
+              </option>
+              <option value={FROM_ALL_MEMBERS}>
+                {t('members.censuses.new.from_all', { defaultValue: 'All members' })}
+              </option>
+              {censuses.map((census) => (
+                <option key={census.id} value={`${FROM_CENSUS_PREFIX}${census.id}`}>
+                  {t('members.censuses.new.from_census', {
+                    defaultValue: 'The members of "{{name}}"',
+                    name: census.title,
+                  })}
+                </option>
+              ))}
+            </NativeSelect.Field>
+            <NativeSelect.Indicator />
+          </NativeSelect.Root>
+        </Field.Root>
+      </Stack>
+    </form>
+  )
+}
+
+type NewCensusDialogProps = {
+  isOpen: boolean
+  onClose: () => void
+}
+
+// Mounted only while open, so each opening starts from an empty form.
+export const NewCensusDialog = ({ isOpen, onClose }: NewCensusDialogProps) => {
+  const { t } = useTranslation()
+  if (!isOpen) return null
+
+  return (
+    <ModalForm
+      isOpen
+      onClose={onClose}
+      title={t('members.censuses.new.title', { defaultValue: 'New census' })}
+      submitText={t('members.censuses.new.submit', { defaultValue: 'Create census' })}
+    >
+      <NewCensusForm />
+    </ModalForm>
+  )
+}
