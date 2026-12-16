@@ -1002,7 +1002,7 @@
       "limit_hint_one": "Du hast bereits {{count}} Label, das Maximum. Um ein weiteres zu erstellen, lösche es zuerst.",
       "limit_hint_other": "Du hast bereits {{count}} Labels, das Maximum. Um ein neues zu erstellen, lösche zuerst eines.",
       "load_error": "Die Labels konnten nicht geladen werden",
-      "more_one": "und {{count}} weitere",
+      "more_one": "und {{count}} weiteres",
       "more_other": "und {{count}} weitere",
       "more_names": "Außerdem {{names}}",
       "name_error": {

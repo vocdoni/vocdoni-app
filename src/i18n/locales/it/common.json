@@ -1045,9 +1045,9 @@
       "limit_hint_many": "Hai già {{count}} etichette, il massimo. Per crearne una, elimina prima un'etichetta.",
       "limit_hint_other": "Hai già {{count}} etichette, il massimo. Per crearne una, elimina prima un'etichetta.",
       "load_error": "Impossibile caricare le etichette",
-      "more_one": "e {{count}} in più",
-      "more_many": "e {{count}} in più",
-      "more_other": "e {{count}} in più",
+      "more_one": "e un'altra",
+      "more_many": "e altre {{count}}",
+      "more_other": "e altre {{count}}",
       "more_names": "Inoltre {{names}}",
       "name_error": {
         "duplicate": "Hai già un'etichetta con questo nome.",

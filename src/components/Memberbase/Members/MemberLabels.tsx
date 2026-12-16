@@ -1,4 +1,4 @@
-import { Checkbox, Fieldset, Flex, Text } from '@chakra-ui/react'
+import { Checkbox, Fieldset, Flex } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
 import { type MemberLabel, useAssignLabels, useLabels } from '~src/queries/labels'
 import { type Member } from '~src/queries/members'
@@ -46,18 +46,18 @@ export const MemberLabels = ({ member }: MemberLabelsProps) => {
   }
 
   return (
-    <Fieldset.Root px={{ base: '0', md: '4' }} py='3.5'>
+    <Fieldset.Root size='sm' px={{ base: '0', md: '4' }} py='3.5'>
       <Fieldset.Legend>
         {t('members.labels.detail.heading', { defaultValue: 'Labels ({{count}})', count: carried.length })}
       </Fieldset.Legend>
       {data && labels.length === 0 ? (
-        <Text textStyle='body-sm' color='fg.subtle'>
+        <Fieldset.HelperText>
           {t('members.labels.detail.empty', {
             defaultValue: 'You have no labels yet. Create one under Labels in the members list.',
           })}
-        </Text>
+        </Fieldset.HelperText>
       ) : (
-        <Flex flexWrap='wrap' gap='2' mt='2'>
+        <Flex flexWrap='wrap' gap='2'>
           {labels.map((label) => (
             <Checkbox.Root
               key={label.id}
