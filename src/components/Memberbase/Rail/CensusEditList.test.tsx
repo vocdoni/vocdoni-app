@@ -131,6 +131,17 @@ describe('CensusEditList', () => {
   })
 
   describe('duplicate', () => {
+    it('sends one request when Duplicate is clicked twice before it settles', async () => {
+      const user = userEvent.setup()
+      renderList([census('c1', 'Board')])
+
+      const duplicate = screen.getByRole('button', { name: 'Duplicate "Board"' })
+      await user.click(duplicate)
+      await user.click(duplicate)
+
+      expect(mutations.duplicate).toHaveBeenCalledTimes(1)
+    })
+
     it('names the duplicate with the first free number and opens it', async () => {
       const user = userEvent.setup()
       const router = renderList([census('c1', 'Board'), census('c2', 'Board (2)')])
@@ -177,6 +188,18 @@ describe('CensusEditList', () => {
 
       expect(await screen.findByText(/already have their ballot in a vote in progress/)).toBeInTheDocument()
       expect(screen.getByRole('dialog')).toBeInTheDocument()
+    })
+
+    it('sends one request when the confirm is clicked twice before it settles', async () => {
+      const user = userEvent.setup()
+      renderList([census('c1', 'Board')], '/admin/memberbase/members/1')
+
+      await user.click(screen.getByRole('button', { name: 'Delete "Board"' }))
+      const confirm = screen.getByRole('button', { name: 'Delete census' })
+      await user.click(confirm)
+      await user.click(confirm)
+
+      expect(mutations.remove).toHaveBeenCalledTimes(1)
     })
 
     it('clears the census param when the open census is deleted', async () => {

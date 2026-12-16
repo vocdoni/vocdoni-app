@@ -129,7 +129,8 @@ export const useGroup = (groupId: string, enabled: boolean = true) => {
   })
 }
 
-export const useCreateGroup = () => {
+// `allMembersTotal` is the member count an `includeAllMembers` census gets, which the analytics event reports.
+export const useCreateGroup = (allMembersTotal?: number) => {
   const { bearedFetch } = useAuth()
   const { organization } = useOrganization()
   const queryClient = useQueryClient()
@@ -148,7 +149,7 @@ export const useCreateGroup = () => {
     onSuccess: (_data, body) => {
       trackAnalyticsEvent({
         name: AnalyticsEvents.MemberGroupCreated,
-        props: { group_size: body?.memberIDs?.length ?? 0 },
+        props: { group_size: body?.memberIDs?.length ?? (body?.includeAllMembers ? allMembersTotal : undefined) ?? 0 },
       })
       return queryClient.invalidateQueries({
         queryKey: QueryKeys.organization.groups(organization?.address),
@@ -251,6 +252,7 @@ export const useDuplicateGroup = () => {
         method: 'POST',
         body: { title, memberIDs: group.memberIds },
       })
+      trackAnalyticsEvent({ name: AnalyticsEvents.MemberGroupCreated, props: { group_size: group.memberIds.length } })
       return id
     },
     onSuccess: () =>

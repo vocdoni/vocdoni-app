@@ -7,8 +7,10 @@ import { FacetEditBox, FacetEditRow } from '~components/ui/FacetList'
 import { type Group, useDeleteGroup, useDuplicateGroup, useUpdateGroup } from '~src/queries/groups'
 import { CopyIcon, DeleteIcon, EditIcon } from '~theme/icons'
 import { useCensusParam } from '../Members/membersNavigation'
-import { censusNameErrorMessage, censusWriteErrorMessage } from '../censusErrors'
+import { censusNameErrorMessage } from '../censusErrors'
 import { censusNameError, nextDuplicateName, normalizeCensusName } from '../censusName'
+import { useCensusWriteErrorToast } from '../useCensusWriteErrorToast'
+import { useSingleFlight } from '../useSingleFlight'
 
 type CensusRenameFormProps = { census: Group; censuses: Group[]; onDone: (census: Group) => void }
 
@@ -16,19 +18,22 @@ type CensusRenameFormProps = { census: Group; censuses: Group[]; onDone: (census
 const CensusRenameForm = ({ census, censuses, onDone }: CensusRenameFormProps) => {
   const { t } = useTranslation()
   const toast = useToast()
+  const showWriteError = useCensusWriteErrorToast()
   const [name, setName] = useState(census.title)
   const updateGroup = useUpdateGroup()
+  const flight = useSingleFlight()
   const unchanged = normalizeCensusName(name) === census.title
   const error = unchanged ? null : censusNameError(name, censuses, census.id)
 
   const save = () => {
     if (unchanged) return onDone(census)
-    if (error || updateGroup.isPending) return
+    if (error || !flight.start()) return
     const title = normalizeCensusName(name)
     updateGroup.mutate(
       { groupId: census.id, body: { title } },
       {
         onSuccess: () => {
+          flight.finish()
           toast({
             title: t('members.censuses.renamed', {
               defaultValue: '"{{old}}" is now called "{{name}}".',
@@ -41,13 +46,9 @@ const CensusRenameForm = ({ census, censuses, onDone }: CensusRenameFormProps) =
           })
           onDone(census)
         },
-        onError: () => {
-          toast({
-            title: t('members.censuses.rename_error', { defaultValue: 'Could not rename the census' }),
-            type: 'error',
-            duration: 3000,
-            isClosable: true,
-          })
+        onError: (error: Error) => {
+          flight.finish()
+          showWriteError(error, t('members.censuses.rename_error', { defaultValue: 'Could not rename the census' }))
         },
       }
     )
@@ -87,6 +88,7 @@ const CensusRenameForm = ({ census, censuses, onDone }: CensusRenameFormProps) =
 export const CensusEditList = ({ censuses }: { censuses: Group[] }) => {
   const { t } = useTranslation()
   const toast = useToast()
+  const showWriteError = useCensusWriteErrorToast()
   const { censusId, setCensus } = useCensusParam()
   const [renamingId, setRenamingId] = useState<string | null>(null)
   const [deleting, setDeleting] = useState<Group | null>(null)
@@ -94,25 +96,17 @@ export const CensusEditList = ({ censuses }: { censuses: Group[] }) => {
   const focusRenameOf = useRef<string | null>(null)
   const duplicateGroup = useDuplicateGroup()
   const deleteGroup = useDeleteGroup()
-
-  // A census with members who already signed for a vote in progress refuses to be deleted.
-  const showDeleteError = (error: Error) => {
-    const writeError = censusWriteErrorMessage(t, error)
-    toast({
-      title: t('members.censuses.delete.error', { defaultValue: 'Could not delete the census' }),
-      description: writeError?.message,
-      type: 'error',
-      duration: 3000,
-      isClosable: true,
-    })
-  }
+  const duplicateFlight = useSingleFlight()
+  const deleteFlight = useSingleFlight()
 
   const duplicate = (census: Group) => {
+    if (!duplicateFlight.start()) return
     const title = nextDuplicateName(census.title, censuses)
     duplicateGroup.mutate(
       { groupId: census.id, title },
       {
         onSuccess: (id) => {
+          duplicateFlight.finish()
           toast({
             title: t('members.censuses.duplicated', {
               defaultValue: 'You duplicated "{{name}}" as "{{duplicate}}".',
@@ -125,21 +119,23 @@ export const CensusEditList = ({ censuses }: { censuses: Group[] }) => {
           })
           setCensus(id)
         },
-        onError: () =>
-          toast({
-            title: t('members.censuses.duplicate_error', { defaultValue: 'Could not duplicate the census' }),
-            type: 'error',
-            duration: 3000,
-            isClosable: true,
-          }),
+        onError: (error: Error) => {
+          duplicateFlight.finish()
+          showWriteError(
+            error,
+            t('members.censuses.duplicate_error', { defaultValue: 'Could not duplicate the census' })
+          )
+        },
       }
     )
   }
 
   const confirmDelete = () => {
     const census = deleting
+    if (!deleteFlight.start()) return
     deleteGroup.mutate(census.id, {
       onSuccess: () => {
+        deleteFlight.finish()
         toast({
           title: t('members.censuses.deleted', {
             defaultValue: 'You deleted the census "{{name}}".',
@@ -153,7 +149,11 @@ export const CensusEditList = ({ censuses }: { censuses: Group[] }) => {
         if (censusId === census.id) setCensus(null)
         setDeleting(null)
       },
-      onError: showDeleteError,
+      // A census with members who already signed for a vote in progress refuses to be deleted.
+      onError: (error: Error) => {
+        deleteFlight.finish()
+        showWriteError(error, t('members.censuses.delete.error', { defaultValue: 'Could not delete the census' }))
+      },
     })
   }
 

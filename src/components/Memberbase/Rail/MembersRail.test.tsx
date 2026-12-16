@@ -5,6 +5,8 @@ import { MembersRail } from './MembersRail'
 
 const groupsQuery = vi.hoisted(() => ({ censuses: [] as unknown[] }))
 
+vi.mock('~components/Pricing/useBuyRoomAction', () => ({ useBuyRoomAction: () => () => undefined }))
+
 vi.mock('~src/queries/groups', async (importOriginal) => {
   const actual = await importOriginal<typeof import('~src/queries/groups')>()
   return {

@@ -614,7 +614,7 @@ describe('MembersTable toolbar and rows', () => {
       groupsState.autoGroup = census('auto', 'All Members', 2, true)
       renderMembers()
 
-      expect(screen.getByRole('heading', { level: 2, name: 'Members' })).toBeInTheDocument()
+      expect(screen.getByRole('heading', { level: 2, name: 'All members' })).toBeInTheDocument()
       await user.click(screen.getByRole('button', { name: 'Create a vote with all members' }))
 
       expect(navigateMock).toHaveBeenCalledWith(generatePath(Routes.processes.create, { groupId: 'auto' }))

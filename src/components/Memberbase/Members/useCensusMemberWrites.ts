@@ -1,8 +1,8 @@
-import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useToast } from '~components/Toast'
 import { type Group, useUpdateGroup } from '~src/queries/groups'
 import { useCensusWriteErrorToast } from '../useCensusWriteErrorToast'
+import { useSingleFlight } from '../useSingleFlight'
 
 // Adds members to a census or removes them, with the toast for each result. `onDone` runs once the write lands.
 export const useCensusMemberWrites = () => {
@@ -10,26 +10,24 @@ export const useCensusMemberWrites = () => {
   const toast = useToast()
   const showWriteError = useCensusWriteErrorToast()
   const updateGroup = useUpdateGroup()
-  // A ref, not the mutation state: a second click can arrive before React re-renders.
-  const writing = useRef(false)
+  const flight = useSingleFlight()
 
   const write = (
     census: Group,
     body: { addMembers: string[] } | { removeMembers: string[] },
     { success, failure, onDone }: { success: string; failure: string; onDone: () => void }
   ) => {
-    if (writing.current) return
-    writing.current = true
+    if (!flight.start()) return
     updateGroup.mutate(
       { groupId: census.id, body },
       {
         onSuccess: () => {
-          writing.current = false
+          flight.finish()
           toast({ title: success, type: 'success', duration: 3000, isClosable: true })
           onDone()
         },
         onError: (error: Error) => {
-          writing.current = false
+          flight.finish()
           showWriteError(error, failure)
         },
       }
