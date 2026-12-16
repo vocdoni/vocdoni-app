@@ -1,10 +1,12 @@
 import userEvent from '@testing-library/user-event'
 import { createTestMemoryRouter, render, screen, TestRouterProvider, waitFor } from '~src/test-utils'
 import type { Group } from '~src/queries/groups'
+import type { MemberLabel } from '~src/queries/labels'
 import { NewCensusDialog } from './NewCensusDialog'
 
 const mocks = vi.hoisted(() => ({
   censuses: [] as Group[],
+  labels: [] as MemberLabel[],
   create: vi.fn(),
   duplicate: vi.fn(),
   resetSelectedRows: vi.fn(),
@@ -19,6 +21,11 @@ vi.mock('~src/queries/groups', async (importOriginal) => {
     useCreateGroup: () => ({ mutateAsync: mocks.create }),
     useDuplicateGroup: () => ({ mutateAsync: mocks.duplicate }),
   }
+})
+
+vi.mock('~src/queries/labels', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('~src/queries/labels')>()
+  return { ...actual, useLabels: () => ({ data: { labels: mocks.labels, max: 10 } }) }
 })
 
 vi.mock('~src/queries/members', async (importOriginal) => {
@@ -49,6 +56,14 @@ const census = (id: string, title: string, membersCount: number): Group => ({
   membersCount,
 })
 
+const label = (id: string, name: string, membersCount: number): MemberLabel => ({
+  id,
+  name,
+  membersCount,
+  createdAt: '2026-01-01T00:00:00Z',
+  updatedAt: '2026-01-01T00:00:00Z',
+})
+
 const renderDialog = () => {
   const onClose = vi.fn()
   const router = createTestMemoryRouter([{ path: '*', element: <NewCensusDialog isOpen onClose={onClose} /> }], {
@@ -63,6 +78,7 @@ const submit = () => userEvent.click(screen.getByRole('button', { name: 'Create 
 describe('NewCensusDialog', () => {
   beforeEach(() => {
     mocks.censuses = [census('c1', 'Board', 3)]
+    mocks.labels = [label('l1', 'Volunteers', 4), label('l2', 'Empty', 0)]
     mocks.create.mockReset().mockResolvedValue('g-new')
     mocks.duplicate.mockReset().mockResolvedValue('g-new')
     mocks.resetSelectedRows.mockReset()
@@ -118,6 +134,35 @@ describe('NewCensusDialog', () => {
     await waitFor(() => expect(mocks.duplicate).toHaveBeenCalledTimes(1))
     expect(mocks.duplicate).toHaveBeenCalledWith({ groupId: 'c1', title: 'Autumn' })
     expect(mocks.create).not.toHaveBeenCalled()
+  })
+
+  it('starts from no members when chosen', async () => {
+    const user = userEvent.setup()
+    renderDialog()
+    await user.type(screen.getByRole('textbox', { name: 'Census name' }), 'Autumn')
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Start with' }), 'none')
+    await submit()
+
+    await waitFor(() => expect(mocks.create).toHaveBeenCalledTimes(1))
+    expect(mocks.create).toHaveBeenCalledWith({ title: 'Autumn', memberIDs: [] })
+  })
+
+  it('starts from the members of a label, sending the filter only', async () => {
+    const user = userEvent.setup()
+    renderDialog()
+    await user.type(screen.getByRole('textbox', { name: 'Census name' }), 'Autumn')
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Start with' }), 'label:l1')
+    await submit()
+
+    await waitFor(() => expect(mocks.create).toHaveBeenCalledTimes(1))
+    expect(mocks.create).toHaveBeenCalledWith({ title: 'Autumn', filter: { labels: ['l1'] } })
+  })
+
+  it('offers no label without members', () => {
+    renderDialog()
+
+    expect(screen.getByRole('option', { name: 'Label "Empty"' })).toBeDisabled()
+    expect(screen.getByRole('option', { name: 'Label "Volunteers"' })).toBeEnabled()
   })
 
   it('opens the new census and clears the selection', async () => {

@@ -2,12 +2,16 @@ import { Button } from '@chakra-ui/react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { UsersIcon } from '~theme/icons'
-import { FacetHint, FacetItem, FacetRail, FacetSection } from '~components/ui/FacetList'
+import { FacetCreate, FacetHint, FacetItem, FacetRail, FacetSection } from '~components/ui/FacetList'
 import { ListStateAlert } from '~components/ui/ListStateAlert'
 import { ListLoader } from '~components/ui/Loader'
-import { useAllGroups } from '~src/queries/groups'
+import { useToast } from '~components/Toast'
+import { useAllGroups, useCreateGroup } from '~src/queries/groups'
 import { useMembersCount } from '~src/queries/members'
 import { useCensusParam } from '../Members/membersNavigation'
+import { censusNameErrorMessage } from '../censusErrors'
+import { censusNameError, normalizeCensusName } from '../censusName'
+import { useCensusWriteErrorToast } from '../useCensusWriteErrorToast'
 import { CensusEditList } from './CensusEditList'
 import { LabelsSection } from './LabelsSection'
 
@@ -20,6 +24,9 @@ export const MembersRail = () => {
   const { data, isLoading, error } = useAllGroups()
   const censuses = data?.censuses ?? []
   const hasError = !!error && !isLoading
+  const createGroup = useCreateGroup()
+  const toast = useToast()
+  const showWriteError = useCensusWriteErrorToast()
   const [editing, setEditing] = useState(false)
   // Edit mode ends with the last census: there is nothing left to edit.
   const editMode = editing && censuses.length > 0
@@ -27,6 +34,35 @@ export const MembersRail = () => {
   useEffect(() => {
     if (!isLoading && censuses.length === 0) setEditing(false)
   }, [isLoading, censuses.length])
+
+  // A census starts with no members; the members are added from the list.
+  const create = (name: string) => {
+    const title = normalizeCensusName(name)
+    return createGroup.mutateAsync({ title, memberIDs: [] }).then(
+      (id) => {
+        toast({
+          title: t('members.censuses.created_empty', {
+            defaultValue: 'You created the census "{{name}}". It has no members yet.',
+            name: title,
+          }),
+          type: 'success',
+          duration: 3000,
+          isClosable: true,
+        })
+        setCensus(id)
+        return true
+      },
+      (error: Error) => {
+        showWriteError(error, t('members.censuses.create_error', { defaultValue: 'Could not create the census' }))
+        return false
+      }
+    )
+  }
+
+  const validate = (name: string) => {
+    const problem = censusNameError(name, censuses)
+    return problem ? censusNameErrorMessage(t, problem) : undefined
+  }
 
   return (
     <FacetRail aria-label={t('members.rail.label', { defaultValue: 'Censuses and filters' })}>
@@ -39,18 +75,7 @@ export const MembersRail = () => {
           onSelect={() => setCensus(null)}
         />
       </FacetSection>
-      <FacetSection
-        title={t('members.censuses.title', { defaultValue: 'Censuses' })}
-        action={
-          censuses.length > 0 && (
-            <Button variant='link' size='xs' onClick={() => setEditing(!editMode)}>
-              {editMode
-                ? t('members.censuses.edit_done', { defaultValue: 'Done, back to the list' })
-                : t('members.censuses.edit', { defaultValue: 'Edit censuses' })}
-            </Button>
-          )
-        }
-      >
+      <FacetSection title={t('members.censuses.title', { defaultValue: 'Censuses' })}>
         {isLoading && <ListLoader />}
         <ListStateAlert
           show={hasError}
@@ -59,7 +84,7 @@ export const MembersRail = () => {
         />
         {!isLoading && !hasError && censuses.length === 0 && (
           <FacetHint>
-            {t('members.censuses.empty', { defaultValue: 'You have no censuses yet. Select members to create one.' })}
+            {t('members.censuses.empty', { defaultValue: 'You have no censuses yet. Create the first one below.' })}
           </FacetHint>
         )}
         {editMode ? (
@@ -74,6 +99,22 @@ export const MembersRail = () => {
               onSelect={() => setCensus(census.id)}
             />
           ))
+        )}
+        {!isLoading && !hasError && (
+          <FacetCreate
+            label={t('members.censuses.create_name', { defaultValue: 'New census name' })}
+            placeholder={t('members.censuses.create_placeholder', { defaultValue: 'New census' })}
+            submitLabel={t('members.censuses.create_submit', { defaultValue: 'Create' })}
+            validate={validate}
+            onCreate={create}
+          />
+        )}
+        {censuses.length > 0 && (
+          <Button variant='link' size='xs' alignSelf='flex-start' ms='2' onClick={() => setEditing(!editMode)}>
+            {editMode
+              ? t('members.censuses.edit_done', { defaultValue: 'Done, back to the list' })
+              : t('members.censuses.edit', { defaultValue: 'Edit censuses' })}
+          </Button>
         )}
       </FacetSection>
       <LabelsSection />
