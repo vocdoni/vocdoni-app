@@ -9,6 +9,7 @@ import { useAllGroups } from '~src/queries/groups'
 import { useMembersCount } from '~src/queries/members'
 import { useCensusParam } from '../Members/membersNavigation'
 import { CensusEditList } from './CensusEditList'
+import { LabelsSection } from './LabelsSection'
 
 // The censuses of the organization beside the members list: all members, or one census's members.
 export const MembersRail = () => {
@@ -75,6 +76,7 @@ export const MembersRail = () => {
           ))
         )}
       </FacetSection>
+      <LabelsSection />
     </FacetRail>
   )
 }

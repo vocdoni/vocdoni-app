@@ -1,8 +1,8 @@
 import userEvent from '@testing-library/user-event'
 import { EditIcon } from '~theme/icons'
 import { quantity } from '~utils/numbers'
-import { createTestMemoryRouter, render, screen, TestRouterProvider } from '~src/test-utils'
-import { FacetEditBox, FacetEditRow, FacetHint, FacetItem, FacetRail, FacetSection } from './FacetList'
+import { createTestMemoryRouter, render, screen, TestRouterProvider, waitFor } from '~src/test-utils'
+import { FacetCreate, FacetEditBox, FacetEditRow, FacetHint, FacetItem, FacetRail, FacetSection } from './FacetList'
 
 describe('FacetList', () => {
   it('names the rail as a complementary region and titles its sections', () => {
@@ -88,6 +88,48 @@ describe('FacetList', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Rename "Spring"' }))
     expect(onRename).toHaveBeenCalledTimes(1)
     expect(onDelete).not.toHaveBeenCalled()
+  })
+
+  it('submits a typed name on Enter and clears the field once it is created', async () => {
+    const onCreate = vi.fn().mockResolvedValue(true)
+    render(<FacetCreate label='New label name' placeholder='New label' submitLabel='Create' onCreate={onCreate} />)
+
+    const input = screen.getByRole('textbox', { name: 'New label name' })
+    await userEvent.type(input, 'Urgent{Enter}')
+
+    expect(onCreate).toHaveBeenCalledTimes(1)
+    expect(onCreate).toHaveBeenCalledWith('Urgent')
+    await waitFor(() => expect(input).toHaveValue(''))
+  })
+
+  it('shows what the validator refuses and creates nothing', async () => {
+    const onCreate = vi.fn()
+    const validate = (name: string) => (name ? undefined : 'The label needs a name.')
+    render(
+      <FacetCreate
+        label='New label name'
+        placeholder='New label'
+        submitLabel='Create'
+        validate={validate}
+        onCreate={onCreate}
+      />
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: 'Create' }))
+
+    expect(await screen.findByText('The label needs a name.')).toBeInTheDocument()
+    expect(onCreate).not.toHaveBeenCalled()
+  })
+
+  it('keeps the typed name when the create is refused', async () => {
+    const onCreate = vi.fn().mockResolvedValue(false)
+    render(<FacetCreate label='New label name' placeholder='New label' submitLabel='Create' onCreate={onCreate} />)
+
+    const input = screen.getByRole('textbox', { name: 'New label name' })
+    await userEvent.type(input, 'Urgent{Enter}')
+
+    await waitFor(() => expect(onCreate).toHaveBeenCalledTimes(1))
+    expect(input).toHaveValue('Urgent')
   })
 
   it('renders the boxed edit form around its children', () => {

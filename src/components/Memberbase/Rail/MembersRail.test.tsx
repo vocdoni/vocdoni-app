@@ -24,7 +24,17 @@ vi.mock('~src/queries/groups', async (importOriginal) => {
 
 vi.mock('~src/queries/members', async (importOriginal) => {
   const actual = await importOriginal<typeof import('~src/queries/members')>()
-  return { ...actual, useMembersCount: () => ({ total: 10 }) }
+  return { ...actual, useMembersCount: () => ({ total: 10 }), useMembersSummary: () => ({ data: undefined }) }
+})
+
+// The labels section reads the labels and the census summary; no labels are needed for these tests.
+vi.mock('~src/queries/labels', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('~src/queries/labels')>()
+  return {
+    ...actual,
+    useLabels: () => ({ data: undefined, isLoading: false, error: null }),
+    useCreateLabel: () => ({ mutateAsync: vi.fn() }),
+  }
 })
 
 const census = (id: string, title: string) => ({
