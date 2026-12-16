@@ -127,6 +127,20 @@ describe('AddMembersToCensusDialog', () => {
     expect(await screen.findByText('No member matches "zzz".')).toBeInTheDocument()
   })
 
+  it('keeps the member rows and the echoed search out of replays', async () => {
+    const user = userEvent.setup()
+    renderDialog()
+
+    expect(screen.getByRole('cell', { name: 'Alan' }).closest('.ph-no-capture')).not.toBeNull()
+    expect(screen.getByRole('checkbox', { name: 'Alan Turing' }).closest('.ph-no-capture')).not.toBeNull()
+
+    mocks.members = []
+    mocks.total = 0
+    await user.type(screen.getByRole('textbox', { name: 'Search members' }), 'zzz')
+
+    expect(await screen.findByText('No member matches "zzz".')).toHaveClass('ph-no-capture')
+  })
+
   it('shows how many members the search has beyond the rows listed', () => {
     mocks.total = 250
     renderDialog()
