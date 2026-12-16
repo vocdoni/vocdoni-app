@@ -1024,7 +1024,7 @@
     },
     "quick_lists": {
       "combine_hint": "Batean baino gehiago markatzen badituzu, guztiak betetzen dituzten kideak erakusten dira.",
-      "hint": "Kide bakoitzaren datuetatik kalkulatuta.",
+      "hint": "Kide bakoitzaren datuetatik soilik kalkulatuta.",
       "invalid_email": "Osatugabeko e-posta",
       "no_contact": "E-posta edo telefonorik ez",
       "no_email": "E-postarik ez",

@@ -17,7 +17,7 @@ export const QuickListsSection = () => {
 
   return (
     <FacetSection title={t('members.quick_lists.title', { defaultValue: 'Quick lists' })}>
-      <FacetHint>{t('members.quick_lists.hint', { defaultValue: "Built from each member's data." })}</FacetHint>
+      <FacetHint>{t('members.quick_lists.hint', { defaultValue: "Built only from each member's data." })}</FacetHint>
       {QUICK_LISTS.map((condition) => (
         <FacetItem
           key={condition}

@@ -2,7 +2,17 @@ import userEvent from '@testing-library/user-event'
 import { EditIcon } from '~theme/icons'
 import { quantity } from '~utils/numbers'
 import { createTestMemoryRouter, render, screen, TestRouterProvider, waitFor } from '~src/test-utils'
-import { FacetCreate, FacetEditBox, FacetEditRow, FacetHint, FacetItem, FacetRail, FacetSection } from './FacetList'
+import { createRef } from 'react'
+import {
+  FacetAction,
+  FacetCreate,
+  FacetEditBox,
+  FacetEditRow,
+  FacetHint,
+  FacetItem,
+  FacetRail,
+  FacetSection,
+} from './FacetList'
 
 describe('FacetList', () => {
   it('names the rail as a complementary region and titles its sections', () => {
@@ -156,6 +166,20 @@ describe('FacetList', () => {
 
     await waitFor(() => expect(onCreate).toHaveBeenCalledTimes(1))
     expect(input).toHaveValue('Urgent')
+  })
+
+  it('calls the action by its text and hands its button to the ref', async () => {
+    const onClick = vi.fn()
+    const ref = createRef<HTMLButtonElement>()
+    render(
+      <FacetAction ref={ref} onClick={onClick}>
+        Edit labels
+      </FacetAction>
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: 'Edit labels' }))
+    expect(onClick).toHaveBeenCalledTimes(1)
+    expect(ref.current).toBe(screen.getByRole('button', { name: 'Edit labels' }))
   })
 
   it('renders the boxed edit form around its children', () => {

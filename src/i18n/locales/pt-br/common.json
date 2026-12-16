@@ -1068,7 +1068,7 @@
     },
     "quick_lists": {
       "combine_hint": "Se você marcar mais de um, serão mostrados os membros que atendem a todos.",
-      "hint": "Calculado a partir dos dados de cada membro.",
+      "hint": "Calculado apenas a partir dos dados de cada membro.",
       "invalid_email": "E-mail incompleto",
       "no_contact": "Sem e-mail nem celular",
       "no_email": "Sem e-mail",

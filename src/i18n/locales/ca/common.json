@@ -700,7 +700,7 @@
       "all_members": "Tots els membres",
       "create_error": "No s'ha pogut crear el cens",
       "create_name": "Nom del nou cens",
-      "create_placeholder": "Nou cens",
+      "create_placeholder": "Cens nou",
       "create_submit": "Crea",
       "create_vote": "Fes una votació amb aquest cens",
       "create_vote_all": "Fes una votació amb tots els membres",
@@ -1015,7 +1015,7 @@
       },
       "create_error": "No s'ha pogut crear l'etiqueta",
       "create_name": "Nom de la nova etiqueta",
-      "create_placeholder": "Nova etiqueta",
+      "create_placeholder": "Etiqueta nova",
       "create_submit": "Crea",
       "delete": {
         "confirm": "Elimina l'etiqueta",
@@ -1068,7 +1068,7 @@
     },
     "quick_lists": {
       "combine_hint": "Si en marques més d'una, es mostren els membres que les compleixen totes.",
-      "hint": "Es calcula a partir de les dades de cada membre.",
+      "hint": "Es fan soles amb les dades de cada membre.",
       "invalid_email": "Correu incomplet",
       "no_contact": "Sense correu ni mòbil",
       "no_email": "Sense correu",

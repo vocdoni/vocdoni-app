@@ -63,7 +63,7 @@ const LabelRenameForm = ({ label, labels, onDone }: LabelRenameFormProps) => {
     <FacetEditBox>
       <Field.Root invalid={!!error}>
         <Input
-          size='sm'
+          size='compact'
           autoFocus
           aria-label={t('members.labels.name_label', { defaultValue: 'Label name' })}
           value={name}
@@ -72,12 +72,12 @@ const LabelRenameForm = ({ label, labels, onDone }: LabelRenameFormProps) => {
         />
         {error && <Field.ErrorText>{error}</Field.ErrorText>}
       </Field.Root>
-      <Flex gap='2' justify='flex-end' mt='2'>
-        <Button size='sm' variant='ghost' onClick={() => onDone(label)}>
-          {t('members.table.cancel', { defaultValue: 'Cancel' })}
-        </Button>
+      <Flex gap='2' mt='2'>
         <Button size='sm' disabled={!!problem || renameLabel.isPending} onClick={save}>
           {t('members.labels.save_name', { defaultValue: 'Save name' })}
+        </Button>
+        <Button size='sm' variant='ghost' onClick={() => onDone(label)}>
+          {t('members.table.cancel', { defaultValue: 'Cancel' })}
         </Button>
       </Flex>
     </FacetEditBox>

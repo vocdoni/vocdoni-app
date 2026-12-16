@@ -1024,7 +1024,7 @@
     },
     "quick_lists": {
       "combine_hint": "Wenn du mehr als eine ankreuzt, werden die Mitglieder angezeigt, die alle erfüllen.",
-      "hint": "Aus den Daten jedes Mitglieds berechnet.",
+      "hint": "Nur aus den Daten jedes Mitglieds berechnet.",
       "invalid_email": "Unvollständige E-Mail",
       "no_contact": "Weder E-Mail noch Mobilnummer",
       "no_email": "Keine E-Mail",

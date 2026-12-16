@@ -65,7 +65,7 @@ const CensusRenameForm = ({ census, censuses, onDone }: CensusRenameFormProps) =
     <FacetEditBox>
       <Field.Root invalid={!!error}>
         <Input
-          size='sm'
+          size='compact'
           autoFocus
           aria-label={t('members.censuses.name_label', { defaultValue: 'Census name' })}
           value={name}
@@ -74,12 +74,12 @@ const CensusRenameForm = ({ census, censuses, onDone }: CensusRenameFormProps) =
         />
         {error && <Field.ErrorText>{censusNameErrorMessage(t, error)}</Field.ErrorText>}
       </Field.Root>
-      <Flex gap='2' justify='flex-end' mt='2'>
-        <Button size='sm' variant='ghost' onClick={() => onDone(census)}>
-          {t('members.table.cancel', { defaultValue: 'Cancel' })}
-        </Button>
+      <Flex gap='2' mt='2'>
         <Button size='sm' disabled={!!error || updateGroup.isPending} onClick={save}>
           {t('members.censuses.save_name', { defaultValue: 'Save name' })}
+        </Button>
+        <Button size='sm' variant='ghost' onClick={() => onDone(census)}>
+          {t('members.table.cancel', { defaultValue: 'Cancel' })}
         </Button>
       </Flex>
     </FacetEditBox>

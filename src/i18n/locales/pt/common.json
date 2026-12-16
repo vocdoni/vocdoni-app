@@ -1068,7 +1068,7 @@
     },
     "quick_lists": {
       "combine_hint": "Se assinalares mais do que uma, são mostrados os membros que cumprem todas.",
-      "hint": "Calculado a partir dos dados de cada membro.",
+      "hint": "Calculado apenas a partir dos dados de cada membro.",
       "invalid_email": "Email incompleto",
       "no_contact": "Sem email nem telemóvel",
       "no_email": "Sem email",
