@@ -2,6 +2,7 @@ import { Box, chakra, Text, useSlotRecipe, VisuallyHidden } from '@chakra-ui/rea
 import {
   composeComponents,
   defineComponent,
+  getQuestionChoiceMeta,
   type ComponentsDefinition,
   type ComponentsPartialDefinition,
 } from '@vocdoni/react-components'
@@ -38,6 +39,14 @@ const QuestionIndexContext = createContext<string | undefined>(undefined)
  * An option of the voter's ballot. The SDK's single choice ignores an uncheck, so a chosen radio pressed again clears
  * the answer here, as an untouched question has it; a checkbox already toggles through the SDK.
  */
+/** Options with an image are laid out as a grid of small cards; the rest stay a column. */
+const voterOptionsLayout = (question: { choices: readonly unknown[] }): 'voter' | 'voterGrid' =>
+  question.choices.some(
+    (choice) => !!getQuestionChoiceMeta(choice as Parameters<typeof getQuestionChoiceMeta>[0]).image
+  )
+    ? 'voterGrid'
+    : 'voter'
+
 const VoterChoice = (props: ChoiceProps) => {
   const index = useContext(QuestionIndexContext)
   const form = useFormContext()
@@ -107,7 +116,7 @@ export const voterComponents: ComponentsPartialDefinition = {
   }),
   // The screen draws the heading, the help and the description; the slot draws the options, labelled by the heading.
   ElectionQuestion: defineComponent<'ElectionQuestion'>(({ question, index, fields, selectionMode }) => {
-    const styles = useSlotRecipe({ key: 'ElectionQuestions' })({ layout: 'voter' })
+    const styles = useSlotRecipe({ key: 'ElectionQuestions' })({ layout: voterOptionsLayout(question) })
     return (
       <Box css={styles.container}>
         <Box

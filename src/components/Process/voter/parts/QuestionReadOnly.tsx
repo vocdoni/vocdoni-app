@@ -99,8 +99,9 @@ export const QuestionReadOnly = ({
 }) => {
   const { t } = useTranslation()
   const { election, facts, state, moved } = useVoterFlow()
-  const styles = useSlotRecipe({ key: 'ElectionQuestions' })({ layout: 'voter' })
   const question = election.questions[index]
+  const grid = question.choices.some((choice) => !!getQuestionChoiceMeta(choice).image)
+  const styles = useSlotRecipe({ key: 'ElectionQuestions' })({ layout: grid ? 'voterGrid' : 'voter' })
   const { entry, tag, muted, type, chosen, ticked, answer } = useQuestionRecord(index, { skipped: false })
   const running = !isVoteOver(facts) && facts.room?.voteState !== 'closed'
   const result = running && !!entry && questionResultShown(election, question, entry)
@@ -108,7 +109,6 @@ export const QuestionReadOnly = ({
   const description = textOf(question.description as Parameters<typeof textOf>[0])
   const titleId = questionTitleId(String(index))
   const multiple = type === BallotType.MultiChoice || type === BallotType.Approval
-  const grid = question.choices.some((choice) => !!getQuestionChoiceMeta(choice).image)
   const presentation = question.choices.some(hasExtendedChoiceMeta) ? 'extended' : 'basic'
 
   return (

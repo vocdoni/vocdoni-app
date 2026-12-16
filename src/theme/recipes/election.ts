@@ -152,6 +152,18 @@ export const ElectionQuestions = defineSlotRecipe({
           mt: { base: 'ballot.options', lg: '7' },
         },
       },
+      // The voter page when the options carry images: small cards side by side, so several fit in a row and the
+      // voter compares them without scrolling. Two on a phone, three from `md`.
+      voterGrid: {
+        title: { mb: '0' },
+        description: { textStyle: 'ballot-body', color: 'fg.muted', mt: '2.5', mb: '0' },
+        stack: {
+          display: 'grid',
+          gridTemplateColumns: { base: 'repeat(2, minmax(0, 1fr))', md: 'repeat(3, minmax(0, 1fr))' },
+          gap: '2.5',
+          mt: { base: 'ballot.options', lg: '7' },
+        },
+      },
     },
   },
   defaultVariants: {
@@ -445,6 +457,36 @@ export const QuestionChoice = defineSlotRecipe({
       },
     },
   },
+  // An image option on the voter page: a small card with the image inside its padding, never against the border,
+  // and the radio or checkbox beside the label under it, never over the image. The text is set smaller, as the card
+  // is a third of the column.
+  compoundVariants: [
+    {
+      layout: 'grid',
+      context: 'voter',
+      css: {
+        wrapper: {
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          alignItems: 'start',
+          alignContent: 'start',
+          gap: '2',
+          p: '2',
+          px: '2',
+          py: '2',
+          cursor: 'button',
+          // The image comes first and takes a row of its own; the control and the text share the next one.
+          '& [data-choice-media]': { order: '-1', flexBasis: 'full', borderRadius: 'md' },
+          '& [data-choice-media] img': { borderRadius: 'md' },
+          '& [data-choice-control]': { position: 'static', mt: '0.5' },
+          '& [data-choice-body]': { p: '0', gap: '0.5' },
+          '& > :is([data-choice-body], [data-part="label"])': { flex: '1', minW: '0' },
+        },
+        label: { fontSize: 'sm', lineHeight: 'short' },
+        description: { textStyle: 'caption', color: 'fg.muted' },
+      },
+    },
+  ],
   defaultVariants: {
     context: 'content',
   },
