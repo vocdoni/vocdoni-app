@@ -1,5 +1,5 @@
-import { Box, Card, chakra, IconButton, useSlotRecipe } from '@chakra-ui/react'
-import type { ElementType, ReactNode, Ref } from 'react'
+import { Box, Button, Card, chakra, Field, Flex, IconButton, Input, useSlotRecipe } from '@chakra-ui/react'
+import { type ElementType, type FormEvent, type ReactNode, type Ref, useState } from 'react'
 import { CheckIcon } from '~theme/icons'
 import { FacetList as facetListRecipe } from '~theme/recipes/facetList'
 import { quantity } from '~utils/numbers'
@@ -135,4 +135,62 @@ export const FacetEditBox = ({ children }: { children: ReactNode }) => {
 export const FacetHint = ({ children }: { children: ReactNode }) => {
   const styles = useSlotRecipe({ recipe: facetListRecipe })()
   return <Box css={styles.hint}>{children}</Box>
+}
+
+export type FacetCreateProps = {
+  /** The input's accessible name. */
+  label: string
+  placeholder: string
+  submitLabel: string
+  /** The message for a name the caller refuses, shown once the form is submitted with it. */
+  validate?: (name: string) => string | undefined
+  /** Resolves true once the item exists, which clears the input. A refusal is shown by the caller. */
+  onCreate: (name: string) => Promise<boolean>
+}
+
+/** A name field and its button under a list, to add an item to it. Enter submits. */
+export const FacetCreate = ({ label, placeholder, submitLabel, validate, onCreate }: FacetCreateProps) => {
+  const [name, setName] = useState('')
+  const [message, setMessage] = useState<string>()
+  const [pending, setPending] = useState(false)
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault()
+    if (pending) return
+    const problem = validate?.(name)
+    setMessage(problem)
+    if (problem) return
+    setPending(true)
+    const created = await onCreate(name)
+    setPending(false)
+    if (created) {
+      setName('')
+      setMessage(undefined)
+    }
+  }
+
+  return (
+    <Box as='form' onSubmit={submit} px='2' pt='1'>
+      <Field.Root invalid={!!message}>
+        <Flex gap='2'>
+          <Input
+            size='sm'
+            flex='1'
+            minW='0'
+            aria-label={label}
+            placeholder={placeholder}
+            value={name}
+            onChange={(event) => {
+              setName(event.target.value)
+              setMessage(undefined)
+            }}
+          />
+          <Button type='submit' size='sm' loading={pending}>
+            {submitLabel}
+          </Button>
+        </Flex>
+        {message && <Field.ErrorText>{message}</Field.ErrorText>}
+      </Field.Root>
+    </Box>
+  )
 }
