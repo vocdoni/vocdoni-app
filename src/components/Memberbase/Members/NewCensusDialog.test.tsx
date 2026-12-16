@@ -3,6 +3,7 @@ import { createTestMemoryRouter, render, screen, TestRouterProvider, waitFor } f
 import type { Group } from '~src/queries/groups'
 import type { MemberLabel } from '~src/queries/labels'
 import { NewCensusDialog } from './NewCensusDialog'
+import { type BulkSelection } from './useBulkSelection'
 
 const mocks = vi.hoisted(() => ({
   censuses: [] as Group[],
@@ -64,11 +65,24 @@ const label = (id: string, name: string, membersCount: number): MemberLabel => (
   updatedAt: '2026-01-01T00:00:00Z',
 })
 
-const renderDialog = () => {
+const rowsSelection: BulkSelection = {
+  count: 2,
+  matching: 2,
+  allMatching: false,
+  filter: {},
+  unfiltered: true,
+  ids: ['m1', 'm2'],
+  complete: true,
+  tooMany: false,
+  canSelectAll: false,
+}
+
+const renderDialog = (selection: BulkSelection = rowsSelection) => {
   const onClose = vi.fn()
-  const router = createTestMemoryRouter([{ path: '*', element: <NewCensusDialog isOpen onClose={onClose} /> }], {
-    initialEntries: ['/admin/memberbase/members/1'],
-  })
+  const router = createTestMemoryRouter(
+    [{ path: '*', element: <NewCensusDialog isOpen onClose={onClose} selection={selection} /> }],
+    { initialEntries: ['/admin/memberbase/members/1'] }
+  )
   render(<TestRouterProvider router={router} />)
   return { router, onClose }
 }
@@ -111,6 +125,26 @@ describe('NewCensusDialog', () => {
 
     await waitFor(() => expect(mocks.create).toHaveBeenCalledTimes(1))
     expect(mocks.create).toHaveBeenCalledWith({ title: 'Autumn assembly', memberIDs: ['m1', 'm2'] })
+  })
+
+  it('starts from the filter when every matching member is selected', async () => {
+    const user = userEvent.setup()
+    renderDialog({ ...rowsSelection, allMatching: true, filter: { labels: ['l1'] }, unfiltered: false, count: 4 })
+    await user.type(screen.getByRole('textbox', { name: 'Census name' }), 'Autumn')
+    await submit()
+
+    await waitFor(() => expect(mocks.create).toHaveBeenCalledTimes(1))
+    expect(mocks.create).toHaveBeenCalledWith({ title: 'Autumn', filter: { labels: ['l1'] } })
+  })
+
+  it('starts from all members when every member is selected with no filter', async () => {
+    const user = userEvent.setup()
+    renderDialog({ ...rowsSelection, allMatching: true, count: 12, matching: 12 })
+    await user.type(screen.getByRole('textbox', { name: 'Census name' }), 'Autumn')
+    await submit()
+
+    await waitFor(() => expect(mocks.create).toHaveBeenCalledTimes(1))
+    expect(mocks.create).toHaveBeenCalledWith({ title: 'Autumn', includeAllMembers: true })
   })
 
   it('starts from all members when chosen', async () => {

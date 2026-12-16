@@ -22,6 +22,7 @@ export type SelectedRow = {
   surname: string
   email: string
   memberNumber: string
+  labels?: string[]
 }
 
 const useTableProvider = ({
@@ -33,6 +34,8 @@ const useTableProvider = ({
   initialColumns,
 }: Omit<TableProviderProps, 'children'>) => {
   const [selectedRows, setSelectedRows] = useState<SelectedRow[]>([])
+  // The whole filter is selected, not just the rows on screen: bulk actions resolve its ids.
+  const [allMatching, setAllMatching] = useState(false)
   // Rows are on screen while a fetch replaces them (a refetch, or placeholder rows of a new page or sort).
   const isUpdatingRows = isFetching && data.length > 0
 
@@ -42,10 +45,18 @@ const useTableProvider = ({
   const someSelected = selectedRows.length > 0 && !allVisibleSelected
 
   const toggleAll = (checked: boolean) => {
+    setAllMatching(false)
     if (checked) {
       const newSelections = data
         .filter((item) => !isSelected(item.id))
-        .map(({ id, name, surname, email, memberNumber }) => ({ id, name, surname, email, memberNumber }))
+        .map(({ id, name, surname, email, memberNumber, labels }) => ({
+          id,
+          name,
+          surname,
+          email,
+          memberNumber,
+          labels,
+        }))
       setSelectedRows((prev) => [...prev, ...newSelections])
     } else {
       const visibleIds = new Set(data.map((item) => item.id))
@@ -54,12 +65,20 @@ const useTableProvider = ({
   }
 
   const toggleOne = (id: string, checked: boolean) => {
+    setAllMatching(false)
     if (checked) {
       const item = data.find((i) => i.id === id)
       if (item) {
         setSelectedRows((prev) => [
           ...prev,
-          { id: item.id, name: item.name, surname: item.surname, email: item.email, memberNumber: item.memberNumber },
+          {
+            id: item.id,
+            name: item.name,
+            surname: item.surname,
+            email: item.email,
+            memberNumber: item.memberNumber,
+            labels: item.labels,
+          },
         ])
       }
     } else {
@@ -67,7 +86,12 @@ const useTableProvider = ({
     }
   }
 
-  const resetSelectedRows = () => setSelectedRows([])
+  const selectAllMatching = () => setAllMatching(true)
+
+  const resetSelectedRows = () => {
+    setSelectedRows([])
+    setAllMatching(false)
+  }
 
   return {
     data,
@@ -77,8 +101,10 @@ const useTableProvider = ({
     isPlaceholderData,
     isUpdatingRows,
     selectedRows,
+    allMatching,
     allVisibleSelected,
     someSelected,
+    selectAllMatching,
     resetSelectedRows,
     isSelected,
     toggleAll,

@@ -7,28 +7,29 @@ import { type Group, useAllGroups } from '~src/queries/groups'
 import { AddToListIcon, DeleteIcon } from '~theme/icons'
 import { useTable } from '../TableProvider'
 import { useCensusParam, useGoToFirstPage } from './membersNavigation'
+import { type BulkSelection } from './useBulkSelection'
 import { useCensusMemberWrites } from './useCensusMemberWrites'
 
 type MemberBulkActionsProps = {
+  selection: BulkSelection
   onDelete: () => void
   onNewCensus: () => void
 }
 
-export const MemberBulkActions = ({ onDelete, onNewCensus }: MemberBulkActionsProps) => {
+export const MemberBulkActions = ({ selection, onDelete, onNewCensus }: MemberBulkActionsProps) => {
   const { t } = useTranslation()
-  const { selectedRows, resetSelectedRows } = useTable()
+  const { resetSelectedRows, selectAllMatching } = useTable()
   const { censusId } = useCensusParam()
   const { data } = useAllGroups()
   const { isPending, addMembers, removeMembers } = useCensusMemberWrites()
   const goToFirstPage = useGoToFirstPage()
   const [confirmingRemove, setConfirmingRemove] = useState(false)
   const census = data?.censuses.find((group) => group.id === censusId)
-  const selectedIds = selectedRows.map((row) => row.id)
 
-  const addToCensus = (census: Group) => addMembers(census, selectedIds, resetSelectedRows)
+  const addToCensus = (census: Group) => addMembers(census, selection.ids, resetSelectedRows)
   // Removal leaves the list on page 1, so the page is not left empty.
   const removeFromCensus = (census: Group) =>
-    removeMembers(census, selectedIds, () => {
+    removeMembers(census, selection.ids, () => {
       setConfirmingRemove(false)
       resetSelectedRows()
       goToFirstPage()
@@ -56,17 +57,50 @@ export const MemberBulkActions = ({ onDelete, onNewCensus }: MemberBulkActionsPr
       <Text textStyle='body-strong'>
         {t('members.table.selected_short', {
           defaultValue: '{{count}} selected',
-          count: selectedRows.length,
+          count: selection.count,
         })}
       </Text>
       <Button size='sm' variant='link' onClick={resetSelectedRows}>
         {t('members.table.clear_selection', { defaultValue: 'Clear selection' })}
       </Button>
+      {selection.canSelectAll && (
+        <Button size='sm' variant='link' onClick={selectAllMatching}>
+          {selection.unfiltered
+            ? t('members.table.select_all_members', {
+                defaultValue: 'Select all {{count, number}} members',
+                count: selection.matching,
+              })
+            : t('members.table.select_all_matching', {
+                defaultValue: 'Select all {{count, number}} that match',
+                count: selection.matching,
+              })}
+        </Button>
+      )}
+      {selection.allMatching && (
+        <Text textStyle='body-sm' color='fg.subtle'>
+          {t('members.table.all_selected', {
+            defaultValue: 'All {{count, number}} are selected.',
+            count: selection.matching,
+          })}
+        </Text>
+      )}
       <Box flex='1' />
+      {selection.tooMany && (
+        <Text textStyle='body-sm' color='fg.subtle'>
+          {t('members.table.too_many', {
+            defaultValue: 'Too many members to change at once. Narrow the list to fewer members.',
+          })}
+        </Text>
+      )}
       {censusId ? (
         census && (
           <>
-            <Button size='sm' variant='outline' disabled={isPending} onClick={() => setConfirmingRemove(true)}>
+            <Button
+              size='sm'
+              variant='outline'
+              disabled={isPending || !selection.complete}
+              onClick={() => setConfirmingRemove(true)}
+            >
               {t('members.censuses.remove', { defaultValue: 'Remove from census' })}
             </Button>
             {confirmingRemove && (
@@ -101,7 +135,7 @@ export const MemberBulkActions = ({ onDelete, onNewCensus }: MemberBulkActionsPr
           <ResponsiveMenu
             label={t('members.censuses.add_to', { defaultValue: 'Add to a census' })}
             trigger={
-              <Button size='sm' variant='outline'>
+              <Button size='sm' variant='outline' disabled={!selection.complete}>
                 <Icon as={AddToListIcon} />
                 {t('members.censuses.add_to', { defaultValue: 'Add to a census' })}
               </Button>

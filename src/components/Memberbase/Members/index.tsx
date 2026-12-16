@@ -6,6 +6,7 @@ import { useRoutedPagination } from '@vocdoni/react-components'
 import RoutedPaginatedTableFooter from '~components/Pagination/PaginatedTableFooter'
 import {
   DEFAULT_MEMBER_SORT,
+  type MemberFilter,
   MemberSortField,
   nextMemberSort,
   parseMemberSort,
@@ -22,6 +23,7 @@ import { DeleteMemberModal, DeleteModes } from './DeleteMembersDialog'
 import { NewCensusDialog } from './NewCensusDialog'
 import { MemberFilters } from './MembersToolbar'
 import { MemberBulkActions } from './SelectionBar'
+import { useBulkSelection } from './useBulkSelection'
 import { MembersList, SortableColumnHeader } from './MembersTableView'
 import { MembersCardList } from './MembersCards'
 import { useCensusParam, useGoToFirstPage, useMemberFilters, writeMemberSort } from './membersNavigation'
@@ -64,6 +66,8 @@ const MembersTable = () => {
   const total = summary?.total
   const { labels, conditions, isFiltered } = useMemberFilters()
   const searching = !!debouncedSearch || isFiltered
+  const listFilter: MemberFilter = { labels, conditions, groupId: censusId ?? undefined, search: debouncedSearch }
+  const selection = useBulkSelection(listFilter)
   const { page, pagination } = useRoutedPagination()
   const isCards = useTableAsCards()
   // An open row with unsaved changes keeps its layout: a switch would unmount its form and drop the edits.
@@ -120,7 +124,8 @@ const MembersTable = () => {
         })
 
   const openDeleteSelected = () => {
-    setDeleteMode(DeleteModes.SELECTED)
+    // The whole list selected, with no filter: delete-all takes every member without resolving their ids
+    setDeleteMode(selection.allMatching && selection.unfiltered ? DeleteModes.ALL : DeleteModes.SELECTED)
     setDeleteModalOpen(true)
   }
 
@@ -132,7 +137,7 @@ const MembersTable = () => {
   const clearSort = () => goToFirstPage((params) => writeMemberSort(params, null))
 
   // The selection belongs to the rows on screen: a census or filter change shows other rows.
-  useEffect(() => resetSelectedRows(), [censusId, labels.join(), conditions.join()])
+  useEffect(() => resetSelectedRows(), [censusId, labels.join(), conditions.join(), debouncedSearch])
 
   const dismissImport = () => {
     setStoredImportJobId(null, accountId)
@@ -163,7 +168,7 @@ const MembersTable = () => {
       <Card.Root ref={openMember.openRow.listRef} tabIndex={-1} variant='frame' selectable focusTarget>
         <Card.Header data-selected={selectedRows.length > 0 || undefined}>
           {selectedRows.length > 0 ? (
-            <MemberBulkActions onDelete={openDeleteSelected} onNewCensus={onOpenNewCensus} />
+            <MemberBulkActions selection={selection} onDelete={openDeleteSelected} onNewCensus={onOpenNewCensus} />
           ) : (
             <Flex justify='space-between' align='center' gap='2' flexWrap='wrap'>
               <MemberFilters
@@ -254,12 +259,13 @@ const MembersTable = () => {
         isOpen={isDeleteModalOpen}
         onClose={() => setDeleteModalOpen(false)}
         mode={deleteMode}
+        selection={selection}
         onDeleted={(deleted) => {
           const { openId, closeOpen } = openMember
           if (openId && (deleted === 'all' || deleted.includes(openId))) closeOpen()
         }}
       />
-      <NewCensusDialog isOpen={isNewCensusOpen} onClose={onNewCensusClose} />
+      <NewCensusDialog isOpen={isNewCensusOpen} onClose={onNewCensusClose} selection={selection} />
       {isAddMembersOpen && <AddMembersToCensusDialog onClose={onCloseAddMembers} />}
     </>
   )
