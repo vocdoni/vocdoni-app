@@ -692,7 +692,7 @@
       "added": "Die ausgewählten Mitglieder sind jetzt in „{{name}}“.",
       "create_error": "Die Teilnehmerliste konnte nicht erstellt werden",
       "create_name": "Name der neuen Teilnehmerliste",
-      "create_placeholder": "Neue Teilnehmerliste",
+      "create_placeholder": "Neue Liste",
       "create_submit": "Erstellen",
       "create_vote": "Abstimmung mit dieser Teilnehmerliste erstellen",
       "create_vote_all": "Abstimmung mit allen Mitgliedern erstellen",
@@ -725,7 +725,7 @@
       "name_error": {
         "duplicate": "Du hast bereits eine Teilnehmerliste mit diesem Namen.",
         "required": "Die Teilnehmerliste braucht einen Namen.",
-        "too_long": "Der Name ist zu lang. Halte ihn bei höchstens 60 Zeichen."
+        "too_long": "Der Name ist zu lang. Verwende höchstens 60 Zeichen."
       },
       "name_label": "Name der Teilnehmerliste",
       "new": {
@@ -754,7 +754,7 @@
       "rename_error": "Die Teilnehmerliste konnte nicht umbenannt werden",
       "rename_named": "„{{name}}“ umbenennen",
       "renamed": "„{{old}}“ heißt jetzt „{{name}}“.",
-      "save_name": "Name speichern",
+      "save_name": "Namen speichern",
       "title": "Teilnehmerlisten"
     },
     "detail": {
@@ -765,7 +765,7 @@
       "discard_title": "Änderungen verwerfen?"
     },
     "empty": {
-      "clear_filters": "Filter und Suche löschen",
+      "clear_filters": "Filter und Suche zurücksetzen",
       "clear_search": "Suche zurücksetzen",
       "no_match_filters": "Kein Mitglied erfüllt alle eingestellten Filter.",
       "no_match_search": "Kein Mitglied hat „{{search}}“ in Name, Nachname, E-Mail oder Nummer.",
@@ -959,10 +959,10 @@
       "edit_done": "Fertig, zurück zur Liste",
       "empty": "Du hast noch keine Labels. Erstelle unten das erste.",
       "error": {
-        "limit": "Du hast die maximale Anzahl an Labels erreicht. Lösche eins, um ein neues zu erstellen."
+        "limit": "Du hast die maximale Anzahl an Labels erreicht. Lösche eines, um ein neues zu erstellen."
       },
       "limit_hint_one": "Du hast bereits {{count}} Label, das Maximum. Um ein weiteres zu erstellen, lösche es zuerst.",
-      "limit_hint_other": "Du hast bereits {{count}} Labels, das Maximum. Um ein neues zu erstellen, lösche zuerst eins.",
+      "limit_hint_other": "Du hast bereits {{count}} Labels, das Maximum. Um ein neues zu erstellen, lösche zuerst eines.",
       "load_error": "Die Labels konnten nicht geladen werden",
       "more_one": "+{{count}}",
       "more_other": "+{{count}}",
@@ -971,7 +971,7 @@
         "duplicate": "Du hast bereits ein Label mit diesem Namen.",
         "invalid": "Der Name enthält nicht erlaubte Zeichen, etwa einen Tabulator oder einen Zeilenumbruch.",
         "required": "Das Label braucht einen Namen.",
-        "too_long": "Der Name ist zu lang. Halte ihn bei 28 Zeichen oder weniger."
+        "too_long": "Der Name ist zu lang. Verwende höchstens 28 Zeichen."
       },
       "name_label": "Label-Name",
       "rename_error": "Das Label konnte nicht umbenannt werden",

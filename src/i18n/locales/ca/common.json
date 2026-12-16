@@ -739,7 +739,7 @@
       "name_error": {
         "duplicate": "Ja tens un cens que es diu així.",
         "required": "El cens ha de tenir un nom.",
-        "too_long": "El nom és massa llarg. Fes-lo de 60 lletres o menys."
+        "too_long": "El nom és massa llarg. Fes-lo de 60 caràcters o menys."
       },
       "name_label": "Nom del cens",
       "new": {
@@ -992,7 +992,7 @@
       "deleted": "Has eliminat l'etiqueta «{{name}}».",
       "edit": "Edita les etiquetes",
       "edit_done": "Fet, torna a la llista",
-      "empty": "Encara no tens cap etiqueta. Crea'n la primera a sota.",
+      "empty": "Encara no tens cap etiqueta. Crea la primera a sota.",
       "error": {
         "limit": "Has arribat al límit d'etiquetes. Elimina'n una per crear-ne una altra."
       },
@@ -1005,10 +1005,10 @@
       "more_other": "+{{count}}",
       "more_names": "També {{names}}",
       "name_error": {
-        "duplicate": "Ja tens una etiqueta amb aquest nom.",
+        "duplicate": "Ja tens una etiqueta que es diu així.",
         "invalid": "El nom té caràcters no permesos, com un tabulador o un salt de línia.",
-        "required": "L'etiqueta necessita un nom.",
-        "too_long": "El nom és massa llarg. Deixa'l en 28 caràcters o menys."
+        "required": "L'etiqueta ha de tenir un nom.",
+        "too_long": "El nom és massa llarg. Fes-lo de 28 caràcters o menys."
       },
       "name_label": "Nom de l'etiqueta",
       "rename_error": "No s'ha pogut canviar el nom de l'etiqueta",
@@ -1580,7 +1580,7 @@
         "title": "Tria qui pot votar"
       },
       "memberbase": {
-        "empty_hint": "Un cens sense membres no es pot usar en una votació. Afegeix-li membres primer.",
+        "empty_hint": "Un cens sense membres no es pot fer servir en una votació. Afegeix-li membres primer.",
         "label": "Tria un cens"
       },
       "status": {
