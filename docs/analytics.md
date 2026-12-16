@@ -47,7 +47,8 @@ Env is runtime-injected (see `src/app-env-build.ts`), so a single Docker image w
    `.ph-no-capture`, so rrweb skips the subtree entirely (text _and_ attributes): member table cells
    (`Memberbase/Members/MembersTableView.tsx`), member cards (`MemberCard.tsx` — the checkbox `aria-label`
    embeds the member name, so the whole card is excluded), the expanded member row form
-   (`MemberRowDetail.tsx`), the add members to census dialog's rows and empty search line
+   (`MemberRowDetail.tsx`), the labels cell and its "+N" tooltip (`MemberLabelTags.tsx`), the delete dialog's
+   name list (`Members/DeleteMembersDialog.tsx`), the add members to census dialog's rows and empty search line
    (`Members/AddMembersToCensusDialog.tsx`), and the import wizard: the sample values (`Import/MatchStep.tsx`), the review
    table (`Import/ReviewStep.tsx`), the failed rows and receipt (`Import/DoneStep.tsx`), and the progress
    banner's error list (`Import/ImportProgress.tsx`), which quotes offending rows. Member search and the

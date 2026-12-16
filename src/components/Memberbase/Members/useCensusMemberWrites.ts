@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useToast } from '~components/Toast'
 import { type Group, useUpdateGroup } from '~src/queries/groups'
+import { useInvalidateMembers } from '~src/queries/members'
 import { useCensusWriteErrorToast } from '../useCensusWriteErrorToast'
 import { useSingleFlight } from '../useSingleFlight'
 
@@ -10,6 +11,7 @@ export const useCensusMemberWrites = () => {
   const toast = useToast()
   const showWriteError = useCensusWriteErrorToast()
   const updateGroup = useUpdateGroup()
+  const invalidateMembers = useInvalidateMembers()
   const flight = useSingleFlight()
 
   const write = (
@@ -23,6 +25,8 @@ export const useCensusMemberWrites = () => {
       {
         onSuccess: () => {
           flight.finish()
+          // The census views read the members list, so its rows and counts refresh with the census.
+          invalidateMembers()
           toast({ title: success, type: 'success', duration: 3000, isClosable: true })
           onDone()
         },

@@ -451,11 +451,6 @@
   "google_oauth_conflict_error": "Posta elektroniko honekin lotutako kontu bat dago dagoeneko. Mesedez, hasi saioa zure egungo metodoarekin.",
   "google_oauth_error": "Google OAuth errorea",
   "google_oauth_error_description": "Google OAuth errorea, saiatu berriro",
-  "groups_board": {
-    "auto_group": {
-      "title": "Kide guztiak"
-    }
-  },
   "head": {
     "description": "Sortu, kudeatu eta integratu hauteskunde seguruak eta muturretik muturrera egiaztagarriak Vocdonirekin. Plataforma malgua erakunde, gobernu eta garatzaileentzat, konfiantzazko boto-emate digitala eta erabakiak hartzea bultzatzeko.",
     "title": "Vocdoni | Boto-emate azpiegitura segurua eta egiaztagarria"
@@ -681,6 +676,7 @@
       "add_members": "Gehitu kideak",
       "add_to": "Gehitu errolda batera",
       "added": "Hautatutako kideak orain «{{name}}» erroldan daude.",
+      "all_members": "Kide guztiak",
       "create_error": "Ezin izan da errolda sortu",
       "create_name": "Errolda berriaren izena",
       "create_placeholder": "Errolda berria",

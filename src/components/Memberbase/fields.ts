@@ -17,12 +17,8 @@ export const MEMBER_FIELD_IDS = [
 
 export type MemberFieldId = (typeof MEMBER_FIELD_IDS)[number]
 
-/**
- * How a stored value is shown.
- * - `plain`: as is.
- * - `on_file`: only that there is one (the API returns a hash fragment, never the value).
- * - `masked`: hidden but for its last characters, `tail` (empty when nothing is shown).
- */
+// How a stored value shows: `plain` as is, `on_file` only that it exists (the API never returns it), `masked` only its
+// last characters (`tail`, empty when none show).
 export type MemberFieldDisplay =
   | { kind: 'empty' }
   | { kind: 'plain'; text: string }

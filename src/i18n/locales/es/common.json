@@ -453,11 +453,6 @@
   "google_oauth_conflict_error": "Ya existe una cuenta con este correo electrónico. Por favor, inicia sesión con tu método existente.",
   "google_oauth_error": "Error de Google OAuth",
   "google_oauth_error_description": "Error de Google OAuth, inténtalo de nuevo",
-  "groups_board": {
-    "auto_group": {
-      "title": "Todos los miembros"
-    }
-  },
   "head": {
     "description": "Crea, gestiona e integra elecciones seguras y verificables de extremo a extremo con Vocdoni. Una plataforma flexible para que organizaciones, gobiernos y desarrolladores impulsen la votación digital y la toma de decisiones de confianza.",
     "title": "Vocdoni | Infraestructura de votación segura y verificable"
@@ -690,6 +685,7 @@
       "add_members": "Añadir miembros",
       "add_to": "Añadir a un censo",
       "added": "Los miembros seleccionados ya están en «{{name}}».",
+      "all_members": "Todos los miembros",
       "create_error": "No se pudo crear el censo",
       "create_name": "Nombre del nuevo censo",
       "create_placeholder": "Nuevo censo",

@@ -218,7 +218,7 @@ export const VoterAuthForm = ({ census, group, onCancel, onSave }: VoterAuthForm
   const saveAnyway = (issues: CensusCheckIssues | null) => certAuth && certCensusSavable(issues)
 
   const groupTitle = group?.isAutoGroup
-    ? t('groups_board.auto_group.title', { defaultValue: 'All Members' })
+    ? t('members.censuses.all_members', { defaultValue: 'All members' })
     : group?.title
 
   const handleSave = async () => {

@@ -451,11 +451,6 @@
   "google_oauth_conflict_error": "Ein Konto mit dieser E-Mail-Adresse existiert bereits. Bitte melde dich mit deiner bisherigen Methode an.",
   "google_oauth_error": "Google OAuth-Fehler",
   "google_oauth_error_description": "Google OAuth-Fehler, bitte versuche es erneut",
-  "groups_board": {
-    "auto_group": {
-      "title": "Alle Mitglieder"
-    }
-  },
   "head": {
     "description": "Erstelle, verwalte und integriere sichere, Ende-zu-Ende-verifizierbare Abstimmungen mit Vocdoni. Eine flexible Plattform für Organisationen, Regierungen und Entwickler für vertrauenswürdige digitale Abstimmungen und Entscheidungsprozesse.",
     "title": "Vocdoni | Sichere & überprüfbare Abstimmungsinfrastruktur"
@@ -681,6 +676,7 @@
       "add_members": "Mitglieder hinzufügen",
       "add_to": "Zu einer Teilnehmerliste hinzufügen",
       "added": "Die ausgewählten Mitglieder sind jetzt in „{{name}}“.",
+      "all_members": "Alle Mitglieder",
       "create_error": "Die Teilnehmerliste konnte nicht erstellt werden",
       "create_name": "Name der neuen Teilnehmerliste",
       "create_placeholder": "Neue Liste",

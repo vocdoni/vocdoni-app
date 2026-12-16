@@ -453,11 +453,6 @@
   "google_oauth_conflict_error": "Ja existeix un compte amb aquest correu electrònic. Si us plau, inicia sessió amb el teu mètode existent.",
   "google_oauth_error": "Error d'OAuth de Google",
   "google_oauth_error_description": "Error d'OAuth de Google, si us plau torna-ho a provar",
-  "groups_board": {
-    "auto_group": {
-      "title": "Tots els membres"
-    }
-  },
   "head": {
     "description": "Crea, gestiona i integra eleccions segures i verificables d'extrem a extrem amb Vocdoni. Una plataforma flexible perquè organitzacions, governs i desenvolupadors impulsin la votació digital i la presa de decisions de confiança.",
     "title": "Vocdoni | Infraestructura de votació segura i verificable"
@@ -690,6 +685,7 @@
       "add_members": "Afegeix membres",
       "add_to": "Afegeix a un cens",
       "added": "Els membres seleccionats ja són a «{{name}}».",
+      "all_members": "Tots els membres",
       "create_error": "No s'ha pogut crear el cens",
       "create_name": "Nom del nou cens",
       "create_placeholder": "Nou cens",

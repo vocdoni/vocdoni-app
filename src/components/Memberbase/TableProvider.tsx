@@ -1,9 +1,8 @@
-import { createContext, ReactNode, useContext, useEffect, useState } from 'react'
+import { createContext, ReactNode, useContext, useState } from 'react'
 
 export type TableColumn = {
   id: string
   label: string
-  visible?: boolean
 }
 
 type TableProviderProps = {
@@ -25,39 +24,6 @@ export type SelectedRow = {
   memberNumber: string
 }
 
-const STORAGE_KEY = 'table_columns_visibility'
-
-const getStoredVisibleIds = (): Set<string> | null => {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY)
-    if (!saved) return null
-    return new Set<string>(JSON.parse(saved))
-  } catch (e) {
-    console.warn('Error reading column visibility from localStorage:', e)
-    return null
-  }
-}
-
-const computeColumns = (params: {
-  initialColumns: TableColumn[]
-  prevColumns?: TableColumn[]
-  storedVisibleIds?: Set<string> | null
-}): TableColumn[] => {
-  const { initialColumns, prevColumns, storedVisibleIds } = params
-
-  const prevVisibility = prevColumns ? new Map(prevColumns.map((c) => [c.id, c.visible])) : null
-
-  return initialColumns.map((column) => {
-    const visible =
-      (prevVisibility?.has(column.id) ? prevVisibility.get(column.id) : undefined) ??
-      (storedVisibleIds ? storedVisibleIds.has(column.id)! : undefined) ??
-      column.visible !== false
-
-    // a stored visible id must never surface the password, which the API never returns
-    return { ...column, visible: column.id === 'password' ? false : visible }
-  })
-}
-
 const useTableProvider = ({
   data = [],
   error = null,
@@ -69,15 +35,6 @@ const useTableProvider = ({
   const [selectedRows, setSelectedRows] = useState<SelectedRow[]>([])
   // Rows are on screen while a fetch replaces them (a refetch, or placeholder rows of a new page or sort).
   const isUpdatingRows = isFetching && data.length > 0
-  const [columns, setColumnsState] = useState<TableColumn[]>(() => {
-    const storedVisibleIds = getStoredVisibleIds()
-    return computeColumns({ initialColumns, storedVisibleIds })
-  })
-
-  // Sync stored columns when the source definitions (e.g., translations) change while keeping visibility.
-  useEffect(() => {
-    setColumnsState((prev) => computeColumns({ initialColumns, prevColumns: prev }))
-  }, [initialColumns])
 
   const isSelected = (id: string) => selectedRows.some((row) => row.id === id)
 
@@ -126,7 +83,7 @@ const useTableProvider = ({
     isSelected,
     toggleAll,
     toggleOne,
-    columns,
+    columns: initialColumns,
   }
 }
 

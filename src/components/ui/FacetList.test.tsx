@@ -105,6 +105,19 @@ describe('FacetList', () => {
     expect(input).toHaveFocus()
   })
 
+  it('ignores a second Enter while the first create is still in flight', async () => {
+    let finishCreate: (created: boolean) => void = () => {}
+    const onCreate = vi.fn(() => new Promise<boolean>((resolve) => (finishCreate = resolve)))
+    render(<FacetCreate label='New label name' placeholder='New label' submitLabel='Create' onCreate={onCreate} />)
+
+    const input = screen.getByRole('textbox', { name: 'New label name' })
+    await userEvent.type(input, 'Urgent{Enter}{Enter}')
+
+    expect(onCreate).toHaveBeenCalledTimes(1)
+    finishCreate(true)
+    await waitFor(() => expect(input).toHaveValue(''))
+  })
+
   it('keeps the typed name when the create is refused', async () => {
     const onCreate = vi.fn().mockResolvedValue(false)
     render(<FacetCreate label='New label name' placeholder='New label' submitLabel='Create' onCreate={onCreate} />)

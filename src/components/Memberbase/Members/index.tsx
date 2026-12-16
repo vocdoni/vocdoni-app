@@ -155,7 +155,10 @@ const MembersTable = () => {
             <MemberBulkActions onDelete={openDeleteSelected} onNewCensus={onOpenNewCensus} />
           ) : (
             <Flex justify='space-between' align='center' gap='2' flexWrap='wrap'>
-              <MemberFilters onDeleteAll={censusId ? undefined : openDeleteAll} searchLocked={openMember.hasChanges} />
+              <MemberFilters
+                onDeleteAll={censusId || searching ? undefined : openDeleteAll}
+                searchLocked={openMember.hasChanges}
+              />
               {censusId ? (
                 <Button size='sm' variant='outline' onClick={onOpenAddMembers}>
                   {t('members.censuses.add_members', { defaultValue: 'Add members' })}

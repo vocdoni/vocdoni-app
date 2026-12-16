@@ -451,11 +451,6 @@
   "google_oauth_conflict_error": "An account with this email already exists. Please sign in using your existing method.",
   "google_oauth_error": "Google OAuth Error",
   "google_oauth_error_description": "Google OAuth error, please try again",
-  "groups_board": {
-    "auto_group": {
-      "title": "All Members"
-    }
-  },
   "head": {
     "description": "Build, manage, and integrate secure, e2e verifiable elections with Vocdoni. A flexible platform for organizations, governments, and developers to power trusted digital voting and decision-making.",
     "title": "Vocdoni | Secure & verifiable voting infrastructure"
@@ -681,6 +676,7 @@
       "add_members": "Add members",
       "add_to": "Add to a census",
       "added": "The selected members are now in \"{{name}}\".",
+      "all_members": "All members",
       "create_error": "Could not create the census",
       "create_name": "New census name",
       "create_placeholder": "New census",
