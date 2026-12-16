@@ -39,6 +39,9 @@ export enum ApiEndpoints {
   OrganizationGroups = 'organizations/{address}/groups',
   OrganizationGroup = 'organizations/{address}/groups/{groupId}',
   OrganizationGroupMembers = 'organizations/{address}/groups/{groupId}/members',
+  OrganizationLabels = 'organizations/{address}/labels',
+  OrganizationLabel = 'organizations/{address}/labels/{labelId}',
+  OrganizationMembersSummary = 'organizations/{address}/members/summary',
   OAuthUnlink = 'auth/oauth/{provider}',
   Password = 'users/password',
   PasswordRecovery = 'users/password/recovery',
@@ -63,6 +66,8 @@ export enum ErrorCode {
   DraftLimitReached = 40031,
   UserAlreadyHasPassword = 40045,
   CensusMemberAlreadySignedFor = 40173,
+  MaxLabelsReached = 40189,
+  LabelNameAlreadyExists = 40909,
 }
 
 interface IApiError {

@@ -19,8 +19,45 @@ export type Member = {
   nationalId: string
   birthDate: string
   weight?: string
+  // Ids of the labels the member carries. Read-only here: the labels are assigned by their own endpoints.
+  labels?: string[]
   // Read-only: the API never returns the password, only whether the member has one.
   hasPassword?: boolean
+}
+
+// Conditions a member can be filtered by, the keys of the summary's `conditions`.
+const MEMBER_CONDITIONS = ['noEmail', 'noPhone', 'noContact', 'invalidEmail', 'minor', 'under30'] as const
+
+export type MemberCondition = (typeof MEMBER_CONDITIONS)[number]
+
+// What GET /members and /members/summary select. `groupId` is a census; the auto group is not sent.
+export type MemberFilter = {
+  labels?: string[]
+  conditions?: MemberCondition[]
+  search?: string
+  groupId?: string
+}
+
+const joinedList = (values?: readonly string[]) => (values ?? []).filter(Boolean).join(',')
+
+// The member filter as query params, in the form the backend reads. Empty parts are left out.
+export const memberFilterParams = (filter: MemberFilter = {}): URLSearchParams => {
+  const params = new URLSearchParams()
+  const labels = joinedList(filter.labels)
+  const conditions = joinedList(filter.conditions)
+  if (labels) params.set('labels', labels)
+  if (conditions) params.set('conditions', conditions)
+  if (filter.search) params.set('search', filter.search)
+  if (filter.groupId) params.set('groupId', filter.groupId)
+  return params
+}
+
+export type MembersSummary = {
+  total: number
+  matching: number
+  conditions: Record<MemberCondition, number>
+  // Members carrying each label, by label id. Only present once the backend sends it.
+  labels?: Record<string, number>
 }
 
 export type MembersResponse = {
@@ -34,6 +71,8 @@ type AddMembersResponse = {
 
 type PaginatedMembersProps = {
   search?: string
+  // The search is passed on its own, so the filter never carries one.
+  filter?: Omit<MemberFilter, 'search'>
   // Only the total is needed: asks for a single row and the caller reads `pagination.totalItems`.
   countOnly?: boolean
   enabled?: boolean
@@ -118,7 +157,12 @@ const isSameOrganizationQuery = (queryKey: readonly unknown[], address?: string)
   return prefix.every((part, index) => queryKey[index] === part)
 }
 
-export const usePaginatedMembers = ({ search = '', countOnly = false, enabled = true }: PaginatedMembersProps) => {
+export const usePaginatedMembers = ({
+  search = '',
+  filter,
+  countOnly = false,
+  enabled = true,
+}: PaginatedMembersProps) => {
   const { bearedFetch } = useAuth()
   const { organization } = useOrganization()
   const { page, limit } = useUrlPagination(MEMBERS_PAGE_SIZE)
@@ -133,6 +177,8 @@ export const usePaginatedMembers = ({ search = '', countOnly = false, enabled = 
 
   // Built with URLSearchParams so a search containing `?` or `&` can't break the query string.
   const query = new URLSearchParams({ page: String(effectivePage), limit: String(effectiveLimit), search })
+  const filterParams = memberFilterParams(filter)
+  filterParams.forEach((value, key) => query.set(key, value))
   if (sort) {
     query.set('sortBy', sort.sortBy)
     query.set('sortOrder', sort.sortOrder)
@@ -152,6 +198,7 @@ export const usePaginatedMembers = ({ search = '', countOnly = false, enabled = 
       effectivePage,
       effectiveLimit,
       search,
+      filterParams.toString(),
       sort?.sortBy ?? null,
       sort?.sortOrder ?? null,
     ],
@@ -185,7 +232,8 @@ export const useMembersSearch = (search: string, enabled: boolean) => {
   })
 }
 
-// Group sizes and the census rows shown in the members list follow the members, so they are refreshed too.
+// Group sizes, label counts and the census rows shown in the members list follow the members,
+// so they are refreshed too.
 export const useInvalidateMembers = () => {
   const queryClient = useQueryClient()
   const { organization } = useOrganization()
@@ -193,7 +241,27 @@ export const useInvalidateMembers = () => {
     Promise.all([
       queryClient.invalidateQueries({ queryKey: QueryKeys.organization.members(organization?.address), exact: false }),
       queryClient.invalidateQueries({ queryKey: QueryKeys.organization.groups(organization?.address), exact: false }),
+      queryClient.invalidateQueries({ queryKey: QueryKeys.organization.labels(organization?.address), exact: false }),
     ])
+}
+
+// Counts the members of the organization and those matching the filter. Its key is under the members prefix, so
+// every member change refreshes it.
+export const useMembersSummary = (filter: MemberFilter = {}) => {
+  const { bearedFetch } = useAuth()
+  const { organization } = useOrganization()
+  const address = organization?.address
+
+  const query = memberFilterParams(filter)
+  const fetchUrl = `${ApiEndpoints.OrganizationMembersSummary.replace('{address}', address)}?${query}`
+
+  return useQuery<MembersSummary, Error>({
+    queryKey: [...QueryKeys.organization.members(address), 'summary', query.toString()],
+    enabled: !!address,
+    // Adding, deleting or importing members changes the counts without invalidating this query
+    staleTime: 0,
+    queryFn: () => bearedFetch<MembersSummary>(fetchUrl),
+  })
 }
 
 export const useAddMembers = (isAsync: boolean = false) => {
