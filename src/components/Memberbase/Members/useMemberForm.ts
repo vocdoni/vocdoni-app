@@ -1,4 +1,3 @@
-import { useQueryClient } from '@tanstack/react-query'
 import { hashMemberPassword } from '@vocdoni/api-client'
 import { useOrganization } from '@vocdoni/react-components'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
@@ -11,8 +10,7 @@ import {
 } from '~components/Pricing/payment-errors'
 import { useBuyRoomAction } from '~components/Pricing/useBuyRoomAction'
 import { useToast } from '~components/Toast'
-import { QueryKeys } from '~src/queries/keys'
-import { Member, useAddMembers, useEditMember } from '~src/queries/members'
+import { Member, useAddMembers, useEditMember, useInvalidateMembers } from '~src/queries/members'
 import { isValidMemberPassword } from '~utils/member-password'
 import { saveMemberDraft, takeMemberDraft } from './memberDraft'
 import { useTable } from '../TableProvider'
@@ -47,7 +45,7 @@ export const useMemberForm = ({
   const addMember = useAddMembers()
   const editMember = useEditMember()
   const { organization } = useOrganization()
-  const queryClient = useQueryClient()
+  const invalidateMembers = useInvalidateMembers()
   // The stored phone is never returned, so the field starts blank and cannot show a clear as a
   // change; track edits to it explicitly so emptying it still reaches the API.
   const [phoneEdited, setPhoneEdited] = useState(false)
@@ -209,10 +207,7 @@ export const useMemberForm = ({
       setNationalIdEdited(false)
       setKeptPasswordHash(undefined)
       setFromDraft(false)
-      queryClient.invalidateQueries({
-        queryKey: QueryKeys.organization.members(organization?.address),
-        exact: false,
-      })
+      invalidateMembers()
       onDone()
     }
 

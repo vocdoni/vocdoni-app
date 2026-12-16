@@ -199,7 +199,7 @@ export const useDashboardRoutes = () => {
                             path: Routes.dashboard.memberbase.members,
                             lazy: lazyPage(Members),
                           },
-                          // The censuses are in the members list's rail now; the old pages only redirect.
+                          // The censuses live in the members list's rail; these paths only redirect.
                           {
                             path: Routes.dashboard.memberbase.censuses,
                             ...redirectLegacyPath(generatePath(Routes.dashboard.memberbase.members, { page: '1' })),

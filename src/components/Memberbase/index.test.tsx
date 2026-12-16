@@ -1,8 +1,11 @@
 import userEvent from '@testing-library/user-event'
-import { createTestMemoryRouter, render, screen, TestRouterProvider } from '~src/test-utils'
-import { MemberbaseTabs } from './index'
+import { useBlocker, useOutletContext } from 'react-router'
+import { createTestMemoryRouter, render, screen, TestRouterProvider, waitFor } from '~src/test-utils'
+import { MemberbaseTabs, type MemberbaseTabsContext } from './index'
 
 const membersQuery = vi.hoisted(() => ({ data: undefined as unknown }))
+// Stands in for a member row with unsaved edits, which the router must ask about before it moves on
+const edits = vi.hoisted(() => ({ unsaved: true }))
 const groupsQuery = vi.hoisted(() => ({
   data: undefined as unknown,
   isLoading: false,
@@ -110,14 +113,14 @@ describe('members rail', () => {
     expect(screen.getByRole('button', { name: /All members/ })).toHaveAttribute('aria-pressed', 'false')
   })
 
-  it('opens a census in the URL, keeping the page size and sort', async () => {
+  it('opens a census in the URL on page 1, keeping the sort', async () => {
     const user = userEvent.setup()
     const router = renderTabs('/admin/memberbase/members/2?limit=50&sortBy=email&sortOrder=desc')
 
     await user.click(await screen.findByRole('button', { name: /Board/ }))
 
     expect(router.state.location.pathname).toBe('/admin/memberbase/members/1')
-    expect(router.state.location.search).toBe('?limit=50&sortBy=email&sortOrder=desc&census=c1')
+    expect(router.state.location.search).toBe('?sortBy=email&sortOrder=desc&census=c1')
   })
 
   it('goes back to all members by dropping the census param', async () => {
@@ -143,5 +146,66 @@ describe('members rail', () => {
 
     expect(await screen.findByText('Could not load the censuses')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Board/ })).not.toBeInTheDocument()
+  })
+})
+
+// A child page like the members list: it keeps the search and blocks navigation while it has unsaved edits
+const SearchPage = () => {
+  const { search, setSearch } = useOutletContext<MemberbaseTabsContext>()
+  const blocker = useBlocker(edits.unsaved)
+
+  return (
+    <>
+      <input aria-label='Search members' value={search} onChange={(e) => setSearch(e.target.value)} />
+      {blocker.state === 'blocked' && <button onClick={() => blocker.reset()}>Keep editing</button>}
+    </>
+  )
+}
+
+describe('members rail search', () => {
+  beforeEach(() => {
+    groupsQuery.data = { censuses: [census('c1', 'Board', 12)], autoGroup }
+    groupsQuery.isLoading = false
+    groupsQuery.error = null
+  })
+
+  const renderSearchPage = () => {
+    const router = createTestMemoryRouter(
+      [
+        {
+          path: '/admin/memberbase',
+          element: <MemberbaseTabs />,
+          children: [{ path: 'members/:page?', element: <SearchPage /> }],
+        },
+      ],
+      { initialEntries: ['/admin/memberbase/members/1'] }
+    )
+    render(<TestRouterProvider router={router} />)
+    return router
+  }
+
+  it('keeps the search and the unsaved edits when a census change is cancelled', async () => {
+    const user = userEvent.setup()
+    edits.unsaved = true
+    const router = renderSearchPage()
+
+    await user.type(screen.getByRole('textbox', { name: 'Search members' }), 'ada')
+    await user.click(await screen.findByRole('button', { name: /Board/ }))
+    await user.click(await screen.findByRole('button', { name: 'Keep editing' }))
+
+    expect(screen.getByRole('textbox', { name: 'Search members' })).toHaveValue('ada')
+    expect(router.state.location.search).toBe('')
+  })
+
+  it('clears the search once a census is opened', async () => {
+    const user = userEvent.setup()
+    edits.unsaved = false
+    const router = renderSearchPage()
+
+    await user.type(screen.getByRole('textbox', { name: 'Search members' }), 'ada')
+    await user.click(await screen.findByRole('button', { name: /Board/ }))
+
+    await waitFor(() => expect(router.state.location.search).toBe('?census=c1'))
+    expect(screen.getByRole('textbox', { name: 'Search members' })).toHaveValue('')
   })
 })

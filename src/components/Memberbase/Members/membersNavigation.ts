@@ -29,14 +29,15 @@ export const writeMemberSort = (params: URLSearchParams, sort: MemberSort | null
 }
 
 // The census the members list shows, from `?census=`; no param is all members. Moving to another census
-// (or back to all members) goes to page 1 and keeps the page size and sort, as the other list controls do.
+// (or back to all members) goes to page 1 and keeps the sort. A census always lists pages of MEMBERS_PAGE_SIZE,
+// so the page size is not kept.
 export const useCensusParam = () => {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
 
   const setCensus = (id: string | null, options?: { replace?: boolean }) => {
     const params = new URLSearchParams()
-    for (const key of ['limit', 'sortBy', 'sortOrder']) {
+    for (const key of ['sortBy', 'sortOrder']) {
       const value = searchParams.get(key)
       if (value) params.set(key, value)
     }

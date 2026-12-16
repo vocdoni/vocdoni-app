@@ -148,7 +148,7 @@ export const useCreateGroup = () => {
         name: AnalyticsEvents.MemberGroupCreated,
         props: { group_size: body?.memberIDs?.length ?? 0 },
       })
-      queryClient.invalidateQueries({
+      return queryClient.invalidateQueries({
         queryKey: QueryKeys.organization.groups(organization?.address),
       })
     },
@@ -224,11 +224,10 @@ export const useUpdateGroup = () => {
         { method: 'PUT', body }
       )
     },
-    onSuccess: () => {
+    onSuccess: () =>
       queryClient.invalidateQueries({
         queryKey: QueryKeys.organization.groups(organization?.address),
-      })
-    },
+      }),
   })
 }
 
@@ -252,10 +251,9 @@ export const useDuplicateGroup = () => {
       })
       return id
     },
-    onSuccess: () => {
+    onSuccess: () =>
       queryClient.invalidateQueries({
         queryKey: QueryKeys.organization.groups(organization?.address),
-      })
-    },
+      }),
   })
 }
