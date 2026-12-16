@@ -9,10 +9,8 @@
     "continue": "Reanudar el proceso de inmediato, en caso de que haya sido pausado.",
     "create_first_vote": "Ver todos los procesos",
     "create_new_vote": "Crear nueva votación",
-    "edit": "Editar",
     "end": "Finalizar el proceso de inmediato, impidiendo la emisión de nuevos votos y mostrando los resultados de la votación (precaución: no se puede revertir).",
     "manage_team": "Gestionar equipo",
-    "more": "Más opciones",
     "pause": "Pausar temporalmente el proceso de votación, hasta que se reanude manualmente. Mientras esté en pausa, los electores no podrán emitir su voto.",
     "save": "Guardar cambios",
     "save_changes": "Guardar cambios",
@@ -455,63 +453,10 @@
   "google_oauth_conflict_error": "Ya existe una cuenta con este correo electrónico. Por favor, inicia sesión con tu método existente.",
   "google_oauth_error": "Error de Google OAuth",
   "google_oauth_error_description": "Error de Google OAuth, inténtalo de nuevo",
-  "group": {
-    "actions": {
-      "cancel": "Cancelar",
-      "create_vote": "Crear votación",
-      "delete": "Eliminar",
-      "delete_confirm_description": "¿Seguro que quieres eliminar <bold>{{title}}</bold>? Esta acción no se puede deshacer y eliminará permanentemente el grupo de tu organización.",
-      "delete_confirm_title": "Eliminar grupo",
-      "delete_error": "Error al eliminar el grupo",
-      "delete_group": "Eliminar grupo",
-      "delete_success": "Grupo eliminado correctamente",
-      "edit_description": "Actualiza el nombre y la descripción de este grupo.",
-      "edit_error": "Error al actualizar el grupo",
-      "edit_success": "Grupo actualizado correctamente",
-      "history": "Historial",
-      "view_members": "Ver miembros"
-    },
-    "actions_description": "Cuando se crea una nueva votación, el sistema toma una instantánea de los miembros del grupo en ese momento. Cualquier cambio posterior en la lista de miembros no afectará al censo ya creado.",
-    "actions_title": "Acciones",
-    "create_vote": "Crear votación",
-    "created_on": "Creado el {{date}}",
-    "delete_group": "Eliminar grupo",
-    "delete_member": {
-      "subtitle_one": "¿Seguro que quieres eliminar un miembro?",
-      "subtitle_many": "¿Seguro que quieres eliminar {{count}} miembros?",
-      "subtitle_other": "¿Seguro que quieres eliminar {{count}} miembros?",
-      "title": "Eliminar miembros"
-    },
-    "email": "Correo electrónico",
-    "members": {
-      "empty": "No se han encontrado miembros",
-      "empty_description": "Añade miembros para verlos aquí.",
-      "error": "No se pudieron cargar los miembros del grupo"
-    },
-    "members_one": "Un miembro",
-    "members_many": "{{count}} miembros",
-    "members_other": "{{count}} miembros",
-    "name": "Nombre"
-  },
   "groups_board": {
     "auto_group": {
-      "description": "Incluye automáticamente todos los miembros de tu organización.",
       "title": "Todos los miembros"
-    },
-    "create_group": "Crea un nuevo grupo para empezar.",
-    "history": {
-      "close": "Cerrar",
-      "description": "Consulta el historial de este grupo y sus censos asociados",
-      "title": "Historial de {{ title }}"
-    },
-    "info": {
-      "description": "Los grupos son conjuntos de miembros de tu base de miembros que pueden usarse para crear censos en los procesos de votación.",
-      "extra": "Cuando inicias una votación, se genera un censo como instantánea del grupo en ese momento. Los cambios posteriores en el grupo no afectarán a los censos ya existentes, pero sí se reflejarán en los procesos futuros.",
-      "title": "Sobre los grupos"
-    },
-    "load_error": "No se pudieron cargar los grupos",
-    "load_more": "Cargar más",
-    "no_groups": "No se han encontrado grupos"
+    }
   },
   "head": {
     "description": "Crea, gestiona e integra elecciones seguras y verificables de extremo a extremo con Vocdoni. Una plataforma flexible para que organizaciones, gobiernos y desarrolladores impulsen la votación digital y la toma de decisiones de confianza.",
@@ -685,15 +630,11 @@
       "success": "¡Miembro añadido correctamente!",
       "title": "Añadir miembro"
     },
-    "censuses": {
-      "title": "Censos"
-    },
     "delete_member": {
       "and_more_one": "y {{count}} más",
       "and_more_many": "y {{count}} más",
       "and_more_other": "y {{count}} más",
       "cancel": "No, volver",
-      "delete": "Eliminar",
       "delete_one": "Eliminar miembro",
       "delete_many": "Eliminar {{count}} miembros",
       "delete_other": "Eliminar {{count}} miembros",
@@ -735,6 +676,78 @@
     "title": "Miembros"
   },
   "members": {
+    "censuses": {
+      "add_dialog": {
+        "already_in": "Ya está en este censo",
+        "more": "Mostramos los primeros 100 de {{total, number}}. Busca un nombre para encontrar más.",
+        "none": "Ningún miembro coincide con «{{search}}».",
+        "submit_one": "Añadir {{count}} miembro",
+        "submit_many": "Añadir {{count}} miembros",
+        "submit_other": "Añadir {{count}} miembros",
+        "title": "Añadir miembros a «{{name}}»"
+      },
+      "add_error": "No se pudieron añadir los miembros",
+      "add_members": "Añadir miembros",
+      "add_to": "Añadir a un censo",
+      "added": "Los miembros seleccionados ya están en «{{name}}».",
+      "create_error": "No se pudo crear el censo",
+      "create_vote": "Crear una votación con este censo",
+      "create_vote_empty": "Añade miembros al censo para poder crear una votación.",
+      "created_one": "Has creado el censo «{{name}}». Tiene {{count}} miembro.",
+      "created_many": "Has creado el censo «{{name}}». Tiene {{count}} miembros.",
+      "created_other": "Has creado el censo «{{name}}». Tiene {{count}} miembros.",
+      "delete": {
+        "confirm": "Eliminar censo",
+        "description": "Los miembros no se eliminan.",
+        "error": "No se pudo eliminar el censo",
+        "title": "¿Eliminar «{{name}}»?",
+        "warning": "Hay votaciones que usan este censo: sus miembros dejarán de poder votar en ellas."
+      },
+      "delete_named": "Eliminar «{{name}}»",
+      "deleted": "Has eliminado el censo «{{name}}».",
+      "duplicate_error": "No se pudo duplicar el censo",
+      "duplicate_named": "Duplicar «{{name}}»",
+      "duplicated": "Has duplicado «{{name}}» como «{{duplicate}}».",
+      "edit": "Editar censos",
+      "edit_done": "Hecho, volver a la lista",
+      "empty": "Todavía no tienes ningún censo. Selecciona miembros para crear uno.",
+      "empty_census": "Este censo todavía no tiene miembros.",
+      "error": {
+        "signed": "Algunos de estos miembros ya tienen su papeleta en una votación en curso, así que no pueden salir de su censo hasta que termine."
+      },
+      "load_error": "No se pudieron cargar los censos",
+      "menu_item_one": "{{name}} · {{count, number}}",
+      "menu_item_many": "{{name}} · {{count, number}}",
+      "menu_item_other": "{{name}} · {{count, number}}",
+      "name_error": {
+        "duplicate": "Ya tienes un censo con este nombre.",
+        "required": "El censo necesita un nombre.",
+        "too_long": "El nombre es demasiado largo. Usa 60 caracteres como máximo."
+      },
+      "name_label": "Nombre del censo",
+      "new": {
+        "from_all": "Todos los miembros",
+        "from_census": "Los miembros de «{{name}}»",
+        "from_selection_one": "El miembro seleccionado",
+        "from_selection_many": "Los {{count}} miembros seleccionados",
+        "from_selection_other": "Los {{count}} miembros seleccionados",
+        "name_placeholder": "Por ejemplo, Asamblea de otoño",
+        "start_with": "Empezar con",
+        "submit": "Crear censo",
+        "title": "Nuevo censo"
+      },
+      "new_item": "Nuevo censo…",
+      "remove": "Quitar del censo",
+      "remove_error": "No se pudieron quitar los miembros",
+      "removed_one": "{{count}} miembro quitado de «{{name}}».",
+      "removed_many": "{{count}} miembros quitados de «{{name}}».",
+      "removed_other": "{{count}} miembros quitados de «{{name}}».",
+      "rename_error": "No se pudo cambiar el nombre del censo",
+      "rename_named": "Cambiar el nombre de «{{name}}»",
+      "renamed": "«{{old}}» se llama ahora «{{name}}».",
+      "save_name": "Guardar nombre",
+      "title": "Censos"
+    },
     "detail": {
       "close": "Cerrar",
       "delete": "Eliminar",
@@ -926,30 +939,10 @@
       "empty_description": "Añade tu primer miembro para empezar.",
       "error": "No se pudieron cargar los miembros"
     },
+    "rail": {
+      "label": "Censos y filtros"
+    },
     "table": {
-      "add_to_census": "Añadir al censo",
-      "add_to_census_button_one": "Añadir {{count}} miembro",
-      "add_to_census_button_many": "Añadir {{count}} miembros",
-      "add_to_census_button_other": "Añadir {{count}} miembros",
-      "add_to_census_confirmation_one": "Añadirás {{count}} miembro al censo del proceso \"{{process}}\".",
-      "add_to_census_confirmation_many": "Añadirás {{count}} miembros al censo del proceso \"{{process}}\".",
-      "add_to_census_confirmation_other": "Añadirás {{count}} miembros al censo del proceso \"{{process}}\".",
-      "add_to_census_description": "Selecciona un proceso de votación activo para añadir los miembros a su censo.",
-      "add_to_census_error": "Error al añadir miembros al censo",
-      "add_to_census_partial": "No se pudieron añadir algunos miembros.",
-      "add_to_census_success_one": "{{count}} miembro añadido al censo",
-      "add_to_census_success_many": "{{count}} miembros añadidos al censo",
-      "add_to_census_success_other": "{{count}} miembros añadidos al censo",
-      "add_to_group": "Añadir al grupo",
-      "add_to_group_button_one": "Añadir un miembro",
-      "add_to_group_button_many": "Añadir {{count}} miembros",
-      "add_to_group_button_other": "Añadir {{count}} miembros",
-      "add_to_group_confirmation_one": "Vas a añadir un miembro al grupo «{{group}}».",
-      "add_to_group_confirmation_many": "Vas a añadir {{count}} miembros al grupo «{{group}}».",
-      "add_to_group_confirmation_other": "Vas a añadir {{count}} miembros al grupo «{{group}}».",
-      "add_to_group_description": "Selecciona un grupo al que añadir los miembros.",
-      "add_to_group_error": "Error al añadir miembros al grupo",
-      "add_to_group_success": "Miembros añadidos al grupo correctamente",
       "bulk_delete": "Eliminar",
       "cancel": "Cancelar",
       "clear_search": "Borrar búsqueda",
@@ -962,41 +955,19 @@
       "count_of_one": "{{count, number}} miembro de {{total, number}}",
       "count_of_many": "{{count, number}} miembros de {{total, number}}",
       "count_of_other": "{{count, number}} miembros de {{total, number}}",
-      "create_group": "Crear grupo",
-      "create_group_error": "Error al crear grupo",
-      "create_group_form_description": "Crea un nuevo grupo a partir de los miembros seleccionados. Esto los organizará para futuros procesos de votación.",
-      "create_group_form_title": "Crear nuevo grupo",
-      "create_group_success": "Grupo creado correctamente",
       "delete_all": "Eliminar todos los miembros",
-      "group_description": "Descripción (opcional)",
-      "group_description_placeholder": "Introduce una breve descripción del grupo",
-      "group_members": "Miembros seleccionados",
-      "group_members_count_one": "Un miembro seleccionado",
-      "group_members_count_many": "{{count}} miembros seleccionados",
-      "group_members_count_other": "{{count}} miembros seleccionados",
-      "group_name": "Nombre del grupo",
       "more_actions": "Más acciones",
-      "no_active_processes": "No se han encontrado procesos activos",
       "no_contact": "Sin correo ni móvil",
       "no_email": "Sin correo",
       "no_name": "Sin nombre",
       "no_results": "No se han encontrado miembros",
       "number_column": "Nº",
       "open_card": "Abrir la ficha de {{name}}",
-      "remaining_members_one": "+{{count}} más",
-      "remaining_members_many": "+{{count}} más",
-      "remaining_members_other": "+{{count}} más",
       "search": "Nombre, apellidos, correo o número",
       "search_label": "Buscar miembros",
       "search_locked": "Guarda o descarta tus cambios para buscar",
       "select_all": "Seleccionar todos",
-      "select_group": "Seleccionar grupo",
-      "select_hint": "Selecciona miembros para realizar acciones masivas",
       "select_member": "Seleccionar a {{name}}",
-      "select_process": "Seleccionar proceso",
-      "selected_one": "Seleccionado: <strong>Un miembro</strong>",
-      "selected_many": "Seleccionados: <strong>{{count}} miembros</strong>",
-      "selected_other": "Seleccionados: <strong>{{count}} miembros</strong>",
       "selected_short_one": "{{count}} seleccionado",
       "selected_short_many": "{{count}} seleccionados",
       "selected_short_other": "{{count}} seleccionados",
@@ -1500,18 +1471,18 @@
         "title": "La autenticación de votantes no está configurada"
       },
       "auth_reset": {
-        "description": "Se comprobó con el grupo anterior. Conservamos tus opciones: confírmalas para este.",
+        "description": "Se comprobó con el censo anterior. Tus opciones se mantienen: confírmalas para este.",
         "title": "Se ha restablecido la autenticación de votantes"
       },
       "group": {
-        "no_groups": "Para iniciar una votación, primero necesitas crear un grupo de votantes con derecho a voto a partir de tu base de miembros. <1>Créalo aquí</1>."
+        "no_groups": "Para iniciar una votación necesitas un censo: la lista de miembros que pueden votar. <1>Crea uno en Miembros</1>."
       },
       "group_missing": {
-        "description": "Selecciona un grupo de miembros, configura la autenticación de votantes y vuelve a publicar.",
+        "description": "Selecciona un censo, configura cómo se autentican los votantes y vuelve a publicar.",
         "title": "Elige quién puede votar"
       },
       "memberbase": {
-        "label": "Selecciona un grupo de miembros para crear el censo"
+        "label": "Selecciona un censo"
       },
       "status": {
         "ready": "Listo",
@@ -1527,7 +1498,7 @@
     "end_datetime": "Fecha y hora de finalización",
     "extra_configuration": "Configuración avanzada",
     "group": {
-      "select": "Seleccionar grupo"
+      "select": "Selecciona un censo"
     },
     "groups": {
       "scroll_to_load": "Desplázate para cargar más..."
@@ -1790,7 +1761,7 @@
     },
     "manage_members_votes": {
       "badge": "(Gestionar miembros y votaciones)",
-      "description": "Puede gestionar miembros, grupos, censos y procesos de votación."
+      "description": "Puede gestionar miembros, censos y votaciones."
     },
     "read_only": {
       "badge": "(Solo lectura)",
@@ -2392,7 +2363,7 @@
       "group_summary_other": "{{group}} · {{count}} miembros",
       "title": "¿Cómo iniciarán sesión los votantes?"
     },
-    "no_group_description": "Selecciona primero un grupo para configurar la autenticación.",
+    "no_group_description": "Selecciona primero un censo para configurar la autenticación.",
     "password_needs_another_credential": "Una contraseña sola no puede identificar a los votantes. Elige también otro dato o envía un código de un solo uso.",
     "pending": {
       "description": "Elige qué datos de miembro deben introducir los votantes para votar, como su DNI o su número de miembro.",
@@ -2445,7 +2416,7 @@
       "retry": "Comprobar de nuevo",
       "unavailable": "No hemos podido comprobar tu base de miembros. Puedes guardar igualmente.",
       "valid": "Todos los miembros pueden iniciar sesión.",
-      "valid_count_one": "El único miembro de este grupo puede iniciar sesión.",
+      "valid_count_one": "El único miembro de este censo puede iniciar sesión.",
       "valid_count_many": "Los {{count}} miembros pueden iniciar sesión.",
       "valid_count_other": "Los {{count}} miembros pueden iniciar sesión."
     },

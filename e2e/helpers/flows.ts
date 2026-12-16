@@ -359,7 +359,7 @@ export const fillProcessWizard = async (page: Page, spec: ProcessSpec): Promise<
     await selectComboboxOption(page, page.locator('#weightedVote'), /Weighted by voting power/i)
   }
 
-  // The census is the group; voter authentication cannot be configured until
+  // The census is a group of members; voter authentication cannot be configured until
   // one is chosen (the modal button reports as much).
   await selectComboboxOption(page, page.locator('#groupId'), /All Members/i)
 

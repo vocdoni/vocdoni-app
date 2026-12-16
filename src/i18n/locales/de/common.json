@@ -9,10 +9,8 @@
     "continue": "Prozess sofort fortsetzen, falls er pausiert wurde",
     "create_first_vote": "Alle Prozesse anzeigen",
     "create_new_vote": "Neue Abstimmung erstellen",
-    "edit": "Bearbeiten",
     "end": "Prozess sofort beenden, sodass keine neuen Stimmen mehr abgegeben werden können, und Abstimmungsergebnisse anzeigen (Achtung: nicht rückgängig zu machen)",
     "manage_team": "Team verwalten",
-    "more": "Weitere Optionen",
     "pause": "Den Abstimmungsprozess vorübergehend pausieren, bis er manuell fortgesetzt wird. Während der Pause können Wählende keine Stimmen abgeben.",
     "save": "Änderungen speichern",
     "save_changes": "Änderungen speichern",
@@ -453,61 +451,10 @@
   "google_oauth_conflict_error": "Ein Konto mit dieser E-Mail-Adresse existiert bereits. Bitte melde dich mit deiner bisherigen Methode an.",
   "google_oauth_error": "Google OAuth-Fehler",
   "google_oauth_error_description": "Google OAuth-Fehler, bitte versuche es erneut",
-  "group": {
-    "actions": {
-      "cancel": "Abbrechen",
-      "create_vote": "Abstimmung erstellen",
-      "delete": "Löschen",
-      "delete_confirm_description": "Möchtest du <bold>{{title}}</bold> wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden und entfernt die Gruppe dauerhaft aus deiner Organisation.",
-      "delete_confirm_title": "Gruppe löschen",
-      "delete_error": "Fehler beim Löschen der Gruppe",
-      "delete_group": "Gruppe löschen",
-      "delete_success": "Gruppe erfolgreich gelöscht",
-      "edit_description": "Name und Beschreibung dieser Gruppe aktualisieren.",
-      "edit_error": "Fehler beim Aktualisieren der Gruppe",
-      "edit_success": "Gruppe erfolgreich aktualisiert",
-      "history": "Verlauf",
-      "view_members": "Mitglieder anzeigen"
-    },
-    "actions_description": "Wenn eine neue Abstimmung erstellt wird, erstellt das System einen Schnappschuss der Gruppenmitglieder zu diesem Zeitpunkt. Spätere Änderungen an der Mitgliederliste haben keinen Einfluss auf die erstellte Teilnehmerliste.",
-    "actions_title": "Aktionen",
-    "create_vote": "Abstimmung erstellen",
-    "created_on": "Erstellt am {{date}}",
-    "delete_group": "Gruppe löschen",
-    "delete_member": {
-      "subtitle_one": "Möchtest du {{count}} Mitglied wirklich löschen?",
-      "subtitle_other": "Möchtest du {{count}} Mitglieder wirklich löschen?",
-      "title": "Mitglieder löschen"
-    },
-    "email": "E-Mail",
-    "members": {
-      "empty": "Keine Mitglieder gefunden",
-      "empty_description": "Füge Mitglieder hinzu, damit sie hier angezeigt werden.",
-      "error": "Gruppenmitglieder konnten nicht geladen werden"
-    },
-    "members_one": "{{count}} Mitglied",
-    "members_other": "{{count}} Mitglieder",
-    "name": "Name"
-  },
   "groups_board": {
     "auto_group": {
-      "description": "Schließt automatisch alle Mitglieder deiner Organisation ein.",
       "title": "Alle Mitglieder"
-    },
-    "create_group": "Erstelle eine neue Gruppe, um loszulegen.",
-    "history": {
-      "close": "Schließen",
-      "description": "Verlauf dieser Gruppe und der zugehörigen Teilnehmerlisten anzeigen",
-      "title": "Verlauf von {{ title }}"
-    },
-    "info": {
-      "description": "Gruppen sind Sammlungen von Mitgliedern deiner Mitgliederbasis, die zur Erstellung von Teilnehmerlisten für Abstimmungsprozesse genutzt werden können.",
-      "extra": "Wenn du eine Abstimmung startest, wird eine Teilnehmerliste als zeitspezifischer Schnappschuss der Gruppe erstellt. Spätere Änderungen an der Gruppe wirken sich nicht auf bestehende Teilnehmerlisten aus, werden jedoch in zukünftigen Abstimmungsprozessen berücksichtigt.",
-      "title": "Über Gruppen"
-    },
-    "load_error": "Gruppen konnten nicht geladen werden",
-    "load_more": "Mehr laden",
-    "no_groups": "Keine Gruppen gefunden"
+    }
   },
   "head": {
     "description": "Erstelle, verwalte und integriere sichere, Ende-zu-Ende-verifizierbare Abstimmungen mit Vocdoni. Eine flexible Plattform für Organisationen, Regierungen und Entwickler für vertrauenswürdige digitale Abstimmungen und Entscheidungsprozesse.",
@@ -681,14 +628,10 @@
       "success": "Mitglied erfolgreich hinzugefügt!",
       "title": "Mitglied hinzufügen"
     },
-    "censuses": {
-      "title": "Teilnehmerlisten"
-    },
     "delete_member": {
       "and_more_one": "und {{count}} weitere",
       "and_more_other": "und {{count}} weitere",
       "cancel": "Nein, zurück",
-      "delete": "Löschen",
       "delete_one": "Mitglied löschen",
       "delete_other": "{{count}} Mitglieder löschen",
       "error_one": "Fehler beim Löschen des Mitglieds",
@@ -725,6 +668,73 @@
     "title": "Mitglieder"
   },
   "members": {
+    "censuses": {
+      "add_dialog": {
+        "already_in": "Ist bereits in dieser Teilnehmerliste",
+        "more": "Es werden die ersten 100 von {{total, number}} angezeigt. Suche nach einem Namen, um weitere zu finden.",
+        "none": "Kein Mitglied passt zu „{{search}}“.",
+        "submit_one": "{{count}} Mitglied hinzufügen",
+        "submit_other": "{{count}} Mitglieder hinzufügen",
+        "title": "Mitglieder zu „{{name}}“ hinzufügen"
+      },
+      "add_error": "Die Mitglieder konnten nicht hinzugefügt werden",
+      "add_members": "Mitglieder hinzufügen",
+      "add_to": "Zu einer Teilnehmerliste hinzufügen",
+      "added": "Die ausgewählten Mitglieder sind jetzt in „{{name}}“.",
+      "create_error": "Die Teilnehmerliste konnte nicht erstellt werden",
+      "create_vote": "Abstimmung mit dieser Teilnehmerliste erstellen",
+      "create_vote_empty": "Füge der Teilnehmerliste Mitglieder hinzu, um eine Abstimmung zu erstellen.",
+      "created_one": "Du hast die Teilnehmerliste „{{name}}“ erstellt. Sie hat {{count}} Mitglied.",
+      "created_other": "Du hast die Teilnehmerliste „{{name}}“ erstellt. Sie hat {{count}} Mitglieder.",
+      "delete": {
+        "confirm": "Teilnehmerliste löschen",
+        "description": "Die Mitglieder werden nicht gelöscht.",
+        "error": "Die Teilnehmerliste konnte nicht gelöscht werden",
+        "title": "„{{name}}“ löschen?",
+        "warning": "Abstimmungen nutzen diese Teilnehmerliste: Deren Mitglieder können dort nicht mehr abstimmen."
+      },
+      "delete_named": "„{{name}}“ löschen",
+      "deleted": "Du hast die Teilnehmerliste „{{name}}“ gelöscht.",
+      "duplicate_error": "Die Teilnehmerliste konnte nicht dupliziert werden",
+      "duplicate_named": "„{{name}}“ duplizieren",
+      "duplicated": "Du hast „{{name}}“ als „{{duplicate}}“ dupliziert.",
+      "edit": "Teilnehmerlisten bearbeiten",
+      "edit_done": "Fertig, zurück zur Liste",
+      "empty": "Du hast noch keine Teilnehmerliste. Wähle Mitglieder aus, um eine zu erstellen.",
+      "empty_census": "Diese Teilnehmerliste hat noch keine Mitglieder.",
+      "error": {
+        "signed": "Einige dieser Mitglieder haben bereits ihren Stimmzettel in einer laufenden Abstimmung. Deshalb können sie deren Teilnehmerliste erst verlassen, wenn die Abstimmung endet."
+      },
+      "load_error": "Teilnehmerlisten konnten nicht geladen werden",
+      "menu_item_one": "{{name}} · {{count, number}}",
+      "menu_item_other": "{{name}} · {{count, number}}",
+      "name_error": {
+        "duplicate": "Du hast bereits eine Teilnehmerliste mit diesem Namen.",
+        "required": "Die Teilnehmerliste braucht einen Namen.",
+        "too_long": "Der Name ist zu lang. Halte ihn bei höchstens 60 Zeichen."
+      },
+      "name_label": "Name der Teilnehmerliste",
+      "new": {
+        "from_all": "Alle Mitglieder",
+        "from_census": "Die Mitglieder von „{{name}}“",
+        "from_selection_one": "Das ausgewählte Mitglied",
+        "from_selection_other": "Die {{count}} ausgewählten Mitglieder",
+        "name_placeholder": "Zum Beispiel Herbstversammlung",
+        "start_with": "Beginnen mit",
+        "submit": "Teilnehmerliste erstellen",
+        "title": "Neue Teilnehmerliste"
+      },
+      "new_item": "Neue Teilnehmerliste…",
+      "remove": "Aus der Teilnehmerliste entfernen",
+      "remove_error": "Die Mitglieder konnten nicht entfernt werden",
+      "removed_one": "{{count}} Mitglied aus „{{name}}“ entfernt.",
+      "removed_other": "{{count}} Mitglieder aus „{{name}}“ entfernt.",
+      "rename_error": "Die Teilnehmerliste konnte nicht umbenannt werden",
+      "rename_named": "„{{name}}“ umbenennen",
+      "renamed": "„{{old}}“ heißt jetzt „{{name}}“.",
+      "save_name": "Name speichern",
+      "title": "Teilnehmerlisten"
+    },
     "detail": {
       "close": "Schließen",
       "delete": "Löschen",
@@ -899,25 +909,10 @@
       "empty_description": "Füge dein erstes Mitglied hinzu, um zu beginnen.",
       "error": "Mitglieder konnten nicht geladen werden"
     },
+    "rail": {
+      "label": "Teilnehmerlisten und Filter"
+    },
     "table": {
-      "add_to_census": "Zur Teilnehmerliste hinzufügen",
-      "add_to_census_button_one": "{{count}} Mitglied hinzufügen",
-      "add_to_census_button_other": "{{count}} Mitglieder hinzufügen",
-      "add_to_census_confirmation_one": "Du fügst {{count}} Mitglied zur Teilnehmerliste des Prozesses \"{{process}}\" hinzu.",
-      "add_to_census_confirmation_other": "Du fügst {{count}} Mitglieder zur Teilnehmerliste des Prozesses \"{{process}}\" hinzu.",
-      "add_to_census_description": "Wähle einen aktiven Abstimmungsprozess aus, zu dessen Teilnehmerliste die Mitglieder hinzugefügt werden sollen.",
-      "add_to_census_error": "Fehler beim Hinzufügen der Mitglieder zur Teilnehmerliste",
-      "add_to_census_partial": "Einige Mitglieder konnten nicht hinzugefügt werden.",
-      "add_to_census_success_one": "{{count}} Mitglied zur Teilnehmerliste hinzugefügt",
-      "add_to_census_success_other": "{{count}} Mitglieder zur Teilnehmerliste hinzugefügt",
-      "add_to_group": "Zur Gruppe hinzufügen",
-      "add_to_group_button_one": "{{count}} Mitglied hinzufügen",
-      "add_to_group_button_other": "{{count}} Mitglieder hinzufügen",
-      "add_to_group_confirmation_one": "Du fügst {{count}} Mitglied der Gruppe \"{{group}}\" hinzu.",
-      "add_to_group_confirmation_other": "Du fügst {{count}} Mitglieder der Gruppe \"{{group}}\" hinzu.",
-      "add_to_group_description": "Wähle eine Gruppe aus, zu der die Mitglieder hinzugefügt werden sollen.",
-      "add_to_group_error": "Fehler beim Hinzufügen der Mitglieder zur Gruppe",
-      "add_to_group_success": "Mitglieder erfolgreich zur Gruppe hinzugefügt",
       "bulk_delete": "Löschen",
       "cancel": "Abbrechen",
       "clear_search": "Suche löschen",
@@ -928,38 +923,19 @@
       "count_other": "{{count, number}} Mitglieder",
       "count_of_one": "{{count, number}} Mitglied von {{total, number}}",
       "count_of_other": "{{count, number}} Mitglieder von {{total, number}}",
-      "create_group": "Gruppe erstellen",
-      "create_group_error": "Fehler beim Erstellen der Gruppe",
-      "create_group_form_description": "Erstelle eine neue Gruppe aus den ausgewählten Mitgliedern. Diese wird für zukünftige Abstimmungsprozesse organisiert.",
-      "create_group_form_title": "Neue Gruppe erstellen",
-      "create_group_success": "Gruppe erfolgreich erstellt",
       "delete_all": "Alle Mitglieder löschen",
-      "group_description": "Beschreibung (optional)",
-      "group_description_placeholder": "Gib eine kurze Beschreibung der Gruppe ein",
-      "group_members": "Ausgewählte Mitglieder",
-      "group_members_count_one": "{{count}} Mitglied ausgewählt",
-      "group_members_count_other": "{{count}} Mitglieder ausgewählt",
-      "group_name": "Gruppenname",
       "more_actions": "Weitere Aktionen",
-      "no_active_processes": "Keine aktiven Prozesse gefunden",
       "no_contact": "Weder E-Mail noch Mobilnummer",
       "no_email": "Keine E-Mail",
       "no_name": "Kein Vorname",
       "no_results": "Keine Mitglieder gefunden",
       "number_column": "Nr.",
       "open_card": "Karte von {{name}} öffnen",
-      "remaining_members_one": "+{{count}} weitere",
-      "remaining_members_other": "+{{count}} weitere",
       "search": "Name, Nachname, E-Mail oder Nummer",
       "search_label": "Mitglieder suchen",
       "search_locked": "Speichere oder verwirf deine Änderungen, um zu suchen",
       "select_all": "Alle auswählen",
-      "select_group": "Gruppe auswählen",
-      "select_hint": "Mitglieder auswählen, um Sammelaktionen durchzuführen",
       "select_member": "{{name}} auswählen",
-      "select_process": "Prozess auswählen",
-      "selected_one": "Ausgewählt: <strong>{{count}} Mitglied</strong>",
-      "selected_other": "Ausgewählt: <strong>{{count}} Mitglieder</strong>",
       "selected_short_one": "{{count}} ausgewählt",
       "selected_short_other": "{{count}} ausgewählt",
       "showing_members_one": "Zeige {{from, number}}–{{to, number}} von {{count, number}} Mitglied",
@@ -1449,18 +1425,18 @@
         "title": "Wähler-Authentifizierung ist nicht eingerichtet"
       },
       "auth_reset": {
-        "description": "Sie wurde mit der vorherigen Gruppe geprüft. Deine Auswahl bleibt erhalten: Bestätige sie für diese Gruppe.",
+        "description": "Sie wurde mit der vorherigen Teilnehmerliste geprüft. Deine Auswahl bleibt erhalten: Bestätige sie für diese Liste.",
         "title": "Wähler-Authentifizierung wurde zurückgesetzt"
       },
       "group": {
-        "no_groups": "Um eine Abstimmung zu starten, musst du zunächst eine Gruppe berechtigter Wählender aus deiner Mitgliederbasis erstellen. <1>Hier eine Gruppe erstellen</1>."
+        "no_groups": "Um eine Abstimmung zu starten, brauchst du eine Teilnehmerliste: die Liste der Mitglieder, die abstimmen dürfen. <1>Erstelle eine unter Mitglieder</1>."
       },
       "group_missing": {
-        "description": "Wähle eine Mitgliedergruppe aus, richte die Wähler-Authentifizierung ein und veröffentliche dann erneut.",
+        "description": "Wähle eine Teilnehmerliste und richte die Authentifizierung der Wählenden ein. Veröffentliche danach erneut.",
         "title": "Wähle aus, wer abstimmen darf"
       },
       "memberbase": {
-        "label": "Wähle eine Mitgliedergruppe aus, um die Teilnehmerliste zu erstellen"
+        "label": "Teilnehmerliste auswählen"
       },
       "status": {
         "ready": "Bereit",
@@ -1475,7 +1451,7 @@
     "end_datetime": "Enddatum und -uhrzeit",
     "extra_configuration": "Zusätzliche Konfiguration",
     "group": {
-      "select": "Gruppe auswählen"
+      "select": "Teilnehmerliste auswählen"
     },
     "groups": {
       "scroll_to_load": "Scrollen, um mehr zu laden…"
@@ -1737,7 +1713,7 @@
     },
     "manage_members_votes": {
       "badge": "(Mitglieder & Abstimmungen verwalten)",
-      "description": "Kann Mitglieder, Gruppen, Teilnehmerlisten und Abstimmungsprozesse verwalten."
+      "description": "Kann Mitglieder, Teilnehmerlisten und Abstimmungen verwalten."
     },
     "read_only": {
       "badge": "(Nur lesen)",
@@ -2310,7 +2286,7 @@
       "group_summary_other": "{{group}} · {{count}} Mitglieder",
       "title": "Wie melden sich Wählende an?"
     },
-    "no_group_description": "Bitte wähle zuerst eine Gruppe aus, um die Authentifizierung zu konfigurieren.",
+    "no_group_description": "Wähle zuerst eine Teilnehmerliste aus, um die Authentifizierung einzurichten.",
     "password_needs_another_credential": "Ein Passwort allein kann Wählende nicht identifizieren. Wähle zusätzlich eine weitere Angabe oder sende einen einmaligen Code.",
     "pending": {
       "description": "Wähle aus, welche Mitgliedsdaten Wählende zur Stimmabgabe eingeben müssen, z. B. ihre Ausweis- oder Mitgliedsnummer.",
@@ -2361,7 +2337,7 @@
       "retry": "Erneut prüfen",
       "unavailable": "Wir konnten deine Mitgliederliste nicht prüfen. Du kannst trotzdem speichern.",
       "valid": "Alle Mitglieder können sich anmelden.",
-      "valid_count_one": "Das einzige Mitglied dieser Gruppe kann sich anmelden.",
+      "valid_count_one": "Nur das eine Mitglied dieser Teilnehmerliste kann sich anmelden.",
       "valid_count_other": "Alle {{count}} Mitglieder können sich anmelden."
     },
     "summary": {

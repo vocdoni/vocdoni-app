@@ -442,7 +442,7 @@ import { ListStateAlert } from '~components/ui/ListStateAlert'
   <StatusBadge colorPalette='success'>{t('status.ongoing')}</StatusBadge>
 </PageSection>
 
-<RoutedTabs tabs={[{ label: t('members'), route: 'members', count: total }, { label: t('groups'), route: 'groups' }]} />
+<RoutedTabs tabs={[{ label: t('settings'), route: 'settings' }, { label: t('results'), route: 'results' }]} />
 <ListStateAlert error={error} title={t('could_not_load')} fallback={t('try_again')} />
 
 <ConfirmDialog layout='inline' open={open} title={title} onConfirm={revoke} loading={isPending} />

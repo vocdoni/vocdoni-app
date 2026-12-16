@@ -9,10 +9,8 @@
     "continue": "Resume the process immediately, in case it has been paused",
     "create_first_vote": "View all processes",
     "create_new_vote": "Create new vote",
-    "edit": "Edit",
     "end": "End the process immediately, preventing new votes to be submitted, and shows the voting results (caution: it cannot be reverted)",
     "manage_team": "Manage team",
-    "more": "More options",
     "pause": "Pause the voting process temporarily, until resumed manually. While the process is paused, voters cannot submit votes.",
     "save": "Save changes",
     "save_changes": "Save changes",
@@ -453,61 +451,10 @@
   "google_oauth_conflict_error": "An account with this email already exists. Please sign in using your existing method.",
   "google_oauth_error": "Google OAuth Error",
   "google_oauth_error_description": "Google OAuth error, please try again",
-  "group": {
-    "actions": {
-      "cancel": "Cancel",
-      "create_vote": "Create a Vote",
-      "delete": "Delete",
-      "delete_confirm_description": "Are you sure you want to delete <bold>{{title}}</bold>? This action cannot be undone and will permanently remove the group from your organization.",
-      "delete_confirm_title": "Delete Group",
-      "delete_error": "Error deleting group",
-      "delete_group": "Delete Group",
-      "delete_success": "Group deleted successfully",
-      "edit_description": "Update the name and description of this group.",
-      "edit_error": "Error updating group",
-      "edit_success": "Group updated successfully",
-      "history": "History",
-      "view_members": "View Members"
-    },
-    "actions_description": "When a new vote is created, the system takes a snapshot of the group's members at that moment. Any changes to the member list afterward will not affect the created census.",
-    "actions_title": "Actions",
-    "create_vote": "Create a Vote",
-    "created_on": "Created {{date}}",
-    "delete_group": "Delete group",
-    "delete_member": {
-      "subtitle_one": "Are you sure you want to delete {{count}} member?",
-      "subtitle_other": "Are you sure you want to delete {{count}} members?",
-      "title": "Delete Members"
-    },
-    "email": "Email",
-    "members": {
-      "empty": "No members found",
-      "empty_description": "Add members to see them listed here.",
-      "error": "Unable to load group members"
-    },
-    "members_one": "{{count}} member",
-    "members_other": "{{count}} members",
-    "name": "Name"
-  },
   "groups_board": {
     "auto_group": {
-      "description": "Automatically includes all members of your organization.",
       "title": "All Members"
-    },
-    "create_group": "Create a new group to get started.",
-    "history": {
-      "close": "Close",
-      "description": "View the history of this group and its associated censuses",
-      "title": "{{ title }} History"
-    },
-    "info": {
-      "description": "Groups are collections of members within your memberbase that can be used to create censuses for voting processes.",
-      "extra": "When you initiate a vote, a census is created as a time-specific snapshot of the group. Any subsequent changes to the group will not affect existing censuses, but will be reflected in future voting processes.",
-      "title": "About Groups"
-    },
-    "load_error": "Unable to load groups",
-    "load_more": "Load more",
-    "no_groups": "No groups found"
+    }
   },
   "head": {
     "description": "Build, manage, and integrate secure, e2e verifiable elections with Vocdoni. A flexible platform for organizations, governments, and developers to power trusted digital voting and decision-making.",
@@ -681,14 +628,10 @@
       "success": "Member added successfully!",
       "title": "Add Member"
     },
-    "censuses": {
-      "title": "Censuses"
-    },
     "delete_member": {
       "and_more_one": "and {{count}} more",
       "and_more_other": "and {{count}} more",
       "cancel": "No, go back",
-      "delete": "Delete",
       "delete_one": "Delete member",
       "delete_other": "Delete {{count}} members",
       "error_one": "Error deleting member",
@@ -725,6 +668,73 @@
     "title": "Members"
   },
   "members": {
+    "censuses": {
+      "add_dialog": {
+        "already_in": "Already in this census",
+        "more": "Showing the first 100 of {{total, number}}. Search a name to find more.",
+        "none": "No member matches \"{{search}}\".",
+        "submit_one": "Add {{count}} member",
+        "submit_other": "Add {{count}} members",
+        "title": "Add members to \"{{name}}\""
+      },
+      "add_error": "Could not add the members",
+      "add_members": "Add members",
+      "add_to": "Add to a census",
+      "added": "The selected members are now in \"{{name}}\".",
+      "create_error": "Could not create the census",
+      "create_vote": "Create a vote with this census",
+      "create_vote_empty": "Add members to the census to create a vote.",
+      "created_one": "You created the census \"{{name}}\". It has {{count}} member.",
+      "created_other": "You created the census \"{{name}}\". It has {{count}} members.",
+      "delete": {
+        "confirm": "Delete census",
+        "description": "The members are not deleted.",
+        "error": "Could not delete the census",
+        "title": "Delete \"{{name}}\"?",
+        "warning": "Votes use this census: its members will no longer be able to vote in them."
+      },
+      "delete_named": "Delete \"{{name}}\"",
+      "deleted": "You deleted the census \"{{name}}\".",
+      "duplicate_error": "Could not duplicate the census",
+      "duplicate_named": "Duplicate \"{{name}}\"",
+      "duplicated": "You duplicated \"{{name}}\" as \"{{duplicate}}\".",
+      "edit": "Edit censuses",
+      "edit_done": "Done, back to the list",
+      "empty": "You have no censuses yet. Select members to create one.",
+      "empty_census": "This census has no members yet.",
+      "error": {
+        "signed": "Some of these members already have their ballot in a vote in progress, so they can't leave its census until it ends."
+      },
+      "load_error": "Could not load the censuses",
+      "menu_item_one": "{{name}} · {{count, number}}",
+      "menu_item_other": "{{name}} · {{count, number}}",
+      "name_error": {
+        "duplicate": "You already have a census with this name.",
+        "required": "The census needs a name.",
+        "too_long": "The name is too long. Keep it to 60 characters or fewer."
+      },
+      "name_label": "Census name",
+      "new": {
+        "from_all": "All members",
+        "from_census": "The members of \"{{name}}\"",
+        "from_selection_one": "The selected member",
+        "from_selection_other": "The {{count}} selected members",
+        "name_placeholder": "For example, Autumn assembly",
+        "start_with": "Start with",
+        "submit": "Create census",
+        "title": "New census"
+      },
+      "new_item": "New census…",
+      "remove": "Remove from census",
+      "remove_error": "Could not remove the members",
+      "removed_one": "{{count}} member removed from \"{{name}}\".",
+      "removed_other": "{{count}} members removed from \"{{name}}\".",
+      "rename_error": "Could not rename the census",
+      "rename_named": "Rename \"{{name}}\"",
+      "renamed": "\"{{old}}\" is now called \"{{name}}\".",
+      "save_name": "Save name",
+      "title": "Censuses"
+    },
     "detail": {
       "close": "Close",
       "delete": "Delete",
@@ -899,25 +909,10 @@
       "empty_description": "Add your first member to get started.",
       "error": "Unable to load members"
     },
+    "rail": {
+      "label": "Censuses and filters"
+    },
     "table": {
-      "add_to_census": "Add to census",
-      "add_to_census_button_one": "Add {{count}} member",
-      "add_to_census_button_other": "Add {{count}} members",
-      "add_to_census_confirmation_one": "You will add {{count}} member to the \"{{process}}\" process census.",
-      "add_to_census_confirmation_other": "You will add {{count}} members to the \"{{process}}\" process census.",
-      "add_to_census_description": "Select an active voting process to add the members to its census.",
-      "add_to_census_error": "Error adding members to the census",
-      "add_to_census_partial": "Some members could not be added.",
-      "add_to_census_success_one": "{{count}} member added to the census",
-      "add_to_census_success_other": "{{count}} members added to the census",
-      "add_to_group": "Add to Group",
-      "add_to_group_button_one": "Add {{count}} member",
-      "add_to_group_button_other": "Add {{count}} member",
-      "add_to_group_confirmation_one": "You will add {{count}} member to the \"{{group}}\" group.",
-      "add_to_group_confirmation_other": "You will add {{count}} members to the \"{{group}}\" group.",
-      "add_to_group_description": "Select a group to add the members to.",
-      "add_to_group_error": "Error adding members to the group",
-      "add_to_group_success": "Members added to group successfully",
       "bulk_delete": "Delete",
       "cancel": "Cancel",
       "clear_search": "Clear search",
@@ -928,38 +923,19 @@
       "count_other": "{{count, number}} members",
       "count_of_one": "{{count, number}} member of {{total, number}}",
       "count_of_other": "{{count, number}} members of {{total, number}}",
-      "create_group": "Create group",
-      "create_group_error": "Error creating group",
-      "create_group_form_description": "Create a new group from selected members. This will organize them for future voting processes.",
-      "create_group_form_title": "Create New Group",
-      "create_group_success": "Group created successfully",
       "delete_all": "Delete all members",
-      "group_description": "Description (optional)",
-      "group_description_placeholder": "Enter a brief description of the group",
-      "group_members": "Selected Members",
-      "group_members_count_one": "{{count}} member selected",
-      "group_members_count_other": "{{count}} members selected",
-      "group_name": "Group name",
       "more_actions": "More actions",
-      "no_active_processes": "No active processes found",
       "no_contact": "No email or mobile",
       "no_email": "No email",
       "no_name": "No first name",
       "no_results": "No members found",
       "number_column": "No.",
       "open_card": "Open {{name}}'s card",
-      "remaining_members_one": "+{{count}} more",
-      "remaining_members_other": "+{{count}} more",
       "search": "Name, surname, email or number",
       "search_label": "Search members",
       "search_locked": "Save or discard your changes to search",
       "select_all": "Select all",
-      "select_group": "Select group",
-      "select_hint": "Select members to perform bulk actions",
       "select_member": "Select {{name}}",
-      "select_process": "Select process",
-      "selected_one": "Selected: <strong>{{count}} member</strong>",
-      "selected_other": "Selected: <strong>{{count}} members</strong>",
       "selected_short_one": "{{count}} selected",
       "selected_short_other": "{{count}} selected",
       "showing_members_one": "Showing {{from, number}}–{{to, number}} of {{count, number}} member",
@@ -1449,18 +1425,18 @@
         "title": "Voter authentication isn't set up"
       },
       "auth_reset": {
-        "description": "It was checked against the previous group. Your choices are kept: confirm them for this one.",
+        "description": "It was checked against the previous census. Your choices are kept: confirm them for this one.",
         "title": "Voter authentication was reset"
       },
       "group": {
-        "no_groups": "To start a vote, you first need to create a group of eligible voters from your memberbase. <1>Create one here</1>."
+        "no_groups": "To start a vote you need a census: the list of members who can vote. <1>Create one in Members</1>."
       },
       "group_missing": {
-        "description": "Select a group of members and set up voter authentication, then publish again.",
+        "description": "Select a census and set up voter authentication, then publish again.",
         "title": "Choose who can vote"
       },
       "memberbase": {
-        "label": "Select a group of members to create the census"
+        "label": "Select a census"
       },
       "status": {
         "ready": "Ready",
@@ -1475,7 +1451,7 @@
     "end_datetime": "End date and time",
     "extra_configuration": "Extra configuration",
     "group": {
-      "select": "Select group"
+      "select": "Select census"
     },
     "groups": {
       "scroll_to_load": "Scroll to load more..."
@@ -1737,7 +1713,7 @@
     },
     "manage_members_votes": {
       "badge": "(Manage members & votes)",
-      "description": "Can manage members, groups, censuses, and voting processes."
+      "description": "Can manage members, censuses and votes."
     },
     "read_only": {
       "badge": "(Read-only)",
@@ -2310,7 +2286,7 @@
       "group_summary_other": "{{group}} · {{count}} members",
       "title": "How will voters sign in?"
     },
-    "no_group_description": "Please select a group first to configure authentication.",
+    "no_group_description": "Select a census first to set up authentication.",
     "password_needs_another_credential": "A password alone cannot identify voters. Pick another detail too, or send a one-time code.",
     "pending": {
       "description": "Pick the member details voters must enter to vote, like their ID or member number.",
@@ -2361,7 +2337,7 @@
       "retry": "Check again",
       "unavailable": "We couldn't check your member list. You can still save.",
       "valid": "All members can sign in.",
-      "valid_count_one": "The only member in this group can sign in.",
+      "valid_count_one": "The only member in this census can sign in.",
       "valid_count_other": "All {{count}} members can sign in."
     },
     "summary": {
