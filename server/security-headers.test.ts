@@ -14,7 +14,11 @@ describe('securityHeaders', () => {
 
     expect(res.setHeader).toHaveBeenCalledWith('X-Content-Type-Options', 'nosniff')
     expect(res.setHeader).toHaveBeenCalledWith('X-Frame-Options', 'SAMEORIGIN')
-    expect(res.setHeader).toHaveBeenCalledWith('Content-Security-Policy', "frame-ancestors 'self'")
+    expect(res.setHeader).toHaveBeenCalledWith(
+      'Content-Security-Policy',
+      "frame-ancestors 'self'; base-uri 'self'; object-src 'none'"
+    )
+    expect(res.setHeader).toHaveBeenCalledWith('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
     expect(res.setHeader).toHaveBeenCalledWith('Referrer-Policy', 'strict-origin-when-cross-origin')
     expect(next).toHaveBeenCalledTimes(1)
   })

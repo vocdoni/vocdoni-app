@@ -156,14 +156,17 @@ export function getEffectiveOrigin(req) {
       // fall through to header-based derivation
     }
   }
-  const rawHost = req.headers['x-forwarded-host'] || req.headers['host']
+  const trustProxy = process.env.TRUST_PROXY === 'true'
+  const rawHost = (trustProxy ? req.headers['x-forwarded-host'] : undefined) || req.headers['host']
   if (!rawHost) return ''
   const host = String(rawHost).split(',')[0].trim()
   if (!FORWARDED_HOST_PATTERN.test(host)) return ''
-  const forwardedProto = String(req.headers['x-forwarded-proto'] || '')
-    .split(',')[0]
-    .trim()
-    .toLowerCase()
+  const forwardedProto = trustProxy
+    ? String(req.headers['x-forwarded-proto'] || '')
+        .split(',')[0]
+        .trim()
+        .toLowerCase()
+    : ''
   const defaultProto = host.startsWith('localhost') ? 'http' : 'https'
   const proto = FORWARDED_PROTOS.includes(forwardedProto) ? forwardedProto : defaultProto
   return `${proto}://${host}`

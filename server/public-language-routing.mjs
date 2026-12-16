@@ -143,7 +143,12 @@ export const resolvePublicLanguageRedirect = ({
   homeProcessId,
 }) => {
   const languages = normalizeSupportedLanguages(supportedLanguages)
-  const url = new URL(urlOriginal, 'http://localhost')
+  let url
+  try {
+    url = new URL(urlOriginal, 'http://localhost')
+  } catch {
+    return null
+  }
   const { pathname, search } = url
 
   if (pathname.endsWith(VIKE_PAGE_CONTEXT_SUFFIX)) return null
