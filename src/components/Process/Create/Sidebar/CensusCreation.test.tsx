@@ -1,5 +1,6 @@
 import userEvent from '@testing-library/user-event'
 import { FieldErrors, FormProvider, useController, useForm, UseFormReturn, useFormContext } from 'react-hook-form'
+import { generatePath } from 'react-router'
 import { Routes } from '~routes'
 import { Group, withMembersCount } from '~src/queries/groups'
 import { act, render, screen, TestMemoryRouter, waitFor } from '~src/test-utils'
@@ -120,7 +121,7 @@ describe('GroupSelect', () => {
   it('names the group combobox through its visible label', () => {
     render(<GroupSelectHarness />)
 
-    expect(screen.getByRole('combobox', { name: /Select a group of members to create the census/ })).toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: /Select a census/ })).toBeInTheDocument()
   })
 
   it('keeps voter authentication when the same group is picked again', async () => {
@@ -181,13 +182,13 @@ describe('CensusCreation', () => {
     expect(mockUseGroup).toHaveBeenCalledWith('group-9', true)
   })
 
-  it('points to the memberbase to create a group when there are none', () => {
+  it('points to the members page to create a census when there are none', () => {
     render(<CensusCreationHarness />)
 
-    expect(screen.getByText(/you first need to create a group/i)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Create one here' })).toHaveAttribute(
+    expect(screen.getByText(/you need a census/i)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Create one in Members' })).toHaveAttribute(
       'href',
-      Routes.dashboard.memberbase.base
+      generatePath(Routes.dashboard.memberbase.members, { page: '1' })
     )
   })
 

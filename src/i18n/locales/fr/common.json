@@ -9,10 +9,8 @@
     "continue": "Reprendre immédiatement le processus s'il a été mis en pause",
     "create_first_vote": "Voir tous les processus",
     "create_new_vote": "Créer un nouveau vote",
-    "edit": "Modifier",
     "end": "Clôt immédiatement le processus, empêche l'envoi de nouveaux votes et affiche les résultats (attention : action irréversible)",
     "manage_team": "Gérer l'équipe",
-    "more": "Plus d'options",
     "pause": "Met temporairement le processus de vote en pause, jusqu'à reprise manuelle. Pendant la pause, les électeurs ne peuvent pas voter.",
     "save": "Enregistrer les modifications",
     "save_changes": "Enregistrer les modifications",
@@ -468,62 +466,16 @@
     }
   },
   "group": {
-    "actions": {
-      "cancel": "Annuler",
-      "create_vote": "Créer un vote",
-      "delete": "Supprimer",
-      "delete_confirm_description": "Voulez-vous vraiment supprimer <bold>{{title}}</bold> ? Cette action est irréversible et supprimera définitivement le groupe de votre organisation.",
-      "delete_confirm_title": "Supprimer le groupe",
-      "delete_error": "Erreur lors de la suppression du groupe",
-      "delete_group": "Supprimer le groupe",
-      "delete_success": "Groupe supprimé avec succès",
-      "edit_description": "Mettez à jour le nom et la description de ce groupe.",
-      "edit_error": "Erreur lors de la mise à jour du groupe",
-      "edit_success": "Groupe mis à jour avec succès",
-      "history": "Historique",
-      "view_members": "Voir les membres"
-    },
-    "actions_description": "Lorsqu'un nouveau vote est créé, le système prend un instantané des membres du groupe à ce moment-là. Toute modification ultérieure de la liste des membres n'aura pas d'impact sur la liste électorale créée.",
-    "actions_title": "Actions",
-    "create_vote": "Créer un vote",
-    "created_on": "Créé le {{date}}",
-    "delete_group": "Supprimer le groupe",
-    "delete_member": {
-      "subtitle_one": "Voulez-vous vraiment supprimer {{count}} membre ?",
-      "subtitle_many": "Voulez-vous vraiment supprimer {{count}} membres ?",
-      "subtitle_other": "Voulez-vous vraiment supprimer {{count}} membres ?",
-      "title": "Supprimer des membres"
-    },
-    "email": "E-mail",
-    "members": {
-      "empty": "Aucun membre trouvé",
-      "empty_description": "Ajoutez des membres pour les voir apparaître ici.",
-      "error": "Impossible de charger les membres du groupe"
-    },
-    "members_one": "{{count}} membre",
-    "members_many": "{{count}} membres",
-    "members_other": "{{count}} membres",
-    "name": "Nom"
+    "actions": {},
+    "delete_member": {},
+    "members": {}
   },
   "groups_board": {
     "auto_group": {
-      "description": "Inclut automatiquement tous les membres de votre organisation.",
       "title": "Tous les membres"
     },
-    "create_group": "Créez un nouveau groupe pour commencer.",
-    "history": {
-      "close": "Fermer",
-      "description": "Consultez l'historique de ce groupe et des listes électorales associées",
-      "title": "Historique de {{ title }}"
-    },
-    "info": {
-      "description": "Les groupes sont des ensembles de membres au sein de votre base de membres, utilisables pour créer des listes électorales pour les processus de vote.",
-      "extra": "Lorsque vous lancez un vote, une liste électorale est créée comme instantané du groupe à un moment précis. Les modifications ultérieures du groupe n'affecteront pas les listes existantes mais seront prises en compte dans les futurs processus de vote.",
-      "title": "À propos des groupes"
-    },
-    "load_error": "Impossible de charger les groupes",
-    "load_more": "Charger plus",
-    "no_groups": "Aucun groupe trouvé"
+    "history": {},
+    "info": {}
   },
   "head": {
     "description": "Créez, gérez et intégrez des élections sécurisées et vérifiables de bout en bout avec Vocdoni. Une plateforme flexible pour les organisations, les gouvernements et les développeurs, pour un vote numérique et une prise de décision fiables.",
@@ -697,15 +649,12 @@
       "success": "Membre ajouté avec succès !",
       "title": "Ajouter un membre"
     },
-    "censuses": {
-      "title": "Listes électorales"
-    },
+    "censuses": {},
     "delete_member": {
       "and_more_one": "et {{count}} de plus",
       "and_more_many": "et {{count}} de plus",
       "and_more_other": "et {{count}} de plus",
       "cancel": "Non, revenir en arrière",
-      "delete": "Supprimer",
       "delete_one": "Supprimer le membre",
       "delete_many": "Supprimer {{count}} membres",
       "delete_other": "Supprimer {{count}} membres",
@@ -950,29 +899,6 @@
       "error": "Impossible de charger les membres"
     },
     "table": {
-      "add_to_census": "Ajouter à la liste électorale",
-      "add_to_census_button_one": "Ajouter {{count}} membre",
-      "add_to_census_button_many": "Ajouter {{count}} membres",
-      "add_to_census_button_other": "Ajouter {{count}} membres",
-      "add_to_census_confirmation_one": "Vous allez ajouter {{count}} membre à la liste électorale du processus « {{process}} ».",
-      "add_to_census_confirmation_many": "Vous allez ajouter {{count}} membres à la liste électorale du processus « {{process}} ».",
-      "add_to_census_confirmation_other": "Vous allez ajouter {{count}} membres à la liste électorale du processus « {{process}} ».",
-      "add_to_census_description": "Sélectionnez un processus de vote actif pour ajouter les membres à sa liste électorale.",
-      "add_to_census_error": "Erreur lors de l'ajout des membres à la liste électorale",
-      "add_to_census_partial": "Certains membres n'ont pas pu être ajoutés.",
-      "add_to_census_success_one": "{{count}} membre ajouté à la liste électorale",
-      "add_to_census_success_many": "{{count}} membres ajoutés à la liste électorale",
-      "add_to_census_success_other": "{{count}} membres ajoutés à la liste électorale",
-      "add_to_group": "Ajouter au groupe",
-      "add_to_group_button_one": "Ajouter {{count}} membre",
-      "add_to_group_button_many": "Ajouter {{count}} membres",
-      "add_to_group_button_other": "Ajouter {{count}} membres",
-      "add_to_group_confirmation_one": "Vous allez ajouter {{count}} membre au groupe « {{group}} ».",
-      "add_to_group_confirmation_many": "Vous allez ajouter {{count}} membres au groupe « {{group}} ».",
-      "add_to_group_confirmation_other": "Vous allez ajouter {{count}} membres au groupe « {{group}} ».",
-      "add_to_group_description": "Sélectionnez un groupe auquel ajouter les membres.",
-      "add_to_group_error": "Erreur lors de l'ajout des membres au groupe",
-      "add_to_group_success": "Membres ajoutés au groupe avec succès",
       "bulk_delete": "Supprimer",
       "cancel": "Annuler",
       "clear_search": "Effacer la recherche",
@@ -985,41 +911,19 @@
       "count_of_one": "{{count, number}} membre sur {{total, number}}",
       "count_of_many": "{{count, number}} membres sur {{total, number}}",
       "count_of_other": "{{count, number}} membres sur {{total, number}}",
-      "create_group": "Créer un groupe",
-      "create_group_error": "Erreur lors de la création du groupe",
-      "create_group_form_description": "Créez un nouveau groupe à partir des membres sélectionnés. Cela les organisera pour les futurs processus de vote.",
-      "create_group_form_title": "Créer un nouveau groupe",
-      "create_group_success": "Groupe créé avec succès",
       "delete_all": "Supprimer tous les membres",
-      "group_description": "Description (facultatif)",
-      "group_description_placeholder": "Saisissez une brève description du groupe",
-      "group_members": "Membres sélectionnés",
-      "group_members_count_one": "{{count}} membre sélectionné",
-      "group_members_count_many": "{{count}} membres sélectionnés",
-      "group_members_count_other": "{{count}} membres sélectionnés",
-      "group_name": "Nom du groupe",
       "more_actions": "Plus d'actions",
-      "no_active_processes": "Aucun processus actif trouvé",
       "no_contact": "Ni e-mail ni mobile",
       "no_email": "Aucun e-mail",
       "no_name": "Pas de prénom",
       "no_results": "Aucun membre trouvé",
       "number_column": "N°",
       "open_card": "Ouvrir la fiche : {{name}}",
-      "remaining_members_one": "+{{count}} de plus",
-      "remaining_members_many": "+{{count}} de plus",
-      "remaining_members_other": "+{{count}} de plus",
       "search": "Nom, nom de famille, e-mail ou numéro",
       "search_label": "Rechercher des membres",
       "search_locked": "Enregistrez ou abandonnez vos modifications pour rechercher",
       "select_all": "Tout sélectionner",
-      "select_group": "Sélectionner un groupe",
-      "select_hint": "Sélectionnez des membres pour effectuer des actions groupées",
       "select_member": "Sélectionner {{name}}",
-      "select_process": "Sélectionner un processus",
-      "selected_one": "Sélectionné : <strong>{{count}} membre</strong>",
-      "selected_many": "Sélectionnés : <strong>{{count}} membres</strong>",
-      "selected_other": "Sélectionnés : <strong>{{count}} membres</strong>",
       "selected_short_one": "{{count}} sélectionné",
       "selected_short_many": "{{count}} sélectionnés",
       "selected_short_other": "{{count}} sélectionnés",
@@ -1033,6 +937,81 @@
       "sorted_by_asc": "Trié par {{column}}, croissant",
       "sorted_by_desc": "Trié par {{column}}, décroissant",
       "this_member": "ce membre"
+    },
+    "censuses": {
+      "add_dialog": {
+        "already_in": "Déjà dans cette liste électorale",
+        "more": "Affichage des 100 premiers sur {{total, number}}. Recherchez un nom pour en trouver d’autres.",
+        "none": "Aucun membre ne correspond à « {{search}} ».",
+        "submit_one": "Ajouter {{count}} membre",
+        "submit_many": "Ajouter {{count}} membres",
+        "submit_other": "Ajouter {{count}} membres",
+        "title": "Ajouter des membres à « {{name}} »"
+      },
+      "add_error": "Impossible d’ajouter les membres",
+      "add_members": "Ajouter des membres",
+      "add_to": "Ajouter à une liste électorale",
+      "added": "Les membres sélectionnés figurent désormais dans « {{name}} ».",
+      "create_error": "Impossible de créer la liste électorale",
+      "create_vote": "Créer un vote avec cette liste électorale",
+      "create_vote_empty": "Ajoutez des membres à la liste électorale pour créer un vote.",
+      "created_one": "Vous avez créé la liste électorale « {{name}} ». Elle compte {{count}} membre.",
+      "created_many": "Vous avez créé la liste électorale « {{name}} ». Elle compte {{count}} membres.",
+      "created_other": "Vous avez créé la liste électorale « {{name}} ». Elle compte {{count}} membres.",
+      "delete": {
+        "confirm": "Supprimer la liste électorale",
+        "description": "Les membres ne sont pas supprimés.",
+        "error": "Impossible de supprimer la liste électorale",
+        "title": "Supprimer « {{name}} » ?",
+        "warning": "Des votes utilisent cette liste électorale : ses membres ne pourront plus y voter."
+      },
+      "delete_named": "Supprimer « {{name}} »",
+      "deleted": "Vous avez supprimé la liste électorale « {{name}} ».",
+      "duplicate_error": "Impossible de dupliquer la liste électorale",
+      "duplicate_named": "Dupliquer « {{name}} »",
+      "duplicated": "Vous avez dupliqué « {{name}} » sous le nom « {{duplicate}} ».",
+      "edit": "Modifier les listes électorales",
+      "edit_done": "Terminé, retour à la liste",
+      "empty": "Vous n'avez pas encore de liste électorale. Sélectionnez des membres pour en créer une.",
+      "empty_census": "Cette liste électorale ne compte pas encore de membres.",
+      "error": {
+        "signed": "Certains de ces membres ont déjà leur bulletin dans un vote en cours : ils ne peuvent pas quitter sa liste électorale avant la fin du vote."
+      },
+      "load_error": "Impossible de charger les listes électorales",
+      "menu_item_one": "{{name}} · {{count, number}}",
+      "menu_item_many": "{{name}} · {{count, number}}",
+      "menu_item_other": "{{name}} · {{count, number}}",
+      "name_error": {
+        "duplicate": "Vous avez déjà une liste électorale portant ce nom.",
+        "required": "La liste électorale doit avoir un nom.",
+        "too_long": "Le nom est trop long. Limitez-le à 60 caractères."
+      },
+      "name_label": "Nom de la liste électorale",
+      "new": {
+        "from_all": "Tous les membres",
+        "from_census": "Les membres de « {{name}} »",
+        "from_selection_one": "Le membre sélectionné",
+        "from_selection_many": "Les {{count}} membres sélectionnés",
+        "from_selection_other": "Les {{count}} membres sélectionnés",
+        "name_placeholder": "Par exemple, Assemblée d'automne",
+        "start_with": "Partir de",
+        "submit": "Créer la liste électorale",
+        "title": "Nouvelle liste électorale"
+      },
+      "new_item": "Nouvelle liste électorale…",
+      "remove": "Retirer de la liste électorale",
+      "remove_error": "Impossible de retirer les membres",
+      "removed_one": "{{count}} membre retiré de « {{name}} ».",
+      "removed_many": "{{count}} membres retirés de « {{name}} ».",
+      "removed_other": "{{count}} membres retirés de « {{name}} ».",
+      "rename_error": "Impossible de renommer la liste électorale",
+      "rename_named": "Renommer « {{name}} »",
+      "renamed": "« {{old}} » s’appelle maintenant « {{name}} ».",
+      "save_name": "Enregistrer le nom",
+      "title": "Listes électorales"
+    },
+    "rail": {
+      "label": "Listes électorales et filtres"
     }
   },
   "membership_size": {
@@ -1539,18 +1518,18 @@
         "title": "L'authentification des électeurs n'est pas configurée"
       },
       "auth_reset": {
-        "description": "Elle avait été vérifiée pour le groupe précédent. Vos choix sont conservés : confirmez-les pour celui-ci.",
+        "description": "Elle a été vérifiée avec la liste électorale précédente. Vos choix sont conservés : confirmez-les pour celle-ci.",
         "title": "L'authentification des électeurs a été réinitialisée"
       },
       "group": {
-        "no_groups": "Pour démarrer un vote, vous devez d'abord créer un groupe d'électeurs éligibles à partir de votre base de membres. <1>Créez-en un ici</1>."
+        "no_groups": "Pour lancer un vote, il vous faut une liste électorale : la liste des membres qui peuvent voter. <1>Créez-en une dans Membres</1>."
       },
       "group_missing": {
-        "description": "Sélectionnez un groupe de membres et configurez l'authentification des électeurs, puis publiez à nouveau.",
+        "description": "Sélectionnez une liste électorale, configurez l'authentification des électeurs, puis publiez à nouveau.",
         "title": "Choisissez qui peut voter"
       },
       "memberbase": {
-        "label": "Sélectionnez un groupe de membres pour créer la liste électorale"
+        "label": "Sélectionnez une liste électorale"
       },
       "status": {
         "ready": "Prête",
@@ -1566,7 +1545,7 @@
     "end_datetime": "Date et heure de fin",
     "extra_configuration": "Configuration supplémentaire",
     "group": {
-      "select": "Sélectionner un groupe"
+      "select": "Sélectionner une liste électorale"
     },
     "groups": {
       "scroll_to_load": "Faites défiler pour en charger davantage…"
@@ -1829,7 +1808,7 @@
     },
     "manage_members_votes": {
       "badge": "(Gérer les membres et les votes)",
-      "description": "Peut gérer les membres, les groupes, les listes électorales et les processus de vote."
+      "description": "Peut gérer les membres, les listes électorales et les votes."
     },
     "read_only": {
       "badge": "(Lecture seule)",
@@ -2442,7 +2421,7 @@
       "group_summary_other": "{{group}} · {{count}} membres",
       "title": "Comment les électeurs se connecteront-ils ?"
     },
-    "no_group_description": "Veuillez d'abord sélectionner un groupe pour configurer l'authentification.",
+    "no_group_description": "Sélectionnez d'abord une liste électorale pour configurer l'authentification.",
     "password_needs_another_credential": "Un mot de passe seul ne permet pas d'identifier les électeurs. Choisissez aussi une autre information, ou envoyez un code à usage unique.",
     "pending": {
       "description": "Choisissez les données de membre que les électeurs doivent saisir pour voter, comme leur pièce d'identité ou leur numéro d'adhérent.",
@@ -2495,7 +2474,7 @@
       "retry": "Vérifier à nouveau",
       "unavailable": "Nous n'avons pas pu vérifier votre liste de membres. Vous pouvez tout de même enregistrer.",
       "valid": "Tous les membres peuvent se connecter.",
-      "valid_count_one": "Le seul membre de ce groupe peut se connecter.",
+      "valid_count_one": "Le seul membre de cette liste électorale peut se connecter.",
       "valid_count_many": "Les {{count}} membres peuvent tous se connecter.",
       "valid_count_other": "Les {{count}} membres peuvent tous se connecter."
     },

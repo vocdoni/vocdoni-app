@@ -9,10 +9,8 @@
     "continue": "Reobre el procés immediatament, si s'ha pausat",
     "create_first_vote": "Mostra tots els processos",
     "create_new_vote": "Crea una nova votació",
-    "edit": "Edita",
     "end": "Finalitza immediatament el procés, impedint que es presentin nous vots, i mostra els resultats de votació (precaució: no es pot desfer)",
     "manage_team": "Gestiona l'equip",
-    "more": "Més opcions",
     "pause": "Posa el procés de votació en pausa temporalment, fins que es reprengui manualment. Mentre el procés està en pausa, els votants no poden enviar vots.",
     "save": "Desa els canvis",
     "save_changes": "Desa els canvis",
@@ -468,62 +466,16 @@
     }
   },
   "group": {
-    "actions": {
-      "cancel": "Cancel·la",
-      "create_vote": "Crea una votació",
-      "delete": "Elimina",
-      "delete_confirm_description": "Segur que vols eliminar <bold>{{title}}</bold>? Aquesta acció no es pot desfer i eliminarà permanentment el grup de la teva organització.",
-      "delete_confirm_title": "Eliminar grup",
-      "delete_error": "Error en eliminar el grup",
-      "delete_group": "Elimina el grup",
-      "delete_success": "Grup eliminat correctament",
-      "edit_description": "Actualitza el nom i la descripció d'aquest grup.",
-      "edit_error": "Error en actualitzar el grup",
-      "edit_success": "Grup actualitzat correctament",
-      "history": "Historial",
-      "view_members": "Mostra els membres"
-    },
-    "actions_description": "Quan es crea una nova votació, el sistema pren una instantània dels membres del grup en aquell moment. Qualsevol canvi posterior a la llista de membres no afectarà el cens creat.",
-    "actions_title": "Accions",
-    "create_vote": "Crea una votació",
-    "created_on": "Creat el {{ date }}",
-    "delete_group": "Elimina el grup",
-    "delete_member": {
-      "subtitle_one": "Segur que vols eliminar aquest membre?",
-      "subtitle_many": "Segur que vols eliminar {{ count }} membres?",
-      "subtitle_other": "Segur que vols eliminar {{ count }} membres?",
-      "title": "Elimina membres"
-    },
-    "email": "Correu electrònic",
-    "members": {
-      "empty": "No s'han trobat membres",
-      "empty_description": "Afegeix membres per veure'ls aquí.",
-      "error": "No s'han pogut carregar els membres del grup"
-    },
-    "members_one": "un únic membre",
-    "members_many": "{{ count }} membres",
-    "members_other": "{{ count }} membres",
-    "name": "Nom"
+    "actions": {},
+    "delete_member": {},
+    "members": {}
   },
   "groups_board": {
     "auto_group": {
-      "description": "Inclou automàticament tots els membres de la teva organització.",
       "title": "Tots els membres"
     },
-    "create_group": "Crea un grup nou per començar.",
-    "history": {
-      "close": "Tanca",
-      "description": "Mostra l'historial d'aquest grup i dels seus censos associats",
-      "title": "Historial de {{ title }}"
-    },
-    "info": {
-      "description": "Els grups són col·leccions de membres dins de la teva base de membres que es poden utilitzar per crear censos per als processos de votació.",
-      "extra": "Quan inicies una votació, es crea un cens com una instantània temporal del grup. Qualsevol canvi posterior al grup no afectarà els censos existents, però es reflectirà en els futurs processos de votació.",
-      "title": "Quant als grups"
-    },
-    "load_error": "No s'han pogut carregar els grups",
-    "load_more": "Carrega'n més",
-    "no_groups": "No s'ha trobat cap grup"
+    "history": {},
+    "info": {}
   },
   "head": {
     "description": "Crea, gestiona i integra eleccions segures i verificables d'extrem a extrem amb Vocdoni. Una plataforma flexible perquè organitzacions, governs i desenvolupadors impulsin la votació digital i la presa de decisions de confiança.",
@@ -697,15 +649,12 @@
       "success": "Membre afegit correctament!",
       "title": "Afegir membre"
     },
-    "censuses": {
-      "title": "Censos"
-    },
+    "censuses": {},
     "delete_member": {
       "and_more_one": "i {{count}} més",
       "and_more_many": "i {{count}} més",
       "and_more_other": "i {{count}} més",
       "cancel": "No, torna enrere",
-      "delete": "Elimina",
       "delete_one": "Elimina el membre",
       "delete_many": "Elimina {{count}} membres",
       "delete_other": "Elimina {{count}} membres",
@@ -950,29 +899,6 @@
       "error": "No s'han pogut carregar els membres"
     },
     "table": {
-      "add_to_census": "Afegeix al cens",
-      "add_to_census_button_one": "Afegeix {{count}} membre",
-      "add_to_census_button_many": "Afegeix {{count}} membres",
-      "add_to_census_button_other": "Afegeix {{count}} membres",
-      "add_to_census_confirmation_one": "Afegiràs {{count}} membre al cens del procés \"{{process}}\".",
-      "add_to_census_confirmation_many": "Afegiràs {{count}} membres al cens del procés \"{{process}}\".",
-      "add_to_census_confirmation_other": "Afegiràs {{count}} membres al cens del procés \"{{process}}\".",
-      "add_to_census_description": "Selecciona un procés de votació actiu per afegir-hi els membres al seu cens.",
-      "add_to_census_error": "Error en afegir membres al cens",
-      "add_to_census_partial": "No s'han pogut afegir alguns membres.",
-      "add_to_census_success_one": "{{count}} membre afegit al cens",
-      "add_to_census_success_many": "{{count}} membres afegits al cens",
-      "add_to_census_success_other": "{{count}} membres afegits al cens",
-      "add_to_group": "Afegeix al grup",
-      "add_to_group_button_one": "Afegeix {{count}} membre",
-      "add_to_group_button_many": "Afegeix {{count}} membres",
-      "add_to_group_button_other": "Afegeix {{count}} membres",
-      "add_to_group_confirmation_one": "Afegiràs {{count}} membre al grup \"{{group}}\".",
-      "add_to_group_confirmation_many": "Afegiràs {{count}} membres al grup \"{{group}}\".",
-      "add_to_group_confirmation_other": "Afegiràs {{count}} membres al grup \"{{group}}\".",
-      "add_to_group_description": "Selecciona un grup on afegir els membres.",
-      "add_to_group_error": "Error en afegir membres al grup",
-      "add_to_group_success": "Membres afegits al grup correctament",
       "bulk_delete": "Elimina",
       "cancel": "Cancel·la",
       "clear_search": "Esborra la cerca",
@@ -985,41 +911,19 @@
       "count_of_one": "{{count, number}} membre de {{total, number}}",
       "count_of_many": "{{count, number}} membres de {{total, number}}",
       "count_of_other": "{{count, number}} membres de {{total, number}}",
-      "create_group": "Crea un grup",
-      "create_group_error": "Error en crear el grup",
-      "create_group_form_description": "Crea un nou grup a partir dels membres seleccionats. Això els organitzarà per a futurs processos de votació.",
-      "create_group_form_title": "Crear un nou grup",
-      "create_group_success": "Grup creat correctament",
       "delete_all": "Elimina tots els membres",
-      "group_description": "Descripció (opcional)",
-      "group_description_placeholder": "Introdueix una descripció breu del grup",
-      "group_members": "Membres seleccionats",
-      "group_members_count_one": "un únic membre seleccionat",
-      "group_members_count_many": "{{count}} membres seleccionats",
-      "group_members_count_other": "{{count}} membres seleccionats",
-      "group_name": "Nom del grup",
       "more_actions": "Més accions",
-      "no_active_processes": "No s'han trobat processos actius",
       "no_contact": "Sense correu ni mòbil",
       "no_email": "Sense correu",
       "no_name": "Sense nom",
       "no_results": "No s'ha trobat cap membre",
       "number_column": "Núm.",
       "open_card": "Obre la fitxa: {{name}}",
-      "remaining_members_one": "+un més",
-      "remaining_members_many": "+{{count}} més",
-      "remaining_members_other": "+{{count}} més",
       "search": "Nom, cognoms, correu o número",
       "search_label": "Cerca membres",
       "search_locked": "Desa o descarta els canvis per cercar",
       "select_all": "Selecciona-ho tot",
-      "select_group": "Selecciona un grup",
-      "select_hint": "Selecciona membres per realitzar accions massives",
       "select_member": "Selecciona {{name}}",
-      "select_process": "Selecciona un procés",
-      "selected_one": "Seleccionat: <strong>{{count}} membre</strong>",
-      "selected_many": "Seleccionats: <strong>{{count}} membres</strong>",
-      "selected_other": "Seleccionats: <strong>{{count}} membres</strong>",
       "selected_short_one": "{{count}} seleccionat",
       "selected_short_many": "{{count}} seleccionats",
       "selected_short_other": "{{count}} seleccionats",
@@ -1033,6 +937,81 @@
       "sorted_by_asc": "Ordenat per {{column}}, ascendent",
       "sorted_by_desc": "Ordenat per {{column}}, descendent",
       "this_member": "aquest membre"
+    },
+    "censuses": {
+      "add_dialog": {
+        "already_in": "Ja és en aquest cens",
+        "more": "Mostrem els primers 100 de {{total, number}}. Cerca un nom per trobar-ne més.",
+        "none": "Cap membre coincideix amb «{{search}}».",
+        "submit_one": "Afegeix {{count}} membre",
+        "submit_many": "Afegeix {{count}} membres",
+        "submit_other": "Afegeix {{count}} membres",
+        "title": "Afegeix membres a «{{name}}»"
+      },
+      "add_error": "No s'han pogut afegir els membres",
+      "add_members": "Afegeix membres",
+      "add_to": "Afegeix a un cens",
+      "added": "Els membres seleccionats ja són a «{{name}}».",
+      "create_error": "No s'ha pogut crear el cens",
+      "create_vote": "Fes una votació amb aquest cens",
+      "create_vote_empty": "Afegeix membres al cens per poder fer una votació.",
+      "created_one": "Has creat el cens «{{name}}». Té {{count}} membre.",
+      "created_many": "Has creat el cens «{{name}}». Té {{count}} membres.",
+      "created_other": "Has creat el cens «{{name}}». Té {{count}} membres.",
+      "delete": {
+        "confirm": "Elimina el cens",
+        "description": "Els membres no s'eliminen.",
+        "error": "No s'ha pogut eliminar el cens",
+        "title": "Vols eliminar «{{name}}»?",
+        "warning": "Hi ha votacions que fan servir aquest cens: els seus membres deixaran de poder-hi votar."
+      },
+      "delete_named": "Elimina «{{name}}»",
+      "deleted": "Has eliminat el cens «{{name}}».",
+      "duplicate_error": "No s'ha pogut duplicar el cens",
+      "duplicate_named": "Duplica «{{name}}»",
+      "duplicated": "Has duplicat «{{name}}» com a «{{duplicate}}».",
+      "edit": "Edita els censos",
+      "edit_done": "Fet, torna a la llista",
+      "empty": "Encara no tens cap cens. Selecciona membres per crear-ne un.",
+      "empty_census": "Aquest cens encara no té membres.",
+      "error": {
+        "signed": "Alguns d'aquests membres ja tenen la papereta d'una votació en marxa i no poden sortir del cens fins que acabi."
+      },
+      "load_error": "No s'han pogut carregar els censos",
+      "menu_item_one": "{{name}} · {{count, number}}",
+      "menu_item_many": "{{name}} · {{count, number}}",
+      "menu_item_other": "{{name}} · {{count, number}}",
+      "name_error": {
+        "duplicate": "Ja tens un cens que es diu així.",
+        "required": "El cens ha de tenir un nom.",
+        "too_long": "El nom és massa llarg. Fes-lo de 60 lletres o menys."
+      },
+      "name_label": "Nom del cens",
+      "new": {
+        "from_all": "Tots els membres",
+        "from_census": "Els membres de «{{name}}»",
+        "from_selection_one": "El membre seleccionat",
+        "from_selection_many": "Els {{count}} membres seleccionats",
+        "from_selection_other": "Els {{count}} membres seleccionats",
+        "name_placeholder": "Per exemple, Assemblea de tardor",
+        "start_with": "Comença amb",
+        "submit": "Crea el cens",
+        "title": "Cens nou"
+      },
+      "new_item": "Cens nou…",
+      "remove": "Treu del cens",
+      "remove_error": "No s'han pogut treure els membres",
+      "removed_one": "{{count}} membre tret de «{{name}}».",
+      "removed_many": "{{count}} membres trets de «{{name}}».",
+      "removed_other": "{{count}} membres trets de «{{name}}».",
+      "rename_error": "No s'ha pogut canviar el nom del cens",
+      "rename_named": "Canvia el nom de «{{name}}»",
+      "renamed": "«{{old}}» ara es diu «{{name}}».",
+      "save_name": "Desa el nom",
+      "title": "Censos"
+    },
+    "rail": {
+      "label": "Censos i filtres"
     }
   },
   "membership_size": {
@@ -1539,18 +1518,18 @@
         "title": "L'autenticació dels votants no està configurada"
       },
       "auth_reset": {
-        "description": "Es va comprovar amb el grup anterior. Conservem les teves opcions: confirma-les per a aquest.",
+        "description": "S'havia comprovat amb el cens anterior. Les teves tries es mantenen: confirma-les per a aquest.",
         "title": "S'ha restablert l'autenticació dels votants"
       },
       "group": {
-        "no_groups": "Per començar una votació, primer has de crear un grup de votants elegibles a partir de la teva base de membres. <1>Crea'n un aquí</1>."
+        "no_groups": "Per fer una votació et cal un cens: la llista de membres que hi poden votar. <1>Crea'n un a Membres</1>."
       },
       "group_missing": {
-        "description": "Selecciona un grup de membres, configura l'autenticació dels votants i torna a publicar.",
+        "description": "Tria un cens i configura com s'identifiquen els votants, i torna a publicar.",
         "title": "Tria qui pot votar"
       },
       "memberbase": {
-        "label": "Selecciona un grup de membres per crear el cens"
+        "label": "Tria un cens"
       },
       "status": {
         "ready": "A punt",
@@ -1566,7 +1545,7 @@
     "end_datetime": "Data i hora de finalització",
     "extra_configuration": "Configuració addicional",
     "group": {
-      "select": "Selecciona un grup"
+      "select": "Tria un cens"
     },
     "groups": {
       "scroll_to_load": "Desplaça't per carregar-ne més..."
@@ -1829,7 +1808,7 @@
     },
     "manage_members_votes": {
       "badge": "(Gestiona membres i votacions)",
-      "description": "Pot gestionar membres, grups, censos i processos de votació."
+      "description": "Pot gestionar membres, censos i votacions."
     },
     "read_only": {
       "badge": "(Només lectura)",
@@ -2442,7 +2421,7 @@
       "group_summary_other": "{{group}} · {{count}} membres",
       "title": "Com iniciaran sessió els votants?"
     },
-    "no_group_description": "Si us plau, selecciona primer un grup per configurar l'autenticació.",
+    "no_group_description": "Primer tria un cens per configurar la identificació.",
     "password_needs_another_credential": "Una contrasenya sola no pot identificar els votants. Tria també una altra dada o envia un codi d'un sol ús.",
     "pending": {
       "description": "Tria quines dades de membre hauran d'introduir els votants per votar, com ara el document d'identitat o el número de soci.",
@@ -2495,7 +2474,7 @@
       "retry": "Torna a comprovar",
       "unavailable": "No hem pogut comprovar la teva base de membres. Pots desar igualment.",
       "valid": "Tots els membres poden iniciar sessió.",
-      "valid_count_one": "L'únic membre d'aquest grup pot iniciar sessió.",
+      "valid_count_one": "L'únic membre d'aquest cens pot entrar.",
       "valid_count_many": "Els {{count}} membres poden iniciar sessió.",
       "valid_count_other": "Els {{count}} membres poden iniciar sessió."
     },
