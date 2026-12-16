@@ -29,6 +29,7 @@ import {
   VoteWeight,
 } from './election'
 import { EmptyState } from './emptyState'
+import { FacetList } from './facetList'
 import { Field } from './field'
 import { Footnote } from './footnote'
 import { input, switchRecipe, textarea } from './form'
@@ -102,6 +103,7 @@ export const slotRecipes: Record<string, SlotRecipeDefinition> = {
   dialog: Dialog,
   drawer: Drawer,
   emptyState: EmptyState,
+  facetList: FacetList,
   field: Field,
   list: listSlotRecipe,
   menu: Menu,

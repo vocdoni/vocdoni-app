@@ -1,0 +1,113 @@
+import { Box, Card, Checkbox, chakra, IconButton, useSlotRecipe } from '@chakra-ui/react'
+import type { ElementType, ReactNode } from 'react'
+import { FacetList as facetListRecipe } from '~theme/recipes/facetList'
+import { quantity } from '~utils/numbers'
+import { Tooltip } from './Tooltip'
+
+export type FacetRailProps = { 'aria-label': string; children: ReactNode }
+
+/** The column beside a list that scopes or filters it: sections of rows on a ring, full width below `lg`. */
+export const FacetRail = ({ children, ...props }: FacetRailProps) => (
+  <Card.Root as='aside' variant='frame' w={{ base: 'full', lg: 'facets' }} flexShrink={0} p='1.5' gap='0.5' {...props}>
+    {children}
+  </Card.Root>
+)
+
+export type FacetSectionProps = { title?: string; action?: ReactNode; children?: ReactNode }
+
+/** Rows under an optional heading; the action (such as the edit toggle) sits beside the heading. */
+export const FacetSection = ({ title, action, children }: FacetSectionProps) => {
+  const styles = useSlotRecipe({ recipe: facetListRecipe })()
+  return (
+    <Box as='section' display='flex' flexDirection='column' gap='0.5'>
+      {(title || action) && (
+        <Box css={styles.header}>
+          {title && (
+            <Box as='h2' css={styles.heading}>
+              {title}
+            </Box>
+          )}
+          {action}
+        </Box>
+      )}
+      {children}
+    </Box>
+  )
+}
+
+export type FacetItemProps = {
+  label: string
+  count?: number
+  selected: boolean
+  onSelect: () => void
+  /** `single` marks the row as pressed; `multiple` makes it a checkbox with a mark. */
+  mode?: 'single' | 'multiple'
+}
+
+/** A row that scopes the list: its label, a count and whether it is the one (or one of the ones) chosen. */
+export const FacetItem = ({ label, count, selected, onSelect, mode = 'single' }: FacetItemProps) => {
+  const styles = useSlotRecipe({ recipe: facetListRecipe })()
+  const content = (
+    <>
+      {mode === 'multiple' && <Checkbox.Control />}
+      <Box as='span' css={styles.itemLabel}>
+        {label}
+      </Box>
+      {count !== undefined && (
+        <Box as='span' css={styles.itemCount}>
+          {quantity(count)}
+        </Box>
+      )}
+    </>
+  )
+
+  if (mode === 'multiple') {
+    // The Root gives the mark its state; the button stays the one focusable element.
+    return (
+      <Checkbox.Root asChild checked={selected}>
+        <chakra.button type='button' role='checkbox' aria-checked={selected} css={styles.item} onClick={onSelect}>
+          {content}
+        </chakra.button>
+      </Checkbox.Root>
+    )
+  }
+
+  return (
+    <chakra.button type='button' aria-pressed={selected} css={styles.item} onClick={onSelect}>
+      {content}
+    </chakra.button>
+  )
+}
+
+export type FacetEditAction = { label: string; icon: ElementType; onClick: () => void }
+
+/** A row in edit mode: its label and an icon button per action, each named and explained by a tooltip. */
+export const FacetEditRow = ({ label, actions }: { label: string; actions: FacetEditAction[] }) => {
+  const styles = useSlotRecipe({ recipe: facetListRecipe })()
+  return (
+    <Box css={styles.editRow}>
+      <Box as='span' css={styles.itemLabel}>
+        {label}
+      </Box>
+      {actions.map(({ label: actionLabel, icon: Icon, onClick }) => (
+        <Tooltip key={actionLabel} content={actionLabel} showArrow>
+          <IconButton variant='ghost' size='xs' aria-label={actionLabel} onClick={onClick}>
+            <Icon />
+          </IconButton>
+        </Tooltip>
+      ))}
+    </Box>
+  )
+}
+
+/** The boxed form that replaces a row in edit mode (a name field and its buttons). */
+export const FacetEditBox = ({ children }: { children: ReactNode }) => {
+  const styles = useSlotRecipe({ recipe: facetListRecipe })()
+  return <Box css={styles.editBox}>{children}</Box>
+}
+
+/** A quiet line under a section's rows: what the list shows, or what to do next. */
+export const FacetHint = ({ children }: { children: ReactNode }) => {
+  const styles = useSlotRecipe({ recipe: facetListRecipe })()
+  return <Box css={styles.hint}>{children}</Box>
+}
