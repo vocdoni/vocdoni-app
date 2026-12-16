@@ -1,3 +1,5 @@
+import { Button } from '@chakra-ui/react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { UsersIcon } from '~theme/icons'
 import { FacetHint, FacetItem, FacetRail, FacetSection } from '~components/ui/FacetList'
@@ -6,6 +8,7 @@ import { ListLoader } from '~components/ui/Loader'
 import { useAllGroups } from '~src/queries/groups'
 import { useMembersCount } from '~src/queries/members'
 import { useCensusParam } from '../Members/membersNavigation'
+import { CensusEditList } from './CensusEditList'
 
 // The censuses of the organization beside the members list: all members, or one census's members.
 export const MembersRail = () => {
@@ -16,6 +19,9 @@ export const MembersRail = () => {
   const { data, isLoading, error } = useAllGroups()
   const censuses = data?.censuses ?? []
   const hasError = !!error && !isLoading
+  const [editing, setEditing] = useState(false)
+  // Edit mode ends with the last census: there is nothing left to edit.
+  const editMode = editing && censuses.length > 0
 
   return (
     <FacetRail aria-label={t('members.rail.label', { defaultValue: 'Censuses and filters' })}>
@@ -28,7 +34,18 @@ export const MembersRail = () => {
           onSelect={() => setCensus(null)}
         />
       </FacetSection>
-      <FacetSection title={t('members.censuses.title', { defaultValue: 'Censuses' })}>
+      <FacetSection
+        title={t('members.censuses.title', { defaultValue: 'Censuses' })}
+        action={
+          censuses.length > 0 && (
+            <Button variant='link' size='xs' aria-pressed={editMode} onClick={() => setEditing(!editMode)}>
+              {editMode
+                ? t('members.censuses.edit_done', { defaultValue: 'Done, back to the list' })
+                : t('members.censuses.edit', { defaultValue: 'Edit censuses' })}
+            </Button>
+          )
+        }
+      >
         {isLoading && <ListLoader />}
         <ListStateAlert
           show={hasError}
@@ -40,15 +57,19 @@ export const MembersRail = () => {
             {t('members.censuses.empty', { defaultValue: 'You have no censuses yet. Select members to create one.' })}
           </FacetHint>
         )}
-        {censuses.map((census) => (
-          <FacetItem
-            key={census.id}
-            label={census.title}
-            count={census.membersCount}
-            selected={census.id === censusId}
-            onSelect={() => setCensus(census.id)}
-          />
-        ))}
+        {editMode ? (
+          <CensusEditList censuses={censuses} />
+        ) : (
+          censuses.map((census) => (
+            <FacetItem
+              key={census.id}
+              label={census.title}
+              count={census.membersCount}
+              selected={census.id === censusId}
+              onSelect={() => setCensus(census.id)}
+            />
+          ))
+        )}
       </FacetSection>
     </FacetRail>
   )
