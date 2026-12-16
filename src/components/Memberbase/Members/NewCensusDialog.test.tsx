@@ -75,6 +75,10 @@ const rowsSelection: BulkSelection = {
   complete: true,
   tooMany: false,
   canSelectAll: false,
+  resolving: false,
+  failed: false,
+  retry: () => undefined,
+  requestIds: () => undefined,
 }
 
 const renderDialog = (selection: BulkSelection = rowsSelection) => {

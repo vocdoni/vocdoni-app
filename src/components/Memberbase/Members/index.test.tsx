@@ -1259,3 +1259,23 @@ describe('MembersTable import job', () => {
     expect(importProgress).toHaveBeenLastCalledWith(expect.objectContaining({ jobId: 'job-b' }))
   })
 })
+
+describe('MembersTable selection resets', () => {
+  afterEach(() => {
+    outletContext.debouncedSearch = ''
+  })
+
+  it('clears the selection when the debounced search changes', async () => {
+    setDesktop(true)
+    const user = userEvent.setup()
+    const view = renderMembers()
+
+    await user.click(screen.getByRole('checkbox', { name: 'Select Ada Lovelace' }))
+    expect(screen.getByText('1 selected')).toBeInTheDocument()
+
+    outletContext.debouncedSearch = 'Ada'
+    act(() => view.setRows([...members]))
+
+    expect(screen.queryByText('1 selected')).not.toBeInTheDocument()
+  })
+})

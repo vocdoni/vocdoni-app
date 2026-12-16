@@ -1,5 +1,5 @@
 import { Button, Checkbox, Field, Flex, Input, Popover, Stack, Text } from '@chakra-ui/react'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useToast } from '~components/Toast'
 import {
@@ -26,6 +26,7 @@ type BulkLabelsContentProps = {
 const BulkLabelsContent = ({ selection, onDone }: BulkLabelsContentProps) => {
   const { t } = useTranslation()
   const toast = useToast()
+  const baseId = useId()
   const { selectedRows } = useTable()
   const { data } = useLabels()
   const { data: summary } = useMembersSummary(selection.filter)
@@ -37,31 +38,43 @@ const BulkLabelsContent = ({ selection, onDone }: BulkLabelsContentProps) => {
   const [nameError, setNameError] = useState<string>()
   const labels = data?.labels ?? []
   const atLimit = !!data && labels.length >= data.max
+  // In "all matching" mode the counts come from the server, so they are undefined until it has sent them
+  const total = selection.allMatching ? summary?.matching : selection.count
 
-  // Members of the selection that carry the label: counted from the rows, or from the server in "all matching" mode
-  const carriers = (labelId: string) =>
+  // The members of the selection that carry the label, or undefined while the server has not counted them
+  const carriers = (labelId: string): number | undefined =>
     selection.allMatching
-      ? (summary?.labels?.[labelId] ?? 0)
+      ? summary?.labels?.[labelId]
       : selectedRows.filter((row) => row.labels?.includes(labelId)).length
+
+  // Undefined until the state is known: nothing is shown and nothing can change
+  const stateOf = (labelId: string) => {
+    const have = carriers(labelId)
+    if (total === undefined || have === undefined) return undefined
+    return { have, all: total > 0 && have === total, some: have > 0 && have < total }
+  }
 
   // Adds the label to the selection, or removes it from the selection when every member has it
   const change = async (label: MemberLabel, adding: boolean) => {
     const targets = selection.allMatching ? { filter: selection.filter } : { memberIds: selection.ids }
-    // The members that will change, from the rows on screen. Its undo reverses exactly these.
-    const changedIds = selectedRows.filter((row) => !!row.labels?.includes(label.id) !== adding).map((row) => row.id)
     const request: AssignLabelsRequest = { ...(adding ? { add: [label.id] } : { remove: [label.id] }), ...targets }
+    // The members this change flips, from the selected rows' labels, which the table keeps current. Its undo reverses
+    // exactly these.
+    const flipped = selection.allMatching
+      ? undefined
+      : selectedRows.filter((row) => !!row.labels?.includes(label.id) !== adding).map((row) => row.id)
     try {
       const result = await assign.mutateAsync(request)
       const stat = result.labels.find((item) => item.id === label.id)
       const changed = (adding ? stat?.added : stat?.removed) ?? 0
       notifyChange({
         name: label.name,
+        labelId: label.id,
         adding,
         changed,
         unchanged: result.matched - changed,
-        undo: selection.allMatching
-          ? undefined
-          : { ...(adding ? { remove: [label.id] } : { add: [label.id] }), memberIds: changedIds },
+        memberIds: selection.allMatching ? undefined : selection.ids,
+        changedIds: flipped,
       })
     } catch (error) {
       toast({
@@ -75,8 +88,8 @@ const BulkLabelsContent = ({ selection, onDone }: BulkLabelsContentProps) => {
   }
 
   const toggle = (label: MemberLabel) => {
-    const have = carriers(label.id)
-    change(label, !(selection.count > 0 && have === selection.count))
+    const counted = stateOf(label.id)
+    if (counted) change(label, !counted.all)
   }
 
   const create = async (andAdd: boolean) => {
@@ -98,11 +111,13 @@ const BulkLabelsContent = ({ selection, onDone }: BulkLabelsContentProps) => {
   return (
     <>
       <Popover.Header>
-        {t('members.labels.bulk.title', {
-          defaultValue: 'Labels of the selected member',
-          defaultValue_other: 'Labels of the {{count}} selected members',
-          count: selection.count,
-        })}
+        {total === undefined
+          ? t('members.labels.bulk.title_plain', { defaultValue: 'Labels of the selected members' })
+          : t('members.labels.bulk.title', {
+              defaultValue: 'Labels of the selected member',
+              defaultValue_other: 'Labels of the {{count}} selected members',
+              count: total,
+            })}
       </Popover.Header>
       <Popover.Body>
         <Stack gap='3'>
@@ -117,31 +132,35 @@ const BulkLabelsContent = ({ selection, onDone }: BulkLabelsContentProps) => {
             </Text>
           )}
           {labels.map((label) => {
-            const have = carriers(label.id)
-            const all = selection.count > 0 && have === selection.count
-            const state = all
-              ? t('members.labels.bulk.state_all', { defaultValue: 'All have it' })
-              : have > 0
-                ? t('members.labels.bulk.state_some', {
-                    defaultValue: '{{have}} of {{count}} have it',
-                    have,
-                    count: selection.count,
-                  })
-                : t('members.labels.bulk.state_none', { defaultValue: 'None has it' })
+            const counted = stateOf(label.id)
+            const stateId = `${baseId}-${label.id}`
+            const state = !counted
+              ? undefined
+              : counted.all
+                ? t('members.labels.bulk.state_all', { defaultValue: 'All have it' })
+                : counted.some
+                  ? t('members.labels.bulk.state_some', {
+                      defaultValue: '{{have}} of {{count}} have it',
+                      have: counted.have,
+                      count: total,
+                    })
+                  : t('members.labels.bulk.state_none', { defaultValue: 'None has it' })
             return (
               <Flex key={label.id} align='center' justify='space-between' gap='3'>
                 <Checkbox.Root
-                  checked={all ? true : have > 0 ? 'indeterminate' : false}
-                  disabled={assign.isPending}
+                  checked={counted?.all ? true : counted?.some ? 'indeterminate' : false}
+                  disabled={assign.isPending || !counted}
                   onCheckedChange={() => toggle(label)}
                 >
-                  <Checkbox.HiddenInput />
+                  <Checkbox.HiddenInput aria-describedby={state ? stateId : undefined} />
                   <Checkbox.Control />
                   <Checkbox.Label>{label.name}</Checkbox.Label>
                 </Checkbox.Root>
-                <Text textStyle='body-sm' color='fg.subtle'>
-                  {state}
-                </Text>
+                {state && (
+                  <Text id={stateId} textStyle='body-sm' color='fg.subtle'>
+                    {state}
+                  </Text>
+                )}
               </Flex>
             )
           })}
@@ -198,13 +217,14 @@ type BulkLabelsPopoverProps = {
   selection: BulkSelection
 }
 
-// Adds and removes labels on the selected members. Offered on the whole members list only: a census has no labels.
+// Adds and removes labels on the selected members. Offered on the whole members list only.
 export const BulkLabelsPopover = ({ selection }: BulkLabelsPopoverProps) => {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
 
   return (
     <Popover.Root
+      variant='panel'
       open={open}
       onOpenChange={({ open }) => setOpen(open)}
       lazyMount
@@ -217,7 +237,8 @@ export const BulkLabelsPopover = ({ selection }: BulkLabelsPopoverProps) => {
         </Button>
       </Popover.Trigger>
       <Popover.Positioner>
-        <Popover.Content>
+        {/* The counts are member data, so session replays must not record them */}
+        <Popover.Content className='ph-no-capture'>
           <BulkLabelsContent selection={selection} onDone={() => setOpen(false)} />
         </Popover.Content>
       </Popover.Positioner>

@@ -267,7 +267,7 @@ export const useMembersSummary = (filter: MemberFilter = {}) => {
 }
 
 // A bulk action that takes ids reads the whole filter this many members at a time, up to the page cap.
-const RESOLVE_PAGE_SIZE = 100
+export const RESOLVE_PAGE_SIZE = 100
 export const RESOLVE_MAX_PAGES = 50
 
 export type ResolvedMemberIds = {

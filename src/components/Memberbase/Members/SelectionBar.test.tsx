@@ -76,6 +76,10 @@ const rowsSelection: BulkSelection = {
   complete: true,
   tooMany: false,
   canSelectAll: false,
+  resolving: false,
+  failed: false,
+  retry: () => undefined,
+  requestIds: () => undefined,
 }
 
 const renderBar = (selection: BulkSelection = rowsSelection) => {
@@ -287,9 +291,19 @@ describe('MemberBulkActions: every matching member', () => {
     expect(screen.queryByRole('button', { name: /Select all/ })).not.toBeInTheDocument()
   })
 
-  it('holds back adding to a census until every matching member is resolved', () => {
+  it('holds back the census choices until every matching member is resolved', async () => {
     renderBar({ ...rowsSelection, allMatching: true, complete: false, ids: [] })
+    await openMenu()
 
-    expect(screen.getByRole('button', { name: 'Add to a census' })).toBeDisabled()
+    expect(await screen.findByRole('menuitem', { name: 'Board · 3' })).toHaveAttribute('aria-disabled', 'true')
+    expect(screen.getByRole('menuitem', { name: 'New census…' })).toBeEnabled()
+  })
+
+  it('reads the ids of an unfiltered selection only when the census menu is opened', async () => {
+    const requestIds = vi.fn()
+    renderBar({ ...rowsSelection, allMatching: true, complete: false, requestIds })
+    await openMenu()
+
+    expect(requestIds).toHaveBeenCalledTimes(1)
   })
 })

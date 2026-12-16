@@ -1,5 +1,5 @@
 import { Box, Button, Flex, Icon, Text } from '@chakra-ui/react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ConfirmDialog } from '~components/ui/ConfirmDialog'
 import { ResponsiveMenu, type ResponsiveMenuItem } from '~components/ui/ResponsiveMenu'
@@ -7,6 +7,7 @@ import { type Group, useAllGroups } from '~src/queries/groups'
 import { AddToListIcon, DeleteIcon } from '~theme/icons'
 import { useTable } from '../TableProvider'
 import { BulkLabelsPopover } from './BulkLabelsPopover'
+import { BulkSelectionNotice } from './BulkSelectionNotice'
 import { useCensusParam, useGoToFirstPage } from './membersNavigation'
 import { type BulkSelection } from './useBulkSelection'
 import { useCensusMemberWrites } from './useCensusMemberWrites'
@@ -26,6 +27,38 @@ export const MemberBulkActions = ({ selection, onDelete, onNewCensus }: MemberBu
   const goToFirstPage = useGoToFirstPage()
   const [confirmingRemove, setConfirmingRemove] = useState(false)
   const census = data?.censuses.find((group) => group.id === censusId)
+  // Focus moves to the "All N are selected" line once the link that chose it is gone
+  const allSelectedRef = useRef<HTMLParagraphElement>(null)
+  const focusAllSelected = useRef(false)
+
+  useEffect(() => {
+    if (selection.allMatching && focusAllSelected.current) {
+      allSelectedRef.current?.focus()
+      focusAllSelected.current = false
+    }
+  }, [selection.allMatching])
+
+  const selectAll = () => {
+    focusAllSelected.current = true
+    selectAllMatching()
+  }
+
+  // Narrowed by a search, label or condition, so the count names the filter; a census is named as one
+  const narrowed = !!(selection.filter.search || selection.filter.labels?.length || selection.filter.conditions?.length)
+  const selectAllLabel = narrowed
+    ? t('members.table.select_all_matching', {
+        defaultValue: 'Select all {{count, number}} that match',
+        count: selection.matching,
+      })
+    : censusId
+      ? t('members.table.select_all_census', {
+          defaultValue: 'Select all {{count, number}} in this census',
+          count: selection.matching,
+        })
+      : t('members.table.select_all_members', {
+          defaultValue: 'Select all {{count, number}} members',
+          count: selection.matching,
+        })
 
   const addToCensus = (census: Group) => addMembers(census, selection.ids, resetSelectedRows)
   // Removal leaves the list on page 1, so the page is not left empty.
@@ -44,6 +77,7 @@ export const MemberBulkActions = ({ selection, onDelete, onNewCensus }: MemberBu
         name: census.title,
         count: census.membersCount,
       }),
+      disabled: !selection.complete,
       onSelect: () => addToCensus(census),
     })),
     {
@@ -65,20 +99,12 @@ export const MemberBulkActions = ({ selection, onDelete, onNewCensus }: MemberBu
         {t('members.table.clear_selection', { defaultValue: 'Clear selection' })}
       </Button>
       {selection.canSelectAll && (
-        <Button size='sm' variant='link' onClick={selectAllMatching}>
-          {selection.unfiltered
-            ? t('members.table.select_all_members', {
-                defaultValue: 'Select all {{count, number}} members',
-                count: selection.matching,
-              })
-            : t('members.table.select_all_matching', {
-                defaultValue: 'Select all {{count, number}} that match',
-                count: selection.matching,
-              })}
+        <Button size='sm' variant='link' onClick={selectAll}>
+          {selectAllLabel}
         </Button>
       )}
       {selection.allMatching && (
-        <Text textStyle='body-sm' color='fg.subtle'>
+        <Text ref={allSelectedRef} tabIndex={-1} textStyle='body-sm' color='fg.subtle'>
           {t('members.table.all_selected', {
             defaultValue: 'All {{count, number}} are selected.',
             count: selection.matching,
@@ -86,13 +112,7 @@ export const MemberBulkActions = ({ selection, onDelete, onNewCensus }: MemberBu
         </Text>
       )}
       <Box flex='1' />
-      {selection.tooMany && (
-        <Text textStyle='body-sm' color='fg.subtle'>
-          {t('members.table.too_many', {
-            defaultValue: 'Too many members to change at once. Narrow the list to fewer members.',
-          })}
-        </Text>
-      )}
+      <BulkSelectionNotice selection={selection} />
       {censusId ? (
         census && (
           <>
@@ -134,16 +154,19 @@ export const MemberBulkActions = ({ selection, onDelete, onNewCensus }: MemberBu
       ) : (
         <>
           <BulkLabelsPopover selection={selection} />
-          <ResponsiveMenu
-            label={t('members.censuses.add_to', { defaultValue: 'Add to a census' })}
-            trigger={
-              <Button size='sm' variant='outline' disabled={!selection.complete}>
-                <Icon as={AddToListIcon} />
-                {t('members.censuses.add_to', { defaultValue: 'Add to a census' })}
-              </Button>
-            }
-            items={menuItems}
-          />
+          {/* Capture, so the request reaches the menu's trigger whichever element the menu clones it onto */}
+          <Box display='contents' onClickCapture={selection.requestIds}>
+            <ResponsiveMenu
+              label={t('members.censuses.add_to', { defaultValue: 'Add to a census' })}
+              trigger={
+                <Button size='sm' variant='outline' disabled={selection.tooMany}>
+                  <Icon as={AddToListIcon} />
+                  {t('members.censuses.add_to', { defaultValue: 'Add to a census' })}
+                </Button>
+              }
+              items={menuItems}
+            />
+          </Box>
           <Button size='sm' variant='danger' onClick={() => onDelete()}>
             <Icon as={DeleteIcon} />
             {t('members.table.bulk_delete', { defaultValue: 'Delete' })}

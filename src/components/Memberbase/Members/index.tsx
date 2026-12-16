@@ -137,7 +137,10 @@ const MembersTable = () => {
   const clearSort = () => goToFirstPage((params) => writeMemberSort(params, null))
 
   // The selection belongs to the rows on screen: a census or filter change shows other rows.
-  useEffect(() => resetSelectedRows(), [censusId, labels.join(), conditions.join(), debouncedSearch])
+  useEffect(
+    () => resetSelectedRows(),
+    [censusId, labels.join(), conditions.join(), debouncedSearch, searchParams.get('limit')]
+  )
 
   const dismissImport = () => {
     setStoredImportJobId(null, accountId)

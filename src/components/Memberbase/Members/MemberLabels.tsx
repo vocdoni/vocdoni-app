@@ -30,10 +30,12 @@ export const MemberLabels = ({ member }: MemberLabelsProps) => {
       const changed = (adding ? stat?.added : stat?.removed) ?? 0
       notifyChange({
         name: label.name,
+        labelId: label.id,
         adding,
         changed,
         unchanged: result.matched - changed,
-        undo: { ...(adding ? { remove: [label.id] } : { add: [label.id] }), memberIds },
+        memberIds,
+        changedIds: memberIds,
       })
     } catch (error) {
       toast({

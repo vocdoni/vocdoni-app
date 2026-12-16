@@ -39,9 +39,24 @@ const useTableProvider = ({
   // Rows are on screen while a fetch replaces them (a refetch, or placeholder rows of a new page or sort).
   const isUpdatingRows = isFetching && data.length > 0
 
-  const isSelected = (id: string) => selectedRows.some((row) => row.id === id)
+  // The selected rows keep the labels they were picked with out of date, so they follow the list as it reloads.
+  useEffect(() => {
+    setSelectedRows((prev) => {
+      let changed = false
+      const next = prev.map((row) => {
+        const fresh = data.find((item) => item.id === row.id)
+        if (!fresh || (fresh.labels ?? []).join() === (row.labels ?? []).join()) return row
+        changed = true
+        return { ...row, labels: fresh.labels }
+      })
+      return changed ? next : prev
+    })
+  }, [data])
 
-  const allVisibleSelected = data.length && data.every((item) => isSelected(item.id))
+  // Every member the filter matches counts as selected, on any page.
+  const isSelected = (id: string) => allMatching || selectedRows.some((row) => row.id === id)
+
+  const allVisibleSelected = allMatching || (data.length && data.every((item) => isSelected(item.id)))
   const someSelected = selectedRows.length > 0 && !allVisibleSelected
 
   const toggleAll = (checked: boolean) => {
@@ -88,6 +103,18 @@ const useTableProvider = ({
 
   const selectAllMatching = () => setAllMatching(true)
 
+  // Brings the selected rows' labels in step with a change made from the table, on any page.
+  const applyLabelChange = (memberIds: string[], labelId: string, adding: boolean) => {
+    const ids = new Set(memberIds)
+    setSelectedRows((prev) =>
+      prev.map((row) => {
+        if (!ids.has(row.id)) return row
+        const others = (row.labels ?? []).filter((id) => id !== labelId)
+        return { ...row, labels: adding ? [...others, labelId] : others }
+      })
+    )
+  }
+
   const resetSelectedRows = () => {
     setSelectedRows([])
     setAllMatching(false)
@@ -105,6 +132,7 @@ const useTableProvider = ({
     allVisibleSelected,
     someSelected,
     selectAllMatching,
+    applyLabelChange,
     resetSelectedRows,
     isSelected,
     toggleAll,

@@ -1,16 +1,20 @@
 import { useTranslation } from 'react-i18next'
 import { useToast } from '~components/Toast'
-import { type AssignLabelsRequest, useAssignLabels } from '~src/queries/labels'
+import { useAssignLabels } from '~src/queries/labels'
+import { useTable } from '../TableProvider'
 
 export type LabelChange = {
   name: string
+  labelId: string
   // Added to the members, or removed from them
   adding: boolean
   // Members that changed, and members that were already in the state asked for
   changed: number
   unchanged: number
-  // Reverses the change for exactly the members that changed. Undefined where no undo is offered.
-  undo?: AssignLabelsRequest
+  // The members the change was asked for, when the list knows them: the selected rows follow them
+  memberIds?: string[]
+  // The members the change really changed. Its Undo reverses exactly these; absent where no undo is offered.
+  changedIds?: string[]
 }
 
 // The toast after a label is added to or removed from members. Its Undo sends the inverse change.
@@ -18,10 +22,12 @@ export const useLabelChangeToast = () => {
   const { t } = useTranslation()
   const toast = useToast()
   const assign = useAssignLabels()
+  const { applyLabelChange } = useTable()
 
-  const undoChange = async (undo: AssignLabelsRequest) => {
+  const undoChange = async (labelId: string, memberIds: string[], adding: boolean) => {
     try {
-      await assign.mutateAsync(undo)
+      await assign.mutateAsync({ ...(adding ? { add: [labelId] } : { remove: [labelId] }), memberIds })
+      applyLabelChange(memberIds, labelId, adding)
       toast({
         title: t('members.labels.bulk.undone', { defaultValue: 'Done. The labels are back as they were.' }),
         type: 'success',
@@ -77,8 +83,10 @@ export const useLabelChangeToast = () => {
   }
 
   return (change: LabelChange) => {
+    const { labelId, adding, memberIds, changedIds } = change
+    if (memberIds) applyLabelChange(memberIds, labelId, adding)
     // Nothing to undo when no member changed
-    const undo = change.changed > 0 ? change.undo : undefined
+    const undo = changedIds && change.changed > 0 ? changedIds : undefined
     toast({
       title: title(change),
       type: 'success',
@@ -87,7 +95,7 @@ export const useLabelChangeToast = () => {
       action: undo
         ? {
             label: t('members.labels.bulk.undo', { defaultValue: 'Undo' }),
-            onClick: () => undoChange(undo),
+            onClick: () => undoChange(labelId, undo, !adding),
           }
         : undefined,
     })
