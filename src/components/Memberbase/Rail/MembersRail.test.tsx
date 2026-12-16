@@ -118,7 +118,7 @@ describe('MembersRail edit mode', () => {
 
 describe('MembersRail census creation', () => {
   beforeEach(() => {
-    mocks.create.mockReset().mockResolvedValue('g-new')
+    mocks.create.mockReset().mockResolvedValue({ id: 'g-new', membersCount: 0 })
     mocks.toast.mockReset()
   })
 

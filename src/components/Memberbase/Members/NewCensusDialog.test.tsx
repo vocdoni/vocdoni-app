@@ -79,7 +79,7 @@ describe('NewCensusDialog', () => {
   beforeEach(() => {
     mocks.censuses = [census('c1', 'Board', 3)]
     mocks.labels = [label('l1', 'Volunteers', 4), label('l2', 'Empty', 0)]
-    mocks.create.mockReset().mockResolvedValue('g-new')
+    mocks.create.mockReset().mockResolvedValue({ id: 'g-new', membersCount: 2 })
     mocks.duplicate.mockReset().mockResolvedValue('g-new')
     mocks.resetSelectedRows.mockReset()
     mocks.toast.mockReset()
@@ -145,6 +145,21 @@ describe('NewCensusDialog', () => {
 
     await waitFor(() => expect(mocks.create).toHaveBeenCalledTimes(1))
     expect(mocks.create).toHaveBeenCalledWith({ title: 'Autumn', memberIDs: [] })
+  })
+
+  it('says a census with no members has none yet', async () => {
+    const user = userEvent.setup()
+    mocks.create.mockResolvedValue({ id: 'g-new', membersCount: 0 })
+    renderDialog()
+    await user.type(screen.getByRole('textbox', { name: 'Census name' }), 'Autumn')
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Start with' }), 'none')
+    await submit()
+
+    await waitFor(() =>
+      expect(mocks.toast).toHaveBeenCalledWith(
+        expect.objectContaining({ title: 'You created the census "Autumn". It has no members yet.', type: 'success' })
+      )
+    )
   })
 
   it('starts from the members of a label, sending the filter only', async () => {

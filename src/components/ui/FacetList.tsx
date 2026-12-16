@@ -1,5 +1,5 @@
 import { Box, Button, Card, chakra, Field, Flex, IconButton, Input, useSlotRecipe } from '@chakra-ui/react'
-import { type ElementType, type FormEvent, type ReactNode, type Ref, useState } from 'react'
+import { type ElementType, type FormEvent, type ReactNode, type Ref, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { CheckIcon } from '~theme/icons'
 import { FacetList as facetListRecipe } from '~theme/recipes/facetList'
@@ -171,6 +171,7 @@ export const FacetCreate = ({ label, placeholder, submitLabel, validate, onCreat
   const [name, setName] = useState('')
   const [message, setMessage] = useState<string>()
   const [pending, setPending] = useState(false)
+  const inputRef = useRef<HTMLInputElement>(null)
 
   const submit = async (event: FormEvent) => {
     event.preventDefault()
@@ -184,6 +185,8 @@ export const FacetCreate = ({ label, placeholder, submitLabel, validate, onCreat
     if (created) {
       setName('')
       setMessage(undefined)
+      // The button was disabled while pending, which dropped focus from it.
+      inputRef.current?.focus()
     }
   }
 
@@ -192,6 +195,7 @@ export const FacetCreate = ({ label, placeholder, submitLabel, validate, onCreat
       <Field.Root invalid={!!message}>
         <Flex gap='2'>
           <Input
+            ref={inputRef}
             size='sm'
             flex='1'
             minW='0'

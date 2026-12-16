@@ -116,7 +116,6 @@ export const LabelsSection = () => {
           size='xs'
           alignSelf='flex-start'
           ms='2'
-          aria-pressed={editMode}
           onClick={() => setEditing(!editMode)}
         >
           {editMode

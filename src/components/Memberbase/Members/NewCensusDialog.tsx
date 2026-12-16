@@ -6,7 +6,6 @@ import { ModalForm, useModalForm } from '~components/Form/ModalForm'
 import { useToast } from '~components/Toast'
 import { useAllGroups, useCreateGroup, useDuplicateGroup } from '~src/queries/groups'
 import { useLabels } from '~src/queries/labels'
-import { useMembersCount } from '~src/queries/members'
 import { useCensusParam } from './membersNavigation'
 import { useTable } from '../TableProvider'
 import { censusNameErrorMessage } from '../censusErrors'
@@ -28,12 +27,11 @@ const NewCensusForm = () => {
   const { formRef, setIsSubmitting, onClose } = useModalForm()
   const { selectedRows, resetSelectedRows } = useTable()
   const { setCensus } = useCensusParam()
-  const { total } = useMembersCount()
   const { data } = useAllGroups()
   const censuses = data?.censuses ?? []
   const { data: labelsData } = useLabels()
   const labels = labelsData?.labels ?? []
-  const createGroup = useCreateGroup(total)
+  const createGroup = useCreateGroup()
   const duplicateGroup = useDuplicateGroup()
   // A ref, not the mutation state: a second Enter can arrive before React re-renders.
   const submitting = useRef(false)
@@ -50,8 +48,8 @@ const NewCensusForm = () => {
   // Creates the census and says how many members it got, so the toast can state it.
   const create = async (title: string, source: string): Promise<{ id: string; count: number }> => {
     if (source === FROM_ALL_MEMBERS) {
-      const id = await createGroup.mutateAsync({ title, includeAllMembers: true })
-      return { id, count: total ?? 0 }
+      const group = await createGroup.mutateAsync({ title, includeAllMembers: true })
+      return { id: group.id, count: group.membersCount }
     }
     if (source.startsWith(FROM_CENSUS_PREFIX)) {
       const groupId = source.slice(FROM_CENSUS_PREFIX.length)
@@ -59,17 +57,16 @@ const NewCensusForm = () => {
       return { id, count: censuses.find((census) => census.id === groupId)?.membersCount ?? 0 }
     }
     if (source === FROM_NONE) {
-      const id = await createGroup.mutateAsync({ title, memberIDs: [] })
-      return { id, count: 0 }
+      const group = await createGroup.mutateAsync({ title, memberIDs: [] })
+      return { id: group.id, count: group.membersCount }
     }
     if (source.startsWith(FROM_LABEL_PREFIX)) {
       const labelId = source.slice(FROM_LABEL_PREFIX.length)
-      const id = await createGroup.mutateAsync({ title, filter: { labels: [labelId] } })
-      return { id, count: labels.find((label) => label.id === labelId)?.membersCount ?? 0 }
+      const group = await createGroup.mutateAsync({ title, filter: { labels: [labelId] } })
+      return { id: group.id, count: group.membersCount }
     }
-    const memberIDs = selectedRows.map((row) => row.id)
-    const id = await createGroup.mutateAsync({ title, memberIDs })
-    return { id, count: memberIDs.length }
+    const group = await createGroup.mutateAsync({ title, memberIDs: selectedRows.map((row) => row.id) })
+    return { id: group.id, count: group.membersCount }
   }
 
   const onSubmit = async ({ name, source }: NewCensusFormData) => {
@@ -79,12 +76,18 @@ const NewCensusForm = () => {
     try {
       const { id, count } = await create(title, source)
       toast({
-        title: t('members.censuses.created', {
-          defaultValue: 'You created the census "{{name}}". It has {{count}} member.',
-          defaultValue_other: 'You created the census "{{name}}". It has {{count}} members.',
-          name: title,
-          count,
-        }),
+        title:
+          count === 0
+            ? t('members.censuses.created_empty', {
+                defaultValue: 'You created the census "{{name}}". It has no members yet.',
+                name: title,
+              })
+            : t('members.censuses.created', {
+                defaultValue: 'You created the census "{{name}}". It has {{count}} member.',
+                defaultValue_other: 'You created the census "{{name}}". It has {{count}} members.',
+                name: title,
+                count,
+              }),
         type: 'success',
         duration: 3000,
         isClosable: true,
@@ -133,19 +136,19 @@ const NewCensusForm = () => {
               <option value={FROM_ALL_MEMBERS}>
                 {t('members.censuses.new.from_all', { defaultValue: 'All members' })}
               </option>
-              {censuses.map((census) => (
-                <option key={census.id} value={`${FROM_CENSUS_PREFIX}${census.id}`}>
-                  {t('members.censuses.new.from_census', {
-                    defaultValue: 'The members of "{{name}}"',
-                    name: census.title,
-                  })}
-                </option>
-              ))}
               {labels.map((label) => (
                 <option key={label.id} value={`${FROM_LABEL_PREFIX}${label.id}`} disabled={label.membersCount === 0}>
                   {t('members.censuses.new.from_label', {
                     defaultValue: 'Label "{{name}}"',
                     name: label.name,
+                  })}
+                </option>
+              ))}
+              {censuses.map((census) => (
+                <option key={census.id} value={`${FROM_CENSUS_PREFIX}${census.id}`}>
+                  {t('members.censuses.new.from_census', {
+                    defaultValue: 'The members of "{{name}}"',
+                    name: census.title,
                   })}
                 </option>
               ))}

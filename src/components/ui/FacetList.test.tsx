@@ -121,6 +121,19 @@ describe('FacetList', () => {
     expect(onCreate).not.toHaveBeenCalled()
   })
 
+  it('moves focus back to the name field once the item is created', async () => {
+    const user = userEvent.setup()
+    const onCreate = vi.fn().mockResolvedValue(true)
+    render(<FacetCreate label='New label name' placeholder='New label' submitLabel='Create' onCreate={onCreate} />)
+
+    const input = screen.getByRole('textbox', { name: 'New label name' })
+    await user.type(input, 'Urgent')
+    await user.click(screen.getByRole('button', { name: 'Create' }))
+
+    await waitFor(() => expect(input).toHaveValue(''))
+    expect(input).toHaveFocus()
+  })
+
   it('keeps the typed name when the create is refused', async () => {
     const onCreate = vi.fn().mockResolvedValue(false)
     render(<FacetCreate label='New label name' placeholder='New label' submitLabel='Create' onCreate={onCreate} />)
