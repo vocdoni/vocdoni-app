@@ -5,6 +5,7 @@ import { QuickListsSection } from './QuickListsSection'
 
 const data = vi.hoisted(() => ({
   summaryConditions: undefined as Record<string, number> | undefined,
+  censusConditions: undefined as Record<string, number> | undefined,
   summaryCalls: [] as unknown[],
 }))
 
@@ -17,9 +18,10 @@ vi.mock('~src/queries/members', async (importOriginal) => {
   const actual = await importOriginal<typeof import('~src/queries/members')>()
   return {
     ...actual,
-    useMembersSummary: (filter: unknown) => {
+    useMembersSummary: (filter: { groupId?: string }) => {
       data.summaryCalls.push(filter)
-      return { data: data.summaryConditions === undefined ? undefined : { conditions: data.summaryConditions } }
+      const conditions = filter.groupId ? data.censusConditions : data.summaryConditions
+      return { data: conditions === undefined ? undefined : { conditions } }
     },
   }
 })
@@ -45,6 +47,7 @@ const conditions = {
 describe('QuickListsSection', () => {
   beforeEach(() => {
     data.summaryConditions = conditions
+    data.censusConditions = { ...conditions, noEmail: 9 }
     data.summaryCalls = []
   })
 
@@ -64,11 +67,13 @@ describe('QuickListsSection', () => {
     renderSection('/admin/memberbase/members/1?census=c1')
 
     expect(data.summaryCalls).toContainEqual({ groupId: 'c1' })
-    expect(row('No email')).toHaveTextContent(quantity(4))
+    expect(row('No email')).toHaveTextContent(quantity(9))
+    expect(row('No email')).not.toHaveTextContent(quantity(4))
   })
 
   it('shows no count while the summary is missing', () => {
     data.summaryConditions = undefined
+    data.censusConditions = undefined
     renderSection('/admin/memberbase/members/1?census=c1')
 
     expect(row('No email')).toHaveTextContent(/^No email$/)

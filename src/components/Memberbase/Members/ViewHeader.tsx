@@ -16,7 +16,7 @@ type ViewHeaderProps = {
 
 // The title of the list on screen (the census, else all members) with its count and the vote it leads to.
 export const ViewHeader = ({ children }: ViewHeaderProps) => {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { censusId } = useCensusParam()
   const { data: groups } = useAllGroups()
   const { data: labelsData } = useLabels()
@@ -29,7 +29,9 @@ export const ViewHeader = ({ children }: ViewHeaderProps) => {
   const hideVote = isFiltered || !!debouncedSearch
   // All members filtered by labels or conditions is titled after them, so the title says which members are on screen.
   const filterNames = [
-    ...labels.map((id) => labelsData?.labels.find((label) => label.id === id)?.name).filter(Boolean),
+    ...labels
+      .map((id) => labelsData?.labels.find((label) => label.id === id)?.name)
+      .filter((name): name is string => !!name),
     ...conditions.map((condition) => conditionLabel(t, condition)),
   ]
   // A census with no members cannot be voted on yet: the button stays, disabled, with the reason beside it.
@@ -48,7 +50,7 @@ export const ViewHeader = ({ children }: ViewHeaderProps) => {
         <Heading as='h2' textStyle='view-title'>
           {census?.title ??
             (!censusId && filterNames.length
-              ? filterNames.join(', ')
+              ? new Intl.ListFormat(i18n.language, { type: 'conjunction' }).format(filterNames)
               : t('memberbase.members.title', { defaultValue: 'All members' }))}
         </Heading>
         {children}
