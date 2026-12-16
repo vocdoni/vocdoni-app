@@ -1,5 +1,5 @@
 import { Button, Checkbox, Dialog, Icon, Input, InputGroup, Stack, Table, Text } from '@chakra-ui/react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CloseButton } from '~components/ui/CloseButton'
 import { DialogHeader } from '~components/ui/DialogHeader'
@@ -30,6 +30,7 @@ export const AddMembersToCensusDialog = ({ onClose }: AddMembersToCensusDialogPr
   const [search, setSearch] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState('')
   const [picked, setPicked] = useState<string[]>([])
+  const searchRef = useRef<HTMLInputElement>(null)
   const { data, isLoading, error } = useMembersSearch(debouncedSearch, true)
   const members = data?.members ?? []
   const totalMatches = data?.pagination?.totalItems ?? 0
@@ -53,7 +54,7 @@ export const AddMembersToCensusDialog = ({ onClose }: AddMembersToCensusDialogPr
   }
 
   return (
-    <Dialog.Root open onOpenChange={({ open }) => !open && onClose()}>
+    <Dialog.Root open onOpenChange={({ open }) => !open && onClose()} initialFocusEl={() => searchRef.current}>
       <Dialog.Backdrop />
       <Dialog.Positioner>
         <Dialog.Content>
@@ -61,10 +62,14 @@ export const AddMembersToCensusDialog = ({ onClose }: AddMembersToCensusDialogPr
             <CloseButton />
           </Dialog.CloseTrigger>
           <DialogHeader
-            title={t('members.censuses.add_dialog.title', {
-              defaultValue: 'Add members to "{{name}}"',
-              name: census?.title ?? '',
-            })}
+            title={
+              census
+                ? t('members.censuses.add_dialog.title', {
+                    defaultValue: 'Add members to "{{name}}"',
+                    name: census.title,
+                  })
+                : t('members.censuses.add_members', { defaultValue: 'Add members' })
+            }
           />
           <Dialog.Body>
             <Stack gap='4'>
@@ -81,6 +86,7 @@ export const AddMembersToCensusDialog = ({ onClose }: AddMembersToCensusDialogPr
                 }
               >
                 <Input
+                  ref={searchRef}
                   aria-label={t('members.table.search_label', { defaultValue: 'Search members' })}
                   placeholder={t('members.table.search', { defaultValue: 'Name, surname, email or number' })}
                   value={search}
@@ -172,7 +178,7 @@ export const AddMembersToCensusDialog = ({ onClose }: AddMembersToCensusDialogPr
             <Button variant='outline' onClick={onClose}>
               {t('actions.cancel', { defaultValue: 'Cancel' })}
             </Button>
-            <Button disabled={picked.length === 0} loading={isPending} onClick={submit}>
+            <Button disabled={!census || picked.length === 0} loading={isPending} onClick={submit}>
               {t('members.censuses.add_dialog.submit', {
                 defaultValue: 'Add {{count}} member',
                 defaultValue_other: 'Add {{count}} members',

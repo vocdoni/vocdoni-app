@@ -683,6 +683,7 @@
       "added": "The selected members are now in \"{{name}}\".",
       "create_error": "Could not create the census",
       "create_vote": "Create a vote with this census",
+      "create_vote_all": "Create a vote with all members",
       "create_vote_empty": "Add members to the census to create a vote.",
       "created_one": "You created the census \"{{name}}\". It has {{count}} member.",
       "created_other": "You created the census \"{{name}}\". It has {{count}} members.",

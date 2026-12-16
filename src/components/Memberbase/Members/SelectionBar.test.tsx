@@ -159,6 +159,16 @@ describe('MemberBulkActions: remove from a census', () => {
     )
   })
 
+  it('sends one removal when the button is clicked twice before it settles', async () => {
+    mocks.update.mockImplementation(() => undefined)
+    renderBar()
+    const remove = screen.getByRole('button', { name: 'Remove from census' })
+    await userEvent.click(remove)
+    await userEvent.click(remove)
+
+    expect(mocks.update).toHaveBeenCalledTimes(1)
+  })
+
   it('says a member with a ballot in a vote in progress cannot leave, and keeps the selection', async () => {
     mocks.update.mockImplementation((_variables, options) =>
       options.onError(

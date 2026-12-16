@@ -683,6 +683,7 @@
       "added": "Die ausgewählten Mitglieder sind jetzt in „{{name}}“.",
       "create_error": "Die Teilnehmerliste konnte nicht erstellt werden",
       "create_vote": "Abstimmung mit dieser Teilnehmerliste erstellen",
+      "create_vote_all": "Abstimmung mit allen Mitgliedern erstellen",
       "create_vote_empty": "Füge der Teilnehmerliste Mitglieder hinzu, um eine Abstimmung zu erstellen.",
       "created_one": "Du hast die Teilnehmerliste „{{name}}“ erstellt. Sie hat {{count}} Mitglied.",
       "created_other": "Du hast die Teilnehmerliste „{{name}}“ erstellt. Sie hat {{count}} Mitglieder.",

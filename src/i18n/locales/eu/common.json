@@ -683,6 +683,7 @@
       "added": "Hautatutako kideak orain «{{name}}» erroldan daude.",
       "create_error": "Ezin izan da errolda sortu",
       "create_vote": "Sortu botazioa errolda honekin",
+      "create_vote_all": "Sortu botazioa kide guztiekin",
       "create_vote_empty": "Gehitu kideak erroldari botazio bat sortzeko.",
       "created_one": "Errolda «{{name}}» sortu duzu. Kide {{count}} du.",
       "created_other": "Errolda «{{name}}» sortu duzu. {{count}} kide ditu.",

@@ -159,6 +159,27 @@ describe('AddMembersToCensusDialog', () => {
     expect(screen.getByRole('button', { name: 'Add 1 member' })).toBeEnabled()
   })
 
+  it('titles the dialog generically and keeps submit off until the census has loaded', () => {
+    mocks.census = undefined
+    renderDialog()
+
+    expect(screen.getByRole('heading', { name: 'Add members' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Add 0 members' })).toBeDisabled()
+  })
+
+  it('sends one write when submit is clicked twice before the write settles', async () => {
+    const user = userEvent.setup()
+    mocks.update.mockImplementation(() => undefined)
+    renderDialog()
+
+    await user.click(screen.getByRole('checkbox', { name: 'Alan Turing' }))
+    const submit = screen.getByRole('button', { name: 'Add 1 member' })
+    await user.click(submit)
+    await user.click(submit)
+
+    expect(mocks.update).toHaveBeenCalledTimes(1)
+  })
+
   it('explains a refused growth payment, and keeps the dialog open', async () => {
     const user = userEvent.setup()
     mocks.update.mockImplementation((_variables, options) =>

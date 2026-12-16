@@ -692,6 +692,7 @@
       "added": "Os membros selecionados agora estão em “{{name}}”.",
       "create_error": "Não foi possível criar a lista de participantes",
       "create_vote": "Criar uma votação com esta lista de participantes",
+      "create_vote_all": "Criar uma votação com todos os membros",
       "create_vote_empty": "Adicione membros à lista de participantes para criar uma votação.",
       "created_one": "Você criou a lista de participantes “{{name}}”. Ela tem {{count}} membro.",
       "created_many": "Você criou a lista de participantes “{{name}}”. Ela tem {{count}} membros.",

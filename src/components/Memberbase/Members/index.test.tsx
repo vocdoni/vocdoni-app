@@ -105,6 +105,7 @@ afterEach(() => {
   Object.defineProperty(window, 'matchMedia', { writable: true, value: originalMatchMedia })
   groupsState.censuses = []
   groupsState.autoGroup = undefined
+  groupsState.detail = undefined
   groupUpdate.mutate.mockReset()
 })
 
@@ -604,6 +605,7 @@ describe('MembersTable toolbar and rows', () => {
     beforeEach(() => {
       groupsState.censuses = []
       groupsState.autoGroup = undefined
+      groupsState.detail = undefined
       navigateMock.mockReset()
     })
 
@@ -613,7 +615,7 @@ describe('MembersTable toolbar and rows', () => {
       renderMembers()
 
       expect(screen.getByRole('heading', { level: 2, name: 'Members' })).toBeInTheDocument()
-      await user.click(screen.getByRole('button', { name: 'Create a vote with this census' }))
+      await user.click(screen.getByRole('button', { name: 'Create a vote with all members' }))
 
       expect(navigateMock).toHaveBeenCalledWith(generatePath(Routes.processes.create, { groupId: 'auto' }))
     })
@@ -639,10 +641,24 @@ describe('MembersTable toolbar and rows', () => {
 
       const vote = screen.getByRole('button', { name: 'Create a vote with this census' })
       expect(vote).toHaveAttribute('aria-disabled', 'true')
-      expect(screen.getByText('Add members to the census to create a vote.')).toBeInTheDocument()
+      expect(vote).toHaveAccessibleDescription('Add members to the census to create a vote.')
       await user.click(vote)
 
       expect(navigateMock).not.toHaveBeenCalled()
+    })
+
+    it('shows the empty census with an add button that opens the add dialog', async () => {
+      const user = userEvent.setup()
+      setReactProvidersMock({ useRoutedPagination: () => ({ page: 1, pagination: { totalItems: 0 } }) })
+      groupsState.censuses = [census('c1', 'Board', 0)]
+      groupsState.detail = { ...census('c1', 'Board', 0), memberIds: [] }
+      renderMembers('/admin/memberbase/members/1?census=c1', {}, [])
+
+      const emptyState = screen.getByText('This census has no members yet.').parentElement as HTMLElement
+      await user.click(within(emptyState).getByRole('button', { name: 'Add members' }))
+
+      const dialog = await screen.findByRole('dialog')
+      expect(within(dialog).getByText('Add members to "Board"')).toBeInTheDocument()
     })
 
     it('hides the vote when there is no auto group to vote with', () => {

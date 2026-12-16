@@ -692,6 +692,7 @@
       "added": "Los miembros seleccionados ya están en «{{name}}».",
       "create_error": "No se pudo crear el censo",
       "create_vote": "Crear una votación con este censo",
+      "create_vote_all": "Crear una votación con todos los miembros",
       "create_vote_empty": "Añade miembros al censo para poder crear una votación.",
       "created_one": "Has creado el censo «{{name}}». Tiene {{count}} miembro.",
       "created_many": "Has creado el censo «{{name}}». Tiene {{count}} miembros.",

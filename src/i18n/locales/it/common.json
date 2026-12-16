@@ -692,6 +692,7 @@
       "added": "I membri selezionati ora sono in «{{name}}».",
       "create_error": "Impossibile creare il censimento",
       "create_vote": "Crea una votazione con questo censimento",
+      "create_vote_all": "Crea una votazione con tutti i membri",
       "create_vote_empty": "Aggiungi membri al censimento per creare una votazione.",
       "created_one": "Hai creato il censimento «{{name}}». Ha {{count}} membro.",
       "created_many": "Hai creato il censimento «{{name}}». Ha {{count}} membri.",

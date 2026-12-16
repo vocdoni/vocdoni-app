@@ -692,6 +692,7 @@
       "added": "Els membres seleccionats ja són a «{{name}}».",
       "create_error": "No s'ha pogut crear el cens",
       "create_vote": "Fes una votació amb aquest cens",
+      "create_vote_all": "Fes una votació amb tots els membres",
       "create_vote_empty": "Afegeix membres al cens per poder fer una votació.",
       "created_one": "Has creat el cens «{{name}}». Té {{count}} membre.",
       "created_many": "Has creat el cens «{{name}}». Té {{count}} membres.",
