@@ -349,6 +349,43 @@ describe('MemberBulkActions: every matching member', () => {
     expect(requestIds).toHaveBeenCalledTimes(1)
   })
 
+  it('keeps delete open over the cap without a filter, and names only the census in the notice', () => {
+    renderBar({ ...rowsSelection, allMatching: true, complete: false, ids: [], matching: 5000, tooMany: true })
+
+    expect(
+      screen.getByText('Too many members to add to a census. Narrow the list to fewer members.')
+    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Add to a census' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Delete' })).toBeEnabled()
+  })
+
+  it('names the census and delete in the notice when the filter is over the cap', () => {
+    renderBar({
+      ...rowsSelection,
+      allMatching: true,
+      complete: false,
+      ids: [],
+      matching: 5000,
+      tooMany: true,
+      unfiltered: false,
+      filter: { search: 'a' },
+    })
+
+    expect(
+      screen.getByText('Too many members to add to a census or delete at once. Narrow the list to fewer members.')
+    ).toBeInTheDocument()
+  })
+
+  it('lists the census menu, then labels, then delete', () => {
+    renderBar()
+
+    const census = screen.getByRole('button', { name: 'Add to a census' })
+    const labels = screen.getByRole('button', { name: 'Labels' })
+    const remove = screen.getByRole('button', { name: 'Delete' })
+    expect(census.compareDocumentPosition(labels) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(labels.compareDocumentPosition(remove) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
   it.each(['{Enter}', ' ', '{ArrowDown}'])(
     'reads the ids when the census menu is opened with the key %j',
     async (key) => {

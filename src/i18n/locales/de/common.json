@@ -955,6 +955,8 @@
         "assign_error": "Die Labels der Mitglieder konnten nicht geändert werden",
         "create": "Label erstellen",
         "create_and_add": "Erstellen und hinzufügen",
+        "create_hint_one": "Es wird erstellt und dem ausgewählten Mitglied hinzugefügt.",
+        "create_hint_other": "Es wird erstellt und den {{count}} ausgewählten Mitgliedern hinzugefügt.",
         "done": "Fertig",
         "empty": "Du hast noch keine Labels. Erstelle unten eins.",
         "hint": "Hake ein Label an, um es jedem ausgewählten Mitglied hinzuzufügen. Entferne den Haken, um es von allen zu entfernen.",
@@ -1083,7 +1085,8 @@
       "sorted_by_asc": "Sortiert nach {{column}}, aufsteigend",
       "sorted_by_desc": "Sortiert nach {{column}}, absteigend",
       "this_member": "dieses Mitglied",
-      "too_many": "Zu viele Mitglieder, um sie gleichzeitig einer Teilnehmerliste hinzuzufügen oder zu löschen. Verkleinere die Liste auf weniger Mitglieder."
+      "too_many": "Zu viele Mitglieder, um sie gleichzeitig einer Teilnehmerliste hinzuzufügen oder zu löschen. Verkleinere die Liste auf weniger Mitglieder.",
+      "too_many_census": "Zu viele Mitglieder, um sie einer Teilnehmerliste hinzuzufügen. Verkleinere die Liste auf weniger Mitglieder."
     }
   },
   "membership_size": {

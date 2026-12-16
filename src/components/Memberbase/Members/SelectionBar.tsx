@@ -1,11 +1,13 @@
-import { Box, Button, Flex, Icon, Text } from '@chakra-ui/react'
+import { Box, Button, Flex, Icon, Link, Text } from '@chakra-ui/react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { CloseButton } from '~components/ui/CloseButton'
 import { ConfirmDialog } from '~components/ui/ConfirmDialog'
 import { ResponsiveMenu, type ResponsiveMenuItem } from '~components/ui/ResponsiveMenu'
+import { Tooltip } from '~components/ui/Tooltip'
 import { type Group, useAllGroups } from '~src/queries/groups'
 import { useCensusVotes, useVoteTitle } from '~src/queries/votes'
-import { AddToListIcon, DeleteIcon } from '~theme/icons'
+import { AddToListIcon, ChevronDownIcon, DeleteIcon } from '~theme/icons'
 import { inProgressVotes } from '../censusVotes'
 import { useTable } from '../TableProvider'
 import { BulkLabelsPopover } from './BulkLabelsPopover'
@@ -115,6 +117,7 @@ export const MemberBulkActions = ({ selection, onDelete, onNewCensus }: MemberBu
           count: selection.matching,
         })
 
+  const clearLabel = t('members.table.clear_selection', { defaultValue: 'Clear selection' })
   const addToCensus = (census: Group) => addMembers(census, selection.ids, resetSelectedRows)
   // Removal leaves the list on page 1, so the page is not left empty.
   const removeFromCensus = (census: Group) =>
@@ -143,20 +146,22 @@ export const MemberBulkActions = ({ selection, onDelete, onNewCensus }: MemberBu
   ]
 
   return (
-    <Flex gap='2' align='center' flexWrap='wrap'>
+    <Flex gap='2' align='center' flexWrap='wrap' minH={{ lg: 'control.md' }}>
       <Text textStyle='body-strong'>
         {t('members.table.selected_short', {
           defaultValue: '{{count}} selected',
           count: selection.count,
         })}
       </Text>
-      <Button size='sm' variant='link' onClick={resetSelectedRows}>
-        {t('members.table.clear_selection', { defaultValue: 'Clear selection' })}
-      </Button>
+      <Tooltip content={clearLabel}>
+        <CloseButton size='xs' aria-label={clearLabel} onClick={resetSelectedRows} />
+      </Tooltip>
       {selection.canSelectAll && (
-        <Button size='sm' variant='link' onClick={selectAll}>
-          {selectAllLabel}
-        </Button>
+        <Link asChild variant='row-action'>
+          <button type='button' onClick={selectAll}>
+            {selectAllLabel}
+          </button>
+        </Link>
       )}
       {selection.allMatching && (
         <Text ref={allSelectedRef} tabIndex={-1} textStyle='body-sm' color='fg.subtle'>
@@ -198,20 +203,19 @@ export const MemberBulkActions = ({ selection, onDelete, onNewCensus }: MemberBu
         )
       ) : (
         <>
-          <BulkLabelsPopover selection={selection} />
           <ResponsiveMenu
             label={t('members.censuses.add_to', { defaultValue: 'Add to a census' })}
             trigger={
               <Button size='sm' variant='outline' disabled={selection.tooMany}>
-                <Icon as={AddToListIcon} />
                 {t('members.censuses.add_to', { defaultValue: 'Add to a census' })}
+                <Icon as={ChevronDownIcon} />
               </Button>
             }
             items={menuItems}
             onOpen={selection.requestIds}
           />
+          <BulkLabelsPopover selection={selection} />
           <Button size='sm' variant='danger' onClick={() => onDelete()}>
-            <Icon as={DeleteIcon} />
             {t('members.table.bulk_delete', { defaultValue: 'Delete' })}
           </Button>
         </>

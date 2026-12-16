@@ -992,6 +992,9 @@
         "assign_error": "Impossibile modificare le etichette dei membri",
         "create": "Crea un'etichetta",
         "create_and_add": "Crea e aggiungi",
+        "create_hint_one": "Viene creata e aggiunta al membro selezionato.",
+        "create_hint_many": "Viene creata e aggiunta ai {{count}} membri selezionati.",
+        "create_hint_other": "Viene creata e aggiunta ai {{count}} membri selezionati.",
         "done": "Fatto",
         "empty": "Non hai ancora nessuna etichetta. Creane una qui sotto.",
         "hint": "Spunta un'etichetta per aggiungerla a tutti i membri selezionati. Togli lo spunto per rimuoverla da tutti.",
@@ -1000,11 +1003,11 @@
         "removed_many": "Hai rimosso «{{name}}» da {{count}} membri.",
         "removed_other": "Hai rimosso «{{name}}» da {{count}} membri.",
         "removed_none": "Nessuno dei membri selezionati aveva «{{name}}».",
-        "state_all": "Tutti ce l'hanno",
+        "state_all": "Ce l'hanno tutti",
         "state_none": "Nessuno ce l'ha",
-        "state_some_one": "{{have}} su {{count}} ce l'hanno",
+        "state_some_one": "Ce l'hanno {{have}} su {{count}}",
         "state_some_many": "{{have}} su {{count}} ce l'hanno",
-        "state_some_other": "{{have}} su {{count}} ce l'hanno",
+        "state_some_other": "Ce l'hanno {{have}} su {{count}}",
         "title_one": "Etichette del membro selezionato",
         "title_many": "Etichette dei {{count}} membri selezionati",
         "title_other": "Etichette dei {{count}} membri selezionati",
@@ -1136,7 +1139,8 @@
       "sorted_by_asc": "Ordinato per {{column}}, crescente",
       "sorted_by_desc": "Ordinato per {{column}}, decrescente",
       "this_member": "questo membro",
-      "too_many": "Troppi membri per aggiungerli a un censimento o eliminarli in una volta. Restringi l'elenco a meno membri."
+      "too_many": "Troppi membri per aggiungerli a un censimento o eliminarli in una volta. Restringi l'elenco a meno membri.",
+      "too_many_census": "Troppi membri per aggiungerli a un censimento. Restringi l'elenco a meno membri."
     }
   },
   "membership_size": {

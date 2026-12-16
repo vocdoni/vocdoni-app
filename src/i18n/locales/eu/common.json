@@ -955,6 +955,8 @@
         "assign_error": "Ezin izan dira kideen etiketak aldatu",
         "create": "Sortu etiketa",
         "create_and_add": "Sortu eta gehitu",
+        "create_hint_one": "Sortu eta hautatutako kideari gehitzen zaio.",
+        "create_hint_other": "Sortu eta hautatutako {{count}} kideei gehitzen zaie.",
         "done": "Eginda",
         "empty": "Oraindik ez duzu etiketarik. Sortu bat behean.",
         "hint": "Markatu etiketa bat hautatutako kide guztiei gehitzeko. Desmarkatu hura guztietatik kentzeko.",
@@ -1083,7 +1085,8 @@
       "sorted_by_asc": "Honen arabera ordenatuta: {{column}}, gorantz",
       "sorted_by_desc": "Honen arabera ordenatuta: {{column}}, beherantz",
       "this_member": "kide hau",
-      "too_many": "Kide asko daude aldi berean errolda batera gehitzeko edo ezabatzeko. Murriztu zerrenda kide gutxiagora."
+      "too_many": "Kide asko daude aldi berean errolda batera gehitzeko edo ezabatzeko. Murriztu zerrenda kide gutxiagora.",
+      "too_many_census": "Kide asko daude errolda batera gehitzeko. Murriztu zerrenda kide gutxiagora."
     }
   },
   "membership_size": {

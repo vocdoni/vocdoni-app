@@ -992,6 +992,9 @@
         "assign_error": "Não foi possível alterar as etiquetas dos membros",
         "create": "Criar uma etiqueta",
         "create_and_add": "Criar e adicionar",
+        "create_hint_one": "Ela é criada e adicionada ao membro selecionado.",
+        "create_hint_many": "Ela é criada e adicionada aos {{count}} membros selecionados.",
+        "create_hint_other": "Ela é criada e adicionada aos {{count}} membros selecionados.",
         "done": "Concluído",
         "empty": "Você ainda não tem nenhuma etiqueta. Crie uma abaixo.",
         "hint": "Marque uma etiqueta para adicioná-la a todos os membros selecionados. Desmarque-a para removê-la de todos.",
@@ -1136,7 +1139,8 @@
       "sorted_by_asc": "Ordenado por {{column}}, crescente",
       "sorted_by_desc": "Ordenado por {{column}}, decrescente",
       "this_member": "este membro",
-      "too_many": "Há membros demais para adicioná-los a uma lista de participantes ou excluí-los de uma só vez. Reduza a lista para menos membros."
+      "too_many": "Há membros demais para adicioná-los a uma lista de participantes ou excluí-los de uma só vez. Reduza a lista para menos membros.",
+      "too_many_census": "Há membros demais para adicioná-los a uma lista de participantes. Reduza a lista para menos membros."
     }
   },
   "membership_size": {

@@ -992,6 +992,9 @@
         "assign_error": "No se pudieron cambiar las etiquetas de los miembros",
         "create": "Crear una etiqueta",
         "create_and_add": "Crear y añadir",
+        "create_hint_one": "Se crea y se añade al miembro seleccionado.",
+        "create_hint_many": "Se crea y se añade a los {{count}} miembros seleccionados.",
+        "create_hint_other": "Se crea y se añade a los {{count}} miembros seleccionados.",
         "done": "Listo",
         "empty": "Todavía no tienes etiquetas. Crea una abajo.",
         "hint": "Marca una etiqueta para añadirla a todos los miembros seleccionados. Desmárcala para quitarla de todos.",
@@ -1000,11 +1003,11 @@
         "removed_many": "Has quitado «{{name}}» de {{count}} miembros.",
         "removed_other": "Has quitado «{{name}}» de {{count}} miembros.",
         "removed_none": "Ninguno de los miembros seleccionados tenía «{{name}}».",
-        "state_all": "Todos la tienen",
-        "state_none": "Nadie la tiene",
-        "state_some_one": "{{have}} de {{count}} la tienen",
+        "state_all": "La tienen todos",
+        "state_none": "No la tiene nadie",
+        "state_some_one": "La tienen {{have}} de {{count}}",
         "state_some_many": "{{have}} de {{count}} la tienen",
-        "state_some_other": "{{have}} de {{count}} la tienen",
+        "state_some_other": "La tienen {{have}} de {{count}}",
         "title_one": "Etiquetas del miembro seleccionado",
         "title_many": "Etiquetas de los {{count}} miembros seleccionados",
         "title_other": "Etiquetas de los {{count}} miembros seleccionados",
@@ -1136,7 +1139,8 @@
       "sorted_by_asc": "Ordenado por {{column}}, ascendente",
       "sorted_by_desc": "Ordenado por {{column}}, descendente",
       "this_member": "este miembro",
-      "too_many": "Hay demasiados miembros para añadirlos a un censo o eliminarlos a la vez. Reduce la lista a menos miembros."
+      "too_many": "Hay demasiados miembros para añadirlos a un censo o eliminarlos a la vez. Reduce la lista a menos miembros.",
+      "too_many_census": "Hay demasiados miembros para añadirlos a un censo. Reduce la lista a menos miembros."
     }
   },
   "membership_size": {

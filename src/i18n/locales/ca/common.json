@@ -991,7 +991,10 @@
         "added_some_other": "Has afegit «{{name}}» a {{count}} membres. Els altres {{others}} ja la tenien.",
         "assign_error": "No s'han pogut canviar les etiquetes dels membres",
         "create": "Crea una etiqueta",
-        "create_and_add": "Crea-la i afegeix-la",
+        "create_and_add": "Crea i afegeix",
+        "create_hint_one": "Es crea i s'afegeix al membre seleccionat.",
+        "create_hint_many": "Es crea i s'afegeix als {{count}} membres seleccionats.",
+        "create_hint_other": "Es crea i s'afegeix als {{count}} membres seleccionats.",
         "done": "Fet",
         "empty": "Encara no tens cap etiqueta. Crea'n una a sota.",
         "hint": "Marca una etiqueta per afegir-la a tots els membres seleccionats. Desmarca-la per treure-la de tots.",
@@ -1000,11 +1003,11 @@
         "removed_many": "Has tret «{{name}}» de {{count}} membres.",
         "removed_other": "Has tret «{{name}}» de {{count}} membres.",
         "removed_none": "Cap dels membres seleccionats tenia «{{name}}».",
-        "state_all": "Tots la tenen",
-        "state_none": "Ningú la té",
-        "state_some_one": "{{have}} de {{count}} la tenen",
+        "state_all": "La tenen tots",
+        "state_none": "No la té cap",
+        "state_some_one": "La tenen {{have}} de {{count}}",
         "state_some_many": "{{have}} de {{count}} la tenen",
-        "state_some_other": "{{have}} de {{count}} la tenen",
+        "state_some_other": "La tenen {{have}} de {{count}}",
         "title_one": "Etiquetes del membre seleccionat",
         "title_many": "Etiquetes dels {{count}} membres seleccionats",
         "title_other": "Etiquetes dels {{count}} membres seleccionats",
@@ -1136,7 +1139,8 @@
       "sorted_by_asc": "Ordenat per {{column}}, ascendent",
       "sorted_by_desc": "Ordenat per {{column}}, descendent",
       "this_member": "aquest membre",
-      "too_many": "Hi ha massa membres per afegir-los a un cens o eliminar-los de cop. Redueix la llista a menys membres."
+      "too_many": "Hi ha massa membres per afegir-los a un cens o eliminar-los de cop. Redueix la llista a menys membres.",
+      "too_many_census": "Hi ha massa membres per afegir-los a un cens. Redueix la llista a menys membres."
     }
   },
   "membership_size": {

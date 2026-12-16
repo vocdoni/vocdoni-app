@@ -992,6 +992,9 @@
         "assign_error": "Impossible de modifier les étiquettes des membres",
         "create": "Créer une étiquette",
         "create_and_add": "Créer et ajouter",
+        "create_hint_one": "Elle est créée et ajoutée au membre sélectionné.",
+        "create_hint_many": "Elle est créée et ajoutée aux {{count}} membres sélectionnés.",
+        "create_hint_other": "Elle est créée et ajoutée aux {{count}} membres sélectionnés.",
         "done": "Terminé",
         "empty": "Vous n'avez pas encore d'étiquette. Créez-en une ci-dessous.",
         "hint": "Cochez une étiquette pour l'ajouter à tous les membres sélectionnés. Décochez-la pour la retirer de tous.",
@@ -1000,11 +1003,11 @@
         "removed_many": "Vous avez retiré « {{name}} » de {{count}} membres.",
         "removed_other": "Vous avez retiré « {{name}} » de {{count}} membres.",
         "removed_none": "Aucun des membres sélectionnés n'avait « {{name}} ».",
-        "state_all": "Tous l'ont",
+        "state_all": "Ils l'ont tous",
         "state_none": "Personne ne l'a",
-        "state_some_one": "{{have}} sur {{count}} l'ont",
+        "state_some_one": "Ils l'ont {{have}} sur {{count}}",
         "state_some_many": "{{have}} sur {{count}} l'ont",
-        "state_some_other": "{{have}} sur {{count}} l'ont",
+        "state_some_other": "Ils l'ont {{have}} sur {{count}}",
         "title_one": "Étiquettes du membre sélectionné",
         "title_many": "Étiquettes des {{count}} membres sélectionnés",
         "title_other": "Étiquettes des {{count}} membres sélectionnés",
@@ -1136,7 +1139,8 @@
       "sorted_by_asc": "Trié par {{column}}, croissant",
       "sorted_by_desc": "Trié par {{column}}, décroissant",
       "this_member": "ce membre",
-      "too_many": "Trop de membres pour les ajouter à une liste électorale ou les supprimer en une fois. Réduisez la liste à moins de membres."
+      "too_many": "Trop de membres pour les ajouter à une liste électorale ou les supprimer en une fois. Réduisez la liste à moins de membres.",
+      "too_many_census": "Trop de membres pour les ajouter à une liste électorale. Réduisez la liste à moins de membres."
     }
   },
   "membership_size": {

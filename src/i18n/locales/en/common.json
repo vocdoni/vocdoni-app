@@ -955,6 +955,8 @@
         "assign_error": "Could not change the labels of the members",
         "create": "Create a label",
         "create_and_add": "Create and add",
+        "create_hint_one": "It is created and added to the selected member.",
+        "create_hint_other": "It is created and added to the {{count}} selected members.",
         "done": "Done",
         "empty": "You have no labels yet. Create one below.",
         "hint": "Tick a label to add it to every selected member. Untick it to remove it from all of them.",
@@ -1083,7 +1085,8 @@
       "sorted_by_asc": "Sorted by {{column}}, ascending",
       "sorted_by_desc": "Sorted by {{column}}, descending",
       "this_member": "this member",
-      "too_many": "Too many members to add to a census or delete at once. Narrow the list to fewer members."
+      "too_many": "Too many members to add to a census or delete at once. Narrow the list to fewer members.",
+      "too_many_census": "Too many members to add to a census. Narrow the list to fewer members."
     }
   },
   "membership_size": {

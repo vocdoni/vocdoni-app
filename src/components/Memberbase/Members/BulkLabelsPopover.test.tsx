@@ -198,9 +198,24 @@ describe('BulkLabelsPopover', () => {
     renderPopover([{ id: 'm1', name: 'Ada', labels: [] }])
     await openPopover()
 
-    await user.type(screen.getByRole('textbox', { name: 'New label name' }), 'Urgent{Enter}{Enter}')
+    await user.type(screen.getByRole('textbox', { name: 'Create a label' }), 'Urgent{Enter}{Enter}')
 
     expect(mocks.createLabel).toHaveBeenCalledTimes(1)
+  })
+
+  it('creates a label and adds it to the selected members with "Create and add"', async () => {
+    const user = userEvent.setup()
+    mocks.createLabel.mockResolvedValue(label('l9', 'Urgent', 0))
+    mocks.assign.mockResolvedValue({ matched: 1, labels: [{ id: 'l9', added: 1, removed: 0 }] })
+    renderPopover([{ id: 'm1', name: 'Ada', labels: [] }])
+    await openPopover()
+
+    await user.type(screen.getByRole('textbox', { name: 'Create a label' }), 'Urgent')
+    await user.click(screen.getByRole('button', { name: 'Create and add' }))
+
+    await waitFor(() => expect(mocks.toast).toHaveBeenCalledTimes(1))
+    expect(mocks.createLabel).toHaveBeenCalledWith('Urgent')
+    expect(mocks.assign).toHaveBeenCalledWith({ add: ['l9'], memberIds: ['m1'] })
   })
 
   it('names a label deleted elsewhere in the error toast, not the raw backend message', async () => {

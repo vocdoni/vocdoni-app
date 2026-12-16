@@ -992,6 +992,9 @@
         "assign_error": "Não foi possível alterar as etiquetas dos membros",
         "create": "Criar uma etiqueta",
         "create_and_add": "Criar e adicionar",
+        "create_hint_one": "É criada e adicionada ao membro selecionado.",
+        "create_hint_many": "É criada e adicionada aos {{count}} membros selecionados.",
+        "create_hint_other": "É criada e adicionada aos {{count}} membros selecionados.",
         "done": "Feito",
         "empty": "Ainda não tens nenhuma etiqueta. Cria uma abaixo.",
         "hint": "Assinala uma etiqueta para a adicionar a todos os membros selecionados. Desassinala-a para a remover de todos.",
@@ -1000,11 +1003,11 @@
         "removed_many": "Removeste «{{name}}» de {{count}} membros.",
         "removed_other": "Removeste «{{name}}» de {{count}} membros.",
         "removed_none": "Nenhum dos membros selecionados tinha «{{name}}».",
-        "state_all": "Todos a têm",
+        "state_all": "A têm todos",
         "state_none": "Ninguém a tem",
-        "state_some_one": "{{have}} de {{count}} a têm",
+        "state_some_one": "A têm {{have}} de {{count}}",
         "state_some_many": "{{have}} de {{count}} a têm",
-        "state_some_other": "{{have}} de {{count}} a têm",
+        "state_some_other": "A têm {{have}} de {{count}}",
         "title_one": "Etiquetas do membro selecionado",
         "title_many": "Etiquetas dos {{count}} membros selecionados",
         "title_other": "Etiquetas dos {{count}} membros selecionados",
@@ -1136,7 +1139,8 @@
       "sorted_by_asc": "Ordenado por {{column}}, ascendente",
       "sorted_by_desc": "Ordenado por {{column}}, descendente",
       "this_member": "este membro",
-      "too_many": "Há membros a mais para os adicionar a uma lista de participantes ou os eliminar de uma só vez. Reduza a lista para menos membros."
+      "too_many": "Há membros a mais para os adicionar a uma lista de participantes ou os eliminar de uma só vez. Reduz a lista a menos membros.",
+      "too_many_census": "Há membros a mais para os adicionar a uma lista de participantes. Reduz a lista a menos membros."
     }
   },
   "membership_size": {

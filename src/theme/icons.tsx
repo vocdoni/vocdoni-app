@@ -45,7 +45,6 @@ import {
   LuLink,
   LuList,
   LuListOrdered,
-  LuListPlus,
   LuLock,
   LuLogOut,
   LuMail,
@@ -95,7 +94,6 @@ export type { IconType } from 'react-icons'
 
 // Actions
 export const AddIcon = LuPlus
-export const AddToListIcon = LuListPlus
 export const AddUserIcon = LuUserPlus
 export const CancelIcon = LuCircleX
 export const CloseIcon = LuX
