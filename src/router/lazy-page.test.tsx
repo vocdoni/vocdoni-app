@@ -4,6 +4,8 @@ import { createMemoryRouter, Outlet, RouterProvider } from 'react-router'
 import { lazyElement, lazyPage } from './lazy-page'
 
 const PAGE_URL = 'https://app.test/assets/page-abc.js'
+const buildMeta = (build: string) => `<meta name="build-commit" content="${build}">`
+const serverBuild = (build: string) => new Response(`<html><head>${buildMeta(build)}</head></html>`)
 
 describe('lazyPage', () => {
   const reload = vi.fn()
@@ -11,9 +13,16 @@ describe('lazyPage', () => {
     reload.mockClear()
     window.sessionStorage.clear()
     vi.stubGlobal('location', { ...window.location, reload })
+    // The jsdom document has no build meta, so the server's build counts as newer.
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => serverBuild('build-2'))
+    )
   })
   afterEach(() => {
     vi.unstubAllGlobals()
+    vi.useRealTimers()
+    document.head.querySelectorAll('meta[name="build-commit"]').forEach((meta) => meta.remove())
   })
 
   it('shows the route error element when the page code fails to load', async () => {
@@ -39,6 +48,7 @@ describe('lazyPage', () => {
     render(<RouterProvider router={router} />)
 
     expect(await screen.findByText('route error')).toBeInTheDocument()
+    expect(fetch).not.toHaveBeenCalled()
   })
 
   it('reloads the page when a route whose code failed to fetch is rendered, without showing the error element', async () => {
@@ -108,6 +118,7 @@ describe('lazyPage', () => {
 
     expect(await screen.findByText('route error')).toBeInTheDocument()
     expect(reload).not.toHaveBeenCalled()
+    expect(fetch).not.toHaveBeenCalled()
   })
 
   it('does not reload again when the same broken route is visited in a new document', async () => {
@@ -123,12 +134,66 @@ describe('lazyPage', () => {
     await waitFor(() => expect(reload).toHaveBeenCalledTimes(1))
     unmount()
 
-    // A reload starts a new document with a fresh module graph, so the route gets a new lazyPage.
+    // A reload starts a new document with a fresh module graph, so the route gets a new lazyPage. The reloaded
+    // document now carries the build the server serves, so the check finds nothing newer.
+    document.head.insertAdjacentHTML('beforeend', buildMeta('build-2'))
     const newDocument = createMemoryRouter(
       [{ path: '/x', lazy: lazyPage(failing), errorElement: <div>route error</div> }],
       { initialEntries: ['/x'] }
     )
     render(<RouterProvider router={newDocument} />)
+
+    expect(await screen.findByText('route error')).toBeInTheDocument()
+    expect(reload).toHaveBeenCalledTimes(1)
+  })
+
+  it('shows the error element without reloading when the probe fails', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    vi.mocked(fetch).mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    const failing = async (): Promise<{ default: ComponentType }> => {
+      throw new Error(`Failed to fetch dynamically imported module: ${PAGE_URL}`)
+    }
+    const router = createMemoryRouter([{ path: '/x', lazy: lazyPage(failing), errorElement: <div>route error</div> }], {
+      initialEntries: ['/x'],
+    })
+
+    render(<RouterProvider router={router} />)
+
+    expect(await screen.findByText('route error')).toBeInTheDocument()
+    expect(reload).not.toHaveBeenCalled()
+  })
+
+  it('shows the error element without reloading when the server still serves this document build', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    document.head.insertAdjacentHTML('beforeend', buildMeta('build-2'))
+    const failing = async (): Promise<{ default: ComponentType }> => {
+      throw new Error(`Failed to fetch dynamically imported module: ${PAGE_URL}`)
+    }
+    const router = createMemoryRouter([{ path: '/x', lazy: lazyPage(failing), errorElement: <div>route error</div> }], {
+      initialEntries: ['/x'],
+    })
+
+    render(<RouterProvider router={router} />)
+
+    expect(await screen.findByText('route error')).toBeInTheDocument()
+    expect(reload).not.toHaveBeenCalled()
+  })
+
+  it('shows the error element after a reload that never unloads the document', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setTimeout', 'clearTimeout'] })
+    const failing = async (): Promise<{ default: ComponentType }> => {
+      throw new Error(`Failed to fetch dynamically imported module: ${PAGE_URL}`)
+    }
+    const router = createMemoryRouter([{ path: '/x', lazy: lazyPage(failing), errorElement: <div>route error</div> }], {
+      initialEntries: ['/x'],
+    })
+
+    render(<RouterProvider router={router} />)
+    await waitFor(() => expect(reload).toHaveBeenCalledTimes(1))
+    expect(screen.queryByText('route error')).not.toBeInTheDocument()
+
+    await act(() => vi.advanceTimersByTimeAsync(10_000))
 
     expect(await screen.findByText('route error')).toBeInTheDocument()
     expect(reload).toHaveBeenCalledTimes(1)
@@ -141,9 +206,14 @@ describe('lazyElement', () => {
     reload.mockClear()
     window.sessionStorage.clear()
     vi.stubGlobal('location', { ...window.location, reload })
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => serverBuild('build-2'))
+    )
   })
   afterEach(() => {
     vi.unstubAllGlobals()
+    vi.useRealTimers()
   })
 
   const renderRoute = (load: () => Promise<{ default: ComponentType }>) => {
@@ -212,6 +282,30 @@ describe('lazyElement', () => {
     expect(screen.queryByText('route error')).not.toBeInTheDocument()
   })
 
+  it('shows the error element without reloading when the probe fails', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    vi.mocked(fetch).mockRejectedValueOnce(new TypeError('Failed to fetch'))
+
+    renderRoute(() => Promise.reject(new Error(`Failed to fetch dynamically imported module: ${PAGE_URL}`)))
+
+    expect(await screen.findByText('route error')).toBeInTheDocument()
+    expect(reload).not.toHaveBeenCalled()
+  })
+
+  it('shows the error element after a reload that never unloads the document', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setTimeout', 'clearTimeout'] })
+
+    renderRoute(() => Promise.reject(new Error(`Failed to fetch dynamically imported module: ${PAGE_URL}`)))
+    await waitFor(() => expect(reload).toHaveBeenCalledTimes(1))
+    expect(screen.queryByText('route error')).not.toBeInTheDocument()
+
+    await act(() => vi.advanceTimersByTimeAsync(10_000))
+
+    expect(await screen.findByText('route error')).toBeInTheDocument()
+    expect(reload).toHaveBeenCalledTimes(1)
+  })
+
   it('reaches the route error element without reloading for any other rejection', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined)
 
@@ -219,6 +313,7 @@ describe('lazyElement', () => {
 
     expect(await screen.findByText('route error')).toBeInTheDocument()
     expect(reload).not.toHaveBeenCalled()
+    expect(fetch).not.toHaveBeenCalled()
   })
 
   it('renders the component once it loads', async () => {

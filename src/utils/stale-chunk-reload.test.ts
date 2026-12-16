@@ -1,114 +1,169 @@
-import { reloadForStaleChunk } from './stale-chunk-reload'
+import { isChunkFetchError, reloadIntoNewBuild } from './stale-chunk-reload'
 
 const PAGE_URL = 'https://app.test/assets/page-abc.js'
-const CSS_URL = '/assets/x.css'
+const PAGE_HREF = 'https://app.test/admin'
 
-const fakeWindow = ({ onLine = true }: { onLine?: boolean } = {}) => {
+const htmlWithBuild = (build: string | null) =>
+  `<html><head>${build === null ? '' : `<meta name="build-commit" content="${build}" />`}</head></html>`
+
+// `page.build` is the build of the open document, `server.served` the build the server answers with.
+const fakeWindow = ({ current = 'build-1' }: { current?: string | null } = {}) => {
   const storage = new Map<string, string>()
   const reload = vi.fn()
-  let build = 'build-1'
+  const server = { served: 'build-1' as string | null }
+  const page = { build: current }
+  const fetch = vi.fn(async () => ({ text: async () => htmlWithBuild(server.served) }))
   const win = {
-    navigator: { onLine },
-    document: { querySelector: () => ({ content: build }) },
+    fetch,
+    document: { querySelector: () => (page.build === null ? null : { content: page.build }) },
     sessionStorage: {
       getItem: (key: string) => storage.get(key) ?? null,
       setItem: (key: string, value: string) => storage.set(key, value),
     },
-    location: { reload },
+    location: { href: PAGE_HREF, reload },
   } as unknown as Window
-  return { win, reload, deploy: (next: string) => (build = next) }
+  return { win, reload, fetch, server, page }
 }
 
-describe('reloadForStaleChunk', () => {
-  afterEach(() => {
-    vi.useRealTimers()
-  })
-
+describe('isChunkFetchError', () => {
   it.each([
     `Failed to fetch dynamically imported module: ${PAGE_URL}`,
     `error loading dynamically imported module: ${PAGE_URL}`,
     'Importing a module script failed.',
-    `Unable to preload CSS for ${CSS_URL}`,
-  ])('reloads once for the fetch error "%s"', (message) => {
-    const { win, reload } = fakeWindow()
-
-    expect(reloadForStaleChunk(new Error(message), win)).toBe(true)
-
-    expect(reload).toHaveBeenCalledTimes(1)
+    `Unable to preload CSS for /assets/x.css`,
+  ])('is true for the fetch error "%s"', (message) => {
+    expect(isChunkFetchError(new Error(message))).toBe(true)
   })
 
-  it('does not reload for an error that is not a chunk fetch', () => {
-    const { win, reload } = fakeWindow()
-
-    expect(reloadForStaleChunk(new Error('boom'), win)).toBe(false)
-
-    expect(reload).not.toHaveBeenCalled()
+  it('is false for an error that is not a chunk fetch, or for a rejection that is not an Error', () => {
+    expect(isChunkFetchError(new Error('boom'))).toBe(false)
+    expect(isChunkFetchError(`Failed to fetch dynamically imported module: ${PAGE_URL}`)).toBe(false)
   })
+})
 
-  it('does not reload for a rejection that is not an Error', () => {
-    const { win, reload } = fakeWindow()
-
-    expect(reloadForStaleChunk(`Failed to fetch dynamically imported module: ${PAGE_URL}`, win)).toBe(false)
-
-    expect(reload).not.toHaveBeenCalled()
-  })
-
-  it('does not reload again for the same failure, even after a minute', () => {
+describe('reloadIntoNewBuild', () => {
+  beforeEach(() => {
     vi.useFakeTimers()
-    const { win, reload } = fakeWindow()
-    const error = new Error(`Failed to fetch dynamically imported module: ${PAGE_URL}`)
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
 
-    reloadForStaleChunk(error, win)
-    vi.advanceTimersByTime(61_000)
+  it('reloads once when the server serves another build, and settles after the grace period', async () => {
+    const { win, reload, fetch, server } = fakeWindow()
+    server.served = 'build-2'
+    let settled = false
 
-    expect(reloadForStaleChunk(error, win)).toBe(false)
+    const done = reloadIntoNewBuild(win).then(() => {
+      settled = true
+    })
+    await vi.advanceTimersByTimeAsync(1)
+
+    expect(fetch).toHaveBeenCalledWith(PAGE_HREF, { cache: 'no-store', signal: expect.any(AbortSignal) })
+    expect(reload).toHaveBeenCalledTimes(1)
+    expect(settled).toBe(false)
+
+    await vi.advanceTimersByTimeAsync(10_000)
+    await done
+
+    expect(settled).toBe(true)
     expect(reload).toHaveBeenCalledTimes(1)
   })
 
-  it('reloads again for a different chunk, but not when the first one fails again', () => {
-    const { win, reload } = fakeWindow()
-    const first = new Error(`Failed to fetch dynamically imported module: ${PAGE_URL}`)
-    const second = new Error('Failed to fetch dynamically imported module: https://app.test/assets/other-def.js')
+  it('does not reload, and settles at once, when the server serves this document build', async () => {
+    const { win, reload } = fakeWindow({ current: 'build-1' })
 
-    reloadForStaleChunk(first, win)
-    reloadForStaleChunk(second, win)
-    reloadForStaleChunk(first, win)
-
-    expect(reload).toHaveBeenCalledTimes(2)
-  })
-
-  it('reloads once per build for a Safari message that carries no chunk URL', () => {
-    const { win, reload, deploy } = fakeWindow()
-    const error = new Error('Importing a module script failed.')
-
-    reloadForStaleChunk(error, win)
-    reloadForStaleChunk(error, win)
-    expect(reload).toHaveBeenCalledTimes(1)
-
-    deploy('build-2')
-    reloadForStaleChunk(error, win)
-
-    expect(reload).toHaveBeenCalledTimes(2)
-  })
-
-  it('does not reload while offline', () => {
-    const { win, reload } = fakeWindow({ onLine: false })
-
-    expect(reloadForStaleChunk(new Error(`Failed to fetch dynamically imported module: ${PAGE_URL}`), win)).toBe(false)
+    await reloadIntoNewBuild(win)
 
     expect(reload).not.toHaveBeenCalled()
   })
 
-  it('does not reload when sessionStorage is unavailable, since nothing would stop a loop', () => {
-    const { win, reload } = fakeWindow()
+  it('does not reload for an unknown build on both sides', async () => {
+    const { win, reload, server } = fakeWindow({ current: 'unknown' })
+    server.served = 'unknown'
+
+    await reloadIntoNewBuild(win)
+
+    expect(reload).not.toHaveBeenCalled()
+  })
+
+  it('does not reload, and settles at once, when the probe fails', async () => {
+    const { win, reload, fetch, server } = fakeWindow()
+    server.served = 'build-2'
+    fetch.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+
+    await reloadIntoNewBuild(win)
+
+    expect(reload).not.toHaveBeenCalled()
+  })
+
+  it('does not reload, and settles at once, when the response has no build meta', async () => {
+    const { win, reload, server } = fakeWindow()
+    server.served = null
+
+    await reloadIntoNewBuild(win)
+
+    expect(reload).not.toHaveBeenCalled()
+  })
+
+  it('does not reload, and settles at once, when sessionStorage is unavailable', async () => {
+    const { win, reload, server } = fakeWindow()
+    server.served = 'build-2'
     Object.defineProperty(win, 'sessionStorage', {
       get: () => {
         throw new Error('denied')
       },
     })
 
-    expect(reloadForStaleChunk(new Error(`Failed to fetch dynamically imported module: ${PAGE_URL}`), win)).toBe(false)
+    await reloadIntoNewBuild(win)
 
     expect(reload).not.toHaveBeenCalled()
+  })
+
+  it('does not reload twice for the same target build', async () => {
+    const { win, reload, server } = fakeWindow()
+    server.served = 'build-2'
+
+    const first = reloadIntoNewBuild(win)
+    await vi.advanceTimersByTimeAsync(10_000)
+    await first
+    await reloadIntoNewBuild(win)
+
+    expect(reload).toHaveBeenCalledTimes(1)
+  })
+
+  it('reloads at most once per served build while two builds alternate during a rollout', async () => {
+    const { win, reload, server, page } = fakeWindow({ current: 'build-1' })
+    server.served = 'build-2'
+
+    const first = reloadIntoNewBuild(win)
+    await vi.advanceTimersByTimeAsync(10_000)
+    await first
+
+    page.build = 'build-2'
+    server.served = 'build-1'
+    const second = reloadIntoNewBuild(win)
+    await vi.advanceTimersByTimeAsync(10_000)
+    await second
+
+    page.build = 'build-1'
+    server.served = 'build-2'
+    await reloadIntoNewBuild(win)
+
+    expect(reload).toHaveBeenCalledTimes(2)
+  })
+
+  it('reloads only once the server moves on from the document build', async () => {
+    const { win, reload, server } = fakeWindow({ current: 'build-1' })
+
+    await reloadIntoNewBuild(win)
+    expect(reload).not.toHaveBeenCalled()
+
+    server.served = 'build-2'
+    const done = reloadIntoNewBuild(win)
+    await vi.advanceTimersByTimeAsync(10_000)
+    await done
+
+    expect(reload).toHaveBeenCalledTimes(1)
   })
 })

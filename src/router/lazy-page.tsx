@@ -1,16 +1,15 @@
 import { lazy, use, type ComponentType } from 'react'
-import { reloadForStaleChunk } from '~utils/stale-chunk-reload'
+import { isChunkFetchError, reloadIntoNewBuild } from '~utils/stale-chunk-reload'
 
-// Suspends while the reload replaces the document, instead of flashing and reporting the error page.
-const reloading = new Promise<never>(() => {})
 // Rendered, not thrown from `lazy`: react-router skips a route's error element while its `lazy` is still set, and a
 // hover prefetch never renders this, so the reload happens only on a real navigation.
 const failedComponent = (error: unknown) => {
-  // A parent re-render before the page unloads must not reach the second, false, reload call and throw.
-  let reloaded = false
+  // One check per failed load: react-router and React.lazy keep this component for every later render, which
+  // then throws at once instead of reloading or suspending again.
+  let reloading: Promise<void> | undefined
   const Failed = (): never => {
-    reloaded ||= reloadForStaleChunk(error)
-    if (reloaded) use(reloading)
+    // Suspends while the build is checked and the reload replaces the document, so the error page does not flash.
+    if (isChunkFetchError(error)) use((reloading ??= reloadIntoNewBuild()))
     throw error
   }
   return Failed as ComponentType

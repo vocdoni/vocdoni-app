@@ -67,6 +67,7 @@ describe('prefetchRouteCode', () => {
   it('does not reload the page when the prefetched code is gone', async () => {
     const reload = vi.fn()
     vi.stubGlobal('location', { ...window.location, reload })
+    vi.stubGlobal('fetch', vi.fn())
     const failing = lazyPage(() =>
       Promise.reject(new Error('Failed to fetch dynamically imported module: https://app.test/assets/page-abc.js'))
     )
@@ -75,5 +76,6 @@ describe('prefetchRouteCode', () => {
     await new Promise((resolve) => setTimeout(resolve, 0))
 
     expect(reload).not.toHaveBeenCalled()
+    expect(fetch).not.toHaveBeenCalled()
   })
 })
