@@ -1,4 +1,4 @@
-import { Box, Flex } from '@chakra-ui/react'
+import { Box, Flex, Stack } from '@chakra-ui/react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Outlet } from 'react-router'
@@ -37,7 +37,8 @@ export const MemberbaseTabs = () => {
   }, [search])
 
   return (
-    <>
+    // The title keeps the votes page's distance from its content (its header stack).
+    <Stack gap={{ base: '5', md: '6', lg: '8' }} w='full'>
       <PageTitle>
         {t('memberbase.title', {
           defaultValue: 'Members',
@@ -49,6 +50,6 @@ export const MemberbaseTabs = () => {
           <Outlet context={{ search, setSearch, debouncedSearch, submitSearch }} />
         </Box>
       </Flex>
-    </>
+    </Stack>
   )
 }

@@ -227,12 +227,31 @@ export const ROUTES = [
   {
     slug: 'memberbase-members',
     path: '/admin/memberbase/members',
-    states: [{ slug: 'add-member', open: [[['button', /^Add member$/i]]] }],
+    states: [
+      { slug: 'add-member', open: [[['button', /^Add member$/i]]] },
+      {
+        slug: 'new-census',
+        open: [
+          [['css', 'tbody [data-part="control"]']],
+          [['button', /^Add to a census$/]],
+          [
+            ['menuitem', /^New census…$/],
+            ['button', /^New census…$/],
+          ],
+        ],
+        viewports: DESKTOP,
+      },
+    ],
   },
+  // The census "Board" (group 2 in the mock) opened from the rail: its own header, actions and edit mode.
   {
-    slug: 'memberbase-censuses',
-    path: '/admin/memberbase/censuses',
-    states: [{ slug: 'group-menu', open: [[['button', /^More options$/]]] }],
+    slug: 'memberbase-census',
+    path: '/admin/memberbase/members/1?census=g00000000000000000000002',
+    states: [
+      { slug: 'add-members', open: [[['button', /^Add members$/]]] },
+      { slug: 'edit', open: [[['button', /^Edit censuses$/]]] },
+      { slug: 'delete-confirm', open: [[['button', /^Edit censuses$/]], [['button', /^Delete "Board"$/]]] },
+    ],
   },
   { slug: 'settings-organization', path: '/admin/settings/organization' },
   {
