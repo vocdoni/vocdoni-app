@@ -1,4 +1,4 @@
-import { Button, Flex, Popover, Text } from '@chakra-ui/react'
+import { Button, Flex, Popover, Stack, Text } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
 import { ProcessStatus } from '~components/ui/ProcessStatus'
 import { useCensusVotes, useVoteTitle } from '~queries/votes'
@@ -13,7 +13,7 @@ export const CensusVotesPopover = ({ groupId }: { groupId: string }) => {
   if (!complete || !rows.length) return null
 
   return (
-    <Popover.Root positioning={{ placement: 'bottom-start' }}>
+    <Popover.Root variant='panel' positioning={{ placement: 'bottom-start' }}>
       <Popover.Trigger asChild>
         <Button variant='outline' size='xs'>
           <VoteIcon />
@@ -26,27 +26,29 @@ export const CensusVotesPopover = ({ groupId }: { groupId: string }) => {
         </Button>
       </Popover.Trigger>
       <Popover.Positioner>
-        <Popover.Content width='sm'>
+        <Popover.Content>
+          <Popover.Header>
+            {t('members.censuses.votes.title', { defaultValue: 'Votes with this census' })}
+          </Popover.Header>
           <Popover.Body>
-            <Popover.Title textStyle='label'>
-              {t('members.censuses.votes.title', { defaultValue: 'Votes with this census' })}
-            </Popover.Title>
-            <Flex direction='column' gap='1' mt='2'>
-              {rows.map((row) => (
-                <Flex key={row.process.id} justify='space-between' align='center' gap='3'>
-                  <Text textStyle='body-sm' truncate>
-                    {voteTitle(row)}
-                  </Text>
-                  <ProcessStatus state={row.state} />
-                </Flex>
-              ))}
-            </Flex>
-            <Text textStyle='caption' mt='3'>
-              {t('members.censuses.votes.note', {
-                defaultValue:
-                  'Votes follow this census: adding or removing members also changes the votes that have not ended.',
-              })}
-            </Text>
+            <Stack gap='2'>
+              <Flex direction='column' gap='1'>
+                {rows.map((row) => (
+                  <Flex key={row.process.id} justify='space-between' align='center' gap='3'>
+                    <Text textStyle='body-sm' truncate>
+                      {voteTitle(row)}
+                    </Text>
+                    <ProcessStatus state={row.state} />
+                  </Flex>
+                ))}
+              </Flex>
+              <Text textStyle='caption'>
+                {t('members.censuses.votes.note', {
+                  defaultValue:
+                    'Votes follow this census: adding or removing members also changes the votes that have not ended.',
+                })}
+              </Text>
+            </Stack>
           </Popover.Body>
         </Popover.Content>
       </Popover.Positioner>
