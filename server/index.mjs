@@ -51,7 +51,9 @@ const hasCustomDomains = (() => {
 if (isProduction && hasCustomDomains && process.env.TRUST_PROXY !== 'true') {
   console.warn(
     '⚠️  WARNING: CUSTOM_ORGANIZATION_DOMAINS is set but TRUST_PROXY is not "true".\n' +
-      '  Behind a reverse proxy that rewrites Host, custom domains are only recognised with TRUST_PROXY=true.'
+      '  Behind a reverse proxy that rewrites Host, the custom-domain home picks its first-paint colour mode\n' +
+      '  from the wrong host. Set TRUST_PROXY=true only if that proxy overwrites X-Forwarded-Host;\n' +
+      '  without such a proxy, ignore this warning.'
   )
 }
 
