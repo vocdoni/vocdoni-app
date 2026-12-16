@@ -716,7 +716,9 @@
         "description": "Els membres no s'eliminen.",
         "error": "No s'ha pogut eliminar el cens",
         "title": "Vols eliminar «{{name}}»?",
-        "warning": "Hi ha votacions que fan servir aquest cens: els seus membres deixaran de poder-hi votar."
+        "warning": "Hi ha votacions que fan servir aquest cens: els seus membres deixaran de poder-hi votar.",
+        "warning_draft": "L'esborrany «{{name}}» es quedarà sense cens.",
+        "warning_live": "Hi ha votacions que no han acabat i fan servir aquest cens: els seus membres deixaran de poder-hi votar: {{votes}}."
       },
       "delete_named": "Elimina «{{name}}»",
       "deleted": "Has eliminat el cens «{{name}}».",
@@ -770,7 +772,14 @@
       "renamed": "«{{old}}» ara es diu «{{name}}».",
       "save_name": "Desa el nom",
       "title": "Censos",
-      "all_members": "Tots els membres"
+      "all_members": "Tots els membres",
+      "votes": {
+        "count_one": "Usat en {{count, number}} votació",
+        "count_many": "Usat en {{count, number}} votacions",
+        "count_other": "Usat en {{count, number}} votacions",
+        "note": "Les votacions segueixen aquest cens: afegir o treure membres també canvia les votacions que no han acabat.",
+        "title": "Votacions amb aquest cens"
+      }
     },
     "detail": {
       "close": "Tanca",

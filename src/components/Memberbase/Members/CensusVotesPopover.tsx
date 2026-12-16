@@ -44,7 +44,7 @@ export const CensusVotesPopover = ({ groupId }: { groupId: string }) => {
             <Text textStyle='caption' mt='3'>
               {t('members.censuses.votes.note', {
                 defaultValue:
-                  'Votes follow this census: adding or removing members also changes the votes in progress.',
+                  'Votes follow this census: adding or removing members also changes the votes that have not ended.',
               })}
             </Text>
           </Popover.Body>

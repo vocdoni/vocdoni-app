@@ -716,7 +716,9 @@
         "description": "I membri non vengono eliminati.",
         "error": "Impossibile eliminare il censimento",
         "title": "Eliminare «{{name}}»?",
-        "warning": "Alcune votazioni usano questo censimento: i suoi membri non potranno più votarvi."
+        "warning": "Alcune votazioni usano questo censimento: i suoi membri non potranno più votarvi.",
+        "warning_draft": "La bozza «{{name}}» resterà senza censimento.",
+        "warning_live": "Alcune votazioni non ancora concluse usano questo censimento, e i suoi membri non potranno più votarvi: {{votes}}."
       },
       "delete_named": "Elimina «{{name}}»",
       "deleted": "Hai eliminato il censimento «{{name}}».",
@@ -770,7 +772,14 @@
       "renamed": "«{{old}}» ora si chiama «{{name}}».",
       "save_name": "Salva nome",
       "title": "Censimenti",
-      "all_members": "Tutti i membri"
+      "all_members": "Tutti i membri",
+      "votes": {
+        "count_one": "Usato in {{count, number}} votazione",
+        "count_many": "Usato in {{count, number}} votazioni",
+        "count_other": "Usato in {{count, number}} votazioni",
+        "note": "Le votazioni seguono questo censimento: aggiungere o rimuovere membri cambia anche le votazioni non ancora concluse.",
+        "title": "Votazioni con questo censimento"
+      }
     },
     "detail": {
       "close": "Chiudi",

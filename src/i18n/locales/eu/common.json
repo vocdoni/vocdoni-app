@@ -703,7 +703,9 @@
         "description": "Kideak ez dira ezabatuko.",
         "error": "Ezin izan da errolda ezabatu",
         "title": "«{{name}}» ezabatu?",
-        "warning": "Errolda hau erabiltzen duten botazioak daude: haren kideek ezin izango dute haietan bozkatu."
+        "warning": "Errolda hau erabiltzen duten botazioak daude: haren kideek ezin izango dute haietan bozkatu.",
+        "warning_draft": "«{{name}}» zirriborroak errolderik gabe geratuko da.",
+        "warning_live": "Amaitu gabeko botazioek errolda hau erabiltzen dute, eta haien kideek ezin izango dute haietan bozkatu: {{votes}}."
       },
       "delete_named": "Ezabatu «{{name}}»",
       "deleted": "«{{name}}» errolda ezabatu duzu.",
@@ -754,7 +756,13 @@
       "renamed": "«{{old}}» izena orain «{{name}}» da.",
       "save_name": "Gorde izena",
       "title": "Erroldak",
-      "all_members": "Kide guztiak"
+      "all_members": "Kide guztiak",
+      "votes": {
+        "count_one": "Erroldako {{count, number}} botaziotan erabilia",
+        "count_other": "Erroldako {{count, number}} botaziotan erabilia",
+        "note": "Botazioak errolda honen araberakoak dira: kideak gehitzeak edo kentzeak amaitu gabeko botazioak ere aldatzen ditu.",
+        "title": "Errolda honekin dauden botazioak"
+      }
     },
     "detail": {
       "close": "Itxi",

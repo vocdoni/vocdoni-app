@@ -703,7 +703,9 @@
         "description": "The members are not deleted.",
         "error": "Could not delete the census",
         "title": "Delete \"{{name}}\"?",
-        "warning": "Votes use this census: its members will no longer be able to vote in them."
+        "warning": "Votes use this census: its members will no longer be able to vote in them.",
+        "warning_draft": "The draft \"{{name}}\" will be left without a census.",
+        "warning_live": "Votes that have not ended use this census, and their members will no longer be able to vote in them: {{votes}}."
       },
       "delete_named": "Delete \"{{name}}\"",
       "deleted": "You deleted the census \"{{name}}\".",
@@ -754,7 +756,13 @@
       "renamed": "\"{{old}}\" is now called \"{{name}}\".",
       "save_name": "Save name",
       "title": "Censuses",
-      "all_members": "All members"
+      "all_members": "All members",
+      "votes": {
+        "count_one": "Used in {{count, number}} vote",
+        "count_other": "Used in {{count, number}} votes",
+        "note": "Votes follow this census: adding or removing members also changes the votes that have not ended.",
+        "title": "Votes with this census"
+      }
     },
     "detail": {
       "close": "Close",

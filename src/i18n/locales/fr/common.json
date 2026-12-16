@@ -716,7 +716,9 @@
         "description": "Les membres ne sont pas supprimés.",
         "error": "Impossible de supprimer la liste électorale",
         "title": "Supprimer « {{name}} » ?",
-        "warning": "Des votes utilisent cette liste électorale : ses membres ne pourront plus y voter."
+        "warning": "Des votes utilisent cette liste électorale : ses membres ne pourront plus y voter.",
+        "warning_draft": "Le brouillon « {{name}} » n'aura plus de liste électorale.",
+        "warning_live": "Des votes non terminés utilisent cette liste électorale, et ses membres ne pourront plus y voter : {{votes}}."
       },
       "delete_named": "Supprimer « {{name}} »",
       "deleted": "Vous avez supprimé la liste électorale « {{name}} ».",
@@ -770,7 +772,14 @@
       "renamed": "« {{old}} » s'appelle maintenant « {{name}} ».",
       "save_name": "Enregistrer le nom",
       "title": "Listes électorales",
-      "all_members": "Tous les membres"
+      "all_members": "Tous les membres",
+      "votes": {
+        "count_one": "Utilisée dans {{count, number}} vote",
+        "count_many": "Utilisée dans {{count, number}} votes",
+        "count_other": "Utilisée dans {{count, number}} votes",
+        "note": "Les votes suivent cette liste électorale : ajouter ou retirer des membres modifie aussi les votes non terminés.",
+        "title": "Votes avec cette liste électorale"
+      }
     },
     "detail": {
       "close": "Fermer",

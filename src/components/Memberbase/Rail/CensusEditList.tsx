@@ -118,7 +118,7 @@ const CensusDeleteDialog = ({ census, loading, onCancel, onConfirm }: CensusDele
       sentences.push(
         t('members.censuses.delete.warning_live', {
           defaultValue:
-            'Votes in progress use this census, and their members will no longer be able to vote in them: {{votes}}.',
+            'Votes that have not ended use this census, and their members will no longer be able to vote in them: {{votes}}.',
           votes: inProgress.map((row) => `"${voteTitle(row)}"`).join(', '),
         })
       )
