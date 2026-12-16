@@ -19,7 +19,7 @@ Tone: professional yet approachable. Strings are user-facing UI text (buttons, l
 | English | Basque | Notes |
 |---|---|---|
 | election / voting process | hauteskunde / boto-ematearen prozesua | Use consistently |
-| census | erroldea | Not "zentsua" |
+| census | errolda | Not "zentsua" |
 | organization | erakundea | |
 | voter | botogilea | |
 | voting power / weight | boto-pisua | |
