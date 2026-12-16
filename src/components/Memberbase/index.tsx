@@ -46,7 +46,7 @@ export const MemberbaseTabs = () => {
       </PageTitle>
       <Flex direction={{ base: 'column', lg: 'row' }} gap='5' align='flex-start'>
         <MembersRail />
-        <Box flex='1' minW='0'>
+        <Box flex='1' minW='0' w='full'>
           <Outlet context={{ search, setSearch, debouncedSearch, submitSearch }} />
         </Box>
       </Flex>
