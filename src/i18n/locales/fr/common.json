@@ -679,14 +679,14 @@
     "censuses": {
       "add_dialog": {
         "already_in": "Déjà dans cette liste électorale",
-        "more": "Affichage des 100 premiers sur {{total, number}}. Recherchez un nom pour en trouver d’autres.",
+        "more": "Affichage des 100 premiers sur {{total, number}}. Recherchez un nom pour en trouver d'autres.",
         "none": "Aucun membre ne correspond à « {{search}} ».",
         "submit_one": "Ajouter {{count}} membre",
         "submit_many": "Ajouter {{count}} membres",
         "submit_other": "Ajouter {{count}} membres",
         "title": "Ajouter des membres à « {{name}} »"
       },
-      "add_error": "Impossible d’ajouter les membres",
+      "add_error": "Impossible d'ajouter les membres",
       "add_members": "Ajouter des membres",
       "add_to": "Ajouter à une liste électorale",
       "added": "Les membres sélectionnés figurent désormais dans « {{name}} ».",
@@ -745,7 +745,7 @@
       "removed_other": "{{count}} membres retirés de « {{name}} ».",
       "rename_error": "Impossible de renommer la liste électorale",
       "rename_named": "Renommer « {{name}} »",
-      "renamed": "« {{old}} » s’appelle maintenant « {{name}} ».",
+      "renamed": "« {{old}} » s'appelle maintenant « {{name}} ».",
       "save_name": "Enregistrer le nom",
       "title": "Listes électorales"
     },

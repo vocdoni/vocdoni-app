@@ -685,14 +685,14 @@
       "create_vote": "Sortu botazioa errolda honekin",
       "create_vote_all": "Sortu botazioa kide guztiekin",
       "create_vote_empty": "Gehitu kideak erroldari botazio bat sortzeko.",
-      "created_one": "Errolda «{{name}}» sortu duzu. Kide {{count}} du.",
-      "created_other": "Errolda «{{name}}» sortu duzu. {{count}} kide ditu.",
+      "created_one": "«{{name}}» errolda sortu duzu. Kide {{count}} du.",
+      "created_other": "«{{name}}» errolda sortu duzu. {{count}} kide ditu.",
       "delete": {
         "confirm": "Ezabatu errolda",
         "description": "Kideak ez dira ezabatuko.",
         "error": "Ezin izan da errolda ezabatu",
         "title": "«{{name}}» ezabatu?",
-        "warning": "Errolda hau erabiltzen duten botazioak daude: haren kideek ezin izango dute bertan bozkatu."
+        "warning": "Errolda hau erabiltzen duten botazioak daude: haren kideek ezin izango dute haietan bozkatu."
       },
       "delete_named": "Ezabatu «{{name}}»",
       "deleted": "«{{name}}» errolda ezabatu duzu.",
@@ -701,7 +701,7 @@
       "duplicated": "«{{name}}» bikoiztu duzu «{{duplicate}}» izenarekin.",
       "edit": "Editatu erroldak",
       "edit_done": "Eginda, itzuli zerrendara",
-      "empty": "Oraindik ez duzu errolda bat ere. Hautatu kideak bat sortzeko.",
+      "empty": "Oraindik ez duzu erroldarik. Hautatu kideak bat sortzeko.",
       "empty_census": "Errolda honek ez du oraindik kiderik.",
       "error": {
         "signed": "Kide horietako batzuek dagoeneko boto-papera dute abian dagoen botazio batean, eta, beraz, ezin dute errolda utzi botazioa amaitu arte."
@@ -1437,7 +1437,7 @@
         "title": "Aukeratu nork bozka dezakeen"
       },
       "memberbase": {
-        "label": "Hautatu erroldea"
+        "label": "Hautatu errolda bat"
       },
       "status": {
         "ready": "Prest",
@@ -1452,7 +1452,7 @@
     "end_datetime": "Amaiera-data eta -ordua",
     "extra_configuration": "Konfigurazio aurreratua",
     "group": {
-      "select": "Hautatu erroldea"
+      "select": "Hautatu errolda"
     },
     "groups": {
       "scroll_to_load": "Gehiago kargatzeko korritu..."
@@ -2338,7 +2338,7 @@
       "retry": "Egiaztatu berriro",
       "unavailable": "Ezin izan dugu zure kide-zerrenda egiaztatu. Hala ere, gorde dezakezu.",
       "valid": "Kide guztiek hasi dezakete saioa.",
-      "valid_count_one": "Erroldako kide bakarrak sartu ahal izango du saioa.",
+      "valid_count_one": "Errolda honetako kide bakarrak has dezake saioa.",
       "valid_count_other": "{{count}} kide guztiek hasi dezakete saioa."
     },
     "summary": {
