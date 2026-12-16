@@ -912,6 +912,33 @@
       }
     },
     "labels": {
+      "bulk": {
+        "added_one": "You added \"{{name}}\" to {{count}} member.",
+        "added_other": "You added \"{{name}}\" to {{count}} members.",
+        "added_none": "Every selected member already had \"{{name}}\".",
+        "added_some_one": "You added \"{{name}}\" to {{count}} member. The other {{others}} already had it.",
+        "added_some_other": "You added \"{{name}}\" to {{count}} members. The other {{others}} already had it.",
+        "assign_error": "Could not change the labels of the members",
+        "create": "Create a label",
+        "create_and_add": "Create and add",
+        "done": "Done",
+        "empty": "You have no labels yet. Create one below.",
+        "hint": "Tick a label to add it to every selected member. Untick it to remove it from all of them.",
+        "open": "Labels",
+        "removed_one": "You removed \"{{name}}\" from {{count}} member.",
+        "removed_other": "You removed \"{{name}}\" from {{count}} members.",
+        "removed_none": "None of the selected members had \"{{name}}\".",
+        "state_all": "All have it",
+        "state_none": "None has it",
+        "state_some_one": "{{have}} of {{count}} have it",
+        "state_some_other": "{{have}} of {{count}} have it",
+        "title_one": "Labels of the selected member",
+        "title_other": "Labels of the {{count}} selected members",
+        "title_plain": "Labels of the selected members",
+        "undo": "Undo",
+        "undo_error": "Could not undo the change",
+        "undone": "Done. The labels are back as they were."
+      },
       "create_error": "Could not create the label",
       "create_name": "New label name",
       "create_placeholder": "New label",
@@ -926,6 +953,11 @@
       "delete_error": "Could not delete the label",
       "delete_named": "Delete \"{{name}}\"",
       "deleted": "You deleted the label \"{{name}}\".",
+      "detail": {
+        "empty": "You have no labels yet. Create one under Labels in the members list.",
+        "heading_one": "Labels ({{count}})",
+        "heading_other": "Labels ({{count}})"
+      },
       "edit": "Edit labels",
       "edit_done": "Done, back to the list",
       "empty": "You have no labels yet. Create the first one below.",
@@ -959,6 +991,8 @@
       "label": "Censuses and filters"
     },
     "table": {
+      "all_selected_one": "All {{count, number}} are selected.",
+      "all_selected_other": "All {{count, number}} are selected.",
       "bulk_delete": "Delete",
       "cancel": "Cancel",
       "clear_search": "Clear search",
@@ -970,6 +1004,7 @@
       "count_of_one": "{{count, number}} member of {{total, number}}",
       "count_of_other": "{{count, number}} members of {{total, number}}",
       "delete_all": "Delete all members",
+      "left_all_selected": "Only the members on this page are selected now.",
       "more_actions": "More actions",
       "no_contact": "No email or mobile",
       "no_email": "No email",
@@ -977,10 +1012,19 @@
       "no_results": "No members found",
       "number_column": "No.",
       "open_card": "Open {{name}}'s card",
+      "resolve_error": "Could not read the selected members.",
+      "resolve_retry": "Try again",
+      "resolving": "Getting the members ready…",
       "search": "Name, surname, email or number",
       "search_label": "Search members",
       "search_locked": "Save or discard your changes to search",
       "select_all": "Select all",
+      "select_all_census_one": "Select all {{count, number}} in this census",
+      "select_all_census_other": "Select all {{count, number}} in this census",
+      "select_all_matching_one": "Select all {{count, number}} that match",
+      "select_all_matching_other": "Select all {{count, number}} that match",
+      "select_all_members_one": "Select all {{count, number}} members",
+      "select_all_members_other": "Select all {{count, number}} members",
       "select_member": "Select {{name}}",
       "selected_short_one": "{{count}} selected",
       "selected_short_other": "{{count}} selected",
@@ -991,7 +1035,8 @@
       "sort_by": "Sort by {{column}}",
       "sorted_by_asc": "Sorted by {{column}}, ascending",
       "sorted_by_desc": "Sorted by {{column}}, descending",
-      "this_member": "this member"
+      "this_member": "this member",
+      "too_many": "Too many members to change at once. Narrow the list to fewer members."
     }
   },
   "membership_size": {
