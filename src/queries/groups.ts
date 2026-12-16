@@ -103,7 +103,9 @@ export const useAllGroups = () => {
 // The single-group endpoint counts members only for the auto group; ordinary groups send their member ids.
 type GroupDetails = Omit<Group, 'membersCount'> & { membersCount?: number; memberIds?: string[] }
 
-export const withMembersCount = (group: GroupDetails): Group => ({
+export type GroupWithMembers = Group & { memberIds?: string[] }
+
+export const withMembersCount = (group: GroupDetails): GroupWithMembers => ({
   ...group,
   membersCount: group.membersCount ?? group.memberIds?.length ?? 0,
 })
@@ -113,7 +115,7 @@ export const useGroup = (groupId: string, enabled: boolean = true) => {
   const { bearedFetch } = useAuth()
   const { organization } = useOrganization()
 
-  return useQuery<GroupDetails, Error, Group>({
+  return useQuery<GroupDetails, Error, GroupWithMembers>({
     queryKey: [...QueryKeys.organization.groups(organization?.address), groupId],
     enabled: enabled && !!organization?.address && !!groupId,
     // Adding, deleting or importing members changes group sizes without invalidating this query

@@ -11,11 +11,13 @@ import {
   parseMemberSort,
   useMembersCount,
 } from '~src/queries/members'
+import { EmptyState } from '~components/ui/EmptyState'
 import { useTableAsCards } from '~components/ui/useTableAsCards'
 import { useAuth } from '~components/Auth/useAuth'
 import { ImportProgress } from '../Import/ImportProgress'
 import { getStoredImportJobId, readAccountId, setStoredImportJobId } from '../importJobStorage'
 import { useTable } from '../TableProvider'
+import { AddMembersToCensusDialog } from './AddMembersToCensusDialog'
 import { DeleteMemberModal, DeleteModes } from './DeleteMembersDialog'
 import { NewCensusDialog } from './NewCensusDialog'
 import { MemberFilters } from './MembersToolbar'
@@ -26,6 +28,7 @@ import { useCensusParam, useGoToFirstPage, writeMemberSort } from './membersNavi
 import { MembersRangeSummary } from './MembersFooter'
 import { MembersHeaderActions } from './MembersHeaderActions'
 import { DiscardChangesDialog, useOpenMember } from './MembersShared'
+import { ViewHeader } from './ViewHeader'
 import { type MemberbaseTabsContext } from '..'
 
 const SORTABLE_COLUMNS: MemberSortField[] = ['memberNumber', 'name', 'surname', 'email']
@@ -35,6 +38,7 @@ const MembersTable = () => {
   const [deleteMode, setDeleteMode] = useState<DeleteModes>(DeleteModes.SELECTED)
   const [isDeleteModalOpen, setDeleteModalOpen] = useState(false)
   const { open: isNewCensusOpen, onOpen: onOpenNewCensus, onClose: onNewCensusClose } = useDisclosure()
+  const { open: isAddMembersOpen, onOpen: onOpenAddMembers, onClose: onCloseAddMembers } = useDisclosure()
   const {
     allVisibleSelected,
     someSelected,
@@ -76,6 +80,8 @@ const MembersTable = () => {
   const count = pagination?.totalItems ?? 0
   // Nothing is said until the list has loaded: its fallback pagination reads "0 members" while loading.
   const isCountKnown = !isLoading && !error && (!searching || total !== undefined)
+  // An empty census gets its own message in place of the table, once its members have loaded.
+  const isEmptyCensus = !!censusId && isCountKnown && count === 0
   const countText = searching
     ? t('members.table.count_of', {
         defaultValue: '{{count, number}} member of {{total, number}}',
@@ -122,39 +128,53 @@ const MembersTable = () => {
   return (
     <>
       <ImportProgress jobId={importJobId} onDismiss={dismissImport} />
-      <Flex
-        direction={{ base: 'column', md: 'row' }}
-        justify='space-between'
-        align={{ base: 'flex-start', md: 'flex-end' }}
-        gap='4'
-      >
-        <Flex direction='column' gap='1'>
-          {isCountKnown && <Text textStyle='body-strong'>{countText}</Text>}
-          {!censusId && (
-            <Flex align='center' gap='2' flexWrap='wrap'>
-              <Text textStyle='body-sm' color='fg.subtle'>
-                {sortText}
-              </Text>
-              {urlSort && (
-                // Sort headers exist only in the desktop table, so on a phone the sort is cleared here.
-                <Button size='xs' variant='outline' hideFrom='md' onClick={clearSort}>
-                  {t('members.table.clear_sort', { defaultValue: 'Clear sort' })}
-                </Button>
-              )}
-            </Flex>
-          )}
-        </Flex>
-        <MembersHeaderActions />
-      </Flex>
+      <ViewHeader>
+        {isCountKnown && (
+          <Text textStyle='body-sm' color='fg.subtle'>
+            {countText}
+          </Text>
+        )}
+        {!censusId && (
+          <Flex align='center' gap='2' flexWrap='wrap'>
+            <Text textStyle='body-sm' color='fg.subtle'>
+              {sortText}
+            </Text>
+            {urlSort && (
+              // Sort headers exist only in the desktop table, so on a phone the sort is cleared here.
+              <Button size='xs' variant='outline' hideFrom='md' onClick={clearSort}>
+                {t('members.table.clear_sort', { defaultValue: 'Clear sort' })}
+              </Button>
+            )}
+          </Flex>
+        )}
+      </ViewHeader>
       <Card.Root variant='frame' selectable>
         <Card.Header data-selected={selectedRows.length > 0 || undefined}>
           {selectedRows.length > 0 ? (
             <MemberBulkActions onDelete={openDeleteSelected} onNewCensus={onOpenNewCensus} />
+          ) : censusId ? (
+            <Flex justify='flex-end'>
+              <Button size='sm' variant='outline' onClick={onOpenAddMembers}>
+                {t('members.censuses.add_members', { defaultValue: 'Add members' })}
+              </Button>
+            </Flex>
           ) : (
-            <MemberFilters onDeleteAll={openDeleteAll} searchable={!censusId} searchLocked={openMember.hasChanges} />
+            <Flex justify='space-between' align='center' gap='2' flexWrap='wrap'>
+              <MemberFilters onDeleteAll={openDeleteAll} searchLocked={openMember.hasChanges} />
+              <MembersHeaderActions />
+            </Flex>
           )}
         </Card.Header>
-        {isMobile ? (
+        {isEmptyCensus ? (
+          <EmptyState
+            size='md'
+            title={t('members.censuses.empty_census', { defaultValue: 'This census has no members yet.' })}
+          >
+            <Button size='sm' variant='outline' onClick={onOpenAddMembers}>
+              {t('members.censuses.add_members', { defaultValue: 'Add members' })}
+            </Button>
+          </EmptyState>
+        ) : isMobile ? (
           <Box p='4'>
             <Checkbox.Root
               mb='3'
@@ -228,6 +248,7 @@ const MembersTable = () => {
         }}
       />
       <NewCensusDialog isOpen={isNewCensusOpen} onClose={onNewCensusClose} />
+      {isAddMembersOpen && <AddMembersToCensusDialog onClose={onCloseAddMembers} />}
     </>
   )
 }

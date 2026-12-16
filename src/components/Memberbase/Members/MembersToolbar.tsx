@@ -9,13 +9,11 @@ import { MemberbaseTabsContext } from '..'
 
 type MemberFiltersProps = {
   onDeleteAll: () => void
-  // Search inside a census is not there yet: a census lists its members as they come.
-  searchable: boolean
   // The open row has unsaved edits, which a new search would drop: the search waits until they are saved or discarded
   searchLocked: boolean
 }
 
-export const MemberFilters = ({ onDeleteAll, searchable, searchLocked }: MemberFiltersProps) => {
+export const MemberFilters = ({ onDeleteAll, searchLocked }: MemberFiltersProps) => {
   const { t } = useTranslation()
   const { search, setSearch, submitSearch } = useOutletContext<MemberbaseTabsContext>()
   const { total } = useMembersCount()
@@ -32,32 +30,30 @@ export const MemberFilters = ({ onDeleteAll, searchable, searchLocked }: MemberF
   return (
     <Flex direction='column' gap='1'>
       <Flex gap='2' align='center'>
-        {searchable && (
-          <InputGroup
-            maxW='search'
-            as='form'
-            onSubmit={handleSubmit}
-            startElement={<Icon as={SearchIcon} />}
-            endElement={
-              search ? (
-                <CloseButton
-                  size='xs'
-                  disabled={searchLocked}
-                  aria-label={t('members.table.clear_search', { defaultValue: 'Clear search' })}
-                  onClick={() => setSearch('')}
-                />
-              ) : undefined
-            }
-          >
-            <Input
-              disabled={searchLocked}
-              aria-label={t('members.table.search_label', { defaultValue: 'Search members' })}
-              placeholder={t('members.table.search', { defaultValue: 'Name, surname, email or number' })}
-              value={search}
-              onChange={handleSearchChange}
-            />
-          </InputGroup>
-        )}
+        <InputGroup
+          maxW='search'
+          as='form'
+          onSubmit={handleSubmit}
+          startElement={<Icon as={SearchIcon} />}
+          endElement={
+            search ? (
+              <CloseButton
+                size='xs'
+                disabled={searchLocked}
+                aria-label={t('members.table.clear_search', { defaultValue: 'Clear search' })}
+                onClick={() => setSearch('')}
+              />
+            ) : undefined
+          }
+        >
+          <Input
+            disabled={searchLocked}
+            aria-label={t('members.table.search_label', { defaultValue: 'Search members' })}
+            placeholder={t('members.table.search', { defaultValue: 'Name, surname, email or number' })}
+            value={search}
+            onChange={handleSearchChange}
+          />
+        </InputGroup>
         {total >= 1 && (
           <ResponsiveMenu
             label={t('members.table.more_actions', { defaultValue: 'More actions' })}
@@ -72,7 +68,7 @@ export const MemberFilters = ({ onDeleteAll, searchable, searchLocked }: MemberF
           />
         )}
       </Flex>
-      {searchable && searchLocked && (
+      {searchLocked && (
         <Text textStyle='body-sm' color='fg.subtle'>
           {t('members.table.search_locked', { defaultValue: 'Save or discard your changes to search' })}
         </Text>
