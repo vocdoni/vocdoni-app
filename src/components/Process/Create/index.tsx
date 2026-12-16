@@ -291,11 +291,20 @@ export const useFormDraftSaver = (
   // queued before a re-render still updates the draft its predecessor created
   // instead of creating a second one.
   const draftIdRef = useRef(draftId)
+  // The draft whose content the form holds: one read into it, or the one it created. `draftIdRef` alone
+  // can name a draft still loading, or one the form was just reset from: a clean form is never written there.
+  const loadedDraftIdRef = useRef<string | null>(null)
   // A draft opened here is written once more by the next auto-save, without being dirty: the backend
   // rebuilds its census and price only on a save. Keyed by id, so it never writes onto another draft.
   const resaveDraftIdRef = useRef<string | null>(null)
-  const requestResave = useCallback((id: string) => {
-    resaveDraftIdRef.current = id
+  const markDraftLoaded = useCallback((id: string, resave = false) => {
+    loadedDraftIdRef.current = id
+    if (resave) resaveDraftIdRef.current = id
+  }, [])
+  // Called as the form is emptied (reset, discarded): `draftIdRef` only follows on the next render
+  const forgetLoadedDraft = useCallback(() => {
+    loadedDraftIdRef.current = null
+    resaveDraftIdRef.current = null
   }, [])
 
   useEffect(() => {
@@ -385,6 +394,7 @@ export const useFormDraftSaver = (
         // Record the new id before returning: a publish that fails after this
         // point must keep updating this draft instead of leaking another one.
         draftIdRef.current = draftProcessId
+        loadedDraftIdRef.current = draftProcessId
         // The form already holds this draft: seed its query instead of reading it back, which wrote the
         // values of this save over whatever was typed while it ran (#1890). A copy, as RHF mutates its values.
         queryClient.setQueryData(draftQueryKey(draftProcessId), structuredClone(getValues()))
@@ -399,9 +409,10 @@ export const useFormDraftSaver = (
     async (isAutoSave = true, onSaved?: (sent: Process) => void) => {
       if (skipNextSaveRef.current) return 'skipped'
       const openDraftId = draftIdRef.current
-      const resave = !!openDraftId && resaveDraftIdRef.current === openDraftId
-      // A clean form is still written when a draft exists and the user asked for it, or it was just opened
-      if (!isDirty && !(openDraftId && (!isAutoSave || resave))) return 'skipped'
+      const holdsOpenDraft = !!openDraftId && loadedDraftIdRef.current === openDraftId
+      const resave = holdsOpenDraft && resaveDraftIdRef.current === openDraftId
+      // A clean form is still written onto the draft it holds when the user asked for it, or it was just opened
+      if (!isDirty && !(holdsOpenDraft && (!isAutoSave || resave))) return 'skipped'
       // A draft can't be created without its owner org: wait for the address to resolve
       // instead of firing a request the API would reject.
       if (!organization?.address) return 'skipped'
@@ -530,7 +541,8 @@ export const useFormDraftSaver = (
     writeDraft,
     clearPublishedDraftId,
     createdDraftId,
-    requestResave,
+    markDraftLoaded,
+    forgetLoadedDraft,
   }
 }
 
@@ -795,13 +807,8 @@ const ProcessCreateView = () => {
     onOpen: openConfirmationModal,
     onClose: () => setLeaveConfirmationOpen(false),
   })
-  const { saveDraft, skipSave, writeDraft, clearPublishedDraftId, createdDraftId, requestResave } = useFormDraftSaver(
-    isDirty,
-    methods.getValues,
-    effectiveDraftId,
-    storeDraftId,
-    saveCooldown
-  )
+  const { saveDraft, skipSave, writeDraft, clearPublishedDraftId, createdDraftId, markDraftLoaded, forgetLoadedDraft } =
+    useFormDraftSaver(isDirty, methods.getValues, effectiveDraftId, storeDraftId, saveCooldown)
   // Only a draft opened here is read into the form; the one it created itself is already in it
   const isOwnDraft = !!effectiveDraftId && effectiveDraftId === createdDraftId
   const { data: formDraft } = useDraft(effectiveDraftId, { enabled: !isOwnDraft })
@@ -855,11 +862,12 @@ const ProcessCreateView = () => {
     if ((nextGroupId ?? '') !== (formDraft.groupId ?? '')) {
       methods.setValue('groupId', nextGroupId, { shouldDirty: true })
     }
-    // Not while its payment is open in the publish dialog (a return from checkout): that write would be refused
-    if (effectiveDraftId && !publishDialog) requestResave(effectiveDraftId)
+    // No re-save while its payment is open in the publish dialog (a return from checkout): that write would be refused
+    if (effectiveDraftId) markDraftLoaded(effectiveDraftId, !publishDialog)
   }, [formDraft, isOwnDraft, groupId, methods])
 
   const resetForm = () => {
+    forgetLoadedDraft()
     reset()
     // The description editor only reads its value when it mounts: remount it to show the cleared form
     setNextId(Date.now().toString())
@@ -935,6 +943,7 @@ const ProcessCreateView = () => {
       // Only wipe the form and forget the draft id once the navigation is really
       // released; a no-op `proceed()` leaves the user here with their work intact.
       if (!proceed()) return
+      forgetLoadedDraft()
       reset()
       // The description editor reads its value only on mount; remount it so it shows the reset value
       setNextId(Date.now().toString())

@@ -272,6 +272,7 @@ describe('useFormDraftSaver', () => {
       wrapper: ({ children }) => <QueryClientProvider client={createTestQueryClient()}>{children}</QueryClientProvider>,
     })
 
+    act(() => result.current.markDraftLoaded('draft-1'))
     await expect(result.current.saveDraft(true)).resolves.toBe('skipped')
     expect(update).not.toHaveBeenCalled()
 
@@ -297,11 +298,11 @@ describe('useFormDraftSaver', () => {
       wrapper: ({ children }) => <QueryClientProvider client={createTestQueryClient()}>{children}</QueryClientProvider>,
     })
 
-    act(() => result.current.requestResave('other'))
+    act(() => result.current.markDraftLoaded('other', true))
     await expect(result.current.saveDraft(true)).resolves.toBe('skipped')
     expect(update).not.toHaveBeenCalled()
 
-    act(() => result.current.requestResave('draft-1'))
+    act(() => result.current.markDraftLoaded('draft-1', true))
     await act(async () => {
       await expect(result.current.saveDraft(true)).resolves.toBe('saved')
     })
@@ -309,6 +310,46 @@ describe('useFormDraftSaver', () => {
 
     await expect(result.current.saveDraft(true)).resolves.toBe('skipped')
     expect(update).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not write a clean form onto a draft it does not hold', async () => {
+    const { result } = renderHook(() => useFormDraftSaver(false, () => form, 'draft-1', vi.fn()), {
+      wrapper: ({ children }) => <QueryClientProvider client={createTestQueryClient()}>{children}</QueryClientProvider>,
+    })
+
+    // Still loading: the id is known, its content is not in the form yet
+    await expect(result.current.saveDraft(false)).resolves.toBe('skipped')
+
+    // Loaded, then the form was emptied (reset, discarded) while the id is still the open one
+    act(() => result.current.markDraftLoaded('draft-1', true))
+    act(() => result.current.forgetLoadedDraft())
+    await expect(result.current.saveDraft(true)).resolves.toBe('skipped')
+    await expect(result.current.saveDraft(false)).resolves.toBe('skipped')
+    expect(update).not.toHaveBeenCalled()
+  })
+
+  it('writes a clean form onto the draft it created, on a manual save', async () => {
+    const { result, rerender } = renderHook(
+      ({ isDirty }: { isDirty: boolean }) => useFormDraftSaver(isDirty, () => form, null, vi.fn()),
+      {
+        initialProps: { isDirty: true },
+        wrapper: ({ children }) => (
+          <QueryClientProvider client={createTestQueryClient()}>{children}</QueryClientProvider>
+        ),
+      }
+    )
+
+    await act(async () => {
+      await expect(result.current.saveDraft(true)).resolves.toBe('saved')
+    })
+    expect(create).toHaveBeenCalledTimes(1)
+
+    rerender({ isDirty: false })
+    await act(async () => {
+      await expect(result.current.saveDraft(false)).resolves.toBe('saved')
+    })
+    expect(update).toHaveBeenCalledTimes(1)
+    expect(update).toHaveBeenCalledWith('draft-1', expect.anything())
   })
 
   it('does not rebaseline the form on a save that finished after the form left its draft', async () => {
