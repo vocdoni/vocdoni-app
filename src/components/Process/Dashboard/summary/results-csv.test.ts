@@ -81,6 +81,21 @@ describe('resultsCsvRows', () => {
     ])
   })
 
+  it('never subtracts the process read identified users from the served voteCount', () => {
+    const base = question('q1', 'Budget', 185, ['3', '2'])
+    const own = { ...base, results: { ...base.results, identifiedUsers: 188 } }
+    const served = {
+      id: 'p1',
+      questions: [{ questionId: 'q1', voteCount: 181, results: [['3', '2']] }],
+    } as unknown as VotingProcessResultsResponse
+    const rows = resultsCsvRows(process([own]), served, t, text, true)
+
+    expect(rows.slice(1).map((row) => [row[7], row[10]])).toEqual([
+      [181, 3],
+      [181, 3],
+    ])
+  })
+
   it('writes a legacy served abstentions count as it is', () => {
     const served = {
       id: 'p1',

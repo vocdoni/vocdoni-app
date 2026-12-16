@@ -4,6 +4,7 @@ import type { TFunction } from 'i18next'
 import { resultTypeLabel } from '~components/Process/resultTypeLabels'
 import {
   abstentionsOf,
+  type CountedQuestionResults,
   tallyBase,
   tallyOf,
   tallyUnit,
@@ -20,9 +21,14 @@ type Text = (value: LocalizedInput | undefined) => string
 export const questionTallies = (election: VotingProcessResponse, results?: VotingProcessResultsResponse | null) => {
   const served = new Map((results?.questions ?? []).map((entry) => [entry.questionId, entry]))
   return election.questions.map((question) => {
-    const entry = served.get(question.id)
+    const entry: CountedQuestionResults | undefined = served.get(question.id)
+    // The served tally brings its own voteCount, so the abstentions come from the served counters, else whole from
+    // the process read: never the process read's identifiedUsers against the served voteCount.
     const merged = entry?.results?.length
-      ? { ...question.results, ...entry }
+      ? withServedCounts(
+          { ...question.results, ...entry, identifiedUsers: entry.identifiedUsers, abstentions: entry.abstentions },
+          question.results
+        )
       : withServedCounts(question.results, entry)
     return { question, results: merged, tally: tallyOf(question, merged) }
   })
