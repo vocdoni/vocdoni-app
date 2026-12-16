@@ -99,7 +99,8 @@ export const AddMembersToCensusDialog = ({ onClose }: AddMembersToCensusDialogPr
                 error={error}
               />
               <Table.ScrollArea>
-                <Table.Root variant='outline' rowStates>
+                {/* ph-no-capture: the rows are member data, and the checkbox names carry the member names. */}
+                <Table.Root variant='outline' rowStates className='ph-no-capture'>
                   <Table.Header>
                     <Table.Row>
                       <Table.ColumnHeader width='table.action' />
@@ -157,7 +158,8 @@ export const AddMembersToCensusDialog = ({ onClose }: AddMembersToCensusDialogPr
                 </Table.Root>
               </Table.ScrollArea>
               {!isLoading && !error && debouncedSearch && members.length === 0 && (
-                <Text textStyle='body-sm' color='fg.subtle'>
+                // ph-no-capture: the search can be a member's name or email, which session replays must not record.
+                <Text textStyle='body-sm' color='fg.subtle' className='ph-no-capture'>
                   {t('members.censuses.add_dialog.none', {
                     defaultValue: 'No member matches "{{search}}".',
                     search: debouncedSearch,
