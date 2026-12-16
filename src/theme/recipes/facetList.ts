@@ -2,17 +2,18 @@ import { defineSlotRecipe } from '@chakra-ui/react'
 
 // The pieces of ui/FacetList. The rail itself is a `card` frame, so its layout stays with the caller.
 export const FacetList = defineSlotRecipe({
-  slots: ['header', 'heading', 'item', 'itemLabel', 'itemCount', 'editRow', 'editBox', 'hint'],
+  slots: ['header', 'heading', 'item', 'itemIcon', 'itemLabel', 'itemCount', 'editRow', 'editBox', 'hint'],
   base: {
     // The rule divides sections; the first one sits at the rail's top, so it has none.
     header: {
       display: 'flex',
       alignItems: 'center',
       gap: '2',
+      mt: '1.5',
       px: '2',
       pt: '3',
       pb: '1.5',
-      'section:not(:first-child) > &': {
+      'section:not(:first-of-type) > &': {
         borderTopWidth: 'hairline',
         borderColor: 'border.muted',
       },
@@ -34,15 +35,21 @@ export const FacetList = defineSlotRecipe({
       borderRadius: 'sm',
       bg: 'transparent',
       textAlign: 'start',
-      textStyle: 'control',
+      textStyle: 'control-touch',
       fontWeight: 'medium',
       color: 'fg.muted',
+      focusVisibleRing: 'inside',
       _hover: { bg: 'state.hover.bg' },
       '&[aria-pressed=true], &[aria-checked=true]': {
         bg: 'accent.subtle',
         color: 'fg',
         fontWeight: 'semibold',
       },
+    },
+    itemIcon: {
+      flexShrink: 0,
+      boxSize: 'icon.sm',
+      color: 'fg.subtle',
     },
     itemLabel: {
       flex: '1',
@@ -62,7 +69,7 @@ export const FacetList = defineSlotRecipe({
       ps: '2',
       pe: '1',
       py: '0.5',
-      textStyle: 'control',
+      textStyle: 'control-touch',
       fontWeight: 'medium',
       color: 'fg',
     },

@@ -1,5 +1,6 @@
-import { Box, Card, Checkbox, chakra, IconButton, useSlotRecipe } from '@chakra-ui/react'
+import { Box, Card, chakra, IconButton, useSlotRecipe } from '@chakra-ui/react'
 import type { ElementType, ReactNode } from 'react'
+import { CheckIcon } from '~theme/icons'
 import { FacetList as facetListRecipe } from '~theme/recipes/facetList'
 import { quantity } from '~utils/numbers'
 import { Tooltip } from './Tooltip'
@@ -40,16 +41,29 @@ export type FacetItemProps = {
   count?: number
   selected: boolean
   onSelect: () => void
+  /** Drawn before the label. */
+  icon?: ElementType
   /** `single` marks the row as pressed; `multiple` makes it a checkbox with a mark. */
   mode?: 'single' | 'multiple'
 }
 
 /** A row that scopes the list: its label, a count and whether it is the one (or one of the ones) chosen. */
-export const FacetItem = ({ label, count, selected, onSelect, mode = 'single' }: FacetItemProps) => {
+export const FacetItem = ({ label, count, selected, onSelect, icon: Icon, mode = 'single' }: FacetItemProps) => {
   const styles = useSlotRecipe({ recipe: facetListRecipe })()
+  // The shared checkbox's box, drawn here: Chakra's Root is a label, which cannot wrap a button.
+  const checkboxStyles = useSlotRecipe({ key: 'checkbox' })({ size: 'md', variant: 'solid' })
   const content = (
     <>
-      {mode === 'multiple' && <Checkbox.Control />}
+      {mode === 'multiple' && (
+        <Box as='span' css={checkboxStyles.control} data-state={selected ? 'checked' : 'unchecked'}>
+          {selected && <CheckIcon />}
+        </Box>
+      )}
+      {Icon && (
+        <Box as='span' css={styles.itemIcon}>
+          <Icon />
+        </Box>
+      )}
       <Box as='span' css={styles.itemLabel}>
         {label}
       </Box>
@@ -62,13 +76,10 @@ export const FacetItem = ({ label, count, selected, onSelect, mode = 'single' }:
   )
 
   if (mode === 'multiple') {
-    // The Root gives the mark its state; the button stays the one focusable element.
     return (
-      <Checkbox.Root asChild checked={selected}>
-        <chakra.button type='button' role='checkbox' aria-checked={selected} css={styles.item} onClick={onSelect}>
-          {content}
-        </chakra.button>
-      </Checkbox.Root>
+      <chakra.button type='button' role='checkbox' aria-checked={selected} css={styles.item} onClick={onSelect}>
+        {content}
+      </chakra.button>
     )
   }
 
