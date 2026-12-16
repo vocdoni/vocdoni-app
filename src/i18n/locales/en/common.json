@@ -1024,7 +1024,7 @@
     },
     "quick_lists": {
       "combine_hint": "If you tick more than one, the members that meet all of them are shown.",
-      "hint": "Built only from each member's data.",
+      "hint": "Built automatically from each member's data.",
       "invalid_email": "Incomplete email",
       "no_contact": "No email or mobile",
       "no_email": "No email",
