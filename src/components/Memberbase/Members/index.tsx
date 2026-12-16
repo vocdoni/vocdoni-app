@@ -23,7 +23,7 @@ import { MemberFilters } from './MembersToolbar'
 import { MemberBulkActions } from './SelectionBar'
 import { MembersList, SortableColumnHeader } from './MembersTableView'
 import { MembersCardList } from './MembersCards'
-import { useGoToFirstPage, writeMemberSort } from './membersNavigation'
+import { useCensusParam, useGoToFirstPage, writeMemberSort } from './membersNavigation'
 import { MembersRangeSummary } from './MembersFooter'
 import { MembersHeaderActions } from './MembersHeaderActions'
 import { DiscardChangesDialog, useOpenMember } from './MembersShared'
@@ -37,8 +37,17 @@ const MembersTable = () => {
   const [isDeleteModalOpen, setDeleteModalOpen] = useState(false)
   const { open: isAddToGroupOpen, onOpen: onOpenAddToGroup, onClose: onAddToGroupClose } = useDisclosure()
   const { open: isAddToCensusOpen, onOpen: onOpenAddToCensus, onClose: onAddToCensusClose } = useDisclosure()
-  const { allVisibleSelected, someSelected, selectedRows, toggleAll, isPlaceholderData, data, isLoading, error } =
-    useTable()
+  const {
+    allVisibleSelected,
+    someSelected,
+    selectedRows,
+    resetSelectedRows,
+    toggleAll,
+    isPlaceholderData,
+    data,
+    isLoading,
+    error,
+  } = useTable()
   const openMember = useOpenMember(data)
   const { currentAddress } = useAuth()
   const accountId = readAccountId(currentAddress)
@@ -48,6 +57,9 @@ const MembersTable = () => {
   }, [accountId])
   const { debouncedSearch } = useOutletContext<MemberbaseTabsContext>()
   const { total } = useMembersCount()
+  // A census has no search or sort of its own yet: its rows are the census's members as the API lists them.
+  const { censusId } = useCensusParam()
+  const searching = !censusId && !!debouncedSearch
   const { pagination } = useRoutedPagination()
   const isMobile = useTableAsCards()
   const [searchParams] = useSearchParams()
@@ -65,8 +77,8 @@ const MembersTable = () => {
   }
   const count = pagination?.totalItems ?? 0
   // Nothing is said until the list has loaded: its fallback pagination reads "0 members" while loading.
-  const isCountKnown = !isLoading && !error && (!debouncedSearch || total !== undefined)
-  const countText = debouncedSearch
+  const isCountKnown = !isLoading && !error && (!searching || total !== undefined)
+  const countText = searching
     ? t('members.table.count_of', {
         defaultValue: '{{count, number}} member of {{total, number}}',
         defaultValue_other: '{{count, number}} members of {{total, number}}',
@@ -101,6 +113,9 @@ const MembersTable = () => {
 
   const clearSort = () => goToFirstPage((params) => writeMemberSort(params, null))
 
+  // The selection belongs to the rows on screen: a census switch shows other rows.
+  useEffect(() => resetSelectedRows(), [censusId])
+
   const dismissImport = () => {
     setStoredImportJobId(null, accountId)
     setImportJobId(null)
@@ -117,17 +132,19 @@ const MembersTable = () => {
       >
         <Flex direction='column' gap='1'>
           {isCountKnown && <Text textStyle='body-strong'>{countText}</Text>}
-          <Flex align='center' gap='2' flexWrap='wrap'>
-            <Text textStyle='body-sm' color='fg.subtle'>
-              {sortText}
-            </Text>
-            {urlSort && (
-              // Sort headers exist only in the desktop table, so on a phone the sort is cleared here.
-              <Button size='xs' variant='outline' hideFrom='md' onClick={clearSort}>
-                {t('members.table.clear_sort', { defaultValue: 'Clear sort' })}
-              </Button>
-            )}
-          </Flex>
+          {!censusId && (
+            <Flex align='center' gap='2' flexWrap='wrap'>
+              <Text textStyle='body-sm' color='fg.subtle'>
+                {sortText}
+              </Text>
+              {urlSort && (
+                // Sort headers exist only in the desktop table, so on a phone the sort is cleared here.
+                <Button size='xs' variant='outline' hideFrom='md' onClick={clearSort}>
+                  {t('members.table.clear_sort', { defaultValue: 'Clear sort' })}
+                </Button>
+              )}
+            </Flex>
+          )}
         </Flex>
         <MembersHeaderActions />
       </Flex>
@@ -140,7 +157,7 @@ const MembersTable = () => {
               onAddToCensus={onOpenAddToCensus}
             />
           ) : (
-            <MemberFilters onDeleteAll={openDeleteAll} searchLocked={openMember.hasChanges} />
+            <MemberFilters onDeleteAll={openDeleteAll} searchable={!censusId} searchLocked={openMember.hasChanges} />
           )}
         </Card.Header>
         {isMobile ? (
@@ -177,15 +194,19 @@ const MembersTable = () => {
                       <Checkbox.Control />
                     </Checkbox.Root>
                   </Table.ColumnHeader>
-                  {SORTABLE_COLUMNS.map((field) => (
-                    <SortableColumnHeader
-                      key={field}
-                      label={sortLabels[field]}
-                      field={field}
-                      sort={activeSort}
-                      onToggleSort={toggleSort}
-                    />
-                  ))}
+                  {SORTABLE_COLUMNS.map((field) =>
+                    censusId ? (
+                      <Table.ColumnHeader key={field}>{sortLabels[field]}</Table.ColumnHeader>
+                    ) : (
+                      <SortableColumnHeader
+                        key={field}
+                        label={sortLabels[field]}
+                        field={field}
+                        sort={activeSort}
+                        onToggleSort={toggleSort}
+                      />
+                    )
+                  )}
                   <Table.ColumnHeader width='table.action' />
                 </Table.Row>
               </Table.Header>

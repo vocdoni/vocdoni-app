@@ -185,11 +185,14 @@ export const useMembersSearch = (search: string, enabled: boolean) => {
   })
 }
 
+// Group sizes and the census rows shown in the members list follow the members, so they are refreshed too.
 export const useInvalidateMembers = () => {
   const queryClient = useQueryClient()
   const { organization } = useOrganization()
-  return () =>
+  return () => {
     queryClient.invalidateQueries({ queryKey: QueryKeys.organization.members(organization?.address), exact: false })
+    queryClient.invalidateQueries({ queryKey: QueryKeys.organization.groups(organization?.address), exact: false })
+  }
 }
 
 export const useAddMembers = (isAsync: boolean = false) => {
