@@ -128,7 +128,7 @@ The request and response types are in `@vocdoni/api-types` (`ProcessQuote`, `Pro
   history), with its password as the hash that was sent. `CensusCheckout`'s `onBought` (bought outcomes only, never a
   timeout) marks it, and the members list's add form (`restoreDraft`) reopens it filled in and sends it once
   (`restoredRef`); otherwise it only reopens, and the user submits again. It is cleared on use, on cancel, on logout and
-  on organization switch. A full-page redirect loses it. Import, add to group and add to census do not keep theirs.
+  on organization switch. A full-page redirect loses it. Import and adding to a census do not keep theirs.
 
 ## Tests
 

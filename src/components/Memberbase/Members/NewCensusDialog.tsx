@@ -1,5 +1,5 @@
 import { Field, Input, NativeSelect, Stack } from '@chakra-ui/react'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { ModalForm, useModalForm } from '~components/Form/ModalForm'
@@ -31,6 +31,8 @@ const NewCensusForm = () => {
   const censuses = data?.censuses ?? []
   const createGroup = useCreateGroup()
   const duplicateGroup = useDuplicateGroup()
+  // A ref, not the mutation state: a second Enter can arrive before React re-renders.
+  const submitting = useRef(false)
   const {
     register,
     handleSubmit,
@@ -58,6 +60,8 @@ const NewCensusForm = () => {
   }
 
   const onSubmit = async ({ name, source }: NewCensusFormData) => {
+    if (submitting.current) return
+    submitting.current = true
     const title = normalizeCensusName(name)
     try {
       const { id, count } = await create(title, source)
@@ -86,6 +90,8 @@ const NewCensusForm = () => {
         action: buyRoomAction(error as Error),
         ...(writeError?.payment ? paymentErrorToastOptions : {}),
       })
+    } finally {
+      submitting.current = false
     }
   }
 
