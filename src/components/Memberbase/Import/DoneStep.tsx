@@ -21,6 +21,7 @@ import { SectionHeader } from '~components/ui/SectionHeader'
 import { AnalyticsEvents, trackAnalyticsEvent } from '~utils/analytics'
 import { csvDialect, downloadTextFile, toCsv } from '~utils/csv'
 import { type FailedRow, type JobError, failedRowsSheet, mapFailedRows } from './failedRows'
+import type { ColumnTarget } from './autoMatch'
 import type { MemberRecord } from './detectIssues'
 import type { DroppedContact } from './payload'
 import type { ReceiptItem } from './receipt'
@@ -35,6 +36,7 @@ export type NextAction = 'create_vote' | 'return' | 'members'
 type DoneStepProps = {
   jobId: string | null
   table: Table
+  targets: ColumnTarget[]
   records: MemberRecord[]
   /** How many members were sent */
   sent: number
@@ -51,6 +53,7 @@ type DoneStepProps = {
 export const DoneStep = ({
   jobId,
   table,
+  targets,
   records,
   sent,
   sourceRows,
@@ -96,6 +99,8 @@ export const DoneStep = ({
   const downloadFailures = () => {
     const sheet = failedRowsSheet(
       table,
+      targets,
+      records,
       failures.rows,
       t('members.import.done.problem_column', { defaultValue: 'Problem' }),
       describe

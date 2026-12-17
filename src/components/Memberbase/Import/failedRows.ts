@@ -1,4 +1,6 @@
 import type { Table } from '~components/Spreadsheet/readTable'
+import type { ColumnTarget } from './autoMatch'
+import type { MemberRecord } from './detectIssues'
 import type { DroppedContact } from './payload'
 
 /** Which value the backend dropped from a row; `batch` is a failed insert of several members */
@@ -78,13 +80,33 @@ export const mapFailedRows = (
   return { rows: [...byRow.values()].sort((a, b) => a.tableRow - b.tableRow), unplaced }
 }
 
-/** The failed rows as the admin's own columns plus a "Problem" one, ready for `toCsv`. */
+/**
+ * The columns a failed row keeps: the matched ones and the extra info. A password is never written
+ * back out, and a column left as "Don't import" is not part of the member.
+ */
+const keptColumns = (targets: ColumnTarget[]) =>
+  targets.flatMap((target, column) => (target === 'skip' || target === 'password' ? [] : [{ column, target }]))
+
+/**
+ * The failed rows as the admin's own kept columns plus a "Problem" one, ready for `toCsv`. Matched
+ * values come from the reviewed records, so the fixes made in the review are in the file.
+ */
 export const failedRowsSheet = (
   table: Pick<Table, 'header' | 'rows'>,
+  targets: ColumnTarget[],
+  records: MemberRecord[],
   failed: FailedRow[],
   problemHeader: string,
   describe: (error: JobError) => string
-): string[][] => [
-  [...table.header, problemHeader],
-  ...failed.map((row) => [...table.rows[row.tableRow], row.reasons.map(describe).join(' · ')]),
-]
+): string[][] => {
+  const columns = keptColumns(targets)
+  return [
+    [...columns.map(({ column }) => table.header[column]), problemHeader],
+    ...failed.map((row) => [
+      ...columns.map(({ column, target }) =>
+        target === 'extra' ? (table.rows[row.tableRow][column] ?? '') : (records[row.tableRow][target] ?? '')
+      ),
+      row.reasons.map(describe).join(' · '),
+    ]),
+  ]
+}

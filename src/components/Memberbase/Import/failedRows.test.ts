@@ -1,4 +1,6 @@
 import { csvDialect, toCsv } from '~utils/csv'
+import type { ColumnTarget } from './autoMatch'
+import type { MemberRecord } from './detectIssues'
 import { failedRowsSheet, mapFailedRows, parseJobError } from './failedRows'
 
 describe('parseJobError', () => {
@@ -80,12 +82,20 @@ describe('mapFailedRows', () => {
     expect(unplaced.map((error) => error.reason)).toEqual(['batch'])
   })
 
-  it('builds a CSV with the original columns and the problem', () => {
-    const { rows } = mapFailedRows(['line 1: invalid email "a@"'], sourceRows, table)
+  it('builds a CSV with the kept columns, the review fixes and the problem', () => {
+    const file = {
+      header: ['Nom', 'Correu', 'Contrasenya', 'Notes', 'Ignored'],
+      rows: [['Anna', 'a@', 's3cret', 'Soci', 'x']],
+    }
+    const targets: ColumnTarget[] = ['name', 'email', 'password', 'extra', 'skip']
+    // The admin fixed the email in the review: the download carries the fix
+    const records: MemberRecord[] = [{ name: 'Anna', email: 'anna@x.org', password: 's3cret' }]
+    const { rows } = mapFailedRows(['line 1: invalid email "a@"'], [0], table)
     const csv = toCsv(
-      failedRowsSheet(table, rows, 'Problem', () => 'The email is not valid'),
+      failedRowsSheet(file, targets, records, rows, 'Problem', () => 'The email is not valid'),
       csvDialect('es')
     )
-    expect(csv).toBe('﻿Nom;Correu;Problem\r\nAnna;a@;The email is not valid\r\n')
+    expect(csv).toBe('﻿Nom;Correu;Notes;Problem\r\nAnna;anna@x.org;Soci;The email is not valid\r\n')
+    expect(csv).not.toContain('s3cret')
   })
 })

@@ -267,6 +267,7 @@ export const MembersImport = () => {
           <DoneStep
             jobId={submitted.jobId}
             table={table}
+            targets={targets}
             records={records}
             sent={submitted.sent}
             sourceRows={submitted.sourceRows}
