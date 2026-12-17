@@ -102,7 +102,7 @@ export const MatchStep = ({ table, targets, autoMatched, onChange, onCancel, onC
           />
         </Card.Header>
 
-        <Table.Root variant='outline' size='sm'>
+        <Table.Root variant='outline' size='sm' display={{ base: 'block', md: 'table' }}>
           <Table.Header display={{ base: 'none', md: 'table-header-group' }}>
             <Table.Row>
               <Table.ColumnHeader>
@@ -117,7 +117,7 @@ export const MatchStep = ({ table, targets, autoMatched, onChange, onCancel, onC
               </Table.ColumnHeader>
             </Table.Row>
           </Table.Header>
-          <Table.Body>
+          <Table.Body display={{ base: 'block', md: 'table-row-group' }}>
             {table.header.map((header, column) => {
               const target = targets[column]
               // Flagged while it isn't a member field: before keeping it as extra info, and once kept
