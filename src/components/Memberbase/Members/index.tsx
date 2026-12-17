@@ -1,5 +1,5 @@
 import { Box, Button, Card, Checkbox, Flex, Table, Text, useDisclosure } from '@chakra-ui/react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useOutletContext, useSearchParams } from 'react-router'
 import { useRoutedPagination } from '@vocdoni/react-components'
@@ -40,10 +40,17 @@ const MembersTable = () => {
   const openMember = useOpenMember(data)
   const { debouncedSearch } = useOutletContext<MemberbaseTabsContext>()
   const { total } = useMembersCount()
-  const { pagination } = useRoutedPagination()
+  const { page, pagination } = useRoutedPagination()
   const isMobile = useTableAsCards()
   const [searchParams] = useSearchParams()
   const goToFirstPage = useGoToFirstPage()
+  // A new search starts on page 1: on a later page, its matches can sit past the last page and read as no results.
+  const lastSearch = useRef(debouncedSearch)
+  useEffect(() => {
+    if (lastSearch.current === debouncedSearch) return
+    lastSearch.current = debouncedSearch
+    if (page !== 1) goToFirstPage()
+  }, [debouncedSearch])
   const urlSort = parseMemberSort(searchParams)
   const activeSort = urlSort ?? DEFAULT_MEMBER_SORT
   const toggleSort = (field: MemberSortField) =>

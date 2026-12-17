@@ -296,6 +296,37 @@ describe('MembersTable range summary', () => {
   })
 })
 
+describe('MembersTable search', () => {
+  afterEach(() => {
+    outletContext.debouncedSearch = ''
+    navigateMock.mockClear()
+    resetReactProvidersMock()
+  })
+
+  it('moves to page 1 when a search changes on a later page', () => {
+    setDesktop(true)
+    setReactProvidersMock({ useRoutedPagination: () => ({ page: 3, pagination: { lastPage: 5, totalItems: 42 } }) })
+    const { setRows } = renderMembers('/admin/memberbase/members/3')
+    expect(navigateMock).not.toHaveBeenCalled()
+
+    outletContext.debouncedSearch = 'Ada'
+    setRows([...members])
+
+    expect(navigateMock).toHaveBeenCalledTimes(1)
+    expect(navigateMock).toHaveBeenCalledWith('/admin/memberbase/members/1')
+  })
+
+  it('does not navigate when a search changes on page 1', () => {
+    setDesktop(true)
+    const { setRows } = renderMembers('/admin/memberbase/members/1')
+
+    outletContext.debouncedSearch = 'Ada'
+    setRows([...members])
+
+    expect(navigateMock).not.toHaveBeenCalled()
+  })
+})
+
 describe('MembersTable column sorting', () => {
   beforeEach(() => {
     navigateMock.mockClear()
