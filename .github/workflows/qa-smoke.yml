@@ -1,0 +1,212 @@
+name: QA smoke
+
+# Runs the automatable `smoke` cases of docs/qa against a deployed environment and records the run as a `qa-run`
+# issue (see e2e/README.md, "Against a deployed environment"). vocdoni-infra's apply dispatches it after each deploy.
+on:
+  workflow_dispatch:
+    inputs:
+      env:
+        description: Environment to test
+        type: choice
+        options: [stg, lts]
+        default: stg
+      app:
+        description: vocdoni-app commit the environment runs (full sha)
+        required: true
+      api:
+        description: saas-backend commit the environment runs (full sha)
+        required: true
+      assignees:
+        description: GitHub logins to assign the run issue to, comma-separated
+        required: false
+        default: ''
+      promotion:
+        description: URL of the vocdoni-infra promotion PR this run belongs to
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency: qa-smoke-${{ inputs.env }}
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      QA_ENV: ${{ inputs.env }}
+      QA_APP: ${{ inputs.app }}
+      QA_API: ${{ inputs.api }}
+      QA_ASSIGNEES: ${{ inputs.assignees }}
+      QA_PROMOTION: ${{ inputs.promotion }}
+    steps:
+      - name: Validate inputs
+        id: validate
+        run: |
+          set -euo pipefail
+          for sha in "$QA_APP" "$QA_API"; do
+            [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::not a full commit sha (40 hex characters): $sha"; exit 1; }
+          done
+          if [ -n "$QA_ASSIGNEES" ]; then
+            IFS=',' read -ra logins <<< "$QA_ASSIGNEES"
+            for login in "${logins[@]}"; do
+              [[ "$login" =~ ^[A-Za-z0-9-]+$ ]] || { echo "::error::not a GitHub login: $login"; exit 1; }
+            done
+          fi
+          if [ -n "$QA_PROMOTION" ] && ! [[ "$QA_PROMOTION" =~ ^https://github\.com/vocdoni/vocdoni-infra/pull/[0-9]+$ ]]; then
+            echo "::error::not a vocdoni-infra pull request URL: $QA_PROMOTION"
+            exit 1
+          fi
+          case "$QA_ENV" in
+            stg) echo "APP_URL=https://app-stg.vocdoni.io" >> "$GITHUB_ENV"
+                 echo "SAAS_URL=https://saas-api-stg.vocdoni.net" >> "$GITHUB_ENV" ;;
+            lts) echo "APP_URL=https://app.vocdoni.io" >> "$GITHUB_ENV"
+                 echo "SAAS_URL=https://saas-api-lts.vocdoni.net" >> "$GITHUB_ENV" ;;
+            *) echo "::error::unknown env: $QA_ENV"; exit 1 ;;
+          esac
+
+      # The app publishes its short sha in the build-commit meta tag. A different one waits for the deploy to land; an
+      # environment that does not publish it ("unknown") runs anyway, and the issue says the commit was not checked.
+      - name: Check the deployed commit
+        id: deployed
+        run: |
+          set -uo pipefail
+          deployed=''
+          for attempt in $(seq 1 20); do
+            # A failed fetch (a 5xx mid-rollout) is tried again; a page without the tag reads as unknown.
+            page="$(curl -fsSL "$APP_URL/")" || { sleep 30; continue; }
+            deployed="$(grep -o '<meta name="build-commit" content="[^"]*"' <<<"$page" | sed -E 's/.*content="([^"]*)"/\1/' || true)"
+            if [ -z "$deployed" ] || [ "$deployed" = unknown ]; then
+              echo "QA_DEPLOYED=unknown" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            if [ "${#deployed}" -ge 7 ] && [[ "$QA_APP" == "$deployed"* ]]; then
+              echo "QA_DEPLOYED=$deployed" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            sleep 30
+          done
+          echo "::error::$APP_URL serves app ${deployed:-?}, not ${QA_APP:0:7}"
+          exit 1
+
+      # The specs of the app commit the environment runs: main's would test UI it does not have yet.
+      - name: Checkout the deployed app
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.app }}
+          persist-credentials: false
+
+      # The report script comes from this workflow's own commit; the case list it checks comes from the app commit's
+      # docs/qa, so an environment pinned to an older app is judged by its own checklists.
+      - name: Checkout the report script
+        uses: actions/checkout@v4
+        with:
+          path: .qa-tools
+          persist-credentials: false
+          sparse-checkout: scripts/qa-smoke-report.mjs
+          sparse-checkout-cone-mode: false
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright browser
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run the smoke cases
+        id: smoke
+        env:
+          E2E_REMOTE: '1'
+          E2E_INBOX: mailtm
+          PLAYWRIGHT_JSON_OUTPUT_NAME: qa-smoke/results.json
+        run: |
+          set -uo pipefail
+          # The run's secret and the admin password derived from it (runPassword in e2e/smoke/state.ts) are masked in
+          # the log, and the password is redacted from the JSON report: a call log can print a fill() value.
+          secret="$(openssl rand -hex 16)"
+          echo "::add-mask::$secret"
+          password="Qa1-$(printf '%s' "$secret:admin" | sha256sum | cut -c1-20)"
+          echo "::add-mask::$password"
+          export E2E_MAILTM_SECRET="$secret"
+          # LTS holds real users and has no QA account: only the cases that write nothing run there.
+          grep_invert=()
+          [ "$QA_ENV" = lts ] && grep_invert=(--grep-invert @mutating)
+          # The job's outcome is decided after the issue is written, from the report.
+          pnpm exec playwright test --project smoke --reporter=list,json "${grep_invert[@]}" || true
+          [ -f qa-smoke/results.json ] && sed -i "s/$password/[redacted]/g" qa-smoke/results.json
+
+      - name: Record the run issue
+        # After a failed case too, but never for inputs that did not validate.
+        if: always() && steps.validate.outcome == 'success' && steps.deployed.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          mkdir -p qa-smoke
+          gh issue list --label qa-run --state open --json number,title --limit 200 > qa-smoke/open-issues.json
+          node .qa-tools/scripts/qa-smoke-report.mjs --results qa-smoke/results.json --env "$QA_ENV" --app "$QA_APP" \
+            --api "$QA_API" --run-url "$RUN_URL" --promotion "$QA_PROMOTION" \
+            --open-issues qa-smoke/open-issues.json --out qa-smoke
+          # A deploy that lands mid-run mixes two commits into the results: say so, and fail the run.
+          now="$(curl -fsSL "$APP_URL/" | grep -o '<meta name="build-commit" content="[^"]*"' | sed -E 's/.*content="([^"]*)"/\1/' || true)"
+          if [ "$QA_DEPLOYED" = unknown ]; then
+            printf '\n%s does not publish its commit (build-commit meta tag), so the app commit above was not checked.\n' \
+              "$APP_URL" >> qa-smoke/body.md
+          elif [ "$now" != "$QA_DEPLOYED" ]; then
+            printf '\n⚠️ %s moved to app `%s` during the run: some cases may have run against it.\n' "$APP_URL" "${now:-?}" \
+              >> qa-smoke/body.md
+            echo $(( $(cat qa-smoke/failed.txt) + 1 )) > qa-smoke/failed.txt
+          fi
+          existing="$(cat qa-smoke/existing.txt)"
+          mentions="$(printf '%s' "$QA_ASSIGNEES" | sed -E 's/([^,]+)/@\1/g; s/,/, /g')"
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body-file qa-smoke/body.md
+            if [ -n "$QA_ASSIGNEES" ] && ! gh issue edit "$existing" --add-assignee "$QA_ASSIGNEES"; then
+              gh issue comment "$existing" --body "Could not assign this run to ${mentions}."
+            fi
+            echo "Commented on #$existing" >> "$GITHUB_STEP_SUMMARY"
+          else
+            title="$(cat qa-smoke/title.txt)"
+            if [ -n "$QA_ASSIGNEES" ] && url="$(gh issue create --title "$title" --label qa-run \
+                --assignee "$QA_ASSIGNEES" --body-file qa-smoke/body.md)"; then
+              :
+            else
+              # Never lose the run over an assignee GitHub refuses: open it unassigned and name them instead.
+              [ -n "$QA_ASSIGNEES" ] && printf '\nCould not assign this run to %s.\n' "$mentions" >> qa-smoke/body.md
+              url="$(gh issue create --title "$title" --label qa-run --body-file qa-smoke/body.md)"
+            fi
+            echo "Opened $url" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          cat qa-smoke/body.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the Playwright results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-smoke-${{ inputs.env }}
+          # Not the traces or videos (the run account's session token), nor error-context.md: its page snapshot shows a
+          # filled password field in clear text. The screenshots mask it.
+          path: |
+            qa-smoke
+            test-results/**/*.png
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Fail on a failed case
+        run: |
+          failed="$(cat qa-smoke/failed.txt 2>/dev/null || echo 1)"
+          if [ "$failed" != 0 ]; then
+            echo "::error::$failed automated smoke case(s) failed: see the run issue"
+            exit 1
+          fi
