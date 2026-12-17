@@ -27,12 +27,13 @@ describe('editorTextRemarkPlugins', () => {
     expect(container.querySelector('pre, code')).toBeNull()
   })
 
-  it('still renders headings, lists, emphasis and links', () => {
-    const { container } = renderEditorText('# H\n\n- a\n- b\n\n**bold** [l](https://x.y)')
+  it('still renders headings, lists, emphasis, strikethrough and links', () => {
+    const { container } = renderEditorText('# H\n\n- a\n- b\n\n**bold** ~~gone~~ [l](https://x.y)')
 
     expect(container.querySelector('h2')).toHaveTextContent('H')
     expect(container.querySelectorAll('ul > li')).toHaveLength(2)
     expect(container.querySelector('strong')).toHaveTextContent('bold')
+    expect(container.querySelector('del')).toHaveTextContent('gone')
     expect(screen.getByRole('link', { name: 'l' })).toHaveAttribute('href', 'https://x.y')
   })
 })
