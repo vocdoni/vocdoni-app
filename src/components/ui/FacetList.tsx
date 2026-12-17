@@ -1,5 +1,6 @@
 import { Box, Card, chakra, IconButton, useSlotRecipe } from '@chakra-ui/react'
 import type { ElementType, ReactNode, Ref } from 'react'
+import { Link } from 'react-router'
 import { CheckIcon } from '~theme/icons'
 import { FacetList as facetListRecipe } from '~theme/recipes/facetList'
 import { quantity } from '~utils/numbers'
@@ -40,15 +41,18 @@ export type FacetItemProps = {
   label: string
   count?: number
   selected: boolean
-  onSelect: () => void
+  /** Called on click; a row with `to` navigates by itself. */
+  onSelect?: () => void
   /** Drawn before the label. */
   icon?: ElementType
   /** `single` marks the row as pressed; `multiple` makes it a checkbox with a mark. */
   mode?: 'single' | 'multiple'
+  /** A single row with `to` is a link to the page it shows, so it can be opened in a new tab. */
+  to?: string
 }
 
 /** A row that scopes the list: its label, a count and whether it is the one (or one of the ones) chosen. */
-export const FacetItem = ({ label, count, selected, onSelect, icon: Icon, mode = 'single' }: FacetItemProps) => {
+export const FacetItem = ({ label, count, selected, onSelect, icon: Icon, mode = 'single', to }: FacetItemProps) => {
   const styles = useSlotRecipe({ recipe: facetListRecipe })()
   // The shared checkbox's box, drawn here: Chakra's Root is a label, which cannot wrap a button.
   const checkboxStyles = useSlotRecipe({ key: 'checkbox' })({ size: 'md', variant: 'solid' })
@@ -80,6 +84,16 @@ export const FacetItem = ({ label, count, selected, onSelect, icon: Icon, mode =
       <chakra.button type='button' role='checkbox' aria-checked={selected} css={styles.item} onClick={onSelect}>
         {content}
       </chakra.button>
+    )
+  }
+
+  if (to) {
+    return (
+      <chakra.a asChild css={styles.item}>
+        <Link to={to} aria-current={selected ? 'page' : undefined} onClick={onSelect}>
+          {content}
+        </Link>
+      </chakra.a>
     )
   }
 

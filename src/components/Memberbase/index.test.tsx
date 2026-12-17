@@ -75,49 +75,49 @@ describe('members rail', () => {
     membersQuery.data = { members: [], pagination: { totalItems: 1234, lastPage: 124, currentPage: 1 } }
     renderTabs()
 
-    expect(await screen.findByRole('button', { name: /All members/ })).toHaveTextContent('All members1,234')
+    expect(await screen.findByRole('link', { name: /All members/ })).toHaveTextContent('All members1,234')
   })
 
   it('shows an empty memberbase as zero', async () => {
     membersQuery.data = { members: [], pagination: { totalItems: 0, lastPage: 1, currentPage: 1 } }
     renderTabs()
 
-    expect(await screen.findByRole('button', { name: /All members/ })).toHaveTextContent('All members0')
+    expect(await screen.findByRole('link', { name: /All members/ })).toHaveTextContent('All members0')
   })
 
   it('shows no count until the total is known', async () => {
     renderTabs()
 
-    expect(await screen.findByRole('button', { name: /All members/ })).toHaveTextContent(/^All members$/)
+    expect(await screen.findByRole('link', { name: /All members/ })).toHaveTextContent(/^All members$/)
   })
 
   it('lists each census with its member count, and not the auto group', async () => {
     renderTabs()
 
-    expect(await screen.findByRole('button', { name: /Board/ })).toHaveTextContent('Board12')
-    expect(screen.getByRole('button', { name: /Assembly/ })).toHaveTextContent('Assembly40')
+    expect(await screen.findByRole('link', { name: /Board/ })).toHaveTextContent('Board12')
+    expect(screen.getByRole('link', { name: /Assembly/ })).toHaveTextContent('Assembly40')
     expect(screen.queryByRole('button', { name: /Every member/ })).not.toBeInTheDocument()
   })
 
-  it('marks All members as pressed when no census is open', async () => {
+  it('marks All members as the current page when no census is open', async () => {
     renderTabs()
 
-    expect(await screen.findByRole('button', { name: /All members/ })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByRole('button', { name: /Board/ })).toHaveAttribute('aria-pressed', 'false')
+    expect(await screen.findByRole('link', { name: /All members/ })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('link', { name: /Board/ })).not.toHaveAttribute('aria-current')
   })
 
-  it('marks the census in the URL as pressed', async () => {
+  it('marks the census in the URL as the current page', async () => {
     renderTabs('/admin/memberbase/members/1?census=c2')
 
-    expect(await screen.findByRole('button', { name: /Assembly/ })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByRole('button', { name: /All members/ })).toHaveAttribute('aria-pressed', 'false')
+    expect(await screen.findByRole('link', { name: /Assembly/ })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('link', { name: /All members/ })).not.toHaveAttribute('aria-current')
   })
 
   it('opens a census in the URL on page 1, keeping the sort', async () => {
     const user = userEvent.setup()
     const router = renderTabs('/admin/memberbase/members/2?limit=50&sortBy=email&sortOrder=desc')
 
-    await user.click(await screen.findByRole('button', { name: /Board/ }))
+    await user.click(await screen.findByRole('link', { name: /Board/ }))
 
     expect(router.state.location.pathname).toBe('/admin/memberbase/members/1')
     expect(router.state.location.search).toBe('?sortBy=email&sortOrder=desc&census=c1')
@@ -127,7 +127,7 @@ describe('members rail', () => {
     const user = userEvent.setup()
     const router = renderTabs('/admin/memberbase/members/1?census=c1')
 
-    await user.click(await screen.findByRole('button', { name: /All members/ }))
+    await user.click(await screen.findByRole('link', { name: /All members/ }))
 
     expect(router.state.location.search).toBe('')
   })
@@ -145,7 +145,7 @@ describe('members rail', () => {
     renderTabs()
 
     expect(await screen.findByText('Could not load the censuses')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /Board/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Board/ })).not.toBeInTheDocument()
   })
 })
 
@@ -190,7 +190,7 @@ describe('members rail search', () => {
     const router = renderSearchPage()
 
     await user.type(screen.getByRole('textbox', { name: 'Search members' }), 'ada')
-    await user.click(await screen.findByRole('button', { name: /Board/ }))
+    await user.click(await screen.findByRole('link', { name: /Board/ }))
     await user.click(await screen.findByRole('button', { name: 'Keep editing' }))
 
     expect(screen.getByRole('textbox', { name: 'Search members' })).toHaveValue('ada')
@@ -203,7 +203,7 @@ describe('members rail search', () => {
     const router = renderSearchPage()
 
     await user.type(screen.getByRole('textbox', { name: 'Search members' }), 'ada')
-    await user.click(await screen.findByRole('button', { name: /Board/ }))
+    await user.click(await screen.findByRole('link', { name: /Board/ }))
 
     await waitFor(() => expect(router.state.location.search).toBe('?census=c1'))
     expect(screen.getByRole('textbox', { name: 'Search members' })).toHaveValue('')

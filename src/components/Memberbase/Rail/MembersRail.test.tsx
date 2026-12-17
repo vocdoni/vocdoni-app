@@ -38,9 +38,9 @@ const census = (id: string, title: string) => ({
 })
 
 // The route element is fixed, so a navigation (not a rerender) makes the rail read the mocked query again.
-const renderRail = () => {
+const renderRail = (path = '/admin/memberbase/members/1') => {
   const router = createTestMemoryRouter([{ path: '*', element: <MembersRail /> }], {
-    initialEntries: ['/admin/memberbase/members/1'],
+    initialEntries: [path],
   })
   render(<TestRouterProvider router={router} />)
   let visit = 0
@@ -52,6 +52,22 @@ const renderRail = () => {
 }
 
 const editToggle = () => screen.queryByRole('button', { name: /Edit censuses|Done, back to the list/ })
+
+describe('MembersRail links', () => {
+  afterEach(() => {
+    groupsQuery.censuses = []
+  })
+
+  it('links all members and each census to its page, marking the one shown as the current page', () => {
+    groupsQuery.censuses = [census('c1', 'Board')]
+    renderRail('/admin/memberbase/members/1?census=c1')
+
+    expect(screen.getByRole('link', { name: /All members/ })).toHaveAttribute('href', '/admin/memberbase/members/1')
+    expect(screen.getByRole('link', { name: /All members/ })).not.toHaveAttribute('aria-current')
+    expect(screen.getByRole('link', { name: /Board/ })).toHaveAttribute('href', '/admin/memberbase/members/1?census=c1')
+    expect(screen.getByRole('link', { name: /Board/ })).toHaveAttribute('aria-current', 'page')
+  })
+})
 
 describe('MembersRail edit mode', () => {
   afterEach(() => {

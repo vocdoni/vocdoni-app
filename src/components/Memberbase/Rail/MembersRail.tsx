@@ -13,7 +13,7 @@ import { CensusEditList } from './CensusEditList'
 // The censuses of the organization beside the members list: all members, or one census's members.
 export const MembersRail = () => {
   const { t } = useTranslation()
-  const { censusId, setCensus } = useCensusParam()
+  const { censusId, censusHref } = useCensusParam()
   // Unfiltered total: the rail counts the whole memberbase while the table is searched.
   const { total } = useMembersCount()
   const { data, isLoading, error } = useAllGroups()
@@ -35,7 +35,7 @@ export const MembersRail = () => {
           icon={UsersIcon}
           count={total}
           selected={censusId === null}
-          onSelect={() => setCensus(null)}
+          to={censusHref(null)}
         />
       </FacetSection>
       <FacetSection
@@ -70,7 +70,7 @@ export const MembersRail = () => {
               label={census.title}
               count={census.membersCount}
               selected={census.id === censusId}
-              onSelect={() => setCensus(census.id)}
+              to={censusHref(census.id)}
             />
           ))
         )}

@@ -1,7 +1,7 @@
 import userEvent from '@testing-library/user-event'
 import { EditIcon } from '~theme/icons'
 import { quantity } from '~utils/numbers'
-import { render, screen } from '~src/test-utils'
+import { createTestMemoryRouter, render, screen, TestRouterProvider } from '~src/test-utils'
 import { FacetEditBox, FacetEditRow, FacetHint, FacetItem, FacetRail, FacetSection } from './FacetList'
 
 describe('FacetList', () => {
@@ -32,6 +32,35 @@ describe('FacetList', () => {
 
     rerender(<FacetItem label='All' count={1234} selected onSelect={onSelect} />)
     expect(screen.getByRole('button', { name: /^All/ })).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('renders a single row with a path as a link, marked as the page when chosen', async () => {
+    const onSelect = vi.fn()
+    const renderRow = (selected: boolean) => {
+      const router = createTestMemoryRouter(
+        [
+          {
+            path: '*',
+            element: <FacetItem label='Board' selected={selected} to='/members?census=c1' onSelect={onSelect} />,
+          },
+        ],
+        { initialEntries: ['/'] }
+      )
+      return render(<TestRouterProvider router={router} />)
+    }
+    const { unmount } = renderRow(false)
+
+    const link = screen.getByRole('link', { name: 'Board' })
+    expect(link).toHaveAttribute('href', '/members?census=c1')
+    expect(link).not.toHaveAttribute('aria-current')
+    expect(link).not.toHaveAttribute('aria-pressed')
+
+    await userEvent.click(link)
+    expect(onSelect).toHaveBeenCalledTimes(1)
+    unmount()
+
+    renderRow(true)
+    expect(screen.getByRole('link', { name: 'Board' })).toHaveAttribute('aria-current', 'page')
   })
 
   it('shows a multiple row as a checked checkbox', () => {

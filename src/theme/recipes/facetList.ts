@@ -42,7 +42,7 @@ export const FacetList = defineSlotRecipe({
       color: 'fg.muted',
       focusVisibleRing: 'inside',
       _hover: { bg: 'state.hover.bg' },
-      '&[aria-pressed=true], &[aria-checked=true]': {
+      '&[aria-pressed=true], &[aria-checked=true], &[aria-current=page]': {
         bg: 'accent.subtle',
         color: 'fg',
         fontWeight: 'semibold',
