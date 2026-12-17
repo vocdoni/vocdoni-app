@@ -228,6 +228,22 @@ const GROUPS = [
     isAutoGroup: false,
   },
 ]
+const LABELS = [
+  {
+    id: 'l00000000000000000000001',
+    name: 'Board',
+    membersCount: 4,
+    createdAt: '2026-05-16T09:00:00.000Z',
+    updatedAt: '2026-06-10T09:00:00.000Z',
+  },
+  {
+    id: 'l00000000000000000000002',
+    name: 'Volunteers',
+    membersCount: 2,
+    createdAt: '2026-05-20T09:00:00.000Z',
+    updatedAt: '2026-06-11T09:00:00.000Z',
+  },
+]
 
 // ---- processes ----------------------------------------------------------------------------
 // Vote dates sit far from FIXED_NOW on purpose: the public SSR pages are rendered with the real
@@ -959,6 +975,17 @@ on('GET', '/organizations/[^/]+/members', (m, q) => {
   const list = s ? MEMBERS.filter((x) => JSON.stringify(x).toLowerCase().includes(s)) : MEMBERS
   return { members: list, pagination: pagination(list.length) }
 })
+on('GET', '/organizations/[^/]+/members/summary', (m, q) => {
+  const s = (q.get('search') || '').toLowerCase()
+  const matching = s ? MEMBERS.filter((x) => JSON.stringify(x).toLowerCase().includes(s)).length : MEMBERS.length
+  return {
+    total: MEMBERS.length,
+    matching,
+    conditions: { noEmail: 0, noPhone: 0, noContact: 0, invalidEmail: 0, minor: 0, under30: 0 },
+    labels: Object.fromEntries(LABELS.map((label) => [label.id, label.membersCount])),
+  }
+})
+on('GET', '/organizations/[^/]+/labels', () => ({ labels: LABELS, max: 10 }))
 on('GET', '/organizations/[^/]+/groups', () => ({ groups: GROUPS, pagination: pagination(GROUPS.length) }))
 on('GET', '/organizations/[^/]+/groups/([^/]+)', (m) => GROUPS.find((g) => g.id === m[1]) || GROUPS[0])
 on('GET', '/organizations/[^/]+/groups/([^/]+)/members', (m) => {
