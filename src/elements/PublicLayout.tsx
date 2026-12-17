@@ -2,6 +2,7 @@ import { Box, Flex } from '@chakra-ui/react'
 import { lazy, PropsWithChildren, ReactNode, Suspense, useEffect, useState } from 'react'
 import AnnouncementBanner from '~components/Layout/AnnouncementBanner'
 import DemoBanner from '~components/Layout/DemoBanner'
+import { ErrorBoundary } from '~components/Layout/ErrorBoundary'
 import Footer from '~components/Layout/Footer'
 import Navbar from '~components/Navbar'
 import { PageContainer } from '~components/ui/PageContainer'
@@ -70,10 +71,13 @@ const PublicLayout = ({
           )}
         </PageContainer>
       </Box>
+      {/* A chat chunk that fails to load must not take the page down. */}
       {enableChat && mounted ? (
-        <Suspense fallback={null}>
-          <CrispChat />
-        </Suspense>
+        <ErrorBoundary fallback={null}>
+          <Suspense fallback={null}>
+            <CrispChat />
+          </Suspense>
+        </ErrorBoundary>
       ) : null}
       {showLimitedAnnouncementBanner && <AnnouncementBanner limited />}
       <PageContainer asChild>
