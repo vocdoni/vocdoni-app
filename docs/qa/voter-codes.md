@@ -23,19 +23,19 @@ no second email, and the first email's code leads to the ballot. Again after 60 
 the same code.
 
 **O2. A wrong code.** `full` Identify as M1 and type a wrong code: `40104`, "The code is not correct. Check the
-digits or ask for a new one below."; the right code then still leads to the ballot.
+digits and try again."; the right code then still leads to the ballot.
 
 **O3. Too many wrong codes.** `full` Identify as M1 and type 5 wrong codes: the fifth gives `40105`, "Too many wrong
 codes. Go back and identify again to get a new one.", and the right code is refused too. "Send it again" gives
 `40106`, "This code has expired. Start over to get a new one." "Back" and identifying again (once the wait allows,
 which failed attempts lengthen) sends a new code that leads to the ballot.
 
-**O4. Resends spent.** `full` Identify as M1 and press "Send it again" three times, each once its countdown ends
-("You can ask for it again in `<n>` seconds.", 60 seconds, then 2 minutes before the third): each email carries the
-same code. A fourth gives `40017`, "You can't request more codes for this attempt. Start over to get a new one."
-"Back" and identifying within the wait gives `40103`, "A code was sent a moment ago. You can ask again in `<n>`
-seconds."; once it passes, a new code arrives. The earlier code, still within its 15 minutes, gives `40104` like any
-wrong code, and the new one leads to the ballot.
+**O4. Resends spent.** `full` Identify as M1 and press "Send it again" three times, each once its countdown ends ("You
+can ask for it again in `<n>` seconds.", or minutes over one: 60 seconds, then 2 minutes before the third): each email
+carries the same code. A fourth gives `40017`, "You can't request more codes for this attempt. Start over to get a new
+one." "Back" and identifying within the wait gives `40103`, "Please wait `<n>` seconds before asking for another code."
+(minutes or hours for longer waits); once it passes, a new code arrives. The earlier code, still within its 15 minutes,
+gives `40104` like any wrong code, and the new one leads to the ballot.
 
 **O5. An expired code.** `full` Identify as M1 and wait 16 minutes: the code gives `40106`, "This code has expired.
 Start over to get a new one." "Back" and identifying again sends a new code that leads to the ballot.
