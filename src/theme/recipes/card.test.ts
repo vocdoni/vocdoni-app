@@ -16,6 +16,14 @@ describe('Card ballot variant', () => {
   })
 })
 
+describe('Card focus', () => {
+  it('draws no focus ring on a card that takes focus only from code', () => {
+    const card = system.sva(system.getSlotRecipe('card'))
+
+    expect(layer(card({ variant: 'frame' }).root)['&[tabindex="-1"]:focus-visible']).toMatchObject({ outline: 'none' })
+  })
+})
+
 describe('Card list-item variant', () => {
   const card = system.sva(system.getSlotRecipe('card'))
   const listItem = card({ variant: 'list-item', size: 'sm' })

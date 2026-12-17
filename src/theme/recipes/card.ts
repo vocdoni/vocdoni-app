@@ -48,6 +48,8 @@ const voterCard = {
 export const Card = defineSlotRecipe({
   slots: cardAnatomy.keys(),
   base: {
+    // A card that takes focus only from code (the members list, after a delete) draws no ring around itself.
+    root: { '&[tabindex="-1"]:focus-visible': { outline: 'none' } },
     // The card's inner edge is the guide's: 16px on a phone, 22px from a tablet.
     header: { px: { base: '4', md: 'card' }, pt: '4', pb: '3' },
     // Rows after the header are told apart by a hairline.
