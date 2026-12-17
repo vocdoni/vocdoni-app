@@ -327,7 +327,7 @@ describe('MembersTable search', () => {
     setRows([...members])
 
     expect(navigateMock).toHaveBeenCalledTimes(1)
-    expect(navigateMock).toHaveBeenCalledWith('/admin/memberbase/members/1')
+    expect(navigateMock).toHaveBeenCalledWith('/admin/memberbase/members/1', { replace: true })
   })
 
   it('does not navigate when a search changes on page 1', () => {

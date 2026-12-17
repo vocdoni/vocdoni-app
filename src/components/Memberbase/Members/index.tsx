@@ -47,12 +47,13 @@ const MembersTable = () => {
   if (!openMember.hasChanges) layout.current = isCards
   const [searchParams] = useSearchParams()
   const goToFirstPage = useGoToFirstPage()
+  const replaceWithFirstPage = useGoToFirstPage({ replace: true })
   // A new search starts on page 1: on a later page, its matches can sit past the last page and read as no results.
   const lastSearch = useRef(debouncedSearch)
   useEffect(() => {
     if (lastSearch.current === debouncedSearch) return
     lastSearch.current = debouncedSearch
-    if (page !== 1) goToFirstPage()
+    if (page !== 1) replaceWithFirstPage()
   }, [debouncedSearch])
   const urlSort = parseMemberSort(searchParams)
   const activeSort = urlSort ?? DEFAULT_MEMBER_SORT
