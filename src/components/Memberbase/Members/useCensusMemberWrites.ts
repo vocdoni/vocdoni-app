@@ -48,7 +48,7 @@ export const useCensusMemberWrites = () => {
       }
     )
 
-  // No confirmation and no undo: the members can be added back to the census.
+  // No confirmation here: the caller asks first, since a vote that uses the census loses these members.
   const removeMembers = (census: Group, memberIds: string[], onDone: () => void) =>
     write(
       census,

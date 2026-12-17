@@ -638,6 +638,7 @@ describe('MembersTable toolbar and rows', () => {
     await user.click(screen.getByRole('checkbox', { name: 'Select Ada Lovelace' }))
     expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Remove from census' }))
+    await user.click(screen.getByRole('button', { name: 'Remove members' }))
 
     expect(groupUpdate.mutate).toHaveBeenCalledTimes(1)
     expect(groupUpdate.mutate).toHaveBeenCalledWith(

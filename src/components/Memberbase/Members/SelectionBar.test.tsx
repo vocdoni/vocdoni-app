@@ -1,7 +1,7 @@
 import userEvent from '@testing-library/user-event'
 import { ApiErrorCode } from '@vocdoni/api-client'
 import { ApiError, ErrorCode } from '~components/Auth/api'
-import { render, screen } from '~src/test-utils'
+import { render, screen, within } from '~src/test-utils'
 import type { Group } from '~src/queries/groups'
 import { MemberBulkActions } from './SelectionBar'
 
@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
   censusId: null as string | null,
   update: vi.fn(),
   resetSelectedRows: vi.fn(),
+  goToFirstPage: vi.fn(),
   toast: vi.fn(),
 }))
 
@@ -24,6 +25,7 @@ vi.mock('~src/queries/groups', async (importOriginal) => {
 
 vi.mock('./membersNavigation', () => ({
   useCensusParam: () => ({ censusId: mocks.censusId, setCensus: vi.fn() }),
+  useGoToFirstPage: () => mocks.goToFirstPage,
 }))
 
 vi.mock('../TableProvider', () => ({
@@ -137,8 +139,14 @@ describe('MemberBulkActions: remove from a census', () => {
     mocks.censusId = 'c1'
     mocks.update.mockReset()
     mocks.resetSelectedRows.mockReset()
+    mocks.goToFirstPage.mockReset()
     mocks.toast.mockReset()
   })
+
+  const askToRemove = async () => {
+    await userEvent.click(screen.getByRole('button', { name: 'Remove from census' }))
+    return screen.getByRole('dialog')
+  }
 
   it('offers only removal in a census, with no add menu or delete', () => {
     renderBar()
@@ -148,9 +156,25 @@ describe('MemberBulkActions: remove from a census', () => {
     expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument()
   })
 
-  it('removes the selected members from the census, with no confirmation', async () => {
+  it('asks before removing, without the vote warning when no vote uses the census', async () => {
     renderBar()
-    await userEvent.click(screen.getByRole('button', { name: 'Remove from census' }))
+    const dialog = await askToRemove()
+
+    expect(within(dialog).getByText('Remove from "Board"?')).toBeInTheDocument()
+    expect(within(dialog).queryByText(/Votes use this census/)).not.toBeInTheDocument()
+    expect(mocks.update).not.toHaveBeenCalled()
+  })
+
+  it('warns that votes use the census and removes the selected members once confirmed', async () => {
+    mocks.censuses = [{ ...census('c1', 'Board', 3), censusIds: ['p1'] }]
+    renderBar()
+    const dialog = await askToRemove()
+
+    expect(
+      within(dialog).getByText(/Votes use this census: these members will no longer be able to vote/)
+    ).toBeInTheDocument()
+    expect(mocks.update).not.toHaveBeenCalled()
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Remove members' }))
 
     expect(mocks.update).toHaveBeenCalledTimes(1)
     expect(mocks.update).toHaveBeenCalledWith(
@@ -159,12 +183,22 @@ describe('MemberBulkActions: remove from a census', () => {
     )
   })
 
-  it('sends one removal when the button is clicked twice before it settles', async () => {
+  it('sends nothing when the removal is cancelled', async () => {
+    renderBar()
+    const dialog = await askToRemove()
+    await userEvent.click(within(dialog).getByRole('button', { name: 'No, go back' }))
+
+    expect(mocks.update).not.toHaveBeenCalled()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('sends one removal when confirm is clicked twice before it settles', async () => {
     mocks.update.mockImplementation(() => undefined)
     renderBar()
-    const remove = screen.getByRole('button', { name: 'Remove from census' })
-    await userEvent.click(remove)
-    await userEvent.click(remove)
+    const dialog = await askToRemove()
+    const confirm = within(dialog).getByRole('button', { name: 'Remove members' })
+    await userEvent.click(confirm)
+    await userEvent.click(confirm)
 
     expect(mocks.update).toHaveBeenCalledTimes(1)
   })
@@ -179,7 +213,8 @@ describe('MemberBulkActions: remove from a census', () => {
       )
     )
     renderBar()
-    await userEvent.click(screen.getByRole('button', { name: 'Remove from census' }))
+    const dialog = await askToRemove()
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Remove members' }))
 
     expect(mocks.toast).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -189,16 +224,22 @@ describe('MemberBulkActions: remove from a census', () => {
       })
     )
     expect(mocks.resetSelectedRows).not.toHaveBeenCalled()
+    expect(mocks.goToFirstPage).not.toHaveBeenCalled()
   })
 
-  it('clears the selection and says how many left once removed', async () => {
+  it('clears the selection, goes to page 1 and says how many left once removed', async () => {
     mocks.update.mockImplementation((_variables, options) => options.onSuccess())
     renderBar()
-    await userEvent.click(screen.getByRole('button', { name: 'Remove from census' }))
+    const dialog = await askToRemove()
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Remove members' }))
 
     expect(mocks.toast).toHaveBeenCalledWith(
       expect.objectContaining({ title: '2 members removed from "Board".', type: 'success' })
     )
     expect(mocks.resetSelectedRows).toHaveBeenCalledTimes(1)
+    expect(mocks.goToFirstPage).toHaveBeenCalledTimes(1)
+    expect(mocks.resetSelectedRows.mock.invocationCallOrder[0]).toBeLessThan(
+      mocks.goToFirstPage.mock.invocationCallOrder[0]
+    )
   })
 })

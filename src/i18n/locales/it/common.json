@@ -1009,7 +1009,13 @@
       "renamed": "«{{old}}» ora si chiama «{{name}}».",
       "save_name": "Salva nome",
       "title": "Censimenti",
-      "create_vote_all": "Crea una votazione con tutti i membri"
+      "create_vote_all": "Crea una votazione con tutti i membri",
+      "remove_confirm": {
+        "confirm": "Rimuovi i membri",
+        "description": "I membri restano nell’elenco dei membri e negli altri censimenti in cui si trovano.",
+        "title": "Rimuovere da «{{name}}»?",
+        "warning": "Alcune votazioni usano questo censimento: questi membri non potranno più votarvi."
+      }
     },
     "rail": {
       "label": "Censimenti e filtri"

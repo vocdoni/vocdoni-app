@@ -1009,7 +1009,13 @@
       "renamed": "«{{old}}» ara es diu «{{name}}».",
       "save_name": "Desa el nom",
       "title": "Censos",
-      "create_vote_all": "Fes una votació amb tots els membres"
+      "create_vote_all": "Fes una votació amb tots els membres",
+      "remove_confirm": {
+        "confirm": "Treu els membres",
+        "description": "Els membres es mantenen a la llista de membres i als altres censos on són.",
+        "title": "Treure de «{{name}}»?",
+        "warning": "Hi ha votacions que fan servir aquest cens: aquests membres deixaran de poder-hi votar."
+      }
     },
     "rail": {
       "label": "Censos i filtres"

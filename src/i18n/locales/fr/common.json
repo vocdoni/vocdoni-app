@@ -1009,7 +1009,13 @@
       "renamed": "« {{old}} » s'appelle maintenant « {{name}} ».",
       "save_name": "Enregistrer le nom",
       "title": "Listes électorales",
-      "create_vote_all": "Créer un vote avec tous les membres"
+      "create_vote_all": "Créer un vote avec tous les membres",
+      "remove_confirm": {
+        "confirm": "Retirer les membres",
+        "description": "Les membres restent dans la liste des membres et dans les autres listes électorales où ils figurent.",
+        "title": "Retirer de « {{name}} » ?",
+        "warning": "Des votes utilisent cette liste électorale : ces membres ne pourront plus y voter."
+      }
     },
     "rail": {
       "label": "Listes électorales et filtres"

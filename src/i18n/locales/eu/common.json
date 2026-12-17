@@ -970,7 +970,13 @@
       "renamed": "«{{old}}» izena orain «{{name}}» da.",
       "save_name": "Gorde izena",
       "title": "Erroldak",
-      "create_vote_all": "Sortu botazioa kide guztiekin"
+      "create_vote_all": "Sortu botazioa kide guztiekin",
+      "remove_confirm": {
+        "confirm": "Kendu kideak",
+        "description": "Kideak kideen zerrendan eta dauden beste erroldetan geratuko dira.",
+        "title": "«{{name}}» erroldatik kendu?",
+        "warning": "Errolda hau erabiltzen duten botazioak daude: kide hauek ezin izango dute haietan bozkatu."
+      }
     },
     "rail": {
       "label": "Erroldak eta iragazkiak"

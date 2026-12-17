@@ -970,7 +970,13 @@
       "renamed": "\"{{old}}\" is now called \"{{name}}\".",
       "save_name": "Save name",
       "title": "Censuses",
-      "create_vote_all": "Create a vote with all members"
+      "create_vote_all": "Create a vote with all members",
+      "remove_confirm": {
+        "confirm": "Remove members",
+        "description": "The members stay in the members list and in the other censuses they are in.",
+        "title": "Remove from \"{{name}}\"?",
+        "warning": "Votes use this census: these members will no longer be able to vote in them."
+      }
     },
     "rail": {
       "label": "Censuses and filters"

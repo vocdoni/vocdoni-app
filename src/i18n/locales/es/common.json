@@ -1009,7 +1009,13 @@
       "renamed": "«{{old}}» se llama ahora «{{name}}».",
       "save_name": "Guardar nombre",
       "title": "Censos",
-      "create_vote_all": "Crear una votación con todos los miembros"
+      "create_vote_all": "Crear una votación con todos los miembros",
+      "remove_confirm": {
+        "confirm": "Quitar miembros",
+        "description": "Los miembros siguen en la lista de miembros y en los demás censos en los que estén.",
+        "title": "¿Quitar de «{{name}}»?",
+        "warning": "Hay votaciones que usan este censo: estos miembros dejarán de poder votar en ellas."
+      }
     },
     "rail": {
       "label": "Censos y filtros"
