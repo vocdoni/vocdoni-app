@@ -110,11 +110,12 @@ const OAuthCallback = ({ relocate = (url) => window.location.replace(url) }: OAu
       finish(to)
     }
 
-    // No stored flow: revisiting the callback after success (Back button). Redirect silently
-    // when already logged in; show expired error only for logged-out users.
+    // No stored flow: a signed-in user revisiting the bare callback (Back after success) is sent on
+    // silently; a returning code or error means the flow expired, e.g. a slow link at Google.
     if (!flow) {
-      if (isAuthenticated) return finish(Routes.dashboard.base)
-      return fail('expired', Routes.auth.signIn)
+      const returned = params.has('code') || params.has('error')
+      if (isAuthenticated && !returned) return finish(Routes.dashboard.base)
+      return fail('expired', isAuthenticated ? Routes.dashboard.base : Routes.auth.signIn)
     }
     const errorParam = params.get('error')
     const code = params.get('code')
