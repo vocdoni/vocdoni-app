@@ -392,4 +392,24 @@ describe('MembersImport', () => {
     expect(screen.queryByText(/E11000/)).toBeNull()
     expect(screen.getByRole('button', { name: 'Download the 2 rows' })).toBeInTheDocument()
   })
+
+  it('moves the focus to the step title on each step, and reads the outcome from one live region', async () => {
+    members.job = { jobId: 'job-1', status: 'completed', result: { added: 2, total: 2, progress: 100 }, errors: [] }
+    const user = userEvent.setup()
+    renderWizard()
+    const title = screen.getByRole('heading', { level: 1, name: 'Import members' })
+    const status = screen.getByRole('status')
+    expect(status).toBeEmptyDOMElement()
+
+    await upload(user)
+    expect(await screen.findByText('We matched 4 of 5 columns. Check them, then continue.')).toBeInTheDocument()
+    expect(title).toHaveFocus()
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    expect(title).toHaveFocus()
+
+    await user.click(screen.getByRole('button', { name: 'Import 2 members' }))
+    await waitFor(() => expect(status).toHaveTextContent('2 members added'))
+    // Still the same region: it was not remounted with the done step
+    expect(status).toBeInTheDocument()
+  })
 })

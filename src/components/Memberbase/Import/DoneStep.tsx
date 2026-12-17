@@ -48,6 +48,8 @@ type DoneStepProps = {
   onNext: (next: NextAction) => void
   /** The job ended: it no longer needs following from the members list */
   onSettled: () => void
+  /** Reads the outcome out in the wizard's live region, which stays mounted */
+  onAnnounce: (text: string) => void
 }
 
 export const DoneStep = ({
@@ -62,6 +64,7 @@ export const DoneStep = ({
   returnTo,
   onNext,
   onSettled,
+  onAnnounce,
 }: DoneStepProps) => {
   const { t, i18n } = useTranslation()
   const format = (value: number) => value.toLocaleString(i18n.resolvedLanguage)
@@ -77,6 +80,17 @@ export const DoneStep = ({
   useEffect(() => {
     if (completed || job.failed) onSettled()
   }, [completed, job.failed, onSettled])
+
+  const addedText = t('members.import.done.added', {
+    count: added,
+    formattedCount: format(added),
+    defaultValue_one: '{{formattedCount}} member added',
+    defaultValue_other: '{{formattedCount}} members added',
+  })
+  // A failed job says so in its own alert, so only a finished import is read out here
+  useEffect(() => {
+    if (completed) onAnnounce(addedText)
+  }, [completed, addedText, onAnnounce])
 
   const describe = (error: JobError) => {
     switch (error.reason) {
@@ -288,16 +302,11 @@ export const DoneStep = ({
 
   return (
     <Stack gap='5'>
-      <Flex align='center' gap='3' role='status'>
+      <Flex align='center' gap='3'>
         <Icon as={SuccessIcon} boxSize='icon.xl' color='fg.success' aria-hidden />
         <Box>
           <Heading as='h2' textStyle='section-title'>
-            {t('members.import.done.added', {
-              count: added,
-              formattedCount: format(added),
-              defaultValue_one: '{{formattedCount}} member added',
-              defaultValue_other: '{{formattedCount}} members added',
-            })}
+            {addedText}
           </Heading>
           {/* ph-no-capture: the file name can be personal */}
           <Text textStyle='body-sm' color='fg.muted' className='ph-no-capture'>

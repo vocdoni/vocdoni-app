@@ -1,4 +1,4 @@
-import { Icon, Link, Stack } from '@chakra-ui/react'
+import { Icon, Link, Stack, VisuallyHidden } from '@chakra-ui/react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { generatePath, Link as RouterLink, useBlocker, useNavigate, useSearchParams } from 'react-router'
@@ -87,6 +87,15 @@ export const MembersImport = () => {
   const [isSubmitting, setIsSubmitting] = useState(false)
   // A ref, not the state: a second click can land before the state update has rendered
   const submitGuard = useRef(false)
+  // The step change swaps the whole page under the same URL: the new title takes the focus
+  const title = useRef<HTMLHeadingElement>(null)
+  const shownStep = useRef(step)
+  const [outcome, setOutcome] = useState('')
+  useEffect(() => {
+    if (shownStep.current === step) return
+    shownStep.current = step
+    title.current?.focus()
+  }, [step])
 
   // Matched or reviewed rows that aren't sent yet: leaving the page or the app would drop them
   const isUnsent = (step === 'match' || step === 'review') && !addMembers.isPending && !isSubmitting
@@ -234,7 +243,9 @@ export const MembersImport = () => {
               {t('memberbase.title', { defaultValue: 'Members' })}
             </RouterLink>
           </Link>
-          <PageTitle>{t('members.import.title', { defaultValue: 'Import members' })}</PageTitle>
+          <PageTitle ref={title} tabIndex={-1}>
+            {t('members.import.title', { defaultValue: 'Import members' })}
+          </PageTitle>
           <Stepper current={step} onBack={step === 'done' ? undefined : setStep} />
         </Stack>
 
@@ -276,9 +287,12 @@ export const MembersImport = () => {
             returnTo={returnTo ? returnToKind(returnTo) : null}
             onNext={onNext}
             onSettled={onSettled}
+            onAnnounce={setOutcome}
           />
         )}
       </Stack>
+      {/* Always mounted: a live region that appears with its text is often not read out */}
+      <VisuallyHidden role='status'>{outcome}</VisuallyHidden>
       <ConfirmDialog
         open={blocker.state === 'blocked'}
         onOpenChange={({ open }) => (!open ? blocker.reset?.() : undefined)}
