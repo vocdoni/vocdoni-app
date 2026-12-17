@@ -781,6 +781,7 @@
         "back_to_draft": "Zurück zu deinem Entwurf",
         "back_to_members": "Zurück zu den Mitgliedern",
         "back_to_vote": "Zurück zur Abstimmung",
+        "check_again": "Erneut prüfen",
         "create_vote": "Abstimmung mit allen erstellen",
         "download_failed_one": "Zeile herunterladen",
         "download_failed_other": "Die {{count}} Zeilen herunterladen",
@@ -811,7 +812,9 @@
         "receipt_title_rows_one": "Die Titelzeile über deinen Spaltennamen übersprungen.",
         "receipt_title_rows_other": "Die {{count}} Titelzeilen über deinen Spaltennamen übersprungen.",
         "receipt_trimmed_one": "Überflüssige Leerzeichen aus einer Zelle entfernt.",
-        "receipt_trimmed_other": "Überflüssige Leerzeichen aus {{formattedCount}} Zellen entfernt."
+        "receipt_trimmed_other": "Überflüssige Leerzeichen aus {{formattedCount}} Zellen entfernt.",
+        "unknown": "Wir haben den Kontakt zum Import verloren. Vielleicht läuft er noch, vielleicht ist er schon fertig: Prüfe die Liste unter Mitglieder, bevor du diese Datei noch einmal importierst.",
+        "unknown_heading": "Wir wissen nicht, wie der Import läuft"
       },
       "failed": "Der Import konnte nicht starten",
       "leave": {

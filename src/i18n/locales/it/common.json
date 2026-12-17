@@ -798,6 +798,7 @@
         "back_to_draft": "Torna alla tua bozza",
         "back_to_members": "Torna ai membri",
         "back_to_vote": "Torna alla votazione",
+        "check_again": "Ricontrolla",
         "create_vote": "Crea una votazione con tutti",
         "download_failed_one": "Scarica la riga",
         "download_failed_many": "Scarica le {{count}} righe",
@@ -837,7 +838,9 @@
         "receipt_title_rows_other": "Abbiamo saltato le {{count}} righe del titolo sopra i nomi delle colonne.",
         "receipt_trimmed_one": "Abbiamo tolto gli spazi in più da una cella.",
         "receipt_trimmed_many": "Abbiamo tolto gli spazi in più da {{formattedCount}} celle.",
-        "receipt_trimmed_other": "Abbiamo tolto gli spazi in più da {{formattedCount}} celle."
+        "receipt_trimmed_other": "Abbiamo tolto gli spazi in più da {{formattedCount}} celle.",
+        "unknown": "Abbiamo perso il contatto con l’importazione. Potrebbe essere ancora in corso o già finita: controlla la lista in Membri prima di importare di nuovo questo file.",
+        "unknown_heading": "Non sappiamo come sta andando l’importazione"
       },
       "failed": "Non è stato possibile avviare l’importazione",
       "leave": {

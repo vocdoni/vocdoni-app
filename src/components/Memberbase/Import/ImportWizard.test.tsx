@@ -8,6 +8,8 @@ import { MembersImport } from './index'
 const members = vi.hoisted(() => ({
   mutateAsync: vi.fn(),
   job: undefined as unknown,
+  isError: false,
+  refetch: vi.fn(),
   existing: 0,
 }))
 const track = vi.hoisted(() => vi.fn())
@@ -20,7 +22,12 @@ vi.mock('~utils/member-password', async (importOriginal) => {
 
 vi.mock('~src/queries/members', () => ({
   useAddMembers: () => ({ mutateAsync: members.mutateAsync, isPending: false }),
-  useImportJobProgress: (jobId: string | null) => ({ data: jobId ? members.job : undefined, isError: false }),
+  useImportJobProgress: (jobId: string | null) => ({
+    data: jobId ? members.job : undefined,
+    isError: members.isError,
+    isFetching: false,
+    refetch: members.refetch,
+  }),
   useInvalidateMembers: () => vi.fn(),
   useMembersCount: () => ({ total: members.existing, isLoading: false }),
 }))
@@ -67,6 +74,8 @@ describe('MembersImport', () => {
     localStorage.clear()
     members.mutateAsync.mockReset().mockResolvedValue({ jobId: 'job-1' })
     members.job = undefined
+    members.isError = false
+    members.refetch.mockReset()
     members.existing = 0
     track.mockReset()
   })
@@ -347,5 +356,20 @@ describe('MembersImport', () => {
     release()
 
     await waitFor(() => expect(members.mutateAsync).toHaveBeenCalledTimes(1))
+  })
+
+  it('says it cannot tell how the import went when the poll keeps failing, and checks again', async () => {
+    members.job = { jobId: 'job-1', status: 'pending', result: { progress: 40 }, errors: [] }
+    members.isError = true
+    const user = userEvent.setup()
+    renderWizard()
+    await upload(user)
+    await user.click(await screen.findByRole('button', { name: 'Continue' }))
+    await user.click(screen.getByRole('button', { name: 'Import 2 members' }))
+
+    expect(await screen.findByRole('heading', { name: 'We can’t tell how the import is going' })).toBeInTheDocument()
+    expect(screen.queryByText(/didn’t finish/)).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Check again' }))
+    expect(members.refetch).toHaveBeenCalledTimes(1)
   })
 })

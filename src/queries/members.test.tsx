@@ -1,6 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { ReactNode } from 'react'
 import { useNavigate } from 'react-router'
+import { ApiError } from '~components/Auth/api'
 import { AllProviders, createTestQueryClient, TestMemoryRouter } from '~src/test-utils'
 import { getAuthMock, setAuthMock, setReactProvidersMock } from '~src/test-utils-react-providers-mock'
 import {
@@ -262,8 +263,7 @@ describe('useInvalidateMembers', () => {
 })
 
 describe('useImportJobProgress', () => {
-  const renderJobHook = (jobId?: string | null) => {
-    const bearedFetch = vi.fn().mockResolvedValue({ status: 'pending' })
+  const renderJobHook = (jobId?: string | null, bearedFetch = vi.fn().mockResolvedValue({ status: 'pending' })) => {
     setAuthMock({ bearedFetch })
     setReactProvidersMock({ useOrganization: () => ({ organization: { address: '0xorg' } }) })
     const wrapper = ({ children }: { children: ReactNode }) => (
@@ -271,20 +271,40 @@ describe('useImportJobProgress', () => {
         <TestMemoryRouter initialEntries={['/admin/memberbase/import']}>{children}</TestMemoryRouter>
       </AllProviders>
     )
-    renderHook(() => useImportJobProgress(jobId), { wrapper })
-    return bearedFetch
+    const { result } = renderHook(() => useImportJobProgress(jobId), { wrapper })
+    return { bearedFetch, result }
   }
 
   it('follows the job it is given, outside the members tabs', async () => {
-    const bearedFetch = renderJobHook('job-1')
+    const { bearedFetch } = renderJobHook('job-1')
 
     await waitFor(() => expect(bearedFetch).toHaveBeenCalledWith(expect.stringContaining('job-1')))
   })
 
   it('stays idle without a job id', async () => {
-    const bearedFetch = renderJobHook(null)
+    const { bearedFetch } = renderJobHook(null)
 
     await new Promise((resolve) => setTimeout(resolve, 0))
     expect(bearedFetch).not.toHaveBeenCalled()
+  })
+
+  it('retries a failed poll before it reports an error', async () => {
+    const bearedFetch = vi
+      .fn()
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockResolvedValue({ status: 'pending' })
+    const { result } = renderJobHook('job-1', bearedFetch)
+
+    await waitFor(() => expect(result.current.data).toEqual({ status: 'pending' }), { timeout: 3000 })
+    expect(bearedFetch).toHaveBeenCalledTimes(2)
+  })
+
+  it('does not retry a 404: the server no longer has the job', async () => {
+    const notFound = new ApiError({ error: 'job not found' }, new Response(null, { status: 404 }))
+    const bearedFetch = vi.fn().mockRejectedValue(notFound)
+    const { result } = renderJobHook('job-1', bearedFetch)
+
+    await waitFor(() => expect(result.current.isError).toBe(true))
+    expect(bearedFetch).toHaveBeenCalledTimes(1)
   })
 })

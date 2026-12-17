@@ -781,6 +781,7 @@
         "back_to_draft": "Back to your draft",
         "back_to_members": "Back to members",
         "back_to_vote": "Back to the vote",
+        "check_again": "Check again",
         "create_vote": "Create a vote with everyone",
         "download_failed_one": "Download the row",
         "download_failed_other": "Download the {{count}} rows",
@@ -811,7 +812,9 @@
         "receipt_title_rows_one": "Skipped the title row above your column names.",
         "receipt_title_rows_other": "Skipped the {{count}} title rows above your column names.",
         "receipt_trimmed_one": "Removed extra spaces from one cell.",
-        "receipt_trimmed_other": "Removed extra spaces from {{formattedCount}} cells."
+        "receipt_trimmed_other": "Removed extra spaces from {{formattedCount}} cells.",
+        "unknown": "We lost touch with the import. It may still be running or may have finished: check the list in Members before importing this file again.",
+        "unknown_heading": "We can’t tell how the import is going"
       },
       "failed": "The import couldn’t start",
       "leave": {

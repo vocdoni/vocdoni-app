@@ -8,14 +8,16 @@ const reported = new Set<string>()
 
 /**
  * Follows a member import job until it ends. When it does, the member lists refresh and the outcome
- * is tracked once.
+ * is tracked once. Only the server's status ends it: a poll that errors leaves the job running.
  */
 export const useImportJob = (jobId: string | null) => {
   const query = useImportJobProgress(jobId)
   const invalidateMembers = useInvalidateMembers()
   const { data, isError } = query
   const completed = data?.status === 'completed'
-  const failed = isError || data?.status === 'failed'
+  const failed = data?.status === 'failed'
+  // The poll failed and the server has not said how the job ended
+  const lost = isError && !completed && !failed
 
   useEffect(() => {
     if (!jobId || (!completed && !failed) || reported.has(jobId)) return
@@ -37,6 +39,7 @@ export const useImportJob = (jobId: string | null) => {
     pending: Boolean(jobId) && !failed && !completed,
     completed,
     failed,
+    lost,
     errors: data?.errors ?? [],
     progress: data?.result?.progress ?? 0,
   }

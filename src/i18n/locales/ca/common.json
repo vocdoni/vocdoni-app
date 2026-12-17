@@ -798,6 +798,7 @@
         "back_to_draft": "Torna al teu esborrany",
         "back_to_members": "Torna als membres",
         "back_to_vote": "Torna a la votació",
+        "check_again": "Torna a comprovar",
         "create_vote": "Crea una votació amb tothom",
         "download_failed_one": "Baixa la fila",
         "download_failed_many": "Baixa les {{count}} files",
@@ -837,7 +838,9 @@
         "receipt_title_rows_other": "Hem saltat les {{count}} files de títol que hi havia sobre els noms de les columnes.",
         "receipt_trimmed_one": "Hem tret els espais sobrants d'una cel·la.",
         "receipt_trimmed_many": "Hem tret els espais sobrants de {{formattedCount}} cel·les.",
-        "receipt_trimmed_other": "Hem tret els espais sobrants de {{formattedCount}} cel·les."
+        "receipt_trimmed_other": "Hem tret els espais sobrants de {{formattedCount}} cel·les.",
+        "unknown": "Hem perdut el contacte amb la importació. Pot ser que encara estigui en marxa o que ja hagi acabat: comprova la llista a Membres abans de tornar a importar aquest fitxer.",
+        "unknown_heading": "No sabem com va la importació"
       },
       "failed": "No s'ha pogut iniciar la importació",
       "leave": {

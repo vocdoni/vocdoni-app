@@ -15,7 +15,7 @@ import {
 } from '@chakra-ui/react'
 import { useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { DownloadFileIcon, SparklesIcon, SuccessIcon } from '~theme/icons'
+import { DownloadFileIcon, SparklesIcon, SuccessIcon, WarningIcon } from '~theme/icons'
 import type { Table } from '~components/Spreadsheet/readTable'
 import { SectionHeader } from '~components/ui/SectionHeader'
 import { AnalyticsEvents, trackAnalyticsEvent } from '~utils/analytics'
@@ -126,6 +126,31 @@ export const DoneStep = ({
           </Button>
         </Flex>
       </Stack>
+    )
+  }
+
+  if (job.lost) {
+    return (
+      <Card.Root variant='section' size='sm' gap='4' alignItems='flex-start'>
+        <Icon as={WarningIcon} boxSize='icon.xl' color='status.warning.fg' aria-hidden />
+        <Heading as='h2' textStyle='section-title'>
+          {t('members.import.done.unknown_heading', { defaultValue: 'We can’t tell how the import is going' })}
+        </Heading>
+        <Text role='alert' color='fg.muted'>
+          {t('members.import.done.unknown', {
+            defaultValue:
+              'We lost touch with the import. It may still be running or may have finished: check the list in Members before importing this file again.',
+          })}
+        </Text>
+        <Flex gap='3' wrap='wrap'>
+          <Button onClick={() => void job.refetch()} loading={job.isFetching}>
+            {t('members.import.done.check_again', { defaultValue: 'Check again' })}
+          </Button>
+          <Button variant='outline' onClick={() => onNext('members')}>
+            {t('members.import.done.back_to_members', { defaultValue: 'Back to members' })}
+          </Button>
+        </Flex>
+      </Card.Root>
     )
   }
 

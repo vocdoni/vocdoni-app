@@ -798,6 +798,7 @@
         "back_to_draft": "Volver a tu borrador",
         "back_to_members": "Volver a miembros",
         "back_to_vote": "Volver a la votación",
+        "check_again": "Volver a comprobar",
         "create_vote": "Crear una votación con todos",
         "download_failed_one": "Descargar la fila",
         "download_failed_many": "Descargar las {{count}} filas",
@@ -837,7 +838,9 @@
         "receipt_title_rows_other": "Hemos saltado las {{count}} filas de título que había sobre los nombres de tus columnas.",
         "receipt_trimmed_one": "Hemos quitado los espacios sobrantes de una celda.",
         "receipt_trimmed_many": "Hemos quitado los espacios sobrantes de {{formattedCount}} celdas.",
-        "receipt_trimmed_other": "Hemos quitado los espacios sobrantes de {{formattedCount}} celdas."
+        "receipt_trimmed_other": "Hemos quitado los espacios sobrantes de {{formattedCount}} celdas.",
+        "unknown": "Hemos perdido el contacto con la importación. Puede que siga en marcha o que ya haya terminado: comprueba la lista en Miembros antes de volver a importar este archivo.",
+        "unknown_heading": "No sabemos cómo va la importación"
       },
       "failed": "No se ha podido iniciar la importación",
       "leave": {

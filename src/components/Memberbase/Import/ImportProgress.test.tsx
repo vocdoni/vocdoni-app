@@ -1,13 +1,25 @@
 import userEvent from '@testing-library/user-event'
+import { ApiError } from '~components/Auth/api'
 import type { ImportJob } from '~src/queries/members'
 import { render, screen } from '~src/test-utils'
 import { ImportProgress } from './ImportProgress'
 
-const job = vi.hoisted(() => ({ data: undefined as ImportJob | undefined }))
+const job = vi.hoisted(() => ({
+  data: undefined as ImportJob | undefined,
+  isError: false,
+  error: undefined as unknown,
+  refetch: vi.fn(),
+}))
 const track = vi.hoisted(() => vi.fn())
 
 vi.mock('~src/queries/members', () => ({
-  useImportJobProgress: () => ({ data: job.data, isError: false }),
+  useImportJobProgress: () => ({
+    data: job.data,
+    isError: job.isError,
+    error: job.error,
+    refetch: job.refetch,
+    isFetching: false,
+  }),
   useInvalidateMembers: () => vi.fn(),
 }))
 
@@ -28,6 +40,9 @@ const completed = (overrides: Partial<ImportJob> = {}): ImportJob => ({
 describe('ImportProgress', () => {
   beforeEach(() => {
     job.data = undefined
+    job.isError = false
+    job.error = undefined
+    job.refetch.mockReset().mockResolvedValue({})
     track.mockReset()
   })
 
@@ -76,6 +91,40 @@ describe('ImportProgress', () => {
     render(<ImportProgress jobId='job-1' onDismiss={vi.fn()} />)
 
     expect(screen.getByText(/The import didn’t finish/)).toBeInTheDocument()
+  })
+
+  it('says it cannot tell how the import is going when a poll fails, and checks again on request', async () => {
+    job.data = { jobId: 'job-1', type: 'org_members', status: 'pending', errors: [], result: { progress: 40 } }
+    job.isError = true
+    const user = userEvent.setup()
+    render(<ImportProgress jobId='job-1' onDismiss={vi.fn()} />)
+
+    expect(screen.getByText('We can’t tell how the import is going')).toBeInTheDocument()
+    expect(screen.queryByText(/Importing your members/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/didn’t finish/)).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Check again' }))
+    expect(job.refetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('ends the banner when the job is not found, so its stored id goes', () => {
+    job.data = { jobId: 'job-1', type: 'org_members', status: 'pending', errors: [] }
+    job.isError = true
+    job.error = new ApiError({ error: 'job not found' }, { status: 404 } as Response)
+    const onDismiss = vi.fn()
+    render(<ImportProgress jobId='job-1' onDismiss={onDismiss} />)
+
+    expect(onDismiss).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps the banner for another poll error', () => {
+    job.data = { jobId: 'job-1', type: 'org_members', status: 'pending', errors: [] }
+    job.isError = true
+    job.error = new ApiError({ error: 'unavailable' }, { status: 503 } as Response)
+    const onDismiss = vi.fn()
+    render(<ImportProgress jobId='job-1' onDismiss={onDismiss} />)
+
+    expect(onDismiss).not.toHaveBeenCalled()
+    expect(screen.getByText('We can’t tell how the import is going')).toBeInTheDocument()
   })
 
   it('calls onDismiss when the close button is clicked', async () => {

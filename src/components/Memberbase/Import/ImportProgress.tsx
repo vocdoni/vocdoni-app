@@ -13,8 +13,9 @@ import {
   Stack,
   Text,
 } from '@chakra-ui/react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ApiError } from '~components/Auth/api'
 import { CloseButton } from '~components/ui/CloseButton'
 import { DialogHeader } from '~components/ui/DialogHeader'
 import { useImportJob } from './useImportJob'
@@ -25,11 +26,19 @@ type ImportProgressProps = {
   onDismiss: () => void
 }
 
+/** The API answers 404 for a job it no longer has, so there is nothing left to follow. */
+const JOB_NOT_FOUND = 404
+
 /** The members list's line about an import still running, or one that ended while the admin was away. */
 export const ImportProgress = ({ jobId, onDismiss }: ImportProgressProps) => {
   const { t, i18n } = useTranslation()
   const job = useImportJob(jobId)
   const [showErrors, setShowErrors] = useState(false)
+  const notFound = job.lost && job.error instanceof ApiError && job.error.response?.status === JOB_NOT_FOUND
+
+  useEffect(() => {
+    if (jobId && notFound) onDismiss()
+  }, [jobId, notFound, onDismiss])
 
   if (!jobId) return null
 
@@ -44,7 +53,23 @@ export const ImportProgress = ({ jobId, onDismiss }: ImportProgressProps) => {
 
   return (
     <Box mb='4'>
-      {job.pending && (
+      {job.lost && (
+        <Alert status='info'>
+          <AlertIndicator />
+          <AlertContent>
+            <AlertDescription>
+              {t('members.import.done.unknown_heading', { defaultValue: 'We can’t tell how the import is going' })}
+            </AlertDescription>
+          </AlertContent>
+          <Flex gap='2' align='center'>
+            <Button size='xs' variant='outline' loading={job.isFetching} onClick={() => void job.refetch()}>
+              {t('members.import.done.check_again', { defaultValue: 'Check again' })}
+            </Button>
+            {close}
+          </Flex>
+        </Alert>
+      )}
+      {job.pending && !job.lost && (
         <Alert status='info'>
           <AlertIndicator />
           <AlertContent>

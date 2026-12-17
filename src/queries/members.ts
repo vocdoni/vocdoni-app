@@ -3,7 +3,7 @@ import { useOrganization } from '@vocdoni/react-components'
 import { PaginationResponse } from '~src/queries/pagination'
 import { useParams, useSearchParams } from 'react-router'
 import { useCallback } from 'react'
-import { ApiEndpoints } from '~components/Auth/api'
+import { ApiEndpoints, ApiError } from '~components/Auth/api'
 import { useAuth } from '~components/Auth/useAuth'
 import { requireOrganizationAddress } from '~utils/organization'
 import { QueryKeys } from './keys'
@@ -227,7 +227,8 @@ export const useImportJobProgress = (jobId: string | null) => {
     enabled: Boolean(jobId && organization?.address),
     queryKey: QueryKeys.organization.membersImportProgress(organization?.address, jobId ?? undefined),
     queryFn: () => bearedFetch<ImportJob>(url),
-    retry: false,
+    // A blip in the poll must not read as a failed import; a 404 means the job is gone, so retrying cannot help
+    retry: (failureCount, error) => failureCount < 3 && !(error instanceof ApiError && error.response?.status === 404),
     // A job's status is only true now, and a revisit must not show it as still running
     staleTime: 0,
     refetchInterval: (query) => {

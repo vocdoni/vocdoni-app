@@ -781,6 +781,7 @@
         "back_to_draft": "Itzuli zure zirriborrora",
         "back_to_members": "Itzuli kideetara",
         "back_to_vote": "Itzuli bozketara",
+        "check_again": "Egiaztatu berriro",
         "create_vote": "Sortu bozketa bat denekin",
         "download_failed_one": "Deskargatu errenkada",
         "download_failed_other": "Deskargatu {{count}} errenkadak",
@@ -811,7 +812,9 @@
         "receipt_title_rows_one": "Zutabe-izenen gaineko izenburu-errenkada saltatu dugu.",
         "receipt_title_rows_other": "Zutabe-izenen gaineko {{count}} izenburu-errenkadak saltatu ditugu.",
         "receipt_trimmed_one": "Gelaxka bateko soberako zuriuneak kendu ditugu.",
-        "receipt_trimmed_other": "{{formattedCount}} gelaxkatako soberako zuriuneak kendu ditugu."
+        "receipt_trimmed_other": "{{formattedCount}} gelaxkatako soberako zuriuneak kendu ditugu.",
+        "unknown": "Inportazioarekiko lotura galdu dugu. Baliteke oraindik martxan egotea edo amaituta egotea: egiaztatu zerrenda Kideak atalean fitxategi hau berriro inportatu aurretik.",
+        "unknown_heading": "Ez dakigu inportazioa nola doan"
       },
       "failed": "Ezin izan da inportazioa hasi",
       "leave": {
