@@ -16,11 +16,25 @@ import { TableProvider } from '../TableProvider'
 import MembersTable from './index'
 
 const outletContext = vi.hoisted(() => ({ debouncedSearch: '' }))
+// jsdom does not tell a mounted table about a breakpoint change, so a test flips the layout here.
+const breakpoint = vi.hoisted(() => ({ cards: null as boolean | null }))
 const membersCount = vi.hoisted(() => ({ total: 0 }))
 const setSearchMock = vi.hoisted(() => vi.fn())
 // A held save: the mutation stays pending until the test resolves it through its onSuccess
 const editState = vi.hoisted(() => ({ isPending: false }))
 const editMutate = vi.hoisted(() => vi.fn())
+
+vi.mock('~components/ui/useTableAsCards', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('~components/ui/useTableAsCards')>()
+  return {
+    ...actual,
+    // The real hook always runs, so the hook order holds when a test overrides the layout
+    useTableAsCards: () => {
+      const isCards = actual.useTableAsCards()
+      return breakpoint.cards ?? isCards
+    },
+  }
+})
 
 // MembersTable mounts filters, drawers and the delete modal that hit member/group
 // queries on render; stub them so the test stays focused on the breakpoint swap.
@@ -758,6 +772,7 @@ describe('MembersTable member rows opened in place', () => {
 
   afterEach(() => {
     resetReactProvidersMock()
+    breakpoint.cards = null
   })
 
   it('opens the edit form under the member row, and opening another row closes the first', async () => {
@@ -806,6 +821,30 @@ describe('MembersTable member rows opened in place', () => {
 
     expect(screen.getByLabelText('First Name')).toHaveValue('AdaX')
     expect(screen.getByRole('button', { name: 'Discard changes' })).toHaveFocus()
+  })
+
+  it('switches to cards when the breakpoint changes and no row has changes', () => {
+    const { setRows } = renderMembers()
+
+    breakpoint.cards = true
+    setRows([...members])
+
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+    expect(screen.getByText('Select all')).toBeInTheDocument()
+  })
+
+  it('keeps the typed edits when the layout switches to cards while the row has changes', async () => {
+    const user = userEvent.setup()
+    const { setRows } = renderMembers()
+
+    await user.click(screen.getByRole('button', { name: "Open Ada Lovelace's card" }))
+    await user.type(screen.getByLabelText('First Name'), 'X')
+    breakpoint.cards = true
+    setRows([...members])
+
+    expect(screen.getByRole('table')).toBeInTheDocument()
+    expect(screen.getByLabelText('First Name')).toHaveValue('AdaX')
+    expect(screen.getByRole('button', { name: 'Discard changes' })).toBeInTheDocument()
   })
 
   it('opens another row once the changes are discarded', async () => {

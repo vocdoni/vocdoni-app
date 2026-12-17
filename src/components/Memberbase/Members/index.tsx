@@ -41,7 +41,10 @@ const MembersTable = () => {
   const { debouncedSearch } = useOutletContext<MemberbaseTabsContext>()
   const { total } = useMembersCount()
   const { page, pagination } = useRoutedPagination()
-  const isMobile = useTableAsCards()
+  const isCards = useTableAsCards()
+  // An open row with unsaved changes keeps its layout: a switch would unmount its form and drop the edits.
+  const layout = useRef(isCards)
+  if (!openMember.hasChanges) layout.current = isCards
   const [searchParams] = useSearchParams()
   const goToFirstPage = useGoToFirstPage()
   // A new search starts on page 1: on a later page, its matches can sit past the last page and read as no results.
@@ -137,7 +140,7 @@ const MembersTable = () => {
             <MemberFilters onDeleteAll={openDeleteAll} searchLocked={openMember.hasChanges} />
           )}
         </Card.Header>
-        {isMobile ? (
+        {layout.current ? (
           <Box p='4'>
             <Checkbox.Root
               mb='3'
