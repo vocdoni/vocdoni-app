@@ -1,4 +1,4 @@
-import { Box, Flex, Icon, Link, Stack, VisuallyHidden } from '@chakra-ui/react'
+import { Box, Button, Flex, Icon, Link, Stack, VisuallyHidden } from '@chakra-ui/react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { generatePath, Link as RouterLink, useBlocker, useNavigate, useSearchParams } from 'react-router'
@@ -21,6 +21,7 @@ import { getStoredImportJobId, readAccountId, setStoredImportJobId } from '../im
 import { autoMatch, type ColumnTarget } from './autoMatch'
 import { detectIssues, type DuplicateGroup, hasInvalidPassword } from './detectIssues'
 import { DoneStep, type NextAction } from './DoneStep'
+import { FileSummary } from './FileSummary'
 import { MatchStep } from './MatchStep'
 import {
   buildMembersPayload,
@@ -133,6 +134,17 @@ export const MembersImport = () => {
     },
     [labels]
   )
+
+  // Starts over with another file: the choices made for this one go with it
+  const onAgain = () => {
+    setTable(undefined)
+    setAutoTargets([])
+    setTargets([])
+    setEdits({})
+    setDecisions({})
+    setSubmitted(undefined)
+    setStep('upload')
+  }
 
   const leaveMatch = () => {
     if (!table) return
@@ -272,6 +284,11 @@ export const MembersImport = () => {
     }
   }
   const copy = pageCopy()
+  const changeFile = (
+    <Button size='sm' variant='outline' onClick={() => setStep('upload')}>
+      {t('members.import.change_file', { defaultValue: 'Choose another file' })}
+    </Button>
+  )
 
   return (
     // data-step: the e2e suite's copy-free way to know which step is showing
@@ -299,28 +316,35 @@ export const MembersImport = () => {
 
         {step === 'upload' && <UploadStep table={table} onTable={onTable} onContinue={() => setStep('match')} />}
         {step === 'match' && table && (
-          <MatchStep
-            table={table}
-            targets={targets}
-            autoMatched={autoTargets.filter((target) => target !== 'skip').length}
-            onChange={setTargets}
-            onBack={() => setStep('upload')}
-            onContinue={leaveMatch}
-          />
+          <>
+            <FileSummary table={table} action={changeFile} />
+            <MatchStep
+              table={table}
+              targets={targets}
+              autoMatched={autoTargets.filter((target) => target !== 'skip').length}
+              onChange={setTargets}
+              onCancel={() => navigate(membersPath)}
+              onContinue={leaveMatch}
+            />
+          </>
         )}
         {step === 'review' && table && (
-          <ReviewStep
-            table={table}
-            records={records}
-            report={report}
-            included={included}
-            decisions={decisions}
-            onDecide={decide}
-            onEdit={edit}
-            onBack={() => setStep('match')}
-            onSubmit={submit}
-            submitting={addMembers.isPending || isSubmitting}
-          />
+          <>
+            <FileSummary table={table} action={changeFile} />
+            <ReviewStep
+              table={table}
+              records={records}
+              report={report}
+              included={included}
+              decisions={decisions}
+              onDecide={decide}
+              onEdit={edit}
+              onBack={() => setStep('match')}
+              onCancel={() => navigate(membersPath)}
+              onSubmit={submit}
+              submitting={addMembers.isPending || isSubmitting}
+            />
+          </>
         )}
         {step === 'done' && table && submitted && (
           <DoneStep
@@ -334,6 +358,8 @@ export const MembersImport = () => {
             receipt={receipt}
             returnTo={returnTo ? returnToKind(returnTo) : null}
             onNext={onNext}
+            onRetry={() => setStep('review')}
+            onAgain={onAgain}
             onSettled={onSettled}
             onAnnounce={setOutcome}
           />
@@ -344,11 +370,13 @@ export const MembersImport = () => {
       <ConfirmDialog
         open={blocker.state === 'blocked'}
         onOpenChange={({ open }) => (!open ? blocker.reset?.() : undefined)}
-        title={t('members.import.leave.title', { defaultValue: 'Leave the import?' })}
+        title={t('members.import.leave.title', { defaultValue: 'Leave it here?' })}
         description={t('members.import.leave.description', {
-          defaultValue: 'Your file hasn’t been imported yet. If you leave now, you’ll need to upload it again.',
+          defaultValue:
+            'Nothing has been imported and no member has changed. If you leave now, what you chose for this file is lost and you will have to choose it again.',
         })}
-        confirmText={t('members.import.leave.confirm', { defaultValue: 'Leave without importing' })}
+        confirmText={t('members.import.leave.confirm', { defaultValue: 'Yes, leave without importing' })}
+        cancelText={t('members.import.leave.stay', { defaultValue: 'Carry on with the file' })}
         onCancel={() => blocker.reset?.()}
         onConfirm={() => blocker.proceed?.()}
       />

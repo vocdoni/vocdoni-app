@@ -8,14 +8,13 @@ import {
   Grid,
   Icon,
   Separator,
-  Stack,
   Text,
 } from '@chakra-ui/react'
 import { useCallback, useState } from 'react'
 import { type FileRejection, useDropzone } from 'react-dropzone'
 import { useTranslation } from 'react-i18next'
 import { generatePath, Link as RouterLink } from 'react-router'
-import { AddIcon, AddUserIcon, CalendarIcon, DownloadFileIcon, LockIcon, SpreadsheetIcon } from '~theme/icons'
+import { AddIcon, AddUserIcon, CalendarIcon, DownloadFileIcon, LockIcon } from '~theme/icons'
 import { dropRejectionMessage, useLatestDrop } from '~components/Layout/dropzone'
 import Uploader from '~components/Layout/Uploader'
 import { BookerModalButton } from '~components/Dashboard/Booker'
@@ -33,6 +32,7 @@ import { csvDialect, downloadBlob } from '~utils/csv'
 import { quantity } from '~utils/numbers'
 import { useMemberFields } from '../fields'
 import { isKnownHeader } from './autoMatch'
+import { FileSummary } from './FileSummary'
 import type { TemplateFormat } from './template'
 
 /** Above this many people, a call with our team is offered */
@@ -153,7 +153,6 @@ export const UploadStep = ({ table, onTable, onContinue }: UploadStepProps) => {
 
   const large = Boolean(table && table.rows.length > LARGE_FILE_ROWS)
 
-  const rows = table?.rows.length ?? 0
   const membersPath = generatePath(Routes.dashboard.memberbase.members, { page: '1' })
 
   return (
@@ -180,25 +179,14 @@ export const UploadStep = ({ table, onTable, onContinue }: UploadStepProps) => {
         )}
 
         {table && !reading && (
-          <Card.Root variant='section' size='sm' flexDirection='row' alignItems='center' gap='3'>
-            <Icon as={SpreadsheetIcon} boxSize='icon.sm' color='fg.muted' aria-hidden />
-            <Stack gap='0.5' flex='1' minW='0'>
-              {/* ph-no-capture: the file name can be personal */}
-              <Text textStyle='body-strong' truncate className='ph-no-capture'>
-                {table.fileName}
-              </Text>
-              <Text textStyle='body-sm' color='fg.muted'>
-                {t('members.import.upload.summary', {
-                  count: rows,
-                  formattedCount: rows.toLocaleString(i18n.resolvedLanguage),
-                  columns: table.header.length,
-                  defaultValue_one: '{{formattedCount}} person · {{columns}} columns',
-                  defaultValue_other: '{{formattedCount}} people · {{columns}} columns',
-                })}
-              </Text>
-            </Stack>
-            <Button onClick={onContinue}>{t('members.import.continue', { defaultValue: 'Continue' })}</Button>
-          </Card.Root>
+          <FileSummary
+            table={table}
+            action={
+              <Button variant='outline' onClick={onContinue}>
+                {t('members.import.continue', { defaultValue: 'Continue' })}
+              </Button>
+            }
+          />
         )}
 
         {large && (

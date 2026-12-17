@@ -93,12 +93,12 @@ describe('MembersImport', () => {
     expect(choiceOf('Nombre')).toHaveTextContent('First name')
     expect(choiceOf('Correo electrónico')).toHaveTextContent('Email')
     expect(choiceOf('Nº colegiado')).toHaveTextContent('Member Number')
-    expect(choiceOf('Quota 2026')).toHaveTextContent('Don’t import')
+    expect(choiceOf('Quota 2026')).toHaveTextContent('Do not import')
     // Leaving now would lose the matched file
     const leave = new Event('beforeunload', { cancelable: true })
     window.dispatchEvent(leave)
     expect(leave.defaultPrevented).toBe(true)
-    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    await user.click(screen.getByRole('button', { name: 'Continue: check the members' }))
     expect(track).toHaveBeenCalledWith({
       name: 'members_import_mapped',
       props: { auto_pct: 80, is_template: false, extra_columns: 0 },
@@ -120,7 +120,7 @@ describe('MembersImport', () => {
       props: { total_rows: 2, method: 'file' },
     })
     expect(localStorage.getItem('memberbaseImportJobId:0xabc')).toBe('job-1')
-    expect(screen.getByRole('heading', { name: 'Importing 2 members…' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Importing the members' })).toBeInTheDocument()
     expect(screen.getByRole('progressbar', { name: 'Import progress' })).toBeInTheDocument()
     const leaveAfter = new Event('beforeunload', { cancelable: true })
     window.dispatchEvent(leaveAfter)
@@ -136,7 +136,7 @@ describe('MembersImport', () => {
     expect(steps.getByText('Review').closest('li')).toHaveAttribute('aria-current', 'step')
     expect(steps.getByText('File').closest('li')).not.toHaveAttribute('aria-current')
 
-    await user.click(await screen.findByRole('button', { name: 'Continue' }))
+    await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
     expect(steps.getByText('Review').closest('li')).toHaveAttribute('aria-current', 'step')
 
     await user.click(screen.getByRole('button', { name: 'Import 2 members' }))
@@ -148,12 +148,29 @@ describe('MembersImport', () => {
     const user = userEvent.setup()
     renderWizard()
     await upload(user)
-    await user.click(await screen.findByRole('button', { name: 'Continue' }))
+    await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
     await user.click(screen.getByRole('button', { name: 'Import 2 members' }))
 
     expect(await screen.findByRole('heading', { name: '2 members added' })).toBeInTheDocument()
     const steps = within(screen.getByRole('list', { name: 'Import steps' }))
     expect(steps.getByText('Import').closest('li')).not.toHaveAttribute('aria-current')
+  })
+
+  it('goes back to the file from the columns step, and starts another file from the result', async () => {
+    const user = userEvent.setup()
+    renderWizard()
+    await upload(user)
+    await user.click(await screen.findByRole('button', { name: 'Choose another file' }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Add members' })).toBeInTheDocument()
+    expect(screen.getByText('colegiados.csv')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+    members.job = { jobId: 'job-1', status: 'completed', result: { added: 2, total: 2, progress: 100 }, errors: [] }
+    await user.click(screen.getByRole('button', { name: 'Import 2 members' }))
+    await user.click(await screen.findByRole('button', { name: 'Import another file' }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Add members' })).toBeInTheDocument()
+    expect(screen.queryByText('colegiados.csv')).toBeNull()
   })
 
   it('moves the focus to the title of each new step, not on the first render', async () => {
@@ -165,7 +182,7 @@ describe('MembersImport', () => {
     await waitFor(() =>
       expect(screen.getByRole('heading', { level: 1, name: 'What is in each column?' })).toHaveFocus()
     )
-    await user.click(await screen.findByRole('button', { name: 'Continue' }))
+    await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
     await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'Check the members' })).toHaveFocus())
   })
 
@@ -176,13 +193,13 @@ describe('MembersImport', () => {
     await screen.findByText('We matched 4 of 5 columns. Check them, then continue.')
 
     await user.click(screen.getByRole('link', { name: 'Members' }))
-    expect(await screen.findByRole('dialog')).toHaveTextContent('Your file hasn’t been imported yet')
-    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cancel' }))
+    expect(await screen.findByRole('dialog')).toHaveTextContent('Nothing has been imported')
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Carry on with the file' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     expect(screen.getByRole('heading', { level: 1, name: 'What is in each column?' })).toBeInTheDocument()
 
     await user.click(screen.getByRole('link', { name: 'Members' }))
-    await user.click(await screen.findByRole('button', { name: 'Leave without importing' }))
+    await user.click(await screen.findByRole('button', { name: 'Yes, leave without importing' }))
     expect(await screen.findByRole('heading', { name: 'Members' })).toBeInTheDocument()
   })
 
@@ -196,7 +213,7 @@ describe('MembersImport', () => {
     const user = userEvent.setup()
     renderWizard()
     await upload(user)
-    await user.click(await screen.findByRole('button', { name: 'Continue' }))
+    await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
     await user.click(screen.getByRole('button', { name: 'Import 2 members' }))
 
     expect(await screen.findByRole('heading', { name: '2 members added' })).toBeInTheDocument()
@@ -220,13 +237,10 @@ describe('MembersImport', () => {
   it('explains what is missing before matching on', async () => {
     const user = userEvent.setup()
     renderWizard()
-    await upload(user, 'Nombre;Quota\nAnna;Sí\n')
+    await upload(user, 'Quota\nSí\n')
 
-    await user.click(await screen.findByRole('button', { name: 'Continue' }))
-
-    expect(
-      screen.getByText('Choose the column with each person’s email or mobile: that’s where their voting code goes.')
-    ).toBeInTheDocument()
+    expect(await screen.findByText('Choose the column with each person’s name (or surname).')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Continue: check the members' })).toHaveAttribute('aria-disabled', 'true')
     expect(screen.queryByRole('button', { name: /^Import/ })).toBeNull()
   })
 
@@ -234,7 +248,7 @@ describe('MembersImport', () => {
     const user = userEvent.setup()
     renderWizard()
     await upload(user)
-    await user.click(await screen.findByRole('button', { name: 'Continue' }))
+    await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
 
     // Still on the review step: leaving would lose the reviewed file
     const leave = new Event('beforeunload', { cancelable: true })
@@ -246,7 +260,7 @@ describe('MembersImport', () => {
     await user.click(columnChoice('Quota 2026'))
     await user.click(await screen.findByRole('option', { name: 'Keep as extra info' }))
     expect(choiceOf('Quota 2026')).toHaveTextContent('Keep as extra info')
-    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    await user.click(screen.getByRole('button', { name: 'Continue: check the members' }))
     await user.click(screen.getByRole('button', { name: 'Import 2 members' }))
 
     await waitFor(() => expect(members.mutateAsync).toHaveBeenCalledTimes(1))
@@ -267,12 +281,12 @@ describe('MembersImport', () => {
     const user = userEvent.setup()
     renderWizard('/admin/memberbase/import?returnTo=https://evil.example/admin/')
     await upload(user)
-    await user.click(await screen.findByRole('button', { name: 'Continue' }))
+    await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
     await user.click(screen.getByRole('button', { name: 'Import 2 members' }))
 
     expect(await screen.findByRole('heading', { name: '2 members added' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Back to your draft' })).toBeNull()
-    expect(screen.getByRole('button', { name: 'Back to members' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Go to Members' })).toBeInTheDocument()
   })
 
   it('explains a file it cannot use', async () => {
@@ -293,10 +307,10 @@ describe('MembersImport', () => {
     await upload(user, ['Name;Email', ...rows].join('\n'))
 
     expect(await screen.findByText('Big file? We can import it with you on a 20-min call.')).toBeInTheDocument()
-    expect(screen.getByText('2,001 people · 2 columns')).toBeInTheDocument()
+    expect(screen.getByText('2,001 rows with members · 2 columns')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Continue' }))
-    expect(screen.getByText('We matched 2 of 2 columns. Check them, then continue.')).toBeInTheDocument()
+    expect(screen.getByText('We recognised them all by their name.')).toBeInTheDocument()
   })
 
   it('sends passwords hashed and leaves out the rows whose password is too weak', async () => {
@@ -312,11 +326,11 @@ describe('MembersImport', () => {
       'Name;Email;Password\nAnna;anna@example.org;s3cret\nPere;pere@example.org;abc\nJoan;joan@example.org;\n'
     )
 
-    expect(await screen.findByText('We matched 3 of 3 columns. Check them, then continue.')).toBeInTheDocument()
+    expect(await screen.findByText('We recognised them all by their name.')).toBeInTheDocument()
     expect(choiceOf('Password')).toHaveTextContent('Password')
     // A password is never shown, not even from the organizer's own file
     expect(screen.queryByText(/s3cret/)).toBeNull()
-    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    await user.click(screen.getByRole('button', { name: 'Continue: check the members' }))
 
     expect(
       screen.getByText(
@@ -346,7 +360,7 @@ describe('MembersImport', () => {
     const user = userEvent.setup()
     renderWizard()
     await upload(user, 'Name;Email;Password\nAnna;anna@example.org;abc\n')
-    await user.click(await screen.findByRole('button', { name: 'Continue' }))
+    await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
     const importButton = screen.getByRole('button', { name: /^Import/ })
     expect(importButton).toBeDisabled()
     await user.click(importButton)

@@ -16,7 +16,7 @@ import {
 } from '@chakra-ui/react'
 import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CheckIcon, MailIcon, SmsIcon, WarningIcon } from '~theme/icons'
+import { BackIcon, CheckIcon, MailIcon, SmsIcon, WarningIcon } from '~theme/icons'
 import type { Table as FileTable } from '~components/Spreadsheet/readTable'
 import { EmptyState } from '~components/ui/EmptyState'
 import { type MemberFieldId, useMemberFields } from '../fields'
@@ -46,6 +46,7 @@ type ReviewStepProps = {
   onDecide: (group: DuplicateGroup, decision: DuplicateDecision) => void
   onEdit: (row: number, field: MemberFieldId, value: string) => void
   onBack: () => void
+  onCancel: () => void
   onSubmit: () => void
   submitting: boolean
 }
@@ -65,6 +66,7 @@ export const ReviewStep = ({
   onDecide,
   onEdit,
   onBack,
+  onCancel,
   onSubmit,
   submitting,
 }: ReviewStepProps) => {
@@ -187,7 +189,6 @@ export const ReviewStep = ({
           <Card.Root key={tile.key} variant='section' size='sm' flexDirection='row' alignItems='center' gap='3'>
             <Icon
               as={tile.icon}
-              boxSize='icon.sm'
               color={tile.key === 'none' && tile.count ? 'status.warning.fg' : 'fg.muted'}
               aria-hidden
             />
@@ -311,7 +312,7 @@ export const ReviewStep = ({
                       {issue ? (
                         report.rows[row].map((rowIssue) => (
                           <Flex key={rowIssue.kind} align='flex-start' gap='1.5'>
-                            <Icon as={WarningIcon} boxSize='icon.sm' color='fg.error' flexShrink={0} aria-hidden />
+                            <Icon as={WarningIcon} color='fg.error' flexShrink={0} aria-hidden />
                             <Text textStyle='body-sm' color='fg.error'>
                               {whatToFix[rowIssue.kind]}
                             </Text>
@@ -319,7 +320,7 @@ export const ReviewStep = ({
                         ))
                       ) : wasFixed ? (
                         <Flex align='center' gap='1.5'>
-                          <Icon as={CheckIcon} boxSize='icon.sm' color='fg.success' aria-hidden />
+                          <Icon as={CheckIcon} color='fg.success' aria-hidden />
                           <Text textStyle='body-sm' color='fg.success'>
                             {t('members.import.review.fixed', { defaultValue: 'Fixed' })}
                           </Text>
@@ -348,27 +349,29 @@ export const ReviewStep = ({
         </Stack>
       )}
 
-      <Flex direction={{ base: 'column-reverse', md: 'row' }} justify='space-between' align={{ md: 'center' }} gap='3'>
+      <Flex direction={{ base: 'column-reverse', md: 'row' }} justify='flex-end' align={{ md: 'center' }} gap='3'>
+        {issueRows.length > 0 && (
+          <Text textStyle='body-sm' color='fg.muted' me={{ md: 'auto' }}>
+            {t('members.import.review.note', {
+              defaultValue: 'Rows with problems are imported without the wrong value.',
+            })}
+          </Text>
+        )}
+        <Button type='button' variant='ghost' onClick={onCancel} disabled={submitting}>
+          {t('actions.cancel', { defaultValue: 'Cancel' })}
+        </Button>
         <Button type='button' variant='outline' onClick={onBack} disabled={submitting}>
+          <Icon as={BackIcon} />
           {t('members.import.back', { defaultValue: 'Back' })}
         </Button>
-        <Flex direction={{ base: 'column', md: 'row' }} align={{ md: 'center' }} gap='3'>
-          {issueRows.length > 0 && (
-            <Text textStyle='body-sm' color='fg.muted'>
-              {t('members.import.review.note', {
-                defaultValue: 'Rows with problems are imported without the wrong value.',
-              })}
-            </Text>
-          )}
-          <Button type='submit' loading={submitting} disabled={!importable.length}>
-            {t('members.import.review.submit', {
-              count: importable.length,
-              formattedCount: format(importable.length),
-              defaultValue_one: 'Import {{formattedCount}} member',
-              defaultValue_other: 'Import {{formattedCount}} members',
-            })}
-          </Button>
-        </Flex>
+        <Button type='submit' loading={submitting} disabled={!importable.length}>
+          {t('members.import.review.submit', {
+            count: importable.length,
+            formattedCount: format(importable.length),
+            defaultValue_one: 'Import {{formattedCount}} member',
+            defaultValue_other: 'Import {{formattedCount}} members',
+          })}
+        </Button>
       </Flex>
     </Stack>
   )
@@ -459,8 +462,8 @@ const Duplicates = ({ table, records, groups, decisions, onDecide }: DuplicatesP
                 <Button
                   type='button'
                   key={option.value}
-                  size='xs'
-                  variant={decision === option.value ? 'solid' : 'outline'}
+                  size='sm'
+                  variant='chip'
                   aria-pressed={decision === option.value}
                   onClick={() => onDecide(group, option.value)}
                 >

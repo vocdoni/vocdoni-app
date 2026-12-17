@@ -1,18 +1,4 @@
-import {
-  AlertRoot as Alert,
-  AlertDescription,
-  AlertIndicator,
-  Box,
-  Button,
-  Card,
-  Flex,
-  Heading,
-  Icon,
-  List,
-  Progress,
-  Stack,
-  Text,
-} from '@chakra-ui/react'
+import { Box, Button, Card, Flex, Heading, Icon, Link, List, Progress, Stack, Text } from '@chakra-ui/react'
 import { useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DownloadFileIcon, ErrorIcon, ForwardIcon, SparklesIcon, SuccessIcon, WarningIcon } from '~theme/icons'
@@ -46,6 +32,10 @@ type DoneStepProps = {
   receipt: ReceiptItem[]
   returnTo: ReturnToKind | null
   onNext: (next: NextAction) => void
+  /** The job failed: the review is shown again, with the choices still made */
+  onRetry: () => void
+  /** Starts another file from the upload step */
+  onAgain: () => void
   /** The job ended: it no longer needs following from the members list */
   onSettled: () => void
   /** Reads the outcome out in the wizard's live region, which stays mounted */
@@ -63,6 +53,8 @@ export const DoneStep = ({
   receipt,
   returnTo,
   onNext,
+  onRetry,
+  onAgain,
   onSettled,
   onAnnounce,
 }: DoneStepProps) => {
@@ -188,21 +180,23 @@ export const DoneStep = ({
 
   if (job.failed) {
     return (
-      <Stack gap='5'>
-        <Alert role='alert' status='error' layout='compact'>
-          <AlertIndicator />
-          <AlertDescription>
-            {t('members.import.done.job_failed', {
-              defaultValue: 'The import didn’t finish. Try again, or talk to us if it keeps happening.',
-            })}
-          </AlertDescription>
-        </Alert>
-        <Flex>
+      <Card.Root variant='section' size='sm' gap='4' alignItems='flex-start'>
+        <Icon as={ErrorIcon} boxSize='icon.xl' color='fg.error' aria-hidden />
+        <Heading as='h2' textStyle='section-title'>
+          {t('members.import.done.failed_heading', { defaultValue: 'The import could not finish' })}
+        </Heading>
+        <Text role='alert' color='fg.muted'>
+          {t('members.import.done.job_failed', {
+            defaultValue: 'The import didn’t finish. Try again, or talk to us if it keeps happening.',
+          })}
+        </Text>
+        <Flex gap='3' wrap='wrap'>
+          <Button onClick={onRetry}>{t('members.import.done.retry', { defaultValue: 'Try again' })}</Button>
           <Button variant='outline' onClick={() => onNext('members')}>
             {t('members.import.done.back_to_members', { defaultValue: 'Back to members' })}
           </Button>
         </Flex>
-      </Stack>
+      </Card.Root>
     )
   }
 
@@ -232,30 +226,39 @@ export const DoneStep = ({
   }
 
   if (!completed) {
+    const result = job.data?.result
     return (
       <Card.Root variant='section' size='sm'>
         <Stack gap='4'>
           <Heading as='h2' textStyle='section-title'>
-            {t('members.import.done.importing', {
-              count: sent,
-              formattedCount: format(sent),
-              defaultValue_one: 'Importing {{formattedCount}} member…',
-              defaultValue_other: 'Importing {{formattedCount}} members…',
-            })}
+            {t('members.import.done.importing', { defaultValue: 'Importing the members' })}
           </Heading>
           <Progress.Root variant='job' value={job.progress}>
             <Progress.Track aria-label={t('members.import.banner.label', { defaultValue: 'Import progress' })}>
               <Progress.Range />
             </Progress.Track>
           </Progress.Root>
+          {result?.total !== undefined && (
+            <Text textStyle='figure' color='fg'>
+              {t('members.import.done.rows', {
+                done: format(result.added ?? 0),
+                total: format(result.total),
+                defaultValue: 'Row {{done}} of {{total}}',
+              })}
+            </Text>
+          )}
           <Text textStyle='body-sm' color='fg.muted'>
+            <Text as='strong' textStyle='body-strong' color='fg'>
+              {t('members.import.done.leave_title', { defaultValue: 'You can leave this page or close it.' })}
+            </Text>{' '}
             {t('members.import.done.leave', {
-              defaultValue: 'You can leave this page: we’ll email you when it’s done.',
+              defaultValue:
+                'The import carries on by itself. When you come back you will see how it went, here and in Members. We also email you when it ends.',
             })}
           </Text>
           <Box>
             <Button variant='outline' onClick={() => onNext('members')}>
-              {t('members.import.done.back_to_members', { defaultValue: 'Back to members' })}
+              {t('members.import.done.back_while', { defaultValue: 'Back to Members while it finishes' })}
             </Button>
           </Box>
         </Stack>
@@ -421,18 +424,28 @@ export const DoneStep = ({
         </Card.Root>
       )}
 
-      <Flex gap='3' wrap='wrap'>
-        <Button onClick={() => onNext('create_vote')}>
+      <Flex gap='3' wrap='wrap' align='center'>
+        {returnTo ? (
+          <Button onClick={() => onNext('return')}>{returnLabel}</Button>
+        ) : (
+          <Button onClick={() => onNext('members')}>
+            {t('members.import.done.go_to_members', { defaultValue: 'Go to Members' })}
+            <Icon as={ForwardIcon} />
+          </Button>
+        )}
+        <Button variant='outline' onClick={() => onNext('create_vote')}>
           {t('members.import.done.create_vote', { defaultValue: 'Create a vote with everyone' })}
         </Button>
         {returnTo && (
-          <Button variant='outline' onClick={() => onNext('return')}>
-            {returnLabel}
+          <Button variant='outline' onClick={() => onNext('members')}>
+            {t('members.import.done.go_to_members', { defaultValue: 'Go to Members' })}
           </Button>
         )}
-        <Button variant='outline' onClick={() => onNext('members')}>
-          {t('members.import.done.back_to_members', { defaultValue: 'Back to members' })}
-        </Button>
+        <Link asChild variant='row-action'>
+          <button type='button' onClick={onAgain}>
+            {t('members.import.done.again', { defaultValue: 'Import another file' })}
+          </button>
+        </Link>
       </Flex>
     </Stack>
   )
