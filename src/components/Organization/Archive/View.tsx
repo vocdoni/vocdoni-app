@@ -2,6 +2,7 @@ import { Avatar, Box, Button, Card, Flex, Heading, Link, Text, VStack } from '@c
 import { SectionHeader } from '~components/ui/SectionHeader'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { editorTextRemarkPlugins } from '~components/ui/editorTextRemarkPlugins'
 import { Markdown } from '~components/ui/Markdown'
 import { RouterAwareLink } from '~components/RouterAwareLink'
 import { EmptyState } from '~components/ui/EmptyState'
@@ -125,7 +126,7 @@ const ArchiveOrganizationView = ({
         </Box>
       </Flex>
 
-      {description && <Markdown>{description}</Markdown>}
+      {description && <Markdown remarkPlugins={editorTextRemarkPlugins}>{description}</Markdown>}
 
       <VStack align='stretch' gap='3'>
         <SectionHeader title={t('organization.elections_list', { defaultValue: 'Voting processes' })} />
