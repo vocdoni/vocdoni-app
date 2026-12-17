@@ -22,8 +22,9 @@ type UseMemberFormOptions = {
   member?: Partial<Member> | null
   // Only the members list's add form reopens a member refused for lack of voter places
   restoreDraft?: boolean
+  // The list is searched or filtered, so the new member may not show in it
+  narrowed?: boolean
   onDone: () => void
-  onDraftRestored?: () => void
 }
 
 const stringifyObjectValues = (obj: Record<string, any>) =>
@@ -34,8 +35,8 @@ const stringifyObjectValues = (obj: Record<string, any>) =>
 export const useMemberForm = ({
   member = null,
   restoreDraft = false,
+  narrowed = false,
   onDone,
-  onDraftRestored,
 }: UseMemberFormOptions) => {
   const { t } = useTranslation()
   const toast = useToast()
@@ -58,7 +59,6 @@ export const useMemberForm = ({
   const hadNationalId = !!member?.nationalId
   // A refused add reopened from memory (see memberDraft.ts): its password is sent as this hash until retyped
   const [keptPasswordHash, setKeptPasswordHash] = useState<string>()
-  const [fromDraft, setFromDraft] = useState(false)
   const [autoSubmit, setAutoSubmit] = useState(false)
 
   const defaultValues: MemberFormData = useMemo(() => Object.fromEntries(columns.map((col) => [col.id, ''])), [columns])
@@ -70,15 +70,16 @@ export const useMemberForm = ({
   const isEdit = Boolean(member)
   const isSubmitting = isEdit ? editMember.isPending : addMember.isPending
 
-  const successToastMessage = isEdit
-    ? t('memberbase.edit_member.success', { defaultValue: 'Member updated successfully!' })
-    : t('memberbase.add_member.success', { defaultValue: 'Member added successfully!' })
-
   const errorToastMessage = isEdit
     ? t('memberbase.edit_member.error', { defaultValue: 'Error updating member.' })
     : t('memberbase.add_member.error', { defaultValue: 'Error adding member.' })
 
   const fieldValidations: Record<string, any> = {
+    name: {
+      validate: (value: string) =>
+        !!value?.trim() ||
+        t('form.member.error.name_required', { defaultValue: 'Type the name. It is the only detail needed.' }),
+    },
     email: {
       pattern: {
         value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
@@ -160,8 +161,6 @@ export const useMemberForm = ({
     methods.reset({ ...defaultValues, ...draft.values })
     setPasswordEdited(false)
     setKeptPasswordHash(draft.passwordHash)
-    setFromDraft(true)
-    onDraftRestored?.()
     setAutoSubmit(draft.bought)
   }, [restoreDraft, organization?.address])
 
@@ -193,7 +192,17 @@ export const useMemberForm = ({
 
     const handleSuccess = () => {
       toast({
-        title: successToastMessage,
+        title: isEdit
+          ? t('memberbase.edit_member.success', { defaultValue: 'Member updated successfully!' })
+          : t('memberbase.add_member.success', {
+              defaultValue: 'You added {{name}}.',
+              name: [name, surname].filter(Boolean).join(' '),
+            }),
+        description: narrowed
+          ? t('memberbase.add_member.success_hidden', {
+              defaultValue: 'If you do not see them, clear the search or the filters.',
+            })
+          : undefined,
         type: 'success',
         duration: 3000,
         isClosable: true,
@@ -206,7 +215,6 @@ export const useMemberForm = ({
       setPasswordEdited(false)
       setNationalIdEdited(false)
       setKeptPasswordHash(undefined)
-      setFromDraft(false)
       invalidateMembers()
       onDone()
     }
@@ -315,23 +323,12 @@ export const useMemberForm = ({
     void methods.handleSubmit(onSubmit)()
   }, [autoSubmit])
 
-  // Add mode: Cancel keeps the typed values, unless a reopened draft is discarded here
-  const reset = () => {
-    methods.clearErrors()
-    if (fromDraft) {
-      methods.reset(defaultValues)
-      setKeptPasswordHash(undefined)
-      setFromDraft(false)
-    }
-  }
-
   return {
     member,
     columns,
     methods,
     formId,
     onSubmit,
-    reset,
     isEdit,
     isSubmitting,
     hasChanges,

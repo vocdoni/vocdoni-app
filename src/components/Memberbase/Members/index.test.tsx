@@ -86,13 +86,10 @@ vi.mock('~src/queries/groups', async (importOriginal) => {
   }
 })
 
-// The import progress and add-member manager are orthogonal to the list layout.
+// The import progress is orthogonal to the list layout.
 const importProgress = vi.hoisted(() => vi.fn<(props: unknown) => null>(() => null))
 vi.mock('../Import/ImportProgress', () => ({
   ImportProgress: (props: unknown) => importProgress(props),
-}))
-vi.mock('./Manager', () => ({
-  MemberManager: () => null,
 }))
 
 const navigateMock = vi.hoisted(() => vi.fn())
@@ -1153,6 +1150,43 @@ describe('MembersTable member rows opened in place', () => {
 
     expect(screen.getByLabelText('First name')).toHaveValue('Alan')
   })
+
+  it('adds a member in a new row above the first member, with its name field focused', async () => {
+    const user = userEvent.setup()
+    renderMembers()
+
+    await user.click(screen.getByRole('button', { name: 'Add Member' }))
+
+    const newRow = screen.getByText('New member')
+    expect(newRow.compareDocumentPosition(screen.getByRole('button', { name: "Open Ada Lovelace's card" }))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING
+    )
+    expect(screen.getByLabelText(/^First Name/)).toHaveFocus()
+  })
+
+  it('keeps the new row with unsaved text open, and focuses its Discard changes button', async () => {
+    const user = userEvent.setup()
+    renderMembers()
+
+    await user.click(screen.getByRole('button', { name: 'Add Member' }))
+    await user.type(screen.getByLabelText(/^First Name/), 'Grace')
+    await user.click(screen.getByRole('button', { name: "Open Ada Lovelace's card" }))
+
+    expect(screen.getByLabelText(/^First Name/)).toHaveValue('Grace')
+    expect(screen.getByRole('button', { name: 'Discard changes' })).toHaveFocus()
+  })
+
+  it('closes a clean new row on Escape, and hands focus back to the Add Member button', async () => {
+    const user = userEvent.setup()
+    renderMembers()
+
+    await user.click(screen.getByRole('button', { name: 'Add Member' }))
+    await user.keyboard('{Escape}')
+
+    expect(screen.queryByText('New member')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Add Member' })).toHaveFocus()
+  })
+
   it('removes only the deleted member from the selection when deleting from its open row', async () => {
     const user = userEvent.setup()
     renderMembers()

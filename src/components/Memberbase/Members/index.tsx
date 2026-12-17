@@ -2,7 +2,7 @@ import { Box, Button, Card, Checkbox, Flex, Icon, Table, Text, useDisclosure } f
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useOutletContext, useSearchParams } from 'react-router'
-import { useRoutedPagination } from '@vocdoni/react-components'
+import { useOrganization, useRoutedPagination } from '@vocdoni/react-components'
 import RoutedPaginatedTableFooter from '~components/Pagination/PaginatedTableFooter'
 import {
   DEFAULT_MEMBER_SORT,
@@ -20,6 +20,7 @@ import { ImportProgress } from '../Import/ImportProgress'
 import { getStoredImportJobId, readAccountId, setStoredImportJobId } from '../importJobStorage'
 import { useTable } from '../TableProvider'
 import { AddMembersToCensusDialog } from './AddMembersToCensusDialog'
+import { hasMemberDraft } from './memberDraft'
 import { DeleteMemberModal, DeleteModes } from './DeleteMembersDialog'
 import { NewCensusDialog } from './NewCensusDialog'
 import { MemberFilters } from './MembersToolbar'
@@ -30,7 +31,7 @@ import { MembersCardList } from './MembersCards'
 import { useCensusParam, useGoToFirstPage, useMemberFilters, writeMemberSort } from './membersNavigation'
 import { MembersRangeSummary } from './MembersFooter'
 import { MembersHeaderActions } from './MembersHeaderActions'
-import { DiscardChangesDialog, useOpenMember } from './MembersShared'
+import { DiscardChangesDialog, NEW_MEMBER, useOpenMember } from './MembersShared'
 import { ViewHeader } from './ViewHeader'
 import { type MemberbaseTabsContext } from '..'
 
@@ -54,6 +55,8 @@ const MembersTable = () => {
     error,
   } = useTable()
   const openMember = useOpenMember(data)
+  const addTrigger = useRef<HTMLButtonElement>(null)
+  const { organization } = useOrganization()
   const { currentAddress } = useAuth()
   const accountId = readAccountId(currentAddress)
   const [importJobId, setImportJobId] = useState(() => getStoredImportJobId(accountId))
@@ -63,6 +66,15 @@ const MembersTable = () => {
   const { debouncedSearch } = useOutletContext<MemberbaseTabsContext>()
   // The size of the list on screen: the census, else the whole memberbase.
   const { censusId } = useCensusParam()
+  // A census has no way to add a new member, so a new row left open closes when the view changes to one
+  useEffect(() => {
+    if (openMember.isNewOpen) openMember.closeOpen()
+  }, [censusId])
+  // A member refused for lack of voter places reopens in the new row, to be sent again
+  const address = organization?.address
+  useEffect(() => {
+    if (address && !censusId && hasMemberDraft(address)) openMember.openNew()
+  }, [address])
   const { data: summary } = useMembersSummary({ groupId: censusId ?? undefined })
   const total = summary?.total
   const { labels, conditions, isFiltered } = useMemberFilters()
@@ -189,7 +201,7 @@ const MembersTable = () => {
                     {t('members.censuses.add_members', { defaultValue: 'Add members' })}
                   </Button>
                 ) : (
-                  <MembersHeaderActions />
+                  <MembersHeaderActions onAddOne={openMember.openNew} triggerRef={addTrigger} />
                 )}
               </Flex>
             )}
@@ -219,7 +231,7 @@ const MembersTable = () => {
               <Checkbox.Control />
               <Checkbox.Label>{t('members.table.select_all', { defaultValue: 'Select all' })}</Checkbox.Label>
             </Checkbox.Root>
-            <MembersCardList openMember={openMember} />
+            <MembersCardList openMember={openMember} addTrigger={addTrigger} narrowed={searching} />
             <Box pt='4'>
               <RoutedPaginatedTableFooter rowsPerPage={false} summary={<MembersRangeSummary />} />
             </Box>
@@ -254,7 +266,7 @@ const MembersTable = () => {
                   <Table.ColumnHeader width='table.action' />
                 </Table.Row>
               </Table.Header>
-              <MembersList openMember={openMember} />
+              <MembersList openMember={openMember} addTrigger={addTrigger} narrowed={searching} />
               <Table.Caption>
                 <RoutedPaginatedTableFooter rowsPerPage={false} summary={<MembersRangeSummary />} />
               </Table.Caption>
@@ -275,7 +287,7 @@ const MembersTable = () => {
         selection={selection}
         onDeleted={(deleted) => {
           const { openId, closeOpen } = openMember
-          if (openId && (deleted === 'all' || deleted.includes(openId))) closeOpen()
+          if (openId && openId !== NEW_MEMBER && (deleted === 'all' || deleted.includes(openId))) closeOpen()
         }}
       />
       <NewCensusDialog isOpen={isNewCensusOpen} onClose={onNewCensusClose} selection={selection} />

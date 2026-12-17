@@ -6,7 +6,7 @@ import { StrictMode } from 'react'
 import { ApiError } from '~components/Auth/api'
 import { render } from '~src/test-utils'
 import { setReactProvidersMock } from '~src/test-utils-react-providers-mock'
-import { MemberManager } from './Manager'
+import { MemberNewForm } from './MemberNewRow'
 import { clearMemberDraft, markMemberDraftBought, saveMemberDraft, takeMemberDraft } from './memberDraft'
 
 const addMutate = vi.hoisted(() => vi.fn())
@@ -37,12 +37,18 @@ vi.mock('../TableProvider', () => ({
   }),
 }))
 
-describe('MemberManager password', () => {
+// The name's label carries "(required)" after it
+const nameField = () => screen.findByLabelText(/^Name/)
+const showMoreDetails = async (user: ReturnType<typeof userEvent.setup>) =>
+  user.click(await screen.findByRole('button', { name: 'More details: vote weight and password' }))
+
+describe('MemberNewForm password', () => {
   // hashMemberPassword(ORG, 's3cret'), the shared test vector
   const ORG = '0x00000000000000000000000000000000000000AA'
   const S3CRET_HASH = '2f7e83a0b19a82fa9a5dc6ecc6ff44ec82679ea87012a7187bd3313366bf277e'
 
   beforeEach(() => {
+    clearMemberDraft()
     addMutate.mockClear()
     invalidateMembers.mockClear()
     setReactProvidersMock({ useOrganization: () => ({ organization: { address: ORG } }) })
@@ -50,11 +56,12 @@ describe('MemberManager password', () => {
 
   it('hashes the password of a new member', async () => {
     const user = userEvent.setup()
-    render(<MemberManager open />)
+    render(<MemberNewForm onClose={vi.fn()} />)
 
-    await user.type(await screen.findByLabelText('Name'), 'Ada')
+    await user.type(await nameField(), 'Ada')
+    await showMoreDetails(user)
     await user.type(screen.getByLabelText('Password'), 's3cret')
-    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+    await user.click(screen.getByRole('button', { name: 'Save member' }))
 
     await waitFor(() => expect(addMutate).toHaveBeenCalledTimes(1))
     expect(addMutate.mock.calls[0][0]).toEqual([expect.objectContaining({ name: 'Ada', password: S3CRET_HASH })])
@@ -62,7 +69,84 @@ describe('MemberManager password', () => {
   })
 })
 
-describe('MemberManager refused add', () => {
+describe('MemberNewForm saving', () => {
+  const ORG = '0x00000000000000000000000000000000000000AA'
+
+  beforeEach(() => {
+    clearMemberDraft()
+    addMutate.mockReset()
+    invalidateMembers.mockClear()
+    setReactProvidersMock({ useOrganization: () => ({ organization: { address: ORG } }) })
+  })
+
+  it('sends nothing and keeps the row while the name is empty', async () => {
+    const user = userEvent.setup()
+    const onClose = vi.fn()
+    render(<MemberNewForm onClose={onClose} />)
+
+    await user.click(screen.getByRole('button', { name: 'Save member' }))
+
+    expect(await screen.findByText('Type the name. It is the only detail needed.')).toBeInTheDocument()
+    expect(addMutate).not.toHaveBeenCalled()
+    expect(onClose).not.toHaveBeenCalled()
+  })
+
+  it('closes the row once the member is saved', async () => {
+    const user = userEvent.setup()
+    const onClose = vi.fn()
+    addMutate.mockImplementation((_payload, options) => options.onSuccess())
+    render(<MemberNewForm onClose={onClose} />)
+
+    await user.type(await nameField(), 'Ada')
+    await user.click(screen.getByRole('button', { name: 'Save member' }))
+
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1))
+    expect(invalidateMembers).toHaveBeenCalledTimes(1)
+  })
+
+  it('saves on Enter, as the primary button does', async () => {
+    const user = userEvent.setup()
+    const onClose = vi.fn()
+    addMutate.mockImplementation((_payload, options) => options.onSuccess())
+    render(<MemberNewForm onClose={onClose} />)
+
+    await user.type(await nameField(), 'Ada{Enter}')
+
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1))
+    expect(addMutate).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps the row, empty, with the focus in its first field, on save and add another', async () => {
+    const user = userEvent.setup()
+    const onClose = vi.fn()
+    addMutate.mockImplementation((_payload, options) => options.onSuccess())
+    render(<MemberNewForm onClose={onClose} />)
+
+    await user.type(await nameField(), 'Ada')
+    await user.click(screen.getByRole('button', { name: 'Save and add another' }))
+
+    expect(await screen.findByRole('button', { name: 'Done, close' })).toBeInTheDocument()
+    expect(onClose).not.toHaveBeenCalled()
+    expect(await nameField()).toHaveValue('')
+    expect(await nameField()).toHaveFocus()
+  })
+
+  it('closes on Escape only when there is nothing to lose', async () => {
+    const user = userEvent.setup()
+    const onClose = vi.fn()
+    render(<MemberNewForm onClose={onClose} />)
+
+    await user.type(await nameField(), 'Ada')
+    await user.keyboard('{Escape}')
+    expect(onClose).not.toHaveBeenCalled()
+
+    await user.clear(await nameField())
+    await user.keyboard('{Escape}')
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('MemberNewForm refused add', () => {
   const ORG = '0x00000000000000000000000000000000000000AA'
   const OTHER = '0x00000000000000000000000000000000000000BB'
   // hashMemberPassword(ORG, 's3cret'), the shared test vector
@@ -98,11 +182,12 @@ describe('MemberManager refused add', () => {
     const user = userEvent.setup()
     refuseAdd()
     offerBuy()
-    render(<MemberManager open />)
+    render(<MemberNewForm onClose={vi.fn()} />)
 
-    await user.type(await screen.findByLabelText('Name'), 'Ada')
+    await user.type(await nameField(), 'Ada')
+    await showMoreDetails(user)
     await user.type(screen.getByLabelText('Password'), 's3cret')
-    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+    await user.click(screen.getByRole('button', { name: 'Save member' }))
     await user.click(await screen.findByRole('button', { name: 'Add voter places' }))
 
     const draft = takeMemberDraft(ORG)
@@ -121,10 +206,10 @@ describe('MemberManager refused add', () => {
     const user = userEvent.setup()
     refuseAdd()
     offerBuy()
-    render(<MemberManager open />)
+    render(<MemberNewForm onClose={vi.fn()} />)
 
-    await user.type(await screen.findByLabelText('Name'), 'Ada')
-    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+    await user.type(await nameField(), 'Ada')
+    await user.click(screen.getByRole('button', { name: 'Save member' }))
     await screen.findByRole('button', { name: 'Add voter places' })
 
     expect(takeMemberDraft(ORG)).toBeUndefined()
@@ -132,26 +217,26 @@ describe('MemberManager refused add', () => {
 
   it('reopens an unbought draft filled in, with the password empty, and sends nothing', async () => {
     saveMemberDraft({ organization: ORG, processId, values, passwordHash: S3CRET_HASH })
-    render(<MemberManager restoreDraft />)
+    render(<MemberNewForm onClose={vi.fn()} />)
 
-    expect(await screen.findByLabelText('Name')).toHaveValue('Ada')
+    expect(await nameField()).toHaveValue('Ada')
     expect(screen.getByLabelText('Surname')).toHaveValue('Lovelace')
-    expect(screen.getByLabelText('Password')).toHaveValue('')
-    expect(screen.getByText(/a password is set/i)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'More details: vote weight and password' })).toBeInTheDocument()
     expect(addMutate).not.toHaveBeenCalled()
   })
 
-  it('sends a bought draft once with the kept password hash, and reports success', async () => {
+  it('sends a bought draft once with the kept password hash, closes the row, and reports success', async () => {
+    const onClose = vi.fn()
     addMutate.mockImplementation((_payload, options) => options.onSuccess())
     saveMemberDraft({ organization: ORG, processId, values, passwordHash: S3CRET_HASH })
     markMemberDraftBought(processId)
     render(
       <StrictMode>
-        <MemberManager restoreDraft />
+        <MemberNewForm onClose={onClose} />
       </StrictMode>
     )
 
-    expect(await screen.findByText('Member added successfully!')).toBeInTheDocument()
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1))
     expect(addMutate).toHaveBeenCalledTimes(1)
     expect(invalidateMembers).toHaveBeenCalledTimes(1)
     expect(addMutate.mock.calls[0][0]).toEqual([
@@ -166,12 +251,12 @@ describe('MemberManager refused add', () => {
     offerBuy()
     saveMemberDraft({ organization: ORG, processId, values, passwordHash: S3CRET_HASH })
     markMemberDraftBought(processId)
-    render(<MemberManager restoreDraft />)
+    render(<MemberNewForm onClose={vi.fn()} />)
 
     await user.click(await screen.findByRole('button', { name: 'Add voter places' }))
 
     expect(addMutate).toHaveBeenCalledTimes(1)
-    expect(screen.getByLabelText('Name')).toHaveValue('Ada')
+    expect(await nameField()).toHaveValue('Ada')
     expect(takeMemberDraft(ORG)).toEqual({
       organization: ORG,
       processId,
@@ -181,37 +266,24 @@ describe('MemberManager refused add', () => {
     })
   })
 
-  it('neither shows nor sends another organization draft', () => {
+  it('neither shows nor sends another organization draft', async () => {
     saveMemberDraft({ organization: OTHER, processId, values, passwordHash: S3CRET_HASH })
     markMemberDraftBought(processId)
-    render(<MemberManager restoreDraft />)
+    render(<MemberNewForm onClose={vi.fn()} />)
 
-    expect(screen.queryByLabelText('Name')).not.toBeInTheDocument()
+    expect(await nameField()).toHaveValue('')
     expect(addMutate).not.toHaveBeenCalled()
     expect(takeMemberDraft(OTHER)).toBeUndefined()
-  })
-
-  it('reopens empty after a reopened draft is cancelled', async () => {
-    const user = userEvent.setup()
-    saveMemberDraft({ organization: ORG, processId, values, passwordHash: S3CRET_HASH })
-    render(<MemberManager restoreDraft control={<button type='button'>Open</button>} />)
-
-    expect(await screen.findByLabelText('Name')).toHaveValue('Ada')
-    await user.click(screen.getByRole('button', { name: 'Cancel' }))
-    await waitFor(() => expect(screen.queryByRole('button', { name: 'Cancel' })).not.toBeInTheDocument())
-    await user.click(screen.getByRole('button', { name: 'Open' }))
-
-    expect(await screen.findByLabelText('Name')).toHaveValue('')
-    expect(screen.queryByText(/a password is set/i)).not.toBeInTheDocument()
   })
 
   it('sends a typed password instead of the kept hash', async () => {
     const user = userEvent.setup()
     saveMemberDraft({ organization: ORG, processId, values, passwordHash: S3CRET_HASH })
-    render(<MemberManager restoreDraft />)
+    render(<MemberNewForm onClose={vi.fn()} />)
 
-    await user.type(await screen.findByLabelText('Password'), 'abc123')
-    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+    await showMoreDetails(user)
+    await user.type(screen.getByLabelText('Password'), 'abc123')
+    await user.click(screen.getByRole('button', { name: 'Save member' }))
 
     await waitFor(() => expect(addMutate).toHaveBeenCalledTimes(1))
     const password = addMutate.mock.calls[0][0][0].password
@@ -219,52 +291,17 @@ describe('MemberManager refused add', () => {
     expect(password).not.toBe(S3CRET_HASH)
   })
 
-  it('leaves the draft in the store for an instance that does not restore it', () => {
-    saveMemberDraft({ organization: ORG, processId, values, passwordHash: S3CRET_HASH })
-    render(<MemberManager open />)
-
-    expect(takeMemberDraft(ORG)).toMatchObject({ organization: ORG, processId })
-  })
-
-  it('reopens empty after a restored draft was added', async () => {
-    const user = userEvent.setup()
-    addMutate.mockImplementation((_payload, options) => options.onSuccess())
-    saveMemberDraft({ organization: ORG, processId, values, passwordHash: S3CRET_HASH })
-    render(<MemberManager restoreDraft control={<button type='button'>Open</button>} />)
-
-    await user.click(await screen.findByRole('button', { name: 'Save changes' }))
-    await screen.findByText('Member added successfully!')
-    await waitFor(() => expect(screen.queryByRole('button', { name: 'Cancel' })).not.toBeInTheDocument())
-    await user.click(screen.getByRole('button', { name: 'Open' }))
-
-    expect(await screen.findByLabelText('Name')).toHaveValue('')
-  })
-
-  it('reopens empty after a bought draft was sent once', async () => {
-    const user = userEvent.setup()
-    addMutate.mockImplementation((_payload, options) => options.onSuccess())
-    saveMemberDraft({ organization: ORG, processId, values, passwordHash: S3CRET_HASH })
-    markMemberDraftBought(processId)
-    render(<MemberManager restoreDraft control={<button type='button'>Open</button>} />)
-
-    await screen.findByText('Member added successfully!')
-    await waitFor(() => expect(screen.queryByRole('button', { name: 'Cancel' })).not.toBeInTheDocument())
-    await user.click(screen.getByRole('button', { name: 'Open' }))
-
-    expect(await screen.findByLabelText('Name')).toHaveValue('')
-    expect(addMutate).toHaveBeenCalledTimes(1)
-  })
-
   it('still sends the kept password after a character is typed and deleted again', async () => {
     const user = userEvent.setup()
     saveMemberDraft({ organization: ORG, processId, values, passwordHash: S3CRET_HASH })
-    render(<MemberManager restoreDraft />)
+    render(<MemberNewForm onClose={vi.fn()} />)
 
-    const password = await screen.findByLabelText('Password')
+    await showMoreDetails(user)
+    const password = screen.getByLabelText('Password')
     await user.type(password, 'x')
     await user.clear(password)
     expect(screen.getByText(/a password is set/i)).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+    await user.click(screen.getByRole('button', { name: 'Save member' }))
 
     await waitFor(() => expect(addMutate).toHaveBeenCalledTimes(1))
     expect(addMutate.mock.calls[0][0]).toEqual([expect.objectContaining({ password: S3CRET_HASH })])

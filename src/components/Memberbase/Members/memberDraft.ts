@@ -20,6 +20,9 @@ export const markMemberDraftBought = (processId: string) => {
   if (draft?.processId === processId) draft = { ...draft, bought: true }
 }
 
+// Whether a refused member waits to be reopened, without taking it
+export const hasMemberDraft = (organization: string) => !!draft && sameAddress(draft.organization, organization)
+
 // Taking the draft clears it: a draft is reopened once. Another organization's draft is dropped too.
 export const takeMemberDraft = (organization: string): MemberDraft | undefined => {
   const current = draft

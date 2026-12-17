@@ -1,11 +1,16 @@
 import { Button, Flex, Icon } from '@chakra-ui/react'
+import { type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link as RouterLink } from 'react-router'
 import { Routes } from '~routes'
 import { AddIcon, UploadIcon } from '~theme/icons'
-import { MemberManager } from './Manager'
 
-export const MembersHeaderActions = () => {
+type MembersHeaderActionsProps = {
+  onAddOne: () => void
+  triggerRef: Ref<HTMLButtonElement>
+}
+
+export const MembersHeaderActions = ({ onAddOne, triggerRef }: MembersHeaderActionsProps) => {
   const { t } = useTranslation()
 
   return (
@@ -17,15 +22,10 @@ export const MembersHeaderActions = () => {
           {t('members.import.open', { defaultValue: 'Import members' })}
         </RouterLink>
       </Button>
-      <MemberManager
-        restoreDraft
-        control={
-          <Button size='sm' variant='outline'>
-            <Icon as={AddIcon} />
-            {t('memberbase.add_member.button', { defaultValue: 'Add Member' })}
-          </Button>
-        }
-      />
+      <Button ref={triggerRef} size='sm' variant='outline' onClick={onAddOne}>
+        <Icon as={AddIcon} />
+        {t('memberbase.add_member.button', { defaultValue: 'Add Member' })}
+      </Button>
     </Flex>
   )
 }

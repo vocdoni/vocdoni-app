@@ -26,6 +26,9 @@ export const placeholderRowsStyle = (isUpdatingRows: boolean, isPlaceholderData:
   inert: isPlaceholderData || undefined,
 })
 
+// The open slot when it holds the new member's form instead of a member of the list
+export const NEW_MEMBER = 'new'
+
 export type OpenEdits = { hasChanges: boolean; isSubmitting: boolean }
 
 const NO_EDITS: OpenEdits = { hasChanges: false, isSubmitting: false }
@@ -53,7 +56,7 @@ export const useOpenMember = (members: Member[]) => {
   }, [blocker, hasChanges])
   // A member that left the list (a new page, sort or search) closes, so it does not reopen when it comes back.
   useEffect(() => {
-    if (openId && !members.some((member) => member.id === openId)) setOpenId(null)
+    if (openId && openId !== NEW_MEMBER && !members.some((member) => member.id === openId)) setOpenId(null)
   }, [members, openId])
   const toggleOpen = (id: string) => {
     if (hasChanges) {
@@ -61,6 +64,14 @@ export const useOpenMember = (members: Member[]) => {
       return
     }
     setOpenId((current) => (current === id ? null : id))
+  }
+  // Same rule as opening a member: unsaved edits keep their row and get the focus
+  const openNew = () => {
+    if (hasChanges) {
+      actionRef.current?.focus()
+      return
+    }
+    setOpenId(NEW_MEMBER)
   }
   // The row's own close (save, discard), which is allowed to drop the changes it has just dealt with. The edits are
   // cleared here too, so a move blocked on them does not show the discard dialog for a row that is already gone.
@@ -77,7 +88,9 @@ export const useOpenMember = (members: Member[]) => {
 
   return {
     openId,
+    isNewOpen: openId === NEW_MEMBER,
     toggleOpen,
+    openNew,
     closeOpen,
     deleteOpen,
     openRow: { actionRef, listRef, onEditsChange: setEdits },

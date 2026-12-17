@@ -79,8 +79,8 @@ describe('MemberDetailForm edit', () => {
     render(<MemberDetailForm member={member} onClose={vi.fn()} />)
 
     await user.clear(await screen.findByLabelText('Email'))
-    await user.clear(screen.getByLabelText('Name'))
-    await user.type(screen.getByLabelText('Name'), 'Augusta')
+    await user.clear(screen.getByLabelText(/^Name/))
+    await user.type(screen.getByLabelText(/^Name/), 'Augusta')
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
 
     // surname and the hidden phone were not touched, so they are left out and kept
@@ -154,12 +154,12 @@ describe('MemberDetailForm edit', () => {
     editMutate.mockImplementation((_payload, options) => options.onSuccess())
     render(<MemberDetailForm member={member} onClose={onClose} />)
 
-    await user.type(await screen.findByLabelText('Name'), 'X')
+    await user.type(await screen.findByLabelText(/^Name/), 'X')
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
 
     expect(editMutate).toHaveBeenCalledTimes(1)
     expect(onClose).toHaveBeenCalledTimes(1)
-    expect(screen.getByLabelText('Name')).toHaveValue('Ada')
+    expect(screen.getByLabelText(/^Name/)).toHaveValue('Ada')
     expect(screen.getByLabelText('Surname')).toHaveValue('Lovelace')
   })
 
@@ -167,10 +167,10 @@ describe('MemberDetailForm edit', () => {
     const user = userEvent.setup()
     const { rerender } = render(<MemberDetailForm member={member} onClose={vi.fn()} />)
 
-    await user.type(await screen.findByLabelText('Name'), 'X')
+    await user.type(await screen.findByLabelText(/^Name/), 'X')
     rerender(<MemberDetailForm member={{ ...member, surname: 'Byron' }} onClose={vi.fn()} />)
 
-    expect(screen.getByLabelText('Name')).toHaveValue('AdaX')
+    expect(screen.getByLabelText(/^Name/)).toHaveValue('AdaX')
     expect(screen.getByLabelText('Surname')).toHaveValue('Byron')
   })
 
@@ -188,18 +188,18 @@ describe('MemberDetailForm edit', () => {
     const user = userEvent.setup()
     const { unmount } = render(<MemberDetailForm member={member} onClose={vi.fn()} />)
 
-    await user.type(await screen.findByLabelText('Name'), 'X')
+    await user.type(await screen.findByLabelText(/^Name/), 'X')
     unmount()
     render(<MemberDetailForm member={member} onClose={vi.fn()} />)
 
-    expect(await screen.findByLabelText('Name')).toHaveValue('Ada')
+    expect(await screen.findByLabelText(/^Name/)).toHaveValue('Ada')
   })
 
   it('drops the error of an untouched field once a refetch replaces its value', async () => {
     const user = userEvent.setup()
     const { rerender } = render(<MemberDetailForm member={{ ...member, email: 'not-an-email' }} onClose={vi.fn()} />)
 
-    await user.type(await screen.findByLabelText('Name'), 'X')
+    await user.type(await screen.findByLabelText(/^Name/), 'X')
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
     expect(await screen.findByText(/invalid email/i)).toBeInTheDocument()
 
@@ -228,7 +228,7 @@ describe('MemberDetailForm edit', () => {
     const user = userEvent.setup()
     const { rerender } = render(<MemberDetailForm member={member} onClose={vi.fn()} />)
 
-    const name = await screen.findByLabelText('Name')
+    const name = await screen.findByLabelText(/^Name/)
     await user.clear(name)
     await user.type(name, 'Augusta')
     rerender(<MemberDetailForm member={{ ...member, name: 'Augusta' }} onClose={vi.fn()} />)
@@ -268,7 +268,7 @@ describe('MemberDetailForm edit', () => {
   it('focuses the first field when it opens', async () => {
     render(<MemberDetailForm member={member} onClose={vi.fn()} />)
 
-    expect(await screen.findByLabelText('Name')).toHaveFocus()
+    expect(await screen.findByLabelText(/^Name/)).toHaveFocus()
   })
 
   it('shows Close while nothing changed, and Save changes stays disabled until it does', async () => {
@@ -278,7 +278,7 @@ describe('MemberDetailForm edit', () => {
     expect(screen.getByRole('button', { name: 'Save changes' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument()
 
-    await user.type(await screen.findByLabelText('Name'), 'X')
+    await user.type(await screen.findByLabelText(/^Name/), 'X')
 
     expect(screen.getByRole('button', { name: 'Save changes' })).toBeEnabled()
     expect(screen.queryByRole('button', { name: 'Close' })).not.toBeInTheDocument()
@@ -289,7 +289,7 @@ describe('MemberDetailForm edit', () => {
     const onClose = vi.fn()
     render(<MemberDetailForm member={member} onClose={onClose} />)
 
-    await user.type(await screen.findByLabelText('Name'), 'X')
+    await user.type(await screen.findByLabelText(/^Name/), 'X')
     await user.click(screen.getByRole('button', { name: 'Discard changes' }))
 
     expect(onClose).toHaveBeenCalledTimes(1)
@@ -301,7 +301,7 @@ describe('MemberDetailForm edit', () => {
     const onClose = vi.fn()
     render(<MemberDetailForm member={member} onClose={onClose} />)
 
-    await screen.findByLabelText('Name')
+    await screen.findByLabelText(/^Name/)
     await user.keyboard('{Escape}')
 
     expect(onClose).toHaveBeenCalledTimes(1)
@@ -313,7 +313,7 @@ describe('MemberDetailForm edit', () => {
     editState.isPending = true
     render(<MemberDetailForm member={member} onClose={onClose} />)
 
-    await screen.findByLabelText('Name')
+    await screen.findByLabelText(/^Name/)
     expect(screen.getByRole('button', { name: 'Close' })).toBeDisabled()
     await user.keyboard('{Escape}')
 
@@ -325,7 +325,7 @@ describe('MemberDetailForm edit', () => {
     const onClose = vi.fn()
     render(<MemberDetailForm member={member} onClose={onClose} />)
 
-    const name = await screen.findByLabelText('Name')
+    const name = await screen.findByLabelText(/^Name/)
     await user.type(name, 'X')
     await user.keyboard('{Escape}')
     expect(onClose).not.toHaveBeenCalled()
@@ -344,7 +344,7 @@ describe('MemberDetailForm edit', () => {
     expect(nationalId).toHaveAttribute('placeholder', '•••678Z')
     expect(screen.getByText(/id number hidden/i)).toBeInTheDocument()
 
-    await user.type(screen.getByLabelText('Name'), 'X')
+    await user.type(screen.getByLabelText(/^Name/), 'X')
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
 
     expect(editMutate.mock.calls[0][0]).toEqual({ id: 'member-1', name: 'AdaX' })
@@ -420,7 +420,7 @@ describe('MemberDetailForm password', () => {
     const user = userEvent.setup()
     render(<MemberDetailForm member={withPassword} onClose={vi.fn()} />)
 
-    await user.type(await screen.findByLabelText('Name'), 'X')
+    await user.type(await screen.findByLabelText(/^Name/), 'X')
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
 
     expect(editMutate.mock.calls[0][0]).toEqual({ id: 'member-1', name: 'AdaX' })

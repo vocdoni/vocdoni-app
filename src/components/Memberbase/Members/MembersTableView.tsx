@@ -1,5 +1,5 @@
 import { Button, Checkbox, Link, Table, Text } from '@chakra-ui/react'
-import { useRef } from 'react'
+import { type RefObject, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ChevronsUpDownIcon, SortAscIcon, SortDescIcon } from '~theme/icons'
 import { Member, MemberSort, MemberSortField, SortOrder } from '~src/queries/members'
@@ -9,6 +9,7 @@ import { IncompleteEmail } from './IncompleteEmail'
 import { isIncompleteEmail } from './incompleteEmail'
 import { memberAlias } from './memberAlias'
 import { MemberLabelTags } from './MemberLabelTags'
+import { MemberNewRow } from './MemberNewRow'
 import { MemberRowDetail } from './MemberRowDetail'
 import {
   COLUMN_COUNT,
@@ -28,26 +29,41 @@ type MemberTableItemProps = {
   openRow: OpenRow
 }
 
-export const MembersList = ({ openMember }: { openMember: OpenMember }) => {
+type MembersListProps = {
+  openMember: OpenMember
+  addTrigger: RefObject<HTMLButtonElement | null>
+  // The list is searched or filtered, so a new member may not show in it
+  narrowed: boolean
+}
+
+export const MembersList = ({ openMember, addTrigger, narrowed }: MembersListProps) => {
   const { data = [], isFetching, isUpdatingRows, isPlaceholderData } = useTable()
-  const { openId, toggleOpen, closeOpen, deleteOpen, openRow } = openMember
+  const { openId, isNewOpen, toggleOpen, closeOpen, deleteOpen, openRow } = openMember
 
   return (
-    <Table.Body {...placeholderRowsStyle(isUpdatingRows, isPlaceholderData)}>
-      {!data.length && isFetching && <MembersLoadingRow />}
-      {!data.length && !isFetching && <EmptyMembers />}
-      {data.map((member) => (
-        <MemberTableItem
-          key={member.id}
-          member={member}
-          open={openId === member.id}
-          onToggle={() => toggleOpen(member.id)}
-          onClose={closeOpen}
-          onDelete={deleteOpen}
-          openRow={openRow}
-        />
-      ))}
-    </Table.Body>
+    <>
+      {/* Its own body: it fades with the rows while they refetch, but is never inert (see placeholderRowsStyle) */}
+      {isNewOpen && (
+        <Table.Body {...placeholderRowsStyle(isUpdatingRows, false)}>
+          <MemberNewRow openMember={openMember} addTrigger={addTrigger} narrowed={narrowed} />
+        </Table.Body>
+      )}
+      <Table.Body {...placeholderRowsStyle(isUpdatingRows, isPlaceholderData)}>
+        {!data.length && isFetching && <MembersLoadingRow />}
+        {!data.length && !isFetching && !isNewOpen && <EmptyMembers />}
+        {data.map((member) => (
+          <MemberTableItem
+            key={member.id}
+            member={member}
+            open={openId === member.id}
+            onToggle={() => toggleOpen(member.id)}
+            onClose={closeOpen}
+            onDelete={deleteOpen}
+            openRow={openRow}
+          />
+        ))}
+      </Table.Body>
+    </>
   )
 }
 
