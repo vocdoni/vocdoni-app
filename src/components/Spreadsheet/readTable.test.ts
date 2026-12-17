@@ -31,6 +31,9 @@ class FakeWorker {
 const known = (cell: string) => ['nom', 'cognoms', 'email', 'correu', 'name', 'surname'].includes(cell.toLowerCase())
 
 // "Núria;Peña" as Excel on Windows saves it
+const utf16le = (text: string) => new Uint8Array(Buffer.from(text, 'utf16le'))
+const utf16be = (text: string) => new Uint8Array(Buffer.from(text, 'utf16le').swap16())
+
 const windows1252 = new Uint8Array([0x4e, 0xfa, 0x72, 0x69, 0x61, 0x3b, 0x50, 0x65, 0xf1, 0x61])
 
 describe('decodeText', () => {
@@ -41,6 +44,23 @@ describe('decodeText', () => {
 
   it('falls back to Windows-1252 when UTF-8 leaves broken characters', () => {
     expect(decodeText(windows1252)).toEqual({ text: 'Núria;Peña', encoding: 'windows-1252' })
+  })
+
+  it('reads UTF-16 by its byte order mark, little and big endian', () => {
+    const little = new Uint8Array([0xff, 0xfe, ...utf16le('Núria;Peña')])
+    const big = new Uint8Array([0xfe, 0xff, ...utf16be('Núria;Peña')])
+    expect(decodeText(little)).toEqual({ text: 'Núria;Peña', encoding: 'utf-16' })
+    expect(decodeText(big)).toEqual({ text: 'Núria;Peña', encoding: 'utf-16' })
+  })
+
+  it('keeps UTF-8 accents when a single byte is broken', () => {
+    const bytes = new Uint8Array([...new TextEncoder().encode('Núria;Peña;Jos'), 0xe9, 0x3b, 0x61])
+    expect(decodeText(bytes)).toEqual({ text: 'Núria;Peña;Jos\ufffd;a', encoding: 'utf-8' })
+  })
+
+  it('reads a file with a UTF-8 BOM as UTF-8 even when it has an invalid byte', () => {
+    const bytes = new Uint8Array([0xef, 0xbb, 0xbf, ...new TextEncoder().encode('Núria;Jos'), 0xe9])
+    expect(decodeText(bytes)).toEqual({ text: 'Núria;Jos\ufffd', encoding: 'utf-8' })
   })
 })
 

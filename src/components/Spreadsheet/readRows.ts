@@ -3,12 +3,28 @@ import { MAX_SHEET_ROWS } from './readLimits'
 
 const REPLACEMENT_CHAR = '�'
 
-/** Decodes a text file as UTF-8, falling back to Windows-1252 when that leaves broken characters. */
-export const decodeText = (bytes: Uint8Array): { text: string; encoding: 'utf-8' | 'windows-1252' } => {
-  // The decoder drops a UTF-8 BOM by itself
-  const utf8 = new TextDecoder('utf-8').decode(bytes)
-  if (!utf8.includes(REPLACEMENT_CHAR)) return { text: utf8, encoding: 'utf-8' }
-  return { text: new TextDecoder('windows-1252').decode(bytes), encoding: 'windows-1252' }
+export type TextEncoding = 'utf-8' | 'utf-16' | 'windows-1252'
+
+const startsWith = (bytes: Uint8Array, magic: number[]) => magic.every((byte, i) => bytes[i] === byte)
+
+/**
+ * Decodes a text file. Excel saves "CSV" as Windows-1252 and "Unicode text" as UTF-16, and a UTF-8 file with
+ * one bad byte must not be read as Windows-1252, or every accent in it is garbled.
+ */
+export const decodeText = (bytes: Uint8Array): { text: string; encoding: TextEncoding } => {
+  if (startsWith(bytes, [0xff, 0xfe])) return { text: new TextDecoder('utf-16le').decode(bytes), encoding: 'utf-16' }
+  if (startsWith(bytes, [0xfe, 0xff])) return { text: new TextDecoder('utf-16be').decode(bytes), encoding: 'utf-16' }
+  // The decoder drops a UTF-8 BOM by itself, and a file that carries one is UTF-8 whatever its bytes
+  if (startsWith(bytes, [0xef, 0xbb, 0xbf])) return { text: new TextDecoder('utf-8').decode(bytes), encoding: 'utf-8' }
+  try {
+    return { text: new TextDecoder('utf-8', { fatal: true }).decode(bytes), encoding: 'utf-8' }
+  } catch {
+    // Any valid non-ASCII character means UTF-8 with a few broken bytes, not Windows-1252
+    const utf8 = new TextDecoder('utf-8').decode(bytes)
+    const hasAccents = [...utf8].some((char) => char > '\u007f' && char !== REPLACEMENT_CHAR)
+    if (hasAccents) return { text: utf8, encoding: 'utf-8' }
+    return { text: new TextDecoder('windows-1252').decode(bytes), encoding: 'windows-1252' }
+  }
 }
 
 const DELIMITERS = [';', ',', '\t'] as const
@@ -126,7 +142,7 @@ const sheetRows = (sheet: WorkSheet): { rows: string[][]; firstRowNumber: number
 
 /** A member file's rows as text, before its header is found: the worker's reply or the in-thread result. */
 export type ParsedRows =
-  | { ok: true; rows: string[][]; firstRowNumber: number; encoding?: 'utf-8' | 'windows-1252' }
+  | { ok: true; rows: string[][]; firstRowNumber: number; encoding?: TextEncoding }
   | { ok: false; message: string; tooBig?: 'rows' }
 
 /** Reads the first sheet's rows of a member file's bytes. Kept free of i18n imports so the worker can load it. */
