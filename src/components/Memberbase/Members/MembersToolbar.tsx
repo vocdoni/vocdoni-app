@@ -29,7 +29,7 @@ export const MemberFilters = ({ onDeleteAll, searchLocked }: MemberFiltersProps)
   }
 
   return (
-    // Its basis is the search's width, so the add menu wraps under it in a narrow header instead of squeezing it
+    // Its basis is the search's width, so on a phone the add menu wraps under it instead of squeezing it
     <Flex direction='column' gap='1' flexBasis='search' flexGrow='1' minW='0'>
       <Flex gap='2' align='center'>
         <InputGroup

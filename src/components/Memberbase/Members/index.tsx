@@ -210,7 +210,7 @@ const MembersTable = () => {
             {selectedRows.length > 0 ? (
               <MemberBulkActions selection={selection} onDelete={openDeleteSelected} onNewCensus={onOpenNewCensus} />
             ) : (
-              <Flex justify='space-between' align='center' gap='2' flexWrap='wrap'>
+              <Flex justify='space-between' align='center' gap='2' flexWrap={{ base: 'wrap', md: 'nowrap' }}>
                 <MemberFilters
                   onDeleteAll={censusId || searching ? undefined : openDeleteAll}
                   searchLocked={openMember.hasChanges}
