@@ -82,9 +82,12 @@ const OAuthCallback = ({ relocate = (url) => window.location.replace(url) }: OAu
     // analytics stay off on this page until the done event, which carries these to them
     const events: AnalyticsEvent[] = []
 
+    // A lazy target route commits the URL only once its chunk loads; until then the sinks would
+    // still see the callback page, so the done event waits for the navigation to finish.
     const finish = (to: string) => {
-      navigate(safeAppPath(to, Routes.dashboard.base), { replace: true })
-      window.dispatchEvent(new CustomEvent(OAUTH_CALLBACK_DONE_EVENT, { detail: events }))
+      void Promise.resolve(navigate(safeAppPath(to, Routes.dashboard.base), { replace: true })).then(() =>
+        window.dispatchEvent(new CustomEvent(OAUTH_CALLBACK_DONE_EVENT, { detail: events }))
+      )
     }
     const fail = (slug: OAuthErrorSlug, to: string) => {
       if (flow?.intent !== 'link') {

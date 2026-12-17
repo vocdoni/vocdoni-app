@@ -1,6 +1,6 @@
 import { Route, Routes as RRRoutes } from 'react-router'
 import { LanguageRoutingContext } from '~i18n/LanguageRoutingContext'
-import { render, screen, TestMemoryRouter, waitFor } from '~src/test-utils'
+import { createTestMemoryRouter, render, screen, TestMemoryRouter, TestRouterProvider, waitFor } from '~src/test-utils'
 import { getAuthMock, setAuthMock } from '~src/test-utils-react-providers-mock'
 import { AnalyticsEvents, OAUTH_CALLBACK_DONE_EVENT } from '~utils/analytics'
 import { saveOAuthFlow, takeOAuthFlow } from './oauthFlow'
@@ -96,6 +96,41 @@ describe('OAuthCallback', () => {
     expect(getAuthMock().setSession).toHaveBeenCalledWith({ token: 't', expirity: 'e' })
     await waitFor(() => expect(done).toHaveBeenCalled())
     expect(sent).toContainEqual({ name: AnalyticsEvents.UserLoggedIn, props: { method: 'google' } })
+    window.removeEventListener(OAUTH_CALLBACK_DONE_EVENT, done)
+  })
+
+  // the sinks start on the done event, and must see the target page's URL, not the callback's
+  it('sends the done event only once a lazy target route has committed', async () => {
+    flow()
+    const done = vi.fn()
+    window.addEventListener(OAUTH_CALLBACK_DONE_EVENT, done)
+    apiMock.mockResolvedValueOnce({ token: 't', expirity: 'e', registered: false, linked: false })
+    let load = () => {}
+    const loaded = new Promise<void>((resolve) => (load = resolve))
+    const router = createTestMemoryRouter(
+      [
+        { path: '/account/oauth/callback', element: <OAuthCallback /> },
+        {
+          path: '/admin',
+          lazy: async () => {
+            await loaded
+            return { Component: () => <div>at /admin</div> }
+          },
+        },
+      ],
+      { initialEntries: ['/account/oauth/callback#code=abc'] }
+    )
+    window.history.replaceState(null, '', '/account/oauth/callback#code=abc')
+    render(<TestRouterProvider router={router} />)
+
+    await waitFor(() => expect(getAuthMock().setSession).toHaveBeenCalled())
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(router.state.location.pathname).toBe('/account/oauth/callback')
+    expect(done).not.toHaveBeenCalled()
+
+    load()
+    await waitFor(() => expect(done).toHaveBeenCalled())
+    expect(router.state.location.pathname).toBe('/admin')
     window.removeEventListener(OAUTH_CALLBACK_DONE_EVENT, done)
   })
 
