@@ -15,11 +15,11 @@ const useMemberColumns = () => {
   return useMemo(
     () => [
       {
-        label: t('members.fields.firstname', { defaultValue: 'First Name' }),
+        label: t('members.fields.firstname', { defaultValue: 'First name' }),
         id: 'name',
       },
       {
-        label: t('members.fields.surname', { defaultValue: 'Last Name' }),
+        label: t('members.fields.surname', { defaultValue: 'Last name' }),
         id: 'surname',
       },
       {

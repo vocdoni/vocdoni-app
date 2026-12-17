@@ -61,8 +61,8 @@ const MembersTable = () => {
 
   const sortLabels: Record<MemberSortField, string> = {
     memberNumber: t('members.table.number_column', { defaultValue: 'No.' }),
-    name: t('members.fields.firstname', { defaultValue: 'First Name' }),
-    surname: t('members.fields.surname', { defaultValue: 'Last Name' }),
+    name: t('members.fields.firstname', { defaultValue: 'First name' }),
+    surname: t('members.fields.surname', { defaultValue: 'Last name' }),
     email: t('members.fields.email', { defaultValue: 'Email' }),
   }
   const count = pagination?.totalItems ?? 0

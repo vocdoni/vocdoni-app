@@ -799,12 +799,12 @@
     "fields": {
       "birth_date": "Birth Date",
       "email": "Email",
-      "firstname": "First Name",
+      "firstname": "First name",
       "member_number": "Member Number",
       "national_id": "National ID",
       "password": "Password",
       "phone": "Phone",
-      "surname": "Last Name",
+      "surname": "Last name",
       "weight": "Voting power (Weight)"
     },
     "list": {
