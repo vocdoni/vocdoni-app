@@ -7,7 +7,7 @@ import { ResponsiveMenu, type ResponsiveMenuItem } from '~components/ui/Responsi
 import { Tooltip } from '~components/ui/Tooltip'
 import { type Group, useAllGroups } from '~src/queries/groups'
 import { useCensusVotes, useVoteTitle } from '~src/queries/votes'
-import { AddToListIcon, ChevronDownIcon, DeleteIcon } from '~theme/icons'
+import { ChevronDownIcon, DeleteIcon } from '~theme/icons'
 import { inProgressVotes } from '../censusVotes'
 import { useTable } from '../TableProvider'
 import { BulkLabelsPopover } from './BulkLabelsPopover'

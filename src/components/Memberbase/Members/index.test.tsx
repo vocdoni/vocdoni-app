@@ -964,7 +964,7 @@ describe('MembersTable unsaved member edits', () => {
     useRouterForNavigation(router)
 
     await user.click(screen.getByRole('button', { name: "Open Ada Lovelace's card" }))
-    await user.type(screen.getByLabelText('First name'), 'X')
+    await user.type(screen.getByLabelText(/^First name/), 'X')
     await user.click(screen.getByRole('button', { name: 'Delete' }))
     await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Delete member' }))
 
@@ -977,7 +977,7 @@ describe('MembersTable unsaved member edits', () => {
     renderMembers()
 
     await user.click(screen.getByRole('button', { name: "Open Ada Lovelace's card" }))
-    await user.type(screen.getByLabelText('First name'), 'X')
+    await user.type(screen.getByLabelText(/^First name/), 'X')
 
     expect(screen.getByRole('textbox', { name: 'Search members' })).toBeDisabled()
     expect(screen.getByText('Save or discard your changes to search')).toBeInTheDocument()
@@ -997,7 +997,7 @@ describe('MembersTable unsaved member edits', () => {
     })
 
     await user.click(screen.getByRole('button', { name: "Open Ada Lovelace's card" }))
-    await user.type(screen.getByLabelText('First name'), 'X')
+    await user.type(screen.getByLabelText(/^First name/), 'X')
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
     await waitFor(() => expect(editMutate).toHaveBeenCalledTimes(1))
     setRows([...members])
@@ -1036,7 +1036,7 @@ describe('MembersTable unsaved member edits', () => {
     useRouterForNavigation(router)
 
     await user.click(screen.getByRole('button', { name: "Open Ada Lovelace's card" }))
-    await user.type(screen.getByLabelText('First name'), 'X')
+    await user.type(screen.getByLabelText(/^First name/), 'X')
     // The blocked navigation lands after the act scope; findByRole waits for it
     act(() => {
       void router.navigate('/admin/memberbase/members/2')
@@ -1050,7 +1050,7 @@ describe('MembersTable unsaved member edits', () => {
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(router.state.location.pathname).toBe('/admin/memberbase/members/1')
-    expect(screen.getByLabelText('First name')).toHaveValue('AdaX')
+    expect(screen.getByLabelText(/^First name/)).toHaveValue('AdaX')
   })
 
   it('asks before a census change drops the edits, and cancel keeps them', async () => {
@@ -1058,7 +1058,7 @@ describe('MembersTable unsaved member edits', () => {
     const { router } = renderMembers()
 
     await user.click(screen.getByRole('button', { name: "Open Ada Lovelace's card" }))
-    await user.type(screen.getByLabelText('First name'), 'X')
+    await user.type(screen.getByLabelText(/^First name/), 'X')
     act(() => {
       void router.navigate('/admin/memberbase/members/1?census=c1')
     })
@@ -1068,7 +1068,7 @@ describe('MembersTable unsaved member edits', () => {
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(router.state.location.search).toBe('')
-    expect(screen.getByLabelText('First name')).toHaveValue('AdaX')
+    expect(screen.getByLabelText(/^First name/)).toHaveValue('AdaX')
   })
 
   it('asks before a sort change, and confirm drops the edits and moves on', async () => {
@@ -1077,14 +1077,14 @@ describe('MembersTable unsaved member edits', () => {
     useRouterForNavigation(router)
 
     await user.click(screen.getByRole('button', { name: "Open Ada Lovelace's card" }))
-    await user.type(screen.getByLabelText('First name'), 'X')
+    await user.type(screen.getByLabelText(/^First name/), 'X')
     await user.click(screen.getByRole('button', { name: 'Last name' }))
 
     const dialog = await screen.findByRole('dialog')
     await user.click(within(dialog).getByRole('button', { name: 'Discard changes' }))
 
     await waitFor(() => expect(router.state.location.search).toBe('?sortBy=surname&sortOrder=asc'))
-    expect(screen.queryByLabelText('First name')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText(/^First name/)).not.toBeInTheDocument()
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   })
 })
@@ -1128,7 +1128,7 @@ describe('MembersTable add menu', () => {
     await addOneByHand(user)
 
     expect(screen.queryByRole('menuitem', { name: /^Add one member by hand/ })).not.toBeInTheDocument()
-    expect(screen.getByLabelText(/^First Name/)).toHaveFocus()
+    expect(screen.getByLabelText(/^First name/)).toHaveFocus()
   })
 
   it('opens the new row from the import page hand-off once, and clears the hand-off from the router', async () => {
@@ -1166,7 +1166,7 @@ describe('MembersTable add menu', () => {
     await addOneByHand(user)
     await user.click(screen.getByRole('button', { name: "Open Ada Lovelace's card" }))
 
-    expect(screen.getByLabelText(/^First Name/)).toHaveValue('Ada')
+    expect(screen.getByLabelText(/^First name/)).toHaveValue('Ada')
     expect(screen.getByRole('button', { name: 'Add members' })).not.toHaveFocus()
   })
 
@@ -1179,7 +1179,7 @@ describe('MembersTable add menu', () => {
     await user.click(await screen.findByRole('button', { name: /^Add one member by hand/ }))
 
     await screen.findByText('New member')
-    await waitFor(() => expect(screen.getByLabelText(/^First Name/)).toHaveFocus())
+    await waitFor(() => expect(screen.getByLabelText(/^First name/)).toHaveFocus())
   })
 
   describe('first-run empty state', () => {
@@ -1191,7 +1191,7 @@ describe('MembersTable add menu', () => {
       addMutate.mockImplementation((_payload, options) => options.onSuccess())
       renderMembers(undefined, {}, [])
       await addOneByHand(user)
-      await user.type(screen.getByLabelText(/^First Name/), 'Grace')
+      await user.type(screen.getByLabelText(/^First name/), 'Grace')
       await user.click(screen.getByRole('button', { name: 'Save member' }))
     }
 
@@ -1252,7 +1252,7 @@ describe('MembersTable add menu', () => {
       renderMembers(undefined, {}, [])
 
       await addOneByHand(user)
-      await user.type(screen.getByLabelText(/^First Name/), 'Grace')
+      await user.type(screen.getByLabelText(/^First name/), 'Grace')
       await user.click(screen.getByRole('button', { name: 'Save member' }))
 
       expect(await screen.findByRole('button', { name: 'Add members' })).toHaveFocus()
@@ -1320,7 +1320,7 @@ describe('MembersTable new member row', () => {
     renderMembers()
 
     await addOneByHand(user)
-    await user.type(screen.getByLabelText(/^First Name/), 'Grace')
+    await user.type(screen.getByLabelText(/^First name/), 'Grace')
     await user.click(screen.getByRole('button', { name: 'Save member' }))
 
     await waitFor(() => expect(screen.queryByText('New member')).not.toBeInTheDocument())
@@ -1332,7 +1332,7 @@ describe('MembersTable new member row', () => {
     renderMembers()
 
     expect(await screen.findByText('New member')).toBeInTheDocument()
-    expect(screen.getByLabelText(/^First Name/)).toHaveValue('Grace')
+    expect(screen.getByLabelText(/^First name/)).toHaveValue('Grace')
   })
 
   it('closes a clean new row when the view changes to a census', async () => {
@@ -1371,7 +1371,7 @@ describe('MembersTable new member row', () => {
     }
 
     await addOneByHand(user)
-    await user.type(screen.getByLabelText(/^First Name/), 'Grace')
+    await user.type(screen.getByLabelText(/^First name/), 'Grace')
     await user.click(screen.getByRole('button', { name: 'Save member' }))
     await user.click(await screen.findByRole('button', { name: 'Add voter places' }))
 
@@ -1395,11 +1395,11 @@ describe('MembersTable member rows opened in place', () => {
     renderMembers()
 
     await user.click(screen.getByRole('button', { name: "Open Ada Lovelace's card" }))
-    expect(screen.getByLabelText('First name')).toHaveValue('Ada')
+    expect(screen.getByLabelText(/^First name/)).toHaveValue('Ada')
 
     await user.click(screen.getByRole('button', { name: "Open Alan Turing's card" }))
-    expect(screen.getAllByLabelText('First name')).toHaveLength(1)
-    expect(screen.getByLabelText('First name')).toHaveValue('Alan')
+    expect(screen.getAllByLabelText(/^First name/)).toHaveLength(1)
+    expect(screen.getByLabelText(/^First name/)).toHaveValue('Alan')
   })
 
   it('keeps a row closed when its member comes back after leaving the list, without moving focus', async () => {
@@ -1411,7 +1411,7 @@ describe('MembersTable member rows opened in place', () => {
     view.setRows(members)
 
     expect(screen.getByRole('button', { name: "Open Ada Lovelace's card" })).toHaveAttribute('aria-expanded', 'false')
-    expect(screen.queryByLabelText('First name')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText(/^First name/)).not.toBeInTheDocument()
     expect(document.activeElement).toBe(document.body)
   })
 
@@ -1422,7 +1422,7 @@ describe('MembersTable member rows opened in place', () => {
     await user.click(screen.getByRole('button', { name: "Open Ada Lovelace's card" }))
     await user.click(screen.getByRole('button', { name: 'Close' }))
 
-    expect(screen.queryByLabelText('First name')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText(/^First name/)).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: "Open Ada Lovelace's card" })).toHaveFocus()
   })
 
@@ -1431,10 +1431,10 @@ describe('MembersTable member rows opened in place', () => {
     renderMembers()
 
     await user.click(screen.getByRole('button', { name: "Open Ada Lovelace's card" }))
-    await user.type(screen.getByLabelText('First name'), 'X')
+    await user.type(screen.getByLabelText(/^First name/), 'X')
     await user.click(screen.getByRole('button', { name: "Open Alan Turing's card" }))
 
-    expect(screen.getByLabelText('First name')).toHaveValue('AdaX')
+    expect(screen.getByLabelText(/^First name/)).toHaveValue('AdaX')
     expect(screen.getByRole('button', { name: 'Discard changes' })).toHaveFocus()
   })
 
@@ -1453,12 +1453,12 @@ describe('MembersTable member rows opened in place', () => {
     const { setRows } = renderMembers()
 
     await user.click(screen.getByRole('button', { name: "Open Ada Lovelace's card" }))
-    await user.type(screen.getByLabelText('First name'), 'X')
+    await user.type(screen.getByLabelText(/^First name/), 'X')
     breakpoint.cards = true
     setRows([...members])
 
     expect(screen.getByRole('table')).toBeInTheDocument()
-    expect(screen.getByLabelText('First name')).toHaveValue('AdaX')
+    expect(screen.getByLabelText(/^First name/)).toHaveValue('AdaX')
     expect(screen.getByRole('button', { name: 'Discard changes' })).toBeInTheDocument()
   })
 
@@ -1467,12 +1467,12 @@ describe('MembersTable member rows opened in place', () => {
     renderMembers()
 
     await user.click(screen.getByRole('button', { name: "Open Ada Lovelace's card" }))
-    await user.type(screen.getByLabelText('First name'), 'X')
+    await user.type(screen.getByLabelText(/^First name/), 'X')
     await user.click(screen.getByRole('button', { name: "Open Alan Turing's card" }))
     await user.click(screen.getByRole('button', { name: 'Discard changes' }))
     await user.click(screen.getByRole('button', { name: "Open Alan Turing's card" }))
 
-    expect(screen.getByLabelText('First name')).toHaveValue('Alan')
+    expect(screen.getByLabelText(/^First name/)).toHaveValue('Alan')
   })
 
   it('adds a member in a new row above the first member, with its name field focused', async () => {
@@ -1485,7 +1485,7 @@ describe('MembersTable member rows opened in place', () => {
     expect(newRow.compareDocumentPosition(screen.getByRole('button', { name: "Open Ada Lovelace's card" }))).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING
     )
-    expect(screen.getByLabelText(/^First Name/)).toHaveFocus()
+    expect(screen.getByLabelText(/^First name/)).toHaveFocus()
   })
 
   it('keeps the new row with unsaved text open, and focuses its Discard changes button', async () => {
@@ -1493,10 +1493,10 @@ describe('MembersTable member rows opened in place', () => {
     renderMembers()
 
     await addOneByHand(user)
-    await user.type(screen.getByLabelText(/^First Name/), 'Grace')
+    await user.type(screen.getByLabelText(/^First name/), 'Grace')
     await user.click(screen.getByRole('button', { name: "Open Ada Lovelace's card" }))
 
-    expect(screen.getByLabelText(/^First Name/)).toHaveValue('Grace')
+    expect(screen.getByLabelText(/^First name/)).toHaveValue('Grace')
     expect(screen.getByRole('button', { name: 'Discard changes' })).toHaveFocus()
   })
 
@@ -1541,7 +1541,7 @@ describe('MembersTable member rows opened in place', () => {
     await user.click(rowDelete)
     await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Delete member' }))
 
-    await waitFor(() => expect(screen.queryByLabelText('First name')).not.toBeInTheDocument())
+    await waitFor(() => expect(screen.queryByLabelText(/^First name/)).not.toBeInTheDocument())
     expect(document.activeElement).not.toBe(document.body)
     expect(document.activeElement).toContainElement(screen.getByRole('table'))
     expect(focus).toHaveBeenLastCalledWith({ preventScroll: true })
@@ -1557,7 +1557,7 @@ describe('MembersTable member rows opened in place', () => {
     await user.click(screen.getByRole('button', { name: 'Delete' }))
     await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Delete member' }))
 
-    await waitFor(() => expect(screen.queryByLabelText('First name')).not.toBeInTheDocument())
+    await waitFor(() => expect(screen.queryByLabelText(/^First name/)).not.toBeInTheDocument())
     expect(document.activeElement).not.toBe(document.body)
     expect(document.activeElement).toContainElement(screen.getByText('Select all'))
   })
