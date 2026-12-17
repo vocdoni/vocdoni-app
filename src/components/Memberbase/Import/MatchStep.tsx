@@ -202,7 +202,7 @@ export const MatchStep = ({ table, targets, autoMatched, onChange, onCancel, onC
       {blocked && (
         <Text id='import-match-why' role='alert' textStyle='body-sm' color='fg.error' textAlign={{ md: 'end' }}>
           {t('members.import.match.missing_name', {
-            defaultValue: 'Choose the column with each person’s name (or surname).',
+            defaultValue: 'To continue, choose which column has the name.',
           })}
         </Text>
       )}

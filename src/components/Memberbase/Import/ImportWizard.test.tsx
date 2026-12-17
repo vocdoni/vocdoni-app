@@ -75,7 +75,7 @@ describe('MembersImport', () => {
     members.mutateAsync.mockReset().mockResolvedValue({ jobId: 'job-1' })
     members.job = undefined
     members.isError = false
-    members.refetch.mockReset()
+    members.refetch.mockReset().mockResolvedValue({})
     members.existing = 0
     track.mockReset()
   })
@@ -173,6 +173,61 @@ describe('MembersImport', () => {
     expect(screen.queryByText('colegiados.csv')).toBeNull()
   })
 
+  // Sends the file to the import and waits for the done step, whatever the job then reports
+  const importFile = async (user: ReturnType<typeof userEvent.setup>) => {
+    await upload(user)
+    await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+    await user.click(screen.getByRole('button', { name: 'Import 2 members' }))
+  }
+
+  it('offers a retry when the server failed the job before adding a row, and keeps the choices', async () => {
+    members.job = { jobId: 'job-1', status: 'failed', result: { added: 0, total: 2, progress: 0 }, errors: [] }
+    const user = userEvent.setup()
+    renderWizard()
+    await importFile(user)
+
+    await user.click(await screen.findByRole('button', { name: 'Try again' }))
+    expect(document.querySelector('[data-step="review"]')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Import 2 members' })).toBeInTheDocument()
+    expect(members.mutateAsync).toHaveBeenCalledTimes(1)
+  })
+
+  it('offers no retry once the failed job has added rows, only the way to Members', async () => {
+    members.job = { jobId: 'job-1', status: 'failed', result: { added: 1, total: 2, progress: 50 }, errors: [] }
+    const user = userEvent.setup()
+    renderWizard()
+    await importFile(user)
+
+    expect(await screen.findByRole('heading', { name: 'The import stopped before it finished' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Go to Members' }))
+    expect(await screen.findByRole('heading', { name: 'Members' })).toBeInTheDocument()
+  })
+
+  it('checks the job again after a lost poll, and does not send the file again', async () => {
+    members.isError = true
+    const user = userEvent.setup()
+    renderWizard()
+    await importFile(user)
+
+    expect(await screen.findByRole('heading', { name: 'We can’t tell how the import is going' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Check again' }))
+    expect(members.refetch).toHaveBeenCalledTimes(1)
+    expect(members.mutateAsync).toHaveBeenCalledTimes(1)
+  })
+
+  it('puts the way back first and Go to Members after it when the import came from a return path', async () => {
+    members.job = { jobId: 'job-1', status: 'completed', result: { added: 2, total: 2, progress: 100 }, errors: [] }
+    const user = userEvent.setup()
+    renderWizard()
+    await importFile(user)
+
+    const back = await screen.findByRole('button', { name: 'Back to your draft' })
+    const goToMembers = screen.getByRole('button', { name: 'Go to Members' })
+    expect(back.compareDocumentPosition(goToMembers) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
   it('moves the focus to the title of each new step, not on the first render', async () => {
     const user = userEvent.setup()
     renderWizard()
@@ -239,7 +294,7 @@ describe('MembersImport', () => {
     renderWizard()
     await upload(user, 'Quota\nSí\n')
 
-    expect(await screen.findByText('Choose the column with each person’s name (or surname).')).toBeInTheDocument()
+    expect(await screen.findByText('To continue, choose which column has the name.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Continue: check the members' })).toHaveAttribute('aria-disabled', 'true')
     expect(screen.queryByRole('button', { name: /^Import/ })).toBeNull()
   })

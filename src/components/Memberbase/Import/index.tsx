@@ -292,7 +292,7 @@ export const MembersImport = () => {
 
   return (
     // data-step: the e2e suite's copy-free way to know which step is showing
-    <PageSection data-step={step}>
+    <PageSection data-step={step} w='full'>
       <Stack gap='6'>
         <Stack gap='3'>
           <Link asChild variant='back'>

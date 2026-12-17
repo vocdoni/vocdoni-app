@@ -32,7 +32,7 @@ type DoneStepProps = {
   receipt: ReceiptItem[]
   returnTo: ReturnToKind | null
   onNext: (next: NextAction) => void
-  /** The job failed: the review is shown again, with the choices still made */
+  /** The job failed before adding any row: the review is shown again, with the choices still made */
   onRetry: () => void
   /** Starts another file from the upload step */
   onAgain: () => void
@@ -155,7 +155,8 @@ export const DoneStep = ({
         ? t('members.import.done.back_to_vote', { defaultValue: 'Back to the vote' })
         : t('members.import.done.back', { defaultValue: 'Go back' })
 
-  if (job.failed && (job.data?.result?.added ?? 0) > 0) {
+  // A retry sends the whole file again: only safe when the failed job added no row
+  if (job.failed && job.data?.result?.added !== 0) {
     // Some rows are in: a retry would add them again, so the copy only asks to check the list
     return (
       <Card.Root variant='section' size='sm' gap='4' alignItems='flex-start'>
