@@ -66,5 +66,6 @@ and managers, pending invitations included…"; a viewer invitation still goes t
 
 ## Cleanup
 
-Cancel pending invitations, remove B and C from the team, and erase the accounts made for the run with saas-backend's
-`cmd/userdel` (README).
+Cancel pending invitations. Census, voting and payg still use A, B and C, so only when this was the run's last
+checklist remove B and C from the team and erase the accounts made for the run with saas-backend's `cmd/userdel`
+(README).

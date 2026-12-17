@@ -65,7 +65,7 @@ minimum below 1; set them from 1 to 2. As a voter, choosing a single option is a
 
 **V11. Results while the vote runs, and ending it.** `full` Publish a vote with "Live results" and keep its page
 open while a voter casts in the other browser: the count and turnout update without reloading (regression, #1720,
-#1609). "End the vote" → the "End the vote?" dialog → "End now": the vote shows as ended with its final results,
+#1609). "End now" → the "End the vote now?" dialog → "End now": the vote shows as ended with its final results,
 "Download the results in CSV" and "Download the final report in PDF" work, and the voter page offers "Show the
 results".
 
