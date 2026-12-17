@@ -177,17 +177,6 @@ export type FacetCreateProps = {
   onCreate: (name: string) => Promise<boolean>
 }
 
-export type FacetActionProps = { children: ReactNode; onClick: () => void; ref?: Ref<HTMLButtonElement> }
-
-/** A text action under a section's rows, lined up with them: the toggle of the section's edit mode. */
-export const FacetAction = ({ children, onClick, ref }: FacetActionProps) => (
-  <Link asChild variant='row-action' alignSelf='flex-start' mx='2' mt='1' mb='1.5'>
-    <button ref={ref} type='button' onClick={onClick}>
-      {children}
-    </button>
-  </Link>
-)
-
 /** A name field and its button under a list, to add an item to it. Enter submits. */
 export const FacetCreate = ({ label, placeholder, submitLabel, validate, onCreate }: FacetCreateProps) => {
   const [name, setName] = useState('')
