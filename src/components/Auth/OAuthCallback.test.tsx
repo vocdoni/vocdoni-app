@@ -220,14 +220,31 @@ describe('OAuthCallback', () => {
   it.each([
     ['a provider error', '#error=denied', undefined],
     ['link_required', '#code=abc', 40906],
-  ])('puts the page to return to back after %s', async (_, hash, code) => {
+  ])('leaves the saved page in place after %s', async (_, hash, code) => {
     const { ApiError } = await import('./api')
-    localStorage.removeItem('redirectTo')
+    localStorage.setItem('redirectTo', '/admin/processes')
     flow({ returnTo: '/admin/processes' })
     if (code) apiMock.mockRejectedValueOnce(new ApiError({ error: 'x', code }))
     renderAt(hash)
     await screen.findByText('at /account/signin')
     expect(localStorage.getItem('redirectTo')).toBe('/admin/processes')
+  })
+
+  it('stores no fallback route when a sign-in with nothing saved fails', async () => {
+    localStorage.removeItem('redirectTo')
+    flow({ returnTo: '/integrators' })
+    renderAt('#error=denied')
+    await screen.findByText('at /account/signin')
+    expect(localStorage.getItem('redirectTo')).toBeNull()
+  })
+
+  it('clears the saved page once the sign-in succeeds', async () => {
+    localStorage.setItem('redirectTo', '/admin/processes')
+    flow({ returnTo: '/admin' })
+    apiMock.mockResolvedValueOnce({ token: 't', expirity: 'e', registered: false, linked: false })
+    renderAt('#code=abc')
+    await screen.findByText('at /admin')
+    expect(localStorage.getItem('redirectTo')).toBeNull()
   })
 
   it('leaves the saved page alone when a link flow fails', async () => {

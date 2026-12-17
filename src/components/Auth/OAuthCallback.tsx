@@ -90,12 +90,6 @@ const OAuthCallback = ({ relocate = (url) => window.location.replace(url) }: OAu
       )
     }
     const fail = (slug: OAuthErrorSlug, to: string) => {
-      // GoogleAuth took the page to return to out of storage; a password sign-in after this needs it
-      if (flow?.intent === 'login') {
-        try {
-          localStorage.setItem('redirectTo', flow.returnTo)
-        } catch {}
-      }
       if (flow?.intent !== 'link') {
         events.push({ name: AnalyticsEvents.AuthFailed, props: { method: 'google', reason: slug } })
       }
@@ -141,6 +135,10 @@ const OAuthCallback = ({ relocate = (url) => window.location.replace(url) }: OAu
           return finish(flow.returnTo)
         }
         void refreshAddresses()
+        // the saved page is used now; left stored it would hijack a later password sign-in
+        try {
+          localStorage.removeItem('redirectTo')
+        } catch {}
         if (resp.registered) {
           events.push({ name: AnalyticsEvents.AccountSignup, props: { method: 'google' } })
           rememberSignupMethod('google')
