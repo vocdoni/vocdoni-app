@@ -57,10 +57,11 @@ page, "Check participants" finds a census member by email as "Not voted" ("Voted
 that group: the vote's census grows with it, and "Check participants" finds the new member too. (On a paid vote
 the addition first asks for voter places: payg.md P11.)
 
-**C12. Delete everything.** `full` End C11's vote first (voting.md V11): while a vote is live, members someone has
-voted for cannot be deleted, and "Delete (All)" is refused (409, code 40173). Memberbase → "Delete (All)" →
-confirm. The list is empty, "All Members" and the other groups show 0 members with readable text, not a raw
-translation key (regression, #1339).
+**C12. Delete everything.** `full` End C11's vote first (voting.md V11): while a vote is live, the members its CSP
+has already signed for cannot be deleted, and a "Delete (All)" that includes one is refused (409, code 40173).
+Memberbase → "Delete (All)" → confirm. The list is empty and "All Members" is gone: with no other group, "Groups"
+shows "No groups found"; any other group left shows 0 members with readable text, not a raw translation key
+(regression, #1339).
 
 ## Cleanup
 

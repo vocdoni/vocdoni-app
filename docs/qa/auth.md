@@ -16,9 +16,9 @@ Cases run in order: each starts from the state the previous one left.
 ## Cases
 
 **A1. Sign up with a password.** `full` Sign-in page → "Sign up" → first name, last name, A's email, a password
-of 8+ characters, accept the terms → "Create my account". A 6-digit code reaches A: a wrong one gives the error
-toast "The code you entered is incorrect. Please try again.", the right one the toast "Email verified successfully"
-and the organization form.
+of 8+ characters, accept the terms → "Create my account". A 6-character code (hex, often with letters) reaches A:
+a wrong one gives the error toast "The code you entered is incorrect. Please try again.", the right one the toast
+"Email verified successfully" and the organization form.
 
 **A2. Create the organization.** `full` Continuing as A, fill the organization form → "Create organization". Toast
 "Organization created successfully" and you land in the dashboard; the button never spins and leaves you on the
@@ -26,7 +26,8 @@ form (regression, #1397).
 
 **A3. Signing in before verifying.** `full` Log out, sign up with D, leave the code unused, and sign in with D's
 email and password. The page asks for the verification code instead of signing in (with the toast "Verification
-code resent!" if the first code expired); entering it verifies D. Log out.
+code resent!" if the first code expired); entering it verifies D and opens the organization form: "Do it later",
+then log out.
 
 **A4. Sign in with a password.** `smoke` Sign in as A (or the QA account) → "Log In". You land in the
 dashboard of your organization.
@@ -61,8 +62,9 @@ toast "Invitation resent to `<email>` successfully". "Cancel Invitation" → con
 successfully", the row disappears, and the emailed link no longer joins the organization.
 
 **A12. Admin and manager limit.** `full` Invite admins or managers until the organization holds 5, pending
-invitations included. The next admin or manager invitation is refused with "This organization already has 5 admins
-and managers, pending invitations included…"; a viewer invitation still goes through.
+invitations included. In the next invitation the role field disables the admin and manager options and its helper
+text reads "This organization already has 5 admins and managers, pending invitations included…"; a viewer
+invitation still goes through.
 
 ## Cleanup
 
