@@ -464,7 +464,9 @@ export const rememberSignupMethod = (method: AuthMethod, email?: string): void =
   pendingSignup = { method, email: email || undefined }
 }
 
-export const identifyPosthogUser = (id: string, props?: Record<string, unknown>): void => {
+// identifyPosthogUser returns false when PostHog has not started, so the caller can try again later.
+export const identifyPosthogUser = (id: string, props?: Record<string, unknown>): boolean => {
+  if (!posthogInitStarted || !canUseBrowserAnalytics()) return false
   // Decide at call time: the PostHog callback runs asynchronously, by when the pending
   // method may belong to another sign-up or have been cleared by a reset.
   const signup =
@@ -478,6 +480,7 @@ export const identifyPosthogUser = (id: string, props?: Record<string, unknown>)
       posthog.identify(id, props)
     }
   })
+  return true
 }
 
 export const resetPosthogUser = (): void => {

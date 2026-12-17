@@ -912,6 +912,19 @@ describe('posthog identity helpers', () => {
     expect(mockPosthog.identify).toHaveBeenNthCalledWith(2, 'user-1', { email: 'a@b.com' })
   })
 
+  // the OAuth callback holds PostHog back, so an identify can come before it starts
+  it('reports an identify made before PostHog started and keeps its signup method', async () => {
+    const analytics = await import('./analytics')
+
+    analytics.rememberSignupMethod('google')
+    expect(analytics.identifyPosthogUser('user-1')).toBe(false)
+    analytics.initializePosthog({ key: 'phc_test', consent: 'accepted' })
+    expect(analytics.identifyPosthogUser('user-1')).toBe(true)
+
+    await vi.waitFor(() => expect(mockPosthog.identify).toHaveBeenCalledTimes(1))
+    expect(mockPosthog.identify).toHaveBeenCalledWith('user-1', undefined, { signup_method: 'google' })
+  })
+
   it('does not carry a remembered signup method over to the next user after a reset', async () => {
     const analytics = await import('./analytics')
 

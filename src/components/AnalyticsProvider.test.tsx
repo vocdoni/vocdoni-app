@@ -10,6 +10,8 @@ const initializePosthog = vi.fn()
 const initializePlausible = vi.fn()
 const initializeGTM = vi.fn()
 const trackAnalyticsEvent = vi.fn()
+const identifyPosthogUser = vi.fn()
+const setPosthogSessionRecording = vi.fn()
 
 vi.mock('~utils/analytics', async (importOriginal) => {
   const actual = await importOriginal<typeof import('~utils/analytics')>()
@@ -19,9 +21,9 @@ vi.mock('~utils/analytics', async (importOriginal) => {
     initializeGTM: (...args: unknown[]) => initializeGTM(...args),
     initializePosthog: (...args: unknown[]) => initializePosthog(...args),
     applyPosthogConsent: vi.fn(),
-    identifyPosthogUser: vi.fn(),
+    identifyPosthogUser: (...args: unknown[]) => identifyPosthogUser(...args),
     resetPosthogUser: vi.fn(),
-    setPosthogSessionRecording: vi.fn(),
+    setPosthogSessionRecording: (...args: unknown[]) => setPosthogSessionRecording(...args),
     setPosthogOrganization: (...args: unknown[]) => setPosthogOrganization(...args),
     registerPosthogSuperProperties: (...args: unknown[]) => registerPosthogSuperProperties(...args),
     trackAnalyticsEvent: (...args: unknown[]) => trackAnalyticsEvent(...args),
@@ -46,7 +48,8 @@ vi.mock('~src/app-env', async (importOriginal) => {
   }
 })
 vi.mock('~components/Auth/useAuth', () => ({ useAuth: () => ({ isAuthenticated: true }) }))
-vi.mock('~queries/account', () => ({ useProfile: () => ({ data: undefined }) }))
+const profile = vi.hoisted(() => ({ current: undefined as { id: string; email: string } | undefined }))
+vi.mock('~queries/account', () => ({ useProfile: () => ({ data: profile.current }) }))
 vi.mock('~components/Account/SaasAccountProvider', () => ({
   useSaasAccount: () => ({
     organization: {
@@ -178,4 +181,50 @@ it('sends the events the OAuth callback held back once analytics initialize', as
   // forEach passes the index and array too: compare the first argument only
   expect(trackAnalyticsEvent.mock.calls[0][0]).toEqual(event)
   expect(initializePosthog).toHaveBeenCalled()
+})
+
+// PostHog has not started while the callback holds analytics back, so what the provider sets on it
+// must be set again once the blackout ends.
+it('sets the locale, organization, recording and identity once the OAuth callback is done', () => {
+  window.history.pushState({}, '', '/account/oauth/callback')
+  localStorage.setItem('vocdoni-cookie-consent', 'accepted')
+  profile.current = { id: 'user-1', email: 'a@b.com' }
+  identifyPosthogUser.mockReset().mockReturnValue(true)
+  for (const fn of [registerPosthogSuperProperties, setPosthogOrganization, setPosthogSessionRecording]) fn.mockClear()
+  render(<AnalyticsProvider>{null}</AnalyticsProvider>)
+  expect(registerPosthogSuperProperties).not.toHaveBeenCalled()
+  expect(setPosthogOrganization).not.toHaveBeenCalled()
+  expect(setPosthogSessionRecording).not.toHaveBeenCalled()
+  expect(identifyPosthogUser).not.toHaveBeenCalled()
+
+  window.history.pushState({}, '', '/admin')
+  act(() => {
+    window.dispatchEvent(new CustomEvent(OAUTH_CALLBACK_DONE_EVENT, { detail: [] }))
+  })
+
+  expect(registerPosthogSuperProperties).toHaveBeenCalledWith({ locale: expect.any(String) })
+  expect(setPosthogOrganization).toHaveBeenCalledWith('0xabc', expect.anything())
+  expect(setPosthogSessionRecording).toHaveBeenCalledWith(true)
+  expect(identifyPosthogUser).toHaveBeenCalledWith('user-1', expect.objectContaining({ email: 'a@b.com' }))
+  profile.current = undefined
+  localStorage.clear()
+})
+
+it('identifies again when the first identify found PostHog not started', () => {
+  localStorage.setItem('vocdoni-cookie-consent', 'accepted')
+  profile.current = { id: 'user-1', email: 'a@b.com' }
+  identifyPosthogUser.mockReset().mockReturnValue(false)
+  const { rerender } = render(<AnalyticsProvider>{null}</AnalyticsProvider>)
+  expect(identifyPosthogUser).toHaveBeenCalledTimes(1)
+
+  identifyPosthogUser.mockReturnValue(true)
+  profile.current = { ...profile.current }
+  rerender(<AnalyticsProvider>{null}</AnalyticsProvider>)
+  expect(identifyPosthogUser).toHaveBeenCalledTimes(2)
+
+  profile.current = { ...profile.current }
+  rerender(<AnalyticsProvider>{null}</AnalyticsProvider>)
+  expect(identifyPosthogUser).toHaveBeenCalledTimes(2)
+  profile.current = undefined
+  localStorage.clear()
 })

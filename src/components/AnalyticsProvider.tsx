@@ -118,36 +118,42 @@ const useAnalyticsProvider = () => {
     applyPosthogConsent(consent)
   }, [consent])
 
+  // PostHog has not started during the OAuth callback blackout, so the effects below skip it and
+  // re-run when it ends.
+
   // Session replay only for consented, authenticated dashboard users
   useEffect(() => {
+    if (onOAuthCallback) return
     setPosthogSessionRecording(consent === 'accepted' && isAuthenticated)
-  }, [consent, isAuthenticated])
+  }, [consent, isAuthenticated, onOAuthCallback])
 
   // Keep the interface locale attached to every event. The `site` super
   // property that separates this app from vocdoni.io in the shared PostHog
   // project is registered inside initializePosthog, so it cannot miss an init
   // retry the way an effect with i18n-only deps would.
   useEffect(() => {
+    if (onOAuthCallback) return
     const locale = i18n.resolvedLanguage || i18n.language
     if (locale) {
       registerPosthogSuperProperties({ locale })
     }
-  }, [i18n.resolvedLanguage, i18n.language])
+  }, [i18n.resolvedLanguage, i18n.language, onOAuthCallback])
 
   // Identify dashboard users only after explicit cookie consent; anonymous
   // visitors and voters never get a person profile.
   const identifiedRef = useRef<string | null>(null)
   useEffect(() => {
+    if (onOAuthCallback) return
     if (consent !== 'accepted' || !profile?.id || identifiedRef.current === profile.id) return
 
-    identifyPosthogUser(profile.id, {
+    const identified = identifyPosthogUser(profile.id, {
       email: profile.email,
       first_name: profile.firstName,
       last_name: profile.lastName,
       organizations_count: profile.organizations?.length,
     })
-    identifiedRef.current = profile.id
-  }, [consent, profile])
+    if (identified) identifiedRef.current = profile.id
+  }, [consent, profile, onOAuthCallback])
 
   // Unlink the device from the user on logout
   const wasAuthenticatedRef = useRef(false)
@@ -162,7 +168,7 @@ const useAnalyticsProvider = () => {
   // Organization-level BI: group profile plus super properties so insights can
   // break down by organization even without the group analytics add-on.
   useEffect(() => {
-    if (!organization?.address) return
+    if (onOAuthCallback || !organization?.address) return
 
     setPosthogOrganization(organization.address, {
       // PostHog labels a group by its `name` property; without it every
@@ -187,6 +193,7 @@ const useAnalyticsProvider = () => {
     organization?.country,
     organization?.size,
     organization?.createdAt,
+    onOAuthCallback,
   ])
 
   return {
