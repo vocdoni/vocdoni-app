@@ -190,8 +190,11 @@ const USER = {
 // ---- members & groups ---------------------------------------------------------------------
 const FIRST = ['Marta', 'Jordi', 'Lucía', 'Pau', 'Nora', 'Iker', 'Sofia', 'Arnau', 'Elena', 'Bruno']
 const LAST = ['Fake', 'Sample', 'Mockson', 'Demo', 'Placeholder', 'Testa', 'Dummy', 'Example', 'Pretend', 'Notreal']
+const LABEL_BOARD = 'l00000000000000000000001'
+const LABEL_VOLUNTEERS = 'l00000000000000000000002'
 const MEMBERS = FIRST.map((f, i) => ({
   id: `m${String(i + 1).padStart(23, '0')}`,
+  labels: [...(i < 4 ? [LABEL_BOARD] : []), ...(i < 2 ? [LABEL_VOLUNTEERS] : [])],
   memberNumber: `A-${1001 + i}`,
   name: f,
   surname: LAST[i],
@@ -230,16 +233,16 @@ const GROUPS = [
 ]
 const LABELS = [
   {
-    id: 'l00000000000000000000001',
+    id: LABEL_BOARD,
     name: 'Board',
-    membersCount: 4,
+    membersCount: MEMBERS.filter((m) => m.labels.includes(LABEL_BOARD)).length,
     createdAt: '2026-05-16T09:00:00.000Z',
     updatedAt: '2026-06-10T09:00:00.000Z',
   },
   {
-    id: 'l00000000000000000000002',
+    id: LABEL_VOLUNTEERS,
     name: 'Volunteers',
-    membersCount: 2,
+    membersCount: MEMBERS.filter((m) => m.labels.includes(LABEL_VOLUNTEERS)).length,
     createdAt: '2026-05-20T09:00:00.000Z',
     updatedAt: '2026-06-11T09:00:00.000Z',
   },
@@ -970,19 +973,35 @@ on('GET', '/organizations/[^/]+/meta', () => ({
   meta: { isDashboardTutorialClosed: true, isSidebarTutorialClosed: true },
 }))
 on('PUT|POST', '/organizations/[^/]+/meta', () => ({ meta: {} }))
+// The members a list request selects, as the backend reads its query: a census (its id or its group's), the
+// search and the labels, which must all be carried.
+const selectMembers = (q) => {
+  const census = q.get('groupId')
+  const group = census ? GROUPS.find((g) => g.id === census || g.censusIds.includes(census)) : undefined
+  const search = (q.get('search') || '').toLowerCase()
+  const labels = (q.get('labels') || '').split(',').filter(Boolean)
+  return MEMBERS.filter(
+    (x) =>
+      (!census || (group?.memberIds ?? []).includes(x.id)) &&
+      (!search || JSON.stringify(x).toLowerCase().includes(search)) &&
+      labels.every((id) => x.labels.includes(id))
+  )
+}
 on('GET', '/organizations/[^/]+/members', (m, q) => {
-  const s = (q.get('search') || '').toLowerCase()
-  const list = s ? MEMBERS.filter((x) => JSON.stringify(x).toLowerCase().includes(s)) : MEMBERS
+  const list = selectMembers(q)
   return { members: list, pagination: pagination(list.length) }
 })
 on('GET', '/organizations/[^/]+/members/summary', (m, q) => {
-  const s = (q.get('search') || '').toLowerCase()
-  const matching = s ? MEMBERS.filter((x) => JSON.stringify(x).toLowerCase().includes(s)).length : MEMBERS.length
+  const census = q.get('groupId')
+  const group = census ? GROUPS.find((g) => g.id === census || g.censusIds.includes(census)) : undefined
+  const inGroup = MEMBERS.filter((x) => !census || (group?.memberIds ?? []).includes(x.id))
   return {
-    total: MEMBERS.length,
-    matching,
+    total: inGroup.length,
+    matching: selectMembers(q).length,
     conditions: { noEmail: 0, noPhone: 0, noContact: 0, invalidEmail: 0, minor: 0, under30: 0 },
-    labels: Object.fromEntries(LABELS.map((label) => [label.id, label.membersCount])),
+    labels: Object.fromEntries(
+      LABELS.map((label) => [label.id, inGroup.filter((x) => x.labels.includes(label.id)).length])
+    ),
   }
 })
 on('GET', '/organizations/[^/]+/labels', () => ({ labels: LABELS, max: 10 }))
