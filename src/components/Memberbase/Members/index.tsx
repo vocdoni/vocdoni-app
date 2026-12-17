@@ -129,7 +129,7 @@ const MembersTable = () => {
         </Flex>
         <MembersHeaderActions />
       </Flex>
-      <Card.Root ref={openMember.openRow.listRef} tabIndex={-1} variant='frame' selectable>
+      <Card.Root ref={openMember.openRow.listRef} tabIndex={-1} variant='frame' selectable focusTarget>
         <Card.Header data-selected={selectedRows.length > 0 || undefined}>
           {selectedRows.length > 0 ? (
             <MemberBulkActions
