@@ -71,6 +71,17 @@ describe('buildMembersPayload', () => {
     })
     expect(payload.europeanDates).toBe(1)
     expect(payload.sourceRows).toEqual([0, 1])
+    // Pere's email and mobile are not valid: they are left out and reported, not sent
+    expect(payload.dropped).toEqual([
+      { row: 1, reason: 'email' },
+      { row: 1, reason: 'phone' },
+    ])
+  })
+
+  it('reports no drop for a contact that was left empty', () => {
+    const plain: ColumnTarget[] = ['name', 'email', 'phone', 'skip', 'skip', 'skip', 'skip']
+    const payload = buildMembersPayload(table, plain, toRecords(table, plain), [0])
+    expect(payload.dropped).toEqual([])
   })
 
   it('sends no other when no column is kept', () => {

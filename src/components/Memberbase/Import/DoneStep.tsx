@@ -22,6 +22,7 @@ import { AnalyticsEvents, trackAnalyticsEvent } from '~utils/analytics'
 import { csvDialect, downloadTextFile, toCsv } from '~utils/csv'
 import { type FailedRow, type JobError, failedRowsSheet, mapFailedRows } from './failedRows'
 import type { MemberRecord } from './detectIssues'
+import type { DroppedContact } from './payload'
 import type { ReceiptItem } from './receipt'
 import type { ReturnToKind } from './returnTo'
 import { useImportJob } from './useImportJob'
@@ -38,6 +39,8 @@ type DoneStepProps = {
   /** How many members were sent */
   sent: number
   sourceRows: number[]
+  /** Contacts left out before sending: listed with the job's errors, since the member was imported without them */
+  dropped: DroppedContact[]
   receipt: ReceiptItem[]
   returnTo: ReturnToKind | null
   onNext: (next: NextAction) => void
@@ -51,6 +54,7 @@ export const DoneStep = ({
   records,
   sent,
   sourceRows,
+  dropped,
   receipt,
   returnTo,
   onNext,
@@ -62,7 +66,10 @@ export const DoneStep = ({
   // Without a job the members were added as the request returned
   const completed = !jobId || job.completed
   const added = jobId ? (job.data?.result?.added ?? 0) : sent
-  const failures = useMemo(() => mapFailedRows(job.errors, sourceRows, table), [job.errors, sourceRows, table])
+  const failures = useMemo(
+    () => mapFailedRows(job.errors, sourceRows, table, dropped),
+    [job.errors, sourceRows, table, dropped]
+  )
 
   useEffect(() => {
     if (completed || job.failed) onSettled()

@@ -38,6 +38,20 @@ describe('mapFailedRows', () => {
     expect(unplaced.map((error) => error.message)).toEqual(['?', 'oops'])
   })
 
+  it('lists the contacts left out before sending on their own rows, ahead of the server errors', () => {
+    const { rows } = mapFailedRows(['line 2: invalid phone number'], sourceRows, table, [{ row: 2, reason: 'email' }])
+    expect(rows).toEqual([
+      {
+        tableRow: 2,
+        rowNumber: 7,
+        reasons: [
+          { line: null, reason: 'email', message: '' },
+          { line: 2, reason: 'phone', message: 'invalid phone number' },
+        ],
+      },
+    ])
+  })
+
   it('builds a CSV with the original columns and the problem', () => {
     const { rows } = mapFailedRows(['line 1: invalid email "a@"'], sourceRows, table)
     const csv = toCsv(

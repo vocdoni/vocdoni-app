@@ -162,7 +162,7 @@ describe('MembersImport', () => {
     expect(screen.getByText(/Matched 4 of 5 columns/)).toBeInTheDocument()
     expect(screen.getByText('Left out “Quota 2026”, as you chose.')).toBeInTheDocument()
     expect(screen.getByText(/Row 4/).closest('li')).toHaveTextContent(
-      'Row 4 · Pere · The mobile isn’t valid, so it was left out.'
+      'Row 4 · Pere · The email isn’t valid, so it was left out. The mobile isn’t valid, so it was left out.'
     )
     // The failed rows can be downloaded
     expect(screen.getByRole('button', { name: 'Download the row' })).toBeInTheDocument()

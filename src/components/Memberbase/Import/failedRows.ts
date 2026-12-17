@@ -1,4 +1,5 @@
 import type { Table } from '~components/Spreadsheet/readTable'
+import type { DroppedContact } from './payload'
 
 /** Which value the backend dropped from a row */
 export type FailureReason = 'email' | 'phone' | 'birth_date' | 'other'
@@ -37,25 +38,29 @@ export const parseJobError = (error: string): JobError => {
 }
 
 /**
- * The file rows behind the job errors. `sourceRows[n]` is the table row the n-th member sent came
- * from, so title rows, blank rows and duplicates left out don't shift the row numbers.
+ * The file rows behind the job errors and the contacts left out before sending. `sourceRows[n]` is the
+ * table row the n-th member sent came from, so title rows, blank rows and duplicates left out don't shift
+ * the row numbers.
  */
 export const mapFailedRows = (
   errors: string[] = [],
   sourceRows: number[],
-  table: Pick<Table, 'rowNumbers'>
+  table: Pick<Table, 'rowNumbers'>,
+  dropped: DroppedContact[] = []
 ): { rows: FailedRow[]; unplaced: JobError[] } => {
   const byRow = new Map<number, FailedRow>()
   const unplaced: JobError[] = []
-  for (const error of errors.map(parseJobError)) {
-    const tableRow = error.line ? sourceRows[error.line - 1] : undefined
-    if (tableRow === undefined) {
-      unplaced.push(error)
-      continue
-    }
+  const place = (tableRow: number, error: JobError) => {
     const row = byRow.get(tableRow) ?? { tableRow, rowNumber: table.rowNumbers[tableRow], reasons: [] }
     row.reasons.push(error)
     byRow.set(tableRow, row)
+  }
+  // Left out before the request, so they come first in the row's reasons
+  for (const { row, reason } of dropped) place(row, { line: null, reason, message: '' })
+  for (const error of errors.map(parseJobError)) {
+    const tableRow = error.line ? sourceRows[error.line - 1] : undefined
+    if (tableRow === undefined) unplaced.push(error)
+    else place(tableRow, error)
   }
   return { rows: [...byRow.values()].sort((a, b) => a.tableRow - b.tableRow), unplaced }
 }

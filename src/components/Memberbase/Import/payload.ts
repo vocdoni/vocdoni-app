@@ -73,12 +73,17 @@ export const includedRows = (
   return Array.from({ length: count }, (_, index) => index).filter((index) => !excluded.has(index))
 }
 
+/** A contact filled in but not valid: left out of the member, and reported as a failure */
+export type DroppedContact = { row: number; reason: 'email' | 'phone' }
+
 export type MembersPayload = {
   members: (Record<string, unknown> & { password?: string })[]
   /** The table row each member came from: job errors name members by their position */
   sourceRows: number[]
   /** Birth dates turned from day-first into YYYY-MM-DD */
   europeanDates: number
+  /** Invalid emails and mobiles left out before sending: the backend never sees them */
+  dropped: DroppedContact[]
 }
 
 /**
@@ -93,11 +98,14 @@ export const buildMembersPayload = (
 ): MembersPayload => {
   const keys = extraKeys(table.header, targets)
   let europeanDates = 0
+  const dropped: DroppedContact[] = []
   const members = rows.map((index) => {
     const { email, phone, birthDate, ...rest } = records[index]
     const member: Record<string, unknown> & { password?: string } = { ...rest }
     if (isValidEmail(email)) member.email = email!.trim()
+    else if (email?.trim()) dropped.push({ row: index, reason: 'email' })
     if (isValidPhone(phone)) member.phone = cleanPhone(phone!)
+    else if (phone?.trim()) dropped.push({ row: index, reason: 'phone' })
     if (birthDate) {
       const date = normaliseDate(birthDate)
       if (date?.dayFirst) europeanDates++
@@ -110,5 +118,5 @@ export const buildMembersPayload = (
     }
     return member
   })
-  return { members, sourceRows: rows, europeanDates }
+  return { members, sourceRows: rows, europeanDates, dropped }
 }

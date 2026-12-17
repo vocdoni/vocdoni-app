@@ -22,7 +22,14 @@ import { autoMatch, type ColumnTarget } from './autoMatch'
 import { detectIssues, type DuplicateGroup, hasInvalidPassword } from './detectIssues'
 import { DoneStep, type NextAction } from './DoneStep'
 import { MatchStep } from './MatchStep'
-import { buildMembersPayload, type DuplicateDecision, includedRows, type RowEdits, toRecords } from './payload'
+import {
+  buildMembersPayload,
+  type DroppedContact,
+  type DuplicateDecision,
+  includedRows,
+  type RowEdits,
+  toRecords,
+} from './payload'
 import { buildReceipt } from './receipt'
 import { returnToKind, safeReturnTo } from './returnTo'
 import { ReviewStep } from './ReviewStep'
@@ -34,6 +41,7 @@ type Submitted = {
   sent: number
   sourceRows: number[]
   europeanDates: number
+  dropped: DroppedContact[]
 }
 
 /** Asks before leaving while there's a matched or reviewed file that hasn't been sent. */
@@ -150,6 +158,7 @@ export const MembersImport = () => {
         sent: payload.members.length,
         sourceRows: payload.sourceRows,
         europeanDates: payload.europeanDates,
+        dropped: payload.dropped,
       })
       setStep('done')
       if (skipped.length) {
@@ -261,6 +270,7 @@ export const MembersImport = () => {
             records={records}
             sent={submitted.sent}
             sourceRows={submitted.sourceRows}
+            dropped={submitted.dropped}
             receipt={receipt}
             returnTo={returnTo ? returnToKind(returnTo) : null}
             onNext={onNext}
