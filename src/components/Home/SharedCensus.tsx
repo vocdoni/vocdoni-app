@@ -10,6 +10,7 @@ import {
 import { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link as ReactRouterLink } from 'react-router'
+import { editorTextRemarkPlugins } from '~components/ui/editorTextRemarkPlugins'
 import { Markdown } from '~components/ui/Markdown'
 import { useAuth } from '~components/Auth/useAuth'
 import { parseProcessIds } from '~components/Home/processIds'
@@ -125,7 +126,7 @@ const SharedCensusHomeContent = () => {
         <Box w='[90%]' display='flex' flexDirection='column' gap='4'>
           {(showAlways || showDisconnected || showConnected) && (
             <Box className='shared-census' data-testid='shared-census-pretext'>
-              <Markdown>{pretextContent}</Markdown>
+              <Markdown remarkPlugins={editorTextRemarkPlugins}>{pretextContent}</Markdown>
             </Box>
           )}
           {showStream && (
