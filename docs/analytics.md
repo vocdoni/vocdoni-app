@@ -53,10 +53,13 @@ Env is runtime-injected (see `src/app-env-build.ts`), so a single Docker image w
    **When adding a component that renders member fields, add `className='ph-no-capture'` to it.**
 6. **OAuth callback is analytics-dark until it navigates away.** `/account/oauth/callback` (with or
    without a language prefix) carries a single-use authorization code in its URL fragment.
-   `isOAuthCallbackPath` (`src/utils/analytics.ts`) identifies it; `AnalyticsProvider` suppresses all
-   sink initialization there until `OAuthCallback` dispatches `OAUTH_CALLBACK_DONE_EVENT` after scrubbing
-   the URL and completing the exchange. That event carries the queued sign-in or sign-up events, which
-   `AnalyticsProvider` replays once analytics are live.
+   `isOAuthCallbackPath` (`src/utils/analytics.ts`) identifies it; `AnalyticsProvider` (every sink, and
+   the PostHog locale, identify, recording and organization settings) and `CookieConsent` (its GTM
+   init) wait there until `OAuthCallback` dispatches `OAUTH_CALLBACK_DONE_EVENT`, once it has scrubbed
+   the URL, completed the exchange and its navigation away has committed. That event carries the queued
+   sign-in or sign-up events, which `AnalyticsProvider` replays right after init; Plausible and GTM hold
+   events tracked while they load. The client language redirect also skips this page, so a reload
+   cannot race the single-use flow.
 7. **Opting a field back in.** `maskAllInputs` hides every input value, including ones that are not
    personal data. `posthogMaskInput` (wired as `maskInputFn`) restores the value for inputs inside a
    `data-ph-unmask` subtree; passwords are never restored. The only current use is the organization

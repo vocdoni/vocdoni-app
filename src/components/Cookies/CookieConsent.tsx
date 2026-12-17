@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { clearPublicLanguageCookie, getStoredPublicLanguage, persistPublicLanguageCookie } from '~i18n/public-language'
 import { useAppEnv, useLanguagesEnv } from '~src/app-env'
+import { isOAuthCallbackPath, OAUTH_CALLBACK_DONE_EVENT } from '~utils/analytics'
 
 import { AlertRoot as Alert, AlertDescription, AlertTitle, Box, Button, HStack, Link } from '@chakra-ui/react'
 import { getCookieConsent, hasCookieConsent, initializeGTM, setCookieConsent } from './utils'
@@ -15,18 +16,19 @@ export function CookieConsent() {
 
   useEffect(() => {
     setMounted(true)
-    // Check if user has already made a choice
-    const hasConsent = hasCookieConsent()
-
-    if (hasConsent) {
-      // User has already made a choice, initialize GTM accordingly
-      const consent = getCookieConsent()
-      const accepted = consent === 'accepted'
-      initializeGTM(accepted, gtmId)
-    } else {
-      // Show the cookie consent banner
-      setOpen(true)
+    const start = () => {
+      if (hasCookieConsent()) {
+        // User has already made a choice, initialize GTM accordingly
+        initializeGTM(getCookieConsent() === 'accepted', gtmId)
+      } else {
+        // Show the cookie consent banner
+        setOpen(true)
+      }
     }
+    // GTM must not load while the OAuth callback still has its single-use code in the URL
+    if (!isOAuthCallbackPath(window.location.pathname)) return start()
+    window.addEventListener(OAUTH_CALLBACK_DONE_EVENT, start, { once: true })
+    return () => window.removeEventListener(OAUTH_CALLBACK_DONE_EVENT, start)
   }, [gtmId])
 
   const syncPublicLanguageCookie = () => {
