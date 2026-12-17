@@ -132,13 +132,41 @@ describe('MembersImport', () => {
     renderWizard()
     expect(screen.queryByRole('list', { name: 'Import steps' })).toBeNull()
     await upload(user)
-    await user.click(await screen.findByRole('button', { name: 'Continue' }))
-    const steps = within(screen.getByRole('list', { name: 'Import steps' }))
+    const steps = within(await screen.findByRole('list', { name: 'Import steps' }))
     expect(steps.getByText('Review').closest('li')).toHaveAttribute('aria-current', 'step')
     expect(steps.getByText('File').closest('li')).not.toHaveAttribute('aria-current')
 
+    await user.click(await screen.findByRole('button', { name: 'Continue' }))
+    expect(steps.getByText('Review').closest('li')).toHaveAttribute('aria-current', 'step')
+
     await user.click(screen.getByRole('button', { name: 'Import 2 members' }))
     await waitFor(() => expect(steps.getByText('Import').closest('li')).toHaveAttribute('aria-current', 'step'))
+  })
+
+  it('marks no step once the import job is completed', async () => {
+    members.job = { jobId: 'job-1', status: 'completed', result: { added: 2, total: 2, progress: 100 }, errors: [] }
+    const user = userEvent.setup()
+    renderWizard()
+    await upload(user)
+    await user.click(await screen.findByRole('button', { name: 'Continue' }))
+    await user.click(screen.getByRole('button', { name: 'Import 2 members' }))
+
+    expect(await screen.findByRole('heading', { name: '2 members added' })).toBeInTheDocument()
+    const steps = within(screen.getByRole('list', { name: 'Import steps' }))
+    expect(steps.getByText('Import').closest('li')).not.toHaveAttribute('aria-current')
+  })
+
+  it('moves the focus to the title of each new step, not on the first render', async () => {
+    const user = userEvent.setup()
+    renderWizard()
+    expect(screen.getByRole('heading', { level: 1, name: 'Add members' })).not.toHaveFocus()
+
+    await upload(user)
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { level: 1, name: 'What is in each column?' })).toHaveFocus()
+    )
+    await user.click(await screen.findByRole('button', { name: 'Continue' }))
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'Check the members' })).toHaveFocus())
   })
 
   it('asks before leaving the match step, and stays or leaves on the answer', async () => {

@@ -29,9 +29,11 @@ export const Stepper = ({ current, finished }: StepperProps) => {
     <List.Root
       as='ol'
       display='flex'
+      flexDirection='row'
+      flexShrink='0'
+      flexWrap={{ base: 'wrap', sm: 'nowrap' }}
       alignItems='center'
       gap='3'
-      flexWrap='wrap'
       aria-label={t('members.import.steps.label', { defaultValue: 'Import steps' })}
     >
       {labels.map((label, index) => {

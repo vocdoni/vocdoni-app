@@ -320,15 +320,15 @@ const Uploader = ({ getRootProps, getInputProps, isDragActive, loading, formats 
         <Icon color='fg.muted' as={UploadIcon} boxSize='icon.xl' />
       </Flex>
       <Box>
-        {isDragActive ? (
-          <Text textAlign='center'>{t('uploader.drop_here', { defaultValue: 'Drop the file here' })}</Text>
-        ) : loading ? (
+        {loading && !isDragActive ? (
           <InlineLoader />
         ) : (
           <Flex direction='column' align='center' gap='2' textAlign='center'>
-            {/* A phone cannot drag, so the drag line hides there */}
+            {/* A phone cannot drag, so the drag line and its 'or' hide there */}
             <Text textStyle='body-strong' hideBelow='md'>
-              {t('uploader.drag_here', { defaultValue: 'Drag the file here' })}
+              {isDragActive
+                ? t('uploader.drop_here', { defaultValue: 'Drop the file here' })
+                : t('uploader.drag_here', { defaultValue: 'Drag the file here' })}
             </Text>
             <Text textStyle='body-sm' color='fg.subtle' hideBelow='md'>
               {t('uploader.or', { defaultValue: 'or' })}
