@@ -27,7 +27,7 @@ export const EmptyMembersMessage = () => {
             // ph-no-capture: the search can be a member's name or email, which session replays must not record.
             <span className='ph-no-capture'>
               {t('members.empty.no_match_search', {
-                defaultValue: 'No member has “{{search}}” in their name, surname, email or number.',
+                defaultValue: 'No member has “{{search}}” in their name, email, number, ID or birth date.',
                 search: debouncedSearch,
               })}
             </span>

@@ -436,6 +436,7 @@
         "invalid_birth_date": "A data de nascimento não pode estar no futuro",
         "invalid_email": "Endereço de e-mail inválido",
         "invalid_phone": "Número de telefone inválido",
+        "name_required": "Digite o nome. É o único dado necessário.",
         "password_requirements": "Use pelo menos 6 caracteres, com uma letra e um número."
       }
     },
@@ -631,11 +632,12 @@
   "logout": "Sair",
   "memberbase": {
     "add_member": {
-      "button": "Adicionar membro",
-      "description": "Preencha os dados do membro abaixo.",
+      "done": "Pronto, fechar",
       "error": "Erro ao adicionar membro.",
-      "success": "Membro adicionado com sucesso!",
-      "title": "Adicionar membro"
+      "save": "Salvar membro",
+      "save_and_add": "Salvar e adicionar outro",
+      "success": "Você adicionou {{name}}.",
+      "success_hidden": "Se não o encontrar, limpe a pesquisa ou os filtros."
     },
     "delete_member": {
       "and_more_one": "e mais {{count}}",
@@ -663,14 +665,20 @@
       "success": "Membro atualizado com sucesso!"
     },
     "form": {
-      "cancel": "Cancelar",
+      "field_error": "Verifique este valor",
+      "less": "Ocultar o peso do voto e a senha",
+      "more": "Mais dados: peso do voto e senha",
       "national_id_hidden": "Número de identificação oculto. Digite um novo para substituí-lo.",
       "national_id_will_be_removed": "O número de identificação salvo será removido ao salvar.",
+      "password_hint": "Apenas para votações que pedem senha. 6 caracteres ou mais, com uma letra e um número.",
       "password_set": "Há uma senha salva. Digite uma nova para substituí-la.",
       "password_will_be_removed": "A senha salva será removida ao salvar.",
+      "phone_hint": "Com o código do país.",
       "phone_warning": "Número de telefone oculto. Qualquer alteração aqui irá sobrescrevê-lo.",
       "phone_will_be_removed": "O número de telefone salvo será removido ao salvar.",
-      "save": "Salvar alterações"
+      "required": "(obrigatório)",
+      "save": "Salvar alterações",
+      "weight_hint": "Apenas para votações com voto ponderado."
     },
     "import": {
       "password_rows_skipped_one": "{{count}} linha não foi importada porque a senha dela não atende aos requisitos (pelo menos 6 caracteres, com uma letra e um número): linha {{lines}}.",
@@ -683,8 +691,16 @@
     "title": "Membros"
   },
   "members": {
+    "add": {
+      "import": "Importar um arquivo",
+      "import_hint": "Excel ou CSV, com muitos membros de uma vez",
+      "one": "Adicionar um membro manualmente",
+      "one_hint": "Um só, digitando os dados da pessoa",
+      "open": "Adicionar membros"
+    },
     "censuses": {
       "add_dialog": {
+        "all_in": "Todos os membros já estão nesta lista de participantes.",
         "already_in": "Já está nesta lista de participantes",
         "more": "Mostrando os primeiros 100 de {{total, number}}. Pesquise um nome para encontrar mais.",
         "none": "Nenhum membro corresponde a “{{search}}”.",
@@ -695,6 +711,7 @@
       },
       "add_error": "Não foi possível adicionar os membros",
       "add_members": "Adicionar membros",
+      "add_members_to_census": "Adicionar membros à lista de participantes",
       "add_to": "Adicionar a uma lista de participantes",
       "added": "Os membros selecionados agora estão em “{{name}}”.",
       "all_members": "Todos os membros",
@@ -789,8 +806,10 @@
     "empty": {
       "clear_filters": "Remover filtros e pesquisa",
       "clear_search": "Limpar a pesquisa",
+      "first_description": "Importe sua lista ou adicione-os um a um.",
+      "first_title": "Você ainda não tem nenhum membro",
       "no_match_filters": "Nenhum membro atende a todos os filtros definidos.",
-      "no_match_search": "Nenhum membro tem “{{search}}” no nome, sobrenome, e-mail ou número.",
+      "no_match_search": "Nenhum membro tem “{{search}}” no nome, e-mail, número, documento ou data de nascimento.",
       "no_match_title": "Nenhum membro corresponde"
     },
     "fields": {
@@ -824,15 +843,18 @@
         "view_errors_many": "Ver os {{count}} problemas",
         "view_errors_other": "Ver os {{count}} problemas"
       },
+      "change_file": "Escolher outro arquivo",
       "continue": "Continuar",
       "done": {
         "added_one": "{{formattedCount}} membro adicionado",
         "added_many": "{{formattedCount}} membros adicionados",
         "added_other": "{{formattedCount}} membros adicionados",
+        "again": "Importar outro arquivo",
         "back": "Voltar",
         "back_to_draft": "Voltar ao seu rascunho",
         "back_to_members": "Voltar aos membros",
         "back_to_vote": "Voltar à votação",
+        "back_while": "Voltar para Membros enquanto termina",
         "batch_check": "Verifique a lista antes de importá-las novamente.",
         "batch_title_one": "Uma linha pode não ter sido importada",
         "batch_title_many": "{{count}} linhas podem não ter sido importadas",
@@ -845,17 +867,20 @@
         "failed_batch": "Pode não ter sido importada.",
         "failed_birth_date": "Não conseguimos ler a data de nascimento, então ela ficou de fora.",
         "failed_email": "O e-mail não é válido, então ficou de fora.",
+        "failed_heading": "Não foi possível concluir a importação",
         "failed_phone": "O celular não é válido, então ficou de fora.",
         "failed_title_one": "Uma linha foi importada sem um valor que não pudemos usar",
         "failed_title_many": "{{count}} linhas foram importadas sem um valor que não pudemos usar",
         "failed_title_other": "{{count}} linhas foram importadas sem um valor que não pudemos usar",
         "from_file": "De {{file}}",
         "go_to_members": "Ir para Membros",
+        "importing": "Importando os membros",
         "importing_one": "Importando {{formattedCount}} membro…",
         "importing_many": "Importando {{formattedCount}} membros…",
         "importing_other": "Importando {{formattedCount}} membros…",
         "job_failed": "A importação não terminou. Tente de novo ou fale com a gente se continuar acontecendo.",
-        "leave": "Você pode sair desta página: enviaremos um e-mail quando terminar.",
+        "leave": "A importação continua sozinha. Quando você voltar, verá aqui e em Membros como foi. Também enviamos um e-mail quando terminar.",
+        "leave_title": "Você pode sair desta página ou fechá-la.",
         "more_failed_one": "E mais {{count}} no arquivo baixado.",
         "more_failed_many": "E mais {{count}} no arquivo baixado.",
         "more_failed_other": "E mais {{count}} no arquivo baixado.",
@@ -882,31 +907,40 @@
         "receipt_trimmed_one": "Removemos espaços extras de uma célula.",
         "receipt_trimmed_many": "Removemos espaços extras de {{formattedCount}} células.",
         "receipt_trimmed_other": "Removemos espaços extras de {{formattedCount}} células.",
+        "retry": "Tentar novamente",
+        "rows": "Linha {{done}} de {{total}}",
         "unknown": "Perdemos o contato com a importação. Ela pode ainda estar em andamento ou já ter terminado: confira a lista em Membros antes de importar este arquivo de novo.",
         "unknown_heading": "Não sabemos como está a importação"
       },
       "failed": "Não foi possível iniciar a importação",
       "leave": {
-        "confirm": "Sair sem importar",
-        "description": "Seu arquivo ainda não foi importado. Se você sair agora, vai precisar enviá-lo novamente.",
-        "title": "Sair da importação?"
+        "confirm": "Sim, sair sem importar",
+        "description": "Nada foi importado e nenhum membro foi alterado. Se você sair agora, o que escolheu para este arquivo será perdido e será preciso escolher de novo.",
+        "stay": "Continuar com o arquivo",
+        "title": "Quer parar por aqui?"
       },
       "match": {
+        "all_matched": "Reconhecemos todas pelo nome.",
+        "continue": "Continuar: conferir os membros",
         "extra": "Manter como informação extra",
         "fields": "Campos do membro",
         "first_values": "Primeiros valores",
         "imported_as": "Importado como",
         "intro": "Associamos {{matched}} de {{total}} colunas. Confira e continue.",
-        "missing_both": "Escolha a coluna com o nome de cada pessoa e a coluna com o e-mail ou celular.",
-        "missing_contact": "Escolha a coluna com o e-mail ou celular de cada pessoa: é para lá que vai o código de votação.",
-        "missing_name": "Escolha a coluna com o nome (ou sobrenome) de cada pessoa.",
+        "missing_name": "Para continuar, escolha a coluna que tem o nome.",
         "no_values": "Vazia",
         "sensitive": "Sensível?",
         "sensitive_kept": "Algumas colunas que você mantém parecem conter dados de saúde, dados bancários ou anotações privadas. Mantenha-as só se precisar delas para suas votações.",
         "skip": "Não importar",
+        "title_one": "{{count}} coluna é importada",
+        "title_many": "{{count}} colunas são importadas",
+        "title_other": "{{count}} colunas são importadas",
         "your_column": "Sua coluna"
       },
-      "open": "Importar membros",
+      "one": {
+        "description": "Para uma inscrição no balcão: você digita os dados da pessoa e ela já está na lista.",
+        "title": "Adicionar um membro"
+      },
       "privacy": "Seu arquivo é lido no seu navegador. Só as colunas que você mantém são enviadas.",
       "review": {
         "all_rows": "Todas as linhas",
@@ -952,29 +986,37 @@
         "what_to_fix": "O que corrigir"
       },
       "steps": {
-        "done": "Concluído",
-        "label": "Etapas da importação",
-        "match": "Associar",
-        "review": "Revisar",
-        "upload": "Enviar"
+        "check": "Revisar",
+        "file": "Arquivo",
+        "import": "Importar",
+        "label": "Etapas da importação"
       },
-      "title": "Importar membros",
+      "sub_match": "Associamos cada coluna do seu arquivo a um dado. Se alguma não estiver certa, altere-a.",
+      "sub_review": "Isto é o que será importado quando você clicar no botão abaixo.",
+      "sub_upload_one": "Agora você tem {{count}} membro.",
+      "sub_upload_many": "Agora você tem {{count}} membros.",
+      "sub_upload_other": "Agora você tem {{count}} membros.",
+      "sub_upload_none": "Você ainda não tem nenhum membro. Importe sua lista ou adicione-os um a um.",
+      "title": "Adicionar membros",
+      "title_done": "Resultado da importação",
+      "title_match": "O que há em cada coluna?",
+      "title_review": "Confira os membros",
+      "title_running": "Importando",
       "upload": {
         "book_call": "Agendar uma chamada",
         "empty": "Este arquivo parece estar vazio.",
-        "invalid_type": "Não conseguimos ler este tipo de arquivo. Envie um arquivo .xlsx, .xls, .csv ou .ods.",
+        "intro": "Importe sua lista de membros. Na próxima etapa, você indica o que há em cada coluna.",
+        "invalid_type": "Formato de arquivo incorreto. Precisa ser um arquivo CSV, XLS, XLSX ou ODS.",
         "large_file": "Arquivo grande? Podemos importá-lo com você em uma chamada de 20 min.",
-        "need_basic": "Um nome e um e-mail ou celular.",
-        "need_extra": "Número de membro, CPF/RG e data de nascimento só se você for usá-los para fazer login.",
-        "need_title": "Do que precisamos",
-        "no_rows": "Encontramos os nomes das colunas, mas ninguém abaixo deles. Confira o arquivo e tente de novo.",
+        "no_rows": "Só existe a linha com os nomes das colunas e nenhum membro abaixo dela. Confira se você exportou a lista inteira.",
         "read_failed": "Não conseguimos ler este arquivo. Verifique se é uma planilha ou um CSV e tente de novo.",
-        "summary_one": "{{formattedCount}} pessoa · {{columns}} colunas",
-        "summary_many": "{{formattedCount}} pessoas · {{columns}} colunas",
-        "summary_other": "{{formattedCount}} pessoas · {{columns}} colunas",
-        "template": "Baixar o modelo",
+        "summary_one": "{{formattedCount}} linha com um membro · {{columns}} colunas",
+        "summary_many": "{{formattedCount}} linhas com membros · {{columns}} colunas",
+        "summary_other": "{{formattedCount}} linhas com membros · {{columns}} colunas",
         "template_csv": "CSV (.csv)",
+        "template_hint": "Ainda não tem um arquivo? Baixe o modelo, preencha e volte.",
         "template_xlsx": "Excel (.xlsx)",
+        "title": "Importar um arquivo",
         "too_big": "Este arquivo tem mais de {{size}} MB. Divida-o em arquivos menores e importe um por um.",
         "too_many_rows": "Este arquivo tem mais de {{rows}} linhas. Divida-o em arquivos menores e importe um por um.",
         "untitled_column": "Coluna {{letter}}"
@@ -1069,6 +1111,10 @@
       "empty_description": "Adicione seu primeiro membro para começar.",
       "error": "Não foi possível carregar os membros"
     },
+    "new": {
+      "close": "Fechar o novo membro",
+      "title": "Novo membro"
+    },
     "quick_lists": {
       "combine_hint": "Se você marcar mais de um, serão mostrados os membros que atendem a todos.",
       "hint": "Calculadas automaticamente a partir dos dados de cada membro.",
@@ -1112,7 +1158,7 @@
       "resolve_error": "Não foi possível ler os membros selecionados.",
       "resolve_retry": "Tentar novamente",
       "resolving": "Preparando os membros…",
-      "search": "Nome, sobrenome, e-mail ou número",
+      "search": "Nome, e-mail, número, documento ou data de nascimento",
       "search_label": "Pesquisar membros",
       "search_locked": "Salve ou descarte suas alterações para pesquisar",
       "select_all": "Selecionar todos",
@@ -2143,18 +2189,21 @@
   "uploader": {
     "avatar_upload_failed": "Falha ao enviar o avatar",
     "avatar_upload_success": "Avatar enviado",
-    "click_or_drag_and_drop": "<click>Clique para enviar ou arraste e solte</click><formats>(Formatos permitidos: {{ formats, list }})</formats>",
+    "choose_file": "Escolher um arquivo",
     "click_or_drag_and_drop_image": "Enviar imagem",
-    "csv_row_limit_exceeded_one": "Esta importação resultaria em {{count}} linha no total, excedendo o limite de {{max}} membros.",
-    "csv_row_limit_exceeded_many": "Esta importação resultaria em {{count}} linhas no total, excedendo o limite de {{max}} membros.",
-    "csv_row_limit_exceeded_other": "Esta importação resultaria em {{count}} linhas no total, excedendo o limite de {{max}} membros.",
+    "csv_row_limit_exceeded_one": "Você passaria de {{max}} membros: o arquivo e a sua lista somam {{count}}. Para passar de {{max}}, fale antes com a equipe da Vocdoni, pela Ajuda.",
+    "csv_row_limit_exceeded_many": "Você passaria de {{max}} membros: o arquivo e a sua lista somam {{count}}. Para passar de {{max}}, fale antes com a equipe da Vocdoni, pela Ajuda.",
+    "csv_row_limit_exceeded_other": "Você passaria de {{max}} membros: o arquivo e a sua lista somam {{count}}. Para passar de {{max}}, fale antes com a equipe da Vocdoni, pela Ajuda.",
+    "drag_here": "Arraste o arquivo para cá",
     "drop_here": "Solte o arquivo aqui",
     "error": {
       "invalid_image_type": "Este tipo de arquivo não é compatível. Envie uma imagem .png ou .jpg.",
       "too_many_files": "Envie um arquivo de cada vez."
     },
+    "formats": "Formatos: {{formats, list}}",
     "image_upload_failed": "Falha ao enviar a imagem",
     "image_upload_success": "Imagem enviada",
+    "or": "ou",
     "upload_failed": "Falha no envio"
   },
   "use_read_more": {

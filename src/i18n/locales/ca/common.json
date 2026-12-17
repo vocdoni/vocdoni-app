@@ -436,6 +436,7 @@
         "invalid_birth_date": "La data de naixement no pot ser en el futur",
         "invalid_email": "Adreça de correu electrònic no vàlida",
         "invalid_phone": "Número de telèfon no vàlid",
+        "name_required": "Escriu el nom. És l'única dada que cal.",
         "password_requirements": "Utilitza almenys 6 caràcters, amb una lletra i un número."
       }
     },
@@ -631,11 +632,12 @@
   "logout": "Tanca la sessió",
   "memberbase": {
     "add_member": {
-      "button": "Afegeix un membre",
-      "description": "Omple les dades del membre a continuació.",
+      "done": "Fet, tanca",
       "error": "Error en afegir el membre.",
-      "success": "Membre afegit correctament!",
-      "title": "Afegir membre"
+      "save": "Desa el membre",
+      "save_and_add": "Desa i afegeix-ne un altre",
+      "success": "Has afegit {{name}}.",
+      "success_hidden": "Si no el veus, esborra la cerca o els filtres."
     },
     "delete_member": {
       "and_more_one": "i {{count}} més",
@@ -663,14 +665,20 @@
       "success": "Membre actualitzat correctament!"
     },
     "form": {
-      "cancel": "Cancel·la",
+      "field_error": "Revisa aquest valor",
+      "less": "Amaga el pes del vot i la contrasenya",
+      "more": "Més dades: pes del vot i contrasenya",
       "national_id_hidden": "Número d'identificació amagat. Escriu-ne un de nou per substituir-lo.",
       "national_id_will_be_removed": "El número d'identificació desat s'eliminarà en desar.",
+      "password_hint": "Només per a votacions que demanen contrasenya. 6 caràcters o més, amb una lletra i un número.",
       "password_set": "Hi ha una contrasenya desada. Escriu-ne una de nova per substituir-la.",
       "password_will_be_removed": "La contrasenya desada s'eliminarà en desar.",
+      "phone_hint": "Amb el prefix internacional.",
       "phone_warning": "Número de telèfon ocult. Qualsevol canvi aquí el sobreescriurà.",
       "phone_will_be_removed": "El número de telèfon desat s'eliminarà en desar.",
-      "save": "Desa els canvis"
+      "required": "(obligatori)",
+      "save": "Desa els canvis",
+      "weight_hint": "Només per a votacions amb vot ponderat."
     },
     "import": {
       "password_rows_skipped_one": "{{count}} fila no s'ha importat perquè la seva contrasenya no compleix els requisits (almenys 6 caràcters, amb una lletra i un número): línia {{lines}}.",
@@ -683,8 +691,16 @@
     "title": "Membres"
   },
   "members": {
+    "add": {
+      "import": "Importa un fitxer",
+      "import_hint": "Excel o CSV, amb molts membres alhora",
+      "one": "Afegeix un membre a mà",
+      "one_hint": "Un de sol, escrivint les seves dades",
+      "open": "Afegeix membres"
+    },
     "censuses": {
       "add_dialog": {
+        "all_in": "Tots els membres ja són en aquest cens.",
         "already_in": "Ja és en aquest cens",
         "more": "Mostrem els primers 100 de {{total, number}}. Cerca un nom per trobar-ne més.",
         "none": "Cap membre coincideix amb «{{search}}».",
@@ -695,6 +711,7 @@
       },
       "add_error": "No s'han pogut afegir els membres",
       "add_members": "Afegeix membres",
+      "add_members_to_census": "Afegeix membres al cens",
       "add_to": "Afegeix a un cens",
       "added": "Els membres seleccionats ja són a «{{name}}».",
       "all_members": "Tots els membres",
@@ -789,8 +806,10 @@
     "empty": {
       "clear_filters": "Treu els filtres i la cerca",
       "clear_search": "Esborra la cerca",
+      "first_description": "Importa la teva llista o afegeix-los d'un en un.",
+      "first_title": "Encara no tens cap membre",
       "no_match_filters": "Cap membre compleix tots els filtres que has definit.",
-      "no_match_search": "Cap membre té «{{search}}» al nom, cognoms, correu o número.",
+      "no_match_search": "Cap membre té «{{search}}» al nom, correu, número, DNI o naixement.",
       "no_match_title": "Cap membre coincideix"
     },
     "fields": {
@@ -824,15 +843,18 @@
         "view_errors_many": "Mostra els {{count}} problemes",
         "view_errors_other": "Mostra els {{count}} problemes"
       },
+      "change_file": "Tria un altre fitxer",
       "continue": "Continua",
       "done": {
         "added_one": "{{formattedCount}} membre afegit",
         "added_many": "{{formattedCount}} membres afegits",
         "added_other": "{{formattedCount}} membres afegits",
+        "again": "Importa un altre fitxer",
         "back": "Torna",
         "back_to_draft": "Torna al teu esborrany",
         "back_to_members": "Torna als membres",
         "back_to_vote": "Torna a la votació",
+        "back_while": "Torna a Membres mentre s'acaba",
         "batch_check": "Revisa la llista abans d'importar-les de nou.",
         "batch_title_one": "Una fila potser no s'ha importat",
         "batch_title_many": "{{count}} files potser no s'han importat",
@@ -845,17 +867,20 @@
         "failed_batch": "Potser no s'ha importat.",
         "failed_birth_date": "No hem pogut llegir la data de naixement, així que s'ha deixat fora.",
         "failed_email": "El correu no és vàlid, així que s'ha deixat fora.",
+        "failed_heading": "No s'ha pogut importar",
         "failed_phone": "El mòbil no és vàlid, així que s'ha deixat fora.",
         "failed_title_one": "Una fila s'ha importat sense un valor que no hem pogut fer servir",
         "failed_title_many": "{{count}} files s'han importat sense un valor que no hem pogut fer servir",
         "failed_title_other": "{{count}} files s'han importat sense un valor que no hem pogut fer servir",
         "from_file": "Del fitxer {{file}}",
         "go_to_members": "Ves a Membres",
+        "importing": "S'estan important els membres",
         "importing_one": "Important {{formattedCount}} membre…",
         "importing_many": "Important {{formattedCount}} membres…",
         "importing_other": "Important {{formattedCount}} membres…",
         "job_failed": "La importació no s'ha acabat. Torna-ho a provar, o parla amb nosaltres si continua passant.",
-        "leave": "Pots sortir d'aquesta pàgina: t'enviarem un correu quan acabi.",
+        "leave": "La importació continua sola. Quan tornis, aquí i a Membres hi veuràs com ha anat. També t'enviem un correu quan acabi.",
+        "leave_title": "Pots sortir d'aquesta pàgina o tancar-la.",
         "more_failed_one": "I {{count}} més a la descàrrega.",
         "more_failed_many": "I {{count}} més a la descàrrega.",
         "more_failed_other": "I {{count}} més a la descàrrega.",
@@ -882,31 +907,40 @@
         "receipt_trimmed_one": "Hem tret els espais sobrants d'una cel·la.",
         "receipt_trimmed_many": "Hem tret els espais sobrants de {{formattedCount}} cel·les.",
         "receipt_trimmed_other": "Hem tret els espais sobrants de {{formattedCount}} cel·les.",
+        "retry": "Torna-ho a provar",
+        "rows": "Fila {{done}} de {{total}}",
         "unknown": "Hem perdut el contacte amb la importació. Pot ser que encara estigui en marxa o que ja hagi acabat: comprova la llista a Membres abans de tornar a importar aquest fitxer.",
         "unknown_heading": "No sabem com va la importació"
       },
       "failed": "No s'ha pogut iniciar la importació",
       "leave": {
-        "confirm": "Surt sense importar",
-        "description": "El fitxer encara no s’ha importat. Si surts ara, hauràs de tornar-lo a pujar.",
-        "title": "Vols sortir de la importació?"
+        "confirm": "Sí, surt sense importar",
+        "description": "No s'ha importat res ni s'ha canviat cap membre. Si surts ara, es perd el que havies triat per a aquest fitxer i l'hauràs de tornar a triar.",
+        "stay": "Continua amb el fitxer",
+        "title": "Vols deixar-ho estar?"
       },
       "match": {
+        "all_matched": "Les hem reconegut totes pel nom.",
+        "continue": "Continua: comprova els membres",
         "extra": "Guarda com a informació addicional",
         "fields": "Camps del membre",
         "first_values": "Primers valors",
         "imported_as": "S'importa com a",
         "intro": "Hem associat {{matched}} de {{total}} columnes. Revisa-les i continua.",
-        "missing_both": "Tria la columna amb el nom de cada persona, i la del seu correu o mòbil.",
-        "missing_contact": "Tria la columna amb el correu o mòbil de cada persona: és on arriba el seu codi de votació.",
-        "missing_name": "Tria la columna amb el nom (o el cognom) de cada persona.",
+        "missing_name": "Per continuar, tria quina columna té el nom.",
         "no_values": "Buida",
         "sensitive": "Dades sensibles?",
         "sensitive_kept": "Algunes columnes que conserves semblen dades de salut, bancàries o notes privades. Conserva-les només si les necessites per a les teves votacions.",
-        "skip": "No importar",
+        "skip": "No importis",
+        "title_one": "S'importa {{count}} columna",
+        "title_many": "S'importen {{count}} columnes",
+        "title_other": "S'importen {{count}} columnes",
         "your_column": "La teva columna"
       },
-      "open": "Importa membres",
+      "one": {
+        "description": "Per a una alta al taulell: escrius les seves dades i ja és a la llista.",
+        "title": "Afegeix un membre"
+      },
       "privacy": "El fitxer es llegeix al teu navegador. Només s'envien les columnes que conserves.",
       "review": {
         "all_rows": "Totes les files",
@@ -952,29 +986,37 @@
         "what_to_fix": "Què cal corregir"
       },
       "steps": {
-        "done": "Fet",
-        "label": "Passos de la importació",
-        "match": "Associa",
-        "review": "Revisa",
-        "upload": "Puja"
+        "check": "Revisa",
+        "file": "Fitxer",
+        "import": "Importa",
+        "label": "Passos de la importació"
       },
-      "title": "Importa membres",
+      "sub_match": "Hem relacionat cada columna del teu fitxer amb una dada. Si alguna no és correcta, canvia-la.",
+      "sub_review": "Això és el que passarà quan premis el botó de baix.",
+      "sub_upload_one": "Ara tens {{count}} membre.",
+      "sub_upload_many": "Ara tens {{count}} membres.",
+      "sub_upload_other": "Ara tens {{count}} membres.",
+      "sub_upload_none": "Encara no tens cap membre. Importa la teva llista o afegeix-los d'un en un.",
+      "title": "Afegeix membres",
+      "title_done": "Resultat de la importació",
+      "title_match": "Què hi ha a cada columna?",
+      "title_review": "Comprova els membres",
+      "title_running": "S'està important",
       "upload": {
         "book_call": "Reserva una trucada",
         "empty": "Aquest fitxer sembla buit.",
-        "invalid_type": "No podem llegir aquest tipus de fitxer. Puja un fitxer .xlsx, .xls, .csv o .ods.",
+        "intro": "Importa la teva llista de membres. Al pas següent indicaràs quina dada hi ha a cada columna.",
+        "invalid_type": "Format de fitxer incorrecte. Cal un fitxer CSV, XLS, XLSX o ODS.",
         "large_file": "Fitxer gran? El podem importar amb tu en una trucada de 20 minuts.",
-        "need_basic": "Un nom i un correu o mòbil.",
-        "need_extra": "Número de soci, document d'identitat i data de naixement només si els faràs servir per identificar-se.",
-        "need_title": "Què necessitem",
-        "no_rows": "Hem trobat els noms de les columnes, però ningú a sota. Revisa el fitxer i torna-ho a provar.",
+        "no_rows": "Només hi ha la fila amb els noms de les columnes i cap membre a sota. Comprova que has exportat la llista sencera.",
         "read_failed": "No hem pogut llegir aquest fitxer. Comprova que sigui un full de càlcul o un CSV i torna-ho a provar.",
-        "summary_one": "{{formattedCount}} persona · {{columns}} columnes",
-        "summary_many": "{{formattedCount}} persones · {{columns}} columnes",
-        "summary_other": "{{formattedCount}} persones · {{columns}} columnes",
-        "template": "Baixa la plantilla",
+        "summary_one": "{{formattedCount}} fila amb un membre · {{columns}} columnes",
+        "summary_many": "{{formattedCount}} files amb membres · {{columns}} columnes",
+        "summary_other": "{{formattedCount}} files amb membres · {{columns}} columnes",
         "template_csv": "CSV (.csv)",
+        "template_hint": "Encara no tens cap fitxer? Baixa la plantilla, omple-la i torna.",
         "template_xlsx": "Excel (.xlsx)",
+        "title": "Importa un fitxer",
         "too_big": "Aquest fitxer fa més de {{size}} MB. Divideix-lo en fitxers més petits i importa'ls d'un en un.",
         "too_many_rows": "Aquest fitxer té més de {{rows}} files. Divideix-lo en fitxers més petits i importa'ls d'un en un.",
         "untitled_column": "Columna {{letter}}"
@@ -1069,6 +1111,10 @@
       "empty_description": "Afegeix el teu primer membre per començar.",
       "error": "No s'han pogut carregar els membres"
     },
+    "new": {
+      "close": "Tanca el membre nou",
+      "title": "Membre nou"
+    },
     "quick_lists": {
       "combine_hint": "Si en marques més d'una, es mostren els membres que les compleixen totes.",
       "hint": "Es fan soles amb les dades de cada membre.",
@@ -1112,7 +1158,7 @@
       "resolve_error": "No s'han pogut llegir els membres seleccionats.",
       "resolve_retry": "Torna-ho a provar",
       "resolving": "Preparant els membres…",
-      "search": "Nom, cognoms, correu o número",
+      "search": "Nom, correu, número, DNI o naixement",
       "search_label": "Cerca membres",
       "search_locked": "Desa o descarta els canvis per cercar",
       "select_all": "Selecciona-ho tot",
@@ -2143,18 +2189,21 @@
   "uploader": {
     "avatar_upload_failed": "Error en pujar l'avatar",
     "avatar_upload_success": "Avatar pujat",
-    "click_or_drag_and_drop": "<click>Fes clic per pujar</click><formats>(Formats permesos: {{ formats, list }})</formats>",
+    "choose_file": "Tria un fitxer",
     "click_or_drag_and_drop_image": "Puja una imatge",
-    "csv_row_limit_exceeded_one": "Aquesta importació donaria un total de {{count}} fila, superant el límit de {{max}} membres.",
-    "csv_row_limit_exceeded_many": "Aquesta importació donaria un total de {{count}} files, superant el límit de {{max}} membres.",
-    "csv_row_limit_exceeded_other": "Aquesta importació donaria un total de {{count}} files, superant el límit de {{max}} membres.",
+    "csv_row_limit_exceeded_one": "Passaries de {{max}} membres: el fitxer i la teva llista en sumen {{count}}. Per passar de {{max}} cal parlar abans amb l'equip de Vocdoni, des d'Ajuda.",
+    "csv_row_limit_exceeded_many": "Passaries de {{max}} membres: el fitxer i la teva llista en sumen {{count}}. Per passar de {{max}} cal parlar abans amb l'equip de Vocdoni, des d'Ajuda.",
+    "csv_row_limit_exceeded_other": "Passaries de {{max}} membres: el fitxer i la teva llista en sumen {{count}}. Per passar de {{max}} cal parlar abans amb l'equip de Vocdoni, des d'Ajuda.",
+    "drag_here": "Arrossega el fitxer fins aquí",
     "drop_here": "Deixa-ho aquí",
     "error": {
       "invalid_image_type": "Aquest tipus de fitxer no és compatible. Puja una imatge .png o .jpg.",
       "too_many_files": "Puja un sol fitxer cada vegada."
     },
+    "formats": "Formats: {{formats, list}}",
     "image_upload_failed": "Error en pujar la imatge",
     "image_upload_success": "Imatge pujada",
+    "or": "o",
     "upload_failed": "Error en pujar"
   },
   "use_read_more": {

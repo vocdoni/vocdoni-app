@@ -50,7 +50,7 @@ export const MemberFilters = ({ onDeleteAll, searchLocked }: MemberFiltersProps)
           <Input
             disabled={searchLocked}
             aria-label={t('members.table.search_label', { defaultValue: 'Search members' })}
-            placeholder={t('members.table.search', { defaultValue: 'Name, surname, email or number' })}
+            placeholder={t('members.table.search', { defaultValue: 'Name, email, number, ID or birth date' })}
             value={search}
             onChange={handleSearchChange}
           />

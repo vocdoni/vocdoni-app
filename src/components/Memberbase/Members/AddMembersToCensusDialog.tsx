@@ -98,7 +98,7 @@ export const AddMembersToCensusDialog = ({ onClose }: AddMembersToCensusDialogPr
                 <Input
                   ref={searchRef}
                   aria-label={t('members.table.search_label', { defaultValue: 'Search members' })}
-                  placeholder={t('members.table.search', { defaultValue: 'Name, surname, email or number' })}
+                  placeholder={t('members.table.search', { defaultValue: 'Name, email, number, ID or birth date' })}
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                 />

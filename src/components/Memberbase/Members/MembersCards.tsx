@@ -22,6 +22,7 @@ export const MembersCardList = ({ openMember, addTrigger, narrowed }: MembersCar
   if (!data.length && !isNewOpen) return isFetching ? <MembersLoading /> : <EmptyMembersMessage />
 
   return (
+    <Stack gap='3'>
       {isNewOpen && (
         // Its own box: it fades with the cards while they refetch, but is never inert (see placeholderRowsStyle)
         <Box {...placeholderRowsStyle(isUpdatingRows, false)}>
