@@ -18,7 +18,7 @@ import { LabelsSection } from './LabelsSection'
 // The censuses of the organization beside the members list: all members, or one census's members.
 export const MembersRail = () => {
   const { t } = useTranslation()
-  const { censusId, censusHref } = useCensusParam()
+  const { censusId, setCensus, censusHref } = useCensusParam()
   // Unfiltered total: the rail counts the whole memberbase while the table is searched.
   const { total } = useMembersCount()
   const { data, isLoading, error } = useAllGroups()
