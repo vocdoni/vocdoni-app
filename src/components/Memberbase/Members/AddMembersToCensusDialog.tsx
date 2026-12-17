@@ -108,10 +108,10 @@ export const AddMembersToCensusDialog = ({ onClose }: AddMembersToCensusDialogPr
                         {t('members.table.number_column', { defaultValue: 'No.' })}
                       </Table.ColumnHeader>
                       <Table.ColumnHeader>
-                        {t('members.fields.firstname', { defaultValue: 'First Name' })}
+                        {t('members.fields.firstname', { defaultValue: 'First name' })}
                       </Table.ColumnHeader>
                       <Table.ColumnHeader>
-                        {t('members.fields.surname', { defaultValue: 'Last Name' })}
+                        {t('members.fields.surname', { defaultValue: 'Last name' })}
                       </Table.ColumnHeader>
                       <Table.ColumnHeader>{t('members.fields.email', { defaultValue: 'Email' })}</Table.ColumnHeader>
                     </Table.Row>

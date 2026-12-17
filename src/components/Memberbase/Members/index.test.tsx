@@ -624,9 +624,9 @@ describe('MembersTable toolbar and rows', () => {
     renderMembers('/admin/memberbase/members/1?census=c1')
 
     expect(screen.queryByRole('textbox', { name: 'Search members' })).not.toBeInTheDocument()
-    expect(screen.getByRole('columnheader', { name: 'First Name' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'First Name' })).not.toBeInTheDocument()
-    expect(screen.queryByText('Sorted by First Name, ascending')).not.toBeInTheDocument()
+    expect(screen.getByRole('columnheader', { name: 'First name' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'First name' })).not.toBeInTheDocument()
+    expect(screen.queryByText('Sorted by First name, ascending')).not.toBeInTheDocument()
   })
 
   it('removes the selected members from the census it shows, without a delete', async () => {
@@ -890,7 +890,7 @@ describe('MembersTable unsaved member edits', () => {
     const { router } = renderMembers()
 
     await user.click(screen.getByRole('button', { name: "Open Ada Lovelace's card" }))
-    await user.type(screen.getByLabelText('First Name'), 'X')
+    await user.type(screen.getByLabelText('First name'), 'X')
     act(() => {
       void router.navigate('/admin/memberbase/members/1?census=c1')
     })
@@ -900,7 +900,7 @@ describe('MembersTable unsaved member edits', () => {
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(router.state.location.search).toBe('')
-    expect(screen.getByLabelText('First Name')).toHaveValue('AdaX')
+    expect(screen.getByLabelText('First name')).toHaveValue('AdaX')
   })
 
   it('asks before a sort change, and confirm drops the edits and moves on', async () => {
