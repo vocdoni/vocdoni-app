@@ -9,8 +9,8 @@ most 15 sends per vote in a rolling 24 hours, with a wait that grows after the f
 ## What you need
 
 - A published vote with "Member Number" plus a code by "Email" (voting.md V1), a member **M1** whose inbox you can
-  read, and for O7 a second member **M2** with no codes sent on this vote in the last 24 hours (O1-O6 spend about 13
-  of M1's 15). An SMS vote with a test-prefix member (voting.md V4) for O8.
+  read, and for O7 and O9 a member each, **M2** and **M3**, with no codes sent on this vote in the last 24 hours (O1-O6
+  spend about 13 of M1's 15). An SMS vote with a test-prefix member (voting.md V4) for O8.
 - A second browser profile (or a private window) for the voter, signed out, with the browser's network log open:
   each refusal's JSON `code` is in the response of the `auth/0`, `auth/1` or `auth/resend` request.
 - A clock: several cases wait out the 60-second cooldown or the 15-minute lifetime.
@@ -49,15 +49,17 @@ leads to the ballot.
 
 **O7. The send wait grows.** `full` As M2, request codes as soon as each wait allows: "Send it again" up to its 3
 resends, then "Back" and identifying again for a new code. The first three sends wait only the 60-second cooldown,
-the fourth is followed by 2 minutes, then 4, doubling up to an hour (the ninth send, over an hour in). An early "Send
-it again", or an identify once the code's resends are spent, gives `40103` with the remaining wait in
-`coolDownTime` (milliseconds) and the wait as a countdown; an early identify while the code still has resends sends
-nothing and refuses nothing.
+the fourth is followed by 2 minutes, then 4, doubling up to an hour (the ninth send, over an hour in). From the
+eighth send the wait outlives the code: once a code is older than 15 minutes, "Send it again" gives `40106`, "This
+code has expired. Start over to get a new one.", so the next send comes from "Back" and identifying again. An early
+"Send it again" on a live code, or an early identify once the code's resends are spent or it has expired, gives
+`40103` with the remaining wait in `coolDownTime` (milliseconds) and the wait as a countdown; an early identify while
+the code still has resends sends nothing and refuses nothing.
 
 **O8. The same rules by SMS.** `full` Not on LTS. On the SMS vote, run O2 for the test-prefix member: no SMS is sent
 and the code is the number's last 6 digits. O1 can't fail there, since every code for the number is the same.
 
-**O9. The daily ceiling.** `full` Only on a DEV deploy with `VOCDONI_CSPMAXDAILYSENDS=3`. Identify as M1 and press
+**O9. The daily ceiling.** `full` Only on a DEV deploy with `VOCDONI_CSPMAXDAILYSENDS=3`. Identify as M3 and press
 "Send it again" each time its countdown ends: the third press gives `40017` with `retryAfter` in the response's
 `data`, and the voter reads "Too many attempts. Please try again in `<n>` hours." An identify at the ceiling sends
 nothing while the code is still usable, so the check goes through "Send it again".
