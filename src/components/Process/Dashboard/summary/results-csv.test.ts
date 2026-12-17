@@ -55,10 +55,10 @@ describe('resultsCsvRows', () => {
     ])
   })
 
-  it('writes the served blank votes and abstentions, keeping a zero apart from a missing count', () => {
+  it('writes the served blank votes and identified users who did not answer, a zero included', () => {
     const served = {
       id: 'p1',
-      questions: [{ questionId: 'q1', voteCount: 5, results: [['3', '2']], blankVotes: '2', abstentions: 0 }],
+      questions: [{ questionId: 'q1', voteCount: 5, results: [['3', '2']], blankVotes: '2', identifiedUsers: 5 }],
     } as unknown as VotingProcessResultsResponse
     const rows = resultsCsvRows(process([question('q1', 'Budget', 5, ['3', '2'])]), served, t, text, true)
 
@@ -71,7 +71,7 @@ describe('resultsCsvRows', () => {
   it('writes the served counts of a question whose served entry has no tally yet', () => {
     const served = {
       id: 'p1',
-      questions: [{ questionId: 'q1', voteCount: 5, results: [], abstentions: 4 }],
+      questions: [{ questionId: 'q1', voteCount: 5, results: [], identifiedUsers: 9 }],
     } as unknown as VotingProcessResultsResponse
     const rows = resultsCsvRows(process([question('q1', 'Budget', 5, ['3', '2'])]), served, t, text, true)
 
@@ -79,6 +79,31 @@ describe('resultsCsvRows', () => {
       ['', 4],
       ['', 4],
     ])
+  })
+
+  it('never subtracts the process read identified users from the served voteCount', () => {
+    const base = question('q1', 'Budget', 185, ['3', '2'])
+    const own = { ...base, results: { ...base.results, identifiedUsers: 188 } }
+    const served = {
+      id: 'p1',
+      questions: [{ questionId: 'q1', voteCount: 181, results: [['3', '2']] }],
+    } as unknown as VotingProcessResultsResponse
+    const rows = resultsCsvRows(process([own]), served, t, text, true)
+
+    expect(rows.slice(1).map((row) => [row[7], row[10]])).toEqual([
+      [181, 3],
+      [181, 3],
+    ])
+  })
+
+  it('writes a legacy served abstentions count as it is', () => {
+    const served = {
+      id: 'p1',
+      questions: [{ questionId: 'q1', voteCount: 5, results: [], abstentions: 4 }],
+    } as unknown as VotingProcessResultsResponse
+    const rows = resultsCsvRows(process([question('q1', 'Budget', 5, ['3', '2'])]), served, t, text, true)
+
+    expect(rows.slice(1).map((row) => row.slice(10))).toEqual([[4], [4]])
   })
 
   it('numbers the questions as the ballot does and skips one with no tally to read', () => {

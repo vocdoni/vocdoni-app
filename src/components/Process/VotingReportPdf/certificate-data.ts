@@ -24,7 +24,7 @@ import {
 import { useElection } from '@vocdoni/react-components'
 
 import { getAnonymityLabels } from '~components/Process/anonymityLabels'
-import { visibleChoices } from '~utils/question-tally'
+import { abstentionsOf, visibleChoices } from '~utils/question-tally'
 import { type TFunction } from 'i18next'
 
 /** Anything callers may hand us as an election: a typed process response or an untyped record. */
@@ -636,7 +636,7 @@ export const buildCertificateData = ({
             countingBasisLabel,
             submittedBallots: questionResults ? String(questionResults.voteCount ?? 0) : notAvailableLabel,
             blankVotes: questionResults?.blankVotes,
-            abstentions: questionResults?.abstentions?.toString(),
+            abstentions: abstentionsOf(questionResults)?.toString(),
             votingPowerUsed: questionTotal === null ? notAvailableLabel : String(questionTotal),
             eligibleVotingPower: totalEligibleVotingPower,
             isWeighted,

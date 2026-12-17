@@ -2,7 +2,16 @@ import type { LocalizedInput, VotingProcessResponse, VotingProcessResultsRespons
 import { tryInferQuestionBallotType } from '@vocdoni/ballot'
 import type { TFunction } from 'i18next'
 import { resultTypeLabel } from '~components/Process/resultTypeLabels'
-import { tallyBase, tallyOf, tallyUnit, type Tally, type TallyUnit, withServedCounts } from '~utils/question-tally'
+import {
+  abstentionsOf,
+  type CountedQuestionResults,
+  tallyBase,
+  tallyOf,
+  tallyUnit,
+  type Tally,
+  type TallyUnit,
+  withServedCounts,
+} from '~utils/question-tally'
 import { isSettledQuestion, questionElectorate } from '~utils/vote-state'
 
 // `useVoteText().text`: a localized title in the reader's language.
@@ -12,9 +21,14 @@ type Text = (value: LocalizedInput | undefined) => string
 export const questionTallies = (election: VotingProcessResponse, results?: VotingProcessResultsResponse | null) => {
   const served = new Map((results?.questions ?? []).map((entry) => [entry.questionId, entry]))
   return election.questions.map((question) => {
-    const entry = served.get(question.id)
+    const entry: CountedQuestionResults | undefined = served.get(question.id)
+    // The served tally brings its own voteCount, so the abstentions come from the served counters, else whole from
+    // the process read: never the process read's identifiedUsers against the served voteCount.
     const merged = entry?.results?.length
-      ? { ...question.results, ...entry }
+      ? withServedCounts(
+          { ...question.results, ...entry, identifiedUsers: entry.identifiedUsers, abstentions: entry.abstentions },
+          question.results
+        )
       : withServedCounts(question.results, entry)
     return { question, results: merged, tally: tallyOf(question, merged) }
   })
@@ -89,7 +103,7 @@ export const resultsCsvRows = (
     const answered = merged?.voteCount ?? ''
     const census = questionElectorate(question, election, canManage) ?? ''
     const blankVotes = merged?.blankVotes ?? ''
-    const abstentions = merged?.abstentions ?? ''
+    const abstentions = abstentionsOf(merged) ?? ''
     const optionOf = (entry: Tally) => {
       const choice = question.choices.find((candidate) => candidate.value === entry.value)
       return choice ? text(choice.title) : t('votes.manage.abstention', { defaultValue: 'Abstention' })

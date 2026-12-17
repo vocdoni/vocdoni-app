@@ -1,3 +1,5 @@
+import type { VotingProcessQuestionResults } from '@vocdoni/api-types'
+import type { CountedQuestionResults } from '~utils/question-tally'
 import {
   PROCESS_ID,
   createElection,
@@ -278,11 +280,11 @@ describe('buildCertificateData', () => {
     })
   })
 
-  it('reports the served blank votes and abstentions, and leaves them out when not served', () => {
+  it('reports the served blank votes, and leaves them out when not served', () => {
     const served = buildCertificateData({
       election: createElection(),
       results: createResults({
-        questions: [{ ...createQuestionResults(), blankVotes: '3', abstentions: 0 }],
+        questions: [{ ...createQuestionResults(), blankVotes: '3' }],
       }),
       t: translate,
       now: new Date('2026-01-03T10:00:00Z'),
@@ -294,9 +296,26 @@ describe('buildCertificateData', () => {
       now: new Date('2026-01-03T10:00:00Z'),
     })
 
-    expect(served.votingProcessQuestions[0]).toMatchObject({ blankVotes: '3', abstentions: '0' })
+    expect(served.votingProcessQuestions[0]).toMatchObject({ blankVotes: '3' })
     expect(missing.votingProcessQuestions[0].blankVotes).toBeUndefined()
     expect(missing.votingProcessQuestions[0].abstentions).toBeUndefined()
+  })
+
+  it('reports the abstentions the identified users did not answer with, or a legacy count', () => {
+    const reportedAbstentions = (questionResults: VotingProcessQuestionResults & CountedQuestionResults) =>
+      buildCertificateData({
+        election: createElection(),
+        results: createResults({ questions: [questionResults] }),
+        t: translate,
+        now: new Date('2026-01-03T10:00:00Z'),
+      }).votingProcessQuestions[0].abstentions
+
+    // createQuestionResults has voteCount 10
+    expect(reportedAbstentions({ ...createQuestionResults(), identifiedUsers: 12 })).toBe('2')
+    expect(reportedAbstentions({ ...createQuestionResults(), identifiedUsers: 10 })).toBe('0')
+    expect(reportedAbstentions({ ...createQuestionResults(), identifiedUsers: 4 })).toBe('0')
+    expect(reportedAbstentions({ ...createQuestionResults(), abstentions: 0 })).toBe('0')
+    expect(reportedAbstentions(createQuestionResults())).toBeUndefined()
   })
 
   it('degrades to not-available values when the results are missing', () => {
