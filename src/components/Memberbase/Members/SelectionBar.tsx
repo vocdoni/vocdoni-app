@@ -4,13 +4,70 @@ import { useTranslation } from 'react-i18next'
 import { ConfirmDialog } from '~components/ui/ConfirmDialog'
 import { ResponsiveMenu, type ResponsiveMenuItem } from '~components/ui/ResponsiveMenu'
 import { type Group, useAllGroups } from '~src/queries/groups'
+import { useCensusVotes, useVoteTitle } from '~src/queries/votes'
 import { AddToListIcon, DeleteIcon } from '~theme/icons'
+import { type VoteState } from '~utils/vote-state'
 import { useTable } from '../TableProvider'
 import { BulkLabelsPopover } from './BulkLabelsPopover'
 import { BulkSelectionNotice } from './BulkSelectionNotice'
 import { useCensusParam, useGoToFirstPage } from './membersNavigation'
 import { type BulkSelection } from './useBulkSelection'
 import { useCensusMemberWrites } from './useCensusMemberWrites'
+
+const IN_PROGRESS: VoteState[] = ['ready', 'live', 'paused']
+
+type RemoveFromCensusDialogProps = {
+  census: Group
+  loading: boolean
+  onCancel: () => void
+  onConfirm: () => void
+}
+
+// Mounted only while a removal is confirmed, so the votes that use the census are read for this dialog alone.
+const RemoveFromCensusDialog = ({ census, loading, onCancel, onConfirm }: RemoveFromCensusDialogProps) => {
+  const { t } = useTranslation()
+  const votes = useCensusVotes(census.id)
+  const voteTitle = useVoteTitle()
+
+  // Until the votes are read in full, the census's own vote count is the only sign of them.
+  const removeWarning = (): string | undefined => {
+    if (!votes.complete) {
+      return census.censusIds.length > 0
+        ? t('members.censuses.remove_confirm.warning', {
+            defaultValue: 'Votes use this census: these members will no longer be able to vote in them.',
+          })
+        : undefined
+    }
+    // Only a vote still running loses members; a vote that has ended keeps its results.
+    const inProgress = votes.rows.filter(({ state }) => IN_PROGRESS.includes(state))
+    return inProgress.length
+      ? t('members.censuses.delete.warning_live', {
+          defaultValue:
+            'Votes that have not ended use this census, and their members will no longer be able to vote in them: {{votes}}.',
+          votes: inProgress.map((row) => `"${voteTitle(row)}"`).join(', '),
+        })
+      : undefined
+  }
+
+  return (
+    <ConfirmDialog
+      open
+      onOpenChange={({ open }) => (!open ? onCancel() : undefined)}
+      title={t('members.censuses.remove_confirm.title', {
+        defaultValue: 'Remove from "{{name}}"?',
+        name: census.title,
+      })}
+      description={t('members.censuses.remove_confirm.description', {
+        defaultValue: 'The members stay in the members list and in the other censuses they are in.',
+      })}
+      warning={removeWarning()}
+      confirmText={t('members.censuses.remove_confirm.confirm', { defaultValue: 'Remove members' })}
+      cancelText={t('memberbase.delete_member.cancel', { defaultValue: 'No, go back' })}
+      loading={loading}
+      onConfirm={onConfirm}
+    />
+  )
+}
 
 type MemberBulkActionsProps = {
   selection: BulkSelection
@@ -132,27 +189,10 @@ export const MemberBulkActions = ({ selection, onDelete, onNewCensus }: MemberBu
               {t('members.censuses.remove', { defaultValue: 'Remove from census' })}
             </Button>
             {confirmingRemove && (
-              <ConfirmDialog
-                open
-                onOpenChange={({ open }) => (!open ? setConfirmingRemove(false) : undefined)}
-                title={t('members.censuses.remove_confirm.title', {
-                  defaultValue: 'Remove from "{{name}}"?',
-                  name: census.title,
-                })}
-                description={t('members.censuses.remove_confirm.description', {
-                  defaultValue: 'The members stay in the members list and in the other censuses they are in.',
-                })}
-                // Only a census that votes use has a live-votes consequence worth warning about.
-                warning={
-                  census.censusIds.length > 0
-                    ? t('members.censuses.remove_confirm.warning', {
-                        defaultValue: 'Votes use this census: these members will no longer be able to vote in them.',
-                      })
-                    : undefined
-                }
-                confirmText={t('members.censuses.remove_confirm.confirm', { defaultValue: 'Remove members' })}
-                cancelText={t('memberbase.delete_member.cancel', { defaultValue: 'No, go back' })}
+              <RemoveFromCensusDialog
+                census={census}
                 loading={isPending}
+                onCancel={() => setConfirmingRemove(false)}
                 onConfirm={() => removeFromCensus(census)}
               />
             )}

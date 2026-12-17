@@ -26,6 +26,12 @@ vi.mock('~src/queries/groups', async (importOriginal) => {
   }
 })
 
+const votesMock = vi.hoisted(() => ({ value: { rows: [], complete: false } as unknown }))
+vi.mock('~src/queries/votes', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('~src/queries/votes')>()),
+  useCensusVotes: () => votesMock.value,
+}))
+
 vi.mock('./membersNavigation', () => ({
   useCensusParam: () => ({ censusId: mocks.censusId, setCensus: vi.fn() }),
   useGoToFirstPage: () => mocks.goToFirstPage,
@@ -163,6 +169,7 @@ describe('MemberBulkActions: remove from a census', () => {
     mocks.resetSelectedRows.mockReset()
     mocks.goToFirstPage.mockReset()
     mocks.toast.mockReset()
+    votesMock.value = { rows: [], complete: false }
   })
 
   const askToRemove = async () => {
@@ -247,6 +254,34 @@ describe('MemberBulkActions: remove from a census', () => {
     )
     expect(mocks.resetSelectedRows).not.toHaveBeenCalled()
     expect(mocks.goToFirstPage).not.toHaveBeenCalled()
+  })
+
+  it('names only the votes still running in the removal warning', async () => {
+    mocks.censuses = [{ ...census('c1', 'Board', 3), censusIds: ['p1'] }]
+    votesMock.value = {
+      complete: true,
+      rows: [
+        { process: { id: 'v1', title: 'Assemblea', published: true, questions: [] }, state: 'live' },
+        { process: { id: 'v2', title: 'Acabada', published: true, questions: [] }, state: 'closed' },
+      ],
+    }
+    renderBar()
+    const dialog = await askToRemove()
+
+    expect(within(dialog).getByText(/"Assemblea"/)).toBeInTheDocument()
+    expect(within(dialog).queryByText(/Acabada/)).not.toBeInTheDocument()
+  })
+
+  it('warns about no vote once every vote that uses the census is over', async () => {
+    mocks.censuses = [{ ...census('c1', 'Board', 3), censusIds: ['p1'] }]
+    votesMock.value = {
+      complete: true,
+      rows: [{ process: { id: 'v1', title: 'Acabada', published: true, questions: [] }, state: 'closed' }],
+    }
+    renderBar()
+    const dialog = await askToRemove()
+
+    expect(within(dialog).queryByText(/Votes/)).not.toBeInTheDocument()
   })
 
   it('clears the selection, goes to page 1 and says how many left once removed', async () => {
