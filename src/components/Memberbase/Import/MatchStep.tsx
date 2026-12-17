@@ -92,7 +92,7 @@ export const MatchStep = ({ table, targets, autoMatched, onChange, onBack, onCon
         })}
       </Text>
 
-      <Table.Root variant='outline' size='sm'>
+      <Table.Root variant='outline' size='sm' display={{ base: 'block', md: 'table' }}>
         <Table.Header display={{ base: 'none', md: 'table-header-group' }}>
           <Table.Row>
             <Table.ColumnHeader>
@@ -143,7 +143,7 @@ export const MatchStep = ({ table, targets, autoMatched, onChange, onBack, onCon
                 </Table.Cell>
                 {/* ph-no-capture: the first values are the members' own data */}
                 <Table.Cell display={{ base: 'block', md: 'table-cell' }} className='ph-no-capture'>
-                  <Text textStyle='body-sm' color='fg.muted' truncate>
+                  <Text textStyle='body-sm' color='fg.muted' truncate={{ md: true }} overflowWrap='anywhere'>
                     <VisuallyHidden>
                       {t('members.import.match.first_values', { defaultValue: 'First values' })}:{' '}
                     </VisuallyHidden>
