@@ -90,6 +90,12 @@ const OAuthCallback = ({ relocate = (url) => window.location.replace(url) }: OAu
       )
     }
     const fail = (slug: OAuthErrorSlug, to: string) => {
+      // GoogleAuth took the page to return to out of storage; a password sign-in after this needs it
+      if (flow?.intent === 'login') {
+        try {
+          localStorage.setItem('redirectTo', flow.returnTo)
+        } catch {}
+      }
       if (flow?.intent !== 'link') {
         events.push({ name: AnalyticsEvents.AuthFailed, props: { method: 'google', reason: slug } })
       }

@@ -216,6 +216,28 @@ describe('OAuthCallback', () => {
     expect(relocate).not.toHaveBeenCalled()
   })
 
+  // the user is sent back to sign in with a password, which must still land on the saved page
+  it.each([
+    ['a provider error', '#error=denied', undefined],
+    ['link_required', '#code=abc', 40906],
+  ])('puts the page to return to back after %s', async (_, hash, code) => {
+    const { ApiError } = await import('./api')
+    localStorage.removeItem('redirectTo')
+    flow({ returnTo: '/admin/processes' })
+    if (code) apiMock.mockRejectedValueOnce(new ApiError({ error: 'x', code }))
+    renderAt(hash)
+    await screen.findByText('at /account/signin')
+    expect(localStorage.getItem('redirectTo')).toBe('/admin/processes')
+  })
+
+  it('leaves the saved page alone when a link flow fails', async () => {
+    localStorage.removeItem('redirectTo')
+    flow({ intent: 'link', returnTo: '/admin/profile', errorTo: '/admin/profile' })
+    renderAt('#error=denied')
+    await screen.findByText('at /admin/profile')
+    expect(localStorage.getItem('redirectTo')).toBeNull()
+  })
+
   it('treats a missing flow as expired for a logged-out user', async () => {
     renderAt('#code=abc')
     await screen.findByText('at /account/signin')

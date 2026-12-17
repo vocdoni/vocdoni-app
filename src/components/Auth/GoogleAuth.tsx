@@ -23,7 +23,7 @@ const GoogleAuth = ({ successRoute, registeredRoute, leave }: GoogleAuthProps) =
 
   const onClick = async () => {
     // the page AccountProtectedRoute saved before sending the user to sign in; cleared now so it
-    // cannot hijack a later password sign-in, put back if the flow does not start
+    // cannot hijack a later password sign-in, put back if the flow does not start or fails
     let saved: string | null = null
     try {
       saved = localStorage.getItem('redirectTo')
