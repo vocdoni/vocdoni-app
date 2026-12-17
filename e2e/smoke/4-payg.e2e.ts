@@ -36,14 +36,14 @@ test.describe('payg', () => {
       await page.locator('input[name="title"]').blur()
     }
 
-    // The wizard's price, in its settings sidebar. Whole euros print without decimals (€1), so both forms pass.
+    // The wizard's price, in its settings sidebar: a column of amounts, with cents; sentences use the short form.
     const price = page.locator('aside').filter({ has: page.getByRole('heading', { name: 'Price' }) })
     await expect(price.getByText('SMS verification code', { exact: true })).toBeVisible({ timeout: 60_000 })
     await expect(price.getByText('Minimum charge', { exact: true })).toBeVisible()
     await expect(price.getByText('Total', { exact: true })).toBeVisible()
-    await expect(price.getByText(/^€1(\.00)?$/).last()).toBeVisible()
+    await expect(price.getByText('€1.00', { exact: true }).last()).toBeVisible()
     await expect(price.getByText('Prices exclude VAT, which is added when you top up your wallet.')).toBeVisible()
-    await expect(price.getByText(/Your wallet has €0(\.00)?, €1(\.00)? short of this total\./)).toBeVisible()
+    await expect(price.getByText('Your wallet has €0, €1 short of this total.')).toBeVisible()
     await expect(price.getByRole('link', { name: 'Top up wallet' })).toBeVisible()
   })
 
@@ -57,7 +57,7 @@ test.describe('payg', () => {
     const next = billing.getByRole('button', { name: 'Continue to payment', exact: true })
 
     await amount.fill('0.5')
-    await expect(billing.getByText(/^Enter an amount between €1(\.00)? and €[\d,.]+\.$/)).toBeVisible()
+    await expect(billing.getByText(/^Enter an amount between €1 and €[\d,]+\.$/)).toBeVisible()
     await expect(next).toBeDisabled()
 
     await amount.fill('10')
@@ -67,7 +67,7 @@ test.describe('payg', () => {
       .locator('div')
       .filter({ has: page.getByText('Top-up (VAT excluded)', { exact: true }) })
       .last()
-    await expect(net).toContainText(/€10(\.00)?$/, { timeout: 60_000 })
+    await expect(net).toContainText(/€10\.00$/, { timeout: 60_000 })
     await expect(summary.getByText('VAT', { exact: true })).toBeVisible({ timeout: 60_000 })
     await expect(summary.getByText('Total', { exact: true })).toBeVisible()
     await expect(billing.locator('iframe[name^="__privateStripeFrame"]').first()).toBeVisible({ timeout: 60_000 })
