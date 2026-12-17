@@ -58,8 +58,8 @@ the card step "Pay `<amount>` and the vote is published." with the billing detai
 with `4242…` → "Pay `<amount>` and publish" goes through "Payment received" to "Vote published".
 
 **P9. An abandoned checkout.** `full` Create another draft like P8's, reach its card step and close the tab without
-paying. The draft's price then says "A wallet top-up checkout is open for this draft."; publishing again offers
-"Resume payment" and "Cancel the open payment", and after cancelling it publishes from the wallet or a new top-up.
+paying. The draft's price then says "A wallet top-up checkout is open for this draft."; with the wallet still short
+after P8, publishing again reopens the card step on that same checkout, and paying there publishes it as in P8.
 
 **P10. Roles.** `full` A manager sees "Billing" but gets "Only admins can top up the wallet.", and publishing a
 draft the wallet does not cover tells them "`<shortfall>` short in the balance. Only an admin can top it up." A
