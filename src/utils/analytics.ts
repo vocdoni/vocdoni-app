@@ -45,8 +45,10 @@ export interface AnalyticsEvent {
   props?: Record<string, string | number | boolean>
 }
 
-let plausibleInitialized = false
-let gtmInitialized = false
+// Set when init starts and resolved once the sink is live (false if it failed), so events tracked
+// in between wait for it instead of being dropped.
+let plausibleReady: Promise<boolean> | null = null
+let gtmReady: Promise<boolean> | null = null
 let plausibleModulePromise: Promise<typeof import('@plausible-analytics/tracker')> | null = null
 let gtmModulePromise: Promise<typeof import('react-gtm-module')> | null = null
 
@@ -89,10 +91,10 @@ const addAnalyticsClientIdToPlausibleConfig = (
 }
 
 export const initializeGTM = (config: TagManagerArgs, analyticsClientId?: string): void => {
-  if (gtmInitialized) return
+  if (gtmReady) return
   if (!canUseBrowserAnalytics()) return
 
-  void loadGtmModule()
+  gtmReady = loadGtmModule()
     .then((TagManager) => {
       TagManager.initialize(config)
       if (analyticsClientId) {
@@ -102,33 +104,39 @@ export const initializeGTM = (config: TagManagerArgs, analyticsClientId?: string
           },
         })
       }
-      gtmInitialized = true
+      return true
     })
     .catch((error) => {
       console.error('Failed to initialize GTM:', error)
+      gtmReady = null
+      return false
     })
 }
 
 export const initializePlausible = (config: PlausibleConfig, analyticsClientId?: string): void => {
-  if (plausibleInitialized) return
+  if (plausibleReady) return
   if (!canUseBrowserAnalytics()) return
 
-  void loadPlausibleModule()
+  plausibleReady = loadPlausibleModule()
     .then(({ init }) => {
       init(addAnalyticsClientIdToPlausibleConfig(config, analyticsClientId))
-      plausibleInitialized = true
+      return true
     })
     .catch((error) => {
       console.error('Failed to initialize Plausible:', error)
+      plausibleReady = null
+      return false
     })
 }
 
 export const trackPlausibleEvent = (event: AnalyticsEvent): void => {
-  if (!plausibleInitialized) return
+  if (!plausibleReady) return
   if (!canUseBrowserAnalytics()) return
 
-  void loadPlausibleModule()
-    .then(({ track }) => {
+  void plausibleReady
+    .then(async (ready) => {
+      if (!ready) return
+      const { track } = await loadPlausibleModule()
       // Plausible only accepts string custom property values
       const props =
         event.props && Object.fromEntries(Object.entries(event.props).map(([key, value]) => [key, String(value)]))
@@ -140,11 +148,13 @@ export const trackPlausibleEvent = (event: AnalyticsEvent): void => {
 }
 
 export const trackGTMEvent = (event: AnalyticsEvent): void => {
-  if (!gtmInitialized) return
+  if (!gtmReady) return
   if (!canUseBrowserAnalytics()) return
 
-  void loadGtmModule()
-    .then((TagManager) => {
+  void gtmReady
+    .then(async (ready) => {
+      if (!ready) return
+      const TagManager = await loadGtmModule()
       TagManager.dataLayer({
         dataLayer: {
           event: event.name,
@@ -158,8 +168,8 @@ export const trackGTMEvent = (event: AnalyticsEvent): void => {
 }
 
 // Fans an event out to every configured sink. Safe to call from hooks or query
-// files without the AnalyticsProvider context: every sink silently no-ops until
-// it has been initialized.
+// files without the AnalyticsProvider context: a sink drops events until its init
+// starts, and holds them while it loads.
 export const trackAnalyticsEvent = (event: AnalyticsEvent): void => {
   trackPlausibleEvent(event)
   trackGTMEvent(event)
