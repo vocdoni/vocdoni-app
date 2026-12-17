@@ -746,7 +746,8 @@
         "confirm": "Kendu kideak",
         "description": "Kideak kideen zerrendan eta dauden beste erroldetan geratuko dira.",
         "title": "«{{name}}» erroldatik kendu?",
-        "warning": "Errolda hau erabiltzen duten botazioak daude: kide hauek ezin izango dute haietan bozkatu."
+        "warning": "Errolda hau erabiltzen duten botazioak daude: kide hauek ezin izango dute haietan bozkatu.",
+        "warning_live": "Amaitu gabeko botazioek errolda hau erabiltzen dute: kide hauek ezin izango dute haietan bozkatu: {{votes}}."
       },
       "remove_error": "Ezin izan dira kideak kendu",
       "removed_one": "Kide {{count}} kendu da «{{name}}» erroldatik.",

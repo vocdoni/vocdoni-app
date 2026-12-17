@@ -187,6 +187,11 @@ describe('CensusEditList', () => {
       await user.click(screen.getByRole('button', { name: 'Delete "Board"' }))
 
       expect(await screen.findByText(/"Assemblea"/)).toBeInTheDocument()
+      expect(
+        screen.getByText(
+          /Votes that have not ended use this census, and their members will no longer be able to vote in them: "Assemblea"\./
+        )
+      ).toBeInTheDocument()
       expect(screen.getByText(/The draft "Esborrany" will be left without a census\./)).toBeInTheDocument()
     })
 

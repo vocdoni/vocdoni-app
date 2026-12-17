@@ -746,7 +746,8 @@
         "confirm": "Mitglieder entfernen",
         "description": "Die Mitglieder bleiben in der Mitgliederliste und in den anderen Teilnehmerlisten, in denen sie sind.",
         "title": "Aus „{{name}}“ entfernen?",
-        "warning": "Abstimmungen nutzen diese Teilnehmerliste: Diese Mitglieder können dort nicht mehr abstimmen."
+        "warning": "Abstimmungen nutzen diese Teilnehmerliste: Diese Mitglieder können dort nicht mehr abstimmen.",
+        "warning_live": "Abstimmungen, die noch nicht beendet sind, nutzen diese Teilnehmerliste: Diese Mitglieder können dort nicht mehr abstimmen: {{votes}}."
       },
       "remove_error": "Die Mitglieder konnten nicht entfernt werden",
       "removed_one": "{{count}} Mitglied aus „{{name}}“ entfernt.",

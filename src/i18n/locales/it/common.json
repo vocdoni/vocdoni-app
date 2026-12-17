@@ -761,7 +761,8 @@
         "confirm": "Rimuovi i membri",
         "description": "I membri restano nell’elenco dei membri e negli altri censimenti in cui si trovano.",
         "title": "Rimuovere da «{{name}}»?",
-        "warning": "Alcune votazioni usano questo censimento: questi membri non potranno più votarvi."
+        "warning": "Alcune votazioni usano questo censimento: questi membri non potranno più votarvi.",
+        "warning_live": "Alcune votazioni non ancora concluse usano questo censimento: questi membri non potranno più votarvi: {{votes}}."
       },
       "remove_error": "Impossibile rimuovere i membri",
       "removed_one": "{{count}} membro rimosso da «{{name}}».",

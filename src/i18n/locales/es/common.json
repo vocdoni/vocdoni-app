@@ -761,7 +761,8 @@
         "confirm": "Quitar miembros",
         "description": "Los miembros siguen en la lista de miembros y en los demás censos en los que estén.",
         "title": "¿Quitar de «{{name}}»?",
-        "warning": "Hay votaciones que usan este censo: estos miembros dejarán de poder votar en ellas."
+        "warning": "Hay votaciones que usan este censo: estos miembros dejarán de poder votar en ellas.",
+        "warning_live": "Hay votaciones que no han terminado y usan este censo: estos miembros dejarán de poder votar en ellas: {{votes}}."
       },
       "remove_error": "No se pudieron quitar los miembros",
       "removed_one": "{{count}} miembro quitado de «{{name}}».",

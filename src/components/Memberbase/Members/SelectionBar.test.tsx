@@ -268,7 +268,11 @@ describe('MemberBulkActions: remove from a census', () => {
     renderBar()
     const dialog = await askToRemove()
 
-    expect(within(dialog).getByText(/"Assemblea"/)).toBeInTheDocument()
+    expect(
+      within(dialog).getByText(
+        /Votes that have not ended use this census: these members will no longer be able to vote in them: "Assemblea"\./
+      )
+    ).toBeInTheDocument()
     expect(within(dialog).queryByText(/Acabada/)).not.toBeInTheDocument()
   })
 

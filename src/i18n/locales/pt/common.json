@@ -761,7 +761,8 @@
         "confirm": "Retirar membros",
         "description": "Os membros mantêm-se na lista de membros e nas outras listas de participantes onde estão.",
         "title": "Retirar de «{{name}}»?",
-        "warning": "Há votações que usam esta lista de participantes: estes membros deixarão de poder votar nelas."
+        "warning": "Há votações que usam esta lista de participantes: estes membros deixarão de poder votar nelas.",
+        "warning_live": "Há votações que ainda não terminaram e usam esta lista de participantes: estes membros deixarão de poder votar nelas: {{votes}}."
       },
       "remove_error": "Não foi possível retirar os membros",
       "removed_one": "{{count}} membro retirado de «{{name}}».",

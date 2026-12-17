@@ -6,15 +6,13 @@ import { ResponsiveMenu, type ResponsiveMenuItem } from '~components/ui/Responsi
 import { type Group, useAllGroups } from '~src/queries/groups'
 import { useCensusVotes, useVoteTitle } from '~src/queries/votes'
 import { AddToListIcon, DeleteIcon } from '~theme/icons'
-import { type VoteState } from '~utils/vote-state'
+import { inProgressVotes } from '../censusVotes'
 import { useTable } from '../TableProvider'
 import { BulkLabelsPopover } from './BulkLabelsPopover'
 import { BulkSelectionNotice } from './BulkSelectionNotice'
 import { useCensusParam, useGoToFirstPage } from './membersNavigation'
 import { type BulkSelection } from './useBulkSelection'
 import { useCensusMemberWrites } from './useCensusMemberWrites'
-
-const IN_PROGRESS: VoteState[] = ['ready', 'live', 'paused']
 
 type RemoveFromCensusDialogProps = {
   census: Group
@@ -39,11 +37,11 @@ const RemoveFromCensusDialog = ({ census, loading, onCancel, onConfirm }: Remove
         : undefined
     }
     // Only a vote still running loses members; a vote that has ended keeps its results.
-    const inProgress = votes.rows.filter(({ state }) => IN_PROGRESS.includes(state))
+    const inProgress = inProgressVotes(votes.rows)
     return inProgress.length
-      ? t('members.censuses.delete.warning_live', {
+      ? t('members.censuses.remove_confirm.warning_live', {
           defaultValue:
-            'Votes that have not ended use this census, and their members will no longer be able to vote in them: {{votes}}.',
+            'Votes that have not ended use this census: these members will no longer be able to vote in them: {{votes}}.',
           votes: inProgress.map((row) => `"${voteTitle(row)}"`).join(', '),
         })
       : undefined

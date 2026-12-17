@@ -7,10 +7,10 @@ import { FacetEditBox, FacetEditRow } from '~components/ui/FacetList'
 import { type Group, useDeleteGroup, useDuplicateGroup, useUpdateGroup } from '~src/queries/groups'
 import { useCensusVotes, useVoteTitle } from '~src/queries/votes'
 import { CopyIcon, DeleteIcon, EditIcon } from '~theme/icons'
-import { type VoteState } from '~utils/vote-state'
 import { useCensusParam } from '../Members/membersNavigation'
 import { censusNameErrorMessage } from '../censusErrors'
 import { censusNameError, nextDuplicateName, normalizeCensusName } from '../censusName'
+import { inProgressVotes } from '../censusVotes'
 import { useCensusWriteErrorToast } from '../useCensusWriteErrorToast'
 import { useSingleFlight } from '../useSingleFlight'
 
@@ -86,9 +86,6 @@ const CensusRenameForm = ({ census, censuses, onDone }: CensusRenameFormProps) =
   )
 }
 
-// Votes in these states still take the census's members, so deleting it changes them.
-const IN_PROGRESS: VoteState[] = ['ready', 'live', 'paused']
-
 type CensusDeleteDialogProps = {
   census: Group
   loading: boolean
@@ -112,7 +109,7 @@ const CensusDeleteDialog = ({ census, loading, onCancel, onConfirm }: CensusDele
         : undefined
     }
     // Deleting only changes what votes use the census: a draft loses it and a vote in progress loses its members.
-    const inProgress = votes.rows.filter(({ state }) => IN_PROGRESS.includes(state))
+    const inProgress = inProgressVotes(votes.rows)
     const sentences: string[] = []
     if (inProgress.length) {
       sentences.push(

@@ -761,7 +761,8 @@
         "confirm": "Retirer les membres",
         "description": "Les membres restent dans la liste des membres et dans les autres listes électorales où ils figurent.",
         "title": "Retirer de « {{name}} » ?",
-        "warning": "Des votes utilisent cette liste électorale : ces membres ne pourront plus y voter."
+        "warning": "Des votes utilisent cette liste électorale : ces membres ne pourront plus y voter.",
+        "warning_live": "Des votes non terminés utilisent cette liste électorale : ces membres ne pourront plus y voter : {{votes}}."
       },
       "remove_error": "Impossible de retirer les membres",
       "removed_one": "{{count}} membre retiré de « {{name}} ».",
