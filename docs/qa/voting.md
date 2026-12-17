@@ -26,9 +26,9 @@ settings saved") → "Publish". The review shows the vote as free; "Publish" goe
 "Vote published" to the vote's page (#1531).
 
 **V2. Vote with an email code.** `smoke` As the voter, open the vote's public link → M1's member number →
-"Continue". Under "Enter the code we sent you", a wrong code gives "The code is not correct. Check the digits or
-ask for a new one below.", "Send it again" gives "We've sent you a new code.", and the new code leads to the
-ballot. Cast: "We're recording your vote" ends on "Vote cast. Thank you." with the receipt codes; a cast that needs
+"Continue". Under "Enter the code we sent you", a wrong code gives "The code is not valid or has expired. Check
+it, or start over to get a new one.", "Send it again" gives "We've sent you a new code." (the email may repeat the
+same code), and the emailed code then leads to the ballot. Cast: "We're recording your vote" ends on "Vote cast. Thank you." with the receipt codes; a cast that needs
 retrying says so on that screen and never ends silently (#1531; regression, #1720).
 
 **V3. Details not in the census, and a second vote.** `full` A member number nobody has gives "We found no one with
