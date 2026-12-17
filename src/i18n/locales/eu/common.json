@@ -906,7 +906,7 @@
         "your_column": "Zure zutabea"
       },
       "one": {
-        "description": "Mahaian bertan izena emateko: haren datuak idatzi, eta zerrendan da.",
+        "description": "Mahaian bertan izena emateko: haren datuak idazten dituzu, eta zerrendan dago.",
         "title": "Gehitu kide bat"
       },
       "privacy": "Zure fitxategia nabigatzailean irakurtzen da. Gordetzen dituzun zutabeak bakarrik bidaltzen dira.",
@@ -2122,8 +2122,8 @@
     "avatar_upload_success": "Avatarra kargatu da",
     "choose_file": "Aukeratu fitxategi bat",
     "click_or_drag_and_drop_image": "Kargatu irudia",
-    "csv_row_limit_exceeded_one": "{{max}} kide baino gehiago izango zenituzke: fitxategiak eta zure zerrendak {{count}} egiten dute guztira. {{max}} gainditzeko, hitz egin aurretik Vocdoniko taldearekin, Laguntza ataletik.",
-    "csv_row_limit_exceeded_other": "{{max}} kide baino gehiago izango zenituzke: fitxategiak eta zure zerrendak {{count}} egiten dute guztira. {{max}} gainditzeko, hitz egin aurretik Vocdoniko taldearekin, Laguntza ataletik.",
+    "csv_row_limit_exceeded_one": "{{max}} kide baino gehiago izango zenituzke: fitxategiak eta zure zerrendak {{count}} egiten dute guztira. {{max}} gainditzeko, hitz egin lehenik Vocdoniko taldearekin, Laguntza ataletik.",
+    "csv_row_limit_exceeded_other": "{{max}} kide baino gehiago izango zenituzke: fitxategiak eta zure zerrendak {{count}} egiten dute guztira. {{max}} gainditzeko, hitz egin lehenik Vocdoniko taldearekin, Laguntza ataletik.",
     "drag_here": "Arrastatu fitxategia hona",
     "drop_here": "Jaregin hemen",
     "error": {

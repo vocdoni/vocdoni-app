@@ -684,7 +684,7 @@
       "import": "Datei importieren",
       "import_hint": "Excel oder CSV, viele Mitglieder auf einmal",
       "one": "Ein Mitglied von Hand hinzufügen",
-      "one_hint": "Ein einzelnes, mit eingetippten Angaben",
+      "one_hint": "Nur eines, du tippst die Angaben ein",
       "open": "Mitglieder hinzufügen"
     },
     "censuses": {
