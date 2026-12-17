@@ -2,8 +2,7 @@ import type { ReactNode } from 'react'
 import { renderToString } from 'react-dom/server'
 import PublicOrganizationPage from './PublicOrganizationPage'
 
-// The page as Vike renders it: the vike hooks and the providers that need a backend or a wallet are stubbed
-// (as in PublicProcessPage.test.tsx).
+// The page as Vike renders it: the vike hooks and the providers that need a backend or a wallet are stubbed.
 const page = vi.hoisted(() => ({ data: undefined as unknown }))
 
 vi.mock('vike-react/useData', () => ({ useData: () => page.data }))
