@@ -10,7 +10,7 @@ import { currency } from '~utils/numbers'
 const formatDate = (value: string, language: string) => {
   if (!value) return '-'
   const date = new Date(value)
-  return isNaN(date.getTime()) ? value : date.toLocaleDateString(language)
+  return isNaN(date.getTime()) ? value : date.toLocaleDateString(language, { dateStyle: 'medium' })
 }
 
 const formatCount = (value: number | undefined, language: string) => (value ?? 0).toLocaleString(language)

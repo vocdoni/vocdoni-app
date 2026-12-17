@@ -31,7 +31,7 @@ import { CreateApiKeyButton } from './CreateApiKeyModal'
 const formatDate = (value: string | undefined, language: string) => {
   if (!value) return '—'
   const d = new Date(value)
-  return isNaN(d.getTime()) ? value : d.toLocaleDateString(language)
+  return isNaN(d.getTime()) ? value : d.toLocaleDateString(language, { dateStyle: 'medium' })
 }
 
 const useStatus = () => {
