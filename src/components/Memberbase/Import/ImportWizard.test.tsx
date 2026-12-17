@@ -306,4 +306,14 @@ describe('MembersImport', () => {
     )
     expect(screen.queryByText(/We matched/)).toBeNull()
   })
+
+  it('names a duplicate row without a name in words, not a dash', async () => {
+    const user = userEvent.setup()
+    renderWizard()
+    await upload(user, 'Name;Email\n;same@example.org\n;same@example.org\n')
+    await user.click(await screen.findByRole('button', { name: 'Continue' }))
+
+    expect(await screen.findByText('The same person twice?')).toBeInTheDocument()
+    expect(screen.queryByText('—')).toBeNull()
+  })
 })

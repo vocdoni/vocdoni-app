@@ -436,7 +436,7 @@ const Duplicates = ({ table, records, groups, decisions, onDecide }: DuplicatesP
                     {t('members.import.review.row_number', { row: table.rowNumbers[row], defaultValue: 'Row {{row}}' })}
                   </Text>
                   <Text textStyle='body-strong' truncate>
-                    {displayName(records[row]) || '—'}
+                    {displayName(records[row]) || t('members.import.review.no_name', { defaultValue: 'No name' })}
                   </Text>
                   {shownFields
                     .filter((field) => records[row][field])
