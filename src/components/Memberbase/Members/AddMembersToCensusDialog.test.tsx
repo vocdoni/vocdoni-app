@@ -143,16 +143,27 @@ describe('AddMembersToCensusDialog', () => {
 
   it('marks a ticked row and says so when the member has no email', async () => {
     const user = userEvent.setup()
-    mocks.members = [{ ...member('2', 'Alan', 'Turing'), email: '' }]
+    mocks.members = [member('1', 'Ada', 'Lovelace'), { ...member('2', 'Alan', 'Turing'), email: '' }]
     renderDialog()
 
     expect(screen.getByText('No email')).toBeInTheDocument()
     const row = screen.getByRole('checkbox', { name: 'Alan Turing' }).closest('tr')
     expect(row).not.toHaveAttribute('aria-selected')
+    expect(
+      screen.getByRole('checkbox', { name: 'Ada Lovelace, Already in this census' }).closest('tr')
+    ).not.toHaveAttribute('aria-selected')
 
     await user.click(screen.getByRole('checkbox', { name: 'Alan Turing' }))
 
     expect(row).toHaveAttribute('aria-selected', 'true')
+  })
+
+  it('does not say all are in the census when the search has more matches than the rows listed', () => {
+    mocks.members = [member('1', 'Ada', 'Lovelace')]
+    mocks.total = 250
+    renderDialog()
+
+    expect(screen.queryByText('All members are already in this census.')).not.toBeInTheDocument()
   })
 
   it('says when every member shown is already in the census', () => {
