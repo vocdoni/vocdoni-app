@@ -1,5 +1,10 @@
 import type { VotingProcessQuestion } from '@vocdoni/api-types'
-import { encodeQuestionSelections, questionSelectionRange } from '@vocdoni/ballot'
+import {
+  BallotType,
+  encodeQuestionSelections,
+  questionSelectionRange,
+  tryInferQuestionBallotType,
+} from '@vocdoni/ballot'
 import {
   approvalCap,
   batchSize,
@@ -832,8 +837,8 @@ describe('isAnswered', () => {
 
   // Gate-2 N4: the flow's rule is the only guard on an approval's cap, so it is pinned to the SDK's own range, the
   // number its fields and badge read, for every way a question can declare that cap.
-  it('approval: answered exactly when 1 <= count <= questionSelectionRange(question).max (gate-2 N4)', () => {
-    const protocol = (maxTotalCost: number) => ({
+  it('approval: answered exactly when max(min, 1) <= count <= max of questionSelectionRange (gate-2 N4)', () => {
+    const protocol = (maxTotalCost: number, minTotalCost?: number) => ({
       maxCount: 3,
       maxValue: 1,
       maxVoteOverwrites: 0,
@@ -841,6 +846,7 @@ describe('isAnswered', () => {
       uniqueValues: false,
       maxTotalCost,
       costFromWeight: false,
+      minTotalCost,
     })
     const approvals = [
       q({
@@ -853,13 +859,19 @@ describe('isAnswered', () => {
       }),
       q({ metadata: { type: { name: 'approval' } } }),
       q({ metadata: { type: { name: 'approval' } }, ballotProtocol: protocol(2) }),
+      // An approval inferred from a raw protocol whose minimum the encoder refuses to go below.
+      q({ ballotProtocol: protocol(3, 2) }),
     ] as VotingProcessQuestion[]
-    expect(approvals.map((question) => questionSelectionRange(question).max)).toEqual([1, 2, 3, 2])
+    expect(approvals.map((question) => tryInferQuestionBallotType(question))).toEqual(
+      Array(5).fill(BallotType.Approval)
+    )
+    expect(approvals.map((question) => questionSelectionRange(question).max)).toEqual([1, 2, 3, 2, 3])
+    expect(questionSelectionRange(approvals[4]).min).toBe(2)
     for (const question of approvals) {
-      const { max } = questionSelectionRange(question)
+      const { min, max } = questionSelectionRange(question)
       for (let count = 0; count <= question.choices.length; count++) {
         const answer = question.choices.slice(0, count).map((choice) => String(choice.value))
-        expect(isAnswered(question, answer)).toBe(count >= 1 && count <= max)
+        expect(isAnswered(question, answer)).toBe(count >= Math.max(min, 1) && count <= max)
       }
     }
   })
