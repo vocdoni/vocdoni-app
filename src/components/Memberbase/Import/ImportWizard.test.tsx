@@ -84,7 +84,8 @@ describe('MembersImport', () => {
     const user = userEvent.setup()
     renderWizard()
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Import members' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Add members' })).toBeInTheDocument()
+    expect(screen.getByText('You have no members yet. Import your list or add them one by one.')).toBeInTheDocument()
     await upload(user)
 
     // Match: the columns are matched by themselves, the title row above them is skipped
@@ -126,6 +127,20 @@ describe('MembersImport', () => {
     expect(leaveAfter.defaultPrevented).toBe(false)
   })
 
+  it('marks the current one of the three steps on match, review and import', async () => {
+    const user = userEvent.setup()
+    renderWizard()
+    expect(screen.queryByRole('list', { name: 'Import steps' })).toBeNull()
+    await upload(user)
+    await user.click(await screen.findByRole('button', { name: 'Continue' }))
+    const steps = within(screen.getByRole('list', { name: 'Import steps' }))
+    expect(steps.getByText('Review').closest('li')).toHaveAttribute('aria-current', 'step')
+    expect(steps.getByText('File').closest('li')).not.toHaveAttribute('aria-current')
+
+    await user.click(screen.getByRole('button', { name: 'Import 2 members' }))
+    await waitFor(() => expect(steps.getByText('Import').closest('li')).toHaveAttribute('aria-current', 'step'))
+  })
+
   it('asks before leaving the match step, and stays or leaves on the answer', async () => {
     const user = userEvent.setup()
     renderWizard()
@@ -136,7 +151,7 @@ describe('MembersImport', () => {
     expect(await screen.findByRole('dialog')).toHaveTextContent('Your file hasn’t been imported yet')
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cancel' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
-    expect(screen.getByRole('heading', { level: 1, name: 'Import members' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'What is in each column?' })).toBeInTheDocument()
 
     await user.click(screen.getByRole('link', { name: 'Members' }))
     await user.click(await screen.findByRole('button', { name: 'Leave without importing' }))
@@ -239,7 +254,7 @@ describe('MembersImport', () => {
     await user.upload(input, new File(['x'], 'photo.png', { type: 'image/png' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'We can’t read this type of file. Upload an .xlsx, .xls, .csv or .ods file.'
+      'Wrong file format. It must be a CSV, XLS, XLSX or ODS file.'
     )
   })
 
@@ -319,7 +334,7 @@ describe('MembersImport', () => {
     await upload(user)
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'This import would result in 50001 total rows, exceeding the limit of 50,000 members.'
+      'It would go over 50,000 members: the file and your list add up to 50001. To go over 50,000, talk to the Vocdoni team first, from Help.'
     )
     expect(screen.queryByText(/We matched/)).toBeNull()
   })

@@ -7,13 +7,15 @@ import {
   Flex,
   Grid,
   Icon,
+  Separator,
   Stack,
   Text,
 } from '@chakra-ui/react'
 import { useCallback, useState } from 'react'
 import { type FileRejection, useDropzone } from 'react-dropzone'
 import { useTranslation } from 'react-i18next'
-import { CalendarIcon, DownloadFileIcon, LockIcon, SpreadsheetIcon } from '~theme/icons'
+import { generatePath, Link as RouterLink } from 'react-router'
+import { AddIcon, AddUserIcon, CalendarIcon, DownloadFileIcon, LockIcon, SpreadsheetIcon } from '~theme/icons'
 import { dropRejectionMessage, useLatestDrop } from '~components/Layout/dropzone'
 import Uploader from '~components/Layout/Uploader'
 import { BookerModalButton } from '~components/Dashboard/Booker'
@@ -24,6 +26,7 @@ import { MAX_SHEET_ROWS } from '~components/Spreadsheet/readLimits'
 import { MAX_FILE_BYTES, readTable, SPREADSHEET_ACCEPT, type Table } from '~components/Spreadsheet/readTable'
 import { SectionHeader } from '~components/ui/SectionHeader'
 import { MaxMembersPerOrg } from '~constants'
+import { Routes } from '~routes'
 import { useMembersCount } from '~queries/members'
 import { AnalyticsEvents, trackAnalyticsEvent } from '~utils/analytics'
 import { csvDialect, downloadBlob } from '~utils/csv'
@@ -80,7 +83,7 @@ export const UploadStep = ({ table, onTable, onContinue }: UploadStepProps) => {
         accepted,
         rejections,
         t('members.import.upload.invalid_type', {
-          defaultValue: 'We can’t read this type of file. Upload an .xlsx, .xls, .csv or .ods file.',
+          defaultValue: 'Wrong file format. It must be a CSV, XLS, XLSX or ODS file.',
         })
       )
       const drop = start(!rejected)
@@ -96,10 +99,8 @@ export const UploadStep = ({ table, onTable, onContinue }: UploadStepProps) => {
             t('uploader.csv_row_limit_exceeded', {
               count: totalRows,
               max: quantity(MaxMembersPerOrg),
-              defaultValue_one:
-                'This import would result in {{count}} total row, exceeding the limit of {{max}} members.',
-              defaultValue_other:
-                'This import would result in {{count}} total rows, exceeding the limit of {{max}} members.',
+              defaultValue:
+                'It would go over {{max}} members: the file and your list add up to {{count}}. To go over {{max}}, talk to the Vocdoni team first, from Help.',
             })
           )
           return
@@ -111,7 +112,8 @@ export const UploadStep = ({ table, onTable, onContinue }: UploadStepProps) => {
         if (e instanceof ErrorMissingData)
           setError(
             t('members.import.upload.no_rows', {
-              defaultValue: 'We found the column names but nobody under them. Check the file and try again.',
+              defaultValue:
+                'There is only the row with the column names and no member under it. Check that you exported the whole list.',
             })
           )
         else if (e instanceof ErrorFileTooBig)
@@ -152,16 +154,23 @@ export const UploadStep = ({ table, onTable, onContinue }: UploadStepProps) => {
   const large = Boolean(table && table.rows.length > LARGE_FILE_ROWS)
 
   const rows = table?.rows.length ?? 0
+  const membersPath = generatePath(Routes.dashboard.memberbase.members, { page: '1' })
 
   return (
-    <Grid templateColumns={{ base: '1fr', lg: 'minmax(0, 3fr) minmax(0, 2fr)' }} gap='6' alignItems='start'>
-      <Stack gap='4'>
+    <Grid templateColumns={{ base: '1fr', lg: 'minmax(0, 2fr) minmax(0, 1fr)' }} gap='6' alignItems='start'>
+      <Card.Root variant='section' size='sm' gap='4'>
+        <SectionHeader
+          title={t('members.import.upload.title', { defaultValue: 'Import a file' })}
+          description={t('members.import.upload.intro', {
+            defaultValue: 'Import your list of members. In the next step you will say what is in each column.',
+          })}
+        />
         <Uploader
           getRootProps={getRootProps}
           getInputProps={getInputProps}
           isDragActive={isDragActive}
           loading={reading}
-          formats={['XLSX', 'XLS', 'CSV', 'ODS']}
+          formats={['CSV', 'XLS', 'XLSX', 'ODS']}
         />
         {error && (
           <Alert role='alert' status='error' layout='compact'>
@@ -224,35 +233,40 @@ export const UploadStep = ({ table, onTable, onContinue }: UploadStepProps) => {
             })}
           </Text>
         </Flex>
-      </Stack>
-
-      <Card.Root variant='section' size='sm'>
-        <Stack gap='4'>
-          <SectionHeader
-            title={t('members.import.upload.need_title', { defaultValue: 'What we need' })}
-            description={t('members.import.upload.need_basic', { defaultValue: 'A name and an email or mobile.' })}
-          />
-          <Text textStyle='body-sm' color='fg.muted'>
-            {t('members.import.upload.need_extra', {
-              defaultValue: 'Member number, national ID and birth date only if you’ll use them to sign in.',
+        <Separator />
+        <Flex align='center' gap='3' flexWrap='wrap'>
+          <Text textStyle='body-sm' color='fg.muted' flex='1' minW='48'>
+            {t('members.import.upload.template_hint', {
+              defaultValue: 'No file yet? Download the template, fill it in and come back.',
             })}
           </Text>
-          <Stack gap='2'>
-            <Text textStyle='body-strong'>
-              {t('members.import.upload.template', { defaultValue: 'Download the template' })}
-            </Text>
-            <Flex gap='2' wrap='wrap'>
-              <Button size='sm' variant='outline' onClick={() => downloadTemplate('xlsx')}>
-                <Icon as={DownloadFileIcon} />
-                {t('members.import.upload.template_xlsx', { defaultValue: 'Excel (.xlsx)' })}
-              </Button>
-              <Button size='sm' variant='outline' onClick={() => downloadTemplate('csv')}>
-                <Icon as={DownloadFileIcon} />
-                {t('members.import.upload.template_csv', { defaultValue: 'CSV (.csv)' })}
-              </Button>
-            </Flex>
-          </Stack>
-        </Stack>
+          <Flex gap='2' wrap='wrap'>
+            <Button size='sm' variant='outline' onClick={() => downloadTemplate('xlsx')}>
+              <Icon as={DownloadFileIcon} />
+              {t('members.import.upload.template_xlsx', { defaultValue: 'Excel (.xlsx)' })}
+            </Button>
+            <Button size='sm' variant='outline' onClick={() => downloadTemplate('csv')}>
+              <Icon as={DownloadFileIcon} />
+              {t('members.import.upload.template_csv', { defaultValue: 'CSV (.csv)' })}
+            </Button>
+          </Flex>
+        </Flex>
+      </Card.Root>
+
+      <Card.Root variant='section' size='sm' gap='3' alignItems='flex-start'>
+        <Icon as={AddUserIcon} boxSize='icon.lg' color='fg.subtle' aria-hidden />
+        <SectionHeader
+          title={t('members.import.one.title', { defaultValue: 'Add one member' })}
+          description={t('members.import.one.description', {
+            defaultValue: 'For signing someone up at the desk: you type their details and they are on the list.',
+          })}
+        />
+        <Button asChild variant='outline'>
+          <RouterLink to={membersPath} state={{ addMember: true }}>
+            <Icon as={AddIcon} />
+            {t('members.add.one', { defaultValue: 'Add one member by hand' })}
+          </RouterLink>
+        </Button>
       </Card.Root>
     </Grid>
   )

@@ -1,4 +1,4 @@
-import { Icon, Link, Stack, VisuallyHidden } from '@chakra-ui/react'
+import { Box, Flex, Icon, Link, Stack, VisuallyHidden } from '@chakra-ui/react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { generatePath, Link as RouterLink, useBlocker, useNavigate, useSearchParams } from 'react-router'
@@ -10,10 +10,10 @@ import type { Table } from '~components/Spreadsheet/readTable'
 import { useToast } from '~components/Toast'
 import { ConfirmDialog } from '~components/ui/ConfirmDialog'
 import { PageSection } from '~components/ui/PageContainer'
-import { PageTitle } from '~components/ui/PageTitle'
+import { PageSubtitle, PageTitle } from '~components/ui/PageTitle'
 import { Routes } from '~routes'
 import { ChevronLeftIcon } from '~theme/icons'
-import { useAddMembers } from '~src/queries/members'
+import { useAddMembers, useMembersCount } from '~src/queries/members'
 import { AnalyticsEvents, trackAnalyticsEvent } from '~utils/analytics'
 import { hashMemberPasswords } from '~utils/member-password'
 import { type MemberFieldId, useMemberFields } from '../fields'
@@ -35,6 +35,7 @@ import { returnToKind, safeReturnTo } from './returnTo'
 import { ReviewStep } from './ReviewStep'
 import { type ImportStep, Stepper } from './Stepper'
 import { LARGE_FILE_ROWS, UploadStep } from './UploadStep'
+import { useImportJob } from './useImportJob'
 
 type Submitted = {
   jobId: string | null
@@ -87,7 +88,11 @@ export const MembersImport = () => {
   const [isSubmitting, setIsSubmitting] = useState(false)
   // A ref, not the state: a second click can land before the state update has rendered
   const submitGuard = useRef(false)
-  // The step change swaps the whole page under the same URL: the new title takes the focus
+  // Shared with the receipt: the title and the stepper need to know whether the job is still running
+  const job = useImportJob(step === 'done' ? (submitted?.jobId ?? null) : null)
+  const { total } = useMembersCount()
+
+  // A step change swaps the whole page under the same URL: the new title takes the focus, not the first render
   const title = useRef<HTMLHeadingElement>(null)
   const shownStep = useRef(step)
   const [outcome, setOutcome] = useState('')
@@ -232,6 +237,42 @@ export const MembersImport = () => {
   const edit = (row: number, field: MemberFieldId, value: string) =>
     setEdits((previous) => ({ ...previous, [row]: { ...previous[row], [field]: value } }))
 
+  const pageCopy = (): { title: string; subtitle?: string } => {
+    if (step === 'match')
+      return {
+        title: t('members.import.title_match', { defaultValue: 'What is in each column?' }),
+        subtitle: t('members.import.sub_match', {
+          defaultValue: 'We matched each column of your file with a detail. If one is wrong, change it.',
+        }),
+      }
+    if (step === 'review')
+      return {
+        title: t('members.import.title_review', { defaultValue: 'Check the members' }),
+        subtitle: t('members.import.sub_review', {
+          defaultValue: 'This is what will be imported when you press the button below.',
+        }),
+      }
+    if (step === 'done' && job.pending)
+      return { title: t('members.import.title_running', { defaultValue: 'Importing' }) }
+    if (step === 'done') return { title: t('members.import.title_done', { defaultValue: 'Import result' }) }
+    return {
+      title: t('members.import.title', { defaultValue: 'Add members' }),
+      subtitle:
+        total === undefined
+          ? undefined
+          : total
+            ? t('members.import.sub_upload', {
+                count: total,
+                defaultValue_one: 'You now have {{count}} member.',
+                defaultValue_other: 'You now have {{count}} members.',
+              })
+            : t('members.import.sub_upload_none', {
+                defaultValue: 'You have no members yet. Import your list or add them one by one.',
+              }),
+    }
+  }
+  const copy = pageCopy()
+
   return (
     // data-step: the e2e suite's copy-free way to know which step is showing
     <PageSection data-step={step}>
@@ -243,10 +284,17 @@ export const MembersImport = () => {
               {t('memberbase.title', { defaultValue: 'Members' })}
             </RouterLink>
           </Link>
-          <PageTitle ref={title} tabIndex={-1}>
-            {t('members.import.title', { defaultValue: 'Import members' })}
-          </PageTitle>
-          <Stepper current={step} onBack={step === 'done' ? undefined : setStep} />
+          <Flex direction={{ base: 'column', md: 'row' }} justify='space-between' align={{ md: 'flex-end' }} gap='3'>
+            <Box minW='0'>
+              <PageTitle ref={title} tabIndex={-1}>
+                {copy.title}
+              </PageTitle>
+              {copy.subtitle && <PageSubtitle>{copy.subtitle}</PageSubtitle>}
+            </Box>
+            {step !== 'upload' && (
+              <Stepper current={step} finished={step === 'done' && (!submitted?.jobId || job.completed)} />
+            )}
+          </Flex>
         </Stack>
 
         {step === 'upload' && <UploadStep table={table} onTable={onTable} onContinue={() => setStep('match')} />}

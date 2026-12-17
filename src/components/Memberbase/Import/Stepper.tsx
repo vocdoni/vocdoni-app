@@ -1,27 +1,29 @@
-import { Button, chakra, List, Separator, Text, useRecipe } from '@chakra-ui/react'
+import { chakra, List, Separator, Text, useRecipe } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
 import { CheckIcon } from '~theme/icons'
 
 export const IMPORT_STEPS = ['upload', 'match', 'review', 'done'] as const
 export type ImportStep = (typeof IMPORT_STEPS)[number]
 
+// The three visible steps: the columns and the review are both the second one
+const POSITION: Record<ImportStep, number> = { upload: 0, match: 1, review: 1, done: 2 }
+
 type StepperProps = {
   current: ImportStep
-  /** Going back to an earlier step; omitted once there's no going back (the import was sent) */
-  onBack?: (step: ImportStep) => void
+  /** The import was sent and its job is over, so the last step is done rather than active */
+  finished?: boolean
 }
 
-/** The wizard's four steps as a list. Only the steps already done are buttons, and they take you back. */
-export const Stepper = ({ current, onBack }: StepperProps) => {
+/** The import's three steps, shown at the end of the title row. They are not buttons: going back is each step's own. */
+export const Stepper = ({ current, finished }: StepperProps) => {
   const { t } = useTranslation()
   const recipe = useRecipe({ key: 'stepMark' })
-  const labels: Record<ImportStep, string> = {
-    upload: t('members.import.steps.upload', { defaultValue: 'Upload' }),
-    match: t('members.import.steps.match', { defaultValue: 'Match' }),
-    review: t('members.import.steps.review', { defaultValue: 'Review' }),
-    done: t('members.import.steps.done', { defaultValue: 'Done' }),
-  }
-  const currentIndex = IMPORT_STEPS.indexOf(current)
+  const labels = [
+    t('members.import.steps.file', { defaultValue: 'File' }),
+    t('members.import.steps.check', { defaultValue: 'Review' }),
+    t('members.import.steps.import', { defaultValue: 'Import' }),
+  ]
+  const position = POSITION[current]
 
   return (
     <List.Root
@@ -32,34 +34,30 @@ export const Stepper = ({ current, onBack }: StepperProps) => {
       flexWrap='wrap'
       aria-label={t('members.import.steps.label', { defaultValue: 'Import steps' })}
     >
-      {IMPORT_STEPS.map((step, index) => {
-        const done = index < currentIndex
-        const active = index === currentIndex
+      {labels.map((label, index) => {
+        const done = index < position || (index === position && finished)
+        const active = index === position && !finished
         const mark = (
           <chakra.span aria-hidden css={recipe({ status: active ? 'active' : done ? 'done' : 'idle' })}>
             {done ? <CheckIcon /> : index + 1}
           </chakra.span>
         )
-        const label = (
-          <Text as='span' textStyle='caption' color={active ? 'fg' : 'fg.muted'}>
-            {labels[step]}
-          </Text>
-        )
 
         return (
-          <chakra.li key={step} display='flex' alignItems='center' gap='3' aria-current={active ? 'step' : undefined}>
+          <chakra.li key={label} display='flex' alignItems='center' gap='3' aria-current={active ? 'step' : undefined}>
             {index > 0 && <Separator display={{ base: 'none', sm: 'block' }} w='6' />}
-            {done && onBack ? (
-              <Button variant='link' onClick={() => onBack(step)}>
-                {mark}
-                {label}
-              </Button>
-            ) : (
-              <chakra.span display='flex' alignItems='center' gap='2'>
-                {mark}
-                {label}
-              </chakra.span>
-            )}
+            <chakra.span display='flex' alignItems='center' gap='2'>
+              {mark}
+              <Text as='span' textStyle='body-sm' color={active ? 'fg' : done ? 'fg.muted' : 'fg.subtle'}>
+                {active ? (
+                  <Text as='strong' textStyle='body-strong'>
+                    {label}
+                  </Text>
+                ) : (
+                  label
+                )}
+              </Text>
+            </chakra.span>
           </chakra.li>
         )
       })}
