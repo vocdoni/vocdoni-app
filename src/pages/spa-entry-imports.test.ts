@@ -110,3 +110,15 @@ describe('PublicProcessPage static imports', () => {
     expect(offenders).toEqual([])
   })
 })
+
+describe('PublicOrganizationPage static imports', () => {
+  it('reaches no heavy library through the archive organization view', () => {
+    const { offenders, visited } = findLazyOnlyImports(
+      path.join(ROOT, 'src/pages/shared/PublicOrganizationPage.tsx'),
+      PUBLIC_PROCESS_LAZY_ONLY
+    )
+
+    expect(visited).toEqual(expect.arrayContaining(['src/components/Organization/Archive/View.tsx']))
+    expect(offenders).toEqual([])
+  })
+})
