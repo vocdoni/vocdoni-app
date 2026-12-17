@@ -36,17 +36,24 @@ type ChoiceProps = ComponentProps<ComponentsDefinition['QuestionChoice']>
 const QuestionIndexContext = createContext<string | undefined>(undefined)
 
 /**
- * An option of the voter's ballot. The SDK's single choice ignores an uncheck, so a chosen radio pressed again clears
- * the answer here, as an untouched question has it; a checkbox already toggles through the SDK.
+ * Options with an image are laid out as a grid of small cards; the rest stay a column. Ranked options keep the column:
+ * their tap-to-rank card draws no image.
  */
-/** Options with an image are laid out as a grid of small cards; the rest stay a column. */
-const voterOptionsLayout = (question: { choices: readonly unknown[] }): 'voter' | 'voterGrid' =>
+const voterOptionsLayout = (
+  question: { choices: readonly unknown[] },
+  selectionMode: ComponentProps<ComponentsDefinition['ElectionQuestion']>['selectionMode']
+): 'voter' | 'voterGrid' =>
+  selectionMode !== 'ranked' &&
   question.choices.some(
     (choice) => !!getQuestionChoiceMeta(choice as Parameters<typeof getQuestionChoiceMeta>[0]).image
   )
     ? 'voterGrid'
     : 'voter'
 
+/**
+ * An option of the voter's ballot. The SDK's single choice ignores an uncheck, so a chosen radio pressed again clears
+ * the answer here, as an untouched question has it; a checkbox already toggles through the SDK.
+ */
 const VoterChoice = (props: ChoiceProps) => {
   const index = useContext(QuestionIndexContext)
   const form = useFormContext()
@@ -116,7 +123,7 @@ export const voterComponents: ComponentsPartialDefinition = {
   }),
   // The screen draws the heading, the help and the description; the slot draws the options, labelled by the heading.
   ElectionQuestion: defineComponent<'ElectionQuestion'>(({ question, index, fields, selectionMode }) => {
-    const styles = useSlotRecipe({ key: 'ElectionQuestions' })({ layout: voterOptionsLayout(question) })
+    const styles = useSlotRecipe({ key: 'ElectionQuestions' })({ layout: voterOptionsLayout(question, selectionMode) })
     return (
       <Box css={styles.container}>
         <Box
