@@ -34,6 +34,8 @@ Every case is tagged `smoke` or `full`:
 | TRY | https://try.vocdoni.io | https://saas-api-try.vocdoni.net | Public demo |
 | LTS | https://app.vocdoni.io | https://saas-api-lts.vocdoni.net | Production: real users |
 
+In the checklists, `<app>` and `<API>` stand for the App and API URLs of the environment under test.
+
 On LTS use only accounts made for QA, delete them at the end, and never touch a real user's account. LTS also has
 no test shortcuts: Stripe runs live (test cards are refused) and SMS codes go to real phones.
 
