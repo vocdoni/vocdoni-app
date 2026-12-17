@@ -92,12 +92,17 @@ export const InlineAction = ({
   children,
   onClick,
   disabled,
+  ariaDisabled,
+  ariaDescribedBy,
   testId,
   ariaLabel,
 }: {
   children?: ReactNode
   onClick?: () => void
   disabled?: boolean
+  /** Unavailable for now but still focusable, so focus stays on it while it waits. */
+  ariaDisabled?: boolean
+  ariaDescribedBy?: string
   testId?: string
   /** Names the action when its text alone does not ("Canvia" for one question of several). */
   ariaLabel?: string
@@ -106,6 +111,8 @@ export const InlineAction = ({
     type='button'
     onClick={onClick}
     disabled={disabled}
+    aria-disabled={ariaDisabled || undefined}
+    aria-describedby={ariaDescribedBy}
     data-testid={testId}
     aria-label={ariaLabel}
     color='accent.fg'
