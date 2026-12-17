@@ -30,10 +30,10 @@ class FakeWorker {
 
 const known = (cell: string) => ['nom', 'cognoms', 'email', 'correu', 'name', 'surname'].includes(cell.toLowerCase())
 
-// "Núria;Peña" as Excel on Windows saves it
 const utf16le = (text: string) => new Uint8Array(Buffer.from(text, 'utf16le'))
 const utf16be = (text: string) => new Uint8Array(Buffer.from(text, 'utf16le').swap16())
 
+// "Núria;Peña" as Excel on Windows saves it
 const windows1252 = new Uint8Array([0x4e, 0xfa, 0x72, 0x69, 0x61, 0x3b, 0x50, 0x65, 0xf1, 0x61])
 
 describe('decodeText', () => {
@@ -61,6 +61,24 @@ describe('decodeText', () => {
   it('reads a file with a UTF-8 BOM as UTF-8 even when it has an invalid byte', () => {
     const bytes = new Uint8Array([0xef, 0xbb, 0xbf, ...new TextEncoder().encode('Núria;Jos'), 0xe9])
     expect(decodeText(bytes)).toEqual({ text: 'Núria;Jos\ufffd', encoding: 'utf-8' })
+  })
+})
+
+describe('parseRows', () => {
+  // The Windows-1252 bytes of the characters below that differ from Latin-1
+  const windows1252Bytes = (text: string) =>
+    Uint8Array.from(text, (char) => ({ Š: 0x8a, '’': 0x92 })[char] ?? char.charCodeAt(0))
+  const names = ['Núria Pérez', 'Šárka', 'O’Neill', 'Françoise']
+  const rows = [['name', 'email'], ...names.map((name, i) => [name, `member${i}@example.org`])]
+  const csv = (separator: string) => rows.map((row) => row.join(separator)).join('\r\n') + '\r\n'
+
+  it.each([
+    ['UTF-8 CSV', () => new TextEncoder().encode(csv(','))],
+    ['Windows-1252 CSV', () => windows1252Bytes(csv(';'))],
+    ['UTF-16LE text with tabs', () => utf16le(`\ufeff${csv('\t')}`)],
+    ['UTF-16BE text with commas', () => utf16be(`\ufeff${csv(',')}`)],
+  ])('reads accented names and keeps each cell in its column from %s', (_, bytes) => {
+    expect(parseRows(bytes(), true)).toMatchObject({ ok: true, rows })
   })
 })
 
