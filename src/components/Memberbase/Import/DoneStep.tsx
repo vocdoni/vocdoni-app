@@ -15,7 +15,7 @@ import {
 } from '@chakra-ui/react'
 import { useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { DownloadFileIcon, SparklesIcon, SuccessIcon, WarningIcon } from '~theme/icons'
+import { DownloadFileIcon, ErrorIcon, ForwardIcon, SparklesIcon, SuccessIcon, WarningIcon } from '~theme/icons'
 import type { Table } from '~components/Spreadsheet/readTable'
 import { SectionHeader } from '~components/ui/SectionHeader'
 import { AnalyticsEvents, trackAnalyticsEvent } from '~utils/analytics'
@@ -87,10 +87,31 @@ export const DoneStep = ({
     defaultValue_one: '{{formattedCount}} member added',
     defaultValue_other: '{{formattedCount}} members added',
   })
-  // A failed job says so in its own alert, so only a finished import is read out here
+  const batchRows = failures.rows.filter((row) => row.reasons.some((error) => error.reason === 'batch'))
+  const otherRows = failures.rows.filter((row) => !batchRows.includes(row))
+  // A batch the server could not place still counts on the batch card, never on the other one
+  const unplacedBatch = failures.unplaced.filter((error) => error.reason === 'batch')
+  const unplacedOther = failures.unplaced.filter((error) => error.reason !== 'batch')
+  const batchCount = batchRows.length + unplacedBatch.length
+  const otherCount = otherRows.length + unplacedOther.length
+  const batchTitle = t('members.import.done.batch_title', {
+    count: batchCount,
+    defaultValue_one: 'One row may not have been imported',
+    defaultValue_other: '{{count}} rows may not have been imported',
+  })
+  const failedTitle = t('members.import.done.failed_title', {
+    count: otherCount,
+    defaultValue_one: 'One row was imported without a value we couldn’t use',
+    defaultValue_other: '{{count}} rows were imported without a value we couldn’t use',
+  })
+  // A failed job says so in its own alert, so only a finished import is read out here. The failure
+  // cards' titles go with the count, so a screen reader hears what the sighted user sees
   useEffect(() => {
-    if (completed) onAnnounce(addedText)
-  }, [completed, addedText, onAnnounce])
+    if (!completed) return
+    onAnnounce(
+      [addedText, batchCount > 0 ? batchTitle : '', otherCount > 0 ? failedTitle : ''].filter(Boolean).join('. ')
+    )
+  }, [completed, addedText, batchCount, batchTitle, otherCount, failedTitle, onAnnounce])
 
   const describe = (error: JobError) => {
     switch (error.reason) {
@@ -137,6 +158,29 @@ export const DoneStep = ({
       : returnTo === 'vote'
         ? t('members.import.done.back_to_vote', { defaultValue: 'Back to the vote' })
         : t('members.import.done.back', { defaultValue: 'Go back' })
+
+  if (job.failed && (job.data?.result?.added ?? 0) > 0) {
+    // Some rows are in: a retry would add them again, so the copy only asks to check the list
+    return (
+      <Card.Root variant='section' size='sm' gap='4' alignItems='flex-start'>
+        <Icon as={ErrorIcon} boxSize='icon.xl' color='fg.error' aria-hidden />
+        <Heading as='h2' textStyle='section-title'>
+          {t('members.import.done.partial_heading', { defaultValue: 'The import stopped before it finished' })}
+        </Heading>
+        <Text role='alert' color='fg.muted'>
+          {t('members.import.done.partial', {
+            defaultValue: 'Some members may already have been added. Check the list before importing this file again.',
+          })}
+        </Text>
+        <Flex gap='3' wrap='wrap' align='center'>
+          <Button onClick={() => onNext('members')}>
+            {t('members.import.done.go_to_members', { defaultValue: 'Go to Members' })}
+            <Icon as={ForwardIcon} />
+          </Button>
+        </Flex>
+      </Card.Root>
+    )
+  }
 
   if (job.failed) {
     return (
@@ -275,10 +319,6 @@ export const DoneStep = ({
     }
   }
 
-  const batchRows = failures.rows.filter((row) => row.reasons.some((error) => error.reason === 'batch'))
-  const otherRows = failures.rows.filter((row) => !batchRows.includes(row))
-  const otherCount = otherRows.length + failures.unplaced.length
-
   // One download covers every failed row: it sits on the last card shown
   const downloadButton = failures.rows.length > 0 && (
     <Button size='sm' variant='outline' onClick={downloadFailures}>
@@ -330,16 +370,9 @@ export const DoneStep = ({
         </Card.Root>
       )}
 
-      {batchRows.length > 0 && (
+      {batchCount > 0 && (
         <Card.Root variant='section' size='sm'>
-          <SectionHeader
-            title={t('members.import.done.batch_title', {
-              count: batchRows.length,
-              defaultValue_one: 'One row may not have been imported',
-              defaultValue_other: '{{count}} rows may not have been imported',
-            })}
-            actions={otherCount === 0 ? downloadButton : undefined}
-          />
+          <SectionHeader title={batchTitle} actions={otherCount === 0 ? downloadButton : undefined} />
           <Text textStyle='body-sm' color='fg.muted'>
             {t('members.import.done.batch_check', {
               defaultValue: 'Check the list before importing them again.',
@@ -348,6 +381,9 @@ export const DoneStep = ({
           {/* ph-no-capture: names quote the members' data */}
           <List.Root className='ph-no-capture' variant='marker' size='compact'>
             {batchRows.slice(0, LISTED_FAILURES).map(listRow)}
+            {unplacedBatch.slice(0, LISTED_FAILURES).map((error, index) => (
+              <List.Item key={`unplaced-batch-${index}`}>{describe(error)}</List.Item>
+            ))}
           </List.Root>
           {batchRows.length > LISTED_FAILURES && (
             <Text textStyle='body-sm' color='fg.muted' mt='2'>
@@ -362,21 +398,12 @@ export const DoneStep = ({
 
       {otherCount > 0 && (
         <Card.Root variant='section' size='sm'>
-          <SectionHeader
-            title={t('members.import.done.failed_title', {
-              count: otherCount,
-              defaultValue_one: 'One row was imported without a value we couldn’t use',
-              defaultValue_other: '{{count}} rows were imported without a value we couldn’t use',
-            })}
-            actions={downloadButton}
-          />
+          <SectionHeader title={failedTitle} actions={downloadButton} />
           {/* ph-no-capture: names and the backend's messages quote the members' data */}
           <List.Root className='ph-no-capture' variant='marker' size='compact'>
             {otherRows.slice(0, LISTED_FAILURES).map(listRow)}
-            {failures.unplaced.slice(0, LISTED_FAILURES).map((error, index) => (
-              <List.Item key={`unplaced-${index}`}>
-                {error.reason === 'batch' ? describe(error) : error.message}
-              </List.Item>
+            {unplacedOther.slice(0, LISTED_FAILURES).map((error, index) => (
+              <List.Item key={`unplaced-${index}`}>{error.message}</List.Item>
             ))}
           </List.Root>
           {otherRows.length > LISTED_FAILURES && (

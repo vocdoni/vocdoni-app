@@ -412,4 +412,67 @@ describe('MembersImport', () => {
     // Still the same region: it was not remounted with the done step
     expect(status).toBeInTheDocument()
   })
+
+  it('offers no retry when the failed job added no rows, and says so when it added some', async () => {
+    members.job = { jobId: 'job-1', status: 'failed', result: { added: 0, total: 2, progress: 0 }, errors: [] }
+    const user = userEvent.setup()
+    const first = renderWizard()
+    await upload(user)
+    await user.click(await screen.findByRole('button', { name: 'Continue' }))
+    await user.click(screen.getByRole('button', { name: 'Import 2 members' }))
+    expect(
+      await screen.findByText('The import didn’t finish. Try again, or talk to us if it keeps happening.')
+    ).toBeInTheDocument()
+    first.unmount()
+
+    members.job = { jobId: 'job-1', status: 'failed', result: { added: 1, total: 2, progress: 50 }, errors: [] }
+    renderWizard()
+    await upload(user)
+    await user.click(await screen.findByRole('button', { name: 'Continue' }))
+    await user.click(screen.getByRole('button', { name: 'Import 2 members' }))
+
+    expect(await screen.findByRole('heading', { name: 'The import stopped before it finished' })).toBeInTheDocument()
+    expect(
+      screen.getByText('Some members may already have been added. Check the list before importing this file again.')
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull()
+    expect(screen.queryByText(/didn’t finish/)).toBeNull()
+  })
+
+  it('counts a failed batch it cannot place on the batch card, not the other one', async () => {
+    members.job = {
+      jobId: 'job-1',
+      status: 'completed',
+      result: { added: 2, total: 2, progress: 100 },
+      errors: ['lines 9-10: E11000 duplicate key error'],
+    }
+    const user = userEvent.setup()
+    renderWizard()
+    await upload(user)
+    await user.click(await screen.findByRole('button', { name: 'Continue' }))
+    await user.click(screen.getByRole('button', { name: 'Import 2 members' }))
+
+    expect(await screen.findByText('One row may not have been imported')).toBeInTheDocument()
+    expect(screen.getByText('It may not have been imported.')).toBeInTheDocument()
+    expect(screen.queryByText(/E11000/)).toBeNull()
+  })
+
+  it('reads the failure card titles out with the count', async () => {
+    const user = userEvent.setup()
+    renderWizard()
+    const status = screen.getByRole('status')
+    members.job = {
+      jobId: 'job-1',
+      status: 'completed',
+      result: { added: 2, total: 2, progress: 100 },
+      errors: ['line 2: invalid phone number "6"'],
+    }
+    await upload(user)
+    await user.click(await screen.findByRole('button', { name: 'Continue' }))
+    await user.click(screen.getByRole('button', { name: 'Import 2 members' }))
+
+    await waitFor(() =>
+      expect(status).toHaveTextContent('2 members added. One row was imported without a value we couldn’t use')
+    )
+  })
 })
