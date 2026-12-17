@@ -9,7 +9,7 @@ import { EmptyMembersMessage } from './MembersEmpty'
 
 export const MembersCardList = ({ openMember }: { openMember: OpenMember }) => {
   const { data = [], isFetching, isUpdatingRows, isPlaceholderData } = useTable()
-  const { openId, toggleOpen, closeOpen, openRow } = openMember
+  const { openId, toggleOpen, closeOpen, deleteOpen, openRow } = openMember
 
   if (!data.length) return isFetching ? <MembersLoading /> : <EmptyMembersMessage />
 
@@ -22,6 +22,7 @@ export const MembersCardList = ({ openMember }: { openMember: OpenMember }) => {
           open={openId === member.id}
           onToggle={() => toggleOpen(member.id)}
           onClose={closeOpen}
+          onDelete={deleteOpen}
           openRow={openRow}
         />
       ))}
@@ -34,20 +35,16 @@ type MemberCardItemProps = {
   open: boolean
   onToggle: () => void
   onClose: () => void
+  onDelete: () => void
   openRow: OpenRow
 }
 
-const MemberCardItem = ({ member, open, onToggle, onClose, openRow }: MemberCardItemProps) => {
+const MemberCardItem = ({ member, open, onToggle, onClose, onDelete, openRow }: MemberCardItemProps) => {
   const expandRef = useRef<HTMLButtonElement>(null)
   // Closing hands focus back to the button that opened the card
   const closeCard = () => {
     onClose()
     expandRef.current?.focus()
-  }
-  // The delete dialog's focus trap keeps focus until it unmounts with the card, so the list takes it on the next tick
-  const deleteCard = () => {
-    onClose()
-    setTimeout(() => openRow.listRef.current?.focus())
   }
 
   return (
@@ -59,7 +56,7 @@ const MemberCardItem = ({ member, open, onToggle, onClose, openRow }: MemberCard
         <MemberDetailForm
           member={member}
           onClose={closeCard}
-          onDeleted={deleteCard}
+          onDeleted={onDelete}
           actionRef={openRow.actionRef}
           onEditsChange={openRow.onEditsChange}
         />

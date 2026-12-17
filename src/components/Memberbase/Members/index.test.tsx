@@ -880,6 +880,8 @@ describe('MembersTable member rows opened in place', () => {
 
   it('moves focus to the list after deleting the open member, not to the page body', async () => {
     const user = userEvent.setup()
+    // Focus scrolls the list into view, which would jump a page scrolled down to the top
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus')
     renderMembers()
 
     await user.click(screen.getByRole('button', { name: "Open Ada Lovelace's card" }))
@@ -890,6 +892,8 @@ describe('MembersTable member rows opened in place', () => {
     await waitFor(() => expect(screen.queryByLabelText('First name')).not.toBeInTheDocument())
     expect(document.activeElement).not.toBe(document.body)
     expect(document.activeElement).toContainElement(screen.getByRole('table'))
+    expect(focus).toHaveBeenLastCalledWith({ preventScroll: true })
+    focus.mockRestore()
   })
 
   it('moves focus to the list after deleting the open member from its card on mobile', async () => {

@@ -14,6 +14,7 @@ type MemberTableItemProps = {
   open: boolean
   onToggle: () => void
   onClose: () => void
+  onDelete: () => void
   openRow: OpenRow
 }
 
@@ -22,7 +23,7 @@ const COLUMN_COUNT = 6
 
 export const MembersList = ({ openMember }: { openMember: OpenMember }) => {
   const { data = [], isFetching, isUpdatingRows, isPlaceholderData } = useTable()
-  const { openId, toggleOpen, closeOpen, openRow } = openMember
+  const { openId, toggleOpen, closeOpen, deleteOpen, openRow } = openMember
 
   return (
     <Table.Body {...placeholderRowsStyle(isUpdatingRows, isPlaceholderData)}>
@@ -35,6 +36,7 @@ export const MembersList = ({ openMember }: { openMember: OpenMember }) => {
           open={openId === member.id}
           onToggle={() => toggleOpen(member.id)}
           onClose={closeOpen}
+          onDelete={deleteOpen}
           openRow={openRow}
         />
       ))}
@@ -100,7 +102,7 @@ export const SortableColumnHeader = ({ label, field, sort, onToggleSort }: Sorta
   )
 }
 
-const MemberTableItem = ({ member, open, onToggle, onClose, openRow }: MemberTableItemProps) => {
+const MemberTableItem = ({ member, open, onToggle, onClose, onDelete, openRow }: MemberTableItemProps) => {
   const { t } = useTranslation()
   const { isSelected, toggleOne } = useTable()
   const alias = memberAlias(member) || t('members.table.this_member', { defaultValue: 'this member' })
@@ -109,11 +111,6 @@ const MemberTableItem = ({ member, open, onToggle, onClose, openRow }: MemberTab
   const closeRow = () => {
     onClose()
     expandRef.current?.focus()
-  }
-  // The delete dialog's focus trap keeps focus until it unmounts with the row, so the list takes it on the next tick
-  const deleteRow = () => {
-    onClose()
-    setTimeout(() => openRow.listRef.current?.focus())
   }
 
   return (
@@ -172,7 +169,7 @@ const MemberTableItem = ({ member, open, onToggle, onClose, openRow }: MemberTab
         <MemberRowDetail
           member={member}
           onClose={closeRow}
-          onDeleted={deleteRow}
+          onDeleted={onDelete}
           actionRef={openRow.actionRef}
           onEditsChange={openRow.onEditsChange}
         />

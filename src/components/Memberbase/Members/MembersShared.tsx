@@ -66,11 +66,18 @@ export const useOpenMember = (members: Member[]) => {
     setOpenId(null)
     setEdits(NO_EDITS)
   }
+  // The delete dialog's focus trap keeps focus until it unmounts with the row, so the list takes it on the next tick.
+  // preventScroll keeps the page where the row was.
+  const deleteOpen = () => {
+    closeOpen()
+    setTimeout(() => listRef.current?.focus({ preventScroll: true }))
+  }
 
   return {
     openId,
     toggleOpen,
     closeOpen,
+    deleteOpen,
     openRow: { actionRef, listRef, onEditsChange: setEdits },
     blocker,
     hasChanges,
