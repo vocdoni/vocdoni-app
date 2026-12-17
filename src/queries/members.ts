@@ -257,9 +257,10 @@ export const useRefetchMemberList = () => {
   const { organization } = useOrganization()
   return () => {
     const prefix = QueryKeys.organization.members(organization?.address)
-    // The list key is the prefix plus the census, page, limit, search, filters and sort; the others are shorter
+    // Skips the known side keys rather than matching the list key's shape, so a new key costs a wait, not a stale close
+    const sideKeys: unknown[] = ['search', 'summary', 'ids']
     return queryClient.refetchQueries(
-      { queryKey: prefix, type: 'active', predicate: (query) => query.queryKey.length === prefix.length + 7 },
+      { queryKey: prefix, type: 'active', predicate: (query) => !sideKeys.includes(query.queryKey[prefix.length]) },
       { throwOnError: true }
     )
   }
