@@ -452,7 +452,7 @@ describe('MembersImport', () => {
     await user.click(await screen.findByRole('button', { name: 'Continue' }))
     await user.click(screen.getByRole('button', { name: 'Import 2 members' }))
 
-    expect(await screen.findByText('One row may not have been imported')).toBeInTheDocument()
+    expect(await screen.findByText('2 rows may not have been imported')).toBeInTheDocument()
     expect(screen.getByText('It may not have been imported.')).toBeInTheDocument()
     expect(screen.queryByText(/E11000/)).toBeNull()
   })

@@ -89,10 +89,14 @@ export const DoneStep = ({
   })
   const batchRows = failures.rows.filter((row) => row.reasons.some((error) => error.reason === 'batch'))
   const otherRows = failures.rows.filter((row) => !batchRows.includes(row))
-  // A batch the server could not place still counts on the batch card, never on the other one
+  // A batch whose lines fall outside the rows sent still counts on the batch card, a row per line
   const unplacedBatch = failures.unplaced.filter((error) => error.reason === 'batch')
   const unplacedOther = failures.unplaced.filter((error) => error.reason !== 'batch')
-  const batchCount = batchRows.length + unplacedBatch.length
+  const unplacedBatchRows = unplacedBatch.reduce(
+    (sum, error) => sum + (error.lineEnd ?? error.line) - error.line + 1,
+    0
+  )
+  const batchCount = batchRows.length + unplacedBatchRows
   const otherCount = otherRows.length + unplacedOther.length
   const batchTitle = t('members.import.done.batch_title', {
     count: batchCount,
