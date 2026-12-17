@@ -11,7 +11,7 @@ cases set it through the API. See [README.md](README.md) for environments and ho
   numbers (census.md C3, C7), so the votes are free.
 - A second browser profile (or a private window) for the voters, signed out.
 - For the API calls: the API base URL (README, Environments) as `API`, and the admin's session token as `TOKEN`
-  (`localStorage.authToken` in the app's browser console, copied by the person running the checklist). The vote's
+  (`localStorage.getItem('auth.token')` in the app's browser console, copied by the person running the checklist). The vote's
   id is in its page URL; the question and member ids are the `id` fields of `GET <API>/processes/<processId>` and
   of the memberbase page's `members` request, both in the browser's network log.
 
@@ -29,14 +29,16 @@ Cases run in order: each starts from the state the previous one left.
 voters see the questions": "One per screen", "Who opens the questions?": "I open them" → the summary reads
 "Questions open: When I open them" → set up voter authentication (voting.md V1) → "Publish". Once started, the
 vote's page says "No question is open yet" and "Open the first question to start the vote."; a voter who
-identifies as M1 sees "No question is open right now".
+identifies as M1 lands on the vote's summary, with its questions not open yet ("No question is open right now"
+shows only with "All on one screen").
 
 **Q2. Restrict a question.** `full` Restrict question 3 to M1-M3 with the call above: the response's `eligible` is
-3. M4 identifies: the rail lists questions 1, 2 and 4 (agenda numbers) and the strip counts 3 questions ("Question
-`<n>` of 3", wording in #2232); question 3 appears nowhere.
+3. M4 identifies and lands on the summary, which lists questions 1, 2 and 4; question 3 appears nowhere. M4 opens one
+with "View question": the rail lists questions 1, 2 and 4 (agenda numbers) and the strip counts 3 questions
+("Question `<n>` of 3", wording in #2232).
 
-**Q3. Open one question.** `full` On the vote's page, question 1's "Open". Without reloading, M1's page announces
-"Question 1 is open"; M1 votes on it ("Vote") and its state reads as voted. The vote's page counts M1 in question
+**Q3. Open one question.** `full` On the vote's page, question 1's "Open". Without reloading, question 1's block on
+M1's summary turns open, with a "Vote" button; M1 votes on it ("Vote") and its state reads as voted. The vote's page counts M1 in question
 1's turnout ("1 of 4 people voted").
 
 **Q4. Open all.** `full` "Open all" while M1's page is on the live view: M1 stays there, question 1 still shows as
@@ -47,8 +49,8 @@ voted, and questions 2-4 are open to vote. M1 votes on question 3.
 restriction stays as it was.
 
 **Q6. Eligibility changes mid-vote.** `full` M3 opens question 3's ballot without casting. Restrict question 3 to
-M1-M2: accepted, since M3 has not voted on it. M3 casts: the page says "Your eligibility changed since the ballot
-was shown. Review your answers and vote again.", question 3 drops out of M3's questions, and voting again on the
+M1-M2: accepted, since M3 has not voted on it. M3 casts: the page says "You are not eligible to vote on this
+question.", question 3 drops out of M3's questions, and voting again on the
 rest goes through.
 
 **Q7. Per-question turnout and closing.** `full` The vote's page counts question 3's turnout against its eligible
@@ -57,8 +59,9 @@ members ("`<n>` of 2 people voted" after Q6), the others against 4. A question's
 "This is the last question: closing it closes the vote too." The results match the votes cast.
 
 **Q8. Questions on one screen.** `full` Publish a second vote like Q1's with "All on one screen", open questions 1
-and 2 together, and identify as M2: both show under "Questions open together." and one cast sends both answers;
-the sending screen reads "Sending the 2 answers" and "Confirming they arrived" (#2231).
+and 2 together, and identify as M2: both show under "Questions open together." and one cast sends both answers.
+With questions opened by hand there is no sending screen; "Sending the 2 answers" and "Confirming they arrived"
+(#2231) show only when the questions open "Automatically".
 
 **Q9. A voter eligible for nothing.** `full` Publish a one-question vote with "Automatically", restrict its
 question to M1-M3 before anyone votes, and identify as M4: "You're not entitled to take part in this vote", with
