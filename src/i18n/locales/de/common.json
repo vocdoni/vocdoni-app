@@ -1392,7 +1392,7 @@
     "date": {
       "ended": "Beendet",
       "ends": "Endet",
-      "relative_inline": "{{ status }} {{ date, relative(past: vor %time; future: in %time) }}",
+      "relative_inline": "{{ status }} {{ date, relative(past: %suffixed; future: %suffixed) }}",
       "starts": "Beginnt"
     },
     "extended_info": "Erweiterte Infos",

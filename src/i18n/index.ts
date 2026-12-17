@@ -108,10 +108,12 @@ const registerFormatters = (instance: I18nInstance) => {
     if (!options.future && !options.past) {
       return relative
     }
-    if (now < value) {
-      return options.future.replace('%time', relative)
+    const template: string = now < value ? options.future : options.past
+    // %suffixed takes date-fns' own "in …"/"… ago" form, for locales whose preposition changes the noun's case (de).
+    if (template.includes('%suffixed')) {
+      return template.replace('%suffixed', formatDistance(value, now, { ...opts, addSuffix: true }))
     }
-    return options.past.replace('%time', relative)
+    return template.replace('%time', relative)
   })
 
   instance.services.formatter?.add('duration', (value: any, lng: string | undefined) => {
