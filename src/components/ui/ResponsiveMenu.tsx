@@ -47,9 +47,9 @@ const ItemContent = ({ item }: { item: ResponsiveMenuItem }) => {
     <>
       {ItemIcon && <ItemIcon aria-hidden />}
       {item.description ? (
-        <Stack gap='0' minW='0' textAlign='start'>
+        <Stack gap='0' minW='0'>
           <span>{item.label}</span>
-          <Text as='span' textStyle='caption' color='fg.subtle'>
+          <Text as='span' textStyle='item-description' color='fg.subtle'>
             {item.description}
           </Text>
         </Stack>

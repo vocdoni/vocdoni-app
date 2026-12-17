@@ -529,11 +529,21 @@ export const Button = defineRecipe({
         _icon: { width: '4.5', height: '4.5' },
       },
     },
-    // A sheet row with a second line grows from the row's height.
+    // A sheet row with a second line grows from the row's height. The minimum is repeated at `md` and `lg` because the
+    // size's multiline rules come in those media queries and would win over a base-only minimum.
     {
       variant: 'sheet-row',
       multiline: true,
-      css: { h: 'auto', minH: 'control.row', alignItems: 'flex-start', py: '2.5' },
+      css: {
+        h: 'auto',
+        minH: 'control.row',
+        md: { minH: 'control.row' },
+        lg: { minH: 'control.row' },
+        alignItems: 'flex-start',
+        py: '2.5',
+        textAlign: 'start',
+        _icon: { mt: '0.5' },
+      },
     },
     { variant: 'sheet-close', css: { h: 'control.touch', minW: '0', textStyle: 'control-touch' } },
     // "More": square below `lg` (no sides), a tighter end, gap and chevron from `lg`. The size would reset them.

@@ -31,3 +31,15 @@ describe('Button sort variant', () => {
     })
   })
 })
+
+describe('Button sheet row with a second line', () => {
+  const button = system.cva(system.getRecipe('button'))
+  const row = layer(button({ variant: 'sheet-row', multiline: true }))
+
+  it('keeps the row height at every width, not the size multiline minimum', () => {
+    // The size's multiline minimum comes in media queries from `md` and `lg`: the variant pins each of them.
+    expect(row.minHeight).toBe('var(--chakra-sizes-control-row)')
+    expect(row[MD]).toMatchObject({ minHeight: 'var(--chakra-sizes-control-row)' })
+    expect(row[LG]).toMatchObject({ minHeight: 'var(--chakra-sizes-control-row)' })
+  })
+})

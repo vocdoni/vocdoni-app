@@ -71,6 +71,8 @@ export const textStyles = defineTextStyles({
       letterSpacing: 'heading.row',
     },
   },
+  // The second line under an action's label (ResponsiveMenuItem.description): regular weight, the label's size.
+  'item-description': { value: { fontSize: 'xs', lineHeight: 'moderate', fontWeight: 'normal' } },
   'feature-title': {
     value: {
       fontSize: { base: 'feature', lg: 'xl' },
