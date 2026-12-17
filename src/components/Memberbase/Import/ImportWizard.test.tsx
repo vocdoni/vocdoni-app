@@ -89,7 +89,7 @@ describe('MembersImport', () => {
 
     // Match: the columns are matched by themselves, the title row above them is skipped
     expect(await screen.findByText('We matched 4 of 5 columns. Check them, then continue.')).toBeInTheDocument()
-    expect(choiceOf('Nombre')).toHaveTextContent('Name')
+    expect(choiceOf('Nombre')).toHaveTextContent('First name')
     expect(choiceOf('Correo electrónico')).toHaveTextContent('Email')
     expect(choiceOf('Nº colegiado')).toHaveTextContent('Member Number')
     expect(choiceOf('Quota 2026')).toHaveTextContent('Don’t import')
