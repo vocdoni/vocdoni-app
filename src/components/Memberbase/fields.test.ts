@@ -55,7 +55,7 @@ describe('useMemberFields', () => {
     const { result } = renderHook(() => useMemberFields())
     const byId = Object.fromEntries(result.current.map((field) => [field.id, field]))
 
-    expect(byId.name.label).toBe('First Name')
+    expect(byId.name.label).toBe('First name')
     expect(byId.phone.format('a1b2c3')).toBe('Saved (hidden for privacy)')
     expect(byId.phone.format(undefined)).toBe('')
     expect(byId.nationalId.format('12345623A')).toBe('•••623A')

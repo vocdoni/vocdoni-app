@@ -126,8 +126,8 @@ export const useMemberFields = (): MemberField[] => {
   return useMemo(() => {
     // Literal calls so the extractor keeps these keys
     const labels: Record<MemberFieldId, string> = {
-      name: t('members.fields.firstname', { defaultValue: 'First Name' }),
-      surname: t('members.fields.surname', { defaultValue: 'Last Name' }),
+      name: t('members.fields.firstname', { defaultValue: 'First name' }),
+      surname: t('members.fields.surname', { defaultValue: 'Last name' }),
       email: t('members.fields.email', { defaultValue: 'Email' }),
       phone: t('members.fields.phone', { defaultValue: 'Phone' }),
       memberNumber: t('members.fields.member_number', { defaultValue: 'Member Number' }),
