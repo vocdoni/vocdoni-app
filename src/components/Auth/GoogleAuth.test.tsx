@@ -34,10 +34,11 @@ describe('GoogleAuth', () => {
       registeredTo: '/account/create-organization',
       errorTo: '/account/signin?x=1',
     })
-    expect(localStorage.getItem('redirectTo')).toBeNull()
+    // kept until the callback signs in: Back from Google must not lose it
+    expect(localStorage.getItem('redirectTo')).toBe('/admin/processes')
   })
 
-  it('falls back to the success route and restores the redirect on failure', async () => {
+  it('falls back to the success route and keeps the redirect on failure', async () => {
     startMock.mockResolvedValueOnce(undefined)
     render(
       <TestMemoryRouter initialEntries={['/account/signin?x=1']}>
