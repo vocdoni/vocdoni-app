@@ -49,6 +49,11 @@ describe('translateCspError', () => {
     [40001, 'resend', 'csp.errors.resend_expired'],
     [40005, 'identify', 'csp.errors.missing_data'],
     [40017, 'resend', 'csp.errors.resend_limit'],
+    [40104, 'code', 'csp.code_wrong'],
+    [40105, 'code', 'csp.errors.code_locked'],
+    [40106, 'code', 'csp.errors.resend_expired'],
+    [40106, 'resend', 'csp.errors.resend_expired'],
+    [40107, 'code', 'csp.errors.code_superseded'],
   ] as const)('words %i on the %s step as the SDK does', (code, step, message) => {
     expect(translateCspError(apiError(code), t, { step })).toEqual({ message, known: true })
   })
@@ -74,6 +79,32 @@ describe('translateCspError', () => {
       message: 'csp.errors.too_many_attempts',
       known: true,
     })
+  })
+
+  it.each([40104, 40105, 40107])('does not word %i outside the code step', (code) => {
+    expect(translateCspError(apiError(code), t, { step: 'resend' })).toEqual({ message: 'server error', known: false })
+  })
+
+  it.each([
+    [41_200, 'csp.errors.requests_on_cooldown_seconds'],
+    [60_000, 'csp.errors.requests_on_cooldown_minutes'],
+    [3_599_000, 'csp.errors.requests_on_cooldown_minutes'],
+    [3_600_000, 'csp.errors.requests_on_cooldown_hours'],
+  ])('words a 40103 wait of %i ms as a duration', (coolDownTime, message) => {
+    expect(translateCspError(apiError(40103, { coolDownTime }), t)).toEqual({ message, known: true })
+  })
+
+  it('carries the 40103 wait on the KnownCspError, so the code screen can count it down', async () => {
+    auth1.mockRejectedValue(
+      new VocdoniApiError(
+        400,
+        { code: 40103, error: 'server error', data: { coolDownTime: 41_200 } },
+        'server error',
+        40103
+      )
+    )
+    const { result } = renderHook(() => useCspAuth1(), { wrapper: AllProviders })
+    await expect(result.current.mutateAsync('123456')).rejects.toMatchObject({ retryAfterMs: 41_200 })
   })
 
   it('keeps the raw message of anything else and says it did not recognise it', () => {
