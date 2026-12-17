@@ -205,7 +205,7 @@ export const DoneStep = ({
   if (job.lost) {
     return (
       <Card.Root variant='section' size='sm' gap='4' alignItems='flex-start'>
-        <Icon as={WarningIcon} boxSize='icon.xl' color='status.warning.fg' aria-hidden />
+        <Icon as={WarningIcon} boxSize='icon.xl' color='fg.warning' aria-hidden />
         <Heading as='h2' textStyle='section-title'>
           {t('members.import.done.unknown_heading', { defaultValue: 'We can’t tell how the import is going' })}
         </Heading>

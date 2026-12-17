@@ -176,12 +176,17 @@ describe('ResponsiveMenu', () => {
     })
 
     it('runs onSelect only once the sheet has closed', async () => {
-      const onEdit = vi.fn(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+      // Recorded, not asserted: onExitComplete runs the handler while the closed content is still mounted.
+      const dialogStates: string[] = []
+      const onEdit = vi.fn(() =>
+        dialogStates.push(screen.queryByRole('dialog')?.getAttribute('data-state') ?? 'closed')
+      )
       render(<ResponsiveMenu label='Vote actions' items={items(onEdit)} />)
       await userEvent.click(screen.getByRole('button', { name: 'Vote actions' }))
       await userEvent.click(await screen.findByRole('button', { name: 'Edit' }))
 
       await waitFor(() => expect(onEdit).toHaveBeenCalledTimes(1))
+      expect(dialogStates).toEqual(['closed'])
     })
 
     it('shows an item description under its label, and finds an item by its test id', async () => {

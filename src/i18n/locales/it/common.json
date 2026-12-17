@@ -807,6 +807,7 @@
       "clear_filters": "Rimuovi filtri e ricerca",
       "clear_search": "Cancella la ricerca",
       "first_description": "Importa la tua lista o aggiungili uno alla volta.",
+      "first_importing": "I tuoi membri appariranno qui quando l'importazione sarà terminata.",
       "first_title": "Non hai ancora nessun membro",
       "no_match_filters": "Nessun membro soddisfa tutti i filtri che hai impostato.",
       "no_match_search": "Nessun membro ha «{{search}}» nel nome, nell’email, nel numero, nel documento o nella data di nascita.",

@@ -807,6 +807,7 @@
       "clear_filters": "Treu els filtres i la cerca",
       "clear_search": "Esborra la cerca",
       "first_description": "Importa la teva llista o afegeix-los d'un en un.",
+      "first_importing": "Els teus membres es mostraran aquí quan acabi la importació.",
       "first_title": "Encara no tens cap membre",
       "no_match_filters": "Cap membre compleix tots els filtres que has definit.",
       "no_match_search": "Cap membre té «{{search}}» al nom, correu, número, DNI o naixement.",

@@ -223,7 +223,7 @@ describe('MembersImport', () => {
     await importFile(user)
 
     expect(await screen.findByRole('heading', { name: 'We can’t tell how the import is going' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 1, name: 'Importing' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Import result' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull()
     await user.click(screen.getByRole('button', { name: 'Check again' }))
     expect(members.refetch).toHaveBeenCalledTimes(1)

@@ -32,7 +32,8 @@ export const MemberFilters = ({ onDeleteAll, searchLocked }: MemberFiltersProps)
     <Flex direction='column' gap='1'>
       <Flex gap='2' align='center'>
         <InputGroup
-          maxW='search'
+          w='search'
+          maxW='full'
           as='form'
           onSubmit={handleSubmit}
           startElement={<Icon as={SearchIcon} />}

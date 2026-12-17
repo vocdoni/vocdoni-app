@@ -13,7 +13,7 @@ import {
 import { useCallback, useState } from 'react'
 import { type FileRejection, useDropzone } from 'react-dropzone'
 import { useTranslation } from 'react-i18next'
-import { generatePath, Link as RouterLink } from 'react-router'
+import { Link as RouterLink } from 'react-router'
 import { AddIcon, AddUserIcon, CalendarIcon, DownloadFileIcon, LockIcon } from '~theme/icons'
 import { dropRejectionMessage, useLatestDrop } from '~components/Layout/dropzone'
 import Uploader from '~components/Layout/Uploader'
@@ -25,12 +25,12 @@ import { MAX_SHEET_ROWS } from '~components/Spreadsheet/readLimits'
 import { MAX_FILE_BYTES, readTable, SPREADSHEET_ACCEPT, type Table } from '~components/Spreadsheet/readTable'
 import { SectionHeader } from '~components/ui/SectionHeader'
 import { MaxMembersPerOrg } from '~constants'
-import { Routes } from '~routes'
 import { useMembersCount } from '~queries/members'
 import { AnalyticsEvents, trackAnalyticsEvent } from '~utils/analytics'
 import { csvDialect, downloadBlob } from '~utils/csv'
 import { quantity } from '~utils/numbers'
 import { useMemberFields } from '../fields'
+import { addMemberState, membersListPath } from '../membersHandoff'
 import { isKnownHeader } from './autoMatch'
 import { FileSummary } from './FileSummary'
 import type { TemplateFormat } from './template'
@@ -153,8 +153,6 @@ export const UploadStep = ({ table, onTable, onContinue }: UploadStepProps) => {
 
   const large = Boolean(table && table.rows.length > LARGE_FILE_ROWS)
 
-  const membersPath = generatePath(Routes.dashboard.memberbase.members, { page: '1' })
-
   return (
     <Grid templateColumns={{ base: '1fr', lg: 'minmax(0, 2fr) minmax(0, 1fr)' }} gap='6' alignItems='start'>
       <Card.Root variant='section' size='sm' gap='4'>
@@ -250,7 +248,7 @@ export const UploadStep = ({ table, onTable, onContinue }: UploadStepProps) => {
           })}
         />
         <Button asChild variant='outline'>
-          <RouterLink to={membersPath} state={{ addMember: true }}>
+          <RouterLink to={membersListPath} state={addMemberState}>
             <Icon as={AddIcon} />
             {t('members.add.one', { defaultValue: 'Add one member by hand' })}
           </RouterLink>

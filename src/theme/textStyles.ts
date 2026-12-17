@@ -40,6 +40,8 @@ export const textStyles = defineTextStyles({
   // A control's text. The line height is that of Chakra's `sm` style, which its control recipes read. No weight:
   // typed values and option labels are regular; buttons and field labels set 550 in their recipes.
   control: { value: { fontSize: 'control', lineHeight: 'moderate' } },
+  // The quieter note after a field label, such as "(required)": the label's size in regular weight.
+  'label-aside': { value: { fontSize: 'control', lineHeight: 'moderate', fontWeight: 'normal' } },
   // `control` on a touch screen: 15px on a phone, 14px on a tablet, the desktop size from `lg` (buttons, menu rows,
   // what a vote's state card says under its headline).
   'control-touch': { value: { fontSize: { base: 'item', md: 'md', lg: 'control' }, lineHeight: 'moderate' } },

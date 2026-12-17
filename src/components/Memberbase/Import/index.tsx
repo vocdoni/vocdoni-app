@@ -18,6 +18,7 @@ import { AnalyticsEvents, trackAnalyticsEvent } from '~utils/analytics'
 import { hashMemberPasswords } from '~utils/member-password'
 import { type MemberFieldId, useMemberFields } from '../fields'
 import { getStoredImportJobId, readAccountId, setStoredImportJobId } from '../importJobStorage'
+import { membersListPath } from '../membersHandoff'
 import { autoMatch, type ColumnTarget } from './autoMatch'
 import { detectIssues, type DuplicateGroup, hasInvalidPassword } from './detectIssues'
 import { DoneStep, type NextAction } from './DoneStep'
@@ -75,7 +76,6 @@ export const MembersImport = () => {
   const fields = useMemberFields()
   const addMembers = useAddMembers(true)
   const returnTo = safeReturnTo(params.get('returnTo'))
-  const membersPath = generatePath(Routes.dashboard.memberbase.members, { page: '1' })
 
   const [step, setStep] = useState<ImportStep>('upload')
   const [table, setTable] = useState<Table>()
@@ -228,7 +228,7 @@ export const MembersImport = () => {
     trackAnalyticsEvent({ name: AnalyticsEvents.MembersImportNextClicked, props: { next } })
     if (next === 'create_vote') navigate(generatePath(Routes.processes.create))
     else if (next === 'return' && returnTo) navigate(returnTo)
-    else navigate(membersPath)
+    else navigate(membersListPath)
   }
 
   const receipt = useMemo(() => {
@@ -264,7 +264,8 @@ export const MembersImport = () => {
           defaultValue: 'This is what will be imported when you press the button below.',
         }),
       }
-    if (step === 'done' && job.pending)
+    // A lost poll is not a running import: the result title fits the card that says so
+    if (step === 'done' && job.pending && !job.lost)
       return { title: t('members.import.title_running', { defaultValue: 'Importing' }) }
     if (step === 'done') return { title: t('members.import.title_done', { defaultValue: 'Import result' }) }
     return {
@@ -296,7 +297,7 @@ export const MembersImport = () => {
       <Stack gap='6'>
         <Stack gap='3'>
           <Link asChild variant='back'>
-            <RouterLink to={membersPath}>
+            <RouterLink to={membersListPath}>
               <Icon as={ChevronLeftIcon} display={{ lg: 'none' }} />
               {t('memberbase.title', { defaultValue: 'Members' })}
             </RouterLink>
@@ -323,7 +324,7 @@ export const MembersImport = () => {
               targets={targets}
               autoMatched={autoTargets.filter((target) => target !== 'skip').length}
               onChange={setTargets}
-              onCancel={() => navigate(membersPath)}
+              onCancel={() => navigate(membersListPath)}
               onContinue={leaveMatch}
             />
           </>
@@ -340,7 +341,7 @@ export const MembersImport = () => {
               onDecide={decide}
               onEdit={edit}
               onBack={() => setStep('match')}
-              onCancel={() => navigate(membersPath)}
+              onCancel={() => navigate(membersListPath)}
               onSubmit={submit}
               submitting={addMembers.isPending || isSubmitting}
             />

@@ -108,6 +108,9 @@ const importProgress = vi.hoisted(() => vi.fn<(props: unknown) => null>(() => nu
 vi.mock('../Import/ImportProgress', () => ({
   ImportProgress: (props: unknown) => importProgress(props),
 }))
+// The empty state reads whether the import is still running, from the same job the banner shows
+const importJob = vi.hoisted(() => ({ pending: false }))
+vi.mock('../Import/useImportJob', () => ({ useImportJob: () => importJob }))
 
 const navigateMock = vi.hoisted(() => vi.fn())
 // The groups the census header, the selection bar and the add dialog read
@@ -143,6 +146,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  importJob.pending = false
   Object.defineProperty(window, 'matchMedia', { writable: true, value: originalMatchMedia })
   groupsState.censuses = []
   groupsState.autoGroup = undefined
@@ -1260,6 +1264,15 @@ describe('MembersTable add menu', () => {
       expect(screen.getByText('You have no members yet')).toBeInTheDocument()
       expect(screen.getByText('Import your list or add them one by one.')).toBeInTheDocument()
       expect(screen.queryByRole('textbox', { name: 'Search members' })).not.toBeInTheDocument()
+    })
+
+    it('says the members will show once an import still running ends', () => {
+      importJob.pending = true
+      renderMembers(undefined, {}, [])
+
+      expect(screen.getByText('You have no members yet')).toBeInTheDocument()
+      expect(screen.getByText('Your members will show here once the import ends.')).toBeInTheDocument()
+      expect(screen.queryByText('Import your list or add them one by one.')).not.toBeInTheDocument()
     })
 
     it('goes to the import page from its menu', async () => {

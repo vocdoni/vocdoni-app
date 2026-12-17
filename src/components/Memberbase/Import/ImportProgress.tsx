@@ -18,10 +18,12 @@ import { useTranslation } from 'react-i18next'
 import { ApiError } from '~components/Auth/api'
 import { CloseButton } from '~components/ui/CloseButton'
 import { DialogHeader } from '~components/ui/DialogHeader'
-import { useImportJob } from './useImportJob'
+import type { useImportJob } from './useImportJob'
 
 type ImportProgressProps = {
   jobId: string | null
+  /** The job's state, read by the page: the banner and the members list's empty state share one poll */
+  job: ReturnType<typeof useImportJob>
   /** Closing the banner forgets the job */
   onDismiss: () => void
 }
@@ -30,9 +32,8 @@ type ImportProgressProps = {
 const JOB_NOT_FOUND = 404
 
 /** The members list's line about an import still running, or one that ended while the admin was away. */
-export const ImportProgress = ({ jobId, onDismiss }: ImportProgressProps) => {
+export const ImportProgress = ({ jobId, job, onDismiss }: ImportProgressProps) => {
   const { t, i18n } = useTranslation()
-  const job = useImportJob(jobId)
   const [showErrors, setShowErrors] = useState(false)
   const notFound = job.lost && job.error instanceof ApiError && job.error.response?.status === JOB_NOT_FOUND
 

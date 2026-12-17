@@ -790,6 +790,7 @@
       "clear_filters": "Remove filters and search",
       "clear_search": "Clear the search",
       "first_description": "Import your list or add them one by one.",
+      "first_importing": "Your members will show here once the import ends.",
       "first_title": "You have no members yet",
       "no_match_filters": "No member meets all the filters you have set.",
       "no_match_search": "No member has “{{search}}” in their name, email, number, ID or birth date.",

@@ -790,6 +790,7 @@
       "clear_filters": "Kendu iragazkiak eta bilaketa",
       "clear_search": "Garbitu bilaketa",
       "first_description": "Inportatu zure zerrenda edo gehitu banan-banan.",
+      "first_importing": "Inportazioa amaitu ondoren, zure kideak hemen agertuko dira.",
       "first_title": "Oraindik ez duzu kiderik",
       "no_match_filters": "Ez dago iragazki guztiak betetzen dituen kiderik.",
       "no_match_search": "Ez dago izenean, e-mailean, zenbakian, NANean edo jaiotegunean «{{search}}» duen kiderik.",

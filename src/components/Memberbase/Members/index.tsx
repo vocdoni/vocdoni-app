@@ -17,7 +17,9 @@ import { useTableAsCards } from '~components/ui/useTableAsCards'
 import { useAuth } from '~components/Auth/useAuth'
 import { AddIcon } from '~theme/icons'
 import { ImportProgress } from '../Import/ImportProgress'
+import { useImportJob } from '../Import/useImportJob'
 import { getStoredImportJobId, readAccountId, setStoredImportJobId } from '../importJobStorage'
+import type { AddMemberState } from '../membersHandoff'
 import { useTable } from '../TableProvider'
 import { AddMembersToCensusDialog } from './AddMembersToCensusDialog'
 import { hasMemberDraft } from './memberDraft'
@@ -69,6 +71,7 @@ const MembersTable = () => {
   const { currentAddress } = useAuth()
   const accountId = readAccountId(currentAddress)
   const [importJobId, setImportJobId] = useState(() => getStoredImportJobId(accountId))
+  const importJob = useImportJob(importJobId)
   useEffect(() => {
     setImportJobId(getStoredImportJobId(accountId))
   }, [accountId])
@@ -85,7 +88,7 @@ const MembersTable = () => {
     if (address && !censusId && hasMemberDraft(address)) openMember.openNew()
   }, [address])
   // The import page's "Add one member" card asks for the new row on arrival, once: a reload must not reopen it
-  const asksToAdd = Boolean((location.state as { addMember?: boolean } | null)?.addMember)
+  const asksToAdd = Boolean((location.state as AddMemberState | null)?.addMember)
   useEffect(() => {
     if (!asksToAdd) return
     openMember.openNew()
@@ -179,7 +182,7 @@ const MembersTable = () => {
 
   return (
     <>
-      <ImportProgress jobId={importJobId} onDismiss={dismissImport} />
+      <ImportProgress jobId={importJobId} job={importJob} onDismiss={dismissImport} />
       <ViewHeader
         count={
           isCountKnown && (
@@ -237,12 +240,21 @@ const MembersTable = () => {
                 </Button>
               </EmptyState>
             ) : (
+              // data-testid: the e2e import flow waits for the empty list by its structure, not by its copy
               <EmptyState
+                data-testid='members-empty'
                 size='lg'
                 title={t('members.empty.first_title', { defaultValue: 'You have no members yet' })}
-                description={t('members.empty.first_description', {
-                  defaultValue: 'Import your list or add them one by one.',
-                })}
+                // A pending job covers a lost poll too: the import may still land, so the empty state says so
+                description={
+                  importJob.pending
+                    ? t('members.empty.first_importing', {
+                        defaultValue: 'Your members will show here once the import ends.',
+                      })
+                    : t('members.empty.first_description', {
+                        defaultValue: 'Import your list or add them one by one.',
+                      })
+                }
               >
                 <AddMembersMenu onAddOne={openMember.openNew} triggerRef={addTrigger} />
               </EmptyState>

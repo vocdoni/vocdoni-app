@@ -71,7 +71,7 @@ export const MemberFields = ({ form, foldExtra = false }: MemberFieldsProps) => 
         <FormLabel>
           {col.label}
           {isName && (
-            <Text as='span' color='fg.subtle' fontWeight='normal'>
+            <Text as='span' textStyle='label-aside' color='fg.subtle'>
               {t('memberbase.form.required', { defaultValue: '(required)' })}
             </Text>
           )}
