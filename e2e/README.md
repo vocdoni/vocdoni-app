@@ -175,8 +175,8 @@ stays in the test account. A run cancelled before that cleanup is swept by
 ## Layout
 
 - `helpers/mailhog.ts` — read the inbox: `waitForEmail`, `waitForCode`,
-  `inboxFor`, `extractCode`, `extractLink`, and the `MailSubjects` the backend
-  sends.
+  `inboxFor`, `extractCode`, `extractLink`, `newMailbox`, and the `MailSubjects` the backend
+  sends. With `E2E_INBOX=mailtm` the same functions read mail.tm through `helpers/mailtm.ts`.
 - `helpers/flows.ts` — reusable journeys (`signUpWithOrganization`,
   `createOrganization`, `importMembers`, `createAndPublishTwoFactorProcess`,
   `authenticateVoterWithOtp`, `identifyWithMemberNumber`, `fillBallot`, `castQuestion`/`voteQuestion`, `abstain`,
@@ -225,6 +225,39 @@ stays in the test account. A run cancelled before that cleanup is swept by
   hidden-until-the-end default: a secret process seals ballots with encryption
   keys published after the fact, which is a separate feature with its own
   timing. This suite is about the email/OTP journey.
+
+## Against a deployed environment
+
+`e2e/smoke/` runs the automatable `smoke` cases of the manual QA checklists ([docs/qa](../docs/qa/README.md))
+against a deployed environment instead of the local stack. It only exists in remote mode:
+
+```bash
+E2E_REMOTE=1 E2E_INBOX=mailtm \
+APP_URL=https://app-stg.vocdoni.io SAAS_URL=https://saas-api-stg.vocdoni.net \
+pnpm exec playwright test --project smoke
+```
+
+- `E2E_REMOTE=1` drops the `webServer` and the `chromium`/`mobile-chrome` projects for a single `smoke` project
+  (desktop chromium, no retries); `APP_URL` and `SAAS_URL` are required. Without it, `smoke/**` is ignored.
+- `E2E_INBOX=mailtm` reads mail through [mail.tm](https://docs.mail.tm) instead of MailHog (`helpers/mailtm.ts`): the
+  run's admin and the members whose codes it reads get throwaway mailboxes, created with `newMailbox`. mail.tm
+  delivers within seconds or loses the mail, so the smoke cases wait 30 s: a code is then sent again once
+  (`codeWithResend`), and a mail nothing can ask for again is skipped (`mailOrNote`); the run issue notes either next
+  to the case.
+- Test titles start with the checklist case id (`A4 sign in with a password`). The files run in checklist order, and
+  each case starts from what the earlier ones left (the account, the members, the group, the vote), kept in a state
+  file in the OS temp dir, so a failed case skips the cases that need what it should have left. A1-A2 sign up the
+  run's account first. G7 needs a Google sign-in and is left to a person.
+- Everything the run creates stays in the environment, named `qa-smoke-<run id>` (`GITHUB_RUN_ID`, or a timestamp;
+  `QA_SMOKE_RUN_ID` overrides it). Cases that write anything carry the `@mutating` tag, so
+  `--grep-invert @mutating` keeps a run read-only.
+
+`.github/workflows/qa-smoke.yml` runs it on dispatch (`env`, the `app` and `api` commits the environment runs, and
+optionally `assignees` and the vocdoni-infra `promotion` PR), and records the result as a `qa-run` issue, or as a
+comment on the open one for the same environment and commits. It checks out the `app` commit, so the specs match the
+UI the environment runs. On `lts` it runs only the cases that are not
+`@mutating` (LTS has real users and no QA account) and lists every other smoke case for a person to run. The job fails
+when an automated case fails, after the issue is written.
 
 ## CI
 

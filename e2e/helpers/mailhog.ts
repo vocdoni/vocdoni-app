@@ -1,6 +1,10 @@
+import { uniqueEmail } from './data'
+import { createMailtmAddress, mailtmInbox } from './mailtm'
+
 /**
  * Reads the emails the saas-backend sends, out of the MailHog inbox the
- * integration stack runs (integration/docker-compose.ci.yml).
+ * integration stack runs (integration/docker-compose.ci.yml), or out of
+ * mail.tm mailboxes with E2E_INBOX=mailtm (a deployed environment, see mailtm.ts).
  *
  * This is the piece the whole suite exists for: OTP codes and verification
  * links are invisible in dev and unassertable in CI without it. The same inbox
@@ -23,6 +27,8 @@ export const MailSubjects = {
   twoFactorChallenge: 'Your code to vote at',
   passwordReset: 'Reset your Vocdoni password',
   organizationInvite: "You've been invited to manage",
+  /** Sent to the admin who ran a memberbase import; the full subject adds the error count and the organization. */
+  membersImport: 'Members import completed',
 } as const
 
 export type Email = {
@@ -88,13 +94,25 @@ const request = async <T>(path: string, init?: RequestInit): Promise<T> => {
   return response.status === 204 ? (undefined as T) : ((await response.json()) as T)
 }
 
-/** Every message currently addressed to `recipient`, newest first. */
-export const inboxFor = async (recipient: string): Promise<Email[]> => {
+const useMailtm = process.env.E2E_INBOX === 'mailtm'
+
+/**
+ * A fresh address the inbox can read. MailHog catches anything, so it is just a unique one; mail.tm needs the mailbox
+ * created first.
+ */
+export const newMailbox = (prefix: string): Promise<string> =>
+  useMailtm ? createMailtmAddress(prefix) : Promise.resolve(uniqueEmail(prefix))
+
+const mailhogInbox = async (recipient: string): Promise<Email[]> => {
   const data = await request<{ items?: MailHogMessage[] }>(
     `/api/v2/search?kind=to&query=${encodeURIComponent(recipient)}`
   )
   return (data.items ?? []).map(toEmail).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
 }
+
+/** Every message currently addressed to `recipient`, newest first. */
+export const inboxFor = (recipient: string): Promise<Email[]> =>
+  useMailtm ? mailtmInbox(recipient) : mailhogInbox(recipient)
 
 export type WaitForEmailOptions = {
   /** Recipient address to search for. */
@@ -121,16 +139,19 @@ export const waitForEmail = async ({
 }: WaitForEmailOptions): Promise<Email> => {
   const deadline = Date.now() + timeoutMs
   let lastSeen: Email[] = []
+  // mail.tm stamps messages to the second, so a mail sent within the trigger's own second would read as older.
+  const after = since && useMailtm ? new Date(Math.floor(since.getTime() / 1000) * 1000 - 1) : since
 
   while (Date.now() < deadline) {
     lastSeen = await inboxFor(to)
     const match = lastSeen.find(
       // `>=` would re-accept a mail delivered in the same millisecond as the
       // trigger, which is the stale one we are trying to skip.
-      (email) => email.subject.includes(subject) && (!since || email.createdAt > since)
+      (email) => email.subject.includes(subject) && (!after || email.createdAt > after)
     )
     if (match) return match
-    await new Promise((resolve) => setTimeout(resolve, pollIntervalMs))
+    // mail.tm rate-limits per IP, so it is never polled faster than once a second.
+    await new Promise((resolve) => setTimeout(resolve, useMailtm ? Math.max(pollIntervalMs, 1_000) : pollIntervalMs))
   }
 
   throw new Error(
