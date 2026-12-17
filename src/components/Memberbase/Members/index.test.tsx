@@ -1112,7 +1112,7 @@ describe('MembersTable add menu', () => {
     await user.click(screen.getByRole('button', { name: 'Add members' }))
     await user.click(await screen.findByTestId('members-import-open'))
 
-    expect(navigateMock).toHaveBeenCalledWith(Routes.dashboard.memberbase.import)
+    await waitFor(() => expect(navigateMock).toHaveBeenCalledWith(Routes.dashboard.memberbase.import))
   })
 
   it('opens the new row from the menu, which closes', async () => {
@@ -1144,12 +1144,24 @@ describe('MembersTable add menu', () => {
     expect(screen.queryByText('New member')).not.toBeInTheDocument()
   })
 
-  it('shows neither the search nor the add button while an empty organization is loading', () => {
+  it('keeps the toolbar while the list loads, so a populated list does not jump', () => {
     setReactProvidersMock({ useRoutedPagination: () => ({ page: 1, pagination: { totalItems: 0 } }) })
     renderMembers(undefined, { loading: true }, [])
 
-    expect(screen.queryByRole('textbox', { name: 'Search members' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Add members' })).not.toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Search members' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Add members' })).toBeInTheDocument()
+    expect(screen.queryByText('You have no members yet')).not.toBeInTheDocument()
+  })
+
+  it('leaves the focus on the member that took the new row slot', async () => {
+    const user = userEvent.setup()
+    renderMembers()
+
+    await addOneByHand(user)
+    await user.click(screen.getByRole('button', { name: "Open Ada Lovelace's card" }))
+
+    expect(screen.getByLabelText(/^First Name/)).toHaveValue('Ada')
+    expect(screen.getByRole('button', { name: 'Add members' })).not.toHaveFocus()
   })
 
   it('lists the phone sheet item in the new row, focusing its first field', async () => {
@@ -1169,10 +1181,23 @@ describe('MembersTable add menu', () => {
       setReactProvidersMock({ useRoutedPagination: () => ({ page: 1, pagination: { totalItems: 0 } }) })
     })
 
-    it('keeps the list, not the empty state, while the rows refetch', () => {
-      renderMembers(undefined, { isFetching: true }, [])
+    it('keeps the new row with its loading button until the first member is listed, with no empty state between', async () => {
+      const user = userEvent.setup()
+      let listed!: () => void
+      invalidateMembers.mockImplementationOnce(() => new Promise((resolve) => (listed = () => resolve([]))))
+      addMutate.mockImplementation((_payload, options) => options.onSuccess())
+      renderMembers(undefined, {}, [])
 
+      await addOneByHand(user)
+      await user.type(screen.getByLabelText(/^First Name/), 'Grace')
+      await user.click(screen.getByRole('button', { name: 'Save member' }))
+
+      await waitFor(() => expect(invalidateMembers).toHaveBeenCalled())
+      expect(screen.getByText('New member')).toBeInTheDocument()
       expect(screen.queryByText('You have no members yet')).not.toBeInTheDocument()
+
+      listed()
+      await waitFor(() => expect(screen.queryByText('New member')).not.toBeInTheDocument())
     })
 
     it('hands focus back to its add menu once the new row closes', async () => {

@@ -52,17 +52,17 @@ const MembersTable = () => {
     isPlaceholderData,
     data,
     isLoading,
-    isFetching,
     error,
   } = useTable()
   const openMember = useOpenMember(data)
   const addTrigger = useRef<HTMLButtonElement>(null)
-  // Closing the new row swaps the toolbar for the empty state, which mounts another add button: the focus follows it
+  // Closing the new row swaps the toolbar for the empty state, which mounts another add button: the focus follows it.
+  // Not when another member took the slot: its own row has the focus then.
   const wasNewOpen = useRef(false)
   useEffect(() => {
-    if (wasNewOpen.current && !openMember.isNewOpen) addTrigger.current?.focus()
+    if (wasNewOpen.current && !openMember.isNewOpen && openMember.openId === null) addTrigger.current?.focus()
     wasNewOpen.current = openMember.isNewOpen
-  }, [openMember.isNewOpen])
+  }, [openMember.isNewOpen, openMember.openId])
   const location = useLocation()
   const navigate = useNavigate()
   const { organization } = useOrganization()
@@ -128,8 +128,8 @@ const MembersTable = () => {
   const isCountKnown = !isLoading && !error && (!searching || total !== undefined)
   // An empty census or organization gets its own message in place of the table, once its members have loaded. A
   // filter that matches nobody is not empty: that case is the table's own empty state. The new member row needs
-  // the list to sit in, and a refetch (after a save) keeps the list on screen, so neither shows the message.
-  const isEmptyList = isCountKnown && count === 0 && !searching && !openMember.isNewOpen && !isFetching
+  // the list to sit in, so it does not show the message.
+  const isEmptyList = isCountKnown && count === 0 && !searching && !openMember.isNewOpen
   const countText = searching
     ? t('members.table.count_of', {
         defaultValue: '{{count, number}} member of {{total, number}}',
@@ -202,7 +202,7 @@ const MembersTable = () => {
         </Flex>
       </ViewHeader>
       <Card.Root ref={openMember.openRow.listRef} tabIndex={-1} variant='frame' selectable focusTarget>
-        {(searching || isCountKnown) && !isEmptyList && (
+        {!isEmptyList && (
           <Card.Header data-selected={selectedRows.length > 0 || undefined}>
             {selectedRows.length > 0 ? (
               <MemberBulkActions selection={selection} onDelete={openDeleteSelected} onNewCensus={onOpenNewCensus} />

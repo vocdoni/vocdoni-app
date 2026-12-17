@@ -1,7 +1,7 @@
 import userEvent from '@testing-library/user-event'
 import { ApiErrorCode } from '@vocdoni/api-client'
 import { ApiError, ErrorCode } from '~components/Auth/api'
-import { render, screen, within } from '~src/test-utils'
+import { render, screen, waitFor, within } from '~src/test-utils'
 import type { Group } from '~src/queries/groups'
 import { MemberBulkActions } from './SelectionBar'
 import { type BulkSelection } from './useBulkSelection'
@@ -124,7 +124,8 @@ describe('MemberBulkActions: add to a census', () => {
     await openMenu()
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Board · 3' }))
 
-    expect(mocks.update).toHaveBeenCalledTimes(1)
+    // The menu hands its pick over after it has closed
+    await waitFor(() => expect(mocks.update).toHaveBeenCalledTimes(1))
     expect(mocks.update).toHaveBeenCalledWith({ groupId: 'c1', body: { addMembers: ['m1', 'm2'] } }, expect.any(Object))
   })
 
@@ -141,12 +142,14 @@ describe('MemberBulkActions: add to a census', () => {
     await openMenu()
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Board · 3' }))
 
-    expect(mocks.toast).toHaveBeenCalledWith(
-      expect.objectContaining({
-        title: 'Could not add the members',
-        description: expect.stringContaining('beyond what was paid for'),
-        type: 'error',
-      })
+    await waitFor(() =>
+      expect(mocks.toast).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: 'Could not add the members',
+          description: expect.stringContaining('beyond what was paid for'),
+          type: 'error',
+        })
+      )
     )
     expect(mocks.resetSelectedRows).not.toHaveBeenCalled()
   })
@@ -156,7 +159,7 @@ describe('MemberBulkActions: add to a census', () => {
     await openMenu()
     await userEvent.click(await screen.findByRole('menuitem', { name: 'New census…' }))
 
-    expect(onNewCensus).toHaveBeenCalledTimes(1)
+    await waitFor(() => expect(onNewCensus).toHaveBeenCalledTimes(1))
     expect(mocks.update).not.toHaveBeenCalled()
   })
 })

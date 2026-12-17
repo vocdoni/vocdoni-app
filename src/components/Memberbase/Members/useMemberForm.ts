@@ -50,6 +50,7 @@ export const useMemberForm = ({
   const editMember = useEditMember()
   const { organization } = useOrganization()
   const invalidateMembers = useInvalidateMembers()
+  const [isRefreshing, setRefreshing] = useState(false)
   // The stored phone is never returned, so the field starts blank and cannot show a clear as a
   // change; track edits to it explicitly so emptying it still reaches the API.
   const [phoneEdited, setPhoneEdited] = useState(false)
@@ -71,7 +72,7 @@ export const useMemberForm = ({
   // read during render so react-hook-form tracks it
   const { dirtyFields } = methods.formState
   const isEdit = Boolean(member)
-  const isSubmitting = isEdit ? editMember.isPending : addMember.isPending
+  const isSubmitting = (isEdit ? editMember.isPending : addMember.isPending) || isRefreshing
 
   const errorToastMessage = isEdit
     ? t('memberbase.edit_member.error', { defaultValue: 'Error updating member.' })
@@ -193,7 +194,7 @@ export const useMemberForm = ({
       weight,
     })
 
-    const handleSuccess = () => {
+    const handleSuccess = async () => {
       toast({
         // ph-no-capture: the add title names the member, which session replays must not record.
         title: isEdit
@@ -215,6 +216,18 @@ export const useMemberForm = ({
         duration: 3000,
         isClosable: true,
       })
+      // The member is in: a refused one kept for buying must not reopen once it is added
+      if (!isEdit) clearMemberDraft()
+      // Add keeps the row, with its loading button, until the list holds the new member: closing it first would
+      // flash the empty state and drop the focus.
+      if (isEdit) void invalidateMembers()
+      else {
+        setRefreshing(true)
+        await invalidateMembers()
+        // react-query hands the refetched list to its observers a tick after the promise settles
+        await new Promise((resolve) => setTimeout(resolve, 0))
+        setRefreshing(false)
+      }
       // Add starts the next open from the defaults, not the reopened draft. Edit resets to the member as last
       // loaded; the refetch brings the saved values.
       if (isEdit) methods.reset()
@@ -223,9 +236,6 @@ export const useMemberForm = ({
       setPasswordEdited(false)
       setNationalIdEdited(false)
       setKeptPasswordHash(undefined)
-      // The member is in: a refused one kept for buying must not reopen once it is added
-      if (!isEdit) clearMemberDraft()
-      invalidateMembers()
       onDone()
     }
 
