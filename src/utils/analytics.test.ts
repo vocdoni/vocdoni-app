@@ -66,6 +66,48 @@ describe('analytics initialization', () => {
   })
 })
 
+describe('analytics events tracked while a sink loads', () => {
+  beforeEach(() => {
+    vi.resetModules()
+    mockPlausibleInit.mockClear()
+    mockPlausibleTrack.mockClear()
+    mockGtmInitialize.mockClear()
+    mockGtmDataLayer.mockClear()
+  })
+
+  // the OAuth callback replays its held-back events right after init, before the tracker has loaded
+  it('sends a Plausible event tracked right after init, once init ran', async () => {
+    const { initializePlausible, trackPlausibleEvent } = await import('./analytics')
+
+    initializePlausible({ domain: 'example.com' })
+    trackPlausibleEvent({ name: 'LoggedIn', props: { method: 'google' } })
+
+    await vi.waitFor(() => expect(mockPlausibleTrack).toHaveBeenCalledWith('LoggedIn', { props: { method: 'google' } }))
+    expect(mockPlausibleInit.mock.invocationCallOrder[0]).toBeLessThan(mockPlausibleTrack.mock.invocationCallOrder[0])
+  })
+
+  it('sends a GTM event tracked right after init, once init ran', async () => {
+    const { initializeGTM, trackGTMEvent } = await import('./analytics')
+
+    initializeGTM({ gtmId: 'GTM-XXXX' })
+    trackGTMEvent({ name: 'LoggedIn' })
+
+    await vi.waitFor(() => expect(mockGtmDataLayer).toHaveBeenCalledWith({ dataLayer: { event: 'LoggedIn' } }))
+    expect(mockGtmInitialize.mock.invocationCallOrder[0]).toBeLessThan(mockGtmDataLayer.mock.invocationCallOrder[0])
+  })
+
+  it('drops events for a sink that was never initialized', async () => {
+    const { trackPlausibleEvent, trackGTMEvent } = await import('./analytics')
+
+    trackPlausibleEvent({ name: 'LoggedIn' })
+    trackGTMEvent({ name: 'LoggedIn' })
+    await new Promise((resolve) => setTimeout(resolve, 20))
+
+    expect(mockPlausibleTrack).not.toHaveBeenCalled()
+    expect(mockGtmDataLayer).not.toHaveBeenCalled()
+  })
+})
+
 describe('analytics error handling', () => {
   let consoleSpy: ReturnType<typeof vi.spyOn>
 
