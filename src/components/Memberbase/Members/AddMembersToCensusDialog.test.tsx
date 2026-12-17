@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   census: undefined as (Group & { memberIds?: string[] }) | undefined,
   members: [] as { id: string; name: string; surname: string; email: string; memberNumber: string }[],
   total: 0,
+  error: null as Error | null,
   lastSearch: '',
   update: vi.fn(),
   resetSelectedRows: vi.fn(),
@@ -33,7 +34,7 @@ vi.mock('~src/queries/members', async (importOriginal) => {
       return {
         data: { members: mocks.members, pagination: { totalItems: mocks.total } },
         isLoading: false,
-        error: null,
+        error: mocks.error,
       }
     },
   }
@@ -92,6 +93,7 @@ describe('AddMembersToCensusDialog', () => {
     mocks.members = [member('1', 'Ada', 'Lovelace'), member('2', 'Alan', 'Turing')]
     mocks.total = 2
     mocks.lastSearch = ''
+    mocks.error = null
     mocks.update.mockReset()
     mocks.resetSelectedRows.mockReset()
     mocks.toast.mockReset()
@@ -125,6 +127,19 @@ describe('AddMembersToCensusDialog', () => {
     await user.type(screen.getByRole('textbox', { name: 'Search members' }), 'zzz')
 
     expect(await screen.findByText('No member matches "zzz".')).toBeInTheDocument()
+  })
+
+  it('shows a load error inside the list, not as a no-match', async () => {
+    const user = userEvent.setup()
+    mocks.members = []
+    mocks.total = 0
+    mocks.error = new Error('boom')
+    renderDialog()
+
+    await user.type(screen.getByRole('textbox', { name: 'Search members' }), 'zzz')
+
+    expect(within(screen.getByRole('table')).getByText('Unable to load members')).toBeInTheDocument()
+    expect(screen.queryByText('No member matches "zzz".')).not.toBeInTheDocument()
   })
 
   it('keeps the member rows and the echoed search out of replays', async () => {
