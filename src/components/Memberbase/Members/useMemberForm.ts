@@ -10,7 +10,7 @@ import {
 } from '~components/Pricing/payment-errors'
 import { useBuyRoomAction } from '~components/Pricing/useBuyRoomAction'
 import { useToast } from '~components/Toast'
-import { Member, useAddMembers, useEditMember, useInvalidateMembers } from '~src/queries/members'
+import { Member, useAddMembers, useEditMember, useInvalidateMembers, useRefetchMemberList } from '~src/queries/members'
 import { isValidMemberPassword } from '~utils/member-password'
 import { clearMemberDraft, saveMemberDraft, takeMemberDraft } from './memberDraft'
 import { useTable } from '../TableProvider'
@@ -45,12 +45,14 @@ export const useMemberForm = ({
   const toast = useToast()
   const buyRoomAction = useBuyRoomAction()
   const restoredRef = useRef(false)
-  const { columns } = useTable()
+  const { columns, isFetching: isListFetching } = useTable()
   const addMember = useAddMembers()
   const editMember = useEditMember()
   const { organization } = useOrganization()
   const invalidateMembers = useInvalidateMembers()
+  const refetchMemberList = useRefetchMemberList()
   const [isRefreshing, setRefreshing] = useState(false)
+  const [listSettled, setListSettled] = useState(false)
   // The stored phone is never returned, so the field starts blank and cannot show a clear as a
   // change; track edits to it explicitly so emptying it still reaches the API.
   const [phoneEdited, setPhoneEdited] = useState(false)
@@ -179,6 +181,26 @@ export const useMemberForm = ({
     (hadPassword && passwordEdited) ||
     (hadNationalId && nationalIdEdited)
 
+  // Add starts the next open from the defaults, not the reopened draft. Edit resets to the member as last
+  // loaded; the refetch brings the saved values.
+  const closeSaved = () => {
+    if (isEdit) methods.reset()
+    else methods.reset(defaultValues)
+    setPhoneEdited(false)
+    setPasswordEdited(false)
+    setNationalIdEdited(false)
+    setKeptPasswordHash(undefined)
+    setListSettled(false)
+    setRefreshing(false)
+    onDone()
+  }
+
+  // The refetch settled and the list stopped fetching: the render that holds the new member is this one, so the
+  // row closes with no empty state in between and without a timer.
+  useEffect(() => {
+    if (listSettled && !isListFetching) closeSaved()
+  }, [listSettled, isListFetching])
+
   const onSubmit = async (data: Partial<Member>) => {
     const { id, memberNumber, name, surname, email, phone, nationalId, birthDate, weight, password } = data
 
@@ -218,25 +240,22 @@ export const useMemberForm = ({
       })
       // The member is in: a refused one kept for buying must not reopen once it is added
       if (!isEdit) clearMemberDraft()
-      // Add keeps the row, with its loading button, until the list holds the new member: closing it first would
-      // flash the empty state and drop the focus.
-      if (isEdit) void invalidateMembers()
-      else {
-        setRefreshing(true)
-        await invalidateMembers()
-        // react-query hands the refetched list to its observers a tick after the promise settles
-        await new Promise((resolve) => setTimeout(resolve, 0))
-        setRefreshing(false)
+      void invalidateMembers()
+      if (isEdit) {
+        closeSaved()
+        return
       }
-      // Add starts the next open from the defaults, not the reopened draft. Edit resets to the member as last
-      // loaded; the refetch brings the saved values.
-      if (isEdit) methods.reset()
-      else methods.reset(defaultValues)
-      setPhoneEdited(false)
-      setPasswordEdited(false)
-      setNationalIdEdited(false)
-      setKeptPasswordHash(undefined)
-      onDone()
+      // Add keeps the row, with its loading button, until the refetched list is on screen (see the effect below):
+      // closing it first would flash the empty state and drop the focus. Only the list is awaited, not the side
+      // queries and their retries. If the list cannot be refetched, the add still went through: close, and the
+      // list's own error state takes over.
+      setRefreshing(true)
+      try {
+        await refetchMemberList()
+        setListSettled(true)
+      } catch {
+        closeSaved()
+      }
     }
 
     // The password as it was sent (its hash), for the draft a refused add keeps

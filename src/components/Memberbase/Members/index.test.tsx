@@ -30,6 +30,7 @@ const editState = vi.hoisted(() => ({ isPending: false }))
 const editMutate = vi.hoisted(() => vi.fn())
 const invalidateMembers = vi.hoisted(() => vi.fn(() => Promise.resolve([])))
 const labelsState = vi.hoisted(() => ({ labels: [] as MemberLabel[] }))
+const refetchList = vi.hoisted(() => vi.fn((): Promise<unknown> => Promise.resolve([])))
 const addMutate = vi.hoisted(() => vi.fn())
 // The toast action of a refused add: choosing it keeps the member, then leaves the page, as the real action does
 const buy = vi.hoisted(() => ({ leave: undefined as undefined | (() => void) }))
@@ -72,6 +73,7 @@ vi.mock('~src/queries/members', async (importOriginal) => {
     useDeleteMembers: () => ({ mutate: vi.fn(), mutateAsync: vi.fn(), isPending: false }),
     useEditMember: () => ({ mutate: editMutate, isPending: editState.isPending }),
     useInvalidateMembers: () => invalidateMembers,
+    useRefetchMemberList: () => refetchList,
     useAddMembers: () => ({ mutate: addMutate, isPending: false }),
   }
 })
@@ -1181,22 +1183,48 @@ describe('MembersTable add menu', () => {
       setReactProvidersMock({ useRoutedPagination: () => ({ page: 1, pagination: { totalItems: 0 } }) })
     })
 
-    it('keeps the new row with its loading button until the first member is listed, with no empty state between', async () => {
-      const user = userEvent.setup()
-      let listed!: () => void
-      invalidateMembers.mockImplementationOnce(() => new Promise((resolve) => (listed = () => resolve([]))))
+    const saveFirstMember = async (user: ReturnType<typeof userEvent.setup>) => {
       addMutate.mockImplementation((_payload, options) => options.onSuccess())
       renderMembers(undefined, {}, [])
-
       await addOneByHand(user)
       await user.type(screen.getByLabelText(/^First Name/), 'Grace')
       await user.click(screen.getByRole('button', { name: 'Save member' }))
+    }
 
-      await waitFor(() => expect(invalidateMembers).toHaveBeenCalled())
+    afterEach(() => {
+      refetchList.mockReset()
+      refetchList.mockImplementation(() => Promise.resolve([]))
+      invalidateMembers.mockReset()
+      invalidateMembers.mockImplementation(() => Promise.resolve([]))
+    })
+
+    it('keeps the new row until the list refetch settles, with no empty state between', async () => {
+      const user = userEvent.setup()
+      let listed!: () => void
+      refetchList.mockImplementationOnce(() => new Promise((resolve) => (listed = () => resolve([]))))
+      await saveFirstMember(user)
+
+      await waitFor(() => expect(refetchList).toHaveBeenCalled())
       expect(screen.getByText('New member')).toBeInTheDocument()
       expect(screen.queryByText('You have no members yet')).not.toBeInTheDocument()
 
       listed()
+      await waitFor(() => expect(screen.queryByText('New member')).not.toBeInTheDocument())
+    })
+
+    it('closes the row without waiting on the side queries, whose refetch never settles', async () => {
+      const user = userEvent.setup()
+      invalidateMembers.mockImplementation(() => new Promise(() => {}))
+      await saveFirstMember(user)
+
+      await waitFor(() => expect(screen.queryByText('New member')).not.toBeInTheDocument())
+    })
+
+    it('closes the row when the list refetch fails, the add having gone through', async () => {
+      const user = userEvent.setup()
+      refetchList.mockImplementation(() => Promise.reject(new Error('down')))
+      await saveFirstMember(user)
+
       await waitFor(() => expect(screen.queryByText('New member')).not.toBeInTheDocument())
     })
 

@@ -22,6 +22,7 @@ vi.mock('~src/queries/members', () => ({
   useAddMembers: () => ({ mutate: addMutate, isPending: false }),
   useEditMember: () => ({ mutate: vi.fn(), isPending: false }),
   useInvalidateMembers: () => invalidateMembers,
+  useRefetchMemberList: () => () => Promise.resolve([]),
 }))
 
 vi.mock('../TableProvider', () => ({
