@@ -54,7 +54,7 @@ describe('ResponsiveMenu', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Vote actions' }))
       await userEvent.click(await screen.findByRole('menuitem', { name: 'Edit' }))
 
-      expect(onEdit).toHaveBeenCalledTimes(1)
+      await waitFor(() => expect(onEdit).toHaveBeenCalledTimes(1))
     })
 
     it('renders an item with href as a link', async () => {
@@ -171,8 +171,17 @@ describe('ResponsiveMenu', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Vote actions' }))
       await userEvent.click(await screen.findByRole('button', { name: 'Edit' }))
 
-      expect(onEdit).toHaveBeenCalledTimes(1)
-      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+      await waitFor(() => expect(onEdit).toHaveBeenCalledTimes(1))
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+
+    it('runs onSelect only once the sheet has closed', async () => {
+      const onEdit = vi.fn(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+      render(<ResponsiveMenu label='Vote actions' items={items(onEdit)} />)
+      await userEvent.click(screen.getByRole('button', { name: 'Vote actions' }))
+      await userEvent.click(await screen.findByRole('button', { name: 'Edit' }))
+
+      await waitFor(() => expect(onEdit).toHaveBeenCalledTimes(1))
     })
 
     it('shows an item description under its label, and finds an item by its test id', async () => {

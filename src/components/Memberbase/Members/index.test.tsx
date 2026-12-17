@@ -1086,7 +1086,7 @@ describe('MembersTable unsaved member edits', () => {
 describe('MembersTable add menu', () => {
   beforeEach(() => {
     setDesktop(true)
-    navigateMock.mockClear()
+    navigateMock.mockReset()
     clearMemberDraft()
   })
 
@@ -1125,16 +1125,17 @@ describe('MembersTable add menu', () => {
     expect(screen.getByLabelText(/^First Name/)).toHaveFocus()
   })
 
-  it('opens the new row once when the import page asks for it, not again on a rerender', async () => {
+  it('opens the new row from the import page hand-off once, and clears the hand-off from the router', async () => {
     const router = createTestMemoryRouter(
       [{ path: '*', element: <MembersRoute state={{}} tableColumns={columns} /> }],
       { initialEntries: [{ pathname: '/admin/memberbase/members/1', state: { addMember: true } }] }
     )
+    // The real router takes the replace, so the state it leaves is what a reload or back would read
+    navigateMock.mockImplementation((to: string, options: object) => router.navigate(to, options))
     const view = render(<TestRouterProvider router={router} />)
 
     expect(await screen.findByText('New member')).toBeInTheDocument()
-    expect(navigateMock).toHaveBeenCalledTimes(1)
-    expect(navigateMock).toHaveBeenCalledWith('/admin/memberbase/members/1', { replace: true, state: null })
+    expect(router.state.location.state).toBeNull()
 
     await userEvent.setup().keyboard('{Escape}')
     await waitFor(() => expect(screen.queryByText('New member')).not.toBeInTheDocument())
@@ -1143,9 +1144,61 @@ describe('MembersTable add menu', () => {
     expect(screen.queryByText('New member')).not.toBeInTheDocument()
   })
 
+  it('shows neither the search nor the add button while an empty organization is loading', () => {
+    setReactProvidersMock({ useRoutedPagination: () => ({ page: 1, pagination: { totalItems: 0 } }) })
+    renderMembers(undefined, { loading: true }, [])
+
+    expect(screen.queryByRole('textbox', { name: 'Search members' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Add members' })).not.toBeInTheDocument()
+  })
+
+  it('lists the phone sheet item in the new row, focusing its first field', async () => {
+    const user = userEvent.setup()
+    setDesktop(false)
+    renderMembers()
+
+    await user.click(screen.getByRole('button', { name: 'Add members' }))
+    await user.click(await screen.findByRole('button', { name: /^Add one member by hand/ }))
+
+    await screen.findByText('New member')
+    await waitFor(() => expect(screen.getByLabelText(/^First Name/)).toHaveFocus())
+  })
+
   describe('first-run empty state', () => {
     beforeEach(() => {
       setReactProvidersMock({ useRoutedPagination: () => ({ page: 1, pagination: { totalItems: 0 } }) })
+    })
+
+    it('keeps the list, not the empty state, while the rows refetch', () => {
+      renderMembers(undefined, { isFetching: true }, [])
+
+      expect(screen.queryByText('You have no members yet')).not.toBeInTheDocument()
+    })
+
+    it('hands focus back to its add menu once the new row closes', async () => {
+      const user = userEvent.setup()
+      renderMembers(undefined, {}, [])
+
+      await addOneByHand(user)
+      await user.keyboard('{Escape}')
+
+      expect(await screen.findByRole('button', { name: 'Add members' })).toHaveFocus()
+    })
+
+    it('hands focus back to its add menu after saving the first member', async () => {
+      const user = userEvent.setup()
+      addMutate.mockImplementation((_payload, options) => options.onSuccess())
+      setReactProvidersMock({
+        useRoutedPagination: () => ({ page: 1, pagination: { totalItems: 0 } }),
+        useOrganization: () => ({ organization: { address: '0x00000000000000000000000000000000000000AA' } }),
+      })
+      renderMembers(undefined, {}, [])
+
+      await addOneByHand(user)
+      await user.type(screen.getByLabelText(/^First Name/), 'Grace')
+      await user.click(screen.getByRole('button', { name: 'Save member' }))
+
+      expect(await screen.findByRole('button', { name: 'Add members' })).toHaveFocus()
     })
 
     it('offers the add menu in place of the table, with no search', () => {
@@ -1163,7 +1216,7 @@ describe('MembersTable add menu', () => {
       await user.click(screen.getByRole('button', { name: 'Add members' }))
       await user.click(await screen.findByTestId('members-import-open'))
 
-      expect(navigateMock).toHaveBeenCalledWith(Routes.dashboard.memberbase.import)
+      await waitFor(() => expect(navigateMock).toHaveBeenCalledWith(Routes.dashboard.memberbase.import))
     })
 
     it('opens the new row from its menu', async () => {

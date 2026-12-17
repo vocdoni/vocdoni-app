@@ -45,8 +45,7 @@ export const AddMembersMenu = ({ size, onAddOne, triggerRef }: AddMembersMenuPro
           icon: AddUserIcon,
           label: t('members.add.one', { defaultValue: 'Add one member by hand' }),
           description: t('members.add.one_hint', { defaultValue: 'A single one, typing their details' }),
-          // After the menu closes: its focus return to the trigger would otherwise take the row's first field
-          onSelect: () => requestAnimationFrame(onAddOne),
+          onSelect: onAddOne,
         },
       ]}
     />

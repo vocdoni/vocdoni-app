@@ -1,5 +1,5 @@
 import { Button, Drawer, IconButton, Menu, Portal, Stack, Text } from '@chakra-ui/react'
-import { cloneElement, Fragment, useState, type ElementType, type ReactElement } from 'react'
+import { cloneElement, Fragment, useRef, useState, type ElementType, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useIsMobile } from '~components/ui/useIsMobile'
 import { MoreIcon } from '~theme/icons'
@@ -71,6 +71,14 @@ export const ResponsiveMenu = ({ label, title, trigger, items, onOpen }: Respons
   // dashboard, so the first render reads the screen.
   const isMobile = useIsMobile({ ssr: false })
   const [open, setOpen] = useState(false)
+  // The menu and the sheet give focus back to the trigger when they close, so a chosen item's action waits until
+  // they have closed and let go of it.
+  const pendingSelect = useRef<(() => void) | undefined>(undefined)
+  const runPendingSelect = () => {
+    const run = pendingSelect.current
+    pendingSelect.current = undefined
+    run?.()
+  }
   const sorted = ordered(items)
   const firstDanger = sorted.findIndex((item) => item.danger)
 
@@ -100,6 +108,7 @@ export const ResponsiveMenu = ({ label, title, trigger, items, onOpen }: Respons
           onOpenChange={(e) => setOpen(e.open)}
           lazyMount
           unmountOnExit
+          onExitComplete={runPendingSelect}
         >
           <Portal>
             <Drawer.Backdrop />
@@ -111,7 +120,7 @@ export const ResponsiveMenu = ({ label, title, trigger, items, onOpen }: Respons
                 <Drawer.Body>
                   {sorted.map((item) => {
                     const select = () => {
-                      item.onSelect?.()
+                      pendingSelect.current = item.onSelect
                       setOpen(false)
                     }
                     const rowProps = {
@@ -153,7 +162,11 @@ export const ResponsiveMenu = ({ label, title, trigger, items, onOpen }: Respons
     <Menu.Root
       variant='actions'
       positioning={{ placement: 'bottom-end', gutter: 6 }}
-      onOpenChange={(e) => e.open && onOpen?.()}
+      onOpenChange={(e) => {
+        if (e.open) onOpen?.()
+        // The trigger takes its focus in a microtask after the close: the action runs a frame later
+        else requestAnimationFrame(runPendingSelect)
+      }}
     >
       <Menu.Trigger asChild aria-haspopup='menu'>
         {trigger ?? defaultTrigger}
@@ -170,7 +183,9 @@ export const ResponsiveMenu = ({ label, title, trigger, items, onOpen }: Respons
                   data-danger={item.danger ? 'true' : undefined}
                   data-described={item.description ? '' : undefined}
                   data-testid={item.testId}
-                  onSelect={item.onSelect}
+                  onSelect={() => {
+                    pendingSelect.current = item.onSelect
+                  }}
                   asChild={!!linkOf(item)}
                 >
                   {linkOf(item) ? (

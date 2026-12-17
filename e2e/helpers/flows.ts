@@ -101,6 +101,8 @@ export const signUpWithOrganization = async (page: Page, organizationName: strin
  */
 export const importMembers = async (page: Page, members: TestMember[]): Promise<void> => {
   await page.goto('/admin/memberbase/members')
+  // A new organization has no members: wait for the empty state, so its menu is the one that stays mounted
+  await expect(page.getByText('You have no members yet')).toBeVisible()
   // The import sits in the "Add members" menu: a dropdown, or a bottom sheet on a phone
   await page.getByTestId('members-add-open').click()
   await page.getByTestId('members-import-open').click()
