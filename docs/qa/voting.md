@@ -22,22 +22,25 @@ Cases run in order: each starts from the state the previous one left.
 
 **V1. Create and publish a vote.** `smoke` Groups → the group's "Create a Vote" → a title and one single-choice
 question → "Configure Voter Authentication" → "Member Number" plus a one-time code by "Email" → "Save" ("Sign-in
-settings saved") → "Publish". The review shows the vote as free; "Publish" goes through "Publishing the vote…" and
+settings saved") → "Publish". The review shows "Cost: €0.00"; "Publish" goes through "Publishing the vote…" and
 "Vote published" to the vote's page (#1531).
 
-**V2. Vote with an email code.** `smoke` As the voter, open the vote's public link → M1's member number →
-"Continue". Under "Enter the code we sent you", a wrong code gives "The code is not valid or has expired. Check
-it, or start over to get a new one.", "Send it again" gives "We've sent you a new code." (the email may repeat the
-same code), and the emailed code then leads to the ballot. Cast: "We're recording your vote" ends on "Vote cast. Thank you." with the receipt codes; a cast that needs
-retrying says so on that screen and never ends silently (#1531; regression, #1720).
+**V2. Vote with an email code.** `smoke` As the voter, open the vote's public link → M1's member number, M1's
+email under "Email" and the terms checkbox → "Continue" (an empty field gives "Fill in this field.", the unticked
+box "Accept the terms to continue."). Under "Enter the code we sent you", a wrong code gives "The code is not valid
+or has expired. Check it, or start over to get a new one.". Wait a minute after the first send (sooner, the backend
+refuses it with "Too many requests. Please wait a moment before trying again."), then "Send it again" gives "We've
+sent you a new code." (the email may repeat the same code), and the emailed code then leads to the ballot. Cast:
+"We're recording your vote" ends on "Vote cast. Thank you." with the receipt codes; a cast that needs retrying says
+so on that screen and never ends silently (#1531; regression, #1720).
 
 **V3. Details not in the census, and a second vote.** `full` A member number nobody has gives "We found no one with
 these details in this vote's census. Check them and try again." Identifying again as M1 shows "You have already
 voted" ("Your vote was already authorized" on an anonymous vote) and no ballot.
 
-**V4. Vote with an SMS code.** `full` Not on LTS. Publish a vote with "Code by SMS" over the group (it is paid: see
-payg.md P7). Identify as M2: no SMS is sent to a test-prefix number and its last 6 digits are the code, which leads
-to the ballot.
+**V4. Vote with an SMS code.** `full` Not on LTS. Publish a vote over the group whose sign-in settings send the
+code by "SMS" (it is paid: see payg.md P7). Identify as M2: no SMS is sent to a test-prefix number and its last 6
+digits are the code, which leads to the ballot.
 
 **V5. Vote with a member password.** `full` In a new vote's sign-in settings, a password alone is refused ("A
 password alone cannot identify voters…"); use "Member Number" plus the password and identify as M2. A wrong
@@ -53,8 +56,8 @@ in the memberbase. The old number gives the census mismatch message of V3; the n
 (#1531).
 
 **V8. Member deleted during a live vote.** `full` Delete another non-voter from the memberbase, then identify with
-their details. The voter gets the same census mismatch message as V3, never a backend error such as "mongo: no
-documents in result" (regression, #1531).
+their details. The voter gets the same census mismatch message as V3, never "We could not identify you. Try again
+in a moment." (regression, #1531).
 
 **V9. Member added to a live vote.** `full` Add a new member to the memberbase, select them → "Add to census" →
 V1's vote → confirm. Toast "1 member added to the census", and that member identifies and votes.
@@ -63,22 +66,24 @@ V1's vote → confirm. Toast "1 member added to the census", and that member ide
 minimum below 1; set them from 1 to 2. As a voter, choosing a single option is accepted and cast (regression,
 #1395).
 
-**V11. Results while the vote runs, and ending it.** `full` Publish a vote with "Live results" and keep its page
-open while a voter casts in the other browser: the count and turnout update without reloading (regression, #1720,
-#1609). "End now" → the "End the vote now?" dialog → "End now": the vote shows as ended with its final results,
-"Download the results in CSV" and "Download the final report in PDF" work, and the voter page offers "Show the
-results".
+**V11. Results while the vote runs, and ending it.** `full` Publish a vote with "Live results" and the "Show the
+results to voters" switch on, and keep its page open while a voter casts in the other browser: the count and
+turnout update without reloading (regression, #1720, #1609). "End now" → the "End the vote now?" dialog → "End
+now": the vote shows as ended with its final results, the "CSV" button of "Results in CSV" and the "PDF" button of
+"Final report in PDF" download them, and the voter page offers "Show the results".
 
-**V12. Managing from the vote page.** `full` Signed in as the admin, the public vote page shows a settings button
-("Manage in dashboard") that opens the vote in the dashboard; the signed-out voter does not see it (regression,
-#1720).
+**V12. Managing from the organization's public page.** `full` Signed in as the admin, the vote's card on the
+organization's public page (`<app>/en/organization/<address>`) shows a settings button ("Manage in dashboard") that
+opens the vote in the dashboard; the signed-out voter does not see it (regression, #1720).
 
 **V13. A viewer cannot publish.** `full` As a viewer, try to publish a draft. An error explains the refusal; a
 spinner that stops silently is a fail (regression, #1395).
 
 **V14. A question closes while the voter casts.** `full` Publish a vote with two questions, "All on one screen" and
-"I open them"; open both. The voter answers both; close question 2 from the dashboard before the voter casts. The
-cast records question 1 and the receipt warns that question 2 closed (regression, #2093).
+"I open them"; open both. The voter answers both; close question 2 from the dashboard (on another device, so the
+voter's window keeps focus) and cast within a few seconds. The cast records question 1 and the receipt warns that
+question 2 closed (regression, #2093). The voter page rechecks the vote every 10 s and when its window regains
+focus; once it has seen question 2 closed it shows no warning, so a late cast or a refocus means running it again.
 
 ## Cleanup
 
