@@ -1,6 +1,6 @@
-import { Box, Button, Card, chakra, Field, Flex, IconButton, Input, useSlotRecipe } from '@chakra-ui/react'
+import { Box, Button, Card, chakra, Field, Flex, IconButton, Input, Link, useSlotRecipe } from '@chakra-ui/react'
 import { type ElementType, type FormEvent, type ReactNode, type Ref, useRef, useState } from 'react'
-import { Link } from 'react-router'
+import { Link as RouterLink } from 'react-router'
 import { CheckIcon } from '~theme/icons'
 import { FacetList as facetListRecipe } from '~theme/recipes/facetList'
 import { quantity } from '~utils/numbers'
@@ -94,9 +94,9 @@ export const FacetItem = ({ label, count, selected, onSelect, icon: Icon, mode =
   if (to) {
     return (
       <chakra.a asChild css={styles.item}>
-        <Link to={to} aria-current={selected ? 'page' : undefined} onClick={onSelect}>
+        <RouterLink to={to} aria-current={selected ? 'page' : undefined} onClick={onSelect}>
           {content}
-        </Link>
+        </RouterLink>
       </chakra.a>
     )
   }
@@ -165,6 +165,17 @@ export type FacetCreateProps = {
   /** Resolves true once the item exists, which clears the input. A refusal is shown by the caller. */
   onCreate: (name: string) => Promise<boolean>
 }
+
+export type FacetActionProps = { children: ReactNode; onClick: () => void; ref?: Ref<HTMLButtonElement> }
+
+/** A text action under a section's rows, lined up with them: the toggle of the section's edit mode. */
+export const FacetAction = ({ children, onClick, ref }: FacetActionProps) => (
+  <Link asChild variant='row-action' alignSelf='flex-start' mx='2' mt='1' mb='1.5'>
+    <button ref={ref} type='button' onClick={onClick}>
+      {children}
+    </button>
+  </Link>
+)
 
 /** A name field and its button under a list, to add an item to it. Enter submits. */
 export const FacetCreate = ({ label, placeholder, submitLabel, validate, onCreate }: FacetCreateProps) => {

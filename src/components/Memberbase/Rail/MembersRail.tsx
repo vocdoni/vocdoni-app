@@ -1,8 +1,7 @@
-import { Button } from '@chakra-ui/react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { UsersIcon } from '~theme/icons'
-import { FacetCreate, FacetHint, FacetItem, FacetRail, FacetSection } from '~components/ui/FacetList'
+import { FacetAction, FacetCreate, FacetHint, FacetItem, FacetRail, FacetSection } from '~components/ui/FacetList'
 import { ListStateAlert } from '~components/ui/ListStateAlert'
 import { ListLoader } from '~components/ui/Loader'
 import { useToast } from '~components/Toast'
@@ -111,11 +110,11 @@ export const MembersRail = () => {
           />
         )}
         {censuses.length > 0 && (
-          <Button variant='link' size='xs' alignSelf='flex-start' ms='2' onClick={() => setEditing(!editMode)}>
+          <FacetAction onClick={() => setEditing(!editMode)}>
             {editMode
               ? t('members.censuses.edit_done', { defaultValue: 'Done, back to the list' })
               : t('members.censuses.edit', { defaultValue: 'Edit censuses' })}
-          </Button>
+          </FacetAction>
         )}
       </FacetSection>
       <LabelsSection />
