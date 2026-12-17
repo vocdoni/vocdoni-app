@@ -1,5 +1,5 @@
 import { Icon, Link, Stack } from '@chakra-ui/react'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { generatePath, Link as RouterLink, useBlocker, useNavigate, useSearchParams } from 'react-router'
 import { useOrganization } from '@vocdoni/react-components'
@@ -75,9 +75,13 @@ export const MembersImport = () => {
   const [edits, setEdits] = useState<RowEdits>({})
   const [decisions, setDecisions] = useState<Record<string, DuplicateDecision>>({})
   const [submitted, setSubmitted] = useState<Submitted>()
+  // Hashing the passwords runs before the request, so the button's pending state alone is too late
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  // A ref, not the state: a second click can land before the state update has rendered
+  const submitGuard = useRef(false)
 
   // Matched or reviewed rows that aren't sent yet: leaving the page or the app would drop them
-  const isUnsent = (step === 'match' || step === 'review') && !addMembers.isPending
+  const isUnsent = (step === 'match' || step === 'review') && !addMembers.isPending && !isSubmitting
   const blocker = useBlocker(isUnsent)
   useLeaveGuard(isUnsent)
 
@@ -123,12 +127,14 @@ export const MembersImport = () => {
   }
 
   const submit = async () => {
-    if (!table) return
+    if (!table || submitGuard.current) return
     // A password that doesn't meet the requirements leaves its whole row out
     const skipped = included.filter((row) => hasInvalidPassword(records[row]))
     const rows = included.filter((row) => !hasInvalidPassword(records[row]))
     if (!rows.length) return
     const payload = buildMembersPayload(table, targets, records, rows)
+    submitGuard.current = true
+    setIsSubmitting(true)
     try {
       // The plaintext never leaves the browser: each password is sent as its hash
       payload.members = await hashMemberPasswords(organization?.address ?? '', payload.members)
@@ -171,6 +177,9 @@ export const MembersImport = () => {
         action: buyRoomAction(error),
         ...(paymentMessage ? paymentErrorToastOptions : {}),
       })
+    } finally {
+      submitGuard.current = false
+      setIsSubmitting(false)
     }
   }
 
@@ -242,7 +251,7 @@ export const MembersImport = () => {
             onEdit={edit}
             onBack={() => setStep('match')}
             onSubmit={submit}
-            submitting={addMembers.isPending}
+            submitting={addMembers.isPending || isSubmitting}
           />
         )}
         {step === 'done' && table && submitted && (

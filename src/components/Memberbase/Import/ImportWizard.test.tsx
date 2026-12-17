@@ -1,6 +1,8 @@
+import { fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createTestMemoryRouter, render, screen, TestRouterProvider, waitFor, within } from '~src/test-utils'
 import { setReactProvidersMock } from '~src/test-utils-react-providers-mock'
+import { hashMemberPasswords } from '~utils/member-password'
 import { MembersImport } from './index'
 
 const members = vi.hoisted(() => ({
@@ -9,6 +11,12 @@ const members = vi.hoisted(() => ({
   existing: 0,
 }))
 const track = vi.hoisted(() => vi.fn())
+
+// Passes through to the real hashing, but can hold it open to test a click during it
+vi.mock('~utils/member-password', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('~utils/member-password')>()
+  return { ...actual, hashMemberPasswords: vi.fn(actual.hashMemberPasswords) }
+})
 
 vi.mock('~src/queries/members', () => ({
   useAddMembers: () => ({ mutateAsync: members.mutateAsync, isPending: false }),
@@ -315,5 +323,29 @@ describe('MembersImport', () => {
 
     expect(await screen.findByText('The same person twice?')).toBeInTheDocument()
     expect(screen.queryByText('—')).toBeNull()
+  })
+
+  it('imports once when the button is clicked again while the passwords are hashed', async () => {
+    setReactProvidersMock({
+      useOrganization: () => ({ organization: { address: '0x00000000000000000000000000000000000000AA' } }),
+    })
+    const actual = await vi.importActual<typeof import('~utils/member-password')>('~utils/member-password')
+    let release = () => {}
+    const hashing = new Promise<void>((resolve) => (release = resolve))
+    vi.mocked(hashMemberPasswords).mockImplementationOnce(async (...args) => {
+      await hashing
+      return actual.hashMemberPasswords(...args)
+    })
+    const user = userEvent.setup()
+    renderWizard()
+    await upload(user, 'Name;Email;Password\nAnna;anna@example.org;s3cret\n')
+    await user.click(await screen.findByRole('button', { name: 'Continue' }))
+
+    const importButton = screen.getByRole('button', { name: 'Import 1 member' })
+    fireEvent.click(importButton)
+    fireEvent.click(importButton)
+    release()
+
+    await waitFor(() => expect(members.mutateAsync).toHaveBeenCalledTimes(1))
   })
 })
