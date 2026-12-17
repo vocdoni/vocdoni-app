@@ -2711,7 +2711,6 @@
         "of_other": "Έχουν ψηφίσει {{count, number}} από {{total}} άτομα, το {{percent}}%."
       },
       "identified_turnout": {
-        "abstention": "Αποχή: {{abstained}}, το {{percent}}%",
         "closed": "<b>Ψήφισαν {{voted}} από τα {{identified}} ταυτοποιημένα μέλη</b><q>, το {{percent}}%</q>",
         "label": "{{voted}} από τα {{identified}} ταυτοποιημένα μέλη ψήφισαν στην ερώτηση {{number}}, το {{percent}}%.",
         "live": "<b>Έχουν ψηφίσει {{voted}} από τα {{identified}} ταυτοποιημένα μέλη</b><q>, το {{percent}}%</q>"

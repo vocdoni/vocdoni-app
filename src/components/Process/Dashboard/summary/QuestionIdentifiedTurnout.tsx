@@ -25,8 +25,7 @@ type QuestionIdentifiedTurnoutProps = Omit<StackProps, 'children'> & {
 }
 
 /**
- * Under a question's results: "231 of the 252 identified members voted, 92%" and the abstention among them, over
- * the bar. A member can vote one question and leave another, so each question has its own.
+ * Under a question's results: "231 of the 252 identified members voted, 92%", over the bar. A member can vote one question and leave another, so each question has its own.
  */
 export const QuestionIdentifiedTurnout = ({
   votes,
@@ -38,7 +37,6 @@ export const QuestionIdentifiedTurnout = ({
   const { t } = useTranslation()
   // Whoever voted identified first: a count that lags behind the votes is raised to them.
   const entered = Math.max(identified, votes)
-  const abstained = entered - votes
   const values = { voted: quantity(votes), identified: quantity(entered), percent: percentOf(votes, entered) }
   const components = { b: <Span />, q: <Span color='fg.subtle' fontWeight='normal' /> }
 
@@ -63,11 +61,6 @@ export const QuestionIdentifiedTurnout = ({
             />
           )
         }
-        aside={t('votes.summary.identified_turnout.abstention', {
-          defaultValue: 'Abstention: {{abstained}}, {{percent}}%',
-          abstained: quantity(abstained),
-          percent: percentOf(abstained, entered),
-        })}
         value={votes}
         max={entered}
         layout='compact'

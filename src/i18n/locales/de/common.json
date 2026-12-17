@@ -2711,7 +2711,6 @@
         "of_other": "{{count, number}} von {{total}} Personen haben abgestimmt, {{percent}} %."
       },
       "identified_turnout": {
-        "abstention": "Enthaltung: {{abstained}}, {{percent}} %",
         "closed": "<b>{{voted}} der {{identified}} identifizierten Mitglieder haben abgestimmt</b><q>, {{percent}} %</q>",
         "label": "{{voted}} der {{identified}} identifizierten Mitglieder haben über Frage {{number}} abgestimmt, {{percent}} %.",
         "live": "<b>{{voted}} der {{identified}} identifizierten Mitglieder haben abgestimmt</b><q>, {{percent}} %</q>"

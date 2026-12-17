@@ -27,6 +27,7 @@ const model = (questions: VotingProcessQuestion[], overrides: Partial<SummaryMod
   byQuestion: false,
   state: 'live',
   count: 231,
+  countIsFloor: false,
   countUnknown: false,
   total: 312,
   percent: 74,
@@ -54,13 +55,12 @@ describe('questionIdentified', () => {
 })
 
 describe('QuestionIdentifiedTurnout', () => {
-  it('says how many of the identified voted and how many abstained, over the bar', () => {
+  it('says how many of the identified voted, over the bar', () => {
     render(<QuestionIdentifiedTurnout votes={231} identified={252} number={1} closed />)
 
     expect(screen.getByText('231 of the 252 identified members voted').parentElement).toHaveTextContent(
       '231 of the 252 identified members voted, 92%'
     )
-    expect(screen.getByText('Abstention: 21, 8%')).toBeInTheDocument()
     const bar = screen.getByRole('progressbar', {
       name: '231 of the 252 identified members voted on question 1, 92%.',
     })
@@ -77,18 +77,16 @@ describe('QuestionIdentifiedTurnout', () => {
     render(<QuestionIdentifiedTurnout votes={231} identified={200} number={1} closed />)
 
     expect(screen.getByText('231 of the 231 identified members voted')).toBeInTheDocument()
-    expect(screen.getByText('Abstention: 0, 0%')).toBeInTheDocument()
   })
 })
 
 describe('a question row with the identified count', () => {
-  it('all at once: replaces the turnout over the census and the blank line', () => {
+  it('all at once: replaces the turnout over the census', () => {
     const questions = [question()]
     renderRow(<AllAtOnceRow question={questions[0]} index={0} model={model(questions, { identified: 252 })} />)
 
     expect(screen.getByText('231 of the 252 identified members have voted')).toBeInTheDocument()
     expect(screen.queryByText('Turnout: 231 of 312')).toBeNull()
-    expect(screen.queryByText('Nobody left it blank.')).toBeNull()
     expect(screen.getAllByRole('progressbar', { name: /identified members/ })).toHaveLength(1)
   })
 
@@ -111,7 +109,7 @@ describe('a question row with the identified count', () => {
 
   it('question by question: a closed question shows it under its bars, in the past', () => {
     const props = { question: question({ status: 'ENDED' }), number: 2, weighted: false, expanded: true }
-    renderRow(<ClosedQuestionRow {...props} electorate={312} identified={252} onToggle={() => {}} />)
+    renderRow(<ClosedQuestionRow {...props} electorate={312} identified={252} canManage onToggle={() => {}} />)
 
     expect(screen.getByText('231 of the 252 identified members voted')).toBeInTheDocument()
     expect(screen.queryByText('Turnout: 231 of 312')).toBeNull()

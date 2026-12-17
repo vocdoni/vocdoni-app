@@ -8,6 +8,7 @@ const model = (overrides: Partial<SummaryModel> = {}): SummaryModel => ({
   byQuestion: false,
   state: 'live',
   count: 184,
+  countIsFloor: false,
   countUnknown: false,
   total: 312,
   percent: 59,

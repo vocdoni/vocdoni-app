@@ -2711,7 +2711,6 @@
         "of_other": "{{total}} pertsonatik {{count, number}}k bozkatu dute, %{{percent}}."
       },
       "identified_turnout": {
-        "abstention": "Abstentzioa: {{abstained}}, %{{percent}}",
         "closed": "<b>Identifikatutako {{identified}} kideetatik {{voted}}k bozkatu dute</b><q>, %{{percent}}</q>",
         "label": "Identifikatutako {{identified}} kideetatik {{voted}}k bozkatu dute {{number}}. galderan, %{{percent}}.",
         "live": "<b>Identifikatutako {{identified}} kideetatik {{voted}}k bozkatu dute</b><q>, %{{percent}}</q>"

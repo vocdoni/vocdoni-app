@@ -2820,7 +2820,6 @@
         "of_other": "Han votat {{count, number}} de {{total}} persones, el {{percent}}%."
       },
       "identified_turnout": {
-        "abstention": "Abstenció: {{abstained}}, el {{percent}}%",
         "closed": "<b>Van votar {{voted}} dels {{identified}} membres identificats</b><q>, el {{percent}}%</q>",
         "label": "{{voted}} dels {{identified}} membres identificats han votat la pregunta {{number}}, el {{percent}}%.",
         "live": "<b>Han votat {{voted}} dels {{identified}} membres identificats</b><q>, el {{percent}}%</q>"
