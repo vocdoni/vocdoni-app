@@ -175,6 +175,11 @@ export const DoneStep = ({
             {t('members.import.done.go_to_members', { defaultValue: 'Go to Members' })}
             <Icon as={ForwardIcon} />
           </Button>
+          <Link asChild variant='row-action'>
+            <button type='button' onClick={onAgain}>
+              {t('members.import.done.again', { defaultValue: 'Import another file' })}
+            </button>
+          </Link>
         </Flex>
       </Card.Root>
     )
