@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { OAuthProvider } from '~constants'
+import { useLanguageRouting } from '~i18n/LanguageRoutingContext'
 import { api, ApiEndpoints, apiErrorDetails, ErrorCode } from './api'
 
 // The PKCE verifier and where to land afterwards, kept in this tab only: the backend redirects
@@ -19,6 +20,10 @@ export type OAuthFlow = OAuthTargets & {
   verifier: string
   intent: OAuthIntent
   createdAt: number
+  // the route language the flow started in; the targets are relative to it
+  language?: string
+  // set when the callback reloaded into `language`, so it reloads at most once
+  relocated?: boolean
 }
 
 const OAUTH_ERROR_SLUGS = [
@@ -75,16 +80,17 @@ export const takeOAuthFlow = (): OAuthFlow | null => {
 type StartOptions = {
   bearer?: string
   provider?: OAuthProvider
+  language?: string
   leave?: (url: string) => void
 }
 
 export const startOAuth = async (
   intent: OAuthIntent,
   targets: OAuthTargets,
-  { bearer, provider = 'google', leave = (url) => window.location.assign(url) }: StartOptions = {}
+  { bearer, provider = 'google', language, leave = (url) => window.location.assign(url) }: StartOptions = {}
 ) => {
   const verifier = createVerifier()
-  saveOAuthFlow({ ...targets, verifier, intent, createdAt: Date.now() })
+  saveOAuthFlow({ ...targets, verifier, intent, createdAt: Date.now(), language })
   const endpoint = intent === 'link' ? ApiEndpoints.OAuthLinkStart : ApiEndpoints.OAuthStart
   const headers = new Headers()
   if (bearer) headers.set('Authorization', `Bearer ${bearer}`)
@@ -105,6 +111,7 @@ export const startOAuth = async (
 // (the user came back from Google) gets its button back.
 export const useStartOAuth = (leave?: (url: string) => void) => {
   const [pending, setPending] = useState(false)
+  const language = useLanguageRouting()?.language
   useEffect(() => {
     const onShow = (e: PageTransitionEvent) => {
       if (e.persisted) setPending(false)
@@ -115,7 +122,7 @@ export const useStartOAuth = (leave?: (url: string) => void) => {
   const start = async (intent: OAuthIntent, targets: OAuthTargets, opts: Omit<StartOptions, 'leave'> = {}) => {
     setPending(true)
     try {
-      await startOAuth(intent, targets, { ...opts, leave })
+      await startOAuth(intent, targets, { ...opts, language, leave })
     } catch (error) {
       setPending(false)
       throw error

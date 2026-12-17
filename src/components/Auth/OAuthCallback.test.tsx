@@ -1,8 +1,9 @@
 import { Route, Routes as RRRoutes } from 'react-router'
+import { LanguageRoutingContext } from '~i18n/LanguageRoutingContext'
 import { render, screen, TestMemoryRouter, waitFor } from '~src/test-utils'
 import { getAuthMock, setAuthMock } from '~src/test-utils-react-providers-mock'
 import { AnalyticsEvents, OAUTH_CALLBACK_DONE_EVENT } from '~utils/analytics'
-import { saveOAuthFlow } from './oauthFlow'
+import { saveOAuthFlow, takeOAuthFlow } from './oauthFlow'
 import OAuthCallback from './OAuthCallback'
 
 const apiMock = vi.fn()
@@ -40,17 +41,29 @@ const flow = (over = {}) =>
     ...over,
   })
 
-const renderAt = (hash: string) => {
-  window.history.replaceState(null, '', '/account/oauth/callback' + hash)
-  return render(
+const renderAt = (
+  hash: string,
+  { language, relocate }: { language?: string; relocate?: (url: string) => void } = {}
+) => {
+  window.history.replaceState(null, '', (language ? `/${language}` : '') + '/account/oauth/callback' + hash)
+  const routes = (
     <TestMemoryRouter initialEntries={['/account/oauth/callback' + hash]}>
       <RRRoutes>
-        <Route path='/account/oauth/callback' element={<OAuthCallback />} />
+        <Route path='/account/oauth/callback' element={<OAuthCallback relocate={relocate} />} />
         {['/admin', '/new', '/account/signin', '/admin/profile'].map((p) => (
           <Route key={p} path={p} element={<div>at {p}</div>} />
         ))}
       </RRRoutes>
     </TestMemoryRouter>
+  )
+  return render(
+    language ? (
+      <LanguageRoutingContext.Provider value={{ language, setLanguage: vi.fn() }}>
+        {routes}
+      </LanguageRoutingContext.Provider>
+    ) : (
+      routes
+    )
   )
 }
 
@@ -138,6 +151,34 @@ describe('OAuthCallback', () => {
     await screen.findByText('at /account/signin')
     expect(toastMock.mock.calls[0][0].description).toMatch(/Account page|link/i)
     expect(getAuthMock().setSession).not.toHaveBeenCalled()
+  })
+
+  // the server picks the callback's language; the flow's targets belong to the one it started in
+  it('reloads into the language the flow started in, keeping the flow and the code', async () => {
+    flow({ language: 'ca' })
+    const relocate = vi.fn()
+    renderAt('#code=abc', { language: 'en', relocate })
+    await waitFor(() => expect(relocate).toHaveBeenCalledWith('/ca/account/oauth/callback#code=abc'))
+    expect(apiMock).not.toHaveBeenCalled()
+    expect(takeOAuthFlow()?.language).toBe('ca')
+  })
+
+  it('finishes in place after one reload even if the route language still differs', async () => {
+    flow({ language: 'ca', relocated: true })
+    const relocate = vi.fn()
+    apiMock.mockResolvedValueOnce({ token: 't', expirity: 'e', registered: false, linked: false })
+    renderAt('#code=abc', { language: 'en', relocate })
+    await screen.findByText('at /admin')
+    expect(relocate).not.toHaveBeenCalled()
+  })
+
+  it('finishes in place when the flow started in the same language', async () => {
+    flow({ language: 'ca' })
+    const relocate = vi.fn()
+    apiMock.mockResolvedValueOnce({ token: 't', expirity: 'e', registered: false, linked: false })
+    renderAt('#code=abc', { language: 'ca', relocate })
+    await screen.findByText('at /admin')
+    expect(relocate).not.toHaveBeenCalled()
   })
 
   it('treats a missing flow as expired for a logged-out user', async () => {

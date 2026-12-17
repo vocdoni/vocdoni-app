@@ -1,5 +1,16 @@
+import { act, renderHook } from '@testing-library/react'
+import { createElement, type PropsWithChildren } from 'react'
+import { LanguageRoutingContext } from '~i18n/LanguageRoutingContext'
 import { ApiError, ErrorCode } from './api'
-import { challengeOf, createVerifier, oauthErrorSlug, saveOAuthFlow, startOAuth, takeOAuthFlow } from './oauthFlow'
+import {
+  challengeOf,
+  createVerifier,
+  oauthErrorSlug,
+  saveOAuthFlow,
+  startOAuth,
+  takeOAuthFlow,
+  useStartOAuth,
+} from './oauthFlow'
 
 const fetchMock = vi.fn()
 
@@ -113,6 +124,16 @@ describe('oauthFlow', () => {
     expect(() =>
       saveOAuthFlow({ verifier: 'v', intent: 'login', returnTo: '/', registeredTo: '/', errorTo: '/', createdAt: 0 })
     ).toThrow()
+  })
+
+  // the backend returns to the unprefixed callback, so the flow keeps the language it started in
+  it('stores the route language with the flow', async () => {
+    fetchMock.mockResolvedValueOnce(okJSON({ authorizationURL: 'https://idp/' }))
+    const wrapper = ({ children }: PropsWithChildren) =>
+      createElement(LanguageRoutingContext.Provider, { value: { language: 'ca', setLanguage: vi.fn() } }, children)
+    const { result } = renderHook(() => useStartOAuth(vi.fn()), { wrapper })
+    await act(() => result.current.start('login', { returnTo: '/admin', registeredTo: '/new', errorTo: '/' }))
+    expect(takeOAuthFlow()?.language).toBe('ca')
   })
 
   it('maps exchange errors to toast slugs', () => {

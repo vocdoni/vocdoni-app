@@ -4,22 +4,31 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { PageLoader } from '~components/ui/Loader'
 import { useToast } from '~components/Toast'
+import { useLanguageRouting } from '~i18n/LanguageRoutingContext'
+import { localizePublicPath } from '~i18n/public-language'
+import { useLanguagesEnv } from '~src/app-env'
 import { QueryKeys } from '~src/queries/keys'
 import { Routes } from '~src/router/routes'
 import { AnalyticsEvent, AnalyticsEvents, OAUTH_CALLBACK_DONE_EVENT, rememberSignupMethod } from '~utils/analytics'
 import { safeAppPath } from '~utils/url'
 import { api, ApiEndpoints } from './api'
-import { isOAuthErrorSlug, oauthErrorSlug, OAuthErrorSlug, takeOAuthFlow } from './oauthFlow'
+import { isOAuthErrorSlug, oauthErrorSlug, OAuthErrorSlug, saveOAuthFlow, takeOAuthFlow } from './oauthFlow'
 import { useAuth } from './useAuth'
 
 type ExchangeResponse = { token: string; expirity: string; registered: boolean; linked: boolean }
 
-const OAuthCallback = () => {
+type OAuthCallbackProps = {
+  relocate?: (url: string) => void
+}
+
+const OAuthCallback = ({ relocate = (url) => window.location.replace(url) }: OAuthCallbackProps) => {
   const { t } = useTranslation()
   const toast = useToast()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const { setSession, refreshAddresses, bearedFetch, isAuthenticated } = useAuth()
+  const routeLanguage = useLanguageRouting()?.language
+  const supportedLanguages = Object.keys(useLanguagesEnv())
   // StrictMode runs effects twice; the flow and the code are single-use
   const ran = useRef(false)
 
@@ -52,9 +61,24 @@ const OAuthCallback = () => {
   useEffect(() => {
     if (ran.current) return
     ran.current = true
+    const flow = takeOAuthFlow()
+    // The server picks the callback's language, so reload into the one the flow's targets are
+    // relative to, keeping the flow and the code for that page.
+    if (
+      flow?.language &&
+      !flow.relocated &&
+      routeLanguage &&
+      flow.language !== routeLanguage &&
+      supportedLanguages.includes(flow.language)
+    ) {
+      try {
+        saveOAuthFlow({ ...flow, relocated: true })
+        const { pathname, hash } = window.location
+        return relocate(localizePublicPath({ pathname, language: flow.language, supportedLanguages }) + hash)
+      } catch {}
+    }
     const params = new URLSearchParams(window.location.hash.slice(1))
     window.history.replaceState(window.history.state, '', window.location.pathname)
-    const flow = takeOAuthFlow()
     // analytics stay off on this page until the done event, which carries these to them
     const events: AnalyticsEvent[] = []
 
