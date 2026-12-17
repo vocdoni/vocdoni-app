@@ -1005,7 +1005,13 @@ on('GET', '/jobs/([^/]+)', (m) => {
     const pending = Date.now() - startedAt < SLOW_JOB_MS
     return { jobId: m[1], type: 'set_process_status', status: pending ? 'pending' : 'completed', errors: [] }
   }
-  return { jobId: m[1], type: 'org_members', status: 'completed', progress: 100, total: 0, added: 0, errors: [] }
+  return {
+    jobId: m[1],
+    type: 'org_members',
+    status: 'completed',
+    errors: [],
+    result: { progress: 100, total: 0, added: 0 },
+  }
 })
 on('GET', '/processes', (m, q) => {
   let list = PROCESSES.filter((p) => !p.unlisted)

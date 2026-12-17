@@ -192,8 +192,20 @@ describe('MembersImport', () => {
     expect(members.mutateAsync).toHaveBeenCalledTimes(1)
   })
 
+  it.each([
+    ['no result at all', undefined],
+    ['a total but no added count', { total: 3 }],
+  ])('offers a retry when the server failed the job with %s', async (_, result) => {
+    members.job = { jobId: 'job-1', status: 'failed', result, errors: [] }
+    const user = userEvent.setup()
+    renderWizard()
+    await importFile(user)
+
+    expect(await screen.findByRole('button', { name: 'Try again' })).toBeInTheDocument()
+  })
+
   it('offers no retry once the failed job has added rows, only the way to Members', async () => {
-    members.job = { jobId: 'job-1', status: 'failed', result: { added: 1, total: 2, progress: 50 }, errors: [] }
+    members.job = { jobId: 'job-1', status: 'failed', result: { added: 2, total: 2, progress: 100 }, errors: [] }
     const user = userEvent.setup()
     renderWizard()
     await importFile(user)
@@ -211,6 +223,7 @@ describe('MembersImport', () => {
     await importFile(user)
 
     expect(await screen.findByRole('heading', { name: 'We can’t tell how the import is going' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Importing' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull()
     await user.click(screen.getByRole('button', { name: 'Check again' }))
     expect(members.refetch).toHaveBeenCalledTimes(1)

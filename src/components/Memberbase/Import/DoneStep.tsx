@@ -155,8 +155,9 @@ export const DoneStep = ({
         ? t('members.import.done.back_to_vote', { defaultValue: 'Back to the vote' })
         : t('members.import.done.back', { defaultValue: 'Go back' })
 
-  // A retry sends the whole file again: only safe when the failed job added no row
-  if (job.failed && job.data?.result?.added !== 0) {
+  // A retry sends the whole file again: only safe when the failed job added no row. The backend
+  // leaves `added` out when it is 0, so a missing count is none
+  if (job.failed && (job.data?.result?.added ?? 0) > 0) {
     // Some rows are in: a retry would add them again, so the copy only asks to check the list
     return (
       <Card.Root variant='section' size='sm' gap='4' alignItems='flex-start'>
