@@ -1,7 +1,7 @@
 import { Box, Button, Card, Checkbox, Flex, Icon, Table, Text, useDisclosure } from '@chakra-ui/react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useOutletContext, useSearchParams } from 'react-router'
+import { useLocation, useNavigate, useOutletContext, useSearchParams } from 'react-router'
 import { useOrganization, useRoutedPagination } from '@vocdoni/react-components'
 import RoutedPaginatedTableFooter from '~components/Pagination/PaginatedTableFooter'
 import {
@@ -30,7 +30,7 @@ import { MembersList, SortableColumnHeader } from './MembersTableView'
 import { MembersCardList } from './MembersCards'
 import { useCensusParam, useGoToFirstPage, useMemberFilters, writeMemberSort } from './membersNavigation'
 import { MembersRangeSummary } from './MembersFooter'
-import { MembersHeaderActions } from './MembersHeaderActions'
+import { AddMembersMenu } from './MembersHeaderActions'
 import { DiscardChangesDialog, NEW_MEMBER, useOpenMember } from './MembersShared'
 import { ViewHeader } from './ViewHeader'
 import { type MemberbaseTabsContext } from '..'
@@ -56,6 +56,8 @@ const MembersTable = () => {
   } = useTable()
   const openMember = useOpenMember(data)
   const addTrigger = useRef<HTMLButtonElement>(null)
+  const location = useLocation()
+  const navigate = useNavigate()
   const { organization } = useOrganization()
   const { currentAddress } = useAuth()
   const accountId = readAccountId(currentAddress)
@@ -75,6 +77,13 @@ const MembersTable = () => {
   useEffect(() => {
     if (address && !censusId && hasMemberDraft(address)) openMember.openNew()
   }, [address])
+  // The import page's "Add one member" card asks for the new row on arrival, once: a reload must not reopen it
+  const asksToAdd = Boolean((location.state as { addMember?: boolean } | null)?.addMember)
+  useEffect(() => {
+    if (!asksToAdd) return
+    openMember.openNew()
+    navigate(`${location.pathname}${location.search}`, { replace: true, state: null })
+  }, [asksToAdd])
   const { data: summary } = useMembersSummary({ groupId: censusId ?? undefined })
   const total = summary?.total
   const { labels, conditions, isFiltered } = useMemberFilters()
@@ -110,9 +119,10 @@ const MembersTable = () => {
   const count = pagination?.totalItems ?? 0
   // Nothing is said until the list has loaded: its fallback pagination reads "0 members" while loading.
   const isCountKnown = !isLoading && !error && (!searching || total !== undefined)
-  // An empty census gets its own message in place of the table, once its members have loaded. A filter that
-  // matches nobody is not an empty census: that case is the table's own empty state.
-  const isEmptyCensus = !!censusId && isCountKnown && count === 0 && !searching
+  // An empty census or organization gets its own message in place of the table, once its members have loaded. A
+  // filter that matches nobody is not empty: that case is the table's own empty state. The new member row needs
+  // the list to sit in, so an open one shows the (empty) list instead.
+  const isEmptyList = isCountKnown && count === 0 && !searching && !openMember.isNewOpen
   const countText = searching
     ? t('members.table.count_of', {
         defaultValue: '{{count, number}} member of {{total, number}}',
@@ -185,7 +195,7 @@ const MembersTable = () => {
         </Flex>
       </ViewHeader>
       <Card.Root ref={openMember.openRow.listRef} tabIndex={-1} variant='frame' selectable focusTarget>
-        {!isEmptyCensus && (
+        {!isEmptyList && (
           <Card.Header data-selected={selectedRows.length > 0 || undefined}>
             {selectedRows.length > 0 ? (
               <MemberBulkActions selection={selection} onDelete={openDeleteSelected} onNewCensus={onOpenNewCensus} />
@@ -198,26 +208,38 @@ const MembersTable = () => {
                 {censusId ? (
                   <Button size='sm' variant='outline' onClick={onOpenAddMembers}>
                     <Icon as={AddIcon} />
-                    {t('members.censuses.add_members', { defaultValue: 'Add members' })}
+                    {t('members.censuses.add_members_to_census', { defaultValue: 'Add members to the census' })}
                   </Button>
                 ) : (
-                  <MembersHeaderActions onAddOne={openMember.openNew} triggerRef={addTrigger} />
+                  <AddMembersMenu size='sm' onAddOne={openMember.openNew} triggerRef={addTrigger} />
                 )}
               </Flex>
             )}
           </Card.Header>
         )}
-        {isEmptyCensus ? (
+        {isEmptyList ? (
           <Card.Body px='6'>
-            <EmptyState
-              size='lg'
-              title={t('members.censuses.empty_census', { defaultValue: 'This census has no members yet.' })}
-            >
-              <Button variant='outline' onClick={onOpenAddMembers}>
-                <Icon as={AddIcon} />
-                {t('members.censuses.add_members', { defaultValue: 'Add members' })}
-              </Button>
-            </EmptyState>
+            {censusId ? (
+              <EmptyState
+                size='lg'
+                title={t('members.censuses.empty_census', { defaultValue: 'This census has no members yet.' })}
+              >
+                <Button variant='outline' onClick={onOpenAddMembers}>
+                  <Icon as={AddIcon} />
+                  {t('members.censuses.add_members', { defaultValue: 'Add members' })}
+                </Button>
+              </EmptyState>
+            ) : (
+              <EmptyState
+                size='lg'
+                title={t('members.empty.first_title', { defaultValue: 'You have no members yet' })}
+                description={t('members.empty.first_description', {
+                  defaultValue: 'Import your list or add them one by one.',
+                })}
+              >
+                <AddMembersMenu onAddOne={openMember.openNew} triggerRef={addTrigger} />
+              </EmptyState>
+            )}
           </Card.Body>
         ) : layout.current ? (
           <Box p='4'>
