@@ -245,9 +245,19 @@ describe('OAuthCallback', () => {
     expect(toastMock).toHaveBeenCalledWith(expect.objectContaining({ status: 'error' }))
   })
 
+  // a link flow that outlived its TTL at Google must not end silently with Google unlinked
+  it('shows the expired error to a signed-in user returning with a code but no flow', async () => {
+    setAuthMock({ isAuthenticated: true, setSession: vi.fn(), refreshAddresses: vi.fn(), bearedFetch: bearedFetchMock })
+    flow({ intent: 'link', createdAt: Date.now() - 11 * 60_000 })
+    renderAt('#code=abc')
+    await screen.findByText('at /admin')
+    expect(bearedFetchMock).not.toHaveBeenCalled()
+    expect(toastMock).toHaveBeenCalledWith(expect.objectContaining({ status: 'error' }))
+  })
+
   it('navigates to dashboard silently when no flow and already logged in', async () => {
     setAuthMock({ isAuthenticated: true, setSession: vi.fn(), refreshAddresses: vi.fn(), bearedFetch: bearedFetchMock })
-    renderAt('#code=abc')
+    renderAt('')
     await screen.findByText('at /admin')
     expect(apiMock).not.toHaveBeenCalled()
     expect(bearedFetchMock).not.toHaveBeenCalled()
