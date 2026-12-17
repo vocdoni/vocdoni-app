@@ -6,6 +6,7 @@ import {
   FieldLabel as FormLabel,
   Input,
   NumberInput,
+  Text,
 } from '@chakra-ui/react'
 import { useState } from 'react'
 import { Controller } from 'react-hook-form'
@@ -68,7 +69,12 @@ export const MemberFields = ({ form, foldExtra = false }: MemberFieldsProps) => 
     return (
       <FormControl key={col.id} invalid={!!errors[col.id]}>
         <FormLabel>
-          {isName ? `${col.label} ${t('memberbase.form.required', { defaultValue: '(required)' })}` : col.label}
+          {col.label}
+          {isName && (
+            <Text as='span' color='fg.subtle' fontWeight='normal'>
+              {t('memberbase.form.required', { defaultValue: '(required)' })}
+            </Text>
+          )}
         </FormLabel>
         {isWeighted ? (
           <Controller

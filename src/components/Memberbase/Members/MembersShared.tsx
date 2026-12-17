@@ -93,9 +93,13 @@ export const useOpenMember = (members: Member[]) => {
     closeOpen()
     setTimeout(() => listRef.current?.focus({ preventScroll: true }))
   }
-  // Called right before the row's buy action navigates: the guard lets that move through, with the edits kept
+  // Called right before the row's buy action navigates: the guard lets that move through, with the edits kept.
+  // The router reads the blocker as navigate starts, so the pass expires after this tick if nothing navigated.
   const allowNextLeave = () => {
     leavingOnPurpose.current = true
+    setTimeout(() => {
+      leavingOnPurpose.current = false
+    }, 0)
   }
 
   return {
