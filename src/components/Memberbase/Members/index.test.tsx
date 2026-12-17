@@ -18,6 +18,7 @@ import type { Group } from '~src/queries/groups'
 import type { MemberLabel } from '~src/queries/labels'
 import { TableProvider } from '../TableProvider'
 import MembersTable from './index'
+import { clearMemberDraft, saveMemberDraft } from './memberDraft'
 
 const outletContext = vi.hoisted(() => ({ debouncedSearch: '' }))
 // jsdom does not tell a mounted table about a breakpoint change, so a test flips the layout here.
@@ -29,6 +30,19 @@ const editState = vi.hoisted(() => ({ isPending: false }))
 const editMutate = vi.hoisted(() => vi.fn())
 const invalidateMembers = vi.hoisted(() => vi.fn(() => Promise.resolve([])))
 const labelsState = vi.hoisted(() => ({ labels: [] as MemberLabel[] }))
+const addMutate = vi.hoisted(() => vi.fn())
+// The toast action of a refused add: choosing it keeps the member, then leaves the page, as the real action does
+const buy = vi.hoisted(() => ({ leave: undefined as undefined | (() => void) }))
+
+vi.mock('~components/Pricing/useBuyRoomAction', () => ({
+  useBuyRoomAction: () => (_error: unknown, onBuy?: (target: unknown) => void) => ({
+    label: 'Add voter places',
+    onClick: () => {
+      onBuy?.({ processId: '6650f0c0c0c0c0c0c0c0c0c0', censusSize: 700, dueCents: 2000 })
+      buy.leave?.()
+    },
+  }),
+}))
 
 vi.mock('~components/ui/useTableAsCards', async (importOriginal) => {
   const actual = await importOriginal<typeof import('~components/ui/useTableAsCards')>()
@@ -58,6 +72,7 @@ vi.mock('~src/queries/members', async (importOriginal) => {
     useDeleteMembers: () => ({ mutate: vi.fn(), mutateAsync: vi.fn(), isPending: false }),
     useEditMember: () => ({ mutate: editMutate, isPending: editState.isPending }),
     useInvalidateMembers: () => invalidateMembers,
+    useAddMembers: () => ({ mutate: addMutate, isPending: false }),
   }
 })
 
@@ -1053,6 +1068,89 @@ describe('MembersTable unsaved member edits', () => {
     await waitFor(() => expect(router.state.location.search).toBe('?sortBy=surname&sortOrder=asc'))
     expect(screen.queryByLabelText('First name')).not.toBeInTheDocument()
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  })
+})
+
+describe('MembersTable new member row', () => {
+  const ORG = '0x00000000000000000000000000000000000000AA'
+  const processId = '6650f0c0c0c0c0c0c0c0c0c0'
+
+  beforeEach(() => {
+    setDesktop(true)
+    clearMemberDraft()
+    addMutate.mockReset()
+    buy.leave = undefined
+    groupsState.censuses = [census('c1', 'Board', 2)]
+    setReactProvidersMock({ useOrganization: () => ({ organization: { address: ORG } }) })
+  })
+
+  afterEach(() => {
+    clearMemberDraft()
+    resetReactProvidersMock()
+  })
+
+  it('closes the row on Save member, and hands focus back to the Add Member button', async () => {
+    const user = userEvent.setup()
+    addMutate.mockImplementation((_payload, options) => options.onSuccess())
+    renderMembers()
+
+    await user.click(screen.getByRole('button', { name: 'Add Member' }))
+    await user.type(screen.getByLabelText(/^First Name/), 'Grace')
+    await user.click(screen.getByRole('button', { name: 'Save member' }))
+
+    await waitFor(() => expect(screen.queryByText('New member')).not.toBeInTheDocument())
+    expect(screen.getByRole('button', { name: 'Add Member' })).toHaveFocus()
+  })
+
+  it('reopens a refused member in the new row, filled in', async () => {
+    saveMemberDraft({ organization: ORG, processId, values: { name: 'Grace', surname: 'Hopper' }, passwordHash: 'h' })
+    renderMembers()
+
+    expect(await screen.findByText('New member')).toBeInTheDocument()
+    expect(screen.getByLabelText(/^First Name/)).toHaveValue('Grace')
+  })
+
+  it('closes a clean new row when the view changes to a census', async () => {
+    const user = userEvent.setup()
+    const view = renderMembers()
+
+    await user.click(screen.getByRole('button', { name: 'Add Member' }))
+    expect(screen.getByText('New member')).toBeInTheDocument()
+    await act(async () => {
+      await view.router.navigate('/admin/memberbase/members/1?census=c1')
+    })
+
+    await waitFor(() => expect(screen.queryByText('New member')).not.toBeInTheDocument())
+  })
+
+  it('gives way to the empty list while the row is open, and takes it back once the row closes', async () => {
+    const user = userEvent.setup()
+    renderMembers(undefined, {}, [])
+    expect(screen.getByText('No members found')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Add Member' }))
+    expect(screen.getByText('New member')).toBeInTheDocument()
+    expect(screen.queryByText('No members found')).not.toBeInTheDocument()
+
+    await user.keyboard('{Escape}')
+    expect(screen.getByText('No members found')).toBeInTheDocument()
+  })
+
+  it('lets the buy action of a refused add leave with the typed member, without the discard dialog', async () => {
+    const user = userEvent.setup()
+    addMutate.mockImplementation((_payload, options) => options.onError(new Error('payment required')))
+    const view = renderMembers()
+    buy.leave = () => {
+      void view.router.navigate('/admin/elsewhere')
+    }
+
+    await user.click(screen.getByRole('button', { name: 'Add Member' }))
+    await user.type(screen.getByLabelText(/^First Name/), 'Grace')
+    await user.click(screen.getByRole('button', { name: 'Save member' }))
+    await user.click(await screen.findByRole('button', { name: 'Add voter places' }))
+
+    await waitFor(() => expect(view.router.state.location.pathname).toBe('/admin/elsewhere'))
+    expect(screen.queryByText('Discard your changes?')).not.toBeInTheDocument()
   })
 })
 

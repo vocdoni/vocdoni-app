@@ -1,6 +1,6 @@
 import { hashMemberPassword } from '@vocdoni/api-client'
 import { useOrganization } from '@vocdoni/react-components'
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { createElement, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import {
@@ -12,7 +12,7 @@ import { useBuyRoomAction } from '~components/Pricing/useBuyRoomAction'
 import { useToast } from '~components/Toast'
 import { Member, useAddMembers, useEditMember, useInvalidateMembers } from '~src/queries/members'
 import { isValidMemberPassword } from '~utils/member-password'
-import { saveMemberDraft, takeMemberDraft } from './memberDraft'
+import { clearMemberDraft, saveMemberDraft, takeMemberDraft } from './memberDraft'
 import { useTable } from '../TableProvider'
 
 type MemberFormData = Record<string, string>
@@ -25,6 +25,8 @@ type UseMemberFormOptions = {
   // The list is searched or filtered, so the new member may not show in it
   narrowed?: boolean
   onDone: () => void
+  // Called when a refused add's buy action leaves the page, before it does
+  onBuy?: () => void
 }
 
 const stringifyObjectValues = (obj: Record<string, any>) =>
@@ -37,6 +39,7 @@ export const useMemberForm = ({
   restoreDraft = false,
   narrowed = false,
   onDone,
+  onBuy,
 }: UseMemberFormOptions) => {
   const { t } = useTranslation()
   const toast = useToast()
@@ -192,12 +195,17 @@ export const useMemberForm = ({
 
     const handleSuccess = () => {
       toast({
+        // ph-no-capture: the add title names the member, which session replays must not record.
         title: isEdit
           ? t('memberbase.edit_member.success', { defaultValue: 'Member updated successfully!' })
-          : t('memberbase.add_member.success', {
-              defaultValue: 'You added {{name}}.',
-              name: [name, surname].filter(Boolean).join(' '),
-            }),
+          : createElement(
+              'span',
+              { className: 'ph-no-capture' },
+              t('memberbase.add_member.success', {
+                defaultValue: 'You added {{name}}.',
+                name: [name, surname].filter(Boolean).join(' '),
+              })
+            ),
         description: narrowed
           ? t('memberbase.add_member.success_hidden', {
               defaultValue: 'If you do not see them, clear the search or the filters.',
@@ -215,6 +223,8 @@ export const useMemberForm = ({
       setPasswordEdited(false)
       setNationalIdEdited(false)
       setKeptPasswordHash(undefined)
+      // The member is in: a refused one kept for buying must not reopen once it is added
+      if (!isEdit) clearMemberDraft()
       invalidateMembers()
       onDone()
     }
@@ -235,6 +245,7 @@ export const useMemberForm = ({
                 values: stringifyObjectValues(values),
                 passwordHash: sentPasswordHash,
               })
+              onBuy?.()
             }
           : undefined
       toast({

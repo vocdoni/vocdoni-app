@@ -12,10 +12,12 @@ type MemberNewFormProps = {
   actionRef?: RefObject<HTMLButtonElement | null>
   onEditsChange?: (edits: OpenEdits) => void
   narrowed?: boolean
+  // The refused add's buy action leaves the page: the list must let that move through
+  onBuy?: () => void
 }
 
 // The form of a member that does not exist yet. It has no labels and no delete: both need the member's id.
-export const MemberNewForm = ({ onClose, actionRef, onEditsChange, narrowed = false }: MemberNewFormProps) => {
+export const MemberNewForm = ({ onClose, actionRef, onEditsChange, narrowed = false, onBuy }: MemberNewFormProps) => {
   const { t } = useTranslation()
   // Which save button was pressed. A ref, as the save lands after the click and reads it then.
   const addAnother = useRef(false)
@@ -27,6 +29,7 @@ export const MemberNewForm = ({ onClose, actionRef, onEditsChange, narrowed = fa
   const form = useMemberForm({
     restoreDraft: true,
     narrowed,
+    onBuy,
     onDone: () => {
       if (!addAnother.current) {
         onClose()
@@ -126,11 +129,12 @@ const useNewRowClose = (openMember: OpenMember, addTrigger: RefObject<HTMLButton
   return { close, tryClose }
 }
 
+// Its two parts are direct children, so the card's header spaces them and the row's wrapper lays them out.
 const NewMemberHeader = ({ onClose }: { onClose: () => void }) => {
   const { t } = useTranslation()
 
   return (
-    <Flex align='center' justify='space-between' gap='2'>
+    <>
       <Text textStyle='body-strong'>{t('members.new.title', { defaultValue: 'New member' })}</Text>
       <IconButton
         variant='ghost'
@@ -141,7 +145,7 @@ const NewMemberHeader = ({ onClose }: { onClose: () => void }) => {
       >
         <ChevronDownIcon />
       </IconButton>
-    </Flex>
+    </>
   )
 }
 
@@ -158,14 +162,15 @@ export const MemberNewRow = ({ openMember, addTrigger, narrowed }: MemberNewRowP
   return (
     <Table.Row data-current>
       <Table.Cell colSpan={COLUMN_COUNT} className='ph-no-capture'>
-        <Box px={{ base: '0', md: '4' }} pt='3'>
+        <Flex align='center' justify='space-between' gap='2' px={{ base: '0', md: '4' }} pt='3'>
           <NewMemberHeader onClose={tryClose} />
-        </Box>
+        </Flex>
         <MemberNewForm
           onClose={close}
           actionRef={openMember.openRow.actionRef}
           onEditsChange={openMember.openRow.onEditsChange}
           narrowed={narrowed}
+          onBuy={openMember.allowNextLeave}
         />
       </Table.Cell>
     </Table.Row>
@@ -186,6 +191,7 @@ export const MemberNewCard = ({ openMember, addTrigger, narrowed }: MemberNewRow
         actionRef={openMember.openRow.actionRef}
         onEditsChange={openMember.openRow.onEditsChange}
         narrowed={narrowed}
+        onBuy={openMember.allowNextLeave}
       />
     </Card.Root>
   )

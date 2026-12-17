@@ -1,4 +1,10 @@
-import { clearMemberDraft, hasMemberDraft, markMemberDraftBought, saveMemberDraft, takeMemberDraft } from './memberDraft'
+import {
+  clearMemberDraft,
+  hasMemberDraft,
+  markMemberDraftBought,
+  saveMemberDraft,
+  takeMemberDraft,
+} from './memberDraft'
 
 const ORG = '0x00000000000000000000000000000000000000AA'
 const processId = '6650f0c0c0c0c0c0c0c0c0c0'

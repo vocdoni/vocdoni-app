@@ -49,7 +49,15 @@ export const useOpenMember = (members: Member[]) => {
   const listRef = useRef<HTMLDivElement>(null)
   // A page or sort change would unmount the open row and drop its edits, so the router asks first. Search is not a
   // navigation: its input is disabled while the row has edits (see MemberFilters).
-  const blocker = useBlocker(hasChanges)
+  // The buy action of a refused add leaves the page on purpose, with the member kept: that one move is let through
+  const leavingOnPurpose = useRef(false)
+  const blocker = useBlocker(() => {
+    if (leavingOnPurpose.current) {
+      leavingOnPurpose.current = false
+      return false
+    }
+    return hasChanges
+  })
   // A move the router is holding goes on once the open row has nothing to lose: saved, closed, or its member gone.
   useEffect(() => {
     if (blocker.state === 'blocked' && !hasChanges) blocker.proceed()
@@ -85,6 +93,10 @@ export const useOpenMember = (members: Member[]) => {
     closeOpen()
     setTimeout(() => listRef.current?.focus({ preventScroll: true }))
   }
+  // Called right before the row's buy action navigates: the guard lets that move through, with the edits kept
+  const allowNextLeave = () => {
+    leavingOnPurpose.current = true
+  }
 
   return {
     openId,
@@ -94,6 +106,7 @@ export const useOpenMember = (members: Member[]) => {
     closeOpen,
     deleteOpen,
     openRow: { actionRef, listRef, onEditsChange: setEdits },
+    allowNextLeave,
     blocker,
     hasChanges,
     isSubmitting,

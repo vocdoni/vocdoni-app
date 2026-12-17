@@ -6,7 +6,6 @@ import {
   FieldLabel as FormLabel,
   Input,
   NumberInput,
-  Text,
 } from '@chakra-ui/react'
 import { useState } from 'react'
 import { Controller } from 'react-hook-form'
@@ -43,8 +42,9 @@ export const MemberFields = ({ form, foldExtra = false }: MemberFieldsProps) => 
     setNationalIdEdited,
   } = form
   const { errors } = methods.formState
-  // A refused weight or password must be seen to be fixed
-  const extraOpen = showExtra || EXTRA_COLUMNS.some((id) => !!errors[id])
+  // A refused weight or password stays open, and its toggle goes, until it is fixed
+  const extraErrors = EXTRA_COLUMNS.some((id) => !!errors[id])
+  const extraOpen = showExtra || extraErrors
   const isFolded = (id: string) => foldExtra && EXTRA_COLUMNS.includes(id)
   const hasFolded = columns.some((col) => isFolded(col.id))
 
@@ -68,13 +68,7 @@ export const MemberFields = ({ form, foldExtra = false }: MemberFieldsProps) => 
     return (
       <FormControl key={col.id} invalid={!!errors[col.id]}>
         <FormLabel>
-          {col.label}
-          {isName && (
-            <Text as='span' color='fg.subtle'>
-              {' '}
-              {t('memberbase.form.required', { defaultValue: '(required)' })}
-            </Text>
-          )}
+          {isName ? `${col.label} ${t('memberbase.form.required', { defaultValue: '(required)' })}` : col.label}
         </FormLabel>
         {isWeighted ? (
           <Controller
@@ -177,7 +171,7 @@ export const MemberFields = ({ form, foldExtra = false }: MemberFieldsProps) => 
   return (
     <>
       {columns.filter((col) => !isFolded(col.id)).map(renderField)}
-      {hasFolded && (
+      {hasFolded && !extraErrors && (
         <Button
           variant='disclosure'
           size='sm'

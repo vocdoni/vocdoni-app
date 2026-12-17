@@ -102,6 +102,21 @@ describe('MemberNewForm saving', () => {
 
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1))
     expect(invalidateMembers).toHaveBeenCalledTimes(1)
+    // The toast names the member, so it stays out of session replays
+    expect(screen.getByText('You added Ada.')).toHaveClass('ph-no-capture')
+  })
+
+  it('drops a refused draft that is still kept once its member is added', async () => {
+    const user = userEvent.setup()
+    addMutate.mockImplementation((_payload, options) => options.onSuccess())
+    render(<MemberNewForm onClose={vi.fn()} />)
+
+    await user.type(await nameField(), 'Ada')
+    saveMemberDraft({ organization: ORG, processId: 'p', values: { name: 'Old' } })
+    await user.click(screen.getByRole('button', { name: 'Save member' }))
+
+    await waitFor(() => expect(addMutate).toHaveBeenCalledTimes(1))
+    expect(takeMemberDraft(ORG)).toBeUndefined()
   })
 
   it('saves on Enter, as the primary button does', async () => {
