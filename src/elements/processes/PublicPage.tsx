@@ -1,15 +1,13 @@
 import type { Organization, VotingProcessResponse } from '@vocdoni/api-types'
 import { OrganizationProvider } from '@vocdoni/react-components'
-import { lazy, Suspense } from 'react'
 import { StaticLegalNotice } from '~components/Layout/LegalNotice'
+// Static on purpose: the server renders with renderToString, which sends only a lazy boundary's fallback.
+import ArchiveProcessView from '~components/Process/Archive/View'
 import { VoterPage } from '~components/Process/voter/VoterPage'
-import { PageLoader } from '~components/ui/Loader'
 import { PrefetchedStaleTime } from '~constants'
 import { useLocalizedText } from '~src/legacy/use-localized-text'
 import type { LegacyElection, LegacyOrganization } from '~src/legacy/vochain-archive'
 import type { ProcessBrand } from '~utils/process-brand'
-
-const ArchiveProcessView = lazy(() => import('~components/Process/Archive/View'))
 
 type PublicProcessPageProps = {
   id: string
@@ -47,9 +45,7 @@ const PublicProcessPage = ({
 
     return (
       <>
-        <Suspense fallback={<PageLoader />}>
-          <ArchiveProcessView election={legacyElection} />
-        </Suspense>
+        <ArchiveProcessView election={legacyElection} />
         <StaticLegalNotice orgName={orgName} />
       </>
     )

@@ -104,6 +104,7 @@ describe('PublicProcessPage static imports', () => {
         'src/elements/PublicLayout.tsx',
         'src/elements/processes/PublicPage.tsx',
         'src/components/Process/voter/VoterPage.tsx',
+        'src/components/Process/Archive/View.tsx',
       ])
     )
     expect(offenders).toEqual([])
