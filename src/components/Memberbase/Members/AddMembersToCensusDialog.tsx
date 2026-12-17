@@ -36,6 +36,7 @@ export const AddMembersToCensusDialog = ({ onClose }: AddMembersToCensusDialogPr
   const totalMatches = data?.pagination?.totalItems ?? 0
   const inCensus = new Set(census?.memberIds ?? [])
   const alreadyIn = t('members.censuses.add_dialog.already_in', { defaultValue: 'Already in this census' })
+  const allIn = members.length > 0 && !debouncedSearch && members.every((member) => inCensus.has(member.id ?? ''))
 
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedSearch(search), SEARCH_DEBOUNCE_MS)
@@ -54,7 +55,12 @@ export const AddMembersToCensusDialog = ({ onClose }: AddMembersToCensusDialogPr
   }
 
   return (
-    <Dialog.Root open onOpenChange={({ open }) => !open && onClose()} initialFocusEl={() => searchRef.current}>
+    <Dialog.Root
+      size='lg'
+      open
+      onOpenChange={({ open }) => !open && onClose()}
+      initialFocusEl={() => searchRef.current}
+    >
       <Dialog.Backdrop />
       <Dialog.Positioner>
         <Dialog.Content>
@@ -88,7 +94,7 @@ export const AddMembersToCensusDialog = ({ onClose }: AddMembersToCensusDialogPr
                 <Input
                   ref={searchRef}
                   aria-label={t('members.table.search_label', { defaultValue: 'Search members' })}
-                  placeholder={t('members.table.search', { defaultValue: 'Name, surname, email or number' })}
+                  placeholder={t('members.table.search', { defaultValue: 'Name, email, number, ID or birth date' })}
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                 />
@@ -98,7 +104,8 @@ export const AddMembersToCensusDialog = ({ onClose }: AddMembersToCensusDialogPr
                 title={t('members.list.error', { defaultValue: 'Unable to load members' })}
                 error={error}
               />
-              <Table.ScrollArea>
+              {/* A fixed height: the dialog keeps its size while the search changes the rows. */}
+              <Table.ScrollArea h='80'>
                 {/* ph-no-capture: the rows are member data, and the checkbox names carry the member names. */}
                 <Table.Root variant='outline' rowStates className='ph-no-capture'>
                   <Table.Header>
@@ -127,12 +134,13 @@ export const AddMembersToCensusDialog = ({ onClose }: AddMembersToCensusDialogPr
                     {members.map((member) => {
                       const id = member.id ?? ''
                       const isInCensus = inCensus.has(id)
+                      const isChecked = isInCensus || picked.includes(id)
                       const name = memberAlias(member)
                       return (
-                        <Table.Row key={id}>
+                        <Table.Row key={id} aria-selected={isChecked || undefined}>
                           <Table.Cell width='table.action'>
                             <Checkbox.Root
-                              checked={isInCensus || picked.includes(id)}
+                              checked={isChecked}
                               disabled={isInCensus}
                               onCheckedChange={({ checked }) => togglePicked(id, checked === true)}
                             >
@@ -150,30 +158,55 @@ export const AddMembersToCensusDialog = ({ onClose }: AddMembersToCensusDialogPr
                             )}
                           </Table.Cell>
                           <Table.Cell>{member.surname}</Table.Cell>
-                          <Table.Cell>{member.email}</Table.Cell>
+                          <Table.Cell>
+                            {member.email || (
+                              <Text as='span' color='fg.subtle'>
+                                {t('members.table.no_email', { defaultValue: 'No email' })}
+                              </Text>
+                            )}
+                          </Table.Cell>
                         </Table.Row>
                       )
                     })}
+                    {allIn && (
+                      <Table.Row>
+                        <Table.Cell colSpan={COLUMN_COUNT}>
+                          <Text textStyle='body-sm' color='fg.subtle'>
+                            {t('members.censuses.add_dialog.all_in', {
+                              defaultValue: 'All members are already in this census.',
+                            })}
+                          </Text>
+                        </Table.Cell>
+                      </Table.Row>
+                    )}
+                    {!isLoading && !error && debouncedSearch && members.length === 0 && (
+                      <Table.Row>
+                        <Table.Cell colSpan={COLUMN_COUNT}>
+                          {/* ph-no-capture: the search can be a member's name or email, which session replays must not record. */}
+                          <Text textStyle='body-sm' color='fg.subtle' className='ph-no-capture'>
+                            {t('members.censuses.add_dialog.none', {
+                              defaultValue: 'No member matches "{{search}}".',
+                              search: debouncedSearch,
+                            })}
+                          </Text>
+                        </Table.Cell>
+                      </Table.Row>
+                    )}
+                    {totalMatches > members.length && (
+                      <Table.Row>
+                        <Table.Cell colSpan={COLUMN_COUNT}>
+                          <Text textStyle='body-sm' color='fg.subtle'>
+                            {t('members.censuses.add_dialog.more', {
+                              defaultValue: 'Showing the first 100 of {{total, number}}. Search a name to find more.',
+                              total: totalMatches,
+                            })}
+                          </Text>
+                        </Table.Cell>
+                      </Table.Row>
+                    )}
                   </Table.Body>
                 </Table.Root>
               </Table.ScrollArea>
-              {!isLoading && !error && debouncedSearch && members.length === 0 && (
-                // ph-no-capture: the search can be a member's name or email, which session replays must not record.
-                <Text textStyle='body-sm' color='fg.subtle' className='ph-no-capture'>
-                  {t('members.censuses.add_dialog.none', {
-                    defaultValue: 'No member matches "{{search}}".',
-                    search: debouncedSearch,
-                  })}
-                </Text>
-              )}
-              {totalMatches > members.length && (
-                <Text textStyle='body-sm' color='fg.subtle'>
-                  {t('members.censuses.add_dialog.more', {
-                    defaultValue: 'Showing the first 100 of {{total, number}}. Search a name to find more.',
-                    total: totalMatches,
-                  })}
-                </Text>
-              )}
             </Stack>
           </Dialog.Body>
           <Dialog.Footer>
@@ -181,11 +214,13 @@ export const AddMembersToCensusDialog = ({ onClose }: AddMembersToCensusDialogPr
               {t('actions.cancel', { defaultValue: 'Cancel' })}
             </Button>
             <Button disabled={!census || picked.length === 0} loading={isPending} onClick={submit}>
-              {t('members.censuses.add_dialog.submit', {
-                defaultValue: 'Add {{count}} member',
-                defaultValue_other: 'Add {{count}} members',
-                count: picked.length,
-              })}
+              {picked.length === 0
+                ? t('members.censuses.add_members', { defaultValue: 'Add members' })
+                : t('members.censuses.add_dialog.submit', {
+                    defaultValue: 'Add {{count}} member',
+                    defaultValue_other: 'Add {{count}} members',
+                    count: picked.length,
+                  })}
             </Button>
           </Dialog.Footer>
         </Dialog.Content>

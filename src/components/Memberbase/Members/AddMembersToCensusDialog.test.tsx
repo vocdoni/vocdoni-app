@@ -141,6 +141,28 @@ describe('AddMembersToCensusDialog', () => {
     expect(await screen.findByText('No member matches "zzz".')).toHaveClass('ph-no-capture')
   })
 
+  it('marks a ticked row and says so when the member has no email', async () => {
+    const user = userEvent.setup()
+    mocks.members = [{ ...member('2', 'Alan', 'Turing'), email: '' }]
+    renderDialog()
+
+    expect(screen.getByText('No email')).toBeInTheDocument()
+    const row = screen.getByRole('checkbox', { name: 'Alan Turing' }).closest('tr')
+    expect(row).not.toHaveAttribute('aria-selected')
+
+    await user.click(screen.getByRole('checkbox', { name: 'Alan Turing' }))
+
+    expect(row).toHaveAttribute('aria-selected', 'true')
+  })
+
+  it('says when every member shown is already in the census', () => {
+    mocks.members = [member('1', 'Ada', 'Lovelace')]
+    mocks.total = 1
+    renderDialog()
+
+    expect(screen.getByText('All members are already in this census.')).toBeInTheDocument()
+  })
+
   it('shows how many members the search has beyond the rows listed', () => {
     mocks.total = 250
     renderDialog()
@@ -166,7 +188,7 @@ describe('AddMembersToCensusDialog', () => {
     const user = userEvent.setup()
     renderDialog()
 
-    const submit = screen.getByRole('button', { name: 'Add 0 members' })
+    const submit = screen.getByRole('button', { name: 'Add members' })
     expect(submit).toBeDisabled()
     await user.click(screen.getByRole('checkbox', { name: 'Alan Turing' }))
 
@@ -178,7 +200,7 @@ describe('AddMembersToCensusDialog', () => {
     renderDialog()
 
     expect(screen.getByRole('heading', { name: 'Add members' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Add 0 members' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Add members' })).toBeDisabled()
   })
 
   it('sends one write when submit is clicked twice before the write settles', async () => {
