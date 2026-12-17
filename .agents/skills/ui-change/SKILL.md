@@ -21,8 +21,8 @@ These are where changes have gone wrong before. Breaking one is a must-fix in re
 3. **Never raise `src/theme/style-inventory.baseline.json`**, not even "after a rebase". A new ratchet hit means a
    token or variant is missing; add it. Only lower the baseline, with the change that earned it.
 4. **Reuse the shared pieces** (`src/components/ui/`, `LabelledSeparator`, `Card` variants, `DialogHeader`,
-   `CloseButton`, `SectionHeader`, `StatusBadge`, `EmptyState`, loaders, `ListStateAlert`, `ConfirmDialog`,
-   `PanelDrawer`). Do not rebuild one inside a feature, even in a recipe.
+   `CloseButton`, `SectionHeader`, `StatusBadge`, `EmptyState`, loaders, `ListStateAlert`, `ConfirmDialog`). Do
+   not rebuild one inside a feature, even in a recipe.
 5. **Defaults first.** The look comes from the recipe default, the text style or the shared component; a prop that
    restates one of them is deleted. Look props (background, border, radius, shadow, typography) on `Box`, `Flex` or
    `Stack` are a missing variant, text style or shared component, even when every value is a token:
