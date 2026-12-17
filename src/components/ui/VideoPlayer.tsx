@@ -1,6 +1,7 @@
-import { chakra, Icon, useSlotRecipe } from '@chakra-ui/react'
+import { chakra, Icon, Link, useSlotRecipe } from '@chakra-ui/react'
 import { ComponentProps, lazy, Suspense, useEffect, useRef, useState } from 'react'
 import type ReactPlayerType from 'react-player'
+import { ErrorBoundary } from '~components/Layout/ErrorBoundary'
 import { ResumeIcon } from '~theme/icons'
 import { VideoPreview as videoPreviewRecipe } from '~theme/recipes/videoPreview'
 
@@ -87,21 +88,32 @@ export const VideoPlayer = ({ title, preview, playing, onPlay, onPause, ...props
     )
   }
 
+  // If the player chunk fails to load, the video stays reachable by its link.
   return (
-    <Suspense fallback={null}>
-      <ReactPlayer
-        ref={setHost}
-        {...props}
-        playing={preview === undefined ? playing : !paused}
-        onPlay={(event) => {
-          setPaused(false)
-          onPlay?.(event)
-        }}
-        onPause={(event) => {
-          setPaused(true)
-          onPause?.(event)
-        }}
-      />
-    </Suspense>
+    <ErrorBoundary
+      fallback={
+        props.src ? (
+          <Link href={props.src} target='_blank' rel='noreferrer'>
+            {title}
+          </Link>
+        ) : null
+      }
+    >
+      <Suspense fallback={null}>
+        <ReactPlayer
+          ref={setHost}
+          {...props}
+          playing={preview === undefined ? playing : !paused}
+          onPlay={(event) => {
+            setPaused(false)
+            onPlay?.(event)
+          }}
+          onPause={(event) => {
+            setPaused(true)
+            onPause?.(event)
+          }}
+        />
+      </Suspense>
+    </ErrorBoundary>
   )
 }
