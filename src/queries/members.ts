@@ -261,7 +261,8 @@ export const useRefetchMemberList = () => {
     const sideKeys: unknown[] = ['search', 'summary', 'ids']
     return queryClient.refetchQueries(
       { queryKey: prefix, type: 'active', predicate: (query) => !sideKeys.includes(query.queryKey[prefix.length]) },
-      { throwOnError: true }
+      // Joins the refetch the invalidation has just started instead of fetching again
+      { throwOnError: true, cancelRefetch: false }
     )
   }
 }

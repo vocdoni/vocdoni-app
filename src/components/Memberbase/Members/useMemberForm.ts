@@ -245,10 +245,8 @@ export const useMemberForm = ({
         closeSaved()
         return
       }
-      // Add keeps the row, with its loading button, until the refetched list is on screen (see the effect below):
-      // closing it first would flash the empty state and drop the focus. Only the list is awaited, not the side
-      // queries and their retries. If the list cannot be refetched, the add still went through: close, and the
-      // list's own error state takes over.
+      // Add keeps the row until the refetched list is on screen (see the effect below), or it would flash the empty
+      // state. Only the list is awaited; if it fails, the add still went through and the list shows its own error.
       setRefreshing(true)
       try {
         await refetchMemberList()
