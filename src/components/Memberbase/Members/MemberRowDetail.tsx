@@ -10,13 +10,14 @@ import { useMemberForm } from './useMemberForm'
 type MemberDetailFormProps = {
   member: Member
   onClose: () => void
+  onDeleted?: () => void
   // The list's Discard-or-Close button, focused when the list refuses to switch rows over these changes
   actionRef?: Ref<HTMLButtonElement>
   onEditsChange?: (edits: OpenEdits) => void
 }
 
 // The edit form of one member, opened under its table row or phone card.
-export const MemberDetailForm = ({ member, onClose, actionRef, onEditsChange }: MemberDetailFormProps) => {
+export const MemberDetailForm = ({ member, onClose, onDeleted, actionRef, onEditsChange }: MemberDetailFormProps) => {
   const { t } = useTranslation()
   const [isDeleteOpen, setDeleteOpen] = useState(false)
   const form = useMemberForm({ member, onDone: onClose })
@@ -69,7 +70,7 @@ export const MemberDetailForm = ({ member, onClose, actionRef, onEditsChange }: 
           isOpen
           onClose={() => setDeleteOpen(false)}
           mode={DeleteModes.SELECTED}
-          onDeleted={() => onClose()}
+          onDeleted={onDeleted ?? onClose}
           rows={[
             {
               id: member.id,
@@ -88,10 +89,16 @@ export const MemberDetailForm = ({ member, onClose, actionRef, onEditsChange }: 
 type MemberRowDetailProps = MemberDetailFormProps
 
 // Sits right under the member's row, in normal flow so the rows around it stay in view.
-export const MemberRowDetail = ({ member, onClose, actionRef, onEditsChange }: MemberRowDetailProps) => (
+export const MemberRowDetail = ({ member, onClose, onDeleted, actionRef, onEditsChange }: MemberRowDetailProps) => (
   <Table.Row data-current>
     <Table.Cell colSpan={6} className='ph-no-capture'>
-      <MemberDetailForm member={member} onClose={onClose} actionRef={actionRef} onEditsChange={onEditsChange} />
+      <MemberDetailForm
+        member={member}
+        onClose={onClose}
+        onDeleted={onDeleted}
+        actionRef={actionRef}
+        onEditsChange={onEditsChange}
+      />
     </Table.Cell>
   </Table.Row>
 )

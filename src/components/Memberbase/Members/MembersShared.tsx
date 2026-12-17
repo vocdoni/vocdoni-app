@@ -30,6 +30,7 @@ const NO_EDITS: OpenEdits = { hasChanges: false, isSubmitting: false }
 
 export type OpenRow = {
   actionRef: RefObject<HTMLButtonElement | null>
+  listRef: RefObject<HTMLDivElement | null>
   onEditsChange: (edits: OpenEdits) => void
 }
 
@@ -40,6 +41,7 @@ export const useOpenMember = (members: Member[]) => {
   const [edits, setEdits] = useState<OpenEdits>(NO_EDITS)
   const { hasChanges, isSubmitting } = edits
   const actionRef = useRef<HTMLButtonElement>(null)
+  const listRef = useRef<HTMLDivElement>(null)
   // A page or sort change would unmount the open row and drop its edits, so the router asks first. Search is not a
   // navigation: its input is disabled while the row has edits (see MemberFilters).
   const blocker = useBlocker(hasChanges)
@@ -69,7 +71,7 @@ export const useOpenMember = (members: Member[]) => {
     openId,
     toggleOpen,
     closeOpen,
-    openRow: { actionRef, onEditsChange: setEdits },
+    openRow: { actionRef, listRef, onEditsChange: setEdits },
     blocker,
     hasChanges,
     isSubmitting,

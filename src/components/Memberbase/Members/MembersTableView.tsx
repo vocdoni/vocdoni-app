@@ -110,6 +110,11 @@ const MemberTableItem = ({ member, open, onToggle, onClose, openRow }: MemberTab
     onClose()
     expandRef.current?.focus()
   }
+  // The delete dialog's focus trap keeps focus until it unmounts with the row, so the list takes it on the next tick
+  const deleteRow = () => {
+    onClose()
+    setTimeout(() => openRow.listRef.current?.focus())
+  }
 
   return (
     <>
@@ -167,6 +172,7 @@ const MemberTableItem = ({ member, open, onToggle, onClose, openRow }: MemberTab
         <MemberRowDetail
           member={member}
           onClose={closeRow}
+          onDeleted={deleteRow}
           actionRef={openRow.actionRef}
           onEditsChange={openRow.onEditsChange}
         />

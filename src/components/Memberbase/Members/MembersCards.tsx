@@ -44,6 +44,11 @@ const MemberCardItem = ({ member, open, onToggle, onClose, openRow }: MemberCard
     onClose()
     expandRef.current?.focus()
   }
+  // The delete dialog's focus trap keeps focus until it unmounts with the card, so the list takes it on the next tick
+  const deleteCard = () => {
+    onClose()
+    setTimeout(() => openRow.listRef.current?.focus())
+  }
 
   return (
     <MemberCard
@@ -54,6 +59,7 @@ const MemberCardItem = ({ member, open, onToggle, onClose, openRow }: MemberCard
         <MemberDetailForm
           member={member}
           onClose={closeCard}
+          onDeleted={deleteCard}
           actionRef={openRow.actionRef}
           onEditsChange={openRow.onEditsChange}
         />

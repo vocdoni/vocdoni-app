@@ -877,6 +877,34 @@ describe('MembersTable member rows opened in place', () => {
     expect(screen.getByRole('checkbox', { name: 'Select Ada Lovelace' })).not.toBeChecked()
     expect(screen.getByRole('checkbox', { name: 'Select Alan Turing' })).toBeChecked()
   })
+
+  it('moves focus to the list after deleting the open member, not to the page body', async () => {
+    const user = userEvent.setup()
+    renderMembers()
+
+    await user.click(screen.getByRole('button', { name: "Open Ada Lovelace's card" }))
+    const rowDelete = screen.getAllByRole('button', { name: 'Delete' }).find((button) => button.closest('form'))
+    await user.click(rowDelete)
+    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Delete member' }))
+
+    await waitFor(() => expect(screen.queryByLabelText('First Name')).not.toBeInTheDocument())
+    expect(document.activeElement).not.toBe(document.body)
+    expect(document.activeElement).toContainElement(screen.getByRole('table'))
+  })
+
+  it('moves focus to the list after deleting the open member from its card on mobile', async () => {
+    const user = userEvent.setup()
+    setDesktop(false)
+    renderMembers()
+
+    await user.click(screen.getByRole('button', { name: "Open Ada Lovelace's card" }))
+    await user.click(screen.getByRole('button', { name: 'Delete' }))
+    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Delete member' }))
+
+    await waitFor(() => expect(screen.queryByLabelText('First Name')).not.toBeInTheDocument())
+    expect(document.activeElement).not.toBe(document.body)
+    expect(document.activeElement).toContainElement(screen.getByText('Select all'))
+  })
 })
 
 // Placeholder rows are the previous page or sort, kept on screen while the requested one loads.
