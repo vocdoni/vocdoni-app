@@ -83,6 +83,21 @@ describe('ResponsiveMenu', () => {
       expect(document.querySelector('[data-scope="menu"][data-part="separator"]')).toBeNull()
     })
 
+    it('shows an item description under its label, and finds an item by its test id', async () => {
+      render(
+        <ResponsiveMenu
+          label='Vote actions'
+          items={[{ value: 'csv', label: 'Import a file', description: 'From a spreadsheet', testId: 'import-csv' }]}
+        />
+      )
+      await userEvent.click(screen.getByRole('button', { name: 'Vote actions' }))
+
+      const item = await screen.findByRole('menuitem', { name: /Import a file/ })
+      expect(item).toHaveTextContent('From a spreadsheet')
+      expect(item).toHaveAttribute('data-described')
+      expect(screen.getByTestId('import-csv')).toBe(item)
+    })
+
     it('uses a given trigger', () => {
       render(<ResponsiveMenu label='Vote actions' trigger={<button>Open</button>} items={items()} />)
 
@@ -158,6 +173,21 @@ describe('ResponsiveMenu', () => {
 
       expect(onEdit).toHaveBeenCalledTimes(1)
       await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    })
+
+    it('shows an item description under its label, and finds an item by its test id', async () => {
+      render(
+        <ResponsiveMenu
+          label='Vote actions'
+          items={[{ value: 'csv', label: 'Import a file', description: 'From a spreadsheet', testId: 'import-csv' }]}
+        />
+      )
+      await userEvent.click(screen.getByRole('button', { name: 'Vote actions' }))
+      await screen.findByRole('dialog')
+
+      const row = screen.getByTestId('import-csv')
+      expect(row).toHaveTextContent('From a spreadsheet')
+      expect(screen.getByRole('button', { name: /Import a file/ })).toBe(row)
     })
 
     it('closes from the Cancel button without selecting', async () => {

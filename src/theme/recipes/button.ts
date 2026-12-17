@@ -529,6 +529,12 @@ export const Button = defineRecipe({
         _icon: { width: '4.5', height: '4.5' },
       },
     },
+    // A sheet row with a second line grows from the row's height.
+    {
+      variant: 'sheet-row',
+      multiline: true,
+      css: { h: 'auto', minH: 'control.row', alignItems: 'flex-start', py: '2.5' },
+    },
     { variant: 'sheet-close', css: { h: 'control.touch', minW: '0', textStyle: 'control-touch' } },
     // "More": square below `lg` (no sides), a tighter end, gap and chevron from `lg`. The size would reset them.
     {

@@ -1,4 +1,4 @@
-import { Button, Drawer, IconButton, Menu, Portal } from '@chakra-ui/react'
+import { Button, Drawer, IconButton, Menu, Portal, Stack, Text } from '@chakra-ui/react'
 import { cloneElement, Fragment, useState, type ElementType, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useIsMobile } from '~components/ui/useIsMobile'
@@ -15,6 +15,10 @@ export type ResponsiveMenuItem = {
   disabled?: boolean
   /** A concept icon from ~theme/icons, drawn before the label. */
   icon?: ElementType
+  /** A second line under the label, saying what the action is for. */
+  description?: string
+  /** The item's `data-testid`, for an e2e flow with no structural way to find it. Say why at the call site. */
+  testId?: string
 }
 
 export type ResponsiveMenuProps = {
@@ -42,7 +46,16 @@ const ItemContent = ({ item }: { item: ResponsiveMenuItem }) => {
   return (
     <>
       {ItemIcon && <ItemIcon aria-hidden />}
-      {item.label}
+      {item.description ? (
+        <Stack gap='0' minW='0' textAlign='start'>
+          <span>{item.label}</span>
+          <Text as='span' textStyle='caption' color='fg.subtle'>
+            {item.description}
+          </Text>
+        </Stack>
+      ) : (
+        item.label
+      )}
     </>
   )
 }
@@ -105,6 +118,8 @@ export const ResponsiveMenu = ({ label, title, trigger, items, onOpen }: Respons
                       variant: 'sheet-row',
                       disabled: item.disabled,
                       'data-danger': item.danger ? 'true' : undefined,
+                      'data-testid': item.testId,
+                      multiline: !!item.description,
                       onClick: select,
                     } as const
                     return linkOf(item) ? (
@@ -153,6 +168,8 @@ export const ResponsiveMenu = ({ label, title, trigger, items, onOpen }: Respons
                   value={item.value}
                   disabled={item.disabled}
                   data-danger={item.danger ? 'true' : undefined}
+                  data-described={item.description ? '' : undefined}
+                  data-testid={item.testId}
                   onSelect={item.onSelect}
                   asChild={!!linkOf(item)}
                 >
