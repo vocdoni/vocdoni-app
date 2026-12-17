@@ -63,7 +63,7 @@ const MembersTable = () => {
   const { data: summary } = useMembersSummary({ groupId: censusId ?? undefined })
   const total = summary?.total
   const { labels, conditions, isFiltered } = useMemberFilters()
-  const searching = (!censusId && !!debouncedSearch) || isFiltered
+  const searching = !!debouncedSearch || isFiltered
   const { page, pagination } = useRoutedPagination()
   const isCards = useTableAsCards()
   // An open row with unsaved changes keeps its layout: a switch would unmount its form and drop the edits.

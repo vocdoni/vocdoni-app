@@ -626,14 +626,16 @@ describe('MembersTable toolbar and rows', () => {
     expect(screen.getByRole('textbox', { name: 'Search members' })).toBeInTheDocument()
   })
 
-  it('lists a census without its search, sort buttons or sort line', () => {
+  it('lists a census with its search and sort, and no delete all', () => {
+    membersCount.total = 2
     setReactProvidersMock({ useRoutedPagination: () => ({ page: 1, pagination: { totalItems: 2 } }) })
     renderMembers('/admin/memberbase/members/1?census=c1')
 
-    expect(screen.queryByRole('textbox', { name: 'Search members' })).not.toBeInTheDocument()
-    expect(screen.getByRole('columnheader', { name: 'First name' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'First name' })).not.toBeInTheDocument()
-    expect(screen.queryByText('Sorted by First name, ascending')).not.toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Search members' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'First name' })).toBeInTheDocument()
+    expect(screen.getByText('Sorted by First name, ascending')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Add members' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'More actions' })).not.toBeInTheDocument()
   })
 
   it('removes the selected members from the census it shows, without a delete', async () => {
@@ -664,6 +666,7 @@ describe('MembersTable toolbar and rows', () => {
 
     await user.click(screen.getByRole('checkbox', { name: 'Select Ada Lovelace' }))
     await user.click(screen.getByRole('button', { name: 'Remove from census' }))
+    await user.click(screen.getByRole('button', { name: 'Remove members' }))
 
     expect(invalidateMembers).toHaveBeenCalledTimes(1)
   })
@@ -871,7 +874,7 @@ describe('MembersTable labels, filters and census', () => {
     const user = userEvent.setup()
     renderMembers('/admin/memberbase/members/1?census=c1')
 
-    await user.click(screen.getByRole('button', { name: 'Last Name' }))
+    await user.click(screen.getByRole('button', { name: 'Last name' }))
 
     expect(navigateMock).toHaveBeenCalledWith(expect.stringContaining('census=c1&sortBy=surname&sortOrder=asc'))
   })
