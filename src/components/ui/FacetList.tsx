@@ -41,15 +41,19 @@ export type FacetItemProps = {
   label: string
   count?: number
   selected: boolean
-  /** Called on click; a row with `to` navigates by itself. */
-  onSelect?: () => void
   /** Drawn before the label. */
   icon?: ElementType
   /** `single` marks the row as pressed; `multiple` makes it a checkbox with a mark. */
   mode?: 'single' | 'multiple'
-  /** A single row with `to` is a link to the page it shows, so it can be opened in a new tab. */
-  to?: string
-}
+} & (
+  | {
+      /** A single row with `to` is a link to the page it shows, so it can be opened in a new tab. */
+      to: string
+      /** Called on click, besides the navigation. */
+      onSelect?: () => void
+    }
+  | { to?: undefined; onSelect: () => void }
+)
 
 /** A row that scopes the list: its label, a count and whether it is the one (or one of the ones) chosen. */
 export const FacetItem = ({ label, count, selected, onSelect, icon: Icon, mode = 'single', to }: FacetItemProps) => {

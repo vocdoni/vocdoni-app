@@ -1013,7 +1013,7 @@
       "remove_confirm": {
         "confirm": "Treu els membres",
         "description": "Els membres es mantenen a la llista de membres i als altres censos on són.",
-        "title": "Treure de «{{name}}»?",
+        "title": "Vols treure'ls de «{{name}}»?",
         "warning": "Hi ha votacions que fan servir aquest cens: aquests membres deixaran de poder-hi votar."
       }
     },
