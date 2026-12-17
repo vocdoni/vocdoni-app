@@ -1,12 +1,14 @@
 import type { Table } from '~components/Spreadsheet/readTable'
 import type { DroppedContact } from './payload'
 
-/** Which value the backend dropped from a row */
-export type FailureReason = 'email' | 'phone' | 'birth_date' | 'other'
+/** Which value the backend dropped from a row; `batch` is a failed insert of several members */
+export type FailureReason = 'email' | 'phone' | 'birth_date' | 'batch' | 'other'
 
 export type JobError = {
   /** 1-based position of the member in the list that was sent, when the error names one */
   line: number | null
+  /** The last position of a `batch` error: it names the members from `line` to `lineEnd` */
+  lineEnd: number | null
   reason: FailureReason
   /** The backend's own text (English, may quote the value): kept for anything we can't explain */
   message: string
@@ -21,7 +23,7 @@ export type FailedRow = {
   reasons: JobError[]
 }
 
-const LINE_PREFIX = /^line (\d+):\s*([\s\S]*)$/
+const LINE_PREFIX = /^lines? (\d+)(?:-(\d+))?:\s*([\s\S]*)$/
 
 const reasonOf = (message: string): FailureReason => {
   if (/email/i.test(message)) return 'email'
@@ -30,11 +32,22 @@ const reasonOf = (message: string): FailureReason => {
   return 'other'
 }
 
-/** Reads an import job error: `line 12: invalid email "x": …` */
+/** Reads an import job error: `line 12: invalid email "x": …`, or `lines 1-200: …` for a batch */
 export const parseJobError = (error: string): JobError => {
   const match = LINE_PREFIX.exec(error.trim())
-  const message = match ? match[2] : error.trim()
-  return { line: match ? Number(match[1]) : null, reason: reasonOf(message), message }
+  const message = match ? match[3] : error.trim()
+  const lineEnd = match?.[2] ? Number(match[2]) : null
+  // A failed batch may have stored some of its members: its text can't say which
+  const reason = lineEnd === null ? reasonOf(message) : 'batch'
+  return { line: match ? Number(match[1]) : null, lineEnd, reason, message }
+}
+
+/** The table rows of the members a job error names, in order: a batch names a range of them */
+const rowsOf = ({ line, lineEnd }: JobError, sourceRows: number[]): number[] => {
+  if (!line) return []
+  const rows: number[] = []
+  for (let n = line; n <= (lineEnd ?? line); n++) if (sourceRows[n - 1] !== undefined) rows.push(sourceRows[n - 1])
+  return rows
 }
 
 /**
@@ -56,11 +69,11 @@ export const mapFailedRows = (
     byRow.set(tableRow, row)
   }
   // Left out before the request, so they come first in the row's reasons
-  for (const { row, reason } of dropped) place(row, { line: null, reason, message: '' })
+  for (const { row, reason } of dropped) place(row, { line: null, lineEnd: null, reason, message: '' })
   for (const error of errors.map(parseJobError)) {
-    const tableRow = error.line ? sourceRows[error.line - 1] : undefined
-    if (tableRow === undefined) unplaced.push(error)
-    else place(tableRow, error)
+    const tableRows = rowsOf(error, sourceRows)
+    if (tableRows.length) tableRows.forEach((tableRow) => place(tableRow, error))
+    else unplaced.push(error)
   }
   return { rows: [...byRow.values()].sort((a, b) => a.tableRow - b.tableRow), unplaced }
 }

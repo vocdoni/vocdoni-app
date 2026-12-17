@@ -5,10 +5,25 @@ describe('parseJobError', () => {
   it('reads the line and what was wrong', () => {
     expect(parseJobError('line 3: invalid email "x": mail: missing @')).toEqual({
       line: 3,
+      lineEnd: null,
       reason: 'email',
       message: 'invalid email "x": mail: missing @',
     })
-    expect(parseJobError('something broke')).toEqual({ line: null, reason: 'other', message: 'something broke' })
+    expect(parseJobError('something broke')).toEqual({
+      line: null,
+      lineEnd: null,
+      reason: 'other',
+      message: 'something broke',
+    })
+  })
+
+  it('reads a failed batch as the range of lines it covers, without naming a reason', () => {
+    expect(parseJobError('lines 1-200: E11000 duplicate key error')).toEqual({
+      line: 1,
+      lineEnd: 200,
+      reason: 'batch',
+      message: 'E11000 duplicate key error',
+    })
   })
 })
 
@@ -45,11 +60,24 @@ describe('mapFailedRows', () => {
         tableRow: 2,
         rowNumber: 7,
         reasons: [
-          { line: null, reason: 'email', message: '' },
-          { line: 2, reason: 'phone', message: 'invalid phone number' },
+          { line: null, lineEnd: null, reason: 'email', message: '' },
+          { line: 2, lineEnd: null, reason: 'phone', message: 'invalid phone number' },
         ],
       },
     ])
+  })
+
+  it('places every row of a failed batch, and keeps the ones without a row apart', () => {
+    const { rows, unplaced } = mapFailedRows(
+      ['lines 1-2: E11000 duplicate key', 'lines 8-9: E11000'],
+      sourceRows,
+      table
+    )
+    expect(rows.map(({ tableRow, reasons }) => ({ tableRow, reasons: reasons.map((r) => r.reason) }))).toEqual([
+      { tableRow: 0, reasons: ['batch'] },
+      { tableRow: 2, reasons: ['batch'] },
+    ])
+    expect(unplaced.map((error) => error.reason)).toEqual(['batch'])
   })
 
   it('builds a CSV with the original columns and the problem', () => {

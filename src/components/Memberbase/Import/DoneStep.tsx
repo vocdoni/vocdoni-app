@@ -85,6 +85,9 @@ export const DoneStep = ({
         return t('members.import.done.failed_birth_date', {
           defaultValue: 'The birth date isn’t one we can read, so it was left out.',
         })
+      // The backend's text for a batch quotes the stored members, so the list never shows it
+      case 'batch':
+        return t('members.import.done.failed_batch', { defaultValue: 'It may not have been imported.' })
       default:
         return error.message
     }
@@ -253,7 +256,30 @@ export const DoneStep = ({
     }
   }
 
-  const failedCount = failures.rows.length + failures.unplaced.length
+  const batchRows = failures.rows.filter((row) => row.reasons.some((error) => error.reason === 'batch'))
+  const otherRows = failures.rows.filter((row) => !batchRows.includes(row))
+  const otherCount = otherRows.length + failures.unplaced.length
+
+  // One download covers every failed row: it sits on the last card shown
+  const downloadButton = failures.rows.length > 0 && (
+    <Button size='sm' variant='outline' onClick={downloadFailures}>
+      <Icon as={DownloadFileIcon} />
+      {t('members.import.done.download_failed', {
+        count: failures.rows.length,
+        defaultValue_one: 'Download the row',
+        defaultValue_other: 'Download the {{count}} rows',
+      })}
+    </Button>
+  )
+
+  const listRow = (row: FailedRow) => (
+    <List.Item key={row.tableRow}>
+      <Text as='span' textStyle='figure' color='fg.muted'>
+        {t('members.import.review.row_number', { row: row.rowNumber, defaultValue: 'Row {{row}}' })}
+      </Text>{' '}
+      · {nameOf(row)} · {row.reasons.map(describe).join(' ')}
+    </List.Item>
+  )
 
   return (
     <Stack gap='5'>
@@ -290,45 +316,59 @@ export const DoneStep = ({
         </Card.Root>
       )}
 
-      {failedCount > 0 && (
+      {batchRows.length > 0 && (
+        <Card.Root variant='section' size='sm'>
+          <SectionHeader
+            title={t('members.import.done.batch_title', {
+              count: batchRows.length,
+              defaultValue_one: 'One row may not have been imported',
+              defaultValue_other: '{{count}} rows may not have been imported',
+            })}
+            actions={otherCount === 0 ? downloadButton : undefined}
+          />
+          <Text textStyle='body-sm' color='fg.muted'>
+            {t('members.import.done.batch_check', {
+              defaultValue: 'Check the list before importing them again.',
+            })}
+          </Text>
+          {/* ph-no-capture: names quote the members' data */}
+          <List.Root className='ph-no-capture' variant='marker' size='compact'>
+            {batchRows.slice(0, LISTED_FAILURES).map(listRow)}
+          </List.Root>
+          {batchRows.length > LISTED_FAILURES && (
+            <Text textStyle='body-sm' color='fg.muted' mt='2'>
+              {t('members.import.done.more_failed', {
+                count: batchRows.length - LISTED_FAILURES,
+                defaultValue: 'And {{count}} more in the download.',
+              })}
+            </Text>
+          )}
+        </Card.Root>
+      )}
+
+      {otherCount > 0 && (
         <Card.Root variant='section' size='sm'>
           <SectionHeader
             title={t('members.import.done.failed_title', {
-              count: failedCount,
+              count: otherCount,
               defaultValue_one: 'One row was imported without a value we couldn’t use',
               defaultValue_other: '{{count}} rows were imported without a value we couldn’t use',
             })}
-            actions={
-              failures.rows.length > 0 && (
-                <Button size='sm' variant='outline' onClick={downloadFailures}>
-                  <Icon as={DownloadFileIcon} />
-                  {t('members.import.done.download_failed', {
-                    count: failures.rows.length,
-                    defaultValue_one: 'Download the row',
-                    defaultValue_other: 'Download the {{count}} rows',
-                  })}
-                </Button>
-              )
-            }
+            actions={downloadButton}
           />
           {/* ph-no-capture: names and the backend's messages quote the members' data */}
           <List.Root className='ph-no-capture' variant='marker' size='compact'>
-            {failures.rows.slice(0, LISTED_FAILURES).map((row) => (
-              <List.Item key={row.tableRow}>
-                <Text as='span' textStyle='figure' color='fg.muted'>
-                  {t('members.import.review.row_number', { row: row.rowNumber, defaultValue: 'Row {{row}}' })}
-                </Text>{' '}
-                · {nameOf(row)} · {row.reasons.map(describe).join(' ')}
+            {otherRows.slice(0, LISTED_FAILURES).map(listRow)}
+            {failures.unplaced.slice(0, LISTED_FAILURES).map((error, index) => (
+              <List.Item key={`unplaced-${index}`}>
+                {error.reason === 'batch' ? describe(error) : error.message}
               </List.Item>
             ))}
-            {failures.unplaced.slice(0, LISTED_FAILURES).map((error, index) => (
-              <List.Item key={`unplaced-${index}`}>{error.message}</List.Item>
-            ))}
           </List.Root>
-          {failures.rows.length > LISTED_FAILURES && (
+          {otherRows.length > LISTED_FAILURES && (
             <Text textStyle='body-sm' color='fg.muted' mt='2'>
               {t('members.import.done.more_failed', {
-                count: failures.rows.length - LISTED_FAILURES,
+                count: otherRows.length - LISTED_FAILURES,
                 defaultValue: 'And {{count}} more in the download.',
               })}
             </Text>

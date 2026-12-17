@@ -372,4 +372,24 @@ describe('MembersImport', () => {
     await user.click(screen.getByRole('button', { name: 'Check again' }))
     expect(members.refetch).toHaveBeenCalledTimes(1)
   })
+
+  it('lists the rows of a failed batch as maybe not imported, without the backend text', async () => {
+    members.job = {
+      jobId: 'job-1',
+      status: 'completed',
+      result: { added: 0, total: 2, progress: 100 },
+      errors: ['lines 1-2: E11000 duplicate key error collection: org_members index: email_1'],
+    }
+    const user = userEvent.setup()
+    renderWizard()
+    await upload(user)
+    await user.click(await screen.findByRole('button', { name: 'Continue' }))
+    await user.click(screen.getByRole('button', { name: 'Import 2 members' }))
+
+    expect(await screen.findByText('2 rows may not have been imported')).toBeInTheDocument()
+    expect(screen.getByText('Check the list before importing them again.')).toBeInTheDocument()
+    expect(screen.getByText(/Row 3/).closest('li')).toHaveTextContent('Row 3 · Anna · It may not have been imported.')
+    expect(screen.queryByText(/E11000/)).toBeNull()
+    expect(screen.getByRole('button', { name: 'Download the 2 rows' })).toBeInTheDocument()
+  })
 })
