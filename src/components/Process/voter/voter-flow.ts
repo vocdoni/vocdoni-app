@@ -679,13 +679,14 @@ export const isAnswered = (question: QuestionShape, answer: Answer | undefined, 
       return count >= Math.max(min, 1) && count <= max
     }
     case BallotType.Approval: {
-      // At least one, and no more than the question's cap. Nothing else checks the cap: the SDK's approval field
-      // asks for one or more and the encoder does not count them, so this rule is the only guard (gate F10, gate-2 N4).
+      // Within the SDK's range, and at least one. Nothing else checks the cap: the encoder does not count picks (gate
+      // F10, gate-2 N4). It does refuse a ballot below the minimum, so Vote stays off until the voter reaches it.
       if (!Array.isArray(answer)) return false
       const blank = blankPick(question, answer)
       if (blank) return blank === 'alone'
+      const { min, max } = questionSelectionRange(question)
       const count = answer.filter((value) => value !== '').length
-      return count >= 1 && count <= questionSelectionRange(question).max
+      return count >= Math.max(min, 1) && count <= max
     }
     case BallotType.Ranked:
       return Array.isArray(answer) && answer.length === question.choices.length && answer.every((value) => value !== '')
