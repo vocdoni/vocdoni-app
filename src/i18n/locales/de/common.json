@@ -876,7 +876,6 @@
         "receipt_title_rows_other": "Die {{count}} Titelzeilen über deinen Spaltennamen übersprungen.",
         "receipt_trimmed_one": "Überflüssige Leerzeichen aus einer Zelle entfernt.",
         "receipt_trimmed_other": "Überflüssige Leerzeichen aus {{formattedCount}} Zellen entfernt.",
-        "retry": "Erneut versuchen",
         "rows": "Zeile {{done}} von {{total}}",
         "unknown": "Wir haben den Kontakt zum Import verloren. Vielleicht läuft er noch, vielleicht ist er schon fertig: Prüfe die Liste unter Mitglieder, bevor du diese Datei noch einmal importierst.",
         "unknown_heading": "Wir wissen nicht, wie der Import läuft"

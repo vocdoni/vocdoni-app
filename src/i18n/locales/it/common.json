@@ -907,7 +907,6 @@
         "receipt_trimmed_one": "Abbiamo tolto gli spazi in più da una cella.",
         "receipt_trimmed_many": "Abbiamo tolto gli spazi in più da {{formattedCount}} celle.",
         "receipt_trimmed_other": "Abbiamo tolto gli spazi in più da {{formattedCount}} celle.",
-        "retry": "Riprova",
         "rows": "Riga {{done}} di {{total}}",
         "unknown": "Abbiamo perso il contatto con l’importazione. Potrebbe essere ancora in corso o già finita: controlla la lista in Membri prima di importare di nuovo questo file.",
         "unknown_heading": "Non sappiamo come sta andando l’importazione"

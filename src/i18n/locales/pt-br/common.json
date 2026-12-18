@@ -907,7 +907,6 @@
         "receipt_trimmed_one": "Removemos espaços extras de uma célula.",
         "receipt_trimmed_many": "Removemos espaços extras de {{formattedCount}} células.",
         "receipt_trimmed_other": "Removemos espaços extras de {{formattedCount}} células.",
-        "retry": "Tentar novamente",
         "rows": "Linha {{done}} de {{total}}",
         "unknown": "Perdemos o contato com a importação. Ela pode ainda estar em andamento ou já ter terminado: confira a lista em Membros antes de importar este arquivo de novo.",
         "unknown_heading": "Não sabemos como está a importação"

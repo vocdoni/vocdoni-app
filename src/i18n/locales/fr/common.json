@@ -907,7 +907,6 @@
         "receipt_trimmed_one": "Nous avons supprimé les espaces en trop d'une cellule.",
         "receipt_trimmed_many": "Nous avons supprimé les espaces en trop de {{formattedCount}} cellules.",
         "receipt_trimmed_other": "Nous avons supprimé les espaces en trop de {{formattedCount}} cellules.",
-        "retry": "Réessayer",
         "rows": "Ligne {{done}} sur {{total}}",
         "unknown": "Nous avons perdu le contact avec l'importation. Elle est peut-être encore en cours ou déjà terminée : vérifiez la liste dans Membres avant d'importer à nouveau ce fichier.",
         "unknown_heading": "Nous ne savons pas où en est l'importation"

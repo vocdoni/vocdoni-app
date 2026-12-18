@@ -907,7 +907,6 @@
         "receipt_trimmed_one": "Hem tret els espais sobrants d'una cel·la.",
         "receipt_trimmed_many": "Hem tret els espais sobrants de {{formattedCount}} cel·les.",
         "receipt_trimmed_other": "Hem tret els espais sobrants de {{formattedCount}} cel·les.",
-        "retry": "Torna-ho a provar",
         "rows": "Fila {{done}} de {{total}}",
         "unknown": "Hem perdut el contacte amb la importació. Pot ser que encara estigui en marxa o que ja hagi acabat: comprova la llista a Membres abans de tornar a importar aquest fitxer.",
         "unknown_heading": "No sabem com va la importació"

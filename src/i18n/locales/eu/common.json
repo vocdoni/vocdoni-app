@@ -876,7 +876,6 @@
         "receipt_title_rows_other": "Zutabe-izenen gaineko {{count}} izenburu-errenkadak saltatu ditugu.",
         "receipt_trimmed_one": "Gelaxka bateko soberako zuriuneak kendu ditugu.",
         "receipt_trimmed_other": "{{formattedCount}} gelaxkatako soberako zuriuneak kendu ditugu.",
-        "retry": "Saiatu berriro",
         "rows": "Errenkada: {{done}} / {{total}}",
         "unknown": "Inportazioarekiko lotura galdu dugu. Baliteke oraindik martxan egotea edo amaituta egotea: egiaztatu zerrenda Kideak atalean fitxategi hau berriro inportatu aurretik.",
         "unknown_heading": "Ez dakigu inportazioa nola doan"

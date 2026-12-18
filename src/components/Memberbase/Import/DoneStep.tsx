@@ -198,7 +198,7 @@ export const DoneStep = ({
           })}
         </Text>
         <Flex gap='3' wrap='wrap'>
-          <Button onClick={onRetry}>{t('members.import.done.retry', { defaultValue: 'Try again' })}</Button>
+          <Button onClick={onRetry}>{t('common.retry', { defaultValue: 'Try again' })}</Button>
           <Button variant='outline' onClick={() => onNext('members')}>
             {t('members.import.done.back_to_members', { defaultValue: 'Back to members' })}
           </Button>

@@ -907,7 +907,6 @@
         "receipt_trimmed_one": "Hemos quitado los espacios sobrantes de una celda.",
         "receipt_trimmed_many": "Hemos quitado los espacios sobrantes de {{formattedCount}} celdas.",
         "receipt_trimmed_other": "Hemos quitado los espacios sobrantes de {{formattedCount}} celdas.",
-        "retry": "Volver a intentarlo",
         "rows": "Fila {{done}} de {{total}}",
         "unknown": "Hemos perdido el contacto con la importación. Puede que siga en marcha o que ya haya terminado: comprueba la lista en Miembros antes de volver a importar este archivo.",
         "unknown_heading": "No sabemos cómo va la importación"
