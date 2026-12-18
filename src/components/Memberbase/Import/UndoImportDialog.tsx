@@ -69,11 +69,13 @@ export const UndoImportDialog = ({ record, onConfirm, pending, ...dialogProps }:
           </List.Item>
         )}
       </List.Root>
-      <Text textStyle='dialog-body' color='fg.muted'>
-        {t('members.import.undo.answered', {
-          defaultValue: 'Rows you already answered in To review stay as they are.',
-        })}
-      </Text>
+      {record.review > 0 && (
+        <Text textStyle='dialog-body' color='fg.muted'>
+          {t('members.import.undo.answered', {
+            defaultValue: 'Rows you already answered in To review stay as they are.',
+          })}
+        </Text>
+      )}
     </ConfirmDialog>
   )
 }

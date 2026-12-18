@@ -1,40 +1,29 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { type RevertRefusal, revertErrorKind, useImportRecord, useRevertImport } from '~queries/member-imports'
 import { useImportJobProgress, useInvalidateMembers } from '~queries/members'
-
-export type RevertJobResult = { removed?: number; restored?: number }
 
 export type RevertState =
   | { status: 'idle' }
   | { status: 'pending' }
-  | ({ status: 'done' } & RevertJobResult)
+  // The counts are unknown when only the record shows the undo ended
+  | { status: 'done'; removed?: number; restored?: number }
   // A retry is only offered when the record says the undo itself failed; a refused or unsent undo changed nothing
   | { status: 'failed'; canRetry: boolean }
   | { status: 'refused'; refusal: RevertRefusal }
 
 /**
- * Starts the undo of an import and follows its job. The member lists and the import record refresh once the job
- * ends, so the record's status (reverted or revertFailed) is read from there.
+ * Starts the undo of an import and follows its job. The member lists and the import record refresh once the undo
+ * settles. When the job poll gives up, the import record, which keeps polling while the undo runs, decides.
  */
 export const useRevertJob = (importId: string | null) => {
   const revert = useRevertImport()
   const record = useImportRecord(importId)
+  const { refetch: refetchRecord } = record
   const invalidateMembers = useInvalidateMembers()
-  const job = useImportJobProgress(revert.data?.jobId ?? null)
+  const jobId = revert.data?.jobId ?? null
+  const job = useImportJobProgress(jobId)
   const jobStatus = job.data?.status
-  const ended = jobStatus === 'completed' || jobStatus === 'failed'
-
-  useEffect(() => {
-    if (!ended || !importId) return
-    void invalidateMembers()
-    void record.refetch()
-    // Only the job's end matters here; the query handles change on their own
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ended, importId])
-
-  const start = () => {
-    if (importId) revert.mutate(importId)
-  }
+  const recordStatus = record.data?.status
 
   const state = ((): RevertState => {
     if (revert.error) {
@@ -44,12 +33,30 @@ export const useRevertJob = (importId: string | null) => {
     if (revert.isPending) return { status: 'pending' }
     if (!revert.data) return { status: 'idle' }
     if (jobStatus === 'completed') {
-      const result = job.data?.result as RevertJobResult | undefined
+      const result = job.data?.result
       return { status: 'done', removed: result?.removed, restored: result?.restored }
     }
-    if (jobStatus === 'failed') return { status: 'failed', canRetry: record.data?.status === 'revertFailed' }
+    if (jobStatus === 'failed') return { status: 'failed', canRetry: recordStatus === 'revertFailed' }
+    if (job.isError) {
+      if (recordStatus === 'reverted') return { status: 'done' }
+      return { status: 'failed', canRetry: recordStatus === 'revertFailed' }
+    }
     return { status: 'pending' }
   })()
+
+  const settled = state.status === 'done' || state.status === 'failed'
+  // The deps change identity on every render, so the refresh runs once per undo
+  const refreshedFor = useRef<string | null>(null)
+  useEffect(() => {
+    if (!settled || !importId || refreshedFor.current === jobId) return
+    refreshedFor.current = jobId
+    void invalidateMembers()
+    void refetchRecord()
+  }, [settled, importId, jobId, invalidateMembers, refetchRecord])
+
+  const start = () => {
+    if (importId && state.status !== 'pending') revert.mutate(importId)
+  }
 
   return { state, start }
 }

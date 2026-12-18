@@ -42,8 +42,14 @@ describe('UndoImportDialog', () => {
     expect(screen.queryByText(/deleted/i)).not.toBeInTheDocument()
   })
 
+  it('says rows answered in To review stay only when the import queued rows', () => {
+    dialog({ record: record({ review: 0 }) })
+    expect(screen.queryByText(/stay as they are/)).not.toBeInTheDocument()
+  })
+
   it('leaves out the effects that do not apply to the import', () => {
     dialog({ record: record({ added: 0, updated: 0, labels: [], review: 0 }) })
+    expect(screen.queryByText(/stay as they are/)).not.toBeInTheDocument()
 
     expect(screen.queryByText(/is removed\./)).not.toBeInTheDocument()
     expect(screen.queryByText(/get back the data/)).not.toBeInTheDocument()

@@ -2,7 +2,7 @@ import { renderHook } from '@testing-library/react'
 import { ApiError } from '~components/Auth/api'
 import type { ImportRecord } from '~queries/member-imports'
 import type { ImportJob } from '~queries/members'
-import { useRevertJob } from './useRevertJob'
+import { type RevertState, useRevertJob } from './useRevertJob'
 
 const mocks = vi.hoisted(() => ({
   revert: {
@@ -12,7 +12,7 @@ const mocks = vi.hoisted(() => ({
     mutate: vi.fn(),
   },
   record: { data: undefined as Partial<ImportRecord> | undefined, refetch: vi.fn() },
-  job: { data: undefined as ImportJob | undefined },
+  job: { data: undefined as ImportJob | undefined, isError: false },
   invalidate: vi.fn(),
 }))
 
@@ -46,6 +46,7 @@ describe('useRevertJob', () => {
     mocks.record.data = { status: 'completed' }
     mocks.record.refetch.mockReset()
     mocks.job.data = undefined
+    mocks.job.isError = false
     mocks.invalidate.mockReset()
   })
 
@@ -55,6 +56,18 @@ describe('useRevertJob', () => {
 
     result.current.start()
     expect(mocks.revert.mutate).toHaveBeenCalledWith('imp1')
+  })
+
+  it('does not start a second undo while one is pending', () => {
+    mocks.revert.isPending = true
+    renderHook(() => useRevertJob('imp1')).result.current.start()
+    expect(mocks.revert.mutate).not.toHaveBeenCalled()
+
+    mocks.revert.isPending = false
+    mocks.revert.data = { jobId: 'undo-1' }
+    mocks.job.data = job({ status: 'pending' })
+    renderHook(() => useRevertJob('imp1')).result.current.start()
+    expect(mocks.revert.mutate).not.toHaveBeenCalled()
   })
 
   it('does not start without an import', () => {
@@ -75,10 +88,14 @@ describe('useRevertJob', () => {
 
   it('ends as done with what the job removed and restored, and refreshes the members and the record', () => {
     mocks.revert.data = { jobId: 'undo-1' }
-    mocks.job.data = job({ status: 'completed', result: { removed: 3, restored: 1 } as ImportJob['result'] })
+    mocks.job.data = job({ status: 'completed', result: { removed: 3, restored: 1 } })
 
-    const { result } = renderHook(() => useRevertJob('imp1'))
+    const { result, rerender } = renderHook(() => useRevertJob('imp1'))
     expect(result.current.state).toEqual({ status: 'done', removed: 3, restored: 1 })
+    expect(mocks.invalidate).toHaveBeenCalledTimes(1)
+    expect(mocks.record.refetch).toHaveBeenCalledTimes(1)
+
+    rerender()
     expect(mocks.invalidate).toHaveBeenCalledTimes(1)
     expect(mocks.record.refetch).toHaveBeenCalledTimes(1)
   })
@@ -115,6 +132,21 @@ describe('useRevertJob', () => {
       status: 'refused',
       refusal: { kind: 'memberEdited', memberIds: ['m1', 'm2'] },
     })
+  })
+
+  it.each<[string | undefined, RevertState]>([
+    ['reverted', { status: 'done' }],
+    ['revertFailed', { status: 'failed', canRetry: true }],
+    ['reverting', { status: 'failed', canRetry: false }],
+    ['completed', { status: 'failed', canRetry: false }],
+    [undefined, { status: 'failed', canRetry: false }],
+  ])('settles from the record when the job poll fails and the record is %s', (recordStatus, expected) => {
+    mocks.revert.data = { jobId: 'undo-1' }
+    mocks.job.isError = true
+    mocks.job.data = job({ status: 'pending' })
+    mocks.record.data = recordStatus ? { status: recordStatus as ImportRecord['status'] } : undefined
+
+    expect(renderHook(() => useRevertJob('imp1')).result.current.state).toEqual(expected)
   })
 
   it('reports an error that is not a refusal as a failure with no retry', () => {

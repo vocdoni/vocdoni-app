@@ -103,6 +103,9 @@ export type ImportJob = {
     importId?: string
     progress?: number
     total?: number
+    // Set by an undo job (org_members_import_revert)
+    removed?: number
+    restored?: number
   }
 }
 
