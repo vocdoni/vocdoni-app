@@ -46,10 +46,7 @@ export const MemberNewForm = ({ onClose, actionRef, onEditsChange, narrowed = fa
       focusFirst()
     },
   })
-  const { methods, formId, onSubmit, isSubmitting, hasChanges } = form
-  // A save runs its number check before it submits, so isSubmitting does not cover that wait
-  const [saving, setSaving] = useState(false)
-  const saveInFlight = useRef(false)
+  const { methods, formId, isSubmitting, saving, submitOnce, hasChanges } = form
   const busy = isSubmitting || saving
   const checks = useNewMemberChecks(methods)
   const toggleLabel = (labelId: string) =>
@@ -72,19 +69,11 @@ export const MemberNewForm = ({ onClose, actionRef, onEditsChange, narrowed = fa
     return () => onEditsChange?.({ hasChanges: false, isSubmitting: false })
   }, [hasChanges, busy])
 
-  const save = (another: boolean) => {
-    // Enter and a second click reach the form while a save is in flight: one save at a time
-    if (busy || saveInFlight.current) return
-    saveInFlight.current = true
-    setSaving(true)
-    addAnother.current = another
-    void methods
-      .handleSubmit(onSubmit)()
-      .finally(() => {
-        saveInFlight.current = false
-        setSaving(false)
-      })
-  }
+  // Enter and a second click reach the form while a save is in flight: submitOnce refuses them
+  const save = (another: boolean) =>
+    submitOnce(() => {
+      addAnother.current = another
+    })
 
   return (
     <Box
