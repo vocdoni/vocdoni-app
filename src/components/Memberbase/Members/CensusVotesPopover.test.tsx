@@ -50,7 +50,7 @@ describe('CensusVotesPopover', () => {
 
     await user.click(screen.getByRole('button', { name: 'Used in 2 votes' }))
 
-    expect(await screen.findByText('Votes with this census')).toBeInTheDocument()
+    expect(await screen.findByRole('dialog', { name: 'Votes with this census' })).toBeInTheDocument()
     expect(screen.getByText('Assemblea')).toBeInTheDocument()
     expect(screen.getByText('Live')).toBeInTheDocument()
     expect(screen.getByText('Junta')).toBeInTheDocument()

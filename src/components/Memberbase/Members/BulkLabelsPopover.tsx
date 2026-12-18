@@ -124,13 +124,15 @@ const BulkLabelsContent = ({ selection, onDone }: BulkLabelsContentProps) => {
   return (
     <>
       <Popover.Header>
-        {total === undefined
-          ? t('members.labels.bulk.title_plain', { defaultValue: 'Labels of the selected members' })
-          : t('members.labels.bulk.title', {
-              defaultValue: 'Labels of the selected member',
-              defaultValue_other: 'Labels of the {{count}} selected members',
-              count: total,
-            })}
+        <Popover.Title>
+          {total === undefined
+            ? t('members.labels.bulk.title_plain', { defaultValue: 'Labels of the selected members' })
+            : t('members.labels.bulk.title', {
+                defaultValue: 'Labels of the selected member',
+                defaultValue_other: 'Labels of the {{count}} selected members',
+                count: total,
+              })}
+        </Popover.Title>
       </Popover.Header>
       <Popover.Body>
         <Stack gap='3'>

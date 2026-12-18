@@ -97,6 +97,13 @@ describe('BulkLabelsPopover', () => {
     mocks.toast.mockReset()
   })
 
+  it('names the dialog after its heading', async () => {
+    renderPopover([{ id: 'm1', name: 'Ada', labels: [] }])
+    await openPopover()
+
+    expect(await screen.findByRole('dialog', { name: 'Labels of the selected member' })).toBeInTheDocument()
+  })
+
   it('shows how many of the selected members have each label', async () => {
     renderPopover([
       { id: 'm1', name: 'Ada', labels: ['l1'] },

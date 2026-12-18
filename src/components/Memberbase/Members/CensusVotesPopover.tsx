@@ -28,7 +28,9 @@ export const CensusVotesPopover = ({ groupId }: { groupId: string }) => {
       <Popover.Positioner>
         <Popover.Content>
           <Popover.Header>
-            {t('members.censuses.votes.title', { defaultValue: 'Votes with this census' })}
+            <Popover.Title>
+              {t('members.censuses.votes.title', { defaultValue: 'Votes with this census' })}
+            </Popover.Title>
           </Popover.Header>
           <Popover.Body>
             <Stack gap='2'>
