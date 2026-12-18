@@ -7,8 +7,10 @@ export type RevertState =
   | { status: 'pending' }
   // The counts are unknown when only the record shows the undo ended
   | { status: 'done'; removed?: number; restored?: number }
-  // A retry is only offered when the record says the undo itself failed; a refused or unsent undo changed nothing
+  // A failed request changed nothing, so it can be sent again; a record that says revertFailed can be retried too
   | { status: 'failed'; canRetry: boolean }
+  // The job poll and the record cannot say whether the undo ran, so the page must be reloaded to see it
+  | { status: 'unconfirmed' }
   | { status: 'refused'; refusal: RevertRefusal }
 
 /**
@@ -28,7 +30,7 @@ export const useRevertJob = (importId: string | null) => {
   const state = ((): RevertState => {
     if (revert.error) {
       const refusal = revertErrorKind(revert.error)
-      return refusal ? { status: 'refused', refusal } : { status: 'failed', canRetry: false }
+      return refusal ? { status: 'refused', refusal } : { status: 'failed', canRetry: true }
     }
     if (revert.isPending) return { status: 'pending' }
     if (!revert.data) return { status: 'idle' }
@@ -38,8 +40,11 @@ export const useRevertJob = (importId: string | null) => {
     }
     if (jobStatus === 'failed') return { status: 'failed', canRetry: recordStatus === 'revertFailed' }
     if (job.isError) {
+      if (record.isError || !recordStatus) return { status: 'unconfirmed' }
       if (recordStatus === 'reverted') return { status: 'done' }
-      return { status: 'failed', canRetry: recordStatus === 'revertFailed' }
+      if (recordStatus === 'revertFailed') return { status: 'failed', canRetry: true }
+      if (recordStatus === 'reverting' || recordStatus === 'running') return { status: 'pending' }
+      return { status: 'unconfirmed' }
     }
     return { status: 'pending' }
   })()

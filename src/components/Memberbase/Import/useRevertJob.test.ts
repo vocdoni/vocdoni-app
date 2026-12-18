@@ -11,7 +11,7 @@ const mocks = vi.hoisted(() => ({
     isPending: false,
     mutate: vi.fn(),
   },
-  record: { data: undefined as Partial<ImportRecord> | undefined, refetch: vi.fn() },
+  record: { data: undefined as Partial<ImportRecord> | undefined, isError: false, refetch: vi.fn() },
   job: { data: undefined as ImportJob | undefined, isError: false },
   invalidate: vi.fn(),
 }))
@@ -44,6 +44,7 @@ describe('useRevertJob', () => {
     mocks.revert.isPending = false
     mocks.revert.mutate.mockReset()
     mocks.record.data = { status: 'completed' }
+    mocks.record.isError = false
     mocks.record.refetch.mockReset()
     mocks.job.data = undefined
     mocks.job.isError = false
@@ -137,9 +138,10 @@ describe('useRevertJob', () => {
   it.each<[string | undefined, RevertState]>([
     ['reverted', { status: 'done' }],
     ['revertFailed', { status: 'failed', canRetry: true }],
-    ['reverting', { status: 'failed', canRetry: false }],
-    ['completed', { status: 'failed', canRetry: false }],
-    [undefined, { status: 'failed', canRetry: false }],
+    ['reverting', { status: 'pending' }],
+    ['running', { status: 'pending' }],
+    ['completed', { status: 'unconfirmed' }],
+    [undefined, { status: 'unconfirmed' }],
   ])('settles from the record when the job poll fails and the record is %s', (recordStatus, expected) => {
     mocks.revert.data = { jobId: 'undo-1' }
     mocks.job.isError = true
@@ -149,8 +151,18 @@ describe('useRevertJob', () => {
     expect(renderHook(() => useRevertJob('imp1')).result.current.state).toEqual(expected)
   })
 
-  it('reports an error that is not a refusal as a failure with no retry', () => {
+  it('reports an error that is not a refusal as a failure that can be retried', () => {
     mocks.revert.error = new Error('network down')
-    expect(renderHook(() => useRevertJob('imp1')).result.current.state).toEqual({ status: 'failed', canRetry: false })
+    expect(renderHook(() => useRevertJob('imp1')).result.current.state).toEqual({ status: 'failed', canRetry: true })
+  })
+
+  it('is unconfirmed when the job poll fails and the record query errors', () => {
+    mocks.revert.data = { jobId: 'undo-1' }
+    mocks.job.isError = true
+    mocks.job.data = job({ status: 'pending' })
+    mocks.record.data = { status: 'reverting' }
+    mocks.record.isError = true
+
+    expect(renderHook(() => useRevertJob('imp1')).result.current.state).toEqual({ status: 'unconfirmed' })
   })
 })

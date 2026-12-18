@@ -1,7 +1,7 @@
 import userEvent from '@testing-library/user-event'
 import type { ImportRecord, RevertRefusal } from '~queries/member-imports'
 import { render, screen } from '~src/test-utils'
-import { RevertRefusalMessage, UndoImportDialog } from './UndoImportDialog'
+import { RevertRefusalMessage, RevertUnconfirmedMessage, UndoImportDialog } from './UndoImportDialog'
 
 const record = (overrides: Partial<ImportRecord> = {}): ImportRecord => ({
   id: 'imp1',
@@ -91,5 +91,14 @@ describe('RevertRefusalMessage', () => {
   ])('explains the refusal %j', (refusal, message) => {
     render(<RevertRefusalMessage refusal={refusal} />)
     expect(screen.getByText(message)).toBeInTheDocument()
+  })
+})
+
+describe('RevertUnconfirmedMessage', () => {
+  it('says the undo could not be confirmed, without claiming either outcome', () => {
+    render(<RevertUnconfirmedMessage />)
+    expect(
+      screen.getByText('We could not confirm whether this import was undone. Reload the page to see its current state.')
+    ).toBeInTheDocument()
   })
 })
