@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next'
-import { apiErrorDetails, ErrorCode } from '~components/Auth/api'
+import { apiErrorDetails, ErrorCode, getApiErrorMessage } from '~components/Auth/api'
 import type { LabelNameError } from './labelName'
 
 export const labelNameErrorMessage = (t: TFunction, error: LabelNameError): string => {
@@ -19,17 +19,21 @@ export const labelNameErrorMessage = (t: TFunction, error: LabelNameError): stri
   return t('members.labels.name_error.duplicate', { defaultValue: 'You already have a label with this name.' })
 }
 
+// The backend answers 40037 (invalid data) for every bad input. Only these two messages mean a label id is gone.
+const missingLabelMessages = ['label not found', 'unknown label']
+
 // Explains a refused label write (creating, renaming or assigning). Undefined when the error is none of them, and
 // the caller shows its generic message.
 export const labelWriteErrorMessage = (t: TFunction, error: unknown): string | undefined => {
   const code = apiErrorDetails(error)?.code
+  const message = getApiErrorMessage(error) ?? ''
   if (code === ErrorCode.LabelNameAlreadyExists) return labelNameErrorMessage(t, 'duplicate')
   if (code === ErrorCode.MaxLabelsReached) {
     return t('members.labels.error.limit', {
       defaultValue: 'You have reached the limit of labels. Delete one to create another.',
     })
   }
-  if (code === ErrorCode.LabelNotFound) {
+  if (code === ErrorCode.InvalidData && missingLabelMessages.some((text) => message.includes(text))) {
     return t('members.labels.error.not_found', {
       defaultValue: 'This label no longer exists. It may have been deleted elsewhere.',
     })

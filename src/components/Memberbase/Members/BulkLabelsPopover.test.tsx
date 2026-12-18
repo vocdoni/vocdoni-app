@@ -197,7 +197,10 @@ describe('BulkLabelsPopover', () => {
   it('names a label deleted elsewhere in the error toast, not the raw backend message', async () => {
     const user = userEvent.setup()
     mocks.assign.mockRejectedValue(
-      new ApiError({ error: 'raw backend message', code: ErrorCode.LabelNotFound }, new Response(null, { status: 404 }))
+      new ApiError(
+        { error: 'invalid data provided: unknown label', code: ErrorCode.InvalidData },
+        new Response(null, { status: 400 })
+      )
     )
     renderPopover([{ id: 'm1', name: 'Ada', labels: [] }])
     await openPopover()

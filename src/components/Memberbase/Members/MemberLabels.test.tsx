@@ -85,7 +85,10 @@ describe('MemberLabels', () => {
   it('explains a label deleted elsewhere instead of the raw backend message', async () => {
     const user = userEvent.setup()
     mocks.assign.mockRejectedValue(
-      new ApiError({ error: 'raw backend message', code: ErrorCode.LabelNotFound }, new Response(null, { status: 404 }))
+      new ApiError(
+        { error: 'invalid data provided: label not found', code: ErrorCode.InvalidData },
+        new Response(null, { status: 400 })
+      )
     )
     render(<MemberLabels member={member(['l1'])} />)
     await user.click(screen.getByRole('checkbox', { name: 'Volunteers' }))

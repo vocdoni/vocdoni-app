@@ -6,8 +6,8 @@ import { labelNameErrorMessage, labelWriteErrorMessage } from './labelErrors'
 const t = ((_key: string, { defaultValue, ...values }: Record<string, string>) =>
   defaultValue.replace(/{{(\w+)}}/g, (_, name) => values[name])) as unknown as TFunction
 
-const apiError = (code: number) =>
-  new ApiError({ error: 'raw backend message', code }, new Response(null, { status: 400 }))
+const apiError = (code: number, error = 'raw backend message') =>
+  new ApiError({ error, code }, new Response(null, { status: 400 }))
 
 describe('labelWriteErrorMessage', () => {
   it('explains a duplicate name', () => {
@@ -21,9 +21,22 @@ describe('labelWriteErrorMessage', () => {
   })
 
   it('explains a label that was deleted elsewhere', () => {
-    expect(labelWriteErrorMessage(t, apiError(ErrorCode.LabelNotFound))).toBe(
+    const missing = 'invalid data provided: label not found'
+    expect(labelWriteErrorMessage(t, apiError(ErrorCode.InvalidData, missing))).toBe(
       'This label no longer exists. It may have been deleted elsewhere.'
     )
+    expect(labelWriteErrorMessage(t, apiError(ErrorCode.InvalidData, 'invalid data provided: unknown label'))).toBe(
+      'This label no longer exists. It may have been deleted elsewhere.'
+    )
+  })
+
+  it('leaves other invalid data to the caller', () => {
+    expect(
+      labelWriteErrorMessage(t, apiError(ErrorCode.InvalidData, 'invalid data provided: too many label ids'))
+    ).toBeUndefined()
+    expect(
+      labelWriteErrorMessage(t, apiError(ErrorCode.InvalidData, 'invalid data provided: no label to add or remove'))
+    ).toBeUndefined()
   })
 
   it('leaves other errors to the caller', () => {
