@@ -90,7 +90,7 @@ jobs:
       # runs trusted code, never the commented PR's. On pull_request it is the PR's
       # merge commit, so the sticky script comes from that merge.
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -232,7 +232,7 @@ jobs:
       failure: ${{ steps.failure.outputs.failure }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
@@ -296,7 +296,7 @@ jobs:
 
       - name: Upload pinned images
         id: upload
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: pinned-images
           path: ${{ runner.temp }}/pinned-images
@@ -363,7 +363,7 @@ jobs:
       failure: ${{ steps.failure.outputs.failure }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Empty except for /integration comment runs (the PR's merge commit);
           # empty means the default event ref, as for a pull request or a push.
@@ -373,7 +373,7 @@ jobs:
       - name: Download pinned images
         id: download
         if: needs.images.result == 'success'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: pinned-images
           path: ${{ runner.temp }}/pinned-images
@@ -424,10 +424,10 @@ jobs:
           fi
 
       - name: Install pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22.x
           # No pnpm cache for /integration comment runs or a pinned SDK. Comment
@@ -615,14 +615,14 @@ jobs:
 
       - name: Upload container logs
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: integration-container-logs
           path: /tmp/integration-logs
 
       - name: Upload Playwright report
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright-report
           # The HTML report embeds the traces, screenshots and videos captured
@@ -673,7 +673,7 @@ jobs:
       # So a pull_request report runs the scripts from the base, and this PR's own
       # integration-report.sh takes effect once it is merged.
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || '' }}
           persist-credentials: false
