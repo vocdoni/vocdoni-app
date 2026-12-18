@@ -620,6 +620,23 @@ describe('MemberNewForm census', () => {
     )
   })
 
+  it('refreshes the member lists only once the census write has landed', async () => {
+    const user = userEvent.setup()
+    let landCensusWrite = () => {}
+    updateGroupMutateAsync.mockImplementation(() => new Promise<void>((resolve) => (landCensusWrite = resolve)))
+    invalidateMembers.mockClear()
+    render(<MemberNewForm onClose={vi.fn()} />)
+
+    await user.type(await nameField(), 'Ada')
+    await user.click(screen.getByRole('button', { name: 'Save member' }))
+
+    await waitFor(() => expect(updateGroupMutateAsync).toHaveBeenCalledTimes(1))
+    // A list read now would not hold the member yet, and the refetch would join that read
+    expect(invalidateMembers).not.toHaveBeenCalled()
+    await act(async () => landCensusWrite())
+    await waitFor(() => expect(invalidateMembers).toHaveBeenCalledTimes(1))
+  })
+
   it('says the member was added but not to the census when that write fails, and no success', async () => {
     const user = userEvent.setup()
     updateGroupMutateAsync.mockImplementation(() => Promise.reject(new Error('down')))
