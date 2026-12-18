@@ -1,7 +1,7 @@
 import { Button } from '@chakra-ui/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
-import { render, screen, waitFor } from '~src/test-utils'
+import { render, screen, waitFor, within } from '~src/test-utils'
 import { SidePanel } from './SidePanel'
 
 const Harness = () => {
@@ -43,6 +43,7 @@ describe('SidePanel', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Close' }))
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(screen.getByRole('button', { name: 'Open the panel' })).toHaveFocus()
   })
 
   it('leaves out the footer when there are no actions', async () => {
@@ -52,6 +53,9 @@ describe('SidePanel', () => {
       </SidePanel>
     )
 
-    expect(await screen.findByRole('dialog', { name: 'Compare' })).toHaveTextContent('Body only')
+    const dialog = await screen.findByRole('dialog', { name: 'Compare' })
+    expect(dialog).toHaveTextContent('Body only')
+    // Only the close button: no footer actions.
+    expect(within(dialog).getAllByRole('button')).toHaveLength(1)
   })
 })

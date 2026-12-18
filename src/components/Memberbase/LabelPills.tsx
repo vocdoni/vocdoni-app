@@ -9,7 +9,7 @@ type LabelPillsProps = {
   disabled?: boolean
 }
 
-// The labels as ticked pills, shared by a member's form and the import's labels step.
+// A member's labels as checkbox pills, ticked by id.
 export const LabelPills = ({ labels, selected, onToggle, disabled }: LabelPillsProps) => (
   <Flex flexWrap='wrap' gap='2'>
     {labels.map((label) => (
