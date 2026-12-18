@@ -1,25 +1,23 @@
-import { Card, Checkbox, Fieldset, Grid, Text, VisuallyHidden } from '@chakra-ui/react'
+import { Card, Checkbox, Fieldset, Flex, Grid, Icon, Text, VisuallyHidden } from '@chakra-ui/react'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { labelNameErrorMessage } from '~components/Memberbase/labelErrors'
-import type { MemberLabel } from '~src/queries/labels'
-import type { ColumnValue } from './labelPlan'
+import { WarningIcon } from '~theme/icons'
+import type { ColumnLabelValues, ColumnValue } from './labelPlan'
 
 export type ColumnLabelsPanelProps = {
-  labels: MemberLabel[]
   max: number
   /** The most common values of the column, from columnLabelValues */
-  values: ColumnValue[]
+  column: ColumnLabelValues
   /** The values ticked, as the file spells them */
   picked: string[]
   onChange: (picked: string[]) => void
 }
 
 // The values of a column that is set to "Labels": each ticked value becomes a label of its members.
-export const ColumnLabelsPanel = ({ labels, max, values, picked, onChange }: ColumnLabelsPanelProps) => {
+export const ColumnLabelsPanel = ({ max, column, picked, onChange }: ColumnLabelsPanelProps) => {
   const { t } = useTranslation()
   const baseId = useId()
-  const free = Math.max(0, max - labels.length)
 
   const toggle = (value: string) => {
     onChange(picked.includes(value) ? picked.filter((item) => item !== value) : [...picked, value])
@@ -58,6 +56,8 @@ export const ColumnLabelsPanel = ({ labels, max, values, picked, onChange }: Col
     })
   }
 
+  const full = column.remaining === 0 && column.values.some((value) => value.state === 'no_room')
+
   return (
     <Card.Root variant='sunken' size='sm' gap='3'>
       <Text textStyle='body-sm' color='fg.muted'>
@@ -72,7 +72,7 @@ export const ColumnLabelsPanel = ({ labels, max, values, picked, onChange }: Col
           </Fieldset.Legend>
         </VisuallyHidden>
         <Grid templateColumns={{ base: '1fr', md: 'repeat(2, minmax(0, 1fr))' }} columnGap='4' rowGap='2'>
-          {values.map((item, index) => {
+          {column.values.map((item, index) => {
             const noteId = `${baseId}-${index}`
             return (
               <Checkbox.Root
@@ -84,20 +84,39 @@ export const ColumnLabelsPanel = ({ labels, max, values, picked, onChange }: Col
               >
                 <Checkbox.HiddenInput aria-describedby={noteId} />
                 <Checkbox.Control />
-                <Checkbox.Label>
-                  {item.value}
-                  <Text id={noteId} as='span' display='block' textStyle='caption' color='fg.subtle'>
-                    {note(item)}
-                  </Text>
-                </Checkbox.Label>
+                <Checkbox.Label>{item.value}</Checkbox.Label>
+                {/* Outside the label's name, read through aria-describedby */}
+                <Text id={noteId} as='span' aria-hidden textStyle='caption' color='fg.subtle'>
+                  {note(item)}
+                </Text>
               </Checkbox.Root>
             )
           })}
         </Grid>
       </Fieldset.Root>
+      {column.more > 0 && (
+        <Text textStyle='caption' color='fg.subtle'>
+          {t('members.import.labels.column_more', {
+            count: column.more,
+            defaultValue_one: 'And 1 more value, with few members. It gets no label.',
+            defaultValue_other: 'And {{count}} more values, with few members. They get no label.',
+          })}
+        </Text>
+      )}
+      {full && (
+        <Flex gap='1.5' align='flex-start'>
+          <Icon as={WarningIcon} color='fg.warning' />
+          <Text textStyle='body-sm' color='fg.warning'>
+            {t('members.import.labels.column_full', {
+              defaultValue:
+                'There is no room for more new labels. You can still tick the values you already have as a label.',
+            })}
+          </Text>
+        </Flex>
+      )}
       <Text textStyle='caption' color='fg.subtle'>
         {t('members.import.labels.slots', {
-          count: free,
+          count: column.remaining,
           max,
           defaultValue_one: '1 of {{max}} labels free',
           defaultValue_other: '{{count}} of {{max}} labels free',
