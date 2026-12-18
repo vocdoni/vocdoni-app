@@ -70,6 +70,8 @@ export type CheckStepProps = {
   labelsBlocked?: boolean
   /** Unchanged members the import labels: they are sent with no other change */
   labelled?: number
+  /** Unchanged members with a mobile or a password: the check cannot compare them, so the import sends them */
+  uncomparedUnchanged?: number
   /** A quiet re-check runs for the labels: the verdicts stay, the import waits for them */
   refreshing?: boolean
 }
@@ -114,6 +116,7 @@ export const CheckStep = ({
   labelsBox,
   labelsBlocked = false,
   labelled = 0,
+  uncomparedUnchanged = 0,
   refreshing = false,
 }: CheckStepProps) => {
   const { t, i18n } = useTranslation()
@@ -506,10 +509,8 @@ export const CheckStep = ({
   }
 
   const queuedSent = plan.groups.review.filter((item) => item.kind === 'queued' && !item.out).length
-  // Unchanged rows that carry a mobile or a password are sent too: only the import can tell whether they change
-  const uncomparedSent = plan.groups.unchanged.filter((item) => item.verdict.uncompared?.length).length
   const { add, update } = plan.submit
-  const sendable = add + update + queuedSent + uncomparedSent + labelled > 0
+  const sendable = add + update + queuedSent + uncomparedUnchanged + labelled > 0
   // A row still being re-checked is in no group yet: the import waits for it rather than dropping it
   const busy = checking || refreshing || Boolean(checkError) || counts.pending > 0
   const canSubmit = sendable && !busy && !submitting && !labelsBlocked
@@ -548,10 +549,10 @@ export const CheckStep = ({
         defaultValue_other: 'Import {{formattedCount}} rows for review',
       })
     }
-    if (uncomparedSent > 0) {
+    if (uncomparedUnchanged > 0) {
       return t('members.import.check.submit_uncompared', {
-        count: uncomparedSent,
-        formattedCount: format(uncomparedSent),
+        count: uncomparedUnchanged,
+        formattedCount: format(uncomparedUnchanged),
         defaultValue_one: 'Import the mobile or password of {{formattedCount}} member',
         defaultValue_other: 'Import the mobiles or passwords of {{formattedCount}} members',
       })
