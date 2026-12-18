@@ -5,9 +5,19 @@ import { ChevronDownIcon, ChevronUpIcon } from '~theme/icons'
 import { Member, MemberSort, MemberSortField, SortOrder } from '~src/queries/members'
 import { useTable } from '../TableProvider'
 import { EmptyMembersMessage } from './MembersEmpty'
+import { IncompleteEmail } from './IncompleteEmail'
+import { isIncompleteEmail } from './incompleteEmail'
 import { memberAlias } from './memberAlias'
+import { MemberLabelTags } from './MemberLabelTags'
 import { MemberRowDetail } from './MemberRowDetail'
-import { MemberExpandButton, MembersLoading, OpenMember, OpenRow, placeholderRowsStyle } from './MembersShared'
+import {
+  COLUMN_COUNT,
+  MemberExpandButton,
+  MembersLoading,
+  OpenMember,
+  OpenRow,
+  placeholderRowsStyle,
+} from './MembersShared'
 
 type MemberTableItemProps = {
   member: Member
@@ -17,9 +27,6 @@ type MemberTableItemProps = {
   onDelete: () => void
   openRow: OpenRow
 }
-
-// The checkbox, number, first and last name, email and the expand button.
-const COLUMN_COUNT = 6
 
 export const MembersList = ({ openMember }: { openMember: OpenMember }) => {
   const { data = [], isFetching, isUpdatingRows, isPlaceholderData } = useTable()
@@ -150,9 +157,13 @@ const MemberTableItem = ({ member, open, onToggle, onClose, onDelete, openRow }:
         </Table.Cell>
         <Table.Cell className='ph-no-capture'>
           {member.email ? (
-            <Text textStyle='body-sm' color='fg.muted' truncate>
-              {member.email}
-            </Text>
+            isIncompleteEmail(member.email) ? (
+              <IncompleteEmail email={member.email} />
+            ) : (
+              <Text textStyle='body-sm' color='fg.muted' truncate>
+                {member.email}
+              </Text>
+            )
           ) : (
             <Text textStyle='body-sm' color='fg.subtle'>
               {member.phone
@@ -160,6 +171,9 @@ const MemberTableItem = ({ member, open, onToggle, onClose, onDelete, openRow }:
                 : t('members.table.no_contact', { defaultValue: 'No email or mobile' })}
             </Text>
           )}
+        </Table.Cell>
+        <Table.Cell className='ph-no-capture'>
+          <MemberLabelTags member={member} />
         </Table.Cell>
         <Table.Cell width='table.action' className='ph-no-capture'>
           <MemberExpandButton ref={expandRef} member={member} open={open} onToggle={onToggle} />

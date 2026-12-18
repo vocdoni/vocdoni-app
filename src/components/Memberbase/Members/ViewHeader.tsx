@@ -1,26 +1,46 @@
 import { Button, Flex, Heading, Text } from '@chakra-ui/react'
 import { type ReactNode, useId } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useOutletContext } from 'react-router'
 import { useAllGroups } from '~src/queries/groups'
-import { useCensusParam } from './membersNavigation'
+import { useLabels } from '~src/queries/labels'
+import { MemberbaseTabsContext } from '..'
+import { CensusVotesPopover } from './CensusVotesPopover'
+import { conditionLabel } from './conditionLabels'
+import { useCensusParam, useMemberFilters } from './membersNavigation'
 import { useNavigateToVote } from './useNavigateToVote'
 
 type ViewHeaderProps = {
-  // The count and, in all members, the sort line
+  // The count, shown in one row with the votes chip beside it
+  count?: ReactNode
+  // In all members, the sort line
   children: ReactNode
 }
 
 // The title of the list on screen (the census, else all members) with its count and the vote it leads to.
-export const ViewHeader = ({ children }: ViewHeaderProps) => {
-  const { t } = useTranslation()
+export const ViewHeader = ({ count, children }: ViewHeaderProps) => {
+  const { t, i18n } = useTranslation()
   const { censusId } = useCensusParam()
   const { data: groups } = useAllGroups()
+  const { data: labelsData } = useLabels()
+  const { labels, conditions, isFiltered } = useMemberFilters()
+  const { debouncedSearch } = useOutletContext<MemberbaseTabsContext>()
   const navigateToVote = useNavigateToVote()
   const census = censusId ? groups?.censuses.find((group) => group.id === censusId) : undefined
   const voteGroupId = censusId ? census?.id : groups?.autoGroup?.id
+  // The vote covers the whole census or memberbase, not the rows a filter or search leaves on screen.
+  const hideVote = isFiltered || !!debouncedSearch
+  // All members filtered by labels or conditions is titled after them, so the title says which members are on screen.
+  const filterNames = [
+    ...labels
+      .map((id) => labelsData?.labels.find((label) => label.id === id)?.name)
+      .filter((name): name is string => !!name),
+    ...conditions.map((condition) => conditionLabel(t, condition)),
+  ]
   // A census with no members cannot be voted on yet: the button stays, disabled, with the reason beside it.
   const isEmptyCensus = !!census && census.membersCount === 0
   const emptyHintId = useId()
+  const votesChip = voteGroupId && !hideVote ? <CensusVotesPopover groupId={voteGroupId} /> : null
 
   return (
     <Flex
@@ -32,11 +52,20 @@ export const ViewHeader = ({ children }: ViewHeaderProps) => {
     >
       <Flex direction='column' gap='1'>
         <Heading as='h2' textStyle='view-title'>
-          {census?.title ?? t('memberbase.members.title', { defaultValue: 'All members' })}
+          {census?.title ??
+            (!censusId && filterNames.length
+              ? new Intl.ListFormat(i18n.language, { type: 'conjunction' }).format(filterNames)
+              : t('memberbase.members.title', { defaultValue: 'All members' }))}
         </Heading>
+        {(count || votesChip) && (
+          <Flex align='center' gap='3' flexWrap='wrap'>
+            {count}
+            {votesChip}
+          </Flex>
+        )}
         {children}
       </Flex>
-      {voteGroupId && (
+      {voteGroupId && !hideVote && (
         <Flex align='center' gap='3' flexWrap='wrap'>
           {isEmptyCensus && (
             <Text id={emptyHintId} textStyle='caption' color='fg.subtle'>

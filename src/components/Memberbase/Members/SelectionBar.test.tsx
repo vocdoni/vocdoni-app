@@ -4,6 +4,7 @@ import { ApiError, ErrorCode } from '~components/Auth/api'
 import { render, screen, within } from '~src/test-utils'
 import type { Group } from '~src/queries/groups'
 import { MemberBulkActions } from './SelectionBar'
+import { type BulkSelection } from './useBulkSelection'
 
 const mocks = vi.hoisted(() => ({
   censuses: [] as Group[],
@@ -11,6 +12,8 @@ const mocks = vi.hoisted(() => ({
   update: vi.fn(),
   resetSelectedRows: vi.fn(),
   goToFirstPage: vi.fn(),
+  selectAll: vi.fn(),
+  leftAllMatching: false,
   toast: vi.fn(),
 }))
 
@@ -23,6 +26,12 @@ vi.mock('~src/queries/groups', async (importOriginal) => {
   }
 })
 
+const votesMock = vi.hoisted(() => ({ value: { rows: [], complete: false } as unknown }))
+vi.mock('~src/queries/votes', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('~src/queries/votes')>()),
+  useCensusVotes: () => votesMock.value,
+}))
+
 vi.mock('./membersNavigation', () => ({
   useCensusParam: () => ({ censusId: mocks.censusId, setCensus: vi.fn() }),
   useGoToFirstPage: () => mocks.goToFirstPage,
@@ -32,6 +41,8 @@ vi.mock('../TableProvider', () => ({
   useTable: () => ({
     selectedRows: [{ id: 'm1' }, { id: 'm2' }],
     resetSelectedRows: mocks.resetSelectedRows,
+    selectAllMatching: mocks.selectAll,
+    leftAllMatching: mocks.leftAllMatching,
   }),
 }))
 
@@ -63,9 +74,25 @@ const growth = {
   currency: 'eur',
 }
 
-const renderBar = () => {
+const rowsSelection: BulkSelection = {
+  count: 2,
+  matching: 2,
+  allMatching: false,
+  filter: {},
+  unfiltered: true,
+  ids: ['m1', 'm2'],
+  complete: true,
+  tooMany: false,
+  canSelectAll: false,
+  resolving: false,
+  failed: false,
+  retry: () => undefined,
+  requestIds: () => undefined,
+}
+
+const renderBar = (selection: BulkSelection = rowsSelection) => {
   const onNewCensus = vi.fn()
-  render(<MemberBulkActions onDelete={vi.fn()} onNewCensus={onNewCensus} />)
+  render(<MemberBulkActions selection={selection} onDelete={vi.fn()} onNewCensus={onNewCensus} />)
   return { onNewCensus }
 }
 
@@ -77,6 +104,7 @@ describe('MemberBulkActions: add to a census', () => {
   beforeEach(() => {
     mocks.censuses = [census('c1', 'Board', 3), census('c2', 'Assembly', 0)]
     mocks.censusId = null
+    mocks.leftAllMatching = false
     mocks.update.mockReset()
     mocks.resetSelectedRows.mockReset()
     mocks.toast.mockReset()
@@ -141,6 +169,7 @@ describe('MemberBulkActions: remove from a census', () => {
     mocks.resetSelectedRows.mockReset()
     mocks.goToFirstPage.mockReset()
     mocks.toast.mockReset()
+    votesMock.value = { rows: [], complete: false }
   })
 
   const askToRemove = async () => {
@@ -227,6 +256,38 @@ describe('MemberBulkActions: remove from a census', () => {
     expect(mocks.goToFirstPage).not.toHaveBeenCalled()
   })
 
+  it('names only the votes still running in the removal warning', async () => {
+    mocks.censuses = [{ ...census('c1', 'Board', 3), censusIds: ['p1'] }]
+    votesMock.value = {
+      complete: true,
+      rows: [
+        { process: { id: 'v1', title: 'Assemblea', published: true, questions: [] }, state: 'live' },
+        { process: { id: 'v2', title: 'Acabada', published: true, questions: [] }, state: 'closed' },
+      ],
+    }
+    renderBar()
+    const dialog = await askToRemove()
+
+    expect(
+      within(dialog).getByText(
+        /Votes that have not ended use this census: these members will no longer be able to vote in them: "Assemblea"\./
+      )
+    ).toBeInTheDocument()
+    expect(within(dialog).queryByText(/Acabada/)).not.toBeInTheDocument()
+  })
+
+  it('warns about no vote once every vote that uses the census is over', async () => {
+    mocks.censuses = [{ ...census('c1', 'Board', 3), censusIds: ['p1'] }]
+    votesMock.value = {
+      complete: true,
+      rows: [{ process: { id: 'v1', title: 'Acabada', published: true, questions: [] }, state: 'closed' }],
+    }
+    renderBar()
+    const dialog = await askToRemove()
+
+    expect(within(dialog).queryByText(/Votes/)).not.toBeInTheDocument()
+  })
+
   it('clears the selection, goes to page 1 and says how many left once removed', async () => {
     mocks.update.mockImplementation((_variables, options) => options.onSuccess())
     renderBar()
@@ -241,5 +302,69 @@ describe('MemberBulkActions: remove from a census', () => {
     expect(mocks.resetSelectedRows.mock.invocationCallOrder[0]).toBeLessThan(
       mocks.goToFirstPage.mock.invocationCallOrder[0]
     )
+  })
+})
+
+describe('MemberBulkActions: every matching member', () => {
+  beforeEach(() => {
+    mocks.censuses = [census('c1', 'Board', 3)]
+    mocks.censusId = null
+    mocks.selectAll.mockReset()
+  })
+
+  it('offers to select all members once the page is all selected', async () => {
+    renderBar({ ...rowsSelection, canSelectAll: true, matching: 30 })
+    await userEvent.click(screen.getByRole('button', { name: 'Select all 30 members' }))
+
+    expect(mocks.selectAll).toHaveBeenCalledTimes(1)
+  })
+
+  it('says every matching member is selected, with no offer left to make', () => {
+    renderBar({
+      ...rowsSelection,
+      allMatching: true,
+      count: 4,
+      matching: 4,
+      unfiltered: false,
+      filter: { search: 'a' },
+    })
+
+    expect(screen.getByText('All 4 are selected.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Select all/ })).not.toBeInTheDocument()
+  })
+
+  it('holds back the census choices until every matching member is resolved', async () => {
+    renderBar({ ...rowsSelection, allMatching: true, complete: false, ids: [] })
+    await openMenu()
+
+    expect(await screen.findByRole('menuitem', { name: 'Board · 3' })).toHaveAttribute('aria-disabled', 'true')
+    expect(screen.getByRole('menuitem', { name: 'New census…' })).toBeEnabled()
+  })
+
+  it('reads the ids of an unfiltered selection only when the census menu is opened', async () => {
+    const requestIds = vi.fn()
+    renderBar({ ...rowsSelection, allMatching: true, complete: false, requestIds })
+    await openMenu()
+
+    expect(requestIds).toHaveBeenCalledTimes(1)
+  })
+
+  it.each(['{Enter}', ' ', '{ArrowDown}'])(
+    'reads the ids when the census menu is opened with the key %j',
+    async (key) => {
+      const requestIds = vi.fn()
+      renderBar({ ...rowsSelection, allMatching: true, complete: false, requestIds })
+      screen.getByRole('button', { name: 'Add to a census' }).focus()
+      await userEvent.keyboard(key)
+
+      expect(await screen.findByRole('menuitem', { name: 'Board · 3' })).toBeInTheDocument()
+      expect(requestIds).toHaveBeenCalledTimes(1)
+    }
+  )
+
+  it('says only the members on the page are selected once a row left "all N" mode', () => {
+    mocks.leftAllMatching = true
+    renderBar(rowsSelection)
+    expect(screen.getByText('Only the members on this page are selected now.')).toBeInTheDocument()
   })
 })

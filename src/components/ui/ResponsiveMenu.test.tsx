@@ -25,6 +25,19 @@ describe('ResponsiveMenu', () => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     })
 
+    it('calls onOpen once per opening, from the keyboard as well', async () => {
+      const onOpen = vi.fn()
+      render(<ResponsiveMenu label='Vote actions' items={items()} onOpen={onOpen} />)
+      screen.getByRole('button', { name: 'Vote actions' }).focus()
+      await userEvent.keyboard('{Enter}')
+      await screen.findByRole('menuitem', { name: 'Edit' })
+      expect(onOpen).toHaveBeenCalledTimes(1)
+
+      await userEvent.keyboard('{Escape}')
+      await waitFor(() => expect(screen.queryByRole('menuitem', { name: 'Edit' })).not.toBeInTheDocument())
+      expect(onOpen).toHaveBeenCalledTimes(1)
+    })
+
     it('puts destructive items last and marks them', async () => {
       render(<ResponsiveMenu label='Vote actions' items={items()} />)
       await userEvent.click(screen.getByRole('button', { name: 'Vote actions' }))
@@ -89,6 +102,14 @@ describe('ResponsiveMenu', () => {
       expect(await screen.findByRole('dialog', { name: 'Vote actions' })).toBeInTheDocument()
       expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument()
       expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+    })
+
+    it('calls onOpen when the sheet opens', async () => {
+      const onOpen = vi.fn()
+      render(<ResponsiveMenu label='Vote actions' items={items()} onOpen={onOpen} />)
+      await userEvent.click(screen.getByRole('button', { name: 'Vote actions' }))
+
+      expect(onOpen).toHaveBeenCalledTimes(1)
     })
 
     it('titles the sheet with what it acts on', async () => {

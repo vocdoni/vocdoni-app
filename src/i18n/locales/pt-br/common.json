@@ -465,11 +465,6 @@
       "voting_issue": "Problema de votação"
     }
   },
-  "groups_board": {
-    "auto_group": {
-      "title": "Todos os membros"
-    }
-  },
   "head": {
     "description": "Crie, gerencie e integre eleições seguras e verificáveis de ponta a ponta com a Vocdoni. Uma plataforma flexível para organizações, governos e desenvolvedores impulsionarem votações digitais e decisões confiáveis.",
     "title": "Vocdoni | Infraestrutura de votação segura e verificável"
@@ -702,19 +697,26 @@
       "add_members": "Adicionar membros",
       "add_to": "Adicionar a uma lista de participantes",
       "added": "Os membros selecionados agora estão em “{{name}}”.",
+      "all_members": "Todos os membros",
       "create_error": "Não foi possível criar a lista de participantes",
+      "create_name": "Nome da nova lista de participantes",
+      "create_placeholder": "Nova lista",
+      "create_submit": "Criar",
       "create_vote": "Criar uma votação com esta lista de participantes",
       "create_vote_all": "Criar uma votação com todos os membros",
       "create_vote_empty": "Adicione membros à lista de participantes para criar uma votação.",
       "created_one": "Você criou a lista de participantes “{{name}}”. Ela tem {{count}} membro.",
       "created_many": "Você criou a lista de participantes “{{name}}”. Ela tem {{count}} membros.",
       "created_other": "Você criou a lista de participantes “{{name}}”. Ela tem {{count}} membros.",
+      "created_empty": "Você criou a lista de participantes “{{name}}”. Ela ainda não tem membros.",
       "delete": {
         "confirm": "Excluir lista de participantes",
         "description": "Os membros não são excluídos.",
         "error": "Não foi possível excluir a lista de participantes",
         "title": "Excluir “{{name}}”?",
-        "warning": "Há votações que usam esta lista de participantes: os membros dela não poderão mais votar nelas."
+        "warning": "Há votações que usam esta lista de participantes: os membros dela não poderão mais votar nelas.",
+        "warning_draft": "O rascunho “{{name}}” ficará sem lista de participantes.",
+        "warning_live": "Há votações que ainda não terminaram e usam esta lista de participantes: os membros dela não poderão mais votar nelas: {{votes}}."
       },
       "delete_named": "Excluir “{{name}}”",
       "deleted": "Você excluiu a lista de participantes “{{name}}”.",
@@ -723,7 +725,7 @@
       "duplicated": "Você duplicou “{{name}}” como “{{duplicate}}”.",
       "edit": "Editar listas de participantes",
       "edit_done": "Concluído, voltar para a lista",
-      "empty": "Você ainda não tem nenhuma lista de participantes. Selecione membros para criar uma.",
+      "empty": "Você ainda não tem nenhuma lista de participantes. Crie a primeira abaixo.",
       "empty_census": "Esta lista de participantes ainda não tem membros.",
       "error": {
         "signed": "Alguns desses membros já têm a cédula em uma votação em andamento, por isso não podem sair da lista de participantes até a votação terminar."
@@ -741,6 +743,8 @@
       "new": {
         "from_all": "Todos os membros",
         "from_census": "Os membros de “{{name}}”",
+        "from_label": "Etiqueta “{{name}}”",
+        "from_none": "Nenhum membro",
         "from_selection_one": "O membro selecionado",
         "from_selection_many": "Os {{count}} membros selecionados",
         "from_selection_other": "Os {{count}} membros selecionados",
@@ -755,7 +759,8 @@
         "confirm": "Remover membros",
         "description": "Os membros continuam na lista de membros e nas outras listas de participantes em que estiverem.",
         "title": "Remover de “{{name}}”?",
-        "warning": "Há votações que usam esta lista de participantes: esses membros não poderão mais votar nelas."
+        "warning": "Há votações que usam esta lista de participantes: esses membros não poderão mais votar nelas.",
+        "warning_live": "Há votações que ainda não terminaram e usam esta lista de participantes, e esses membros não poderão mais votar nelas: {{votes}}."
       },
       "remove_error": "Não foi possível remover os membros",
       "removed_one": "{{count}} membro removido de “{{name}}”.",
@@ -765,7 +770,14 @@
       "rename_named": "Renomear “{{name}}”",
       "renamed": "“{{old}}” agora se chama “{{name}}”.",
       "save_name": "Salvar nome",
-      "title": "Listas de participantes"
+      "title": "Listas de participantes",
+      "votes": {
+        "count_one": "Usada em {{count, number}} votação",
+        "count_many": "Usada em {{count, number}} votações",
+        "count_other": "Usada em {{count, number}} votações",
+        "note": "As votações seguem esta lista de participantes: adicionar ou remover membros também altera as votações que ainda não terminaram.",
+        "title": "Votações com esta lista de participantes"
+      }
     },
     "detail": {
       "close": "Fechar",
@@ -775,7 +787,9 @@
       "discard_title": "Descartar as alterações?"
     },
     "empty": {
+      "clear_filters": "Limpar filtros e pesquisa",
       "clear_search": "Limpar a pesquisa",
+      "no_match_filters": "Nenhum membro atende a todos os filtros definidos.",
       "no_match_search": "Nenhum membro tem “{{search}}” no nome, sobrenome, e-mail ou número.",
       "no_match_title": "Nenhum membro corresponde"
     },
@@ -783,6 +797,7 @@
       "birth_date": "Data de nascimento",
       "email": "E-mail",
       "firstname": "Nome",
+      "labels": "Etiquetas",
       "member_number": "Número de membro",
       "national_id": "CPF/RG",
       "on_file": "Salvo (oculto por privacidade)",
@@ -965,14 +980,110 @@
         "untitled_column": "Coluna {{letter}}"
       }
     },
+    "labels": {
+      "bulk": {
+        "added_one": "Você adicionou “{{name}}” a {{count}} membro.",
+        "added_many": "Você adicionou “{{name}}” a {{count}} membros.",
+        "added_other": "Você adicionou “{{name}}” a {{count}} membros.",
+        "added_none": "Todos os membros selecionados já tinham “{{name}}”.",
+        "added_some_one": "Você adicionou “{{name}}” a {{count}} membro. Os outros {{others}} já a tinham.",
+        "added_some_many": "Você adicionou “{{name}}” a {{count}} membros. Os outros {{others}} já a tinham.",
+        "added_some_other": "Você adicionou “{{name}}” a {{count}} membros. Os outros {{others}} já a tinham.",
+        "assign_error": "Não foi possível alterar as etiquetas dos membros",
+        "create": "Criar uma etiqueta",
+        "create_and_add": "Criar e adicionar",
+        "done": "Concluído",
+        "empty": "Você ainda não tem nenhuma etiqueta. Crie uma abaixo.",
+        "hint": "Marque uma etiqueta para adicioná-la a todos os membros selecionados. Desmarque-a para removê-la de todos.",
+        "open": "Etiquetas",
+        "removed_one": "Você removeu “{{name}}” de {{count}} membro.",
+        "removed_many": "Você removeu “{{name}}” de {{count}} membros.",
+        "removed_other": "Você removeu “{{name}}” de {{count}} membros.",
+        "removed_none": "Nenhum dos membros selecionados tinha “{{name}}”.",
+        "state_all": "Todos têm",
+        "state_none": "Ninguém tem",
+        "state_some_one": "{{have}} de {{count}} têm",
+        "state_some_many": "{{have}} de {{count}} têm",
+        "state_some_other": "{{have}} de {{count}} têm",
+        "title_one": "Etiquetas do membro selecionado",
+        "title_many": "Etiquetas dos {{count}} membros selecionados",
+        "title_other": "Etiquetas dos {{count}} membros selecionados",
+        "title_plain": "Etiquetas dos membros selecionados",
+        "undo": "Desfazer",
+        "undo_error": "Não foi possível desfazer a alteração",
+        "undone": "Concluído. As etiquetas voltaram a ser como antes."
+      },
+      "create_error": "Não foi possível criar a etiqueta",
+      "create_name": "Nome da nova etiqueta",
+      "create_placeholder": "Nova etiqueta",
+      "create_submit": "Criar",
+      "delete": {
+        "confirm": "Excluir etiqueta",
+        "description_one": "1 membro vai perder esta etiqueta. Os membros não são excluídos e as listas de participantes não mudam.",
+        "description_many": "{{count}} membros vão perder esta etiqueta. Os membros não são excluídos e as listas de participantes não mudam.",
+        "description_other": "{{count}} membros vão perder esta etiqueta. Os membros não são excluídos e as listas de participantes não mudam.",
+        "description_none": "Nenhum membro tem esta etiqueta. Os membros não são excluídos e as listas de participantes não mudam.",
+        "title": "Excluir “{{name}}”?"
+      },
+      "delete_error": "Não foi possível excluir a etiqueta",
+      "delete_named": "Excluir “{{name}}”",
+      "deleted": "Você excluiu a etiqueta “{{name}}”.",
+      "detail": {
+        "empty": "Você ainda não tem nenhuma etiqueta. Crie uma em Etiquetas, na lista de membros.",
+        "heading_one": "Etiquetas ({{count}})",
+        "heading_many": "Etiquetas ({{count}})",
+        "heading_other": "Etiquetas ({{count}})"
+      },
+      "edit": "Editar etiquetas",
+      "edit_done": "Concluído, voltar para a lista",
+      "empty": "Você ainda não tem etiquetas. Crie a primeira abaixo.",
+      "error": {
+        "limit": "Você atingiu o limite de etiquetas. Exclua uma para criar outra.",
+        "not_found": "Esta etiqueta não existe mais. Ela pode ter sido excluída em outro lugar."
+      },
+      "limit_hint_one": "Você já tem {{count}} etiqueta, o máximo. Para criar outra, exclua-a primeiro.",
+      "limit_hint_many": "Você já tem {{count}} etiquetas, o máximo. Para criar uma, exclua uma primeiro.",
+      "limit_hint_other": "Você já tem {{count}} etiquetas, o máximo. Para criar uma, exclua uma primeiro.",
+      "load_error": "Não foi possível carregar as etiquetas",
+      "more_one": "+{{count}}",
+      "more_many": "+{{count}}",
+      "more_other": "+{{count}}",
+      "more_names": "Também {{names}}",
+      "name_error": {
+        "duplicate": "Você já tem uma etiqueta com este nome.",
+        "invalid": "O nome tem caracteres não permitidos, como um tab ou uma quebra de linha.",
+        "required": "A etiqueta precisa de um nome.",
+        "too_long": "O nome é muito longo. Use 28 caracteres ou menos."
+      },
+      "name_label": "Nome da etiqueta",
+      "rename_error": "Não foi possível renomear a etiqueta",
+      "rename_named": "Renomear “{{name}}”",
+      "renamed": "“{{old}}” agora se chama “{{name}}”.",
+      "save_name": "Salvar nome",
+      "title": "Etiquetas"
+    },
     "list": {
       "empty_description": "Adicione seu primeiro membro para começar.",
       "error": "Não foi possível carregar os membros"
+    },
+    "quick_lists": {
+      "combine_hint": "Se você marcar mais de um, serão mostrados os membros que atendem a todos.",
+      "hint": "Calculado a partir dos dados de cada membro.",
+      "invalid_email": "E-mail incompleto",
+      "no_contact": "Sem e-mail nem celular",
+      "no_email": "Sem e-mail",
+      "no_phone": "Sem celular",
+      "title": "Listas rápidas",
+      "under_18": "Menores de 18",
+      "under_30": "Menores de 30"
     },
     "rail": {
       "label": "Listas de participantes e filtros"
     },
     "table": {
+      "all_selected_one": "Todos os {{count, number}} estão selecionados.",
+      "all_selected_many": "Todos os {{count, number}} estão selecionados.",
+      "all_selected_other": "Todos os {{count, number}} estão selecionados.",
       "bulk_delete": "Excluir",
       "cancel": "Cancelar",
       "clear_search": "Limpar pesquisa",
@@ -986,6 +1097,8 @@
       "count_of_many": "{{count, number}} membros de {{total, number}}",
       "count_of_other": "{{count, number}} membros de {{total, number}}",
       "delete_all": "Excluir todos os membros",
+      "incomplete_email": "E-mail incompleto",
+      "left_all_selected": "Agora só os membros desta página estão selecionados.",
       "more_actions": "Mais ações",
       "no_contact": "Sem e-mail nem celular",
       "no_email": "Sem e-mail",
@@ -993,10 +1106,22 @@
       "no_results": "Nenhum membro encontrado",
       "number_column": "Nº",
       "open_card": "Abrir ficha: {{name}}",
+      "resolve_error": "Não foi possível ler os membros selecionados.",
+      "resolve_retry": "Tentar novamente",
+      "resolving": "Preparando os membros…",
       "search": "Nome, sobrenome, e-mail ou número",
       "search_label": "Pesquisar membros",
       "search_locked": "Salve ou descarte suas alterações para pesquisar",
       "select_all": "Selecionar todos",
+      "select_all_census_one": "Selecionar todos os {{count, number}} desta lista de participantes",
+      "select_all_census_many": "Selecionar todos os {{count, number}} desta lista de participantes",
+      "select_all_census_other": "Selecionar todos os {{count, number}} desta lista de participantes",
+      "select_all_matching_one": "Selecionar todos os {{count, number}} correspondentes",
+      "select_all_matching_many": "Selecionar todos os {{count, number}} correspondentes",
+      "select_all_matching_other": "Selecionar todos os {{count, number}} correspondentes",
+      "select_all_members_one": "Selecionar todos os {{count, number}} membros",
+      "select_all_members_many": "Selecionar todos os {{count, number}} membros",
+      "select_all_members_other": "Selecionar todos os {{count, number}} membros",
       "select_member": "Selecionar {{name}}",
       "selected_short_one": "{{count}} selecionado",
       "selected_short_many": "{{count}} selecionados",
@@ -1010,7 +1135,8 @@
       "sort_by": "Ordenar por {{column}}",
       "sorted_by_asc": "Ordenado por {{column}}, crescente",
       "sorted_by_desc": "Ordenado por {{column}}, decrescente",
-      "this_member": "este membro"
+      "this_member": "este membro",
+      "too_many": "Há membros demais para adicioná-los a uma lista de participantes ou excluí-los de uma só vez. Reduza a lista para menos membros."
     }
   },
   "membership_size": {
@@ -1528,6 +1654,7 @@
         "title": "Escolha quem pode votar"
       },
       "memberbase": {
+        "empty_hint": "Uma lista de participantes sem membros não pode ser usada em uma votação. Adicione membros a ela primeiro.",
         "label": "Selecione uma lista de participantes"
       },
       "status": {

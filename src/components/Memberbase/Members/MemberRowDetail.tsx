@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { type Member } from '~src/queries/members'
 import { DeleteMemberModal, DeleteModes } from './DeleteMembersDialog'
 import { MemberFields } from './MemberFields'
-import { type OpenEdits } from './MembersShared'
+import { MemberLabels } from './MemberLabels'
+import { COLUMN_COUNT, type OpenEdits } from './MembersShared'
 import { useMemberForm } from './useMemberForm'
 
 type MemberDetailFormProps = {
@@ -50,6 +51,7 @@ export const MemberDetailForm = ({ member, onClose, onDeleted, actionRef, onEdit
         >
           <MemberFields form={form} />
         </Grid>
+        <MemberLabels member={member} />
         <Flex align='center' gap='2' px='4' pb='4'>
           <Button variant='danger' size='sm' onClick={() => setDeleteOpen(true)}>
             {t('members.detail.delete', { defaultValue: 'Delete' })}
@@ -91,7 +93,7 @@ type MemberRowDetailProps = MemberDetailFormProps
 // Sits right under the member's row, in normal flow so the rows around it stay in view.
 export const MemberRowDetail = ({ member, onClose, onDeleted, actionRef, onEditsChange }: MemberRowDetailProps) => (
   <Table.Row data-current>
-    <Table.Cell colSpan={6} className='ph-no-capture'>
+    <Table.Cell colSpan={COLUMN_COUNT} className='ph-no-capture'>
       <MemberDetailForm
         member={member}
         onClose={onClose}

@@ -465,11 +465,6 @@
       "voting_issue": "Problème de vote"
     }
   },
-  "groups_board": {
-    "auto_group": {
-      "title": "Tous les membres"
-    }
-  },
   "head": {
     "description": "Créez, gérez et intégrez des élections sécurisées et vérifiables de bout en bout avec Vocdoni. Une plateforme flexible pour les organisations, les gouvernements et les développeurs, pour un vote numérique et une prise de décision fiables.",
     "title": "Vocdoni | Infrastructure de vote sécurisée et vérifiable"
@@ -702,19 +697,26 @@
       "add_members": "Ajouter des membres",
       "add_to": "Ajouter à une liste électorale",
       "added": "Les membres sélectionnés figurent désormais dans « {{name}} ».",
+      "all_members": "Tous les membres",
       "create_error": "Impossible de créer la liste électorale",
+      "create_name": "Nom de la nouvelle liste électorale",
+      "create_placeholder": "Nouvelle liste",
+      "create_submit": "Créer",
       "create_vote": "Créer un vote avec cette liste électorale",
       "create_vote_all": "Créer un vote avec tous les membres",
       "create_vote_empty": "Ajoutez des membres à la liste électorale pour créer un vote.",
       "created_one": "Vous avez créé la liste électorale « {{name}} ». Elle compte {{count}} membre.",
       "created_many": "Vous avez créé la liste électorale « {{name}} ». Elle compte {{count}} membres.",
       "created_other": "Vous avez créé la liste électorale « {{name}} ». Elle compte {{count}} membres.",
+      "created_empty": "Vous avez créé la liste électorale « {{name}} ». Elle ne compte encore aucun membre.",
       "delete": {
         "confirm": "Supprimer la liste électorale",
         "description": "Les membres ne sont pas supprimés.",
         "error": "Impossible de supprimer la liste électorale",
         "title": "Supprimer « {{name}} » ?",
-        "warning": "Des votes utilisent cette liste électorale : ses membres ne pourront plus y voter."
+        "warning": "Des votes utilisent cette liste électorale : ses membres ne pourront plus y voter.",
+        "warning_draft": "Le brouillon « {{name}} » n'aura plus de liste électorale.",
+        "warning_live": "Des votes non terminés utilisent cette liste électorale, et ses membres ne pourront plus y voter : {{votes}}."
       },
       "delete_named": "Supprimer « {{name}} »",
       "deleted": "Vous avez supprimé la liste électorale « {{name}} ».",
@@ -723,7 +725,7 @@
       "duplicated": "Vous avez dupliqué « {{name}} » sous le nom « {{duplicate}} ».",
       "edit": "Modifier les listes électorales",
       "edit_done": "Terminé, retour à la liste",
-      "empty": "Vous n'avez pas encore de liste électorale. Sélectionnez des membres pour en créer une.",
+      "empty": "Vous n'avez pas encore de liste électorale. Créez la première ci-dessous.",
       "empty_census": "Cette liste électorale ne compte pas encore de membres.",
       "error": {
         "signed": "Certains de ces membres ont déjà leur bulletin dans un vote en cours : ils ne peuvent pas quitter sa liste électorale avant la fin du vote."
@@ -741,6 +743,8 @@
       "new": {
         "from_all": "Tous les membres",
         "from_census": "Les membres de « {{name}} »",
+        "from_label": "Étiquette « {{name}} »",
+        "from_none": "Aucun membre",
         "from_selection_one": "Le membre sélectionné",
         "from_selection_many": "Les {{count}} membres sélectionnés",
         "from_selection_other": "Les {{count}} membres sélectionnés",
@@ -755,7 +759,8 @@
         "confirm": "Retirer les membres",
         "description": "Les membres restent dans la liste des membres et dans les autres listes électorales où ils figurent.",
         "title": "Retirer de « {{name}} » ?",
-        "warning": "Des votes utilisent cette liste électorale : ces membres ne pourront plus y voter."
+        "warning": "Des votes utilisent cette liste électorale : ces membres ne pourront plus y voter.",
+        "warning_live": "Des votes non terminés utilisent cette liste électorale, et ces membres ne pourront plus y voter : {{votes}}."
       },
       "remove_error": "Impossible de retirer les membres",
       "removed_one": "{{count}} membre retiré de « {{name}} ».",
@@ -763,9 +768,16 @@
       "removed_other": "{{count}} membres retirés de « {{name}} ».",
       "rename_error": "Impossible de renommer la liste électorale",
       "rename_named": "Renommer « {{name}} »",
-      "renamed": "« {{old}} » s'appelle maintenant « {{name}} ».",
+      "renamed": "« {{old}} » s'appelle maintenant « {{name}} ».",
       "save_name": "Enregistrer le nom",
-      "title": "Listes électorales"
+      "title": "Listes électorales",
+      "votes": {
+        "count_one": "Utilisée dans {{count, number}} vote",
+        "count_many": "Utilisée dans {{count, number}} votes",
+        "count_other": "Utilisée dans {{count, number}} votes",
+        "note": "Les votes suivent cette liste électorale : ajouter ou retirer des membres modifie aussi les votes non terminés.",
+        "title": "Votes avec cette liste électorale"
+      }
     },
     "detail": {
       "close": "Fermer",
@@ -775,7 +787,9 @@
       "discard_title": "Abandonner vos modifications ?"
     },
     "empty": {
+      "clear_filters": "Effacer les filtres et la recherche",
       "clear_search": "Effacer la recherche",
+      "no_match_filters": "Aucun membre ne répond à tous les filtres définis.",
       "no_match_search": "Aucun membre ne contient « {{search}} » dans son nom, son nom de famille, son e-mail ou son numéro.",
       "no_match_title": "Aucun membre ne correspond"
     },
@@ -783,6 +797,7 @@
       "birth_date": "Date de naissance",
       "email": "E-mail",
       "firstname": "Prénom",
+      "labels": "Étiquettes",
       "member_number": "Numéro d'adhérent",
       "national_id": "Pièce d'identité",
       "on_file": "Enregistré (masqué pour la confidentialité)",
@@ -965,14 +980,110 @@
         "untitled_column": "Colonne {{letter}}"
       }
     },
+    "labels": {
+      "bulk": {
+        "added_one": "Vous avez ajouté « {{name}} » à {{count}} membre.",
+        "added_many": "Vous avez ajouté « {{name}} » à {{count}} membres.",
+        "added_other": "Vous avez ajouté « {{name}} » à {{count}} membres.",
+        "added_none": "Tous les membres sélectionnés avaient déjà « {{name}} ».",
+        "added_some_one": "Vous avez ajouté « {{name}} » à {{count}} membre. Les {{others}} autres l'avaient déjà.",
+        "added_some_many": "Vous avez ajouté « {{name}} » à {{count}} membres. Les {{others}} autres l'avaient déjà.",
+        "added_some_other": "Vous avez ajouté « {{name}} » à {{count}} membres. Les {{others}} autres l'avaient déjà.",
+        "assign_error": "Impossible de modifier les étiquettes des membres",
+        "create": "Créer une étiquette",
+        "create_and_add": "Créer et ajouter",
+        "done": "Terminé",
+        "empty": "Vous n'avez pas encore d'étiquette. Créez-en une ci-dessous.",
+        "hint": "Cochez une étiquette pour l'ajouter à tous les membres sélectionnés. Décochez-la pour la retirer de tous.",
+        "open": "Étiquettes",
+        "removed_one": "Vous avez retiré « {{name}} » de {{count}} membre.",
+        "removed_many": "Vous avez retiré « {{name}} » de {{count}} membres.",
+        "removed_other": "Vous avez retiré « {{name}} » de {{count}} membres.",
+        "removed_none": "Aucun des membres sélectionnés n'avait « {{name}} ».",
+        "state_all": "Tous l'ont",
+        "state_none": "Personne ne l'a",
+        "state_some_one": "{{have}} sur {{count}} l'ont",
+        "state_some_many": "{{have}} sur {{count}} l'ont",
+        "state_some_other": "{{have}} sur {{count}} l'ont",
+        "title_one": "Étiquettes du membre sélectionné",
+        "title_many": "Étiquettes des {{count}} membres sélectionnés",
+        "title_other": "Étiquettes des {{count}} membres sélectionnés",
+        "title_plain": "Étiquettes des membres sélectionnés",
+        "undo": "Annuler",
+        "undo_error": "Impossible d'annuler la modification",
+        "undone": "Terminé. Les étiquettes sont revenues à leur état précédent."
+      },
+      "create_error": "Impossible de créer l'étiquette",
+      "create_name": "Nom de la nouvelle étiquette",
+      "create_placeholder": "Nouvelle étiquette",
+      "create_submit": "Créer",
+      "delete": {
+        "confirm": "Supprimer l'étiquette",
+        "description_one": "1 membre perdra cette étiquette. Les membres ne sont pas supprimés et les listes électorales ne changent pas.",
+        "description_many": "{{count}} membres perdront cette étiquette. Les membres ne sont pas supprimés et les listes électorales ne changent pas.",
+        "description_other": "{{count}} membres perdront cette étiquette. Les membres ne sont pas supprimés et les listes électorales ne changent pas.",
+        "description_none": "Aucun membre n'a cette étiquette. Les membres ne sont pas supprimés et les listes électorales ne changent pas.",
+        "title": "Supprimer « {{name}} » ?"
+      },
+      "delete_error": "Impossible de supprimer l'étiquette",
+      "delete_named": "Supprimer « {{name}} »",
+      "deleted": "Vous avez supprimé l'étiquette « {{name}} ».",
+      "detail": {
+        "empty": "Vous n'avez pas encore d'étiquette. Créez-en une dans Étiquettes, dans la liste des membres.",
+        "heading_one": "Étiquettes ({{count}})",
+        "heading_many": "Étiquettes ({{count}})",
+        "heading_other": "Étiquettes ({{count}})"
+      },
+      "edit": "Modifier les étiquettes",
+      "edit_done": "Terminé, retour à la liste",
+      "empty": "Vous n'avez pas encore d'étiquette. Créez la première ci-dessous.",
+      "error": {
+        "limit": "Vous avez atteint la limite d'étiquettes. Supprimez-en une pour en créer une autre.",
+        "not_found": "Cette étiquette n'existe plus. Elle a peut-être été supprimée ailleurs."
+      },
+      "limit_hint_one": "Vous avez déjà {{count}} étiquette, le maximum. Pour en créer une autre, supprimez-la d'abord.",
+      "limit_hint_many": "Vous avez déjà {{count}} étiquettes, le maximum. Pour en créer une, supprimez-en d'abord une.",
+      "limit_hint_other": "Vous avez déjà {{count}} étiquettes, le maximum. Pour en créer une, supprimez-en d'abord une.",
+      "load_error": "Impossible de charger les étiquettes",
+      "more_one": "+{{count}}",
+      "more_many": "+{{count}}",
+      "more_other": "+{{count}}",
+      "more_names": "Également {{names}}",
+      "name_error": {
+        "duplicate": "Vous avez déjà une étiquette portant ce nom.",
+        "invalid": "Le nom contient des caractères non autorisés, comme une tabulation ou un saut de ligne.",
+        "required": "L'étiquette doit avoir un nom.",
+        "too_long": "Le nom est trop long. Limitez-le à 28 caractères."
+      },
+      "name_label": "Nom de l'étiquette",
+      "rename_error": "Impossible de renommer l'étiquette",
+      "rename_named": "Renommer « {{name}} »",
+      "renamed": "« {{old}} » s'appelle maintenant « {{name}} ».",
+      "save_name": "Enregistrer le nom",
+      "title": "Étiquettes"
+    },
     "list": {
       "empty_description": "Ajoutez votre premier membre pour commencer.",
       "error": "Impossible de charger les membres"
+    },
+    "quick_lists": {
+      "combine_hint": "Si vous en cochez plusieurs, seuls les membres qui répondent à tous les critères sont affichés.",
+      "hint": "Calculé à partir des données de chaque membre.",
+      "invalid_email": "E-mail incomplet",
+      "no_contact": "Ni e-mail ni mobile",
+      "no_email": "Aucun e-mail",
+      "no_phone": "Aucun mobile",
+      "title": "Listes rapides",
+      "under_18": "Moins de 18 ans",
+      "under_30": "Moins de 30 ans"
     },
     "rail": {
       "label": "Listes électorales et filtres"
     },
     "table": {
+      "all_selected_one": "Tous les {{count, number}} sont sélectionnés.",
+      "all_selected_many": "Tous les {{count, number}} sont sélectionnés.",
+      "all_selected_other": "Tous les {{count, number}} sont sélectionnés.",
       "bulk_delete": "Supprimer",
       "cancel": "Annuler",
       "clear_search": "Effacer la recherche",
@@ -986,6 +1097,8 @@
       "count_of_many": "{{count, number}} membres sur {{total, number}}",
       "count_of_other": "{{count, number}} membres sur {{total, number}}",
       "delete_all": "Supprimer tous les membres",
+      "incomplete_email": "E-mail incomplet",
+      "left_all_selected": "Seuls les membres de cette page sont désormais sélectionnés.",
       "more_actions": "Plus d'actions",
       "no_contact": "Ni e-mail ni mobile",
       "no_email": "Aucun e-mail",
@@ -993,10 +1106,22 @@
       "no_results": "Aucun membre trouvé",
       "number_column": "N°",
       "open_card": "Ouvrir la fiche : {{name}}",
+      "resolve_error": "Impossible de lire les membres sélectionnés.",
+      "resolve_retry": "Réessayer",
+      "resolving": "Préparation des membres…",
       "search": "Nom, nom de famille, e-mail ou numéro",
       "search_label": "Rechercher des membres",
       "search_locked": "Enregistrez ou abandonnez vos modifications pour rechercher",
       "select_all": "Tout sélectionner",
+      "select_all_census_one": "Sélectionner tous les {{count, number}} de cette liste électorale",
+      "select_all_census_many": "Sélectionner tous les {{count, number}} de cette liste électorale",
+      "select_all_census_other": "Sélectionner tous les {{count, number}} de cette liste électorale",
+      "select_all_matching_one": "Sélectionner tous les {{count, number}} qui correspondent",
+      "select_all_matching_many": "Sélectionner tous les {{count, number}} qui correspondent",
+      "select_all_matching_other": "Sélectionner tous les {{count, number}} qui correspondent",
+      "select_all_members_one": "Sélectionner tous les {{count, number}} membres",
+      "select_all_members_many": "Sélectionner tous les {{count, number}} membres",
+      "select_all_members_other": "Sélectionner tous les {{count, number}} membres",
       "select_member": "Sélectionner {{name}}",
       "selected_short_one": "{{count}} sélectionné",
       "selected_short_many": "{{count}} sélectionnés",
@@ -1010,7 +1135,8 @@
       "sort_by": "Trier par {{column}}",
       "sorted_by_asc": "Trié par {{column}}, croissant",
       "sorted_by_desc": "Trié par {{column}}, décroissant",
-      "this_member": "ce membre"
+      "this_member": "ce membre",
+      "too_many": "Trop de membres pour les ajouter à une liste électorale ou les supprimer en une fois. Réduisez la liste à moins de membres."
     }
   },
   "membership_size": {
@@ -1528,6 +1654,7 @@
         "title": "Choisissez qui peut voter"
       },
       "memberbase": {
+        "empty_hint": "Une liste électorale sans membre ne peut pas servir à un vote. Ajoutez-y d'abord des membres.",
         "label": "Sélectionnez une liste électorale"
       },
       "status": {

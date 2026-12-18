@@ -1,10 +1,13 @@
 import userEvent from '@testing-library/user-event'
 import { createTestMemoryRouter, render, screen, TestRouterProvider, waitFor } from '~src/test-utils'
 import type { Group } from '~src/queries/groups'
+import type { MemberLabel } from '~src/queries/labels'
 import { NewCensusDialog } from './NewCensusDialog'
+import { type BulkSelection } from './useBulkSelection'
 
 const mocks = vi.hoisted(() => ({
   censuses: [] as Group[],
+  labels: [] as MemberLabel[],
   create: vi.fn(),
   duplicate: vi.fn(),
   resetSelectedRows: vi.fn(),
@@ -19,6 +22,11 @@ vi.mock('~src/queries/groups', async (importOriginal) => {
     useCreateGroup: () => ({ mutateAsync: mocks.create }),
     useDuplicateGroup: () => ({ mutateAsync: mocks.duplicate }),
   }
+})
+
+vi.mock('~src/queries/labels', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('~src/queries/labels')>()
+  return { ...actual, useLabels: () => ({ data: { labels: mocks.labels, max: 10 } }) }
 })
 
 vi.mock('~src/queries/members', async (importOriginal) => {
@@ -49,11 +57,36 @@ const census = (id: string, title: string, membersCount: number): Group => ({
   membersCount,
 })
 
-const renderDialog = () => {
+const label = (id: string, name: string, membersCount: number): MemberLabel => ({
+  id,
+  name,
+  membersCount,
+  createdAt: '2026-01-01T00:00:00Z',
+  updatedAt: '2026-01-01T00:00:00Z',
+})
+
+const rowsSelection: BulkSelection = {
+  count: 2,
+  matching: 2,
+  allMatching: false,
+  filter: {},
+  unfiltered: true,
+  ids: ['m1', 'm2'],
+  complete: true,
+  tooMany: false,
+  canSelectAll: false,
+  resolving: false,
+  failed: false,
+  retry: () => undefined,
+  requestIds: () => undefined,
+}
+
+const renderDialog = (selection: BulkSelection = rowsSelection) => {
   const onClose = vi.fn()
-  const router = createTestMemoryRouter([{ path: '*', element: <NewCensusDialog isOpen onClose={onClose} /> }], {
-    initialEntries: ['/admin/memberbase/members/1'],
-  })
+  const router = createTestMemoryRouter(
+    [{ path: '*', element: <NewCensusDialog isOpen onClose={onClose} selection={selection} /> }],
+    { initialEntries: ['/admin/memberbase/members/1'] }
+  )
   render(<TestRouterProvider router={router} />)
   return { router, onClose }
 }
@@ -63,7 +96,8 @@ const submit = () => userEvent.click(screen.getByRole('button', { name: 'Create 
 describe('NewCensusDialog', () => {
   beforeEach(() => {
     mocks.censuses = [census('c1', 'Board', 3)]
-    mocks.create.mockReset().mockResolvedValue('g-new')
+    mocks.labels = [label('l1', 'Volunteers', 4), label('l2', 'Empty', 0)]
+    mocks.create.mockReset().mockResolvedValue({ id: 'g-new', membersCount: 2 })
     mocks.duplicate.mockReset().mockResolvedValue('g-new')
     mocks.resetSelectedRows.mockReset()
     mocks.toast.mockReset()
@@ -97,6 +131,26 @@ describe('NewCensusDialog', () => {
     expect(mocks.create).toHaveBeenCalledWith({ title: 'Autumn assembly', memberIDs: ['m1', 'm2'] })
   })
 
+  it('starts from the filter when every matching member is selected', async () => {
+    const user = userEvent.setup()
+    renderDialog({ ...rowsSelection, allMatching: true, filter: { labels: ['l1'] }, unfiltered: false, count: 4 })
+    await user.type(screen.getByRole('textbox', { name: 'Census name' }), 'Autumn')
+    await submit()
+
+    await waitFor(() => expect(mocks.create).toHaveBeenCalledTimes(1))
+    expect(mocks.create).toHaveBeenCalledWith({ title: 'Autumn', filter: { labels: ['l1'] } })
+  })
+
+  it('starts from all members when every member is selected with no filter', async () => {
+    const user = userEvent.setup()
+    renderDialog({ ...rowsSelection, allMatching: true, count: 12, matching: 12 })
+    await user.type(screen.getByRole('textbox', { name: 'Census name' }), 'Autumn')
+    await submit()
+
+    await waitFor(() => expect(mocks.create).toHaveBeenCalledTimes(1))
+    expect(mocks.create).toHaveBeenCalledWith({ title: 'Autumn', includeAllMembers: true })
+  })
+
   it('starts from all members when chosen', async () => {
     const user = userEvent.setup()
     renderDialog()
@@ -118,6 +172,50 @@ describe('NewCensusDialog', () => {
     await waitFor(() => expect(mocks.duplicate).toHaveBeenCalledTimes(1))
     expect(mocks.duplicate).toHaveBeenCalledWith({ groupId: 'c1', title: 'Autumn' })
     expect(mocks.create).not.toHaveBeenCalled()
+  })
+
+  it('starts from no members when chosen', async () => {
+    const user = userEvent.setup()
+    renderDialog()
+    await user.type(screen.getByRole('textbox', { name: 'Census name' }), 'Autumn')
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Start with' }), 'none')
+    await submit()
+
+    await waitFor(() => expect(mocks.create).toHaveBeenCalledTimes(1))
+    expect(mocks.create).toHaveBeenCalledWith({ title: 'Autumn', memberIDs: [] })
+  })
+
+  it('says a census with no members has none yet', async () => {
+    const user = userEvent.setup()
+    mocks.create.mockResolvedValue({ id: 'g-new', membersCount: 0 })
+    renderDialog()
+    await user.type(screen.getByRole('textbox', { name: 'Census name' }), 'Autumn')
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Start with' }), 'none')
+    await submit()
+
+    await waitFor(() =>
+      expect(mocks.toast).toHaveBeenCalledWith(
+        expect.objectContaining({ title: 'You created the census "Autumn". It has no members yet.', type: 'success' })
+      )
+    )
+  })
+
+  it('starts from the members of a label, sending the filter only', async () => {
+    const user = userEvent.setup()
+    renderDialog()
+    await user.type(screen.getByRole('textbox', { name: 'Census name' }), 'Autumn')
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Start with' }), 'label:l1')
+    await submit()
+
+    await waitFor(() => expect(mocks.create).toHaveBeenCalledTimes(1))
+    expect(mocks.create).toHaveBeenCalledWith({ title: 'Autumn', filter: { labels: ['l1'] } })
+  })
+
+  it('offers no label without members', () => {
+    renderDialog()
+
+    expect(screen.getByRole('option', { name: 'Label "Empty"' })).toBeDisabled()
+    expect(screen.getByRole('option', { name: 'Label "Volunteers"' })).toBeEnabled()
   })
 
   it('opens the new census and clears the selection', async () => {

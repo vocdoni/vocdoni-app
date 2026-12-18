@@ -1,6 +1,6 @@
-import { Box, Card, chakra, IconButton, useSlotRecipe } from '@chakra-ui/react'
-import type { ElementType, ReactNode, Ref } from 'react'
-import { Link } from 'react-router'
+import { Box, Button, Card, chakra, Field, Flex, IconButton, Input, Link, useSlotRecipe } from '@chakra-ui/react'
+import { type ElementType, type FormEvent, type ReactNode, type Ref, useRef, useState } from 'react'
+import { Link as RouterLink } from 'react-router'
 import { CheckIcon } from '~theme/icons'
 import { FacetList as facetListRecipe } from '~theme/recipes/facetList'
 import { quantity } from '~utils/numbers'
@@ -94,9 +94,9 @@ export const FacetItem = ({ label, count, selected, onSelect, icon: Icon, mode =
   if (to) {
     return (
       <chakra.a asChild css={styles.item}>
-        <Link to={to} aria-current={selected ? 'page' : undefined} onClick={onSelect}>
+        <RouterLink to={to} aria-current={selected ? 'page' : undefined} onClick={onSelect}>
           {content}
-        </Link>
+        </RouterLink>
       </chakra.a>
     )
   }
@@ -153,4 +153,81 @@ export const FacetEditBox = ({ children }: { children: ReactNode }) => {
 export const FacetHint = ({ children }: { children: ReactNode }) => {
   const styles = useSlotRecipe({ recipe: facetListRecipe })()
   return <Box css={styles.hint}>{children}</Box>
+}
+
+export type FacetCreateProps = {
+  /** The input's accessible name. */
+  label: string
+  placeholder: string
+  submitLabel: string
+  /** The message for a name the caller refuses, shown once the form is submitted with it. */
+  validate?: (name: string) => string | undefined
+  /** Resolves true once the item exists, which clears the input. A refusal is shown by the caller. */
+  onCreate: (name: string) => Promise<boolean>
+}
+
+export type FacetActionProps = { children: ReactNode; onClick: () => void; ref?: Ref<HTMLButtonElement> }
+
+/** A text action under a section's rows, lined up with them: the toggle of the section's edit mode. */
+export const FacetAction = ({ children, onClick, ref }: FacetActionProps) => (
+  <Link asChild variant='row-action' alignSelf='flex-start' mx='2' mt='1' mb='1.5'>
+    <button ref={ref} type='button' onClick={onClick}>
+      {children}
+    </button>
+  </Link>
+)
+
+/** A name field and its button under a list, to add an item to it. Enter submits. */
+export const FacetCreate = ({ label, placeholder, submitLabel, validate, onCreate }: FacetCreateProps) => {
+  const [name, setName] = useState('')
+  const [message, setMessage] = useState<string>()
+  const [pending, setPending] = useState(false)
+  // A ref, not the state: a second Enter can arrive before React re-renders with the pending state.
+  const inFlight = useRef(false)
+  const inputRef = useRef<HTMLInputElement>(null)
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault()
+    if (inFlight.current) return
+    const problem = validate?.(name)
+    setMessage(problem)
+    if (problem) return
+    inFlight.current = true
+    setPending(true)
+    const created = await onCreate(name)
+    inFlight.current = false
+    setPending(false)
+    if (created) {
+      setName('')
+      setMessage(undefined)
+      // The button was disabled while pending, which dropped focus from it.
+      inputRef.current?.focus()
+    }
+  }
+
+  return (
+    <Box as='form' onSubmit={submit} px='2' pt='1'>
+      <Field.Root invalid={!!message}>
+        <Flex gap='2'>
+          <Input
+            ref={inputRef}
+            size='sm'
+            flex='1'
+            minW='0'
+            aria-label={label}
+            placeholder={placeholder}
+            value={name}
+            onChange={(event) => {
+              setName(event.target.value)
+              setMessage(undefined)
+            }}
+          />
+          <Button type='submit' size='sm' loading={pending}>
+            {submitLabel}
+          </Button>
+        </Flex>
+        {message && <Field.ErrorText>{message}</Field.ErrorText>}
+      </Field.Root>
+    </Box>
+  )
 }

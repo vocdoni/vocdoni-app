@@ -136,7 +136,7 @@ describe('members rail', () => {
     groupsQuery.data = { censuses: [], autoGroup }
     renderTabs()
 
-    expect(await screen.findByText('You have no censuses yet. Select members to create one.')).toBeInTheDocument()
+    expect(await screen.findByText('You have no censuses yet. Create the first one below.')).toBeInTheDocument()
   })
 
   it('shows a load error instead of the census rows', async () => {

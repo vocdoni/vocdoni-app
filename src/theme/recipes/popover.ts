@@ -23,4 +23,14 @@ const baseStyle = {
 export const Popover = defineSlotRecipe({
   slots: parts.keys(),
   base: baseStyle,
+  variants: {
+    variant: {
+      // A panel of rows: a small subtle title, rows inset from the edge, and a footer with room for its button, at the end.
+      panel: {
+        header: { px: '2.5', py: '2', textStyle: 'caption', color: 'fg.subtle' },
+        body: { px: '2.5', py: '1.5' },
+        footer: { px: '2.5', py: '2.5', justifyContent: 'flex-end' },
+      },
+    },
+  },
 })

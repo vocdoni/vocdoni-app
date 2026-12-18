@@ -6,6 +6,8 @@ import { useDeleteMembers, useInvalidateMembers, useMembersCount } from '~src/qu
 import { type SelectedRow, useTable } from '../TableProvider'
 import { memberAlias } from './memberAlias'
 import { useGoToFirstPage } from './membersNavigation'
+import { BulkSelectionNotice } from './BulkSelectionNotice'
+import { type BulkSelection } from './useBulkSelection'
 
 // The names listed in the dialog; the rest are counted.
 const LISTED_NAMES = 6
@@ -21,11 +23,21 @@ type DeleteMemberModalProps = {
   mode: DeleteModes
   // Deletes these members instead of the table's selection (a member deleted from its own row)
   rows?: SelectedRow[]
+  // The bulk selection, when the table's selection is the whole filter; its ids are the members to delete
+  selection?: BulkSelection
   // Called once the members are deleted, before the list moves to page 1: 'all' or the deleted ids
   onDeleted?: (deleted: 'all' | string[]) => void
 } & Omit<DialogRootProps, 'children'>
 
-export const DeleteMemberModal = ({ isOpen, onClose, mode, rows, onDeleted, ...props }: DeleteMemberModalProps) => {
+export const DeleteMemberModal = ({
+  isOpen,
+  onClose,
+  mode,
+  rows,
+  selection,
+  onDeleted,
+  ...props
+}: DeleteMemberModalProps) => {
   const { t } = useTranslation()
   const toast = useToast()
   const deleteMutation = useDeleteMembers()
@@ -35,9 +47,11 @@ export const DeleteMemberModal = ({ isOpen, onClose, mode, rows, onDeleted, ...p
   const selectedRows = rows ?? tableSelection
   const invalidateMembers = useInvalidateMembers()
   const goToFirstPage = useGoToFirstPage()
-  const selectedCount = mode === DeleteModes.SELECTED ? selectedRows.length : (allTotal ?? 0)
-  const ids = selectedRows.map((member) => member.id)
   const isDeleteAllMode = mode === DeleteModes.ALL
+  const selectedCount = isDeleteAllMode ? (allTotal ?? 0) : (selection?.count ?? selectedRows.length)
+  const ids = selection ? selection.ids : selectedRows.map((member) => member.id)
+  // A selection the backend cannot resolve in full is never deleted in part
+  const canDelete = isDeleteAllMode || (selection?.complete ?? true)
 
   const handleDelete = async () => {
     try {
@@ -109,10 +123,11 @@ export const DeleteMemberModal = ({ isOpen, onClose, mode, rows, onDeleted, ...p
       })}
       loading={deleteMutation.isPending || isFetchingAll}
       onConfirm={handleDelete}
-      confirmProps={{ disabled: isFetchingAll || selectedCount === 0 }}
+      confirmProps={{ disabled: isFetchingAll || selectedCount === 0 || !canDelete }}
       {...props}
     >
-      {!isDeleteAllMode && selectedRows.length > 0 && (
+      {!isDeleteAllMode && selection && <BulkSelectionNotice selection={selection} />}
+      {!isDeleteAllMode && !selection?.allMatching && selectedRows.length > 0 && (
         // ph-no-capture: the listed names are member data, which session replays must not record.
         <List.Root variant='marker' className='ph-no-capture'>
           {selectedRows.slice(0, LISTED_NAMES).map((row) => (

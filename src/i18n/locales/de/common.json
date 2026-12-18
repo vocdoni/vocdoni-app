@@ -460,11 +460,6 @@
       "voting_issue": "Problem bei der Abstimmung"
     }
   },
-  "groups_board": {
-    "auto_group": {
-      "title": "Alle Mitglieder"
-    }
-  },
   "head": {
     "description": "Erstelle, verwalte und integriere sichere, Ende-zu-Ende-verifizierbare Abstimmungen mit Vocdoni. Eine flexible Plattform für Organisationen, Regierungen und Entwickler für vertrauenswürdige digitale Abstimmungen und Entscheidungsprozesse.",
     "title": "Vocdoni | Sichere & überprüfbare Abstimmungsinfrastruktur"
@@ -690,18 +685,25 @@
       "add_members": "Mitglieder hinzufügen",
       "add_to": "Zu einer Teilnehmerliste hinzufügen",
       "added": "Die ausgewählten Mitglieder sind jetzt in „{{name}}“.",
+      "all_members": "Alle Mitglieder",
       "create_error": "Die Teilnehmerliste konnte nicht erstellt werden",
+      "create_name": "Name der neuen Teilnehmerliste",
+      "create_placeholder": "Neue Liste",
+      "create_submit": "Erstellen",
       "create_vote": "Abstimmung mit dieser Teilnehmerliste erstellen",
       "create_vote_all": "Abstimmung mit allen Mitgliedern erstellen",
       "create_vote_empty": "Füge der Teilnehmerliste Mitglieder hinzu, um eine Abstimmung zu erstellen.",
       "created_one": "Du hast die Teilnehmerliste „{{name}}“ erstellt. Sie hat {{count}} Mitglied.",
       "created_other": "Du hast die Teilnehmerliste „{{name}}“ erstellt. Sie hat {{count}} Mitglieder.",
+      "created_empty": "Du hast die Teilnehmerliste „{{name}}“ erstellt. Sie hat noch keine Mitglieder.",
       "delete": {
         "confirm": "Teilnehmerliste löschen",
         "description": "Die Mitglieder werden nicht gelöscht.",
         "error": "Die Teilnehmerliste konnte nicht gelöscht werden",
         "title": "„{{name}}“ löschen?",
-        "warning": "Abstimmungen nutzen diese Teilnehmerliste: Deren Mitglieder können dort nicht mehr abstimmen."
+        "warning": "Abstimmungen nutzen diese Teilnehmerliste: Deren Mitglieder können dort nicht mehr abstimmen.",
+        "warning_draft": "Der Entwurf „{{name}}“ wird ohne Teilnehmerliste sein.",
+        "warning_live": "Abstimmungen, die noch nicht beendet sind, nutzen diese Teilnehmerliste, und deren Mitglieder können dort nicht mehr abstimmen: {{votes}}."
       },
       "delete_named": "„{{name}}“ löschen",
       "deleted": "Du hast die Teilnehmerliste „{{name}}“ gelöscht.",
@@ -710,7 +712,7 @@
       "duplicated": "Du hast „{{name}}“ als „{{duplicate}}“ dupliziert.",
       "edit": "Teilnehmerlisten bearbeiten",
       "edit_done": "Fertig, zurück zur Liste",
-      "empty": "Du hast noch keine Teilnehmerliste. Wähle Mitglieder aus, um eine zu erstellen.",
+      "empty": "Du hast noch keine Teilnehmerliste. Erstelle unten die erste.",
       "empty_census": "Diese Teilnehmerliste hat noch keine Mitglieder.",
       "error": {
         "signed": "Einige dieser Mitglieder haben bereits ihren Stimmzettel in einer laufenden Abstimmung. Deshalb können sie deren Teilnehmerliste erst verlassen, wenn die Abstimmung endet."
@@ -721,12 +723,14 @@
       "name_error": {
         "duplicate": "Du hast bereits eine Teilnehmerliste mit diesem Namen.",
         "required": "Die Teilnehmerliste braucht einen Namen.",
-        "too_long": "Der Name ist zu lang. Halte ihn bei höchstens 60 Zeichen."
+        "too_long": "Der Name ist zu lang. Verwende höchstens 60 Zeichen."
       },
       "name_label": "Name der Teilnehmerliste",
       "new": {
         "from_all": "Alle Mitglieder",
         "from_census": "Die Mitglieder von „{{name}}“",
+        "from_label": "Label „{{name}}“",
+        "from_none": "Keine Mitglieder",
         "from_selection_one": "Das ausgewählte Mitglied",
         "from_selection_other": "Die {{count}} ausgewählten Mitglieder",
         "name_placeholder": "Zum Beispiel Herbstversammlung",
@@ -740,7 +744,8 @@
         "confirm": "Mitglieder entfernen",
         "description": "Die Mitglieder bleiben in der Mitgliederliste und in den anderen Teilnehmerlisten, in denen sie sind.",
         "title": "Aus „{{name}}“ entfernen?",
-        "warning": "Abstimmungen nutzen diese Teilnehmerliste: Diese Mitglieder können dort nicht mehr abstimmen."
+        "warning": "Abstimmungen nutzen diese Teilnehmerliste: Diese Mitglieder können dort nicht mehr abstimmen.",
+        "warning_live": "Abstimmungen, die noch nicht beendet sind, nutzen diese Teilnehmerliste, und diese Mitglieder können dort nicht mehr abstimmen: {{votes}}."
       },
       "remove_error": "Die Mitglieder konnten nicht entfernt werden",
       "removed_one": "{{count}} Mitglied aus „{{name}}“ entfernt.",
@@ -748,8 +753,14 @@
       "rename_error": "Die Teilnehmerliste konnte nicht umbenannt werden",
       "rename_named": "„{{name}}“ umbenennen",
       "renamed": "„{{old}}“ heißt jetzt „{{name}}“.",
-      "save_name": "Name speichern",
-      "title": "Teilnehmerlisten"
+      "save_name": "Namen speichern",
+      "title": "Teilnehmerlisten",
+      "votes": {
+        "count_one": "Wird in {{count, number}} Abstimmung genutzt",
+        "count_other": "Wird in {{count, number}} Abstimmungen genutzt",
+        "note": "Abstimmungen folgen dieser Teilnehmerliste: Mitglieder hinzuzufügen oder zu entfernen ändert auch die Abstimmungen, die noch nicht beendet sind.",
+        "title": "Abstimmungen mit dieser Teilnehmerliste"
+      }
     },
     "detail": {
       "close": "Schließen",
@@ -759,7 +770,9 @@
       "discard_title": "Änderungen verwerfen?"
     },
     "empty": {
+      "clear_filters": "Filter und Suche zurücksetzen",
       "clear_search": "Suche zurücksetzen",
+      "no_match_filters": "Kein Mitglied erfüllt alle eingestellten Filter.",
       "no_match_search": "Kein Mitglied hat „{{search}}“ in Name, Nachname, E-Mail oder Nummer.",
       "no_match_title": "Keine passenden Mitglieder"
     },
@@ -767,6 +780,7 @@
       "birth_date": "Geburtsdatum",
       "email": "E-Mail",
       "firstname": "Vorname",
+      "labels": "Labels",
       "member_number": "Mitgliedsnummer",
       "national_id": "Ausweisnummer",
       "on_file": "Gespeichert (aus Datenschutzgründen ausgeblendet)",
@@ -931,14 +945,100 @@
         "untitled_column": "Spalte {{letter}}"
       }
     },
+    "labels": {
+      "bulk": {
+        "added_one": "Du hast „{{name}}“ zu {{count}} Mitglied hinzugefügt.",
+        "added_other": "Du hast „{{name}}“ zu {{count}} Mitgliedern hinzugefügt.",
+        "added_none": "Alle ausgewählten Mitglieder hatten „{{name}}“ bereits.",
+        "added_some_one": "Du hast „{{name}}“ zu {{count}} Mitglied hinzugefügt. Die anderen {{others}} hatten es bereits.",
+        "added_some_other": "Du hast „{{name}}“ zu {{count}} Mitgliedern hinzugefügt. Die anderen {{others}} hatten es bereits.",
+        "assign_error": "Die Labels der Mitglieder konnten nicht geändert werden",
+        "create": "Label erstellen",
+        "create_and_add": "Erstellen und hinzufügen",
+        "done": "Fertig",
+        "empty": "Du hast noch keine Labels. Erstelle unten eins.",
+        "hint": "Hake ein Label an, um es jedem ausgewählten Mitglied hinzuzufügen. Entferne den Haken, um es von allen zu entfernen.",
+        "open": "Labels",
+        "removed_one": "Du hast „{{name}}“ von {{count}} Mitglied entfernt.",
+        "removed_other": "Du hast „{{name}}“ von {{count}} Mitgliedern entfernt.",
+        "removed_none": "Keines der ausgewählten Mitglieder hatte „{{name}}“.",
+        "state_all": "Alle haben es",
+        "state_none": "Keiner hat es",
+        "state_some_one": "{{have}} von {{count}} haben es",
+        "state_some_other": "{{have}} von {{count}} haben es",
+        "title_one": "Labels des ausgewählten Mitglieds",
+        "title_other": "Labels der {{count}} ausgewählten Mitglieder",
+        "title_plain": "Labels der ausgewählten Mitglieder",
+        "undo": "Rückgängig",
+        "undo_error": "Die Änderung konnte nicht rückgängig gemacht werden",
+        "undone": "Fertig. Die Labels sind wieder so, wie sie waren."
+      },
+      "create_error": "Das Label konnte nicht erstellt werden",
+      "create_name": "Name des neuen Labels",
+      "create_placeholder": "Neues Label",
+      "create_submit": "Erstellen",
+      "delete": {
+        "confirm": "Label löschen",
+        "description_one": "1 Mitglied verliert dieses Label. Mitglieder werden nicht gelöscht und Teilnehmerlisten ändern sich nicht.",
+        "description_other": "{{count}} Mitglieder verlieren dieses Label. Mitglieder werden nicht gelöscht und Teilnehmerlisten ändern sich nicht.",
+        "description_none": "Kein Mitglied hat dieses Label. Mitglieder werden nicht gelöscht und Teilnehmerlisten ändern sich nicht.",
+        "title": "„{{name}}“ löschen?"
+      },
+      "delete_error": "Das Label konnte nicht gelöscht werden",
+      "delete_named": "„{{name}}“ löschen",
+      "deleted": "Du hast das Label „{{name}}“ gelöscht.",
+      "detail": {
+        "empty": "Du hast noch keine Labels. Erstelle eins unter Labels in der Mitgliederliste.",
+        "heading_one": "Labels ({{count}})",
+        "heading_other": "Labels ({{count}})"
+      },
+      "edit": "Labels bearbeiten",
+      "edit_done": "Fertig, zurück zur Liste",
+      "empty": "Du hast noch keine Labels. Erstelle unten das erste.",
+      "error": {
+        "limit": "Du hast die maximale Anzahl an Labels erreicht. Lösche eines, um ein neues zu erstellen.",
+        "not_found": "Dieses Label gibt es nicht mehr. Es wurde möglicherweise anderswo gelöscht."
+      },
+      "limit_hint_one": "Du hast bereits {{count}} Label, das Maximum. Um ein weiteres zu erstellen, lösche es zuerst.",
+      "limit_hint_other": "Du hast bereits {{count}} Labels, das Maximum. Um ein neues zu erstellen, lösche zuerst eines.",
+      "load_error": "Die Labels konnten nicht geladen werden",
+      "more_one": "+{{count}}",
+      "more_other": "+{{count}}",
+      "more_names": "Außerdem {{names}}",
+      "name_error": {
+        "duplicate": "Du hast bereits ein Label mit diesem Namen.",
+        "invalid": "Der Name enthält nicht erlaubte Zeichen, etwa einen Tabulator oder einen Zeilenumbruch.",
+        "required": "Das Label braucht einen Namen.",
+        "too_long": "Der Name ist zu lang. Verwende höchstens 28 Zeichen."
+      },
+      "name_label": "Label-Name",
+      "rename_error": "Das Label konnte nicht umbenannt werden",
+      "rename_named": "„{{name}}“ umbenennen",
+      "renamed": "„{{old}}“ heißt jetzt „{{name}}“.",
+      "save_name": "Namen speichern",
+      "title": "Labels"
+    },
     "list": {
       "empty_description": "Füge dein erstes Mitglied hinzu, um zu beginnen.",
       "error": "Mitglieder konnten nicht geladen werden"
+    },
+    "quick_lists": {
+      "combine_hint": "Wenn du mehr als eine ankreuzt, werden die Mitglieder angezeigt, die alle erfüllen.",
+      "hint": "Aus den Daten jedes Mitglieds berechnet.",
+      "invalid_email": "Unvollständige E-Mail",
+      "no_contact": "Weder E-Mail noch Mobilnummer",
+      "no_email": "Keine E-Mail",
+      "no_phone": "Keine Mobilnummer",
+      "title": "Schnelllisten",
+      "under_18": "Unter 18",
+      "under_30": "Unter 30"
     },
     "rail": {
       "label": "Teilnehmerlisten und Filter"
     },
     "table": {
+      "all_selected_one": "Alle {{count, number}} sind ausgewählt.",
+      "all_selected_other": "Alle {{count, number}} sind ausgewählt.",
       "bulk_delete": "Löschen",
       "cancel": "Abbrechen",
       "clear_search": "Suche löschen",
@@ -950,6 +1050,8 @@
       "count_of_one": "{{count, number}} Mitglied von {{total, number}}",
       "count_of_other": "{{count, number}} Mitglieder von {{total, number}}",
       "delete_all": "Alle Mitglieder löschen",
+      "incomplete_email": "Unvollständige E-Mail",
+      "left_all_selected": "Jetzt sind nur noch die Mitglieder auf dieser Seite ausgewählt.",
       "more_actions": "Weitere Aktionen",
       "no_contact": "Weder E-Mail noch Mobilnummer",
       "no_email": "Keine E-Mail",
@@ -957,10 +1059,19 @@
       "no_results": "Keine Mitglieder gefunden",
       "number_column": "Nr.",
       "open_card": "Karte von {{name}} öffnen",
+      "resolve_error": "Die ausgewählten Mitglieder konnten nicht gelesen werden.",
+      "resolve_retry": "Erneut versuchen",
+      "resolving": "Mitglieder werden vorbereitet…",
       "search": "Name, Nachname, E-Mail oder Nummer",
       "search_label": "Mitglieder suchen",
       "search_locked": "Speichere oder verwirf deine Änderungen, um zu suchen",
       "select_all": "Alle auswählen",
+      "select_all_census_one": "Alle {{count, number}} in dieser Teilnehmerliste auswählen",
+      "select_all_census_other": "Alle {{count, number}} in dieser Teilnehmerliste auswählen",
+      "select_all_matching_one": "Alle {{count, number}} passenden auswählen",
+      "select_all_matching_other": "Alle {{count, number}} passenden auswählen",
+      "select_all_members_one": "Alle {{count, number}} Mitglieder auswählen",
+      "select_all_members_other": "Alle {{count, number}} Mitglieder auswählen",
       "select_member": "{{name}} auswählen",
       "selected_short_one": "{{count}} ausgewählt",
       "selected_short_other": "{{count}} ausgewählt",
@@ -971,7 +1082,8 @@
       "sort_by": "Nach {{column}} sortieren",
       "sorted_by_asc": "Sortiert nach {{column}}, aufsteigend",
       "sorted_by_desc": "Sortiert nach {{column}}, absteigend",
-      "this_member": "dieses Mitglied"
+      "this_member": "dieses Mitglied",
+      "too_many": "Zu viele Mitglieder, um sie gleichzeitig einer Teilnehmerliste hinzuzufügen oder zu löschen. Verkleinere die Liste auf weniger Mitglieder."
     }
   },
   "membership_size": {
@@ -1478,6 +1590,7 @@
         "title": "Wähle aus, wer abstimmen darf"
       },
       "memberbase": {
+        "empty_hint": "Eine Teilnehmerliste ohne Mitglieder kann nicht für eine Abstimmung verwendet werden. Füge ihr zuerst Mitglieder hinzu.",
         "label": "Teilnehmerliste auswählen"
       },
       "status": {

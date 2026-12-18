@@ -465,11 +465,6 @@
       "voting_issue": "Problema de votación"
     }
   },
-  "groups_board": {
-    "auto_group": {
-      "title": "Todos los miembros"
-    }
-  },
   "head": {
     "description": "Crea, gestiona e integra elecciones seguras y verificables de extremo a extremo con Vocdoni. Una plataforma flexible para que organizaciones, gobiernos y desarrolladores impulsen la votación digital y la toma de decisiones de confianza.",
     "title": "Vocdoni | Infraestructura de votación segura y verificable"
@@ -702,19 +697,26 @@
       "add_members": "Añadir miembros",
       "add_to": "Añadir a un censo",
       "added": "Los miembros seleccionados ya están en «{{name}}».",
+      "all_members": "Todos los miembros",
       "create_error": "No se pudo crear el censo",
+      "create_name": "Nombre del nuevo censo",
+      "create_placeholder": "Nuevo censo",
+      "create_submit": "Crear",
       "create_vote": "Crear una votación con este censo",
       "create_vote_all": "Crear una votación con todos los miembros",
       "create_vote_empty": "Añade miembros al censo para poder crear una votación.",
       "created_one": "Has creado el censo «{{name}}». Tiene {{count}} miembro.",
       "created_many": "Has creado el censo «{{name}}». Tiene {{count}} miembros.",
       "created_other": "Has creado el censo «{{name}}». Tiene {{count}} miembros.",
+      "created_empty": "Has creado el censo «{{name}}». Todavía no tiene miembros.",
       "delete": {
         "confirm": "Eliminar censo",
         "description": "Los miembros no se eliminan.",
         "error": "No se pudo eliminar el censo",
         "title": "¿Eliminar «{{name}}»?",
-        "warning": "Hay votaciones que usan este censo: sus miembros dejarán de poder votar en ellas."
+        "warning": "Hay votaciones que usan este censo: sus miembros dejarán de poder votar en ellas.",
+        "warning_draft": "El borrador «{{name}}» se quedará sin censo.",
+        "warning_live": "Hay votaciones que no han terminado y usan este censo: sus miembros dejarán de poder votar en ellas: {{votes}}."
       },
       "delete_named": "Eliminar «{{name}}»",
       "deleted": "Has eliminado el censo «{{name}}».",
@@ -723,7 +725,7 @@
       "duplicated": "Has duplicado «{{name}}» como «{{duplicate}}».",
       "edit": "Editar censos",
       "edit_done": "Hecho, volver a la lista",
-      "empty": "Todavía no tienes ningún censo. Selecciona miembros para crear uno.",
+      "empty": "Todavía no tienes ningún censo. Crea el primero abajo.",
       "empty_census": "Este censo todavía no tiene miembros.",
       "error": {
         "signed": "Algunos de estos miembros ya tienen su papeleta en una votación en curso, así que no pueden salir de su censo hasta que termine."
@@ -741,6 +743,8 @@
       "new": {
         "from_all": "Todos los miembros",
         "from_census": "Los miembros de «{{name}}»",
+        "from_label": "Etiqueta «{{name}}»",
+        "from_none": "Ningún miembro",
         "from_selection_one": "El miembro seleccionado",
         "from_selection_many": "Los {{count}} miembros seleccionados",
         "from_selection_other": "Los {{count}} miembros seleccionados",
@@ -755,7 +759,8 @@
         "confirm": "Quitar miembros",
         "description": "Los miembros siguen en la lista de miembros y en los demás censos en los que estén.",
         "title": "¿Quitar de «{{name}}»?",
-        "warning": "Hay votaciones que usan este censo: estos miembros dejarán de poder votar en ellas."
+        "warning": "Hay votaciones que usan este censo: estos miembros dejarán de poder votar en ellas.",
+        "warning_live": "Hay votaciones que no han terminado y usan este censo, y estos miembros dejarán de poder votar en ellas: {{votes}}."
       },
       "remove_error": "No se pudieron quitar los miembros",
       "removed_one": "{{count}} miembro quitado de «{{name}}».",
@@ -763,9 +768,16 @@
       "removed_other": "{{count}} miembros quitados de «{{name}}».",
       "rename_error": "No se pudo cambiar el nombre del censo",
       "rename_named": "Cambiar el nombre de «{{name}}»",
-      "renamed": "«{{old}}» se llama ahora «{{name}}».",
+      "renamed": "«{{old}}» ahora se llama «{{name}}».",
       "save_name": "Guardar nombre",
-      "title": "Censos"
+      "title": "Censos",
+      "votes": {
+        "count_one": "Usado en {{count, number}} votación",
+        "count_many": "Usado en {{count, number}} votaciones",
+        "count_other": "Usado en {{count, number}} votaciones",
+        "note": "Las votaciones siguen este censo: añadir o quitar miembros también cambia las votaciones que no han terminado.",
+        "title": "Votaciones con este censo"
+      }
     },
     "detail": {
       "close": "Cerrar",
@@ -775,7 +787,9 @@
       "discard_title": "¿Descartar los cambios?"
     },
     "empty": {
+      "clear_filters": "Borrar los filtros y la búsqueda",
       "clear_search": "Borrar la búsqueda",
+      "no_match_filters": "Ningún miembro cumple todos los filtros que has puesto.",
       "no_match_search": "Ningún miembro tiene «{{search}}» en su nombre, apellidos, correo o número.",
       "no_match_title": "Ningún miembro coincide"
     },
@@ -783,6 +797,7 @@
       "birth_date": "Fecha de nacimiento",
       "email": "Correo electrónico",
       "firstname": "Nombre",
+      "labels": "Etiquetas",
       "member_number": "Número de miembro",
       "national_id": "DNI/NIE",
       "on_file": "Guardado (oculto por privacidad)",
@@ -965,14 +980,110 @@
         "untitled_column": "Columna {{letter}}"
       }
     },
+    "labels": {
+      "bulk": {
+        "added_one": "Has añadido «{{name}}» a {{count}} miembro.",
+        "added_many": "Has añadido «{{name}}» a {{count}} miembros.",
+        "added_other": "Has añadido «{{name}}» a {{count}} miembros.",
+        "added_none": "Todos los miembros seleccionados ya tenían «{{name}}».",
+        "added_some_one": "Has añadido «{{name}}» a {{count}} miembro. Los otros {{others}} ya la tenían.",
+        "added_some_many": "Has añadido «{{name}}» a {{count}} miembros. Los otros {{others}} ya la tenían.",
+        "added_some_other": "Has añadido «{{name}}» a {{count}} miembros. Los otros {{others}} ya la tenían.",
+        "assign_error": "No se pudieron cambiar las etiquetas de los miembros",
+        "create": "Crear una etiqueta",
+        "create_and_add": "Crear y añadir",
+        "done": "Listo",
+        "empty": "Todavía no tienes etiquetas. Crea una abajo.",
+        "hint": "Marca una etiqueta para añadirla a todos los miembros seleccionados. Desmárcala para quitarla de todos.",
+        "open": "Etiquetas",
+        "removed_one": "Has quitado «{{name}}» de {{count}} miembro.",
+        "removed_many": "Has quitado «{{name}}» de {{count}} miembros.",
+        "removed_other": "Has quitado «{{name}}» de {{count}} miembros.",
+        "removed_none": "Ninguno de los miembros seleccionados tenía «{{name}}».",
+        "state_all": "Todos la tienen",
+        "state_none": "Nadie la tiene",
+        "state_some_one": "{{have}} de {{count}} la tienen",
+        "state_some_many": "{{have}} de {{count}} la tienen",
+        "state_some_other": "{{have}} de {{count}} la tienen",
+        "title_one": "Etiquetas del miembro seleccionado",
+        "title_many": "Etiquetas de los {{count}} miembros seleccionados",
+        "title_other": "Etiquetas de los {{count}} miembros seleccionados",
+        "title_plain": "Etiquetas de los miembros seleccionados",
+        "undo": "Deshacer",
+        "undo_error": "No se pudo deshacer el cambio",
+        "undone": "Listo. Las etiquetas han vuelto a estar como antes."
+      },
+      "create_error": "No se pudo crear la etiqueta",
+      "create_name": "Nombre de la nueva etiqueta",
+      "create_placeholder": "Nueva etiqueta",
+      "create_submit": "Crear",
+      "delete": {
+        "confirm": "Eliminar etiqueta",
+        "description_one": "1 miembro perderá esta etiqueta. Los miembros no se eliminan y los censos no cambian.",
+        "description_many": "{{count}} miembros perderán esta etiqueta. Los miembros no se eliminan y los censos no cambian.",
+        "description_other": "{{count}} miembros perderán esta etiqueta. Los miembros no se eliminan y los censos no cambian.",
+        "description_none": "Ningún miembro tiene esta etiqueta. Los miembros no se eliminan y los censos no cambian.",
+        "title": "¿Eliminar «{{name}}»?"
+      },
+      "delete_error": "No se pudo eliminar la etiqueta",
+      "delete_named": "Eliminar «{{name}}»",
+      "deleted": "Has eliminado la etiqueta «{{name}}».",
+      "detail": {
+        "empty": "Todavía no tienes etiquetas. Crea una en Etiquetas, en la lista de miembros.",
+        "heading_one": "Etiquetas ({{count}})",
+        "heading_many": "Etiquetas ({{count}})",
+        "heading_other": "Etiquetas ({{count}})"
+      },
+      "edit": "Editar etiquetas",
+      "edit_done": "Hecho, volver a la lista",
+      "empty": "Todavía no tienes etiquetas. Crea la primera abajo.",
+      "error": {
+        "limit": "Has alcanzado el límite de etiquetas. Elimina una para crear otra.",
+        "not_found": "Esta etiqueta ya no existe. Es posible que se haya eliminado desde otro lugar."
+      },
+      "limit_hint_one": "Ya tienes {{count}} etiqueta, el máximo. Para crear otra, elimínala antes.",
+      "limit_hint_many": "Ya tienes {{count}} etiquetas, el máximo. Para crear otra, elimina una primero.",
+      "limit_hint_other": "Ya tienes {{count}} etiquetas, el máximo. Para crear otra, elimina una primero.",
+      "load_error": "No se pudieron cargar las etiquetas",
+      "more_one": "+{{count}}",
+      "more_many": "+{{count}}",
+      "more_other": "+{{count}}",
+      "more_names": "Además, {{names}}",
+      "name_error": {
+        "duplicate": "Ya tienes una etiqueta con este nombre.",
+        "invalid": "El nombre tiene caracteres no permitidos, como un tabulador o un salto de línea.",
+        "required": "La etiqueta necesita un nombre.",
+        "too_long": "El nombre es demasiado largo. Usa 28 caracteres como máximo."
+      },
+      "name_label": "Nombre de la etiqueta",
+      "rename_error": "No se pudo cambiar el nombre de la etiqueta",
+      "rename_named": "Cambiar el nombre de «{{name}}»",
+      "renamed": "«{{old}}» ahora se llama «{{name}}».",
+      "save_name": "Guardar nombre",
+      "title": "Etiquetas"
+    },
     "list": {
       "empty_description": "Añade tu primer miembro para empezar.",
       "error": "No se pudieron cargar los miembros"
+    },
+    "quick_lists": {
+      "combine_hint": "Si marcas más de uno, se muestran los miembros que cumplen todos.",
+      "hint": "Se calcula a partir de los datos de cada miembro.",
+      "invalid_email": "Correo incompleto",
+      "no_contact": "Sin correo ni móvil",
+      "no_email": "Sin correo",
+      "no_phone": "Sin móvil",
+      "title": "Listas rápidas",
+      "under_18": "Menores de 18",
+      "under_30": "Menores de 30"
     },
     "rail": {
       "label": "Censos y filtros"
     },
     "table": {
+      "all_selected_one": "Están seleccionados todos los {{count, number}}.",
+      "all_selected_many": "Están seleccionados todos los {{count, number}}.",
+      "all_selected_other": "Están seleccionados todos los {{count, number}}.",
       "bulk_delete": "Eliminar",
       "cancel": "Cancelar",
       "clear_search": "Borrar búsqueda",
@@ -986,6 +1097,8 @@
       "count_of_many": "{{count, number}} miembros de {{total, number}}",
       "count_of_other": "{{count, number}} miembros de {{total, number}}",
       "delete_all": "Eliminar todos los miembros",
+      "incomplete_email": "Correo incompleto",
+      "left_all_selected": "Ahora solo están seleccionados los miembros de esta página.",
       "more_actions": "Más acciones",
       "no_contact": "Sin correo ni móvil",
       "no_email": "Sin correo",
@@ -993,10 +1106,22 @@
       "no_results": "No se han encontrado miembros",
       "number_column": "Nº",
       "open_card": "Abrir la ficha de {{name}}",
+      "resolve_error": "No se han podido leer los miembros seleccionados.",
+      "resolve_retry": "Intentar de nuevo",
+      "resolving": "Preparando los miembros…",
       "search": "Nombre, apellidos, correo o número",
       "search_label": "Buscar miembros",
       "search_locked": "Guarda o descarta tus cambios para buscar",
       "select_all": "Seleccionar todos",
+      "select_all_census_one": "Seleccionar todos los {{count, number}} de este censo",
+      "select_all_census_many": "Seleccionar todos los {{count, number}} de este censo",
+      "select_all_census_other": "Seleccionar todos los {{count, number}} de este censo",
+      "select_all_matching_one": "Seleccionar todos los {{count, number}} que coinciden",
+      "select_all_matching_many": "Seleccionar todos los {{count, number}} que coinciden",
+      "select_all_matching_other": "Seleccionar todos los {{count, number}} que coinciden",
+      "select_all_members_one": "Seleccionar todos los {{count, number}} miembros",
+      "select_all_members_many": "Seleccionar todos los {{count, number}} miembros",
+      "select_all_members_other": "Seleccionar todos los {{count, number}} miembros",
       "select_member": "Seleccionar a {{name}}",
       "selected_short_one": "{{count}} seleccionado",
       "selected_short_many": "{{count}} seleccionados",
@@ -1010,7 +1135,8 @@
       "sort_by": "Ordenar por {{column}}",
       "sorted_by_asc": "Ordenado por {{column}}, ascendente",
       "sorted_by_desc": "Ordenado por {{column}}, descendente",
-      "this_member": "este miembro"
+      "this_member": "este miembro",
+      "too_many": "Hay demasiados miembros para añadirlos a un censo o eliminarlos a la vez. Reduce la lista a menos miembros."
     }
   },
   "membership_size": {
@@ -1528,6 +1654,7 @@
         "title": "Elige quién puede votar"
       },
       "memberbase": {
+        "empty_hint": "Un censo sin miembros no se puede usar para una votación. Añádele miembros primero.",
         "label": "Selecciona un censo"
       },
       "status": {

@@ -4,7 +4,7 @@ import { PaginationResponse } from '~src/queries/pagination'
 import { ApiEndpoints } from '~components/Auth/api'
 import { useAuth } from '~components/Auth/useAuth'
 import { QueryKeys } from '~src/queries/keys'
-import { Member, MEMBERS_PAGE_SIZE } from '~src/queries/members'
+import { type MemberFilter } from '~src/queries/members'
 import { AnalyticsEvents, trackAnalyticsEvent } from '~utils/analytics'
 import { requireOrganizationAddress } from '~utils/organization'
 
@@ -29,17 +29,13 @@ export const getNextGroupsPageParam = (lastPage: GroupsResponse) => {
   return undefined
 }
 
-export type GroupMembers = {
-  members: Partial<Member>[]
-} & PaginationResponse
-
-export type GroupMembersQueryData = GroupMembers
-
 export type GroupData = {
   title: string
   description?: string
   memberIDs?: string[]
   includeAllMembers?: boolean
+  // Resolved to members once, at creation: the census does not follow the filter afterwards.
+  filter?: MemberFilter
 }
 
 export type UpdateGroupData = {
@@ -129,27 +125,30 @@ export const useGroup = (groupId: string, enabled: boolean = true) => {
   })
 }
 
-// `allMembersTotal` is the member count an `includeAllMembers` census gets, which the analytics event reports.
-export const useCreateGroup = (allMembersTotal?: number) => {
+export type CreatedGroup = { id: string; membersCount: number }
+
+// The server counts the members of the new census, whatever the body chose them with.
+export const useCreateGroup = () => {
   const { bearedFetch } = useAuth()
   const { organization } = useOrganization()
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: async (body: GroupData) => {
-      const { id } = await bearedFetch<{ id: string }>(
+    mutationFn: async (body: GroupData): Promise<CreatedGroup> => {
+      // The server leaves membersCount out when it is zero.
+      const { id, membersCount } = await bearedFetch<{ id: string; membersCount?: number }>(
         ApiEndpoints.OrganizationGroups.replace('{address}', requireOrganizationAddress(organization)),
         {
           method: 'POST',
           body,
         }
       )
-      return id
+      return { id, membersCount: membersCount ?? 0 }
     },
-    onSuccess: (_data, body) => {
+    onSuccess: (group) => {
       trackAnalyticsEvent({
         name: AnalyticsEvents.MemberGroupCreated,
-        props: { group_size: body?.memberIDs?.length ?? (body?.includeAllMembers ? allMembersTotal : undefined) ?? 0 },
+        props: { group_size: group.membersCount },
       })
       return queryClient.invalidateQueries({
         queryKey: QueryKeys.organization.groups(organization?.address),
@@ -180,35 +179,6 @@ export const useDeleteGroup = () => {
         exact: false,
       })
     },
-  })
-}
-
-// True when two keys differ at most in their last part (the page).
-const sameKeyBeforePage = (a: readonly unknown[], b: readonly unknown[]) =>
-  a.length === b.length && a.slice(0, -1).every((part, index) => part === b[index])
-
-export const useGroupMembers = (groupId: string, page, isOpen: boolean = false) => {
-  const { bearedFetch } = useAuth()
-  const { organization } = useOrganization()
-
-  const baseUrl = ApiEndpoints.OrganizationGroupMembers.replace('{address}', organization?.address).replace(
-    '{groupId}',
-    groupId
-  )
-  const fetchUrl = `${baseUrl}?page=${page}&limit=${MEMBERS_PAGE_SIZE}`
-  const queryKey = [...QueryKeys.organization.groups(organization?.address), groupId, MEMBERS_PAGE_SIZE, page]
-
-  return useQuery<GroupMembers, Error, GroupMembersQueryData>({
-    enabled: !!organization?.address && !!groupId && isOpen,
-    queryKey,
-    queryFn: () => bearedFetch<GroupMembers>(fetchUrl),
-    // Adding, deleting or importing members changes group sizes without invalidating this query
-    staleTime: 0,
-    refetchOnWindowFocus: false,
-    // Keep the current rows on screen while another page loads, but never lend them to another group or
-    // organization: the key is [...prefix, groupId, limit, page], so everything before the page must match.
-    placeholderData: (previousData, previousQuery) =>
-      previousQuery && sameKeyBeforePage(previousQuery.queryKey, queryKey) ? previousData : undefined,
   })
 }
 

@@ -20,6 +20,8 @@ Tone: professional yet approachable. Strings are user-facing UI text (buttons, l
 |---|---|---|
 | election / voting process | εκλογή / διαδικασία ψηφοφορίας | Use consistently |
 | census | μητρώο (μελών) / κατάλογος ψηφοφόρων | The existing translations use "μητρώο μελών" and "κατάλογος ψηφοφόρων". Not "απογραφή" (that means a population census and is confusing here) |
+| label | ετικέτα | A name a member can carry, to group members (not a census) |
+| quick list | γρήγορη λίστα | A ready-made filter of the members list, built from each member's data |
 | organization | οργανισμός | |
 | voter | ψηφοφόρος | |
 | voting power / weight | βαρύτητα ψήφου | |

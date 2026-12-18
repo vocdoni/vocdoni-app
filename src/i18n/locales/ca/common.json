@@ -465,11 +465,6 @@
       "voting_issue": "Problema de votació"
     }
   },
-  "groups_board": {
-    "auto_group": {
-      "title": "Tots els membres"
-    }
-  },
   "head": {
     "description": "Crea, gestiona i integra eleccions segures i verificables d'extrem a extrem amb Vocdoni. Una plataforma flexible perquè organitzacions, governs i desenvolupadors impulsin la votació digital i la presa de decisions de confiança.",
     "title": "Vocdoni | Infraestructura de votació segura i verificable"
@@ -702,19 +697,26 @@
       "add_members": "Afegeix membres",
       "add_to": "Afegeix a un cens",
       "added": "Els membres seleccionats ja són a «{{name}}».",
+      "all_members": "Tots els membres",
       "create_error": "No s'ha pogut crear el cens",
+      "create_name": "Nom del nou cens",
+      "create_placeholder": "Nou cens",
+      "create_submit": "Crea",
       "create_vote": "Fes una votació amb aquest cens",
       "create_vote_all": "Fes una votació amb tots els membres",
       "create_vote_empty": "Afegeix membres al cens per poder fer una votació.",
       "created_one": "Has creat el cens «{{name}}». Té {{count}} membre.",
       "created_many": "Has creat el cens «{{name}}». Té {{count}} membres.",
       "created_other": "Has creat el cens «{{name}}». Té {{count}} membres.",
+      "created_empty": "Has creat el cens «{{name}}». Encara no té membres.",
       "delete": {
         "confirm": "Elimina el cens",
         "description": "Els membres no s'eliminen.",
         "error": "No s'ha pogut eliminar el cens",
         "title": "Vols eliminar «{{name}}»?",
-        "warning": "Hi ha votacions que fan servir aquest cens: els seus membres deixaran de poder-hi votar."
+        "warning": "Hi ha votacions que fan servir aquest cens: els seus membres deixaran de poder-hi votar.",
+        "warning_draft": "L'esborrany «{{name}}» es quedarà sense cens.",
+        "warning_live": "Hi ha votacions que no han acabat i fan servir aquest cens: els seus membres deixaran de poder-hi votar: {{votes}}."
       },
       "delete_named": "Elimina «{{name}}»",
       "deleted": "Has eliminat el cens «{{name}}».",
@@ -723,7 +725,7 @@
       "duplicated": "Has duplicat «{{name}}» com a «{{duplicate}}».",
       "edit": "Edita els censos",
       "edit_done": "Fet, torna a la llista",
-      "empty": "Encara no tens cap cens. Selecciona membres per crear-ne un.",
+      "empty": "Encara no tens cap cens. Crea el primer a sota.",
       "empty_census": "Aquest cens encara no té membres.",
       "error": {
         "signed": "Alguns d'aquests membres ja tenen la papereta d'una votació en marxa i no poden sortir del cens fins que acabi."
@@ -735,12 +737,14 @@
       "name_error": {
         "duplicate": "Ja tens un cens que es diu així.",
         "required": "El cens ha de tenir un nom.",
-        "too_long": "El nom és massa llarg. Fes-lo de 60 lletres o menys."
+        "too_long": "El nom és massa llarg. Fes-lo de 60 caràcters o menys."
       },
       "name_label": "Nom del cens",
       "new": {
         "from_all": "Tots els membres",
         "from_census": "Els membres de «{{name}}»",
+        "from_label": "Etiqueta «{{name}}»",
+        "from_none": "Cap membre",
         "from_selection_one": "El membre seleccionat",
         "from_selection_many": "Els {{count}} membres seleccionats",
         "from_selection_other": "Els {{count}} membres seleccionats",
@@ -755,7 +759,8 @@
         "confirm": "Treu els membres",
         "description": "Els membres es mantenen a la llista de membres i als altres censos on són.",
         "title": "Vols treure'ls de «{{name}}»?",
-        "warning": "Hi ha votacions que fan servir aquest cens: aquests membres deixaran de poder-hi votar."
+        "warning": "Hi ha votacions que fan servir aquest cens: aquests membres deixaran de poder-hi votar.",
+        "warning_live": "Hi ha votacions que no han acabat i fan servir aquest cens, i aquests membres deixaran de poder-hi votar: {{votes}}."
       },
       "remove_error": "No s'han pogut treure els membres",
       "removed_one": "{{count}} membre tret de «{{name}}».",
@@ -765,7 +770,14 @@
       "rename_named": "Canvia el nom de «{{name}}»",
       "renamed": "«{{old}}» ara es diu «{{name}}».",
       "save_name": "Desa el nom",
-      "title": "Censos"
+      "title": "Censos",
+      "votes": {
+        "count_one": "Usat en {{count, number}} votació",
+        "count_many": "Usat en {{count, number}} votacions",
+        "count_other": "Usat en {{count, number}} votacions",
+        "note": "Les votacions segueixen aquest cens: afegir o treure membres també canvia les votacions que no han acabat.",
+        "title": "Votacions amb aquest cens"
+      }
     },
     "detail": {
       "close": "Tanca",
@@ -775,7 +787,9 @@
       "discard_title": "Descarta els canvis?"
     },
     "empty": {
+      "clear_filters": "Esborra els filtres i la cerca",
       "clear_search": "Esborra la cerca",
+      "no_match_filters": "Cap membre compleix tots els filtres que has definit.",
       "no_match_search": "Cap membre té «{{search}}» al nom, cognoms, correu o número.",
       "no_match_title": "Cap membre coincideix"
     },
@@ -783,6 +797,7 @@
       "birth_date": "Data de naixement",
       "email": "Correu electrònic",
       "firstname": "Nom",
+      "labels": "Etiquetes",
       "member_number": "Número de soci",
       "national_id": "Document d'Identitat",
       "on_file": "Desat (ocult per privacitat)",
@@ -965,14 +980,110 @@
         "untitled_column": "Columna {{letter}}"
       }
     },
+    "labels": {
+      "bulk": {
+        "added_one": "Has afegit «{{name}}» a {{count}} membre.",
+        "added_many": "Has afegit «{{name}}» a {{count}} membres.",
+        "added_other": "Has afegit «{{name}}» a {{count}} membres.",
+        "added_none": "Tots els membres seleccionats ja tenien «{{name}}».",
+        "added_some_one": "Has afegit «{{name}}» a {{count}} membre. Els altres {{others}} ja la tenien.",
+        "added_some_many": "Has afegit «{{name}}» a {{count}} membres. Els altres {{others}} ja la tenien.",
+        "added_some_other": "Has afegit «{{name}}» a {{count}} membres. Els altres {{others}} ja la tenien.",
+        "assign_error": "No s'han pogut canviar les etiquetes dels membres",
+        "create": "Crea una etiqueta",
+        "create_and_add": "Crea-la i afegeix-la",
+        "done": "Fet",
+        "empty": "Encara no tens cap etiqueta. Crea'n una a sota.",
+        "hint": "Marca una etiqueta per afegir-la a tots els membres seleccionats. Desmarca-la per treure-la de tots.",
+        "open": "Etiquetes",
+        "removed_one": "Has tret «{{name}}» de {{count}} membre.",
+        "removed_many": "Has tret «{{name}}» de {{count}} membres.",
+        "removed_other": "Has tret «{{name}}» de {{count}} membres.",
+        "removed_none": "Cap dels membres seleccionats tenia «{{name}}».",
+        "state_all": "Tots la tenen",
+        "state_none": "Ningú la té",
+        "state_some_one": "{{have}} de {{count}} la tenen",
+        "state_some_many": "{{have}} de {{count}} la tenen",
+        "state_some_other": "{{have}} de {{count}} la tenen",
+        "title_one": "Etiquetes del membre seleccionat",
+        "title_many": "Etiquetes dels {{count}} membres seleccionats",
+        "title_other": "Etiquetes dels {{count}} membres seleccionats",
+        "title_plain": "Etiquetes dels membres seleccionats",
+        "undo": "Desfés",
+        "undo_error": "No s'ha pogut desfer el canvi",
+        "undone": "Fet. Les etiquetes tornen a ser com abans."
+      },
+      "create_error": "No s'ha pogut crear l'etiqueta",
+      "create_name": "Nom de la nova etiqueta",
+      "create_placeholder": "Nova etiqueta",
+      "create_submit": "Crea",
+      "delete": {
+        "confirm": "Elimina l'etiqueta",
+        "description_one": "1 membre perdrà aquesta etiqueta. Els membres no s'eliminen i els censos no canvien.",
+        "description_many": "{{count}} membres perdran aquesta etiqueta. Els membres no s'eliminen i els censos no canvien.",
+        "description_other": "{{count}} membres perdran aquesta etiqueta. Els membres no s'eliminen i els censos no canvien.",
+        "description_none": "Cap membre té aquesta etiqueta. Els membres no s'eliminen i els censos no canvien.",
+        "title": "Vols eliminar «{{name}}»?"
+      },
+      "delete_error": "No s'ha pogut eliminar l'etiqueta",
+      "delete_named": "Elimina «{{name}}»",
+      "deleted": "Has eliminat l'etiqueta «{{name}}».",
+      "detail": {
+        "empty": "Encara no tens cap etiqueta. Crea'n una a Etiquetes, a la llista de membres.",
+        "heading_one": "Etiquetes ({{count}})",
+        "heading_many": "Etiquetes ({{count}})",
+        "heading_other": "Etiquetes ({{count}})"
+      },
+      "edit": "Edita les etiquetes",
+      "edit_done": "Fet, torna a la llista",
+      "empty": "Encara no tens cap etiqueta. Crea la primera a sota.",
+      "error": {
+        "limit": "Has arribat al límit d'etiquetes. Elimina'n una per crear-ne una altra.",
+        "not_found": "Aquesta etiqueta ja no existeix. Potser l'han eliminat en un altre lloc."
+      },
+      "limit_hint_one": "Ja tens {{count}} etiqueta, el màxim. Per crear-ne una altra, elimina-la primer.",
+      "limit_hint_many": "Ja tens {{count}} etiquetes, el màxim. Per crear-ne una, elimina'n una primer.",
+      "limit_hint_other": "Ja tens {{count}} etiquetes, el màxim. Per crear-ne una, elimina'n una primer.",
+      "load_error": "No s'han pogut carregar les etiquetes",
+      "more_one": "+{{count}}",
+      "more_many": "+{{count}}",
+      "more_other": "+{{count}}",
+      "more_names": "També {{names}}",
+      "name_error": {
+        "duplicate": "Ja tens una etiqueta que es diu així.",
+        "invalid": "El nom té caràcters no permesos, com un tabulador o un salt de línia.",
+        "required": "L'etiqueta ha de tenir un nom.",
+        "too_long": "El nom és massa llarg. Fes-lo de 28 caràcters o menys."
+      },
+      "name_label": "Nom de l'etiqueta",
+      "rename_error": "No s'ha pogut canviar el nom de l'etiqueta",
+      "rename_named": "Canvia el nom de «{{name}}»",
+      "renamed": "«{{old}}» ara es diu «{{name}}».",
+      "save_name": "Desa el nom",
+      "title": "Etiquetes"
+    },
     "list": {
       "empty_description": "Afegeix el teu primer membre per començar.",
       "error": "No s'han pogut carregar els membres"
+    },
+    "quick_lists": {
+      "combine_hint": "Si en marques més d'una, es mostren els membres que les compleixen totes.",
+      "hint": "Es calcula a partir de les dades de cada membre.",
+      "invalid_email": "Correu incomplet",
+      "no_contact": "Sense correu ni mòbil",
+      "no_email": "Sense correu",
+      "no_phone": "Sense mòbil",
+      "title": "Llistes ràpides",
+      "under_18": "Menors de 18",
+      "under_30": "Menors de 30"
     },
     "rail": {
       "label": "Censos i filtres"
     },
     "table": {
+      "all_selected_one": "Tots els {{count, number}} estan seleccionats.",
+      "all_selected_many": "Tots els {{count, number}} estan seleccionats.",
+      "all_selected_other": "Tots els {{count, number}} estan seleccionats.",
       "bulk_delete": "Elimina",
       "cancel": "Cancel·la",
       "clear_search": "Esborra la cerca",
@@ -986,6 +1097,8 @@
       "count_of_many": "{{count, number}} membres de {{total, number}}",
       "count_of_other": "{{count, number}} membres de {{total, number}}",
       "delete_all": "Elimina tots els membres",
+      "incomplete_email": "Correu incomplet",
+      "left_all_selected": "Ara només estan seleccionats els membres d'aquesta pàgina.",
       "more_actions": "Més accions",
       "no_contact": "Sense correu ni mòbil",
       "no_email": "Sense correu",
@@ -993,10 +1106,22 @@
       "no_results": "No s'ha trobat cap membre",
       "number_column": "Núm.",
       "open_card": "Obre la fitxa: {{name}}",
+      "resolve_error": "No s'han pogut llegir els membres seleccionats.",
+      "resolve_retry": "Torna-ho a provar",
+      "resolving": "Preparant els membres…",
       "search": "Nom, cognoms, correu o número",
       "search_label": "Cerca membres",
       "search_locked": "Desa o descarta els canvis per cercar",
       "select_all": "Selecciona-ho tot",
+      "select_all_census_one": "Selecciona tots els {{count, number}} d'aquest cens",
+      "select_all_census_many": "Selecciona tots els {{count, number}} d'aquest cens",
+      "select_all_census_other": "Selecciona tots els {{count, number}} d'aquest cens",
+      "select_all_matching_one": "Selecciona tots els {{count, number}} que coincideixen",
+      "select_all_matching_many": "Selecciona tots els {{count, number}} que coincideixen",
+      "select_all_matching_other": "Selecciona tots els {{count, number}} que coincideixen",
+      "select_all_members_one": "Selecciona tots els {{count, number}} membres",
+      "select_all_members_many": "Selecciona tots els {{count, number}} membres",
+      "select_all_members_other": "Selecciona tots els {{count, number}} membres",
       "select_member": "Selecciona {{name}}",
       "selected_short_one": "{{count}} seleccionat",
       "selected_short_many": "{{count}} seleccionats",
@@ -1010,7 +1135,8 @@
       "sort_by": "Ordena per {{column}}",
       "sorted_by_asc": "Ordenat per {{column}}, ascendent",
       "sorted_by_desc": "Ordenat per {{column}}, descendent",
-      "this_member": "aquest membre"
+      "this_member": "aquest membre",
+      "too_many": "Hi ha massa membres per afegir-los a un cens o eliminar-los de cop. Redueix la llista a menys membres."
     }
   },
   "membership_size": {
@@ -1528,6 +1654,7 @@
         "title": "Tria qui pot votar"
       },
       "memberbase": {
+        "empty_hint": "Un cens sense membres no es pot fer servir en una votació. Afegeix-li membres primer.",
         "label": "Tria un cens"
       },
       "status": {

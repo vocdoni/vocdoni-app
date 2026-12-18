@@ -1,0 +1,50 @@
+import { Flex, Tag, VisuallyHidden } from '@chakra-ui/react'
+import { useTranslation } from 'react-i18next'
+import { Tooltip } from '~components/ui/Tooltip'
+import { type MemberLabel, useLabels } from '~src/queries/labels'
+import { type Member } from '~src/queries/members'
+
+// Labels shown in full; the rest collapse into a "+N" tag.
+const SHOWN_LABELS = 2
+
+// The labels a member carries, rarest first so the most telling ones show. Labels not loaded yet are left out.
+export const MemberLabelTags = ({ member }: { member: Member }) => {
+  const { t } = useTranslation()
+  const { data } = useLabels()
+  const labels = (member.labels ?? [])
+    .map((id) => data?.labels.find((label) => label.id === id))
+    .filter((label): label is MemberLabel => !!label)
+    .sort((a, b) => a.membersCount - b.membersCount)
+
+  if (!labels.length) return null
+
+  const rest = labels.slice(SHOWN_LABELS)
+
+  return (
+    <Flex gap='1' flexWrap='wrap' align='center'>
+      {labels.slice(0, SHOWN_LABELS).map((label) => (
+        <Tag.Root key={label.id}>
+          <Tag.Label>{label.name}</Tag.Label>
+        </Tag.Root>
+      ))}
+      {rest.length > 0 && (
+        <Tooltip
+          content={rest.map((label) => label.name).join(', ')}
+          // Member data: the tooltip portals out of the cell, so it carries the replay exclusion itself.
+          contentProps={{ className: 'ph-no-capture' }}
+        >
+          <Tag.Root tabIndex={0}>
+            <Tag.Label>{t('members.labels.more', { defaultValue: '+{{count}}', count: rest.length })}</Tag.Label>
+            <VisuallyHidden>
+              {' '}
+              {t('members.labels.more_names', {
+                defaultValue: 'Also {{names}}',
+                names: rest.map((label) => label.name).join(', '),
+              })}
+            </VisuallyHidden>
+          </Tag.Root>
+        </Tooltip>
+      )}
+    </Flex>
+  )
+}

@@ -460,11 +460,6 @@
       "voting_issue": "Bozketa-arazoa"
     }
   },
-  "groups_board": {
-    "auto_group": {
-      "title": "Kide guztiak"
-    }
-  },
   "head": {
     "description": "Sortu, kudeatu eta integratu hauteskunde seguruak eta muturretik muturrera egiaztagarriak Vocdonirekin. Plataforma malgua erakunde, gobernu eta garatzaileentzat, konfiantzazko boto-emate digitala eta erabakiak hartzea bultzatzeko.",
     "title": "Vocdoni | Boto-emate azpiegitura segurua eta egiaztagarria"
@@ -690,18 +685,25 @@
       "add_members": "Gehitu kideak",
       "add_to": "Gehitu errolda batera",
       "added": "Hautatutako kideak orain «{{name}}» erroldan daude.",
+      "all_members": "Kide guztiak",
       "create_error": "Ezin izan da errolda sortu",
+      "create_name": "Errolda berriaren izena",
+      "create_placeholder": "Errolda berria",
+      "create_submit": "Sortu",
       "create_vote": "Sortu botazioa errolda honekin",
       "create_vote_all": "Sortu botazioa kide guztiekin",
       "create_vote_empty": "Gehitu kideak erroldari botazio bat sortzeko.",
       "created_one": "«{{name}}» errolda sortu duzu. Kide {{count}} du.",
       "created_other": "«{{name}}» errolda sortu duzu. {{count}} kide ditu.",
+      "created_empty": "«{{name}}» errolda sortu duzu. Oraindik ez du kiderik.",
       "delete": {
         "confirm": "Ezabatu errolda",
         "description": "Kideak ez dira ezabatuko.",
         "error": "Ezin izan da errolda ezabatu",
         "title": "«{{name}}» ezabatu?",
-        "warning": "Errolda hau erabiltzen duten botazioak daude: haren kideek ezin izango dute haietan bozkatu."
+        "warning": "Errolda hau erabiltzen duten botazioak daude: haren kideek ezin izango dute haietan bozkatu.",
+        "warning_draft": "«{{name}}» zirriborroak errolderik gabe geratuko da.",
+        "warning_live": "Amaitu gabeko botazioek errolda hau erabiltzen dute, eta haien kideek ezin izango dute haietan bozkatu: {{votes}}."
       },
       "delete_named": "Ezabatu «{{name}}»",
       "deleted": "«{{name}}» errolda ezabatu duzu.",
@@ -710,7 +712,7 @@
       "duplicated": "«{{name}}» bikoiztu duzu «{{duplicate}}» izenarekin.",
       "edit": "Editatu erroldak",
       "edit_done": "Eginda, itzuli zerrendara",
-      "empty": "Oraindik ez duzu erroldarik. Hautatu kideak bat sortzeko.",
+      "empty": "Oraindik ez duzu erroldarik. Sortu lehena behean.",
       "empty_census": "Errolda honek ez du oraindik kiderik.",
       "error": {
         "signed": "Kide horietako batzuek dagoeneko boto-papera dute abian dagoen botazio batean, eta, beraz, ezin dute errolda utzi botazioa amaitu arte."
@@ -727,6 +729,8 @@
       "new": {
         "from_all": "Kide guztiak",
         "from_census": "«{{name}}» erroldako kideak",
+        "from_label": "«{{name}}» etiketa",
+        "from_none": "Kiderik ez",
         "from_selection_one": "Hautatutako kidea",
         "from_selection_other": "Hautatutako {{count}} kideak",
         "name_placeholder": "Adibidez, Udazkeneko batzarra",
@@ -740,7 +744,8 @@
         "confirm": "Kendu kideak",
         "description": "Kideak kideen zerrendan eta dauden beste erroldetan geratuko dira.",
         "title": "«{{name}}» erroldatik kendu?",
-        "warning": "Errolda hau erabiltzen duten botazioak daude: kide hauek ezin izango dute haietan bozkatu."
+        "warning": "Errolda hau erabiltzen duten botazioak daude: kide hauek ezin izango dute haietan bozkatu.",
+        "warning_live": "Amaitu gabeko botazioek errolda hau erabiltzen dute, eta kide hauek ezin izango dute haietan bozkatu: {{votes}}."
       },
       "remove_error": "Ezin izan dira kideak kendu",
       "removed_one": "Kide {{count}} kendu da «{{name}}» erroldatik.",
@@ -749,7 +754,13 @@
       "rename_named": "Aldatu izena: «{{name}}»",
       "renamed": "«{{old}}» izena orain «{{name}}» da.",
       "save_name": "Gorde izena",
-      "title": "Erroldak"
+      "title": "Erroldak",
+      "votes": {
+        "count_one": "Erroldako {{count, number}} botaziotan erabilia",
+        "count_other": "Erroldako {{count, number}} botaziotan erabilia",
+        "note": "Botazioak errolda honen araberakoak dira: kideak gehitzeak edo kentzeak amaitu gabeko botazioak ere aldatzen ditu.",
+        "title": "Errolda honekin dauden botazioak"
+      }
     },
     "detail": {
       "close": "Itxi",
@@ -759,7 +770,9 @@
       "discard_title": "Baztertu aldaketak?"
     },
     "empty": {
+      "clear_filters": "Garbitu iragazkiak eta bilaketa",
       "clear_search": "Garbitu bilaketa",
+      "no_match_filters": "Ez dago iragazki guztiak betetzen dituen kiderik.",
       "no_match_search": "Ez dago izenean, abizenean, e-mailean edo zenbakian «{{search}}» duen kiderik.",
       "no_match_title": "Ez dago bat datorren kiderik"
     },
@@ -767,6 +780,7 @@
       "birth_date": "Jaioteguna",
       "email": "Posta elektronikoa",
       "firstname": "Izena",
+      "labels": "Etiketak",
       "member_number": "Kide-zenbakia",
       "national_id": "NAN/AIZ",
       "on_file": "Gordeta (ezkutuan, pribatutasunagatik)",
@@ -931,14 +945,100 @@
         "untitled_column": "{{letter}} zutabea"
       }
     },
+    "labels": {
+      "bulk": {
+        "added_one": "«{{name}}» gehitu duzu {{count}} kideri.",
+        "added_other": "«{{name}}» gehitu duzu {{count}} kideri.",
+        "added_none": "Hautatutako kide guztiek dagoeneko bazuten «{{name}}».",
+        "added_some_one": "«{{name}}» gehitu duzu {{count}} kideri. Gainerako {{others}}ek dagoeneko bazuten.",
+        "added_some_other": "«{{name}}» gehitu duzu {{count}} kideri. Gainerako {{others}}ek dagoeneko bazuten.",
+        "assign_error": "Ezin izan dira kideen etiketak aldatu",
+        "create": "Sortu etiketa",
+        "create_and_add": "Sortu eta gehitu",
+        "done": "Eginda",
+        "empty": "Oraindik ez duzu etiketarik. Sortu bat behean.",
+        "hint": "Markatu etiketa bat hautatutako kide guztiei gehitzeko. Desmarkatu hura guztietatik kentzeko.",
+        "open": "Etiketak",
+        "removed_one": "«{{name}}» kendu duzu {{count}} kidetik.",
+        "removed_other": "«{{name}}» kendu duzu {{count}} kidetik.",
+        "removed_none": "Hautatutako kideetako batek ere ez zuen «{{name}}».",
+        "state_all": "Guztiek daukate",
+        "state_none": "Inork ez dauka",
+        "state_some_one": "{{count}}tik {{have}}k dauka",
+        "state_some_other": "{{count}}tik {{have}}k dauka",
+        "title_one": "Hautatutako kidearen etiketak",
+        "title_other": "Hautatutako {{count}} kideen etiketak",
+        "title_plain": "Hautatutako kideen etiketak",
+        "undo": "Desegin",
+        "undo_error": "Ezin izan da aldaketa desegin",
+        "undone": "Eginda. Etiketak lehengo moduan daude berriro."
+      },
+      "create_error": "Ezin izan da etiketa sortu",
+      "create_name": "Etiketa berriaren izena",
+      "create_placeholder": "Etiketa berria",
+      "create_submit": "Sortu",
+      "delete": {
+        "confirm": "Ezabatu etiketa",
+        "description_one": "Kide batek galduko du etiketa hau. Kideak ez dira ezabatzen eta erroldak ez dira aldatzen.",
+        "description_other": "{{count}} kidek galduko dute etiketa hau. Kideak ez dira ezabatzen eta erroldak ez dira aldatzen.",
+        "description_none": "Ez dago kiderik etiketa hau duenik. Kideak ez dira ezabatzen eta erroldak ez dira aldatzen.",
+        "title": "«{{name}}» ezabatu?"
+      },
+      "delete_error": "Ezin izan da etiketa ezabatu",
+      "delete_named": "Ezabatu «{{name}}»",
+      "deleted": "«{{name}}» etiketa ezabatu duzu.",
+      "detail": {
+        "empty": "Oraindik ez duzu etiketarik. Sortu bat kideen zerrendako Etiketak atalean.",
+        "heading_one": "Etiketak ({{count}})",
+        "heading_other": "Etiketak ({{count}})"
+      },
+      "edit": "Editatu etiketak",
+      "edit_done": "Eginda, itzuli zerrendara",
+      "empty": "Oraindik ez duzu etiketarik. Sortu lehena behean.",
+      "error": {
+        "limit": "Etiketen muga iritsi duzu. Ezabatu bat beste bat sortzeko.",
+        "not_found": "Etiketa hau ez dago jada. Agian beste nonbait ezabatu da."
+      },
+      "limit_hint_one": "Dagoeneko etiketa {{count}} duzu, gehienezkoa. Beste bat sortzeko, ezabatu hura lehenik.",
+      "limit_hint_other": "Dagoeneko {{count}} etiketa dituzu, gehienezkoa. Bat sortzeko, ezabatu lehenik bat.",
+      "load_error": "Ezin izan dira etiketak kargatu",
+      "more_one": "+{{count}}",
+      "more_other": "+{{count}}",
+      "more_names": "Gainera, {{names}}",
+      "name_error": {
+        "duplicate": "Badaukazu etiketa bat izen horrekin.",
+        "invalid": "Izenak debekatutako karaktereak ditu, esaterako tabulazioa edo lerro-jauzia.",
+        "required": "Etiketak izen bat behar du.",
+        "too_long": "Izena luzeegia da. Mantendu 28 karaktere edo gutxiago."
+      },
+      "name_label": "Etiketaren izena",
+      "rename_error": "Ezin izan da etiketaren izena aldatu",
+      "rename_named": "Aldatu izena: «{{name}}»",
+      "renamed": "«{{old}}» izena orain «{{name}}» da.",
+      "save_name": "Gorde izena",
+      "title": "Etiketak"
+    },
     "list": {
       "empty_description": "Gehitu zure lehen kidea hasiera emateko.",
       "error": "Ezin izan dira kideak kargatu"
+    },
+    "quick_lists": {
+      "combine_hint": "Batean baino gehiago markatzen badituzu, guztiak betetzen dituzten kideak erakusten dira.",
+      "hint": "Kide bakoitzaren datuetatik kalkulatuta.",
+      "invalid_email": "Osatugabeko e-posta",
+      "no_contact": "E-posta edo telefonorik ez",
+      "no_email": "E-postarik ez",
+      "no_phone": "Telefonorik ez",
+      "title": "Zerrenda azkarrak",
+      "under_18": "18 urte baino gutxiago",
+      "under_30": "30 urte baino gutxiago"
     },
     "rail": {
       "label": "Erroldak eta iragazkiak"
     },
     "table": {
+      "all_selected_one": "{{count, number}} guztiak hautatu dira.",
+      "all_selected_other": "{{count, number}} guztiak hautatu dira.",
       "bulk_delete": "Ezabatu",
       "cancel": "Utzi",
       "clear_search": "Garbitu bilaketa",
@@ -950,6 +1050,8 @@
       "count_of_one": "{{count, number}} kide, guztira {{total, number}}",
       "count_of_other": "{{count, number}} kide, guztira {{total, number}}",
       "delete_all": "Ezabatu kide guztiak",
+      "incomplete_email": "Osatugabeko e-posta",
+      "left_all_selected": "Orain orri honetako kideak bakarrik daude hautatuta.",
       "more_actions": "Ekintza gehiago",
       "no_contact": "Ez dago e-mailik ez telefono mugikorrik",
       "no_email": "Ez dago e-mailik",
@@ -957,10 +1059,19 @@
       "no_results": "Ez da kiderik aurkitu",
       "number_column": "Zk.",
       "open_card": "Ireki txartela: {{name}}",
+      "resolve_error": "Ezin izan dira hautatutako kideak irakurri.",
+      "resolve_retry": "Saiatu berriro",
+      "resolving": "Kideak prest jartzen…",
       "search": "Izena, abizenak, e-maila edo zenbakia",
       "search_label": "Bilatu kideak",
       "search_locked": "Gorde edo baztertu aldaketak bilatzeko",
       "select_all": "Hautatu denak",
+      "select_all_census_one": "Hautatu erroldako {{count, number}} guztiak",
+      "select_all_census_other": "Hautatu erroldako {{count, number}} guztiak",
+      "select_all_matching_one": "Hautatu bat datozen {{count, number}} guztiak",
+      "select_all_matching_other": "Hautatu bat datozen {{count, number}} guztiak",
+      "select_all_members_one": "Hautatu {{count, number}} kide guztiak",
+      "select_all_members_other": "Hautatu {{count, number}} kide guztiak",
       "select_member": "Hautatu {{name}}",
       "selected_short_one": "{{count}} hautatuta",
       "selected_short_other": "{{count}} hautatuta",
@@ -971,7 +1082,8 @@
       "sort_by": "Ordenatu honen arabera: {{column}}",
       "sorted_by_asc": "Honen arabera ordenatuta: {{column}}, gorantz",
       "sorted_by_desc": "Honen arabera ordenatuta: {{column}}, beherantz",
-      "this_member": "kide hau"
+      "this_member": "kide hau",
+      "too_many": "Kide asko daude aldi berean errolda batera gehitzeko edo ezabatzeko. Murriztu zerrenda kide gutxiagora."
     }
   },
   "membership_size": {
@@ -1478,6 +1590,7 @@
         "title": "Aukeratu nork bozka dezakeen"
       },
       "memberbase": {
+        "empty_hint": "Kiderik gabeko errolda bat ezin da botazio batean erabili. Gehitu kideak lehenik.",
         "label": "Hautatu errolda bat"
       },
       "status": {

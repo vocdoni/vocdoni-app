@@ -1,7 +1,7 @@
 import { renderHook, waitFor } from '@testing-library/react'
 import { getAuthMock, setAuthMock, setReactProvidersMock } from '~src/test-utils-react-providers-mock'
 import { AllProviders, mockUseOrganization } from '~src/test-utils'
-import { useAddMembers, useEditMember, useImportJobProgress } from './members'
+import { RESOLVE_MAX_PAGES, useAddMembers, useEditMember, useImportJobProgress, useResolveMemberIds } from './members'
 
 // Explicit file-level mock so renderHook sees the stubbed useAuth; the setup-file
 // global mock is picked up by render() wrappers but not by bare renderHook calls.
@@ -77,6 +77,55 @@ describe('useAddMembers', () => {
       expect.stringContaining('organizations/0xorg/members?async=true'),
       expect.any(Object)
     )
+  })
+})
+
+describe('useResolveMemberIds', () => {
+  const page = (ids: string[], nextPage: number | null) => ({
+    members: ids.map((id) => ({ id })),
+    pagination: { totalItems: 0, previousPage: null, currentPage: 0, nextPage, lastPage: 0 },
+  })
+
+  const setupOrg = (bearedFetch: ReturnType<typeof vi.fn>) => {
+    setAuthMock({ bearedFetch })
+    setReactProvidersMock({
+      useOrganization: () => mockUseOrganization({ organization: { address: '0xorg' } }),
+    })
+  }
+
+  it('reads every page of the filter and returns the ids of all of them', async () => {
+    const bearedFetch = vi
+      .fn()
+      .mockResolvedValueOnce(page(['m1', 'm2'], 2))
+      .mockResolvedValueOnce(page(['m3'], null))
+    setupOrg(bearedFetch)
+
+    const { result } = renderHook(() => useResolveMemberIds({ labels: ['l1'] }, true), { wrapper: AllProviders })
+
+    await waitFor(() => expect(result.current.data).toEqual({ ids: ['m1', 'm2', 'm3'], complete: true }))
+    expect(bearedFetch).toHaveBeenNthCalledWith(1, 'organizations/0xorg/members?labels=l1&page=1&limit=100')
+    expect(bearedFetch).toHaveBeenNthCalledWith(2, 'organizations/0xorg/members?labels=l1&page=2&limit=100')
+  })
+
+  it('sends the labels a member must not carry as notLabels', async () => {
+    const bearedFetch = vi.fn().mockResolvedValue(page(['m1'], null))
+    setupOrg(bearedFetch)
+
+    const { result } = renderHook(() => useResolveMemberIds({ notLabels: ['l1'] }, true), { wrapper: AllProviders })
+
+    await waitFor(() => expect(result.current.data).toEqual({ ids: ['m1'], complete: true }))
+    expect(bearedFetch).toHaveBeenCalledWith('organizations/0xorg/members?notLabels=l1&page=1&limit=100')
+  })
+
+  it('stops at the page cap and says the selection is incomplete', async () => {
+    const bearedFetch = vi.fn().mockResolvedValue(page(['m'], 2))
+    setupOrg(bearedFetch)
+
+    const { result } = renderHook(() => useResolveMemberIds({}, true), { wrapper: AllProviders })
+
+    await waitFor(() => expect(result.current.data?.complete).toBe(false))
+    expect(bearedFetch).toHaveBeenCalledTimes(RESOLVE_MAX_PAGES)
+    expect(result.current.data?.ids).toHaveLength(RESOLVE_MAX_PAGES)
   })
 })
 

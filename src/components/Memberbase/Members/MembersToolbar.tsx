@@ -8,7 +8,8 @@ import { useMembersCount } from '~src/queries/members'
 import { MemberbaseTabsContext } from '..'
 
 type MemberFiltersProps = {
-  onDeleteAll: () => void
+  // Only the whole list offers deleting everything; a census has no such action.
+  onDeleteAll?: () => void
   // The open row has unsaved edits, which a new search would drop: the search waits until they are saved or discarded
   searchLocked: boolean
 }
@@ -54,7 +55,7 @@ export const MemberFilters = ({ onDeleteAll, searchLocked }: MemberFiltersProps)
             onChange={handleSearchChange}
           />
         </InputGroup>
-        {total >= 1 && (
+        {total >= 1 && onDeleteAll && (
           <ResponsiveMenu
             label={t('members.table.more_actions', { defaultValue: 'More actions' })}
             items={[

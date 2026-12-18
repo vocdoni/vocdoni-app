@@ -39,10 +39,13 @@ export enum ApiEndpoints {
   OrganizationMembers = 'organizations/{address}/members',
   OrganizationGroups = 'organizations/{address}/groups',
   OrganizationGroup = 'organizations/{address}/groups/{groupId}',
-  OrganizationGroupMembers = 'organizations/{address}/groups/{groupId}/members',
   OAuthExchange = 'oauth/exchange',
   OAuthLinkStart = 'auth/oauth/{provider}/start',
   OAuthStart = 'oauth/{provider}/start',
+  OrganizationLabels = 'organizations/{address}/labels',
+  OrganizationLabel = 'organizations/{address}/labels/{labelId}',
+  OrganizationMembersSummary = 'organizations/{address}/members/summary',
+  OrganizationMembersLabels = 'organizations/{address}/members/labels',
   OAuthUnlink = 'auth/oauth/{provider}',
   Password = 'users/password',
   PasswordRecovery = 'users/password/recovery',
@@ -66,6 +69,7 @@ export enum ErrorCode {
   UserAlreadyVerified = 40015,
   VerificationMaxAttempts = 40017,
   DraftLimitReached = 40031,
+  InvalidData = 40037,
   UserAlreadyHasPassword = 40045,
   ProviderAlreadyLinkedToThisAccount = 40042,
   ProviderAlreadyLinkedToAnotherAccount = 40044,
@@ -73,6 +77,8 @@ export enum ErrorCode {
   OAuthEmailMismatch = 40907,
   CensusMemberAlreadySignedFor = 40173,
   Maintenance = 50304,
+  MaxLabelsReached = 40189,
+  LabelNameAlreadyExists = 40909,
 }
 
 interface IApiError {

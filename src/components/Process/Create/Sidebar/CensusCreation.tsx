@@ -157,11 +157,13 @@ export const GroupSelect = ({ groups, field, fetchNextPage, hasNextPage, isFetch
         options={groups ?? []}
         value={selected}
         getOptionLabel={(option) =>
-          option.isAutoGroup ? t('groups_board.auto_group.title', { defaultValue: 'All Members' }) : option.title
+          option.isAutoGroup ? t('members.censuses.all_members', { defaultValue: 'All members' }) : option.title
         }
         getOptionValue={(option) => option.id}
         placeholder={t('process_create.group.select', 'Select census')}
         isLoading={isFetching}
+        // A census with no members cannot be voted on; the backend refuses it when the voter authentication is saved.
+        isOptionDisabled={(option) => !option.membersCount}
         onChange={(option) => changeGroup(option?.id ?? '')}
         onBlur={field.onBlur}
         formatOptionLabel={(option, meta) => formatGroupOptionLabel(option, meta)}
@@ -175,6 +177,13 @@ export const GroupSelect = ({ groups, field, fetchNextPage, hasNextPage, isFetch
         maxMenuHeight={200}
         components={{ MenuList: CustomMenuList }}
       />
+      {groups.some((group) => !group.membersCount) && (
+        <Text textStyle='caption' color='fg.subtle'>
+          {t('process_create.census.memberbase.empty_hint', {
+            defaultValue: 'A census with no members cannot be used for a vote. Add members to it first.',
+          })}
+        </Text>
+      )}
       <FormErrorMessage>{errors.groupId?.message?.toString()}</FormErrorMessage>
     </FormControl>
   )

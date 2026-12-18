@@ -3,7 +3,10 @@ import { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Member } from '~src/queries/members'
 import { useTable } from '../TableProvider'
+import { IncompleteEmail } from './IncompleteEmail'
+import { isIncompleteEmail } from './incompleteEmail'
 import { memberAlias } from './memberAlias'
+import { MemberLabelTags } from './MemberLabelTags'
 
 type MemberCardProps = {
   member: Member
@@ -42,7 +45,11 @@ const MemberCard = ({ member, actions, selectable = true, children }: MemberCard
       <Card.Body>
         {member.memberNumber && <Text textStyle='figure'>{member.memberNumber}</Text>}
         {member.email ? (
-          <Text truncate>{member.email}</Text>
+          isIncompleteEmail(member.email) ? (
+            <IncompleteEmail email={member.email} />
+          ) : (
+            <Text truncate>{member.email}</Text>
+          )
         ) : (
           <Text color='fg.subtle'>
             {member.phone
@@ -50,6 +57,7 @@ const MemberCard = ({ member, actions, selectable = true, children }: MemberCard
               : t('members.table.no_contact', { defaultValue: 'No email or mobile' })}
           </Text>
         )}
+        <MemberLabelTags member={member} />
       </Card.Body>
       {children}
     </Card.Root>
