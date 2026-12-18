@@ -23,6 +23,8 @@ export type Member = {
   labels?: string[]
   // Read-only: the API never returns the password, only whether the member has one.
   hasPassword?: boolean
+  // Read-only: the tracked import that added the member, if any.
+  importId?: string
 }
 
 // Conditions a member can be filtered by, the keys of the summary's `conditions`.
@@ -37,6 +39,8 @@ export type MemberFilter = {
   conditions?: MemberCondition[]
   search?: string
   groupId?: string
+  // The members that a tracked import added.
+  importId?: string
 }
 
 const joinedList = (values?: readonly string[]) => (values ?? []).filter(Boolean).join(',')
@@ -52,6 +56,7 @@ export const memberFilterParams = (filter: MemberFilter = {}): URLSearchParams =
   if (conditions) params.set('conditions', conditions)
   if (filter.search) params.set('search', filter.search)
   if (filter.groupId) params.set('groupId', filter.groupId)
+  if (filter.importId) params.set('importId', filter.importId)
   return params
 }
 
@@ -70,6 +75,8 @@ export type MembersResponse = {
 type AddMembersResponse = {
   jobId?: string
   count: number
+  // Ids of the added members, in request order (default mode only)
+  memberIds?: string[]
 }
 
 type PaginatedMembersProps = {
@@ -90,6 +97,10 @@ export type ImportJob = {
   errors?: string[]
   result?: {
     added?: number
+    updated?: number
+    unchanged?: number
+    review?: number
+    importId?: string
     progress?: number
     total?: number
   }
@@ -258,7 +269,16 @@ export const useRefetchMemberList = () => {
   return () => {
     const prefix = QueryKeys.organization.members(organization?.address)
     // Skips the known side keys rather than matching the list key's shape, so a new key costs a wait, not a stale close
-    const sideKeys: unknown[] = ['search', 'summary', 'ids', 'importJobProgress']
+    const sideKeys: unknown[] = [
+      'search',
+      'summary',
+      'ids',
+      'importJobProgress',
+      'imports',
+      'review',
+      'next-number',
+      'duplicates',
+    ]
     return queryClient.refetchQueries(
       { queryKey: prefix, type: 'active', predicate: (query) => !sideKeys.includes(query.queryKey[prefix.length]) },
       // Joins the refetch the invalidation has just started instead of fetching again
