@@ -1,6 +1,6 @@
-import { Button, Card, Flex, Grid, Icon, RadioCard, Stack, Stat, Text } from '@chakra-ui/react'
-import { Fragment, type ReactNode, useEffect, useId, useRef, useState } from 'react'
-import { useTranslation } from 'react-i18next'
+import { Box, Button, Card, Flex, Grid, Icon, RadioCard, Stack, Stat, Text } from '@chakra-ui/react'
+import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
+import { Trans, useTranslation } from 'react-i18next'
 import { PrevNextPagination } from '~components/Pagination/PrevNextPagination'
 import type { Table as FileTable } from '~components/Spreadsheet/readTable'
 import { EmptyState } from '~components/ui/EmptyState'
@@ -79,7 +79,7 @@ type Rule = { key: string; tone: keyof typeof RULE_ICON; text: string }
 /** A list entry of the review group: one row's card, or a file duplicate's card */
 type ReviewEntry =
   | { kind: 'row'; row: number; item?: ReviewRow; answer?: Answer }
-  | { kind: 'group'; group: DuplicateGroup }
+  | { kind: 'group'; group: DuplicateGroup; placedAt: number }
 
 /** The check step: what the file does to the members, the group's rows, and the import's button */
 export const CheckStep = ({
@@ -114,7 +114,8 @@ export const CheckStep = ({
   const [pageIndex, setPageIndex] = useState(0)
   // Rows answered here, and what was said about the last answer: both start afresh with each group
   const [answered, setAnswered] = useState<Map<number, Answer>>(new Map())
-  const [status, setStatus] = useState<string | null>(null)
+  // `done` is a change made; `info` is a row put back or left as it is
+  const [status, setStatus] = useState<{ text: string; tone: 'done' | 'info' } | null>(null)
   const group = picked ?? defaultGroup(counts)
   const listRef = useRef<HTMLDivElement>(null)
   // Set when Enter moves to the next page, so the first fix there is focused after it renders
@@ -130,6 +131,13 @@ export const CheckStep = ({
 
   const byRow = new Map(plan.groups.review.map((item) => [item.row, item]))
   const groupOf = (row: number) => report.duplicates.find((duplicate) => duplicate.rows.includes(row))
+  // A group keeps its chosen row, or the only row not left out: that one is kept by elimination
+  const keptOf = (duplicate: DuplicateGroup) => {
+    const chosen = answers.keeps[duplicate.id]
+    if (chosen !== undefined) return chosen
+    const left = duplicate.rows.filter((row) => !answers.out.has(row))
+    return left.length === 1 ? left[0] : undefined
+  }
   const rowNumber = (row: number) => table.rowNumbers[row]
 
   // The review list: a card per row, one card per file duplicate, and the rows answered here that left review
@@ -148,7 +156,7 @@ export const CheckStep = ({
       if (duplicate && shownGroups.has(duplicate.id)) {
         if (!emitted.has(duplicate.id)) {
           emitted.add(duplicate.id)
-          entries.push({ kind: 'group', group: duplicate })
+          entries.push({ kind: 'group', group: duplicate, placedAt: row })
         }
         // The group's card holds a duplicate's own problem; the row keeps a card only for its other problems
         if (item?.kind === 'fix') {
@@ -213,38 +221,58 @@ export const CheckStep = ({
   const fixRow = (row: number, field: MemberFieldId, value: string) => {
     onFix(row, field, value)
     answer(row, { kind: 'fixed' })
-    setStatus(
-      t('members.import.check.status_fixed', {
+    setStatus({
+      text: t('members.import.check.status_fixed', {
         row: rowNumber(row),
         defaultValue: 'Row {{row}} fixed. It is checked again.',
-      })
-    )
+      }),
+      tone: 'done',
+    })
+  }
+
+  const withoutLine = (row: number, field: DroppableField): string => {
+    const lines: Record<DroppableField, string> = {
+      email: t('members.import.check.status_without_email', {
+        row: rowNumber(row),
+        defaultValue: 'Row {{row}} will be imported without its email.',
+      }),
+      phone: t('members.import.check.status_without_phone', {
+        row: rowNumber(row),
+        defaultValue: 'Row {{row}} will be imported without its mobile.',
+      }),
+      birthDate: t('members.import.check.status_without_birth_date', {
+        row: rowNumber(row),
+        defaultValue: 'Row {{row}} will be imported without its birth date.',
+      }),
+    }
+    return lines[field]
   }
 
   const withoutRow = (row: number, field: DroppableField, without: boolean) => {
     onWithout(row, field, without)
+    const held = answered.get(row)
+    const fields = held?.kind === 'without' ? held.fields : []
     if (without) {
-      answer(row, { kind: 'without', field })
-      setStatus(
-        t('members.import.check.status_without', {
-          row: rowNumber(row),
-          field: labelOf(field).toLowerCase(),
-          defaultValue: 'Row {{row}} will be imported without its {{field}}.',
-        })
-      )
+      answer(row, { kind: 'without', fields: [...new Set([...fields, field])] })
+      setStatus({ text: withoutLine(row, field), tone: 'done' })
       focusCardAfter(row)
-    } else {
-      answer(row, null)
-      setStatus(
-        t('members.import.check.status_checked', { row: rowNumber(row), defaultValue: 'Row {{row}} is checked again.' })
-      )
+      return
     }
+    const rest = fields.filter((value) => value !== field)
+    answer(row, rest.length > 0 ? { kind: 'without', fields: rest } : null)
+    setStatus({
+      text: t('members.import.check.status_checked', {
+        row: rowNumber(row),
+        defaultValue: 'Row {{row}} is checked again.',
+      }),
+      tone: 'info',
+    })
   }
 
   const outRow = (row: number, out: boolean) => {
     onOut(row, out)
-    setStatus(
-      out
+    setStatus({
+      text: out
         ? t('members.import.check.status_out', {
             row: rowNumber(row),
             defaultValue: 'Row {{row}} will not be imported.',
@@ -252,8 +280,9 @@ export const CheckStep = ({
         : t('members.import.check.status_checked', {
             row: rowNumber(row),
             defaultValue: 'Row {{row}} is checked again.',
-          })
-    )
+          }),
+      tone: 'info',
+    })
     focusCardAfter(row)
   }
 
@@ -261,11 +290,17 @@ export const CheckStep = ({
     onKeep(groupId, row)
     setStatus(
       row === null
-        ? t('members.import.check.status_reopened', { defaultValue: 'The group is open again.' })
-        : t('members.import.check.status_kept', {
-            row: rowNumber(row),
-            defaultValue: 'Row {{row}} is kept. The other rows of its group are not imported.',
-          })
+        ? {
+            text: t('members.import.check.status_reopened', { defaultValue: 'The group is open again.' }),
+            tone: 'info',
+          }
+        : {
+            text: t('members.import.check.status_kept', {
+              row: rowNumber(row),
+              defaultValue: 'Row {{row}} is kept. The other rows of its group are not imported.',
+            }),
+            tone: 'done',
+          }
     )
     if (row !== null) focusCardAfter(row)
   }
@@ -360,12 +395,8 @@ export const CheckStep = ({
 
   // Rows still waiting for their verdict are left out of the sentence: the figures are the decided ones
   const decided = counts.total - counts.pending
-  const figure = (value: number) => (
-    <Text as='strong' textStyle='body-strong' color='fg'>
-      {format(value)}
-    </Text>
-  )
-  // Literal keys, so the extractor keeps them; the figure is set apart from the label as a node
+  const strongFigure = <Text as='strong' textStyle='body-strong' color='fg' />
+  // Literal keys, so the extractor keeps them; each part's plural label is picked here, its figure is set by <strong>
   const summaryParts = [
     {
       count: counts.new,
@@ -387,8 +418,8 @@ export const CheckStep = ({
       count: counts.unchanged,
       label: t('members.import.check.summary_same', {
         count: counts.unchanged,
-        defaultValue_one: 'member you have and the same',
-        defaultValue_other: 'members you have and the same',
+        defaultValue_one: 'member you already have, unchanged',
+        defaultValue_other: 'members you already have, unchanged',
       }),
     },
     {
@@ -406,11 +437,20 @@ export const CheckStep = ({
       if (part.type !== 'element') return part.value
       const { count, label } = summaryParts[Number(part.value)]
       return (
-        <Fragment key={index}>
-          {figure(count)} {label}
-        </Fragment>
+        <Trans
+          key={index}
+          i18nKey='members.import.check.summary_part'
+          values={{ formattedCount: format(count), label }}
+          components={{ strong: strongFigure }}
+          defaults='<strong>{{formattedCount}}</strong> {{label}}'
+        />
       )
     })
+  const rowsLabel = t('members.import.check.summary_rows', {
+    count: decided,
+    defaultValue_one: 'row',
+    defaultValue_other: 'rows',
+  })
 
   const rules: Rule[] = []
   if (counts.changed + counts.unchanged > 0) {
@@ -460,6 +500,7 @@ export const CheckStep = ({
   const busy = checking || Boolean(checkError) || counts.pending > 0
   const canSubmit = sendable && !busy && !submitting
   const submitLabel = () => {
+    if (checkError) return t('members.import.check.submit_unavailable', { defaultValue: 'Import' })
     if (busy) return t('members.import.check.submit_busy', { defaultValue: 'Checking the file' })
     const formatted = { formattedAdd: format(add), formattedUpdate: format(update) }
     if (add > 0 && update > 0) {
@@ -546,14 +587,15 @@ export const CheckStep = ({
   } else if (group === 'review') {
     list = reviewPage.map((entry) => {
       if (entry.kind === 'group') {
-        const { group: duplicate } = entry
+        const { group: duplicate, placedAt } = entry
         return (
           <DuplicateCard
             key={`group:${duplicate.id}`}
             group={duplicate}
             records={records}
             rowNumberOf={rowNumber}
-            keptRow={answers.keeps[duplicate.id]}
+            placedAt={placedAt}
+            keptRow={keptOf(duplicate)}
             out={answers.out}
             onKeep={keepRow}
             onOut={outRow}
@@ -584,9 +626,7 @@ export const CheckStep = ({
           rowNumber={rowNumber(row)}
           record={records[row]}
           answer={answeredAs}
-          onRestore={() => {
-            if (answeredAs?.kind === 'without') withoutRow(row, answeredAs.field, false)
-          }}
+          onRestore={(field) => withoutRow(row, field, false)}
         />
       )
     })
@@ -650,12 +690,12 @@ export const CheckStep = ({
         <>
           {decided > 0 && summaryParts.length > 0 && (
             <Text textStyle='body-sm' color='fg.muted'>
-              {t('members.import.check.summary_intro', { defaultValue: 'Your file has' })} {figure(decided)}{' '}
-              {t('members.import.check.summary_rows', {
-                count: decided,
-                defaultValue_one: 'row:',
-                defaultValue_other: 'rows:',
-              })}{' '}
+              <Trans
+                i18nKey='members.import.check.summary_head'
+                values={{ formattedCount: format(decided), rows: rowsLabel }}
+                components={{ strong: strongFigure }}
+                defaults='Your file has <strong>{{formattedCount}}</strong> {{rows}}:'
+              />{' '}
               {summaryList}.
             </Text>
           )}
@@ -712,16 +752,24 @@ export const CheckStep = ({
                 }
               />
             </Card.Header>
-            {status && (
-              <Card.Body>
-                <Flex gap='1.5' align='flex-start'>
-                  <Icon as={CheckIcon} color='fg.success' flexShrink={0} aria-hidden />
-                  <Text role='status' textStyle='body-sm' color='fg.success'>
-                    {status}
-                  </Text>
-                </Flex>
-              </Card.Body>
-            )}
+            {/* Always mounted, so a screen reader announces each new status */}
+            <Box role='status' aria-live='polite'>
+              {status && (
+                <Card.Body>
+                  <Flex gap='1.5' align='flex-start'>
+                    <Icon
+                      as={status.tone === 'done' ? CheckIcon : InfoIcon}
+                      color={status.tone === 'done' ? 'fg.success' : 'fg.muted'}
+                      flexShrink={0}
+                      aria-hidden
+                    />
+                    <Text textStyle='body-sm' color={status.tone === 'done' ? 'fg.success' : 'fg.muted'}>
+                      {status.text}
+                    </Text>
+                  </Flex>
+                </Card.Body>
+              )}
+            </Box>
             {list}
             {total > PAGE && pager}
           </Card.Root>
