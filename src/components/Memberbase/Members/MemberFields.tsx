@@ -8,7 +8,7 @@ import {
   NumberInput,
   Text,
 } from '@chakra-ui/react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Controller } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { maskIfNeeded } from './maskIfNeeded'
@@ -49,6 +49,12 @@ export const MemberFields = ({ form, foldExtra = false }: MemberFieldsProps) => 
   const isFolded = (id: string) => foldExtra && EXTRA_COLUMNS.includes(id)
   const hasFolded = columns.some((col) => isFolded(col.id))
 
+  // Folded fields stay mounted, hidden, so validation still runs on them; a refused one opens the section and takes focus
+  useEffect(() => {
+    const first = columns.find((col) => errors[col.id])?.id
+    if (extraOpen && first && EXTRA_COLUMNS.includes(first)) methods.setFocus(first)
+  }, [extraOpen])
+
   const renderField = (col: (typeof columns)[number]) => {
     const isName = col.id === 'name'
     const isPhone = col.id === 'phone'
@@ -67,7 +73,7 @@ export const MemberFields = ({ form, foldExtra = false }: MemberFieldsProps) => 
           : null
 
     return (
-      <FormControl key={col.id} invalid={!!errors[col.id]}>
+      <FormControl key={col.id} invalid={!!errors[col.id]} hidden={isFolded(col.id) && !extraOpen}>
         <FormLabel>
           {col.label}
           {isName && !form.isEdit && (
@@ -191,7 +197,7 @@ export const MemberFields = ({ form, foldExtra = false }: MemberFieldsProps) => 
             : t('memberbase.form.more', { defaultValue: 'More details: vote weight and password' })}
         </Button>
       )}
-      {hasFolded && extraOpen && columns.filter((col) => isFolded(col.id)).map(renderField)}
+      {columns.filter((col) => isFolded(col.id)).map(renderField)}
     </>
   )
 }

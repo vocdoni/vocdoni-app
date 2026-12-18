@@ -102,6 +102,25 @@ describe('MemberNewForm password', () => {
     await waitFor(() => expect(addMutate).toHaveBeenCalledTimes(1))
     expect(hashMemberPassword).toHaveBeenCalledTimes(1)
   })
+
+  it('unfolds and focuses a refused password instead of sending it', async () => {
+    vi.mocked(hashMemberPassword).mockClear()
+    const user = userEvent.setup()
+    render(<MemberNewForm onClose={vi.fn()} />)
+
+    await user.type(await nameField(), 'Ada')
+    await showMoreDetails(user)
+    await user.type(screen.getByLabelText('Password'), 'abc')
+    await user.click(screen.getByRole('button', { name: 'Hide vote weight and password' }))
+    expect(screen.getByLabelText('Password')).not.toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Save member' }))
+
+    expect(await screen.findByText('Use at least 6 characters, including a letter and a number.')).toBeVisible()
+    expect(screen.getByLabelText('Password')).toBeVisible()
+    expect(screen.getByLabelText('Password')).toHaveFocus()
+    expect(addMutate).not.toHaveBeenCalled()
+    expect(hashMemberPassword).not.toHaveBeenCalled()
+  })
 })
 
 describe('MemberNewForm saving', () => {
