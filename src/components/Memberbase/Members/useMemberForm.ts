@@ -1,6 +1,6 @@
 import { hashMemberPassword } from '@vocdoni/api-client'
 import { useOrganization } from '@vocdoni/react-components'
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { createElement, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import {
@@ -10,9 +10,9 @@ import {
 } from '~components/Pricing/payment-errors'
 import { useBuyRoomAction } from '~components/Pricing/useBuyRoomAction'
 import { useToast } from '~components/Toast'
-import { Member, useAddMembers, useEditMember, useInvalidateMembers } from '~src/queries/members'
+import { Member, useAddMembers, useEditMember, useInvalidateMembers, useRefetchMemberList } from '~src/queries/members'
 import { isValidMemberPassword } from '~utils/member-password'
-import { saveMemberDraft, takeMemberDraft } from './memberDraft'
+import { clearMemberDraft, saveMemberDraft, takeMemberDraft } from './memberDraft'
 import { useTable } from '../TableProvider'
 
 type MemberFormData = Record<string, string>
@@ -22,8 +22,9 @@ type UseMemberFormOptions = {
   member?: Partial<Member> | null
   // Only the members list's add form reopens a member refused for lack of voter places
   restoreDraft?: boolean
+  // The list is searched or filtered, so the new member may not show in it
+  narrowed?: boolean
   onDone: () => void
-  onDraftRestored?: () => void
 }
 
 const stringifyObjectValues = (obj: Record<string, any>) =>
@@ -34,18 +35,21 @@ const stringifyObjectValues = (obj: Record<string, any>) =>
 export const useMemberForm = ({
   member = null,
   restoreDraft = false,
+  narrowed = false,
   onDone,
-  onDraftRestored,
 }: UseMemberFormOptions) => {
   const { t } = useTranslation()
   const toast = useToast()
   const buyRoomAction = useBuyRoomAction()
   const restoredRef = useRef(false)
-  const { columns } = useTable()
+  const { columns, isFetching: isListFetching } = useTable()
   const addMember = useAddMembers()
   const editMember = useEditMember()
   const { organization } = useOrganization()
   const invalidateMembers = useInvalidateMembers()
+  const refetchMemberList = useRefetchMemberList()
+  const [isRefreshing, setRefreshing] = useState(false)
+  const [listSettled, setListSettled] = useState(false)
   // The stored phone is never returned, so the field starts blank and cannot show a clear as a
   // change; track edits to it explicitly so emptying it still reaches the API.
   const [phoneEdited, setPhoneEdited] = useState(false)
@@ -58,8 +62,11 @@ export const useMemberForm = ({
   const hadNationalId = !!member?.nationalId
   // A refused add reopened from memory (see memberDraft.ts): its password is sent as this hash until retyped
   const [keptPasswordHash, setKeptPasswordHash] = useState<string>()
-  const [fromDraft, setFromDraft] = useState(false)
   const [autoSubmit, setAutoSubmit] = useState(false)
+  // Hashing the password runs before the request, so the mutation's pending state alone is too late
+  const [isHashing, setIsHashing] = useState(false)
+  // A ref, not the state: a second submit can land before the state update has rendered
+  const hashGuard = useRef(false)
 
   const defaultValues: MemberFormData = useMemo(() => Object.fromEntries(columns.map((col) => [col.id, ''])), [columns])
 
@@ -68,17 +75,29 @@ export const useMemberForm = ({
   // read during render so react-hook-form tracks it
   const { dirtyFields } = methods.formState
   const isEdit = Boolean(member)
-  const isSubmitting = isEdit ? editMember.isPending : addMember.isPending
-
-  const successToastMessage = isEdit
-    ? t('memberbase.edit_member.success', { defaultValue: 'Member updated successfully!' })
-    : t('memberbase.add_member.success', { defaultValue: 'Member added successfully!' })
+  const isSubmitting = (isEdit ? editMember.isPending : addMember.isPending) || isHashing || isRefreshing
 
   const errorToastMessage = isEdit
     ? t('memberbase.edit_member.error', { defaultValue: 'Error updating member.' })
     : t('memberbase.add_member.error', { defaultValue: 'Error adding member.' })
 
   const fieldValidations: Record<string, any> = {
+    name: {
+      // An import takes a surname alone, so an edit may clear the name only while a surname is left
+      validate: (value: string) => {
+        if (value?.trim()) return true
+        if (!isEdit)
+          return t('form.member.error.name_required', { defaultValue: 'Type the name. It is the only detail needed.' })
+        return (
+          !!methods.getValues('surname')?.trim() ||
+          t('form.member.error.name_or_surname', {
+            defaultValue: 'Type the name or the surname. One of them is needed.',
+          })
+        )
+      },
+    },
+    // A surname typed after a refused save clears the name's error at once
+    surname: { deps: 'name' },
     email: {
       pattern: {
         value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
@@ -157,11 +176,10 @@ export const useMemberForm = ({
     const draft = takeMemberDraft(address)
     if (!draft) return
     restoredRef.current = true
-    methods.reset({ ...defaultValues, ...draft.values })
+    // Kept as the defaults, the restored values would not count as unsaved: Escape and the blocker would let them go
+    methods.reset({ ...defaultValues, ...draft.values }, { keepDefaultValues: true })
     setPasswordEdited(false)
     setKeptPasswordHash(draft.passwordHash)
-    setFromDraft(true)
-    onDraftRestored?.()
     setAutoSubmit(draft.bought)
   }, [restoreDraft, organization?.address])
 
@@ -175,6 +193,26 @@ export const useMemberForm = ({
     (hadPhone && phoneEdited) ||
     (hadPassword && passwordEdited) ||
     (hadNationalId && nationalIdEdited)
+
+  // Add starts the next open from the defaults, not the reopened draft. Edit resets to the member as last
+  // loaded; the refetch brings the saved values.
+  const closeSaved = () => {
+    if (isEdit) methods.reset()
+    else methods.reset(defaultValues)
+    setPhoneEdited(false)
+    setPasswordEdited(false)
+    setNationalIdEdited(false)
+    setKeptPasswordHash(undefined)
+    setListSettled(false)
+    setRefreshing(false)
+    onDone()
+  }
+
+  // The refetch settled and the list stopped fetching: the render that holds the new member is this one, so the
+  // row closes with no empty state in between and without a timer.
+  useEffect(() => {
+    if (listSettled && !isListFetching) closeSaved()
+  }, [listSettled, isListFetching])
 
   const onSubmit = async (data: Partial<Member>) => {
     const { id, memberNumber, name, surname, email, phone, nationalId, birthDate, weight, password } = data
@@ -191,24 +229,44 @@ export const useMemberForm = ({
       weight,
     })
 
-    const handleSuccess = () => {
+    const handleSuccess = async () => {
       toast({
-        title: successToastMessage,
+        // ph-no-capture: the add title names the member, which session replays must not record.
+        title: isEdit
+          ? t('memberbase.edit_member.success', { defaultValue: 'Member updated successfully!' })
+          : createElement(
+              'span',
+              { className: 'ph-no-capture' },
+              t('memberbase.add_member.success', {
+                defaultValue: 'You added {{name}}.',
+                name: [name, surname].filter(Boolean).join(' '),
+              })
+            ),
+        description: narrowed
+          ? t('memberbase.add_member.success_hidden', {
+              defaultValue: 'If you do not see them, clear the search or the filters.',
+            })
+          : undefined,
         type: 'success',
         duration: 3000,
         isClosable: true,
       })
-      // Add starts the next open from the defaults, not the reopened draft. Edit resets to the member as last
-      // loaded; the refetch brings the saved values.
-      if (isEdit) methods.reset()
-      else methods.reset(defaultValues)
-      setPhoneEdited(false)
-      setPasswordEdited(false)
-      setNationalIdEdited(false)
-      setKeptPasswordHash(undefined)
-      setFromDraft(false)
-      invalidateMembers()
-      onDone()
+      // The member is in: a refused one kept for buying must not reopen once it is added
+      if (!isEdit) clearMemberDraft()
+      void invalidateMembers()
+      if (isEdit) {
+        closeSaved()
+        return
+      }
+      // Add keeps the row until the refetched list is on screen (see the effect below), or it would flash the empty
+      // state. Only the list is awaited; if it fails, the add still went through and the list shows its own error.
+      setRefreshing(true)
+      try {
+        await refetchMemberList()
+        setListSettled(true)
+      } catch {
+        closeSaved()
+      }
     }
 
     // The password as it was sent (its hash), for the draft a refused add keeps
@@ -244,12 +302,18 @@ export const useMemberForm = ({
     // one as '' (which clears the stored password). Untouched, it is left out and kept.
     const trimmedPassword = password?.trim() ?? ''
     if (trimmedPassword) {
+      if (hashGuard.current) return
+      hashGuard.current = true
+      setIsHashing(true)
       try {
         sentPasswordHash = await hashMemberPassword(organization?.address ?? '', trimmedPassword)
         memberPayload.password = sentPasswordHash
       } catch (error) {
         handleError(error instanceof Error ? error : new Error(String(error)))
         return
+      } finally {
+        hashGuard.current = false
+        setIsHashing(false)
       }
     } else if (!isEdit && keptPasswordHash) {
       // A reopened draft is sent again with the password it was refused with, unless one is typed
@@ -315,23 +379,12 @@ export const useMemberForm = ({
     void methods.handleSubmit(onSubmit)()
   }, [autoSubmit])
 
-  // Add mode: Cancel keeps the typed values, unless a reopened draft is discarded here
-  const reset = () => {
-    methods.clearErrors()
-    if (fromDraft) {
-      methods.reset(defaultValues)
-      setKeptPasswordHash(undefined)
-      setFromDraft(false)
-    }
-  }
-
   return {
     member,
     columns,
     methods,
     formId,
     onSubmit,
-    reset,
     isEdit,
     isSubmitting,
     hasChanges,

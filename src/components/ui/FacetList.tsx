@@ -155,17 +155,6 @@ export const FacetHint = ({ children }: { children: ReactNode }) => {
   return <Box css={styles.hint}>{children}</Box>
 }
 
-export type FacetCreateProps = {
-  /** The input's accessible name. */
-  label: string
-  placeholder: string
-  submitLabel: string
-  /** The message for a name the caller refuses, shown once the form is submitted with it. */
-  validate?: (name: string) => string | undefined
-  /** Resolves true once the item exists, which clears the input. A refusal is shown by the caller. */
-  onCreate: (name: string) => Promise<boolean>
-}
-
 export type FacetActionProps = { children: ReactNode; onClick: () => void; ref?: Ref<HTMLButtonElement> }
 
 /** A text action under a section's rows, lined up with them: the toggle of the section's edit mode. */
@@ -176,6 +165,17 @@ export const FacetAction = ({ children, onClick, ref }: FacetActionProps) => (
     </button>
   </Link>
 )
+
+export type FacetCreateProps = {
+  /** The input's accessible name. */
+  label: string
+  placeholder: string
+  submitLabel: string
+  /** The message for a name the caller refuses, shown once the form is submitted with it. */
+  validate?: (name: string) => string | undefined
+  /** Resolves true once the item exists, which clears the input. A refusal is shown by the caller. */
+  onCreate: (name: string) => Promise<boolean>
+}
 
 /** A name field and its button under a list, to add an item to it. Enter submits. */
 export const FacetCreate = ({ label, placeholder, submitLabel, validate, onCreate }: FacetCreateProps) => {
@@ -208,10 +208,10 @@ export const FacetCreate = ({ label, placeholder, submitLabel, validate, onCreat
   return (
     <Box as='form' onSubmit={submit} px='2' pt='1'>
       <Field.Root invalid={!!message}>
-        <Flex gap='2'>
+        <Flex gap='1.5' w='full'>
           <Input
             ref={inputRef}
-            size='sm'
+            size='compact'
             flex='1'
             minW='0'
             aria-label={label}
@@ -222,7 +222,7 @@ export const FacetCreate = ({ label, placeholder, submitLabel, validate, onCreat
               setMessage(undefined)
             }}
           />
-          <Button type='submit' size='sm' loading={pending}>
+          <Button type='submit' size='sm' variant='outline' loading={pending}>
             {submitLabel}
           </Button>
         </Flex>

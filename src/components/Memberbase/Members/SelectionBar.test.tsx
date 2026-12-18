@@ -1,7 +1,7 @@
 import userEvent from '@testing-library/user-event'
 import { ApiErrorCode } from '@vocdoni/api-client'
 import { ApiError, ErrorCode } from '~components/Auth/api'
-import { render, screen, within } from '~src/test-utils'
+import { render, screen, waitFor, within } from '~src/test-utils'
 import type { Group } from '~src/queries/groups'
 import { MemberBulkActions } from './SelectionBar'
 import { type BulkSelection } from './useBulkSelection'
@@ -124,7 +124,8 @@ describe('MemberBulkActions: add to a census', () => {
     await openMenu()
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Board · 3' }))
 
-    expect(mocks.update).toHaveBeenCalledTimes(1)
+    // The menu hands its pick over after it has closed
+    await waitFor(() => expect(mocks.update).toHaveBeenCalledTimes(1))
     expect(mocks.update).toHaveBeenCalledWith({ groupId: 'c1', body: { addMembers: ['m1', 'm2'] } }, expect.any(Object))
   })
 
@@ -141,12 +142,14 @@ describe('MemberBulkActions: add to a census', () => {
     await openMenu()
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Board · 3' }))
 
-    expect(mocks.toast).toHaveBeenCalledWith(
-      expect.objectContaining({
-        title: 'Could not add the members',
-        description: expect.stringContaining('beyond what was paid for'),
-        type: 'error',
-      })
+    await waitFor(() =>
+      expect(mocks.toast).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: 'Could not add the members',
+          description: expect.stringContaining('beyond what was paid for'),
+          type: 'error',
+        })
+      )
     )
     expect(mocks.resetSelectedRows).not.toHaveBeenCalled()
   })
@@ -156,7 +159,7 @@ describe('MemberBulkActions: add to a census', () => {
     await openMenu()
     await userEvent.click(await screen.findByRole('menuitem', { name: 'New census…' }))
 
-    expect(onNewCensus).toHaveBeenCalledTimes(1)
+    await waitFor(() => expect(onNewCensus).toHaveBeenCalledTimes(1))
     expect(mocks.update).not.toHaveBeenCalled()
   })
 })
@@ -347,6 +350,43 @@ describe('MemberBulkActions: every matching member', () => {
     await openMenu()
 
     expect(requestIds).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps delete open over the cap without a filter, and names only the census in the notice', () => {
+    renderBar({ ...rowsSelection, allMatching: true, complete: false, ids: [], matching: 5000, tooMany: true })
+
+    expect(
+      screen.getByText('Too many members to add to a census. Narrow the list to fewer members.')
+    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Add to a census' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Delete' })).toBeEnabled()
+  })
+
+  it('names the census and delete in the notice when the filter is over the cap', () => {
+    renderBar({
+      ...rowsSelection,
+      allMatching: true,
+      complete: false,
+      ids: [],
+      matching: 5000,
+      tooMany: true,
+      unfiltered: false,
+      filter: { search: 'a' },
+    })
+
+    expect(
+      screen.getByText('Too many members to add to a census or delete at once. Narrow the list to fewer members.')
+    ).toBeInTheDocument()
+  })
+
+  it('lists the census menu, then labels, then delete', () => {
+    renderBar()
+
+    const census = screen.getByRole('button', { name: 'Add to a census' })
+    const labels = screen.getByRole('button', { name: 'Labels' })
+    const remove = screen.getByRole('button', { name: 'Delete' })
+    expect(census.compareDocumentPosition(labels) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(labels.compareDocumentPosition(remove) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
   it.each(['{Enter}', ' ', '{ArrowDown}'])(

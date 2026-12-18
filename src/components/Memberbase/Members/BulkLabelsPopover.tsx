@@ -1,4 +1,4 @@
-import { Button, Checkbox, Field, Flex, Input, Popover, Stack, Text } from '@chakra-ui/react'
+import { Button, Checkbox, Field, Flex, Icon, Input, Popover, Text } from '@chakra-ui/react'
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -15,6 +15,7 @@ import {
   useMembersSummary,
   useReadMemberIds,
 } from '~src/queries/members'
+import { ChevronDownIcon, LabelIcon } from '~theme/icons'
 import { useTable } from '../TableProvider'
 import { labelNameErrorMessage } from '../labelErrors'
 import { labelNameError } from '../labelName'
@@ -123,7 +124,7 @@ const BulkLabelsContent = ({ selection, onDone }: BulkLabelsContentProps) => {
   }
 
   // One create at a time: a second Enter or click before the first lands would make the same label twice
-  const create = async (andAdd: boolean) => {
+  const create = async () => {
     const problem = labelNameError(name, labels)
     if (problem) {
       setNameError(labelNameErrorMessage(t, problem))
@@ -134,7 +135,7 @@ const BulkLabelsContent = ({ selection, onDone }: BulkLabelsContentProps) => {
       const label = await createLabel.mutateAsync(name)
       setName('')
       setNameError(undefined)
-      if (andAdd) await change(label, true)
+      await change(label, true)
     } catch (error) {
       showWriteError(error, t('members.labels.create_error', { defaultValue: 'Could not create the label' }))
     } finally {
@@ -156,98 +157,100 @@ const BulkLabelsContent = ({ selection, onDone }: BulkLabelsContentProps) => {
         </Popover.Title>
       </Popover.Header>
       <Popover.Body>
-        <Stack gap='3'>
-          <Text textStyle='body-sm' color='fg.subtle'>
-            {t('members.labels.bulk.hint', {
-              defaultValue: 'Tick a label to add it to every selected member. Untick it to remove it from all of them.',
-            })}
+        {labels.length === 0 && (
+          <Text textStyle='caption' color='fg.subtle' px='2.5' pb='2'>
+            {t('members.labels.bulk.empty', { defaultValue: 'You have no labels yet. Create one below.' })}
           </Text>
-          {labels.length === 0 && (
-            <Text textStyle='body-sm' color='fg.subtle'>
-              {t('members.labels.bulk.empty', { defaultValue: 'You have no labels yet. Create one below.' })}
-            </Text>
-          )}
-          {labels.map((label) => {
-            const counted = stateOf(label.id)
-            const stateId = `${baseId}-${label.id}`
-            const state = !counted
-              ? undefined
-              : counted.all
-                ? t('members.labels.bulk.state_all', { defaultValue: 'All have it' })
-                : counted.some
-                  ? t('members.labels.bulk.state_some', {
-                      defaultValue: '{{have}} of {{count}} have it',
-                      have: counted.have,
-                      count: total,
-                    })
-                  : t('members.labels.bulk.state_none', { defaultValue: 'None has it' })
-            return (
-              <Flex key={label.id} align='center' justify='space-between' gap='3'>
-                <Checkbox.Root
-                  checked={counted?.all ? true : counted?.some ? 'indeterminate' : false}
-                  disabled={assign.isPending || changing || !counted}
-                  onCheckedChange={() => toggle(label)}
-                >
-                  <Checkbox.HiddenInput aria-describedby={state ? stateId : undefined} />
-                  <Checkbox.Control />
-                  <Checkbox.Label>{label.name}</Checkbox.Label>
-                </Checkbox.Root>
-                {state && (
-                  <Text id={stateId} textStyle='body-sm' color='fg.subtle'>
-                    {state}
-                  </Text>
-                )}
-              </Flex>
-            )
-          })}
-          {atLimit ? (
-            <Text textStyle='body-sm' color='fg.subtle'>
-              {t('members.labels.limit_hint', {
-                count: data?.max ?? 0,
-                defaultValue_one: 'You already have {{count}} label, the maximum. To create another, delete it first.',
-                defaultValue_other: 'You already have {{count}} labels, the maximum. To create one, delete one first.',
-              })}
-            </Text>
-          ) : (
-            <Field.Root invalid={!!nameError}>
-              <Flex gap='2' wrap='wrap'>
-                <Input
-                  size='sm'
-                  flex='1'
-                  minW='0'
-                  aria-label={t('members.labels.create_name', { defaultValue: 'New label name' })}
-                  placeholder={t('members.labels.create_placeholder', { defaultValue: 'New label' })}
-                  value={name}
-                  onChange={(event) => {
-                    setName(event.target.value)
-                    setNameError(undefined)
-                  }}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter') {
-                      event.preventDefault()
-                      if (!changing) create(true)
-                    }
-                  }}
-                />
-                <Button
-                  size='sm'
-                  variant='outline'
-                  disabled={createLabel.isPending || changing}
-                  onClick={() => create(false)}
-                >
-                  {t('members.labels.bulk.create', { defaultValue: 'Create a label' })}
-                </Button>
-                <Button size='sm' disabled={createLabel.isPending || changing} onClick={() => create(true)}>
-                  {t('members.labels.bulk.create_and_add', { defaultValue: 'Create and add' })}
-                </Button>
-              </Flex>
-              {nameError && <Field.ErrorText>{nameError}</Field.ErrorText>}
-            </Field.Root>
-          )}
-        </Stack>
+        )}
+        {labels.map((label) => {
+          const counted = stateOf(label.id)
+          const stateId = `${baseId}-${label.id}`
+          const state = !counted
+            ? undefined
+            : counted.all
+              ? t('members.labels.bulk.state_all', { defaultValue: 'All have it' })
+              : counted.some
+                ? t('members.labels.bulk.state_some', {
+                    defaultValue: '{{have}} of {{count}} have it',
+                    have: counted.have,
+                    count: total,
+                  })
+                : t('members.labels.bulk.state_none', { defaultValue: 'None has it' })
+          return (
+            <Checkbox.Root
+              key={label.id}
+              layout='row'
+              checked={counted?.all ? true : counted?.some ? 'indeterminate' : false}
+              disabled={assign.isPending || changing || !counted}
+              onCheckedChange={() => toggle(label)}
+            >
+              <Checkbox.HiddenInput aria-describedby={state ? stateId : undefined} />
+              <Checkbox.Control />
+              <Checkbox.Label>{label.name}</Checkbox.Label>
+              {state && (
+                // The state is inside the label, so the whole row is one hit area; aria-hidden keeps it out of the name
+                <Text id={stateId} as='span' aria-hidden textStyle='caption' color='fg.subtle'>
+                  {state}
+                </Text>
+              )}
+            </Checkbox.Root>
+          )
+        })}
       </Popover.Body>
       <Popover.Footer>
-        <Button size='sm' variant='outline' onClick={onDone}>
+        <Text textStyle='caption' color='fg.subtle'>
+          {t('members.labels.bulk.hint', {
+            defaultValue: 'Tick a label to add it to every selected member. Untick it to remove it from all of them.',
+          })}
+        </Text>
+      </Popover.Footer>
+      <Popover.Footer>
+        {atLimit ? (
+          <Text textStyle='caption' color='fg.subtle'>
+            {t('members.labels.limit_hint', {
+              count: data?.max ?? 0,
+              defaultValue_one: 'You already have {{count}} label, the maximum. To create another, delete it first.',
+              defaultValue_other: 'You already have {{count}} labels, the maximum. To create one, delete one first.',
+            })}
+          </Text>
+        ) : (
+          <Field.Root invalid={!!nameError}>
+            <Field.Label>{t('members.labels.bulk.create', { defaultValue: 'Create a label' })}</Field.Label>
+            <Flex gap='1.5' w='full'>
+              <Input
+                size='compact'
+                flex='1'
+                minW='0'
+                placeholder={t('members.labels.create_placeholder', { defaultValue: 'New label' })}
+                value={name}
+                onChange={(event) => {
+                  setName(event.target.value)
+                  setNameError(undefined)
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') {
+                    event.preventDefault()
+                    if (!changing) create()
+                  }
+                }}
+              />
+              <Button size='sm' variant='outline' disabled={createLabel.isPending || changing} onClick={() => create()}>
+                {t('members.labels.bulk.create_and_add', { defaultValue: 'Create and add' })}
+              </Button>
+            </Flex>
+            {total !== undefined && (
+              <Field.HelperText>
+                {t('members.labels.bulk.create_hint', {
+                  count: total,
+                  defaultValue_one: 'It is created and added to the selected member.',
+                  defaultValue_other: 'It is created and added to the {{count}} selected members.',
+                })}
+              </Field.HelperText>
+            )}
+            {nameError && <Field.ErrorText>{nameError}</Field.ErrorText>}
+          </Field.Root>
+        )}
+        <Button size='sm' variant='outline' alignSelf='flex-start' onClick={onDone}>
           {t('members.labels.bulk.done', { defaultValue: 'Done' })}
         </Button>
       </Popover.Footer>
@@ -278,7 +281,9 @@ export const BulkLabelsPopover = ({ selection }: BulkLabelsPopoverProps) => {
     >
       <Popover.Trigger asChild>
         <Button size='sm' variant='outline'>
+          <Icon as={LabelIcon} />
           {t('members.labels.bulk.open', { defaultValue: 'Labels' })}
+          <Icon as={ChevronDownIcon} />
         </Button>
       </Popover.Trigger>
       <Popover.Positioner>

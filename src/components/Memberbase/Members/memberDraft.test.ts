@@ -1,4 +1,10 @@
-import { clearMemberDraft, markMemberDraftBought, saveMemberDraft, takeMemberDraft } from './memberDraft'
+import {
+  clearMemberDraft,
+  hasMemberDraft,
+  markMemberDraftBought,
+  saveMemberDraft,
+  takeMemberDraft,
+} from './memberDraft'
 
 const ORG = '0x00000000000000000000000000000000000000AA'
 const processId = '6650f0c0c0c0c0c0c0c0c0c0'
@@ -53,6 +59,15 @@ describe('memberDraft', () => {
     saveMemberDraft({ ...draft, values: { name: 'Grace' } })
 
     expect(takeMemberDraft(ORG)).toEqual({ ...draft, values: { name: 'Grace' }, bought: false })
+  })
+
+  it('reports a draft for its organization without taking it', () => {
+    saveMemberDraft(draft)
+
+    expect(hasMemberDraft('0x00000000000000000000000000000000000000BB')).toBe(false)
+    expect(hasMemberDraft(ORG)).toBe(true)
+    expect(takeMemberDraft(ORG)).toEqual({ ...draft, bought: false })
+    expect(hasMemberDraft(ORG)).toBe(false)
   })
 
   it('drops the draft when cleared', () => {

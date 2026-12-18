@@ -1,14 +1,18 @@
 import { countReadiness, detectIssues, findDuplicates, isValidPhone, rowIssues } from './detectIssues'
 
 describe('rowIssues', () => {
-  it('finds a bad email, a bad phone, no way to reach them and no name', () => {
+  it('finds a bad email, a bad phone and no name', () => {
     expect(rowIssues({ name: 'Anna', email: 'anna@x', phone: '12' })).toEqual([
       { kind: 'invalid_email', field: 'email' },
       { kind: 'invalid_phone', field: 'phone' },
     ])
-    expect(rowIssues({ surname: 'Vila' })).toEqual([{ kind: 'no_contact', field: 'email' }])
     expect(rowIssues({ email: 'anna@x.org' })).toEqual([{ kind: 'no_name', field: 'name' }])
     expect(rowIssues({ name: 'Anna', phone: '+34 612 345 678' })).toEqual([])
+  })
+
+  it('leaves a row with only names alone: a missing contact is not a problem', () => {
+    expect(rowIssues({ surname: 'Vila' })).toEqual([])
+    expect(detectIssues([{ name: 'Anna' }, { surname: 'Vila' }]).rows).toEqual([[], []])
   })
 
   it('flags a password that does not meet the requirements, but not a missing one', () => {

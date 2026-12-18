@@ -1,31 +1,53 @@
-import { Button, Flex, Icon } from '@chakra-ui/react'
+import { Button, Icon } from '@chakra-ui/react'
+import { type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link as RouterLink } from 'react-router'
+import { useNavigate } from 'react-router'
+import { ResponsiveMenu } from '~components/ui/ResponsiveMenu'
 import { Routes } from '~routes'
-import { AddIcon, UploadIcon } from '~theme/icons'
-import { MemberManager } from './Manager'
+import { AddIcon, AddUserIcon, ChevronDownIcon, UploadIcon } from '~theme/icons'
 
-export const MembersHeaderActions = () => {
+type AddMembersMenuProps = {
+  /** `sm` in a toolbar; the default size in an empty state */
+  size?: 'sm'
+  onAddOne: () => void
+  triggerRef?: Ref<HTMLButtonElement>
+}
+
+/** The one way into adding members: a menu with the file import and the new member row. */
+export const AddMembersMenu = ({ size, onAddOne, triggerRef }: AddMembersMenuProps) => {
   const { t } = useTranslation()
+  const navigate = useNavigate()
+  const label = t('members.add.open', { defaultValue: 'Add members' })
 
   return (
-    <Flex gap='2'>
-      <Button asChild variant='outline'>
-        {/* data-testid: the e2e flow opens the import wizard through this link */}
-        <RouterLink to={Routes.dashboard.memberbase.import} data-testid='members-import-open'>
-          <Icon as={UploadIcon} />
-          {t('members.import.open', { defaultValue: 'Import members' })}
-        </RouterLink>
-      </Button>
-      <MemberManager
-        restoreDraft
-        control={
-          <Button>
-            <Icon as={AddIcon} />
-            {t('memberbase.add_member.button', { defaultValue: 'Add Member' })}
-          </Button>
-        }
-      />
-    </Flex>
+    <ResponsiveMenu
+      label={label}
+      trigger={
+        // data-testid: the e2e import flow opens this menu to reach the import item
+        <Button ref={triggerRef} size={size} variant='outline' data-testid='members-add-open'>
+          <Icon as={AddIcon} />
+          {label}
+          <Icon as={ChevronDownIcon} />
+        </Button>
+      }
+      items={[
+        {
+          value: 'import',
+          icon: UploadIcon,
+          label: t('members.add.import', { defaultValue: 'Import a file' }),
+          description: t('members.add.import_hint', { defaultValue: 'Excel or CSV, many members at once' }),
+          // testId: the e2e import flow enters the wizard through this item
+          testId: 'members-import-open',
+          onSelect: () => navigate(Routes.dashboard.memberbase.import),
+        },
+        {
+          value: 'one',
+          icon: AddUserIcon,
+          label: t('members.add.one', { defaultValue: 'Add one member by hand' }),
+          description: t('members.add.one_hint', { defaultValue: 'A single one, typing their details' }),
+          onSelect: onAddOne,
+        },
+      ]}
+    />
   )
 }

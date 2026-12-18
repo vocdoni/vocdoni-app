@@ -308,7 +308,7 @@ const sizes = defineTokens.sizes({
     placeholder: { value: '150px' },
   },
   // The width of a list's search field.
-  search: { value: '300px' },
+  search: { value: '330px' },
   // The column beside a list that filters it (ui/FacetList's rail): full width below `lg`.
   facets: { value: '220px' },
   // Minimum height of a row of controls, so a row with a button and one without line up.

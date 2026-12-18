@@ -16,6 +16,7 @@ import {
   useMembersSearch,
   useMembersSummary,
   usePaginatedMembers,
+  useRefetchMemberList,
 } from './members'
 
 vi.mock('~components/Auth/useAuth', () => ({
@@ -322,6 +323,34 @@ describe('useInvalidateMembers', () => {
     await act(() => result.current())
 
     await waitFor(() => expect(censusFetch).toHaveBeenCalledTimes(2))
+  })
+
+  it('leaves the import job progress alone when a member is saved', async () => {
+    setAuthMock({ bearedFetch: vi.fn() })
+    setReactProvidersMock({ useOrganization: () => ({ organization: { address: '0xorg' } }) })
+    const queryClient = createTestQueryClient()
+    const censusFetch = vi.fn().mockResolvedValue({ members: [], pagination: {} })
+    const progressFetch = vi.fn().mockResolvedValue({ status: 'pending' })
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <AllProviders queryClient={queryClient}>
+        <TestMemoryRouter initialEntries={['/']}>{children}</TestMemoryRouter>
+      </AllProviders>
+    )
+    renderHook(
+      () => {
+        useQuery({ queryKey: [...QueryKeys.organization.members('0xorg'), 25, 1], queryFn: censusFetch })
+        useQuery({ queryKey: QueryKeys.organization.membersImportProgress('0xorg', 'job-1'), queryFn: progressFetch })
+      },
+      { wrapper }
+    )
+    await waitFor(() => expect(censusFetch).toHaveBeenCalledTimes(1))
+    await waitFor(() => expect(progressFetch).toHaveBeenCalledTimes(1))
+    const { result } = renderHook(() => useRefetchMemberList(), { wrapper })
+
+    await act(() => result.current())
+
+    await waitFor(() => expect(censusFetch).toHaveBeenCalledTimes(2))
+    expect(progressFetch).toHaveBeenCalledTimes(1)
   })
 })
 

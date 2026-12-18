@@ -1,8 +1,8 @@
-import { Box, Button, Card, Checkbox, Flex, Table, Text, useDisclosure } from '@chakra-ui/react'
+import { Box, Button, Card, Checkbox, Flex, Icon, Table, Text, useDisclosure } from '@chakra-ui/react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useOutletContext, useSearchParams } from 'react-router'
-import { useRoutedPagination } from '@vocdoni/react-components'
+import { useLocation, useNavigate, useOutletContext, useSearchParams } from 'react-router'
+import { useOrganization, useRoutedPagination } from '@vocdoni/react-components'
 import RoutedPaginatedTableFooter from '~components/Pagination/PaginatedTableFooter'
 import {
   DEFAULT_MEMBER_SORT,
@@ -15,10 +15,14 @@ import {
 import { EmptyState } from '~components/ui/EmptyState'
 import { useTableAsCards } from '~components/ui/useTableAsCards'
 import { useAuth } from '~components/Auth/useAuth'
+import { AddIcon } from '~theme/icons'
 import { ImportProgress } from '../Import/ImportProgress'
+import { useImportJob } from '../Import/useImportJob'
 import { getStoredImportJobId, readAccountId, setStoredImportJobId } from '../importJobStorage'
+import type { AddMemberState } from '../membersHandoff'
 import { useTable } from '../TableProvider'
 import { AddMembersToCensusDialog } from './AddMembersToCensusDialog'
+import { hasMemberDraft } from './memberDraft'
 import { DeleteMemberModal, DeleteModes } from './DeleteMembersDialog'
 import { NewCensusDialog } from './NewCensusDialog'
 import { MemberFilters } from './MembersToolbar'
@@ -28,8 +32,8 @@ import { MembersList, SortableColumnHeader } from './MembersTableView'
 import { MembersCardList } from './MembersCards'
 import { useCensusParam, useGoToFirstPage, useMemberFilters, writeMemberSort } from './membersNavigation'
 import { MembersRangeSummary } from './MembersFooter'
-import { MembersHeaderActions } from './MembersHeaderActions'
-import { DiscardChangesDialog, useOpenMember } from './MembersShared'
+import { AddMembersMenu } from './MembersHeaderActions'
+import { DiscardChangesDialog, NEW_MEMBER, useOpenMember } from './MembersShared'
 import { ViewHeader } from './ViewHeader'
 import { type MemberbaseTabsContext } from '..'
 
@@ -53,15 +57,43 @@ const MembersTable = () => {
     error,
   } = useTable()
   const openMember = useOpenMember(data)
+  const addTrigger = useRef<HTMLButtonElement>(null)
+  // Closing the new row swaps the toolbar for the empty state, which mounts another add button: the focus follows it.
+  // Not when another member took the slot: its own row has the focus then.
+  const wasNewOpen = useRef(false)
+  useEffect(() => {
+    if (wasNewOpen.current && !openMember.isNewOpen && openMember.openId === null) addTrigger.current?.focus()
+    wasNewOpen.current = openMember.isNewOpen
+  }, [openMember.isNewOpen, openMember.openId])
+  const location = useLocation()
+  const navigate = useNavigate()
+  const { organization } = useOrganization()
   const { currentAddress } = useAuth()
   const accountId = readAccountId(currentAddress)
   const [importJobId, setImportJobId] = useState(() => getStoredImportJobId(accountId))
+  const importJob = useImportJob(importJobId)
   useEffect(() => {
     setImportJobId(getStoredImportJobId(accountId))
   }, [accountId])
   const { debouncedSearch } = useOutletContext<MemberbaseTabsContext>()
   // The size of the list on screen: the census, else the whole memberbase.
   const { censusId } = useCensusParam()
+  // A census has no way to add a new member, so a new row left open closes when the view changes to one
+  useEffect(() => {
+    if (openMember.isNewOpen) openMember.closeOpen()
+  }, [censusId])
+  // A member refused for lack of voter places reopens in the new row, to be sent again
+  const address = organization?.address
+  useEffect(() => {
+    if (address && !censusId && hasMemberDraft(address)) openMember.openNew()
+  }, [address])
+  // The import page's "Add one member" card asks for the new row on arrival, once: a reload must not reopen it
+  const asksToAdd = Boolean((location.state as AddMemberState | null)?.addMember)
+  useEffect(() => {
+    if (!asksToAdd) return
+    openMember.openNew()
+    navigate(`${location.pathname}${location.search}`, { replace: true, state: null })
+  }, [asksToAdd])
   const { data: summary } = useMembersSummary({ groupId: censusId ?? undefined })
   const total = summary?.total
   const { labels, conditions, isFiltered } = useMemberFilters()
@@ -97,9 +129,10 @@ const MembersTable = () => {
   const count = pagination?.totalItems ?? 0
   // Nothing is said until the list has loaded: its fallback pagination reads "0 members" while loading.
   const isCountKnown = !isLoading && !error && (!searching || total !== undefined)
-  // An empty census gets its own message in place of the table, once its members have loaded. A filter that
-  // matches nobody is not an empty census: that case is the table's own empty state.
-  const isEmptyCensus = !!censusId && isCountKnown && count === 0 && !searching
+  // An empty census or organization gets its own message in place of the table, once its members have loaded. A
+  // filter that matches nobody is not empty: that case is the table's own empty state. The new member row needs
+  // the list to sit in, so it does not show the message.
+  const isEmptyList = isCountKnown && count === 0 && !searching && !openMember.isNewOpen
   const countText = searching
     ? t('members.table.count_of', {
         defaultValue: '{{count, number}} member of {{total, number}}',
@@ -149,7 +182,7 @@ const MembersTable = () => {
 
   return (
     <>
-      <ImportProgress jobId={importJobId} onDismiss={dismissImport} />
+      <ImportProgress jobId={importJobId} job={importJob} onDismiss={dismissImport} />
       <ViewHeader
         count={
           isCountKnown && (
@@ -159,47 +192,74 @@ const MembersTable = () => {
           )
         }
       >
-        <Flex align='center' gap='2' flexWrap='wrap'>
+        <Flex align='center' gap='2' flexWrap='wrap' hideFrom='md'>
           <Text textStyle='body-sm' color='fg.subtle'>
             {sortText}
           </Text>
           {urlSort && (
             // Sort headers exist only in the desktop table, so on a phone the sort is cleared here.
-            <Button size='xs' variant='outline' hideFrom='md' onClick={clearSort}>
+            <Button size='xs' variant='outline' onClick={clearSort}>
               {t('members.table.clear_sort', { defaultValue: 'Clear sort' })}
             </Button>
           )}
         </Flex>
       </ViewHeader>
       <Card.Root ref={openMember.openRow.listRef} tabIndex={-1} variant='frame' selectable focusTarget>
-        <Card.Header data-selected={selectedRows.length > 0 || undefined}>
-          {selectedRows.length > 0 ? (
-            <MemberBulkActions selection={selection} onDelete={openDeleteSelected} onNewCensus={onOpenNewCensus} />
-          ) : (
-            <Flex justify='space-between' align='center' gap='2' flexWrap='wrap'>
-              <MemberFilters
-                onDeleteAll={censusId || searching ? undefined : openDeleteAll}
-                searchLocked={openMember.hasChanges}
-              />
-              {censusId ? (
-                <Button size='sm' variant='outline' onClick={onOpenAddMembers}>
+        {!isEmptyList && (
+          <Card.Header data-selected={selectedRows.length > 0 || undefined}>
+            {selectedRows.length > 0 ? (
+              <MemberBulkActions selection={selection} onDelete={openDeleteSelected} onNewCensus={onOpenNewCensus} />
+            ) : (
+              <Flex justify='space-between' align='center' gap='2' flexWrap={{ base: 'wrap', md: 'nowrap' }}>
+                <MemberFilters
+                  onDeleteAll={censusId || searching ? undefined : openDeleteAll}
+                  searchLocked={openMember.hasChanges}
+                />
+                {censusId ? (
+                  <Button size='sm' variant='outline' onClick={onOpenAddMembers}>
+                    <Icon as={AddIcon} />
+                    {t('members.censuses.add_members_to_census', { defaultValue: 'Add members to the census' })}
+                  </Button>
+                ) : (
+                  <AddMembersMenu size='sm' onAddOne={openMember.openNew} triggerRef={addTrigger} />
+                )}
+              </Flex>
+            )}
+          </Card.Header>
+        )}
+        {isEmptyList ? (
+          <Card.Body px='6'>
+            {censusId ? (
+              <EmptyState
+                size='lg'
+                title={t('members.censuses.empty_census', { defaultValue: 'This census has no members yet.' })}
+              >
+                <Button variant='outline' onClick={onOpenAddMembers}>
+                  <Icon as={AddIcon} />
                   {t('members.censuses.add_members', { defaultValue: 'Add members' })}
                 </Button>
-              ) : (
-                <MembersHeaderActions />
-              )}
-            </Flex>
-          )}
-        </Card.Header>
-        {isEmptyCensus ? (
-          <EmptyState
-            size='md'
-            title={t('members.censuses.empty_census', { defaultValue: 'This census has no members yet.' })}
-          >
-            <Button size='sm' variant='outline' onClick={onOpenAddMembers}>
-              {t('members.censuses.add_members', { defaultValue: 'Add members' })}
-            </Button>
-          </EmptyState>
+              </EmptyState>
+            ) : (
+              // data-testid: the e2e import flow waits for the empty list by its structure, not by its copy
+              <EmptyState
+                data-testid='members-empty'
+                size='lg'
+                title={t('members.empty.first_title', { defaultValue: 'You have no members yet' })}
+                // A pending job covers a lost poll too: the import may still land, so the empty state says so
+                description={
+                  importJob.pending
+                    ? t('members.empty.first_importing', {
+                        defaultValue: 'Your members will show here once the import ends.',
+                      })
+                    : t('members.empty.first_description', {
+                        defaultValue: 'Import your list or add them one by one.',
+                      })
+                }
+              >
+                <AddMembersMenu onAddOne={openMember.openNew} triggerRef={addTrigger} />
+              </EmptyState>
+            )}
+          </Card.Body>
         ) : layout.current ? (
           <Box p='4'>
             <Checkbox.Root
@@ -212,7 +272,7 @@ const MembersTable = () => {
               <Checkbox.Control />
               <Checkbox.Label>{t('members.table.select_all', { defaultValue: 'Select all' })}</Checkbox.Label>
             </Checkbox.Root>
-            <MembersCardList openMember={openMember} />
+            <MembersCardList openMember={openMember} addTrigger={addTrigger} narrowed={searching} />
             <Box pt='4'>
               <RoutedPaginatedTableFooter rowsPerPage={false} summary={<MembersRangeSummary />} />
             </Box>
@@ -247,8 +307,8 @@ const MembersTable = () => {
                   <Table.ColumnHeader width='table.action' />
                 </Table.Row>
               </Table.Header>
-              <MembersList openMember={openMember} />
-              <Table.Caption p='4'>
+              <MembersList openMember={openMember} addTrigger={addTrigger} narrowed={searching} />
+              <Table.Caption>
                 <RoutedPaginatedTableFooter rowsPerPage={false} summary={<MembersRangeSummary />} />
               </Table.Caption>
             </Table.Root>
@@ -268,7 +328,7 @@ const MembersTable = () => {
         selection={selection}
         onDeleted={(deleted) => {
           const { openId, closeOpen } = openMember
-          if (openId && (deleted === 'all' || deleted.includes(openId))) closeOpen()
+          if (openId && openId !== NEW_MEMBER && (deleted === 'all' || deleted.includes(openId))) closeOpen()
         }}
       />
       <NewCensusDialog isOpen={isNewCensusOpen} onClose={onNewCensusClose} selection={selection} />

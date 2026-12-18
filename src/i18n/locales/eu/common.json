@@ -431,6 +431,8 @@
         "invalid_birth_date": "Jaioteguna ezin da etorkizunean egon",
         "invalid_email": "Posta elektronikoaren helbidea ez da baliozkoa",
         "invalid_phone": "Telefono-zenbakia ez da baliozkoa",
+        "name_or_surname": "Idatzi izena edo abizenak. Horietako bat behar da gutxienez.",
+        "name_required": "Idatzi izena. Behar den datu bakarra da.",
         "password_requirements": "Erabili gutxienez 6 karaktere, letra bat eta zenbaki bat barne."
       }
     },
@@ -626,11 +628,12 @@
   "logout": "Amaitu saioa",
   "memberbase": {
     "add_member": {
-      "button": "Gehitu kidea",
-      "description": "Bete behean kidearen xehetasunak.",
+      "done": "Eginda, itxi",
       "error": "Errorea kidea gehitzean.",
-      "success": "Kidea ongi gehitu da!",
-      "title": "Gehitu kidea"
+      "save": "Gorde kidea",
+      "save_and_add": "Gorde eta gehitu beste bat",
+      "success": "{{name}} gehitu duzu.",
+      "success_hidden": "Ikusten ez baduzu, garbitu bilaketa edo iragazkiak."
     },
     "delete_member": {
       "and_more_one": "eta {{count}} gehiago",
@@ -653,16 +656,24 @@
       "success": "Kidea ongi eguneratu da!"
     },
     "form": {
-      "cancel": "Utzi",
+      "field_error": "Berrikusi balio hau",
+      "less": "Ezkutatu boto-pisua eta pasahitza",
+      "more": "Datu gehiago: boto-pisua eta pasahitza",
       "national_id_hidden": "Nortasun-zenbakia ezkutatuta dago. Idatzi berri bat ordezkatzeko.",
       "national_id_will_be_removed": "Gordetako nortasun-zenbakia kendu egingo da gordetzean.",
+      "password_hint": "Pasahitza eskatzen duten bozketetarako bakarrik. 6 karaktere edo gehiago, letra batekin eta zenbaki batekin.",
       "password_set": "Pasahitz bat gordeta dago. Idatzi berri bat ordezkatzeko.",
       "password_will_be_removed": "Gordetako pasahitza kendu egingo da gordetzean.",
+      "phone_hint": "Herrialde-aurrizkiarekin.",
       "phone_warning": "Telefono-zenbakia ezkutatuta. Hemen egindako aldaketa gainidatziko du.",
       "phone_will_be_removed": "Gordetako telefono-zenbakia kendu egingo da gordetzean.",
-      "save": "Gorde aldaketak"
+      "required": "(nahitaezkoa)",
+      "save": "Gorde aldaketak",
+      "weight_hint": "Boto ponderatua duten bozketetarako bakarrik."
     },
     "import": {
+      "name_rows_skipped_one": "{{count}} errenkada ez da inportatu, ez duelako izenik ez abizenik: {{lines}}. lerroa.",
+      "name_rows_skipped_other": "{{count}} errenkada ez dira inportatu, ez dutelako izenik ez abizenik: {{lines}}. lerroak.",
       "password_rows_skipped_one": "{{count}} errenkada ez da inportatu, bere pasahitzak ez dituelako betetzen baldintzak (gutxienez 6 karaktere, letra bat eta zenbaki bat barne): {{lines}}. lerroa.",
       "password_rows_skipped_other": "{{count}} errenkada ez dira inportatu, haien pasahitzek ez dituztelako betetzen baldintzak (gutxienez 6 karaktere, letra bat eta zenbaki bat barne): {{lines}} lerroak."
     },
@@ -672,8 +683,16 @@
     "title": "Kideak"
   },
   "members": {
+    "add": {
+      "import": "Inportatu fitxategi bat",
+      "import_hint": "Excel edo CSV, kide asko batera",
+      "one": "Gehitu kide bat eskuz",
+      "one_hint": "Bakarra, haren datuak idatziz",
+      "open": "Gehitu kideak"
+    },
     "censuses": {
       "add_dialog": {
+        "all_in": "Kide guztiak errolda honetan daude dagoeneko.",
         "already_in": "Errolda honetan dagoeneko",
         "more": "{{total, number}} kideetatik lehen 100 erakusten dira. Bilatu izen bat gehiago aurkitzeko.",
         "none": "Ez dago «{{search}}» bilaketarekin bat datorren kiderik.",
@@ -683,6 +702,7 @@
       },
       "add_error": "Ezin izan dira kideak gehitu",
       "add_members": "Gehitu kideak",
+      "add_members_to_census": "Gehitu kideak erroldara",
       "add_to": "Gehitu errolda batera",
       "added": "Hautatutako kideak orain «{{name}}» erroldan daude.",
       "all_members": "Kide guztiak",
@@ -770,10 +790,13 @@
       "discard_title": "Baztertu aldaketak?"
     },
     "empty": {
-      "clear_filters": "Garbitu iragazkiak eta bilaketa",
+      "clear_filters": "Kendu iragazkiak eta bilaketa",
       "clear_search": "Garbitu bilaketa",
+      "first_description": "Inportatu zure zerrenda edo gehitu banan-banan.",
+      "first_importing": "Inportazioa amaitu ondoren, zure kideak hemen agertuko dira.",
+      "first_title": "Oraindik ez duzu kiderik",
       "no_match_filters": "Ez dago iragazki guztiak betetzen dituen kiderik.",
-      "no_match_search": "Ez dago izenean, abizenean, e-mailean edo zenbakian «{{search}}» duen kiderik.",
+      "no_match_search": "Ez dago izenean, e-mailean, zenbakian, NANean edo jaiotegunean «{{search}}» duen kiderik.",
       "no_match_title": "Ez dago bat datorren kiderik"
     },
     "fields": {
@@ -804,14 +827,17 @@
         "view_errors_one": "Ikusi arazoa",
         "view_errors_other": "Ikusi {{count}} arazoak"
       },
+      "change_file": "Aukeratu beste fitxategi bat",
       "continue": "Jarraitu",
       "done": {
         "added_one": "{{formattedCount}} kide gehituta",
         "added_other": "{{formattedCount}} kide gehituta",
+        "again": "Inportatu beste fitxategi bat",
         "back": "Itzuli",
         "back_to_draft": "Itzuli zure zirriborrora",
         "back_to_members": "Itzuli kideetara",
         "back_to_vote": "Itzuli bozketara",
+        "back_while": "Itzuli Kideak atalera amaitu bitartean",
         "batch_check": "Egiaztatu zerrenda berriro inportatu aurretik.",
         "batch_title_one": "Errenkada bat agian ez da inportatu",
         "batch_title_other": "{{count}} errenkada agian ez dira inportatu",
@@ -822,15 +848,16 @@
         "failed_batch": "Agian ez da inportatu.",
         "failed_birth_date": "Ezin izan dugu jaioteguna irakurri, beraz, kanpoan utzi da.",
         "failed_email": "Posta elektronikoa ez da baliozkoa, beraz, kanpoan utzi da.",
+        "failed_heading": "Ezin izan da inportazioa amaitu",
         "failed_phone": "Mugikorra ez da baliozkoa, beraz, kanpoan utzi da.",
         "failed_title_one": "Errenkada bat erabili ezin izan dugun balio bat gabe inportatu da",
         "failed_title_other": "{{count}} errenkada erabili ezin izan dugun balio bat gabe inportatu dira",
         "from_file": "{{file}} fitxategitik",
         "go_to_members": "Joan Kideak atalera",
-        "importing_one": "{{formattedCount}} kide inportatzen…",
-        "importing_other": "{{formattedCount}} kide inportatzen…",
+        "importing": "Kideak inportatzen ari dira",
         "job_failed": "Inportazioa ez da amaitu. Saiatu berriro, edo jarri gurekin harremanetan berriz gertatzen bada.",
-        "leave": "Orri honetatik irten zaitezke: mezu elektroniko bat bidaliko dizugu amaitzean.",
+        "leave": "Inportazioak bere kabuz jarraitzen du. Itzultzen zarenean, hemen eta Kideak atalean ikusiko duzu nola joan den. Mezu elektroniko bat ere bidaliko dizugu amaitzean.",
+        "leave_title": "Orri honetatik irten zaitezke, edo itxi egin dezakezu.",
         "more_failed_one": "Eta beste {{count}} deskargan.",
         "more_failed_other": "Eta beste {{count}} deskargan.",
         "partial": "Baliteke kide batzuk dagoeneko gehituta egotea. Egiaztatu zerrenda fitxategi hau berriro inportatu aurretik.",
@@ -851,31 +878,38 @@
         "receipt_title_rows_other": "Zutabe-izenen gaineko {{count}} izenburu-errenkadak saltatu ditugu.",
         "receipt_trimmed_one": "Gelaxka bateko soberako zuriuneak kendu ditugu.",
         "receipt_trimmed_other": "{{formattedCount}} gelaxkatako soberako zuriuneak kendu ditugu.",
+        "rows": "Errenkada: {{done}} / {{total}}",
         "unknown": "Inportazioarekiko lotura galdu dugu. Baliteke oraindik martxan egotea edo amaituta egotea: egiaztatu zerrenda Kideak atalean fitxategi hau berriro inportatu aurretik.",
         "unknown_heading": "Ez dakigu inportazioa nola doan"
       },
       "failed": "Ezin izan da inportazioa hasi",
       "leave": {
-        "confirm": "Utzi inportatu gabe",
-        "description": "Zure fitxategia oraindik ez da inportatu. Orain uzten baduzu, berriro igo beharko duzu.",
-        "title": "Inportazioa utzi?"
+        "confirm": "Bai, irten inportatu gabe",
+        "description": "Ez da ezer inportatu, eta ez da kiderik aldatu. Orain irteten bazara, fitxategi honetarako aukeratutakoa galduko da, eta berriro aukeratu beharko duzu.",
+        "stay": "Jarraitu fitxategiarekin",
+        "title": "Hemen utzi nahi duzu?"
       },
       "match": {
+        "all_matched": "Guztiak izenagatik ezagutu ditugu.",
+        "continue": "Jarraitu: egiaztatu kideak",
         "extra": "Gorde informazio gehigarri gisa",
         "fields": "Kidearen eremuak",
         "first_values": "Lehen balioak",
         "imported_as": "Honela inportatuko da",
         "intro": "{{total}} zutabetatik {{matched}} lotu ditugu. Egiaztatu, eta jarraitu.",
-        "missing_both": "Aukeratu pertsona bakoitzaren izena duen zutabea, eta haren posta elektronikoa edo mugikorra duena.",
-        "missing_contact": "Aukeratu pertsona bakoitzaren posta elektronikoa edo mugikorra duen zutabea: hara bidaltzen da bozketa-kodea.",
-        "missing_name": "Aukeratu pertsona bakoitzaren izena (edo abizenak) duen zutabea.",
+        "missing_name": "Jarraitzeko, aukeratu zein zutabek duen izena.",
         "no_values": "Hutsik",
         "sensitive": "Datu sentikorrak?",
         "sensitive_kept": "Gordetzen dituzun zutabe batzuek osasun-datuak, banku-datuak edo ohar pribatuak dirudite. Gorde itzazu zure bozketetarako behar badituzu bakarrik.",
         "skip": "Ez inportatu",
+        "title_one": "{{count}} zutabe inportatuko da",
+        "title_other": "{{count}} zutabe inportatuko dira",
         "your_column": "Zure zutabea"
       },
-      "open": "Inportatu kideak",
+      "one": {
+        "description": "Mahaian bertan izena emateko: haren datuak idazten dituzu, eta zerrendan dago.",
+        "title": "Gehitu kide bat"
+      },
       "privacy": "Zure fitxategia nabigatzailean irakurtzen da. Gordetzen dituzun zutabeak bakarrik bidaltzen dira.",
       "review": {
         "all_rows": "Errenkada guztiak",
@@ -884,9 +918,8 @@
         "duplicates_title_other": "Pertsona bera bi aldiz? ({{count}})",
         "edit_label": "{{field}}, {{row}}. errenkada",
         "filter_label": "Erakutsi beharreko errenkadak",
-        "fix_contact": "Gehitu posta elektroniko bat edo mugikor bat; bestela, ez du bozketa-koderik jasoko.",
         "fix_email": "Posta elektroniko hau ez da baliozkoa. Zuzendu, edo hura gabe inportatuko da.",
-        "fix_name": "Gehitu haren izena.",
+        "fix_name": "Gehitu izena edo abizena, bestela errenkada ez da inportatuko.",
         "fix_password": "Pasahitz hau ahulegia da: erabili gutxienez 6 karaktere, letra bat eta zenbaki bat barne; bestela, errenkada ez da inportatuko.",
         "fix_phone": "Mugikor hau ez da baliozkoa. Erabili zenbakiak, herrialde-kodearekin (+34…) atzerrikoa bada.",
         "fixed": "Zuzenduta",
@@ -900,7 +933,6 @@
         "no_problems": "Ez da arazorik geratzen errenkadetan.",
         "note": "Arazoak dituzten errenkadak balio okerrik gabe inportatzen dira.",
         "ok": "Prest",
-        "placeholder_contact": "Posta elektronikoa edo mugikorra",
         "placeholder_email": "Posta elektronikoa",
         "placeholder_name": "Izena",
         "placeholder_phone": "Mugikorra",
@@ -918,28 +950,35 @@
         "what_to_fix": "Zer zuzendu"
       },
       "steps": {
-        "done": "Eginda",
-        "label": "Inportazioaren urratsak",
-        "match": "Lotu",
-        "review": "Berrikusi",
-        "upload": "Igo"
+        "check": "Berrikusi",
+        "file": "Fitxategia",
+        "import": "Inportatu",
+        "label": "Inportazioaren urratsak"
       },
-      "title": "Inportatu kideak",
+      "sub_match": "Zure fitxategiko zutabe bakoitza datu batekin lotu dugu. Bat zuzena ez bada, aldatu.",
+      "sub_review": "Hau inportatuko da beheko botoia sakatzean.",
+      "sub_upload_one": "Orain {{count}} kide duzu.",
+      "sub_upload_other": "Orain {{count}} kide dituzu.",
+      "sub_upload_none": "Oraindik ez duzu kiderik. Inportatu zure zerrenda edo gehitu banan-banan.",
+      "title": "Gehitu kideak",
+      "title_done": "Inportazioaren emaitza",
+      "title_match": "Zer dago zutabe bakoitzean?",
+      "title_review": "Egiaztatu kideak",
+      "title_running": "Inportatzen",
       "upload": {
         "book_call": "Erreserbatu dei bat",
         "empty": "Fitxategi hau hutsik dagoela dirudi.",
-        "invalid_type": "Ezin dugu fitxategi mota hau irakurri. Igo .xlsx, .xls, .csv edo .ods fitxategi bat.",
+        "intro": "Inportatu zure kideen zerrenda. Hurrengo urratsean zutabe bakoitzean zer dagoen adieraziko duzu.",
+        "invalid_type": "Fitxategi-formatu okerra. CSV, XLS, XLSX edo ODS fitxategi bat izan behar du.",
         "large_file": "Fitxategi handia? Zurekin inporta dezakegu 20 minutuko dei batean.",
-        "need_basic": "Izen bat eta posta elektroniko edo mugikor bat.",
-        "need_extra": "Kide-zenbakia, NAN/AIZ eta jaioteguna saioa hasteko erabiliko badituzu bakarrik.",
-        "need_title": "Zer behar dugun",
-        "no_rows": "Zutabe-izenak aurkitu ditugu, baina inor ez haien azpian. Egiaztatu fitxategia eta saiatu berriro.",
+        "no_rows": "Zutabe-izenen errenkada baino ez dago, eta kiderik ez haren azpian. Egiaztatu zerrenda osoa esportatu duzula.",
         "read_failed": "Ezin izan dugu fitxategi hau irakurri. Egiaztatu kalkulu-orri bat edo CSV bat dela eta saiatu berriro.",
-        "summary_one": "{{formattedCount}} pertsona · {{columns}} zutabe",
-        "summary_other": "{{formattedCount}} pertsona · {{columns}} zutabe",
-        "template": "Deskargatu txantiloia",
+        "summary_one": "{{formattedCount}} errenkada kide batekin · {{columns}} zutabe",
+        "summary_other": "{{formattedCount}} errenkada kideekin · {{columns}} zutabe",
         "template_csv": "CSV (.csv)",
+        "template_hint": "Oraindik ez duzu fitxategirik? Deskargatu txantiloia, bete eta itzuli.",
         "template_xlsx": "Excel (.xlsx)",
+        "title": "Inportatu fitxategi bat",
         "too_big": "Fitxategi honek {{size}} MB baino gehiago ditu. Zatitu fitxategi txikiagotan eta inportatu banan-banan.",
         "too_many_rows": "Fitxategi honek {{rows}} errenkada baino gehiago ditu. Zatitu fitxategi txikiagotan eta inportatu banan-banan.",
         "untitled_column": "{{letter}} zutabea"
@@ -955,6 +994,8 @@
         "assign_error": "Ezin izan dira kideen etiketak aldatu",
         "create": "Sortu etiketa",
         "create_and_add": "Sortu eta gehitu",
+        "create_hint_one": "Sortu eta hautatutako kideari gehitzen zaio.",
+        "create_hint_other": "Sortu eta hautatutako {{count}} kideei gehitzen zaie.",
         "done": "Eginda",
         "empty": "Oraindik ez duzu etiketarik. Sortu bat behean.",
         "hint": "Markatu etiketa bat hautatutako kide guztiei gehitzeko. Desmarkatu hura guztietatik kentzeko.",
@@ -1002,8 +1043,8 @@
       "limit_hint_one": "Dagoeneko etiketa {{count}} duzu, gehienezkoa. Beste bat sortzeko, ezabatu hura lehenik.",
       "limit_hint_other": "Dagoeneko {{count}} etiketa dituzu, gehienezkoa. Bat sortzeko, ezabatu lehenik bat.",
       "load_error": "Ezin izan dira etiketak kargatu",
-      "more_one": "+{{count}}",
-      "more_other": "+{{count}}",
+      "more_one": "eta {{count}} gehiago",
+      "more_other": "eta {{count}} gehiago",
       "more_names": "Gainera, {{names}}",
       "name_error": {
         "duplicate": "Badaukazu etiketa bat izen horrekin.",
@@ -1022,9 +1063,13 @@
       "empty_description": "Gehitu zure lehen kidea hasiera emateko.",
       "error": "Ezin izan dira kideak kargatu"
     },
+    "new": {
+      "close": "Itxi kide berria",
+      "title": "Kide berria"
+    },
     "quick_lists": {
       "combine_hint": "Batean baino gehiago markatzen badituzu, guztiak betetzen dituzten kideak erakusten dira.",
-      "hint": "Kide bakoitzaren datuetatik kalkulatuta.",
+      "hint": "Kide bakoitzaren datuetatik automatikoki kalkulatzen dira.",
       "invalid_email": "Osatugabeko e-posta",
       "no_contact": "E-posta edo telefonorik ez",
       "no_email": "E-postarik ez",
@@ -1062,7 +1107,7 @@
       "resolve_error": "Ezin izan dira hautatutako kideak irakurri.",
       "resolve_retry": "Saiatu berriro",
       "resolving": "Kideak prest jartzen…",
-      "search": "Izena, abizenak, e-maila edo zenbakia",
+      "search": "Izena, e-maila, zenbakia, NANa edo jaioteguna",
       "search_label": "Bilatu kideak",
       "search_locked": "Gorde edo baztertu aldaketak bilatzeko",
       "select_all": "Hautatu denak",
@@ -1083,7 +1128,8 @@
       "sorted_by_asc": "Honen arabera ordenatuta: {{column}}, gorantz",
       "sorted_by_desc": "Honen arabera ordenatuta: {{column}}, beherantz",
       "this_member": "kide hau",
-      "too_many": "Kide asko daude aldi berean errolda batera gehitzeko edo ezabatzeko. Murriztu zerrenda kide gutxiagora."
+      "too_many": "Kide asko daude aldi berean errolda batera gehitzeko edo ezabatzeko. Murriztu zerrenda kide gutxiagora.",
+      "too_many_census": "Kide asko daude errolda batera gehitzeko. Murriztu zerrenda kide gutxiagora."
     }
   },
   "membership_size": {
@@ -2073,17 +2119,20 @@
   "uploader": {
     "avatar_upload_failed": "Errorea avatarra kargatzean",
     "avatar_upload_success": "Avatarra kargatu da",
-    "click_or_drag_and_drop": "<click>Egin klik kargatzeko edo arrastatu eta jaregin</click><formats>(Onartutako formatuak: {{ formats, list }})</formats>",
+    "choose_file": "Aukeratu fitxategi bat",
     "click_or_drag_and_drop_image": "Kargatu irudia",
-    "csv_row_limit_exceeded_one": "Inportazio honek guztira {{count}} errenkada emango luke, {{max}} kideko muga gaindituz.",
-    "csv_row_limit_exceeded_other": "Inportazio honek guztira {{count}} errenkada emango lituzke, {{max}} kideko muga gaindituz.",
+    "csv_row_limit_exceeded_one": "{{max}} kide baino gehiago izango zenituzke: fitxategiak eta zure zerrendak {{count}} egiten dute guztira. {{max}} gainditzeko, hitz egin lehenik Vocdoniko taldearekin, Laguntza ataletik.",
+    "csv_row_limit_exceeded_other": "{{max}} kide baino gehiago izango zenituzke: fitxategiak eta zure zerrendak {{count}} egiten dute guztira. {{max}} gainditzeko, hitz egin lehenik Vocdoniko taldearekin, Laguntza ataletik.",
+    "drag_here": "Arrastatu fitxategia hona",
     "drop_here": "Jaregin hemen",
     "error": {
       "invalid_image_type": "Fitxategi mota hau ez da onartzen. Igo .png edo .jpg irudi bat.",
       "too_many_files": "Igo fitxategi bakarra aldi bakoitzean."
     },
+    "formats": "Formatuak: {{formats, list}}",
     "image_upload_failed": "Errorea irudia kargatzean",
     "image_upload_success": "Irudia kargatu da",
+    "or": "edo",
     "upload_failed": "Errorea kargatzean"
   },
   "use_read_more": {

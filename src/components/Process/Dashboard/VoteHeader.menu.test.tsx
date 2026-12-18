@@ -224,7 +224,7 @@ it('closes the end-date dialog once the vote has no open question left to extend
   )
   await userEvent.click(screen.getByRole('button', { name: 'More actions' }))
   await userEvent.click(await screen.findByRole('menuitem', { name: 'Extend the end date' }))
-  expect(extendDialogOpen).toBe(true)
+  await waitFor(() => expect(extendDialogOpen).toBe(true))
 
   // The vote ended while its dialog was open: the dialog cannot show, so the menu must not keep it marked open.
   const ended = { ...live, questions: [{ ...live.questions[0], status: 'ENDED' }] } as unknown as VotingProcessResponse

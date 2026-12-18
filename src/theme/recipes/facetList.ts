@@ -24,7 +24,7 @@ export const FacetList = defineSlotRecipe({
       flex: '1 0 auto',
       whiteSpace: 'nowrap',
       textStyle: 'eyebrow',
-      color: 'fg.muted',
+      color: 'fg.subtle',
     },
     item: {
       display: 'flex',
@@ -36,6 +36,7 @@ export const FacetList = defineSlotRecipe({
       py: '1',
       borderRadius: 'sm',
       bg: 'transparent',
+      cursor: 'button',
       textAlign: 'start',
       textStyle: 'control-touch',
       fontWeight: 'medium',
@@ -45,7 +46,7 @@ export const FacetList = defineSlotRecipe({
       '&[aria-pressed=true], &[aria-checked=true], &[aria-current=page]': {
         bg: 'accent.subtle',
         color: 'fg',
-        fontWeight: 'semibold',
+        fontWeight: 'medium-plus',
       },
     },
     itemIcon: {

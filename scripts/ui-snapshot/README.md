@@ -200,7 +200,13 @@ Add an entry to `ROUTES` in `routes.mjs`:
 {
   slug: 'memberbase-members',
   path: '/admin/memberbase/members',
-  states: [{ slug: 'add-member', open: [[['button', /^Add member$/i]]] }],  // click, then capture
+  states: [
+    // click the menu, then its item, then capture
+    {
+      slug: 'add-member',
+      open: [[['button', /^Add members$/]], [['menuitem', /^Add one member by hand/], ['button', /^Add one member by hand/]]],
+    },
+  ],
 },
 ```
 

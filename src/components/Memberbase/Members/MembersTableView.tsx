@@ -1,7 +1,7 @@
-import { Button, Checkbox, Flex, Icon, Link, Table, Text } from '@chakra-ui/react'
-import { useRef } from 'react'
+import { Button, Checkbox, Link, Table, Text } from '@chakra-ui/react'
+import { type RefObject, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ChevronDownIcon, ChevronUpIcon } from '~theme/icons'
+import { ChevronsUpDownIcon, SortAscIcon, SortDescIcon } from '~theme/icons'
 import { Member, MemberSort, MemberSortField, SortOrder } from '~src/queries/members'
 import { useTable } from '../TableProvider'
 import { EmptyMembersMessage } from './MembersEmpty'
@@ -9,6 +9,7 @@ import { IncompleteEmail } from './IncompleteEmail'
 import { isIncompleteEmail } from './incompleteEmail'
 import { memberAlias } from './memberAlias'
 import { MemberLabelTags } from './MemberLabelTags'
+import { MemberNewRow } from './MemberNewRow'
 import { MemberRowDetail } from './MemberRowDetail'
 import {
   COLUMN_COUNT,
@@ -28,26 +29,41 @@ type MemberTableItemProps = {
   openRow: OpenRow
 }
 
-export const MembersList = ({ openMember }: { openMember: OpenMember }) => {
+type MembersListProps = {
+  openMember: OpenMember
+  addTrigger: RefObject<HTMLButtonElement | null>
+  // The list is searched or filtered, so a new member may not show in it
+  narrowed: boolean
+}
+
+export const MembersList = ({ openMember, addTrigger, narrowed }: MembersListProps) => {
   const { data = [], isFetching, isUpdatingRows, isPlaceholderData } = useTable()
-  const { openId, toggleOpen, closeOpen, deleteOpen, openRow } = openMember
+  const { openId, isNewOpen, toggleOpen, closeOpen, deleteOpen, openRow } = openMember
 
   return (
-    <Table.Body {...placeholderRowsStyle(isUpdatingRows, isPlaceholderData)}>
-      {!data.length && isFetching && <MembersLoadingRow />}
-      {!data.length && !isFetching && <EmptyMembers />}
-      {data.map((member) => (
-        <MemberTableItem
-          key={member.id}
-          member={member}
-          open={openId === member.id}
-          onToggle={() => toggleOpen(member.id)}
-          onClose={closeOpen}
-          onDelete={deleteOpen}
-          openRow={openRow}
-        />
-      ))}
-    </Table.Body>
+    <>
+      {/* Its own body: it fades with the rows while they refetch, but is never inert (see placeholderRowsStyle) */}
+      {isNewOpen && (
+        <Table.Body {...placeholderRowsStyle(isUpdatingRows, false)}>
+          <MemberNewRow openMember={openMember} addTrigger={addTrigger} narrowed={narrowed} />
+        </Table.Body>
+      )}
+      <Table.Body {...placeholderRowsStyle(isUpdatingRows, isPlaceholderData)}>
+        {!data.length && isFetching && <MembersLoadingRow />}
+        {!data.length && !isFetching && !isNewOpen && <EmptyMembers />}
+        {data.map((member) => (
+          <MemberTableItem
+            key={member.id}
+            member={member}
+            open={openId === member.id}
+            onToggle={() => toggleOpen(member.id)}
+            onClose={closeOpen}
+            onDelete={deleteOpen}
+            openRow={openRow}
+          />
+        ))}
+      </Table.Body>
+    </>
   )
 }
 
@@ -67,10 +83,6 @@ const EmptyMembers = () => (
   </Table.Row>
 )
 
-// The caret for the active direction is drawn at full strength, the other one stays faint.
-const sortCaretStyle = (active: boolean) =>
-  active ? ({ color: 'fg' } as const) : ({ color: 'fg.muted', opacity: 'dimmed' } as const)
-
 const ARIA_SORT: Record<SortOrder, 'ascending' | 'descending'> = { asc: 'ascending', desc: 'descending' }
 
 type SortableColumnHeaderProps = {
@@ -88,22 +100,19 @@ export const SortableColumnHeader = ({ label, field, sort, onToggleSort }: Sorta
     // aria-sort goes on the active column only, as the ARIA spec recommends.
     <Table.ColumnHeader aria-sort={order ? ARIA_SORT[order] : undefined}>
       <Button
-        variant='plain'
-        size='sm'
-        px='0'
-        h='auto'
-        minW='0'
-        fontWeight='[inherit]'
-        color='[inherit]'
-        gap='1'
+        variant='sort'
+        data-selected={order ? '' : undefined}
         onClick={() => onToggleSort(field)}
         title={t('members.table.sort_by', { defaultValue: 'Sort by {{column}}', column: label })}
       >
         {label}
-        <Flex direction='column' aria-hidden gap='0' lineHeight='[0]' ms='0.5'>
-          <Icon as={ChevronUpIcon} boxSize='icon.sm' mb='[-5px]' {...sortCaretStyle(order === 'asc')} />
-          <Icon as={ChevronDownIcon} boxSize='icon.sm' mt='[-5px]' {...sortCaretStyle(order === 'desc')} />
-        </Flex>
+        {order === 'asc' ? (
+          <SortAscIcon aria-hidden />
+        ) : order === 'desc' ? (
+          <SortDescIcon aria-hidden />
+        ) : (
+          <ChevronsUpDownIcon aria-hidden />
+        )}
       </Button>
     </Table.ColumnHeader>
   )

@@ -228,7 +228,18 @@ export const ROUTES = [
     slug: 'memberbase-members',
     path: '/admin/memberbase/members',
     states: [
-      { slug: 'add-member', open: [[['button', /^Add member$/i]]] },
+      { slug: 'add-menu', open: [[named('button', 'Add members', 'Afegeix membres')]] },
+      {
+        slug: 'add-member',
+        open: [
+          [named('button', 'Add members', 'Afegeix membres')],
+          // A menu item's name includes its description; on a phone the sheet's items are buttons
+          [
+            ['menuitem', /^(Add one member by hand|Afegeix un membre a mà)/],
+            ['button', /^(Add one member by hand|Afegeix un membre a mà)/],
+          ],
+        ],
+      },
       {
         slug: 'new-census',
         open: [
@@ -245,7 +256,10 @@ export const ROUTES = [
     slug: 'memberbase-census',
     path: '/admin/memberbase/members/1?census=g00000000000000000000002',
     states: [
-      { slug: 'add-members', open: [[named('button', 'Add members', 'Afegeix membres')]] },
+      {
+        slug: 'add-members',
+        open: [[named('button', 'Add members to the census', 'Afegeix membres al cens')]],
+      },
       { slug: 'edit', open: [[named('button', 'Edit censuses', 'Edita els censos')]] },
       {
         slug: 'delete-confirm',

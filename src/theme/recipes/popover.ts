@@ -9,14 +9,17 @@ const baseStyle = {
     padding: '1',
     borderColor: 'border',
   },
+  // Chakra's own padding keys, not `p`: a shorthand would be emitted after the variant's px/pt/pb and zero them.
   header: {
-    p: '0',
+    px: '0',
+    pt: '0',
   },
   body: {
     p: '0',
   },
   footer: {
-    p: '0',
+    px: '0',
+    pb: '0',
   },
 } satisfies Partial<Record<string, SystemStyleObject>>
 
@@ -25,11 +28,24 @@ export const Popover = defineSlotRecipe({
   base: baseStyle,
   variants: {
     variant: {
-      // A panel of rows: a small subtle title, rows inset from the edge, and a footer with room for its button, at the end.
+      // A panel of rows: a small subtle title, rows that pad themselves and reach the panel's edge, and footers ruled
+      // off from them, each a column (a note, a short form, a closing button at the start).
       panel: {
-        header: { px: '2.5', py: '2', textStyle: 'caption', color: 'fg.subtle' },
-        body: { px: '2.5', py: '1.5' },
-        footer: { px: '2.5', py: '2.5', justifyContent: 'flex-end' },
+        header: { px: '2.5', pt: '2', pb: '1.5', textStyle: 'eyebrow', color: 'fg.subtle' },
+        body: { display: 'flex', flexDirection: 'column' },
+        footer: {
+          flexDirection: 'column',
+          alignItems: 'stretch',
+          gap: '2',
+          mt: '1',
+          px: '2.5',
+          pt: '2.5',
+          pb: '2',
+          borderTopWidth: 'hairline',
+          borderColor: 'border',
+          // A footer after another one keeps its rule and drops the gap.
+          '& + &': { mt: '0' },
+        },
       },
     },
   },

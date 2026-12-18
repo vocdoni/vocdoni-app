@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   census: undefined as (Group & { memberIds?: string[] }) | undefined,
   members: [] as { id: string; name: string; surname: string; email: string; memberNumber: string }[],
   total: 0,
+  error: null as Error | null,
   lastSearch: '',
   update: vi.fn(),
   resetSelectedRows: vi.fn(),
@@ -33,7 +34,7 @@ vi.mock('~src/queries/members', async (importOriginal) => {
       return {
         data: { members: mocks.members, pagination: { totalItems: mocks.total } },
         isLoading: false,
-        error: null,
+        error: mocks.error,
       }
     },
   }
@@ -92,6 +93,7 @@ describe('AddMembersToCensusDialog', () => {
     mocks.members = [member('1', 'Ada', 'Lovelace'), member('2', 'Alan', 'Turing')]
     mocks.total = 2
     mocks.lastSearch = ''
+    mocks.error = null
     mocks.update.mockReset()
     mocks.resetSelectedRows.mockReset()
     mocks.toast.mockReset()
@@ -127,6 +129,19 @@ describe('AddMembersToCensusDialog', () => {
     expect(await screen.findByText('No member matches "zzz".')).toBeInTheDocument()
   })
 
+  it('shows a load error inside the list, not as a no-match', async () => {
+    const user = userEvent.setup()
+    mocks.members = []
+    mocks.total = 0
+    mocks.error = new Error('boom')
+    renderDialog()
+
+    await user.type(screen.getByRole('textbox', { name: 'Search members' }), 'zzz')
+
+    expect(within(screen.getByRole('table')).getByText('Unable to load members')).toBeInTheDocument()
+    expect(screen.queryByText('No member matches "zzz".')).not.toBeInTheDocument()
+  })
+
   it('keeps the member rows and the echoed search out of replays', async () => {
     const user = userEvent.setup()
     renderDialog()
@@ -139,6 +154,39 @@ describe('AddMembersToCensusDialog', () => {
     await user.type(screen.getByRole('textbox', { name: 'Search members' }), 'zzz')
 
     expect(await screen.findByText('No member matches "zzz".')).toHaveClass('ph-no-capture')
+  })
+
+  it('marks a ticked row and says so when the member has no email', async () => {
+    const user = userEvent.setup()
+    mocks.members = [member('1', 'Ada', 'Lovelace'), { ...member('2', 'Alan', 'Turing'), email: '' }]
+    renderDialog()
+
+    expect(screen.getByText('No email')).toBeInTheDocument()
+    const row = screen.getByRole('checkbox', { name: 'Alan Turing' }).closest('tr')
+    expect(row).not.toHaveAttribute('aria-selected')
+    expect(
+      screen.getByRole('checkbox', { name: 'Ada Lovelace, Already in this census' }).closest('tr')
+    ).not.toHaveAttribute('aria-selected')
+
+    await user.click(screen.getByRole('checkbox', { name: 'Alan Turing' }))
+
+    expect(row).toHaveAttribute('aria-selected', 'true')
+  })
+
+  it('does not say all are in the census when the search has more matches than the rows listed', () => {
+    mocks.members = [member('1', 'Ada', 'Lovelace')]
+    mocks.total = 250
+    renderDialog()
+
+    expect(screen.queryByText('All members are already in this census.')).not.toBeInTheDocument()
+  })
+
+  it('says when every member shown is already in the census', () => {
+    mocks.members = [member('1', 'Ada', 'Lovelace')]
+    mocks.total = 1
+    renderDialog()
+
+    expect(screen.getByText('All members are already in this census.')).toBeInTheDocument()
   })
 
   it('shows how many members the search has beyond the rows listed', () => {
@@ -166,7 +214,7 @@ describe('AddMembersToCensusDialog', () => {
     const user = userEvent.setup()
     renderDialog()
 
-    const submit = screen.getByRole('button', { name: 'Add 0 members' })
+    const submit = screen.getByRole('button', { name: 'Add members' })
     expect(submit).toBeDisabled()
     await user.click(screen.getByRole('checkbox', { name: 'Alan Turing' }))
 
@@ -178,7 +226,7 @@ describe('AddMembersToCensusDialog', () => {
     renderDialog()
 
     expect(screen.getByRole('heading', { name: 'Add members' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Add 0 members' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Add members' })).toBeDisabled()
   })
 
   it('sends one write when submit is clicked twice before the write settles', async () => {

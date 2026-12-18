@@ -29,10 +29,12 @@ export const MemberFilters = ({ onDeleteAll, searchLocked }: MemberFiltersProps)
   }
 
   return (
-    <Flex direction='column' gap='1'>
+    // Its basis is the search's width, so on a phone the add menu wraps under it instead of squeezing it
+    <Flex direction='column' gap='1' flexBasis='search' flexGrow='1' minW='0'>
       <Flex gap='2' align='center'>
         <InputGroup
-          maxW='search'
+          flexBasis='search'
+          minW='0'
           as='form'
           onSubmit={handleSubmit}
           startElement={<Icon as={SearchIcon} />}
@@ -50,7 +52,7 @@ export const MemberFilters = ({ onDeleteAll, searchLocked }: MemberFiltersProps)
           <Input
             disabled={searchLocked}
             aria-label={t('members.table.search_label', { defaultValue: 'Search members' })}
-            placeholder={t('members.table.search', { defaultValue: 'Name, surname, email or number' })}
+            placeholder={t('members.table.search', { defaultValue: 'Name, email, number, ID or birth date' })}
             value={search}
             onChange={handleSearchChange}
           />

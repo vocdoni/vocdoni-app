@@ -68,10 +68,21 @@ export const Card = defineSlotRecipe({
         root: { '&:focus-visible': { outline: 'none' } },
       },
     },
-    // A card whose rows can be selected: its header tints while one of them is selected (`Card.Header data-selected`).
+    // A card whose rows can be selected, with the list's toolbar as its header: inset as the table's cells, ruled off
+    // from the rows, and tinted while one of them is selected (`Card.Header data-selected`).
     selectable: {
       true: {
-        header: { '&[data-selected]': { bg: 'accent.subtle' } },
+        header: {
+          px: { base: '4', md: '3' },
+          minH: 'control.row',
+          justifyContent: 'center',
+          pt: '2.5',
+          pb: '2.5',
+          borderTopRadius: 'l3',
+          borderBottomWidth: 'hairline',
+          borderColor: 'border',
+          '&[data-selected]': { bg: 'accent.subtle' },
+        },
       },
     },
     // Chakra's sizes only set the title style and `--card-padding`; every title is a control label.

@@ -54,7 +54,7 @@ describe('ResponsiveMenu', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Vote actions' }))
       await userEvent.click(await screen.findByRole('menuitem', { name: 'Edit' }))
 
-      expect(onEdit).toHaveBeenCalledTimes(1)
+      await waitFor(() => expect(onEdit).toHaveBeenCalledTimes(1))
     })
 
     it('renders an item with href as a link', async () => {
@@ -81,6 +81,21 @@ describe('ResponsiveMenu', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Only danger' }))
       await screen.findByRole('menuitem', { name: 'Delete' })
       expect(document.querySelector('[data-scope="menu"][data-part="separator"]')).toBeNull()
+    })
+
+    it('shows an item description under its label, and finds an item by its test id', async () => {
+      render(
+        <ResponsiveMenu
+          label='Vote actions'
+          items={[{ value: 'csv', label: 'Import a file', description: 'From a spreadsheet', testId: 'import-csv' }]}
+        />
+      )
+      await userEvent.click(screen.getByRole('button', { name: 'Vote actions' }))
+
+      const item = await screen.findByRole('menuitem', { name: /Import a file/ })
+      expect(item).toHaveTextContent('From a spreadsheet')
+      expect(item).toHaveAttribute('data-described')
+      expect(screen.getByTestId('import-csv')).toBe(item)
     })
 
     it('uses a given trigger', () => {
@@ -156,8 +171,37 @@ describe('ResponsiveMenu', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Vote actions' }))
       await userEvent.click(await screen.findByRole('button', { name: 'Edit' }))
 
-      expect(onEdit).toHaveBeenCalledTimes(1)
-      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+      await waitFor(() => expect(onEdit).toHaveBeenCalledTimes(1))
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+
+    it('runs onSelect only once the sheet has closed', async () => {
+      // Recorded, not asserted: onExitComplete runs the handler while the closed content is still mounted.
+      const dialogStates: string[] = []
+      const onEdit = vi.fn(() =>
+        dialogStates.push(screen.queryByRole('dialog')?.getAttribute('data-state') ?? 'closed')
+      )
+      render(<ResponsiveMenu label='Vote actions' items={items(onEdit)} />)
+      await userEvent.click(screen.getByRole('button', { name: 'Vote actions' }))
+      await userEvent.click(await screen.findByRole('button', { name: 'Edit' }))
+
+      await waitFor(() => expect(onEdit).toHaveBeenCalledTimes(1))
+      expect(dialogStates).toEqual(['closed'])
+    })
+
+    it('shows an item description under its label, and finds an item by its test id', async () => {
+      render(
+        <ResponsiveMenu
+          label='Vote actions'
+          items={[{ value: 'csv', label: 'Import a file', description: 'From a spreadsheet', testId: 'import-csv' }]}
+        />
+      )
+      await userEvent.click(screen.getByRole('button', { name: 'Vote actions' }))
+      await screen.findByRole('dialog')
+
+      const row = screen.getByTestId('import-csv')
+      expect(row).toHaveTextContent('From a spreadsheet')
+      expect(screen.getByRole('button', { name: /Import a file/ })).toBe(row)
     })
 
     it('closes from the Cancel button without selecting', async () => {

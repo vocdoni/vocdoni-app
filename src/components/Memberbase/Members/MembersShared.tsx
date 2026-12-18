@@ -1,11 +1,12 @@
 import { Flex, IconButton } from '@chakra-ui/react'
 import { type Ref, type RefObject, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { type Blocker, useBlocker } from 'react-router'
+import { type Blocker, matchPath, useBlocker } from 'react-router'
 import { ConfirmDialog } from '~components/ui/ConfirmDialog'
 import { InlineLoader } from '~components/ui/Loader'
 import { ChevronDownIcon, ChevronRightIcon } from '~theme/icons'
 import { type Member } from '~src/queries/members'
+import { Routes } from '~src/router/routes'
 import { memberAlias } from './memberAlias'
 
 // The checkbox, number, first and last name, email, labels and the expand button.
@@ -17,15 +18,17 @@ export const MembersLoading = () => (
   </Flex>
 )
 
-// Rows a fetch will replace stay in place but faded. Only placeholder rows (another page, sort or
-// search) are `inert`: a same-key refetch can land while a row's card, rendered inside this container,
+// Rows a fetch will replace stay in place but faded (the theme's `data-fades-busy`). Only placeholder rows (another
+// page, sort or search) are `inert`: a same-key refetch can land while a row's card, rendered inside this container,
 // is open. Select-all sits outside and is disabled instead.
 export const placeholderRowsStyle = (isUpdatingRows: boolean, isPlaceholderData: boolean) => ({
+  'data-fades-busy': '',
   'aria-busy': isUpdatingRows || undefined,
   inert: isPlaceholderData || undefined,
-  opacity: isUpdatingRows ? ('dimmed' as const) : ('[1]' as const),
-  transition: '[opacity 0.15s ease-out]' as const,
 })
+
+// The open slot when it holds the new member's form instead of a member of the list
+export const NEW_MEMBER = 'new'
 
 export type OpenEdits = { hasChanges: boolean; isSubmitting: boolean }
 
@@ -47,14 +50,19 @@ export const useOpenMember = (members: Member[]) => {
   const listRef = useRef<HTMLDivElement>(null)
   // A page or sort change would unmount the open row and drop its edits, so the router asks first. Search is not a
   // navigation: its input is disabled while the row has edits (see MemberFilters).
-  const blocker = useBlocker(hasChanges)
+  // The buy action of a refused add leaves for the checkout with the member kept in its draft: only that move from
+  // the new row is let through, so another row's edits still get the dialog.
+  const blocker = useBlocker(({ nextLocation }) => {
+    if (openId === NEW_MEMBER && matchPath(Routes.dashboard.census.checkout, nextLocation.pathname)) return false
+    return hasChanges
+  })
   // A move the router is holding goes on once the open row has nothing to lose: saved, closed, or its member gone.
   useEffect(() => {
     if (blocker.state === 'blocked' && !hasChanges) blocker.proceed()
   }, [blocker, hasChanges])
   // A member that left the list (a new page, sort or search) closes, so it does not reopen when it comes back.
   useEffect(() => {
-    if (openId && !members.some((member) => member.id === openId)) setOpenId(null)
+    if (openId && openId !== NEW_MEMBER && !members.some((member) => member.id === openId)) setOpenId(null)
   }, [members, openId])
   const toggleOpen = (id: string) => {
     if (hasChanges) {
@@ -62,6 +70,14 @@ export const useOpenMember = (members: Member[]) => {
       return
     }
     setOpenId((current) => (current === id ? null : id))
+  }
+  // Same rule as opening a member: unsaved edits keep their row and get the focus
+  const openNew = () => {
+    if (hasChanges) {
+      actionRef.current?.focus()
+      return
+    }
+    setOpenId(NEW_MEMBER)
   }
   // The row's own close (save, discard), which is allowed to drop the changes it has just dealt with. The edits are
   // cleared here too, so a move blocked on them does not show the discard dialog for a row that is already gone.
@@ -75,10 +91,11 @@ export const useOpenMember = (members: Member[]) => {
     closeOpen()
     setTimeout(() => listRef.current?.focus({ preventScroll: true }))
   }
-
   return {
     openId,
+    isNewOpen: openId === NEW_MEMBER,
     toggleOpen,
+    openNew,
     closeOpen,
     deleteOpen,
     openRow: { actionRef, listRef, onEditsChange: setEdits },

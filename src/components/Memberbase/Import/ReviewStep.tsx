@@ -16,7 +16,7 @@ import {
 } from '@chakra-ui/react'
 import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CheckIcon, MailIcon, SmsIcon, WarningIcon } from '~theme/icons'
+import { BackIcon, CheckIcon, MailIcon, SmsIcon, WarningIcon } from '~theme/icons'
 import type { Table as FileTable } from '~components/Spreadsheet/readTable'
 import { EmptyState } from '~components/ui/EmptyState'
 import { type MemberFieldId, useMemberFields } from '../fields'
@@ -25,6 +25,7 @@ import {
   type DuplicateGroup,
   type DuplicateKey,
   hasInvalidPassword,
+  hasNoName,
   type IssueKind,
   type IssueReport,
   type MemberRecord,
@@ -46,15 +47,12 @@ type ReviewStepProps = {
   onDecide: (group: DuplicateGroup, decision: DuplicateDecision) => void
   onEdit: (row: number, field: MemberFieldId, value: string) => void
   onBack: () => void
+  onCancel: () => void
   onSubmit: () => void
   submitting: boolean
 }
 
 const displayName = (record: MemberRecord) => [record.name, record.surname].filter(Boolean).join(' ')
-
-/** The field a problem is fixed in, given what was typed: an email or mobile can fix "no contact". */
-const fieldFor = (issue: RowIssue, value: string): MemberFieldId =>
-  issue.kind === 'no_contact' && value && !value.includes('@') ? 'phone' : issue.field
 
 export const ReviewStep = ({
   table,
@@ -65,6 +63,7 @@ export const ReviewStep = ({
   onDecide,
   onEdit,
   onBack,
+  onCancel,
   onSubmit,
   submitting,
 }: ReviewStepProps) => {
@@ -76,8 +75,11 @@ export const ReviewStep = ({
     .filter((group) => !decisions[group.id])
     .reduce((sum, group) => sum + group.rows.length, 0)
   const problemCount = issueRows.length + undecidedRows
-  // A row whose password doesn't meet the requirements stays listed, to be fixed, but isn't sent
-  const importable = useMemo(() => included.filter((row) => !hasInvalidPassword(records[row])), [included, records])
+  // A row with a weak password or no name stays listed, to be fixed, but isn't sent
+  const importable = useMemo(
+    () => included.filter((row) => !hasInvalidPassword(records[row]) && !hasNoName(records[row])),
+    [included, records]
+  )
   const readiness = useMemo(() => countReadiness(importable.map((row) => records[row])), [importable, records])
 
   const [filter, setFilter] = useState<Filter>(() => (problemCount > 0 ? 'problems' : 'all'))
@@ -111,7 +113,7 @@ export const ReviewStep = ({
   const commit = (row: number, issue: RowIssue, value: string, moveOn: boolean) => {
     const changed = value.trim() !== (records[row][issue.field] ?? '')
     if (changed) {
-      onEdit(row, fieldFor(issue, value.trim()), value.trim())
+      onEdit(row, issue.field, value.trim())
       setFixed((previous) => new Set(previous).add(row))
     }
     if (!moveOn) return
@@ -135,10 +137,9 @@ export const ReviewStep = ({
     invalid_phone: t('members.import.review.fix_phone', {
       defaultValue: 'This mobile isn’t valid. Use digits, with the country code (+34…) if it’s from abroad.',
     }),
-    no_contact: t('members.import.review.fix_contact', {
-      defaultValue: 'Add an email or mobile, or they won’t get a voting code.',
+    no_name: t('members.import.review.fix_name', {
+      defaultValue: 'Add their name or surname, or the row isn’t imported.',
     }),
-    no_name: t('members.import.review.fix_name', { defaultValue: 'Add their name.' }),
     invalid_password: t('members.import.review.fix_password', {
       defaultValue:
         'This password is too weak: use at least 6 characters, including a letter and a number, or the row isn’t imported.',
@@ -147,7 +148,6 @@ export const ReviewStep = ({
   const placeholders: Record<IssueKind, string> = {
     invalid_email: t('members.import.review.placeholder_email', { defaultValue: 'Email' }),
     invalid_phone: t('members.import.review.placeholder_phone', { defaultValue: 'Mobile' }),
-    no_contact: t('members.import.review.placeholder_contact', { defaultValue: 'Email or mobile' }),
     no_name: t('members.import.review.placeholder_name', { defaultValue: 'Name' }),
     invalid_password: t('members.fields.password', { defaultValue: 'Password' }),
   }
@@ -187,7 +187,6 @@ export const ReviewStep = ({
           <Card.Root key={tile.key} variant='section' size='sm' flexDirection='row' alignItems='center' gap='3'>
             <Icon
               as={tile.icon}
-              boxSize='icon.sm'
               color={tile.key === 'none' && tile.count ? 'status.warning.fg' : 'fg.muted'}
               aria-hidden
             />
@@ -311,7 +310,7 @@ export const ReviewStep = ({
                       {issue ? (
                         report.rows[row].map((rowIssue) => (
                           <Flex key={rowIssue.kind} align='flex-start' gap='1.5'>
-                            <Icon as={WarningIcon} boxSize='icon.sm' color='fg.error' flexShrink={0} aria-hidden />
+                            <Icon as={WarningIcon} color='fg.error' flexShrink={0} aria-hidden />
                             <Text textStyle='body-sm' color='fg.error'>
                               {whatToFix[rowIssue.kind]}
                             </Text>
@@ -319,7 +318,7 @@ export const ReviewStep = ({
                         ))
                       ) : wasFixed ? (
                         <Flex align='center' gap='1.5'>
-                          <Icon as={CheckIcon} boxSize='icon.sm' color='fg.success' aria-hidden />
+                          <Icon as={CheckIcon} color='fg.success' aria-hidden />
                           <Text textStyle='body-sm' color='fg.success'>
                             {t('members.import.review.fixed', { defaultValue: 'Fixed' })}
                           </Text>
@@ -348,27 +347,29 @@ export const ReviewStep = ({
         </Stack>
       )}
 
-      <Flex direction={{ base: 'column-reverse', md: 'row' }} justify='space-between' align={{ md: 'center' }} gap='3'>
+      <Flex direction={{ base: 'column-reverse', md: 'row' }} justify='flex-end' align={{ md: 'center' }} gap='3'>
+        {issueRows.length > 0 && (
+          <Text textStyle='body-sm' color='fg.muted' me={{ md: 'auto' }}>
+            {t('members.import.review.note', {
+              defaultValue: 'Rows with problems are imported without the wrong value.',
+            })}
+          </Text>
+        )}
+        <Button type='button' variant='ghost' onClick={onCancel} disabled={submitting}>
+          {t('actions.cancel', { defaultValue: 'Cancel' })}
+        </Button>
         <Button type='button' variant='outline' onClick={onBack} disabled={submitting}>
+          <Icon as={BackIcon} />
           {t('members.import.back', { defaultValue: 'Back' })}
         </Button>
-        <Flex direction={{ base: 'column', md: 'row' }} align={{ md: 'center' }} gap='3'>
-          {issueRows.length > 0 && (
-            <Text textStyle='body-sm' color='fg.muted'>
-              {t('members.import.review.note', {
-                defaultValue: 'Rows with problems are imported without the wrong value.',
-              })}
-            </Text>
-          )}
-          <Button type='submit' loading={submitting} disabled={!importable.length}>
-            {t('members.import.review.submit', {
-              count: importable.length,
-              formattedCount: format(importable.length),
-              defaultValue_one: 'Import {{formattedCount}} member',
-              defaultValue_other: 'Import {{formattedCount}} members',
-            })}
-          </Button>
-        </Flex>
+        <Button type='submit' loading={submitting} disabled={!importable.length}>
+          {t('members.import.review.submit', {
+            count: importable.length,
+            formattedCount: format(importable.length),
+            defaultValue_one: 'Import {{formattedCount}} member',
+            defaultValue_other: 'Import {{formattedCount}} members',
+          })}
+        </Button>
       </Flex>
     </Stack>
   )
@@ -459,8 +460,8 @@ const Duplicates = ({ table, records, groups, decisions, onDecide }: DuplicatesP
                 <Button
                   type='button'
                   key={option.value}
-                  size='xs'
-                  variant={decision === option.value ? 'solid' : 'outline'}
+                  size='sm'
+                  variant='chip'
                   aria-pressed={decision === option.value}
                   onClick={() => onDecide(group, option.value)}
                 >

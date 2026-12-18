@@ -1,31 +1,49 @@
-import { Stack } from '@chakra-ui/react'
-import { useRef } from 'react'
+import { Box, Stack } from '@chakra-ui/react'
+import { type RefObject, useRef } from 'react'
 import { Member } from '~src/queries/members'
 import { useTable } from '../TableProvider'
 import MemberCard from './MemberCard'
+import { MemberNewCard } from './MemberNewRow'
 import { MemberDetailForm } from './MemberRowDetail'
 import { MemberExpandButton, MembersLoading, OpenMember, OpenRow, placeholderRowsStyle } from './MembersShared'
 import { EmptyMembersMessage } from './MembersEmpty'
 
-export const MembersCardList = ({ openMember }: { openMember: OpenMember }) => {
-  const { data = [], isFetching, isUpdatingRows, isPlaceholderData } = useTable()
-  const { openId, toggleOpen, closeOpen, deleteOpen, openRow } = openMember
+type MembersCardListProps = {
+  openMember: OpenMember
+  addTrigger: RefObject<HTMLButtonElement | null>
+  // The list is searched or filtered, so a new member may not show in it
+  narrowed: boolean
+}
 
-  if (!data.length) return isFetching ? <MembersLoading /> : <EmptyMembersMessage />
+export const MembersCardList = ({ openMember, addTrigger, narrowed }: MembersCardListProps) => {
+  const { data = [], isFetching, isUpdatingRows, isPlaceholderData } = useTable()
+  const { openId, isNewOpen, toggleOpen, closeOpen, deleteOpen, openRow } = openMember
+
+  if (!data.length && !isNewOpen) return isFetching ? <MembersLoading /> : <EmptyMembersMessage />
 
   return (
-    <Stack gap='3' {...placeholderRowsStyle(isUpdatingRows, isPlaceholderData)}>
-      {data.map((member) => (
-        <MemberCardItem
-          key={member.id}
-          member={member}
-          open={openId === member.id}
-          onToggle={() => toggleOpen(member.id)}
-          onClose={closeOpen}
-          onDelete={deleteOpen}
-          openRow={openRow}
-        />
-      ))}
+    <Stack gap='3'>
+      {isNewOpen && (
+        // Its own box: it fades with the cards while they refetch, but is never inert (see placeholderRowsStyle)
+        <Box {...placeholderRowsStyle(isUpdatingRows, false)}>
+          <MemberNewCard openMember={openMember} addTrigger={addTrigger} narrowed={narrowed} />
+        </Box>
+      )}
+      {data.length > 0 && (
+        <Stack gap='3' {...placeholderRowsStyle(isUpdatingRows, isPlaceholderData)}>
+          {data.map((member) => (
+            <MemberCardItem
+              key={member.id}
+              member={member}
+              open={openId === member.id}
+              onToggle={() => toggleOpen(member.id)}
+              onClose={closeOpen}
+              onDelete={deleteOpen}
+              openRow={openRow}
+            />
+          ))}
+        </Stack>
+      )}
     </Stack>
   )
 }

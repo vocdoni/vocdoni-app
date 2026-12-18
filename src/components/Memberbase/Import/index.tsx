@@ -1,4 +1,4 @@
-import { Icon, Link, Stack, VisuallyHidden } from '@chakra-ui/react'
+import { Box, Button, Flex, Icon, Link, Stack, VisuallyHidden } from '@chakra-ui/react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { generatePath, Link as RouterLink, useBlocker, useNavigate, useSearchParams } from 'react-router'
@@ -10,17 +10,19 @@ import type { Table } from '~components/Spreadsheet/readTable'
 import { useToast } from '~components/Toast'
 import { ConfirmDialog } from '~components/ui/ConfirmDialog'
 import { PageSection } from '~components/ui/PageContainer'
-import { PageTitle } from '~components/ui/PageTitle'
+import { PageSubtitle, PageTitle } from '~components/ui/PageTitle'
 import { Routes } from '~routes'
 import { ChevronLeftIcon } from '~theme/icons'
-import { useAddMembers } from '~src/queries/members'
+import { useAddMembers, useMembersCount } from '~src/queries/members'
 import { AnalyticsEvents, trackAnalyticsEvent } from '~utils/analytics'
 import { hashMemberPasswords } from '~utils/member-password'
 import { type MemberFieldId, useMemberFields } from '../fields'
 import { getStoredImportJobId, readAccountId, setStoredImportJobId } from '../importJobStorage'
+import { membersListPath } from '../membersHandoff'
 import { autoMatch, type ColumnTarget } from './autoMatch'
-import { detectIssues, type DuplicateGroup, hasInvalidPassword } from './detectIssues'
+import { detectIssues, type DuplicateGroup, hasInvalidPassword, hasNoName } from './detectIssues'
 import { DoneStep, type NextAction } from './DoneStep'
+import { FileSummary } from './FileSummary'
 import { MatchStep } from './MatchStep'
 import {
   buildMembersPayload,
@@ -35,6 +37,7 @@ import { returnToKind, safeReturnTo } from './returnTo'
 import { ReviewStep } from './ReviewStep'
 import { type ImportStep, Stepper } from './Stepper'
 import { LARGE_FILE_ROWS, UploadStep } from './UploadStep'
+import { useImportJob } from './useImportJob'
 
 type Submitted = {
   jobId: string | null
@@ -73,7 +76,6 @@ export const MembersImport = () => {
   const fields = useMemberFields()
   const addMembers = useAddMembers(true)
   const returnTo = safeReturnTo(params.get('returnTo'))
-  const membersPath = generatePath(Routes.dashboard.memberbase.members, { page: '1' })
 
   const [step, setStep] = useState<ImportStep>('upload')
   const [table, setTable] = useState<Table>()
@@ -87,7 +89,11 @@ export const MembersImport = () => {
   const [isSubmitting, setIsSubmitting] = useState(false)
   // A ref, not the state: a second click can land before the state update has rendered
   const submitGuard = useRef(false)
-  // The step change swaps the whole page under the same URL: the new title takes the focus
+  // Shared with the receipt: the title and the stepper need to know whether the job is still running
+  const job = useImportJob(step === 'done' ? (submitted?.jobId ?? null) : null)
+  const { total } = useMembersCount()
+
+  // A step change swaps the whole page under the same URL: the new title takes the focus, not the first render
   const title = useRef<HTMLHeadingElement>(null)
   const shownStep = useRef(step)
   const [outcome, setOutcome] = useState('')
@@ -129,6 +135,25 @@ export const MembersImport = () => {
     [labels]
   )
 
+  // Going back to the review: the outcome of the job that failed is no longer the one on screen
+  const onRetry = () => {
+    setOutcome('')
+    setStep('review')
+  }
+
+  // Starts over with another file: the choices made for this one go with it
+  const onAgain = () => {
+    setTable(undefined)
+    setAutoTargets([])
+    setTargets([])
+    setEdits({})
+    setDecisions({})
+    setSubmitted(undefined)
+    // Cleared, so that an outcome with the same text is announced again
+    setOutcome('')
+    setStep('upload')
+  }
+
   const leaveMatch = () => {
     if (!table) return
     const matched = autoTargets.filter((target) => target !== 'skip').length
@@ -145,9 +170,10 @@ export const MembersImport = () => {
 
   const submit = async () => {
     if (!table || submitGuard.current) return
-    // A password that doesn't meet the requirements leaves its whole row out
-    const skipped = included.filter((row) => hasInvalidPassword(records[row]))
-    const rows = included.filter((row) => !hasInvalidPassword(records[row]))
+    // A password that doesn't meet the requirements, or a row without a name, leaves its whole row out
+    const unnamed = included.filter((row) => hasNoName(records[row]))
+    const skipped = included.filter((row) => !hasNoName(records[row]) && hasInvalidPassword(records[row]))
+    const rows = included.filter((row) => !hasNoName(records[row]) && !hasInvalidPassword(records[row]))
     if (!rows.length) return
     const payload = buildMembersPayload(table, targets, records, rows)
     submitGuard.current = true
@@ -185,6 +211,20 @@ export const MembersImport = () => {
           isClosable: true,
         })
       }
+      if (unnamed.length) {
+        toast({
+          type: 'warning',
+          description: t('memberbase.import.name_rows_skipped', {
+            defaultValue_one: '{{count}} row was not imported because it has no name or surname: line {{lines}}.',
+            defaultValue_other:
+              '{{count}} rows were not imported because they have no name or surname: lines {{lines}}.',
+            count: unnamed.length,
+            lines: unnamed.map((row) => table.rowNumbers[row]).join(', '),
+          }),
+          duration: null,
+          isClosable: true,
+        })
+      }
     } catch (error) {
       console.error(error)
       const paymentMessage = censusGrowthPaymentErrorMessage(t, error)
@@ -211,7 +251,7 @@ export const MembersImport = () => {
     trackAnalyticsEvent({ name: AnalyticsEvents.MembersImportNextClicked, props: { next } })
     if (next === 'create_vote') navigate(generatePath(Routes.processes.create))
     else if (next === 'return' && returnTo) navigate(returnTo)
-    else navigate(membersPath)
+    else navigate(membersListPath)
   }
 
   const receipt = useMemo(() => {
@@ -232,47 +272,103 @@ export const MembersImport = () => {
   const edit = (row: number, field: MemberFieldId, value: string) =>
     setEdits((previous) => ({ ...previous, [row]: { ...previous[row], [field]: value } }))
 
+  const pageCopy = (): { title: string; subtitle?: string } => {
+    if (step === 'match')
+      return {
+        title: t('members.import.title_match', { defaultValue: 'What is in each column?' }),
+        subtitle: t('members.import.sub_match', {
+          defaultValue: 'We matched each column of your file with a detail. If one is wrong, change it.',
+        }),
+      }
+    if (step === 'review')
+      return {
+        title: t('members.import.title_review', { defaultValue: 'Check the members' }),
+        subtitle: t('members.import.sub_review', {
+          defaultValue: 'This is what will be imported when you press the button below.',
+        }),
+      }
+    // A lost poll is not a running import: the result title fits the card that says so
+    if (step === 'done' && job.pending && !job.lost)
+      return { title: t('members.import.title_running', { defaultValue: 'Importing' }) }
+    if (step === 'done') return { title: t('members.import.title_done', { defaultValue: 'Import result' }) }
+    return {
+      title: t('members.import.title', { defaultValue: 'Add members' }),
+      subtitle:
+        total === undefined
+          ? undefined
+          : total
+            ? t('members.import.sub_upload', {
+                count: total,
+                defaultValue_one: 'You now have {{count}} member.',
+                defaultValue_other: 'You now have {{count}} members.',
+              })
+            : t('members.import.sub_upload_none', {
+                defaultValue: 'You have no members yet. Import your list or add them one by one.',
+              }),
+    }
+  }
+  const copy = pageCopy()
+  const changeFile = (
+    <Button size='sm' variant='outline' onClick={() => setStep('upload')}>
+      {t('members.import.change_file', { defaultValue: 'Choose another file' })}
+    </Button>
+  )
+
   return (
     // data-step: the e2e suite's copy-free way to know which step is showing
-    <PageSection data-step={step}>
+    <PageSection data-step={step} w='full'>
       <Stack gap='6'>
         <Stack gap='3'>
           <Link asChild variant='back'>
-            <RouterLink to={membersPath}>
+            <RouterLink to={membersListPath}>
               <Icon as={ChevronLeftIcon} display={{ lg: 'none' }} />
               {t('memberbase.title', { defaultValue: 'Members' })}
             </RouterLink>
           </Link>
-          <PageTitle ref={title} tabIndex={-1}>
-            {t('members.import.title', { defaultValue: 'Import members' })}
-          </PageTitle>
-          <Stepper current={step} onBack={step === 'done' ? undefined : setStep} />
+          <Flex direction={{ base: 'column', md: 'row' }} justify='space-between' align={{ md: 'flex-end' }} gap='3'>
+            <Box minW='0'>
+              <PageTitle ref={title} tabIndex={-1}>
+                {copy.title}
+              </PageTitle>
+              {copy.subtitle && <PageSubtitle>{copy.subtitle}</PageSubtitle>}
+            </Box>
+            {step !== 'upload' && (
+              <Stepper current={step} finished={step === 'done' && (!submitted?.jobId || job.completed)} />
+            )}
+          </Flex>
         </Stack>
 
         {step === 'upload' && <UploadStep table={table} onTable={onTable} onContinue={() => setStep('match')} />}
         {step === 'match' && table && (
-          <MatchStep
-            table={table}
-            targets={targets}
-            autoMatched={autoTargets.filter((target) => target !== 'skip').length}
-            onChange={setTargets}
-            onBack={() => setStep('upload')}
-            onContinue={leaveMatch}
-          />
+          <>
+            <FileSummary table={table} action={changeFile} />
+            <MatchStep
+              table={table}
+              targets={targets}
+              autoMatched={autoTargets.filter((target) => target !== 'skip').length}
+              onChange={setTargets}
+              onCancel={() => navigate(membersListPath)}
+              onContinue={leaveMatch}
+            />
+          </>
         )}
         {step === 'review' && table && (
-          <ReviewStep
-            table={table}
-            records={records}
-            report={report}
-            included={included}
-            decisions={decisions}
-            onDecide={decide}
-            onEdit={edit}
-            onBack={() => setStep('match')}
-            onSubmit={submit}
-            submitting={addMembers.isPending || isSubmitting}
-          />
+          <>
+            <FileSummary table={table} action={changeFile} />
+            <ReviewStep
+              table={table}
+              records={records}
+              report={report}
+              included={included}
+              decisions={decisions}
+              onDecide={decide}
+              onEdit={edit}
+              onBack={() => setStep('match')}
+              onCancel={() => navigate(membersListPath)}
+              onSubmit={submit}
+              submitting={addMembers.isPending || isSubmitting}
+            />
+          </>
         )}
         {step === 'done' && table && submitted && (
           <DoneStep
@@ -286,6 +382,8 @@ export const MembersImport = () => {
             receipt={receipt}
             returnTo={returnTo ? returnToKind(returnTo) : null}
             onNext={onNext}
+            onRetry={onRetry}
+            onAgain={onAgain}
             onSettled={onSettled}
             onAnnounce={setOutcome}
           />
@@ -296,11 +394,13 @@ export const MembersImport = () => {
       <ConfirmDialog
         open={blocker.state === 'blocked'}
         onOpenChange={({ open }) => (!open ? blocker.reset?.() : undefined)}
-        title={t('members.import.leave.title', { defaultValue: 'Leave the import?' })}
+        title={t('members.import.leave.title', { defaultValue: 'Leave it here?' })}
         description={t('members.import.leave.description', {
-          defaultValue: 'Your file hasn’t been imported yet. If you leave now, you’ll need to upload it again.',
+          defaultValue:
+            'Nothing has been imported and no member has changed. If you leave now, what you chose for this file is lost and you will have to choose it again.',
         })}
-        confirmText={t('members.import.leave.confirm', { defaultValue: 'Leave without importing' })}
+        confirmText={t('members.import.leave.confirm', { defaultValue: 'Yes, leave without importing' })}
+        cancelText={t('members.import.leave.stay', { defaultValue: 'Carry on with the file' })}
         onCancel={() => blocker.reset?.()}
         onConfirm={() => blocker.proceed?.()}
       />

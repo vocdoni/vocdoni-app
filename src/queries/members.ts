@@ -250,6 +250,23 @@ export const useInvalidateMembers = () => {
     ])
 }
 
+// Refetches only the member lists on screen (not the summary, the search or the side queries), so a save can wait
+// for the list it lands in without waiting on retries of the others. Rejects when a list refetch fails.
+export const useRefetchMemberList = () => {
+  const queryClient = useQueryClient()
+  const { organization } = useOrganization()
+  return () => {
+    const prefix = QueryKeys.organization.members(organization?.address)
+    // Skips the known side keys rather than matching the list key's shape, so a new key costs a wait, not a stale close
+    const sideKeys: unknown[] = ['search', 'summary', 'ids', 'importJobProgress']
+    return queryClient.refetchQueries(
+      { queryKey: prefix, type: 'active', predicate: (query) => !sideKeys.includes(query.queryKey[prefix.length]) },
+      // Joins the refetch the invalidation has just started instead of fetching again
+      { throwOnError: true, cancelRefetch: false }
+    )
+  }
+}
+
 // Counts the members of the organization and those matching the filter. Its key is under the members prefix, so
 // every member change refreshes it.
 export const useMembersSummary = (filter: MemberFilter = {}) => {

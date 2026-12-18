@@ -1,4 +1,4 @@
-import { Button, Flex, Text } from '@chakra-ui/react'
+import { Flex, Link, Text } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
 import { type BulkSelection } from './useBulkSelection'
 
@@ -11,12 +11,17 @@ type BulkSelectionNoticeProps = {
 export const BulkSelectionNotice = ({ selection }: BulkSelectionNoticeProps) => {
   const { t } = useTranslation()
 
+  // Without a filter, delete needs no ids, so only adding to a census is refused
   if (selection.tooMany) {
     return (
       <Text textStyle='body-sm' color='fg.subtle'>
-        {t('members.table.too_many', {
-          defaultValue: 'Too many members to add to a census or delete at once. Narrow the list to fewer members.',
-        })}
+        {selection.unfiltered
+          ? t('members.table.too_many_census', {
+              defaultValue: 'Too many members to add to a census. Narrow the list to fewer members.',
+            })
+          : t('members.table.too_many', {
+              defaultValue: 'Too many members to add to a census or delete at once. Narrow the list to fewer members.',
+            })}
       </Text>
     )
   }
@@ -26,9 +31,11 @@ export const BulkSelectionNotice = ({ selection }: BulkSelectionNoticeProps) => 
         <Text textStyle='body-sm' color='fg.subtle'>
           {t('members.table.resolve_error', { defaultValue: 'Could not read the selected members.' })}
         </Text>
-        <Button size='xs' variant='link' onClick={selection.retry}>
-          {t('members.table.resolve_retry', { defaultValue: 'Try again' })}
-        </Button>
+        <Link asChild variant='row-action'>
+          <button type='button' onClick={selection.retry}>
+            {t('members.table.resolve_retry', { defaultValue: 'Try again' })}
+          </button>
+        </Link>
       </Flex>
     )
   }

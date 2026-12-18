@@ -25,6 +25,8 @@ export const Table = defineSlotRecipe({
         bg: 'accent.subtle',
         boxShadow: '[inset 2px 0 0 {colors.accent.line}]',
       },
+      // The form cell of an open row wraps, where the table's scroll area above it is `nowrap`.
+      '&[data-current] td[colspan]': { whiteSpace: 'normal' },
     },
   },
   variants: {

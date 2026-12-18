@@ -20,15 +20,14 @@ export const EmptyMembersMessage = () => {
     }
     return (
       <EmptyState
-        size='sm'
-        height='list.placeholder'
+        size='lg'
         title={t('members.empty.no_match_title', { defaultValue: 'No members match' })}
         description={
           error ? undefined : debouncedSearch ? (
             // ph-no-capture: the search can be a member's name or email, which session replays must not record.
             <span className='ph-no-capture'>
               {t('members.empty.no_match_search', {
-                defaultValue: 'No member has “{{search}}” in their name, surname, email or number.',
+                defaultValue: 'No member has “{{search}}” in their name, email, number, ID or birth date.',
                 search: debouncedSearch,
               })}
             </span>
@@ -38,11 +37,11 @@ export const EmptyMembersMessage = () => {
         }
       >
         {isFiltered ? (
-          <Button variant='outline' size='sm' onClick={clearAll}>
-            {t('members.empty.clear_filters', { defaultValue: 'Clear filters and search' })}
+          <Button variant='outline' onClick={clearAll}>
+            {t('members.empty.clear_filters', { defaultValue: 'Remove filters and search' })}
           </Button>
         ) : (
-          <Button variant='outline' size='sm' onClick={clearSearch}>
+          <Button variant='outline' onClick={clearSearch}>
             {t('members.empty.clear_search', { defaultValue: 'Clear the search' })}
           </Button>
         )}
@@ -52,8 +51,7 @@ export const EmptyMembersMessage = () => {
 
   return (
     <EmptyState
-      size='sm'
-      height='list.placeholder'
+      size='lg'
       title={error ? error.message.toString() : t('members.table.no_results', { defaultValue: 'No members found' })}
       description={
         error

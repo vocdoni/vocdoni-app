@@ -1,4 +1,4 @@
-import { Button, Flex, Popover, Stack, Text } from '@chakra-ui/react'
+import { Button, Flex, Popover, Text } from '@chakra-ui/react'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ProcessStatus } from '~components/ui/ProcessStatus'
@@ -35,25 +35,23 @@ export const CensusVotesPopover = ({ groupId }: { groupId: string }) => {
             </Popover.Title>
           </Popover.Header>
           <Popover.Body>
-            <Stack gap='2'>
-              <Flex direction='column' gap='1'>
-                {rows.map((row) => (
-                  <Flex key={row.process.id} justify='space-between' align='center' gap='3'>
-                    <Text textStyle='body-sm' truncate>
-                      {voteTitle(row)}
-                    </Text>
-                    <ProcessStatus state={row.state} />
-                  </Flex>
-                ))}
+            {rows.map((row) => (
+              <Flex key={row.process.id} px='2.5' py='1.5' justify='space-between' align='center' gap='4'>
+                <Text textStyle='body-sm' truncate>
+                  {voteTitle(row)}
+                </Text>
+                <ProcessStatus state={row.state} />
               </Flex>
-              <Text textStyle='caption'>
-                {t('members.censuses.votes.note', {
-                  defaultValue:
-                    'Votes follow this census: adding or removing members also changes the votes that have not ended.',
-                })}
-              </Text>
-            </Stack>
+            ))}
           </Popover.Body>
+          <Popover.Footer>
+            <Text textStyle='caption' color='fg.subtle'>
+              {t('members.censuses.votes.note', {
+                defaultValue:
+                  'Votes follow this census: adding or removing members also changes the votes that have not ended.',
+              })}
+            </Text>
+          </Popover.Footer>
         </Popover.Content>
       </Popover.Positioner>
     </Popover.Root>

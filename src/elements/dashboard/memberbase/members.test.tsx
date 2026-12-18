@@ -1,6 +1,7 @@
 import { screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
-import { MemberManager } from '~components/Memberbase/Members/Manager'
+import { MemberNewForm } from '~components/Memberbase/Members/MemberNewRow'
 import { useTable } from '~components/Memberbase/TableProvider'
 import { createTestMemoryRouter, render, TestRouterProvider } from '~src/test-utils'
 import Members from './members'
@@ -29,6 +30,7 @@ vi.mock('~src/queries/members', () => ({
   useAddMembers: () => ({ mutate: vi.fn(), isPending: false }),
   useEditMember: () => ({ mutate: vi.fn(), isPending: false }),
   useInvalidateMembers: () => () => Promise.resolve([]),
+  useRefetchMemberList: () => () => Promise.resolve([]),
 }))
 
 vi.mock('~src/queries/labels', () => ({
@@ -46,7 +48,7 @@ vi.mock('~components/Memberbase/Members', () => ({
     const { data } = useTable()
     return (
       <>
-        <MemberManager open />
+        <MemberNewForm onClose={() => undefined} />
         <ul>
           {data.map((member) => (
             <li key={member.id}>{member.name}</li>
@@ -79,6 +81,7 @@ describe('members page', () => {
       </MemoryRouter>
     )
 
+    await userEvent.click(await screen.findByRole('button', { name: 'More details: vote weight and password' }))
     const input = await screen.findByLabelText('Password')
     expect(input).toHaveAttribute('name', 'password')
     expect(input).toHaveAttribute('type', 'password')

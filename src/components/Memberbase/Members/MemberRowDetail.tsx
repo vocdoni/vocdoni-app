@@ -1,4 +1,4 @@
-import { Box, Button, Flex, Grid, Table } from '@chakra-ui/react'
+import { Box, Button, Flex, Grid, Separator, Table } from '@chakra-ui/react'
 import { type Ref, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { type Member } from '~src/queries/members'
@@ -47,17 +47,20 @@ export const MemberDetailForm = ({ member, onClose, onDeleted, actionRef, onEdit
           templateColumns={{ base: '1fr', md: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)' }}
           columnGap='3'
           rowGap='3.5'
-          p='4'
+          p={{ base: '0', md: '4' }}
+          pb='4'
         >
           <MemberFields form={form} />
         </Grid>
+        <Separator />
         <MemberLabels member={member} />
-        <Flex align='center' gap='2' px='4' pb='4'>
+        <Separator />
+        <Flex align='center' gap='2' px={{ base: '0', md: '4' }} py='2.5'>
           <Button variant='danger' size='sm' onClick={() => setDeleteOpen(true)}>
             {t('members.detail.delete', { defaultValue: 'Delete' })}
           </Button>
           <Box flex='1' />
-          <Button ref={actionRef} variant='outline' size='sm' onClick={onClose} disabled={isSubmitting}>
+          <Button ref={actionRef} variant='ghost' size='sm' onClick={onClose} disabled={isSubmitting}>
             {hasChanges
               ? t('members.detail.discard', { defaultValue: 'Discard changes' })
               : t('members.detail.close', { defaultValue: 'Close' })}

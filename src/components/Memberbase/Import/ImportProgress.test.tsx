@@ -3,6 +3,7 @@ import { ApiError } from '~components/Auth/api'
 import type { ImportJob } from '~src/queries/members'
 import { render, screen } from '~src/test-utils'
 import { ImportProgress } from './ImportProgress'
+import { useImportJob } from './useImportJob'
 
 const job = vi.hoisted(() => ({
   data: undefined as ImportJob | undefined,
@@ -37,6 +38,11 @@ const completed = (overrides: Partial<ImportJob> = {}): ImportJob => ({
   ...overrides,
 })
 
+// The page reads the job once and hands it to the banner, as the members list does
+const Page = ({ jobId, onDismiss }: { jobId: string | null; onDismiss: () => void }) => (
+  <ImportProgress jobId={jobId} job={useImportJob(jobId)} onDismiss={onDismiss} />
+)
+
 describe('ImportProgress', () => {
   beforeEach(() => {
     job.data = undefined
@@ -48,7 +54,7 @@ describe('ImportProgress', () => {
 
   it('renders nothing without a job', () => {
     job.data = completed()
-    render(<ImportProgress jobId={null} onDismiss={vi.fn()} />)
+    render(<Page jobId={null} onDismiss={vi.fn()} />)
 
     expect(screen.queryByText(/Import finished/)).not.toBeInTheDocument()
   })
@@ -61,7 +67,7 @@ describe('ImportProgress', () => {
       errors: [],
       result: { progress: 40, added: 0, total: 5 },
     }
-    render(<ImportProgress jobId='job-1' onDismiss={vi.fn()} />)
+    render(<Page jobId='job-1' onDismiss={vi.fn()} />)
 
     expect(screen.getByText(/Importing your members/)).toBeInTheDocument()
     expect(screen.getByRole('progressbar', { name: 'Import progress' })).toHaveAttribute('aria-valuenow', '40')
@@ -69,7 +75,7 @@ describe('ImportProgress', () => {
 
   it('shows the formatted count when the import completed', () => {
     job.data = completed({ result: { progress: 100, added: 1234, total: 1234 } })
-    render(<ImportProgress jobId='job-1' onDismiss={vi.fn()} />)
+    render(<Page jobId='job-1' onDismiss={vi.fn()} />)
 
     expect(screen.getByText('Import finished: 1,234 members added.')).toBeInTheDocument()
   })
@@ -77,7 +83,7 @@ describe('ImportProgress', () => {
   it('lists the row errors in a dialog when the import completed with problems', async () => {
     const user = userEvent.setup()
     job.data = completed({ errors: ['row 3: bad email', 'row 7: bad mobile'] })
-    render(<ImportProgress jobId='job-1' onDismiss={vi.fn()} />)
+    render(<Page jobId='job-1' onDismiss={vi.fn()} />)
 
     await user.click(screen.getByRole('button', { name: 'See the 2 problems' }))
 
@@ -88,7 +94,7 @@ describe('ImportProgress', () => {
 
   it('shows the failure text when the job failed', () => {
     job.data = { jobId: 'job-1', type: 'org_members', status: 'failed', errors: [] }
-    render(<ImportProgress jobId='job-1' onDismiss={vi.fn()} />)
+    render(<Page jobId='job-1' onDismiss={vi.fn()} />)
 
     expect(screen.getByText(/The import didn’t finish/)).toBeInTheDocument()
   })
@@ -97,7 +103,7 @@ describe('ImportProgress', () => {
     job.data = { jobId: 'job-1', type: 'org_members', status: 'pending', errors: [], result: { progress: 40 } }
     job.isError = true
     const user = userEvent.setup()
-    render(<ImportProgress jobId='job-1' onDismiss={vi.fn()} />)
+    render(<Page jobId='job-1' onDismiss={vi.fn()} />)
 
     expect(screen.getByText('We can’t tell how the import is going')).toBeInTheDocument()
     expect(screen.queryByText(/Importing your members/)).not.toBeInTheDocument()
@@ -111,7 +117,7 @@ describe('ImportProgress', () => {
     job.isError = true
     job.error = new ApiError({ error: 'job not found' }, { status: 404 } as Response)
     const onDismiss = vi.fn()
-    render(<ImportProgress jobId='job-1' onDismiss={onDismiss} />)
+    render(<Page jobId='job-1' onDismiss={onDismiss} />)
 
     expect(onDismiss).toHaveBeenCalledTimes(1)
   })
@@ -121,7 +127,7 @@ describe('ImportProgress', () => {
     job.isError = true
     job.error = new ApiError({ error: 'unavailable' }, { status: 503 } as Response)
     const onDismiss = vi.fn()
-    render(<ImportProgress jobId='job-1' onDismiss={onDismiss} />)
+    render(<Page jobId='job-1' onDismiss={onDismiss} />)
 
     expect(onDismiss).not.toHaveBeenCalled()
     expect(screen.getByText('We can’t tell how the import is going')).toBeInTheDocument()
@@ -131,7 +137,7 @@ describe('ImportProgress', () => {
     const user = userEvent.setup()
     const onDismiss = vi.fn()
     job.data = completed()
-    render(<ImportProgress jobId='job-1' onDismiss={onDismiss} />)
+    render(<Page jobId='job-1' onDismiss={onDismiss} />)
 
     await user.click(screen.getByRole('button', { name: 'Dismiss' }))
 
