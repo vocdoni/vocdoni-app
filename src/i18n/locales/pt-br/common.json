@@ -682,6 +682,9 @@
       "weight_hint": "Apenas para votações com voto ponderado."
     },
     "import": {
+      "name_rows_skipped_one": "{{count}} linha não foi importada porque não tem nome nem sobrenome: linha {{lines}}.",
+      "name_rows_skipped_many": "{{count}} linhas não foram importadas porque não têm nome nem sobrenome: linhas {{lines}}.",
+      "name_rows_skipped_other": "{{count}} linhas não foram importadas porque não têm nome nem sobrenome: linhas {{lines}}.",
       "password_rows_skipped_one": "{{count}} linha não foi importada porque a senha dela não atende aos requisitos (pelo menos 6 caracteres, com uma letra e um número): linha {{lines}}.",
       "password_rows_skipped_many": "{{count}} linhas não foram importadas porque a senha delas não atende aos requisitos (pelo menos 6 caracteres, com uma letra e um número): linhas {{lines}}.",
       "password_rows_skipped_other": "{{count}} linhas não foram importadas porque a senha delas não atende aos requisitos (pelo menos 6 caracteres, com uma letra e um número): linhas {{lines}}."
@@ -950,7 +953,7 @@
         "edit_label": "{{field}}, linha {{row}}",
         "filter_label": "Linhas a mostrar",
         "fix_email": "Este e-mail não é válido. Corrija-o ou a pessoa será importada sem ele.",
-        "fix_name": "Adicione o nome.",
+        "fix_name": "Adicione o nome ou o sobrenome, ou a linha não será importada.",
         "fix_password": "Esta senha é fraca demais: use pelo menos 6 caracteres, com uma letra e um número, ou a linha não será importada.",
         "fix_phone": "Este celular não é válido. Use números, com o código do país (+34…) se for do exterior.",
         "fixed": "Corrigido",

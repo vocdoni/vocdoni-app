@@ -682,6 +682,9 @@
       "weight_hint": "Només per a votacions amb vot ponderat."
     },
     "import": {
+      "name_rows_skipped_one": "{{count}} fila no s'ha importat perquè no té nom ni cognom: línia {{lines}}.",
+      "name_rows_skipped_many": "{{count}} files no s'han importat perquè no tenen nom ni cognom: línies {{lines}}.",
+      "name_rows_skipped_other": "{{count}} files no s'han importat perquè no tenen nom ni cognom: línies {{lines}}.",
       "password_rows_skipped_one": "{{count}} fila no s'ha importat perquè la seva contrasenya no compleix els requisits (almenys 6 caràcters, amb una lletra i un número): línia {{lines}}.",
       "password_rows_skipped_many": "{{count}} files no s'han importat perquè la seva contrasenya no compleix els requisits (almenys 6 caràcters, amb una lletra i un número): línies {{lines}}.",
       "password_rows_skipped_other": "{{count}} files no s'han importat perquè la seva contrasenya no compleix els requisits (almenys 6 caràcters, amb una lletra i un número): línies {{lines}}."
@@ -950,7 +953,7 @@
         "edit_label": "{{field}}, fila {{row}}",
         "filter_label": "Files que es mostren",
         "fix_email": "Aquest correu no és vàlid. Corregeix-lo, o s'importarà sense.",
-        "fix_name": "Afegeix-hi el nom.",
+        "fix_name": "Afegeix-hi el nom o el cognom, o la fila no s'importarà.",
         "fix_password": "Aquesta contrasenya és massa feble: utilitza almenys 6 caràcters, amb una lletra i un número, o la fila no s'importarà.",
         "fix_phone": "Aquest mòbil no és vàlid. Fes servir xifres, amb el prefix del país (+34…) si és de l'estranger.",
         "fixed": "Corregit",

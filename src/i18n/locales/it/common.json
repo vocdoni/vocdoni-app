@@ -682,6 +682,9 @@
       "weight_hint": "Solo per le votazioni con voto ponderato."
     },
     "import": {
+      "name_rows_skipped_one": "{{count}} riga non è stata importata perché non ha né nome né cognome: riga {{lines}}.",
+      "name_rows_skipped_many": "{{count}} righe non sono state importate perché non hanno né nome né cognome: righe {{lines}}.",
+      "name_rows_skipped_other": "{{count}} righe non sono state importate perché non hanno né nome né cognome: righe {{lines}}.",
       "password_rows_skipped_one": "{{count}} riga non è stata importata perché la sua password non rispetta i requisiti (almeno 6 caratteri, con una lettera e un numero): riga {{lines}}.",
       "password_rows_skipped_many": "{{count}} righe non sono state importate perché la loro password non rispetta i requisiti (almeno 6 caratteri, con una lettera e un numero): righe {{lines}}.",
       "password_rows_skipped_other": "{{count}} righe non sono state importate perché la loro password non rispetta i requisiti (almeno 6 caratteri, con una lettera e un numero): righe {{lines}}."
@@ -950,7 +953,7 @@
         "edit_label": "{{field}}, riga {{row}}",
         "filter_label": "Righe da mostrare",
         "fix_email": "Questa email non è valida. Correggila, altrimenti la persona verrà importata senza.",
-        "fix_name": "Aggiungi il nome.",
+        "fix_name": "Aggiungi il nome o il cognome, altrimenti la riga non viene importata.",
         "fix_password": "Questa password è troppo debole: usa almeno 6 caratteri, con una lettera e un numero, altrimenti la riga non verrà importata.",
         "fix_phone": "Questo cellulare non è valido. Usa solo cifre, con il prefisso internazionale (+39…) se è estero.",
         "fixed": "Corretto",

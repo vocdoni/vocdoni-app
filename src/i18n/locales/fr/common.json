@@ -682,6 +682,9 @@
       "weight_hint": "Uniquement pour les votes pondérés."
     },
     "import": {
+      "name_rows_skipped_one": "{{count}} ligne n'a pas été importée car elle n'a ni nom ni prénom : ligne {{lines}}.",
+      "name_rows_skipped_many": "{{count}} lignes n'ont pas été importées car elles n'ont ni nom ni prénom : lignes {{lines}}.",
+      "name_rows_skipped_other": "{{count}} lignes n'ont pas été importées car elles n'ont ni nom ni prénom : lignes {{lines}}.",
       "password_rows_skipped_one": "{{count}} ligne n'a pas été importée car son mot de passe ne respecte pas les exigences (au moins 6 caractères, dont une lettre et un chiffre) : ligne {{lines}}.",
       "password_rows_skipped_many": "{{count}} lignes n'ont pas été importées car leur mot de passe ne respecte pas les exigences (au moins 6 caractères, dont une lettre et un chiffre) : lignes {{lines}}.",
       "password_rows_skipped_other": "{{count}} lignes n'ont pas été importées car leur mot de passe ne respecte pas les exigences (au moins 6 caractères, dont une lettre et un chiffre) : lignes {{lines}}."
@@ -950,7 +953,7 @@
         "edit_label": "{{field}}, ligne {{row}}",
         "filter_label": "Lignes à afficher",
         "fix_email": "Cet e-mail n'est pas valide. Corrigez-le, sinon la personne sera importée sans.",
-        "fix_name": "Ajoutez son nom.",
+        "fix_name": "Ajoutez son nom ou son prénom, ou la ligne n'est pas importée.",
         "fix_password": "Ce mot de passe est trop faible : utilisez au moins 6 caractères, dont une lettre et un chiffre, sinon la ligne ne sera pas importée.",
         "fix_phone": "Ce mobile n'est pas valide. Utilisez des chiffres, avec l'indicatif du pays (+33…) s'il est étranger.",
         "fixed": "Corrigé",

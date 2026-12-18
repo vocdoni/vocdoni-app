@@ -672,6 +672,8 @@
       "weight_hint": "Boto ponderatua duten bozketetarako bakarrik."
     },
     "import": {
+      "name_rows_skipped_one": "{{count}} errenkada ez da inportatu, ez duelako izenik ez abizenik: {{lines}}. lerroa.",
+      "name_rows_skipped_other": "{{count}} errenkada ez dira inportatu, ez dutelako izenik ez abizenik: {{lines}}. lerroak.",
       "password_rows_skipped_one": "{{count}} errenkada ez da inportatu, bere pasahitzak ez dituelako betetzen baldintzak (gutxienez 6 karaktere, letra bat eta zenbaki bat barne): {{lines}}. lerroa.",
       "password_rows_skipped_other": "{{count}} errenkada ez dira inportatu, haien pasahitzek ez dituztelako betetzen baldintzak (gutxienez 6 karaktere, letra bat eta zenbaki bat barne): {{lines}} lerroak."
     },
@@ -917,7 +919,7 @@
         "edit_label": "{{field}}, {{row}}. errenkada",
         "filter_label": "Erakutsi beharreko errenkadak",
         "fix_email": "Posta elektroniko hau ez da baliozkoa. Zuzendu, edo hura gabe inportatuko da.",
-        "fix_name": "Gehitu haren izena.",
+        "fix_name": "Gehitu izena edo abizena, bestela errenkada ez da inportatuko.",
         "fix_password": "Pasahitz hau ahulegia da: erabili gutxienez 6 karaktere, letra bat eta zenbaki bat barne; bestela, errenkada ez da inportatuko.",
         "fix_phone": "Mugikor hau ez da baliozkoa. Erabili zenbakiak, herrialde-kodearekin (+34…) atzerrikoa bada.",
         "fixed": "Zuzenduta",

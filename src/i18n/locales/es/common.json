@@ -682,6 +682,9 @@
       "weight_hint": "Solo para votaciones con voto ponderado."
     },
     "import": {
+      "name_rows_skipped_one": "{{count}} fila no se ha importado porque no tiene nombre ni apellido: línea {{lines}}.",
+      "name_rows_skipped_many": "{{count}} filas no se han importado porque no tienen nombre ni apellido: líneas {{lines}}.",
+      "name_rows_skipped_other": "{{count}} filas no se han importado porque no tienen nombre ni apellido: líneas {{lines}}.",
       "password_rows_skipped_one": "{{count}} fila no se ha importado porque su contraseña no cumple los requisitos (al menos 6 caracteres, con una letra y un número): línea {{lines}}.",
       "password_rows_skipped_many": "{{count}} filas no se han importado porque su contraseña no cumple los requisitos (al menos 6 caracteres, con una letra y un número): líneas {{lines}}.",
       "password_rows_skipped_other": "{{count}} filas no se han importado porque su contraseña no cumple los requisitos (al menos 6 caracteres, con una letra y un número): líneas {{lines}}."
@@ -950,7 +953,7 @@
         "edit_label": "{{field}}, fila {{row}}",
         "filter_label": "Filas que mostrar",
         "fix_email": "Este correo no es válido. Corrígelo, o se importará sin él.",
-        "fix_name": "Añade su nombre.",
+        "fix_name": "Añade su nombre o apellido, o la fila no se importa.",
         "fix_password": "Esta contraseña es demasiado débil: usa al menos 6 caracteres, con una letra y un número, o la fila no se importará.",
         "fix_phone": "Este móvil no es válido. Usa dígitos, con el prefijo del país (+34…) si es del extranjero.",
         "fixed": "Corregido",

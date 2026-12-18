@@ -25,6 +25,7 @@ import {
   type DuplicateGroup,
   type DuplicateKey,
   hasInvalidPassword,
+  hasNoName,
   type IssueKind,
   type IssueReport,
   type MemberRecord,
@@ -74,8 +75,11 @@ export const ReviewStep = ({
     .filter((group) => !decisions[group.id])
     .reduce((sum, group) => sum + group.rows.length, 0)
   const problemCount = issueRows.length + undecidedRows
-  // A row whose password doesn't meet the requirements stays listed, to be fixed, but isn't sent
-  const importable = useMemo(() => included.filter((row) => !hasInvalidPassword(records[row])), [included, records])
+  // A row with a weak password or no name stays listed, to be fixed, but isn't sent
+  const importable = useMemo(
+    () => included.filter((row) => !hasInvalidPassword(records[row]) && !hasNoName(records[row])),
+    [included, records]
+  )
   const readiness = useMemo(() => countReadiness(importable.map((row) => records[row])), [importable, records])
 
   const [filter, setFilter] = useState<Filter>(() => (problemCount > 0 ? 'problems' : 'all'))
@@ -133,7 +137,9 @@ export const ReviewStep = ({
     invalid_phone: t('members.import.review.fix_phone', {
       defaultValue: 'This mobile isn’t valid. Use digits, with the country code (+34…) if it’s from abroad.',
     }),
-    no_name: t('members.import.review.fix_name', { defaultValue: 'Add their name.' }),
+    no_name: t('members.import.review.fix_name', {
+      defaultValue: 'Add their name or surname, or the row isn’t imported.',
+    }),
     invalid_password: t('members.import.review.fix_password', {
       defaultValue:
         'This password is too weak: use at least 6 characters, including a letter and a number, or the row isn’t imported.',

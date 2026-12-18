@@ -682,6 +682,9 @@
       "weight_hint": "Só para votações com voto ponderado."
     },
     "import": {
+      "name_rows_skipped_one": "{{count}} linha não foi importada porque não tem nome nem apelido: linha {{lines}}.",
+      "name_rows_skipped_many": "{{count}} linhas não foram importadas porque não têm nome nem apelido: linhas {{lines}}.",
+      "name_rows_skipped_other": "{{count}} linhas não foram importadas porque não têm nome nem apelido: linhas {{lines}}.",
       "password_rows_skipped_one": "{{count}} linha não foi importada porque a sua palavra-passe não cumpre os requisitos (pelo menos 6 caracteres, com uma letra e um número): linha {{lines}}.",
       "password_rows_skipped_many": "{{count}} linhas não foram importadas porque a sua palavra-passe não cumpre os requisitos (pelo menos 6 caracteres, com uma letra e um número): linhas {{lines}}.",
       "password_rows_skipped_other": "{{count}} linhas não foram importadas porque a sua palavra-passe não cumpre os requisitos (pelo menos 6 caracteres, com uma letra e um número): linhas {{lines}}."
@@ -950,7 +953,7 @@
         "edit_label": "{{field}}, linha {{row}}",
         "filter_label": "Linhas a mostrar",
         "fix_email": "Este email não é válido. Corrige-o ou a pessoa é importada sem ele.",
-        "fix_name": "Adiciona o nome.",
+        "fix_name": "Adiciona o nome ou o apelido, ou a linha não é importada.",
         "fix_password": "Esta palavra-passe é demasiado fraca: usa pelo menos 6 caracteres, com uma letra e um número, ou a linha não é importada.",
         "fix_phone": "Este telemóvel não é válido. Usa algarismos, com o indicativo do país (+34…) se for do estrangeiro.",
         "fixed": "Corrigido",

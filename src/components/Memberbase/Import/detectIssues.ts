@@ -38,10 +38,13 @@ const filled = (value?: string) => Boolean(value?.trim())
 export const hasInvalidPassword = (record: MemberRecord) =>
   filled(record.password) && !isValidMemberPassword(record.password!)
 
+/** A row with neither a name nor a surname: it isn't imported, as a member needs one of the two. */
+export const hasNoName = (record: MemberRecord) => !filled(record.name) && !filled(record.surname)
+
 /** The problems of one row, in the order they're best fixed. */
 export const rowIssues = (record: MemberRecord): RowIssue[] => {
   const issues: RowIssue[] = []
-  if (!filled(record.name) && !filled(record.surname)) issues.push({ kind: 'no_name', field: 'name' })
+  if (hasNoName(record)) issues.push({ kind: 'no_name', field: 'name' })
   if (filled(record.email) && !isValidEmail(record.email)) issues.push({ kind: 'invalid_email', field: 'email' })
   if (filled(record.phone) && !isValidPhone(record.phone)) issues.push({ kind: 'invalid_phone', field: 'phone' })
   if (hasInvalidPassword(record)) issues.push({ kind: 'invalid_password', field: 'password' })

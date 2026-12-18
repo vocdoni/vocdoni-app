@@ -20,7 +20,7 @@ import { type MemberFieldId, useMemberFields } from '../fields'
 import { getStoredImportJobId, readAccountId, setStoredImportJobId } from '../importJobStorage'
 import { membersListPath } from '../membersHandoff'
 import { autoMatch, type ColumnTarget } from './autoMatch'
-import { detectIssues, type DuplicateGroup, hasInvalidPassword } from './detectIssues'
+import { detectIssues, type DuplicateGroup, hasInvalidPassword, hasNoName } from './detectIssues'
 import { DoneStep, type NextAction } from './DoneStep'
 import { FileSummary } from './FileSummary'
 import { MatchStep } from './MatchStep'
@@ -170,9 +170,10 @@ export const MembersImport = () => {
 
   const submit = async () => {
     if (!table || submitGuard.current) return
-    // A password that doesn't meet the requirements leaves its whole row out
-    const skipped = included.filter((row) => hasInvalidPassword(records[row]))
-    const rows = included.filter((row) => !hasInvalidPassword(records[row]))
+    // A password that doesn't meet the requirements, or a row without a name, leaves its whole row out
+    const unnamed = included.filter((row) => hasNoName(records[row]))
+    const skipped = included.filter((row) => !hasNoName(records[row]) && hasInvalidPassword(records[row]))
+    const rows = included.filter((row) => !hasNoName(records[row]) && !hasInvalidPassword(records[row]))
     if (!rows.length) return
     const payload = buildMembersPayload(table, targets, records, rows)
     submitGuard.current = true
@@ -205,6 +206,20 @@ export const MembersImport = () => {
               '{{count}} rows were not imported because their password does not meet the requirements (at least 6 characters, including a letter and a number): lines {{lines}}.',
             count: skipped.length,
             lines: skipped.map((row) => table.rowNumbers[row]).join(', '),
+          }),
+          duration: null,
+          isClosable: true,
+        })
+      }
+      if (unnamed.length) {
+        toast({
+          type: 'warning',
+          description: t('memberbase.import.name_rows_skipped', {
+            defaultValue_one: '{{count}} row was not imported because it has no name or surname: line {{lines}}.',
+            defaultValue_other:
+              '{{count}} rows were not imported because they have no name or surname: lines {{lines}}.',
+            count: unnamed.length,
+            lines: unnamed.map((row) => table.rowNumbers[row]).join(', '),
           }),
           duration: null,
           isClosable: true,

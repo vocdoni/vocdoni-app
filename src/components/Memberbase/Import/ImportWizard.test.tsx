@@ -451,6 +451,22 @@ describe('MembersImport', () => {
     ).toBeInTheDocument()
   })
 
+  it('leaves out the rows with neither a name nor a surname, and says so', async () => {
+    const user = userEvent.setup()
+    renderWizard()
+    await upload(user, 'Name;Email\nAnna;anna@example.org\n;joan@example.org\n')
+
+    await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+    expect(await screen.findByText('Add their name or surname, or the row isn’t imported.')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Import 1 member' }))
+
+    await waitFor(() => expect(members.mutateAsync).toHaveBeenCalledTimes(1))
+    expect(members.mutateAsync).toHaveBeenCalledWith([{ name: 'Anna', email: 'anna@example.org' }])
+    expect(
+      await screen.findByText('1 row was not imported because it has no name or surname: line 3.')
+    ).toBeInTheDocument()
+  })
+
   it('calls no API when every row is left out for its password', async () => {
     setReactProvidersMock({
       useOrganization: () => ({ organization: { address: '0x00000000000000000000000000000000000000AA' } }),

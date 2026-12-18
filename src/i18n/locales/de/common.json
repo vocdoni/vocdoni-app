@@ -672,6 +672,8 @@
       "weight_hint": "Nur für gewichtete Abstimmungen."
     },
     "import": {
+      "name_rows_skipped_one": "{{count}} Zeile wurde nicht importiert, weil sie weder Vor- noch Nachnamen hat: Zeile {{lines}}.",
+      "name_rows_skipped_other": "{{count}} Zeilen wurden nicht importiert, weil sie weder Vor- noch Nachnamen haben: Zeilen {{lines}}.",
       "password_rows_skipped_one": "{{count}} Zeile wurde nicht importiert, weil das Passwort die Anforderungen nicht erfüllt (mindestens 6 Zeichen, darunter ein Buchstabe und eine Zahl): Zeile {{lines}}.",
       "password_rows_skipped_other": "{{count}} Zeilen wurden nicht importiert, weil das Passwort die Anforderungen nicht erfüllt (mindestens 6 Zeichen, darunter ein Buchstabe und eine Zahl): Zeilen {{lines}}."
     },
@@ -917,7 +919,7 @@
         "edit_label": "{{field}}, Zeile {{row}}",
         "filter_label": "Angezeigte Zeilen",
         "fix_email": "Diese E-Mail-Adresse ist ungültig. Korrigiere sie, sonst wird die Person ohne sie importiert.",
-        "fix_name": "Füge den Namen hinzu.",
+        "fix_name": "Füge den Vor- oder Nachnamen hinzu, sonst wird die Zeile nicht importiert.",
         "fix_password": "Dieses Passwort ist zu schwach: Verwende mindestens 6 Zeichen, darunter einen Buchstaben und eine Zahl, sonst wird die Zeile nicht importiert.",
         "fix_phone": "Diese Handynummer ist ungültig. Nutze Ziffern, bei ausländischen Nummern mit Ländervorwahl (+49…).",
         "fixed": "Korrigiert",
