@@ -356,10 +356,14 @@ describe('cspAuthComponents.CspAuthCodeForm', () => {
     expect(resend).toHaveAccessibleDescription('You can request it again in 42s')
   })
 
-  it('shows a countdown with no notice outside any live region', async () => {
-    await renderCodeForm({ notice: 'You can request it again in 42s', resendDisabled: true })
+  it('announces a countdown with no notice of its own once, at its first value', async () => {
+    const { rerender } = render(<CodeHarness notice='You can request it again in 42s' resendDisabled />)
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('You can request it again in 42s'))
+    rerender(<CodeHarness notice='You can request it again in 41s' resendDisabled />)
 
-    expect(screen.queryByRole('status')).toBeNull()
-    expect(screen.getByText('You can request it again in 42s')).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('You can request it again in 42s')
+    expect(screen.getByRole('button', { name: 'Resend code' })).toHaveAccessibleDescription(
+      'You can request it again in 41s'
+    )
   })
 })

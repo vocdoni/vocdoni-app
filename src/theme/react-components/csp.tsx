@@ -23,6 +23,7 @@ import {
   PinInputRoot,
   Stack,
   Text,
+  VisuallyHidden,
   VStack,
   type BoxProps,
   type ButtonProps,
@@ -174,6 +175,11 @@ export const cspAuthComponents: ComponentsPartialDefinition = {
     }) => {
       const countdownId = useId()
       const { status, countdown } = splitResendCountdown(notice, resendDisabled)
+      // A countdown with no notice of its own (a resend refused for its wait) is announced once, at its first value.
+      const [announced, setAnnounced] = useState<string>()
+      useEffect(() => {
+        setAnnounced((previous) => (countdown && !status ? (previous ?? countdown) : undefined))
+      }, [countdown, status])
       // Zag reports the boxes joined, so feeding that back would shift the digits after a cleared box left. The boxes
       // are kept by position here, and the joined digits still go upstream.
       const [digits, setDigits] = useState(() => Array.from({ length }, (_, index) => code[index] ?? ''))
@@ -213,6 +219,8 @@ export const cspAuthComponents: ComponentsPartialDefinition = {
               <Text role='status' textStyle='body-sm' color='fg.muted'>
                 {status}
               </Text>
+            ) : announced ? (
+              <VisuallyHidden role='status'>{announced}</VisuallyHidden>
             ) : null}
             {countdown ? (
               <Text id={countdownId} textStyle='body-sm' color='fg.muted'>
