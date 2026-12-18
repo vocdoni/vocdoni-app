@@ -112,6 +112,25 @@ describe('useRevertImport', () => {
     expect(bearedFetch).toHaveBeenCalledWith('organizations/0xorg/members/imports/imp1/revert', { method: 'POST' })
     expect(reverted).toEqual({ jobId: 'undo1' })
   })
+
+  it('refetches the import record once the undo is accepted', async () => {
+    const bearedFetch = vi.fn(async (url: string, options?: { method?: string }) =>
+      options?.method === 'POST' ? { jobId: 'undo1' } : { id: 'imp1', status: 'completed' }
+    )
+    const { wrapper } = setup(bearedFetch)
+    const { result } = renderHook(() => ({ record: useImportRecord('imp1'), revert: useRevertImport() }), { wrapper })
+    await waitFor(() => expect(result.current.record.data?.status).toBe('completed'))
+    const readsBefore = bearedFetch.mock.calls.filter(
+      ([url]) => url === 'organizations/0xorg/members/imports/imp1'
+    ).length
+
+    await act(() => result.current.revert.mutateAsync('imp1'))
+    await waitFor(() =>
+      expect(
+        bearedFetch.mock.calls.filter(([url]) => url === 'organizations/0xorg/members/imports/imp1').length
+      ).toBeGreaterThan(readsBefore)
+    )
+  })
 })
 
 describe('review queue', () => {

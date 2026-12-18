@@ -148,7 +148,6 @@ export type MemberDuplicatesResponse = {
   duplicates: MemberDuplicate[]
 }
 
-// A tracked import's record is polled while it runs, so the result screen can show its figures
 const IMPORT_RECORD_POLL_MS = 2000
 
 const memberIdsOf = (data: unknown): string[] => {
@@ -234,10 +233,13 @@ export const useImportRecord = (importId: string | null) => {
   })
 }
 
-// Answers 202 with the undo job; the refusals are read with revertErrorKind.
+// Answers 202 with the undo job; the refusals are read with revertErrorKind. The record is refetched on success,
+// so the undo's status is polled from there.
 export const useRevertImport = () => {
   const { bearedFetch } = useAuth()
   const { organization } = useOrganization()
+  const queryClient = useQueryClient()
+  const address = organization?.address
 
   return useMutation<RevertImportResponse, Error, string>({
     mutationFn: (importId) =>
@@ -248,6 +250,8 @@ export const useRevertImport = () => {
         ).replace('{importId}', importId),
         { method: 'POST' }
       ),
+    onSuccess: (_, importId) =>
+      queryClient.invalidateQueries({ queryKey: QueryKeys.organization.membersImport(address, importId) }),
   })
 }
 
