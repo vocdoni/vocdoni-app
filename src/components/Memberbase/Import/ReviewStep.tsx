@@ -53,10 +53,6 @@ type ReviewStepProps = {
 
 const displayName = (record: MemberRecord) => [record.name, record.surname].filter(Boolean).join(' ')
 
-/** The field a problem is fixed in, given what was typed: an email or mobile can fix "no contact". */
-const fieldFor = (issue: RowIssue, value: string): MemberFieldId =>
-  issue.kind === 'no_contact' && value && !value.includes('@') ? 'phone' : issue.field
-
 export const ReviewStep = ({
   table,
   records,
@@ -113,7 +109,7 @@ export const ReviewStep = ({
   const commit = (row: number, issue: RowIssue, value: string, moveOn: boolean) => {
     const changed = value.trim() !== (records[row][issue.field] ?? '')
     if (changed) {
-      onEdit(row, fieldFor(issue, value.trim()), value.trim())
+      onEdit(row, issue.field, value.trim())
       setFixed((previous) => new Set(previous).add(row))
     }
     if (!moveOn) return
@@ -137,9 +133,6 @@ export const ReviewStep = ({
     invalid_phone: t('members.import.review.fix_phone', {
       defaultValue: 'This mobile isn’t valid. Use digits, with the country code (+34…) if it’s from abroad.',
     }),
-    no_contact: t('members.import.review.fix_contact', {
-      defaultValue: 'Add an email or mobile, or they won’t get a voting code.',
-    }),
     no_name: t('members.import.review.fix_name', { defaultValue: 'Add their name.' }),
     invalid_password: t('members.import.review.fix_password', {
       defaultValue:
@@ -149,7 +142,6 @@ export const ReviewStep = ({
   const placeholders: Record<IssueKind, string> = {
     invalid_email: t('members.import.review.placeholder_email', { defaultValue: 'Email' }),
     invalid_phone: t('members.import.review.placeholder_phone', { defaultValue: 'Mobile' }),
-    no_contact: t('members.import.review.placeholder_contact', { defaultValue: 'Email or mobile' }),
     no_name: t('members.import.review.placeholder_name', { defaultValue: 'Name' }),
     invalid_password: t('members.fields.password', { defaultValue: 'Password' }),
   }
