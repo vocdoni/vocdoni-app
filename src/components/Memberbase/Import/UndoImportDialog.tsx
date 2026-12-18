@@ -80,6 +80,14 @@ export const UndoImportDialog = ({ record, onConfirm, pending, ...dialogProps }:
   )
 }
 
+/** The undo may or may not have run: the job and the record could not say. Nothing is claimed either way. */
+export const RevertUnconfirmedMessage = () => {
+  const { t } = useTranslation()
+  return t('members.import.undo.unconfirmed', {
+    defaultValue: 'We could not confirm whether this import was undone. Reload the page to see its current state.',
+  })
+}
+
 /** The one reason an undo was refused, in a sentence. Nothing changed in any refusal. */
 export const RevertRefusalMessage = ({ refusal }: { refusal: RevertRefusal }) => {
   const { t } = useTranslation()
