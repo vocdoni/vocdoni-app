@@ -426,11 +426,29 @@ export const useMemberForm = ({
     )
   }
 
+  // A save runs its number check before it submits, so isSubmitting does not cover that wait. Shared by the
+  // buttons and the bought draft's resend, so a second submit during the wait is refused.
+  const [saving, setSaving] = useState(false)
+  const saveInFlight = useRef(false)
+  // onBeforeSubmit runs only when the save starts, so a refused second submit changes nothing
+  const submitOnce = (onBeforeSubmit?: () => void) => {
+    if (saveInFlight.current || isSubmitting) return
+    saveInFlight.current = true
+    setSaving(true)
+    onBeforeSubmit?.()
+    void methods
+      .handleSubmit(onSubmit)()
+      .finally(() => {
+        saveInFlight.current = false
+        setSaving(false)
+      })
+  }
+
   // After the render that holds the kept password, so onSubmit sends it
   useEffect(() => {
     if (!autoSubmit) return
     setAutoSubmit(false)
-    void methods.handleSubmit(onSubmit)()
+    submitOnce()
   }, [autoSubmit])
 
   return {
@@ -441,6 +459,8 @@ export const useMemberForm = ({
     onSubmit,
     isEdit,
     isSubmitting,
+    saving,
+    submitOnce,
     hasChanges,
     fieldValidations,
     hadPhone,

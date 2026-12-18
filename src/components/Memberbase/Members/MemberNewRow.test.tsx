@@ -325,7 +325,30 @@ describe('MemberNewForm refused add', () => {
     clearMemberDraft()
     addMutate.mockReset()
     buyRoomAction.mockReset()
+    checksState.lookupGate = undefined
     setReactProvidersMock({ useOrganization: () => ({ organization: { address: ORG } }) })
+  })
+
+  it('refuses a second save while a bought draft waits for its number check', async () => {
+    const user = userEvent.setup()
+    const onClose = vi.fn()
+    let releaseLookup = () => {}
+    checksState.lookupGate = new Promise<void>((resolve) => (releaseLookup = resolve))
+    tableState.columns = [{ id: 'memberNumber', label: 'Member number' }, ...NAME_COLUMNS]
+    addMutate.mockImplementation((_payload, options) => options.onSuccess({ count: 1, memberIds: ['m1'] }))
+    saveMemberDraft({ organization: ORG, processId, values: { ...values, memberNumber: '0058' } })
+    markMemberDraftBought(processId)
+    render(<MemberNewForm onClose={onClose} />)
+
+    // Looked up by its text: a loading button hides its label, so it has no accessible name
+    const save = (await screen.findByText('Save member')).closest('button')!
+    await waitFor(() => expect(save).toBeDisabled())
+    expect(screen.getByRole('button', { name: 'Discard changes' })).toBeDisabled()
+    await user.click(save)
+    releaseLookup()
+
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1))
+    expect(addMutate).toHaveBeenCalledTimes(1)
   })
 
   it('keeps the refused member once the user chooses to buy, without the plaintext password', async () => {
