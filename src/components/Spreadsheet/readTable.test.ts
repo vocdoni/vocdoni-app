@@ -68,6 +68,14 @@ describe('decodeText', () => {
     expect(decodeText(bytes)).toEqual({ text: 'Núria;Jos\ufffd;a', encoding: 'utf-8' })
   })
 
+  it('keeps UTF-8 when its replacement characters are in the file or come from one malformed sequence', () => {
+    // A stored U+FFFD is valid UTF-8, and a CESU-8 emoji (ED A0 BD ED B8 80) is one bad spot, not six
+    const stored = new Uint8Array([...new TextEncoder().encode('Jos\ufffd;Mar\ufffda;Peña;'), 0xe9])
+    const cesu = new Uint8Array([...new TextEncoder().encode('Peña;'), 0xed, 0xa0, 0xbd, 0xed, 0xb8, 0x80])
+    expect(decodeText(stored)).toEqual({ text: 'Jos\ufffd;Mar\ufffda;Peña;\ufffd', encoding: 'utf-8' })
+    expect(decodeText(cesu).encoding).toBe('utf-8')
+  })
+
   it('reads Windows-1252 when a byte pair in it happens to be valid UTF-8', () => {
     // "Í" (0xcd) before a non-breaking space (0xa0) is also the UTF-8 encoding of U+0360
     const bytes = new Uint8Array([
