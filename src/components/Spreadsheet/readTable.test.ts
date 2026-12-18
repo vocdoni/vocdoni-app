@@ -204,6 +204,14 @@ describe('normaliseDate', () => {
   it('still swaps a part above 12 into the day in a month-first file', () => {
     expect(normaliseDate('31/12/1990', today, 'mdy')?.date).toBe('1990-12-31')
   })
+
+  it('is not day-first when a day-first file is swapped into a month-first date', () => {
+    expect(normaliseDate('12/31/1990', today, 'dmy')).toEqual({ date: '1990-12-31', dayFirst: false })
+  })
+
+  it('is day-first when a month-first file is swapped into a day-first date', () => {
+    expect(normaliseDate('31/12/1990', today, 'mdy')).toEqual({ date: '1990-12-31', dayFirst: true })
+  })
 })
 
 describe('detectDateOrder', () => {
