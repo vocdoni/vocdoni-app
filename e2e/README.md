@@ -232,18 +232,20 @@ stays in the test account. A run cancelled before that cleanup is swept by
 against a deployed environment instead of the local stack. It only exists in remote mode:
 
 ```bash
-E2E_REMOTE=1 E2E_INBOX=mailtm \
+E2E_REMOTE=1 E2E_INBOX=qamail QA_MAIL_READ_TOKEN=<token> \
 APP_URL=https://app-stg.vocdoni.io SAAS_URL=https://saas-api-stg.vocdoni.net \
 pnpm exec playwright test --project smoke
 ```
 
 - `E2E_REMOTE=1` drops the `webServer` and the `chromium`/`mobile-chrome` projects for a single `smoke` project
   (desktop chromium, no retries); `APP_URL` and `SAAS_URL` are required. Without it, `smoke/**` is ignored.
-- `E2E_INBOX=mailtm` reads mail through [mail.tm](https://docs.mail.tm) instead of MailHog (`helpers/mailtm.ts`): the
-  run's admin and the members whose codes it reads get throwaway mailboxes, created with `newMailbox`. mail.tm
-  delivers within seconds or loses the mail, so the smoke cases wait 30 s: a code is then sent again once
-  (`codeWithResend`), and a mail nothing can ask for again is skipped (`mailOrNote`); the run issue notes either next
-  to the case.
+- `E2E_INBOX=qamail` reads mail from Vocdoni's catch-all `*@qa.vocdoni.net` (`helpers/qamail.ts`, the qa-mail
+  Worker in vocdoni-infra `cloudflare/qa-mail`), with `QA_MAIL_READ_TOKEN` (same name in Bitwarden and as the
+  workflow's secret). `E2E_INBOX=mailtm` uses [mail.tm](https://docs.mail.tm) instead
+  (`helpers/mailtm.ts`), which needs no token but loses mail now and then. Either way the run's admin and the members
+  whose codes it reads get throwaway addresses from `newMailbox`. A mail either arrives within seconds or is lost, so
+  the smoke cases wait 30 s: a code is then sent again once (`codeWithResend`), and a mail nothing can ask for again
+  is skipped (`mailOrNote`); the run issue notes either next to the case.
 - Test titles start with the checklist case id (`A4 sign in with a password`). The files run in checklist order, and
   each case starts from what the earlier ones left (the account, the members, the group, the vote), kept in a state
   file in the OS temp dir, so a failed case skips the cases that need what it should have left. A1-A2 sign up the

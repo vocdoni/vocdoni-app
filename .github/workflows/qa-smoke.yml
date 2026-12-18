@@ -127,7 +127,8 @@ jobs:
         id: smoke
         env:
           E2E_REMOTE: '1'
-          E2E_INBOX: mailtm
+          E2E_INBOX: qamail
+          QA_MAIL_READ_TOKEN: ${{ secrets.QA_MAIL_READ_TOKEN }}
           PLAYWRIGHT_JSON_OUTPUT_NAME: qa-smoke/results.json
         run: |
           set -uo pipefail

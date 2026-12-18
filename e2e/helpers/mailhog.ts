@@ -1,10 +1,12 @@
 import { uniqueEmail } from './data'
 import { createMailtmAddress, mailtmInbox } from './mailtm'
+import { createQamailAddress, qamailInbox } from './qamail'
 
 /**
  * Reads the emails the saas-backend sends, out of the MailHog inbox the
  * integration stack runs (integration/docker-compose.ci.yml), or out of
- * mail.tm mailboxes with E2E_INBOX=mailtm (a deployed environment, see mailtm.ts).
+ * real inboxes on a deployed environment: E2E_INBOX=qamail (qamail.ts) or
+ * E2E_INBOX=mailtm (mailtm.ts).
  *
  * This is the piece the whole suite exists for: OTP codes and verification
  * links are invisible in dev and unassertable in CI without it. The same inbox
@@ -94,14 +96,19 @@ const request = async <T>(path: string, init?: RequestInit): Promise<T> => {
   return response.status === 204 ? (undefined as T) : ((await response.json()) as T)
 }
 
-const useMailtm = process.env.E2E_INBOX === 'mailtm'
+const inbox = process.env.E2E_INBOX
+const useMailtm = inbox === 'mailtm'
+// Real inboxes stamp mail with their own clock, which this machine's may run ahead of.
+const remoteInbox = useMailtm || inbox === 'qamail'
 
 /**
- * A fresh address the inbox can read. MailHog catches anything, so it is just a unique one; mail.tm needs the mailbox
- * created first.
+ * A fresh address the inbox can read. MailHog and qa-mail catch anything, so it is just a unique one; mail.tm needs
+ * the mailbox created first.
  */
-export const newMailbox = (prefix: string): Promise<string> =>
-  useMailtm ? createMailtmAddress(prefix) : Promise.resolve(uniqueEmail(prefix))
+export const newMailbox = (prefix: string): Promise<string> => {
+  if (useMailtm) return createMailtmAddress(prefix)
+  return Promise.resolve(inbox === 'qamail' ? createQamailAddress(prefix) : uniqueEmail(prefix))
+}
 
 const mailhogInbox = async (recipient: string): Promise<Email[]> => {
   const data = await request<{ items?: MailHogMessage[] }>(
@@ -111,8 +118,10 @@ const mailhogInbox = async (recipient: string): Promise<Email[]> => {
 }
 
 /** Every message currently addressed to `recipient`, newest first. */
-export const inboxFor = (recipient: string): Promise<Email[]> =>
-  useMailtm ? mailtmInbox(recipient) : mailhogInbox(recipient)
+export const inboxFor = (recipient: string): Promise<Email[]> => {
+  if (useMailtm) return mailtmInbox(recipient)
+  return inbox === 'qamail' ? qamailInbox(recipient) : mailhogInbox(recipient)
+}
 
 export type WaitForEmailOptions = {
   /** Recipient address to search for. */
@@ -139,8 +148,9 @@ export const waitForEmail = async ({
 }: WaitForEmailOptions): Promise<Email> => {
   const deadline = Date.now() + timeoutMs
   let lastSeen: Email[] = []
-  // mail.tm stamps messages to the second, so a mail sent within the trigger's own second would read as older.
-  const after = since && useMailtm ? new Date(Math.floor(since.getTime() / 1000) * 1000 - 1) : since
+  // mail.tm stamps messages to the second, and a real inbox's clock may lag this one: a mail sent within the
+  // trigger's own second would read as older.
+  const after = since && remoteInbox ? new Date(Math.floor(since.getTime() / 1000) * 1000 - 1) : since
 
   while (Date.now() < deadline) {
     lastSeen = await inboxFor(to)
