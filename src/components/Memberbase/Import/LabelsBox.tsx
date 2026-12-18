@@ -40,39 +40,54 @@ export const LabelsBox = ({ labels, max, choice, onChange, plan }: LabelsBoxProp
     })
   }
 
-  // One figure per label, or one when they all reach the same members; the rest is said when some already have it
+  // Full sentences: one figure when the labels reach the same members, one per label otherwise
   const counts = plan.chosenCounts.map((count) => ({ name: nameOf(count.label), members: count.members }))
-  const sameCount = counts.every((count) => count.members === counts[0]?.members)
+  const reaching = counts.filter((count) => count.members > 0)
   let sentence = t('members.import.labels.summary_empty', {
     defaultValue: 'Pick a label, or type the name of the new one.',
   })
   if (counts.length > 0) {
-    const parts = sameCount
-      ? [
-          t('members.import.labels.summary_same', {
-            labels: join(counts.map((count) => `«${count.name}»`)),
-            count: counts[0].members,
-            defaultValue_one: '{{labels}} to 1 member',
-            defaultValue_other: '{{labels}} to {{count}} members',
-          }),
-        ]
-      : counts.map((count) =>
-          t('members.import.labels.summary_each', {
-            label: count.name,
-            count: count.members,
-            defaultValue_one: '«{{label}}» to 1 member',
-            defaultValue_other: '«{{label}}» to {{count}} members',
+    const quoted = join(counts.map((count) => `«${count.name}»`))
+    if (plan.reached === 0) {
+      sentence = t('members.import.labels.summary_none', {
+        defaultValue: 'No member in the file gets these labels.',
+      })
+    } else if (reaching.length === 0) {
+      sentence = t('members.import.labels.summary_everyone', {
+        labels: quoted,
+        defaultValue: 'Everyone already has {{labels}}.',
+      })
+    } else {
+      const same = reaching.length === counts.length && reaching.every((count) => count.members === reaching[0].members)
+      sentence = same
+        ? t('members.import.labels.summary_same', {
+            labels: quoted,
+            count: reaching[0].members,
+            defaultValue_one: '{{labels}} will be added to 1 member.',
+            defaultValue_other: '{{labels}} will be added to {{count}} members.',
           })
-        )
-    sentence = join(parts) + '.'
-    if (plan.chosenCounts.some((count) => count.members < plan.reached)) {
-      sentence +=
-        ' ' +
-        t('members.import.labels.summary_rest', {
-          count: counts.length,
-          defaultValue_one: 'The rest already have it.',
-          defaultValue_other: 'The rest already have them.',
-        })
+        : t('members.import.labels.summary_each', {
+            list: join(
+              reaching.map((count) =>
+                t('members.import.labels.summary_each_item', {
+                  label: count.name,
+                  count: count.members,
+                  defaultValue_one: '«{{label}}» to 1 member',
+                  defaultValue_other: '«{{label}}» to {{count}} members',
+                })
+              )
+            ),
+            defaultValue: 'Labels will be added: {{list}}.',
+          })
+      if (counts.some((count) => count.members < plan.reached)) {
+        sentence +=
+          ' ' +
+          t('members.import.labels.summary_rest', {
+            count: counts.length,
+            defaultValue_one: 'The rest already have it.',
+            defaultValue_other: 'The rest already have them.',
+          })
+      }
     }
     if (plan.create.length > 0) {
       sentence +=
@@ -90,7 +105,7 @@ export const LabelsBox = ({ labels, max, choice, onChange, plan }: LabelsBoxProp
       <SectionHeader
         title={t('members.import.labels.title', { defaultValue: 'Label the members of this file' })}
         description={t('members.import.labels.slots', {
-          count: plan.free,
+          count: plan.freeForBox,
           max,
           defaultValue_one: '1 of {{max}} labels free',
           defaultValue_other: '{{count}} of {{max}} labels free',
@@ -104,11 +119,14 @@ export const LabelsBox = ({ labels, max, choice, onChange, plan }: LabelsBoxProp
           </Fieldset.HelperText>
         )}
         <LabelPills labels={labels} selected={choice.labelIds} onToggle={toggleLabel}>
-          {(plan.free > 0 || choice.newName !== null) && (
+          {(plan.freeForBox > 0 || choice.newName !== null) && (
             <Checkbox.Root
               layout='pill'
               checked={choice.newName !== null}
-              onCheckedChange={() => onChange({ ...choice, newName: choice.newName === null ? '' : null })}
+              onCheckedChange={() => {
+                setNameBlurred(false)
+                onChange({ ...choice, newName: choice.newName === null ? '' : null })
+              }}
             >
               <Checkbox.HiddenInput />
               <Checkbox.Control />
@@ -116,7 +134,7 @@ export const LabelsBox = ({ labels, max, choice, onChange, plan }: LabelsBoxProp
             </Checkbox.Root>
           )}
         </LabelPills>
-        {plan.free === 0 && choice.newName === null && (
+        {plan.freeForBox === 0 && choice.newName === null && (
           <Fieldset.HelperText>
             {t('members.import.labels.no_room_hint', {
               defaultValue: 'You have no free labels. Delete one under Labels to create another.',
