@@ -251,6 +251,13 @@ export const MembersImport = () => {
     const unchanged = new Set(plan.groups.unchanged.map(({ row }) => row))
     return labelPlan.labelledRows.filter((row) => unchanged.has(row)).length
   }, [plan, labelPlan])
+  // The unchanged members with a mobile or a password: the check cannot compare those, so the import is sent for them.
+  // The check payload has no passwords, so a password is counted from the file's record
+  const uncomparedUnchanged = useMemo(
+    () =>
+      plan.groups.unchanged.filter(({ row, verdict }) => verdict.uncompared?.length || records[row]?.password).length,
+    [plan, records]
+  )
 
   // The picked values are the labels column's: another column, or none, starts them over
   const onTargetsChange = (next: ColumnTarget[]) => {
@@ -584,14 +591,25 @@ export const MembersImport = () => {
     checkRow(row, toRecords(table, targets, nextEdits, nameOrder))
   }
 
+  // A row whose answer changes what the check said about it waits for the check again, not for its old verdict
+  const forgetVerdict = (row: number) =>
+    setVerdicts((previous) => {
+      if (previous[row] === undefined) return previous
+      const next = [...previous]
+      delete next[row]
+      return next
+    })
+
   // The rows the keep drops change: the check runs again for the rows left in it (see `droppedIds`)
-  const onKeep = (groupId: string, row: number | null) =>
+  const onKeep = (groupId: string, row: number | null) => {
     setAnswers((previous) => {
       const keeps = { ...previous.keeps }
       if (row === null) delete keeps[groupId]
       else keeps[groupId] = row
       return { ...previous, keeps }
     })
+    if (row !== null) forgetVerdict(row)
+  }
 
   const onWithout = (row: number, field: DroppableField, without: boolean) =>
     setAnswers((previous) => {
@@ -600,7 +618,7 @@ export const MembersImport = () => {
     })
 
   // Leaving out a group's kept row drops its keep, so putting it back reopens the group
-  const onOut = (row: number, out: boolean) =>
+  const onOut = (row: number, out: boolean) => {
     setAnswers((previous) => {
       const next = new Set(previous.out)
       if (out) next.add(row)
@@ -609,6 +627,12 @@ export const MembersImport = () => {
       if (out) Object.keys(keeps).forEach((groupId) => keeps[groupId] === row && delete keeps[groupId])
       return { ...previous, keeps, out: next }
     })
+    // The one row left in its group is kept by elimination: its verdict waits for the check again
+    const duplicate = report.duplicates.find((group) => group.rows.includes(row))
+    if (!out || !duplicate) return
+    const left = duplicate.rows.filter((member) => member !== row && !answers.out.has(member))
+    if (left.length === 1) forgetVerdict(left[0])
+  }
 
   const pageCopy = (): { title: string; subtitle?: string } => {
     if (step === 'match')
@@ -737,6 +761,7 @@ export const MembersImport = () => {
               }
               labelsBlocked={labelsBlocked}
               labelled={labelledUnchanged}
+              uncomparedUnchanged={uncomparedUnchanged}
               refreshing={refreshing}
             />
           </>

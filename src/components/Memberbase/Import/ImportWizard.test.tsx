@@ -929,6 +929,32 @@ describe('MembersImport', () => {
     expect(members.check).toHaveBeenLastCalledWith({ members: [{ name: 'Anna', email: 'same@example.org' }] })
   })
 
+  it('imports an unchanged member whose only new value is a password, which the check cannot compare', async () => {
+    setReactProvidersMock({
+      useOrganization: () => ({ organization: { address: '0x00000000000000000000000000000000000000AA' } }),
+    })
+    members.check.mockImplementation(async ({ members: sent }) =>
+      checked(sent.map(() => ({ status: 'unchanged', memberId: 'member-1' })))
+    )
+    const user = userEvent.setup()
+    renderWizard()
+    await upload(user, 'Name;Email;Password\nAnna;anna@example.org;Secret123\n')
+    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(1))
+
+    const submit = await screen.findByRole('button', { name: 'Import the mobile or password of 1 member' })
+    expect(submit).toBeEnabled()
+    await user.click(submit)
+    await waitFor(() =>
+      expect(members.mutateAsync).toHaveBeenCalledWith(
+        expect.objectContaining({
+          members: [
+            expect.objectContaining({ id: 'member-1', email: 'anna@example.org', password: expect.any(String) }),
+          ],
+        })
+      )
+    )
+  })
+
   it('does not judge the kept row a duplicate again when the file is checked again', async () => {
     // The server marks a later copy of a row in the same request as a duplicate
     members.check.mockImplementation(async ({ members: sent }) =>

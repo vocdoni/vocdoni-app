@@ -470,6 +470,7 @@ describe('CheckStep', () => {
     const { callbacks } = setup({
       records: [{ name: 'A', email: 'a@x.org' }],
       verdicts: [verdict('unchanged', { memberId: 'm1', uncompared: ['phone'] })],
+      uncomparedUnchanged: 1,
     })
 
     const submit = await screen.findByRole('button', { name: 'Import the mobile or password of 1 member' })
