@@ -132,7 +132,7 @@ const FIELD_PROBLEM: Record<DroppableField, ProblemKind> = {
  * The row a duplicate group keeps: the one the admin chose, or the only row not left out. Undefined while the
  * group is open, or when every row is left out.
  */
-const keptRow = (group: DuplicateGroup, answers: CheckAnswers) => {
+export const keptRow = (group: DuplicateGroup, answers: CheckAnswers) => {
   const chosen = group.rows.find((row) => row === answers.keeps[group.id] && !answers.out.has(row))
   if (chosen !== undefined) return chosen
   const left = group.rows.filter((row) => !answers.out.has(row))

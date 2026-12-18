@@ -967,6 +967,7 @@
         "batch_title_other": "{{count}} Zeilen wurden möglicherweise nicht importiert",
         "check_again": "Erneut prüfen",
         "create_vote": "Abstimmung mit allen erstellen",
+        "done_heading": "Import abgeschlossen",
         "download_failed_one": "Zeile herunterladen",
         "download_failed_other": "Die {{count}} Zeilen herunterladen",
         "failed_batch": "Sie wurde möglicherweise nicht importiert.",
@@ -1319,6 +1320,7 @@
       "label": "Teilnehmerlisten und Filter"
     },
     "review": {
+      "added_as_new": "Das Mitglied wurde als neues Mitglied hinzugefügt.",
       "added_by": "Hinzugefügt durch {{file}}",
       "already_answered": "Das hat schon jemand beantwortet.",
       "answer_error": "Deine Antwort konnte nicht gespeichert werden. Versuche es noch einmal.",
@@ -1333,10 +1335,8 @@
       "compared": "Vergleich",
       "count_one": "{{count, number}} Mitglied zu prüfen",
       "count_other": "{{count, number}} Mitglieder zu prüfen",
-      "created": "{{name}} wurde als neues Mitglied hinzugefügt.",
       "different": "Abweichend",
       "drop": "Nicht importieren",
-      "dropped": "{{name}} wird nicht importiert.",
       "empty": "Nichts mehr zu prüfen",
       "empty_description": "Jedes Mitglied aus deinen Importen hat eine Antwort.",
       "import_title": "Durch einen Import hinzugefügte Mitglieder",
@@ -1348,6 +1348,7 @@
       "no_candidate": "Kein Mitglied deiner Liste passt zu diesem.",
       "none": "Kein Wert",
       "not_compared": "Nicht vergleichbar",
+      "not_imported": "Die Zeile wird nicht importiert.",
       "on_file": "Gespeichert",
       "question": "Ist das dasselbe Mitglied?",
       "reason": {
@@ -1366,7 +1367,7 @@
       "show_all": "Alle Mitglieder anzeigen",
       "source": "{{file}}, Zeile {{row}}",
       "title": "Zu prüfen",
-      "updated": "{{name}} wurde aus der Datei aktualisiert.",
+      "updated_from_file": "Das Mitglied wurde aus der Datei aktualisiert.",
       "which_candidate": "Welches Mitglied deiner Liste?"
     },
     "table": {

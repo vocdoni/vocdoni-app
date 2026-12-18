@@ -5,12 +5,14 @@ import type { ImportRecord, RevertRefusal } from '~queries/member-imports'
 
 type UndoImportDialogProps = Pick<ConfirmDialogProps, 'open' | 'onOpenChange'> & {
   record: ImportRecord
+  /** The import put labels on members, from the request or from a column: the undo takes them off */
+  hadLabels: boolean
   onConfirm: () => void
   pending: boolean
 }
 
 /** Says what the undo does to this import's members, rows and labels, and that a refused undo changes nothing. */
-export const UndoImportDialog = ({ record, onConfirm, pending, ...dialogProps }: UndoImportDialogProps) => {
+export const UndoImportDialog = ({ record, hadLabels, onConfirm, pending, ...dialogProps }: UndoImportDialogProps) => {
   const { t, i18n } = useTranslation()
   const when = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'long', timeStyle: 'short' }).format(
     new Date(record.createdAt)
@@ -54,7 +56,7 @@ export const UndoImportDialog = ({ record, onConfirm, pending, ...dialogProps }:
             })}
           </List.Item>
         )}
-        {record.labels.length > 0 && (
+        {hadLabels && (
           <List.Item>
             {t('members.import.undo.labels', {
               defaultValue: 'The labels this import added are taken off those members.',

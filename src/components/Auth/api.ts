@@ -90,9 +90,7 @@ export enum ErrorCode {
   MaxLabelsReached = 40189,
   LabelNameAlreadyExists = 40909,
   ImportBusy = 50302,
-  /**
-   * @public Answered by a review resolve of an item that is gone (B6).
-   */
+  /** Answered by a review resolve of an item that is gone */
   ReviewItemNotFound = 40191,
 }
 

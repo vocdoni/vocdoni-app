@@ -18,6 +18,7 @@ import {
   type CheckPlan,
   type DroppableField,
   type ReviewRow,
+  keptRow,
 } from './checkPlan'
 import { ChangedMembers, NewMembers } from './CheckMembers'
 import {
@@ -144,13 +145,6 @@ export const CheckStep = ({
 
   const byRow = new Map(plan.groups.review.map((item) => [item.row, item]))
   const groupOf = (row: number) => report.duplicates.find((duplicate) => duplicate.rows.includes(row))
-  // A group keeps its chosen row, or the only row not left out: that one is kept by elimination
-  const keptOf = (duplicate: DuplicateGroup) => {
-    const chosen = answers.keeps[duplicate.id]
-    if (chosen !== undefined) return chosen
-    const left = duplicate.rows.filter((row) => !answers.out.has(row))
-    return left.length === 1 ? left[0] : undefined
-  }
   const rowNumber = (row: number) => table.rowNumbers[row]
 
   // The review list: a card per row, one card per file duplicate, and the rows answered here that left review
@@ -626,7 +620,7 @@ export const CheckStep = ({
             records={records}
             rowNumberOf={rowNumber}
             placedAt={placedAt}
-            keptRow={keptOf(duplicate)}
+            keptRow={keptRow(duplicate, answers)}
             out={answers.out}
             onKeep={keepRow}
             onOut={outRow}

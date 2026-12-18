@@ -214,7 +214,7 @@ describe('ReviewSheet answers', () => {
     expect(mocks.toast).toHaveBeenCalledWith(
       expect.objectContaining({
         type: 'warning',
-        title: 'Ona Sala Prat was added as a new member. Some of it was not saved: the census could not take Ona Sala',
+        title: 'The member was added as a new member. Some of it was not saved: the census could not take Ona Sala',
       })
     )
   })
