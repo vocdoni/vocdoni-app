@@ -56,13 +56,17 @@ const BulkLabelsContent = ({ selection, onDone }: BulkLabelsContentProps) => {
   }
 
   // The members of the filter that this change flips: those without the label when adding, those with it when
-  // removing. Undefined when the filter is too big to read whole, so there is nothing to undo.
+  // removing. Undefined when they cannot be read whole, so the change goes ahead without an undo.
   const flippingIds = async (label: MemberLabel, adding: boolean) => {
     const filter: MemberFilter = adding
       ? { ...selection.filter, notLabels: [label.id] }
       : { ...selection.filter, labels: [...(selection.filter.labels ?? []), label.id] }
-    const { ids, complete } = await readIds(filter)
-    return complete ? ids : undefined
+    try {
+      const { ids, complete } = await readIds(filter)
+      return complete ? ids : undefined
+    } catch {
+      return undefined
+    }
   }
 
   // Adds the label to the selection, or removes it from the selection when every member has it

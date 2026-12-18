@@ -334,6 +334,26 @@ describe('BulkLabelsPopover', () => {
       expect(mocks.toast.mock.calls[0][0].action).toBeUndefined()
     })
 
+    it('still changes the members, without an undo, when their ids cannot be read', async () => {
+      const user = userEvent.setup()
+      mocks.summary = { matching: 4, labels: { l1: 1, l2: 0, l3: 0 } }
+      mocks.readIds.mockRejectedValue(new Error('network down'))
+      mocks.assign.mockResolvedValue({ matched: 4, labels: [{ id: 'l2', added: 3, removed: 0 }] })
+      renderPopover([], allSelection(4))
+      await openPopover()
+      await user.click(await screen.findByRole('checkbox', { name: 'Volunteers' }))
+
+      await waitFor(() => expect(mocks.toast).toHaveBeenCalledTimes(1))
+      expect(mocks.assign).toHaveBeenCalledWith({ add: ['l2'], filter: {} })
+      expect(mocks.toast).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: expect.stringContaining('You added "Volunteers" to 3 members'),
+          type: 'success',
+        })
+      )
+      expect(mocks.toast.mock.calls[0][0].action).toBeUndefined()
+    })
+
     it('keeps the counts out of session replays', async () => {
       mocks.summary = { matching: 4, labels: { l1: 4, l2: 1, l3: 0 } }
       renderPopover([], allSelection(4))
