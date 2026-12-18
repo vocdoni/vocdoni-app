@@ -1,11 +1,8 @@
 import { List, type DialogRootProps } from '@chakra-ui/react'
-import { useQueryClient } from '@tanstack/react-query'
-import { useOrganization } from '@vocdoni/react-components'
 import { useTranslation } from 'react-i18next'
 import { ConfirmDialog } from '~components/ui/ConfirmDialog'
 import { useToast } from '~components/Toast'
-import { QueryKeys } from '~src/queries/keys'
-import { useDeleteMembers, useMembersCount } from '~src/queries/members'
+import { useDeleteMembers, useInvalidateMembers, useMembersCount } from '~src/queries/members'
 import { type SelectedRow, useTable } from '../TableProvider'
 import { memberAlias } from './memberAlias'
 import { useGoToFirstPage } from './membersNavigation'
@@ -31,13 +28,12 @@ type DeleteMemberModalProps = {
 export const DeleteMemberModal = ({ isOpen, onClose, mode, rows, onDeleted, ...props }: DeleteMemberModalProps) => {
   const { t } = useTranslation()
   const toast = useToast()
-  const { organization } = useOrganization()
   const deleteMutation = useDeleteMembers()
   // Delete-all sends `{ all: true }`, so the dialog only needs the total, not the member rows.
   const { total: allTotal, isFetching: isFetchingAll } = useMembersCount()
   const { selectedRows: tableSelection, resetSelectedRows, toggleOne } = useTable()
   const selectedRows = rows ?? tableSelection
-  const queryClient = useQueryClient()
+  const invalidateMembers = useInvalidateMembers()
   const goToFirstPage = useGoToFirstPage()
   const selectedCount = mode === DeleteModes.SELECTED ? selectedRows.length : (allTotal ?? 0)
   const ids = selectedRows.map((member) => member.id)
@@ -64,10 +60,7 @@ export const DeleteMemberModal = ({ isOpen, onClose, mode, rows, onDeleted, ...p
       })
       goToFirstPage()
       onClose()
-      await queryClient.invalidateQueries({
-        queryKey: QueryKeys.organization.members(organization?.address),
-        exact: false,
-      })
+      await invalidateMembers()
     } catch (error) {
       toast({
         title: t('memberbase.delete_member.error', {

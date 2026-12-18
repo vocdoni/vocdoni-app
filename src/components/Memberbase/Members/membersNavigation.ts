@@ -31,3 +31,32 @@ export const writeMemberSort = (params: URLSearchParams, sort: MemberSort | null
     params.delete('sortOrder')
   }
 }
+
+// The members list at page 1 for a census (no id: all members), keeping the sort. A census always lists pages
+// of MEMBERS_PAGE_SIZE, so the page size is not kept.
+const censusPath = (searchParams: URLSearchParams, id: string | null) => {
+  const params = new URLSearchParams()
+  for (const key of ['sortBy', 'sortOrder']) {
+    const value = searchParams.get(key)
+    if (value) params.set(key, value)
+  }
+  if (id) params.set('census', id)
+  const query = params.toString()
+  return `${generatePath(Routes.dashboard.memberbase.members, { page: '1' })}${query ? `?${query}` : ''}`
+}
+
+// The census the members list shows, from `?census=`; no param is all members. Moving to another census
+// (or back to all members) goes to page 1 and keeps the sort.
+export const useCensusParam = () => {
+  const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+
+  const setCensus = (id: string | null, options?: { replace?: boolean }) =>
+    navigate(censusPath(searchParams, id), options)
+
+  return {
+    censusId: searchParams.get('census') || null,
+    setCensus,
+    censusHref: (id: string | null) => censusPath(searchParams, id),
+  }
+}

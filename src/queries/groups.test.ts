@@ -1,9 +1,16 @@
 import { createElement, type ReactNode } from 'react'
-import { renderHook, waitFor } from '@testing-library/react'
+import { act, renderHook, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { AllProviders, createTestQueryClient } from '~src/test-utils'
 import { getAuthMock, setAuthMock, setReactProvidersMock } from '~src/test-utils-react-providers-mock'
-import { getNextGroupsPageParam, useGroupMembers, withMembersCount } from './groups'
+import {
+  getNextGroupsPageParam,
+  useAllGroups,
+  useDuplicateGroup,
+  useGroupMembers,
+  useUpdateGroup,
+  withMembersCount,
+} from './groups'
 
 vi.mock('~components/Auth/useAuth', () => ({
   useAuth: () => getAuthMock(),
@@ -96,5 +103,88 @@ describe('useGroupMembers', () => {
     await waitFor(() => expect(bearedFetch).toHaveBeenCalledTimes(2))
     expect(result.current.isPlaceholderData).toBe(false)
     expect(result.current.data).toBeUndefined()
+  })
+})
+
+describe('group hooks against the API', () => {
+  const setup = (bearedFetch: ReturnType<typeof vi.fn>) => {
+    setAuthMock({ bearedFetch })
+    setReactProvidersMock({ useOrganization: () => ({ organization: { address: '0xorg' } }) })
+    const queryClient = createTestQueryClient()
+    const wrapper = ({ children }: { children: ReactNode }) => createElement(AllProviders, { queryClient, children })
+    return { wrapper }
+  }
+
+  it('requests the members of a group one page at a time, with the page size in the URL', async () => {
+    const bearedFetch = vi.fn().mockResolvedValue({ members: [], pagination: {} })
+    const { wrapper } = setup(bearedFetch)
+    renderHook(() => useGroupMembers('g1', 1, true), { wrapper })
+
+    await waitFor(() => expect(bearedFetch).toHaveBeenCalledTimes(1))
+    expect(bearedFetch).toHaveBeenCalledWith('organizations/0xorg/groups/g1/members?page=1&limit=25')
+  })
+
+  it('fetches every page of the groups and splits the auto group from the censuses', async () => {
+    const page = (currentPage: number, groups: object[]) => ({
+      groups,
+      pagination: { totalItems: 3, previousPage: null, currentPage, nextPage: null, lastPage: 2 },
+    })
+    const bearedFetch = vi.fn(async (url: string) =>
+      url.endsWith('page=2&limit=100')
+        ? page(2, [{ id: 'b', title: 'Board' }])
+        : page(1, [
+            { id: 'all', title: 'All members', isAutoGroup: true },
+            { id: 'a', title: 'Assembly' },
+          ])
+    )
+    const { wrapper } = setup(bearedFetch)
+    const { result } = renderHook(() => useAllGroups(), { wrapper })
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    expect(bearedFetch).toHaveBeenCalledTimes(2)
+    expect(result.current.data?.censuses.map((census) => census.id)).toEqual(['a', 'b'])
+    expect(result.current.data?.autoGroup?.id).toBe('all')
+  })
+
+  it('sends only the title when a census is renamed', async () => {
+    const bearedFetch = vi.fn().mockResolvedValue(undefined)
+    const { wrapper } = setup(bearedFetch)
+    const { result } = renderHook(() => useUpdateGroup(), { wrapper })
+
+    await act(() => result.current.mutateAsync({ groupId: 'g1', body: { title: 'Renamed' } }))
+    expect(bearedFetch).toHaveBeenLastCalledWith('organizations/0xorg/groups/g1', {
+      method: 'PUT',
+      body: { title: 'Renamed' },
+    })
+  })
+
+  it('duplicates a census by creating a new one with the same member ids', async () => {
+    const bearedFetch = vi
+      .fn()
+      .mockResolvedValueOnce({ id: 'src', title: 'Board', memberIds: ['m1', 'm2'] })
+      .mockResolvedValueOnce({ id: 'new' })
+    const { wrapper } = setup(bearedFetch)
+    const { result } = renderHook(() => useDuplicateGroup(), { wrapper })
+
+    let id: string | undefined
+    await act(async () => {
+      id = await result.current.mutateAsync({ groupId: 'src', title: 'Board (2)' })
+    })
+    expect(id).toBe('new')
+    expect(bearedFetch).toHaveBeenLastCalledWith('organizations/0xorg/groups', {
+      method: 'POST',
+      body: { title: 'Board (2)', memberIDs: ['m1', 'm2'] },
+    })
+  })
+
+  it('refuses to duplicate a group that does not send its member ids', async () => {
+    const bearedFetch = vi.fn().mockResolvedValueOnce({ id: 'all', title: 'All members', membersCount: 9 })
+    const { wrapper } = setup(bearedFetch)
+    const { result } = renderHook(() => useDuplicateGroup(), { wrapper })
+
+    await act(async () => {
+      await expect(result.current.mutateAsync({ groupId: 'all', title: 'Duplicate' })).rejects.toThrow()
+    })
+    expect(bearedFetch).toHaveBeenCalledTimes(1)
   })
 })

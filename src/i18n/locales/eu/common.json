@@ -9,10 +9,8 @@
     "continue": "Prozesuari berehala berrekin, etenda bazegoen.",
     "create_first_vote": "Ikusi prozesu guztiak",
     "create_new_vote": "Sortu bozketa berria",
-    "edit": "Editatu",
     "end": "Bozketa berehala amaitu, boto berririk eman ezin dadin, eta emaitzak agertarazi (kontuz: ezin da desegin).",
     "manage_team": "Kudeatu taldea",
-    "more": "Aukera gehiago",
     "pause": "Bozketa-prozesua aldi baterako etenarazi, eskuz berrekiten ez zaion arte. Etenda dagoen bitartean, hautesleek ezingo dute botorik eman.",
     "save": "Gorde aldaketak",
     "save_changes": "Gorde aldaketak",
@@ -462,61 +460,10 @@
       "voting_issue": "Bozketa-arazoa"
     }
   },
-  "group": {
-    "actions": {
-      "cancel": "Utzi",
-      "create_vote": "Sortu bozketa",
-      "delete": "Ezabatu",
-      "delete_confirm_description": "Ziur zaude <bold>{{title}}</bold> ezabatu nahi duzula? Ekintza hau ezin da desegin eta taldea betiko ezabatuko du zure erakundetik.",
-      "delete_confirm_title": "Ezabatu taldea",
-      "delete_error": "Errorea taldea ezabatzean",
-      "delete_group": "Ezabatu taldea",
-      "delete_success": "Taldea behar bezala ezabatu da",
-      "edit_description": "Eguneratu talde honen izena eta deskribapena.",
-      "edit_error": "Errorea taldea eguneratzean",
-      "edit_success": "Taldea behar bezala eguneratu da",
-      "history": "Historia",
-      "view_members": "Ikusi kideak"
-    },
-    "actions_description": "Bozketa berri bat sortzen denean, sistemak une horretan taldeko kideen argazki bat ateratzen du. Kide-zerrendan gerora egindako edozein aldaketak ez du eraginik izango sortutako erroldan.",
-    "actions_title": "Ekintzak",
-    "create_vote": "Sortu bozketa",
-    "created_on": "Sortua: {{date}}",
-    "delete_group": "Ezabatu taldea",
-    "delete_member": {
-      "subtitle_one": "Ziur zaude kide bat ezabatu nahi duzula?",
-      "subtitle_other": "Ziur zaude {{count}} kide ezabatu nahi dituzula?",
-      "title": "Ezabatu kideak"
-    },
-    "email": "Posta elektronikoa",
-    "members": {
-      "empty": "Ez da kiderik aurkitu",
-      "empty_description": "Gehitu kideak hemen ikusteko.",
-      "error": "Ezin izan dira taldeko kideak kargatu"
-    },
-    "members_one": "{{count}} kide",
-    "members_other": "{{count}} kide",
-    "name": "Izena"
-  },
   "groups_board": {
     "auto_group": {
-      "description": "Automatikoki barne hartzen ditu zure erakundeko kide guztiak.",
       "title": "Kide guztiak"
-    },
-    "create_group": "Sortu talde berri bat hasteko.",
-    "history": {
-      "close": "Itxi",
-      "description": "Kontsultatu talde honen eta lotutako erroldaren historia",
-      "title": "{{ title }} historia"
-    },
-    "info": {
-      "description": "Taldeak zure kide-oinarriko kide-multzoak dira, bozketa-prozesuetan errolda sortzeko erabil daitezkeenak.",
-      "extra": "Bozketa bat hastean, taldearen une horretako argazki gisa errolda bat sortzen da. Taldean gerora egiten diren aldaketek ez diote eraginik egingo dagoeneko sortutako erroldari, baina etorkizuneko prozesuetan islatuko dira.",
-      "title": "Taldeei buruz"
-    },
-    "load_error": "Ezin izan dira taldeak kargatu",
-    "load_more": "Kargatu gehiago",
-    "no_groups": "Ez da talderik aurkitu"
+    }
   },
   "head": {
     "description": "Sortu, kudeatu eta integratu hauteskunde seguruak eta muturretik muturrera egiaztagarriak Vocdonirekin. Plataforma malgua erakunde, gobernu eta garatzaileentzat, konfiantzazko boto-emate digitala eta erabakiak hartzea bultzatzeko.",
@@ -690,14 +637,10 @@
       "success": "Kidea ongi gehitu da!",
       "title": "Gehitu kidea"
     },
-    "censuses": {
-      "title": "Erroldeak"
-    },
     "delete_member": {
       "and_more_one": "eta {{count}} gehiago",
       "and_more_other": "eta {{count}} gehiago",
       "cancel": "Ez, itzuli",
-      "delete": "Ezabatu",
       "delete_one": "Ezabatu kidea",
       "delete_other": "Ezabatu {{count}} kide",
       "error_one": "Errorea kidea ezabatzean",
@@ -734,6 +677,80 @@
     "title": "Kideak"
   },
   "members": {
+    "censuses": {
+      "add_dialog": {
+        "already_in": "Errolda honetan dagoeneko",
+        "more": "{{total, number}} kideetatik lehen 100 erakusten dira. Bilatu izen bat gehiago aurkitzeko.",
+        "none": "Ez dago «{{search}}» bilaketarekin bat datorren kiderik.",
+        "submit_one": "Gehitu kide {{count}}",
+        "submit_other": "Gehitu {{count}} kide",
+        "title": "Gehitu kideak «{{name}}» erroldara"
+      },
+      "add_error": "Ezin izan dira kideak gehitu",
+      "add_members": "Gehitu kideak",
+      "add_to": "Gehitu errolda batera",
+      "added": "Hautatutako kideak orain «{{name}}» erroldan daude.",
+      "create_error": "Ezin izan da errolda sortu",
+      "create_vote": "Sortu botazioa errolda honekin",
+      "create_vote_all": "Sortu botazioa kide guztiekin",
+      "create_vote_empty": "Gehitu kideak erroldari botazio bat sortzeko.",
+      "created_one": "«{{name}}» errolda sortu duzu. Kide {{count}} du.",
+      "created_other": "«{{name}}» errolda sortu duzu. {{count}} kide ditu.",
+      "delete": {
+        "confirm": "Ezabatu errolda",
+        "description": "Kideak ez dira ezabatuko.",
+        "error": "Ezin izan da errolda ezabatu",
+        "title": "«{{name}}» ezabatu?",
+        "warning": "Errolda hau erabiltzen duten botazioak daude: haren kideek ezin izango dute haietan bozkatu."
+      },
+      "delete_named": "Ezabatu «{{name}}»",
+      "deleted": "«{{name}}» errolda ezabatu duzu.",
+      "duplicate_error": "Ezin izan da errolda bikoiztu",
+      "duplicate_named": "Bikoiztu «{{name}}»",
+      "duplicated": "«{{name}}» bikoiztu duzu «{{duplicate}}» izenarekin.",
+      "edit": "Editatu erroldak",
+      "edit_done": "Eginda, itzuli zerrendara",
+      "empty": "Oraindik ez duzu erroldarik. Hautatu kideak bat sortzeko.",
+      "empty_census": "Errolda honek ez du oraindik kiderik.",
+      "error": {
+        "signed": "Kide horietako batzuek dagoeneko boto-papera dute abian dagoen botazio batean, eta, beraz, ezin dute errolda utzi botazioa amaitu arte."
+      },
+      "load_error": "Ezin izan dira erroldak kargatu",
+      "menu_item_one": "{{name}} · {{count, number}}",
+      "menu_item_other": "{{name}} · {{count, number}}",
+      "name_error": {
+        "duplicate": "Badaukazu errolda bat izen horrekin.",
+        "required": "Erroldak izen bat behar du.",
+        "too_long": "Izena luzeegia da. Mantendu 60 karaktere edo gutxiago."
+      },
+      "name_label": "Erroldaren izena",
+      "new": {
+        "from_all": "Kide guztiak",
+        "from_census": "«{{name}}» erroldako kideak",
+        "from_selection_one": "Hautatutako kidea",
+        "from_selection_other": "Hautatutako {{count}} kideak",
+        "name_placeholder": "Adibidez, Udazkeneko batzarra",
+        "start_with": "Hasi hemendik",
+        "submit": "Sortu errolda",
+        "title": "Errolda berria"
+      },
+      "new_item": "Errolda berria…",
+      "remove": "Kendu erroldatik",
+      "remove_confirm": {
+        "confirm": "Kendu kideak",
+        "description": "Kideak kideen zerrendan eta dauden beste erroldetan geratuko dira.",
+        "title": "«{{name}}» erroldatik kendu?",
+        "warning": "Errolda hau erabiltzen duten botazioak daude: kide hauek ezin izango dute haietan bozkatu."
+      },
+      "remove_error": "Ezin izan dira kideak kendu",
+      "removed_one": "Kide {{count}} kendu da «{{name}}» erroldatik.",
+      "removed_other": "{{count}} kide kendu dira «{{name}}» erroldatik.",
+      "rename_error": "Ezin izan da erroldaren izena aldatu",
+      "rename_named": "Aldatu izena: «{{name}}»",
+      "renamed": "«{{old}}» izena orain «{{name}}» da.",
+      "save_name": "Gorde izena",
+      "title": "Erroldak"
+    },
     "detail": {
       "close": "Itxi",
       "delete": "Ezabatu",
@@ -918,25 +935,10 @@
       "empty_description": "Gehitu zure lehen kidea hasiera emateko.",
       "error": "Ezin izan dira kideak kargatu"
     },
+    "rail": {
+      "label": "Erroldak eta iragazkiak"
+    },
     "table": {
-      "add_to_census": "Gehitu erroldara",
-      "add_to_census_button_one": "Gehitu {{count}} kide",
-      "add_to_census_button_other": "Gehitu {{count}} kide",
-      "add_to_census_confirmation_one": "«{{process}}» prozesuaren erroldara {{count}} kide gehituko duzu.",
-      "add_to_census_confirmation_other": "«{{process}}» prozesuaren erroldara {{count}} kide gehituko dituzu.",
-      "add_to_census_description": "Hautatu boto-prozesu aktibo bat kideak bere erroldara gehitzeko.",
-      "add_to_census_error": "Errorea kideak erroldara gehitzean",
-      "add_to_census_partial": "Kide batzuk ezin izan dira gehitu.",
-      "add_to_census_success_one": "{{count}} kide erroldara gehitu da",
-      "add_to_census_success_other": "{{count}} kide erroldara gehitu dira",
-      "add_to_group": "Gehitu taldera",
-      "add_to_group_button_one": "Gehitu kide bat",
-      "add_to_group_button_other": "Gehitu {{count}} kide",
-      "add_to_group_confirmation_one": "«{{group}}» taldera kide bat gehituko duzu.",
-      "add_to_group_confirmation_other": "«{{group}}» taldera {{count}} kide gehituko dituzu.",
-      "add_to_group_description": "Hautatu kideak gehitzeko taldea.",
-      "add_to_group_error": "Errorea kideak taldera gehitzean",
-      "add_to_group_success": "Kideak behar bezala gehitu dira taldera",
       "bulk_delete": "Ezabatu",
       "cancel": "Utzi",
       "clear_search": "Garbitu bilaketa",
@@ -947,38 +949,19 @@
       "count_other": "{{count, number}} kide",
       "count_of_one": "{{count, number}} kide, guztira {{total, number}}",
       "count_of_other": "{{count, number}} kide, guztira {{total, number}}",
-      "create_group": "Sortu taldea",
-      "create_group_error": "Errorea taldea sortzean",
-      "create_group_form_description": "Sortu talde berri bat hautatutako kideetatik. Honek antolatuko ditu etorkizuneko boto-emate-prozesuetarako.",
-      "create_group_form_title": "Sortu talde berria",
-      "create_group_success": "Taldea behar bezala sortu da",
       "delete_all": "Ezabatu kide guztiak",
-      "group_description": "Deskribapena (aukerakoa)",
-      "group_description_placeholder": "Sartu taldearen deskribapen labur bat",
-      "group_members": "Hautatutako kideak",
-      "group_members_count_one": "Kide bat hautatuta",
-      "group_members_count_other": "{{count}} kide hautatuta",
-      "group_name": "Taldearen izena",
       "more_actions": "Ekintza gehiago",
-      "no_active_processes": "Ez da prozesu aktiborik aurkitu",
       "no_contact": "Ez dago e-mailik ez telefono mugikorrik",
       "no_email": "Ez dago e-mailik",
       "no_name": "Izenik gabe",
       "no_results": "Ez da kiderik aurkitu",
       "number_column": "Zk.",
       "open_card": "Ireki txartela: {{name}}",
-      "remaining_members_one": "+{{count}} gehiago",
-      "remaining_members_other": "+{{count}} gehiago",
       "search": "Izena, abizenak, e-maila edo zenbakia",
       "search_label": "Bilatu kideak",
       "search_locked": "Gorde edo baztertu aldaketak bilatzeko",
       "select_all": "Hautatu denak",
-      "select_group": "Hautatu taldea",
-      "select_hint": "Hautatu kideak ekintza masiboak egiteko",
       "select_member": "Hautatu {{name}}",
-      "select_process": "Hautatu prozesua",
-      "selected_one": "Hautatuta: <strong>Kide bat</strong>",
-      "selected_other": "Hautatuta: <strong>{{count}} kide</strong>",
       "selected_short_one": "{{count}} hautatuta",
       "selected_short_other": "{{count}} hautatuta",
       "showing_members_one": "{{from, number}}–{{to, number}} erakusten, guztira {{count, number}} kide",
@@ -1484,18 +1467,18 @@
         "title": "Hautesleen autentifikazioa ez dago konfiguratuta"
       },
       "auth_reset": {
-        "description": "Aurreko taldearekin egiaztatu zen. Zure aukerak gordeta daude: berretsi talde honetarako.",
+        "description": "Aurreko erroldarekin egiaztatu zen. Zure hautuak mantendu egiten dira: berretsi horiek errolda honetarako.",
         "title": "Hautesleen autentifikazioa berrezarri da"
       },
       "group": {
-        "no_groups": "Bozketa bat hasteko, lehenik zure kide-oinarritik bozkatzeko eskubidea duten boto-emaileen talde bat sortu behar duzu. <1>Sortu hemen</1>."
+        "no_groups": "Boto-ematea hasteko errolda bat behar duzu: boto eman dezaketen kideen zerrenda. <1>Sortu bat Kideak atalean</1>."
       },
       "group_missing": {
-        "description": "Hautatu kide-talde bat, konfiguratu hautesleen autentifikazioa eta argitaratu berriro.",
+        "description": "Hautatu errolda bat eta ezarri botogileen identifikazioa, eta gero argitaratu berriro.",
         "title": "Aukeratu nork bozka dezakeen"
       },
       "memberbase": {
-        "label": "Hautatu kide-talde bat errolda sortzeko"
+        "label": "Hautatu errolda bat"
       },
       "status": {
         "ready": "Prest",
@@ -1510,7 +1493,7 @@
     "end_datetime": "Amaiera-data eta -ordua",
     "extra_configuration": "Konfigurazio aurreratua",
     "group": {
-      "select": "Hautatu taldea"
+      "select": "Hautatu errolda"
     },
     "groups": {
       "scroll_to_load": "Gehiago kargatzeko korritu..."
@@ -1772,7 +1755,7 @@
     },
     "manage_members_votes": {
       "badge": "(Kudeatu kideak eta bozketak)",
-      "description": "Kideak, taldeak, erroldak eta boto-ematearen prozesuak kudea ditzake."
+      "description": "Kideak, erroldak eta botoak kudeatu ditzake."
     },
     "read_only": {
       "badge": "(Soilik irakurtzeko)",
@@ -2354,7 +2337,7 @@
       "group_summary_other": "{{group}} · {{count}} kide",
       "title": "Nola hasiko dute saioa botogileek?"
     },
-    "no_group_description": "Hautatu lehenik talde bat autentifikazioa konfiguratzeko.",
+    "no_group_description": "Hautatu lehenik errolda bat autentifikazioa ezartzeko.",
     "password_needs_another_credential": "Pasahitzak berak bakarrik ezin ditu botogileak identifikatu. Hautatu beste datu bat ere, edo bidali behin erabiltzeko kode bat.",
     "pending": {
       "description": "Aukeratu hautesleek bozkatzeko zein kide-datu sartu behar dituzten, adibidez NANa edo kide-zenbakia.",
@@ -2405,7 +2388,7 @@
       "retry": "Egiaztatu berriro",
       "unavailable": "Ezin izan dugu zure kide-zerrenda egiaztatu. Hala ere, gorde dezakezu.",
       "valid": "Kide guztiek hasi dezakete saioa.",
-      "valid_count_one": "Talde honetako kide bakarrak hasi dezake saioa.",
+      "valid_count_one": "Errolda honetako kide bakarrak has dezake saioa.",
       "valid_count_other": "{{count}} kide guztiek hasi dezakete saioa."
     },
     "summary": {

@@ -11,6 +11,7 @@ import { clearMemberDraft, markMemberDraftBought, saveMemberDraft, takeMemberDra
 
 const addMutate = vi.hoisted(() => vi.fn())
 const buyRoomAction = vi.hoisted(() => vi.fn())
+const invalidateMembers = vi.hoisted(() => vi.fn(() => Promise.resolve([])))
 
 // The toast action needs the router and the signed-in account, which this test does not set up
 vi.mock('~components/Pricing/useBuyRoomAction', () => ({
@@ -20,6 +21,7 @@ vi.mock('~components/Pricing/useBuyRoomAction', () => ({
 vi.mock('~src/queries/members', () => ({
   useAddMembers: () => ({ mutate: addMutate, isPending: false }),
   useEditMember: () => ({ mutate: vi.fn(), isPending: false }),
+  useInvalidateMembers: () => invalidateMembers,
 }))
 
 vi.mock('../TableProvider', () => ({
@@ -42,6 +44,7 @@ describe('MemberManager password', () => {
 
   beforeEach(() => {
     addMutate.mockClear()
+    invalidateMembers.mockClear()
     setReactProvidersMock({ useOrganization: () => ({ organization: { address: ORG } }) })
   })
 
@@ -150,6 +153,7 @@ describe('MemberManager refused add', () => {
 
     expect(await screen.findByText('Member added successfully!')).toBeInTheDocument()
     expect(addMutate).toHaveBeenCalledTimes(1)
+    expect(invalidateMembers).toHaveBeenCalledTimes(1)
     expect(addMutate.mock.calls[0][0]).toEqual([
       expect.objectContaining({ name: 'Ada', surname: 'Lovelace', email: 'ada@example.com', password: S3CRET_HASH }),
     ])

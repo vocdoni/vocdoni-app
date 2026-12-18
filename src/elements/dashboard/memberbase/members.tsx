@@ -1,13 +1,15 @@
 import { RoutedPaginationProvider } from '@vocdoni/react-components'
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useOutletContext } from 'react-router'
 import { ListStateAlert } from '~components/ui/ListStateAlert'
 import { MemberbaseTabsContext } from '~components/Memberbase'
 import MembersTable from '~components/Memberbase/Members'
+import { useCensusParam } from '~components/Memberbase/Members/membersNavigation'
 import { TableProvider } from '~components/Memberbase/TableProvider'
 import { Routes } from '~routes'
-import { usePaginatedMembers } from '~src/queries/members'
+import { useAllGroups, useGroupMembers } from '~src/queries/groups'
+import { MEMBERS_PAGE_SIZE, usePaginatedMembers, useUrlPagination } from '~src/queries/members'
 
 const useMemberColumns = () => {
   const { t } = useTranslation()
@@ -61,7 +63,20 @@ const Members = () => {
   const { t } = useTranslation()
   const columns = useMemberColumns()
   const { debouncedSearch } = useOutletContext<MemberbaseTabsContext>()
-  const { data, isLoading, isFetching, isPlaceholderData, error } = usePaginatedMembers({ search: debouncedSearch })
+  const { censusId, setCensus } = useCensusParam()
+  const { page } = useUrlPagination(MEMBERS_PAGE_SIZE)
+  const { data: groups, isSuccess: groupsLoaded, isFetching: groupsFetching } = useAllGroups()
+  const allMembers = usePaginatedMembers({ search: debouncedSearch, enabled: !censusId })
+  const censusMembers = useGroupMembers(censusId ?? '', page, !!censusId)
+  const { data, isLoading, isFetching, isPlaceholderData, error } = censusId ? censusMembers : allMembers
+  // A census that is gone (deleted, or never this organization's) shows all members instead. Only a settled list
+  // counts: a census just created is missing from the list until its refetch lands.
+  const isUnknownCensus =
+    !!censusId && groupsLoaded && !groupsFetching && !groups?.censuses.some((census) => census.id === censusId)
+
+  useEffect(() => {
+    if (isUnknownCensus) setCensus(null, { replace: true })
+  }, [isUnknownCensus])
 
   const members = data?.members || []
   const pagination = data?.pagination || {

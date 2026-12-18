@@ -227,12 +227,34 @@ export const ROUTES = [
   {
     slug: 'memberbase-members',
     path: '/admin/memberbase/members',
-    states: [{ slug: 'add-member', open: [[['button', /^Add member$/i]]] }],
+    states: [
+      { slug: 'add-member', open: [[['button', /^Add member$/i]]] },
+      {
+        slug: 'new-census',
+        open: [
+          [['css', 'tbody [data-part="control"]']],
+          [named('button', 'Add to a census', 'Afegeix a un cens')],
+          [named('menuitem', 'New census…', 'Cens nou…'), named('button', 'New census…', 'Cens nou…')],
+        ],
+        viewports: DESKTOP,
+      },
+    ],
   },
+  // The census "Board" (group 2 in the mock) opened from the rail: its own header, actions and edit mode.
   {
-    slug: 'memberbase-censuses',
-    path: '/admin/memberbase/censuses',
-    states: [{ slug: 'group-menu', open: [[['button', /^More options$/]]] }],
+    slug: 'memberbase-census',
+    path: '/admin/memberbase/members/1?census=g00000000000000000000002',
+    states: [
+      { slug: 'add-members', open: [[named('button', 'Add members', 'Afegeix membres')]] },
+      { slug: 'edit', open: [[named('button', 'Edit censuses', 'Edita els censos')]] },
+      {
+        slug: 'delete-confirm',
+        open: [
+          [named('button', 'Edit censuses', 'Edita els censos')],
+          [named('button', 'Delete "Board"', 'Elimina «Board»')],
+        ],
+      },
+    ],
   },
   { slug: 'settings-organization', path: '/admin/settings/organization' },
   {

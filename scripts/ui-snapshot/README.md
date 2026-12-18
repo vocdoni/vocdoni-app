@@ -327,7 +327,7 @@ pnpm ui:snapshot -- --label anon --lang ca --viewports 1440 --modes light \
 - **Mock data, no backend.** Screens show what the mock returns: one admin user, two organizations (the second, a cooperative with the branding add-on's logo and colour, only behind
   the vote-branded and vote-brand-off routes)
   on the professional plan, four votes (draft, ongoing, ended with results, question by question),
-  the Fil boards' votes (below), ten members, two groups, a team of three. Screens or states that need other data (empty states, errors, other
+  the Fil boards' votes (below), ten members, two censuses, a team of three. Screens or states that need other data (empty states, errors, other
   plans, a vote in progress) are not covered. Writes answer `200 {}` and change nothing.
 - **Public SSR pages log one hydration error.** `/processes/:id` is server-rendered by the dev
   server with the real clock while the browser runs on the fixed one, so relative dates ("in over 4

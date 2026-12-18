@@ -1,0 +1,62 @@
+import { Button, Flex, Heading, Text } from '@chakra-ui/react'
+import { type ReactNode, useId } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useAllGroups } from '~src/queries/groups'
+import { useCensusParam } from './membersNavigation'
+import { useNavigateToVote } from './useNavigateToVote'
+
+type ViewHeaderProps = {
+  // The count and, in all members, the sort line
+  children: ReactNode
+}
+
+// The title of the list on screen (the census, else all members) with its count and the vote it leads to.
+export const ViewHeader = ({ children }: ViewHeaderProps) => {
+  const { t } = useTranslation()
+  const { censusId } = useCensusParam()
+  const { data: groups } = useAllGroups()
+  const navigateToVote = useNavigateToVote()
+  const census = censusId ? groups?.censuses.find((group) => group.id === censusId) : undefined
+  const voteGroupId = censusId ? census?.id : groups?.autoGroup?.id
+  // A census with no members cannot be voted on yet: the button stays, disabled, with the reason beside it.
+  const isEmptyCensus = !!census && census.membersCount === 0
+  const emptyHintId = useId()
+
+  return (
+    <Flex
+      direction={{ base: 'column', md: 'row' }}
+      justify='space-between'
+      align='flex-start'
+      gap='4'
+      mb={{ base: '5', md: '6', lg: '8' }}
+    >
+      <Flex direction='column' gap='1'>
+        <Heading as='h2' textStyle='view-title'>
+          {census?.title ?? t('memberbase.members.title', { defaultValue: 'All members' })}
+        </Heading>
+        {children}
+      </Flex>
+      {voteGroupId && (
+        <Flex align='center' gap='3' flexWrap='wrap'>
+          {isEmptyCensus && (
+            <Text id={emptyHintId} textStyle='caption' color='fg.subtle'>
+              {t('members.censuses.create_vote_empty', {
+                defaultValue: 'Add members to the census to create a vote.',
+              })}
+            </Text>
+          )}
+          <Button
+            variant={isEmptyCensus ? 'off' : undefined}
+            aria-disabled={isEmptyCensus || undefined}
+            aria-describedby={isEmptyCensus ? emptyHintId : undefined}
+            onClick={isEmptyCensus ? undefined : () => navigateToVote(voteGroupId)}
+          >
+            {censusId
+              ? t('members.censuses.create_vote', { defaultValue: 'Create a vote with this census' })
+              : t('members.censuses.create_vote_all', { defaultValue: 'Create a vote with all members' })}
+          </Button>
+        </Flex>
+      )}
+    </Flex>
+  )
+}

@@ -71,6 +71,7 @@ export enum ErrorCode {
   ProviderAlreadyLinkedToAnotherAccount = 40044,
   OAuthLinkRequired = 40906,
   OAuthEmailMismatch = 40907,
+  CensusMemberAlreadySignedFor = 40173,
   Maintenance = 50304,
 }
 

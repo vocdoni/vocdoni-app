@@ -1,0 +1,195 @@
+import { Button, Checkbox, Dialog, Icon, Input, InputGroup, Stack, Table, Text } from '@chakra-ui/react'
+import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { CloseButton } from '~components/ui/CloseButton'
+import { DialogHeader } from '~components/ui/DialogHeader'
+import { ListStateAlert } from '~components/ui/ListStateAlert'
+import { useGroup } from '~src/queries/groups'
+import { useMembersSearch } from '~src/queries/members'
+import { SearchIcon } from '~theme/icons'
+import { useTable } from '../TableProvider'
+import { memberAlias } from './memberAlias'
+import { MembersLoading } from './MembersShared'
+import { useCensusParam } from './membersNavigation'
+import { useCensusMemberWrites } from './useCensusMemberWrites'
+
+const SEARCH_DEBOUNCE_MS = 250
+const COLUMN_COUNT = 5
+
+type AddMembersToCensusDialogProps = {
+  onClose: () => void
+}
+
+// Adds members from all members to the open census; those already in it show checked and locked.
+export const AddMembersToCensusDialog = ({ onClose }: AddMembersToCensusDialogProps) => {
+  const { t } = useTranslation()
+  const { censusId } = useCensusParam()
+  const { data: census } = useGroup(censusId ?? '')
+  const { resetSelectedRows } = useTable()
+  const { isPending, addMembers } = useCensusMemberWrites()
+  const [search, setSearch] = useState('')
+  const [debouncedSearch, setDebouncedSearch] = useState('')
+  const [picked, setPicked] = useState<string[]>([])
+  const searchRef = useRef<HTMLInputElement>(null)
+  const { data, isLoading, error } = useMembersSearch(debouncedSearch, true)
+  const members = data?.members ?? []
+  const totalMatches = data?.pagination?.totalItems ?? 0
+  const inCensus = new Set(census?.memberIds ?? [])
+  const alreadyIn = t('members.censuses.add_dialog.already_in', { defaultValue: 'Already in this census' })
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(search), SEARCH_DEBOUNCE_MS)
+    return () => clearTimeout(timer)
+  }, [search])
+
+  const togglePicked = (id: string, checked: boolean) =>
+    setPicked((current) => (checked ? [...current, id] : current.filter((pickedId) => pickedId !== id)))
+
+  const submit = () => {
+    if (!census || picked.length === 0 || isPending) return
+    addMembers(census, picked, () => {
+      resetSelectedRows()
+      onClose()
+    })
+  }
+
+  return (
+    <Dialog.Root open onOpenChange={({ open }) => !open && onClose()} initialFocusEl={() => searchRef.current}>
+      <Dialog.Backdrop />
+      <Dialog.Positioner>
+        <Dialog.Content>
+          <Dialog.CloseTrigger asChild>
+            <CloseButton />
+          </Dialog.CloseTrigger>
+          <DialogHeader
+            title={
+              census
+                ? t('members.censuses.add_dialog.title', {
+                    defaultValue: 'Add members to "{{name}}"',
+                    name: census.title,
+                  })
+                : t('members.censuses.add_members', { defaultValue: 'Add members' })
+            }
+          />
+          <Dialog.Body>
+            <Stack gap='4'>
+              <InputGroup
+                startElement={<Icon as={SearchIcon} />}
+                endElement={
+                  search ? (
+                    <CloseButton
+                      size='xs'
+                      aria-label={t('members.table.clear_search', { defaultValue: 'Clear search' })}
+                      onClick={() => setSearch('')}
+                    />
+                  ) : undefined
+                }
+              >
+                <Input
+                  ref={searchRef}
+                  aria-label={t('members.table.search_label', { defaultValue: 'Search members' })}
+                  placeholder={t('members.table.search', { defaultValue: 'Name, surname, email or number' })}
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+              </InputGroup>
+              <ListStateAlert
+                show={!!error}
+                title={t('members.list.error', { defaultValue: 'Unable to load members' })}
+                error={error}
+              />
+              <Table.ScrollArea>
+                {/* ph-no-capture: the rows are member data, and the checkbox names carry the member names. */}
+                <Table.Root variant='outline' rowStates className='ph-no-capture'>
+                  <Table.Header>
+                    <Table.Row>
+                      <Table.ColumnHeader width='table.action' />
+                      <Table.ColumnHeader>
+                        {t('members.table.number_column', { defaultValue: 'No.' })}
+                      </Table.ColumnHeader>
+                      <Table.ColumnHeader>
+                        {t('members.fields.firstname', { defaultValue: 'First name' })}
+                      </Table.ColumnHeader>
+                      <Table.ColumnHeader>
+                        {t('members.fields.surname', { defaultValue: 'Last name' })}
+                      </Table.ColumnHeader>
+                      <Table.ColumnHeader>{t('members.fields.email', { defaultValue: 'Email' })}</Table.ColumnHeader>
+                    </Table.Row>
+                  </Table.Header>
+                  <Table.Body>
+                    {isLoading && (
+                      <Table.Row>
+                        <Table.Cell colSpan={COLUMN_COUNT}>
+                          <MembersLoading />
+                        </Table.Cell>
+                      </Table.Row>
+                    )}
+                    {members.map((member) => {
+                      const id = member.id ?? ''
+                      const isInCensus = inCensus.has(id)
+                      const name = memberAlias(member)
+                      return (
+                        <Table.Row key={id}>
+                          <Table.Cell width='table.action'>
+                            <Checkbox.Root
+                              checked={isInCensus || picked.includes(id)}
+                              disabled={isInCensus}
+                              onCheckedChange={({ checked }) => togglePicked(id, checked === true)}
+                            >
+                              <Checkbox.HiddenInput aria-label={isInCensus ? `${name}, ${alreadyIn}` : name} />
+                              <Checkbox.Control />
+                            </Checkbox.Root>
+                          </Table.Cell>
+                          <Table.Cell>{member.memberNumber}</Table.Cell>
+                          <Table.Cell>
+                            {member.name}
+                            {isInCensus && (
+                              <Text textStyle='caption' color='fg.subtle'>
+                                {alreadyIn}
+                              </Text>
+                            )}
+                          </Table.Cell>
+                          <Table.Cell>{member.surname}</Table.Cell>
+                          <Table.Cell>{member.email}</Table.Cell>
+                        </Table.Row>
+                      )
+                    })}
+                  </Table.Body>
+                </Table.Root>
+              </Table.ScrollArea>
+              {!isLoading && !error && debouncedSearch && members.length === 0 && (
+                // ph-no-capture: the search can be a member's name or email, which session replays must not record.
+                <Text textStyle='body-sm' color='fg.subtle' className='ph-no-capture'>
+                  {t('members.censuses.add_dialog.none', {
+                    defaultValue: 'No member matches "{{search}}".',
+                    search: debouncedSearch,
+                  })}
+                </Text>
+              )}
+              {totalMatches > members.length && (
+                <Text textStyle='body-sm' color='fg.subtle'>
+                  {t('members.censuses.add_dialog.more', {
+                    defaultValue: 'Showing the first 100 of {{total, number}}. Search a name to find more.',
+                    total: totalMatches,
+                  })}
+                </Text>
+              )}
+            </Stack>
+          </Dialog.Body>
+          <Dialog.Footer>
+            <Button variant='outline' onClick={onClose}>
+              {t('actions.cancel', { defaultValue: 'Cancel' })}
+            </Button>
+            <Button disabled={!census || picked.length === 0} loading={isPending} onClick={submit}>
+              {t('members.censuses.add_dialog.submit', {
+                defaultValue: 'Add {{count}} member',
+                defaultValue_other: 'Add {{count}} members',
+                count: picked.length,
+              })}
+            </Button>
+          </Dialog.Footer>
+        </Dialog.Content>
+      </Dialog.Positioner>
+    </Dialog.Root>
+  )
+}

@@ -5,14 +5,18 @@ import { useOutletContext } from 'react-router'
 import { MEMBERS_PAGE_SIZE, useUrlPagination } from '~src/queries/members'
 import { MemberbaseTabsContext } from '..'
 import { useTable } from '../TableProvider'
+import { useCensusParam } from './membersNavigation'
 
 // Range of rows on screen. Its total follows the active search, so the copy switches to
-// "results" while searching; the whole memberbase size lives in the Members tab badge.
+// "results" while searching; the whole memberbase size sits on the rail's All members row.
 export const MembersRangeSummary = () => {
   const { t } = useTranslation()
   const { debouncedSearch } = useOutletContext<MemberbaseTabsContext>()
   const { page, pagination } = useRoutedPagination()
-  const { limit } = useUrlPagination(MEMBERS_PAGE_SIZE)
+  const { limit: urlLimit } = useUrlPagination(MEMBERS_PAGE_SIZE)
+  const { censusId } = useCensusParam()
+  // A census pages by MEMBERS_PAGE_SIZE whatever the URL says (see useCensusParam)
+  const limit = censusId ? MEMBERS_PAGE_SIZE : urlLimit
   const { data, isPlaceholderData } = useTable()
   const count = pagination?.totalItems
 
