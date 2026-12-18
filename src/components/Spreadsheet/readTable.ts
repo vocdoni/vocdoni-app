@@ -124,10 +124,9 @@ const dayAndMonth = (first: number, second: number, order: DateOrder): [number, 
   order === 'mdy' ? [second, first] : [first, second]
 
 /**
- * A birth date as YYYY-MM-DD. Day-first dates (31/12/1990, 1.2.85) are what European spreadsheets
- * hold, and `order` says month-first ones are read the other way; a part above 12 can only be a day,
- * so it is swapped in. Two-digit years are in the past. `null` when the value isn't a date we can
- * read: it's then sent as is.
+ * A birth date as YYYY-MM-DD, reading its parts in `order` (31/12/1990 or 1.2.85 are day-first by default);
+ * a part above 12 can only be a day, so it is swapped in. Two-digit years are in the past. `null` when
+ * unreadable: it's then sent as is.
  */
 export const normaliseDate = (
   value: string,
@@ -143,9 +142,12 @@ export const normaliseDate = (
   const parts = DAY_FIRST.exec(trimmed)
   if (!parts) return null
   let [day, month] = dayAndMonth(Number(parts[1]), Number(parts[2]), order)
-  if (month > 12 && day <= 12) [day, month] = [month, day]
+  const swapped = month > 12 && day <= 12
+  if (swapped) [day, month] = [month, day]
   const year = fullYear(parts[3], today)
-  return isValidDate(year, month, day) ? { date: `${year}-${pad(month)}-${pad(day)}`, dayFirst: order === 'dmy' } : null
+  // Read day-first unless the order says otherwise, and a swap flips which part was the day
+  const dayFirst = (order === 'dmy') !== swapped
+  return isValidDate(year, month, day) ? { date: `${year}-${pad(month)}-${pad(day)}`, dayFirst } : null
 }
 
 /** How many of the first birth dates are read, to tell which order the file uses. */
