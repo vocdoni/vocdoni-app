@@ -188,18 +188,23 @@ export const CheckStep = ({
 
   const pick = (next: CheckGroup) => {
     setPicked(next)
+    // The group already shown keeps its answers: picking it again is no new list
+    if (next === group) return
     setPageIndex(0)
     setAnswered(new Map())
     setStatus(null)
   }
 
-  const answer = (row: number, next: Answer | null) =>
+  // An answer pins the group it was given in: the list stays put while its last row leaves it
+  const answer = (row: number, next: Answer | null) => {
+    setPicked(group)
     setAnswered((previous) => {
       const updated = new Map(previous)
       if (next) updated.set(row, next)
       else updated.delete(row)
       return updated
     })
+  }
 
   // Moves focus to the next card, once the answer has taken the current one out of the list's order
   const focusCardAfter = (row: number) => {
@@ -501,8 +506,10 @@ export const CheckStep = ({
   }
 
   const queuedSent = plan.groups.review.filter((item) => item.kind === 'queued' && !item.out).length
+  // Unchanged rows that carry a mobile or a password are sent too: only the import can tell whether they change
+  const uncomparedSent = plan.groups.unchanged.filter((item) => item.verdict.uncompared?.length).length
   const { add, update } = plan.submit
-  const sendable = add + update + queuedSent + labelled > 0
+  const sendable = add + update + queuedSent + uncomparedSent + labelled > 0
   // A row still being re-checked is in no group yet: the import waits for it rather than dropping it
   const busy = checking || refreshing || Boolean(checkError) || counts.pending > 0
   const canSubmit = sendable && !busy && !submitting && !labelsBlocked
@@ -539,6 +546,14 @@ export const CheckStep = ({
         formattedCount: format(queuedSent),
         defaultValue_one: 'Import {{formattedCount}} row for review',
         defaultValue_other: 'Import {{formattedCount}} rows for review',
+      })
+    }
+    if (uncomparedSent > 0) {
+      return t('members.import.check.submit_uncompared', {
+        count: uncomparedSent,
+        formattedCount: format(uncomparedSent),
+        defaultValue_one: 'Import the mobile or password of {{formattedCount}} member',
+        defaultValue_other: 'Import the mobiles or passwords of {{formattedCount}} members',
       })
     }
     return undefined

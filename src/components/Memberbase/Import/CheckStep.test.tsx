@@ -236,6 +236,26 @@ describe('CheckStep', () => {
     expect(callbacks.onWithout).toHaveBeenLastCalledWith(0, 'email', false)
   })
 
+  it('stays on the review group after its last row is answered, and keeps the answer when the tile is picked again', async () => {
+    const user = userEvent.setup()
+    const records = [
+      { name: 'Ana', surname: 'Fix', email: 'bad' },
+      { name: 'Bo', surname: 'New' },
+    ]
+    const verdicts = [verdict('new'), verdict('new')]
+    const { callbacks, rerender } = setup({ records, verdicts })
+
+    await user.click(screen.getByRole('button', { name: 'Import it without email' }))
+    const answers: CheckAnswers = { keeps: {}, without: { 0: ['email'] }, out: new Set() }
+    const next = propsFor({ records, verdicts, answers })
+    rerender(<CheckStep {...next.props} onWithout={callbacks.onWithout} />)
+
+    expect(screen.getByText('Imported without email')).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: /^To review/ })).toBeChecked()
+    await user.click(screen.getByRole('radio', { name: /^To review/ }))
+    expect(screen.getByText('Imported without email')).toBeInTheDocument()
+  })
+
   it('takes a left-out row back to review with onOut, and a duplicate row back with onKeep', async () => {
     const user = userEvent.setup()
     const outRecords = [{ name: 'Ana', surname: 'Out', email: 'bad' }]
@@ -444,6 +464,19 @@ describe('CheckStep', () => {
     const submit = await screen.findByRole('button', { name: 'Nothing to import' })
     expect(submit).toHaveAttribute('aria-disabled', 'true')
     expect(screen.getByRole('alert')).toHaveTextContent('Every row is already the same, or not imported.')
+  })
+
+  it('lets the import send an unchanged row that carries a mobile or a password', async () => {
+    const { callbacks } = setup({
+      records: [{ name: 'A', email: 'a@x.org' }],
+      verdicts: [verdict('unchanged', { memberId: 'm1', uncompared: ['phone'] })],
+    })
+
+    const submit = await screen.findByRole('button', { name: 'Import the mobile or password of 1 member' })
+    expect(submit).toBeEnabled()
+    expect(screen.queryByText('Every row is already the same, or not imported.')).not.toBeInTheDocument()
+    await userEvent.setup().click(submit)
+    expect(callbacks.onSubmit).toHaveBeenCalledTimes(1)
   })
 
   it('does not import while a row is still being checked', async () => {
