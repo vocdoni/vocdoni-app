@@ -225,14 +225,19 @@ const BulkLabelsContent = ({ selection, onDone }: BulkLabelsContentProps) => {
                   onKeyDown={(event) => {
                     if (event.key === 'Enter') {
                       event.preventDefault()
-                      create(true)
+                      if (!changing) create(true)
                     }
                   }}
                 />
-                <Button size='sm' variant='outline' disabled={createLabel.isPending} onClick={() => create(false)}>
+                <Button
+                  size='sm'
+                  variant='outline'
+                  disabled={createLabel.isPending || changing}
+                  onClick={() => create(false)}
+                >
                   {t('members.labels.bulk.create', { defaultValue: 'Create a label' })}
                 </Button>
-                <Button size='sm' disabled={createLabel.isPending} onClick={() => create(true)}>
+                <Button size='sm' disabled={createLabel.isPending || changing} onClick={() => create(true)}>
                   {t('members.labels.bulk.create_and_add', { defaultValue: 'Create and add' })}
                 </Button>
               </Flex>
