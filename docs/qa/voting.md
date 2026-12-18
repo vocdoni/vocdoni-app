@@ -7,7 +7,7 @@ cast. Each question is its own on-chain election, so a cast can record some answ
 
 ## What you need
 
-- An organization admin account and a group of 25 members or fewer (census.md C3, C7), so the votes are free:
+- An organization admin account and a census of 25 members or fewer (census.md C3, C7), so the votes are free:
   two members (**M1**, **M2**) with emails you can read, member numbers, and a phone under an SMS test prefix
   outside LTS (README).
 - Every member of the group has an email, a valid phone and a password of 6+ characters with a letter and a number
@@ -20,10 +20,10 @@ Cases run in order: each starts from the state the previous one left.
 
 ## Cases
 
-**V1. Create and publish a vote.** `smoke` Groups → the group's "Create a Vote" → a title and one single-choice
-question → "Configure Voter Authentication" → "Member Number" plus a one-time code by "Email" → "Save" ("Sign-in
-settings saved") → "Publish". The review shows "Cost: €0.00"; "Publish" goes through "Publishing the vote…" and
-"Vote published" to the vote's page (#1531).
+**V1. Create and publish a vote.** `smoke` Memberbase → the census in the rail → "Create a vote with this census" →
+a title and one single-choice question → "Configure Voter Authentication" → "Member Number" plus a one-time code by
+"Email" → "Save" ("Sign-in settings saved") → "Publish". The review shows "Cost: €0.00"; "Publish" goes through
+"Publishing the vote…" and "Vote published" to the vote's page (#1531).
 
 **V2. Vote with an email code.** `smoke` As the voter, open the vote's public link → M1's member number, M1's email
 under "Email" and the terms checkbox → "Continue" (an empty field gives "Fill in this field.", the unticked box "Accept

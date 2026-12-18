@@ -16,17 +16,17 @@ Cases run in order: each starts from the state the previous one left.
 
 ## Cases
 
-**C1. Add a member.** `smoke` Memberbase → "Add Member" → member number, first name, last name, email and a valid
-mobile phone (`+34…`) → save. Toast "Member added successfully!"; the member is listed with the phone shown as
-`*********`, not blank (regression, #1395).
+**C1. Add a member.** `smoke` Memberbase → "Add members" → "Add one member by hand" → first name, last name, email,
+a valid mobile phone (`+34…`) and member number → "Save member". Toast "You added `<name>`."; the member is listed,
+and their card says "Phone number hidden.", so the phone was stored (regression, #1395).
 
 **C2. Edit a member.** `full` The member's "Edit" → the phone field says "Phone number hidden. Any changes here
 will overwrite it."; change the email → "Save changes". Toast "Member updated successfully!" and the list shows the
 new email.
 
-**C3. Import a CSV.** `smoke` Memberbase → "Import" → drop the CSV → map the columns → "Import Data". The import
-reports "Your member data has been imported successfully." (or completed with errors, see C4), an email confirms
-it, and the list's total counts every imported member.
+**C3. Import a CSV.** `smoke` Memberbase → "Add members" → "Import a file" → drop the CSV → "Continue: check the
+members" (each column recognised by its name) → the review flags the invalid phone (C4) → "Import `<n>` members".
+The result says "`<n>` members added", an email confirms it, and the list's total counts every imported member.
 
 **C4. Rows the import cannot take.** `full` The invalid phone row is imported with an empty phone, by design.
 Import a second file with a row whose `password` column is `abc`: that row is skipped with the warning "1 row was
@@ -39,8 +39,8 @@ Upload a .csv, .xlsx, .xls or .ods file."
 **C6. Member limit on import.** `full` Drop `big.csv`: the importer refuses it before mapping with "This import
 would result in `<n>` total rows, exceeding the limit of 50,000 members.", counting the members already there.
 
-**C7. Create a group.** `smoke` Select some members → "Create group" → the drawer says "`<n>` members selected" → a
-name → "Create group". Toast "Group created successfully"; Memberbase → "Groups" lists it with "`<n>` members".
+**C7. Create a census.** `smoke` Select some members → "Add to a census" → "New census…" → a name → "Create
+census". Toast "You created the census "`<name>`". It has `<n>` members."; the rail lists it with `<n>`.
 
 **C8. The All Members group counts everyone.** `full` With more than 10 members, Groups → "All Members" shows the
 full count, not 10 (regression, #1531). The dashboard's "Usage" card shows the same number as "Memberbase size".
