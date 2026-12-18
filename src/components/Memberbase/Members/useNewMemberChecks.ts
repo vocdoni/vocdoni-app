@@ -1,6 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { type DuplicateLookup, useMemberDuplicates, useNextMemberNumber } from '~src/queries/member-imports'
+import {
+  type DuplicateLookup,
+  useFetchMemberDuplicates,
+  useMemberDuplicates,
+  useNextMemberNumber,
+} from '~src/queries/member-imports'
+import type { Member } from '~src/queries/members'
 import { memberAlias } from './memberAlias'
 import type { MemberForm } from './useMemberForm'
 
@@ -13,9 +19,10 @@ type CheckedField = 'memberNumber' | 'email' | 'nationalId'
 export const useNewMemberChecks = (methods: MemberForm['methods']) => {
   const { t } = useTranslation()
   const nextNumber = useNextMemberNumber()
+  const fetchDuplicates = useFetchMemberDuplicates()
   const [lookup, setLookup] = useState<DuplicateLookup>({})
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
-  const duplicates = useMemberDuplicates(lookup, Object.keys(lookup).length > 0)
+  const duplicates = useMemberDuplicates(lookup, Object.values(lookup).some(Boolean))
 
   useEffect(() => () => clearTimeout(timer.current), [])
 
@@ -46,20 +53,31 @@ export const useNewMemberChecks = (methods: MemberForm['methods']) => {
   const emailMember = duplicateOf('email', values.email)
   const nationalIdMember = duplicateOf('nationalId', values.nationalId)
 
+  const numberTakenMessage = (number: string, member: Member) =>
+    t('members.new.number_taken', {
+      defaultValue: '{{number}} is already the number of {{name}}.',
+      number,
+      name: memberAlias(member),
+    })
+
   return {
     onBlur,
-    // The save is blocked while the number is someone else's
-    validateNumber: (value: string) => {
-      const member = duplicateOf('memberNumber', value)
-      return member
-        ? t('members.new.number_taken', {
-            defaultValue: 'Number {{number}} is already {{name}}.',
-            number: value.trim(),
-            name: memberAlias(member),
-          })
-        : true
+    // The field error after a blur; the save checks the number again, awaited, in validateNumber
+    numberTakenMessage: numberMember ? numberTakenMessage(values.memberNumber.trim(), numberMember) : undefined,
+    // Awaited on submit, so a save that comes before the blur lookup (Enter in the field) is still blocked.
+    // A failed lookup lets the save through.
+    validateNumber: async (value: string) => {
+      const number = value?.trim()
+      if (!number) return true
+      try {
+        const lookupNumber: DuplicateLookup = { memberNumber: number }
+        const { duplicates: found } = await fetchDuplicates(lookupNumber)
+        const member = found.find((item) => item.matchedBy.includes('memberNumber'))?.member
+        return member ? numberTakenMessage(number, member) : true
+      } catch {
+        return true
+      }
     },
-    numberMember,
     emailHint: emailMember
       ? t('members.new.email_taken', {
           defaultValue: '{{name}} already has this email.',

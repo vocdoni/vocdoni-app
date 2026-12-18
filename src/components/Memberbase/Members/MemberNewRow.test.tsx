@@ -41,10 +41,16 @@ const checksState = vi.hoisted(() => ({
 vi.mock('~src/queries/labels', () => ({
   useLabels: () => ({ data: { labels: checksState.labels, max: 10 } }),
 }))
+// A duplicate counts only for a field that was looked up, as the API matches on the values sent
+const duplicatesFor = (lookup: Record<string, string | undefined>) =>
+  checksState.duplicates.filter((item) => item.matchedBy.some((field) => !!lookup[field]))
 vi.mock('~src/queries/member-imports', () => ({
   useNextMemberNumber: () => ({ data: checksState.nextNumber ? { memberNumber: checksState.nextNumber } : undefined }),
-  useMemberDuplicates: (_lookup: unknown, enabled: boolean) => ({
-    data: enabled ? { duplicates: checksState.duplicates } : undefined,
+  useMemberDuplicates: (lookup: Record<string, string | undefined>, enabled: boolean) => ({
+    data: enabled ? { duplicates: duplicatesFor(lookup) } : undefined,
+  }),
+  useFetchMemberDuplicates: () => async (lookup: Record<string, string | undefined>) => ({
+    duplicates: duplicatesFor(lookup),
   }),
 }))
 const updateGroupMutateAsync = vi.hoisted(() => vi.fn(() => Promise.resolve()))
@@ -533,9 +539,39 @@ describe('MemberNewForm duplicates', () => {
     await user.type(screen.getByLabelText(/^Member number/), '0058')
     await user.tab()
 
-    expect(await screen.findByText('Number 0058 is already Marc Serra Pons.')).toBeVisible()
+    expect(await screen.findByText('0058 is already the number of Marc Serra Pons.')).toBeVisible()
     await user.click(screen.getByRole('button', { name: 'Save member' }))
     expect(addMutate).not.toHaveBeenCalled()
+  })
+
+  it('blocks a taken number on Enter, before any blur lookup has landed', async () => {
+    checksState.duplicates = [{ member: MARC, matchedBy: ['memberNumber'] }]
+    render(<MemberNewForm onClose={vi.fn()} />)
+
+    const number = await screen.findByLabelText(/^Member number/)
+    await userEvent.setup().type(await nameField(), 'Ada')
+    await userEvent.setup().type(number, '0058')
+    fireEvent.submit(number.closest('form')!)
+
+    expect(await screen.findByText('0058 is already the number of Marc Serra Pons.')).toBeVisible()
+    expect(addMutate).not.toHaveBeenCalled()
+  })
+
+  it('shows a national ID hint, and drops it once the ID is edited', async () => {
+    const user = userEvent.setup()
+    tableState.columns = [...NAME_COLUMNS, { id: 'nationalId', label: 'ID number' }]
+    checksState.duplicates = [{ member: MARC, matchedBy: ['nationalId'] }]
+    render(<MemberNewForm onClose={vi.fn()} />)
+
+    await user.type(await nameField(), 'Ada')
+    await user.type(screen.getByLabelText('ID number'), '12345678Z')
+    await user.tab()
+
+    const hint = await screen.findByText('Marc Serra Pons already has this ID number.')
+    expect(hint.closest('[role="status"]')).toBeInTheDocument()
+    await user.type(screen.getByLabelText('ID number'), '0')
+    await waitFor(() => expect(screen.queryByText('Marc Serra Pons already has this ID number.')).toBeNull())
+    expect(screen.getByRole('button', { name: 'Save member' })).toBeVisible()
   })
 
   it('warns on an email that belongs to someone else, and saves anyway', async () => {
@@ -547,7 +583,7 @@ describe('MemberNewForm duplicates', () => {
     await user.type(screen.getByLabelText(/^Email/), 'marc@example.com')
     await user.tab()
 
-    expect(await screen.findByRole('status')).toHaveTextContent('Marc Serra Pons already has this email.')
+    expect(await screen.findByText('Marc Serra Pons already has this email.')).toBeVisible()
     await user.click(screen.getByRole('button', { name: "It's another member: save" }))
 
     await waitFor(() => expect(addMutate).toHaveBeenCalledTimes(1))
@@ -583,7 +619,7 @@ describe('MemberNewForm census', () => {
     )
   })
 
-  it('says the member was added but not to the census when that write fails', async () => {
+  it('says the member was added but not to the census when that write fails, and no success', async () => {
     const user = userEvent.setup()
     updateGroupMutateAsync.mockImplementation(() => Promise.reject(new Error('down')))
     render(<MemberNewForm onClose={vi.fn()} />)
@@ -592,5 +628,35 @@ describe('MemberNewForm census', () => {
     await user.click(screen.getByRole('button', { name: 'Save member' }))
 
     expect(await screen.findByText('You added Ada, but not to "Board".')).toBeVisible()
+    expect(screen.queryByText('You added Ada.')).not.toBeInTheDocument()
+  })
+
+  it('says the member was not added to the census when the add returned no id', async () => {
+    const user = userEvent.setup()
+    addMutate.mockImplementation((_payload, options) => options.onSuccess({ count: 1 }))
+    render(<MemberNewForm onClose={vi.fn()} />)
+
+    await user.type(await nameField(), 'Ada')
+    await user.click(screen.getByRole('button', { name: 'Save member' }))
+
+    expect(await screen.findByText('You added Ada, but not to "Board".')).toBeVisible()
+    expect(updateGroupMutateAsync).not.toHaveBeenCalled()
+  })
+
+  it('stays busy while the census write is pending, and sends nothing twice', async () => {
+    const user = userEvent.setup()
+    updateGroupMutateAsync.mockImplementation(() => new Promise(() => {}))
+    render(<MemberNewForm onClose={vi.fn()} />)
+
+    await user.type(await nameField(), 'Ada')
+    await user.click(screen.getByRole('button', { name: 'Save member' }))
+
+    await waitFor(() => expect(updateGroupMutateAsync).toHaveBeenCalledTimes(1))
+    const submit = document.querySelector<HTMLButtonElement>('button[type="submit"]')!
+    expect(submit).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Save and add another' })).toBeDisabled()
+    fireEvent.submit(submit.closest('form')!)
+    expect(addMutate).toHaveBeenCalledTimes(1)
+    expect(updateGroupMutateAsync).toHaveBeenCalledTimes(1)
   })
 })

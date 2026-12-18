@@ -75,8 +75,7 @@ export const MemberFields = ({ form, foldExtra = false, checks }: MemberFieldsPr
     const isEmail = col.id === 'email'
     const isChecked = isMemberNumber || isEmail || isNationalId
     // The number is someone else's: an error, as a refused value; an email or ID only warns
-    const numberTaken = isMemberNumber && checks ? checks.validateNumber(methods.watch(col.id)) : true
-    const takenMessage = typeof numberTaken === 'string' ? numberTaken : undefined
+    const takenMessage = isMemberNumber ? checks?.numberTakenMessage : undefined
     const duplicateHint = isEmail ? checks?.emailHint : isNationalId ? checks?.nationalIdHint : undefined
     const nextNumber = isMemberNumber ? checks?.nextNumber : undefined
     const hint = isPhone
@@ -201,9 +200,10 @@ export const MemberFields = ({ form, foldExtra = false, checks }: MemberFieldsPr
               {t('members.new.use_next_number', { defaultValue: 'Use it' })}
             </Button>
           </FormHelperText>
-        ) : duplicateHint ? (
+        ) : (isEmail || isNationalId) && checks ? (
+          // Mounted even when empty, so a screen reader announces the hint when it fills
           <FormHelperText color='fg.warning' role='status' className='ph-no-capture'>
-            <Icon as={WarningIcon} me='1' />
+            {duplicateHint && <Icon as={WarningIcon} me='1' />}
             {duplicateHint}
           </FormHelperText>
         ) : hint ? (
