@@ -241,8 +241,8 @@ export const useMemberForm = ({
     const handleSuccess = async (addedId?: string) => {
       // The member is in: a refused one kept for buying must not reopen once it is added
       if (!isEdit) clearMemberDraft()
-      void invalidateMembers()
       if (isEdit) {
+        void invalidateMembers()
         toast({
           title: t('memberbase.edit_member.success', { defaultValue: 'Member updated successfully!' }),
           type: 'success',
@@ -255,6 +255,8 @@ export const useMemberForm = ({
       // Busy from here until the list is on screen: the census write comes before the refetch
       setRefreshing(true)
       const joined = !censusId || (await joinCensus(addedId))
+      // After the census write: a list read started before it would not hold the member, and the refetch below joins it
+      void invalidateMembers()
       if (joined) {
         toast({
           // ph-no-capture: the add title names the member, which session replays must not record.
