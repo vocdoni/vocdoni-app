@@ -37,6 +37,8 @@ const checksState = vi.hoisted(() => ({
   nextNumber: undefined as string | undefined,
   // What a lookup finds, by the field it matched on
   duplicates: [] as { member: { id: string; name: string; surname: string }; matchedBy: string[] }[],
+  // Holds the lookup open until it resolves, to test a save while the save's own number check runs
+  lookupGate: undefined as Promise<void> | undefined,
 }))
 vi.mock('~src/queries/labels', () => ({
   useLabels: () => ({ data: { labels: checksState.labels, max: 10 } }),
@@ -49,9 +51,10 @@ vi.mock('~src/queries/member-imports', () => ({
   useMemberDuplicates: (lookup: Record<string, string | undefined>, enabled: boolean) => ({
     data: enabled ? { duplicates: duplicatesFor(lookup) } : undefined,
   }),
-  useFetchMemberDuplicates: () => async (lookup: Record<string, string | undefined>) => ({
-    duplicates: duplicatesFor(lookup),
-  }),
+  useFetchMemberDuplicates: () => async (lookup: Record<string, string | undefined>) => {
+    await checksState.lookupGate
+    return { duplicates: duplicatesFor(lookup) }
+  },
 }))
 const updateGroupMutateAsync = vi.hoisted(() => vi.fn(() => Promise.resolve()))
 vi.mock('~src/queries/groups', () => ({
@@ -182,7 +185,27 @@ describe('MemberNewForm saving', () => {
     clearMemberDraft()
     addMutate.mockReset()
     invalidateMembers.mockClear()
+    checksState.lookupGate = undefined
     setReactProvidersMock({ useOrganization: () => ({ organization: { address: ORG } }) })
+  })
+
+  it('adds one member when save is clicked twice while its number check is pending', async () => {
+    const user = userEvent.setup()
+    let releaseLookup = () => {}
+    checksState.lookupGate = new Promise<void>((resolve) => (releaseLookup = resolve))
+    tableState.columns = [{ id: 'memberNumber', label: 'Member number' }, ...NAME_COLUMNS]
+    render(<MemberNewForm onClose={vi.fn()} />)
+
+    await user.type(await nameField(), 'Ada')
+    await user.type(screen.getByLabelText(/^Member number/), '0058')
+    const save = screen.getByRole('button', { name: 'Save member' })
+    await user.click(save)
+    await user.click(save)
+
+    expect(save).toBeDisabled()
+    releaseLookup()
+    await waitFor(() => expect(addMutate).toHaveBeenCalledTimes(1))
+    expect(addMutate).toHaveBeenCalledTimes(1)
   })
 
   it('sends nothing and keeps the row while the name is empty', async () => {
