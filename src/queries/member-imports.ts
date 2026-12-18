@@ -117,10 +117,11 @@ export type ResolveReviewItemRequest = {
   resolution: ReviewResolution
 }
 
+// The backend omits both lists when they are empty
 export type ResolveReviewItemResponse = {
   id: string
-  censusJobIds: string[]
-  errors: string[]
+  censusJobIds?: string[]
+  errors?: string[]
 }
 
 export type DropReviewItemsResponse = {

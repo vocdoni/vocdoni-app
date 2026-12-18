@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { UsersIcon } from '~theme/icons'
+import { ScanEyeIcon, UsersIcon } from '~theme/icons'
 import { FacetAction, FacetCreate, FacetHint, FacetItem, FacetRail, FacetSection } from '~components/ui/FacetList'
 import { ListStateAlert } from '~components/ui/ListStateAlert'
 import { ListLoader } from '~components/ui/Loader'
 import { useToast } from '~components/Toast'
 import { useAllGroups, useCreateGroup } from '~src/queries/groups'
 import { useMembersCount } from '~src/queries/members'
-import { useCensusParam } from '../Members/membersNavigation'
+import { useReviewCount } from '~src/queries/member-imports'
+import { membersReviewPath } from '../membersHandoff'
+import { useCensusParam, useReviewView } from '../Members/membersNavigation'
 import { censusNameErrorMessage } from '../censusErrors'
 import { censusNameError, normalizeCensusName } from '../censusName'
 import { useCensusWriteErrorToast } from '../useCensusWriteErrorToast'
@@ -21,6 +23,9 @@ export const MembersRail = () => {
   const { censusId, setCensus, censusHref } = useCensusParam()
   // Unfiltered total: the rail counts the whole memberbase while the table is searched.
   const { total } = useMembersCount()
+  // The queue's rows the import kept for a look, listed only while there are some (or while its view is open).
+  const { total: reviewCount } = useReviewCount()
+  const isReview = useReviewView()
   const { data, isLoading, error } = useAllGroups()
   const censuses = data?.censuses ?? []
   const hasError = !!error && !isLoading
@@ -71,9 +76,18 @@ export const MembersRail = () => {
           label={t('memberbase.members.title', { defaultValue: 'All members' })}
           icon={UsersIcon}
           count={total}
-          selected={censusId === null}
+          selected={censusId === null && !isReview}
           to={censusHref(null)}
         />
+        {((reviewCount ?? 0) > 0 || isReview) && (
+          <FacetItem
+            label={t('members.review.title', { defaultValue: 'To review' })}
+            icon={ScanEyeIcon}
+            count={reviewCount}
+            selected={isReview}
+            to={membersReviewPath}
+          />
+        )}
       </FacetSection>
       <FacetSection title={t('members.censuses.title', { defaultValue: 'Censuses' })}>
         {isLoading && <ListLoader />}
