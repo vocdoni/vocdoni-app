@@ -762,6 +762,18 @@ describe('MembersTable toolbar and rows', () => {
       expect(within(dialog).getByText('Add members to "Board"')).toBeInTheDocument()
     })
 
+    it('opens the new member row from the census menu, to join the census', async () => {
+      const user = userEvent.setup()
+      groupsState.censuses = [census('c1', 'Board', 2)]
+      membersCount.total = 2
+      setReactProvidersMock({ useRoutedPagination: () => ({ page: 1, pagination: { totalItems: 2 } }) })
+      renderMembers('/admin/memberbase/members/1?census=c1')
+
+      await user.click(screen.getByRole('button', { name: 'Add members' }))
+      await user.click(await screen.findByRole('menuitem', { name: /^Add a new member/ }))
+      expect(await screen.findByText('New member')).toBeInTheDocument()
+    })
+
     it('shows an empty census with no toolbar, only its one add button', () => {
       setReactProvidersMock({ useRoutedPagination: () => ({ page: 1, pagination: { totalItems: 0 } }) })
       groupsState.censuses = [census('c1', 'Board', 0)]

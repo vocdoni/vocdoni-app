@@ -68,6 +68,8 @@ export const MemberNewForm = ({ onClose, actionRef, onEditsChange, narrowed = fa
   }, [hasChanges, isSubmitting])
 
   const save = (another: boolean) => {
+    // Enter reaches the form while a save is in flight: one save at a time
+    if (isSubmitting) return
     addAnother.current = another
     void methods.handleSubmit(onSubmit)()
   }

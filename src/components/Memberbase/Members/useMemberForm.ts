@@ -239,59 +239,72 @@ export const useMemberForm = ({
     })
 
     const handleSuccess = async (addedId?: string) => {
-      toast({
-        // ph-no-capture: the add title names the member, which session replays must not record.
-        title: isEdit
-          ? t('memberbase.edit_member.success', { defaultValue: 'Member updated successfully!' })
-          : createElement(
-              'span',
-              { className: 'ph-no-capture' },
-              t('memberbase.add_member.success', {
-                defaultValue: 'You added {{name}}.',
-                name: [name, surname].filter(Boolean).join(' '),
-              })
-            ),
-        description: narrowed
-          ? t('memberbase.add_member.success_hidden', {
-              defaultValue: 'If you do not see them, clear the search or the filters.',
-            })
-          : undefined,
-        type: 'success',
-        duration: 3000,
-        isClosable: true,
-      })
       // The member is in: a refused one kept for buying must not reopen once it is added
       if (!isEdit) clearMemberDraft()
       void invalidateMembers()
       if (isEdit) {
+        toast({
+          title: t('memberbase.edit_member.success', { defaultValue: 'Member updated successfully!' }),
+          type: 'success',
+          duration: 3000,
+          isClosable: true,
+        })
         closeSaved()
         return
       }
-      // The census write lands before the list is refetched, so the new member shows in the census
-      if (censusId && addedId) {
-        try {
-          await updateGroup.mutateAsync({ groupId: censusId, body: { addMembers: [addedId] } })
-        } catch {
-          toast({
-            title: t('members.new.census_add_failed', {
-              defaultValue: 'You added {{name}}, but not to "{{census}}".',
+      // Busy from here until the list is on screen: the census write comes before the refetch
+      setRefreshing(true)
+      const joined = !censusId || (await joinCensus(addedId))
+      if (joined) {
+        toast({
+          // ph-no-capture: the add title names the member, which session replays must not record.
+          title: createElement(
+            'span',
+            { className: 'ph-no-capture' },
+            t('memberbase.add_member.success', {
+              defaultValue: 'You added {{name}}.',
               name: [name, surname].filter(Boolean).join(' '),
-              census: census?.title ?? '',
-            }),
-            type: 'warning',
-            duration: 5000,
-            isClosable: true,
-          })
-        }
+            })
+          ),
+          description: narrowed
+            ? t('memberbase.add_member.success_hidden', {
+                defaultValue: 'If you do not see them, clear the search or the filters.',
+              })
+            : undefined,
+          type: 'success',
+          duration: 3000,
+          isClosable: true,
+        })
+      } else {
+        toast({
+          title: t('members.new.census_add_failed', {
+            defaultValue: 'You added {{name}}, but not to {{census}}.',
+            name: [name, surname].filter(Boolean).join(' '),
+            census: census?.title ? `"${census.title}"` : t('members.new.this_census', { defaultValue: 'this census' }),
+          }),
+          type: 'warning',
+          duration: 5000,
+          isClosable: true,
+        })
       }
       // Add keeps the row until the refetched list is on screen (see the effect below), or it would flash the empty
       // state. Only the list is awaited; if it fails, the add still went through and the list shows its own error.
-      setRefreshing(true)
       try {
         await refetchMemberList()
         setListSettled(true)
       } catch {
         closeSaved()
+      }
+    }
+
+    // The member is in the census once the census write lands. Without an id to add, it is not.
+    const joinCensus = async (addedId?: string) => {
+      if (!censusId || !addedId) return false
+      try {
+        await updateGroup.mutateAsync({ groupId: censusId, body: { addMembers: [addedId] } })
+        return true
+      } catch {
+        return false
       }
     }
 

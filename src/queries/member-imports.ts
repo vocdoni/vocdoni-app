@@ -329,6 +329,14 @@ export const useNextMemberNumber = () => {
   })
 }
 
+type Fetch = ReturnType<typeof useAuth>['bearedFetch']
+
+const requestDuplicates = (bearedFetch: Fetch, address: string, lookup: DuplicateLookup) =>
+  bearedFetch<MemberDuplicatesResponse>(ApiEndpoints.OrganizationMembersDuplicates.replace('{address}', address), {
+    method: 'POST',
+    body: lookup,
+  })
+
 // A POST that only reads: the lookup is the key, so each one is cached on its own.
 export const useMemberDuplicates = (lookup: DuplicateLookup, enabled: boolean = true) => {
   const { bearedFetch } = useAuth()
@@ -338,10 +346,20 @@ export const useMemberDuplicates = (lookup: DuplicateLookup, enabled: boolean = 
   return useQuery<MemberDuplicatesResponse, Error>({
     queryKey: QueryKeys.organization.membersDuplicates(address, lookup),
     enabled: enabled && !!address,
-    queryFn: () =>
-      bearedFetch<MemberDuplicatesResponse>(ApiEndpoints.OrganizationMembersDuplicates.replace('{address}', address), {
-        method: 'POST',
-        body: lookup,
-      }),
+    queryFn: () => requestDuplicates(bearedFetch, address, lookup),
   })
+}
+
+// The same lookup awaited once, for a save that must not go through on a taken value
+export const useFetchMemberDuplicates = () => {
+  const queryClient = useQueryClient()
+  const { bearedFetch } = useAuth()
+  const { organization } = useOrganization()
+  const address = organization?.address
+
+  return (lookup: DuplicateLookup) =>
+    queryClient.fetchQuery<MemberDuplicatesResponse, Error>({
+      queryKey: QueryKeys.organization.membersDuplicates(address, lookup),
+      queryFn: () => requestDuplicates(bearedFetch, address, lookup),
+    })
 }
