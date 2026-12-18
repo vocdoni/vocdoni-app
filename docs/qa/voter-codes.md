@@ -29,9 +29,9 @@ type it: it leads to the ballot (a used code is spent, so an identify after it s
 digits and try again."; the right code then still leads to the ballot.
 
 **O3. Too many wrong codes.** `full` Identify as M1 and type 5 wrong codes: the fifth gives `40105`, "Too many wrong
-codes. Go back and identify again to get a new one.", and the right code is refused too. "Send it again" gives
-`40106`, "This code has expired. Start over to get a new one.", and sends nothing. "Back" and identifying again sends
-a new code that leads to the ballot.
+codes. Go back and identify again to get a new one.", and the right code is refused too. "Send it again" gives `40106`,
+"This code has expired. Start over to get a new one.", and sends nothing. "Back" and identifying again after 60 seconds
+sends a new code that leads to the ballot (sooner gives `40103`: a locked code keeps the cooldown).
 
 **O4. Resends spent.** `full` Identify as M1, wait 60 seconds and press "Send it again" three times, each once its
 countdown ends ("You can ask for it again in `<n>` seconds.", 60 seconds each): each email carries the same code. A
@@ -48,13 +48,14 @@ Start over to get a new one." "Back" and identifying again sends a new code; do 
 leads to the ballot.
 
 **O7. The send wait grows.** `full` As M2, request codes as soon as each wait allows: "Send it again" up to its 3
-resends, then "Back" and identifying again for a new code. The first three sends wait only the 60-second cooldown,
-the fourth is followed by 2 minutes, then 4, doubling up to an hour (the ninth send, over an hour in). From the
-eighth send the wait outlives the code: once a code is older than 15 minutes, "Send it again" gives `40106`, "This
-code has expired. Start over to get a new one.", so the next send comes from "Back" and identifying again. An early
-"Send it again" on a live code, or an early identify once the code's resends are spent or it has expired, gives
-`40103` with the remaining wait in `coolDownTime` (milliseconds) and the wait as a countdown; an early identify while
-the code still has resends sends nothing and refuses nothing.
+resends, then "Back" and identifying again for a new code. The first three sends wait only the 60-second cooldown, the
+fourth is followed by 2 minutes, then 4, doubling up to an hour (the ninth send, over an hour in). From the eighth send
+the wait outlives the code: once a code is older than 15 minutes, "Send it again" gives `40106`, "This code has expired.
+Start over to get a new one.", so the next send comes from "Back" and identifying again. An early "Send it again" on a
+live code gives `40103` with the remaining wait in `coolDownTime` (milliseconds), counted down under the link. An early
+identify once the code's resends are spent or it has expired gives `40103` too, shown as on O4's identify: "Please wait
+`<n>` minutes before asking for it again.", with no countdown. An early identify while the code still has resends sends
+nothing and refuses nothing.
 
 **O8. The same rules by SMS.** `full` Not on LTS. On the SMS vote, run O2 for the test-prefix member: no SMS is sent
 and the code is the number's last 6 digits. O1 can't fail there, since every code for the number is the same.
