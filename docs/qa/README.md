@@ -11,6 +11,7 @@ provider has to be in the loop.
 | [census.md](census.md) | Memberbase members, CSV import and its limits, groups, the census of a vote |
 | [voting.md](voting.md) | Creating and publishing a vote, voter identification (email/SMS code, password), weighted voting, live census changes, results |
 | [open-questions.md](open-questions.md) | Questions that start paused and open from the vote's page, per-question eligibility, the voter's live view |
+| [voter-codes.md](voter-codes.md) | The voter's one-time code: reuse, resends, wrong, locked and expired codes, the send wait and the daily ceiling |
 | [payg.md](payg.md) | Pay-per-process: price, wallet top-up with Stripe, paying a publication |
 | [oauth.md](oauth.md) | Google sign-up, sign-in, linking, unlinking, first password |
 

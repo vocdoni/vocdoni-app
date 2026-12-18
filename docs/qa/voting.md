@@ -25,14 +25,15 @@ question → "Configure Voter Authentication" → "Member Number" plus a one-tim
 settings saved") → "Publish". The review shows "Cost: €0.00"; "Publish" goes through "Publishing the vote…" and
 "Vote published" to the vote's page (#1531).
 
-**V2. Vote with an email code.** `smoke` As the voter, open the vote's public link → M1's member number, M1's
-email under "Email" and the terms checkbox → "Continue" (an empty field gives "Fill in this field.", the unticked
-box "Accept the terms to continue."). Under "Enter the code we sent you", a wrong code gives "The code is not valid
-or has expired. Check it, or start over to get a new one.". Wait a minute after the first send (sooner, the backend
-refuses it with "Too many requests. Please wait a moment before trying again."), then "Send it again" gives "We've
-sent you a new code." (the email may repeat the same code), and the emailed code then leads to the ballot. Cast:
-"We're recording your vote" ends on "Vote cast. Thank you." with the receipt codes; a cast that needs retrying says
-so on that screen and never ends silently (#1531; regression, #1720).
+**V2. Vote with an email code.** `smoke` As the voter, open the vote's public link → M1's member number, M1's email
+under "Email" and the terms checkbox → "Continue" (an empty field gives "Fill in this field.", the unticked box "Accept
+the terms to continue."). Under "Enter the code we sent you", a wrong code gives "The code is not correct. Check the
+digits and try again.". Wait a minute after the first send (sooner, "Send it again" gives "Please wait `<n>` seconds
+before asking for it again." and counts the wait down), then "Send it again" gives "We've sent your code again." and an
+email with the same code, which leads to the ballot. On LTS, until its backend has `40104`, a wrong code gives
+"Incorrect or expired code. Try again, or start over to resend it." and an early "Send it again" shows no wait or
+countdown. Cast: "We're recording your vote" ends on "Vote cast. Thank you." with the receipt codes; a cast that needs
+retrying says so on that screen and never ends silently (#1531; regression, #1720).
 
 **V3. Details not in the census, and a second vote.** `full` A member number nobody has gives "We found no one with
 these details in this vote's census. Check them and try again." Identifying again as M1 shows "You have already
