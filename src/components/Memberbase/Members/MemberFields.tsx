@@ -54,6 +54,10 @@ export const MemberFields = ({ form, foldExtra = false }: MemberFieldsProps) => 
     const first = columns.find((col) => errors[col.id])?.id
     if (extraOpen && first && EXTRA_COLUMNS.includes(first)) methods.setFocus(first)
   }, [extraOpen])
+  // Once refused, the section stays open: a fix must not fold the field away from under the focus
+  useEffect(() => {
+    if (extraErrors) setShowExtra(true)
+  }, [extraErrors])
 
   const renderField = (col: (typeof columns)[number]) => {
     const isName = col.id === 'name'

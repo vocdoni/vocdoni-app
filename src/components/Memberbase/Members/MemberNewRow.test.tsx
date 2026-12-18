@@ -120,6 +120,19 @@ describe('MemberNewForm password', () => {
     expect(screen.getByLabelText('Password')).toHaveFocus()
     expect(addMutate).not.toHaveBeenCalled()
     expect(hashMemberPassword).not.toHaveBeenCalled()
+
+    // Fixing the password clears its error, and the section stays open under the focus
+    await user.clear(screen.getByLabelText('Password'))
+    await user.type(screen.getByLabelText('Password'), 's3cret')
+    await waitFor(() =>
+      expect(screen.queryByText('Use at least 6 characters, including a letter and a number.')).toBeNull()
+    )
+    expect(screen.getByLabelText('Password')).toHaveFocus()
+    expect(screen.getByLabelText('Password').closest('[hidden]')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Hide vote weight and password' })).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    )
   })
 })
 
