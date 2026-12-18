@@ -35,6 +35,7 @@ export const MemberNewForm = ({ onClose, actionRef, onEditsChange, narrowed = fa
     restoreDraft: true,
     narrowed,
     labels: labelIds,
+    onDraftLabels: setLabelIds,
     onDone: () => {
       if (!addAnother.current) {
         onClose()

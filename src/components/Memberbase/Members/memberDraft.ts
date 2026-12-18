@@ -5,6 +5,8 @@ type MemberDraft = {
   processId: string
   values: Record<string, string>
   passwordHash?: string
+  // The labels the member was to get, ticked again when the draft reopens
+  labelIds?: string[]
   bought: boolean
 }
 

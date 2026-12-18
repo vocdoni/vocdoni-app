@@ -28,6 +28,8 @@ type UseMemberFormOptions = {
   narrowed?: boolean
   // Label ids given to the new member, when it is added
   labels?: string[]
+  // Ticks the labels of a reopened draft, as the labels are the form's own state
+  onDraftLabels?: (labelIds: string[]) => void
   onDone: () => void
 }
 
@@ -41,6 +43,7 @@ export const useMemberForm = ({
   restoreDraft = false,
   narrowed = false,
   labels,
+  onDraftLabels,
   onDone,
 }: UseMemberFormOptions) => {
   const { t } = useTranslation()
@@ -189,6 +192,7 @@ export const useMemberForm = ({
     methods.reset({ ...defaultValues, ...draft.values }, { keepDefaultValues: true })
     setPasswordEdited(false)
     setKeptPasswordHash(draft.passwordHash)
+    if (draft.labelIds) onDraftLabels?.(draft.labelIds)
     setAutoSubmit(draft.bought)
   }, [restoreDraft, organization?.address])
 
@@ -330,6 +334,7 @@ export const useMemberForm = ({
                 processId: target.processId,
                 values: stringifyObjectValues(values),
                 passwordHash: sentPasswordHash,
+                labelIds: labels,
               })
             }
           : undefined
