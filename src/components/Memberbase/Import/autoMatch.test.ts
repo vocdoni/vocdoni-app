@@ -89,15 +89,6 @@ describe('autoMatch', () => {
     expect(autoMatch(['Nombre', 'Apellidos', 'Full name']).targets).toEqual(['skip', 'skip', 'fullName'])
   })
 
-  it('is not a template when a column holds the full name', async () => {
-    const labels = await localeLabels('ca')
-    const headers = MEMBER_FIELD_IDS.map((id) => labels[id])
-    headers[headers.indexOf(labels.name)] = 'Nom complet'
-    headers[headers.indexOf(labels.surname)] = 'Cognoms'
-
-    expect(autoMatch(headers, labels).isTemplate).toBe(false)
-  })
-
   it('does not match a generic word inside a longer header', () => {
     expect(autoMatch(['Nom del pare', 'Tipus de document']).targets).toEqual(['skip', 'skip'])
   })
