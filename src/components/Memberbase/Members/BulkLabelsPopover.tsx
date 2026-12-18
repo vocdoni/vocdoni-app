@@ -234,12 +234,7 @@ const BulkLabelsContent = ({ selection, onDone }: BulkLabelsContentProps) => {
                   }
                 }}
               />
-              <Button
-                size='sm'
-                variant='outline'
-                disabled={createLabel.isPending || changing}
-                onClick={() => create()}
-              >
+              <Button size='sm' variant='outline' disabled={createLabel.isPending || changing} onClick={() => create()}>
                 {t('members.labels.bulk.create_and_add', { defaultValue: 'Create and add' })}
               </Button>
             </Flex>
