@@ -35,6 +35,8 @@ const BulkLabelsContent = ({ selection, onDone }: BulkLabelsContentProps) => {
   const notifyChange = useLabelChangeToast()
   const showWriteError = useLabelWriteErrorToast()
   const flight = useSingleFlight()
+  const changeFlight = useSingleFlight()
+  const [changing, setChanging] = useState(false)
   const [name, setName] = useState('')
   const [nameError, setNameError] = useState<string>()
   const labels = data?.labels ?? []
@@ -71,6 +73,9 @@ const BulkLabelsContent = ({ selection, onDone }: BulkLabelsContentProps) => {
 
   // Adds the label to the selection, or removes it from the selection when every member has it
   const change = async (label: MemberLabel, adding: boolean) => {
+    // One change at a time: its read and its write take a while, and a second click would repeat both
+    if (!changeFlight.start()) return
+    setChanging(true)
     const targets = selection.allMatching ? { filter: selection.filter } : { memberIds: selection.ids }
     const request: AssignLabelsRequest = { ...(adding ? { add: [label.id] } : { remove: [label.id] }), ...targets }
     try {
@@ -97,6 +102,9 @@ const BulkLabelsContent = ({ selection, onDone }: BulkLabelsContentProps) => {
         error,
         t('members.labels.bulk.assign_error', { defaultValue: 'Could not change the labels of the members' })
       )
+    } finally {
+      changeFlight.finish()
+      setChanging(false)
     }
   }
 
@@ -168,7 +176,7 @@ const BulkLabelsContent = ({ selection, onDone }: BulkLabelsContentProps) => {
               <Flex key={label.id} align='center' justify='space-between' gap='3'>
                 <Checkbox.Root
                   checked={counted?.all ? true : counted?.some ? 'indeterminate' : false}
-                  disabled={assign.isPending || !counted}
+                  disabled={assign.isPending || changing || !counted}
                   onCheckedChange={() => toggle(label)}
                 >
                   <Checkbox.HiddenInput aria-describedby={state ? stateId : undefined} />

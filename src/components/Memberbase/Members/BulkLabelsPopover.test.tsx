@@ -334,6 +334,21 @@ describe('BulkLabelsPopover', () => {
       expect(mocks.toast.mock.calls[0][0].action).toBeUndefined()
     })
 
+    it('sends nothing more while the members of a change are read', async () => {
+      const user = userEvent.setup()
+      mocks.summary = { matching: 4, labels: { l1: 1, l2: 0, l3: 0 } }
+      mocks.readIds.mockReturnValue(new Promise(() => undefined))
+      renderPopover([], allSelection(4))
+      await openPopover()
+      const volunteers = await screen.findByRole('checkbox', { name: 'Volunteers' })
+      await user.click(volunteers)
+      await user.click(volunteers)
+
+      expect(volunteers).toBeDisabled()
+      expect(mocks.readIds).toHaveBeenCalledTimes(1)
+      expect(mocks.assign).not.toHaveBeenCalled()
+    })
+
     it('still changes the members, without an undo, when their ids cannot be read', async () => {
       const user = userEvent.setup()
       mocks.summary = { matching: 4, labels: { l1: 1, l2: 0, l3: 0 } }
