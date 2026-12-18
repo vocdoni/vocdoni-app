@@ -23,7 +23,7 @@ import { AnalyticsEvents, trackAnalyticsEvent } from '~utils/analytics'
 import { hashMemberPasswords } from '~utils/member-password'
 import { type MemberFieldId, useMemberFields } from '../fields'
 import { getStoredImportJobId, readAccountId, setStoredImportJobId } from '../importJobStorage'
-import { membersListPath } from '../membersHandoff'
+import { membersImportPath, membersListPath, membersReviewPath } from '../membersHandoff'
 import { autoMatch, type ColumnTarget } from './autoMatch'
 import { canSkipMatch, detectNameOrder, type NameOrder } from './columns'
 import { buildCheckPlan, type CheckAnswers, type DroppableField } from './checkPlan'
@@ -65,8 +65,12 @@ type Submitted = {
   dropped: DroppedContact[]
   /** Rows of a file duplicate that were left out */
   duplicatesLeftOut: number
-  /** The labels the import created for the file's labels and the box's new one */
-  createdLabelIds: string[]
+  /** Rows of the file that were not sent: left out by the user, or not answered */
+  notImported: number
+  /** The labels the import puts on its members, by name */
+  labelNames: string[]
+  /** The labels created for this import, by name: they stay when the import fails */
+  createdLabels: string[]
 }
 
 type CheckMember = ReturnType<typeof withoutPasswords>[number]
@@ -473,6 +477,10 @@ export const MembersImport = () => {
         return
       }
       const refs = resolveLabelRefs(labelPlan, createdIdsByName)
+      const nameById = new Map([
+        ...memberLabels.map((label) => [label.id, label.name] as const),
+        ...Object.entries(createdIdsByName).map(([name, id]) => [id, name] as const),
+      ])
       const rowLabels: Record<number, string[]> = Object.fromEntries(refs.rows.map(({ row, labels }) => [row, labels]))
       // The plaintext never leaves the browser: each password is sent as its hash
       const members = await hashMemberPasswords(
@@ -504,7 +512,11 @@ export const MembersImport = () => {
         europeanDates: payload.europeanDates,
         dropped: payload.dropped,
         duplicatesLeftOut: plan.leftOut.filter(({ row }) => duplicateRows.has(row)).length,
-        createdLabelIds: Object.values(createdIdsByName),
+        notImported: plan.counts.leftOut,
+        labelNames: [...new Set([...refs.labels, ...refs.rows.flatMap((row) => row.labels)])].flatMap(
+          (id) => nameById.get(id) ?? []
+        ),
+        createdLabels: Object.keys(createdIdsByName),
       })
       setStep('done')
     } catch (error) {
@@ -533,6 +545,8 @@ export const MembersImport = () => {
     trackAnalyticsEvent({ name: AnalyticsEvents.MembersImportNextClicked, props: { next } })
     if (next === 'create_vote') navigate(generatePath(Routes.processes.create))
     else if (next === 'return' && returnTo) navigate(returnTo)
+    else if (next === 'new_members' && submitted) navigate(membersImportPath(submitted.importId))
+    else if (next === 'review') navigate(membersReviewPath)
     else navigate(membersListPath)
   }
 
@@ -716,12 +730,16 @@ export const MembersImport = () => {
         {step === 'done' && table && submitted && (
           <DoneStep
             jobId={submitted.jobId}
+            importId={submitted.importId}
             table={table}
             targets={targets}
             records={records}
             sent={submitted.sent}
             sourceRows={submitted.sourceRows}
             dropped={submitted.dropped}
+            notImported={submitted.notImported}
+            labelNames={submitted.labelNames}
+            createdLabels={submitted.createdLabels}
             receipt={receipt}
             returnTo={returnTo ? returnToKind(returnTo) : null}
             onNext={onNext}

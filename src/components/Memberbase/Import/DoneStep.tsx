@@ -1,34 +1,72 @@
-import { Box, Button, Card, Flex, Heading, Icon, Link, List, Progress, Stack, Text } from '@chakra-ui/react'
-import { useEffect, useMemo } from 'react'
-import { useTranslation } from 'react-i18next'
-import { DownloadFileIcon, ErrorIcon, ForwardIcon, SparklesIcon, SuccessIcon, WarningIcon } from '~theme/icons'
+import {
+  Alert,
+  Box,
+  Button,
+  Card,
+  Flex,
+  Grid,
+  Heading,
+  Icon,
+  Link,
+  List,
+  Progress,
+  Stack,
+  Stat,
+  Text,
+} from '@chakra-ui/react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Trans, useTranslation } from 'react-i18next'
+import {
+  DownloadFileIcon,
+  ErrorIcon,
+  ForwardIcon,
+  ResetIcon,
+  SparklesIcon,
+  SuccessIcon,
+  WarningIcon,
+} from '~theme/icons'
 import type { Table } from '~components/Spreadsheet/readTable'
+import { Footnote } from '~components/ui/Footnote'
 import { SectionHeader } from '~components/ui/SectionHeader'
+import { useImportRecord } from '~queries/member-imports'
+import { useMembersCount } from '~queries/members'
 import { AnalyticsEvents, trackAnalyticsEvent } from '~utils/analytics'
 import { csvDialect, downloadTextFile, toCsv } from '~utils/csv'
 import { type FailedRow, type JobError, failedRowsSheet, mapFailedRows } from './failedRows'
 import type { ColumnTarget } from './autoMatch'
 import type { MemberRecord } from './detectIssues'
+import { RevertRefusalMessage, RevertUnconfirmedMessage, UndoImportDialog } from './UndoImportDialog'
 import type { DroppedContact } from './payload'
 import type { ReceiptItem } from './receipt'
 import type { ReturnToKind } from './returnTo'
 import { useImportJob } from './useImportJob'
+import { useRevertJob } from './useRevertJob'
 
 /** How many failed rows the receipt lists before pointing to the download */
 const LISTED_FAILURES = 10
 
-export type NextAction = 'create_vote' | 'return' | 'members'
+/** How often the undo window is checked against the clock, so the undo line goes once it has passed */
+const UNDO_CHECK_MS = 60_000
+
+export type NextAction = 'create_vote' | 'return' | 'members' | 'new_members' | 'review'
 
 type DoneStepProps = {
   jobId: string | null
   table: Table
   targets: ColumnTarget[]
   records: MemberRecord[]
+  importId: string
   /** How many members were sent */
   sent: number
   sourceRows: number[]
   /** Contacts left out before sending: listed with the job's errors, since the member was imported without them */
   dropped: DroppedContact[]
+  /** Rows of the file that were not sent: left out by the user, or not answered */
+  notImported: number
+  /** The labels the import put on its members, by name */
+  labelNames: string[]
+  /** The labels created for this import, by name: they stay when the import fails */
+  createdLabels: string[]
   receipt: ReceiptItem[]
   returnTo: ReturnToKind | null
   onNext: (next: NextAction) => void
@@ -44,12 +82,16 @@ type DoneStepProps = {
 
 export const DoneStep = ({
   jobId,
+  importId,
   table,
   targets,
   records,
   sent,
   sourceRows,
   dropped,
+  notImported,
+  labelNames,
+  createdLabels,
   receipt,
   returnTo,
   onNext,
@@ -61,9 +103,53 @@ export const DoneStep = ({
   const { t, i18n } = useTranslation()
   const format = (value: number) => value.toLocaleString(i18n.resolvedLanguage)
   const job = useImportJob(jobId)
+  const record = useImportRecord(importId)
+  const undo = useRevertJob(importId)
+  const membersCount = useMembersCount()
+  // The outcome's time: the count is only shown once it was fetched after that, so it never reads the count from before
+  const [settledAt, setSettledAt] = useState<number>()
+  const [undoneAt, setUndoneAt] = useState<number>()
+  const undoneHeading = useRef<HTMLHeadingElement>(null)
+  const countSince = (since: number | undefined) =>
+    since !== undefined && !membersCount.isError && membersCount.dataUpdatedAt > since ? membersCount.total : undefined
+  const [undoOpen, setUndoOpen] = useState(false)
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), UNDO_CHECK_MS)
+    return () => clearInterval(timer)
+  }, [])
+  // The dialog closes once the undo has an outcome: a refusal or a failure is shown in place, and a retry reopens it
+  const undoStatus = undo.state.status
+  useEffect(() => {
+    if (undoStatus !== 'idle' && undoStatus !== 'pending') setUndoOpen(false)
+  }, [undoStatus])
   // Without a job the members were added as the request returned
   const completed = !jobId || job.completed
+  useEffect(() => {
+    if ((completed || job.failed) && settledAt === undefined) setSettledAt(Date.now())
+  }, [completed, job.failed, settledAt])
+  useEffect(() => {
+    if (undoStatus === 'done' && undoneAt === undefined) setUndoneAt(Date.now())
+  }, [undoStatus, undoneAt])
+  // The undo's outcome is read out and its heading takes the focus, as the import's outcome does
+  useEffect(() => {
+    if (undoStatus !== 'done') return
+    undoneHeading.current?.focus()
+    onAnnounce(t('members.import.undone.announce', { defaultValue: 'Import undone.' }))
+  }, [undoStatus, onAnnounce, t])
+  const total = countSince(settledAt)
+  // A failed job wrote nothing, so the count the page already has is the right one: no fetch follows a failure
+  const unchangedTotal = membersCount.isError ? undefined : membersCount.total
   const added = jobId ? (job.data?.result?.added ?? 0) : sent
+  const updated = job.data?.result?.updated ?? 0
+  const unchanged = job.data?.result?.unchanged ?? 0
+  const review = job.data?.result?.review ?? 0
+  // Only a record that completed can be undone, and only until its window closes or a refusal says it has
+  const revertibleUntil = record.data?.status === 'completed' ? record.data.revertibleUntil : null
+  const undoClosed =
+    undo.state.status === 'refused' &&
+    (undo.state.refusal.kind === 'pastWindow' || undo.state.refusal.kind === 'notRevertible')
+  const undoableUntil = !undoClosed && revertibleUntil && now < Date.parse(revertibleUntil) ? revertibleUntil : null
   const failures = useMemo(
     () => mapFailedRows(job.errors, sourceRows, table, dropped),
     [job.errors, sourceRows, table, dropped]
@@ -155,48 +241,35 @@ export const DoneStep = ({
         ? t('members.import.done.back_to_vote', { defaultValue: 'Back to the vote' })
         : t('members.import.done.back', { defaultValue: 'Go back' })
 
-  // A retry sends the whole file again: only safe when the failed job added no row. The backend
-  // leaves `added` out when it is 0, so a missing count is none
-  if (job.failed && (job.data?.result?.added ?? 0) > 0) {
-    // Some rows are in: a retry would add them again, so the copy only asks to check the list
-    return (
-      <Card.Root variant='section' size='sm' gap='4' alignItems='flex-start'>
-        <Icon as={ErrorIcon} boxSize='icon.xl' color='fg.error' aria-hidden />
-        <Heading as='h2' textStyle='section-title'>
-          {t('members.import.done.partial_heading', { defaultValue: 'The import stopped before it finished' })}
-        </Heading>
-        <Text role='alert' color='fg.muted'>
-          {t('members.import.done.partial', {
-            defaultValue: 'Some members may already have been added. Check the list before importing this file again.',
-          })}
-        </Text>
-        <Flex gap='3' wrap='wrap' align='center'>
-          <Button onClick={() => onNext('members')}>
-            {t('members.import.done.go_to_members', { defaultValue: 'Go to Members' })}
-            <Icon as={ForwardIcon} />
-          </Button>
-          <Link asChild variant='row-action'>
-            <button type='button' onClick={onAgain}>
-              {t('members.import.done.again', { defaultValue: 'Import another file' })}
-            </button>
-          </Link>
-        </Flex>
-      </Card.Root>
-    )
-  }
-
+  // The upsert job is all or nothing: a failed job wrote no row, so the file can be sent again
   if (job.failed) {
     return (
       <Card.Root variant='section' size='sm' gap='4' alignItems='flex-start'>
         <Icon as={ErrorIcon} boxSize='icon.xl' color='fg.error' aria-hidden />
         <Heading as='h2' textStyle='section-title'>
-          {t('members.import.done.failed_heading', { defaultValue: 'The import could not finish' })}
+          {t('members.import.done.not_imported_heading', { defaultValue: 'It could not be imported' })}
         </Heading>
-        <Text role='alert' color='fg.muted'>
-          {t('members.import.done.job_failed', {
-            defaultValue: 'The import didn’t finish. Try again, or talk to us if it keeps happening.',
-          })}
-        </Text>
+        <Stack gap='1' role='alert' color='fg.muted'>
+          <Text>{t('members.import.done.failed_nothing', { defaultValue: 'No member was added or changed.' })}</Text>
+          {unchangedTotal !== undefined && (
+            <Text>
+              {t('members.import.done.failed_count', {
+                count: unchangedTotal,
+                formattedCount: format(unchangedTotal),
+                defaultValue_one: 'You have the same {{formattedCount}} member as before.',
+                defaultValue_other: 'You have the same {{formattedCount}} members as before.',
+              })}
+            </Text>
+          )}
+          {createdLabels.length > 0 && (
+            <Text>
+              {t('members.import.done.failed_labels', {
+                labels: createdLabels.join('», «'),
+                defaultValue: 'The labels «{{labels}}» were created before the import, and they stay.',
+              })}
+            </Text>
+          )}
+        </Stack>
         <Flex gap='3' wrap='wrap'>
           <Button onClick={onRetry}>{t('common.retry', { defaultValue: 'Try again' })}</Button>
           <Button variant='outline' onClick={() => onNext('members')}>
@@ -248,7 +321,9 @@ export const DoneStep = ({
           {result?.total !== undefined && (
             <Text textStyle='figure' color='fg'>
               {t('members.import.done.rows', {
-                done: format(result.added ?? 0),
+                done: format(
+                  (result.added ?? 0) + (result.updated ?? 0) + (result.unchanged ?? 0) + (result.review ?? 0)
+                ),
                 total: format(result.total),
                 defaultValue: 'Row {{done}} of {{total}}',
               })}
@@ -258,9 +333,9 @@ export const DoneStep = ({
             <Text as='strong' textStyle='body-strong' color='fg'>
               {t('members.import.done.leave_title', { defaultValue: 'You can leave this page or close it.' })}
             </Text>{' '}
-            {t('members.import.done.leave', {
+            {t('members.import.done.leave_carries_on', {
               defaultValue:
-                'The import carries on by itself. When you come back you will see how it went, here and in Members. We also email you when it ends.',
+                'The import carries on by itself. When you come back you will see how it went, here and in Members.',
             })}
           </Text>
           <Box>
@@ -269,6 +344,62 @@ export const DoneStep = ({
             </Button>
           </Box>
         </Stack>
+      </Card.Root>
+    )
+  }
+
+  if (undo.state.status === 'done') {
+    const { removed, restored } = undo.state
+    const undoneTotal = countSince(undoneAt)
+    return (
+      <Card.Root variant='section' size='sm' gap='4' alignItems='flex-start'>
+        <Icon as={ResetIcon} boxSize='icon.xl' color='fg.muted' aria-hidden />
+        <Heading as='h2' ref={undoneHeading} tabIndex={-1} textStyle='section-title'>
+          {t('members.import.undone.heading', { defaultValue: 'Import undone' })}
+        </Heading>
+        <Stack gap='1'>
+          {undoneTotal !== undefined && (
+            <Text color='fg.muted'>
+              <Trans
+                i18nKey='members.import.undone.members'
+                count={undoneTotal}
+                values={{ formattedCount: format(undoneTotal) }}
+                components={{ strong: <Text as='strong' textStyle='body-strong' color='fg' /> }}
+                tOptions={{
+                  defaultValue_one: 'You have <strong>{{formattedCount}}</strong> member again.',
+                  defaultValue_other: 'You have <strong>{{formattedCount}}</strong> members again.',
+                }}
+                defaults='You have <strong>{{formattedCount}}</strong> members again.'
+              />
+            </Text>
+          )}
+          {removed !== undefined && (
+            <Text textStyle='body-sm' color='fg.muted'>
+              {t('members.import.undone.removed', {
+                count: removed,
+                formattedCount: format(removed),
+                defaultValue_one: 'One new member was removed.',
+                defaultValue_other: '{{formattedCount}} new members were removed.',
+              })}
+            </Text>
+          )}
+          {restored !== undefined && (
+            <Text textStyle='body-sm' color='fg.muted'>
+              {t('members.import.undone.restored', {
+                count: restored,
+                formattedCount: format(restored),
+                defaultValue_one: 'One member got back the data it had.',
+                defaultValue_other: '{{formattedCount}} members got back the data they had.',
+              })}
+            </Text>
+          )}
+        </Stack>
+        <Flex gap='3' wrap='wrap'>
+          <Button onClick={onAgain}>{t('members.import.done.again', { defaultValue: 'Import another file' })}</Button>
+          <Button variant='outline' onClick={() => onNext('members')}>
+            {t('members.import.done.go_to_members', { defaultValue: 'Go to Members' })}
+          </Button>
+        </Flex>
       </Card.Root>
     )
   }
@@ -354,6 +485,89 @@ export const DoneStep = ({
     </List.Item>
   )
 
+  const figures = [
+    {
+      key: 'new',
+      label: t('members.import.done.figure_new', { defaultValue: 'New' }),
+      value: added,
+    },
+    {
+      key: 'updated',
+      label: t('members.import.done.figure_updated', { defaultValue: 'Updated' }),
+      value: updated,
+    },
+    {
+      key: 'unchanged',
+      label: t('members.import.done.figure_unchanged', { defaultValue: 'Already the same' }),
+      value: unchanged,
+    },
+    {
+      key: 'review',
+      label: t('members.import.done.figure_review', { defaultValue: 'Kept for review' }),
+      value: review,
+    },
+    {
+      key: 'not_imported',
+      label: t('members.import.done.figure_not_imported', { defaultValue: 'Not imported' }),
+      value: notImported,
+    },
+  ].filter((figure) => figure.value > 0)
+
+  const undoFailure = () => {
+    switch (undo.state.status) {
+      case 'refused':
+        return (
+          <Alert.Root status='error' layout='compact' role='alert'>
+            <Alert.Indicator />
+            <Alert.Content>
+              <Alert.Title>
+                {t('members.import.undo.not_undone', { defaultValue: 'The import was not undone. Nothing changed.' })}
+              </Alert.Title>
+              <Alert.Description>
+                <RevertRefusalMessage refusal={undo.state.refusal} />
+              </Alert.Description>
+            </Alert.Content>
+          </Alert.Root>
+        )
+      case 'failed':
+        return (
+          <Alert.Root status='error' layout='compact' role='alert'>
+            <Alert.Indicator />
+            <Alert.Content>
+              <Alert.Title>
+                {t('members.import.undo.failed', { defaultValue: 'The import could not be undone.' })}
+              </Alert.Title>
+              {!undo.state.canRetry && (
+                <Alert.Description>
+                  {t('members.import.undo.failed_no_retry', {
+                    defaultValue: 'Reload the page to see its current state.',
+                  })}
+                </Alert.Description>
+              )}
+            </Alert.Content>
+            {undo.state.canRetry && (
+              <Button size='sm' variant='outline' onClick={undo.start}>
+                {t('common.retry', { defaultValue: 'Try again' })}
+              </Button>
+            )}
+          </Alert.Root>
+        )
+      case 'unconfirmed':
+        return (
+          <Alert.Root status='warning' layout='compact' role='alert'>
+            <Alert.Indicator />
+            <Alert.Content>
+              <Alert.Description>
+                <RevertUnconfirmedMessage />
+              </Alert.Description>
+            </Alert.Content>
+          </Alert.Root>
+        )
+      default:
+        return null
+    }
+  }
+
   return (
     <Stack gap='5'>
       <Flex align='center' gap='3'>
@@ -366,8 +580,67 @@ export const DoneStep = ({
           <Text textStyle='body-sm' color='fg.muted' className='ph-no-capture'>
             {t('members.import.done.from_file', { file: table.fileName, defaultValue: 'From {{file}}' })}
           </Text>
+          {total !== undefined && (
+            <Text textStyle='body-sm' color='fg.muted'>
+              <Trans
+                i18nKey='members.import.done.members_now'
+                count={total}
+                values={{ formattedCount: format(total) }}
+                components={{ strong: <Text as='strong' textStyle='body-strong' color='fg' /> }}
+                tOptions={{
+                  defaultValue_one: 'You now have <strong>{{formattedCount}}</strong> member.',
+                  defaultValue_other: 'You now have <strong>{{formattedCount}}</strong> members.',
+                }}
+                defaults='You now have <strong>{{formattedCount}}</strong> members.'
+              />
+            </Text>
+          )}
         </Box>
       </Flex>
+
+      {figures.length > 0 && (
+        <Grid templateColumns={{ base: 'repeat(2, minmax(0, 1fr))', md: 'repeat(auto-fit, minmax(0, 1fr))' }} gap='3'>
+          {figures.map((figure) => (
+            <Card.Root key={figure.key} variant='section' size='sm'>
+              <Stat.Root>
+                <Stat.Label>{figure.label}</Stat.Label>
+                <Stat.ValueText>{format(figure.value)}</Stat.ValueText>
+              </Stat.Root>
+            </Card.Root>
+          ))}
+        </Grid>
+      )}
+
+      {review > 0 && (
+        <Card.Root variant='sunken' size='sm'>
+          <SectionHeader
+            title={t('members.import.done.review_title', {
+              count: review,
+              formattedCount: format(review),
+              defaultValue_one: '{{formattedCount}} member is waiting in «To review»',
+              defaultValue_other: '{{formattedCount}} members are waiting in «To review»',
+            })}
+            description={t('members.import.done.review_description', {
+              defaultValue: 'Each one may be a member you already have. Nothing changes until you answer.',
+            })}
+            actions={
+              <Button onClick={() => onNext('review')}>
+                {t('members.import.done.review_now', { defaultValue: 'Review them now' })}
+                <Icon as={ForwardIcon} />
+              </Button>
+            }
+          />
+        </Card.Root>
+      )}
+
+      {labelNames.length > 0 && (
+        <Text textStyle='body-sm' color='fg.muted'>
+          {t('members.import.done.labels', {
+            labels: labelNames.join('», «'),
+            defaultValue: 'Labels on these members: «{{labels}}».',
+          })}
+        </Text>
+      )}
 
       {receipt.length > 0 && (
         <Card.Root variant='section' size='sm'>
@@ -435,15 +708,28 @@ export const DoneStep = ({
         {returnTo ? (
           <Button onClick={() => onNext('return')}>{returnLabel}</Button>
         ) : (
-          <Button onClick={() => onNext('members')}>
-            {t('members.import.done.go_to_members', { defaultValue: 'Go to Members' })}
+          added === 0 && (
+            <Button onClick={() => onNext('members')}>
+              {t('members.import.done.go_to_members', { defaultValue: 'Go to Members' })}
+              <Icon as={ForwardIcon} />
+            </Button>
+          )
+        )}
+        {added > 0 && (
+          <Button variant={returnTo || review > 0 ? 'outline' : undefined} onClick={() => onNext('new_members')}>
+            {t('members.import.done.show_new', {
+              count: added,
+              formattedCount: format(added),
+              defaultValue_one: 'Show the {{formattedCount}} new member',
+              defaultValue_other: 'Show the {{formattedCount}} new members',
+            })}
             <Icon as={ForwardIcon} />
           </Button>
         )}
         <Button variant='outline' onClick={() => onNext('create_vote')}>
           {t('members.import.done.create_vote', { defaultValue: 'Create a vote with everyone' })}
         </Button>
-        {returnTo && (
+        {(returnTo || added > 0) && (
           <Button variant='outline' onClick={() => onNext('members')}>
             {t('members.import.done.go_to_members', { defaultValue: 'Go to Members' })}
           </Button>
@@ -454,6 +740,36 @@ export const DoneStep = ({
           </button>
         </Link>
       </Flex>
+
+      {undoFailure()}
+
+      {undoableUntil && (
+        <Footnote display='flex' alignItems='center' justifyContent='space-between' gap='3' flexWrap='wrap' pt='4'>
+          <Text>
+            {t('members.import.undo.line', {
+              when: new Intl.DateTimeFormat(i18n.language, { dateStyle: 'long', timeStyle: 'short' }).format(
+                new Date(undoableUntil)
+              ),
+              defaultValue: 'Wrong file? You can undo it until {{when}}.',
+            })}
+          </Text>
+          <Button size='sm' variant='outline' onClick={() => setUndoOpen(true)}>
+            <Icon as={ResetIcon} />
+            {t('members.import.undo.open', { defaultValue: 'Undo this import' })}
+          </Button>
+        </Footnote>
+      )}
+
+      {record.data && (
+        <UndoImportDialog
+          // A retry from the alert has no confirmation: its pending run shows here
+          open={undoOpen || undo.state.status === 'pending'}
+          onOpenChange={({ open }) => setUndoOpen(open)}
+          record={record.data}
+          pending={undo.state.status === 'pending'}
+          onConfirm={undo.start}
+        />
+      )}
     </Stack>
   )
 }
