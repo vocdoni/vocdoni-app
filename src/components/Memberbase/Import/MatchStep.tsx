@@ -277,7 +277,7 @@ export const MatchStep = ({
                     <Button variant='text-action' aria-expanded={dateOpen} onClick={() => setDateOpen(!dateOpen)}>
                       {example
                         ? t('members.import.match.date_change', { defaultValue: 'Change the order' })
-                        : t('members.import.match.date_other', { defaultValue: 'Try the other order' })}
+                        : t('members.import.match.date_swap', { defaultValue: 'Try the other order' })}
                     </Button>
                   </Flex>
                   {dateOpen && (

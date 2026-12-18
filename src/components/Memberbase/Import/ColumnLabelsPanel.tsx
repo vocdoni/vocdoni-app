@@ -24,10 +24,9 @@ export const ColumnLabelsPanel = ({ max, column, picked, onChange }: ColumnLabel
   }
 
   const note = ({ state, members, existing, error }: ColumnValue) => {
-    const count = { count: members }
     if (state === 'existing') {
       return t('members.import.labels.value_existing', {
-        ...count,
+        count: members,
         name: existing,
         defaultValue_one: '1 member · you already have «{{name}}»',
         defaultValue_other: '{{count}} members · you already have «{{name}}»',
@@ -35,21 +34,21 @@ export const ColumnLabelsPanel = ({ max, column, picked, onChange }: ColumnLabel
     }
     if (state === 'new') {
       return t('members.import.labels.value_new', {
-        ...count,
+        count: members,
         defaultValue_one: '1 member · new label',
         defaultValue_other: '{{count}} members · new label',
       })
     }
     if (state === 'no_room') {
       return t('members.import.labels.value_no_room', {
-        ...count,
+        count: members,
         defaultValue_one: '1 member · no room',
         defaultValue_other: '{{count}} members · no room',
       })
     }
     const message = error ? labelNameErrorMessage(t, error) : ''
     return t('members.import.labels.value_invalid', {
-      ...count,
+      count: members,
       message,
       defaultValue_one: '1 member · {{message}}',
       defaultValue_other: '{{count}} members · {{message}}',
