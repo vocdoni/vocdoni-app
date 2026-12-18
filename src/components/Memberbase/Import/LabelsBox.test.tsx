@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import userEvent from '@testing-library/user-event'
 import type { MemberCheckRow } from '~queries/member-imports'
 import type { MemberLabel } from '~src/queries/labels'
@@ -92,23 +93,52 @@ describe('LabelsBox', () => {
     expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ scope: 'all' }))
   })
 
-  it('sums up one label and the members it reaches', async () => {
+  it('sums up one label and the members it reaches in a full sentence', async () => {
     box(choice({ labelIds: ['l1'] }))
 
-    expect(await screen.findByText('«Board» to 2 members.')).toBeInTheDocument()
+    expect(await screen.findByText('«Board» will be added to 2 members.')).toBeInTheDocument()
   })
 
   it('says the rest already have it when some members have it', async () => {
-    box(choice({ labelIds: ['l1'], scope: 'all' }))
+    box(choice({ labelIds: ['l1'], scope: 'all' }), vi.fn(), 10, [
+      { status: 'new' },
+      { status: 'changed', memberId: 'm1', newLabels: ['l1'] },
+      { status: 'unchanged', memberId: 'm2', newLabels: [] },
+    ])
 
-    expect(await screen.findByText('«Board» to 2 members. The rest already have it.')).toBeInTheDocument()
+    expect(await screen.findByText('«Board» will be added to 2 members. The rest already have it.')).toBeInTheDocument()
+  })
+
+  it('says everyone already has the labels instead of "to 0 members"', async () => {
+    box(choice({ labelIds: ['l1'], scope: 'all' }), vi.fn(), 10, [
+      { status: 'unchanged', memberId: 'm1', newLabels: [] },
+      { status: 'unchanged', memberId: 'm2', newLabels: [] },
+    ])
+
+    expect(await screen.findByText('Everyone already has «Board».')).toBeInTheDocument()
+  })
+
+  it('lists a figure per label when the labels reach different members', async () => {
+    box(choice({ labelIds: ['l1', 'l2'], scope: 'all' }), vi.fn(), 10, [
+      { status: 'new' },
+      { status: 'changed', memberId: 'm1', newLabels: ['l1'] },
+      { status: 'changed', memberId: 'm2', newLabels: ['l1', 'l2'] },
+    ])
+
+    expect(
+      await screen.findByText(
+        'Labels will be added: «Board» to 3 members and «Volunteers» to 2 members. The rest already have them.'
+      )
+    ).toBeInTheDocument()
   })
 
   it('gives one figure when the labels reach the same members', async () => {
     box(choice({ labelIds: ['l1'], newName: 'Soci' }))
 
     expect(
-      await screen.findByText('«Board» and «Soci» to 2 members. The new label is created when the import starts.')
+      await screen.findByText(
+        '«Board» and «Soci» will be added to 2 members. The new label is created when the import starts.'
+      )
     ).toBeInTheDocument()
   })
 
@@ -123,5 +153,53 @@ describe('LabelsBox', () => {
     box(choice({ newName: 'Soci' }), vi.fn(), 2)
 
     expect(await screen.findByRole('alert')).toHaveTextContent('There is no room for this label.')
+  })
+
+  it('counts the labels the column creates against the free slots, and stops offering "A new one" without room', async () => {
+    const column = { values: ['Soci', 'Soci', 'Soci'], picked: ['Soci'] }
+    const value = choice()
+    const plan = buildLabelPlan({
+      labels,
+      max: 3,
+      rows: [0, 1, 2],
+      verdicts,
+      choice: value,
+      column,
+    })
+    render(<LabelsBox labels={labels} max={3} choice={value} onChange={vi.fn()} plan={plan} />)
+
+    expect(await screen.findByText('0 of 3 labels free')).toBeInTheDocument()
+    expect(screen.queryByRole('checkbox', { name: 'A new one' })).not.toBeInTheDocument()
+  })
+
+  it('does not count the box name against itself when the column picks the same name', async () => {
+    const value = choice({ newName: 'Soci' })
+    const plan = buildLabelPlan({
+      labels,
+      max: 3,
+      rows: [0, 1, 2],
+      verdicts,
+      choice: value,
+      column: { values: ['Soci', '', ''], picked: ['Soci'] },
+    })
+    render(<LabelsBox labels={labels} max={3} choice={value} onChange={vi.fn()} plan={plan} />)
+
+    expect(await screen.findByText('1 of 3 labels free')).toBeInTheDocument()
+  })
+
+  it('waits for a new blur after "A new one" is toggled off and on', async () => {
+    const Harness = () => {
+      const [value, setValue] = useState(choice({ newName: '' }))
+      return <LabelsBox labels={labels} max={10} choice={value} onChange={setValue} plan={planFor(value)} />
+    }
+    render(<Harness />)
+
+    await userEvent.click(screen.getByLabelText('Name of the new label'))
+    await userEvent.tab()
+    expect(await screen.findByText('The label needs a name.')).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('checkbox', { name: 'A new one' }))
+    await userEvent.click(screen.getByRole('checkbox', { name: 'A new one' }))
+    expect(screen.queryByText('The label needs a name.')).not.toBeInTheDocument()
   })
 })

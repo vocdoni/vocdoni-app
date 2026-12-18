@@ -180,7 +180,7 @@ describe('buildLabelPlan column values', () => {
     expect(plan.counts).toEqual([{ label: { name: 'Soci' }, members: 2 }])
   })
 
-  it('does not count a queued row that carries a picked value', () => {
+  it('sends a queued row with its column label but does not count it', () => {
     const plan = buildLabelPlan(
       input({
         rows: allRows(2),
@@ -189,7 +189,25 @@ describe('buildLabelPlan column values', () => {
       })
     )
     expect(plan.counts).toEqual([{ label: { name: 'Soci' }, members: 1 }])
-    expect(plan.rows).toEqual([{ row: 0, labels: [{ name: 'Soci' }] }])
+    expect(plan.rows).toEqual([
+      { row: 0, labels: [{ name: 'Soci' }] },
+      { row: 1, labels: [{ name: 'Soci' }] },
+    ])
+    expect(plan.members).toEqual({ total: 1, new: 1 })
+  })
+})
+
+describe('buildLabelPlan freeForBox', () => {
+  it('takes the labels the column creates off the free ones, but not the box name it shares', () => {
+    const column = { values: ['Soci', 'Amics'], picked: ['Soci', 'Amics'] }
+    const rows = allRows(2)
+    const verdicts = [verdict('new'), verdict('new')]
+    const box = buildLabelPlan(input({ max: 5, rows, verdicts, column, choice: choice({ newName: 'Soci' }) }))
+    expect(box.free).toBe(5)
+    expect(box.freeForBox).toBe(4)
+
+    const none = buildLabelPlan(input({ max: 5, rows, verdicts, column }))
+    expect(none.freeForBox).toBe(3)
   })
 })
 

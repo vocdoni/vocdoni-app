@@ -57,6 +57,8 @@ export type LabelPlan = {
   members: { total: number; new: number }
   /** Labels the organization can still create, before the import's own new labels */
   free: number
+  /** Free labels left for the box's own new name: `free` less the new labels the column creates */
+  freeForBox: number
   noRoom: boolean
   /** New names refused by the label name rules; they are neither created nor sent */
   invalid: string[]
@@ -136,8 +138,8 @@ const uniqueRefs = (refs: LabelRef[]): LabelRef[] => {
 
 /**
  * Plans the labels of an import: the labels to create, and which sent members get which label. A label a matched
- * member already has, as the check's `newLabels` says, is not counted for that member. Queued rows get no label:
- * the server only queues them, so they create or change no member.
+ * member already has, as the check's `newLabels` says, is not counted for that member. Queued rows are sent with
+ * their column labels but are not counted: the server keeps them for review and applies the labels once resolved.
  */
 export const buildLabelPlan = ({ labels, max, rows, verdicts, choice, column }: LabelPlanInput): LabelPlan => {
   const resolver = labelResolver(labels)
@@ -161,7 +163,8 @@ export const buildLabelPlan = ({ labels, max, rows, verdicts, choice, column }: 
   // Resolved first, so the names of the picked values are created in the order they were picked
   column?.picked.forEach((value) => resolver.resolve(value))
 
-  const considered = rows.filter((row) => verdicts[row]?.status !== 'review')
+  const queued = (row: number) => verdicts[row]?.status === 'review'
+  const considered = rows.filter((row) => !queued(row))
   const newCount = considered.filter((row) => verdicts[row]?.status === 'new').length
   // With nothing sent the choice stands; otherwise scope "all" and "new" mean the same when all or none are new
   const scope: LabelScope =
@@ -173,13 +176,24 @@ export const buildLabelPlan = ({ labels, max, rows, verdicts, choice, column }: 
           ? 'all'
           : choice.scope
 
+  const resolveDefined = (raw: string): LabelRef[] => {
+    const ref = resolver.resolve(raw)
+    return ref ? [ref] : []
+  }
+
   const counts = new Map<string, LabelCount>()
   chosen.forEach((ref) => counts.set(refKey(ref), { label: ref, members: 0 }))
   const planRows: LabelPlan['rows'] = []
   let reached = 0
 
-  for (const row of considered) {
+  for (const row of rows) {
     const verdict = verdicts[row]
+    if (queued(row)) {
+      // Sent so the server keeps the row's own labels for review, but never counted
+      const own = uniqueRefs(isPicked(column?.values[row] ?? '') ? resolveDefined(column?.values[row] ?? '') : [])
+      if (own.length > 0) planRows.push({ row, labels: own })
+      continue
+    }
     const isNew = verdict?.status === 'new'
     const reachedByBox = scope === 'all' || isNew
     if (reachedByBox) reached++
@@ -204,6 +218,7 @@ export const buildLabelPlan = ({ labels, max, rows, verdicts, choice, column }: 
   const sent = considered.length
   const free = Math.max(0, max - labels.length)
   const createdNames = resolver.create
+  const columnCreated = createdNames.length - (typed && 'name' in typed ? 1 : 0)
   return {
     create: createdNames,
     scope,
@@ -215,6 +230,7 @@ export const buildLabelPlan = ({ labels, max, rows, verdicts, choice, column }: 
     reached,
     members: { total: sent, new: newCount },
     free,
+    freeForBox: Math.max(0, free - columnCreated),
     noRoom: createdNames.length > free,
     invalid: resolver.invalid,
   }
