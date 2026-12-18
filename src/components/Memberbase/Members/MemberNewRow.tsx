@@ -46,6 +46,10 @@ export const MemberNewForm = ({ onClose, actionRef, onEditsChange, narrowed = fa
     },
   })
   const { methods, formId, onSubmit, isSubmitting, hasChanges } = form
+  // A save runs its number check before it submits, so isSubmitting does not cover that wait
+  const [saving, setSaving] = useState(false)
+  const saveInFlight = useRef(false)
+  const busy = isSubmitting || saving
   const checks = useNewMemberChecks(methods)
   const toggleLabel = (labelId: string) =>
     setLabelIds((current) =>
@@ -59,7 +63,7 @@ export const MemberNewForm = ({ onClose, actionRef, onEditsChange, narrowed = fa
 
   // Escape closes the form only when there is nothing to lose, and not while a save is in flight
   const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key === 'Escape' && !hasChanges && !isSubmitting) onClose()
+    if (event.key === 'Escape' && !hasChanges && !busy) onClose()
   }
 
   useEffect(() => {
@@ -68,10 +72,17 @@ export const MemberNewForm = ({ onClose, actionRef, onEditsChange, narrowed = fa
   }, [hasChanges, isSubmitting])
 
   const save = (another: boolean) => {
-    // Enter reaches the form while a save is in flight: one save at a time
-    if (isSubmitting) return
+    // Enter and a second click reach the form while a save is in flight: one save at a time
+    if (busy || saveInFlight.current) return
+    saveInFlight.current = true
+    setSaving(true)
     addAnother.current = another
-    void methods.handleSubmit(onSubmit)()
+    void methods
+      .handleSubmit(onSubmit)()
+      .finally(() => {
+        saveInFlight.current = false
+        setSaving(false)
+      })
   }
 
   return (
@@ -125,18 +136,13 @@ export const MemberNewForm = ({ onClose, actionRef, onEditsChange, narrowed = fa
           type='button'
           variant='outline'
           size='sm'
-          loading={isSubmitting && addAnother.current}
-          disabled={isSubmitting && !addAnother.current}
+          loading={busy && addAnother.current}
+          disabled={busy && !addAnother.current}
           onClick={() => save(true)}
         >
           {t('memberbase.add_member.save_and_add', { defaultValue: 'Save and add another' })}
         </Button>
-        <Button
-          type='submit'
-          size='sm'
-          loading={isSubmitting && !addAnother.current}
-          disabled={isSubmitting && addAnother.current}
-        >
+        <Button type='submit' size='sm' loading={busy && !addAnother.current} disabled={busy && addAnother.current}>
           {checks.isAnotherMember
             ? t('members.new.save_another', { defaultValue: 'It’s another member: save' })
             : t('memberbase.add_member.save', { defaultValue: 'Save member' })}
