@@ -183,7 +183,7 @@ describe('ReviewQueue sheet flow', () => {
     renderQueue()
 
     await user.click(screen.getByRole('button', { name: 'Review Biel Tarrés' }))
-    await user.click(screen.getByRole('button', { name: "Don't import it" }))
+    await user.click(screen.getByRole('button', { name: 'Don’t import it' }))
 
     expect(hoisted.drop).toHaveBeenCalledWith({ ids: ['r1'] }, expect.anything())
     expect(screen.getByRole('dialog', { name: 'Carla Balcells' })).toBeInTheDocument()

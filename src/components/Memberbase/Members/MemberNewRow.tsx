@@ -138,7 +138,7 @@ export const MemberNewForm = ({ onClose, actionRef, onEditsChange, narrowed = fa
           disabled={isSubmitting && addAnother.current}
         >
           {checks.isAnotherMember
-            ? t('members.new.save_another', { defaultValue: "It's another member: save" })
+            ? t('members.new.save_another', { defaultValue: 'It’s another member: save' })
             : t('memberbase.add_member.save', { defaultValue: 'Save member' })}
         </Button>
       </Flex>

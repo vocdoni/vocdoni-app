@@ -277,11 +277,16 @@ export const useMemberForm = ({
         })
       } else {
         toast({
-          title: t('members.new.census_add_failed', {
-            defaultValue: 'You added {{name}}, but not to {{census}}.',
-            name: [name, surname].filter(Boolean).join(' '),
-            census: census?.title ? `"${census.title}"` : t('members.new.this_census', { defaultValue: 'this census' }),
-          }),
+          title: census?.title
+            ? t('members.new.census_add_failed', {
+                defaultValue: 'You added {{name}}, but not to “{{census}}”.',
+                name: [name, surname].filter(Boolean).join(' '),
+                census: census.title,
+              })
+            : t('members.new.census_add_failed_unnamed', {
+                defaultValue: 'You added {{name}}, but not to this census.',
+                name: [name, surname].filter(Boolean).join(' '),
+              }),
           type: 'warning',
           duration: 5000,
           isClosable: true,

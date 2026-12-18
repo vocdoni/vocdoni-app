@@ -21,7 +21,7 @@ describe('ColumnLabelsPanel', () => {
     panel()
 
     expect(screen.getByRole('checkbox', { name: 'Soci' })).toHaveAccessibleDescription(
-      '2 members · you already have «Soci»'
+      '2 members · you already have “Soci”'
     )
     expect(screen.getByRole('checkbox', { name: 'Amics' })).toHaveAccessibleDescription('3 members · new label')
     expect(screen.getByRole('checkbox', { name: 'Vells' })).toHaveAccessibleDescription('1 member · no room')

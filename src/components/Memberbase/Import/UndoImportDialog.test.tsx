@@ -45,7 +45,7 @@ describe('UndoImportDialog', () => {
     expect(screen.getByText('The member this import changed gets back the data it had.')).toBeInTheDocument()
     expect(screen.getByText('The labels this import added are taken off those members.')).toBeInTheDocument()
     expect(screen.getByText('The rows this import queued for review are dropped.')).toBeInTheDocument()
-    expect(screen.getByText('Rows you already answered in To review stay as they are.')).toBeInTheDocument()
+    expect(screen.getByText('Rows you already answered in “To review” stay as they are.')).toBeInTheDocument()
     expect(screen.getByText(/the undo is refused and nothing changes/)).toBeInTheDocument()
     expect(screen.queryByText(/deleted/i)).not.toBeInTheDocument()
   })
@@ -99,7 +99,7 @@ describe('RevertRefusalMessage', () => {
     [{ kind: 'memberEdited', memberIds: ['m1'] }, 'One member was edited since this import.'],
     [{ kind: 'memberEdited', memberIds: ['m1', 'm2', 'm3'] }, '3 members were edited since this import.'],
     [{ kind: 'memberEdited', memberIds: [] }, 'A member was edited since this import.'],
-    [{ kind: 'signedFor' }, 'A member this import added is signed for in an ongoing vote.'],
+    [{ kind: 'signedFor' }, 'A member this import added already has their ballot in a vote in progress.'],
     [{ kind: 'busy' }, 'Members are being updated right now. Try again in a few minutes.'],
   ])('explains the refusal %j', (refusal, message) => {
     render(<RevertRefusalMessage refusal={refusal} />)

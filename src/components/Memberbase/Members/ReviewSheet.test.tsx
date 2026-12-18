@@ -99,7 +99,7 @@ describe('ReviewSheet compare', () => {
     expect(within(rowOf('Member number')).getByText('Same')).toBeInTheDocument()
     // Emails match regardless of case
     expect(within(rowOf('Email')).getByText('Same')).toBeInTheDocument()
-    expect(within(rowOf('Phone')).getByText("Can't be compared")).toBeInTheDocument()
+    expect(within(rowOf('Phone')).getByText('Can’t be compared')).toBeInTheDocument()
   })
 
   it('names the file and its row, and the reason in words', async () => {
@@ -131,7 +131,7 @@ describe('ReviewSheet compare', () => {
   it('leaves only "No, add them as a new member" when there is no candidate', () => {
     renderSheet(item({ candidates: [] }))
 
-    expect(screen.queryByRole('button', { name: "Yes, it's the same member" })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Yes, it’s the same member' })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'No, add them as a new member' })).toBeEnabled()
   })
 })
@@ -142,7 +142,7 @@ describe('ReviewSheet answers', () => {
     const { onAnswered } = renderSheet()
 
     await user.click(screen.getByRole('radio', { name: /Anna Vidal/ }))
-    await user.click(screen.getByRole('button', { name: "Yes, it's the same member" }))
+    await user.click(screen.getByRole('button', { name: 'Yes, it’s the same member' }))
 
     expect(mocks.resolve).toHaveBeenCalledWith(
       { itemId: 'r1', resolution: { action: 'update', memberId: 'm2' } },
@@ -166,7 +166,7 @@ describe('ReviewSheet answers', () => {
     const user = userEvent.setup()
     const { onAnswered } = renderSheet()
 
-    await user.click(screen.getByRole('button', { name: "Don't import it" }))
+    await user.click(screen.getByRole('button', { name: 'Don’t import it' }))
 
     expect(mocks.drop).toHaveBeenCalledWith({ ids: ['r1'] }, expect.anything())
     expect(onAnswered).toHaveBeenCalledWith('r1')
@@ -176,7 +176,7 @@ describe('ReviewSheet answers', () => {
     const user = userEvent.setup()
     const { onClose, onAnswered } = renderSheet()
 
-    await user.click(screen.getByRole('button', { name: "I'll look later" }))
+    await user.click(screen.getByRole('button', { name: 'I’ll look later' }))
 
     expect(onClose).toHaveBeenCalled()
     expect(mocks.resolve).not.toHaveBeenCalled()
@@ -225,7 +225,7 @@ describe('ReviewSheet answers', () => {
 
     expect(document.body.textContent).not.toContain('600999888')
     expect(document.body.textContent).not.toContain('600111222')
-    expect(within(rowOf('Phone')).getByText("Can't be compared")).toBeInTheDocument()
+    expect(within(rowOf('Phone')).getByText('Can’t be compared')).toBeInTheDocument()
   })
 
   it('compares names without their accents, and other fields as before', async () => {

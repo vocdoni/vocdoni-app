@@ -124,7 +124,7 @@ describe('MatchStep', () => {
     const props = stepProps(['name', 'email', 'birthDate', 'skip'])
     render(<MatchStep {...props} />)
 
-    expect(screen.getByText('We read day, month and year: «03/11/1987» is November 3, 1987.')).toBeInTheDocument()
+    expect(screen.getByText('We read day, month and year: “03/11/1987” is November 3, 1987.')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Change the order' }))
     await user.click(screen.getByRole('radio', { name: 'Month, day, year' }))
     expect(props.onDateOrderChange).toHaveBeenCalledWith('mdy')
@@ -148,7 +148,7 @@ describe('MatchStep', () => {
     render(<MatchStep {...stepProps(['name', 'email', 'birthDate', 'skip'])} />)
 
     expect(screen.queryByRole('combobox', { name: 'Quota' })).not.toBeInTheDocument()
-    expect(screen.getByText('1 column is not imported: «Quota». Your file is not touched.')).toBeInTheDocument()
+    expect(screen.getByText('1 column is not imported: “Quota”. Your file is not touched.')).toBeInTheDocument()
     const show = screen.getByRole('button', { name: 'Show it' })
     expect(show).toHaveAttribute('aria-expanded', 'false')
 
@@ -167,7 +167,7 @@ describe('MatchStep', () => {
     await user.click(screen.getByRole('combobox', { name: 'Correu' }))
     await user.click(await screen.findByRole('option', { name: 'Do not import' }))
     expect(
-      screen.getByText('2 columns are not imported: «Correu», «Quota». Your file is not touched.')
+      screen.getByText('2 columns are not imported: “Correu” and “Quota”. Your file is not touched.')
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Show them' })).toHaveFocus()
   })

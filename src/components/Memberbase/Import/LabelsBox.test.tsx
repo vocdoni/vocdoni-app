@@ -96,7 +96,7 @@ describe('LabelsBox', () => {
   it('sums up one label and the members it reaches in a full sentence', async () => {
     box(choice({ labelIds: ['l1'] }))
 
-    expect(await screen.findByText('«Board» will be added to 2 members.')).toBeInTheDocument()
+    expect(await screen.findByText('“Board” will be added to 2 members.')).toBeInTheDocument()
   })
 
   it('says the rest already have it when some members have it', async () => {
@@ -106,7 +106,7 @@ describe('LabelsBox', () => {
       { status: 'unchanged', memberId: 'm2', newLabels: [] },
     ])
 
-    expect(await screen.findByText('«Board» will be added to 2 members. The rest already have it.')).toBeInTheDocument()
+    expect(await screen.findByText('“Board” will be added to 2 members. The rest already have it.')).toBeInTheDocument()
   })
 
   it('says everyone already has the labels instead of "to 0 members"', async () => {
@@ -115,7 +115,7 @@ describe('LabelsBox', () => {
       { status: 'unchanged', memberId: 'm2', newLabels: [] },
     ])
 
-    expect(await screen.findByText('Everyone already has «Board».')).toBeInTheDocument()
+    expect(await screen.findByText('Everyone already has “Board”.')).toBeInTheDocument()
   })
 
   it('lists a figure per label when the labels reach different members', async () => {
@@ -127,7 +127,7 @@ describe('LabelsBox', () => {
 
     expect(
       await screen.findByText(
-        'Labels will be added: «Board» to 3 members and «Volunteers» to 2 members. The rest already have them.'
+        'Labels will be added: “Board” to 3 members and “Volunteers” to 2 members. The rest already have them.'
       )
     ).toBeInTheDocument()
   })
@@ -137,7 +137,7 @@ describe('LabelsBox', () => {
 
     expect(
       await screen.findByText(
-        '«Board» and «Soci» will be added to 2 members. The new label is created when the import starts.'
+        '“Board” and “Soci” will be added to 2 members. The new label is created when the import starts.'
       )
     ).toBeInTheDocument()
   })

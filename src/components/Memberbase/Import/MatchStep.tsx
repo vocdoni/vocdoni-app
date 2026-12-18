@@ -28,6 +28,7 @@ import { emailDoubt, mostlyCommas, type NameOrder, splitFullName } from './colum
 import { ColumnLabelsPanel } from './ColumnLabelsPanel'
 import { columnLabelValues } from './labelPlan'
 import { MAX_EXTRA_COLUMNS } from './payload'
+import { quotedList } from './quotedList'
 
 const isNameColumn = (target: ColumnTarget) => target === 'name' || target === 'surname'
 
@@ -198,7 +199,11 @@ export const MatchStep = ({
 
   const foldedCopy = t('members.import.match.folded', {
     count: folded.length,
-    columns: folded.map((column) => `«${table.header[column]}»`).join(', '),
+    columns: quotedList(
+      t,
+      i18n.resolvedLanguage,
+      folded.map((column) => table.header[column])
+    ),
     defaultValue_one: '{{count}} column is not imported: {{columns}}. Your file is not touched.',
     defaultValue_other: '{{count}} columns are not imported: {{columns}}. Your file is not touched.',
   })
@@ -266,12 +271,12 @@ export const MatchStep = ({
                           ? t('members.import.match.date_read_mdy', {
                               example: example.value,
                               date: formatDate(example.date),
-                              defaultValue: 'We read month, day and year: «{{example}}» is {{date}}.',
+                              defaultValue: 'We read month, day and year: “{{example}}” is {{date}}.',
                             })
                           : t('members.import.match.date_read_dmy', {
                               example: example.value,
                               date: formatDate(example.date),
-                              defaultValue: 'We read day, month and year: «{{example}}» is {{date}}.',
+                              defaultValue: 'We read day, month and year: “{{example}}” is {{date}}.',
                             }))}
                     </Text>
                     <Button variant='text-action' aria-expanded={dateOpen} onClick={() => setDateOpen(!dateOpen)}>

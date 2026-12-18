@@ -7,6 +7,7 @@ import { Footnote } from '~components/ui/Footnote'
 import { SectionHeader } from '~components/ui/SectionHeader'
 import type { MemberLabel } from '~src/queries/labels'
 import { type LabelChoice, type LabelPlan, type LabelRef, type LabelScope, labelChoiceError } from './labelPlan'
+import { quotedList } from './quotedList'
 
 export type LabelsBoxProps = {
   labels: MemberLabel[]
@@ -47,7 +48,11 @@ export const LabelsBox = ({ labels, max, choice, onChange, plan }: LabelsBoxProp
     defaultValue: 'Pick a label, or type the name of the new one.',
   })
   if (counts.length > 0) {
-    const quoted = join(counts.map((count) => `«${count.name}»`))
+    const quoted = quotedList(
+      t,
+      i18n.resolvedLanguage,
+      counts.map((count) => count.name)
+    )
     if (plan.reached === 0) {
       sentence = t('members.import.labels.summary_none', {
         defaultValue: 'No member in the file gets these labels.',
@@ -72,8 +77,8 @@ export const LabelsBox = ({ labels, max, choice, onChange, plan }: LabelsBoxProp
                 t('members.import.labels.summary_each_item', {
                   label: count.name,
                   count: count.members,
-                  defaultValue_one: '«{{label}}» to 1 member',
-                  defaultValue_other: '«{{label}}» to {{count}} members',
+                  defaultValue_one: '“{{label}}” to 1 member',
+                  defaultValue_other: '“{{label}}” to {{count}} members',
                 })
               )
             ),
@@ -115,7 +120,7 @@ export const LabelsBox = ({ labels, max, choice, onChange, plan }: LabelsBoxProp
         <Fieldset.Legend>{t('members.import.labels.which', { defaultValue: 'Which labels' })}</Fieldset.Legend>
         {labels.length === 0 && (
           <Fieldset.HelperText>
-            {t('members.import.labels.none', { defaultValue: 'You have no labels yet. Tick "A new one" to make one.' })}
+            {t('members.import.labels.none', { defaultValue: 'You have no labels yet. Tick “A new one” to make one.' })}
           </Fieldset.HelperText>
         )}
         <LabelPills labels={labels} selected={choice.labelIds} onToggle={toggleLabel}>
@@ -130,7 +135,7 @@ export const LabelsBox = ({ labels, max, choice, onChange, plan }: LabelsBoxProp
             >
               <Checkbox.HiddenInput />
               <Checkbox.Control />
-              <Checkbox.Label>{t('members.import.labels.new_one', { defaultValue: 'A new one' })}</Checkbox.Label>
+              <Checkbox.Label>{t('members.import.labels.new_label', { defaultValue: 'A new one' })}</Checkbox.Label>
             </Checkbox.Root>
           )}
         </LabelPills>

@@ -28,8 +28,8 @@ export const ColumnLabelsPanel = ({ max, column, picked, onChange }: ColumnLabel
       return t('members.import.labels.value_existing', {
         count: members,
         name: existing,
-        defaultValue_one: '1 member · you already have «{{name}}»',
-        defaultValue_other: '{{count}} members · you already have «{{name}}»',
+        defaultValue_one: '1 member · you already have “{{name}}”',
+        defaultValue_other: '{{count}} members · you already have “{{name}}”',
       })
     }
     if (state === 'new') {

@@ -507,6 +507,7 @@ describe('MemberNewForm next number', () => {
     render(<MemberNewForm onClose={vi.fn()} />)
 
     expect(await screen.findByText('0341')).toBeVisible()
+    expect(screen.getByText(/The next free one is/)).toHaveTextContent('The next free one is 0341 Use it')
     await user.click(screen.getByRole('button', { name: 'Use it' }))
 
     expect(screen.getByLabelText(/^Member number/)).toHaveValue('0341')
@@ -584,7 +585,7 @@ describe('MemberNewForm duplicates', () => {
     await user.tab()
 
     expect(await screen.findByText('Marc Serra Pons already has this email.')).toBeVisible()
-    await user.click(screen.getByRole('button', { name: "It's another member: save" }))
+    await user.click(screen.getByRole('button', { name: 'It’s another member: save' }))
 
     await waitFor(() => expect(addMutate).toHaveBeenCalledTimes(1))
   })
@@ -627,7 +628,7 @@ describe('MemberNewForm census', () => {
     await user.type(await nameField(), 'Ada')
     await user.click(screen.getByRole('button', { name: 'Save member' }))
 
-    expect(await screen.findByText('You added Ada, but not to "Board".')).toBeVisible()
+    expect(await screen.findByText('You added Ada, but not to “Board”.')).toBeVisible()
     expect(screen.queryByText('You added Ada.')).not.toBeInTheDocument()
   })
 
@@ -639,7 +640,7 @@ describe('MemberNewForm census', () => {
     await user.type(await nameField(), 'Ada')
     await user.click(screen.getByRole('button', { name: 'Save member' }))
 
-    expect(await screen.findByText('You added Ada, but not to "Board".')).toBeVisible()
+    expect(await screen.findByText('You added Ada, but not to “Board”.')).toBeVisible()
     expect(updateGroupMutateAsync).not.toHaveBeenCalled()
   })
 

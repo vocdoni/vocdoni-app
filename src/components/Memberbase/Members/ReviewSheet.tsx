@@ -187,10 +187,10 @@ export const ReviewSheet = ({ item, onClose, onAnswered, finalFocusEl }: ReviewS
       footer={
         <Flex w='full' justify='space-between' gap='3'>
           <Button variant='outline' disabled={!item || busy} loading={drop.isPending} onClick={dropItem}>
-            {t('members.review.drop', { defaultValue: "Don't import it" })}
+            {t('members.review.drop', { defaultValue: 'Don’t import it' })}
           </Button>
           <Button variant='ghost' onClick={onClose}>
-            {t('members.review.later', { defaultValue: "I'll look later" })}
+            {t('members.review.later', { defaultValue: 'I’ll look later' })}
           </Button>
         </Flex>
       }
@@ -297,7 +297,7 @@ export const ReviewSheet = ({ item, onClose, onAnswered, finalFocusEl }: ReviewS
                     </Table.Cell>
                     <Table.Cell>
                       <Text textStyle='caption' color='fg.subtle'>
-                        {t('members.review.not_compared', { defaultValue: "Can't be compared" })}
+                        {t('members.review.not_compared', { defaultValue: 'Can’t be compared' })}
                       </Text>
                     </Table.Cell>
                   </Table.Row>
@@ -312,9 +312,9 @@ export const ReviewSheet = ({ item, onClose, onAnswered, finalFocusEl }: ReviewS
           <Stack gap='3'>
             {candidate?.id && (
               <AnswerOption
-                label={t('members.review.answer_same', { defaultValue: "Yes, it's the same member" })}
+                label={t('members.review.answer_same', { defaultValue: 'Yes, it’s the same member' })}
                 hint={t('members.review.answer_same_hint', {
-                  defaultValue: "The file's values replace theirs. Empty cells erase nothing.",
+                  defaultValue: 'The file’s values replace theirs. Empty cells erase nothing.',
                 })}
                 loading={pending === 'update'}
                 disabled={busy}

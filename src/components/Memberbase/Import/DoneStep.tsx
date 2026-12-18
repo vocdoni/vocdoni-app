@@ -37,6 +37,7 @@ import type { ColumnTarget } from './autoMatch'
 import type { MemberRecord } from './detectIssues'
 import { RevertRefusalMessage, RevertUnconfirmedMessage, UndoImportDialog } from './UndoImportDialog'
 import type { DroppedContact } from './payload'
+import { quotedList } from './quotedList'
 import type { ReceiptItem } from './receipt'
 import type { ReturnToKind } from './returnTo'
 import { useImportJob } from './useImportJob'
@@ -266,8 +267,10 @@ export const DoneStep = ({
           {createdLabels.length > 0 && (
             <Text color='fg.muted'>
               {t('members.import.done.failed_labels', {
-                labels: createdLabels.join('», «'),
-                defaultValue: 'The labels «{{labels}}» were created before the import, and they stay.',
+                count: createdLabels.length,
+                labels: quotedList(t, i18n.resolvedLanguage, createdLabels),
+                defaultValue_one: 'The label {{labels}} was created before the import, and it stays.',
+                defaultValue_other: 'The labels {{labels}} were created before the import, and they stay.',
               })}
             </Text>
           )}
@@ -619,8 +622,8 @@ export const DoneStep = ({
             title={t('members.import.done.review_title', {
               count: review,
               formattedCount: format(review),
-              defaultValue_one: '{{formattedCount}} member is waiting in «To review»',
-              defaultValue_other: '{{formattedCount}} members are waiting in «To review»',
+              defaultValue_one: '{{formattedCount}} member is waiting in “To review”',
+              defaultValue_other: '{{formattedCount}} members are waiting in “To review”',
             })}
             description={t('members.import.done.review_description', {
               defaultValue: 'Each one may be a member you already have. Nothing changes until you answer.',
@@ -638,8 +641,8 @@ export const DoneStep = ({
       {labelNames.length > 0 && (
         <Text textStyle='body-sm' color='fg.muted'>
           {t('members.import.done.labels', {
-            labels: labelNames.join('», «'),
-            defaultValue: 'Labels on these members: «{{labels}}».',
+            labels: quotedList(t, i18n.resolvedLanguage, labelNames),
+            defaultValue: 'Labels on these members: {{labels}}.',
           })}
         </Text>
       )}

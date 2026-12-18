@@ -105,7 +105,7 @@ describe('CheckStep', () => {
     expect(screen.getByText(/1 to fix here · 0 kept in Members for later/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Save the fix' })).toBeInTheDocument()
 
-    await user.click(screen.getByRole('radio', { name: /^Change/ }))
+    await user.click(screen.getByRole('radio', { name: /^Changing/ }))
     expect(screen.getByText('old@x.org')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Save the fix' })).not.toBeInTheDocument()
 
