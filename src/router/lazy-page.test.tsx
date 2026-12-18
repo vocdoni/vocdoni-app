@@ -198,6 +198,39 @@ describe('lazyPage', () => {
     expect(await screen.findByText('route error')).toBeInTheDocument()
     expect(reload).toHaveBeenCalledTimes(1)
   })
+
+  it('probes again after the cooldown, once the server serves a newer build', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-01T00:00:00Z'))
+    document.head.insertAdjacentHTML('beforeend', buildMeta('build-2'))
+    const failing = async (): Promise<{ default: ComponentType }> => {
+      throw new Error(`Failed to fetch dynamically imported module: ${PAGE_URL}`)
+    }
+    const router = createMemoryRouter(
+      [
+        { path: '/', element: <div>home</div> },
+        { path: '/x', lazy: lazyPage(failing), errorElement: <div>route error</div> },
+      ],
+      { initialEntries: ['/x'] }
+    )
+    render(<RouterProvider router={router} />)
+    expect(await screen.findByText('route error')).toBeInTheDocument()
+    expect(fetch).toHaveBeenCalledTimes(1)
+
+    vi.setSystemTime(new Date('2026-12-01T00:00:10Z'))
+    await act(() => router.navigate('/'))
+    await act(() => router.navigate('/x'))
+    expect(await screen.findByText('route error')).toBeInTheDocument()
+    expect(fetch).toHaveBeenCalledTimes(1)
+
+    vi.setSystemTime(new Date('2026-12-01T00:00:31Z'))
+    vi.mocked(fetch).mockImplementation(async () => serverBuild('build-3'))
+    await act(() => router.navigate('/'))
+    await act(() => router.navigate('/x'))
+    await waitFor(() => expect(reload).toHaveBeenCalledTimes(1))
+    expect(fetch).toHaveBeenCalledTimes(2)
+  })
 })
 
 describe('lazyElement', () => {

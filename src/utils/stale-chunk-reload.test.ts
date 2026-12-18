@@ -166,4 +166,56 @@ describe('reloadIntoNewBuild', () => {
 
     expect(reload).toHaveBeenCalledTimes(1)
   })
+
+  it('reloads again into a build whose reload is older than five minutes', async () => {
+    const { win, reload, server } = fakeWindow()
+    server.served = 'build-2'
+    const first = reloadIntoNewBuild(win)
+    await vi.advanceTimersByTimeAsync(10_000)
+    await first
+
+    await reloadIntoNewBuild(win)
+    expect(reload).toHaveBeenCalledTimes(1)
+
+    await vi.advanceTimersByTimeAsync(5 * 60_000)
+    const later = reloadIntoNewBuild(win)
+    await vi.advanceTimersByTimeAsync(10_000)
+    await later
+
+    expect(reload).toHaveBeenCalledTimes(2)
+  })
+
+  it('does not reload, nor record the build, when the user navigates during the probe', async () => {
+    const { win, reload, fetch, server } = fakeWindow()
+    server.served = 'build-2'
+    let respond: (response: { text: () => Promise<string> }) => void = () => undefined
+    fetch.mockImplementationOnce(() => new Promise((resolve) => (respond = resolve)))
+
+    const probe = reloadIntoNewBuild(win)
+    win.location.href = 'https://app.test/elsewhere'
+    respond({ text: async () => htmlWithBuild('build-2') })
+    await vi.advanceTimersByTimeAsync(10_000)
+    await probe
+
+    expect(reload).not.toHaveBeenCalled()
+
+    win.location.href = PAGE_HREF
+    const back = reloadIntoNewBuild(win)
+    await vi.advanceTimersByTimeAsync(10_000)
+    await back
+
+    expect(reload).toHaveBeenCalledTimes(1)
+  })
+
+  it('counts a legacy plain-string list in sessionStorage as nothing reloaded yet', async () => {
+    const { win, reload, server } = fakeWindow()
+    server.served = 'build-2'
+    win.sessionStorage.setItem('stale-chunk-reloaded-for', '["build-2"]')
+
+    const done = reloadIntoNewBuild(win)
+    await vi.advanceTimersByTimeAsync(10_000)
+    await done
+
+    expect(reload).toHaveBeenCalledTimes(1)
+  })
 })

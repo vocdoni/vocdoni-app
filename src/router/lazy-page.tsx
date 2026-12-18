@@ -1,15 +1,27 @@
 import { lazy, use, type ComponentType } from 'react'
 import { isChunkFetchError, reloadIntoNewBuild } from '~utils/stale-chunk-reload'
 
+// A probe that found nothing newer is retried after this, so a build served later is still picked up.
+const REPROBE_AFTER_MS = 30_000
+
 // Rendered, not thrown from `lazy`: react-router skips a route's error element while its `lazy` is still set, and a
 // hover prefetch never renders this, so the reload happens only on a real navigation.
 const failedComponent = (error: unknown) => {
-  // One check per failed load: react-router and React.lazy keep this component for every later render, which
-  // then throws at once instead of reloading or suspending again.
+  // react-router and React.lazy keep this component for every later render. Re-probing on each render would loop
+  // under StrictMode's double render, so a probe is only started again after the cooldown.
   let reloading: Promise<void> | undefined
+  let settledAt: number | undefined
   const Failed = (): never => {
     // Suspends while the build is checked and the reload replaces the document, so the error page does not flash.
-    if (isChunkFetchError(error)) use((reloading ??= reloadIntoNewBuild()))
+    if (isChunkFetchError(error)) {
+      if (!reloading || (settledAt !== undefined && Date.now() - settledAt > REPROBE_AFTER_MS)) {
+        settledAt = undefined
+        reloading = reloadIntoNewBuild().finally(() => {
+          settledAt = Date.now()
+        })
+      }
+      use(reloading)
+    }
     throw error
   }
   return Failed as ComponentType
