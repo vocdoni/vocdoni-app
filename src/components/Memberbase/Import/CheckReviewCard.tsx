@@ -31,7 +31,7 @@ const WITHOUT: Partial<Record<ProblemKind, DroppableField>> = {
 }
 
 /** A row answered here that no longer needs a look, listed under To review until it is looked at again */
-export type Answer = { kind: 'fixed' } | { kind: 'without'; field: DroppableField }
+export type Answer = { kind: 'fixed' } | { kind: 'without'; fields: DroppableField[] }
 
 /** The words the check step and its download use for a review row */
 export const useCheckTexts = () => {
@@ -80,6 +80,13 @@ export const useCheckTexts = () => {
         defaultValue: 'Importing it would add a second entry for someone already in a census.',
       }),
     } satisfies Record<MemberMatchReason, string>,
+    answeredWithout: {
+      email: t('members.import.check.answered_without_email', { defaultValue: 'Imported without email' }),
+      phone: t('members.import.check.answered_without_phone', { defaultValue: 'Imported without mobile' }),
+      birthDate: t('members.import.check.answered_without_birth_date', {
+        defaultValue: 'Imported without birth date',
+      }),
+    } satisfies Record<DroppableField, string>,
     reasonUnknown: t('members.import.check.reason_unknown', { defaultValue: 'Needs a check in Members.' }),
     without: {
       email: t('members.import.check.without_email', { defaultValue: 'Import it without email' }),
@@ -311,26 +318,20 @@ export type AnsweredCardProps = {
   rowNumber: number
   record: MemberRecord
   answer: Answer
-  onRestore: () => void
+  /** Takes back one value the row was imported without */
+  onRestore: (field: DroppableField) => void
 }
 
-/** A row answered here that no longer needs a look: muted, with the undo where the answer can be taken back */
+/** A row answered here that no longer needs a look: muted, with an undo for each value it was imported without */
 export const AnsweredCard = ({ row, rowNumber, record, answer, onRestore }: AnsweredCardProps) => {
   const { t } = useTranslation()
-  const labelOf = useFieldLabel()
+  const texts = useCheckTexts()
   const nameId = useId()
   const name = [record.name, record.surname].filter(Boolean).join(' ')
-  const message =
-    answer.kind === 'fixed'
-      ? t('members.import.check.answered_fixed', { defaultValue: 'Fixed' })
-      : t('members.import.check.answered_without', {
-          field: labelOf(answer.field).toLowerCase(),
-          defaultValue: 'Imported without {{field}}',
-        })
 
   return (
     <Card.Body role='group' aria-labelledby={nameId} data-row={row}>
-      <Grid templateColumns={{ base: '1fr', lg: 'minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr)' }} gap='4'>
+      <Grid templateColumns={{ base: '1fr', lg: 'minmax(0, 1fr) minmax(0, 2fr)' }} gap='4'>
         <Stack gap='0.5' minW='0'>
           <Text textStyle='figure' color='fg.muted'>
             {t('members.import.check.row', { row: rowNumber, defaultValue: 'Row {{row}}' })}
@@ -339,19 +340,30 @@ export const AnsweredCard = ({ row, rowNumber, record, answer, onRestore }: Answ
             {name || t('members.import.check.no_name', { defaultValue: 'No name' })}
           </Text>
         </Stack>
-        <Flex gap='1.5' align='flex-start' alignSelf='start'>
-          <Icon as={InfoIcon} color='fg.muted' flexShrink={0} aria-hidden />
-          <Text textStyle='body-sm' color='fg.muted'>
-            {message}
-          </Text>
-        </Flex>
-        {answer.kind === 'without' && (
-          <Flex alignSelf='start'>
-            <Button type='button' variant='text-action' onClick={onRestore}>
-              {t('members.import.check.look_again', { defaultValue: 'Look at it again' })}
-            </Button>
-          </Flex>
-        )}
+        <Stack gap='2' minW='0' alignSelf='start'>
+          {answer.kind === 'fixed' ? (
+            <Flex gap='1.5' align='flex-start'>
+              <Icon as={InfoIcon} color='fg.muted' flexShrink={0} aria-hidden />
+              <Text textStyle='body-sm' color='fg.muted'>
+                {t('members.import.check.answered_fixed', { defaultValue: 'Fixed' })}
+              </Text>
+            </Flex>
+          ) : (
+            answer.fields.map((field) => (
+              <Flex key={field} gap='3' align='center' wrap='wrap'>
+                <Flex gap='1.5' align='flex-start'>
+                  <Icon as={InfoIcon} color='fg.muted' flexShrink={0} aria-hidden />
+                  <Text textStyle='body-sm' color='fg.muted'>
+                    {texts.answeredWithout[field]}
+                  </Text>
+                </Flex>
+                <Button type='button' variant='text-action' onClick={() => onRestore(field)}>
+                  {t('members.import.check.look_again', { defaultValue: 'Look at it again' })}
+                </Button>
+              </Flex>
+            ))
+          )}
+        </Stack>
       </Grid>
     </Card.Body>
   )
@@ -359,9 +371,11 @@ export const AnsweredCard = ({ row, rowNumber, record, answer, onRestore }: Answ
 
 export type DuplicateCardProps = {
   group: DuplicateGroup
+  /** The row the card sits at in the list: its `data-row`, which the focus order reads */
+  placedAt: number
   records: MemberRecord[]
   rowNumberOf: (row: number) => number
-  /** The row the group keeps, if it has one */
+  /** The row the group keeps: chosen, or the only row not left out */
   keptRow?: number
   /** The rows left out by the admin */
   out: Set<number>
@@ -370,16 +384,35 @@ export type DuplicateCardProps = {
 }
 
 /** The rows of a file duplicate, as one card: the admin keeps one row, or leaves them all out */
-export const DuplicateCard = ({ group, records, rowNumberOf, keptRow, out, onKeep, onOut }: DuplicateCardProps) => {
+export const DuplicateCard = ({
+  group,
+  placedAt,
+  records,
+  rowNumberOf,
+  keptRow,
+  out,
+  onKeep,
+  onOut,
+}: DuplicateCardProps) => {
   const { t } = useTranslation()
+  const texts = useCheckTexts()
   const labelOf = useFieldLabel()
+  const open = keptRow === undefined && group.rows.some((row) => !out.has(row))
 
   return (
-    <Card.Body data-row={group.rows[0]}>
+    <Card.Body data-row={placedAt}>
       <Stack gap='3'>
+        {open && (
+          <Flex gap='1.5' align='flex-start'>
+            <Icon as={WarningIcon} color='fg.warning' flexShrink={0} aria-hidden />
+            <Text textStyle='body-sm' color='fg.warning'>
+              {texts.problem.duplicate_in_file}
+            </Text>
+          </Flex>
+        )}
         <Text textStyle='body-sm' color='fg.muted'>
           {t('members.import.check.duplicate_same', {
-            fields: group.keys.map((key) => labelOf(key)).join(', '),
+            fields: group.keys.map((key) => labelOf(key).toLowerCase()).join(', '),
             defaultValue: 'Same {{fields}}',
           })}
         </Text>
@@ -387,22 +420,42 @@ export const DuplicateCard = ({ group, records, rowNumberOf, keptRow, out, onKee
         <Stack as='ul' gap='3' className='ph-no-capture'>
           {group.rows.map((row) => {
             const record = records[row]
+            const number = rowNumberOf(row)
             const values = [record.name, record.surname, record.email, record.memberNumber].filter(Boolean).join(' · ')
             const state = keptRow === row ? 'kept' : keptRow !== undefined ? 'dropped' : out.has(row) ? 'out' : 'open'
             return (
               <Flex as='li' key={row} gap='3' align='center' wrap='wrap'>
                 <Text textStyle='figure' color='fg.muted' flexShrink={0}>
-                  {t('members.import.check.row', { row: rowNumberOf(row), defaultValue: 'Row {{row}}' })}
+                  {t('members.import.check.row', { row: number, defaultValue: 'Row {{row}}' })}
                 </Text>
                 <Text textStyle='body-sm' color='fg.muted' truncate flex='1' minW='0'>
                   {values}
                 </Text>
                 {state === 'open' ? (
                   <Flex gap='2' wrap='wrap'>
-                    <Button type='button' size='sm' variant='outline' onClick={() => onKeep(group.id, row)}>
+                    {/* The names carry the row, so each button is told apart; they still start with the visible text */}
+                    <Button
+                      type='button'
+                      size='sm'
+                      variant='outline'
+                      aria-label={t('members.import.check.keep_this_row', {
+                        row: number,
+                        defaultValue: 'Keep this one, row {{row}}',
+                      })}
+                      onClick={() => onKeep(group.id, row)}
+                    >
                       {t('members.import.check.keep_this', { defaultValue: 'Keep this one' })}
                     </Button>
-                    <Button type='button' size='sm' variant='outline' onClick={() => onOut(row, true)}>
+                    <Button
+                      type='button'
+                      size='sm'
+                      variant='outline'
+                      aria-label={t('members.import.check.dont_import_row', {
+                        row: number,
+                        defaultValue: 'Don’t import it, row {{row}}',
+                      })}
+                      onClick={() => onOut(row, true)}
+                    >
                       {t('members.import.check.dont_import', { defaultValue: 'Don’t import it' })}
                     </Button>
                   </Flex>
@@ -416,6 +469,10 @@ export const DuplicateCard = ({ group, records, rowNumberOf, keptRow, out, onKee
                     <Button
                       type='button'
                       variant='text-action'
+                      aria-label={t('members.import.check.look_again_row', {
+                        row: number,
+                        defaultValue: 'Look at it again, row {{row}}',
+                      })}
                       onClick={() => (state === 'out' ? onOut(row, false) : onKeep(group.id, null))}
                     >
                       {t('members.import.check.look_again', { defaultValue: 'Look at it again' })}

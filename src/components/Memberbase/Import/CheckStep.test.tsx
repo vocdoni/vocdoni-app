@@ -150,7 +150,7 @@ describe('CheckStep', () => {
     await user.click(dontImport[0])
     expect(callbacks.onOut).toHaveBeenCalledWith(0, true)
 
-    const keep = screen.getAllByRole('button', { name: 'Keep this one' })
+    const keep = screen.getAllByRole('button', { name: /^Keep this one/ })
     await user.click(keep[1])
     expect(callbacks.onKeep).toHaveBeenCalledWith(report.duplicates[0].id, 2)
   })
@@ -260,7 +260,7 @@ describe('CheckStep', () => {
     })
     expect(screen.getByText('Kept')).toBeInTheDocument()
     // The kept row's own undo: the dropped row's one is the second
-    await user.click(screen.getAllByRole('button', { name: 'Look at it again' })[0])
+    await user.click(screen.getAllByRole('button', { name: /^Look at it again, row/ })[0])
     expect(dup.callbacks.onKeep).toHaveBeenCalledWith('0:memberNumber', null)
   })
 
@@ -292,8 +292,65 @@ describe('CheckStep', () => {
       verdicts: [verdict('new'), verdict('new')],
     })
 
-    expect(await screen.findAllByRole('button', { name: 'Keep this one' })).toHaveLength(2)
+    expect(await screen.findAllByRole('button', { name: /^Keep this one/ })).toHaveLength(2)
     expect(screen.getAllByText(/^Same /)).toHaveLength(1)
+  })
+
+  it('shows a duplicate settled by elimination as kept, with no keep button', async () => {
+    setup({
+      records: [
+        { name: 'Bo', surname: 'Dup', memberNumber: '7' },
+        { name: 'Bo', surname: 'Twin', memberNumber: '7' },
+      ],
+      verdicts: [verdict('new'), verdict('new')],
+      answers: { keeps: {}, without: {}, out: new Set([1]) },
+    })
+
+    expect(await screen.findByText('Kept')).toBeInTheDocument()
+    expect(screen.getByText('Not imported')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Keep this one/ })).not.toBeInTheDocument()
+  })
+
+  it('names each duplicate row button after its row', async () => {
+    setup({
+      records: [
+        { name: 'Bo', surname: 'Dup', memberNumber: '7' },
+        { name: 'Bo', surname: 'Twin', memberNumber: '7' },
+      ],
+      verdicts: [verdict('new'), verdict('new')],
+    })
+
+    expect(await screen.findByRole('button', { name: 'Keep this one, row 2' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Don’t import it, row 3' })).toBeInTheDocument()
+  })
+
+  it('keeps each value a row was imported without, and takes back one at a time', async () => {
+    const user = userEvent.setup()
+    const records = [{ name: 'Ana', surname: 'Fix', email: 'bad', phone: '123' }]
+    const verdicts = [verdict('new')]
+    const { callbacks, rerender } = setup({ records, verdicts })
+
+    await user.click(screen.getByRole('radio', { name: /^New/ }))
+    await user.click(screen.getByRole('radio', { name: /^To review/ }))
+    await user.click(screen.getByRole('button', { name: 'Import it without email' }))
+    await user.click(screen.getByRole('button', { name: 'Import it without mobile' }))
+
+    const answers: CheckAnswers = { keeps: {}, without: { 0: ['email', 'phone'] }, out: new Set() }
+    const next = propsFor({ records, verdicts, answers })
+    rerender(<CheckStep {...next.props} onWithout={callbacks.onWithout} />)
+
+    expect(screen.getByText('Imported without email')).toBeInTheDocument()
+    expect(screen.getByText('Imported without mobile')).toBeInTheDocument()
+    await user.click(screen.getAllByRole('button', { name: 'Look at it again' })[0])
+    expect(callbacks.onWithout).toHaveBeenLastCalledWith(0, 'email', false)
+  })
+
+  it('names the import unavailable, not checking, when the dry run failed', async () => {
+    setup({ records: [{ name: 'A' }], verdicts: [], checkError: new Error('Network down') })
+
+    const submit = await screen.findByRole('button', { name: 'Import' })
+    expect(submit).toHaveAttribute('aria-disabled', 'true')
+    expect(screen.queryByRole('button', { name: 'Checking the file' })).not.toBeInTheDocument()
   })
 
   it('shows the empty state of a group with no rows', async () => {
