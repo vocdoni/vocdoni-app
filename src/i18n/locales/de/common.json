@@ -460,9 +460,6 @@
       "voting_issue": "Problem bei der Abstimmung"
     }
   },
-  "groups_board": {
-    "auto_group": {}
-  },
   "head": {
     "description": "Erstelle, verwalte und integriere sichere, Ende-zu-Ende-verifizierbare Abstimmungen mit Vocdoni. Eine flexible Plattform für Organisationen, Regierungen und Entwickler für vertrauenswürdige digitale Abstimmungen und Entscheidungsprozesse.",
     "title": "Vocdoni | Sichere & überprüfbare Abstimmungsinfrastruktur"
@@ -688,6 +685,7 @@
       "add_members": "Mitglieder hinzufügen",
       "add_to": "Zu einer Teilnehmerliste hinzufügen",
       "added": "Die ausgewählten Mitglieder sind jetzt in „{{name}}“.",
+      "all_members": "Alle Mitglieder",
       "create_error": "Die Teilnehmerliste konnte nicht erstellt werden",
       "create_name": "Name der neuen Teilnehmerliste",
       "create_placeholder": "Neue Liste",
@@ -757,7 +755,6 @@
       "renamed": "„{{old}}“ heißt jetzt „{{name}}“.",
       "save_name": "Namen speichern",
       "title": "Teilnehmerlisten",
-      "all_members": "Alle Mitglieder",
       "votes": {
         "count_one": "Wird in {{count, number}} Abstimmung genutzt",
         "count_other": "Wird in {{count, number}} Abstimmungen genutzt",

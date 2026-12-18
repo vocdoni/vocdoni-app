@@ -465,9 +465,6 @@
       "voting_issue": "Problème de vote"
     }
   },
-  "groups_board": {
-    "auto_group": {}
-  },
   "head": {
     "description": "Créez, gérez et intégrez des élections sécurisées et vérifiables de bout en bout avec Vocdoni. Une plateforme flexible pour les organisations, les gouvernements et les développeurs, pour un vote numérique et une prise de décision fiables.",
     "title": "Vocdoni | Infrastructure de vote sécurisée et vérifiable"
@@ -700,6 +697,7 @@
       "add_members": "Ajouter des membres",
       "add_to": "Ajouter à une liste électorale",
       "added": "Les membres sélectionnés figurent désormais dans « {{name}} ».",
+      "all_members": "Tous les membres",
       "create_error": "Impossible de créer la liste électorale",
       "create_name": "Nom de la nouvelle liste électorale",
       "create_placeholder": "Nouvelle liste",
@@ -773,7 +771,6 @@
       "renamed": "« {{old}} » s'appelle maintenant « {{name}} ».",
       "save_name": "Enregistrer le nom",
       "title": "Listes électorales",
-      "all_members": "Tous les membres",
       "votes": {
         "count_one": "Utilisée dans {{count, number}} vote",
         "count_many": "Utilisée dans {{count, number}} votes",

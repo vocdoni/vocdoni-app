@@ -465,9 +465,6 @@
       "voting_issue": "Problema de votación"
     }
   },
-  "groups_board": {
-    "auto_group": {}
-  },
   "head": {
     "description": "Crea, gestiona e integra elecciones seguras y verificables de extremo a extremo con Vocdoni. Una plataforma flexible para que organizaciones, gobiernos y desarrolladores impulsen la votación digital y la toma de decisiones de confianza.",
     "title": "Vocdoni | Infraestructura de votación segura y verificable"
@@ -700,6 +697,7 @@
       "add_members": "Añadir miembros",
       "add_to": "Añadir a un censo",
       "added": "Los miembros seleccionados ya están en «{{name}}».",
+      "all_members": "Todos los miembros",
       "create_error": "No se pudo crear el censo",
       "create_name": "Nombre del nuevo censo",
       "create_placeholder": "Nuevo censo",
@@ -773,7 +771,6 @@
       "renamed": "«{{old}}» ahora se llama «{{name}}».",
       "save_name": "Guardar nombre",
       "title": "Censos",
-      "all_members": "Todos los miembros",
       "votes": {
         "count_one": "Usado en {{count, number}} votación",
         "count_many": "Usado en {{count, number}} votaciones",

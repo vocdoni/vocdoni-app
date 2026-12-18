@@ -465,9 +465,6 @@
       "voting_issue": "Problema de votació"
     }
   },
-  "groups_board": {
-    "auto_group": {}
-  },
   "head": {
     "description": "Crea, gestiona i integra eleccions segures i verificables d'extrem a extrem amb Vocdoni. Una plataforma flexible perquè organitzacions, governs i desenvolupadors impulsin la votació digital i la presa de decisions de confiança.",
     "title": "Vocdoni | Infraestructura de votació segura i verificable"
@@ -700,6 +697,7 @@
       "add_members": "Afegeix membres",
       "add_to": "Afegeix a un cens",
       "added": "Els membres seleccionats ja són a «{{name}}».",
+      "all_members": "Tots els membres",
       "create_error": "No s'ha pogut crear el cens",
       "create_name": "Nom del nou cens",
       "create_placeholder": "Nou cens",
@@ -773,7 +771,6 @@
       "renamed": "«{{old}}» ara es diu «{{name}}».",
       "save_name": "Desa el nom",
       "title": "Censos",
-      "all_members": "Tots els membres",
       "votes": {
         "count_one": "Usat en {{count, number}} votació",
         "count_many": "Usat en {{count, number}} votacions",
