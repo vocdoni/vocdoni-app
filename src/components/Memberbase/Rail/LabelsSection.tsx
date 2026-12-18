@@ -1,7 +1,6 @@
-import { Button } from '@chakra-ui/react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FacetCreate, FacetHint, FacetItem, FacetSection } from '~components/ui/FacetList'
+import { FacetAction, FacetCreate, FacetHint, FacetItem, FacetSection } from '~components/ui/FacetList'
 import { ListStateAlert } from '~components/ui/ListStateAlert'
 import { ListLoader } from '~components/ui/Loader'
 import { useCreateLabel, useLabels } from '~src/queries/labels'
@@ -111,18 +110,11 @@ export const LabelsSection = () => {
           />
         ))}
       {labels.length > 0 && (
-        <Button
-          ref={editToggle}
-          variant='link'
-          size='xs'
-          alignSelf='flex-start'
-          ms='2'
-          onClick={() => setEditing(!editMode)}
-        >
+        <FacetAction ref={editToggle} onClick={() => setEditing(!editMode)}>
           {editMode
             ? t('members.labels.edit_done', { defaultValue: 'Done, back to the list' })
             : t('members.labels.edit', { defaultValue: 'Edit labels' })}
-        </Button>
+        </FacetAction>
       )}
     </FacetSection>
   )
