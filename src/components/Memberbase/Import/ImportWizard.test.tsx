@@ -180,6 +180,20 @@ describe('MembersImport', () => {
     await user.click(screen.getByRole('button', { name: 'Import 2 members' }))
   }
 
+  it('counts the failed rows in the running count, so it ends at the total with the bar', async () => {
+    members.job = {
+      jobId: 'job-1',
+      status: 'pending',
+      result: { added: 1, total: 2, progress: 100 },
+      errors: ['line 2: invalid email "x"'],
+    }
+    const user = userEvent.setup()
+    renderWizard()
+    await importFile(user)
+
+    expect(await screen.findByText('Row 2 of 2')).toBeInTheDocument()
+  })
+
   it('offers a retry when the server failed the job before adding a row, and keeps the choices', async () => {
     members.job = { jobId: 'job-1', status: 'failed', result: { added: 0, total: 2, progress: 0 }, errors: [] }
     const user = userEvent.setup()

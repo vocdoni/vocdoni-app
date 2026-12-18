@@ -248,7 +248,8 @@ export const DoneStep = ({
           {result?.total !== undefined && (
             <Text textStyle='figure' color='fg'>
               {t('members.import.done.rows', {
-                done: format(result.added ?? 0),
+                // The bar's share of the rows, failed ones included: the count reaches the total with the bar
+                done: format(Math.round((job.progress / 100) * result.total)),
                 total: format(result.total),
                 defaultValue: 'Row {{done}} of {{total}}',
               })}
