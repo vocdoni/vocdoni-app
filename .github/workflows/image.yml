@@ -145,13 +145,14 @@ jobs:
     timeout-minutes: 5
     permissions: {}
     steps:
-      # A one-hour vocdoni-infra-bot token with Actions write on vocdoni-infra only; vocdoni-infra checks
-      # sha, digest and label (its releases/README.md, The bot).
+      # vocdoni-infra holds the DO credentials and checks sha, digest and label (vocdoni/vocdoni-infra
+      # releases/README.md, DEV); the bot's token may only run its workflows.
       - id: bot
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ vars.VOCDONI_INFRA_BOT_CLIENT_ID }}
           private-key: ${{ secrets.VOCDONI_INFRA_BOT_PRIVATE_KEY }}
+          owner: vocdoni
           repositories: vocdoni-infra
           permission-actions: write
       - name: Ask vocdoni-infra to deploy this commit to DEV
