@@ -853,8 +853,6 @@
         "from_file": "Aus {{file}}",
         "go_to_members": "Zu den Mitgliedern",
         "importing": "Die Mitglieder werden importiert",
-        "importing_one": "{{formattedCount}} Mitglied wird importiert …",
-        "importing_other": "{{formattedCount}} Mitglieder werden importiert …",
         "job_failed": "Der Import wurde nicht abgeschlossen. Versuche es noch einmal oder melde dich bei uns, wenn das weiter passiert.",
         "leave": "Der Import läuft von allein weiter. Wenn du zurückkommst, siehst du hier und unter Mitglieder, wie er gelaufen ist. Wir schicken dir außerdem eine E-Mail, wenn er fertig ist.",
         "leave_title": "Du kannst diese Seite verlassen oder schließen.",

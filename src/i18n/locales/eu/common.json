@@ -853,8 +853,6 @@
         "from_file": "{{file}} fitxategitik",
         "go_to_members": "Joan Kideak atalera",
         "importing": "Kideak inportatzen ari dira",
-        "importing_one": "{{formattedCount}} kide inportatzen…",
-        "importing_other": "{{formattedCount}} kide inportatzen…",
         "job_failed": "Inportazioa ez da amaitu. Saiatu berriro, edo jarri gurekin harremanetan berriz gertatzen bada.",
         "leave": "Inportazioak bere kabuz jarraitzen du. Itzultzen zarenean, hemen eta Kideak atalean ikusiko duzu nola joan den. Mezu elektroniko bat ere bidaliko dizugu amaitzean.",
         "leave_title": "Orri honetatik irten zaitezke, edo itxi egin dezakezu.",
