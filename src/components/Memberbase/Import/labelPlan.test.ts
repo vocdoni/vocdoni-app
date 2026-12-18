@@ -306,6 +306,14 @@ describe('resolveLabelRefs', () => {
 })
 
 describe('columnLabelValues', () => {
+  it('resolves two thousand distinct values quickly', () => {
+    const values = Array.from({ length: 2000 }, (_, index) => `Valor ${index}`)
+    const started = performance.now()
+    const result = columnLabelValues([], 10, values, null, [])
+    expect(performance.now() - started).toBeLessThan(500)
+    expect(result.more).toBe(2000 - 8)
+  })
+
   it('lists the eight most common values, and counts the rest', () => {
     const values = Array.from({ length: 10 }, (_, index) => `Valor ${index}`)
     const result = columnLabelValues([], 10, values, null, [])
