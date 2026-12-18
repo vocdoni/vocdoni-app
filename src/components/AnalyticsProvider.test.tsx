@@ -8,7 +8,6 @@ const setPosthogOrganization = vi.fn()
 const registerPosthogSuperProperties = vi.fn()
 const initializePosthog = vi.fn()
 const initializePlausible = vi.fn()
-const initializeGTM = vi.fn()
 const trackAnalyticsEvent = vi.fn()
 const identifyPosthogUser = vi.fn()
 const setPosthogSessionRecording = vi.fn()
@@ -18,7 +17,6 @@ vi.mock('~utils/analytics', async (importOriginal) => {
   return {
     ...actual,
     initializePlausible: (...args: unknown[]) => initializePlausible(...args),
-    initializeGTM: (...args: unknown[]) => initializeGTM(...args),
     initializePosthog: (...args: unknown[]) => initializePosthog(...args),
     applyPosthogConsent: vi.fn(),
     identifyPosthogUser: (...args: unknown[]) => identifyPosthogUser(...args),
@@ -33,7 +31,6 @@ vi.mock('~utils/analytics', async (importOriginal) => {
 const appEnv = vi.hoisted(() => ({
   POSTHOG_KEY: 'phc_test',
   PLAUSIBLE_DOMAIN: 'app.vocdoni.io',
-  GTM_CONTAINER_ID: 'GTM-TEST',
   HOME_PROCESS_ID: '0x1234',
   LANGUAGES: { ca: 'Català' },
 }))
@@ -126,7 +123,6 @@ describe.each(['/ca/processes/0x1234', '/ca/processes/0x1234/summary', '/', '/ca
     beforeEach(() => {
       initializePosthog.mockClear()
       initializePlausible.mockClear()
-      initializeGTM.mockClear()
       window.history.pushState({}, '', pathname)
     })
 
@@ -135,7 +131,6 @@ describe.each(['/ca/processes/0x1234', '/ca/processes/0x1234/summary', '/', '/ca
 
       expect(initializePosthog).not.toHaveBeenCalled()
       expect(initializePlausible).not.toHaveBeenCalled()
-      expect(initializeGTM).not.toHaveBeenCalled()
     })
   }
 )

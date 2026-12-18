@@ -1,5 +1,5 @@
 // Minimal, non-breaking security headers. Deliberately NOT a full script-src
-// CSP (that needs a Report-Only rollout against GTM/PostHog/Plausible/Crisp/
+// CSP (that needs a Report-Only rollout against PostHog/Plausible/Crisp/
 // Stripe/cal.com/YouTube first); only frame-ancestors, base-uri, and object-src
 // are enforced here.
 export function securityHeaders({ isProduction = true } = {}) {

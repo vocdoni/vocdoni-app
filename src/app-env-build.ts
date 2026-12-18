@@ -18,7 +18,6 @@ export type AppEnv = {
   PRIORITY_SUPPORT_PHONE?: string
   CALCOM_EVENT_SLUG?: string
   VIDEO_TUTORIAL?: Record<string, string>
-  GTM_CONTAINER_ID?: string
   PLAUSIBLE_DOMAIN?: string
   POSTHOG_KEY?: string
   POSTHOG_HOST?: string
@@ -227,7 +226,6 @@ export const buildAppEnv = (env: EnvSource = {}): AppEnvObject => {
     PRIORITY_SUPPORT_PHONE: env.PRIORITY_SUPPORT_PHONE,
     CALCOM_EVENT_SLUG: env.CALCOM_EVENT_SLUG,
     VIDEO_TUTORIAL: resolveVideoTutorials(env.VIDEO_TUTORIAL),
-    GTM_CONTAINER_ID: env.GTM_CONTAINER_ID,
     PLAUSIBLE_DOMAIN: env.PLAUSIBLE_DOMAIN,
     POSTHOG_KEY: env.POSTHOG_KEY,
     POSTHOG_HOST: trimTrailingSlash(env.POSTHOG_HOST || 'https://eu.i.posthog.com'),
