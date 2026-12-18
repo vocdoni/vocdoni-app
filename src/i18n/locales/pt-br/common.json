@@ -760,7 +760,7 @@
         "description": "Os membros continuam na lista de membros e nas outras listas de participantes em que estiverem.",
         "title": "Remover de “{{name}}”?",
         "warning": "Há votações que usam esta lista de participantes: esses membros não poderão mais votar nelas.",
-        "warning_live": "Há votações que ainda não terminaram e usam esta lista de participantes: esses membros não poderão mais votar nelas: {{votes}}."
+        "warning_live": "Há votações que ainda não terminaram e usam esta lista de participantes, e esses membros não poderão mais votar nelas: {{votes}}."
       },
       "remove_error": "Não foi possível remover os membros",
       "removed_one": "{{count}} membro removido de “{{name}}”.",

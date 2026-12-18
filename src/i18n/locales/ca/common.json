@@ -760,7 +760,7 @@
         "description": "Els membres es mantenen a la llista de membres i als altres censos on són.",
         "title": "Vols treure'ls de «{{name}}»?",
         "warning": "Hi ha votacions que fan servir aquest cens: aquests membres deixaran de poder-hi votar.",
-        "warning_live": "Hi ha votacions que no han acabat i fan servir aquest cens: aquests membres deixaran de poder-hi votar: {{votes}}."
+        "warning_live": "Hi ha votacions que no han acabat i fan servir aquest cens, i aquests membres deixaran de poder-hi votar: {{votes}}."
       },
       "remove_error": "No s'han pogut treure els membres",
       "removed_one": "{{count}} membre tret de «{{name}}».",

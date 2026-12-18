@@ -745,7 +745,7 @@
         "description": "The members stay in the members list and in the other censuses they are in.",
         "title": "Remove from \"{{name}}\"?",
         "warning": "Votes use this census: these members will no longer be able to vote in them.",
-        "warning_live": "Votes that have not ended use this census: these members will no longer be able to vote in them: {{votes}}."
+        "warning_live": "Votes that have not ended use this census, and these members will no longer be able to vote in them: {{votes}}."
       },
       "remove_error": "Could not remove the members",
       "removed_one": "{{count}} member removed from \"{{name}}\".",
