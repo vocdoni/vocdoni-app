@@ -93,7 +93,9 @@ export const useMemberForm = ({
           return t('form.member.error.name_required', { defaultValue: 'Type the name. It is the only detail needed.' })
         return (
           !!methods.getValues('surname')?.trim() ||
-          t('form.member.error.name_or_surname', { defaultValue: 'Type the name or the surname. One of them is needed.' })
+          t('form.member.error.name_or_surname', {
+            defaultValue: 'Type the name or the surname. One of them is needed.',
+          })
         )
       },
     },
