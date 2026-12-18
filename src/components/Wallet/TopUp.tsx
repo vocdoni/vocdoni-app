@@ -28,7 +28,7 @@ import { useTranslation } from 'react-i18next'
 import { BackIcon } from '~theme/icons'
 import { checkoutReturnBase, useCheckoutAppearance, useStripePromise } from '~components/Pricing/stripe'
 import { useWalletTopUp, WALLET_TOPUP_MAX_CENTS, WALLET_TOPUP_MIN_CENTS } from '~queries/wallet'
-import { currency, parseEuroAmountCents } from '~utils/numbers'
+import { amountFigure, currency, parseEuroAmountCents } from '~utils/numbers'
 
 const PRESET_AMOUNTS_EUR = [50, 100, 500, 1000]
 
@@ -181,7 +181,7 @@ const CheckoutForm = ({ amountCents, onBack, onStart, onDone }: CheckoutFormProp
         <Card.Root variant='section' size='md' gap='3'>
           <Flex justify='space-between'>
             <Text>{t('wallet.topup.amount_net', { defaultValue: 'Top-up (VAT excluded)' })}</Text>
-            <Text>{currency(amountCents)}</Text>
+            <Text>{amountFigure(amountCents)}</Text>
           </Flex>
           {checkout.total && (
             <>
