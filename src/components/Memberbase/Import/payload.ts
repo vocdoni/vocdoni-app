@@ -118,6 +118,17 @@ export const buildMembersPayload = (
 export const withoutPasswords = (members: MembersPayload['members']) =>
   members.map((member) => Object.fromEntries(Object.entries(member).filter(([key]) => key !== 'password')))
 
+/** Each member's own label ids, by the row it came from; a row with none is left as it is */
+export const withRowLabels = <M extends object>(
+  members: M[],
+  rows: number[],
+  labelsByRow: Record<number, string[]>
+): M[] =>
+  members.map((member, index) => {
+    const labels = labelsByRow[rows[index]]
+    return labels?.length ? { ...member, labels } : member
+  })
+
 /** The members to import: each row's `id` set, and the values it is imported without taken out */
 export const sendMembers = (members: MembersPayload['members'], sends: SendRow[]) =>
   members.map((member, index) => {

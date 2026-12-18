@@ -63,6 +63,14 @@ export type CheckStepProps = {
   onCancel: () => void
   onSubmit: () => void
   submitting: boolean
+  /** The labels box, under the list: the labels of the members the import sends */
+  labelsBox?: ReactNode
+  /** The labels cannot be created as chosen: the import waits until they can (the box says why) */
+  labelsBlocked?: boolean
+  /** Unchanged members the import labels: they are sent with no other change */
+  labelled?: number
+  /** A quiet re-check runs for the labels: the verdicts stay, the import waits for them */
+  refreshing?: boolean
 }
 
 /** The group the list opens on: the rows to answer first, then the changes */
@@ -102,12 +110,17 @@ export const CheckStep = ({
   onCancel,
   onSubmit,
   submitting,
+  labelsBox,
+  labelsBlocked = false,
+  labelled = 0,
+  refreshing = false,
 }: CheckStepProps) => {
   const { t, i18n } = useTranslation()
   const format = (value: number) => value.toLocaleString(i18n.resolvedLanguage)
   const labelOf = useFieldLabel()
   const texts = useCheckTexts()
   const nothingId = useId()
+  const labelsId = useId()
   const { counts } = plan
 
   const [picked, setPicked] = useState<CheckGroup | null>(null)
@@ -495,13 +508,12 @@ export const CheckStep = ({
 
   const queuedSent = plan.groups.review.filter((item) => item.kind === 'queued' && !item.out).length
   const { add, update } = plan.submit
-  const sendable = add + update + queuedSent > 0
+  const sendable = add + update + queuedSent + labelled > 0
   // A row still being re-checked is in no group yet: the import waits for it rather than dropping it
-  const busy = checking || Boolean(checkError) || counts.pending > 0
-  const canSubmit = sendable && !busy && !submitting
-  const submitLabel = () => {
-    if (checkError) return t('members.import.check.submit_unavailable', { defaultValue: 'Import' })
-    if (busy) return t('members.import.check.submit_busy', { defaultValue: 'Checking the file' })
+  const busy = checking || refreshing || Boolean(checkError) || counts.pending > 0
+  const canSubmit = sendable && !busy && !submitting && !labelsBlocked
+  // What the import does to the new, changed and queued rows; undefined when it does nothing to them
+  const actionLabel = (): string | undefined => {
     const formatted = { formattedAdd: format(add), formattedUpdate: format(update) }
     if (add > 0 && update > 0) {
       return t('members.import.check.submit_both', {
@@ -535,7 +547,26 @@ export const CheckStep = ({
         defaultValue_other: 'Import {{formattedCount}} rows for review',
       })
     }
-    return t('members.import.check.submit_none', { defaultValue: 'Nothing to import' })
+    return undefined
+  }
+  const submitLabel = () => {
+    if (checkError) return t('members.import.check.submit_unavailable', { defaultValue: 'Import' })
+    if (busy) return t('members.import.check.submit_busy', { defaultValue: 'Checking the file' })
+    const action = actionLabel()
+    if (labelled === 0) return action ?? t('members.import.check.submit_none', { defaultValue: 'Nothing to import' })
+    const andLabel = t('members.import.check.submit_and_label', {
+      count: labelled,
+      formattedCount: format(labelled),
+      defaultValue_one: 'and label {{formattedCount}} member',
+      defaultValue_other: 'and label {{formattedCount}} members',
+    })
+    if (action) return `${action} ${andLabel}`
+    return t('members.import.check.submit_label', {
+      count: labelled,
+      formattedCount: format(labelled),
+      defaultValue_one: 'Label {{formattedCount}} member',
+      defaultValue_other: 'Label {{formattedCount}} members',
+    })
   }
 
   const notes: string[] = []
@@ -773,6 +804,7 @@ export const CheckStep = ({
             {list}
             {total > PAGE && pager}
           </Card.Root>
+          {labelsBox}
         </>
       )}
 
@@ -794,13 +826,20 @@ export const CheckStep = ({
           type='submit'
           variant={canSubmit ? undefined : 'off'}
           aria-disabled={canSubmit ? undefined : true}
-          aria-describedby={!busy && !sendable ? nothingId : undefined}
+          aria-describedby={
+            [!busy && !sendable && nothingId, labelsBlocked && labelsId].filter(Boolean).join(' ') || undefined
+          }
           loading={submitting}
           multiline
         >
           {submitLabel()}
         </Button>
       </Flex>
+      {labelsBlocked && (
+        <Text id={labelsId} role='alert' textStyle='body-sm' color='fg.error' textAlign={{ md: 'end' }}>
+          {t('members.import.check.labels_blocked', { defaultValue: 'Fix the labels above to import.' })}
+        </Text>
+      )}
       {!busy && !sendable && (
         <Text id={nothingId} role='alert' textStyle='body-sm' color='fg.error' textAlign={{ md: 'end' }}>
           {t('members.import.check.nothing_to_import', {

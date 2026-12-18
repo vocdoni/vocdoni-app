@@ -13,17 +13,20 @@ import {
   Text,
   VisuallyHidden,
 } from '@chakra-ui/react'
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Select } from '~components/Form/Select'
 import { type DateOrder, normaliseDate, type Table as FileTable } from '~components/Spreadsheet/readTable'
 import { SectionHeader } from '~components/ui/SectionHeader'
 import { StatusBadge } from '~components/ui/StatusBadge'
 import { MASK_DOTS } from '~components/Memberbase/Members/maskIfNeeded'
+import type { MemberLabel } from '~src/queries/labels'
 import { ForwardIcon, InfoIcon, WarningIcon } from '~theme/icons'
 import { useMemberFields } from '../fields'
 import { type ColumnTarget, isSensitiveHeader } from './autoMatch'
 import { emailDoubt, mostlyCommas, type NameOrder, splitFullName } from './columns'
+import { ColumnLabelsPanel } from './ColumnLabelsPanel'
+import { columnLabelValues } from './labelPlan'
 import { MAX_EXTRA_COLUMNS } from './payload'
 
 const isNameColumn = (target: ColumnTarget) => target === 'name' || target === 'surname'
@@ -69,6 +72,15 @@ const OrderSwitch = <T extends string>({
   </SegmentGroup.Root>
 )
 
+/** What a labels column needs: the labels that exist, the box's new name, and the values ticked for the column */
+export type MatchLabels = {
+  labels: MemberLabel[]
+  max: number
+  newName: string | null
+  picked: string[]
+  onPickedChange: (picked: string[]) => void
+}
+
 type MatchStepProps = {
   table: FileTable
   targets: ColumnTarget[]
@@ -78,6 +90,7 @@ type MatchStepProps = {
   nameOrder: NameOrder
   /** Whether the first part of a date is the day */
   dateOrder: DateOrder
+  labels: MatchLabels
   onChange: (targets: ColumnTarget[]) => void
   onNameOrderChange: (order: NameOrder) => void
   onDateOrderChange: (order: DateOrder) => void
@@ -91,6 +104,7 @@ export const MatchStep = ({
   autoMatched,
   nameOrder,
   dateOrder,
+  labels,
   onChange,
   onNameOrderChange,
   onDateOrderChange,
@@ -119,14 +133,22 @@ export const MatchStep = ({
   const fullNameLabel = t('members.import.match.full_name', {
     defaultValue: 'First and last name together (split in two)',
   })
+  const labelsLabel = t('members.import.match.labels', { defaultValue: 'Labels (you pick the values)' })
   const labelOf = (target: ColumnTarget) =>
     fields.find((field) => field.id === target)?.label ??
-    (target === 'extra' ? extraLabel : target === 'fullName' ? fullNameLabel : skipLabel)
+    (target === 'extra'
+      ? extraLabel
+      : target === 'fullName'
+        ? fullNameLabel
+        : target === 'labels'
+          ? labelsLabel
+          : skipLabel)
   // "Keep as extra info" is closed once the limit is reached, unless this column already holds it
   const choicesFor = (target: ColumnTarget) => [
     { value: 'skip', label: skipLabel },
     { value: 'extra', label: extraLabel, isDisabled: target !== 'extra' && extras >= MAX_EXTRA_COLUMNS },
     { value: 'fullName', label: fullNameLabel },
+    { value: 'labels', label: labelsLabel },
     {
       label: t('members.import.match.fields', { defaultValue: 'Member fields' }),
       options: fields.map((field) => ({ value: field.id, label: field.label })),
@@ -181,10 +203,15 @@ export const MatchStep = ({
     defaultValue_other: '{{count}} columns are not imported: {{columns}}. Your file is not touched.',
   })
 
-  // One row per column: the imported ones, then the fold row, then the left-out ones when shown
+  // One row per column, and under a labels column its value panel: the imported ones, then the fold row, then the
+  // left-out ones when shown
   const renderRow = (column: number) => {
     const header = table.header[column]
     const target = targets[column]
+    const labelsValues =
+      target === 'labels'
+        ? columnLabelValues(labels.labels, labels.max, columnValues(column), labels.newName, labels.picked)
+        : undefined
     // Flagged while it isn't a member field: before keeping it as extra info, and once kept
     const sensitive = (target === 'skip' || target === 'extra') && isSensitiveHeader(header)
     const values = preview(column)
@@ -192,146 +219,160 @@ export const MatchStep = ({
     const choices = choicesFor(target)
     const example = target === 'birthDate' ? dateExample(column) : undefined
     return (
-      <Table.Row key={column} display={{ base: 'block', md: 'table-row' }}>
-        <Table.Cell display={{ base: 'block', md: 'table-cell' }}>
-          <Flex align='center' gap='2' wrap='wrap'>
-            {/* ph-no-capture: the column header can be personal ("Jordi's notes") */}
-            <chakra.label htmlFor={selectId} textStyle='body-strong' className='ph-no-capture'>
-              {header}
-            </chakra.label>
-            {sensitive && (
-              <StatusBadge colorPalette='warning'>
-                {t('members.import.match.sensitive', { defaultValue: 'Sensitive?' })}
-              </StatusBadge>
-            )}
-          </Flex>
-        </Table.Cell>
-        {/* ph-no-capture: the first values are the members' own data */}
-        <Table.Cell display={{ base: 'block', md: 'table-cell' }} className='ph-no-capture'>
-          <Stack gap='2'>
-            <Text textStyle='body-sm' color='fg.muted' truncate>
-              <VisuallyHidden>
-                {t('members.import.match.first_values', { defaultValue: 'First values' })}:{' '}
-              </VisuallyHidden>
-              {values.length ? values.join(' · ') : t('members.import.match.no_values', { defaultValue: 'Empty' })}
-            </Text>
-            {target === 'email' && emailDoubt(columnValues(column)) && (
-              <Flex align='flex-start' gap='1.5'>
-                <Icon as={WarningIcon} color='fg.warning' flexShrink={0} aria-hidden />
-                <Text textStyle='body-sm' color='fg.warning'>
-                  {t('members.import.match.email_doubt', {
-                    defaultValue: 'These values don’t look like emails. Is this the right column?',
-                  })}
-                </Text>
-              </Flex>
-            )}
-            {target === 'birthDate' && (
-              <Stack gap='2'>
-                <Flex align='center' gap='2' wrap='wrap'>
-                  <Text textStyle='body-sm' color='fg.muted'>
-                    {!example &&
-                      t('members.import.match.date_unread', {
-                        defaultValue: 'We couldn’t read a date in this column.',
-                      })}
-                    {example &&
-                      (dateOrder === 'mdy'
-                        ? t('members.import.match.date_read_mdy', {
-                            example: example.value,
-                            date: formatDate(example.date),
-                            defaultValue: 'We read month, day and year: «{{example}}» is {{date}}.',
-                          })
-                        : t('members.import.match.date_read_dmy', {
-                            example: example.value,
-                            date: formatDate(example.date),
-                            defaultValue: 'We read day, month and year: «{{example}}» is {{date}}.',
-                          }))}
+      <Fragment key={column}>
+        <Table.Row display={{ base: 'block', md: 'table-row' }}>
+          <Table.Cell display={{ base: 'block', md: 'table-cell' }}>
+            <Flex align='center' gap='2' wrap='wrap'>
+              {/* ph-no-capture: the column header can be personal ("Jordi's notes") */}
+              <chakra.label htmlFor={selectId} textStyle='body-strong' className='ph-no-capture'>
+                {header}
+              </chakra.label>
+              {sensitive && (
+                <StatusBadge colorPalette='warning'>
+                  {t('members.import.match.sensitive', { defaultValue: 'Sensitive?' })}
+                </StatusBadge>
+              )}
+            </Flex>
+          </Table.Cell>
+          {/* ph-no-capture: the first values are the members' own data */}
+          <Table.Cell display={{ base: 'block', md: 'table-cell' }} className='ph-no-capture'>
+            <Stack gap='2'>
+              <Text textStyle='body-sm' color='fg.muted' truncate>
+                <VisuallyHidden>
+                  {t('members.import.match.first_values', { defaultValue: 'First values' })}:{' '}
+                </VisuallyHidden>
+                {values.length ? values.join(' · ') : t('members.import.match.no_values', { defaultValue: 'Empty' })}
+              </Text>
+              {target === 'email' && emailDoubt(columnValues(column)) && (
+                <Flex align='flex-start' gap='1.5'>
+                  <Icon as={WarningIcon} color='fg.warning' flexShrink={0} aria-hidden />
+                  <Text textStyle='body-sm' color='fg.warning'>
+                    {t('members.import.match.email_doubt', {
+                      defaultValue: 'These values don’t look like emails. Is this the right column?',
+                    })}
                   </Text>
-                  <Button variant='text-action' aria-expanded={dateOpen} onClick={() => setDateOpen(!dateOpen)}>
-                    {example
-                      ? t('members.import.match.date_change', { defaultValue: 'Change the order' })
-                      : t('members.import.match.date_other', { defaultValue: 'Try the other order' })}
-                  </Button>
                 </Flex>
-                {dateOpen && (
-                  <Flex align='center' gap='3' wrap='wrap'>
+              )}
+              {target === 'birthDate' && (
+                <Stack gap='2'>
+                  <Flex align='center' gap='2' wrap='wrap'>
                     <Text textStyle='body-sm' color='fg.muted'>
-                      {t('members.import.match.date_order', {
-                        defaultValue: 'How are the dates in your file?',
-                      })}
+                      {!example &&
+                        t('members.import.match.date_unread', {
+                          defaultValue: 'We couldn’t read a date in this column.',
+                        })}
+                      {example &&
+                        (dateOrder === 'mdy'
+                          ? t('members.import.match.date_read_mdy', {
+                              example: example.value,
+                              date: formatDate(example.date),
+                              defaultValue: 'We read month, day and year: «{{example}}» is {{date}}.',
+                            })
+                          : t('members.import.match.date_read_dmy', {
+                              example: example.value,
+                              date: formatDate(example.date),
+                              defaultValue: 'We read day, month and year: «{{example}}» is {{date}}.',
+                            }))}
                     </Text>
-                    <OrderSwitch
-                      label={t('members.import.match.date_order_label', {
-                        defaultValue: 'Order of the date parts',
-                      })}
-                      options={[
-                        {
-                          value: 'dmy',
-                          label: t('members.import.match.date_dmy', { defaultValue: 'Day, month, year' }),
-                        },
-                        {
-                          value: 'mdy',
-                          label: t('members.import.match.date_mdy', { defaultValue: 'Month, day, year' }),
-                        },
-                      ]}
-                      value={dateOrder}
-                      onChange={onDateOrderChange}
-                    />
+                    <Button variant='text-action' aria-expanded={dateOpen} onClick={() => setDateOpen(!dateOpen)}>
+                      {example
+                        ? t('members.import.match.date_change', { defaultValue: 'Change the order' })
+                        : t('members.import.match.date_other', { defaultValue: 'Try the other order' })}
+                    </Button>
                   </Flex>
-                )}
-              </Stack>
-            )}
-          </Stack>
-        </Table.Cell>
-        <Table.Cell display={{ base: 'none', md: 'table-cell' }}>
-          <Icon as={ForwardIcon} color='fg.faint' aria-hidden />
-        </Table.Cell>
-        <Table.Cell display={{ base: 'block', md: 'table-cell' }}>
-          <Stack gap='2'>
-            <Select
-              inputId={selectId}
-              value={{ value: target, label: labelOf(target) }}
-              options={choices}
-              onChange={(choice: { value: ColumnTarget }) => {
-                onChange(retarget(targets, column, choice.value))
-                if (choice.value === 'skip') setFocusFold(true)
-              }}
-              isSearchable={false}
-              isClearable={false}
-              menuPortalTarget={document.body}
-              size='sm'
-            />
-            {target === 'fullName' && (
-              <Stack gap='2'>
-                <Text textStyle='body-sm' color='fg.muted'>
-                  {splitNote(column)}
-                </Text>
-                <OrderSwitch
-                  label={t('members.import.match.name_order', { defaultValue: 'Which word comes first' })}
-                  options={[
-                    {
-                      value: 'name-first',
-                      label: t('members.import.match.name_first', { defaultValue: 'First name first' }),
-                    },
-                    {
-                      value: 'surname-first',
-                      label: t('members.import.match.surname_first', { defaultValue: 'Last name first' }),
-                    },
-                  ]}
-                  value={nameOrder}
-                  onChange={onNameOrderChange}
-                />
-                <Button
-                  variant='text-action'
-                  alignSelf='flex-start'
-                  onClick={() => onChange(retarget(targets, column, 'name'))}
-                >
-                  {t('members.import.match.single_field', { defaultValue: 'A single field' })}
-                </Button>
-              </Stack>
-            )}
-          </Stack>
-        </Table.Cell>
-      </Table.Row>
+                  {dateOpen && (
+                    <Flex align='center' gap='3' wrap='wrap'>
+                      <Text textStyle='body-sm' color='fg.muted'>
+                        {t('members.import.match.date_order', {
+                          defaultValue: 'How are the dates in your file?',
+                        })}
+                      </Text>
+                      <OrderSwitch
+                        label={t('members.import.match.date_order_label', {
+                          defaultValue: 'Order of the date parts',
+                        })}
+                        options={[
+                          {
+                            value: 'dmy',
+                            label: t('members.import.match.date_dmy', { defaultValue: 'Day, month, year' }),
+                          },
+                          {
+                            value: 'mdy',
+                            label: t('members.import.match.date_mdy', { defaultValue: 'Month, day, year' }),
+                          },
+                        ]}
+                        value={dateOrder}
+                        onChange={onDateOrderChange}
+                      />
+                    </Flex>
+                  )}
+                </Stack>
+              )}
+            </Stack>
+          </Table.Cell>
+          <Table.Cell display={{ base: 'none', md: 'table-cell' }}>
+            <Icon as={ForwardIcon} color='fg.faint' aria-hidden />
+          </Table.Cell>
+          <Table.Cell display={{ base: 'block', md: 'table-cell' }}>
+            <Stack gap='2'>
+              <Select
+                inputId={selectId}
+                value={{ value: target, label: labelOf(target) }}
+                options={choices}
+                onChange={(choice: { value: ColumnTarget }) => {
+                  onChange(retarget(targets, column, choice.value))
+                  if (choice.value === 'skip') setFocusFold(true)
+                }}
+                isSearchable={false}
+                isClearable={false}
+                menuPortalTarget={document.body}
+                size='sm'
+              />
+              {target === 'fullName' && (
+                <Stack gap='2'>
+                  <Text textStyle='body-sm' color='fg.muted'>
+                    {splitNote(column)}
+                  </Text>
+                  <OrderSwitch
+                    label={t('members.import.match.name_order', { defaultValue: 'Which word comes first' })}
+                    options={[
+                      {
+                        value: 'name-first',
+                        label: t('members.import.match.name_first', { defaultValue: 'First name first' }),
+                      },
+                      {
+                        value: 'surname-first',
+                        label: t('members.import.match.surname_first', { defaultValue: 'Last name first' }),
+                      },
+                    ]}
+                    value={nameOrder}
+                    onChange={onNameOrderChange}
+                  />
+                  <Button
+                    variant='text-action'
+                    alignSelf='flex-start'
+                    onClick={() => onChange(retarget(targets, column, 'name'))}
+                  >
+                    {t('members.import.match.single_field', { defaultValue: 'A single field' })}
+                  </Button>
+                </Stack>
+              )}
+            </Stack>
+          </Table.Cell>
+        </Table.Row>
+        {labelsValues && (
+          <Table.Row display={{ base: 'block', md: 'table-row' }}>
+            <Table.Cell colSpan={4} display={{ base: 'block', md: 'table-cell' }}>
+              <ColumnLabelsPanel
+                max={labels.max}
+                column={labelsValues}
+                picked={labels.picked}
+                onChange={labels.onPickedChange}
+              />
+            </Table.Cell>
+          </Table.Row>
+        )}
+      </Fragment>
     )
   }
 

@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { generatePath, Link as RouterLink, useBlocker, useNavigate, useSearchParams } from 'react-router'
 import { useOrganization } from '@vocdoni/react-components'
 import { useAuth } from '~components/Auth/useAuth'
+import { labelWriteErrorMessage } from '~components/Memberbase/labelErrors'
+import { normalizeLabelName } from '~components/Memberbase/labelName'
 import { censusGrowthPaymentErrorMessage, paymentErrorToastOptions } from '~components/Pricing/payment-errors'
 import { useBuyRoomAction } from '~components/Pricing/useBuyRoomAction'
 import ErrorMissingData from '~components/Spreadsheet/errors/ErrorMissingData'
@@ -16,6 +18,7 @@ import { Routes } from '~routes'
 import { ChevronLeftIcon } from '~theme/icons'
 import { useMembersCount } from '~src/queries/members'
 import { type MemberCheckRow, useCheckMembers, useImportMembers } from '~queries/member-imports'
+import { type MemberLabel, useCreateLabel, useLabels } from '~src/queries/labels'
 import { AnalyticsEvents, trackAnalyticsEvent } from '~utils/analytics'
 import { hashMemberPasswords } from '~utils/member-password'
 import { type MemberFieldId, useMemberFields } from '../fields'
@@ -28,6 +31,15 @@ import { CheckStep } from './CheckStep'
 import { detectIssues, type MemberRecord } from './detectIssues'
 import { DoneStep, type NextAction } from './DoneStep'
 import { FileSummary } from './FileSummary'
+import {
+  buildLabelPlan,
+  type LabelChoice,
+  type LabelColumn,
+  type LabelRef,
+  labelChoiceError,
+  resolveLabelRefs,
+} from './labelPlan'
+import { LabelsBox } from './LabelsBox'
 import { MatchStep } from './MatchStep'
 import {
   buildMembersPayload,
@@ -36,6 +48,7 @@ import {
   sendMembers,
   toRecords,
   withoutPasswords,
+  withRowLabels,
 } from './payload'
 import { buildReceipt } from './receipt'
 import { returnToKind, safeReturnTo } from './returnTo'
@@ -52,6 +65,8 @@ type Submitted = {
   dropped: DroppedContact[]
   /** Rows of a file duplicate that were left out */
   duplicatesLeftOut: number
+  /** The labels the import created for the file's labels and the box's new one */
+  createdLabelIds: string[]
 }
 
 type CheckMember = ReturnType<typeof withoutPasswords>[number]
@@ -60,6 +75,14 @@ type CheckMember = ReturnType<typeof withoutPasswords>[number]
 const CHECK_CHUNK_ROWS = 2000
 
 const noAnswers = (): CheckAnswers => ({ keeps: {}, without: {}, out: new Set() })
+
+const NO_LABELS: MemberLabel[] = []
+
+// The labels box starts with nothing ticked, and its labels go to the new members only
+const noLabelChoice = (): LabelChoice => ({ labelIds: [], newName: null, scope: 'new' })
+
+/** A request's `labels`, left out when there are none */
+const labelsField = (labels: string[]) => (labels.length ? { labels } : {})
 
 /** The values of the column matched to `target`, none when no column is */
 const valuesOf = (table: Table | undefined, targets: ColumnTarget[], target: ColumnTarget): string[] => {
@@ -121,11 +144,20 @@ export const MembersImport = () => {
   // The latest verdict of each row, by file row; a row with no verdict yet is pending
   const [verdicts, setVerdicts] = useState<MemberCheckRow[]>([])
   const [checking, setChecking] = useState(false)
+  // A quiet run is in flight: the verdicts on screen are still shown, but the import waits for the new answers
+  const [refreshing, setRefreshing] = useState(false)
   const [checkError, setCheckError] = useState<unknown>()
   // Each check run numbers its rows' requests: an answer only lands for the request its row still waits on
   const checkRun = useRef(0)
   const checkTicket = useRef(0)
   const checkOwner = useRef<Record<number, number>>({})
+  // The labels box's choice, and the values ticked in the labels column: both are for this file only
+  const [labelChoice, setLabelChoice] = useState<LabelChoice>(noLabelChoice)
+  const [labelPicked, setLabelPicked] = useState<string[]>([])
+  const { data: labelsData } = useLabels()
+  const createLabel = useCreateLabel()
+  const memberLabels = labelsData?.labels ?? NO_LABELS
+  const labelsMax = labelsData?.max ?? 0
   // The orders the admin picked; until then they follow the file's full-name and birth date columns
   const [nameOrderChoice, setNameOrderChoice] = useState<NameOrder>()
   const [dateOrderChoice, setDateOrderChoice] = useState<DateOrder>()
@@ -181,6 +213,42 @@ export const MembersImport = () => {
   )
   const hasKey = targets.some((target) => target === 'memberNumber' || target === 'nationalId' || target === 'email')
   const hasUncompared = targets.some((target) => target === 'phone' || target === 'password')
+  const labelColumn = useMemo<LabelColumn>(
+    () => ({ values: valuesOf(table, targets, 'labels'), picked: labelPicked }),
+    [table, targets, labelPicked]
+  )
+  // The dry run gets every label that exists, so each row's `newLabels` says which of them it lacks: the box and the
+  // column choose among those answers here, without a new check
+  const labelIds = useMemo(() => memberLabels.map((label) => label.id).sort(), [memberLabels])
+  const labelIdsKey = labelIds.join(',')
+  const checkedLabelIds = useRef(labelIdsKey)
+  const sendRows = useMemo(() => plan.send.map((send) => send.row), [plan])
+  const labelPlan = useMemo(
+    () =>
+      buildLabelPlan({
+        labels: memberLabels,
+        max: labelsMax,
+        rows: sendRows,
+        verdicts,
+        choice: labelChoice,
+        column: labelColumn,
+      }),
+    [memberLabels, labelsMax, sendRows, verdicts, labelChoice, labelColumn]
+  )
+  // A name that cannot be created, or no room for the labels, stops the import until the box is fixed
+  const labelsBlocked =
+    labelChoiceError(labelChoice, memberLabels) !== null || labelPlan.noRoom || labelPlan.invalid.length > 0
+  // The unchanged members the labels reach: they are sent with no other change, so the check step counts them
+  const labelledUnchanged = useMemo(() => {
+    const unchanged = new Set(plan.groups.unchanged.map(({ row }) => row))
+    return labelPlan.labelledRows.filter((row) => unchanged.has(row)).length
+  }, [plan, labelPlan])
+
+  // The picked values are the labels column's: another column, or none, starts them over
+  const onTargetsChange = (next: ColumnTarget[]) => {
+    if (next.indexOf('labels') !== targets.indexOf('labels')) setLabelPicked([])
+    setTargets(next)
+  }
 
   const onTable = useCallback(
     (next: Table) => {
@@ -191,6 +259,8 @@ export const MembersImport = () => {
       setIsTemplate(match.isTemplate)
       setEdits({})
       setAnswers(noAnswers())
+      setLabelChoice(noLabelChoice())
+      setLabelPicked([])
       setNameOrderChoice(undefined)
       setDateOrderChoice(undefined)
       setHeaderError(undefined)
@@ -231,6 +301,7 @@ export const MembersImport = () => {
     setIsTemplate(match.isTemplate)
     setEdits({})
     setAnswers(noAnswers())
+    setLabelPicked([])
     setNameOrderChoice(undefined)
     setDateOrderChoice(undefined)
     setHeaderError(undefined)
@@ -256,6 +327,8 @@ export const MembersImport = () => {
     setTargets([])
     setEdits({})
     setAnswers(noAnswers())
+    setLabelChoice(noLabelChoice())
+    setLabelPicked([])
     setNameOrderChoice(undefined)
     setDateOrderChoice(undefined)
     setSkipped(false)
@@ -274,22 +347,33 @@ export const MembersImport = () => {
   }
 
   // Sends the rows to the dry run, a chunk at a time. A verdict lands only while its row is still owned by this request.
-  const checkRows = async (rows: number[], members: CheckMember[], current: () => boolean) => {
+  // A `keep` run leaves the verdicts on screen until their answers replace them, and skips the rows a newer check
+  // (a saved fix) answered after it started.
+  const checkRows = async (rows: number[], members: CheckMember[], current: () => boolean, keep = false) => {
+    const since = checkTicket.current
     for (let start = 0; start < rows.length; start += CHECK_CHUNK_ROWS) {
       if (!current()) return
-      const chunk = rows.slice(start, start + CHECK_CHUNK_ROWS)
+      const owned = rows
+        .slice(start, start + CHECK_CHUNK_ROWS)
+        .map((row, index) => ({ row, index }))
+        .filter(({ row }) => !keep || (checkOwner.current[row] ?? 0) <= since)
+      if (owned.length === 0) continue
       const ticket = ++checkTicket.current
-      chunk.forEach((row) => (checkOwner.current[row] = ticket))
-      setVerdicts((previous) => {
-        const next = [...previous]
-        chunk.forEach((row) => delete next[row])
-        return next
+      owned.forEach(({ row }) => (checkOwner.current[row] = ticket))
+      if (!keep)
+        setVerdicts((previous) => {
+          const next = [...previous]
+          owned.forEach(({ row }) => delete next[row])
+          return next
+        })
+      const response = await checkMembers.mutateAsync({
+        members: owned.map(({ index }) => members[start + index]),
+        ...labelsField(labelIds),
       })
-      const response = await checkMembers.mutateAsync({ members: members.slice(start, start + CHECK_CHUNK_ROWS) })
       if (!current()) return
       setVerdicts((previous) => {
         const next = [...previous]
-        chunk.forEach((row, index) => {
+        owned.forEach(({ row }, index) => {
           if (checkOwner.current[row] === ticket) next[row] = response.rows[index]
         })
         return next
@@ -297,21 +381,29 @@ export const MembersImport = () => {
     }
   }
 
-  // The whole file, checked when the review opens or the file, its columns or its orders change
-  const runCheck = async () => {
+  // The whole file, checked when the review opens or its file, columns or orders change. A `quiet` run, for a new
+  // label, keeps the verdicts and the step on screen while the answers replace them.
+  const runCheck = async (quiet = false) => {
     if (!table) return
     const run = ++checkRun.current
     const rows = table.rows.map((_, row) => row)
     const members = withoutPasswords(buildMembersPayload(table, targets, records, rows, dateOrder).members)
-    setVerdicts([])
-    setCheckError(undefined)
-    setChecking(true)
+    if (quiet) setRefreshing(true)
+    else {
+      setVerdicts([])
+      setCheckError(undefined)
+      setChecking(true)
+    }
     try {
-      await checkRows(rows, members, () => run === checkRun.current)
+      await checkRows(rows, members, () => run === checkRun.current, quiet)
     } catch (error) {
       if (run === checkRun.current) setCheckError(error)
     } finally {
-      if (run === checkRun.current) setChecking(false)
+      // The latest run ends both: a quiet run may have taken over a full one, which then never reaches its own end
+      if (run === checkRun.current) {
+        setChecking(false)
+        setRefreshing(false)
+      }
     }
   }
 
@@ -336,8 +428,16 @@ export const MembersImport = () => {
     }
   }, [step, table, targets, nameOrder, dateOrder])
 
+  // A label created or deleted since the check: the rows are checked again for the labels they lack, quietly. Not while
+  // an import is being sent: a label it creates is checked once the submit has ended, if the import was refused.
+  useEffect(() => {
+    if (checkedLabelIds.current === labelIdsKey || isSubmitting || step !== 'review') return
+    checkedLabelIds.current = labelIdsKey
+    void runCheck(true)
+  }, [labelIdsKey, isSubmitting, step])
+
   const submit = async () => {
-    if (!table || submitGuard.current) return
+    if (!table || submitGuard.current || labelsBlocked) return
     const sends = plan.send
     if (!sends.length) return
     const payload = buildMembersPayload(
@@ -351,13 +451,50 @@ export const MembersImport = () => {
     submitGuard.current = true
     setIsSubmitting(true)
     try {
+      // The labels the import creates come first, one after the other: each one counts against the limit
+      const createdIdsByName: Record<string, string> = {}
+      try {
+        for (const name of labelPlan.create) {
+          const created = await createLabel.mutateAsync(name)
+          createdIdsByName[name] = created.id
+          // The box's new label is ticked from now on: a retry must not create it again, whatever the refetch says
+          if (labelChoice.newName !== null && normalizeLabelName(labelChoice.newName) === name)
+            setLabelChoice((previous) => ({ ...previous, labelIds: [...previous.labelIds, created.id], newName: null }))
+        }
+      } catch (error) {
+        console.error(error)
+        toast({
+          type: 'error',
+          title: t('members.import.labels.create_failed', {
+            defaultValue: 'Nothing has been imported. A label could not be created.',
+          }),
+          description: labelWriteErrorMessage(t, error) ?? (error instanceof Error ? error.message : undefined),
+        })
+        return
+      }
+      const refs = resolveLabelRefs(labelPlan, createdIdsByName)
+      const rowLabels: Record<number, string[]> = Object.fromEntries(refs.rows.map(({ row, labels }) => [row, labels]))
       // The plaintext never leaves the browser: each password is sent as its hash
-      const members = await hashMemberPasswords(organization?.address ?? '', sendMembers(payload.members, sends))
+      const members = await hashMemberPasswords(
+        organization?.address ?? '',
+        sendMembers(
+          withRowLabels(
+            payload.members,
+            sends.map((send) => send.row),
+            rowLabels
+          ),
+          sends
+        )
+      )
       trackAnalyticsEvent({
         name: AnalyticsEvents.MembersImportStarted,
         props: { total_rows: members.length, method: 'file' },
       })
-      const response = await importMembers.mutateAsync({ members, source: { name: table.fileName } })
+      const response = await importMembers.mutateAsync({
+        members,
+        ...labelsField(refs.labels),
+        source: { name: table.fileName },
+      })
       setStoredImportJobId(response.jobId, readAccountId(currentAddress))
       setSubmitted({
         jobId: response.jobId,
@@ -367,6 +504,7 @@ export const MembersImport = () => {
         europeanDates: payload.europeanDates,
         dropped: payload.dropped,
         duplicatesLeftOut: plan.leftOut.filter(({ row }) => duplicateRows.has(row)).length,
+        createdLabelIds: Object.values(createdIdsByName),
       })
       setStep('done')
     } catch (error) {
@@ -520,7 +658,14 @@ export const MembersImport = () => {
               autoMatched={autoTargets.filter((target) => target !== 'skip').length}
               nameOrder={nameOrder}
               dateOrder={dateOrder}
-              onChange={setTargets}
+              labels={{
+                labels: memberLabels,
+                max: labelsMax,
+                newName: labelChoice.newName,
+                picked: labelPicked,
+                onPickedChange: setLabelPicked,
+              }}
+              onChange={onTargetsChange}
               onNameOrderChange={setNameOrderChoice}
               onDateOrderChange={setDateOrderChoice}
               onCancel={() => navigate(membersListPath)}
@@ -551,6 +696,20 @@ export const MembersImport = () => {
               onCancel={() => navigate(membersListPath)}
               onSubmit={() => void submit()}
               submitting={importMembers.isPending || isSubmitting}
+              labelsBox={
+                labelsData && (
+                  <LabelsBox
+                    labels={memberLabels}
+                    max={labelsMax}
+                    choice={labelChoice}
+                    onChange={setLabelChoice}
+                    plan={labelPlan}
+                  />
+                )
+              }
+              labelsBlocked={labelsBlocked}
+              labelled={labelledUnchanged}
+              refreshing={refreshing}
             />
           </>
         )}

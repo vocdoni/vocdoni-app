@@ -31,6 +31,7 @@ const stepProps = (targets: ColumnTarget[], overrides: Partial<Parameters<typeof
   onDateOrderChange: vi.fn(),
   onCancel: vi.fn(),
   onContinue: vi.fn(),
+  labels: { labels: [], max: 10, newName: null, picked: [], onPickedChange: vi.fn() },
   ...overrides,
 })
 
@@ -169,5 +170,25 @@ describe('MatchStep', () => {
       screen.getByText('2 columns are not imported: «Correu», «Quota». Your file is not touched.')
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Show them' })).toHaveFocus()
+  })
+
+  it('offers labels as a column choice, and opens the values to tick under it', async () => {
+    const user = userEvent.setup()
+    const props = stepProps(['name', 'email', 'birthDate', 'skip'])
+    render(<MatchStep {...props} />)
+
+    await user.click(screen.getByRole('button', { name: 'Show it' }))
+    await user.click(screen.getByRole('combobox', { name: 'Quota' }))
+    await user.click(await screen.findByRole('option', { name: 'Labels (you pick the values)' }))
+    expect(props.onChange).toHaveBeenCalledWith(['name', 'email', 'birthDate', 'labels'])
+  })
+
+  it('ticks the values of a labels column, which the wizard keeps', async () => {
+    const user = userEvent.setup()
+    const props = stepProps(['name', 'email', 'birthDate', 'labels'])
+    render(<MatchStep {...props} />)
+
+    await user.click(screen.getByRole('checkbox', { name: '10' }))
+    expect(props.labels.onPickedChange).toHaveBeenCalledWith(['10'])
   })
 })
