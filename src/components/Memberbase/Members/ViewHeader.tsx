@@ -8,7 +8,7 @@ import { ForwardIcon } from '~theme/icons'
 import { MemberbaseTabsContext } from '..'
 import { CensusVotesPopover } from './CensusVotesPopover'
 import { conditionLabel } from './conditionLabels'
-import { useCensusParam, useMemberFilters } from './membersNavigation'
+import { useCensusParam, useGoToFirstPage, useImportId, useMemberFilters, useReviewView } from './membersNavigation'
 import { useNavigateToVote } from './useNavigateToVote'
 
 type ViewHeaderProps = {
@@ -25,12 +25,15 @@ export const ViewHeader = ({ count, children }: ViewHeaderProps) => {
   const { data: groups } = useAllGroups()
   const { data: labelsData } = useLabels()
   const { labels, conditions, isFiltered } = useMemberFilters()
+  const isReview = useReviewView()
+  const importId = useImportId()
+  const goToFirstPage = useGoToFirstPage()
   const { debouncedSearch } = useOutletContext<MemberbaseTabsContext>()
   const navigateToVote = useNavigateToVote()
   const census = censusId ? groups?.censuses.find((group) => group.id === censusId) : undefined
   const voteGroupId = censusId ? census?.id : groups?.autoGroup?.id
-  // The vote covers the whole census or memberbase, not the rows a filter or search leaves on screen.
-  const hideVote = isFiltered || !!debouncedSearch
+  // The vote covers the whole census or memberbase, not the rows a filter or search leaves on screen, nor the queue.
+  const hideVote = isFiltered || !!debouncedSearch || !!importId || isReview
   // All members filtered by labels or conditions is titled after them, so the title says which members are on screen.
   const filterNames = [
     ...labels
@@ -53,10 +56,14 @@ export const ViewHeader = ({ count, children }: ViewHeaderProps) => {
     >
       <Flex direction='column' gap='1'>
         <Heading as='h2' textStyle='view-title'>
-          {census?.title ??
-            (!censusId && filterNames.length
-              ? new Intl.ListFormat(i18n.language, { type: 'conjunction' }).format(filterNames)
-              : t('memberbase.members.title', { defaultValue: 'All members' }))}
+          {isReview
+            ? t('members.review.title', { defaultValue: 'To review' })
+            : importId
+              ? t('members.review.import_title', { defaultValue: 'Members added by an import' })
+              : (census?.title ??
+                (!censusId && filterNames.length
+                  ? new Intl.ListFormat(i18n.language, { type: 'conjunction' }).format(filterNames)
+                  : t('memberbase.members.title', { defaultValue: 'All members' })))}
         </Heading>
         {(count || votesChip) && (
           <Flex align='center' gap='3' flexWrap='wrap'>
@@ -65,6 +72,15 @@ export const ViewHeader = ({ count, children }: ViewHeaderProps) => {
           </Flex>
         )}
         {children}
+        {importId && (
+          <Button
+            variant='text-action'
+            alignSelf='flex-start'
+            onClick={() => goToFirstPage((params) => params.delete('import'))}
+          >
+            {t('members.review.show_all', { defaultValue: 'Show all members' })}
+          </Button>
+        )}
       </Flex>
       {voteGroupId && !hideVote && (
         <Flex align='center' gap='3' flexWrap='wrap'>

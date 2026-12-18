@@ -29,7 +29,7 @@ import { MemberBulkActions } from './SelectionBar'
 import { useBulkSelection } from './useBulkSelection'
 import { MembersList, SortableColumnHeader } from './MembersTableView'
 import { MembersCardList } from './MembersCards'
-import { useCensusParam, useGoToFirstPage, useMemberFilters, writeMemberSort } from './membersNavigation'
+import { useCensusParam, useGoToFirstPage, useImportId, useMemberFilters, writeMemberSort } from './membersNavigation'
 import { MembersRangeSummary } from './MembersFooter'
 import { AddMembersMenu } from './MembersHeaderActions'
 import { DiscardChangesDialog, NEW_MEMBER, useOpenMember } from './MembersShared'
@@ -92,8 +92,15 @@ const MembersTable = () => {
   const { data: summary } = useMembersSummary({ groupId: censusId ?? undefined })
   const total = summary?.total
   const { labels, conditions, isFiltered } = useMemberFilters()
-  const searching = !!debouncedSearch || isFiltered
-  const listFilter: MemberFilter = { labels, conditions, groupId: censusId ?? undefined, search: debouncedSearch }
+  const importId = useImportId()
+  const searching = !!debouncedSearch || isFiltered || !!importId
+  const listFilter: MemberFilter = {
+    labels,
+    conditions,
+    groupId: censusId ?? undefined,
+    search: debouncedSearch,
+    importId: importId ?? undefined,
+  }
   const selection = useBulkSelection(listFilter)
   const { page, pagination } = useRoutedPagination()
   const isCards = useTableAsCards()
@@ -167,7 +174,7 @@ const MembersTable = () => {
   // The selection belongs to the rows on screen: a census or filter change shows other rows.
   useEffect(
     () => resetSelectedRows(),
-    [censusId, labels.join(), conditions.join(), debouncedSearch, searchParams.get('limit')]
+    [censusId, labels.join(), conditions.join(), debouncedSearch, importId, searchParams.get('limit')]
   )
 
   const dismissImport = () => {
