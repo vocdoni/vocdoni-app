@@ -107,6 +107,16 @@ describe('useResolveMemberIds', () => {
     expect(bearedFetch).toHaveBeenNthCalledWith(2, 'organizations/0xorg/members?labels=l1&page=2&limit=100')
   })
 
+  it('sends the labels a member must not carry as notLabels', async () => {
+    const bearedFetch = vi.fn().mockResolvedValue(page(['m1'], null))
+    setupOrg(bearedFetch)
+
+    const { result } = renderHook(() => useResolveMemberIds({ notLabels: ['l1'] }, true), { wrapper: AllProviders })
+
+    await waitFor(() => expect(result.current.data).toEqual({ ids: ['m1'], complete: true }))
+    expect(bearedFetch).toHaveBeenCalledWith('organizations/0xorg/members?notLabels=l1&page=1&limit=100')
+  })
+
   it('stops at the page cap and says the selection is incomplete', async () => {
     const bearedFetch = vi.fn().mockResolvedValue(page(['m'], 2))
     setupOrg(bearedFetch)

@@ -33,6 +33,7 @@ export type MemberCondition = (typeof MEMBER_CONDITIONS)[number]
 // What GET /members and /members/summary select. `groupId` is a census; the auto group is not sent.
 export type MemberFilter = {
   labels?: string[]
+  notLabels?: string[]
   conditions?: MemberCondition[]
   search?: string
   groupId?: string
@@ -44,8 +45,10 @@ const joinedList = (values?: readonly string[]) => (values ?? []).filter(Boolean
 export const memberFilterParams = (filter: MemberFilter = {}): URLSearchParams => {
   const params = new URLSearchParams()
   const labels = joinedList(filter.labels)
+  const notLabels = joinedList(filter.notLabels)
   const conditions = joinedList(filter.conditions)
   if (labels) params.set('labels', labels)
+  if (notLabels) params.set('notLabels', notLabels)
   if (conditions) params.set('conditions', conditions)
   if (filter.search) params.set('search', filter.search)
   if (filter.groupId) params.set('groupId', filter.groupId)
@@ -276,18 +279,15 @@ export type ResolvedMemberIds = {
   complete: boolean
 }
 
-// The ids of every member a filter selects, read page by page. Only enabled when an action needs them.
-export const useResolveMemberIds = (filter: MemberFilter, enabled: boolean) => {
+// Reads the ids of every member a filter selects, page by page up to the page cap. For actions that need the ids
+// before they write.
+export const useReadMemberIds = () => {
   const { bearedFetch } = useAuth()
   const { organization } = useOrganization()
-  const address = organization?.address
 
-  return useQuery<ResolvedMemberIds, Error>({
-    queryKey: [...QueryKeys.organization.members(address), 'ids', memberFilterParams(filter).toString()],
-    enabled: enabled && !!address,
-    // The selection follows the members, so it is never served stale.
-    staleTime: 0,
-    queryFn: async () => {
+  return useCallback(
+    async (filter: MemberFilter): Promise<ResolvedMemberIds> => {
+      const address = requireOrganizationAddress(organization)
       const ids: string[] = []
       for (let page = 1; page <= RESOLVE_MAX_PAGES; page++) {
         const query = memberFilterParams(filter)
@@ -303,6 +303,21 @@ export const useResolveMemberIds = (filter: MemberFilter, enabled: boolean) => {
       }
       return { ids, complete: false }
     },
+    [bearedFetch, organization]
+  )
+}
+
+// The ids of every member a filter selects. Only enabled when an action needs them.
+export const useResolveMemberIds = (filter: MemberFilter, enabled: boolean) => {
+  const { organization } = useOrganization()
+  const readIds = useReadMemberIds()
+
+  return useQuery<ResolvedMemberIds, Error>({
+    queryKey: [...QueryKeys.organization.members(organization?.address), 'ids', memberFilterParams(filter).toString()],
+    enabled: enabled && !!organization?.address,
+    // The selection follows the members, so it is never served stale.
+    staleTime: 0,
+    queryFn: () => readIds(filter),
   })
 }
 

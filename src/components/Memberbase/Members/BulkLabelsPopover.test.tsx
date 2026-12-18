@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   labels: [] as MemberLabel[],
   summary: undefined as { matching: number; labels?: Record<string, number> } | undefined,
   assign: vi.fn(),
+  readIds: vi.fn(),
   createLabel: vi.fn(),
   toast: vi.fn(),
 }))
@@ -27,7 +28,7 @@ vi.mock('~src/queries/labels', async (importOriginal) => {
 
 vi.mock('~src/queries/members', async (importOriginal) => {
   const actual = await importOriginal<typeof import('~src/queries/members')>()
-  return { ...actual, useMembersSummary: () => ({ data: mocks.summary }) }
+  return { ...actual, useMembersSummary: () => ({ data: mocks.summary }), useReadMemberIds: () => mocks.readIds }
 })
 
 vi.mock('~components/Toast', async (importOriginal) => ({
@@ -91,6 +92,7 @@ describe('BulkLabelsPopover', () => {
     mocks.labels = [label('l1', 'Board', 1), label('l2', 'Volunteers', 0)]
     mocks.summary = undefined
     mocks.assign.mockReset()
+    mocks.readIds.mockReset().mockResolvedValue({ ids: [], complete: true })
     mocks.createLabel.mockReset()
     mocks.toast.mockReset()
   })
@@ -212,9 +214,10 @@ describe('BulkLabelsPopover', () => {
     )
   })
 
-  it('sends the filter and offers no undo when every matching member is selected', async () => {
+  it('sends the filter and undoes the members it added to when every matching member is selected', async () => {
     const user = userEvent.setup()
     mocks.summary = { matching: 5, labels: { l1: 3 } }
+    mocks.readIds.mockResolvedValue({ ids: ['m4', 'm5'], complete: true })
     mocks.assign.mockResolvedValue({ matched: 5, labels: [{ id: 'l1', added: 2, removed: 0 }] })
     const selection: BulkSelection = { ...rowsSelection([]), allMatching: true, count: 5, matching: 5 }
     renderPopover([], selection)
@@ -222,8 +225,13 @@ describe('BulkLabelsPopover', () => {
     await user.click(await screen.findByRole('checkbox', { name: 'Board' }))
 
     await waitFor(() => expect(mocks.toast).toHaveBeenCalledTimes(1))
+    expect(mocks.readIds).toHaveBeenCalledWith({ notLabels: ['l1'] })
     expect(mocks.assign).toHaveBeenCalledWith({ add: ['l1'], filter: {} })
-    expect(mocks.toast.mock.calls[0][0].action).toBeUndefined()
+
+    mocks.assign.mockResolvedValue({ matched: 5, labels: [{ id: 'l1', added: 0, removed: 2 }] })
+    await act(() => mocks.toast.mock.calls[0][0].action.onClick())
+
+    expect(mocks.assign).toHaveBeenLastCalledWith({ remove: ['l1'], memberIds: ['m4', 'm5'] })
   })
 
   describe('every matching member', () => {
@@ -261,6 +269,62 @@ describe('BulkLabelsPopover', () => {
       expect(screen.getByText('1 of 4 have it')).toBeInTheDocument()
       expect(screen.getByRole('checkbox', { name: 'Volunteers' })).toBeEnabled()
       expect(screen.getByText('None has it')).toBeInTheDocument()
+    })
+
+    it('reads the members without the label when adding, and undoes only those', async () => {
+      const user = userEvent.setup()
+      mocks.summary = { matching: 4, labels: { l1: 1, l2: 0, l3: 0 } }
+      mocks.readIds.mockResolvedValue({ ids: ['m2', 'm3', 'm4'], complete: true })
+      mocks.assign.mockResolvedValue({ matched: 4, labels: [{ id: 'l2', added: 3, removed: 0 }] })
+      renderPopover([], { ...allSelection(4), filter: { groupId: 'c1' } })
+      await openPopover()
+      await user.click(await screen.findByRole('checkbox', { name: 'Volunteers' }))
+
+      await waitFor(() => expect(mocks.toast).toHaveBeenCalledTimes(1))
+      expect(mocks.readIds).toHaveBeenCalledWith({ groupId: 'c1', notLabels: ['l2'] })
+      expect(mocks.assign).toHaveBeenCalledWith({ add: ['l2'], filter: { groupId: 'c1' } })
+    })
+
+    it('reads the members with the label when removing, and undoes only those', async () => {
+      const user = userEvent.setup()
+      mocks.summary = { matching: 2, labels: { l1: 2, l2: 0, l3: 0 } }
+      mocks.readIds.mockResolvedValue({ ids: ['m1', 'm2'], complete: true })
+      mocks.assign.mockResolvedValue({ matched: 2, labels: [{ id: 'l1', added: 0, removed: 2 }] })
+      renderPopover([], { ...allSelection(2), filter: { labels: ['l2'] } })
+      await openPopover()
+      await user.click(await screen.findByRole('checkbox', { name: 'Board' }))
+
+      await waitFor(() => expect(mocks.toast).toHaveBeenCalledTimes(1))
+      expect(mocks.readIds).toHaveBeenCalledWith({ labels: ['l2', 'l1'] })
+      expect(mocks.assign).toHaveBeenCalledWith({ remove: ['l1'], filter: { labels: ['l2'] } })
+    })
+
+    it('offers no undo when the members read differ from the ones the server changed', async () => {
+      const user = userEvent.setup()
+      mocks.summary = { matching: 4, labels: { l1: 1, l2: 0, l3: 0 } }
+      mocks.readIds.mockResolvedValue({ ids: ['m2', 'm3', 'm4'], complete: true })
+      mocks.assign.mockResolvedValue({ matched: 4, labels: [{ id: 'l2', added: 2, removed: 0 }] })
+      renderPopover([], allSelection(4))
+      await openPopover()
+      await user.click(await screen.findByRole('checkbox', { name: 'Volunteers' }))
+
+      await waitFor(() => expect(mocks.toast).toHaveBeenCalledTimes(1))
+      expect(mocks.assign).toHaveBeenCalledWith({ add: ['l2'], filter: {} })
+      expect(mocks.toast.mock.calls[0][0].action).toBeUndefined()
+    })
+
+    it('changes the filter without an undo when the members are too many to read whole', async () => {
+      const user = userEvent.setup()
+      mocks.summary = { matching: 4, labels: { l1: 1, l2: 0, l3: 0 } }
+      mocks.readIds.mockResolvedValue({ ids: ['m2'], complete: false })
+      mocks.assign.mockResolvedValue({ matched: 4, labels: [{ id: 'l2', added: 3, removed: 0 }] })
+      renderPopover([], allSelection(4))
+      await openPopover()
+      await user.click(await screen.findByRole('checkbox', { name: 'Volunteers' }))
+
+      await waitFor(() => expect(mocks.toast).toHaveBeenCalledTimes(1))
+      expect(mocks.assign).toHaveBeenCalledWith({ add: ['l2'], filter: {} })
+      expect(mocks.toast.mock.calls[0][0].action).toBeUndefined()
     })
 
     it('keeps the counts out of session replays', async () => {

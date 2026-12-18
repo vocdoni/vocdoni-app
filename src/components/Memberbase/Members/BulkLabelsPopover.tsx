@@ -8,7 +8,7 @@ import {
   useCreateLabel,
   useLabels,
 } from '~src/queries/labels'
-import { useMembersSummary } from '~src/queries/members'
+import { type MemberFilter, useMembersSummary, useReadMemberIds } from '~src/queries/members'
 import { useTable } from '../TableProvider'
 import { labelNameErrorMessage } from '../labelErrors'
 import { labelNameError } from '../labelName'
@@ -29,6 +29,7 @@ const BulkLabelsContent = ({ selection, onDone }: BulkLabelsContentProps) => {
   const { selectedRows } = useTable()
   const { data } = useLabels()
   const { data: summary } = useMembersSummary(selection.filter)
+  const readIds = useReadMemberIds()
   const assign = useAssignLabels()
   const createLabel = useCreateLabel()
   const notifyChange = useLabelChangeToast()
@@ -54,16 +55,26 @@ const BulkLabelsContent = ({ selection, onDone }: BulkLabelsContentProps) => {
     return { have, all: total > 0 && have === total, some: have > 0 && have < total }
   }
 
+  // The members of the filter that this change flips: those without the label when adding, those with it when
+  // removing. Undefined when the filter is too big to read whole, so there is nothing to undo.
+  const flippingIds = async (label: MemberLabel, adding: boolean) => {
+    const filter: MemberFilter = adding
+      ? { ...selection.filter, notLabels: [label.id] }
+      : { ...selection.filter, labels: [...(selection.filter.labels ?? []), label.id] }
+    const { ids, complete } = await readIds(filter)
+    return complete ? ids : undefined
+  }
+
   // Adds the label to the selection, or removes it from the selection when every member has it
   const change = async (label: MemberLabel, adding: boolean) => {
     const targets = selection.allMatching ? { filter: selection.filter } : { memberIds: selection.ids }
     const request: AssignLabelsRequest = { ...(adding ? { add: [label.id] } : { remove: [label.id] }), ...targets }
-    // The members this change flips, from the selected rows' labels, which the table keeps current. Its undo reverses
-    // exactly these.
-    const flipped = selection.allMatching
-      ? undefined
-      : selectedRows.filter((row) => !!row.labels?.includes(label.id) !== adding).map((row) => row.id)
     try {
+      // The members this change flips, read before the write so that its undo reverses exactly these. A selection
+      // takes them from its rows' labels, which the table keeps current.
+      const flipped = selection.allMatching
+        ? await flippingIds(label, adding)
+        : selectedRows.filter((row) => !!row.labels?.includes(label.id) !== adding).map((row) => row.id)
       const result = await assign.mutateAsync(request)
       const stat = result.labels.find((item) => item.id === label.id)
       const changed = (adding ? stat?.added : stat?.removed) ?? 0
@@ -74,7 +85,8 @@ const BulkLabelsContent = ({ selection, onDone }: BulkLabelsContentProps) => {
         changed,
         unchanged: result.matched - changed,
         memberIds: selection.allMatching ? undefined : selection.ids,
-        changedIds: flipped,
+        // The undo is offered only when it reverses every member the server changed
+        changedIds: flipped?.length === changed ? flipped : undefined,
       })
     } catch (error) {
       showWriteError(
