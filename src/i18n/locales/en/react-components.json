@@ -99,6 +99,9 @@
     "weight": "Your voting power is: "
   },
   "csp": {
-    "authenticate": "Identify"
+    "authenticate": "Identify",
+    "errors": {
+      "resend_limit": "Resend limit reached. The code you received is still valid: enter it to continue."
+    }
   }
 }

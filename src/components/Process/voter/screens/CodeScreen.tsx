@@ -22,9 +22,6 @@ import {
 import { VoterActionBar } from '../parts/VoterActionBar'
 
 const DIGITS = 6
-// The backend's default wait between sends. The API returns the real wait (coolDownTime), but the SDK's resend does
-// not expose it yet (vocdoni-integrator-sdk#128); a longer wait comes back as a 40103, which carries it.
-const RESEND_WAIT_MS = 60_000
 const empty = () => Array.from({ length: DIGITS }, () => '')
 
 /**
@@ -45,7 +42,8 @@ export const CodeScreen = () => {
   const [code, setCode] = useState<string[]>(empty)
   const [resent, setResent] = useState(false)
   const [validation, setValidation] = useState<string | null>(null)
-  const [waitUntil, setWaitUntil] = useState(0)
+  // The wait the identify step's send reported (coolDownTime); later sends and 40103s replace it.
+  const [waitUntil, setWaitUntil] = useState(authData.resendAt ?? 0)
   const [now, setNow] = useState(Date.now)
   useEffect(() => {
     if (waitUntil <= Date.now()) return
@@ -80,9 +78,9 @@ export const CodeScreen = () => {
     if (secondsLeft > 0 || isAuthBusy()) return
     setResent(false)
     try {
-      await resend.mutateAsync({ email: authData.email, phone: authData.phone })
+      const { coolDownTime } = await resend.mutateAsync({ email: authData.email, phone: authData.phone })
       setResent(true)
-      waitFor(RESEND_WAIT_MS)
+      if (coolDownTime) waitFor(coolDownTime)
     } catch (error) {
       // The mutation keeps the error for the screen; a 40103 also says how long to wait.
       if (error instanceof KnownCspError && error.retryAfterMs) waitFor(error.retryAfterMs)
