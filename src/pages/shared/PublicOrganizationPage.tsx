@@ -1,5 +1,6 @@
 import { useData } from 'vike-react/useData'
 import { usePageContext } from 'vike-react/usePageContext'
+// Static on purpose: the server renders with renderToString, which sends only a lazy boundary's fallback.
 import ArchiveOrganizationView from '~components/Organization/Archive/View'
 import PublicOrganizationView from '~elements/organization/PublicPage'
 import PublicLayout from '~elements/PublicLayout'
