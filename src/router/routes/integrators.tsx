@@ -1,5 +1,4 @@
 // Integrators private app - separate dashboard for integrator organizations
-import { lazy } from 'react'
 import { Navigate } from 'react-router'
 import Error from '~elements/Error'
 import LayoutIntegrators from '~elements/LayoutIntegrators'
@@ -9,6 +8,7 @@ import IntegratorOrgGuard from '~src/router/IntegratorOrgGuard'
 import NonLoggedRoute from '~src/router/NonLoggedRoute'
 import { useWalletAccess } from '~queries/wallet'
 import { redirectLegacyPath, Routes } from '.'
+import { lazyElement } from '../lazy-page'
 import { SuspenseLoader } from '../SuspenseLoader'
 
 // Admins and managers can read the wallet, so they open on billing; everyone else gets support.
@@ -18,16 +18,16 @@ const ConfigurationIndex = () => {
   return <Navigate to={target} replace />
 }
 
-const IntegratorsDashboard = lazy(() => import('~elements/integrators'))
-const IntegratorsSignin = lazy(() => import('~elements/integrators/signin'))
-const IntegratorsSignup = lazy(() => import('~elements/integrators/signup'))
-const IntegratorsPasswordForgot = lazy(() => import('~elements/integrators/password'))
-const IntegratorsPasswordReset = lazy(() => import('~elements/integrators/password/reset'))
-const IntegratorsConfiguration = lazy(() => import('~elements/integrators/configuration'))
-const WalletPanel = lazy(() => import('~components/Wallet/Wallet'))
-const IntegratorsManagedOrganizations = lazy(() => import('~elements/integrators/organizations'))
-const IntegratorsApiKeys = lazy(() => import('~elements/integrators/api-keys'))
-const OrganizationSupport = lazy(() => import('~components/Organization/Dashboard/Support'))
+const IntegratorsDashboard = lazyElement(() => import('~elements/integrators'))
+const IntegratorsSignin = lazyElement(() => import('~elements/integrators/signin'))
+const IntegratorsSignup = lazyElement(() => import('~elements/integrators/signup'))
+const IntegratorsPasswordForgot = lazyElement(() => import('~elements/integrators/password'))
+const IntegratorsPasswordReset = lazyElement(() => import('~elements/integrators/password/reset'))
+const IntegratorsConfiguration = lazyElement(() => import('~elements/integrators/configuration'))
+const WalletPanel = lazyElement(() => import('~components/Wallet/Wallet'))
+const IntegratorsManagedOrganizations = lazyElement(() => import('~elements/integrators/organizations'))
+const IntegratorsApiKeys = lazyElement(() => import('~elements/integrators/api-keys'))
+const OrganizationSupport = lazyElement(() => import('~components/Organization/Dashboard/Support'))
 
 // Independent single-column sign in / sign up for the integrators app.
 export const useIntegratorsAuthRoutes = () => {
