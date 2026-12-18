@@ -1,4 +1,16 @@
-import { Box, Button, Card, Flex, Heading, RadioCard, Stack, Table, Text, VisuallyHidden } from '@chakra-ui/react'
+import {
+  Box,
+  Button,
+  Card,
+  Flex,
+  Heading,
+  RadioCard,
+  Stack,
+  Table,
+  Text,
+  VisuallyHidden,
+  chakra,
+} from '@chakra-ui/react'
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { apiErrorDetails, ErrorCode } from '~components/Auth/api'
@@ -105,7 +117,6 @@ export const ReviewSheet = ({ item, onClose, onAnswered, finalFocusEl }: ReviewS
 
   const answer = (resolution: ReviewResolution) => {
     if (!item) return
-    const name = memberAlias(item.member)
     resolve.mutate(
       { itemId: item.id, resolution },
       {
@@ -113,8 +124,8 @@ export const ReviewSheet = ({ item, onClose, onAnswered, finalFocusEl }: ReviewS
           // The server has resolved the item already, so the queue moves on even when some of it was not saved
           const message =
             resolution.action === 'create'
-              ? t('members.review.created', { defaultValue: '{{name}} was added as a new member.', name })
-              : t('members.review.updated', { defaultValue: '{{name}} was updated from the file.', name })
+              ? t('members.review.added_as_new', { defaultValue: 'The member was added as a new member.' })
+              : t('members.review.updated_from_file', { defaultValue: 'The member was updated from the file.' })
           const errors = result.errors ?? []
           toast(
             errors.length
@@ -139,13 +150,12 @@ export const ReviewSheet = ({ item, onClose, onAnswered, finalFocusEl }: ReviewS
 
   const dropItem = () => {
     if (!item) return
-    const name = memberAlias(item.member)
     drop.mutate(
       { ids: [item.id] },
       {
         onSuccess: () => {
           toast({
-            title: t('members.review.dropped', { defaultValue: '{{name}} will not be imported.', name }),
+            title: t('members.review.not_imported', { defaultValue: 'The row will not be imported.' }),
             type: 'success',
             duration: 3000,
             isClosable: true,
@@ -162,14 +172,17 @@ export const ReviewSheet = ({ item, onClose, onAnswered, finalFocusEl }: ReviewS
       open={!!item}
       onOpenChange={({ open }) => !open && onClose()}
       finalFocusEl={finalFocusEl}
-      title={item ? memberAlias(item.member) : ''}
+      title={item ? <chakra.span className='ph-no-capture'>{memberAlias(item.member)}</chakra.span> : ''}
       description={
-        item &&
-        t('members.review.sheet_source', {
-          defaultValue: 'From {{file}}, row {{row}}',
-          file: item.source.name,
-          row: item.source.row,
-        })
+        item && (
+          <chakra.span className='ph-no-capture'>
+            {t('members.review.sheet_source', {
+              defaultValue: 'From {{file}}, row {{row}}',
+              file: item.source.name,
+              row: item.source.row,
+            })}
+          </chakra.span>
+        )
       }
       footer={
         <Flex w='full' justify='space-between' gap='3'>

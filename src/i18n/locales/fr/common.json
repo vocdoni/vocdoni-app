@@ -1004,6 +1004,7 @@
         "batch_title_other": "{{count}} lignes n'ont peut-être pas été importées",
         "check_again": "Vérifier à nouveau",
         "create_vote": "Créer un vote avec tout le monde",
+        "done_heading": "Importation terminée",
         "download_failed_one": "Télécharger la ligne",
         "download_failed_many": "Télécharger les {{count}} lignes",
         "download_failed_other": "Télécharger les {{count}} lignes",
@@ -1404,6 +1405,7 @@
       "label": "Listes électorales et filtres"
     },
     "review": {
+      "added_as_new": "Le membre a été ajouté comme nouveau membre.",
       "added_by": "Ajoutés par {{file}}",
       "already_answered": "Quelqu'un y a déjà répondu.",
       "answer_error": "Impossible d'enregistrer votre réponse. Réessayez.",
@@ -1419,10 +1421,8 @@
       "count_one": "{{count, number}} membre à vérifier",
       "count_many": "{{count, number}} membres à vérifier",
       "count_other": "{{count, number}} membres à vérifier",
-      "created": "{{name}} a été ajouté comme nouveau membre.",
       "different": "Différent",
       "drop": "Ne pas l'importer",
-      "dropped": "{{name}} ne sera pas importé.",
       "empty": "Plus rien à vérifier",
       "empty_description": "Tous les membres de vos importations ont une réponse.",
       "import_title": "Membres ajoutés par une importation",
@@ -1434,6 +1434,7 @@
       "no_candidate": "Aucun membre de votre liste ne correspond à celui-ci.",
       "none": "Aucune valeur",
       "not_compared": "Comparaison impossible",
+      "not_imported": "La ligne ne sera pas importée.",
       "on_file": "Enregistré",
       "question": "Est-ce le même membre ?",
       "reason": {
@@ -1452,7 +1453,7 @@
       "show_all": "Afficher tous les membres",
       "source": "{{file}}, ligne {{row}}",
       "title": "À vérifier",
-      "updated": "{{name}} a été mis à jour à partir du fichier.",
+      "updated_from_file": "Le membre a été mis à jour à partir du fichier.",
       "which_candidate": "Quel membre de votre liste ?"
     },
     "table": {

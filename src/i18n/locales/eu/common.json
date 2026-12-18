@@ -966,6 +966,7 @@
         "batch_title_other": "{{count}} errenkada agian ez dira inportatu",
         "check_again": "Egiaztatu berriro",
         "create_vote": "Sortu bozketa bat denekin",
+        "done_heading": "Inportazioa amaitu da",
         "download_failed_one": "Deskargatu errenkada",
         "download_failed_other": "Deskargatu {{count}} errenkadak",
         "failed_batch": "Agian ez da inportatu.",
@@ -1318,6 +1319,7 @@
       "label": "Erroldak eta iragazkiak"
     },
     "review": {
+      "added_as_new": "Kidea kide berri gisa gehitu da.",
       "added_by": "{{file}} fitxategiak gehituak",
       "already_answered": "Norbaitek dagoeneko erantzun dio honi.",
       "answer_error": "Ezin izan da zure erantzuna gorde. Saiatu berriro.",
@@ -1332,10 +1334,8 @@
       "compared": "Konparazioa",
       "count_one": "{{count, number}} kide berrikusteko",
       "count_other": "{{count, number}} kide berrikusteko",
-      "created": "{{name}} kide berri gisa gehitu da.",
       "different": "Desberdina",
       "drop": "Ez inportatu",
-      "dropped": "{{name}} ez da inportatuko.",
       "empty": "Ez da ezer geratzen berrikusteko",
       "empty_description": "Zure inportazioetako kide guztiek dute erantzuna.",
       "import_title": "Inportazio batek gehitutako kideak",
@@ -1347,6 +1347,7 @@
       "no_candidate": "Zure zerrendako kide bat ere ez dator bat honekin.",
       "none": "Baliorik ez",
       "not_compared": "Ezin da konparatu",
+      "not_imported": "Errenkada ez da inportatuko.",
       "on_file": "Gordeta",
       "question": "Kide bera al da?",
       "reason": {
@@ -1365,7 +1366,7 @@
       "show_all": "Erakutsi kide guztiak",
       "source": "{{file}}, {{row}}. errenkada",
       "title": "Berrikusteko",
-      "updated": "{{name}} fitxategitik eguneratu da.",
+      "updated_from_file": "Kidea fitxategitik eguneratu da.",
       "which_candidate": "Zure zerrendako zein kide?"
     },
     "table": {

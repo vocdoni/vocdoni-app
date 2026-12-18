@@ -57,9 +57,8 @@ import { LARGE_FILE_ROWS, UploadStep, useUntitledColumn } from './UploadStep'
 import { useImportJob } from './useImportJob'
 
 type Submitted = {
-  jobId: string | null
+  jobId: string
   importId: string
-  sent: number
   sourceRows: number[]
   europeanDates: number
   dropped: DroppedContact[]
@@ -122,8 +121,8 @@ const useLeaveGuard = (active: boolean) => {
 }
 
 /**
- * The member import, a full page in four steps: upload a file, match its columns, review the rows'
- * problems, and a receipt of what happened.
+ * The member import, a full page in four steps: upload a file, match its columns, check the file against the
+ * members, and a receipt of what happened.
  */
 export const MembersImport = () => {
   const { t } = useTranslation()
@@ -507,7 +506,6 @@ export const MembersImport = () => {
       setSubmitted({
         jobId: response.jobId,
         importId: response.importId,
-        sent: members.length,
         sourceRows: payload.sourceRows,
         europeanDates: payload.europeanDates,
         dropped: payload.dropped,
@@ -588,13 +586,22 @@ export const MembersImport = () => {
       return { ...previous, without: { ...previous.without, [row]: without ? [...others, field] : others } }
     })
 
-  const onOut = (row: number, out: boolean) =>
+  // Leaving out a group's kept row drops its keep, so putting it back reopens the group
+  const onOut = (row: number, out: boolean) => {
     setAnswers((previous) => {
       const next = new Set(previous.out)
       if (out) next.add(row)
       else next.delete(row)
-      return { ...previous, out: next }
+      const keeps = { ...previous.keeps }
+      if (out) Object.keys(keeps).forEach((groupId) => keeps[groupId] === row && delete keeps[groupId])
+      return { ...previous, keeps, out: next }
     })
+    // The one row left in its duplicate group is kept by elimination: it is checked again, as a kept row is
+    const duplicate = report.duplicates.find((group) => group.rows.includes(row))
+    if (!out || !duplicate) return
+    const left = duplicate.rows.filter((member) => member !== row && !answers.out.has(member))
+    if (left.length === 1) checkRow(left[0], records)
+  }
 
   const pageCopy = (): { title: string; subtitle?: string } => {
     if (step === 'match')
@@ -657,7 +664,7 @@ export const MembersImport = () => {
               {copy.subtitle && <PageSubtitle>{copy.subtitle}</PageSubtitle>}
             </Box>
             {step !== 'upload' && (
-              <Stepper current={step} finished={step === 'done' && (!submitted?.jobId || job.completed)} />
+              <Stepper current={step} finished={step === 'done' && (!submitted || job.completed)} />
             )}
           </Flex>
         </Stack>
@@ -734,7 +741,6 @@ export const MembersImport = () => {
             table={table}
             targets={targets}
             records={records}
-            sent={submitted.sent}
             sourceRows={submitted.sourceRows}
             dropped={submitted.dropped}
             notImported={submitted.notImported}

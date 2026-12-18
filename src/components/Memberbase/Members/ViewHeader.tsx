@@ -1,4 +1,4 @@
-import { Button, Flex, Heading, Icon, Text } from '@chakra-ui/react'
+import { Button, Flex, Heading, Icon, Text, chakra } from '@chakra-ui/react'
 import { type ReactNode, type Ref, useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useOutletContext } from 'react-router'
@@ -49,6 +49,12 @@ export const ViewHeader = ({ count, children, headingRef }: ViewHeaderProps) => 
   const isEmptyCensus = !!census && census.membersCount === 0
   const emptyHintId = useId()
   const votesChip = voteGroupId && !hideVote ? <CensusVotesPopover groupId={voteGroupId} /> : null
+  // ph-no-capture: the file name can be personal
+  const addedBy = importRecord && (
+    <chakra.span className='ph-no-capture'>
+      {t('members.review.added_by', { defaultValue: 'Added by {{file}}', file: importRecord.source.name })}
+    </chakra.span>
+  )
 
   return (
     <Flex
@@ -64,7 +70,7 @@ export const ViewHeader = ({ count, children, headingRef }: ViewHeaderProps) => 
             ? t('members.review.title', { defaultValue: 'To review' })
             : importId
               ? importRecord
-                ? t('members.review.added_by', { defaultValue: 'Added by {{file}}', file: importRecord.source.name })
+                ? addedBy
                 : t('members.review.import_title', { defaultValue: 'Members added by an import' })
               : (census?.title ??
                 (!censusId && filterNames.length

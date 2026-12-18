@@ -24,12 +24,20 @@ const record = (overrides: Partial<ImportRecord> = {}): ImportRecord => ({
 
 const dialog = (props: Partial<Parameters<typeof UndoImportDialog>[0]> = {}) =>
   render(
-    <UndoImportDialog open record={record()} onOpenChange={vi.fn()} onConfirm={vi.fn()} pending={false} {...props} />
+    <UndoImportDialog
+      open
+      record={record()}
+      hadLabels={false}
+      onOpenChange={vi.fn()}
+      onConfirm={vi.fn()}
+      pending={false}
+      {...props}
+    />
   )
 
 describe('UndoImportDialog', () => {
   it('names the file and states what the undo does, without promising labels are deleted', () => {
-    dialog({ record: record({ labels: ['label-1'], review: 4 }) })
+    dialog({ record: record({ labels: ['label-1'], review: 4 }), hadLabels: true })
 
     expect(screen.getByText('Undo this import?')).toBeInTheDocument()
     expect(screen.getByText(/members\.csv/)).toBeInTheDocument()
@@ -40,6 +48,11 @@ describe('UndoImportDialog', () => {
     expect(screen.getByText('Rows you already answered in To review stay as they are.')).toBeInTheDocument()
     expect(screen.getByText(/the undo is refused and nothing changes/)).toBeInTheDocument()
     expect(screen.queryByText(/deleted/i)).not.toBeInTheDocument()
+  })
+
+  it('says the labels are taken off when they came from a column, not from the request', () => {
+    dialog({ record: record({ labels: [] }), hadLabels: true })
+    expect(screen.getByText('The labels this import added are taken off those members.')).toBeInTheDocument()
   })
 
   it('says rows answered in To review stay only when the import queued rows', () => {

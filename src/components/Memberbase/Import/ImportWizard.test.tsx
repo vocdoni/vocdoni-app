@@ -916,6 +916,19 @@ describe('MembersImport', () => {
     expect(members.check).toHaveBeenLastCalledWith({ members: [{ name: 'Anna', email: 'same@example.org' }] })
   })
 
+  it('checks the row left in a file duplicate again when its twin is left out', async () => {
+    const user = userEvent.setup()
+    renderWizard()
+    await upload(user, 'Name;Email\nAnna;same@example.org\nAnna;same@example.org\n')
+    await screen.findByText(/^We recognised all 2 columns/)
+    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(1))
+
+    await user.click(await screen.findByRole('button', { name: 'Don’t import it, row 2' }))
+
+    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(2))
+    expect(members.check).toHaveBeenLastCalledWith({ members: [{ name: 'Anna', email: 'same@example.org' }] })
+  })
+
   it('offers a retry when the check fails, and checks the file again', async () => {
     members.check.mockRejectedValueOnce(new Error('offline'))
     const user = userEvent.setup()

@@ -181,6 +181,13 @@ describe('buildCheckPlan duplicates in the file', () => {
     expect(result.leftOut).toEqual([{ row: 0, reason: 'out' }])
   })
 
+  it('keeps the other row when the kept row is also left out', () => {
+    const result = plan(records, verdicts, { keeps: { [id]: 0 }, out: new Set([0]) })
+    expect(result.groups.new).toEqual([{ row: 1, verdict: verdicts[1] }])
+    expect(result.send).toEqual([{ row: 1 }])
+    expect(result.leftOut).toEqual([{ row: 0, reason: 'out' }])
+  })
+
   it('keeps a duplicate with a data problem open until both answers are given', () => {
     const withPhone = [
       { name: 'Eva', email: 'eva@x.org', phone: '12' },

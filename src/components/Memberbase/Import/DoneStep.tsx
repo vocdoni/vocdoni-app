@@ -51,13 +51,11 @@ const UNDO_CHECK_MS = 60_000
 export type NextAction = 'create_vote' | 'return' | 'members' | 'new_members' | 'review'
 
 type DoneStepProps = {
-  jobId: string | null
+  jobId: string
   table: Table
   targets: ColumnTarget[]
   records: MemberRecord[]
   importId: string
-  /** How many members were sent */
-  sent: number
   sourceRows: number[]
   /** Contacts left out before sending: listed with the job's errors, since the member was imported without them */
   dropped: DroppedContact[]
@@ -86,7 +84,6 @@ export const DoneStep = ({
   table,
   targets,
   records,
-  sent,
   sourceRows,
   dropped,
   notImported,
@@ -123,8 +120,7 @@ export const DoneStep = ({
   useEffect(() => {
     if (undoStatus !== 'idle' && undoStatus !== 'pending') setUndoOpen(false)
   }, [undoStatus])
-  // Without a job the members were added as the request returned
-  const completed = !jobId || job.completed
+  const completed = job.completed
   useEffect(() => {
     if ((completed || job.failed) && settledAt === undefined) setSettledAt(Date.now())
   }, [completed, job.failed, settledAt])
@@ -140,7 +136,7 @@ export const DoneStep = ({
   const total = countSince(settledAt)
   // A failed job wrote nothing, so the count the page already has is the right one: no fetch follows a failure
   const unchangedTotal = membersCount.isError ? undefined : membersCount.total
-  const added = jobId ? (job.data?.result?.added ?? 0) : sent
+  const added = job.data?.result?.added ?? 0
   const updated = job.data?.result?.updated ?? 0
   const unchanged = job.data?.result?.unchanged ?? 0
   const review = job.data?.result?.review ?? 0
@@ -159,12 +155,16 @@ export const DoneStep = ({
     if (completed || job.failed) onSettled()
   }, [completed, job.failed, onSettled])
 
-  const addedText = t('members.import.done.added', {
-    count: added,
-    formattedCount: format(added),
-    defaultValue_one: '{{formattedCount}} member added',
-    defaultValue_other: '{{formattedCount}} members added',
-  })
+  // An import that only updated members has no new member to count: it gets a neutral heading, not "0 members added"
+  const headline =
+    added > 0
+      ? t('members.import.done.added', {
+          count: added,
+          formattedCount: format(added),
+          defaultValue_one: '{{formattedCount}} member added',
+          defaultValue_other: '{{formattedCount}} members added',
+        })
+      : t('members.import.done.done_heading', { defaultValue: 'Import done' })
   const batchRows = failures.rows.filter((row) => row.reasons.some((error) => error.reason === 'batch'))
   const otherRows = failures.rows.filter((row) => !batchRows.includes(row))
   // A batch whose lines fall outside the rows sent still counts on the batch card, a row per line
@@ -191,9 +191,9 @@ export const DoneStep = ({
   useEffect(() => {
     if (!completed) return
     onAnnounce(
-      [addedText, batchCount > 0 ? batchTitle : '', otherCount > 0 ? failedTitle : ''].filter(Boolean).join('. ')
+      [headline, batchCount > 0 ? batchTitle : '', otherCount > 0 ? failedTitle : ''].filter(Boolean).join('. ')
     )
-  }, [completed, addedText, batchCount, batchTitle, otherCount, failedTitle, onAnnounce])
+  }, [completed, headline, batchCount, batchTitle, otherCount, failedTitle, onAnnounce])
 
   const describe = (error: JobError) => {
     switch (error.reason) {
@@ -249,10 +249,12 @@ export const DoneStep = ({
         <Heading as='h2' textStyle='section-title'>
           {t('members.import.done.not_imported_heading', { defaultValue: 'It could not be imported' })}
         </Heading>
-        <Stack gap='1' role='alert' color='fg.muted'>
-          <Text>{t('members.import.done.failed_nothing', { defaultValue: 'No member was added or changed.' })}</Text>
+        <Stack gap='1' role='alert'>
+          <Text color='fg.muted'>
+            {t('members.import.done.failed_nothing', { defaultValue: 'No member was added or changed.' })}
+          </Text>
           {unchangedTotal !== undefined && (
-            <Text>
+            <Text color='fg.muted'>
               {t('members.import.done.failed_count', {
                 count: unchangedTotal,
                 formattedCount: format(unchangedTotal),
@@ -262,7 +264,7 @@ export const DoneStep = ({
             </Text>
           )}
           {createdLabels.length > 0 && (
-            <Text>
+            <Text color='fg.muted'>
               {t('members.import.done.failed_labels', {
                 labels: createdLabels.join('», «'),
                 defaultValue: 'The labels «{{labels}}» were created before the import, and they stay.',
@@ -373,7 +375,7 @@ export const DoneStep = ({
               />
             </Text>
           )}
-          {removed !== undefined && (
+          {removed !== undefined && removed > 0 && (
             <Text textStyle='body-sm' color='fg.muted'>
               {t('members.import.undone.removed', {
                 count: removed,
@@ -383,7 +385,7 @@ export const DoneStep = ({
               })}
             </Text>
           )}
-          {restored !== undefined && (
+          {restored !== undefined && restored > 0 && (
             <Text textStyle='body-sm' color='fg.muted'>
               {t('members.import.undone.restored', {
                 count: restored,
@@ -574,7 +576,7 @@ export const DoneStep = ({
         <Icon as={SuccessIcon} boxSize='icon.xl' color='fg.success' aria-hidden />
         <Box>
           <Heading as='h2' textStyle='section-title'>
-            {addedText}
+            {headline}
           </Heading>
           {/* ph-no-capture: the file name can be personal */}
           <Text textStyle='body-sm' color='fg.muted' className='ph-no-capture'>
@@ -766,6 +768,7 @@ export const DoneStep = ({
           open={undoOpen || undo.state.status === 'pending'}
           onOpenChange={({ open }) => setUndoOpen(open)}
           record={record.data}
+          hadLabels={labelNames.length > 0 || record.data.labels.length > 0}
           pending={undo.state.status === 'pending'}
           onConfirm={undo.start}
         />

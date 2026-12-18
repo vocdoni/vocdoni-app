@@ -1004,6 +1004,7 @@
         "batch_title_other": "{{count}} linhas podem não ter sido importadas",
         "check_again": "Verificar novamente",
         "create_vote": "Criar uma votação com todos",
+        "done_heading": "Importação concluída",
         "download_failed_one": "Transferir a linha",
         "download_failed_many": "Transferir as {{count}} linhas",
         "download_failed_other": "Transferir as {{count}} linhas",
@@ -1404,6 +1405,7 @@
       "label": "Listas de participantes e filtros"
     },
     "review": {
+      "added_as_new": "O membro foi adicionado como membro novo.",
       "added_by": "Adicionados por {{file}}",
       "already_answered": "Alguém já respondeu a este.",
       "answer_error": "Não foi possível guardar a tua resposta. Tenta de novo.",
@@ -1419,10 +1421,8 @@
       "count_one": "{{count, number}} membro para rever",
       "count_many": "{{count, number}} membros para rever",
       "count_other": "{{count, number}} membros para rever",
-      "created": "{{name}} foi adicionado como membro novo.",
       "different": "Diferente",
       "drop": "Não o importar",
-      "dropped": "{{name}} não será importado.",
       "empty": "Não resta nada para rever",
       "empty_description": "Todos os membros das tuas importações têm resposta.",
       "import_title": "Membros adicionados por uma importação",
@@ -1434,6 +1434,7 @@
       "no_candidate": "Nenhum membro da tua lista corresponde a este.",
       "none": "Sem valor",
       "not_compared": "Não pode ser comparado",
+      "not_imported": "A linha não será importada.",
       "on_file": "Guardado",
       "question": "É o mesmo membro?",
       "reason": {
@@ -1452,7 +1453,7 @@
       "show_all": "Mostrar todos os membros",
       "source": "{{file}}, linha {{row}}",
       "title": "Para rever",
-      "updated": "{{name}} foi atualizado a partir do ficheiro.",
+      "updated_from_file": "O membro foi atualizado a partir do ficheiro.",
       "which_candidate": "Que membro da tua lista?"
     },
     "table": {

@@ -966,6 +966,7 @@
         "batch_title_other": "{{count}} rows may not have been imported",
         "check_again": "Check again",
         "create_vote": "Create a vote with everyone",
+        "done_heading": "Import done",
         "download_failed_one": "Download the row",
         "download_failed_other": "Download the {{count}} rows",
         "failed_batch": "It may not have been imported.",
@@ -1318,6 +1319,7 @@
       "label": "Censuses and filters"
     },
     "review": {
+      "added_as_new": "The member was added as a new member.",
       "added_by": "Added by {{file}}",
       "already_answered": "Someone already answered this one.",
       "answer_error": "Could not save your answer. Try again.",
@@ -1332,10 +1334,8 @@
       "compared": "Compared",
       "count_one": "{{count, number}} member to review",
       "count_other": "{{count, number}} members to review",
-      "created": "{{name}} was added as a new member.",
       "different": "Different",
       "drop": "Don't import it",
-      "dropped": "{{name}} will not be imported.",
       "empty": "Nothing left to review",
       "empty_description": "Every member of your imports has an answer.",
       "import_title": "Members added by an import",
@@ -1347,6 +1347,7 @@
       "no_candidate": "No member of your list matches this one.",
       "none": "None",
       "not_compared": "Can't be compared",
+      "not_imported": "The row will not be imported.",
       "on_file": "On file",
       "question": "Is this the same member?",
       "reason": {
@@ -1365,7 +1366,7 @@
       "show_all": "Show all members",
       "source": "{{file}}, row {{row}}",
       "title": "To review",
-      "updated": "{{name}} was updated from the file.",
+      "updated_from_file": "The member was updated from the file.",
       "which_candidate": "Which member of your list?"
     },
     "table": {

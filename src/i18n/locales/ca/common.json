@@ -1004,6 +1004,7 @@
         "batch_title_other": "{{count}} files potser no s'han importat",
         "check_again": "Torna a comprovar",
         "create_vote": "Crea una votació amb tothom",
+        "done_heading": "Importació feta",
         "download_failed_one": "Baixa la fila",
         "download_failed_many": "Baixa les {{count}} files",
         "download_failed_other": "Baixa les {{count}} files",
@@ -1404,6 +1405,7 @@
       "label": "Censos i filtres"
     },
     "review": {
+      "added_as_new": "S'ha afegit el membre com a membre nou.",
       "added_by": "Afegits per {{file}}",
       "already_answered": "Algú ja l'ha respost.",
       "answer_error": "No s'ha pogut desar la teva resposta. Torna-ho a provar.",
@@ -1419,10 +1421,8 @@
       "count_one": "{{count, number}} membre per revisar",
       "count_many": "{{count, number}} membres per revisar",
       "count_other": "{{count, number}} membres per revisar",
-      "created": "S'ha afegit {{name}} com a membre nou.",
       "different": "Diferent",
       "drop": "No l'importis",
-      "dropped": "{{name}} no s'importarà.",
       "empty": "No queda res per revisar",
       "empty_description": "Tots els membres de les teves importacions tenen resposta.",
       "import_title": "Membres afegits per una importació",
@@ -1434,6 +1434,7 @@
       "no_candidate": "Cap membre de la teva llista coincideix amb aquest.",
       "none": "Sense valor",
       "not_compared": "No es pot comparar",
+      "not_imported": "La fila no s'importarà.",
       "on_file": "Desat",
       "question": "És el mateix membre?",
       "reason": {
@@ -1452,7 +1453,7 @@
       "show_all": "Mostra tots els membres",
       "source": "{{file}}, fila {{row}}",
       "title": "Per revisar",
-      "updated": "{{name}} s'ha actualitzat amb el fitxer.",
+      "updated_from_file": "El membre s'ha actualitzat amb el fitxer.",
       "which_candidate": "Quin membre de la teva llista?"
     },
     "table": {

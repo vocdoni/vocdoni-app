@@ -1004,6 +1004,7 @@
         "batch_title_other": "{{count}} righe potrebbero non essere state importate",
         "check_again": "Ricontrolla",
         "create_vote": "Crea una votazione con tutti",
+        "done_heading": "Importazione completata",
         "download_failed_one": "Scarica la riga",
         "download_failed_many": "Scarica le {{count}} righe",
         "download_failed_other": "Scarica le {{count}} righe",
@@ -1404,6 +1405,7 @@
       "label": "Censimenti e filtri"
     },
     "review": {
+      "added_as_new": "Il membro è stato aggiunto come nuovo membro.",
       "added_by": "Aggiunti da {{file}}",
       "already_answered": "Qualcuno ha già risposto a questo.",
       "answer_error": "Impossibile salvare la tua risposta. Riprova.",
@@ -1419,10 +1421,8 @@
       "count_one": "{{count, number}} membro da rivedere",
       "count_many": "{{count, number}} membri da rivedere",
       "count_other": "{{count, number}} membri da rivedere",
-      "created": "{{name}} è stato aggiunto come nuovo membro.",
       "different": "Diverso",
       "drop": "Non importarlo",
-      "dropped": "{{name}} non verrà importato.",
       "empty": "Non resta nulla da rivedere",
       "empty_description": "Tutti i membri delle tue importazioni hanno una risposta.",
       "import_title": "Membri aggiunti da un’importazione",
@@ -1434,6 +1434,7 @@
       "no_candidate": "Nessun membro della tua lista corrisponde a questo.",
       "none": "Nessun valore",
       "not_compared": "Non si può confrontare",
+      "not_imported": "La riga non verrà importata.",
       "on_file": "Salvato",
       "question": "È lo stesso membro?",
       "reason": {
@@ -1452,7 +1453,7 @@
       "show_all": "Mostra tutti i membri",
       "source": "{{file}}, riga {{row}}",
       "title": "Da rivedere",
-      "updated": "{{name}} è stato aggiornato dal file.",
+      "updated_from_file": "Il membro è stato aggiornato dal file.",
       "which_candidate": "Quale membro della tua lista?"
     },
     "table": {

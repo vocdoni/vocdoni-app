@@ -1,7 +1,7 @@
 import userEvent from '@testing-library/user-event'
 import type { Table as FileTable } from '~components/Spreadsheet/readTable'
 import type { MemberCheckRow } from '~queries/member-imports'
-import { render, screen } from '~src/test-utils'
+import { render, screen, within } from '~src/test-utils'
 import type { ColumnTarget } from './autoMatch'
 import { type CheckAnswers, buildCheckPlan } from './checkPlan'
 import { CheckStep, type CheckStepProps } from './CheckStep'
@@ -309,6 +309,22 @@ describe('CheckStep', () => {
     expect(await screen.findByText('Kept')).toBeInTheDocument()
     expect(screen.getByText('Not imported')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /^Keep this one/ })).not.toBeInTheDocument()
+  })
+
+  it('keeps the row left out of a kept group on the other row, not on the one left out', async () => {
+    setup({
+      records: [
+        { name: 'Bo', surname: 'Dup', memberNumber: '7' },
+        { name: 'Bo', surname: 'Twin', memberNumber: '7' },
+      ],
+      verdicts: [verdict('new'), verdict('new')],
+      answers: { keeps: { '0:memberNumber': 0 }, without: {}, out: new Set([0]) },
+    })
+
+    const twin = (await screen.findByText('Bo · Twin · 7')).closest('li')!
+    expect(within(twin).getByText('Kept')).toBeInTheDocument()
+    const dup = screen.getByText('Bo · Dup · 7').closest('li')!
+    expect(within(dup).getByText('Not imported')).toBeInTheDocument()
   })
 
   it('names each duplicate row button after its row', async () => {

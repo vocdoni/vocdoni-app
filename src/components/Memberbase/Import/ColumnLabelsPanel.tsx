@@ -1,4 +1,4 @@
-import { Card, Checkbox, Fieldset, Flex, Grid, Icon, Text, VisuallyHidden } from '@chakra-ui/react'
+import { Card, Checkbox, Fieldset, Flex, Grid, Icon, Text, VisuallyHidden, chakra } from '@chakra-ui/react'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { labelNameErrorMessage } from '~components/Memberbase/labelErrors'
@@ -83,7 +83,9 @@ export const ColumnLabelsPanel = ({ max, column, picked, onChange }: ColumnLabel
               >
                 <Checkbox.HiddenInput aria-describedby={noteId} />
                 <Checkbox.Control />
-                <Checkbox.Label>{item.value}</Checkbox.Label>
+                <Checkbox.Label>
+                  <chakra.span className='ph-no-capture'>{item.value}</chakra.span>
+                </Checkbox.Label>
                 {/* Outside the label's name, read through aria-describedby */}
                 <Text id={noteId} as='span' aria-hidden textStyle='caption' color='fg.subtle'>
                   {note(item)}
