@@ -1,6 +1,6 @@
 import { Box, Button, Card, Stack, Table, Text } from '@chakra-ui/react'
 import { RoutedPaginationProvider } from '@vocdoni/react-components'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { generatePath, Navigate } from 'react-router'
 import RoutedPaginatedTableFooter from '~components/Pagination/PaginatedTableFooter'
@@ -43,6 +43,10 @@ export const ReviewQueue = () => {
   const sourceText = useSourceText()
   const isCards = useTableAsCards()
   const [openId, setOpenId] = useState<string | null>(null)
+  // The Review buttons by row, so a closed sheet returns focus to the row it was opened from
+  const reviewButtons = useRef(new Map<string, HTMLButtonElement>())
+  const returnFocus = useRef<HTMLButtonElement | null>(null)
+  const headingRef = useRef<HTMLHeadingElement>(null)
   const items = data?.items ?? []
   const pagination = data?.pagination ?? NO_PAGINATION
   const total = pagination.totalItems
@@ -52,8 +56,16 @@ export const ReviewQueue = () => {
   const advance = (answeredId: string) => {
     const index = items.findIndex((item) => item.id === answeredId)
     const rest = items.filter((item) => item.id !== answeredId)
-    setOpenId(rest[Math.min(index, rest.length - 1)]?.id ?? null)
+    openSheet(rest[Math.min(index, rest.length - 1)]?.id ?? null)
   }
+
+  const openSheet = (id: string | null) => {
+    setOpenId(id)
+    if (id) returnFocus.current = reviewButtons.current.get(id) ?? null
+  }
+
+  // A closed sheet returns focus to the row it came from, or to the heading once that row is gone
+  const finalFocusEl = () => (returnFocus.current?.isConnected ? returnFocus.current : headingRef.current)
 
   // The last page emptied by answers: the queue reads from its new last page.
   if (!isLoading && !error && items.length === 0 && total > 0 && page > pagination.lastPage) {
@@ -72,7 +84,11 @@ export const ReviewQueue = () => {
         size='sm'
         variant='outline'
         aria-label={t('members.review.review_named', { defaultValue: 'Review {{name}}', name })}
-        onClick={() => setOpenId(item.id)}
+        ref={(element) => {
+          if (element) reviewButtons.current.set(item.id, element)
+          else reviewButtons.current.delete(item.id)
+        }}
+        onClick={() => openSheet(item.id)}
       >
         {t('members.review.review', { defaultValue: 'Review' })}
       </Button>
@@ -88,6 +104,7 @@ export const ReviewQueue = () => {
   return (
     <RoutedPaginationProvider path={Routes.dashboard.memberbase.members} pagination={pagination}>
       <ViewHeader
+        headingRef={headingRef}
         count={
           !isLoading &&
           !error && (
@@ -206,7 +223,7 @@ export const ReviewQueue = () => {
           </Table.ScrollArea>
         )}
       </Card.Root>
-      <ReviewSheet item={openItem} onClose={() => setOpenId(null)} onAnswered={advance} />
+      <ReviewSheet item={openItem} onClose={() => openSheet(null)} onAnswered={advance} finalFocusEl={finalFocusEl} />
     </RoutedPaginationProvider>
   )
 }

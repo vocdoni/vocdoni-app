@@ -14,19 +14,23 @@ import { useInvalidateMembers } from '~src/queries/members'
 import { memberAlias } from './memberAlias'
 import { useReviewReason } from './reviewReason'
 
-// The fields compared side by side. Phone is shown but never compared: the check
-// cannot compare it before the import.
+// The fields compared side by side. Names ignore accents, as the backend matches them. Phone is never printed
+// (stored hashed) and never compared: the check cannot compare it before the import.
 const COMPARED_FIELDS = [
-  { key: 'name', label: 'members.fields.firstname', fallback: 'First name' },
-  { key: 'surname', label: 'members.fields.surname', fallback: 'Last name' },
-  { key: 'memberNumber', label: 'members.fields.member_number', fallback: 'Member number' },
-  { key: 'nationalId', label: 'members.fields.national_id', fallback: 'National ID' },
-  { key: 'email', label: 'members.fields.email', fallback: 'Email' },
-  { key: 'birthDate', label: 'members.fields.birth_date', fallback: 'Birth date' },
+  { key: 'name', label: 'members.fields.firstname', fallback: 'First name', accents: false },
+  { key: 'surname', label: 'members.fields.surname', fallback: 'Last name', accents: false },
+  { key: 'memberNumber', label: 'members.fields.member_number', fallback: 'Member number', accents: true },
+  { key: 'nationalId', label: 'members.fields.national_id', fallback: 'National ID', accents: true },
+  { key: 'email', label: 'members.fields.email', fallback: 'Email', accents: true },
+  { key: 'birthDate', label: 'members.fields.birth_date', fallback: 'Birth date', accents: true },
 ] as const
 
-const sameValue = (a: string | undefined, b: string | undefined) =>
-  (a ?? '').trim().toLowerCase() === (b ?? '').trim().toLowerCase()
+const foldCase = (value: string | undefined) => (value ?? '').trim().toLowerCase()
+const foldAccents = (value: string | undefined) =>
+  foldCase((value ?? '').normalize('NFD').replace(/\p{Diacritic}/gu, ''))
+
+const sameValue = (a: string | undefined, b: string | undefined, accents: boolean) =>
+  accents ? foldCase(a) === foldCase(b) : foldAccents(a) === foldAccents(b)
 
 type ReviewSheetProps = {
   // The item on screen; undefined while the sheet is closed
@@ -34,24 +38,34 @@ type ReviewSheetProps = {
   onClose: () => void
   // The item is answered or dropped: the queue moves on to the next one
   onAnswered: (itemId: string) => void
+  // Where focus goes back when the sheet closes
+  finalFocusEl?: () => HTMLElement | null
 }
 
-const CompareValue = ({ value }: { value?: string }) => {
+// The value as the sheet may print it. A phone is only shown as there or not: stored phones are hashed.
+const CompareValue = ({ value, hidden = false }: { value?: string; hidden?: boolean }) => {
   const { t } = useTranslation()
-  return value ? (
-    <Text textStyle='body-sm' truncate title={value}>
-      {value}
+  if (!value) {
+    return (
+      <Text textStyle='body-sm' color='fg.subtle'>
+        {t('members.review.none', { defaultValue: 'None' })}
+      </Text>
+    )
+  }
+  return hidden ? (
+    <Text textStyle='body-sm' color='fg.muted'>
+      {t('members.review.on_file', { defaultValue: 'On file' })}
     </Text>
   ) : (
-    <Text textStyle='body-sm' color='fg.subtle'>
-      {t('members.review.none', { defaultValue: 'None' })}
+    <Text textStyle='body-sm' truncate title={value}>
+      {value}
     </Text>
   )
 }
 
 // The file's member against the one of the list it may be, with the answers. Compare only: nothing is written
 // until one of the answers is chosen.
-export const ReviewSheet = ({ item, onClose, onAnswered }: ReviewSheetProps) => {
+export const ReviewSheet = ({ item, onClose, onAnswered, finalFocusEl }: ReviewSheetProps) => {
   const { t } = useTranslation()
   const toast = useToast()
   const reasonText = useReviewReason()
@@ -96,28 +110,26 @@ export const ReviewSheet = ({ item, onClose, onAnswered }: ReviewSheetProps) => 
       { itemId: item.id, resolution },
       {
         onSuccess: (result) => {
-          // Kept on screen, with its errors, so the user can see what was not saved
-          if (result.errors?.length) {
-            toast({
-              title: t('members.review.resolve_errors', {
-                defaultValue: 'Saved with problems: {{errors}}',
-                errors: result.errors.join(' '),
-              }),
-              type: 'warning',
-              duration: null,
-              isClosable: true,
-            })
-            return
-          }
-          toast({
-            title:
-              resolution.action === 'create'
-                ? t('members.review.created', { defaultValue: '{{name}} was added as a new member.', name })
-                : t('members.review.updated', { defaultValue: '{{name}} was updated from the file.', name }),
-            type: 'success',
-            duration: 3000,
-            isClosable: true,
-          })
+          // The server has resolved the item already, so the queue moves on even when some of it was not saved
+          const message =
+            resolution.action === 'create'
+              ? t('members.review.created', { defaultValue: '{{name}} was added as a new member.', name })
+              : t('members.review.updated', { defaultValue: '{{name}} was updated from the file.', name })
+          const errors = result.errors ?? []
+          toast(
+            errors.length
+              ? {
+                  title: t('members.review.resolve_errors', {
+                    defaultValue: '{{message}} Some of it was not saved: {{errors}}',
+                    message,
+                    errors: errors.join(' '),
+                  }),
+                  type: 'warning',
+                  duration: null,
+                  isClosable: true,
+                }
+              : { title: message, type: 'success', duration: 3000, isClosable: true }
+          )
           onAnswered(item.id)
         },
         onError: onGone,
@@ -149,6 +161,7 @@ export const ReviewSheet = ({ item, onClose, onAnswered }: ReviewSheetProps) => 
     <SidePanel
       open={!!item}
       onOpenChange={({ open }) => !open && onClose()}
+      finalFocusEl={finalFocusEl}
       title={item ? memberAlias(item.member) : ''}
       description={
         item &&
@@ -230,10 +243,10 @@ export const ReviewSheet = ({ item, onClose, onAnswered }: ReviewSheetProps) => 
                   </Table.Row>
                 </Table.Header>
                 <Table.Body>
-                  {COMPARED_FIELDS.map(({ key, label, fallback }) => {
+                  {COMPARED_FIELDS.map(({ key, label, fallback, accents }) => {
                     const listed = candidate[key]
                     const filed = item.member[key]
-                    const same = sameValue(listed, filed)
+                    const same = sameValue(listed, filed, accents)
                     return (
                       <Table.Row key={key}>
                         <Table.Cell as='th' scope='row'>
@@ -264,10 +277,10 @@ export const ReviewSheet = ({ item, onClose, onAnswered }: ReviewSheetProps) => 
                       </Text>
                     </Table.Cell>
                     <Table.Cell>
-                      <CompareValue value={candidate.phone} />
+                      <CompareValue value={candidate.phone} hidden />
                     </Table.Cell>
                     <Table.Cell>
-                      <CompareValue value={item.member.phone} />
+                      <CompareValue value={item.member.phone} hidden />
                     </Table.Cell>
                     <Table.Cell>
                       <Text textStyle='caption' color='fg.subtle'>
@@ -284,17 +297,17 @@ export const ReviewSheet = ({ item, onClose, onAnswered }: ReviewSheetProps) => 
             </Text>
           )}
           <Stack gap='3'>
-            <AnswerOption
-              label={t('members.review.answer_same', { defaultValue: "Yes, it's the same member" })}
-              hint={t('members.review.answer_same_hint', {
-                defaultValue: "The file's values replace theirs. Empty cells erase nothing.",
-              })}
-              loading={pending === 'update'}
-              disabled={!candidate?.id || busy}
-              onClick={() => {
-                if (candidate?.id) answer({ action: 'update', memberId: candidate.id })
-              }}
-            />
+            {candidate?.id && (
+              <AnswerOption
+                label={t('members.review.answer_same', { defaultValue: "Yes, it's the same member" })}
+                hint={t('members.review.answer_same_hint', {
+                  defaultValue: "The file's values replace theirs. Empty cells erase nothing.",
+                })}
+                loading={pending === 'update'}
+                disabled={busy}
+                onClick={() => answer({ action: 'update', memberId: candidate.id })}
+              />
+            )}
             <AnswerOption
               label={t('members.review.answer_new', { defaultValue: 'No, add them as a new member' })}
               hint={t('members.review.answer_new_hint', {

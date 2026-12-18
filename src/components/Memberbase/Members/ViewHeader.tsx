@@ -1,7 +1,8 @@
 import { Button, Flex, Heading, Icon, Text } from '@chakra-ui/react'
-import { type ReactNode, useId } from 'react'
+import { type ReactNode, type Ref, useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useOutletContext } from 'react-router'
+import { useImportRecord } from '~src/queries/member-imports'
 import { useAllGroups } from '~src/queries/groups'
 import { useLabels } from '~src/queries/labels'
 import { ForwardIcon } from '~theme/icons'
@@ -16,10 +17,12 @@ type ViewHeaderProps = {
   count?: ReactNode
   // In all members, the sort line
   children: ReactNode
+  // Focus goes here when a view closes its sheet and has nothing left to return to
+  headingRef?: Ref<HTMLHeadingElement>
 }
 
 // The title of the list on screen (the census, else all members) with its count and the vote it leads to.
-export const ViewHeader = ({ count, children }: ViewHeaderProps) => {
+export const ViewHeader = ({ count, children, headingRef }: ViewHeaderProps) => {
   const { t, i18n } = useTranslation()
   const { censusId } = useCensusParam()
   const { data: groups } = useAllGroups()
@@ -27,6 +30,7 @@ export const ViewHeader = ({ count, children }: ViewHeaderProps) => {
   const { labels, conditions, isFiltered } = useMemberFilters()
   const isReview = useReviewView()
   const importId = useImportId()
+  const { data: importRecord } = useImportRecord(importId)
   const goToFirstPage = useGoToFirstPage()
   const { debouncedSearch } = useOutletContext<MemberbaseTabsContext>()
   const navigateToVote = useNavigateToVote()
@@ -55,11 +59,13 @@ export const ViewHeader = ({ count, children }: ViewHeaderProps) => {
       mb='3.5'
     >
       <Flex direction='column' gap='1'>
-        <Heading as='h2' textStyle='view-title'>
+        <Heading as='h2' ref={headingRef} tabIndex={-1} textStyle='view-title'>
           {isReview
             ? t('members.review.title', { defaultValue: 'To review' })
             : importId
-              ? t('members.review.import_title', { defaultValue: 'Members added by an import' })
+              ? importRecord
+                ? t('members.review.added_by', { defaultValue: 'Added by {{file}}', file: importRecord.source.name })
+                : t('members.review.import_title', { defaultValue: 'Members added by an import' })
               : (census?.title ??
                 (!censusId && filterNames.length
                   ? new Intl.ListFormat(i18n.language, { type: 'conjunction' }).format(filterNames)
