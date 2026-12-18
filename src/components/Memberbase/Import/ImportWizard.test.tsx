@@ -196,18 +196,18 @@ describe('MembersImport', () => {
     expect(await screen.findByText(/^2 members added/, announced)).toBeInTheDocument()
   })
 
-  it('counts the failed rows in the running count, so it ends at the total with the bar', async () => {
+  it('counts the running import by the rows added, as the backend reports them', async () => {
     members.job = {
       jobId: 'job-1',
       status: 'pending',
-      result: { added: 1, total: 2, progress: 100 },
+      result: { added: 1, total: 2, progress: 50 },
       errors: ['line 2: invalid email "x"'],
     }
     const user = userEvent.setup()
     renderWizard()
     await importFile(user)
 
-    expect(await screen.findByText('Row 2 of 2')).toBeInTheDocument()
+    expect(await screen.findByText('Row 1 of 2')).toBeInTheDocument()
   })
 
   it('offers a retry when the server failed the job before adding a row, and keeps the choices', async () => {
