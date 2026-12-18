@@ -85,7 +85,9 @@ export const mapFailedRows = (
  * back out, and a column left as "Don't import" is not part of the member.
  */
 const keptColumns = (targets: ColumnTarget[]) =>
-  targets.flatMap((target, column) => (target === 'skip' || target === 'password' ? [] : [{ column, target }]))
+  targets.flatMap((target, column) =>
+    target === 'skip' || target === 'password' || target === 'fullName' ? [] : [{ column, target }]
+  )
 
 /**
  * The failed rows as the admin's own kept columns plus a "Problem" one, ready for `toCsv`. Matched

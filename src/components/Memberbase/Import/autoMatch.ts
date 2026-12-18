@@ -1,7 +1,7 @@
 import { MEMBER_FIELD_IDS, type MemberFieldId } from '../fields'
 
 /** What a file column becomes: a member field, extra info kept in `other`, or nothing. */
-export type ColumnTarget = MemberFieldId | 'extra' | 'skip'
+export type ColumnTarget = MemberFieldId | 'fullName' | 'extra' | 'skip'
 
 /** How a column was matched: by our dictionary, or left for the admin */
 export type MatchResult = {
@@ -32,7 +32,7 @@ const compact = (header: string) => normaliseHeader(header).replace(/ /g, '')
  * DE, EU and EL as far as we know them. The app's own field labels in every language are here too,
  * so a template downloaded in any language comes back matched.
  */
-const HEADER_SYNONYMS: Record<MemberFieldId, string[]> = {
+const HEADER_SYNONYMS: Record<MemberFieldId | 'fullName', string[]> = {
   name: [
     'name',
     'first name',
@@ -42,18 +42,23 @@ const HEADER_SYNONYMS: Record<MemberFieldId, string[]> = {
     'nombre',
     'nom de pila',
     'nombre de pila',
-    'nom i cognoms',
-    'nombre y apellidos',
-    'nom complet',
-    'nombre completo',
-    'full name',
     'prenom',
     'nome',
     'nome proprio',
-    'nome completo',
     'vorname',
     'izena',
     'όνομα',
+  ],
+  // One column for both, split in two later: "Nom i cognoms" is a name and its surnames
+  fullName: [
+    'nom i cognoms',
+    'nombre y apellidos',
+    'cognoms i nom',
+    'apellidos y nombre',
+    'nom complet',
+    'nombre completo',
+    'full name',
+    'nome completo',
   ],
   surname: [
     'surname',
@@ -247,9 +252,9 @@ const EXACT_ONLY = new Set([
   'cpf',
 ])
 
-const EXACT = new Map<string, MemberFieldId>()
-const CONTAINED: { phrase: string; field: MemberFieldId }[] = []
-for (const field of MEMBER_FIELD_IDS) {
+const EXACT = new Map<string, MemberFieldId | 'fullName'>()
+const CONTAINED: { phrase: string; field: MemberFieldId | 'fullName' }[] = []
+for (const field of [...MEMBER_FIELD_IDS, 'fullName' as const]) {
   for (const synonym of HEADER_SYNONYMS[field]) {
     if (!EXACT.has(compact(synonym))) EXACT.set(compact(synonym), field)
     const phrase = normaliseHeader(synonym)
@@ -264,21 +269,31 @@ const containedField = (header: string) => {
   return CONTAINED.find(({ phrase }) => padded.includes(` ${phrase} `))?.field
 }
 
+const fieldOf = (header: string) => EXACT.get(compact(header)) ?? containedField(header)
+
 /** Whether a header is one we'd match to a member field: tells the header row from a title above it. */
 export const isKnownHeader = (header: string) => EXACT.has(compact(header)) || Boolean(containedField(header))
 
 /**
  * Matches each file column to a member field: first by the field labels of the language the app is
  * in (so a French "Nom" is a surname), then by an exact synonym, then by a synonym inside a longer
- * header ("Teléfono móvil personal"). Each field takes one column; the rest are left out.
+ * header ("Teléfono móvil personal"). Each field takes one column; the rest are left out. A full-name
+ * column takes the place of name and surname, which are then not matched.
  */
 export const autoMatch = (headers: string[], labels: Partial<Record<MemberFieldId, string>> = {}): MatchResult => {
   const targets: ColumnTarget[] = headers.map(() => 'skip')
-  const taken = new Set<MemberFieldId>()
-  const assign = (index: number, field?: MemberFieldId) => {
+  const taken = new Set<MemberFieldId | 'fullName'>()
+  const assign = (index: number, field?: MemberFieldId | 'fullName') => {
     if (!field || taken.has(field) || targets[index] !== 'skip') return
     targets[index] = field
     taken.add(field)
+  }
+
+  const fullNameIndex = headers.findIndex((header) => fieldOf(header) === 'fullName')
+  if (fullNameIndex >= 0) {
+    assign(fullNameIndex, 'fullName')
+    taken.add('name')
+    taken.add('surname')
   }
 
   const byLabel = new Map(
