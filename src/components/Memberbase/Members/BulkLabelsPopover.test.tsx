@@ -292,6 +292,20 @@ describe('BulkLabelsPopover', () => {
       expect(mocks.assign).toHaveBeenCalledWith({ add: ['l2'], filter: { groupId: 'c1' } })
     })
 
+    it('reads the members of the filter that the write takes, keeping its notLabels', async () => {
+      const user = userEvent.setup()
+      mocks.summary = { matching: 4, labels: { l1: 1, l2: 0, l3: 0 } }
+      mocks.readIds.mockResolvedValue({ ids: ['m2', 'm3', 'm4'], complete: true })
+      mocks.assign.mockResolvedValue({ matched: 4, labels: [{ id: 'l2', added: 3, removed: 0 }] })
+      renderPopover([], { ...allSelection(4), filter: { notLabels: ['l3'] } })
+      await openPopover()
+      await user.click(await screen.findByRole('checkbox', { name: 'Volunteers' }))
+
+      await waitFor(() => expect(mocks.toast).toHaveBeenCalledTimes(1))
+      expect(mocks.readIds).toHaveBeenCalledWith({ notLabels: ['l3', 'l2'] })
+      expect(mocks.assign).toHaveBeenCalledWith({ add: ['l2'], filter: { notLabels: ['l3'] } })
+    })
+
     it('reads the members with the label when removing, and undoes only those', async () => {
       const user = userEvent.setup()
       mocks.summary = { matching: 2, labels: { l1: 2, l2: 0, l3: 0 } }

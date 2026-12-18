@@ -70,7 +70,7 @@ const BulkLabelsContent = ({ selection, onDone }: BulkLabelsContentProps) => {
     // The summary already tells the size: past the read's cap, the read would stop short, so it is not made
     if ((adding ? (total ?? 0) - have : have) > RESOLVE_PAGE_SIZE * RESOLVE_MAX_PAGES) return undefined
     const filter: MemberFilter = adding
-      ? { ...selection.filter, notLabels: [label.id] }
+      ? { ...selection.filter, notLabels: [...(selection.filter.notLabels ?? []), label.id] }
       : { ...selection.filter, labels: [...(selection.filter.labels ?? []), label.id] }
     try {
       const { ids, complete } = await readIds(filter)
