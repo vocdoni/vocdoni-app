@@ -14,7 +14,8 @@ import { PageSection } from '~components/ui/PageContainer'
 import { PageSubtitle, PageTitle } from '~components/ui/PageTitle'
 import { Routes } from '~routes'
 import { ChevronLeftIcon } from '~theme/icons'
-import { useAddMembers, useMembersCount } from '~src/queries/members'
+import { useMembersCount } from '~src/queries/members'
+import { type MemberCheckRow, useCheckMembers, useImportMembers } from '~queries/member-imports'
 import { AnalyticsEvents, trackAnalyticsEvent } from '~utils/analytics'
 import { hashMemberPasswords } from '~utils/member-password'
 import { type MemberFieldId, useMemberFields } from '../fields'
@@ -22,32 +23,43 @@ import { getStoredImportJobId, readAccountId, setStoredImportJobId } from '../im
 import { membersListPath } from '../membersHandoff'
 import { autoMatch, type ColumnTarget } from './autoMatch'
 import { canSkipMatch, detectNameOrder, type NameOrder } from './columns'
-import { detectIssues, type DuplicateGroup, hasInvalidPassword, hasNoName } from './detectIssues'
+import { buildCheckPlan, type CheckAnswers, type DroppableField } from './checkPlan'
+import { CheckStep } from './CheckStep'
+import { detectIssues, type MemberRecord } from './detectIssues'
 import { DoneStep, type NextAction } from './DoneStep'
 import { FileSummary } from './FileSummary'
 import { MatchStep } from './MatchStep'
 import {
   buildMembersPayload,
   type DroppedContact,
-  type DuplicateDecision,
-  includedRows,
   type RowEdits,
+  sendMembers,
   toRecords,
+  withoutPasswords,
 } from './payload'
 import { buildReceipt } from './receipt'
 import { returnToKind, safeReturnTo } from './returnTo'
-import { ReviewStep } from './ReviewStep'
 import { type ImportStep, Stepper } from './Stepper'
 import { LARGE_FILE_ROWS, UploadStep, useUntitledColumn } from './UploadStep'
 import { useImportJob } from './useImportJob'
 
 type Submitted = {
   jobId: string | null
+  importId: string
   sent: number
   sourceRows: number[]
   europeanDates: number
   dropped: DroppedContact[]
+  /** Rows of a file duplicate that were left out */
+  duplicatesLeftOut: number
 }
+
+type CheckMember = ReturnType<typeof withoutPasswords>[number]
+
+// The dry run is sent in chunks of this many rows, one after the other
+const CHECK_CHUNK_ROWS = 2000
+
+const noAnswers = (): CheckAnswers => ({ keeps: {}, without: {}, out: new Set() })
 
 /** The values of the column matched to `target`, none when no column is */
 const valuesOf = (table: Table | undefined, targets: ColumnTarget[], target: ColumnTarget): string[] => {
@@ -95,7 +107,8 @@ export const MembersImport = () => {
   const [params] = useSearchParams()
   const { currentAddress } = useAuth()
   const fields = useMemberFields()
-  const addMembers = useAddMembers(true)
+  const checkMembers = useCheckMembers()
+  const importMembers = useImportMembers()
   const returnTo = safeReturnTo(params.get('returnTo'))
 
   const [step, setStep] = useState<ImportStep>('upload')
@@ -104,7 +117,15 @@ export const MembersImport = () => {
   const [targets, setTargets] = useState<ColumnTarget[]>([])
   const [isTemplate, setIsTemplate] = useState(false)
   const [edits, setEdits] = useState<RowEdits>({})
-  const [decisions, setDecisions] = useState<Record<string, DuplicateDecision>>({})
+  const [answers, setAnswers] = useState<CheckAnswers>(noAnswers)
+  // The latest verdict of each row, by file row; a row with no verdict yet is pending
+  const [verdicts, setVerdicts] = useState<MemberCheckRow[]>([])
+  const [checking, setChecking] = useState(false)
+  const [checkError, setCheckError] = useState<unknown>()
+  // Each check run numbers its rows' requests: an answer only lands for the request its row still waits on
+  const checkRun = useRef(0)
+  const checkTicket = useRef(0)
+  const checkOwner = useRef<Record<number, number>>({})
   // The orders the admin picked; until then they follow the file's full-name and birth date columns
   const [nameOrderChoice, setNameOrderChoice] = useState<NameOrder>()
   const [dateOrderChoice, setDateOrderChoice] = useState<DateOrder>()
@@ -132,7 +153,7 @@ export const MembersImport = () => {
   }, [step])
 
   // Matched or reviewed rows that aren't sent yet: leaving the page or the app would drop them
-  const isUnsent = (step === 'match' || step === 'review') && !addMembers.isPending && !isSubmitting
+  const isUnsent = (step === 'match' || step === 'review') && !importMembers.isPending && !isSubmitting
   const blocker = useBlocker(isUnsent)
   useLeaveGuard(isUnsent)
 
@@ -154,10 +175,12 @@ export const MembersImport = () => {
     [table, targets, edits, nameOrder]
   )
   const report = useMemo(() => detectIssues(records), [records])
-  const included = useMemo(
-    () => includedRows(records.length, report.duplicates, decisions),
-    [records.length, report.duplicates, decisions]
+  const plan = useMemo(
+    () => buildCheckPlan({ report, verdicts, answers, memberTotal: total ?? 0 }),
+    [report, verdicts, answers, total]
   )
+  const hasKey = targets.some((target) => target === 'memberNumber' || target === 'nationalId' || target === 'email')
+  const hasUncompared = targets.some((target) => target === 'phone' || target === 'password')
 
   const onTable = useCallback(
     (next: Table) => {
@@ -167,7 +190,7 @@ export const MembersImport = () => {
       setTargets(match.targets)
       setIsTemplate(match.isTemplate)
       setEdits({})
-      setDecisions({})
+      setAnswers(noAnswers())
       setNameOrderChoice(undefined)
       setDateOrderChoice(undefined)
       setHeaderError(undefined)
@@ -207,7 +230,7 @@ export const MembersImport = () => {
     setTargets(match.targets)
     setIsTemplate(match.isTemplate)
     setEdits({})
-    setDecisions({})
+    setAnswers(noAnswers())
     setNameOrderChoice(undefined)
     setDateOrderChoice(undefined)
     setHeaderError(undefined)
@@ -232,7 +255,7 @@ export const MembersImport = () => {
     setAutoTargets([])
     setTargets([])
     setEdits({})
-    setDecisions({})
+    setAnswers(noAnswers())
     setNameOrderChoice(undefined)
     setDateOrderChoice(undefined)
     setSkipped(false)
@@ -250,63 +273,102 @@ export const MembersImport = () => {
     setStep('review')
   }
 
+  // Sends the rows to the dry run, a chunk at a time. A verdict lands only while its row is still owned by this request.
+  const checkRows = async (rows: number[], members: CheckMember[], current: () => boolean) => {
+    for (let start = 0; start < rows.length; start += CHECK_CHUNK_ROWS) {
+      if (!current()) return
+      const chunk = rows.slice(start, start + CHECK_CHUNK_ROWS)
+      const ticket = ++checkTicket.current
+      chunk.forEach((row) => (checkOwner.current[row] = ticket))
+      setVerdicts((previous) => {
+        const next = [...previous]
+        chunk.forEach((row) => delete next[row])
+        return next
+      })
+      const response = await checkMembers.mutateAsync({ members: members.slice(start, start + CHECK_CHUNK_ROWS) })
+      if (!current()) return
+      setVerdicts((previous) => {
+        const next = [...previous]
+        chunk.forEach((row, index) => {
+          if (checkOwner.current[row] === ticket) next[row] = response.rows[index]
+        })
+        return next
+      })
+    }
+  }
+
+  // The whole file, checked when the review opens or the file, its columns or its orders change
+  const runCheck = async () => {
+    if (!table) return
+    const run = ++checkRun.current
+    const rows = table.rows.map((_, row) => row)
+    const members = withoutPasswords(buildMembersPayload(table, targets, records, rows, dateOrder).members)
+    setVerdicts([])
+    setCheckError(undefined)
+    setChecking(true)
+    try {
+      await checkRows(rows, members, () => run === checkRun.current)
+    } catch (error) {
+      if (run === checkRun.current) setCheckError(error)
+    } finally {
+      if (run === checkRun.current) setChecking(false)
+    }
+  }
+
+  // One row after a change to it: its verdict is pending until the answer comes back
+  const checkRow = (row: number, current: MemberRecord[]) => {
+    if (!table) return
+    const member = withoutPasswords(buildMembersPayload(table, targets, current, [row], dateOrder).members)
+    // A run started since (a full check, or another one of this row) takes over: this answer is then dropped
+    const run = checkRun.current
+    checkRows([row], member, () => run === checkRun.current).catch((error) => {
+      if (run === checkRun.current) setCheckError(error)
+    })
+  }
+
+  // Not on every edit: a fix re-checks its row alone
+  useEffect(() => {
+    if (step !== 'review') return
+    void runCheck()
+    // Leaving the review, or a change of its inputs, ends the run: its chunks are not sent and its answers dropped
+    return () => {
+      checkRun.current++
+    }
+  }, [step, table, targets, nameOrder, dateOrder])
+
   const submit = async () => {
     if (!table || submitGuard.current) return
-    // A password that doesn't meet the requirements, or a row without a name, leaves its whole row out
-    const unnamed = included.filter((row) => hasNoName(records[row]))
-    const skipped = included.filter((row) => !hasNoName(records[row]) && hasInvalidPassword(records[row]))
-    const rows = included.filter((row) => !hasNoName(records[row]) && !hasInvalidPassword(records[row]))
-    if (!rows.length) return
-    const payload = buildMembersPayload(table, targets, records, rows, dateOrder)
+    const sends = plan.send
+    if (!sends.length) return
+    const payload = buildMembersPayload(
+      table,
+      targets,
+      records,
+      sends.map((send) => send.row),
+      dateOrder
+    )
+    const duplicateRows = new Set(report.duplicates.flatMap((group) => group.rows))
     submitGuard.current = true
     setIsSubmitting(true)
     try {
       // The plaintext never leaves the browser: each password is sent as its hash
-      payload.members = await hashMemberPasswords(organization?.address ?? '', payload.members)
+      const members = await hashMemberPasswords(organization?.address ?? '', sendMembers(payload.members, sends))
       trackAnalyticsEvent({
         name: AnalyticsEvents.MembersImportStarted,
-        props: { total_rows: payload.members.length, method: 'file' },
+        props: { total_rows: members.length, method: 'file' },
       })
-      const response = await addMembers.mutateAsync({ members: payload.members })
-      const jobId = response?.jobId ?? null
-      if (jobId) setStoredImportJobId(jobId, readAccountId(currentAddress))
+      const response = await importMembers.mutateAsync({ members, source: { name: table.fileName } })
+      setStoredImportJobId(response.jobId, readAccountId(currentAddress))
       setSubmitted({
-        jobId,
-        sent: payload.members.length,
+        jobId: response.jobId,
+        importId: response.importId,
+        sent: members.length,
         sourceRows: payload.sourceRows,
         europeanDates: payload.europeanDates,
         dropped: payload.dropped,
+        duplicatesLeftOut: plan.leftOut.filter(({ row }) => duplicateRows.has(row)).length,
       })
       setStep('done')
-      if (skipped.length) {
-        toast({
-          type: 'warning',
-          description: t('memberbase.import.password_rows_skipped', {
-            defaultValue_one:
-              '{{count}} row was not imported because its password does not meet the requirements (at least 6 characters, including a letter and a number): line {{lines}}.',
-            defaultValue_other:
-              '{{count}} rows were not imported because their password does not meet the requirements (at least 6 characters, including a letter and a number): lines {{lines}}.',
-            count: skipped.length,
-            lines: skipped.map((row) => table.rowNumbers[row]).join(', '),
-          }),
-          duration: null,
-          isClosable: true,
-        })
-      }
-      if (unnamed.length) {
-        toast({
-          type: 'warning',
-          description: t('memberbase.import.name_rows_skipped', {
-            defaultValue_one: '{{count}} row was not imported because it has no name or surname: line {{lines}}.',
-            defaultValue_other:
-              '{{count}} rows were not imported because they have no name or surname: lines {{lines}}.',
-            count: unnamed.length,
-            lines: unnamed.map((row) => table.rowNumbers[row]).join(', '),
-          }),
-          duration: null,
-          isClosable: true,
-        })
-      }
     } catch (error) {
       console.error(error)
       const paymentMessage = censusGrowthPaymentErrorMessage(t, error)
@@ -345,14 +407,42 @@ export const MembersImport = () => {
       autoTargets,
       targets,
       fixes,
-      duplicatesLeftOut: records.length - included.length,
+      duplicatesLeftOut: submitted.duplicatesLeftOut,
     })
-  }, [table, submitted, autoTargets, targets, records.length, included.length])
+  }, [table, submitted, autoTargets, targets])
 
-  const decide = (group: DuplicateGroup, decision: DuplicateDecision) =>
-    setDecisions((previous) => ({ ...previous, [group.id]: decision }))
-  const edit = (row: number, field: MemberFieldId, value: string) =>
-    setEdits((previous) => ({ ...previous, [row]: { ...previous[row], [field]: value } }))
+  // A fix is saved into the row and that row alone is checked again
+  const onFix = (row: number, field: MemberFieldId, value: string) => {
+    if (!table) return
+    const nextEdits = { ...edits, [row]: { ...edits[row], [field]: value } }
+    setEdits(nextEdits)
+    checkRow(row, toRecords(table, targets, nextEdits, nameOrder))
+  }
+
+  // A kept row is checked again: the server may have marked it as a duplicate in the file
+  const onKeep = (groupId: string, row: number | null) => {
+    setAnswers((previous) => {
+      const keeps = { ...previous.keeps }
+      if (row === null) delete keeps[groupId]
+      else keeps[groupId] = row
+      return { ...previous, keeps }
+    })
+    if (row !== null) checkRow(row, records)
+  }
+
+  const onWithout = (row: number, field: DroppableField, without: boolean) =>
+    setAnswers((previous) => {
+      const others = (previous.without[row] ?? []).filter((value) => value !== field)
+      return { ...previous, without: { ...previous.without, [row]: without ? [...others, field] : others } }
+    })
+
+  const onOut = (row: number, out: boolean) =>
+    setAnswers((previous) => {
+      const next = new Set(previous.out)
+      if (out) next.add(row)
+      else next.delete(row)
+      return { ...previous, out: next }
+    })
 
   const pageCopy = (): { title: string; subtitle?: string } => {
     if (step === 'match')
@@ -441,18 +531,26 @@ export const MembersImport = () => {
         {step === 'review' && table && (
           <>
             <FileSummary table={table} action={changeFile} skipped={skipped ? { onReview: goToMatch } : undefined} />
-            <ReviewStep
+            <CheckStep
               table={table}
+              targets={targets}
               records={records}
               report={report}
-              included={included}
-              decisions={decisions}
-              onDecide={decide}
-              onEdit={edit}
+              plan={plan}
+              answers={answers}
+              hasKey={hasKey}
+              hasUncompared={hasUncompared}
+              checking={checking}
+              checkError={checkError}
+              onRetry={() => void runCheck()}
+              onKeep={onKeep}
+              onWithout={onWithout}
+              onOut={onOut}
+              onFix={onFix}
               onBack={goToMatch}
               onCancel={() => navigate(membersListPath)}
-              onSubmit={submit}
-              submitting={addMembers.isPending || isSubmitting}
+              onSubmit={() => void submit()}
+              submitting={importMembers.isPending || isSubmitting}
             />
           </>
         )}

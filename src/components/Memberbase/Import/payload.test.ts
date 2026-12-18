@@ -1,6 +1,6 @@
 import type { Table } from '~components/Spreadsheet/readTable'
 import type { ColumnTarget } from './autoMatch'
-import { buildMembersPayload, extraKeys, includedRows, sanitiseExtraKey, toRecords } from './payload'
+import { buildMembersPayload, extraKeys, sanitiseExtraKey, sendMembers, toRecords, withoutPasswords } from './payload'
 
 const header = ['Nom', 'Correu', 'Mòbil', 'Naixement', 'Quota 2026', 'Obs.', 'Ignored']
 const rows = [
@@ -62,19 +62,6 @@ describe('full name and date order', () => {
   })
 })
 
-describe('includedRows', () => {
-  const duplicates = [{ id: 'g', keys: ['email' as const], rows: [0, 2, 3] }]
-
-  it('keeps everyone until the admin decides', () => {
-    expect(includedRows(4, duplicates, {})).toEqual([0, 1, 2, 3])
-  })
-
-  it('keeps the first or the last of a group', () => {
-    expect(includedRows(4, duplicates, { g: 'first' })).toEqual([0, 1])
-    expect(includedRows(4, duplicates, { g: 'last' })).toEqual([1, 3])
-  })
-})
-
 describe('buildMembersPayload', () => {
   it('sends matched fields, drops wrong values, fixes dates and keeps extras in other', () => {
     const records = toRecords(table, targets)
@@ -111,5 +98,20 @@ describe('buildMembersPayload', () => {
     const plain: ColumnTarget[] = ['name', 'email', 'skip', 'skip', 'skip', 'skip', 'skip']
     const payload = buildMembersPayload(table, plain, toRecords(table, plain), [0])
     expect(payload.members).toEqual([{ name: 'Anna', email: 'anna@x.org' }])
+  })
+})
+
+describe('withoutPasswords', () => {
+  it('takes the password out and keeps the other fields', () => {
+    expect(withoutPasswords([{ name: 'Anna', password: 'hash' }])).toEqual([{ name: 'Anna' }])
+  })
+})
+
+describe('sendMembers', () => {
+  const members = [{ name: 'Anna', email: 'bad', birthDate: 'x' }, { name: 'Pere' }]
+
+  it('sets the id of an updated row and takes its dropped values out', () => {
+    const sends = [{ row: 0, id: 'm1', drop: ['email' as const, 'birthDate' as const] }, { row: 1 }]
+    expect(sendMembers(members, sends)).toEqual([{ name: 'Anna', id: 'm1' }, { name: 'Pere' }])
   })
 })

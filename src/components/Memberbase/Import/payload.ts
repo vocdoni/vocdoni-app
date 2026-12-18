@@ -4,17 +4,15 @@ import { MEMBER_FIELD_IDS, type MemberFieldId } from '../fields'
 import type { ColumnTarget } from './autoMatch'
 import { cleanPhone, type DuplicateGroup, isValidEmail, isValidPhone, type MemberRecord } from './detectIssues'
 import { type NameOrder, splitFullName } from './columns'
+import type { SendRow } from './checkPlan'
 
 // The backend stores `other` as is (T9 will limit it), so the app keeps it small and safe for Mongo
 export const MAX_EXTRA_COLUMNS = 20
 const MAX_EXTRA_KEY_LENGTH = 64
 const MAX_EXTRA_VALUE_LENGTH = 500
 
-/** Fixes the admin made in the review step: row index → field → value */
+/** Fixes the admin made in the check step: row index → field → value */
 export type RowEdits = Record<number, MemberRecord>
-
-/** What to do with the rows of a duplicate group */
-export type DuplicateDecision = 'first' | 'last' | 'both'
 
 /**
  * A column header as a key of `other`: trimmed, without dots (Mongo reads them as paths) or a leading
@@ -67,22 +65,6 @@ export const toRecords = (
     return { ...record, ...edits[index] }
   })
 
-/** The rows that are imported once the duplicates are settled ("both" when undecided). */
-export const includedRows = (
-  count: number,
-  duplicates: DuplicateGroup[],
-  decisions: Record<string, DuplicateDecision>
-) => {
-  const excluded = new Set<number>()
-  for (const group of duplicates) {
-    const decision = decisions[group.id] ?? 'both'
-    if (decision === 'both') continue
-    const keep = decision === 'first' ? group.rows[0] : group.rows[group.rows.length - 1]
-    group.rows.filter((row) => row !== keep).forEach((row) => excluded.add(row))
-  }
-  return Array.from({ length: count }, (_, index) => index).filter((index) => !excluded.has(index))
-}
-
 /** A contact filled in but not valid: left out of the member, and reported as a failure */
 export type DroppedContact = { row: number; reason: 'email' | 'phone' }
 
@@ -131,3 +113,15 @@ export const buildMembersPayload = (
   })
   return { members, sourceRows: rows, europeanDates, dropped }
 }
+
+/** The check reads no passwords: they are stored hashed, so the import's own figures settle them */
+export const withoutPasswords = (members: MembersPayload['members']) =>
+  members.map((member) => Object.fromEntries(Object.entries(member).filter(([key]) => key !== 'password')))
+
+/** The members to import: each row's `id` set, and the values it is imported without taken out */
+export const sendMembers = (members: MembersPayload['members'], sends: SendRow[]) =>
+  members.map((member, index) => {
+    const { id, drop = [] } = sends[index]
+    const sent = Object.fromEntries(Object.entries(member).filter(([key]) => !drop.some((field) => field === key)))
+    return id ? { ...sent, id } : sent
+  })
