@@ -241,6 +241,18 @@ describe('MemberNewForm refused add', () => {
     expect(addMutate).not.toHaveBeenCalled()
   })
 
+  it('counts a reopened draft as unsaved, so Escape does not discard it', async () => {
+    const user = userEvent.setup()
+    const onClose = vi.fn()
+    saveMemberDraft({ organization: ORG, processId, values, passwordHash: S3CRET_HASH })
+    render(<MemberNewForm onClose={onClose} />)
+
+    expect(await nameField()).toHaveValue('Ada')
+    await user.keyboard('{Escape}')
+
+    expect(onClose).not.toHaveBeenCalled()
+  })
+
   it('sends a bought draft once with the kept password hash, closes the row, and reports success', async () => {
     const onClose = vi.fn()
     addMutate.mockImplementation((_payload, options) => options.onSuccess())

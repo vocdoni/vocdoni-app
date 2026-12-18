@@ -166,7 +166,8 @@ export const useMemberForm = ({
     const draft = takeMemberDraft(address)
     if (!draft) return
     restoredRef.current = true
-    methods.reset({ ...defaultValues, ...draft.values })
+    // Kept as the defaults, the restored values would not count as unsaved: Escape and the blocker would let them go
+    methods.reset({ ...defaultValues, ...draft.values }, { keepDefaultValues: true })
     setPasswordEdited(false)
     setKeptPasswordHash(draft.passwordHash)
     setAutoSubmit(draft.bought)
