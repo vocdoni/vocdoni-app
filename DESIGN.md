@@ -68,8 +68,8 @@ Use the piece that already exists for each job. The full list, with props, is in
   changes button. Saving a new row does not move the list: the toast names what was added, and the row appears where
   the list's order and filters put it. Not for anything with steps.
 - **Side panel** (a `Drawer`, whose default `panel` variant is this look): editing or adding one thing that is not a
-  row of the list behind it, while keeping that list in view. Its actions are pinned in its footer. Nothing uses one
-  today: build it as a shared component in `src/components/ui/` when the first case comes.
+  row of the list behind it, while keeping that list in view. Its actions are pinned in its footer. The shared one is
+  `SidePanel` in `src/components/ui/`.
 - **Dialog** (`Dialog` with `DialogHeader`, or `ModalForm` for a short form): a short, focused step that has to finish
   or be dismissed before going on. Centred, never re-placed. A dialog is not a page: if it needs its own scrolling
   layout, sticky header and footer and several steps, question whether it should be one, and if it must, build it from
