@@ -1,8 +1,10 @@
 import { act, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { ApiError, ErrorCode } from '~components/Auth/api'
 import { createTestMemoryRouter, render, screen, TestRouterProvider, waitFor, within } from '~src/test-utils'
 import { setReactProvidersMock } from '~src/test-utils-react-providers-mock'
 import type { MemberCheckRow } from '~queries/member-imports'
+import type { MemberLabel } from '~src/queries/labels'
 import { hashMemberPasswords } from '~utils/member-password'
 import { MembersImport } from './index'
 
@@ -13,6 +15,8 @@ const members = vi.hoisted(() => ({
   isError: false,
   refetch: vi.fn(),
   existing: 0,
+  labels: [] as MemberLabel[],
+  createLabel: vi.fn(),
 }))
 const track = vi.hoisted(() => vi.fn())
 
@@ -27,6 +31,15 @@ vi.mock('~queries/member-imports', async (importOriginal) => ({
   useCheckMembers: () => ({ mutateAsync: members.check, isPending: false }),
   useImportMembers: () => ({ mutateAsync: members.mutateAsync, isPending: false }),
 }))
+
+vi.mock('~src/queries/labels', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('~src/queries/labels')>()
+  return {
+    ...actual,
+    useLabels: () => ({ data: { labels: members.labels, max: 10 } }),
+    useCreateLabel: () => ({ mutateAsync: members.createLabel }),
+  }
+})
 
 vi.mock('~src/queries/members', () => ({
   useImportJobProgress: (jobId: string | null) => ({
@@ -114,6 +127,8 @@ describe('MembersImport', () => {
     members.isError = false
     members.refetch.mockReset().mockResolvedValue({})
     members.existing = 0
+    members.labels = []
+    members.createLabel.mockReset().mockImplementation(async (name: string) => ({ id: `new-${name}`, name }))
     track.mockReset()
   })
 
@@ -988,5 +1003,316 @@ describe('MembersImport', () => {
     await flush()
     expect(screen.getByRole('button', { name: 'Import 1 new member' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /and update/ })).toBeNull()
+  })
+
+  describe('labels', () => {
+    const socis = { id: 'l1', name: 'Socis', membersCount: 0, createdAt: '', updatedAt: '' }
+
+    // Anna is a member already (with the label, when `labelled`), Pere is new
+    const annaChanged = (labelled: boolean) =>
+      members.check.mockImplementation(async ({ members: sent }) =>
+        checked(
+          sent.map((member) =>
+            member.name === 'Anna'
+              ? { status: 'changed', memberId: 'member-1', ...(labelled ? { newLabels: ['l1'] } : {}) }
+              : { status: 'new' }
+          )
+        )
+      )
+
+    it('creates the label a column names before the import, and sends its id to each member', async () => {
+      const user = userEvent.setup()
+      renderWizard()
+      await upload(user)
+      await user.click(await screen.findByRole('button', { name: 'Show it' }))
+      await user.click(screen.getByRole('combobox', { name: 'Quota 2026' }))
+      await user.click(await screen.findByRole('option', { name: 'Labels (you pick the values)' }))
+      await user.click(screen.getByRole('checkbox', { name: 'Sí' }))
+      await user.click(screen.getByRole('button', { name: 'Continue: check the members' }))
+
+      await importWithoutEmail(user)
+      await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
+
+      expect(members.createLabel).toHaveBeenCalledTimes(1)
+      expect(members.createLabel).toHaveBeenCalledWith('Sí')
+      expect(members.mutateAsync).toHaveBeenCalledWith({
+        members: [
+          { name: 'Anna', email: 'anna@example.org', phone: '612345678', memberNumber: '00123', labels: ['new-Sí'] },
+          { name: 'Pere', memberNumber: '00124' },
+        ],
+        source: { name: 'colegiados.csv' },
+      })
+    })
+
+    it('stops the import when a label cannot be created, and says why', async () => {
+      members.createLabel.mockRejectedValue(
+        new ApiError(
+          { error: 'raw backend message', code: ErrorCode.MaxLabelsReached },
+          new Response(null, { status: 409 })
+        )
+      )
+      const user = userEvent.setup()
+      renderWizard()
+      await upload(user)
+      await user.click(await screen.findByRole('button', { name: 'Show it' }))
+      await user.click(screen.getByRole('combobox', { name: 'Quota 2026' }))
+      await user.click(await screen.findByRole('option', { name: 'Labels (you pick the values)' }))
+      await user.click(screen.getByRole('checkbox', { name: 'Sí' }))
+      await user.click(screen.getByRole('button', { name: 'Continue: check the members' }))
+
+      await importWithoutEmail(user)
+      await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
+
+      expect(
+        await screen.findByText('You have reached the limit of labels. Delete one to create another.')
+      ).toBeInTheDocument()
+      expect(members.mutateAsync).not.toHaveBeenCalled()
+    })
+
+    it('sends a label of the box to every member, and to the check, when it goes to everyone in the file', async () => {
+      members.labels = [socis]
+      annaChanged(true)
+      const user = userEvent.setup()
+      renderWizard()
+      await upload(user)
+      await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+      await importWithoutEmail(user)
+
+      await user.click(await screen.findByRole('checkbox', { name: 'Socis' }))
+      await waitFor(() => expect(members.check).toHaveBeenLastCalledWith(expect.objectContaining({ labels: ['l1'] })))
+      await user.click(screen.getByRole('radio', { name: 'Everyone in the file (2 members)' }))
+      await user.click(await screen.findByRole('button', { name: 'Import 1 new member and update 1' }))
+
+      expect(members.mutateAsync).toHaveBeenCalledWith({
+        members: [
+          { id: 'member-1', name: 'Anna', email: 'anna@example.org', phone: '612345678', memberNumber: '00123' },
+          { name: 'Pere', memberNumber: '00124' },
+        ],
+        labels: ['l1'],
+        source: { name: 'colegiados.csv' },
+      })
+    })
+
+    it('sends a label of the box only to the new members, by default', async () => {
+      members.labels = [socis]
+      annaChanged(true)
+      const user = userEvent.setup()
+      renderWizard()
+      await upload(user)
+      await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+      await importWithoutEmail(user)
+
+      await user.click(await screen.findByRole('checkbox', { name: 'Socis' }))
+      await waitFor(() => expect(members.check).toHaveBeenLastCalledWith(expect.objectContaining({ labels: ['l1'] })))
+      await user.click(await screen.findByRole('button', { name: 'Import 1 new member and update 1' }))
+
+      expect(members.mutateAsync).toHaveBeenCalledWith({
+        members: [
+          { id: 'member-1', name: 'Anna', email: 'anna@example.org', phone: '612345678', memberNumber: '00123' },
+          { name: 'Pere', memberNumber: '00124', labels: ['l1'] },
+        ],
+        source: { name: 'colegiados.csv' },
+      })
+    })
+
+    it('keeps the labels box and its focus when a label is ticked, and checks nothing again', async () => {
+      members.labels = [socis]
+      annaChanged(true)
+      const user = userEvent.setup()
+      renderWizard()
+      await upload(user)
+      await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+      await importWithoutEmail(user)
+
+      const box = await screen.findByRole('checkbox', { name: 'Socis' })
+      const checks = members.check.mock.calls.length
+      await user.click(box)
+
+      expect(screen.getByRole('checkbox', { name: 'Socis' })).toBe(box)
+      expect(box).toHaveFocus()
+      expect(screen.getByRole('checkbox', { name: 'Socis' })).toBeChecked()
+      expect(members.check).toHaveBeenCalledTimes(checks)
+    })
+
+    it('imports a file whose members are all unchanged when a label is added to them', async () => {
+      members.labels = [socis]
+      members.check.mockImplementation(async ({ members: sent }) =>
+        checked(sent.map((_, index) => ({ status: 'unchanged', memberId: `member-${index}`, newLabels: ['l1'] })))
+      )
+      const user = userEvent.setup()
+      renderWizard()
+      await upload(
+        user,
+        'Nombre;Correo electrónico;Nº colegiado\nAnna;anna@example.org;00123\nPere;pere@example.org;00124'
+      )
+      // Every column is known, so the file goes straight to the check
+      expect(await screen.findByRole('button', { name: 'Nothing to import' })).toBeInTheDocument()
+
+      await user.click(await screen.findByRole('checkbox', { name: 'Socis' }))
+      await user.click(await screen.findByRole('button', { name: 'Label 2 members' }))
+
+      expect(members.mutateAsync).toHaveBeenCalledWith({
+        members: [
+          { id: 'member-0', name: 'Anna', email: 'anna@example.org', memberNumber: '00123' },
+          { id: 'member-1', name: 'Pere', email: 'pere@example.org', memberNumber: '00124' },
+        ],
+        labels: ['l1'],
+        source: { name: 'colegiados.csv' },
+      })
+    })
+
+    it('sends the id of an existing label a column value names, without creating it', async () => {
+      members.labels = [socis]
+      const user = userEvent.setup()
+      renderWizard()
+      await upload(
+        user,
+        'Nombre;Correo electrónico;Nº colegiado;Grupo\nAnna;anna@example.org;00123;Socis\nPere;pere@example.org;00124;Junta'
+      )
+      await user.click(await screen.findByRole('button', { name: 'Show it' }))
+      await user.click(screen.getByRole('combobox', { name: 'Grupo' }))
+      await user.click(await screen.findByRole('option', { name: 'Labels (you pick the values)' }))
+      await user.click(screen.getByRole('checkbox', { name: 'Socis' }))
+      await user.click(screen.getByRole('checkbox', { name: 'Junta' }))
+      await user.click(screen.getByRole('button', { name: 'Continue: check the members' }))
+      await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
+
+      expect(members.createLabel).toHaveBeenCalledTimes(1)
+      expect(members.createLabel).toHaveBeenCalledWith('Junta')
+      expect(members.mutateAsync).toHaveBeenCalledWith({
+        members: [
+          { name: 'Anna', email: 'anna@example.org', memberNumber: '00123', labels: ['l1'] },
+          { name: 'Pere', email: 'pere@example.org', memberNumber: '00124', labels: ['new-Junta'] },
+        ],
+        source: { name: 'colegiados.csv' },
+      })
+    })
+
+    it('does not create a label again when the import is refused after the create', async () => {
+      members.createLabel.mockImplementation(async (name: string) => {
+        const created = { id: `new-${name}`, name, membersCount: 0, createdAt: '', updatedAt: '' }
+        members.labels = [...members.labels, created]
+        return created
+      })
+      members.mutateAsync.mockRejectedValueOnce(new Error('quota reached'))
+      const user = userEvent.setup()
+      renderWizard()
+      await upload(user)
+      await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+      await importWithoutEmail(user)
+      await user.click(await screen.findByRole('checkbox', { name: 'A new one' }))
+      await user.type(screen.getByRole('textbox', { name: 'Name of the new label' }), 'Lectores')
+
+      await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
+      expect(await screen.findByText('quota reached')).toBeInTheDocument()
+      await waitFor(() =>
+        expect(members.check).toHaveBeenLastCalledWith(expect.objectContaining({ labels: ['new-Lectores'] }))
+      )
+      await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
+
+      expect(members.createLabel).toHaveBeenCalledTimes(1)
+      expect(members.mutateAsync).toHaveBeenCalledTimes(2)
+      expect(members.mutateAsync).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          members: [
+            {
+              name: 'Anna',
+              email: 'anna@example.org',
+              phone: '612345678',
+              memberNumber: '00123',
+              labels: ['new-Lectores'],
+            },
+            { name: 'Pere', memberNumber: '00124', labels: ['new-Lectores'] },
+          ],
+        })
+      )
+    })
+
+    it('says the labels must be fixed, and keeps the import waiting, when the new name is taken', async () => {
+      members.labels = [socis]
+      const user = userEvent.setup()
+      renderWizard()
+      await upload(user)
+      await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+      await importWithoutEmail(user)
+      await user.click(await screen.findByRole('checkbox', { name: 'A new one' }))
+      await user.type(screen.getByRole('textbox', { name: 'Name of the new label' }), 'Socis')
+
+      expect(await screen.findByText('Fix the labels above to import.')).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Import 2 new members' })).toHaveAttribute('aria-disabled', 'true')
+    })
+
+    it('forgets the labels ticked for a file when another file is chosen', async () => {
+      members.labels = [socis]
+      const user = userEvent.setup()
+      renderWizard()
+      await upload(user)
+      await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+      await importWithoutEmail(user)
+      await user.click(await screen.findByRole('checkbox', { name: 'Socis' }))
+
+      await user.click(screen.getByRole('button', { name: 'Choose another file' }))
+      await upload(user)
+      await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+      await importWithoutEmail(user)
+
+      expect(await screen.findByRole('checkbox', { name: 'Socis' })).not.toBeChecked()
+    })
+
+    it('does not check the file again while a label created at submit is imported', async () => {
+      members.createLabel.mockImplementation(async (name: string) => {
+        const created = { id: `new-${name}`, name, membersCount: 0, createdAt: '', updatedAt: '' }
+        members.labels = [...members.labels, created]
+        return created
+      })
+      const user = userEvent.setup()
+      renderWizard()
+      await upload(user)
+      await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+      await importWithoutEmail(user)
+      await user.click(await screen.findByRole('checkbox', { name: 'A new one' }))
+      await user.type(screen.getByRole('textbox', { name: 'Name of the new label' }), 'Lectores')
+      const checks = members.check.mock.calls.length
+
+      await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
+
+      expect(await screen.findByRole('heading', { name: 'Importing the members' })).toBeInTheDocument()
+      expect(members.createLabel).toHaveBeenCalledTimes(1)
+      expect(members.check).toHaveBeenCalledTimes(checks)
+    })
+
+    it('keeps the answer of a fix saved while a quiet re-check is in flight', async () => {
+      // The quiet re-check (the second request) is held back until the fix has been answered
+      const stale = deferred<ReturnType<typeof checked>>()
+      members.check.mockImplementation(async ({ members: sent }) => {
+        if (members.check.mock.calls.length === 2) return stale.promise
+        return checked(sent.map(() => ({ status: 'new' })))
+      })
+      const user = userEvent.setup()
+      renderWizard()
+      await upload(user)
+      await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+      // A label appears while the review is open: the rows are checked again for it
+      members.labels = [socis]
+      await user.click(await screen.findByRole('checkbox', { name: 'A new one' }))
+      await waitFor(() => expect(members.check).toHaveBeenCalledTimes(2))
+
+      const email = await screen.findByRole('textbox', { name: 'Email' })
+      await user.clear(email)
+      await user.type(email, 'pere@example.org')
+      await user.click(screen.getByRole('button', { name: 'Save the fix' }))
+      await waitFor(() => expect(members.check).toHaveBeenCalledTimes(3))
+
+      // Pere's answer from the quiet run says he is someone already listed: it must not replace the fix's answer
+      stale.resolve(
+        checked([
+          { status: 'new' },
+          { status: 'changed', memberId: 'stale-id', changes: [{ field: 'name', from: 'Old' }] },
+        ])
+      )
+      await flush()
+      expect(await screen.findByRole('button', { name: 'Import 2 new members' })).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /update/ })).toBeNull()
+    })
   })
 })

@@ -81,8 +81,8 @@ export const mapFailedRows = (
 }
 
 /**
- * The columns a failed row keeps: the matched ones, the extra info and a full name, which is written
- * as it was in the file. A password is never written back out, and a column left as "Don't import" is
+ * The columns a failed row keeps: the matched ones, the extra info, the labels and a full name, which are written
+ * as they were in the file. A password is never written back out, and a column left as "Don't import" is
  * not part of the member.
  */
 const keptColumns = (targets: ColumnTarget[]) =>
@@ -105,7 +105,7 @@ export const failedRowsSheet = (
     [...columns.map(({ column }) => table.header[column]), problemHeader],
     ...failed.map((row) => [
       ...columns.map(({ column, target }) =>
-        target === 'extra' || target === 'fullName'
+        target === 'extra' || target === 'fullName' || target === 'labels'
           ? (table.rows[row.tableRow][column] ?? '')
           : (records[row.tableRow][target] ?? '')
       ),

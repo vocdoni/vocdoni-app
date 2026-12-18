@@ -54,6 +54,8 @@ export type LabelPlan = {
   counts: LabelCount[]
   /** Members the box's choice reaches: the new members for scope "new", every sent member for "all" */
   reached: number
+  /** The rows that gain at least one label (the box's or the column's), in file order */
+  labelledRows: number[]
   members: { total: number; new: number }
   /** Labels the organization can still create, before the import's own new labels */
   free: number
@@ -185,6 +187,7 @@ export const buildLabelPlan = ({ labels, max, rows, verdicts, choice, column }: 
   chosen.forEach((ref) => counts.set(refKey(ref), { label: ref, members: 0 }))
   const planRows: LabelPlan['rows'] = []
   let reached = 0
+  const labelled: number[] = []
 
   for (const row of rows) {
     const verdict = verdicts[row]
@@ -206,13 +209,16 @@ export const buildLabelPlan = ({ labels, max, rows, verdicts, choice, column }: 
 
     // A matched member sends only what it lacks, so a missing newLabels means it has them all
     const gained = verdict?.memberId !== undefined ? (verdict.newLabels ?? []) : verdict?.newLabels
+    let gains = false
     for (const ref of uniqueRefs(defined([...(reachedByBox ? chosen : []), ...columnRefs]))) {
       if ('id' in ref && gained && !gained.includes(ref.id)) continue
       const key = refKey(ref)
       const count = counts.get(key) ?? { label: ref, members: 0 }
       count.members++
       counts.set(key, count)
+      gains = true
     }
+    if (gains) labelled.push(row)
   }
 
   const sent = considered.length
@@ -228,6 +234,7 @@ export const buildLabelPlan = ({ labels, max, rows, verdicts, choice, column }: 
     rows: planRows,
     counts: Array.from(counts.values()),
     reached,
+    labelledRows: labelled,
     members: { total: sent, new: newCount },
     free,
     freeForBox: Math.max(0, free - columnCreated),

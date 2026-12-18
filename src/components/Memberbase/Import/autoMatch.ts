@@ -1,7 +1,10 @@
 import { MEMBER_FIELD_IDS, type MemberFieldId } from '../fields'
 
-/** What a file column becomes: a member field, extra info kept in `other`, or nothing. */
-export type ColumnTarget = MemberFieldId | 'fullName' | 'extra' | 'skip'
+/**
+ * What a file column becomes: a member field, extra info kept in `other`, nothing, or the labels its values name. The
+ * labels column is never matched by itself: the admin picks it, and only one column can be it.
+ */
+export type ColumnTarget = MemberFieldId | 'fullName' | 'extra' | 'labels' | 'skip'
 
 /** How a column was matched: by our dictionary, or left for the admin */
 export type MatchResult = {
