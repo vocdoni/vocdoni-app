@@ -13,7 +13,7 @@ import {
   Text,
   VisuallyHidden,
 } from '@chakra-ui/react'
-import { Fragment, useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Select } from '~components/Form/Select'
 import { type DateOrder, normaliseDate, type Table as FileTable } from '~components/Spreadsheet/readTable'
@@ -158,6 +158,30 @@ export const MatchStep = ({
 
   const columnValues = (column: number) => table.rows.map((row) => row[column] ?? '')
 
+  // The value panel of each labels column, worked out again only when its inputs change, not on every render
+  const labelsValuesOf = useMemo(
+    () =>
+      new Map(
+        targets.flatMap((target, column) =>
+          target === 'labels'
+            ? [
+                [
+                  column,
+                  columnLabelValues(
+                    labels.labels,
+                    labels.max,
+                    table.rows.map((row) => row[column] ?? ''),
+                    labels.newName,
+                    labels.picked
+                  ),
+                ] as const,
+              ]
+            : []
+        )
+      ),
+    [table, targets, labels.labels, labels.max, labels.newName, labels.picked]
+  )
+
   const preview = (column: number) =>
     table.rows
       .map((row) => row[column])
@@ -213,10 +237,7 @@ export const MatchStep = ({
   const renderRow = (column: number) => {
     const header = table.header[column]
     const target = targets[column]
-    const labelsValues =
-      target === 'labels'
-        ? columnLabelValues(labels.labels, labels.max, columnValues(column), labels.newName, labels.picked)
-        : undefined
+    const labelsValues = labelsValuesOf.get(column)
     // Flagged while it isn't a member field: before keeping it as extra info, and once kept
     const sensitive = (target === 'skip' || target === 'extra') && isSensitiveHeader(header)
     const values = preview(column)
