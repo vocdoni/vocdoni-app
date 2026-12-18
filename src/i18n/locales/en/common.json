@@ -797,10 +797,10 @@
       "no_match_title": "No members match"
     },
     "fields": {
-      "birth_date": "Birth Date",
+      "birth_date": "Birth date",
       "email": "Email",
       "firstname": "First name",
-      "member_number": "Member Number",
+      "member_number": "Member number",
       "national_id": "National ID",
       "password": "Password",
       "phone": "Phone",

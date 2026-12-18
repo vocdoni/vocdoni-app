@@ -33,7 +33,7 @@ const useMemberColumns = () => {
         id: 'phone',
       },
       {
-        label: t('members.fields.member_number', { defaultValue: 'Member Number' }),
+        label: t('members.fields.member_number', { defaultValue: 'Member number' }),
         id: 'memberNumber',
       },
       {
@@ -41,7 +41,7 @@ const useMemberColumns = () => {
         id: 'nationalId',
       },
       {
-        label: t('members.fields.birth_date', { defaultValue: 'Birth Date' }),
+        label: t('members.fields.birth_date', { defaultValue: 'Birth date' }),
         id: 'birthDate',
       },
       {

@@ -811,10 +811,10 @@
       "no_match_title": "Cap membre coincideix"
     },
     "fields": {
-      "birth_date": "Data de Naixement",
+      "birth_date": "Data de naixement",
       "email": "Correu electrònic",
       "firstname": "Nom",
-      "member_number": "Número de Soci",
+      "member_number": "Número de soci",
       "national_id": "Document d'Identitat",
       "password": "Contrasenya",
       "phone": "Telèfon",

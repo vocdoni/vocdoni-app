@@ -130,7 +130,7 @@ const columns = [
   { id: 'surname', label: 'Last name', visible: true },
   { id: 'email', label: 'Email', visible: true },
   { id: 'phone', label: 'Phone', visible: true },
-  { id: 'memberNumber', label: 'Member Number', visible: true },
+  { id: 'memberNumber', label: 'Member number', visible: true },
   { id: 'weight', label: 'Voting power (Weight)', visible: true },
 ]
 
