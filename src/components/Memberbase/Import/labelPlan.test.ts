@@ -1,6 +1,13 @@
 import type { MemberCheckRow, MemberCheckStatus } from '~queries/member-imports'
 import type { MemberLabel } from '~src/queries/labels'
-import { buildLabelPlan, type LabelChoice, type LabelPlanInput, columnLabelValues, resolveLabelRefs } from './labelPlan'
+import {
+  buildLabelPlan,
+  columnLabelValues,
+  labelChoiceError,
+  type LabelChoice,
+  type LabelPlanInput,
+  resolveLabelRefs,
+} from './labelPlan'
 
 const label = (id: string, name: string): MemberLabel => ({
   id,
@@ -22,10 +29,13 @@ const choice = (overrides: Partial<LabelChoice> = {}): LabelChoice => ({
   ...overrides,
 })
 
+// Every row of the file is sent unless the test says otherwise
+const allRows = (count: number) => Array.from({ length: count }, (_, row) => row)
+
 const input = (overrides: Partial<LabelPlanInput> = {}): LabelPlanInput => ({
   labels: [],
   max: 10,
-  rowCount: 0,
+  rows: [],
   verdicts: [],
   choice: choice(),
   ...overrides,
@@ -36,8 +46,9 @@ describe('buildLabelPlan scope', () => {
 
   it('puts the box labels on the new rows only, with scope new', () => {
     const plan = buildLabelPlan(
-      input({ labels: [label('l1', 'Board')], rowCount: 3, verdicts, choice: choice({ labelIds: ['l1'] }) })
+      input({ labels: [label('l1', 'Board')], rows: allRows(3), verdicts, choice: choice({ labelIds: ['l1'] }) })
     )
+    expect(plan.scope).toBe('new')
     expect(plan.labels).toEqual([])
     expect(plan.rows).toEqual([
       { row: 0, labels: [{ id: 'l1' }] },
@@ -51,15 +62,50 @@ describe('buildLabelPlan scope', () => {
     const plan = buildLabelPlan(
       input({
         labels: [label('l1', 'Board')],
-        rowCount: 3,
+        rows: allRows(3),
         verdicts,
         choice: choice({ labelIds: ['l1'], scope: 'all' }),
       })
     )
     expect(plan.labels).toEqual([{ id: 'l1' }])
     expect(plan.rows).toEqual([])
+    // The changed member has Board already, as its verdict sends no newLabels
     expect(plan.reached).toBe(3)
-    expect(plan.counts).toEqual([{ label: { id: 'l1' }, members: 3 }])
+    expect(plan.counts).toEqual([{ label: { id: 'l1' }, members: 2 }])
+  })
+
+  it('uses scope all when no sent member is new, and scope new when every one is', () => {
+    const none = buildLabelPlan(
+      input({
+        rows: allRows(1),
+        verdicts: [verdict('changed', { memberId: 'm1' })],
+        choice: choice({ newName: 'Soci' }),
+      })
+    )
+    expect(none.scope).toBe('all')
+    expect(none.labels).toEqual([{ name: 'Soci' }])
+
+    const every = buildLabelPlan(
+      input({
+        rows: allRows(2),
+        verdicts: [verdict('new'), verdict('new')],
+        choice: choice({ scope: 'all', newName: 'Soci' }),
+      })
+    )
+    expect(every.scope).toBe('new')
+    expect(every.labels).toEqual([])
+  })
+
+  it('counts only the rows the import sends, and leaves out queued rows', () => {
+    const plan = buildLabelPlan(
+      input({
+        rows: [0, 2],
+        verdicts: [verdict('new'), verdict('new'), verdict('review', { reason: 'nameMatch' })],
+        choice: choice({ newName: 'Soci', scope: 'all' }),
+      })
+    )
+    expect(plan.members).toEqual({ total: 1, new: 1 })
+    expect(plan.counts).toEqual([{ label: { name: 'Soci' }, members: 1 }])
   })
 })
 
@@ -83,11 +129,20 @@ describe('buildLabelPlan names', () => {
   })
 })
 
+describe('labelChoiceError', () => {
+  it('refuses a new name equal to an existing label, and an empty one', () => {
+    const labels = [label('l1', 'Board')]
+    expect(labelChoiceError(choice({ newName: 'board' }), labels)).toBe('duplicate')
+    expect(labelChoiceError(choice({ newName: '' }), labels)).toBe('required')
+    expect(labelChoiceError(choice(), labels)).toBeNull()
+  })
+})
+
 describe('buildLabelPlan column values', () => {
   it('gives each row the picked values, and dedupes names that differ in case', () => {
     const plan = buildLabelPlan(
       input({
-        rowCount: 4,
+        rows: allRows(4),
         column: { values: ['Soci', 'soci', '', 'Simpatitzant'], picked: ['Soci'] },
         verdicts: [verdict('new'), verdict('new'), verdict('new'), verdict('new')],
       })
@@ -103,7 +158,7 @@ describe('buildLabelPlan column values', () => {
     const plan = buildLabelPlan(
       input({
         labels: [label('l1', 'Soci')],
-        rowCount: 1,
+        rows: allRows(1),
         column: { values: ['soci'], picked: ['soci'] },
         verdicts: [verdict('new')],
       })
@@ -115,7 +170,7 @@ describe('buildLabelPlan column values', () => {
   it('merges a column value with the box name, so both give the same label', () => {
     const plan = buildLabelPlan(
       input({
-        rowCount: 2,
+        rows: allRows(2),
         choice: choice({ newName: 'Soci', scope: 'all' }),
         column: { values: ['Soci', 'Amics'], picked: ['Soci'] },
       })
@@ -124,6 +179,18 @@ describe('buildLabelPlan column values', () => {
     expect(plan.rows).toEqual([{ row: 0, labels: [{ name: 'Soci' }] }])
     expect(plan.counts).toEqual([{ label: { name: 'Soci' }, members: 2 }])
   })
+
+  it('does not count a queued row that carries a picked value', () => {
+    const plan = buildLabelPlan(
+      input({
+        rows: allRows(2),
+        column: { values: ['Soci', 'Soci'], picked: ['Soci'] },
+        verdicts: [verdict('new'), verdict('review', { reason: 'nameMatch' })],
+      })
+    )
+    expect(plan.counts).toEqual([{ label: { name: 'Soci' }, members: 1 }])
+    expect(plan.rows).toEqual([{ row: 0, labels: [{ name: 'Soci' }] }])
+  })
 })
 
 describe('buildLabelPlan counts', () => {
@@ -131,7 +198,7 @@ describe('buildLabelPlan counts', () => {
     const plan = buildLabelPlan(
       input({
         labels: [label('l1', 'Board')],
-        rowCount: 2,
+        rows: allRows(2),
         verdicts: [
           verdict('changed', { memberId: 'm1', newLabels: ['l1'] }),
           verdict('unchanged', { memberId: 'm2', newLabels: [] }),
@@ -142,12 +209,24 @@ describe('buildLabelPlan counts', () => {
     expect(plan.counts).toEqual([{ label: { id: 'l1' }, members: 1 }])
   })
 
-  it('counts every targeted row when the check gives no newLabels', () => {
+  it('counts nothing for a matched member whose check sends no newLabels: it has them all', () => {
     const plan = buildLabelPlan(
       input({
         labels: [label('l1', 'Board')],
-        rowCount: 2,
-        verdicts: [verdict('new'), verdict('changed', { memberId: 'm1' })],
+        rows: allRows(1),
+        verdicts: [verdict('unchanged', { memberId: 'm1' })],
+        choice: choice({ labelIds: ['l1'], scope: 'all' }),
+      })
+    )
+    expect(plan.counts).toEqual([{ label: { id: 'l1' }, members: 0 }])
+  })
+
+  it('counts every targeted row when the row has no verdict yet', () => {
+    const plan = buildLabelPlan(
+      input({
+        labels: [label('l1', 'Board')],
+        rows: allRows(2),
+        verdicts: [],
         choice: choice({ labelIds: ['l1'], scope: 'all' }),
       })
     )
@@ -157,12 +236,13 @@ describe('buildLabelPlan counts', () => {
   it('counts a label that will be created for every targeted row', () => {
     const plan = buildLabelPlan(
       input({
-        rowCount: 2,
+        rows: allRows(2),
         verdicts: [verdict('new'), verdict('changed', { memberId: 'm1' })],
         choice: choice({ newName: 'Soci' }),
       })
     )
     expect(plan.counts).toEqual([{ label: { name: 'Soci' }, members: 1 }])
+    expect(plan.chosenCounts).toEqual([{ label: { name: 'Soci' }, members: 1 }])
   })
 })
 
@@ -187,9 +267,9 @@ describe('resolveLabelRefs', () => {
     const plan = buildLabelPlan(
       input({
         labels: [label('l1', 'Board')],
-        rowCount: 2,
+        rows: allRows(2),
         column: { values: ['Soci', 'Board'], picked: ['Soci', 'Board'] },
-        verdicts: [verdict('new'), verdict('new')],
+        verdicts: [verdict('new'), verdict('changed', { memberId: 'm1', newLabels: ['l1'] })],
         choice: choice({ newName: 'Amics', scope: 'all' }),
       })
     )
@@ -208,33 +288,41 @@ describe('resolveLabelRefs', () => {
 })
 
 describe('columnLabelValues', () => {
-  it('lists the most common values with their state, eight at most', () => {
-    const values = [
-      ...Array(5).fill('Soci'),
-      ...Array(3).fill('Amics'),
-      ...Array(2).fill('Vells'),
-      'Nous',
-      'Nous',
-      'Nous',
-      'Ara',
-      'Ara',
-      'Ara',
-      'Ara',
-      'Ara',
-    ]
-    const result = columnLabelValues([label('l1', 'Soci')], 3, values, null)
-    expect(result.map((item) => item.value)).toEqual(['Soci', 'Ara', 'Amics', 'Nous', 'Vells'])
-    expect(result.map((item) => item.state)).toEqual(['existing', 'new', 'new', 'no_room', 'no_room'])
-    expect(result[0]).toMatchObject({ members: 5, existing: 'Soci' })
+  it('lists the eight most common values, and counts the rest', () => {
+    const values = Array.from({ length: 10 }, (_, index) => `Valor ${index}`)
+    const result = columnLabelValues([], 10, values, null, [])
+    expect(result.values).toHaveLength(8)
+    expect(result.more).toBe(2)
+  })
+
+  it('marks the existing labels, and gives every new value room while slots are free', () => {
+    const values = ['Soci', 'Soci', 'Soci', 'Soci', 'Soci', 'Ara', 'Ara', 'Ara', 'Amics', 'Amics', 'Amics', 'Nous']
+    const result = columnLabelValues([label('l1', 'Soci')], 3, values, null, [])
+    expect(result.values.map((item) => item.value)).toEqual(['Soci', 'Ara', 'Amics', 'Nous'])
+    expect(result.values.map((item) => item.state)).toEqual(['existing', 'new', 'new', 'new'])
+    expect(result.values[0]).toMatchObject({ members: 5, existing: 'Soci' })
+    expect(result.remaining).toBe(2)
+  })
+
+  it('takes the room away as values are ticked, so a value with no room cannot be picked', () => {
+    const values = ['Ara', 'Ara', 'Amics', 'Nous']
+    const free = columnLabelValues([label('l1', 'Soci')], 3, values, null, ['Ara'])
+    expect(free.remaining).toBe(1)
+    expect(free.values.map((item) => item.state)).toEqual(['new', 'new', 'new'])
+
+    const full = columnLabelValues([label('l1', 'Soci')], 3, values, null, ['Ara', 'Amics'])
+    expect(full.remaining).toBe(0)
+    expect(full.values.map((item) => item.state)).toEqual(['new', 'new', 'no_room'])
+  })
+
+  it('keeps a ticked value tickable even when the box name leaves no room', () => {
+    const result = columnLabelValues([label('l1', 'Soci')], 2, ['Amics', 'Vells'], 'Nous', ['Amics'])
+    expect(result.remaining).toBe(0)
+    expect(result.values.map((item) => item.state)).toEqual(['new', 'no_room'])
   })
 
   it('marks an invalid value instead of offering it as a new label', () => {
-    const result = columnLabelValues([], 10, ['x'.repeat(29), 'x'.repeat(29)], null)
-    expect(result).toEqual([expect.objectContaining({ state: 'invalid', members: 2, error: 'too_long' })])
-  })
-
-  it('gives the box new name its slot before the column values', () => {
-    const result = columnLabelValues([label('l1', 'Soci')], 3, ['Amics', 'Vells'], 'Nous')
-    expect(result.map((item) => item.state)).toEqual(['new', 'no_room'])
+    const result = columnLabelValues([], 10, ['x'.repeat(29), 'x'.repeat(29)], null, [])
+    expect(result.values).toEqual([expect.objectContaining({ state: 'invalid', members: 2, error: 'too_long' })])
   })
 })

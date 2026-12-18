@@ -2,7 +2,7 @@ import type { MemberCheckRow } from '~queries/member-imports'
 import type { MemberLabel } from '~src/queries/labels'
 import { type LabelNameError, labelNameError, normalizeLabelName } from '~components/Memberbase/labelName'
 
-/** Labels go to every row of the file ("all"), or only to the rows the check finds new ("new") */
+/** Labels go to the new members only ("new"), or to every member the import sends ("all") */
 export type LabelScope = 'new' | 'all'
 
 /** The labels box's choice: existing labels ticked, a new one typed (null while "A new one" is not ticked) */
@@ -24,9 +24,9 @@ export type LabelColumn = {
 export type LabelPlanInput = {
   labels: MemberLabel[]
   max: number
-  /** Rows in the file */
-  rowCount: number
-  /** One verdict per row in file order; rows past the end have no verdict yet */
+  /** The file rows the import sends, in file order: checkPlan's `send`. Left-out and unanswered rows are not in it */
+  rows: number[]
+  /** One verdict per row of the file, indexed by row */
   verdicts: MemberCheckRow[]
   choice: LabelChoice
   column?: LabelColumn
@@ -40,18 +40,22 @@ export type LabelCount = {
 export type LabelPlan = {
   /** Names of the labels to create, in the order they were typed or first seen */
   create: string[]
+  /** The scope in effect: "new" when every sent member is new, "all" when none is */
+  scope: LabelScope
   /** The box's labels, whatever the scope */
   chosen: LabelRef[]
+  /** How many members get each box label, in `chosen` order */
+  chosenCounts: LabelCount[]
   /** The box's labels on the request for every row, from scope "all" */
   labels: LabelRef[]
   /** Labels per row, for the rows that get any of their own */
   rows: { row: number; labels: LabelRef[] }[]
   /** How many members get each label. Existing labels leave out the members who already have them */
   counts: LabelCount[]
-  /** Rows the box's choice reaches: the new members for scope "new", every row for "all" */
+  /** Members the box's choice reaches: the new members for scope "new", every sent member for "all" */
   reached: number
   members: { total: number; new: number }
-  /** Free slots: the labels the organization can still create */
+  /** Labels the organization can still create, before the import's own new labels */
   free: number
   noRoom: boolean
   /** New names refused by the label name rules; they are neither created nor sent */
@@ -70,12 +74,25 @@ export type ColumnValue = {
   error?: LabelNameError
 }
 
+export type ColumnLabelValues = {
+  /** The most common values, eight at most */
+  values: ColumnValue[]
+  /** Distinct values past the eight shown */
+  more: number
+  /** Labels still free for a value not ticked yet */
+  remaining: number
+}
+
 const MAX_COLUMN_VALUES = 8
 
 // A placeholder label, so the name rules can compare a name with the labels the import creates
 const stub = (name: string): MemberLabel => ({ id: name, name, membersCount: 0, createdAt: '', updatedAt: '' })
 
 const refKey = (ref: LabelRef): string => ('id' in ref ? `id:${ref.id}` : `name:${ref.name}`)
+
+/** The box's new name error. A name equal to an existing label counts too: the admin ticks that label instead. */
+export const labelChoiceError = (choice: LabelChoice, labels: MemberLabel[]): LabelNameError | null =>
+  choice.newName === null ? null : labelNameError(choice.newName, labels)
 
 // Resolves typed names to existing labels or to new ones, with the same comparison the backend uses
 const labelResolver = (labels: MemberLabel[]) => {
@@ -118,14 +135,15 @@ const uniqueRefs = (refs: LabelRef[]): LabelRef[] => {
 }
 
 /**
- * Plans the labels of an import: the labels to create, and which members get which label. A label an existing
- * member already has, as the check's `newLabels` says, is not counted for that member.
+ * Plans the labels of an import: the labels to create, and which sent members get which label. A label a matched
+ * member already has, as the check's `newLabels` says, is not counted for that member. Queued rows get no label:
+ * the server only queues them, so they create or change no member.
  */
-export const buildLabelPlan = ({ labels, max, rowCount, verdicts, choice, column }: LabelPlanInput): LabelPlan => {
+export const buildLabelPlan = ({ labels, max, rows, verdicts, choice, column }: LabelPlanInput): LabelPlan => {
   const resolver = labelResolver(labels)
   // The new name goes first, so a column value of the same name shares its slot
   const typed = choice.newName === null ? undefined : resolver.resolve(choice.newName)
-  const boxRefs = uniqueRefs([...choice.labelIds.map((id) => ({ id })), ...(typed ? [typed] : [])])
+  const chosen = uniqueRefs([...choice.labelIds.map((id) => ({ id })), ...(typed ? [typed] : [])])
 
   // A picked value is matched by its name, not resolved, so an unpicked value never creates a label
   const picked = (column?.picked ?? []).map(normalizeLabelName).filter(Boolean)
@@ -143,33 +161,39 @@ export const buildLabelPlan = ({ labels, max, rowCount, verdicts, choice, column
   // Resolved first, so the names of the picked values are created in the order they were picked
   column?.picked.forEach((value) => resolver.resolve(value))
 
-  const counts = new Map<string, LabelCount>()
-  boxRefs.forEach((ref) => counts.set(refKey(ref), { label: ref, members: 0 }))
-  const rows: LabelPlan['rows'] = []
-  let reached = 0
-  let newMembers = 0
+  const considered = rows.filter((row) => verdicts[row]?.status !== 'review')
+  const newCount = considered.filter((row) => verdicts[row]?.status === 'new').length
+  // With nothing sent the choice stands; otherwise scope "all" and "new" mean the same when all or none are new
+  const scope: LabelScope =
+    considered.length === 0
+      ? choice.scope
+      : newCount === considered.length
+        ? 'new'
+        : newCount === 0
+          ? 'all'
+          : choice.scope
 
-  for (let row = 0; row < rowCount; row++) {
+  const counts = new Map<string, LabelCount>()
+  chosen.forEach((ref) => counts.set(refKey(ref), { label: ref, members: 0 }))
+  const planRows: LabelPlan['rows'] = []
+  let reached = 0
+
+  for (const row of considered) {
     const verdict = verdicts[row]
     const isNew = verdict?.status === 'new'
-    if (isNew) newMembers++
-    const reachedByBox = choice.scope === 'all' || isNew
+    const reachedByBox = scope === 'all' || isNew
     if (reachedByBox) reached++
 
     const rawValue = column?.values[row] ?? ''
     const columnRefs = isPicked(rawValue) ? [resolver.resolve(rawValue)] : []
-    const ownRefs = uniqueRefs(
-      [...(choice.scope === 'new' && isNew ? boxRefs : []), ...columnRefs].filter(
-        (ref): ref is LabelRef => ref !== undefined
-      )
-    )
-    if (ownRefs.length > 0) rows.push({ row, labels: ownRefs })
+    const defined = (refs: (LabelRef | undefined)[]) => refs.filter((ref): ref is LabelRef => ref !== undefined)
+    const ownRefs = uniqueRefs(defined([...(scope === 'new' && isNew ? chosen : []), ...columnRefs]))
+    if (ownRefs.length > 0) planRows.push({ row, labels: ownRefs })
 
-    const reachedRefs = uniqueRefs(
-      [...(reachedByBox ? boxRefs : []), ...columnRefs].filter((ref): ref is LabelRef => ref !== undefined)
-    )
-    for (const ref of reachedRefs) {
-      if ('id' in ref && verdict?.newLabels && !verdict.newLabels.includes(ref.id)) continue
+    // A matched member sends only what it lacks, so a missing newLabels means it has them all
+    const gained = verdict?.memberId !== undefined ? (verdict.newLabels ?? []) : verdict?.newLabels
+    for (const ref of uniqueRefs(defined([...(reachedByBox ? chosen : []), ...columnRefs]))) {
+      if ('id' in ref && gained && !gained.includes(ref.id)) continue
       const key = refKey(ref)
       const count = counts.get(key) ?? { label: ref, members: 0 }
       count.members++
@@ -177,17 +201,21 @@ export const buildLabelPlan = ({ labels, max, rowCount, verdicts, choice, column
     }
   }
 
+  const sent = considered.length
   const free = Math.max(0, max - labels.length)
+  const createdNames = resolver.create
   return {
-    create: resolver.create,
-    chosen: boxRefs,
-    labels: choice.scope === 'all' ? boxRefs : [],
-    rows,
+    create: createdNames,
+    scope,
+    chosen,
+    chosenCounts: chosen.map((ref) => counts.get(refKey(ref)) ?? { label: ref, members: 0 }),
+    labels: scope === 'all' ? chosen : [],
+    rows: planRows,
     counts: Array.from(counts.values()),
     reached,
-    members: { total: rowCount, new: newMembers },
+    members: { total: sent, new: newCount },
     free,
-    noRoom: resolver.create.length > free,
+    noRoom: createdNames.length > free,
     invalid: resolver.invalid,
   }
 }
@@ -207,21 +235,27 @@ export const resolveLabelRefs = (plan: LabelPlan, createdIdsByName: Record<strin
 }
 
 /**
- * The most common values of a labels column, each marked as an existing label, a new one within the free slots, or
- * one that has no room. The box's new name takes a slot first, as the import creates it first.
+ * The most common values of a labels column. A value can be ticked when it is ticked already, an existing label, or
+ * there is room left: the free slots less the box's new label and the new values already ticked.
  */
 export const columnLabelValues = (
   labels: MemberLabel[],
   max: number,
   values: string[],
-  newName: string | null
-): ColumnValue[] => {
+  newName: string | null,
+  picked: string[]
+): ColumnLabelValues => {
   const resolver = labelResolver(labels)
   const typed = newName === null ? undefined : resolver.resolve(newName)
   const boxKeys = new Set(typed ? [refKey(typed)] : [])
-  let slots = Math.max(0, max - labels.length) - (typed && 'name' in typed ? 1 : 0)
+  const pickedKeys = new Set(
+    picked
+      .map((value) => resolver.resolve(value))
+      .filter((ref): ref is LabelRef => ref !== undefined)
+      .map(refKey)
+  )
 
-  type Group = { value: string; members: number; ref?: LabelRef; error?: LabelNameError }
+  type Group = { value: string; members: number; ref?: LabelRef; error?: LabelNameError; key: string }
   const groups = new Map<string, Group>()
   for (const raw of values) {
     const value = normalizeLabelName(raw)
@@ -229,30 +263,34 @@ export const columnLabelValues = (
     const ref = resolver.resolve(value)
     const key = ref ? refKey(ref) : `invalid:${value}`
     const group = groups.get(key) ?? {
+      key,
       value,
       members: 0,
       ref,
-      error: ref ? undefined : labelNameError(value, []) || undefined,
+      error: ref ? undefined : (labelNameError(value, []) ?? undefined),
     }
     group.members++
     groups.set(key, group)
   }
+  const sorted = Array.from(groups.values()).sort((a, b) => b.members - a.members)
 
-  return Array.from(groups.values())
-    .sort((a, b) => b.members - a.members)
-    .slice(0, MAX_COLUMN_VALUES)
-    .map(({ value, members, ref, error }): ColumnValue => {
-      if (error) return { value, members, state: 'invalid', error }
-      if (!ref) return { value, members, state: 'invalid' }
-      if ('id' in ref) {
-        const existing = labels.find((label) => label.id === ref.id)
-        return { value, members, state: 'existing', existing: existing?.name }
-      }
-      if (boxKeys.has(refKey(ref))) return { value, members, state: 'new' }
-      if (slots > 0) {
-        slots--
-        return { value, members, state: 'new' }
-      }
-      return { value, members, state: 'no_room' }
-    })
+  // A new label takes a slot, except the box's own new label, which is counted once already
+  const boxNew = typed && 'name' in typed ? 1 : 0
+  const tickedNew = sorted.filter(
+    (group) => group.ref && 'name' in group.ref && pickedKeys.has(group.key) && !boxKeys.has(group.key)
+  ).length
+  const remaining = Math.max(0, Math.max(0, max - labels.length) - boxNew - tickedNew)
+
+  const shown = sorted.slice(0, MAX_COLUMN_VALUES).map(({ key, value, members, ref, error }): ColumnValue => {
+    if (error) return { value, members, state: 'invalid', error }
+    if (!ref) return { value, members, state: 'invalid' }
+    if ('id' in ref) {
+      const existing = labels.find((label) => label.id === ref.id)
+      return { value, members, state: 'existing', existing: existing?.name }
+    }
+    if (boxKeys.has(key) || pickedKeys.has(key) || remaining > 0) return { value, members, state: 'new' }
+    return { value, members, state: 'no_room' }
+  })
+
+  return { values: shown, more: sorted.length - shown.length, remaining }
 }
