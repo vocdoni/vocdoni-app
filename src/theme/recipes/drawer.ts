@@ -62,6 +62,8 @@ export const Drawer = defineSlotRecipe({
         content: { bg: 'surface.overlay' },
         header: { flexDirection: 'column', alignItems: 'flex-start', pe: '12' },
         description: { textStyle: 'body-sm', color: 'fg.muted' },
+        // The actions stay pinned under the body, ruled off from it.
+        footer: { borderTopWidth: 'hairline', borderColor: 'border' },
       },
     },
   },
