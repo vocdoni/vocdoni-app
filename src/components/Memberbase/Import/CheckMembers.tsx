@@ -2,7 +2,7 @@ import { Grid, Icon, Stack, Table, Text, VisuallyHidden } from '@chakra-ui/react
 import { useTranslation } from 'react-i18next'
 import type { Table as FileTable } from '~components/Spreadsheet/readTable'
 import { ForwardIcon } from '~theme/icons'
-import type { MemberFieldId } from '../fields'
+import { MEMBER_FIELD_IDS, type MemberFieldId } from '../fields'
 import type { CheckRow } from './checkPlan'
 import type { MemberRecord } from './detectIssues'
 
@@ -122,39 +122,42 @@ export const ChangedMembers = ({ table, records, rows, title, labelOf }: CheckMe
               </Table.Cell>
               <Table.Cell gridColumn={{ base: '1 / -1', md: 'auto' }}>
                 <Stack as='ul' gap='1'>
-                  {(verdict.changes ?? []).map((change) => {
-                    const label = labelOf(change.field)
-                    const was = t('members.import.check.was', { defaultValue: 'was' })
-                    const now = t('members.import.check.now', { defaultValue: 'now' })
-                    return (
-                      <Grid
-                        as='li'
-                        key={change.field}
-                        templateColumns='minmax(0, 1fr) minmax(0, 2fr) auto minmax(0, 2fr)'
-                        gap='2'
-                        alignItems='center'
-                      >
-                        <Text textStyle='caption' color='fg.subtle' truncate>
-                          {label}
-                        </Text>
-                        {change.from ? (
-                          <Text as='del' textStyle='body-sm' color='fg.subtle' truncate>
-                            <VisuallyHidden>{was}: </VisuallyHidden>
-                            {change.from}
+                  {(verdict.changes ?? [])
+                    .filter((change) => (MEMBER_FIELD_IDS as readonly string[]).includes(change.field))
+                    .map((change) => {
+                      const label = labelOf(change.field)
+                      const was = t('members.import.check.was', { defaultValue: 'was' })
+                      const now = t('members.import.check.now', { defaultValue: 'now' })
+                      return (
+                        <Grid
+                          as='li'
+                          key={change.field}
+                          templateColumns='minmax(0, 1fr) minmax(0, 2fr) auto minmax(0, 2fr)'
+                          gap='2'
+                          alignItems='center'
+                        >
+                          <Text textStyle='caption' color='fg.subtle' truncate>
+                            {label}
                           </Text>
-                        ) : (
-                          <Text textStyle='body-sm' color='fg.subtle' truncate>
-                            {t('members.import.check.empty', { defaultValue: 'Empty' })}
+                          {change.from ? (
+                            <Text as='del' textStyle='body-sm' color='fg.subtle' truncate>
+                              <VisuallyHidden>{was}: </VisuallyHidden>
+                              {change.from}
+                            </Text>
+                          ) : (
+                            <Text textStyle='body-sm' color='fg.subtle' truncate>
+                              <VisuallyHidden>{was}: </VisuallyHidden>
+                              {t('members.import.check.empty', { defaultValue: 'Empty' })}
+                            </Text>
+                          )}
+                          <Icon as={ForwardIcon} color='fg.faint' aria-hidden />
+                          <Text textStyle='body-strong' truncate>
+                            <VisuallyHidden>{now}: </VisuallyHidden>
+                            {records[row][change.field as MemberFieldId] ?? ''}
                           </Text>
-                        )}
-                        <Icon as={ForwardIcon} color='fg.faint' aria-hidden />
-                        <Text textStyle='body-strong' truncate>
-                          <VisuallyHidden>{now}: </VisuallyHidden>
-                          {records[row][change.field as MemberFieldId] ?? ''}
-                        </Text>
-                      </Grid>
-                    )
-                  })}
+                        </Grid>
+                      )
+                    })}
                 </Stack>
               </Table.Cell>
             </Table.Row>

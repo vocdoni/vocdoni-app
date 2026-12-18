@@ -1,11 +1,18 @@
 import { Button, Card, Field, Flex, Grid, Icon, Input, Stack, Text } from '@chakra-ui/react'
-import { type KeyboardEvent, useId, useState } from 'react'
+import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { MemberMatchReason } from '~queries/member-imports'
 import { InfoIcon, WarningIcon } from '~theme/icons'
 import { type MemberFieldId, useMemberFields } from '../fields'
 import type { DroppableField, ProblemKind, ReviewRow } from './checkPlan'
-import type { DuplicateGroup, MemberRecord } from './detectIssues'
+import {
+  type DuplicateGroup,
+  hasInvalidPassword,
+  hasNoName,
+  isValidEmail,
+  isValidPhone,
+  type MemberRecord,
+} from './detectIssues'
 
 /** The field a problem's inline fix edits */
 const PROBLEM_FIELD: Partial<Record<ProblemKind, MemberFieldId>> = {
@@ -22,6 +29,9 @@ const WITHOUT: Partial<Record<ProblemKind, DroppableField>> = {
   invalid_phone: 'phone',
   invalid_birth_date: 'birthDate',
 }
+
+/** A row answered here that no longer needs a look, listed under To review until it is looked at again */
+export type Answer = { kind: 'fixed' } | { kind: 'without'; field: DroppableField }
 
 /** The words the check step and its download use for a review row */
 export const useCheckTexts = () => {
@@ -79,46 +89,44 @@ export const useCheckTexts = () => {
   }
 }
 
-export type InputRef = (element: HTMLInputElement | null) => void
-
-export type CheckReviewCardProps = {
-  item: ReviewRow
-  /** The row number in the admin's spreadsheet */
-  rowNumber: number
-  record: MemberRecord
-  /** The file's duplicate group the row is in, if any */
-  group?: DuplicateGroup
-  /** The row the duplicate group keeps, if it has one */
-  keptRow?: number
-  inputRef: (row: number, field: MemberFieldId) => InputRef
-  onFix: (row: number, field: MemberFieldId, value: string) => void
-  onWithout: (row: number, field: DroppableField) => void
-  onKeep: (groupId: string, row: number | null) => void
-  onOut: (row: number, out: boolean) => void
-  onRestore: (row: number) => void
-  /** Enter saved a fix: focus moves to the next card */
-  onNext: (row: number) => void
+/** The label of a member field, as the form names it */
+export const useFieldLabel = () => {
+  const fields = useMemberFields()
+  return (field: string) => fields.find((entry) => entry.id === field)?.label ?? field
 }
 
 type FixInputProps = {
   field: MemberFieldId
   label: string
   value: string
-  inputRef: InputRef
-  onSave: (value: string, moveOn: boolean) => void
+  /** The `row:field` key the list reads to move focus */
+  fixKey: string
+  /** An open problem the check reports for this value, until a re-check clears it */
+  serverError?: string
+  validate: (value: string) => string | undefined
+  onSave: (value: string) => void
 }
 
-/** The inline fix of one value: Enter saves it and moves on, "Save the fix" saves it and stays */
-const FixInput = ({ field, label, value, inputRef, onSave }: FixInputProps) => {
+/** The inline fix of one value: Enter and "Save the fix" both save it, and an invalid value stays in the field */
+const FixInput = ({ field, label, value, fixKey, serverError, validate, onSave }: FixInputProps) => {
   const { t } = useTranslation()
   const [draft, setDraft] = useState(value)
+  const [error, setError] = useState<string>()
+  const shown = error ?? serverError
+
+  const save = () => {
+    const next = draft.trim()
+    const message = validate(next)
+    setError(message)
+    if (!message) onSave(next)
+  }
 
   return (
-    <Field.Root>
+    <Field.Root invalid={!!shown}>
       <Field.Label>{label}</Field.Label>
       <Flex gap='2' wrap='wrap'>
         <Input
-          ref={inputRef}
+          data-fix={fixKey}
           size='sm'
           flex='1'
           minW='0'
@@ -127,18 +135,33 @@ const FixInput = ({ field, label, value, inputRef, onSave }: FixInputProps) => {
           autoComplete={field === 'password' ? 'new-password' : 'off'}
           value={draft}
           onChange={(event) => setDraft(event.currentTarget.value)}
-          onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
+          onKeyDown={(event) => {
             if (event.key !== 'Enter') return
             event.preventDefault()
-            onSave(draft, true)
+            save()
           }}
         />
-        <Button type='button' size='sm' variant='outline' onClick={() => onSave(draft, false)}>
+        <Button type='button' size='sm' variant='outline' onClick={save}>
           {t('members.import.check.save_fix', { defaultValue: 'Save the fix' })}
         </Button>
       </Flex>
+      {shown && <Field.ErrorText>{shown}</Field.ErrorText>}
     </Field.Root>
   )
+}
+
+export type CheckReviewCardProps = {
+  item: ReviewRow
+  /** The row number in the admin's spreadsheet */
+  rowNumber: number
+  record: MemberRecord
+  onFix: (row: number, field: MemberFieldId, value: string) => void
+  onWithout: (row: number, field: DroppableField, without: boolean) => void
+  onOut: (row: number, out: boolean) => void
+  /** Puts a row left out back to review */
+  onRestore: (row: number) => void
+  /** Moves focus on after a value is saved */
+  onNext: (row: number, field: MemberFieldId) => void
 }
 
 /** A row the check keeps for the admin: a fix row with its inline fixes, or a row queued for Members */
@@ -146,31 +169,36 @@ export const CheckReviewCard = ({
   item,
   rowNumber,
   record,
-  group,
-  keptRow,
-  inputRef,
   onFix,
   onWithout,
-  onKeep,
   onOut,
   onRestore,
   onNext,
 }: CheckReviewCardProps) => {
   const { t } = useTranslation()
   const texts = useCheckTexts()
-  const fields = useMemberFields()
+  const labelOf = useFieldLabel()
   const nameId = useId()
   const { row, out } = item
   const name = [record.name, record.surname].filter(Boolean).join(' ')
-  const labelOf = (field: MemberFieldId) => fields.find((entry) => entry.id === field)?.label ?? field
 
-  const save = (field: MemberFieldId, value: string, moveOn: boolean) => {
-    if (value.trim() !== (record[field] ?? '').trim()) onFix(row, field, value.trim())
-    if (moveOn) onNext(row)
+  // The rules the file's own check applies, on the value as typed
+  const validate = (field: MemberFieldId, value: string) => {
+    const edited: MemberRecord = { ...record, [field]: value }
+    if (field === 'email' && value && !isValidEmail(value)) return texts.problem.invalid_email
+    if (field === 'phone' && value && !isValidPhone(value)) return texts.problem.invalid_phone
+    if (field === 'name' && hasNoName(edited)) return texts.problem.no_name
+    if (field === 'password' && hasInvalidPassword(edited)) return texts.problem.invalid_password
+    return undefined
+  }
+
+  const save = (field: MemberFieldId, value: string) => {
+    if (value !== (record[field] ?? '').trim()) onFix(row, field, value)
+    onNext(row, field)
   }
 
   return (
-    <Card.Body role='group' aria-labelledby={nameId}>
+    <Card.Body role='group' aria-labelledby={nameId} data-row={row}>
       <Grid templateColumns={{ base: '1fr', lg: 'minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr)' }} gap='4'>
         <Stack gap='0.5' minW='0'>
           <Text textStyle='figure' color='fg.muted'>
@@ -182,10 +210,7 @@ export const CheckReviewCard = ({
           </Text>
           {record.memberNumber && (
             <Text textStyle='caption' color='fg.subtle' className='ph-no-capture'>
-              {t('members.import.check.member_number', {
-                number: record.memberNumber,
-                defaultValue: 'No. {{number}}',
-              })}
+              {t('members.import.check.member_number', { number: record.memberNumber, defaultValue: 'No. {{number}}' })}
             </Text>
           )}
         </Stack>
@@ -194,27 +219,33 @@ export const CheckReviewCard = ({
           {item.kind === 'fix' ? (
             item.problems.map((problem) => {
               const field = PROBLEM_FIELD[problem]
+              // A birth date still invalid after a re-check is shown as the field's error, not twice
+              const asError = !out && problem === 'invalid_birth_date'
               return (
                 <Stack key={problem} gap='2'>
-                  <Flex gap='1.5' align='flex-start'>
-                    <Icon
-                      as={out ? InfoIcon : WarningIcon}
-                      color={out ? 'fg.muted' : 'fg.warning'}
-                      flexShrink={0}
-                      aria-hidden
-                    />
-                    <Text textStyle='body-sm' color={out ? 'fg.muted' : 'fg.warning'}>
-                      {texts.problem[problem]}
-                    </Text>
-                  </Flex>
+                  {!asError && (
+                    <Flex gap='1.5' align='flex-start'>
+                      <Icon
+                        as={out ? InfoIcon : WarningIcon}
+                        color={out ? 'fg.muted' : 'fg.warning'}
+                        flexShrink={0}
+                        aria-hidden
+                      />
+                      <Text textStyle='body-sm' color={out ? 'fg.muted' : 'fg.warning'}>
+                        {texts.problem[problem]}
+                      </Text>
+                    </Flex>
+                  )}
                   {field && !out && (
                     <FixInput
                       key={`${field}:${record[field] ?? ''}`}
                       field={field}
                       label={labelOf(field)}
                       value={record[field] ?? ''}
-                      inputRef={inputRef(row, field)}
-                      onSave={(value, moveOn) => save(field, value, moveOn)}
+                      fixKey={`${row}:${field}`}
+                      serverError={asError ? texts.problem.invalid_birth_date : undefined}
+                      validate={(value) => validate(field, value)}
+                      onSave={(value) => save(field, value)}
                     />
                   )}
                 </Stack>
@@ -254,22 +285,148 @@ export const CheckReviewCard = ({
               item.problems.map((problem) => {
                 const field = WITHOUT[problem]
                 return field ? (
-                  <Button key={problem} type='button' size='sm' variant='outline' onClick={() => onWithout(row, field)}>
+                  <Button
+                    key={problem}
+                    type='button'
+                    size='sm'
+                    variant='outline'
+                    onClick={() => onWithout(row, field, true)}
+                  >
                     {texts.without[field]}
                   </Button>
                 ) : null
               })}
-            {group && keptRow !== row && (
-              <Button type='button' size='sm' variant='outline' onClick={() => onKeep(group.id, row)}>
-                {t('members.import.check.keep_this', { defaultValue: 'Keep this one' })}
-              </Button>
-            )}
             <Button type='button' size='sm' variant='outline' onClick={() => onOut(row, true)}>
               {t('members.import.check.dont_import', { defaultValue: 'Don’t import it' })}
             </Button>
           </Stack>
         )}
       </Grid>
+    </Card.Body>
+  )
+}
+
+export type AnsweredCardProps = {
+  row: number
+  rowNumber: number
+  record: MemberRecord
+  answer: Answer
+  onRestore: () => void
+}
+
+/** A row answered here that no longer needs a look: muted, with the undo where the answer can be taken back */
+export const AnsweredCard = ({ row, rowNumber, record, answer, onRestore }: AnsweredCardProps) => {
+  const { t } = useTranslation()
+  const labelOf = useFieldLabel()
+  const nameId = useId()
+  const name = [record.name, record.surname].filter(Boolean).join(' ')
+  const message =
+    answer.kind === 'fixed'
+      ? t('members.import.check.answered_fixed', { defaultValue: 'Fixed' })
+      : t('members.import.check.answered_without', {
+          field: labelOf(answer.field).toLowerCase(),
+          defaultValue: 'Imported without {{field}}',
+        })
+
+  return (
+    <Card.Body role='group' aria-labelledby={nameId} data-row={row}>
+      <Grid templateColumns={{ base: '1fr', lg: 'minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr)' }} gap='4'>
+        <Stack gap='0.5' minW='0'>
+          <Text textStyle='figure' color='fg.muted'>
+            {t('members.import.check.row', { row: rowNumber, defaultValue: 'Row {{row}}' })}
+          </Text>
+          <Text id={nameId} textStyle='body-strong' truncate className='ph-no-capture'>
+            {name || t('members.import.check.no_name', { defaultValue: 'No name' })}
+          </Text>
+        </Stack>
+        <Flex gap='1.5' align='flex-start' alignSelf='start'>
+          <Icon as={InfoIcon} color='fg.muted' flexShrink={0} aria-hidden />
+          <Text textStyle='body-sm' color='fg.muted'>
+            {message}
+          </Text>
+        </Flex>
+        {answer.kind === 'without' && (
+          <Flex alignSelf='start'>
+            <Button type='button' variant='text-action' onClick={onRestore}>
+              {t('members.import.check.look_again', { defaultValue: 'Look at it again' })}
+            </Button>
+          </Flex>
+        )}
+      </Grid>
+    </Card.Body>
+  )
+}
+
+export type DuplicateCardProps = {
+  group: DuplicateGroup
+  records: MemberRecord[]
+  rowNumberOf: (row: number) => number
+  /** The row the group keeps, if it has one */
+  keptRow?: number
+  /** The rows left out by the admin */
+  out: Set<number>
+  onKeep: (groupId: string, row: number | null) => void
+  onOut: (row: number, out: boolean) => void
+}
+
+/** The rows of a file duplicate, as one card: the admin keeps one row, or leaves them all out */
+export const DuplicateCard = ({ group, records, rowNumberOf, keptRow, out, onKeep, onOut }: DuplicateCardProps) => {
+  const { t } = useTranslation()
+  const labelOf = useFieldLabel()
+
+  return (
+    <Card.Body data-row={group.rows[0]}>
+      <Stack gap='3'>
+        <Text textStyle='body-sm' color='fg.muted'>
+          {t('members.import.check.duplicate_same', {
+            fields: group.keys.map((key) => labelOf(key)).join(', '),
+            defaultValue: 'Same {{fields}}',
+          })}
+        </Text>
+        {/* ph-no-capture: the rows are the members' own data */}
+        <Stack as='ul' gap='3' className='ph-no-capture'>
+          {group.rows.map((row) => {
+            const record = records[row]
+            const values = [record.name, record.surname, record.email, record.memberNumber].filter(Boolean).join(' · ')
+            const state = keptRow === row ? 'kept' : keptRow !== undefined ? 'dropped' : out.has(row) ? 'out' : 'open'
+            return (
+              <Flex as='li' key={row} gap='3' align='center' wrap='wrap'>
+                <Text textStyle='figure' color='fg.muted' flexShrink={0}>
+                  {t('members.import.check.row', { row: rowNumberOf(row), defaultValue: 'Row {{row}}' })}
+                </Text>
+                <Text textStyle='body-sm' color='fg.muted' truncate flex='1' minW='0'>
+                  {values}
+                </Text>
+                {state === 'open' ? (
+                  <Flex gap='2' wrap='wrap'>
+                    <Button type='button' size='sm' variant='outline' onClick={() => onKeep(group.id, row)}>
+                      {t('members.import.check.keep_this', { defaultValue: 'Keep this one' })}
+                    </Button>
+                    <Button type='button' size='sm' variant='outline' onClick={() => onOut(row, true)}>
+                      {t('members.import.check.dont_import', { defaultValue: 'Don’t import it' })}
+                    </Button>
+                  </Flex>
+                ) : (
+                  <Flex gap='3' align='center' wrap='wrap'>
+                    <Text textStyle='body-sm' color='fg.muted'>
+                      {state === 'kept'
+                        ? t('members.import.check.kept', { defaultValue: 'Kept' })
+                        : t('members.import.check.not_imported', { defaultValue: 'Not imported' })}
+                    </Text>
+                    <Button
+                      type='button'
+                      variant='text-action'
+                      onClick={() => (state === 'out' ? onOut(row, false) : onKeep(group.id, null))}
+                    >
+                      {t('members.import.check.look_again', { defaultValue: 'Look at it again' })}
+                    </Button>
+                  </Flex>
+                )}
+              </Flex>
+            )
+          })}
+        </Stack>
+      </Stack>
     </Card.Body>
   )
 }

@@ -1,5 +1,5 @@
 import { Button, Card, Flex, Grid, Icon, RadioCard, Stack, Stat, Text } from '@chakra-ui/react'
-import { type ReactNode, useRef, useState } from 'react'
+import { Fragment, type ReactNode, useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PrevNextPagination } from '~components/Pagination/PrevNextPagination'
 import type { Table as FileTable } from '~components/Spreadsheet/readTable'
@@ -9,7 +9,7 @@ import { ListLoader } from '~components/ui/Loader'
 import { SectionHeader } from '~components/ui/SectionHeader'
 import { BackIcon, CheckIcon, DownloadFileIcon, InfoIcon, ShieldCheckIcon, WarningIcon } from '~theme/icons'
 import { csvDialect, downloadTextFile, toCsv } from '~utils/csv'
-import { type MemberFieldId, useMemberFields } from '../fields'
+import { type MemberFieldId } from '../fields'
 import type { ColumnTarget } from './autoMatch'
 import {
   type CheckAnswers,
@@ -20,7 +20,14 @@ import {
   type ReviewRow,
 } from './checkPlan'
 import { ChangedMembers, NewMembers } from './CheckMembers'
-import { CheckReviewCard, useCheckTexts } from './CheckReviewCard'
+import {
+  type Answer,
+  AnsweredCard,
+  CheckReviewCard,
+  DuplicateCard,
+  useCheckTexts,
+  useFieldLabel,
+} from './CheckReviewCard'
 import type { DuplicateGroup, IssueReport, MemberRecord } from './detectIssues'
 import { type FailedRow, type JobError, failedRowsSheet } from './failedRows'
 
@@ -48,7 +55,8 @@ export type CheckStepProps = {
   onRetry: () => void
   /** Keeps a row of a duplicate group; a `null` row reopens the group */
   onKeep: (groupId: string, row: number | null) => void
-  onWithout: (row: number, field: DroppableField) => void
+  /** Imports a row without a value, or takes that back with `without` false */
+  onWithout: (row: number, field: DroppableField, without: boolean) => void
   onOut: (row: number, out: boolean) => void
   onFix: (row: number, field: MemberFieldId, value: string) => void
   onBack: () => void
@@ -67,6 +75,11 @@ const RULE_ICON = { safe: ShieldCheckIcon, info: InfoIcon, warn: WarningIcon }
 const RULE_COLOR = { safe: 'fg.success', info: 'fg.muted', warn: 'fg.warning' } as const
 
 type Rule = { key: string; tone: keyof typeof RULE_ICON; text: string }
+
+/** A list entry of the review group: one row's card, or a file duplicate's card */
+type ReviewEntry =
+  | { kind: 'row'; row: number; item?: ReviewRow; answer?: Answer }
+  | { kind: 'group'; group: DuplicateGroup }
 
 /** The check step: what the file does to the members, the group's rows, and the import's button */
 export const CheckStep = ({
@@ -92,60 +105,183 @@ export const CheckStep = ({
 }: CheckStepProps) => {
   const { t, i18n } = useTranslation()
   const format = (value: number) => value.toLocaleString(i18n.resolvedLanguage)
-  const fields = useMemberFields()
-  const labelOf = (field: string) => fields.find((entry) => entry.id === field)?.label ?? field
+  const labelOf = useFieldLabel()
   const texts = useCheckTexts()
+  const nothingId = useId()
   const { counts } = plan
 
   const [picked, setPicked] = useState<CheckGroup | null>(null)
   const [pageIndex, setPageIndex] = useState(0)
+  // Rows answered here, and what was said about the last answer: both start afresh with each group
+  const [answered, setAnswered] = useState<Map<number, Answer>>(new Map())
+  const [status, setStatus] = useState<string | null>(null)
   const group = picked ?? defaultGroup(counts)
-  const inputs = useRef(new Map<string, HTMLInputElement>())
+  const listRef = useRef<HTMLDivElement>(null)
+  // Set when Enter moves to the next page, so the first fix there is focused after it renders
+  const focusFirstFix = useRef(false)
 
-  const total = counts[group]
+  useEffect(() => {
+    if (!focusFirstFix.current) return
+    focusFirstFix.current = false
+    const first = listRef.current?.querySelector<HTMLInputElement>('input[data-fix]')
+    first?.focus()
+    first?.select()
+  })
+
+  const byRow = new Map(plan.groups.review.map((item) => [item.row, item]))
+  const groupOf = (row: number) => report.duplicates.find((duplicate) => duplicate.rows.includes(row))
+  const rowNumber = (row: number) => table.rowNumbers[row]
+
+  // The review list: a card per row, one card per file duplicate, and the rows answered here that left review
+  const reviewEntries = (): ReviewEntry[] => {
+    const shownGroups = new Set(
+      report.duplicates
+        .filter((duplicate) => duplicate.rows.some((row) => byRow.has(row)))
+        .map((duplicate) => duplicate.id)
+    )
+    const rows = [...new Set([...byRow.keys(), ...answered.keys()])].sort((a, b) => a - b)
+    const entries: ReviewEntry[] = []
+    const emitted = new Set<string>()
+    for (const row of rows) {
+      const duplicate = groupOf(row)
+      const item = byRow.get(row)
+      if (duplicate && shownGroups.has(duplicate.id)) {
+        if (!emitted.has(duplicate.id)) {
+          emitted.add(duplicate.id)
+          entries.push({ kind: 'group', group: duplicate })
+        }
+        // The group's card holds a duplicate's own problem; the row keeps a card only for its other problems
+        if (item?.kind === 'fix') {
+          const rest = item.problems.filter((problem) => problem !== 'duplicate_in_file')
+          if (rest.length > 0) entries.push({ kind: 'row', row, item: { ...item, problems: rest } })
+          continue
+        }
+      }
+      if (item) entries.push({ kind: 'row', row, item })
+      else if (answered.has(row)) entries.push({ kind: 'row', row, answer: answered.get(row) })
+    }
+    return entries
+  }
+  const reviewList = group === 'review' ? reviewEntries() : []
+
+  const total = group === 'review' ? reviewList.length : counts[group]
   const pages = Math.max(1, Math.ceil(total / PAGE))
   const page = Math.min(pageIndex, pages - 1)
   const from = page * PAGE
-  const reviewPage = group === 'review' ? plan.groups.review.slice(from, from + PAGE) : []
+  const reviewPage = reviewList.slice(from, from + PAGE)
   const memberPage = group === 'review' ? [] : plan.groups[group].slice(from, from + PAGE)
 
   const pick = (next: CheckGroup) => {
     setPicked(next)
     setPageIndex(0)
+    setAnswered(new Map())
+    setStatus(null)
   }
 
-  const groupOf = (row: number) => report.duplicates.find((duplicate) => duplicate.rows.includes(row))
+  const answer = (row: number, next: Answer | null) =>
+    setAnswered((previous) => {
+      const updated = new Map(previous)
+      if (next) updated.set(row, next)
+      else updated.delete(row)
+      return updated
+    })
+
+  // Moves focus to the next card, once the answer has taken the current one out of the list's order
+  const focusCardAfter = (row: number) => {
+    const cards = [...(listRef.current?.querySelectorAll<HTMLElement>('[data-row]') ?? [])]
+    const next = cards.find((card) => Number(card.dataset.row) > row)
+    const control = next?.querySelector<HTMLElement>('input, button')
+    ;(control ?? listRef.current)?.focus()
+  }
+
+  // Enter, or Save, moves to the next value in the list: the row's next problem, then the next card, then the next page
+  const focusNext = (row: number, field: MemberFieldId) => {
+    const fixes = [...(listRef.current?.querySelectorAll<HTMLInputElement>('input[data-fix]') ?? [])]
+    const index = fixes.findIndex((input) => input.dataset.fix === `${row}:${field}`)
+    const next = fixes[index + 1]
+    if (next) {
+      next.focus()
+      next.select()
+    } else if (page < pages - 1) {
+      focusFirstFix.current = true
+      setPageIndex(page + 1)
+    } else {
+      focusCardAfter(row)
+    }
+  }
+
+  const fixRow = (row: number, field: MemberFieldId, value: string) => {
+    onFix(row, field, value)
+    answer(row, { kind: 'fixed' })
+    setStatus(
+      t('members.import.check.status_fixed', {
+        row: rowNumber(row),
+        defaultValue: 'Row {{row}} fixed. It is checked again.',
+      })
+    )
+  }
+
+  const withoutRow = (row: number, field: DroppableField, without: boolean) => {
+    onWithout(row, field, without)
+    if (without) {
+      answer(row, { kind: 'without', field })
+      setStatus(
+        t('members.import.check.status_without', {
+          row: rowNumber(row),
+          field: labelOf(field).toLowerCase(),
+          defaultValue: 'Row {{row}} will be imported without its {{field}}.',
+        })
+      )
+      focusCardAfter(row)
+    } else {
+      answer(row, null)
+      setStatus(
+        t('members.import.check.status_checked', { row: rowNumber(row), defaultValue: 'Row {{row}} is checked again.' })
+      )
+    }
+  }
+
+  const outRow = (row: number, out: boolean) => {
+    onOut(row, out)
+    setStatus(
+      out
+        ? t('members.import.check.status_out', {
+            row: rowNumber(row),
+            defaultValue: 'Row {{row}} will not be imported.',
+          })
+        : t('members.import.check.status_checked', {
+            row: rowNumber(row),
+            defaultValue: 'Row {{row}} is checked again.',
+          })
+    )
+    focusCardAfter(row)
+  }
+
+  const keepRow = (groupId: string, row: number | null) => {
+    onKeep(groupId, row)
+    setStatus(
+      row === null
+        ? t('members.import.check.status_reopened', { defaultValue: 'The group is open again.' })
+        : t('members.import.check.status_kept', {
+            row: rowNumber(row),
+            defaultValue: 'Row {{row}} is kept. The other rows of its group are not imported.',
+          })
+    )
+    if (row !== null) focusCardAfter(row)
+  }
 
   // A row whose duplicate group keeps another row is put back by reopening the group
   const restore = (row: number) => {
     const duplicate = groupOf(row)
-    if (duplicate && answers.keeps[duplicate.id] !== undefined && !answers.out.has(row)) onKeep(duplicate.id, null)
-    else onOut(row, false)
-  }
-
-  const inputRef = (row: number, field: MemberFieldId) => (element: HTMLInputElement | null) => {
-    const key = `${row}:${field}`
-    if (element) inputs.current.set(key, element)
-    else inputs.current.delete(key)
-  }
-
-  // Enter on a fix moves to the next card on the page that has an input
-  const focusNext = (row: number) => {
-    const index = reviewPage.findIndex((item) => item.row === row)
-    for (const item of reviewPage.slice(index + 1)) {
-      const next = [...inputs.current].find(([key]) => key.startsWith(`${item.row}:`))
-      if (next) {
-        next[1].focus()
-        return
-      }
-    }
+    if (duplicate && answers.keeps[duplicate.id] !== undefined && !answers.out.has(row)) keepRow(duplicate.id, null)
+    else outRow(row, false)
   }
 
   const download = () => {
     const reasonOf = (message: string): JobError => ({ line: null, lineEnd: null, reason: 'other', message })
     const failed: FailedRow[] = plan.groups.review.map((item) => ({
       tableRow: item.row,
-      rowNumber: table.rowNumbers[item.row],
+      rowNumber: rowNumber(item.row),
       reasons:
         item.kind === 'fix'
           ? item.problems.map((problem) => reasonOf(texts.problem[problem]))
@@ -222,55 +358,59 @@ export const CheckStep = ({
     },
   ]
 
-  // Literal keys, so the extractor keeps them
-  const summaryParts: string[] = []
-  if (counts.new > 0) {
-    summaryParts.push(
-      t('members.import.check.summary_new', {
+  // Rows still waiting for their verdict are left out of the sentence: the figures are the decided ones
+  const decided = counts.total - counts.pending
+  const figure = (value: number) => (
+    <Text as='strong' textStyle='body-strong' color='fg'>
+      {format(value)}
+    </Text>
+  )
+  // Literal keys, so the extractor keeps them; the figure is set apart from the label as a node
+  const summaryParts = [
+    {
+      count: counts.new,
+      label: t('members.import.check.summary_new', {
         count: counts.new,
-        formattedCount: format(counts.new),
-        defaultValue_one: '{{formattedCount}} new member',
-        defaultValue_other: '{{formattedCount}} new members',
-      })
-    )
-  }
-  if (counts.changed > 0) {
-    summaryParts.push(
-      t('members.import.check.summary_changed', {
+        defaultValue_one: 'new member',
+        defaultValue_other: 'new members',
+      }),
+    },
+    {
+      count: counts.changed,
+      label: t('members.import.check.summary_changed', {
         count: counts.changed,
-        formattedCount: format(counts.changed),
-        defaultValue_one: '{{formattedCount}} member you have, which changes',
-        defaultValue_other: '{{formattedCount}} members you have, which change',
-      })
-    )
-  }
-  if (counts.unchanged > 0) {
-    summaryParts.push(
-      t('members.import.check.summary_same', {
+        defaultValue_one: 'member you have that changes',
+        defaultValue_other: 'members you have that change',
+      }),
+    },
+    {
+      count: counts.unchanged,
+      label: t('members.import.check.summary_same', {
         count: counts.unchanged,
-        formattedCount: format(counts.unchanged),
-        defaultValue_one: '{{formattedCount}} member you have, the same',
-        defaultValue_other: '{{formattedCount}} members you have, the same',
-      })
-    )
-  }
-  if (counts.review > 0) {
-    summaryParts.push(
-      t('members.import.check.summary_review', {
+        defaultValue_one: 'member you have and the same',
+        defaultValue_other: 'members you have and the same',
+      }),
+    },
+    {
+      count: counts.review,
+      label: t('members.import.check.summary_review', {
         count: counts.review,
-        formattedCount: format(counts.review),
-        defaultValue_one: '{{formattedCount}} row with a problem',
-        defaultValue_other: '{{formattedCount}} rows with a problem',
-      })
-    )
-  }
-  const summary = t('members.import.check.summary', {
-    count: counts.total,
-    formattedCount: format(counts.total),
-    list: new Intl.ListFormat(i18n.resolvedLanguage, { style: 'long', type: 'conjunction' }).format(summaryParts),
-    defaultValue_one: 'Your file has 1 row: {{list}}.',
-    defaultValue_other: 'Your file has {{formattedCount}} rows: {{list}}.',
-  })
+        defaultValue_one: 'row with a problem',
+        defaultValue_other: 'rows with a problem',
+      }),
+    },
+  ].filter((part) => part.count > 0)
+  const summaryList = new Intl.ListFormat(i18n.resolvedLanguage, { style: 'long', type: 'conjunction' })
+    .formatToParts(summaryParts.map((_, index) => String(index)))
+    .map((part, index) => {
+      if (part.type !== 'element') return part.value
+      const { count, label } = summaryParts[Number(part.value)]
+      return (
+        <Fragment key={index}>
+          {figure(count)} {label}
+        </Fragment>
+      )
+    })
 
   const rules: Rule[] = []
   if (counts.changed + counts.unchanged > 0) {
@@ -316,8 +456,11 @@ export const CheckStep = ({
   const queuedSent = plan.groups.review.filter((item) => item.kind === 'queued' && !item.out).length
   const { add, update } = plan.submit
   const sendable = add + update + queuedSent > 0
-  const busy = checking || Boolean(checkError)
+  // A row still being re-checked is in no group yet: the import waits for it rather than dropping it
+  const busy = checking || Boolean(checkError) || counts.pending > 0
+  const canSubmit = sendable && !busy && !submitting
   const submitLabel = () => {
+    if (busy) return t('members.import.check.submit_busy', { defaultValue: 'Checking the file' })
     const formatted = { formattedAdd: format(add), formattedUpdate: format(update) }
     if (add > 0 && update > 0) {
       return t('members.import.check.submit_both', {
@@ -329,7 +472,6 @@ export const CheckStep = ({
     }
     if (add > 0) {
       return t('members.import.check.submit_add', {
-        ...formatted,
         count: add,
         formattedCount: formatted.formattedAdd,
         defaultValue_one: 'Import {{formattedCount}} new member',
@@ -338,7 +480,6 @@ export const CheckStep = ({
     }
     if (update > 0) {
       return t('members.import.check.submit_update', {
-        ...formatted,
         count: update,
         formattedCount: formatted.formattedUpdate,
         defaultValue_one: 'Update {{formattedCount}} member',
@@ -403,23 +544,49 @@ export const CheckStep = ({
       </Card.Body>
     )
   } else if (group === 'review') {
-    list = reviewPage.map((item) => {
-      const duplicate = groupOf(item.row)
+    list = reviewPage.map((entry) => {
+      if (entry.kind === 'group') {
+        const { group: duplicate } = entry
+        return (
+          <DuplicateCard
+            key={`group:${duplicate.id}`}
+            group={duplicate}
+            records={records}
+            rowNumberOf={rowNumber}
+            keptRow={answers.keeps[duplicate.id]}
+            out={answers.out}
+            onKeep={keepRow}
+            onOut={outRow}
+          />
+        )
+      }
+      const { row, item, answer: answeredAs } = entry
+      if (!item && !answeredAs) return null
+      if (item) {
+        return (
+          <CheckReviewCard
+            key={`row:${row}`}
+            item={item}
+            rowNumber={rowNumber(row)}
+            record={records[row]}
+            onFix={fixRow}
+            onWithout={withoutRow}
+            onOut={outRow}
+            onRestore={restore}
+            onNext={focusNext}
+          />
+        )
+      }
       return (
-        <CheckReviewCard
-          key={item.row}
-          item={item}
-          rowNumber={table.rowNumbers[item.row]}
-          record={records[item.row]}
-          group={duplicate}
-          keptRow={duplicate ? answers.keeps[duplicate.id] : undefined}
-          inputRef={inputRef}
-          onFix={onFix}
-          onWithout={onWithout}
-          onKeep={onKeep}
-          onOut={onOut}
-          onRestore={restore}
-          onNext={focusNext}
+        <AnsweredCard
+          key={`row:${row}`}
+          row={row}
+          rowNumber={rowNumber(row)}
+          record={records[row]}
+          answer={answeredAs}
+          onRestore={() => {
+            if (answeredAs?.kind === 'without') withoutRow(row, answeredAs.field, false)
+          }}
         />
       )
     })
@@ -459,7 +626,8 @@ export const CheckStep = ({
       gap='5'
       onSubmit={(event) => {
         event.preventDefault()
-        onSubmit()
+        // An unavailable submit is aria-disabled, not disabled, so it can still be clicked: the guard is here
+        if (canSubmit) onSubmit()
       }}
     >
       {checkError ? (
@@ -480,9 +648,15 @@ export const CheckStep = ({
         <ListLoader aria-label={t('members.import.check.checking', { defaultValue: 'Checking the file' })} />
       ) : (
         <>
-          {counts.total > 0 && (
+          {decided > 0 && summaryParts.length > 0 && (
             <Text textStyle='body-sm' color='fg.muted'>
-              {summary}
+              {t('members.import.check.summary_intro', { defaultValue: 'Your file has' })} {figure(decided)}{' '}
+              {t('members.import.check.summary_rows', {
+                count: decided,
+                defaultValue_one: 'row:',
+                defaultValue_other: 'rows:',
+              })}{' '}
+              {summaryList}.
             </Text>
           )}
 
@@ -518,7 +692,7 @@ export const CheckStep = ({
 
           {rulesList}
 
-          <Card.Root variant='frame' as='section' aria-label={groupCopy[group].title}>
+          <Card.Root ref={listRef} variant='frame' as='section' tabIndex={-1} aria-label={groupCopy[group].title}>
             <Card.Header>
               <SectionHeader
                 title={groupCopy[group].title}
@@ -538,6 +712,16 @@ export const CheckStep = ({
                 }
               />
             </Card.Header>
+            {status && (
+              <Card.Body>
+                <Flex gap='1.5' align='flex-start'>
+                  <Icon as={CheckIcon} color='fg.success' flexShrink={0} aria-hidden />
+                  <Text role='status' textStyle='body-sm' color='fg.success'>
+                    {status}
+                  </Text>
+                </Flex>
+              </Card.Body>
+            )}
             {list}
             {total > PAGE && pager}
           </Card.Root>
@@ -558,17 +742,27 @@ export const CheckStep = ({
           <Icon as={BackIcon} />
           {t('members.import.back', { defaultValue: 'Back' })}
         </Button>
-        <Button type='submit' loading={submitting} disabled={busy || !sendable}>
+        <Button
+          type='submit'
+          variant={canSubmit ? undefined : 'off'}
+          aria-disabled={canSubmit ? undefined : true}
+          aria-describedby={!busy && !sendable ? nothingId : undefined}
+          loading={submitting}
+          multiline
+        >
           {submitLabel()}
         </Button>
       </Flex>
-      {!busy && (notes.length > 0 || !sendable) && (
+      {!busy && !sendable && (
+        <Text id={nothingId} role='alert' textStyle='body-sm' color='fg.error' textAlign={{ md: 'end' }}>
+          {t('members.import.check.nothing_to_import', {
+            defaultValue: 'Every row is already the same, or not imported.',
+          })}
+        </Text>
+      )}
+      {!busy && sendable && notes.length > 0 && (
         <Text textStyle='body-sm' color='fg.muted' textAlign={{ md: 'end' }}>
-          {sendable
-            ? notes.join(' ')
-            : t('members.import.check.nothing_to_import', {
-                defaultValue: 'Every row is already the same, or not imported.',
-              })}
+          {notes.join(' ')}
         </Text>
       )}
     </Stack>
