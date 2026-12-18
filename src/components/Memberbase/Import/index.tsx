@@ -26,9 +26,9 @@ import { getStoredImportJobId, readAccountId, setStoredImportJobId } from '../im
 import { membersImportPath, membersListPath, membersReviewPath } from '../membersHandoff'
 import { autoMatch, type ColumnTarget } from './autoMatch'
 import { canSkipMatch, detectNameOrder, type NameOrder } from './columns'
-import { buildCheckPlan, type CheckAnswers, type DroppableField } from './checkPlan'
+import { buildCheckPlan, type CheckAnswers, type DroppableField, droppedRows } from './checkPlan'
 import { CheckStep } from './CheckStep'
-import { detectIssues, type MemberRecord } from './detectIssues'
+import { detectIssues, type IssueReport, type MemberRecord } from './detectIssues'
 import { DoneStep, type NextAction } from './DoneStep'
 import { FileSummary } from './FileSummary'
 import {
@@ -78,6 +78,10 @@ type CheckMember = ReturnType<typeof withoutPasswords>[number]
 const CHECK_CHUNK_ROWS = 2000
 
 const noAnswers = (): CheckAnswers => ({ keeps: {}, without: {}, out: new Set() })
+
+// The rows the answers drop from the check, as a key: when it changes, the rows put back are checked again
+const droppedKey = (report: IssueReport, answers: CheckAnswers) =>
+  [...droppedRows(report, answers)].sort((a, b) => a - b).join(',')
 
 const NO_LABELS: MemberLabel[] = []
 
@@ -225,6 +229,7 @@ export const MembersImport = () => {
   const labelIds = useMemo(() => memberLabels.map((label) => label.id).sort(), [memberLabels])
   const labelIdsKey = labelIds.join(',')
   const checkedLabelIds = useRef(labelIdsKey)
+  const checkedDropped = useRef('')
   const sendRows = useMemo(() => plan.send.map((send) => send.row), [plan])
   const labelPlan = useMemo(
     () =>
@@ -389,7 +394,10 @@ export const MembersImport = () => {
   const runCheck = async (quiet = false) => {
     if (!table) return
     const run = ++checkRun.current
-    const rows = table.rows.map((_, row) => row)
+    // A settled duplicate is left out of the check: the kept row is judged without the copies it replaces
+    const dropped = droppedRows(report, answers)
+    checkedDropped.current = droppedKey(report, answers)
+    const rows = table.rows.map((_, row) => row).filter((row) => !dropped.has(row))
     const members = withoutPasswords(buildMembersPayload(table, targets, records, rows, dateOrder).members)
     if (quiet) setRefreshing(true)
     else {
@@ -438,6 +446,13 @@ export const MembersImport = () => {
     checkedLabelIds.current = labelIdsKey
     void runCheck(true)
   }, [labelIdsKey, isSubmitting, step])
+
+  // The rows a settled duplicate drops changed: the rows put back are checked, quietly, as the labels are
+  const droppedIds = droppedKey(report, answers)
+  useEffect(() => {
+    if (checkedDropped.current === droppedIds || isSubmitting || step !== 'review') return
+    void runCheck(true)
+  }, [droppedIds, isSubmitting, step])
 
   const submit = async () => {
     if (!table || submitGuard.current || labelsBlocked) return
@@ -569,16 +584,14 @@ export const MembersImport = () => {
     checkRow(row, toRecords(table, targets, nextEdits, nameOrder))
   }
 
-  // A kept row is checked again: the server may have marked it as a duplicate in the file
-  const onKeep = (groupId: string, row: number | null) => {
+  // The rows the keep drops change: the check runs again for the rows left in it (see `droppedIds`)
+  const onKeep = (groupId: string, row: number | null) =>
     setAnswers((previous) => {
       const keeps = { ...previous.keeps }
       if (row === null) delete keeps[groupId]
       else keeps[groupId] = row
       return { ...previous, keeps }
     })
-    if (row !== null) checkRow(row, records)
-  }
 
   const onWithout = (row: number, field: DroppableField, without: boolean) =>
     setAnswers((previous) => {
@@ -587,7 +600,7 @@ export const MembersImport = () => {
     })
 
   // Leaving out a group's kept row drops its keep, so putting it back reopens the group
-  const onOut = (row: number, out: boolean) => {
+  const onOut = (row: number, out: boolean) =>
     setAnswers((previous) => {
       const next = new Set(previous.out)
       if (out) next.add(row)
@@ -596,12 +609,6 @@ export const MembersImport = () => {
       if (out) Object.keys(keeps).forEach((groupId) => keeps[groupId] === row && delete keeps[groupId])
       return { ...previous, keeps, out: next }
     })
-    // The one row left in its duplicate group is kept by elimination: it is checked again, as a kept row is
-    const duplicate = report.duplicates.find((group) => group.rows.includes(row))
-    if (!out || !duplicate) return
-    const left = duplicate.rows.filter((member) => member !== row && !answers.out.has(member))
-    if (left.length === 1) checkRow(left[0], records)
-  }
 
   const pageCopy = (): { title: string; subtitle?: string } => {
     if (step === 'match')

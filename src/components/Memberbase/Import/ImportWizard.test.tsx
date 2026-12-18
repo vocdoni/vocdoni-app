@@ -929,6 +929,31 @@ describe('MembersImport', () => {
     expect(members.check).toHaveBeenLastCalledWith({ members: [{ name: 'Anna', email: 'same@example.org' }] })
   })
 
+  it('does not judge the kept row a duplicate again when the file is checked again', async () => {
+    // The server marks a later copy of a row in the same request as a duplicate
+    members.check.mockImplementation(async ({ members: sent }) =>
+      checked(
+        sent.map((_, index) =>
+          sent.length > 1 && index === 1 ? { status: 'review', reason: 'duplicateInFile' } : { status: 'new' }
+        )
+      )
+    )
+    const user = userEvent.setup()
+    renderWizard()
+    await upload(user, 'Name;Email\nAnna;same@example.org\nAnna;same@example.org\n')
+    await screen.findByText(/^We recognised all 2 columns/)
+    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(1))
+
+    await user.click(await screen.findByRole('button', { name: 'Keep this one, row 3' }))
+    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(2))
+    await user.click(await screen.findByRole('button', { name: 'Back' }))
+    await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+
+    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(3))
+    expect(members.check).toHaveBeenLastCalledWith({ members: [{ name: 'Anna', email: 'same@example.org' }] })
+    expect(await screen.findByRole('button', { name: 'Import 1 new member' })).toBeEnabled()
+  })
+
   it('offers a retry when the check fails, and checks the file again', async () => {
     members.check.mockRejectedValueOnce(new Error('offline'))
     const user = userEvent.setup()
@@ -1013,11 +1038,12 @@ describe('MembersImport', () => {
     members.check.mockImplementationOnce(() => older.promise)
     await user.click(await screen.findByRole('button', { name: 'Keep this one, row 3' }))
     await waitFor(() => expect(members.check).toHaveBeenCalledTimes(2))
-    // Reopening the group and keeping row 3 again checks the same row a second time
+    // Reopening the group puts row 2 back in the check, and keeping row 3 again leaves it out once more
     await user.click(await screen.findByRole('button', { name: 'Look at it again, row 3' }))
+    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(3))
     members.check.mockImplementationOnce(async () => checked([{ status: 'new' }]))
     await user.click(await screen.findByRole('button', { name: 'Keep this one, row 3' }))
-    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(3))
+    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(4))
 
     older.resolve(checked([{ status: 'changed', memberId: 'member-1' }]))
     await flush()

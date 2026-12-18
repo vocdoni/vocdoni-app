@@ -165,6 +165,19 @@ describe('buildCheckPlan duplicates in the file', () => {
     expect(result.leftOut).toEqual([{ row: 0, reason: 'out' }])
   })
 
+  it('keeps a left-out duplicate as a card with no verdict, and does not wait for one', () => {
+    const records = [
+      { name: 'Bo', surname: 'Dup', memberNumber: '7' },
+      { name: 'Bo', surname: 'Twin', memberNumber: '7' },
+    ]
+    // Only the kept row is checked: the other one is not sent to the check, so the server cannot judge them together
+    const result = plan(records, [verdict('new')], { keeps: { [groupIdOf(records)]: 0 } })
+    expect(result.counts.pending).toBe(0)
+    expect(result.groups.review).toMatchObject([{ kind: 'fix', row: 1, problems: ['duplicate_in_file'], out: true }])
+    expect(result.send).toEqual([{ row: 0 }])
+    expect(result.leftOut).toEqual([{ row: 1, reason: 'out' }])
+  })
+
   it('leaves every row out when all of them are left out', () => {
     const result = plan(records, verdicts, { out: new Set([0, 1]) })
     expect(result.send).toEqual([])
