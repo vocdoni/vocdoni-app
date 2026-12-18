@@ -63,6 +63,11 @@ describe('decodeText', () => {
     expect(decodeText(bytes)).toEqual({ text: 'Núria;Jos\ufffd', encoding: 'utf-8' })
   })
 
+  it('keeps UTF-8 when it has as many accents as broken bytes', () => {
+    const bytes = new Uint8Array([...new TextEncoder().encode('Núria;Jos'), 0xe9, 0x3b, 0x61])
+    expect(decodeText(bytes)).toEqual({ text: 'Núria;Jos\ufffd;a', encoding: 'utf-8' })
+  })
+
   it('reads Windows-1252 when a byte pair in it happens to be valid UTF-8', () => {
     // "Í" (0xcd) before a non-breaking space (0xa0) is also the UTF-8 encoding of U+0360
     const bytes = new Uint8Array([

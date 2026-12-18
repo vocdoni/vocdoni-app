@@ -19,13 +19,13 @@ export const decodeText = (bytes: Uint8Array): { text: string; encoding: TextEnc
   try {
     return { text: new TextDecoder('utf-8', { fatal: true }).decode(bytes), encoding: 'utf-8' }
   } catch {
-    // More valid non-ASCII characters than broken bytes means UTF-8 with a few bad bytes. One is not enough:
-    // Windows-1252 text can hold a valid UTF-8 pair by chance, such as "Í" before a non-breaking space.
+    // At least as many valid non-ASCII characters as broken bytes means UTF-8 with a few bad bytes. One is not
+    // always enough: Windows-1252 text can hold a valid UTF-8 pair by chance, such as "Í" before a non-breaking space.
     const utf8 = new TextDecoder('utf-8').decode(bytes)
     const chars = [...utf8]
     const broken = chars.filter((char) => char === REPLACEMENT_CHAR).length
     const accents = chars.filter((char) => char > '\u007f' && char !== REPLACEMENT_CHAR).length
-    if (accents > broken) return { text: utf8, encoding: 'utf-8' }
+    if (accents >= broken) return { text: utf8, encoding: 'utf-8' }
     return { text: new TextDecoder('windows-1252').decode(bytes), encoding: 'windows-1252' }
   }
 }
