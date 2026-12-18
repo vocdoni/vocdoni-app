@@ -35,10 +35,10 @@ sends a new code that leads to the ballot (sooner gives `40103`: a locked code k
 
 **O4. Resends spent.** `full` Identify as M1 and press "Send it again" three times, each once its countdown ends ("You
 can ask for it again in `<n>` seconds.", 60 seconds each): each email carries the same code. A fourth gives `40017`,
-"You can't request more codes for this attempt. Start over to get a new one." "Back" and identifying within 2 minutes of
-the last email gives `40103`, "Please wait `<n>` seconds before asking for it again." (minutes for longer waits); once
-it passes, a new code arrives. The earlier code, still within its 15 minutes, gives `40104` like any wrong code, and the
-new one leads to the ballot.
+"Resend limit reached. The code you received is still valid: enter it to continue." "Back" and identifying within 2
+minutes of the last email gives `40103`, "Please wait `<n>` seconds before asking for it again." (minutes for longer
+waits); once it passes, a new code arrives. The earlier code, still within its 15 minutes, gives `40104` like any wrong
+code, and the new one leads to the ballot.
 
 **O5. An expired code.** `full` Identify as M1 and wait 16 minutes: the code gives `40106`, "This code has expired.
 Start over to get a new one." "Back" and identifying again sends a new code; do not type it yet.

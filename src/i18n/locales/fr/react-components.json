@@ -43,7 +43,7 @@
       "requests_on_cooldown_seconds_one": "Veuillez patienter {{count}} seconde avant de le redemander.",
       "requests_on_cooldown_seconds_other": "Veuillez patienter {{count}} secondes avant de le redemander.",
       "resend_expired": "Ce code a expiré. Recommencez pour obtenir un nouveau code.",
-      "resend_limit": "Vous ne pouvez pas demander d'autres codes pour cette tentative. Recommencez pour obtenir un nouveau code.",
+      "resend_limit": "Vous avez atteint la limite de renvois. Le code reçu est toujours valide : saisissez-le pour continuer.",
       "too_many_attempts": "Trop de tentatives. Réessayez plus tard.",
       "too_many_attempts_hours_many": "Trop de tentatives. Réessayez dans {{count}} heures.",
       "too_many_attempts_hours_one": "Trop de tentatives. Réessayez dans {{count}} heure.",

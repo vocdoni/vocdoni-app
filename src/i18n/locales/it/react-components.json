@@ -43,7 +43,7 @@
       "requests_on_cooldown_seconds_one": "Attendi {{count}} secondo prima di richiederlo di nuovo.",
       "requests_on_cooldown_seconds_other": "Attendi {{count}} secondi prima di richiederlo di nuovo.",
       "resend_expired": "Questo codice è scaduto. Ricomincia per ottenerne uno nuovo.",
-      "resend_limit": "Non puoi richiedere altri codici per questo tentativo. Ricomincia per ottenerne uno nuovo.",
+      "resend_limit": "Hai raggiunto il limite di reinvii. Il codice che hai ricevuto è ancora valido: inseriscilo per continuare.",
       "too_many_attempts": "Troppi tentativi. Riprova più tardi.",
       "too_many_attempts_hours_many": "Troppi tentativi. Riprova tra {{count}} ore.",
       "too_many_attempts_hours_one": "Troppi tentativi. Riprova tra {{count}} ora.",

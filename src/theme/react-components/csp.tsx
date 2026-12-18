@@ -28,7 +28,7 @@ import {
   type ButtonProps,
 } from '@chakra-ui/react'
 import { defineComponent, type ComponentsPartialDefinition, type CspAuthField } from '@vocdoni/react-components'
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { stashCrispIdentity } from '~components/Process/CrispNickname'
 import { CloseButton } from '~components/ui/CloseButton'
@@ -165,12 +165,15 @@ export const cspAuthComponents: ComponentsPartialDefinition = {
       resendLabel,
       onResend,
       resending,
+      resendDisabled,
       startOverLabel,
       onStartOver,
       actionsDisabled,
       footer,
       ...props
     }) => {
+      const countdownId = useId()
+      const { status, countdown } = splitResendCountdown(notice, resendDisabled)
       // Zag reports the boxes joined, so feeding that back would shift the digits after a cleared box left. The boxes
       // are kept by position here, and the joined digits still go upstream.
       const [digits, setDigits] = useState(() => Array.from({ length }, (_, index) => code[index] ?? ''))
@@ -206,9 +209,14 @@ export const cspAuthComponents: ComponentsPartialDefinition = {
               <FormHelperText mt='3'>{helper}</FormHelperText>
             </FormControl>
 
-            {notice ? (
+            {status ? (
               <Text role='status' textStyle='body-sm' color='fg.muted'>
-                {notice}
+                {status}
+              </Text>
+            ) : null}
+            {countdown ? (
+              <Text id={countdownId} textStyle='body-sm' color='fg.muted'>
+                {countdown}
               </Text>
             ) : null}
             {error ? (
@@ -226,7 +234,8 @@ export const cspAuthComponents: ComponentsPartialDefinition = {
                 type='button'
                 variant='link'
                 onClick={onResend}
-                disabled={actionsDisabled || resending}
+                disabled={actionsDisabled || resending || resendDisabled}
+                aria-describedby={countdown ? countdownId : undefined}
                 loading={resending}
               >
                 {resendLabel}
@@ -245,4 +254,14 @@ export const cspAuthComponents: ComponentsPartialDefinition = {
       )
     }
   ),
+}
+
+// The packaged step appends the ticking resend countdown to `notice` as its last ". "-joined part while
+// `resendDisabled`. It is kept out of the live region, which would announce it every second.
+const splitResendCountdown = (notice: string | undefined, resendDisabled?: boolean) => {
+  if (!notice || !resendDisabled) return { status: notice, countdown: undefined }
+  const cut = notice.lastIndexOf('. ')
+  return cut < 0
+    ? { status: undefined, countdown: notice }
+    : { status: notice.slice(0, cut), countdown: notice.slice(cut + 2) }
 }

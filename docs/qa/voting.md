@@ -30,10 +30,10 @@ under "Email" and the terms checkbox → "Continue" (an empty field gives "Fill 
 the terms to continue."). Under "Enter the code we sent you", a wrong code gives "The code is not correct. Check the
 digits and try again.". From the first send, "Send it again" counts down a minute ("You can ask for it again in `<n>`
 seconds.") and does nothing until it ends; then it gives "We've sent your code again." and an email with the same code,
-which leads to the ballot. On LTS, until its backend has `40104`, a wrong code gives "Incorrect or expired code. Try
-again, or start over to resend it." and "Send it again" shows no countdown.
-Cast: "We're recording your vote" ends on "Vote cast. Thank you." with the receipt codes; a cast that needs retrying
-says so on that screen and never ends silently (#1531; regression, #1720).
+which leads to the ballot. On LTS, until its backend has `40104`, a wrong code gives "The code is not valid or has
+expired. Check it or start over to get a new one." and "Send it again" shows no countdown. Cast: "We're recording your
+vote" ends on "Vote cast. Thank you." with the receipt codes; a cast that needs retrying says so on that screen and
+never ends silently (#1531; regression, #1720).
 
 **V3. Details not in the census, and a second vote.** `full` A member number nobody has gives "We found no one with
 these details in this vote's census. Check them and try again." Identifying again as M1 shows "You have already

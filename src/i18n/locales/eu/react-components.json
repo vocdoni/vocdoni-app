@@ -42,7 +42,7 @@
       "requests_on_cooldown_seconds_one": "Itxaron {{count}} segundo berriro eskatu aurretik.",
       "requests_on_cooldown_seconds_other": "Itxaron {{count}} segundo berriro eskatu aurretik.",
       "resend_expired": "Kode hau iraungi da. Hasi berriro kode berri bat lortzeko.",
-      "resend_limit": "Ezin duzu kode gehiago eskatu saiakera honetarako. Hasi berriro kode berri bat lortzeko.",
+      "resend_limit": "Berriro bidaltzeko mugara iritsi zara. Jaso duzun kodeak balio du oraindik: idatzi jarraitzeko.",
       "too_many_attempts": "Saiakera gehiegi. Saiatu berriro geroago.",
       "too_many_attempts_hours_one": "Saiakera gehiegi. Saiatu berriro {{count}} ordu barru.",
       "too_many_attempts_hours_other": "Saiakera gehiegi. Saiatu berriro {{count}} ordu barru.",

@@ -346,4 +346,20 @@ describe('cspAuthComponents.CspAuthCodeForm', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Verification code sent')
     expect(screen.getByRole('alert')).toHaveTextContent('The code is not valid or has expired.')
   })
+
+  it('disables resend during its countdown and keeps the ticking countdown out of the live region', async () => {
+    await renderCodeForm({ notice: 'Code resent successfully. You can request it again in 42s', resendDisabled: true })
+
+    expect(screen.getByRole('status')).toHaveTextContent(/^Code resent successfully$/)
+    const resend = screen.getByRole('button', { name: 'Resend code' })
+    expect(resend).toBeDisabled()
+    expect(resend).toHaveAccessibleDescription('You can request it again in 42s')
+  })
+
+  it('shows a countdown with no notice outside any live region', async () => {
+    await renderCodeForm({ notice: 'You can request it again in 42s', resendDisabled: true })
+
+    expect(screen.queryByRole('status')).toBeNull()
+    expect(screen.getByText('You can request it again in 42s')).toBeInTheDocument()
+  })
 })

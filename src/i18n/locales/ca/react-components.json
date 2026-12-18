@@ -43,7 +43,7 @@
       "requests_on_cooldown_seconds_one": "Espera {{count}} segon abans de tornar-lo a demanar.",
       "requests_on_cooldown_seconds_other": "Espera {{count}} segons abans de tornar-lo a demanar.",
       "resend_expired": "Aquest codi ha caducat. Torna a començar per obtenir-ne un de nou.",
-      "resend_limit": "No pots demanar més codis per a aquest intent. Torna a començar per obtenir-ne un de nou.",
+      "resend_limit": "Has arribat al límit de reenviaments. El codi que has rebut encara és vàlid: introdueix-lo per continuar.",
       "too_many_attempts": "Massa intents. Torna-ho a provar més tard.",
       "too_many_attempts_hours_many": "Massa intents. Torna-ho a provar d'aquí a {{count}} hores.",
       "too_many_attempts_hours_one": "Massa intents. Torna-ho a provar d'aquí a {{count}} hora.",
