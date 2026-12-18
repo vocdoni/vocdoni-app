@@ -1,11 +1,12 @@
 import { Flex, IconButton } from '@chakra-ui/react'
 import { type Ref, type RefObject, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { type Blocker, useBlocker } from 'react-router'
+import { type Blocker, matchPath, useBlocker } from 'react-router'
 import { ConfirmDialog } from '~components/ui/ConfirmDialog'
 import { InlineLoader } from '~components/ui/Loader'
 import { ChevronDownIcon, ChevronRightIcon } from '~theme/icons'
 import { type Member } from '~src/queries/members'
+import { Routes } from '~src/router/routes'
 import { memberAlias } from './memberAlias'
 
 // The checkbox, number, first and last name, email, labels and the expand button.
@@ -49,13 +50,10 @@ export const useOpenMember = (members: Member[]) => {
   const listRef = useRef<HTMLDivElement>(null)
   // A page or sort change would unmount the open row and drop its edits, so the router asks first. Search is not a
   // navigation: its input is disabled while the row has edits (see MemberFilters).
-  // The buy action of a refused add leaves the page on purpose, with the member kept: that one move is let through
-  const leavingOnPurpose = useRef(false)
-  const blocker = useBlocker(() => {
-    if (leavingOnPurpose.current) {
-      leavingOnPurpose.current = false
-      return false
-    }
+  // The buy action of a refused add leaves for the checkout with the member kept in its draft: only that move from
+  // the new row is let through, so another row's edits still get the dialog.
+  const blocker = useBlocker(({ nextLocation }) => {
+    if (openId === NEW_MEMBER && matchPath(Routes.dashboard.census.checkout, nextLocation.pathname)) return false
     return hasChanges
   })
   // A move the router is holding goes on once the open row has nothing to lose: saved, closed, or its member gone.
@@ -93,15 +91,6 @@ export const useOpenMember = (members: Member[]) => {
     closeOpen()
     setTimeout(() => listRef.current?.focus({ preventScroll: true }))
   }
-  // Called right before the row's buy action navigates: the guard lets that move through, with the edits kept.
-  // The router reads the blocker as navigate starts, so the pass expires after this tick if nothing navigated.
-  const allowNextLeave = () => {
-    leavingOnPurpose.current = true
-    setTimeout(() => {
-      leavingOnPurpose.current = false
-    }, 0)
-  }
-
   return {
     openId,
     isNewOpen: openId === NEW_MEMBER,
@@ -110,7 +99,6 @@ export const useOpenMember = (members: Member[]) => {
     closeOpen,
     deleteOpen,
     openRow: { actionRef, listRef, onEditsChange: setEdits },
-    allowNextLeave,
     blocker,
     hasChanges,
     isSubmitting,

@@ -12,12 +12,10 @@ type MemberNewFormProps = {
   actionRef?: RefObject<HTMLButtonElement | null>
   onEditsChange?: (edits: OpenEdits) => void
   narrowed?: boolean
-  // The refused add's buy action leaves the page: the list must let that move through
-  onBuy?: () => void
 }
 
 // The form of a member that does not exist yet. It has no labels and no delete: both need the member's id.
-export const MemberNewForm = ({ onClose, actionRef, onEditsChange, narrowed = false, onBuy }: MemberNewFormProps) => {
+export const MemberNewForm = ({ onClose, actionRef, onEditsChange, narrowed = false }: MemberNewFormProps) => {
   const { t } = useTranslation()
   // Which save button was pressed. A ref, as the save lands after the click and reads it then.
   const addAnother = useRef(false)
@@ -29,7 +27,6 @@ export const MemberNewForm = ({ onClose, actionRef, onEditsChange, narrowed = fa
   const form = useMemberForm({
     restoreDraft: true,
     narrowed,
-    onBuy,
     onDone: () => {
       if (!addAnother.current) {
         onClose()
@@ -170,7 +167,6 @@ export const MemberNewRow = ({ openMember, addTrigger, narrowed }: MemberNewRowP
           actionRef={openMember.openRow.actionRef}
           onEditsChange={openMember.openRow.onEditsChange}
           narrowed={narrowed}
-          onBuy={openMember.allowNextLeave}
         />
       </Table.Cell>
     </Table.Row>
@@ -191,7 +187,6 @@ export const MemberNewCard = ({ openMember, addTrigger, narrowed }: MemberNewRow
         actionRef={openMember.openRow.actionRef}
         onEditsChange={openMember.openRow.onEditsChange}
         narrowed={narrowed}
-        onBuy={openMember.allowNextLeave}
       />
     </Card.Root>
   )

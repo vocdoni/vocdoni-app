@@ -25,8 +25,6 @@ type UseMemberFormOptions = {
   // The list is searched or filtered, so the new member may not show in it
   narrowed?: boolean
   onDone: () => void
-  // Called when a refused add's buy action leaves the page, before it does
-  onBuy?: () => void
 }
 
 const stringifyObjectValues = (obj: Record<string, any>) =>
@@ -39,7 +37,6 @@ export const useMemberForm = ({
   restoreDraft = false,
   narrowed = false,
   onDone,
-  onBuy,
 }: UseMemberFormOptions) => {
   const { t } = useTranslation()
   const toast = useToast()
@@ -288,7 +285,6 @@ export const useMemberForm = ({
                 values: stringifyObjectValues(values),
                 passwordHash: sentPasswordHash,
               })
-              onBuy?.()
             }
           : undefined
       toast({

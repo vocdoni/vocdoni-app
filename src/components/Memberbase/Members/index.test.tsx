@@ -1366,8 +1366,9 @@ describe('MembersTable new member row', () => {
     const user = userEvent.setup()
     addMutate.mockImplementation((_payload, options) => options.onError(new Error('payment required')))
     const view = renderMembers()
+    const checkoutPath = `/admin/process/${processId}/census/checkout`
     buy.leave = () => {
-      void view.router.navigate('/admin/elsewhere')
+      void view.router.navigate(checkoutPath)
     }
 
     await addOneByHand(user)
@@ -1375,8 +1376,32 @@ describe('MembersTable new member row', () => {
     await user.click(screen.getByRole('button', { name: 'Save member' }))
     await user.click(await screen.findByRole('button', { name: 'Add voter places' }))
 
-    await waitFor(() => expect(view.router.state.location.pathname).toBe('/admin/elsewhere'))
+    await waitFor(() => expect(view.router.state.location.pathname).toBe(checkoutPath))
     expect(screen.queryByText('Discard your changes?')).not.toBeInTheDocument()
+  })
+
+  it('asks before the buy action of a discarded refused add drops the edits of another row', async () => {
+    const user = userEvent.setup()
+    addMutate.mockImplementation((_payload, options) => options.onError(new Error('payment required')))
+    const view = renderMembers()
+    buy.leave = () => {
+      void view.router.navigate(`/admin/process/${processId}/census/checkout`)
+    }
+
+    await addOneByHand(user)
+    await user.type(screen.getByLabelText(/^First name/), 'Grace')
+    await user.click(screen.getByRole('button', { name: 'Save member' }))
+    await user.click(await screen.findByRole('button', { name: 'Discard changes' }))
+    await waitFor(() => expect(screen.queryByText('New member')).not.toBeInTheDocument())
+
+    await user.click(screen.getByRole('button', { name: "Open Ada Lovelace's card" }))
+    await user.type(screen.getByLabelText(/^First name/), 'X')
+    await user.click(await screen.findByRole('button', { name: 'Add voter places' }))
+
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByText('Discard your changes?')).toBeInTheDocument()
+    expect(view.router.state.location.pathname).toBe('/admin/memberbase/members/1')
+    expect(screen.getByLabelText(/^First name/)).toHaveValue('AdaX')
   })
 })
 
