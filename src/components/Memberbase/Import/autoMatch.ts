@@ -291,16 +291,26 @@ export const autoMatch = (headers: string[], labels: Partial<Record<MemberFieldI
     taken.add(field)
   }
 
-  const fullNameIndex = headers.findIndex((header) => fieldOf(header) === 'fullName')
+  const byLabel = new Map(
+    (Object.entries(labels) as [MemberFieldId, string][]).map(([field, label]) => [compact(label), field])
+  )
+  // A header that names the whole person takes the place of name and surname only when it is exact, or when no column
+  // is a name or surname: "Nom complet del tutor" next to "Nom" and "Cognoms" is the tutor's, not the member's
+  const namesColumn = (header: string) =>
+    [EXACT.get(compact(header)), byLabel.get(compact(header))].some((field) => field === 'name' || field === 'surname')
+  const exactFullName = headers.findIndex((header) => EXACT.get(compact(header)) === 'fullName')
+  const fullNameIndex =
+    exactFullName >= 0
+      ? exactFullName
+      : headers.some(namesColumn)
+        ? -1
+        : headers.findIndex((header) => containedField(header) === 'fullName')
   if (fullNameIndex >= 0) {
     assign(fullNameIndex, 'fullName')
     taken.add('name')
     taken.add('surname')
   }
 
-  const byLabel = new Map(
-    (Object.entries(labels) as [MemberFieldId, string][]).map(([field, label]) => [compact(label), field])
-  )
   headers.forEach((header, index) => assign(index, byLabel.get(compact(header))))
   // French files name the first name "Prénom" and the surname "Nom", which elsewhere is the first name
   const hasPrenom = headers.some((header) => compact(header) === 'prenom')
@@ -308,7 +318,11 @@ export const autoMatch = (headers: string[], labels: Partial<Record<MemberFieldI
     const key = compact(header)
     assign(index, hasPrenom && key === 'nom' ? 'surname' : EXACT.get(key))
   })
-  headers.forEach((header, index) => assign(index, containedField(header)))
+  // The full-name pass above has already decided that header
+  headers.forEach((header, index) => {
+    const field = containedField(header)
+    if (field !== 'fullName') assign(index, field)
+  })
 
   const matched = targets.filter((target) => target !== 'skip').length
   const isTemplate =
