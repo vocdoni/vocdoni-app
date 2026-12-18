@@ -117,6 +117,29 @@ describe('voter question (ElectionQuestions layout `voter`, QuestionsTip layout 
   })
 })
 
+describe('voter image options (ElectionQuestions layout `voterGrid`, QuestionChoice `voter` + `grid`)', () => {
+  it('lays the options out two per row on a phone and three from md, 10px apart', () => {
+    const stack = layer(questions({ layout: 'voterGrid' }).stack)
+    expect(stack).toMatchObject({
+      display: 'grid',
+      gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+      gap: 'var(--chakra-spacing-2\\.5)',
+    })
+    expect(at(stack, '48rem')).toMatchObject({ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' })
+  })
+
+  it('keeps the image inside the card, 8px from its border, on a row of its own', () => {
+    const wrapper = layer(choice({ context: 'voter', layout: 'grid' }).wrapper)
+    expect(wrapper).toMatchObject({ padding: 'var(--chakra-spacing-2)', flexDirection: 'row', flexWrap: 'wrap' })
+    expect(wrapper['& [data-choice-media]']).toMatchObject({ order: '-1', flexBasis: 'var(--chakra-sizes-full)' })
+  })
+
+  it('sets the radio or checkbox beside the label, not over the image', () => {
+    const wrapper = layer(choice({ context: 'voter', layout: 'grid' }).wrapper)
+    expect(wrapper['& [data-choice-control]']).toMatchObject({ position: 'static' })
+  })
+})
+
 describe('voter action bar (questionDock `ballot`)', () => {
   const styles = dock({ variant: 'ballot' })
 
