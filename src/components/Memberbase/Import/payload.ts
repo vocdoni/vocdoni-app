@@ -1,8 +1,9 @@
-import { normaliseDate } from '~components/Spreadsheet/readTable'
+import { type DateOrder, normaliseDate } from '~components/Spreadsheet/readTable'
 import type { Table } from '~components/Spreadsheet/readTable'
 import { MEMBER_FIELD_IDS, type MemberFieldId } from '../fields'
 import type { ColumnTarget } from './autoMatch'
 import { cleanPhone, type DuplicateGroup, isValidEmail, isValidPhone, type MemberRecord } from './detectIssues'
+import { type NameOrder, splitFullName } from './columns'
 
 // The backend stores `other` as is (T9 will limit it), so the app keeps it small and safe for Mongo
 export const MAX_EXTRA_COLUMNS = 20
@@ -46,12 +47,21 @@ export const extraKeys = (header: string[], targets: ColumnTarget[]) => {
   return keys
 }
 
-/** Each row as member fields, from the matched columns and the admin's fixes. */
-export const toRecords = (table: Table, targets: ColumnTarget[], edits: RowEdits = {}): MemberRecord[] =>
+/** Each row as member fields, from the matched columns (a full name split in two) and the admin's fixes. */
+export const toRecords = (
+  table: Table,
+  targets: ColumnTarget[],
+  edits: RowEdits = {},
+  nameOrder: NameOrder = 'name-first'
+): MemberRecord[] =>
   table.rows.map((row, index) => {
     const record: MemberRecord = {}
     targets.forEach((target, column) => {
-      if ((MEMBER_FIELD_IDS as readonly string[]).includes(target) && row[column])
+      if (target === 'fullName' && row[column]) {
+        const { name, surname } = splitFullName(row[column], nameOrder)
+        if (name) record.name = name
+        if (surname) record.surname = surname
+      } else if ((MEMBER_FIELD_IDS as readonly string[]).includes(target) && row[column])
         record[target as MemberFieldId] = row[column]
     })
     return { ...record, ...edits[index] }
@@ -88,13 +98,14 @@ export type MembersPayload = {
 
 /**
  * The members to send: only matched fields, without the values the review found wrong, birth dates
- * as YYYY-MM-DD, and the kept columns as `other`.
+ * as YYYY-MM-DD (read in `dateOrder`), and the kept columns as `other`.
  */
 export const buildMembersPayload = (
   table: Table,
   targets: ColumnTarget[],
   records: MemberRecord[],
-  rows: number[]
+  rows: number[],
+  dateOrder: DateOrder = 'dmy'
 ): MembersPayload => {
   const keys = extraKeys(table.header, targets)
   let europeanDates = 0
@@ -107,7 +118,7 @@ export const buildMembersPayload = (
     if (isValidPhone(phone)) member.phone = cleanPhone(phone!)
     else if (phone?.trim()) dropped.push({ row: index, reason: 'phone' })
     if (birthDate) {
-      const date = normaliseDate(birthDate)
+      const date = normaliseDate(birthDate, undefined, dateOrder)
       if (date?.dayFirst) europeanDates++
       member.birthDate = date?.date ?? birthDate
     }

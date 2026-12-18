@@ -44,6 +44,24 @@ describe('toRecords', () => {
   })
 })
 
+describe('full name and date order', () => {
+  it('splits a full-name column into name and surname, in the order chosen', () => {
+    const named: Table = { ...table, rows: [['Ferrer Sala, Anna', 'anna@x.org', '', '', '', '', '']] }
+    const full: ColumnTarget[] = ['fullName', 'email', 'skip', 'skip', 'skip', 'skip', 'skip']
+    expect(toRecords(named, full, {}, 'surname-first')[0]).toMatchObject({ name: 'Anna', surname: 'Ferrer Sala' })
+    expect(toRecords(named, full)[0]).toMatchObject({ name: 'Ferrer Sala', surname: 'Anna' })
+  })
+
+  it('reads the birth dates in the order chosen', () => {
+    const dated: Table = { ...table, rows: [['Anna', 'anna@x.org', '', '02/12/1990', '', '', '']] }
+    const records = toRecords(dated, targets)
+    const american = buildMembersPayload(dated, targets, records, [0], 'mdy')
+    expect(american.members[0].birthDate).toBe('1990-02-12')
+    expect(american.europeanDates).toBe(0)
+    expect(buildMembersPayload(dated, targets, records, [0]).members[0].birthDate).toBe('1990-12-02')
+  })
+})
+
 describe('includedRows', () => {
   const duplicates = [{ id: 'g', keys: ['email' as const], rows: [0, 2, 3] }]
 

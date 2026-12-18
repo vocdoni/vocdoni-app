@@ -93,6 +93,9 @@ describe('MembersImport', () => {
     expect(choiceOf('Nombre')).toHaveTextContent('First name')
     expect(choiceOf('Correo electrónico')).toHaveTextContent('Email')
     expect(choiceOf('Nº colegiado')).toHaveTextContent('Member Number')
+    // The column that is not imported is folded away until it is shown
+    expect(screen.getByText('1 column is not imported: «Quota 2026». Your file is not touched.')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Show it' }))
     expect(choiceOf('Quota 2026')).toHaveTextContent('Do not import')
     // Leaving now would lose the matched file
     const leave = new Event('beforeunload', { cancelable: true })
@@ -355,6 +358,7 @@ describe('MembersImport', () => {
 
     // Back to match, keep the quota column as extra info
     await user.click(screen.getByRole('button', { name: 'Back' }))
+    await user.click(screen.getByRole('button', { name: 'Show it' }))
     await user.click(columnChoice('Quota 2026'))
     await user.click(await screen.findByRole('option', { name: 'Keep as extra info' }))
     expect(choiceOf('Quota 2026')).toHaveTextContent('Keep as extra info')

@@ -6,7 +6,7 @@ import { useOrganization } from '@vocdoni/react-components'
 import { useAuth } from '~components/Auth/useAuth'
 import { censusGrowthPaymentErrorMessage, paymentErrorToastOptions } from '~components/Pricing/payment-errors'
 import { useBuyRoomAction } from '~components/Pricing/useBuyRoomAction'
-import type { Table } from '~components/Spreadsheet/readTable'
+import { type DateOrder, detectDateOrder, type Table } from '~components/Spreadsheet/readTable'
 import { useToast } from '~components/Toast'
 import { ConfirmDialog } from '~components/ui/ConfirmDialog'
 import { PageSection } from '~components/ui/PageContainer'
@@ -20,6 +20,7 @@ import { type MemberFieldId, useMemberFields } from '../fields'
 import { getStoredImportJobId, readAccountId, setStoredImportJobId } from '../importJobStorage'
 import { membersListPath } from '../membersHandoff'
 import { autoMatch, type ColumnTarget } from './autoMatch'
+import { detectNameOrder, type NameOrder } from './columns'
 import { detectIssues, type DuplicateGroup, hasInvalidPassword, hasNoName } from './detectIssues'
 import { DoneStep, type NextAction } from './DoneStep'
 import { FileSummary } from './FileSummary'
@@ -45,6 +46,12 @@ type Submitted = {
   sourceRows: number[]
   europeanDates: number
   dropped: DroppedContact[]
+}
+
+/** The values of the column matched to `target`, none when no column is */
+const valuesOf = (table: Table | undefined, targets: ColumnTarget[], target: ColumnTarget): string[] => {
+  const column = targets.indexOf(target)
+  return table && column >= 0 ? table.rows.map((row) => row[column] ?? '') : []
 }
 
 /** Asks before leaving while there's a matched or reviewed file that hasn't been sent. */
@@ -84,6 +91,9 @@ export const MembersImport = () => {
   const [isTemplate, setIsTemplate] = useState(false)
   const [edits, setEdits] = useState<RowEdits>({})
   const [decisions, setDecisions] = useState<Record<string, DuplicateDecision>>({})
+  // The orders the admin picked; until then they follow the file's full-name and birth date columns
+  const [nameOrderChoice, setNameOrderChoice] = useState<NameOrder>()
+  const [dateOrderChoice, setDateOrderChoice] = useState<DateOrder>()
   const [submitted, setSubmitted] = useState<Submitted>()
   // Hashing the passwords runs before the request, so the button's pending state alone is too late
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -113,7 +123,18 @@ export const MembersImport = () => {
     [fields]
   )
 
-  const records = useMemo(() => (table ? toRecords(table, targets, edits) : []), [table, targets, edits])
+  const nameOrder = useMemo(
+    () => nameOrderChoice ?? detectNameOrder(valuesOf(table, targets, 'fullName')),
+    [nameOrderChoice, table, targets]
+  )
+  const dateOrder = useMemo(
+    () => dateOrderChoice ?? detectDateOrder(valuesOf(table, targets, 'birthDate')),
+    [dateOrderChoice, table, targets]
+  )
+  const records = useMemo(
+    () => (table ? toRecords(table, targets, edits, nameOrder) : []),
+    [table, targets, edits, nameOrder]
+  )
   const report = useMemo(() => detectIssues(records), [records])
   const included = useMemo(
     () => includedRows(records.length, report.duplicates, decisions),
@@ -129,6 +150,8 @@ export const MembersImport = () => {
       setIsTemplate(match.isTemplate)
       setEdits({})
       setDecisions({})
+      setNameOrderChoice(undefined)
+      setDateOrderChoice(undefined)
       // A big file stays on the upload step, where a call with our team is offered
       if (next.rows.length <= LARGE_FILE_ROWS) setStep('match')
     },
@@ -148,6 +171,8 @@ export const MembersImport = () => {
     setTargets([])
     setEdits({})
     setDecisions({})
+    setNameOrderChoice(undefined)
+    setDateOrderChoice(undefined)
     setSubmitted(undefined)
     // Cleared, so that an outcome with the same text is announced again
     setOutcome('')
@@ -175,7 +200,7 @@ export const MembersImport = () => {
     const skipped = included.filter((row) => !hasNoName(records[row]) && hasInvalidPassword(records[row]))
     const rows = included.filter((row) => !hasNoName(records[row]) && !hasInvalidPassword(records[row]))
     if (!rows.length) return
-    const payload = buildMembersPayload(table, targets, records, rows)
+    const payload = buildMembersPayload(table, targets, records, rows, dateOrder)
     submitGuard.current = true
     setIsSubmitting(true)
     try {
@@ -346,7 +371,11 @@ export const MembersImport = () => {
               table={table}
               targets={targets}
               autoMatched={autoTargets.filter((target) => target !== 'skip').length}
+              nameOrder={nameOrder}
+              dateOrder={dateOrder}
               onChange={setTargets}
+              onNameOrderChange={setNameOrderChoice}
+              onDateOrderChange={setDateOrderChoice}
               onCancel={() => navigate(membersListPath)}
               onContinue={leaveMatch}
             />

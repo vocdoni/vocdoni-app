@@ -29,12 +29,15 @@ export const splitFullName = (value: string, order: NameOrder): { name: string; 
   return { name: words.slice(count).join(' '), surname: words.slice(0, count).join(' ') }
 }
 
-/** Surname-first when most values carry a comma, name-first otherwise. */
-export const detectNameOrder = (values: string[]): NameOrder => {
+/** Most of the values carry a comma, so the comma is what splits a full name. */
+export const mostlyCommas = (values: string[]): boolean => {
   const filled = values.map((value) => value.trim()).filter(Boolean)
   const withComma = filled.filter((value) => value.includes(',')).length
-  return filled.length > 0 && withComma >= filled.length * 0.6 ? 'surname-first' : 'name-first'
+  return filled.length > 0 && withComma >= filled.length * 0.6
 }
+
+/** Surname-first when most values carry a comma, name-first otherwise. */
+export const detectNameOrder = (values: string[]): NameOrder => (mostlyCommas(values) ? 'surname-first' : 'name-first')
 
 /** Most of the first values aren't emails, so this column may hold something else. */
 export const emailDoubt = (values: string[]): boolean => {
