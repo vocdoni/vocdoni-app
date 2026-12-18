@@ -1,7 +1,17 @@
 import { CFB, utils, write } from 'xlsx'
 import ErrorFileTooBig from './errors/ErrorFileTooBig'
 import { decodeText, type ParsedRows, parseDelimited, parseRows, sniffDelimiter } from './readRows'
-import { buildTable, columnLetter, findHeaderRow, MAX_FILE_BYTES, normaliseDate, readTable } from './readTable'
+import {
+  buildTable,
+  columnLetter,
+  detectDateOrder,
+  findHeaderRow,
+  MAX_FILE_BYTES,
+  normaliseDate,
+  readTable,
+  retable,
+  type Table,
+} from './readTable'
 
 /** A stand-in for the module worker that runs the real parser, as the browser would off-thread. */
 class FakeWorker {
@@ -155,6 +165,44 @@ describe('normaliseDate', () => {
     expect(normaliseDate('31/02/1990', today)).toBeNull()
     expect(normaliseDate('soon', today)).toBeNull()
   })
+
+  it('reads the first part as the month in a month-first file', () => {
+    expect(normaliseDate('03/11/1987', today, 'mdy')).toEqual({ date: '1987-03-11', dayFirst: false })
+    expect(normaliseDate('12/31/1990', today, 'mdy')).toEqual({ date: '1990-12-31', dayFirst: false })
+    expect(normaliseDate('03/11/1987', today, 'dmy')).toEqual({ date: '1987-11-03', dayFirst: true })
+  })
+
+  it('still swaps a part above 12 into the day in a month-first file', () => {
+    expect(normaliseDate('31/12/1990', today, 'mdy')?.date).toBe('1990-12-31')
+  })
+})
+
+describe('detectDateOrder', () => {
+  const today = new Date(2026, 9, 2)
+
+  it('stays day-first when the dates cannot tell the order apart', () => {
+    expect(detectDateOrder(['03/11/1987', '05/04/1990', '01/02/1985'], today)).toBe('dmy')
+  })
+
+  it('reads month-first when more dates only fit that way', () => {
+    expect(detectDateOrder(['12/31/1990', '03/11/1987', '02/28/2000'], today)).toBe('mdy')
+  })
+
+  it('keeps day-first for a file whose dates only fit that way', () => {
+    expect(detectDateOrder(['31/12/1990', '28/02/2000', '01/11/1987'], today)).toBe('dmy')
+  })
+
+  it('ignores blank cells and values that are not day-first dates', () => {
+    expect(detectDateOrder(['', ' ', '1990-12-31', 'soon', '12/31/1990'], today)).toBe('mdy')
+  })
+
+  it('counts only the first 200 values', () => {
+    const values = [
+      ...Array.from({ length: 200 }, () => '31/12/1990'),
+      ...Array.from({ length: 300 }, () => '12/31/1990'),
+    ]
+    expect(detectDateOrder(values, today)).toBe('dmy')
+  })
 })
 
 describe('buildTable', () => {
@@ -197,6 +245,70 @@ describe('buildTable', () => {
 
   it('refuses a file with no data under the header', () => {
     expect(() => buildTable([['Nom', 'Correu']])).toThrow('Spreadsheet has no data.')
+  })
+
+  it('takes the header row it is given instead of the one it finds', () => {
+    const rawRows = [['Llistat de socis'], ['Nom', 'Correu'], ['Anna', 'anna@x.org'], ['Pere', 'pere@x.org']]
+    const table = buildTable(rawRows, { isKnownHeader: known, headerIndex: 2 }, 5)
+
+    expect(table.header).toEqual(['Anna', 'anna@x.org'])
+    expect(table.rows).toEqual([['Pere', 'pere@x.org']])
+    expect(table.headerRowNumber).toBe(7)
+    expect(table.autoHeaderRowNumber).toBe(6)
+    expect(table.rowNumbers).toEqual([8])
+  })
+
+  it('keeps every row as the grid, trimmed, so the header can change later', () => {
+    const table = buildTable([[' Socis '], [], ['Nom', 'Correu'], [' Anna', 'anna@x.org']], { isKnownHeader: known })
+
+    expect(table.grid).toEqual([['Socis'], [], ['Nom', 'Correu'], ['Anna', 'anna@x.org']])
+    expect(table.gridFirstRowNumber).toBe(1)
+  })
+})
+
+describe('retable', () => {
+  const rawRows = [['Socis 2026'], ['Nom', 'Correu', 'Quota'], ['Anna', 'anna@x.org', '10'], ['Pere', '', '20']]
+
+  it('rebuilds the table with another header row and keeps the auto-detected one', () => {
+    const table: Table = { fileName: 'socis.csv', ...buildTable(rawRows, { isKnownHeader: known }, 4) }
+    const retabled = retable(table, 6)
+
+    expect(retabled.header).toEqual(['Anna', 'anna@x.org', '10'])
+    expect(retabled.rows).toEqual([['Pere', '', '20']])
+    expect(retabled.rowNumbers).toEqual([7])
+    expect(retabled.headerRowNumber).toBe(6)
+    expect(retabled.autoHeaderRowNumber).toBe(5)
+    expect(retabled.grid).toEqual(table.grid)
+  })
+
+  it('puts back the header row the file had when given it again', () => {
+    const table: Table = { fileName: 'socis.csv', ...buildTable(rawRows, { isKnownHeader: known }, 4) }
+    const again = retable(retable(table, 6), 5)
+
+    expect(again.header).toEqual(['Nom', 'Correu', 'Quota'])
+    expect(again.rowNumbers).toEqual([6, 7])
+    expect(again.fixes).toEqual(table.fixes)
+  })
+
+  it('keeps the fixes made while reading and counts the title rows again', () => {
+    const table = { ...buildTable(rawRows, { isKnownHeader: known }, 1), fileName: 'socis.csv' }
+    const read = {
+      ...table,
+      fixes: [{ kind: 'encoding' as const }, { kind: 'trimmed' as const, count: 3 }, ...table.fixes],
+    }
+    const retabled = retable(read, 3)
+
+    expect(retabled.fileName).toBe('socis.csv')
+    expect(retabled.fixes).toEqual([
+      { kind: 'encoding' },
+      { kind: 'title_rows', count: 2 },
+      { kind: 'trimmed', count: 3 },
+    ])
+  })
+
+  it('refuses a header row with no data under it', () => {
+    const table: Table = { fileName: 'socis.csv', ...buildTable(rawRows, { isKnownHeader: known }, 4) }
+    expect(() => retable(table, 7)).toThrow('Spreadsheet has no data.')
   })
 })
 

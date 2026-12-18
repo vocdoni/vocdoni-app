@@ -2,15 +2,20 @@ import type { Table } from '~components/Spreadsheet/readTable'
 import type { ColumnTarget } from './autoMatch'
 import { buildMembersPayload, extraKeys, includedRows, sanitiseExtraKey, toRecords } from './payload'
 
+const header = ['Nom', 'Correu', 'Mòbil', 'Naixement', 'Quota 2026', 'Obs.', 'Ignored']
+const rows = [
+  ['Anna', 'anna@x.org', '612 345 678', '31/12/1990', 'Sí', 'x'.repeat(600), 'a'],
+  ['Pere', 'pere@', '12', '1985-02-01', '', '', 'b'],
+]
 const table: Table = {
   fileName: 'socis.csv',
-  header: ['Nom', 'Correu', 'Mòbil', 'Naixement', 'Quota 2026', 'Obs.', 'Ignored'],
-  rows: [
-    ['Anna', 'anna@x.org', '612 345 678', '31/12/1990', 'Sí', 'x'.repeat(600), 'a'],
-    ['Pere', 'pere@', '12', '1985-02-01', '', '', 'b'],
-  ],
+  header,
+  rows,
   rowNumbers: [3, 4],
   headerRowNumber: 2,
+  autoHeaderRowNumber: 2,
+  grid: [['Socis 2026'], header, ...rows],
+  gridFirstRowNumber: 1,
   fixes: [],
 }
 const targets: ColumnTarget[] = ['name', 'email', 'phone', 'birthDate', 'extra', 'extra', 'skip']
