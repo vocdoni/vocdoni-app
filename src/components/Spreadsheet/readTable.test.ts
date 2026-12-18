@@ -62,6 +62,14 @@ describe('decodeText', () => {
     const bytes = new Uint8Array([0xef, 0xbb, 0xbf, ...new TextEncoder().encode('Núria;Jos'), 0xe9])
     expect(decodeText(bytes)).toEqual({ text: 'Núria;Jos\ufffd', encoding: 'utf-8' })
   })
+
+  it('reads Windows-1252 when a byte pair in it happens to be valid UTF-8', () => {
+    // "Í" (0xcd) before a non-breaking space (0xa0) is also the UTF-8 encoding of U+0360
+    const bytes = new Uint8Array([
+      0x4a, 0x6f, 0x73, 0xe9, 0x3b, 0x4d, 0x41, 0x52, 0xcd, 0xa0, 0x3b, 0x52, 0x61, 0x6d, 0xf3, 0x6e,
+    ])
+    expect(decodeText(bytes)).toEqual({ text: 'José;MARÍ\u00a0;Ramón', encoding: 'windows-1252' })
+  })
 })
 
 describe('parseRows', () => {
@@ -74,11 +82,19 @@ describe('parseRows', () => {
 
   it.each([
     ['UTF-8 CSV', () => new TextEncoder().encode(csv(','))],
+    ['UTF-8 CSV with a BOM', () => new TextEncoder().encode(`\ufeff${csv(';')}`)],
     ['Windows-1252 CSV', () => windows1252Bytes(csv(';'))],
     ['UTF-16LE text with tabs', () => utf16le(`\ufeff${csv('\t')}`)],
     ['UTF-16BE text with commas', () => utf16be(`\ufeff${csv(',')}`)],
   ])('reads accented names and keeps each cell in its column from %s', (_, bytes) => {
     expect(parseRows(bytes(), true)).toMatchObject({ ok: true, rows })
+  })
+
+  it('reads accented names and keeps each cell in its column from XLSX', () => {
+    const book = utils.book_new()
+    utils.book_append_sheet(book, utils.aoa_to_sheet(rows))
+    const bytes = new Uint8Array(write(book, { type: 'array', bookType: 'xlsx' }))
+    expect(parseRows(bytes, false)).toMatchObject({ ok: true, rows })
   })
 })
 
