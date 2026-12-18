@@ -94,8 +94,12 @@ const FieldsIdentifyScreen = ({ notice }: { notice?: 'sessionExpired' }) => {
           return
         }
       }
-      await identify.mutateAsync(request)
-      setAuthData({ email: request.email, phone: request.phone })
+      const { coolDownTime } = await identify.mutateAsync(request)
+      setAuthData({
+        email: request.email,
+        phone: request.phone,
+        resendAt: coolDownTime === undefined ? undefined : Date.now() + coolDownTime,
+      })
       if (twoFactor) setCurrentStep(1)
     } catch {
       // The mutation keeps the error for the screen.

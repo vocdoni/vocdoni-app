@@ -9,7 +9,7 @@ const csp = vi.hoisted(() => ({
   context: {
     authFields: ['memberNumber'] as string[],
     twoFaFields: [] as string[],
-    authData: { email: 'anna@exemple.cat' } as { email?: string; phone?: string },
+    authData: { email: 'anna@exemple.cat' } as { email?: string; phone?: string; resendAt?: number },
     setAuthData: vi.fn(),
     setCurrentStep: vi.fn(),
     certReturn: null,
@@ -32,7 +32,11 @@ const csp = vi.hoisted(() => ({
       this.retryAfterMs = retryAfterMs
     }
   },
-  resend: { mutateAsync: vi.fn(async () => undefined), error: null as null | Error, submittedAt: 0 },
+  resend: {
+    mutateAsync: vi.fn(async (): Promise<{ coolDownTime?: number }> => ({ coolDownTime: 60_000 })),
+    error: null as null | Error,
+    submittedAt: 0,
+  },
 }))
 
 const crisp = vi.hoisted(() => ({ stash: vi.fn() }))
@@ -58,6 +62,8 @@ beforeEach(() => {
   csp.context.twoFaFields = []
   csp.identify.error = null
   csp.identify.mutateAsync.mockReset()
+  csp.identify.mutateAsync.mockResolvedValue({ coolDownTime: 60_000 })
+  csp.context.authData = { email: 'anna@exemple.cat' }
   csp.auth1.error = null
   csp.auth1.submittedAt = 1
   csp.resend.error = null
@@ -87,6 +93,12 @@ describe('identify', () => {
       expect(csp.identify.mutateAsync).toHaveBeenCalledWith({ memberNumber: '42', email: 'anna@exemple.cat' })
     )
     expect(csp.context.setCurrentStep).toHaveBeenCalledWith(1)
+    // The wait the send reported, so the code step counts it down.
+    expect(csp.context.setAuthData).toHaveBeenCalledWith({
+      email: 'anna@exemple.cat',
+      phone: undefined,
+      resendAt: expect.any(Number),
+    })
   })
 
   it('names the voter for the support chat by the first census field, never the password', async () => {
@@ -340,6 +352,21 @@ describe('code', () => {
     }
   })
 
+  it('counts down the wait the identify step reported, before any resend', () => {
+    csp.context.authData = { email: 'anna@exemple.cat', resendAt: Date.now() + 45_000 }
+    renderWithFlow(<CodeScreen />, codeFlow())
+    expect(screen.getByText('voter.code.resend_wait')).toBeInTheDocument()
+  })
+
+  it('shows no countdown when the backend reports no wait', async () => {
+    const i18nInstance = await resendI18n()
+    csp.resend.mutateAsync.mockResolvedValueOnce({})
+    renderWithFlow(<CodeScreen />, codeFlow(), { i18nInstance })
+    fireEvent.click(screen.getByRole('button', { name: 'Send it again' }))
+    expect(await screen.findByText('voter.code.resent')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Send it again' })).not.toHaveAttribute('aria-disabled')
+  })
+
   it('counts down a resend refused for its wait (40103) instead of showing it as a failure', async () => {
     const i18nInstance = await resendI18n()
     const refusal = new csp.KnownCspError('csp.errors.requests_on_cooldown_seconds', false, 30_000)
@@ -369,6 +396,7 @@ describe('code', () => {
     csp.auth1.error = new csp.KnownCspError('csp.errors.code_rejected')
     csp.resend.mutateAsync.mockImplementationOnce(async () => {
       csp.resend.submittedAt = 2
+      return {}
     })
     renderWithFlow(<CodeScreen />, codeFlow(), { i18nInstance })
     expect(screen.getByRole('alert')).toHaveTextContent('csp.errors.code_rejected')

@@ -90,23 +90,23 @@ importers:
         specifier: ^2.4.1
         version: 2.4.1(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
       '@vocdoni/api-client':
-        specifier: ^2.11.1
-        version: 2.11.1
+        specifier: ^2.12.0
+        version: 2.12.0
       '@vocdoni/api-types':
-        specifier: ^2.10.0
-        version: 2.10.0
+        specifier: ^2.11.0
+        version: 2.11.0
       '@vocdoni/api-voting':
-        specifier: ^1.3.8
-        version: 1.3.8
+        specifier: ^1.3.9
+        version: 1.3.9
       '@vocdoni/ballot':
-        specifier: ^1.7.0
-        version: 1.7.0
+        specifier: ^1.7.1
+        version: 1.7.1
       '@vocdoni/react-components':
-        specifier: ^4.6.1
-        version: 4.6.1(@tanstack/react-query@5.90.16(react@19.2.7))(@vocdoni/api-client@2.11.1)(@vocdoni/api-types@2.10.0)(@vocdoni/ballot@1.7.0)(@vocdoni/react-providers@4.5.1(@tanstack/react-query@5.90.16(react@19.2.7))(@vocdoni/api-client@2.11.1)(@vocdoni/api-types@2.10.0)(@vocdoni/api-voting@1.3.8)(react@19.2.7))(date-fns@4.1.0)(i18next@26.4.0(typescript@5.9.3))(react-i18next@16.5.4(i18next@26.4.0(typescript@5.9.3))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(typescript@5.9.3))(react-router-dom@7.18.8(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react@19.2.7)
+        specifier: ^4.7.0
+        version: 4.7.0(@tanstack/react-query@5.90.16(react@19.2.7))(@vocdoni/api-client@2.12.0)(@vocdoni/api-types@2.11.0)(@vocdoni/ballot@1.7.1)(@vocdoni/react-providers@4.6.0(@tanstack/react-query@5.90.16(react@19.2.7))(@vocdoni/api-client@2.12.0)(@vocdoni/api-types@2.11.0)(@vocdoni/api-voting@1.3.9)(react@19.2.7))(date-fns@4.1.0)(i18next@26.4.0(typescript@5.9.3))(react-i18next@16.5.4(i18next@26.4.0(typescript@5.9.3))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(typescript@5.9.3))(react-router-dom@7.18.8(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react@19.2.7)
       '@vocdoni/react-providers':
-        specifier: ^4.5.1
-        version: 4.5.1(@tanstack/react-query@5.90.16(react@19.2.7))(@vocdoni/api-client@2.11.1)(@vocdoni/api-types@2.10.0)(@vocdoni/api-voting@1.3.8)(react@19.2.7)
+        specifier: ^4.6.0
+        version: 4.6.0(@tanstack/react-query@5.90.16(react@19.2.7))(@vocdoni/api-client@2.12.0)(@vocdoni/api-types@2.11.0)(@vocdoni/api-voting@1.3.9)(react@19.2.7)
       buffer:
         specifier: ^6.0.3
         version: 6.0.3
@@ -2047,29 +2047,29 @@ packages:
   '@vitest/utils@5.0.5':
     resolution: {integrity: sha512-/rBu7gzLDQI/SC79Tn98b5DwOgaHU/Gt4I9OVeP3YofzNaYtbImRCOJQmT1S6vOJg9gEIlWC+r3QxKkjuSa1nQ==}
 
-  '@vocdoni/api-client@2.11.1':
-    resolution: {integrity: sha512-ze6JkU7+F0ech3vBLiobnYSZwCBh45ujRR+D0xzRmJUyHvoWrWud6NBoxrytRRL4P3qARXuSeGxdjByqR46u/A==}
+  '@vocdoni/api-client@2.12.0':
+    resolution: {integrity: sha512-93aiV64UZU9NBg1o4XhIh1ZPj3ck9MQzuIbmLpYYGO7kXw8SzsVREwQsWEarlADIYtXfHR9xjJIIYx8YWjJhRg==}
 
-  '@vocdoni/api-types@2.10.0':
-    resolution: {integrity: sha512-2u+WiZIUwj3Y2bJ6On45qLpPKSgBPWk4u/MrNgJ2q5gaTAALFMQYHTSKc8zATKhfqt7W7+2hk8w9FLhwdQkkOw==}
+  '@vocdoni/api-types@2.11.0':
+    resolution: {integrity: sha512-0HwSxvmxDjaGz8GduMVGlUZCcT6Koqupfx05RmvPMnKL2qTIqFsBOf6X8wjH6+A4n+VWFCNpkJ7HyYRdKamZ7A==}
 
-  '@vocdoni/api-voting@1.3.8':
-    resolution: {integrity: sha512-rqrLWl1LNJMgQpf7YiQXPtmqmcp54VuuDvXtAqZmIcY3SyZ4bglat0xo8sgKQn/3Bb/JXeilKIQwF8UZaP6eWQ==}
+  '@vocdoni/api-voting@1.3.9':
+    resolution: {integrity: sha512-t5/Z4m91cDKwEqrK0DUgp8/alBQQshoXzmLEsO/IrMZp5V/sBRZ6m+KYOGkD0gVvGxinGP5mHw0scmUzdyW35A==}
 
-  '@vocdoni/ballot@1.7.0':
-    resolution: {integrity: sha512-UEODmZH9ldPREfBfCM+1k0qvWSk7E8vS4H3/NUKGO7/jluujvW+snmW5/DHIok4NkUgFXNtCTu9mMWfUtupGGA==}
+  '@vocdoni/ballot@1.7.1':
+    resolution: {integrity: sha512-M34A7l/KwpDT7IOLSZ9C9sIPFfnKzQssU3tCdNjveIFcNdpgzOo4wt/yu35osLN349SRG/YMXn19+sb8ul47zQ==}
 
   '@vocdoni/proto@1.15.14':
     resolution: {integrity: sha512-Tz+Bk+cOYgo7ofjUEemlAFwhVa7mg/T+4cJyh0ulqGJJLGGLuxUPbzx2BkXPySno7S6CNZGizefC5YYE/UHeLw==}
 
-  '@vocdoni/react-components@4.6.1':
-    resolution: {integrity: sha512-/ZB+IdMQISTVVUySMRDepdJ9awySh60E0JBIoSmpChmljeBatWKolEOE4/ICpMF24XLiH7hehmxC4KEXRv9M/g==}
+  '@vocdoni/react-components@4.7.0':
+    resolution: {integrity: sha512-G3FfZIfS3Al2EA7kmi2DYjb1KXuuNp8xd9/GiK653d+Rk8Szbs4uZFbZ0LN6YLinPLCcFnrEYSXTfBYUNEkC3Q==}
     peerDependencies:
       '@tanstack/react-query': ^5.0.0
-      '@vocdoni/api-client': ^2.11.1
-      '@vocdoni/api-types': ^2.10.0
+      '@vocdoni/api-client': ^2.12.0
+      '@vocdoni/api-types': ^2.11.0
       '@vocdoni/ballot': '>=0.1.2 <2'
-      '@vocdoni/react-providers': ^4.5.1
+      '@vocdoni/react-providers': ^4.6.0
       date-fns: ^4.1.0
       i18next: ^25.0.0
       react: '>=18.0.0'
@@ -2079,12 +2079,12 @@ packages:
       react-router-dom:
         optional: true
 
-  '@vocdoni/react-providers@4.5.1':
-    resolution: {integrity: sha512-x/iG/V+uds/TSeS0IIt9RSt/TdyUUXtA8cA+cjJ9wBx9hn2tOCQIpIOYlBBOUCm0EetMdw4pqYrrSHx7OfljYA==}
+  '@vocdoni/react-providers@4.6.0':
+    resolution: {integrity: sha512-ltxjzQbEti47IIHsQwBYOqOpT+4icnCG8EaFe7UvYOa8Lu459N/v6PHaV7UHl5DJVACh85zwaSl+KLH2CxCBzA==}
     peerDependencies:
       '@tanstack/react-query': ^5.0.0
-      '@vocdoni/api-client': ^2.11.1
-      '@vocdoni/api-types': ^2.10.0
+      '@vocdoni/api-client': ^2.12.0
+      '@vocdoni/api-types': ^2.11.0
       '@vocdoni/api-voting': '>=1.3.0 <2'
       react: '>=18.0.0'
 
@@ -6432,38 +6432,38 @@ snapshots:
       convert-source-map: 2.0.0
       tinyrainbow: 3.2.0
 
-  '@vocdoni/api-client@2.11.1':
+  '@vocdoni/api-client@2.12.0':
     dependencies:
-      '@vocdoni/api-types': 2.10.0
-      '@vocdoni/ballot': 1.7.0
+      '@vocdoni/api-types': 2.11.0
+      '@vocdoni/ballot': 1.7.1
       up-fetch: 2.6.1
 
-  '@vocdoni/api-types@2.10.0': {}
+  '@vocdoni/api-types@2.11.0': {}
 
-  '@vocdoni/api-voting@1.3.8':
+  '@vocdoni/api-voting@1.3.9':
     dependencies:
       '@noble/curves': 1.9.7
       '@noble/hashes': 1.8.0
-      '@vocdoni/api-types': 2.10.0
+      '@vocdoni/api-types': 2.11.0
       '@vocdoni/proto': 1.15.14
       tweetnacl: 1.0.3
 
-  '@vocdoni/ballot@1.7.0':
+  '@vocdoni/ballot@1.7.1':
     dependencies:
-      '@vocdoni/api-types': 2.10.0
+      '@vocdoni/api-types': 2.11.0
 
   '@vocdoni/proto@1.15.14':
     dependencies:
       long: 5.3.2
       protobufjs: 7.6.6
 
-  '@vocdoni/react-components@4.6.1(@tanstack/react-query@5.90.16(react@19.2.7))(@vocdoni/api-client@2.11.1)(@vocdoni/api-types@2.10.0)(@vocdoni/ballot@1.7.0)(@vocdoni/react-providers@4.5.1(@tanstack/react-query@5.90.16(react@19.2.7))(@vocdoni/api-client@2.11.1)(@vocdoni/api-types@2.10.0)(@vocdoni/api-voting@1.3.8)(react@19.2.7))(date-fns@4.1.0)(i18next@26.4.0(typescript@5.9.3))(react-i18next@16.5.4(i18next@26.4.0(typescript@5.9.3))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(typescript@5.9.3))(react-router-dom@7.18.8(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react@19.2.7)':
+  '@vocdoni/react-components@4.7.0(@tanstack/react-query@5.90.16(react@19.2.7))(@vocdoni/api-client@2.12.0)(@vocdoni/api-types@2.11.0)(@vocdoni/ballot@1.7.1)(@vocdoni/react-providers@4.6.0(@tanstack/react-query@5.90.16(react@19.2.7))(@vocdoni/api-client@2.12.0)(@vocdoni/api-types@2.11.0)(@vocdoni/api-voting@1.3.9)(react@19.2.7))(date-fns@4.1.0)(i18next@26.4.0(typescript@5.9.3))(react-i18next@16.5.4(i18next@26.4.0(typescript@5.9.3))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(typescript@5.9.3))(react-router-dom@7.18.8(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react@19.2.7)':
     dependencies:
       '@tanstack/react-query': 5.90.16(react@19.2.7)
-      '@vocdoni/api-client': 2.11.1
-      '@vocdoni/api-types': 2.10.0
-      '@vocdoni/ballot': 1.7.0
-      '@vocdoni/react-providers': 4.5.1(@tanstack/react-query@5.90.16(react@19.2.7))(@vocdoni/api-client@2.11.1)(@vocdoni/api-types@2.10.0)(@vocdoni/api-voting@1.3.8)(react@19.2.7)
+      '@vocdoni/api-client': 2.12.0
+      '@vocdoni/api-types': 2.11.0
+      '@vocdoni/ballot': 1.7.1
+      '@vocdoni/react-providers': 4.6.0(@tanstack/react-query@5.90.16(react@19.2.7))(@vocdoni/api-client@2.12.0)(@vocdoni/api-types@2.11.0)(@vocdoni/api-voting@1.3.9)(react@19.2.7)
       date-fns: 4.1.0
       i18next: 26.4.0(typescript@5.9.3)
       latinize: 0.5.0
@@ -6473,12 +6473,12 @@ snapshots:
     optionalDependencies:
       react-router-dom: 7.18.8(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
 
-  '@vocdoni/react-providers@4.5.1(@tanstack/react-query@5.90.16(react@19.2.7))(@vocdoni/api-client@2.11.1)(@vocdoni/api-types@2.10.0)(@vocdoni/api-voting@1.3.8)(react@19.2.7)':
+  '@vocdoni/react-providers@4.6.0(@tanstack/react-query@5.90.16(react@19.2.7))(@vocdoni/api-client@2.12.0)(@vocdoni/api-types@2.11.0)(@vocdoni/api-voting@1.3.9)(react@19.2.7)':
     dependencies:
       '@tanstack/react-query': 5.90.16(react@19.2.7)
-      '@vocdoni/api-client': 2.11.1
-      '@vocdoni/api-types': 2.10.0
-      '@vocdoni/api-voting': 1.3.8
+      '@vocdoni/api-client': 2.12.0
+      '@vocdoni/api-types': 2.11.0
+      '@vocdoni/api-voting': 1.3.9
       react: 19.2.7
 
   '@zag-js/accordion@1.31.1':

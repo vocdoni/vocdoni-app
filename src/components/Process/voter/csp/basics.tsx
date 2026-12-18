@@ -264,11 +264,11 @@ export const useCspResend = () => {
   const { resend } = useElectionAuth()
   const translateError = useTranslateCspError('resend')
 
-  return useMutation<void, Error, ResendChallengePayload>({
+  return useMutation<{ coolDownTime?: number }, Error, ResendChallengePayload>({
     mutationKey: [...cspAuthMutationKey, 'resend'],
     mutationFn: async (contact) => {
       try {
-        await resend(contact)
+        return await resend(contact)
       } catch (error) {
         throw translateError(error)
       }
