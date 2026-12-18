@@ -209,7 +209,7 @@ Typography is a role, not three props.
 
 App roles (`src/theme/textStyles.ts`): `body`, `body-sm`, `body-strong` (the weight of an emphasised word in running text), `caption`, `eyebrow` (12px, medium; Fil has no uppercase),
 `page-title` (24px on a phone, 28px from `md`, semibold, tight tracking), `section-title` (the `control` size, semibold), `display`, `control` (a control's text, on the `control` font
-size, with no weight: buttons, field labels and card titles add 550 in their recipes), `figure` (numerals, dates, counts and codes: JetBrains Mono at 12px), `quote-label` (the sector over a featured quote), `separator-label` (the label of a
+size, with no weight: buttons, field labels and card titles add 550 in their recipes), `label-aside` (the aside after a field label, such as "(required)": the `control` size, regular weight), `figure` (numerals, dates, counts and codes: JetBrains Mono at 12px), `quote-label` (the sector over a featured quote), `separator-label` (the label of a
 `LabelledSeparator`), `status-title` (a process status as a headline) and `role-name` (a role shown from its raw
 value, capitalised), `item-title` (a row's title in a list, 16px, 15px from `md`), `item-description` (the second line under an action's label, 12px, regular weight), `feature-title` (the larger title of the row a
 list promotes, 19px, 20px from `md`), `view-title` (the name of the view a list is showing, under the page title: the `feature-title` size and weight), `vote-title` (a vote's page title, 22px, 28px from `md`), `meta` (secondary text of a row and the quiet line under a question's title, 14px,
