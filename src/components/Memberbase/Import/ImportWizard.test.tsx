@@ -17,8 +17,25 @@ const members = vi.hoisted(() => ({
   existing: 0,
   labels: [] as MemberLabel[],
   createLabel: vi.fn(),
+  // When the members count was last fetched: a count fetched after the outcome is the one shown
+  countAt: 0,
+  record: undefined as unknown,
+  revertJob: undefined as unknown,
+  // The undo job's poll gives up
+  revertLost: false,
 }))
 const track = vi.hoisted(() => vi.fn())
+
+// The undo's request state, set by the tests: the mock re-renders the wizard when it changes
+const revertListeners = vi.hoisted(() => new Set<() => void>())
+const revert = vi.hoisted(() => ({
+  state: { isPending: false, data: undefined as { jobId: string } | undefined, error: null as unknown },
+  mutate: vi.fn(),
+  set(patch: Partial<{ isPending: boolean; data: { jobId: string }; error: unknown }>) {
+    this.state = { ...this.state, ...patch }
+    revertListeners.forEach((listener) => listener())
+  },
+}))
 
 // Passes through to the real hashing, but can hold it open to test a click during it
 vi.mock('~utils/member-password', async (importOriginal) => {
@@ -26,11 +43,27 @@ vi.mock('~utils/member-password', async (importOriginal) => {
   return { ...actual, hashMemberPasswords: vi.fn(actual.hashMemberPasswords) }
 })
 
-vi.mock('~queries/member-imports', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('~queries/member-imports')>()),
-  useCheckMembers: () => ({ mutateAsync: members.check, isPending: false }),
-  useImportMembers: () => ({ mutateAsync: members.mutateAsync, isPending: false }),
-}))
+vi.mock('~queries/member-imports', async (importOriginal) => {
+  const { useSyncExternalStore } = await import('react')
+  return {
+    ...(await importOriginal<typeof import('~queries/member-imports')>()),
+    useCheckMembers: () => ({ mutateAsync: members.check, isPending: false }),
+    useImportMembers: () => ({ mutateAsync: members.mutateAsync, isPending: false }),
+    useImportRecord: () => ({ data: members.record, refetch: vi.fn(), isError: false }),
+    useRevertImport: () => ({
+      ...useSyncExternalStore(
+        (listener: () => void) => {
+          revertListeners.add(listener)
+          return () => {
+            revertListeners.delete(listener)
+          }
+        },
+        () => revert.state
+      ),
+      mutate: revert.mutate,
+    }),
+  }
+})
 
 vi.mock('~src/queries/labels', async (importOriginal) => {
   const actual = await importOriginal<typeof import('~src/queries/labels')>()
@@ -42,14 +75,22 @@ vi.mock('~src/queries/labels', async (importOriginal) => {
 })
 
 vi.mock('~src/queries/members', () => ({
-  useImportJobProgress: (jobId: string | null) => ({
-    data: jobId ? members.job : undefined,
-    isError: members.isError,
-    isFetching: false,
-    refetch: members.refetch,
-  }),
+  useImportJobProgress: (jobId: string | null) =>
+    jobId === 'revert-1'
+      ? { data: members.revertJob, isError: members.revertLost, isFetching: false, refetch: members.refetch }
+      : {
+          data: jobId ? members.job : undefined,
+          isError: members.isError,
+          isFetching: false,
+          refetch: members.refetch,
+        },
   useInvalidateMembers: () => vi.fn(),
-  useMembersCount: () => ({ total: members.existing, isLoading: false }),
+  useMembersCount: () => ({
+    total: members.existing,
+    dataUpdatedAt: members.countAt,
+    isError: false,
+    isLoading: false,
+  }),
 }))
 
 vi.mock('~components/Auth/useAuth', () => ({
@@ -127,8 +168,14 @@ describe('MembersImport', () => {
     members.isError = false
     members.refetch.mockReset().mockResolvedValue({})
     members.existing = 0
+    members.countAt = Number.MAX_SAFE_INTEGER
     members.labels = []
     members.createLabel.mockReset().mockImplementation(async (name: string) => ({ id: `new-${name}`, name }))
+    members.record = undefined
+    members.revertJob = undefined
+    members.revertLost = false
+    revert.mutate.mockReset()
+    revert.set({ isPending: false, data: undefined, error: null })
     track.mockReset()
   })
 
@@ -296,18 +343,6 @@ describe('MembersImport', () => {
     await importFile(user)
 
     expect(await screen.findByRole('button', { name: 'Try again' })).toBeInTheDocument()
-  })
-
-  it('offers no retry once the failed job has added rows, only the way to Members', async () => {
-    members.job = { jobId: 'job-1', status: 'failed', result: { added: 2, total: 2, progress: 100 }, errors: [] }
-    const user = userEvent.setup()
-    renderWizard()
-    await importFile(user)
-
-    expect(await screen.findByRole('heading', { name: 'The import stopped before it finished' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull()
-    await user.click(screen.getByRole('button', { name: 'Go to Members' }))
-    expect(await screen.findByRole('heading', { name: 'Members' })).toBeInTheDocument()
   })
 
   it('checks the job again after a lost poll, and does not send the file again', async () => {
@@ -655,34 +690,6 @@ describe('MembersImport', () => {
     await waitFor(() => expect(status).toHaveTextContent('2 members added'))
     // Still the same region: it was not remounted with the done step
     expect(status).toBeInTheDocument()
-  })
-
-  it('offers no retry when the failed job added no rows, and says so when it added some', async () => {
-    members.job = { jobId: 'job-1', status: 'failed', result: { added: 0, total: 2, progress: 0 }, errors: [] }
-    const user = userEvent.setup()
-    const first = renderWizard()
-    await upload(user)
-    await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
-    await importWithoutEmail(user)
-    await user.click(screen.getByRole('button', { name: 'Import 2 new members' }))
-    expect(
-      await screen.findByText('The import didn’t finish. Try again, or talk to us if it keeps happening.')
-    ).toBeInTheDocument()
-    first.unmount()
-
-    members.job = { jobId: 'job-1', status: 'failed', result: { added: 1, total: 2, progress: 50 }, errors: [] }
-    renderWizard()
-    await upload(user)
-    await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
-    await importWithoutEmail(user)
-    await user.click(screen.getByRole('button', { name: 'Import 2 new members' }))
-
-    expect(await screen.findByRole('heading', { name: 'The import stopped before it finished' })).toBeInTheDocument()
-    expect(
-      screen.getByText('Some members may already have been added. Check the list before importing this file again.')
-    ).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull()
-    expect(screen.queryByText(/didn’t finish/)).toBeNull()
   })
 
   it('counts a failed batch it cannot place on the batch card, not the other one', async () => {
@@ -1313,6 +1320,244 @@ describe('MembersImport', () => {
       await flush()
       expect(await screen.findByRole('button', { name: 'Import 2 new members' })).toBeInTheDocument()
       expect(screen.queryByRole('button', { name: /update/ })).toBeNull()
+    })
+  })
+
+  describe('the result and undo', () => {
+    const finished = (result: Record<string, number>) => {
+      members.job = { jobId: 'job-1', status: 'completed', result: { total: 5, progress: 100, ...result }, errors: [] }
+    }
+    const future = (ms = 3_600_000) => new Date(Date.now() + ms).toISOString()
+    const record = (patch: Record<string, unknown> = {}) => ({
+      id: 'import-1',
+      jobId: 'job-1',
+      status: 'completed',
+      source: { name: 'colegiados.csv' },
+      labels: [],
+      total: 2,
+      added: 2,
+      updated: 0,
+      unchanged: 0,
+      review: 0,
+      createdAt: new Date().toISOString(),
+      completedAt: new Date().toISOString(),
+      revertibleUntil: future(),
+      revertedAt: null,
+      revertJobId: null,
+      ...patch,
+    })
+
+    it('shows the figures that are not zero, the members now, and the links to them', async () => {
+      finished({ added: 2, unchanged: 3, review: 1 })
+      members.existing = 5
+      const user = userEvent.setup()
+      renderWizard()
+      await importFile(user)
+
+      expect(await screen.findByText('Already the same')).toBeInTheDocument()
+      expect(screen.getByText('Kept for review')).toBeInTheDocument()
+      expect(screen.queryByText('Updated')).toBeNull()
+      expect(screen.queryByText('Not imported')).toBeNull()
+      expect(screen.getByText(/You now have/).closest('p')).toHaveTextContent('You now have 5 members.')
+      expect(screen.getByText('1 member is waiting in «To review»')).toBeInTheDocument()
+
+      await user.click(screen.getByRole('button', { name: 'Review them now' }))
+      expect(track).toHaveBeenCalledWith({ name: 'members_import_next_clicked', props: { next: 'review' } })
+      expect(await screen.findByRole('heading', { name: 'Members' })).toBeInTheDocument()
+    })
+
+    it('says one member in the singular', async () => {
+      finished({ added: 1 })
+      members.existing = 1
+      const user = userEvent.setup()
+      renderWizard()
+      await importFile(user)
+
+      expect(await screen.findByText(/You now have/)).toHaveTextContent('You now have 1 member.')
+    })
+
+    it('shows the members now only once the count was fetched after the import', async () => {
+      finished({ added: 2 })
+      members.existing = 3
+      members.countAt = 0
+      const user = userEvent.setup()
+      renderWizard()
+      await importFile(user)
+
+      expect(await screen.findByRole('heading', { name: '2 members added' })).toBeInTheDocument()
+      expect(screen.queryByText(/You now have/)).toBeNull()
+    })
+
+    it('leaves out the links whose count is zero', async () => {
+      finished({ added: 2 })
+      const user = userEvent.setup()
+      renderWizard()
+      await importFile(user)
+
+      await user.click(await screen.findByRole('button', { name: 'Show the 2 new members' }))
+      expect(track).toHaveBeenCalledWith({ name: 'members_import_next_clicked', props: { next: 'new_members' } })
+      expect(await screen.findByRole('heading', { name: 'Members' })).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Review them now' })).toBeNull()
+      expect(screen.queryByText('Kept for review')).toBeNull()
+    })
+
+    it('says a failed import changed nothing, and offers a retry and a way back', async () => {
+      members.existing = 2
+      // The count was fetched before the import, and a failed job refetches nothing
+      members.countAt = 0
+      members.job = { jobId: 'job-1', status: 'failed', result: { added: 0, total: 2, progress: 0 }, errors: [] }
+      const user = userEvent.setup()
+      renderWizard()
+      await importFile(user)
+
+      expect(await screen.findByRole('heading', { name: 'It could not be imported' })).toBeInTheDocument()
+      expect(screen.getByText('No member was added or changed.')).toBeInTheDocument()
+      expect(screen.getByText('You have the same 2 members as before.')).toBeInTheDocument()
+      expect(screen.queryByText(/may already have been added/)).toBeNull()
+      expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Back to members' })).toBeInTheDocument()
+    })
+
+    it('says the labels it created before a failed import stay', async () => {
+      members.countAt = 0
+      members.createLabel.mockImplementation(async (name: string) => {
+        const created = { id: `new-${name}`, name, membersCount: 0, createdAt: '', updatedAt: '' }
+        members.labels = [...members.labels, created]
+        return created
+      })
+      members.job = { jobId: 'job-1', status: 'failed', result: { added: 0, total: 2, progress: 0 }, errors: [] }
+      const user = userEvent.setup()
+      renderWizard()
+      await upload(user)
+      await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+      await importWithoutEmail(user)
+      await user.click(await screen.findByRole('checkbox', { name: 'A new one' }))
+      await user.type(screen.getByRole('textbox', { name: 'Name of the new label' }), 'Lectores')
+      await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
+
+      expect(await screen.findByRole('heading', { name: 'It could not be imported' })).toBeInTheDocument()
+      expect(
+        screen.getByText('The labels «Lectores» were created before the import, and they stay.')
+      ).toBeInTheDocument()
+      expect(screen.getByText('No member was added or changed.')).toBeInTheDocument()
+    })
+
+    it('shows the undo line until its window passes, and only for a completed import', async () => {
+      finished({ added: 2 })
+      members.record = record()
+      const user = userEvent.setup()
+      const first = renderWizard()
+      await importFile(user)
+      expect(await screen.findByText(/^Wrong file\? You can undo it until/)).toBeInTheDocument()
+      first.unmount()
+
+      members.record = record({ revertibleUntil: future(-1000) })
+      renderWizard()
+      await upload(user)
+      await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+      await importWithoutEmail(user)
+      await user.click(screen.getByRole('button', { name: 'Import 2 new members' }))
+      expect(await screen.findByRole('heading', { name: '2 members added' })).toBeInTheDocument()
+      expect(screen.queryByText(/^Wrong file\?/)).toBeNull()
+    })
+
+    it('hides the undo line once the import is no longer completed', async () => {
+      finished({ added: 2 })
+      members.record = record({ status: 'reverted' })
+      const user = userEvent.setup()
+      renderWizard()
+      await importFile(user)
+
+      expect(await screen.findByRole('heading', { name: '2 members added' })).toBeInTheDocument()
+      expect(screen.queryByText(/^Wrong file\?/)).toBeNull()
+    })
+
+    it('undoes the import after its confirmation, and then says so', async () => {
+      finished({ added: 2 })
+      members.record = record()
+      members.existing = 3
+      members.revertJob = { jobId: 'revert-1', status: 'completed', result: { removed: 2 }, errors: [] }
+      const user = userEvent.setup()
+      renderWizard()
+      await importFile(user)
+
+      await user.click(await screen.findByRole('button', { name: 'Undo this import' }))
+      await user.click(await screen.findByRole('button', { name: 'Yes, undo it' }))
+      expect(revert.mutate).toHaveBeenCalledWith('import-1')
+
+      act(() => revert.set({ isPending: true }))
+      expect(screen.getByRole('dialog')).toBeInTheDocument()
+      act(() => revert.set({ isPending: false, data: { jobId: 'revert-1' } }))
+      const undone = await screen.findByRole('heading', { name: 'Import undone' })
+      expect(undone).toHaveFocus()
+      expect(screen.getByText(/members again/).closest('p')).toHaveTextContent('You have 3 members again.')
+      expect(screen.getByText('2 new members were removed.')).toBeInTheDocument()
+      expect(screen.queryByText('One member got back the data it had.')).toBeNull()
+    })
+
+    it('says one member in the singular after an undo', async () => {
+      finished({ added: 2 })
+      members.record = record()
+      members.existing = 1
+      members.revertJob = { jobId: 'revert-1', status: 'completed', result: { removed: 1 }, errors: [] }
+      const user = userEvent.setup()
+      renderWizard()
+      await importFile(user)
+
+      await user.click(await screen.findByRole('button', { name: 'Undo this import' }))
+      await user.click(await screen.findByRole('button', { name: 'Yes, undo it' }))
+      act(() => revert.set({ isPending: false, data: { jobId: 'revert-1' } }))
+      await screen.findByRole('heading', { name: 'Import undone' })
+      expect(screen.getByText(/member again/).closest('p')).toHaveTextContent('You have 1 member again.')
+    })
+
+    it.each([
+      [40913, { memberIds: ['m1', 'm2'] }, '2 members were edited since this import.', true],
+      [40912, undefined, 'The time to undo this import has passed.', false],
+      [40911, undefined, 'This import can no longer be undone.', false],
+      [40173, undefined, 'A member this import added is signed for in an ongoing vote.', true],
+    ])('shows refusal %i in place and nothing else changes', async (code, data, message, stillUndoable) => {
+      finished({ added: 2 })
+      members.record = record()
+      const user = userEvent.setup()
+      renderWizard()
+      await importFile(user)
+
+      await user.click(await screen.findByRole('button', { name: 'Undo this import' }))
+      await user.click(await screen.findByRole('button', { name: 'Yes, undo it' }))
+      act(() => revert.set({ error: new ApiError({ error: 'refused', code, data }) }))
+
+      expect(await screen.findByRole('alert')).toHaveTextContent('The import was not undone. Nothing changed.')
+      expect(screen.getByRole('alert')).toHaveTextContent(message)
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+      expect(screen.queryByText(/^Wrong file\?/) !== null).toBe(stillUndoable)
+    })
+
+    it('says it cannot tell whether the undo ran when the job poll gives up', async () => {
+      finished({ added: 2 })
+      members.record = record()
+      members.revertLost = true
+      const user = userEvent.setup()
+      renderWizard()
+      await importFile(user)
+
+      act(() => revert.set({ data: { jobId: 'revert-1' } }))
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'We could not confirm whether this import was undone. Reload the page to see its current state.'
+      )
+    })
+
+    it('retries a failed undo that the record says can be sent again', async () => {
+      finished({ added: 2 })
+      members.record = record({ status: 'revertFailed' })
+      members.revertJob = { jobId: 'revert-1', status: 'failed', errors: [] }
+      const user = userEvent.setup()
+      renderWizard()
+      await importFile(user)
+
+      act(() => revert.set({ data: { jobId: 'revert-1' } }))
+      await user.click(await screen.findByRole('button', { name: 'Try again' }))
+      expect(revert.mutate).toHaveBeenCalledWith('import-1')
     })
   })
 })
