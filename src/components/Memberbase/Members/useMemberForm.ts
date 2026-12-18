@@ -86,11 +86,16 @@ export const useMemberForm = ({
 
   const fieldValidations: Record<string, any> = {
     name: {
-      // Only a new member needs a name: an import takes a surname alone, and such a member must stay editable
-      validate: (value: string) =>
-        isEdit ||
-        !!value?.trim() ||
-        t('form.member.error.name_required', { defaultValue: 'Type the name. It is the only detail needed.' }),
+      // An import takes a surname alone, so an edit may clear the name only while a surname is left
+      validate: (value: string) => {
+        if (value?.trim()) return true
+        if (!isEdit)
+          return t('form.member.error.name_required', { defaultValue: 'Type the name. It is the only detail needed.' })
+        return (
+          !!methods.getValues('surname')?.trim() ||
+          t('form.member.error.name_or_surname', { defaultValue: 'Type the name or the surname. One of them is needed.' })
+        )
+      },
     },
     email: {
       pattern: {

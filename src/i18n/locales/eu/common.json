@@ -431,6 +431,7 @@
         "invalid_birth_date": "Jaioteguna ezin da etorkizunean egon",
         "invalid_email": "Posta elektronikoaren helbidea ez da baliozkoa",
         "invalid_phone": "Telefono-zenbakia ez da baliozkoa",
+        "name_or_surname": "Idatzi izena edo abizenak. Horietako bat behar da gutxienez.",
         "name_required": "Idatzi izena. Behar den datu bakarra da.",
         "password_requirements": "Erabili gutxienez 6 karaktere, letra bat eta zenbaki bat barne."
       }

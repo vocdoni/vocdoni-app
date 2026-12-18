@@ -436,6 +436,7 @@
         "invalid_birth_date": "La data di nascita non può essere futura",
         "invalid_email": "Indirizzo email non valido",
         "invalid_phone": "Numero di telefono non valido",
+        "name_or_surname": "Scrivi il nome o il cognome. Ne serve almeno uno.",
         "name_required": "Scrivi il nome. È l’unico dato necessario.",
         "password_requirements": "Usa almeno 6 caratteri, con una lettera e un numero."
       }

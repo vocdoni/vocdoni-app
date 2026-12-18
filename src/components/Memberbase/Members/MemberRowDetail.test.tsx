@@ -102,6 +102,17 @@ describe('MemberDetailForm edit', () => {
     expect(editMutate.mock.calls[0][0]).toEqual({ id: 'member-1', email: 'lovelace@example.com' })
   })
 
+  it('refuses to clear the name of a member who has no surname', async () => {
+    const user = userEvent.setup()
+    render(<MemberDetailForm member={{ ...member, surname: '' }} onClose={vi.fn()} />)
+
+    await user.clear(await screen.findByLabelText(/^Name/))
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    expect(await screen.findByText('Type the name or the surname. One of them is needed.')).toBeInTheDocument()
+    expect(editMutate).not.toHaveBeenCalled()
+  })
+
   it('offers Add voter places on a census-growth refusal of the edit', async () => {
     const user = userEvent.setup()
     const onBuyRoom = vi.fn()

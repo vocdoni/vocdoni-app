@@ -436,6 +436,7 @@
         "invalid_birth_date": "La data de naixement no pot ser en el futur",
         "invalid_email": "Adreça de correu electrònic no vàlida",
         "invalid_phone": "Número de telèfon no vàlid",
+        "name_or_surname": "Escriu el nom o el cognom. Cal almenys un dels dos.",
         "name_required": "Escriu el nom. És l'única dada que cal.",
         "password_requirements": "Utilitza almenys 6 caràcters, amb una lletra i un número."
       }
