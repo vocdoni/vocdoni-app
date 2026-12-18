@@ -1,4 +1,5 @@
 import { Button, Flex, Popover, Stack, Text } from '@chakra-ui/react'
+import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ProcessStatus } from '~components/ui/ProcessStatus'
 import { useCensusVotes, useVoteTitle } from '~queries/votes'
@@ -9,11 +10,12 @@ export const CensusVotesPopover = ({ groupId }: { groupId: string }) => {
   const { t } = useTranslation()
   const voteTitle = useVoteTitle()
   const { rows, complete } = useCensusVotes(groupId)
+  const titleId = useId()
 
   if (!complete || !rows.length) return null
 
   return (
-    <Popover.Root variant='panel' positioning={{ placement: 'bottom-start' }}>
+    <Popover.Root variant='panel' ids={{ title: titleId }} positioning={{ placement: 'bottom-start' }}>
       <Popover.Trigger asChild>
         <Button variant='outline' size='xs'>
           <VoteIcon />
@@ -26,7 +28,7 @@ export const CensusVotesPopover = ({ groupId }: { groupId: string }) => {
         </Button>
       </Popover.Trigger>
       <Popover.Positioner>
-        <Popover.Content>
+        <Popover.Content aria-labelledby={titleId}>
           <Popover.Header>
             <Popover.Title>
               {t('members.censuses.votes.title', { defaultValue: 'Votes with this census' })}

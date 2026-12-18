@@ -241,12 +241,15 @@ type BulkLabelsPopoverProps = {
 export const BulkLabelsPopover = ({ selection }: BulkLabelsPopoverProps) => {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
+  // Named here, not by zag: it names the dialog only once its title is seen, which a lazily mounted one can miss
+  const titleId = useId()
 
   return (
     <Popover.Root
       variant='panel'
       open={open}
       onOpenChange={({ open }) => setOpen(open)}
+      ids={{ title: titleId }}
       lazyMount
       unmountOnExit
       positioning={{ placement: 'bottom-end' }}
@@ -258,7 +261,7 @@ export const BulkLabelsPopover = ({ selection }: BulkLabelsPopoverProps) => {
       </Popover.Trigger>
       <Popover.Positioner>
         {/* The counts are member data, so session replays must not record them */}
-        <Popover.Content className='ph-no-capture'>
+        <Popover.Content className='ph-no-capture' aria-labelledby={titleId}>
           <BulkLabelsContent selection={selection} onDone={() => setOpen(false)} />
         </Popover.Content>
       </Popover.Positioner>
