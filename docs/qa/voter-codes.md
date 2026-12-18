@@ -16,8 +16,8 @@ most 15 sends per vote in a rolling 24 hours, with a wait that grows after the f
 - A clock: several cases wait out the 60-second cooldown or the 15-minute lifetime.
 
 Each case starts from a fresh voter session on the vote's public link unless it says otherwise, at least 60 seconds
-after the previous case's last email: an earlier identify gives `40103`. No countdown shows right after identifying,
-so wait 60 seconds before a first "Send it again"; sooner gives `40103` and starts the countdown.
+after the previous case's last email: an earlier identify gives `40103`. From the first send, "Send it again" counts
+down the wait the backend reports and does nothing until it ends.
 
 ## Cases
 
@@ -33,12 +33,12 @@ codes. Go back and identify again to get a new one.", and the right code is refu
 "This code has expired. Start over to get a new one.", and sends nothing. "Back" and identifying again after 60 seconds
 sends a new code that leads to the ballot (sooner gives `40103`: a locked code keeps the cooldown).
 
-**O4. Resends spent.** `full` Identify as M1, wait 60 seconds and press "Send it again" three times, each once its
-countdown ends ("You can ask for it again in `<n>` seconds.", 60 seconds each): each email carries the same code. A
-fourth gives `40017`, "You can't request more codes for this attempt. Start over to get a new one." "Back" and
-identifying within 2 minutes of the last email gives `40103`, "Please wait `<n>` seconds before asking for it
-again." (minutes for longer waits); once it passes, a new code arrives. The earlier code, still within its 15
-minutes, gives `40104` like any wrong code, and the new one leads to the ballot.
+**O4. Resends spent.** `full` Identify as M1 and press "Send it again" three times, each once its countdown ends ("You
+can ask for it again in `<n>` seconds.", 60 seconds each): each email carries the same code. A fourth gives `40017`,
+"You can't request more codes for this attempt. Start over to get a new one." "Back" and identifying within 2 minutes of
+the last email gives `40103`, "Please wait `<n>` seconds before asking for it again." (minutes for longer waits); once
+it passes, a new code arrives. The earlier code, still within its 15 minutes, gives `40104` like any wrong code, and the
+new one leads to the ballot.
 
 **O5. An expired code.** `full` Identify as M1 and wait 16 minutes: the code gives `40106`, "This code has expired.
 Start over to get a new one." "Back" and identifying again sends a new code; do not type it yet.
@@ -51,9 +51,9 @@ leads to the ballot.
 resends, then "Back" and identifying again for a new code. The first three sends wait only the 60-second cooldown, the
 fourth is followed by 2 minutes, then 4, doubling up to an hour (the ninth send, over an hour in). From the eighth send
 the wait outlives the code: once a code is older than 15 minutes, "Send it again" gives `40106`, "This code has expired.
-Start over to get a new one.", so the next send comes from "Back" and identifying again. An early "Send it again" on a
-live code gives `40103` with the remaining wait in `coolDownTime` (milliseconds), counted down under the link. An early
-identify once the code's resends are spent or it has expired gives `40103` too, with the same sentence as on O4's
+Start over to get a new one.", so the next send comes from "Back" and identifying again. Each send's wait comes in the
+response's `coolDownTime` (milliseconds) and is counted down under "Send it again", which does nothing until it ends. An
+early identify once the code's resends are spent or it has expired gives `40103` too, with the same sentence as on O4's
 identify (in seconds or minutes, by the wait left) and no countdown. An early identify while the code still has resends
 sends nothing and refuses nothing.
 
