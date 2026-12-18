@@ -22,7 +22,7 @@ Close this issue when the run is done.
 ## Scope
 
 - Level: smoke / full
-- Checklists: auth, census, voting, payg, oauth
+- Checklists: auth, census, voting, open-questions, payg, oauth
 
 ## Results
 
@@ -72,6 +72,18 @@ Close this issue when the run is done.
 - [ ] V12 `full`
 - [ ] V13 `full`
 - [ ] V14 `full`
+
+### [open-questions.md](../blob/main/docs/qa/open-questions.md)
+
+- [ ] Q1 `full`
+- [ ] Q2 `full`
+- [ ] Q3 `full`
+- [ ] Q4 `full`
+- [ ] Q5 `full`
+- [ ] Q6 `full`
+- [ ] Q7 `full`
+- [ ] Q8 `full`
+- [ ] Q9 `full`
 
 ### [payg.md](../blob/main/docs/qa/payg.md)
 
