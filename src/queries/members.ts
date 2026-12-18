@@ -1,11 +1,10 @@
-import { useMutation, useQuery, type PlaceholderDataFunction } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient, type PlaceholderDataFunction } from '@tanstack/react-query'
 import { useOrganization } from '@vocdoni/react-components'
 import { PaginationResponse } from '~src/queries/pagination'
-import { useOutletContext, useParams, useSearchParams } from 'react-router'
+import { useParams, useSearchParams } from 'react-router'
 import { useCallback } from 'react'
-import { ApiEndpoints } from '~components/Auth/api'
+import { ApiEndpoints, ApiError } from '~components/Auth/api'
 import { useAuth } from '~components/Auth/useAuth'
-import type { MemberbaseTabsContext } from '~components/Memberbase'
 import { requireOrganizationAddress } from '~utils/organization'
 import { QueryKeys } from './keys'
 
@@ -169,6 +168,13 @@ export const useMembersCount = () => {
   return { ...query, total: query.data?.pagination?.totalItems }
 }
 
+export const useInvalidateMembers = () => {
+  const queryClient = useQueryClient()
+  const { organization } = useOrganization()
+  return () =>
+    queryClient.invalidateQueries({ queryKey: QueryKeys.organization.members(organization?.address), exact: false })
+}
+
 export const useAddMembers = (isAsync: boolean = false) => {
   const { bearedFetch } = useAuth()
   const { organization } = useOrganization()
@@ -209,20 +215,20 @@ export const useDeleteMembers = () => {
   })
 }
 
-export const useImportJobProgress = () => {
-  const { jobId } = useOutletContext<MemberbaseTabsContext>()
+export const useImportJobProgress = (jobId: string | null) => {
   const { bearedFetch } = useAuth()
   const { organization } = useOrganization()
 
   // Authenticated so the response includes per-row import `errors`, which are
   // stripped for anonymous requests.
-  const url = ApiEndpoints.Job.replace('{jobId}', jobId)
+  const url = ApiEndpoints.Job.replace('{jobId}', jobId ?? '')
 
   return useQuery({
     enabled: Boolean(jobId && organization?.address),
-    queryKey: QueryKeys.organization.membersImportProgress(organization?.address, jobId),
+    queryKey: QueryKeys.organization.membersImportProgress(organization?.address, jobId ?? undefined),
     queryFn: () => bearedFetch<ImportJob>(url),
-    retry: false,
+    // A blip in the poll must not read as a failed import; a 404 means the job is gone, so retrying cannot help
+    retry: (failureCount, error) => failureCount < 3 && !(error instanceof ApiError && error.response?.status === 404),
     // A job's status is only true now, and a revisit must not show it as still running
     staleTime: 0,
     refetchInterval: (query) => {

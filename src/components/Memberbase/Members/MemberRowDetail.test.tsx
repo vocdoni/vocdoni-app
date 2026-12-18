@@ -327,7 +327,7 @@ describe('MemberDetailForm edit', () => {
     const nationalId = await screen.findByLabelText('National ID')
     expect(nationalId).toHaveValue('')
     // only the last four characters show, as the placeholder
-    expect(nationalId).toHaveAttribute('placeholder', '•••••678Z')
+    expect(nationalId).toHaveAttribute('placeholder', '•••678Z')
     expect(screen.getByText(/id number hidden/i)).toBeInTheDocument()
 
     await user.type(screen.getByLabelText('Name'), 'X')

@@ -64,6 +64,7 @@ export const Routes = {
       members: '/admin/memberbase/members/:page?',
       censuses: '/admin/memberbase/censuses',
       groups: '/admin/memberbase/groups',
+      import: '/admin/memberbase/import',
     },
     census: {
       checkout: '/admin/process/:id/census/checkout',
