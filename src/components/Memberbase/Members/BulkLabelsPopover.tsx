@@ -8,7 +8,13 @@ import {
   useCreateLabel,
   useLabels,
 } from '~src/queries/labels'
-import { type MemberFilter, useMembersSummary, useReadMemberIds } from '~src/queries/members'
+import {
+  type MemberFilter,
+  RESOLVE_MAX_PAGES,
+  RESOLVE_PAGE_SIZE,
+  useMembersSummary,
+  useReadMemberIds,
+} from '~src/queries/members'
 import { useTable } from '../TableProvider'
 import { labelNameErrorMessage } from '../labelErrors'
 import { labelNameError } from '../labelName'
@@ -60,6 +66,9 @@ const BulkLabelsContent = ({ selection, onDone }: BulkLabelsContentProps) => {
   // The members of the filter that this change flips: those without the label when adding, those with it when
   // removing. Undefined when they cannot be read whole, so the change goes ahead without an undo.
   const flippingIds = async (label: MemberLabel, adding: boolean) => {
+    const have = carriers(label.id) ?? 0
+    // The summary already tells the size: past the read's cap, the read would stop short, so it is not made
+    if ((adding ? (total ?? 0) - have : have) > RESOLVE_PAGE_SIZE * RESOLVE_MAX_PAGES) return undefined
     const filter: MemberFilter = adding
       ? { ...selection.filter, notLabels: [label.id] }
       : { ...selection.filter, labels: [...(selection.filter.labels ?? []), label.id] }

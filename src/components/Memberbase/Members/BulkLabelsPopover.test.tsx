@@ -349,6 +349,20 @@ describe('BulkLabelsPopover', () => {
       expect(mocks.assign).not.toHaveBeenCalled()
     })
 
+    it('writes straight away, without an undo, when the change flips more members than the read can hold', async () => {
+      const user = userEvent.setup()
+      mocks.summary = { matching: 6000, labels: { l1: 0, l2: 0, l3: 0 } }
+      mocks.assign.mockResolvedValue({ matched: 6000, labels: [{ id: 'l2', added: 6000, removed: 0 }] })
+      renderPopover([], allSelection(6000))
+      await openPopover()
+      await user.click(await screen.findByRole('checkbox', { name: 'Volunteers' }))
+
+      await waitFor(() => expect(mocks.toast).toHaveBeenCalledTimes(1))
+      expect(mocks.readIds).not.toHaveBeenCalled()
+      expect(mocks.assign).toHaveBeenCalledWith({ add: ['l2'], filter: {} })
+      expect(mocks.toast.mock.calls[0][0].action).toBeUndefined()
+    })
+
     it('still changes the members, without an undo, when their ids cannot be read', async () => {
       const user = userEvent.setup()
       mocks.summary = { matching: 4, labels: { l1: 1, l2: 0, l3: 0 } }
