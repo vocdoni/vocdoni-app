@@ -131,7 +131,7 @@ describe('ReviewSheet compare', () => {
   it('leaves only "No, add them as a new member" when there is no candidate', () => {
     renderSheet(item({ candidates: [] }))
 
-    expect(screen.getByRole('button', { name: "Yes, it's the same member" })).toBeDisabled()
+    expect(screen.queryByRole('button', { name: "Yes, it's the same member" })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'No, add them as a new member' })).toBeEnabled()
   })
 })
@@ -199,7 +199,7 @@ describe('ReviewSheet answers', () => {
     expect(mocks.invalidate).toHaveBeenCalled()
   })
 
-  it('a resolve with errors shows them in a warning and keeps the item on screen', async () => {
+  it('a resolve with errors still moves on, and says what was not saved in a warning', async () => {
     const user = userEvent.setup()
     mocks.resolve.mockImplementation((_vars, options) =>
       options.onSuccess({ id: 'r1', errors: ['the census could not take Ona Sala'] })
@@ -208,13 +208,35 @@ describe('ReviewSheet answers', () => {
 
     await user.click(screen.getByRole('button', { name: 'No, add them as a new member' }))
 
+    // The server has resolved the item already, so it is not kept on screen
+    expect(onAnswered).toHaveBeenCalledWith('r1')
+    expect(onClose).not.toHaveBeenCalled()
     expect(mocks.toast).toHaveBeenCalledWith(
       expect.objectContaining({
         type: 'warning',
-        title: 'Saved with problems: the census could not take Ona Sala',
+        title: 'Ona Sala Prat was added as a new member. Some of it was not saved: the census could not take Ona Sala',
       })
     )
-    expect(onAnswered).not.toHaveBeenCalled()
-    expect(onClose).not.toHaveBeenCalled()
+  })
+
+  it('never prints a stored phone: only that there is one', async () => {
+    renderSheet()
+    await screen.findByRole('radio', { name: /Anna Vidal/ })
+
+    expect(document.body.textContent).not.toContain('600999888')
+    expect(document.body.textContent).not.toContain('600111222')
+    expect(within(rowOf('Phone')).getByText("Can't be compared")).toBeInTheDocument()
+  })
+
+  it('compares names without their accents, and other fields as before', async () => {
+    renderSheet(
+      item({
+        member: member({ name: 'Núria', surname: 'Ferrér', memberNumber: '0012' }),
+        candidates: [member({ id: 'm1', name: 'Nuria', surname: 'Ferrer', memberNumber: '0012' })],
+      })
+    )
+
+    expect(within(rowOf('First name')).getByText('Same')).toBeInTheDocument()
+    expect(within(rowOf('Last name')).getByText('Same')).toBeInTheDocument()
   })
 })

@@ -5,6 +5,7 @@ import { createTestMemoryRouter, render, TestRouterProvider } from '~src/test-ut
 import type { ReviewQueueItem } from '~src/queries/member-imports'
 import type { MemberMatchReason } from '~src/queries/member-imports'
 import type { Member } from '~src/queries/members'
+import { Routes } from '~routes'
 import { ReviewQueue } from './ReviewQueue'
 
 const hoisted = vi.hoisted(() => ({
@@ -33,6 +34,7 @@ vi.mock('~src/queries/member-imports', async (importOriginal) => {
     ...actual,
     useReviewQueue: () => hoisted.queue,
     useResolveReviewItem: () => ({ mutate: hoisted.resolve, isPending: false, variables: undefined }),
+    useImportRecord: () => ({ data: undefined }),
     useDropReviewItems: () => ({ mutate: hoisted.drop, isPending: false }),
   }
 })
@@ -128,6 +130,23 @@ describe('ReviewQueue rows', () => {
 
     expect(screen.getByText('Nothing left to review')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /^Review/ })).not.toBeInTheDocument()
+  })
+})
+
+describe('ReviewQueue pages', () => {
+  it('moves to the last page when answers empty the page it is on', () => {
+    hoisted.queue.data = {
+      items: [],
+      pagination: { totalItems: 3, currentPage: 2, lastPage: 1, previousPage: 1, nextPage: null },
+    }
+    const router = createTestMemoryRouter([{ path: Routes.dashboard.memberbase.members, element: <ReviewQueue /> }], {
+      initialEntries: ['/admin/memberbase/members/2?view=review'],
+    })
+    render(<TestRouterProvider router={router} />)
+
+    expect(router.state.location.pathname).toBe('/admin/memberbase/members/1')
+    expect(router.state.location.search).toBe('?view=review')
+    expect(router.state.historyAction).toBe('REPLACE')
   })
 })
 
