@@ -344,10 +344,33 @@ describe('MemberNewForm refused add', () => {
       processId,
       values: expect.objectContaining({ name: 'Ada', email: '' }),
       passwordHash: S3CRET_HASH,
+      labelIds: [],
       bought: false,
     })
     expect(draft?.values).not.toHaveProperty('password')
     expect(JSON.stringify(draft)).not.toContain('s3cret')
+  })
+
+  it('reopens a bought draft with the labels that were ticked, and sends them', async () => {
+    const user = userEvent.setup()
+    checksState.labels = [{ id: 'l1', name: 'Board' }]
+    refuseAdd()
+    offerBuy()
+    const { unmount } = render(<MemberNewForm onClose={vi.fn()} />)
+
+    await user.click(await screen.findByRole('checkbox', { name: 'Board' }))
+    await user.type(await nameField(), 'Ada')
+    await user.click(screen.getByRole('button', { name: 'Save member' }))
+    await user.click(await screen.findByRole('button', { name: 'Add voter places' }))
+    unmount()
+
+    addMutate.mockImplementation((_payload, options) => options.onSuccess({ count: 1, memberIds: ['m1'] }))
+    markMemberDraftBought(processId)
+    render(<MemberNewForm onClose={vi.fn()} />)
+
+    await waitFor(() => expect(addMutate).toHaveBeenCalledTimes(1))
+    expect(addMutate.mock.calls[0][0].labels).toEqual(['l1'])
+    expect(await screen.findByRole('checkbox', { name: 'Board' })).toBeChecked()
   })
 
   it('keeps nothing when the refusal is not acted on', async () => {
@@ -425,6 +448,7 @@ describe('MemberNewForm refused add', () => {
       processId,
       values,
       passwordHash: S3CRET_HASH,
+      labelIds: [],
       bought: false,
     })
   })
