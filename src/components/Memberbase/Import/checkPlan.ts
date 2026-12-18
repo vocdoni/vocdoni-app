@@ -1,5 +1,5 @@
 import type { MemberCheckRow, MemberMatchReason } from '~queries/member-imports'
-import type { IssueReport } from './detectIssues'
+import type { DuplicateGroup, IssueReport } from './detectIssues'
 
 /** A problem that is settled before its row is imported */
 export type ProblemKind =
@@ -10,11 +10,21 @@ export type ProblemKind =
   | 'invalid_password'
   | 'duplicate_in_file'
 
+/** A value the import can drop from a row, which then imports without it */
+export type DroppableField = 'email' | 'phone' | 'birthDate'
+
 /**
- * The admin's answer to a row. `fixed` is set after a saved fix: the row's values carry the fix, so the plan reads
- * the problems from them and does not need it.
+ * The admin's answers, kept apart so they combine: a row can be kept among its duplicates and also imported
+ * without its bad email. `out` only applies to rows that need an answer or are queued.
  */
-export type Resolution = 'fixed' | 'without' | 'keep' | 'out'
+export type CheckAnswers = {
+  /** The row kept of each duplicate group, by the group's `id` */
+  keeps: Record<string, number>
+  /** The values each row is imported without */
+  without: Record<number, DroppableField[]>
+  /** The rows left out */
+  out: Set<number>
+}
 
 /** The groups the check step lists, as the tiles name them */
 export type CheckGroup = 'new' | 'changed' | 'unchanged' | 'review'
@@ -33,8 +43,8 @@ export type FixRow = {
   verdict: MemberCheckRow
   /** The problems still open on the row */
   problems: ProblemKind[]
-  /** `keep` for the duplicate kept, `out` when left out, unset while unanswered */
-  resolution?: 'keep' | 'out'
+  /** Left out by the admin, or as a duplicate the admin did not keep */
+  out: boolean
 }
 
 /** A row the server queues for an answer in Members, after the import */
@@ -44,16 +54,20 @@ export type QueuedRow = {
   verdict: MemberCheckRow
   /** Why the server queues it */
   reason?: MemberMatchReason
-  /** `out` when left out, unset when the import sends it */
-  resolution?: 'out'
+  /** Left out by the admin: not sent, so the server does not queue it */
+  out: boolean
 }
 
 export type ReviewRow = FixRow | QueuedRow
 
-/** A row sent to the import. `id` is the member it updates, unset for a new member and for a queued row */
+/**
+ * A row sent to the import. `id` is the member it updates, unset for a new member and for a queued row. `drop` lists
+ * the values to strip before sending, for a row imported without them.
+ */
 export type SendRow = {
   row: number
   id?: string
+  drop?: DroppableField[]
 }
 
 /** A row not sent: `out` when the admin left it out, `unanswered` when a fix row still needs an answer */
@@ -62,12 +76,15 @@ export type LeftOutRow = {
   reason: 'out' | 'unanswered'
 }
 
-/** Rows per group, the rows in review by kind, and the rows left out */
+/** Rows per group, the rows in review by kind, and the rows left out or still to answer */
 export type CheckCounts = Record<CheckGroup, number> & {
   total: number
   fix: number
   queued: number
+  unanswered: number
   leftOut: number
+  /** Rows without a verdict yet: they are neither sent nor listed */
+  pending: number
 }
 
 export type CheckPlan = {
@@ -94,39 +111,56 @@ export type CheckPlan = {
 export type CheckPlanInput = {
   /** The file's issues, from detectIssues on the rows as the admin left them */
   report: IssueReport
-  /** One verdict per row, in file order */
+  /**
+   * One verdict per row, in file order. Rows past the end of this list are pending (a chunked check or a re-check
+   * still in flight).
+   */
   verdicts: MemberCheckRow[]
-  /** The admin's answers by row index */
-  resolutions: Record<number, Resolution>
+  answers: CheckAnswers
   /** Members the organization has before the import */
   memberTotal: number
 }
 
-const SERVER_PROBLEM: Record<'email' | 'phone' | 'birthDate', ProblemKind> = {
+// The problem a value causes: dropping the value settles it
+const FIELD_PROBLEM: Record<DroppableField, ProblemKind> = {
   email: 'invalid_email',
   phone: 'invalid_phone',
   birthDate: 'invalid_birth_date',
 }
 
-// Dropping these values lets the row import: the server blanks them, or the payload leaves them out
-const WITHOUT_PROBLEMS: ProblemKind[] = ['invalid_email', 'invalid_phone', 'invalid_birth_date']
+/**
+ * The row a duplicate group keeps: the one the admin chose, or the only row not left out. Undefined while the
+ * group is open, or when every row is left out.
+ */
+const keptRow = (group: DuplicateGroup, answers: CheckAnswers) => {
+  const chosen = group.rows.find((row) => row === answers.keeps[group.id] && !answers.out.has(row))
+  if (chosen !== undefined) return chosen
+  const left = group.rows.filter((row) => !answers.out.has(row))
+  return left.length === 1 ? left[0] : undefined
+}
+
+const sendRow = (row: number, id: string | undefined, drop: DroppableField[]): SendRow => ({
+  row,
+  ...(id !== undefined ? { id } : {}),
+  ...(drop.length > 0 ? { drop } : {}),
+})
 
 /**
  * Splits the file's rows into the check step's groups, and says what the import sends and what it leaves out.
  * A row with an open problem is a fix row and is never sent until its answer clears the problem. A duplicate
  * group is settled by the row kept, or by leaving out every row of it.
  */
-export const buildCheckPlan = ({ report, verdicts, resolutions, memberTotal }: CheckPlanInput): CheckPlan => {
+export const buildCheckPlan = ({ report, verdicts, answers, memberTotal }: CheckPlanInput): CheckPlan => {
   const kept = new Set<number>()
   const dropped = new Set<number>()
   const duplicateRows = new Set<number>()
   for (const group of report.duplicates) {
     group.rows.forEach((row) => duplicateRows.add(row))
-    const keep = group.rows.find((row) => resolutions[row] === 'keep')
+    const keep = keptRow(group, answers)
     if (keep !== undefined) {
       kept.add(keep)
       group.rows.filter((row) => row !== keep).forEach((row) => dropped.add(row))
-    } else if (group.rows.every((row) => resolutions[row] === 'out')) {
+    } else if (group.rows.every((row) => answers.out.has(row))) {
       group.rows.forEach((row) => dropped.add(row))
     }
   }
@@ -135,40 +169,45 @@ export const buildCheckPlan = ({ report, verdicts, resolutions, memberTotal }: C
   const send: SendRow[] = []
   const leftOut: LeftOutRow[] = []
   const memberIds = new Set<string>()
+  let pending = 0
 
   report.rows.forEach((issues, row) => {
     const verdict = verdicts[row]
-    const resolution = resolutions[row]
+    if (!verdict) {
+      pending += 1
+      return
+    }
     if (verdict.memberId) memberIds.add(verdict.memberId)
 
+    const out = answers.out.has(row) || dropped.has(row)
+    const without = answers.without[row] ?? []
     const found = new Set<ProblemKind>(issues.map((issue) => issue.kind))
-    verdict.invalid?.forEach((field) => found.add(SERVER_PROBLEM[field]))
+    verdict.invalid?.forEach((field) => found.add(FIELD_PROBLEM[field]))
     if (duplicateRows.has(row)) found.add('duplicate_in_file')
 
-    const cleared = new Set<ProblemKind>()
-    if (resolution === 'without') WITHOUT_PROBLEMS.forEach((problem) => cleared.add(problem))
+    const cleared = new Set<ProblemKind>(without.map((field) => FIELD_PROBLEM[field]))
     if (kept.has(row)) cleared.add('duplicate_in_file')
     const open = [...found].filter((problem) => !cleared.has(problem))
 
     if (open.length > 0) {
-      const answer = dropped.has(row) || resolution === 'out' ? 'out' : kept.has(row) ? 'keep' : undefined
-      groups.review.push({ kind: 'fix', row, verdict, problems: open, resolution: answer })
-      leftOut.push({ row, reason: answer === 'out' ? 'out' : 'unanswered' })
+      groups.review.push({ kind: 'fix', row, verdict, problems: open, out })
+      leftOut.push({ row, reason: out ? 'out' : 'unanswered' })
       return
     }
 
+    const drop = without.filter((field) => found.has(FIELD_PROBLEM[field]))
     if (verdict.status === 'review') {
-      const queued: QueuedRow = { kind: 'queued', row, verdict, reason: verdict.reason }
-      groups.review.push(resolution === 'out' ? { ...queued, resolution: 'out' } : queued)
-      if (resolution === 'out') leftOut.push({ row, reason: 'out' })
-      else send.push({ row })
+      // A duplicateInFile review may be stale once its duplicate is kept: the caller re-checks after a keep
+      groups.review.push({ kind: 'queued', row, verdict, reason: verdict.reason, out })
+      if (out) leftOut.push({ row, reason: 'out' })
+      else send.push(sendRow(row, undefined, drop))
       return
     }
 
     if (verdict.status === 'new') groups.new.push({ row, verdict })
     else if (verdict.status === 'changed') groups.changed.push({ row, verdict })
     else groups.unchanged.push({ row, verdict })
-    send.push({ row, id: verdict.status === 'new' ? undefined : verdict.memberId })
+    send.push(sendRow(row, verdict.status === 'new' ? undefined : verdict.memberId, drop))
   })
 
   const fix = groups.review.filter((review) => review.kind === 'fix').length
@@ -180,7 +219,9 @@ export const buildCheckPlan = ({ report, verdicts, resolutions, memberTotal }: C
     review: groups.review.length,
     fix,
     queued: groups.review.length - fix,
+    unanswered: leftOut.filter((row) => row.reason === 'unanswered').length,
     leftOut: leftOut.length,
+    pending,
   }
 
   return {
