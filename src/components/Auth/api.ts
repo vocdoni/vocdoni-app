@@ -39,7 +39,6 @@ export enum ApiEndpoints {
   OrganizationMembers = 'organizations/{address}/members',
   OrganizationGroups = 'organizations/{address}/groups',
   OrganizationGroup = 'organizations/{address}/groups/{groupId}',
-  OrganizationGroupMembers = 'organizations/{address}/groups/{groupId}/members',
   OAuthExchange = 'oauth/exchange',
   OAuthLinkStart = 'auth/oauth/{provider}/start',
   OAuthStart = 'oauth/{provider}/start',
