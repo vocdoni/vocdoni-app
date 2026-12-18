@@ -258,7 +258,7 @@ export const useRefetchMemberList = () => {
   return () => {
     const prefix = QueryKeys.organization.members(organization?.address)
     // Skips the known side keys rather than matching the list key's shape, so a new key costs a wait, not a stale close
-    const sideKeys: unknown[] = ['search', 'summary', 'ids']
+    const sideKeys: unknown[] = ['search', 'summary', 'ids', 'importJobProgress']
     return queryClient.refetchQueries(
       { queryKey: prefix, type: 'active', predicate: (query) => !sideKeys.includes(query.queryKey[prefix.length]) },
       // Joins the refetch the invalidation has just started instead of fetching again
