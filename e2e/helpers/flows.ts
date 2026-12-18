@@ -91,8 +91,9 @@ export const signUpWithOrganization = async (page: Page, organizationName: strin
 }
 
 /**
- * Imports members through the import wizard: upload → review (the columns step is skipped when every
- * column is known by its name) → submit → receipt → wait until the members table actually lists them.
+ * Imports members through the import wizard: upload → review, which checks the file first and enables its
+ * submit once the check has answered (the columns step is skipped when every column is known by its name) →
+ * submit → receipt → wait until the members table actually lists them.
  *
  * The completion check is the members table, not the progress banner: the
  * banner is an intermediate signal, whereas "the members are in the memberbase"
@@ -117,7 +118,10 @@ export const importMembers = async (page: Page, members: TestMember[]): Promise<
     buffer: membersCsv(members),
   })
   await expect(page.locator('[data-step="review"]')).toBeVisible()
-  await page.locator('[data-step="review"] button[type="submit"]').click()
+  // The review runs the check first: its submit is enabled once the check has answered
+  const submit = page.locator('[data-step="review"] button[type="submit"]')
+  await expect(submit).toBeEnabled({ timeout: 60_000 })
+  await submit.click()
   await expect(page.locator('[data-step="done"]')).toBeVisible()
 
   await page.goto('/admin/memberbase/members')
