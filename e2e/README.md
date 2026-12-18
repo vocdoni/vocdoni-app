@@ -247,7 +247,7 @@ pnpm exec playwright test --project smoke
   the smoke cases wait 30 s: a code is then sent again once (`codeWithResend`), and a mail nothing can ask for again
   is skipped (`mailOrNote`); the run issue notes either next to the case.
 - Test titles start with the checklist case id (`A4 sign in with a password`). The files run in checklist order, and
-  each case starts from what the earlier ones left (the account, the members, the group, the vote), kept in a state
+  each case starts from what the earlier ones left (the account, the members, the census, the vote), kept in a state
   file in the OS temp dir, so a failed case skips the cases that need what it should have left. A1-A2 sign up the
   run's account first. G7 needs a Google sign-in and is left to a person.
 - Everything the run creates stays in the environment, named `qa-smoke-<run id>` (`GITHUB_RUN_ID`, or a timestamp;

@@ -2,18 +2,18 @@ import { checkCheckbox, expect, fillPinInput, test } from '../helpers/fixtures'
 import { openIdentifyModal, voterScreen } from '../helpers/flows'
 import { MailSubjects } from '../helpers/mailhog'
 import { adminSession, codeWithResend, expectText, requireState, runPrefix, saveState, wrongCode } from './state'
-import { createDraftFromGroup, openVoterAuthentication } from './wizard'
+import { createDraftFromCensus, openVoterAuthentication } from './wizard'
 
-// docs/qa/voting.md, over the two-member group C7 made: free, since it is under 25 voters.
+// docs/qa/voting.md, over the two-member census C7 made: free, since it is under 25 voters.
 
 test.describe('voting', () => {
   test.describe(() => {
     test.use({ storageState: adminSession })
 
     test('V1 create and publish a vote', { tag: '@mutating' }, async ({ page }) => {
-      const { group } = requireState('session', 'group')
+      const { census } = requireState('session', 'census')
 
-      await createDraftFromGroup(page, group.name, `${runPrefix} vote`)
+      await createDraftFromCensus(page, census.name, `${runPrefix} vote`)
       const dialog = await openVoterAuthentication(page)
       await checkCheckbox(
         dialog
