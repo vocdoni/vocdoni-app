@@ -70,7 +70,7 @@ export const MemberFields = ({ form, foldExtra = false }: MemberFieldsProps) => 
       <FormControl key={col.id} invalid={!!errors[col.id]}>
         <FormLabel>
           {col.label}
-          {isName && (
+          {isName && !form.isEdit && (
             <Text as='span' textStyle='label-aside' color='fg.subtle'>
               {t('memberbase.form.required', { defaultValue: '(required)' })}
             </Text>

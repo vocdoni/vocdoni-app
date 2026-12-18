@@ -89,6 +89,19 @@ describe('MemberDetailForm edit', () => {
     expect(editMutate.mock.calls[0][0]).toEqual({ id: 'member-1', name: 'Augusta', email: '' })
   })
 
+  it('saves an email change on a member imported with a surname only', async () => {
+    const user = userEvent.setup()
+    render(<MemberDetailForm member={{ ...member, name: '' }} onClose={vi.fn()} />)
+
+    const email = await screen.findByLabelText('Email')
+    await user.clear(email)
+    await user.type(email, 'lovelace@example.com')
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    expect(editMutate).toHaveBeenCalledTimes(1)
+    expect(editMutate.mock.calls[0][0]).toEqual({ id: 'member-1', email: 'lovelace@example.com' })
+  })
+
   it('offers Add voter places on a census-growth refusal of the edit', async () => {
     const user = userEvent.setup()
     const onBuyRoom = vi.fn()

@@ -82,7 +82,9 @@ export const useMemberForm = ({
 
   const fieldValidations: Record<string, any> = {
     name: {
+      // Only a new member needs a name: an import takes a surname alone, and such a member must stay editable
       validate: (value: string) =>
+        isEdit ||
         !!value?.trim() ||
         t('form.member.error.name_required', { defaultValue: 'Type the name. It is the only detail needed.' }),
     },
