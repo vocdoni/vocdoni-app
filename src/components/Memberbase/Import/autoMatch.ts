@@ -297,7 +297,9 @@ export const autoMatch = (headers: string[], labels: Partial<Record<MemberFieldI
   // A header that names the whole person takes the place of name and surname only when it is exact, or when no column
   // is a name or surname: "Nom complet del tutor" next to "Nom" and "Cognoms" is the tutor's, not the member's
   const namesColumn = (header: string) =>
-    [EXACT.get(compact(header)), byLabel.get(compact(header))].some((field) => field === 'name' || field === 'surname')
+    [EXACT.get(compact(header)), byLabel.get(compact(header)), containedField(header)].some(
+      (field) => field === 'name' || field === 'surname'
+    )
   const exactFullName = headers.findIndex((header) => EXACT.get(compact(header)) === 'fullName')
   const fullNameIndex =
     exactFullName >= 0

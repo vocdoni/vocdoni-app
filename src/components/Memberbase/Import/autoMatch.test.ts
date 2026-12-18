@@ -98,6 +98,7 @@ describe('autoMatch', () => {
       'email',
     ])
     expect(autoMatch(['Nom complet del tutor', 'Correu']).targets).toEqual(['fullName', 'email'])
+    expect(autoMatch(['Cognoms del soci', 'Nom complet del tutor']).targets).toEqual(['surname', 'skip'])
   })
 
   it('does not match a generic word inside a longer header', () => {
