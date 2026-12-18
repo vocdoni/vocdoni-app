@@ -203,6 +203,8 @@ describe('MemberNewForm saving', () => {
     await user.click(save)
 
     expect(save).toBeDisabled()
+    // Discard would close the row while the save still adds the member
+    expect(screen.getByRole('button', { name: 'Discard changes' })).toBeDisabled()
     releaseLookup()
     await waitFor(() => expect(addMutate).toHaveBeenCalledTimes(1))
     expect(addMutate).toHaveBeenCalledTimes(1)
