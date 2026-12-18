@@ -109,4 +109,13 @@ describe('RoutedPaginatedTableFooter', () => {
 
     expect(screen.getByText('Showing 1–10 of 25 members')).toBeInTheDocument()
   })
+
+  it('keeps the summary left and the pager right without the page size picker', () => {
+    render(<RoutedPaginatedTableFooter rowsPerPage={false} summary={<span>Showing 1–10 of 25 members</span>} />)
+
+    const summary = screen.getByText('Showing 1–10 of 25 members')
+    const root = summary.parentElement
+    expect(root.firstElementChild).toBe(summary)
+    expect(root.lastElementChild).toContainElement(screen.getByText('Pagination'))
+  })
 })

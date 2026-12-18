@@ -3,18 +3,18 @@ import { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Member } from '~src/queries/members'
 import { useTable } from '../TableProvider'
-import { maskIfNeeded } from './maskIfNeeded'
 import { memberAlias } from './memberAlias'
 
 type MemberCardProps = {
   member: Member
   actions?: ReactNode
   selectable?: boolean
+  children?: ReactNode
 }
 
-const MemberCard = ({ member, actions, selectable = true }: MemberCardProps) => {
+const MemberCard = ({ member, actions, selectable = true, children }: MemberCardProps) => {
   const { t } = useTranslation()
-  const { columns, isSelected, toggleOne } = useTable()
+  const { isSelected, toggleOne } = useTable()
   const alias = memberAlias(member)
 
   return (
@@ -33,25 +33,25 @@ const MemberCard = ({ member, actions, selectable = true }: MemberCardProps) => 
               <Checkbox.Control />
             </Checkbox.Root>
           )}
-          <Text fontWeight='medium' lineClamp={2}>
+          <Text textStyle='body-strong' lineClamp={2}>
             {alias}
           </Text>
         </Flex>
         {actions}
       </Card.Header>
       <Card.Body>
-        {columns
-          .filter((column) => column.visible && !['name', 'surname'].includes(column.id))
-          .map((column) => {
-            const value = maskIfNeeded(column.id, member[column.id])
-            if (!value) return null
-            return (
-              <Text key={column.id}>
-                {column.label}: {value}
-              </Text>
-            )
-          })}
+        {member.memberNumber && <Text textStyle='figure'>{member.memberNumber}</Text>}
+        {member.email ? (
+          <Text truncate>{member.email}</Text>
+        ) : (
+          <Text color='fg.subtle'>
+            {member.phone
+              ? t('members.table.no_email', { defaultValue: 'No email' })
+              : t('members.table.no_contact', { defaultValue: 'No email or mobile' })}
+          </Text>
+        )}
       </Card.Body>
+      {children}
     </Card.Root>
   )
 }

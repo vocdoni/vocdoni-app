@@ -178,22 +178,22 @@ const getIdentityFieldLabel = (field: string, t: TFunction) => {
   switch (field) {
     case 'name':
     case 'firstname':
-      return t('members.fields.firstname', { defaultValue: 'First Name' })
+      return t('members.fields.firstname', { defaultValue: 'First name' })
     case 'surname':
-      return t('members.fields.surname', { defaultValue: 'Last Name' })
+      return t('members.fields.surname', { defaultValue: 'Last name' })
     case 'email':
       return t('members.fields.email', { defaultValue: 'Email' })
     case 'phone':
       return t('members.fields.phone', { defaultValue: 'Phone' })
     case 'memberNumber':
     case 'member_number':
-      return t('members.fields.member_number', { defaultValue: 'Member Number' })
+      return t('members.fields.member_number', { defaultValue: 'Member number' })
     case 'nationalId':
     case 'national_id':
       return t('members.fields.national_id', { defaultValue: 'National ID' })
     case 'birthDate':
     case 'birth_date':
-      return t('members.fields.birth_date', { defaultValue: 'Birth Date' })
+      return t('members.fields.birth_date', { defaultValue: 'Birth date' })
     case 'weight':
       return t('members.fields.weight', { defaultValue: 'Voting power (Weight)' })
     case 'password':

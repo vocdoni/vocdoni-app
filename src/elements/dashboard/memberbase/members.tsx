@@ -15,11 +15,11 @@ const useMemberColumns = () => {
   return useMemo(
     () => [
       {
-        label: t('members.fields.firstname', { defaultValue: 'First Name' }),
+        label: t('members.fields.firstname', { defaultValue: 'First name' }),
         id: 'name',
       },
       {
-        label: t('members.fields.surname', { defaultValue: 'Last Name' }),
+        label: t('members.fields.surname', { defaultValue: 'Last name' }),
         id: 'surname',
       },
       {
@@ -33,28 +33,24 @@ const useMemberColumns = () => {
         id: 'phone',
       },
       {
-        label: t('members.fields.member_number', { defaultValue: 'Member Number' }),
+        label: t('members.fields.member_number', { defaultValue: 'Member number' }),
         id: 'memberNumber',
       },
       {
         label: t('members.fields.national_id', { defaultValue: 'National ID' }),
         id: 'nationalId',
-        visible: false,
       },
       {
-        label: t('members.fields.birth_date', { defaultValue: 'Birth Date' }),
+        label: t('members.fields.birth_date', { defaultValue: 'Birth date' }),
         id: 'birthDate',
-        visible: false,
       },
       {
         label: t('members.fields.weight', { defaultValue: 'Voting power (Weight)' }),
         id: 'weight',
-        visible: true,
       },
       {
         label: t('members.fields.password', { defaultValue: 'Password' }),
         id: 'password',
-        visible: false,
       },
     ],
     [t]

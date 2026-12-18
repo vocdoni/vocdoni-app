@@ -704,39 +704,43 @@
       "success": "Member added successfully!",
       "title": "Add Member"
     },
+    "censuses": {
+      "title": "Censuses"
+    },
     "delete_member": {
-      "cancel": "Cancel",
+      "and_more_one": "and {{count}} more",
+      "and_more_other": "and {{count}} more",
+      "cancel": "No, go back",
       "delete": "Delete",
+      "delete_one": "Delete member",
+      "delete_other": "Delete {{count}} members",
       "error_one": "Error deleting member",
       "error_other": "Error deleting members",
       "loading": "Loading members to delete...",
-      "subtitle_one": "Are you sure you want to delete {{count}} member? This action cannot be undone.",
-      "subtitle_other": "Are you sure you want to delete {{count}} members? This action cannot be undone.",
+      "subtitle": "They will be removed from the members list and from every census they are in. This cannot be undone.",
       "success_one": "Member deleted successfully",
       "success_other": "Members deleted successfully",
-      "title": "Delete Members"
+      "title_one": "Delete {{name}}?",
+      "title_other": "Delete {{count}} members?"
     },
     "download_template": {
       "subtitle": "Download the template with your chosen columns, add your member data, and upload the file to set up your memberbase. Once it's ready, you can start creating votes.",
       "title": "Download Import Template"
     },
     "edit_member": {
-      "description": "Edit the member details below.",
       "error": "Error updating member.",
       "missing_id": "Missing member id for update.",
-      "success": "Member updated successfully!",
-      "title": "Edit Member"
+      "success": "Member updated successfully!"
     },
     "form": {
       "cancel": "Cancel",
+      "national_id_hidden": "ID number hidden. Type a new one to replace it.",
+      "national_id_will_be_removed": "The stored ID number will be removed when you save.",
       "password_set": "A password is set. Type a new one to replace it.",
       "password_will_be_removed": "The stored password will be removed when you save.",
       "phone_warning": "Phone number hidden. Any changes here will overwrite it.",
       "phone_will_be_removed": "The stored phone number will be removed when you save.",
       "save": "Save changes"
-    },
-    "groups": {
-      "title": "Groups"
     },
     "import": {
       "password_rows_skipped_one": "{{count}} row was not imported because its password does not meet the requirements (at least 6 characters, including a letter and a number): line {{lines}}.",
@@ -775,30 +779,39 @@
       }
     },
     "members": {
-      "title": "Members"
+      "title": "All members"
     },
-    "subtitle": "Manage your organization's members and create groups",
-    "title": "Memberbase"
+    "title": "Members"
   },
   "members": {
+    "detail": {
+      "close": "Close",
+      "delete": "Delete",
+      "discard": "Discard changes",
+      "discard_description": "The changes to this member haven't been saved.",
+      "discard_title": "Discard your changes?"
+    },
+    "empty": {
+      "clear_search": "Clear the search",
+      "no_match_search": "No member has “{{search}}” in their name, surname, email or number.",
+      "no_match_title": "No members match"
+    },
     "fields": {
-      "birth_date": "Birth Date",
+      "birth_date": "Birth date",
       "email": "Email",
-      "firstname": "First Name",
-      "member_number": "Member Number",
+      "firstname": "First name",
+      "member_number": "Member number",
       "national_id": "National ID",
       "password": "Password",
       "phone": "Phone",
-      "surname": "Last Name",
+      "surname": "Last name",
       "weight": "Voting power (Weight)"
     },
     "list": {
       "empty_description": "Add your first member to get started.",
-      "error": "Unable to load members",
-      "no_search_results_description": "Try adjusting your search terms."
+      "error": "Unable to load members"
     },
     "table": {
-      "actions": "Actions",
       "add_to_census": "Add to census",
       "add_to_census_button_one": "Add {{count}} member",
       "add_to_census_button_other": "Add {{count}} members",
@@ -819,29 +832,39 @@
       "add_to_group_success": "Members added to group successfully",
       "bulk_delete": "Delete",
       "cancel": "Cancel",
+      "clear_search": "Clear search",
+      "clear_selection": "Clear selection",
       "clear_sort": "Clear sort",
+      "close_card": "Close {{name}}'s card",
+      "count_one": "{{count, number}} member",
+      "count_other": "{{count, number}} members",
+      "count_of_one": "{{count, number}} member of {{total, number}}",
+      "count_of_other": "{{count, number}} members of {{total, number}}",
       "create_group": "Create group",
       "create_group_error": "Error creating group",
       "create_group_form_description": "Create a new group from selected members. This will organize them for future voting processes.",
       "create_group_form_title": "Create New Group",
       "create_group_success": "Group created successfully",
-      "delete": "Delete",
-      "delete_all": "Delete (All)",
-      "edit": "Edit",
+      "delete_all": "Delete all members",
       "group_description": "Description (optional)",
       "group_description_placeholder": "Enter a brief description of the group",
       "group_members": "Selected Members",
       "group_members_count_one": "{{count}} member selected",
       "group_members_count_other": "{{count}} members selected",
       "group_name": "Group name",
-      "manage_columns": "Manage Columns",
-      "manage_columns_description": "Customize which columns are displayed in the members table.",
+      "more_actions": "More actions",
       "no_active_processes": "No active processes found",
-      "no_filter_results": "No members matching these attributes",
+      "no_contact": "No email or mobile",
+      "no_email": "No email",
+      "no_name": "No first name",
       "no_results": "No members found",
+      "number_column": "No.",
+      "open_card": "Open {{name}}'s card",
       "remaining_members_one": "+{{count}} more",
       "remaining_members_other": "+{{count}} more",
-      "search": "Search members...",
+      "search": "Name, surname, email or number",
+      "search_label": "Search members",
+      "search_locked": "Save or discard your changes to search",
       "select_all": "Select all",
       "select_group": "Select group",
       "select_hint": "Select members to perform bulk actions",
@@ -849,6 +872,8 @@
       "select_process": "Select process",
       "selected_one": "Selected: <strong>{{count}} member</strong>",
       "selected_other": "Selected: <strong>{{count}} members</strong>",
+      "selected_short_one": "{{count}} selected",
+      "selected_short_other": "{{count}} selected",
       "showing_members_one": "Showing {{from, number}}–{{to, number}} of {{count, number}} member",
       "showing_members_other": "Showing {{from, number}}–{{to, number}} of {{count, number}} members",
       "showing_results_one": "Showing {{from, number}}–{{to, number}} of {{count, number}} result",
@@ -856,8 +881,7 @@
       "sort_by": "Sort by {{column}}",
       "sorted_by_asc": "Sorted by {{column}}, ascending",
       "sorted_by_desc": "Sorted by {{column}}, descending",
-      "this_member": "this member",
-      "toggle_column": "Toggle column {{column}}"
+      "this_member": "this member"
     }
   },
   "membership_size": {

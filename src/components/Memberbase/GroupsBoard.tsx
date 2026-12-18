@@ -448,7 +448,7 @@ const GroupMembersTable = ({ groupId, group }: { groupId: string; group: Group }
         })}
         open={isDeleteMembersModalOpen}
         onOpenChange={({ open }) => setDeleteMembersModalOpen(open)}
-        cancelText={t('memberbase.delete_member.cancel', { defaultValue: 'Cancel' })}
+        cancelText={t('memberbase.delete_member.cancel', { defaultValue: 'No, go back' })}
         confirmText={t('memberbase.delete_member.delete', { defaultValue: 'Delete' })}
         loading={deleteGroupMembers.isPending}
         onConfirm={() => {

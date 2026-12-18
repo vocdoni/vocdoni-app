@@ -712,42 +712,48 @@
       "success": "Membro aggiunto con successo!",
       "title": "Aggiungi membro"
     },
+    "censuses": {
+      "title": "Censimenti"
+    },
     "delete_member": {
-      "cancel": "Annulla",
+      "and_more_one": "e altri {{count}}",
+      "and_more_many": "e altri {{count}}",
+      "and_more_other": "e altri {{count}}",
+      "cancel": "No, torna indietro",
       "delete": "Elimina",
+      "delete_one": "Elimina membro",
+      "delete_many": "Elimina {{count}} membri",
+      "delete_other": "Elimina {{count}} membri",
       "error_one": "Errore durante l'eliminazione del membro",
       "error_many": "Errore durante l'eliminazione dei membri",
       "error_other": "Errore durante l'eliminazione dei membri",
       "loading": "Caricamento membri da eliminare...",
-      "subtitle_one": "Sei sicuro di voler eliminare {{count}} membro? Questa azione non può essere annullata.",
-      "subtitle_many": "Sei sicuro di voler eliminare {{count}} membri? Questa azione non può essere annullata.",
-      "subtitle_other": "Sei sicuro di voler eliminare {{count}} membri? Questa azione non può essere annullata.",
+      "subtitle": "Verranno rimossi dall’elenco dei membri e da tutti i censimenti in cui si trovano. Questa azione non può essere annullata.",
       "success_one": "Membro eliminato con successo",
       "success_many": "Membri eliminati con successo",
       "success_other": "Membri eliminati con successo",
-      "title": "Elimina membri"
+      "title_one": "Eliminare {{name}}?",
+      "title_many": "Eliminare {{count}} membri?",
+      "title_other": "Eliminare {{count}} membri?"
     },
     "download_template": {
       "subtitle": "Scarica il modello con le colonne scelte, aggiungi i dati dei membri e carica il file per configurare il database membri. Una volta pronto, puoi iniziare a creare votazioni.",
       "title": "Scarica modello di importazione"
     },
     "edit_member": {
-      "description": "Modifica i dettagli del membro qui sotto.",
       "error": "Errore durante l'aggiornamento del membro.",
       "missing_id": "ID membro mancante.",
-      "success": "Membro aggiornato con successo!",
-      "title": "Modifica membro"
+      "success": "Membro aggiornato con successo!"
     },
     "form": {
       "cancel": "Annulla",
+      "national_id_hidden": "Numero d’identificazione nascosto. Scrivi un nuovo numero per sostituirlo.",
+      "national_id_will_be_removed": "Il numero d’identificazione salvato verrà rimosso al salvataggio.",
       "password_set": "È impostata una password. Digitane una nuova per sostituirla.",
       "password_will_be_removed": "La password salvata verrà rimossa al salvataggio.",
       "phone_warning": "Numero di telefono nascosto. Qualsiasi modifica qui lo sovrascriverà.",
       "phone_will_be_removed": "Il numero di telefono salvato verrà rimosso al salvataggio.",
       "save": "Salva modifiche"
-    },
-    "groups": {
-      "title": "Gruppi"
     },
     "import": {
       "password_rows_skipped_one": "{{count}} riga non è stata importata perché la sua password non rispetta i requisiti (almeno 6 caratteri, con una lettera e un numero): riga {{lines}}.",
@@ -787,12 +793,23 @@
       }
     },
     "members": {
-      "title": "Membri"
+      "title": "Tutti i membri"
     },
-    "subtitle": "Gestisci i membri dell'organizzazione e crea gruppi",
-    "title": "Database membri"
+    "title": "Membri"
   },
   "members": {
+    "detail": {
+      "close": "Chiudi",
+      "delete": "Elimina",
+      "discard": "Scarta le modifiche",
+      "discard_description": "Le modifiche a questo membro non sono state salvate.",
+      "discard_title": "Scartare le modifiche?"
+    },
+    "empty": {
+      "clear_search": "Cancella la ricerca",
+      "no_match_search": "Nessun membro ha «{{search}}» nel nome, nel cognome, nell’email o nel numero.",
+      "no_match_title": "Nessun membro corrisponde"
+    },
     "fields": {
       "birth_date": "Data di nascita",
       "email": "Email",
@@ -806,11 +823,9 @@
     },
     "list": {
       "empty_description": "Aggiungi il tuo primo membro per iniziare.",
-      "error": "Impossibile caricare i membri",
-      "no_search_results_description": "Prova a modificare i termini di ricerca."
+      "error": "Impossibile caricare i membri"
     },
     "table": {
-      "actions": "Azioni",
       "add_to_census": "Aggiungi al censimento",
       "add_to_census_button_one": "Aggiungi {{count}} membro",
       "add_to_census_button_many": "Aggiungi {{count}} membri",
@@ -836,15 +851,22 @@
       "add_to_group_success": "Membri aggiunti al gruppo con successo",
       "bulk_delete": "Elimina",
       "cancel": "Annulla",
+      "clear_search": "Cancella ricerca",
+      "clear_selection": "Rimuovi selezione",
       "clear_sort": "Rimuovi ordinamento",
+      "close_card": "Chiudi la scheda di {{name}}",
+      "count_one": "{{count, number}} membro",
+      "count_many": "{{count, number}} membri",
+      "count_other": "{{count, number}} membri",
+      "count_of_one": "{{count, number}} membro su {{total, number}}",
+      "count_of_many": "{{count, number}} membri su {{total, number}}",
+      "count_of_other": "{{count, number}} membri su {{total, number}}",
       "create_group": "Crea gruppo",
       "create_group_error": "Errore durante la creazione del gruppo",
       "create_group_form_description": "Crea un nuovo gruppo dai membri selezionati. Questo li organizzerà per futuri processi di voto.",
       "create_group_form_title": "Crea nuovo gruppo",
       "create_group_success": "Gruppo creato con successo",
-      "delete": "Elimina",
-      "delete_all": "Elimina (Tutti)",
-      "edit": "Modifica",
+      "delete_all": "Elimina tutti i membri",
       "group_description": "Descrizione (opzionale)",
       "group_description_placeholder": "Inserisci una breve descrizione del gruppo",
       "group_members": "Membri selezionati",
@@ -852,15 +874,20 @@
       "group_members_count_many": "{{count}} membri selezionati",
       "group_members_count_other": "{{count}} membri selezionati",
       "group_name": "Nome del gruppo",
-      "manage_columns": "Gestisci colonne",
-      "manage_columns_description": "Personalizza quali colonne vengono visualizzate nella tabella membri.",
+      "more_actions": "Altre azioni",
       "no_active_processes": "Nessun processo attivo trovato",
-      "no_filter_results": "Nessun membro corrisponde a questi attributi",
+      "no_contact": "Nessuna email né cellulare",
+      "no_email": "Nessuna email",
+      "no_name": "Nessun nome",
       "no_results": "Nessun membro trovato",
+      "number_column": "N°",
+      "open_card": "Apri la scheda di {{name}}",
       "remaining_members_one": "+{{count}} altro",
       "remaining_members_many": "+{{count}} altri",
       "remaining_members_other": "+{{count}} altri",
-      "search": "Cerca membri...",
+      "search": "Nome, cognome, email o numero",
+      "search_label": "Cerca membri",
+      "search_locked": "Salva o scarta le modifiche per cercare",
       "select_all": "Seleziona tutti",
       "select_group": "Seleziona gruppo",
       "select_hint": "Seleziona membri per eseguire azioni di massa",
@@ -869,6 +896,9 @@
       "selected_one": "Selezionato: <strong>{{count}} membro</strong>",
       "selected_many": "Selezionati: <strong>{{count}} membri</strong>",
       "selected_other": "Selezionati: <strong>{{count}} membri</strong>",
+      "selected_short_one": "{{count}} selezionato",
+      "selected_short_many": "{{count}} selezionati",
+      "selected_short_other": "{{count}} selezionati",
       "showing_members_one": "Visualizzato {{from, number}}–{{to, number}} di {{count, number}} membro",
       "showing_members_many": "Visualizzati {{from, number}}–{{to, number}} di {{count, number}} membri",
       "showing_members_other": "Visualizzati {{from, number}}–{{to, number}} di {{count, number}} membri",
@@ -878,8 +908,7 @@
       "sort_by": "Ordina per {{column}}",
       "sorted_by_asc": "Ordinato per {{column}}, crescente",
       "sorted_by_desc": "Ordinato per {{column}}, decrescente",
-      "this_member": "questo membro",
-      "toggle_column": "Attiva/disattiva colonna {{column}}"
+      "this_member": "questo membro"
     }
   },
   "membership_size": {

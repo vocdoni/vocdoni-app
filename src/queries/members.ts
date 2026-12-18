@@ -60,11 +60,13 @@ type MembersData = {
 
 type EditMemberPayload = Partial<Member> & { id: string }
 
-export const useUrlPagination = () => {
+export const MEMBERS_PAGE_SIZE = 25
+
+export const useUrlPagination = (defaultLimit = 10) => {
   const params = useParams()
   const [searchParams] = useSearchParams()
   const page = Number(params.page ?? 1)
-  const limit = Number(searchParams.get('limit') ?? 10)
+  const limit = Number(searchParams.get('limit') ?? defaultLimit)
   return {
     page,
     limit,
@@ -83,7 +85,7 @@ export type MemberSort = { sortBy: MemberSortField; sortOrder: SortOrder }
 // What the backend orders by when the URL carries no sort. The UI shows it as the active sort too.
 export const DEFAULT_MEMBER_SORT: MemberSort = { sortBy: 'name', sortOrder: 'asc' }
 
-export const isMemberSortField = (value: unknown): value is MemberSortField =>
+const isMemberSortField = (value: unknown): value is MemberSortField =>
   MEMBER_SORT_FIELDS.includes(value as MemberSortField)
 
 // Header click cycle, starting from the active sort: a different column starts at asc, the same
@@ -119,7 +121,7 @@ const isSameOrganizationQuery = (queryKey: readonly unknown[], address?: string)
 export const usePaginatedMembers = ({ search = '', countOnly = false }: PaginatedMembersProps) => {
   const { bearedFetch } = useAuth()
   const { organization } = useOrganization()
-  const { page, limit } = useUrlPagination()
+  const { page, limit } = useUrlPagination(MEMBERS_PAGE_SIZE)
   const [searchParams] = useSearchParams()
   const address = organization?.address
 
