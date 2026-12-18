@@ -1,6 +1,11 @@
 import type { MemberCheckRow } from '~queries/member-imports'
 import type { MemberLabel } from '~src/queries/labels'
-import { type LabelNameError, labelNameError, normalizeLabelName } from '~components/Memberbase/labelName'
+import {
+  comparableName,
+  type LabelNameError,
+  labelNameError,
+  normalizeLabelName,
+} from '~components/Memberbase/labelName'
 
 /** Labels go to the new members only ("new"), or to every member the import sends ("all") */
 export type LabelScope = 'new' | 'all'
@@ -101,19 +106,22 @@ export const labelChoiceError = (choice: LabelChoice, labels: MemberLabel[]): La
 // Resolves typed names to existing labels or to new ones, with the same comparison the backend uses
 const labelResolver = (labels: MemberLabel[]) => {
   const create: string[] = []
+  // The names to create, by their comparable form: a lookup is a map read, not a scan of every name so far
+  const createdByKey = new Map<string, string>()
   const invalid: string[] = []
   const seen = new Map<string, LabelRef | undefined>()
 
   const lookup = (name: string): LabelRef | undefined => {
     const existing = labels.find((label) => labelNameError(name, [label]) === 'duplicate')
     if (existing) return { id: existing.id }
-    const created = create.find((item) => labelNameError(name, [stub(item)]) === 'duplicate')
-    if (created) return { name: created }
+    const created = createdByKey.get(comparableName(name))
+    if (created !== undefined) return { name: created }
     if (labelNameError(name, [])) {
       if (!invalid.includes(name)) invalid.push(name)
       return undefined
     }
     create.push(name)
+    createdByKey.set(comparableName(name), name)
     return { name }
   }
 
