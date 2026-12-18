@@ -135,6 +135,12 @@ export const MembersImport = () => {
     [labels]
   )
 
+  // Going back to the review: the outcome of the job that failed is no longer the one on screen
+  const onRetry = () => {
+    setOutcome('')
+    setStep('review')
+  }
+
   // Starts over with another file: the choices made for this one go with it
   const onAgain = () => {
     setTable(undefined)
@@ -143,6 +149,8 @@ export const MembersImport = () => {
     setEdits({})
     setDecisions({})
     setSubmitted(undefined)
+    // Cleared, so that an outcome with the same text is announced again
+    setOutcome('')
     setStep('upload')
   }
 
@@ -359,7 +367,7 @@ export const MembersImport = () => {
             receipt={receipt}
             returnTo={returnTo ? returnToKind(returnTo) : null}
             onNext={onNext}
-            onRetry={() => setStep('review')}
+            onRetry={onRetry}
             onAgain={onAgain}
             onSettled={onSettled}
             onAnnounce={setOutcome}

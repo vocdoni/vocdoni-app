@@ -180,6 +180,22 @@ describe('MembersImport', () => {
     await user.click(screen.getByRole('button', { name: 'Import 2 members' }))
   }
 
+  it('announces the same outcome again when a second file is imported', async () => {
+    members.job = { jobId: 'job-1', status: 'completed', result: { added: 2, total: 2, progress: 100 }, errors: [] }
+    const user = userEvent.setup()
+    renderWizard()
+    await importFile(user)
+    // The outcome also names a row imported without a value, so only its start is matched
+    const announced = { selector: '[role="status"]' }
+    expect(await screen.findByText(/^2 members added/, announced)).toBeInTheDocument()
+
+    await user.click(await screen.findByRole('button', { name: 'Import another file' }))
+    expect(screen.queryByText(/^2 members added/, announced)).toBeNull()
+    await importFile(user)
+
+    expect(await screen.findByText(/^2 members added/, announced)).toBeInTheDocument()
+  })
+
   it('counts the failed rows in the running count, so it ends at the total with the bar', async () => {
     members.job = {
       jobId: 'job-1',
