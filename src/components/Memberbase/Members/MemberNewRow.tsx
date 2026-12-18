@@ -68,9 +68,9 @@ export const MemberNewForm = ({ onClose, actionRef, onEditsChange, narrowed = fa
   }
 
   useEffect(() => {
-    onEditsChange?.({ hasChanges, isSubmitting })
+    onEditsChange?.({ hasChanges, isSubmitting: busy })
     return () => onEditsChange?.({ hasChanges: false, isSubmitting: false })
-  }, [hasChanges, isSubmitting])
+  }, [hasChanges, busy])
 
   const save = (another: boolean) => {
     // Enter and a second click reach the form while a save is in flight: one save at a time
@@ -119,13 +119,13 @@ export const MemberNewForm = ({ onClose, actionRef, onEditsChange, narrowed = fa
               })}
             </Fieldset.HelperText>
           ) : (
-            <LabelPills labels={labels} selected={labelIds} onToggle={toggleLabel} disabled={isSubmitting} />
+            <LabelPills labels={labels} selected={labelIds} onToggle={toggleLabel} disabled={busy} />
           )}
         </Fieldset.Root>
       </Grid>
       <Separator />
       <Flex align='center' justify='flex-end' gap='2' flexWrap='wrap' px={{ base: '0', md: '4' }} py='2.5'>
-        <Button ref={actionRef} variant='ghost' size='sm' onClick={onClose} disabled={isSubmitting}>
+        <Button ref={actionRef} variant='ghost' size='sm' onClick={onClose} disabled={busy}>
           {hasChanges
             ? t('members.detail.discard', { defaultValue: 'Discard changes' })
             : addedAny
