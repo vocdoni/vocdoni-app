@@ -952,7 +952,7 @@
         "edit_label": "{{field}}, ligne {{row}}",
         "filter_label": "Lignes à afficher",
         "fix_email": "Cet e-mail n'est pas valide. Corrigez-le, sinon la personne sera importée sans.",
-        "fix_name": "Ajoutez son nom ou son prénom, ou la ligne n'est pas importée.",
+        "fix_name": "Ajoutez son nom ou son prénom, sinon la ligne ne sera pas importée.",
         "fix_password": "Ce mot de passe est trop faible : utilisez au moins 6 caractères, dont une lettre et un chiffre, sinon la ligne ne sera pas importée.",
         "fix_phone": "Ce mobile n'est pas valide. Utilisez des chiffres, avec l'indicatif du pays (+33…) s'il est étranger.",
         "fixed": "Corrigé",
