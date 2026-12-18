@@ -369,7 +369,7 @@ export const CheckStep = ({
     },
     {
       group: 'changed',
-      label: t('members.import.check.tile_changed', { defaultValue: 'Change' }),
+      label: t('members.import.check.tile_changed', { defaultValue: 'Changing' }),
       sub: t('members.import.check.tile_changed_sub', { defaultValue: 'In your list. Some details change.' }),
       count: counts.changed,
     },
@@ -433,8 +433,8 @@ export const CheckStep = ({
       count: counts.review,
       label: t('members.import.check.summary_review', {
         count: counts.review,
-        defaultValue_one: 'row with a problem',
-        defaultValue_other: 'rows with a problem',
+        defaultValue_one: 'row to review',
+        defaultValue_other: 'rows to review',
       }),
     },
   ].filter((part) => part.count > 0)
@@ -548,13 +548,16 @@ export const CheckStep = ({
     if (busy) return t('members.import.check.submit_busy', { defaultValue: 'Checking the file' })
     const action = actionLabel()
     if (labelled === 0) return action ?? t('members.import.check.submit_none', { defaultValue: 'Nothing to import' })
-    const andLabel = t('members.import.check.submit_and_label', {
-      count: labelled,
-      formattedCount: format(labelled),
-      defaultValue_one: 'and label {{formattedCount}} member',
-      defaultValue_other: 'and label {{formattedCount}} members',
-    })
-    if (action) return `${action} ${andLabel}`
+    if (action) {
+      // The action is a sentence of its own, with its own plural: i18next takes one count per key
+      return t('members.import.check.submit_action_and_label', {
+        action,
+        count: labelled,
+        formattedCount: format(labelled),
+        defaultValue_one: '{{action}} and label {{formattedCount}} member',
+        defaultValue_other: '{{action}} and label {{formattedCount}} members',
+      })
+    }
     return t('members.import.check.submit_label', {
       count: labelled,
       formattedCount: format(labelled),

@@ -11,7 +11,7 @@ import {
 } from '@chakra-ui/react'
 import { useEffect, useState } from 'react'
 import { Controller } from 'react-hook-form'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { WarningIcon } from '~theme/icons'
 import { maskIfNeeded } from './maskIfNeeded'
 import type { NewMemberChecks } from './useNewMemberChecks'
@@ -189,16 +189,20 @@ export const MemberFields = ({ form, foldExtra = false, checks }: MemberFieldsPr
           </FormHelperText>
         ) : nextNumber && nextNumber !== methods.watch(col.id) ? (
           <FormHelperText>
-            {t('members.new.next_number', { defaultValue: 'The next free one is' })}{' '}
-            <Text as='span' textStyle='figure' color='fg'>
-              {nextNumber}
-            </Text>{' '}
-            <Button
-              variant='text-action'
-              onClick={() => methods.setValue(col.id, nextNumber, { shouldDirty: true, shouldValidate: true })}
-            >
-              {t('members.new.use_next_number', { defaultValue: 'Use it' })}
-            </Button>
+            <Trans
+              i18nKey='members.new.next_number'
+              values={{ number: nextNumber }}
+              components={{
+                figure: <Text as='span' textStyle='figure' color='fg' />,
+                use: (
+                  <Button
+                    variant='text-action'
+                    onClick={() => methods.setValue(col.id, nextNumber, { shouldDirty: true, shouldValidate: true })}
+                  />
+                ),
+              }}
+              defaults='The next free one is <figure>{{number}}</figure> <use>Use it</use>'
+            />
           </FormHelperText>
         ) : (isEmail || isNationalId) && checks ? (
           // Mounted even when empty, so a screen reader announces the hint when it fills

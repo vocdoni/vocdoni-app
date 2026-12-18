@@ -193,7 +193,7 @@ describe('MembersImport', () => {
     expect(choiceOf('Correo electrónico')).toHaveTextContent('Email')
     expect(choiceOf('Nº colegiado')).toHaveTextContent('Member Number')
     // The column that is not imported is folded away until it is shown
-    expect(screen.getByText('1 column is not imported: «Quota 2026». Your file is not touched.')).toBeInTheDocument()
+    expect(screen.getByText('1 column is not imported: “Quota 2026”. Your file is not touched.')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Show it' }))
     expect(choiceOf('Quota 2026')).toHaveTextContent('Do not import')
     // Leaving now would lose the matched file
@@ -1372,7 +1372,7 @@ describe('MembersImport', () => {
       expect(screen.queryByText('Updated')).toBeNull()
       expect(screen.queryByText('Not imported')).toBeNull()
       expect(screen.getByText(/You now have/).closest('p')).toHaveTextContent('You now have 5 members.')
-      expect(screen.getByText('1 member is waiting in «To review»')).toBeInTheDocument()
+      expect(screen.getByText('1 member is waiting in “To review”')).toBeInTheDocument()
 
       await user.click(screen.getByRole('button', { name: 'Review them now' }))
       expect(track).toHaveBeenCalledWith({ name: 'members_import_next_clicked', props: { next: 'review' } })
@@ -1449,9 +1449,7 @@ describe('MembersImport', () => {
       await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
 
       expect(await screen.findByRole('heading', { name: 'It could not be imported' })).toBeInTheDocument()
-      expect(
-        screen.getByText('The labels «Lectores» were created before the import, and they stay.')
-      ).toBeInTheDocument()
+      expect(screen.getByText('The label “Lectores” was created before the import, and it stays.')).toBeInTheDocument()
       expect(screen.getByText('No member was added or changed.')).toBeInTheDocument()
     })
 
@@ -1528,7 +1526,7 @@ describe('MembersImport', () => {
       [40913, { memberIds: ['m1', 'm2'] }, '2 members were edited since this import.', true],
       [40912, undefined, 'The time to undo this import has passed.', false],
       [40911, undefined, 'This import can no longer be undone.', false],
-      [40173, undefined, 'A member this import added is signed for in an ongoing vote.', true],
+      [40173, undefined, 'A member this import added already has their ballot in a vote in progress.', true],
     ])('shows refusal %i in place and nothing else changes', async (code, data, message, stillUndoable) => {
       finished({ added: 2 })
       members.record = record()

@@ -23,13 +23,13 @@ export const UndoImportDialog = ({ record, hadLabels, onConfirm, pending, ...dia
       {...dialogProps}
       title={t('members.import.undo.title', { defaultValue: 'Undo this import?' })}
       description={t('members.import.undo.description', {
-        defaultValue: '«{{file}}», {{when}}.',
+        defaultValue: '“{{file}}”, {{when}}.',
         file: record.source.name,
         when,
       })}
       warning={t('members.import.undo.warning', {
         defaultValue:
-          'If a member was edited since, or is signed for in an ongoing vote, the undo is refused and nothing changes.',
+          'If a member was edited since, or already has their ballot in a vote in progress, the undo is refused and nothing changes.',
       })}
       confirmText={t('members.import.undo.confirm', { defaultValue: 'Yes, undo it' })}
       cancelText={t('members.import.undo.cancel', { defaultValue: 'No, leave it as it is' })}
@@ -74,7 +74,7 @@ export const UndoImportDialog = ({ record, hadLabels, onConfirm, pending, ...dia
       {record.review > 0 && (
         <Text textStyle='dialog-body' color='fg.muted'>
           {t('members.import.undo.answered', {
-            defaultValue: 'Rows you already answered in To review stay as they are.',
+            defaultValue: 'Rows you already answered in “To review” stay as they are.',
           })}
         </Text>
       )}
@@ -115,7 +115,7 @@ export const RevertRefusalMessage = ({ refusal }: { refusal: RevertRefusal }) =>
           })
     case 'signedFor':
       return t('members.import.undo.refusal.signedFor', {
-        defaultValue: 'A member this import added is signed for in an ongoing vote.',
+        defaultValue: 'A member this import added already has their ballot in a vote in progress.',
       })
     case 'busy':
       return t('members.import.undo.refusal.busy', {
