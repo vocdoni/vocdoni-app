@@ -113,6 +113,20 @@ describe('MemberDetailForm edit', () => {
     expect(editMutate).not.toHaveBeenCalled()
   })
 
+  it('clears the name error as soon as a surname is typed', async () => {
+    const user = userEvent.setup()
+    render(<MemberDetailForm member={{ ...member, surname: '' }} onClose={vi.fn()} />)
+
+    await user.clear(await screen.findByLabelText(/^Name/))
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+    expect(await screen.findByText('Type the name or the surname. One of them is needed.')).toBeInTheDocument()
+
+    await user.type(screen.getByLabelText(/^Surname/), 'Byron')
+    await waitFor(() =>
+      expect(screen.queryByText('Type the name or the surname. One of them is needed.')).not.toBeInTheDocument()
+    )
+  })
+
   it('offers Add voter places on a census-growth refusal of the edit', async () => {
     const user = userEvent.setup()
     const onBuyRoom = vi.fn()

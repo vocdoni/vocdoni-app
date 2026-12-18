@@ -99,6 +99,8 @@ export const useMemberForm = ({
         )
       },
     },
+    // A surname typed after a refused save clears the name's error at once
+    surname: { deps: 'name' },
     email: {
       pattern: {
         value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
