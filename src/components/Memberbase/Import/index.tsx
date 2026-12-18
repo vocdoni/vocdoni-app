@@ -604,9 +604,15 @@ export const MembersImport = () => {
   const onKeep = (groupId: string, row: number | null) => {
     setAnswers((previous) => {
       const keeps = { ...previous.keeps }
-      if (row === null) delete keeps[groupId]
-      else keeps[groupId] = row
-      return { ...previous, keeps }
+      if (row !== null) {
+        keeps[groupId] = row
+        return { ...previous, keeps }
+      }
+      // Reopening also puts back rows left out, or a group settled by elimination would stay settled
+      delete keeps[groupId]
+      const rows = report.duplicates.find((group) => group.id === groupId)?.rows ?? []
+      const out = new Set([...previous.out].filter((left) => !rows.includes(left)))
+      return { ...previous, keeps, out }
     })
     if (row !== null) forgetVerdict(row)
   }

@@ -929,6 +929,19 @@ describe('MembersImport', () => {
     expect(members.check).toHaveBeenLastCalledWith({ members: [{ name: 'Anna', email: 'same@example.org' }] })
   })
 
+  it('reopens a file duplicate settled by leaving out its twin', async () => {
+    const user = userEvent.setup()
+    renderWizard()
+    await upload(user, 'Name;Email\nAnna;same@example.org\nAnna;same@example.org\n')
+    await screen.findByText(/^We recognised all 2 columns/)
+
+    await user.click(await screen.findByRole('button', { name: 'Don’t import it, row 2' }))
+    await user.click(await screen.findByRole('button', { name: 'Look at it again, row 2' }))
+
+    expect(await screen.findByRole('button', { name: 'Keep this one, row 2' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Keep this one, row 3' })).toBeInTheDocument()
+  })
+
   it('imports an unchanged member whose only new value is a password, which the check cannot compare', async () => {
     setReactProvidersMock({
       useOrganization: () => ({ organization: { address: '0x00000000000000000000000000000000000000AA' } }),
