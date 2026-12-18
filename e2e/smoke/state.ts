@@ -91,8 +91,12 @@ export const wrongCode = (code: string): string => {
   return `${code.slice(0, -1)}${next}`
 }
 
-// mail.tm either delivers within seconds or loses the mail, so a longer wait only delays the outcome.
+// A real inbox either has the mail within seconds or lost it, so a longer wait only delays the outcome.
 const MAIL_WAIT_MS = 30_000
+
+// mail.tm drops mail now and then; on our own inbox a lost mail points at the sending side.
+const LOST_MAIL_HINT =
+  process.env.E2E_INBOX === 'mailtm' ? 'possibly mail.tm flakiness' : "check the mail provider's logs for it"
 
 /** A note on the case that the run issue prints next to it. */
 const noteMail = (description: string) => test.info().annotations.push({ type: 'mail', description })
@@ -105,7 +109,7 @@ export const codeWithResend = async (options: WaitForEmailOptions, resend: () =>
   try {
     return await waitForCode({ ...options, timeoutMs: MAIL_WAIT_MS })
   } catch {
-    noteMail('the first mail did not arrive within 30 s, so it was sent again (possibly mail.tm flakiness)')
+    noteMail(`the first mail did not arrive within 30 s, so it was sent again (${LOST_MAIL_HINT})`)
     const since = new Date()
     await resend()
     return waitForCode({ ...options, since, timeoutMs: MAIL_WAIT_MS })
@@ -117,7 +121,7 @@ export const mailOrNote = async (options: WaitForEmailOptions, what: string): Pr
   try {
     return await waitForEmail({ ...options, timeoutMs: MAIL_WAIT_MS })
   } catch {
-    noteMail(`${what} did not arrive within 30 s (possibly mail.tm flakiness)`)
+    noteMail(`${what} did not arrive within 30 s (${LOST_MAIL_HINT})`)
     return undefined
   }
 }
