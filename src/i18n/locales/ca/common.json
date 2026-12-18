@@ -880,7 +880,6 @@
         "from_file": "Del fitxer {{file}}",
         "go_to_members": "Ves a Membres",
         "importing": "S'estan important els membres",
-        "importing_many": "Important {{formattedCount}} membres…",
         "job_failed": "La importació no s'ha acabat. Torna-ho a provar, o parla amb nosaltres si continua passant.",
         "leave": "La importació continua sola. Quan tornis, aquí i a Membres hi veuràs com ha anat. També t'enviem un correu quan acabi.",
         "leave_title": "Pots sortir d'aquesta pàgina o tancar-la.",

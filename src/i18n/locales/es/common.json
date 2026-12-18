@@ -880,7 +880,6 @@
         "from_file": "Del archivo {{file}}",
         "go_to_members": "Ir a Miembros",
         "importing": "Se están importando los miembros",
-        "importing_many": "Importando {{formattedCount}} miembros…",
         "job_failed": "La importación no ha terminado. Vuelve a intentarlo o escríbenos si sigue pasando.",
         "leave": "La importación sigue por su cuenta. Cuando vuelvas, aquí y en Miembros verás cómo ha ido. También te enviamos un correo cuando termine.",
         "leave_title": "Puedes salir de esta página o cerrarla.",

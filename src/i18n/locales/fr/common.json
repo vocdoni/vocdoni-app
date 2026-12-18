@@ -880,7 +880,6 @@
         "from_file": "Depuis {{file}}",
         "go_to_members": "Aller aux membres",
         "importing": "Importation des membres en cours",
-        "importing_many": "Importation de {{formattedCount}} membres…",
         "job_failed": "L'importation n'a pas abouti. Réessayez, ou contactez-nous si le problème persiste.",
         "leave": "L'importation se poursuit toute seule. À votre retour, vous verrez comment elle s'est passée, ici et dans Membres. Nous vous envoyons aussi un e-mail quand elle se termine.",
         "leave_title": "Vous pouvez quitter cette page ou la fermer.",
