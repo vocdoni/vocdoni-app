@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom'
-import { screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { ApiErrorCode } from '@vocdoni/api-client'
+import { ApiErrorCode, hashMemberPassword } from '@vocdoni/api-client'
 import { StrictMode } from 'react'
 import { ApiError } from '~components/Auth/api'
 import { render } from '~src/test-utils'
@@ -17,6 +17,12 @@ const invalidateMembers = vi.hoisted(() => vi.fn(() => Promise.resolve([])))
 vi.mock('~components/Pricing/useBuyRoomAction', () => ({
   useBuyRoomAction: () => buyRoomAction,
 }))
+
+// Passes through to the real hashing, but can hold it open to test a submit during it
+vi.mock('@vocdoni/api-client', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@vocdoni/api-client')>()
+  return { ...actual, hashMemberPassword: vi.fn(actual.hashMemberPassword) }
+})
 
 vi.mock('~src/queries/members', () => ({
   useAddMembers: () => ({ mutate: addMutate, isPending: false }),
@@ -67,6 +73,34 @@ describe('MemberNewForm password', () => {
     await waitFor(() => expect(addMutate).toHaveBeenCalledTimes(1))
     expect(addMutate.mock.calls[0][0]).toEqual([expect.objectContaining({ name: 'Ada', password: S3CRET_HASH })])
     expect(JSON.stringify(addMutate.mock.calls)).not.toContain('s3cret')
+  })
+
+  it('sends one request when the form is submitted again while the password hashes', async () => {
+    const actual = await vi.importActual<typeof import('@vocdoni/api-client')>('@vocdoni/api-client')
+    let release = () => {}
+    const hashing = new Promise<void>((resolve) => (release = resolve))
+    vi.mocked(hashMemberPassword).mockClear()
+    vi.mocked(hashMemberPassword).mockImplementationOnce(async (...args) => {
+      await hashing
+      return actual.hashMemberPassword(...args)
+    })
+    const user = userEvent.setup()
+    render(<MemberNewForm onClose={vi.fn()} />)
+
+    await user.type(await nameField(), 'Ada')
+    await showMoreDetails(user)
+    await user.type(screen.getByLabelText('Password'), 's3cret')
+    const save = screen.getByRole('button', { name: 'Save member' })
+    await user.click(save)
+    fireEvent.submit(save.closest('form')!)
+    // Let the second submit pass its validation and reach the guard while the first is still hashing
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0))
+      release()
+    })
+
+    await waitFor(() => expect(addMutate).toHaveBeenCalledTimes(1))
+    expect(hashMemberPassword).toHaveBeenCalledTimes(1)
   })
 })
 

@@ -66,6 +66,10 @@ export const useMemberForm = ({
   // A refused add reopened from memory (see memberDraft.ts): its password is sent as this hash until retyped
   const [keptPasswordHash, setKeptPasswordHash] = useState<string>()
   const [autoSubmit, setAutoSubmit] = useState(false)
+  // Hashing the password runs before the request, so the mutation's pending state alone is too late
+  const [isHashing, setIsHashing] = useState(false)
+  // A ref, not the state: a second submit can land before the state update has rendered
+  const hashGuard = useRef(false)
 
   const defaultValues: MemberFormData = useMemo(() => Object.fromEntries(columns.map((col) => [col.id, ''])), [columns])
 
@@ -74,7 +78,7 @@ export const useMemberForm = ({
   // read during render so react-hook-form tracks it
   const { dirtyFields } = methods.formState
   const isEdit = Boolean(member)
-  const isSubmitting = (isEdit ? editMember.isPending : addMember.isPending) || isRefreshing
+  const isSubmitting = (isEdit ? editMember.isPending : addMember.isPending) || isHashing || isRefreshing
 
   const errorToastMessage = isEdit
     ? t('memberbase.edit_member.error', { defaultValue: 'Error updating member.' })
@@ -293,12 +297,18 @@ export const useMemberForm = ({
     // one as '' (which clears the stored password). Untouched, it is left out and kept.
     const trimmedPassword = password?.trim() ?? ''
     if (trimmedPassword) {
+      if (hashGuard.current) return
+      hashGuard.current = true
+      setIsHashing(true)
       try {
         sentPasswordHash = await hashMemberPassword(organization?.address ?? '', trimmedPassword)
         memberPayload.password = sentPasswordHash
       } catch (error) {
         handleError(error instanceof Error ? error : new Error(String(error)))
         return
+      } finally {
+        hashGuard.current = false
+        setIsHashing(false)
       }
     } else if (!isEdit && keptPasswordHash) {
       // A reopened draft is sent again with the password it was refused with, unless one is typed
