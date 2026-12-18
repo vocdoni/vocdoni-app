@@ -465,17 +465,10 @@
       "voting_issue": "Problème de vote"
     }
   },
-  "group": {
-    "actions": {},
-    "delete_member": {},
-    "members": {}
-  },
   "groups_board": {
     "auto_group": {
       "title": "Tous les membres"
-    },
-    "history": {},
-    "info": {}
+    }
   },
   "head": {
     "description": "Créez, gérez et intégrez des élections sécurisées et vérifiables de bout en bout avec Vocdoni. Une plateforme flexible pour les organisations, les gouvernements et les développeurs, pour un vote numérique et une prise de décision fiables.",
@@ -649,7 +642,6 @@
       "success": "Membre ajouté avec succès !",
       "title": "Ajouter un membre"
     },
-    "censuses": {},
     "delete_member": {
       "and_more_one": "et {{count}} de plus",
       "and_more_many": "et {{count}} de plus",
@@ -696,6 +688,85 @@
     "title": "Membres"
   },
   "members": {
+    "censuses": {
+      "add_dialog": {
+        "already_in": "Déjà dans cette liste électorale",
+        "more": "Affichage des 100 premiers sur {{total, number}}. Recherchez un nom pour en trouver d'autres.",
+        "none": "Aucun membre ne correspond à « {{search}} ».",
+        "submit_one": "Ajouter {{count}} membre",
+        "submit_many": "Ajouter {{count}} membres",
+        "submit_other": "Ajouter {{count}} membres",
+        "title": "Ajouter des membres à « {{name}} »"
+      },
+      "add_error": "Impossible d'ajouter les membres",
+      "add_members": "Ajouter des membres",
+      "add_to": "Ajouter à une liste électorale",
+      "added": "Les membres sélectionnés figurent désormais dans « {{name}} ».",
+      "create_error": "Impossible de créer la liste électorale",
+      "create_vote": "Créer un vote avec cette liste électorale",
+      "create_vote_all": "Créer un vote avec tous les membres",
+      "create_vote_empty": "Ajoutez des membres à la liste électorale pour créer un vote.",
+      "created_one": "Vous avez créé la liste électorale « {{name}} ». Elle compte {{count}} membre.",
+      "created_many": "Vous avez créé la liste électorale « {{name}} ». Elle compte {{count}} membres.",
+      "created_other": "Vous avez créé la liste électorale « {{name}} ». Elle compte {{count}} membres.",
+      "delete": {
+        "confirm": "Supprimer la liste électorale",
+        "description": "Les membres ne sont pas supprimés.",
+        "error": "Impossible de supprimer la liste électorale",
+        "title": "Supprimer « {{name}} » ?",
+        "warning": "Des votes utilisent cette liste électorale : ses membres ne pourront plus y voter."
+      },
+      "delete_named": "Supprimer « {{name}} »",
+      "deleted": "Vous avez supprimé la liste électorale « {{name}} ».",
+      "duplicate_error": "Impossible de dupliquer la liste électorale",
+      "duplicate_named": "Dupliquer « {{name}} »",
+      "duplicated": "Vous avez dupliqué « {{name}} » sous le nom « {{duplicate}} ».",
+      "edit": "Modifier les listes électorales",
+      "edit_done": "Terminé, retour à la liste",
+      "empty": "Vous n'avez pas encore de liste électorale. Sélectionnez des membres pour en créer une.",
+      "empty_census": "Cette liste électorale ne compte pas encore de membres.",
+      "error": {
+        "signed": "Certains de ces membres ont déjà leur bulletin dans un vote en cours : ils ne peuvent pas quitter sa liste électorale avant la fin du vote."
+      },
+      "load_error": "Impossible de charger les listes électorales",
+      "menu_item_one": "{{name}} · {{count, number}}",
+      "menu_item_many": "{{name}} · {{count, number}}",
+      "menu_item_other": "{{name}} · {{count, number}}",
+      "name_error": {
+        "duplicate": "Vous avez déjà une liste électorale portant ce nom.",
+        "required": "La liste électorale doit avoir un nom.",
+        "too_long": "Le nom est trop long. Limitez-le à 60 caractères."
+      },
+      "name_label": "Nom de la liste électorale",
+      "new": {
+        "from_all": "Tous les membres",
+        "from_census": "Les membres de « {{name}} »",
+        "from_selection_one": "Le membre sélectionné",
+        "from_selection_many": "Les {{count}} membres sélectionnés",
+        "from_selection_other": "Les {{count}} membres sélectionnés",
+        "name_placeholder": "Par exemple, Assemblée d'automne",
+        "start_with": "Partir de",
+        "submit": "Créer la liste électorale",
+        "title": "Nouvelle liste électorale"
+      },
+      "new_item": "Nouvelle liste électorale…",
+      "remove": "Retirer de la liste électorale",
+      "remove_confirm": {
+        "confirm": "Retirer les membres",
+        "description": "Les membres restent dans la liste des membres et dans les autres listes électorales où ils figurent.",
+        "title": "Retirer de « {{name}} » ?",
+        "warning": "Des votes utilisent cette liste électorale : ces membres ne pourront plus y voter."
+      },
+      "remove_error": "Impossible de retirer les membres",
+      "removed_one": "{{count}} membre retiré de « {{name}} ».",
+      "removed_many": "{{count}} membres retirés de « {{name}} ».",
+      "removed_other": "{{count}} membres retirés de « {{name}} ».",
+      "rename_error": "Impossible de renommer la liste électorale",
+      "rename_named": "Renommer « {{name}} »",
+      "renamed": "« {{old}} » s'appelle maintenant « {{name}} ».",
+      "save_name": "Enregistrer le nom",
+      "title": "Listes électorales"
+    },
     "detail": {
       "close": "Fermer",
       "delete": "Supprimer",
@@ -898,6 +969,9 @@
       "empty_description": "Ajoutez votre premier membre pour commencer.",
       "error": "Impossible de charger les membres"
     },
+    "rail": {
+      "label": "Listes électorales et filtres"
+    },
     "table": {
       "bulk_delete": "Supprimer",
       "cancel": "Annuler",
@@ -937,88 +1011,6 @@
       "sorted_by_asc": "Trié par {{column}}, croissant",
       "sorted_by_desc": "Trié par {{column}}, décroissant",
       "this_member": "ce membre"
-    },
-    "censuses": {
-      "add_dialog": {
-        "already_in": "Déjà dans cette liste électorale",
-        "more": "Affichage des 100 premiers sur {{total, number}}. Recherchez un nom pour en trouver d'autres.",
-        "none": "Aucun membre ne correspond à « {{search}} ».",
-        "submit_one": "Ajouter {{count}} membre",
-        "submit_many": "Ajouter {{count}} membres",
-        "submit_other": "Ajouter {{count}} membres",
-        "title": "Ajouter des membres à « {{name}} »"
-      },
-      "add_error": "Impossible d'ajouter les membres",
-      "add_members": "Ajouter des membres",
-      "add_to": "Ajouter à une liste électorale",
-      "added": "Les membres sélectionnés figurent désormais dans « {{name}} ».",
-      "create_error": "Impossible de créer la liste électorale",
-      "create_vote": "Créer un vote avec cette liste électorale",
-      "create_vote_empty": "Ajoutez des membres à la liste électorale pour créer un vote.",
-      "created_one": "Vous avez créé la liste électorale « {{name}} ». Elle compte {{count}} membre.",
-      "created_many": "Vous avez créé la liste électorale « {{name}} ». Elle compte {{count}} membres.",
-      "created_other": "Vous avez créé la liste électorale « {{name}} ». Elle compte {{count}} membres.",
-      "delete": {
-        "confirm": "Supprimer la liste électorale",
-        "description": "Les membres ne sont pas supprimés.",
-        "error": "Impossible de supprimer la liste électorale",
-        "title": "Supprimer « {{name}} » ?",
-        "warning": "Des votes utilisent cette liste électorale : ses membres ne pourront plus y voter."
-      },
-      "delete_named": "Supprimer « {{name}} »",
-      "deleted": "Vous avez supprimé la liste électorale « {{name}} ».",
-      "duplicate_error": "Impossible de dupliquer la liste électorale",
-      "duplicate_named": "Dupliquer « {{name}} »",
-      "duplicated": "Vous avez dupliqué « {{name}} » sous le nom « {{duplicate}} ».",
-      "edit": "Modifier les listes électorales",
-      "edit_done": "Terminé, retour à la liste",
-      "empty": "Vous n'avez pas encore de liste électorale. Sélectionnez des membres pour en créer une.",
-      "empty_census": "Cette liste électorale ne compte pas encore de membres.",
-      "error": {
-        "signed": "Certains de ces membres ont déjà leur bulletin dans un vote en cours : ils ne peuvent pas quitter sa liste électorale avant la fin du vote."
-      },
-      "load_error": "Impossible de charger les listes électorales",
-      "menu_item_one": "{{name}} · {{count, number}}",
-      "menu_item_many": "{{name}} · {{count, number}}",
-      "menu_item_other": "{{name}} · {{count, number}}",
-      "name_error": {
-        "duplicate": "Vous avez déjà une liste électorale portant ce nom.",
-        "required": "La liste électorale doit avoir un nom.",
-        "too_long": "Le nom est trop long. Limitez-le à 60 caractères."
-      },
-      "name_label": "Nom de la liste électorale",
-      "new": {
-        "from_all": "Tous les membres",
-        "from_census": "Les membres de « {{name}} »",
-        "from_selection_one": "Le membre sélectionné",
-        "from_selection_many": "Les {{count}} membres sélectionnés",
-        "from_selection_other": "Les {{count}} membres sélectionnés",
-        "name_placeholder": "Par exemple, Assemblée d'automne",
-        "start_with": "Partir de",
-        "submit": "Créer la liste électorale",
-        "title": "Nouvelle liste électorale"
-      },
-      "new_item": "Nouvelle liste électorale…",
-      "remove": "Retirer de la liste électorale",
-      "remove_error": "Impossible de retirer les membres",
-      "removed_one": "{{count}} membre retiré de « {{name}} ».",
-      "removed_many": "{{count}} membres retirés de « {{name}} ».",
-      "removed_other": "{{count}} membres retirés de « {{name}} ».",
-      "rename_error": "Impossible de renommer la liste électorale",
-      "rename_named": "Renommer « {{name}} »",
-      "renamed": "« {{old}} » s'appelle maintenant « {{name}} ».",
-      "save_name": "Enregistrer le nom",
-      "title": "Listes électorales",
-      "create_vote_all": "Créer un vote avec tous les membres",
-      "remove_confirm": {
-        "confirm": "Retirer les membres",
-        "description": "Les membres restent dans la liste des membres et dans les autres listes électorales où ils figurent.",
-        "title": "Retirer de « {{name}} » ?",
-        "warning": "Des votes utilisent cette liste électorale : ces membres ne pourront plus y voter."
-      }
-    },
-    "rail": {
-      "label": "Listes électorales et filtres"
     }
   },
   "membership_size": {

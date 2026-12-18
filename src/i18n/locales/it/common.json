@@ -465,17 +465,10 @@
       "voting_issue": "Problema di voto"
     }
   },
-  "group": {
-    "actions": {},
-    "delete_member": {},
-    "members": {}
-  },
   "groups_board": {
     "auto_group": {
       "title": "Tutti i membri"
-    },
-    "history": {},
-    "info": {}
+    }
   },
   "head": {
     "description": "Crea, gestisci e integra elezioni sicure e verificabili end-to-end con Vocdoni. Una piattaforma flessibile per organizzazioni, governi e sviluppatori per un voto digitale e processi decisionali affidabili.",
@@ -649,7 +642,6 @@
       "success": "Membro aggiunto con successo!",
       "title": "Aggiungi membro"
     },
-    "censuses": {},
     "delete_member": {
       "and_more_one": "e altri {{count}}",
       "and_more_many": "e altri {{count}}",
@@ -696,6 +688,85 @@
     "title": "Membri"
   },
   "members": {
+    "censuses": {
+      "add_dialog": {
+        "already_in": "Già in questo censimento",
+        "more": "Mostro i primi 100 di {{total, number}}. Cerca un nome per trovarne altri.",
+        "none": "Nessun membro corrisponde a «{{search}}».",
+        "submit_one": "Aggiungi {{count}} membro",
+        "submit_many": "Aggiungi {{count}} membri",
+        "submit_other": "Aggiungi {{count}} membri",
+        "title": "Aggiungi membri a «{{name}}»"
+      },
+      "add_error": "Impossibile aggiungere i membri",
+      "add_members": "Aggiungi membri",
+      "add_to": "Aggiungi a un censimento",
+      "added": "I membri selezionati ora sono in «{{name}}».",
+      "create_error": "Impossibile creare il censimento",
+      "create_vote": "Crea una votazione con questo censimento",
+      "create_vote_all": "Crea una votazione con tutti i membri",
+      "create_vote_empty": "Aggiungi membri al censimento per creare una votazione.",
+      "created_one": "Hai creato il censimento «{{name}}». Ha {{count}} membro.",
+      "created_many": "Hai creato il censimento «{{name}}». Ha {{count}} membri.",
+      "created_other": "Hai creato il censimento «{{name}}». Ha {{count}} membri.",
+      "delete": {
+        "confirm": "Elimina censimento",
+        "description": "I membri non vengono eliminati.",
+        "error": "Impossibile eliminare il censimento",
+        "title": "Eliminare «{{name}}»?",
+        "warning": "Alcune votazioni usano questo censimento: i suoi membri non potranno più votarvi."
+      },
+      "delete_named": "Elimina «{{name}}»",
+      "deleted": "Hai eliminato il censimento «{{name}}».",
+      "duplicate_error": "Impossibile duplicare il censimento",
+      "duplicate_named": "Duplica «{{name}}»",
+      "duplicated": "Hai duplicato «{{name}}» come «{{duplicate}}».",
+      "edit": "Modifica censimenti",
+      "edit_done": "Fatto, torna all'elenco",
+      "empty": "Non hai ancora nessun censimento. Seleziona dei membri per crearne uno.",
+      "empty_census": "Questo censimento non ha ancora membri.",
+      "error": {
+        "signed": "Alcuni di questi membri hanno già la scheda in una votazione in corso, quindi non possono uscire dal suo censimento finché non termina."
+      },
+      "load_error": "Impossibile caricare i censimenti",
+      "menu_item_one": "{{name}} · {{count, number}}",
+      "menu_item_many": "{{name}} · {{count, number}}",
+      "menu_item_other": "{{name}} · {{count, number}}",
+      "name_error": {
+        "duplicate": "Hai già un censimento con questo nome.",
+        "required": "Il censimento deve avere un nome.",
+        "too_long": "Il nome è troppo lungo. Usa al massimo 60 caratteri."
+      },
+      "name_label": "Nome del censimento",
+      "new": {
+        "from_all": "Tutti i membri",
+        "from_census": "I membri di «{{name}}»",
+        "from_selection_one": "Il membro selezionato",
+        "from_selection_many": "I {{count}} membri selezionati",
+        "from_selection_other": "I {{count}} membri selezionati",
+        "name_placeholder": "Per esempio, Assemblea d'autunno",
+        "start_with": "Parti da",
+        "submit": "Crea censimento",
+        "title": "Nuovo censimento"
+      },
+      "new_item": "Nuovo censimento…",
+      "remove": "Rimuovi dal censimento",
+      "remove_confirm": {
+        "confirm": "Rimuovi i membri",
+        "description": "I membri restano nell’elenco dei membri e negli altri censimenti in cui si trovano.",
+        "title": "Rimuovere da «{{name}}»?",
+        "warning": "Alcune votazioni usano questo censimento: questi membri non potranno più votarvi."
+      },
+      "remove_error": "Impossibile rimuovere i membri",
+      "removed_one": "{{count}} membro rimosso da «{{name}}».",
+      "removed_many": "{{count}} membri rimossi da «{{name}}».",
+      "removed_other": "{{count}} membri rimossi da «{{name}}».",
+      "rename_error": "Impossibile rinominare il censimento",
+      "rename_named": "Rinomina «{{name}}»",
+      "renamed": "«{{old}}» ora si chiama «{{name}}».",
+      "save_name": "Salva nome",
+      "title": "Censimenti"
+    },
     "detail": {
       "close": "Chiudi",
       "delete": "Elimina",
@@ -898,6 +969,9 @@
       "empty_description": "Aggiungi il tuo primo membro per iniziare.",
       "error": "Impossibile caricare i membri"
     },
+    "rail": {
+      "label": "Censimenti e filtri"
+    },
     "table": {
       "bulk_delete": "Elimina",
       "cancel": "Annulla",
@@ -937,88 +1011,6 @@
       "sorted_by_asc": "Ordinato per {{column}}, crescente",
       "sorted_by_desc": "Ordinato per {{column}}, decrescente",
       "this_member": "questo membro"
-    },
-    "censuses": {
-      "add_dialog": {
-        "already_in": "Già in questo censimento",
-        "more": "Mostro i primi 100 di {{total, number}}. Cerca un nome per trovarne altri.",
-        "none": "Nessun membro corrisponde a «{{search}}».",
-        "submit_one": "Aggiungi {{count}} membro",
-        "submit_many": "Aggiungi {{count}} membri",
-        "submit_other": "Aggiungi {{count}} membri",
-        "title": "Aggiungi membri a «{{name}}»"
-      },
-      "add_error": "Impossibile aggiungere i membri",
-      "add_members": "Aggiungi membri",
-      "add_to": "Aggiungi a un censimento",
-      "added": "I membri selezionati ora sono in «{{name}}».",
-      "create_error": "Impossibile creare il censimento",
-      "create_vote": "Crea una votazione con questo censimento",
-      "create_vote_empty": "Aggiungi membri al censimento per creare una votazione.",
-      "created_one": "Hai creato il censimento «{{name}}». Ha {{count}} membro.",
-      "created_many": "Hai creato il censimento «{{name}}». Ha {{count}} membri.",
-      "created_other": "Hai creato il censimento «{{name}}». Ha {{count}} membri.",
-      "delete": {
-        "confirm": "Elimina censimento",
-        "description": "I membri non vengono eliminati.",
-        "error": "Impossibile eliminare il censimento",
-        "title": "Eliminare «{{name}}»?",
-        "warning": "Alcune votazioni usano questo censimento: i suoi membri non potranno più votarvi."
-      },
-      "delete_named": "Elimina «{{name}}»",
-      "deleted": "Hai eliminato il censimento «{{name}}».",
-      "duplicate_error": "Impossibile duplicare il censimento",
-      "duplicate_named": "Duplica «{{name}}»",
-      "duplicated": "Hai duplicato «{{name}}» come «{{duplicate}}».",
-      "edit": "Modifica censimenti",
-      "edit_done": "Fatto, torna all'elenco",
-      "empty": "Non hai ancora nessun censimento. Seleziona dei membri per crearne uno.",
-      "empty_census": "Questo censimento non ha ancora membri.",
-      "error": {
-        "signed": "Alcuni di questi membri hanno già la scheda in una votazione in corso, quindi non possono uscire dal suo censimento finché non termina."
-      },
-      "load_error": "Impossibile caricare i censimenti",
-      "menu_item_one": "{{name}} · {{count, number}}",
-      "menu_item_many": "{{name}} · {{count, number}}",
-      "menu_item_other": "{{name}} · {{count, number}}",
-      "name_error": {
-        "duplicate": "Hai già un censimento con questo nome.",
-        "required": "Il censimento deve avere un nome.",
-        "too_long": "Il nome è troppo lungo. Usa al massimo 60 caratteri."
-      },
-      "name_label": "Nome del censimento",
-      "new": {
-        "from_all": "Tutti i membri",
-        "from_census": "I membri di «{{name}}»",
-        "from_selection_one": "Il membro selezionato",
-        "from_selection_many": "I {{count}} membri selezionati",
-        "from_selection_other": "I {{count}} membri selezionati",
-        "name_placeholder": "Per esempio, Assemblea d'autunno",
-        "start_with": "Parti da",
-        "submit": "Crea censimento",
-        "title": "Nuovo censimento"
-      },
-      "new_item": "Nuovo censimento…",
-      "remove": "Rimuovi dal censimento",
-      "remove_error": "Impossibile rimuovere i membri",
-      "removed_one": "{{count}} membro rimosso da «{{name}}».",
-      "removed_many": "{{count}} membri rimossi da «{{name}}».",
-      "removed_other": "{{count}} membri rimossi da «{{name}}».",
-      "rename_error": "Impossibile rinominare il censimento",
-      "rename_named": "Rinomina «{{name}}»",
-      "renamed": "«{{old}}» ora si chiama «{{name}}».",
-      "save_name": "Salva nome",
-      "title": "Censimenti",
-      "create_vote_all": "Crea una votazione con tutti i membri",
-      "remove_confirm": {
-        "confirm": "Rimuovi i membri",
-        "description": "I membri restano nell’elenco dei membri e negli altri censimenti in cui si trovano.",
-        "title": "Rimuovere da «{{name}}»?",
-        "warning": "Alcune votazioni usano questo censimento: questi membri non potranno più votarvi."
-      }
-    },
-    "rail": {
-      "label": "Censimenti e filtri"
     }
   },
   "membership_size": {

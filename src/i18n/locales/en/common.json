@@ -460,17 +460,10 @@
       "voting_issue": "Voting issue"
     }
   },
-  "group": {
-    "actions": {},
-    "delete_member": {},
-    "members": {}
-  },
   "groups_board": {
     "auto_group": {
       "title": "All Members"
-    },
-    "history": {},
-    "info": {}
+    }
   },
   "head": {
     "description": "Build, manage, and integrate secure, e2e verifiable elections with Vocdoni. A flexible platform for organizations, governments, and developers to power trusted digital voting and decision-making.",
@@ -644,7 +637,6 @@
       "success": "Member added successfully!",
       "title": "Add Member"
     },
-    "censuses": {},
     "delete_member": {
       "and_more_one": "and {{count}} more",
       "and_more_other": "and {{count}} more",
@@ -685,6 +677,80 @@
     "title": "Members"
   },
   "members": {
+    "censuses": {
+      "add_dialog": {
+        "already_in": "Already in this census",
+        "more": "Showing the first 100 of {{total, number}}. Search a name to find more.",
+        "none": "No member matches \"{{search}}\".",
+        "submit_one": "Add {{count}} member",
+        "submit_other": "Add {{count}} members",
+        "title": "Add members to \"{{name}}\""
+      },
+      "add_error": "Could not add the members",
+      "add_members": "Add members",
+      "add_to": "Add to a census",
+      "added": "The selected members are now in \"{{name}}\".",
+      "create_error": "Could not create the census",
+      "create_vote": "Create a vote with this census",
+      "create_vote_all": "Create a vote with all members",
+      "create_vote_empty": "Add members to the census to create a vote.",
+      "created_one": "You created the census \"{{name}}\". It has {{count}} member.",
+      "created_other": "You created the census \"{{name}}\". It has {{count}} members.",
+      "delete": {
+        "confirm": "Delete census",
+        "description": "The members are not deleted.",
+        "error": "Could not delete the census",
+        "title": "Delete \"{{name}}\"?",
+        "warning": "Votes use this census: its members will no longer be able to vote in them."
+      },
+      "delete_named": "Delete \"{{name}}\"",
+      "deleted": "You deleted the census \"{{name}}\".",
+      "duplicate_error": "Could not duplicate the census",
+      "duplicate_named": "Duplicate \"{{name}}\"",
+      "duplicated": "You duplicated \"{{name}}\" as \"{{duplicate}}\".",
+      "edit": "Edit censuses",
+      "edit_done": "Done, back to the list",
+      "empty": "You have no censuses yet. Select members to create one.",
+      "empty_census": "This census has no members yet.",
+      "error": {
+        "signed": "Some of these members already have their ballot in a vote in progress, so they can't leave its census until it ends."
+      },
+      "load_error": "Could not load the censuses",
+      "menu_item_one": "{{name}} · {{count, number}}",
+      "menu_item_other": "{{name}} · {{count, number}}",
+      "name_error": {
+        "duplicate": "You already have a census with this name.",
+        "required": "The census needs a name.",
+        "too_long": "The name is too long. Keep it to 60 characters or fewer."
+      },
+      "name_label": "Census name",
+      "new": {
+        "from_all": "All members",
+        "from_census": "The members of \"{{name}}\"",
+        "from_selection_one": "The selected member",
+        "from_selection_other": "The {{count}} selected members",
+        "name_placeholder": "For example, Autumn assembly",
+        "start_with": "Start with",
+        "submit": "Create census",
+        "title": "New census"
+      },
+      "new_item": "New census…",
+      "remove": "Remove from census",
+      "remove_confirm": {
+        "confirm": "Remove members",
+        "description": "The members stay in the members list and in the other censuses they are in.",
+        "title": "Remove from \"{{name}}\"?",
+        "warning": "Votes use this census: these members will no longer be able to vote in them."
+      },
+      "remove_error": "Could not remove the members",
+      "removed_one": "{{count}} member removed from \"{{name}}\".",
+      "removed_other": "{{count}} members removed from \"{{name}}\".",
+      "rename_error": "Could not rename the census",
+      "rename_named": "Rename \"{{name}}\"",
+      "renamed": "\"{{old}}\" is now called \"{{name}}\".",
+      "save_name": "Save name",
+      "title": "Censuses"
+    },
     "detail": {
       "close": "Close",
       "delete": "Delete",
@@ -869,6 +935,9 @@
       "empty_description": "Add your first member to get started.",
       "error": "Unable to load members"
     },
+    "rail": {
+      "label": "Censuses and filters"
+    },
     "table": {
       "bulk_delete": "Delete",
       "cancel": "Cancel",
@@ -903,83 +972,6 @@
       "sorted_by_asc": "Sorted by {{column}}, ascending",
       "sorted_by_desc": "Sorted by {{column}}, descending",
       "this_member": "this member"
-    },
-    "censuses": {
-      "add_dialog": {
-        "already_in": "Already in this census",
-        "more": "Showing the first 100 of {{total, number}}. Search a name to find more.",
-        "none": "No member matches \"{{search}}\".",
-        "submit_one": "Add {{count}} member",
-        "submit_other": "Add {{count}} members",
-        "title": "Add members to \"{{name}}\""
-      },
-      "add_error": "Could not add the members",
-      "add_members": "Add members",
-      "add_to": "Add to a census",
-      "added": "The selected members are now in \"{{name}}\".",
-      "create_error": "Could not create the census",
-      "create_vote": "Create a vote with this census",
-      "create_vote_empty": "Add members to the census to create a vote.",
-      "created_one": "You created the census \"{{name}}\". It has {{count}} member.",
-      "created_other": "You created the census \"{{name}}\". It has {{count}} members.",
-      "delete": {
-        "confirm": "Delete census",
-        "description": "The members are not deleted.",
-        "error": "Could not delete the census",
-        "title": "Delete \"{{name}}\"?",
-        "warning": "Votes use this census: its members will no longer be able to vote in them."
-      },
-      "delete_named": "Delete \"{{name}}\"",
-      "deleted": "You deleted the census \"{{name}}\".",
-      "duplicate_error": "Could not duplicate the census",
-      "duplicate_named": "Duplicate \"{{name}}\"",
-      "duplicated": "You duplicated \"{{name}}\" as \"{{duplicate}}\".",
-      "edit": "Edit censuses",
-      "edit_done": "Done, back to the list",
-      "empty": "You have no censuses yet. Select members to create one.",
-      "empty_census": "This census has no members yet.",
-      "error": {
-        "signed": "Some of these members already have their ballot in a vote in progress, so they can't leave its census until it ends."
-      },
-      "load_error": "Could not load the censuses",
-      "menu_item_one": "{{name}} · {{count, number}}",
-      "menu_item_other": "{{name}} · {{count, number}}",
-      "name_error": {
-        "duplicate": "You already have a census with this name.",
-        "required": "The census needs a name.",
-        "too_long": "The name is too long. Keep it to 60 characters or fewer."
-      },
-      "name_label": "Census name",
-      "new": {
-        "from_all": "All members",
-        "from_census": "The members of \"{{name}}\"",
-        "from_selection_one": "The selected member",
-        "from_selection_other": "The {{count}} selected members",
-        "name_placeholder": "For example, Autumn assembly",
-        "start_with": "Start with",
-        "submit": "Create census",
-        "title": "New census"
-      },
-      "new_item": "New census…",
-      "remove": "Remove from census",
-      "remove_error": "Could not remove the members",
-      "removed_one": "{{count}} member removed from \"{{name}}\".",
-      "removed_other": "{{count}} members removed from \"{{name}}\".",
-      "rename_error": "Could not rename the census",
-      "rename_named": "Rename \"{{name}}\"",
-      "renamed": "\"{{old}}\" is now called \"{{name}}\".",
-      "save_name": "Save name",
-      "title": "Censuses",
-      "create_vote_all": "Create a vote with all members",
-      "remove_confirm": {
-        "confirm": "Remove members",
-        "description": "The members stay in the members list and in the other censuses they are in.",
-        "title": "Remove from \"{{name}}\"?",
-        "warning": "Votes use this census: these members will no longer be able to vote in them."
-      }
-    },
-    "rail": {
-      "label": "Censuses and filters"
     }
   },
   "membership_size": {

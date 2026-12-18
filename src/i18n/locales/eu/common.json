@@ -460,17 +460,10 @@
       "voting_issue": "Bozketa-arazoa"
     }
   },
-  "group": {
-    "actions": {},
-    "delete_member": {},
-    "members": {}
-  },
   "groups_board": {
     "auto_group": {
       "title": "Kide guztiak"
-    },
-    "history": {},
-    "info": {}
+    }
   },
   "head": {
     "description": "Sortu, kudeatu eta integratu hauteskunde seguruak eta muturretik muturrera egiaztagarriak Vocdonirekin. Plataforma malgua erakunde, gobernu eta garatzaileentzat, konfiantzazko boto-emate digitala eta erabakiak hartzea bultzatzeko.",
@@ -644,7 +637,6 @@
       "success": "Kidea ongi gehitu da!",
       "title": "Gehitu kidea"
     },
-    "censuses": {},
     "delete_member": {
       "and_more_one": "eta {{count}} gehiago",
       "and_more_other": "eta {{count}} gehiago",
@@ -685,6 +677,80 @@
     "title": "Kideak"
   },
   "members": {
+    "censuses": {
+      "add_dialog": {
+        "already_in": "Errolda honetan dagoeneko",
+        "more": "{{total, number}} kideetatik lehen 100 erakusten dira. Bilatu izen bat gehiago aurkitzeko.",
+        "none": "Ez dago «{{search}}» bilaketarekin bat datorren kiderik.",
+        "submit_one": "Gehitu kide {{count}}",
+        "submit_other": "Gehitu {{count}} kide",
+        "title": "Gehitu kideak «{{name}}» erroldara"
+      },
+      "add_error": "Ezin izan dira kideak gehitu",
+      "add_members": "Gehitu kideak",
+      "add_to": "Gehitu errolda batera",
+      "added": "Hautatutako kideak orain «{{name}}» erroldan daude.",
+      "create_error": "Ezin izan da errolda sortu",
+      "create_vote": "Sortu botazioa errolda honekin",
+      "create_vote_all": "Sortu botazioa kide guztiekin",
+      "create_vote_empty": "Gehitu kideak erroldari botazio bat sortzeko.",
+      "created_one": "«{{name}}» errolda sortu duzu. Kide {{count}} du.",
+      "created_other": "«{{name}}» errolda sortu duzu. {{count}} kide ditu.",
+      "delete": {
+        "confirm": "Ezabatu errolda",
+        "description": "Kideak ez dira ezabatuko.",
+        "error": "Ezin izan da errolda ezabatu",
+        "title": "«{{name}}» ezabatu?",
+        "warning": "Errolda hau erabiltzen duten botazioak daude: haren kideek ezin izango dute haietan bozkatu."
+      },
+      "delete_named": "Ezabatu «{{name}}»",
+      "deleted": "«{{name}}» errolda ezabatu duzu.",
+      "duplicate_error": "Ezin izan da errolda bikoiztu",
+      "duplicate_named": "Bikoiztu «{{name}}»",
+      "duplicated": "«{{name}}» bikoiztu duzu «{{duplicate}}» izenarekin.",
+      "edit": "Editatu erroldak",
+      "edit_done": "Eginda, itzuli zerrendara",
+      "empty": "Oraindik ez duzu erroldarik. Hautatu kideak bat sortzeko.",
+      "empty_census": "Errolda honek ez du oraindik kiderik.",
+      "error": {
+        "signed": "Kide horietako batzuek dagoeneko boto-papera dute abian dagoen botazio batean, eta, beraz, ezin dute errolda utzi botazioa amaitu arte."
+      },
+      "load_error": "Ezin izan dira erroldak kargatu",
+      "menu_item_one": "{{name}} · {{count, number}}",
+      "menu_item_other": "{{name}} · {{count, number}}",
+      "name_error": {
+        "duplicate": "Badaukazu errolda bat izen horrekin.",
+        "required": "Erroldak izen bat behar du.",
+        "too_long": "Izena luzeegia da. Mantendu 60 karaktere edo gutxiago."
+      },
+      "name_label": "Erroldaren izena",
+      "new": {
+        "from_all": "Kide guztiak",
+        "from_census": "«{{name}}» erroldako kideak",
+        "from_selection_one": "Hautatutako kidea",
+        "from_selection_other": "Hautatutako {{count}} kideak",
+        "name_placeholder": "Adibidez, Udazkeneko batzarra",
+        "start_with": "Hasi hemendik",
+        "submit": "Sortu errolda",
+        "title": "Errolda berria"
+      },
+      "new_item": "Errolda berria…",
+      "remove": "Kendu erroldatik",
+      "remove_confirm": {
+        "confirm": "Kendu kideak",
+        "description": "Kideak kideen zerrendan eta dauden beste erroldetan geratuko dira.",
+        "title": "«{{name}}» erroldatik kendu?",
+        "warning": "Errolda hau erabiltzen duten botazioak daude: kide hauek ezin izango dute haietan bozkatu."
+      },
+      "remove_error": "Ezin izan dira kideak kendu",
+      "removed_one": "Kide {{count}} kendu da «{{name}}» erroldatik.",
+      "removed_other": "{{count}} kide kendu dira «{{name}}» erroldatik.",
+      "rename_error": "Ezin izan da erroldaren izena aldatu",
+      "rename_named": "Aldatu izena: «{{name}}»",
+      "renamed": "«{{old}}» izena orain «{{name}}» da.",
+      "save_name": "Gorde izena",
+      "title": "Erroldak"
+    },
     "detail": {
       "close": "Itxi",
       "delete": "Ezabatu",
@@ -869,6 +935,9 @@
       "empty_description": "Gehitu zure lehen kidea hasiera emateko.",
       "error": "Ezin izan dira kideak kargatu"
     },
+    "rail": {
+      "label": "Erroldak eta iragazkiak"
+    },
     "table": {
       "bulk_delete": "Ezabatu",
       "cancel": "Utzi",
@@ -903,83 +972,6 @@
       "sorted_by_asc": "Honen arabera ordenatuta: {{column}}, gorantz",
       "sorted_by_desc": "Honen arabera ordenatuta: {{column}}, beherantz",
       "this_member": "kide hau"
-    },
-    "censuses": {
-      "add_dialog": {
-        "already_in": "Errolda honetan dagoeneko",
-        "more": "{{total, number}} kideetatik lehen 100 erakusten dira. Bilatu izen bat gehiago aurkitzeko.",
-        "none": "Ez dago «{{search}}» bilaketarekin bat datorren kiderik.",
-        "submit_one": "Gehitu kide {{count}}",
-        "submit_other": "Gehitu {{count}} kide",
-        "title": "Gehitu kideak «{{name}}» erroldara"
-      },
-      "add_error": "Ezin izan dira kideak gehitu",
-      "add_members": "Gehitu kideak",
-      "add_to": "Gehitu errolda batera",
-      "added": "Hautatutako kideak orain «{{name}}» erroldan daude.",
-      "create_error": "Ezin izan da errolda sortu",
-      "create_vote": "Sortu botazioa errolda honekin",
-      "create_vote_empty": "Gehitu kideak erroldari botazio bat sortzeko.",
-      "created_one": "«{{name}}» errolda sortu duzu. Kide {{count}} du.",
-      "created_other": "«{{name}}» errolda sortu duzu. {{count}} kide ditu.",
-      "delete": {
-        "confirm": "Ezabatu errolda",
-        "description": "Kideak ez dira ezabatuko.",
-        "error": "Ezin izan da errolda ezabatu",
-        "title": "«{{name}}» ezabatu?",
-        "warning": "Errolda hau erabiltzen duten botazioak daude: haren kideek ezin izango dute haietan bozkatu."
-      },
-      "delete_named": "Ezabatu «{{name}}»",
-      "deleted": "«{{name}}» errolda ezabatu duzu.",
-      "duplicate_error": "Ezin izan da errolda bikoiztu",
-      "duplicate_named": "Bikoiztu «{{name}}»",
-      "duplicated": "«{{name}}» bikoiztu duzu «{{duplicate}}» izenarekin.",
-      "edit": "Editatu erroldak",
-      "edit_done": "Eginda, itzuli zerrendara",
-      "empty": "Oraindik ez duzu erroldarik. Hautatu kideak bat sortzeko.",
-      "empty_census": "Errolda honek ez du oraindik kiderik.",
-      "error": {
-        "signed": "Kide horietako batzuek dagoeneko boto-papera dute abian dagoen botazio batean, eta, beraz, ezin dute errolda utzi botazioa amaitu arte."
-      },
-      "load_error": "Ezin izan dira erroldak kargatu",
-      "menu_item_one": "{{name}} · {{count, number}}",
-      "menu_item_other": "{{name}} · {{count, number}}",
-      "name_error": {
-        "duplicate": "Badaukazu errolda bat izen horrekin.",
-        "required": "Erroldak izen bat behar du.",
-        "too_long": "Izena luzeegia da. Mantendu 60 karaktere edo gutxiago."
-      },
-      "name_label": "Erroldaren izena",
-      "new": {
-        "from_all": "Kide guztiak",
-        "from_census": "«{{name}}» erroldako kideak",
-        "from_selection_one": "Hautatutako kidea",
-        "from_selection_other": "Hautatutako {{count}} kideak",
-        "name_placeholder": "Adibidez, Udazkeneko batzarra",
-        "start_with": "Hasi hemendik",
-        "submit": "Sortu errolda",
-        "title": "Errolda berria"
-      },
-      "new_item": "Errolda berria…",
-      "remove": "Kendu erroldatik",
-      "remove_error": "Ezin izan dira kideak kendu",
-      "removed_one": "Kide {{count}} kendu da «{{name}}» erroldatik.",
-      "removed_other": "{{count}} kide kendu dira «{{name}}» erroldatik.",
-      "rename_error": "Ezin izan da erroldaren izena aldatu",
-      "rename_named": "Aldatu izena: «{{name}}»",
-      "renamed": "«{{old}}» izena orain «{{name}}» da.",
-      "save_name": "Gorde izena",
-      "title": "Erroldak",
-      "create_vote_all": "Sortu botazioa kide guztiekin",
-      "remove_confirm": {
-        "confirm": "Kendu kideak",
-        "description": "Kideak kideen zerrendan eta dauden beste erroldetan geratuko dira.",
-        "title": "«{{name}}» erroldatik kendu?",
-        "warning": "Errolda hau erabiltzen duten botazioak daude: kide hauek ezin izango dute haietan bozkatu."
-      }
-    },
-    "rail": {
-      "label": "Erroldak eta iragazkiak"
     }
   },
   "membership_size": {

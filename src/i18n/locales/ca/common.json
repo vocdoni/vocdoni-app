@@ -465,17 +465,10 @@
       "voting_issue": "Problema de votació"
     }
   },
-  "group": {
-    "actions": {},
-    "delete_member": {},
-    "members": {}
-  },
   "groups_board": {
     "auto_group": {
       "title": "Tots els membres"
-    },
-    "history": {},
-    "info": {}
+    }
   },
   "head": {
     "description": "Crea, gestiona i integra eleccions segures i verificables d'extrem a extrem amb Vocdoni. Una plataforma flexible perquè organitzacions, governs i desenvolupadors impulsin la votació digital i la presa de decisions de confiança.",
@@ -649,7 +642,6 @@
       "success": "Membre afegit correctament!",
       "title": "Afegir membre"
     },
-    "censuses": {},
     "delete_member": {
       "and_more_one": "i {{count}} més",
       "and_more_many": "i {{count}} més",
@@ -696,6 +688,85 @@
     "title": "Membres"
   },
   "members": {
+    "censuses": {
+      "add_dialog": {
+        "already_in": "Ja és en aquest cens",
+        "more": "Mostrem els primers 100 de {{total, number}}. Cerca un nom per trobar-ne més.",
+        "none": "Cap membre coincideix amb «{{search}}».",
+        "submit_one": "Afegeix {{count}} membre",
+        "submit_many": "Afegeix {{count}} membres",
+        "submit_other": "Afegeix {{count}} membres",
+        "title": "Afegeix membres a «{{name}}»"
+      },
+      "add_error": "No s'han pogut afegir els membres",
+      "add_members": "Afegeix membres",
+      "add_to": "Afegeix a un cens",
+      "added": "Els membres seleccionats ja són a «{{name}}».",
+      "create_error": "No s'ha pogut crear el cens",
+      "create_vote": "Fes una votació amb aquest cens",
+      "create_vote_all": "Fes una votació amb tots els membres",
+      "create_vote_empty": "Afegeix membres al cens per poder fer una votació.",
+      "created_one": "Has creat el cens «{{name}}». Té {{count}} membre.",
+      "created_many": "Has creat el cens «{{name}}». Té {{count}} membres.",
+      "created_other": "Has creat el cens «{{name}}». Té {{count}} membres.",
+      "delete": {
+        "confirm": "Elimina el cens",
+        "description": "Els membres no s'eliminen.",
+        "error": "No s'ha pogut eliminar el cens",
+        "title": "Vols eliminar «{{name}}»?",
+        "warning": "Hi ha votacions que fan servir aquest cens: els seus membres deixaran de poder-hi votar."
+      },
+      "delete_named": "Elimina «{{name}}»",
+      "deleted": "Has eliminat el cens «{{name}}».",
+      "duplicate_error": "No s'ha pogut duplicar el cens",
+      "duplicate_named": "Duplica «{{name}}»",
+      "duplicated": "Has duplicat «{{name}}» com a «{{duplicate}}».",
+      "edit": "Edita els censos",
+      "edit_done": "Fet, torna a la llista",
+      "empty": "Encara no tens cap cens. Selecciona membres per crear-ne un.",
+      "empty_census": "Aquest cens encara no té membres.",
+      "error": {
+        "signed": "Alguns d'aquests membres ja tenen la papereta d'una votació en marxa i no poden sortir del cens fins que acabi."
+      },
+      "load_error": "No s'han pogut carregar els censos",
+      "menu_item_one": "{{name}} · {{count, number}}",
+      "menu_item_many": "{{name}} · {{count, number}}",
+      "menu_item_other": "{{name}} · {{count, number}}",
+      "name_error": {
+        "duplicate": "Ja tens un cens que es diu així.",
+        "required": "El cens ha de tenir un nom.",
+        "too_long": "El nom és massa llarg. Fes-lo de 60 lletres o menys."
+      },
+      "name_label": "Nom del cens",
+      "new": {
+        "from_all": "Tots els membres",
+        "from_census": "Els membres de «{{name}}»",
+        "from_selection_one": "El membre seleccionat",
+        "from_selection_many": "Els {{count}} membres seleccionats",
+        "from_selection_other": "Els {{count}} membres seleccionats",
+        "name_placeholder": "Per exemple, Assemblea de tardor",
+        "start_with": "Comença amb",
+        "submit": "Crea el cens",
+        "title": "Cens nou"
+      },
+      "new_item": "Cens nou…",
+      "remove": "Treu del cens",
+      "remove_confirm": {
+        "confirm": "Treu els membres",
+        "description": "Els membres es mantenen a la llista de membres i als altres censos on són.",
+        "title": "Vols treure'ls de «{{name}}»?",
+        "warning": "Hi ha votacions que fan servir aquest cens: aquests membres deixaran de poder-hi votar."
+      },
+      "remove_error": "No s'han pogut treure els membres",
+      "removed_one": "{{count}} membre tret de «{{name}}».",
+      "removed_many": "{{count}} membres trets de «{{name}}».",
+      "removed_other": "{{count}} membres trets de «{{name}}».",
+      "rename_error": "No s'ha pogut canviar el nom del cens",
+      "rename_named": "Canvia el nom de «{{name}}»",
+      "renamed": "«{{old}}» ara es diu «{{name}}».",
+      "save_name": "Desa el nom",
+      "title": "Censos"
+    },
     "detail": {
       "close": "Tanca",
       "delete": "Elimina",
@@ -898,6 +969,9 @@
       "empty_description": "Afegeix el teu primer membre per començar.",
       "error": "No s'han pogut carregar els membres"
     },
+    "rail": {
+      "label": "Censos i filtres"
+    },
     "table": {
       "bulk_delete": "Elimina",
       "cancel": "Cancel·la",
@@ -937,88 +1011,6 @@
       "sorted_by_asc": "Ordenat per {{column}}, ascendent",
       "sorted_by_desc": "Ordenat per {{column}}, descendent",
       "this_member": "aquest membre"
-    },
-    "censuses": {
-      "add_dialog": {
-        "already_in": "Ja és en aquest cens",
-        "more": "Mostrem els primers 100 de {{total, number}}. Cerca un nom per trobar-ne més.",
-        "none": "Cap membre coincideix amb «{{search}}».",
-        "submit_one": "Afegeix {{count}} membre",
-        "submit_many": "Afegeix {{count}} membres",
-        "submit_other": "Afegeix {{count}} membres",
-        "title": "Afegeix membres a «{{name}}»"
-      },
-      "add_error": "No s'han pogut afegir els membres",
-      "add_members": "Afegeix membres",
-      "add_to": "Afegeix a un cens",
-      "added": "Els membres seleccionats ja són a «{{name}}».",
-      "create_error": "No s'ha pogut crear el cens",
-      "create_vote": "Fes una votació amb aquest cens",
-      "create_vote_empty": "Afegeix membres al cens per poder fer una votació.",
-      "created_one": "Has creat el cens «{{name}}». Té {{count}} membre.",
-      "created_many": "Has creat el cens «{{name}}». Té {{count}} membres.",
-      "created_other": "Has creat el cens «{{name}}». Té {{count}} membres.",
-      "delete": {
-        "confirm": "Elimina el cens",
-        "description": "Els membres no s'eliminen.",
-        "error": "No s'ha pogut eliminar el cens",
-        "title": "Vols eliminar «{{name}}»?",
-        "warning": "Hi ha votacions que fan servir aquest cens: els seus membres deixaran de poder-hi votar."
-      },
-      "delete_named": "Elimina «{{name}}»",
-      "deleted": "Has eliminat el cens «{{name}}».",
-      "duplicate_error": "No s'ha pogut duplicar el cens",
-      "duplicate_named": "Duplica «{{name}}»",
-      "duplicated": "Has duplicat «{{name}}» com a «{{duplicate}}».",
-      "edit": "Edita els censos",
-      "edit_done": "Fet, torna a la llista",
-      "empty": "Encara no tens cap cens. Selecciona membres per crear-ne un.",
-      "empty_census": "Aquest cens encara no té membres.",
-      "error": {
-        "signed": "Alguns d'aquests membres ja tenen la papereta d'una votació en marxa i no poden sortir del cens fins que acabi."
-      },
-      "load_error": "No s'han pogut carregar els censos",
-      "menu_item_one": "{{name}} · {{count, number}}",
-      "menu_item_many": "{{name}} · {{count, number}}",
-      "menu_item_other": "{{name}} · {{count, number}}",
-      "name_error": {
-        "duplicate": "Ja tens un cens que es diu així.",
-        "required": "El cens ha de tenir un nom.",
-        "too_long": "El nom és massa llarg. Fes-lo de 60 lletres o menys."
-      },
-      "name_label": "Nom del cens",
-      "new": {
-        "from_all": "Tots els membres",
-        "from_census": "Els membres de «{{name}}»",
-        "from_selection_one": "El membre seleccionat",
-        "from_selection_many": "Els {{count}} membres seleccionats",
-        "from_selection_other": "Els {{count}} membres seleccionats",
-        "name_placeholder": "Per exemple, Assemblea de tardor",
-        "start_with": "Comença amb",
-        "submit": "Crea el cens",
-        "title": "Cens nou"
-      },
-      "new_item": "Cens nou…",
-      "remove": "Treu del cens",
-      "remove_error": "No s'han pogut treure els membres",
-      "removed_one": "{{count}} membre tret de «{{name}}».",
-      "removed_many": "{{count}} membres trets de «{{name}}».",
-      "removed_other": "{{count}} membres trets de «{{name}}».",
-      "rename_error": "No s'ha pogut canviar el nom del cens",
-      "rename_named": "Canvia el nom de «{{name}}»",
-      "renamed": "«{{old}}» ara es diu «{{name}}».",
-      "save_name": "Desa el nom",
-      "title": "Censos",
-      "create_vote_all": "Fes una votació amb tots els membres",
-      "remove_confirm": {
-        "confirm": "Treu els membres",
-        "description": "Els membres es mantenen a la llista de membres i als altres censos on són.",
-        "title": "Vols treure'ls de «{{name}}»?",
-        "warning": "Hi ha votacions que fan servir aquest cens: aquests membres deixaran de poder-hi votar."
-      }
-    },
-    "rail": {
-      "label": "Censos i filtres"
     }
   },
   "membership_size": {

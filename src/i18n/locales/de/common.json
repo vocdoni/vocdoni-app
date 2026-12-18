@@ -460,17 +460,10 @@
       "voting_issue": "Problem bei der Abstimmung"
     }
   },
-  "group": {
-    "actions": {},
-    "delete_member": {},
-    "members": {}
-  },
   "groups_board": {
     "auto_group": {
       "title": "Alle Mitglieder"
-    },
-    "history": {},
-    "info": {}
+    }
   },
   "head": {
     "description": "Erstelle, verwalte und integriere sichere, Ende-zu-Ende-verifizierbare Abstimmungen mit Vocdoni. Eine flexible Plattform für Organisationen, Regierungen und Entwickler für vertrauenswürdige digitale Abstimmungen und Entscheidungsprozesse.",
@@ -644,7 +637,6 @@
       "success": "Mitglied erfolgreich hinzugefügt!",
       "title": "Mitglied hinzufügen"
     },
-    "censuses": {},
     "delete_member": {
       "and_more_one": "und {{count}} weitere",
       "and_more_other": "und {{count}} weitere",
@@ -685,6 +677,80 @@
     "title": "Mitglieder"
   },
   "members": {
+    "censuses": {
+      "add_dialog": {
+        "already_in": "Ist bereits in dieser Teilnehmerliste",
+        "more": "Es werden die ersten 100 von {{total, number}} angezeigt. Suche nach einem Namen, um weitere zu finden.",
+        "none": "Kein Mitglied passt zu „{{search}}“.",
+        "submit_one": "{{count}} Mitglied hinzufügen",
+        "submit_other": "{{count}} Mitglieder hinzufügen",
+        "title": "Mitglieder zu „{{name}}“ hinzufügen"
+      },
+      "add_error": "Die Mitglieder konnten nicht hinzugefügt werden",
+      "add_members": "Mitglieder hinzufügen",
+      "add_to": "Zu einer Teilnehmerliste hinzufügen",
+      "added": "Die ausgewählten Mitglieder sind jetzt in „{{name}}“.",
+      "create_error": "Die Teilnehmerliste konnte nicht erstellt werden",
+      "create_vote": "Abstimmung mit dieser Teilnehmerliste erstellen",
+      "create_vote_all": "Abstimmung mit allen Mitgliedern erstellen",
+      "create_vote_empty": "Füge der Teilnehmerliste Mitglieder hinzu, um eine Abstimmung zu erstellen.",
+      "created_one": "Du hast die Teilnehmerliste „{{name}}“ erstellt. Sie hat {{count}} Mitglied.",
+      "created_other": "Du hast die Teilnehmerliste „{{name}}“ erstellt. Sie hat {{count}} Mitglieder.",
+      "delete": {
+        "confirm": "Teilnehmerliste löschen",
+        "description": "Die Mitglieder werden nicht gelöscht.",
+        "error": "Die Teilnehmerliste konnte nicht gelöscht werden",
+        "title": "„{{name}}“ löschen?",
+        "warning": "Abstimmungen nutzen diese Teilnehmerliste: Deren Mitglieder können dort nicht mehr abstimmen."
+      },
+      "delete_named": "„{{name}}“ löschen",
+      "deleted": "Du hast die Teilnehmerliste „{{name}}“ gelöscht.",
+      "duplicate_error": "Die Teilnehmerliste konnte nicht dupliziert werden",
+      "duplicate_named": "„{{name}}“ duplizieren",
+      "duplicated": "Du hast „{{name}}“ als „{{duplicate}}“ dupliziert.",
+      "edit": "Teilnehmerlisten bearbeiten",
+      "edit_done": "Fertig, zurück zur Liste",
+      "empty": "Du hast noch keine Teilnehmerliste. Wähle Mitglieder aus, um eine zu erstellen.",
+      "empty_census": "Diese Teilnehmerliste hat noch keine Mitglieder.",
+      "error": {
+        "signed": "Einige dieser Mitglieder haben bereits ihren Stimmzettel in einer laufenden Abstimmung. Deshalb können sie deren Teilnehmerliste erst verlassen, wenn die Abstimmung endet."
+      },
+      "load_error": "Teilnehmerlisten konnten nicht geladen werden",
+      "menu_item_one": "{{name}} · {{count, number}}",
+      "menu_item_other": "{{name}} · {{count, number}}",
+      "name_error": {
+        "duplicate": "Du hast bereits eine Teilnehmerliste mit diesem Namen.",
+        "required": "Die Teilnehmerliste braucht einen Namen.",
+        "too_long": "Der Name ist zu lang. Halte ihn bei höchstens 60 Zeichen."
+      },
+      "name_label": "Name der Teilnehmerliste",
+      "new": {
+        "from_all": "Alle Mitglieder",
+        "from_census": "Die Mitglieder von „{{name}}“",
+        "from_selection_one": "Das ausgewählte Mitglied",
+        "from_selection_other": "Die {{count}} ausgewählten Mitglieder",
+        "name_placeholder": "Zum Beispiel Herbstversammlung",
+        "start_with": "Beginnen mit",
+        "submit": "Teilnehmerliste erstellen",
+        "title": "Neue Teilnehmerliste"
+      },
+      "new_item": "Neue Teilnehmerliste…",
+      "remove": "Aus der Teilnehmerliste entfernen",
+      "remove_confirm": {
+        "confirm": "Mitglieder entfernen",
+        "description": "Die Mitglieder bleiben in der Mitgliederliste und in den anderen Teilnehmerlisten, in denen sie sind.",
+        "title": "Aus „{{name}}“ entfernen?",
+        "warning": "Abstimmungen nutzen diese Teilnehmerliste: Diese Mitglieder können dort nicht mehr abstimmen."
+      },
+      "remove_error": "Die Mitglieder konnten nicht entfernt werden",
+      "removed_one": "{{count}} Mitglied aus „{{name}}“ entfernt.",
+      "removed_other": "{{count}} Mitglieder aus „{{name}}“ entfernt.",
+      "rename_error": "Die Teilnehmerliste konnte nicht umbenannt werden",
+      "rename_named": "„{{name}}“ umbenennen",
+      "renamed": "„{{old}}“ heißt jetzt „{{name}}“.",
+      "save_name": "Name speichern",
+      "title": "Teilnehmerlisten"
+    },
     "detail": {
       "close": "Schließen",
       "delete": "Löschen",
@@ -869,6 +935,9 @@
       "empty_description": "Füge dein erstes Mitglied hinzu, um zu beginnen.",
       "error": "Mitglieder konnten nicht geladen werden"
     },
+    "rail": {
+      "label": "Teilnehmerlisten und Filter"
+    },
     "table": {
       "bulk_delete": "Löschen",
       "cancel": "Abbrechen",
@@ -903,83 +972,6 @@
       "sorted_by_asc": "Sortiert nach {{column}}, aufsteigend",
       "sorted_by_desc": "Sortiert nach {{column}}, absteigend",
       "this_member": "dieses Mitglied"
-    },
-    "censuses": {
-      "add_dialog": {
-        "already_in": "Ist bereits in dieser Teilnehmerliste",
-        "more": "Es werden die ersten 100 von {{total, number}} angezeigt. Suche nach einem Namen, um weitere zu finden.",
-        "none": "Kein Mitglied passt zu „{{search}}“.",
-        "submit_one": "{{count}} Mitglied hinzufügen",
-        "submit_other": "{{count}} Mitglieder hinzufügen",
-        "title": "Mitglieder zu „{{name}}“ hinzufügen"
-      },
-      "add_error": "Die Mitglieder konnten nicht hinzugefügt werden",
-      "add_members": "Mitglieder hinzufügen",
-      "add_to": "Zu einer Teilnehmerliste hinzufügen",
-      "added": "Die ausgewählten Mitglieder sind jetzt in „{{name}}“.",
-      "create_error": "Die Teilnehmerliste konnte nicht erstellt werden",
-      "create_vote": "Abstimmung mit dieser Teilnehmerliste erstellen",
-      "create_vote_empty": "Füge der Teilnehmerliste Mitglieder hinzu, um eine Abstimmung zu erstellen.",
-      "created_one": "Du hast die Teilnehmerliste „{{name}}“ erstellt. Sie hat {{count}} Mitglied.",
-      "created_other": "Du hast die Teilnehmerliste „{{name}}“ erstellt. Sie hat {{count}} Mitglieder.",
-      "delete": {
-        "confirm": "Teilnehmerliste löschen",
-        "description": "Die Mitglieder werden nicht gelöscht.",
-        "error": "Die Teilnehmerliste konnte nicht gelöscht werden",
-        "title": "„{{name}}“ löschen?",
-        "warning": "Abstimmungen nutzen diese Teilnehmerliste: Deren Mitglieder können dort nicht mehr abstimmen."
-      },
-      "delete_named": "„{{name}}“ löschen",
-      "deleted": "Du hast die Teilnehmerliste „{{name}}“ gelöscht.",
-      "duplicate_error": "Die Teilnehmerliste konnte nicht dupliziert werden",
-      "duplicate_named": "„{{name}}“ duplizieren",
-      "duplicated": "Du hast „{{name}}“ als „{{duplicate}}“ dupliziert.",
-      "edit": "Teilnehmerlisten bearbeiten",
-      "edit_done": "Fertig, zurück zur Liste",
-      "empty": "Du hast noch keine Teilnehmerliste. Wähle Mitglieder aus, um eine zu erstellen.",
-      "empty_census": "Diese Teilnehmerliste hat noch keine Mitglieder.",
-      "error": {
-        "signed": "Einige dieser Mitglieder haben bereits ihren Stimmzettel in einer laufenden Abstimmung. Deshalb können sie deren Teilnehmerliste erst verlassen, wenn die Abstimmung endet."
-      },
-      "load_error": "Teilnehmerlisten konnten nicht geladen werden",
-      "menu_item_one": "{{name}} · {{count, number}}",
-      "menu_item_other": "{{name}} · {{count, number}}",
-      "name_error": {
-        "duplicate": "Du hast bereits eine Teilnehmerliste mit diesem Namen.",
-        "required": "Die Teilnehmerliste braucht einen Namen.",
-        "too_long": "Der Name ist zu lang. Halte ihn bei höchstens 60 Zeichen."
-      },
-      "name_label": "Name der Teilnehmerliste",
-      "new": {
-        "from_all": "Alle Mitglieder",
-        "from_census": "Die Mitglieder von „{{name}}“",
-        "from_selection_one": "Das ausgewählte Mitglied",
-        "from_selection_other": "Die {{count}} ausgewählten Mitglieder",
-        "name_placeholder": "Zum Beispiel Herbstversammlung",
-        "start_with": "Beginnen mit",
-        "submit": "Teilnehmerliste erstellen",
-        "title": "Neue Teilnehmerliste"
-      },
-      "new_item": "Neue Teilnehmerliste…",
-      "remove": "Aus der Teilnehmerliste entfernen",
-      "remove_error": "Die Mitglieder konnten nicht entfernt werden",
-      "removed_one": "{{count}} Mitglied aus „{{name}}“ entfernt.",
-      "removed_other": "{{count}} Mitglieder aus „{{name}}“ entfernt.",
-      "rename_error": "Die Teilnehmerliste konnte nicht umbenannt werden",
-      "rename_named": "„{{name}}“ umbenennen",
-      "renamed": "„{{old}}“ heißt jetzt „{{name}}“.",
-      "save_name": "Name speichern",
-      "title": "Teilnehmerlisten",
-      "create_vote_all": "Abstimmung mit allen Mitgliedern erstellen",
-      "remove_confirm": {
-        "confirm": "Mitglieder entfernen",
-        "description": "Die Mitglieder bleiben in der Mitgliederliste und in den anderen Teilnehmerlisten, in denen sie sind.",
-        "title": "Aus „{{name}}“ entfernen?",
-        "warning": "Abstimmungen nutzen diese Teilnehmerliste: Diese Mitglieder können dort nicht mehr abstimmen."
-      }
-    },
-    "rail": {
-      "label": "Teilnehmerlisten und Filter"
     }
   },
   "membership_size": {

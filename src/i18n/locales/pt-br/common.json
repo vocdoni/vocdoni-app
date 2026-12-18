@@ -465,17 +465,10 @@
       "voting_issue": "Problema de votação"
     }
   },
-  "group": {
-    "actions": {},
-    "delete_member": {},
-    "members": {}
-  },
   "groups_board": {
     "auto_group": {
       "title": "Todos os membros"
-    },
-    "history": {},
-    "info": {}
+    }
   },
   "head": {
     "description": "Crie, gerencie e integre eleições seguras e verificáveis de ponta a ponta com a Vocdoni. Uma plataforma flexível para organizações, governos e desenvolvedores impulsionarem votações digitais e decisões confiáveis.",
@@ -649,7 +642,6 @@
       "success": "Membro adicionado com sucesso!",
       "title": "Adicionar membro"
     },
-    "censuses": {},
     "delete_member": {
       "and_more_one": "e mais {{count}}",
       "and_more_many": "e mais {{count}}",
@@ -696,6 +688,85 @@
     "title": "Membros"
   },
   "members": {
+    "censuses": {
+      "add_dialog": {
+        "already_in": "Já está nesta lista de participantes",
+        "more": "Mostrando os primeiros 100 de {{total, number}}. Pesquise um nome para encontrar mais.",
+        "none": "Nenhum membro corresponde a “{{search}}”.",
+        "submit_one": "Adicionar {{count}} membro",
+        "submit_many": "Adicionar {{count}} membros",
+        "submit_other": "Adicionar {{count}} membros",
+        "title": "Adicionar membros a “{{name}}”"
+      },
+      "add_error": "Não foi possível adicionar os membros",
+      "add_members": "Adicionar membros",
+      "add_to": "Adicionar a uma lista de participantes",
+      "added": "Os membros selecionados agora estão em “{{name}}”.",
+      "create_error": "Não foi possível criar a lista de participantes",
+      "create_vote": "Criar uma votação com esta lista de participantes",
+      "create_vote_all": "Criar uma votação com todos os membros",
+      "create_vote_empty": "Adicione membros à lista de participantes para criar uma votação.",
+      "created_one": "Você criou a lista de participantes “{{name}}”. Ela tem {{count}} membro.",
+      "created_many": "Você criou a lista de participantes “{{name}}”. Ela tem {{count}} membros.",
+      "created_other": "Você criou a lista de participantes “{{name}}”. Ela tem {{count}} membros.",
+      "delete": {
+        "confirm": "Excluir lista de participantes",
+        "description": "Os membros não são excluídos.",
+        "error": "Não foi possível excluir a lista de participantes",
+        "title": "Excluir “{{name}}”?",
+        "warning": "Há votações que usam esta lista de participantes: os membros dela não poderão mais votar nelas."
+      },
+      "delete_named": "Excluir “{{name}}”",
+      "deleted": "Você excluiu a lista de participantes “{{name}}”.",
+      "duplicate_error": "Não foi possível duplicar a lista de participantes",
+      "duplicate_named": "Duplicar “{{name}}”",
+      "duplicated": "Você duplicou “{{name}}” como “{{duplicate}}”.",
+      "edit": "Editar listas de participantes",
+      "edit_done": "Concluído, voltar para a lista",
+      "empty": "Você ainda não tem nenhuma lista de participantes. Selecione membros para criar uma.",
+      "empty_census": "Esta lista de participantes ainda não tem membros.",
+      "error": {
+        "signed": "Alguns desses membros já têm a cédula em uma votação em andamento, por isso não podem sair da lista de participantes até a votação terminar."
+      },
+      "load_error": "Não foi possível carregar as listas de participantes",
+      "menu_item_one": "{{name}} · {{count, number}}",
+      "menu_item_many": "{{name}} · {{count, number}}",
+      "menu_item_other": "{{name}} · {{count, number}}",
+      "name_error": {
+        "duplicate": "Você já tem uma lista de participantes com este nome.",
+        "required": "A lista de participantes precisa de um nome.",
+        "too_long": "O nome é muito longo. Use no máximo 60 caracteres."
+      },
+      "name_label": "Nome da lista de participantes",
+      "new": {
+        "from_all": "Todos os membros",
+        "from_census": "Os membros de “{{name}}”",
+        "from_selection_one": "O membro selecionado",
+        "from_selection_many": "Os {{count}} membros selecionados",
+        "from_selection_other": "Os {{count}} membros selecionados",
+        "name_placeholder": "Por exemplo, Assembleia de outono",
+        "start_with": "Começar com",
+        "submit": "Criar lista de participantes",
+        "title": "Nova lista de participantes"
+      },
+      "new_item": "Nova lista de participantes…",
+      "remove": "Remover da lista de participantes",
+      "remove_confirm": {
+        "confirm": "Remover membros",
+        "description": "Os membros continuam na lista de membros e nas outras listas de participantes em que estiverem.",
+        "title": "Remover de “{{name}}”?",
+        "warning": "Há votações que usam esta lista de participantes: esses membros não poderão mais votar nelas."
+      },
+      "remove_error": "Não foi possível remover os membros",
+      "removed_one": "{{count}} membro removido de “{{name}}”.",
+      "removed_many": "{{count}} membros removidos de “{{name}}”.",
+      "removed_other": "{{count}} membros removidos de “{{name}}”.",
+      "rename_error": "Não foi possível renomear a lista de participantes",
+      "rename_named": "Renomear “{{name}}”",
+      "renamed": "“{{old}}” agora se chama “{{name}}”.",
+      "save_name": "Salvar nome",
+      "title": "Listas de participantes"
+    },
     "detail": {
       "close": "Fechar",
       "delete": "Excluir",
@@ -898,6 +969,9 @@
       "empty_description": "Adicione seu primeiro membro para começar.",
       "error": "Não foi possível carregar os membros"
     },
+    "rail": {
+      "label": "Listas de participantes e filtros"
+    },
     "table": {
       "bulk_delete": "Excluir",
       "cancel": "Cancelar",
@@ -937,88 +1011,6 @@
       "sorted_by_asc": "Ordenado por {{column}}, crescente",
       "sorted_by_desc": "Ordenado por {{column}}, decrescente",
       "this_member": "este membro"
-    },
-    "censuses": {
-      "add_dialog": {
-        "already_in": "Já está nesta lista de participantes",
-        "more": "Mostrando os primeiros 100 de {{total, number}}. Pesquise um nome para encontrar mais.",
-        "none": "Nenhum membro corresponde a “{{search}}”.",
-        "submit_one": "Adicionar {{count}} membro",
-        "submit_many": "Adicionar {{count}} membros",
-        "submit_other": "Adicionar {{count}} membros",
-        "title": "Adicionar membros a “{{name}}”"
-      },
-      "add_error": "Não foi possível adicionar os membros",
-      "add_members": "Adicionar membros",
-      "add_to": "Adicionar a uma lista de participantes",
-      "added": "Os membros selecionados agora estão em “{{name}}”.",
-      "create_error": "Não foi possível criar a lista de participantes",
-      "create_vote": "Criar uma votação com esta lista de participantes",
-      "create_vote_empty": "Adicione membros à lista de participantes para criar uma votação.",
-      "created_one": "Você criou a lista de participantes “{{name}}”. Ela tem {{count}} membro.",
-      "created_many": "Você criou a lista de participantes “{{name}}”. Ela tem {{count}} membros.",
-      "created_other": "Você criou a lista de participantes “{{name}}”. Ela tem {{count}} membros.",
-      "delete": {
-        "confirm": "Excluir lista de participantes",
-        "description": "Os membros não são excluídos.",
-        "error": "Não foi possível excluir a lista de participantes",
-        "title": "Excluir “{{name}}”?",
-        "warning": "Há votações que usam esta lista de participantes: os membros dela não poderão mais votar nelas."
-      },
-      "delete_named": "Excluir “{{name}}”",
-      "deleted": "Você excluiu a lista de participantes “{{name}}”.",
-      "duplicate_error": "Não foi possível duplicar a lista de participantes",
-      "duplicate_named": "Duplicar “{{name}}”",
-      "duplicated": "Você duplicou “{{name}}” como “{{duplicate}}”.",
-      "edit": "Editar listas de participantes",
-      "edit_done": "Concluído, voltar para a lista",
-      "empty": "Você ainda não tem nenhuma lista de participantes. Selecione membros para criar uma.",
-      "empty_census": "Esta lista de participantes ainda não tem membros.",
-      "error": {
-        "signed": "Alguns desses membros já têm a cédula em uma votação em andamento, por isso não podem sair da lista de participantes até a votação terminar."
-      },
-      "load_error": "Não foi possível carregar as listas de participantes",
-      "menu_item_one": "{{name}} · {{count, number}}",
-      "menu_item_many": "{{name}} · {{count, number}}",
-      "menu_item_other": "{{name}} · {{count, number}}",
-      "name_error": {
-        "duplicate": "Você já tem uma lista de participantes com este nome.",
-        "required": "A lista de participantes precisa de um nome.",
-        "too_long": "O nome é muito longo. Use no máximo 60 caracteres."
-      },
-      "name_label": "Nome da lista de participantes",
-      "new": {
-        "from_all": "Todos os membros",
-        "from_census": "Os membros de “{{name}}”",
-        "from_selection_one": "O membro selecionado",
-        "from_selection_many": "Os {{count}} membros selecionados",
-        "from_selection_other": "Os {{count}} membros selecionados",
-        "name_placeholder": "Por exemplo, Assembleia de outono",
-        "start_with": "Começar com",
-        "submit": "Criar lista de participantes",
-        "title": "Nova lista de participantes"
-      },
-      "new_item": "Nova lista de participantes…",
-      "remove": "Remover da lista de participantes",
-      "remove_error": "Não foi possível remover os membros",
-      "removed_one": "{{count}} membro removido de “{{name}}”.",
-      "removed_many": "{{count}} membros removidos de “{{name}}”.",
-      "removed_other": "{{count}} membros removidos de “{{name}}”.",
-      "rename_error": "Não foi possível renomear a lista de participantes",
-      "rename_named": "Renomear “{{name}}”",
-      "renamed": "“{{old}}” agora se chama “{{name}}”.",
-      "save_name": "Salvar nome",
-      "title": "Listas de participantes",
-      "create_vote_all": "Criar uma votação com todos os membros",
-      "remove_confirm": {
-        "confirm": "Remover membros",
-        "description": "Os membros continuam na lista de membros e nas outras listas de participantes em que estiverem.",
-        "title": "Remover de “{{name}}”?",
-        "warning": "Há votações que usam esta lista de participantes: esses membros não poderão mais votar nelas."
-      }
-    },
-    "rail": {
-      "label": "Listas de participantes e filtros"
     }
   },
   "membership_size": {

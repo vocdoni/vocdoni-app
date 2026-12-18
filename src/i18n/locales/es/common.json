@@ -465,17 +465,10 @@
       "voting_issue": "Problema de votación"
     }
   },
-  "group": {
-    "actions": {},
-    "delete_member": {},
-    "members": {}
-  },
   "groups_board": {
     "auto_group": {
       "title": "Todos los miembros"
-    },
-    "history": {},
-    "info": {}
+    }
   },
   "head": {
     "description": "Crea, gestiona e integra elecciones seguras y verificables de extremo a extremo con Vocdoni. Una plataforma flexible para que organizaciones, gobiernos y desarrolladores impulsen la votación digital y la toma de decisiones de confianza.",
@@ -649,7 +642,6 @@
       "success": "¡Miembro añadido correctamente!",
       "title": "Añadir miembro"
     },
-    "censuses": {},
     "delete_member": {
       "and_more_one": "y {{count}} más",
       "and_more_many": "y {{count}} más",
@@ -696,6 +688,85 @@
     "title": "Miembros"
   },
   "members": {
+    "censuses": {
+      "add_dialog": {
+        "already_in": "Ya está en este censo",
+        "more": "Mostramos los primeros 100 de {{total, number}}. Busca un nombre para encontrar más.",
+        "none": "Ningún miembro coincide con «{{search}}».",
+        "submit_one": "Añadir {{count}} miembro",
+        "submit_many": "Añadir {{count}} miembros",
+        "submit_other": "Añadir {{count}} miembros",
+        "title": "Añadir miembros a «{{name}}»"
+      },
+      "add_error": "No se pudieron añadir los miembros",
+      "add_members": "Añadir miembros",
+      "add_to": "Añadir a un censo",
+      "added": "Los miembros seleccionados ya están en «{{name}}».",
+      "create_error": "No se pudo crear el censo",
+      "create_vote": "Crear una votación con este censo",
+      "create_vote_all": "Crear una votación con todos los miembros",
+      "create_vote_empty": "Añade miembros al censo para poder crear una votación.",
+      "created_one": "Has creado el censo «{{name}}». Tiene {{count}} miembro.",
+      "created_many": "Has creado el censo «{{name}}». Tiene {{count}} miembros.",
+      "created_other": "Has creado el censo «{{name}}». Tiene {{count}} miembros.",
+      "delete": {
+        "confirm": "Eliminar censo",
+        "description": "Los miembros no se eliminan.",
+        "error": "No se pudo eliminar el censo",
+        "title": "¿Eliminar «{{name}}»?",
+        "warning": "Hay votaciones que usan este censo: sus miembros dejarán de poder votar en ellas."
+      },
+      "delete_named": "Eliminar «{{name}}»",
+      "deleted": "Has eliminado el censo «{{name}}».",
+      "duplicate_error": "No se pudo duplicar el censo",
+      "duplicate_named": "Duplicar «{{name}}»",
+      "duplicated": "Has duplicado «{{name}}» como «{{duplicate}}».",
+      "edit": "Editar censos",
+      "edit_done": "Hecho, volver a la lista",
+      "empty": "Todavía no tienes ningún censo. Selecciona miembros para crear uno.",
+      "empty_census": "Este censo todavía no tiene miembros.",
+      "error": {
+        "signed": "Algunos de estos miembros ya tienen su papeleta en una votación en curso, así que no pueden salir de su censo hasta que termine."
+      },
+      "load_error": "No se pudieron cargar los censos",
+      "menu_item_one": "{{name}} · {{count, number}}",
+      "menu_item_many": "{{name}} · {{count, number}}",
+      "menu_item_other": "{{name}} · {{count, number}}",
+      "name_error": {
+        "duplicate": "Ya tienes un censo con este nombre.",
+        "required": "El censo necesita un nombre.",
+        "too_long": "El nombre es demasiado largo. Usa 60 caracteres como máximo."
+      },
+      "name_label": "Nombre del censo",
+      "new": {
+        "from_all": "Todos los miembros",
+        "from_census": "Los miembros de «{{name}}»",
+        "from_selection_one": "El miembro seleccionado",
+        "from_selection_many": "Los {{count}} miembros seleccionados",
+        "from_selection_other": "Los {{count}} miembros seleccionados",
+        "name_placeholder": "Por ejemplo, Asamblea de otoño",
+        "start_with": "Empezar con",
+        "submit": "Crear censo",
+        "title": "Nuevo censo"
+      },
+      "new_item": "Nuevo censo…",
+      "remove": "Quitar del censo",
+      "remove_confirm": {
+        "confirm": "Quitar miembros",
+        "description": "Los miembros siguen en la lista de miembros y en los demás censos en los que estén.",
+        "title": "¿Quitar de «{{name}}»?",
+        "warning": "Hay votaciones que usan este censo: estos miembros dejarán de poder votar en ellas."
+      },
+      "remove_error": "No se pudieron quitar los miembros",
+      "removed_one": "{{count}} miembro quitado de «{{name}}».",
+      "removed_many": "{{count}} miembros quitados de «{{name}}».",
+      "removed_other": "{{count}} miembros quitados de «{{name}}».",
+      "rename_error": "No se pudo cambiar el nombre del censo",
+      "rename_named": "Cambiar el nombre de «{{name}}»",
+      "renamed": "«{{old}}» se llama ahora «{{name}}».",
+      "save_name": "Guardar nombre",
+      "title": "Censos"
+    },
     "detail": {
       "close": "Cerrar",
       "delete": "Eliminar",
@@ -898,6 +969,9 @@
       "empty_description": "Añade tu primer miembro para empezar.",
       "error": "No se pudieron cargar los miembros"
     },
+    "rail": {
+      "label": "Censos y filtros"
+    },
     "table": {
       "bulk_delete": "Eliminar",
       "cancel": "Cancelar",
@@ -937,88 +1011,6 @@
       "sorted_by_asc": "Ordenado por {{column}}, ascendente",
       "sorted_by_desc": "Ordenado por {{column}}, descendente",
       "this_member": "este miembro"
-    },
-    "censuses": {
-      "add_dialog": {
-        "already_in": "Ya está en este censo",
-        "more": "Mostramos los primeros 100 de {{total, number}}. Busca un nombre para encontrar más.",
-        "none": "Ningún miembro coincide con «{{search}}».",
-        "submit_one": "Añadir {{count}} miembro",
-        "submit_many": "Añadir {{count}} miembros",
-        "submit_other": "Añadir {{count}} miembros",
-        "title": "Añadir miembros a «{{name}}»"
-      },
-      "add_error": "No se pudieron añadir los miembros",
-      "add_members": "Añadir miembros",
-      "add_to": "Añadir a un censo",
-      "added": "Los miembros seleccionados ya están en «{{name}}».",
-      "create_error": "No se pudo crear el censo",
-      "create_vote": "Crear una votación con este censo",
-      "create_vote_empty": "Añade miembros al censo para poder crear una votación.",
-      "created_one": "Has creado el censo «{{name}}». Tiene {{count}} miembro.",
-      "created_many": "Has creado el censo «{{name}}». Tiene {{count}} miembros.",
-      "created_other": "Has creado el censo «{{name}}». Tiene {{count}} miembros.",
-      "delete": {
-        "confirm": "Eliminar censo",
-        "description": "Los miembros no se eliminan.",
-        "error": "No se pudo eliminar el censo",
-        "title": "¿Eliminar «{{name}}»?",
-        "warning": "Hay votaciones que usan este censo: sus miembros dejarán de poder votar en ellas."
-      },
-      "delete_named": "Eliminar «{{name}}»",
-      "deleted": "Has eliminado el censo «{{name}}».",
-      "duplicate_error": "No se pudo duplicar el censo",
-      "duplicate_named": "Duplicar «{{name}}»",
-      "duplicated": "Has duplicado «{{name}}» como «{{duplicate}}».",
-      "edit": "Editar censos",
-      "edit_done": "Hecho, volver a la lista",
-      "empty": "Todavía no tienes ningún censo. Selecciona miembros para crear uno.",
-      "empty_census": "Este censo todavía no tiene miembros.",
-      "error": {
-        "signed": "Algunos de estos miembros ya tienen su papeleta en una votación en curso, así que no pueden salir de su censo hasta que termine."
-      },
-      "load_error": "No se pudieron cargar los censos",
-      "menu_item_one": "{{name}} · {{count, number}}",
-      "menu_item_many": "{{name}} · {{count, number}}",
-      "menu_item_other": "{{name}} · {{count, number}}",
-      "name_error": {
-        "duplicate": "Ya tienes un censo con este nombre.",
-        "required": "El censo necesita un nombre.",
-        "too_long": "El nombre es demasiado largo. Usa 60 caracteres como máximo."
-      },
-      "name_label": "Nombre del censo",
-      "new": {
-        "from_all": "Todos los miembros",
-        "from_census": "Los miembros de «{{name}}»",
-        "from_selection_one": "El miembro seleccionado",
-        "from_selection_many": "Los {{count}} miembros seleccionados",
-        "from_selection_other": "Los {{count}} miembros seleccionados",
-        "name_placeholder": "Por ejemplo, Asamblea de otoño",
-        "start_with": "Empezar con",
-        "submit": "Crear censo",
-        "title": "Nuevo censo"
-      },
-      "new_item": "Nuevo censo…",
-      "remove": "Quitar del censo",
-      "remove_error": "No se pudieron quitar los miembros",
-      "removed_one": "{{count}} miembro quitado de «{{name}}».",
-      "removed_many": "{{count}} miembros quitados de «{{name}}».",
-      "removed_other": "{{count}} miembros quitados de «{{name}}».",
-      "rename_error": "No se pudo cambiar el nombre del censo",
-      "rename_named": "Cambiar el nombre de «{{name}}»",
-      "renamed": "«{{old}}» se llama ahora «{{name}}».",
-      "save_name": "Guardar nombre",
-      "title": "Censos",
-      "create_vote_all": "Crear una votación con todos los miembros",
-      "remove_confirm": {
-        "confirm": "Quitar miembros",
-        "description": "Los miembros siguen en la lista de miembros y en los demás censos en los que estén.",
-        "title": "¿Quitar de «{{name}}»?",
-        "warning": "Hay votaciones que usan este censo: estos miembros dejarán de poder votar en ellas."
-      }
-    },
-    "rail": {
-      "label": "Censos y filtros"
     }
   },
   "membership_size": {
