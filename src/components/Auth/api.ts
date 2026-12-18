@@ -46,6 +46,13 @@ export enum ApiEndpoints {
   OrganizationLabel = 'organizations/{address}/labels/{labelId}',
   OrganizationMembersSummary = 'organizations/{address}/members/summary',
   OrganizationMembersLabels = 'organizations/{address}/members/labels',
+  OrganizationMembersImportCheck = 'organizations/{address}/members/import/check',
+  OrganizationMembersImport = 'organizations/{address}/members/imports/{importId}',
+  OrganizationMembersImportRevert = 'organizations/{address}/members/imports/{importId}/revert',
+  OrganizationMembersReview = 'organizations/{address}/members/review',
+  OrganizationMembersReviewResolve = 'organizations/{address}/members/review/{itemId}/resolve',
+  OrganizationMembersNextNumber = 'organizations/{address}/members/next-number',
+  OrganizationMembersDuplicates = 'organizations/{address}/members/duplicates',
   OAuthUnlink = 'auth/oauth/{provider}',
   Password = 'users/password',
   PasswordRecovery = 'users/password/recovery',
@@ -75,10 +82,14 @@ export enum ErrorCode {
   ProviderAlreadyLinkedToAnotherAccount = 40044,
   OAuthLinkRequired = 40906,
   OAuthEmailMismatch = 40907,
+  ImportNotRevertible = 40911,
+  ImportPastRevertWindow = 40912,
+  ImportMemberEdited = 40913,
   CensusMemberAlreadySignedFor = 40173,
   Maintenance = 50304,
   MaxLabelsReached = 40189,
   LabelNameAlreadyExists = 40909,
+  ImportBusy = 50302,
 }
 
 interface IApiError {

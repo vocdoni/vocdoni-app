@@ -1,0 +1,343 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useOrganization } from '@vocdoni/react-components'
+import { ApiEndpoints, apiErrorDetails, ErrorCode } from '~components/Auth/api'
+import { useAuth } from '~components/Auth/useAuth'
+import { PaginationResponse } from '~src/queries/pagination'
+import { QueryKeys } from '~src/queries/keys'
+import { type Member, useInvalidateMembers } from '~src/queries/members'
+import { requireOrganizationAddress } from '~utils/organization'
+
+// Why a row needs a look: the file's member matches several members, matches one by name only, and so on.
+export type MemberMatchReason =
+  | 'multipleMatches'
+  | 'nameMismatch'
+  | 'nameMatch'
+  | 'identifierConflict'
+  | 'duplicateInFile'
+  | 'censusConflict'
+
+export type MemberCheckStatus = 'new' | 'changed' | 'unchanged' | 'review'
+
+export type MemberChange = {
+  field: string
+  // The stored value the file would replace
+  from: string
+}
+
+export type MemberCheckRow = {
+  status: MemberCheckStatus
+  memberId?: string
+  reason?: MemberMatchReason
+  candidateIds?: string[]
+  changes?: MemberChange[]
+  newLabels?: string[]
+  // Fields the check cannot compare (they are stored hashed), so the import's own figures are the final ones
+  uncompared?: ('phone' | 'password')[]
+  // Values the server blanked because they are not valid, so the row imports without them
+  invalid?: ('email' | 'phone' | 'birthDate')[]
+}
+
+export type MemberCheckSummary = {
+  total: number
+  new: number
+  changed: number
+  unchanged: number
+  review: number
+}
+
+// `rows` follows the order of the members sent
+export type MemberCheckResponse = {
+  summary: MemberCheckSummary
+  rows: MemberCheckRow[]
+}
+
+export type CheckMembersRequest = {
+  members: Partial<Member>[]
+  labels?: string[]
+}
+
+export type ImportMembersRequest = {
+  members: Partial<Member>[]
+  labels?: string[]
+  source: { name: string }
+}
+
+export type ImportMembersResponse = {
+  jobId: string
+  importId: string
+}
+
+export type ImportRecordStatus = 'running' | 'completed' | 'failed' | 'reverting' | 'reverted' | 'revertFailed'
+
+export type ImportRecord = {
+  id: string
+  jobId: string
+  status: ImportRecordStatus
+  source: { name: string }
+  labels: string[]
+  total: number
+  added: number
+  updated: number
+  unchanged: number
+  review: number
+  createdAt: string
+  completedAt: string | null
+  revertibleUntil: string | null
+  revertedAt: string | null
+  revertJobId: string | null
+}
+
+export type RevertImportResponse = {
+  jobId: string
+}
+
+export type ReviewQueueItem = {
+  id: string
+  reason: MemberMatchReason
+  createdAt: string
+  source: { importId: string; name: string; row: number }
+  member: Member
+  candidates: Member[]
+}
+
+export type ReviewQueueResponse = {
+  items: ReviewQueueItem[]
+} & PaginationResponse
+
+export type ReviewQueueParams = {
+  importId?: string
+  page: number
+  limit: number
+}
+
+export type ReviewResolution = { action: 'create' } | { action: 'update'; memberId: string }
+
+export type ResolveReviewItemRequest = {
+  itemId: string
+  resolution: ReviewResolution
+}
+
+export type ResolveReviewItemResponse = {
+  id: string
+  censusJobIds: string[]
+  errors: string[]
+}
+
+export type DropReviewItemsResponse = {
+  count: number
+}
+
+export type NextMemberNumberResponse = {
+  memberNumber: string
+}
+
+// Every field is optional: the lookup matches on whichever ones are given
+export type DuplicateLookup = {
+  id?: string
+  memberNumber?: string
+  nationalId?: string
+  email?: string
+}
+
+export type MemberDuplicate = {
+  member: Member
+  matchedBy: ('memberNumber' | 'nationalId' | 'email')[]
+}
+
+export type MemberDuplicatesResponse = {
+  duplicates: MemberDuplicate[]
+}
+
+// A tracked import's record is polled while it runs, so the result screen can show its figures
+const IMPORT_RECORD_POLL_MS = 2000
+
+const memberIdsOf = (data: unknown): string[] => {
+  const memberIds = (data as { memberIds?: unknown } | undefined)?.memberIds
+  return Array.isArray(memberIds) ? memberIds.filter((id): id is string => typeof id === 'string') : []
+}
+
+export type RevertRefusal =
+  | { kind: 'notRevertible' }
+  | { kind: 'pastWindow' }
+  | { kind: 'memberEdited'; memberIds: string[] }
+  | { kind: 'signedFor' }
+  | { kind: 'busy' }
+
+// What an undo refusal means, or undefined for any other error. A refused undo changes nothing.
+export const revertErrorKind = (error: unknown): RevertRefusal | undefined => {
+  const details = apiErrorDetails(error)
+  switch (details?.code) {
+    case ErrorCode.ImportNotRevertible:
+      return { kind: 'notRevertible' }
+    case ErrorCode.ImportPastRevertWindow:
+      return { kind: 'pastWindow' }
+    case ErrorCode.ImportMemberEdited:
+      return { kind: 'memberEdited', memberIds: memberIdsOf(details.data) }
+    case ErrorCode.CensusMemberAlreadySignedFor:
+      return { kind: 'signedFor' }
+    case ErrorCode.ImportBusy:
+      return { kind: 'busy' }
+    default:
+      return undefined
+  }
+}
+
+export const useCheckMembers = () => {
+  const { bearedFetch } = useAuth()
+  const { organization } = useOrganization()
+
+  return useMutation<MemberCheckResponse, Error, CheckMembersRequest>({
+    mutationFn: (body) =>
+      bearedFetch<MemberCheckResponse>(
+        ApiEndpoints.OrganizationMembersImportCheck.replace('{address}', requireOrganizationAddress(organization)),
+        { method: 'POST', body }
+      ),
+  })
+}
+
+// A tracked import: always a job, answered with the job and the import record ids.
+export const useImportMembers = () => {
+  const { bearedFetch } = useAuth()
+  const { organization } = useOrganization()
+
+  return useMutation<ImportMembersResponse, Error, ImportMembersRequest>({
+    mutationFn: ({ members, labels, source }) =>
+      bearedFetch<ImportMembersResponse>(
+        ApiEndpoints.OrganizationMembers.replace('{address}', requireOrganizationAddress(organization)),
+        { method: 'POST', body: { members, labels, source, mode: 'upsert', review: 'queue' } }
+      ),
+  })
+}
+
+// Polled every 2 s while the import runs or its undo is running, so the figures settle without a reload.
+export const useImportRecord = (importId: string | null) => {
+  const { bearedFetch } = useAuth()
+  const { organization } = useOrganization()
+
+  return useQuery<ImportRecord, Error>({
+    enabled: Boolean(importId && organization?.address),
+    queryKey: QueryKeys.organization.membersImport(organization?.address, importId ?? undefined),
+    queryFn: () =>
+      bearedFetch<ImportRecord>(
+        ApiEndpoints.OrganizationMembersImport.replace('{address}', requireOrganizationAddress(organization)).replace(
+          '{importId}',
+          importId ?? ''
+        )
+      ),
+    // A record's status is only true now, and a revisit must not show it as still running
+    staleTime: 0,
+    refetchInterval: (query) => {
+      const status = query.state.data?.status
+      return status === 'running' || status === 'reverting' ? IMPORT_RECORD_POLL_MS : false
+    },
+    refetchOnWindowFocus: false,
+  })
+}
+
+// Answers 202 with the undo job; the refusals are read with revertErrorKind.
+export const useRevertImport = () => {
+  const { bearedFetch } = useAuth()
+  const { organization } = useOrganization()
+
+  return useMutation<RevertImportResponse, Error, string>({
+    mutationFn: (importId) =>
+      bearedFetch<RevertImportResponse>(
+        ApiEndpoints.OrganizationMembersImportRevert.replace(
+          '{address}',
+          requireOrganizationAddress(organization)
+        ).replace('{importId}', importId),
+        { method: 'POST' }
+      ),
+  })
+}
+
+// The queue, oldest first. `pagination.totalItems` is the size of the whole queue.
+export const useReviewQueue = ({ importId, page, limit }: ReviewQueueParams) => {
+  const { bearedFetch } = useAuth()
+  const { organization } = useOrganization()
+  const address = organization?.address
+
+  const query = new URLSearchParams({ page: String(page), limit: String(limit) })
+  if (importId) query.set('importId', importId)
+  const fetchUrl = `${ApiEndpoints.OrganizationMembersReview.replace('{address}', address)}?${query}`
+
+  return useQuery<ReviewQueueResponse, Error>({
+    queryKey: [...QueryKeys.organization.membersReview(address), importId ?? null, page, limit],
+    enabled: !!address,
+    // Every member change can move items in or out of the queue
+    staleTime: 0,
+    queryFn: () => bearedFetch<ReviewQueueResponse>(fetchUrl),
+  })
+}
+
+// The rail's count: a 1-item page, read through its total.
+export const useReviewCount = () => {
+  const query = useReviewQueue({ page: 1, limit: 1 })
+  return { ...query, total: query.data?.pagination?.totalItems }
+}
+
+export const useResolveReviewItem = () => {
+  const { bearedFetch } = useAuth()
+  const { organization } = useOrganization()
+  const invalidateMembers = useInvalidateMembers()
+
+  return useMutation<ResolveReviewItemResponse, Error, ResolveReviewItemRequest>({
+    mutationFn: ({ itemId, resolution }) =>
+      bearedFetch<ResolveReviewItemResponse>(
+        ApiEndpoints.OrganizationMembersReviewResolve.replace(
+          '{address}',
+          requireOrganizationAddress(organization)
+        ).replace('{itemId}', itemId),
+        { method: 'POST', body: resolution }
+      ),
+    onSuccess: () => invalidateMembers(),
+  })
+}
+
+// Drops queued items without writing any member. Resolved items are not affected.
+export const useDropReviewItems = () => {
+  const { bearedFetch } = useAuth()
+  const { organization } = useOrganization()
+  const invalidateMembers = useInvalidateMembers()
+
+  return useMutation<DropReviewItemsResponse, Error, { ids: string[] }>({
+    mutationFn: (body) =>
+      bearedFetch<DropReviewItemsResponse>(
+        ApiEndpoints.OrganizationMembersReview.replace('{address}', requireOrganizationAddress(organization)),
+        { method: 'DELETE', body }
+      ),
+    onSuccess: () => invalidateMembers(),
+  })
+}
+
+// The number after the highest all-digit member number. It reserves nothing, so it is only a suggestion.
+export const useNextMemberNumber = () => {
+  const { bearedFetch } = useAuth()
+  const { organization } = useOrganization()
+  const address = organization?.address
+
+  return useQuery<NextMemberNumberResponse, Error>({
+    queryKey: QueryKeys.organization.membersNextNumber(address),
+    enabled: !!address,
+    staleTime: 0,
+    queryFn: () =>
+      bearedFetch<NextMemberNumberResponse>(ApiEndpoints.OrganizationMembersNextNumber.replace('{address}', address)),
+  })
+}
+
+// A POST that only reads: the lookup is the key, so each one is cached on its own.
+export const useMemberDuplicates = (lookup: DuplicateLookup, enabled: boolean = true) => {
+  const { bearedFetch } = useAuth()
+  const { organization } = useOrganization()
+  const address = organization?.address
+
+  return useQuery<MemberDuplicatesResponse, Error>({
+    queryKey: QueryKeys.organization.membersDuplicates(address, lookup),
+    enabled: enabled && !!address,
+    queryFn: () =>
+      bearedFetch<MemberDuplicatesResponse>(ApiEndpoints.OrganizationMembersDuplicates.replace('{address}', address), {
+        method: 'POST',
+        body: lookup,
+      }),
+  })
+}

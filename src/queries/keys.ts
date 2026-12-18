@@ -35,6 +35,12 @@ export const QueryKeys = {
     members: (address?: string) => ['organizations', 'members', address].filter(Boolean),
     membersImportProgress: (address?: string, jobID?: string) =>
       ['organizations', 'members', address, 'importJobProgress', jobID].filter(Boolean),
+    membersImport: (address?: string, importId?: string) =>
+      ['organizations', 'members', address, 'imports', importId].filter(Boolean),
+    membersReview: (address?: string) => ['organizations', 'members', address, 'review'].filter(Boolean),
+    membersNextNumber: (address?: string) => ['organizations', 'members', address, 'next-number'].filter(Boolean),
+    membersDuplicates: (address?: string, lookup?: object) =>
+      ['organizations', 'members', address, 'duplicates', lookup].filter(Boolean),
     // Every process of the organization, drafts included (the votes list loads them all).
     votes: (address?: string) => ['organizations', 'votes', address ?? null],
     // Prefix of every votes list key: what a publish, a draft save or a status change invalidates.
