@@ -39,6 +39,15 @@ vi.mock('~src/queries/labels', () => ({
 
 vi.mock('~src/queries/groups', () => ({
   useAllGroups: () => hoisted.groups,
+  useGroup: () => ({ data: undefined }),
+  useUpdateGroup: () => ({ mutateAsync: vi.fn() }),
+}))
+
+// The new member form's number, email and ID lookups: nothing is taken and no number is suggested here
+vi.mock('~src/queries/member-imports', () => ({
+  useNextMemberNumber: () => ({ data: undefined }),
+  useMemberDuplicates: () => ({ data: undefined }),
+  useFetchMemberDuplicates: () => () => Promise.resolve({ duplicates: [] }),
 }))
 
 // The table itself is not under test: stand in for it with the member form, which reads its fields
