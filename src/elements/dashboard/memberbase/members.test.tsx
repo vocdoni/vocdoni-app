@@ -105,7 +105,8 @@ describe('members page', () => {
 
     expect(hoisted.paginated).toHaveBeenLastCalledWith({
       search: '',
-      filter: { labels: [], conditions: [], groupId: undefined },
+      filter: { labels: [], conditions: [], groupId: undefined, importId: undefined },
+      enabled: true,
     })
   })
 
@@ -125,7 +126,8 @@ describe('members page', () => {
     expect(await screen.findByText('Ada')).toBeInTheDocument()
     expect(hoisted.paginated).toHaveBeenLastCalledWith({
       search: '',
-      filter: { labels: ['l1', 'l2'], conditions: [], groupId: 'c1' },
+      filter: { labels: ['l1', 'l2'], conditions: [], groupId: 'c1', importId: undefined },
+      enabled: true,
     })
     expect(router.state.location.search).toBe('?census=c1&labels=l1,l2')
   })
