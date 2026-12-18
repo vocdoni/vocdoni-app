@@ -921,6 +921,8 @@
         "submit_review_one": "{{formattedCount}} Zeile zum Prüfen importieren",
         "submit_review_other": "{{formattedCount}} Zeilen zum Prüfen importieren",
         "submit_unavailable": "Importieren",
+        "submit_uncompared_one": "Handynummer oder Passwort von {{formattedCount}} Mitglied importieren",
+        "submit_uncompared_other": "Handynummern oder Passwörter von {{formattedCount}} Mitgliedern importieren",
         "submit_update_one": "{{formattedCount}} Mitglied aktualisieren",
         "submit_update_other": "{{formattedCount}} Mitglieder aktualisieren",
         "summary_changed_one": "Mitglied, das du schon hast und das sich ändert",

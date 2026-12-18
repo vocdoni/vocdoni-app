@@ -921,6 +921,8 @@
         "submit_review_one": "Εισαγωγή {{formattedCount}} γραμμής προς έλεγχο",
         "submit_review_other": "Εισαγωγή {{formattedCount}} γραμμών προς έλεγχο",
         "submit_unavailable": "Εισαγωγή",
+        "submit_uncompared_one": "Εισαγωγή του κινητού ή του κωδικού πρόσβασης {{formattedCount}} μέλους",
+        "submit_uncompared_other": "Εισαγωγή των κινητών ή των κωδικών πρόσβασης {{formattedCount}} μελών",
         "submit_update_one": "Ενημέρωση {{formattedCount}} μέλους",
         "submit_update_other": "Ενημέρωση {{formattedCount}} μελών",
         "summary_changed_one": "μέλος που έχετε ήδη και αλλάζει",

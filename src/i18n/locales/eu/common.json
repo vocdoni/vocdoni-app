@@ -921,6 +921,8 @@
         "submit_review_one": "Inportatu {{formattedCount}} errenkada berrikusteko",
         "submit_review_other": "Inportatu {{formattedCount}} errenkada berrikusteko",
         "submit_unavailable": "Inportatu",
+        "submit_uncompared_one": "Inportatu {{formattedCount}} kidearen mugikorra edo pasahitza",
+        "submit_uncompared_other": "Inportatu {{formattedCount}} kideen mugikorrak edo pasahitzak",
         "submit_update_one": "Eguneratu {{formattedCount}} kide",
         "submit_update_other": "Eguneratu {{formattedCount}} kide",
         "summary_changed_one": "kide aldaketekin, dagoeneko duzuna",

@@ -921,6 +921,8 @@
         "submit_review_one": "Import {{formattedCount}} row for review",
         "submit_review_other": "Import {{formattedCount}} rows for review",
         "submit_unavailable": "Import",
+        "submit_uncompared_one": "Import the mobile or password of {{formattedCount}} member",
+        "submit_uncompared_other": "Import the mobiles or passwords of {{formattedCount}} members",
         "submit_update_one": "Update {{formattedCount}} member",
         "submit_update_other": "Update {{formattedCount}} members",
         "summary_changed_one": "member you have that changes",
