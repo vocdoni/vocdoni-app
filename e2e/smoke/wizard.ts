@@ -2,16 +2,16 @@ import type { Locator, Page } from '@playwright/test'
 import { expect } from '../helpers/fixtures'
 
 /**
- * From Memberbase → Groups, the group's "Create a Vote": a draft over that group with a title and one single-choice
- * question. Stops on the wizard, before its voter authentication.
+ * From the census's view in Memberbase, "Create a vote with this census": a draft over that census with a title and
+ * one single-choice question. Stops on the wizard, before its voter authentication.
  */
-export const createDraftFromGroup = async (page: Page, groupName: string, title: string): Promise<void> => {
-  await page.goto('/admin/memberbase/groups')
+export const createDraftFromCensus = async (page: Page, censusName: string, title: string): Promise<void> => {
+  await page.goto('/admin/memberbase/members')
   await page
-    .locator('.chakra-card__root')
-    .filter({ hasText: groupName })
-    .getByRole('button', { name: 'Create a Vote', exact: true })
+    .getByRole('complementary', { name: 'Censuses and filters' })
+    .getByRole('link', { name: censusName })
     .click()
+  await page.getByRole('button', { name: 'Create a vote with this census' }).click()
   await page.waitForURL(/\/admin\/processes\/create\//)
 
   // The draft is created first and the page reloaded before the rest is typed: see fillProcessWizard in flows.ts.

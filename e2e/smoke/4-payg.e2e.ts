@@ -1,6 +1,6 @@
 import { checkCheckbox, expect, test } from '../helpers/fixtures'
 import { adminSession, expectText, requireState, runPrefix } from './state'
-import { createDraftFromGroup, openVoterAuthentication } from './wizard'
+import { createDraftFromCensus, openVoterAuthentication } from './wizard'
 
 // docs/qa/payg.md. P3 stops once Stripe's Payment Element renders: the smoke run never pays.
 
@@ -8,9 +8,9 @@ test.use({ storageState: adminSession })
 
 test.describe('payg', () => {
   test('P2 price of a paid draft', { tag: '@mutating' }, async ({ page }) => {
-    const { group } = requireState('session', 'group')
+    const { census } = requireState('session', 'census')
 
-    await createDraftFromGroup(page, group.name, `${runPrefix} paid draft`)
+    await createDraftFromCensus(page, census.name, `${runPrefix} paid draft`)
     const dialog = await openVoterAuthentication(page)
     await checkCheckbox(
       dialog

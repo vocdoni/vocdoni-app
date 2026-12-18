@@ -26,7 +26,7 @@ export type SmokeState = {
    * organization also require `organization`, which A2 sets. */
   session?: string
   members?: SmokeMember[]
-  group?: { name: string; size: number }
+  census?: { name: string; size: number }
   processId?: string
 }
 
