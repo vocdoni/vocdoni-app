@@ -53,9 +53,9 @@ fourth is followed by 2 minutes, then 4, doubling up to an hour (the ninth send,
 the wait outlives the code: once a code is older than 15 minutes, "Send it again" gives `40106`, "This code has expired.
 Start over to get a new one.", so the next send comes from "Back" and identifying again. An early "Send it again" on a
 live code gives `40103` with the remaining wait in `coolDownTime` (milliseconds), counted down under the link. An early
-identify once the code's resends are spent or it has expired gives `40103` too, shown as on O4's identify: "Please wait
-`<n>` minutes before asking for it again.", with no countdown. An early identify while the code still has resends sends
-nothing and refuses nothing.
+identify once the code's resends are spent or it has expired gives `40103` too, with the same sentence as on O4's
+identify (in seconds or minutes, by the wait left) and no countdown. An early identify while the code still has resends
+sends nothing and refuses nothing.
 
 **O8. The same rules by SMS.** `full` Not on LTS. On the SMS vote, run O2 for the test-prefix member: no SMS is sent
 and the code is the number's last 6 digits. O1 can't fail there, since every code for the number is the same.
