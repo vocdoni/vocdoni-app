@@ -10,9 +10,11 @@ import {
 } from '~components/Pricing/payment-errors'
 import { useBuyRoomAction } from '~components/Pricing/useBuyRoomAction'
 import { useToast } from '~components/Toast'
+import { useGroup, useUpdateGroup } from '~src/queries/groups'
 import { Member, useAddMembers, useEditMember, useInvalidateMembers, useRefetchMemberList } from '~src/queries/members'
 import { isValidMemberPassword } from '~utils/member-password'
 import { clearMemberDraft, saveMemberDraft, takeMemberDraft } from './memberDraft'
+import { useCensusParam } from './membersNavigation'
 import { useTable } from '../TableProvider'
 
 type MemberFormData = Record<string, string>
@@ -24,6 +26,8 @@ type UseMemberFormOptions = {
   restoreDraft?: boolean
   // The list is searched or filtered, so the new member may not show in it
   narrowed?: boolean
+  // Label ids given to the new member, when it is added
+  labels?: string[]
   onDone: () => void
 }
 
@@ -36,6 +40,7 @@ export const useMemberForm = ({
   member = null,
   restoreDraft = false,
   narrowed = false,
+  labels,
   onDone,
 }: UseMemberFormOptions) => {
   const { t } = useTranslation()
@@ -45,9 +50,13 @@ export const useMemberForm = ({
   const { columns, isFetching: isListFetching } = useTable()
   const addMember = useAddMembers()
   const editMember = useEditMember()
+  const updateGroup = useUpdateGroup()
   const { organization } = useOrganization()
   const invalidateMembers = useInvalidateMembers()
   const refetchMemberList = useRefetchMemberList()
+  // A member added from a census joins it
+  const { censusId } = useCensusParam()
+  const { data: census } = useGroup(censusId ?? '')
   const [isRefreshing, setRefreshing] = useState(false)
   const [listSettled, setListSettled] = useState(false)
   // The stored phone is never returned, so the field starts blank and cannot show a clear as a
@@ -229,7 +238,7 @@ export const useMemberForm = ({
       weight,
     })
 
-    const handleSuccess = async () => {
+    const handleSuccess = async (addedId?: string) => {
       toast({
         // ph-no-capture: the add title names the member, which session replays must not record.
         title: isEdit
@@ -257,6 +266,23 @@ export const useMemberForm = ({
       if (isEdit) {
         closeSaved()
         return
+      }
+      // The census write lands before the list is refetched, so the new member shows in the census
+      if (censusId && addedId) {
+        try {
+          await updateGroup.mutateAsync({ groupId: censusId, body: { addMembers: [addedId] } })
+        } catch {
+          toast({
+            title: t('members.new.census_add_failed', {
+              defaultValue: 'You added {{name}}, but not to "{{census}}".',
+              name: [name, surname].filter(Boolean).join(' '),
+              census: census?.title ?? '',
+            }),
+            type: 'warning',
+            duration: 5000,
+            isClosable: true,
+          })
+        }
       }
       // Add keeps the row until the refetched list is on screen (see the effect below), or it would flash the empty
       // state. Only the list is awaited; if it fails, the add still went through and the list shows its own error.
@@ -359,17 +385,20 @@ export const useMemberForm = ({
       editMember.mutate(
         { id: memberId, ...changes },
         {
-          onSuccess: handleSuccess,
+          onSuccess: () => handleSuccess(),
           onError: handleError,
         }
       )
       return
     }
 
-    addMember.mutate([memberPayload], {
-      onSuccess: handleSuccess,
-      onError: handleError,
-    })
+    addMember.mutate(
+      { members: [memberPayload], labels },
+      {
+        onSuccess: ({ memberIds }) => handleSuccess(memberIds?.[0]),
+        onError: handleError,
+      }
+    )
   }
 
   // After the render that holds the kept password, so onSubmit sends it

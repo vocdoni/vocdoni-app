@@ -114,10 +114,12 @@ describe('MembersImport', () => {
 
     await user.click(screen.getByRole('button', { name: 'Import 2 members' }))
 
-    expect(members.mutateAsync).toHaveBeenCalledWith([
-      { name: 'Anna', email: 'anna@example.org', phone: '612345678', memberNumber: '00123' },
-      { name: 'Pere', memberNumber: '00124' },
-    ])
+    expect(members.mutateAsync).toHaveBeenCalledWith({
+      members: [
+        { name: 'Anna', email: 'anna@example.org', phone: '612345678', memberNumber: '00123' },
+        { name: 'Pere', memberNumber: '00124' },
+      ],
+    })
     expect(track).toHaveBeenCalledWith({
       name: 'members_import_started',
       props: { total_rows: 2, method: 'file' },
@@ -366,16 +368,18 @@ describe('MembersImport', () => {
     await user.click(screen.getByRole('button', { name: 'Import 2 members' }))
 
     await waitFor(() => expect(members.mutateAsync).toHaveBeenCalledTimes(1))
-    expect(members.mutateAsync).toHaveBeenCalledWith([
-      {
-        name: 'Anna',
-        email: 'anna@example.org',
-        phone: '612345678',
-        memberNumber: '00123',
-        other: { 'Quota 2026': 'Sí' },
-      },
-      { name: 'Pere', memberNumber: '00124', other: { 'Quota 2026': 'No' } },
-    ])
+    expect(members.mutateAsync).toHaveBeenCalledWith({
+      members: [
+        {
+          name: 'Anna',
+          email: 'anna@example.org',
+          phone: '612345678',
+          memberNumber: '00123',
+          other: { 'Quota 2026': 'Sí' },
+        },
+        { name: 'Pere', memberNumber: '00124', other: { 'Quota 2026': 'No' } },
+      ],
+    })
   })
 
   it('ignores a return path outside the dashboard', async () => {
@@ -443,10 +447,12 @@ describe('MembersImport', () => {
     await user.click(screen.getByRole('button', { name: 'Import 2 members' }))
 
     await waitFor(() => expect(members.mutateAsync).toHaveBeenCalledTimes(1))
-    expect(members.mutateAsync).toHaveBeenCalledWith([
-      { name: 'Anna', email: 'anna@example.org', password: S3CRET_HASH },
-      { name: 'Joan', email: 'joan@example.org' },
-    ])
+    expect(members.mutateAsync).toHaveBeenCalledWith({
+      members: [
+        { name: 'Anna', email: 'anna@example.org', password: S3CRET_HASH },
+        { name: 'Joan', email: 'joan@example.org' },
+      ],
+    })
     expect(JSON.stringify(members.mutateAsync.mock.calls)).not.toContain('s3cret')
     expect(
       await screen.findByText(
@@ -464,7 +470,7 @@ describe('MembersImport', () => {
     await user.click(screen.getByRole('button', { name: 'Import 1 member' }))
 
     await waitFor(() => expect(members.mutateAsync).toHaveBeenCalledTimes(1))
-    expect(members.mutateAsync).toHaveBeenCalledWith([{ name: 'Anna', email: 'anna@example.org' }])
+    expect(members.mutateAsync).toHaveBeenCalledWith({ members: [{ name: 'Anna', email: 'anna@example.org' }] })
     expect(
       await screen.findByText('1 row was not imported because it has no name or surname: line 3.')
     ).toBeInTheDocument()

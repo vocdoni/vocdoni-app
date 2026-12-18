@@ -267,7 +267,7 @@ export const MembersImport = () => {
         name: AnalyticsEvents.MembersImportStarted,
         props: { total_rows: payload.members.length, method: 'file' },
       })
-      const response = await addMembers.mutateAsync(payload.members)
+      const response = await addMembers.mutateAsync({ members: payload.members })
       const jobId = response?.jobId ?? null
       if (jobId) setStoredImportJobId(jobId, readAccountId(currentAddress))
       setSubmitted({

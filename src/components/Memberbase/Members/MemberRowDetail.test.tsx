@@ -16,6 +16,9 @@ const assignMutate = vi.hoisted(() => vi.fn())
 const labelsState = vi.hoisted(() => ({ labels: [] as { id: string; name: string; membersCount: number }[] }))
 
 // The toast action needs the router and the signed-in account, which this test does not set up
+// The census the form adds to (?census=) is read from the router, which this test does not render
+vi.mock('./membersNavigation', () => ({ useCensusParam: () => ({ censusId: null }) }))
+vi.mock('~src/queries/groups', () => ({ useGroup: () => ({ data: undefined }), useUpdateGroup: () => ({}) }))
 vi.mock('~components/Pricing/useBuyRoomAction', () => ({
   useBuyRoomAction: () => buyRoomAction,
 }))

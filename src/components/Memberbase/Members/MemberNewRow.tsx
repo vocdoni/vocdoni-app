@@ -1,10 +1,13 @@
-import { Box, Button, Card, Flex, Grid, IconButton, Separator, Table, Text } from '@chakra-ui/react'
+import { Box, Button, Card, Fieldset, Flex, Grid, IconButton, Separator, Table, Text } from '@chakra-ui/react'
 import { type FormEvent, type KeyboardEvent, type RefObject, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useLabels } from '~src/queries/labels'
 import { ChevronDownIcon } from '~theme/icons'
+import { LabelPills } from '../LabelPills'
 import { MemberFields } from './MemberFields'
 import { COLUMN_COUNT, type OpenEdits, type OpenMember } from './MembersShared'
 import { useMemberForm } from './useMemberForm'
+import { useNewMemberChecks } from './useNewMemberChecks'
 
 type MemberNewFormProps = {
   onClose: () => void
@@ -20,6 +23,10 @@ export const MemberNewForm = ({ onClose, actionRef, onEditsChange, narrowed = fa
   // Which save button was pressed. A ref, as the save lands after the click and reads it then.
   const addAnother = useRef(false)
   const [addedAny, setAddedAny] = useState(false)
+  // Kept across "Save and add another": the next member gets the same labels
+  const [labelIds, setLabelIds] = useState<string[]>([])
+  const { data: labelsData } = useLabels()
+  const labels = labelsData?.labels ?? []
   const formRef = useRef<HTMLDivElement>(null)
   const focusFirst = () => {
     formRef.current?.querySelector<HTMLInputElement>('input')?.focus()
@@ -27,6 +34,7 @@ export const MemberNewForm = ({ onClose, actionRef, onEditsChange, narrowed = fa
   const form = useMemberForm({
     restoreDraft: true,
     narrowed,
+    labels: labelIds,
     onDone: () => {
       if (!addAnother.current) {
         onClose()
@@ -38,6 +46,11 @@ export const MemberNewForm = ({ onClose, actionRef, onEditsChange, narrowed = fa
     },
   })
   const { methods, formId, onSubmit, isSubmitting, hasChanges } = form
+  const checks = useNewMemberChecks(methods)
+  const toggleLabel = (labelId: string) =>
+    setLabelIds((current) =>
+      current.includes(labelId) ? current.filter((id) => id !== labelId) : [...current, labelId]
+    )
 
   // The first input is the first column
   useEffect(() => {
@@ -77,7 +90,24 @@ export const MemberNewForm = ({ onClose, actionRef, onEditsChange, narrowed = fa
         p={{ base: '0', md: '4' }}
         pb='4'
       >
-        <MemberFields form={form} foldExtra />
+        <MemberFields form={form} foldExtra checks={checks} />
+        <Fieldset.Root size='sm' gridColumn='1 / -1'>
+          <Fieldset.Legend>
+            {t('members.new.labels', { defaultValue: 'Labels' })}{' '}
+            <Text as='span' textStyle='label-aside' color='fg.subtle'>
+              {t('members.new.labels_optional', { defaultValue: '(optional)' })}
+            </Text>
+          </Fieldset.Legend>
+          {labelsData && labels.length === 0 ? (
+            <Fieldset.HelperText>
+              {t('members.labels.detail.empty', {
+                defaultValue: 'You have no labels yet. Create one under Labels in the members list.',
+              })}
+            </Fieldset.HelperText>
+          ) : (
+            <LabelPills labels={labels} selected={labelIds} onToggle={toggleLabel} disabled={isSubmitting} />
+          )}
+        </Fieldset.Root>
       </Grid>
       <Separator />
       <Flex align='center' justify='flex-end' gap='2' flexWrap='wrap' px={{ base: '0', md: '4' }} py='2.5'>
@@ -105,7 +135,9 @@ export const MemberNewForm = ({ onClose, actionRef, onEditsChange, narrowed = fa
           loading={isSubmitting && !addAnother.current}
           disabled={isSubmitting && addAnother.current}
         >
-          {t('memberbase.add_member.save', { defaultValue: 'Save member' })}
+          {checks.isAnotherMember
+            ? t('members.new.save_another', { defaultValue: "It's another member: save" })
+            : t('memberbase.add_member.save', { defaultValue: 'Save member' })}
         </Button>
       </Flex>
     </Box>

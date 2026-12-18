@@ -664,7 +664,7 @@ describe('MembersTable toolbar and rows', () => {
     expect(screen.getByRole('textbox', { name: 'Search members' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'First name' })).toBeInTheDocument()
     expect(screen.getByText('Sorted by First name, ascending')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Add members to the census' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Add members' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'More actions' })).not.toBeInTheDocument()
   })
 
@@ -747,7 +747,7 @@ describe('MembersTable toolbar and rows', () => {
       expect(navigateMock).not.toHaveBeenCalled()
     })
 
-    it('shows the empty census with an add button that opens the add dialog', async () => {
+    it('shows the empty census with an add menu that opens the add dialog', async () => {
       const user = userEvent.setup()
       setReactProvidersMock({ useRoutedPagination: () => ({ page: 1, pagination: { totalItems: 0 } }) })
       groupsState.censuses = [census('c1', 'Board', 0)]
@@ -756,6 +756,7 @@ describe('MembersTable toolbar and rows', () => {
 
       const emptyState = screen.getByText('This census has no members yet.').parentElement as HTMLElement
       await user.click(within(emptyState).getByRole('button', { name: 'Add members' }))
+      await user.click(await screen.findByRole('menuitem', { name: /^Pick from all members/ }))
 
       const dialog = await screen.findByRole('dialog')
       expect(within(dialog).getByText('Add members to "Board"')).toBeInTheDocument()
@@ -1188,7 +1189,7 @@ describe('MembersTable add menu', () => {
     })
 
     const saveFirstMember = async (user: ReturnType<typeof userEvent.setup>) => {
-      addMutate.mockImplementation((_payload, options) => options.onSuccess())
+      addMutate.mockImplementation((_payload, options) => options.onSuccess({ count: 1 }))
       renderMembers(undefined, {}, [])
       await addOneByHand(user)
       await user.type(screen.getByLabelText(/^First name/), 'Grace')
@@ -1244,7 +1245,7 @@ describe('MembersTable add menu', () => {
 
     it('hands focus back to its add menu after saving the first member', async () => {
       const user = userEvent.setup()
-      addMutate.mockImplementation((_payload, options) => options.onSuccess())
+      addMutate.mockImplementation((_payload, options) => options.onSuccess({ count: 1 }))
       setReactProvidersMock({
         useRoutedPagination: () => ({ page: 1, pagination: { totalItems: 0 } }),
         useOrganization: () => ({ organization: { address: '0x00000000000000000000000000000000000000AA' } }),
@@ -1316,7 +1317,7 @@ describe('MembersTable new member row', () => {
 
   it('closes the row on Save member, and hands focus back to the Add members button', async () => {
     const user = userEvent.setup()
-    addMutate.mockImplementation((_payload, options) => options.onSuccess())
+    addMutate.mockImplementation((_payload, options) => options.onSuccess({ count: 1 }))
     renderMembers()
 
     await addOneByHand(user)
@@ -1335,7 +1336,7 @@ describe('MembersTable new member row', () => {
     expect(screen.getByLabelText(/^First name/)).toHaveValue('Grace')
   })
 
-  it('closes a clean new row when the view changes to a census', async () => {
+  it('keeps a new row open when the view changes to a census, so it joins the census', async () => {
     const user = userEvent.setup()
     const view = renderMembers()
 
@@ -1345,7 +1346,7 @@ describe('MembersTable new member row', () => {
       await view.router.navigate('/admin/memberbase/members/1?census=c1')
     })
 
-    await waitFor(() => expect(screen.queryByText('New member')).not.toBeInTheDocument())
+    expect(screen.getByText('New member')).toBeInTheDocument()
   })
 
   it('gives way to the empty list while the row is open, and takes it back once the row closes', async () => {

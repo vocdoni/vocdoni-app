@@ -72,6 +72,12 @@ export type MembersResponse = {
   members: Member[]
 } & PaginationResponse
 
+type AddMembersRequest = {
+  members: Record<string, any>[]
+  // Label ids given to every member added
+  labels?: string[]
+}
+
 type AddMembersResponse = {
   jobId?: string
   count: number
@@ -365,11 +371,14 @@ export const useAddMembers = (isAsync: boolean = false) => {
   const { bearedFetch } = useAuth()
   const { organization } = useOrganization()
 
-  return useMutation<AddMembersResponse, Error, Record<string, any>>({
+  return useMutation<AddMembersResponse, Error, AddMembersRequest>({
     mutationKey: QueryKeys.organization.members(organization?.address),
-    mutationFn: async (members) => {
+    mutationFn: async ({ members, labels }) => {
       const baseUrl = ApiEndpoints.OrganizationMembers.replace('{address}', requireOrganizationAddress(organization))
-      return await bearedFetch<AddMembersResponse>(`${baseUrl}?async=${isAsync}`, { body: { members }, method: 'POST' })
+      return await bearedFetch<AddMembersResponse>(`${baseUrl}?async=${isAsync}`, {
+        body: { members, labels },
+        method: 'POST',
+      })
     },
   })
 }
