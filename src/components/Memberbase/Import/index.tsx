@@ -6,7 +6,8 @@ import { useOrganization } from '@vocdoni/react-components'
 import { useAuth } from '~components/Auth/useAuth'
 import { censusGrowthPaymentErrorMessage, paymentErrorToastOptions } from '~components/Pricing/payment-errors'
 import { useBuyRoomAction } from '~components/Pricing/useBuyRoomAction'
-import { type DateOrder, detectDateOrder, type Table } from '~components/Spreadsheet/readTable'
+import ErrorMissingData from '~components/Spreadsheet/errors/ErrorMissingData'
+import { type DateOrder, detectDateOrder, retable, type Table } from '~components/Spreadsheet/readTable'
 import { useToast } from '~components/Toast'
 import { ConfirmDialog } from '~components/ui/ConfirmDialog'
 import { PageSection } from '~components/ui/PageContainer'
@@ -20,7 +21,7 @@ import { type MemberFieldId, useMemberFields } from '../fields'
 import { getStoredImportJobId, readAccountId, setStoredImportJobId } from '../importJobStorage'
 import { membersListPath } from '../membersHandoff'
 import { autoMatch, type ColumnTarget } from './autoMatch'
-import { detectNameOrder, type NameOrder } from './columns'
+import { canSkipMatch, detectNameOrder, type NameOrder } from './columns'
 import { detectIssues, type DuplicateGroup, hasInvalidPassword, hasNoName } from './detectIssues'
 import { DoneStep, type NextAction } from './DoneStep'
 import { FileSummary } from './FileSummary'
@@ -37,7 +38,7 @@ import { buildReceipt } from './receipt'
 import { returnToKind, safeReturnTo } from './returnTo'
 import { ReviewStep } from './ReviewStep'
 import { type ImportStep, Stepper } from './Stepper'
-import { LARGE_FILE_ROWS, UploadStep } from './UploadStep'
+import { LARGE_FILE_ROWS, UploadStep, useUntitledColumn } from './UploadStep'
 import { useImportJob } from './useImportJob'
 
 type Submitted = {
@@ -52,6 +53,19 @@ type Submitted = {
 const valuesOf = (table: Table | undefined, targets: ColumnTarget[], target: ColumnTarget): string[] => {
   const column = targets.indexOf(target)
   return table && column >= 0 ? table.rows.map((row) => row[column] ?? '') : []
+}
+
+/** The analytics of leaving the columns step (or skipping it): how many columns matched by themselves */
+const trackMapped = (table: Table, autoTargets: ColumnTarget[], targets: ColumnTarget[], isTemplate: boolean) => {
+  const matched = autoTargets.filter((target) => target !== 'skip').length
+  trackAnalyticsEvent({
+    name: AnalyticsEvents.MembersImportMapped,
+    props: {
+      auto_pct: table.header.length ? Math.round((matched / table.header.length) * 100) : 0,
+      is_template: isTemplate,
+      extra_columns: targets.filter((target) => target === 'extra').length,
+    },
+  })
 }
 
 /** Asks before leaving while there's a matched or reviewed file that hasn't been sent. */
@@ -94,6 +108,10 @@ export const MembersImport = () => {
   // The orders the admin picked; until then they follow the file's full-name and birth date columns
   const [nameOrderChoice, setNameOrderChoice] = useState<NameOrder>()
   const [dateOrderChoice, setDateOrderChoice] = useState<DateOrder>()
+  // The columns were all known, so the file went straight to the review: the columns step is one click away
+  const [skipped, setSkipped] = useState(false)
+  const [headerError, setHeaderError] = useState<string>()
+  const untitledColumn = useUntitledColumn()
   const [submitted, setSubmitted] = useState<Submitted>()
   // Hashing the passwords runs before the request, so the button's pending state alone is too late
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -152,11 +170,55 @@ export const MembersImport = () => {
       setDecisions({})
       setNameOrderChoice(undefined)
       setDateOrderChoice(undefined)
+      setHeaderError(undefined)
+      setSkipped(false)
       // A big file stays on the upload step, where a call with our team is offered
-      if (next.rows.length <= LARGE_FILE_ROWS) setStep('match')
+      if (next.rows.length > LARGE_FILE_ROWS) return
+      // Every column is known by its name: there is nothing to match, so the file goes straight to the review
+      if (canSkipMatch(match.targets, next)) {
+        trackMapped(next, match.targets, match.targets, match.isTemplate)
+        setSkipped(true)
+        setStep('review')
+        return
+      }
+      setStep('match')
     },
     [labels]
   )
+
+  // Picks another row as the header: the columns are matched again, and what was chosen for them goes
+  const pickHeaderRow = (headerRowNumber: number): boolean => {
+    if (!table) return false
+    let next: Table
+    try {
+      next = retable(table, headerRowNumber, { untitledColumn })
+    } catch (error) {
+      if (!(error instanceof ErrorMissingData)) throw error
+      setHeaderError(
+        t('members.import.header.no_members', {
+          defaultValue: 'There are no members under that row. Mark the row with the column names.',
+        })
+      )
+      return false
+    }
+    const match = autoMatch(next.header, labels)
+    setTable(next)
+    setAutoTargets(match.targets)
+    setTargets(match.targets)
+    setIsTemplate(match.isTemplate)
+    setEdits({})
+    setDecisions({})
+    setNameOrderChoice(undefined)
+    setDateOrderChoice(undefined)
+    setHeaderError(undefined)
+    return true
+  }
+
+  // Back to the columns step, from the review: the file is no longer one that skipped it
+  const goToMatch = () => {
+    setSkipped(false)
+    setStep('match')
+  }
 
   // Going back to the review: the outcome of the job that failed is no longer the one on screen
   const onRetry = () => {
@@ -173,6 +235,8 @@ export const MembersImport = () => {
     setDecisions({})
     setNameOrderChoice(undefined)
     setDateOrderChoice(undefined)
+    setSkipped(false)
+    setHeaderError(undefined)
     setSubmitted(undefined)
     // Cleared, so that an outcome with the same text is announced again
     setOutcome('')
@@ -181,15 +245,8 @@ export const MembersImport = () => {
 
   const leaveMatch = () => {
     if (!table) return
-    const matched = autoTargets.filter((target) => target !== 'skip').length
-    trackAnalyticsEvent({
-      name: AnalyticsEvents.MembersImportMapped,
-      props: {
-        auto_pct: table.header.length ? Math.round((matched / table.header.length) * 100) : 0,
-        is_template: isTemplate,
-        extra_columns: targets.filter((target) => target === 'extra').length,
-      },
-    })
+    trackMapped(table, autoTargets, targets, isTemplate)
+    setSkipped(false)
     setStep('review')
   }
 
@@ -363,10 +420,10 @@ export const MembersImport = () => {
           </Flex>
         </Stack>
 
-        {step === 'upload' && <UploadStep table={table} onTable={onTable} onContinue={() => setStep('match')} />}
+        {step === 'upload' && <UploadStep table={table} onTable={onTable} onContinue={goToMatch} />}
         {step === 'match' && table && (
           <>
-            <FileSummary table={table} action={changeFile} />
+            <FileSummary table={table} action={changeFile} headerRow={{ error: headerError, onPick: pickHeaderRow }} />
             <MatchStep
               table={table}
               targets={targets}
@@ -383,7 +440,7 @@ export const MembersImport = () => {
         )}
         {step === 'review' && table && (
           <>
-            <FileSummary table={table} action={changeFile} />
+            <FileSummary table={table} action={changeFile} skipped={skipped ? { onReview: goToMatch } : undefined} />
             <ReviewStep
               table={table}
               records={records}
@@ -392,7 +449,7 @@ export const MembersImport = () => {
               decisions={decisions}
               onDecide={decide}
               onEdit={edit}
-              onBack={() => setStep('match')}
+              onBack={goToMatch}
               onCancel={() => navigate(membersListPath)}
               onSubmit={submit}
               submitting={addMembers.isPending || isSubmitting}

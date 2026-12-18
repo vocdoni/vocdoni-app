@@ -428,11 +428,11 @@ describe('MembersImport', () => {
       'Name;Email;Password\nAnna;anna@example.org;s3cret\nPere;pere@example.org;abc\nJoan;joan@example.org;\n'
     )
 
-    expect(await screen.findByText('We recognised them all by their name.')).toBeInTheDocument()
-    expect(choiceOf('Password')).toHaveTextContent('Password')
+    expect(
+      await screen.findByText('We recognised all 3 columns by their name, so you came straight here.')
+    ).toBeInTheDocument()
     // A password is never shown, not even from the organizer's own file
     expect(screen.queryByText(/s3cret/)).toBeNull()
-    await user.click(screen.getByRole('button', { name: 'Continue: check the members' }))
 
     expect(
       screen.getByText(
@@ -460,7 +460,6 @@ describe('MembersImport', () => {
     renderWizard()
     await upload(user, 'Name;Email\nAnna;anna@example.org\n;joan@example.org\n')
 
-    await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
     expect(await screen.findByText('Add their name or surname, or the row isn’t imported.')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Import 1 member' }))
 
@@ -478,8 +477,7 @@ describe('MembersImport', () => {
     const user = userEvent.setup()
     renderWizard()
     await upload(user, 'Name;Email;Password\nAnna;anna@example.org;abc\n')
-    await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
-    const importButton = screen.getByRole('button', { name: /^Import/ })
+    const importButton = await screen.findByRole('button', { name: /^Import/ })
     expect(importButton).toBeDisabled()
     await user.click(importButton)
 
@@ -504,7 +502,6 @@ describe('MembersImport', () => {
     renderWizard()
     await upload(user, 'Name;Email\n;same@example.org\n;same@example.org\n')
 
-    await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
     expect(await screen.findByText('The same person twice?')).toBeInTheDocument()
     expect(screen.queryByText('—')).toBeNull()
   })
@@ -523,9 +520,8 @@ describe('MembersImport', () => {
     const user = userEvent.setup()
     renderWizard()
     await upload(user, 'Name;Email;Password\nAnna;anna@example.org;s3cret\n')
-    await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
 
-    const importButton = screen.getByRole('button', { name: 'Import 1 member' })
+    const importButton = await screen.findByRole('button', { name: 'Import 1 member' })
     fireEvent.click(importButton)
     fireEvent.click(importButton)
     release()
@@ -649,5 +645,139 @@ describe('MembersImport', () => {
     await waitFor(() =>
       expect(status).toHaveTextContent('2 members added. One row was imported without a value we couldn’t use')
     )
+  })
+
+  it('goes straight to the review when every column is known by its name, and says so', async () => {
+    const user = userEvent.setup()
+    renderWizard()
+    await upload(user, 'Name;Email\nAnna;anna@example.org\n')
+
+    expect(
+      await screen.findByText('We recognised all 2 columns by their name, so you came straight here.')
+    ).toBeInTheDocument()
+    expect(document.querySelector('[data-step="review"]')).toBeInTheDocument()
+    expect(track).toHaveBeenCalledWith({
+      name: 'members_import_mapped',
+      props: { auto_pct: 100, is_template: false, extra_columns: 0 },
+    })
+  })
+
+  it('goes back to the columns from the skipped review, and the review after them has no notice', async () => {
+    const user = userEvent.setup()
+    renderWizard()
+    await upload(user, 'Name;Email\nAnna;anna@example.org\n')
+    await user.click(await screen.findByRole('button', { name: 'Review the columns' }))
+
+    expect(screen.getByRole('heading', { level: 1, name: 'What is in each column?' })).toBeInTheDocument()
+    expect(choiceOf('Name')).toHaveTextContent('First name')
+    await user.click(screen.getByRole('button', { name: 'Continue: check the members' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Check the members' })).toBeInTheDocument()
+    expect(screen.queryByText(/came straight here/)).toBeNull()
+  })
+
+  it('goes back to the columns from the review of a skipped file, not to the upload', async () => {
+    const user = userEvent.setup()
+    renderWizard()
+    await upload(user, 'Name;Email\nAnna;anna@example.org\n')
+    await user.click(await screen.findByRole('button', { name: 'Back' }))
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'What is in each column?' })).toBeInTheDocument()
+  })
+
+  it('re-matches the columns when another row is marked as the column names', async () => {
+    const user = userEvent.setup()
+    renderWizard()
+    await upload(user)
+    await screen.findByText('We matched 4 of 5 columns. Check them, then continue.')
+
+    await user.click(screen.getByRole('button', { name: 'Change the header row' }))
+    expect(screen.getByRole('button', { name: 'Change the header row' })).toHaveAttribute('aria-expanded', 'true')
+    await user.click(screen.getByRole('radio', { name: /^Row 1/ }))
+
+    expect(await screen.findByText('To continue, choose which column has the name.')).toBeInTheDocument()
+    expect(screen.queryByText('We matched 4 of 5 columns. Check them, then continue.')).toBeNull()
+    await user.click(screen.getByRole('radio', { name: /^Row 2/ }))
+    expect(await screen.findByText('We matched 4 of 5 columns. Check them, then continue.')).toBeInTheDocument()
+    expect(choiceOf('Nombre')).toHaveTextContent('First name')
+  })
+
+  it('does not skip the columns when the file had to be read as Windows-1252', async () => {
+    const user = userEvent.setup()
+    renderWizard()
+    const input = document.querySelector('input[type="file"]') as HTMLInputElement
+    // Not UTF-8: the accented o is the single byte 0xF3 of Windows-1252
+    const bytes = new Uint8Array([
+      ...new TextEncoder().encode('Nombre;Correo electr'),
+      0xf3,
+      ...new TextEncoder().encode('nico\nAnna;anna@example.org\n'),
+    ])
+    await user.upload(input, new File([bytes], 'socis.csv', { type: 'text/csv' }))
+
+    expect(await screen.findByText('We recognised them all by their name.')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'What is in each column?' })).toBeInTheDocument()
+  })
+
+  it('does not say a file came straight to the review after another file that had to be matched', async () => {
+    const user = userEvent.setup()
+    renderWizard()
+    await upload(user, 'Name;Email\nAnna;anna@example.org\n')
+    await user.click(await screen.findByRole('button', { name: 'Choose another file' }))
+    await upload(user)
+
+    await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Check the members' })).toBeInTheDocument()
+    expect(screen.queryByText(/came straight here/)).toBeNull()
+  })
+
+  it('does not say a file came straight to the review when its columns are kept on the way back', async () => {
+    const user = userEvent.setup()
+    renderWizard()
+    await upload(user, 'Name;Email\nAnna;anna@example.org\n')
+    await user.click(await screen.findByRole('button', { name: 'Choose another file' }))
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'What is in each column?' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Continue: check the members' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Check the members' })).toBeInTheDocument()
+    expect(screen.queryByText(/came straight here/)).toBeNull()
+  })
+
+  it('refuses a header row with no member under it, and keeps the row that was marked', async () => {
+    const user = userEvent.setup()
+    renderWizard()
+    await upload(user, 'Nombre;Correo electrónico;Quota 2026\nAnna;anna@example.org;Sí\nPere;pere@example.org;No\n')
+    await screen.findByText('We matched 2 of 3 columns. Check them, then continue.')
+
+    await user.click(screen.getByRole('button', { name: 'Change the header row' }))
+    await user.click(screen.getByRole('radio', { name: /^Row 3/ }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'There are no members under that row. Mark the row with the column names.'
+    )
+    expect(screen.getByRole('radio', { name: /^Row 1/ })).toBeChecked()
+    expect(screen.getByRole('radio', { name: /^Row 3/ })).not.toBeChecked()
+    expect(screen.getByText('We matched 2 of 3 columns. Check them, then continue.')).toBeInTheDocument()
+  })
+
+  it('forgets the fixes made to the rows when another header row is marked', async () => {
+    const user = userEvent.setup()
+    renderWizard()
+    await upload(user)
+    await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+    const email = screen.getByRole('textbox', { name: 'Email, row 4' })
+    await user.clear(email)
+    await user.type(email, 'pere@example.org{enter}')
+    await waitFor(() =>
+      expect(screen.queryByText('This email isn’t valid. Fix it, or they’re imported without it.')).toBeNull()
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Back' }))
+    await user.click(screen.getByRole('button', { name: 'Change the header row' }))
+    await user.click(screen.getByRole('radio', { name: /^Row 1/ }))
+    await user.click(screen.getByRole('radio', { name: /^Row 2/ }))
+    await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+
+    expect(screen.getByRole('textbox', { name: 'Email, row 4' })).toHaveValue('pere@')
+    expect(screen.getByText('This email isn’t valid. Fix it, or they’re imported without it.')).toBeInTheDocument()
   })
 })
