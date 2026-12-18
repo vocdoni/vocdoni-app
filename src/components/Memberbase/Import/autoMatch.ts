@@ -275,10 +275,9 @@ const fieldOf = (header: string) => EXACT.get(compact(header)) ?? containedField
 export const isKnownHeader = (header: string) => EXACT.has(compact(header)) || Boolean(containedField(header))
 
 /**
- * Matches each file column to a member field: first by the field labels of the language the app is
- * in (so a French "Nom" is a surname), then by an exact synonym, then by a synonym inside a longer
- * header ("Teléfono móvil personal"). Each field takes one column; the rest are left out. A full-name
- * column takes the place of name and surname, which are then not matched.
+ * Matches each file column to a member field: by the app's field labels first (a French "Nom" is a
+ * surname), then by an exact synonym, then by one inside a longer header. Each field takes one column,
+ * and a full-name column takes the place of name and surname; the rest are left out.
  */
 export const autoMatch = (headers: string[], labels: Partial<Record<MemberFieldId, string>> = {}): MatchResult => {
   const targets: ColumnTarget[] = headers.map(() => 'skip')

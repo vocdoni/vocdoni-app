@@ -6,8 +6,8 @@ import { isValidEmail } from './detectIssues'
 export type NameOrder = 'name-first' | 'surname-first'
 
 /**
- * Splits a full name into name and surname. A comma decides the sides by the order ("Garcia, Joan"
- * is surname-first); without one, a single word is the name and the last one or two words are the surname.
+ * Splits a full name into name and surname. A comma splits the sides, read in the given order; without
+ * one, a single word is the name and the last (or first, surname-first) one or two words are the surname.
  */
 export const splitFullName = (value: string, order: NameOrder): { name: string; surname: string } => {
   const text = value.replace(/\s+/g, ' ').trim()
@@ -47,8 +47,8 @@ export const emailDoubt = (values: string[]): boolean => {
 }
 
 /**
- * Every column is known and the file needs no fix, so the columns step adds nothing. An encoding fix
- * stays visible there, as the admin should see the file was read differently.
+ * Every column is known and there is no encoding fix, so the columns step adds nothing. The encoding
+ * fix stays visible there, as the admin should see the file was read differently.
  */
 export const canSkipMatch = (targets: ColumnTarget[], table: Pick<Table, 'fixes'>): boolean =>
   !targets.some((target) => target === 'skip' || target === 'fullName') &&
