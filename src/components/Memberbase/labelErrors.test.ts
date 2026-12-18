@@ -39,6 +39,12 @@ describe('labelWriteErrorMessage', () => {
     ).toBeUndefined()
   })
 
+  it('does not take a message that only mentions a label as a missing one', () => {
+    expect(
+      labelWriteErrorMessage(t, apiError(ErrorCode.InvalidData, 'invalid data provided: unknown label in filter'))
+    ).toBeUndefined()
+  })
+
   it('leaves other errors to the caller', () => {
     expect(labelWriteErrorMessage(t, apiError(ErrorCode.UserNotVerified))).toBeUndefined()
     expect(labelWriteErrorMessage(t, new Error('network down'))).toBeUndefined()

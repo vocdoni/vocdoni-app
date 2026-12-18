@@ -19,8 +19,8 @@ export const labelNameErrorMessage = (t: TFunction, error: LabelNameError): stri
   return t('members.labels.name_error.duplicate', { defaultValue: 'You already have a label with this name.' })
 }
 
-// The backend answers 40037 (invalid data) for every bad input. Only these two messages mean a label id is gone.
-const missingLabelMessages = ['label not found', 'unknown label']
+// The backend answers 40037 (invalid data) for every bad input. Only these two whole messages mean a label is gone.
+const missingLabelMessages = ['invalid data provided: label not found', 'invalid data provided: unknown label']
 
 // Explains a refused label write (creating, renaming or assigning). Undefined when the error is none of them, and
 // the caller shows its generic message.
@@ -33,7 +33,7 @@ export const labelWriteErrorMessage = (t: TFunction, error: unknown): string | u
       defaultValue: 'You have reached the limit of labels. Delete one to create another.',
     })
   }
-  if (code === ErrorCode.InvalidData && missingLabelMessages.some((text) => message.includes(text))) {
+  if (code === ErrorCode.InvalidData && missingLabelMessages.includes(message)) {
     return t('members.labels.error.not_found', {
       defaultValue: 'This label no longer exists. It may have been deleted elsewhere.',
     })
