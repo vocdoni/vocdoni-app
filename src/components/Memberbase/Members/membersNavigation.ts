@@ -67,6 +67,18 @@ export const useCensusParam = () => {
   }
 }
 
+// The review queue (`?view=review`) takes the place of the members list.
+export const useReviewView = () => {
+  const [searchParams] = useSearchParams()
+  return searchParams.get('view') === 'review'
+}
+
+// The members a tracked import added (`?import=<id>`), read into the list filter.
+export const useImportId = () => {
+  const [searchParams] = useSearchParams()
+  return searchParams.get('import') || null
+}
+
 // A comma list from a query param, empty parts left out.
 const readList = (value: string | null) => (value ?? '').split(',').filter(Boolean)
 

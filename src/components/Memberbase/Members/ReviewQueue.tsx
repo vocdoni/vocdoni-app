@@ -1,0 +1,229 @@
+import { Box, Button, Card, Stack, Table, Text } from '@chakra-ui/react'
+import { RoutedPaginationProvider } from '@vocdoni/react-components'
+import { useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { generatePath, Navigate } from 'react-router'
+import RoutedPaginatedTableFooter from '~components/Pagination/PaginatedTableFooter'
+import { EmptyState } from '~components/ui/EmptyState'
+import { ListStateAlert } from '~components/ui/ListStateAlert'
+import { useTableAsCards } from '~components/ui/useTableAsCards'
+import { Routes } from '~routes'
+import { type ReviewQueueItem, useReviewQueue } from '~src/queries/member-imports'
+import { MEMBERS_PAGE_SIZE, useUrlPagination } from '~src/queries/members'
+import type { PaginationResponse } from '~src/queries/pagination'
+import { CheckIcon } from '~theme/icons'
+import { memberAlias } from './memberAlias'
+import { MembersLoading } from './MembersShared'
+import { ReviewSheet } from './ReviewSheet'
+import { useReviewReason } from './reviewReason'
+import { ViewHeader } from './ViewHeader'
+
+const NO_PAGINATION: PaginationResponse['pagination'] = {
+  totalItems: 0,
+  currentPage: 0,
+  lastPage: 0,
+  previousPage: null,
+  nextPage: null,
+}
+
+// The file's source of a queued member: its file name and row.
+const useSourceText = () => {
+  const { t } = useTranslation()
+  return (item: ReviewQueueItem) =>
+    t('members.review.source', { defaultValue: '{{file}}, row {{row}}', file: item.source.name, row: item.source.row })
+}
+
+// The rows the import kept for a look, oldest first. Each opens its comparison in a sheet; the rows stay until
+// they are answered or dropped.
+export const ReviewQueue = () => {
+  const { t } = useTranslation()
+  const { page, limit } = useUrlPagination(MEMBERS_PAGE_SIZE)
+  const { data, isLoading, error } = useReviewQueue({ page, limit })
+  const reasonText = useReviewReason()
+  const sourceText = useSourceText()
+  const isCards = useTableAsCards()
+  const [openId, setOpenId] = useState<string | null>(null)
+  // The Review buttons by row, so a closed sheet returns focus to the row it was opened from
+  const reviewButtons = useRef(new Map<string, HTMLButtonElement>())
+  const returnFocus = useRef<HTMLButtonElement | null>(null)
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  const items = data?.items ?? []
+  const pagination = data?.pagination ?? NO_PAGINATION
+  const total = pagination.totalItems
+  const openItem = items.find((item) => item.id === openId)
+
+  // The next row takes the sheet once one is answered, the one before it when the answered row was the last.
+  const advance = (answeredId: string) => {
+    const index = items.findIndex((item) => item.id === answeredId)
+    const rest = items.filter((item) => item.id !== answeredId)
+    openSheet(rest[Math.min(index, rest.length - 1)]?.id ?? null)
+  }
+
+  const openSheet = (id: string | null) => {
+    setOpenId(id)
+    if (id) returnFocus.current = reviewButtons.current.get(id) ?? null
+  }
+
+  // A closed sheet returns focus to the row it came from, or to the heading once that row is gone
+  const finalFocusEl = () => (returnFocus.current?.isConnected ? returnFocus.current : headingRef.current)
+
+  // The last page emptied by answers: the queue reads from its new last page.
+  if (!isLoading && !error && items.length === 0 && total > 0 && page > pagination.lastPage) {
+    return (
+      <Navigate
+        replace
+        to={`${generatePath(Routes.dashboard.memberbase.members, { page: String(pagination.lastPage) })}?view=review`}
+      />
+    )
+  }
+
+  const reviewButton = (item: ReviewQueueItem) => {
+    const name = memberAlias(item.member)
+    return (
+      <Button
+        size='sm'
+        variant='outline'
+        aria-label={t('members.review.review_named', { defaultValue: 'Review {{name}}', name })}
+        ref={(element) => {
+          if (element) reviewButtons.current.set(item.id, element)
+          else reviewButtons.current.delete(item.id)
+        }}
+        onClick={() => openSheet(item.id)}
+      >
+        {t('members.review.review', { defaultValue: 'Review' })}
+      </Button>
+    )
+  }
+
+  const countText = t('members.review.count', {
+    defaultValue: '{{count, number}} member to review',
+    defaultValue_other: '{{count, number}} members to review',
+    count: total,
+  })
+
+  return (
+    <RoutedPaginationProvider path={Routes.dashboard.memberbase.members} pagination={pagination}>
+      <ViewHeader
+        headingRef={headingRef}
+        count={
+          !isLoading &&
+          !error && (
+            <Text textStyle='body-sm' color='fg.subtle'>
+              {countText}
+            </Text>
+          )
+        }
+      >
+        <Text textStyle='body-sm' color='fg.subtle'>
+          {t('members.review.intro', {
+            defaultValue: 'None of these changes your list until you say what to do.',
+          })}
+        </Text>
+      </ViewHeader>
+      <ListStateAlert
+        show={!!error && !isLoading}
+        title={t('members.review.load_error', { defaultValue: 'Unable to load the members to review' })}
+        error={error}
+      />
+      <Card.Root variant='frame'>
+        {isLoading ? (
+          <MembersLoading />
+        ) : error ? null : total === 0 ? (
+          <Card.Body px='6'>
+            <EmptyState
+              size='lg'
+              icon={CheckIcon}
+              title={t('members.review.empty', { defaultValue: 'Nothing left to review' })}
+              description={t('members.review.empty_description', {
+                defaultValue: 'Every member of your imports has an answer.',
+              })}
+            />
+          </Card.Body>
+        ) : isCards ? (
+          <Box p='4'>
+            <Stack gap='3'>
+              {items.map((item) => (
+                <Card.Root
+                  key={item.id}
+                  variant='list-item'
+                  className='ph-no-capture'
+                  data-current={openId === item.id || undefined}
+                >
+                  <Card.Header>
+                    <Text textStyle='body-strong' lineClamp={2}>
+                      {memberAlias(item.member)}
+                    </Text>
+                    {item.member.memberNumber && <Text textStyle='figure'>{item.member.memberNumber}</Text>}
+                  </Card.Header>
+                  <Card.Body>
+                    <Text textStyle='body-sm' color='fg.muted'>
+                      {reasonText(item.reason)}
+                    </Text>
+                    <Text textStyle='body-sm' color='fg.subtle' truncate>
+                      {sourceText(item)}
+                    </Text>
+                  </Card.Body>
+                  <Card.Footer>{reviewButton(item)}</Card.Footer>
+                </Card.Root>
+              ))}
+            </Stack>
+            <Box pt='4'>
+              <RoutedPaginatedTableFooter rowsPerPage={false} />
+            </Box>
+          </Box>
+        ) : (
+          <Table.ScrollArea>
+            <Table.Root variant='outline' rowStates className='ph-no-capture'>
+              <Table.Header>
+                <Table.Row>
+                  <Table.ColumnHeader>{t('members.table.number_column', { defaultValue: 'No.' })}</Table.ColumnHeader>
+                  <Table.ColumnHeader>
+                    {t('members.review.column_member', { defaultValue: 'Member' })}
+                  </Table.ColumnHeader>
+                  <Table.ColumnHeader>
+                    {t('members.review.column_check', { defaultValue: 'What to check' })}
+                  </Table.ColumnHeader>
+                  <Table.ColumnHeader>
+                    {t('members.review.column_source', { defaultValue: 'Source' })}
+                  </Table.ColumnHeader>
+                  <Table.ColumnHeader width='table.action' />
+                </Table.Row>
+              </Table.Header>
+              <Table.Body>
+                {items.map((item) => (
+                  <Table.Row key={item.id} data-current={openId === item.id || undefined}>
+                    <Table.Cell>
+                      <Text textStyle='figure' color='fg.muted'>
+                        {item.member.memberNumber}
+                      </Text>
+                    </Table.Cell>
+                    <Table.Cell>
+                      <Text textStyle='body-strong' truncate>
+                        {memberAlias(item.member)}
+                      </Text>
+                    </Table.Cell>
+                    <Table.Cell>
+                      <Text textStyle='body-sm' color='fg.muted' truncate>
+                        {reasonText(item.reason)}
+                      </Text>
+                    </Table.Cell>
+                    <Table.Cell>
+                      <Text textStyle='body-sm' color='fg.subtle' truncate>
+                        {sourceText(item)}
+                      </Text>
+                    </Table.Cell>
+                    <Table.Cell>{reviewButton(item)}</Table.Cell>
+                  </Table.Row>
+                ))}
+              </Table.Body>
+              <Table.Caption>
+                <RoutedPaginatedTableFooter rowsPerPage={false} />
+              </Table.Caption>
+            </Table.Root>
+          </Table.ScrollArea>
+        )}
+      </Card.Root>
+      <ReviewSheet item={openItem} onClose={() => openSheet(null)} onAnswered={advance} finalFocusEl={finalFocusEl} />
+    </RoutedPaginationProvider>
+  )
+}

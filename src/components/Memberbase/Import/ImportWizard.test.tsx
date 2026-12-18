@@ -1,18 +1,41 @@
-import { fireEvent } from '@testing-library/react'
+import { act, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { ApiError, ErrorCode } from '~components/Auth/api'
 import { createTestMemoryRouter, render, screen, TestRouterProvider, waitFor, within } from '~src/test-utils'
 import { setReactProvidersMock } from '~src/test-utils-react-providers-mock'
+import type { MemberCheckRow } from '~queries/member-imports'
+import type { MemberLabel } from '~src/queries/labels'
 import { hashMemberPasswords } from '~utils/member-password'
 import { MembersImport } from './index'
 
 const members = vi.hoisted(() => ({
   mutateAsync: vi.fn(),
+  check: vi.fn(),
   job: undefined as unknown,
   isError: false,
   refetch: vi.fn(),
   existing: 0,
+  labels: [] as MemberLabel[],
+  createLabel: vi.fn(),
+  // When the members count was last fetched: a count fetched after the outcome is the one shown
+  countAt: 0,
+  record: undefined as unknown,
+  revertJob: undefined as unknown,
+  // The undo job's poll gives up
+  revertLost: false,
 }))
 const track = vi.hoisted(() => vi.fn())
+
+// The undo's request state, set by the tests: the mock re-renders the wizard when it changes
+const revertListeners = vi.hoisted(() => new Set<() => void>())
+const revert = vi.hoisted(() => ({
+  state: { isPending: false, data: undefined as { jobId: string } | undefined, error: null as unknown },
+  mutate: vi.fn(),
+  set(patch: Partial<{ isPending: boolean; data: { jobId: string }; error: unknown }>) {
+    this.state = { ...this.state, ...patch }
+    revertListeners.forEach((listener) => listener())
+  },
+}))
 
 // Passes through to the real hashing, but can hold it open to test a click during it
 vi.mock('~utils/member-password', async (importOriginal) => {
@@ -20,16 +43,54 @@ vi.mock('~utils/member-password', async (importOriginal) => {
   return { ...actual, hashMemberPasswords: vi.fn(actual.hashMemberPasswords) }
 })
 
+vi.mock('~queries/member-imports', async (importOriginal) => {
+  const { useSyncExternalStore } = await import('react')
+  return {
+    ...(await importOriginal<typeof import('~queries/member-imports')>()),
+    useCheckMembers: () => ({ mutateAsync: members.check, isPending: false }),
+    useImportMembers: () => ({ mutateAsync: members.mutateAsync, isPending: false }),
+    useImportRecord: () => ({ data: members.record, refetch: vi.fn(), isError: false }),
+    useRevertImport: () => ({
+      ...useSyncExternalStore(
+        (listener: () => void) => {
+          revertListeners.add(listener)
+          return () => {
+            revertListeners.delete(listener)
+          }
+        },
+        () => revert.state
+      ),
+      mutate: revert.mutate,
+    }),
+  }
+})
+
+vi.mock('~src/queries/labels', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('~src/queries/labels')>()
+  return {
+    ...actual,
+    useLabels: () => ({ data: { labels: members.labels, max: 10 } }),
+    useCreateLabel: () => ({ mutateAsync: members.createLabel }),
+  }
+})
+
 vi.mock('~src/queries/members', () => ({
-  useAddMembers: () => ({ mutateAsync: members.mutateAsync, isPending: false }),
-  useImportJobProgress: (jobId: string | null) => ({
-    data: jobId ? members.job : undefined,
-    isError: members.isError,
-    isFetching: false,
-    refetch: members.refetch,
-  }),
+  useImportJobProgress: (jobId: string | null) =>
+    jobId === 'revert-1'
+      ? { data: members.revertJob, isError: members.revertLost, isFetching: false, refetch: members.refetch }
+      : {
+          data: jobId ? members.job : undefined,
+          isError: members.isError,
+          isFetching: false,
+          refetch: members.refetch,
+        },
   useInvalidateMembers: () => vi.fn(),
-  useMembersCount: () => ({ total: members.existing, isLoading: false }),
+  useMembersCount: () => ({
+    total: members.existing,
+    dataUpdatedAt: members.countAt,
+    isError: false,
+    isLoading: false,
+  }),
 }))
 
 vi.mock('~components/Auth/useAuth', () => ({
@@ -65,6 +126,32 @@ const upload = async (user: ReturnType<typeof userEvent.setup>, csv = CSV) => {
   await user.upload(input, new File([csv], 'colegiados.csv', { type: 'text/csv' }))
 }
 
+// The dry run's answer for the rows it was sent, with the summary the server gives
+const checked = (rows: MemberCheckRow[]) => ({
+  summary: {
+    total: rows.length,
+    new: rows.filter((row) => row.status === 'new').length,
+    changed: rows.filter((row) => row.status === 'changed').length,
+    unchanged: rows.filter((row) => row.status === 'unchanged').length,
+    review: rows.filter((row) => row.status === 'review').length,
+  },
+  rows,
+})
+
+// The default file's row with a bad email is imported without it, once the check step asks
+const importWithoutEmail = async (user: ReturnType<typeof userEvent.setup>) =>
+  user.click(await screen.findByRole('button', { name: 'Import it without email' }))
+
+// A check that answers when the test says so, to hold one run back
+const deferred = <T,>() => {
+  let resolve: (value: T) => void = () => {}
+  const promise = new Promise<T>((done) => (resolve = done))
+  return { promise, resolve }
+}
+
+// Lets the pending answers land
+const flush = () => act(() => new Promise((done) => setTimeout(done, 0)))
+
 // The import's column choice: a react-select labelled by the file's own header
 const columnChoice = (header: string) => screen.getByRole('combobox', { name: header })
 const choiceOf = (header: string) => columnChoice(header).closest('td') as HTMLElement
@@ -72,11 +159,23 @@ const choiceOf = (header: string) => columnChoice(header).closest('td') as HTMLE
 describe('MembersImport', () => {
   beforeEach(() => {
     localStorage.clear()
-    members.mutateAsync.mockReset().mockResolvedValue({ jobId: 'job-1' })
+    // Every row is new unless a test says otherwise
+    members.check
+      .mockReset()
+      .mockImplementation(async ({ members: sent }) => checked(sent.map(() => ({ status: 'new' }))))
+    members.mutateAsync.mockReset().mockResolvedValue({ jobId: 'job-1', importId: 'import-1' })
     members.job = undefined
     members.isError = false
     members.refetch.mockReset().mockResolvedValue({})
     members.existing = 0
+    members.countAt = Number.MAX_SAFE_INTEGER
+    members.labels = []
+    members.createLabel.mockReset().mockImplementation(async (name: string) => ({ id: `new-${name}`, name }))
+    members.record = undefined
+    members.revertJob = undefined
+    members.revertLost = false
+    revert.mutate.mockReset()
+    revert.set({ isPending: false, data: undefined, error: null })
     track.mockReset()
   })
 
@@ -93,6 +192,9 @@ describe('MembersImport', () => {
     expect(choiceOf('Nombre')).toHaveTextContent('First name')
     expect(choiceOf('Correo electrónico')).toHaveTextContent('Email')
     expect(choiceOf('Nº colegiado')).toHaveTextContent('Member Number')
+    // The column that is not imported is folded away until it is shown
+    expect(screen.getByText('1 column is not imported: “Quota 2026”. Your file is not touched.')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Show it' }))
     expect(choiceOf('Quota 2026')).toHaveTextContent('Do not import')
     // Leaving now would lose the matched file
     const leave = new Event('beforeunload', { cancelable: true })
@@ -104,17 +206,22 @@ describe('MembersImport', () => {
       props: { auto_pct: 80, is_template: false, extra_columns: 0 },
     })
 
-    // Review: opens on the problems, with the spreadsheet's own row number
-    expect(screen.getByRole('tab', { name: /Only rows with problems/ })).toHaveAttribute('aria-selected', 'true')
-    expect(screen.getByText('This email isn’t valid. Fix it, or they’re imported without it.')).toBeInTheDocument()
-    expect(screen.getByRole('textbox', { name: 'Email, row 4' })).toHaveValue('pere@')
+    // Check: the file is checked once, and the row with a bad email waits for an answer
+    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(1))
+    expect(screen.getByText(/1 to fix here · 0 kept in Members for later/)).toBeInTheDocument()
+    expect(screen.getByText('This email isn’t valid. Fix it, or import without it.')).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Email' })).toHaveValue('pere@')
 
-    await user.click(screen.getByRole('button', { name: 'Import 2 members' }))
+    await importWithoutEmail(user)
+    await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
 
-    expect(members.mutateAsync).toHaveBeenCalledWith([
-      { name: 'Anna', email: 'anna@example.org', phone: '612345678', memberNumber: '00123' },
-      { name: 'Pere', memberNumber: '00124' },
-    ])
+    expect(members.mutateAsync).toHaveBeenCalledWith({
+      members: [
+        { name: 'Anna', email: 'anna@example.org', phone: '612345678', memberNumber: '00123' },
+        { name: 'Pere', memberNumber: '00124' },
+      ],
+      source: { name: 'colegiados.csv' },
+    })
     expect(track).toHaveBeenCalledWith({
       name: 'members_import_started',
       props: { total_rows: 2, method: 'file' },
@@ -139,7 +246,8 @@ describe('MembersImport', () => {
     await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
     expect(steps.getByText('Review').closest('li')).toHaveAttribute('aria-current', 'step')
 
-    await user.click(screen.getByRole('button', { name: 'Import 2 members' }))
+    await importWithoutEmail(user)
+    await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
     await waitFor(() => expect(steps.getByText('Import').closest('li')).toHaveAttribute('aria-current', 'step'))
   })
 
@@ -149,7 +257,8 @@ describe('MembersImport', () => {
     renderWizard()
     await upload(user)
     await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
-    await user.click(screen.getByRole('button', { name: 'Import 2 members' }))
+    await importWithoutEmail(user)
+    await user.click(screen.getByRole('button', { name: 'Import 2 new members' }))
 
     expect(await screen.findByRole('heading', { name: '2 members added' })).toBeInTheDocument()
     const steps = within(screen.getByRole('list', { name: 'Import steps' }))
@@ -167,7 +276,8 @@ describe('MembersImport', () => {
     await user.click(screen.getByRole('button', { name: 'Continue' }))
     await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
     members.job = { jobId: 'job-1', status: 'completed', result: { added: 2, total: 2, progress: 100 }, errors: [] }
-    await user.click(screen.getByRole('button', { name: 'Import 2 members' }))
+    await importWithoutEmail(user)
+    await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
     await user.click(await screen.findByRole('button', { name: 'Import another file' }))
     expect(screen.getByRole('heading', { level: 1, name: 'Add members' })).toBeInTheDocument()
     expect(screen.queryByText('colegiados.csv')).toBeNull()
@@ -177,7 +287,8 @@ describe('MembersImport', () => {
   const importFile = async (user: ReturnType<typeof userEvent.setup>) => {
     await upload(user)
     await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
-    await user.click(screen.getByRole('button', { name: 'Import 2 members' }))
+    await importWithoutEmail(user)
+    await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
   }
 
   it('announces the same outcome again when a second file is imported', async () => {
@@ -218,7 +329,7 @@ describe('MembersImport', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Try again' }))
     expect(document.querySelector('[data-step="review"]')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Import 2 members' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Import 2 new members' })).toBeInTheDocument()
     expect(members.mutateAsync).toHaveBeenCalledTimes(1)
   })
 
@@ -232,18 +343,6 @@ describe('MembersImport', () => {
     await importFile(user)
 
     expect(await screen.findByRole('button', { name: 'Try again' })).toBeInTheDocument()
-  })
-
-  it('offers no retry once the failed job has added rows, only the way to Members', async () => {
-    members.job = { jobId: 'job-1', status: 'failed', result: { added: 2, total: 2, progress: 100 }, errors: [] }
-    const user = userEvent.setup()
-    renderWizard()
-    await importFile(user)
-
-    expect(await screen.findByRole('heading', { name: 'The import stopped before it finished' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull()
-    await user.click(screen.getByRole('button', { name: 'Go to Members' }))
-    expect(await screen.findByRole('heading', { name: 'Members' })).toBeInTheDocument()
   })
 
   it('checks the job again after a lost poll, and does not send the file again', async () => {
@@ -312,7 +411,8 @@ describe('MembersImport', () => {
     renderWizard()
     await upload(user)
     await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
-    await user.click(screen.getByRole('button', { name: 'Import 2 members' }))
+    await importWithoutEmail(user)
+    await user.click(screen.getByRole('button', { name: 'Import 2 new members' }))
 
     expect(await screen.findByRole('heading', { name: '2 members added' })).toBeInTheDocument()
     expect(screen.getByText('From colegiados.csv')).toBeInTheDocument()
@@ -355,23 +455,28 @@ describe('MembersImport', () => {
 
     // Back to match, keep the quota column as extra info
     await user.click(screen.getByRole('button', { name: 'Back' }))
+    await user.click(screen.getByRole('button', { name: 'Show it' }))
     await user.click(columnChoice('Quota 2026'))
     await user.click(await screen.findByRole('option', { name: 'Keep as extra info' }))
     expect(choiceOf('Quota 2026')).toHaveTextContent('Keep as extra info')
     await user.click(screen.getByRole('button', { name: 'Continue: check the members' }))
-    await user.click(screen.getByRole('button', { name: 'Import 2 members' }))
+    await importWithoutEmail(user)
+    await user.click(screen.getByRole('button', { name: 'Import 2 new members' }))
 
     await waitFor(() => expect(members.mutateAsync).toHaveBeenCalledTimes(1))
-    expect(members.mutateAsync).toHaveBeenCalledWith([
-      {
-        name: 'Anna',
-        email: 'anna@example.org',
-        phone: '612345678',
-        memberNumber: '00123',
-        other: { 'Quota 2026': 'Sí' },
-      },
-      { name: 'Pere', memberNumber: '00124', other: { 'Quota 2026': 'No' } },
-    ])
+    expect(members.mutateAsync).toHaveBeenCalledWith({
+      members: [
+        {
+          name: 'Anna',
+          email: 'anna@example.org',
+          phone: '612345678',
+          memberNumber: '00123',
+          other: { 'Quota 2026': 'Sí' },
+        },
+        { name: 'Pere', memberNumber: '00124', other: { 'Quota 2026': 'No' } },
+      ],
+      source: { name: 'colegiados.csv' },
+    })
   })
 
   it('ignores a return path outside the dashboard', async () => {
@@ -380,7 +485,8 @@ describe('MembersImport', () => {
     renderWizard('/admin/memberbase/import?returnTo=https://evil.example/admin/')
     await upload(user)
     await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
-    await user.click(screen.getByRole('button', { name: 'Import 2 members' }))
+    await importWithoutEmail(user)
+    await user.click(screen.getByRole('button', { name: 'Import 2 new members' }))
 
     expect(await screen.findByRole('heading', { name: '2 members added' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Back to your draft' })).toBeNull()
@@ -411,7 +517,7 @@ describe('MembersImport', () => {
     expect(screen.getByText('We recognised them all by their name.')).toBeInTheDocument()
   })
 
-  it('sends passwords hashed and leaves out the rows whose password is too weak', async () => {
+  it('sends passwords hashed, and leaves out the rows whose password is too weak once they are answered', async () => {
     // The hash of 's3cret' for this organization: see utils/member-password
     const S3CRET_HASH = '2f7e83a0b19a82fa9a5dc6ecc6ff44ec82679ea87012a7187bd3313366bf277e'
     setReactProvidersMock({
@@ -424,47 +530,47 @@ describe('MembersImport', () => {
       'Name;Email;Password\nAnna;anna@example.org;s3cret\nPere;pere@example.org;abc\nJoan;joan@example.org;\n'
     )
 
-    expect(await screen.findByText('We recognised them all by their name.')).toBeInTheDocument()
-    expect(choiceOf('Password')).toHaveTextContent('Password')
-    // A password is never shown, not even from the organizer's own file
+    expect(
+      await screen.findByText('We recognised all 3 columns by their name, so you came straight here.')
+    ).toBeInTheDocument()
+    // A password is never shown, not even from the organizer's own file, and the check never gets one
     expect(screen.queryByText(/s3cret/)).toBeNull()
-    await user.click(screen.getByRole('button', { name: 'Continue: check the members' }))
+    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(1))
+    expect(JSON.stringify(members.check.mock.calls)).not.toContain('s3cret')
 
     expect(
       screen.getByText(
         'This password is too weak: use at least 6 characters, including a letter and a number, or the row isn’t imported.'
       )
     ).toBeInTheDocument()
-    expect(screen.getByLabelText('Password, row 3')).toHaveAttribute('type', 'password')
-    await user.click(screen.getByRole('button', { name: 'Import 2 members' }))
+    await user.click(screen.getByRole('button', { name: 'Don’t import it' }))
+    await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
 
     await waitFor(() => expect(members.mutateAsync).toHaveBeenCalledTimes(1))
-    expect(members.mutateAsync).toHaveBeenCalledWith([
-      { name: 'Anna', email: 'anna@example.org', password: S3CRET_HASH },
-      { name: 'Joan', email: 'joan@example.org' },
-    ])
+    expect(members.mutateAsync).toHaveBeenCalledWith({
+      members: [
+        { name: 'Anna', email: 'anna@example.org', password: S3CRET_HASH },
+        { name: 'Joan', email: 'joan@example.org' },
+      ],
+      source: { name: 'colegiados.csv' },
+    })
     expect(JSON.stringify(members.mutateAsync.mock.calls)).not.toContain('s3cret')
-    expect(
-      await screen.findByText(
-        '1 row was not imported because its password does not meet the requirements (at least 6 characters, including a letter and a number): line 3.'
-      )
-    ).toBeInTheDocument()
   })
 
-  it('leaves out the rows with neither a name nor a surname, and says so', async () => {
+  it('leaves out the rows with neither a name nor a surname once they are answered', async () => {
     const user = userEvent.setup()
     renderWizard()
     await upload(user, 'Name;Email\nAnna;anna@example.org\n;joan@example.org\n')
 
-    await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
     expect(await screen.findByText('Add their name or surname, or the row isn’t imported.')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Import 1 member' }))
+    await user.click(screen.getByRole('button', { name: 'Don’t import it' }))
+    await user.click(await screen.findByRole('button', { name: 'Import 1 new member' }))
 
     await waitFor(() => expect(members.mutateAsync).toHaveBeenCalledTimes(1))
-    expect(members.mutateAsync).toHaveBeenCalledWith([{ name: 'Anna', email: 'anna@example.org' }])
-    expect(
-      await screen.findByText('1 row was not imported because it has no name or surname: line 3.')
-    ).toBeInTheDocument()
+    expect(members.mutateAsync).toHaveBeenCalledWith({
+      members: [{ name: 'Anna', email: 'anna@example.org' }],
+      source: { name: 'colegiados.csv' },
+    })
   })
 
   it('calls no API when every row is left out for its password', async () => {
@@ -474,9 +580,8 @@ describe('MembersImport', () => {
     const user = userEvent.setup()
     renderWizard()
     await upload(user, 'Name;Email;Password\nAnna;anna@example.org;abc\n')
-    await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
-    const importButton = screen.getByRole('button', { name: /^Import/ })
-    expect(importButton).toBeDisabled()
+    const importButton = await screen.findByRole('button', { name: 'Nothing to import' })
+    expect(importButton).toHaveAttribute('aria-disabled', 'true')
     await user.click(importButton)
 
     expect(members.mutateAsync).not.toHaveBeenCalled()
@@ -500,8 +605,9 @@ describe('MembersImport', () => {
     renderWizard()
     await upload(user, 'Name;Email\n;same@example.org\n;same@example.org\n')
 
-    await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
-    expect(await screen.findByText('The same person twice?')).toBeInTheDocument()
+    expect(
+      await screen.findByText('This member is in the file more than once. Keep one of the rows, or leave them all out.')
+    ).toBeInTheDocument()
     expect(screen.queryByText('—')).toBeNull()
   })
 
@@ -519,9 +625,8 @@ describe('MembersImport', () => {
     const user = userEvent.setup()
     renderWizard()
     await upload(user, 'Name;Email;Password\nAnna;anna@example.org;s3cret\n')
-    await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
 
-    const importButton = screen.getByRole('button', { name: 'Import 1 member' })
+    const importButton = await screen.findByRole('button', { name: 'Import 1 new member' })
     fireEvent.click(importButton)
     fireEvent.click(importButton)
     release()
@@ -536,7 +641,8 @@ describe('MembersImport', () => {
     renderWizard()
     await upload(user)
     await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
-    await user.click(screen.getByRole('button', { name: 'Import 2 members' }))
+    await importWithoutEmail(user)
+    await user.click(screen.getByRole('button', { name: 'Import 2 new members' }))
 
     expect(await screen.findByRole('heading', { name: 'We can’t tell how the import is going' })).toBeInTheDocument()
     expect(screen.queryByText(/didn’t finish/)).toBeNull()
@@ -555,7 +661,8 @@ describe('MembersImport', () => {
     renderWizard()
     await upload(user)
     await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
-    await user.click(screen.getByRole('button', { name: 'Import 2 members' }))
+    await importWithoutEmail(user)
+    await user.click(screen.getByRole('button', { name: 'Import 2 new members' }))
 
     expect(await screen.findByText('2 rows may not have been imported')).toBeInTheDocument()
     expect(screen.getByText('Check the list before importing them again.')).toBeInTheDocument()
@@ -578,36 +685,11 @@ describe('MembersImport', () => {
     await user.click(screen.getByRole('button', { name: 'Continue: check the members' }))
     expect(title).toHaveFocus()
 
-    await user.click(screen.getByRole('button', { name: 'Import 2 members' }))
+    await importWithoutEmail(user)
+    await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
     await waitFor(() => expect(status).toHaveTextContent('2 members added'))
     // Still the same region: it was not remounted with the done step
     expect(status).toBeInTheDocument()
-  })
-
-  it('offers no retry when the failed job added no rows, and says so when it added some', async () => {
-    members.job = { jobId: 'job-1', status: 'failed', result: { added: 0, total: 2, progress: 0 }, errors: [] }
-    const user = userEvent.setup()
-    const first = renderWizard()
-    await upload(user)
-    await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
-    await user.click(screen.getByRole('button', { name: 'Import 2 members' }))
-    expect(
-      await screen.findByText('The import didn’t finish. Try again, or talk to us if it keeps happening.')
-    ).toBeInTheDocument()
-    first.unmount()
-
-    members.job = { jobId: 'job-1', status: 'failed', result: { added: 1, total: 2, progress: 50 }, errors: [] }
-    renderWizard()
-    await upload(user)
-    await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
-    await user.click(screen.getByRole('button', { name: 'Import 2 members' }))
-
-    expect(await screen.findByRole('heading', { name: 'The import stopped before it finished' })).toBeInTheDocument()
-    expect(
-      screen.getByText('Some members may already have been added. Check the list before importing this file again.')
-    ).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull()
-    expect(screen.queryByText(/didn’t finish/)).toBeNull()
   })
 
   it('counts a failed batch it cannot place on the batch card, not the other one', async () => {
@@ -621,7 +703,8 @@ describe('MembersImport', () => {
     renderWizard()
     await upload(user)
     await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
-    await user.click(screen.getByRole('button', { name: 'Import 2 members' }))
+    await importWithoutEmail(user)
+    await user.click(screen.getByRole('button', { name: 'Import 2 new members' }))
 
     expect(await screen.findByText('2 rows may not have been imported')).toBeInTheDocument()
     expect(screen.getByText('It may not have been imported.')).toBeInTheDocument()
@@ -640,10 +723,917 @@ describe('MembersImport', () => {
     }
     await upload(user)
     await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
-    await user.click(screen.getByRole('button', { name: 'Import 2 members' }))
+    await importWithoutEmail(user)
+    await user.click(screen.getByRole('button', { name: 'Import 2 new members' }))
 
     await waitFor(() =>
       expect(status).toHaveTextContent('2 members added. One row was imported without a value we couldn’t use')
     )
+  })
+
+  it('goes straight to the review when every column is known by its name, and says so', async () => {
+    const user = userEvent.setup()
+    renderWizard()
+    await upload(user, 'Name;Email\nAnna;anna@example.org\n')
+
+    expect(
+      await screen.findByText('We recognised all 2 columns by their name, so you came straight here.')
+    ).toBeInTheDocument()
+    expect(document.querySelector('[data-step="review"]')).toBeInTheDocument()
+    expect(track).toHaveBeenCalledWith({
+      name: 'members_import_mapped',
+      props: { auto_pct: 100, is_template: false, extra_columns: 0 },
+    })
+  })
+
+  it('goes back to the columns from the skipped review, and the review after them has no notice', async () => {
+    const user = userEvent.setup()
+    renderWizard()
+    await upload(user, 'Name;Email\nAnna;anna@example.org\n')
+    await user.click(await screen.findByRole('button', { name: 'Review the columns' }))
+
+    expect(screen.getByRole('heading', { level: 1, name: 'What is in each column?' })).toBeInTheDocument()
+    expect(choiceOf('Name')).toHaveTextContent('First name')
+    await user.click(screen.getByRole('button', { name: 'Continue: check the members' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Check the members' })).toBeInTheDocument()
+    expect(screen.queryByText(/came straight here/)).toBeNull()
+  })
+
+  it('goes back to the columns from the review of a skipped file, not to the upload', async () => {
+    const user = userEvent.setup()
+    renderWizard()
+    await upload(user, 'Name;Email\nAnna;anna@example.org\n')
+    await user.click(await screen.findByRole('button', { name: 'Back' }))
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'What is in each column?' })).toBeInTheDocument()
+  })
+
+  it('re-matches the columns when another row is marked as the column names', async () => {
+    const user = userEvent.setup()
+    renderWizard()
+    await upload(user)
+    await screen.findByText('We matched 4 of 5 columns. Check them, then continue.')
+
+    await user.click(screen.getByRole('button', { name: 'Change the header row' }))
+    expect(screen.getByRole('button', { name: 'Change the header row' })).toHaveAttribute('aria-expanded', 'true')
+    await user.click(screen.getByRole('radio', { name: /^Row 1/ }))
+
+    expect(await screen.findByText('To continue, choose which column has the name.')).toBeInTheDocument()
+    expect(screen.queryByText('We matched 4 of 5 columns. Check them, then continue.')).toBeNull()
+    await user.click(screen.getByRole('radio', { name: /^Row 2/ }))
+    expect(await screen.findByText('We matched 4 of 5 columns. Check them, then continue.')).toBeInTheDocument()
+    expect(choiceOf('Nombre')).toHaveTextContent('First name')
+  })
+
+  it('does not skip the columns when the file had to be read as Windows-1252', async () => {
+    const user = userEvent.setup()
+    renderWizard()
+    const input = document.querySelector('input[type="file"]') as HTMLInputElement
+    // Not UTF-8: the accented o is the single byte 0xF3 of Windows-1252
+    const bytes = new Uint8Array([
+      ...new TextEncoder().encode('Nombre;Correo electr'),
+      0xf3,
+      ...new TextEncoder().encode('nico\nAnna;anna@example.org\n'),
+    ])
+    await user.upload(input, new File([bytes], 'socis.csv', { type: 'text/csv' }))
+
+    expect(await screen.findByText('We recognised them all by their name.')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'What is in each column?' })).toBeInTheDocument()
+  })
+
+  it('does not say a file came straight to the review after another file that had to be matched', async () => {
+    const user = userEvent.setup()
+    renderWizard()
+    await upload(user, 'Name;Email\nAnna;anna@example.org\n')
+    await user.click(await screen.findByRole('button', { name: 'Choose another file' }))
+    await upload(user)
+
+    await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Check the members' })).toBeInTheDocument()
+    expect(screen.queryByText(/came straight here/)).toBeNull()
+  })
+
+  it('does not say a file came straight to the review when its columns are kept on the way back', async () => {
+    const user = userEvent.setup()
+    renderWizard()
+    await upload(user, 'Name;Email\nAnna;anna@example.org\n')
+    await user.click(await screen.findByRole('button', { name: 'Choose another file' }))
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'What is in each column?' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Continue: check the members' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Check the members' })).toBeInTheDocument()
+    expect(screen.queryByText(/came straight here/)).toBeNull()
+  })
+
+  it('refuses a header row with no member under it, and keeps the row that was marked', async () => {
+    const user = userEvent.setup()
+    renderWizard()
+    await upload(user, 'Nombre;Correo electrónico;Quota 2026\nAnna;anna@example.org;Sí\nPere;pere@example.org;No\n')
+    await screen.findByText('We matched 2 of 3 columns. Check them, then continue.')
+
+    await user.click(screen.getByRole('button', { name: 'Change the header row' }))
+    await user.click(screen.getByRole('radio', { name: /^Row 3/ }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'There are no members under that row. Mark the row with the column names.'
+    )
+    expect(screen.getByRole('radio', { name: /^Row 1/ })).toBeChecked()
+    expect(screen.getByRole('radio', { name: /^Row 3/ })).not.toBeChecked()
+    expect(screen.getByText('We matched 2 of 3 columns. Check them, then continue.')).toBeInTheDocument()
+  })
+
+  it('forgets the fixes made to the rows when another header row is marked', async () => {
+    const user = userEvent.setup()
+    renderWizard()
+    await upload(user)
+    await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+    const email = await screen.findByRole('textbox', { name: 'Email' })
+    await user.clear(email)
+    await user.type(email, 'pere@example.org{enter}')
+    await waitFor(() => expect(screen.queryByText('This email isn’t valid. Fix it, or import without it.')).toBeNull())
+
+    await user.click(screen.getByRole('button', { name: 'Back' }))
+    await user.click(screen.getByRole('button', { name: 'Change the header row' }))
+    await user.click(screen.getByRole('radio', { name: /^Row 1/ }))
+    await user.click(screen.getByRole('radio', { name: /^Row 2/ }))
+    await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+
+    expect(await screen.findByRole('textbox', { name: 'Email' })).toHaveValue('pere@')
+    expect(screen.getByText('This email isn’t valid. Fix it, or import without it.')).toBeInTheDocument()
+  })
+
+  it('checks more than 2,000 rows in chunks, one call after the other, and merges the verdicts in file order', async () => {
+    members.check.mockImplementation(async ({ members: sent }) =>
+      checked(
+        sent.map((member) =>
+          member.email === 'person2000@example.org' ? { status: 'changed', memberId: 'member-2000' } : { status: 'new' }
+        )
+      )
+    )
+    const user = userEvent.setup()
+    renderWizard()
+    const rows = Array.from({ length: 2001 }, (_, i) => `Person ${i};person${i}@example.org`)
+    await upload(user, ['Name;Email', ...rows].join('\n'))
+    await user.click(await screen.findByRole('button', { name: 'Continue' }))
+    await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+
+    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(2))
+    expect(members.check.mock.calls[0][0].members).toHaveLength(2000)
+    expect(members.check.mock.calls[1][0].members).toEqual([{ name: 'Person 2000', email: 'person2000@example.org' }])
+    // The 2,001st row is the one the second call answered as a change: the figures count both chunks
+    expect(await screen.findByRole('button', { name: 'Import 2,000 new members and update 1' })).toBeEnabled()
+  })
+
+  it('checks only the row whose fix was saved', async () => {
+    const user = userEvent.setup()
+    renderWizard()
+    await upload(user)
+    await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(1))
+
+    const email = await screen.findByRole('textbox', { name: 'Email' })
+    await user.clear(email)
+    await user.type(email, 'pere@example.org')
+    await user.click(screen.getByRole('button', { name: 'Save the fix' }))
+
+    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(2))
+    expect(members.check).toHaveBeenLastCalledWith({
+      members: [{ name: 'Pere', email: 'pere@example.org', memberNumber: '00124' }],
+    })
+  })
+
+  it('checks the kept row of a file duplicate again', async () => {
+    const user = userEvent.setup()
+    renderWizard()
+    await upload(user, 'Name;Email\nAnna;same@example.org\nAnna;same@example.org\n')
+    await screen.findByText(/^We recognised all 2 columns/)
+    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(1))
+
+    await user.click(await screen.findByRole('button', { name: 'Keep this one, row 3' }))
+
+    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(2))
+    expect(members.check).toHaveBeenLastCalledWith({ members: [{ name: 'Anna', email: 'same@example.org' }] })
+  })
+
+  it('checks the row left in a file duplicate again when its twin is left out', async () => {
+    const user = userEvent.setup()
+    renderWizard()
+    await upload(user, 'Name;Email\nAnna;same@example.org\nAnna;same@example.org\n')
+    await screen.findByText(/^We recognised all 2 columns/)
+    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(1))
+
+    await user.click(await screen.findByRole('button', { name: 'Don’t import it, row 2' }))
+
+    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(2))
+    expect(members.check).toHaveBeenLastCalledWith({ members: [{ name: 'Anna', email: 'same@example.org' }] })
+  })
+
+  it('reopens a file duplicate settled by leaving out its twin', async () => {
+    const user = userEvent.setup()
+    renderWizard()
+    await upload(user, 'Name;Email\nAnna;same@example.org\nAnna;same@example.org\n')
+    await screen.findByText(/^We recognised all 2 columns/)
+
+    await user.click(await screen.findByRole('button', { name: 'Don’t import it, row 2' }))
+    await user.click(await screen.findByRole('button', { name: 'Look at it again, row 2' }))
+
+    expect(await screen.findByRole('button', { name: 'Keep this one, row 2' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Keep this one, row 3' })).toBeInTheDocument()
+  })
+
+  it('imports an unchanged member whose only new value is a password, which the check cannot compare', async () => {
+    setReactProvidersMock({
+      useOrganization: () => ({ organization: { address: '0x00000000000000000000000000000000000000AA' } }),
+    })
+    members.check.mockImplementation(async ({ members: sent }) =>
+      checked(sent.map(() => ({ status: 'unchanged', memberId: 'member-1' })))
+    )
+    const user = userEvent.setup()
+    renderWizard()
+    await upload(user, 'Name;Email;Password\nAnna;anna@example.org;Secret123\n')
+    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(1))
+
+    const submit = await screen.findByRole('button', { name: 'Import the mobile or password of 1 member' })
+    expect(submit).toBeEnabled()
+    await user.click(submit)
+    await waitFor(() =>
+      expect(members.mutateAsync).toHaveBeenCalledWith(
+        expect.objectContaining({
+          members: [
+            expect.objectContaining({ id: 'member-1', email: 'anna@example.org', password: expect.any(String) }),
+          ],
+        })
+      )
+    )
+  })
+
+  it('does not judge the kept row a duplicate again when the file is checked again', async () => {
+    // The server marks a later copy of a row in the same request as a duplicate
+    members.check.mockImplementation(async ({ members: sent }) =>
+      checked(
+        sent.map((_, index) =>
+          sent.length > 1 && index === 1 ? { status: 'review', reason: 'duplicateInFile' } : { status: 'new' }
+        )
+      )
+    )
+    const user = userEvent.setup()
+    renderWizard()
+    await upload(user, 'Name;Email\nAnna;same@example.org\nAnna;same@example.org\n')
+    await screen.findByText(/^We recognised all 2 columns/)
+    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(1))
+
+    await user.click(await screen.findByRole('button', { name: 'Keep this one, row 3' }))
+    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(2))
+    await user.click(await screen.findByRole('button', { name: 'Back' }))
+    await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+
+    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(3))
+    expect(members.check).toHaveBeenLastCalledWith({ members: [{ name: 'Anna', email: 'same@example.org' }] })
+    expect(await screen.findByRole('button', { name: 'Import 1 new member' })).toBeEnabled()
+  })
+
+  it('offers a retry when the check fails, and checks the file again', async () => {
+    members.check.mockRejectedValueOnce(new Error('offline'))
+    const user = userEvent.setup()
+    renderWizard()
+    await upload(user)
+    await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+
+    expect(await screen.findByText('The file could not be checked.')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+
+    expect(await screen.findByText(/1 to fix here · 0 kept in Members for later/)).toBeInTheDocument()
+    expect(members.check).toHaveBeenCalledTimes(2)
+  })
+
+  it('imports the rows the check sends as upserts, with their ids and without the values they are left without', async () => {
+    setReactProvidersMock({
+      useOrganization: () => ({ organization: { address: '0x00000000000000000000000000000000000000AA' } }),
+    })
+    members.check.mockImplementation(async ({ members: sent }) =>
+      checked(
+        sent.map((member) => (member.name === 'Anna' ? { status: 'changed', memberId: 'member-1' } : { status: 'new' }))
+      )
+    )
+    const user = userEvent.setup()
+    renderWizard()
+    await upload(
+      user,
+      'Nombre;Correo electrónico;Teléfono;Nº colegiado;Quota 2026\nAnna;anna@example.org;612 345 678;00123;Sí\nPere;pere@;;00124;No\nJoan;joan@;;00125;No\n'
+    )
+    await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+
+    // Pere's email is left out, Joan is not imported at all
+    await user.click((await screen.findAllByRole('button', { name: 'Import it without email' }))[0])
+    await user.click((await screen.findAllByRole('button', { name: 'Don’t import it' }))[1])
+    await user.click(await screen.findByRole('button', { name: 'Import 1 new member and update 1' }))
+
+    await waitFor(() => expect(members.mutateAsync).toHaveBeenCalledTimes(1))
+    expect(members.mutateAsync).toHaveBeenCalledWith({
+      members: [
+        { id: 'member-1', name: 'Anna', email: 'anna@example.org', phone: '612345678', memberNumber: '00123' },
+        { name: 'Pere', memberNumber: '00124' },
+      ],
+      source: { name: 'colegiados.csv' },
+    })
+    expect(localStorage.getItem('memberbaseImportJobId:0xabc')).toBe('job-1')
+    expect(await screen.findByRole('heading', { name: 'Importing the members' })).toBeInTheDocument()
+  })
+
+  it('drops the answer of a check that was superseded by a newer run of the file', async () => {
+    const older = deferred<ReturnType<typeof checked>>()
+    members.check.mockImplementationOnce(() => older.promise)
+    const user = userEvent.setup()
+    renderWizard()
+    await upload(user)
+    await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(1))
+
+    // Back and on again while the first check is still out: the second run answers, the first comes late
+    await user.click(screen.getByRole('button', { name: 'Back' }))
+    await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+    await importWithoutEmail(user)
+    await screen.findByRole('button', { name: 'Import 2 new members' })
+
+    older.resolve(
+      checked([
+        { status: 'changed', memberId: 'member-1' },
+        { status: 'changed', memberId: 'member-2' },
+      ])
+    )
+    await flush()
+    expect(screen.getByRole('button', { name: 'Import 2 new members' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /and update/ })).toBeNull()
+  })
+
+  it('keeps the newer answer of a row whose older answer arrives last', async () => {
+    const older = deferred<ReturnType<typeof checked>>()
+    const user = userEvent.setup()
+    renderWizard()
+    await upload(user, 'Name;Email\nAnna;same@example.org\nAnna;same@example.org\n')
+    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(1))
+
+    members.check.mockImplementationOnce(() => older.promise)
+    await user.click(await screen.findByRole('button', { name: 'Keep this one, row 3' }))
+    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(2))
+    // Reopening the group puts row 2 back in the check, and keeping row 3 again leaves it out once more
+    await user.click(await screen.findByRole('button', { name: 'Look at it again, row 3' }))
+    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(3))
+    members.check.mockImplementationOnce(async () => checked([{ status: 'new' }]))
+    await user.click(await screen.findByRole('button', { name: 'Keep this one, row 3' }))
+    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(4))
+
+    older.resolve(checked([{ status: 'changed', memberId: 'member-1' }]))
+    await flush()
+    expect(screen.getByRole('button', { name: 'Import 1 new member' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /and update/ })).toBeNull()
+  })
+
+  describe('labels', () => {
+    const socis = { id: 'l1', name: 'Socis', membersCount: 0, createdAt: '', updatedAt: '' }
+
+    // Anna is a member already (with the label, when `labelled`), Pere is new
+    const annaChanged = (labelled: boolean) =>
+      members.check.mockImplementation(async ({ members: sent }) =>
+        checked(
+          sent.map((member) =>
+            member.name === 'Anna'
+              ? { status: 'changed', memberId: 'member-1', ...(labelled ? { newLabels: ['l1'] } : {}) }
+              : { status: 'new' }
+          )
+        )
+      )
+
+    it('creates the label a column names before the import, and sends its id to each member', async () => {
+      const user = userEvent.setup()
+      renderWizard()
+      await upload(user)
+      await user.click(await screen.findByRole('button', { name: 'Show it' }))
+      await user.click(screen.getByRole('combobox', { name: 'Quota 2026' }))
+      await user.click(await screen.findByRole('option', { name: 'Labels (you pick the values)' }))
+      await user.click(screen.getByRole('checkbox', { name: 'Sí' }))
+      await user.click(screen.getByRole('button', { name: 'Continue: check the members' }))
+
+      await importWithoutEmail(user)
+      await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
+
+      expect(members.createLabel).toHaveBeenCalledTimes(1)
+      expect(members.createLabel).toHaveBeenCalledWith('Sí')
+      expect(members.mutateAsync).toHaveBeenCalledWith({
+        members: [
+          { name: 'Anna', email: 'anna@example.org', phone: '612345678', memberNumber: '00123', labels: ['new-Sí'] },
+          { name: 'Pere', memberNumber: '00124' },
+        ],
+        source: { name: 'colegiados.csv' },
+      })
+    })
+
+    it('stops the import when a label cannot be created, and says why', async () => {
+      members.createLabel.mockRejectedValue(
+        new ApiError(
+          { error: 'raw backend message', code: ErrorCode.MaxLabelsReached },
+          new Response(null, { status: 409 })
+        )
+      )
+      const user = userEvent.setup()
+      renderWizard()
+      await upload(user)
+      await user.click(await screen.findByRole('button', { name: 'Show it' }))
+      await user.click(screen.getByRole('combobox', { name: 'Quota 2026' }))
+      await user.click(await screen.findByRole('option', { name: 'Labels (you pick the values)' }))
+      await user.click(screen.getByRole('checkbox', { name: 'Sí' }))
+      await user.click(screen.getByRole('button', { name: 'Continue: check the members' }))
+
+      await importWithoutEmail(user)
+      await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
+
+      expect(
+        await screen.findByText('You have reached the limit of labels. Delete one to create another.')
+      ).toBeInTheDocument()
+      expect(members.mutateAsync).not.toHaveBeenCalled()
+    })
+
+    it('sends a label of the box to every member, and to the check, when it goes to everyone in the file', async () => {
+      members.labels = [socis]
+      annaChanged(true)
+      const user = userEvent.setup()
+      renderWizard()
+      await upload(user)
+      await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+      await importWithoutEmail(user)
+
+      await user.click(await screen.findByRole('checkbox', { name: 'Socis' }))
+      await waitFor(() => expect(members.check).toHaveBeenLastCalledWith(expect.objectContaining({ labels: ['l1'] })))
+      await user.click(screen.getByRole('radio', { name: 'Everyone in the file (2 members)' }))
+      await user.click(await screen.findByRole('button', { name: 'Import 1 new member and update 1' }))
+
+      expect(members.mutateAsync).toHaveBeenCalledWith({
+        members: [
+          { id: 'member-1', name: 'Anna', email: 'anna@example.org', phone: '612345678', memberNumber: '00123' },
+          { name: 'Pere', memberNumber: '00124' },
+        ],
+        labels: ['l1'],
+        source: { name: 'colegiados.csv' },
+      })
+    })
+
+    it('sends a label of the box only to the new members, by default', async () => {
+      members.labels = [socis]
+      annaChanged(true)
+      const user = userEvent.setup()
+      renderWizard()
+      await upload(user)
+      await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+      await importWithoutEmail(user)
+
+      await user.click(await screen.findByRole('checkbox', { name: 'Socis' }))
+      await waitFor(() => expect(members.check).toHaveBeenLastCalledWith(expect.objectContaining({ labels: ['l1'] })))
+      await user.click(await screen.findByRole('button', { name: 'Import 1 new member and update 1' }))
+
+      expect(members.mutateAsync).toHaveBeenCalledWith({
+        members: [
+          { id: 'member-1', name: 'Anna', email: 'anna@example.org', phone: '612345678', memberNumber: '00123' },
+          { name: 'Pere', memberNumber: '00124', labels: ['l1'] },
+        ],
+        source: { name: 'colegiados.csv' },
+      })
+    })
+
+    it('keeps the labels box and its focus when a label is ticked, and checks nothing again', async () => {
+      members.labels = [socis]
+      annaChanged(true)
+      const user = userEvent.setup()
+      renderWizard()
+      await upload(user)
+      await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+      await importWithoutEmail(user)
+
+      const box = await screen.findByRole('checkbox', { name: 'Socis' })
+      const checks = members.check.mock.calls.length
+      await user.click(box)
+
+      expect(screen.getByRole('checkbox', { name: 'Socis' })).toBe(box)
+      expect(box).toHaveFocus()
+      expect(screen.getByRole('checkbox', { name: 'Socis' })).toBeChecked()
+      expect(members.check).toHaveBeenCalledTimes(checks)
+    })
+
+    it('imports a file whose members are all unchanged when a label is added to them', async () => {
+      members.labels = [socis]
+      members.check.mockImplementation(async ({ members: sent }) =>
+        checked(sent.map((_, index) => ({ status: 'unchanged', memberId: `member-${index}`, newLabels: ['l1'] })))
+      )
+      const user = userEvent.setup()
+      renderWizard()
+      await upload(
+        user,
+        'Nombre;Correo electrónico;Nº colegiado\nAnna;anna@example.org;00123\nPere;pere@example.org;00124'
+      )
+      // Every column is known, so the file goes straight to the check
+      expect(await screen.findByRole('button', { name: 'Nothing to import' })).toBeInTheDocument()
+
+      await user.click(await screen.findByRole('checkbox', { name: 'Socis' }))
+      await user.click(await screen.findByRole('button', { name: 'Label 2 members' }))
+
+      expect(members.mutateAsync).toHaveBeenCalledWith({
+        members: [
+          { id: 'member-0', name: 'Anna', email: 'anna@example.org', memberNumber: '00123' },
+          { id: 'member-1', name: 'Pere', email: 'pere@example.org', memberNumber: '00124' },
+        ],
+        labels: ['l1'],
+        source: { name: 'colegiados.csv' },
+      })
+    })
+
+    it('sends the id of an existing label a column value names, without creating it', async () => {
+      members.labels = [socis]
+      const user = userEvent.setup()
+      renderWizard()
+      await upload(
+        user,
+        'Nombre;Correo electrónico;Nº colegiado;Grupo\nAnna;anna@example.org;00123;Socis\nPere;pere@example.org;00124;Junta'
+      )
+      await user.click(await screen.findByRole('button', { name: 'Show it' }))
+      await user.click(screen.getByRole('combobox', { name: 'Grupo' }))
+      await user.click(await screen.findByRole('option', { name: 'Labels (you pick the values)' }))
+      await user.click(screen.getByRole('checkbox', { name: 'Socis' }))
+      await user.click(screen.getByRole('checkbox', { name: 'Junta' }))
+      await user.click(screen.getByRole('button', { name: 'Continue: check the members' }))
+      await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
+
+      expect(members.createLabel).toHaveBeenCalledTimes(1)
+      expect(members.createLabel).toHaveBeenCalledWith('Junta')
+      expect(members.mutateAsync).toHaveBeenCalledWith({
+        members: [
+          { name: 'Anna', email: 'anna@example.org', memberNumber: '00123', labels: ['l1'] },
+          { name: 'Pere', email: 'pere@example.org', memberNumber: '00124', labels: ['new-Junta'] },
+        ],
+        source: { name: 'colegiados.csv' },
+      })
+    })
+
+    it('does not create a label again when the import is refused after the create', async () => {
+      members.createLabel.mockImplementation(async (name: string) => {
+        const created = { id: `new-${name}`, name, membersCount: 0, createdAt: '', updatedAt: '' }
+        members.labels = [...members.labels, created]
+        return created
+      })
+      members.mutateAsync.mockRejectedValueOnce(new Error('quota reached'))
+      const user = userEvent.setup()
+      renderWizard()
+      await upload(user)
+      await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+      await importWithoutEmail(user)
+      await user.click(await screen.findByRole('checkbox', { name: 'A new one' }))
+      await user.type(screen.getByRole('textbox', { name: 'Name of the new label' }), 'Lectores')
+
+      await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
+      expect(await screen.findByText('quota reached')).toBeInTheDocument()
+      await waitFor(() =>
+        expect(members.check).toHaveBeenLastCalledWith(expect.objectContaining({ labels: ['new-Lectores'] }))
+      )
+      await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
+
+      expect(members.createLabel).toHaveBeenCalledTimes(1)
+      expect(members.mutateAsync).toHaveBeenCalledTimes(2)
+      expect(members.mutateAsync).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          members: [
+            {
+              name: 'Anna',
+              email: 'anna@example.org',
+              phone: '612345678',
+              memberNumber: '00123',
+              labels: ['new-Lectores'],
+            },
+            { name: 'Pere', memberNumber: '00124', labels: ['new-Lectores'] },
+          ],
+        })
+      )
+    })
+
+    it('says the labels must be fixed, and keeps the import waiting, when the new name is taken', async () => {
+      members.labels = [socis]
+      const user = userEvent.setup()
+      renderWizard()
+      await upload(user)
+      await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+      await importWithoutEmail(user)
+      await user.click(await screen.findByRole('checkbox', { name: 'A new one' }))
+      await user.type(screen.getByRole('textbox', { name: 'Name of the new label' }), 'Socis')
+
+      expect(await screen.findByText('Fix the labels above to import.')).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Import 2 new members' })).toHaveAttribute('aria-disabled', 'true')
+    })
+
+    it('forgets the labels ticked for a file when another file is chosen', async () => {
+      members.labels = [socis]
+      const user = userEvent.setup()
+      renderWizard()
+      await upload(user)
+      await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+      await importWithoutEmail(user)
+      await user.click(await screen.findByRole('checkbox', { name: 'Socis' }))
+
+      await user.click(screen.getByRole('button', { name: 'Choose another file' }))
+      await upload(user)
+      await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+      await importWithoutEmail(user)
+
+      expect(await screen.findByRole('checkbox', { name: 'Socis' })).not.toBeChecked()
+    })
+
+    it('does not check the file again while a label created at submit is imported', async () => {
+      members.createLabel.mockImplementation(async (name: string) => {
+        const created = { id: `new-${name}`, name, membersCount: 0, createdAt: '', updatedAt: '' }
+        members.labels = [...members.labels, created]
+        return created
+      })
+      const user = userEvent.setup()
+      renderWizard()
+      await upload(user)
+      await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+      await importWithoutEmail(user)
+      await user.click(await screen.findByRole('checkbox', { name: 'A new one' }))
+      await user.type(screen.getByRole('textbox', { name: 'Name of the new label' }), 'Lectores')
+      const checks = members.check.mock.calls.length
+
+      await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
+
+      expect(await screen.findByRole('heading', { name: 'Importing the members' })).toBeInTheDocument()
+      expect(members.createLabel).toHaveBeenCalledTimes(1)
+      expect(members.check).toHaveBeenCalledTimes(checks)
+    })
+
+    it('keeps the answer of a fix saved while a quiet re-check is in flight', async () => {
+      // The quiet re-check (the second request) is held back until the fix has been answered
+      const stale = deferred<ReturnType<typeof checked>>()
+      members.check.mockImplementation(async ({ members: sent }) => {
+        if (members.check.mock.calls.length === 2) return stale.promise
+        return checked(sent.map(() => ({ status: 'new' })))
+      })
+      const user = userEvent.setup()
+      renderWizard()
+      await upload(user)
+      await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+      // A label appears while the review is open: the rows are checked again for it
+      members.labels = [socis]
+      await user.click(await screen.findByRole('checkbox', { name: 'A new one' }))
+      await waitFor(() => expect(members.check).toHaveBeenCalledTimes(2))
+
+      const email = await screen.findByRole('textbox', { name: 'Email' })
+      await user.clear(email)
+      await user.type(email, 'pere@example.org')
+      await user.click(screen.getByRole('button', { name: 'Save the fix' }))
+      await waitFor(() => expect(members.check).toHaveBeenCalledTimes(3))
+
+      // Pere's answer from the quiet run says he is someone already listed: it must not replace the fix's answer
+      stale.resolve(
+        checked([
+          { status: 'new' },
+          { status: 'changed', memberId: 'stale-id', changes: [{ field: 'name', from: 'Old' }] },
+        ])
+      )
+      await flush()
+      expect(await screen.findByRole('button', { name: 'Import 2 new members' })).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /update/ })).toBeNull()
+    })
+  })
+
+  describe('the result and undo', () => {
+    const finished = (result: Record<string, number>) => {
+      members.job = { jobId: 'job-1', status: 'completed', result: { total: 5, progress: 100, ...result }, errors: [] }
+    }
+    const future = (ms = 3_600_000) => new Date(Date.now() + ms).toISOString()
+    const record = (patch: Record<string, unknown> = {}) => ({
+      id: 'import-1',
+      jobId: 'job-1',
+      status: 'completed',
+      source: { name: 'colegiados.csv' },
+      labels: [],
+      total: 2,
+      added: 2,
+      updated: 0,
+      unchanged: 0,
+      review: 0,
+      createdAt: new Date().toISOString(),
+      completedAt: new Date().toISOString(),
+      revertibleUntil: future(),
+      revertedAt: null,
+      revertJobId: null,
+      ...patch,
+    })
+
+    it('shows the figures that are not zero, the members now, and the links to them', async () => {
+      finished({ added: 2, unchanged: 3, review: 1 })
+      members.existing = 5
+      const user = userEvent.setup()
+      renderWizard()
+      await importFile(user)
+
+      expect(await screen.findByText('Already the same')).toBeInTheDocument()
+      expect(screen.getByText('Kept for review')).toBeInTheDocument()
+      expect(screen.queryByText('Updated')).toBeNull()
+      expect(screen.queryByText('Not imported')).toBeNull()
+      expect(screen.getByText(/You now have/).closest('p')).toHaveTextContent('You now have 5 members.')
+      expect(screen.getByText('1 member is waiting in “To review”')).toBeInTheDocument()
+
+      await user.click(screen.getByRole('button', { name: 'Review them now' }))
+      expect(track).toHaveBeenCalledWith({ name: 'members_import_next_clicked', props: { next: 'review' } })
+      expect(await screen.findByRole('heading', { name: 'Members' })).toBeInTheDocument()
+    })
+
+    it('says one member in the singular', async () => {
+      finished({ added: 1 })
+      members.existing = 1
+      const user = userEvent.setup()
+      renderWizard()
+      await importFile(user)
+
+      expect(await screen.findByText(/You now have/)).toHaveTextContent('You now have 1 member.')
+    })
+
+    it('shows the members now only once the count was fetched after the import', async () => {
+      finished({ added: 2 })
+      members.existing = 3
+      members.countAt = 0
+      const user = userEvent.setup()
+      renderWizard()
+      await importFile(user)
+
+      expect(await screen.findByRole('heading', { name: '2 members added' })).toBeInTheDocument()
+      expect(screen.queryByText(/You now have/)).toBeNull()
+    })
+
+    it('leaves out the links whose count is zero', async () => {
+      finished({ added: 2 })
+      const user = userEvent.setup()
+      renderWizard()
+      await importFile(user)
+
+      await user.click(await screen.findByRole('button', { name: 'Show the 2 new members' }))
+      expect(track).toHaveBeenCalledWith({ name: 'members_import_next_clicked', props: { next: 'new_members' } })
+      expect(await screen.findByRole('heading', { name: 'Members' })).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Review them now' })).toBeNull()
+      expect(screen.queryByText('Kept for review')).toBeNull()
+    })
+
+    it('says a failed import changed nothing, and offers a retry and a way back', async () => {
+      members.existing = 2
+      // The count was fetched before the import, and a failed job refetches nothing
+      members.countAt = 0
+      members.job = { jobId: 'job-1', status: 'failed', result: { added: 0, total: 2, progress: 0 }, errors: [] }
+      const user = userEvent.setup()
+      renderWizard()
+      await importFile(user)
+
+      expect(await screen.findByRole('heading', { name: 'It could not be imported' })).toBeInTheDocument()
+      expect(screen.getByText('No member was added or changed.')).toBeInTheDocument()
+      expect(screen.getByText('You have the same 2 members as before.')).toBeInTheDocument()
+      expect(screen.queryByText(/may already have been added/)).toBeNull()
+      expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Back to members' })).toBeInTheDocument()
+    })
+
+    it('says the labels it created before a failed import stay', async () => {
+      members.countAt = 0
+      members.createLabel.mockImplementation(async (name: string) => {
+        const created = { id: `new-${name}`, name, membersCount: 0, createdAt: '', updatedAt: '' }
+        members.labels = [...members.labels, created]
+        return created
+      })
+      members.job = { jobId: 'job-1', status: 'failed', result: { added: 0, total: 2, progress: 0 }, errors: [] }
+      const user = userEvent.setup()
+      renderWizard()
+      await upload(user)
+      await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+      await importWithoutEmail(user)
+      await user.click(await screen.findByRole('checkbox', { name: 'A new one' }))
+      await user.type(screen.getByRole('textbox', { name: 'Name of the new label' }), 'Lectores')
+      await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
+
+      expect(await screen.findByRole('heading', { name: 'It could not be imported' })).toBeInTheDocument()
+      expect(screen.getByText('The label “Lectores” was created before the import, and it stays.')).toBeInTheDocument()
+      expect(screen.getByText('No member was added or changed.')).toBeInTheDocument()
+    })
+
+    it('shows the undo line until its window passes, and only for a completed import', async () => {
+      finished({ added: 2 })
+      members.record = record()
+      const user = userEvent.setup()
+      const first = renderWizard()
+      await importFile(user)
+      expect(await screen.findByText(/^Wrong file\? You can undo it until/)).toBeInTheDocument()
+      first.unmount()
+
+      members.record = record({ revertibleUntil: future(-1000) })
+      renderWizard()
+      await upload(user)
+      await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+      await importWithoutEmail(user)
+      await user.click(screen.getByRole('button', { name: 'Import 2 new members' }))
+      expect(await screen.findByRole('heading', { name: '2 members added' })).toBeInTheDocument()
+      expect(screen.queryByText(/^Wrong file\?/)).toBeNull()
+    })
+
+    it('hides the undo line once the import is no longer completed', async () => {
+      finished({ added: 2 })
+      members.record = record({ status: 'reverted' })
+      const user = userEvent.setup()
+      renderWizard()
+      await importFile(user)
+
+      expect(await screen.findByRole('heading', { name: '2 members added' })).toBeInTheDocument()
+      expect(screen.queryByText(/^Wrong file\?/)).toBeNull()
+    })
+
+    it('undoes the import after its confirmation, and then says so', async () => {
+      finished({ added: 2 })
+      members.record = record()
+      members.existing = 3
+      members.revertJob = { jobId: 'revert-1', status: 'completed', result: { removed: 2 }, errors: [] }
+      const user = userEvent.setup()
+      renderWizard()
+      await importFile(user)
+
+      await user.click(await screen.findByRole('button', { name: 'Undo this import' }))
+      await user.click(await screen.findByRole('button', { name: 'Yes, undo it' }))
+      expect(revert.mutate).toHaveBeenCalledWith('import-1')
+
+      act(() => revert.set({ isPending: true }))
+      expect(screen.getByRole('dialog')).toBeInTheDocument()
+      act(() => revert.set({ isPending: false, data: { jobId: 'revert-1' } }))
+      const undone = await screen.findByRole('heading', { name: 'Import undone' })
+      expect(undone).toHaveFocus()
+      expect(screen.getByText(/members again/).closest('p')).toHaveTextContent('You have 3 members again.')
+      expect(screen.getByText('2 new members were removed.')).toBeInTheDocument()
+      expect(screen.queryByText('One member got back the data it had.')).toBeNull()
+    })
+
+    it('says one member in the singular after an undo', async () => {
+      finished({ added: 2 })
+      members.record = record()
+      members.existing = 1
+      members.revertJob = { jobId: 'revert-1', status: 'completed', result: { removed: 1 }, errors: [] }
+      const user = userEvent.setup()
+      renderWizard()
+      await importFile(user)
+
+      await user.click(await screen.findByRole('button', { name: 'Undo this import' }))
+      await user.click(await screen.findByRole('button', { name: 'Yes, undo it' }))
+      act(() => revert.set({ isPending: false, data: { jobId: 'revert-1' } }))
+      await screen.findByRole('heading', { name: 'Import undone' })
+      expect(screen.getByText(/member again/).closest('p')).toHaveTextContent('You have 1 member again.')
+    })
+
+    it.each([
+      [40913, { memberIds: ['m1', 'm2'] }, '2 members were edited since this import.', true],
+      [40912, undefined, 'The time to undo this import has passed.', false],
+      [40911, undefined, 'This import can no longer be undone.', false],
+      [40173, undefined, 'A member this import added already has their ballot in a vote in progress.', true],
+    ])('shows refusal %i in place and nothing else changes', async (code, data, message, stillUndoable) => {
+      finished({ added: 2 })
+      members.record = record()
+      const user = userEvent.setup()
+      renderWizard()
+      await importFile(user)
+
+      await user.click(await screen.findByRole('button', { name: 'Undo this import' }))
+      await user.click(await screen.findByRole('button', { name: 'Yes, undo it' }))
+      act(() => revert.set({ error: new ApiError({ error: 'refused', code, data }) }))
+
+      expect(await screen.findByRole('alert')).toHaveTextContent('The import was not undone. Nothing changed.')
+      expect(screen.getByRole('alert')).toHaveTextContent(message)
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+      expect(screen.queryByText(/^Wrong file\?/) !== null).toBe(stillUndoable)
+    })
+
+    it('says it cannot tell whether the undo ran when the job poll gives up', async () => {
+      finished({ added: 2 })
+      members.record = record()
+      members.revertLost = true
+      const user = userEvent.setup()
+      renderWizard()
+      await importFile(user)
+
+      act(() => revert.set({ data: { jobId: 'revert-1' } }))
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'We could not confirm whether this import was undone. Reload the page to see its current state.'
+      )
+    })
+
+    it('retries a failed undo that the record says can be sent again', async () => {
+      finished({ added: 2 })
+      members.record = record({ status: 'revertFailed' })
+      members.revertJob = { jobId: 'revert-1', status: 'failed', errors: [] }
+      const user = userEvent.setup()
+      renderWizard()
+      await importFile(user)
+
+      act(() => revert.set({ data: { jobId: 'revert-1' } }))
+      await user.click(await screen.findByRole('button', { name: 'Try again' }))
+      expect(revert.mutate).toHaveBeenCalledWith('import-1')
+    })
   })
 })

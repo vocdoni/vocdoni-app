@@ -20,9 +20,6 @@ export type DuplicateGroup = {
   rows: number[]
 }
 
-/** Who can get a voting code: by email, by SMS only, or not yet */
-export type Readiness = 'email' | 'sms' | 'none'
-
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const PHONE_PATTERN = /^\+?[1-9]\d{7,14}$/
 
@@ -49,12 +46,6 @@ export const rowIssues = (record: MemberRecord): RowIssue[] => {
   if (filled(record.phone) && !isValidPhone(record.phone)) issues.push({ kind: 'invalid_phone', field: 'phone' })
   if (hasInvalidPassword(record)) issues.push({ kind: 'invalid_password', field: 'password' })
   return issues
-}
-
-const readinessOf = (record: MemberRecord): Readiness => {
-  if (isValidEmail(record.email)) return 'email'
-  if (isValidPhone(record.phone)) return 'sms'
-  return 'none'
 }
 
 const DUPLICATE_KEYS: DuplicateKey[] = ['memberNumber', 'email', 'nationalId']
@@ -113,10 +104,3 @@ export const detectIssues = (records: MemberRecord[]): IssueReport => ({
   rows: records.map(rowIssues),
   duplicates: findDuplicates(records),
 })
-
-/** How many of these people can get a voting code by email, by SMS only, or neither yet. */
-export const countReadiness = (records: MemberRecord[]): Record<Readiness, number> => {
-  const counts: Record<Readiness, number> = { email: 0, sms: 0, none: 0 }
-  records.forEach((record) => counts[readinessOf(record)]++)
-  return counts
-}

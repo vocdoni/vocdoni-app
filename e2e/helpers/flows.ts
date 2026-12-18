@@ -91,8 +91,9 @@ export const signUpWithOrganization = async (page: Page, organizationName: strin
 }
 
 /**
- * Imports members through the import wizard: upload → columns auto-matched and
- * reviewed → submit → receipt → wait until the members table actually lists them.
+ * Imports members through the import wizard: upload → review, which checks the file first and enables its
+ * submit once the check has answered (the columns step is skipped when every column is known by its name) →
+ * submit → receipt → wait until the members table actually lists them.
  *
  * The completion check is the members table, not the progress banner: the
  * banner is an intermediate signal, whereas "the members are in the memberbase"
@@ -108,7 +109,7 @@ export const importMembers = async (page: Page, members: TestMember[]): Promise<
   await page.getByTestId('members-import-open').click()
   await expect(page).toHaveURL(/\/admin\/memberbase\/import/)
 
-  // The headers are the field ids, so the wizard matches every column by itself
+  // The headers are the field ids, so the wizard knows every column and goes straight to the review
   const fileInput = page.locator('input[type="file"]').first()
   await expect(fileInput).toBeAttached()
   await fileInput.setInputFiles({
@@ -116,11 +117,11 @@ export const importMembers = async (page: Page, members: TestMember[]): Promise<
     mimeType: 'text/csv',
     buffer: membersCsv(members),
   })
-  await expect(page.locator('[data-step="match"]')).toBeVisible()
-  await page.locator('[data-step="match"] button[type="submit"]').click()
-
   await expect(page.locator('[data-step="review"]')).toBeVisible()
-  await page.locator('[data-step="review"] button[type="submit"]').click()
+  // The review runs the check first: its submit is enabled once the check has answered
+  const submit = page.locator('[data-step="review"] button[type="submit"]')
+  await expect(submit).toBeEnabled({ timeout: 60_000 })
+  await submit.click()
   await expect(page.locator('[data-step="done"]')).toBeVisible()
 
   await page.goto('/admin/memberbase/members')

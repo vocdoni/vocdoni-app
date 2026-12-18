@@ -82,6 +82,18 @@ describe('mapFailedRows', () => {
     expect(unplaced.map((error) => error.reason)).toEqual(['batch'])
   })
 
+  it('keeps a full-name column as written in the file', () => {
+    const file = { header: ['Nom i cognoms', 'Correu'], rows: [['Anna Puig', 'a@']] }
+    const targets: ColumnTarget[] = ['fullName', 'email']
+    const records: MemberRecord[] = [{ email: 'anna@x.org' }]
+    const { rows } = mapFailedRows(['line 1: invalid email "a@"'], [0], table)
+    const csv = toCsv(
+      failedRowsSheet(file, targets, records, rows, 'Problem', () => 'The email is not valid'),
+      csvDialect('es')
+    )
+    expect(csv).toBe('﻿Nom i cognoms;Correu;Problem\r\nAnna Puig;anna@x.org;The email is not valid\r\n')
+  })
+
   it('builds a CSV with the kept columns, the review fixes and the problem', () => {
     const file = {
       header: ['Nom', 'Correu', 'Contrasenya', 'Notes', 'Ignored'],

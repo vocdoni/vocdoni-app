@@ -322,6 +322,13 @@ describe('MemberBulkActions: every matching member', () => {
     expect(mocks.selectAll).toHaveBeenCalledTimes(1)
   })
 
+  it('names the import in the select-all offer of a tracked import', () => {
+    renderBar({ ...rowsSelection, canSelectAll: true, matching: 30, unfiltered: false, filter: { importId: 'i1' } })
+
+    expect(screen.getByRole('button', { name: 'Select all 30 that match' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Select all 30 members' })).not.toBeInTheDocument()
+  })
+
   it('says every matching member is selected, with no offer left to make', () => {
     renderBar({
       ...rowsSelection,

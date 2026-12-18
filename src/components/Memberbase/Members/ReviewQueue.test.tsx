@@ -1,0 +1,207 @@
+import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { ApiError, ErrorCode } from '~components/Auth/api'
+import { createTestMemoryRouter, render, TestRouterProvider } from '~src/test-utils'
+import type { ReviewQueueItem } from '~src/queries/member-imports'
+import type { MemberMatchReason } from '~src/queries/member-imports'
+import type { Member } from '~src/queries/members'
+import { Routes } from '~routes'
+import { ReviewQueue } from './ReviewQueue'
+
+const hoisted = vi.hoisted(() => ({
+  queue: { data: undefined as unknown, isLoading: false, error: null as Error | null },
+  resolve: vi.fn(),
+  drop: vi.fn(),
+  toast: vi.fn(),
+  invalidate: vi.fn(() => Promise.resolve([])),
+}))
+
+vi.mock('react-router', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('react-router')>()),
+  useOutletContext: () => ({ debouncedSearch: '' }),
+}))
+
+vi.mock('~components/ui/useTableAsCards', () => ({ useTableAsCards: () => false }))
+
+vi.mock('~components/Toast', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('~components/Toast')>()),
+  useToast: () => hoisted.toast,
+}))
+
+vi.mock('~src/queries/member-imports', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('~src/queries/member-imports')>()
+  return {
+    ...actual,
+    useReviewQueue: () => hoisted.queue,
+    useResolveReviewItem: () => ({ mutate: hoisted.resolve, isPending: false, variables: undefined }),
+    useImportRecord: () => ({ data: undefined }),
+    useDropReviewItems: () => ({ mutate: hoisted.drop, isPending: false }),
+  }
+})
+
+vi.mock('~src/queries/members', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('~src/queries/members')>()
+  return { ...actual, useInvalidateMembers: () => hoisted.invalidate }
+})
+
+// The view header's census and labels are not under test
+vi.mock('~src/queries/groups', () => ({ useAllGroups: () => ({ data: undefined }) }))
+vi.mock('~src/queries/labels', () => ({ useLabels: () => ({ data: undefined }) }))
+vi.mock('~components/Memberbase/Members/useNavigateToVote', () => ({ useNavigateToVote: () => vi.fn() }))
+
+const member = (overrides: Partial<Member>): Member => ({
+  memberNumber: '',
+  name: '',
+  surname: '',
+  email: '',
+  password: '',
+  phone: '',
+  nationalId: '',
+  birthDate: '',
+  ...overrides,
+})
+
+const queued = (id: string, reason: MemberMatchReason, row: number, name: string, surname: string) =>
+  ({
+    id,
+    reason,
+    createdAt: '2026-12-01T10:00:00Z',
+    source: { importId: 'i1', name: 'socis.xlsx', row },
+    member: member({ memberNumber: `00${row}`, name, surname }),
+    candidates: [member({ id: `${id}-m`, name, surname: 'Old', memberNumber: '0001' })],
+  }) as ReviewQueueItem
+
+const setQueue = (items: ReviewQueueItem[], totalItems = items.length) => {
+  hoisted.queue.data = {
+    items,
+    pagination: { totalItems, currentPage: 1, lastPage: 1, previousPage: null, nextPage: null },
+  }
+}
+
+const renderQueue = () => {
+  const router = createTestMemoryRouter([{ path: '*', element: <ReviewQueue /> }], {
+    initialEntries: ['/admin/memberbase/members/1?view=review'],
+  })
+  render(<TestRouterProvider router={router} />)
+}
+
+const rowOf = (name: string) => screen.getByRole('cell', { name: new RegExp(name) }).closest('tr') as HTMLElement
+
+beforeEach(() => {
+  hoisted.queue.isLoading = false
+  hoisted.queue.error = null
+  hoisted.resolve.mockReset().mockImplementation((_vars, options) => options.onSuccess({ id: 'x' }))
+  hoisted.drop.mockReset()
+  hoisted.toast.mockReset()
+  hoisted.invalidate.mockClear()
+})
+
+describe('ReviewQueue rows', () => {
+  it('lists each member with its number, what to check, and the file and row it came from', () => {
+    setQueue([queued('r1', 'multipleMatches', 14, 'Ona', 'Sala Prat')])
+    renderQueue()
+
+    expect(screen.getByRole('heading', { name: 'To review' })).toBeInTheDocument()
+    expect(screen.getByText('1 member to review')).toBeInTheDocument()
+    const row = rowOf('Ona Sala Prat')
+    expect(within(row).getByText('0014')).toBeInTheDocument()
+    expect(within(row).getByText('Matches more than one member in your list')).toBeInTheDocument()
+    expect(within(row).getByText('socis.xlsx, row 14')).toBeInTheDocument()
+    expect(within(row).getByRole('button', { name: 'Review Ona Sala Prat' })).toBeInTheDocument()
+  })
+
+  it.each([
+    ['multipleMatches', 'Matches more than one member in your list'],
+    ['nameMismatch', 'Shares an email with a member of another name'],
+    ['nameMatch', 'Has the same name as a member, and their phone or password cannot be compared'],
+    ['identifierConflict', 'Has the same name, but another member number or national ID'],
+    ['duplicateInFile', 'Appears more than once in the file'],
+    ['censusConflict', 'Would be a second voter of a census'],
+  ] as const)('says in words what %s asks to check', (reason, words) => {
+    setQueue([queued('r1', reason, 2, 'Biel', 'Tarrés')])
+    renderQueue()
+
+    expect(within(rowOf('Biel Tarrés')).getByText(words)).toBeInTheDocument()
+  })
+
+  it('says nothing is left to review once the queue is empty', () => {
+    setQueue([], 0)
+    renderQueue()
+
+    expect(screen.getByText('Nothing left to review')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Review/ })).not.toBeInTheDocument()
+  })
+})
+
+describe('ReviewQueue pages', () => {
+  it('moves to the last page when answers empty the page it is on', () => {
+    hoisted.queue.data = {
+      items: [],
+      pagination: { totalItems: 3, currentPage: 2, lastPage: 1, previousPage: 1, nextPage: null },
+    }
+    const router = createTestMemoryRouter([{ path: Routes.dashboard.memberbase.members, element: <ReviewQueue /> }], {
+      initialEntries: ['/admin/memberbase/members/2?view=review'],
+    })
+    render(<TestRouterProvider router={router} />)
+
+    expect(router.state.location.pathname).toBe('/admin/memberbase/members/1')
+    expect(router.state.location.search).toBe('?view=review')
+    expect(router.state.historyAction).toBe('REPLACE')
+  })
+})
+
+describe('ReviewQueue sheet flow', () => {
+  it('opens the sheet on the row chosen, and moves to the next row once it is answered', async () => {
+    const user = userEvent.setup()
+    setQueue([queued('r1', 'nameMatch', 2, 'Biel', 'Tarrés'), queued('r2', 'duplicateInFile', 5, 'Carla', 'Balcells')])
+    renderQueue()
+
+    await user.click(screen.getByRole('button', { name: 'Review Biel Tarrés' }))
+    expect(screen.getByRole('dialog', { name: 'Biel Tarrés' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'No, add them as a new member' }))
+
+    expect(hoisted.resolve).toHaveBeenCalledWith({ itemId: 'r1', resolution: { action: 'create' } }, expect.anything())
+    expect(screen.getByRole('dialog', { name: 'Carla Balcells' })).toBeInTheDocument()
+  })
+
+  it('closes the sheet after the last row is answered', async () => {
+    const user = userEvent.setup()
+    setQueue([queued('r1', 'nameMatch', 2, 'Biel', 'Tarrés')])
+    renderQueue()
+
+    await user.click(screen.getByRole('button', { name: 'Review Biel Tarrés' }))
+    await user.click(screen.getByRole('button', { name: 'No, add them as a new member' }))
+
+    expect(screen.queryByRole('dialog', { name: 'Biel Tarrés' })).not.toBeInTheDocument()
+  })
+
+  it('drops a row from the sheet and moves to the next one', async () => {
+    const user = userEvent.setup()
+    hoisted.drop.mockImplementation((_vars, options) => options.onSuccess({ count: 1 }))
+    setQueue([queued('r1', 'nameMatch', 2, 'Biel', 'Tarrés'), queued('r2', 'duplicateInFile', 5, 'Carla', 'Balcells')])
+    renderQueue()
+
+    await user.click(screen.getByRole('button', { name: 'Review Biel Tarrés' }))
+    await user.click(screen.getByRole('button', { name: 'Don’t import it' }))
+
+    expect(hoisted.drop).toHaveBeenCalledWith({ ids: ['r1'] }, expect.anything())
+    expect(screen.getByRole('dialog', { name: 'Carla Balcells' })).toBeInTheDocument()
+  })
+
+  it('closes the sheet when the row was answered elsewhere (40191)', async () => {
+    const user = userEvent.setup()
+    hoisted.resolve.mockImplementation((_vars, options) =>
+      options.onError(new ApiError({ error: 'not found', code: ErrorCode.ReviewItemNotFound }))
+    )
+    setQueue([queued('r1', 'nameMatch', 2, 'Biel', 'Tarrés'), queued('r2', 'duplicateInFile', 5, 'Carla', 'Balcells')])
+    renderQueue()
+
+    await user.click(screen.getByRole('button', { name: 'Review Biel Tarrés' }))
+    await user.click(screen.getByRole('button', { name: 'No, add them as a new member' }))
+
+    expect(screen.queryByRole('dialog', { name: 'Biel Tarrés' })).not.toBeInTheDocument()
+    expect(hoisted.toast).toHaveBeenCalledWith(expect.objectContaining({ title: 'Someone already answered this one.' }))
+    expect(hoisted.invalidate).toHaveBeenCalled()
+  })
+})

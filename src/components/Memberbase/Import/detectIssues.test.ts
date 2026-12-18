@@ -1,4 +1,4 @@
-import { countReadiness, detectIssues, findDuplicates, isValidPhone, rowIssues } from './detectIssues'
+import { detectIssues, findDuplicates, isValidPhone, rowIssues } from './detectIssues'
 
 describe('rowIssues', () => {
   it('finds a bad email, a bad phone and no name', () => {
@@ -65,14 +65,13 @@ describe('findDuplicates', () => {
   })
 })
 
-describe('detectIssues and countReadiness', () => {
-  it('reports every row and who can get a code', () => {
+describe('detectIssues', () => {
+  it('reports every row and the duplicates', () => {
     const records = [
       { name: 'Anna', email: 'anna@x.org' },
       { name: 'Pere', phone: '612345678' },
       { name: 'Laia', email: 'laia@', phone: '' },
     ]
     expect(detectIssues(records).rows).toEqual([[], [], [{ kind: 'invalid_email', field: 'email' }]])
-    expect(countReadiness(records)).toEqual({ email: 1, sms: 1, none: 1 })
   })
 })

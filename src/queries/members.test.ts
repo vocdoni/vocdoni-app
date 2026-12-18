@@ -43,7 +43,7 @@ describe('useAddMembers', () => {
 
     const { result } = renderHook(() => useAddMembers(), { wrapper: AllProviders })
 
-    await expect(result.current.mutateAsync({})).rejects.toThrow('No organization loaded')
+    await expect(result.current.mutateAsync({ members: [] })).rejects.toThrow('No organization loaded')
     expect(bearedFetch).not.toHaveBeenCalled()
   })
 
@@ -55,12 +55,28 @@ describe('useAddMembers', () => {
     })
 
     const { result } = renderHook(() => useAddMembers(false), { wrapper: AllProviders })
-    await result.current.mutateAsync([{ name: 'Test' }])
+    await result.current.mutateAsync({ members: [{ name: 'Test' }] })
 
     expect(bearedFetch).toHaveBeenCalledWith(
       expect.stringContaining('organizations/0xorg/members?async=false'),
       expect.any(Object)
     )
+  })
+
+  it('sends the label ids with the members', async () => {
+    const bearedFetch = vi.fn().mockResolvedValue({ count: 1, memberIds: ['m1'] })
+    setAuthMock({ bearedFetch })
+    setReactProvidersMock({
+      useOrganization: () => mockUseOrganization({ organization: { address: '0xorg' } }),
+    })
+
+    const { result } = renderHook(() => useAddMembers(), { wrapper: AllProviders })
+    await result.current.mutateAsync({ members: [{ name: 'Test' }], labels: ['l1'] })
+
+    expect(bearedFetch).toHaveBeenCalledWith(expect.any(String), {
+      body: { members: [{ name: 'Test' }], labels: ['l1'] },
+      method: 'POST',
+    })
   })
 
   it('posts to the async URL when isAsync is true', async () => {
@@ -71,7 +87,7 @@ describe('useAddMembers', () => {
     })
 
     const { result } = renderHook(() => useAddMembers(true), { wrapper: AllProviders })
-    await result.current.mutateAsync([])
+    await result.current.mutateAsync({ members: [] })
 
     expect(bearedFetch).toHaveBeenCalledWith(
       expect.stringContaining('organizations/0xorg/members?async=true'),

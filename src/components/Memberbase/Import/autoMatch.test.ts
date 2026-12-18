@@ -83,6 +83,24 @@ describe('autoMatch', () => {
     expect(autoMatch(['Prénom', 'Nom', 'Courriel']).targets).toEqual(['name', 'surname', 'email'])
   })
 
+  it('matches a full-name column and leaves name and surname out', () => {
+    expect(autoMatch(['Nom i cognoms', 'Correu']).targets).toEqual(['fullName', 'email'])
+    expect(autoMatch(['Apellidos y nombre']).targets).toEqual(['fullName'])
+    expect(autoMatch(['Nombre', 'Apellidos', 'Full name']).targets).toEqual(['skip', 'skip', 'fullName'])
+  })
+
+  it('takes a contained full-name header only when no column is a name or surname', () => {
+    const labels = { name: 'Nom', surname: 'Cognoms' }
+    expect(autoMatch(['Nom', 'Cognoms', 'Nom complet del tutor', 'Email'], labels).targets).toEqual([
+      'name',
+      'surname',
+      'skip',
+      'email',
+    ])
+    expect(autoMatch(['Nom complet del tutor', 'Correu']).targets).toEqual(['fullName', 'email'])
+    expect(autoMatch(['Cognoms del soci', 'Nom complet del tutor']).targets).toEqual(['surname', 'skip'])
+  })
+
   it('does not match a generic word inside a longer header', () => {
     expect(autoMatch(['Nom del pare', 'Tipus de document']).targets).toEqual(['skip', 'skip'])
   })

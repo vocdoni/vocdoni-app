@@ -1,16 +1,21 @@
 import type { Table } from '~components/Spreadsheet/readTable'
 import type { ColumnTarget } from './autoMatch'
-import { buildMembersPayload, extraKeys, includedRows, sanitiseExtraKey, toRecords } from './payload'
+import { buildMembersPayload, extraKeys, sanitiseExtraKey, sendMembers, toRecords, withoutPasswords } from './payload'
 
+const header = ['Nom', 'Correu', 'Mòbil', 'Naixement', 'Quota 2026', 'Obs.', 'Ignored']
+const rows = [
+  ['Anna', 'anna@x.org', '612 345 678', '31/12/1990', 'Sí', 'x'.repeat(600), 'a'],
+  ['Pere', 'pere@', '12', '1985-02-01', '', '', 'b'],
+]
 const table: Table = {
   fileName: 'socis.csv',
-  header: ['Nom', 'Correu', 'Mòbil', 'Naixement', 'Quota 2026', 'Obs.', 'Ignored'],
-  rows: [
-    ['Anna', 'anna@x.org', '612 345 678', '31/12/1990', 'Sí', 'x'.repeat(600), 'a'],
-    ['Pere', 'pere@', '12', '1985-02-01', '', '', 'b'],
-  ],
+  header,
+  rows,
   rowNumbers: [3, 4],
   headerRowNumber: 2,
+  autoHeaderRowNumber: 2,
+  grid: [['Socis 2026'], header, ...rows],
+  gridFirstRowNumber: 1,
   fixes: [],
 }
 const targets: ColumnTarget[] = ['name', 'email', 'phone', 'birthDate', 'extra', 'extra', 'skip']
@@ -39,16 +44,21 @@ describe('toRecords', () => {
   })
 })
 
-describe('includedRows', () => {
-  const duplicates = [{ id: 'g', keys: ['email' as const], rows: [0, 2, 3] }]
-
-  it('keeps everyone until the admin decides', () => {
-    expect(includedRows(4, duplicates, {})).toEqual([0, 1, 2, 3])
+describe('full name and date order', () => {
+  it('splits a full-name column into name and surname, in the order chosen', () => {
+    const named: Table = { ...table, rows: [['Ferrer Sala, Anna', 'anna@x.org', '', '', '', '', '']] }
+    const full: ColumnTarget[] = ['fullName', 'email', 'skip', 'skip', 'skip', 'skip', 'skip']
+    expect(toRecords(named, full, {}, 'surname-first')[0]).toMatchObject({ name: 'Anna', surname: 'Ferrer Sala' })
+    expect(toRecords(named, full)[0]).toMatchObject({ name: 'Ferrer Sala', surname: 'Anna' })
   })
 
-  it('keeps the first or the last of a group', () => {
-    expect(includedRows(4, duplicates, { g: 'first' })).toEqual([0, 1])
-    expect(includedRows(4, duplicates, { g: 'last' })).toEqual([1, 3])
+  it('reads the birth dates in the order chosen', () => {
+    const dated: Table = { ...table, rows: [['Anna', 'anna@x.org', '', '02/12/1990', '', '', '']] }
+    const records = toRecords(dated, targets)
+    const american = buildMembersPayload(dated, targets, records, [0], 'mdy')
+    expect(american.members[0].birthDate).toBe('1990-02-12')
+    expect(american.europeanDates).toBe(0)
+    expect(buildMembersPayload(dated, targets, records, [0]).members[0].birthDate).toBe('1990-12-02')
   })
 })
 
@@ -88,5 +98,20 @@ describe('buildMembersPayload', () => {
     const plain: ColumnTarget[] = ['name', 'email', 'skip', 'skip', 'skip', 'skip', 'skip']
     const payload = buildMembersPayload(table, plain, toRecords(table, plain), [0])
     expect(payload.members).toEqual([{ name: 'Anna', email: 'anna@x.org' }])
+  })
+})
+
+describe('withoutPasswords', () => {
+  it('takes the password out and keeps the other fields', () => {
+    expect(withoutPasswords([{ name: 'Anna', password: 'hash' }])).toEqual([{ name: 'Anna' }])
+  })
+})
+
+describe('sendMembers', () => {
+  const members = [{ name: 'Anna', email: 'bad', birthDate: 'x' }, { name: 'Pere' }]
+
+  it('sets the id of an updated row and takes its dropped values out', () => {
+    const sends = [{ row: 0, id: 'm1', drop: ['email' as const, 'birthDate' as const] }, { row: 1 }]
+    expect(sendMembers(members, sends)).toEqual([{ name: 'Anna', id: 'm1' }, { name: 'Pere' }])
   })
 })

@@ -31,17 +31,54 @@ vi.mock('~src/queries/members', () => ({
   useRefetchMemberList: () => () => Promise.resolve([]),
 }))
 
-vi.mock('../TableProvider', () => ({
-  useTable: () => ({
-    columns: [
-      { id: 'name', label: 'Name' },
-      { id: 'surname', label: 'Surname' },
-      { id: 'email', label: 'Email' },
-      { id: 'phone', label: 'Phone' },
-      { id: 'weight', label: 'Weight' },
-      { id: 'password', label: 'Password' },
-    ],
+// The label pills, the next free number and the duplicates of the new member's form
+const checksState = vi.hoisted(() => ({
+  labels: [] as { id: string; name: string }[],
+  nextNumber: undefined as string | undefined,
+  // What a lookup finds, by the field it matched on
+  duplicates: [] as { member: { id: string; name: string; surname: string }; matchedBy: string[] }[],
+  // Holds the lookup open until it resolves, to test a save while the save's own number check runs
+  lookupGate: undefined as Promise<void> | undefined,
+}))
+vi.mock('~src/queries/labels', () => ({
+  useLabels: () => ({ data: { labels: checksState.labels, max: 10 } }),
+}))
+// A duplicate counts only for a field that was looked up, as the API matches on the values sent
+const duplicatesFor = (lookup: Record<string, string | undefined>) =>
+  checksState.duplicates.filter((item) => item.matchedBy.some((field) => !!lookup[field]))
+vi.mock('~src/queries/member-imports', () => ({
+  useNextMemberNumber: () => ({ data: checksState.nextNumber ? { memberNumber: checksState.nextNumber } : undefined }),
+  useMemberDuplicates: (lookup: Record<string, string | undefined>, enabled: boolean) => ({
+    data: enabled ? { duplicates: duplicatesFor(lookup) } : undefined,
   }),
+  useFetchMemberDuplicates: () => async (lookup: Record<string, string | undefined>) => {
+    await checksState.lookupGate
+    return { duplicates: duplicatesFor(lookup) }
+  },
+}))
+const updateGroupMutateAsync = vi.hoisted(() => vi.fn(() => Promise.resolve()))
+vi.mock('~src/queries/groups', () => ({
+  useGroup: () => ({ data: censusState.census ? { title: censusState.census.title } : undefined }),
+  useUpdateGroup: () => ({ mutateAsync: updateGroupMutateAsync }),
+}))
+// The census the row is open in (?census=), read from the router in the app
+const censusState = vi.hoisted(() => ({ census: undefined as { id: string; title: string } | undefined }))
+vi.mock('./membersNavigation', () => ({
+  useCensusParam: () => ({ censusId: censusState.census?.id ?? null }),
+}))
+
+const NAME_COLUMNS = [
+  { id: 'name', label: 'Name' },
+  { id: 'surname', label: 'Surname' },
+  { id: 'email', label: 'Email' },
+  { id: 'phone', label: 'Phone' },
+  { id: 'weight', label: 'Weight' },
+  { id: 'password', label: 'Password' },
+]
+// The columns of the table; the member number's describes add it, as the members list has it
+const tableState = vi.hoisted(() => ({ columns: [] as { id: string; label: string }[] }))
+vi.mock('../TableProvider', () => ({
+  useTable: () => ({ columns: tableState.columns }),
 }))
 
 // The name's label carries "(required)" after it
@@ -55,6 +92,7 @@ describe('MemberNewForm password', () => {
   const S3CRET_HASH = '2f7e83a0b19a82fa9a5dc6ecc6ff44ec82679ea87012a7187bd3313366bf277e'
 
   beforeEach(() => {
+    tableState.columns = NAME_COLUMNS
     clearMemberDraft()
     addMutate.mockClear()
     invalidateMembers.mockClear()
@@ -71,7 +109,10 @@ describe('MemberNewForm password', () => {
     await user.click(screen.getByRole('button', { name: 'Save member' }))
 
     await waitFor(() => expect(addMutate).toHaveBeenCalledTimes(1))
-    expect(addMutate.mock.calls[0][0]).toEqual([expect.objectContaining({ name: 'Ada', password: S3CRET_HASH })])
+    expect(addMutate.mock.calls[0][0]).toEqual({
+      members: [expect.objectContaining({ name: 'Ada', password: S3CRET_HASH })],
+      labels: [],
+    })
     expect(JSON.stringify(addMutate.mock.calls)).not.toContain('s3cret')
   })
 
@@ -140,10 +181,33 @@ describe('MemberNewForm saving', () => {
   const ORG = '0x00000000000000000000000000000000000000AA'
 
   beforeEach(() => {
+    tableState.columns = NAME_COLUMNS
     clearMemberDraft()
     addMutate.mockReset()
     invalidateMembers.mockClear()
+    checksState.lookupGate = undefined
     setReactProvidersMock({ useOrganization: () => ({ organization: { address: ORG } }) })
+  })
+
+  it('adds one member when save is clicked twice while its number check is pending', async () => {
+    const user = userEvent.setup()
+    let releaseLookup = () => {}
+    checksState.lookupGate = new Promise<void>((resolve) => (releaseLookup = resolve))
+    tableState.columns = [{ id: 'memberNumber', label: 'Member number' }, ...NAME_COLUMNS]
+    render(<MemberNewForm onClose={vi.fn()} />)
+
+    await user.type(await nameField(), 'Ada')
+    await user.type(screen.getByLabelText(/^Member number/), '0058')
+    const save = screen.getByRole('button', { name: 'Save member' })
+    await user.click(save)
+    await user.click(save)
+
+    expect(save).toBeDisabled()
+    // Discard would close the row while the save still adds the member
+    expect(screen.getByRole('button', { name: 'Discard changes' })).toBeDisabled()
+    releaseLookup()
+    await waitFor(() => expect(addMutate).toHaveBeenCalledTimes(1))
+    expect(addMutate).toHaveBeenCalledTimes(1)
   })
 
   it('sends nothing and keeps the row while the name is empty', async () => {
@@ -161,7 +225,7 @@ describe('MemberNewForm saving', () => {
   it('closes the row once the member is saved', async () => {
     const user = userEvent.setup()
     const onClose = vi.fn()
-    addMutate.mockImplementation((_payload, options) => options.onSuccess())
+    addMutate.mockImplementation((_payload, options) => options.onSuccess({ count: 1 }))
     render(<MemberNewForm onClose={onClose} />)
 
     await user.type(await nameField(), 'Ada')
@@ -175,7 +239,7 @@ describe('MemberNewForm saving', () => {
 
   it('drops a refused draft that is still kept once its member is added', async () => {
     const user = userEvent.setup()
-    addMutate.mockImplementation((_payload, options) => options.onSuccess())
+    addMutate.mockImplementation((_payload, options) => options.onSuccess({ count: 1 }))
     render(<MemberNewForm onClose={vi.fn()} />)
 
     await user.type(await nameField(), 'Ada')
@@ -189,7 +253,7 @@ describe('MemberNewForm saving', () => {
   it('saves on Enter, as the primary button does', async () => {
     const user = userEvent.setup()
     const onClose = vi.fn()
-    addMutate.mockImplementation((_payload, options) => options.onSuccess())
+    addMutate.mockImplementation((_payload, options) => options.onSuccess({ count: 1 }))
     render(<MemberNewForm onClose={onClose} />)
 
     await user.type(await nameField(), 'Ada{Enter}')
@@ -201,7 +265,7 @@ describe('MemberNewForm saving', () => {
   it('keeps the row, empty, with the focus in its first field, on save and add another', async () => {
     const user = userEvent.setup()
     const onClose = vi.fn()
-    addMutate.mockImplementation((_payload, options) => options.onSuccess())
+    addMutate.mockImplementation((_payload, options) => options.onSuccess({ count: 1 }))
     render(<MemberNewForm onClose={onClose} />)
 
     await user.type(await nameField(), 'Ada')
@@ -229,6 +293,10 @@ describe('MemberNewForm saving', () => {
 })
 
 describe('MemberNewForm refused add', () => {
+  beforeEach(() => {
+    tableState.columns = NAME_COLUMNS
+  })
+
   const ORG = '0x00000000000000000000000000000000000000AA'
   const OTHER = '0x00000000000000000000000000000000000000BB'
   // hashMemberPassword(ORG, 's3cret'), the shared test vector
@@ -257,7 +325,30 @@ describe('MemberNewForm refused add', () => {
     clearMemberDraft()
     addMutate.mockReset()
     buyRoomAction.mockReset()
+    checksState.lookupGate = undefined
     setReactProvidersMock({ useOrganization: () => ({ organization: { address: ORG } }) })
+  })
+
+  it('refuses a second save while a bought draft waits for its number check', async () => {
+    const user = userEvent.setup()
+    const onClose = vi.fn()
+    let releaseLookup = () => {}
+    checksState.lookupGate = new Promise<void>((resolve) => (releaseLookup = resolve))
+    tableState.columns = [{ id: 'memberNumber', label: 'Member number' }, ...NAME_COLUMNS]
+    addMutate.mockImplementation((_payload, options) => options.onSuccess({ count: 1, memberIds: ['m1'] }))
+    saveMemberDraft({ organization: ORG, processId, values: { ...values, memberNumber: '0058' } })
+    markMemberDraftBought(processId)
+    render(<MemberNewForm onClose={onClose} />)
+
+    // Looked up by its text: a loading button hides its label, so it has no accessible name
+    const save = (await screen.findByText('Save member')).closest('button')!
+    await waitFor(() => expect(save).toBeDisabled())
+    expect(screen.getByRole('button', { name: 'Discard changes' })).toBeDisabled()
+    await user.click(save)
+    releaseLookup()
+
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1))
+    expect(addMutate).toHaveBeenCalledTimes(1)
   })
 
   it('keeps the refused member once the user chooses to buy, without the plaintext password', async () => {
@@ -278,10 +369,33 @@ describe('MemberNewForm refused add', () => {
       processId,
       values: expect.objectContaining({ name: 'Ada', email: '' }),
       passwordHash: S3CRET_HASH,
+      labelIds: [],
       bought: false,
     })
     expect(draft?.values).not.toHaveProperty('password')
     expect(JSON.stringify(draft)).not.toContain('s3cret')
+  })
+
+  it('reopens a bought draft with the labels that were ticked, and sends them', async () => {
+    const user = userEvent.setup()
+    checksState.labels = [{ id: 'l1', name: 'Board' }]
+    refuseAdd()
+    offerBuy()
+    const { unmount } = render(<MemberNewForm onClose={vi.fn()} />)
+
+    await user.click(await screen.findByRole('checkbox', { name: 'Board' }))
+    await user.type(await nameField(), 'Ada')
+    await user.click(screen.getByRole('button', { name: 'Save member' }))
+    await user.click(await screen.findByRole('button', { name: 'Add voter places' }))
+    unmount()
+
+    addMutate.mockImplementation((_payload, options) => options.onSuccess({ count: 1, memberIds: ['m1'] }))
+    markMemberDraftBought(processId)
+    render(<MemberNewForm onClose={vi.fn()} />)
+
+    await waitFor(() => expect(addMutate).toHaveBeenCalledTimes(1))
+    expect(addMutate.mock.calls[0][0].labels).toEqual(['l1'])
+    expect(await screen.findByRole('checkbox', { name: 'Board' })).toBeChecked()
   })
 
   it('keeps nothing when the refusal is not acted on', async () => {
@@ -321,7 +435,7 @@ describe('MemberNewForm refused add', () => {
 
   it('sends a bought draft once with the kept password hash, closes the row, and reports success', async () => {
     const onClose = vi.fn()
-    addMutate.mockImplementation((_payload, options) => options.onSuccess())
+    addMutate.mockImplementation((_payload, options) => options.onSuccess({ count: 1 }))
     saveMemberDraft({ organization: ORG, processId, values, passwordHash: S3CRET_HASH })
     markMemberDraftBought(processId)
     render(
@@ -333,9 +447,12 @@ describe('MemberNewForm refused add', () => {
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1))
     expect(addMutate).toHaveBeenCalledTimes(1)
     expect(invalidateMembers).toHaveBeenCalledTimes(1)
-    expect(addMutate.mock.calls[0][0]).toEqual([
-      expect.objectContaining({ name: 'Ada', surname: 'Lovelace', email: 'ada@example.com', password: S3CRET_HASH }),
-    ])
+    expect(addMutate.mock.calls[0][0]).toEqual({
+      members: [
+        expect.objectContaining({ name: 'Ada', surname: 'Lovelace', email: 'ada@example.com', password: S3CRET_HASH }),
+      ],
+      labels: [],
+    })
     expect(takeMemberDraft(ORG)).toBeUndefined()
   })
 
@@ -356,6 +473,7 @@ describe('MemberNewForm refused add', () => {
       processId,
       values,
       passwordHash: S3CRET_HASH,
+      labelIds: [],
       bought: false,
     })
   })
@@ -380,7 +498,7 @@ describe('MemberNewForm refused add', () => {
     await user.click(screen.getByRole('button', { name: 'Save member' }))
 
     await waitFor(() => expect(addMutate).toHaveBeenCalledTimes(1))
-    const password = addMutate.mock.calls[0][0][0].password
+    const password = addMutate.mock.calls[0][0].members[0].password
     expect(password).toMatch(/^[0-9a-f]{64}$/)
     expect(password).not.toBe(S3CRET_HASH)
   })
@@ -398,6 +516,237 @@ describe('MemberNewForm refused add', () => {
     await user.click(screen.getByRole('button', { name: 'Save member' }))
 
     await waitFor(() => expect(addMutate).toHaveBeenCalledTimes(1))
-    expect(addMutate.mock.calls[0][0]).toEqual([expect.objectContaining({ password: S3CRET_HASH })])
+    expect(addMutate.mock.calls[0][0]).toEqual({
+      members: [expect.objectContaining({ password: S3CRET_HASH })],
+      labels: [],
+    })
+  })
+})
+
+describe('MemberNewForm labels', () => {
+  const ORG = '0x00000000000000000000000000000000000000AA'
+  const LABELS = [
+    { id: 'l1', name: 'Board' },
+    { id: 'l2', name: 'Staff' },
+  ]
+
+  beforeEach(() => {
+    tableState.columns = NAME_COLUMNS
+    clearMemberDraft()
+    addMutate.mockReset()
+    addMutate.mockImplementation((_payload, options) => options.onSuccess({ count: 1, memberIds: ['m1'] }))
+    checksState.labels = LABELS
+    checksState.nextNumber = undefined
+    checksState.duplicates = []
+    censusState.census = undefined
+    setReactProvidersMock({ useOrganization: () => ({ organization: { address: ORG } }) })
+  })
+
+  it('sends the ticked labels with the add, and keeps them for save and add another', async () => {
+    const user = userEvent.setup()
+    render(<MemberNewForm onClose={vi.fn()} />)
+
+    await user.click(await screen.findByRole('checkbox', { name: 'Board' }))
+    await user.type(await nameField(), 'Ada')
+    await user.click(screen.getByRole('button', { name: 'Save and add another' }))
+
+    await waitFor(() => expect(addMutate).toHaveBeenCalledTimes(1))
+    expect(addMutate.mock.calls[0][0].labels).toEqual(['l1'])
+
+    await user.type(await nameField(), 'Grace')
+    await user.click(screen.getByRole('button', { name: 'Save member' }))
+
+    await waitFor(() => expect(addMutate).toHaveBeenCalledTimes(2))
+    expect(addMutate.mock.calls[1][0].labels).toEqual(['l1'])
+  })
+})
+
+describe('MemberNewForm next number', () => {
+  const ORG = '0x00000000000000000000000000000000000000AA'
+
+  beforeEach(() => {
+    tableState.columns = [{ id: 'memberNumber', label: 'Member number' }, ...NAME_COLUMNS]
+    clearMemberDraft()
+    checksState.labels = []
+    checksState.nextNumber = '0341'
+    checksState.duplicates = []
+    censusState.census = undefined
+    setReactProvidersMock({ useOrganization: () => ({ organization: { address: ORG } }) })
+  })
+
+  it('fills the member number with the next free one on "Use it"', async () => {
+    const user = userEvent.setup()
+    render(<MemberNewForm onClose={vi.fn()} />)
+
+    expect(await screen.findByText('0341')).toBeVisible()
+    expect(screen.getByText(/The next free one is/)).toHaveTextContent('The next free one is 0341 Use it')
+    await user.click(screen.getByRole('button', { name: 'Use it' }))
+
+    expect(screen.getByLabelText(/^Member number/)).toHaveValue('0341')
+    expect(screen.queryByRole('button', { name: 'Use it' })).not.toBeInTheDocument()
+  })
+})
+
+describe('MemberNewForm duplicates', () => {
+  const ORG = '0x00000000000000000000000000000000000000AA'
+  const MARC = { id: 'm58', name: 'Marc', surname: 'Serra Pons' }
+
+  beforeEach(() => {
+    tableState.columns = [{ id: 'memberNumber', label: 'Member number' }, ...NAME_COLUMNS]
+    clearMemberDraft()
+    addMutate.mockReset()
+    addMutate.mockImplementation((_payload, options) => options.onSuccess({ count: 1, memberIds: ['new1'] }))
+    checksState.labels = []
+    checksState.nextNumber = undefined
+    checksState.duplicates = []
+    censusState.census = undefined
+    setReactProvidersMock({ useOrganization: () => ({ organization: { address: ORG } }) })
+  })
+
+  it("blocks a member number that is someone else's, naming them", async () => {
+    const user = userEvent.setup()
+    checksState.duplicates = [{ member: MARC, matchedBy: ['memberNumber'] }]
+    render(<MemberNewForm onClose={vi.fn()} />)
+
+    await user.type(await nameField(), 'Ada')
+    await user.type(screen.getByLabelText(/^Member number/), '0058')
+    await user.tab()
+
+    expect(await screen.findByText('0058 is already the number of Marc Serra Pons.')).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Save member' }))
+    expect(addMutate).not.toHaveBeenCalled()
+  })
+
+  it('blocks a taken number on Enter, before any blur lookup has landed', async () => {
+    checksState.duplicates = [{ member: MARC, matchedBy: ['memberNumber'] }]
+    render(<MemberNewForm onClose={vi.fn()} />)
+
+    const number = await screen.findByLabelText(/^Member number/)
+    await userEvent.setup().type(await nameField(), 'Ada')
+    await userEvent.setup().type(number, '0058')
+    fireEvent.submit(number.closest('form')!)
+
+    expect(await screen.findByText('0058 is already the number of Marc Serra Pons.')).toBeVisible()
+    expect(addMutate).not.toHaveBeenCalled()
+  })
+
+  it('shows a national ID hint, and drops it once the ID is edited', async () => {
+    const user = userEvent.setup()
+    tableState.columns = [...NAME_COLUMNS, { id: 'nationalId', label: 'ID number' }]
+    checksState.duplicates = [{ member: MARC, matchedBy: ['nationalId'] }]
+    render(<MemberNewForm onClose={vi.fn()} />)
+
+    await user.type(await nameField(), 'Ada')
+    await user.type(screen.getByLabelText('ID number'), '12345678Z')
+    await user.tab()
+
+    const hint = await screen.findByText('Marc Serra Pons already has this ID number.')
+    expect(hint.closest('[role="status"]')).toBeInTheDocument()
+    await user.type(screen.getByLabelText('ID number'), '0')
+    await waitFor(() => expect(screen.queryByText('Marc Serra Pons already has this ID number.')).toBeNull())
+    expect(screen.getByRole('button', { name: 'Save member' })).toBeVisible()
+  })
+
+  it('warns on an email that belongs to someone else, and saves anyway', async () => {
+    const user = userEvent.setup()
+    checksState.duplicates = [{ member: MARC, matchedBy: ['email'] }]
+    render(<MemberNewForm onClose={vi.fn()} />)
+
+    await user.type(await nameField(), 'Ada')
+    await user.type(screen.getByLabelText(/^Email/), 'marc@example.com')
+    await user.tab()
+
+    expect(await screen.findByText('Marc Serra Pons already has this email.')).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'It’s another member: save' }))
+
+    await waitFor(() => expect(addMutate).toHaveBeenCalledTimes(1))
+  })
+})
+
+describe('MemberNewForm census', () => {
+  const ORG = '0x00000000000000000000000000000000000000AA'
+
+  beforeEach(() => {
+    tableState.columns = NAME_COLUMNS
+    clearMemberDraft()
+    addMutate.mockReset()
+    addMutate.mockImplementation((_payload, options) => options.onSuccess({ count: 1, memberIds: ['new1'] }))
+    updateGroupMutateAsync.mockReset()
+    updateGroupMutateAsync.mockImplementation(() => Promise.resolve())
+    checksState.labels = []
+    checksState.nextNumber = undefined
+    checksState.duplicates = []
+    censusState.census = { id: 'c1', title: 'Board' }
+    setReactProvidersMock({ useOrganization: () => ({ organization: { address: ORG } }) })
+  })
+
+  it('adds the saved member to the census', async () => {
+    const user = userEvent.setup()
+    render(<MemberNewForm onClose={vi.fn()} />)
+
+    await user.type(await nameField(), 'Ada')
+    await user.click(screen.getByRole('button', { name: 'Save member' }))
+
+    await waitFor(() =>
+      expect(updateGroupMutateAsync).toHaveBeenCalledWith({ groupId: 'c1', body: { addMembers: ['new1'] } })
+    )
+  })
+
+  it('refreshes the member lists only once the census write has landed', async () => {
+    const user = userEvent.setup()
+    let landCensusWrite = () => {}
+    updateGroupMutateAsync.mockImplementation(() => new Promise<void>((resolve) => (landCensusWrite = resolve)))
+    invalidateMembers.mockClear()
+    render(<MemberNewForm onClose={vi.fn()} />)
+
+    await user.type(await nameField(), 'Ada')
+    await user.click(screen.getByRole('button', { name: 'Save member' }))
+
+    await waitFor(() => expect(updateGroupMutateAsync).toHaveBeenCalledTimes(1))
+    // A list read now would not hold the member yet, and the refetch would join that read
+    expect(invalidateMembers).not.toHaveBeenCalled()
+    await act(async () => landCensusWrite())
+    await waitFor(() => expect(invalidateMembers).toHaveBeenCalledTimes(1))
+  })
+
+  it('says the member was added but not to the census when that write fails, and no success', async () => {
+    const user = userEvent.setup()
+    updateGroupMutateAsync.mockImplementation(() => Promise.reject(new Error('down')))
+    render(<MemberNewForm onClose={vi.fn()} />)
+
+    await user.type(await nameField(), 'Ada')
+    await user.click(screen.getByRole('button', { name: 'Save member' }))
+
+    expect(await screen.findByText('You added Ada, but not to “Board”.')).toBeVisible()
+    expect(screen.queryByText('You added Ada.')).not.toBeInTheDocument()
+  })
+
+  it('says the member was not added to the census when the add returned no id', async () => {
+    const user = userEvent.setup()
+    addMutate.mockImplementation((_payload, options) => options.onSuccess({ count: 1 }))
+    render(<MemberNewForm onClose={vi.fn()} />)
+
+    await user.type(await nameField(), 'Ada')
+    await user.click(screen.getByRole('button', { name: 'Save member' }))
+
+    expect(await screen.findByText('You added Ada, but not to “Board”.')).toBeVisible()
+    expect(updateGroupMutateAsync).not.toHaveBeenCalled()
+  })
+
+  it('stays busy while the census write is pending, and sends nothing twice', async () => {
+    const user = userEvent.setup()
+    updateGroupMutateAsync.mockImplementation(() => new Promise(() => {}))
+    render(<MemberNewForm onClose={vi.fn()} />)
+
+    await user.type(await nameField(), 'Ada')
+    await user.click(screen.getByRole('button', { name: 'Save member' }))
+
+    await waitFor(() => expect(updateGroupMutateAsync).toHaveBeenCalledTimes(1))
+    const submit = document.querySelector<HTMLButtonElement>('button[type="submit"]')!
+    expect(submit).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Save and add another' })).toBeDisabled()
+    fireEvent.submit(submit.closest('form')!)
+    expect(addMutate).toHaveBeenCalledTimes(1)
+    expect(updateGroupMutateAsync).toHaveBeenCalledTimes(1)
   })
 })

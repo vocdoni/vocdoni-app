@@ -1,4 +1,4 @@
-import { Box, Button, Card, Checkbox, Flex, Icon, Table, Text, useDisclosure } from '@chakra-ui/react'
+import { Box, Button, Card, Checkbox, Flex, Table, Text, useDisclosure } from '@chakra-ui/react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate, useOutletContext, useSearchParams } from 'react-router'
@@ -15,7 +15,6 @@ import {
 import { EmptyState } from '~components/ui/EmptyState'
 import { useTableAsCards } from '~components/ui/useTableAsCards'
 import { useAuth } from '~components/Auth/useAuth'
-import { AddIcon } from '~theme/icons'
 import { ImportProgress } from '../Import/ImportProgress'
 import { useImportJob } from '../Import/useImportJob'
 import { getStoredImportJobId, readAccountId, setStoredImportJobId } from '../importJobStorage'
@@ -30,7 +29,7 @@ import { MemberBulkActions } from './SelectionBar'
 import { useBulkSelection } from './useBulkSelection'
 import { MembersList, SortableColumnHeader } from './MembersTableView'
 import { MembersCardList } from './MembersCards'
-import { useCensusParam, useGoToFirstPage, useMemberFilters, writeMemberSort } from './membersNavigation'
+import { useCensusParam, useGoToFirstPage, useImportId, useMemberFilters, writeMemberSort } from './membersNavigation'
 import { MembersRangeSummary } from './MembersFooter'
 import { AddMembersMenu } from './MembersHeaderActions'
 import { DiscardChangesDialog, NEW_MEMBER, useOpenMember } from './MembersShared'
@@ -78,10 +77,6 @@ const MembersTable = () => {
   const { debouncedSearch } = useOutletContext<MemberbaseTabsContext>()
   // The size of the list on screen: the census, else the whole memberbase.
   const { censusId } = useCensusParam()
-  // A census has no way to add a new member, so a new row left open closes when the view changes to one
-  useEffect(() => {
-    if (openMember.isNewOpen) openMember.closeOpen()
-  }, [censusId])
   // A member refused for lack of voter places reopens in the new row, to be sent again
   const address = organization?.address
   useEffect(() => {
@@ -97,8 +92,15 @@ const MembersTable = () => {
   const { data: summary } = useMembersSummary({ groupId: censusId ?? undefined })
   const total = summary?.total
   const { labels, conditions, isFiltered } = useMemberFilters()
-  const searching = !!debouncedSearch || isFiltered
-  const listFilter: MemberFilter = { labels, conditions, groupId: censusId ?? undefined, search: debouncedSearch }
+  const importId = useImportId()
+  const searching = !!debouncedSearch || isFiltered || !!importId
+  const listFilter: MemberFilter = {
+    labels,
+    conditions,
+    groupId: censusId ?? undefined,
+    search: debouncedSearch,
+    importId: importId ?? undefined,
+  }
   const selection = useBulkSelection(listFilter)
   const { page, pagination } = useRoutedPagination()
   const isCards = useTableAsCards()
@@ -172,7 +174,7 @@ const MembersTable = () => {
   // The selection belongs to the rows on screen: a census or filter change shows other rows.
   useEffect(
     () => resetSelectedRows(),
-    [censusId, labels.join(), conditions.join(), debouncedSearch, searchParams.get('limit')]
+    [censusId, labels.join(), conditions.join(), debouncedSearch, importId, searchParams.get('limit')]
   )
 
   const dismissImport = () => {
@@ -215,14 +217,12 @@ const MembersTable = () => {
                   onDeleteAll={censusId || searching ? undefined : openDeleteAll}
                   searchLocked={openMember.hasChanges}
                 />
-                {censusId ? (
-                  <Button size='sm' variant='outline' onClick={onOpenAddMembers}>
-                    <Icon as={AddIcon} />
-                    {t('members.censuses.add_members_to_census', { defaultValue: 'Add members to the census' })}
-                  </Button>
-                ) : (
-                  <AddMembersMenu size='sm' onAddOne={openMember.openNew} triggerRef={addTrigger} />
-                )}
+                <AddMembersMenu
+                  size='sm'
+                  onAddOne={openMember.openNew}
+                  onPickFromAll={censusId ? onOpenAddMembers : undefined}
+                  triggerRef={addTrigger}
+                />
               </Flex>
             )}
           </Card.Header>
@@ -234,10 +234,11 @@ const MembersTable = () => {
                 size='lg'
                 title={t('members.censuses.empty_census', { defaultValue: 'This census has no members yet.' })}
               >
-                <Button variant='outline' onClick={onOpenAddMembers}>
-                  <Icon as={AddIcon} />
-                  {t('members.censuses.add_members', { defaultValue: 'Add members' })}
-                </Button>
+                <AddMembersMenu
+                  onAddOne={openMember.openNew}
+                  onPickFromAll={onOpenAddMembers}
+                  triggerRef={addTrigger}
+                />
               </EmptyState>
             ) : (
               // data-testid: the e2e import flow waits for the empty list by its structure, not by its copy

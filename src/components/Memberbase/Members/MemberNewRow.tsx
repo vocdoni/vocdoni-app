@@ -1,10 +1,13 @@
-import { Box, Button, Card, Flex, Grid, IconButton, Separator, Table, Text } from '@chakra-ui/react'
+import { Box, Button, Card, Fieldset, Flex, Grid, IconButton, Separator, Table, Text } from '@chakra-ui/react'
 import { type FormEvent, type KeyboardEvent, type RefObject, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useLabels } from '~src/queries/labels'
 import { ChevronDownIcon } from '~theme/icons'
+import { LabelPills } from '../LabelPills'
 import { MemberFields } from './MemberFields'
 import { COLUMN_COUNT, type OpenEdits, type OpenMember } from './MembersShared'
 import { useMemberForm } from './useMemberForm'
+import { useNewMemberChecks } from './useNewMemberChecks'
 
 type MemberNewFormProps = {
   onClose: () => void
@@ -20,6 +23,10 @@ export const MemberNewForm = ({ onClose, actionRef, onEditsChange, narrowed = fa
   // Which save button was pressed. A ref, as the save lands after the click and reads it then.
   const addAnother = useRef(false)
   const [addedAny, setAddedAny] = useState(false)
+  // Kept across "Save and add another": the next member gets the same labels
+  const [labelIds, setLabelIds] = useState<string[]>([])
+  const { data: labelsData } = useLabels()
+  const labels = labelsData?.labels ?? []
   const formRef = useRef<HTMLDivElement>(null)
   const focusFirst = () => {
     formRef.current?.querySelector<HTMLInputElement>('input')?.focus()
@@ -27,6 +34,8 @@ export const MemberNewForm = ({ onClose, actionRef, onEditsChange, narrowed = fa
   const form = useMemberForm({
     restoreDraft: true,
     narrowed,
+    labels: labelIds,
+    onDraftLabels: setLabelIds,
     onDone: () => {
       if (!addAnother.current) {
         onClose()
@@ -37,7 +46,13 @@ export const MemberNewForm = ({ onClose, actionRef, onEditsChange, narrowed = fa
       focusFirst()
     },
   })
-  const { methods, formId, onSubmit, isSubmitting, hasChanges } = form
+  const { methods, formId, isSubmitting, saving, submitOnce, hasChanges } = form
+  const busy = isSubmitting || saving
+  const checks = useNewMemberChecks(methods)
+  const toggleLabel = (labelId: string) =>
+    setLabelIds((current) =>
+      current.includes(labelId) ? current.filter((id) => id !== labelId) : [...current, labelId]
+    )
 
   // The first input is the first column
   useEffect(() => {
@@ -46,18 +61,19 @@ export const MemberNewForm = ({ onClose, actionRef, onEditsChange, narrowed = fa
 
   // Escape closes the form only when there is nothing to lose, and not while a save is in flight
   const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key === 'Escape' && !hasChanges && !isSubmitting) onClose()
+    if (event.key === 'Escape' && !hasChanges && !busy) onClose()
   }
 
   useEffect(() => {
-    onEditsChange?.({ hasChanges, isSubmitting })
+    onEditsChange?.({ hasChanges, isSubmitting: busy })
     return () => onEditsChange?.({ hasChanges: false, isSubmitting: false })
-  }, [hasChanges, isSubmitting])
+  }, [hasChanges, busy])
 
-  const save = (another: boolean) => {
-    addAnother.current = another
-    void methods.handleSubmit(onSubmit)()
-  }
+  // Enter and a second click reach the form while a save is in flight: submitOnce refuses them
+  const save = (another: boolean) =>
+    submitOnce(() => {
+      addAnother.current = another
+    })
 
   return (
     <Box
@@ -77,11 +93,28 @@ export const MemberNewForm = ({ onClose, actionRef, onEditsChange, narrowed = fa
         p={{ base: '0', md: '4' }}
         pb='4'
       >
-        <MemberFields form={form} foldExtra />
+        <MemberFields form={form} foldExtra checks={checks} />
+        <Fieldset.Root size='sm' gridColumn='1 / -1'>
+          <Fieldset.Legend>
+            {t('members.new.labels', { defaultValue: 'Labels' })}{' '}
+            <Text as='span' textStyle='label-aside' color='fg.subtle'>
+              {t('members.new.labels_optional', { defaultValue: '(optional)' })}
+            </Text>
+          </Fieldset.Legend>
+          {labelsData && labels.length === 0 ? (
+            <Fieldset.HelperText>
+              {t('members.labels.detail.empty', {
+                defaultValue: 'You have no labels yet. Create one under Labels in the members list.',
+              })}
+            </Fieldset.HelperText>
+          ) : (
+            <LabelPills labels={labels} selected={labelIds} onToggle={toggleLabel} disabled={busy} />
+          )}
+        </Fieldset.Root>
       </Grid>
       <Separator />
       <Flex align='center' justify='flex-end' gap='2' flexWrap='wrap' px={{ base: '0', md: '4' }} py='2.5'>
-        <Button ref={actionRef} variant='ghost' size='sm' onClick={onClose} disabled={isSubmitting}>
+        <Button ref={actionRef} variant='ghost' size='sm' onClick={onClose} disabled={busy}>
           {hasChanges
             ? t('members.detail.discard', { defaultValue: 'Discard changes' })
             : addedAny
@@ -93,19 +126,16 @@ export const MemberNewForm = ({ onClose, actionRef, onEditsChange, narrowed = fa
           type='button'
           variant='outline'
           size='sm'
-          loading={isSubmitting && addAnother.current}
-          disabled={isSubmitting && !addAnother.current}
+          loading={busy && addAnother.current}
+          disabled={busy && !addAnother.current}
           onClick={() => save(true)}
         >
           {t('memberbase.add_member.save_and_add', { defaultValue: 'Save and add another' })}
         </Button>
-        <Button
-          type='submit'
-          size='sm'
-          loading={isSubmitting && !addAnother.current}
-          disabled={isSubmitting && addAnother.current}
-        >
-          {t('memberbase.add_member.save', { defaultValue: 'Save member' })}
+        <Button type='submit' size='sm' loading={busy && !addAnother.current} disabled={busy && addAnother.current}>
+          {checks.isAnotherMember
+            ? t('members.new.save_another', { defaultValue: 'It’s another member: save' })
+            : t('memberbase.add_member.save', { defaultValue: 'Save member' })}
         </Button>
       </Flex>
     </Box>

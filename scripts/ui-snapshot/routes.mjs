@@ -258,7 +258,14 @@ export const ROUTES = [
     states: [
       {
         slug: 'add-members',
-        open: [[named('button', 'Add members to the census', 'Afegeix membres al cens')]],
+        open: [
+          [named('button', 'Add members', 'Afegeix membres')],
+          // On a phone the sheet's items are buttons
+          [
+            ['menuitem', /^(Pick from all members|Tria entre tots els membres)/],
+            ['button', /^(Pick from all members|Tria entre tots els membres)/],
+          ],
+        ],
       },
       { slug: 'edit', open: [[named('button', 'Edit censuses', 'Edita els censos')]] },
       {

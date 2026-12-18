@@ -51,11 +51,14 @@ Env is runtime-injected (see `src/app-env-build.ts`), so a single Docker image w
    name list (`Members/DeleteMembersDialog.tsx`), the labels popover of the selection (`Members/BulkLabelsPopover.tsx`) and
    the row's label toggles (`Members/MemberLabels.tsx`), the incomplete-email hint and its tooltip
    (`Members/IncompleteEmail.tsx`), the add members to census dialog's rows and empty search line
-   (`Members/AddMembersToCensusDialog.tsx`), and the import wizard: the sample values (`Import/MatchStep.tsx`), the review
-   table (`Import/ReviewStep.tsx`), the failed rows and receipt (`Import/DoneStep.tsx`), and the progress
-   banner's error list (`Import/ImportProgress.tsx`), which quotes offending rows. Member search and the
-   add/edit member form are covered by `maskAllInputs`. Surrounding chrome — tabs, headings, buttons,
-   counts, group names — stays visible, so replays remain usable.
+   (`Members/AddMembersToCensusDialog.tsx`), the review queue and its per-member sheet
+   (`Members/ReviewQueue.tsx`, `Members/ReviewSheet.tsx`), the "Added by" file name in `Members/ViewHeader.tsx`, and
+   the import wizard: the sample values (`Import/MatchStep.tsx`), the check step's tiles and lists
+   (`Import/CheckReviewCard.tsx`, `Import/CheckMembers.tsx`), the header row picker
+   (`Import/FileSummary.tsx`), a column's labels (`Import/ColumnLabelsPanel.tsx`), the failed rows and receipt
+   (`Import/DoneStep.tsx`), and the progress banner's error list (`Import/ImportProgress.tsx`), which quotes
+   offending rows. Member search and the add/edit member form are covered by `maskAllInputs`. Surrounding
+   chrome — tabs, headings, buttons, counts, group names — stays visible, so replays remain usable.
    **When adding a component that renders member fields, add `className='ph-no-capture'` to it.**
 6. **OAuth callback is analytics-dark until it navigates away.** `/account/oauth/callback` (with or
    without a language prefix) carries a single-use authorization code in its URL fragment.
@@ -112,9 +115,10 @@ Current taxonomy (PostHog names): `account_signed_up`, `user_logged_in`, `organi
 `team_member_invited`, `team_member_removed`, `pdf_report_downloaded`.
 
 The import wizard (`/admin/memberbase/import`) sends `members_template_downloaded` (`format`: xlsx|csv, `surface`:
-import), `members_import_mapped` when leaving the Match step (`auto_pct`: share of columns matched automatically,
-`is_template`, `extra_columns`), `members_import_errors_downloaded` (`count`) and `members_import_next_clicked`
-(`next`: create_vote|return|members). Their props are counts and flags only.
+import), `members_import_mapped` when leaving the Match step, or when that step is skipped because every column
+is known (`auto_pct`: share of columns matched automatically, `is_template`, `extra_columns`),
+`members_import_errors_downloaded` (`count`) and `members_import_next_clicked` (`next`:
+create_vote|return|members|new_members|review). Their props are counts and flags only.
 
 Organization-level BI: every session registers `org_address`/`org_name` super properties, and
 the `organization` group profile carries name, type, country, size and creation date (see
