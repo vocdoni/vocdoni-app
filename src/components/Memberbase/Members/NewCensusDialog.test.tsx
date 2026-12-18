@@ -141,16 +141,6 @@ describe('NewCensusDialog', () => {
     expect(mocks.create).toHaveBeenCalledWith({ title: 'Autumn', filter: { labels: ['l1'] } })
   })
 
-  it('starts from the import when every member of a tracked import is selected', async () => {
-    const user = userEvent.setup()
-    renderDialog({ ...rowsSelection, allMatching: true, filter: { importId: 'i1' }, unfiltered: false, count: 4 })
-    await user.type(screen.getByRole('textbox', { name: 'Census name' }), 'Autumn')
-    await submit()
-
-    await waitFor(() => expect(mocks.create).toHaveBeenCalledTimes(1))
-    expect(mocks.create).toHaveBeenCalledWith({ title: 'Autumn', filter: { importId: 'i1' } })
-  })
-
   it('starts from all members when every member is selected with no filter', async () => {
     const user = userEvent.setup()
     renderDialog({ ...rowsSelection, allMatching: true, count: 12, matching: 12 })

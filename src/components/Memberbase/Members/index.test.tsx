@@ -15,6 +15,7 @@ import { resetReactProvidersMock, setReactProvidersMock } from '~src/test-utils-
 import { generatePath } from 'react-router'
 import { Routes } from '~routes'
 import type { Group } from '~src/queries/groups'
+import type { MemberFilter } from '~src/queries/members'
 import type { MemberLabel } from '~src/queries/labels'
 import { TableProvider } from '../TableProvider'
 import MembersTable from './index'
@@ -32,6 +33,11 @@ const invalidateMembers = vi.hoisted(() => vi.fn(() => Promise.resolve([])))
 const labelsState = vi.hoisted(() => ({ labels: [] as MemberLabel[] }))
 const refetchList = vi.hoisted(() => vi.fn((): Promise<unknown> => Promise.resolve([])))
 const addMutate = vi.hoisted(() => vi.fn())
+// The filter's count and the ids a select-all resolves to, which may span several pages
+const matchState = vi.hoisted(() => ({ matching: undefined as number | undefined, ids: [] as string[] }))
+const deleteMutateAsync = vi.hoisted(() => vi.fn())
+const resolveIds = vi.hoisted(() => vi.fn())
+const createGroupMutateAsync = vi.hoisted(() => vi.fn(() => Promise.resolve({ id: 'g-new', membersCount: 30 })))
 // The toast action of a refused add: choosing it keeps the member, then leaves the page, as the real action does
 const buy = vi.hoisted(() => ({ leave: undefined as undefined | (() => void) }))
 
@@ -69,8 +75,17 @@ vi.mock('~src/queries/members', async (importOriginal) => {
   return {
     ...actual,
     useMembersCount: () => ({ total: membersCount.total, isFetching: false }),
-    useMembersSummary: () => ({ data: { total: membersCount.total } }),
-    useDeleteMembers: () => ({ mutate: vi.fn(), mutateAsync: vi.fn(), isPending: false }),
+    useMembersSummary: () => ({ data: { total: membersCount.total, matching: matchState.matching } }),
+    useResolveMemberIds: (filter: MemberFilter, enabled: boolean) => {
+      resolveIds(filter, enabled)
+      return {
+        data: enabled ? { ids: matchState.ids, complete: true } : undefined,
+        isFetching: false,
+        isError: false,
+        refetch: vi.fn(),
+      }
+    },
+    useDeleteMembers: () => ({ mutate: vi.fn(), mutateAsync: deleteMutateAsync, isPending: false }),
     useEditMember: () => ({ mutate: editMutate, isPending: editState.isPending }),
     useInvalidateMembers: () => invalidateMembers,
     useRefetchMemberList: () => refetchList,
@@ -96,7 +111,7 @@ vi.mock('~src/queries/groups', async (importOriginal) => {
   return {
     ...actual,
     useGroups: () => ({ data: [], isLoading: false, isFetched: true, error: null }),
-    useCreateGroup: () => ({ mutate: vi.fn(), isPending: false }),
+    useCreateGroup: () => ({ mutate: vi.fn(), mutateAsync: createGroupMutateAsync, isPending: false }),
     useAllGroups: () => ({ data: { censuses: groupsState.censuses, autoGroup: groupsState.autoGroup } }),
     useGroup: () => ({ data: groupsState.detail }),
     useUpdateGroup: () => ({ mutate: groupUpdate.mutate, isPending: false }),
@@ -833,6 +848,46 @@ describe('MembersTable toolbar and rows', () => {
     renderMembers()
 
     expect(screen.queryByRole('button', { name: 'More actions' })).not.toBeInTheDocument()
+  })
+
+  it('deletes a tracked import by the ids of every page it selects, never the whole organization', async () => {
+    matchState.matching = 30
+    matchState.ids = Array.from({ length: 30 }, (_, index) => `m${index}`)
+    deleteMutateAsync.mockReset().mockResolvedValue(undefined)
+    const user = userEvent.setup()
+    renderMembers('/admin/memberbase/members/1?import=i1')
+
+    await user.click(screen.getByRole('checkbox', { name: 'Select all' }))
+    await user.click(screen.getByRole('button', { name: 'Select all 30 that match' }))
+    await user.click(screen.getByRole('button', { name: 'Delete' }))
+    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Delete 30 members' }))
+
+    await waitFor(() => expect(deleteMutateAsync).toHaveBeenCalledTimes(1))
+    expect(deleteMutateAsync).toHaveBeenCalledWith({ ids: matchState.ids })
+    expect(resolveIds).toHaveBeenCalledWith(expect.objectContaining({ importId: 'i1' }), true)
+    matchState.matching = undefined
+  })
+
+  it('starts a census from the members of a tracked import, by its filter', async () => {
+    matchState.matching = 30
+    matchState.ids = Array.from({ length: 30 }, (_, index) => `m${index}`)
+    createGroupMutateAsync.mockClear()
+    const user = userEvent.setup()
+    renderMembers('/admin/memberbase/members/1?import=i1')
+
+    await user.click(screen.getByRole('checkbox', { name: 'Select all' }))
+    await user.click(screen.getByRole('button', { name: 'Select all 30 that match' }))
+    await user.click(screen.getByRole('button', { name: 'Add to a census' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'New census…' }))
+    await user.type(await screen.findByRole('textbox', { name: 'Census name' }), 'Autumn')
+    await user.click(screen.getByRole('button', { name: 'Create census' }))
+
+    await waitFor(() => expect(createGroupMutateAsync).toHaveBeenCalledTimes(1))
+    expect(createGroupMutateAsync).toHaveBeenCalledWith({
+      title: 'Autumn',
+      filter: expect.objectContaining({ importId: 'i1' }),
+    })
+    matchState.matching = undefined
   })
 
   it('lists up to six names in the delete dialog and counts the rest', async () => {
