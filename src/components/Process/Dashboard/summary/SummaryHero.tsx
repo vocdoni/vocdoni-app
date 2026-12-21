@@ -3,7 +3,7 @@ import { useId, type ReactNode } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { CensusRuler } from '~components/ui/CensusRuler'
 import { useVoteText } from '~i18n/use-vote-text'
-import { quantity } from '~utils/numbers'
+import { percentage, quantity } from '~utils/numbers'
 import { isSettledQuestion, timeLeft } from '~utils/vote-state'
 import type { SummaryModel } from './use-summary-model'
 
@@ -38,14 +38,14 @@ const useHeadline = ({ countIsFloor, state, count, countUnknown, total, percent 
         defaultValue_other: 'At least {{count, number}} of {{total}} people have voted on a question, {{percent}}%.',
         count,
         total: quantity(total),
-        percent,
+        percent: percentage(percent),
       })
     : t('votes.summary.headline.of', {
         defaultValue_one: '{{count, number}} of {{total}} people has voted, {{percent}}%.',
         defaultValue_other: '{{count, number}} of {{total}} people have voted, {{percent}}%.',
         count,
         total: quantity(total),
-        percent,
+        percent: percentage(percent),
       })
 }
 
@@ -95,13 +95,13 @@ export const SummaryHero = ({ model }: { model: SummaryModel }) => {
         defaultValue: 'At least {{voted}} of {{total}} people voted on a question, {{percent}}%',
         voted: count,
         total: total ?? 0,
-        percent: percent ?? 0,
+        percent: percentage(percent ?? 0),
       })
     : t('votes.summary.ruler_label', {
         defaultValue: '{{count, number}} of {{total}} people voted, {{percent}}%',
         count,
         total: total ?? 0,
-        percent: percent ?? 0,
+        percent: percentage(percent ?? 0),
       })
 
   return (

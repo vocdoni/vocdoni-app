@@ -201,14 +201,14 @@ export const isLastQuestionLeft = (process: VotingProcessResponse, questionId: s
 
 export type QuestionStateCounts = Record<QuestionState, number>
 
-/** Integer percent, or undefined when there is nothing to divide by (an absent census size). */
+/** Percent rounded to two decimals, or undefined when there is nothing to divide by (an absent census size). */
 export const percentOf = (part: number, whole: number | undefined): number | undefined => {
   if (!whole || whole <= 0) return undefined
   const exact = (part / whole) * 100
-  // Never round a partial share to 0% or 100%: 311 of 312 is 99%, 1 of 400 is 1%.
-  if (exact > 0 && exact < 1) return 1
-  if (exact > 99 && exact < 100) return 99
-  return Math.round(exact)
+  // Never round a partial share to 0% or 100%: 99999 of 100000 is 99.99%, 1 of 100000 is 0.01%.
+  if (exact > 0 && exact < 0.01) return 0.01
+  if (exact > 99.99 && exact < 100) return 99.99
+  return Math.round(exact * 100) / 100
 }
 
 /**

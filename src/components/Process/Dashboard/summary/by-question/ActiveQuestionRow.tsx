@@ -6,6 +6,7 @@ import { ProcessStatus } from '~components/ui/ProcessStatus'
 import { TurnoutBar } from '~components/ui/TurnoutBar'
 import { useVoteText } from '~i18n/use-vote-text'
 import { LockIcon } from '~theme/icons'
+import { percentage } from '~utils/numbers'
 import { percentOf } from '~utils/vote-state'
 import { QuestionResultBars } from '../../QuestionResultBars'
 import { QuestionRowFrame } from './QuestionRow'
@@ -85,7 +86,7 @@ export const ActiveQuestionRow = ({
           caption={manageText.turnout(count, electorate)}
           share={
             share !== undefined
-              ? t('votes.manage.percent', { defaultValue: '{{percent}}%', percent: share })
+              ? t('votes.manage.percent', { defaultValue: '{{percent}}%', percent: percentage(share) })
               : undefined
           }
           value={count}

@@ -274,8 +274,8 @@ describe('buildCertificateData', () => {
       votingMethod: 'Single choice',
       submittedBallots: '10',
       choices: [
-        { name: 'Approve', votes: '7', percentage: '70.0%', numericVotes: 7 },
-        { name: 'Reject', votes: '3', percentage: '30.0%', numericVotes: 3 },
+        { name: 'Approve', votes: '7', percentage: '70.00%', numericVotes: 7 },
+        { name: 'Reject', votes: '3', percentage: '30.00%', numericVotes: 3 },
       ],
     })
   })
@@ -512,9 +512,9 @@ describe('buildCertificateData', () => {
 
     expect(data.votingProcessQuestions[0].votingMethod).toBe('Multiple choice')
     expect(data.votingProcessQuestions[0].choices).toEqual([
-      { name: 'Climate', votes: '4', percentage: '40.0%', numericVotes: 4 },
-      { name: 'Housing', votes: '3', percentage: '30.0%', numericVotes: 3 },
-      { name: 'Abstain', votes: '3', percentage: '30.0%', numericVotes: 3 },
+      { name: 'Climate', votes: '4', percentage: '40.00%', numericVotes: 4 },
+      { name: 'Housing', votes: '3', percentage: '30.00%', numericVotes: 3 },
+      { name: 'Abstain', votes: '3', percentage: '30.00%', numericVotes: 3 },
     ])
   })
 
@@ -559,8 +559,8 @@ describe('buildCertificateData', () => {
     })
 
     expect(data.votingProcessQuestions[0].choices).toEqual([
-      { name: 'Climate', votes: '10', percentage: '50.0%', numericVotes: 10 },
-      { name: 'Housing', votes: '10', percentage: '50.0%', numericVotes: 10 },
+      { name: 'Climate', votes: '10', percentage: '50.00%', numericVotes: 10 },
+      { name: 'Housing', votes: '10', percentage: '50.00%', numericVotes: 10 },
     ])
   })
 
@@ -601,18 +601,18 @@ describe('buildCertificateData', () => {
           name: 'Approve',
           votes: '7',
           votingPower: '7',
-          percentage: '70.0%',
-          castPowerPercentage: '70.0%',
-          eligiblePowerPercentage: '35.0%',
+          percentage: '70.00%',
+          castPowerPercentage: '70.00%',
+          eligiblePowerPercentage: '35.00%',
           numericVotes: 7,
         },
         {
           name: 'Reject',
           votes: '3',
           votingPower: '3',
-          percentage: '30.0%',
-          castPowerPercentage: '30.0%',
-          eligiblePowerPercentage: '15.0%',
+          percentage: '30.00%',
+          castPowerPercentage: '30.00%',
+          eligiblePowerPercentage: '15.00%',
           numericVotes: 3,
         },
       ],
@@ -868,8 +868,8 @@ describe('buildCertificateData', () => {
       votingPowerUsed: '5',
       eligibleVotingPower: '20',
       choices: [
-        { name: 'Approve', votingPower: '2', castPowerPercentage: '40.0%', eligiblePowerPercentage: '10.0%' },
-        { name: 'Reject', votingPower: '3', castPowerPercentage: '60.0%', eligiblePowerPercentage: '15.0%' },
+        { name: 'Approve', votingPower: '2', castPowerPercentage: '40.00%', eligiblePowerPercentage: '10.00%' },
+        { name: 'Reject', votingPower: '3', castPowerPercentage: '60.00%', eligiblePowerPercentage: '15.00%' },
       ],
     })
   })

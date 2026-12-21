@@ -209,7 +209,7 @@ const calculatePercentage = (numerator: number, denominator: number) =>
 const formatPercentageValue = (value: number) => `${value.toFixed(2)}%`
 
 const formatDecodedPercentage = (percentage: number | null, fallback: string) =>
-  percentage === null ? fallback : `${percentage.toFixed(1)}%`
+  percentage === null ? fallback : `${percentage.toFixed(2)}%`
 
 const formatNumberRange = (values: number[], fallback: string) => {
   const numericValues = values.filter((value) => Number.isFinite(value))
@@ -610,7 +610,7 @@ export const buildCertificateData = ({
             const percentageLabel = formatDecodedPercentage(percentage, notAvailableLabel)
             const eligiblePowerPercentage =
               isWeighted && votes !== null && totalEligibleVotingPowerValue
-                ? `${calculatePercentage(votes, totalEligibleVotingPowerValue).toFixed(1)}%`
+                ? `${calculatePercentage(votes, totalEligibleVotingPowerValue).toFixed(2)}%`
                 : undefined
 
             return {

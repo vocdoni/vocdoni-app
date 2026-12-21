@@ -123,7 +123,7 @@ const ParticipationCard = () => {
             <Text>
               <Trans
                 i18nKey='process.summary.participation_current'
-                values={{ percent: nf(percent, 1) }}
+                values={{ percent: nf(percent, 2) }}
                 components={{ b: <Text as='span' color='colorPalette.fg' fontWeight='bold' /> }}
               />
             </Text>

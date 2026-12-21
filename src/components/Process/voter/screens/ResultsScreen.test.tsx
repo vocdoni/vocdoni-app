@@ -261,7 +261,7 @@ describe('ResultsScreen', () => {
   it('names each question block and gives each bar its share, as the organiser side does', () => {
     show('provisional', { election: tallied() })
     const block = screen.getByRole('region', { name: 'Question 1' })
-    expect(within(block).getAllByRole('progressbar')[0]).toHaveAttribute('aria-valuenow', '67')
+    expect(within(block).getAllByRole('progressbar')[0]).toHaveAttribute('aria-valuenow', '66.67')
   })
 
   it('announces a change of state in place: one polite region whose text changes, with no remount', () => {

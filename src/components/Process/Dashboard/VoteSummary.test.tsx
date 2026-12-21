@@ -125,9 +125,9 @@ describe('VoteSummary', () => {
     it('says in a sentence how many voted, how long is left and draws the bar from 0 to the census', () => {
       renderSummary(createProcess(), 184)
 
-      const card = within(screen.getByRole('region', { name: '184 of 312 people have voted, 59%.' }))
+      const card = within(screen.getByRole('region', { name: '184 of 312 people have voted, 58.97%.' }))
       expect(card.getByText(textMatching(/^.+ left to vote\.$/))).toBeInTheDocument()
-      expect(card.getByRole('progressbar', { name: '184 of 312 people voted, 59%' })).toBeInTheDocument()
+      expect(card.getByRole('progressbar', { name: '184 of 312 people voted, 58.97%' })).toBeInTheDocument()
       expect(card.getByText('0')).toBeInTheDocument()
       expect(card.getByText('312')).toBeInTheDocument()
       // Text first: no big figure, no label, no facts in the card (R34).
@@ -140,7 +140,7 @@ describe('VoteSummary', () => {
     it('says the vote is paused under the headline of a paused vote', () => {
       renderSummary(createProcess({ questions: [question('q1', 'PAUSED', 184)] }), 184)
 
-      expect(screen.getByRole('heading', { name: '184 of 312 people have voted, 59%.' })).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: '184 of 312 people have voted, 58.97%.' })).toBeInTheDocument()
       expect(screen.getByText(textContent('The vote is paused.'))).toBeInTheDocument()
     })
 
@@ -206,8 +206,8 @@ describe('VoteSummary', () => {
       )
 
       // One bar per choice with its votes, after the turnout and the blank note; no winner sentence, no label.
-      const bar = screen.getByRole('progressbar', { name: 'Yes, 150 votes, 83%' })
-      expect(screen.getByRole('progressbar', { name: 'No, 31 votes, 17%' })).toBeInTheDocument()
+      const bar = screen.getByRole('progressbar', { name: 'Yes, 150 votes, 82.87%' })
+      expect(screen.getByRole('progressbar', { name: 'No, 31 votes, 17.13%' })).toBeInTheDocument()
       const blank = screen.getByText('3 of the 184 voters left it blank.')
       expect(blank.compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
       expect(screen.queryByText(/wins with|150 to 31/)).not.toBeInTheDocument()
@@ -238,7 +238,7 @@ describe('VoteSummary', () => {
       }
       renderSummary(createProcess({ questions: [ranked] }), 10)
 
-      expect(screen.getByRole('progressbar', { name: 'Roof, 16 points, 53%' })).toBeInTheDocument()
+      expect(screen.getByRole('progressbar', { name: 'Roof, 16 points, 53.33%' })).toBeInTheDocument()
       expect(screen.queryByText(/being counted/)).not.toBeInTheDocument()
       expect(resultsViewed()).toHaveLength(1)
     })
@@ -336,7 +336,7 @@ describe('VoteSummary', () => {
       )
 
       expect(screen.getByText('Turnout: 190 of 312')).toBeInTheDocument()
-      expect(screen.getByRole('progressbar', { name: 'Yes, 160 votes, 89%' })).toBeInTheDocument()
+      expect(screen.getByRole('progressbar', { name: 'Yes, 160 votes, 88.89%' })).toBeInTheDocument()
     })
 
     it('says nothing about blank votes on a question with its own electorate, and divides it by that electorate', () => {
@@ -428,7 +428,7 @@ describe('VoteSummary', () => {
       renderSummary(createProcess({ questions: [question('q1', 'ENDED', 184)] }), 184)
 
       // The same turnout card as a live vote, worded for a closed one.
-      expect(screen.getByRole('heading', { name: '184 of 312 people have voted, 59%.' })).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: '184 of 312 people have voted, 58.97%.' })).toBeInTheDocument()
       expect(screen.getByText('The results are final and voters can already see them.')).toBeInTheDocument()
       const data = within(screen.getByRole('region', { name: 'Voting data' }))
       expect(data.getByText('Closed')).toBeInTheDocument()
@@ -449,7 +449,7 @@ describe('VoteSummary', () => {
     it('shows the final tally of a vote whose results are out, and no counting message', () => {
       renderSummary(createProcess({ questions: [question('q1', 'RESULTS', 181, ['150', '31'])] }), 181)
 
-      expect(screen.getByRole('progressbar', { name: 'Yes, 150 votes, 83%' })).toBeInTheDocument()
+      expect(screen.getByRole('progressbar', { name: 'Yes, 150 votes, 82.87%' })).toBeInTheDocument()
       expect(screen.queryByText(/being counted/)).not.toBeInTheDocument()
     })
 
@@ -478,7 +478,7 @@ describe('VoteSummary', () => {
       // The dev backend serves the tally of a vote ended by hand while its questions still read ENDED.
       renderSummary(createProcess({ questions: [question('q1', 'ENDED', 181, ['150', '31'])] }), 181)
 
-      expect(screen.getByRole('progressbar', { name: 'Yes, 150 votes, 83%' })).toBeInTheDocument()
+      expect(screen.getByRole('progressbar', { name: 'Yes, 150 votes, 82.87%' })).toBeInTheDocument()
       expect(screen.queryByText(/being counted/)).not.toBeInTheDocument()
     })
 
@@ -523,7 +523,7 @@ describe('VoteSummary', () => {
       renderSummary(createProcess({ legacy: true, questions: [question('q1', 'RESULTS', 181, ['150', '31'])] }), 181)
 
       expect(screen.queryByText('ElectionResults')).not.toBeInTheDocument()
-      expect(screen.getByRole('progressbar', { name: 'Yes, 150 votes, 83%' })).toBeInTheDocument()
+      expect(screen.getByRole('progressbar', { name: 'Yes, 150 votes, 82.87%' })).toBeInTheDocument()
     })
 
     it('offers to duplicate a canceled vote to whoever can manage it', () => {
@@ -555,13 +555,13 @@ describe('VoteSummary', () => {
     it('puts the verb in the singular for one voter, whatever the census', () => {
       renderSummary(createProcess({ questions: [question('q1', 'ONGOING', 1)] }), 1)
 
-      expect(screen.getByRole('heading', { name: '1 of 312 people has voted, 1%.' })).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: '1 of 312 people has voted, 0.32%.' })).toBeInTheDocument()
     })
 
     it('falls back to the counts the process read carries when the results are not served', () => {
       renderSummary(createProcess({ questions: [question('q1', 'ENDED', 181)] }))
 
-      expect(screen.getByRole('heading', { name: '181 of 312 people have voted, 58%.' })).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: '181 of 312 people have voted, 58.01%.' })).toBeInTheDocument()
       expect(screen.queryByText(/^0 of 312/)).toBeNull()
     })
 
@@ -599,10 +599,10 @@ describe('VoteSummary', () => {
       renderSummary(withLayout('oneByOne'), 184)
 
       expect(
-        screen.getByRole('heading', { name: 'At least 184 of 312 people have voted on a question, 59%.' })
+        screen.getByRole('heading', { name: 'At least 184 of 312 people have voted on a question, 58.97%.' })
       ).toBeInTheDocument()
       expect(
-        screen.getByRole('progressbar', { name: 'At least 184 of 312 people voted on a question, 59%' })
+        screen.getByRole('progressbar', { name: 'At least 184 of 312 people voted on a question, 58.97%' })
       ).toBeInTheDocument()
       expect(screen.getByText('Vote opened')).toBeInTheDocument()
     })
@@ -611,7 +611,7 @@ describe('VoteSummary', () => {
       renderSummary(withLayout(), 184)
 
       expect(
-        screen.getByRole('heading', { name: 'At least 184 of 312 people have voted on a question, 59%.' })
+        screen.getByRole('heading', { name: 'At least 184 of 312 people have voted on a question, 58.97%.' })
       ).toBeInTheDocument()
     })
 
@@ -619,10 +619,10 @@ describe('VoteSummary', () => {
       renderSummary(withLayout('together'), 184)
 
       expect(
-        screen.getByRole('heading', { name: 'At least 184 of 312 people have voted on a question, 59%.' })
+        screen.getByRole('heading', { name: 'At least 184 of 312 people have voted on a question, 58.97%.' })
       ).toBeInTheDocument()
       expect(
-        screen.getByRole('progressbar', { name: 'At least 184 of 312 people voted on a question, 59%' })
+        screen.getByRole('progressbar', { name: 'At least 184 of 312 people voted on a question, 58.97%' })
       ).toBeInTheDocument()
     })
   })
@@ -638,7 +638,7 @@ describe('VoteSummary', () => {
       renderSummary(byQuestion(questions), 200)
 
       expect(
-        screen.getByRole('heading', { name: 'At least 200 of 312 people have voted on a question, 64%.' })
+        screen.getByRole('heading', { name: 'At least 200 of 312 people have voted on a question, 64.10%.' })
       ).toBeInTheDocument()
       expect(screen.getByText(textMatching(/^.+ left to vote\.$/))).toBeInTheDocument()
       const card = within(screen.getByRole('region', { name: 'Voting data' }))
@@ -697,7 +697,7 @@ describe('VoteSummary', () => {
       expect(screen.getByText('1 closed, 1 open, 1 to open')).toBeInTheDocument()
       expect(screen.getByText('Next step: close question 2')).toBeInTheDocument()
       // The closed line says its turnout, never a verdict.
-      expect(screen.getByText(textContent('64% turnout'))).toBeInTheDocument()
+      expect(screen.getByText(textContent('64.10% turnout'))).toBeInTheDocument()
       expect(screen.queryByText(/150 to 50/)).not.toBeInTheDocument()
       expect(screen.getByText('Turnout: 120 of 312')).toBeInTheDocument()
       expect(screen.queryByRole('button', { name: /^Pause: / })).not.toBeInTheDocument()
@@ -717,11 +717,11 @@ describe('VoteSummary', () => {
       )
       const bars = (name: string) => screen.queryAllByRole('progressbar', { name })
 
-      expect(bars('Yes, 70, 58%')).toHaveLength(1)
-      expect(bars('Yes, 150, 75%')).toHaveLength(0)
+      expect(bars('Yes, 70, 58.33%')).toHaveLength(1)
+      expect(bars('Yes, 150, 75.00%')).toHaveLength(0)
       fireEvent.click(screen.getByRole('button', { name: /^Question 1: Question q1/ }))
-      expect(bars('Yes, 150, 75%')).toHaveLength(1)
-      expect(bars('Yes, 0, 0%')).toHaveLength(0)
+      expect(bars('Yes, 150, 75.00%')).toHaveLength(1)
+      expect(bars('Yes, 0, 0.00%')).toHaveLength(0)
     })
 
     it('says where it stands in place of the figure before it starts, with no bottom bar on a phone', () => {
@@ -757,7 +757,7 @@ describe('VoteSummary', () => {
       renderSummary(byQuestion(questions), 200)
 
       expect(screen.getByRole('heading', { name: /^At least 200 of 312/ })).toBeInTheDocument()
-      expect(screen.getByText(textContent('64% turnout'))).toBeInTheDocument()
+      expect(screen.getByText(textContent('64.10% turnout'))).toBeInTheDocument()
       expect(screen.getByText('1 closed, 1 open, 1 to open')).toBeInTheDocument()
       expect(screen.getByRole('region', { name: 'Vote controls' })).toHaveTextContent('2. Question q2')
     })

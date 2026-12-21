@@ -325,15 +325,17 @@ describe('deriveQuestionState', () => {
 })
 
 describe('participation', () => {
-  it('rounds to an integer percent and has none without a census size', () => {
-    expect(percentOf(184, 312)).toBe(59)
+  it('rounds to two decimals and has none without a census size', () => {
+    expect(percentOf(184, 312)).toBe(58.97)
+    expect(percentOf(24, 41)).toBe(58.54)
+    expect(percentOf(9, 41)).toBe(21.95)
     expect(percentOf(5, 0)).toBeUndefined()
     expect(percentOf(5, undefined)).toBeUndefined()
   })
 
   it('never rounds a partial share to 0% or 100%', () => {
-    expect(percentOf(311, 312)).toBe(99)
-    expect(percentOf(1, 400)).toBe(1)
+    expect(percentOf(99_999, 100_000)).toBe(99.99)
+    expect(percentOf(1, 100_000)).toBe(0.01)
     expect(percentOf(0, 400)).toBe(0)
     expect(percentOf(400, 400)).toBe(100)
   })
