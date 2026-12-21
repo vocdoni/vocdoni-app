@@ -20,7 +20,8 @@ the right amount), unless a real top-up of €1 is made and refunded from the St
   over "All Members" (40) €26.40.
 - Stripe test cards (DEV, STG, TRY): `4242 4242 4242 4242` pays, `4000 0000 0000 0002` is declined,
   `4000 0027 6000 3184` asks for authentication. Any future expiry date and any CVC.
-- A manager and a viewer of the organization for P10 (auth.md A9-A10).
+- A manager and a viewer of the organization for P10 and P13 (auth.md A9-A10).
+- For P17, access to the Stripe sandbox dashboard of the environment under test (DEV, STG or TRY).
 
 Cases run in order: each starts from the state the previous one left.
 
@@ -35,9 +36,9 @@ an "SMS verification code" line and a "Minimum charge" line for a €1 total, sa
 added when you top up your wallet.", and with the empty wallet shows how much it is short with a "Top up wallet"
 link.
 
-**P3. The wallet checkout opens.** `smoke` Settings → "Billing" → "Top up". An amount below €1 is refused with the
-allowed range; €10 → "Continue to payment" shows "Top-up (VAT excluded)" €10, the VAT, the total and Stripe's
-Payment Element. On LTS, close it here unless you run P4 with real money.
+**P3. The wallet checkout opens.** `smoke` Settings → "Billing" → "Top up". An amount below €1 or above €100,000 is
+refused with the allowed range; €10 → "Continue to payment" shows "Top-up (VAT excluded)" €10, the VAT, the total
+and Stripe's Payment Element. On LTS, close it here unless you run P4 with real money.
 
 **P4. Pay the top-up.** `full` Pay with `4242…` → "Pay €10" (the top-up without VAT). The page waits for Stripe's
 confirmation, then the toast "Your wallet was topped up"; the balance grows by €10 and "Movements" lists a
@@ -72,6 +73,34 @@ viewer has no "Billing" tab.
 with an email code, paid from the wallet (€17.16). Adding a 27th member to its census ("Add to census") is refused
 with the extra cost (€0.66) and a way to pay it from the wallet ("Add voter places"); once paid, adding the member
 again works.
+
+**P12. Voter places paid by card.** `full` The wallet holds €2.18 after P11. Add four more members to P11's vote
+census at once: the refusal says growing it "costs up to €2.64 more" and the wallet lacks €0.46. "Add voter places"
+says the card pays a wallet top-up of €1 (the minimum) and "€0.54 of the top-up stays in your wallet afterwards."
+Pay with `4242…`: "Payment received. Adding the voter places…", then the places are added. Adding the four members
+again works, "Movements" lists a €1 "Top-up" and a €2.64 "Payment", and the balance is €0.54.
+
+**P13. Voter places as a manager.** `full` As the manager, add a member to P11's vote census: the refusal says what
+growing it costs, with no "Add voter places" action. Nothing is charged and the member is not added to the census.
+
+**P14. A free vote that outgrows 25 voters.** `full` Create a census of 25 members (census.md C7) and publish a vote
+over it with an email code: the review shows "Cost: €0.00". Adding one more member to its census is refused at
+€17.16, the price of all 26 voters, not €0.66, and the wallet lacks €16.62. Do not buy it.
+
+**P15. A draft edited while its checkout is open.** `full` A draft over "All Members" with an email code (€26.40):
+publish it, reach the card step ("Pay €25.86 and the vote is published.") and close the tab without paying. Change
+its census to the 26-member group and save: the price is €17.16 and says "A wallet top-up checkout is open for this
+draft." Publishing again opens the card step for the new shortfall, €16.62, not the old one. Close it without paying.
+
+**P16. Cancel an open checkout and publish from the wallet.** `full` Top up €20 as in P4 (balance €20.54). Publish
+P15's draft: "Publish and pay €17.16" → "Pay from the balance and publish" stops at "A top-up for this voting
+process is still open, so it cannot be published yet." → "Cancel the open payment" → "Vote published". "Billing"
+shows a €17.16 "Payment" and a balance of €3.38. The cancelled checkout charges nothing.
+
+**P17. A top-up refunded in Stripe.** `full` Not on LTS (P4 covers a real refund there). In the environment's Stripe
+sandbox dashboard, refund P16's €20 payment in full. "Movements" gains a −€20 "Stripe refund", the balance is
+−€16.62 and the page warns "Your balance is negative after a refund. Top up to pay for new voting processes." A new
+draft like P2's (€1) shows the wallet €17.62 short: the debt counts. Delete that draft.
 
 ## Cleanup
 

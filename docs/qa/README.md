@@ -12,7 +12,7 @@ provider has to be in the loop.
 | [voting.md](voting.md) | Creating and publishing a vote, voter identification (email/SMS code, password), weighted voting, live census changes, results |
 | [open-questions.md](open-questions.md) | Questions that start paused and open from the vote's page, per-question eligibility, the voter's live view |
 | [voter-codes.md](voter-codes.md) | The voter's one-time code: reuse, resends, wrong, locked and expired codes, the send wait and the daily ceiling |
-| [payg.md](payg.md) | Pay-per-process: price, wallet top-up with Stripe, paying a publication |
+| [payg.md](payg.md) | Pay-per-process: price, wallet top-up with Stripe, paying a publication, voter places, refunds |
 | [oauth.md](oauth.md) | Google sign-up, sign-in, linking, unlinking, first password |
 
 The checklists are static and versioned here. A PR that changes a behaviour a case covers updates that case in the
