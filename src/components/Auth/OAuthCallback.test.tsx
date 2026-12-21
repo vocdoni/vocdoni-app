@@ -148,7 +148,9 @@ describe('OAuthCallback', () => {
     apiMock.mockResolvedValueOnce({ token: 't', expirity: 'e', registered: false, linked: true })
     renderAt('#code=abc')
     await screen.findByText('at /admin')
-    expect(toastMock).toHaveBeenCalledWith(expect.objectContaining({ status: 'info' }))
+    expect(toastMock).toHaveBeenCalledWith(
+      expect.objectContaining({ status: 'info', duration: null, isClosable: true })
+    )
   })
 
   it('finishes a link flow via bearedFetch', async () => {
@@ -171,7 +173,9 @@ describe('OAuthCallback', () => {
     renderAt('#error=unverified_email')
     await screen.findByText('at /account/signin')
     expect(apiMock).not.toHaveBeenCalled()
-    expect(toastMock).toHaveBeenCalledWith(expect.objectContaining({ status: 'error' }))
+    expect(toastMock).toHaveBeenCalledWith(
+      expect.objectContaining({ status: 'error', duration: null, isClosable: true })
+    )
     expect(sent).toContainEqual({
       name: AnalyticsEvents.AuthFailed,
       props: { method: 'google', reason: 'unverified_email' },
