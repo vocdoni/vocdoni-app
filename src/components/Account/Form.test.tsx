@@ -135,6 +135,20 @@ describe('AccountForm', () => {
     )
   })
 
+  it('renders the change-password form outside the account form', async () => {
+    // The browser stops a submit event at an ancestor form, so React would never see the password form submit.
+    const user = userEvent.setup()
+    render(<AccountForm profile={baseProfile} />)
+
+    await user.click(screen.getByRole('button', { name: /change password/i }))
+    const dialog = await screen.findByRole('dialog')
+    const passwordForm = within(dialog)
+      .getByLabelText(/current password/i)
+      .closest('form')
+
+    expect(passwordForm?.parentElement?.closest('form')).toBeNull()
+  })
+
   it('requests a password setup code and opens the setup page when no password is set', async () => {
     const user = userEvent.setup()
     render(<AccountForm profile={{ ...baseProfile, hasPassword: false }} />)

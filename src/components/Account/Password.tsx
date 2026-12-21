@@ -91,6 +91,7 @@ const PasswordForm = ({ onSuccess }: PasswordFormProps) => {
 
   return (
     <form
+      method='post'
       onSubmit={(e) => {
         e.stopPropagation()
         handleSubmit(onSubmit)(e)
