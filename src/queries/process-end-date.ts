@@ -46,7 +46,8 @@ const fetchQuestionEndDate = async (gatewayUrl: string, upstreamId: string): Pro
  * stopped ahead of schedule still reports its original deadline. Each question is its own on-chain
  * election and the chain records the real end, so the process ends when its last question does.
  *
- * Returns null when no question can be read, leaving callers on the configured `endDate`.
+ * Returns null unless every question can be read, leaving callers on the end the backend holds: the question that
+ * could not be read may be the last one that closed.
  */
 export const fetchOnChainEndDate = async (election: VotingProcessResponse): Promise<Date | null> => {
   // Read from the process' own chain, not VOCDONI_ENVIRONMENT. An unknown chain has no gateway.
@@ -55,11 +56,10 @@ export const fetchOnChainEndDate = async (election: VotingProcessResponse): Prom
 
   if (!gatewayUrl || !upstreamIds.length) return null
 
-  const endDates = (await Promise.all(upstreamIds.map((id) => fetchQuestionEndDate(gatewayUrl, id)))).filter(
-    (date): date is Date => date !== null
-  )
+  const read = await Promise.all(upstreamIds.map((id) => fetchQuestionEndDate(gatewayUrl, id)))
+  const endDates = read.filter((date): date is Date => date !== null)
 
-  if (!endDates.length) return null
+  if (endDates.length < read.length) return null
 
   return endDates.reduce((latest, date) => (date > latest ? date : latest))
 }

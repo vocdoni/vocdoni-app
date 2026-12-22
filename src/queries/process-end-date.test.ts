@@ -52,6 +52,17 @@ describe('fetchOnChainEndDate', () => {
     expect(endDate?.toISOString()).toBe('2026-09-09T12:08:55.000Z')
   })
 
+  it('returns null when one of the questions cannot be read: it may be the last that ended', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) =>
+        url.endsWith('up-1') ? onChain('2026-09-09T12:08:43Z') : ({ ok: false } as Response)
+      )
+    )
+
+    expect(await fetchOnChainEndDate(withQuestions(['up-1', 'up-2']))).toBeNull()
+  })
+
   it('returns null when the chain cannot be read, so callers keep the configured date', async () => {
     vi.stubGlobal(
       'fetch',
