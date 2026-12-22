@@ -26,19 +26,13 @@ const members = vi.hoisted(() => ({
   revertLost: false,
 }))
 const track = vi.hoisted(() => vi.fn())
-// When the record was last read: a read after an undo's error is what shows its outcome
-const recordRead = vi.hoisted(() => ({ at: 0 }))
 // Stable, as react-query's refetch is: the hook re-reads the record once per error
-const refetch = vi.hoisted(() =>
-  vi.fn(() => {
-    recordRead.at = Date.now()
-  })
-)
+const refetch = vi.hoisted(() => vi.fn(() => Promise.resolve()))
 
 // The undo's request state, set by the tests: the mock re-renders the wizard when it changes
 const revertListeners = vi.hoisted(() => new Set<() => void>())
 const revert = vi.hoisted(() => ({
-  state: { isPending: false, data: undefined as { jobId: string } | undefined, error: null as unknown },
+  state: { isPending: false, data: undefined as { jobId: string } | undefined, error: null as unknown, submittedAt: 1 },
   mutate: vi.fn(),
   set(patch: Partial<{ isPending: boolean; data: { jobId: string }; error: unknown }>) {
     this.state = { ...this.state, ...patch }
@@ -60,7 +54,6 @@ vi.mock('~queries/member-imports', async (importOriginal) => {
     useImportMembers: () => ({ mutateAsync: members.mutateAsync, isPending: false }),
     useImportRecord: () => ({
       data: members.record,
-      dataUpdatedAt: recordRead.at,
       refetch,
       isError: false,
     }),

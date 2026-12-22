@@ -1,4 +1,4 @@
-import { renderHook } from '@testing-library/react'
+import { act, renderHook } from '@testing-library/react'
 import { ApiError } from '~components/Auth/api'
 import type { ImportRecord } from '~queries/member-imports'
 import type { ImportJob } from '~queries/members'
@@ -12,15 +12,10 @@ const mocks = vi.hoisted(() => ({
     submittedAt: 1,
     mutate: vi.fn(),
   },
-  // A read of the record stamps it, as react-query's does when the fetch lands
   record: {
     data: undefined as Partial<ImportRecord> | undefined,
-    dataUpdatedAt: 0,
     isError: false,
-    isFetching: false,
-    refetch: vi.fn(() => {
-      mocks.record.dataUpdatedAt = Date.now() + 1000
-    }),
+    refetch: vi.fn(() => Promise.resolve()),
   },
   job: { data: undefined as ImportJob | undefined, isError: false },
   invalidate: vi.fn(),
@@ -47,6 +42,20 @@ const job = (overrides: Partial<ImportJob>): ImportJob => ({
   ...overrides,
 })
 
+// Renders the hook and lets the record read that follows an error land
+const renderRead = async () => {
+  const view = renderHook(() => useRevertJob('imp1'))
+  await act(async () => {})
+  return view
+}
+
+// A record read that lands when the test says so
+const holdRead = () => {
+  let land = () => {}
+  mocks.record.refetch.mockImplementationOnce(() => new Promise<void>((resolve) => (land = resolve)))
+  return () => act(async () => land())
+}
+
 describe('useRevertJob', () => {
   beforeEach(() => {
     mocks.revert.data = undefined
@@ -55,8 +64,6 @@ describe('useRevertJob', () => {
     mocks.revert.mutate.mockReset()
     mocks.record.data = { status: 'completed' }
     mocks.record.isError = false
-    mocks.record.isFetching = false
-    mocks.record.dataUpdatedAt = 0
     mocks.record.refetch.mockClear()
     mocks.revert.submittedAt = 1
     mocks.job.data = undefined
@@ -135,14 +142,14 @@ describe('useRevertJob', () => {
     [40912, { kind: 'pastWindow' }],
     [40173, { kind: 'signedFor' }],
     [50302, { kind: 'busy' }],
-  ])('ends as refused for error %i', (code, refusal) => {
+  ])('ends as refused for error %i', async (code, refusal) => {
     mocks.revert.error = apiError(code)
-    expect(renderHook(() => useRevertJob('imp1')).result.current.state).toEqual({ status: 'refused', refusal })
+    expect((await renderRead()).result.current.state).toEqual({ status: 'refused', refusal })
   })
 
-  it('keeps the members edited since the import in a refusal', () => {
+  it('keeps the members edited since the import in a refusal', async () => {
     mocks.revert.error = apiError(40913, { memberIds: ['m1', 'm2'] })
-    expect(renderHook(() => useRevertJob('imp1')).result.current.state).toEqual({
+    expect((await renderRead()).result.current.state).toEqual({
       status: 'refused',
       refusal: { kind: 'memberEdited', memberIds: ['m1', 'm2'] },
     })
@@ -164,54 +171,99 @@ describe('useRevertJob', () => {
     expect(renderHook(() => useRevertJob('imp1')).result.current.state).toEqual(expected)
   })
 
-  it('reports an error that is not a refusal as a failure that can be retried', () => {
+  it('reports an error that is not a refusal as a failure that can be retried', async () => {
     mocks.revert.error = new Error('network down')
-    expect(renderHook(() => useRevertJob('imp1')).result.current.state).toEqual({ status: 'failed', canRetry: true })
+    expect((await renderRead()).result.current.state).toEqual({ status: 'failed', canRetry: true })
   })
 
-  it('reads the record after a lost response, so an undo that is still running is pending', () => {
-    mocks.revert.error = new Error('network down')
-    mocks.record.data = { status: 'reverting' }
-    expect(renderHook(() => useRevertJob('imp1')).result.current.state).toEqual({ status: 'pending' })
+  it('stays pending until the record is read after the error', async () => {
+    const land = holdRead()
+    mocks.revert.error = apiError(40911)
+    const { result } = renderHook(() => useRevertJob('imp1'))
+    expect(result.current.state).toEqual({ status: 'pending' })
+
+    await land()
+    expect(result.current.state).toEqual({ status: 'refused', refusal: { kind: 'notRevertible' } })
   })
 
-  it.each<[number, string, RevertState]>([
+  it('waits for the new read even when the record query was already in error', async () => {
+    const land = holdRead()
+    mocks.record.isError = true
+    mocks.revert.error = new Error('network down')
+    const { result } = renderHook(() => useRevertJob('imp1'))
+    expect(result.current.state).toEqual({ status: 'pending' })
+
+    mocks.record.data = { status: 'reverted' }
+    mocks.record.isError = false
+    await land()
+    expect(result.current.state).toEqual({ status: 'done' })
+  })
+
+  it('decides from the kept record when the read after the error fails', async () => {
+    mocks.record.isError = true
+    mocks.revert.error = new Error('network down')
+    expect((await renderRead()).result.current.state).toEqual({ status: 'failed', canRetry: true })
+  })
+
+  it.each<[number | 'network', string, RevertState]>([
+    ['network', 'reverting', { status: 'pending' }],
     [40911, 'reverting', { status: 'pending' }],
     [40911, 'reverted', { status: 'done' }],
+    [40911, 'revertFailed', { status: 'failed', canRetry: true }],
     [40911, 'completed', { status: 'refused', refusal: { kind: 'notRevertible' } }],
-  ])('reads the record behind refusal %i when the record is %s', (code, recordStatus, expected) => {
-    mocks.revert.error = apiError(code)
+  ])('reads the record behind error %s when the record is %s', async (code, recordStatus, expected) => {
+    mocks.revert.error = code === 'network' ? new Error('network down') : apiError(code)
     mocks.record.data = { status: recordStatus as ImportRecord['status'] }
-    expect(renderHook(() => useRevertJob('imp1')).result.current.state).toEqual(expected)
+    expect((await renderRead()).result.current.state).toEqual(expected)
   })
 
-  it('refetches the record once when the undo errors', () => {
+  it('follows an undo the record shows as running until it ends', async () => {
+    mocks.revert.error = new Error('network down')
+    mocks.record.data = { status: 'reverting' }
+    const { result, rerender } = await renderRead()
+
+    mocks.record.data = { status: 'reverted' }
+    rerender()
+    expect(result.current.state).toEqual({ status: 'done' })
+  })
+
+  it('refetches the record once when the undo errors', async () => {
     mocks.revert.error = apiError(40911)
-    const { rerender } = renderHook(() => useRevertJob('imp1'))
+    const { rerender } = await renderRead()
     rerender()
     expect(mocks.record.refetch).toHaveBeenCalledTimes(1)
   })
 
-  it('keeps a reverted record done when the record is fetched again', () => {
-    mocks.revert.error = apiError(40911)
-    mocks.record.data = { status: 'reverted' }
-    const { result, rerender } = renderHook(() => useRevertJob('imp1'))
-    expect(result.current.state).toEqual({ status: 'done' })
+  it('does not take a settled outcome back to pending on a later record read', async () => {
+    mocks.revert.error = new Error('network down')
+    const { result, rerender } = await renderRead()
 
-    mocks.record.isFetching = true
+    mocks.record.data = { status: 'reverting' }
     rerender()
-    expect(result.current.state).toEqual({ status: 'done' })
+    expect(result.current.state).toEqual({ status: 'failed', canRetry: true })
   })
 
-  it('refreshes the members again when a retry whose response was lost settles', () => {
+  it('decides a retry from a read of its own, and refreshes the members again only then', async () => {
     mocks.revert.error = new Error('network down')
-    const { rerender } = renderHook(() => useRevertJob('imp1'))
+    const { result, rerender } = await renderRead()
     expect(mocks.invalidate).toHaveBeenCalledTimes(1)
 
     mocks.revert.submittedAt = 2
-    mocks.revert.error = apiError(40911)
-    mocks.record.data = { status: 'reverted' }
+    mocks.revert.error = null
+    mocks.revert.isPending = true
     rerender()
+    expect(result.current.state).toEqual({ status: 'pending' })
+
+    const land = holdRead()
+    mocks.revert.isPending = false
+    mocks.revert.error = apiError(40911)
+    rerender()
+    expect(result.current.state).toEqual({ status: 'pending' })
+    expect(mocks.invalidate).toHaveBeenCalledTimes(1)
+
+    mocks.record.data = { status: 'reverted' }
+    await land()
+    expect(result.current.state).toEqual({ status: 'done' })
     expect(mocks.invalidate).toHaveBeenCalledTimes(2)
   })
 
