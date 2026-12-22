@@ -8,6 +8,7 @@ import {
   createGetChildren,
   createSha256Hex,
   verifyProcessMetadata,
+  withRetry,
   type DisplayedProcess,
   type ProcessVerification,
 } from './verify'
@@ -82,7 +83,7 @@ export const useMetadataVerification = (source: MetadataVerificationSource = 'sa
                 : { getElection: unknownChain, getChildren: unknownChain },
             }
           : {}),
-        fetchBytes: createFetchBytes(),
+        fetchBytes: withRetry(createFetchBytes()),
         sha256: createSha256Hex(),
       })
     },

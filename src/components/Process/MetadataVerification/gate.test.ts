@@ -37,15 +37,15 @@ describe('voteGate', () => {
     expect(voteGate({ ...base, data: result('mismatch') })).toBe('blocked')
   })
 
-  it('blocks a committed image that could not be fetched and hashed', () => {
+  it('holds a committed image that could not be fetched and hashed as unverified', () => {
     const unfetched: MediaVerification = { url: IMAGE, committed: true, status: 'unverifiable', reason: 'fetch-failed' }
-    expect(voteGate({ ...base, data: result('verified', [verified(HEADER), unfetched]) })).toBe('blocked')
+    expect(voteGate({ ...base, data: result('verified', [verified(HEADER), unfetched]) })).toBe('unverified')
   })
 
-  it('blocks a committed document the storage could not serve', () => {
+  it('holds a committed document the storage could not serve as unverified', () => {
     const data = result('unverifiable')
     data.documents = [{ electionId: 'e1', status: 'unverifiable', reason: 'fetch-failed' }]
-    expect(voteGate({ ...base, data })).toBe('blocked')
+    expect(voteGate({ ...base, data })).toBe('unverified')
   })
 
   it('does not hold back a process published without a parent election', () => {
@@ -54,22 +54,30 @@ describe('voteGate', () => {
     expect(voteGate({ ...base, data })).toBe('allowed')
   })
 
-  it('blocks when the check itself failed', () => {
-    expect(voteGate({ ...base, failed: true })).toBe('blocked')
+  it('holds the vote as unverified when the check itself failed', () => {
+    expect(voteGate({ ...base, failed: true })).toBe('unverified')
   })
 
   it('does not block an election that committed no hash at all', () => {
     expect(voteGate({ ...base, data: result('no-hash') })).toBe('allowed')
   })
 
-  it('blocks a choice image whose question document could not be verified', () => {
+  it('holds a choice image whose question document could not be verified', () => {
     const unchecked: MediaVerification = {
       url: IMAGE,
       committed: true,
       status: 'unverifiable',
       reason: 'document-unverified',
     }
-    expect(voteGate({ ...base, data: result('verified', [verified(HEADER), unchecked]) })).toBe('blocked')
+    expect(voteGate({ ...base, data: result('verified', [verified(HEADER), unchecked]) })).toBe('unverified')
+  })
+
+  it('tells content that can never be checked here from a failure a retry may clear', () => {
+    const tooLarge: MediaVerification = { url: IMAGE, committed: true, status: 'unverifiable', reason: 'too-large' }
+    expect(voteGate({ ...base, data: result('verified', [verified(HEADER), tooLarge]) })).toBe('uncheckable')
+    const data = result('unverifiable')
+    data.documents = [{ electionId: 'e1', status: 'unverifiable', reason: 'unsupported-url' }]
+    expect(voteGate({ ...base, data })).toBe('uncheckable')
   })
 
   it('does not block images nothing commits', () => {

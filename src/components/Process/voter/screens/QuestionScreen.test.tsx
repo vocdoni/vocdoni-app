@@ -117,8 +117,10 @@ describe('QuestionScreen, votable', () => {
         enabled: true,
         source: 'saas',
         pending: gate === 'pending',
+        checking: false,
         failed: false,
         gate,
+        retry: () => {},
         srcFor: (url) => url,
       }
       return {

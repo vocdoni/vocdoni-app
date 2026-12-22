@@ -9,10 +9,12 @@ import {
   localizedMatches,
   normalizeHash,
   readMediaHashes,
+  HttpStatusError,
   ResourceTooLargeError,
   sameElections,
   summarize,
   verifyProcessMetadata,
+  withRetry,
   type ChainElectionInfo,
   type DisplayedProcess,
   type DisplayedQuestion,
@@ -709,5 +711,51 @@ describe('createFetchBytes', () => {
   it('rejects a non-2xx response', async () => {
     const notFound = (async () => new Response('nope', { status: 404 })) as unknown as typeof fetch
     await expect(createFetchBytes(notFound)(HEADER)).rejects.toThrow(/404/)
+    await expect(createFetchBytes(notFound)(HEADER)).rejects.toBeInstanceOf(HttpStatusError)
+  })
+
+  it('aborts a request that stalls', async () => {
+    const stalled = ((_url: string, init: RequestInit) =>
+      new Promise((_resolve, reject) => {
+        init.signal?.addEventListener('abort', () => reject(new Error('aborted')))
+      })) as unknown as typeof fetch
+    await expect(createFetchBytes(stalled, 10, 5)(HEADER)).rejects.toThrow(/aborted/)
+  })
+
+  it('lets a slow but steady download finish, without AbortSignal.any', async () => {
+    const { any } = AbortSignal
+    Object.assign(AbortSignal, { any: undefined })
+    try {
+      const body = new ReadableStream<Uint8Array>({
+        async start(controller) {
+          for (const byte of headerBytes) {
+            await new Promise((resolve) => setTimeout(resolve, 10))
+            controller.enqueue(new Uint8Array([byte]))
+          }
+          controller.close()
+        },
+      })
+      const slow = (async () => new Response(body)) as unknown as typeof fetch
+      const bytes = await createFetchBytes(slow, 100, 40)(HEADER)
+      expect(Array.from(new Uint8Array(bytes))).toEqual(Array.from(headerBytes))
+    } finally {
+      Object.assign(AbortSignal, { any })
+    }
+  })
+})
+
+describe('withRetry', () => {
+  it('retries a failed fetch, but not a resource that is too large', async () => {
+    const flaky = vi.fn().mockRejectedValueOnce(new TypeError('Failed to fetch')).mockResolvedValue(headerBytes.buffer)
+    await expect(withRetry(flaky, 2, 0)(HEADER)).resolves.toBe(headerBytes.buffer)
+    expect(flaky).toHaveBeenCalledTimes(2)
+
+    const tooLarge = vi.fn().mockRejectedValue(new ResourceTooLargeError(HEADER))
+    await expect(withRetry(tooLarge, 2, 0)(HEADER)).rejects.toBeInstanceOf(ResourceTooLargeError)
+    expect(tooLarge).toHaveBeenCalledTimes(1)
+
+    const notFound = vi.fn().mockRejectedValue(new HttpStatusError(404, HEADER))
+    await expect(withRetry(notFound, 2, 0)(HEADER)).rejects.toBeInstanceOf(HttpStatusError)
+    expect(notFound).toHaveBeenCalledTimes(1)
   })
 })

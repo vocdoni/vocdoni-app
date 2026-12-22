@@ -1,4 +1,4 @@
-import { Alert, Flex, Spinner, Text } from '@chakra-ui/react'
+import { Alert, Button, Flex, Spinner, Text } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
 import { useMetadataVerificationContext } from './context'
 
@@ -13,6 +13,7 @@ export const useVoteGate = () => useMetadataVerificationContext()?.gate ?? 'allo
 export const VoteGateNotice = () => {
   const { t } = useTranslation()
   const gate = useVoteGate()
+  const context = useMetadataVerificationContext()
 
   if (gate === 'allowed') return null
 
@@ -22,6 +23,46 @@ export const VoteGateNotice = () => {
         <Spinner size='xs' />
         <Text>{t('process.vote_gate.pending', { defaultValue: 'Checking the ballot content before you vote…' })}</Text>
       </Flex>
+    )
+  }
+
+  if (gate === 'unverified') {
+    return (
+      <Alert.Root status='warning' layout='ballot' mt='6' role='alert'>
+        <Alert.Content>
+          <Alert.Description>
+            {t('process.vote_gate.unverified', {
+              defaultValue:
+                "The ballot content could not be checked, so the vote can't be cast yet. Check your connection and try again.",
+            })}
+          </Alert.Description>
+          <Button
+            size='xs'
+            variant='outline'
+            alignSelf='start'
+            mt='2'
+            loading={context?.checking}
+            onClick={context?.retry}
+          >
+            {t('process.vote_gate.retry', { defaultValue: 'Try again' })}
+          </Button>
+        </Alert.Content>
+      </Alert.Root>
+    )
+  }
+
+  if (gate === 'uncheckable') {
+    return (
+      <Alert.Root status='error' layout='ballot' mt='6' role='alert'>
+        <Alert.Content>
+          <Alert.Description>
+            {t('process.vote_gate.uncheckable', {
+              defaultValue:
+                "Part of the ballot content can't be checked in the browser, so the vote can't be cast. Contact the organizer.",
+            })}
+          </Alert.Description>
+        </Alert.Content>
+      </Alert.Root>
     )
   }
 

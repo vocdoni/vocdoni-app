@@ -605,50 +605,113 @@ export const displayedImages = (election: DisplayedProcess): DisplayedImage[] =>
 const MAX_VERIFIABLE_BYTES = 25 * 1024 * 1024
 
 /**
+ * A stalled request would hold the vote forever: it is aborted once no response or body chunk
+ * arrives for this long, so a slow but steady download still completes.
+ */
+const FETCH_TIMEOUT_MS = 20_000
+
+/** Thrown by {@link createFetchBytes} for a non-2xx response, which a retry would not change. */
+export class HttpStatusError extends Error {
+  constructor(
+    readonly status: number,
+    url: string
+  ) {
+    super(`request failed (${status}) for ${url}`)
+    this.name = 'HttpStatusError'
+  }
+}
+
+/**
  * {@link FetchBytes} on top of `fetch`: no credentials (public resources only), and a byte cap
  * enforced both from `Content-Length` and while streaming, so an oversized resource is not
  * downloaded just to be hashed.
  */
 export const createFetchBytes =
-  (fetchImpl: typeof fetch = globalThis.fetch, maxBytes = MAX_VERIFIABLE_BYTES): FetchBytes =>
+  (
+    fetchImpl: typeof fetch = globalThis.fetch,
+    maxBytes = MAX_VERIFIABLE_BYTES,
+    timeoutMs = FETCH_TIMEOUT_MS
+  ): FetchBytes =>
   async (url) => {
+    // Our own timer, not AbortSignal.any/timeout: browsers the build targets lack them.
     const controller = new AbortController()
-    const response = await fetchImpl(url, { credentials: 'omit', signal: controller.signal })
-    if (!response.ok) throw new Error(`request failed (${response.status}) for ${url}`)
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const restartTimer = () => {
+      clearTimeout(timer)
+      timer = setTimeout(() => controller.abort(new Error(`request timed out for ${url}`)), timeoutMs)
+    }
+    restartTimer()
+    try {
+      return await readBytes(url, await fetchImpl(url, { credentials: 'omit', signal: controller.signal }), {
+        controller,
+        maxBytes,
+        restartTimer,
+      })
+    } finally {
+      clearTimeout(timer)
+    }
+  }
 
-    const declared = Number(response.headers.get('content-length'))
-    if (Number.isFinite(declared) && declared > maxBytes) {
+const readBytes = async (
+  url: string,
+  response: Response,
+  { controller, maxBytes, restartTimer }: { controller: AbortController; maxBytes: number; restartTimer: () => void }
+): Promise<ArrayBuffer> => {
+  if (!response.ok) throw new HttpStatusError(response.status, url)
+  restartTimer()
+
+  const declared = Number(response.headers.get('content-length'))
+  if (Number.isFinite(declared) && declared > maxBytes) {
+    controller.abort()
+    throw new ResourceTooLargeError(url)
+  }
+
+  if (!response.body) {
+    const buffer = await response.arrayBuffer()
+    if (buffer.byteLength > maxBytes) throw new ResourceTooLargeError(url)
+    return buffer
+  }
+
+  const reader = response.body.getReader()
+  const chunks: Uint8Array[] = []
+  let total = 0
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    restartTimer()
+    total += value.byteLength
+    if (total > maxBytes) {
       controller.abort()
       throw new ResourceTooLargeError(url)
     }
+    chunks.push(value)
+  }
 
-    if (!response.body) {
-      const buffer = await response.arrayBuffer()
-      if (buffer.byteLength > maxBytes) throw new ResourceTooLargeError(url)
-      return buffer
-    }
+  const bytes = new Uint8Array(total)
+  let offset = 0
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset)
+    offset += chunk.byteLength
+  }
+  return bytes.buffer
+}
 
-    const reader = response.body.getReader()
-    const chunks: Uint8Array[] = []
-    let total = 0
-    for (;;) {
-      const { done, value } = await reader.read()
-      if (done) break
-      total += value.byteLength
-      if (total > maxBytes) {
-        controller.abort()
-        throw new ResourceTooLargeError(url)
+/**
+ * Retries a failed request after a short pause, so a transient network error does not leave the
+ * ballot unverified. An HTTP error or an oversized resource would fail the same way again.
+ */
+export const withRetry =
+  (fetchBytes: FetchBytes, attempts = 2, delayMs = 500): FetchBytes =>
+  async (url) => {
+    for (let attempt = 1; ; attempt++) {
+      try {
+        return await fetchBytes(url)
+      } catch (error) {
+        if (error instanceof ResourceTooLargeError || error instanceof HttpStatusError || attempt >= attempts)
+          throw error
+        await new Promise((resolve) => setTimeout(resolve, delayMs))
       }
-      chunks.push(value)
     }
-
-    const bytes = new Uint8Array(total)
-    let offset = 0
-    for (const chunk of chunks) {
-      bytes.set(chunk, offset)
-      offset += chunk.byteLength
-    }
-    return bytes.buffer
   }
 
 /** Reads an election's committed metadata URL and hash from the chain API (`/v2`). */
