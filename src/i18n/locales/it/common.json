@@ -695,7 +695,7 @@
     },
     "census": {
       "add_new": "Aggiungi un nuovo membro",
-      "add_new_hint": "Scrivendo i suoi dati. Entra in questo censimento",
+      "add_new_hint": "Scrivi i suoi dati ed entra in questo censimento.",
       "pick_from_all": "Scegli tra tutti i membri",
       "pick_from_all_hint": "Membri che hai già"
     },

@@ -685,7 +685,7 @@
     },
     "census": {
       "add_new": "Gehitu kide berri bat",
-      "add_new_hint": "Haren datuak idatziz. Errolda honetan sartuko da",
+      "add_new_hint": "Idatzi haren datuak eta errolda honetan sartuko da.",
       "pick_from_all": "Aukeratu kide guztien artean",
       "pick_from_all_hint": "Dagoeneko dituzun kideak"
     },

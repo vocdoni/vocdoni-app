@@ -685,7 +685,7 @@
     },
     "census": {
       "add_new": "Add a new member",
-      "add_new_hint": "Typing their details. They join this census",
+      "add_new_hint": "Type their details and they join this census.",
       "pick_from_all": "Pick from all members",
       "pick_from_all_hint": "Members you already have"
     },

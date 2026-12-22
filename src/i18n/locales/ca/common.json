@@ -695,7 +695,7 @@
     },
     "census": {
       "add_new": "Afegeix un membre nou",
-      "add_new_hint": "Escrivint les seves dades. Entra en aquest cens",
+      "add_new_hint": "Escriu les seves dades i entra en aquest cens.",
       "pick_from_all": "Tria entre tots els membres",
       "pick_from_all_hint": "Membres que ja tens"
     },

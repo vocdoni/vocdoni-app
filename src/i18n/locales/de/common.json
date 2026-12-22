@@ -685,7 +685,7 @@
     },
     "census": {
       "add_new": "Neues Mitglied hinzufügen",
-      "add_new_hint": "Du tippst die Angaben ein. Es kommt in diese Teilnehmerliste",
+      "add_new_hint": "Du tippst die Angaben ein, dann kommt die Person in diese Teilnehmerliste.",
       "pick_from_all": "Aus allen Mitgliedern wählen",
       "pick_from_all_hint": "Mitglieder, die du schon hast"
     },

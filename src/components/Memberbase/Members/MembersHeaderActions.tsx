@@ -53,7 +53,7 @@ export const AddMembersMenu = ({ size, onAddOne, onPickFromAll, triggerRef }: Ad
                 ...addOne,
                 label: t('members.census.add_new', { defaultValue: 'Add a new member' }),
                 description: t('members.census.add_new_hint', {
-                  defaultValue: 'Typing their details. They join this census',
+                  defaultValue: 'Type their details and they join this census.',
                 }),
               },
             ]
