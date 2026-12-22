@@ -375,9 +375,7 @@ export const fillProcessWizard = async (page: Page, spec: ProcessSpec): Promise<
   if (spec.certAuth) {
     // The certificate card's input has no value or name, so it is found by its label. Ticking it
     // leaves the national ID as the only credential.
-    await checkCheckbox(
-      dialog.locator('[data-scope="checkbox"][data-part="root"]').filter({ hasText: 'Digital certificate' })
-    )
+    await checkCheckbox(dialog.locator('[data-scope="checkbox"][data-part="root"]').filter({ hasText: 'certificate' }))
     await expect(dialog.locator('input[value="nationalId"]')).toBeChecked()
   } else {
     // What voters type. The checkbox card `value` is the API field name, so this

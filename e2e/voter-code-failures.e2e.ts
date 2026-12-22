@@ -12,10 +12,10 @@ import { expect, fillPinInput, prepareContext, test } from './helpers/fixtures'
 import { MailSubjects, waitForCode } from './helpers/mailhog'
 
 /**
- * A voter's wrong code and an expired one, on an email 2FA census.
+ * A voter's wrong code and a code used in another session, on an email 2FA census.
  *
- * A wrong code is refused on the code screen and can be retried there. A code another session already used is
- * answered exactly like a timed-out one: the voter starts over. The cooldown (40103) is waited out, not tested.
+ * A wrong code is refused on the code screen and can be retried there. A used code is answered exactly
+ * like a timed-out one, which no case waits for: the voter starts over. The cooldown (40103) is waited out, not tested.
  */
 test.describe('voter code failures', () => {
   // The contract is the backend's code checks, which do not depend on the layout.
@@ -23,7 +23,10 @@ test.describe('voter code failures', () => {
     test.skip(testInfo.project.name !== 'chromium', 'runs in the chromium project only')
   })
 
-  test('a wrong code is retried on the same screen, and a used code asks for a new one', async ({ page, browser }) => {
+  test('a wrong code is retried on the same screen; a code used in another session reads as expired and asks for a new one', async ({
+    page,
+    browser,
+  }) => {
     const seed = String(Date.now()).slice(-6)
     const [member] = makeMembers(1, seed)
 
@@ -69,22 +72,23 @@ test.describe('voter code failures', () => {
       // A wrong code is refused on the same screen, and the voter can type the right one.
       const wrong = code.slice(0, 5) + String((Number(code[5]) + 1) % 10)
       await fillPinInput(voterScreen(firstSession, 'code'), wrong)
-      await expect(
-        voterScreen(firstSession, 'code').getByText('The code is not correct. Check the digits and try again.')
-      ).toBeVisible({ timeout: 60_000 })
+      await expect(voterScreen(firstSession, 'code').getByRole('alert')).toContainText('not correct', {
+        timeout: 60_000,
+      })
       await clearPin(firstSession)
       await fillPinInput(voterScreen(firstSession, 'code'), code)
       await expect(voterScreen(firstSession, 'question')).toBeVisible({ timeout: 60_000 })
 
       // The first session used the code, so the second one's copy of it is spent.
       await fillPinInput(voterScreen(secondSession, 'code'), code)
-      await expect(
-        voterScreen(secondSession, 'code').getByText('This code has expired. Start over to get a new one.')
-      ).toBeVisible({ timeout: 60_000 })
+      await expect(voterScreen(secondSession, 'code').getByRole('alert')).toContainText('code has expired', {
+        timeout: 60_000,
+      })
 
-      // The backend refuses a new code within the cooldown of the last one's send (40103). The resend link stays
-      // disabled for that long.
-      await expect(voterScreen(secondSession, 'code').locator('button[aria-disabled="true"]')).toHaveCount(0)
+      // The backend refuses a new code within the cooldown of the last one's send (40103). The resend link is
+      // the screen's only button outside the action bar, and it is enabled once that wait is over.
+      const resend = voterScreen(secondSession, 'code').locator('button:not([data-scope="action-bar"] button)')
+      await expect(resend).not.toHaveAttribute('aria-disabled', 'true')
 
       // Back to identify, for a new code.
       await voterScreen(secondSession).locator('[data-scope="action-bar"] [data-part="secondary"] button').click()

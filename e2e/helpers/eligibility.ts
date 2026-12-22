@@ -35,7 +35,7 @@ export const restrictQuestions = async (
     const questionId = process.questions[index]?.id
     if (!questionId) throw new Error(`Process ${processId} has no question ${index + 1}`)
 
-    // The SDK has no call for the census of one question yet.
+    // The SDK has no call for this route yet: vocdoni/vocdoni-integrator-sdk#73.
     const response = await fetch(`${apiUrl}/processes/${processId}/questions/${questionId}/census`, {
       method: 'PUT',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },

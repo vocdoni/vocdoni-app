@@ -69,6 +69,8 @@ commits instead, see [Pinning upstream commits](#pinning-upstream-commits).
 - `VOCDONI_CERT_GATEWAY_PUBLIC_KEYS: 'e2e:...'`. It turns on certificate sign-in
   (`/cert-auth/assertions` answers 404 without it) and trusts one gateway key:
   the test key that `e2e/helpers/cert-gateway.ts` derives from a fixed phrase.
+  Anyone can derive its private half, so never set this `e2e:` key on a deployed
+  backend.
 
 No certificate gateway runs in the stack. The suite fakes it inside the voter's
 browser and posts its signed assertions to the `api`, which checks them for real
