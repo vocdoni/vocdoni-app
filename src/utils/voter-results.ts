@@ -29,7 +29,7 @@ export const voterResultsChoice = (questions: readonly WithMetadata[] | null | u
 export const voterSeesResults = (questions: readonly WithMetadata[] | null | undefined): boolean =>
   voterResultsChoice(questions) !== HIDDEN
 
-/** Question by question: the voter sees this question's result once it closes, until the next one opens. */
+/** The creator shows this question's result to voters; `questionResultShown` says when a voter sees it. */
 export const voterSeesQuestionResult = (question: WithMetadata): boolean => choiceOf(question) === SHOWN
 
 /** The metadata entry merged into every question of a new vote. */

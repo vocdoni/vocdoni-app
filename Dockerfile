@@ -12,6 +12,9 @@ RUN pnpm prepare && pnpm build && pnpm prune --prod --ignore-scripts
 
 FROM node:22-slim AS runner
 WORKDIR /app
+# Commit for the build-commit meta tag (src/ssr/commit-sha.ts) in image deploys; a runtime COMMIT_SHA wins.
+ARG COMMIT_SHA=
+ENV COMMIT_SHA=$COMMIT_SHA
 ENV NODE_ENV=production
 ENV PORT=3000
 ENV NODE_OPTIONS="--max-old-space-size=328"

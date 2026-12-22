@@ -20,6 +20,10 @@ describe('toCsv', () => {
     expect(toCsv([['=SUM(A1)', '-1 seat', '@home']])).toBe("\uFEFF'=SUM(A1),'-1 seat,'@home\r\n")
   })
 
+  it('keeps a cell that starts with a plus, a tab or a return as text', () => {
+    for (const value of ['+1+1', '\t=1', '\r=1']) expect(toCsv([[value]])).toMatch(/^\uFEFF"?'/)
+  })
+
   it('writes semicolons and decimal commas for a language whose spreadsheets expect them', () => {
     expect(csvDialect('ca')).toEqual({ delimiter: ';', decimal: ',' })
     expect(csvDialect('de')).toEqual({ delimiter: ';', decimal: ',' })

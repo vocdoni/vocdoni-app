@@ -191,6 +191,30 @@ describe('dashboard votes list routes', () => {
   })
 })
 
+describe('dashboard memberbase routes', () => {
+  beforeEach(() => {
+    setReactProvidersMock({ useClient: () => mockUseClient({ client: {} }) })
+  })
+
+  it.each([
+    ['the retired groups page', Routes.dashboard.memberbase.groups],
+    ['the censuses page', Routes.dashboard.memberbase.censuses],
+  ])('redirects %s to the members list', async (_name, path) => {
+    const { useDashboardRoutes } = await import('./dashboard')
+    const { result } = renderHook(() => useDashboardRoutes())
+    const children = findRoute([result.current], Routes.dashboard.memberbase.base)?.children
+    const route = findRoute(children, path)!
+    const response = (await (route.loader as LoaderFunction)({
+      request: new Request(`https://app.test${path}`),
+      params: {},
+    } as unknown as LoaderFunctionArgs)) as Response
+
+    expect(route.element).toBeUndefined()
+    expect(response.status).toBe(302)
+    expect(response.headers.get('Location')).toBe('/admin/memberbase/members/1')
+  })
+})
+
 describe('admin settings billing routes', () => {
   beforeEach(() => {
     setReactProvidersMock({

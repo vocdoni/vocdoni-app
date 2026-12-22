@@ -17,7 +17,7 @@ import { useEffect, useState } from 'react'
 import { ControllerRenderProps, useController, useFormContext, useWatch } from 'react-hook-form'
 import { Trans, useTranslation } from 'react-i18next'
 import { CheckIcon, UsersIcon } from '~theme/icons'
-import { Link as ReactRouterLink } from 'react-router'
+import { Link as ReactRouterLink, generatePath } from 'react-router'
 import { Select } from '~components/Form/Select'
 import { useToast } from '~components/Toast'
 import { InlineLoader } from '~components/ui/Loader'
@@ -114,7 +114,7 @@ export const GroupSelect = ({ groups, field, fetchNextPage, hasNextPage, isFetch
       toast({
         title: t('process_create.census.auth_reset.title', { defaultValue: 'Voter authentication was reset' }),
         description: t('process_create.census.auth_reset.description', {
-          defaultValue: 'It was checked against the previous group. Your choices are kept: confirm them for this one.',
+          defaultValue: 'It was checked against the previous census. Your choices are kept: confirm them for this one.',
         }),
         type: 'info',
         duration: 6000,
@@ -146,7 +146,7 @@ export const GroupSelect = ({ groups, field, fetchNextPage, hasNextPage, isFetch
     <FormControl invalid={!!errors.groupId}>
       <FormLabel htmlFor='groupId' gap='2' alignItems='flex-start'>
         <StepMarker step={1} status={groupStatus} />
-        <Trans i18nKey='process_create.census.memberbase.label'>Select a group of members to create the census</Trans>
+        <Trans i18nKey='process_create.census.memberbase.label'>Select a census</Trans>
       </FormLabel>
       <Select
         // Lets a blocked publish focus the combobox when no group is picked.
@@ -157,11 +157,13 @@ export const GroupSelect = ({ groups, field, fetchNextPage, hasNextPage, isFetch
         options={groups ?? []}
         value={selected}
         getOptionLabel={(option) =>
-          option.isAutoGroup ? t('groups_board.auto_group.title', { defaultValue: 'All Members' }) : option.title
+          option.isAutoGroup ? t('members.censuses.all_members', { defaultValue: 'All members' }) : option.title
         }
         getOptionValue={(option) => option.id}
-        placeholder={t('process_create.group.select', 'Select group')}
+        placeholder={t('process_create.group.select', 'Select census')}
         isLoading={isFetching}
+        // A census with no members cannot be voted on; the backend refuses it when the voter authentication is saved.
+        isOptionDisabled={(option) => !option.membersCount}
         onChange={(option) => changeGroup(option?.id ?? '')}
         onBlur={field.onBlur}
         formatOptionLabel={(option, meta) => formatGroupOptionLabel(option, meta)}
@@ -175,6 +177,13 @@ export const GroupSelect = ({ groups, field, fetchNextPage, hasNextPage, isFetch
         maxMenuHeight={200}
         components={{ MenuList: CustomMenuList }}
       />
+      {groups.some((group) => !group.membersCount) && (
+        <Text textStyle='caption' color='fg.subtle'>
+          {t('process_create.census.memberbase.empty_hint', {
+            defaultValue: 'A census with no members cannot be used for a vote. Add members to it first.',
+          })}
+        </Text>
+      )}
       <FormErrorMessage>{errors.groupId?.message?.toString()}</FormErrorMessage>
     </FormControl>
   )
@@ -205,7 +214,9 @@ const GroupCensusCreation = () => {
 
   const TLink = ({ children }) => (
     <Link asChild>
-      <ReactRouterLink to={Routes.dashboard.memberbase.base}>{children}</ReactRouterLink>
+      <ReactRouterLink to={generatePath(Routes.dashboard.memberbase.members, { page: '1' })}>
+        {children}
+      </ReactRouterLink>
     </Link>
   )
 
@@ -235,8 +246,7 @@ const GroupCensusCreation = () => {
         <Alert status='warning' fontSize='xs' color='fg.muted'>
           <AlertDescription>
             <Trans i18nKey='process_create.census.group.no_groups'>
-              To start a vote, you first need to create a group of eligible voters from your memberbase.
-              <TLink>Create one here</TLink>.
+              To start a vote you need a census: the list of members who can vote. <TLink>Create one in Members</TLink>.
             </Trans>
           </AlertDescription>
         </Alert>

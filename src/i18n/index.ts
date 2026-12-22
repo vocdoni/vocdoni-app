@@ -152,7 +152,6 @@ const getI18nOptions = ({
   resources: loadedResources(),
   // Keeps the backend for the languages missing from `resources`, when there is one.
   partialBundledLanguages: fetchLanguages,
-  showSupportNotice: false,
   interpolation: {
     escapeValue: false,
   },
@@ -200,7 +199,8 @@ const initializeInstance = ({
 // Applies runtime LANGUAGES (supported set + fallback) to an already-initialized
 // instance. i18next caches supportedLngs inside languageUtils at init time, so we
 // update both the options and that cache, then re-resolve the active language
-// against the new supported set.
+// against the new supported set. Its resolve-hierarchy cache only resets when the
+// fallback changes, so it is cleared too, or a dropped language stays active.
 const applyRuntimeLanguageOptions = (
   instance: I18nInstance,
   { supportedLanguages, fallbackLanguage }: LanguageOptions
@@ -208,9 +208,12 @@ const applyRuntimeLanguageOptions = (
   instance.options.supportedLngs = supportedLanguages
   instance.options.fallbackLng = fallbackLanguage
 
-  const languageUtils = instance.services?.languageUtils as { supportedLngs?: string[] } | undefined
+  const languageUtils = instance.services?.languageUtils as
+    | { supportedLngs?: string[]; clearCache?: () => void }
+    | undefined
   if (languageUtils) {
     languageUtils.supportedLngs = supportedLanguages
+    languageUtils.clearCache?.()
   }
 
   if (instance.language) {

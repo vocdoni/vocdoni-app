@@ -1,4 +1,4 @@
-import { Alert, Button, chakra, PinInput, VisuallyHidden } from '@chakra-ui/react'
+import { Alert, Box, Button, chakra, PinInput, VisuallyHidden } from '@chakra-ui/react'
 import { useEffect, useId, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { useCspAuthContext } from '~components/Process/voter/csp/CspStepsProvider'
@@ -34,6 +34,7 @@ export const CodeScreen = () => {
   const { election, moved } = useVoterFlow()
   const { authData, resetFlow } = useCspAuthContext()
   const formId = useId()
+  const waitId = useId()
   const auth = useCspAuth1()
   const resend = useCspResend()
   const pending = useCspAuthPending()
@@ -41,6 +42,24 @@ export const CodeScreen = () => {
   const [code, setCode] = useState<string[]>(empty)
   const [resent, setResent] = useState(false)
   const [validation, setValidation] = useState<string | null>(null)
+  // The wait the identify step's send reported (coolDownTime); later sends and 40103s replace it.
+  const [waitUntil, setWaitUntil] = useState(authData.resendAt ?? 0)
+  const [now, setNow] = useState(Date.now)
+  useEffect(() => {
+    if (waitUntil <= Date.now()) return
+    const timer = setInterval(() => {
+      const tick = Date.now()
+      setNow(tick)
+      if (tick >= waitUntil) clearInterval(timer)
+    }, 1000)
+    return () => clearInterval(timer)
+  }, [waitUntil])
+  const secondsLeft = Math.max(0, Math.ceil((waitUntil - now) / 1000))
+  const waitFor = (ms: number) => {
+    const start = Date.now()
+    setNow(start)
+    setWaitUntil(start + ms)
+  }
   const complete = code.every((digit) => digit.trim() !== '')
 
   const submit = (digits: string[]) => {
@@ -56,13 +75,15 @@ export const CodeScreen = () => {
   }
 
   const sendAgain = async () => {
-    if (isAuthBusy()) return
+    if (secondsLeft > 0 || isAuthBusy()) return
     setResent(false)
     try {
-      await resend.mutateAsync({ email: authData.email, phone: authData.phone })
+      const { coolDownTime } = await resend.mutateAsync({ email: authData.email, phone: authData.phone })
       setResent(true)
-    } catch {
-      // The mutation keeps the error for the screen.
+      if (coolDownTime) waitFor(coolDownTime)
+    } catch (error) {
+      // The mutation keeps the error for the screen; a 40103 also says how long to wait.
+      if (error instanceof KnownCspError && error.retryAfterMs) waitFor(error.retryAfterMs)
     }
   }
 
@@ -87,7 +108,10 @@ export const CodeScreen = () => {
       : resentLast
         ? t('csp.step1.resend_failed')
         : t('csp.auth_failed')
-  const errorMessage = validation ?? failureMessage
+  // A resend refused for its wait is no failure: the code already sent still works, and the countdown says the rest.
+  const resendWaiting = resentLast && failure instanceof KnownCspError && failure.retryAfterMs !== undefined
+  const errorMessage = validation ?? (resendWaiting ? undefined : failureMessage)
+  const status = resent ? t('voter.code.resent') : resendWaiting && secondsLeft > 0 ? failureMessage : undefined
 
   return (
     <VoterScreenFrame kind='code'>
@@ -135,14 +159,33 @@ export const CodeScreen = () => {
           </Alert.Content>
         </Alert.Root>
       )}
-      {resent && <ScreenHint>{t('voter.code.resent')}</ScreenHint>}
-      {/* The link stays, so the voter can ask again (the backend's limits answer with their own sentence). */}
+      {/* Polite, unlike the alert: a resend that went through, or one refused only for its wait, is no failure. */}
+      <Box role='status'>{status && <ScreenHint>{status}</ScreenHint>}</Box>
+      {/* The link stays mounted while it waits, so focus stays on it; the countdown below describes it. */}
       <ScreenHint>
         <Trans
           i18nKey='voter.code.resend'
-          components={{ resend: <InlineAction onClick={sendAgain} disabled={pending} /> }}
+          components={{
+            resend: (
+              <InlineAction
+                onClick={sendAgain}
+                ariaDisabled={pending || secondsLeft > 0}
+                ariaDescribedBy={secondsLeft > 0 ? waitId : undefined}
+              />
+            ),
+          }}
         />
       </ScreenHint>
+      {secondsLeft > 0 && (
+        <ScreenHint>
+          <span id={waitId}>
+            {secondsLeft <= 60
+              ? t('voter.code.resend_wait', { count: secondsLeft })
+              : t('voter.code.resend_wait_minutes', { count: Math.ceil(secondsLeft / 60) })}
+          </span>
+        </ScreenHint>
+      )}
+      <ScreenHint>{t('voter.code.same_code')}</ScreenHint>
       <ScreenHint>{t('voter.code.spam_hint')}</ScreenHint>
       <VoterActionBar
         secondary={

@@ -7,7 +7,6 @@ describe('buildAppEnv', () => {
 
     expect(env.VOCDONI_ENVIRONMENT).toBe('dev')
     expect(env.SAAS_URL).toBe('https://saas-api-dev.vocdoni.net')
-    expect(env.OAUTH_URL).toBe('https://oauth.vocdoni.io')
     expect(env.DEFAULT_CENSUS_SIZE).toBe(5000)
     expect(env.VOCDONI_CONTACT_EMAIL).toBe('hello@vocdoni.io')
     expect(env.HIDE_VOTER_COUNT).toBe(false)
@@ -42,11 +41,14 @@ describe('buildAppEnv', () => {
     expect(buildAppEnv({ DISABLE_ANONYMOUS_VOTING: '1' }).DISABLE_ANONYMOUS_VOTING).toBe(false)
   })
 
-  it('only enables QUESTION_BY_QUESTION for the exact string "true"', () => {
-    expect(buildAppEnv({}).QUESTION_BY_QUESTION).toBe(false)
+  it('enables QUESTION_BY_QUESTION unless it is "false" or "0"', () => {
+    expect(buildAppEnv({}).QUESTION_BY_QUESTION).toBe(true)
+    expect(buildAppEnv({ QUESTION_BY_QUESTION: '' }).QUESTION_BY_QUESTION).toBe(true)
     expect(buildAppEnv({ QUESTION_BY_QUESTION: 'true' }).QUESTION_BY_QUESTION).toBe(true)
-    expect(buildAppEnv({ QUESTION_BY_QUESTION: 'false' }).QUESTION_BY_QUESTION).toBe(false)
-    expect(buildAppEnv({ QUESTION_BY_QUESTION: '1' }).QUESTION_BY_QUESTION).toBe(false)
+    expect(buildAppEnv({ QUESTION_BY_QUESTION: '1' }).QUESTION_BY_QUESTION).toBe(true)
+    for (const off of ['false', 'FALSE', ' False ', '0']) {
+      expect(buildAppEnv({ QUESTION_BY_QUESTION: off }).QUESTION_BY_QUESTION).toBe(false)
+    }
   })
 
   it('resolves CERT_GATEWAY_URL to an https origin, dropping anything else', () => {

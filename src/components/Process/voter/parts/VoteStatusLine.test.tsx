@@ -21,7 +21,8 @@ describe('VoteStatusLine', () => {
 
   it('keeps the paused line for a question-by-question vote held after a question opened', () => {
     renderWithFlow(<VoteStatusLine />, qbq('paused', 'PAUSED'))
-    expect(screen.getByText('voter.status.paused')).toBeInTheDocument()
+    // The e2e waits on the attribute for a page to have read the pause.
+    expect(screen.getByText('voter.status.paused')).toHaveAttribute('data-vote-status', 'paused')
   })
 
   // Once a question has closed the SDK reports PROCESS_UNKNOWN, not PAUSED: the held vote still reads paused.

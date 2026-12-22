@@ -4,7 +4,7 @@ import { StepRail, type StepRailItem } from './StepRail'
 
 const items: StepRailItem[] = [
   { id: 'q1', number: '1', title: 'Comptes anuals de 2025', state: 'done', detail: 'Sí' },
-  { id: 'q2', number: '2', title: 'Dues vocalies', state: 'now' },
+  { id: 'q2', number: '2', title: 'Dues vocalies', state: 'now', current: true },
   { id: 'q3', number: '3', title: 'Ordre de les inversions', state: 'pending' },
 ]
 
@@ -33,6 +33,44 @@ describe('StepRail', () => {
     ] as const) {
       expect(row.firstElementChild).toHaveAttribute('data-state', state)
     }
+  })
+
+  // Spec D7 b: the step on screen is current, whatever its state; an open step elsewhere is not.
+  it('puts aria-current on the step on screen, not on the open one', () => {
+    render(
+      <StepRail
+        items={[
+          { id: 'q1', number: '1', title: 'Comptes anuals de 2025', state: 'done', current: true },
+          { id: 'q2', number: '2', title: 'Dues vocalies', state: 'now' },
+        ]}
+      />
+    )
+    expect(screen.getByText('Comptes anuals de 2025').closest('[aria-current]')).toHaveAttribute('aria-current', 'step')
+    expect(screen.getByText('Dues vocalies').closest('[aria-current]')).toBeNull()
+  })
+
+  it('sets an open step aside while another step is on screen, and only then', () => {
+    const open: StepRailItem[] = [
+      { id: 'q1', number: '1', title: 'Comptes anuals de 2025', state: 'now' },
+      { id: 'q2', number: '2', title: 'Dues vocalies', state: 'now' },
+      { id: 'q3', number: '3', title: 'Ordre de les inversions', state: 'pending' },
+    ]
+    // The row and its badge carry it together.
+    const asides = () =>
+      screen.getAllByRole('listitem').map((item) => {
+        const row = item.firstElementChild
+        return [row, row?.firstElementChild].map((node) => node?.hasAttribute('data-aside'))
+      })
+
+    const { rerender } = render(<StepRail items={open} />)
+    expect(asides().flat()).not.toContain(true)
+
+    rerender(<StepRail items={[open[0], { ...open[1], current: true }, open[2]]} />)
+    expect(asides()).toEqual([
+      [true, true],
+      [false, false],
+      [false, false],
+    ])
   })
 
   it('draws a skipped step with its number and a fold row with its count, neither current', () => {

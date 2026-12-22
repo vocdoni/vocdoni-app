@@ -3,6 +3,7 @@ import { QueryKeys } from '~queries/keys'
 import { createTestQueryClient, fireEvent, render, screen, TestMemoryRouter, within } from '~src/test-utils'
 import { setReactProvidersMock } from '~src/test-utils-react-providers-mock'
 import { AnalyticsEvents, trackAnalyticsEvent } from '~utils/analytics'
+import type { CountedQuestionResults } from '~utils/question-tally'
 import { VoteSummary } from './VoteSummary'
 
 let phone = false
@@ -240,6 +241,70 @@ describe('VoteSummary', () => {
       expect(screen.getByRole('progressbar', { name: 'Roof, 16 points, 53%' })).toBeInTheDocument()
       expect(screen.queryByText(/being counted/)).not.toBeInTheDocument()
       expect(resultsViewed()).toHaveLength(1)
+    })
+
+    it('shows the identified users who did not answer instead of the estimated blank line', () => {
+      const served = (identifiedUsers: number, votes: number) => {
+        const entry = question('q1', 'ONGOING', votes)
+        const results: CountedQuestionResults = { ...entry.results, identifiedUsers }
+        return { ...entry, results }
+      }
+      renderSummary(createProcess({ questions: [served(186, 181), question('q2', 'ONGOING', 184)] }), 184)
+
+      expect(screen.getByText('5 eligible people identified themselves and did not answer it.')).toBeInTheDocument()
+      expect(screen.queryByText('3 of the 184 voters left it blank.')).not.toBeInTheDocument()
+    })
+
+    it('says everyone eligible who identified answered when every identified user voted', () => {
+      const entry = question('q1', 'ONGOING', 184)
+      const results: CountedQuestionResults = { ...entry.results, identifiedUsers: 184 }
+      renderSummary(createProcess({ questions: [{ ...entry, results }] }), 184)
+
+      expect(screen.getByText('Everyone eligible who identified themselves answered it.')).toBeInTheDocument()
+    })
+
+    it('says everyone eligible who identified answered when more people voted than were identified', () => {
+      const entry = question('q1', 'ONGOING', 181)
+      const results: CountedQuestionResults = { ...entry.results, identifiedUsers: 180 }
+      renderSummary(createProcess({ questions: [{ ...entry, results }] }), 181)
+
+      expect(screen.getByText('Everyone eligible who identified themselves answered it.')).toBeInTheDocument()
+    })
+
+    it('shows a legacy served abstentions count', () => {
+      const entry = question('q1', 'ONGOING', 181)
+      const results: CountedQuestionResults = { ...entry.results, abstentions: 5 }
+      renderSummary(createProcess({ questions: [{ ...entry, results }] }), 181)
+
+      expect(screen.getByText('5 eligible people identified themselves and did not answer it.')).toBeInTheDocument()
+    })
+
+    it('hides the identified users from someone who does not manage the vote', () => {
+      canManage = false
+      const entry = question('q1', 'ONGOING', 181)
+      const results: CountedQuestionResults = { ...entry.results, identifiedUsers: 186 }
+      renderSummary(createProcess({ questions: [{ ...entry, results }] }), 181)
+
+      expect(screen.queryByText(/identified themselves/)).not.toBeInTheDocument()
+    })
+
+    it('shows the identified users of a served entry that has no tally yet', () => {
+      const election = createProcess({ questions: [question('q1', 'ONGOING', 181)] })
+      currentElection = election
+      setReactProvidersMock({
+        useElection: () => ({
+          election,
+          results: { questions: [{ questionId: 'q1', voteCount: 181, results: [], identifiedUsers: 188 }] },
+        }),
+      })
+      render(
+        <TestMemoryRouter>
+          <VoteSummary />
+        </TestMemoryRouter>,
+        { queryClient: createTestQueryClient() }
+      )
+
+      expect(screen.getByText('7 eligible people identified themselves and did not answer it.')).toBeInTheDocument()
     })
 
     it('says nobody left a question blank when everyone answered it', () => {
@@ -518,6 +583,47 @@ describe('VoteSummary', () => {
       renderSummary(createProcess({ questions: [question('q1', 'ONGOING', 0)] }), 0)
 
       expect(screen.getByText('Nobody has voted yet.')).toBeInTheDocument()
+    })
+  })
+
+  // Not started paused: a voter may vote some questions only, whatever the layout, so the count is a floor.
+  describe('a vote of two questions that did not start paused', () => {
+    const withLayout = (voterLayout?: string) =>
+      createProcess({
+        questions: [question('q1', 'ONGOING', 184), question('q2', 'ONGOING', 150)].map((entry) =>
+          voterLayout ? { ...entry, metadata: { voterLayout } } : entry
+        ),
+      })
+
+    it('words the count as a floor one question per screen, and keeps the rows and the calendar of its kind', () => {
+      renderSummary(withLayout('oneByOne'), 184)
+
+      expect(
+        screen.getByRole('heading', { name: 'At least 184 of 312 people have voted on a question, 59%.' })
+      ).toBeInTheDocument()
+      expect(
+        screen.getByRole('progressbar', { name: 'At least 184 of 312 people voted on a question, 59%' })
+      ).toBeInTheDocument()
+      expect(screen.getByText('Vote opened')).toBeInTheDocument()
+    })
+
+    it('words the count as a floor when no layout is stored: together unless the vote started paused', () => {
+      renderSummary(withLayout(), 184)
+
+      expect(
+        screen.getByRole('heading', { name: 'At least 184 of 312 people have voted on a question, 59%.' })
+      ).toBeInTheDocument()
+    })
+
+    it('words the count as a floor when the questions are shown together', () => {
+      renderSummary(withLayout('together'), 184)
+
+      expect(
+        screen.getByRole('heading', { name: 'At least 184 of 312 people have voted on a question, 59%.' })
+      ).toBeInTheDocument()
+      expect(
+        screen.getByRole('progressbar', { name: 'At least 184 of 312 people voted on a question, 59%' })
+      ).toBeInTheDocument()
     })
   })
 

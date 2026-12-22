@@ -73,7 +73,10 @@ export const AppProviders = ({
 
   // Point the imperative api() layer at this tree's instance. During render, not in
   // an effect, so the first request a child fires already carries the language.
-  setActiveI18n(i18nInstance)
+  // Only on the client — during SSR, concurrent requests share the module singleton.
+  if (typeof window !== 'undefined') {
+    setActiveI18n(i18nInstance)
+  }
 
   return (
     <AppEnvProvider value={appEnv}>

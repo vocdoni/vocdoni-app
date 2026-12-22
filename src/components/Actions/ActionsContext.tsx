@@ -5,8 +5,9 @@ import { useTranslation } from 'react-i18next'
 import { useAuth } from '~components/Auth/useAuth'
 import { useIsStatusJobRunning, useStatusJob, type StatusJobOutcome } from '~queries/status-job'
 import { useRemembered, useVotePause, type VotePause } from '~queries/vote-pause'
-import { useCanManageVotes } from '~queries/votes'
+import { useVotePermissions } from '~queries/votes'
 import { sameAddress } from '~utils/address'
+import { canExtendEndDate } from '~utils/end-date-extension'
 import { useNow } from '~utils/use-now'
 import { deriveVoteState, nonTerminalQuestionIds, type VoteState } from '~utils/vote-state'
 
@@ -22,6 +23,10 @@ export type ActionsContextValue = {
   targets: string[]
   /** Whether the user may change this vote: a manager or admin of its organisation. */
   canManage: boolean
+  /** Whether the user administers this vote's organisation, the only one allowed to extend its end date. */
+  isAdmin: boolean
+  /** Whether the end date can be extended now: an admin, a vote that is live or paused, before its closing window. */
+  canExtend: boolean
   /** Any status change of this vote is running (header, whole-vote pause or a single question). */
   disabled: boolean
   /** Whole-vote pause of a question-by-question vote ("Pause the vote" / "Resume the vote"). */
@@ -54,8 +59,10 @@ export const ActionsProvider = ({ children }: { children: ReactNode }) => {
   const { election } = useElection()
   const [info, setInfo] = useState<ActionKey | null>(null)
   const { currentAddress } = useAuth()
-  const canManageVotes = useCanManageVotes()
-  const canManage = canManageVotes && !!election && sameAddress(election.orgAddress, currentAddress)
+  const { canManage: canManageVotes, isAdmin: isAdminOfVotes } = useVotePermissions()
+  const isOwnOrg = !!election && sameAddress(election.orgAddress, currentAddress)
+  const canManage = canManageVotes && isOwnOrg
+  const isAdmin = isAdminOfVotes && isOwnOrg
   const now = useNow()
   const remembered = useRemembered(election?.id)
   const rawVotePause = useVotePause(election, now)
@@ -63,6 +70,7 @@ export const ActionsProvider = ({ children }: { children: ReactNode }) => {
   const running = useIsStatusJobRunning(election?.id)
   const targets = useMemo(() => nonTerminalQuestionIds(election), [election])
   const state = election ? deriveVoteState(election, now, remembered) : undefined
+  const canExtend = isAdmin && !!election && !!state && canExtendEndDate(election, state, now)
 
   const value = useMemo<ActionsContextValue>(() => {
     const errorTitles: Record<ActionKey, string> = {
@@ -115,13 +123,15 @@ export const ActionsProvider = ({ children }: { children: ReactNode }) => {
       },
       targets,
       canManage,
+      isAdmin,
+      canExtend,
       disabled: running,
       votePause,
       state,
       now,
       info,
     }
-  }, [t, election, targets, running, run, pending, canManage, rawVotePause, state, now, info])
+  }, [t, election, targets, running, run, pending, canManage, isAdmin, canExtend, rawVotePause, state, now, info])
 
   return <ActionsContext.Provider value={value}>{children}</ActionsContext.Provider>
 }

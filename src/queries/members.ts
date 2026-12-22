@@ -1,11 +1,10 @@
-import { useMutation, useQuery, type PlaceholderDataFunction } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient, type PlaceholderDataFunction } from '@tanstack/react-query'
 import { useOrganization } from '@vocdoni/react-components'
 import { PaginationResponse } from '~src/queries/pagination'
-import { useOutletContext, useParams, useSearchParams } from 'react-router'
+import { useParams, useSearchParams } from 'react-router'
 import { useCallback } from 'react'
-import { ApiEndpoints } from '~components/Auth/api'
+import { ApiEndpoints, ApiError } from '~components/Auth/api'
 import { useAuth } from '~components/Auth/useAuth'
-import type { MemberbaseTabsContext } from '~components/Memberbase'
 import { requireOrganizationAddress } from '~utils/organization'
 import { QueryKeys } from './keys'
 
@@ -20,8 +19,48 @@ export type Member = {
   nationalId: string
   birthDate: string
   weight?: string
+  // Ids of the labels the member carries. Read-only here: the labels are assigned by their own endpoints.
+  labels?: string[]
   // Read-only: the API never returns the password, only whether the member has one.
   hasPassword?: boolean
+}
+
+// Conditions a member can be filtered by, the keys of the summary's `conditions`.
+export const MEMBER_CONDITIONS = ['noEmail', 'noPhone', 'noContact', 'invalidEmail', 'minor', 'under30'] as const
+
+export type MemberCondition = (typeof MEMBER_CONDITIONS)[number]
+
+// What GET /members and /members/summary select. `groupId` is a census; the auto group is not sent.
+export type MemberFilter = {
+  labels?: string[]
+  notLabels?: string[]
+  conditions?: MemberCondition[]
+  search?: string
+  groupId?: string
+}
+
+const joinedList = (values?: readonly string[]) => (values ?? []).filter(Boolean).join(',')
+
+// The member filter as query params, in the form the backend reads. Empty parts are left out.
+export const memberFilterParams = (filter: MemberFilter = {}): URLSearchParams => {
+  const params = new URLSearchParams()
+  const labels = joinedList(filter.labels)
+  const notLabels = joinedList(filter.notLabels)
+  const conditions = joinedList(filter.conditions)
+  if (labels) params.set('labels', labels)
+  if (notLabels) params.set('notLabels', notLabels)
+  if (conditions) params.set('conditions', conditions)
+  if (filter.search) params.set('search', filter.search)
+  if (filter.groupId) params.set('groupId', filter.groupId)
+  return params
+}
+
+export type MembersSummary = {
+  total: number
+  matching: number
+  conditions: Record<MemberCondition, number>
+  // Members carrying each label, by label id. Only present once the backend sends it.
+  labels?: Record<string, number>
 }
 
 export type MembersResponse = {
@@ -35,8 +74,11 @@ type AddMembersResponse = {
 
 type PaginatedMembersProps = {
   search?: string
+  // The search is passed on its own, so the filter never carries one.
+  filter?: Omit<MemberFilter, 'search'>
   // Only the total is needed: asks for a single row and the caller reads `pagination.totalItems`.
   countOnly?: boolean
+  enabled?: boolean
 }
 
 export type ImportJobStatus = 'pending' | 'completed' | 'failed'
@@ -60,11 +102,13 @@ type MembersData = {
 
 type EditMemberPayload = Partial<Member> & { id: string }
 
-export const useUrlPagination = () => {
+export const MEMBERS_PAGE_SIZE = 25
+
+export const useUrlPagination = (defaultLimit = 10) => {
   const params = useParams()
   const [searchParams] = useSearchParams()
   const page = Number(params.page ?? 1)
-  const limit = Number(searchParams.get('limit') ?? 10)
+  const limit = Number(searchParams.get('limit') ?? defaultLimit)
   return {
     page,
     limit,
@@ -83,7 +127,7 @@ export type MemberSort = { sortBy: MemberSortField; sortOrder: SortOrder }
 // What the backend orders by when the URL carries no sort. The UI shows it as the active sort too.
 export const DEFAULT_MEMBER_SORT: MemberSort = { sortBy: 'name', sortOrder: 'asc' }
 
-export const isMemberSortField = (value: unknown): value is MemberSortField =>
+const isMemberSortField = (value: unknown): value is MemberSortField =>
   MEMBER_SORT_FIELDS.includes(value as MemberSortField)
 
 // Header click cycle, starting from the active sort: a different column starts at asc, the same
@@ -107,22 +151,28 @@ export const parseMemberSort = (searchParams: URLSearchParams): MemberSort | nul
   return isMemberSortField(sortBy) ? { sortBy, sortOrder } : null
 }
 
-// Only a query of the same organization may lend its rows as placeholder data. The check is
-// positional on the members key prefix: `search` is also part of the key, so looking for the
-// address anywhere in it would match another organization whose search term equals this address.
-const isSameOrganizationQuery = (queryKey: readonly unknown[], address?: string) => {
+// Only a query of the same organization and census (null for all members) may lend its rows. The check
+// is positional on the members key prefix: `search` is also part of the key, so looking for the address
+// anywhere in it would match another organization whose search term equals this address.
+const isSameListQuery = (queryKey: readonly unknown[], address: string | undefined, groupKey: string | null) => {
   if (!address) return false
   const prefix = QueryKeys.organization.members(address)
-  return prefix.every((part, index) => queryKey[index] === part)
+  return prefix.every((part, index) => queryKey[index] === part) && queryKey[prefix.length] === groupKey
 }
 
-export const usePaginatedMembers = ({ search = '', countOnly = false }: PaginatedMembersProps) => {
+export const usePaginatedMembers = ({
+  search = '',
+  filter,
+  countOnly = false,
+  enabled = true,
+}: PaginatedMembersProps) => {
   const { bearedFetch } = useAuth()
   const { organization } = useOrganization()
-  const { page, limit } = useUrlPagination()
+  const { page, limit } = useUrlPagination(MEMBERS_PAGE_SIZE)
   const [searchParams] = useSearchParams()
   const address = organization?.address
 
+  const groupKey = filter?.groupId ?? null
   const effectivePage = countOnly ? 1 : page
   // `pagination.totalItems` is the size of the whole list whatever the page size, so one row is enough.
   const effectiveLimit = countOnly ? 1 : limit
@@ -131,6 +181,8 @@ export const usePaginatedMembers = ({ search = '', countOnly = false }: Paginate
 
   // Built with URLSearchParams so a search containing `?` or `&` can't break the query string.
   const query = new URLSearchParams({ page: String(effectivePage), limit: String(effectiveLimit), search })
+  const filterParams = memberFilterParams(filter)
+  filterParams.forEach((value, key) => query.set(key, value))
   if (sort) {
     query.set('sortBy', sort.sortBy)
     query.set('sortOrder', sort.sortOrder)
@@ -138,26 +190,28 @@ export const usePaginatedMembers = ({ search = '', countOnly = false }: Paginate
   const fetchUrl = `${ApiEndpoints.OrganizationMembers.replace('{address}', address)}?${query}`
 
   // Stable across renders, so TanStack Query doesn't treat it as a new option on every render.
-  const keepSameOrganizationRows = useCallback<PlaceholderDataFunction<MembersResponse, Error>>(
+  const keepSameListRows = useCallback<PlaceholderDataFunction<MembersResponse, Error>>(
     (previousData, previousQuery) =>
-      previousQuery && isSameOrganizationQuery(previousQuery.queryKey, address) ? previousData : undefined,
-    [address]
+      previousQuery && isSameListQuery(previousQuery.queryKey, address, groupKey) ? previousData : undefined,
+    [address, groupKey]
   )
 
   return useQuery<MembersResponse, Error>({
     queryKey: [
       ...QueryKeys.organization.members(address),
+      groupKey,
       effectivePage,
       effectiveLimit,
       search,
+      filterParams.toString(),
       sort?.sortBy ?? null,
       sort?.sortOrder ?? null,
     ],
-    enabled: !!address,
+    enabled: !!address && enabled,
     queryFn: () => bearedFetch<MembersResponse>(fetchUrl),
     // Keep showing the current rows while another page, sort or search loads, so the table doesn't
-    // collapse and jump. Only within the same organization, never another org's members.
-    placeholderData: keepSameOrganizationRows,
+    // collapse and jump. Only within the same organization and census, never another org's or census's members.
+    placeholderData: keepSameListRows,
   })
 }
 
@@ -165,6 +219,123 @@ export const usePaginatedMembers = ({ search = '', countOnly = false }: Paginate
 export const useMembersCount = () => {
   const query = usePaginatedMembers({ countOnly: true })
   return { ...query, total: query.data?.pagination?.totalItems }
+}
+
+// Members matching a search, from the first 100 rows in the default order. Independent of the URL's page and sort.
+export const useMembersSearch = (search: string, enabled: boolean) => {
+  const { bearedFetch } = useAuth()
+  const { organization } = useOrganization()
+  const address = organization?.address
+
+  const query = new URLSearchParams({ page: '1', limit: '100', search })
+  const fetchUrl = `${ApiEndpoints.OrganizationMembers.replace('{address}', address)}?${query}`
+
+  return useQuery<MembersResponse, Error>({
+    queryKey: [...QueryKeys.organization.members(address), 'search', search],
+    enabled: !!address && enabled,
+    queryFn: () => bearedFetch<MembersResponse>(fetchUrl),
+  })
+}
+
+// Group sizes, label counts and the census rows shown in the members list follow the members,
+// so they are refreshed too.
+export const useInvalidateMembers = () => {
+  const queryClient = useQueryClient()
+  const { organization } = useOrganization()
+  return () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: QueryKeys.organization.members(organization?.address), exact: false }),
+      queryClient.invalidateQueries({ queryKey: QueryKeys.organization.groups(organization?.address), exact: false }),
+      queryClient.invalidateQueries({ queryKey: QueryKeys.organization.labels(organization?.address), exact: false }),
+    ])
+}
+
+// Refetches only the member lists on screen (not the summary, the search or the side queries), so a save can wait
+// for the list it lands in without waiting on retries of the others. Rejects when a list refetch fails.
+export const useRefetchMemberList = () => {
+  const queryClient = useQueryClient()
+  const { organization } = useOrganization()
+  return () => {
+    const prefix = QueryKeys.organization.members(organization?.address)
+    // Skips the known side keys rather than matching the list key's shape, so a new key costs a wait, not a stale close
+    const sideKeys: unknown[] = ['search', 'summary', 'ids', 'importJobProgress']
+    return queryClient.refetchQueries(
+      { queryKey: prefix, type: 'active', predicate: (query) => !sideKeys.includes(query.queryKey[prefix.length]) },
+      // Joins the refetch the invalidation has just started instead of fetching again
+      { throwOnError: true, cancelRefetch: false }
+    )
+  }
+}
+
+// Counts the members of the organization and those matching the filter. Its key is under the members prefix, so
+// every member change refreshes it.
+export const useMembersSummary = (filter: MemberFilter = {}) => {
+  const { bearedFetch } = useAuth()
+  const { organization } = useOrganization()
+  const address = organization?.address
+
+  const query = memberFilterParams(filter)
+  const fetchUrl = `${ApiEndpoints.OrganizationMembersSummary.replace('{address}', address)}?${query}`
+
+  return useQuery<MembersSummary, Error>({
+    queryKey: [...QueryKeys.organization.members(address), 'summary', query.toString()],
+    enabled: !!address,
+    // Other tabs and the import job change the counts too, so they are never served stale.
+    staleTime: 0,
+    queryFn: () => bearedFetch<MembersSummary>(fetchUrl),
+  })
+}
+
+// A bulk action that takes ids reads the whole filter this many members at a time, up to the page cap.
+export const RESOLVE_PAGE_SIZE = 100
+export const RESOLVE_MAX_PAGES = 50
+
+export type ResolvedMemberIds = {
+  ids: string[]
+  // False when the page cap cut the list short: the caller must not act on a partial selection.
+  complete: boolean
+}
+
+// Reads the ids of every member a filter selects, page by page up to the page cap. For actions that need the ids
+// before they write.
+export const useReadMemberIds = () => {
+  const { bearedFetch } = useAuth()
+  const { organization } = useOrganization()
+
+  return useCallback(
+    async (filter: MemberFilter): Promise<ResolvedMemberIds> => {
+      const address = requireOrganizationAddress(organization)
+      const ids: string[] = []
+      for (let page = 1; page <= RESOLVE_MAX_PAGES; page++) {
+        const query = memberFilterParams(filter)
+        query.set('page', String(page))
+        query.set('limit', String(RESOLVE_PAGE_SIZE))
+        const response = await bearedFetch<MembersResponse>(
+          `${ApiEndpoints.OrganizationMembers.replace('{address}', address)}?${query}`
+        )
+        for (const member of response.members) {
+          if (member.id) ids.push(member.id)
+        }
+        if (!response.pagination.nextPage) return { ids, complete: true }
+      }
+      return { ids, complete: false }
+    },
+    [bearedFetch, organization]
+  )
+}
+
+// The ids of every member a filter selects. Only enabled when an action needs them.
+export const useResolveMemberIds = (filter: MemberFilter, enabled: boolean) => {
+  const { organization } = useOrganization()
+  const readIds = useReadMemberIds()
+
+  return useQuery<ResolvedMemberIds, Error>({
+    queryKey: [...QueryKeys.organization.members(organization?.address), 'ids', memberFilterParams(filter).toString()],
+    enabled: enabled && !!organization?.address,
+    // The selection follows the members, so it is never served stale.
+    staleTime: 0,
+    queryFn: () => readIds(filter),
+  })
 }
 
 export const useAddMembers = (isAsync: boolean = false) => {
@@ -207,20 +378,20 @@ export const useDeleteMembers = () => {
   })
 }
 
-export const useImportJobProgress = () => {
-  const { jobId } = useOutletContext<MemberbaseTabsContext>()
+export const useImportJobProgress = (jobId: string | null) => {
   const { bearedFetch } = useAuth()
   const { organization } = useOrganization()
 
   // Authenticated so the response includes per-row import `errors`, which are
   // stripped for anonymous requests.
-  const url = ApiEndpoints.Job.replace('{jobId}', jobId)
+  const url = ApiEndpoints.Job.replace('{jobId}', jobId ?? '')
 
   return useQuery({
     enabled: Boolean(jobId && organization?.address),
-    queryKey: QueryKeys.organization.membersImportProgress(organization?.address, jobId),
+    queryKey: QueryKeys.organization.membersImportProgress(organization?.address, jobId ?? undefined),
     queryFn: () => bearedFetch<ImportJob>(url),
-    retry: false,
+    // A blip in the poll must not read as a failed import; a 404 means the job is gone, so retrying cannot help
+    retry: (failureCount, error) => failureCount < 3 && !(error instanceof ApiError && error.response?.status === 404),
     // A job's status is only true now, and a revisit must not show it as still running
     staleTime: 0,
     refetchInterval: (query) => {
