@@ -123,17 +123,19 @@ lose this label. The members are not deleted and censuses do not change.", "No, 
 deleted the label "`<label>`"." A label no one has: "No member has this label. Members are not deleted and
 censuses do not change." Below 10 labels the create input is back.
 
-**C21. A census from a label.** `full` Select 2 members → "Add to a census" (the menu lists each census as "`<name>`
-· `<n>`" and "New census…") → "New census…": "Start with" offers "The 2 selected members" (the default), "No
-members", "All members", each "Label "`<name>`"" and each "The members of "`<census>`"". Name it "Volunteers", pick
-"Label "Board"" → "Create census": "You created the census "Volunteers". It has 3 members." and the census opens
-with those 3.
+**C21. A census from a label.** `full` Select 2 members → "Add to a census": with no censuses yet the menu shows
+only "New census…" → "New census…": "Start with" offers "The 2 selected members" (the default), "No members", "All
+members" and each "Label "`<name>`"", greyed out and not selectable for labels with no members. Name it
+"Volunteers", pick "Label "Board"" → "Create census": "You created the census "Volunteers". It has 3 members." and
+the census opens with those 3.
 
 **C22. Add members inside a census.** `full` In "Volunteers", "Add members to the census" → "Add members to
 "Volunteers"" with "Search members". Search "Mem0": only matching members show, the ones already in it marked
 "Already in this census". Tick 3 → the button reads "Add 3 members" → toast "The selected members are now in
 "Volunteers"." A census with no members (create one from the rail as in C10) shows "This census has no members
-yet." and "Create a vote with this census" disabled.
+yet." and "Create a vote with this census" disabled. Back in "All members", select a member → "Add to a census":
+the menu lists each census as "`<name>` · `<n>`" above "New census…", and "New census…" → "Start with" also offers
+"The members of "`<census>`"" for each; close the dialog without creating.
 
 **C23. Census duplicate, rename and name rules.** `full` Rail → "Edit censuses": each census has "Duplicate",
 "Rename" and "Delete". Duplicate "Volunteers" → "You duplicated "Volunteers" as "Volunteers (2)"." Rename to
@@ -145,19 +147,21 @@ with this name."
 **C24. Votes with a census.** `full` Publish a free vote over "Board members" (voting.md V1). The census header
 shows "Used in 1 vote"; pressing it opens "Votes with this census" with the vote and its state ("Live", "Closed"
 after it ends) and "Votes follow this census: adding or removing members also changes the votes that have not
-ended." A saved draft with voter authentication set also counts.
+ended." Save a draft over "Board members" with voter authentication set: the header shows "Used in 2 votes" and the
+popover lists the draft as "Draft".
 
 **C25. Remove or delete a census in use.** `full` With C24's vote live: select a member of "Board members" →
 "Remove from census" → "Remove from "Board members"?", "The members stay in the members list and in the other
 censuses they are in." and "Votes that have not ended use this census, and these members will no longer be able to
 vote in them: "`<vote>`"." → "Remove members" → "1 member removed from "Board members"." "Edit censuses" → "Delete"
 "Board members" → "The members are not deleted." plus "Votes that have not ended use this census, and their
-members will no longer be able to vote in them: "`<vote>`"." For a census only a draft uses: "The draft
-"`<draft>`" will be left without a census." After the vote ends, both dialogs show only their first sentence.
-Deleting confirms with "You deleted the census "`<name>`"."
+members will no longer be able to vote in them: "`<vote>`"." and "The draft "`<draft>`" will be left without a
+census." → "No, go back". End the vote (voting.md V11): the remove dialog now ends at "…in the other censuses they
+are in." and the delete dialog drops the vote sentence but keeps the draft one; "Delete census" → "You deleted the
+census "Board members"."
 
 ## Cleanup
 
-End C24's vote (voting.md V11), then "Delete all members" as in C12 and delete the censuses and labels left from
-"Edit censuses" and "Edit labels". Delete the organization's account as in [auth.md](auth.md) cleanup when this was
+Delete C24's draft, then "Delete all members" as in C12 and delete the censuses and labels left from "Edit
+censuses" and "Edit labels". Delete the organization's account as in [auth.md](auth.md) cleanup when this was
 its last checklist.
