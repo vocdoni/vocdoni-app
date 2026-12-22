@@ -25,20 +25,20 @@ import { Routes } from './routes'
  */
 const IntegratorOrgGuard = () => {
   const { isAuthenticated, isAuthLoading, refreshAddresses } = useAuth()
-  const { data: profile, isLoading: isProfileLoading, isError: isProfileError, refetch: refetchProfile } = useProfile()
+  const {
+    data: profile,
+    isLoading: isProfileLoading,
+    isError: isProfileError,
+    isSuccess: isProfileSuccess,
+    refetch: refetchProfile,
+  } = useProfile()
   const provision = useProvisionIntegratorOrganization()
 
   const organizations = profile?.organizations ?? []
   const selectedAddress = localStorage.getItem(LocalStorageKeys.SignerAddress) ?? ''
   const selectedIsIntegrator = isSelectedOrganizationIntegrator(profile ?? null, selectedAddress)
   // Only provision once we are sure the profile loaded and the user genuinely has no org.
-  const needsOrg =
-    !isAuthLoading &&
-    !isProfileLoading &&
-    !isProfileError &&
-    isAuthenticated &&
-    profile !== undefined &&
-    organizations.length === 0
+  const needsOrg = !isAuthLoading && isAuthenticated && isProfileSuccess && organizations.length === 0
 
   useEffect(() => {
     if (needsOrg && provision.isIdle) {
@@ -63,7 +63,8 @@ const IntegratorOrgGuard = () => {
     return <Navigate to={Routes.integrators.signIn} replace />
   }
 
-  if (isProfileError) {
+  // A failed background refetch keeps the last profile: with organizations in it, the app stays up.
+  if (isProfileError && organizations.length === 0) {
     return <OrganizationsUnavailablePage onRetry={() => refetchProfile()} />
   }
 

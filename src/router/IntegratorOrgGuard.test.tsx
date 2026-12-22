@@ -69,6 +69,7 @@ const mockProfile = (
       })),
     },
     isLoading: false,
+    isSuccess: true,
     isError: false,
     refetch: vi.fn().mockResolvedValue(undefined),
     ...overrides,
@@ -174,7 +175,7 @@ describe('IntegratorOrgGuard', () => {
   it('does not provision and shows a retry screen when useProfile fails', () => {
     const mutate = vi.fn()
     vi.mocked(useAuth).mockReturnValue(mockAuth())
-    vi.mocked(useProfile).mockReturnValue(mockProfile([], { data: undefined, isError: true }))
+    vi.mocked(useProfile).mockReturnValue(mockProfile([], { data: undefined, isSuccess: false, isError: true }))
     vi.mocked(useProvisionIntegratorOrganization).mockReturnValue(mockProvision({ mutate }))
 
     renderGuard()
@@ -189,7 +190,9 @@ describe('IntegratorOrgGuard', () => {
     const refetch = vi.fn().mockResolvedValue(undefined)
     const mutate = vi.fn()
     vi.mocked(useAuth).mockReturnValue(mockAuth())
-    vi.mocked(useProfile).mockReturnValue(mockProfile([], { data: undefined, isError: true, refetch }))
+    vi.mocked(useProfile).mockReturnValue(
+      mockProfile([], { data: undefined, isSuccess: false, isError: true, refetch })
+    )
     vi.mocked(useProvisionIntegratorOrganization).mockReturnValue(mockProvision({ mutate }))
 
     renderGuard()
@@ -203,11 +206,25 @@ describe('IntegratorOrgGuard', () => {
   it('does not provision when profile data is undefined', () => {
     const mutate = vi.fn()
     vi.mocked(useAuth).mockReturnValue(mockAuth())
-    vi.mocked(useProfile).mockReturnValue(mockProfile([], { data: undefined }))
+    vi.mocked(useProfile).mockReturnValue(mockProfile([], { data: undefined, isSuccess: false }))
     vi.mocked(useProvisionIntegratorOrganization).mockReturnValue(mockProvision({ mutate }))
 
     renderGuard()
 
     expect(mutate).not.toHaveBeenCalled()
+  })
+
+  it('keeps the app up when a background refetch fails with the organizations already loaded', () => {
+    localStorage.setItem('signerAddress', '0xintegrator')
+    vi.mocked(useAuth).mockReturnValue(mockAuth())
+    vi.mocked(useProfile).mockReturnValue(
+      mockProfile([{ isIntegrator: true, address: '0xintegrator' }], { isSuccess: false, isError: true })
+    )
+    vi.mocked(useProvisionIntegratorOrganization).mockReturnValue(mockProvision())
+
+    renderGuard()
+
+    expect(screen.queryByText("We couldn't load your organizations")).not.toBeInTheDocument()
+    expect(screen.getByText('Integrator Dashboard')).toBeInTheDocument()
   })
 })
