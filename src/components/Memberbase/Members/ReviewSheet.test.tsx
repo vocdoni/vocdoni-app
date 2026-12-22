@@ -19,7 +19,12 @@ vi.mock('~components/Toast', async (importOriginal) => ({
   useToast: () => mocks.toast,
 }))
 
-vi.mock('~components/Pricing/useBuyRoomAction', () => ({ useBuyRoomAction: () => () => undefined }))
+const buyRoomAction = vi.hoisted(() => vi.fn())
+
+// The toast action needs the router and the signed-in account, which this test does not set up
+vi.mock('~components/Pricing/useBuyRoomAction', () => ({
+  useBuyRoomAction: () => buyRoomAction,
+}))
 
 vi.mock('~src/queries/member-imports', async (importOriginal) => {
   const actual = await importOriginal<typeof import('~src/queries/member-imports')>()
@@ -91,6 +96,7 @@ beforeEach(() => {
   mocks.drop.mockReset().mockImplementation((_vars, options) => options.onSuccess({ count: 1 }))
   mocks.toast.mockReset()
   mocks.invalidate.mockClear()
+  buyRoomAction.mockReset().mockImplementation(() => ({ label: 'Add voter places', onClick: vi.fn() }))
 })
 
 describe('ReviewSheet compare', () => {
@@ -280,8 +286,10 @@ describe('ReviewSheet answers', () => {
         type: 'error',
         title: 'Your answer was not saved.',
         description: expect.stringContaining('beyond what was paid for'),
+        action: expect.objectContaining({ label: 'Add voter places' }),
       })
     )
+    expect(buyRoomAction).toHaveBeenCalledWith(expect.objectContaining({ message: expect.any(String) }))
   })
 
   it('an unknown refusal keeps the generic message', async () => {

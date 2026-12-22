@@ -127,7 +127,7 @@ export const ReviewSheet = ({ item, onClose, onAnswered, finalFocusEl }: ReviewS
     return undefined
   }
   const onFailure = (error: Error) => {
-    // A census refusal (402 growth due, 40173) comes with the copy and the buy action of the census writes
+    // A growth that is due (402) comes with the census writes' payment copy and buy action
     if (censusWriteErrorMessage(t, error)) {
       showWriteError(error, answerNotSaved)
       return
