@@ -269,6 +269,18 @@ export const styles = StyleSheet.create({
     backgroundColor: '#f3f6fa',
     borderRadius: 2,
   },
+  questionTurnoutRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    columnGap: 12,
+    rowGap: 2,
+    flexBasis: '100%',
+    paddingVertical: 4.5,
+    paddingHorizontal: 7,
+    backgroundColor: '#f3f6fa',
+    borderRadius: 2,
+  },
   questionSummaryVotesPill: {
     width: '30%',
   },

@@ -2280,7 +2280,7 @@
       "voting_period_start": "Período de votação (início)"
     },
     "intro_paragraph_1": "Este documento constitui uma certificação técnica formal de um processo de votação digital realizado através do protocolo Vocdoni. Estabelece um registo estruturado, verificável e auditável da configuração do processo, do conjunto de participantes elegíveis (lista de participantes), da participação efetiva e dos resultados finais. O seu propósito é permitir que auditores independentes e terceiros autorizados avaliem a integridade, a coerência e a correta execução do processo.",
-    "intro_paragraph_2": "Todos os dados relevantes associados a este processo de votação foram registados e ancorados em registos publicamente auditáveis na rede Vocdoni. Estes registos garantem transparência, imutabilidade e verificabilidade ponta a ponta, preservando ao mesmo tempo o anonimato dos votantes e a confidencialidade do boletim de voto através de mecanismos criptográficos.",
+    "intro_paragraph_2": "Todos os dados relevantes associados a este processo de votação foram registados e ancorados em registos publicamente auditáveis na rede Vocdoni. Estes registos garantem transparência, imutabilidade e verificabilidade ponta a ponta, preservando ao mesmo tempo a confidencialidade do boletim de voto através de mecanismos criptográficos.",
     "intro_paragraph_3": "Esta certificação é emitida exclusivamente pelo prestador técnico para atestar a correta execução do sistema e a integridade dos dados registados. Não substitui, suplanta nem constitui qualquer forma de certificação legal, nem afirma o cumprimento de requisitos legais ou regulamentares próprios de uma jurisdição.",
     "issuer": {
       "issuing_date": "Data de emissão",
@@ -2293,7 +2293,13 @@
       "hidden_field": "Ocultos até aos resultados finais"
     },
     "turnout": {
+      "abstention_census": "Abstenção sobre a lista de participantes",
+      "abstention_identified": "Abstenção entre os identificados",
+      "at_most": "No máximo {{figure}}",
+      "at_most_note": "Um membro pode votar apenas em algumas perguntas. Por isso, a abstenção geral exata não é conhecida: é, no máximo, o valor indicado.",
       "eligible": "Número total de participantes elegíveis",
+      "identified_members": "Membros identificados",
+      "identified_note": "Os membros identificados são aqueles cujas credenciais foram aceites na página de votação.",
       "participation": "O número de votos submetidos reflete apenas os participantes que efetivamente entregaram um boletim válido durante o período de votação definido.",
       "submitted_ballots": "Boletins submetidos",
       "voter_participation": "Participação dos votantes",
@@ -2314,9 +2320,11 @@
     "vote_overwrite_enabled": "Ativada, até {{votes}} substituições de voto por votante",
     "voting_process": {
       "card": {
-        "abstain": "Abstenção",
-        "abstentions": "Identificados sem responder",
+        "abstention": "Abstenção: {{abstentions}}, {{share}}",
         "blank_votes": "Votos em branco",
+        "identified_voted_one": "Votou {{count}} dos {{identified}} membros identificados",
+        "identified_voted_many": "Votaram {{count}} dos {{identified}} membros identificados",
+        "identified_voted_other": "Votaram {{count}} dos {{identified}} membros identificados",
         "item": "Total de votos",
         "option": "Opção",
         "outcome_label": "Método de votação",
@@ -2326,6 +2334,7 @@
         "share_eligible_power": "Quota do poder elegível",
         "share_votes": "Quota de votos",
         "submitted_ballots_short": "{{ballots}} boletins",
+        "unused_picks": "Escolhas não utilizadas",
         "votes": "Votos",
         "voting_power": "Peso de voto",
         "voting_power_short": "{{power}} peso de voto",

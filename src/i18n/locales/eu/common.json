@@ -2165,7 +2165,7 @@
       "voting_period_start": "Bozketa-aldia (hasiera)"
     },
     "intro_paragraph_1": "Dokumentu hau Vocdoni Protokoloarekin egindako bozketa-prozesu digital baten ziurtagiri tekniko formala da. Prozesuaren konfigurazioaren, parte-hartzaile hautagarrien multzoaren (hauteskunde-errolda), benetako parte-hartzearen eta azken emaitzen erregistro egituratu, egiaztagarri eta auditagarri bat ezartzen du. Bere helburua auditore independenteek eta baimendutako hirugarrenek prozesuaren osotasuna, koherentzia eta exekuzio zuzena ebaluatu ahal izatea da.",
-    "intro_paragraph_2": "Bozketa-prozesu honi lotutako datu garrantzitsu guztiak Vocdoni Protokoloaren bidez publikoki auditagarriak diren erregistroetan inskribatu eta ainguratu dira. Erregistro hauek gardentasuna, aldaezintasuna eta muturretik muturrera egiaztagarritasuna bermatzen dute, boto-emailearen anonimotasuna eta bozka-isilpea mekanismo kriptografikoen bidez babestuz.",
+    "intro_paragraph_2": "Bozketa-prozesu honi lotutako datu garrantzitsu guztiak Vocdoni Protokoloaren bidez publikoki auditagarriak diren erregistroetan inskribatu eta ainguratu dira. Erregistro hauek gardentasuna, aldaezintasuna eta muturretik muturrera egiaztagarritasuna bermatzen dute, bozka-isilpea mekanismo kriptografikoen bidez babestuz.",
     "intro_paragraph_3": "Ziurtagiri hau hornitzaile teknikoak emana da esklusiboki, sistemaren exekuzio zuzena eta erregistratutako datuen osotasuna egiaztatzeko. Ez du legezko ziurtagiririk ordezkatzen ezta jurisdikzio jakin bateko legezko edo arau-emaile eskakizunen betetzea baieztatzen.",
     "issuer": {
       "issuing_date": "Igorpen-data",
@@ -2178,7 +2178,13 @@
       "hidden_field": "Ezkutuan emaitzak iritsi arte"
     },
     "turnout": {
+      "abstention_census": "Abstentzioa erroldaren gainean",
+      "abstention_identified": "Abstentzioa identifikatutakoen artean",
+      "at_most": "Gehienez {{figure}}",
+      "at_most_note": "Kide batek galdera batzuetan bakarrik eman dezake botoa. Horregatik, ez da ezagutzen abstentzio orokor zehatza: gehienez, adierazitako kopurua da.",
       "eligible": "Parte-hartzaile hautagarrien kopuru osoa",
+      "identified_members": "Identifikatutako kideak",
+      "identified_note": "Identifikatutako kideak dira bozketa-orrian kredentzialak onartu zaizkienak.",
       "participation": "Emandako boto kopuruak benetan papereta baliozko bat bidali zuten parte-hartzaileak baino ez ditu islatzen, definitutako bozketa-aldian.",
       "submitted_ballots": "Bidalitako paperetak",
       "voter_participation": "Botogileen parte-hartzea",
@@ -2199,9 +2205,10 @@
     "vote_overwrite_enabled": "Gaituta, boto {{votes}} aldaera arte boto-emaile bakoitzeko",
     "voting_process": {
       "card": {
-        "abstain": "Abstenitu",
-        "abstentions": "Identifikatuak, erantzun gabe",
+        "abstention": "Abstentzioa: {{abstentions}}, {{share}}",
         "blank_votes": "Boto zuriak",
+        "identified_voted_one": "Botoa eman duena: {{count}}, identifikatutako {{identified}} kideetatik",
+        "identified_voted_other": "Botoa eman dutenak: {{count}}, identifikatutako {{identified}} kideetatik",
         "item": "Boto guztira",
         "option": "Aukera",
         "outcome_label": "Bozketa-metodoa",
@@ -2211,6 +2218,7 @@
         "share_eligible_power": "Dagokion boto-pisuaren zatia",
         "share_votes": "Botoen zatia",
         "submitted_ballots_short": "{{ballots}} boto",
+        "unused_picks": "Erabili gabeko aukerak",
         "votes": "Botoak",
         "voting_power": "Boto-pisua",
         "voting_power_short": "{{power}} boto-pisu",

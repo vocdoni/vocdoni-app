@@ -2165,7 +2165,7 @@
       "voting_period_start": "Abstimmungszeitraum (Beginn)"
     },
     "intro_paragraph_1": "Dieses Dokument stellt eine formelle technische Zertifizierung eines digitalen Abstimmungsprozesses dar, der mit dem Vocdoni-Protokoll durchgeführt wurde. Es liefert eine strukturierte, nachprüfbare und überprüfbare Aufzeichnung der Prozesskonfiguration, der berechtigten Teilnehmenden (Teilnehmerliste), der tatsächlichen Beteiligung und der abschließenden Ergebnisse. Sein Zweck ist es, unabhängigen Prüfenden und autorisierten Dritten die Beurteilung der Integrität, Konsistenz und ordnungsgemäßen Durchführung des Prozesses zu ermöglichen.",
-    "intro_paragraph_2": "Alle relevanten Daten dieses Abstimmungsprozesses wurden in öffentlich prüfbaren Aufzeichnungen im Vocdoni-Netzwerk erfasst und verankert. Diese Aufzeichnungen gewährleisten Transparenz, Unveränderlichkeit und durchgängige Nachvollziehbarkeit, während die Anonymität der Wählenden und die Vertraulichkeit der Stimmzettel durch kryptografische Mechanismen geschützt werden.",
+    "intro_paragraph_2": "Alle relevanten Daten dieses Abstimmungsprozesses wurden in öffentlich prüfbaren Aufzeichnungen im Vocdoni-Netzwerk erfasst und verankert. Diese Aufzeichnungen gewährleisten Transparenz, Unveränderlichkeit und durchgängige Nachvollziehbarkeit, während die Vertraulichkeit der Stimmzettel durch kryptografische Mechanismen geschützt wird.",
     "intro_paragraph_3": "Diese Zertifizierung wird ausschließlich vom technischen Dienstleister ausgestellt, um die Korrektheit der Systemausführung und die Integrität der aufgezeichneten Daten zu bestätigen. Sie ersetzt keine rechtliche Zertifizierung, stellt keine dar und behauptet auch keine Konformität mit jurisdiktionsspezifischen gesetzlichen oder regulatorischen Anforderungen.",
     "issuer": {
       "issuing_date": "Ausstellungsdatum",
@@ -2178,7 +2178,13 @@
       "hidden_field": "Verborgen bis zur Veröffentlichung der Endergebnisse"
     },
     "turnout": {
+      "abstention_census": "Enthaltung bezogen auf die Teilnehmerliste",
+      "abstention_identified": "Enthaltung unter den Identifizierten",
+      "at_most": "Höchstens {{figure}}",
+      "at_most_note": "Ein Mitglied kann auch nur bei einigen Fragen abstimmen. Daher ist die genaue Gesamtenthaltung nicht bekannt: Sie beträgt höchstens den angegebenen Wert.",
       "eligible": "Gesamtzahl der berechtigten Teilnehmenden",
+      "identified_members": "Identifizierte Mitglieder",
+      "identified_note": "Identifizierte Mitglieder sind jene, deren Zugangsdaten auf der Abstimmungsseite akzeptiert wurden.",
       "participation": "Die Anzahl der abgegebenen Stimmen umfasst nur jene Teilnehmenden, die während des festgelegten Abstimmungszeitraums einen gültigen Stimmzettel eingereicht haben.",
       "submitted_ballots": "Abgegebene Stimmzettel",
       "voter_participation": "Wahlbeteiligung",
@@ -2199,9 +2205,10 @@
     "vote_overwrite_enabled": "Aktiviert, bis zu {{votes}} Stimmänderungen pro Wählendem",
     "voting_process": {
       "card": {
-        "abstain": "Enthalten",
-        "abstentions": "Identifiziert, nicht beantwortet",
+        "abstention": "Enthaltung: {{abstentions}}, {{share}}",
         "blank_votes": "Leere Stimmen",
+        "identified_voted_one": "{{count}} der {{identified}} identifizierten Mitglieder hat abgestimmt",
+        "identified_voted_other": "{{count}} der {{identified}} identifizierten Mitglieder haben abgestimmt",
         "item": "Stimmen gesamt",
         "option": "Option",
         "outcome_label": "Abstimmungsmethode",
@@ -2211,6 +2218,7 @@
         "share_eligible_power": "Anteil am berechtigten Stimmgewicht",
         "share_votes": "Stimmenanteil",
         "submitted_ballots_short": "{{ballots}} Stimmzettel",
+        "unused_picks": "Nicht genutzte Auswahl",
         "votes": "Stimmen",
         "voting_power": "Stimmgewicht",
         "voting_power_short": "{{power}} Stimmgewicht",

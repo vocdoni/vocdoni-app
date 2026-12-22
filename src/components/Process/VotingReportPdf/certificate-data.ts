@@ -64,7 +64,8 @@ export type CertificateQuestion = {
   submittedBallots: string
   /** Absent when the API serves no count, so the report leaves the field out rather than print a guess. */
   blankVotes?: string
-  abstentions?: string
+  /** Who identified and voted, and who identified and did not. Absent like `blankVotes`, or when nobody identified. */
+  identifiedTurnout?: { voted: string; abstention: string }
   /** Set on a canceled question, whose votes were discarded: said in place of its figures. */
   canceledText?: string
   votingPowerUsed: string
@@ -278,14 +279,30 @@ export const buildCertificateData = ({
   // figure is the highest per-question count, a floor of who voted when a voter may leave a question unvoted
   // (`turnoutIsFloor`).
   const served = new Map((results?.questions ?? []).map((entry) => [entry.questionId, entry]))
-  // Blank votes and abstentions a results read lacks come from the process read, as in the CSV.
+  // Blank votes and abstentions a results read lacks come from the process read, as in the CSV, once its own are final.
   const questionsResults = new Map(
     election.questions.flatMap(({ id, results: carried }) => {
       const entry = served.get(id)
-      return entry ? [[id, { ...entry, ...withServedCounts(entry, carried) }] as const] : []
+      return entry
+        ? [[id, { ...entry, ...withServedCounts(entry, carried?.finalResults ? carried : undefined) }] as const]
+        : []
     })
   )
   const count = results ? processVoteCount(results) : null
+  // Whoever voted had identified, so a login count read below the votes is taken as the votes.
+  const servedIdentified = results?.identifiedUsers ?? election.results?.identifiedUsers
+  const identifiedMembers = servedIdentified === undefined ? undefined : Math.max(servedIdentified, count ?? 0)
+  // With several questions `count` is a floor of who voted, so the abstention left over is a ceiling.
+  const abstentionIsCeiling = election.questions.length > 1 && !!count
+
+  /** Who, out of `base`, did not vote on any question. */
+  const overallAbstention = (base: number, voted: number): string => {
+    const abstained = Math.max(base - voted, 0)
+    const figure = `${abstained} (${formatPercentageValue(calculatePercentage(abstained, base))})`
+    return abstentionIsCeiling && abstained > 0
+      ? t('process_pdf.turnout.at_most', { defaultValue: 'At most {{figure}}', figure })
+      : figure
+  }
 
   // Decode each question's on-chain histogram into per-choice tallies (plus the
   // unified abstain bucket for multichoice questions). A question whose ballot type
@@ -413,7 +430,7 @@ export const buildCertificateData = ({
       }),
       t('process_pdf.intro_paragraph_2', {
         defaultValue:
-          'All relevant data associated with this voting process has been recorded and anchored in publicly auditable records using the Vocdoni Protocol. These records ensure transparency, immutability, and end-to-end verifiability, while preserving voter anonymity and ballot confidentiality through cryptographic mechanisms.',
+          'All relevant data associated with this voting process has been recorded and anchored in publicly auditable records using the Vocdoni Protocol. These records ensure transparency, immutability, and end-to-end verifiability, while preserving ballot confidentiality through cryptographic mechanisms.',
       }),
       t('process_pdf.intro_paragraph_3', {
         defaultValue:
@@ -523,6 +540,14 @@ export const buildCertificateData = ({
         label: t('process_pdf.census.eligible_voters', { defaultValue: 'Eligible voters' }),
         value: totalEligibleParticipants,
       },
+      ...(identifiedMembers === undefined
+        ? []
+        : [
+            {
+              label: t('process_pdf.turnout.identified_members', { defaultValue: 'Identified members' }),
+              value: String(identifiedMembers),
+            },
+          ]),
       {
         label: t('process_pdf.turnout.submitted_ballots', { defaultValue: 'Submitted ballots' }),
         value: count === null ? notAvailableLabel : String(count),
@@ -531,6 +556,24 @@ export const buildCertificateData = ({
         label: t('process_pdf.turnout.voter_participation', { defaultValue: 'Voter participation' }),
         value: participationPercentage === null ? notAvailableLabel : `${participationPercentage}%`,
       },
+      ...(identifiedMembers && count !== null
+        ? [
+            {
+              label: t('process_pdf.turnout.abstention_identified', {
+                defaultValue: 'Abstention among those identified',
+              }),
+              value: overallAbstention(identifiedMembers, count),
+            },
+          ]
+        : []),
+      ...(eligibleVoters > 0 && count !== null
+        ? [
+            {
+              label: t('process_pdf.turnout.abstention_census', { defaultValue: 'Abstention over the census' }),
+              value: overallAbstention(eligibleVoters, count),
+            },
+          ]
+        : []),
       {
         label: t('process_pdf.census.counting_basis', { defaultValue: 'Counting basis' }),
         value: countingBasisLabel,
@@ -552,15 +595,33 @@ export const buildCertificateData = ({
           ]
         : []),
     ],
-    censusParticipationLead: isWeighted
-      ? t('process_pdf.turnout.weighted_participation', {
-          defaultValue:
-            'Submitted ballots count voters who participated. Weighted result totals count the voting power recorded for each answer.',
-        })
-      : t('process_pdf.turnout.participation', {
-          defaultValue:
-            'The number of votes cast reflects only those participants who effectively submitted a valid ballot during the defined voting period.',
-        }),
+    // The last ones say what the identified and abstention figures above mean.
+    censusParticipationLead: [
+      isWeighted
+        ? t('process_pdf.turnout.weighted_participation', {
+            defaultValue:
+              'Submitted ballots count voters who participated. Weighted result totals count the voting power recorded for each answer.',
+          })
+        : t('process_pdf.turnout.participation', {
+            defaultValue:
+              'The number of votes cast reflects only those participants who effectively submitted a valid ballot during the defined voting period.',
+          }),
+      ...(identifiedMembers === undefined
+        ? []
+        : [
+            t('process_pdf.turnout.identified_note', {
+              defaultValue: 'Identified members are those whose credentials were accepted on the voting page.',
+            }),
+          ]),
+      ...(abstentionIsCeiling
+        ? [
+            t('process_pdf.turnout.at_most_note', {
+              defaultValue:
+                'A member may vote on some questions only, so the exact overall abstention is not known: it is at most the figure shown.',
+            }),
+          ]
+        : []),
+    ].join(' '),
     votingProcessIntro: t('process_pdf.voting_process.intro', {
       defaultValue: 'The voting process {{process_name}} consisted of {{count}} questions.',
       count: election.questions.length,
@@ -578,6 +639,9 @@ export const buildCertificateData = ({
           const abstainEntry =
             decodedAbstain && isAbstainVisible(question, decodedAbstain.votes) ? decodedAbstain : undefined
           const questionTotal = questionVotingPower(question, questionResults, isWeighted)
+          const abstentions = abstentionsOf(questionResults)
+          const voted = questionResults?.voteCount ?? 0
+          const identified = abstentions === undefined ? 0 : voted + abstentions
 
           const choiceRows = visibleChoices(question.choices).map((choice, choiceIndex) => ({
             name: getDefaultText(choice.title) || notAvailableLabel,
@@ -587,7 +651,8 @@ export const buildCertificateData = ({
 
           if (abstainEntry) {
             choiceRows.push({
-              name: t('process_pdf.voting_process.card.abstain', { defaultValue: 'Abstain' }),
+              // Not named an abstention: these voters did vote, and left some of their picks unused.
+              name: t('process_pdf.voting_process.card.unused_picks', { defaultValue: 'Picks left unused' }),
               votes: abstainEntry.votes,
               percentage: abstainEntry.percentage,
             })
@@ -624,7 +689,21 @@ export const buildCertificateData = ({
             countingBasisLabel,
             submittedBallots: questionResults ? String(questionResults.voteCount ?? 0) : notAvailableLabel,
             blankVotes: questionResults?.blankVotes,
-            abstentions: abstentionsOf(questionResults)?.toString(),
+            identifiedTurnout:
+              abstentions === undefined || identified === 0
+                ? undefined
+                : {
+                    voted: t('process_pdf.voting_process.card.identified_voted', {
+                      defaultValue: '{{count}} of the {{identified}} identified members voted',
+                      count: voted,
+                      identified,
+                    }),
+                    abstention: t('process_pdf.voting_process.card.abstention', {
+                      defaultValue: 'Abstention: {{abstentions}}, {{share}}',
+                      abstentions,
+                      share: formatDecodedPercentage((abstentions / identified) * 100, notAvailableLabel),
+                    }),
+                  },
             canceledText:
               question.status === 'CANCELED'
                 ? t('votes.summary.idle.canceled_body', {

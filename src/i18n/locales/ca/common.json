@@ -2280,7 +2280,7 @@
       "voting_period_start": "Període de votació (inici)"
     },
     "intro_paragraph_1": "Aquest document constitueix una certificació tècnica formal d'un procés de votació digital realitzat amb el Protocol Vocdoni. Estableix un registre estructurat, verificable i auditable de la configuració del procés, el conjunt de participants elegibles (cens electoral), la participació, i els resultats finals (recompte). La seva finalitat és permetre que auditors independents i tercers autoritzats valorin la integritat, la coherència i la correcta execució del procés.",
-    "intro_paragraph_2": "Totes les dades rellevants associades a aquest procés de votació han estat registrades i ancorades en registres públicament auditables mitjançant el Protocol Vocdoni. Aquests registres garanteixen transparència, immutabilitat i verificabilitat d'extrem a extrem, preservant alhora l'anonimat del votant i la confidencialitat de la papereta mitjançant mecanismes criptogràfics.",
+    "intro_paragraph_2": "Totes les dades rellevants associades a aquest procés de votació han estat registrades i ancorades en registres públicament auditables mitjançant el Protocol Vocdoni. Aquests registres garanteixen transparència, immutabilitat i verificabilitat d'extrem a extrem, preservant alhora la confidencialitat de la papereta mitjançant mecanismes criptogràfics.",
     "intro_paragraph_3": "Aquesta certificació l'emet exclusivament el proveïdor tècnic per acreditar la correcta execució del sistema i la integritat de les dades registrades. No substitueix cap certificació legal ni afirma el compliment de requisits legals o normatius específics d'una jurisdicció.",
     "issuer": {
       "issuing_date": "Data d'emissió",
@@ -2293,7 +2293,13 @@
       "hidden_field": "Ocult fins als resultats finals"
     },
     "turnout": {
+      "abstention_census": "Abstenció sobre el cens",
+      "abstention_identified": "Abstenció entre els identificats",
+      "at_most": "Com a màxim {{figure}}",
+      "at_most_note": "Un membre pot votar només algunes preguntes. Per això no se sap l'abstenció general exacta: és, com a màxim, la xifra indicada.",
       "eligible": "Nombre total de participants elegibles",
+      "identified_members": "Membres identificats",
+      "identified_note": "Els membres identificats són els que han introduït unes credencials correctes a la pàgina de votació.",
       "participation": "El nombre de vots emesos reflecteix només aquells participants que van enviar efectivament una papereta vàlida durant el període de votació definit.",
       "submitted_ballots": "Paperetes enviades",
       "voter_participation": "Participació dels votants",
@@ -2314,9 +2320,11 @@
     "vote_overwrite_enabled": "Activada, fins a {{votes}} sobreescriptures de vot per votant",
     "voting_process": {
       "card": {
-        "abstain": "Abstenció",
-        "abstentions": "Identificats sense respondre",
+        "abstention": "Abstenció: {{abstentions}}, el {{share}}",
         "blank_votes": "Vots en blanc",
+        "identified_voted_one": "Ha votat {{count}} dels {{identified}} membres identificats",
+        "identified_voted_many": "Han votat {{count}} dels {{identified}} membres identificats",
+        "identified_voted_other": "Han votat {{count}} dels {{identified}} membres identificats",
         "item": "Total de vots",
         "option": "Opció",
         "outcome_label": "Mètode de votació",
@@ -2326,6 +2334,7 @@
         "share_eligible_power": "Percentatge del poder elegible",
         "share_votes": "Percentatge de vots",
         "submitted_ballots_short": "{{ballots}} paperetes",
+        "unused_picks": "Opcions no marcades",
         "votes": "Vots",
         "voting_power": "Poder de vot",
         "voting_power_short": "{{power}} de poder de vot",

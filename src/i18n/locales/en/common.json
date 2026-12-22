@@ -2178,7 +2178,13 @@
       "hidden_field": "Hidden until final results"
     },
     "turnout": {
+      "abstention_census": "Abstention over the census",
+      "abstention_identified": "Abstention among those identified",
+      "at_most": "At most {{figure}}",
+      "at_most_note": "A member may vote on some questions only, so the exact overall abstention is not known: it is at most the figure shown.",
       "eligible": "Total number of eligible participants",
+      "identified_members": "Identified members",
+      "identified_note": "Identified members are those whose credentials were accepted on the voting page.",
       "participation": "The number of votes cast reflects only those participants who effectively submitted a valid ballot during the defined voting period.",
       "submitted_ballots": "Submitted ballots",
       "voter_participation": "Voter participation",
@@ -2199,9 +2205,10 @@
     "vote_overwrite_enabled": "Enabled, up to {{votes}} vote overwrites per voter",
     "voting_process": {
       "card": {
-        "abstain": "Abstain",
-        "abstentions": "Identified, did not answer",
+        "abstention": "Abstention: {{abstentions}}, {{share}}",
         "blank_votes": "Blank votes",
+        "identified_voted_one": "{{count}} of the {{identified}} identified members voted",
+        "identified_voted_other": "{{count}} of the {{identified}} identified members voted",
         "item": "Total votes",
         "option": "Option",
         "outcome_label": "Voting method",
@@ -2211,6 +2218,7 @@
         "share_eligible_power": "Share of eligible power",
         "share_votes": "Share of votes",
         "submitted_ballots_short": "{{ballots}} ballots",
+        "unused_picks": "Picks left unused",
         "votes": "Votes",
         "voting_power": "Voting power",
         "voting_power_short": "{{power}} voting power",

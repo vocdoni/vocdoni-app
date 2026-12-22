@@ -440,9 +440,7 @@ describe('VotingCertificateDocument', () => {
       : [questionCardHead.props.children]
     const questionTitle = questionCardChildren[0] as { props: { children: ReactNode } }
     const questionSummary = questionCardChildren[1] as { props: { children: ReactNode } }
-    const questionSummaryChildren = Array.isArray(questionSummary.props.children)
-      ? questionSummary.props.children
-      : [questionSummary.props.children]
+    const questionSummaryChildren = [questionSummary.props.children].flat(2)
     const votesSummary = questionSummaryChildren[0] as { props: { children: ReactNode } }
     const methodSummary = questionSummaryChildren[1] as { props: { children: ReactNode } }
     const votesSummaryChildren = Array.isArray(votesSummary.props.children)
@@ -565,6 +563,20 @@ describe('VotingCertificateDocument', () => {
     const documentText = collectTextContent(<VotingCertificateDocument data={data} t={translate} />)
 
     expect(documentText.join('')).toContain('The voting process The consisted of 1 questions.')
+  })
+
+  it('draws the abstention of each question apart from its results', () => {
+    const data = buildCertificateData({
+      election: createElection(),
+      results: createResults({ questions: [{ ...createQuestionResults(), identifiedUsers: 12 } as never] }),
+      t: translate,
+      now: new Date('2026-01-03T10:00:00Z'),
+    })
+
+    const documentText = collectTextContent(<VotingCertificateDocument data={data} t={translate} />)
+
+    expect(documentText).toContain('10 of the 12 identified members voted')
+    expect(documentText).toContain('Abstention: 2, 16.7%')
   })
 
   it('draws a canceled question with what happened to its votes, and no figures', () => {

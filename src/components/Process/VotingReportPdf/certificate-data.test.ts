@@ -1,4 +1,8 @@
-import type { VotingProcessQuestionResults, VotingProcessResultsResponse } from '@vocdoni/api-types'
+import type {
+  PublishedVotingProcessResponse,
+  VotingProcessQuestionResults,
+  VotingProcessResultsResponse,
+} from '@vocdoni/api-types'
 import type { CountedQuestionResults } from '~utils/question-tally'
 import {
   PROCESS_ID,
@@ -344,37 +348,128 @@ describe('buildCertificateData', () => {
 
     expect(served.votingProcessQuestions[0]).toMatchObject({ blankVotes: '3' })
     expect(missing.votingProcessQuestions[0].blankVotes).toBeUndefined()
-    expect(missing.votingProcessQuestions[0].abstentions).toBeUndefined()
+    expect(missing.votingProcessQuestions[0].identifiedTurnout).toBeUndefined()
   })
 
-  it('reports the abstentions the identified users did not answer with, or a legacy count', () => {
-    const reportedAbstentions = (questionResults: VotingProcessQuestionResults & CountedQuestionResults) =>
-      buildCertificateData({
+  it('reports the turnout and abstention among the identified members, or a legacy count', () => {
+    const turnoutOf = (questionResults: VotingProcessQuestionResults & CountedQuestionResults) => {
+      const { identifiedTurnout } = buildCertificateData({
         election: createElection(),
         results: createResults({ questions: [questionResults] }),
         t: translate,
         now: new Date('2026-01-03T10:00:00Z'),
-      }).votingProcessQuestions[0].abstentions
+      }).votingProcessQuestions[0]
+      return identifiedTurnout && [identifiedTurnout.voted, identifiedTurnout.abstention]
+    }
+    const everyoneVoted = ['10 of the 10 identified members voted', 'Abstention: 0, 0.0%']
 
     // createQuestionResults has voteCount 10
-    expect(reportedAbstentions({ ...createQuestionResults(), identifiedUsers: 12 })).toBe('2')
-    expect(reportedAbstentions({ ...createQuestionResults(), identifiedUsers: 10 })).toBe('0')
-    expect(reportedAbstentions({ ...createQuestionResults(), identifiedUsers: 4 })).toBe('0')
-    expect(reportedAbstentions({ ...createQuestionResults(), abstentions: 0 })).toBe('0')
-    expect(reportedAbstentions(createQuestionResults())).toBeUndefined()
+    expect(turnoutOf({ ...createQuestionResults(), identifiedUsers: 12 })).toEqual([
+      '10 of the 12 identified members voted',
+      'Abstention: 2, 16.7%',
+    ])
+    // 20 of 201 is 9.9502%: rounded once, not to 9.95 and then down to 9.9
+    expect(turnoutOf({ ...createQuestionResults(), voteCount: 181, identifiedUsers: 201 })?.[1]).toBe(
+      'Abstention: 20, 10.0%'
+    )
+    expect(turnoutOf({ ...createQuestionResults(), identifiedUsers: 10 })).toEqual(everyoneVoted)
+    // A login count below the votes never reads as more voters than identified members
+    expect(turnoutOf({ ...createQuestionResults(), identifiedUsers: 4 })).toEqual(everyoneVoted)
+    expect(turnoutOf({ ...createQuestionResults(), abstentions: 0 })).toEqual(everyoneVoted)
+    expect(turnoutOf(createQuestionResults())).toBeUndefined()
+    expect(turnoutOf({ ...createQuestionResults(), voteCount: 0, identifiedUsers: 0 })).toBeUndefined()
   })
 
-  it('takes the abstentions from the process read when the results read has none', () => {
+  it('takes the abstentions from the process read when the results read has none, once they are final', () => {
     const [question] = createElection().questions
-    const carried: CountedQuestionResults = { ...question.results!, voteCount: 10, identifiedUsers: 13 }
+    const abstentionOf = (finalResults: boolean) => {
+      const carried: CountedQuestionResults = { ...createQuestionResults(), identifiedUsers: 13, finalResults }
+      return buildCertificateData({
+        election: createElection({ questions: [{ ...question, results: carried }] }),
+        results: createResults(),
+        t: translate,
+        now: new Date('2026-01-03T10:00:00Z'),
+      }).votingProcessQuestions[0].identifiedTurnout?.abstention
+    }
+
+    expect(abstentionOf(true)).toBe('Abstention: 3, 23.1%')
+    expect(abstentionOf(false)).toBeUndefined()
+  })
+
+  describe('overall abstention', () => {
+    const report = (
+      questions: number,
+      results: Partial<VotingProcessResultsResponse>,
+      election: Partial<PublishedVotingProcessResponse> = {}
+    ) => {
+      const ids = Array.from({ length: questions }, (_, index) => `question-${index + 1}`)
+      const data = buildCertificateData({
+        election: createElection({ questions: ids.map((id) => createQuestion({ id })), ...election }),
+        results: createResults({
+          questions: ids.map((questionId) => createQuestionResults({ questionId })),
+          ...results,
+        }),
+        t: translate,
+        now: new Date('2026-01-03T10:00:00Z'),
+      })
+      const valueOf = (label: string) => data.censusParticipation.find((field) => field.label === label)?.value
+      return {
+        identified: valueOf('Identified members'),
+        amongIdentified: valueOf('Abstention among those identified'),
+        overCensus: valueOf('Abstention over the census'),
+        notes: data.censusParticipationLead,
+      }
+    }
+
+    it('is exact with one question', () => {
+      const { notes, ...figures } = report(1, { voteCount: 10, identifiedUsers: 15 })
+
+      expect(figures).toEqual({ identified: '15', amongIdentified: '5 (33.33%)', overCensus: '90 (90.00%)' })
+      expect(notes).toContain('Identified members are those whose credentials were accepted on the voting page.')
+      expect(notes).not.toContain('at most')
+    })
+
+    it('is a ceiling with several questions, as the votes are a floor of who voted', () => {
+      const { notes, ...figures } = report(2, { voteCount: 10, identifiedUsers: 15 })
+
+      expect(figures).toEqual({
+        identified: '15',
+        amongIdentified: 'At most 5 (33.33%)',
+        overCensus: 'At most 90 (90.00%)',
+      })
+      expect(notes).toContain('it is at most the figure shown')
+    })
+
+    it('is exact with several questions when nobody voted, or when nobody is left to abstain', () => {
+      const nobody = report(2, { voteCount: 0, identifiedUsers: 5 })
+      expect(nobody.amongIdentified).toBe('5 (100.00%)')
+      expect(nobody.overCensus).toBe('100 (100.00%)')
+      expect(nobody.notes).not.toContain('at most')
+
+      expect(report(2, { voteCount: 10, identifiedUsers: 8 })).toMatchObject({
+        identified: '10',
+        amongIdentified: '0 (0.00%)',
+      })
+    })
+
+    it('leaves out what the API does not serve, and reads the identified count from the process', () => {
+      const { notes, ...figures } = report(1, { voteCount: 10 })
+      expect(figures).toEqual({ identified: undefined, amongIdentified: undefined, overCensus: '90 (90.00%)' })
+      expect(notes).not.toContain('Identified members')
+      expect(report(1, { voteCount: 10 }, { results: { voteCount: 10, identifiedUsers: 12 } }).identified).toBe('12')
+    })
+  })
+
+  it('does not claim voter anonymity in the introduction', () => {
     const data = buildCertificateData({
-      election: createElection({ questions: [{ ...question, results: carried }] }),
+      election: createElection(),
       results: createResults(),
       t: translate,
       now: new Date('2026-01-03T10:00:00Z'),
     })
 
-    expect(data.votingProcessQuestions[0].abstentions).toBe('3')
+    expect(data.introParagraphs.join(' ')).toContain('preserving ballot confidentiality')
+    expect(data.introParagraphs.join(' ')).not.toMatch(/anonym/i)
   })
 
   it('degrades to not-available values when the results are missing', () => {
@@ -590,7 +685,7 @@ describe('buildCertificateData', () => {
     expect(data.votingProcessQuestions[0].choices).toEqual([
       { name: 'Climate', votes: '4', percentage: '40.0%', numericVotes: 4 },
       { name: 'Housing', votes: '3', percentage: '30.0%', numericVotes: 3 },
-      { name: 'Abstain', votes: '3', percentage: '30.0%', numericVotes: 3 },
+      { name: 'Picks left unused', votes: '3', percentage: '30.0%', numericVotes: 3 },
     ])
   })
 
