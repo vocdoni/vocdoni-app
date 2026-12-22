@@ -207,7 +207,7 @@ jobs:
   images:
     name: Build pinned images
     needs: resolve
-    # The only job that references VOCDONI_SEQUENCER_DEPLOY_KEY and SAAS_BACKEND_DEPLOY_KEY,
+    # The only job that references the deploy keys and the vocdoni-infra-bot key,
     # and it runs no PR code: it checks out github.sha, the default branch for a comment or
     # the dispatched ref for a dispatch. On a pull_request that is the merge commit, so the
     # PR's own build script runs there; a fork gets no secrets, and a same-repo author could
@@ -237,11 +237,25 @@ jobs:
           ref: ${{ github.sha }}
           persist-credentials: false
 
+      # The saas-backend image build reads the private vocdoni-sequencer Go module with this
+      # token, which can read nothing else and is revoked when the job ends.
+      - name: Mint vocdoni-sequencer token
+        id: sequencer-token
+        if: needs.resolve.outputs.saas_backend_ref != ''
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.VOCDONI_INFRA_BOT_CLIENT_ID }}
+          private-key: ${{ secrets.VOCDONI_INFRA_BOT_PRIVATE_KEY }}
+          owner: vocdoni
+          repositories: vocdoni-sequencer
+          permission-contents: read
+
       - name: Build pinned images
         id: pins
         env:
           VOCDONI_SEQUENCER_DEPLOY_KEY: ${{ secrets.VOCDONI_SEQUENCER_DEPLOY_KEY }}
           SAAS_BACKEND_DEPLOY_KEY: ${{ secrets.SAAS_BACKEND_DEPLOY_KEY }}
+          VOCDONI_SEQUENCER_TOKEN: ${{ steps.sequencer-token.outputs.token }}
           SEQUENCER_REF: ${{ needs.resolve.outputs.vocdoni_sequencer_ref }}
           SAAS_REF: ${{ needs.resolve.outputs.saas_backend_ref }}
         run: |
@@ -311,10 +325,13 @@ jobs:
         id: failure
         if: failure()
         env:
+          OUT_TOKEN: ${{ steps.sequencer-token.outcome }}
           OUT_PINS: ${{ steps.pins.outcome }}
         run: |
           set -euo pipefail
-          if [ "$OUT_PINS" = failure ]; then
+          if [ "$OUT_TOKEN" = failure ]; then
+            excerpt="Could not mint the vocdoni-sequencer token a saas-backend build needs (fork PRs and Dependabot runs get no secrets); see the run log."
+          elif [ "$OUT_PINS" = failure ]; then
             excerpt="$(scripts/integration-failure.sh "Build pinned images" "$RUNNER_TEMP/steps/pins.log")"
           else
             excerpt="A setup step failed before any captured step; see the run log."
