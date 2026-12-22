@@ -72,6 +72,7 @@ export enum ErrorCode {
   // Custom API errors
   AuthenticationRequired = 40001,
   MalformedJSONBody = 40004,
+  MalformedURLParam = 40010,
   UserNotVerified = 40014,
   UserAlreadyVerified = 40015,
   VerificationMaxAttempts = 40017,

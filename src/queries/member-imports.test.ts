@@ -153,6 +153,54 @@ describe('review queue', () => {
     expect(bearedFetch).toHaveBeenCalledWith('organizations/0xorg/members/review?page=1&limit=1')
   })
 
+  it('answers a page past the last one with no items and the first page pagination', async () => {
+    const firstPage = { items: [{ id: 'x' }], pagination: { totalItems: 30, currentPage: 1, lastPage: 2 } }
+    const bearedFetch = vi.fn().mockRejectedValueOnce(apiError(40010)).mockResolvedValueOnce(firstPage)
+    const { wrapper } = setup(bearedFetch)
+    const { result } = renderHook(() => useReviewQueue({ importId: 'imp1', page: 3, limit: 25 }), { wrapper })
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    expect(result.current.data).toEqual({ items: [], pagination: firstPage.pagination })
+    expect(bearedFetch).toHaveBeenCalledTimes(2)
+    expect(bearedFetch).toHaveBeenNthCalledWith(1, 'organizations/0xorg/members/review?page=3&limit=25&importId=imp1')
+    expect(bearedFetch).toHaveBeenNthCalledWith(2, 'organizations/0xorg/members/review?page=1&limit=25&importId=imp1')
+  })
+
+  it('does not look for another first page when page 1 is malformed', async () => {
+    const bearedFetch = vi.fn().mockRejectedValue(apiError(40010))
+    const { queryClient, wrapper } = setup(bearedFetch)
+    queryClient.setDefaultOptions({ queries: { retry: false } })
+    const { result } = renderHook(() => useReviewQueue({ page: 1, limit: 25 }), { wrapper })
+
+    await waitFor(() => expect(result.current.isError).toBe(true))
+    expect(bearedFetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not look for another first page on other errors', async () => {
+    const bearedFetch = vi.fn().mockRejectedValue(apiError(40001))
+    const { queryClient, wrapper } = setup(bearedFetch)
+    queryClient.setDefaultOptions({ queries: { retry: false } })
+    const { result } = renderHook(() => useReviewQueue({ page: 3, limit: 25 }), { wrapper })
+
+    await waitFor(() => expect(result.current.isError).toBe(true))
+    expect(bearedFetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('moves on from a resolved item without waiting for the queue to refetch', async () => {
+    const bearedFetch = vi
+      .fn()
+      .mockImplementation((url: string) =>
+        url.endsWith('/resolve') ? Promise.resolve({ id: 'm1', censusJobIds: [], errors: [] }) : new Promise(() => {})
+      )
+    const { wrapper } = setup(bearedFetch)
+    renderHook(() => useReviewQueue({ page: 1, limit: 25 }), { wrapper })
+    const { result } = renderHook(() => useResolveReviewItem(), { wrapper })
+    const onSuccess = vi.fn()
+
+    act(() => result.current.mutate({ itemId: 'item1', resolution: { action: 'create' } }, { onSuccess }))
+    await waitFor(() => expect(onSuccess).toHaveBeenCalledTimes(1))
+  })
+
   it('resolves an item as an update with the member it matches', async () => {
     const { bearedFetch, wrapper } = setup(vi.fn().mockResolvedValue({ id: 'm1', censusJobIds: [], errors: [] }))
     const { result } = renderHook(() => useResolveReviewItem(), { wrapper })
@@ -188,6 +236,21 @@ describe('review queue', () => {
       body: { ids: ['item1', 'item2'] },
     })
     expect(dropped).toEqual({ count: 2 })
+  })
+
+  it('moves on from dropped items without waiting for the queue to refetch', async () => {
+    const bearedFetch = vi
+      .fn()
+      .mockImplementation((url: string) =>
+        url === 'organizations/0xorg/members/review' ? Promise.resolve({ count: 2 }) : new Promise(() => {})
+      )
+    const { wrapper } = setup(bearedFetch)
+    renderHook(() => useReviewQueue({ page: 1, limit: 25 }), { wrapper })
+    const { result } = renderHook(() => useDropReviewItems(), { wrapper })
+    const onSuccess = vi.fn()
+
+    act(() => result.current.mutate({ ids: ['item1', 'item2'] }, { onSuccess }))
+    await waitFor(() => expect(onSuccess).toHaveBeenCalledTimes(1))
   })
 
   it('marks the queue stale with the members when they change', async () => {

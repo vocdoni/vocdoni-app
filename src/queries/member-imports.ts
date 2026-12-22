@@ -98,7 +98,8 @@ export type ReviewQueueItem = {
   id: string
   reason: MemberMatchReason
   createdAt: string
-  // The backend omits the import and the file name when they are empty
+  // The backend omits the import and the file name when they are empty. `row` is the 1-based position among the
+  // members sent, not the file's row: a header, title or blank row in the file shifts it.
   source: { importId?: string; name?: string; row: number }
   member: Member
   candidates: Member[]
@@ -277,7 +278,21 @@ export const useReviewQueue = ({ importId, page, limit }: ReviewQueueParams) => 
     enabled: !!address,
     // Every member change can move items in or out of the queue
     staleTime: 0,
-    queryFn: () => bearedFetch<ReviewQueueResponse>(fetchUrl),
+    queryFn: async () => {
+      try {
+        return await bearedFetch<ReviewQueueResponse>(fetchUrl)
+      } catch (error) {
+        // The backend answers 400 to a page past the last one; the first page's pagination
+        // tells the view where the queue ends
+        if (page <= 1 || apiErrorDetails(error)?.code !== ErrorCode.MalformedURLParam) throw error
+        const firstPageQuery = new URLSearchParams(query)
+        firstPageQuery.set('page', '1')
+        const firstPage = await bearedFetch<ReviewQueueResponse>(
+          `${ApiEndpoints.OrganizationMembersReview.replace('{address}', address)}?${firstPageQuery}`
+        )
+        return { items: [], pagination: firstPage.pagination }
+      }
+    },
   })
 }
 
@@ -301,7 +316,10 @@ export const useResolveReviewItem = () => {
         ).replace('{itemId}', itemId),
         { method: 'POST', body: resolution }
       ),
-    onSuccess: () => invalidateMembers(),
+    // Not awaited: the caller's onSuccess moves on before the queue refetches
+    onSuccess: () => {
+      void invalidateMembers()
+    },
   })
 }
 
@@ -317,7 +335,9 @@ export const useDropReviewItems = () => {
         ApiEndpoints.OrganizationMembersReview.replace('{address}', requireOrganizationAddress(organization)),
         { method: 'DELETE', body }
       ),
-    onSuccess: () => invalidateMembers(),
+    onSuccess: () => {
+      void invalidateMembers()
+    },
   })
 }
 
