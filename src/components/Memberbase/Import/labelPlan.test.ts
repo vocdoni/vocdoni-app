@@ -352,3 +352,63 @@ describe('columnLabelValues', () => {
     expect(result.values).toEqual([expect.objectContaining({ state: 'invalid', members: 2, error: 'too_long' })])
   })
 })
+
+describe('labels cells with several values', () => {
+  it('splits a cell on commas and semicolons, and counts each value once per member', () => {
+    const result = columnLabelValues([], 10, ['Board, Volunteers', 'Volunteers; Board', 'Board, Board'], null, [])
+    expect(result.values.map(({ value, members }) => ({ value, members }))).toEqual([
+      { value: 'Board', members: 3 },
+      { value: 'Volunteers', members: 2 },
+    ])
+  })
+
+  it('gives a row each picked value of its cell', () => {
+    const plan = buildLabelPlan(
+      input({
+        rows: allRows(2),
+        column: { values: ['Board, Volunteers', 'Volunteers; Board'], picked: ['Board', 'Volunteers'] },
+        verdicts: [verdict('new'), verdict('new')],
+      })
+    )
+    expect(plan.create).toEqual(['Board', 'Volunteers'])
+    expect(plan.rows).toEqual([
+      {
+        row: 0,
+        labels: [{ name: 'Board' }, { name: 'Volunteers' }],
+      },
+      {
+        row: 1,
+        labels: [{ name: 'Volunteers' }, { name: 'Board' }],
+      },
+    ])
+    expect(plan.counts).toEqual([
+      { label: { name: 'Board' }, members: 2 },
+      { label: { name: 'Volunteers' }, members: 2 },
+    ])
+  })
+
+  it('keeps a cell whole when it is an existing label', () => {
+    const plan = buildLabelPlan(
+      input({
+        labels: [label('l1', 'Board, Volunteers')],
+        rows: allRows(1),
+        column: { values: ['Board, Volunteers'], picked: ['Board, Volunteers'] },
+        verdicts: [verdict('new')],
+      })
+    )
+    expect(plan.create).toEqual([])
+    expect(plan.rows).toEqual([{ row: 0, labels: [{ id: 'l1' }] }])
+  })
+
+  it('creates a picked value only when a sent row carries it', () => {
+    const plan = buildLabelPlan(
+      input({
+        rows: [0],
+        column: { values: ['Soci', 'Amics'], picked: ['Amics', 'Soci'] },
+        verdicts: [verdict('new')],
+      })
+    )
+    expect(plan.create).toEqual(['Soci'])
+    expect(plan.rows).toEqual([{ row: 0, labels: [{ name: 'Soci' }] }])
+  })
+})

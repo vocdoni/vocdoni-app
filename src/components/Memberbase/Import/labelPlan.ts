@@ -94,10 +94,22 @@ export type ColumnLabelValues = {
 
 const MAX_COLUMN_VALUES = 8
 
-// A placeholder label, so the name rules can compare a name with the labels the import creates
-const stub = (name: string): MemberLabel => ({ id: name, name, membersCount: 0, createdAt: '', updatedAt: '' })
-
 const refKey = (ref: LabelRef): string => ('id' in ref ? `id:${ref.id}` : `name:${ref.name}`)
+
+/**
+ * The label names a labels cell holds. A cell equal to an existing label is one name, so "Board, Volunteers" can be
+ * a label of its own; otherwise the cell splits on commas and semicolons. Names are trimmed and deduped.
+ */
+const cellLabelNames = (cell: string, labels: MemberLabel[]): string[] => {
+  const whole = normalizeLabelName(cell)
+  const isExisting = labels.some((label) => labelNameError(whole, [label]) === 'duplicate')
+  const names = new Map<string, string>()
+  for (const part of isExisting ? [whole] : whole.split(/[,;]/)) {
+    const name = normalizeLabelName(part)
+    if (name && !names.has(comparableName(name))) names.set(comparableName(name), name)
+  }
+  return Array.from(names.values())
+}
 
 /** The box's new name error. A name equal to an existing label counts too: the admin ticks that label instead. */
 export const labelChoiceError = (choice: LabelChoice, labels: MemberLabel[]): LabelNameError | null =>
@@ -158,20 +170,19 @@ export const buildLabelPlan = ({ labels, max, rows, verdicts, choice, column }: 
   const chosen = uniqueRefs([...choice.labelIds.map((id) => ({ id })), ...(typed ? [typed] : [])])
 
   // A picked value is matched by its name, not resolved, so an unpicked value never creates a label
-  const picked = (column?.picked ?? []).map(normalizeLabelName).filter(Boolean)
-  const pickedValue = new Map<string, boolean>()
-  const isPicked = (raw: string): boolean => {
-    if (!pickedValue.has(raw)) {
-      const name = normalizeLabelName(raw)
-      pickedValue.set(
-        raw,
-        picked.some((value) => labelNameError(name, [stub(value)]) === 'duplicate')
-      )
-    }
-    return pickedValue.get(raw) ?? false
+  const pickedKeys = new Set((column?.picked ?? []).map(comparableName).filter(Boolean))
+  const isPicked = (name: string): boolean => pickedKeys.has(comparableName(name))
+  const cellOf = (row: number): string => column?.values[row] ?? ''
+
+  // A picked value is resolved only when a sent row carries it, so an unused one creates no label
+  const carried = new Set<string>()
+  for (const row of rows) {
+    for (const name of cellLabelNames(cellOf(row), labels)) if (isPicked(name)) carried.add(comparableName(name))
   }
-  // Resolved first, so the names of the picked values are created in the order they were picked
-  column?.picked.forEach((value) => resolver.resolve(value))
+  // Resolved in pick order, so the names of the picked values are created in the order they were picked
+  column?.picked.forEach((value) => {
+    if (carried.has(comparableName(value))) resolver.resolve(value)
+  })
 
   const queued = (row: number) => verdicts[row]?.status === 'review'
   const considered = rows.filter((row) => !queued(row))
@@ -201,7 +212,11 @@ export const buildLabelPlan = ({ labels, max, rows, verdicts, choice, column }: 
     const verdict = verdicts[row]
     if (queued(row)) {
       // Sent so the server keeps the row's own labels for review, but never counted
-      const own = uniqueRefs(isPicked(column?.values[row] ?? '') ? resolveDefined(column?.values[row] ?? '') : [])
+      const own = uniqueRefs(
+        cellLabelNames(cellOf(row), labels)
+          .filter(isPicked)
+          .flatMap((name) => resolveDefined(name))
+      )
       if (own.length > 0) planRows.push({ row, labels: own })
       continue
     }
@@ -209,8 +224,9 @@ export const buildLabelPlan = ({ labels, max, rows, verdicts, choice, column }: 
     const reachedByBox = scope === 'all' || isNew
     if (reachedByBox) reached++
 
-    const rawValue = column?.values[row] ?? ''
-    const columnRefs = isPicked(rawValue) ? [resolver.resolve(rawValue)] : []
+    const columnRefs = cellLabelNames(cellOf(row), labels)
+      .filter(isPicked)
+      .map((name) => resolver.resolve(name))
     const defined = (refs: (LabelRef | undefined)[]) => refs.filter((ref): ref is LabelRef => ref !== undefined)
     const ownRefs = uniqueRefs(defined([...(scope === 'new' && isNew ? chosen : []), ...columnRefs]))
     if (ownRefs.length > 0) planRows.push({ row, labels: ownRefs })
@@ -288,20 +304,20 @@ export const columnLabelValues = (
 
   type Group = { value: string; members: number; ref?: LabelRef; error?: LabelNameError; key: string }
   const groups = new Map<string, Group>()
-  for (const raw of values) {
-    const value = normalizeLabelName(raw)
-    if (!value) continue
-    const ref = resolver.resolve(value)
-    const key = ref ? refKey(ref) : `invalid:${value}`
-    const group = groups.get(key) ?? {
-      key,
-      value,
-      members: 0,
-      ref,
-      error: ref ? undefined : (labelNameError(value, []) ?? undefined),
+  for (const cell of values) {
+    for (const value of cellLabelNames(cell, labels)) {
+      const ref = resolver.resolve(value)
+      const key = ref ? refKey(ref) : `invalid:${value}`
+      const group = groups.get(key) ?? {
+        key,
+        value,
+        members: 0,
+        ref,
+        error: ref ? undefined : (labelNameError(value, []) ?? undefined),
+      }
+      group.members++
+      groups.set(key, group)
     }
-    group.members++
-    groups.set(key, group)
   }
   const sorted = Array.from(groups.values()).sort((a, b) => b.members - a.members)
 
