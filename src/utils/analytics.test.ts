@@ -6,14 +6,6 @@ vi.mock('@plausible-analytics/tracker', () => ({
   track: mockPlausibleTrack,
 }))
 
-const mockGtmInitialize = vi.fn()
-const mockGtmDataLayer = vi.fn()
-
-vi.mock('react-gtm-module', () => ({
-  initialize: mockGtmInitialize,
-  dataLayer: mockGtmDataLayer,
-}))
-
 const mockPosthog = {
   init: vi.fn(),
   capture: vi.fn(),
@@ -40,8 +32,6 @@ describe('analytics initialization', () => {
     vi.resetModules()
     mockPlausibleInit.mockClear()
     mockPlausibleTrack.mockClear()
-    mockGtmInitialize.mockClear()
-    mockGtmDataLayer.mockClear()
   })
 
   it('adds analytics client id to plausible custom properties on init', async () => {
@@ -53,17 +43,6 @@ describe('analytics initialization', () => {
     const config = mockPlausibleInit.mock.calls[0][0]
     expect(config.customProperties).toEqual({ client: 'client-1' })
   })
-
-  it('sets analytics client id in the GTM dataLayer on init', async () => {
-    const { initializeGTM } = await import('./analytics')
-
-    initializeGTM({ gtmId: 'GTM-XXXX' }, 'client-1')
-    await vi.waitFor(() => expect(mockGtmInitialize).toHaveBeenCalledTimes(1))
-
-    expect(mockGtmDataLayer).toHaveBeenCalledWith({
-      dataLayer: { client: 'client-1' },
-    })
-  })
 })
 
 describe('analytics events tracked while a sink loads', () => {
@@ -71,8 +50,6 @@ describe('analytics events tracked while a sink loads', () => {
     vi.resetModules()
     mockPlausibleInit.mockClear()
     mockPlausibleTrack.mockClear()
-    mockGtmInitialize.mockClear()
-    mockGtmDataLayer.mockClear()
   })
 
   // the OAuth callback replays its held-back events right after init, before the tracker has loaded
@@ -86,25 +63,13 @@ describe('analytics events tracked while a sink loads', () => {
     expect(mockPlausibleInit.mock.invocationCallOrder[0]).toBeLessThan(mockPlausibleTrack.mock.invocationCallOrder[0])
   })
 
-  it('sends a GTM event tracked right after init, once init ran', async () => {
-    const { initializeGTM, trackGTMEvent } = await import('./analytics')
-
-    initializeGTM({ gtmId: 'GTM-XXXX' })
-    trackGTMEvent({ name: 'LoggedIn' })
-
-    await vi.waitFor(() => expect(mockGtmDataLayer).toHaveBeenCalledWith({ dataLayer: { event: 'LoggedIn' } }))
-    expect(mockGtmInitialize.mock.invocationCallOrder[0]).toBeLessThan(mockGtmDataLayer.mock.invocationCallOrder[0])
-  })
-
   it('drops events for a sink that was never initialized', async () => {
-    const { trackPlausibleEvent, trackGTMEvent } = await import('./analytics')
+    const { trackPlausibleEvent } = await import('./analytics')
 
     trackPlausibleEvent({ name: 'LoggedIn' })
-    trackGTMEvent({ name: 'LoggedIn' })
     await new Promise((resolve) => setTimeout(resolve, 20))
 
     expect(mockPlausibleTrack).not.toHaveBeenCalled()
-    expect(mockGtmDataLayer).not.toHaveBeenCalled()
   })
 })
 
@@ -115,24 +80,11 @@ describe('analytics error handling', () => {
     vi.resetModules()
     mockPlausibleInit.mockReset()
     mockPlausibleTrack.mockReset()
-    mockGtmInitialize.mockReset()
-    mockGtmDataLayer.mockReset()
     consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
   })
 
   afterEach(() => {
     consoleSpy.mockRestore()
-  })
-
-  it('catches and logs an error when GTM initialize throws', async () => {
-    mockGtmInitialize.mockImplementationOnce(() => {
-      throw new Error('GTM init failed')
-    })
-    const { initializeGTM } = await import('./analytics')
-
-    initializeGTM({ gtmId: 'GTM-XXXX' })
-
-    await vi.waitFor(() => expect(consoleSpy).toHaveBeenCalledWith('Failed to initialize GTM:', expect.any(Error)))
   })
 
   it('catches and logs an error when Plausible init throws', async () => {
@@ -162,20 +114,6 @@ describe('analytics error handling', () => {
     await vi.waitFor(() =>
       expect(consoleSpy).toHaveBeenCalledWith('Failed to track Plausible event:', expect.any(Error))
     )
-  })
-
-  it('catches and logs an error when GTM track dataLayer throws', async () => {
-    const { initializeGTM, trackGTMEvent } = await import('./analytics')
-
-    initializeGTM({ gtmId: 'GTM-XXXX' })
-    await vi.waitFor(() => expect(mockGtmInitialize).toHaveBeenCalledTimes(1))
-
-    mockGtmDataLayer.mockImplementationOnce(() => {
-      throw new Error('GTM dataLayer failed')
-    })
-    trackGTMEvent({ name: 'Signup' })
-
-    await vi.waitFor(() => expect(consoleSpy).toHaveBeenCalledWith('Failed to track GTM event:', expect.any(Error)))
   })
 })
 
@@ -981,7 +919,7 @@ describe('AnalyticsEvents export', () => {
     vi.resetModules()
   })
 
-  it('keeps the legacy Plausible/GTM event names', async () => {
+  it('keeps the legacy Plausible event names', async () => {
     const analytics = (await import('./analytics')) as unknown as Record<string, unknown>
     const events = analytics.AnalyticsEvents as Record<string, string>
     expect(events).toBeDefined()

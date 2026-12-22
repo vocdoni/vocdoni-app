@@ -111,9 +111,8 @@ const config = defineConfig({
       VOCDONI_ENVIRONMENT: 'dev',
       // Every third-party integration is disabled when its key is empty (see
       // buildAppEnv in src/app-env-build.ts). Keep them empty so no test run
-      // phones home to GTM/Plausible/PostHog/Crisp, and so no external script
+      // phones home to Plausible/PostHog/Crisp, and so no external script
       // can slow down or block the page.
-      GTM_CONTAINER_ID: '',
       PLAUSIBLE_DOMAIN: '',
       POSTHOG_KEY: '',
       CRISP_WEBSITE_ID: '',
