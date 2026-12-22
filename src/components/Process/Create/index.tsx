@@ -56,6 +56,7 @@ import { isQuoteOnly, useProcessPrice } from '~queries/process-price'
 import { useWalletAccess } from '~queries/wallet'
 import { Routes } from '~routes'
 import { AnalyticsEvents } from '~utils/analytics'
+import { voterLayoutMetadata } from '~utils/voter-layout'
 import { voterResultsMetadata } from '~utils/voter-results'
 import { LiveStreamingInput } from './LiveStreamingInput'
 import { getStoredDraftId, useStoredDraftId } from './draft-storage'
@@ -559,8 +560,9 @@ export const useCreateProcess = () => {
 }
 
 export const useFormToVotingProcessRequest = () => {
-  const { DISABLE_ANONYMOUS_VOTING: disableAnonymousVoting } = useAppEnv()
+  const { DISABLE_ANONYMOUS_VOTING: disableAnonymousVoting, QUESTION_BY_QUESTION: questionByQuestion } = useAppEnv()
   const { organization } = useOrganization()
+  const { t } = useTranslation()
 
   const parseLocalDateTime = (dateStr?: string, timeStr?: string): string | undefined => {
     if (!dateStr || !timeStr) return undefined
@@ -583,19 +585,38 @@ export const useFormToVotingProcessRequest = () => {
     const secretUntilTheEnd = form.resultVisibility === 'hidden'
     // Every question carries whether voters see the results on the voting page, in both voting modes.
     const showVoterResults = !!form.showVoterResults
+    // With the flag off a new form writes no layout (voters see it together unless it started paused), and a draft's
+    // stored choices survive the save: the PUT replaces everything.
+    const layout = questionByQuestion || form.draftLayout ? voterLayoutMetadata(!!form.oneByOne) : {}
 
     const questions: VotingProcessQuestionRequest[] = form.questions.map((question) => {
       const choices: Choice[] = question.options.map((q: Option, i: number) => ({
         title: { default: q.option },
         value: i,
       }))
+      // The blank choice goes last, after the options, so it stays out of the option indexes and limits. One is sent
+      // even on a secret multiple choice: the SDK builds the group the backend stores there.
+      if (question.blankChoice) {
+        choices.push({
+          title: {
+            default:
+              question.blankChoiceTitle || t('process_create.blank_choice.title', { defaultValue: 'Blank vote' }),
+          },
+          value: question.options.length,
+          blank: true,
+        })
+      }
 
       const extended: Record<string, unknown> = question.extendedInfo
         ? {
             choices: question.options.map((q, i) => ({ value: i, description: q.description, image: q.image })),
           }
         : {}
-      const metadata: Record<string, unknown> = { ...extended, ...voterResultsMetadata(showVoterResults) }
+      const metadata: Record<string, unknown> = {
+        ...extended,
+        ...voterResultsMetadata(showVoterResults),
+        ...layout,
+      }
 
       if (question.type === SelectorTypes.Multiple) {
         const maxChoices =
@@ -1036,7 +1057,7 @@ const ProcessCreateView = () => {
             paddingBottom='4'
           >
             {/* Top bar with draft status and sidebar toggle */}
-            <HStack position='sticky' top='[0px]' p='2' bg='surface.canvas' zIndex='contents'>
+            <HStack gap='2' position='sticky' top='[0px]' p='2' bg='surface.canvas' zIndex='contents'>
               {effectiveDraftId && (
                 <StatusBadge colorPalette='gray'>
                   <Trans i18nKey='process.create.status.draft'>Draft</Trans>

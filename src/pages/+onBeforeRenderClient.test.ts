@@ -28,4 +28,12 @@ describe('onBeforeRenderClient', () => {
   it('falls back to the browser-detected language without a route language', async () => {
     expect(await run({ routeParams: {} })).toEqual(['de', 'es'])
   })
+
+  it('clears legacy OAuth storage on the first page load', async () => {
+    // Resets the oauthStorageCleared guard so the hook runs clearOAuthStorage again.
+    vi.resetModules()
+    localStorage.setItem('authToken', 'leftover-from-old-oauth')
+    await run({})
+    expect(localStorage.getItem('authToken')).toBeNull()
+  })
 })

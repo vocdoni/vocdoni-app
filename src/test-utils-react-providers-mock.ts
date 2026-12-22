@@ -14,7 +14,7 @@ const defaultMock: ReactProvidersMock = {
     loading: { fetch: false, account: false },
     loaded: { account: true },
   }),
-  useElection: () => ({ election: null, connected: false, loading: {}, errors: {} }),
+  useElection: () => ({ election: null, connected: false, loading: {}, errors: {}, droppedQuestions: [] }),
   useElectionAuth: () => ({ connected: false, authToken: null, weight: null }),
   useOrganization: () => ({ organization: null }),
   useActions: () => ({ info: null, error: null }),

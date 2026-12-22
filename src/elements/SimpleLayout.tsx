@@ -26,6 +26,7 @@ const Layout = () => {
         </Flex>
       }
       hideAnnouncement
+      shortDemoBanner
       flushContent
       simpleFooter
     >

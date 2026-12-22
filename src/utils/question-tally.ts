@@ -4,6 +4,45 @@ import { BallotType, decodeQuestionResults, tryInferQuestionBallotType } from '@
 export type Tally = { key: string; value?: number; votes: number }
 
 /**
+ * The choices a ballot or a results table shows: the blank group of a secret multiple choice (K copies, all marked by
+ * one blank vote) reads as its first blank, as `@vocdoni/react-components` shows it.
+ */
+export const visibleChoices = <T extends { blank?: boolean }>(choices: T[]): T[] => {
+  const first = choices.find((choice) => choice.blank === true)
+  return choices.filter((choice) => choice.blank !== true || choice === first)
+}
+
+/**
+ * Both backend shapes of the counts: `identifiedUsers` (saas-backend#994) and the legacy per-question `abstentions`.
+ * Delete this type once the SDK ships `identifiedUsers` and production no longer serves `abstentions`.
+ */
+export type CountedQuestionResults = QuestionResults & { identifiedUsers?: number; abstentions?: number }
+
+/** Who identified while eligible and did not answer; undefined when it cannot be told. */
+export const abstentionsOf = (results?: CountedQuestionResults | null): number | undefined => {
+  if (typeof results?.identifiedUsers === 'number' && typeof results.voteCount === 'number') {
+    return Math.max(results.identifiedUsers - results.voteCount, 0)
+  }
+  return typeof results?.abstentions === 'number' ? results.abstentions : undefined
+}
+
+/**
+ * The results with the blank votes and abstentions the served entry has and they lack. They are merged even without a
+ * tally (a secret question has none until it ends). The served abstentions come derived from the served entry's own
+ * counters: its identifiedUsers taken alone would be subtracted from a voteCount read at another time.
+ */
+export const withServedCounts = (
+  results?: CountedQuestionResults,
+  served?: CountedQuestionResults
+): CountedQuestionResults | undefined => {
+  const blankVotes = results?.blankVotes ?? served?.blankVotes
+  const own = abstentionsOf(results)
+  const abstentions = own ?? abstentionsOf(served)
+  if (blankVotes === results?.blankVotes && abstentions === own) return results
+  return { ...results, blankVotes, abstentions }
+}
+
+/**
  * A question's tally, one entry per choice in ballot order, then the abstentions of a multiple-choice question. Null
  * while there is none to read: not served yet, or a legacy question whose ballot type cannot be told.
  */
@@ -12,7 +51,7 @@ export const tallyOf = (question: VotingProcessQuestion, results?: QuestionResul
   try {
     const decoded = decodeQuestionResults(question, results.results)
     const byChoice = new Map<number | 'abstain', number>(decoded.map((entry) => [entry.choice, entry.votes] as const))
-    const rows: Tally[] = question.choices.map((choice) => ({
+    const rows: Tally[] = visibleChoices(question.choices).map((choice) => ({
       key: String(choice.value),
       value: choice.value,
       votes: byChoice.get(choice.value) ?? 0,

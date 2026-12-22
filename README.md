@@ -7,7 +7,7 @@
 </p>
 
 <p align="center" width="100%">
-    <a href="https://github.com/vocdoni/vocdoni-app/commits/develop/"><img src="https://img.shields.io/github/commit-activity/m/vocdoni/vocdoni-app" /></a>
+    <a href="https://github.com/vocdoni/vocdoni-app/commits/main/"><img src="https://img.shields.io/github/commit-activity/m/vocdoni/vocdoni-app" /></a>
     <a href="https://github.com/vocdoni/vocdoni-app/issues"><img src="https://img.shields.io/github/issues/vocdoni/vocdoni-app" /></a>
     <a href="https://chat.vocdoni.io"><img src="https://img.shields.io/badge/discord-join%20chat-blue.svg" /></a>
     <a href="https://twitter.com/vocdoni"><img src="https://img.shields.io/twitter/follow/vocdoni.svg?style=social&label=Follow" /></a>
@@ -86,10 +86,11 @@ You can create a `.env.local` file to set your custom environment variables
 there, here's a list of variables you can use:
 
 - `VOCDONI_ENVIRONMENT`: the vocdoni environment to be used, either
-  `dev`, `stg` or `prod` (defaults to `dev`). `stg` selects the staging explorer and vochain gateway.
+  `dev`, `stg`, `try` or `prod` (defaults to `dev`). It selects the explorer and vochain gateway of
+  that environment; `try` has no explorer, so explorer links are left out.
 - `BASE_URL` is used to specify the public base page during build.
 - `BUILD_PATH` Specifies the destination of built files.
-- `COMMIT_SHA` Commit stamped in the `build-commit` meta tag of every page, read by the server at runtime (shortened to 7 characters). On DigitalOcean App Platform set it as a run-time variable to `${_self.COMMIT_HASH}`. Defaults to `git rev-parse --short HEAD`, or `unknown` without git.
+- `COMMIT_SHA` Commit stamped in the `build-commit` meta tag of every page, read by the server at runtime (shortened to 7 characters). GHCR images carry it already: a runtime value overrides it and an empty one yields `unknown`, so leave it unset for image deploys. On DigitalOcean App Platform source deploys set it as a run-time variable to `${_self.COMMIT_HASH}`. Defaults to `git rev-parse --short HEAD`, or `unknown` without git.
 - `CUSTOM_ORGANIZATION_DOMAINS` A JSON.stringified object of custom domains mapped to organization ids, to
   replace the homepage with their profile page.
 - `HOME_PROCESS_ID` a single process id that turns the app root into that process' voting page — the same
@@ -118,9 +119,12 @@ there, here's a list of variables you can use:
   read at runtime, so a single build/image can be branded with `docker run -e SHOW_ORG_LOGO=true`.
 - `DISABLE_ANONYMOUS_VOTING` set it to `true` to hide the anonymous voting option from the process
   creation wizard. Unset or any other value leaves the option available. Read at runtime.
-- `QUESTION_BY_QUESTION` set it to `true` to offer the "Open the questions yourself" switch in the process
-  wizard, which starts a vote with its questions paused. It only hides the switch: votes that started paused
-  are managed either way.
+- `QUESTION_BY_QUESTION` set it to `false` (or `0`) to hide the voter layout card from the process wizard. Unset or
+  any other value offers it, edited in a dialog with a preview: how voters see the questions (one per screen, which
+  voters walk question by question to a summary and cast one at a time, or all on one screen, the default) and when
+  they open (at the start, the default, or paused until the organiser opens them). Voters see every question either
+  way. It only hides the card: a draft that already made a choice shows it read-only and keeps it, and published votes
+  keep their layout either way. Read at runtime.
 - `CERT_GATEWAY_URL` the base https origin of the certificate gateway, port included (for example
   `https://cert.vocdoni.io:15140`). When unset, the "digital certificate" voter sign-in option is hidden.
   Each sign-in attempt goes to a fresh random subdomain of it, on the same port (for example
@@ -202,28 +206,21 @@ files. The best way to work with translations is:
 
 ### Branching and deploys
 
-Three branches are linked to deploys:
+`main` is the trunk ([![GitHub Actions Workflow Status][build badge main]][github commits]): feature branches PR into it. Deploys are not tied to branches. Each push to `main` publishes `ghcr.io/vocdoni/vocdoni-app:<sha>` and asks vocdoni-infra to deploy it to dev; vocdoni-infra pins a commit for staging, and from there for production:
 
-- [![GitHub Actions Workflow Status][build badge develop]][app-dev.vocdoni.io] linked to SaaS api-dev and vochain dev.
-- [![GitHub Actions Workflow Status][build badge stage]][app-stg.vocdoni.io] linked to SaaS api-stg and vochain LTS.
-- [![GitHub Actions Workflow Status][build badge main]][app.vocdoni.io] linked to SaaS api-lts and vochain LTS.
+- [app-dev.vocdoni.io] runs the head of `main`, linked to SaaS api-dev and vochain dev.
+- [app-stg.vocdoni.io] runs the commit pinned for staging, linked to SaaS api-stg and vochain LTS.
+- [app.vocdoni.io] runs the commit pinned for production, linked to SaaS api-lts and vochain LTS.
 
 Only `app.vocdoni.io` allows search engines to crawl: every other hostname serves a `robots.txt` with `Disallow: /`, decided per request in `server/robots.mjs`.
 
-Pushes and pull requests to `develop` and `stage` are validated by the GitHub
-Actions test workflow, which runs lint, test, and env-specific production
-builds.
+Pushes and pull requests to `main`, `hotfix/**` and `d/**` are validated by the
+GitHub Actions test workflow, which runs lint, test, and env-specific production
+builds. A branch runs the workflows of its own commit, so a `hotfix/` branch cut
+from a commit without these triggers gets no such run and no image: build the
+image with the Image workflow's Run workflow, from `main`, giving the commit.
 
-The common flow to follow when deploying to `main` is passing through all the
-other stages:
-
-    branch from develop => merge to develop => merge to stage => merge to main
-
-The only exception should be when fixing specific versions to a deployment, in
-such case, a hotfix should be created from the desired branch to be updated:
-
-    branch from stage (i.e. h/sdk-0.4.1) => PR to stage
-    branch from main (i.e. h/sdk-0.5.0) => PR to main
+A hotfix for a deployed commit lands on `main` first, then goes with `git cherry-pick -x` to a branch cut from the deployed commit (e.g. `hotfix/sdk-0.5.1`). vocdoni-infra pins a commit that is not on `main` only from a hotfix branch whose fixes are all on `main`.
 
 ## Contributing
 
@@ -254,8 +251,6 @@ Copyright © 2025 Vocdoni.
 [discord badge]: https://img.shields.io/badge/discord-join%20chat-blue.svg
 [github issues badge]: https://img.shields.io/github/issues/vocdoni/vocdoni-app
 [twitter badge]: https://img.shields.io/twitter/follow/vocdoni?style=social&label=Follow
-[build badge develop]: https://img.shields.io/github/actions/workflow/status/vocdoni/vocdoni-app/test.yml?branch=develop&label=develop
-[build badge stage]: https://img.shields.io/github/actions/workflow/status/vocdoni/vocdoni-app/test.yml?branch=stage&label=stage
 [build badge main]: https://img.shields.io/github/actions/workflow/status/vocdoni/vocdoni-app/test.yml?branch=main&label=main
 
 [discord invite]: https://chat.vocdoni.io
