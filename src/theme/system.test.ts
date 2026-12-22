@@ -700,8 +700,8 @@ describe('overlay motion', () => {
       const { _open, _closed } = content(name)
       expect(['fast', 'moderate']).toContain(_open.animationDuration)
       expect(['faster', 'fast']).toContain(_closed.animationDuration)
-      expect(_open._motionReduce).toEqual({ animationName: 'fade-in' })
-      expect(_closed._motionReduce).toEqual({ animationName: 'fade-out' })
+      expect(_open._motionReduce).toEqual({ animationName: 'fade-in !important' })
+      expect(_closed._motionReduce).toEqual({ animationName: 'fade-out !important' })
     }
   )
 })
