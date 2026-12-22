@@ -280,6 +280,21 @@ describe('buildCertificateData', () => {
     })
   })
 
+  it('rounds a share like the app does, past float noise', () => {
+    // 23 of 160 is 14.375%, which the SDK stores as 14.374999…
+    const data = buildCertificateData({
+      election: createElection(),
+      results: createResults({ questions: [createQuestionResults({ voteCount: 160, results: [['23', '137']] })] }),
+      t: translate,
+      now: new Date('2026-01-03T10:00:00Z'),
+    })
+
+    expect(data.votingProcessQuestions[0].choices).toMatchObject([
+      { name: 'Approve', percentage: '14.38%' },
+      { name: 'Reject', percentage: '85.63%' },
+    ])
+  })
+
   it('reports the served blank votes, and leaves them out when not served', () => {
     const served = buildCertificateData({
       election: createElection(),
