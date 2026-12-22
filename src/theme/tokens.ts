@@ -261,9 +261,10 @@ const sizes = defineTokens.sizes({
     // The voter's radio, checkbox and phase disc.
     ballot: { value: '22px' },
   },
-  // The share column of a result bar ("69.23%", "99,99 %"), right-aligned; the figures are monospaced.
+  // The share column of a result bar, right-aligned; the figures are monospaced. The longest share ("99,99 %")
+  // plus one character, which keeps it apart from the vote count before it.
   results: {
-    share: { value: '7ch' },
+    share: { value: '8ch' },
     // The longest a question's turnout and result bars grow on a tablet.
     detail: { value: '520px' },
   },
