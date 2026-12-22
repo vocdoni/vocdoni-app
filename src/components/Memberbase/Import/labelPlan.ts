@@ -97,18 +97,28 @@ const MAX_COLUMN_VALUES = 8
 const refKey = (ref: LabelRef): string => ('id' in ref ? `id:${ref.id}` : `name:${ref.name}`)
 
 /**
- * The label names a labels cell holds. A cell equal to an existing label is one name, so "Board, Volunteers" can be
- * a label of its own; otherwise the cell splits on commas and semicolons. Names are trimmed and deduped.
+ * Reads the label names of a labels cell. A cell equal to an existing label is one name, so "Board, Volunteers" can
+ * be a label of its own; otherwise the cell splits on commas and semicolons. Names are trimmed and deduped. Memoised
+ * per cell, as a plan reads each cell more than once.
  */
-const cellLabelNames = (cell: string, labels: MemberLabel[]): string[] => {
-  const whole = normalizeLabelName(cell)
-  const isExisting = labels.some((label) => labelNameError(whole, [label]) === 'duplicate')
-  const names = new Map<string, string>()
-  for (const part of isExisting ? [whole] : whole.split(/[,;]/)) {
-    const name = normalizeLabelName(part)
-    if (name && !names.has(comparableName(name))) names.set(comparableName(name), name)
+const labelNamesReader = (labels: MemberLabel[]) => {
+  const existing = new Set(labels.map((label) => comparableName(label.name)))
+  const memo = new Map<string, string[]>()
+  return (cell: string): string[] => {
+    const cached = memo.get(cell)
+    if (cached) return cached
+    const whole = normalizeLabelName(cell)
+    // A name that passes the name rules alone is a duplicate when its comparable form is taken
+    const isExisting = existing.has(comparableName(whole)) && labelNameError(whole, []) === null
+    const names = new Map<string, string>()
+    for (const part of isExisting ? [whole] : whole.split(/[,;]/)) {
+      const name = normalizeLabelName(part)
+      if (name && !names.has(comparableName(name))) names.set(comparableName(name), name)
+    }
+    const result = Array.from(names.values())
+    memo.set(cell, result)
+    return result
   }
-  return Array.from(names.values())
 }
 
 /** The box's new name error. A name equal to an existing label counts too: the admin ticks that label instead. */
@@ -165,6 +175,7 @@ const uniqueRefs = (refs: LabelRef[]): LabelRef[] => {
  */
 export const buildLabelPlan = ({ labels, max, rows, verdicts, choice, column }: LabelPlanInput): LabelPlan => {
   const resolver = labelResolver(labels)
+  const cellLabelNames = labelNamesReader(labels)
   // The new name goes first, so a column value of the same name shares its slot
   const typed = choice.newName === null ? undefined : resolver.resolve(choice.newName)
   const chosen = uniqueRefs([...choice.labelIds.map((id) => ({ id })), ...(typed ? [typed] : [])])
@@ -177,7 +188,7 @@ export const buildLabelPlan = ({ labels, max, rows, verdicts, choice, column }: 
   // A picked value is resolved only when a sent row carries it, so an unused one creates no label
   const carried = new Set<string>()
   for (const row of rows) {
-    for (const name of cellLabelNames(cellOf(row), labels)) if (isPicked(name)) carried.add(comparableName(name))
+    for (const name of cellLabelNames(cellOf(row))) if (isPicked(name)) carried.add(comparableName(name))
   }
   // Resolved in pick order, so the names of the picked values are created in the order they were picked
   column?.picked.forEach((value) => {
@@ -213,7 +224,7 @@ export const buildLabelPlan = ({ labels, max, rows, verdicts, choice, column }: 
     if (queued(row)) {
       // Sent so the server keeps the row's own labels for review, but never counted
       const own = uniqueRefs(
-        cellLabelNames(cellOf(row), labels)
+        cellLabelNames(cellOf(row))
           .filter(isPicked)
           .flatMap((name) => resolveDefined(name))
       )
@@ -224,7 +235,7 @@ export const buildLabelPlan = ({ labels, max, rows, verdicts, choice, column }: 
     const reachedByBox = scope === 'all' || isNew
     if (reachedByBox) reached++
 
-    const columnRefs = cellLabelNames(cellOf(row), labels)
+    const columnRefs = cellLabelNames(cellOf(row))
       .filter(isPicked)
       .map((name) => resolver.resolve(name))
     const defined = (refs: (LabelRef | undefined)[]) => refs.filter((ref): ref is LabelRef => ref !== undefined)
@@ -293,6 +304,7 @@ export const columnLabelValues = (
   picked: string[]
 ): ColumnLabelValues => {
   const resolver = labelResolver(labels)
+  const cellLabelNames = labelNamesReader(labels)
   const typed = newName === null ? undefined : resolver.resolve(newName)
   const boxKeys = new Set(typed ? [refKey(typed)] : [])
   const pickedKeys = new Set(
@@ -305,7 +317,7 @@ export const columnLabelValues = (
   type Group = { value: string; members: number; ref?: LabelRef; error?: LabelNameError; key: string }
   const groups = new Map<string, Group>()
   for (const cell of values) {
-    for (const value of cellLabelNames(cell, labels)) {
+    for (const value of cellLabelNames(cell)) {
       const ref = resolver.resolve(value)
       const key = ref ? refKey(ref) : `invalid:${value}`
       const group = groups.get(key) ?? {
