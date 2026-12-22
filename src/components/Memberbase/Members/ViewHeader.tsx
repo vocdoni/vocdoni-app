@@ -50,7 +50,7 @@ export const ViewHeader = ({ count, children, headingRef }: ViewHeaderProps) => 
   const emptyHintId = useId()
   const votesChip = voteGroupId && !hideVote ? <CensusVotesPopover groupId={voteGroupId} /> : null
   // ph-no-capture: the file name can be personal
-  const addedBy = importRecord && (
+  const addedBy = importRecord?.source?.name && (
     <chakra.span className='ph-no-capture'>
       {t('members.review.added_by', { defaultValue: 'Added by {{file}}', file: importRecord.source.name })}
     </chakra.span>
@@ -69,7 +69,7 @@ export const ViewHeader = ({ count, children, headingRef }: ViewHeaderProps) => 
           {isReview
             ? t('members.review.title', { defaultValue: 'To review' })
             : importId
-              ? importRecord
+              ? importRecord?.source?.name
                 ? addedBy
                 : t('members.review.import_title', { defaultValue: 'Members added by an import' })
               : (census?.title ??

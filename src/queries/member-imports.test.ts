@@ -9,6 +9,7 @@ import {
   revertErrorKind,
   useCheckMembers,
   useDropReviewItems,
+  useFetchMemberDuplicates,
   useImportMembers,
   useImportRecord,
   useMemberDuplicates,
@@ -228,6 +229,19 @@ describe('member number and duplicates', () => {
 
     expect(bearedFetch).not.toHaveBeenCalled()
   })
+
+  it('looks up again on every save, not from the cache of the one before', async () => {
+    const bearedFetch = vi.fn().mockResolvedValue({ duplicates: [] })
+    const { queryClient, wrapper } = setup(bearedFetch)
+    // The app's default: a cached answer stays fresh for 30 s
+    queryClient.setDefaultOptions({ queries: { staleTime: 30_000 } })
+    const { result } = renderHook(() => useFetchMemberDuplicates(), { wrapper })
+
+    await result.current({ memberNumber: '0341' })
+    await result.current({ memberNumber: '0341' })
+
+    expect(bearedFetch).toHaveBeenCalledTimes(2)
+  })
 })
 
 describe('revertErrorKind', () => {
@@ -236,6 +250,7 @@ describe('revertErrorKind', () => {
     expect(revertErrorKind(apiError(40912))).toEqual({ kind: 'pastWindow' })
     expect(revertErrorKind(apiError(40173))).toEqual({ kind: 'signedFor' })
     expect(revertErrorKind(apiError(50302))).toEqual({ kind: 'busy' })
+    expect(revertErrorKind(apiError(40914))).toEqual({ kind: 'busy' })
   })
 
   it('keeps the ids of the members edited since the import', () => {

@@ -1,5 +1,6 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { ApiErrorCode } from '@vocdoni/api-client'
 import { ApiError, ErrorCode } from '~components/Auth/api'
 import { render } from '~src/test-utils'
 import type { ReviewQueueItem } from '~src/queries/member-imports'
@@ -17,6 +18,8 @@ vi.mock('~components/Toast', async (importOriginal) => ({
   ...(await importOriginal<typeof import('~components/Toast')>()),
   useToast: () => mocks.toast,
 }))
+
+vi.mock('~components/Pricing/useBuyRoomAction', () => ({ useBuyRoomAction: () => () => undefined }))
 
 vi.mock('~src/queries/member-imports', async (importOriginal) => {
   const actual = await importOriginal<typeof import('~src/queries/member-imports')>()
@@ -199,8 +202,9 @@ describe('ReviewSheet answers', () => {
     expect(mocks.invalidate).toHaveBeenCalled()
   })
 
-  it('a resolve with errors still moves on, and says what was not saved in a warning', async () => {
+  it('a resolve with errors still moves on, and says in a warning that censuses were not updated, not why', async () => {
     const user = userEvent.setup()
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
     mocks.resolve.mockImplementation((_vars, options) =>
       options.onSuccess({ id: 'r1', errors: ['the census could not take Ona Sala'] })
     )
@@ -214,9 +218,120 @@ describe('ReviewSheet answers', () => {
     expect(mocks.toast).toHaveBeenCalledWith(
       expect.objectContaining({
         type: 'warning',
-        title: 'The member was added as a new member. Some of it was not saved: the census could not take Ona Sala',
+        title: 'The member was added as a new member.',
+        description: 'Some censuses could not be updated with this member. Check your censuses.',
       })
     )
+    expect(JSON.stringify(mocks.toast.mock.calls)).not.toContain('Ona Sala')
+    expect(consoleError).toHaveBeenCalledWith(expect.any(String), ['the census could not take Ona Sala'])
+    consoleError.mockRestore()
+  })
+
+  it.each([
+    [ErrorCode.MembersLimitReached, 'Your organization has reached its member limit, so this member cannot be added.'],
+    [ErrorCode.DuplicateConflict, 'This member is already in your list. Answer “Yes, it’s the same member” instead.'],
+    [
+      ErrorCode.UpdateWouldCreateDuplicates,
+      'Another member of a census would end up with the same sign-in details. Change one of them, then answer again.',
+    ],
+    [ErrorCode.ImportInProgress, 'Another import is still running. Try again when it ends.'],
+  ])('a refused answer (%i) says why, and keeps the sheet open', async (code, reason) => {
+    const user = userEvent.setup()
+    mocks.resolve.mockImplementation((_vars, options) =>
+      options.onError(new ApiError({ error: 'raw backend text', code }))
+    )
+    const { onClose, onAnswered } = renderSheet()
+
+    await user.click(screen.getByRole('button', { name: 'No, add them as a new member' }))
+
+    expect(mocks.toast).toHaveBeenCalledWith(
+      expect.objectContaining({ type: 'error', title: 'Your answer was not saved.', description: reason })
+    )
+    expect(JSON.stringify(mocks.toast.mock.calls)).not.toContain('raw backend text')
+    expect(onAnswered).not.toHaveBeenCalled()
+    expect(onClose).not.toHaveBeenCalled()
+  })
+
+  it('a census refusal for growth due (402) says what it costs, not "Try again"', async () => {
+    const user = userEvent.setup()
+    const growth = {
+      processId: '6650f0c0c0c0c0c0c0c0c0c0',
+      lines: [],
+      totalCents: 31000,
+      paidCents: 29000,
+      dueCents: 2000,
+      censusSize: 700,
+      currency: 'eur',
+    }
+    mocks.resolve.mockImplementation((_vars, options) =>
+      options.onError(
+        new ApiError(
+          { error: 'raw', code: ApiErrorCode.PaymentRequired, data: growth },
+          new Response(null, { status: 402 })
+        )
+      )
+    )
+    renderSheet()
+
+    await user.click(screen.getByRole('button', { name: 'No, add them as a new member' }))
+
+    expect(mocks.toast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'error',
+        title: 'Your answer was not saved.',
+        description: expect.stringContaining('beyond what was paid for'),
+      })
+    )
+  })
+
+  it('an unknown refusal keeps the generic message', async () => {
+    const user = userEvent.setup()
+    mocks.resolve.mockImplementation((_vars, options) => options.onError(new Error('network down')))
+    renderSheet()
+
+    await user.click(screen.getByRole('button', { name: 'No, add them as a new member' }))
+
+    expect(mocks.toast).toHaveBeenCalledWith(
+      expect.objectContaining({ type: 'error', title: 'Could not save your answer. Try again.' })
+    )
+  })
+
+  it('says the file replaces the values but not the password, when the file row has one', async () => {
+    renderSheet(item({ member: { ...item().member, hasPassword: true } }))
+    await screen.findByRole('radio', { name: /Anna Vidal/ })
+
+    expect(
+      screen.getByText(
+        'The file’s values replace theirs, except the password: theirs is kept. Empty cells erase nothing.'
+      )
+    ).toBeInTheDocument()
+  })
+
+  it('counts the members that match past the candidates it lists', async () => {
+    renderSheet(item({ candidateCount: 4 }))
+
+    expect(await screen.findByText('And 2 more members match. They are not listed here.')).toBeInTheDocument()
+  })
+
+  it('names the row alone when the file has no name', async () => {
+    renderSheet(item({ source: { row: 14 } }))
+    await screen.findByRole('radio', { name: /Anna Vidal/ })
+
+    expect(screen.getByText('Row 14')).toBeInTheDocument()
+  })
+
+  it('moves focus to the question when the next item replaces the answered one', async () => {
+    const user = userEvent.setup()
+    const onClose = vi.fn()
+    const onAnswered = vi.fn()
+    const { rerender } = render(<ReviewSheet item={item()} onClose={onClose} onAnswered={onAnswered} />)
+    const question = screen.getByRole('heading', { name: 'Is this the same member?' })
+    await user.click(screen.getByRole('button', { name: 'No, add them as a new member' }))
+    expect(question).not.toHaveFocus()
+
+    rerender(<ReviewSheet item={item({ id: 'r2' })} onClose={onClose} onAnswered={onAnswered} />)
+
+    expect(screen.getByRole('heading', { name: 'Is this the same member?' })).toHaveFocus()
   })
 
   it('never prints a stored phone: only that there is one', async () => {

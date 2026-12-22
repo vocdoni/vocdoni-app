@@ -23,6 +23,8 @@ vi.mock('react-router', async (importOriginal) => ({
 
 vi.mock('~components/ui/useTableAsCards', () => ({ useTableAsCards: () => false }))
 
+vi.mock('~components/Pricing/useBuyRoomAction', () => ({ useBuyRoomAction: () => () => undefined }))
+
 vi.mock('~components/Toast', async (importOriginal) => ({
   ...(await importOriginal<typeof import('~components/Toast')>()),
   useToast: () => hoisted.toast,

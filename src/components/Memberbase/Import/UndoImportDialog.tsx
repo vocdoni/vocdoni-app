@@ -22,11 +22,15 @@ export const UndoImportDialog = ({ record, hadLabels, onConfirm, pending, ...dia
     <ConfirmDialog
       {...dialogProps}
       title={t('members.import.undo.title', { defaultValue: 'Undo this import?' })}
-      description={t('members.import.undo.description', {
-        defaultValue: '“{{file}}”, {{when}}.',
-        file: record.source.name,
-        when,
-      })}
+      description={
+        record.source?.name
+          ? t('members.import.undo.description', {
+              defaultValue: '“{{file}}”, {{when}}.',
+              file: record.source.name,
+              when,
+            })
+          : t('members.import.undo.description_no_file', { defaultValue: 'Imported on {{when}}.', when })
+      }
       warning={t('members.import.undo.warning', {
         defaultValue:
           'If a member was edited since, or already has their ballot in a vote in progress, the undo is refused and nothing changes.',

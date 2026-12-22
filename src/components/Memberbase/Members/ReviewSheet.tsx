@@ -11,7 +11,7 @@ import {
   VisuallyHidden,
   chakra,
 } from '@chakra-ui/react'
-import { useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { apiErrorDetails, ErrorCode } from '~components/Auth/api'
 import { useToast } from '~components/Toast'
@@ -23,6 +23,9 @@ import {
   useResolveReviewItem,
 } from '~src/queries/member-imports'
 import { useInvalidateMembers } from '~src/queries/members'
+import { censusWriteErrorMessage } from '../censusErrors'
+import { importInProgressMessage } from '../importErrors'
+import { useCensusWriteErrorToast } from '../useCensusWriteErrorToast'
 import { memberAlias } from './memberAlias'
 import { useReviewReason } from './reviewReason'
 
@@ -81,19 +84,60 @@ export const ReviewSheet = ({ item, onClose, onAnswered, finalFocusEl }: ReviewS
   const { t } = useTranslation()
   const toast = useToast()
   const reasonText = useReviewReason()
+  const showWriteError = useCensusWriteErrorToast()
   const invalidateMembers = useInvalidateMembers()
   const resolve = useResolveReviewItem()
   const drop = useDropReviewItems()
   const [pick, setPick] = useState<{ itemId: string; memberId: string }>()
   const candidates = item?.candidates ?? []
+  const moreCandidates = (item?.candidateCount ?? 0) - candidates.length
   const pickedId = pick?.itemId === item?.id ? pick?.memberId : undefined
   const candidate = candidates.find((member) => member.id === pickedId) ?? candidates[0]
   const pending = resolve.isPending ? resolve.variables?.resolution.action : undefined
   const busy = resolve.isPending || drop.isPending
+  const questionRef = useRef<HTMLHeadingElement>(null)
+  const itemId = item?.id
+  const shownItemId = useRef<string | undefined>(undefined)
+  // Answering removes the focused button, so focus moves to the question. The first item keeps focus where it was.
+  useEffect(() => {
+    if (shownItemId.current && itemId && itemId !== shownItemId.current) questionRef.current?.focus()
+    shownItemId.current = itemId
+  }, [itemId])
 
-  const onFailure = () => {
+  const answerNotSaved = t('members.review.answer_not_saved', { defaultValue: 'Your answer was not saved.' })
+  // Why the server refused the answer, when the sheet can say it. Others get the generic message.
+  const refusalMessage = (error: Error): string | undefined => {
+    switch (apiErrorDetails(error)?.code) {
+      case ErrorCode.MembersLimitReached:
+        return t('members.review.error_members_limit', {
+          defaultValue: 'Your organization has reached its member limit, so this member cannot be added.',
+        })
+      case ErrorCode.DuplicateConflict:
+        return t('members.review.error_duplicate', {
+          defaultValue: 'This member is already in your list. Answer “Yes, it’s the same member” instead.',
+        })
+      case ErrorCode.UpdateWouldCreateDuplicates:
+        return t('members.review.error_would_duplicate', {
+          defaultValue:
+            'Another member of a census would end up with the same sign-in details. Change one of them, then answer again.',
+        })
+      case ErrorCode.ImportInProgress:
+        return importInProgressMessage(t)
+    }
+    return undefined
+  }
+  const onFailure = (error: Error) => {
+    // A census refusal (402 growth due, 40173) comes with the copy and the buy action of the census writes
+    if (censusWriteErrorMessage(t, error)) {
+      showWriteError(error, answerNotSaved)
+      return
+    }
+    const reason = refusalMessage(error)
     toast({
-      title: t('members.review.answer_error', { defaultValue: 'Could not save your answer. Try again.' }),
+      title: reason
+        ? answerNotSaved
+        : t('members.review.answer_error', { defaultValue: 'Could not save your answer. Try again.' }),
+      description: reason,
       type: 'error',
       duration: 3000,
       isClosable: true,
@@ -102,7 +146,7 @@ export const ReviewSheet = ({ item, onClose, onAnswered, finalFocusEl }: ReviewS
   // Another session answered the item first: the sheet closes, and the queue is read again.
   const onGone = (error: Error) => {
     if (apiErrorDetails(error)?.code !== ErrorCode.ReviewItemNotFound) {
-      onFailure()
+      onFailure(error)
       return
     }
     toast({
@@ -127,13 +171,13 @@ export const ReviewSheet = ({ item, onClose, onAnswered, finalFocusEl }: ReviewS
               ? t('members.review.added_as_new', { defaultValue: 'The member was added as a new member.' })
               : t('members.review.updated_from_file', { defaultValue: 'The member was updated from the file.' })
           const errors = result.errors ?? []
+          if (errors.length) console.error('Some censuses were not updated with the answer:', errors)
           toast(
             errors.length
               ? {
-                  title: t('members.review.resolve_errors', {
-                    defaultValue: '{{message}} Some of it was not saved: {{errors}}',
-                    message,
-                    errors: errors.join(' '),
+                  title: message,
+                  description: t('members.review.resolve_partial', {
+                    defaultValue: 'Some censuses could not be updated with this member. Check your censuses.',
                   }),
                   type: 'warning',
                   duration: null,
@@ -176,11 +220,13 @@ export const ReviewSheet = ({ item, onClose, onAnswered, finalFocusEl }: ReviewS
       description={
         item && (
           <chakra.span className='ph-no-capture'>
-            {t('members.review.sheet_source', {
-              defaultValue: 'From {{file}}, row {{row}}',
-              file: item.source.name,
-              row: item.source.row,
-            })}
+            {item.source.name
+              ? t('members.review.sheet_source', {
+                  defaultValue: 'From {{file}}, row {{row}}',
+                  file: item.source.name,
+                  row: item.source.row,
+                })
+              : t('members.review.sheet_source_row', { defaultValue: 'Row {{row}}', row: item.source.row })}
           </chakra.span>
         )
       }
@@ -200,7 +246,7 @@ export const ReviewSheet = ({ item, onClose, onAnswered, finalFocusEl }: ReviewS
           <Text textStyle='eyebrow' color='fg.subtle'>
             {reasonText(item.reason)}
           </Text>
-          <Heading as='h3' textStyle='section-title'>
+          <Heading as='h3' ref={questionRef} tabIndex={-1} textStyle='section-title'>
             {t('members.review.question', { defaultValue: 'Is this the same member?' })}
           </Heading>
           {candidates.length > 1 && (
@@ -233,6 +279,15 @@ export const ReviewSheet = ({ item, onClose, onAnswered, finalFocusEl }: ReviewS
                 )}
               </Stack>
             </RadioCard.Root>
+          )}
+          {moreCandidates > 0 && (
+            <Text textStyle='caption' color='fg.subtle'>
+              {t('members.review.more_candidates', {
+                defaultValue: 'And {{count}} more member matches. It is not listed here.',
+                defaultValue_other: 'And {{count}} more members match. They are not listed here.',
+                count: moreCandidates,
+              })}
+            </Text>
           )}
           {candidate ? (
             <Card.Root variant='frame'>
@@ -313,9 +368,16 @@ export const ReviewSheet = ({ item, onClose, onAnswered, finalFocusEl }: ReviewS
             {candidate?.id && (
               <AnswerOption
                 label={t('members.review.answer_same', { defaultValue: 'Yes, it’s the same member' })}
-                hint={t('members.review.answer_same_hint', {
-                  defaultValue: 'The file’s values replace theirs. Empty cells erase nothing.',
-                })}
+                hint={
+                  item.member.hasPassword
+                    ? t('members.review.answer_same_hint_password', {
+                        defaultValue:
+                          'The file’s values replace theirs, except the password: theirs is kept. Empty cells erase nothing.',
+                      })
+                    : t('members.review.answer_same_hint', {
+                        defaultValue: 'The file’s values replace theirs. Empty cells erase nothing.',
+                      })
+                }
                 loading={pending === 'update'}
                 disabled={busy}
                 onClick={() => answer({ action: 'update', memberId: candidate.id })}

@@ -36,6 +36,12 @@ const dialog = (props: Partial<Parameters<typeof UndoImportDialog>[0]> = {}) =>
   )
 
 describe('UndoImportDialog', () => {
+  it('dates an import without a file name', () => {
+    dialog({ record: record({ source: undefined }) })
+
+    expect(screen.getByText(/^Imported on /)).toBeInTheDocument()
+  })
+
   it('names the file and states what the undo does, without promising labels are deleted', () => {
     dialog({ record: record({ labels: ['label-1'], review: 4 }), hadLabels: true })
 

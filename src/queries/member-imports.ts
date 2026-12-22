@@ -35,6 +35,8 @@ export type MemberCheckRow = {
   uncompared?: ('phone' | 'password')[]
   // Values the server blanked because they are not valid, so the row imports without them
   invalid?: ('email' | 'phone' | 'birthDate')[]
+  // The number of members that match, which can be more than the candidates the response lists
+  candidateCount?: number
 }
 
 export type MemberCheckSummary = {
@@ -73,7 +75,8 @@ export type ImportRecord = {
   id: string
   jobId: string
   status: ImportRecordStatus
-  source: { name: string }
+  // Omitted by the backend when the import has no file name
+  source?: { name: string }
   labels: string[]
   total: number
   added: number
@@ -81,10 +84,10 @@ export type ImportRecord = {
   unchanged: number
   review: number
   createdAt: string
-  completedAt: string | null
-  revertibleUntil: string | null
-  revertedAt: string | null
-  revertJobId: string | null
+  completedAt?: string | null
+  revertibleUntil?: string | null
+  revertedAt?: string | null
+  revertJobId?: string | null
 }
 
 export type RevertImportResponse = {
@@ -95,9 +98,11 @@ export type ReviewQueueItem = {
   id: string
   reason: MemberMatchReason
   createdAt: string
-  source: { importId: string; name: string; row: number }
+  // The backend omits the import and the file name when they are empty
+  source: { importId?: string; name?: string; row: number }
   member: Member
   candidates: Member[]
+  candidateCount?: number
 }
 
 export type ReviewQueueResponse = {
@@ -176,6 +181,7 @@ export const revertErrorKind = (error: unknown): RevertRefusal | undefined => {
     case ErrorCode.CensusMemberAlreadySignedFor:
       return { kind: 'signedFor' }
     case ErrorCode.ImportBusy:
+    case ErrorCode.ImportInProgress:
       return { kind: 'busy' }
     default:
       return undefined
@@ -362,5 +368,7 @@ export const useFetchMemberDuplicates = () => {
     queryClient.fetchQuery<MemberDuplicatesResponse, Error>({
       queryKey: QueryKeys.organization.membersDuplicates(address, lookup),
       queryFn: () => requestDuplicates(bearedFetch, address, lookup),
+      // A taken number is only known now: a cached answer from before a save would let a number be reused
+      staleTime: 0,
     })
 }
