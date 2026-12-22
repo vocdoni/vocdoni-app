@@ -156,6 +156,29 @@ describe('useRevertJob', () => {
     expect(renderHook(() => useRevertJob('imp1')).result.current.state).toEqual({ status: 'failed', canRetry: true })
   })
 
+  it('reads the record after a lost response, so an undo that is still running is pending', () => {
+    mocks.revert.error = new Error('network down')
+    mocks.record.data = { status: 'reverting' }
+    expect(renderHook(() => useRevertJob('imp1')).result.current.state).toEqual({ status: 'pending' })
+  })
+
+  it.each<[number, string, RevertState]>([
+    [40911, 'reverting', { status: 'pending' }],
+    [40911, 'reverted', { status: 'done' }],
+    [40911, 'completed', { status: 'refused', refusal: { kind: 'notRevertible' } }],
+  ])('reads the record behind refusal %i when the record is %s', (code, recordStatus, expected) => {
+    mocks.revert.error = apiError(code)
+    mocks.record.data = { status: recordStatus as ImportRecord['status'] }
+    expect(renderHook(() => useRevertJob('imp1')).result.current.state).toEqual(expected)
+  })
+
+  it('refetches the record once when the undo errors', () => {
+    mocks.revert.error = apiError(40911)
+    const { rerender } = renderHook(() => useRevertJob('imp1'))
+    rerender()
+    expect(mocks.record.refetch).toHaveBeenCalledTimes(1)
+  })
+
   it('is unconfirmed when the job poll fails and the record query errors', () => {
     mocks.revert.data = { jobId: 'undo-1' }
     mocks.job.isError = true

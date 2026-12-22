@@ -26,10 +26,18 @@ export const useRevertJob = (importId: string | null) => {
   const job = useImportJobProgress(jobId)
   const jobStatus = job.data?.status
   const recordStatus = record.data?.status
+  const { error: revertError } = revert
+  // The record is read after a refused or lost undo: a lost response or a second undo leaves its outcome there
+  useEffect(() => {
+    if (revertError) void refetchRecord()
+  }, [revertError, refetchRecord])
 
   const state = ((): RevertState => {
-    if (revert.error) {
-      const refusal = revertErrorKind(revert.error)
+    if (revertError) {
+      if (record.isFetching || recordStatus === 'reverting') return { status: 'pending' }
+      if (recordStatus === 'reverted') return { status: 'done' }
+      if (recordStatus === 'revertFailed') return { status: 'failed', canRetry: true }
+      const refusal = revertErrorKind(revertError)
       return refusal ? { status: 'refused', refusal } : { status: 'failed', canRetry: true }
     }
     if (revert.isPending) return { status: 'pending' }
@@ -52,12 +60,13 @@ export const useRevertJob = (importId: string | null) => {
   const settled = state.status === 'done' || state.status === 'failed'
   // The deps change identity on every render, so the refresh runs once per undo
   const refreshedFor = useRef<string | null>(null)
+  const refreshKey = jobId ?? 'record'
   useEffect(() => {
-    if (!settled || !importId || refreshedFor.current === jobId) return
-    refreshedFor.current = jobId
+    if (!settled || !importId || refreshedFor.current === refreshKey) return
+    refreshedFor.current = refreshKey
     void invalidateMembers()
     void refetchRecord()
-  }, [settled, importId, jobId, invalidateMembers, refetchRecord])
+  }, [settled, importId, refreshKey, invalidateMembers, refetchRecord])
 
   const start = () => {
     if (importId && state.status !== 'pending') revert.mutate(importId)
