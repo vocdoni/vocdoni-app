@@ -1,5 +1,6 @@
 import { act, renderHook } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import type { VotingProcessResponse } from '@vocdoni/api-types'
 import type { PropsWithChildren } from 'react'
 import type { Blocker } from 'react-router'
 import { Route, Routes, useLocation, useNavigate } from 'react-router'
@@ -7,6 +8,7 @@ import { createTestQueryClient, render, screen, TestMemoryRouter, waitFor } from
 import { setReactProvidersMock } from '~src/test-utils-react-providers-mock'
 import { CensusTypes } from '../Census/CensusType'
 import { defaultQuestion, Process, SelectorTypes } from './common'
+import { votingProcessToForm } from './draft-mapping'
 import { QueryKeys } from '~queries/keys'
 import { Routes as AppRoutes } from '~routes'
 import ProcessCreate, { buildCensusSpec, useConfirmOnNavigate, useFormToVotingProcessRequest } from './index'
@@ -478,6 +480,8 @@ describe('useFormToVotingProcessRequest', () => {
   })
 
   describe('extended info (choice metadata)', () => {
+    const image = { default: 'https://img.example/whole.jpg', thumbnail: 'https://img.example/cut.jpg' }
+
     it('includes choice metadata when extendedInfo is true', () => {
       const { result } = renderHook(() => useFormToVotingProcessRequest())
       const req = result.current(
@@ -489,15 +493,39 @@ describe('useFormToVotingProcessRequest', () => {
               title: 'Q',
               description: 'D',
               extendedInfo: true,
-              options: [{ option: 'A', description: 'Opt desc', image: 'https://img.example/a.png' }],
+              options: [{ option: 'A', description: 'Opt desc', image, imageSlot: 'slot-id' }],
             },
           ],
         },
         censusSpec()
       )
-      expect(req.questions[0].metadata).toBeDefined()
-      expect((req.questions[0].metadata as any).choices[0].description).toBe('Opt desc')
-      expect((req.questions[0].metadata as any).choices[0].image).toBe('https://img.example/a.png')
+      expect(req.questions[0].metadata.choices).toEqual([{ value: 0, description: 'Opt desc', image }])
+      // Only the wizard knows what a slot is
+      expect(JSON.stringify(req)).not.toContain('slot-id')
+    })
+
+    it.each([
+      ['a plain URL', image.default, { default: image.default }],
+      ['one size', { default: image.default }, { default: image.default }],
+      ['both sizes', image, image],
+      ['only the thumbnail', { thumbnail: image.thumbnail }, { default: image.thumbnail }],
+    ])('keeps the image of a reopened draft that has %s', (_, stored, kept) => {
+      const draft = {
+        questions: [
+          {
+            title: { default: 'Q' },
+            choices: [
+              { title: { default: 'A' }, value: 0 },
+              { title: { default: 'B' }, value: 1 },
+            ],
+            metadata: { choices: [{ value: 0 }, { value: 1, description: 'Why B', image: stored }] },
+          },
+        ],
+      } as unknown as VotingProcessResponse
+      const { result } = renderHook(() => useFormToVotingProcessRequest())
+      const req = result.current(votingProcessToForm(draft), censusSpec())
+
+      expect(req.questions[0].metadata.choices).toEqual([{ value: 0 }, { value: 1, description: 'Why B', image: kept }])
     })
 
     it('omits the choices metadata when extendedInfo is false', () => {

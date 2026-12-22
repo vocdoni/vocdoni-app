@@ -11,18 +11,29 @@ import { format } from 'date-fns'
 import { isQuestionByQuestion } from '~src/types/voting-process'
 import { showsOpenSetTogether, voterLayoutChoice } from '~utils/voter-layout'
 import { voterResultsChoice } from '~utils/voter-results'
-import { defaultProcessValues, Process, SelectorTypes } from './common'
+import { defaultProcessValues, OptionImage, Process, SelectorTypes } from './common'
 import { TwoFAMethod } from './VoterAuthentication/utils'
 
 /** Resolve a LocalizedInput (string | Record<string,string>) to a plain string. */
 const localStr = (v?: LocalizedInput): string => (typeof v === 'string' ? v : (v?.default ?? ''))
 
 /** Per-choice extended info the create flow stores under `question.metadata.choices`. */
-type ChoiceMeta = { value: number; description?: string; image?: string }
+type ChoiceMeta = { value: number; description?: string; image?: unknown }
 
 const choiceMetas = (question: Pick<VotingProcessQuestion, 'metadata'>): ChoiceMeta[] => {
   const choices = question.metadata?.choices
   return Array.isArray(choices) ? (choices as ChoiceMeta[]) : []
+}
+
+const isUrl = (value: unknown): value is string => typeof value === 'string' && value !== ''
+
+/** Reads a stored image in any of its shapes: a plain URL, or an object with one or both sizes. */
+export const toOptionImage = (raw: unknown): OptionImage | undefined => {
+  if (isUrl(raw)) return { default: raw }
+
+  const { default: whole, thumbnail } = (raw ?? {}) as Record<string, unknown>
+  if (!isUrl(whole)) return isUrl(thumbnail) ? { default: thumbnail } : undefined
+  return isUrl(thumbnail) ? { default: whole, thumbnail } : { default: whole }
 }
 
 // `VotingProcessQuestion.type` uses the API's canonical lowercase names
@@ -127,7 +138,7 @@ export const votingProcessToForm = (process: VotingProcessResponse, disableAnony
               return {
                 option: localStr(choice.title),
                 description: meta?.description,
-                image: meta?.image,
+                image: toOptionImage(meta?.image),
               }
             }),
           }
