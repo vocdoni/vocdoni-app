@@ -21,7 +21,8 @@ the right amount), unless a real top-up of €1 is made and refunded from the St
 - Stripe test cards (DEV, STG, TRY): `4242 4242 4242 4242` pays, `4000 0000 0000 0002` is declined,
   `4000 0027 6000 3184` asks for authentication. Any future expiry date and any CVC.
 - A manager and a viewer of the organization for P10 and P13 (auth.md A9-A10).
-- For P17, access to the Stripe sandbox dashboard of the environment under test (DEV, STG or TRY).
+- For P17, the Stripe sandbox of the environment under test (DEV, STG or TRY): its dashboard, or its test secret
+  key to refund through the API (`POST /v1/refunds` with the top-up's PaymentIntent).
 
 Cases run in order: each starts from the state the previous one left.
 
@@ -74,11 +75,13 @@ with an email code, paid from the wallet (€17.16). Adding a 27th member to its
 with the extra cost (€0.66) and a way to pay it from the wallet ("Add voter places"); once paid, adding the member
 again works.
 
-**P12. Voter places paid by card.** `full` The wallet holds €2.18 after P11. Add four more members to P11's vote
-census at once: the refusal says growing it "costs up to €2.64 more" and the wallet lacks €0.46. "Add voter places"
-says the card pays a wallet top-up of €1 (the minimum) and "€0.54 of the top-up stays in your wallet afterwards."
-Pay with `4242…`: "Payment received. Adding the voter places…", then the places are added. Adding the four members
-again works, "Movements" lists a €1 "Top-up" and a €2.64 "Payment", and the balance is €0.54.
+**P12. Voter places paid by card.** `full` The wallet holds €2.18 after P11. Select four memberbase members outside
+P11's vote census → "Add to a census" → that census: the refusal says growing it "costs up to €2.64 more" and the
+wallet lacks €0.46. "Add voter places" says the card pays a wallet top-up of €1 (the minimum) and "€0.54 of the
+top-up stays in your wallet afterwards."; its button reads "Pay €1.21" (VAT included). Pay with `4242…`: "Payment
+received. Adding the voter places…", then "Voter places added: €2.64 was charged from your wallet. Try adding the
+members again." Adding the four members again works, "Movements" lists a €1 "Top-up" and a €2.64 "Payment", and the
+balance is €0.54.
 
 **P13. Voter places as a manager.** `full` As the manager, add a member to P11's vote census: the refusal says what
 growing it costs, with no "Add voter places" action. Nothing is charged and the member is not added to the census.
@@ -87,10 +90,12 @@ growing it costs, with no "Add voter places" action. Nothing is charged and the 
 over it with an email code: the review shows "Cost: €0.00". Adding one more member to its census is refused at
 €17.16, the price of all 26 voters, not €0.66, and the wallet lacks €16.62. Do not buy it.
 
-**P15. A draft edited while its checkout is open.** `full` A draft over "All Members" with an email code (€26.40):
-publish it, reach the card step ("Pay €25.86 and the vote is published.") and close the tab without paying. Change
-its census to the 26-member group and save: the price is €17.16 and says "A wallet top-up checkout is open for this
-draft." Publishing again opens the card step for the new shortfall, €16.62, not the old one. Close it without paying.
+**P15. A draft edited while its checkout is open.** `full` P11 and P12 grew the 26-member group, so create a census
+of exactly 26 members first (census.md C7). A draft over "All Members" with an email code (€26.40): publish it, reach
+the card step (€25.86 short, plus VAT) and close the tab without paying. Change its census to the new 26-member one
+and save: the price is €17.16 and says "A wallet top-up checkout is open for this draft." Publishing again opens the
+card step for the new shortfall, €16.62 plus VAT, not the old one. Close it without paying. The first attempt may
+fail with "The vote could not be published"; "Back to the summary" and publishing again works (#2289).
 
 **P16. Cancel an open checkout and publish from the wallet.** `full` Top up €20 as in P4 (balance €20.54). Publish
 P15's draft: "Publish and pay €17.16" → "Pay from the balance and publish" stops at "A top-up for this voting
@@ -98,9 +103,10 @@ process is still open, so it cannot be published yet." → "Cancel the open paym
 shows a €17.16 "Payment" and a balance of €3.38. The cancelled checkout charges nothing.
 
 **P17. A top-up refunded in Stripe.** `full` Not on LTS (P4 covers a real refund there). In the environment's Stripe
-sandbox dashboard, refund P16's €20 payment in full. "Movements" gains a −€20 "Stripe refund", the balance is
-−€16.62 and the page warns "Your balance is negative after a refund. Top up to pay for new voting processes." A new
-draft like P2's (€1) shows the wallet €17.62 short: the debt counts. Delete that draft.
+sandbox, refund P16's €20 payment in full (dashboard or API, see "What you need"). "Movements" gains a −€20
+"Stripe refund", the balance is −€16.62 and the page warns "Your balance is negative after a refund. Top up to pay
+for new voting processes." A new draft like P2's (€1) shows the wallet €17.62 short: the debt counts. Delete that
+draft.
 
 ## Cleanup
 
