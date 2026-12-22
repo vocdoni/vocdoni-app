@@ -91,7 +91,7 @@ const isMemberCondition = (value: string): value is MemberCondition =>
   (MEMBER_CONDITIONS as readonly string[]).includes(value)
 
 // The label and condition filters of the members list, from `?labels=` and `?conditions=`. Every change goes to
-// page 1 and keeps the census, the sort and the page size.
+// page 1 and keeps the census, the sort and the page size. A filter is for the list, so it leaves the review queue.
 export const useMemberFilters = () => {
   const [searchParams] = useSearchParams()
   const goToFirstPage = useGoToFirstPage()
@@ -99,18 +99,20 @@ export const useMemberFilters = () => {
   const conditions = readList(searchParams.get('conditions')).filter(isMemberCondition)
 
   const toggleLabel = (id: string) =>
-    goToFirstPage((params) =>
+    goToFirstPage((params) => {
       writeList(params, 'labels', labels.includes(id) ? labels.filter((label) => label !== id) : [...labels, id])
-    )
+      params.delete('view')
+    })
 
   const toggleCondition = (condition: MemberCondition) =>
-    goToFirstPage((params) =>
+    goToFirstPage((params) => {
       writeList(
         params,
         'conditions',
         conditions.includes(condition) ? conditions.filter((value) => value !== condition) : [...conditions, condition]
       )
-    )
+      params.delete('view')
+    })
 
   const clear = () =>
     goToFirstPage((params) => {
