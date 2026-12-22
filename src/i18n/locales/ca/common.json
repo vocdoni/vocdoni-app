@@ -5,28 +5,18 @@
   },
   "actions": {
     "cancel": "Cancel·la",
-    "cancel_description": "Atenció: cancel·lar \"{{ election.title.default }}\" no es pot desfer i anul·larà tots els vots emesos.",
     "confirm": "Confirma",
     "continue": "Reobre el procés immediatament, si s'ha pausat",
-    "continue_description": "Reobrint el procés de votació \"{{ election.title.default }}\"",
     "create_first_vote": "Mostra tots els processos",
     "create_new_vote": "Crea una nova votació",
-    "edit": "Edita",
     "end": "Finalitza immediatament el procés, impedint que es presentin nous vots, i mostra els resultats de votació (precaució: no es pot desfer)",
-    "end_description": "Atenció: finalitzar \"{{ election.title.default }}\" no es pot desfer i els votants ja no podran votar.",
-    "error_title": "S'ha produït algun error en executar la transacció",
     "manage_team": "Gestiona l'equip",
-    "more": "Més opcions",
     "pause": "Posa el procés de votació en pausa temporalment, fins que es reprengui manualment. Mentre el procés està en pausa, els votants no poden enviar vots.",
-    "pause_description": "Pausant el procés de votació \"{{ election.title.default }}\"...",
     "save": "Desa els canvis",
     "save_changes": "Desa els canvis",
-    "view_active_votes": "Mostra les votacions actives",
-    "waiting_title": "Esperant la confirmació de la transacció..."
+    "view_active_votes": "Mostra les votacions actives"
   },
   "add_new_org": "Afegeix una nova organització",
-  "additional_actions": "Accions addicionals",
-  "all_processes": "Tots",
   "already_member": "Ja tens un compte?",
   "alt": {
     "images": {
@@ -34,18 +24,14 @@
       "organization_logo": "Logotip de l'organització"
     }
   },
+  "appearance": "Aparença",
   "aside": {
-    "anonymous_receipt_gone": "El teu comprovant es va mostrar en votar i no es pot recuperar.",
-    "has_already_voted": "El teu vot s'ha registrat correctament",
-    "is_not_in_census": "No estàs en el cens",
-    "votes_one": "<span>1</span> <text>votant</text>",
-    "votes_many": "<span>{{ count }}</span> <text>votants</text>",
-    "votes_other": "<span>{{ count }}</span> <text>votants</text>",
-    "votes_weight_one": "<span>1</span> <text>vot</text>",
-    "votes_weight_many": "<span>{{ count }}</span> <text>vots</text>",
-    "votes_weight_other": "<span>{{ count }}</span> <text>vots</text>"
+    "anonymous_receipt_gone": "El teu comprovant es va mostrar en votar i no es pot recuperar."
   },
   "auth": {
+    "integrators": {
+      "showcase_label": "Integradors"
+    },
     "showcase": {
       "fallback_headline": "Decisions que els teus membres poden verificar"
     },
@@ -53,6 +39,10 @@
       "associations": {
         "label": "Associacions",
         "trust_bar": "Assemblees generals, eleccions a junta i consultes als socis segures. Les associacions ja confien en Vocdoni:"
+      },
+      "cooperatives": {
+        "label": "Cooperatives",
+        "trust_bar": "Assemblees generals, eleccions al consell rector i consultes als socis segures. Les cooperatives ja confien en Vocdoni:"
       },
       "generic": {
         "label": "Casos d'èxit",
@@ -81,6 +71,10 @@
       "trade_unions": {
         "label": "Sindicats",
         "trust_bar": "Votacions de vaga, de conveni i eleccions a la direcció segures. Els sindicats ja confien en Vocdoni:"
+      },
+      "universities_schools": {
+        "label": "Educació",
+        "trust_bar": "Eleccions a junta, assemblees i consultes segures. Les comunitats educatives ja confien en Vocdoni:"
       }
     }
   },
@@ -95,19 +89,17 @@
     "unavailable": "La reserva no està disponible en aquest moment. Torna-ho a provar més tard."
   },
   "calendar": {
-    "max_duration_exceeded": "La durada supera el límit de {{ maxDuration }} dies. Redueix la durada de la votació.",
-    "title": "Calendari"
+    "max_duration_exceeded": "La durada supera el límit de {{ maxDuration }} dies. Redueix la durada de la votació."
   },
   "cancel": "Cancel·la",
-  "cancel_vote": "Cancel·la el procés",
   "census": {
     "checkout": {
       "admin_only": "Només els administradors poden afegir places al cens.",
-      "amount_net": "Places (sense IVA)",
       "back_to_members": "Torna als membres",
       "balance": "El teu wallet té {{balance}}.",
       "bought": "Places al cens afegides: s'han cobrat {{amount}} del teu wallet. Torna a intentar afegir els membres.",
       "buy": "Afegeix places al cens",
+      "credited": "El teu pagament s'ha afegit al wallet, però el wallet encara no cobreix aquestes places de votants. Torna a intentar afegir els membres per veure què encara falta.",
       "intro": "Places per a {{size}} votants, per {{due}} més (sense IVA).",
       "intro_no_price": "Places per a {{size}} votants.",
       "invalid": "Aquesta pàgina necessita el nombre de votants per als quals afegir places al cens. Obre-la des del canvi rebutjat.",
@@ -116,7 +108,12 @@
       "timeout": "El pagament està confirmat; les places s'afegeixen tan bon punt es processi. Torna a intentar afegir els membres d'aquí a un moment.",
       "timeout_redirected": "Encara esperem que s'afegeixin les places. Torna a intentar afegir els membres d'aquí a un moment.",
       "title": "Afegeix places al cens",
-      "waiting": "Pagament rebut. S'estan afegint les places de votants…"
+      "topup_intro": "Aquestes places de votants costen {{due}} (sense IVA). La teva targeta paga una recàrrega del wallet de {{amount}} (sense IVA), i després les places es cobren del wallet.",
+      "topup_intro_no_price": "La teva targeta paga una recàrrega del wallet de {{amount}} (sense IVA), i després les places de votants es cobren del wallet.",
+      "topup_net": "Recàrrega del wallet (sense IVA)",
+      "topup_surplus": "{{surplus}} de la recàrrega es queda al wallet després.",
+      "waiting": "Pagament rebut. S'estan afegint les places de votants…",
+      "wallet_covers": "El teu wallet ho cobreix: les places es cobren del wallet, sense pagament amb targeta."
     },
     "search": {
       "description": "Cerca un votant per les seves credencials per comprovar si és al cens i si ja ha votat.",
@@ -141,13 +138,11 @@
       "voted_partial": "Ha votat {{voted}}/{{total}}"
     }
   },
-  "census_size": "Mida del cens",
   "change_password": {
     "subtitle": "Introdueix la contrasenya actual i una de nova per actualitzar les teves credencials.",
     "title": "Canvia la contrasenya"
   },
   "close": "Tanca",
-  "color_mode_switcher": "Commutador de mode de color",
   "common": {
     "back": "Enrere",
     "home": "Inici",
@@ -155,12 +150,7 @@
   },
   "confirm": {
     "cancel": "Cancel·la",
-    "cancel_button": "Cancel·la",
-    "cancel_process_button": "Cancel·la el procés",
-    "cancel_process_title": "Cancel·la el procés",
-    "confirm": "Confirma Vot",
-    "end_process_button": "Finalitza votació",
-    "end_process_title": "Finalitza votació"
+    "confirm": "Confirma Vot"
   },
   "confirm_password": "Confirma la contrasenya",
   "confirm_password_placeholder": "Confirma la teva nova contrasenya",
@@ -171,7 +161,6 @@
     "restored_title": "Connexió restablerta"
   },
   "contact_us": "Contacta amb nosaltres",
-  "control_panel": "Panell de control",
   "cookies": {
     "accept": "Acceptar",
     "aria_label": "Avís de consentiment de galetes",
@@ -182,8 +171,7 @@
   },
   "copy": {
     "address": "Copia l'adreça",
-    "copied_title": "Copiat!",
-    "copy": "Copia"
+    "copied_title": "Copiat!"
   },
   "country_selector": {
     "selector_label": "País"
@@ -199,8 +187,83 @@
     "title": "Crea la teva organització"
   },
   "csp": {
+    "auth_failed": "Autenticació fallida",
     "authenticate": "Identifica't",
+    "cert": {
+      "contact_organization": "Si continues tenint problemes, contacta amb {{organization}}.",
+      "contact_organization_unnamed": "Si continues tenint problemes, contacta amb l'organització que gestiona aquest procés de votació.",
+      "copy_failed": "No s'ha pogut copiar. Copia l'adreça des de la barra d'adreces del navegador.",
+      "copy_link": "Copia l'enllaç",
+      "errors": {
+        "backend_unavailable": "El servei de votació no ha respost. Torna-ho a provar d'aquí a uns minuts.",
+        "check_unavailable": "Ara mateix no podem comprovar el teu certificat. Torna-ho a provar d'aquí a uns minuts.",
+        "code_refused": "El teu accés amb certificat ha caducat. Torna a accedir.",
+        "code_refused_contact": "El teu accés amb certificat ha caducat, o el correu electrònic o el telèfon no coincideixen. Torna a accedir.",
+        "expired": "Aquest certificat ha caducat. Demana'n un de nou al seu emissor.",
+        "generic": "No t'hem pogut identificar amb el teu certificat.",
+        "identity_invalid": "No hem pogut llegir la identitat d'aquest certificat. Fes servir un altre certificat si en tens.",
+        "identity_unsupported_document": "Aquest certificat no té DNI ni NIE. Necessites un certificat emès amb el teu DNI o NIE.",
+        "invalid_chain": "No hem pogut verificar aquest certificat. Fes servir un altre certificat si en tens.",
+        "mismatch": "El teu accés amb certificat no s'ha completat en aquesta pestanya. Torna a accedir.",
+        "no_certificate": "No s'ha seleccionat cap certificat.",
+        "not_in_census": "El DNI/NIE d'aquest certificat no és al cens d'aquest procés de votació.",
+        "not_yet_valid": "Aquest certificat encara no està actiu. Si l'has obtingut avui, torna-ho a provar més tard. Si no, revisa la data i l'hora del dispositiu.",
+        "process_unavailable": "Ara mateix no es pot accedir a aquest procés de votació amb certificat.",
+        "rate_limited": "Massa intents. Torna-ho a provar més tard.",
+        "revocation_unknown": "No hem pogut confirmar amb el seu emissor que aquest certificat continuï sent vàlid. Fes servir un altre certificat si en tens.",
+        "revoked": "Aquest certificat ha estat revocat.",
+        "test_certificate": "Aquest és un certificat de proves. Fes servir el teu certificat real.",
+        "unsupported_certificate": "Aquest certificat no s'accepta. Fes servir un certificat personal de FNMT, idCAT, ACCV, DIGITEL, Bewor o Sectigo.",
+        "unsupported_profile": "Aquest certificat és per a una empresa, un representant o un empleat. Fes servir el certificat emès a nom teu com a persona física.",
+        "unsupported_purpose": "Aquest certificat no es pot fer servir per iniciar sessió. Fes servir el certificat amb què t'identifiques.",
+        "weak_algorithm": "Aquest certificat és massa antic per fer-lo servir aquí. Demana'n un de nou al seu emissor.",
+        "zero_weight": "No tens prou poder de vot per accedir a la votació."
+      },
+      "in_app": {
+        "explanation": "Has obert aquest enllaç dins d'una app. El seu visor integrat no pot fer servir el teu certificat digital, però el teu navegador sí.",
+        "open": "Obre-ho al navegador",
+        "steps": "Copia l'enllaç i obre'l al teu navegador. Moltes apps també tenen una opció al menú per obrir la pàgina al navegador."
+      },
+      "link_copied": "Enllaç copiat",
+      "not_a_certificate": "idCAT Mòbil i Cl@ve no són certificats: necessites un certificat digital instal·lat en aquest dispositiu.",
+      "not_loaded": "No s'ha carregat la pàgina del certificat? Prova-ho des d'una altra xarxa, com les dades mòbils, o copia l'enllaç i obre'l en un altre dispositiu.",
+      "other_device": "Tens el certificat en un altre dispositiu? Copia l'enllaç i obre'l allà.",
+      "picker_help": "El navegador et demanarà que triïs un certificat: tria el que porta el teu nom. Acceptem certificats de FNMT, idCAT, ACCV, DIGITEL, Bewor i Sectigo.",
+      "reference": "Referència de suport: {{reference}}",
+      "restart_browser": "Si el navegador no et torna a demanar que triïs un certificat, tanca totes les finestres del navegador i torna a obrir l'enllaç de la votació.",
+      "retry": "Torna-ho a provar",
+      "signing_in": "T'estem identificant…",
+      "start": "Accedeix amb certificat digital",
+      "title": "Certificat digital",
+      "unavailable": "Aquí no està disponible l'accés amb certificat digital."
+    },
+    "code_wrong": "El codi no és correcte. Revisa els dígits i torna-ho a provar.",
     "contact_match_help": "Ha de coincidir amb el registrat al sistema",
+    "errors": {
+      "code_locked": "Massa codis incorrectes. Torna enrere i identifica't de nou per rebre'n un de nou.",
+      "code_superseded": "Aquest codi és d'un missatge anterior i ha caducat. Fes servir el codi de l'últim.",
+      "credentials_or_password_incorrect": "No hem pogut verificar la teva identitat. Comprova les teves credencials i la teva contrasenya i torna-ho a provar.",
+      "participant_not_found": "El votant no figura al cens o les credencials proporcionades són incorrectes.",
+      "requests_on_cooldown": "Hi ha massa sol·licituds. Si us plau, espera un moment abans de tornar-ho a provar.",
+      "requests_on_cooldown_hours_one": "Espera {{count}} hora abans de tornar-lo a demanar.",
+      "requests_on_cooldown_hours_many": "Espera {{count}} hores abans de tornar-lo a demanar.",
+      "requests_on_cooldown_hours_other": "Espera {{count}} hores abans de tornar-lo a demanar.",
+      "requests_on_cooldown_minutes_one": "Espera {{count}} minut abans de tornar-lo a demanar.",
+      "requests_on_cooldown_minutes_many": "Espera {{count}} minuts abans de tornar-lo a demanar.",
+      "requests_on_cooldown_minutes_other": "Espera {{count}} minuts abans de tornar-lo a demanar.",
+      "requests_on_cooldown_seconds_one": "Espera {{count}} segon abans de tornar-lo a demanar.",
+      "requests_on_cooldown_seconds_many": "Espera {{count}} segons abans de tornar-lo a demanar.",
+      "requests_on_cooldown_seconds_other": "Espera {{count}} segons abans de tornar-lo a demanar.",
+      "sms_unavailable": "No podem enviar un codi per SMS a aquest número. Fes servir una altra manera de rebre'l o contacta amb l'organització.",
+      "too_many_attempts": "Massa intents. Torna-ho a provar més tard.",
+      "too_many_attempts_hours_one": "Massa intents. Torna-ho a provar d'aquí a {{count}} hora.",
+      "too_many_attempts_hours_many": "Massa intents. Torna-ho a provar d'aquí a {{count}} hores.",
+      "too_many_attempts_hours_other": "Massa intents. Torna-ho a provar d'aquí a {{count}} hores.",
+      "too_many_attempts_minutes_one": "Massa intents. Torna-ho a provar d'aquí a {{count}} minut.",
+      "too_many_attempts_minutes_many": "Massa intents. Torna-ho a provar d'aquí a {{count}} minuts.",
+      "too_many_attempts_minutes_other": "Massa intents. Torna-ho a provar d'aquí a {{count}} minuts.",
+      "zero_voting_weight": "No tens prou poder de vot per accedir a la votació."
+    },
     "fields": {
       "birthDate": "Data de naixement",
       "contact": "Contacte",
@@ -214,11 +277,17 @@
       "surname": "Cognoms"
     },
     "important": "Important",
+    "password_unavailable": "No es pot comprovar la contrasenya ara mateix. Recarrega la pàgina i torna-ho a provar.",
     "receive_code": "Rebre codi",
     "step1": {
+      "resend_failed": "No s'ha pogut tornar a enviar el codi",
       "resend_text": "No has rebut el codi? <resendBtn>Torna a enviar-lo</resendBtn>",
       "subtitle": "Introdueix el codi de verificació",
-      "title": "Autenticació"
+      "title": "Autenticació",
+      "validation": {
+        "length": "El codi ha de tenir 6 dígits",
+        "required": "El codi és obligatori"
+      }
     },
     "terms_acceptance": "He llegit i accepto els <2>Termes i Condicions</2> i la <6>Política de Privacitat.</6>"
   },
@@ -228,10 +297,6 @@
     "actions": {
       "reset_form": "Restableix el formulari",
       "toggle_sidebar": "Commuta la barra lateral"
-    },
-    "process_view": {
-      "date_format": "d 'de' MMMM, y",
-      "time_format": "p"
     },
     "usage": {
       "description": "Segueix l'ús de la teva organització respecte als seus límits.",
@@ -270,25 +335,17 @@
     "delete_title": "Elimina el compte"
   },
   "delete_my_account": "Elimina el meu compte",
+  "demo_banner": {
+    "full": "Entorn de demostració, només per a proves: els pagaments no són reals i les dades es poden esborrar en qualsevol moment. Votacions reals: <appLink>app.vocdoni.io</appLink>",
+    "short": "Votació de demostració, només per a proves."
+  },
   "description": "Descripció",
   "do_it_later": "Fes-ho més tard",
-  "draft_processes": "Esborranys",
   "drafts": {
-    "actions": "Accions",
-    "clone": "Clonar esborrany",
     "cloned_draft": "Esborrany clonat correctament",
     "cloned_draft_error": "Error clonant l'esborrany",
-    "delete": "Eliminar esborrany",
     "deleted_draft": "Esborrany eliminat correctament",
-    "edit": "Editar esborrany",
-    "empty": "No s'han trobat esborranys",
-    "empty_description": "Crea un esborrany per començar.",
-    "load_error": "No s'han pogut carregar els esborranys",
-    "load_error_description": "Torna-ho a provar.",
-    "not_defined": "No definit encara",
-    "question_type": {
-      "mixed": "Mixt"
-    }
+    "not_defined": "No definit encara"
   },
   "drag_handle": {
     "label": "Arrossega per reordenar"
@@ -321,10 +378,7 @@
   },
   "email": "Correu electrònic",
   "email_placeholder": "nom@email.com",
-  "end_date": "Data de finalització",
   "end_time": "Hora de finalització",
-  "end_vote": "Finalitza votació",
-  "ended_processes": "Acabats",
   "error": {
     "crash_description": "Recarrega la pàgina o torna al tauler.",
     "crash_title": "Alguna cosa ha anat malament",
@@ -340,6 +394,7 @@
     "not_found_description": "La pàgina que cerques no existeix o ha estat moguda.",
     "reload": "Recarrega",
     "return_to_home": "Torna a l'inici",
+    "service_unavailable": "El servei no està disponible temporalment. Torna-ho a provar d'aquí a uns minuts.",
     "title": "Error"
   },
   "footer": {
@@ -381,6 +436,8 @@
         "invalid_birth_date": "La data de naixement no pot ser en el futur",
         "invalid_email": "Adreça de correu electrònic no vàlida",
         "invalid_phone": "Número de telèfon no vàlid",
+        "name_or_surname": "Escriu el nom o el cognom. Cal almenys un dels dos.",
+        "name_required": "Escriu el nom. És l'única dada que cal.",
         "password_requirements": "Utilitza almenys 6 caràcters, amb una lletra i un número."
       }
     },
@@ -410,67 +467,6 @@
       "voting_issue": "Problema de votació"
     }
   },
-  "google_oauth_conflict_error": "Ja existeix un compte amb aquest correu electrònic. Si us plau, inicia sessió amb el teu mètode existent.",
-  "google_oauth_error": "Error d'OAuth de Google",
-  "google_oauth_error_description": "Error d'OAuth de Google, si us plau torna-ho a provar",
-  "group": {
-    "actions": {
-      "cancel": "Cancel·la",
-      "create_vote": "Crea una votació",
-      "delete": "Elimina",
-      "delete_confirm_description": "Segur que vols eliminar <bold>{{title}}</bold>? Aquesta acció no es pot desfer i eliminarà permanentment el grup de la teva organització.",
-      "delete_confirm_title": "Eliminar grup",
-      "delete_error": "Error en eliminar el grup",
-      "delete_group": "Elimina el grup",
-      "delete_success": "Grup eliminat correctament",
-      "edit_description": "Actualitza el nom i la descripció d'aquest grup.",
-      "edit_error": "Error en actualitzar el grup",
-      "edit_success": "Grup actualitzat correctament",
-      "history": "Historial",
-      "view_members": "Mostra els membres"
-    },
-    "actions_description": "Quan es crea una nova votació, el sistema pren una instantània dels membres del grup en aquell moment. Qualsevol canvi posterior a la llista de membres no afectarà el cens creat.",
-    "actions_title": "Accions",
-    "create_vote": "Crea una votació",
-    "created_on": "Creat el {{ date }}",
-    "delete_group": "Elimina el grup",
-    "delete_member": {
-      "subtitle_one": "Segur que vols eliminar aquest membre?",
-      "subtitle_many": "Segur que vols eliminar {{ count }} membres?",
-      "subtitle_other": "Segur que vols eliminar {{ count }} membres?",
-      "title": "Elimina membres"
-    },
-    "email": "Correu electrònic",
-    "members": {
-      "empty": "No s'han trobat membres",
-      "empty_description": "Afegeix membres per veure'ls aquí.",
-      "error": "No s'han pogut carregar els membres del grup"
-    },
-    "members_one": "un únic membre",
-    "members_many": "{{ count }} membres",
-    "members_other": "{{ count }} membres",
-    "name": "Nom"
-  },
-  "groups_board": {
-    "auto_group": {
-      "description": "Inclou automàticament tots els membres de la teva organització.",
-      "title": "Tots els membres"
-    },
-    "create_group": "Crea un grup nou per començar.",
-    "history": {
-      "close": "Tanca",
-      "description": "Mostra l'historial d'aquest grup i dels seus censos associats",
-      "title": "Historial de {{ title }}"
-    },
-    "info": {
-      "description": "Els grups són col·leccions de membres dins de la teva base de membres que es poden utilitzar per crear censos per als processos de votació.",
-      "extra": "Quan inicies una votació, es crea un cens com una instantània temporal del grup. Qualsevol canvi posterior al grup no afectarà els censos existents, però es reflectirà en els futurs processos de votació.",
-      "title": "Quant als grups"
-    },
-    "load_error": "No s'han pogut carregar els grups",
-    "load_more": "Carrega'n més",
-    "no_groups": "No s'ha trobat cap grup"
-  },
   "head": {
     "description": "Crea, gestiona i integra eleccions segures i verificables d'extrem a extrem amb Vocdoni. Una plataforma flexible perquè organitzacions, governs i desenvolupadors impulsin la votació digital i la presa de decisions de confiança.",
     "title": "Vocdoni | Infraestructura de votació segura i verificable"
@@ -479,21 +475,6 @@
     "support": {
       "btn_watch": "Programa una trucada"
     }
-  },
-  "import_progress": {
-    "completed_with_errors": "Importació completada amb errors",
-    "completed_with_errors_description": "Les teves dades d'usuari s'han importat, però han ocorregut alguns errors i, a causa d'això, alguns usuaris tenen camps buits.",
-    "description": "Les dades dels teus membres s'estan important. Això pot trigar uns minuts depenent de la mida del fitxer.",
-    "error_description": "S'ha produït un error en importar les dades dels membres. Si us plau, torna-ho a provar més tard.",
-    "error_modal_title": "Errors d'importació",
-    "error_title": "Error d'importació",
-    "note": "Pots tancar aquesta pàgina amb seguretat. Rebràs un correu electrònic quan s'hagi completat.",
-    "success_description": "Ja pots començar a utilitzar els membres importats.",
-    "success_title": "Les dades dels teus membres s'han importat correctament.",
-    "title": "Importació de la base de membres en curs",
-    "view_errors_one": "Mostra {{count}} error",
-    "view_errors_many": "Mostra {{count}} errors",
-    "view_errors_other": "Mostra {{count}} errors"
   },
   "integrators": {
     "api_keys": {
@@ -652,169 +633,547 @@
   "logout": "Tanca la sessió",
   "memberbase": {
     "add_member": {
-      "button": "Afegeix un membre",
-      "description": "Omple les dades del membre a continuació.",
+      "done": "Fet, tanca",
       "error": "Error en afegir el membre.",
-      "success": "Membre afegit correctament!",
-      "title": "Afegir membre"
+      "save": "Desa el membre",
+      "save_and_add": "Desa i afegeix-ne un altre",
+      "success": "Has afegit {{name}}.",
+      "success_hidden": "Si no el veus, esborra la cerca o els filtres."
     },
     "delete_member": {
-      "cancel": "Cancel·la",
-      "delete": "Elimina",
+      "and_more_one": "i {{count}} més",
+      "and_more_many": "i {{count}} més",
+      "and_more_other": "i {{count}} més",
+      "cancel": "No, torna enrere",
+      "delete_one": "Elimina el membre",
+      "delete_many": "Elimina {{count}} membres",
+      "delete_other": "Elimina {{count}} membres",
       "error_one": "Error en eliminar el membre",
       "error_many": "Error en eliminar els membres",
       "error_other": "Error en eliminar els membres",
       "loading": "S'estan carregant els membres per eliminar...",
-      "subtitle_one": "Segur que vols eliminar {{count}} membre? Aquesta acció no es pot desfer.",
-      "subtitle_many": "Segur que vols eliminar {{count}} membres? Aquesta acció no es pot desfer.",
-      "subtitle_other": "Segur que vols eliminar {{count}} membres? Aquesta acció no es pot desfer.",
+      "subtitle": "S'eliminaran de la llista de membres i de tots els censos on són. Aquesta acció no es pot desfer.",
       "success_one": "Membre eliminat correctament",
       "success_many": "Membres eliminats correctament",
       "success_other": "Membres eliminats correctament",
-      "title": "Eliminar membres"
-    },
-    "download_template": {
-      "subtitle": "Descarrega la plantilla amb les columnes que hagis escollit, afegeix-hi les dades dels membres i puja el fitxer per configurar la teva base de membres. Un cop estigui llesta, podràs començar a crear votacions.",
-      "title": "Descarregar plantilla d'importació"
+      "title_one": "Vols eliminar {{name}}?",
+      "title_many": "Vols eliminar {{count}} membres?",
+      "title_other": "Vols eliminar {{count}} membres?"
     },
     "edit_member": {
-      "description": "Edita les dades del membre a continuació.",
       "error": "Error en actualitzar el membre.",
       "missing_id": "Cal l'id del membre per editar-lo.",
-      "success": "Membre actualitzat correctament!",
-      "title": "Editar membre"
+      "success": "Membre actualitzat correctament!"
     },
     "form": {
-      "cancel": "Cancel·la",
+      "field_error": "Revisa aquest valor",
+      "less": "Amaga el pes del vot i la contrasenya",
+      "more": "Més dades: pes del vot i contrasenya",
+      "national_id_hidden": "Número d'identificació amagat. Escriu-ne un de nou per substituir-lo.",
+      "national_id_will_be_removed": "El número d'identificació desat s'eliminarà en desar.",
+      "password_hint": "Només per a votacions que demanen contrasenya. 6 caràcters o més, amb una lletra i un número.",
       "password_set": "Hi ha una contrasenya desada. Escriu-ne una de nova per substituir-la.",
       "password_will_be_removed": "La contrasenya desada s'eliminarà en desar.",
+      "phone_hint": "Amb el prefix internacional.",
       "phone_warning": "Número de telèfon ocult. Qualsevol canvi aquí el sobreescriurà.",
       "phone_will_be_removed": "El número de telèfon desat s'eliminarà en desar.",
-      "save": "Desa els canvis"
-    },
-    "groups": {
-      "title": "Grups"
+      "required": "(obligatori)",
+      "save": "Desa els canvis",
+      "weight_hint": "Només per a votacions amb vot ponderat."
     },
     "import": {
+      "name_rows_skipped_one": "{{count}} fila no s'ha importat perquè no té nom ni cognom: línia {{lines}}.",
+      "name_rows_skipped_many": "{{count}} files no s'han importat perquè no tenen nom ni cognom: línies {{lines}}.",
+      "name_rows_skipped_other": "{{count}} files no s'han importat perquè no tenen nom ni cognom: línies {{lines}}.",
       "password_rows_skipped_one": "{{count}} fila no s'ha importat perquè la seva contrasenya no compleix els requisits (almenys 6 caràcters, amb una lletra i un número): línia {{lines}}.",
       "password_rows_skipped_many": "{{count}} files no s'han importat perquè la seva contrasenya no compleix els requisits (almenys 6 caràcters, amb una lletra i un número): línies {{lines}}.",
       "password_rows_skipped_other": "{{count}} files no s'han importat perquè la seva contrasenya no compleix els requisits (almenys 6 caràcters, amb una lletra i un número): línies {{lines}}."
     },
-    "import_file": {
-      "subtitle": "Importa el teu fitxer CSV, XLS, XLSX o ODS amb les dades dels membres. Assegura't que les capçaleres de les columnes coincideixin amb la plantilla per fer un mapatge correcte.",
-      "title": "Importar fitxer"
-    },
-    "importer": {
-      "button": "Importa",
-      "cancel": "Cancel·la",
-      "data_preview": "Vista prèvia de les dades",
-      "download_template_btn": "Descarregar plantilla",
-      "error": {
-        "invalid_file_type": "Aquest tipus de fitxer no és compatible. Puja un fitxer .csv, .xlsx, .xls o .ods.",
-        "read_failed": "No hem pogut llegir aquest fitxer. Comprova que sigui un CSV o un full de càlcul vàlid i torna-ho a provar."
-      },
-      "field_mapper": {
-        "empty": "-- No importar --",
-        "placeholder": "Selecciona una columna"
-      },
-      "included_columns": "Selecciona les columnes a incloure:",
-      "map_columns": {
-        "subtitle": "Mapeja les columnes del teu fitxer amb els camps corresponents del nostre sistema. Els camps obligatoris estan marcats amb un asterisc (*).",
-        "title": "Mapejar columnes"
-      },
-      "reset": "Restableix la importació",
-      "select_at_least_one_column": "Selecciona almenys una columna per descarregar la plantilla.",
-      "submit": "Importa dades",
-      "subtitle": "Descarrega una plantilla o importa el teu propi fitxer CSV, XLS, XLSX o ODS per afegir membres.",
-      "title": "Importar membres",
-      "warning": {
-        "subtitle": "La informació de les columnes que no es relacionin no s'importarà.",
-        "title": "Avís"
-      }
-    },
     "members": {
-      "title": "Membres"
+      "title": "Tots els membres"
     },
-    "subtitle": "Gestiona els membres de la teva organització i crea grups",
-    "title": "Base de membres"
+    "title": "Membres"
   },
   "members": {
+    "add": {
+      "import": "Importa un fitxer",
+      "import_hint": "Excel o CSV, amb molts membres alhora",
+      "one": "Afegeix un membre a mà",
+      "one_hint": "Un de sol, escrivint les seves dades",
+      "open": "Afegeix membres"
+    },
+    "censuses": {
+      "add_dialog": {
+        "all_in": "Tots els membres ja són en aquest cens.",
+        "already_in": "Ja és en aquest cens",
+        "more": "Mostrem els primers 100 de {{total, number}}. Cerca un nom per trobar-ne més.",
+        "none": "Cap membre coincideix amb «{{search}}».",
+        "submit_one": "Afegeix {{count}} membre",
+        "submit_many": "Afegeix {{count}} membres",
+        "submit_other": "Afegeix {{count}} membres",
+        "title": "Afegeix membres a «{{name}}»"
+      },
+      "add_error": "No s'han pogut afegir els membres",
+      "add_members": "Afegeix membres",
+      "add_members_to_census": "Afegeix membres al cens",
+      "add_to": "Afegeix a un cens",
+      "added": "Els membres seleccionats ja són a «{{name}}».",
+      "all_members": "Tots els membres",
+      "create_error": "No s'ha pogut crear el cens",
+      "create_name": "Nom del nou cens",
+      "create_placeholder": "Cens nou",
+      "create_submit": "Crea",
+      "create_vote": "Fes una votació amb aquest cens",
+      "create_vote_all": "Fes una votació amb tots els membres",
+      "create_vote_empty": "Afegeix membres al cens per poder fer una votació.",
+      "created_one": "Has creat el cens «{{name}}». Té {{count}} membre.",
+      "created_many": "Has creat el cens «{{name}}». Té {{count}} membres.",
+      "created_other": "Has creat el cens «{{name}}». Té {{count}} membres.",
+      "created_empty": "Has creat el cens «{{name}}». Encara no té membres.",
+      "delete": {
+        "confirm": "Elimina el cens",
+        "description": "Els membres no s'eliminen.",
+        "error": "No s'ha pogut eliminar el cens",
+        "title": "Vols eliminar «{{name}}»?",
+        "warning": "Hi ha votacions que fan servir aquest cens: els seus membres deixaran de poder-hi votar.",
+        "warning_draft": "L'esborrany «{{name}}» es quedarà sense cens.",
+        "warning_live": "Hi ha votacions que no han acabat i fan servir aquest cens: els seus membres deixaran de poder-hi votar: {{votes}}."
+      },
+      "delete_named": "Elimina «{{name}}»",
+      "deleted": "Has eliminat el cens «{{name}}».",
+      "duplicate_error": "No s'ha pogut duplicar el cens",
+      "duplicate_named": "Duplica «{{name}}»",
+      "duplicated": "Has duplicat «{{name}}» com a «{{duplicate}}».",
+      "edit": "Edita els censos",
+      "edit_done": "Fet, torna a la llista",
+      "empty": "Encara no tens cap cens. Crea el primer a sota.",
+      "empty_census": "Aquest cens encara no té membres.",
+      "error": {
+        "signed": "Alguns d'aquests membres ja tenen la papereta d'una votació en marxa i no poden sortir del cens fins que acabi."
+      },
+      "load_error": "No s'han pogut carregar els censos",
+      "menu_item_one": "{{name}} · {{count, number}}",
+      "menu_item_many": "{{name}} · {{count, number}}",
+      "menu_item_other": "{{name}} · {{count, number}}",
+      "name_error": {
+        "duplicate": "Ja tens un cens que es diu així.",
+        "required": "El cens ha de tenir un nom.",
+        "too_long": "El nom és massa llarg. Fes-lo de 60 caràcters o menys."
+      },
+      "name_label": "Nom del cens",
+      "new": {
+        "from_all": "Tots els membres",
+        "from_census": "Els membres de «{{name}}»",
+        "from_label": "Etiqueta «{{name}}»",
+        "from_none": "Cap membre",
+        "from_selection_one": "El membre seleccionat",
+        "from_selection_many": "Els {{count}} membres seleccionats",
+        "from_selection_other": "Els {{count}} membres seleccionats",
+        "name_placeholder": "Per exemple, Assemblea de tardor",
+        "start_with": "Comença amb",
+        "submit": "Crea el cens",
+        "title": "Cens nou"
+      },
+      "new_item": "Cens nou…",
+      "remove": "Treu del cens",
+      "remove_confirm": {
+        "confirm": "Treu els membres",
+        "description": "Els membres es mantenen a la llista de membres i als altres censos on són.",
+        "title": "Vols treure'ls de «{{name}}»?",
+        "warning": "Hi ha votacions que fan servir aquest cens: aquests membres deixaran de poder-hi votar.",
+        "warning_live": "Hi ha votacions que no han acabat i fan servir aquest cens, i aquests membres deixaran de poder-hi votar: {{votes}}."
+      },
+      "remove_error": "No s'han pogut treure els membres",
+      "removed_one": "{{count}} membre tret de «{{name}}».",
+      "removed_many": "{{count}} membres trets de «{{name}}».",
+      "removed_other": "{{count}} membres trets de «{{name}}».",
+      "rename_error": "No s'ha pogut canviar el nom del cens",
+      "rename_named": "Canvia el nom de «{{name}}»",
+      "renamed": "«{{old}}» ara es diu «{{name}}».",
+      "save_name": "Desa el nom",
+      "title": "Censos",
+      "votes": {
+        "count_one": "Fet servir en {{count, number}} votació",
+        "count_many": "Fet servir en {{count, number}} votacions",
+        "count_other": "Fet servir en {{count, number}} votacions",
+        "note": "Les votacions segueixen aquest cens: afegir o treure membres també canvia les votacions que no han acabat.",
+        "title": "Votacions amb aquest cens"
+      }
+    },
+    "detail": {
+      "close": "Tanca",
+      "delete": "Elimina",
+      "discard": "Descarta els canvis",
+      "discard_description": "Els canvis d'aquest membre no s'han desat.",
+      "discard_title": "Descarta els canvis?"
+    },
+    "empty": {
+      "clear_filters": "Treu els filtres i la cerca",
+      "clear_search": "Esborra la cerca",
+      "first_description": "Importa la teva llista o afegeix-los d'un en un.",
+      "first_importing": "Els teus membres es mostraran aquí quan acabi la importació.",
+      "first_title": "Encara no tens cap membre",
+      "no_match_filters": "Cap membre compleix tots els filtres que has definit.",
+      "no_match_search": "Cap membre té «{{search}}» al nom, correu, número, DNI o naixement.",
+      "no_match_title": "Cap membre coincideix"
+    },
     "fields": {
-      "birth_date": "Data de Naixement",
+      "birth_date": "Data de naixement",
       "email": "Correu electrònic",
       "firstname": "Nom",
-      "member_number": "Número de Soci",
+      "labels": "Etiquetes",
+      "member_number": "Número de soci",
       "national_id": "Document d'Identitat",
+      "on_file": "Desat (ocult per privacitat)",
       "password": "Contrasenya",
       "phone": "Telèfon",
       "surname": "Cognom",
       "weight": "Poder de votació (Pes)"
     },
+    "import": {
+      "back": "Enrere",
+      "banner": {
+        "dismiss": "Tanca",
+        "done_one": "Importació acabada: {{formattedCount}} membre afegit.",
+        "done_many": "Importació acabada: {{formattedCount}} membres afegits.",
+        "done_other": "Importació acabada: {{formattedCount}} membres afegits.",
+        "done_with_errors_one": "Importació acabada, però una fila tenia un valor que no hem pogut fer servir.",
+        "done_with_errors_many": "Importació acabada, però {{count}} files tenien valors que no hem pogut fer servir.",
+        "done_with_errors_other": "Importació acabada, però {{count}} files tenien valors que no hem pogut fer servir.",
+        "errors_title": "Problemes de la importació",
+        "failed": "La importació no s'ha acabat. Torna-ho a provar, o parla amb nosaltres si continua passant.",
+        "label": "Progrés de la importació",
+        "running": "Important els teus membres… Pots sortir d'aquesta pàgina: t'enviarem un correu quan acabi.",
+        "view_errors_one": "Mostra el problema",
+        "view_errors_many": "Mostra els {{count}} problemes",
+        "view_errors_other": "Mostra els {{count}} problemes"
+      },
+      "change_file": "Tria un altre fitxer",
+      "continue": "Continua",
+      "done": {
+        "added_one": "{{formattedCount}} membre afegit",
+        "added_many": "{{formattedCount}} membres afegits",
+        "added_other": "{{formattedCount}} membres afegits",
+        "again": "Importa un altre fitxer",
+        "back": "Torna",
+        "back_to_draft": "Torna al teu esborrany",
+        "back_to_members": "Torna als membres",
+        "back_to_vote": "Torna a la votació",
+        "back_while": "Torna a Membres mentre s'acaba",
+        "batch_check": "Revisa la llista abans d'importar-les de nou.",
+        "batch_title_one": "Una fila potser no s'ha importat",
+        "batch_title_many": "{{count}} files potser no s'han importat",
+        "batch_title_other": "{{count}} files potser no s'han importat",
+        "check_again": "Torna a comprovar",
+        "create_vote": "Crea una votació amb tothom",
+        "download_failed_one": "Baixa la fila",
+        "download_failed_many": "Baixa les {{count}} files",
+        "download_failed_other": "Baixa les {{count}} files",
+        "failed_batch": "Potser no s'ha importat.",
+        "failed_birth_date": "No hem pogut llegir la data de naixement, així que s'ha deixat fora.",
+        "failed_email": "El correu no és vàlid, així que s'ha deixat fora.",
+        "failed_heading": "No s'ha pogut importar",
+        "failed_phone": "El mòbil no és vàlid, així que s'ha deixat fora.",
+        "failed_title_one": "Una fila s'ha importat sense un valor que no hem pogut fer servir",
+        "failed_title_many": "{{count}} files s'han importat sense un valor que no hem pogut fer servir",
+        "failed_title_other": "{{count}} files s'han importat sense un valor que no hem pogut fer servir",
+        "from_file": "Del fitxer {{file}}",
+        "go_to_members": "Ves a Membres",
+        "importing": "S'estan important els membres",
+        "job_failed": "La importació no s'ha acabat. Torna-ho a provar, o parla amb nosaltres si continua passant.",
+        "leave": "La importació continua sola. Quan tornis, aquí i a Membres hi veuràs com ha anat. També t'enviem un correu quan acabi.",
+        "leave_title": "Pots sortir d'aquesta pàgina o tancar-la.",
+        "more_failed_one": "I {{count}} més a la descàrrega.",
+        "more_failed_many": "I {{count}} més a la descàrrega.",
+        "more_failed_other": "I {{count}} més a la descàrrega.",
+        "partial": "Pot ser que alguns membres ja s'hagin afegit. Comprova la llista abans de tornar a importar aquest fitxer.",
+        "partial_heading": "La importació s'ha aturat abans d'acabar",
+        "problem_column": "Problema",
+        "receipt_dates_one": "Hem llegit una data de naixement escrita amb el dia primer (31/12/1990).",
+        "receipt_dates_many": "Hem llegit {{formattedCount}} dates de naixement escrites amb el dia primer (31/12/1990).",
+        "receipt_dates_other": "Hem llegit {{formattedCount}} dates de naixement escrites amb el dia primer (31/12/1990).",
+        "receipt_duplicates_one": "Hem deixat fora una fila repetida, com has triat.",
+        "receipt_duplicates_many": "Hem deixat fora {{count}} files repetides, com has triat.",
+        "receipt_duplicates_other": "Hem deixat fora {{count}} files repetides, com has triat.",
+        "receipt_encoding": "Hem llegit bé els accents del teu fitxer (estava desat en un format antic de Windows).",
+        "receipt_extra": "Hem guardat {{columns}} com a informació addicional.",
+        "receipt_leading_zeros_one": "Hem mantingut els zeros inicials d'un valor, com ara 00123.",
+        "receipt_leading_zeros_many": "Hem mantingut els zeros inicials de {{formattedCount}} valors, com ara 00123.",
+        "receipt_leading_zeros_other": "Hem mantingut els zeros inicials de {{formattedCount}} valors, com ara 00123.",
+        "receipt_left_out": "Hem deixat fora {{columns}}, com has triat.",
+        "receipt_matched": "Hem associat {{matched}} de {{total}} columnes: {{columns}}.",
+        "receipt_title": "El que hem fet per tu",
+        "receipt_title_rows_one": "Hem saltat la fila de títol que hi havia sobre els noms de les columnes.",
+        "receipt_title_rows_many": "Hem saltat les {{count}} files de títol que hi havia sobre els noms de les columnes.",
+        "receipt_title_rows_other": "Hem saltat les {{count}} files de títol que hi havia sobre els noms de les columnes.",
+        "receipt_trimmed_one": "Hem tret els espais sobrants d'una cel·la.",
+        "receipt_trimmed_many": "Hem tret els espais sobrants de {{formattedCount}} cel·les.",
+        "receipt_trimmed_other": "Hem tret els espais sobrants de {{formattedCount}} cel·les.",
+        "rows": "Fila {{done}} de {{total}}",
+        "unknown": "Hem perdut el contacte amb la importació. Pot ser que encara estigui en marxa o que ja hagi acabat: comprova la llista a Membres abans de tornar a importar aquest fitxer.",
+        "unknown_heading": "No sabem com va la importació"
+      },
+      "failed": "No s'ha pogut iniciar la importació",
+      "leave": {
+        "confirm": "Sí, surt sense importar",
+        "description": "No s'ha importat res ni s'ha canviat cap membre. Si surts ara, es perd el que havies triat per a aquest fitxer i l'hauràs de tornar a triar.",
+        "stay": "Continua amb el fitxer",
+        "title": "Vols deixar-ho estar?"
+      },
+      "match": {
+        "all_matched": "Les hem reconegut totes pel nom.",
+        "continue": "Continua: comprova els membres",
+        "extra": "Guarda com a informació addicional",
+        "fields": "Camps del membre",
+        "first_values": "Primers valors",
+        "imported_as": "S'importa com a",
+        "intro": "Hem associat {{matched}} de {{total}} columnes. Revisa-les i continua.",
+        "missing_name": "Per continuar, tria quina columna té el nom.",
+        "no_values": "Buida",
+        "sensitive": "Dades sensibles?",
+        "sensitive_kept": "Algunes columnes que conserves semblen dades de salut, bancàries o notes privades. Conserva-les només si les necessites per a les teves votacions.",
+        "skip": "No importis",
+        "title_one": "S'importa {{count}} columna",
+        "title_many": "S'importen {{count}} columnes",
+        "title_other": "S'importen {{count}} columnes",
+        "your_column": "La teva columna"
+      },
+      "one": {
+        "description": "Per a una alta al taulell: escrius les seves dades i ja és a la llista.",
+        "title": "Afegeix un membre"
+      },
+      "privacy": "El fitxer es llegeix al teu navegador. Només s'envien les columnes que conserves.",
+      "review": {
+        "all_rows": "Totes les files",
+        "duplicate_same": "Coincideix: {{fields}}",
+        "duplicates_title_one": "La mateixa persona dues vegades?",
+        "duplicates_title_many": "La mateixa persona dues vegades? ({{count}})",
+        "duplicates_title_other": "La mateixa persona dues vegades? ({{count}})",
+        "edit_label": "{{field}}, fila {{row}}",
+        "filter_label": "Files que es mostren",
+        "fix_email": "Aquest correu no és vàlid. Corregeix-lo, o s'importarà sense.",
+        "fix_name": "Afegeix-hi el nom o el cognom, o la fila no s'importarà.",
+        "fix_password": "Aquesta contrasenya és massa feble: utilitza almenys 6 caràcters, amb una lletra i un número, o la fila no s'importarà.",
+        "fix_phone": "Aquest mòbil no és vàlid. Fes servir xifres, amb el prefix del país (+34…) si és de l'estranger.",
+        "fixed": "Corregit",
+        "keep_all": "Conserva-les totes",
+        "keep_both": "Conserva-les totes dues",
+        "keep_first": "Conserva la primera",
+        "keep_label": "Quina vols conservar",
+        "keep_last": "Conserva l'última",
+        "name": "Nom",
+        "no_name": "Sense nom",
+        "no_problems": "Ja no queden problemes a les files.",
+        "note": "Les files amb problemes s'importen sense el valor incorrecte.",
+        "ok": "A punt",
+        "placeholder_email": "Correu electrònic",
+        "placeholder_name": "Nom",
+        "placeholder_phone": "Mòbil",
+        "problem_rows": "Només les files amb problemes",
+        "ready_email": "Pot rebre un codi per correu",
+        "ready_none": "Encara cap",
+        "ready_sms": "Només per SMS",
+        "row": "Fila",
+        "row_number": "Fila {{row}}",
+        "show_more_one": "Mostra'n {{count}} més",
+        "show_more_many": "Mostra'n {{count}} més",
+        "show_more_other": "Mostra'n {{count}} més",
+        "submit_one": "Importa {{formattedCount}} membre",
+        "submit_many": "Importa {{formattedCount}} membres",
+        "submit_other": "Importa {{formattedCount}} membres",
+        "value": "Valor",
+        "what_to_fix": "Què cal corregir"
+      },
+      "steps": {
+        "check": "Revisa",
+        "file": "Fitxer",
+        "import": "Importa",
+        "label": "Passos de la importació"
+      },
+      "sub_match": "Hem relacionat cada columna del teu fitxer amb una dada. Si alguna no és correcta, canvia-la.",
+      "sub_review": "Això és el que passarà quan premis el botó de baix.",
+      "sub_upload_one": "Ara tens {{count}} membre.",
+      "sub_upload_many": "Ara tens {{count}} membres.",
+      "sub_upload_other": "Ara tens {{count}} membres.",
+      "sub_upload_none": "Encara no tens cap membre. Importa la teva llista o afegeix-los d'un en un.",
+      "title": "Afegeix membres",
+      "title_done": "Resultat de la importació",
+      "title_match": "Què hi ha a cada columna?",
+      "title_review": "Comprova els membres",
+      "title_running": "S'està important",
+      "upload": {
+        "book_call": "Reserva una trucada",
+        "empty": "Aquest fitxer sembla buit.",
+        "intro": "Importa la teva llista de membres. Al pas següent indicaràs quina dada hi ha a cada columna.",
+        "invalid_type": "Format de fitxer incorrecte. Cal un fitxer CSV, XLS, XLSX o ODS.",
+        "large_file": "Fitxer gran? El podem importar amb tu en una trucada de 20 minuts.",
+        "no_rows": "Només hi ha la fila amb els noms de les columnes i cap membre a sota. Comprova que has exportat la llista sencera.",
+        "read_failed": "No hem pogut llegir aquest fitxer. Comprova que sigui un full de càlcul o un CSV i torna-ho a provar.",
+        "summary_one": "{{formattedCount}} fila amb un membre · {{columns}} columnes",
+        "summary_many": "{{formattedCount}} files amb membres · {{columns}} columnes",
+        "summary_other": "{{formattedCount}} files amb membres · {{columns}} columnes",
+        "template_csv": "CSV (.csv)",
+        "template_hint": "Encara no tens cap fitxer? Baixa la plantilla, omple-la i torna.",
+        "template_xlsx": "Excel (.xlsx)",
+        "title": "Importa un fitxer",
+        "too_big": "Aquest fitxer fa més de {{size}} MB. Divideix-lo en fitxers més petits i importa'ls d'un en un.",
+        "too_many_rows": "Aquest fitxer té més de {{rows}} files. Divideix-lo en fitxers més petits i importa'ls d'un en un.",
+        "untitled_column": "Columna {{letter}}"
+      }
+    },
+    "labels": {
+      "bulk": {
+        "added_one": "Has afegit «{{name}}» a {{count}} membre.",
+        "added_many": "Has afegit «{{name}}» a {{count}} membres.",
+        "added_other": "Has afegit «{{name}}» a {{count}} membres.",
+        "added_none": "Tots els membres seleccionats ja tenien «{{name}}».",
+        "added_some_one": "Has afegit «{{name}}» a {{count}} membre. Els altres {{others}} ja la tenien.",
+        "added_some_many": "Has afegit «{{name}}» a {{count}} membres. Els altres {{others}} ja la tenien.",
+        "added_some_other": "Has afegit «{{name}}» a {{count}} membres. Els altres {{others}} ja la tenien.",
+        "assign_error": "No s'han pogut canviar les etiquetes dels membres",
+        "create": "Crea una etiqueta",
+        "create_and_add": "Crea i afegeix",
+        "create_hint_one": "Es crea i s'afegeix al membre seleccionat.",
+        "create_hint_many": "Es crea i s'afegeix als {{count}} membres seleccionats.",
+        "create_hint_other": "Es crea i s'afegeix als {{count}} membres seleccionats.",
+        "done": "Fet",
+        "empty": "Encara no tens cap etiqueta. Crea'n una a sota.",
+        "hint": "Marca una etiqueta per afegir-la a tots els membres seleccionats. Desmarca-la per treure-la de tots.",
+        "open": "Etiquetes",
+        "removed_one": "Has tret «{{name}}» de {{count}} membre.",
+        "removed_many": "Has tret «{{name}}» de {{count}} membres.",
+        "removed_other": "Has tret «{{name}}» de {{count}} membres.",
+        "removed_none": "Cap dels membres seleccionats tenia «{{name}}».",
+        "state_all": "La tenen tots",
+        "state_none": "No la té cap",
+        "state_some_one": "La tenen {{have}} de {{count}}",
+        "state_some_many": "La tenen {{have}} de {{count}}",
+        "state_some_other": "La tenen {{have}} de {{count}}",
+        "title_one": "Etiquetes del membre seleccionat",
+        "title_many": "Etiquetes dels {{count}} membres seleccionats",
+        "title_other": "Etiquetes dels {{count}} membres seleccionats",
+        "title_plain": "Etiquetes dels membres seleccionats",
+        "undo": "Desfés",
+        "undo_error": "No s'ha pogut desfer el canvi",
+        "undone": "Fet. Les etiquetes tornen a ser com abans."
+      },
+      "create_error": "No s'ha pogut crear l'etiqueta",
+      "create_name": "Nom de la nova etiqueta",
+      "create_placeholder": "Etiqueta nova",
+      "create_submit": "Crea",
+      "delete": {
+        "confirm": "Elimina l'etiqueta",
+        "description_one": "1 membre perdrà aquesta etiqueta. Els membres no s'eliminen i els censos no canvien.",
+        "description_many": "{{count}} membres perdran aquesta etiqueta. Els membres no s'eliminen i els censos no canvien.",
+        "description_other": "{{count}} membres perdran aquesta etiqueta. Els membres no s'eliminen i els censos no canvien.",
+        "description_none": "Cap membre té aquesta etiqueta. Els membres no s'eliminen i els censos no canvien.",
+        "title": "Vols eliminar «{{name}}»?"
+      },
+      "delete_error": "No s'ha pogut eliminar l'etiqueta",
+      "delete_named": "Elimina «{{name}}»",
+      "deleted": "Has eliminat l'etiqueta «{{name}}».",
+      "detail": {
+        "empty": "Encara no tens cap etiqueta. Crea'n una a Etiquetes, a la llista de membres.",
+        "heading_one": "Etiquetes ({{count}})",
+        "heading_many": "Etiquetes ({{count}})",
+        "heading_other": "Etiquetes ({{count}})"
+      },
+      "edit": "Edita les etiquetes",
+      "edit_done": "Fet, torna a la llista",
+      "empty": "Encara no tens cap etiqueta. Crea la primera a sota.",
+      "error": {
+        "limit": "Has arribat al límit d'etiquetes. Elimina'n una per crear-ne una altra.",
+        "not_found": "Aquesta etiqueta ja no existeix. Potser l'han eliminat en un altre lloc."
+      },
+      "limit_hint_one": "Ja tens {{count}} etiqueta, el màxim. Per crear-ne una altra, elimina-la primer.",
+      "limit_hint_many": "Ja tens {{count}} etiquetes, el màxim. Per crear-ne una, elimina'n una primer.",
+      "limit_hint_other": "Ja tens {{count}} etiquetes, el màxim. Per crear-ne una, elimina'n una primer.",
+      "load_error": "No s'han pogut carregar les etiquetes",
+      "more_one": "i {{count}} més",
+      "more_many": "i {{count}} més",
+      "more_other": "i {{count}} més",
+      "more_names": "També {{names}}",
+      "name_error": {
+        "duplicate": "Ja tens una etiqueta que es diu així.",
+        "invalid": "El nom té caràcters no permesos, com un tabulador o un salt de línia.",
+        "required": "L'etiqueta ha de tenir un nom.",
+        "too_long": "El nom és massa llarg. Fes-lo de 28 caràcters o menys."
+      },
+      "name_label": "Nom de l'etiqueta",
+      "rename_error": "No s'ha pogut canviar el nom de l'etiqueta",
+      "rename_named": "Canvia el nom de «{{name}}»",
+      "renamed": "«{{old}}» ara es diu «{{name}}».",
+      "save_name": "Desa el nom",
+      "title": "Etiquetes"
+    },
     "list": {
       "empty_description": "Afegeix el teu primer membre per començar.",
-      "error": "No s'han pogut carregar els membres",
-      "no_search_results_description": "Prova d'ajustar els termes de cerca."
+      "error": "No s'han pogut carregar els membres"
+    },
+    "new": {
+      "close": "Tanca el membre nou",
+      "title": "Membre nou"
+    },
+    "quick_lists": {
+      "combine_hint": "Si en marques més d'una, es mostren els membres que les compleixen totes.",
+      "hint": "Es fan soles amb les dades de cada membre.",
+      "invalid_email": "Correu incomplet",
+      "no_contact": "Sense correu ni mòbil",
+      "no_email": "Sense correu",
+      "no_phone": "Sense mòbil",
+      "title": "Llistes ràpides",
+      "under_18": "Menors de 18",
+      "under_30": "Menors de 30"
+    },
+    "rail": {
+      "label": "Censos i filtres"
     },
     "table": {
-      "actions": "Accions",
-      "add_to_census": "Afegeix al cens",
-      "add_to_census_button_one": "Afegeix {{count}} membre",
-      "add_to_census_button_many": "Afegeix {{count}} membres",
-      "add_to_census_button_other": "Afegeix {{count}} membres",
-      "add_to_census_confirmation_one": "Afegiràs {{count}} membre al cens del procés \"{{process}}\".",
-      "add_to_census_confirmation_many": "Afegiràs {{count}} membres al cens del procés \"{{process}}\".",
-      "add_to_census_confirmation_other": "Afegiràs {{count}} membres al cens del procés \"{{process}}\".",
-      "add_to_census_description": "Selecciona un procés de votació actiu per afegir-hi els membres al seu cens.",
-      "add_to_census_error": "Error en afegir membres al cens",
-      "add_to_census_partial": "No s'han pogut afegir alguns membres.",
-      "add_to_census_success_one": "{{count}} membre afegit al cens",
-      "add_to_census_success_many": "{{count}} membres afegits al cens",
-      "add_to_census_success_other": "{{count}} membres afegits al cens",
-      "add_to_group": "Afegeix al grup",
-      "add_to_group_button_one": "Afegeix {{count}} membre",
-      "add_to_group_button_many": "Afegeix {{count}} membres",
-      "add_to_group_button_other": "Afegeix {{count}} membres",
-      "add_to_group_confirmation_one": "Afegiràs {{count}} membre al grup \"{{group}}\".",
-      "add_to_group_confirmation_many": "Afegiràs {{count}} membres al grup \"{{group}}\".",
-      "add_to_group_confirmation_other": "Afegiràs {{count}} membres al grup \"{{group}}\".",
-      "add_to_group_description": "Selecciona un grup on afegir els membres.",
-      "add_to_group_error": "Error en afegir membres al grup",
-      "add_to_group_success": "Membres afegits al grup correctament",
+      "all_selected_one": "Tots els {{count, number}} estan seleccionats.",
+      "all_selected_many": "Tots els {{count, number}} estan seleccionats.",
+      "all_selected_other": "Tots els {{count, number}} estan seleccionats.",
       "bulk_delete": "Elimina",
       "cancel": "Cancel·la",
+      "clear_search": "Esborra la cerca",
+      "clear_selection": "Treu la selecció",
       "clear_sort": "Esborra l'ordenació",
-      "create_group": "Crea un grup",
-      "create_group_error": "Error en crear el grup",
-      "create_group_form_description": "Crea un nou grup a partir dels membres seleccionats. Això els organitzarà per a futurs processos de votació.",
-      "create_group_form_title": "Crear un nou grup",
-      "create_group_success": "Grup creat correctament",
-      "delete": "Elimina",
-      "delete_all": "Elimina (Tots)",
-      "edit": "Edita",
-      "group_description": "Descripció (opcional)",
-      "group_description_placeholder": "Introdueix una descripció breu del grup",
-      "group_members": "Membres seleccionats",
-      "group_members_count_one": "un únic membre seleccionat",
-      "group_members_count_many": "{{count}} membres seleccionats",
-      "group_members_count_other": "{{count}} membres seleccionats",
-      "group_name": "Nom del grup",
-      "manage_columns": "Gestiona les columnes",
-      "manage_columns_description": "Personalitza quines columnes es mostren a la taula de membres.",
-      "no_active_processes": "No s'han trobat processos actius",
-      "no_filter_results": "No hi ha membres que coincideixin amb aquests atributs",
+      "close_card": "Tanca la fitxa: {{name}}",
+      "count_one": "{{count, number}} membre",
+      "count_many": "{{count, number}} membres",
+      "count_other": "{{count, number}} membres",
+      "count_of_one": "{{count, number}} membre de {{total, number}}",
+      "count_of_many": "{{count, number}} membres de {{total, number}}",
+      "count_of_other": "{{count, number}} membres de {{total, number}}",
+      "delete_all": "Elimina tots els membres",
+      "incomplete_email": "Correu incomplet",
+      "left_all_selected": "Ara només estan seleccionats els membres d'aquesta pàgina.",
+      "more_actions": "Més accions",
+      "no_contact": "Sense correu ni mòbil",
+      "no_email": "Sense correu",
+      "no_name": "Sense nom",
       "no_results": "No s'ha trobat cap membre",
-      "remaining_members_one": "+un més",
-      "remaining_members_many": "+{{count}} més",
-      "remaining_members_other": "+{{count}} més",
-      "search": "Cerca membres...",
+      "number_column": "Núm.",
+      "open_card": "Obre la fitxa: {{name}}",
+      "resolve_error": "No s'han pogut llegir els membres seleccionats.",
+      "resolve_retry": "Torna-ho a provar",
+      "resolving": "Preparant els membres…",
+      "search": "Nom, correu, número, DNI o naixement",
+      "search_label": "Cerca membres",
+      "search_locked": "Desa o descarta els canvis per cercar",
       "select_all": "Selecciona-ho tot",
-      "select_group": "Selecciona un grup",
-      "select_hint": "Selecciona membres per realitzar accions massives",
+      "select_all_census_one": "Selecciona tots els {{count, number}} d'aquest cens",
+      "select_all_census_many": "Selecciona tots els {{count, number}} d'aquest cens",
+      "select_all_census_other": "Selecciona tots els {{count, number}} d'aquest cens",
+      "select_all_matching_one": "Selecciona tots els {{count, number}} que coincideixen",
+      "select_all_matching_many": "Selecciona tots els {{count, number}} que coincideixen",
+      "select_all_matching_other": "Selecciona tots els {{count, number}} que coincideixen",
+      "select_all_members_one": "Selecciona tots els {{count, number}} membres",
+      "select_all_members_many": "Selecciona tots els {{count, number}} membres",
+      "select_all_members_other": "Selecciona tots els {{count, number}} membres",
       "select_member": "Selecciona {{name}}",
-      "select_process": "Selecciona un procés",
-      "selected_one": "Seleccionat: <strong>{{count}} membre</strong>",
-      "selected_many": "Seleccionats: <strong>{{count}} membres</strong>",
-      "selected_other": "Seleccionats: <strong>{{count}} membres</strong>",
+      "selected_short_one": "{{count}} seleccionat",
+      "selected_short_many": "{{count}} seleccionats",
+      "selected_short_other": "{{count}} seleccionats",
       "showing_members_one": "Mostrant {{from, number}}–{{to, number}} d'{{count, number}} membre",
       "showing_members_many": "Mostrant {{from, number}}–{{to, number}} de {{count, number}} membres",
       "showing_members_other": "Mostrant {{from, number}}–{{to, number}} de {{count, number}} membres",
@@ -825,13 +1184,15 @@
       "sorted_by_asc": "Ordenat per {{column}}, ascendent",
       "sorted_by_desc": "Ordenat per {{column}}, descendent",
       "this_member": "aquest membre",
-      "toggle_column": "Commuta la columna {{column}}"
+      "too_many": "Hi ha massa membres per afegir-los a un cens o eliminar-los de cop. Redueix la llista a menys membres.",
+      "too_many_census": "Hi ha massa membres per afegir-los a un cens. Redueix la llista a menys membres."
     }
   },
   "membership_size": {
     "selector_label": "Nombre de membres"
   },
   "menu": {
+    "close": "Tanca el menú",
     "collapse": "Contraure menú",
     "create": "Crear Procés",
     "dashboard": "Dashboard",
@@ -853,14 +1214,29 @@
   "new_password_placeholder": "Introdueix la teva nova contrasenya",
   "new_vote": "Nova votació",
   "new_voting": "Nova votació",
-  "no_results_filtering": "El filtre de cerca actual no retorna cap resultat",
   "not_registred_yet": "No tens un compte?",
   "oauth": {
+    "callback": {
+      "loading": "Iniciant la sessió…"
+    },
+    "error": {
+      "already_linked": "Aquest compte de Google ja està vinculat a un altre compte.",
+      "already_linked_self": "Google ja està vinculat a aquest compte.",
+      "denied": "L'inici de sessió amb Google s'ha cancel·lat.",
+      "email_mismatch": "Aquest compte de Google utilitza un correu electrònic diferent al d'aquest compte.",
+      "expired": "L'inici de sessió ha tardat massa o s'ha obert en una altra pestanya. Torneu-ho a intentar.",
+      "link_required": "Ja existeix un compte amb aquest correu electrònic. Inicieu sessió amb la contrasenya i vinculeu Google des de la pàgina del vostre compte.",
+      "maintenance": "Estem en manteniment programat. Torneu-ho a intentar d'aquí a uns minuts.",
+      "server": "Alguna cosa ha fallat. Torneu-ho a intentar.",
+      "title": "Error d'inici de sessió amb Google",
+      "unverified_email": "El correu electrònic del vostre compte de Google no s'ha verificat."
+    },
     "link": {
       "action": "Enllaça el compte de {{provider}}",
       "error": "No s'ha pogut enllaçar el proveïdor",
       "success": "Proveïdor enllaçat correctament"
     },
+    "linked_existing": "Google ara està vinculat al vostre compte existent.",
     "title": "Connecta comptes",
     "unlink": {
       "action": "Desenllaça {{provider}}",
@@ -976,7 +1352,6 @@
     "success": "Contrasenya actualitzada correctament"
   },
   "passwords_do_not_match": "Les contrasenyes no coincideixen",
-  "pause_vote": "Pausa votació",
   "payment": {
     "stripe_unavailable": "Els pagaments no estan disponibles temporalment. Torna-ho a provar més tard."
   },
@@ -986,7 +1361,6 @@
   },
   "please_check_email_to_verify": "Si us plau, comprova el teu correu electrònic per verificar el teu compte.",
   "preferences": "Preferències",
-  "preview": "Vista prèvia",
   "privacy_policy": "Política de Privacitat",
   "process": {
     "anonymity": {
@@ -1007,7 +1381,6 @@
         "title": "Vot privat"
       }
     },
-    "census": "Cens",
     "checkout": {
       "cancel_open": "Cancel·la el pagament obert",
       "check_again": "Torna a comprovar",
@@ -1073,22 +1446,20 @@
         "draft": "Esborrany"
       }
     },
-    "created_by": "Creat per",
     "date": {
       "ended": "Finalitzat",
       "ends": "Finalitza",
-      "relative": "{{ date, relative(past: fa %time; future: en %time) }}",
       "relative_inline": "{{ status }} {{ date, relative(past: fa %time; future: en %time) }}",
       "starts": "Comença el procés"
     },
     "extended_info": "Informació ampliada",
     "is_invalid": "Aquest procés té dades no vàlides i per tant no pot carregar-se",
-    "no_description": "No hi ha cap descripció proporcionada",
     "payment": {
       "error": {
         "census_growth_payment_in_progress": "Encara s'està processant el pagament d'un procés de votació que fa servir aquests membres. Torna-ho a provar quan acabi.",
         "census_growth_payment_required": "Aquests membres farien créixer el cens d'un procés de votació més enllà del que s'ha pagat. Ampliar-lo costa fins a {{amount}} més (sense IVA) i l'has de comprar abans d'afegir aquests membres.",
         "census_growth_payment_shortfall": "Aquests membres farien créixer el cens d'un procés de votació més enllà del que s'ha pagat. Ampliar-lo costa fins a {{amount}} més (sense IVA) i l'has de comprar abans d'afegir aquests membres. El teu wallet no cobreix {{shortfall}} d'aquest import.",
+        "census_growth_payment_wallet_covers": "Aquests membres farien créixer el cens d'un procés de votació més enllà del que s'ha pagat. Ampliar-lo costa fins a {{amount}} més (sense IVA) i s'ha de comprar abans d'afegir aquests membres. El wallet ho cobreix, així que es cobra del wallet sense pagament amb targeta.",
         "census_growth_quote_required": "Aquests membres farien que el cens d'un procés de votació superés els 50.000 votants, i això necessita un pressupost personalitzat. Contacta amb nosaltres per ampliar-lo.",
         "census_growth_spend_cap_reached": "Aquestes places al cens superarien el límit de despesa que l'integrador ha fixat per a aquesta organització. L'integrador l'ha d'apujar primer.",
         "census_growth_wallet_insufficient": "El wallet de l'integrador no cobreix el cost d'afegir aquests membres a un procés de votació. L'integrador que gestiona aquesta organització ha de recarregar primer el seu wallet.",
@@ -1262,17 +1633,9 @@
       "canceled": "Procés cancel·lat",
       "ended": "Finalitzat",
       "paused": "Procés en pausa",
-      "paused_description": "No és possible votar ara mateix.",
       "results": "Resultats disponibles",
       "unknown": "Desconegut",
       "upcoming": "Previst"
-    },
-    "success_modal": {
-      "btn": "Finalitzar",
-      "text": "<p>El teu vot ha estat emès i emmagatzemat de forma segura amb la tecnologia de Vocdoni. Pots comprovar-ho <verify>aquí</verify>.</p>",
-      "text_no_id": "<p>El teu vot s’ha emès correctament.</p>",
-      "text_no_link": "<p>El teu vot ha estat emès i emmagatzemat de forma segura amb la tecnologia de Vocdoni.</p>",
-      "title": "Vot emès correctament!"
     },
     "summary": {
       "countdown": "{{days}}d : {{hours}}h : {{minutes}}m",
@@ -1294,20 +1657,11 @@
       "tech_verifiability": "<b>Verificabilitat:</b> qualsevol participant pot comprovar que el seu vot ha estat correctament registrat i comptabilitzat, sense comprometre el secret del vot.",
       "time_remaining": "Temps restant per votar",
       "time_until_start": "Temps fins a l'inici",
-      "view_summary": "Vés al seguiment del procés",
       "votes_cast_one": "{{votes}} vot emès",
       "votes_cast_many": "{{votes}} vots emesos",
       "votes_cast_other": "{{votes}} vots emesos"
     },
-    "vote_failed": {
-      "close": "Tanca",
-      "none": "No s’ha registrat cap resposta. Torna-ho a provar.",
-      "partial": "Algunes respostes no s’han registrat. Torna a votar per enviar les restants.",
-      "title": "No s’ha pogut emetre el teu vot"
-    },
     "voters": "Votants",
-    "voting": "Estem processant el teu vot. Aquest procés trigarà uns segons. Si us plau, no tanquis ni actualitzis aquesta pàgina.",
-    "voting_label": "Enviant el teu vot",
     "voting_method": {
       "approval": "Aprovació",
       "budget": "Assignació pressupostària",
@@ -1320,12 +1674,6 @@
   "process_actions": {
     "manage": "Gestiona al tauler"
   },
-  "process_context": {
-    "clone_as_draft": "Clona com a esborrany",
-    "explorer": "Explorador",
-    "more_info": "Més informació",
-    "public_voting_page": "Pàgina pública de votació"
-  },
   "process_create": {
     "anonymity": {
       "title": "Votació anònima",
@@ -1333,6 +1681,10 @@
     },
     "auto_start": "Comença immediatament",
     "basic_configuration": "Configuració bàsica",
+    "blank_choice": {
+      "switch": "Afegeix una opció de vot en blanc",
+      "title": "Vot en blanc"
+    },
     "census": {
       "auth_missing": {
         "action": "Configura",
@@ -1340,18 +1692,19 @@
         "title": "L'autenticació dels votants no està configurada"
       },
       "auth_reset": {
-        "description": "Es va comprovar amb el grup anterior. Conservem les teves opcions: confirma-les per a aquest.",
+        "description": "S'havia comprovat amb el cens anterior. Les teves tries es mantenen: confirma-les per a aquest.",
         "title": "S'ha restablert l'autenticació dels votants"
       },
       "group": {
-        "no_groups": "Per començar una votació, primer has de crear un grup de votants elegibles a partir de la teva base de membres. <1>Crea'n un aquí</1>."
+        "no_groups": "Per fer una votació et cal un cens: la llista de membres que hi poden votar. <1>Crea'n un a Membres</1>."
       },
       "group_missing": {
-        "description": "Selecciona un grup de membres, configura l'autenticació dels votants i torna a publicar.",
+        "description": "Tria un cens i configura com s'identifiquen els votants, i torna a publicar.",
         "title": "Tria qui pot votar"
       },
       "memberbase": {
-        "label": "Selecciona un grup de membres per crear el cens"
+        "empty_hint": "Un cens sense membres no es pot fer servir en una votació. Afegeix-li membres primer.",
+        "label": "Tria un cens"
       },
       "status": {
         "ready": "A punt",
@@ -1367,7 +1720,7 @@
     "end_datetime": "Data i hora de finalització",
     "extra_configuration": "Configuració addicional",
     "group": {
-      "select": "Selecciona un grup"
+      "select": "Tria un cens"
     },
     "groups": {
       "scroll_to_load": "Desplaça't per carregar-ne més..."
@@ -1396,6 +1749,60 @@
     },
     "settings": "Configuració",
     "start_datetime": "Data i hora d'inici",
+    "voter_layout": {
+      "description": "Tria quan s'obre cada pregunta i com les recorren els votants.",
+      "edit": "Canvia",
+      "layout": {
+        "label": "Com es mostren les preguntes?",
+        "one_by_one": "Una per pantalla",
+        "one_by_one_help": "Els votants veuen una pregunta cada cop i voten cadascuna per separat. Ideal per a moltes preguntes o preguntes llargues.",
+        "together": "Totes en una pantalla",
+        "together_help": "Els votants veuen totes les preguntes juntes i emeten les respostes d'un sol cop. Una pregunta sense respondre és una abstenció. Ideal per a poques preguntes curtes."
+      },
+      "locked": "Aquest esborrany ja té aquesta configuració. Aquí no la pots canviar.",
+      "opening": {
+        "label": "Qui obre les preguntes?",
+        "paused": "Les obro jo",
+        "paused_help": "Les preguntes comencen en pausa. Les obres i les tanques des de la pàgina de la votació, una a una o en grups. Ideal per a una reunió en directe.",
+        "start": "Automàticament",
+        "start_help": "Totes les preguntes s'obren a l'inici i es tanquen quan acaba la votació. Ideal per a votacions que duren diversos dies."
+      },
+      "preview": {
+        "by_question_all": "Els votants poden recórrer totes les preguntes, una per pantalla, i votar cadascuna mentre està oberta. Les preguntes en pausa i les tancades mostren el seu estat.",
+        "by_question_together_all": "Els votants veuen totes les preguntes en una pantalla i voten les obertes. Les preguntes en pausa i les tancades mostren el seu estat.",
+        "closed": "Tancada",
+        "example": "Un exemple amb preguntes de mostra",
+        "hide": "Amaga la previsualització",
+        "one_by_one": "Els votants veuen una pregunta per pantalla i voten cadascuna per separat, o s'hi abstenen. Al final, un resum mostra cada pregunta amb el seu vot i el comprovant.",
+        "open": "Oberta ara",
+        "question": "Pregunta {{number}}",
+        "show": "Mostra la previsualització",
+        "step": "Pregunta {{current}} de {{total}}",
+        "title": "Què veuen els votants",
+        "together_all": "Els votants veuen totes les preguntes en una pantalla i emeten les respostes d'un sol cop. Una pregunta sense respondre és una abstenció. Si tanques una pregunta abans d'hora, continua visible per als votants, sense poder-la votar.",
+        "voted": "Votada",
+        "waiting": "Encara no s'ha obert"
+      },
+      "save": "Desa",
+      "summary": {
+        "layout": {
+          "label": "Com es mostren"
+        },
+        "opening": {
+          "label": "Obertura de les preguntes",
+          "paused": "Quan les obro jo",
+          "start": "Quan comença la votació"
+        }
+      },
+      "title": "Com veuen les preguntes els votants",
+      "usual": "Aquesta és la configuració habitual. Pots canviar-la fins que publiquis."
+    },
+    "voter_results": {
+      "help_all": "Qui vota veu el resultat de cada pregunta quan l'ha votada o quan es tanca, i tots els resultats quan acaba la votació. Els resultats ocults fins al final apareixen quan acaba la votació.",
+      "help_by_question": "Qui vota veu el resultat de cada pregunta quan l'ha votada o quan es tanca, i tots els resultats quan acaba la votació.",
+      "help_by_question_hidden": "Amb els resultats ocults, els votants els veuran tots quan acabi la votació.",
+      "label": "Mostra els resultats als votants"
+    },
     "weight": {
       "equal": "Una persona, un vot",
       "title": "Poder de votació",
@@ -1406,17 +1813,6 @@
       "accordion_title": "Adjunta un vídeo (opcional)",
       "title": "Vídeo en directe"
     }
-  },
-  "process_list": {
-    "end_date": "Data de finalització",
-    "not_yet": "Encara no",
-    "recount": "Recompte",
-    "results": "Resultats",
-    "results_live": "En directe",
-    "start_date": "Data d'inici",
-    "status": "Estat",
-    "title": "Títol",
-    "type": "Tipus"
   },
   "process_pdf": {
     "authentication": {
@@ -1526,6 +1922,8 @@
     "voting_process": {
       "card": {
         "abstain": "Abstenció",
+        "abstentions": "Identificats sense respondre",
+        "blank_votes": "Vots en blanc",
         "item": "Total de vots",
         "option": "Opció",
         "outcome_label": "Mètode de votació",
@@ -1561,10 +1959,6 @@
       "paragraph_4": "Un cop completat el procés de votació, els resultats finals i els registres rellevants del procés queden ancorats a la blockchain. Això fa que el procés sigui auditable i ajuda a garantir que l'informe publicat es pugui comparar amb registres tècnics públics."
     }
   },
-  "processes": {
-    "load_error": "No s'han pogut carregar els processos de votació",
-    "load_error_description": "Torna-ho a provar."
-  },
   "profile": {
     "error": "No s'ha pogut actualitzar el perfil",
     "success": "Perfil actualitzat correctament"
@@ -1574,26 +1968,14 @@
     "verify": "Verifica a l’explorador de la blockchain:",
     "verify_process": "Veure el procés"
   },
-  "questions_and_results": "Preguntes i resultats",
   "registration_failed": "El registre ha fallat",
   "registration_successful": "Registre completat correctament",
   "remove_avatar": "Elimina l'avatar",
   "reset_password_button": "Restableix la contrasenya",
-  "result_visibility": "Visibilitat dels resultats",
   "results_state": {
-    "enabled": "Habilitat",
     "hidden_until_end": "Ocults fins al final",
-    "live_results": "Resultats en directe",
-    "live_results_tooltip": "Aquest procés de votació mostra els resultats en directe. Tot i així, encara està en curs, per tant els resultats poden canviar abans que acabi la votació.",
-    "not_enabled": "No habilitat",
-    "results_available": "Resultats disponibles",
-    "secret_until_end": "Resultats pendents",
-    "secret_until_end_tooltip": "Els resultats estan ocults i només estaran disponibles un cop acabi la votació"
+    "live_results": "Resultats en directe"
   },
-  "results_type": {
-    "title": "Tipus de votació"
-  },
-  "resume_vote": "Reprèn",
   "role": {
     "full_access": {
       "badge": "(Accés complet)",
@@ -1601,7 +1983,7 @@
     },
     "manage_members_votes": {
       "badge": "(Gestiona membres i votacions)",
-      "description": "Pot gestionar membres, grups, censos i processos de votació."
+      "description": "Pot gestionar membres, censos i votacions."
     },
     "read_only": {
       "badge": "(Només lectura)",
@@ -1648,7 +2030,6 @@
   "signup_lastname": "Cognoms",
   "signup_subtitle": "Continua per accedir al teu compte",
   "signup_title": "Crea un compte",
-  "start_date": "Data d'inici",
   "start_time": "Hora d'inici",
   "support": "Suport",
   "support_chat": {
@@ -1678,7 +2059,6 @@
     "teaser_dismiss": "Descarta",
     "whatsapp": "Parla per WhatsApp"
   },
-  "switch_mode": "Canvia al mode {{ mode }}",
   "switch_organization": "Canvia d'organització",
   "system": "Sistema",
   "team": {
@@ -1723,6 +2103,10 @@
   },
   "terms_of_service": "Termes del Servei",
   "testimonials": {
+    "afa_collserola": {
+      "position": "Vocal de la Junta",
+      "text": "A l'AFA de l'Escola Collserola volíem que l'elecció de la Junta Directiva arribés a totes les famílies, no només a les que podien venir a l'assemblea. Cada família té les seves circumstàncies: horaris de feina, criatures petites, desplaçaments... Amb Vocdoni vam aconseguir que tothom pogués votar a distància, de manera senzilla i segura."
+    },
     "aguicat": {
       "company": "Associació de Guies Habilitats de Catalunya",
       "position": "Responsable de TI",
@@ -1766,9 +2150,17 @@
       "position": "Secretària Nacional d'Afiliació, Lluita Antirepressiva i Benestar Emocional",
       "text": "Fa anys que confiem en Vocdoni perquè ens ofereix un sistema segur, auditable i fàcil d'utilitzar, que ens permet organitzar votacions digitals amb totes les garanties i adaptades a les necessitats de la nostra organització."
     },
+    "foodcoop": {
+      "position": "Vocal del Consell Rector",
+      "text": "Moltes sòcies de FoodcoopBCN no sempre poden venir a l'assemblea, per feina, per cures o perquè viuen lluny. Amb el vot híbrid, 30 sòcies van seguir l'assemblea per streaming i van votar des de casa de forma segura. Són veus que una assemblea només presencial hauria deixat fora."
+    },
     "granollers": {
       "position": "Responsable de comunicació",
       "text": "Des de «Granollers Primàries» entenem la participació digital com una eina clau per ampliar i facilitar la participació ciutadana. Per això buscàvem una plataforma que garantís neutralitat, transparència i la màxima seguretat en els processos de votació. Vocdoni ofereix tot això i és per aquest motiu que l'hem escollit per a les nostres primàries i comptem continuar utilitzant-la en futures consultes."
+    },
+    "henza": {
+      "position": "Fundador",
+      "text": "A Henza buscàvem una plataforma de vot verificable i amb interfície en castellà per a les assemblees dels nostres clients. Amb Vocdoni vam organitzar dues votacions per a una associació de 76 socis, sense cap incidència, i cada dubte que vam tenir es va resoldre el mateix dia."
     },
     "icoes": {
       "company": "Col·legi Oficial d'Infermeria de Sevilla",
@@ -1792,25 +2184,25 @@
       "text": "Amb Vocdoni vam trobar una molt bona solució, en ser una infraestructura neutral i verificable que garantia tant la integritat del recompte com la privacitat dels votants. Això permetia que cada docent votés una sola vegada de forma segura i anònima."
     }
   },
-  "theme": "Tema",
-  "total_votes": "Total de vots",
-  "turnout": "Participació",
   "uploaded_image_preview": "Previsualització de la imatge carregada",
   "uploader": {
     "avatar_upload_failed": "Error en pujar l'avatar",
     "avatar_upload_success": "Avatar pujat",
-    "click_or_drag_and_drop": "<click>Fes clic per pujar</click><formats>(Formats permesos: {{ formats, list }})</formats>",
+    "choose_file": "Tria un fitxer",
     "click_or_drag_and_drop_image": "Puja una imatge",
-    "csv_row_limit_exceeded_one": "Aquesta importació donaria un total de {{count}} fila, superant el límit de {{max}} membres.",
-    "csv_row_limit_exceeded_many": "Aquesta importació donaria un total de {{count}} files, superant el límit de {{max}} membres.",
-    "csv_row_limit_exceeded_other": "Aquesta importació donaria un total de {{count}} files, superant el límit de {{max}} membres.",
+    "csv_row_limit_exceeded_one": "Passaries de {{max}} membres: el fitxer i la teva llista en sumen {{count}}. Per passar de {{max}} cal parlar abans amb l'equip de Vocdoni, des d'Ajuda.",
+    "csv_row_limit_exceeded_many": "Passaries de {{max}} membres: el fitxer i la teva llista en sumen {{count}}. Per passar de {{max}} cal parlar abans amb l'equip de Vocdoni, des d'Ajuda.",
+    "csv_row_limit_exceeded_other": "Passaries de {{max}} membres: el fitxer i la teva llista en sumen {{count}}. Per passar de {{max}} cal parlar abans amb l'equip de Vocdoni, des d'Ajuda.",
+    "drag_here": "Arrossega el fitxer fins aquí",
     "drop_here": "Deixa-ho aquí",
     "error": {
       "invalid_image_type": "Aquest tipus de fitxer no és compatible. Puja una imatge .png o .jpg.",
       "too_many_files": "Puja un sol fitxer cada vegada."
     },
+    "formats": "Formats: {{formats, list}}",
     "image_upload_failed": "Error en pujar la imatge",
     "image_upload_success": "Imatge pujada",
+    "or": "o",
     "upload_failed": "Error en pujar"
   },
   "use_read_more": {
@@ -1854,8 +2246,312 @@
   "vote": {
     "anonymous_receipt": "Vot anònim: desa ara aquest comprovant, la plataforma no te’l podrà tornar a mostrar."
   },
-  "vote_information": "Informació de la votació",
-  "vote_overwrite": "Sobreescriptura de la votació",
+  "voter": {
+    "actions_label": "Accions de la votació",
+    "agenda": "Preguntes a votar",
+    "answer": {
+      "ranked_item": "{{position}}. {{label}}"
+    },
+    "back": "Enrere",
+    "canceled": {
+      "body": "L'entitat ha cancel·lat aquesta votació. No s'hi pot votar i no hi haurà resultats.",
+      "card_body": "El teu vot no es comptarà. Si l'entitat la torna a convocar, rebràs un enllaç nou.",
+      "card_title": "Si ja havies votat"
+    },
+    "checking": "Comprovant les teves dades",
+    "closed": {
+      "no_vote_found": "No hem trobat cap vot teu en aquesta votació.",
+      "not_cast": "El teu vot no s'ha registrat abans que es tanqués la votació.",
+      "partly_cast_one": "Només s'ha registrat {{count}} de les teves {{total}} respostes abans que es tanqués la votació.",
+      "partly_cast_many": "Només s'han registrat {{count}} de les teves {{total}} respostes abans que es tanqués la votació.",
+      "partly_cast_other": "Només s'han registrat {{count}} de les teves {{total}} respostes abans que es tanqués la votació.",
+      "partly_unconfirmed_one": "S'ha confirmat que {{count}} de les teves {{total}} respostes és al registre. La resta no s'ha pogut confirmar abans que es tanqués la votació i és possible que també s'hagi registrat: comprova el teu vot per saber-ho.",
+      "partly_unconfirmed_many": "S'ha confirmat que {{count}} de les teves {{total}} respostes són al registre. La resta no s'ha pogut confirmar abans que es tanqués la votació i és possible que també s'hagi registrat: comprova el teu vot per saber-ho.",
+      "partly_unconfirmed_other": "S'ha confirmat que {{count}} de les teves {{total}} respostes són al registre. La resta no s'ha pogut confirmar abans que es tanqués la votació i és possible que també s'hagi registrat: comprova el teu vot per saber-ho.",
+      "turnout_one": "Hi va votar {{count}} de {{total}} persones.",
+      "turnout_many": "Hi van votar {{count}} de {{total}} persones.",
+      "turnout_other": "Hi van votar {{count}} de {{total}} persones.",
+      "turnout_any_one": "Hi va votar almenys {{count}} de {{total}} persones.",
+      "turnout_any_many": "Hi van votar almenys {{count}} de {{total}} persones.",
+      "turnout_any_other": "Hi van votar almenys {{count}} de {{total}} persones.",
+      "turnout_any_count_one": "Hi va votar almenys {{count}} persona.",
+      "turnout_any_count_many": "Hi van votar almenys {{count}} persones.",
+      "turnout_any_count_other": "Hi van votar almenys {{count}} persones.",
+      "turnout_count_one": "Hi va votar {{count}} persona.",
+      "turnout_count_many": "Hi van votar {{count}} persones.",
+      "turnout_count_other": "Hi van votar {{count}} persones.",
+      "unconfirmed": "No s'ha pogut confirmar el teu vot abans que es tanqués la votació. És possible que s'hagi registrat: comprova el teu vot per saber-ho."
+    },
+    "code": {
+      "label": "Codi d'un sol ús",
+      "resend": "No t'ha arribat? <resend>Torna'l a enviar</resend>.",
+      "resend_wait_one": "Pots tornar-lo a demanar d'aquí a {{count}} segon.",
+      "resend_wait_many": "Pots tornar-lo a demanar d'aquí a {{count}} segons.",
+      "resend_wait_other": "Pots tornar-lo a demanar d'aquí a {{count}} segons.",
+      "resend_wait_minutes_one": "Pots tornar-lo a demanar d'aquí a {{count}} minut.",
+      "resend_wait_minutes_many": "Pots tornar-lo a demanar d'aquí a {{count}} minuts.",
+      "resend_wait_minutes_other": "Pots tornar-lo a demanar d'aquí a {{count}} minuts.",
+      "resent": "T'hem tornat a enviar el codi.",
+      "same_code": "Si el tornes a demanar, t'enviem el mateix codi: el que ja tens continua sent vàlid.",
+      "sent_to": "L'hem enviat a {{contact}}.",
+      "spam_hint": "Si has triat el correu electrònic, revisa també la carpeta de correu brossa.",
+      "title": "Escriu el codi que t'hem enviat"
+    },
+    "continue": "Continua",
+    "credit": {
+      "brand": "Vocdoni",
+      "text": "Votació feta amb"
+    },
+    "identify": {
+      "cert_contact_help": "Escriu el correu o el telèfon registrats per a aquesta votació. T'enviarem un codi per confirmar que ets tu.",
+      "cert_help": "Accedeix amb el teu certificat digital per votar.",
+      "failed": "No t'hem pogut identificar. Torna-ho a provar d'aquí a una estona.",
+      "field_required": "Omple aquest camp.",
+      "help": "Identifica't per votar.",
+      "mismatch": "No hem trobat ningú amb aquestes dades al cens d'aquesta votació. Revisa-les i torna-ho a provar.",
+      "retry": "Torna-ho a provar",
+      "session_expired": "La sessió ha caducat. Torna a identificar-te.",
+      "terms": "He llegit i accepto les <terms>condicions</terms> i la <privacy>política de privacitat</privacy>.",
+      "terms_required": "Accepta les condicions per continuar."
+    },
+    "language": {
+      "cancel": "Continua votant",
+      "confirm": "Canvia d'idioma",
+      "confirm_body": "Si canvies d'idioma, tornaràs a començar: t'hauràs d'identificar i respondre de nou.",
+      "confirm_title": "Vols canviar d'idioma?",
+      "label": "Idioma: {{language}}"
+    },
+    "not_eligible": {
+      "body": "T'has identificat correctament, però no ets a la llista de persones que hi poden votar.",
+      "card_body": "Parla amb {{organization}}. Només l'entitat pot afegir-te al cens.",
+      "card_title": "Creus que és un error?",
+      "title": "No tens dret a vot en aquesta votació"
+    },
+    "paused": {
+      "notice_body": "No tanquis la pàgina: podràs continuar quan es reprengui.",
+      "notice_end": "La votació es tanca el {{date}} a les {{time}}.",
+      "notice_title": "La votació s'ha aturat temporalment."
+    },
+    "progress": {
+      "question": "Pregunta {{current}} de {{total}}",
+      "room_none_one": "Cap pregunta oberta. {{count}} de {{total}} tancada",
+      "room_none_many": "Cap pregunta oberta. {{count}} de {{total}} tancades",
+      "room_none_other": "Cap pregunta oberta. {{count}} de {{total}} tancades",
+      "room_open": "Pregunta {{current}} de {{total}}, oberta ara"
+    },
+    "question": {
+      "approval_over": "Tria {{max}} com a màxim. Desmarca les que sobren per continuar.",
+      "blank": "Vot en blanc",
+      "can_leave": "Pots deixar-ho així.",
+      "chosen_one": "{{count}} de {{max}} triada.",
+      "chosen_many": "{{count}} de {{max}} triades.",
+      "chosen_other": "{{count}} de {{max}} triades.",
+      "help_approval": "Tria totes les opcions que aprovis.",
+      "help_approval_cap_one": "Tria fins a {{count}} opció que aprovis.",
+      "help_approval_cap_many": "Tria fins a {{count}} opcions que aprovis.",
+      "help_approval_cap_other": "Tria fins a {{count}} opcions que aprovis.",
+      "help_exact_one": "Tria {{count}} opció.",
+      "help_exact_many": "Tria {{count}} opcions.",
+      "help_exact_other": "Tria {{count}} opcions.",
+      "help_multiple_one": "Tria fins a {{count}} opció.",
+      "help_multiple_many": "Tria fins a {{count}} opcions.",
+      "help_multiple_other": "Tria fins a {{count}} opcions.",
+      "help_range": "Tria entre {{min}} i {{max}} opcions.",
+      "help_ranked": "Selecciona-les per ordre de preferència. Torna a seleccionar-ne una per treure-la.",
+      "help_single": "Tria una resposta.",
+      "missing_one": "En falta {{count}}.",
+      "missing_many": "En falten {{count}}.",
+      "missing_other": "En falten {{count}}.",
+      "rank_position": "A la posició {{position}} de {{total}}. Toca-la per treure-la.",
+      "rank_unranked": "Sense ordenar. Toca-la per posar-la a la posició {{position}}."
+    },
+    "receipt": {
+      "anonymous_warning": "<strong>Vot anònim:</strong> desa ara aquest comprovant, la plataforma no te'l podrà tornar a mostrar.",
+      "card_note_one": "Serveix per comprovar que el teu vot s'ha comptat, sense dir què has votat.",
+      "card_note_many": "Un codi per cada resposta. Serveixen per comprovar que s'han comptat, sense dir què has votat.",
+      "card_note_other": "Un codi per cada resposta. Serveixen per comprovar que s'han comptat, sense dir què has votat.",
+      "card_note_anonymous_one": "Serveix per verificar que s'ha comptat el teu vot, sense dir què has votat.",
+      "card_note_anonymous_many": "Un codi per resposta. Serveix per verificar que s'han comptat, sense dir què has votat.",
+      "card_note_anonymous_other": "Un codi per resposta. Serveix per verificar que s'han comptat, sense dir què has votat.",
+      "card_title": "El teu comprovant",
+      "copied": "Copiat",
+      "copied_announce": "Codis copiats al porta-retalls.",
+      "copy": "Copia els codis",
+      "copy_code": "{{code}}: copia el codi complet de {{question}}",
+      "copy_failed": "No s'ha pogut copiar",
+      "copy_failed_announce": "No s'han pogut copiar els codis. Baixa'ls.",
+      "download": "Baixa'ls",
+      "file_name": "comprovant",
+      "help_one": "Comprovat: la resposta és al registre. Ja pots tancar la pàgina.",
+      "help_many": "Comprovat: les {{count}} respostes són al registre. Ja pots tancar la pàgina.",
+      "help_other": "Comprovat: les {{count}} respostes són al registre. Ja pots tancar la pàgina.",
+      "help_anonymous_one": "Comprovat: la resposta és al registre.",
+      "help_anonymous_many": "Comprovat: les {{count}} respostes són al registre.",
+      "help_anonymous_other": "Comprovat: les {{count}} respostes són al registre.",
+      "title": "Vot emès. Gràcies."
+    },
+    "results": {
+      "check_vote": "Comprova el teu vot",
+      "closed": "Tancada",
+      "closed_on": "Tancada {{date}} a les {{time}}",
+      "counting_help": "Els resultats finals sortiran aquí mateix quan s'hagin comptat. No cal que recarreguis la pàgina.",
+      "counting_help_secret": "Els resultats sortiran aquí mateix quan s'hagin comptat. No cal que recarreguis la pàgina.",
+      "counting_last": "Últims resultats abans del recompte. Encara poden canviar.",
+      "counting_title": "S'estan comptant els vots",
+      "final_title": "Resultats finals",
+      "hidden_card_body": "No cal que facis res més. Pots tancar la pàgina i tornar-hi {{day}}.",
+      "hidden_help": "Els resultats es veuran aquí mateix quan es tanqui la votació, {{date}} a les {{time}}.",
+      "kind_approval": "Votació per aprovació",
+      "kind_multiple_one": "Fins a {{count}} opció",
+      "kind_multiple_many": "Fins a {{count}} opcions",
+      "kind_multiple_other": "Fins a {{count}} opcions",
+      "kind_ranked": "Ordre de preferència, en punts",
+      "kind_single": "Una opció",
+      "no_votes": "Encara no hi ha vots.",
+      "no_votes_final": "No s'ha emès cap vot.",
+      "not_counted": "Encara no s'ha comptat.",
+      "not_counted_final": "No hi ha cap resultat per mostrar.",
+      "of_vote": "{{title}}{{stop}}",
+      "provisional_note": "La votació segueix oberta i aquests resultats poden canviar.",
+      "provisional_title": "Resultats provisionals",
+      "show": "Mostra els resultats",
+      "turnout_one": "Ha votat {{count}} persona.",
+      "turnout_many": "Han votat {{count}} persones.",
+      "turnout_other": "Han votat {{count}} persones.",
+      "turnout_any_one": "Ha votat almenys {{count}} persona.",
+      "turnout_any_many": "Han votat almenys {{count}} persones.",
+      "turnout_any_other": "Han votat almenys {{count}} persones.",
+      "turnout_any_share_one": "Ha votat almenys {{count}} de {{total}} persones, el {{percent}}%.",
+      "turnout_any_share_many": "Han votat almenys {{count}} de {{total}} persones, el {{percent}}%.",
+      "turnout_any_share_other": "Han votat almenys {{count}} de {{total}} persones, el {{percent}}%.",
+      "turnout_share_one": "Ha votat {{count}} de {{total}} persones, el {{percent}}%.",
+      "turnout_share_many": "Han votat {{count}} de {{total}} persones, el {{percent}}%.",
+      "turnout_share_other": "Han votat {{count}} de {{total}} persones, el {{percent}}%."
+    },
+    "review": {
+      "cast": "Emet el vot",
+      "note": "Un cop emès no es pot canviar.",
+      "retry": "Torna-ho a provar"
+    },
+    "room": {
+      "fold_closed": "Preguntes {{from}} a {{to}}",
+      "fold_closed_note": "Tancades.",
+      "fold_more_one": "{{count}} pregunta més",
+      "fold_more_many": "{{count}} preguntes més",
+      "fold_more_other": "{{count}} preguntes més",
+      "fold_more_note": "De la {{from}} a la {{to}}.",
+      "kicker_set": "Les preguntes s'obren juntes.",
+      "late_help": "El teu vot ha arribat quan la pregunta ja s'havia tancat i no s'ha comptat.",
+      "late_title": "El teu vot ha arribat massa tard",
+      "live": "En directe. S'actualitza sola.",
+      "lost_help": "El teu vot es va autoritzar, però no ha arribat al registre i aquest dispositiu no el pot tornar a enviar. Posa't en contacte amb l'organització.",
+      "lost_help_several": "Els teus vots es van autoritzar, però no han arribat al registre i aquest dispositiu no els pot tornar a enviar. Posa't en contacte amb l'organització.",
+      "lost_title": "Hi ha hagut un error en enviar el teu vot",
+      "lost_title_several": "Hi ha hagut un error en enviar els teus vots",
+      "none_body": "Quan se n'obri una, apareixerà aquí sola. No cal que recarreguis la pàgina.",
+      "none_title": "Ara mateix no hi ha cap pregunta oberta",
+      "not_started_line": "Encara no ha començat",
+      "note_weighted": "El teu vot val {{weight}}. Un cop emès no es pot canviar.",
+      "open_label": "Pregunta {{number}}, oberta ara",
+      "open_now": "Preguntes obertes ara: {{numbers}}",
+      "open_title": "Hi ha una pregunta oberta",
+      "open_title_set": "Hi ha preguntes obertes",
+      "paused_title_set": "Aquestes preguntes estan en pausa",
+      "read_prev": "Pregunta anterior",
+      "result_provisional": "Resultat provisional",
+      "result_title": "Resultat",
+      "show_them": "Mostra-les",
+      "state": {
+        "canceled": "Cancel·lada",
+        "closed": "Tancada",
+        "closed_late": "Tancada. El teu vot ha arribat massa tard.",
+        "closed_lost": "Tancada. Error: el teu vot no s'ha registrat.",
+        "closed_missed": "Tancada. No l'has votada.",
+        "closed_unknown": "Tancada. No s'ha pogut confirmar el teu vot.",
+        "closed_voted": "Tancada. Has votat.",
+        "open": "Oberta ara",
+        "open_lost": "Oberta. Error: el teu vot no s'ha registrat.",
+        "open_skipped": "Oberta. No l'has votada.",
+        "open_voted": "Has votat. Esperant que es tanqui.",
+        "paused": "En pausa",
+        "voted": "Votada",
+        "waiting": "Encara no s'ha obert"
+      },
+      "unconfirmed_help": "Hi ha hagut un error de connexió en enviar-lo. Pot ser que s'hagi registrat.",
+      "unconfirmed_title": "No hem pogut confirmar el teu vot",
+      "vote_question": "Vota la pregunta {{number}}",
+      "voted_elsewhere": "Ja havies votat aquesta pregunta des d'un altre dispositiu.",
+      "will_abstain": "T'absteindràs en aquesta pregunta. Pots votar-la mentre segueixi oberta.",
+      "will_vote": "Votaràs: <answer>{{answer}}</answer>",
+      "you_voted": "Has votat: <answer>{{answer}}</answer>"
+    },
+    "sending": {
+      "authorizing": "Autoritzant el vot",
+      "confirming_one": "Confirmant que ha arribat",
+      "confirming_many": "Confirmant que han arribat",
+      "confirming_other": "Confirmant que han arribat",
+      "hint": "No tanquis aquesta pàgina. Si es talla la connexió, ho tornarem a enviar sols.",
+      "sending_one": "Enviant la resposta",
+      "sending_many": "Enviant les {{count}} respostes",
+      "sending_other": "Enviant les {{count}} respostes",
+      "title": "Estem registrant el teu vot"
+    },
+    "sign_out": "Surt",
+    "status": {
+      "canceled": "Cancel·lada",
+      "open_until": "Oberta fins {{date}} a les {{time}}",
+      "paused": "En pausa"
+    },
+    "unavailable": {
+      "body": "Aquesta pàgina ho tornarà a provar sola.",
+      "refused_body": "Aquesta pàgina no pot confirmar que siguis al cens d'aquesta votació. Torna a carregar-la més tard, o contacta amb l'organització si creus que és un error.",
+      "title": "Ara mateix no es pot mostrar aquesta votació"
+    },
+    "upcoming": {
+      "card_body": "Torna a aquesta pàgina quan s'hagi obert.",
+      "card_title": "Encara no es pot votar",
+      "sentence": "La votació s'obre {{startDate}} a les {{startTime}} i es tanca {{endDate}} a les {{endTime}}."
+    },
+    "verify": {
+      "error_format": "Aquest codi no té el format correcte. Copia'l sencer del comprovant.",
+      "error_incomplete": "Aquest codi no és complet. Copia'l sencer del comprovant, sense punts suspensius.",
+      "field_label": "Codi del comprovant",
+      "help": "Enganxa un dels codis del comprovant que vas desar en votar. N'hi ha un per pregunta: els pots verificar d'un en un.",
+      "hint": "S'obrirà l'Explorer en una pestanya nova. No cal que t'identifiquis.",
+      "submit": "Verifica a l'Explorer",
+      "title": "Verifica el teu comprovant"
+    },
+    "voted": {
+      "anonymous_card_note": "Es va mostrar quan vas acabar de votar. Amb aquells codis pots verificar a l'Explorer que el teu vot s'ha comptat.",
+      "anonymous_card_note_no_explorer": "Es va mostrar en acabar de votar. Guarda aquests codis: són el comprovant del teu vot.",
+      "anonymous_help": "La votació és anònima: la plataforma no sap quin vot és el teu, i per això no el pot confirmar ni mostrar des d'aquest dispositiu.",
+      "anonymous_title": "El teu vot ja es va autoritzar",
+      "body": "No es pot tornar a votar.",
+      "title": "Ja has votat"
+    },
+    "walk": {
+      "abstain": "Abstén-te en aquesta pregunta",
+      "abstain_note": "Abstenir-te no envia res. Pots votar aquesta pregunta mentre segueixi oberta.",
+      "next": "Següent",
+      "not_votable": "Ara no es pot votar la pregunta {{number}}.",
+      "opened": "La pregunta {{number}} és oberta",
+      "opened_many_one": "Hi ha {{count}} pregunta oberta",
+      "opened_many_many": "Hi ha {{count}} preguntes obertes",
+      "opened_many_other": "Hi ha {{count}} preguntes obertes",
+      "question_number": "Pregunta {{number}}",
+      "summary": "Resum",
+      "summary_note_one": "El comprovant de sota serveix per confirmar que el teu vot s'ha comptat, sense dir què has votat.",
+      "summary_note_many": "Els comprovants de sota serveixen per confirmar que els teus vots s'han comptat, sense dir què has votat.",
+      "summary_note_other": "Els comprovants de sota serveixen per confirmar que els teus vots s'han comptat, sense dir què has votat.",
+      "to_summary": "Ves al resum",
+      "view_question": "Mostra la pregunta",
+      "view_question_label": "Mostra la pregunta {{number}}",
+      "vote": "Vota"
+    },
+    "welcome": {
+      "lead": "Aquestes són les preguntes d'aquesta votació."
+    }
+  },
   "voter_anonymity": "Anonimat del votant",
   "voter_auth": {
     "anonymity": "Anonimat del vot: {{ mode }}",
@@ -1863,7 +2559,17 @@
       "configure": "Configura l'autenticació dels votants",
       "edit": "Edita l'autenticació dels votants"
     },
+    "cert": {
+      "description": "Els votants s'identifiquen amb el seu certificat personal (FNMT, idCAT…), que acredita el seu DNI/NIE.",
+      "label": "Certificat digital",
+      "missing_label": "un DNI/NIE vàlid",
+      "missing_members_one": "{{count}} membre no pot iniciar sessió: li falta {{fields}}.",
+      "missing_members_many": "{{count}} membres no poden iniciar sessió: els falta {{fields}}.",
+      "missing_members_other": "{{count}} membres no poden iniciar sessió: els falta {{fields}}.",
+      "not_a_certificate": "Els votants necessiten un certificat ja instal·lat: idCAT Mòbil i Cl@ve no són certificats."
+    },
     "code": {
+      "demo_sms_note": "En aquesta demo, l'enviament de SMS és limitat. Els números de prova que comencen per {{prefix}} sempre funcionen: el seu codi són els darrers 6 dígits del número.",
       "description": "Abans de votar, enviem un codi de 6 xifres al correu electrònic o al telèfon del votant. Així demostra que és seu i ningú no pot votar amb les dades d'una altra persona.",
       "email_description": "S'envia al correu electrònic de la teva base de membres.",
       "email_label": "Correu",
@@ -1893,7 +2599,7 @@
       "group_summary_other": "{{group}} · {{count}} membres",
       "title": "Com iniciaran sessió els votants?"
     },
-    "no_group_description": "Si us plau, selecciona primer un grup per configurar l'autenticació.",
+    "no_group_description": "Primer tria un cens per configurar la identificació.",
     "password_needs_another_credential": "Una contrasenya sola no pot identificar els votants. Tria també una altra dada o envia un codi d'un sol ús.",
     "pending": {
       "description": "Tria quines dades de membre hauran d'introduir els votants per votar, com ara el document d'identitat o el número de soci.",
@@ -1907,6 +2613,8 @@
     },
     "protection": {
       "basic_risk": "Qualsevol que conegui aquestes dades podria votar en lloc d'un membre.",
+      "cert": "Un certificat personal acredita el votant: caldria el certificat d'un membre per votar en el seu lloc.",
+      "cert_code": "Caldria el certificat personal d'un membre i accés al seu correu o telèfon per votar en el seu lloc.",
       "good_code_risk": "Qualsevol que pugui obrir el correu o el telèfon d'un membre podria votar en el seu lloc.",
       "good_details_risk": "Caldria conèixer diverses dades, almenys una de privada, per votar en lloc d'un membre.",
       "label": "Protecció",
@@ -1923,6 +2631,7 @@
       "surname": "Puig Serra"
     },
     "save": {
+      "anyway": "Desa igualment",
       "failed": "No s'ha desat la configuració d'accés",
       "submit": "Desa",
       "unchecked": "S'ha desat, però no hem pogut comprovar la teva base de membres"
@@ -1943,11 +2652,14 @@
       "retry": "Torna a comprovar",
       "unavailable": "No hem pogut comprovar la teva base de membres. Pots desar igualment.",
       "valid": "Tots els membres poden iniciar sessió.",
-      "valid_count_one": "L'únic membre d'aquest grup pot iniciar sessió.",
+      "valid_count_one": "L'únic membre d'aquest cens pot entrar.",
       "valid_count_many": "Els {{count}} membres poden iniciar sessió.",
       "valid_count_other": "Els {{count}} membres poden iniciar sessió."
     },
     "summary": {
+      "cert_missing_members_one": "{{count}} membre no pot iniciar sessió.",
+      "cert_missing_members_many": "{{count}} membres no poden iniciar sessió.",
+      "cert_missing_members_other": "{{count}} membres no poden iniciar sessió.",
       "code_choice": "Codi d'un sol ús per correu o SMS",
       "code_email": "Codi d'un sol ús per correu",
       "code_none": "Sense codi d'un sol ús",
@@ -1957,14 +2669,573 @@
       "title": "Accés dels votants"
     }
   },
+  "votes": {
+    "ballot": {
+      "count_all_one": "{{count, number}} pregunta",
+      "count_all_many": "{{count, number}} preguntes, totes alhora",
+      "count_all_other": "{{count, number}} preguntes, totes alhora",
+      "count_by_question_one": "{{count, number}} pregunta",
+      "count_by_question_many": "{{count, number}} preguntes, pregunta per pregunta",
+      "count_by_question_other": "{{count, number}} preguntes, pregunta per pregunta",
+      "credits_one": "{{count, number}} crèdit",
+      "credits_many": "{{count, number}} crèdits",
+      "credits_other": "{{count, number}} crèdits",
+      "fix": {
+        "cancel_and_duplicate": "Cancel·la la votació i duplica-la per corregir-la.",
+        "duplicate": "Duplica-la per corregir-la en una votació nova.",
+        "title": "Hi has vist un error?"
+      },
+      "intro": "Text d'entrada",
+      "label": {
+        "mode": "Com es voten"
+      },
+      "locked": {
+        "opened": "Des que es va obrir la votació, les preguntes i les opcions queden fixades. Tothom vota el mateix text.",
+        "published": "Des que es va publicar la votació, les preguntes i les opcions queden fixades. Tothom votarà el mateix text.",
+        "title": "La papereta ja no es pot canviar"
+      },
+      "mode": {
+        "all": "Totes alhora, una pregunta per pantalla",
+        "all_together": "Totes alhora, en una sola pantalla",
+        "by_question": "Pregunta per pregunta, a mesura que s'obren",
+        "by_question_together": "A mesura que s'obren, totes juntes en una sola pantalla"
+      },
+      "options_label": "Opcions de la pregunta {{number}}",
+      "points_one": "{{count, number}} punt",
+      "points_many": "{{count, number}} punts",
+      "points_other": "{{count, number}} punts",
+      "rule": {
+        "approval_any": "Es poden aprovar totes les opcions que es vulgui.",
+        "approval_up_to_one": "Es pot aprovar fins a {{count, number}} opció.",
+        "approval_up_to_many": "Es poden aprovar fins a {{count, number}} opcions.",
+        "approval_up_to_other": "Es poden aprovar fins a {{count, number}} opcions.",
+        "budget_one": "Cada persona reparteix {{amount}} en {{count, number}} opció, com vulgui.",
+        "budget_many": "Cada persona reparteix {{amount}} entre les {{count, number}} opcions, com vulgui.",
+        "budget_other": "Cada persona reparteix {{amount}} entre les {{count, number}} opcions, com vulgui.",
+        "budget_weighted_one": "Cada persona reparteix punts en {{count, number}} opció, com vulgui.",
+        "budget_weighted_many": "Cada persona reparteix punts entre les {{count, number}} opcions, com vulgui.",
+        "budget_weighted_other": "Cada persona reparteix punts entre les {{count, number}} opcions, com vulgui.",
+        "multiple_between": "Es marquen entre {{min}} i {{max}} opcions.",
+        "multiple_exact_one": "Es marca {{count, number}} opció.",
+        "multiple_exact_many": "Es marquen {{count, number}} opcions.",
+        "multiple_exact_other": "Es marquen {{count, number}} opcions.",
+        "multiple_up_to_one": "Es pot marcar fins a {{count, number}} opció.",
+        "multiple_up_to_many": "Es poden marcar fins a {{count, number}} opcions.",
+        "multiple_up_to_other": "Es poden marcar fins a {{count, number}} opcions.",
+        "quadratic_one": "Cada persona gasta {{amount}} en {{count, number}} opció. Cada vot de més a la mateixa opció costa més crèdits.",
+        "quadratic_many": "Cada persona reparteix {{amount}} entre les {{count, number}} opcions. Cada vot de més a la mateixa opció costa més crèdits.",
+        "quadratic_other": "Cada persona reparteix {{amount}} entre les {{count, number}} opcions. Cada vot de més a la mateixa opció costa més crèdits.",
+        "quadratic_weighted_one": "Cada persona gasta crèdits en {{count, number}} opció. Cada vot de més a la mateixa opció costa més crèdits.",
+        "quadratic_weighted_many": "Cada persona reparteix crèdits entre les {{count, number}} opcions. Cada vot de més a la mateixa opció costa més crèdits.",
+        "quadratic_weighted_other": "Cada persona reparteix crèdits entre les {{count, number}} opcions. Cada vot de més a la mateixa opció costa més crèdits.",
+        "ranked_one": "S'ordena {{count, number}} opció, de la que es vol primer a la que es vol última.",
+        "ranked_many": "S'ordenen les {{count, number}} opcions, de la que es vol primer a la que es vol última.",
+        "ranked_other": "S'ordenen les {{count, number}} opcions, de la que es vol primer a la que es vol última.",
+        "single": "Es tria una sola opció."
+      },
+      "rules_title": "Com es vota",
+      "status_label": "Estat de la papereta",
+      "tag": {
+        "exact": "{{max}} de {{total}}",
+        "per_person": "{{amount}} per persona",
+        "single": "Una opció",
+        "up_to": "Fins a {{max}} de {{total}}"
+      },
+      "title": "El que veu qui vota"
+    },
+    "cancel": {
+      "body_all_one": "El {{count, number}} vot emès es descartarà i no hi haurà resultats.",
+      "body_all_many": "Els {{count, number}} vots emesos es descartaran i no hi haurà resultats.",
+      "body_all_other": "Els {{count, number}} vots emesos es descartaran i no hi haurà resultats.",
+      "body_all_unknown": "Els vots emesos es descartaran i no hi haurà resultats.",
+      "body_by_question_one": "El {{count, number}} vot emès en {{questions}} es descartarà i cap resultat tindrà efecte.",
+      "body_by_question_many": "Els {{count, number}} vots emesos en {{questions}} es descartaran i cap resultat tindrà efecte.",
+      "body_by_question_other": "Els {{count, number}} vots emesos en {{questions}} es descartaran i cap resultat tindrà efecte.",
+      "body_final": "No es pot desfer.",
+      "body_none": "Encara no s'ha emès cap vot.",
+      "body_not_open": "Encara no s'ha obert i no hi ha cap vot.",
+      "error": "No s'ha pogut cancel·lar la votació",
+      "keep": "No, continua la votació",
+      "open_now_one": "La pregunta {{numbers}} està oberta ara mateix.",
+      "open_now_many": "Les preguntes {{numbers}} estan obertes ara mateix.",
+      "open_now_other": "Les preguntes {{numbers}} estan obertes ara mateix.",
+      "questions_one": "{{count, number}} pregunta",
+      "questions_many": "{{count, number}} preguntes",
+      "questions_other": "{{count, number}} preguntes",
+      "title": "Vols cancel·lar «{{title}}»?"
+    },
+    "clone": {
+      "all_at_once": "La còpia vota totes les preguntes alhora."
+    },
+    "date": {
+      "at": "{{weekday}} {{day}} a les {{time}}",
+      "at_time": "a les {{time}}",
+      "day": "{{weekday}} {{day}}",
+      "on_date": "{{date}}"
+    },
+    "downloads": {
+      "csv": {
+        "abstentions": "Identificats sense respondre",
+        "action": "Baixa els resultats en CSV",
+        "answered": "Persones que han respost",
+        "blank_votes": "Vots en blanc",
+        "census": "Cens",
+        "method": "Mètode",
+        "note": "El resultat de cada opció, pregunta per pregunta.",
+        "number": "Número de pregunta",
+        "option": "Opció",
+        "question": "Pregunta",
+        "result": "Resultat",
+        "share": "Percentatge (%)",
+        "title": "Resultats en CSV",
+        "unit": {
+          "header": "Unitat",
+          "points": "punts",
+          "votes": "vots",
+          "weight": "pes"
+        }
+      },
+      "pdf": {
+        "action": "Baixa l'informe final en PDF",
+        "note": "Per a una auditoria.",
+        "title": "Informe final en PDF"
+      },
+      "title": "Baixa els resultats"
+    },
+    "empty": {
+      "body": "Crea la primera quan vulguis. Tries què es vota, qui vota i fins quan, i la publiques quan estigui a punt.",
+      "body_member": "Quan l'organització iniciï una votació, apareixerà aquí amb el seu estat.",
+      "create": "Crea una votació",
+      "legend": {
+        "closed": "Tens el resultat i la pots duplicar per a la pròxima.",
+        "draft": "La prepares sense pressa. No costa res ni la veu ningú.",
+        "live": "La gent vota i tu en segueixes la participació.",
+        "ready": "Està publicada i espera el dia que has triat per obrir-se."
+      },
+      "legend_hint": "Cada votació surt aquí amb el seu estat.",
+      "legend_member": {
+        "closed": "Ja hi ha el resultat.",
+        "draft": "Els organitzadors l'estan preparant. Encara ningú no pot votar-hi.",
+        "live": "La gent està votant ara.",
+        "ready": "Està publicada i espera el seu inici."
+      },
+      "legend_title": "Què hi veuràs",
+      "title": "Encara no hi ha cap votació"
+    },
+    "end": {
+      "body_all_one": "Es tancarà abans del termini, amb el {{count, number}} vot emès. Els resultats es publicaran i els votants els veuran. No es pot tornar a obrir.",
+      "body_all_many": "Es tancarà abans del termini, amb els {{count, number}} vots emesos. Els resultats es publicaran i els votants els veuran. No es pot tornar a obrir.",
+      "body_all_other": "Es tancarà abans del termini, amb els {{count, number}} vots emesos. Els resultats es publicaran i els votants els veuran. No es pot tornar a obrir.",
+      "body_all_unknown": "Es tancarà abans del termini, amb els vots emesos. Els resultats es publicaran i els votants els veuran. No es pot tornar a obrir.",
+      "body_final": "Els resultats seran finals, i els votants els veuran.",
+      "body_question_one": "La pregunta {{number}} es tancarà amb el {{count, number}} vot que té ara.",
+      "body_question_many": "La pregunta {{number}} es tancarà amb els {{count, number}} vots que té ara.",
+      "body_question_other": "La pregunta {{number}} es tancarà amb els {{count, number}} vots que té ara.",
+      "body_questions": "Les preguntes {{numbers}} es tancaran amb els vots que tenen ara.",
+      "error": "No s'ha pogut finalitzar la votació",
+      "keep": "Continua la votació",
+      "not_voted_one": "{{count, number}} persona encara no ha votat i ja no ho podrà fer.",
+      "not_voted_many": "{{count, number}} persones encara no han votat i ja no ho podran fer.",
+      "not_voted_other": "{{count, number}} persones encara no han votat i ja no ho podran fer.",
+      "title": "Vols finalitzar la votació?",
+      "title_now": "Vols finalitzar la votació ara?",
+      "unopened_one": "La pregunta {{numbers}} no s'ha obert i quedarà sense votar.",
+      "unopened_many": "Les preguntes {{numbers}} no s'han obert i quedaran sense votar.",
+      "unopened_other": "Les preguntes {{numbers}} no s'han obert i quedaran sense votar."
+    },
+    "error": {
+      "other": "Alguna cosa no ha anat bé. Torna a carregar la pàgina i prova-ho de nou."
+    },
+    "extend": {
+      "choose_another": "Tria una altra data",
+      "current": "La votació tanca {{date}}.",
+      "done": "S'ha ampliat la data de finalització",
+      "end_time": "Nova hora de finalització",
+      "error": {
+        "closing": "La votació està massa a prop del final per ampliar-la amb seguretat.",
+        "ended": "La votació ja ha acabat, així que el final no es pot canviar.",
+        "failed": "No s'ha pogut canviar la data de finalització. Torna-ho a provar.",
+        "invalid_date": "Introdueix una data i una hora vàlides.",
+        "partial_one": "No s'ha pogut ampliar la pregunta {{numbers}}. Torna-ho a provar per acabar-la.",
+        "partial_many": "No s'han pogut ampliar les preguntes {{numbers}}. Torna-ho a provar per acabar-les.",
+        "partial_other": "No s'han pogut ampliar les preguntes {{numbers}}. Torna-ho a provar per acabar-les.",
+        "refused": "No s'ha pogut canviar la data de finalització. Tria-ne una altra i torna-ho a provar.",
+        "too_long": "La votació pot durar {{days}} dies com a màxim des de l'inici.",
+        "too_soon": "El nou final ha de ser almenys {{minutes}} minuts posterior a l'actual.",
+        "unavailable": "Aquesta votació ja no pot canviar la data de finalització.",
+        "unavailable_later": "El servei està ocupat acabant altres canvis. Torna-ho a provar d’aquí a uns minuts.",
+        "unfinished": "Un canvi anterior no ha acabat. Torna-ho a provar per acabar-lo."
+      },
+      "for_vote": "Per a «{{title}}»",
+      "new_end": "Nova data i hora de finalització",
+      "pending": "Triga aproximadament un minut per pregunta.",
+      "range": "Entre {{min}} i {{max}}",
+      "retry": "Torna-ho a provar",
+      "running": "S'està ampliant la data de finalització. Pot trigar uns minuts.",
+      "submit": "Desa la nova data de finalització",
+      "subtitle": "Les preguntes obertes continuen obertes fins al nou final. El nou final només pot ser més tard que l'actual.",
+      "title": "Amplia la data de finalització"
+    },
+    "header": {
+      "line": {
+        "by_question_canceled": "El {{day}} a les {{time}}. Els vots s'han descartat.",
+        "by_question_ended": "El {{day}} a les {{time}}, després de {{duration}}.",
+        "by_question_live": "Pregunta per pregunta. Va començar {{date}}, {{ago}}.",
+        "by_question_live_today": "{{day}}, pregunta per pregunta. Va començar a les {{time}}, {{ago}}.",
+        "by_question_paused": "Pregunta per pregunta. Va començar {{date}}.",
+        "by_question_paused_today": "Pregunta per pregunta. Va començar a les {{time}}.",
+        "by_question_ready": "{{date}}. Pregunta per pregunta.",
+        "canceled": "Els vots s'han descartat.",
+        "canceled_on": "{{date}}. Els vots s'han descartat.",
+        "canceled_today": "Avui, {{day}}, a les {{time}}. Els vots s'han descartat.",
+        "closes": "Tanca {{date}}.",
+        "closes_left": "Tanca {{date}}. {{left}}.",
+        "closes_paused": "Tanca {{date}}. El termini no s'atura.",
+        "closes_paused_touch": "Tanca {{end}}. El termini no s'atura.",
+        "ended": "Finalitzada {{date}}.",
+        "ended_today": "Finalitzada avui, {{day}}, a les {{time}}.",
+        "opens": "S'obre {{start}} i tanca {{end}}.",
+        "starts": "Comença {{date}}."
+      }
+    },
+    "job": {
+      "partial": "Algunes preguntes no han pogut canviar: {{failed, number}} de {{total, number}}. La pàgina mostra com està cadascuna.",
+      "slow": "El canvi encara no ha acabat. Continuem esperant i actualitzarem la pàgina quan acabi.",
+      "slow_title": "Encara hi estem treballant",
+      "stale": "Una pregunta ja havia canviat d'estat. La pàgina ara mostra com està cadascuna."
+    },
+    "list": {
+      "action": {
+        "continue": "Edita",
+        "follow": "Seguiment",
+        "manage": "Gestiona la votació",
+        "result": "Resultat",
+        "view": "Mostra"
+      },
+      "action_label": "{{action}}: {{title}}",
+      "closed_on": "el {{date}}",
+      "closes": "Tanca {{date}}.",
+      "delete": "Elimina",
+      "delete_body": "No es pot desfer.",
+      "delete_confirm": "Elimina l'esborrany",
+      "delete_error": "No s'ha pogut eliminar l'esborrany",
+      "delete_title": "Vols eliminar aquest esborrany?",
+      "duplicate_short": "Duplica",
+      "filter": {
+        "all": "Totes",
+        "closed": "Tancades",
+        "drafts": "Esborranys",
+        "live": "En marxa",
+        "paused": "En pausa",
+        "ready": "Preparades"
+      },
+      "filter_label": "Filtra per estat",
+      "load_error": "No s'han pogut carregar les votacions",
+      "meta": "{{questions}}, {{voters}}.",
+      "meta_no_voters": "{{questions}}.",
+      "meta_questions_one": "{{count, number}} pregunta",
+      "meta_questions_many": "{{count, number}} preguntes",
+      "meta_questions_other": "{{count, number}} preguntes",
+      "meta_voters_one": "{{count, number}} votant",
+      "meta_voters_many": "{{count, number}} votants",
+      "meta_voters_other": "{{count, number}} votants",
+      "more": "Més accions",
+      "new": "Nova votació",
+      "no_match": "Cap votació coincideix",
+      "no_match_hint": "Prova un altre filtre o una altra cerca.",
+      "refresh_error": "No s'ha pogut actualitzar la llista",
+      "refresh_error_hint": "Mostra les votacions tal com es van carregar l'última vegada.",
+      "retry": "Torna-ho a provar",
+      "row_error": "No s'ha pogut mostrar aquesta votació.",
+      "search": "Cerca una votació",
+      "starts": "Comença {{date}}.",
+      "starts_live": "En directe, {{date}}.",
+      "title": "Votacions",
+      "turnout": "{{percent}}% de participació.",
+      "turnout_any": "Almenys un {{percent}}% de participació.",
+      "warning": {
+        "end_passed": "La data de tancament ja ha passat.",
+        "missing_end": "Li falta la data de tancament."
+      },
+      "when": "{{weekday}} {{day}} a les {{time}}",
+      "when_day": "{{weekday}} {{day}} a les {{time}}"
+    },
+    "manage": {
+      "abstention": "Abstenció",
+      "action_label": "{{action}}: pregunta {{number}}, {{title}}",
+      "close": "Tanca",
+      "close_body_one": "«{{title}}» es tancarà amb el {{votes}} vot que té ara i el resultat serà final. Una pregunta tancada no es pot tornar a obrir.",
+      "close_body_many": "«{{title}}» es tancarà amb els {{votes}} vots que té ara i el resultat serà final. Una pregunta tancada no es pot tornar a obrir.",
+      "close_body_other": "«{{title}}» es tancarà amb els {{votes}} vots que té ara i el resultat serà final. Una pregunta tancada no es pot tornar a obrir.",
+      "close_cancel": "No, deixa-la oberta",
+      "close_confirm": "Tanca la pregunta {{number}}",
+      "close_last_warning": "És l'última pregunta: en tancar-la, la votació també es tanca.",
+      "close_title": "Vols tancar la pregunta {{number}}?",
+      "close_zero_votes_warning": "Encara no s'ha emès cap vot: la pregunta quedarà tancada sense cap resultat.",
+      "count": {
+        "canceled_one": "{{count, number}} anul·lada",
+        "canceled_many": "{{count, number}} anul·lades",
+        "canceled_other": "{{count, number}} anul·lades",
+        "closed_one": "{{count, number}} tancada",
+        "closed_many": "{{count, number}} tancades",
+        "closed_other": "{{count, number}} tancades",
+        "not_opened_one": "{{count, number}} no oberta",
+        "not_opened_many": "{{count, number}} no obertes",
+        "not_opened_other": "{{count, number}} no obertes",
+        "open_one": "{{count, number}} oberta",
+        "open_many": "{{count, number}} obertes",
+        "open_other": "{{count, number}} obertes",
+        "paused_one": "{{count, number}} en pausa",
+        "paused_many": "{{count, number}} en pausa",
+        "paused_other": "{{count, number}} en pausa",
+        "to_open_one": "{{count, number}} per obrir",
+        "to_open_many": "{{count, number}} per obrir",
+        "to_open_other": "{{count, number}} per obrir"
+      },
+      "error": {
+        "busy": "Hi ha un altre canvi en curs. Torna-ho a provar d'aquí a uns segons.",
+        "open_all": "No s'han pogut obrir les preguntes",
+        "stale": "La pregunta ja havia canviat d'estat.",
+        "timeout": "Això tarda més del previst. L'estat s'actualitzarà tot sol.",
+        "title": "No s'ha pogut canviar la pregunta"
+      },
+      "held_note": "Aturada per la pausa de la votació.",
+      "kind": "{{kind}}.",
+      "locked": "Els resultats es veuran en tancar la pregunta.",
+      "next": {
+        "close_one": "Següent pas: tanca la pregunta {{numbers}}",
+        "close_many": "Següent pas: tanca les preguntes {{numbers}}",
+        "close_other": "Següent pas: tanca les preguntes {{numbers}}",
+        "open": "Següent pas: obre la pregunta {{numbers}}",
+        "resume_vote": "Següent pas: reprèn la votació"
+      },
+      "open": "Obre",
+      "open_all": "Obre-les totes",
+      "open_off_note": "«Obre» surt desactivat abans de l'hora d'inici i mentre la votació està en pausa.",
+      "paused_note": "Ningú la pot votar.",
+      "percent": "{{percent}}%",
+      "provisional": "Resultat provisional.",
+      "question_ruler": "Han votat {{voted}} de {{total}} persones, el {{percent}}%.",
+      "question_ruler_count": "Han votat {{voted}} persones.",
+      "starts": "La votació comença {{date}}.",
+      "toggle_hint": "Mostra o amaga el detall",
+      "toggle_number": "Pregunta {{number}}:",
+      "turnout_figure": "<n>{{percent}}%</n> de participació"
+    },
+    "page": {
+      "back": "Votacions",
+      "cancel_vote": "Cancel·la la votació",
+      "duplicate": "Duplica",
+      "duplicate_vote": "Duplica la votació",
+      "end_now": "Finalitza ara",
+      "end_vote": "Finalitza la votació",
+      "extend_end": "Amplia la data de finalització",
+      "more": "Més",
+      "more_actions": "Més accions",
+      "pause": "Pausa",
+      "resume": "Reprèn",
+      "show_as_voter": "Mostra-la com a votant",
+      "tab": {
+        "ballot": "Papereta",
+        "summary": "Gestió"
+      }
+    },
+    "pause": {
+      "error": {
+        "pause": "No s'ha pogut pausar la votació",
+        "resume": "No s'ha pogut reprendre la votació"
+      }
+    },
+    "question_state": {
+      "canceled": "Anul·lada",
+      "closed": "Tancada",
+      "not_opened": "No oberta",
+      "open": "Oberta",
+      "paused": "En pausa",
+      "to_open": "Per obrir"
+    },
+    "results": {
+      "choice_points_one": "{{votes}} punt",
+      "choice_points_many": "{{votes}} punts",
+      "choice_points_other": "{{votes}} punts",
+      "choice_votes_one": "{{votes}} vot",
+      "choice_votes_many": "{{votes}} vots",
+      "choice_votes_other": "{{votes}} vots",
+      "choice_weight_one": "{{votes}} vot ponderat",
+      "choice_weight_many": "{{votes}} vots ponderats",
+      "choice_weight_other": "{{votes}} vots ponderats",
+      "counting": "La votació està tancada. Els resultats s'estan comptant i es veuran aquí d'aquí a poc.",
+      "share_of_people": "el {{percent}}% de les persones"
+    },
+    "state": {
+      "canceled": "Cancel·lada",
+      "closed": "Tancada",
+      "draft": "Esborrany",
+      "live": "En marxa",
+      "paused": "En pausa",
+      "ready": "Preparada"
+    },
+    "summary": {
+      "abstentions_one": "{{count, number}} persona amb dret a respondre-la s'ha identificat i no l'ha resposta.",
+      "abstentions_many": "{{count, number}} persones amb dret a respondre-la s'han identificat i no l'han resposta.",
+      "abstentions_other": "{{count, number}} persones amb dret a respondre-la s'han identificat i no l'han resposta.",
+      "abstentions_none": "Tothom amb dret a respondre-la que s'ha identificat l'ha resposta.",
+      "all_open": "Totes obertes alhora",
+      "answered": "Participació: {{answered}} de {{total}}",
+      "answered_count_label_one": "Ha respost la pregunta {{number}} {{count, number}} persona.",
+      "answered_count_label_many": "Han respost la pregunta {{number}} {{count, number}} persones.",
+      "answered_count_label_other": "Han respost la pregunta {{number}} {{count, number}} persones.",
+      "answered_label": "Han respost la pregunta {{number}} {{answered}} de {{total}} persones.",
+      "auth": {
+        "code_email": "<b>Un codi d'un sol ús</b> per correu.",
+        "code_email_or_sms": "<b>Un codi d'un sol ús</b> per correu o per SMS.",
+        "code_sms": "<b>Un codi d'un sol ús</b> per SMS.",
+        "fields": "<b>{{fields}}</b>.",
+        "fields_code_email": "<b>{{fields}}</b>, més un <b>codi d'un sol ús</b> per correu.",
+        "fields_code_email_or_sms": "<b>{{fields}}</b>, més un <b>codi d'un sol ús</b> per correu o per SMS.",
+        "fields_code_sms": "<b>{{fields}}</b>, més un <b>codi d'un sol ús</b> per SMS.",
+        "title": "Mètode d'autenticació"
+      },
+      "ballot_link": "Papereta",
+      "blank_one": "{{count, number}} dels {{voters}} votants l'ha deixat en blanc.",
+      "blank_many": "{{count, number}} dels {{voters}} votants l'han deixat en blanc.",
+      "blank_other": "{{count, number}} dels {{voters}} votants l'han deixat en blanc.",
+      "blank_none": "Ningú l'ha deixat en blanc.",
+      "calendar": {
+        "at": "A les {{time}}.",
+        "close": "Tancament automàtic i resultats a tothom",
+        "ended_auto": "Tancada automàticament en acabar el termini",
+        "ended_manual": "Finalitzada manualment",
+        "opened": "Votació oberta",
+        "opens": "S'obre la votació",
+        "title": "Calendari",
+        "today": "Avui",
+        "today_paused": "Avui. Votació en pausa"
+      },
+      "copy_link": "Copia l'enllaç públic",
+      "count_unknown": "No s'ha pogut carregar la participació.",
+      "dock": {
+        "label": "Controls de la votació",
+        "questions_open_one": "{{count, number}} pregunta oberta",
+        "questions_open_many": "{{count, number}} preguntes obertes",
+        "questions_open_other": "{{count, number}} preguntes obertes",
+        "state_votes": "{{state}}, {{votes}}",
+        "title": "{{number}}. {{title}}"
+      },
+      "electoral": {
+        "census_one": "<n>{{count, number}}</n> persona amb dret a vot.",
+        "census_many": "<n>{{count, number}}</n> persones amb dret a vot.",
+        "census_other": "<n>{{count, number}}</n> persones amb dret a vot.",
+        "closing": "Tancament",
+        "date": "{{date}}.",
+        "results_by_question": "Es veuen en tancar cada pregunta.",
+        "results_live": "Es veuen en directe, durant la votació.",
+        "results_public": "Ja són públics.",
+        "results_secret": "Es veuran en tancar la votació."
+      },
+      "electoral_title": "Dades electorals",
+      "fact": {
+        "census_one": "{{count, number}} persona",
+        "census_many": "{{count, number}} persones",
+        "census_other": "{{count, number}} persones",
+        "overwrite_allowed": "Activada",
+        "overwrite_not_allowed": "Desactivada",
+        "results_hidden": "en tancar la votació",
+        "results_hidden_by_question": "en tancar cada pregunta",
+        "results_live": "en directe, durant la votació",
+        "results_out": "públics"
+      },
+      "headline": {
+        "any_count_one": "Almenys {{count, number}} persona ha votat alguna pregunta.",
+        "any_count_many": "Almenys {{count, number}} persones han votat alguna pregunta.",
+        "any_count_other": "Almenys {{count, number}} persones han votat alguna pregunta.",
+        "any_of_one": "Almenys {{count, number}} de {{total}} persones ha votat alguna pregunta, el {{percent}}%.",
+        "any_of_many": "Almenys {{count, number}} de {{total}} persones han votat alguna pregunta, el {{percent}}%.",
+        "any_of_other": "Almenys {{count, number}} de {{total}} persones han votat alguna pregunta, el {{percent}}%.",
+        "count_one": "Ha votat {{count, number}} persona.",
+        "count_many": "Han votat {{count, number}} persones.",
+        "count_other": "Han votat {{count, number}} persones.",
+        "nobody": "No ha votat ningú.",
+        "nobody_yet": "Encara no ha votat ningú.",
+        "of_one": "Ha votat {{count, number}} de {{total}} persones, el {{percent}}%.",
+        "of_many": "Han votat {{count, number}} de {{total}} persones, el {{percent}}%.",
+        "of_other": "Han votat {{count, number}} de {{total}} persones, el {{percent}}%."
+      },
+      "idle": {
+        "by_question_body": "Quan comenci, les preguntes començaran en pausa i les obriràs quan vulguis.",
+        "by_question_started_body": "Obre la primera pregunta per començar la votació.",
+        "by_question_started_title": "Encara no hi ha cap pregunta oberta",
+        "by_question_started_viewer_body": "L'organitzador obre les preguntes quan vol.",
+        "by_question_viewer_body": "Quan comenci, les preguntes començaran en pausa i l'organitzador les obrirà quan vulgui.",
+        "canceled_body": "Els vots emesos s'han descartat. No hi ha resultats.",
+        "canceled_hint": "La pots duplicar per tornar-la a convocar.",
+        "canceled_title": "Votació cancel·lada",
+        "duplicate": "Duplica-la",
+        "ended_counting": "Els resultats finals encara s'estan comptant.",
+        "ended_final": "Els resultats són finals i els votants ja els poden veure.",
+        "not_started": "Encara no ha començat",
+        "questions_one": "{{count, number}} pregunta",
+        "questions_many": "{{count, number}} preguntes",
+        "questions_other": "{{count, number}} preguntes",
+        "ready_body_one": "{{people}} al cens i {{questions}}.",
+        "ready_body_many": "{{people}} al cens i {{questions}}, totes obertes alhora.",
+        "ready_body_other": "{{people}} al cens i {{questions}}, totes obertes alhora.",
+        "ready_title": "S'obrirà sola {{date}}"
+      },
+      "label": {
+        "census": "Cens",
+        "closed": "Tancada",
+        "overwrite": "Sobreescriptura de vot",
+        "questions": "Preguntes",
+        "results": "Resultats"
+      },
+      "line": {
+        "left": "Queden <b>{{left}}</b> per votar.",
+        "paused": "La votació és <b>en pausa</b>."
+      },
+      "link_copied": "Enllaç copiat",
+      "no_results": "sense resultats",
+      "none_open": "cap d'oberta",
+      "paused": {
+        "all_at_once_one": "Ningú pot votar fins que es reprengui. El {{votes}} vot emès es conserva i el termini no canvia.",
+        "all_at_once_many": "Ningú pot votar fins que es reprengui. Els {{votes}} vots emesos es conserven i el termini no canvia.",
+        "all_at_once_other": "Ningú pot votar fins que es reprengui. Els {{votes}} vots emesos es conserven i el termini no canvia.",
+        "all_at_once_no_votes": "Ningú pot votar fins que es reprengui. El termini no canvia.",
+        "by_question": "Ningú pot votar i no es pot obrir ni tancar cap pregunta fins que es reprengui. Els vots emesos es conserven.",
+        "by_question_no_votes": "Ningú pot votar i no es pot obrir ni tancar cap pregunta fins que es reprengui.",
+        "title": "La votació està en pausa."
+      },
+      "question_votes_one": "{{count, number}} vot",
+      "question_votes_many": "{{count, number}} vots",
+      "question_votes_other": "{{count, number}} vots",
+      "results_line": {
+        "live": "Els resultats es veuen en directe, durant la votació.",
+        "none": "No hi haurà resultats.",
+        "public": "Els resultats ja són públics.",
+        "secret": "Els resultats es veuran en tancar la votació."
+      },
+      "ruler_label_one": "{{count, number}} de {{total}} persones han votat, {{percent}}%",
+      "ruler_label_many": "{{count, number}} de {{total}} persones han votat, {{percent}}%",
+      "ruler_label_other": "{{count, number}} de {{total}} persones han votat, {{percent}}%",
+      "ruler_label_any": "Almenys {{voted}} de {{total}} persones han votat alguna pregunta, el {{percent}}%",
+      "share_note": "Enllaç a l'urna digital. Comparteix-lo amb les persones amb dret a vot.",
+      "share_note_closed": "Enllaç a la pàgina pública de la votació, amb els resultats.",
+      "share_note_ready": "La votació encara no s'ha obert. Comparteix l'enllaç perquè els votants el tinguin a punt quan comenci.",
+      "share_title": "Per compartir"
+    },
+    "time_left": "Queden {{duration}}",
+    "waiting": {
+      "cancel": "Cancel·lant «{{title}}»…",
+      "continue": "Reprenent «{{title}}»…",
+      "end": "Finalitzant «{{title}}»…",
+      "pause": "Pausant «{{title}}»…",
+      "title": "Esperant que es confirmi el canvi"
+    }
+  },
   "voting_link": {
-    "description": "Comparteix aquest enllaç amb els teus votants per participar en el procés de votació",
     "title": "Enllaç de votació"
   },
   "voting_processes": "Processos de votació",
-  "voting_processes_description": "Gestiona i supervisa els teus processos de votació",
-  "voting_settings": "Configuració de la votació",
-  "voting_status": "Estat de la votació",
   "wallet": {
     "balance": "Saldo",
     "balance_note": "Crèdit prepagat, sense IVA. La publicació d'un procés de votació de pagament es cobra d'aquest saldo.",

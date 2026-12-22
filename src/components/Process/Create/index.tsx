@@ -36,6 +36,7 @@ import {
 import { useAnalytics } from '~components/AnalyticsProvider'
 import { apiErrorDetails, ErrorCode } from '~components/Auth/api'
 import { PageLoader } from '~components/ui/Loader'
+import { StatusBadge } from '~components/ui/StatusBadge'
 import { useApiClient } from '~src/providers/ApiClientProvider'
 import { DashboardContents } from '~components/Dashboard/Contents'
 import { draftSavePaymentErrorMessage, paymentErrorToastOptions } from '~components/Pricing/payment-errors'
@@ -46,13 +47,17 @@ import Editor from '~components/Editor'
 import { ConfirmDialog } from '~components/ui/ConfirmDialog'
 import { useToast } from '~components/Toast'
 import { useAppEnv } from '~src/app-env'
+import type { CreateVotingProcessRequestWithMode } from '~src/types/voting-process'
 import { MaxDraftsPerOrg } from '~constants'
+import { useInvalidateVotes } from '~queries/votes'
 import { QueryKeys } from '~queries/keys'
 import { clearPendingCheckout, readPendingCheckout } from '~queries/process-checkout'
 import { isQuoteOnly, useProcessPrice } from '~queries/process-price'
 import { useWalletAccess } from '~queries/wallet'
 import { Routes } from '~routes'
 import { AnalyticsEvents } from '~utils/analytics'
+import { voterLayoutMetadata } from '~utils/voter-layout'
+import { voterResultsMetadata } from '~utils/voter-results'
 import { LiveStreamingInput } from './LiveStreamingInput'
 import { getStoredDraftId, useStoredDraftId } from './draft-storage'
 import { Questions } from './MainContent'
@@ -311,8 +316,14 @@ export const useFormDraftSaver = (
   )
 
   const createDraft = useCallback(
-    (body: CreateVotingProcessRequest) => runDraftWrite((request) => client.elections.create(request), body),
-    [client, runDraftWrite]
+    (body: CreateVotingProcessRequest) =>
+      runDraftWrite(async (request: CreateVotingProcessRequest) => {
+        const id = await client.elections.create(request)
+        // The votes list lives under its own key: a new draft must show in it at once
+        void queryClient.invalidateQueries({ queryKey: QueryKeys.organization.votesAll })
+        return id
+      }, body),
+    [client, queryClient, runDraftWrite]
   )
 
   const updateDraft = useCallback(
@@ -326,6 +337,7 @@ export const useFormDraftSaver = (
         // its census from the group each time, and the group may have changed since the last save.
         // Not awaited: it would hold the save, and every write queued behind it, until the price is read again.
         void queryClient.invalidateQueries({ queryKey: QueryKeys.process.price(processId) })
+        void queryClient.invalidateQueries({ queryKey: QueryKeys.organization.votesAll })
       }, variables),
     [client, queryClient, runDraftWrite]
   )
@@ -525,7 +537,7 @@ const LeaveConfirmationModal = ({
       onConfirm={isSamePath ? () => onResetSamePath() : onLeave}
       extraActions={
         !isSamePath && (
-          <Button onClick={onSaveAndLeave}>
+          <Button variant='outline' onClick={onSaveAndLeave}>
             {t('process.create.leave_confirmation.save_and_leave', { defaultValue: 'Save and leave' })}
           </Button>
         )
@@ -536,22 +548,28 @@ const LeaveConfirmationModal = ({
 
 export const useCreateProcess = () => {
   const { client } = useApiClient()
+  const invalidateVotes = useInvalidateVotes()
 
   return useMutation<string, Error, CreateVotingProcessRequest>({
     mutationFn: (request) => client.elections.create(request),
+    // The votes list lives under its own key: a new draft or vote must show in it at once.
+    onSuccess: () => {
+      void invalidateVotes()
+    },
   })
 }
 
 export const useFormToVotingProcessRequest = () => {
-  const { DISABLE_ANONYMOUS_VOTING: disableAnonymousVoting } = useAppEnv()
+  const { DISABLE_ANONYMOUS_VOTING: disableAnonymousVoting, QUESTION_BY_QUESTION: questionByQuestion } = useAppEnv()
   const { organization } = useOrganization()
+  const { t } = useTranslation()
 
   const parseLocalDateTime = (dateStr?: string, timeStr?: string): string | undefined => {
     if (!dateStr || !timeStr) return undefined
     return parseFormDateTime(dateStr, timeStr).toISOString()
   }
 
-  return (form: Process, censusSpec: CensusSpec): CreateVotingProcessRequest => {
+  return (form: Process, censusSpec: CensusSpec): CreateVotingProcessRequestWithMode => {
     // The SAAS API rejects processes without an owner org. Draft saves are skipped and
     // the publish/save buttons are disabled until the address resolves, so reaching this
     // guard means a caller bypassed those checks.
@@ -565,18 +583,40 @@ export const useFormToVotingProcessRequest = () => {
       form.endDate && form.endTime ? parseLocalDateTime(form.endDate, form.endTime) : addDays(startRef, 1).toISOString()
 
     const secretUntilTheEnd = form.resultVisibility === 'hidden'
+    // Every question carries whether voters see the results on the voting page, in both voting modes.
+    const showVoterResults = !!form.showVoterResults
+    // With the flag off a new form writes no layout (voters see it together unless it started paused), and a draft's
+    // stored choices survive the save: the PUT replaces everything.
+    const layout = questionByQuestion || form.draftLayout ? voterLayoutMetadata(!!form.oneByOne) : {}
 
     const questions: VotingProcessQuestionRequest[] = form.questions.map((question) => {
       const choices: Choice[] = question.options.map((q: Option, i: number) => ({
         title: { default: q.option },
         value: i,
       }))
+      // The blank choice goes last, after the options, so it stays out of the option indexes and limits. One is sent
+      // even on a secret multiple choice: the SDK builds the group the backend stores there.
+      if (question.blankChoice) {
+        choices.push({
+          title: {
+            default:
+              question.blankChoiceTitle || t('process_create.blank_choice.title', { defaultValue: 'Blank vote' }),
+          },
+          value: question.options.length,
+          blank: true,
+        })
+      }
 
-      const metadata: Record<string, unknown> | undefined = question.extendedInfo
+      const extended: Record<string, unknown> = question.extendedInfo
         ? {
             choices: question.options.map((q, i) => ({ value: i, description: q.description, image: q.image })),
           }
-        : undefined
+        : {}
+      const metadata: Record<string, unknown> = {
+        ...extended,
+        ...voterResultsMetadata(showVoterResults),
+        ...layout,
+      }
 
       if (question.type === SelectorTypes.Multiple) {
         const maxChoices =
@@ -617,6 +657,9 @@ export const useFormToVotingProcessRequest = () => {
       // so never let the flag through when the anonymous voting option is not offered.
       census: disableAnonymousVoting ? { ...censusSpec, anonymous: undefined } : censusSpec,
       questions,
+      // Sent on create and on every update: the draft PUT replaces everything and an absent `initialStatus`
+      // resets it. The flag only hides the switch.
+      ...(form.startPaused ? { initialStatus: 'PAUSED' as const } : {}),
     }
   }
 }
@@ -674,6 +717,7 @@ const ProcessCreateView = () => {
   // resumes (and tries to update) a draft owned by a different org
   const [storedDraftId, storeDraftId] = useStoredDraftId(organization?.address)
   const queryClient = useQueryClient()
+  const invalidateVotes = useInvalidateVotes()
   const { isSubmitting, isDirty: isFormDirty } = methods.formState
   // Back from a redirect-based payment (the return route), the draft it was opened for is read from storage
   const returningFromCheckout = sessionId !== undefined
@@ -844,10 +888,13 @@ const ProcessCreateView = () => {
     // instead of serving a list cached before it existed. All organizations, not just this
     // one: the lists are keyed by the session's address, which may be spelled differently.
     queryClient.removeQueries({ queryKey: QueryKeys.organization.electionLists })
+    // The process page reads the cache first: a copy cached while it was still a draft would send it back here.
+    queryClient.removeQueries({ queryKey: QueryKeys.election.process(processId) })
     // The organization's process counter (Home usage box) changed too
     void queryClient.invalidateQueries({
       queryKey: organizationQueryKeys.organization(organization?.address),
     })
+    void invalidateVotes()
 
     // Not sent when the draft values are missing (a return from a payment, for one): blank props would skew it
     if (form) {
@@ -1010,11 +1057,11 @@ const ProcessCreateView = () => {
             paddingBottom='4'
           >
             {/* Top bar with draft status and sidebar toggle */}
-            <HStack position='sticky' top='[0px]' p='2' bg='bg' zIndex='contents'>
+            <HStack gap='2' position='sticky' top='[0px]' p='2' bg='surface.canvas' zIndex='contents'>
               {effectiveDraftId && (
-                <Box px='3' py='1' borderRadius='full' bg='bg.muted' fontSize='sm'>
+                <StatusBadge colorPalette='gray'>
                   <Trans i18nKey='process.create.status.draft'>Draft</Trans>
-                </Box>
+                </StatusBadge>
               )}
               <Spacer />
               <ButtonGroup size='sm'>

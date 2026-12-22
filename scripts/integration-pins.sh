@@ -5,17 +5,18 @@
 # Usage:
 #   printf '%s' "$COMMENT_BODY" | scripts/integration-pins.sh
 #
-# Example first line: /integration vochain-sequencer=1a2b3c4 saas-backend=760 integrator-sdk=main
+# Example first line: /integration vocdoni-sequencer=1a2b3c4 saas-backend=760 integrator-sdk=main
 #   or: /integration reset
 # A ref is a commit SHA (7-40 hex), a branch or tag, or a PR number: #<N>, or a
 # bare <N> of 1-6 digits, which is output as #<N>. A branch or tag named only
 # 1-6 digits cannot be pinned by name.
-# sticky=true when refs are given and none is a SHA: the refs are re-resolved
-# on every push until `/integration reset`. A comment with any SHA runs once.
+# sticky=true unless a ref is a SHA, a bare `/integration` included: every push
+# re-runs the suite, re-resolving the refs (none means the `:main` images and npm
+# packages), until `/integration reset`. A comment with any SHA runs once.
 #
 # Env: none. Input: the comment body on stdin.
 # Output (stdout, exit 0):
-#   vochain_sequencer_ref=<ref or empty>
+#   vocdoni_sequencer_ref=<ref or empty>
 #   saas_backend_ref=<ref or empty>
 #   integrator_sdk_ref=<ref or empty>
 #   sticky=true|false
@@ -41,7 +42,7 @@ read -ra tokens <<<"${line#/integration}" || true
 
 if [ "${#tokens[@]}" -gt 0 ] && [ "${tokens[0]}" = reset ]; then
   [ "${#tokens[@]}" = 1 ] || fail "'reset' takes no other tokens"
-  printf 'vochain_sequencer_ref=\nsaas_backend_ref=\nintegrator_sdk_ref=\nsticky=false\nreset=true\n'
+  printf 'vocdoni_sequencer_ref=\nsaas_backend_ref=\nintegrator_sdk_ref=\nsticky=false\nreset=true\n'
   exit 0
 fi
 
@@ -51,7 +52,6 @@ sdk_ref=""
 seen_sequencer=0
 seen_saas=0
 seen_sdk=0
-sticky_refs=0
 sha_refs=0
 for tok in ${tokens[@]+"${tokens[@]}"}; do
   if [[ "$tok" != *=* ]]; then
@@ -68,13 +68,14 @@ for tok in ${tokens[@]+"${tokens[@]}"}; do
     ref="#$((10#${ref:1}))"
   fi
   case "$key" in
-    vochain-sequencer)
-      [ "$seen_sequencer" = 0 ] || fail "vochain-sequencer given twice"
+    # vochain-sequencer is the pre-rename key; keep honouring pins already posted with it.
+    vocdoni-sequencer | vochain-sequencer)
+      [ "$seen_sequencer" = 0 ] || fail "vocdoni-sequencer given twice"
       seen_sequencer=1
       sequencer_ref="$ref"
       ;;
     vocdoni-node)
-      fail "vocdoni-node is no longer used; use vochain-sequencer instead"
+      fail "vocdoni-node is no longer used; use vocdoni-sequencer instead"
       ;;
     saas-backend)
       [ "$seen_saas" = 0 ] || fail "saas-backend given twice"
@@ -87,29 +88,27 @@ for tok in ${tokens[@]+"${tokens[@]}"}; do
       sdk_ref="$ref"
       ;;
     *)
-      fail "unknown key '$key' (expected vochain-sequencer, saas-backend or integrator-sdk)"
+      fail "unknown key '$key' (expected vocdoni-sequencer, saas-backend or integrator-sdk)"
       ;;
   esac
   [ -n "$ref" ] || fail "empty ref for '$key'"
   # Ref grammar: the same rule is duplicated in integration-build-image.sh and
   # integration-build-sdk.sh. Keep all three in sync.
   if [[ "$ref" =~ ^#[0-9]{1,9}$ ]]; then
-    sticky_refs=$((sticky_refs + 1))
+    : # a PR number, never a SHA
   elif [[ "$ref" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]{0,99}$ ]] && [[ "$ref" != *..* ]]; then
     if [[ "$ref" =~ ^[0-9A-Fa-f]{7,40}$ ]]; then
       sha_refs=$((sha_refs + 1))
-    else
-      sticky_refs=$((sticky_refs + 1))
     fi
   else
     fail "invalid ref '$ref' for '$key'"
   fi
 done
 
-sticky=false
-if [ "$sticky_refs" -gt 0 ] && [ "$sha_refs" = 0 ]; then
-  sticky=true
+sticky=true
+if [ "$sha_refs" -gt 0 ]; then
+  sticky=false
 fi
 
-printf 'vochain_sequencer_ref=%s\nsaas_backend_ref=%s\nintegrator_sdk_ref=%s\nsticky=%s\nreset=false\n' \
+printf 'vocdoni_sequencer_ref=%s\nsaas_backend_ref=%s\nintegrator_sdk_ref=%s\nsticky=%s\nreset=false\n' \
   "$sequencer_ref" "$saas_ref" "$sdk_ref" "$sticky"

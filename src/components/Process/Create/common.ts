@@ -37,12 +37,18 @@ export type Question = {
   extendedInfo: boolean
   maxNumberOfChoices: number | null
   minNumberOfChoices: number | null
+  /** Adds an explicit blank vote choice after the options. */
+  blankChoice?: boolean
+  /** The title the blank choice was created or stored with, so a later save does not rename it to the UI language. */
+  blankChoiceTitle?: string
 }
 
 export type Census = {
   credentials: string[]
   use2FA: boolean
   use2FAMethod: TwoFAMethod
+  // Voters prove their national ID with a digital certificate (credentials are then ['nationalId']).
+  certAuth?: boolean
 }
 
 export type Process = {
@@ -62,6 +68,14 @@ export type Process = {
   censusType: CensusTypes
   streamUri?: string
   draft?: boolean
+  /** The questions start paused and the organizer opens them from the vote's page (`initialStatus: 'PAUSED'`). */
+  startPaused: boolean
+  /** Voters answer one question per screen (`metadata.voterLayout`); off shows them all on one screen. */
+  oneByOne: boolean
+  /** The restored draft stores a layout, either one: a save with QUESTION_BY_QUESTION off keeps it. */
+  draftLayout?: boolean
+  /** Voters see the results on the voting page, whether or not the questions start paused (`metadata.voterResults`). */
+  showVoterResults: boolean
 }
 
 export const defaultQuestion: Question = {
@@ -90,4 +104,7 @@ export const defaultProcessValues: Process = {
   census: null,
   censusType: CensusTypes.CSP,
   streamUri: '',
+  startPaused: false,
+  oneByOne: false,
+  showVoterResults: false,
 }

@@ -20,6 +20,8 @@ Tone: professional yet approachable. Strings are user-facing UI text (buttons, l
 |---|---|---|
 | election / voting process | elecció / procés de votació | Use consistently — don't drift to a bare "votació" for the process |
 | census | cens | The established Catalan electoral term — list of eligible voters |
+| label | etiqueta | A name a member can carry, to group members (not a census) |
+| quick list | Llista ràpida | A ready-made filter of the members list, built from each member's data |
 | organization | organització | |
 | voter | votant | Gender-neutral; prefer over "elector/electora" in most contexts |
 | voting power / weight | pes del vot | |
@@ -42,7 +44,7 @@ Tone: professional yet approachable. Strings are user-facing UI text (buttons, l
 | download | baixar | Or "descarregar" |
 | spreadsheet | full de càlcul | |
 | log in / sign in | iniciar sessió | Not "entrar" |
-| log out / sign out | tancar sessió | |
+| log out / sign out | tancar sessió | On the voter page (`voter.*` keys) the boards' words win: "Surt", "Identifica't", "votació" |
 | process | procés | In the context of a voting process |
 | results | resultats | |
 | cancel (a process) | cancel·lar | Note the "l·l" (ela geminada). For destructive/irreversible actions |

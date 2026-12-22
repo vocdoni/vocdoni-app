@@ -14,8 +14,9 @@ the app differs. How screens are built is in [`DESIGN.md`](DESIGN.md); the token
   and are never translated: Vocdoni Petitions, Vocdoni Passport, Vocdoni SDK, Vocdoni Global, Vocdoni Association, the
   VOC token, the DAVINCI protocol.
 - The app is white-labelled. A deployment can set its own accent (`PRIMARY_COLOR`) and show the organization's logo in
-  process pages (`SHOW_ORG_LOGO`), and `d/<name>` branches are client deployments. Never write copy or styles that
-  assume the Vocdoni look: the organizer's organization, not Vocdoni, is often the face the voter sees.
+  process pages (`SHOW_ORG_LOGO`), and `d/<name>` branches are client deployments. A vote with the branding add-on
+  shows its organization's logo, and its colour in place of the deployment's accent (`PRIMARY_COLOR`). Never write copy
+  or styles that assume the Vocdoni look: the organizer's organization, not Vocdoni, is often the face the voter sees.
 
 ## Who we talk to
 
@@ -57,17 +58,19 @@ not in a sweep.
 
 The source of truth for each language is its file in `src/i18n/contexts/`. In English:
 
-| Use                     | For                                                                                   | Not                             |
-| ----------------------- | ------------------------------------------------------------------------------------- | ------------------------------- |
-| vote                    | What an organizer creates and members take part in (`New vote`, `Create new vote`)    | poll                            |
-| process, voting process | The same thing where "vote" would be ambiguous (settings, results, the API)           |                                 |
-| election                | Only in marketing copy about the kind of decision (board elections)                   | the thing the organizer creates |
-| members                 | The people of an organization                                                         | users, contacts                 |
-| census                  | The list of who can vote in one vote, taken from the members when the vote is created | voter roll, whitelist           |
-| anonymous vote          | The mode where no record links a ballot to the voter who cast it                      | private, secret                 |
-| private vote            | The default mode: the ballot carries a one-time code instead of a name                | anonymous, private ballot       |
-| hidden until the end    | Results that stay hidden until the vote ends                                          | secret results, anonymous       |
-| wallet                  | The organization's prepaid balance that pays for votes                                | credits, crypto wallet          |
+| Use                     | For                                                                                | Not                             |
+| ----------------------- | ---------------------------------------------------------------------------------- | ------------------------------- |
+| vote                    | What an organizer creates and members take part in (`New vote`, `Create new vote`) | poll                            |
+| process, voting process | The same thing where "vote" would be ambiguous (settings, results, the API)        |                                 |
+| election                | Only in marketing copy about the kind of decision (board elections)                | the thing the organizer creates |
+| members                 | The people of an organization                                                      | users, contacts                 |
+| census                  | A named list of members that votes use; votes follow it live                       | voter roll, whitelist           |
+| label                   | A name a member can carry, to group members (not a census)                         | tag                             |
+| quick list              | A ready-made filter of the members list, built from each member's data             | census, segment                 |
+| anonymous vote          | The mode where no record links a ballot to the voter who cast it                   | private, secret                 |
+| private vote            | The default mode: the ballot carries a one-time code instead of a name             | anonymous, private ballot       |
+| hidden until the end    | Results that stay hidden until the vote ends                                       | secret results, anonymous       |
+| wallet                  | The organization's prepaid balance that pays for votes                             | credits, crypto wallet          |
 
 Anonymity (who voted what) and ballot secrecy (what a ballot says) are different promises: the locale contexts explain
 the distinction, and copy must never blur them.
@@ -79,17 +82,20 @@ the distinction, and copy must never blur them.
   mark alone, for tight spaces. Its geometry matches vocdoni.io's `components/Logo.tsx`; never edit the paths.
 - One colour only, from the theme: never the accent, never two colours, never a dark-mode `invert` filter or a PNG.
   The PDF report is the only exception (react-pdf cannot render the component), and uses the PNGs in `public/assets/`.
-- With `SHOW_ORG_LOGO` the organization's logo replaces Vocdoni's in process pages; the footer keeps Vocdoni's.
+- A vote with the branding add-on shows the organization's logo in its process pages, and `SHOW_ORG_LOGO` does the same
+  for every vote (logo only, never the colour). The footer keeps Vocdoni's logo either way.
 - Partner and client logos are shown as the organization uploaded them, on the light tile in dark mode.
 
 ## Colour and type
 
-The app does **not** use the website's palette yet. vocdoni.io is cream, warm ink, Vocdoni green and a Fraunces serif;
-the app today is a neutral theme: white and near-black surfaces, a black accent unless `PRIMARY_COLOR` sets one, the
-status palettes (success, warning, danger, info) for state, and Inter at weights 300, 400 and 500. A re-theme towards
-the brand is planned (#1728) and will land in `src/theme/`, not in components.
+The app does **not** use the website's palette. vocdoni.io is cream, warm ink, Vocdoni green and a Fraunces serif;
+the app is the Fil theme: untinted greys, a blue accent unless `PRIMARY_COLOR` sets one, the status palettes (success,
+warning, danger, info) for state, Commissioner for the interface and JetBrains Mono for figures, at weights 400 to 600.
+It ships in light and dark. The dashboard's Appearance control saves a choice on the device (system, light or dark),
+and the voter pages follow the system. The re-theme towards the brand is planned (#1728) and will land in
+`src/theme/`, not in components.
 
-So, until then:
+So:
 
 - Do not bring website colours, fonts or radii into the app (no Vocdoni green, cream, signal yellow or Fraunces), and do
   not copy them from a mockup. A mockup's look is mapped onto the app's existing roles (see `DESIGN.md`).
@@ -101,7 +107,8 @@ So, until then:
 
 - Show the real product: real states (a census, a vote in progress, verified results), not abstract illustration.
   Drawn product screens must match what the app actually displays.
-- Drawn illustrations paint with the `illustration.*` tokens, never raw colours. The raster empty-state artwork is the
-  one documented exception: `EmptyState` gives it a dark-mode `invert` filter (see the UI guide's allowed exceptions).
+- Drawn illustrations paint with the semantic tokens in `src/theme/illustration.ts` (today `logo.fg`), never raw colours.
+  The raster empty-state artwork is the one documented exception: `EmptyState` gives it a dark-mode `invert` filter (see
+  the UI guide's allowed exceptions).
 - The localized Open Graph cards in `public/assets/og/` are rendered by `pnpm og:generate` from locale copy; never
   edit the PNGs by hand.

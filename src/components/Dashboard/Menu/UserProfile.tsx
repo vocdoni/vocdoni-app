@@ -2,14 +2,14 @@ import {
   Avatar,
   Box,
   Button,
-  FieldRoot as FormControl,
-  FieldLabel as FormLabel,
   Flex,
   HStack,
   Icon,
+  IconButton,
   Link,
   Popover,
   Text,
+  VisuallyHidden,
 } from '@chakra-ui/react'
 import { useContext, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
@@ -24,7 +24,7 @@ import {
 import { Link as ReactRouterLink } from 'react-router'
 import { useSaasAccount } from '~components/Account/SaasAccountProvider'
 import { useAuth } from '~components/Auth/useAuth'
-import { ThemeToggleGroup } from '~components/Layout/ColorModeSwitcher'
+import { AppearanceSegment } from '~components/Layout/ColorModeSwitcher'
 import { LanguageListDashboard } from '~components/Navbar/LanguagesList'
 import { useIsMobile } from '~components/ui/useIsMobile'
 import { DashboardLayoutContext } from '~elements/DashboardLayoutContext'
@@ -33,7 +33,12 @@ import { useAppEnv } from '~src/app-env'
 import { useProfile } from '~src/queries/account'
 import { OrganizationSwitcher } from './OrganizationSwitcher'
 
-const UserProfile = () => {
+type UserProfileProps = {
+  // The top bar's account button below `lg`: only the person's initials, the menu opening under it.
+  compact?: boolean
+}
+
+const UserProfile = ({ compact = false }: UserProfileProps) => {
   const { t } = useTranslation()
   const { logout } = useAuth()
   const { data: profile } = useProfile()
@@ -46,7 +51,7 @@ const UserProfile = () => {
   const privacyPolicyUrl = appEnv.PRIVACY_POLICY_URL
   const termsOfServiceUrl = appEnv.TERMS_OF_SERVICE_URL
 
-  const placement = isMobile ? 'bottom' : 'right-end'
+  const placement = compact ? 'bottom-end' : isMobile ? 'bottom' : 'right-end'
   const avatarSrc = organization?.account?.avatar || ''
 
   if (!profile) return
@@ -54,47 +59,57 @@ const UserProfile = () => {
   return (
     <Popover.Root positioning={{ placement }}>
       <Popover.Trigger asChild>
-        <Button
-          aria-label={reduced ? t('user_menu', 'User menu') : undefined}
-          size='xl'
-          w='full'
-          colorPalette='gray'
-          variant='menu-trigger'
-          mt='2'
-          minW='0'
-        >
-          <Flex alignItems='center' gap='2' w='full'>
+        {compact ? (
+          // Named by its content, so the initials on screen are part of the name (WCAG 2.5.3, label in name).
+          <IconButton colorPalette='gray' variant='ghost' size='xs'>
+            <VisuallyHidden>{t('user_menu', 'User menu')}</VisuallyHidden>
             <Avatar.Root size='xs'>
-              {avatarSrc ? <Avatar.Image src={avatarSrc} /> : null}
               <Avatar.Fallback name={`${profile.firstName} ${profile.lastName}`} />
             </Avatar.Root>
-            {!reduced && (
-              <Flex
-                css={{ '--size': 'calc(var(--chakra-sizes-dashboard-menu-expanded) - 7rem)' }}
-                flexDirection='column'
-                justifyContent='start'
-                alignItems='start'
-                gap='0.5'
-                ml='0'
-              >
-                <Text fontWeight='light' fontSize='sm' lineHeight='shorter' maxW='var(--size)' truncate>
-                  {profile.firstName}
-                </Text>
-                <Text
-                  fontWeight='light'
-                  fontSize='xs'
-                  lineHeight='shorter'
-                  color='fg.muted'
-                  maxW='var(--size)'
-                  truncate
+          </IconButton>
+        ) : (
+          <Button
+            aria-label={reduced ? t('user_menu', 'User menu') : undefined}
+            size='xl'
+            w='full'
+            colorPalette='gray'
+            variant='menu-trigger'
+            mt='2'
+            minW='0'
+          >
+            <Flex alignItems='center' gap='2' w='full'>
+              <Avatar.Root size='xs'>
+                {avatarSrc ? <Avatar.Image src={avatarSrc} /> : null}
+                <Avatar.Fallback name={`${profile.firstName} ${profile.lastName}`} />
+              </Avatar.Root>
+              {!reduced && (
+                <Flex
+                  css={{ '--size': 'calc(var(--chakra-sizes-dashboard-menu-expanded) - 7rem)' }}
+                  flexDirection='column'
+                  justifyContent='start'
+                  alignItems='start'
+                  gap='0.5'
+                  ml='0'
                 >
-                  {organization?.account?.name?.default}
-                </Text>
-              </Flex>
-            )}
-            {!reduced && <Icon as={ChevronsUpDownIcon} color='fg.muted' ml='auto' />}
-          </Flex>
-        </Button>
+                  <Text fontWeight='light' fontSize='sm' lineHeight='shorter' maxW='var(--size)' truncate>
+                    {profile.firstName}
+                  </Text>
+                  <Text
+                    fontWeight='light'
+                    fontSize='xs'
+                    lineHeight='shorter'
+                    color='fg.muted'
+                    maxW='var(--size)'
+                    truncate
+                  >
+                    {organization?.account?.name?.default}
+                  </Text>
+                </Flex>
+              )}
+              {!reduced && <Icon as={ChevronsUpDownIcon} color='fg.muted' ml='auto' />}
+            </Flex>
+          </Button>
+        )}
       </Popover.Trigger>
       <Popover.Positioner>
         <Popover.Content w='user-profile'>
@@ -169,18 +184,10 @@ const UserProfile = () => {
                   <Text fontWeight='extrabold' textStyle='body-sm' px='2' py='1.5'>
                     {t('preferences', { defaultValue: 'Preferences' })}
                   </Text>
-                  <FormControl
-                    display='flex'
-                    justifyContent='space-between'
-                    p='2'
-                    alignItems='center'
-                    flexDirection='row'
-                  >
-                    <FormLabel m='0' htmlFor='theme-toggle'>
-                      <Trans i18nKey='theme'>Theme</Trans>
-                    </FormLabel>
-                    <ThemeToggleGroup />
-                  </FormControl>
+                  <Flex justifyContent='space-between' alignItems='center' flexWrap='wrap' px='2' py='1.5' gap='2'>
+                    <Text textStyle='body-sm'>{t('appearance', { defaultValue: 'Appearance' })}</Text>
+                    <AppearanceSegment />
+                  </Flex>
                   <LanguageListDashboard px={2} py={1.5} />
                 </Box>
                 <Button colorPalette='gray' variant='menu-item-strong' onClick={logout}>

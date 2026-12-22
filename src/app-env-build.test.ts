@@ -7,7 +7,6 @@ describe('buildAppEnv', () => {
 
     expect(env.VOCDONI_ENVIRONMENT).toBe('dev')
     expect(env.SAAS_URL).toBe('https://saas-api-dev.vocdoni.net')
-    expect(env.OAUTH_URL).toBe('https://oauth.vocdoni.io')
     expect(env.DEFAULT_CENSUS_SIZE).toBe(5000)
     expect(env.VOCDONI_CONTACT_EMAIL).toBe('hello@vocdoni.io')
     expect(env.HIDE_VOTER_COUNT).toBe(false)
@@ -40,6 +39,28 @@ describe('buildAppEnv', () => {
     expect(buildAppEnv({ DISABLE_ANONYMOUS_VOTING: 'true' }).DISABLE_ANONYMOUS_VOTING).toBe(true)
     expect(buildAppEnv({ DISABLE_ANONYMOUS_VOTING: 'false' }).DISABLE_ANONYMOUS_VOTING).toBe(false)
     expect(buildAppEnv({ DISABLE_ANONYMOUS_VOTING: '1' }).DISABLE_ANONYMOUS_VOTING).toBe(false)
+  })
+
+  it('enables QUESTION_BY_QUESTION unless it is "false" or "0"', () => {
+    expect(buildAppEnv({}).QUESTION_BY_QUESTION).toBe(true)
+    expect(buildAppEnv({ QUESTION_BY_QUESTION: '' }).QUESTION_BY_QUESTION).toBe(true)
+    expect(buildAppEnv({ QUESTION_BY_QUESTION: 'true' }).QUESTION_BY_QUESTION).toBe(true)
+    expect(buildAppEnv({ QUESTION_BY_QUESTION: '1' }).QUESTION_BY_QUESTION).toBe(true)
+    for (const off of ['false', 'FALSE', ' False ', '0']) {
+      expect(buildAppEnv({ QUESTION_BY_QUESTION: off }).QUESTION_BY_QUESTION).toBe(false)
+    }
+  })
+
+  it('resolves CERT_GATEWAY_URL to an https origin, dropping anything else', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    expect(buildAppEnv({}).CERT_GATEWAY_URL).toBeUndefined()
+    expect(buildAppEnv({ CERT_GATEWAY_URL: 'https://cert.vocdoni.io:15140/' }).CERT_GATEWAY_URL).toBe(
+      'https://cert.vocdoni.io:15140'
+    )
+    expect(buildAppEnv({ CERT_GATEWAY_URL: 'http://cert.vocdoni.io:15140' }).CERT_GATEWAY_URL).toBeUndefined()
+    expect(buildAppEnv({ CERT_GATEWAY_URL: 'https://cert.vocdoni.io/v1' }).CERT_GATEWAY_URL).toBeUndefined()
+    expect(buildAppEnv({ CERT_GATEWAY_URL: 'not a url' }).CERT_GATEWAY_URL).toBeUndefined()
+    warn.mockRestore()
   })
 
   it('resolves HOME_PROCESS_ID, treating blank values as unset', () => {

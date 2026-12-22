@@ -11,7 +11,7 @@ the files and skills below. Read the ones your task touches before you start, no
 | `ui-change` skill                                                                              | Any visual change, mockup or theme work: the steps and the checks          |
 | `translations` skill                                                                           | Adding or changing a `t(…)` string or a locale file                        |
 | `payg-billing` skill                                                                           | Prices, the wallet, Stripe checkout, top-ups, voter places, payment errors |
-| `integration-pinning` skill                                                                    | A PR that depends on unmerged `saas-backend`, `vochain-sequencer` or SDK work |
+| `integration-pinning` skill                                                                    | A PR that depends on unmerged `saas-backend`, `vocdoni-sequencer` or SDK work |
 | `vocdoni-integrator-sdk` skill                                                                 | Anything that uses the `@vocdoni/*` SDK packages (see below)               |
 | `e2e/README.md`, `integration/README.md`, `scripts/ui-snapshot/README.md`, `docs/analytics.md` | Their areas                                                                |
 
@@ -126,26 +126,29 @@ The full rules are in `DESIGN.md` and `docs/ui-guidelines.md`; `src/theme/style-
 
 - Vitest and Testing Library (`jsdom`). Prefer behaviour over implementation details; keep tests next to the code; run
   targeted tests while iterating.
-- `e2e/` is a Playwright suite against a disposable full backend (`integration/`), deliberately outside `pnpm test`. It
-  covers what only this app owns (OTP signup, the CSP and email 2FA voter journey, the pay-per-process checkout in
-  Stripe mode); the generic voting lifecycle is covered upstream in integrator-sdk. Read `e2e/README.md` before touching
-  it. Prefer structural selectors over translated copy; add a `data-testid` only when there is no other handle, with a
-  comment saying why.
+- `e2e/` is a Playwright suite against a disposable full backend (`integration/`), outside `pnpm test`. It keeps only
+  what this app owns; before adding a spec, check the repos that own the rest ([Ownership](e2e/README.md#ownership)).
+  Read `e2e/README.md` first; prefer structural selectors, and a `data-testid` only with a comment saying why.
 
 ## Branching and CI
 
-- `develop` is the default and integration branch: branch off it and open PRs against it. It deploys to
-  app-dev.vocdoni.io. `stage` (app-stg) and `main` (production) only receive release PRs, `develop` → `stage` → `main`.
-- Hotfixes for a deployed version branch from `stage` or `main` (`h/<name>`) and PR back to it, only when asked.
-  `d/<name>` branches are long-lived client deployments: do not branch from or target them unless the task is about
-  that deployment.
-- CI (`.github/workflows/test.yml`) runs lint, tests and a build on PRs to `develop`, `stage` and `d/**` only. On any
-  other base (a stacked PR, `main`, an `h/` branch) run `pnpm lint` and `pnpm test` yourself.
-- The integration workflow runs on merges into `develop`, on PRs to `stage` or `main`, and on demand. When a PR depends
-  on an unmerged `saas-backend`, `vochain-sequencer` or `vocdoni-integrator-sdk` change, post a PR comment holding only
-  `/integration <key>=<PR>` (keys: `saas-backend`, `vochain-sequencer`, `integrator-sdk`; no signature) and do not merge
-  until the upstream change is deployed or published: the `integration-pinning` skill has the syntax and the merge
-  rules. The README's "Branching and deploys" has the deploy links.
+- `main` is the default branch and the only trunk: branch off it and open PRs against it. Deploys are not tied to
+  branches. Each push to `main` publishes `ghcr.io/vocdoni/vocdoni-app:<sha>` and asks vocdoni-infra to deploy it to
+  app-dev.vocdoni.io; vocdoni-infra then pins a commit's image for app-stg, and from there for production.
+- Hotfixes for a deployed commit, only when asked: the fix lands on `main` first, then goes with `git cherry-pick -x`
+  to a `hotfix/<name>` branch cut from the deployed commit. vocdoni-infra pins a commit that is not on `main` only from
+  such a branch, with every fix already on `main`. Nothing runs the integration suite there by itself: run it before
+  the commit is pinned (`integration/README.md`). `d/<name>` branches are long-lived client deployments: do not branch
+  from or target them unless the task is about that deployment.
+- CI (`.github/workflows/test.yml`) runs lint, tests and a build on PRs to `main`, `hotfix/**` and `d/**` only. On any
+  other base (a stacked PR), and on a `hotfix/` branch whose commit has a `test.yml` without `hotfix/**`, run
+  `pnpm lint` and `pnpm test` yourself. If its `image.yml` lacks `hotfix/**` too, or is missing, build the image with
+  Run workflow on the Image workflow from `main`.
+- The integration workflow runs on merges into `main`, on PRs with a sticky `/integration` comment, and on demand. When
+  a PR depends on an unmerged `saas-backend`, `vocdoni-sequencer` or `vocdoni-integrator-sdk` change, post a PR comment
+  holding only `/integration <key>=<PR>` (keys: `saas-backend`, `vocdoni-sequencer`, `integrator-sdk`; no signature)
+  and do not merge until the upstream change is deployed or published: the `integration-pinning` skill has the syntax
+  and the merge rules. The README's "Branching and deploys" has the deploy links.
 
 ## Commits and pull requests
 
@@ -154,8 +157,8 @@ The full rules are in `DESIGN.md` and `docs/ui-guidelines.md`; `src/theme/style-
 - PR descriptions say what changed, why, and how it was verified; visible UI changes include before and after
   screenshots (light and dark).
 - Before a feature or fix that no issue or open PR tracks, suggest opening an issue first (offer to draft it) and link
-  it from the PR (`Closes #123`, or `Refs #123` for partial work). Skip this for small fixes, dependency bumps, release
-  PRs and reviews, when the user says no issue is needed, and when running as a delegated subagent with no user to ask.
+  it from the PR (`Closes #123`, or `Refs #123` for partial work). Skip this for small fixes, dependency bumps and
+  reviews, when the user says no issue is needed, and when running as a delegated subagent with no user to ask.
 
 ## Before finishing
 

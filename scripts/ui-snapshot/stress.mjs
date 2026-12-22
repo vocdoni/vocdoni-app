@@ -9,7 +9,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(HERE, '../..')
 
 export const STRESS_MODULE = 'src/theme/test-themes/stress.ts'
-const STRESS_BASELINE = path.join(HERE, 'stress-baseline.json')
+export const STRESS_BASELINE = path.join(HERE, 'stress-baseline.json')
 export const UPDATE_FLAG = '--update-stress-baseline'
 
 // The vite alias that swaps the app's system for the stress one, on the server and in the browser.
@@ -17,7 +17,26 @@ export const stressAlias = () => ({ '~theme/system': path.join(ROOT, STRESS_MODU
 
 // Elements that keep stock values on purpose. `selector` is matched with closest(), so it covers descendants.
 // Leaks still waiting for a fix are not exceptions: they live in stress-baseline.json.
-const STRESS_EXCEPTIONS = []
+const STRESS_EXCEPTIONS = [
+  {
+    // react-select's hidden `required` input (opacity 0, no pointer events): it only carries form validation and
+    // keeps the browser's own field colour, which no theme token reaches.
+    selector: 'input[required][aria-hidden="true"][tabindex="-1"]',
+    kinds: ['grey'],
+  },
+  {
+    // Ark's pin input hidden input (aria-hidden, clipped to 1px, it carries the joined code for the form) keeps the
+    // browser's own field colour, and Ark gives it no part that a recipe could style.
+    selector: '[data-scope="pin-input"][data-part="root"] > input[aria-hidden="true"]',
+    kinds: ['grey'],
+  },
+  {
+    // WhatsApp's contact button keeps the brand's own look, black on its green, like the palette spec leaves out its
+    // steps: no theme token is meant to reach it.
+    selector: 'a[href^="https://wa.me/"]',
+    kinds: ['grey'],
+  },
+]
 
 const KINDS = ['font', 'font-size', 'radius', 'spacing', 'grey', 'palette', 'shadow']
 
@@ -122,20 +141,47 @@ export const summarize = (leaks) => {
   return byKey
 }
 
-// Reads the probe's inputs from the stress module the app itself loaded; null when the page does not render
-// the stress theme (any vite dev server serves the module, so the import alone proves nothing).
-export const loadSpec = (page) =>
-  page.evaluate(async (url) => {
-    try {
-      const { stressProbeSpec } = await import(url)
-      return getComputedStyle(document.body).fontFamily.includes(stressProbeSpec.fontMarker) ? stressProbeSpec : null
-    } catch {
-      return null
-    }
-  }, `/${STRESS_MODULE}`)
+// The probe's inputs, read in Node from the stress module: a build serves no source files, so the page cannot
+// import them. Vite's SSR loader evaluates the module the way the dev server does.
+const readStressSpec = async () => {
+  // Loaded here, not at import: the unit tests import this module under jsdom, where esbuild (vite's) refuses to load.
+  const { createServer } = await import('vite')
+  const { default: tsconfigPaths } = await import('vite-tsconfig-paths')
+  // configFile: false keeps vite.config.ts (the vike plugin, and its .env merge) out of the snapshot's process;
+  // the theme's `~` imports only need the tsconfig paths.
+  const server = await createServer({
+    configFile: false,
+    root: ROOT,
+    appType: 'custom',
+    logLevel: 'error',
+    plugins: [tsconfigPaths()],
+    // ws: false keeps Vite from listening on the HMR port (24678, all interfaces); the snapshot only reads modules.
+    server: { middlewareMode: true, ws: false, watch: null },
+    optimizeDeps: { noDiscovery: true, include: [] },
+  })
+  try {
+    return (await server.ssrLoadModule(`/${STRESS_MODULE}`)).stressProbeSpec
+  } finally {
+    await server.close()
+  }
+}
+
+// Null when the page does not render the stress theme: the stock theme never names the stress font.
+export const loadSpec = async (page) => {
+  const spec = await readStressSpec()
+  const rendered = await page.evaluate(
+    (marker) => getComputedStyle(document.body).fontFamily.includes(marker),
+    spec.fontMarker
+  )
+  return rendered ? spec : null
+}
 
 export const probe = (page, spec) =>
   page.evaluate(probeStress, { spec, exceptions: STRESS_EXCEPTIONS, kinds: KINDS }).then(summarize)
+
+// The leak keys above their baseline entry: the one rule checkStress and the --checks-only screenshots share.
+export const overStressBaseline = (before, stress) =>
+  Object.keys(stress).filter((key) => stress[key].count > (before[key] ?? 0))
 
 // Compares the captures' leaks with the baseline; with `update`, writes them into it instead. Captures that did
 // not run keep their baseline entry. Returns whether the run has leaks the baseline does not hold.
@@ -156,11 +202,11 @@ export const checkStress = (captures, { update }) => {
   let fixed = 0
   for (const capture of ran) {
     const before = baseline[capture.file] ?? {}
-    for (const [key, { count, examples }] of Object.entries(capture.stress)) {
-      if (count > (before[key] ?? 0))
-        added.push(
-          `  ${capture.file}  ${key}: ${count} (baseline ${before[key] ?? 0})\n      ${examples.join('\n      ')}`
-        )
+    for (const key of overStressBaseline(before, capture.stress)) {
+      const { count, examples } = capture.stress[key]
+      added.push(
+        `  ${capture.file}  ${key}: ${count} (baseline ${before[key] ?? 0})\n      ${examples.join('\n      ')}`
+      )
     }
     for (const [key, count] of Object.entries(before)) if ((capture.stress[key]?.count ?? 0) < count) fixed += 1
   }

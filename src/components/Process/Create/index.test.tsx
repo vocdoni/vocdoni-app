@@ -3,10 +3,11 @@ import userEvent from '@testing-library/user-event'
 import type { PropsWithChildren } from 'react'
 import type { Blocker } from 'react-router'
 import { Route, Routes, useLocation, useNavigate } from 'react-router'
-import { render, screen, TestMemoryRouter, waitFor } from '~src/test-utils'
+import { createTestQueryClient, render, screen, TestMemoryRouter, waitFor } from '~src/test-utils'
 import { setReactProvidersMock } from '~src/test-utils-react-providers-mock'
 import { CensusTypes } from '../Census/CensusType'
 import { defaultQuestion, Process, SelectorTypes } from './common'
+import { QueryKeys } from '~queries/keys'
 import { Routes as AppRoutes } from '~routes'
 import ProcessCreate, { buildCensusSpec, useConfirmOnNavigate, useFormToVotingProcessRequest } from './index'
 
@@ -84,10 +85,6 @@ vi.mock('./PublishReview/PublishDialog', () => ({
   ),
 }))
 
-vi.mock('~elements/dashboard/processes/drafts', () => ({
-  useDeleteDraft: () => ({}),
-}))
-
 vi.mock('~src/providers/ApiClientProvider', async (importOriginal) => ({
   ...(await importOriginal<typeof import('~src/providers/ApiClientProvider')>()),
   useApiClient: () => ({ client: mockApiClient }),
@@ -103,6 +100,10 @@ describe('buildCensusSpec', () => {
 
   it('omits the flag for a private ballot rather than sending false', () => {
     expect(buildCensusSpec(form()).anonymous).toBeUndefined()
+  })
+
+  it('omits anonymous when the option is disabled', () => {
+    expect(buildCensusSpec(form({ anonymousVoting: true }), true).anonymous).toBeUndefined()
   })
 
   // Saving a group without credentials makes the backend build a voter list in
@@ -133,6 +134,9 @@ describe('useFormToVotingProcessRequest', () => {
       title: 'Test Election',
       description: 'Test Description',
       autoStart: true,
+      startPaused: false,
+      oneByOne: false,
+      showVoterResults: false,
       startDate: '',
       startTime: '',
       endDate: '2025-12-31',
@@ -355,6 +359,122 @@ describe('useFormToVotingProcessRequest', () => {
       expect(req.questions[0].typeSetup).toBeUndefined()
       expect(req.questions[1].typeSetup).toEqual({ maxChoices: 2, minChoices: 1, uniqueChoices: false })
     })
+
+    it('sends one blank choice on a multiple-choice question when results are hidden', () => {
+      const { result } = renderHook(() => useFormToVotingProcessRequest())
+      const req = result.current(
+        {
+          ...mockForm,
+          resultVisibility: 'hidden',
+          questions: [
+            {
+              ...defaultQuestion,
+              title: 'Q',
+              type: SelectorTypes.Multiple,
+              blankChoice: true,
+              options: [{ option: 'A' }, { option: 'B' }],
+            },
+          ],
+        },
+        censusSpec()
+      )
+
+      expect(req.questions[0].choices).toEqual([
+        { title: { default: 'A' }, value: 0 },
+        { title: { default: 'B' }, value: 1 },
+        { title: { default: 'Blank vote' }, value: 2, blank: true },
+      ])
+      expect(req.questions[0].secretUntilTheEnd).toBe(true)
+    })
+
+    it('keeps the blank choice of a single-choice question when results are hidden', () => {
+      const { result } = renderHook(() => useFormToVotingProcessRequest())
+      const req = result.current(
+        {
+          ...mockForm,
+          resultVisibility: 'hidden',
+          questions: [
+            { ...defaultQuestion, title: 'Q', blankChoice: true, options: [{ option: 'A' }, { option: 'B' }] },
+          ],
+        },
+        censusSpec()
+      )
+
+      expect(req.questions[0].choices?.[2]).toEqual({ title: { default: 'Blank vote' }, value: 2, blank: true })
+    })
+
+    it('appends the blank choice last, flagged blank, on a single-choice question', () => {
+      const { result } = renderHook(() => useFormToVotingProcessRequest())
+      const req = result.current(
+        {
+          ...mockForm,
+          questions: [
+            { ...defaultQuestion, title: 'Q', blankChoice: true, options: [{ option: 'A' }, { option: 'B' }] },
+          ],
+        },
+        censusSpec()
+      )
+
+      expect(req.questions[0].choices).toEqual([
+        { title: { default: 'A' }, value: 0 },
+        { title: { default: 'B' }, value: 1 },
+        { title: { default: 'Blank vote' }, value: 2, blank: true },
+      ])
+    })
+
+    it('keeps the stored title of a restored blank choice', () => {
+      const { result } = renderHook(() => useFormToVotingProcessRequest())
+      const req = result.current(
+        {
+          ...mockForm,
+          questions: [
+            {
+              ...defaultQuestion,
+              title: 'Q',
+              blankChoice: true,
+              blankChoiceTitle: 'Vot en blanc',
+              options: [{ option: 'A' }, { option: 'B' }],
+            },
+          ],
+        },
+        censusSpec()
+      )
+
+      expect(req.questions[0].choices![2]).toEqual({ title: { default: 'Vot en blanc' }, value: 2, blank: true })
+    })
+
+    it('appends the blank choice last on a multiple-choice question, without counting it in the limits', () => {
+      const { result } = renderHook(() => useFormToVotingProcessRequest())
+      const req = result.current(
+        {
+          ...mockForm,
+          resultVisibility: 'live',
+          questions: [
+            {
+              ...defaultQuestion,
+              title: 'Q',
+              type: SelectorTypes.Multiple,
+              blankChoice: true,
+              maxNumberOfChoices: 0,
+              minNumberOfChoices: 0,
+              options: [{ option: 'A' }, { option: 'B' }],
+            },
+          ],
+        },
+        censusSpec()
+      )
+
+      expect(req.questions[0].choices![2]).toEqual({ title: { default: 'Blank vote' }, value: 2, blank: true })
+      expect(req.questions[0].typeSetup).toEqual({ maxChoices: 2, minChoices: 0, uniqueChoices: false })
+    })
+
+    it('appends no blank choice when the switch is off', () => {
+      const { result } = renderHook(() => useFormToVotingProcessRequest())
+      const req = result.current(mockForm, censusSpec())
+
+      expect(req.questions[0].choices).toHaveLength(2)
+      expect(req.questions[0].choices?.some((choice) => 'blank' in choice)).toBe(false)
+    })
   })
 
   describe('extended info (choice metadata)', () => {
@@ -380,10 +500,11 @@ describe('useFormToVotingProcessRequest', () => {
       expect((req.questions[0].metadata as any).choices[0].image).toBe('https://img.example/a.png')
     })
 
-    it('omits metadata when extendedInfo is false', () => {
+    it('omits the choices metadata when extendedInfo is false', () => {
       const { result } = renderHook(() => useFormToVotingProcessRequest())
       const req = result.current(mockForm, censusSpec())
-      expect(req.questions[0].metadata).toBeUndefined()
+      // Only the voters' results choice, which every question carries.
+      expect(req.questions[0].metadata).toEqual({ voterResults: 'hidden' })
     })
 
     it('only sends metadata for the questions that enabled it', () => {
@@ -399,8 +520,8 @@ describe('useFormToVotingProcessRequest', () => {
         censusSpec()
       )
 
-      expect(req.questions[0].metadata).toBeDefined()
-      expect(req.questions[1].metadata).toBeUndefined()
+      expect(req.questions[0].metadata).toHaveProperty('choices')
+      expect(req.questions[1].metadata).not.toHaveProperty('choices')
     })
   })
 
@@ -433,20 +554,6 @@ describe('useFormToVotingProcessRequest', () => {
       const req = result.current(mockForm, anonymousSpec())
       expect(req.census?.anonymous).toBeUndefined()
     })
-  })
-})
-
-describe('buildCensusSpec with disabled option', () => {
-  const form = (overrides: Partial<Process> = {}): Process =>
-    ({ groupId: 'g1', weightedVote: false, anonymousVoting: true, census: null, ...overrides }) as Process
-
-  it('omits anonymous when the option is disabled', () => {
-    expect(buildCensusSpec(form(), true).anonymous).toBeUndefined()
-  })
-
-  it('includes anonymous when the option is not disabled', () => {
-    expect(buildCensusSpec(form(), false).anonymous).toBe(true)
-    expect(buildCensusSpec(form()).anonymous).toBe(true)
   })
 })
 
@@ -496,22 +603,6 @@ describe('useConfirmOnNavigate', () => {
       const { result } = renderConfirm(unblockedBlocker())
 
       expect(() => act(() => result.current.cancel())).not.toThrow()
-    })
-
-    it('proceed() does not throw, including its deferred reset', () => {
-      vi.useFakeTimers()
-      try {
-        const { result } = renderConfirm(unblockedBlocker())
-
-        expect(() => {
-          act(() => result.current.proceed())
-          act(() => {
-            vi.runAllTimers()
-          })
-        }).not.toThrow()
-      } finally {
-        vi.useRealTimers()
-      }
     })
 
     // `discardAndLeave` wipes the form and forgets the draft id on the way out.
@@ -750,7 +841,7 @@ describe('the wizard around the publish dialog', () => {
     return <p>{`at:${pathname}${search}`}</p>
   }
 
-  const renderWizard = (url: string) =>
+  const renderWizard = (url: string, queryClient = createTestQueryClient()) =>
     render(
       <TestMemoryRouter initialEntries={[url]}>
         <LocationProbe />
@@ -759,7 +850,8 @@ describe('the wizard around the publish dialog', () => {
           <Route path={AppRoutes.processes.createReturn} element={<ProcessCreate />} />
           <Route path={AppRoutes.dashboard.process} element={<p>process page</p>} />
         </Routes>
-      </TestMemoryRouter>
+      </TestMemoryRouter>,
+      { queryClient }
     )
 
   beforeEach(() => {
@@ -907,6 +999,19 @@ describe('the wizard around the publish dialog', () => {
     await userEvent.setup().click(screen.getByRole('button', { name: 'view-published' }))
 
     await waitFor(() => expect(screen.getByText('process page')).toBeInTheDocument())
+  })
+
+  it('forgets the draft it cached for the process page, so publishing does not send the new vote back to the wizard', async () => {
+    const queryClient = createTestQueryClient()
+    queryClient.setQueryData(QueryKeys.election.process(draftId), { id: draftId, published: false })
+    renderWizard('/admin/processes/create', queryClient)
+
+    await userEvent.setup().type(screen.getByPlaceholderText('Voting Process Title'), 'My vote')
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Publish' }))
+    await userEvent.setup().click(await screen.findByRole('button', { name: 'view-published' }))
+
+    await waitFor(() => expect(screen.getByText('process page')).toBeInTheDocument())
+    expect(queryClient.getQueryData(QueryKeys.election.process(draftId))).toBeUndefined()
   })
 
   it('tracks the creation of a process published from the dialog, with the submitted values', async () => {

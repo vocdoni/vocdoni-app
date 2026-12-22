@@ -2,7 +2,10 @@ import { BsGoogle } from 'react-icons/bs'
 import { FaDiscord, FaGithub } from 'react-icons/fa'
 import { FaXTwitter } from 'react-icons/fa6'
 import {
+  LuArrowDown,
   LuArrowLeft,
+  LuArrowRight,
+  LuArrowUp,
   LuArrowUpRight,
   LuBold,
   LuBookOpen,
@@ -18,6 +21,7 @@ import {
   LuCircleAlert,
   LuCircleCheckBig,
   LuCircleHelp,
+  LuCircleX,
   LuCirclePlay,
   LuCircleStop,
   LuClock,
@@ -41,14 +45,12 @@ import {
   LuLink,
   LuList,
   LuListOrdered,
-  LuListPlus,
   LuLock,
   LuLogOut,
   LuMail,
+  LuMenu,
   LuMessageCircle,
   LuMessagesSquare,
-  LuMonitor,
-  LuMoon,
   LuNetwork,
   LuPalette,
   LuPanelLeft,
@@ -67,7 +69,7 @@ import {
   LuSmartphone,
   LuSparkles,
   LuStrikethrough,
-  LuSun,
+  LuTag,
   LuTerminal,
   LuText,
   LuTrash2,
@@ -92,8 +94,8 @@ export type { IconType } from 'react-icons'
 
 // Actions
 export const AddIcon = LuPlus
-export const AddToListIcon = LuListPlus
 export const AddUserIcon = LuUserPlus
+export const CancelIcon = LuCircleX
 export const CloseIcon = LuX
 export const CopyIcon = LuCopy
 export const DeleteIcon = LuTrash2
@@ -116,12 +118,16 @@ export const ViewIcon = LuEye
 
 // Navigation
 export const BackIcon = LuArrowLeft
+export const ForwardIcon = LuArrowRight
 export const ChevronDownIcon = LuChevronDown
 export const ChevronLeftIcon = LuChevronLeft
 export const ChevronRightIcon = LuChevronRight
 export const ChevronUpIcon = LuChevronUp
 export const ChevronsUpDownIcon = LuChevronsUpDown
+export const SortAscIcon = LuArrowUp
+export const SortDescIcon = LuArrowDown
 export const DragHandleIcon = LuGripVertical
+export const MenuIcon = LuMenu
 export const SidebarIcon = LuPanelLeft
 
 // Status and feedback
@@ -162,17 +168,13 @@ export const SparklesIcon = LuSparkles
 export const SpreadsheetIcon = LuFileSpreadsheet
 export const SupportIcon = LuHeadset
 export const TerminalIcon = LuTerminal
+export const LabelIcon = LuTag
 export const UnlinkIcon = LuUnlink
 export const UserCheckIcon = LuUserCheck
 export const UserCogIcon = LuUserCog
 export const UsersIcon = LuUsers
 export const VoteIcon = LuVote
 export const ProfileIcon = LuUserPen
-
-// Color mode
-export const DarkModeIcon = LuMoon
-export const LightModeIcon = LuSun
-export const SystemModeIcon = LuMonitor
 
 // Text editor
 export const BoldIcon = LuBold

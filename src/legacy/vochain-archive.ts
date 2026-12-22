@@ -9,21 +9,30 @@
  */
 import { VOCDONI_NETWORKS } from '@vocdoni/api-client'
 import { decodeResults, type DecodedQuestionResults } from '@vocdoni/ballot'
-import { getVocdoniNetwork } from '~utils/vocdoni-network'
+import { getVocdoniNetwork, TRY_GATEWAY_URL } from '~utils/vocdoni-network'
 
 export type LocalizedText = Record<string, string | undefined>
 
-/** Vochain gateway base URL per app environment — same defaults the legacy SDK used. */
-export const getVochainGatewayUrl = (environment: string = 'dev') =>
-  VOCDONI_NETWORKS[getVocdoniNetwork(environment)].gateway
+/** Vochain gateway base URL per app environment — the legacy SDK defaults, and TRY's own (no SDK network). */
+export const getVochainGatewayUrl = (environment: string = 'dev') => {
+  const network = getVocdoniNetwork(environment)
+  return network ? VOCDONI_NETWORKS[network].gateway : TRY_GATEWAY_URL
+}
 
 /** Thrown for gateway 404s so page loaders can render a proper not-found. */
 export class VochainNotFoundError extends Error {
-  constructor(resource: string) {
+  /** Vocdoni API error code of the 404 body, when the gateway sent one (e.g. 4057 page not found). */
+  readonly code?: number
+
+  constructor(resource: string, code?: number) {
     super(`${resource} not found on the vochain gateway`)
     this.name = 'VochainNotFoundError'
+    this.code = code
   }
 }
+
+/** Gateway code for a list page past the last one; the list itself exists. */
+const PAGE_NOT_FOUND_CODE = 4057
 
 export type LegacyElectionStatus =
   | 'UPCOMING'
@@ -99,10 +108,22 @@ export const isLegacyProcessId = (id?: string): id is string => !!id && /^(0x)?[
 
 const strip0x = (id: string) => id.replace(/^0x/i, '').toLowerCase()
 
-const gatewayFetch = async <T>(gateway: string, path: string, resource: string): Promise<T> => {
-  const response = await fetch(`${gateway}${path}`)
+const GATEWAY_FETCH_TIMEOUT_MS = 10_000
 
-  if (response.status === 404) throw new VochainNotFoundError(resource)
+const gatewayFetch = async <T>(
+  gateway: string,
+  path: string,
+  resource: string,
+  timeoutMs: number = GATEWAY_FETCH_TIMEOUT_MS
+): Promise<T> => {
+  const response = await fetch(`${gateway}${path}`, {
+    signal: AbortSignal.timeout(timeoutMs),
+  })
+
+  if (response.status === 404) {
+    const body = (await response.json().catch(() => undefined)) as { code?: unknown } | undefined
+    throw new VochainNotFoundError(resource, typeof body?.code === 'number' ? body.code : undefined)
+  }
   if (!response.ok) throw new Error(`vochain gateway request failed (${response.status}) for ${path}`)
 
   return (await response.json()) as T
@@ -308,7 +329,15 @@ export const fetchLegacyOrganizationElections = async (
   if (!/^[0-9a-f]{40}$/.test(normalized)) throw new VochainNotFoundError(`account ${address}`)
 
   const query = new URLSearchParams({ organizationId: normalized, page: String(page) })
-  const raw = await gatewayFetch<RawElectionsPage>(gateway, `/elections?${query}`, `account ${address} elections`)
+  const raw = await gatewayFetch<RawElectionsPage>(
+    gateway,
+    `/elections?${query}`,
+    `account ${address} elections`
+  ).catch((error: unknown): RawElectionsPage => {
+    // A page past the last one is an empty page, not a missing organization (4006 still throws).
+    if (error instanceof VochainNotFoundError && error.code === PAGE_NOT_FOUND_CODE) return {}
+    throw error
+  })
 
   // List items carry no metadata; fetch each election's detail for its title.
   const elections = await Promise.all(

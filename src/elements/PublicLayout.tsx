@@ -2,12 +2,14 @@ import { Box, Flex } from '@chakra-ui/react'
 import { PropsWithChildren, ReactNode } from 'react'
 import AnnouncementBanner from '~components/Layout/AnnouncementBanner'
 import CrispChat from '~components/Layout/CrispChat'
+import DemoBanner from '~components/Layout/DemoBanner'
 import Footer from '~components/Layout/Footer'
 import Navbar from '~components/Navbar'
 import { PageContainer } from '~components/ui/PageContainer'
 import { stripPublicLanguagePrefix } from '~i18n/public-language'
 import { Routes } from '~routes'
-import { useAppEnv, useLanguagesEnv } from '~src/app-env'
+import { useLanguagesEnv } from '~src/app-env'
+import { useFollowSystemColorMode } from '~theme/color-mode'
 import type { HeaderOrganizationLogo } from '~src/pages/shared/headerOrganizationLogo'
 
 type PublicLayoutProps = PropsWithChildren<{
@@ -16,9 +18,8 @@ type PublicLayoutProps = PropsWithChildren<{
   enableChat?: boolean
   showDashboardButton?: boolean
   /**
-   * Organization branding of the process this page shows, when it has one. Only
-   * honored while SHOW_ORG_LOGO is on, and only for the header — the footer logo
-   * stays Vocdoni in every deployment.
+   * The organization logo of the process this page shows, when its brand shows one (resolved on the server, see
+   * `resolveProcessBrand`). Header only: the footer logo stays Vocdoni in every deployment.
    */
   organizationLogo?: HeaderOrganizationLogo
   /** Replaces the navbar, for the shared-census home that brings its own logo and switchers. */
@@ -28,6 +29,8 @@ type PublicLayoutProps = PropsWithChildren<{
   hideAnnouncement?: boolean
   flushContent?: boolean
   simpleFooter?: boolean
+  /** The short TRY demo notice, for the pages voters land on. */
+  shortDemoBanner?: boolean
 }>
 
 const PublicLayout = ({
@@ -40,9 +43,11 @@ const PublicLayout = ({
   hideAnnouncement = false,
   flushContent = false,
   simpleFooter = false,
+  shortDemoBanner = false,
   children,
 }: PublicLayoutProps) => {
-  const { SHOW_ORG_LOGO } = useAppEnv()
+  // The voter has no appearance control and always follows the system.
+  useFollowSystemColorMode()
   const normalizedPathname = stripPublicLanguagePrefix(pathname, Object.keys(useLanguagesEnv()))
   const isOrganizationPage = normalizedPathname === '/organization' || normalizedPathname.includes('/organization/')
   const footerBg = isOrganizationPage ? 'footer.bg.muted' : 'footer.bg'
@@ -50,13 +55,14 @@ const PublicLayout = ({
 
   return (
     <Flex position='relative' flexDirection='column' minH='dvh'>
+      <DemoBanner short={shortDemoBanner} limited />
       <Box as='header' position='sticky' top='0' w='full' backdropFilter='blur(40px)' zIndex='public-header'>
         <PageContainer w='full'>
           {header ?? (
             <Navbar
               publicLanguageLinks={publicLanguageLinks}
               showDashboardButton={showDashboardButton}
-              organizationLogo={SHOW_ORG_LOGO ? organizationLogo : undefined}
+              organizationLogo={organizationLogo}
             />
           )}
         </PageContainer>

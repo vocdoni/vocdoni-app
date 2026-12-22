@@ -1,6 +1,6 @@
-import { expect, type Locator, type Page } from '@playwright/test'
+import { type Browser, expect, type Locator, type Page } from '@playwright/test'
 import { membersCsv, TEST_PASSWORD, type TestMember, uniqueEmail } from './data'
-import { checkCheckbox, fillPinInput, selectComboboxOption, toggleSwitch } from './fixtures'
+import { checkCheckbox, fillPinInput, prepareContext, selectComboboxOption, toggleSwitch } from './fixtures'
 import { MailSubjects, waitForCode } from './mailhog'
 
 /**
@@ -91,8 +91,8 @@ export const signUpWithOrganization = async (page: Page, organizationName: strin
 }
 
 /**
- * Imports members through the CSV drawer: upload → map every column → submit →
- * wait until the members table actually lists them.
+ * Imports members through the import wizard: upload → columns auto-matched and
+ * reviewed → submit → receipt → wait until the members table actually lists them.
  *
  * The completion check is the members table, not the progress banner: the
  * banner is an intermediate signal, whereas "the members are in the memberbase"
@@ -101,8 +101,14 @@ export const signUpWithOrganization = async (page: Page, organizationName: strin
  */
 export const importMembers = async (page: Page, members: TestMember[]): Promise<void> => {
   await page.goto('/admin/memberbase/members')
+  // A new organization has no members: wait for the empty state, which replaces the toolbar's menu
+  await expect(page.getByTestId('members-empty')).toBeVisible()
+  // The import sits in the "Add members" menu: a dropdown, or a bottom sheet on a phone
+  await page.getByTestId('members-add-open').click()
   await page.getByTestId('members-import-open').click()
+  await expect(page).toHaveURL(/\/admin\/memberbase\/import/)
 
+  // The headers are the field ids, so the wizard matches every column by itself
   const fileInput = page.locator('input[type="file"]').first()
   await expect(fileInput).toBeAttached()
   await fileInput.setInputFiles({
@@ -110,22 +116,14 @@ export const importMembers = async (page: Page, members: TestMember[]): Promise<
     mimeType: 'text/csv',
     buffer: membersCsv(members),
   })
+  await expect(page.locator('[data-step="match"]')).toBeVisible()
+  await page.locator('[data-step="match"] button[type="submit"]').click()
 
-  // The mapper starts empty — nothing is auto-detected — so every column the
-  // census will need must be mapped explicitly. The option labels are the CSV's
-  // own header names. `weight` (the voting power a weighted process reads) only
-  // exists when the members carry one, matching what `membersCsv` emitted.
-  const columns = ['name', 'surname', 'email', 'memberNumber']
-  if (members.some((member) => member.weight !== undefined)) columns.push('weight')
-  if (members.some((member) => member.password !== undefined)) columns.push('password')
-  for (const column of columns) {
-    await selectComboboxOption(page, page.locator(`#${column}`), column)
-  }
+  await expect(page.locator('[data-step="review"]')).toBeVisible()
+  await page.locator('[data-step="review"] button[type="submit"]').click()
+  await expect(page.locator('[data-step="done"]')).toBeVisible()
 
-  // `type=submit form=import-members` — targeting the form association avoids
-  // matching on the button's translated label.
-  await page.locator('button[form="import-members"]').click()
-
+  await page.goto('/admin/memberbase/members')
   const [first] = members
   await expect(page.getByText(first.email, { exact: false })).toBeVisible({ timeout: 120_000 })
 }
@@ -191,12 +189,32 @@ export type ProcessSpec = {
   questions: QuestionSpec[]
   /** Weighted by the memberbase voting-power column ("One person, one vote" otherwise). */
   weighted?: boolean
-  /** Blind-CSP census: the CSP signs a ballot it cannot read. Defaults to off. */
-  anonymous?: boolean
   /** The credentials voters identify with, as checkbox values (API field names). Defaults to `memberNumber`. */
   credentials?: string[]
-  /** Email 2FA on top of the credentials. Defaults to on. */
-  twoFactor?: boolean
+  /** The one-time code's channel. `true` or unset is email. */
+  twoFactor?: boolean | 'email' | 'sms'
+  /** Digital certificate sign-in, which replaces the credential checkboxes with the national ID. */
+  certAuth?: boolean
+  /**
+   * Closing time, in minutes from now (the pickers have minute resolution, so it ends within the minute after).
+   * Unset, the wizard's end fields stay as they are.
+   */
+  endsInMinutes?: number
+  /**
+   * "How voters answer", "When do questions open?": "I open them", the questions start paused and the organiser opens
+   * them from the vote's page. The dialog is read-only when the app runs with QUESTION_BY_QUESTION=false.
+   */
+  startPaused?: boolean
+  /**
+   * "How voters answer", "How do voters see the questions?": one per screen, all on one screen on a new form. On by
+   * default here, so the specs keep stepping through the questions; `false` keeps every question on one screen.
+   */
+  oneByOne?: boolean
+  /**
+   * "Show the results to voters": the voting page offers the live count and the results. Off by default, as in the
+   * wizard, so a spec that reads results turns it on.
+   */
+  voterResults?: boolean
 }
 
 /**
@@ -237,9 +255,34 @@ const fillQuestion = async (page: Page, index: number, question: QuestionSpec): 
 }
 
 /**
+ * Sets "How voters see the questions" in its dialog, its two questions: who opens them and how they are shown. Each
+ * choice is a segment whose hidden input carries the value, and the segment (a label) is the click target. Save is the
+ * footer's last button.
+ */
+export const chooseVoterLayout = async (
+  page: Page,
+  choices: { oneByOne: boolean; startPaused: boolean }
+): Promise<void> => {
+  await page.getByTestId('voter-layout-edit').click()
+  const dialog = page.getByRole('dialog')
+  const values = [choices.oneByOne ? 'oneByOne' : 'together', choices.startPaused ? 'paused' : 'start']
+  for (const value of values) {
+    // `has` resolves inside each segment, so its locator must not be dialog-scoped.
+    const selector = `input[value="${value}"]`
+    await dialog
+      .locator('[data-part="item"]')
+      .filter({ has: page.locator(selector) })
+      .click()
+    await expect(dialog.locator(selector)).toBeChecked()
+  }
+  await dialog.locator('.chakra-dialog__footer button').last().click()
+  await expect(dialog).toBeHidden()
+}
+
+/**
  * Fills the create wizard up to its Settings panel, stopping before Publish, so
  * the caller can publish or assert on what Publish does. `twoFactor` (on by
- * default) adds the emailed OTP to the memberNumber census.
+ * default, by email) adds the one-time code to the census.
  */
 export const fillProcessWizard = async (page: Page, spec: ProcessSpec): Promise<void> => {
   await page.goto('/admin/processes/create')
@@ -268,6 +311,11 @@ export const fillProcessWizard = async (page: Page, spec: ProcessSpec): Promise<
   await page.reload()
   await expect(page.locator('input[name="title"]')).toHaveValue(spec.title)
 
+  await chooseVoterLayout(page, {
+    oneByOne: spec.oneByOne ?? true,
+    startPaused: !!spec.startPaused,
+  })
+
   for (const [index, question] of spec.questions.entries()) {
     // The restored draft holds one default question; the rest are appended.
     if (index > 0) {
@@ -290,47 +338,68 @@ export const fillProcessWizard = async (page: Page, spec: ProcessSpec): Promise<
   // suite is about the email/OTP journey, so keep the ballot path plain.
   await selectComboboxOption(page, page.locator('#resultVisibility'), /Live results/i)
 
+  if (spec.voterResults) {
+    // Same switch shape as the start-paused one above: the hidden input carries the form field name.
+    const showResults = page.locator('input[name="showVoterResults"]')
+    await toggleSwitch(page.locator('[data-scope="switch"]').filter({ has: showResults }))
+    await expect(showResults).toBeChecked()
+  }
+
+  if (spec.endsInMinutes !== undefined) {
+    // Formatted in the browser so the picker sees its own time zone, whatever the runner's.
+    const { date, time } = await page.evaluate((minutes) => {
+      const end = new Date(Date.now() + minutes * 60_000 + 60_000)
+      const two = (n: number) => String(n).padStart(2, '0')
+      return {
+        date: `${end.getFullYear()}-${two(end.getMonth() + 1)}-${two(end.getDate())}`,
+        time: `${two(end.getHours())}:${two(end.getMinutes())}`,
+      }
+    }, spec.endsInMinutes)
+    await page.locator('input[name="endDate"]').fill(date)
+    await page.locator('input[name="endTime"]').fill(time)
+  }
+
   if (spec.weighted) {
     // Votes weighted by the memberbase voting-power column — the members must
     // have been imported with weights or the census validation below rejects.
     await selectComboboxOption(page, page.locator('#weightedVote'), /Weighted by voting power/i)
   }
 
-  if (spec.anonymous) {
-    // The switch's hidden input carries the form field name, so this does not
-    // depend on the translated label. Clicking the visible control, as a user
-    // would, is what flips it — the input itself is hidden.
-    const anonymous = page.locator('input[name="anonymousVoting"]')
-    await toggleSwitch(page.locator('[data-scope="switch"]').filter({ has: anonymous }))
-    await expect(anonymous).toBeChecked()
-  }
-
-  // The census is the group; voter authentication cannot be configured until
+  // The census is a group of members; voter authentication cannot be configured until
   // one is chosen (the modal button reports as much).
   await selectComboboxOption(page, page.locator('#groupId'), /All Members/i)
 
   await page.getByRole('button', { name: /Configure Voter Authentication/i }).click()
   const dialog = page.getByRole('dialog')
 
-  // What voters type. The checkbox card `value` is the API field name, so this
-  // does not depend on the translated label.
-  for (const credential of spec.credentials ?? ['memberNumber']) {
-    await checkCheckbox(
-      dialog
-        .locator('[data-scope="checkbox"][data-part="root"]')
-        .filter({ has: page.locator(`input[value="${credential}"]`) })
-    )
-    await expect(dialog.locator(`input[value="${credential}"]`)).toBeChecked()
+  if (spec.certAuth) {
+    // The certificate card's input has no value or name, so it is found by its label. Ticking it
+    // leaves the national ID as the only credential.
+    await checkCheckbox(dialog.locator('[data-scope="checkbox"][data-part="root"]').filter({ hasText: 'certificate' }))
+    await expect(dialog.locator('input[value="nationalId"]')).toBeChecked()
+  } else {
+    // What voters type. The checkbox card `value` is the API field name, so this
+    // does not depend on the translated label.
+    for (const credential of spec.credentials ?? ['memberNumber']) {
+      await checkCheckbox(
+        dialog
+          .locator('[data-scope="checkbox"][data-part="root"]')
+          .filter({ has: page.locator(`input[value="${credential}"]`) })
+      )
+      await expect(dialog.locator(`input[value="${credential}"]`)).toBeChecked()
+    }
   }
 
   // The one-time code, a radio card group whose item values are the method
   // names ('none' | 'email' | 'sms' | 'voter_choice'). It starts on 'none'.
-  if (spec.twoFactor ?? true) {
+  const twoFactor = spec.twoFactor ?? true
+  if (twoFactor) {
+    const method = twoFactor === true ? 'email' : twoFactor
     await dialog
       .locator('[data-scope="radio-group"][data-part="item"]')
-      .filter({ has: page.locator('input[value="email"]') })
+      .filter({ has: page.locator(`input[value="${method}"]`) })
       .click()
-    await expect(dialog.locator('input[value="email"]')).toBeChecked()
+    await expect(dialog.locator(`input[value="${method}"]`)).toBeChecked()
   }
 
   // Saving runs the backend census validation (the chosen credentials must be
@@ -378,53 +447,72 @@ export const createAndPublishTwoFactorProcess = async (page: Page, spec: Process
   return processId
 }
 
+/** The voter page's screen on display (`data-testid="voter-screen"` with `data-screen="<kind>"`). */
+export const voterScreen = (page: Page, kind?: string): Locator =>
+  page.locator(kind ? `[data-testid="voter-screen"][data-screen="${kind}"]` : '[data-testid="voter-screen"]')
+
 /**
- * Opens the CSP authentication modal from the public process page.
+ * The identify screen of the public process page, once React owns it.
  *
- * Retries the click until the dialog actually appears. `/processes/:id` is
- * server-rendered, so the "Identify" button exists in the SSR markup before
- * React has hydrated; a click landing in that window hits a real DOM node with
- * no handler attached, does nothing, and leaves the test waiting forever for a
- * modal that will never open.
- *
- * Precautionary rather than a fix for an observed failure — the suite has been
- * stable without it against a healthy stack. `toPass` costs nothing on the
- * common path where hydration already won, and turns the worst case into a
- * retry instead of a hang.
+ * `/processes/:id` is server-rendered, so the form exists before hydration; its submit button stays disabled until
+ * then (a native submit would put the voter's details in the URL). Waiting for it enabled turns that window into a
+ * wait instead of a lost click.
  */
 export const openIdentifyModal = async (page: Page): Promise<Locator> => {
-  const dialog = page.getByRole('dialog')
-
-  await expect(async () => {
-    // Two "Identify" triggers render (main column and aside); either opens the
-    // same modal.
-    await page.getByRole('button', { name: 'Identify' }).first().click()
-    await expect(dialog).toBeVisible({ timeout: 5_000 })
-  }).toPass({ timeout: 60_000 })
-
-  return dialog
+  const screen = voterScreen(page, 'identify')
+  await expect(screen).toBeVisible({ timeout: 60_000 })
+  await expect(screen.locator('button[type="submit"]')).toBeEnabled({ timeout: 60_000 })
+  return screen
 }
 
 /**
- * Authenticates a voter against a 2FA census: CSP step 0 (credentials +
- * contact) → read the emailed OTP → CSP step 1.
- *
- * Leaves the voter connected on the process page, ready to vote.
+ * Waits until React owns a server-rendered element. Until hydration a button is inert, so a click that lands before
+ * it does nothing. React stamps its props on each host node it hydrates (`__reactProps$…`): that is what is awaited.
  */
-export const authenticateVoterWithOtp = async (page: Page, member: TestMember): Promise<string> => {
-  const dialog = await openIdentifyModal(page)
+export const waitForHydration = async (locator: Locator, timeout = 60_000): Promise<void> => {
+  await expect(locator).toBeVisible({ timeout })
+  await expect
+    .poll(() => locator.evaluate((node) => Object.keys(node).some((key) => key.startsWith('__reactProps$'))), {
+      timeout,
+    })
+    .toBe(true)
+}
 
-  await dialog.locator('input[name="memberNumber"]').fill(member.memberNumber)
-  // One field for both channels: the form routes it to `email` or `phone`
-  // depending on the census's twoFaFields (email only, here).
-  await dialog.locator('input[name="contact"]').fill(member.email)
-  // Terms acceptance. The packaged form is noValidate and registers the box
-  // with react-hook-form, so an unticked box stops the submit in the form's own
-  // validation rather than the browser's.
-  await checkCheckbox(dialog)
+/** Opens the process's public page as a new visitor, in a context of its own. The caller closes `page.context()`. */
+export const openVoter = async (browser: Browser, processId: string): Promise<Page> => {
+  const context = await browser.newContext()
+  await prepareContext(context)
+  const page = await context.newPage()
+  await page.goto(`/processes/${processId}`)
+  return page
+}
 
+/**
+ * Identifies a voter against a 2FA census and stops on the code screen. The form has one field for both channels and
+ * routes `contact`, an email or a phone, to the one the census uses.
+ */
+export const identifyWithContact = async (page: Page, member: TestMember, contact: string): Promise<void> => {
+  const screen = await openIdentifyModal(page)
+  await screen.locator('input[name="memberNumber"]').fill(member.memberNumber)
+  await screen.locator('input[name="contact"]').fill(contact)
+  // Terms acceptance: required, and until it is ticked the page refuses to continue with its own message (the form is
+  // `noValidate`, so the browser does not block it).
+  await checkCheckbox(screen)
+  await screen.locator('button[type="submit"]').click()
+  await expect(voterScreen(page, 'code')).toBeVisible({ timeout: 60_000 })
+}
+
+/**
+ * Authenticates a voter against a 2FA census: identify (credentials + contact) → read the emailed OTP → the code
+ * screen. Leaves the voter on `landing`: by default the walk's first question, votable when every question is open.
+ */
+export const authenticateVoterWithOtp = async (
+  page: Page,
+  member: TestMember,
+  landing = 'question'
+): Promise<string> => {
   const requestedAt = new Date()
-  await dialog.locator('button[type="submit"]').click()
+  await identifyWithContact(page, member, member.email)
 
   const otp = await waitForCode({
     to: member.email,
@@ -432,36 +520,34 @@ export const authenticateVoterWithOtp = async (page: Page, member: TestMember): 
     since: requestedAt,
   })
 
-  // No submit click: the pin input submits itself the moment the sixth digit
-  // lands (same as the account-verification form). Clicking as well races the
-  // in-flight request and detaches the button mid-click.
-  await fillPinInput(dialog, otp)
+  // No submit click: the code boxes submit themselves the moment the sixth digit lands. Clicking as well races the
+  // in-flight request.
+  await fillPinInput(voterScreen(page, 'code'), otp)
 
-  // Auth done: the modal closes and the process page swaps the "Identify"
-  // trigger for the voting UI.
-  await expect(dialog).toBeHidden({ timeout: 60_000 })
+  // Identified: the page lands once the membership check answers (the walk's first votable question, else its summary;
+  // a together vote's open set; `alreadyVoted` for the flows that identify to check a vote).
+  await expect(voterScreen(page, landing)).toBeVisible({ timeout: 60_000 })
 
   return otp
 }
 
 /**
- * Submits CSP step 0 on an auth-only census of `memberNumber` + `password`:
- * fills both, accepts the terms and submits. The caller asserts the outcome
- * (the modal closing on success, an error inside it otherwise), and may call it
- * again on the same open modal to retry.
+ * Submits the identify screen on an auth-only census of `memberNumber` + `password`: fills both, accepts the terms
+ * and submits. The caller asserts the outcome (the walk's first question on success, an error on the identify screen
+ * otherwise), and may call it again on the same screen to retry.
  */
-export const submitPasswordLogin = async (dialog: Locator, memberNumber: string, password: string): Promise<void> => {
-  await dialog.locator('input[name="memberNumber"]').fill(memberNumber)
-  await dialog.locator('input[name="password"]').fill(password)
-  // The terms checkbox keeps its state between attempts on the same modal.
-  const terms = dialog.locator('[data-scope="checkbox"][data-part="root"] input[type="checkbox"]').first()
-  if (!(await terms.isChecked())) await checkCheckbox(dialog)
-  await dialog.locator('button[type="submit"]').click()
+export const submitPasswordLogin = async (screen: Locator, memberNumber: string, password: string): Promise<void> => {
+  await screen.locator('input[name="memberNumber"]').fill(memberNumber)
+  await screen.locator('input[name="password"]').fill(password)
+  // The terms checkbox keeps its state between attempts on the same screen.
+  const terms = screen.locator('[data-scope="checkbox"][data-part="root"] input[type="checkbox"]').first()
+  if (!(await terms.isChecked())) await checkCheckbox(screen)
+  await screen.locator('button[type="submit"]').click()
 }
 
 /**
- * One question's selections on the voting form. `choices` holds ballot values
- * ("0", "1", … as rendered on the inputs), so nothing depends on option labels.
+ * One question's selections on its ballot. `choices` holds ballot values ("0", "1", … as rendered on the inputs), so
+ * nothing depends on option labels.
  */
 export type BallotSelection = {
   /** Question position in the form — matches the wizard's question order. */
@@ -471,70 +557,254 @@ export type BallotSelection = {
   choices: number[]
 }
 
-/**
- * The container of the question at `index` on the voting form. The form id is
- * `election-questions-<processId>` but a prefix match is enough — one process
- * renders one questions form — and its direct children are the question cards
- * in process order (the "voted" notice only mounts after voting).
- */
-const questionsForm = (page: Page): Locator => page.locator('form[id^="election-questions-"]')
-
-const questionContainer = (page: Page, index: number): Locator => questionsForm(page).locator(':scope > div').nth(index)
+/** The walk's question on screen, votable or read-only (`data-votable`). */
+export const walkQuestion = (page: Page, votable?: boolean): Locator =>
+  page.locator(
+    `[data-testid="voter-screen"][data-screen="question"]${votable === undefined ? '' : `[data-votable="${votable}"]`}`
+  )
 
 /**
- * Fills ballot selections across the questions form.
+ * Answers the votable question on screen, casting nothing.
  *
- * Single-choice questions render hidden radios carrying the ballot value, so
- * they need `check({ force })` (the visible control intercepts the click).
- * Multiple-choice questions render Chakra checkboxes whose parts carry
- * deterministic ids (`question-<q>-choice-<value>-control`) — the visible
- * control is the click target there.
+ * Single-choice questions render hidden radios carrying the ballot value, so they need `check({ force })` (the
+ * visible card intercepts the click). Multiple-choice questions render Chakra checkboxes whose parts carry
+ * deterministic ids (`question-<q>-choice-<value>-control`): the visible control is the click target.
  */
-export const fillBallot = async (page: Page, selections: BallotSelection[]): Promise<void> => {
-  // Ballot inputs stay disabled until the process is ONGOING and the voter's
-  // `isAbleToVote` loads, which can land after the auth modal closes. A forced
-  // check() skips the enabled check and throws "did not change its state".
-  const ballotInput = questionsForm(page).locator('input:is([type="radio"], [type="checkbox"])')
-  await expect(ballotInput.first()).toBeEnabled({ timeout: 60_000 })
-  for (const selection of selections) {
-    const container = questionContainer(page, selection.question)
-    for (const value of selection.choices) {
-      if (selection.type === 'single') {
-        await container.locator(`input[type="radio"][value="${value}"]`).check({ force: true })
-      } else {
-        await container.locator(`[id="question-${selection.question}-choice-${value}-control"]`).click()
-      }
+export const fillBallot = async (page: Page, selection: BallotSelection): Promise<void> => {
+  const question = walkQuestion(page, true)
+  // The fields stay disabled until the SDK reports the voter able to vote, which can land after identification.
+  await expect(question.locator('input:is([type="radio"], [type="checkbox"])').first()).toBeEnabled({
+    timeout: 60_000,
+  })
+  for (const value of selection.choices) {
+    if (selection.type === 'single') {
+      await question.locator(`input[type="radio"][value="${value}"]`).check({ force: true })
+    } else {
+      await question.locator(`[id="question-${selection.question}-choice-${value}-control"]`).click()
     }
   }
 }
 
 /**
- * Submits the filled ballot and waits for the whole batch to be recorded.
- *
- * The confirm button is rendered by `@vocdoni/react-components`, outside this
- * repo, so there is no test-id to add to it.
- *
- * Waits for the success modal, NOT for the Vote button to disappear: the button
- * goes as soon as submission starts, so that would pass while the vote is still
- * being relayed (and would keep passing if it then failed). The modal renders
- * only once EVERY question of the process reports the voter as having voted —
- * each question is its own on-chain election, so this is also the multi-question
- * completion check.
+ * "Vote" (`voter-cast`) on the walk's question on screen, which casts it alone, then waits for the walk to move on:
+ * to the next question of the walk, or to the summary. The button arms a moment after the screen appears; the click
+ * waits for it. A cast that fails keeps the voter on the question, so the wait times out on it.
  */
-export const submitBallot = async (page: Page): Promise<void> => {
-  await page.getByRole('button', { name: /^Vote$/ }).click()
+export const castQuestion = async (page: Page): Promise<void> => {
+  const title = await walkQuestion(page, true).getByRole('heading', { level: 1 }).textContent()
+  await page.getByTestId('voter-cast').click()
+  const another = walkQuestion(page).filter({
+    hasNot: page.getByRole('heading', { level: 1, name: title ?? '', exact: true }),
+  })
+  await expect(voterScreen(page, 'summary').or(another)).toBeVisible({ timeout: 180_000 })
+}
 
-  const confirmation = page.getByRole('dialog')
-  await confirmation.getByRole('button', { name: /confirm/i }).click()
+/** Answers the walk's question on screen and casts it alone (`fillBallot`, `castQuestion`). */
+export const voteQuestion = async (page: Page, selection: BallotSelection): Promise<void> => {
+  await fillBallot(page, selection)
+  await castQuestion(page)
+}
 
-  await expect(page.getByTestId('vote-success-modal')).toBeVisible({ timeout: 180_000 })
+/** The action bar's secondary button on the screen on display: "Back" on the code screen, for one. */
+export const secondaryAction = (page: Page): Locator =>
+  voterScreen(page).locator('[data-scope="action-bar"] [data-part="secondary"] button')
+
+/** "Previous question", the secondary action on a question of the walk. */
+export const previousQuestion = (page: Page): Locator => secondaryAction(page)
+
+/** "Abstain on this question", the action bar's third button: it sends nothing and moves on along the walk. */
+export const abstain = async (page: Page): Promise<void> => {
+  await walkQuestion(page, true).locator('[data-scope="action-bar"] [data-part="tertiary"] button').click()
 }
 
 /**
- * Casts a vote for the choice at `choiceIndex` on the (single) question and
- * waits for the process to record it.
+ * Casts the ballot on screen and waits for the receipts (`vote-receipt`): a together vote's set, cast once, or the
+ * walk's last votable question, whose cast lands on the summary.
+ */
+export const submitBallot = async (page: Page): Promise<void> => {
+  await page.getByTestId('voter-cast').click()
+  await expect(page.getByTestId('vote-receipt')).toBeVisible({ timeout: 180_000 })
+}
+
+/**
+ * Casts a vote for the choice at `choiceIndex` on the (single) question and waits for the summary that records it.
  */
 export const castVote = async (page: Page, choiceIndex: number): Promise<void> => {
-  await fillBallot(page, [{ question: 0, type: 'single', choices: [choiceIndex] }])
+  await fillBallot(page, { question: 0, type: 'single', choices: [choiceIndex] })
   await submitBallot(page)
+  await expect(voterScreen(page, 'summary')).toBeVisible()
+}
+
+/**
+ * The live count a visitor reads: from the identify screen, "Mostra els resultats" (`voter-show-results`), then the
+ * results view's count (`process-vote-count`).
+ */
+export const openPublicCount = async (page: Page): Promise<Locator> => {
+  await openIdentifyModal(page)
+  await page.getByTestId('voter-show-results').click()
+  await expect(voterScreen(page, 'results')).toBeVisible()
+  return page.getByTestId('process-vote-count')
+}
+
+/**
+ * Authenticates a voter on an auth-only census (credentials, no one-time code): fills the member number, accepts the
+ * terms and submits. Leaves the voter on `landing` (a vote with nothing open yet lands on the walk's `summary`, a
+ * together vote on `roomAll`).
+ */
+export const identifyWithMemberNumber = async (page: Page, member: TestMember, landing: string): Promise<void> => {
+  const screen = await openIdentifyModal(page)
+  await screen.locator('input[name="memberNumber"]').fill(member.memberNumber)
+  await checkCheckbox(screen)
+  await screen.locator('button[type="submit"]').click()
+  await expect(voterScreen(page, landing)).toBeVisible({ timeout: 60_000 })
+}
+
+/** The organiser's vote page ("Manage" is the process route itself); stays put when already there. */
+const openVotePage = async (page: Page, processId: string): Promise<void> => {
+  if (!page.url().endsWith(`/admin/process/${processId}`)) await page.goto(`/admin/process/${processId}`)
+}
+
+/**
+ * A question's own controls on the organiser's vote page. The buttons are named "<Action>: question <n>, <title>"
+ * (English), so the number picks the row; a phone also draws the active question's buttons in a bottom bar, hence
+ * `first()`.
+ */
+const questionButton = (page: Page, action: 'Open' | 'Close', index: number): Locator =>
+  page.getByRole('button', { name: new RegExp(`^${action}: question ${index + 1},`) }).first()
+
+/** On the organiser's vote page, opens question `index` (0-based) from its controls and waits for it to read open. */
+export const openQuestion = async (page: Page, processId: string, index: number): Promise<void> => {
+  await openVotePage(page, processId)
+  const open = questionButton(page, 'Open', index)
+  await expect(open).toBeEnabled({ timeout: 60_000 })
+  await open.click()
+  // An open question's row offers Close; a waiting one does not.
+  await expect(questionButton(page, 'Close', index)).toBeVisible({ timeout: 120_000 })
+}
+
+/**
+ * On the organiser's vote page, opens the questions at `indexes` with one "Open all" click, which sends a single bulk
+ * request, and waits for each of them to read open.
+ */
+export const openAllQuestions = async (page: Page, processId: string, indexes: number[]): Promise<void> => {
+  await openVotePage(page, processId)
+  const openAll = page.getByRole('button', { name: /^Open all$/ })
+  await expect(openAll).toBeEnabled({ timeout: 60_000 })
+  await Promise.all([
+    page.waitForRequest(
+      (request) => request.method() === 'PUT' && new URL(request.url()).pathname.endsWith('/questions/status')
+    ),
+    openAll.click(),
+  ])
+  for (const index of indexes) {
+    await expect(questionButton(page, 'Close', index)).toBeVisible({ timeout: 120_000 })
+  }
+}
+
+/** Closes question `index` (confirming the dialog) and waits for it to read closed. */
+export const closeQuestion = async (page: Page, processId: string, index: number): Promise<void> => {
+  await openVotePage(page, processId)
+  const close = questionButton(page, 'Close', index)
+  await expect(close).toBeEnabled({ timeout: 60_000 })
+  await close.click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByRole('button', { name: `Close question ${index + 1}`, exact: true }).click()
+  await expect(dialog).toBeHidden({ timeout: 120_000 })
+  // A closed question's row has no Close button any more.
+  await expect(questionButton(page, 'Close', index)).toBeHidden({ timeout: 120_000 })
+}
+
+/**
+ * Ends the vote from the header ("End now", confirmed in its dialog) and waits for the header to drop its actions.
+ * Closing the last question of a question-by-question vote already ends it, and then there is nothing to click: the
+ * call returns.
+ */
+export const endVote = async (page: Page, processId: string): Promise<void> => {
+  await openVotePage(page, processId)
+  const end = page.getByRole('button', { name: /^End now$/ })
+  const offered = await end.waitFor({ state: 'visible', timeout: 10_000 }).then(
+    () => true,
+    () => false
+  )
+  if (!offered) return
+  await end.click()
+  const dialog = page.getByRole('dialog')
+  // The dialog's confirm reads "End now" (all at once) or "End the vote" (question by question).
+  await dialog.getByRole('button', { name: /^(End now|End the vote)$/ }).click()
+  await expect(dialog).toBeHidden({ timeout: 120_000 })
+  await expect(end).toBeHidden({ timeout: 120_000 })
+}
+
+/** Pauses the vote from the header and waits for "Resume" to take its place. */
+export const pauseVote = async (page: Page, processId: string): Promise<void> => {
+  await openVotePage(page, processId)
+  await page.getByRole('button', { name: /^Pause$/ }).click()
+  await expect(page.getByRole('button', { name: /^Resume$/ })).toBeVisible({ timeout: 120_000 })
+}
+
+/** Resumes a paused vote from the header and waits for "Pause" to take its place. */
+export const resumeVote = async (page: Page, processId: string): Promise<void> => {
+  await openVotePage(page, processId)
+  await page.getByRole('button', { name: /^Resume$/ }).click()
+  await expect(page.getByRole('button', { name: /^Pause$/ })).toBeVisible({ timeout: 120_000 })
+}
+
+/**
+ * Picks `value` on the walk's votable question on screen and casts it alone; waits for the walk to move on. Single
+ * choice only: the ballot value is on the hidden radio, like `fillBallot`.
+ */
+export const castOpenQuestion = async (page: Page, value: number): Promise<void> => {
+  const question = walkQuestion(page, true)
+  // The fields stay disabled until the SDK reports the voter able to vote, which can land after the screen shows.
+  await expect(question.locator('input[type="radio"]').first()).toBeEnabled({ timeout: 60_000 })
+  await question.locator(`input[type="radio"][value="${value}"]`).check({ force: true })
+  await castQuestion(page)
+}
+
+/**
+ * The summary's way to a question that opened: the button beside its title while it is votable ("Vote"). The summary
+ * leaves the voter where they are when a question opens, so a spec that waits for one waits on this.
+ */
+export const summaryVote = (page: Page, index: number): Locator =>
+  voterScreen(page, 'summary').locator(`[data-question-index="${index}"][data-votable="true"] h2 + button`)
+
+/** A question's title on the summary, which opens its screen whatever the question's state. */
+export const summaryTitle = (page: Page, index: number): Locator =>
+  voterScreen(page, 'summary').locator(`[data-question-index="${index}"] h2 button`)
+
+/** The result cards on the summary, of one question's block or of every block: the regions inside a block. */
+export const summaryResults = (page: Page, index?: number): Locator =>
+  voterScreen(page, 'summary')
+    .locator(index === undefined ? '[data-question-index]' : `[data-question-index="${index}"]`)
+    .getByRole('region')
+
+/** The ballot sizes of the voter's `sign-batch` requests, so a spec can tell what each cast signed. */
+export const trackSignBatches = (page: Page): number[] => {
+  const sizes: number[] = []
+  page.on('request', (request) => {
+    if (!request.url().includes('/sign-batch')) return
+    sizes.push((request.postDataJSON() as { ballots?: unknown[] } | null)?.ballots?.length ?? -1)
+  })
+  return sizes
+}
+
+/** The receipt codes (the vote ids in the Explorer links) shown in `screen`, sorted. */
+export const receiptCodes = async (screen: Locator): Promise<string[]> => {
+  const links = screen.locator('a[href*="/verify/"]')
+  await expect(links.first()).toBeVisible()
+  const hrefs = await links.evaluateAll((anchors) => anchors.map((anchor) => (anchor as HTMLAnchorElement).href))
+  return hrefs.map((href) => href.split('/verify/')[1]).sort()
+}
+
+/**
+ * Every receipt code on the summary (or a together vote's voted view), sorted, once it holds `count`: both list every
+ * question with its code.
+ */
+export const votedCodes = async (page: Page, count: number): Promise<string[]> => {
+  const view = page.getByTestId('vote-receipt')
+  await expect(view).toBeVisible({ timeout: 180_000 })
+  await expect
+    .poll(async () => new Set(await receiptCodes(view)).size, { timeout: 60_000 })
+    .toBeGreaterThanOrEqual(count)
+  return [...new Set(await receiptCodes(view))].sort()
 }

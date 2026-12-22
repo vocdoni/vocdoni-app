@@ -8,7 +8,7 @@ import { useVerticalCopy } from './copy'
 import { baseLanguages } from '~i18n/languages'
 import { GenericLogos, getWithheldLogos, MinVerticalLogos, TrustLogos } from './logos'
 import { GenericAccent, VerticalRegistry } from './registry'
-import { useAuthTestimonials } from './testimonials'
+import { useAuthTestimonials, useIntegratorTestimonials } from './testimonials'
 
 /**
  * Data-integrity guards for the vertical content layer, in the spirit of `src/theme/system.test.ts`:
@@ -21,6 +21,7 @@ const sourceDir = __dirname
 const slugs = new Set<string>(VerticalSlugs)
 
 const testimonials = renderHook(() => useAuthTestimonials()).result.current
+const integratorTestimonials = renderHook(() => useIntegratorTestimonials()).result.current
 const copy = renderHook(() => useVerticalCopy()).result.current
 
 describe('trust logos', () => {
@@ -65,12 +66,12 @@ describe('trust logos', () => {
 
 describe('testimonials', () => {
   it('has unique ids', () => {
-    const ids = testimonials.map((t) => t.id)
+    const ids = [...testimonials, ...integratorTestimonials].map((t) => t.id)
     expect(new Set(ids).size).toBe(ids.length)
   })
 
   it('references a known logo and known verticals', () => {
-    for (const testimonial of testimonials) {
+    for (const testimonial of [...testimonials, ...integratorTestimonials]) {
       expect(TrustLogos, `unknown logo "${testimonial.logo}" on testimonial "${testimonial.id}"`).toHaveProperty(
         testimonial.logo
       )
@@ -82,7 +83,7 @@ describe('testimonials', () => {
   })
 
   it('resolves every string, so no key is left unrendered', () => {
-    for (const testimonial of testimonials) {
+    for (const testimonial of [...testimonials, ...integratorTestimonials]) {
       for (const field of ['author', 'position', 'company', 'quote'] as const) {
         expect(testimonial[field].trim(), `empty ${field} on testimonial "${testimonial.id}"`).not.toBe('')
       }

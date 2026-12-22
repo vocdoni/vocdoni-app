@@ -20,7 +20,7 @@ import { useMutation } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
 import { DropzoneInputProps, DropzoneRootProps, FileRejection, useDropzone } from 'react-dropzone'
 import { SetValueConfig, useFormContext, useWatch } from 'react-hook-form'
-import { Trans, useTranslation } from 'react-i18next'
+import { useTranslation } from 'react-i18next'
 import { DeleteIcon, UploadIcon } from '~theme/icons'
 import { ApiEndpoints } from '~components/Auth/api'
 import { useAuth } from '~components/Auth/useAuth'
@@ -189,7 +189,7 @@ export const AvatarUploader = (props: FormControlProps) => {
                 aria-label={t('remove_avatar', { defaultValue: 'Remove avatar' })}
                 onClick={() => setValue('avatar', '')}
                 size='sm'
-                colorPalette='danger'
+                variant='danger'
               >
                 <DeleteIcon />
               </IconButton>
@@ -312,27 +312,31 @@ const Uploader = ({ getRootProps, getInputProps, isDragActive, loading, formats 
       alignItems='center'
       gap='5'
       data-dragging={isDragActive || undefined}
-      {...chakraProps(getRootProps())}
+      // The button inside is the only tab stop; the root still opens the file dialog on click
+      {...chakraProps(getRootProps({ tabIndex: -1 }))}
     >
       <input {...getInputProps()} />
       <Flex justifyContent='center' alignItems='center' p='2'>
         <Icon color='fg.muted' as={UploadIcon} boxSize='icon.xl' />
       </Flex>
       <Box>
-        {isDragActive ? (
-          <Text textAlign='center'>{t('uploader.drop_here', { defaultValue: 'Drop the file here' })}</Text>
-        ) : loading ? (
+        {loading && !isDragActive ? (
           <InlineLoader />
         ) : (
-          <Flex direction='column' align='center' textAlign='center'>
-            <Trans
-              i18nKey='uploader.click_or_drag_and_drop'
-              components={{
-                click: <Text as='span' color='fg' />,
-                formats: <Text as='span' textStyle='body-sm' color='fg.muted' />,
-              }}
-              values={{ formats }}
-            />
+          <Flex direction='column' align='center' gap='2' textAlign='center'>
+            {/* A phone cannot drag, so the drag line and its 'or' hide there */}
+            <Text textStyle='body-strong' hideBelow='md'>
+              {isDragActive
+                ? t('uploader.drop_here', { defaultValue: 'Drop the file here' })
+                : t('uploader.drag_here', { defaultValue: 'Drag the file here' })}
+            </Text>
+            <Text textStyle='body-sm' color='fg.subtle' hideBelow='md'>
+              {t('uploader.or', { defaultValue: 'or' })}
+            </Text>
+            <Button type='button'>{t('uploader.choose_file', { defaultValue: 'Choose a file' })}</Button>
+            <Text textStyle='caption' color='fg.subtle'>
+              {t('uploader.formats', { defaultValue: 'Formats: {{formats, list}}', formats })}
+            </Text>
           </Flex>
         )}
       </Box>

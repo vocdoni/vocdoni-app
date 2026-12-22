@@ -45,6 +45,8 @@ const ArchiveProcessView = ({ election }: { election: LegacyElection }) => {
   const localize = useLocalizedText()
   const { VOCDONI_ENVIRONMENT } = useAppEnv()
   const { clientEnv } = getVocdoniClientConfig(VOCDONI_ENVIRONMENT)
+  // An environment with no explorer (TRY) gets no verification link.
+  const explorerHref = explorerElectionUrl(clientEnv, election.id)
 
   const title = localize(election.title) || election.id
   const description = localize(election.description)
@@ -131,23 +133,25 @@ const ArchiveProcessView = ({ election }: { election: LegacyElection }) => {
         ))}
       </VStack>
 
-      <Box>
-        <Text textStyle='body-sm' color='fg.muted' mb='1'>
-          {t('public_process.verify', { defaultValue: 'Verify on the blockchain explorer:' })}
-        </Text>
-        <Link
-          href={explorerElectionUrl(clientEnv, election.id)}
-          target='_blank'
-          rel='noopener noreferrer'
-          size='sm'
-          display='inline-flex'
-          alignItems='center'
-          gap='1'
-        >
-          <ExternalLinkIcon />
-          {t('public_process.verify_process', { defaultValue: 'View process' })}
-        </Link>
-      </Box>
+      {explorerHref && (
+        <Box>
+          <Text textStyle='body-sm' color='fg.muted' mb='1'>
+            {t('public_process.verify', { defaultValue: 'Verify on the blockchain explorer:' })}
+          </Text>
+          <Link
+            href={explorerHref}
+            target='_blank'
+            rel='noopener noreferrer'
+            size='sm'
+            display='inline-flex'
+            alignItems='center'
+            gap='1'
+          >
+            <ExternalLinkIcon />
+            {t('public_process.verify_process', { defaultValue: 'View process' })}
+          </Link>
+        </Box>
+      )}
     </PageSection>
   )
 }

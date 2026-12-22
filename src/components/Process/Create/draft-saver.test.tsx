@@ -30,10 +30,6 @@ vi.mock('~components/Auth/useAuth', () => ({
   useAuth: () => ({ bearedFetch: vi.fn() }),
 }))
 
-vi.mock('~elements/dashboard/processes/drafts', () => ({
-  useDeleteDraft: () => ({}),
-}))
-
 vi.mock('~src/providers/ApiClientProvider', () => ({
   useApiClient: () => ({ client: { elections: { create, update, get } } }),
 }))
@@ -136,8 +132,10 @@ describe('useFormDraftSaver', () => {
     const second = result.current.saveDraft(false)
 
     inFlight.resolve()
-    await first
-    await second
+    await act(async () => {
+      await first
+      await second
+    })
 
     expect(create).toHaveBeenCalledTimes(1)
     expect(storeDraftId).toHaveBeenCalledWith('draft-1')
@@ -161,7 +159,7 @@ describe('useFormDraftSaver', () => {
     const publishing = result.current.writeDraft(() => ({ published: true }) as never)
 
     inFlight.resolve()
-    const [, publishedId] = await Promise.all([autoSaving, publishing])
+    const [, publishedId] = await act(() => Promise.all([autoSaving, publishing]))
 
     expect(create).toHaveBeenCalledTimes(1)
     expect(storeDraftId).toHaveBeenCalledWith('draft-1')
@@ -192,8 +190,11 @@ describe('useFormDraftSaver', () => {
     await act(() => result.current.saveDraft(false))
 
     expect(update).toHaveBeenCalledTimes(2)
-    expect(invalidate).toHaveBeenCalledTimes(2)
-    expect(invalidate).toHaveBeenCalledWith({ queryKey: QueryKeys.process.price('draft-2') })
+    const priceKey = JSON.stringify(QueryKeys.process.price('draft-2'))
+    const repriced = invalidate.mock.calls.filter(([filters]) => JSON.stringify(filters?.queryKey) === priceKey)
+    expect(repriced).toHaveLength(2)
+    // Every save also refreshes the votes list, so a renamed draft shows its new title there.
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: QueryKeys.organization.votesAll })
   })
 
   it('explains a draft locked by its payment once, not on every auto-save', async () => {
@@ -260,7 +261,7 @@ describe('useFormDraftSaver', () => {
       // then delete.
       const { result, storeDraftId } = renderSaver(null, { persist: true })
 
-      const publishedId = await result.current.writeDraft(() => ({ published: true }) as never)
+      const publishedId = await act(() => result.current.writeDraft(() => ({ published: true }) as never))
       expect(getStoredDraftId(orgAddress)).toBe('draft-1')
 
       result.current.clearPublishedDraftId(publishedId)

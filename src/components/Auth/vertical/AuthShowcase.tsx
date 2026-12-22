@@ -2,7 +2,10 @@ import { Box, Flex, type FlexProps, Heading, Image, Stack, Text } from '@chakra-
 import { useTranslation } from 'react-i18next'
 import { LogoTones } from '~theme/logoTones'
 import { TrustLogos } from './logos'
-import type { ResolvedVertical } from './types'
+import type { ResolvedVertical, VerticalCopy } from './types'
+
+/** What the panel reads: the integrators sign-in passes its own quote and eyebrow, with no vertical behind them. */
+export type ShowcaseContent = Pick<ResolvedVertical, 'accent' | 'testimonial'> & { copy: Pick<VerticalCopy, 'label'> }
 
 /**
  * Quotes run from 135 to 398 characters across locales. A single type size either leaves the short
@@ -31,7 +34,7 @@ const LongQuote = 240
  * Hidden below `md` — the card takes the full width there, and the trust bar carries the social
  * proof instead.
  */
-const AuthShowcase = ({ vertical }: { vertical: ResolvedVertical }) => {
+const AuthShowcase = ({ vertical }: { vertical: ShowcaseContent }) => {
   const { t } = useTranslation()
   const { accent, copy, testimonial } = vertical
   const logo = testimonial ? TrustLogos[testimonial.logo] : undefined
@@ -88,13 +91,7 @@ const AuthShowcase = ({ vertical }: { vertical: ResolvedVertical }) => {
         </Heading>
       ) : (
         <Stack as='figure' position='relative' m='0' gap={{ md: '5', lg: '7' }} minW='0'>
-          <Text
-            textStyle='caption'
-            fontWeight='bolder'
-            textTransform='uppercase'
-            letterSpacing='eyebrow.wide'
-            color='auth.showcase.fg.muted'
-          >
+          <Text textStyle='quote-label' color='auth.showcase.fg.muted'>
             {copy.label}
           </Text>
           {/* Deliberately unclamped: a quote cut mid-sentence reads as a bug, and the panel is a

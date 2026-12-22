@@ -8,16 +8,13 @@ export const ballotColors = defineSemanticTokens.colors({
       // Unselected states only: a selected choice reads `colorPalette.solid`, like Chakra's checkbox, so it
       // follows the brand.
       border: {
-        value: {
-          _light: '{colors.gray.200}',
-          _dark: '{colors.ink.700}',
-        },
+        value: '{colors.border.field}',
       },
       // Circle and fill of the single-choice radio.
       ring: {
         value: {
-          _light: '{colors.border}',
-          _dark: '{colors.gray.500}',
+          _light: '{colors.fg.faint}',
+          _dark: '{colors.border.strong}',
         },
       },
       bg: {
@@ -30,7 +27,7 @@ export const ballotColors = defineSemanticTokens.colors({
     results: {
       track: {
         value: {
-          _light: '{colors.gray.100}',
+          _light: '{colors.bg.muted}',
           _dark: '{colors.gray.800}',
         },
       },

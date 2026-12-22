@@ -13,7 +13,7 @@ import {
 import { useEffect, useState } from 'react'
 import { Controller, FormProvider, useForm } from 'react-hook-form'
 import { Trans, useTranslation } from 'react-i18next'
-import { Navigate, NavLink, useOutletContext } from 'react-router'
+import { Navigate, NavLink, useLocation, useOutletContext } from 'react-router'
 import { useAnalytics } from '~components/AnalyticsProvider'
 import { IRegisterParams } from '~components/Auth/authQueries'
 import { useAuth } from '~components/Auth/useAuth'
@@ -46,6 +46,8 @@ export type SignupProps = {
   // route — the user verifies without leaving the sign-up screen.
   verifyInline?: boolean
   verifyNextRoute?: string
+  googleSuccessRoute?: string
+  googleRegisteredRoute?: string
 }
 
 type FormData = {
@@ -59,12 +61,16 @@ const SignUp = ({
   afterRegisterRoute = Routes.auth.verify,
   verifyInline = false,
   verifyNextRoute,
+  googleSuccessRoute = Routes.dashboard.base,
+  googleRegisteredRoute = Routes.auth.organizationCreate,
 }: SignupProps) => {
   const { t } = useTranslation()
   const { register: signup } = useAuth()
   const inviteSignup = useSignupFromInvite(invite?.address)
   const { setTitle, setSubtitle } = useOutletContext<AuthOutletContextType>()
   const { trackEvent } = useAnalytics()
+  const location = useLocation()
+  const inviteURL = location.pathname + location.search
 
   const methods = useForm<FormData>({
     defaultValues: {
@@ -252,7 +258,10 @@ const SignUp = ({
           <OrSeparator />
         </Flex>
       </FormProvider>
-      <GoogleAuth />
+      <GoogleAuth
+        successRoute={invite ? inviteURL : googleSuccessRoute}
+        registeredRoute={invite ? inviteURL : googleRegisteredRoute}
+      />
 
       <Text
         display={'flex'}

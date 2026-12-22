@@ -19,12 +19,14 @@ Tone: professional yet approachable. Strings are user-facing UI text (buttons, l
 | English | Basque | Notes |
 |---|---|---|
 | election / voting process | hauteskunde / boto-ematearen prozesua | Use consistently |
-| census | erroldea | Not "zentsua" |
+| census | errolda | Not "zentsua" |
+| label | etiketa | A name a member can carry, to group members (not a census) |
+| quick list | zerrenda azkarra | A ready-made filter of the members list, built from each member's data |
 | organization | erakundea | |
 | voter | botogilea | |
 | voting power / weight | boto-pisua | |
 | weighted voting | ponderatutako botazioa | |
-| approval voting | onarpenzko botazioa | |
+| approval voting | onarpen-bozketa | |
 | anonymous voting | bozketa anonimoa / boto anonimoa | Use "anonimoa" for the anonymity mode, as the anonymity strings do; "sekretua" means ballot secrecy, which the private mode also has, so it would blur the two |
 | private ballot / pseudonymous | boto pribatua / sasizena | The default mode, opposite the anonymous one: the ballot carries a one-time code instead of a name, but platform records could still connect it to a member. Never translate it with the term used for anonymous voting, nor with one for ballot secrecy |
 | explorer | Explorer | Keep in English — common in blockchain UIs |

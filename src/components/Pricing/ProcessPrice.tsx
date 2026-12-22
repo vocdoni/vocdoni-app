@@ -7,7 +7,7 @@ import { SupportLink } from '~components/Layout/SupportLink'
 import { isQuoteOnly, isUnpriceableDraft, useProcessPrice } from '~queries/process-price'
 import { useWallet } from '~queries/wallet'
 import { Routes } from '~src/router/routes'
-import { currency, quantity } from '~utils/numbers'
+import { amountFigure, currency, quantity } from '~utils/numbers'
 import { selfServiceVoterLimit } from './payment-errors'
 
 // Above this many voters the backend recommends a custom quote (quoteRecommended); it still sells
@@ -145,7 +145,7 @@ export const ProcessPriceBreakdown = ({ processId }: { processId?: string | null
       {price.lines.map((line) => (
         <Flex key={line.kind} justify='space-between' gap='2'>
           <Text>{lineLabel(t, line)}</Text>
-          <Text whiteSpace='nowrap'>{currency(line.amountCents)}</Text>
+          <Text whiteSpace='nowrap'>{amountFigure(line.amountCents)}</Text>
         </Flex>
       ))}
       {!quoteOnly && (
@@ -154,7 +154,7 @@ export const ProcessPriceBreakdown = ({ processId }: { processId?: string | null
             <Trans i18nKey='process.price.total'>Total</Trans>
           </Text>
           <Text fontWeight='bold' whiteSpace='nowrap'>
-            {currency(price.totalCents)}
+            {amountFigure(price.totalCents)}
           </Text>
         </Flex>
       )}

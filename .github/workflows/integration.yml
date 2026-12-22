@@ -1,16 +1,18 @@
 name: Integration
 
 # Runs the Playwright end-to-end suite (e2e/) against a disposable
-# mongo + vocone + saas-backend + MailHog stack (integration/docker-compose.ci.yml),
+# mongo + vocone (with its Postgres database) + saas-backend + MailHog stack
+# (integration/docker-compose.ci.yml),
 # built from published `:main` images, or from source at refs pinned by a
 # `/integration` PR comment or the workflow_dispatch inputs (see integration/README.md,
 # "Pinning upstream commits").
 #
-# A writer's `/integration vochain-sequencer=<ref> saas-backend=<ref> integrator-sdk=<ref>`
-# comment on a pull request runs it once against those refs (each key is optional).
-# Refs that are branches, tags or PR numbers (760 or #760) also stick to the PR until `/integration reset`,
-# and the pull_request event re-resolves sticky refs on every push. workflow_dispatch
-# takes the same refs as inputs.
+# A writer's `/integration vocdoni-sequencer=<ref> saas-backend=<ref> integrator-sdk=<ref>`
+# comment on a pull request runs it against those refs (each key is optional). Unless a ref
+# is a commit SHA, the comment also sticks to the PR until `/integration reset`: the
+# pull_request event re-runs the suite on every push, re-resolving the refs, or against the
+# `:main` images and npm packages for a bare `/integration`. workflow_dispatch takes the
+# same refs as inputs.
 #
 # Every run that reaches the e2e job says what happened on the PR. A /integration comment
 # gets a reply; a push run on a pull request gets its own comment, each time, so nobody has
@@ -30,20 +32,19 @@ name: Integration
 # moved" rather than "this repo is broken". That must not gate the normal
 # lint/unit/build job.
 #
-# Where it runs, and why: on every merge into `develop` (the integration point,
-# where a break should surface), on pull requests promoting `develop` onward to
-# `stage` or to `main` (production), and on any pull request with pinned refs —
-# the moments where shipping a broken email/2FA journey would actually reach users.
-# Other feature PRs targeting `develop` deliberately do NOT run it: they are already
-# covered by test.yml, and this job costs several minutes and a live chain.
+# Where it runs, and why: on every merge into `main` (the trunk, whose commits deploys pin,
+# where a break should surface), and on any pull request with a sticky `/integration`
+# comment: the moments where shipping a broken email/2FA journey would actually reach users.
+# Other pull requests deliberately do NOT run it: they are already covered by test.yml,
+# and this job costs several minutes and a live chain.
 on:
   push:
-    branches: [develop]
+    branches: [main]
   pull_request:
   workflow_dispatch:
     inputs:
-      vochain_sequencer_ref:
-        description: 'vochain-sequencer commit SHA, branch, tag or PR number (760 or #760) to build from source (empty = :main image)'
+      vocdoni_sequencer_ref:
+        description: 'vocdoni-sequencer commit SHA, branch, tag or PR number (760 or #760) to build from source (empty = :main image)'
         type: string
         required: false
         default: ''
@@ -79,7 +80,7 @@ jobs:
       sticky: ${{ steps.refs.outputs.sticky }}
       checkout_ref: ${{ steps.refs.outputs.checkout_ref }}
       head_sha: ${{ steps.refs.outputs.head_sha }}
-      vochain_sequencer_ref: ${{ steps.refs.outputs.vochain_sequencer_ref }}
+      vocdoni_sequencer_ref: ${{ steps.refs.outputs.vocdoni_sequencer_ref }}
       saas_backend_ref: ${{ steps.refs.outputs.saas_backend_ref }}
       integrator_sdk_ref: ${{ steps.refs.outputs.integrator_sdk_ref }}
       fork: ${{ steps.refs.outputs.fork }}
@@ -89,7 +90,7 @@ jobs:
       # runs trusted code, never the commented PR's. On pull_request it is the PR's
       # merge commit, so the sticky script comes from that merge.
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -104,7 +105,7 @@ jobs:
           COMMENT_BODY: ${{ github.event.comment.body }}
           PR: ${{ github.event.issue.number }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-          DISPATCH_SEQUENCER: ${{ inputs.vochain_sequencer_ref }}
+          DISPATCH_SEQUENCER: ${{ inputs.vocdoni_sequencer_ref }}
           DISPATCH_SAAS: ${{ inputs.saas_backend_ref }}
           DISPATCH_SDK: ${{ inputs.integrator_sdk_ref }}
         run: |
@@ -124,8 +125,8 @@ jobs:
             fail "${reason:-$2}"
           }
           if [ "$EVENT_NAME" = pull_request ]; then
-            # Sticky pins from the PR's own comments. Refs are re-resolved here
-            # on every push; checkout_ref stays empty (the default merge ref).
+            # Sticky state from the PR's own comments: the refs and sticky=true|false.
+            # Refs are re-resolved here on every push; checkout_ref stays empty (the default merge ref).
             if ! gh api --paginate "repos/$REPO/issues/$PR_NUMBER/comments" | jq -s 'add // []' | scripts/integration-sticky.sh >> "$GITHUB_OUTPUT"; then
               fail "could not read the sticky refs of PR #$PR_NUMBER (see the run log)"
             fi
@@ -186,7 +187,7 @@ jobs:
             done
             line="/integration"
             if [ -n "$DISPATCH_SEQUENCER" ]; then
-              line="$line vochain-sequencer=$DISPATCH_SEQUENCER"
+              line="$line vocdoni-sequencer=$DISPATCH_SEQUENCER"
             fi
             if [ -n "$DISPATCH_SAAS" ]; then
               line="$line saas-backend=$DISPATCH_SAAS"
@@ -206,40 +207,56 @@ jobs:
   images:
     name: Build pinned images
     needs: resolve
-    # The only job that references VOCHAIN_SEQUENCER_DEPLOY_KEY and SAAS_BACKEND_DEPLOY_KEY,
+    # The only job that references the deploy keys and the vocdoni-infra-bot key,
     # and it runs no PR code: it checks out github.sha, the default branch for a comment or
     # the dispatched ref for a dispatch. On a pull_request that is the merge commit, so the
     # PR's own build script runs there; a fork gets no secrets, and a same-repo author could
     # already read them through the workflow file. e2e gets the built images as an artifact,
     # so no job with the keys runs PR code after it.
-    if: ${{ needs.resolve.result == 'success' && needs.resolve.outputs.reset != 'true' && (needs.resolve.outputs.vochain_sequencer_ref != '' || needs.resolve.outputs.saas_backend_ref != '') }}
+    if: ${{ needs.resolve.result == 'success' && needs.resolve.outputs.reset != 'true' && (needs.resolve.outputs.vocdoni_sequencer_ref != '' || needs.resolve.outputs.saas_backend_ref != '') }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     # Same grouping as e2e: a pinned run is never cancelled by a push or another comment.
+    # A push run is keyed by its commit: any `main` commit can be pinned for a deploy, so a later merge
+    # must not cancel its run.
     concurrency:
-      group: integration-${{ (github.event_name == 'issue_comment' || github.event_name == 'workflow_dispatch') && github.run_id || github.ref }}
+      group: integration-${{ (github.event_name == 'issue_comment' || github.event_name == 'workflow_dispatch') && github.run_id || github.event_name == 'push' && github.sha || github.ref }}
       cancel-in-progress: true
     permissions:
       contents: read
     outputs:
-      vochain_sequencer_image: ${{ steps.pins.outputs.vochain_sequencer_image }}
-      vochain_sequencer_sha: ${{ steps.pins.outputs.vochain_sequencer_sha }}
+      vocdoni_sequencer_image: ${{ steps.pins.outputs.vocdoni_sequencer_image }}
+      vocdoni_sequencer_sha: ${{ steps.pins.outputs.vocdoni_sequencer_sha }}
       saas_backend_image: ${{ steps.pins.outputs.saas_backend_image }}
       saas_backend_sha: ${{ steps.pins.outputs.saas_backend_sha }}
       failure: ${{ steps.failure.outputs.failure }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
 
+      # The saas-backend image build reads the private vocdoni-sequencer Go module with this
+      # token, which can read nothing else and is revoked when the job ends.
+      - name: Mint vocdoni-sequencer token
+        id: sequencer-token
+        if: needs.resolve.outputs.saas_backend_ref != ''
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.VOCDONI_INFRA_BOT_CLIENT_ID }}
+          private-key: ${{ secrets.VOCDONI_INFRA_BOT_PRIVATE_KEY }}
+          owner: vocdoni
+          repositories: vocdoni-sequencer
+          permission-contents: read
+
       - name: Build pinned images
         id: pins
         env:
-          VOCHAIN_SEQUENCER_DEPLOY_KEY: ${{ secrets.VOCHAIN_SEQUENCER_DEPLOY_KEY }}
+          VOCDONI_SEQUENCER_DEPLOY_KEY: ${{ secrets.VOCDONI_SEQUENCER_DEPLOY_KEY }}
           SAAS_BACKEND_DEPLOY_KEY: ${{ secrets.SAAS_BACKEND_DEPLOY_KEY }}
-          SEQUENCER_REF: ${{ needs.resolve.outputs.vochain_sequencer_ref }}
+          VOCDONI_SEQUENCER_TOKEN: ${{ steps.sequencer-token.outputs.token }}
+          SEQUENCER_REF: ${{ needs.resolve.outputs.vocdoni_sequencer_ref }}
           SAAS_REF: ${{ needs.resolve.outputs.saas_backend_ref }}
         run: |
           mkdir -p "$RUNNER_TEMP/steps" "$RUNNER_TEMP/pinned-images"; exec > >(tee -a "$RUNNER_TEMP/steps/pins.log") 2>&1
@@ -268,8 +285,8 @@ jobs:
           names=()
           pids=()
           if [ -n "$SEQUENCER_REF" ]; then
-            build vochain-sequencer "$SEQUENCER_REF" vochain_sequencer_image vochain_sequencer_sha &
-            names+=(vochain-sequencer)
+            build vocdoni-sequencer "$SEQUENCER_REF" vocdoni_sequencer_image vocdoni_sequencer_sha &
+            names+=(vocdoni-sequencer)
             pids+=("$!")
           fi
           if [ -n "$SAAS_REF" ]; then
@@ -293,7 +310,7 @@ jobs:
 
       - name: Upload pinned images
         id: upload
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: pinned-images
           path: ${{ runner.temp }}/pinned-images
@@ -308,10 +325,13 @@ jobs:
         id: failure
         if: failure()
         env:
+          OUT_TOKEN: ${{ steps.sequencer-token.outcome }}
           OUT_PINS: ${{ steps.pins.outcome }}
         run: |
           set -euo pipefail
-          if [ "$OUT_PINS" = failure ]; then
+          if [ "$OUT_TOKEN" = failure ]; then
+            excerpt="Could not mint the vocdoni-sequencer token a saas-backend build needs (fork PRs and Dependabot runs get no secrets); see the run log."
+          elif [ "$OUT_PINS" = failure ]; then
             excerpt="$(scripts/integration-failure.sh "Build pinned images" "$RUNNER_TEMP/steps/pins.log")"
           else
             excerpt="A setup step failed before any captured step; see the run log."
@@ -334,32 +354,33 @@ jobs:
     #
     # A failed or cancelled images job skips this job; a skipped one (no pins) does not.
     #
-    # For a pull_request the job runs when the base is stage or main (release and
-    # hotfix PRs, as before), or when a ref is pinned, sticky or one-shot. Other
-    # feature PRs into develop run only test.yml.
-    if: ${{ !cancelled() && needs.resolve.outputs.reset != 'true' && (needs.resolve.result == 'success' || (needs.resolve.result == 'skipped' && github.event_name != 'issue_comment')) && (needs.images.result == 'success' || needs.images.result == 'skipped') && (github.event_name != 'pull_request' || github.base_ref == 'stage' || github.base_ref == 'main' || needs.resolve.outputs.vochain_sequencer_ref != '' || needs.resolve.outputs.saas_backend_ref != '' || needs.resolve.outputs.integrator_sdk_ref != '') }}
+    # For a pull_request the job runs only when the PR has a sticky `/integration` comment, with or
+    # without refs (resolve's sticky output). Other PRs run only test.yml.
+    if: ${{ !cancelled() && needs.resolve.outputs.reset != 'true' && (needs.resolve.result == 'success' || (needs.resolve.result == 'skipped' && github.event_name != 'issue_comment')) && (needs.images.result == 'success' || needs.images.result == 'skipped') && (github.event_name != 'pull_request' || needs.resolve.outputs.vocdoni_sequencer_ref != '' || needs.resolve.outputs.saas_backend_ref != '' || needs.resolve.outputs.integrator_sdk_ref != '' || needs.resolve.outputs.sticky == 'true') }}
     runs-on: ubuntu-latest
     # The suite publishes real on-chain processes and casts real votes, running
     # twice (desktop and mobile). An SDK build adds a lot of time, and so does
     # loading pinned upstream images (built in the images job), hence 90 over
     # the default 60. The default is 60, not 45, because the Stripe checkout
     # spec adds up to 15 minutes when the sandbox keys are set.
-    timeout-minutes: ${{ (needs.resolve.outputs.vochain_sequencer_ref != '' || needs.resolve.outputs.saas_backend_ref != '' || needs.resolve.outputs.integrator_sdk_ref != '') && 90 || 60 }}
+    timeout-minutes: ${{ (needs.resolve.outputs.vocdoni_sequencer_ref != '' || needs.resolve.outputs.saas_backend_ref != '' || needs.resolve.outputs.integrator_sdk_ref != '') && 90 || 60 }}
     # Every comment and dispatch run gets its own group, so a pinned run is never
     # cancelled by a push or another comment. Queue order between groups is not
     # guaranteed, so "newest wins" could not be relied on.
+    # A push run is keyed by its commit: any `main` commit can be pinned for a deploy, so a later merge
+    # must not cancel its run.
     concurrency:
-      group: integration-${{ (github.event_name == 'issue_comment' || github.event_name == 'workflow_dispatch') && github.run_id || github.ref }}
+      group: integration-${{ (github.event_name == 'issue_comment' || github.event_name == 'workflow_dispatch') && github.run_id || github.event_name == 'push' && github.sha || github.ref }}
       cancel-in-progress: true
     permissions:
       contents: read
-      packages: read # pull ghcr.io/vocdoni/vochain-sequencer and ghcr.io/vocdoni/saas-backend
+      packages: read # pull ghcr.io/vocdoni/vocdoni-sequencer and ghcr.io/vocdoni/saas-backend
     outputs:
       integrator_sdk_sha: ${{ steps.sdk.outputs.integrator_sdk_sha }}
       failure: ${{ steps.failure.outputs.failure }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Empty except for /integration comment runs (the PR's merge commit);
           # empty means the default event ref, as for a pull request or a push.
@@ -369,7 +390,7 @@ jobs:
       - name: Download pinned images
         id: download
         if: needs.images.result == 'success'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: pinned-images
           path: ${{ runner.temp }}/pinned-images
@@ -378,7 +399,7 @@ jobs:
         id: pins
         if: needs.images.result == 'success'
         env:
-          SEQUENCER_IMAGE: ${{ needs.images.outputs.vochain_sequencer_image }}
+          SEQUENCER_IMAGE: ${{ needs.images.outputs.vocdoni_sequencer_image }}
           SAAS_IMAGE: ${{ needs.images.outputs.saas_backend_image }}
         run: |
           mkdir -p "$RUNNER_TEMP/steps"; exec > >(tee -a "$RUNNER_TEMP/steps/pins.log") 2>&1
@@ -389,7 +410,7 @@ jobs:
               *) gzip -dc "$archive" | docker load ;;
             esac
           done
-          if [ -n "$SEQUENCER_IMAGE" ]; then echo "VOCHAIN_SEQUENCER_IMAGE=$SEQUENCER_IMAGE" >> "$GITHUB_ENV"; fi
+          if [ -n "$SEQUENCER_IMAGE" ]; then echo "VOCDONI_SEQUENCER_IMAGE=$SEQUENCER_IMAGE" >> "$GITHUB_ENV"; fi
           if [ -n "$SAAS_IMAGE" ]; then echo "SAAS_BACKEND_IMAGE=$SAAS_IMAGE" >> "$GITHUB_ENV"; fi
 
       - name: Print resolved image digests
@@ -406,11 +427,11 @@ jobs:
           # not stay in ~/.docker/config.json while PR code runs.
           trap 'docker logout ghcr.io >/dev/null 2>&1 || true' EXIT
           printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
-          if [ -n "${VOCHAIN_SEQUENCER_IMAGE:-}" ]; then
-            echo "vochain-sequencer built from source: $VOCHAIN_SEQUENCER_IMAGE"
+          if [ -n "${VOCDONI_SEQUENCER_IMAGE:-}" ]; then
+            echo "vocdoni-sequencer built from source: $VOCDONI_SEQUENCER_IMAGE"
           else
-            docker pull ghcr.io/vocdoni/vochain-sequencer:main
-            docker inspect --format '{{index .RepoDigests 0}}' ghcr.io/vocdoni/vochain-sequencer:main
+            docker pull ghcr.io/vocdoni/vocdoni-sequencer:main
+            docker inspect --format '{{index .RepoDigests 0}}' ghcr.io/vocdoni/vocdoni-sequencer:main
           fi
           if [ -n "${SAAS_BACKEND_IMAGE:-}" ]; then
             echo "saas-backend built from source: $SAAS_BACKEND_IMAGE"
@@ -420,10 +441,10 @@ jobs:
           fi
 
       - name: Install pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22.x
           # No pnpm cache for /integration comment runs or a pinned SDK. Comment
@@ -476,8 +497,8 @@ jobs:
 
       - name: Summarize tested refs
         env:
-          SEQUENCER_REF: ${{ needs.resolve.outputs.vochain_sequencer_ref }}
-          SEQUENCER_SHA: ${{ needs.images.outputs.vochain_sequencer_sha }}
+          SEQUENCER_REF: ${{ needs.resolve.outputs.vocdoni_sequencer_ref }}
+          SEQUENCER_SHA: ${{ needs.images.outputs.vocdoni_sequencer_sha }}
           SAAS_REF: ${{ needs.resolve.outputs.saas_backend_ref }}
           SAAS_SHA: ${{ needs.images.outputs.saas_backend_sha }}
           SDK_REF: ${{ needs.resolve.outputs.integrator_sdk_ref }}
@@ -488,9 +509,9 @@ jobs:
             echo "### Tested refs"
             echo "- app: \`$(git rev-parse --short HEAD)\`"
             if [ -n "$SEQUENCER_REF" ]; then
-              echo "- vochain-sequencer: \`$SEQUENCER_REF\` → \`$SEQUENCER_SHA\`"
+              echo "- vocdoni-sequencer: \`$SEQUENCER_REF\` → \`$SEQUENCER_SHA\`"
             else
-              echo "- vochain-sequencer: :main image"
+              echo "- vocdoni-sequencer: :main image"
             fi
             if [ -n "$SAAS_REF" ]; then
               echo "- saas-backend: \`$SAAS_REF\` → \`$SAAS_SHA\`"
@@ -611,14 +632,14 @@ jobs:
 
       - name: Upload container logs
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: integration-container-logs
           path: /tmp/integration-logs
 
       - name: Upload Playwright report
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright-report
           # The HTML report embeds the traces, screenshots and videos captured
@@ -638,8 +659,8 @@ jobs:
           SAAS_URL: http://localhost:8080
         run: |
           if [ ! -f scripts/integration-stripe-sweep.mjs ]; then
-            # A comment run uses this workflow on a checkout that can predate the sweep (a release or
-            # hotfix PR into stage or main). The sweep is a backstop and must not turn the run red.
+            # A comment run uses this workflow on a checkout that can predate the sweep (a hotfix PR into a
+            # `hotfix/` branch cut from an older commit). The sweep is a backstop and must not turn the run red.
             echo "::notice::scripts/integration-stripe-sweep.mjs is not in this checkout, nothing to sweep"
             exit 0
           fi
@@ -669,7 +690,7 @@ jobs:
       # So a pull_request report runs the scripts from the base, and this PR's own
       # integration-report.sh takes effect once it is merged.
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || '' }}
           persist-credentials: false
@@ -687,10 +708,10 @@ jobs:
           STICKY: ${{ needs.resolve.outputs.sticky }}
           CHECKOUT: ${{ github.event_name == 'pull_request' && github.sha || needs.resolve.outputs.checkout_ref }}
           HEAD_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || needs.resolve.outputs.head_sha }}
-          SEQUENCER_REF: ${{ needs.resolve.outputs.vochain_sequencer_ref }}
+          SEQUENCER_REF: ${{ needs.resolve.outputs.vocdoni_sequencer_ref }}
           SAAS_REF: ${{ needs.resolve.outputs.saas_backend_ref }}
           SDK_REF: ${{ needs.resolve.outputs.integrator_sdk_ref }}
-          SEQUENCER_SHA: ${{ needs.images.outputs.vochain_sequencer_sha }}
+          SEQUENCER_SHA: ${{ needs.images.outputs.vocdoni_sequencer_sha }}
           SAAS_SHA: ${{ needs.images.outputs.saas_backend_sha }}
           SDK_SHA: ${{ needs.e2e.outputs.integrator_sdk_sha }}
           FAILURE: ${{ needs.images.result == 'failure' && needs.images.outputs.failure || needs.e2e.outputs.failure }}
