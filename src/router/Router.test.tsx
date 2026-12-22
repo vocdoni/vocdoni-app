@@ -17,6 +17,9 @@ vi.mock('./route-prefetch', () => ({
   },
 }))
 
+// The real one loads the auth and dashboard modules, which these tests do not need.
+vi.mock('~elements/Error', () => ({ default: () => null }))
+
 vi.mock('./routes/auth', () => ({
   useAuthRoutes: () => ({ path: '/account' }),
   useCreateOrganizationRoutes: () => ({ path: '/account/create-organization' }),
