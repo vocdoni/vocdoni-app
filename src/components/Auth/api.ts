@@ -1,6 +1,6 @@
 import { VocdoniApiError } from '@vocdoni/api-client'
 import i18n from '~i18n'
-import { getActiveLanguage } from '~i18n/active-language'
+import { getActiveI18n, getActiveLanguage } from '~i18n/active-language'
 
 type MethodTypes = 'GET' | 'POST' | 'PUT' | 'DELETE'
 
@@ -23,6 +23,7 @@ export enum ApiEndpoints {
   OrganizationApiKey = 'integrator/organizations/{orgAddress}/apikeys/{keyId}',
   Login = 'auth/login',
   Job = 'jobs/{jobId}',
+  ProcessEndDate = 'processes/{processId}/endDate',
   Me = 'users/me',
   Organization = 'organizations/{address}',
   OrganizationUsers = 'organizations/{address}/users',
@@ -38,7 +39,13 @@ export enum ApiEndpoints {
   OrganizationMembers = 'organizations/{address}/members',
   OrganizationGroups = 'organizations/{address}/groups',
   OrganizationGroup = 'organizations/{address}/groups/{groupId}',
-  OrganizationGroupMembers = 'organizations/{address}/groups/{groupId}/members',
+  OAuthExchange = 'oauth/exchange',
+  OAuthLinkStart = 'auth/oauth/{provider}/start',
+  OAuthStart = 'oauth/{provider}/start',
+  OrganizationLabels = 'organizations/{address}/labels',
+  OrganizationLabel = 'organizations/{address}/labels/{labelId}',
+  OrganizationMembersSummary = 'organizations/{address}/members/summary',
+  OrganizationMembersLabels = 'organizations/{address}/members/labels',
   OAuthUnlink = 'auth/oauth/{provider}',
   Password = 'users/password',
   PasswordRecovery = 'users/password/recovery',
@@ -56,12 +63,22 @@ export enum ErrorCode {
   BadRequest = 400,
   Unauthorized = 401,
   // Custom API errors
+  AuthenticationRequired = 40001,
   MalformedJSONBody = 40004,
   UserNotVerified = 40014,
   UserAlreadyVerified = 40015,
   VerificationMaxAttempts = 40017,
   DraftLimitReached = 40031,
+  InvalidData = 40037,
   UserAlreadyHasPassword = 40045,
+  ProviderAlreadyLinkedToThisAccount = 40042,
+  ProviderAlreadyLinkedToAnotherAccount = 40044,
+  OAuthLinkRequired = 40906,
+  OAuthEmailMismatch = 40907,
+  CensusMemberAlreadySignedFor = 40173,
+  Maintenance = 50304,
+  MaxLabelsReached = 40189,
+  LabelNameAlreadyExists = 40909,
 }
 
 interface IApiError {
@@ -168,8 +185,15 @@ export const api = <T>(
         try {
           error = JSON.parse(sanitized) as IApiError
         } catch (e) {
-          // If parsing fails, use the raw text as the error message
-          error = { error: sanitized.length ? sanitized : response.statusText }
+          // A non-JSON body comes from a proxy in front of the backend (e.g. an HTML 503 page while
+          // the backend is down), so it is never shown to the user. Translated with the instance on screen,
+          // like the lang param above: the singleton keeps the browser language on localized routes.
+          const screenI18n = getActiveI18n() ?? i18n
+          error = {
+            error: screenI18n.t('error.service_unavailable', {
+              defaultValue: 'The service is temporarily unavailable. Please try again in a few minutes.',
+            }),
+          }
         }
         // Handle unauthorized error
         if (response.status === ErrorCode.Unauthorized) {

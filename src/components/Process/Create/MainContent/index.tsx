@@ -1,4 +1,4 @@
-import { Box, Button, HStack, Icon, Switch, Text, VStack } from '@chakra-ui/react'
+import { Box, Button, HStack, Icon, Text, VStack } from '@chakra-ui/react'
 import {
   closestCenter,
   DndContext,
@@ -10,23 +10,15 @@ import {
 } from '@dnd-kit/core'
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
 import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable'
-import { memo, useCallback, useId, useMemo, useState } from 'react'
-import {
-  Controller,
-  FieldArrayWithId,
-  FormProvider,
-  useFieldArray,
-  useFormContext,
-  UseFormReturn,
-  useWatch,
-} from 'react-hook-form'
+import { memo, useCallback, useMemo, useState } from 'react'
+import { FieldArrayWithId, FormProvider, useFieldArray, useFormContext, UseFormReturn } from 'react-hook-form'
 import { Trans, useTranslation } from 'react-i18next'
 import { AddIcon } from '~theme/icons'
 import { ConfirmDialog } from '~components/ui/ConfirmDialog'
 import { MaxQuestionsPerProcess } from '~constants'
-import { useAppEnv } from '~src/app-env'
 import { defaultQuestion, Process } from '../common'
 import { QuestionForm } from './QuestionForm'
+import { VoterLayoutCard } from './VoterLayout'
 
 const DeleteQuestionModal = ({ open, onOpenChange, removeQuestion }) => {
   const { t } = useTranslation()
@@ -43,53 +35,6 @@ const DeleteQuestionModal = ({ open, onOpenChange, removeQuestion }) => {
       cancelText={t('process.create.question.delete.cancel_button', { defaultValue: 'Cancel' })}
       confirmText={t('process.create.question.delete.delete_button', { defaultValue: 'Delete' })}
       onConfirm={removeQuestion}
-    />
-  )
-}
-
-const StartPausedSwitch = () => {
-  const { t } = useTranslation()
-  const { control } = useFormContext<Process>()
-  const { QUESTION_BY_QUESTION: startPausedEnabled } = useAppEnv()
-  const startPaused = useWatch({ control, name: 'startPaused' })
-  const helpId = useId()
-
-  // With the flag off the switch is hidden, unless a draft already started paused: then it shows on, disabled.
-  if (!startPausedEnabled && !startPaused) return null
-
-  return (
-    <Controller
-      control={control}
-      name='startPaused'
-      render={({ field }) => (
-        <Box>
-          <Switch.Root
-            name={field.name}
-            checked={!!field.value}
-            disabled={!startPausedEnabled}
-            onCheckedChange={({ checked }) => field.onChange(checked)}
-          >
-            <Switch.HiddenInput onBlur={field.onBlur} aria-describedby={helpId} />
-            {/* The stock control gap is 8px and the thumb is its only child: 0 keeps the stress theme clean */}
-            <Switch.Control gap='0'>
-              <Switch.Thumb />
-            </Switch.Control>
-            <Switch.Label>
-              {t('process_create.start_paused.label', { defaultValue: 'Open the questions yourself' })}
-            </Switch.Label>
-          </Switch.Root>
-          <Text id={helpId} textStyle='caption' color='fg.muted' mt='1'>
-            {startPausedEnabled
-              ? t('process_create.start_paused.hint', {
-                  defaultValue:
-                    "The questions start paused. You open them one by one, in groups or all at once, from the vote's page.",
-                })
-              : t('process_create.start_paused.locked', {
-                  defaultValue: "This draft already starts paused. You can't change it here.",
-                })}
-          </Text>
-        </Box>
-      )}
     />
   )
 }
@@ -175,7 +120,7 @@ export const Questions = () => {
 
   return (
     <VStack align='stretch' gap='4'>
-      <StartPausedSwitch />
+      <VoterLayoutCard />
       <DndContext
         sensors={sensors}
         collisionDetection={closestCenter}

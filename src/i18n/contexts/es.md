@@ -20,6 +20,8 @@ Tone: professional yet approachable. Strings are user-facing UI text (buttons, l
 |---|---|---|
 | election / voting process | elección / proceso de votación | Use consistently — don't drift to a bare "votación" for the process |
 | census | censo | The established Spanish electoral term — list of eligible voters |
+| label | etiqueta | A name a member can carry, to group members (not a census) |
+| quick list | lista rápida | A ready-made filter of the members list, built from each member's data |
 | organization | organización | |
 | voter | votante | Gender-neutral; prefer over "elector/electora" in most contexts |
 | voting power / weight | peso del voto | |

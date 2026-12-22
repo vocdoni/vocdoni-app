@@ -16,5 +16,14 @@ export const listSlotRecipe = defineSlotRecipe({
         },
       },
     },
+    size: {
+      // A short list in a card or dialog: small body text, tight rows.
+      compact: {
+        root: {
+          gap: '1.5',
+          textStyle: 'body-sm',
+        },
+      },
+    },
   },
 })

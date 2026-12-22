@@ -21,6 +21,8 @@ export const StepMark = defineRecipe({
   variants: {
     status: {
       idle: { borderColor: 'border.emphasized', color: 'fg.muted' },
+      // The step being done now, in the accent (the import wizard). `current` is a step that needs attention, in warning.
+      active: { borderColor: 'accent.solid', color: 'accent.fg' },
       current: { colorPalette: 'warning', borderColor: 'colorPalette.solid', color: 'colorPalette.fg' },
       error: { colorPalette: 'danger', borderColor: 'colorPalette.solid', color: 'colorPalette.fg' },
       done: {

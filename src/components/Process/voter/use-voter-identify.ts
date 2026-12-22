@@ -17,11 +17,11 @@ export type VoterIdentifyError = { mismatch: boolean; message: string; known: bo
 export const useVoterIdentify = () => {
   const { auth0 } = useElectionAuth()
   const translate = useCspErrorDetails()
-  return useMutation<void, VoterIdentifyError, AuthRequest>({
+  return useMutation<{ coolDownTime?: number }, VoterIdentifyError, AuthRequest>({
     mutationKey: [...cspAuthMutationKey, 0],
     mutationFn: async (participant) => {
       try {
-        await auth0(participant)
+        return await auth0(participant)
       } catch (error) {
         const { message, known } = translate(error)
         throw { mismatch: isCspMismatch(error), message, known, cause: error } satisfies VoterIdentifyError

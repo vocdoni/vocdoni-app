@@ -30,7 +30,7 @@ const Profile = () => import('~elements/dashboard/profile')
 const Settings = () => import('~elements/dashboard/settings')
 const Memberbase = () => import('~elements/dashboard/memberbase')
 const Members = () => import('~elements/dashboard/memberbase/members')
-const Groups = () => import('~elements/dashboard/memberbase/groups')
+const MembersImport = () => import('~elements/dashboard/memberbase/import')
 const CensusCheckout = () => import('~elements/dashboard/processes/census-checkout')
 
 // others
@@ -199,11 +199,22 @@ export const useDashboardRoutes = () => {
                             path: Routes.dashboard.memberbase.members,
                             lazy: lazyPage(Members),
                           },
+                          // The censuses live in the members list's rail; these paths only redirect.
+                          {
+                            path: Routes.dashboard.memberbase.censuses,
+                            ...redirectLegacyPath(generatePath(Routes.dashboard.memberbase.members, { page: '1' })),
+                          },
                           {
                             path: Routes.dashboard.memberbase.groups,
-                            lazy: lazyPage(Groups),
+                            ...redirectLegacyPath(generatePath(Routes.dashboard.memberbase.members, { page: '1' })),
                           },
                         ],
+                      },
+                      {
+                        // A page of its own, not a tab: long multi-step work
+                        path: Routes.dashboard.memberbase.import,
+                        lazy: lazyPage(MembersImport),
+                        errorElement: <Error />,
                       },
                       {
                         path: Routes.dashboard.settings.base,

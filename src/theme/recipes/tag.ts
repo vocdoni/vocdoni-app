@@ -53,6 +53,17 @@ export const Tag = defineSlotRecipe({
           color: 'fg.muted',
         },
       },
+      // The rest of a tag list folded into a count: small text with no outline or fill, still focusable.
+      overflow: {
+        root: {
+          textStyle: 'caption',
+          color: 'fg.subtle',
+          px: '0.5',
+          whiteSpace: 'nowrap',
+          flexShrink: 0,
+          focusVisibleRing: 'inside',
+        },
+      },
     },
   },
 })

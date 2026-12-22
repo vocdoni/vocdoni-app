@@ -10,10 +10,10 @@ const normalizeMemberPassword = (password: string): string => password.trim().no
  * Hashes the `password` of every row (see the SDK's hashMemberPassword). A row whose password is empty after
  * trimming has no password, so the key is dropped rather than sent.
  */
-export const hashMemberPasswords = async (
+export const hashMemberPasswords = async <T extends { password?: string }>(
   orgAddress: string,
-  rows: Record<string, string>[]
-): Promise<Record<string, string>[]> =>
+  rows: T[]
+): Promise<(Omit<T, 'password'> & { password?: string })[]> =>
   Promise.all(
     rows.map(async ({ password, ...row }) =>
       password?.trim() ? { ...row, password: await hashMemberPassword(orgAddress, password) } : row

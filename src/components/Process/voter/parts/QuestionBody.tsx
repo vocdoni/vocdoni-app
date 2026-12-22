@@ -1,4 +1,4 @@
-import { Alert } from '@chakra-ui/react'
+import { Alert, Heading } from '@chakra-ui/react'
 import type { VotingProcessQuestion } from '@vocdoni/api-types'
 import { BallotType, questionSelectionRange, tryInferQuestionBallotType } from '@vocdoni/ballot'
 import { ElectionQuestion, useQuestionsForm, useReactComponentsLocalize } from '@vocdoni/react-components'
@@ -32,15 +32,29 @@ const helpFor = (t: TFunction, question: VotingProcessQuestion): string => {
 }
 
 // The SDK's form errors that stop a cast, unlike its selection checks (required, min, max, a ranking not finished),
-// which the hint and the off "Continua" already say: a ballot type this app cannot cast, and a choice it cannot encode.
+// which the hint and the off "Vote" already say: a ballot type this app cannot cast, and a choice it cannot encode.
 const castBlockers = new Set(['unsupported', 'encode'])
 
 /**
  * A question as both modes draw it (boards V4VoterWide 4 to 6, V4VoterWideLive 2): the kicker, the title (the
  * screen's h1, focused after a screen change), its description, how to answer, and the SDK's fields through the
- * voter's slots, or the notice that replaces them (a vote on its way, a ballot type that cannot be cast).
+ * voter's slots, or the notice that replaces them (a vote on its way, a ballot type that cannot be cast). `inSet`: one
+ * of several questions on the same screen, so its title is an h2 and does not take the focus.
  */
-export const QuestionBody = ({ index, kicker, helpId }: { index: number; kicker?: ReactNode; helpId?: string }) => {
+export const QuestionBody = ({
+  index,
+  kicker,
+  helpId,
+  inSet = false,
+  focus,
+}: {
+  index: number
+  kicker?: ReactNode
+  helpId?: string
+  inSet?: boolean
+  /** Whether the heading takes the focus when it mounts; the screen's own rule (`moved`) by default. */
+  focus?: boolean
+}) => {
   const { t } = useTranslation()
   const localize = useReactComponentsLocalize()
   const { election, moved, lockedNotice } = useVoterFlow()
@@ -68,9 +82,19 @@ export const QuestionBody = ({ index, kicker, helpId }: { index: number; kicker?
   return (
     <>
       {kicker}
-      <ScreenHeading focus={moved} id={questionTitleId(String(index))} mt={kicker ? { base: '0', lg: '2' } : '0'}>
-        {textOf(question.title as Parameters<typeof textOf>[0])}
-      </ScreenHeading>
+      {inSet ? (
+        <Heading as='h2' id={questionTitleId(String(index))} textStyle='ballot-open-title' mt='1.5'>
+          {textOf(question.title as Parameters<typeof textOf>[0])}
+        </Heading>
+      ) : (
+        <ScreenHeading
+          focus={focus ?? moved}
+          id={questionTitleId(String(index))}
+          mt={kicker ? { base: '0', lg: '2' } : '0'}
+        >
+          {textOf(question.title as Parameters<typeof textOf>[0])}
+        </ScreenHeading>
+      )}
       {description ? (
         // The vote's description look (`VoterMedia`); the help sits 10px below.
         <VoterDescription mt='2.5'>

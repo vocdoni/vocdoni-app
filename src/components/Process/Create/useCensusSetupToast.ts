@@ -26,7 +26,7 @@ export const useCensusSetupToast = () => {
         id: CENSUS_SETUP_TOAST_ID,
         title: t('process_create.census.group_missing.title', { defaultValue: 'Choose who can vote' }),
         description: t('process_create.census.group_missing.description', {
-          defaultValue: 'Select a group of members and set up voter authentication, then publish again.',
+          defaultValue: 'Select a census and set up voter authentication, then publish again.',
         }),
         type: 'error',
         duration: 8000,

@@ -40,6 +40,8 @@ export const textStyles = defineTextStyles({
   // A control's text. The line height is that of Chakra's `sm` style, which its control recipes read. No weight:
   // typed values and option labels are regular; buttons and field labels set 550 in their recipes.
   control: { value: { fontSize: 'control', lineHeight: 'moderate' } },
+  // The quieter note after a field label, such as "(required)": the label's size in regular weight.
+  'label-aside': { value: { fontSize: 'control', lineHeight: 'moderate', fontWeight: 'normal' } },
   // `control` on a touch screen: 15px on a phone, 14px on a tablet, the desktop size from `lg` (buttons, menu rows,
   // what a vote's state card says under its headline).
   'control-touch': { value: { fontSize: { base: 'item', md: 'md', lg: 'control' }, lineHeight: 'moderate' } },
@@ -71,7 +73,18 @@ export const textStyles = defineTextStyles({
       letterSpacing: 'heading.row',
     },
   },
+  // The second line under an action's label (ResponsiveMenuItem.description): caption size, regular weight.
+  'item-description': { value: { fontSize: 'xs', lineHeight: 'moderate', fontWeight: 'normal' } },
   'feature-title': {
+    value: {
+      fontSize: { base: 'feature', lg: 'xl' },
+      lineHeight: 'short',
+      fontWeight: 'semibold',
+      letterSpacing: 'heading.section',
+    },
+  },
+  // The name of the view a list is showing, under the page title.
+  'view-title': {
     value: {
       fontSize: { base: 'feature', lg: 'xl' },
       lineHeight: 'short',
@@ -176,15 +189,6 @@ export const textStyles = defineTextStyles({
   // A status line: live, paused, cancelled, closed (Status size `ballot`).
   'ballot-status': {
     value: { fontSize: 'ballot.status', lineHeight: 'moderate', fontWeight: 'medium', letterSpacing: 'voter' },
-  },
-  // A review row's value: 16px, 17px from `lg`.
-  'ballot-row-value': {
-    value: {
-      fontSize: { base: 'lg', lg: 'ballot.option' },
-      lineHeight: 'moderate',
-      fontWeight: 'medium-plus',
-      letterSpacing: 'voter',
-    },
   },
   // A phase while the vote is sent (ui/PhaseList); the current one turns semibold in its recipe.
   'ballot-phase': { value: { fontSize: 'ballot.option', lineHeight: 'moderate', letterSpacing: 'voter' } },

@@ -9,10 +9,8 @@
     "continue": "Reprendre immédiatement le processus s'il a été mis en pause",
     "create_first_vote": "Voir tous les processus",
     "create_new_vote": "Créer un nouveau vote",
-    "edit": "Modifier",
     "end": "Clôt immédiatement le processus, empêche l'envoi de nouveaux votes et affiche les résultats (attention : action irréversible)",
     "manage_team": "Gérer l'équipe",
-    "more": "Plus d'options",
     "pause": "Met temporairement le processus de vote en pause, jusqu'à reprise manuelle. Pendant la pause, les électeurs ne peuvent pas voter.",
     "save": "Enregistrer les modifications",
     "save_changes": "Enregistrer les modifications",
@@ -31,6 +29,9 @@
     "anonymous_receipt_gone": "Votre reçu a été affiché lors de votre vote et ne peut pas être récupéré."
   },
   "auth": {
+    "integrators": {
+      "showcase_label": "Intégrateurs"
+    },
     "showcase": {
       "fallback_headline": "Des décisions que vos membres peuvent vérifier"
     },
@@ -38,6 +39,10 @@
       "associations": {
         "label": "Associations",
         "trust_bar": "Assemblées générales, élections au conseil et consultations des membres sécurisées. Les associations font déjà confiance à Vocdoni :"
+      },
+      "cooperatives": {
+        "label": "Coopératives",
+        "trust_bar": "Assemblées générales, élections au conseil et consultations des membres sécurisées. Les coopératives font déjà confiance à Vocdoni :"
       },
       "generic": {
         "label": "Témoignages clients",
@@ -66,6 +71,10 @@
       "trade_unions": {
         "label": "Syndicats",
         "trust_bar": "Votes de grève, sur les conventions collectives et élections à la direction sécurisés. Les syndicats font déjà confiance à Vocdoni :"
+      },
+      "universities_schools": {
+        "label": "Éducation",
+        "trust_bar": "Élections au bureau, assemblées et consultations sécurisées. Les communautés éducatives font déjà confiance à Vocdoni :"
       }
     }
   },
@@ -86,11 +95,11 @@
   "census": {
     "checkout": {
       "admin_only": "Seuls les administrateurs peuvent ajouter des places d'électeurs.",
-      "amount_net": "Places (HT)",
       "back_to_members": "Retour aux membres",
       "balance": "Votre wallet contient {{balance}}.",
       "bought": "Places d'électeurs ajoutées : {{amount}} ont été débités de votre wallet. Essayez à nouveau d'ajouter les membres.",
       "buy": "Ajouter des places d'électeurs",
+      "credited": "Votre paiement a été ajouté à votre wallet, mais le wallet ne couvre pas encore ces places d'électeurs. Essayez à nouveau d'ajouter les membres pour voir ce qui manque encore.",
       "intro": "Places pour {{size}} électeurs, pour {{due}} de plus (HT).",
       "intro_no_price": "Places pour {{size}} électeurs.",
       "invalid": "Cette page a besoin du nombre d'électeurs pour lequel ajouter des places. Ouvrez-la depuis la modification refusée.",
@@ -99,7 +108,12 @@
       "timeout": "Votre paiement est confirmé ; les places sont ajoutées dès leur traitement. Essayez à nouveau d'ajouter les membres dans quelques instants.",
       "timeout_redirected": "Nous attendons toujours l'ajout des places. Essayez à nouveau d'ajouter les membres dans quelques instants.",
       "title": "Ajouter des places d'électeurs",
-      "waiting": "Paiement reçu. Ajout des places d'électeurs en cours…"
+      "topup_intro": "Ces places d'électeurs coûtent {{due}} (TVA exclue). Votre carte paie un rechargement du wallet de {{amount}} (TVA exclue), puis les places sont débitées de votre wallet.",
+      "topup_intro_no_price": "Votre carte paie un rechargement du wallet de {{amount}} (TVA exclue), puis les places d'électeurs sont débitées de votre wallet.",
+      "topup_net": "Rechargement du wallet (TVA exclue)",
+      "topup_surplus": "{{surplus}} du rechargement restent ensuite dans votre wallet.",
+      "waiting": "Paiement reçu. Ajout des places d'électeurs en cours…",
+      "wallet_covers": "Votre wallet les couvre : les places sont débitées de votre wallet, sans paiement par carte."
     },
     "search": {
       "description": "Recherchez un électeur à partir de ses identifiants pour vérifier s'il figure sur la liste électorale et s'il a déjà voté.",
@@ -141,7 +155,7 @@
   "confirm_password": "Confirmer le mot de passe",
   "confirm_password_placeholder": "Confirmez votre nouveau mot de passe",
   "connection": {
-    "error_description": "Impossible de joindre le serveur. Vérifiez votre connexion.",
+    "error_description": "Nous ne parvenons pas à joindre le serveur. Nous réessaierons automatiquement.",
     "error_title": "Problèmes de connexion détectés",
     "restored_description": "Vous êtes de nouveau en ligne.",
     "restored_title": "Connexion rétablie"
@@ -223,12 +237,24 @@
       "title": "Digital certificate",
       "unavailable": "Signing in with a digital certificate is not available here."
     },
-    "code_wrong": "Le code n'est pas correct. Vérifiez les chiffres ou demandez-en un nouveau ci-dessous.",
+    "code_wrong": "Le code n'est pas correct. Vérifiez les chiffres et réessayez.",
     "contact_match_help": "Doit correspondre à celui enregistré dans le système",
     "errors": {
+      "code_locked": "Trop de codes incorrects. Revenez en arrière et identifiez-vous à nouveau pour en recevoir un nouveau.",
+      "code_superseded": "Ce code provient d'un message précédent et a expiré. Utilisez le code du dernier message.",
       "credentials_or_password_incorrect": "Nous n'avons pas pu vérifier votre identité. Vérifiez vos identifiants et votre mot de passe, puis réessayez.",
       "participant_not_found": "L'électeur ne figure pas sur la liste électorale, ou les identifiants fournis sont incorrects.",
       "requests_on_cooldown": "Trop de tentatives. Veuillez patienter un instant avant de réessayer.",
+      "requests_on_cooldown_hours_one": "Veuillez patienter {{count}} heure avant de le redemander.",
+      "requests_on_cooldown_hours_many": "Veuillez patienter {{count}} heures avant de le redemander.",
+      "requests_on_cooldown_hours_other": "Veuillez patienter {{count}} heures avant de le redemander.",
+      "requests_on_cooldown_minutes_one": "Veuillez patienter {{count}} minute avant de le redemander.",
+      "requests_on_cooldown_minutes_many": "Veuillez patienter {{count}} minutes avant de le redemander.",
+      "requests_on_cooldown_minutes_other": "Veuillez patienter {{count}} minutes avant de le redemander.",
+      "requests_on_cooldown_seconds_one": "Veuillez patienter {{count}} seconde avant de le redemander.",
+      "requests_on_cooldown_seconds_many": "Veuillez patienter {{count}} secondes avant de le redemander.",
+      "requests_on_cooldown_seconds_other": "Veuillez patienter {{count}} secondes avant de le redemander.",
+      "sms_unavailable": "Nous ne pouvons pas envoyer de code par SMS à ce numéro. Utilisez un autre moyen de le recevoir ou contactez l'organisation.",
       "too_many_attempts": "Trop de tentatives. Réessayez plus tard.",
       "too_many_attempts_hours_one": "Trop de tentatives. Réessayez dans {{count}} heure.",
       "too_many_attempts_hours_many": "Trop de tentatives. Réessayez dans {{count}} heures.",
@@ -309,6 +335,10 @@
     "delete_title": "Supprimer le compte"
   },
   "delete_my_account": "Supprimer mon compte",
+  "demo_banner": {
+    "full": "Environnement de démonstration, réservé aux tests : les paiements ne sont pas réels et les données peuvent être supprimées à tout moment. Élections réelles : <appLink>app.vocdoni.io</appLink>",
+    "short": "Vote de démonstration, réservé aux tests."
+  },
   "description": "Description",
   "do_it_later": "Le faire plus tard",
   "drafts": {
@@ -364,6 +394,7 @@
     "not_found_description": "La page que vous recherchez n'existe pas ou a été déplacée.",
     "reload": "Recharger",
     "return_to_home": "Retour à l'accueil",
+    "service_unavailable": "Le service est temporairement indisponible. Réessayez dans quelques minutes.",
     "title": "Erreur"
   },
   "footer": {
@@ -405,6 +436,8 @@
         "invalid_birth_date": "La date de naissance ne peut pas être dans le futur",
         "invalid_email": "Adresse e-mail invalide",
         "invalid_phone": "Numéro de téléphone invalide",
+        "name_or_surname": "Saisissez le prénom ou le nom. Il en faut au moins un.",
+        "name_required": "Saisissez le prénom. C'est la seule information nécessaire.",
         "password_requirements": "Utilisez au moins 6 caractères, dont une lettre et un chiffre."
       }
     },
@@ -434,67 +467,6 @@
       "voting_issue": "Problème de vote"
     }
   },
-  "google_oauth_conflict_error": "Un compte avec cette adresse e-mail existe déjà. Veuillez vous connecter avec votre méthode existante.",
-  "google_oauth_error": "Erreur OAuth Google",
-  "google_oauth_error_description": "Erreur OAuth Google, veuillez réessayer",
-  "group": {
-    "actions": {
-      "cancel": "Annuler",
-      "create_vote": "Créer un vote",
-      "delete": "Supprimer",
-      "delete_confirm_description": "Voulez-vous vraiment supprimer <bold>{{title}}</bold> ? Cette action est irréversible et supprimera définitivement le groupe de votre organisation.",
-      "delete_confirm_title": "Supprimer le groupe",
-      "delete_error": "Erreur lors de la suppression du groupe",
-      "delete_group": "Supprimer le groupe",
-      "delete_success": "Groupe supprimé avec succès",
-      "edit_description": "Mettez à jour le nom et la description de ce groupe.",
-      "edit_error": "Erreur lors de la mise à jour du groupe",
-      "edit_success": "Groupe mis à jour avec succès",
-      "history": "Historique",
-      "view_members": "Voir les membres"
-    },
-    "actions_description": "Lorsqu'un nouveau vote est créé, le système prend un instantané des membres du groupe à ce moment-là. Toute modification ultérieure de la liste des membres n'aura pas d'impact sur la liste électorale créée.",
-    "actions_title": "Actions",
-    "create_vote": "Créer un vote",
-    "created_on": "Créé le {{date}}",
-    "delete_group": "Supprimer le groupe",
-    "delete_member": {
-      "subtitle_one": "Voulez-vous vraiment supprimer {{count}} membre ?",
-      "subtitle_many": "Voulez-vous vraiment supprimer {{count}} membres ?",
-      "subtitle_other": "Voulez-vous vraiment supprimer {{count}} membres ?",
-      "title": "Supprimer des membres"
-    },
-    "email": "E-mail",
-    "members": {
-      "empty": "Aucun membre trouvé",
-      "empty_description": "Ajoutez des membres pour les voir apparaître ici.",
-      "error": "Impossible de charger les membres du groupe"
-    },
-    "members_one": "{{count}} membre",
-    "members_many": "{{count}} membres",
-    "members_other": "{{count}} membres",
-    "name": "Nom"
-  },
-  "groups_board": {
-    "auto_group": {
-      "description": "Inclut automatiquement tous les membres de votre organisation.",
-      "title": "Tous les membres"
-    },
-    "create_group": "Créez un nouveau groupe pour commencer.",
-    "history": {
-      "close": "Fermer",
-      "description": "Consultez l'historique de ce groupe et des listes électorales associées",
-      "title": "Historique de {{ title }}"
-    },
-    "info": {
-      "description": "Les groupes sont des ensembles de membres au sein de votre base de membres, utilisables pour créer des listes électorales pour les processus de vote.",
-      "extra": "Lorsque vous lancez un vote, une liste électorale est créée comme instantané du groupe à un moment précis. Les modifications ultérieures du groupe n'affecteront pas les listes existantes mais seront prises en compte dans les futurs processus de vote.",
-      "title": "À propos des groupes"
-    },
-    "load_error": "Impossible de charger les groupes",
-    "load_more": "Charger plus",
-    "no_groups": "Aucun groupe trouvé"
-  },
   "head": {
     "description": "Créez, gérez et intégrez des élections sécurisées et vérifiables de bout en bout avec Vocdoni. Une plateforme flexible pour les organisations, les gouvernements et les développeurs, pour un vote numérique et une prise de décision fiables.",
     "title": "Vocdoni | Infrastructure de vote sécurisée et vérifiable"
@@ -503,21 +475,6 @@
     "support": {
       "btn_watch": "Réserver un appel"
     }
-  },
-  "import_progress": {
-    "completed_with_errors": "Importation terminée avec erreurs",
-    "completed_with_errors_description": "Vos données de membres ont été importées, mais des erreurs sont survenues et certains utilisateurs ont des champs manquants.",
-    "description": "Vos données de membres sont en cours d'importation. Cela peut prendre quelques minutes selon la taille du fichier.",
-    "error_description": "Une erreur est survenue lors de l'importation de vos données de membres. Veuillez réessayer plus tard.",
-    "error_modal_title": "Erreurs d'importation",
-    "error_title": "Erreur d'importation",
-    "note": "Vous pouvez fermer cette page sans risque. Un e-mail vous sera envoyé une fois l'opération terminée.",
-    "success_description": "Vous pouvez maintenant utiliser les membres importés.",
-    "success_title": "Vos données de membres ont été importées avec succès.",
-    "title": "Importation de la base de membres en cours",
-    "view_errors_one": "Voir {{count}} erreur",
-    "view_errors_many": "Voir {{count}} erreurs",
-    "view_errors_other": "Voir {{count}} erreurs"
   },
   "integrators": {
     "api_keys": {
@@ -676,169 +633,547 @@
   "logout": "Se déconnecter",
   "memberbase": {
     "add_member": {
-      "button": "Ajouter un membre",
-      "description": "Renseignez les informations du membre ci-dessous.",
+      "done": "Terminé, fermer",
       "error": "Erreur lors de l'ajout du membre.",
-      "success": "Membre ajouté avec succès !",
-      "title": "Ajouter un membre"
+      "save": "Enregistrer le membre",
+      "save_and_add": "Enregistrer et en ajouter un autre",
+      "success": "Vous avez ajouté {{name}}.",
+      "success_hidden": "Si vous ne le voyez pas, effacez la recherche ou les filtres."
     },
     "delete_member": {
-      "cancel": "Annuler",
-      "delete": "Supprimer",
+      "and_more_one": "et {{count}} de plus",
+      "and_more_many": "et {{count}} de plus",
+      "and_more_other": "et {{count}} de plus",
+      "cancel": "Non, revenir en arrière",
+      "delete_one": "Supprimer le membre",
+      "delete_many": "Supprimer {{count}} membres",
+      "delete_other": "Supprimer {{count}} membres",
       "error_one": "Erreur lors de la suppression du membre",
       "error_many": "Erreur lors de la suppression des membres",
       "error_other": "Erreur lors de la suppression des membres",
       "loading": "Chargement des membres à supprimer…",
-      "subtitle_one": "Voulez-vous vraiment supprimer {{count}} membre ? Cette action est irréversible.",
-      "subtitle_many": "Voulez-vous vraiment supprimer {{count}} membres ? Cette action est irréversible.",
-      "subtitle_other": "Voulez-vous vraiment supprimer {{count}} membres ? Cette action est irréversible.",
+      "subtitle": "Ils seront retirés de la liste des membres et de toutes les listes électorales où ils figurent. Cette action est irréversible.",
       "success_one": "Membre supprimé avec succès",
       "success_many": "Membres supprimés avec succès",
       "success_other": "Membres supprimés avec succès",
-      "title": "Supprimer des membres"
-    },
-    "download_template": {
-      "subtitle": "Téléchargez le modèle avec les colonnes choisies, ajoutez vos données de membres et chargez le fichier pour configurer votre base de membres. Une fois prête, vous pourrez commencer à créer des votes.",
-      "title": "Télécharger le modèle d'importation"
+      "title_one": "Supprimer {{name}} ?",
+      "title_many": "Supprimer {{count}} membres ?",
+      "title_other": "Supprimer {{count}} membres ?"
     },
     "edit_member": {
-      "description": "Modifiez les informations du membre ci-dessous.",
       "error": "Erreur lors de la mise à jour du membre.",
       "missing_id": "Identifiant du membre manquant pour la mise à jour.",
-      "success": "Membre mis à jour avec succès !",
-      "title": "Modifier un membre"
+      "success": "Membre mis à jour avec succès !"
     },
     "form": {
-      "cancel": "Annuler",
+      "field_error": "Vérifiez cette valeur",
+      "less": "Masquer le poids de vote et le mot de passe",
+      "more": "Plus d'informations : poids de vote et mot de passe",
+      "national_id_hidden": "Numéro d'identification masqué. Saisissez-en un nouveau pour le remplacer.",
+      "national_id_will_be_removed": "Le numéro d'identification enregistré sera supprimé lors de l'enregistrement.",
+      "password_hint": "Uniquement pour les votes qui demandent un mot de passe. 6 caractères ou plus, avec une lettre et un chiffre.",
       "password_set": "Un mot de passe est enregistré. Saisissez-en un nouveau pour le remplacer.",
       "password_will_be_removed": "Le mot de passe enregistré sera supprimé lors de l'enregistrement.",
+      "phone_hint": "Avec l'indicatif du pays.",
       "phone_warning": "Numéro de téléphone masqué. Toute modification ici l'écrasera.",
       "phone_will_be_removed": "Le numéro de téléphone enregistré sera supprimé lors de l'enregistrement.",
-      "save": "Enregistrer les modifications"
-    },
-    "groups": {
-      "title": "Groupes"
+      "required": "(obligatoire)",
+      "save": "Enregistrer les modifications",
+      "weight_hint": "Uniquement pour les votes pondérés."
     },
     "import": {
+      "name_rows_skipped_one": "{{count}} ligne n'a pas été importée car elle n'a ni nom ni prénom : ligne {{lines}}.",
+      "name_rows_skipped_many": "{{count}} lignes n'ont pas été importées car elles n'ont ni nom ni prénom : lignes {{lines}}.",
+      "name_rows_skipped_other": "{{count}} lignes n'ont pas été importées car elles n'ont ni nom ni prénom : lignes {{lines}}.",
       "password_rows_skipped_one": "{{count}} ligne n'a pas été importée car son mot de passe ne respecte pas les exigences (au moins 6 caractères, dont une lettre et un chiffre) : ligne {{lines}}.",
       "password_rows_skipped_many": "{{count}} lignes n'ont pas été importées car leur mot de passe ne respecte pas les exigences (au moins 6 caractères, dont une lettre et un chiffre) : lignes {{lines}}.",
       "password_rows_skipped_other": "{{count}} lignes n'ont pas été importées car leur mot de passe ne respecte pas les exigences (au moins 6 caractères, dont une lettre et un chiffre) : lignes {{lines}}."
     },
-    "import_file": {
-      "subtitle": "Importez votre fichier CSV, XLS, XLSX ou ODS contenant les données des membres. Assurez-vous que les en-têtes de colonnes correspondent au modèle pour une correspondance exacte.",
-      "title": "Importer un fichier"
-    },
-    "importer": {
-      "button": "Importer",
-      "cancel": "Annuler",
-      "data_preview": "Aperçu des données",
-      "download_template_btn": "Télécharger le modèle",
-      "error": {
-        "invalid_file_type": "Ce type de fichier n'est pas pris en charge. Importez un fichier .csv, .xlsx, .xls ou .ods.",
-        "read_failed": "Nous n'avons pas pu lire ce fichier. Vérifiez qu'il s'agit d'un fichier CSV ou d'un tableur valide, puis réessayez."
-      },
-      "field_mapper": {
-        "empty": "-- Ne pas importer --",
-        "placeholder": "Sélectionnez une colonne"
-      },
-      "included_columns": "Sélectionnez les colonnes à inclure :",
-      "map_columns": {
-        "subtitle": "Faites correspondre les colonnes de votre fichier aux champs de notre système. Les champs obligatoires sont marqués d'un astérisque (*).",
-        "title": "Faire correspondre les colonnes"
-      },
-      "reset": "Réinitialiser l'importation",
-      "select_at_least_one_column": "Sélectionnez au moins une colonne pour télécharger le modèle.",
-      "submit": "Importer les données",
-      "subtitle": "Téléchargez un modèle ou importez votre propre fichier CSV, XLS, XLSX ou ODS pour ajouter des membres.",
-      "title": "Importer des membres",
-      "warning": {
-        "subtitle": "Les informations des colonnes non associées ne seront pas importées.",
-        "title": "Avertissement"
-      }
-    },
     "members": {
-      "title": "Membres"
+      "title": "Tous les membres"
     },
-    "subtitle": "Gérez les membres de votre organisation et créez des groupes",
-    "title": "Base de membres"
+    "title": "Membres"
   },
   "members": {
+    "add": {
+      "import": "Importer un fichier",
+      "import_hint": "Excel ou CSV, de nombreux membres à la fois",
+      "one": "Ajouter un membre à la main",
+      "one_hint": "Un seul, en saisissant ses informations",
+      "open": "Ajouter des membres"
+    },
+    "censuses": {
+      "add_dialog": {
+        "all_in": "Tous les membres sont déjà dans cette liste électorale.",
+        "already_in": "Déjà dans cette liste électorale",
+        "more": "Affichage des 100 premiers sur {{total, number}}. Recherchez un nom pour en trouver d'autres.",
+        "none": "Aucun membre ne correspond à « {{search}} ».",
+        "submit_one": "Ajouter {{count}} membre",
+        "submit_many": "Ajouter {{count}} membres",
+        "submit_other": "Ajouter {{count}} membres",
+        "title": "Ajouter des membres à « {{name}} »"
+      },
+      "add_error": "Impossible d'ajouter les membres",
+      "add_members": "Ajouter des membres",
+      "add_members_to_census": "Ajouter des membres à la liste électorale",
+      "add_to": "Ajouter à une liste électorale",
+      "added": "Les membres sélectionnés figurent désormais dans « {{name}} ».",
+      "all_members": "Tous les membres",
+      "create_error": "Impossible de créer la liste électorale",
+      "create_name": "Nom de la nouvelle liste électorale",
+      "create_placeholder": "Nouvelle liste",
+      "create_submit": "Créer",
+      "create_vote": "Créer un vote avec cette liste électorale",
+      "create_vote_all": "Créer un vote avec tous les membres",
+      "create_vote_empty": "Ajoutez des membres à la liste électorale pour créer un vote.",
+      "created_one": "Vous avez créé la liste électorale « {{name}} ». Elle compte {{count}} membre.",
+      "created_many": "Vous avez créé la liste électorale « {{name}} ». Elle compte {{count}} membres.",
+      "created_other": "Vous avez créé la liste électorale « {{name}} ». Elle compte {{count}} membres.",
+      "created_empty": "Vous avez créé la liste électorale « {{name}} ». Elle ne compte encore aucun membre.",
+      "delete": {
+        "confirm": "Supprimer la liste électorale",
+        "description": "Les membres ne sont pas supprimés.",
+        "error": "Impossible de supprimer la liste électorale",
+        "title": "Supprimer « {{name}} » ?",
+        "warning": "Des votes utilisent cette liste électorale : ses membres ne pourront plus y voter.",
+        "warning_draft": "Le brouillon « {{name}} » n'aura plus de liste électorale.",
+        "warning_live": "Des votes non terminés utilisent cette liste électorale, et ses membres ne pourront plus y voter : {{votes}}."
+      },
+      "delete_named": "Supprimer « {{name}} »",
+      "deleted": "Vous avez supprimé la liste électorale « {{name}} ».",
+      "duplicate_error": "Impossible de dupliquer la liste électorale",
+      "duplicate_named": "Dupliquer « {{name}} »",
+      "duplicated": "Vous avez dupliqué « {{name}} » sous le nom « {{duplicate}} ».",
+      "edit": "Modifier les listes électorales",
+      "edit_done": "Terminé, retour à la liste",
+      "empty": "Vous n'avez pas encore de liste électorale. Créez la première ci-dessous.",
+      "empty_census": "Cette liste électorale ne compte pas encore de membres.",
+      "error": {
+        "signed": "Certains de ces membres ont déjà leur bulletin dans un vote en cours : ils ne peuvent pas quitter sa liste électorale avant la fin du vote."
+      },
+      "load_error": "Impossible de charger les listes électorales",
+      "menu_item_one": "{{name}} · {{count, number}}",
+      "menu_item_many": "{{name}} · {{count, number}}",
+      "menu_item_other": "{{name}} · {{count, number}}",
+      "name_error": {
+        "duplicate": "Vous avez déjà une liste électorale portant ce nom.",
+        "required": "La liste électorale doit avoir un nom.",
+        "too_long": "Le nom est trop long. Limitez-le à 60 caractères."
+      },
+      "name_label": "Nom de la liste électorale",
+      "new": {
+        "from_all": "Tous les membres",
+        "from_census": "Les membres de « {{name}} »",
+        "from_label": "Étiquette « {{name}} »",
+        "from_none": "Aucun membre",
+        "from_selection_one": "Le membre sélectionné",
+        "from_selection_many": "Les {{count}} membres sélectionnés",
+        "from_selection_other": "Les {{count}} membres sélectionnés",
+        "name_placeholder": "Par exemple, Assemblée d'automne",
+        "start_with": "Partir de",
+        "submit": "Créer la liste électorale",
+        "title": "Nouvelle liste électorale"
+      },
+      "new_item": "Nouvelle liste électorale…",
+      "remove": "Retirer de la liste électorale",
+      "remove_confirm": {
+        "confirm": "Retirer les membres",
+        "description": "Les membres restent dans la liste des membres et dans les autres listes électorales où ils figurent.",
+        "title": "Retirer de « {{name}} » ?",
+        "warning": "Des votes utilisent cette liste électorale : ces membres ne pourront plus y voter.",
+        "warning_live": "Des votes non terminés utilisent cette liste électorale, et ces membres ne pourront plus y voter : {{votes}}."
+      },
+      "remove_error": "Impossible de retirer les membres",
+      "removed_one": "{{count}} membre retiré de « {{name}} ».",
+      "removed_many": "{{count}} membres retirés de « {{name}} ».",
+      "removed_other": "{{count}} membres retirés de « {{name}} ».",
+      "rename_error": "Impossible de renommer la liste électorale",
+      "rename_named": "Renommer « {{name}} »",
+      "renamed": "« {{old}} » s'appelle maintenant « {{name}} ».",
+      "save_name": "Enregistrer le nom",
+      "title": "Listes électorales",
+      "votes": {
+        "count_one": "Utilisée dans {{count, number}} vote",
+        "count_many": "Utilisée dans {{count, number}} votes",
+        "count_other": "Utilisée dans {{count, number}} votes",
+        "note": "Les votes suivent cette liste électorale : ajouter ou retirer des membres modifie aussi les votes non terminés.",
+        "title": "Votes avec cette liste électorale"
+      }
+    },
+    "detail": {
+      "close": "Fermer",
+      "delete": "Supprimer",
+      "discard": "Abandonner les modifications",
+      "discard_description": "Les modifications de ce membre n'ont pas été enregistrées.",
+      "discard_title": "Abandonner vos modifications ?"
+    },
+    "empty": {
+      "clear_filters": "Retirer les filtres et la recherche",
+      "clear_search": "Effacer la recherche",
+      "first_description": "Importez votre liste ou ajoutez-les un par un.",
+      "first_importing": "Vos membres apparaîtront ici une fois l'importation terminée.",
+      "first_title": "Vous n'avez pas encore de membres",
+      "no_match_filters": "Aucun membre ne répond à tous les filtres définis.",
+      "no_match_search": "Aucun membre ne contient « {{search}} » dans son nom, son e-mail, son numéro, sa pièce d'identité ou sa date de naissance.",
+      "no_match_title": "Aucun membre ne correspond"
+    },
     "fields": {
       "birth_date": "Date de naissance",
       "email": "E-mail",
       "firstname": "Prénom",
+      "labels": "Étiquettes",
       "member_number": "Numéro d'adhérent",
       "national_id": "Pièce d'identité",
+      "on_file": "Enregistré (masqué pour la confidentialité)",
       "password": "Mot de passe",
       "phone": "Téléphone",
       "surname": "Nom",
       "weight": "Poids du vote"
     },
+    "import": {
+      "back": "Retour",
+      "banner": {
+        "dismiss": "Fermer",
+        "done_one": "Importation terminée : {{formattedCount}} membre ajouté.",
+        "done_many": "Importation terminée : {{formattedCount}} membres ajoutés.",
+        "done_other": "Importation terminée : {{formattedCount}} membres ajoutés.",
+        "done_with_errors_one": "Importation terminée, mais une ligne contenait une valeur inutilisable.",
+        "done_with_errors_many": "Importation terminée, mais {{count}} lignes contenaient des valeurs inutilisables.",
+        "done_with_errors_other": "Importation terminée, mais {{count}} lignes contenaient des valeurs inutilisables.",
+        "errors_title": "Problèmes d'importation",
+        "failed": "L'importation n'a pas abouti. Réessayez, ou contactez-nous si le problème persiste.",
+        "label": "Progression de l'importation",
+        "running": "Importation de vos membres… Vous pouvez quitter cette page : nous vous enverrons un e-mail une fois terminé.",
+        "view_errors_one": "Voir le problème",
+        "view_errors_many": "Voir les {{count}} problèmes",
+        "view_errors_other": "Voir les {{count}} problèmes"
+      },
+      "change_file": "Choisir un autre fichier",
+      "continue": "Continuer",
+      "done": {
+        "added_one": "{{formattedCount}} membre ajouté",
+        "added_many": "{{formattedCount}} membres ajoutés",
+        "added_other": "{{formattedCount}} membres ajoutés",
+        "again": "Importer un autre fichier",
+        "back": "Retour",
+        "back_to_draft": "Retour à votre brouillon",
+        "back_to_members": "Retour aux membres",
+        "back_to_vote": "Retour au vote",
+        "back_while": "Retour aux membres pendant que l'importation se termine",
+        "batch_check": "Vérifiez la liste avant de les importer à nouveau.",
+        "batch_title_one": "Une ligne n'a peut-être pas été importée",
+        "batch_title_many": "{{count}} lignes n'ont peut-être pas été importées",
+        "batch_title_other": "{{count}} lignes n'ont peut-être pas été importées",
+        "check_again": "Vérifier à nouveau",
+        "create_vote": "Créer un vote avec tout le monde",
+        "download_failed_one": "Télécharger la ligne",
+        "download_failed_many": "Télécharger les {{count}} lignes",
+        "download_failed_other": "Télécharger les {{count}} lignes",
+        "failed_batch": "Elle n'a peut-être pas été importée.",
+        "failed_birth_date": "Nous n'avons pas pu lire la date de naissance, elle a donc été laissée de côté.",
+        "failed_email": "L'e-mail n'est pas valide, il a donc été laissé de côté.",
+        "failed_heading": "L'importation n'a pas pu aboutir",
+        "failed_phone": "Le mobile n'est pas valide, il a donc été laissé de côté.",
+        "failed_title_one": "Une ligne a été importée sans une valeur que nous n'avons pas pu utiliser",
+        "failed_title_many": "{{count}} lignes ont été importées sans une valeur que nous n'avons pas pu utiliser",
+        "failed_title_other": "{{count}} lignes ont été importées sans une valeur que nous n'avons pas pu utiliser",
+        "from_file": "Depuis {{file}}",
+        "go_to_members": "Aller aux membres",
+        "importing": "Importation des membres en cours",
+        "job_failed": "L'importation n'a pas abouti. Réessayez, ou contactez-nous si le problème persiste.",
+        "leave": "L'importation se poursuit toute seule. À votre retour, vous verrez comment elle s'est passée, ici et dans Membres. Nous vous envoyons aussi un e-mail quand elle se termine.",
+        "leave_title": "Vous pouvez quitter cette page ou la fermer.",
+        "more_failed_one": "Et {{count}} autre dans le fichier téléchargé.",
+        "more_failed_many": "Et {{count}} autres dans le fichier téléchargé.",
+        "more_failed_other": "Et {{count}} autres dans le fichier téléchargé.",
+        "partial": "Certains membres ont peut-être déjà été ajoutés. Vérifiez la liste avant d'importer à nouveau ce fichier.",
+        "partial_heading": "L'importation s'est arrêtée avant la fin",
+        "problem_column": "Problème",
+        "receipt_dates_one": "Nous avons lu une date de naissance écrite jour en premier (31/12/1990).",
+        "receipt_dates_many": "Nous avons lu {{formattedCount}} dates de naissance écrites jour en premier (31/12/1990).",
+        "receipt_dates_other": "Nous avons lu {{formattedCount}} dates de naissance écrites jour en premier (31/12/1990).",
+        "receipt_duplicates_one": "Nous avons écarté une ligne en double, comme vous l'avez choisi.",
+        "receipt_duplicates_many": "Nous avons écarté {{count}} lignes en double, comme vous l'avez choisi.",
+        "receipt_duplicates_other": "Nous avons écarté {{count}} lignes en double, comme vous l'avez choisi.",
+        "receipt_encoding": "Nous avons lu correctement les accents de votre fichier (il était enregistré dans un ancien format Windows).",
+        "receipt_extra": "Nous avons gardé {{columns}} comme informations supplémentaires.",
+        "receipt_leading_zeros_one": "Nous avons gardé les zéros initiaux d'une valeur, comme 00123.",
+        "receipt_leading_zeros_many": "Nous avons gardé les zéros initiaux de {{formattedCount}} valeurs, comme 00123.",
+        "receipt_leading_zeros_other": "Nous avons gardé les zéros initiaux de {{formattedCount}} valeurs, comme 00123.",
+        "receipt_left_out": "Nous avons écarté {{columns}}, comme vous l'avez choisi.",
+        "receipt_matched": "Nous avons associé {{matched}} colonnes sur {{total}} : {{columns}}.",
+        "receipt_title": "Ce que nous avons fait pour vous",
+        "receipt_title_rows_one": "Nous avons ignoré la ligne de titre au-dessus de vos noms de colonnes.",
+        "receipt_title_rows_many": "Nous avons ignoré les {{count}} lignes de titre au-dessus de vos noms de colonnes.",
+        "receipt_title_rows_other": "Nous avons ignoré les {{count}} lignes de titre au-dessus de vos noms de colonnes.",
+        "receipt_trimmed_one": "Nous avons supprimé les espaces en trop d'une cellule.",
+        "receipt_trimmed_many": "Nous avons supprimé les espaces en trop de {{formattedCount}} cellules.",
+        "receipt_trimmed_other": "Nous avons supprimé les espaces en trop de {{formattedCount}} cellules.",
+        "rows": "Ligne {{done}} sur {{total}}",
+        "unknown": "Nous avons perdu le contact avec l'importation. Elle est peut-être encore en cours ou déjà terminée : vérifiez la liste dans Membres avant d'importer à nouveau ce fichier.",
+        "unknown_heading": "Nous ne savons pas où en est l'importation"
+      },
+      "failed": "L'importation n'a pas pu démarrer",
+      "leave": {
+        "confirm": "Oui, quitter sans importer",
+        "description": "Rien n'a été importé et aucun membre n'a été modifié. Si vous quittez maintenant, vos choix pour ce fichier seront perdus et vous devrez les refaire.",
+        "stay": "Continuer avec le fichier",
+        "title": "Voulez-vous en rester là ?"
+      },
+      "match": {
+        "all_matched": "Nous les avons toutes reconnues à leur nom.",
+        "continue": "Continuer : vérifier les membres",
+        "extra": "Garder comme info supplémentaire",
+        "fields": "Champs du membre",
+        "first_values": "Premières valeurs",
+        "imported_as": "Importée comme",
+        "intro": "Nous avons associé {{matched}} colonnes sur {{total}}. Vérifiez-les, puis continuez.",
+        "missing_name": "Pour continuer, choisissez la colonne qui contient le nom.",
+        "no_values": "Vide",
+        "sensitive": "Sensible ?",
+        "sensitive_kept": "Certaines colonnes conservées ressemblent à des données de santé, bancaires ou à des notes privées. Ne les gardez que si vous en avez besoin pour vos votes.",
+        "skip": "Ne pas importer",
+        "title_one": "{{count}} colonne est importée",
+        "title_many": "{{count}} colonnes sont importées",
+        "title_other": "{{count}} colonnes sont importées",
+        "your_column": "Votre colonne"
+      },
+      "one": {
+        "description": "Pour une inscription au guichet : vous saisissez ses informations et la personne est dans la liste.",
+        "title": "Ajouter un membre"
+      },
+      "privacy": "Votre fichier est lu dans votre navigateur. Seules les colonnes que vous conservez sont envoyées.",
+      "review": {
+        "all_rows": "Toutes les lignes",
+        "duplicate_same": "Même valeur : {{fields}}",
+        "duplicates_title_one": "La même personne en double ?",
+        "duplicates_title_many": "La même personne en double ? ({{count}})",
+        "duplicates_title_other": "La même personne en double ? ({{count}})",
+        "edit_label": "{{field}}, ligne {{row}}",
+        "filter_label": "Lignes à afficher",
+        "fix_email": "Cet e-mail n'est pas valide. Corrigez-le, sinon la personne sera importée sans.",
+        "fix_name": "Ajoutez son nom ou son prénom, sinon la ligne ne sera pas importée.",
+        "fix_password": "Ce mot de passe est trop faible : utilisez au moins 6 caractères, dont une lettre et un chiffre, sinon la ligne ne sera pas importée.",
+        "fix_phone": "Ce mobile n'est pas valide. Utilisez des chiffres, avec l'indicatif du pays (+33…) s'il est étranger.",
+        "fixed": "Corrigé",
+        "keep_all": "Tout garder",
+        "keep_both": "Garder les deux",
+        "keep_first": "Garder le premier",
+        "keep_label": "Lequel garder",
+        "keep_last": "Garder le dernier",
+        "name": "Nom",
+        "no_name": "Sans nom",
+        "no_problems": "Plus aucun problème dans les lignes.",
+        "note": "Les lignes avec des problèmes sont importées sans la valeur incorrecte.",
+        "ok": "Prête",
+        "placeholder_email": "E-mail",
+        "placeholder_name": "Nom",
+        "placeholder_phone": "Mobile",
+        "problem_rows": "Seulement les lignes avec des problèmes",
+        "ready_email": "Peut recevoir un code par e-mail",
+        "ready_none": "Aucun des deux pour l'instant",
+        "ready_sms": "Par SMS uniquement",
+        "row": "Ligne",
+        "row_number": "Ligne {{row}}",
+        "show_more_one": "Afficher {{count}} de plus",
+        "show_more_many": "Afficher {{count}} de plus",
+        "show_more_other": "Afficher {{count}} de plus",
+        "submit_one": "Importer {{formattedCount}} membre",
+        "submit_many": "Importer {{formattedCount}} membres",
+        "submit_other": "Importer {{formattedCount}} membres",
+        "value": "Valeur",
+        "what_to_fix": "À corriger"
+      },
+      "steps": {
+        "check": "Vérifier",
+        "file": "Fichier",
+        "import": "Importer",
+        "label": "Étapes de l'importation"
+      },
+      "sub_match": "Nous avons associé chaque colonne de votre fichier à une information. Si l'une d'elles est incorrecte, modifiez-la.",
+      "sub_review": "Voici ce qui sera importé lorsque vous appuierez sur le bouton ci-dessous.",
+      "sub_upload_one": "Vous avez actuellement {{count}} membre.",
+      "sub_upload_many": "Vous avez actuellement {{count}} membres.",
+      "sub_upload_other": "Vous avez actuellement {{count}} membres.",
+      "sub_upload_none": "Vous n'avez pas encore de membres. Importez votre liste ou ajoutez-les un par un.",
+      "title": "Ajouter des membres",
+      "title_done": "Résultat de l'importation",
+      "title_match": "Que contient chaque colonne ?",
+      "title_review": "Vérifiez les membres",
+      "title_running": "Importation en cours",
+      "upload": {
+        "book_call": "Réserver un appel",
+        "empty": "Ce fichier semble vide.",
+        "intro": "Importez votre liste de membres. À l'étape suivante, vous indiquerez ce que contient chaque colonne.",
+        "invalid_type": "Format de fichier incorrect. Il faut un fichier CSV, XLS, XLSX ou ODS.",
+        "large_file": "Un gros fichier ? Nous pouvons l'importer avec vous lors d'un appel de 20 min.",
+        "no_rows": "Il n'y a que la ligne avec les noms des colonnes et aucun membre en dessous. Vérifiez que vous avez exporté la liste entière.",
+        "read_failed": "Nous n'avons pas pu lire ce fichier. Vérifiez qu'il s'agit d'un tableur ou d'un CSV et réessayez.",
+        "summary_one": "{{formattedCount}} ligne avec un membre · {{columns}} colonnes",
+        "summary_many": "{{formattedCount}} lignes avec des membres · {{columns}} colonnes",
+        "summary_other": "{{formattedCount}} lignes avec des membres · {{columns}} colonnes",
+        "template_csv": "CSV (.csv)",
+        "template_hint": "Pas encore de fichier ? Téléchargez le modèle, remplissez-le et revenez.",
+        "template_xlsx": "Excel (.xlsx)",
+        "title": "Importer un fichier",
+        "too_big": "Ce fichier dépasse {{size}} Mo. Divisez-le en fichiers plus petits et importez-les un par un.",
+        "too_many_rows": "Ce fichier compte plus de {{rows}} lignes. Divisez-le en fichiers plus petits et importez-les un par un.",
+        "untitled_column": "Colonne {{letter}}"
+      }
+    },
+    "labels": {
+      "bulk": {
+        "added_one": "Vous avez ajouté « {{name}} » à {{count}} membre.",
+        "added_many": "Vous avez ajouté « {{name}} » à {{count}} membres.",
+        "added_other": "Vous avez ajouté « {{name}} » à {{count}} membres.",
+        "added_none": "Tous les membres sélectionnés avaient déjà « {{name}} ».",
+        "added_some_one": "Vous avez ajouté « {{name}} » à {{count}} membre. Les {{others}} autres l'avaient déjà.",
+        "added_some_many": "Vous avez ajouté « {{name}} » à {{count}} membres. Les {{others}} autres l'avaient déjà.",
+        "added_some_other": "Vous avez ajouté « {{name}} » à {{count}} membres. Les {{others}} autres l'avaient déjà.",
+        "assign_error": "Impossible de modifier les étiquettes des membres",
+        "create": "Créer une étiquette",
+        "create_and_add": "Créer et ajouter",
+        "create_hint_one": "Elle est créée et ajoutée au membre sélectionné.",
+        "create_hint_many": "Elle est créée et ajoutée aux {{count}} membres sélectionnés.",
+        "create_hint_other": "Elle est créée et ajoutée aux {{count}} membres sélectionnés.",
+        "done": "Terminé",
+        "empty": "Vous n'avez pas encore d'étiquette. Créez-en une ci-dessous.",
+        "hint": "Cochez une étiquette pour l'ajouter à tous les membres sélectionnés. Décochez-la pour la retirer de tous.",
+        "open": "Étiquettes",
+        "removed_one": "Vous avez retiré « {{name}} » de {{count}} membre.",
+        "removed_many": "Vous avez retiré « {{name}} » de {{count}} membres.",
+        "removed_other": "Vous avez retiré « {{name}} » de {{count}} membres.",
+        "removed_none": "Aucun des membres sélectionnés n'avait « {{name}} ».",
+        "state_all": "Ils l'ont tous",
+        "state_none": "Personne ne l'a",
+        "state_some_one": "{{have}} sur {{count}} l'ont",
+        "state_some_many": "{{have}} sur {{count}} l'ont",
+        "state_some_other": "{{have}} sur {{count}} l'ont",
+        "title_one": "Étiquettes du membre sélectionné",
+        "title_many": "Étiquettes des {{count}} membres sélectionnés",
+        "title_other": "Étiquettes des {{count}} membres sélectionnés",
+        "title_plain": "Étiquettes des membres sélectionnés",
+        "undo": "Annuler",
+        "undo_error": "Impossible d'annuler la modification",
+        "undone": "Terminé. Les étiquettes sont revenues à leur état précédent."
+      },
+      "create_error": "Impossible de créer l'étiquette",
+      "create_name": "Nom de la nouvelle étiquette",
+      "create_placeholder": "Nouvelle étiquette",
+      "create_submit": "Créer",
+      "delete": {
+        "confirm": "Supprimer l'étiquette",
+        "description_one": "1 membre perdra cette étiquette. Les membres ne sont pas supprimés et les listes électorales ne changent pas.",
+        "description_many": "{{count}} membres perdront cette étiquette. Les membres ne sont pas supprimés et les listes électorales ne changent pas.",
+        "description_other": "{{count}} membres perdront cette étiquette. Les membres ne sont pas supprimés et les listes électorales ne changent pas.",
+        "description_none": "Aucun membre n'a cette étiquette. Les membres ne sont pas supprimés et les listes électorales ne changent pas.",
+        "title": "Supprimer « {{name}} » ?"
+      },
+      "delete_error": "Impossible de supprimer l'étiquette",
+      "delete_named": "Supprimer « {{name}} »",
+      "deleted": "Vous avez supprimé l'étiquette « {{name}} ».",
+      "detail": {
+        "empty": "Vous n'avez pas encore d'étiquette. Créez-en une dans Étiquettes, dans la liste des membres.",
+        "heading_one": "Étiquettes ({{count}})",
+        "heading_many": "Étiquettes ({{count}})",
+        "heading_other": "Étiquettes ({{count}})"
+      },
+      "edit": "Modifier les étiquettes",
+      "edit_done": "Terminé, retour à la liste",
+      "empty": "Vous n'avez pas encore d'étiquette. Créez la première ci-dessous.",
+      "error": {
+        "limit": "Vous avez atteint la limite d'étiquettes. Supprimez-en une pour en créer une autre.",
+        "not_found": "Cette étiquette n'existe plus. Elle a peut-être été supprimée ailleurs."
+      },
+      "limit_hint_one": "Vous avez déjà {{count}} étiquette, le maximum. Pour en créer une autre, supprimez-la d'abord.",
+      "limit_hint_many": "Vous avez déjà {{count}} étiquettes, le maximum. Pour en créer une, supprimez-en d'abord une.",
+      "limit_hint_other": "Vous avez déjà {{count}} étiquettes, le maximum. Pour en créer une, supprimez-en d'abord une.",
+      "load_error": "Impossible de charger les étiquettes",
+      "more_one": "et {{count}} de plus",
+      "more_many": "et {{count}} de plus",
+      "more_other": "et {{count}} de plus",
+      "more_names": "Également {{names}}",
+      "name_error": {
+        "duplicate": "Vous avez déjà une étiquette portant ce nom.",
+        "invalid": "Le nom contient des caractères non autorisés, comme une tabulation ou un saut de ligne.",
+        "required": "L'étiquette doit avoir un nom.",
+        "too_long": "Le nom est trop long. Limitez-le à 28 caractères."
+      },
+      "name_label": "Nom de l'étiquette",
+      "rename_error": "Impossible de renommer l'étiquette",
+      "rename_named": "Renommer « {{name}} »",
+      "renamed": "« {{old}} » s'appelle maintenant « {{name}} ».",
+      "save_name": "Enregistrer le nom",
+      "title": "Étiquettes"
+    },
     "list": {
       "empty_description": "Ajoutez votre premier membre pour commencer.",
-      "error": "Impossible de charger les membres",
-      "no_search_results_description": "Essayez d'ajuster vos termes de recherche."
+      "error": "Impossible de charger les membres"
+    },
+    "new": {
+      "close": "Fermer le nouveau membre",
+      "title": "Nouveau membre"
+    },
+    "quick_lists": {
+      "combine_hint": "Si vous en cochez plusieurs, seuls les membres qui répondent à tous les critères sont affichés.",
+      "hint": "Calculées automatiquement à partir des données de chaque membre.",
+      "invalid_email": "E-mail incomplet",
+      "no_contact": "Ni e-mail ni mobile",
+      "no_email": "Aucun e-mail",
+      "no_phone": "Aucun mobile",
+      "title": "Listes rapides",
+      "under_18": "Moins de 18 ans",
+      "under_30": "Moins de 30 ans"
+    },
+    "rail": {
+      "label": "Listes électorales et filtres"
     },
     "table": {
-      "actions": "Actions",
-      "add_to_census": "Ajouter à la liste électorale",
-      "add_to_census_button_one": "Ajouter {{count}} membre",
-      "add_to_census_button_many": "Ajouter {{count}} membres",
-      "add_to_census_button_other": "Ajouter {{count}} membres",
-      "add_to_census_confirmation_one": "Vous allez ajouter {{count}} membre à la liste électorale du processus « {{process}} ».",
-      "add_to_census_confirmation_many": "Vous allez ajouter {{count}} membres à la liste électorale du processus « {{process}} ».",
-      "add_to_census_confirmation_other": "Vous allez ajouter {{count}} membres à la liste électorale du processus « {{process}} ».",
-      "add_to_census_description": "Sélectionnez un processus de vote actif pour ajouter les membres à sa liste électorale.",
-      "add_to_census_error": "Erreur lors de l'ajout des membres à la liste électorale",
-      "add_to_census_partial": "Certains membres n'ont pas pu être ajoutés.",
-      "add_to_census_success_one": "{{count}} membre ajouté à la liste électorale",
-      "add_to_census_success_many": "{{count}} membres ajoutés à la liste électorale",
-      "add_to_census_success_other": "{{count}} membres ajoutés à la liste électorale",
-      "add_to_group": "Ajouter au groupe",
-      "add_to_group_button_one": "Ajouter {{count}} membre",
-      "add_to_group_button_many": "Ajouter {{count}} membres",
-      "add_to_group_button_other": "Ajouter {{count}} membres",
-      "add_to_group_confirmation_one": "Vous allez ajouter {{count}} membre au groupe « {{group}} ».",
-      "add_to_group_confirmation_many": "Vous allez ajouter {{count}} membres au groupe « {{group}} ».",
-      "add_to_group_confirmation_other": "Vous allez ajouter {{count}} membres au groupe « {{group}} ».",
-      "add_to_group_description": "Sélectionnez un groupe auquel ajouter les membres.",
-      "add_to_group_error": "Erreur lors de l'ajout des membres au groupe",
-      "add_to_group_success": "Membres ajoutés au groupe avec succès",
+      "all_selected_one": "Tous les {{count, number}} sont sélectionnés.",
+      "all_selected_many": "Tous les {{count, number}} sont sélectionnés.",
+      "all_selected_other": "Tous les {{count, number}} sont sélectionnés.",
       "bulk_delete": "Supprimer",
       "cancel": "Annuler",
+      "clear_search": "Effacer la recherche",
+      "clear_selection": "Désélectionner",
       "clear_sort": "Annuler le tri",
-      "create_group": "Créer un groupe",
-      "create_group_error": "Erreur lors de la création du groupe",
-      "create_group_form_description": "Créez un nouveau groupe à partir des membres sélectionnés. Cela les organisera pour les futurs processus de vote.",
-      "create_group_form_title": "Créer un nouveau groupe",
-      "create_group_success": "Groupe créé avec succès",
-      "delete": "Supprimer",
-      "delete_all": "Supprimer (tous)",
-      "edit": "Modifier",
-      "group_description": "Description (facultatif)",
-      "group_description_placeholder": "Saisissez une brève description du groupe",
-      "group_members": "Membres sélectionnés",
-      "group_members_count_one": "{{count}} membre sélectionné",
-      "group_members_count_many": "{{count}} membres sélectionnés",
-      "group_members_count_other": "{{count}} membres sélectionnés",
-      "group_name": "Nom du groupe",
-      "manage_columns": "Gérer les colonnes",
-      "manage_columns_description": "Personnalisez les colonnes affichées dans le tableau des membres.",
-      "no_active_processes": "Aucun processus actif trouvé",
-      "no_filter_results": "Aucun membre ne correspond à ces attributs",
+      "close_card": "Fermer la fiche : {{name}}",
+      "count_one": "{{count, number}} membre",
+      "count_many": "{{count, number}} membres",
+      "count_other": "{{count, number}} membres",
+      "count_of_one": "{{count, number}} membre sur {{total, number}}",
+      "count_of_many": "{{count, number}} membres sur {{total, number}}",
+      "count_of_other": "{{count, number}} membres sur {{total, number}}",
+      "delete_all": "Supprimer tous les membres",
+      "incomplete_email": "E-mail incomplet",
+      "left_all_selected": "Seuls les membres de cette page sont désormais sélectionnés.",
+      "more_actions": "Plus d'actions",
+      "no_contact": "Ni e-mail ni mobile",
+      "no_email": "Aucun e-mail",
+      "no_name": "Pas de prénom",
       "no_results": "Aucun membre trouvé",
-      "remaining_members_one": "+{{count}} de plus",
-      "remaining_members_many": "+{{count}} de plus",
-      "remaining_members_other": "+{{count}} de plus",
-      "search": "Rechercher des membres…",
+      "number_column": "N°",
+      "open_card": "Ouvrir la fiche : {{name}}",
+      "resolve_error": "Impossible de lire les membres sélectionnés.",
+      "resolve_retry": "Réessayer",
+      "resolving": "Préparation des membres…",
+      "search": "Nom, e-mail, numéro, pièce d'identité ou date de naissance",
+      "search_label": "Rechercher des membres",
+      "search_locked": "Enregistrez ou abandonnez vos modifications pour rechercher",
       "select_all": "Tout sélectionner",
-      "select_group": "Sélectionner un groupe",
-      "select_hint": "Sélectionnez des membres pour effectuer des actions groupées",
+      "select_all_census_one": "Sélectionner tous les {{count, number}} de cette liste électorale",
+      "select_all_census_many": "Sélectionner tous les {{count, number}} de cette liste électorale",
+      "select_all_census_other": "Sélectionner tous les {{count, number}} de cette liste électorale",
+      "select_all_matching_one": "Sélectionner tous les {{count, number}} qui correspondent",
+      "select_all_matching_many": "Sélectionner tous les {{count, number}} qui correspondent",
+      "select_all_matching_other": "Sélectionner tous les {{count, number}} qui correspondent",
+      "select_all_members_one": "Sélectionner tous les {{count, number}} membres",
+      "select_all_members_many": "Sélectionner tous les {{count, number}} membres",
+      "select_all_members_other": "Sélectionner tous les {{count, number}} membres",
       "select_member": "Sélectionner {{name}}",
-      "select_process": "Sélectionner un processus",
-      "selected_one": "Sélectionné : <strong>{{count}} membre</strong>",
-      "selected_many": "Sélectionnés : <strong>{{count}} membres</strong>",
-      "selected_other": "Sélectionnés : <strong>{{count}} membres</strong>",
+      "selected_short_one": "{{count}} sélectionné",
+      "selected_short_many": "{{count}} sélectionnés",
+      "selected_short_other": "{{count}} sélectionnés",
       "showing_members_one": "Affichage de {{from, number}}–{{to, number}} sur {{count, number}} membre",
       "showing_members_many": "Affichage de {{from, number}}–{{to, number}} sur {{count, number}} membres",
       "showing_members_other": "Affichage de {{from, number}}–{{to, number}} sur {{count, number}} membres",
@@ -849,7 +1184,8 @@
       "sorted_by_asc": "Trié par {{column}}, croissant",
       "sorted_by_desc": "Trié par {{column}}, décroissant",
       "this_member": "ce membre",
-      "toggle_column": "Afficher/masquer la colonne {{column}}"
+      "too_many": "Trop de membres pour les ajouter à une liste électorale ou les supprimer en une fois. Réduisez la liste à moins de membres.",
+      "too_many_census": "Trop de membres pour les ajouter à une liste électorale. Réduisez la liste à moins de membres."
     }
   },
   "membership_size": {
@@ -880,11 +1216,27 @@
   "new_voting": "Nouveau vote",
   "not_registred_yet": "Vous n'avez pas de compte ?",
   "oauth": {
+    "callback": {
+      "loading": "Connexion en cours…"
+    },
+    "error": {
+      "already_linked": "Ce compte Google est déjà lié à un autre compte.",
+      "already_linked_self": "Google est déjà lié à ce compte.",
+      "denied": "La connexion Google a été annulée.",
+      "email_mismatch": "Ce compte Google utilise une adresse e-mail différente de ce compte.",
+      "expired": "La connexion a pris trop de temps ou a été ouverte dans un autre onglet. Veuillez réessayer.",
+      "link_required": "Un compte avec cet e-mail existe déjà. Connectez-vous avec votre mot de passe et liez Google depuis la page de votre compte.",
+      "maintenance": "Nous sommes en maintenance programmée. Veuillez réessayer dans quelques minutes.",
+      "server": "Quelque chose a mal tourné. Veuillez réessayer.",
+      "title": "Échec de la connexion Google",
+      "unverified_email": "L'adresse e-mail de votre compte Google n'est pas vérifiée."
+    },
     "link": {
       "action": "Lier le compte {{provider}}",
       "error": "Échec de la liaison du fournisseur",
       "success": "Fournisseur lié avec succès"
     },
+    "linked_existing": "Google est maintenant lié à votre compte existant.",
     "title": "Connecter les comptes",
     "unlink": {
       "action": "Délier {{provider}}",
@@ -1107,6 +1459,7 @@
         "census_growth_payment_in_progress": "Le paiement d'un processus de vote utilisant ces membres est encore en cours de traitement. Réessayez une fois qu'il sera terminé.",
         "census_growth_payment_required": "Ces membres feraient croître la liste électorale d'un processus de vote au-delà de ce qui a été payé. L'agrandir coûte jusqu'à {{amount}} de plus (hors TVA) et doit être acheté avant d'ajouter ces membres.",
         "census_growth_payment_shortfall": "Ces membres feraient croître la liste électorale d'un processus de vote au-delà de ce qui a été payé. L'agrandir coûte jusqu'à {{amount}} de plus (hors TVA) et doit être acheté avant d'ajouter ces membres. Votre wallet ne couvre pas {{shortfall}} de ce montant.",
+        "census_growth_payment_wallet_covers": "Ces membres feraient croître la liste électorale d'un processus de vote au-delà de ce qui a été payé. L'agrandir coûte jusqu'à {{amount}} de plus (TVA exclue) et doit être acheté avant d'ajouter ces membres. Votre wallet la couvre : elle est débitée de votre wallet, sans paiement par carte.",
         "census_growth_quote_required": "Ces membres porteraient la liste électorale d'un processus de vote au-delà de 50 000 électeurs, ce qui nécessite un devis personnalisé. Contactez-nous pour l'agrandir.",
         "census_growth_spend_cap_reached": "Ces places d'électeurs dépasseraient le plafond de dépenses défini par l'intégrateur pour cette organisation. L'intégrateur doit d'abord le relever.",
         "census_growth_wallet_insufficient": "Le wallet de l'organisation intégratrice ne couvre pas le coût d'ajout de ces membres à un processus de vote. L'intégrateur qui gère cette organisation doit d'abord recharger le wallet.",
@@ -1328,6 +1681,10 @@
     },
     "auto_start": "Démarrer immédiatement",
     "basic_configuration": "Configuration de base",
+    "blank_choice": {
+      "switch": "Ajouter une option de vote blanc",
+      "title": "Vote blanc"
+    },
     "census": {
       "auth_missing": {
         "action": "Configurer",
@@ -1335,18 +1692,19 @@
         "title": "L'authentification des électeurs n'est pas configurée"
       },
       "auth_reset": {
-        "description": "Elle avait été vérifiée pour le groupe précédent. Vos choix sont conservés : confirmez-les pour celui-ci.",
+        "description": "Elle a été vérifiée avec la liste électorale précédente. Vos choix sont conservés : confirmez-les pour celle-ci.",
         "title": "L'authentification des électeurs a été réinitialisée"
       },
       "group": {
-        "no_groups": "Pour démarrer un vote, vous devez d'abord créer un groupe d'électeurs éligibles à partir de votre base de membres. <1>Créez-en un ici</1>."
+        "no_groups": "Pour lancer un vote, il vous faut une liste électorale : la liste des membres qui peuvent voter. <1>Créez-en une dans Membres</1>."
       },
       "group_missing": {
-        "description": "Sélectionnez un groupe de membres et configurez l'authentification des électeurs, puis publiez à nouveau.",
+        "description": "Sélectionnez une liste électorale, configurez l'authentification des électeurs, puis publiez à nouveau.",
         "title": "Choisissez qui peut voter"
       },
       "memberbase": {
-        "label": "Sélectionnez un groupe de membres pour créer la liste électorale"
+        "empty_hint": "Une liste électorale sans membre ne peut pas servir à un vote. Ajoutez-y d'abord des membres.",
+        "label": "Sélectionnez une liste électorale"
       },
       "status": {
         "ready": "Prête",
@@ -1362,7 +1720,7 @@
     "end_datetime": "Date et heure de fin",
     "extra_configuration": "Configuration supplémentaire",
     "group": {
-      "select": "Sélectionner un groupe"
+      "select": "Sélectionner une liste électorale"
     },
     "groups": {
       "scroll_to_load": "Faites défiler pour en charger davantage…"
@@ -1391,14 +1749,57 @@
     },
     "settings": "Paramètres",
     "start_datetime": "Date et heure de début",
-    "start_paused": {
-      "hint": "Les questions démarrent en pause. Vous les ouvrez depuis la page du vote, une par une, par groupes ou toutes à la fois.",
-      "label": "Ouvrir les questions vous-même",
-      "locked": "Ce brouillon démarre déjà en pause. Vous ne pouvez pas le modifier ici."
+    "voter_layout": {
+      "description": "Choisissez quand chaque question s'ouvre et comment les votants les parcourent.",
+      "edit": "Modifier",
+      "layout": {
+        "label": "Comment les questions sont-elles affichées ?",
+        "one_by_one": "Une par écran",
+        "one_by_one_help": "Les votants voient une question à la fois et votent sur chacune séparément. Idéal pour de nombreuses questions ou des questions longues.",
+        "together": "Toutes sur un écran",
+        "together_help": "Les votants voient toutes les questions ensemble et envoient leurs réponses en une seule fois. Une question laissée sans réponse est une abstention. Idéal pour quelques questions courtes."
+      },
+      "locked": "Ce brouillon a déjà ces réglages. Vous ne pouvez pas les modifier ici.",
+      "opening": {
+        "label": "Qui ouvre les questions ?",
+        "paused": "Je les ouvre",
+        "paused_help": "Les questions commencent en pause. Vous les ouvrez et les fermez depuis la page du vote, une par une ou par groupes. Idéal pour une réunion en direct.",
+        "start": "Automatiquement",
+        "start_help": "Toutes les questions s'ouvrent au début et se ferment à la fin du vote. Idéal pour les votes qui durent plusieurs jours."
+      },
+      "preview": {
+        "by_question_all": "Les votants peuvent parcourir toutes les questions, une par écran, et voter sur chacune tant qu'elle est ouverte. Les questions en pause et fermées affichent leur statut.",
+        "by_question_together_all": "Les votants voient toutes les questions sur un écran et votent sur celles qui sont ouvertes. Les questions en pause et fermées affichent leur statut.",
+        "closed": "Fermée",
+        "example": "Un exemple avec des questions fictives",
+        "hide": "Masquer l'aperçu",
+        "one_by_one": "Les votants voient une question par écran et votent sur chacune séparément, ou s'abstiennent. À la fin, un récapitulatif affiche chaque question avec leur vote et son reçu.",
+        "open": "Ouverte maintenant",
+        "question": "Question {{number}}",
+        "show": "Afficher l'aperçu",
+        "step": "Question {{current}} sur {{total}}",
+        "title": "Ce que voient les votants",
+        "together_all": "Les votants voient toutes les questions sur un écran et envoient leurs réponses en une seule fois. Une question laissée sans réponse est une abstention. Si vous fermez une question plus tôt, elle reste visible pour les votants, sans qu'ils puissent voter dessus.",
+        "voted": "Votée",
+        "waiting": "Pas encore ouverte"
+      },
+      "save": "Enregistrer",
+      "summary": {
+        "layout": {
+          "label": "Affichage des questions"
+        },
+        "opening": {
+          "label": "Ouverture des questions",
+          "paused": "Quand je les ouvre",
+          "start": "Au début du vote"
+        }
+      },
+      "title": "Comment les votants voient les questions",
+      "usual": "C'est la configuration habituelle. Vous pouvez la modifier jusqu'à la publication."
     },
     "voter_results": {
-      "help_all": "Les votants peuvent voir les résultats sur la page de vote. Les résultats masqués jusqu'à la fin apparaissent à la clôture du vote.",
-      "help_by_question": "Les votants voient le résultat de chaque question à sa fermeture, et tous les résultats à la fin du vote.",
+      "help_all": "Les votants voient le résultat de chaque question dès qu'ils l'ont votée ou à sa fermeture, et tous les résultats à la fin du vote. Les résultats masqués jusqu'à la fin apparaissent à la clôture du vote.",
+      "help_by_question": "Les votants voient le résultat de chaque question dès qu'ils l'ont votée ou à sa fermeture, et tous les résultats à la fin du vote.",
       "help_by_question_hidden": "Avec les résultats masqués, les votants les verront tous à la fin du vote.",
       "label": "Montrer les résultats aux votants"
     },
@@ -1521,6 +1922,8 @@
     "voting_process": {
       "card": {
         "abstain": "Abstention",
+        "abstentions": "Identifiés, sans réponse",
+        "blank_votes": "Votes blancs",
         "item": "Total des votes",
         "option": "Option",
         "outcome_label": "Méthode de vote",
@@ -1580,7 +1983,7 @@
     },
     "manage_members_votes": {
       "badge": "(Gérer les membres et les votes)",
-      "description": "Peut gérer les membres, les groupes, les listes électorales et les processus de vote."
+      "description": "Peut gérer les membres, les listes électorales et les votes."
     },
     "read_only": {
       "badge": "(Lecture seule)",
@@ -1700,6 +2103,10 @@
   },
   "terms_of_service": "Conditions d'utilisation",
   "testimonials": {
+    "afa_collserola": {
+      "position": "Membre du bureau",
+      "text": "À l'AFA de l'Escola Collserola, l'association des familles d'élèves, nous voulions que l'élection du bureau touche toutes les familles, pas seulement celles qui pouvaient venir à l'assemblée. Chaque famille a ses contraintes : horaires de travail, jeunes enfants, déplacements... Avec Vocdoni, nous avons pu permettre à tout le monde de voter à distance, simplement et en toute sécurité."
+    },
     "aguicat": {
       "company": "Associació de Guies Habilitats de Catalunya",
       "position": "Responsable informatique",
@@ -1743,9 +2150,17 @@
       "position": "Secrétaire nationale de l'Adhésion, de la Lutte Antirépressive et du Bien-être Émotionnel",
       "text": "Nous faisons confiance à Vocdoni depuis des années car il nous offre un système sécurisé, vérifiable et facile à utiliser, qui nous permet d'organiser des votes numériques avec toutes les garanties et adaptés aux besoins de notre organisation."
     },
+    "foodcoop": {
+      "position": "Membre du Consell Rector",
+      "text": "De nombreux membres de FoodcoopBCN ne peuvent pas toujours venir à l'assemblée, pour des raisons professionnelles, à cause d'obligations familiales ou parce qu'ils habitent loin. Grâce au vote hybride, 30 membres ont suivi l'assemblée à distance, en direct, et ont voté de chez eux en toute sécurité. Ce sont des voix qu'une assemblée 100 % présentielle aurait laissées de côté."
+    },
     "granollers": {
       "position": "Responsable de la communication",
       "text": "Chez «Granollers Primàries», nous comprenons la participation numérique comme un outil clé pour élargir et faciliter la participation citoyenne. C'est pourquoi nous cherchions une plateforme garantissant neutralité, transparence et sécurité maximale dans les processus de vote. Vocdoni offre tout cela et c'est pour cette raison que nous l'avons choisi pour nos primaires et prévoyons de continuer à l'utiliser dans de futures consultations."
+    },
+    "henza": {
+      "position": "Fondateur",
+      "text": "Chez Henza, nous cherchions une plateforme de vote vérifiable, avec une interface en espagnol, pour les assemblées de nos clients. Avec Vocdoni, nous avons organisé deux votes pour une association de 76 membres, sans le moindre incident, et tous nos doutes ont été levés le jour même."
     },
     "icoes": {
       "company": "Ordre officiel des infirmiers de Séville",
@@ -1773,18 +2188,21 @@
   "uploader": {
     "avatar_upload_failed": "Échec du chargement de l'avatar",
     "avatar_upload_success": "Avatar chargé",
-    "click_or_drag_and_drop": "<click>Cliquez pour charger ou glissez-déposez</click><formats>(Formats autorisés : {{ formats, list }})</formats>",
+    "choose_file": "Choisir un fichier",
     "click_or_drag_and_drop_image": "Charger une image",
-    "csv_row_limit_exceeded_one": "Cette importation aboutirait à un total de {{count}} ligne, dépassant la limite de {{max}} membres.",
-    "csv_row_limit_exceeded_many": "Cette importation aboutirait à un total de {{count}} lignes, dépassant la limite de {{max}} membres.",
-    "csv_row_limit_exceeded_other": "Cette importation aboutirait à un total de {{count}} lignes, dépassant la limite de {{max}} membres.",
+    "csv_row_limit_exceeded_one": "Vous dépasseriez {{max}} membres : le fichier et votre liste en totalisent {{count}}. Pour dépasser {{max}}, parlez-en d'abord à l'équipe Vocdoni, depuis l'Aide.",
+    "csv_row_limit_exceeded_many": "Vous dépasseriez {{max}} membres : le fichier et votre liste en totalisent {{count}}. Pour dépasser {{max}}, parlez-en d'abord à l'équipe Vocdoni, depuis l'Aide.",
+    "csv_row_limit_exceeded_other": "Vous dépasseriez {{max}} membres : le fichier et votre liste en totalisent {{count}}. Pour dépasser {{max}}, parlez-en d'abord à l'équipe Vocdoni, depuis l'Aide.",
+    "drag_here": "Glissez le fichier ici",
     "drop_here": "Déposez le fichier ici",
     "error": {
       "invalid_image_type": "Ce type de fichier n'est pas pris en charge. Importez une image .png ou .jpg.",
       "too_many_files": "Importez un seul fichier à la fois."
     },
+    "formats": "Formats : {{formats, list}}",
     "image_upload_failed": "Échec du chargement de l'image",
     "image_upload_success": "Image chargée",
+    "or": "ou",
     "upload_failed": "Échec du chargement"
   },
   "use_read_more": {
@@ -1850,7 +2268,6 @@
       "partly_unconfirmed_one": "{{count}} de vos {{total}} réponses est confirmée comme enregistrée. Le reste n'a pas pu être confirmé avant la clôture du vote et a peut-être aussi été enregistré : vérifiez votre vote pour le savoir.",
       "partly_unconfirmed_many": "{{count}} de vos {{total}} réponses sont confirmées comme enregistrées. Le reste n'a pas pu être confirmé avant la clôture du vote et a peut-être aussi été enregistré : vérifiez votre vote pour le savoir.",
       "partly_unconfirmed_other": "{{count}} de vos {{total}} réponses sont confirmées comme enregistrées. Le reste n'a pas pu être confirmé avant la clôture du vote et a peut-être aussi été enregistré : vérifiez votre vote pour le savoir.",
-      "sentence": "Le vote s'est clôturé le {{date}} à {{time}}.",
       "turnout_one": "{{count}} personne sur {{total}} a voté.",
       "turnout_many": "{{count}} personnes sur {{total}} ont voté.",
       "turnout_other": "{{count}} personnes sur {{total}} ont voté.",
@@ -1868,7 +2285,14 @@
     "code": {
       "label": "Code à usage unique",
       "resend": "Vous ne l'avez pas reçu ? <resend>Renvoyer le code</resend>.",
-      "resent": "Nous vous avons envoyé un nouveau code.",
+      "resend_wait_one": "Vous pourrez le redemander dans {{count}} seconde.",
+      "resend_wait_many": "Vous pourrez le redemander dans {{count}} secondes.",
+      "resend_wait_other": "Vous pourrez le redemander dans {{count}} secondes.",
+      "resend_wait_minutes_one": "Vous pourrez le redemander dans {{count}} minute.",
+      "resend_wait_minutes_many": "Vous pourrez le redemander dans {{count}} minutes.",
+      "resend_wait_minutes_other": "Vous pourrez le redemander dans {{count}} minutes.",
+      "resent": "Nous vous avons renvoyé votre code.",
+      "same_code": "Le redemander renvoie le même code : celui que vous avez déjà reste valable.",
       "sent_to": "Nous l'avons envoyé à {{contact}}.",
       "spam_hint": "Si vous avez choisi de le recevoir par e-mail, pensez à vérifier votre dossier de courriers indésirables.",
       "title": "Saisissez le code que nous vous avons envoyé"
@@ -1903,26 +2327,17 @@
       "card_title": "Vous pensez que c'est une erreur ?",
       "title": "Vous n'avez pas le droit de vote pour ce vote"
     },
-    "not_you": "Ce n'est pas vous ? <exit>Se déconnecter</exit>",
     "paused": {
-      "body": "L'organisation a suspendu le vote temporairement. Vous ne pouvez pas voter pour le moment.",
-      "card_body": "Cette page se met à jour toute seule à la reprise. Le vote se clôture le {{date}} à {{time}}.",
-      "card_title": "Revenez dans un moment",
       "notice_body": "Ne fermez pas la page : vous pourrez continuer à la reprise.",
       "notice_end": "Le vote se clôture le {{date}} à {{time}}.",
       "notice_title": "Le vote a été suspendu temporairement."
     },
     "progress": {
       "question": "Question {{current}} sur {{total}}",
-      "review": "Vérification",
-      "room_lost": "Question {{current}} sur {{total}}, erreur : votre vote n'a pas été enregistré",
       "room_none_one": "Aucune question ouverte. {{count}} sur {{total}} fermée",
       "room_none_many": "Aucune question ouverte. {{count}} sur {{total}} fermées",
       "room_none_other": "Aucune question ouverte. {{count}} sur {{total}} fermées",
-      "room_not_started": "Aucune question n'est encore ouverte",
-      "room_open": "Question {{current}} sur {{total}}, ouverte maintenant",
-      "room_skipped": "Question {{current}} sur {{total}}, ouverte. Vous n'y avez pas voté.",
-      "room_voted": "Question {{current}} sur {{total}}, vous avez voté"
+      "room_open": "Question {{current}} sur {{total}}, ouverte maintenant"
     },
     "question": {
       "approval_over": "Choisissez-en {{max}} au maximum. Désélectionnez les autres pour continuer.",
@@ -1947,12 +2362,8 @@
       "missing_one": "Il en manque {{count}}.",
       "missing_many": "Il en manque {{count}}.",
       "missing_other": "Il en manque {{count}}.",
-      "rank_all": "Classez-les toutes",
       "rank_position": "En position {{position}} sur {{total}}. Touchez pour la retirer.",
       "rank_unranked": "Pas encore classée. Touchez pour la placer en position {{position}}."
-    },
-    "rail": {
-      "review": "Vérifier et voter"
     },
     "receipt": {
       "anonymous_warning": "<strong>Vote anonyme :</strong> enregistrez ce reçu maintenant, la plateforme ne pourra plus vous l'afficher.",
@@ -2019,55 +2430,37 @@
     },
     "review": {
       "cast": "Voter",
-      "change": "Modifier",
-      "change_label": "Modifier votre réponse à {{question}}",
-      "kicker": "Dernière étape",
       "note": "Une fois envoyé, il ne peut plus être modifié.",
-      "retry": "Réessayer",
-      "title": "Voici ce que vous allez voter",
-      "weight_label": "Poids de votre vote",
-      "weight_value": "Votre vote compte {{weight}}"
+      "retry": "Réessayer"
     },
     "room": {
-      "closed_label": "Question {{number}}, fermée",
-      "closed_title": "La question {{number}} s'est fermée",
-      "closed_voted_help": "Vous avez voté.",
       "fold_closed": "Questions {{from}} à {{to}}",
       "fold_closed_note": "Fermées.",
       "fold_more_one": "{{count}} question de plus",
       "fold_more_many": "{{count}} questions de plus",
       "fold_more_other": "{{count}} questions de plus",
       "fold_more_note": "De la {{from}} à la {{to}}.",
-      "kicker": "Les questions s'ouvrent une par une.",
       "kicker_set": "Les questions s'ouvrent ensemble.",
       "late_help": "Votre vote est arrivé après la fermeture de la question et n'a pas été comptabilisé.",
       "late_title": "Votre vote est arrivé trop tard",
       "live": "En direct. Se met à jour tout seul.",
       "lost_help": "Votre vote a été autorisé, mais il n'est pas arrivé dans le registre et cet appareil ne peut pas le renvoyer. Contactez l'organisation.",
+      "lost_help_several": "Vos votes ont été autorisés, mais ils ne sont pas arrivés dans le registre et cet appareil ne peut pas les renvoyer. Contactez l'organisation.",
       "lost_title": "Une erreur s'est produite lors de l'envoi de votre vote",
-      "missed_help": "Vous n'y avez pas voté.",
-      "missed_title": "La question {{number}} s'est fermée",
-      "next": "La suivante",
+      "lost_title_several": "Une erreur s'est produite lors de l'envoi de vos votes",
       "none_body": "Quand une question s'ouvrira, elle apparaîtra ici toute seule. Inutile de recharger la page.",
       "none_title": "Aucune question n'est ouverte pour le moment",
-      "not_started_body": "Quand l'organisation ouvrira la première question, elle s'affichera ici d'elle-même. Inutile de recharger la page.",
       "not_started_line": "Pas encore commencé",
-      "not_started_title": "Le vote n'a pas encore commencé",
       "note_weighted": "Votre vote compte pour {{weight}}. Une fois émis, il ne peut plus être modifié.",
       "open_label": "Question {{number}}, ouverte maintenant",
-      "open_label_set": "Questions ouvertes maintenant",
+      "open_now": "Questions ouvertes maintenant : {{numbers}}",
       "open_title": "Une question est ouverte",
       "open_title_set": "Des questions sont ouvertes",
-      "preparing": "La question suivante est en préparation. Elle apparaîtra ici toute seule à son ouverture.",
-      "questions": "Les questions",
+      "paused_title_set": "Ces questions sont en pause",
+      "read_prev": "Question précédente",
+      "result_provisional": "Résultat provisoire",
       "result_title": "Résultat",
       "show_them": "Les afficher",
-      "skip": "Ne pas voter sur cette question",
-      "skip_set": "Ne pas voter sur ces questions",
-      "skipped_help": "Rien n'a été envoyé. Tant qu'elle reste ouverte, vous pouvez encore y voter.",
-      "skipped_help_set": "Rien n'a été envoyé. Tant qu'elles restent ouvertes, vous pouvez encore y voter.",
-      "skipped_title": "Vous n'avez pas voté sur la question {{number}}",
-      "skipped_title_set": "Vous n'avez pas voté sur ces questions",
       "state": {
         "canceled": "Annulée",
         "closed": "Fermée",
@@ -2081,16 +2474,16 @@
         "open_skipped": "Ouverte. Vous n'y avez pas voté.",
         "open_voted": "Vous avez voté. En attente de sa fermeture.",
         "paused": "En pause",
+        "voted": "Votée",
         "waiting": "Pas encore ouverte"
       },
       "unconfirmed_help": "Une erreur de connexion s'est produite lors de l'envoi. Il a peut-être été enregistré.",
       "unconfirmed_title": "Nous n'avons pas pu confirmer votre vote",
-      "vote_now": "Voter maintenant",
       "vote_question": "Voter sur la question {{number}}",
-      "vote_question_set": "Voter sur ces questions",
       "voted_elsewhere": "Vous aviez déjà voté sur cette question depuis un autre appareil.",
-      "voted_title": "Vote émis sur la question {{number}}",
-      "will_vote": "Vous voterez : <answer>{{answer}}</answer>"
+      "will_abstain": "Vous vous abstiendrez sur cette question. Vous pouvez y voter tant qu'elle reste ouverte.",
+      "will_vote": "Vous voterez : <answer>{{answer}}</answer>",
+      "you_voted": "Vous avez voté : <answer>{{answer}}</answer>"
     },
     "sending": {
       "authorizing": "Autorisation du vote",
@@ -2136,9 +2529,27 @@
       "body": "Vous ne pouvez pas voter à nouveau.",
       "title": "Vous avez déjà voté"
     },
+    "walk": {
+      "abstain": "S'abstenir sur cette question",
+      "abstain_note": "S'abstenir n'envoie rien. Vous pouvez voter sur cette question tant qu'elle reste ouverte.",
+      "next": "Suivant",
+      "not_votable": "Impossible de voter sur la question {{number}} pour le moment.",
+      "opened": "La question {{number}} est ouverte",
+      "opened_many_one": "{{count}} question est ouverte",
+      "opened_many_many": "{{count}} questions sont ouvertes",
+      "opened_many_other": "{{count}} questions sont ouvertes",
+      "question_number": "Question {{number}}",
+      "summary": "Récapitulatif",
+      "summary_note_one": "Le reçu ci-dessous vous permet de vérifier que votre vote a été comptabilisé, sans révéler ce que vous avez voté.",
+      "summary_note_many": "Les reçus ci-dessous vous permettent de vérifier que vos votes ont été comptabilisés, sans révéler ce que vous avez voté.",
+      "summary_note_other": "Les reçus ci-dessous vous permettent de vérifier que vos votes ont été comptabilisés, sans révéler ce que vous avez voté.",
+      "to_summary": "Aller au récapitulatif",
+      "view_question": "Voir la question",
+      "view_question_label": "Voir la question {{number}}",
+      "vote": "Voter"
+    },
     "welcome": {
-      "lead": "Voici les questions de ce vote.",
-      "start": "Commencer à voter"
+      "lead": "Voici les questions de ce vote."
     }
   },
   "voter_anonymity": "Anonymat des électeurs",
@@ -2158,6 +2569,7 @@
       "not_a_certificate": "Voters need a certificate already installed: idCAT Mòbil and Cl@ve are not certificates."
     },
     "code": {
+      "demo_sms_note": "Dans cette démo, l'envoi de SMS est limité. Les numéros de test commençant par {{prefix}} fonctionnent toujours : leur code correspond aux 6 derniers chiffres du numéro.",
       "description": "Avant le vote, nous envoyons un code à 6 chiffres à l'adresse e-mail ou au téléphone de l'électeur. Il prouve que celui-ci en est le titulaire : personne ne peut voter avec les informations d'un autre.",
       "email_description": "Envoyé à l'adresse e-mail de votre liste de membres.",
       "email_label": "E-mail",
@@ -2187,7 +2599,7 @@
       "group_summary_other": "{{group}} · {{count}} membres",
       "title": "Comment les électeurs se connecteront-ils ?"
     },
-    "no_group_description": "Veuillez d'abord sélectionner un groupe pour configurer l'authentification.",
+    "no_group_description": "Sélectionnez d'abord une liste électorale pour configurer l'authentification.",
     "password_needs_another_credential": "Un mot de passe seul ne permet pas d'identifier les électeurs. Choisissez aussi une autre information, ou envoyez un code à usage unique.",
     "pending": {
       "description": "Choisissez les données de membre que les électeurs doivent saisir pour voter, comme leur pièce d'identité ou leur numéro d'adhérent.",
@@ -2240,7 +2652,7 @@
       "retry": "Vérifier à nouveau",
       "unavailable": "Nous n'avons pas pu vérifier votre liste de membres. Vous pouvez tout de même enregistrer.",
       "valid": "Tous les membres peuvent se connecter.",
-      "valid_count_one": "Le seul membre de ce groupe peut se connecter.",
+      "valid_count_one": "Le seul membre de cette liste électorale peut se connecter.",
       "valid_count_many": "Les {{count}} membres peuvent tous se connecter.",
       "valid_count_other": "Les {{count}} membres peuvent tous se connecter."
     },
@@ -2283,8 +2695,10 @@
         "title": "Le bulletin ne peut plus être modifié"
       },
       "mode": {
-        "all": "Toutes en même temps, sur un seul bulletin",
-        "by_question": "Question par question, au fur et à mesure de leur ouverture"
+        "all": "Toutes en même temps, une question par écran",
+        "all_together": "Toutes en même temps, sur un seul écran",
+        "by_question": "Question par question, au fur et à mesure de leur ouverture",
+        "by_question_together": "Au fur et à mesure de leur ouverture, toutes ensemble sur un seul écran"
       },
       "options_label": "Options de la question {{number}}",
       "points_one": "{{count, number}} point",
@@ -2361,8 +2775,10 @@
     },
     "downloads": {
       "csv": {
+        "abstentions": "Identifiés, sans réponse",
         "action": "Télécharger les résultats en CSV",
         "answered": "Personnes ayant répondu",
+        "blank_votes": "Votes blancs",
         "census": "Liste électorale",
         "method": "Méthode",
         "note": "Le résultat de chaque option, question par question.",
@@ -2429,6 +2845,36 @@
     },
     "error": {
       "other": "Une erreur s'est produite. Rechargez la page et réessayez."
+    },
+    "extend": {
+      "choose_another": "Choisir une autre date",
+      "current": "Le vote se termine le {{date}}.",
+      "done": "La date de fin a été prolongée",
+      "end_time": "Nouvelle heure de fin",
+      "error": {
+        "closing": "Le vote est trop proche de sa fin pour être prolongé en toute sécurité.",
+        "ended": "Le vote est déjà terminé, sa fin ne peut donc pas changer.",
+        "failed": "La date de fin n'a pas pu être modifiée. Réessayez.",
+        "invalid_date": "Saisissez une date et une heure valides.",
+        "partial_one": "La question {{numbers}} n'a pas pu être prolongée. Réessayez pour la finaliser.",
+        "partial_many": "Les questions {{numbers}} n'ont pas pu être prolongées. Réessayez pour les finaliser.",
+        "partial_other": "Les questions {{numbers}} n'ont pas pu être prolongées. Réessayez pour les finaliser.",
+        "refused": "La date de fin n'a pas pu être modifiée. Choisissez une autre fin et réessayez.",
+        "too_long": "Le vote ne peut pas durer plus de {{days}} jours à compter de son début.",
+        "too_soon": "La nouvelle fin doit être au moins {{minutes}} minutes après l'actuelle.",
+        "unavailable": "Ce vote ne peut plus modifier sa date de fin.",
+        "unavailable_later": "Le service est occupé à terminer d’autres modifications. Réessayez dans quelques minutes.",
+        "unfinished": "Une modification précédente n'a pas abouti. Réessayez pour la finaliser."
+      },
+      "for_vote": "Pour « {{title}} »",
+      "new_end": "Nouvelle date et heure de fin",
+      "pending": "Cela prend environ une minute par question.",
+      "range": "Entre {{min}} et {{max}}",
+      "retry": "Réessayer",
+      "running": "Prolongation de la date de fin en cours. Cela peut prendre quelques minutes.",
+      "submit": "Enregistrer la nouvelle date de fin",
+      "subtitle": "Les questions ouvertes restent ouvertes jusqu'à la nouvelle fin. La nouvelle fin ne peut être que postérieure à l'actuelle.",
+      "title": "Prolonger la date de fin"
     },
     "header": {
       "line": {
@@ -2583,6 +3029,7 @@
       "duplicate_vote": "Dupliquer le vote",
       "end_now": "Terminer maintenant",
       "end_vote": "Terminer le vote",
+      "extend_end": "Prolonger la date de fin",
       "more": "Plus",
       "more_actions": "Plus d'actions",
       "pause": "Mettre en pause",
@@ -2629,6 +3076,10 @@
       "ready": "Prêt"
     },
     "summary": {
+      "abstentions_one": "{{count, number}} personne ayant le droit d'y répondre s'est identifiée et n'y a pas répondu.",
+      "abstentions_many": "{{count, number}} personnes ayant le droit d'y répondre se sont identifiées et n'y ont pas répondu.",
+      "abstentions_other": "{{count, number}} personnes ayant le droit d'y répondre se sont identifiées et n'y ont pas répondu.",
+      "abstentions_none": "Toutes les personnes ayant le droit d'y répondre qui se sont identifiées y ont répondu.",
       "all_open": "Toutes ouvertes à la fois",
       "answered": "Participation : {{answered}} sur {{total}}",
       "answered_count_label_one": "{{count, number}} personne a répondu à la question {{number}}.",

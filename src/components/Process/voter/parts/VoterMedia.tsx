@@ -7,7 +7,7 @@ import { textOf } from '../format'
 import { VoterDescription } from './VoterDescription'
 
 /**
- * What the organiser added to the vote, under the title on identify and welcome (owner ruling): the description
+ * What the organiser added to the vote, under the title on identify (owner ruling): the description
  * (with "read more" past 600px), the header image and the live video. Nothing when none is set.
  */
 export const VoterMedia = () => {
