@@ -8,7 +8,7 @@ provider has to be in the loop.
 | Checklist | Covers |
 |---|---|
 | [auth.md](auth.md) | Password sign-up and sign-in, forgotten and changed password, logout, team invitations |
-| [census.md](census.md) | Memberbase members, CSV import and its limits, groups, the census of a vote |
+| [census.md](census.md) | Memberbase members, CSV import and its limits, censuses, labels and quick lists, the census of a vote |
 | [voting.md](voting.md) | Creating and publishing a vote, voter identification (email/SMS code, password), weighted voting, live census changes, results |
 | [open-questions.md](open-questions.md) | Questions that start paused and open from the vote's page, per-question eligibility, the voter's live view |
 | [voter-codes.md](voter-codes.md) | The voter's one-time code: reuse, resends, wrong, locked and expired codes, the send wait and the daily ceiling |
