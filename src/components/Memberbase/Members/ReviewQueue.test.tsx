@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ApiError, ErrorCode } from '~components/Auth/api'
 import { createTestMemoryRouter, render, TestRouterProvider } from '~src/test-utils'
@@ -86,6 +86,10 @@ const renderQueue = () => {
   })
   render(<TestRouterProvider router={router} />)
 }
+
+// A refetch re-renders the view with the data the test has set; the same router state is kept
+const refetchLands = (router: ReturnType<typeof createTestMemoryRouter>) =>
+  act(() => router.navigate(router.state.location.pathname + router.state.location.search, { replace: true }))
 
 const rowOf = (name: string) => screen.getByRole('cell', { name: new RegExp(name) }).closest('tr') as HTMLElement
 
@@ -229,5 +233,80 @@ describe('ReviewQueue sheet flow', () => {
     expect(screen.queryByRole('dialog', { name: 'Biel Tarrés' })).not.toBeInTheDocument()
     expect(hoisted.toast).toHaveBeenCalledWith(expect.objectContaining({ title: 'Someone already answered this one.' }))
     expect(hoisted.invalidate).toHaveBeenCalled()
+  })
+})
+
+describe('ReviewQueue answers before the refetch lands', () => {
+  it('keeps focus on the heading when the only row on the page is answered', async () => {
+    const user = userEvent.setup()
+    setQueue([queued('r1', 'nameMatch', 2, 'Biel', 'Tarrés')])
+    const router = createTestMemoryRouter([{ path: '*', element: <ReviewQueue /> }], {
+      initialEntries: ['/admin/memberbase/members/1?view=review'],
+    })
+    render(<TestRouterProvider router={router} />)
+
+    await user.click(screen.getByRole('button', { name: 'Review Biel Tarrés' }))
+    await user.click(screen.getByRole('button', { name: 'No, add them as a new member' }))
+
+    const heading = screen.getByRole('heading', { name: 'To review' })
+    await waitFor(() => expect(heading).toHaveFocus())
+
+    setQueue([], 0)
+    await refetchLands(router)
+    expect(heading).toHaveFocus()
+  })
+
+  it('does not reopen a row answered while the queue still lists it', async () => {
+    const user = userEvent.setup()
+    setQueue([queued('r1', 'nameMatch', 2, 'Biel', 'Tarrés'), queued('r2', 'nameMatch', 5, 'Carla', 'Balcells')])
+    renderQueue()
+
+    await user.click(screen.getByRole('button', { name: 'Review Biel Tarrés' }))
+    await user.click(screen.getByRole('button', { name: 'No, add them as a new member' }))
+    expect(screen.getByRole('dialog', { name: 'Carla Balcells' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'No, add them as a new member' }))
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(screen.queryByRole('dialog', { name: 'Biel Tarrés' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('cell', { name: /Biel Tarrés/ })).not.toBeInTheDocument()
+  })
+})
+
+describe('ReviewQueue counts what is left', () => {
+  it('shows the empty state once the only row is answered, before the refetch lands', async () => {
+    const user = userEvent.setup()
+    setQueue([queued('r1', 'nameMatch', 2, 'Biel', 'Tarrés')])
+    renderQueue()
+
+    await user.click(screen.getByRole('button', { name: 'Review Biel Tarrés' }))
+    await user.click(screen.getByRole('button', { name: 'No, add them as a new member' }))
+
+    expect(screen.getByText('Nothing left to review')).toBeInTheDocument()
+    expect(screen.queryByText('1 member to review')).not.toBeInTheDocument()
+  })
+
+  it('opens the next row that the refetch brings in while an answer is pending', async () => {
+    const user = userEvent.setup()
+    setQueue([queued('r1', 'nameMatch', 2, 'Biel', 'Tarrés'), queued('r2', 'nameMatch', 5, 'Carla', 'Balcells')])
+    const router = createTestMemoryRouter([{ path: '*', element: <ReviewQueue /> }], {
+      initialEntries: ['/admin/memberbase/members/1?view=review'],
+    })
+    render(<TestRouterProvider router={router} />)
+
+    await user.click(screen.getByRole('button', { name: 'Review Biel Tarrés' }))
+    await user.click(screen.getByRole('button', { name: 'No, add them as a new member' }))
+
+    // B's answer stays pending while the refetch brings in C
+    let answerB: { onSuccess: (result: { id: string }) => void } | undefined
+    hoisted.resolve.mockImplementationOnce((_vars, options) => {
+      answerB = options
+    })
+    await user.click(screen.getByRole('button', { name: 'No, add them as a new member' }))
+    setQueue([queued('r2', 'nameMatch', 5, 'Carla', 'Balcells'), queued('r3', 'nameMatch', 7, 'Dani', 'Puig')])
+    await refetchLands(router)
+
+    await act(async () => answerB?.onSuccess({ id: 'x' }))
+
+    expect(screen.getByRole('dialog', { name: 'Dani Puig' })).toBeInTheDocument()
   })
 })

@@ -1,6 +1,6 @@
 import { Box, Button, Card, Stack, Table, Text } from '@chakra-ui/react'
 import { RoutedPaginationProvider } from '@vocdoni/react-components'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { generatePath, Navigate, useLocation } from 'react-router'
 import RoutedPaginatedTableFooter from '~components/Pagination/PaginatedTableFooter'
@@ -49,20 +49,49 @@ export const ReviewQueue = () => {
   const sourceText = useSourceText()
   const isCards = useTableAsCards()
   const [openId, setOpenId] = useState<string | null>(null)
+  // Answered rows leave the table at once, before the refetch drops them. The ref is what advance reads, so
+  // answers that resolve before a re-render still see each other.
+  const [answeredIds, setAnsweredIds] = useState<ReadonlySet<string>>(() => new Set())
+  const answeredRef = useRef(answeredIds)
   // The Review buttons by row, so a closed sheet returns focus to the row it was opened from
   const reviewButtons = useRef(new Map<string, HTMLButtonElement>())
   const returnFocus = useRef<HTMLButtonElement | null>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
   const items = data?.items ?? []
+  // advance reads the latest rows, so a refetch that lands while an answer is pending is seen
+  const itemsRef = useRef(items)
+  itemsRef.current = items
+  const visibleItems = items.filter((item) => !answeredIds.has(item.id))
   const pagination = data?.pagination ?? NO_PAGINATION
-  const total = pagination.totalItems
-  const openItem = items.find((item) => item.id === openId)
+  // Answered rows stay on the server's total until the refetch drops them; the view shows what is left
+  const remaining = pagination.totalItems - answeredIds.size
+  const openItem = visibleItems.find((item) => item.id === openId)
 
-  // The next row takes the sheet once one is answered, the one before it when the answered row was the last.
+  // Forget an answered row once the queue no longer lists it
+  useEffect(() => {
+    if (!data) return
+    const listed = new Set(data.items.map((item) => item.id))
+    const kept = new Set([...answeredRef.current].filter((id) => listed.has(id)))
+    if (kept.size === answeredRef.current.size) return
+    answeredRef.current = kept
+    setAnsweredIds(kept)
+  }, [data])
+
+  // The next row still shown takes the sheet once one is answered, the one before it when the answered row was
+  // the last. With none left, focus goes to the heading instead of the row just answered.
   const advance = (answeredId: string) => {
-    const index = items.findIndex((item) => item.id === answeredId)
-    const rest = items.filter((item) => item.id !== answeredId)
-    openSheet(rest[Math.min(index, rest.length - 1)]?.id ?? null)
+    const shown = itemsRef.current.filter((item) => !answeredRef.current.has(item.id))
+    const index = shown.findIndex((item) => item.id === answeredId)
+    const rest = shown.filter((item) => item.id !== answeredId)
+    answeredRef.current = new Set(answeredRef.current).add(answeredId)
+    setAnsweredIds(answeredRef.current)
+    const next = rest[Math.min(index, rest.length - 1)]
+    if (next) {
+      openSheet(next.id)
+    } else {
+      returnFocus.current = null
+      setOpenId(null)
+    }
   }
 
   const openSheet = (id: string | null) => {
@@ -74,7 +103,7 @@ export const ReviewQueue = () => {
   const finalFocusEl = () => (returnFocus.current?.isConnected ? returnFocus.current : headingRef.current)
 
   // The last page emptied by answers: the queue reads from its new last page, with the same page size.
-  if (!isLoading && !error && items.length === 0 && total > 0 && page > pagination.lastPage) {
+  if (!isLoading && !error && items.length === 0 && pagination.totalItems > 0 && page > pagination.lastPage) {
     return (
       <Navigate
         replace
@@ -107,7 +136,7 @@ export const ReviewQueue = () => {
   const countText = t('members.review.count', {
     defaultValue: '{{count, number}} member to review',
     defaultValue_other: '{{count, number}} members to review',
-    count: total,
+    count: remaining,
   })
 
   return (
@@ -137,7 +166,7 @@ export const ReviewQueue = () => {
       <Card.Root variant='frame'>
         {isLoading ? (
           <MembersLoading />
-        ) : error ? null : total === 0 ? (
+        ) : error ? null : remaining === 0 ? (
           <Card.Body px='6'>
             <EmptyState
               size='lg'
@@ -151,7 +180,7 @@ export const ReviewQueue = () => {
         ) : isCards ? (
           <Box p='4'>
             <Stack gap='3'>
-              {items.map((item) => (
+              {visibleItems.map((item) => (
                 <Card.Root
                   key={item.id}
                   variant='list-item'
@@ -199,7 +228,7 @@ export const ReviewQueue = () => {
                 </Table.Row>
               </Table.Header>
               <Table.Body>
-                {items.map((item) => (
+                {visibleItems.map((item) => (
                   <Table.Row key={item.id} data-current={openId === item.id || undefined}>
                     <Table.Cell>
                       <Text textStyle='figure' color='fg.muted'>
