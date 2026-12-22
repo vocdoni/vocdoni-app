@@ -205,11 +205,32 @@ describe('pick', () => {
     expect(namesSent()[1]).toEqual(['newer-whole', 'newer-cut'])
   })
 
-  it('forgets that the last file was damaged', async () => {
+  it.each([
+    ['being sent', sending],
+    ['that failed', failed],
+  ])('takes the place of an upload %s with the newest file only', async (_, reachState) => {
+    await reachState('a', 'photo')
+    const older = pick('a', 'older')
+    const newer = pick('a', 'newer')
+
+    await older.ready()
+    expect(slots.get('a')).toEqual({ status: 'uploading', pending: 'blob:photo-cut' })
+
+    await newer.ready()
+    expect(slots.get('a')).toEqual({ status: 'uploading', pending: 'blob:newer-cut' })
+    expect(requests).toHaveLength(2)
+  })
+
+  it.each([
+    ['nothing', () => {}, undefined],
+    ['an upload being sent', sending, 'blob:photo-cut'],
+    ['a failed upload', failed, 'blob:photo-cut'],
+  ])('forgets that the last file, picked over %s, was damaged', async (_, reachState, pending) => {
+    await reachState('a', 'photo')
     await pick('a', 'broken').fails()
 
-    pick('a', 'photo')
-    expect(slots.get('a')).toEqual({ status: 'uploading' })
+    pick('a', 'newer')
+    expect(slots.get('a')).toEqual({ status: 'uploading', pending })
   })
 })
 
@@ -230,6 +251,15 @@ describe('a damaged file', () => {
     await answer(0)
     expect(onStored.mock.calls).toEqual([['a', storedImage('photo')]])
     expect(slots.get('a')).toEqual({ status: 'idle', damaged: true })
+  })
+
+  it('leaves the upload before it free to fail', async () => {
+    await sending('a', 'photo')
+    await pick('a', 'broken').fails()
+
+    await fail(0)
+    expect(readLog()).toEqual([networkError])
+    expect(slots.get('a')).toEqual({ status: 'failed', pending: 'blob:photo-cut', damaged: true })
   })
 
   it('leaves the upload before it stored when it ended meanwhile', async () => {
@@ -394,6 +424,7 @@ describe('retry', () => {
     ['preparing its first file', () => pick('a', 'photo')],
     ['sending', () => sending('a', 'photo')],
     ['idle after a damaged file', () => pick('a', 'broken').fails()],
+    ['preparing a file over an upload being sent', () => sending('a', 'photo').then(() => void pick('a', 'newer'))],
     ['preparing a file over a failed upload', () => failed('a', 'photo').then(() => void pick('a', 'newer'))],
   ])('does nothing when the slot is %s', async (_, reachState) => {
     await reachState()
@@ -435,7 +466,12 @@ describe('forget', () => {
     expect(requests).toHaveLength(1)
   })
 
-  it('forgets that the last file was damaged', async () => {
+  it.each([
+    ['nothing', () => {}],
+    ['an upload being sent', sending],
+    ['a failed upload', failed],
+  ])('forgets that the last file, picked over %s, was damaged', async (_, reachState) => {
+    await reachState('a', 'photo')
     await pick('a', 'broken').fails()
 
     slots.forget('a')
