@@ -195,7 +195,7 @@ Twin row "A member you have has this name, but other details differ.", and each 
 Members, after the import." → "Import 3 rows for review", with "3 rows are kept in Members for you to answer."
 below it. The result says "Import done", "Kept for review" 3 and "3 members are waiting in “To review”" → "Review
 them now": "To review" lists the 3 under "3 members to review" and "None of these changes your list until you say
-what to do.", each with what to check and "review.csv, row `<n>`". The rail shows "To review" 3 and "All members"
+what to do.", each with what to check and "review.csv". The rail shows "To review" 3 and "All members"
 still counts 41.
 
 **C31. Answer the rows to review.** `full` "Review" on a row that "Shares an email with a member of another name":
