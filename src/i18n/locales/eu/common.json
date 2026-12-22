@@ -821,7 +821,7 @@
         "errors_title": "Inportazioaren arazoak",
         "failed": "Inportazioa ez da amaitu. Saiatu berriro, edo jarri gurekin harremanetan berriz gertatzen bada.",
         "label": "Inportazioaren aurrerapena",
-        "running": "Zure kideak inportatzen… Orri honetatik irten zaitezke: mezu elektroniko bat bidaliko dizugu amaitzean.",
+        "running": "Zure kideak inportatzen… Orri honetatik irten zaitezke: zerrenda eguneratuko da amaitzean.",
         "view_errors_one": "Ikusi arazoa",
         "view_errors_other": "Ikusi {{count}} arazoak"
       },

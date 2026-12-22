@@ -78,7 +78,7 @@ export const ImportProgress = ({ jobId, job, onDismiss }: ImportProgressProps) =
               <Stack gap='2'>
                 <Text>
                   {t('members.import.banner.running', {
-                    defaultValue: 'Importing your members… You can leave this page: we’ll email you when it’s done.',
+                    defaultValue: 'Importing your members… You can leave this page: your list updates when it’s done.',
                   })}
                 </Text>
                 <Progress.Root variant='job' value={job.progress}>

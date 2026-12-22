@@ -839,7 +839,7 @@
         "errors_title": "Problemas de la importación",
         "failed": "La importación no ha terminado. Vuelve a intentarlo o escríbenos si sigue pasando.",
         "label": "Progreso de la importación",
-        "running": "Importando tus miembros… Puedes salir de esta página: te avisaremos por correo cuando termine.",
+        "running": "Importando tus miembros… Puedes salir de esta página: la lista se actualizará cuando termine.",
         "view_errors_one": "Ver el problema",
         "view_errors_many": "Ver los {{count}} problemas",
         "view_errors_other": "Ver los {{count}} problemas"

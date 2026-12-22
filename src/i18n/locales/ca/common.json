@@ -839,7 +839,7 @@
         "errors_title": "Problemes de la importació",
         "failed": "La importació no s'ha acabat. Torna-ho a provar, o parla amb nosaltres si continua passant.",
         "label": "Progrés de la importació",
-        "running": "Important els teus membres… Pots sortir d'aquesta pàgina: t'enviarem un correu quan acabi.",
+        "running": "Important els teus membres… Pots sortir d'aquesta pàgina: la llista s'actualitzarà quan acabi.",
         "view_errors_one": "Mostra el problema",
         "view_errors_many": "Mostra els {{count}} problemes",
         "view_errors_other": "Mostra els {{count}} problemes"

@@ -821,7 +821,7 @@
         "errors_title": "Probleme beim Import",
         "failed": "Der Import wurde nicht abgeschlossen. Versuche es noch einmal oder melde dich bei uns, wenn das weiter passiert.",
         "label": "Importfortschritt",
-        "running": "Deine Mitglieder werden importiert … Du kannst diese Seite verlassen: Wir schicken dir eine E-Mail, wenn es fertig ist.",
+        "running": "Deine Mitglieder werden importiert … Du kannst diese Seite verlassen: Die Liste wird aktualisiert, wenn es fertig ist.",
         "view_errors_one": "Problem ansehen",
         "view_errors_other": "Die {{count}} Probleme ansehen"
       },

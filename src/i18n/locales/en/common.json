@@ -821,7 +821,7 @@
         "errors_title": "Import problems",
         "failed": "The import didn’t finish. Try again, or talk to us if it keeps happening.",
         "label": "Import progress",
-        "running": "Importing your members… You can leave this page: we’ll email you when it’s done.",
+        "running": "Importing your members… You can leave this page: your list updates when it’s done.",
         "view_errors_one": "See the problem",
         "view_errors_other": "See the {{count}} problems"
       },
