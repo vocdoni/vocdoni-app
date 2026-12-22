@@ -5,20 +5,9 @@ import { createElection, createResults } from './__fixtures__'
 
 const state = vi.hoisted(() => ({ rendererLoaded: false }))
 
-vi.mock('@react-pdf/renderer', async () => {
+vi.mock('@react-pdf/renderer', async (importOriginal) => {
   state.rendererLoaded = true
-  const passthrough = ({ children }: { children?: import('react').ReactNode }) => <div>{children}</div>
-  return {
-    pdf: () => ({ toBlob: () => Promise.resolve(new Blob(['pdf'])) }),
-    Document: passthrough,
-    Image: () => null,
-    Link: passthrough,
-    Page: passthrough,
-    Text: passthrough,
-    View: passthrough,
-    StyleSheet: { create: (styles: Record<string, unknown>) => styles },
-    Font: { registerHyphenationCallback: vi.fn() },
-  }
+  return importOriginal()
 })
 
 vi.mock('~components/Toast', async (importOriginal) => {

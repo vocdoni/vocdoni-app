@@ -1,36 +1,49 @@
-import * as ReactPDF from '@react-pdf/renderer'
-import { Buffer as BufferPolyfill } from 'buffer'
+import { pdf } from '@react-pdf/renderer'
 import type { TFunction } from 'i18next'
+import { loadReportFonts } from './fonts'
+import { VotingReportDocument } from './pdf-document'
+import { createReportFormat, printableText } from './report-format'
+import { createReportText } from './report-text'
+import type { VotingReport } from './report'
 
-import type { CertificateData } from './certificate-data'
-import { VotingCertificateDocument } from './pdf-document'
+/** The report with the organization's own words in characters its fonts can draw. */
+const printable = (report: VotingReport): VotingReport => ({
+  ...report,
+  title: printableText(report.title),
+  organization: { ...report.organization, name: printableText(report.organization.name) },
+  questions: report.questions.map((question) => ({
+    ...question,
+    title: printableText(question.title),
+    rows: question.rows.map((row) => ({ ...row, name: printableText(row.name) })),
+  })),
+})
 
-const { pdf } = ReactPDF
+export type RenderOptions = {
+  t: TFunction
+  language: string
+  /** The zone the report's times are written in; the browser's own unless set. */
+  timeZone?: string
+}
 
-/**
- * Renders the report to a PDF blob. Kept apart from the button so `@react-pdf/renderer` (about 1.5 MB) is only
- * downloaded, through a dynamic import, when someone asks for a report.
- */
-export const renderVotingReportPdf = async (data: CertificateData, t: TFunction): Promise<Blob> => {
-  // @react-pdf/layout calls `Buffer.isBuffer` after loading each image. Browsers have no Buffer,
-  // so that call throws (logged as "Buffer is not defined") before the image cache key is set,
-  // and the running-header icon gets embedded again on every page. The global is installed only
-  // when a report is generated, not when the dashboard loads. Node (tests) keeps its own Buffer.
-  globalThis.Buffer ??= BufferPolyfill as unknown as typeof globalThis.Buffer
-
-  // --- Pass 1: capture actual page starts ---
-  const capturedPages: Record<string, number> = {}
-  const captureDoc = (
-    <VotingCertificateDocument
-      data={data}
-      t={t}
-      onCapturePage={(id, n) => {
-        capturedPages[id] = n
-      }}
+/** The report as a react-pdf document, with its fonts loaded. */
+export const createReportDocument = async (source: VotingReport, { t, language, timeZone }: RenderOptions) => {
+  const measure = await loadReportFonts()
+  const report = printable(source)
+  const format = createReportFormat(t, language, timeZone)
+  return (
+    <VotingReportDocument
+      report={report}
+      text={createReportText(report, t, format)}
+      format={format}
+      measure={measure}
+      language={language}
     />
   )
-  await pdf(captureDoc).toBlob() // discard; only needed to run layout
-
-  // --- Pass 2: final PDF with real page numbers ---
-  return pdf(<VotingCertificateDocument data={data} t={t} capturedPages={capturedPages} />).toBlob()
 }
+
+/**
+ * Renders the report to a PDF blob. Kept apart from the button so `@react-pdf/renderer` (about 1.5 MB) and the fonts
+ * are only downloaded, through a dynamic import, when someone asks for a report.
+ */
+export const renderVotingReportPdf = async (report: VotingReport, options: RenderOptions): Promise<Blob> =>
+  pdf(await createReportDocument(report, options)).toBlob()

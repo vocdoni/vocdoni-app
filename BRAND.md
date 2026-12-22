@@ -81,7 +81,7 @@ the distinction, and copy must never blur them.
   leans right) and wordmark as an inline SVG painted with `currentColor` on the `logo.fg` token. `minimal` draws the
   mark alone, for tight spaces. Its geometry matches vocdoni.io's `components/Logo.tsx`; never edit the paths.
 - One colour only, from the theme: never the accent, never two colours, never a dark-mode `invert` filter or a PNG.
-  The PDF report is the only exception (react-pdf cannot render the component), and uses the PNGs in `public/assets/`.
+  The PDF report cannot render the component: it draws the same outlines (`logo-paths.ts`) in its ink colour.
 - A vote with the branding add-on shows the organization's logo in its process pages, and `SHOW_ORG_LOGO` does the same
   for every vote (logo only, never the colour). The footer keeps Vocdoni's logo either way.
 - Partner and client logos are shown as the organization uploaded them, on the light tile in dark mode.

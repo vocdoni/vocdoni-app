@@ -10,12 +10,12 @@ import { DownloadFileIcon } from '~theme/icons'
 import { useToast } from '~components/Toast'
 import { Tooltip } from '~components/ui/Tooltip'
 import { QueryKeys } from '~queries/keys'
+import { resolveActiveLanguage } from '~i18n/active-language'
 import { fetchOnChainEndDate, getEarlyEndDate } from '~queries/process-end-date'
 import { useApiClient } from '~src/providers/ApiClientProvider'
 import { AnalyticsEvents, trackAnalyticsEvent } from '~utils/analytics'
 
 import {
-  buildCertificateData,
   getDefaultText,
   getReportContext,
   getReportElection,
@@ -25,6 +25,7 @@ import {
   useOptionalElectionContext,
   type ElectionLike,
 } from './certificate-data'
+import { buildVotingReport } from './report'
 
 export type { ElectionLike } from './certificate-data'
 
@@ -40,13 +41,16 @@ export type VotingReportPdfProps = {
 
 const sanitizeFileName = (value: string) =>
   value
+    // "Ordinària" is "ordinaria", not "ordin-ria".
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
     .toLowerCase()
     .trim()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
 
 export const useVotingReportPdfDownload = (election?: ElectionLike) => {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const toast = useToast()
   const { organization } = useOrganization()
   const { client } = useApiClient()
@@ -74,23 +78,21 @@ export const useVotingReportPdfDownload = (election?: ElectionLike) => {
       const results = await resolveReportResults(client, election, report.results)
       // Without the chain, the end the backend recorded: a vote ended early must not read as run to its schedule.
       const endedAt = (await fetchOnChainEndDate(election)) ?? resolveEndDate(election)
-      const earlyEndDate = getEarlyEndDate(election, endedAt)
 
       // Push both back into the queries the ElectionProvider observes so the dashboard shows the
       // same numbers the report just certified, instead of waiting out the rest of the poll interval.
       if (election !== report.election) queryClient.setQueryData(QueryKeys.election.process(election.id), election)
       queryClient.setQueryData(QueryKeys.election.results(election.id), results)
-      const data = buildCertificateData({
+      const votingReport = buildVotingReport({
         election,
         results,
-        earlyEndDate,
-        t,
+        closedEarly: getEarlyEndDate(election, endedAt),
         organizationName: getDefaultText(organization?.name) || undefined,
-        now: new Date(),
+        issuedAt: new Date(),
       })
 
       const { renderVotingReportPdf } = await rendererPromise
-      const blob = await renderVotingReportPdf(data, t)
+      const blob = await renderVotingReportPdf(votingReport, { t, language: resolveActiveLanguage(i18n) ?? 'en' })
       const url = URL.createObjectURL(blob)
       const anchor = document.createElement('a')
       anchor.href = url

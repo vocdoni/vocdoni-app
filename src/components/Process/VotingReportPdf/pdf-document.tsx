@@ -1,781 +1,491 @@
-import * as ReactPDF from '@react-pdf/renderer'
-import { type TFunction } from 'i18next'
-import { type ReactNode } from 'react'
-
-import logoImport from '/assets/logo_vocdoni.png'
-import iconImport from '/assets/vocdoni_icon.png'
-
+import { Document, G, Link, Page, Path, Svg, Text, View } from '@react-pdf/renderer'
+import type { ReactNode } from 'react'
+import { LOGO_PATHS } from '~components/Layout/logo-paths'
+import { createContinuation } from './continuation'
+import { breakLines, Lines, type Run } from './Lines'
+import type { Measurer } from './measure'
+import { QrCode } from './QrCode'
+import type { ReportFormat } from './report-format'
+import { hasBaseShare, type ReportText, type TurnoutRow } from './report-text'
+import type { ReportQuestion, ReportRow, VotingReport } from './report'
 import {
-  type CertificateChoice,
-  type CertificateData,
-  type CertificateField,
-  type CertificateQuestion,
-  formatPdfFieldValue,
-  shouldStackFieldValue,
-} from './certificate-data'
-import { styles } from './styles'
+  BASE_GAP,
+  CODE_SIZE,
+  CODES_PER_ROW,
+  COLS,
+  CONTENT_HEIGHT,
+  DATA_LABEL_WIDTH,
+  FULL_WIDTH,
+  GUTTER,
+  INK,
+  ROW,
+  SCOPE_WIDTH,
+  styles,
+  TEXT_WIDTH,
+  TURNOUT_COLS,
+} from './styles'
 
-const { Document, Font, Image, Link: PdfLink, Page, Text: PdfText, View } = ReactPDF
-
-const preventPdfHyphenation = (word: string) => [word]
-
-Font.registerHyphenationCallback(preventPdfHyphenation)
-
-// @react-pdf/renderer uses Node's fs to read images, so it needs real filesystem paths.
-// In the test environment Vite resolves asset imports to URL strings (e.g. /assets/…)
-// which Node cannot open; use process.cwd() to build the actual path instead.
-const assetBase = import.meta.env.VITEST ? `${process.cwd()}/public` : ''
-const vocdoniLogo = assetBase ? `${assetBase}/assets/logo_vocdoni.png` : logoImport
-const vocdoniIcon = assetBase ? `${assetBase}/assets/vocdoni_icon.png` : iconImport
-
-type ReportSection = {
-  title: string
-  href: string
-  page: string
-  pageId: string
+export type VotingReportDocumentProps = {
+  report: VotingReport
+  text: ReportText
+  format: ReportFormat
+  measure: Measurer
+  language: string
 }
 
-type PdfDocumentProps = {
-  data: CertificateData
-  t: TFunction
-  capturedPages?: Record<string, number> // pageId -> absolute PDF page number
-  onCapturePage?: (pageId: string, pageNumber: number) => void // called during pass-1 layout
-}
+// ---------------------------------------------------------------------------------------------------- page furniture
 
-// Only the cover page is excluded from the visible page counter; the TOC is page 1.
-const PREAMBLE_PAGE_COUNT = 1 as const
+/** From page 2 on, what the page belongs to: a loose sheet still says it. Page 1 carries the masthead instead. */
+const RunningHead = ({ report, text }: VotingReportDocumentProps) => (
+  <View
+    fixed
+    style={styles.head}
+    render={({ pageNumber }) =>
+      pageNumber === 1 ? null : (
+        <View>
+          <View style={styles.headRow}>
+            <Text style={[styles.headText, styles.headTitle]}>
+              {report.organization.name} · {report.title}
+            </Text>
+            <Text style={styles.headText}>{text.title}</Text>
+          </View>
+          <View style={styles.headRule} />
+        </View>
+      )
+    }
+  />
+)
 
-// Page IDs for content sections – used as PDF named destinations (href anchors) in the TOC.
-// The numeric suffix is kept for legacy PDF bookmark compatibility.
-const REPORT_PAGE_IDS = {
-  sectionsA: 'report-page-3', // Sections 1-4
-  sectionsB: 'report-page-4', // Sections 5-6
-  sectionsC: 'report-page-5', // Section 7
-} as const
+const Footer = ({ text }: VotingReportDocumentProps) => (
+  <View
+    fixed
+    style={styles.foot}
+    // The whole footer is dynamic: a dynamic Text inside a fixed View is misplaced in long documents. react-pdf passes
+    // the page count to every dynamic node, but only types it for Text.
+    render={(page) => {
+      const { pageNumber, totalPages } = page as unknown as { pageNumber: number; totalPages: number }
+      return (
+        <View>
+          <View style={styles.footRule} />
+          <View style={styles.footRow}>
+            <Text style={styles.footText}>{text.issued}</Text>
+            <Text style={styles.footPage}>{text.page(pageNumber, totalPages)}</Text>
+          </View>
+          <Text style={styles.footText}>{text.voteId}</Text>
+        </View>
+      )
+    }}
+  />
+)
 
-// Per-section capture IDs – one per TOC entry.
-// Each ReportSectionBlock uses its own ID so the two-pass capture records the actual PDF page
-// where that section starts, regardless of how many PDF pages the parent <Page wrap> spans.
-const SECTION_IDS = {
-  s1: 'sec-1-framework',
-  s2: 'sec-2-general',
-  s3: 'sec-3-auth',
-  s4: 'sec-4-census',
-  s5: 'sec-5-results',
-  s6: 'sec-6-verification',
-  s7: 'sec-7-issuer',
-} as const
+const LOGO_WIDTH = 96
 
-// Static fallback page numbers (report-relative, i.e. pdfPage - PREAMBLE_PAGE_COUNT).
-// Used when capturedPages has no entry for a section (e.g. during tests where PDF layout is mocked).
-const SECTION_DEFAULT_PAGES: Record<string, string> = {
-  [SECTION_IDS.s1]: '2',
-  [SECTION_IDS.s2]: '2',
-  [SECTION_IDS.s3]: '2',
-  [SECTION_IDS.s4]: '2',
-  [SECTION_IDS.s5]: '3',
-  [SECTION_IDS.s6]: '3',
-  [SECTION_IDS.s7]: '4',
-}
+const VocdoniLogo = () => (
+  <Svg viewBox='0 0 1001 216' style={{ width: LOGO_WIDTH, height: (LOGO_WIDTH * 216) / 1001 }}>
+    <G fill={INK}>
+      {Object.entries(LOGO_PATHS).map(([name, d]) => (
+        <Path key={name} d={d} />
+      ))}
+    </G>
+  </Svg>
+)
 
-// A question card moves whole to the next page, unless its results are long enough that it could
-// be taller than the space left: then it splits between result rows (each row stays whole).
-// Result length is estimated in text lines of the option column, so long option names count more.
-const MAX_UNSPLIT_QUESTION_LINES = 15
-// Rough characters per line of the option column (Helvetica 8.7pt at 64% / 40% of the card width).
-const OPTION_CHARS_PER_LINE = 65
-const OPTION_CHARS_PER_LINE_WEIGHTED = 40
-// Rough characters per line of the question title (Helvetica Bold 11pt across the card width).
-// Every title line past the first counts as one more result line, so a long title can split the card.
-const QUESTION_TITLE_CHARS_PER_LINE = 75
-// A split card keeps its title, summary, table header and this many result rows together, so it
-// never ends a page with a heading and no results.
-const QUESTION_HEAD_RESULT_ROWS = 3
-// Space (pt) a section heading needs below it, so it never ends a page on its own.
-const SECTION_HEADING_MIN_PRESENCE_AHEAD = 60
-// Section 6 lists one explorer link per question. It is kept whole up to this many (11 fit on a
-// page, the rest is margin for long labels); beyond that it must flow across pages.
-const MAX_UNSPLIT_VERIFICATION_ROWS = 8
+const titleSize = (title: string) => (title.length <= 44 ? 24 : title.length <= 90 ? 19 : 15)
 
-// Explicit line breaks each start a new line, so every paragraph of the text is counted on its own.
-const estimateTextLines = (text: string, charsPerLine: number) =>
-  text.split('\n').reduce((total, paragraph) => total + Math.max(1, Math.ceil(paragraph.length / charsPerLine)), 0)
+const Masthead = ({ report, text, measure }: VotingReportDocumentProps) => (
+  <View style={styles.masthead}>
+    <VocdoniLogo />
+    <View style={styles.mastRule} />
+    <View style={styles.docTypeRow}>
+      <Text style={styles.docType}>{text.title}</Text>
+      <Text style={styles.issued}>{text.issuedOn}</Text>
+    </View>
+    <View style={styles.mastText}>
+      <Lines measure={measure} width={FULL_WIDTH} style={{ ...styles.title, fontSize: titleSize(report.title) }}>
+        {[{ text: report.title, weight: 600 }]}
+      </Lines>
+    </View>
+    <View style={styles.mastText}>
+      <Lines measure={measure} width={FULL_WIDTH} style={styles.organization}>
+        {report.organization.name}
+      </Lines>
+    </View>
+    <View style={styles.facts}>
+      <Lines measure={measure} width={FULL_WIDTH} style={styles.text}>
+        {text.summary}
+      </Lines>
+    </View>
+  </View>
+)
 
-const canSplitQuestionCard = (question: CertificateQuestion) => {
-  const charsPerLine = question.isWeighted ? OPTION_CHARS_PER_LINE_WEIGHTED : OPTION_CHARS_PER_LINE
-  const extraTitleLines = estimateTextLines(question.question, QUESTION_TITLE_CHARS_PER_LINE) - 1
-  const lines = question.choices.reduce(
-    (total, choice) => total + estimateTextLines(choice.name, charsPerLine),
-    extraTitleLines
-  )
-  return lines > MAX_UNSPLIT_QUESTION_LINES
-}
+const SectionTitle = ({ children }: { children: string }) => (
+  // The presence ahead keeps a title from ending a page on its own.
+  <View wrap={false} minPresenceAhead={70}>
+    <View style={styles.sectionRule} />
+    <Text style={styles.sectionTitle}>{children}</Text>
+  </View>
+)
 
-const SectionTitle = ({ children }: { children: string }) => <PdfText style={styles.sectionTitle}>{children}</PdfText>
+const Section = ({ title, children, wrap = true }: { title: string; children: ReactNode; wrap?: boolean }) => (
+  <View style={styles.section} wrap={wrap}>
+    <SectionTitle>{title}</SectionTitle>
+    {children}
+  </View>
+)
 
-// Sections are kept whole by default. A section whose length grows with the number of questions
-// (results, verification links) must pass `wrap`: a non-wrapping block taller than a page is
-// squeezed onto a single page by react-pdf, which overlaps its contents.
-// The TOC anchor, the page probe and the title move together as one heading, so the TOC points
-// at the page where the title lands even when a wrapping section starts near a page bottom.
-// react-pdf only honours `minPresenceAhead` on a node that has earlier siblings in its parent (it
-// never breaks the first child), so a wrapping section lays its heading out next to its body
-// instead of inside it. The split styles add up to `styles.section`, keeping the same layout.
-const ReportSectionBlock = ({
-  title,
-  children,
-  sectionId,
-  onCapturePage,
-  wrap = false,
-}: {
-  title: string
-  children: ReactNode
-  sectionId?: string
-  onCapturePage?: (id: string, n: number) => void
-  wrap?: boolean
-}) => {
-  const heading = (
-    <View
-      wrap={false}
-      minPresenceAhead={SECTION_HEADING_MIN_PRESENCE_AHEAD}
-      id={sectionId}
-      style={wrap ? styles.sectionHeading : undefined}
-    >
-      {sectionId && onCapturePage && (
-        <PdfText
-          style={styles.captureProbe}
-          render={({ pageNumber }) => {
-            onCapturePage(sectionId, pageNumber)
-            return null
-          }}
-        />
-      )}
-      <SectionTitle>{title}</SectionTitle>
+/** A thin rule between rows, a darker one after the last. */
+const RowRule = ({ last }: { last: boolean }) => <View style={last ? styles.frameRule : styles.ledgerRule} />
+
+// ----------------------------------------------------------------------------------------------------------- turnout
+
+const TurnoutLine = ({ row, last, measure }: { row: TurnoutRow; last: boolean; measure: Measurer }) => {
+  const strong = row.strong ? styles.strong : {}
+  const cols = row.wide ? TURNOUT_COLS.range : TURNOUT_COLS.exact
+  const labelWidth = TEXT_WIDTH - cols.qualifier - cols.count - cols.share - cols.base
+  return (
+    <View>
+      <View style={styles.ledgerRow}>
+        <Lines measure={measure} width={labelWidth} style={styles.ledgerLabel}>
+          {[{ text: row.label, weight: row.strong ? 600 : 400 }]}
+        </Lines>
+        <Text style={[styles.qualifier, { width: cols.qualifier }]}>{row.qualifier}</Text>
+        <Text style={[styles.figure, strong, { width: cols.count }]}>{row.count}</Text>
+        <Text style={[styles.figureShare, strong, { width: cols.share }]}>{row.share}</Text>
+        <View style={styles.figureBase}>
+          <Lines measure={measure} width={cols.base - BASE_GAP} style={styles.figureBaseText}>
+            {row.base ?? ''}
+          </Lines>
+        </View>
+      </View>
+      <RowRule last={last} />
     </View>
   )
+}
 
-  if (!wrap) {
+const Turnout = ({ text: { turnout }, measure }: VotingReportDocumentProps) => (
+  <Section title={turnout.title} wrap={false}>
+    <View style={styles.body}>
+      <View style={styles.frameRule} />
+      {turnout.rows.map((row, index) => (
+        <TurnoutLine key={row.label} row={row} last={index === turnout.rows.length - 1} measure={measure} />
+      ))}
+      {turnout.note ? (
+        <View style={styles.turnoutNote}>
+          <Lines measure={measure} width={TEXT_WIDTH} style={styles.note}>
+            {turnout.note}
+          </Lines>
+        </View>
+      ) : null}
+    </View>
+  </Section>
+)
+
+// ----------------------------------------------------------------------------------------------------------- results
+
+type QuestionProps = VotingReportDocumentProps & { question: ReportQuestion }
+
+const ColumnLabels = ({ question, text, continued = false }: QuestionProps & { continued?: boolean }) => {
+  const columns = text.results.columns(question)
+  const option = continued ? `${text.results.continued(question)} · ${columns.option}` : columns.option
+  return (
+    <View>
+      <View style={styles.columns}>
+        <Text style={[styles.columnLabel, styles.columnOption]}>{option}</Text>
+        <Text style={[styles.columnLabel, styles.columnValue]}>{columns.value}</Text>
+        <Text style={[styles.columnLabel, styles.columnShare]}>{columns.share}</Text>
+        {columns.baseShare ? (
+          <Text style={[styles.columnLabel, styles.columnBaseShare]}>{columns.baseShare}</Text>
+        ) : null}
+      </View>
+      <View style={styles.columnsRule} />
+    </View>
+  )
+}
+
+/** The room an option's name has, before the figures. */
+const nameWidth = (question: ReportQuestion) =>
+  TEXT_WIDTH - GUTTER - COLS.value - COLS.share - (hasBaseShare(question) ? COLS.baseShare : 0)
+
+/**
+ * One option. The rule that closes the row is its bar, as long as its share of the total. Every option looks the same,
+ * the most voted one included: which of them win is for the organization to say.
+ */
+const ResultLine = ({ row, question, text, format, measure }: QuestionProps & { row: ReportRow }) => (
+  <View wrap={false}>
+    <View style={styles.row}>
+      <View style={styles.columnOption}>
+        <Lines measure={measure} width={nameWidth(question)} style={styles.name}>
+          {text.results.name(row)}
+        </Lines>
+      </View>
+      <Text style={styles.value}>{format.int(row.value)}</Text>
+      <Text style={styles.share}>{format.percent(row.share)}</Text>
+      {hasBaseShare(question) ? <Text style={styles.baseShare}>{format.percent(row.baseShare)}</Text> : null}
+    </View>
+    <View style={styles.barZone}>
+      <View style={styles.barTrack} />
+      {row.share ? <View style={[styles.barFill, { width: `${Math.max(row.share * 100, 0.4)}%` }]} /> : null}
+    </View>
+  </View>
+)
+
+const TotalLine = ({ question, text, format }: QuestionProps) => (
+  <View>
+    <View style={styles.row}>
+      <Text style={[styles.name, styles.columnOption, styles.strong]}>{text.results.total}</Text>
+      <Text style={[styles.value, styles.strong]}>{format.int(question.total)}</Text>
+      <Text style={[styles.share, styles.strong]}>{question.total ? format.percent(1) : ''}</Text>
+      {hasBaseShare(question) ? <Text style={styles.baseShare} /> : null}
+    </View>
+    <View style={styles.totalRule} />
+  </View>
+)
+
+const methodRuns = ({ name, rule }: { name: string; rule: string }): Run[] => [
+  { text: name, weight: 600 },
+  { text: ` ${rule}` },
+]
+
+const isStatement = ({ status }: ReportQuestion) => status === 'canceled' || status === 'unreadable'
+
+/** Whether the question fits on one page, so it can be kept whole. */
+const fitsOnPage = ({ question, text, measure }: QuestionProps) => {
+  const linesOf = (content: string | Run[], size: number, width: number, weight: Run['weight'] = 400) =>
+    breakLines(measure, typeof content === 'string' ? [{ text: content, weight }] : content, size, width).length
+  const method = text.results.method(question)
+  const note = text.results.note(question)
+  const head =
+    linesOf(question.title, 11, TEXT_WIDTH, 600) * 15 +
+    (method ? 3 + linesOf(methodRuns(method), 9, TEXT_WIDTH) * 14 : 0) +
+    (3 + linesOf(text.results.turnout(question), 9, TEXT_WIDTH) * 14)
+  const rows = question.rows.reduce(
+    (height, row) =>
+      height +
+      ROW.padTop +
+      linesOf(text.results.name(row), 9.5, nameWidth(question)) * ROW.line +
+      ROW.padBottom +
+      ROW.bar,
+    0
+  )
+  // The column labels and the total take 22 each; the last 24 are slack.
+  return head + 22 + rows + 22 + (note ? 6 + linesOf(note, 7.5, TEXT_WIDTH) * 11 : 0) <= CONTENT_HEIGHT - 24
+}
+
+const QuestionHead = ({ question, text, measure }: QuestionProps) => {
+  const method = text.results.method(question)
+  return (
+    <View>
+      <View style={styles.questionHead}>
+        <Text style={styles.questionNumber}>{question.number}</Text>
+        <Lines measure={measure} width={TEXT_WIDTH} style={styles.questionTitle}>
+          {[{ text: question.title, weight: 600 }]}
+        </Lines>
+      </View>
+      {method ? (
+        <View style={styles.meta}>
+          <Lines measure={measure} width={TEXT_WIDTH} style={styles.text}>
+            {methodRuns(method)}
+          </Lines>
+        </View>
+      ) : null}
+      {question.status === 'canceled' ? null : (
+        <View style={styles.meta}>
+          <Lines measure={measure} width={TEXT_WIDTH} style={styles.text}>
+            {text.results.turnout(question)}
+          </Lines>
+        </View>
+      )}
+    </View>
+  )
+}
+
+const QuestionFoot = (props: QuestionProps) => {
+  const { question, text, measure } = props
+  const note = text.results.note(question)
+  return (
+    <View>
+      <TotalLine {...props} />
+      {question.status === 'empty' ? <Text style={[styles.tableNote, styles.note]}>{text.results.empty}</Text> : null}
+      {note ? (
+        <View style={styles.tableNote}>
+          <Lines measure={measure} width={TEXT_WIDTH} style={styles.note}>
+            {note}
+          </Lines>
+        </View>
+      ) : null}
+    </View>
+  )
+}
+
+/** A question whose result is a sentence: its votes were discarded, or its tally cannot be read. */
+const QuestionStatement = (props: QuestionProps) => {
+  const { question, text, measure } = props
+  const { canceled, unreadable } = text.results
+  return (
+    <View style={styles.question} wrap={false}>
+      <QuestionHead {...props} />
+      <View style={styles.statement}>
+        <Lines measure={measure} width={TEXT_WIDTH} style={styles.text}>
+          {question.status === 'canceled'
+            ? [{ text: canceled.tag, weight: 600 }, { text: ` ${canceled.body}` }]
+            : unreadable}
+        </Lines>
+      </View>
+    </View>
+  )
+}
+
+// Rows that stay with the head and with the total of a question split across pages.
+const ROWS_KEPT = 2
+
+const Question = ({
+  continuation: { Probe, Continued },
+  ...props
+}: QuestionProps & { continuation: ReturnType<typeof createContinuation> }) => {
+  const { question } = props
+  if (isStatement(question)) return <QuestionStatement {...props} />
+
+  const lines = question.rows.map((row, index) => <ResultLine key={index} {...props} row={row} />)
+  if (lines.length <= ROWS_KEPT * 2 || fitsOnPage(props)) {
     return (
-      <View wrap={false} style={styles.section}>
-        {heading}
-        {children}
+      <View style={styles.question} wrap={false}>
+        <QuestionHead {...props} />
+        <ColumnLabels {...props} />
+        {lines}
+        <QuestionFoot {...props} />
       </View>
     )
   }
-
   return (
-    <>
-      {heading}
-      <View style={styles.sectionBody}>{children}</View>
-    </>
+    <View style={styles.question}>
+      <View wrap={false}>
+        <Probe id={question.number} />
+        <QuestionHead {...props} />
+        <ColumnLabels {...props} />
+        {lines.slice(0, ROWS_KEPT)}
+      </View>
+      <Continued id={question.number}>
+        <ColumnLabels {...props} continued />
+      </Continued>
+      {lines.slice(ROWS_KEPT, -ROWS_KEPT)}
+      <View wrap={false}>
+        {lines.slice(-ROWS_KEPT)}
+        <QuestionFoot {...props} />
+      </View>
+    </View>
   )
 }
 
-const KeyValueList = ({ items }: { items: CertificateField[] }) => (
-  <View style={styles.keyValueTable}>
-    {items.map((item, index) => {
-      const isLast = index === items.length - 1
-      const rowStyle = shouldStackFieldValue(item.value) || item.helperText ? styles.fieldRowStacked : styles.fieldRow
+// ----------------------------------------------------------------------------------------- verification and the rest
 
-      return (
-        <View key={item.label} wrap={false} style={[rowStyle, isLast ? styles.lastFieldRow : {}]}>
-          <PdfText style={styles.fieldLabel}>{item.label}:</PdfText>
-          {item.kind === 'link' ? (
-            <View style={[styles.fieldValueStacked, styles.linkValueRow]}>
-              <PdfText style={styles.linkValueText}>{formatPdfFieldValue(item.value)}</PdfText>
-            </View>
-          ) : (
-            <View
-              style={
-                shouldStackFieldValue(item.value) || item.helperText ? styles.fieldValueStacked : styles.fieldValue
-              }
-            >
-              <PdfText>{formatPdfFieldValue(item.value)}</PdfText>
-              {item.helperText && <PdfText style={styles.fieldHelperText}>{item.helperText}</PdfText>}
-            </View>
-          )}
+/** The public record of every question: a QR code for whoever holds the report on paper, and a link to click. */
+const Verification = ({ report, text, measure }: VotingReportDocumentProps) => {
+  const linked = report.questions.flatMap(({ number, explorerUrl }) => (explorerUrl ? [{ number, explorerUrl }] : []))
+  // Rows of their own: react-pdf overlaps the lines of a wrapping row that a page break splits.
+  const rows = Array.from({ length: Math.ceil(linked.length / CODES_PER_ROW) }, (_, index) => (
+    <View key={index} style={styles.codes} wrap={false}>
+      {linked.slice(index * CODES_PER_ROW, (index + 1) * CODES_PER_ROW).map(({ number, explorerUrl }) => (
+        <View key={number} style={styles.code}>
+          <Text style={styles.codeLabel}>{text.results.question(number)}</Text>
+          <QrCode value={explorerUrl} size={CODE_SIZE} />
         </View>
-      )
-    })}
-  </View>
-)
-
-const BulletList = ({ items }: { items: string[] }) => (
-  <View>
-    {items.map((item, index) => (
-      <View key={`${item}-${index}`} style={styles.bulletRow}>
-        <PdfText style={styles.bulletMarker}>-</PdfText>
-        <PdfText style={styles.bulletText}>{item}</PdfText>
-      </View>
-    ))}
-  </View>
-)
-
-const NumberedList = ({ items }: { items: string[] }) => (
-  <View>
-    {items.map((item, index) => (
-      <View key={`${item}-${index}`} wrap={false} style={styles.bulletRow}>
-        <PdfText style={styles.bulletMarker}>{`${index + 1}.`}</PdfText>
-        <PdfText style={styles.bulletText}>{item}</PdfText>
-      </View>
-    ))}
-  </View>
-)
-
-const buildReportSections = (t: TFunction): ReportSection[] => [
-  {
-    title: t('process_pdf.document.sections.voting_system', { defaultValue: '1. Technical Framework' }),
-    href: `#${SECTION_IDS.s1}`,
-    page: SECTION_DEFAULT_PAGES[SECTION_IDS.s1],
-    pageId: SECTION_IDS.s1,
-  },
-  {
-    title: t('process_pdf.document.sections.general_information', { defaultValue: '2. General Information' }),
-    href: `#${SECTION_IDS.s2}`,
-    page: SECTION_DEFAULT_PAGES[SECTION_IDS.s2],
-    pageId: SECTION_IDS.s2,
-  },
-  {
-    title: t('process_pdf.document.sections.authentication', { defaultValue: '3. Authentication' }),
-    href: `#${SECTION_IDS.s3}`,
-    page: SECTION_DEFAULT_PAGES[SECTION_IDS.s3],
-    pageId: SECTION_IDS.s3,
-  },
-  {
-    title: t('process_pdf.document.sections.turnout_participation', { defaultValue: '4. Census and Participation' }),
-    href: `#${SECTION_IDS.s4}`,
-    page: SECTION_DEFAULT_PAGES[SECTION_IDS.s4],
-    pageId: SECTION_IDS.s4,
-  },
-  {
-    title: t('process_pdf.document.sections.voting_process', { defaultValue: '5. Questions and Results' }),
-    href: `#${SECTION_IDS.s5}`,
-    page: SECTION_DEFAULT_PAGES[SECTION_IDS.s5],
-    pageId: SECTION_IDS.s5,
-  },
-  {
-    title: t('process_pdf.document.sections.verification', { defaultValue: '6. Verification' }),
-    href: `#${SECTION_IDS.s6}`,
-    page: SECTION_DEFAULT_PAGES[SECTION_IDS.s6],
-    pageId: SECTION_IDS.s6,
-  },
-  {
-    title: t('process_pdf.document.sections.issuer', { defaultValue: '7. Issuer' }),
-    href: `#${SECTION_IDS.s7}`,
-    page: SECTION_DEFAULT_PAGES[SECTION_IDS.s7],
-    pageId: SECTION_IDS.s7,
-  },
-]
-
-const Paragraphs = ({
-  items,
-  style = styles.paragraph,
-}: {
-  items: string[]
-  style?: (typeof styles)[keyof typeof styles]
-}) => (
-  <View>
-    {items.map((item, index) => (
-      <PdfText key={`${item}-${index}`} style={style}>
-        {item}
-      </PdfText>
-    ))}
-  </View>
-)
-
-const getPercentageNumber = (percentage: string) => {
-  const value = Number(percentage.replace('%', '').replace(',', '.'))
-  if (!Number.isFinite(value)) return 0
-  return Math.max(0, Math.min(100, value))
-}
-
-const getResultBarWidth = (choice: CertificateChoice) => {
-  const percentage = getPercentageNumber(choice.percentage)
-  const hasVotes = (choice.numericVotes ?? 0) > 0
-  if (!hasVotes && percentage <= 0) return '0%'
-
-  return `${Math.max(percentage, 2)}%`
-}
-
-const ResultBarRow = ({
-  choice,
-  isWeighted,
-  notAvailableLabel,
-}: {
-  choice: CertificateChoice
-  isWeighted: boolean
-  notAvailableLabel: string
-}) => (
-  <View wrap={false} style={styles.resultRow}>
-    <View style={isWeighted ? [styles.resultOptionCell, styles.resultOptionCellWeighted] : styles.resultOptionCell}>
-      <PdfText style={styles.resultChoiceName}>{choice.name}</PdfText>
-      <View style={styles.resultBarTrack}>
-        <View style={[styles.resultBarFill, { width: getResultBarWidth(choice) }]} />
-      </View>
+      ))}
     </View>
-    <View style={isWeighted ? [styles.resultValueCell, styles.resultValueCellWeighted] : styles.resultValueCell}>
-      <PdfText style={styles.resultValueText}>
-        {isWeighted ? (choice.votingPower ?? choice.votes) : choice.votes}
-      </PdfText>
-    </View>
-    <View style={isWeighted ? [styles.resultShareCell, styles.resultShareCellWeighted] : styles.resultShareCell}>
-      <PdfText style={styles.resultShareText}>
-        {isWeighted ? (choice.castPowerPercentage ?? choice.percentage) : choice.percentage}
-      </PdfText>
-    </View>
-    {isWeighted && (
-      <View style={styles.resultEligibleShareCell}>
-        <PdfText style={styles.resultShareText}>{choice.eligiblePowerPercentage ?? notAvailableLabel}</PdfText>
-      </View>
-    )}
-  </View>
-)
-
-const getReportPageNumber = (pageNumber: number) => pageNumber - PREAMBLE_PAGE_COUNT
-
-const PageFooterLine = () => <View fixed style={styles.pageFooter} />
-
-// react-pdf v4 constraint: PdfText nodes that use the `render` prop must NOT have `lineHeight` in
-// their style — mixing `render` with `lineHeight` causes a layout crash in @react-pdf/renderer v4.
-// Both PageStartCapture and ReportPageNumber intentionally omit `lineHeight` from their styles.
-
-// Probe component for pass-1 page number capture. Only renders when onCapturePage is provided.
-const PageStartCapture = ({
-  pageId,
-  onCapturePage,
-}: {
-  pageId: string
-  onCapturePage?: (id: string, n: number) => void
-}) => {
-  if (!onCapturePage) return null
+  ))
   return (
-    <PdfText
-      style={styles.captureProbe}
-      render={({ pageNumber }) => {
-        onCapturePage(pageId, pageNumber)
-        return null
-      }}
-    />
-  )
-}
-
-const getIndexPageLabel = (pageId: string, capturedPages?: Record<string, number>): string => {
-  if (capturedPages && capturedPages[pageId] !== undefined) {
-    return String(capturedPages[pageId] - PREAMBLE_PAGE_COUNT)
-  }
-  return SECTION_DEFAULT_PAGES[pageId] ?? '?'
-}
-
-const ReportPageNumber = () => (
-  <View fixed style={styles.pageNumber}>
-    <PdfText render={({ pageNumber }) => `${getReportPageNumber(pageNumber)}`} style={styles.pageNumberText} />
-  </View>
-)
-
-// Splits the results intro around the process name so the name can be set in italics. Slicing at
-// the first match, unlike `split`, keeps the text after a repeated match (a process titled "The").
-// Without a match the whole intro comes first and the name is appended.
-const splitAroundReference = (text: string, reference: string): [string, string] => {
-  const start = text.indexOf(reference)
-  if (start === -1) return [text, '']
-  return [text.slice(0, start), text.slice(start + reference.length)]
-}
-
-const RunningHeader = () => (
-  <View fixed style={styles.runningHeader}>
-    <View style={styles.pageBrand}>
-      <Image src={vocdoniIcon} style={styles.pageBrandIcon} />
-    </View>
-  </View>
-)
-
-export const VotingCertificateDocument = ({ data, t, capturedPages, onCapturePage }: PdfDocumentProps) => {
-  const reportSections = buildReportSections(t)
-  const [votingProcessIntroBefore, votingProcessIntroAfter] = splitAroundReference(
-    data.votingProcessIntro,
-    data.eventReference
-  )
-  const formatVotingPowerShort = (power: string) =>
-    power === data.notAvailableLabel
-      ? data.notAvailableLabel
-      : t('process_pdf.voting_process.card.voting_power_short', {
-          defaultValue: '{{power}} voting power',
-          power,
-        })
-
-  return (
-    <Document>
-      <Page
-        size='A4'
-        style={styles.coverPage}
-        bookmark={t('process_pdf.document.bookmarks.index', { defaultValue: 'Index' })}
-      >
-        <View style={styles.coverContent}>
-          <View style={styles.header}>
-            <Image src={vocdoniLogo} style={styles.logo} />
-            <View style={styles.coverHairline} />
-            <View style={styles.titleBlock}>
-              <PdfText style={styles.titlePrefix} hyphenationCallback={(word) => [word]}>
-                {t('process_pdf.document.title_prefix', {
-                  defaultValue: 'TECHNICAL CERTIFICATION OF THE DIGITAL VOTING PROCESS',
-                })}
-              </PdfText>
-              <PdfText style={styles.titleProcess} hyphenationCallback={(word) => [word]}>
-                {data.eventReference}
-              </PdfText>
-            </View>
-            <PdfText style={styles.subtitle}>
-              {t('process_pdf.document.process_id', {
-                defaultValue: 'Process ID: {{process_id}}',
-                process_id: data.processId,
-              })}
-            </PdfText>
-          </View>
-
-          <View style={styles.coverIntroPanel}>
-            <Paragraphs items={data.introParagraphs} style={styles.coverParagraph} />
-            <PdfText style={styles.issuedLine}>
-              {t('process_pdf.document.issued_by', {
-                defaultValue:
-                  'Issued by Vocdoni (Synergize SL) on {{issue_date}} at {{issue_time}}, in its capacity as technical service provider.',
-                issue_date: data.issueDate,
-                issue_time: data.issueTime,
-              })}
-            </PdfText>
-          </View>
+    <View style={styles.section}>
+      <View wrap={false}>
+        <SectionTitle>{text.verification.title}</SectionTitle>
+        <View style={[styles.body, styles.paragraph]}>
+          <Lines measure={measure} width={TEXT_WIDTH} style={styles.text}>
+            {text.verification.intro}
+          </Lines>
         </View>
-      </Page>
+        {rows[0]}
+      </View>
+      {rows.slice(1)}
+      {linked.map(({ number, explorerUrl }) => (
+        <View key={number} style={styles.linkRow} wrap={false}>
+          <Text style={styles.linkNumber}>{number}</Text>
+          <Link src={explorerUrl} style={styles.link}>
+            {explorerUrl}
+          </Link>
+        </View>
+      ))}
+    </View>
+  )
+}
 
+const Technical = ({ text: { technical }, measure }: VotingReportDocumentProps) => (
+  <Section title={technical.title} wrap={false}>
+    <View style={styles.body}>
+      <View style={styles.frameRule} />
+      {technical.rows.map(({ label, value }, index) => (
+        <View key={label}>
+          <View style={styles.dataRow}>
+            <Text style={styles.dataLabel}>{label}</Text>
+            <Lines measure={measure} width={TEXT_WIDTH - DATA_LABEL_WIDTH} style={styles.dataValue}>
+              {value}
+            </Lines>
+          </View>
+          <RowRule last={index === technical.rows.length - 1} />
+        </View>
+      ))}
+    </View>
+  </Section>
+)
+
+/** What the issuer states and, beside it, where the organization signs. */
+const Closing = ({ text: { scope, signature }, measure }: VotingReportDocumentProps) => (
+  <View style={[styles.section, styles.closing]} wrap={false}>
+    <View style={styles.closingScope}>
+      <SectionTitle>{scope.title}</SectionTitle>
+      {scope.paragraphs.map((paragraph) => (
+        <View key={paragraph} style={styles.paragraph}>
+          <Lines measure={measure} width={SCOPE_WIDTH} style={styles.text}>
+            {paragraph}
+          </Lines>
+        </View>
+      ))}
+    </View>
+    <View style={styles.closingSignature}>
+      <SectionTitle>{signature.title}</SectionTitle>
+      <View style={styles.signatureSpace} />
+      <Text style={styles.signatureLabel}>{signature.sign}</Text>
+      {signature.fields.map((field) => (
+        <View key={field} style={styles.signatureField}>
+          <Text style={styles.note}>{field}</Text>
+          <View style={styles.signatureLine} />
+        </View>
+      ))}
+    </View>
+  </View>
+)
+
+/** The results report: the vote and its turnout, the results, how to verify them, and where the organization signs. */
+export const VotingReportDocument = (props: VotingReportDocumentProps) => {
+  const { report, text, language } = props
+  const continuation = createContinuation()
+  return (
+    <Document
+      title={`${text.title}. ${report.title}`}
+      author='Vocdoni (Synergize SL)'
+      subject={report.organization.name}
+      language={language}
+    >
       <Page size='A4' style={styles.page}>
-        <RunningHeader />
-        <PageFooterLine />
-        <ReportPageNumber />
-
-        <ReportSectionBlock title={t('process_pdf.document.index.title', { defaultValue: 'Index' })}>
-          <PdfText style={styles.indexIntro}>
-            {t('process_pdf.document.index.intro', {
-              defaultValue: 'This report is organized into the following sections:',
-            })}
-          </PdfText>
-          <View>
-            {reportSections.map((section) => (
-              <PdfLink key={section.title} src={section.href} style={styles.indexLink}>
-                <View wrap={false} style={styles.indexRow}>
-                  <PdfText style={styles.indexLabel}>{section.title}</PdfText>
-                  <View style={styles.indexLeader} />
-                  <PdfText style={styles.indexPage}>{getIndexPageLabel(section.pageId, capturedPages)}</PdfText>
-                </View>
-              </PdfLink>
-            ))}
-          </View>
-        </ReportSectionBlock>
-      </Page>
-
-      <Page
-        size='A4'
-        style={styles.page}
-        id={REPORT_PAGE_IDS.sectionsA}
-        bookmark={t('process_pdf.document.bookmarks.general_information', {
-          defaultValue: 'Technical Framework and General Information',
-        })}
-      >
-        <RunningHeader />
-        <PageFooterLine />
-        <ReportPageNumber />
-        {onCapturePage && <PageStartCapture pageId={REPORT_PAGE_IDS.sectionsA} onCapturePage={onCapturePage} />}
-
-        <ReportSectionBlock
-          sectionId={SECTION_IDS.s1}
-          onCapturePage={onCapturePage}
-          title={t('process_pdf.document.sections.voting_system', { defaultValue: '1. Technical Framework' })}
-        >
-          <Paragraphs items={data.votingSystemParagraphs} />
-          <BulletList items={data.votingSystemBullets} />
-          <PdfText style={styles.paragraph}>
-            {t('process_pdf.voting_system.executed_on', {
-              defaultValue: 'The process {{voting_process}} was executed on the {{blockchain_network}} infrastructure.',
-              voting_process: data.eventReference,
-              blockchain_network: data.blockchainNetwork,
-            })}
-          </PdfText>
-        </ReportSectionBlock>
-
-        <ReportSectionBlock
-          sectionId={SECTION_IDS.s2}
-          onCapturePage={onCapturePage}
-          title={t('process_pdf.document.sections.general_information', { defaultValue: '2. General Information' })}
-        >
-          <KeyValueList items={data.generalInformation} />
-        </ReportSectionBlock>
-
-        <ReportSectionBlock
-          sectionId={SECTION_IDS.s3}
-          onCapturePage={onCapturePage}
-          title={t('process_pdf.document.sections.authentication', { defaultValue: '3. Authentication' })}
-        >
-          <KeyValueList items={data.authentication} />
-        </ReportSectionBlock>
-
-        <ReportSectionBlock
-          sectionId={SECTION_IDS.s4}
-          onCapturePage={onCapturePage}
-          title={t('process_pdf.document.sections.turnout_participation', {
-            defaultValue: '4. Census and Participation',
-          })}
-        >
-          <KeyValueList items={data.censusParticipation} />
-          <PdfText style={styles.sectionLead}>{data.censusParticipationLead}</PdfText>
-        </ReportSectionBlock>
-      </Page>
-
-      <Page
-        size='A4'
-        style={styles.page}
-        id={REPORT_PAGE_IDS.sectionsB}
-        bookmark={t('process_pdf.document.bookmarks.voting_process', { defaultValue: 'Questions and Results' })}
-      >
-        <RunningHeader />
-        <PageFooterLine />
-        <ReportPageNumber />
-        {onCapturePage && <PageStartCapture pageId={REPORT_PAGE_IDS.sectionsB} onCapturePage={onCapturePage} />}
-
-        <ReportSectionBlock
-          wrap
-          sectionId={SECTION_IDS.s5}
-          onCapturePage={onCapturePage}
-          title={t('process_pdf.document.sections.voting_process', { defaultValue: '5. Questions and Results' })}
-        >
-          <PdfText style={styles.paragraph}>
-            {votingProcessIntroBefore}
-            <PdfText style={styles.italicText}>{data.eventReference}</PdfText>
-            {votingProcessIntroAfter}
-          </PdfText>
-          {data.resultsHiddenText ? (
-            <PdfText style={styles.smallText}>{data.resultsHiddenText}</PdfText>
-          ) : data.votingProcessQuestions.length > 0 ? (
-            data.votingProcessQuestions.map((question, index) => {
-              const countFields = [
-                question.blankVotes !== undefined && {
-                  label: t('process_pdf.voting_process.card.blank_votes', { defaultValue: 'Blank votes' }),
-                  // A weighted census counts weight here, worded as the card's other weights are.
-                  value: question.isWeighted ? formatVotingPowerShort(question.blankVotes) : question.blankVotes,
-                },
-              ].filter((field) => !!field)
-              const baseFields = question.isWeighted
-                ? [
-                    {
-                      label: data.questionTotalLabel,
-                      value: formatVotingPowerShort(question.votingPowerUsed),
-                    },
-                    {
-                      label: t('process_pdf.voting_process.card.outcome_label', { defaultValue: 'Voting method' }),
-                      value: question.votingMethod,
-                    },
-                    {
-                      label: t('process_pdf.census.counting_basis', { defaultValue: 'Counting basis' }),
-                      value: question.countingBasisLabel,
-                    },
-                    {
-                      label: t('process_pdf.turnout.submitted_ballots', { defaultValue: 'Submitted ballots' }),
-                      value: t('process_pdf.voting_process.card.submitted_ballots_short', {
-                        defaultValue: '{{ballots}} ballots',
-                        ballots: question.submittedBallots,
-                      }),
-                    },
-                    {
-                      label: t('process_pdf.census.eligible_voting_power', {
-                        defaultValue: 'Total eligible voting power',
-                      }),
-                      value: formatVotingPowerShort(question.eligibleVotingPower),
-                    },
-                  ]
-                : [
-                    {
-                      label: data.questionTotalLabel,
-                      value: t('process_pdf.voting_process.card.participation_short', {
-                        defaultValue: '{{votes}} votes',
-                        votes: question.totalVotes,
-                      }),
-                    },
-                    {
-                      label: t('process_pdf.voting_process.card.outcome_label', { defaultValue: 'Voting method' }),
-                      value: question.votingMethod,
-                    },
-                    {
-                      label: t('process_pdf.census.counting_basis', { defaultValue: 'Counting basis' }),
-                      value: question.countingBasisLabel,
-                    },
-                  ]
-              const summaryFields = [...baseFields, ...countFields]
-
-              const resultRows = question.choices.map((choice) => (
-                <ResultBarRow
-                  key={`${choice.name}-${choice.votes}-result`}
-                  choice={choice}
-                  isWeighted={question.isWeighted}
-                  notAvailableLabel={data.notAvailableLabel}
-                />
-              ))
-
-              if (question.canceledText)
-                return (
-                  <View key={`${question.question}-${index}`} wrap={false} style={styles.questionCard}>
-                    <PdfText style={styles.questionTitle}>{question.question}</PdfText>
-                    <PdfText style={styles.smallText}>{question.canceledText}</PdfText>
-                  </View>
-                )
-
-              return (
-                <View
-                  key={`${question.question}-${index}`}
-                  wrap={canSplitQuestionCard(question)}
-                  style={styles.questionCard}
-                >
-                  <View wrap={false}>
-                    <PdfText style={styles.questionTitle}>{question.question}</PdfText>
-                    <View style={styles.questionSummaryRow}>
-                      {summaryFields.map((field) => (
-                        <View key={`${question.question}-${field.label}`} style={styles.questionSummaryPill}>
-                          <PdfText style={styles.questionSummaryLabel}>{field.label}</PdfText>
-                          <PdfText style={styles.questionSummaryValue}>{field.value}</PdfText>
-                        </View>
-                      ))}
-                      {question.identifiedTurnout && (
-                        <View style={styles.questionTurnoutRow}>
-                          <PdfText style={styles.questionSummaryValue}>{question.identifiedTurnout.voted}</PdfText>
-                          <PdfText style={styles.questionSummaryValue}>{question.identifiedTurnout.abstention}</PdfText>
-                        </View>
-                      )}
-                    </View>
-                    <PdfText style={styles.questionResultsLabel}>
-                      {t('process_pdf.voting_process.card.results', { defaultValue: 'Results:' })}
-                    </PdfText>
-                    {question.choices.length > 0 ? (
-                      <View style={styles.resultTable}>
-                        <View style={styles.resultHeaderRow}>
-                          <PdfText
-                            style={
-                              question.isWeighted
-                                ? [styles.resultHeaderOption, styles.resultHeaderOptionWeighted]
-                                : styles.resultHeaderOption
-                            }
-                          >
-                            {t('process_pdf.voting_process.card.option', { defaultValue: 'Option' })}
-                          </PdfText>
-                          <PdfText
-                            style={
-                              question.isWeighted
-                                ? [styles.resultHeaderVotes, styles.resultHeaderVotesWeighted]
-                                : styles.resultHeaderVotes
-                            }
-                          >
-                            {data.resultValueLabel}
-                          </PdfText>
-                          <PdfText
-                            style={
-                              question.isWeighted
-                                ? [styles.resultHeaderShare, styles.resultHeaderShareWeighted]
-                                : styles.resultHeaderShare
-                            }
-                          >
-                            {question.isWeighted
-                              ? t('process_pdf.voting_process.card.share_cast_power', {
-                                  defaultValue: 'Share of cast power',
-                                })
-                              : t('process_pdf.voting_process.card.share_votes', { defaultValue: 'Share of votes' })}
-                          </PdfText>
-                          {question.isWeighted && (
-                            <PdfText style={styles.resultHeaderEligibleShare}>
-                              {t('process_pdf.voting_process.card.share_eligible_power', {
-                                defaultValue: 'Share of eligible power',
-                              })}
-                            </PdfText>
-                          )}
-                        </View>
-                        {resultRows.slice(0, QUESTION_HEAD_RESULT_ROWS)}
-                      </View>
-                    ) : (
-                      <PdfText style={styles.smallText}>{data.notAvailableLabel}</PdfText>
-                    )}
-                  </View>
-                  {resultRows.slice(QUESTION_HEAD_RESULT_ROWS)}
-                </View>
-              )
-            })
-          ) : (
-            <PdfText style={styles.smallText}>{data.notAvailableLabel}</PdfText>
-          )}
-        </ReportSectionBlock>
-
-        <ReportSectionBlock
-          wrap={data.verification.length > MAX_UNSPLIT_VERIFICATION_ROWS}
-          sectionId={SECTION_IDS.s6}
-          onCapturePage={onCapturePage}
-          title={t('process_pdf.document.sections.verification', { defaultValue: '6. Verification' })}
-        >
-          <PdfText style={styles.paragraph}>
-            {t('process_pdf.verification.paragraph', {
-              defaultValue:
-                'All process data has been recorded on a blockchain-based infrastructure and may be independently verified through the following public explorer:',
-            })}
-          </PdfText>
-          <KeyValueList items={data.verification} />
-          <PdfText
-            minPresenceAhead={SECTION_HEADING_MIN_PRESENCE_AHEAD}
-            style={[styles.paragraph, styles.afterBoxText]}
-          >
-            {t('process_pdf.verification.procedure_title', { defaultValue: 'Verification Procedure' })}
-          </PdfText>
-          <NumberedList items={data.verificationProcedures} />
-        </ReportSectionBlock>
-      </Page>
-      <Page
-        size='A4'
-        style={styles.page}
-        wrap
-        id={REPORT_PAGE_IDS.sectionsC}
-        bookmark={t('process_pdf.document.bookmarks.issuer', { defaultValue: 'Issuer' })}
-      >
-        <RunningHeader />
-        <PageFooterLine />
-        <ReportPageNumber />
-        {onCapturePage && <PageStartCapture pageId={REPORT_PAGE_IDS.sectionsC} onCapturePage={onCapturePage} />}
-        <ReportSectionBlock
-          sectionId={SECTION_IDS.s7}
-          onCapturePage={onCapturePage}
-          title={t('process_pdf.document.sections.issuer', { defaultValue: '7. Issuer' })}
-        >
-          <KeyValueList items={data.issuer} />
-          <PdfText style={[styles.paragraph, styles.afterBoxText]}>
-            {t('process_pdf.issuer.paragraph', {
-              defaultValue: 'Issued on behalf of the organizing entity in its role as technical service provider.',
-            })}
-          </PdfText>
-        </ReportSectionBlock>
-
-        <View wrap={false} style={styles.legalNotice}>
-          <PdfText style={styles.footerTitle}>
-            {t('process_pdf.disclaimer.title', { defaultValue: 'Disclaimer' })}
-          </PdfText>
-          <PdfText style={styles.footerParagraph}>
-            {t('process_pdf.disclaimer.paragraph_1', {
-              defaultValue:
-                'This document constitutes a technical certification derived from data recorded on the Vocdoni infrastructure.',
-            })}
-          </PdfText>
-          <PdfText style={styles.footerParagraph}>
-            {t('process_pdf.disclaimer.paragraph_2', {
-              defaultValue:
-                'The technical service provider assumes no responsibility for organizer-provided input data, including census composition, voter weights, legal interpretation of results, or compliance with applicable legal or regulatory frameworks.',
-            })}
-          </PdfText>
-          <PdfText style={styles.footerParagraph}>
-            {t('process_pdf.disclaimer.paragraph_3', {
-              defaultValue:
-                'Responsibility for legal interpretation and use of this certification rests solely with the requesting organization.',
-            })}
-          </PdfText>
-        </View>
+        <RunningHead {...props} />
+        <Footer {...props} />
+        <Masthead {...props} />
+        <Turnout {...props} />
+        <Section title={text.results.title}>
+          {report.questions.map((question) => (
+            <Question key={question.number} {...props} question={question} continuation={continuation} />
+          ))}
+        </Section>
+        <Verification {...props} />
+        <Technical {...props} />
+        <Closing {...props} />
       </Page>
     </Document>
   )

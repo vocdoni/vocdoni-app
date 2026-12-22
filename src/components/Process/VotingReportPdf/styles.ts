@@ -1,515 +1,155 @@
-import * as ReactPDF from '@react-pdf/renderer'
+import { StyleSheet } from '@react-pdf/renderer'
+import { FIGURES, SANS } from './fonts'
 
-const { StyleSheet } = ReactPDF
+// One column in black ink, with a wide left margin for filing. Text sits on a few fixed line heights, so rows and
+// paragraphs keep one rhythm down the page. All measures are points.
+
+const PAGE = { width: 595.28, height: 841.89 }
+/** `hang` is the column, inside the left margin, where section titles start and question numbers hang. */
+const GRID = { left: 62, hang: 24, right: 56, top: 72, bottom: 66 }
+export const FULL_WIDTH = PAGE.width - GRID.left - GRID.right
+export const TEXT_WIDTH = FULL_WIDTH - GRID.hang
+export const SCOPE_WIDTH = 240
+/** Where the footer's margin starts: nothing else is drawn below. */
+export const CONTENT_BOTTOM = PAGE.height - GRID.bottom
+export const CONTENT_HEIGHT = CONTENT_BOTTOM - GRID.top
+
+// The app's untinted neutrals (src/theme/colors.ts). No accent: colour would single something out.
+export const INK = '#171717'
+const SOFT = '#4d4d4d'
+const HAIR = '#c9c9c9'
+const BAR = '#6b6b6b'
+
+/** Column widths of a results table: result, share, and the second share of a multiple choice. */
+export const COLS = { value: 72, share: 78, baseShare: 82 }
+/** Column widths of the turnout: "at least", count, share, and what the share is of. Ranges take more room. */
+export const TURNOUT_COLS = {
+  exact: { qualifier: 64, count: 62, share: 60, base: 96 },
+  range: { qualifier: 0, count: 100, share: 92, base: 124 },
+}
+/** Between a share and what it is of. */
+export const BASE_GAP = 5
+export const DATA_LABEL_WIDTH = 150
+export const CODES_PER_ROW = 7
+/** Free space between a name or label and the figures to its right. */
+export const GUTTER = 12
+export const ROW = { padTop: 5, line: 13, padBottom: 4, bar: 2 }
+export const CODE_SIZE = 42
+
+const line = (size: number, leading: number) => ({ fontSize: size, lineHeight: leading / size })
 
 export const styles = StyleSheet.create({
   page: {
-    paddingHorizontal: 56,
-    paddingTop: 36,
-    paddingBottom: 56,
-    fontFamily: 'Helvetica',
-    fontSize: 9.25,
-    color: '#172033',
-    backgroundColor: '#fbfcfe',
+    paddingTop: GRID.top,
+    paddingBottom: GRID.bottom,
+    paddingLeft: GRID.left,
+    paddingRight: GRID.right,
+    fontFamily: SANS,
+    color: INK,
+    ...line(9, 14),
   },
-  coverPage: {
-    paddingHorizontal: 62,
-    paddingTop: 52,
-    paddingBottom: 52,
-    fontFamily: 'Helvetica',
-    fontSize: 10,
-    color: '#172033',
-    backgroundColor: '#fbfcfe',
-  },
-  coverHairline: {
-    width: 52,
-    height: 3,
-    backgroundColor: '#18a3a8',
-    marginBottom: 20,
-  },
-  header: {
-    marginBottom: 28,
-    alignItems: 'flex-start',
-  },
-  coverContent: {
-    flexGrow: 1,
-    justifyContent: 'space-between',
-  },
-  runningHeader: {
-    flexDirection: 'row',
-    justifyContent: 'flex-start',
-    alignItems: 'center',
-    marginBottom: 26,
-    paddingBottom: 11,
-    borderBottomWidth: 1,
-    borderBottomColor: '#dde3eb',
-  },
-  pageBrand: {
-    alignItems: 'flex-start',
-  },
-  pageBrandIcon: {
-    width: 18,
-    height: 18,
-    objectFit: 'contain',
-  },
-  logo: {
-    width: 128,
-    height: 28,
-    objectFit: 'contain',
-    marginBottom: 28,
-  },
-  titleBlock: {
-    alignItems: 'flex-start',
-    maxWidth: 420,
-  },
-  titlePrefix: {
-    fontSize: 23,
-    fontWeight: 700,
-    lineHeight: 1.06,
-    color: '#111827',
-    textAlign: 'left',
-  },
-  titleProcess: {
-    fontSize: 24,
-    fontWeight: 700,
-    color: '#18a3a8',
-    textAlign: 'left',
-    lineHeight: 1.12,
-    marginTop: 10,
-  },
-  subtitle: {
-    fontSize: 8.5,
-    color: '#697386',
-    textAlign: 'left',
-    marginTop: 16,
-    paddingTop: 12,
-    borderTopWidth: 1,
-    borderTopColor: '#d8dee8',
-    lineHeight: 1.3,
-  },
-  coverIntroPanel: {
-    marginTop: 'auto',
-    paddingTop: 18,
-    borderTopWidth: 1,
-    borderTopColor: '#d8dee8',
-  },
-  issuedLine: {
-    marginTop: 10,
-    fontSize: 8.5,
-    color: '#4b5563',
-    lineHeight: 1.3,
-  },
-  section: {
-    marginBottom: 18,
-    paddingTop: 1,
-  },
-  // A wrapping section's heading and body, laid out as siblings (see ReportSectionBlock).
-  sectionHeading: {
-    paddingTop: 1,
-  },
-  sectionBody: {
-    marginBottom: 18,
-  },
-  sectionTitle: {
-    fontSize: 12.5,
-    fontWeight: 700,
-    color: '#111827',
-    marginBottom: 10,
-    paddingBottom: 6,
-    borderBottomWidth: 1,
-    borderBottomColor: '#18a3a8',
-  },
-  sectionLead: {
+
+  // Running head and footer
+  head: { position: 'absolute', top: 36, left: GRID.left, right: GRID.right },
+  headRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
+  headText: { ...line(7.5, 10), color: SOFT },
+  headTitle: { flex: 1, marginRight: 24, maxLines: 1, textOverflow: 'ellipsis' },
+  headRule: { marginTop: 6, height: 0.5, backgroundColor: HAIR },
+  foot: { position: 'absolute', bottom: 34, left: GRID.left, right: GRID.right },
+  footRule: { height: 0.5, backgroundColor: HAIR, marginBottom: 6 },
+  footText: { ...line(7.5, 10), color: SOFT },
+  footRow: { flexDirection: 'row', justifyContent: 'space-between' },
+  footPage: { ...line(7.5, 10), color: INK, fontFamily: FIGURES },
+
+  // Masthead (first page)
+  masthead: { marginTop: -40 },
+  mastRule: { marginTop: 10, height: 1.5, backgroundColor: INK },
+  docTypeRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 26 },
+  docType: { ...line(10.5, 14), fontWeight: 600 },
+  issued: { ...line(9, 14), color: SOFT },
+  title: { lineHeight: 1.25 },
+  organization: { ...line(12, 18) },
+  mastText: { marginTop: 4 },
+  facts: { marginTop: 12 },
+  /** Running text: paragraphs are broken into lines by `Lines`, so every space keeps its natural width. */
+  text: { ...line(9, 14) },
+
+  // Sections
+  section: { marginTop: 22 },
+  sectionRule: { height: 1, backgroundColor: INK },
+  sectionTitle: { ...line(13, 18), fontWeight: 600, marginTop: 6, marginBottom: 8 },
+  body: { marginLeft: GRID.hang },
+  paragraph: { marginBottom: 6 },
+  note: { ...line(7.5, 11), color: SOFT },
+
+  // Ledger rows (turnout, technical data)
+  ledgerRow: { flexDirection: 'row', alignItems: 'baseline', paddingTop: 5, paddingBottom: 4 },
+  ledgerRule: { height: 0.5, backgroundColor: HAIR },
+  frameRule: { height: 0.75, backgroundColor: INK },
+  ledgerLabel: { ...line(9.5, 13) },
+  qualifier: { textAlign: 'right', ...line(9, 13), color: SOFT },
+  figure: { textAlign: 'right', fontFamily: FIGURES, ...line(9.5, 13) },
+  figureShare: { textAlign: 'right', fontFamily: FIGURES, ...line(9.5, 13) },
+  figureBase: { paddingLeft: BASE_GAP },
+  figureBaseText: { ...line(9, 13), color: SOFT },
+
+  turnoutNote: { marginTop: 7 },
+
+  // Questions
+  question: { marginBottom: 20 },
+  questionHead: { flexDirection: 'row' },
+  questionNumber: { width: GRID.hang, ...line(11, 15), fontWeight: 600, fontFamily: FIGURES },
+  questionTitle: { ...line(11, 15) },
+  meta: { marginLeft: GRID.hang, marginTop: 3 },
+
+  // Results table
+  columns: { flexDirection: 'row', alignItems: 'flex-end', marginLeft: GRID.hang, marginTop: 8, paddingBottom: 4 },
+  columnsRule: { marginLeft: GRID.hang, height: 0.75, backgroundColor: INK },
+  columnLabel: { ...line(7.5, 10), color: SOFT },
+  columnOption: { flex: 1 },
+  columnValue: { width: COLS.value, textAlign: 'right' },
+  columnShare: { width: COLS.share, textAlign: 'right' },
+  columnBaseShare: { width: COLS.baseShare, textAlign: 'right' },
+  row: { flexDirection: 'row', marginLeft: GRID.hang, paddingTop: ROW.padTop, paddingBottom: ROW.padBottom },
+  name: { ...line(9.5, ROW.line) },
+  value: { width: COLS.value, textAlign: 'right', fontFamily: FIGURES, ...line(9.5, ROW.line) },
+  share: { width: COLS.share, textAlign: 'right', fontFamily: FIGURES, ...line(9.5, ROW.line) },
+  baseShare: { width: COLS.baseShare, textAlign: 'right', fontFamily: FIGURES, ...line(9.5, ROW.line) },
+  strong: { fontWeight: 600 },
+  barZone: { marginLeft: GRID.hang, height: ROW.bar },
+  barTrack: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 0.5, backgroundColor: HAIR },
+  barFill: { position: 'absolute', left: 0, bottom: 0, height: ROW.bar, backgroundColor: BAR },
+  totalRule: { marginLeft: GRID.hang, height: 0.75, backgroundColor: INK },
+  statement: {
+    marginLeft: GRID.hang,
     marginTop: 8,
-    marginBottom: 0,
-    color: '#3f4b5f',
-    lineHeight: 1.3,
-  },
-  keyValueTable: {
-    borderWidth: 1,
-    borderColor: '#dfe5ee',
-    borderRadius: 2,
-    overflow: 'hidden',
-    backgroundColor: '#ffffff',
-    marginBottom: 10,
-  },
-  fieldRow: {
-    flexDirection: 'row',
-    gap: 14,
-    paddingVertical: 6.5,
-    paddingHorizontal: 9,
-    borderBottomWidth: 1,
-    borderBottomColor: '#edf1f6',
-    alignItems: 'flex-start',
-  },
-  fieldRowStacked: {
-    flexDirection: 'column',
-    gap: 3,
-    paddingVertical: 6.5,
-    paddingHorizontal: 9,
-    borderBottomWidth: 1,
-    borderBottomColor: '#edf1f6',
-  },
-  lastFieldRow: {
-    borderBottomWidth: 0,
-  },
-  fieldLabel: {
-    width: '37%',
-    fontWeight: 700,
-    color: '#4b5563',
-    fontSize: 8,
-    textTransform: 'uppercase',
-    letterSpacing: 0.4,
-  },
-  fieldValue: {
-    flexGrow: 1,
-    flexShrink: 1,
-    minWidth: 0,
-    width: '63%',
-    color: '#172033',
-    wordBreak: 'break-all',
-  },
-  fieldValueStacked: {
-    width: '100%',
-    color: '#172033',
-  },
-  fieldHelperText: {
-    marginTop: 3,
-    fontSize: 7.6,
-    lineHeight: 1.35,
-    color: '#5f6b7a',
-  },
-  linkValueRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 1.5,
-  },
-  linkValueText: {
-    flexGrow: 1,
-    flexShrink: 1,
-    minWidth: 0,
-    color: '#0f7f86',
-    fontWeight: 700,
-    wordBreak: 'break-all',
-  },
-  paragraph: {
-    marginBottom: 7.5,
-    color: '#2f3a4c',
-    lineHeight: 0.9,
-  },
-  coverParagraph: {
-    marginBottom: 7.5,
-    color: '#2f3a4c',
-    lineHeight: 1.3,
-    fontSize: 8.5,
-  },
-  afterBoxText: {
-    marginTop: 1,
-  },
-  italicText: {
-    fontStyle: 'italic',
-  },
-  bulletRow: {
-    flexDirection: 'row',
-    gap: 9,
-    marginBottom: 4.5,
-  },
-  bulletMarker: {
-    width: 10,
-    flexShrink: 0,
-    color: '#18a3a8',
-    fontWeight: 700,
-  },
-  bulletText: {
-    flex: 1,
-    color: '#2f3a4c',
-  },
-  questionCard: {
-    marginTop: 12,
-    marginBottom: 10,
-    paddingVertical: 12,
-    paddingHorizontal: 13,
-    borderWidth: 1,
-    borderStyle: 'solid',
-    borderColor: '#e1e7ef',
-    borderRadius: 3,
-    backgroundColor: '#ffffff',
-  },
-  questionTitle: {
-    fontSize: 11,
-    fontWeight: 700,
-    color: '#111827',
-    marginBottom: 5,
-  },
-  questionMeta: {
-    fontSize: 8.5,
-    color: '#5f6b7a',
-    marginBottom: 5,
-  },
-  questionResultsLabel: {
-    fontSize: 8,
-    color: '#697386',
-    marginTop: 4,
-    marginBottom: 5,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-  },
-  questionSummaryRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    marginBottom: 8,
-  },
-  questionSummaryPill: {
-    flexGrow: 1,
-    flexBasis: '30%',
-    minWidth: 0,
-    paddingVertical: 4.5,
-    paddingHorizontal: 7,
-    backgroundColor: '#f3f6fa',
-    borderRadius: 2,
-  },
-  questionTurnoutRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    columnGap: 12,
-    rowGap: 2,
-    flexBasis: '100%',
-    paddingVertical: 4.5,
-    paddingHorizontal: 7,
-    backgroundColor: '#f3f6fa',
-    borderRadius: 2,
-  },
-  questionSummaryVotesPill: {
-    width: '30%',
-  },
-  questionSummaryOutcomePill: {
-    width: '66%',
-    flexShrink: 1,
-    minWidth: 0,
-  },
-  questionSummaryLabel: {
-    fontSize: 7.25,
-    color: '#697386',
-    textTransform: 'uppercase',
-    letterSpacing: 0.35,
-    marginBottom: 2,
-  },
-  questionSummaryValue: {
-    fontSize: 8.75,
-    color: '#172033',
-    fontWeight: 700,
-    lineHeight: 1.25,
-  },
-  questionOutcome: {
-    fontSize: 8.5,
-    color: '#172033',
-    marginTop: 7,
-    paddingTop: 6,
-    borderTopWidth: 1,
-    borderTopColor: '#edf1f6',
-  },
-  indexIntro: {
-    marginBottom: 14,
-    color: '#4b5563',
-    lineHeight: 1.3,
-  },
-  indexRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    minHeight: 30,
-    paddingVertical: 7,
-  },
-  indexLabel: {
-    flexShrink: 0,
-    paddingRight: 8,
-    fontSize: 9.5,
-    lineHeight: 1.25,
-    color: '#172033',
-  },
-  indexLeader: {
-    flexGrow: 1,
-    flexShrink: 1,
-    height: 1,
-    marginRight: 8,
-    marginBottom: 2,
-    borderBottomWidth: 1,
-    borderBottomStyle: 'dotted',
-    borderBottomColor: '#a8b3c2',
-  },
-  indexPage: {
-    width: 20,
-    textAlign: 'right',
-    color: '#172033',
-    fontSize: 9,
-    fontWeight: 400,
-  },
-  indexLink: {
-    color: '#172033',
-    textDecoration: 'none',
-  },
-  resultTable: {
-    borderTopWidth: 1,
-    borderTopColor: '#e1e7ef',
-  },
-  resultHeaderRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    paddingVertical: 5,
-    borderBottomWidth: 1,
-    borderBottomColor: '#e8edf4',
-  },
-  resultHeaderOption: {
-    width: '64%',
-    fontSize: 7.25,
-    fontWeight: 700,
-    color: '#697386',
-    textTransform: 'uppercase',
-    letterSpacing: 0.45,
-  },
-  resultHeaderOptionWeighted: {
-    width: '40%',
-  },
-  resultHeaderVotes: {
-    width: '13%',
-    fontSize: 7.25,
-    fontWeight: 700,
-    textAlign: 'right',
-    color: '#697386',
-    textTransform: 'uppercase',
-    letterSpacing: 0.45,
-  },
-  resultHeaderVotesWeighted: {
-    width: '16%',
-  },
-  resultHeaderShare: {
-    width: '17%',
-    fontSize: 7.25,
-    fontWeight: 700,
-    textAlign: 'right',
-    color: '#697386',
-    textTransform: 'uppercase',
-    letterSpacing: 0.45,
-  },
-  resultHeaderShareWeighted: {
-    width: '18%',
-  },
-  resultHeaderEligibleShare: {
-    width: '20%',
-    fontSize: 7.25,
-    fontWeight: 700,
-    textAlign: 'right',
-    color: '#697386',
-    textTransform: 'uppercase',
-    letterSpacing: 0.45,
-  },
-  resultRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    paddingVertical: 6.25,
-    borderBottomWidth: 1,
-    borderBottomColor: '#edf1f6',
-  },
-  resultOptionCell: {
-    width: '64%',
-  },
-  resultOptionCellWeighted: {
-    width: '40%',
-  },
-  resultValueCell: {
-    width: '13%',
-  },
-  resultValueCellWeighted: {
-    width: '16%',
-  },
-  resultShareCell: {
-    width: '17%',
-  },
-  resultShareCellWeighted: {
-    width: '18%',
-  },
-  resultEligibleShareCell: {
-    width: '20%',
-  },
-  resultChoiceName: {
-    fontSize: 8.7,
-    color: '#2f3a4c',
-    marginBottom: 4,
-  },
-  resultValueText: {
-    fontSize: 8.75,
-    color: '#111827',
-    textAlign: 'right',
-    fontWeight: 700,
-  },
-  resultShareText: {
-    fontSize: 8.5,
-    color: '#3f4b5f',
-    textAlign: 'right',
-  },
-  resultBarTrack: {
-    height: 4,
-    width: '100%',
-    backgroundColor: '#edf2f7',
-    borderRadius: 2,
-  },
-  resultBarFill: {
-    height: 4,
-    backgroundColor: '#18a3a8',
-    borderRadius: 2,
-  },
-  legalNotice: {
-    marginTop: 'auto',
-    paddingTop: 12,
-    borderTopWidth: 1,
-    borderTopColor: '#d8dee8',
-  },
-  pageFooter: {
-    position: 'absolute',
-    left: 56,
-    right: 56,
-    bottom: 39,
-    borderTopWidth: 1,
-    borderTopColor: '#c7d0dd',
-  },
-  pageNumber: {
-    position: 'absolute',
-    bottom: 22,
-    left: 56,
-    right: 56,
-  },
-  pageNumberText: {
-    textAlign: 'center',
-    color: '#111827',
-    fontSize: 10,
-    fontWeight: 300,
-  },
-  footerTitle: {
-    fontSize: 8.5,
-    fontWeight: 700,
-    color: '#111827',
-    marginBottom: 4,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-  },
-  footerParagraph: {
-    fontSize: 7.25,
-    color: '#4b5563',
-    marginBottom: 3,
-    lineHeight: 1.25,
-  },
-  smallText: {
-    fontSize: 9,
-    color: '#697386',
-  },
-  // Zero-size invisible text node used as a layout probe to capture the PDF page number
-  // a section block lands on. Must NOT include lineHeight (react-pdf v4 render-prop constraint).
-  captureProbe: {
-    fontSize: 0,
-    height: 0,
-    position: 'absolute',
-  },
+    paddingTop: 7,
+    paddingBottom: 7,
+    borderTopWidth: 0.75,
+    borderBottomWidth: 0.75,
+    borderColor: INK,
+  },
+  tableNote: { marginLeft: GRID.hang, marginTop: 6 },
+
+  // Technical data
+  dataRow: { flexDirection: 'row', paddingTop: 2.5, paddingBottom: 2.5 },
+  dataLabel: { width: DATA_LABEL_WIDTH, ...line(8.5, 12), color: SOFT },
+  dataValue: { ...line(8.5, 12) },
+
+  // Verification: one QR code per question
+  codes: { flexDirection: 'row', marginLeft: GRID.hang, marginTop: 4 },
+  code: { width: TEXT_WIDTH / CODES_PER_ROW, marginBottom: 8 },
+  codeLabel: { ...line(7.5, 11), color: SOFT, marginBottom: 3 },
+  linkRow: { flexDirection: 'row' },
+  linkNumber: { width: GRID.hang, ...line(7, 11), fontFamily: FIGURES, color: SOFT },
+  link: { ...line(7, 11), color: INK, textDecoration: 'none' },
+
+  // Closing: scope and signature side by side
+  closing: { flexDirection: 'row' },
+  closingScope: { width: SCOPE_WIDTH, marginRight: 26 },
+  closingSignature: { flex: 1 },
+  signatureSpace: { height: 58, borderBottomWidth: 0.75, borderBottomColor: INK },
+  signatureLabel: { ...line(7.5, 11), color: SOFT, marginTop: 4 },
+  signatureField: { flexDirection: 'row', alignItems: 'flex-end', marginTop: 12 },
+  signatureLine: { flex: 1, marginLeft: 6, borderBottomWidth: 0.5, borderBottomColor: HAIR },
 })
