@@ -15,11 +15,9 @@ export type AppEnv = {
   title?: string
   STRIPE_PUBLIC_KEY?: string
   SAAS_URL?: string
-  OAUTH_URL?: string
   PRIORITY_SUPPORT_PHONE?: string
   CALCOM_EVENT_SLUG?: string
   VIDEO_TUTORIAL?: Record<string, string>
-  GTM_CONTAINER_ID?: string
   PLAUSIBLE_DOMAIN?: string
   POSTHOG_KEY?: string
   POSTHOG_HOST?: string
@@ -42,8 +40,8 @@ export type AppEnv = {
   SHOW_ORG_LOGO?: boolean
   // When true, the anonymous voting option is not offered in the process wizard.
   DISABLE_ANONYMOUS_VOTING?: boolean
-  // When true, the process wizard offers question-by-question voting. It only hides UI: the API accepts the
-  // mode from any manager, and existing question-by-question votes are managed whatever it says.
+  // When true (the default), the process wizard offers question-by-question voting. It only hides UI: the API
+  // accepts the mode from any manager, and existing question-by-question votes are managed whatever it says.
   QUESTION_BY_QUESTION?: boolean
   // The certificate gateway, port included (e.g. https://cert.vocdoni.io:15140). Unset hides the
   // "digital certificate" voter sign-in option.
@@ -225,11 +223,9 @@ export const buildAppEnv = (env: EnvSource = {}): AppEnvObject => {
     APP_URL: env.APP_URL,
     STRIPE_PUBLIC_KEY: env.STRIPE_PUBLIC_KEY,
     SAAS_URL: trimTrailingSlash(env.SAAS_URL || 'https://saas-api-dev.vocdoni.net'),
-    OAUTH_URL: env.OAUTH_URL || 'https://oauth.vocdoni.io',
     PRIORITY_SUPPORT_PHONE: env.PRIORITY_SUPPORT_PHONE,
     CALCOM_EVENT_SLUG: env.CALCOM_EVENT_SLUG,
     VIDEO_TUTORIAL: resolveVideoTutorials(env.VIDEO_TUTORIAL),
-    GTM_CONTAINER_ID: env.GTM_CONTAINER_ID,
     PLAUSIBLE_DOMAIN: env.PLAUSIBLE_DOMAIN,
     POSTHOG_KEY: env.POSTHOG_KEY,
     POSTHOG_HOST: trimTrailingSlash(env.POSTHOG_HOST || 'https://eu.i.posthog.com'),
@@ -266,7 +262,7 @@ export const buildAppEnv = (env: EnvSource = {}): AppEnvObject => {
     PRIMARY_COLOR: resolvePrimaryColor(env.PRIMARY_COLOR),
     SHOW_ORG_LOGO: env.SHOW_ORG_LOGO === 'true',
     DISABLE_ANONYMOUS_VOTING: env.DISABLE_ANONYMOUS_VOTING === 'true',
-    QUESTION_BY_QUESTION: env.QUESTION_BY_QUESTION === 'true',
+    QUESTION_BY_QUESTION: !['false', '0'].includes(env.QUESTION_BY_QUESTION?.trim().toLowerCase() ?? ''),
     CERT_GATEWAY_URL: resolveCertGatewayUrl(env.CERT_GATEWAY_URL),
   }
 }

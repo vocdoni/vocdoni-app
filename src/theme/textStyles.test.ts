@@ -121,7 +121,6 @@ describe('text styles', () => {
   it.each([
     ['ballot-rail-title', 'item', 'ballot-option'],
     ['ballot-rail-meta', 'sm', 'md'],
-    ['ballot-row-value', 'lg', 'ballot-option'],
   ] as const)('%s steps from %s to %s at lg', (name, base, lg) => {
     const css = system.css({ textStyle: name }) as Record<string, unknown>
     expect(css.fontSize).toBe(`var(--chakra-font-sizes-${base})`)

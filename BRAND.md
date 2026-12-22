@@ -58,17 +58,19 @@ not in a sweep.
 
 The source of truth for each language is its file in `src/i18n/contexts/`. In English:
 
-| Use                     | For                                                                                   | Not                             |
-| ----------------------- | ------------------------------------------------------------------------------------- | ------------------------------- |
-| vote                    | What an organizer creates and members take part in (`New vote`, `Create new vote`)    | poll                            |
-| process, voting process | The same thing where "vote" would be ambiguous (settings, results, the API)           |                                 |
-| election                | Only in marketing copy about the kind of decision (board elections)                   | the thing the organizer creates |
-| members                 | The people of an organization                                                         | users, contacts                 |
-| census                  | The list of who can vote in one vote, taken from the members when the vote is created | voter roll, whitelist           |
-| anonymous vote          | The mode where no record links a ballot to the voter who cast it                      | private, secret                 |
-| private vote            | The default mode: the ballot carries a one-time code instead of a name                | anonymous, private ballot       |
-| hidden until the end    | Results that stay hidden until the vote ends                                          | secret results, anonymous       |
-| wallet                  | The organization's prepaid balance that pays for votes                                | credits, crypto wallet          |
+| Use                     | For                                                                                | Not                             |
+| ----------------------- | ---------------------------------------------------------------------------------- | ------------------------------- |
+| vote                    | What an organizer creates and members take part in (`New vote`, `Create new vote`) | poll                            |
+| process, voting process | The same thing where "vote" would be ambiguous (settings, results, the API)        |                                 |
+| election                | Only in marketing copy about the kind of decision (board elections)                | the thing the organizer creates |
+| members                 | The people of an organization                                                      | users, contacts                 |
+| census                  | A named list of members that votes use; votes follow it live                       | voter roll, whitelist           |
+| label                   | A name a member can carry, to group members (not a census)                         | tag                             |
+| quick list              | A ready-made filter of the members list, built from each member's data             | census, segment                 |
+| anonymous vote          | The mode where no record links a ballot to the voter who cast it                   | private, secret                 |
+| private vote            | The default mode: the ballot carries a one-time code instead of a name             | anonymous, private ballot       |
+| hidden until the end    | Results that stay hidden until the vote ends                                       | secret results, anonymous       |
+| wallet                  | The organization's prepaid balance that pays for votes                             | credits, crypto wallet          |
 
 Anonymity (who voted what) and ballot secrecy (what a ballot says) are different promises: the locale contexts explain
 the distinction, and copy must never blur them.

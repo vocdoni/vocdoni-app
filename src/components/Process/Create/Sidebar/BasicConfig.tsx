@@ -140,7 +140,7 @@ export const BasicConfig = () => {
             <FormLabel htmlFor='startDate'>
               <Trans i18nKey='process_create.start_datetime'>Start date and time</Trans>
             </FormLabel>
-            <HStack>
+            <HStack gap='2'>
               <Box flex='1'>
                 <Input
                   id='startDate'

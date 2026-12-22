@@ -1,6 +1,6 @@
 import { useIsMutating, useMutation, useQueryClient } from '@tanstack/react-query'
 import { VocdoniApiError } from '@vocdoni/api-client'
-import type { AuthRequest, OrgMemberAuthField, OrgMemberTwoFaField } from '@vocdoni/api-types'
+import type { OrgMemberAuthField, OrgMemberTwoFaField } from '@vocdoni/api-types'
 import { useElectionAuth } from '@vocdoni/react-components'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
@@ -26,6 +26,15 @@ const retryAfterSeconds = (body: unknown): number | undefined => {
   if (typeof data !== 'object' || data === null || !('retryAfter' in data)) return undefined
   const { retryAfter } = data
   return typeof retryAfter === 'number' && retryAfter > 0 ? retryAfter : undefined
+}
+
+/** Milliseconds a 40103 refusal says to wait, from its body's `data.coolDownTime`. */
+const coolDownTimeMs = (body: unknown): number | undefined => {
+  if (typeof body !== 'object' || body === null || !('data' in body)) return undefined
+  const { data } = body
+  if (typeof data !== 'object' || data === null || !('coolDownTime' in data)) return undefined
+  const { coolDownTime } = data
+  return typeof coolDownTime === 'number' && coolDownTime > 0 ? coolDownTime : undefined
 }
 
 /** A failed match (unknown participant, wrong contact or password): every field is suspect, none is named. */
@@ -68,8 +77,33 @@ export const translateCspError = (
             defaultValue: 'The voter is not listed in the census, or the provided credentials are incorrect.',
           })
         )
-      // The backend answers a wrong or expired code, on either step, with 40001. The SDK's own wording for the refusals
-      // it words per step lives in its namespace, so they match its copy.
+      // The code step's own refusals: a wrong code may be retried; a locked or expired one needs a new code, which only
+      // identifying again gives (a resend of it answers 40106 too).
+      case 40104:
+        if (step === 'code') return known(t('csp.code_wrong'))
+        break
+      case 40105:
+        if (step === 'code')
+          return known(
+            t('csp.errors.code_locked', {
+              defaultValue: 'Too many wrong codes. Go back and identify again to get a new one.',
+            })
+          )
+        break
+      case 40106:
+        if (step === 'code' || step === 'resend')
+          return known(t('csp.errors.resend_expired', { ns: 'react-components' }))
+        break
+      case 40107:
+        if (step === 'code')
+          return known(
+            t('csp.errors.code_superseded', {
+              defaultValue: 'That code is from an earlier message and has expired. Use the code in the latest one.',
+            })
+          )
+        break
+      // Backends before the codes above answer a wrong or expired code, on either step, with 40001. The SDK's own
+      // wording for the refusals it words per step lives in its namespace, so they match its copy.
       case 40001:
         if (step === 'code') return known(t('csp.errors.code_rejected', { ns: 'react-components' }))
         if (step === 'resend') return known(t('csp.errors.resend_expired', { ns: 'react-components' }))
@@ -102,12 +136,50 @@ export const translateCspError = (
           })
         )
       }
-      case 40103:
+      case 40025:
+        // SMS delivery is unavailable for this number (e.g. test-only environment with no real SMS gateway).
+        if (step === 'identify' || step === 'resend')
+          return known(
+            t('csp.errors.sms_unavailable', {
+              defaultValue:
+                "We can't send a code by SMS to this number. Use another way to receive it, or contact the organization.",
+            })
+          )
+        break
+      case 40103: {
+        const wait = coolDownTimeMs(error.body)
+        if (wait === undefined)
+          return known(
+            t('csp.errors.requests_on_cooldown', {
+              defaultValue: 'Too many requests. Please wait a moment before trying again.',
+            })
+          )
+        // The wait reaches an hour once sends back off, and the sentence stays fixed once shown: word a duration.
+        const seconds = Math.ceil(wait / 1000)
+        if (seconds < 60)
+          return known(
+            t('csp.errors.requests_on_cooldown_seconds', {
+              count: seconds,
+              defaultValue_one: 'Please wait {{count}} second before asking for it again.',
+              defaultValue_other: 'Please wait {{count}} seconds before asking for it again.',
+            })
+          )
+        if (seconds < 3600)
+          return known(
+            t('csp.errors.requests_on_cooldown_minutes', {
+              count: Math.ceil(seconds / 60),
+              defaultValue_one: 'Please wait {{count}} minute before asking for it again.',
+              defaultValue_other: 'Please wait {{count}} minutes before asking for it again.',
+            })
+          )
         return known(
-          t('csp.errors.requests_on_cooldown', {
-            defaultValue: 'Too many requests. Please wait a moment before trying again.',
+          t('csp.errors.requests_on_cooldown_hours', {
+            count: Math.ceil(seconds / 3600),
+            defaultValue_one: 'Please wait {{count}} hour before asking for it again.',
+            defaultValue_other: 'Please wait {{count}} hours before asking for it again.',
           })
         )
+      }
       case 40801:
         return known(
           t('csp.errors.zero_voting_weight', {
@@ -123,10 +195,13 @@ export const translateCspError = (
 export class KnownCspError extends Error {
   /** True when the underlying error was a census-mismatch code (40029 / 40802). */
   readonly isMismatch: boolean
-  constructor(message: string, isMismatch = false) {
+  /** The wait a 40103 refusal reported, in milliseconds, so a screen can count it down. */
+  readonly retryAfterMs?: number
+  constructor(message: string, isMismatch = false, retryAfterMs?: number) {
     super(message)
     this.name = 'KnownCspError'
     this.isMismatch = isMismatch
+    this.retryAfterMs = retryAfterMs
   }
 }
 
@@ -144,8 +219,9 @@ const useTranslateCspError = (step: CspAuthStep) => {
 
   return (error: unknown): Error => {
     const { message, known } = details(error)
-    if (known) return new KnownCspError(message, isCspMismatch(error))
-    return error instanceof Error ? error : new Error(String(error))
+    if (!known) return error instanceof Error ? error : new Error(String(error))
+    const wait = error instanceof VocdoniApiError && error.code === 40103 ? coolDownTimeMs(error.body) : undefined
+    return new KnownCspError(message, isCspMismatch(error), wait)
   }
 }
 
@@ -153,24 +229,6 @@ const useTranslateCspError = (step: CspAuthStep) => {
 // the dialog that started them: closing the modal unmounts the step (and its
 // mutation observer), but not the request.
 export const cspAuthMutationKey = ['csp', 'auth']
-
-// Step 0 — identify the participant against the process census. For auth-only
-// censuses (no 2FA fields) the provider already marks the voter connected.
-export const useCspAuth0 = () => {
-  const { auth0 } = useElectionAuth()
-  const translateError = useTranslateCspError('identify')
-
-  return useMutation<void, Error, AuthRequest>({
-    mutationKey: [...cspAuthMutationKey, 0],
-    mutationFn: async (participant) => {
-      try {
-        await auth0(participant)
-      } catch (error) {
-        throw translateError(error)
-      }
-    },
-  })
-}
 
 // Step 1 — confirm the 2FA challenge (OTP); marks the voter connected.
 export const useCspAuth1 = () => {
@@ -206,11 +264,11 @@ export const useCspResend = () => {
   const { resend } = useElectionAuth()
   const translateError = useTranslateCspError('resend')
 
-  return useMutation<void, Error, ResendChallengePayload>({
+  return useMutation<{ coolDownTime?: number }, Error, ResendChallengePayload>({
     mutationKey: [...cspAuthMutationKey, 'resend'],
     mutationFn: async (contact) => {
       try {
-        await resend(contact)
+        return await resend(contact)
       } catch (error) {
         throw translateError(error)
       }

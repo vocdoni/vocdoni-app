@@ -166,6 +166,17 @@ export const createAppSystem = (primaryColor?: string) => {
       'b, strong': {
         fontWeight: 'semibold',
       },
+      // A list a fetch is replacing (`aria-busy`) fades in place, with no transition under reduced motion.
+      '[data-fades-busy]': {
+        _motionSafe: {
+          transitionProperty: 'common',
+          transitionDuration: 'fast',
+          transitionTimingFunction: 'ease-out',
+        },
+      },
+      '[data-fades-busy][aria-busy=true]': {
+        opacity: 'dimmed',
+      },
     },
     theme: {
       tokens: defineTokens({

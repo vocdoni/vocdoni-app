@@ -20,6 +20,8 @@ Tone: professional yet approachable. Strings are user-facing UI text (buttons, l
 |---|---|---|
 | election / voting process | Abstimmung / Abstimmungsprozess | Use consistently — don't mix with "Wahl" |
 | census | Teilnehmerliste | Not "Zensus" |
+| label | Label | A name a member can carry, to group members (not a census) |
+| quick list | Schnellliste | A ready-made filter of the members list, built from each member's data |
 | organization | Organisation | |
 | voter | Wähler/Wählerin | Use "Wählende" when gender-neutral form fits |
 | voting power / weight | Stimmgewicht | |

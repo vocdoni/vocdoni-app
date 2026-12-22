@@ -24,6 +24,7 @@ export default function PublicProcessSummaryPage() {
         publicLanguageLinks={getPublicLanguageLinksFromMeta(data.meta)}
         enableChat={false}
         showDashboardButton={false}
+        shortDemoBanner
         organizationLogo={headerLogoFromBrand(data.brand)}
       >
         {data.era === 'archive' ? (

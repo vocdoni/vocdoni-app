@@ -1,5 +1,5 @@
-import { Button, Drawer, IconButton, Menu, Portal } from '@chakra-ui/react'
-import { cloneElement, Fragment, useState, type ElementType, type ReactElement } from 'react'
+import { Button, Drawer, IconButton, Menu, Portal, Stack, Text } from '@chakra-ui/react'
+import { cloneElement, Fragment, useRef, useState, type ElementType, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useIsMobile } from '~components/ui/useIsMobile'
 import { MoreIcon } from '~theme/icons'
@@ -15,6 +15,10 @@ export type ResponsiveMenuItem = {
   disabled?: boolean
   /** A concept icon from ~theme/icons, drawn before the label. */
   icon?: ElementType
+  /** A second line under the label, saying what the action is for. */
+  description?: string
+  /** The item's `data-testid`, for an e2e flow with no structural way to find it. Say why at the call site. */
+  testId?: string
 }
 
 export type ResponsiveMenuProps = {
@@ -25,6 +29,8 @@ export type ResponsiveMenuProps = {
   /** Defaults to an icon button with the "more" icon, named by `label`. */
   trigger?: ReactElement
   items: ResponsiveMenuItem[]
+  /** Called each time the menu or sheet opens, however it was opened (pointer or keyboard). */
+  onOpen?: () => void
 }
 
 // Destructive items last, the rest in the order given.
@@ -40,7 +46,16 @@ const ItemContent = ({ item }: { item: ResponsiveMenuItem }) => {
   return (
     <>
       {ItemIcon && <ItemIcon aria-hidden />}
-      {item.label}
+      {item.description ? (
+        <Stack gap='0' minW='0'>
+          <span>{item.label}</span>
+          <Text as='span' textStyle='item-description' color='fg.subtle'>
+            {item.description}
+          </Text>
+        </Stack>
+      ) : (
+        item.label
+      )}
     </>
   )
 }
@@ -50,12 +65,20 @@ const ItemContent = ({ item }: { item: ResponsiveMenuItem }) => {
  * rule before the destructive items), a bottom sheet of 52px rows below it (a menu is hard to hit with a thumb).
  * Destructive items come last, in the danger colour; with `href` an item is a link.
  */
-export const ResponsiveMenu = ({ label, title, trigger, items }: ResponsiveMenuProps) => {
+export const ResponsiveMenu = ({ label, title, trigger, items, onOpen }: ResponsiveMenuProps) => {
   const { t } = useTranslation()
   // Behaviour, not look: a phone gets a bottom sheet, wider screens a dropdown. Every user is on the client-only
   // dashboard, so the first render reads the screen.
   const isMobile = useIsMobile({ ssr: false })
   const [open, setOpen] = useState(false)
+  // The menu and the sheet give focus back to the trigger when they close, so a chosen item's action waits until
+  // they have closed and let go of it.
+  const pendingSelect = useRef<(() => void) | undefined>(undefined)
+  const runPendingSelect = () => {
+    const run = pendingSelect.current
+    pendingSelect.current = undefined
+    run?.()
+  }
   const sorted = ordered(items)
   const firstDanger = sorted.findIndex((item) => item.danger)
 
@@ -69,7 +92,10 @@ export const ResponsiveMenu = ({ label, title, trigger, items }: ResponsiveMenuP
     const opener = cloneElement(trigger ?? defaultTrigger, {
       'aria-haspopup': 'dialog',
       'aria-expanded': open,
-      onClick: () => setOpen(true),
+      onClick: () => {
+        setOpen(true)
+        onOpen?.()
+      },
     } as object)
 
     return (
@@ -82,6 +108,7 @@ export const ResponsiveMenu = ({ label, title, trigger, items }: ResponsiveMenuP
           onOpenChange={(e) => setOpen(e.open)}
           lazyMount
           unmountOnExit
+          onExitComplete={runPendingSelect}
         >
           <Portal>
             <Drawer.Backdrop />
@@ -93,13 +120,15 @@ export const ResponsiveMenu = ({ label, title, trigger, items }: ResponsiveMenuP
                 <Drawer.Body>
                   {sorted.map((item) => {
                     const select = () => {
-                      item.onSelect?.()
+                      pendingSelect.current = item.onSelect
                       setOpen(false)
                     }
                     const rowProps = {
                       variant: 'sheet-row',
                       disabled: item.disabled,
                       'data-danger': item.danger ? 'true' : undefined,
+                      'data-testid': item.testId,
+                      multiline: !!item.description,
                       onClick: select,
                     } as const
                     return linkOf(item) ? (
@@ -130,7 +159,15 @@ export const ResponsiveMenu = ({ label, title, trigger, items }: ResponsiveMenuP
 
   return (
     // 6px under the trigger, as the boards place it.
-    <Menu.Root variant='actions' positioning={{ placement: 'bottom-end', gutter: 6 }}>
+    <Menu.Root
+      variant='actions'
+      positioning={{ placement: 'bottom-end', gutter: 6 }}
+      onOpenChange={(e) => {
+        if (e.open) onOpen?.()
+        // The trigger takes its focus in a microtask after the close: the action runs a frame later
+        else requestAnimationFrame(runPendingSelect)
+      }}
+    >
       <Menu.Trigger asChild aria-haspopup='menu'>
         {trigger ?? defaultTrigger}
       </Menu.Trigger>
@@ -144,7 +181,11 @@ export const ResponsiveMenu = ({ label, title, trigger, items }: ResponsiveMenuP
                   value={item.value}
                   disabled={item.disabled}
                   data-danger={item.danger ? 'true' : undefined}
-                  onSelect={item.onSelect}
+                  data-described={item.description ? '' : undefined}
+                  data-testid={item.testId}
+                  onSelect={() => {
+                    pendingSelect.current = item.onSelect
+                  }}
                   asChild={!!linkOf(item)}
                 >
                   {linkOf(item) ? (

@@ -7,6 +7,7 @@ import NonLoggedRoute from '../NonLoggedRoute'
 import { SuspenseLoader } from '../SuspenseLoader'
 
 const AcceptInvite = lazy(() => import('~elements/account/invite'))
+const OAuthCallback = lazy(() => import('~elements/account/oauth-callback'))
 const Signin = lazy(() => import('~elements/account/signin'))
 const SignUp = lazy(() => import('~elements/account/signup'))
 const Verify = lazy(() => import('~elements/account/verify'))
@@ -70,6 +71,15 @@ const AuthElements = [
     element: (
       <SuspenseLoader>
         <AcceptInvite />
+      </SuspenseLoader>
+    ),
+  },
+  {
+    // outside NonLoggedRoute and AccountProtectedRoute: login and link flows both end here
+    path: Routes.auth.oauthCallback,
+    element: (
+      <SuspenseLoader>
+        <OAuthCallback />
       </SuspenseLoader>
     ),
   },

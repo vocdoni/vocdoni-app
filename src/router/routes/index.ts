@@ -14,6 +14,7 @@ export const Routes = {
     passwordReset: '/account/password/reset',
     // Signed-in page the password setup email links to; any account type can open it.
     passwordSetup: '/account/password/setup',
+    oauthCallback: '/account/oauth/callback',
   },
   contact: 'https://www.vocdoni.io/contact',
   integrators: {
@@ -61,7 +62,9 @@ export const Routes = {
     memberbase: {
       base: '/admin/memberbase',
       members: '/admin/memberbase/members/:page?',
+      censuses: '/admin/memberbase/censuses',
       groups: '/admin/memberbase/groups',
+      import: '/admin/memberbase/import',
     },
     census: {
       checkout: '/admin/process/:id/census/checkout',

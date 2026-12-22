@@ -190,8 +190,11 @@ const USER = {
 // ---- members & groups ---------------------------------------------------------------------
 const FIRST = ['Marta', 'Jordi', 'Lucía', 'Pau', 'Nora', 'Iker', 'Sofia', 'Arnau', 'Elena', 'Bruno']
 const LAST = ['Fake', 'Sample', 'Mockson', 'Demo', 'Placeholder', 'Testa', 'Dummy', 'Example', 'Pretend', 'Notreal']
+const LABEL_BOARD = 'l00000000000000000000001'
+const LABEL_VOLUNTEERS = 'l00000000000000000000002'
 const MEMBERS = FIRST.map((f, i) => ({
   id: `m${String(i + 1).padStart(23, '0')}`,
+  labels: [...(i < 4 ? [LABEL_BOARD] : []), ...(i < 2 ? [LABEL_VOLUNTEERS] : [])],
   memberNumber: `A-${1001 + i}`,
   name: f,
   surname: LAST[i],
@@ -226,6 +229,22 @@ const GROUPS = [
     memberIds: MEMBERS.slice(0, 4).map((m) => m.id),
     membersCount: 4,
     isAutoGroup: false,
+  },
+]
+const LABELS = [
+  {
+    id: LABEL_BOARD,
+    name: 'Board',
+    membersCount: MEMBERS.filter((m) => m.labels.includes(LABEL_BOARD)).length,
+    createdAt: '2026-05-16T09:00:00.000Z',
+    updatedAt: '2026-06-10T09:00:00.000Z',
+  },
+  {
+    id: LABEL_VOLUNTEERS,
+    name: 'Volunteers',
+    membersCount: MEMBERS.filter((m) => m.labels.includes(LABEL_VOLUNTEERS)).length,
+    createdAt: '2026-05-20T09:00:00.000Z',
+    updatedAt: '2026-06-11T09:00:00.000Z',
   },
 ]
 
@@ -647,8 +666,8 @@ const VOTER_QUESTIONS = [
     },
   ],
 ]
-// The voter flow's demo media: a description on the main vote and a header image on the secret one, so identify and
-// welcome show both in the captures. The image is inline, like the brand logo, so no request leaves.
+// The voter flow's demo media: a description on the main vote and a header image on the secret one, so identify shows
+// both in the captures. The image is inline, like the brand logo, so no request leaves.
 const VOTER_DESCRIPTION =
   'The yearly general assembly of a made-up residents association. Everything on this page is fictional: the ' +
   'accounts, the candidates and the investments.'
@@ -671,6 +690,8 @@ const VOTER_TALLIES = [
     ['111', '71', '39'],
   ],
 ]
+// A vote that predates the layout choice reads together, so the walk fixtures store one per screen.
+const ONE_BY_ONE = { voterLayout: 'oneByOne' }
 const voterVote = (
   id,
   {
@@ -700,9 +721,10 @@ const voterVote = (
       }),
       id: boardQuestionId(id, i + 1),
       description: ml(''),
-      // A secret question with no published keys: the SDK refuses the cast before signing (the failed review).
+      // A secret question with no published keys: the SDK refuses the cast before signing (the failed cast).
       secretUntilTheEnd: secret,
       ...shape,
+      metadata: { ...shape?.metadata, ...ONE_BY_ONE },
     })),
   })
 // The results' ended votes closed on this day (before the browser's clock), so the page reads them as over.
@@ -743,6 +765,13 @@ export const V_QBQ_ANON_SIGNED = '650000000000000000001018'
 // (3e) or did not (3d).
 export const V_QBQ_RESULTS = '65000000000000000000101a'
 export const V_QBQ_RESULTS_MISSED = '65000000000000000000101b'
+// Together (`metadata.voterLayout`): every question on one screen (`roomAll`), the two open ones to vote.
+export const V_QBQ_TOGETHER = '65000000000000000000101c'
+// Together, one question voted: the voted one tagged, the open one to vote, the rest muted.
+export const V_QBQ_ALL = '65000000000000000000101d'
+// Nothing left to cast while the vote runs (spec D2): the voted view, one per screen and together.
+export const V_QBQ_DONE = '65000000000000000000101e'
+export const V_QBQ_DONE_TOGETHER = '65000000000000000000101f'
 
 // Twenty questions for board 1b: the four of the board's open part (13 to 16) in place.
 const QBQ_TWENTY = Array.from({ length: 20 }, (_x, i) => {
@@ -785,8 +814,13 @@ const QBQ_VOTED = {
   [V_QBQ_ENDED]: [1, 2],
   [V_QBQ_RESULTS]: [1, 2, 3],
   [V_QBQ_RESULTS_MISSED]: [1, 2],
+  [V_QBQ_ALL]: [1],
+  [V_QBQ_DONE]: [1, 2, 3],
+  [V_QBQ_DONE_TOGETHER]: [1, 2, 3],
 }
 const SHOWS_RESULT = { metadata: { voterResults: 'perQuestion' } }
+// The creator's layout choice, on every question (`voterLayoutChoice` reads the first one that carries it).
+const TOGETHER = { metadata: { voterLayout: 'together' } }
 const CLOSED_1 = ['RESULTS', closedAt('09:41:00')]
 const CLOSED_2 = ['RESULTS', closedAt('09:53:00')]
 PROCESSES.push(
@@ -812,6 +846,24 @@ PROCESSES.push(
   }),
   voterQbq(V_QBQ_UPCOMING, ['PAUSED', 'PAUSED', 'PAUSED', 'PAUSED'], { startDate: '2030-06-15T07:00:00.000Z' }),
   voterQbq(V_QBQ_ANON_SIGNED, [CLOSED_1, CLOSED_2, 'ONGOING', 'PAUSED'], { census: VOTER_ANON_CENSUS }),
+  voterQbq(V_QBQ_TOGETHER, [
+    [CLOSED_1[0], { ...CLOSED_1[1], ...TOGETHER }],
+    ['ONGOING', TOGETHER],
+    ['ONGOING', TOGETHER],
+    ['PAUSED', TOGETHER],
+  ]),
+  voterQbq(V_QBQ_ALL, [
+    [CLOSED_1[0], { ...CLOSED_1[1], ...TOGETHER }],
+    [CLOSED_2[0], { ...CLOSED_2[1], ...TOGETHER }],
+    ['ONGOING', TOGETHER],
+    ['PAUSED', TOGETHER],
+  ]),
+  voterQbq(V_QBQ_DONE, [CLOSED_1, CLOSED_2, 'ONGOING']),
+  voterQbq(V_QBQ_DONE_TOGETHER, [
+    [CLOSED_1[0], { ...CLOSED_1[1], ...TOGETHER }],
+    [CLOSED_2[0], { ...CLOSED_2[1], ...TOGETHER }],
+    ['ONGOING', TOGETHER],
+  ]),
   // Question 3 just closed with a public tally and the result switch on every question.
   ...[V_QBQ_RESULTS, V_QBQ_RESULTS_MISSED].map((id) =>
     voterQbq(id, [
@@ -828,8 +880,17 @@ export const VOTER_QBQ_MISSED = voterQbq(V_QBQ_LIVE, [CLOSED_1, CLOSED_2, ['RESU
 export const VOTER_QBQ_PAUSED = voterQbq(V_QBQ_LIVE, [CLOSED_1, CLOSED_2, ['PAUSED', { voted: true }], 'PAUSED'])
 /** V_RESULTS_SECRET extended by the organiser: open and secret again (the hidden results capture). */
 export const VOTER_RESULTS_SECRET_REOPENED = voterVote(V_RESULTS_SECRET, { secret: true })
+/** The job of a cast along the walk: one question, so a batch of one (see POST /votes). */
+const WALK_RELAY_JOB = 'job-relay-1'
 /** A relay that never settles (the sending capture). */
-export const RELAY_PENDING = { jobId: 'job-relay', type: 'relay_votes', status: 'pending', result: { votes: [] } }
+export const RELAY_PENDING = { jobId: WALK_RELAY_JOB, type: 'relay_votes', status: 'pending', result: { votes: [] } }
+/** A relay that refuses its vote: the signed transaction stays stored, so the question reads locked. */
+export const RELAY_REFUSED = {
+  jobId: WALK_RELAY_JOB,
+  type: 'relay_votes',
+  status: 'completed',
+  result: { votes: [{ status: 'failed', error: 'relay refused' }] },
+}
 /** A handler's answer that leaves the request open (the checking capture). */
 export const HANG = Symbol('hang')
 
@@ -912,11 +973,38 @@ on('GET', '/organizations/[^/]+/meta', () => ({
   meta: { isDashboardTutorialClosed: true, isSidebarTutorialClosed: true },
 }))
 on('PUT|POST', '/organizations/[^/]+/meta', () => ({ meta: {} }))
+// The members a list request selects, as the backend reads its query: a census (its id or its group's), the
+// search and the labels, which must all be carried.
+const selectMembers = (q) => {
+  const census = q.get('groupId')
+  const group = census ? GROUPS.find((g) => g.id === census || g.censusIds.includes(census)) : undefined
+  const search = (q.get('search') || '').toLowerCase()
+  const labels = (q.get('labels') || '').split(',').filter(Boolean)
+  return MEMBERS.filter(
+    (x) =>
+      (!census || (group?.memberIds ?? []).includes(x.id)) &&
+      (!search || JSON.stringify(x).toLowerCase().includes(search)) &&
+      labels.every((id) => x.labels.includes(id))
+  )
+}
 on('GET', '/organizations/[^/]+/members', (m, q) => {
-  const s = (q.get('search') || '').toLowerCase()
-  const list = s ? MEMBERS.filter((x) => JSON.stringify(x).toLowerCase().includes(s)) : MEMBERS
+  const list = selectMembers(q)
   return { members: list, pagination: pagination(list.length) }
 })
+on('GET', '/organizations/[^/]+/members/summary', (m, q) => {
+  const census = q.get('groupId')
+  const group = census ? GROUPS.find((g) => g.id === census || g.censusIds.includes(census)) : undefined
+  const inGroup = MEMBERS.filter((x) => !census || (group?.memberIds ?? []).includes(x.id))
+  return {
+    total: inGroup.length,
+    matching: selectMembers(q).length,
+    conditions: { noEmail: 0, noPhone: 0, noContact: 0, invalidEmail: 0, minor: 0, under30: 0 },
+    labels: Object.fromEntries(
+      LABELS.map((label) => [label.id, inGroup.filter((x) => x.labels.includes(label.id)).length])
+    ),
+  }
+})
+on('GET', '/organizations/[^/]+/labels', () => ({ labels: LABELS, max: 10 }))
 on('GET', '/organizations/[^/]+/groups', () => ({ groups: GROUPS, pagination: pagination(GROUPS.length) }))
 on('GET', '/organizations/[^/]+/groups/([^/]+)', (m) => GROUPS.find((g) => g.id === m[1]) || GROUPS[0])
 on('GET', '/organizations/[^/]+/groups/([^/]+)/members', (m) => {
@@ -941,14 +1029,14 @@ on('GET', '/organizations/[^/]+/censuses', () => ({
 on('GET', '/organizations/[^/]+/users', () => TEAM)
 on('GET', '/organizations/[^/]+/users/pending', () => PENDING)
 on('GET', '/jobs', () => ({ jobs: [], pagination: pagination(0) }))
-// The voter's relay (POST /votes): one outcome per vote of the last batch, all on chain. Before the generic job.
-let lastBatch = 0
-on('GET', '/jobs/job-relay', () => ({
-  jobId: 'job-relay',
+// The voter's relay (POST /votes): one outcome per vote of its batch, all on chain. The job id carries the batch size,
+// so two casts in flight never share a count. Before the generic job.
+on('GET', '/jobs/job-relay-(\\d+)', (m) => ({
+  jobId: `job-relay-${m[1]}`,
   type: 'relay_votes',
   status: 'completed',
   result: {
-    votes: Array.from({ length: lastBatch }, (_, i) => ({
+    votes: Array.from({ length: Number(m[1]) }, (_, i) => ({
       status: 'completed',
       voteID: hex64(String.fromCharCode(97 + i)),
     })),
@@ -963,7 +1051,13 @@ on('GET', '/jobs/([^/]+)', (m) => {
     const pending = Date.now() - startedAt < SLOW_JOB_MS
     return { jobId: m[1], type: 'set_process_status', status: pending ? 'pending' : 'completed', errors: [] }
   }
-  return { jobId: m[1], type: 'org_members', status: 'completed', progress: 100, total: 0, added: 0, errors: [] }
+  return {
+    jobId: m[1],
+    type: 'org_members',
+    status: 'completed',
+    errors: [],
+    result: { progress: 100, total: 0, added: 0 },
+  }
 })
 on('GET', '/processes', (m, q) => {
   let list = PROCESSES.filter((p) => !p.unlisted)
@@ -1169,14 +1263,7 @@ on('POST', '/processes/([0-9a-f]{24})/blind-sign', (m, q, body) => ({
 on('POST', '/votes/verify', (m, q, body) => ({
   votes: (bodyOf(body).nullifiers ?? []).map((nullifier) => ({ nullifier, verified: true })),
 }))
-on('POST', '/votes', (m, q, body) => {
-  try {
-    lastBatch = (JSON.parse(body || '{}').votes ?? []).length
-  } catch {
-    lastBatch = 0
-  }
-  return { jobId: 'job-relay' }
-})
+on('POST', '/votes', (m, q, body) => ({ jobId: `job-relay-${(bodyOf(body).votes ?? []).length}` }))
 on('GET', '/processes/([0-9a-f]{24})/questions/([^/]+)', (m) => {
   const p = PROCESSES.find((x) => x.id === m[1]) || PROCESSES[0]
   return p.questions.find((qq) => qq.id === m[2]) || p.questions[0]

@@ -93,6 +93,17 @@ describe('certificate identify screen', () => {
     expect(screen.getByRole('checkbox', { hidden: true })).toBeInTheDocument()
   })
 
+  it('shows the welcome lead and the agenda above the help line', () => {
+    renderScreen()
+
+    const agenda = screen.getByRole('list', { name: 'voter.agenda' })
+    expect(screen.getByText('voter.welcome.lead')).toBeInTheDocument()
+    expect(agenda).toHaveTextContent('Question 1')
+    expect(agenda).toHaveTextContent('Question 2')
+    const help = screen.getByText('voter.identify.cert_help')
+    expect(agenda.compareDocumentPosition(help) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
   it('needs the terms before the gateway: without them it names the requirement, with them it sends the voter there', async () => {
     const navigate = vi.fn()
     renderScreen({ navigate })

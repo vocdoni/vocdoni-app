@@ -3,8 +3,8 @@ import { createContext, useContext, type ReactNode } from 'react'
 import { VocdoniLogo } from '~components/Layout/Logo'
 import { VoterShell as voterShellRecipe } from '~theme/recipes/voterShell'
 
-/** The column's width from `lg`: the recipe's `column` variant. */
-export type VoterShellColumn = 'rail' | 'narrow' | 'code' | 'sending' | 'status' | 'results'
+/** The measure inside the column from `lg`: the recipe's `column` variant. */
+export type VoterShellColumn = 'full' | 'lead'
 
 type VoterShellStyles = Record<string, SystemStyleObject>
 
@@ -50,13 +50,18 @@ export type VoterShellHead = {
 }
 
 export type VoterShellProps = {
+  /** A page-wide notice over the top bar; inside the shell so it counts towards the shell's full-height floor. */
+  banner?: ReactNode
   /** The organisation's name, beside its logo or the Vocdoni symbol. */
   name: string
   /** The organisation's logo, when the vote shows it; the Vocdoni symbol otherwise. */
   logo?: ReactNode
   /** The end of the top bar: the language tag, "Surt". */
   actions?: ReactNode
-  /** The vote's title and status: the strip below `lg`, the rail's head from `lg`. Only on screens with the agenda. */
+  /**
+   * The vote's title and status: the strip below `lg`; from `lg` the rail's head, or over the column when there is no
+   * rail.
+   */
   head?: VoterShellHead
   /** The step progress (ui/StepProgress), under the strip's head below `lg`. */
   progress?: ReactNode
@@ -64,7 +69,7 @@ export type VoterShellProps = {
   rail?: ReactNode
   /** The rail's accessible name ("Preguntes a votar"). */
   railLabel?: string
-  /** The column's width from `lg` (default `status`, 560px; `rail` beside the agenda). */
+  /** The measure inside the column from `lg` (default `lead`, 560px; `full` fills the 600px column). */
   column?: VoterShellColumn
   /** The "made with Vocdoni" line and its links, at the foot (in the action bar below `md` when the page has one). */
   credit: VoterCreditProps
@@ -77,6 +82,7 @@ export type VoterShellProps = {
  * and takes the credit below `md`.
  */
 export const VoterShell = ({
+  banner,
   name,
   logo,
   actions,
@@ -101,6 +107,7 @@ export const VoterShell = ({
   return (
     <VoterShellStylesContext.Provider value={styles}>
       <Box css={styles.root} data-scope='voter-shell' data-part='root'>
+        {banner}
         <Box as='header' css={styles.topbar}>
           <Box css={styles.brand}>{logo ?? <VocdoniLogo minimal aria-hidden color='fg' css={styles.symbol} />}</Box>
           <Text as='span' css={styles.name}>
@@ -115,13 +122,18 @@ export const VoterShell = ({
           </Box>
         )}
         <Box css={styles.body}>
-          {(head || rail) && (
+          {rail && (
             <Box as='aside' aria-label={railLabel} css={styles.rail} data-scope='voter-shell' data-part='rail'>
               {head && <Box css={styles.railHead}>{headContent}</Box>}
               {rail}
             </Box>
           )}
           <Box as='main' css={styles.main} data-scope='voter-shell' data-part='main'>
+            {head && !rail && (
+              <Box css={styles.columnHead} data-scope='voter-shell' data-part='column-head'>
+                {headContent}
+              </Box>
+            )}
             {children}
           </Box>
         </Box>

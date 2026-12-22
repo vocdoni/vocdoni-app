@@ -222,6 +222,7 @@ export const ByQuestionCard = ({ questions, notice }: ByQuestionCardProps) => {
                   {...common}
                   electorate={questionElectorate(question, election, canManage)}
                   weighted={weighted}
+                  canManage={canManage}
                   expanded={!!expanded[question.id]}
                   onToggle={toggle(question.id)}
                 />

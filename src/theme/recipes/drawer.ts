@@ -16,8 +16,8 @@ export const Drawer = defineSlotRecipe({
       letterSpacing: 'tight',
     },
   },
-  // `sidebar` is the dashboard's navigation below `lg`; `panel` paints like a dialog and is ui/Drawer's shell; `sheet` is a
-  // bottom sheet.
+  // `sidebar` is the dashboard's navigation below `lg`; `panel` paints like a dialog: a side panel; `sheet` is a bottom
+  // sheet.
   variants: {
     variant: {
       // Use with `placement='start'`; its width is the guide's drawer, whatever the size.
