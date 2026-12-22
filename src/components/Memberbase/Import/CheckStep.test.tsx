@@ -144,6 +144,31 @@ describe('CheckStep', () => {
     expect(screen.queryByText('600000000')).toBeNull()
   })
 
+  it('shows the file value of the column a change to a duplicate extra key belongs to', async () => {
+    const user = userEvent.setup()
+    const records = [{ name: 'Ada', surname: 'Puig', email: 'ada@x.org' }]
+    const { props } = propsFor({
+      records,
+      verdicts: [verdict('changed', { memberId: 'm1', changes: [{ field: 'other.Club (2)', from: 'Old' }] })],
+    })
+    render(
+      <CheckStep
+        {...props}
+        table={{
+          ...props.table,
+          header: ['Name', 'Email', 'Club.', 'Club'],
+          rows: [['Ada', 'ada@x.org', 'First', 'Second']],
+        }}
+        targets={['name', 'email', 'extra', 'extra']}
+      />
+    )
+
+    await user.click(screen.getByRole('radio', { name: /^Changing/ }))
+    expect(screen.getByText('Club (2)')).toBeInTheDocument()
+    expect(screen.getByText('Second')).toBeInTheDocument()
+    expect(screen.queryByText('First')).toBeNull()
+  })
+
   it('lists 25 rows per page and pages through the rest', async () => {
     const user = userEvent.setup()
     const records = Array.from({ length: 30 }, (_, index) => ({ name: `Member ${index + 1}` }))
