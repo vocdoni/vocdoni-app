@@ -43,3 +43,19 @@ export function robotsTxtHandler() {
     res.send(robotsTxt(requestHostname(req)))
   }
 }
+
+// Sign-in, sign-up and the other account screens (Routes.auth and the integrators' own ones), with or without a
+// language prefix. The website links to them with many `ref` values, so crawlers see each as hundreds of duplicates.
+const ACCOUNT_PATH = /^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?(?:account|integrators\/(?:signin|signup|password))(?:\/|$)/i
+
+/**
+ * Keeps the account screens out of search results. A header, not a robots.txt rule: crawlers must fetch the page to
+ * see the noindex.
+ * @returns {import('express').RequestHandler}
+ */
+export function accountNoindexHeader() {
+  return (req, res, next) => {
+    if (ACCOUNT_PATH.test(req.path)) res.setHeader('X-Robots-Tag', 'noindex')
+    next()
+  }
+}

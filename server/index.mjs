@@ -3,7 +3,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { createDevMiddleware, renderPage } from 'vike/server'
 import { getSupportedPublicLanguagesFromEnv, publicLanguageRedirect } from './public-language-routing.mjs'
-import { robotsTxtHandler } from './robots.mjs'
+import { accountNoindexHeader, robotsTxtHandler } from './robots.mjs'
 import { securityHeaders } from './security-headers.mjs'
 import { createSsrCacheMiddleware } from './ssr-cache.mjs'
 import { isStaticAssetPath } from './static-asset-guard.mjs'
@@ -41,6 +41,7 @@ if (isProduction && !process.env.APP_URL?.trim()) {
 app.use(securityHeaders({ isProduction }))
 // Before the static and dev middleware, which would otherwise serve public/ files.
 app.use(robotsTxtHandler())
+app.use(accountNoindexHeader())
 
 if (isProduction) {
   await import(pathToFileURL(join(distDir, 'server/entry.mjs')).href)

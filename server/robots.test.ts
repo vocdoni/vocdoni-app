@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { robotsTxt, robotsTxtHandler } from './robots.mjs'
+import { accountNoindexHeader, robotsTxt, robotsTxtHandler } from './robots.mjs'
+import { Routes } from '../src/router/routes'
 
 function run({ method = 'GET', path = '/robots.txt', headers = {} as Record<string, string> } = {}) {
   const res = { setHeader: vi.fn(), send: vi.fn() }
@@ -129,4 +130,32 @@ describe('robotsTxtHandler', () => {
 
     expect(res.send.mock.calls[0][0]).toContain(DISALLOW)
   })
+})
+
+describe('accountNoindexHeader', () => {
+  const runPath = (path: string) => {
+    const res = { setHeader: vi.fn() }
+    const next = vi.fn()
+    accountNoindexHeader()({ path } as never, res as never, next)
+    expect(next).toHaveBeenCalledTimes(1)
+    return res.setHeader
+  }
+
+  it.each([
+    ...Object.values(Routes.auth),
+    Routes.integrators.signIn,
+    Routes.integrators.signUp,
+    Routes.integrators.passwordReset,
+  ])('keeps %s out of search results, with and without a language', (path) => {
+    for (const prefix of ['', '/ca', '/pt-br']) {
+      expect(runPath(`${prefix}${path}`)).toHaveBeenCalledWith('X-Robots-Tag', 'noindex')
+    }
+  })
+
+  it.each(['/', '/en', '/en/plans', '/en/integrators', '/en/processes/0x1', '/organization/0x1', '/en/accounting'])(
+    'leaves %s indexable',
+    (path) => {
+      expect(runPath(path)).not.toHaveBeenCalled()
+    }
+  )
 })

@@ -212,7 +212,7 @@ files. The best way to work with translations is:
 - [app-stg.vocdoni.io] runs the commit pinned for staging, linked to SaaS api-stg and vochain LTS.
 - [app.vocdoni.io] runs the commit pinned for production, linked to SaaS api-lts and vochain LTS.
 
-Only `app.vocdoni.io` allows search engines to crawl: every other hostname serves a `robots.txt` with `Disallow: /`, decided per request in `server/robots.mjs`.
+Only `app.vocdoni.io` allows search engines to crawl: every other hostname serves a `robots.txt` with `Disallow: /`, decided per request in `server/robots.mjs`. There, the account pages (sign-in, sign-up and the like) also get an `X-Robots-Tag: noindex` header.
 
 Pushes and pull requests to `main`, `hotfix/**` and `d/**` are validated by the
 GitHub Actions test workflow, which runs lint, test, and env-specific production
