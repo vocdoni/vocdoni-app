@@ -45,8 +45,8 @@ describe('QuestionResultBars', () => {
     expect(screen.getByText('For')).toBeInTheDocument()
     expect(screen.getByText('Abstention')).toBeInTheDocument()
     expect(screen.getByText('14')).toBeInTheDocument()
-    expect(screen.getByText('70.00%')).toBeInTheDocument()
-    expect(screen.getByText('10.00%')).toBeInTheDocument()
+    expect(screen.getByText('70%')).toBeInTheDocument()
+    expect(screen.getByText('10%')).toBeInTheDocument()
   })
 
   // Owner ruling 2026-11-18: three people picked up to two of three, five choices in all; shares are of the five.
@@ -68,8 +68,8 @@ describe('QuestionResultBars', () => {
       ],
     })
     render(<QuestionResultBars question={multiple} results={results} />)
-    expect(screen.getAllByText('40.00%')).toHaveLength(2)
-    expect(screen.getByText('20.00%')).toBeInTheDocument()
+    expect(screen.getAllByText('40%')).toHaveLength(2)
+    expect(screen.getByText('20%')).toBeInTheDocument()
     // Beside each choice, the share of the three people who answered that picked it.
     expect(screen.getAllByText('66.67% of people')).toHaveLength(2)
     expect(screen.getByText('33.33% of people')).toBeInTheDocument()
@@ -123,10 +123,10 @@ describe('QuestionResultBars', () => {
 
     it('labels a weighted tally as weighted votes, as the CSV counts weight', () => {
       render(<QuestionResultBars question={threeChoices} results={tally} weighted layout='plain' />)
-      expect(screen.getByRole('progressbar', { name: 'For, 14 weighted votes, 70.00%' })).toBeInTheDocument()
+      expect(screen.getByRole('progressbar', { name: 'For, 14 weighted votes, 70%' })).toBeInTheDocument()
     })
 
-    it('never rounds a partial share to 0.00%', () => {
+    it('never rounds a partial share to 0%', () => {
       render(
         <QuestionResultBars
           question={threeChoices}
@@ -139,8 +139,8 @@ describe('QuestionResultBars', () => {
 
     it('gives each count its unit and its share of the question votes, with no check and no tag', () => {
       render(<QuestionResultBars question={threeChoices} results={tally} final layout='plain' />)
-      expect(screen.getByRole('progressbar', { name: 'For, 14 votes, 70.00%' })).toBeInTheDocument()
-      expect(screen.getByRole('progressbar', { name: 'Against, 4 votes, 20.00%' })).toBeInTheDocument()
+      expect(screen.getByRole('progressbar', { name: 'For, 14 votes, 70%' })).toBeInTheDocument()
+      expect(screen.getByRole('progressbar', { name: 'Against, 4 votes, 20%' })).toBeInTheDocument()
       expect(screen.queryByRole('img', { name: 'Winning choice' })).not.toBeInTheDocument()
       expect(screen.queryByText('Winner')).not.toBeInTheDocument()
     })

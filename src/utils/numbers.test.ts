@@ -56,15 +56,17 @@ describe('quantity', () => {
 describe('percentage', () => {
   afterEach(() => setActiveI18n(undefined))
 
-  it('keeps two decimals in the language the page renders in, and none on a full 100', () => {
+  it('keeps up to two decimals, without trailing zeros, in the language the page renders in', () => {
     setActiveI18n({ resolvedLanguage: 'en' } as I18nInstance)
     expect(percentage(58.54)).toBe('58.54')
-    expect(percentage(70)).toBe('70.00')
-    expect(percentage(0)).toBe('0.00')
+    expect(percentage(70)).toBe('70')
+    expect(percentage(23.1)).toBe('23.1')
+    expect(percentage(0)).toBe('0')
     expect(percentage(100)).toBe('100')
     setActiveI18n({ resolvedLanguage: 'ca' } as I18nInstance)
     expect(percentage(58.54)).toBe('58,54')
     expect(percentage(99.99)).toBe('99,99')
+    expect(percentage(23.1)).toBe('23,1')
   })
 })
 

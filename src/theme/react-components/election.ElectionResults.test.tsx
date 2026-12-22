@@ -176,7 +176,7 @@ describe('electionComponents.ElectionResults percentages', () => {
   })
   beforeEach(() => resetReactProvidersMock())
 
-  it('shows each share with two decimals, from the votes rather than the SDK percentage', () => {
+  it('shows each share with up to two decimals, from the votes rather than the SDK percentage', () => {
     render(
       <ElectionResults
         questions={[
@@ -195,13 +195,13 @@ describe('electionComponents.ElectionResults percentages', () => {
     expect(bars[1]).toHaveAttribute('aria-valuenow', '41.46')
   })
 
-  it('shows a sole choice with every vote as 100%, without decimals', () => {
+  it('shows a sole choice with every vote as 100%', () => {
     render(<ElectionResults questions={[question([['24', '100%']])]} />)
 
     expect(screen.getByText('24 votes (100%)')).toBeInTheDocument()
   })
 
-  it('shows 0.00% for each choice when nobody voted, without throwing', () => {
+  it('shows 0% for each choice when nobody voted, without throwing', () => {
     render(
       <ElectionResults
         questions={[
@@ -213,6 +213,6 @@ describe('electionComponents.ElectionResults percentages', () => {
       />
     )
 
-    expect(screen.getAllByText('0 votes (0.00%)')).toHaveLength(2)
+    expect(screen.getAllByText('0 votes (0%)')).toHaveLength(2)
   })
 })

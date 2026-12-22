@@ -157,7 +157,7 @@ describe('buildCertificateData', () => {
     ).toBe('100')
     expect(data.censusParticipation.find((field) => field.label === 'Eligible voters')?.value).toBe('100')
     expect(data.censusParticipation.find((field) => field.label === 'Submitted ballots')?.value).toBe('10')
-    expect(data.censusParticipation.find((field) => field.label === 'Voter participation')?.value).toBe('10.00%')
+    expect(data.censusParticipation.find((field) => field.label === 'Voter participation')?.value).toBe('10%')
     expect(data.censusParticipation.find((field) => field.label === 'Counting basis')?.value).toBe('1 person, 1 vote')
   })
 
@@ -274,8 +274,8 @@ describe('buildCertificateData', () => {
       votingMethod: 'Single choice',
       submittedBallots: '10',
       choices: [
-        { name: 'Approve', votes: '7', percentage: '70.00%', numericVotes: 7 },
-        { name: 'Reject', votes: '3', percentage: '30.00%', numericVotes: 3 },
+        { name: 'Approve', votes: '7', percentage: '70%', numericVotes: 7 },
+        { name: 'Reject', votes: '3', percentage: '30%', numericVotes: 3 },
       ],
     })
   })
@@ -527,9 +527,9 @@ describe('buildCertificateData', () => {
 
     expect(data.votingProcessQuestions[0].votingMethod).toBe('Multiple choice')
     expect(data.votingProcessQuestions[0].choices).toEqual([
-      { name: 'Climate', votes: '4', percentage: '40.00%', numericVotes: 4 },
-      { name: 'Housing', votes: '3', percentage: '30.00%', numericVotes: 3 },
-      { name: 'Abstain', votes: '3', percentage: '30.00%', numericVotes: 3 },
+      { name: 'Climate', votes: '4', percentage: '40%', numericVotes: 4 },
+      { name: 'Housing', votes: '3', percentage: '30%', numericVotes: 3 },
+      { name: 'Abstain', votes: '3', percentage: '30%', numericVotes: 3 },
     ])
   })
 
@@ -574,8 +574,8 @@ describe('buildCertificateData', () => {
     })
 
     expect(data.votingProcessQuestions[0].choices).toEqual([
-      { name: 'Climate', votes: '10', percentage: '50.00%', numericVotes: 10 },
-      { name: 'Housing', votes: '10', percentage: '50.00%', numericVotes: 10 },
+      { name: 'Climate', votes: '10', percentage: '50%', numericVotes: 10 },
+      { name: 'Housing', votes: '10', percentage: '50%', numericVotes: 10 },
     ])
   })
 
@@ -600,7 +600,7 @@ describe('buildCertificateData', () => {
     expect(data.censusParticipation.find((field) => field.label === 'Counting basis')?.value).toBe('Weighted voting')
     expect(data.censusParticipation.find((field) => field.label === 'Total eligible voting power')?.value).toBe('20')
     expect(data.censusParticipation.find((field) => field.label === 'Voting power used')?.value).toBe('10')
-    expect(data.censusParticipation.find((field) => field.label === 'Weighted participation')?.value).toBe('50.00%')
+    expect(data.censusParticipation.find((field) => field.label === 'Weighted participation')?.value).toBe('50%')
     expect(data.resultValueLabel).toBe('Voting power')
     expect(data.questionTotalLabel).toBe('Voting power used')
     expect(data.votingProcessQuestions[0]).toMatchObject({
@@ -616,18 +616,18 @@ describe('buildCertificateData', () => {
           name: 'Approve',
           votes: '7',
           votingPower: '7',
-          percentage: '70.00%',
-          castPowerPercentage: '70.00%',
-          eligiblePowerPercentage: '35.00%',
+          percentage: '70%',
+          castPowerPercentage: '70%',
+          eligiblePowerPercentage: '35%',
           numericVotes: 7,
         },
         {
           name: 'Reject',
           votes: '3',
           votingPower: '3',
-          percentage: '30.00%',
-          castPowerPercentage: '30.00%',
-          eligiblePowerPercentage: '15.00%',
+          percentage: '30%',
+          castPowerPercentage: '30%',
+          eligiblePowerPercentage: '15%',
           numericVotes: 3,
         },
       ],
@@ -679,7 +679,7 @@ describe('buildCertificateData', () => {
     })
 
     expect(data.censusParticipation.find((field) => field.label === 'Voting power used')?.value).toBe('10')
-    expect(data.censusParticipation.find((field) => field.label === 'Weighted participation')?.value).toBe('50.00%')
+    expect(data.censusParticipation.find((field) => field.label === 'Weighted participation')?.value).toBe('50%')
     expect(data.votingProcessQuestions[0]).toMatchObject({
       totalVotes: '10',
       votingPowerUsed: '10',
@@ -875,16 +875,14 @@ describe('buildCertificateData', () => {
     })
 
     expect(data.censusParticipation.find((field) => field.label === 'Voting power used')?.value).toBe('5 - 10')
-    expect(data.censusParticipation.find((field) => field.label === 'Weighted participation')?.value).toBe(
-      '25.00% - 50.00%'
-    )
+    expect(data.censusParticipation.find((field) => field.label === 'Weighted participation')?.value).toBe('25% - 50%')
     expect(data.votingProcessQuestions[1]).toMatchObject({
       totalVotes: '5',
       votingPowerUsed: '5',
       eligibleVotingPower: '20',
       choices: [
-        { name: 'Approve', votingPower: '2', castPowerPercentage: '40.00%', eligiblePowerPercentage: '10.00%' },
-        { name: 'Reject', votingPower: '3', castPowerPercentage: '60.00%', eligiblePowerPercentage: '15.00%' },
+        { name: 'Approve', votingPower: '2', castPowerPercentage: '40%', eligiblePowerPercentage: '10%' },
+        { name: 'Reject', votingPower: '3', castPowerPercentage: '60%', eligiblePowerPercentage: '15%' },
       ],
     })
   })

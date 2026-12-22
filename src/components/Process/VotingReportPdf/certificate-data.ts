@@ -207,12 +207,9 @@ const getIdentityFieldLabel = (field: string, t: TFunction) => {
 const calculatePercentage = (numerator: number, denominator: number) =>
   denominator > 0 ? Math.round(Number(((numerator / denominator) * 10000).toPrecision(12))) / 100 : 0
 
-// Two decimals, except a full 100, the most a vote result reaches. The SDK's shares carry float noise
-// (23 of 160 is 14.374999…), snapped first so they round like calculatePercentage's.
-const toPercentFigure = (value: number) => {
-  const rounded = Math.round(Number((value * 100).toPrecision(12))) / 100
-  return rounded === 100 ? '100' : rounded.toFixed(2)
-}
+// Up to two decimals, without trailing zeros. The SDK's shares carry float noise (23 of 160 is 14.374999…),
+// snapped first so they round like calculatePercentage's.
+const toPercentFigure = (value: number) => String(Math.round(Number((value * 100).toPrecision(12))) / 100)
 
 const formatPercentageValue = (value: number) => `${toPercentFigure(value)}%`
 

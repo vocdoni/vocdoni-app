@@ -133,7 +133,7 @@ describe('ByQuestionCard', () => {
       show(build())
       const toggle = screen.getByRole('button', { name: /^Question 1: Budget.*Show or hide the detail$/ })
       expect(toggle).toHaveAttribute('aria-expanded', 'false')
-      expect(toggle).toHaveTextContent('5.00% turnout')
+      expect(toggle).toHaveTextContent('5% turnout')
       expect(toggle).not.toHaveTextContent(/Approve|7 to 3/)
       await userEvent.click(toggle)
       expect(toggle).toHaveAttribute('aria-expanded', 'true')

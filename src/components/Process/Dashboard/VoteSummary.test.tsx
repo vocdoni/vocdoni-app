@@ -638,7 +638,7 @@ describe('VoteSummary', () => {
       renderSummary(byQuestion(questions), 200)
 
       expect(
-        screen.getByRole('heading', { name: 'At least 200 of 312 people have voted on a question, 64.10%.' })
+        screen.getByRole('heading', { name: 'At least 200 of 312 people have voted on a question, 64.1%.' })
       ).toBeInTheDocument()
       expect(screen.getByText(textMatching(/^.+ left to vote\.$/))).toBeInTheDocument()
       const card = within(screen.getByRole('region', { name: 'Voting data' }))
@@ -697,7 +697,7 @@ describe('VoteSummary', () => {
       expect(screen.getByText('1 closed, 1 open, 1 to open')).toBeInTheDocument()
       expect(screen.getByText('Next step: close question 2')).toBeInTheDocument()
       // The closed line says its turnout, never a verdict.
-      expect(screen.getByText(textContent('64.10% turnout'))).toBeInTheDocument()
+      expect(screen.getByText(textContent('64.1% turnout'))).toBeInTheDocument()
       expect(screen.queryByText(/150 to 50/)).not.toBeInTheDocument()
       expect(screen.getByText('Turnout: 120 of 312')).toBeInTheDocument()
       expect(screen.queryByRole('button', { name: /^Pause: / })).not.toBeInTheDocument()
@@ -718,10 +718,10 @@ describe('VoteSummary', () => {
       const bars = (name: string) => screen.queryAllByRole('progressbar', { name })
 
       expect(bars('Yes, 70, 58.33%')).toHaveLength(1)
-      expect(bars('Yes, 150, 75.00%')).toHaveLength(0)
+      expect(bars('Yes, 150, 75%')).toHaveLength(0)
       fireEvent.click(screen.getByRole('button', { name: /^Question 1: Question q1/ }))
-      expect(bars('Yes, 150, 75.00%')).toHaveLength(1)
-      expect(bars('Yes, 0, 0.00%')).toHaveLength(0)
+      expect(bars('Yes, 150, 75%')).toHaveLength(1)
+      expect(bars('Yes, 0, 0%')).toHaveLength(0)
     })
 
     it('says where it stands in place of the figure before it starts, with no bottom bar on a phone', () => {
@@ -757,7 +757,7 @@ describe('VoteSummary', () => {
       renderSummary(byQuestion(questions), 200)
 
       expect(screen.getByRole('heading', { name: /^At least 200 of 312/ })).toBeInTheDocument()
-      expect(screen.getByText(textContent('64.10% turnout'))).toBeInTheDocument()
+      expect(screen.getByText(textContent('64.1% turnout'))).toBeInTheDocument()
       expect(screen.getByText('1 closed, 1 open, 1 to open')).toBeInTheDocument()
       expect(screen.getByRole('region', { name: 'Vote controls' })).toHaveTextContent('2. Question q2')
     })
