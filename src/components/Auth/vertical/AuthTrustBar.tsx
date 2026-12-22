@@ -1,6 +1,9 @@
 import { Flex, Image, Stack, Text } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
-import type { ResolvedVertical } from './types'
+import type { ResolvedVertical, VerticalCopy } from './types'
+
+/** What the row reads, so the integrators sign-in can pass the generic row without resolving a vertical. */
+export type TrustBarContent = Pick<ResolvedVertical, 'logos'> & { copy: Pick<VerticalCopy, 'trustBar'> }
 
 /**
  * Logos beyond this are dropped rather than paged. Each cap is what fills a single line at that
@@ -26,7 +29,7 @@ const VisibleLogos = { base: 5, md: 8, lg: 18 }
  * Shown at full color and at rest — a grayscale row that only resolves on hover says nothing on
  * touch, and reads as an effect rather than a customer list.
  */
-const AuthTrustBar = ({ vertical }: { vertical: ResolvedVertical }) => {
+const AuthTrustBar = ({ vertical }: { vertical: TrustBarContent }) => {
   const { t } = useTranslation()
   const { copy, logos } = vertical
 

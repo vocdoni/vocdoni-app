@@ -1,0 +1,193 @@
+import { Box, Button, Card, Flex, Grid, IconButton, Separator, Table, Text } from '@chakra-ui/react'
+import { type FormEvent, type KeyboardEvent, type RefObject, useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { ChevronDownIcon } from '~theme/icons'
+import { MemberFields } from './MemberFields'
+import { COLUMN_COUNT, type OpenEdits, type OpenMember } from './MembersShared'
+import { useMemberForm } from './useMemberForm'
+
+type MemberNewFormProps = {
+  onClose: () => void
+  // The row's Discard-or-Close button, focused when the row refuses to close over unsaved text
+  actionRef?: RefObject<HTMLButtonElement | null>
+  onEditsChange?: (edits: OpenEdits) => void
+  narrowed?: boolean
+}
+
+// The form of a member that does not exist yet. It has no labels and no delete: both need the member's id.
+export const MemberNewForm = ({ onClose, actionRef, onEditsChange, narrowed = false }: MemberNewFormProps) => {
+  const { t } = useTranslation()
+  // Which save button was pressed. A ref, as the save lands after the click and reads it then.
+  const addAnother = useRef(false)
+  const [addedAny, setAddedAny] = useState(false)
+  const formRef = useRef<HTMLDivElement>(null)
+  const focusFirst = () => {
+    formRef.current?.querySelector<HTMLInputElement>('input')?.focus()
+  }
+  const form = useMemberForm({
+    restoreDraft: true,
+    narrowed,
+    onDone: () => {
+      if (!addAnother.current) {
+        onClose()
+        return
+      }
+      // The form is empty again: the next member starts at its first field
+      setAddedAny(true)
+      focusFirst()
+    },
+  })
+  const { methods, formId, onSubmit, isSubmitting, hasChanges } = form
+
+  // The first input is the first column
+  useEffect(() => {
+    focusFirst()
+  }, [])
+
+  // Escape closes the form only when there is nothing to lose, and not while a save is in flight
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key === 'Escape' && !hasChanges && !isSubmitting) onClose()
+  }
+
+  useEffect(() => {
+    onEditsChange?.({ hasChanges, isSubmitting })
+    return () => onEditsChange?.({ hasChanges: false, isSubmitting: false })
+  }, [hasChanges, isSubmitting])
+
+  const save = (another: boolean) => {
+    addAnother.current = another
+    void methods.handleSubmit(onSubmit)()
+  }
+
+  return (
+    <Box
+      as='form'
+      ref={formRef}
+      id={formId}
+      onKeyDown={onKeyDown}
+      onSubmit={(event: FormEvent) => {
+        event.preventDefault()
+        save(false)
+      }}
+    >
+      <Grid
+        templateColumns={{ base: '1fr', md: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)' }}
+        columnGap='3'
+        rowGap='3.5'
+        p={{ base: '0', md: '4' }}
+        pb='4'
+      >
+        <MemberFields form={form} foldExtra />
+      </Grid>
+      <Separator />
+      <Flex align='center' justify='flex-end' gap='2' flexWrap='wrap' px={{ base: '0', md: '4' }} py='2.5'>
+        <Button ref={actionRef} variant='ghost' size='sm' onClick={onClose} disabled={isSubmitting}>
+          {hasChanges
+            ? t('members.detail.discard', { defaultValue: 'Discard changes' })
+            : addedAny
+              ? t('memberbase.add_member.done', { defaultValue: 'Done, close' })
+              : t('members.detail.close', { defaultValue: 'Close' })}
+        </Button>
+        {/* A button, not a submit: Enter in a field must do what the primary button does */}
+        <Button
+          type='button'
+          variant='outline'
+          size='sm'
+          loading={isSubmitting && addAnother.current}
+          disabled={isSubmitting && !addAnother.current}
+          onClick={() => save(true)}
+        >
+          {t('memberbase.add_member.save_and_add', { defaultValue: 'Save and add another' })}
+        </Button>
+        <Button
+          type='submit'
+          size='sm'
+          loading={isSubmitting && !addAnother.current}
+          disabled={isSubmitting && addAnother.current}
+        >
+          {t('memberbase.add_member.save', { defaultValue: 'Save member' })}
+        </Button>
+      </Flex>
+    </Box>
+  )
+}
+
+// Closing hands focus back to the add button. The header's close keeps unsaved text, as a second click on an open
+// member does: the row stays and its Discard changes button takes the focus.
+const useNewRowClose = (openMember: OpenMember, addTrigger: RefObject<HTMLButtonElement | null>) => {
+  const close = () => {
+    openMember.closeOpen()
+    addTrigger.current?.focus()
+  }
+  const tryClose = () => {
+    if (openMember.hasChanges) openMember.openRow.actionRef.current?.focus()
+    else close()
+  }
+  return { close, tryClose }
+}
+
+// Its two parts are direct children, so the card's header spaces them and the row's wrapper lays them out.
+const NewMemberHeader = ({ onClose }: { onClose: () => void }) => {
+  const { t } = useTranslation()
+
+  return (
+    <>
+      <Text textStyle='body-strong'>{t('members.new.title', { defaultValue: 'New member' })}</Text>
+      <IconButton
+        variant='ghost'
+        size='xs'
+        aria-expanded
+        aria-label={t('members.new.close', { defaultValue: 'Close the new member' })}
+        onClick={onClose}
+      >
+        <ChevronDownIcon />
+      </IconButton>
+    </>
+  )
+}
+
+type MemberNewRowProps = {
+  openMember: OpenMember
+  addTrigger: RefObject<HTMLButtonElement | null>
+  narrowed: boolean
+}
+
+// The new member's row, at the top of the table: the edit row's form under a header line.
+export const MemberNewRow = ({ openMember, addTrigger, narrowed }: MemberNewRowProps) => {
+  const { close, tryClose } = useNewRowClose(openMember, addTrigger)
+
+  return (
+    <Table.Row data-current>
+      <Table.Cell colSpan={COLUMN_COUNT} className='ph-no-capture'>
+        <Flex align='center' justify='space-between' gap='2' px={{ base: '0', md: '4' }} pt='3'>
+          <NewMemberHeader onClose={tryClose} />
+        </Flex>
+        <MemberNewForm
+          onClose={close}
+          actionRef={openMember.openRow.actionRef}
+          onEditsChange={openMember.openRow.onEditsChange}
+          narrowed={narrowed}
+        />
+      </Table.Cell>
+    </Table.Row>
+  )
+}
+
+// The new member's card, above the members' cards on a phone.
+export const MemberNewCard = ({ openMember, addTrigger, narrowed }: MemberNewRowProps) => {
+  const { close, tryClose } = useNewRowClose(openMember, addTrigger)
+
+  return (
+    <Card.Root variant='list-item' className='ph-no-capture'>
+      <Card.Header>
+        <NewMemberHeader onClose={tryClose} />
+      </Card.Header>
+      <MemberNewForm
+        onClose={close}
+        actionRef={openMember.openRow.actionRef}
+        onEditsChange={openMember.openRow.onEditsChange}
+        narrowed={narrowed}
+      />
+    </Card.Root>
+  )
+}

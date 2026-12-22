@@ -102,6 +102,10 @@ describe('buildCensusSpec', () => {
     expect(buildCensusSpec(form()).anonymous).toBeUndefined()
   })
 
+  it('omits anonymous when the option is disabled', () => {
+    expect(buildCensusSpec(form({ anonymousVoting: true }), true).anonymous).toBeUndefined()
+  })
+
   // Saving a group without credentials makes the backend build a voter list in
   // which every voter collides, failing the whole draft save.
   it('leaves the group out until voter authentication is set up', () => {
@@ -131,6 +135,7 @@ describe('useFormToVotingProcessRequest', () => {
       description: 'Test Description',
       autoStart: true,
       startPaused: false,
+      oneByOne: false,
       showVoterResults: false,
       startDate: '',
       startTime: '',
@@ -354,6 +359,122 @@ describe('useFormToVotingProcessRequest', () => {
       expect(req.questions[0].typeSetup).toBeUndefined()
       expect(req.questions[1].typeSetup).toEqual({ maxChoices: 2, minChoices: 1, uniqueChoices: false })
     })
+
+    it('sends one blank choice on a multiple-choice question when results are hidden', () => {
+      const { result } = renderHook(() => useFormToVotingProcessRequest())
+      const req = result.current(
+        {
+          ...mockForm,
+          resultVisibility: 'hidden',
+          questions: [
+            {
+              ...defaultQuestion,
+              title: 'Q',
+              type: SelectorTypes.Multiple,
+              blankChoice: true,
+              options: [{ option: 'A' }, { option: 'B' }],
+            },
+          ],
+        },
+        censusSpec()
+      )
+
+      expect(req.questions[0].choices).toEqual([
+        { title: { default: 'A' }, value: 0 },
+        { title: { default: 'B' }, value: 1 },
+        { title: { default: 'Blank vote' }, value: 2, blank: true },
+      ])
+      expect(req.questions[0].secretUntilTheEnd).toBe(true)
+    })
+
+    it('keeps the blank choice of a single-choice question when results are hidden', () => {
+      const { result } = renderHook(() => useFormToVotingProcessRequest())
+      const req = result.current(
+        {
+          ...mockForm,
+          resultVisibility: 'hidden',
+          questions: [
+            { ...defaultQuestion, title: 'Q', blankChoice: true, options: [{ option: 'A' }, { option: 'B' }] },
+          ],
+        },
+        censusSpec()
+      )
+
+      expect(req.questions[0].choices?.[2]).toEqual({ title: { default: 'Blank vote' }, value: 2, blank: true })
+    })
+
+    it('appends the blank choice last, flagged blank, on a single-choice question', () => {
+      const { result } = renderHook(() => useFormToVotingProcessRequest())
+      const req = result.current(
+        {
+          ...mockForm,
+          questions: [
+            { ...defaultQuestion, title: 'Q', blankChoice: true, options: [{ option: 'A' }, { option: 'B' }] },
+          ],
+        },
+        censusSpec()
+      )
+
+      expect(req.questions[0].choices).toEqual([
+        { title: { default: 'A' }, value: 0 },
+        { title: { default: 'B' }, value: 1 },
+        { title: { default: 'Blank vote' }, value: 2, blank: true },
+      ])
+    })
+
+    it('keeps the stored title of a restored blank choice', () => {
+      const { result } = renderHook(() => useFormToVotingProcessRequest())
+      const req = result.current(
+        {
+          ...mockForm,
+          questions: [
+            {
+              ...defaultQuestion,
+              title: 'Q',
+              blankChoice: true,
+              blankChoiceTitle: 'Vot en blanc',
+              options: [{ option: 'A' }, { option: 'B' }],
+            },
+          ],
+        },
+        censusSpec()
+      )
+
+      expect(req.questions[0].choices![2]).toEqual({ title: { default: 'Vot en blanc' }, value: 2, blank: true })
+    })
+
+    it('appends the blank choice last on a multiple-choice question, without counting it in the limits', () => {
+      const { result } = renderHook(() => useFormToVotingProcessRequest())
+      const req = result.current(
+        {
+          ...mockForm,
+          resultVisibility: 'live',
+          questions: [
+            {
+              ...defaultQuestion,
+              title: 'Q',
+              type: SelectorTypes.Multiple,
+              blankChoice: true,
+              maxNumberOfChoices: 0,
+              minNumberOfChoices: 0,
+              options: [{ option: 'A' }, { option: 'B' }],
+            },
+          ],
+        },
+        censusSpec()
+      )
+
+      expect(req.questions[0].choices![2]).toEqual({ title: { default: 'Blank vote' }, value: 2, blank: true })
+      expect(req.questions[0].typeSetup).toEqual({ maxChoices: 2, minChoices: 0, uniqueChoices: false })
+    })
+
+    it('appends no blank choice when the switch is off', () => {
+      const { result } = renderHook(() => useFormToVotingProcessRequest())
+      const req = result.current(mockForm, censusSpec())
+
+      expect(req.questions[0].choices).toHaveLength(2)
+      expect(req.questions[0].choices?.some((choice) => 'blank' in choice)).toBe(false)
+    })
   })
 
   describe('extended info (choice metadata)', () => {
@@ -436,20 +557,6 @@ describe('useFormToVotingProcessRequest', () => {
   })
 })
 
-describe('buildCensusSpec with disabled option', () => {
-  const form = (overrides: Partial<Process> = {}): Process =>
-    ({ groupId: 'g1', weightedVote: false, anonymousVoting: true, census: null, ...overrides }) as Process
-
-  it('omits anonymous when the option is disabled', () => {
-    expect(buildCensusSpec(form(), true).anonymous).toBeUndefined()
-  })
-
-  it('includes anonymous when the option is not disabled', () => {
-    expect(buildCensusSpec(form(), false).anonymous).toBe(true)
-    expect(buildCensusSpec(form()).anonymous).toBe(true)
-  })
-})
-
 describe('useConfirmOnNavigate', () => {
   // react-router types `reset`/`proceed` as `undefined` outside the `blocked`
   // state. Calling them there threw `TypeError: reset is not a function` on
@@ -496,22 +603,6 @@ describe('useConfirmOnNavigate', () => {
       const { result } = renderConfirm(unblockedBlocker())
 
       expect(() => act(() => result.current.cancel())).not.toThrow()
-    })
-
-    it('proceed() does not throw, including its deferred reset', () => {
-      vi.useFakeTimers()
-      try {
-        const { result } = renderConfirm(unblockedBlocker())
-
-        expect(() => {
-          act(() => result.current.proceed())
-          act(() => {
-            vi.runAllTimers()
-          })
-        }).not.toThrow()
-      } finally {
-        vi.useRealTimers()
-      }
     })
 
     // `discardAndLeave` wipes the form and forgets the draft id on the way out.

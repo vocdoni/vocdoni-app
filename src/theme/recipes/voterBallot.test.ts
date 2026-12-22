@@ -162,6 +162,33 @@ describe('voter action bar (questionDock `ballot`)', () => {
     expect(at(credit, '48rem')).toEqual({ display: 'none' })
   })
 
+  describe('with three buttons (`stacked`)', () => {
+    const stacked = dock({ variant: 'ballot', layout: 'stacked' })
+
+    it('gives the note a row of its own at every width, after the buttons from md', () => {
+      const root = layer(stacked.root)
+      expect(root).toMatchObject({ flexDirection: 'column', alignItems: 'stretch' })
+      expect(at(root, '48rem')).toMatchObject({ flexDirection: 'column', alignItems: 'stretch' })
+      const note = layer(stacked.note)
+      expect(note).toMatchObject({ order: -1, marginInlineStart: 'var(--chakra-spacing-0)' })
+      expect(at(note, '48rem')).toMatchObject({ order: 0, marginInlineStart: 'var(--chakra-spacing-0)' })
+    })
+
+    it('puts the main action on a row of its own below md, the other two sharing the next, and wraps a long row', () => {
+      expect(layer(stacked.actions).flexWrap).toBe('wrap')
+      expect(at(layer(stacked.actions), '48rem')?.flexWrap).toBeUndefined()
+      expect(layer(stacked.primary)).toMatchObject({ order: -1, flex: '1 1 100%' })
+      expect(layer(stacked.secondary).flex).toBe('1 1 0')
+      expect(layer(stacked.tertiary).flex).toBe('1 1 0')
+      expect(at(layer(stacked.tertiary), '48rem')).toEqual({ flex: '0 0 auto' })
+    })
+  })
+
+  it('leaves the two-button bar a row from md, the note beside the buttons', () => {
+    expect(at(layer(styles.root), '48rem')).toMatchObject({ flexDirection: 'row', alignItems: 'center' })
+    expect(layer(styles.actions).flexWrap).toBeUndefined()
+  })
+
   it('leaves the organiser dock as it was', () => {
     expect(layer(dock({}).root).display).toBe('flex')
     expect(at(layer(dock({}).root), '48rem')).toEqual({ display: 'none' })

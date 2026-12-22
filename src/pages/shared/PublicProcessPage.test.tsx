@@ -23,8 +23,6 @@ vi.mock('~elements/processes/PublicPage', () => ({
   },
 }))
 vi.mock('~elements/processes/PublicSummary', () => ({ default: () => <div>process-view</div> }))
-vi.mock('wagmi', () => ({ WagmiProvider: ({ children }: { children: ReactNode }) => <>{children}</> }))
-vi.mock('~src/constants/wagmi', () => ({ wagmiConfig: {} }))
 vi.mock('~components/Layout/ConnectionToast', () => ({
   ConnectionToastProvider: ({ children }: { children: ReactNode }) => <>{children}</>,
 }))

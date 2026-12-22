@@ -554,7 +554,20 @@ export const VotingCertificateDocument = ({ data, t, capturedPages, onCapturePag
             <PdfText style={styles.smallText}>{data.resultsHiddenText}</PdfText>
           ) : data.votingProcessQuestions.length > 0 ? (
             data.votingProcessQuestions.map((question, index) => {
-              const summaryFields = question.isWeighted
+              const countFields = [
+                question.blankVotes !== undefined && {
+                  label: t('process_pdf.voting_process.card.blank_votes', { defaultValue: 'Blank votes' }),
+                  // A weighted census counts weight here, worded as the card's other weights are.
+                  value: question.isWeighted ? formatVotingPowerShort(question.blankVotes) : question.blankVotes,
+                },
+                question.abstentions !== undefined && {
+                  label: t('process_pdf.voting_process.card.abstentions', {
+                    defaultValue: 'Identified, did not answer',
+                  }),
+                  value: question.abstentions,
+                },
+              ].filter((field) => !!field)
+              const baseFields = question.isWeighted
                 ? [
                     {
                       label: data.questionTotalLabel,
@@ -599,6 +612,7 @@ export const VotingCertificateDocument = ({ data, t, capturedPages, onCapturePag
                       value: question.countingBasisLabel,
                     },
                   ]
+              const summaryFields = [...baseFields, ...countFields]
 
               const resultRows = question.choices.map((choice) => (
                 <ResultBarRow

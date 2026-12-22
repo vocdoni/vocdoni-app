@@ -23,3 +23,14 @@ export const withParam = (path: string, key: string, value: string): string => {
 
   return `${pathname}?${params.toString()}${hash}`
 }
+
+// safeAppPath returns path when it is a same-origin, root-relative app path, else fallback, so a
+// stored redirect target can never send the user off-site ("//host" and "/\host" are not paths).
+export const safeAppPath = (path: string | null | undefined, fallback: string): string => {
+  if (!path || !path.startsWith('/') || path[1] === '/' || path[1] === '\\') return fallback
+  try {
+    return new URL(path, window.location.origin).origin === window.location.origin ? path : fallback
+  } catch {
+    return fallback
+  }
+}

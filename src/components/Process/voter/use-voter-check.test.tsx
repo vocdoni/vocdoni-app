@@ -170,6 +170,18 @@ describe('useVoterCheck', () => {
     expect(result.current.membership).toBe('pending')
   })
 
+  it('reports a check that failed with no answer, and not once one has answered', async () => {
+    const check = vi.fn().mockRejectedValueOnce(new Error('503')).mockResolvedValue(member)
+    const { result } = run(check)
+    expect(result.current.checkFailed).toBe(false)
+    await advance(0)
+    expect(result.current.membership).toBe('pending')
+    expect(result.current.checkFailed).toBe(true)
+    await advance(10_000)
+    expect(result.current.membership).toBe('ok')
+    expect(result.current.checkFailed).toBe(false)
+  })
+
   it('a 401 on a background check still ends the session, even with an answer kept', async () => {
     const check = vi
       .fn()
@@ -250,5 +262,134 @@ describe('useVoterCheck', () => {
     expect(result.current.membership).toBe('pending')
     await advance(5_000)
     expect(check).toHaveBeenCalledTimes(2)
+  })
+
+  describe('when the check reports votableNow', () => {
+    it('reads the reason: not_eligible makes the question ineligible, closed ends the vote', async () => {
+      const check = vi.fn().mockResolvedValue({
+        belongsToProcess: true,
+        questions: [
+          { questionId: 'q1', canVote: false, votableNow: false, reason: 'not_eligible', hasVoted: false },
+          { questionId: 'q2', canVote: false, votableNow: false, reason: 'closed', hasVoted: false },
+        ],
+      })
+      const { result } = run(check, 'ENDED:ENDED', false)
+      await advance(0)
+      expect(result.current.ineligibleIds).toEqual(['q1'])
+      expect(result.current.endedByCheck).toBe(true)
+    })
+
+    it('reads every question closed as the end, with nobody ineligible, even while the vote runs', async () => {
+      const check = vi.fn().mockResolvedValue({
+        belongsToProcess: true,
+        questions: [
+          { questionId: 'q1', canVote: false, votableNow: false, reason: 'closed', hasVoted: false },
+          { questionId: 'q2', canVote: false, votableNow: false, reason: 'closed', hasVoted: false },
+        ],
+      })
+      const { result } = run(check)
+      await advance(0)
+      expect(result.current.ineligibleIds).toEqual([])
+      expect(result.current.endedByCheck).toBe(true)
+    })
+
+    it('does not read the end from one closed question that the voter may still vote', async () => {
+      const check = vi.fn().mockResolvedValue({
+        belongsToProcess: true,
+        questions: [{ questionId: 'q1', canVote: true, votableNow: false, reason: 'closed', hasVoted: false }],
+      })
+      const { result } = run(check, 'ENDED:ENDED', false)
+      await advance(0)
+      expect(result.current.endedByCheck).toBe(false)
+    })
+
+    it('keeps a paused question votable: not ineligible, not ended, a member', async () => {
+      const check = vi.fn().mockResolvedValue({
+        belongsToProcess: true,
+        questions: [{ questionId: 'q1', canVote: true, votableNow: false, reason: 'paused', hasVoted: false }],
+      })
+      const { result } = run(check)
+      await advance(0)
+      expect(result.current.ineligibleIds).toEqual([])
+      expect(result.current.endedByCheck).toBe(false)
+      expect(result.current.membership).toBe('ok')
+    })
+
+    it('a zero weight on every question is not a member to vote', async () => {
+      const check = vi.fn().mockResolvedValue({
+        belongsToProcess: true,
+        questions: [
+          { questionId: 'q1', canVote: true, votableNow: false, reason: 'zero_weight', hasVoted: false },
+          { questionId: 'q2', canVote: true, votableNow: false, reason: 'zero_weight', hasVoted: false },
+        ],
+      })
+      const { result } = run(check)
+      await advance(0)
+      expect(result.current.membership).toBe('notInProcess')
+    })
+
+    it('a zero weight that already cast a vote is still a member', async () => {
+      const check = vi.fn().mockResolvedValue({
+        belongsToProcess: true,
+        questions: [
+          { questionId: 'q1', canVote: true, votableNow: false, reason: 'zero_weight', hasVoted: true },
+          { questionId: 'q2', canVote: true, votableNow: false, reason: 'zero_weight', hasVoted: false },
+        ],
+      })
+      const { result } = run(check)
+      await advance(0)
+      expect(result.current.membership).toBe('ok')
+    })
+
+    it('after the end, a voter who voted every question of theirs is voted elsewhere', async () => {
+      const check = vi.fn().mockResolvedValue({
+        belongsToProcess: true,
+        questions: [
+          { questionId: 'q1', canVote: false, votableNow: false, reason: 'closed', hasVoted: true },
+          { questionId: 'q2', canVote: false, votableNow: false, reason: 'not_eligible', hasVoted: false },
+        ],
+      })
+      const { result } = run(check, 'ENDED:ENDED', false)
+      await advance(0)
+      expect(result.current.votedElsewhere).toBe(true)
+    })
+
+    it('an unrecognised reason is ineligible while the vote runs', async () => {
+      const check = vi.fn().mockResolvedValue({
+        belongsToProcess: true,
+        questions: [
+          { questionId: 'q1', canVote: true, votableNow: true, hasVoted: false },
+          { questionId: 'q2', canVote: false, votableNow: false, reason: 'something_new', hasVoted: false },
+        ],
+      })
+      const { result } = run(check)
+      await advance(0)
+      expect(result.current.ineligibleIds).toEqual(['q2'])
+      expect(result.current.endedByCheck).toBe(false)
+    })
+  })
+
+  describe('when the check has a reason but no votableNow (an older backend)', () => {
+    it('keeps the old rule: canVote false is ineligible while the vote runs', async () => {
+      const check = vi.fn().mockResolvedValue({
+        belongsToProcess: true,
+        questions: [{ questionId: 'q1', canVote: false, hasVoted: false, reason: 'not_eligible' }],
+      })
+      const { result } = run(check, 'ONGOING:ONGOING', true)
+      await advance(0)
+      expect(result.current.ineligibleIds).toEqual(['q1'])
+      expect(result.current.endedByCheck).toBe(false)
+    })
+
+    it('after the end, no question is ineligible when none reads canVote true', async () => {
+      const check = vi.fn().mockResolvedValue({
+        belongsToProcess: true,
+        questions: [{ questionId: 'q1', canVote: false, hasVoted: false, reason: 'closed' }],
+      })
+      const { result } = run(check, 'ENDED:ENDED', false)
+      await advance(0)
+      expect(result.current.ineligibleIds).toEqual([])
+      expect(result.current.endedByCheck).toBe(false)
+    })
   })
 })

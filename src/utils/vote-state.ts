@@ -192,13 +192,7 @@ export const waitingQuestionIds = (
   now: Date = new Date(),
   remembered: ReadonlySet<string> = NO_IDS
 ): string[] =>
-  process.questions
-    .filter(
-      (question) =>
-        ['toOpen', 'paused'].includes(deriveQuestionState(question, process, now)) &&
-        canOpenQuestion(process, question, now, remembered)
-    )
-    .map(({ id }) => id)
+  process.questions.filter((question) => canOpenQuestion(process, question, now, remembered)).map(({ id }) => id)
 
 /** Whether closing this question closes the vote: every other question is already over (R30). */
 export const isLastQuestionLeft = (process: VotingProcessResponse, questionId: string): boolean =>

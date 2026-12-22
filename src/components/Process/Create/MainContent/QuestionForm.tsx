@@ -28,6 +28,7 @@ import { DashboardBox } from '~components/Dashboard/Contents'
 import Editor from '~components/Editor'
 import { DragHandle } from '~components/ui/DragHandle'
 import { Process, SelectorTypes } from '../common'
+import { BlankChoiceSwitch } from './BlankChoiceSwitch'
 import ExtendedQuestionEditor from './ExtendedQuestionEditor'
 import { QuestionSettings } from './QuestionSettings'
 import SelectionLimits from './SelectionLimits'
@@ -192,6 +193,10 @@ export const QuestionForm = memo(({ index, total, onRemove, questionId, control,
             )}
           </SortableContext>
         </DndContext>
+
+        <Box mt='2'>
+          <BlankChoiceSwitch index={index} control={control} setValue={setValue} />
+        </Box>
       </DashboardBox>
     </div>
   )

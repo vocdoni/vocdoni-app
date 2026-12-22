@@ -9,10 +9,8 @@
     "continue": "Prozesuari berehala berrekin, etenda bazegoen.",
     "create_first_vote": "Ikusi prozesu guztiak",
     "create_new_vote": "Sortu bozketa berria",
-    "edit": "Editatu",
     "end": "Bozketa berehala amaitu, boto berririk eman ezin dadin, eta emaitzak agertarazi (kontuz: ezin da desegin).",
     "manage_team": "Kudeatu taldea",
-    "more": "Aukera gehiago",
     "pause": "Bozketa-prozesua aldi baterako etenarazi, eskuz berrekiten ez zaion arte. Etenda dagoen bitartean, hautesleek ezingo dute botorik eman.",
     "save": "Gorde aldaketak",
     "save_changes": "Gorde aldaketak",
@@ -31,6 +29,9 @@
     "anonymous_receipt_gone": "Zure egiaztagiria bozkatu zenuenean erakutsi zen, eta ezin da berreskuratu."
   },
   "auth": {
+    "integrators": {
+      "showcase_label": "Integradoreak"
+    },
     "showcase": {
       "fallback_headline": "Zure kideek egiazta ditzaketen erabakiak"
     },
@@ -38,6 +39,10 @@
       "associations": {
         "label": "Elkarteak",
         "trust_bar": "Batzar nagusiak, zuzendaritza-hauteskundeak eta bazkideen kontsultak modu seguruan. Elkarteek konfiantza dute jada bertan:"
+      },
+      "cooperatives": {
+        "label": "Kooperatibak",
+        "trust_bar": "Batzar nagusiak, kontseilu errektorearen hauteskundeak eta bazkideen kontsultak modu seguruan. Kooperatibek konfiantza dute jada bertan:"
       },
       "generic": {
         "label": "Arrakasta-kasuak",
@@ -66,6 +71,10 @@
       "trade_unions": {
         "label": "Sindikatuak",
         "trust_bar": "Greba-bozketak, hitzarmen kolektiboenak eta zuzendaritza-hauteskundeak modu seguruan. Sindikatuek konfiantza dute jada bertan:"
+      },
+      "universities_schools": {
+        "label": "Hezkuntza",
+        "trust_bar": "Zuzendaritza-hauteskundeak, batzarrak eta kontsultak modu seguruan. Hezkuntza-komunitateek konfiantza dute jada bertan:"
       }
     }
   },
@@ -86,11 +95,11 @@
   "census": {
     "checkout": {
       "admin_only": "Administratzaileek bakarrik gehi ditzakete botogile-lekuak.",
-      "amount_net": "Lekuak (BEZ gabe)",
       "back_to_members": "Itzuli kideetara",
       "balance": "Zure wallet-ak {{balance}} ditu.",
       "bought": "Botogile-lekuak gehitu dira: {{amount}} kobratu dira zure wallet-etik. Saiatu berriro kideak gehitzen.",
       "buy": "Gehitu botogile-lekuak",
+      "credited": "Zure ordainketa wallet-ean sartu da, baina wallet-ak oraindik ez ditu botogile-leku hauek estaltzen. Saiatu berriro kideak gehitzen, falta dena ikusteko.",
       "intro": "{{size}} botogilerentzako lekuak, {{due}} gehiagotan (BEZ gabe).",
       "intro_no_price": "{{size}} botogilerentzako lekuak.",
       "invalid": "Orri honek botogile kopurua behar du, lekuak gehitzeko. Ireki ukatutako aldaketatik.",
@@ -99,7 +108,12 @@
       "timeout": "Zure ordainketa berretsi da; lekuak prozesatu bezain pronto gehituko dira. Saiatu berriro kideak gehitzen une batean.",
       "timeout_redirected": "Oraindik lekuak gehitzeko zain gaude. Saiatu berriro kideak gehitzen une batean.",
       "title": "Gehitu botogile-lekuak",
-      "waiting": "Ordainketa jaso da. Botogile-lekuak gehitzen…"
+      "topup_intro": "Botogile-lekuak {{due}} balio dute (BEZ gabe). Zure txartelak wallet-aren {{amount}}-ko kargatzea ordaintzen du (BEZ gabe), eta gero lekuak wallet-etik kobratzen dira.",
+      "topup_intro_no_price": "Zure txartelak wallet-aren {{amount}}-ko kargatzea ordaintzen du (BEZ gabe), eta gero botogile-lekuak wallet-etik kobratzen dira.",
+      "topup_net": "Wallet-aren kargatzea (BEZ gabe)",
+      "topup_surplus": "Kargatzetik {{surplus}} wallet-ean geratzen dira gero.",
+      "waiting": "Ordainketa jaso da. Botogile-lekuak gehitzen…",
+      "wallet_covers": "Zure wallet-ak estaltzen du: lekuak wallet-etik kobratzen dira, txartelez ordaindu gabe."
     },
     "search": {
       "description": "Bilatu botogile bat bere kredentzialak erabiliz erroldean dagoen eta dagoeneko bozka eman duen egiaztatzeko.",
@@ -223,12 +237,21 @@
       "title": "Digital certificate",
       "unavailable": "Signing in with a digital certificate is not available here."
     },
-    "code_wrong": "Kodea ez da zuzena. Egiaztatu digitoak edo eskatu berri bat behean.",
+    "code_wrong": "Kodea ez da zuzena. Egiaztatu digitoak eta saiatu berriro.",
     "contact_match_help": "Sisteman erregistratutakoarekin bat etorri behar du",
     "errors": {
+      "code_locked": "Kode oker gehiegi. Itzuli atzera eta identifikatu berriro kode berri bat jasotzeko.",
+      "code_superseded": "Kode hori aurreko mezu batekoa da eta iraungi egin da. Erabili azken mezuko kodea.",
       "credentials_or_password_incorrect": "Ezin izan dugu zure identitatea egiaztatu. Egiaztatu zure kredentzialak eta pasahitza, eta saiatu berriro.",
       "participant_not_found": "Botogilea ez dago erroldan edo emandako kredentzialak ez dira zuzenak.",
       "requests_on_cooldown": "Eskaera gehiegi. Itxaron pixka bat berriro saiatu aurretik.",
+      "requests_on_cooldown_hours_one": "Itxaron {{count}} ordu berriro eskatu aurretik.",
+      "requests_on_cooldown_hours_other": "Itxaron {{count}} ordu berriro eskatu aurretik.",
+      "requests_on_cooldown_minutes_one": "Itxaron {{count}} minutu berriro eskatu aurretik.",
+      "requests_on_cooldown_minutes_other": "Itxaron {{count}} minutu berriro eskatu aurretik.",
+      "requests_on_cooldown_seconds_one": "Itxaron {{count}} segundo berriro eskatu aurretik.",
+      "requests_on_cooldown_seconds_other": "Itxaron {{count}} segundo berriro eskatu aurretik.",
+      "sms_unavailable": "Ezin dugu SMS bidezko kode bat bidali zenbaki honetara. Erabili beste modu bat jasotzeko edo jarri harremanetan erakundearekin.",
       "too_many_attempts": "Saiakera gehiegi. Saiatu berriro geroago.",
       "too_many_attempts_hours_one": "Saiakera gehiegi. Saiatu berriro {{count}} ordu barru.",
       "too_many_attempts_hours_other": "Saiakera gehiegi. Saiatu berriro {{count}} ordu barru.",
@@ -307,6 +330,10 @@
     "delete_title": "Ezabatu kontua"
   },
   "delete_my_account": "Ezabatu nire kontua",
+  "demo_banner": {
+    "full": "Demo-ingurunea, probetarako soilik: ordainketak ez dira benetakoak eta datuak edozein unetan ezaba daitezke. Benetako hauteskundeak: <appLink>app.vocdoni.io</appLink>",
+    "short": "Demo-bozketa, probetarako soilik."
+  },
   "description": "Deskribapena",
   "do_it_later": "Geroago egin",
   "drafts": {
@@ -362,6 +389,7 @@
     "not_found_description": "Bilatzen ari zaren orria ez dago edo lekuz aldatu da.",
     "reload": "Kargatu berriro",
     "return_to_home": "Itzuli hasierara",
+    "service_unavailable": "Zerbitzua aldi baterako ez dago erabilgarri. Saiatu berriro minutu batzuk barru.",
     "title": "Errorea"
   },
   "footer": {
@@ -403,6 +431,8 @@
         "invalid_birth_date": "Jaioteguna ezin da etorkizunean egon",
         "invalid_email": "Posta elektronikoaren helbidea ez da baliozkoa",
         "invalid_phone": "Telefono-zenbakia ez da baliozkoa",
+        "name_or_surname": "Idatzi izena edo abizenak. Horietako bat behar da gutxienez.",
+        "name_required": "Idatzi izena. Behar den datu bakarra da.",
         "password_requirements": "Erabili gutxienez 6 karaktere, letra bat eta zenbaki bat barne."
       }
     },
@@ -432,65 +462,6 @@
       "voting_issue": "Bozketa-arazoa"
     }
   },
-  "google_oauth_conflict_error": "Posta elektroniko honekin lotutako kontu bat dago dagoeneko. Mesedez, hasi saioa zure egungo metodoarekin.",
-  "google_oauth_error": "Google OAuth errorea",
-  "google_oauth_error_description": "Google OAuth errorea, saiatu berriro",
-  "group": {
-    "actions": {
-      "cancel": "Utzi",
-      "create_vote": "Sortu bozketa",
-      "delete": "Ezabatu",
-      "delete_confirm_description": "Ziur zaude <bold>{{title}}</bold> ezabatu nahi duzula? Ekintza hau ezin da desegin eta taldea betiko ezabatuko du zure erakundetik.",
-      "delete_confirm_title": "Ezabatu taldea",
-      "delete_error": "Errorea taldea ezabatzean",
-      "delete_group": "Ezabatu taldea",
-      "delete_success": "Taldea behar bezala ezabatu da",
-      "edit_description": "Eguneratu talde honen izena eta deskribapena.",
-      "edit_error": "Errorea taldea eguneratzean",
-      "edit_success": "Taldea behar bezala eguneratu da",
-      "history": "Historia",
-      "view_members": "Ikusi kideak"
-    },
-    "actions_description": "Bozketa berri bat sortzen denean, sistemak une horretan taldeko kideen argazki bat ateratzen du. Kide-zerrendan gerora egindako edozein aldaketak ez du eraginik izango sortutako erroldan.",
-    "actions_title": "Ekintzak",
-    "create_vote": "Sortu bozketa",
-    "created_on": "Sortua: {{date}}",
-    "delete_group": "Ezabatu taldea",
-    "delete_member": {
-      "subtitle_one": "Ziur zaude kide bat ezabatu nahi duzula?",
-      "subtitle_other": "Ziur zaude {{count}} kide ezabatu nahi dituzula?",
-      "title": "Ezabatu kideak"
-    },
-    "email": "Posta elektronikoa",
-    "members": {
-      "empty": "Ez da kiderik aurkitu",
-      "empty_description": "Gehitu kideak hemen ikusteko.",
-      "error": "Ezin izan dira taldeko kideak kargatu"
-    },
-    "members_one": "{{count}} kide",
-    "members_other": "{{count}} kide",
-    "name": "Izena"
-  },
-  "groups_board": {
-    "auto_group": {
-      "description": "Automatikoki barne hartzen ditu zure erakundeko kide guztiak.",
-      "title": "Kide guztiak"
-    },
-    "create_group": "Sortu talde berri bat hasteko.",
-    "history": {
-      "close": "Itxi",
-      "description": "Kontsultatu talde honen eta lotutako erroldaren historia",
-      "title": "{{ title }} historia"
-    },
-    "info": {
-      "description": "Taldeak zure kide-oinarriko kide-multzoak dira, bozketa-prozesuetan errolda sortzeko erabil daitezkeenak.",
-      "extra": "Bozketa bat hastean, taldearen une horretako argazki gisa errolda bat sortzen da. Taldean gerora egiten diren aldaketek ez diote eraginik egingo dagoeneko sortutako erroldari, baina etorkizuneko prozesuetan islatuko dira.",
-      "title": "Taldeei buruz"
-    },
-    "load_error": "Ezin izan dira taldeak kargatu",
-    "load_more": "Kargatu gehiago",
-    "no_groups": "Ez da talderik aurkitu"
-  },
   "head": {
     "description": "Sortu, kudeatu eta integratu hauteskunde seguruak eta muturretik muturrera egiaztagarriak Vocdonirekin. Plataforma malgua erakunde, gobernu eta garatzaileentzat, konfiantzazko boto-emate digitala eta erabakiak hartzea bultzatzeko.",
     "title": "Vocdoni | Boto-emate azpiegitura segurua eta egiaztagarria"
@@ -499,20 +470,6 @@
     "support": {
       "btn_watch": "Antolatu dei bat"
     }
-  },
-  "import_progress": {
-    "completed_with_errors": "Inportazioa erroreekin amaitu da",
-    "completed_with_errors_description": "Zure kideen datuak inportatu dira, baina errore batzuk gertatu dira eta horregatik kide batzuek eremu hutsak dituzte.",
-    "description": "Zure kideen datuak inportatzen ari dira. Fitxategiaren tamainaren arabera minutu batzuk iraun ditzake.",
-    "error_description": "Errorea gertatu da zure kideen datuak inportatzean. Saiatu berriro geroago.",
-    "error_modal_title": "Inportazio-erroreak",
-    "error_title": "Inportazio-errorea",
-    "note": "Orri hau lasai itxi dezakezu. Amaitzean, posta elektroniko bat jasoko duzu.",
-    "success_description": "Orain has zaitezke zure inportatutako kideak erabiltzen.",
-    "success_title": "Zure kideen datuak behar bezala inportatu dira.",
-    "title": "Kide-oinarriaren inportazioa abian",
-    "view_errors_one": "Ikusi {{count}} errorea",
-    "view_errors_other": "Ikusi {{count}} errore"
   },
   "integrators": {
     "api_keys": {
@@ -671,157 +628,498 @@
   "logout": "Amaitu saioa",
   "memberbase": {
     "add_member": {
-      "button": "Gehitu kidea",
-      "description": "Bete behean kidearen xehetasunak.",
+      "done": "Eginda, itxi",
       "error": "Errorea kidea gehitzean.",
-      "success": "Kidea ongi gehitu da!",
-      "title": "Gehitu kidea"
+      "save": "Gorde kidea",
+      "save_and_add": "Gorde eta gehitu beste bat",
+      "success": "{{name}} gehitu duzu.",
+      "success_hidden": "Ikusten ez baduzu, garbitu bilaketa edo iragazkiak."
     },
     "delete_member": {
-      "cancel": "Utzi",
-      "delete": "Ezabatu",
+      "and_more_one": "eta {{count}} gehiago",
+      "and_more_other": "eta {{count}} gehiago",
+      "cancel": "Ez, itzuli",
+      "delete_one": "Ezabatu kidea",
+      "delete_other": "Ezabatu {{count}} kide",
       "error_one": "Errorea kidea ezabatzean",
       "error_other": "Errorea kideak ezabatzean",
       "loading": "Ezabatzeko kideak kargatzen...",
-      "subtitle_one": "Ziur zaude kide bat ezabatu nahi duzula? Ekintza hau ezin da desegin.",
-      "subtitle_other": "Ziur zaude {{count}} kide ezabatu nahi dituzula? Ekintza hau ezin da desegin.",
+      "subtitle": "Kideen zerrendatik eta kide horiek dauden erroldeetatik kenduko dira. Ekintza hau ezin da desegin.",
       "success_one": "Kidea ongi ezabatu da",
       "success_other": "Kideak ongi ezabatu dira",
-      "title": "Ezabatu kideak"
-    },
-    "download_template": {
-      "subtitle": "Deskargatu txantiloia hautatutako zutabeekin, gehitu zure kideen datuak eta kargatu fitxategia zure kide-oinarria konfiguratzeko. Behin prest dagoela, bozketak sortzen has zaitezke.",
-      "title": "Deskargatu inportazio-txantiloia"
+      "title_one": "{{name}} ezabatu?",
+      "title_other": "{{count}} kide ezabatu?"
     },
     "edit_member": {
-      "description": "Editatu kidearen datuak behean.",
       "error": "Errorea kidea eguneratzean.",
       "missing_id": "Editatu beharreko kidearen IDa falta da.",
-      "success": "Kidea ongi eguneratu da!",
-      "title": "Editatu kidea"
+      "success": "Kidea ongi eguneratu da!"
     },
     "form": {
-      "cancel": "Utzi",
+      "field_error": "Berrikusi balio hau",
+      "less": "Ezkutatu boto-pisua eta pasahitza",
+      "more": "Datu gehiago: boto-pisua eta pasahitza",
+      "national_id_hidden": "Nortasun-zenbakia ezkutatuta dago. Idatzi berri bat ordezkatzeko.",
+      "national_id_will_be_removed": "Gordetako nortasun-zenbakia kendu egingo da gordetzean.",
+      "password_hint": "Pasahitza eskatzen duten bozketetarako bakarrik. 6 karaktere edo gehiago, letra batekin eta zenbaki batekin.",
       "password_set": "Pasahitz bat gordeta dago. Idatzi berri bat ordezkatzeko.",
       "password_will_be_removed": "Gordetako pasahitza kendu egingo da gordetzean.",
+      "phone_hint": "Herrialde-aurrizkiarekin.",
       "phone_warning": "Telefono-zenbakia ezkutatuta. Hemen egindako aldaketa gainidatziko du.",
       "phone_will_be_removed": "Gordetako telefono-zenbakia kendu egingo da gordetzean.",
-      "save": "Gorde aldaketak"
-    },
-    "groups": {
-      "title": "Taldeak"
+      "required": "(nahitaezkoa)",
+      "save": "Gorde aldaketak",
+      "weight_hint": "Boto ponderatua duten bozketetarako bakarrik."
     },
     "import": {
+      "name_rows_skipped_one": "{{count}} errenkada ez da inportatu, ez duelako izenik ez abizenik: {{lines}}. lerroa.",
+      "name_rows_skipped_other": "{{count}} errenkada ez dira inportatu, ez dutelako izenik ez abizenik: {{lines}}. lerroak.",
       "password_rows_skipped_one": "{{count}} errenkada ez da inportatu, bere pasahitzak ez dituelako betetzen baldintzak (gutxienez 6 karaktere, letra bat eta zenbaki bat barne): {{lines}}. lerroa.",
       "password_rows_skipped_other": "{{count}} errenkada ez dira inportatu, haien pasahitzek ez dituztelako betetzen baldintzak (gutxienez 6 karaktere, letra bat eta zenbaki bat barne): {{lines}} lerroak."
     },
-    "import_file": {
-      "subtitle": "Inportatu zure CSV, XLS, XLSX edo ODS fitxategia kideen datuekin. Ziurtatu zutabeen goiburuak txantiloiarekin bat datozela esleipen zuzena egiteko.",
-      "title": "Inportatu fitxategia"
-    },
-    "importer": {
-      "button": "Inportatu",
-      "cancel": "Utzi",
-      "data_preview": "Datuen aurrebista",
-      "download_template_btn": "Deskargatu txantiloia",
-      "error": {
-        "invalid_file_type": "Fitxategi mota hau ez da onartzen. Igo .csv, .xlsx, .xls edo .ods fitxategi bat.",
-        "read_failed": "Ezin izan dugu fitxategi hau irakurri. Egiaztatu baliozko CSV edo kalkulu-orri bat dela eta saiatu berriro."
-      },
-      "field_mapper": {
-        "empty": "-- Ez inportatu --",
-        "placeholder": "Hautatu zutabea"
-      },
-      "included_columns": "Hautatu sartu nahi dituzun zutabeak:",
-      "map_columns": {
-        "subtitle": "Lotu zure fitxategiko zutabeak gure sistemako dagozkien eremuei. Nahitaezko eremuak izartxoarekin (*) markatuta daude.",
-        "title": "Lotu zutabeak"
-      },
-      "reset": "Berrezarri inportazioa",
-      "select_at_least_one_column": "Hautatu gutxienez zutabe bat txantiloia deskargatzeko.",
-      "submit": "Inportatu datuak",
-      "subtitle": "Deskargatu txantiloi bat edo inportatu zure CSV, XLS, XLSX edo ODS fitxategia kideak gehitzeko.",
-      "title": "Inportatu kideak",
-      "warning": {
-        "subtitle": "Ez da esleitzen ez diren zutabeen informazioa inportatuko.",
-        "title": "Oharra"
-      }
-    },
     "members": {
-      "title": "Kideak"
+      "title": "Kide guztiak"
     },
-    "subtitle": "Kudeatu zure erakundeko kideak eta sortu taldeak",
-    "title": "Kide-oinarria"
+    "title": "Kideak"
   },
   "members": {
+    "add": {
+      "import": "Inportatu fitxategi bat",
+      "import_hint": "Excel edo CSV, kide asko batera",
+      "one": "Gehitu kide bat eskuz",
+      "one_hint": "Bakarra, haren datuak idatziz",
+      "open": "Gehitu kideak"
+    },
+    "censuses": {
+      "add_dialog": {
+        "all_in": "Kide guztiak errolda honetan daude dagoeneko.",
+        "already_in": "Errolda honetan dagoeneko",
+        "more": "{{total, number}} kideetatik lehen 100 erakusten dira. Bilatu izen bat gehiago aurkitzeko.",
+        "none": "Ez dago «{{search}}» bilaketarekin bat datorren kiderik.",
+        "submit_one": "Gehitu kide {{count}}",
+        "submit_other": "Gehitu {{count}} kide",
+        "title": "Gehitu kideak «{{name}}» erroldara"
+      },
+      "add_error": "Ezin izan dira kideak gehitu",
+      "add_members": "Gehitu kideak",
+      "add_members_to_census": "Gehitu kideak erroldara",
+      "add_to": "Gehitu errolda batera",
+      "added": "Hautatutako kideak orain «{{name}}» erroldan daude.",
+      "all_members": "Kide guztiak",
+      "create_error": "Ezin izan da errolda sortu",
+      "create_name": "Errolda berriaren izena",
+      "create_placeholder": "Errolda berria",
+      "create_submit": "Sortu",
+      "create_vote": "Sortu botazioa errolda honekin",
+      "create_vote_all": "Sortu botazioa kide guztiekin",
+      "create_vote_empty": "Gehitu kideak erroldari botazio bat sortzeko.",
+      "created_one": "«{{name}}» errolda sortu duzu. Kide {{count}} du.",
+      "created_other": "«{{name}}» errolda sortu duzu. {{count}} kide ditu.",
+      "created_empty": "«{{name}}» errolda sortu duzu. Oraindik ez du kiderik.",
+      "delete": {
+        "confirm": "Ezabatu errolda",
+        "description": "Kideak ez dira ezabatuko.",
+        "error": "Ezin izan da errolda ezabatu",
+        "title": "«{{name}}» ezabatu?",
+        "warning": "Errolda hau erabiltzen duten botazioak daude: haren kideek ezin izango dute haietan bozkatu.",
+        "warning_draft": "«{{name}}» zirriborroak errolderik gabe geratuko da.",
+        "warning_live": "Amaitu gabeko botazioek errolda hau erabiltzen dute, eta haien kideek ezin izango dute haietan bozkatu: {{votes}}."
+      },
+      "delete_named": "Ezabatu «{{name}}»",
+      "deleted": "«{{name}}» errolda ezabatu duzu.",
+      "duplicate_error": "Ezin izan da errolda bikoiztu",
+      "duplicate_named": "Bikoiztu «{{name}}»",
+      "duplicated": "«{{name}}» bikoiztu duzu «{{duplicate}}» izenarekin.",
+      "edit": "Editatu erroldak",
+      "edit_done": "Eginda, itzuli zerrendara",
+      "empty": "Oraindik ez duzu erroldarik. Sortu lehena behean.",
+      "empty_census": "Errolda honek ez du oraindik kiderik.",
+      "error": {
+        "signed": "Kide horietako batzuek dagoeneko boto-papera dute abian dagoen botazio batean, eta, beraz, ezin dute errolda utzi botazioa amaitu arte."
+      },
+      "load_error": "Ezin izan dira erroldak kargatu",
+      "menu_item_one": "{{name}} · {{count, number}}",
+      "menu_item_other": "{{name}} · {{count, number}}",
+      "name_error": {
+        "duplicate": "Badaukazu errolda bat izen horrekin.",
+        "required": "Erroldak izen bat behar du.",
+        "too_long": "Izena luzeegia da. Mantendu 60 karaktere edo gutxiago."
+      },
+      "name_label": "Erroldaren izena",
+      "new": {
+        "from_all": "Kide guztiak",
+        "from_census": "«{{name}}» erroldako kideak",
+        "from_label": "«{{name}}» etiketa",
+        "from_none": "Kiderik ez",
+        "from_selection_one": "Hautatutako kidea",
+        "from_selection_other": "Hautatutako {{count}} kideak",
+        "name_placeholder": "Adibidez, Udazkeneko batzarra",
+        "start_with": "Hasi hemendik",
+        "submit": "Sortu errolda",
+        "title": "Errolda berria"
+      },
+      "new_item": "Errolda berria…",
+      "remove": "Kendu erroldatik",
+      "remove_confirm": {
+        "confirm": "Kendu kideak",
+        "description": "Kideak kideen zerrendan eta dauden beste erroldetan geratuko dira.",
+        "title": "«{{name}}» erroldatik kendu?",
+        "warning": "Errolda hau erabiltzen duten botazioak daude: kide hauek ezin izango dute haietan bozkatu.",
+        "warning_live": "Amaitu gabeko botazioek errolda hau erabiltzen dute, eta kide hauek ezin izango dute haietan bozkatu: {{votes}}."
+      },
+      "remove_error": "Ezin izan dira kideak kendu",
+      "removed_one": "Kide {{count}} kendu da «{{name}}» erroldatik.",
+      "removed_other": "{{count}} kide kendu dira «{{name}}» erroldatik.",
+      "rename_error": "Ezin izan da erroldaren izena aldatu",
+      "rename_named": "Aldatu izena: «{{name}}»",
+      "renamed": "«{{old}}» izena orain «{{name}}» da.",
+      "save_name": "Gorde izena",
+      "title": "Erroldak",
+      "votes": {
+        "count_one": "Erroldako {{count, number}} botaziotan erabilia",
+        "count_other": "Erroldako {{count, number}} botaziotan erabilia",
+        "note": "Botazioak errolda honen araberakoak dira: kideak gehitzeak edo kentzeak amaitu gabeko botazioak ere aldatzen ditu.",
+        "title": "Errolda honekin dauden botazioak"
+      }
+    },
+    "detail": {
+      "close": "Itxi",
+      "delete": "Ezabatu",
+      "discard": "Baztertu aldaketak",
+      "discard_description": "Kide honen aldaketak ez dira gorde.",
+      "discard_title": "Baztertu aldaketak?"
+    },
+    "empty": {
+      "clear_filters": "Kendu iragazkiak eta bilaketa",
+      "clear_search": "Garbitu bilaketa",
+      "first_description": "Inportatu zure zerrenda edo gehitu banan-banan.",
+      "first_importing": "Inportazioa amaitu ondoren, zure kideak hemen agertuko dira.",
+      "first_title": "Oraindik ez duzu kiderik",
+      "no_match_filters": "Ez dago iragazki guztiak betetzen dituen kiderik.",
+      "no_match_search": "Ez dago izenean, e-mailean, zenbakian, NANean edo jaiotegunean «{{search}}» duen kiderik.",
+      "no_match_title": "Ez dago bat datorren kiderik"
+    },
     "fields": {
       "birth_date": "Jaioteguna",
       "email": "Posta elektronikoa",
       "firstname": "Izena",
+      "labels": "Etiketak",
       "member_number": "Kide-zenbakia",
       "national_id": "NAN/AIZ",
+      "on_file": "Gordeta (ezkutuan, pribatutasunagatik)",
       "password": "Pasahitza",
       "phone": "Telefonoa",
       "surname": "Abizenak",
       "weight": "Boto-pisua (Pisua)"
     },
+    "import": {
+      "back": "Atzera",
+      "banner": {
+        "dismiss": "Itxi",
+        "done_one": "Inportazioa amaitu da: {{formattedCount}} kide gehitu da.",
+        "done_other": "Inportazioa amaitu da: {{formattedCount}} kide gehitu dira.",
+        "done_with_errors_one": "Inportazioa amaitu da, baina errenkada batek erabili ezin izan dugun balio bat zuen.",
+        "done_with_errors_other": "Inportazioa amaitu da, baina {{count}} errenkadak erabili ezin izan ditugun balioak zituzten.",
+        "errors_title": "Inportazioaren arazoak",
+        "failed": "Inportazioa ez da amaitu. Saiatu berriro, edo jarri gurekin harremanetan berriz gertatzen bada.",
+        "label": "Inportazioaren aurrerapena",
+        "running": "Zure kideak inportatzen… Orri honetatik irten zaitezke: mezu elektroniko bat bidaliko dizugu amaitzean.",
+        "view_errors_one": "Ikusi arazoa",
+        "view_errors_other": "Ikusi {{count}} arazoak"
+      },
+      "change_file": "Aukeratu beste fitxategi bat",
+      "continue": "Jarraitu",
+      "done": {
+        "added_one": "{{formattedCount}} kide gehituta",
+        "added_other": "{{formattedCount}} kide gehituta",
+        "again": "Inportatu beste fitxategi bat",
+        "back": "Itzuli",
+        "back_to_draft": "Itzuli zure zirriborrora",
+        "back_to_members": "Itzuli kideetara",
+        "back_to_vote": "Itzuli bozketara",
+        "back_while": "Itzuli Kideak atalera amaitu bitartean",
+        "batch_check": "Egiaztatu zerrenda berriro inportatu aurretik.",
+        "batch_title_one": "Errenkada bat agian ez da inportatu",
+        "batch_title_other": "{{count}} errenkada agian ez dira inportatu",
+        "check_again": "Egiaztatu berriro",
+        "create_vote": "Sortu bozketa bat denekin",
+        "download_failed_one": "Deskargatu errenkada",
+        "download_failed_other": "Deskargatu {{count}} errenkadak",
+        "failed_batch": "Agian ez da inportatu.",
+        "failed_birth_date": "Ezin izan dugu jaioteguna irakurri, beraz, kanpoan utzi da.",
+        "failed_email": "Posta elektronikoa ez da baliozkoa, beraz, kanpoan utzi da.",
+        "failed_heading": "Ezin izan da inportazioa amaitu",
+        "failed_phone": "Mugikorra ez da baliozkoa, beraz, kanpoan utzi da.",
+        "failed_title_one": "Errenkada bat erabili ezin izan dugun balio bat gabe inportatu da",
+        "failed_title_other": "{{count}} errenkada erabili ezin izan dugun balio bat gabe inportatu dira",
+        "from_file": "{{file}} fitxategitik",
+        "go_to_members": "Joan Kideak atalera",
+        "importing": "Kideak inportatzen ari dira",
+        "job_failed": "Inportazioa ez da amaitu. Saiatu berriro, edo jarri gurekin harremanetan berriz gertatzen bada.",
+        "leave": "Inportazioak bere kabuz jarraitzen du. Itzultzen zarenean, hemen eta Kideak atalean ikusiko duzu nola joan den. Mezu elektroniko bat ere bidaliko dizugu amaitzean.",
+        "leave_title": "Orri honetatik irten zaitezke, edo itxi egin dezakezu.",
+        "more_failed_one": "Eta beste {{count}} deskargan.",
+        "more_failed_other": "Eta beste {{count}} deskargan.",
+        "partial": "Baliteke kide batzuk dagoeneko gehituta egotea. Egiaztatu zerrenda fitxategi hau berriro inportatu aurretik.",
+        "partial_heading": "Inportazioa amaitu aurretik gelditu da",
+        "problem_column": "Arazoa",
+        "receipt_dates_one": "Egunarekin hasten den jaiotegun bat irakurri dugu (31/12/1990).",
+        "receipt_dates_other": "Egunarekin hasten diren {{formattedCount}} jaiotegun irakurri ditugu (31/12/1990).",
+        "receipt_duplicates_one": "Errepikatutako errenkada bat kanpoan utzi dugu, zuk aukeratu bezala.",
+        "receipt_duplicates_other": "Errepikatutako {{count}} errenkada kanpoan utzi ditugu, zuk aukeratu bezala.",
+        "receipt_encoding": "Zure fitxategiko azentuak ondo irakurri ditugu (Windows-en formatu zahar batean gordeta zegoen).",
+        "receipt_extra": "Informazio gehigarri gisa gorde dugu: {{columns}}.",
+        "receipt_leading_zeros_one": "Balio baten hasierako zeroak mantendu ditugu, 00123 adibidez.",
+        "receipt_leading_zeros_other": "{{formattedCount}} balioren hasierako zeroak mantendu ditugu, 00123 adibidez.",
+        "receipt_left_out": "Zuk aukeratu bezala, kanpoan utzi dugu: {{columns}}.",
+        "receipt_matched": "{{total}} zutabetatik {{matched}} lotu ditugu: {{columns}}.",
+        "receipt_title": "Zuretzat egin duguna",
+        "receipt_title_rows_one": "Zutabe-izenen gaineko izenburu-errenkada saltatu dugu.",
+        "receipt_title_rows_other": "Zutabe-izenen gaineko {{count}} izenburu-errenkadak saltatu ditugu.",
+        "receipt_trimmed_one": "Gelaxka bateko soberako zuriuneak kendu ditugu.",
+        "receipt_trimmed_other": "{{formattedCount}} gelaxkatako soberako zuriuneak kendu ditugu.",
+        "rows": "Errenkada: {{done}} / {{total}}",
+        "unknown": "Inportazioarekiko lotura galdu dugu. Baliteke oraindik martxan egotea edo amaituta egotea: egiaztatu zerrenda Kideak atalean fitxategi hau berriro inportatu aurretik.",
+        "unknown_heading": "Ez dakigu inportazioa nola doan"
+      },
+      "failed": "Ezin izan da inportazioa hasi",
+      "leave": {
+        "confirm": "Bai, irten inportatu gabe",
+        "description": "Ez da ezer inportatu, eta ez da kiderik aldatu. Orain irteten bazara, fitxategi honetarako aukeratutakoa galduko da, eta berriro aukeratu beharko duzu.",
+        "stay": "Jarraitu fitxategiarekin",
+        "title": "Hemen utzi nahi duzu?"
+      },
+      "match": {
+        "all_matched": "Guztiak izenagatik ezagutu ditugu.",
+        "continue": "Jarraitu: egiaztatu kideak",
+        "extra": "Gorde informazio gehigarri gisa",
+        "fields": "Kidearen eremuak",
+        "first_values": "Lehen balioak",
+        "imported_as": "Honela inportatuko da",
+        "intro": "{{total}} zutabetatik {{matched}} lotu ditugu. Egiaztatu, eta jarraitu.",
+        "missing_name": "Jarraitzeko, aukeratu zein zutabek duen izena.",
+        "no_values": "Hutsik",
+        "sensitive": "Datu sentikorrak?",
+        "sensitive_kept": "Gordetzen dituzun zutabe batzuek osasun-datuak, banku-datuak edo ohar pribatuak dirudite. Gorde itzazu zure bozketetarako behar badituzu bakarrik.",
+        "skip": "Ez inportatu",
+        "title_one": "{{count}} zutabe inportatuko da",
+        "title_other": "{{count}} zutabe inportatuko dira",
+        "your_column": "Zure zutabea"
+      },
+      "one": {
+        "description": "Mahaian bertan izena emateko: haren datuak idazten dituzu, eta zerrendan dago.",
+        "title": "Gehitu kide bat"
+      },
+      "privacy": "Zure fitxategia nabigatzailean irakurtzen da. Gordetzen dituzun zutabeak bakarrik bidaltzen dira.",
+      "review": {
+        "all_rows": "Errenkada guztiak",
+        "duplicate_same": "Bat dator: {{fields}}",
+        "duplicates_title_one": "Pertsona bera bi aldiz?",
+        "duplicates_title_other": "Pertsona bera bi aldiz? ({{count}})",
+        "edit_label": "{{field}}, {{row}}. errenkada",
+        "filter_label": "Erakutsi beharreko errenkadak",
+        "fix_email": "Posta elektroniko hau ez da baliozkoa. Zuzendu, edo hura gabe inportatuko da.",
+        "fix_name": "Gehitu izena edo abizena, bestela errenkada ez da inportatuko.",
+        "fix_password": "Pasahitz hau ahulegia da: erabili gutxienez 6 karaktere, letra bat eta zenbaki bat barne; bestela, errenkada ez da inportatuko.",
+        "fix_phone": "Mugikor hau ez da baliozkoa. Erabili zenbakiak, herrialde-kodearekin (+34…) atzerrikoa bada.",
+        "fixed": "Zuzenduta",
+        "keep_all": "Gorde guztiak",
+        "keep_both": "Gorde biak",
+        "keep_first": "Gorde lehena",
+        "keep_label": "Zein gorde",
+        "keep_last": "Gorde azkena",
+        "name": "Izena",
+        "no_name": "Izenik gabe",
+        "no_problems": "Ez da arazorik geratzen errenkadetan.",
+        "note": "Arazoak dituzten errenkadak balio okerrik gabe inportatzen dira.",
+        "ok": "Prest",
+        "placeholder_email": "Posta elektronikoa",
+        "placeholder_name": "Izena",
+        "placeholder_phone": "Mugikorra",
+        "problem_rows": "Arazoak dituzten errenkadak bakarrik",
+        "ready_email": "Kodea posta elektronikoz jaso dezake",
+        "ready_none": "Bat ere ez oraindik",
+        "ready_sms": "SMS bidez bakarrik",
+        "row": "Errenkada",
+        "row_number": "{{row}}. errenkada",
+        "show_more_one": "Erakutsi beste {{count}}",
+        "show_more_other": "Erakutsi beste {{count}}",
+        "submit_one": "Inportatu {{formattedCount}} kide",
+        "submit_other": "Inportatu {{formattedCount}} kide",
+        "value": "Balioa",
+        "what_to_fix": "Zer zuzendu"
+      },
+      "steps": {
+        "check": "Berrikusi",
+        "file": "Fitxategia",
+        "import": "Inportatu",
+        "label": "Inportazioaren urratsak"
+      },
+      "sub_match": "Zure fitxategiko zutabe bakoitza datu batekin lotu dugu. Bat zuzena ez bada, aldatu.",
+      "sub_review": "Hau inportatuko da beheko botoia sakatzean.",
+      "sub_upload_one": "Orain {{count}} kide duzu.",
+      "sub_upload_other": "Orain {{count}} kide dituzu.",
+      "sub_upload_none": "Oraindik ez duzu kiderik. Inportatu zure zerrenda edo gehitu banan-banan.",
+      "title": "Gehitu kideak",
+      "title_done": "Inportazioaren emaitza",
+      "title_match": "Zer dago zutabe bakoitzean?",
+      "title_review": "Egiaztatu kideak",
+      "title_running": "Inportatzen",
+      "upload": {
+        "book_call": "Erreserbatu dei bat",
+        "empty": "Fitxategi hau hutsik dagoela dirudi.",
+        "intro": "Inportatu zure kideen zerrenda. Hurrengo urratsean zutabe bakoitzean zer dagoen adieraziko duzu.",
+        "invalid_type": "Fitxategi-formatu okerra. CSV, XLS, XLSX edo ODS fitxategi bat izan behar du.",
+        "large_file": "Fitxategi handia? Zurekin inporta dezakegu 20 minutuko dei batean.",
+        "no_rows": "Zutabe-izenen errenkada baino ez dago, eta kiderik ez haren azpian. Egiaztatu zerrenda osoa esportatu duzula.",
+        "read_failed": "Ezin izan dugu fitxategi hau irakurri. Egiaztatu kalkulu-orri bat edo CSV bat dela eta saiatu berriro.",
+        "summary_one": "{{formattedCount}} errenkada kide batekin · {{columns}} zutabe",
+        "summary_other": "{{formattedCount}} errenkada kideekin · {{columns}} zutabe",
+        "template_csv": "CSV (.csv)",
+        "template_hint": "Oraindik ez duzu fitxategirik? Deskargatu txantiloia, bete eta itzuli.",
+        "template_xlsx": "Excel (.xlsx)",
+        "title": "Inportatu fitxategi bat",
+        "too_big": "Fitxategi honek {{size}} MB baino gehiago ditu. Zatitu fitxategi txikiagotan eta inportatu banan-banan.",
+        "too_many_rows": "Fitxategi honek {{rows}} errenkada baino gehiago ditu. Zatitu fitxategi txikiagotan eta inportatu banan-banan.",
+        "untitled_column": "{{letter}} zutabea"
+      }
+    },
+    "labels": {
+      "bulk": {
+        "added_one": "«{{name}}» gehitu duzu {{count}} kideri.",
+        "added_other": "«{{name}}» gehitu duzu {{count}} kideri.",
+        "added_none": "Hautatutako kide guztiek dagoeneko bazuten «{{name}}».",
+        "added_some_one": "«{{name}}» gehitu duzu {{count}} kideri. Gainerako {{others}}ek dagoeneko bazuten.",
+        "added_some_other": "«{{name}}» gehitu duzu {{count}} kideri. Gainerako {{others}}ek dagoeneko bazuten.",
+        "assign_error": "Ezin izan dira kideen etiketak aldatu",
+        "create": "Sortu etiketa",
+        "create_and_add": "Sortu eta gehitu",
+        "create_hint_one": "Sortu eta hautatutako kideari gehitzen zaio.",
+        "create_hint_other": "Sortu eta hautatutako {{count}} kideei gehitzen zaie.",
+        "done": "Eginda",
+        "empty": "Oraindik ez duzu etiketarik. Sortu bat behean.",
+        "hint": "Markatu etiketa bat hautatutako kide guztiei gehitzeko. Desmarkatu hura guztietatik kentzeko.",
+        "open": "Etiketak",
+        "removed_one": "«{{name}}» kendu duzu {{count}} kidetik.",
+        "removed_other": "«{{name}}» kendu duzu {{count}} kidetik.",
+        "removed_none": "Hautatutako kideetako batek ere ez zuen «{{name}}».",
+        "state_all": "Guztiek daukate",
+        "state_none": "Inork ez dauka",
+        "state_some_one": "{{count}}tik {{have}}k dauka",
+        "state_some_other": "{{count}}tik {{have}}k dauka",
+        "title_one": "Hautatutako kidearen etiketak",
+        "title_other": "Hautatutako {{count}} kideen etiketak",
+        "title_plain": "Hautatutako kideen etiketak",
+        "undo": "Desegin",
+        "undo_error": "Ezin izan da aldaketa desegin",
+        "undone": "Eginda. Etiketak lehengo moduan daude berriro."
+      },
+      "create_error": "Ezin izan da etiketa sortu",
+      "create_name": "Etiketa berriaren izena",
+      "create_placeholder": "Etiketa berria",
+      "create_submit": "Sortu",
+      "delete": {
+        "confirm": "Ezabatu etiketa",
+        "description_one": "Kide batek galduko du etiketa hau. Kideak ez dira ezabatzen eta erroldak ez dira aldatzen.",
+        "description_other": "{{count}} kidek galduko dute etiketa hau. Kideak ez dira ezabatzen eta erroldak ez dira aldatzen.",
+        "description_none": "Ez dago kiderik etiketa hau duenik. Kideak ez dira ezabatzen eta erroldak ez dira aldatzen.",
+        "title": "«{{name}}» ezabatu?"
+      },
+      "delete_error": "Ezin izan da etiketa ezabatu",
+      "delete_named": "Ezabatu «{{name}}»",
+      "deleted": "«{{name}}» etiketa ezabatu duzu.",
+      "detail": {
+        "empty": "Oraindik ez duzu etiketarik. Sortu bat kideen zerrendako Etiketak atalean.",
+        "heading_one": "Etiketak ({{count}})",
+        "heading_other": "Etiketak ({{count}})"
+      },
+      "edit": "Editatu etiketak",
+      "edit_done": "Eginda, itzuli zerrendara",
+      "empty": "Oraindik ez duzu etiketarik. Sortu lehena behean.",
+      "error": {
+        "limit": "Etiketen muga iritsi duzu. Ezabatu bat beste bat sortzeko.",
+        "not_found": "Etiketa hau ez dago jada. Agian beste nonbait ezabatu da."
+      },
+      "limit_hint_one": "Dagoeneko etiketa {{count}} duzu, gehienezkoa. Beste bat sortzeko, ezabatu hura lehenik.",
+      "limit_hint_other": "Dagoeneko {{count}} etiketa dituzu, gehienezkoa. Bat sortzeko, ezabatu lehenik bat.",
+      "load_error": "Ezin izan dira etiketak kargatu",
+      "more_one": "eta {{count}} gehiago",
+      "more_other": "eta {{count}} gehiago",
+      "more_names": "Gainera, {{names}}",
+      "name_error": {
+        "duplicate": "Badaukazu etiketa bat izen horrekin.",
+        "invalid": "Izenak debekatutako karaktereak ditu, esaterako tabulazioa edo lerro-jauzia.",
+        "required": "Etiketak izen bat behar du.",
+        "too_long": "Izena luzeegia da. Mantendu 28 karaktere edo gutxiago."
+      },
+      "name_label": "Etiketaren izena",
+      "rename_error": "Ezin izan da etiketaren izena aldatu",
+      "rename_named": "Aldatu izena: «{{name}}»",
+      "renamed": "«{{old}}» izena orain «{{name}}» da.",
+      "save_name": "Gorde izena",
+      "title": "Etiketak"
+    },
     "list": {
       "empty_description": "Gehitu zure lehen kidea hasiera emateko.",
-      "error": "Ezin izan dira kideak kargatu",
-      "no_search_results_description": "Saiatu bilaketa-terminoak aldatzen."
+      "error": "Ezin izan dira kideak kargatu"
+    },
+    "new": {
+      "close": "Itxi kide berria",
+      "title": "Kide berria"
+    },
+    "quick_lists": {
+      "combine_hint": "Batean baino gehiago markatzen badituzu, guztiak betetzen dituzten kideak erakusten dira.",
+      "hint": "Kide bakoitzaren datuetatik automatikoki kalkulatzen dira.",
+      "invalid_email": "Osatugabeko e-posta",
+      "no_contact": "E-posta edo telefonorik ez",
+      "no_email": "E-postarik ez",
+      "no_phone": "Telefonorik ez",
+      "title": "Zerrenda azkarrak",
+      "under_18": "18 urte baino gutxiago",
+      "under_30": "30 urte baino gutxiago"
+    },
+    "rail": {
+      "label": "Erroldak eta iragazkiak"
     },
     "table": {
-      "actions": "Ekintzak",
-      "add_to_census": "Gehitu erroldara",
-      "add_to_census_button_one": "Gehitu {{count}} kide",
-      "add_to_census_button_other": "Gehitu {{count}} kide",
-      "add_to_census_confirmation_one": "«{{process}}» prozesuaren erroldara {{count}} kide gehituko duzu.",
-      "add_to_census_confirmation_other": "«{{process}}» prozesuaren erroldara {{count}} kide gehituko dituzu.",
-      "add_to_census_description": "Hautatu boto-prozesu aktibo bat kideak bere erroldara gehitzeko.",
-      "add_to_census_error": "Errorea kideak erroldara gehitzean",
-      "add_to_census_partial": "Kide batzuk ezin izan dira gehitu.",
-      "add_to_census_success_one": "{{count}} kide erroldara gehitu da",
-      "add_to_census_success_other": "{{count}} kide erroldara gehitu dira",
-      "add_to_group": "Gehitu taldera",
-      "add_to_group_button_one": "Gehitu kide bat",
-      "add_to_group_button_other": "Gehitu {{count}} kide",
-      "add_to_group_confirmation_one": "«{{group}}» taldera kide bat gehituko duzu.",
-      "add_to_group_confirmation_other": "«{{group}}» taldera {{count}} kide gehituko dituzu.",
-      "add_to_group_description": "Hautatu kideak gehitzeko taldea.",
-      "add_to_group_error": "Errorea kideak taldera gehitzean",
-      "add_to_group_success": "Kideak behar bezala gehitu dira taldera",
+      "all_selected_one": "{{count, number}} guztiak hautatu dira.",
+      "all_selected_other": "{{count, number}} guztiak hautatu dira.",
       "bulk_delete": "Ezabatu",
       "cancel": "Utzi",
+      "clear_search": "Garbitu bilaketa",
+      "clear_selection": "Kendu hautapena",
       "clear_sort": "Kendu ordenazioa",
-      "create_group": "Sortu taldea",
-      "create_group_error": "Errorea taldea sortzean",
-      "create_group_form_description": "Sortu talde berri bat hautatutako kideetatik. Honek antolatuko ditu etorkizuneko boto-emate-prozesuetarako.",
-      "create_group_form_title": "Sortu talde berria",
-      "create_group_success": "Taldea behar bezala sortu da",
-      "delete": "Ezabatu",
-      "delete_all": "Ezabatu (Guztiak)",
-      "edit": "Editatu",
-      "group_description": "Deskribapena (aukerakoa)",
-      "group_description_placeholder": "Sartu taldearen deskribapen labur bat",
-      "group_members": "Hautatutako kideak",
-      "group_members_count_one": "Kide bat hautatuta",
-      "group_members_count_other": "{{count}} kide hautatuta",
-      "group_name": "Taldearen izena",
-      "manage_columns": "Kudeatu zutabeak",
-      "manage_columns_description": "Pertsonalizatu kideen taulan zer zutabe agertzen diren.",
-      "no_active_processes": "Ez da prozesu aktiborik aurkitu",
-      "no_filter_results": "Ez dago atributu hauekin bat datorren kiderik",
+      "close_card": "Itxi txartela: {{name}}",
+      "count_one": "{{count, number}} kide",
+      "count_other": "{{count, number}} kide",
+      "count_of_one": "{{count, number}} kide, guztira {{total, number}}",
+      "count_of_other": "{{count, number}} kide, guztira {{total, number}}",
+      "delete_all": "Ezabatu kide guztiak",
+      "incomplete_email": "Osatugabeko e-posta",
+      "left_all_selected": "Orain orri honetako kideak bakarrik daude hautatuta.",
+      "more_actions": "Ekintza gehiago",
+      "no_contact": "Ez dago e-mailik ez telefono mugikorrik",
+      "no_email": "Ez dago e-mailik",
+      "no_name": "Izenik gabe",
       "no_results": "Ez da kiderik aurkitu",
-      "remaining_members_one": "+{{count}} gehiago",
-      "remaining_members_other": "+{{count}} gehiago",
-      "search": "Bilatu kideak...",
+      "number_column": "Zk.",
+      "open_card": "Ireki txartela: {{name}}",
+      "resolve_error": "Ezin izan dira hautatutako kideak irakurri.",
+      "resolve_retry": "Saiatu berriro",
+      "resolving": "Kideak prest jartzen…",
+      "search": "Izena, e-maila, zenbakia, NANa edo jaioteguna",
+      "search_label": "Bilatu kideak",
+      "search_locked": "Gorde edo baztertu aldaketak bilatzeko",
       "select_all": "Hautatu denak",
-      "select_group": "Hautatu taldea",
-      "select_hint": "Hautatu kideak ekintza masiboak egiteko",
+      "select_all_census_one": "Hautatu erroldako {{count, number}} guztiak",
+      "select_all_census_other": "Hautatu erroldako {{count, number}} guztiak",
+      "select_all_matching_one": "Hautatu bat datozen {{count, number}} guztiak",
+      "select_all_matching_other": "Hautatu bat datozen {{count, number}} guztiak",
+      "select_all_members_one": "Hautatu {{count, number}} kide guztiak",
+      "select_all_members_other": "Hautatu {{count, number}} kide guztiak",
       "select_member": "Hautatu {{name}}",
-      "select_process": "Hautatu prozesua",
-      "selected_one": "Hautatuta: <strong>Kide bat</strong>",
-      "selected_other": "Hautatuta: <strong>{{count}} kide</strong>",
+      "selected_short_one": "{{count}} hautatuta",
+      "selected_short_other": "{{count}} hautatuta",
       "showing_members_one": "{{from, number}}–{{to, number}} erakusten, guztira {{count, number}} kide",
       "showing_members_other": "{{from, number}}–{{to, number}} erakusten, guztira {{count, number}} kide",
       "showing_results_one": "{{from, number}}–{{to, number}} erakusten, guztira {{count, number}} emaitza",
@@ -830,7 +1128,8 @@
       "sorted_by_asc": "Honen arabera ordenatuta: {{column}}, gorantz",
       "sorted_by_desc": "Honen arabera ordenatuta: {{column}}, beherantz",
       "this_member": "kide hau",
-      "toggle_column": "Txandakatu {{column}} zutabea"
+      "too_many": "Kide asko daude aldi berean errolda batera gehitzeko edo ezabatzeko. Murriztu zerrenda kide gutxiagora.",
+      "too_many_census": "Kide asko daude errolda batera gehitzeko. Murriztu zerrenda kide gutxiagora."
     }
   },
   "membership_size": {
@@ -861,11 +1160,27 @@
   "new_voting": "Bozketa berria",
   "not_registred_yet": "Ez duzu konturik?",
   "oauth": {
+    "callback": {
+      "loading": "Saioa hasten…"
+    },
+    "error": {
+      "already_linked": "Google kontu hori beste kontu bati dagoeneko lotuta dago.",
+      "already_linked_self": "Google dagoeneko lotuta dago kontu honetara.",
+      "denied": "Google bidezko saioa-hasiera utzi da.",
+      "email_mismatch": "Google kontu horrek kontu honetakoa ez den helbide elektroniko bat erabiltzen du.",
+      "expired": "Saioa hasteak denbora gehiegi hartu du edo beste fitxa batean ireki da. Saiatu berriro.",
+      "link_required": "Helbide elektroniko honekin kontu bat dagoeneko badago. Hasi saioa pasahitzarekin eta lotu Google zure kontu orritik.",
+      "maintenance": "Programatutako mantentze lanetan gaude. Saiatu berriro minutu batzuetan.",
+      "server": "Zerbait gaizki joan da. Saiatu berriro.",
+      "title": "Huts egin du Google bidezko saio-hasierak",
+      "unverified_email": "Zure Google kontuaren helbide elektronikoa ez dago egiaztatuta."
+    },
     "link": {
       "action": "Lotu {{provider}} kontua",
       "error": "Ezin izan da hornitzailea lotu",
       "success": "Hornitzailea behar bezala lotu da"
     },
+    "linked_existing": "Google orain zure kontu existentera lotuta dago.",
     "title": "Konektatu kontuak",
     "unlink": {
       "action": "Deslotu {{provider}}",
@@ -1087,6 +1402,7 @@
         "census_growth_payment_in_progress": "Kide hauek erabiltzen dituen boto-ematearen prozesu baten ordainketa oraindik prozesatzen ari da. Saiatu berriro amaitzen denean.",
         "census_growth_payment_required": "Kide hauek boto-ematearen prozesu baten erroldea ordaindutakoaren gainetik handituko lukete. Handitzeak {{amount}} gehiago kostatzen du gehienez (BEZ gabe), eta kide hauek gehitu aurretik erosi egin behar duzu.",
         "census_growth_payment_shortfall": "Kide hauek boto-ematearen prozesu baten erroldea ordaindutakoaren gainetik handituko lukete. Handitzeak {{amount}} gehiago kostatzen du gehienez (BEZ gabe), eta kide hauek gehitu aurretik erosi egin behar duzu. Zure wallet-ak ez du {{shortfall}} estaltzen horretatik.",
+        "census_growth_payment_wallet_covers": "Kide hauek boto-ematearen prozesu baten erroldea ordaindutakoaren gainetik handituko lukete. Handitzeak {{amount}} gehiago kostatzen du gehienez (BEZ gabe), eta kide hauek gehitu aurretik erosi egin behar da. Zure wallet-ak estaltzen du, beraz wallet-etik kobratzen da, txartelez ordaindu gabe.",
         "census_growth_quote_required": "Kide hauek boto-ematearen prozesu baten erroldea 50.000 botogiletik gora eramango lukete, eta horrek aurrekontu pertsonalizatua behar du. Jarri gurekin harremanetan handitzeko.",
         "census_growth_spend_cap_reached": "Botogile-leku hauek erakunde honentzat integratzaileak ezarritako gastu-muga gainditu lukete. Integratzaileak igo behar du lehenik.",
         "census_growth_wallet_insufficient": "Integratzailearen wallet-ak ez du estaltzen kide hauek boto-ematearen prozesu batera gehitzeko kostua. Erakunde hau kudeatzen duen integratzaileak lehenik wallet-a kargatu behar du.",
@@ -1298,6 +1614,10 @@
     },
     "auto_start": "Hasi berehala",
     "basic_configuration": "Oinarrizko konfigurazioa",
+    "blank_choice": {
+      "switch": "Gehitu boto zuriaren aukera",
+      "title": "Boto zuria"
+    },
     "census": {
       "auth_missing": {
         "action": "Konfiguratu",
@@ -1305,18 +1625,19 @@
         "title": "Hautesleen autentifikazioa ez dago konfiguratuta"
       },
       "auth_reset": {
-        "description": "Aurreko taldearekin egiaztatu zen. Zure aukerak gordeta daude: berretsi talde honetarako.",
+        "description": "Aurreko erroldarekin egiaztatu zen. Zure hautuak mantendu egiten dira: berretsi horiek errolda honetarako.",
         "title": "Hautesleen autentifikazioa berrezarri da"
       },
       "group": {
-        "no_groups": "Bozketa bat hasteko, lehenik zure kide-oinarritik bozkatzeko eskubidea duten boto-emaileen talde bat sortu behar duzu. <1>Sortu hemen</1>."
+        "no_groups": "Boto-ematea hasteko errolda bat behar duzu: boto eman dezaketen kideen zerrenda. <1>Sortu bat Kideak atalean</1>."
       },
       "group_missing": {
-        "description": "Hautatu kide-talde bat, konfiguratu hautesleen autentifikazioa eta argitaratu berriro.",
+        "description": "Hautatu errolda bat eta ezarri botogileen identifikazioa, eta gero argitaratu berriro.",
         "title": "Aukeratu nork bozka dezakeen"
       },
       "memberbase": {
-        "label": "Hautatu kide-talde bat errolda sortzeko"
+        "empty_hint": "Kiderik gabeko errolda bat ezin da botazio batean erabili. Gehitu kideak lehenik.",
+        "label": "Hautatu errolda bat"
       },
       "status": {
         "ready": "Prest",
@@ -1331,7 +1652,7 @@
     "end_datetime": "Amaiera-data eta -ordua",
     "extra_configuration": "Konfigurazio aurreratua",
     "group": {
-      "select": "Hautatu taldea"
+      "select": "Hautatu errolda"
     },
     "groups": {
       "scroll_to_load": "Gehiago kargatzeko korritu..."
@@ -1360,14 +1681,57 @@
     },
     "settings": "Konfigurazioa",
     "start_datetime": "Hasiera-data eta -ordua",
-    "start_paused": {
-      "hint": "Galderak pausatuta hasten dira. Bozketaren orritik irekitzen dituzu, banan-banan, taldeka edo guztiak batera.",
-      "label": "Galderak zeuk irekitzea",
-      "locked": "Zirriborro honek dagoeneko pausatuta hasten da. Hemen ezin duzu aldatu."
+    "voter_layout": {
+      "description": "Aukeratu noiz irekitzen den galdera bakoitza eta nola ibiltzen diren botoemaileak haietatik.",
+      "edit": "Aldatu",
+      "layout": {
+        "label": "Nola erakusten dira galderak?",
+        "one_by_one": "Bat pantailako",
+        "one_by_one_help": "Botoemaileek galdera bat ikusten dute aldi bakoitzean, eta bakoitza bere aldetik bozkatzen dute. Galdera asko edo luzeak dituztenentzat egokia.",
+        "together": "Denak pantaila batean",
+        "together_help": "Botoemaileek galdera guztiak batera ikusten dituzte eta erantzunak aldi berean bidaltzen dituzte. Erantzun gabe utzitako galdera abstentzioa da. Galdera gutxi eta laburretarako egokia."
+      },
+      "locked": "Zirriborro honek badu konfigurazio hau. Hemen ezin duzu aldatu.",
+      "opening": {
+        "label": "Nork irekitzen ditu galderak?",
+        "paused": "Nik irekitzen ditut",
+        "paused_help": "Galderak pausatuta hasten dira. Bozketaren orritik irekitzen eta ixten dituzu, banan-banan edo taldeka. Zuzeneko bilera baterako egokia.",
+        "start": "Automatikoki",
+        "start_help": "Galdera guztiak hasieran irekitzen dira eta bozketa amaitzean ixten dira. Zenbait egunez irauten duten bozketetarako egokia."
+      },
+      "preview": {
+        "by_question_all": "Botoemaileek galdera guztiak arakatu ditzakete, bat pantailako, eta bakoitza irekita dagoen bitartean bozkatu. Pausatutako eta itxitako galderek beren egoera erakusten dute.",
+        "by_question_together_all": "Botoemaileek galdera guztiak pantaila batean ikusten dituzte eta irekitakoak bozkatzen dituzte. Pausatutako eta itxitako galderek beren egoera erakusten dute.",
+        "closed": "Itxita",
+        "example": "Adibide bat lagineko galderekin",
+        "hide": "Ezkutatu aurrebista",
+        "one_by_one": "Botoemaileek galdera bat ikusten dute pantaila bakoitzean, eta bakoitza bere aldetik bozkatzen dute, edo abstenitu egiten dira. Amaieran, laburpen batek galdera bakoitza erakusten du, bere botoarekin eta ziurtagiriarekin.",
+        "open": "Orain irekita",
+        "question": "{{number}}. galdera",
+        "show": "Erakutsi aurrebista",
+        "step": "{{current}}/{{total}} galdera",
+        "title": "Zer ikusten duten botoemaileek",
+        "together_all": "Botoemaileek galdera guztiak pantaila batean ikusten dituzte eta erantzunak aldi berean bidaltzen dituzte. Erantzun gabe utzitako galdera abstentzioa da. Galdera bat garaiz aurretik ixten baduzu, botoemaileentzat ikusgai jarraituko du, bozkatu ezin badute ere.",
+        "voted": "Bozkatuta",
+        "waiting": "Oraindik ireki gabe"
+      },
+      "save": "Gorde",
+      "summary": {
+        "layout": {
+          "label": "Nola erakusten diren"
+        },
+        "opening": {
+          "label": "Galderen irekiera",
+          "paused": "Nik irekitzen ditudanean",
+          "start": "Bozketa hastean"
+        }
+      },
+      "title": "Nola ikusten dituzten galderak botoemaileek",
+      "usual": "Hau da ohiko konfigurazioa. Argitaratu arte alda dezakezu."
     },
     "voter_results": {
-      "help_all": "Bozkatzaileek emaitzak bozketa-orrian ikus ditzakete. Amaiera arte ezkutuan dauden emaitzak bozketa amaitzean agertzen dira.",
-      "help_by_question": "Bozkatzaileek galdera bakoitzaren emaitza ikusten dute ixten denean, eta emaitza guztiak bozketa amaitzen denean.",
+      "help_all": "Bozkatzaileek galdera bakoitzaren emaitza ikusten dute bozkatu dutenean edo ixten denean, eta emaitza guztiak bozketa amaitzen denean. Amaiera arte ezkutuan dauden emaitzak bozketa amaitzean agertzen dira.",
+      "help_by_question": "Bozkatzaileek galdera bakoitzaren emaitza ikusten dute bozkatu dutenean edo ixten denean, eta emaitza guztiak bozketa amaitzen denean.",
       "help_by_question_hidden": "Emaitzak ezkutuan badaude, bozkatzaileek guztiak ikusiko dituzte bozketa amaitzen denean.",
       "label": "Erakutsi emaitzak bozkatzaileei"
     },
@@ -1490,6 +1854,8 @@
     "voting_process": {
       "card": {
         "abstain": "Abstenitu",
+        "abstentions": "Identifikatuak, erantzun gabe",
+        "blank_votes": "Boto zuriak",
         "item": "Boto guztira",
         "option": "Aukera",
         "outcome_label": "Bozketa-metodoa",
@@ -1548,7 +1914,7 @@
     },
     "manage_members_votes": {
       "badge": "(Kudeatu kideak eta bozketak)",
-      "description": "Kideak, taldeak, erroldak eta boto-ematearen prozesuak kudea ditzake."
+      "description": "Kideak, erroldak eta botoak kudeatu ditzake."
     },
     "read_only": {
       "badge": "(Soilik irakurtzeko)",
@@ -1668,6 +2034,10 @@
   },
   "terms_of_service": "Zerbitzu-baldintzak",
   "testimonials": {
+    "afa_collserola": {
+      "position": "Zuzendaritza-batzordeko kidea",
+      "text": "Escola Collserolako familia-elkartean (AFA) zuzendaritza-batzordearen hauteskundea familia guztiengana iristea nahi genuen, ez batzarrera etor zitezkeenengana bakarrik. Familia bakoitzak bere egoera du: lan-ordutegiak, haur txikiak, joan-etorriak... Vocdoniri esker, denek urrutitik bozkatu ahal izan zuten, modu erraz eta seguruan."
+    },
     "aguicat": {
       "company": "Associació de Guies Habilitats de Catalunya",
       "position": "IT arduraduna",
@@ -1711,9 +2081,17 @@
       "position": "Kideen, borroka antirrepresiboaren eta ongizate emozionalaren idazkari nazionala",
       "text": "Urteak daramatzagu Vocdoni-n konfiantza izaten, sistema seguru, auditagarri eta erabiltzeko erraza eskaintzen baitigu, gure erakundearen beharretara egokituta eta berme guztiekin boto digitalak antolatzeko aukera ematen diguna."
     },
+    "foodcoop": {
+      "position": "Consell Rectorreko kidea",
+      "text": "FoodcoopBCN-ko bazkide askok ezin dute beti batzarrera etorri, lanagatik, zaintza-lanengatik edo urrun bizi direlako. Boto hibridoari esker, 30 bazkidek streaming bidez jarraitu zioten batzarrari, eta etxetik eman zuten botoa, segurtasun osoz. Batzarra aurrez aurrekoa soilik izan balitz, ahots horiek kanpoan geratuko ziren."
+    },
     "granollers": {
       "position": "Komunikazio arduraduna",
       "text": "«Granollers Primàries»n, parte-hartze digitala herritarren parte-hartzea zabaltzeko eta errazteko funtsezko tresnatzat ulertzen dugu. Horregatik, boto-emate prozesuetan neutraltasuna, gardentasuna eta segurtasunik handiena bermatzen zituen plataforma baten bila ginen. Vocdoni-k hori guztia eskaintzen du, eta horregatik hautatu genuen gure primarioetarako, eta etorkizuneko kontsultetan erabiltzen jarraitzea aurreikusten dugu."
+    },
+    "henza": {
+      "position": "Sortzailea",
+      "text": "Henzan bozketa egiaztagarriko plataforma bat bilatzen genuen, gaztelaniazko interfazearekin, gure bezeroen batzarretarako. Vocdonirekin bi bozketa antolatu genituen 76 bazkideko elkarte batentzat, inolako gorabeherarik gabe, eta izan genuen zalantza oro egun berean argitu zen."
     },
     "icoes": {
       "company": "Sevillako Erizaintzako Elkargo Ofiziala",
@@ -1741,17 +2119,20 @@
   "uploader": {
     "avatar_upload_failed": "Errorea avatarra kargatzean",
     "avatar_upload_success": "Avatarra kargatu da",
-    "click_or_drag_and_drop": "<click>Egin klik kargatzeko edo arrastatu eta jaregin</click><formats>(Onartutako formatuak: {{ formats, list }})</formats>",
+    "choose_file": "Aukeratu fitxategi bat",
     "click_or_drag_and_drop_image": "Kargatu irudia",
-    "csv_row_limit_exceeded_one": "Inportazio honek guztira {{count}} errenkada emango luke, {{max}} kideko muga gaindituz.",
-    "csv_row_limit_exceeded_other": "Inportazio honek guztira {{count}} errenkada emango lituzke, {{max}} kideko muga gaindituz.",
+    "csv_row_limit_exceeded_one": "{{max}} kide baino gehiago izango zenituzke: fitxategiak eta zure zerrendak {{count}} egiten dute guztira. {{max}} gainditzeko, hitz egin lehenik Vocdoniko taldearekin, Laguntza ataletik.",
+    "csv_row_limit_exceeded_other": "{{max}} kide baino gehiago izango zenituzke: fitxategiak eta zure zerrendak {{count}} egiten dute guztira. {{max}} gainditzeko, hitz egin lehenik Vocdoniko taldearekin, Laguntza ataletik.",
+    "drag_here": "Arrastatu fitxategia hona",
     "drop_here": "Jaregin hemen",
     "error": {
       "invalid_image_type": "Fitxategi mota hau ez da onartzen. Igo .png edo .jpg irudi bat.",
       "too_many_files": "Igo fitxategi bakarra aldi bakoitzean."
     },
+    "formats": "Formatuak: {{formats, list}}",
     "image_upload_failed": "Errorea irudia kargatzean",
     "image_upload_success": "Irudia kargatu da",
+    "or": "edo",
     "upload_failed": "Errorea kargatzean"
   },
   "use_read_more": {
@@ -1815,7 +2196,6 @@
       "partly_cast_other": "Zure {{total}} erantzunetatik {{count}} bakarrik erregistratu dira bozketa itxi aurretik.",
       "partly_unconfirmed_one": "Zure {{total}} erantzunetatik {{count}} erregistratuta dagoela berretsi da. Gainerakoa ezin izan da berretsi bozketa itxi aurretik, eta baliteke hura ere erregistratuta egotea: egiaztatu zure botoa jakiteko.",
       "partly_unconfirmed_other": "Zure {{total}} erantzunetatik {{count}} erregistratuta daudela berretsi da. Gainerakoa ezin izan da berretsi bozketa itxi aurretik, eta baliteke hura ere erregistratuta egotea: egiaztatu zure botoa jakiteko.",
-      "sentence": "Bozketa itxi zen: {{date}}, {{time}}.",
       "turnout_one": "Bozkatu zuen: {{count}} / {{total}} pertsona.",
       "turnout_other": "Bozkatu zuten: {{count}} / {{total}} pertsona.",
       "turnout_any_one": "Gutxienez bozkatu zuen: {{count}} / {{total}} pertsona.",
@@ -1829,7 +2209,12 @@
     "code": {
       "label": "Erabilera bakarreko kodea",
       "resend": "Ez zaizu iritsi? <resend>Bidali berriro</resend>.",
-      "resent": "Kode berri bat bidali dizugu.",
+      "resend_wait_one": "{{count}} segundo barru eska dezakezu berriro.",
+      "resend_wait_other": "{{count}} segundo barru eska dezakezu berriro.",
+      "resend_wait_minutes_one": "{{count}} minutu barru eska dezakezu berriro.",
+      "resend_wait_minutes_other": "{{count}} minutu barru eska dezakezu berriro.",
+      "resent": "Kodea berriro bidali dizugu.",
+      "same_code": "Berriro eskatzen baduzu, kode bera bidaliko dizugu: daukazuna baliozkoa da oraindik.",
       "sent_to": "Hona bidali dugu: {{contact}}.",
       "spam_hint": "Posta elektronikoz jasotzea aukeratu baduzu, begiratu spam karpeta ere.",
       "title": "Idatzi bidali dizugun kodea"
@@ -1864,25 +2249,16 @@
       "card_title": "Akats bat dela uste duzu?",
       "title": "Ez duzu botorik bozketa honetan"
     },
-    "not_you": "Ez zara zu? <exit>Irten</exit>",
     "paused": {
-      "body": "Erakundeak bozketa aldi baterako gelditu du. Une honetan ezin da bozkatu.",
-      "card_body": "Orri hau bere kabuz eguneratuko da bozketa berriro hasten denean. Bozketa itxiko da: {{date}}, {{time}}.",
-      "card_title": "Itzuli geroxeago",
       "notice_body": "Ez itxi orria: bozketa berriro hasten denean jarraitu ahal izango duzu.",
       "notice_end": "Bozketa itxiko da: {{date}}, {{time}}.",
       "notice_title": "Bozketa aldi baterako gelditu da."
     },
     "progress": {
       "question": "Galdera: {{current}}/{{total}}",
-      "review": "Berrikuspena",
-      "room_lost": "Galdera: {{current}}/{{total}}, errorea: zure botoa ez da erregistratu",
       "room_none_one": "Ez dago galderarik irekita. {{count}}/{{total}} itxita",
       "room_none_other": "Ez dago galderarik irekita. {{count}}/{{total}} itxita",
-      "room_not_started": "Oraindik ez da galderarik ireki",
-      "room_open": "Galdera: {{current}}/{{total}}, orain irekita",
-      "room_skipped": "Galdera: {{current}}/{{total}}, irekita. Ez duzu bozkatu.",
-      "room_voted": "Galdera: {{current}}/{{total}}, bozkatu duzu"
+      "room_open": "Galdera: {{current}}/{{total}}, orain irekita"
     },
     "question": {
       "approval_over": "Gehienez {{max}} aukeratu. Kendu gainerakoak jarraitzeko.",
@@ -1902,12 +2278,8 @@
       "help_single": "Aukeratu erantzun bat.",
       "missing_one": "{{count}} falta da.",
       "missing_other": "{{count}} falta dira.",
-      "rank_all": "Ordenatu guztiak",
       "rank_position": "{{position}}. postuan ({{total}} guztira). Sakatu kentzeko.",
       "rank_unranked": "Ordenatu gabe. Sakatu {{position}}. postuan jartzeko."
-    },
-    "rail": {
-      "review": "Berrikusi eta eman botoa"
     },
     "receipt": {
       "anonymous_warning": "<strong>Boto anonimoa:</strong> gorde ziurtagiri hau orain; plataformak ezin izango dizu berriro erakutsi.",
@@ -1965,54 +2337,36 @@
     },
     "review": {
       "cast": "Eman botoa",
-      "change": "Aldatu",
-      "change_label": "Aldatu galdera honen erantzuna: {{question}}",
-      "kicker": "Azken urratsa",
       "note": "Behin emanda, ezin da aldatu.",
-      "retry": "Saiatu berriro",
-      "title": "Hau da bozkatuko duzuna",
-      "weight_label": "Zure botoaren pisua",
-      "weight_value": "Zure botoak {{weight}} balio du"
+      "retry": "Saiatu berriro"
     },
     "room": {
-      "closed_label": "{{number}}. galdera, itxita",
-      "closed_title": "{{number}}. galdera itxi da",
-      "closed_voted_help": "Bozkatu duzu.",
       "fold_closed": "{{from}}-{{to}} galderak",
       "fold_closed_note": "Itxita.",
       "fold_more_one": "Beste {{count}} galdera",
       "fold_more_other": "Beste {{count}} galdera",
       "fold_more_note": "{{from}}. galderatik {{to}}. galderara.",
-      "kicker": "Galderak banan-banan irekitzen dira.",
       "kicker_set": "Galderak elkarrekin irekitzen dira.",
       "late_help": "Zure botoa galdera itxi ondoren iritsi zen eta ez da zenbatu.",
       "late_title": "Zure botoa berandu iritsi da",
       "live": "Zuzenean. Bere kabuz eguneratzen da.",
       "lost_help": "Zure botoa baimendu zen, baina ez da erregistrora iritsi eta gailu honek ezin du berriro bidali. Jarri harremanetan erakundearekin.",
+      "lost_help_several": "Zure botoak baimendu ziren, baina ez dira erregistrora iritsi eta gailu honek ezin ditu berriro bidali. Jarri harremanetan erakundearekin.",
       "lost_title": "Errore bat gertatu da zure botoa bidaltzean",
-      "missed_help": "Ez duzu bozkatu.",
-      "missed_title": "{{number}}. galdera itxi da",
-      "next": "Hurrengoa",
+      "lost_title_several": "Errore bat gertatu da zure botoak bidaltzean",
       "none_body": "Bat irekitzen denean, hemen agertuko da bere kabuz. Ez duzu orria berrkargatu beharrik.",
       "none_title": "Une honetan ez dago galderarik irekita",
-      "not_started_body": "Erakundeak lehen galdera irekitzen duenean, hemen agertuko da berez. Ez duzu orria berriz kargatu behar.",
       "not_started_line": "Ez da oraindik hasi",
-      "not_started_title": "Bozketa ez da oraindik hasi",
       "note_weighted": "Zure botoak {{weight}} balio du. Behin emanda, ezin da aldatu.",
       "open_label": "{{number}}. galdera, orain irekita",
-      "open_label_set": "Orain irekita dauden galderak",
+      "open_now": "Orain irekita dauden galderak: {{numbers}}",
       "open_title": "Galdera bat irekita dago",
       "open_title_set": "Galderak irekita daude",
-      "preparing": "Hurrengo galdera prestatzen ari da. Hemen agertuko da bere kabuz, irekitzen denean.",
-      "questions": "Galderak",
+      "paused_title_set": "Galdera hauek pausatuta daude",
+      "read_prev": "Aurreko galdera",
+      "result_provisional": "Behin-behineko emaitza",
       "result_title": "Emaitza",
       "show_them": "Erakutsi",
-      "skip": "Galdera hau ez bozkatu",
-      "skip_set": "Galdera hauek ez bozkatu",
-      "skipped_help": "Ez da ezer bidali. Irekita dagoen bitartean, oraindik bozka dezakezu.",
-      "skipped_help_set": "Ez da ezer bidali. Irekita dauden bitartean, oraindik bozka ditzakezu.",
-      "skipped_title": "Ez duzu {{number}}. galderan bozkatu",
-      "skipped_title_set": "Ez duzu galdera hauetan bozkatu",
       "state": {
         "canceled": "Bertan behera utzita",
         "closed": "Itxita",
@@ -2026,16 +2380,16 @@
         "open_skipped": "Irekita. Ez duzu bozkatu.",
         "open_voted": "Bozkatu duzu. Itxi arte zain.",
         "paused": "Pausatuta",
+        "voted": "Bozkatuta",
         "waiting": "Oraindik ireki gabe"
       },
       "unconfirmed_help": "Konexio-errore bat gertatu da bidaltzean. Baliteke erregistratuta egotea.",
       "unconfirmed_title": "Ezin izan dugu zure botoa berretsi",
-      "vote_now": "Bozkatu orain",
       "vote_question": "Bozkatu {{number}}. galderan",
-      "vote_question_set": "Bozkatu galdera hauetan",
       "voted_elsewhere": "Galdera honetan beste gailu batetik bozkatu zenuen jada.",
-      "voted_title": "Botoa eman da {{number}}. galderan",
-      "will_vote": "Hau bozkatuko duzu: <answer>{{answer}}</answer>"
+      "will_abstain": "Galdera honetan abstenituko zara. Irekita dagoen bitartean bozka dezakezu.",
+      "will_vote": "Hau bozkatuko duzu: <answer>{{answer}}</answer>",
+      "you_voted": "Hau bozkatu duzu: <answer>{{answer}}</answer>"
     },
     "sending": {
       "authorizing": "Botoa baimentzen",
@@ -2079,9 +2433,25 @@
       "body": "Ezin da berriro bozkatu.",
       "title": "Dagoeneko bozkatu duzu"
     },
+    "walk": {
+      "abstain": "Abstenitu galdera honetan",
+      "abstain_note": "Abstenitzeak ez du ezer bidaltzen. Galdera hau irekita dagoen bitartean bozka dezakezu.",
+      "next": "Hurrengoa",
+      "not_votable": "{{number}}. galdera ezin da orain bozkatu.",
+      "opened": "{{number}}. galdera irekita dago",
+      "opened_many_one": "{{count}} galdera irekita dago",
+      "opened_many_other": "{{count}} galdera irekita daude",
+      "question_number": "{{number}}. galdera",
+      "summary": "Laburpena",
+      "summary_note_one": "Beheko ziurtagiriak zure botoa zenbatu dela egiaztatzeko balio du, zer bozkatu duzun esan gabe.",
+      "summary_note_other": "Beheko ziurtagiriek zure botoak zenbatu direla egiaztatzeko balio dute, zer bozkatu duzun esan gabe.",
+      "to_summary": "Joan laburpenera",
+      "view_question": "Ikusi galdera",
+      "view_question_label": "Ikusi {{number}}. galdera",
+      "vote": "Bozkatu"
+    },
     "welcome": {
-      "lead": "Hauek dira bozketa honen galderak.",
-      "start": "Hasi bozkatzen"
+      "lead": "Hauek dira bozketa honen galderak."
     }
   },
   "voter_anonymity": "Boto-emaileen anonimotasuna",
@@ -2100,6 +2470,7 @@
       "not_a_certificate": "Voters need a certificate already installed: idCAT Mòbil and Cl@ve are not certificates."
     },
     "code": {
+      "demo_sms_note": "Demo honetan, SMS bidalketa mugatua da. {{prefix}}-rekin hasten diren proba-zenbakiek beti funtzionatzen dute: haien kodea zenbakiaren azken 6 digituak dira.",
       "description": "Botoa eman aurretik, 6 digituko kode bat bidaltzen diegu botogilearen helbide elektronikora edo telefonora. Horrek frogatzen du berea dela, eta, beraz, inork ezin du beste norbaiten datuekin bozkatu.",
       "email_description": "Zure kide-zerrendako helbide elektronikora bidaltzen da.",
       "email_label": "Helbide elektronikoa",
@@ -2128,7 +2499,7 @@
       "group_summary_other": "{{group}} · {{count}} kide",
       "title": "Nola hasiko dute saioa botogileek?"
     },
-    "no_group_description": "Hautatu lehenik talde bat autentifikazioa konfiguratzeko.",
+    "no_group_description": "Hautatu lehenik errolda bat autentifikazioa ezartzeko.",
     "password_needs_another_credential": "Pasahitzak berak bakarrik ezin ditu botogileak identifikatu. Hautatu beste datu bat ere, edo bidali behin erabiltzeko kode bat.",
     "pending": {
       "description": "Aukeratu hautesleek bozkatzeko zein kide-datu sartu behar dituzten, adibidez NANa edo kide-zenbakia.",
@@ -2179,7 +2550,7 @@
       "retry": "Egiaztatu berriro",
       "unavailable": "Ezin izan dugu zure kide-zerrenda egiaztatu. Hala ere, gorde dezakezu.",
       "valid": "Kide guztiek hasi dezakete saioa.",
-      "valid_count_one": "Talde honetako kide bakarrak hasi dezake saioa.",
+      "valid_count_one": "Errolda honetako kide bakarrak has dezake saioa.",
       "valid_count_other": "{{count}} kide guztiek hasi dezakete saioa."
     },
     "summary": {
@@ -2217,8 +2588,10 @@
         "title": "Botoa ezin da jada aldatu"
       },
       "mode": {
-        "all": "Denak batera, boto-txartel bakarrean",
-        "by_question": "Galderaz galdera, irekitzen diren heinean"
+        "all": "Denak batera, galdera bat pantaila bakoitzean",
+        "all_together": "Denak batera, pantaila bakarrean",
+        "by_question": "Galderaz galdera, irekitzen diren heinean",
+        "by_question_together": "Irekitzen diren heinean, denak batera pantaila bakarrean"
       },
       "options_label": "{{number}}. galderaren aukerak",
       "points_one": "{{count, number}} puntu",
@@ -2282,8 +2655,10 @@
     },
     "downloads": {
       "csv": {
+        "abstentions": "Identifikatuak, erantzun gabe",
         "action": "Deskargatu emaitzak CSV formatuan",
         "answered": "Erantzun duten pertsonak",
+        "blank_votes": "Boto zuriak",
         "census": "Erroldea",
         "method": "Metodoa",
         "note": "Aukera bakoitzaren emaitza, galderaz galdera.",
@@ -2346,6 +2721,35 @@
     },
     "error": {
       "other": "Zerbait gaizki joan da. Kargatu berriro orria eta saiatu berriro."
+    },
+    "extend": {
+      "choose_another": "Aukeratu beste data bat",
+      "current": "Bozketa {{date}} amaituko da.",
+      "done": "Amaiera-data luzatu da",
+      "end_time": "Amaiera-ordu berria",
+      "error": {
+        "closing": "Bozketa amaieratik oso gertu dago segurtasunez luzatzeko.",
+        "ended": "Bozketa jada amaitu da, eta haren amaiera ezin da aldatu.",
+        "failed": "Amaiera-data ezin izan da aldatu. Saiatu berriro.",
+        "invalid_date": "Sartu baliozko data eta ordua.",
+        "partial_one": "{{numbers}} galdera ezin izan da luzatu. Saiatu berriro amaitzeko.",
+        "partial_other": "{{numbers}} galderak ezin izan dira luzatu. Saiatu berriro amaitzeko.",
+        "refused": "Amaiera-data ezin izan da aldatu. Aukeratu beste amaiera bat eta saiatu berriro.",
+        "too_long": "Bozketak {{days}} egun izan ditzake gehienez, hasieratik zenbatuta.",
+        "too_soon": "Amaiera berria gutxienez {{minutes}} minutu beranduago izan behar da, oraingoaren aldean.",
+        "unavailable": "Bozketa honek ezin du bere amaiera-data aldatu jada.",
+        "unavailable_later": "Zerbitzua beste aldaketa batzuk amaitzen ari da. Saiatu berriro minutu batzuk barru.",
+        "unfinished": "Aurreko aldaketa ez da amaitu. Saiatu berriro amaitzeko."
+      },
+      "for_vote": "«{{title}}» bozketarako",
+      "new_end": "Amaiera-data eta -ordu berriak",
+      "pending": "Minutu bat inguru behar du galdera bakoitzeko.",
+      "range": "{{min}} eta {{max}} artean",
+      "retry": "Saiatu berriro",
+      "running": "Amaiera-data luzatzen ari da. Minutu batzuk behar izan ditzake.",
+      "submit": "Gorde amaiera-data berria",
+      "subtitle": "Irekita dauden galderak irekita jarraituko dute amaiera berria iritsi arte. Amaiera berria oraingoa baino beranduagoa baino ezin da izan.",
+      "title": "Luzatu amaiera-data"
     },
     "header": {
       "line": {
@@ -2490,6 +2894,7 @@
       "duplicate_vote": "Bikoiztu bozketa",
       "end_now": "Amaitu orain",
       "end_vote": "Amaitu bozketa",
+      "extend_end": "Luzatu amaiera-data",
       "more": "Gehiago",
       "more_actions": "Ekintza gehiago",
       "pause": "Pausatu",
@@ -2533,6 +2938,9 @@
       "ready": "Prest"
     },
     "summary": {
+      "abstentions_one": "Erantzuteko eskubidea duen {{count, number}} pertsonak identifikatu da eta ez du erantzun.",
+      "abstentions_other": "Erantzuteko eskubidea duten {{count, number}} pertsonak identifikatu dira eta ez dute erantzun.",
+      "abstentions_none": "Identifikatu diren eskubidedun guztiek erantzun dute.",
       "all_open": "Denak batera irekita",
       "answered": "Parte-hartzea: {{total}}etik {{answered}}",
       "answered_count_label_one": "{{count, number}} pertsonak erantzun dio {{number}}. galderari.",

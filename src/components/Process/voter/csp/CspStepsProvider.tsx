@@ -8,6 +8,8 @@ import { AuthFieldType, CensusData, TwoFaFieldType } from './basics'
 export type CspAuthData = {
   email?: string
   phone?: string
+  /** When the code can be sent again (ms since the epoch), from step 0's `coolDownTime`; unset when it can't. */
+  resendAt?: number
 }
 
 type CspAuthContextState = {

@@ -2,6 +2,7 @@ import { Box, Flex } from '@chakra-ui/react'
 import { PropsWithChildren, ReactNode } from 'react'
 import AnnouncementBanner from '~components/Layout/AnnouncementBanner'
 import CrispChat from '~components/Layout/CrispChat'
+import DemoBanner from '~components/Layout/DemoBanner'
 import Footer from '~components/Layout/Footer'
 import Navbar from '~components/Navbar'
 import { PageContainer } from '~components/ui/PageContainer'
@@ -28,6 +29,8 @@ type PublicLayoutProps = PropsWithChildren<{
   hideAnnouncement?: boolean
   flushContent?: boolean
   simpleFooter?: boolean
+  /** The short TRY demo notice, for the pages voters land on. */
+  shortDemoBanner?: boolean
 }>
 
 const PublicLayout = ({
@@ -40,6 +43,7 @@ const PublicLayout = ({
   hideAnnouncement = false,
   flushContent = false,
   simpleFooter = false,
+  shortDemoBanner = false,
   children,
 }: PublicLayoutProps) => {
   // The voter has no appearance control and always follows the system.
@@ -51,6 +55,7 @@ const PublicLayout = ({
 
   return (
     <Flex position='relative' flexDirection='column' minH='dvh'>
+      <DemoBanner short={shortDemoBanner} limited />
       <Box as='header' position='sticky' top='0' w='full' backdropFilter='blur(40px)' zIndex='public-header'>
         <PageContainer w='full'>
           {header ?? (
