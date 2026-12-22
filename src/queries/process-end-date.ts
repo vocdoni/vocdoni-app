@@ -19,10 +19,15 @@ const stoppedVotingStatuses = new Set<QuestionStatus>(['ENDED', 'CANCELED', 'RES
 export const hasStoppedVoting = (election?: VotingProcessResponse | null) =>
   !!election && stoppedVotingStatuses.has(computeProcessStatus(election.questions))
 
+// The report waits for this read: a gateway that never answers must not hold it back.
+const GATEWAY_TIMEOUT_MS = 5_000
+
 /** The `endDate` the chain recorded for one question's election, or null when unreadable. */
 const fetchQuestionEndDate = async (gatewayUrl: string, upstreamId: string): Promise<Date | null> => {
   try {
-    const response = await fetch(`${gatewayUrl}/elections/${upstreamId}`)
+    const response = await fetch(`${gatewayUrl}/elections/${upstreamId}`, {
+      signal: AbortSignal.timeout(GATEWAY_TIMEOUT_MS),
+    })
 
     if (!response.ok) return null
 

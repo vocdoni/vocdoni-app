@@ -6,6 +6,7 @@ import {
   PROCESS_ID,
   collectTextContent,
   createElection,
+  createQuestion,
   createQuestionResults,
   createResults,
   translate,
@@ -64,6 +65,9 @@ describe('VotingCertificateDocument', () => {
   beforeEach(() => {
     pdfSpy.mockReset()
     toastSpy = vi.fn()
+    setReactProvidersMock({
+      useClient: () => ({ client: { elections: { getResults: vi.fn().mockResolvedValue(createResults()) } } }),
+    })
   })
 
   afterEach(() => {
@@ -561,5 +565,21 @@ describe('VotingCertificateDocument', () => {
     const documentText = collectTextContent(<VotingCertificateDocument data={data} t={translate} />)
 
     expect(documentText.join('')).toContain('The voting process The consisted of 1 questions.')
+  })
+
+  it('draws a canceled question with what happened to its votes, and no figures', () => {
+    const voided = createQuestion({ id: 'question-2', title: { default: 'Voided proposal' }, status: 'CANCELED' })
+    const data = buildCertificateData({
+      election: createElection({ questions: [voided] }),
+      results: createResults(),
+      t: translate,
+      now: new Date('2026-01-03T10:00:00Z'),
+    })
+
+    const documentText = collectTextContent(<VotingCertificateDocument data={data} t={translate} />)
+
+    expect(documentText).toContain('Voided proposal')
+    expect(documentText).toContain('The votes cast were discarded. There are no results.')
+    expect(documentText).not.toContain('Results:')
   })
 })

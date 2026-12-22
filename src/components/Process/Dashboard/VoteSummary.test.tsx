@@ -425,7 +425,7 @@ describe('VoteSummary', () => {
     })
 
     it('reads an ended vote on Summary itself, with no way to a results page', () => {
-      renderSummary(createProcess({ questions: [question('q1', 'ENDED', 184)] }), 184)
+      renderSummary(createProcess({ questions: [question('q1', 'ENDED', 184, ['150', '34'])] }), 184)
 
       // The same turnout card as a live vote, worded for a closed one.
       expect(screen.getByRole('heading', { name: '184 of 312 people have voted, 59%.' })).toBeInTheDocument()
@@ -443,6 +443,10 @@ describe('VoteSummary', () => {
       expect(
         screen.getByText('The vote is closed. The results are being counted and will show here shortly.')
       ).toBeInTheDocument()
+      // The cards around it agree, and the report waits for the same thing.
+      expect(screen.getAllByText('The final results are still being counted.').length).toBeGreaterThan(1)
+      expect(screen.queryByText(/are final/)).not.toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Download the final report in PDF' })).toBeDisabled()
       expect(resultsViewed()).toHaveLength(0)
     })
 

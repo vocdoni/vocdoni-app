@@ -27,8 +27,8 @@ export const hasEndedBySchedule = (process: VotingProcessResponse, now: Date): b
   return !!end && now.getTime() >= end.getTime()
 }
 
-// Every question is over, or the schedule ended the vote: nothing is left to vote on.
-const isVoteOver = (process: VotingProcessResponse, now: Date): boolean =>
+/** Every question is over, or the schedule ended the vote: nothing is left to vote on. */
+export const isVoteOver = (process: VotingProcessResponse, now: Date): boolean =>
   process.questions.every(isOverQuestion) || hasEndedBySchedule(process, now)
 
 const NO_IDS: ReadonlySet<string> = new Set()
@@ -309,6 +309,25 @@ export const isSettledQuestion = (
   question.status === 'RESULTS' ||
   // A canceled question has no tally to count any more: nothing is left to settle.
   question.status === 'CANCELED'
+
+/**
+ * Whether a question's final tally can be read. The stored status can trail the chain by minutes, so the live tally
+ * counts too; its flag alone does not, as the chain also marks a canceled question final, with no tally.
+ */
+const hasFinalTally = ({ status, results }: Pick<VotingProcessQuestion, 'status' | 'results'>): boolean =>
+  status !== 'CANCELED' && (status === 'RESULTS' || (results?.finalResults === true && !!results.results?.length))
+
+/** Whether the vote's results are final: every question has its final tally, but for the canceled ones. */
+export const hasFinalResults = ({ questions }: VotingProcessResponse): boolean =>
+  questions.some(hasFinalTally) &&
+  questions.every((question) => question.status === 'CANCELED' || hasFinalTally(question))
+
+/** Whether a vote is over and its results are still to come. Never so when every question was canceled. */
+export const isAwaitingResults = (process: VotingProcessResponse, now: Date = new Date()): boolean =>
+  process.published &&
+  isVoteOver(process, now) &&
+  process.questions.some((question) => question.status !== 'CANCELED') &&
+  !hasFinalResults(process)
 
 /** Case and accent insensitive. The list API has no search parameter, so the list filters the rows it loaded. */
 export const normalizeSearch = (value: string): string =>

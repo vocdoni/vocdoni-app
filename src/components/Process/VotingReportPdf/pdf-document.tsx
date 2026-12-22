@@ -623,6 +623,14 @@ export const VotingCertificateDocument = ({ data, t, capturedPages, onCapturePag
                 />
               ))
 
+              if (question.canceledText)
+                return (
+                  <View key={`${question.question}-${index}`} wrap={false} style={styles.questionCard}>
+                    <PdfText style={styles.questionTitle}>{question.question}</PdfText>
+                    <PdfText style={styles.smallText}>{question.canceledText}</PdfText>
+                  </View>
+                )
+
               return (
                 <View
                   key={`${question.question}-${index}`}

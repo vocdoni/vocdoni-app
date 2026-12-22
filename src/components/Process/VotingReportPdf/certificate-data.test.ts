@@ -1,4 +1,4 @@
-import type { VotingProcessQuestionResults } from '@vocdoni/api-types'
+import type { VotingProcessQuestionResults, VotingProcessResultsResponse } from '@vocdoni/api-types'
 import type { CountedQuestionResults } from '~utils/question-tally'
 import {
   PROCESS_ID,
@@ -13,7 +13,13 @@ import {
   canDownloadVotingReport,
   isVotingReportPending,
   resolveReportElection,
+  resolveReportResults,
 } from './certificate-data'
+
+const FINAL = { voteCount: 10, finalResults: true, results: [['7', '3']] }
+const LIVE = { voteCount: 10, finalResults: false, results: [['7', '3']] }
+const canceled = (id: string) =>
+  createQuestion({ id, status: 'CANCELED', results: { voteCount: 4, finalResults: true } })
 
 const plainT = ((key: string, options?: { defaultValue?: string }) => options?.defaultValue ?? key) as never
 
@@ -47,6 +53,34 @@ describe('canDownloadVotingReport', () => {
     ).toBe(false)
   })
 
+  // The stored status can trail the chain by minutes (over five after ending a vote by hand).
+  it.each(['ONGOING', 'ENDED', 'PAUSED'] as const)('allows a final tally while the status still says %s', (status) => {
+    expect(canDownloadVotingReport(createElection({ questions: [createQuestion({ status, results: FINAL })] }))).toBe(
+      true
+    )
+  })
+
+  it('waits for the last question when they finish at different times', () => {
+    const questions = [
+      createQuestion({ id: 'q1', status: 'ENDED', results: FINAL }),
+      createQuestion({ id: 'q2', status: 'ENDED', results: LIVE }),
+    ]
+    expect(canDownloadVotingReport(createElection({ questions }))).toBe(false)
+  })
+
+  it('rejects a question marked final with no tally to read, which is how the chain marks a canceled one', () => {
+    const results = { voteCount: 4, finalResults: true }
+    expect(canDownloadVotingReport(createElection({ questions: [createQuestion({ status: 'ENDED', results })] }))).toBe(
+      false
+    )
+    expect(canDownloadVotingReport(createElection({ questions: [canceled('q1'), canceled('q2')] }))).toBe(false)
+  })
+
+  it('does not wait for a canceled question beside others that have their tally', () => {
+    const questions = [createQuestion({ id: 'q1', status: 'ENDED', results: FINAL }), canceled('q2')]
+    expect(canDownloadVotingReport(createElection({ questions }))).toBe(true)
+  })
+
   it('rejects ongoing, paused, draft, and non-process values', () => {
     expect(canDownloadVotingReport(createElection({ questions: [createQuestion({ status: 'ONGOING' })] }))).toBe(false)
     expect(canDownloadVotingReport(createElection({ questions: [createQuestion({ status: 'PAUSED' })] }))).toBe(false)
@@ -73,9 +107,21 @@ describe('isVotingReportPending', () => {
     expect(isVotingReportPending(createElection())).toBe(false)
     // A canceled process never produces a tally, so promising a report would be a lie.
     expect(isVotingReportPending(createElection({ questions: [createQuestion({ status: 'CANCELED' })] }))).toBe(false)
-    expect(isVotingReportPending(createElection({ questions: [createQuestion({ status: 'ONGOING' })] }))).toBe(false)
+    const beforeEnd = new Date('2026-01-02T09:00:00Z')
+    const open = createElection({ questions: [createQuestion({ status: 'ONGOING' })] })
+    expect(isVotingReportPending(open, beforeEnd)).toBe(false)
     expect(isVotingReportPending({ ...createElection(), published: false })).toBe(false)
     expect(isVotingReportPending(null)).toBe(false)
+  })
+
+  it('is true past the scheduled end, whatever the statuses still say', () => {
+    const afterEnd = new Date('2026-01-02T10:00:01Z')
+    const questions = [
+      createQuestion({ id: 'q1', status: 'ONGOING' }),
+      createQuestion({ id: 'q2', status: 'PAUSED' }),
+      canceled('q3'),
+    ]
+    expect(isVotingReportPending(createElection({ questions }), afterEnd)).toBe(true)
   })
 })
 
@@ -389,6 +435,33 @@ describe('buildCertificateData', () => {
 
     expect(data.resultsHiddenText).toBe('Results are hidden until the process reaches the final results stage.')
     expect(data.votingProcessQuestions).toEqual([])
+  })
+
+  it('shows the results of a secret process as soon as its tallies are final, before its status says so', () => {
+    const questions = [createQuestion({ secretUntilTheEnd: true, status: 'ENDED', results: FINAL })]
+    const data = buildCertificateData({
+      election: createElection({ questions }),
+      results: createResults(),
+      t: translate,
+      now: new Date('2026-01-03T10:00:00Z'),
+    })
+
+    expect(data.resultsHiddenText).toBeUndefined()
+    expect(data.votingProcessQuestions[0].choices.map(({ votes }) => votes)).toEqual(['7', '3'])
+  })
+
+  it('says the votes of a canceled question were discarded', () => {
+    const data = buildCertificateData({
+      election: createElection({ questions: [createQuestion(), canceled('question-2')] }),
+      results: createResults(),
+      t: translate,
+      now: new Date('2026-01-03T10:00:00Z'),
+    })
+
+    expect(data.votingProcessQuestions.map(({ canceledText }) => canceledText)).toEqual([
+      undefined,
+      'The votes cast were discarded. There are no results.',
+    ])
   })
 
   it('always reports the memberbase credentials census with its auth and 2FA setup', () => {
@@ -906,5 +979,64 @@ describe('resolveReportElection', () => {
     const get = vi.fn().mockResolvedValue({ ...createElection(), published: false })
 
     await expect(resolveReportElection({ elections: { get } }, cached)).resolves.toBe(cached)
+  })
+})
+
+describe('resolveReportResults', () => {
+  const finalResults = createResults()
+  const liveResults = createResults({ questions: [createQuestionResults({ finalResults: false })] })
+  const clientWith = (getResults: () => Promise<VotingProcessResultsResponse>) => ({ elections: { getResults } })
+
+  beforeEach(() => void vi.useFakeTimers())
+  afterEach(() => void vi.useRealTimers())
+
+  it('takes the tallies read now', async () => {
+    const getResults = vi.fn().mockResolvedValue(finalResults)
+
+    await expect(resolveReportResults(clientWith(getResults), createElection(), liveResults)).resolves.toBe(
+      finalResults
+    )
+    expect(getResults).toHaveBeenCalledTimes(1)
+  })
+
+  it('takes the ones of the process read, with its counters, when the results cannot be read', async () => {
+    const getResults = vi.fn().mockRejectedValue(new Error('offline'))
+    const election = createElection({
+      questions: [createQuestion({ status: 'ENDED', results: FINAL })],
+      results: { voteCount: 12 },
+    })
+
+    await expect(resolveReportResults(clientWith(getResults), election, null)).resolves.toMatchObject({
+      id: PROCESS_ID,
+      voteCount: 12,
+      questions: [{ questionId: 'question-1', results: [['7', '3']], finalResults: true }],
+    })
+  })
+
+  it('reads again while the server still answers with a tally from before the end', async () => {
+    const getResults = vi.fn().mockResolvedValue(finalResults)
+    getResults.mockResolvedValueOnce(liveResults).mockResolvedValueOnce(liveResults)
+    const resolved = resolveReportResults(clientWith(getResults), createElection(), liveResults)
+    await vi.runAllTimersAsync()
+
+    await expect(resolved).resolves.toBe(finalResults)
+    expect(getResults).toHaveBeenCalledTimes(3)
+  })
+
+  it('refuses a report with any tally missing', async () => {
+    const election = createElection({ questions: [createQuestion(), createQuestion({ id: 'question-2' })] })
+    const resolved = resolveReportResults(clientWith(vi.fn().mockResolvedValue(finalResults)), election, finalResults)
+    const refused = expect(resolved).rejects.toThrow()
+    await vi.runAllTimersAsync()
+
+    await refused
+  })
+
+  it('asks for no tally of a canceled question', async () => {
+    const election = createElection({ questions: [createQuestion(), canceled('question-2')] })
+
+    await expect(
+      resolveReportResults(clientWith(vi.fn().mockResolvedValue(finalResults)), election, null)
+    ).resolves.toBe(finalResults)
   })
 })
