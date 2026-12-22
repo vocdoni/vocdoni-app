@@ -225,6 +225,23 @@ describe('buildCheckPlan duplicates in the file', () => {
     expect(both.send).toEqual([{ row: 0, drop: ['phone'] }])
     expect(both.leftOut).toEqual([{ row: 1, reason: 'out' }])
   })
+
+  it('imports rows sharing an invalid email without their email, and no duplicate is left open', () => {
+    const invalid = [
+      { name: 'Anna', email: '-' },
+      { name: 'Pere', email: '-' },
+      { name: 'Laia', email: '-' },
+    ]
+    const threeNew = [verdict('new'), verdict('new'), verdict('new')]
+    const result = plan(invalid, threeNew, { without: { 0: ['email'], 1: ['email'], 2: ['email'] } })
+    expect(result.send).toEqual([
+      { row: 0, drop: ['email'] },
+      { row: 1, drop: ['email'] },
+      { row: 2, drop: ['email'] },
+    ])
+    expect(result.counts.unanswered).toBe(0)
+    expect(result.groups.review).toEqual([])
+  })
 })
 
 describe('buildCheckPlan pending rows', () => {

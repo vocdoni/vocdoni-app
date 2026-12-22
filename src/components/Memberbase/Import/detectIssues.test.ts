@@ -63,6 +63,31 @@ describe('findDuplicates', () => {
   it('ignores empty values', () => {
     expect(findDuplicates([{ email: '' }, { email: ' ' }])).toEqual([])
   })
+
+  it('does not pair rows sharing an invalid email, as it is never sent', () => {
+    const groups = findDuplicates([
+      { name: 'Anna', email: '-' },
+      { name: 'Pere', email: '-' },
+      { name: 'Laia', email: '-' },
+    ])
+    expect(groups).toEqual([])
+  })
+
+  it('still pairs rows sharing a valid email in a different case', () => {
+    const groups = findDuplicates([
+      { name: 'Anna', email: 'a@b.cat' },
+      { name: 'Anna Vila', email: 'A@B.cat' },
+    ])
+    expect(groups).toEqual([{ id: '0:email', keys: ['email'], rows: [0, 1] }])
+  })
+
+  it('still pairs rows sharing a member number that is not an email', () => {
+    const groups = findDuplicates([
+      { memberNumber: '-', name: 'Anna' },
+      { memberNumber: '-', name: 'Pere' },
+    ])
+    expect(groups).toEqual([{ id: '0:memberNumber', keys: ['memberNumber'], rows: [0, 1] }])
+  })
 })
 
 describe('detectIssues', () => {

@@ -53,12 +53,14 @@ const DUPLICATE_KEYS: DuplicateKey[] = ['memberNumber', 'email', 'nationalId']
 const duplicateValue = (key: DuplicateKey, value?: string) => {
   const trimmed = value?.trim()
   if (!trimmed) return ''
-  return key === 'email' ? trimmed.toLowerCase() : trimmed.toUpperCase()
+  if (key === 'email') return isValidEmail(trimmed) ? trimmed.toLowerCase() : ''
+  return trimmed.toUpperCase()
 }
 
 /**
- * Rows that share a member number, an email or a national ID. Rows linked through different keys
+ * Rows that share a member number, a valid email or a national ID. Rows linked through different keys
  * (A and B share an email, B and C a member number) form one group.
+ * An invalid email is never sent, so it cannot make two rows the same member.
  */
 export const findDuplicates = (records: MemberRecord[]): DuplicateGroup[] => {
   const parent = records.map((_, index) => index)
