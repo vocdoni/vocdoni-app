@@ -150,6 +150,42 @@ describe('Providers', () => {
     }
   })
 
+  it('retries the app once Vike navigates to another URL after a crash', async () => {
+    const { AppProviders } = await import('./AppProviders')
+    const { usePageContext } = await import('vike-react/usePageContext')
+    const pageContext = usePageContext() as { urlPathname?: string }
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+    let crash = true
+    const MaybeThrowingChild = () => {
+      if (crash) throw new Error('post-hydration crash')
+      return <p>Recovered</p>
+    }
+
+    try {
+      pageContext.urlPathname = '/en/admin/processes'
+      const { rerender } = render(
+        <AppProviders language='en'>
+          <MaybeThrowingChild />
+        </AppProviders>
+      )
+      expect(screen.getByText('Something went wrong')).toBeInTheDocument()
+
+      crash = false
+      pageContext.urlPathname = '/en'
+      rerender(
+        <AppProviders language='en'>
+          <MaybeThrowingChild />
+        </AppProviders>
+      )
+
+      expect(screen.getByText('Recovered')).toBeInTheDocument()
+      expect(screen.queryByText('Something went wrong')).not.toBeInTheDocument()
+    } finally {
+      delete pageContext.urlPathname
+      consoleError.mockRestore()
+    }
+  })
+
   it('keeps the HTML language and native translations in sync across language switches and history', async () => {
     const { Providers } = await import('./Providers')
     // What +onBeforeRenderClient does before Vike renders a localized page.

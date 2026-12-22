@@ -85,7 +85,12 @@ export const AppProviders = ({
     <AppEnvProvider value={appEnv}>
       <I18nextProvider i18n={i18nInstance}>
         <Theme followSystem={followSystem} primaryColor={primaryColor}>
-          <ErrorBoundary fallback={<ErrorFallback returnHomeHref={returnHomeHref} />}>
+          {/* Vike re-renders the same Page for SPA URLs, so without a reset its fallback would outlive the
+              navigation that "Back to home" or the browser's back button starts. */}
+          <ErrorBoundary
+            fallback={<ErrorFallback returnHomeHref={returnHomeHref} />}
+            resetKeys={[pageContext?.urlPathname]}
+          >
             <QueryClientProvider client={client}>
               <AppRuntimeProviders>{children}</AppRuntimeProviders>
             </QueryClientProvider>
