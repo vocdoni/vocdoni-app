@@ -130,8 +130,15 @@ describe('voter image options (ElectionQuestions layout `voterGrid`, QuestionCho
 
   it('keeps the image inside the card, 8px from its border, on a row of its own', () => {
     const wrapper = layer(choice({ context: 'voter', layout: 'grid' }).wrapper)
-    expect(wrapper).toMatchObject({ padding: 'var(--chakra-spacing-2)', flexDirection: 'row', flexWrap: 'wrap' })
-    expect(wrapper['& [data-choice-media]']).toMatchObject({ order: '-1', flexBasis: 'var(--chakra-sizes-full)' })
+    expect(wrapper).toMatchObject({ padding: 'var(--chakra-spacing-2)' })
+    expect(wrapper['& [data-choice-media]']).toMatchObject({ gridRow: '1', gridColumn: '1 / -1' })
+  })
+
+  it('keeps the text on the row under the images, also in an option with no image', () => {
+    const wrapper = layer(choice({ context: 'voter', layout: 'grid' }).wrapper)
+    expect(wrapper).toMatchObject({ display: 'grid', gridRow: 'span 2', gridTemplateRows: 'subgrid' })
+    expect(wrapper['& [data-choice-control]']).toMatchObject({ gridRow: '2' })
+    expect(wrapper['& > :is([data-choice-body], [data-part="label"])']).toMatchObject({ gridRow: '2' })
   })
 
   it('sets the radio or checkbox beside the label, not over the image', () => {

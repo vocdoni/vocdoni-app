@@ -30,6 +30,33 @@ describe('electionComponents.QuestionChoice', () => {
     expect(screen.getByAltText('With skin')).toBeInTheDocument()
   })
 
+  it('leaves no margin under the description of a small image card on the voter page', () => {
+    const card = (context: 'voter' | 'card') => (
+      <ChoiceCard
+        context={context}
+        choice={{ value: 1, title: { default: 'Pool' } } as any}
+        value='1'
+        label='Pool'
+        selected={false}
+        disabled={false}
+        controlType='radio'
+        presentation='extended'
+        selectionMode='single'
+        compact={false}
+        hasImage={false}
+        canOpenImageModal={false}
+        dataAttrs={{ 'data-layout': 'grid' }}
+        description='45.000 €'
+        onSelect={() => {}}
+      />
+    )
+    const { rerender } = render(card('voter'))
+    expect(getComputedStyle(screen.getByText('45.000 €')).marginBottom).not.toBe('var(--chakra-spacing-4)')
+
+    rerender(card('card'))
+    expect(getComputedStyle(screen.getByText('45.000 €')).marginBottom).toBe('var(--chakra-spacing-4)')
+  })
+
   it('renders radio for single and checkbox for multiple', () => {
     const { rerender } = render(
       <QuestionChoice
