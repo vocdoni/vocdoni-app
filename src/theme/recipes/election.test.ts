@@ -1,3 +1,4 @@
+import { system } from '../system'
 import { ElectionResults, QuestionChoice, QuestionsConfirmation, QuestionsTypeBadge, Voted } from './election'
 import { link } from './typography'
 
@@ -53,6 +54,29 @@ describe('QuestionChoice recipe', () => {
 
   it('keeps the keyboard focus visible on the whole option', () => {
     expect(card['&:has(input:focus-visible)'].outlineStyle).toBe('solid')
+  })
+})
+
+describe('QuestionChoice image', () => {
+  const styles = system.sva(system.getSlotRecipe('QuestionChoice'))({ context: 'card', layout: 'grid' })
+  const layer = (slot: unknown) => (slot as Record<string, Record<string, unknown>>)['@layer recipes']
+
+  it('fades an image that failed to upload, and no other', () => {
+    expect(layer(styles.image)['&[data-failed]']).toEqual({ opacity: 'var(--chakra-opacity-failed)' })
+    expect(layer(styles.image).opacity).toBeUndefined()
+  })
+
+  it('dims the whole image, cut as the image is, under what is said over it', () => {
+    expect(layer(styles.imageScrim)).toMatchObject({
+      position: 'absolute',
+      inset: 'var(--chakra-spacing-0)',
+      alignItems: 'center',
+      justifyContent: 'center',
+      background: 'var(--chakra-colors-scrim-strong)',
+      color: 'var(--chakra-colors-scrim-fg)',
+      borderTopLeftRadius: layer(styles.image).borderTopLeftRadius,
+      borderTopRightRadius: layer(styles.image).borderTopRightRadius,
+    })
   })
 })
 

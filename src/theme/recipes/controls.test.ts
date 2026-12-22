@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { system } from '../system'
+import { dragHandle } from './dragHandle'
 
 const button = system.cva(system.getRecipe('button'))
 const input = system.cva(system.getRecipe('input'))
@@ -92,6 +93,27 @@ describe('button', () => {
     }
   })
 
+  it('fills the secondary over a picture with the panel in every state, since its own fill lets the picture through', () => {
+    const over = layer(button({ variant: 'over-media' })) as Record<string, any>
+    const states = [
+      over,
+      over['@media (hover: hover)']['&:is(:hover, [data-hover]):not(:disabled, [data-disabled])'],
+      Object.entries(over).find(([key]) => key.includes('aria-expanded'))?.[1],
+    ]
+    for (const state of states) expect(state.background).toBe('var(--chakra-colors-bg-panel)')
+    expect(states[1].backgroundImage).toContain('var(--chakra-colors-state-hover-bg)')
+    expect(over.boxShadow).toBe('var(--chakra-shadows-shadow-control)')
+    expect(over.color).toBe('var(--chakra-colors-fg)')
+  })
+
+  it('keeps a destructive button over a picture quiet until it is pointed at', () => {
+    const danger = (layer(button({ variant: 'over-media' })) as Record<string, any>)['&[data-danger]']
+    expect(danger.color).toBe('var(--chakra-colors-fg-muted)')
+    expect(danger['@media (hover: hover)']['&:is(:hover, [data-hover]):not(:disabled, [data-disabled])'].color).toBe(
+      'var(--chakra-colors-danger-action)'
+    )
+  })
+
   it('hovers the danger secondary in its error wash in light, and in dark with the secondary tint over its fill', () => {
     const hover = '&:is(:hover, [data-hover]):not(:disabled, [data-disabled])'
     const dark = '.dark &, .dark .chakra-theme:not(.light) &'
@@ -104,6 +126,31 @@ describe('button', () => {
     expect(darkHover.background).toBe(secondaryHover.background)
     expect(darkHover.backgroundImage).toBe(secondaryHover.backgroundImage)
     expect(darkHover.backgroundImage).toContain('var(--chakra-colors-state-hover-bg)')
+  })
+})
+
+describe('drag handle', () => {
+  const handle = system.cva(dragHandle)
+
+  it('is the same box as a compact button over a picture at the corner of a card', () => {
+    const corner = layer(handle({ placement: 'corner' })) as Record<string, any>
+    const over = layer(button({ variant: 'over-media', size: 'xs' })) as Record<string, any>
+    const hover = (styles: Record<string, any>) =>
+      styles['@media (hover: hover)']['&:is(:hover, [data-hover]):not(:disabled, [data-disabled])']
+
+    for (const prop of ['background', 'boxShadow', 'borderRadius', 'height']) expect(corner[prop]).toBe(over[prop])
+    expect(steps(handle({ placement: 'corner' }), 'width')).toEqual({ base: touch, md: tablet, lg: var_('7') })
+    expect(steps(handle({ placement: 'corner' }), 'height')).toEqual({ base: touch, md: tablet, lg: var_('7') })
+    expect(hover(corner)).toMatchObject(hover(over))
+    expect(corner.color).toBe(over['&[data-danger]'].color)
+  })
+
+  it('has no box beside the content', () => {
+    for (const placement of ['start', 'center'] as const) {
+      const styles = layer(handle({ placement }))
+      expect(styles.background).toBeUndefined()
+      expect(styles.boxShadow).toBeUndefined()
+    }
   })
 })
 

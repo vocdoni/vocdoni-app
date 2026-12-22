@@ -2,6 +2,7 @@ export const questionChoiceAnatomy = [
   'label',
   'description',
   'image',
+  'imageScrim',
   'wrapper',
   'skeleton',
   'skeletonModal',

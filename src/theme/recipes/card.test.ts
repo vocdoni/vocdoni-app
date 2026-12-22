@@ -59,3 +59,39 @@ describe('Card list-item variant', () => {
     })
   })
 })
+
+describe('Card dropzone-frame variant', () => {
+  const card = system.sva(system.getSlotRecipe('card'))
+  const root = layer(card({ variant: 'dropzone-frame' }).root)
+
+  it('fills the place of a 4:3 picture, with a dashed rule under it and no other edge', () => {
+    expect(root).toMatchObject({
+      width: 'var(--chakra-sizes-full)',
+      aspectRatio: 'var(--chakra-aspect-ratios-landscape)',
+      background: 'var(--chakra-colors-bg-subtle)',
+      borderRadius: 'var(--chakra-radii-none)',
+      borderBottomWidth: 'var(--chakra-border-widths-hairline)',
+      borderStyle: 'dashed',
+      borderColor: 'var(--chakra-colors-border-emphasized)',
+    })
+    expect(root.borderWidth).toBeUndefined()
+  })
+
+  it('turns to the accent, its icon too, while a file is over it', () => {
+    expect(root['& svg']).toMatchObject({ color: 'var(--chakra-colors-fg-subtle)' })
+    expect(root['&[data-dragging]']).toMatchObject({
+      background: 'var(--chakra-colors-accent-subtle)',
+      borderColor: 'var(--chakra-colors-accent-line)',
+      color: 'var(--chakra-colors-accent-fg)',
+      '& svg': { color: 'var(--chakra-colors-accent-fg)' },
+    })
+  })
+
+  // The card cuts whatever leaves the picture's place, so a ring outside the frame would not be seen.
+  it('draws its focus ring inside the frame', () => {
+    expect(root['&:is(:focus-visible, [data-focus-visible])']).toMatchObject({
+      outlineWidth: 'var(--chakra-border-widths-focus-ring)',
+      outlineOffset: 'calc(var(--chakra-border-widths-focus-ring) * -1)',
+    })
+  })
+})

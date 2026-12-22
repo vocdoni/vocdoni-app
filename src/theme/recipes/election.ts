@@ -336,6 +336,22 @@ export const QuestionChoice = defineSlotRecipe({
       borderTopRadius: 'xl',
       objectFit: 'cover',
       objectPosition: 'center',
+      '&[data-failed]': { opacity: 'failed' },
+    },
+
+    // Over the whole image while another one is on its way or about to be dropped (the organiser's card). It needs a
+    // positioned parent of the image's size.
+    imageScrim: {
+      position: 'absolute',
+      inset: '0',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      p: '4',
+      textAlign: 'center',
+      borderTopRadius: 'xl',
+      bg: 'scrim.strong',
+      color: 'scrim.fg',
     },
 
     // The option label is larger than body text and medium; the chosen one turns semibold (see `context`).
