@@ -123,7 +123,7 @@ const ParticipationCard = () => {
             <Text>
               <Trans
                 i18nKey='process.summary.participation_current'
-                values={{ percent: nf(percent, 2) }}
+                values={{ percent: nf(percent, Math.round(percent * 100) === 10_000 ? 0 : 2) }}
                 components={{ b: <Text as='span' color='colorPalette.fg' fontWeight='bold' /> }}
               />
             </Text>
@@ -189,7 +189,11 @@ const KeyIndicators = () => {
       <SimpleGrid columns={{ base: 1, md: 3 }} gap='4'>
         <Indicator label={t('process.summary.stat_census')} value={nf(census)} />
         <Indicator label={t('process.summary.stat_votes_received')} value={nf(voteCount)} />
-        <Indicator label={t('process.summary.stat_participation')} value={`${nf(percent, 2)}%`} accent />
+        <Indicator
+          label={t('process.summary.stat_participation')}
+          value={`${nf(percent, Math.round(percent * 100) === 10_000 ? 0 : 2)}%`}
+          accent
+        />
       </SimpleGrid>
     </Box>
   )

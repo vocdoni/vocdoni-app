@@ -39,10 +39,16 @@ const ElectionStatus = ({ status }: { status: LegacyElectionStatus }) => {
  * dates, census size, per-choice tallies and an explorer verification link.
  * All archive elections are finished, so this view never needs to vote.
  */
+// Two decimals, except a full 100. Kept here: ~utils/numbers loads ~i18n/index, which this view's tests mock away.
+const percentDigits = (value: number) => (Math.round(value * 100) / 100 === 100 ? 0 : 2)
+
 const ArchiveProcessView = ({ election }: { election: LegacyElection }) => {
   const { t, i18n } = useTranslation()
   const percentage = (value: number) =>
-    value.toLocaleString(i18n.language, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+    value.toLocaleString(i18n.language, {
+      minimumFractionDigits: percentDigits(value),
+      maximumFractionDigits: percentDigits(value),
+    })
   const { format } = useDateFns()
   const localize = useLocalizedText()
   const { VOCDONI_ENVIRONMENT } = useAppEnv()

@@ -4,11 +4,14 @@ import i18n from '~i18n/index'
 // Counts (voters, members...) with the digit grouping of the language the page renders in.
 export const quantity = (count: number) => count.toLocaleString(getActiveLanguage() ?? i18n.resolvedLanguage)
 
-// A percentage figure with both decimals ("58.54", "58,54" in Catalan), the sign left to each locale's template.
+// The decimals of a percentage: two, except a full 100, the most a vote result reaches, which reads "100".
+export const percentDigits = (value: number) => (Math.round(value * 100) / 100 === 100 ? 0 : 2)
+
+// A percentage figure ("58.54", "58,54" in Catalan, "100"), the sign left to each locale's template.
 export const percentage = (value: number) =>
   value.toLocaleString(getActiveLanguage() ?? i18n.resolvedLanguage, {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
+    minimumFractionDigits: percentDigits(value),
+    maximumFractionDigits: percentDigits(value),
   })
 
 export type CurrencyOptions = {

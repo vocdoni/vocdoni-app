@@ -206,10 +206,13 @@ const getIdentityFieldLabel = (field: string, t: TFunction) => {
 const calculatePercentage = (numerator: number, denominator: number) =>
   denominator > 0 ? Math.round((numerator / denominator) * 10000) / 100 : 0
 
-const formatPercentageValue = (value: number) => `${value.toFixed(2)}%`
+// Two decimals, except a full 100, the most a vote result reaches.
+const toPercentFigure = (value: number) => (Math.round(value * 100) / 100 === 100 ? '100' : value.toFixed(2))
+
+const formatPercentageValue = (value: number) => `${toPercentFigure(value)}%`
 
 const formatDecodedPercentage = (percentage: number | null, fallback: string) =>
-  percentage === null ? fallback : `${percentage.toFixed(2)}%`
+  percentage === null ? fallback : `${toPercentFigure(percentage)}%`
 
 const formatNumberRange = (values: number[], fallback: string) => {
   const numericValues = values.filter((value) => Number.isFinite(value))
@@ -329,7 +332,7 @@ export const buildCertificateData = ({
     ? t('results_state.hidden_until_end', { defaultValue: 'Hidden until the end' })
     : t('results_state.live_results', { defaultValue: 'Live results' })
   const totalEligibleParticipants = String(eligibleVoters)
-  const participationPercentage = count === null ? null : calculatePercentage(count, eligibleVoters).toFixed(2)
+  const participationPercentage = count === null ? null : toPercentFigure(calculatePercentage(count, eligibleVoters))
   const hasHiddenResults = isSecretUntilTheEnd(election) && computeProcessStatus(election.questions) !== 'RESULTS'
   const hiddenResultFieldValue = t('process_pdf.results.hidden_field', {
     defaultValue: 'Hidden until final results',
@@ -610,7 +613,7 @@ export const buildCertificateData = ({
             const percentageLabel = formatDecodedPercentage(percentage, notAvailableLabel)
             const eligiblePowerPercentage =
               isWeighted && votes !== null && totalEligibleVotingPowerValue
-                ? `${calculatePercentage(votes, totalEligibleVotingPowerValue).toFixed(2)}%`
+                ? `${toPercentFigure(calculatePercentage(votes, totalEligibleVotingPowerValue))}%`
                 : undefined
 
             return {
