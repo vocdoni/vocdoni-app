@@ -3,6 +3,7 @@ import i18n from 'i18next'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import LayoutAuth from '~elements/LayoutAuth'
 import { act, createTestMemoryRouter, render, screen, TestRouterProvider, waitFor } from '~src/test-utils'
+import { ApiError, UnauthorizedApiError } from './api'
 import SignIn from './SignIn'
 
 const loginMock = vi.fn()
@@ -84,5 +85,24 @@ describe('SignIn', () => {
 
     await user.type(document.querySelector<HTMLInputElement>('input[name="password"]')!, '1')
     await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument())
+  })
+
+  it.each([
+    [
+      'our own words for a wrong email or password',
+      new UnauthorizedApiError({ error: 'invalid login credentials' }, { status: 401 } as Response),
+      'Wrong email or password',
+    ],
+    ['the reason the API gives for the rest', new ApiError({ error: 'Down for maintenance' }), 'Down for maintenance'],
+  ])('shows %s', async (_, error, text) => {
+    loginMock.mockRejectedValueOnce(error)
+    const user = userEvent.setup()
+    renderSignIn()
+
+    await user.type(document.querySelector<HTMLInputElement>('input[name="email"]')!, 'user@example.com')
+    await user.type(document.querySelector<HTMLInputElement>('input[name="password"]')!, 'wrong-password')
+    await user.click(screen.getByRole('button', { name: 'signin' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(text)
   })
 })

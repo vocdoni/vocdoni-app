@@ -5,7 +5,7 @@ import { FormProvider, useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { NavLink, useNavigate, useOutletContext } from 'react-router'
 import { useAnalytics } from '~components/AnalyticsProvider'
-import { api, ApiEndpoints, getApiErrorMessage, UnverifiedApiError } from '~components/Auth/api'
+import { api, ApiEndpoints, getApiErrorMessage, UnauthorizedApiError, UnverifiedApiError } from '~components/Auth/api'
 import { ILoginParams } from '~components/Auth/authQueries'
 import { useAuth } from '~components/Auth/useAuth'
 import { VerificationPending } from '~components/Auth/Verify'
@@ -131,7 +131,14 @@ const SignIn = ({
             setLoginError(getApiErrorMessage(error))
           }
         } else {
-          setLoginError(getApiErrorMessage(e))
+          // The API words a wrong email or password in English only
+          setLoginError(
+            e instanceof UnauthorizedApiError
+              ? t('signin_invalid_credentials', {
+                  defaultValue: 'Wrong email or password. Check them and try again.',
+                })
+              : getApiErrorMessage(e)
+          )
         }
       })
   }

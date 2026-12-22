@@ -2020,6 +2020,7 @@
   },
   "signin": "Inicia sessió",
   "signin_google": "Inicia sessió amb Google",
+  "signin_invalid_credentials": "El correu electrònic o la contrasenya no són correctes. Revisa'ls i torna-ho a provar.",
   "signin_subtitle": "Introdueix la teva informació per començar",
   "signin_title": "Benvingut",
   "signup_agree_promotions": "Accepto rebre promocions i ofertes per als serveis de votació digital oferts per Vocdoni.",

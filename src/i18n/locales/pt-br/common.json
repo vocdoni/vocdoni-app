@@ -2020,6 +2020,7 @@
   },
   "signin": "Entrar",
   "signin_google": "Entrar com o Google",
+  "signin_invalid_credentials": "O e-mail ou a senha não estão corretos. Confira e tente novamente.",
   "signin_subtitle": "Continue para acessar sua conta",
   "signin_title": "Bem-vindo",
   "signup_agree_promotions": "Concordo em receber promoções e ofertas dos serviços de votação digital da Vocdoni.",

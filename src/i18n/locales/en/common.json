@@ -1951,6 +1951,7 @@
   },
   "signin": "Log In",
   "signin_google": "Sign in with Google",
+  "signin_invalid_credentials": "Wrong email or password. Check them and try again.",
   "signin_subtitle": "Continue to acces your account",
   "signin_title": "Welcome",
   "signup_agree_promotions": "I agree to receive promotions and offers for digital voting services offered by Vocdoni.",
