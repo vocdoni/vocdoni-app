@@ -106,7 +106,7 @@ export const ColumnLabelsPanel = ({ max, column, picked, onChange }: ColumnLabel
       )}
       {full && (
         <Flex gap='1.5' align='flex-start'>
-          <Icon as={WarningIcon} color='fg.warning' />
+          <Icon as={WarningIcon} color='fg.warning' aria-hidden />
           <Text textStyle='body-sm' color='fg.warning'>
             {t('members.import.labels.column_full', {
               defaultValue:
