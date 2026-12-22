@@ -58,6 +58,33 @@ vi.mock('~components/Form/Select', async () => {
   }
 })
 
+// Uploads an image from inside each question, whatever its card looks like
+const uploads = vi.hoisted(() => ({ pick: [] as ((file: File) => void)[], prepare: vi.fn(), store: vi.fn() }))
+vi.mock('./MainContent/BlankChoiceSwitch', async (importOriginal) => {
+  const { BlankChoiceSwitch } = await importOriginal<typeof import('./MainContent/BlankChoiceSwitch')>()
+  const { useOptionImage } = await import('./OptionImages/useOptionImages')
+  const UploadDriver = ({ index }: { index: number }) => {
+    uploads.pick[index] = useOptionImage(index, 0).pick
+    return null
+  }
+  return {
+    BlankChoiceSwitch: (props: React.ComponentProps<typeof BlankChoiceSwitch>) => (
+      <>
+        <BlankChoiceSwitch {...props} />
+        <UploadDriver index={props.index} />
+      </>
+    ),
+  }
+})
+vi.mock('~queries/storage', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('~queries/storage')>()),
+  useStoreImages: () => uploads.store,
+}))
+vi.mock('~utils/images/prepare', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('~utils/images/prepare')>()),
+  prepareOptionImage: uploads.prepare,
+}))
+
 vi.mock('react-router', async (importOriginal) => ({
   ...(await importOriginal<typeof import('react-router')>()),
   useBlocker: () => ({ state: 'unblocked', reset: vi.fn(), proceed: vi.fn() }),
@@ -342,5 +369,75 @@ describe('an opened draft', () => {
     expect(screen.getByPlaceholderText('Voting Process Title')).toHaveValue('')
     expect(screen.getByPlaceholderText('Add a title to the question')).toHaveValue('')
     expect(descriptionEditor()).toBeEmptyDOMElement()
+  })
+})
+
+describe('an image that uploads', () => {
+  const extendedQuestion = (title: string) => ({
+    title: { default: title },
+    type: 'singlechoice',
+    choices: [
+      { title: { default: 'Yes' }, value: 0 },
+      { title: { default: 'No' }, value: 1 },
+    ],
+    metadata: { choices: [{ value: 0 }, { value: 1 }] },
+  })
+
+  beforeEach(() => {
+    probes.next = 0
+    probes.renders.clear()
+    localStorage.clear()
+    URL.createObjectURL = () => 'blob:cut'
+    URL.revokeObjectURL = () => {}
+    mockApiClient.elections.update.mockReset()
+    mockApiClient.elections.update.mockResolvedValue(undefined)
+    mockApiClient.elections.get.mockReset()
+    mockApiClient.elections.get.mockResolvedValue({
+      published: false,
+      addOns: {},
+      title: { default: 'Saved vote' },
+      questions: [extendedQuestion('First'), extendedQuestion('Second')],
+    })
+    setReactProvidersMock({
+      useOrganization: () => ({ organization: { address: '0xorg' } }),
+      useClient: () => ({ client: mockApiClient, connected: true }),
+    })
+  })
+
+  // A save stops the leave guard for a while, and an upload brings it back: one render more
+  it.each([
+    ['', false, 1],
+    [' right after a save', true, 2],
+  ])('renders the form when it starts and when it ends only, and no question%s', async (_, afterSave, atStart) => {
+    const user = userEvent.setup()
+    const prepared = deferred<{ whole: Blob; cut: Blob }>()
+    const stored = deferred<string[]>()
+    uploads.prepare.mockReturnValue(prepared.promise)
+    uploads.store.mockReturnValue(stored.promise)
+    renderWizard(`/admin/processes/create?draftId=${draftId}`)
+    expect(await screen.findByDisplayValue('Second')).toBeInTheDocument()
+    if (afterSave) {
+      await user.type(screen.getByDisplayValue('Saved vote'), ', edited')
+      await user.tab()
+      await waitFor(() => expect(mockApiClient.elections.update).toHaveBeenCalled())
+    }
+    await settle()
+
+    const [rootEditor, ...cardEditors] = probeIds('editor-probe')
+    const cards = [...cardEditors, ...probeIds('select-probe')]
+    const cardsBefore = rendersOf(cards)
+    /** How many times a step renders the form. */
+    const formRenders = async (step: () => void) => {
+      const [before] = rendersOf([rootEditor])
+      await act(async () => step())
+      await settle()
+      return rendersOf([rootEditor])[0] - before
+    }
+
+    expect(await formRenders(() => uploads.pick[0](new File(['x'], 'photo.png')))).toBe(atStart)
+    expect(await formRenders(() => prepared.resolve({ whole: new Blob(), cut: new Blob() }))).toBe(0)
+    expect(uploads.store).toHaveBeenCalled()
+    expect(await formRenders(() => stored.resolve(['https://img.example/whole', 'https://img.example/cut']))).toBe(1)
+    expect(rendersOf(cards)).toEqual(cardsBefore)
   })
 })

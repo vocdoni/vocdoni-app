@@ -61,6 +61,7 @@ import { voterResultsMetadata } from '~utils/voter-results'
 import { LiveStreamingInput } from './LiveStreamingInput'
 import { getStoredDraftId, useStoredDraftId } from './draft-storage'
 import { Questions } from './MainContent'
+import { OptionImagesProvider, useOptionImages, useShowMissingImage } from './OptionImages/useOptionImages'
 import { CreateSidebar } from './Sidebar'
 import { defaultProcessValues, Option, parseFormDateTime, Process, SelectorTypes } from './common'
 import { votingProcessToForm } from './draft-mapping'
@@ -76,6 +77,8 @@ export { buildCensusSpec }
 type ConfirmOnNavigateOptions = {
   isDirty: boolean
   isSubmitting?: boolean
+  /** Leaving always asks while an image uploads: no save has it yet. */
+  isUploading?: boolean
   onOpen: () => void
   onClose: () => void
 }
@@ -87,6 +90,7 @@ type LeaveConfirmationModalProps = {
   onLeave: () => void
   onResetSamePath: () => void
   isSamePath: boolean
+  isUploading: boolean
 }
 
 type UpdateProcessRequest = {
@@ -110,11 +114,17 @@ const draftQueryKey = (draftId?: string | null) => ['draft', draftId] as const
 /** Whether a draft write is running. Read it in the component that shows it, not in the form root. */
 const useIsSavingDraft = () => useIsMutating({ mutationKey: draftSaveMutationKey }) > 0
 
-export const useConfirmOnNavigate = ({ isDirty, isSubmitting, onOpen, onClose }: ConfirmOnNavigateOptions) => {
+export const useConfirmOnNavigate = ({
+  isDirty,
+  isSubmitting,
+  isUploading,
+  onOpen,
+  onClose,
+}: ConfirmOnNavigateOptions) => {
   const [snoozeUntil, setSnoozeUntil] = useState<number | null>(null)
   const isSnoozed = snoozeUntil !== null && Date.now() < snoozeUntil
 
-  const shouldBlock = isDirty && !isSubmitting && !isSnoozed
+  const shouldBlock = isUploading || (isDirty && !isSubmitting && !isSnoozed)
   const blocker = useBlocker(shouldBlock)
 
   const isOpenRef = useRef(false)
@@ -164,6 +174,12 @@ export const useConfirmOnNavigate = ({ isDirty, isSubmitting, onOpen, onClose }:
       onClose()
     }
   }, [blocker.state, shouldBlock, currentPath, onOpen, onClose])
+
+  // An image lands in the form after the last save. Snoozed, the open dialog would close by itself right then,
+  // dropping the navigation just when "Save and leave" becomes available
+  useEffect(() => {
+    if (isUploading && snoozeUntil !== null) setSnoozeUntil(null)
+  }, [isUploading, snoozeUntil])
 
   // Reset snooze when time is up
   useEffect(() => {
@@ -229,7 +245,7 @@ export const useConfirmOnNavigate = ({ isDirty, isSubmitting, onOpen, onClose }:
   }
 
   const saveCooldown = (ms: number) => {
-    setSnoozeUntil(Date.now() + Math.max(0, ms))
+    setSnoozeUntil((until) => Math.max(until ?? 0, Date.now() + Math.max(0, ms)))
   }
 
   return { isSamePath, cancel, proceed, resetSamePath, saveCooldown }
@@ -509,6 +525,7 @@ const LeaveConfirmationModal = ({
   onResetSamePath,
   onSaveAndLeave,
   isSamePath,
+  isUploading,
 }: LeaveConfirmationModalProps) => {
   const { t } = useTranslation()
 
@@ -537,7 +554,12 @@ const LeaveConfirmationModal = ({
       onConfirm={isSamePath ? () => onResetSamePath() : onLeave}
       extraActions={
         !isSamePath && (
-          <Button variant='outline' onClick={onSaveAndLeave}>
+          <Button
+            variant='outline'
+            onClick={onSaveAndLeave}
+            loading={isUploading}
+            loadingText={t('image_upload.publish_waiting', { defaultValue: 'Uploading images' })}
+          >
             {t('process.create.leave_confirmation.save_and_leave', { defaultValue: 'Save and leave' })}
           </Button>
         )
@@ -685,6 +707,8 @@ export const useDraft = (draftId?: string | null, { enabled = true }: { enabled?
       }
     },
     refetchOnWindowFocus: false,
+    // It would replace the questions, and lose the failed images just when they could be tried again
+    refetchOnReconnect: false,
     // The wizard resumes a draft that a payment may have published meanwhile (see above): always read it on mount
     staleTime: 0,
   })
@@ -709,9 +733,14 @@ const ProcessCreateView = () => {
       groupId,
     },
   })
+  const { images, isUploading } = useOptionImages(methods)
   const reset = useSafeReset(methods.reset)
   const [isLeaveConfirmationOpen, setLeaveConfirmationOpen] = useState(false)
-  const openConfirmationModal = () => setLeaveConfirmationOpen(true)
+  const openConfirmationModal = () => {
+    // The user is doing something else: a Publish that waits for images must not go on behind the dialog
+    images.stopWaiting()
+    setLeaveConfirmationOpen(true)
+  }
   const { organization } = useOrganization()
   // Draft ids are stored scoped to the acting organization so switching orgs never
   // resumes (and tries to update) a draft owned by a different org
@@ -733,6 +762,8 @@ const ProcessCreateView = () => {
     form: Process | null
   } | null>(() => (returnDraftId ? { processId: returnDraftId, start: { kind: 'return' }, form: null } : null))
   const isDirty = isFormDirty && !publishDialog
+  const [isSavingToPublish, setSavingToPublish] = useState(false)
+  const showMissingImage = useShowMissingImage()
   // Where focus goes back when the publish dialog closes
   const publishButtonRef = useRef<HTMLButtonElement>(null)
   const { canTopUp } = useWalletAccess()
@@ -743,6 +774,7 @@ const ProcessCreateView = () => {
   const { isSamePath, cancel, proceed, resetSamePath, saveCooldown } = useConfirmOnNavigate({
     isDirty,
     isSubmitting,
+    isUploading: isUploading && !publishDialog,
     onOpen: openConfirmationModal,
     onClose: () => setLeaveConfirmationOpen(false),
   })
@@ -751,7 +783,8 @@ const ProcessCreateView = () => {
     methods.getValues,
     effectiveDraftId,
     storeDraftId,
-    saveCooldown
+    // A save keeps what it was given when it began: one that began during an upload does not have its image
+    isUploading ? undefined : saveCooldown
   )
   // Only a draft opened here is read into the form; the one it created itself is already in it
   const isOwnDraft = !!effectiveDraftId && effectiveDraftId === createdDraftId
@@ -795,6 +828,7 @@ const ProcessCreateView = () => {
   // Apply an opened draft. Only then are the editors remounted (`nextId`), to show its texts.
   useEffect(() => {
     if (!formDraft || isOwnDraft) return
+    images.clear()
     setNextId(Date.now().toString())
 
     Object.entries(formDraft).forEach(([key, value]) => {
@@ -804,10 +838,13 @@ const ProcessCreateView = () => {
       if (key === 'groupId' && (groupId || !value)) return
       methods.setValue(key as keyof Process, value as Process[keyof Process], { shouldDirty: true })
     })
-  }, [formDraft, isOwnDraft, groupId, methods])
+  }, [formDraft, isOwnDraft, groupId, methods, images])
 
   const resetForm = () => {
+    images.clear()
     reset()
+    // Already confirmed, but the fields register again and dirty the form: the navigation below would ask once more
+    saveCooldown(5000)
     // The description editor only reads its value when it mounts: remount it to show the cleared form
     setNextId(Date.now().toString())
     skipSave(true)
@@ -868,6 +905,7 @@ const ProcessCreateView = () => {
       // Only wipe the form and forget the draft id once the navigation is really
       // released; a no-op `proceed()` leaves the user here with their work intact.
       if (!proceed()) return
+      images.clear()
       reset()
       // The description editor reads its value only on mount; remount it so it shows the reset value
       setNextId(Date.now().toString())
@@ -917,6 +955,7 @@ const ProcessCreateView = () => {
       duration: 4000,
     })
 
+    images.clear()
     methods.reset(defaultProcessValues)
 
     clearPublishedDraftId(processId)
@@ -925,10 +964,22 @@ const ProcessCreateView = () => {
   }
 
   const onSubmit = async (form: Process) => {
+    if (images.isUploading()) {
+      if (!(await images.whenSettled())) return
+      // From the start, to validate what was typed meanwhile. Returned, so that Publish stays busy until it ends
+      return methods.handleSubmit(onSubmit, onError)()
+    }
+    const missingImage = images.firstMissing()
+    if (missingImage) {
+      showMissingImage(missingImage)
+      return
+    }
+
     // Clicking publish blurs whatever field was focused, which fires an
     // auto-save: stop it, and queue this write behind any save still running,
     // so the draft is never rewritten by two requests at once.
     skipSave(true)
+    setSavingToPublish(true)
     try {
       const censusSpec = buildCensusSpec(form, disableAnonymousVoting)
       const request = formToVotingProcessRequest(form, censusSpec)
@@ -947,6 +998,8 @@ const ProcessCreateView = () => {
       // whatever went wrong.
       skipSave(false)
       showDraftSaveError(error)
+    } finally {
+      setSavingToPublish(false)
     }
   }
 
@@ -1036,7 +1089,8 @@ const ProcessCreateView = () => {
 
   return (
     <FormProvider {...methods}>
-      <Box position='relative' w='full' overflow='hidden' height='full' inert={!!publishDialog}>
+      {/* Also while the draft is written to be published: what was checked is what gets published */}
+      <Box position='relative' w='full' overflow='hidden' height='full' inert={isSavingToPublish || !!publishDialog}>
         <DashboardContents
           as='form'
           onSubmit={methods.handleSubmit(onSubmit, onError)}
@@ -1095,6 +1149,9 @@ const ProcessCreateView = () => {
                   type='submit'
                   alignSelf='flex-end'
                   loading={methods.formState.isSubmitting}
+                  loadingText={
+                    isUploading ? t('image_upload.publish_waiting', { defaultValue: 'Uploading images' }) : undefined
+                  }
                   disabled={!organization?.address || quoteOnly}
                 >
                   <Trans i18nKey='process.create.action.publish'>Publish</Trans>
@@ -1139,7 +1196,9 @@ const ProcessCreateView = () => {
               />
             </VStack>
 
-            <Questions />
+            <OptionImagesProvider value={images}>
+              <Questions />
+            </OptionImagesProvider>
           </Box>
         </DashboardContents>
         <CreateSidebar draftId={effectiveDraftId} />
@@ -1163,6 +1222,7 @@ const ProcessCreateView = () => {
         onSaveAndLeave={handleSaveAndLeave}
         onResetSamePath={() => resetSamePath(() => resetForm())}
         isSamePath={isSamePath}
+        isUploading={isUploading}
       />
     </FormProvider>
   )

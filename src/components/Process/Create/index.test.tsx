@@ -709,6 +709,25 @@ describe('useConfirmOnNavigate', () => {
     })
   })
 
+  // "Reset form" asks for a short snooze, often just after a save asked for a longer one
+  it('saveCooldown() never shortens a snooze that is running', () => {
+    vi.useFakeTimers()
+    try {
+      const { result, rerender } = renderConfirm(unblockedBlocker())
+      act(() => result.current.saveCooldown(30_000))
+      act(() => result.current.saveCooldown(5_000))
+
+      act(() => vi.advanceTimersByTime(29_000))
+      rerender()
+      expect(mockUseBlocker).toHaveBeenLastCalledWith(false)
+
+      act(() => vi.advanceTimersByTime(1_000))
+      expect(mockUseBlocker).toHaveBeenLastCalledWith(true)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   // "Save and leave" race: an in-flight auto-save completes first, snoozes the blocker
   // and resets the pending navigation, so `proceed` has to re-issue the destination.
   describe('when an auto-save reset the blocker mid-save', () => {
