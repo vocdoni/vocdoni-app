@@ -1,13 +1,78 @@
-import type { Table } from '~components/Spreadsheet/readTable'
-import type { ColumnTarget } from './autoMatch'
+import { dateOrderDoubt, type Table } from '~components/Spreadsheet/readTable'
+import { type ColumnTarget, isExactHeader } from './autoMatch'
 import { isValidEmail } from './detectIssues'
 
 /** Which word of a full name comes first */
 export type NameOrder = 'name-first' | 'surname-first'
 
+/** Words that belong with the word after them: "de la Fuente" is one surname */
+const PARTICLES = new Set([
+  'de',
+  'del',
+  'la',
+  'las',
+  'los',
+  'da',
+  'das',
+  'do',
+  'dos',
+  'di',
+  'du',
+  'van',
+  'von',
+  'der',
+  'den',
+  'i',
+  'y',
+  'e',
+])
+
+/** Second names that follow "María" ("María del Carmen"), which belong to the first name */
+const MARIA_SECOND_NAMES = new Set([
+  'carmen',
+  'carme',
+  'pilar',
+  'mar',
+  'rosario',
+  'roser',
+  'angeles',
+  'mercedes',
+  'dolores',
+  'rocio',
+  'valle',
+  'lourdes',
+])
+
+/** A word without accents or case, to compare it with the lists above */
+const fold = (word: string) =>
+  word
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+
+const isParticle = (word: string) => PARTICLES.has(fold(word))
+
+/** The words of a name, a run of particles glued to the word after it: "Ana", "de la Fuente" */
+const nameUnits = (words: string[]): string[] => {
+  const units: string[] = []
+  let particles: string[] = []
+  for (const word of words) {
+    if (isParticle(word)) {
+      particles.push(word)
+    } else {
+      units.push([...particles, word].join(' '))
+      particles = []
+    }
+  }
+  // A particle that ends the name has no word after it: it stays on its own
+  units.push(...particles)
+  return units
+}
+
 /**
- * Splits a full name into name and surname. A comma splits the sides, read in the given order; without
- * one, a single word is the name and the last (or first, surname-first) one or two words are the surname.
+ * Splits a full name into name and surname. A comma always reads "Last, First". Without one, a single word
+ * is the name and the last (or first, surname-first) one or two units are the surname, a unit being a word
+ * with the particles before it.
  */
 export const splitFullName = (value: string, order: NameOrder): { name: string; surname: string } => {
   const text = value.replace(/\s+/g, ' ').trim()
@@ -17,16 +82,29 @@ export const splitFullName = (value: string, order: NameOrder): { name: string; 
   if (comma >= 0) {
     const before = text.slice(0, comma).trim()
     const after = text.slice(comma + 1).trim()
-    return order === 'name-first' ? { name: before, surname: after } : { name: after, surname: before }
+    return { name: after, surname: before }
   }
 
   const words = text.split(' ')
   if (words.length === 1) return { name: words[0], surname: '' }
-  const count = words.length >= 3 ? 2 : 1
+  let units = nameUnits(words)
+  // "María del Carmen Ruiz": the second name is part of the first name, not a surname
+  const [first, second] = units
+  const mariaName =
+    order === 'name-first' &&
+    units.length === 3 &&
+    ['maria', 'mª'].includes(fold(first)) &&
+    second
+      .split(' ')
+      .filter((word) => !isParticle(word))
+      .every((word) => MARIA_SECOND_NAMES.has(fold(word)))
+  if (mariaName) units = [`${first} ${second}`, units[2]]
+
+  const count = units.length >= 3 ? 2 : 1
   if (order === 'name-first') {
-    return { name: words.slice(0, -count).join(' '), surname: words.slice(-count).join(' ') }
+    return { name: units.slice(0, -count).join(' '), surname: units.slice(-count).join(' ') }
   }
-  return { name: words.slice(count).join(' '), surname: words.slice(0, count).join(' ') }
+  return { name: units.slice(count).join(' '), surname: units.slice(0, count).join(' ') }
 }
 
 /** Most of the values carry a comma, so the comma is what splits a full name. */
@@ -51,9 +129,19 @@ export const emailDoubt = (values: string[]): boolean => {
 
 /**
  * Every column is known and there is no encoding fix, so the columns step adds nothing. The encoding
- * fix stays visible there, as the admin should see the file was read differently.
+ * fix stays visible there, as the admin should see the file was read differently. A column whose match
+ * or values are doubtful (a header that only contains a known word, dates that read both ways) is still
+ * checked by the admin.
  */
-export const canSkipMatch = (targets: ColumnTarget[], table: Pick<Table, 'fixes'>): boolean =>
+export const canSkipMatch = (targets: ColumnTarget[], table: Pick<Table, 'fixes' | 'header' | 'rows'>): boolean =>
   !targets.some((target) => target === 'skip' || target === 'fullName') &&
   (targets.includes('name') || targets.includes('surname')) &&
-  !table.fixes.some((fix) => fix.kind === 'encoding')
+  !table.fixes.some((fix) => fix.kind === 'encoding') &&
+  targets.every((target, index) => {
+    if (target === 'extra') return true
+    if (!isExactHeader(table.header[index])) return false
+    const values = table.rows.map((row) => row[index] ?? '')
+    if (target === 'birthDate') return !dateOrderDoubt(values)
+    if (target === 'email') return !emailDoubt(values)
+    return true
+  })

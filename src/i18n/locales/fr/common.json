@@ -1165,6 +1165,7 @@
         "date_order_label": "Ordre des éléments de la date",
         "date_read_dmy": "Nous lisons jour, mois et année : « {{example}} » est le {{date}}.",
         "date_read_mdy": "Nous lisons mois, jour et année : « {{example}} » est le {{date}}.",
+        "date_read_ymd": "Nous lisons année, mois et jour : « {{example}} » est le {{date}}.",
         "date_swap": "Essayer l'autre ordre",
         "date_unread": "Nous n'avons pu lire aucune date dans cette colonne.",
         "email_doubt": "Ces valeurs ne ressemblent pas à des e-mails. Est-ce la bonne colonne ?",

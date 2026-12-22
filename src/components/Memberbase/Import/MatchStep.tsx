@@ -199,15 +199,22 @@ export const MatchStep = ({
         return value
       })
 
-  // The first value that reads as a date with this order, to show how it is read
+  // The first value that reads as a date with this order, to show how it is read; failing that, the first
+  // year-first date, which the order does not change
   const dateExample = (column: number) => {
+    let yearFirst: { value: string; date: Date } | undefined
     for (const value of columnValues(column)) {
-      // A date that starts with its year is not read by the order
-      const read = /^\d{4}/.test(value.trim()) ? null : normaliseDate(value, undefined, dateOrder)
+      const read = normaliseDate(value, undefined, dateOrder)
+      if (!read) continue
+      const date = new Date(`${read.date}T00:00:00Z`)
+      if (/^\d{4}/.test(value.trim())) {
+        yearFirst ??= { value, date }
+        continue
+      }
       // A swapped reading (12/25 read as the 25th of December) would contradict the sentence
-      if (read && read.dayFirst === (dateOrder === 'dmy')) return { value, date: new Date(`${read.date}T00:00:00Z`) }
+      if (read.dayFirst === (dateOrder === 'dmy')) return { value, date, yearFirst: false }
     }
-    return undefined
+    return yearFirst && { ...yearFirst, yearFirst: true }
   }
 
   const formatDate = (date: Date) =>
@@ -287,7 +294,14 @@ export const MatchStep = ({
                         t('members.import.match.date_unread', {
                           defaultValue: 'We couldn’t read a date in this column.',
                         })}
+                      {example?.yearFirst &&
+                        t('members.import.match.date_read_ymd', {
+                          example: example.value,
+                          date: formatDate(example.date),
+                          defaultValue: 'We read year, month and day: “{{example}}” is {{date}}.',
+                        })}
                       {example &&
+                        !example.yearFirst &&
                         (dateOrder === 'mdy'
                           ? t('members.import.match.date_read_mdy', {
                               example: example.value,
@@ -300,13 +314,15 @@ export const MatchStep = ({
                               defaultValue: 'We read day, month and year: “{{example}}” is {{date}}.',
                             }))}
                     </Text>
-                    <Button variant='text-action' aria-expanded={dateOpen} onClick={() => setDateOpen(!dateOpen)}>
-                      {example
-                        ? t('members.import.match.date_change', { defaultValue: 'Change the order' })
-                        : t('members.import.match.date_swap', { defaultValue: 'Try the other order' })}
-                    </Button>
+                    {!example?.yearFirst && (
+                      <Button variant='text-action' aria-expanded={dateOpen} onClick={() => setDateOpen(!dateOpen)}>
+                        {example
+                          ? t('members.import.match.date_change', { defaultValue: 'Change the order' })
+                          : t('members.import.match.date_swap', { defaultValue: 'Try the other order' })}
+                      </Button>
+                    )}
                   </Flex>
-                  {dateOpen && (
+                  {dateOpen && !example?.yearFirst && (
                     <Flex align='center' gap='3' wrap='wrap'>
                       <Text textStyle='body-sm' color='fg.muted'>
                         {t('members.import.match.date_order', {

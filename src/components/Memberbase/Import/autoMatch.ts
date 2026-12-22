@@ -277,6 +277,9 @@ const fieldOf = (header: string) => EXACT.get(compact(header)) ?? containedField
 /** Whether a header is one we'd match to a member field: tells the header row from a title above it. */
 export const isKnownHeader = (header: string) => EXACT.has(compact(header)) || Boolean(containedField(header))
 
+/** Whether a header is one of the names we know exactly, not one that only contains one */
+export const isExactHeader = (header: string) => EXACT.has(compact(header))
+
 /**
  * Matches each file column to a member field: by the app's field labels first (a French "Nom" is a
  * surname), then by an exact synonym, then by one inside a longer header. Each field takes one column,

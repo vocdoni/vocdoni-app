@@ -1099,6 +1099,7 @@
         "date_order_label": "Reihenfolge der Datumsteile",
         "date_read_dmy": "Wir lesen Tag, Monat und Jahr: „{{example}}“ ist der {{date}}.",
         "date_read_mdy": "Wir lesen Monat, Tag und Jahr: „{{example}}“ ist der {{date}}.",
+        "date_read_ymd": "Wir lesen Jahr, Monat und Tag: „{{example}}“ ist der {{date}}.",
         "date_swap": "Die andere Reihenfolge versuchen",
         "date_unread": "Wir konnten in dieser Spalte kein Datum lesen.",
         "email_doubt": "Diese Werte sehen nicht wie E-Mail-Adressen aus. Ist das die richtige Spalte?",

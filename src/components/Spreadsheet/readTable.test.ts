@@ -4,6 +4,7 @@ import { decodeText, type ParsedRows, parseDelimited, parseRows, sniffDelimiter 
 import {
   buildTable,
   columnLetter,
+  dateOrderDoubt,
   detectDateOrder,
   findHeaderRow,
   MAX_FILE_BYTES,
@@ -239,6 +240,22 @@ describe('detectDateOrder', () => {
       ...Array.from({ length: 300 }, () => '12/31/1990'),
     ]
     expect(detectDateOrder(values, today)).toBe('dmy')
+  })
+})
+
+describe('dateOrderDoubt', () => {
+  const today = new Date(2026, 9, 2)
+
+  it('doubts a file whose dates read the same either way round', () => {
+    expect(dateOrderDoubt(['03/11/1987', '05/04/1990', '01/02/1985'], today)).toBe(true)
+  })
+
+  it('does not doubt a file with one date only one order reads', () => {
+    expect(dateOrderDoubt(['03/11/1987', '25/12/1990'], today)).toBe(false)
+  })
+
+  it('does not doubt a file with no day-first dates', () => {
+    expect(dateOrderDoubt(['1990-12-31', '1987-11-03', ''], today)).toBe(false)
   })
 })
 

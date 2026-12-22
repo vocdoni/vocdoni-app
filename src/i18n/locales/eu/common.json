@@ -1099,6 +1099,7 @@
         "date_order_label": "Dataren zatien ordena",
         "date_read_dmy": "Eguna, hilabetea eta urtea irakurtzen ditugu: «{{example}}» {{date}} da.",
         "date_read_mdy": "Hilabetea, eguna eta urtea irakurtzen ditugu: «{{example}}» {{date}} da.",
+        "date_read_ymd": "Urtea, hilabetea eta eguna irakurtzen ditugu: «{{example}}» {{date}} da.",
         "date_swap": "Probatu beste ordena",
         "date_unread": "Ezin izan dugu datarik irakurri zutabe honetan.",
         "email_doubt": "Balio hauek ez dirudite posta elektronikoak. Zutabe zuzena al da?",

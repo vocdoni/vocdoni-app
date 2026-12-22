@@ -1165,6 +1165,7 @@
         "date_order_label": "Ordre de les parts de la data",
         "date_read_dmy": "Llegim dia, mes i any: «{{example}}» és el {{date}}.",
         "date_read_mdy": "Llegim mes, dia i any: «{{example}}» és el {{date}}.",
+        "date_read_ymd": "Llegim any, mes i dia: «{{example}}» és el {{date}}.",
         "date_swap": "Prova l'altre ordre",
         "date_unread": "No hem pogut llegir cap data en aquesta columna.",
         "email_doubt": "Aquests valors no semblen correus. És la columna correcta?",

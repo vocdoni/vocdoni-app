@@ -153,11 +153,8 @@ export const normaliseDate = (
 /** How many of the first birth dates are read, to tell which order the file uses. */
 const DATE_ORDER_SAMPLE = 200
 
-/**
- * The order of the day and month in the file's dates: `mdy` only when more of its dates are valid
- * month-first than day-first, so an ambiguous file (03/11/1987) stays day-first.
- */
-export const detectDateOrder = (values: string[], today: Date = new Date()): DateOrder => {
+/** How many of the first dates are valid day-first and how many month-first. */
+const countDateOrders = (values: string[], today: Date): Record<DateOrder, number> => {
   const counts: Record<DateOrder, number> = { dmy: 0, mdy: 0 }
   for (const value of values
     .map((text) => text.trim())
@@ -171,7 +168,22 @@ export const detectDateOrder = (values: string[], today: Date = new Date()): Dat
       if (isValidDate(year, month, day)) counts[order]++
     }
   }
+  return counts
+}
+
+/**
+ * The order of the day and month in the file's dates: `mdy` only when more of its dates are valid
+ * month-first than day-first, so an ambiguous file (03/11/1987) stays day-first.
+ */
+export const detectDateOrder = (values: string[], today: Date = new Date()): DateOrder => {
+  const counts = countDateOrders(values, today)
   return counts.mdy > counts.dmy ? 'mdy' : 'dmy'
+}
+
+/** Whether the dates read the same either way round, so the order is a guess. */
+export const dateOrderDoubt = (values: string[], today: Date = new Date()): boolean => {
+  const counts = countDateOrders(values, today)
+  return counts.dmy === counts.mdy && counts.dmy > 0
 }
 
 const LEADING_ZEROS = /^0\d+$/

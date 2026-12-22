@@ -1099,6 +1099,7 @@
         "date_order_label": "Order of the date parts",
         "date_read_dmy": "We read day, month and year: “{{example}}” is {{date}}.",
         "date_read_mdy": "We read month, day and year: “{{example}}” is {{date}}.",
+        "date_read_ymd": "We read year, month and day: “{{example}}” is {{date}}.",
         "date_swap": "Try the other order",
         "date_unread": "We couldn’t read a date in this column.",
         "email_doubt": "These values don’t look like emails. Is this the right column?",

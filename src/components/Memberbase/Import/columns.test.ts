@@ -1,7 +1,7 @@
 import type { Table } from '~components/Spreadsheet/readTable'
 import { canSkipMatch, detectNameOrder, emailDoubt, splitFullName } from './columns'
 
-const table = (fixes: Table['fixes'] = []) => ({ fixes })
+const table = (header: string[] = [], rows: string[][] = [], fixes: Table['fixes'] = []) => ({ header, rows, fixes })
 
 describe('splitFullName', () => {
   it('reads the last one or two words as the surname', () => {
@@ -20,9 +20,29 @@ describe('splitFullName', () => {
     })
   })
 
-  it('splits at a comma, whichever the order', () => {
+  it('splits at a comma as "Last, First", whichever the order', () => {
     expect(splitFullName('Garcia Lopez, Joan', 'surname-first')).toEqual({ name: 'Joan', surname: 'Garcia Lopez' })
-    expect(splitFullName('Joan, Garcia', 'name-first')).toEqual({ name: 'Joan', surname: 'Garcia' })
+    expect(splitFullName('Puig, Anna', 'name-first')).toEqual({ name: 'Anna', surname: 'Puig' })
+  })
+
+  it('keeps particles with the word after them', () => {
+    expect(splitFullName('Ana de la Fuente', 'name-first')).toEqual({ name: 'Ana', surname: 'de la Fuente' })
+    expect(splitFullName('Ana de la Fuente Ruiz', 'name-first')).toEqual({ name: 'Ana', surname: 'de la Fuente Ruiz' })
+    expect(splitFullName('Josep Puig i Cadafalch', 'name-first')).toEqual({
+      name: 'Josep',
+      surname: 'Puig i Cadafalch',
+    })
+    expect(splitFullName('DE LA FUENTE Ana', 'surname-first')).toEqual({ name: 'Ana', surname: 'DE LA FUENTE' })
+  })
+
+  it('keeps a second name after María with the first name', () => {
+    expect(splitFullName('María del Carmen Ruiz', 'name-first')).toEqual({ name: 'María del Carmen', surname: 'Ruiz' })
+    expect(splitFullName('Maria Pilar Puig', 'name-first')).toEqual({ name: 'Maria Pilar', surname: 'Puig' })
+    expect(splitFullName('Mª Dolores Ruiz', 'name-first')).toEqual({ name: 'Mª Dolores', surname: 'Ruiz' })
+  })
+
+  it('keeps a particle that ends the name on its own', () => {
+    expect(splitFullName('Ana de', 'name-first')).toEqual({ name: 'Ana', surname: 'de' })
   })
 
   it('takes a single word as the name', () => {
@@ -67,25 +87,57 @@ describe('emailDoubt', () => {
 })
 
 describe('canSkipMatch', () => {
+  const members = [
+    ['Anna', 'Puig', 'anna@x.org', '00123'],
+    ['Joan', 'Roca', 'joan@x.org', '00124'],
+  ]
+  const headers = ['name', 'surname', 'email', 'memberNumber']
+
   it('skips when every column is known and has a name', () => {
-    expect(canSkipMatch(['name', 'surname', 'email'], table())).toBe(true)
-    expect(canSkipMatch(['extra', 'surname'], table())).toBe(true)
+    expect(canSkipMatch(['name', 'surname', 'email', 'memberNumber'], table(headers, members))).toBe(true)
+    expect(canSkipMatch(['extra', 'surname'], table(['Notes', 'Cognoms'], [['x', 'Puig']]))).toBe(true)
   })
 
   it('does not skip with a column left out', () => {
-    expect(canSkipMatch(['name', 'skip'], table())).toBe(false)
+    expect(canSkipMatch(['name', 'skip'], table(['Nom', 'Nota'], [['Anna', 'x']]))).toBe(false)
   })
 
   it('does not skip with a full-name column', () => {
-    expect(canSkipMatch(['fullName', 'email'], table())).toBe(false)
+    expect(canSkipMatch(['fullName', 'email'], table(['Nom complet', 'Correu'], members))).toBe(false)
   })
 
   it('does not skip without a name or surname column', () => {
-    expect(canSkipMatch(['email', 'phone'], table())).toBe(false)
+    expect(canSkipMatch(['email', 'phone'], table(['Correu', 'Telèfon'], members))).toBe(false)
   })
 
   it('does not skip when the encoding was fixed, but does for other fixes', () => {
-    expect(canSkipMatch(['name'], table([{ kind: 'encoding' }]))).toBe(false)
-    expect(canSkipMatch(['name'], table([{ kind: 'trimmed', count: 3 }]))).toBe(true)
+    expect(canSkipMatch(['name'], table(headers, members, [{ kind: 'encoding' }]))).toBe(false)
+    expect(canSkipMatch(['name'], table(headers, members, [{ kind: 'trimmed', count: 3 }]))).toBe(true)
+  })
+
+  it('does not skip a birth date column whose order is a guess', () => {
+    const dates = table(
+      ['Nom', 'Naixement'],
+      [
+        ['Anna', '03/11/1987'],
+        ['Joan', '05/04/1990'],
+      ]
+    )
+    expect(canSkipMatch(['name', 'birthDate'], dates)).toBe(false)
+  })
+
+  it('does not skip an email column whose values are not emails', () => {
+    const notEmails = table(
+      ['Nom', 'Correu'],
+      [
+        ['Anna', 'Puig'],
+        ['Joan', 'Roca'],
+      ]
+    )
+    expect(canSkipMatch(['name', 'email'], notEmails)).toBe(false)
+  })
+
+  it('does not skip a column matched only by part of its header', () => {
+    expect(canSkipMatch(['name', 'email'], table(['Nom', 'Email del tutor'], members))).toBe(false)
   })
 })

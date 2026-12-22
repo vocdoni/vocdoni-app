@@ -58,7 +58,7 @@ describe('MatchStep', () => {
     const props = stepProps(['fullName', 'email', 'birthDate', 'skip'])
     render(<MatchStep {...props} />)
 
-    expect(screen.getByText(/Ferrer Sala \(First name\), Anna \(Last name\)/)).toBeInTheDocument()
+    expect(screen.getByText(/Anna \(First name\), Ferrer Sala \(Last name\)/)).toBeInTheDocument()
     expect(screen.getByText('Split at the comma')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'A single field' }))
     expect(props.onChange).toHaveBeenCalledWith(['name', 'email', 'birthDate', 'skip'])
@@ -128,6 +128,22 @@ describe('MatchStep', () => {
     await user.click(screen.getByRole('button', { name: 'Change the order' }))
     await user.click(screen.getByRole('radio', { name: 'Month, day, year' }))
     expect(props.onDateOrderChange).toHaveBeenCalledWith('mdy')
+  })
+
+  it('shows how a year-first date is read, without offering another order', () => {
+    const iso: FileTable = {
+      ...table,
+      rows: [
+        ['Anna Ferrer', 'anna@x.org', '1990-12-31', '10'],
+        ['Pere Vila', 'pere@x.org', '1987-11-03', '20'],
+      ],
+    }
+    render(<MatchStep {...stepProps(['name', 'email', 'birthDate', 'skip'], { table: iso })} />)
+
+    expect(screen.getByText('We read year, month and day: “1990-12-31” is December 31, 1990.')).toBeInTheDocument()
+    expect(screen.queryByText('We couldn’t read a date in this column.')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Try the other order' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Change the order' })).not.toBeInTheDocument()
   })
 
   it('warns when the values of an email column do not look like emails', () => {
