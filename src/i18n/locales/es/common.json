@@ -1467,10 +1467,9 @@
       "review": "Revisar",
       "review_named": "Revisar a {{name}}",
       "same": "Igual",
-      "sheet_source": "Del archivo {{file}}, fila {{row}}",
-      "sheet_source_row": "Fila {{row}}",
+      "sheet_source_file": "Del archivo {{file}}",
       "show_all": "Mostrar todos los miembros",
-      "source": "{{file}}, fila {{row}}",
+      "source_position": "Miembro {{position}} de la importación",
       "title": "Por revisar",
       "updated_from_file": "El miembro se ha actualizado con el archivo.",
       "which_candidate": "¿Qué miembro de tu lista?"

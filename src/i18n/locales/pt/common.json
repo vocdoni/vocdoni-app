@@ -1467,10 +1467,9 @@
       "review": "Rever",
       "review_named": "Rever {{name}}",
       "same": "Igual",
-      "sheet_source": "De {{file}}, linha {{row}}",
-      "sheet_source_row": "Linha {{row}}",
+      "sheet_source_file": "De {{file}}",
       "show_all": "Mostrar todos os membros",
-      "source": "{{file}}, linha {{row}}",
+      "source_position": "Membro {{position}} da importação",
       "title": "Para rever",
       "updated_from_file": "O membro foi atualizado a partir do ficheiro.",
       "which_candidate": "Que membro da tua lista?"

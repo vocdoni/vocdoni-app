@@ -1377,10 +1377,9 @@
       "review": "Prüfen",
       "review_named": "{{name}} prüfen",
       "same": "Gleich",
-      "sheet_source": "Aus {{file}}, Zeile {{row}}",
-      "sheet_source_row": "Zeile {{row}}",
+      "sheet_source_file": "Aus {{file}}",
       "show_all": "Alle Mitglieder anzeigen",
-      "source": "{{file}}, Zeile {{row}}",
+      "source_position": "Mitglied {{position}} des Imports",
       "title": "Zu prüfen",
       "updated_from_file": "Das Mitglied wurde aus der Datei aktualisiert.",
       "which_candidate": "Welches Mitglied deiner Liste?"

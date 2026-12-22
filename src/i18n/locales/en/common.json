@@ -1377,10 +1377,9 @@
       "review": "Review",
       "review_named": "Review {{name}}",
       "same": "Same",
-      "sheet_source": "From {{file}}, row {{row}}",
-      "sheet_source_row": "Row {{row}}",
+      "sheet_source_file": "From {{file}}",
       "show_all": "Show all members",
-      "source": "{{file}}, row {{row}}",
+      "source_position": "Member {{position}} of the import",
       "title": "To review",
       "updated_from_file": "The member was updated from the file.",
       "which_candidate": "Which member of your list?"

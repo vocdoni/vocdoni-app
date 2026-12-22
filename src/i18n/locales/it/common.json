@@ -1467,10 +1467,9 @@
       "review": "Rivedi",
       "review_named": "Rivedi {{name}}",
       "same": "Uguale",
-      "sheet_source": "Da {{file}}, riga {{row}}",
-      "sheet_source_row": "Riga {{row}}",
+      "sheet_source_file": "Da {{file}}",
       "show_all": "Mostra tutti i membri",
-      "source": "{{file}}, riga {{row}}",
+      "source_position": "Membro {{position}} dell’importazione",
       "title": "Da rivedere",
       "updated_from_file": "Il membro è stato aggiornato dal file.",
       "which_candidate": "Quale membro della tua lista?"

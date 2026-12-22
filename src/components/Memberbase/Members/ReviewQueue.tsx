@@ -26,17 +26,16 @@ const NO_PAGINATION: PaginationResponse['pagination'] = {
   nextPage: null,
 }
 
-// The file's source of a queued member: its file name and row.
+// The file a queued member came from. The row is left out: the backend numbers the members it was sent,
+// not the file's rows.
 const useSourceText = () => {
   const { t } = useTranslation()
   return (item: ReviewQueueItem) =>
-    item.source.name
-      ? t('members.review.source', {
-          defaultValue: '{{file}}, row {{row}}',
-          file: item.source.name,
-          row: item.source.row,
-        })
-      : t('members.review.sheet_source_row', { defaultValue: 'Row {{row}}', row: item.source.row })
+    item.source.name ||
+    t('members.review.source_position', {
+      defaultValue: 'Member {{position}} of the import',
+      position: item.source.row,
+    })
 }
 
 // The rows the import kept for a look, oldest first. Each opens its comparison in a sheet; the rows stay until

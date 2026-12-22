@@ -1467,10 +1467,9 @@
       "review": "Vérifier",
       "review_named": "Vérifier {{name}}",
       "same": "Identique",
-      "sheet_source": "Depuis {{file}}, ligne {{row}}",
-      "sheet_source_row": "Ligne {{row}}",
+      "sheet_source_file": "Depuis {{file}}",
       "show_all": "Afficher tous les membres",
-      "source": "{{file}}, ligne {{row}}",
+      "source_position": "Membre {{position}} de l'importation",
       "title": "À vérifier",
       "updated_from_file": "Le membre a été mis à jour à partir du fichier.",
       "which_candidate": "Quel membre de votre liste ?"

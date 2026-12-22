@@ -1377,10 +1377,9 @@
       "review": "Έλεγχος",
       "review_named": "Έλεγχος: {{name}}",
       "same": "Ίδιο",
-      "sheet_source": "Από το {{file}}, γραμμή {{row}}",
-      "sheet_source_row": "Γραμμή {{row}}",
+      "sheet_source_file": "Από το {{file}}",
       "show_all": "Εμφάνιση όλων των μελών",
-      "source": "{{file}}, γραμμή {{row}}",
+      "source_position": "Μέλος {{position}} της εισαγωγής",
       "title": "Προς έλεγχο",
       "updated_from_file": "Το μέλος ενημερώθηκε από το αρχείο.",
       "which_candidate": "Ποιο μέλος της λίστας σας;"

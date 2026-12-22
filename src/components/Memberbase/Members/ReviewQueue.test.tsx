@@ -99,7 +99,7 @@ beforeEach(() => {
 })
 
 describe('ReviewQueue rows', () => {
-  it('lists each member with its number, what to check, and the file and row it came from', () => {
+  it('lists each member with its number, what to check, and the file it came from', () => {
     setQueue([queued('r1', 'multipleMatches', 14, 'Ona', 'Sala Prat')])
     renderQueue()
 
@@ -108,16 +108,17 @@ describe('ReviewQueue rows', () => {
     const row = rowOf('Ona Sala Prat')
     expect(within(row).getByText('0014')).toBeInTheDocument()
     expect(within(row).getByText('Matches more than one member in your list')).toBeInTheDocument()
-    expect(within(row).getByText('socis.xlsx, row 14')).toBeInTheDocument()
+    expect(within(row).getByText('socis.xlsx')).toBeInTheDocument()
+    expect(within(row).queryByText(/row 14/i)).not.toBeInTheDocument()
     expect(within(row).getByRole('button', { name: 'Review Ona Sala Prat' })).toBeInTheDocument()
   })
 
-  it('names only the row when the import has no file name', () => {
+  it('names only the position in the import when the import has no file name', () => {
     setQueue([{ ...queued('r1', 'multipleMatches', 3, 'Ona', 'Sala'), source: { importId: 'i1', row: 3 } }])
     renderQueue()
 
     const row = rowOf('Ona Sala')
-    expect(within(row).getByText('Row 3')).toBeInTheDocument()
+    expect(within(row).getByText('Member 3 of the import')).toBeInTheDocument()
     expect(within(row).queryByText(/^,/)).not.toBeInTheDocument()
   })
 

@@ -111,11 +111,11 @@ describe('ReviewSheet compare', () => {
     expect(within(rowOf('Phone')).getByText('Can’t be compared')).toBeInTheDocument()
   })
 
-  it('names the file and its row, and the reason in words', async () => {
+  it('names the file, and the reason in words', async () => {
     renderSheet()
     await screen.findByRole('radio', { name: /Anna Vidal/ })
 
-    expect(screen.getByText('From socis.xlsx, row 14')).toBeInTheDocument()
+    expect(screen.getByText('From socis.xlsx')).toBeInTheDocument()
     expect(screen.getByText('Matches more than one member in your list')).toBeInTheDocument()
   })
 
@@ -321,11 +321,11 @@ describe('ReviewSheet answers', () => {
     expect(await screen.findByText('And 2 more members match. They are not listed here.')).toBeInTheDocument()
   })
 
-  it('names the row alone when the file has no name', async () => {
+  it('names the position in the import when the file has no name', async () => {
     renderSheet(item({ source: { row: 14 } }))
     await screen.findByRole('radio', { name: /Anna Vidal/ })
 
-    expect(screen.getByText('Row 14')).toBeInTheDocument()
+    expect(screen.getByText('Member 14 of the import')).toBeInTheDocument()
   })
 
   it('moves focus to the question when the next item replaces the answered one', async () => {

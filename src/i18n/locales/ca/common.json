@@ -1467,10 +1467,9 @@
       "review": "Revisa",
       "review_named": "Revisa {{name}}",
       "same": "Igual",
-      "sheet_source": "Del fitxer {{file}}, fila {{row}}",
-      "sheet_source_row": "Fila {{row}}",
+      "sheet_source_file": "Del fitxer {{file}}",
       "show_all": "Mostra tots els membres",
-      "source": "{{file}}, fila {{row}}",
+      "source_position": "Membre {{position}} de la importació",
       "title": "Per revisar",
       "updated_from_file": "El membre s'ha actualitzat amb el fitxer.",
       "which_candidate": "Quin membre de la teva llista?"

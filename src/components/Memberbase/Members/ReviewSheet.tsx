@@ -221,12 +221,11 @@ export const ReviewSheet = ({ item, onClose, onAnswered, finalFocusEl }: ReviewS
         item && (
           <chakra.span className='ph-no-capture'>
             {item.source.name
-              ? t('members.review.sheet_source', {
-                  defaultValue: 'From {{file}}, row {{row}}',
-                  file: item.source.name,
-                  row: item.source.row,
-                })
-              : t('members.review.sheet_source_row', { defaultValue: 'Row {{row}}', row: item.source.row })}
+              ? t('members.review.sheet_source_file', { defaultValue: 'From {{file}}', file: item.source.name })
+              : t('members.review.source_position', {
+                  defaultValue: 'Member {{position}} of the import',
+                  position: item.source.row,
+                })}
           </chakra.span>
         )
       }

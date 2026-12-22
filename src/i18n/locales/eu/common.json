@@ -1377,10 +1377,9 @@
       "review": "Berrikusi",
       "review_named": "Berrikusi {{name}}",
       "same": "Berdina",
-      "sheet_source": "{{file}} fitxategitik, {{row}}. errenkada",
-      "sheet_source_row": "{{row}} errenkada",
+      "sheet_source_file": "{{file}} fitxategitik",
       "show_all": "Erakutsi kide guztiak",
-      "source": "{{file}}, {{row}}. errenkada",
+      "source_position": "Inportazioko {{position}}. kidea",
       "title": "Berrikusteko",
       "updated_from_file": "Kidea fitxategitik eguneratu da.",
       "which_candidate": "Zure zerrendako zein kide?"
