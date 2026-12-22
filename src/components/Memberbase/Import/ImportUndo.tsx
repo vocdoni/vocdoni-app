@@ -160,12 +160,14 @@ export const ImportViewUndo = ({ importId, onDone }: ImportViewUndoProps) => {
     onDone()
   }, [undoStatus])
   const undoableUntil = useUndoableUntil(record.data, undo)
-  // Nothing is in the flow past the window, while the undo runs or once it is done: the list keeps its spacing then
   const hasOutcome = undoStatus === 'refused' || undoStatus === 'failed' || undoStatus === 'unconfirmed'
-  if (!undoableUntil && !hasOutcome) return null
+  const inFlow = !!undoableUntil || hasOutcome
+  // A pending undo keeps its dialog after the record turns `reverting`
+  if (!inFlow && undoStatus !== 'pending') return null
 
   return (
-    <Box mb='4'>
+    // The dialog is a portal, so without a line or an alert the box takes no room
+    <Box mb={inFlow ? '4' : undefined}>
       <ImportUndo record={record.data} undo={undo} hadLabels={(record.data?.labels.length ?? 0) > 0} />
     </Box>
   )

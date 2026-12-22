@@ -208,7 +208,11 @@ const MembersTable = () => {
         </Flex>
       </ViewHeader>
       {importId && (
-        <ImportViewUndo importId={importId} onDone={() => goToFirstPage((params) => params.delete('import'))} />
+        <ImportViewUndo
+          key={importId}
+          importId={importId}
+          onDone={() => goToFirstPage((params) => params.delete('import'))}
+        />
       )}
       <Card.Root ref={openMember.openRow.listRef} tabIndex={-1} variant='frame' selectable focusTarget>
         {!isEmptyList && (

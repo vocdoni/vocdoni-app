@@ -103,6 +103,17 @@ describe('ImportViewUndo', () => {
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })
 
+  it('keeps the dialog of a pending undo once the record reads it as running', async () => {
+    mocks.undo.state = { status: 'pending' }
+    const { rerender } = render(<ImportViewUndo importId='imp1' onDone={vi.fn()} />)
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
+
+    mocks.record.data = record({ status: 'reverting' })
+    rerender(<ImportViewUndo importId='imp1' onDone={vi.fn()} />)
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(screen.queryByText(/Wrong file\?/)).not.toBeInTheDocument()
+  })
+
   it('neither tells nor leaves when the import was already reverted on arrival', () => {
     const onDone = vi.fn()
     mocks.record.data = record({ status: 'reverted' })
