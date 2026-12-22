@@ -46,10 +46,13 @@ describe('toRecords', () => {
 
 describe('full name and date order', () => {
   it('splits a full-name column into name and surname, in the order chosen', () => {
-    const named: Table = { ...table, rows: [['Ferrer Sala, Anna', 'anna@x.org', '', '', '', '', '']] }
     const full: ColumnTarget[] = ['fullName', 'email', 'skip', 'skip', 'skip', 'skip', 'skip']
+    const named: Table = { ...table, rows: [['Ferrer Sala Anna', 'anna@x.org', '', '', '', '', '']] }
     expect(toRecords(named, full, {}, 'surname-first')[0]).toMatchObject({ name: 'Anna', surname: 'Ferrer Sala' })
-    expect(toRecords(named, full)[0]).toMatchObject({ name: 'Ferrer Sala', surname: 'Anna' })
+    expect(toRecords(named, full)[0]).toMatchObject({ name: 'Ferrer', surname: 'Sala Anna' })
+    // A comma means "Last, First" in either order
+    const comma: Table = { ...table, rows: [['Ferrer Sala, Anna', 'anna@x.org', '', '', '', '', '']] }
+    expect(toRecords(comma, full)[0]).toMatchObject({ name: 'Anna', surname: 'Ferrer Sala' })
   })
 
   it('reads the birth dates in the order chosen', () => {
