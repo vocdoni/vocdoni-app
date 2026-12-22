@@ -15,6 +15,11 @@ built from each member's data. See [README.md](README.md) for environments and h
   phone and no email, 2 with an email and no phone, 1 with neither, 1 with an incomplete email such as `name@`,
   1 under 18 and 1 more under 30. Every other row has an email, a phone and an adult over 30, and at least 9 of
   them have first names starting with `Mem0` (`Mem01`…`Mem09`).
+- For C26-C29, `twins.csv` with the columns `memberNumber,name,surname,email`: 11 rows, all with the name `Alex` and
+  the surname `Twin`, numbered `9001`…`9011`, each with its own email. No member of the other files has that name,
+  those numbers or those emails.
+- For C30-C31, `review.csv` with the same columns and 3 rows: two with the email of a member of the 30-member CSV,
+  another name and the numbers `9101` and `9102`, and one with only the name `Alex` and the surname `Twin`.
 
 Cases run in order: each starts from the state the previous one left.
 
@@ -31,13 +36,13 @@ list shows the new email.
 **C3. Import a CSV.** `smoke` Memberbase → "Add members" → "Import a file" → drop the CSV. A file whose columns are all
 recognised (each named after its member field) goes straight to the check step, with "Review the columns" to change
 them; otherwise the columns step comes first. The check holds back the row with the invalid phone (C4): click "Import
-it without mobile" on it, so it counts in `<n>`. Then "Import `<n>` members". The result says "`<n>` members added", an
-email confirms it, and the list's total counts every imported member.
+it without mobile" on it, so it counts in `<n>`. Then "Import `<n>` new members". The result says "`<n>` members
+added", and the list's total counts every imported member. No email follows the import.
 
 **C4. Rows the import cannot take.** `full` A row with an invalid phone, or a weak password, is kept back in the check
 step until it is answered, and nothing is sent for it before then. For the phone: "Save the fix" with a corrected
-value, "Import it without mobile" (the row is imported with an empty phone), or "Don't import it". For the password:
-"Save the fix" or "Don't import it". Import a second file with a row whose `password` column is `abc`: the check shows
+value, "Import it without mobile" (the row is imported with an empty phone), or "Don’t import it". For the password:
+"Save the fix" or "Don’t import it". Import a second file with a row whose `password` column is `abc`: the check shows
 "This password is too weak" on that row, and the import sends it only once it is fixed or left out. After the import,
 no "row was not imported" warning appears for the password.
 
@@ -160,6 +165,58 @@ members will no longer be able to vote in them: "`<vote>`"." and "The draft "`<d
 census." → "No, go back". End the vote (voting.md V11): the remove dialog now ends at "…in the other censuses they
 are in." and the delete dialog drops the vote sentence but keeps the draft one; "Delete census" → "You deleted the
 census "Board members"."
+
+**C26. Undo an import from its result.** `full` Import `twins.csv` as in C3: the check says "30 members you have are
+not in the file. They are untouched." → "Import 11 new members" → "11 members added". Under the buttons: "Wrong
+file? You can undo it until `<when>`.", 24 hours after the import → "Undo this import": "Undo this import?",
+"“twins.csv”, `<when>`." (when it was imported), "The 11 members this import added are removed." and "If a member
+was edited since, or already has their ballot in a vote in progress, the undo is refused and nothing changes." "No,
+leave it as it is" closes the dialog and nothing changes. Open it again → "Yes, undo it": "Import undone", "You
+have 30 members again." and "11 new members were removed."
+
+**C27. Undo an import from the members it added.** `full` "Import another file" → `twins.csv` again → "Show the 11
+new members": the list is headed "Added by twins.csv", holds the 11 and offers "Show all members". Above it is the
+same "Wrong file? You can undo it until `<when>`." with "Undo this import" → "Yes, undo it": toast "Import undone.",
+and the list is back on "All members" with 30 members.
+
+**C28. A refused undo.** `full` Import `twins.csv` a third time → "Show the 11 new members". Open one member's card,
+add a valid mobile phone → "Save changes". "Undo this import" → "Yes, undo it": "The import was not undone. Nothing
+changed." with "One member was edited since this import.", and the 11 members stay in the list.
+
+**C29. The same file again changes nothing.** `full` With the labels the organization has since C14, import
+`twins.csv` once more. The check shows "New" 0, "Changing" 0 and "Same" 11, and "Changing" lists "No member
+changes." The button reads "Nothing to import", with "Every row is already the same, or not imported." below it:
+it never offers "Update 11 members" (regression, #2268). "Cancel" → "Leave it here?" → "Yes, leave without
+importing".
+
+**C30. Rows kept for review.** `full` Import `review.csv`: the check shows "To review" 3, with "3 kept in Members for
+later". The two rows with a known email say "A member you have shares this email, with another name.", the Alex
+Twin row "A member you have has this name, but other details differ.", and each adds "You will answer this in
+Members, after the import." → "Import 3 rows for review", with "3 rows are kept in Members for you to answer."
+below it. The result says "Import done", "Kept for review" 3 and "3 members are waiting in “To review”" → "Review
+them now": "To review" lists the 3 under "3 members to review" and "None of these changes your list until you say
+what to do.", each with what to check and "review.csv, row `<n>`". The rail shows "To review" 3 and "All members"
+still counts 41.
+
+**C31. Answer the rows to review.** `full` "Review" on a row that "Shares an email with a member of another name":
+the sheet asks "Is this the same member?" and compares "In your list" with "In the file", each field marked "Same"
+or "Different" and the phone "Can’t be compared". "I’ll look later" closes it and the row stays. "Review" again →
+"Yes, it’s the same member": toast "The member was updated from the file.", and the sheet moves to the next row by
+itself. On the other row that shares an email → "No, add them as a new member": "The member was added as a new
+member." The Alex Twin row offers 10 members under "Which member of your list?" and says "And 1 more member
+matches. It is not listed here." → "Don’t import it": "The row will not be imported." The queue then shows "Nothing
+left to review" and "Every member of your imports has an answer." Back in "All members": 42 members, the member
+answered as the same has the file's name and member number, and the rail no longer lists "To review".
+
+**C32. New member row: number, duplicates and labels.** `full` "Add members" → "Add one member by hand": the row
+"New member" opens. Under the member number, "The next free one is `<number>`", one more than the highest member
+number in the list → "Use it" fills the field and the hint goes away. Type `9001` instead and leave the field:
+"9001 is already the number of Alex Twin.", and "Save member" does not add the member. "Use it" again. Type a new
+name, tick "Board" under "Labels" "(optional)" → "Save and add another": toast "You added `<name>`.", the form
+empties with "Board" still ticked, and the rail's "Board" count goes up by 1. Type another new name, a free member
+number and the email of a member you have, and leave the field: "`<name>` already has this email." and the save
+button reads "It’s another member: save". Press it: "You added `<name>`.", and both new members show "Board" in the
+list.
 
 ## Cleanup
 
