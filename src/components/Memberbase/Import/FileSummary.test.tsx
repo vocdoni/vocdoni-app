@@ -32,4 +32,21 @@ describe('FileSummary', () => {
     expect(screen.queryByRole('radio', { name: /^Row 3/ })).toBeNull()
     expect(screen.queryByRole('radio', { name: /^Row 6/ })).toBeNull()
   })
+
+  it('lists the header row last, with its real number, after six filled rows', async () => {
+    const user = userEvent.setup()
+    const titled = (title: string) => [title, '', '', '', '']
+    const seven: Table = {
+      ...table,
+      grid: [...Array.from({ length: 7 }, (_, index) => titled(`Title ${index + 1}`)), ['Name', 'Email', '', '', '']],
+    }
+    render(<FileSummary table={seven} action={null} headerRow={{ onPick: vi.fn(() => true) }} />)
+
+    await user.click(screen.getByRole('button', { name: 'Change the header row' }))
+
+    const values = screen.getAllByRole('radio').map((radio) => (radio as HTMLInputElement).value)
+    expect(values).toEqual(['3', '4', '5', '6', '7', '8', '10'])
+    expect(screen.getByRole('radio', { name: /^Row 10/ })).toBeChecked()
+    expect(screen.queryByRole('radio', { name: /^Row 9/ })).toBeNull()
+  })
 })
