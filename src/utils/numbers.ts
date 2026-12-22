@@ -5,7 +5,7 @@ import i18n from '~i18n/index'
 export const quantity = (count: number) => count.toLocaleString(getActiveLanguage() ?? i18n.resolvedLanguage)
 
 // The decimals of a percentage: two, except a full 100, the most a vote result reaches, which reads "100".
-export const percentDigits = (value: number) => (Math.round(value * 100) / 100 === 100 ? 0 : 2)
+const percentDigits = (value: number) => (Math.round(value * 100) / 100 === 100 ? 0 : 2)
 
 // A percentage figure ("58.54", "58,54" in Catalan, "100"), the sign left to each locale's template.
 export const percentage = (value: number) =>
