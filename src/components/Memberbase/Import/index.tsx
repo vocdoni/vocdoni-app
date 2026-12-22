@@ -577,12 +577,16 @@ export const MembersImport = () => {
       setStep('done')
     } catch (error) {
       console.error(error)
-      // A refused import adds no members, so the labels created for it are deleted
       const status = error instanceof ApiError ? error.response?.status : undefined
-      if (status !== undefined && status >= 400 && status < 500)
+      // Without a usable answer, the import may have started: a proxy 5xx carries no backend code, while the backend's
+      // own 5xx has one and is written before the job starts
+      const unconfirmed =
+        requestSent &&
+        (!(error instanceof ApiError) || (apiErrorDetails(error)?.code === undefined && (status ?? 0) >= 500))
+      // A refused import adds no members, so the labels created for it are deleted
+      if (!unconfirmed && status !== undefined && status >= 400 && status < 500)
         await undoCreatedLabels(createdIdsByName, labelChoice.newName)
-      // Without an answer from the server, the import may have started: the members are the place to check
-      if (requestSent && !(error instanceof ApiError)) {
+      if (unconfirmed) {
         toast({
           type: 'error',
           title: t('members.import.unconfirmed', { defaultValue: 'We could not confirm that the import started' }),

@@ -1492,6 +1492,78 @@ describe('MembersImport', () => {
       expect(screen.queryByText('raw backend message')).toBeNull()
     })
 
+    // A file whose two rows both carry Junta, with Junta picked in the labels column and Lectores typed in the box
+    const junta = async (user: ReturnType<typeof userEvent.setup>) => {
+      await upload(
+        user,
+        'Nombre;Correo electrónico;Nº colegiado;Grupo\nAnna;anna@example.org;00123;Junta\nPere;pere@example.org;00124;Junta'
+      )
+      await user.click(await screen.findByRole('button', { name: 'Show it' }))
+      await user.click(screen.getByRole('combobox', { name: 'Grupo' }))
+      await user.click(await screen.findByRole('option', { name: 'Labels (you pick the values)' }))
+      await user.click(screen.getByRole('checkbox', { name: 'Junta' }))
+      await user.click(screen.getByRole('button', { name: 'Continue: check the members' }))
+      await user.click(await screen.findByRole('checkbox', { name: 'A new one' }))
+      await user.type(screen.getByRole('textbox', { name: 'Name of the new label' }), 'Lectores')
+    }
+
+    it('says the import may have started, and deletes nothing, when a proxy answers 504 without a backend code', async () => {
+      createLabelOnSave()
+      members.mutateAsync.mockRejectedValueOnce(
+        new ApiError({ error: 'The service is temporarily unavailable.' }, new Response(null, { status: 504 }))
+      )
+      const user = userEvent.setup()
+      renderWizard()
+      await upload(user)
+      await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+      await importWithoutEmail(user)
+      await user.click(await screen.findByRole('checkbox', { name: 'A new one' }))
+      await user.type(screen.getByRole('textbox', { name: 'Name of the new label' }), 'Lectores')
+      await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
+
+      expect(await screen.findByText('We could not confirm that the import started')).toBeInTheDocument()
+      expect(members.deleteLabel).not.toHaveBeenCalled()
+    })
+
+    it('deletes the box label and the column label of a refused import, and types only the box label again', async () => {
+      createLabelOnSave()
+      members.mutateAsync.mockRejectedValueOnce(new ApiError({ error: 'refused' }, new Response(null, { status: 409 })))
+      const user = userEvent.setup()
+      renderWizard()
+      await junta(user)
+      await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
+
+      await waitFor(() => expect(members.deleteLabel).toHaveBeenCalledTimes(2))
+      expect(members.deleteLabel).toHaveBeenCalledWith('new-Junta')
+      expect(members.deleteLabel).toHaveBeenCalledWith('new-Lectores')
+      expect(screen.getByRole('textbox', { name: 'Name of the new label' })).toHaveValue('Lectores')
+      await waitFor(() => expect(members.check).toHaveBeenCalled())
+      const { labels } = members.check.mock.lastCall?.[0] ?? {}
+      expect(labels ?? []).not.toContain('new-Junta')
+      expect(labels ?? []).not.toContain('new-Lectores')
+    })
+
+    it('keeps a label ticked when its delete is refused, so the retry uses it', async () => {
+      createLabelOnSave()
+      members.deleteLabel.mockImplementation(async (id: string) => {
+        if (id === 'new-Junta') throw new Error('delete refused')
+        members.labels = members.labels.filter((label) => label.id !== id)
+        return { removedFrom: 0 }
+      })
+      members.mutateAsync.mockRejectedValueOnce(new ApiError({ error: 'refused' }, new Response(null, { status: 409 })))
+      const user = userEvent.setup()
+      renderWizard()
+      await junta(user)
+      await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
+
+      await waitFor(() => expect(members.deleteLabel).toHaveBeenCalledTimes(2))
+      await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
+
+      expect(members.createLabel.mock.calls.filter(([name]) => name === 'Junta')).toHaveLength(1)
+      expect(members.createLabel.mock.calls.filter(([name]) => name === 'Lectores')).toHaveLength(2)
+      expect(members.mutateAsync.mock.lastCall?.[0].members[0].labels).toContain('new-Junta')
+    })
+
     it('says the labels must be fixed, and keeps the import waiting, when the new name is taken', async () => {
       members.labels = [socis]
       const user = userEvent.setup()
