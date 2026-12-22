@@ -277,6 +277,8 @@ export const DoneStep = ({
 
   if (!completed) {
     const result = job.data?.result
+    // The job reports only a percentage while it runs; the counts arrive when it ends.
+    const done = Math.floor((job.progress * (result?.total ?? 0)) / 100)
     return (
       <Card.Root variant='section' size='sm'>
         <Stack gap='4'>
@@ -288,12 +290,10 @@ export const DoneStep = ({
               <Progress.Range />
             </Progress.Track>
           </Progress.Root>
-          {result?.total !== undefined && (
+          {result?.total !== undefined && done > 0 && (
             <Text textStyle='figure' color='fg'>
               {t('members.import.done.rows', {
-                done: format(
-                  (result.added ?? 0) + (result.updated ?? 0) + (result.unchanged ?? 0) + (result.review ?? 0)
-                ),
+                done: format(done),
                 total: format(result.total),
                 defaultValue: 'Row {{done}} of {{total}}',
               })}
