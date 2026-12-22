@@ -44,10 +44,10 @@ import { MatchStep } from './MatchStep'
 import {
   buildMembersPayload,
   type DroppedContact,
+  type MembersPayload,
   type RowEdits,
   sendMembers,
   toRecords,
-  withoutPasswords,
   withRowLabels,
 } from './payload'
 import { buildReceipt } from './receipt'
@@ -71,8 +71,6 @@ type Submitted = {
   /** The labels created for this import, by name: they stay when the import fails */
   createdLabels: string[]
 }
-
-type CheckMember = ReturnType<typeof withoutPasswords>[number]
 
 // The dry run is sent in chunks of this many rows, one after the other
 const CHECK_CHUNK_ROWS = 2000
@@ -251,8 +249,7 @@ export const MembersImport = () => {
     const unchanged = new Set(plan.groups.unchanged.map(({ row }) => row))
     return labelPlan.labelledRows.filter((row) => unchanged.has(row)).length
   }, [plan, labelPlan])
-  // The unchanged members with a mobile or a password: the check cannot compare those, so the import is sent for them.
-  // The check payload has no passwords, so a password is counted from the file's record
+  // The unchanged members with a mobile or a password: the check cannot compare those, so the import is sent for them
   const uncomparedUnchanged = useMemo(
     () =>
       plan.groups.unchanged.filter(({ row, verdict }) => verdict.uncompared?.length || records[row]?.password).length,
@@ -364,7 +361,12 @@ export const MembersImport = () => {
   // Sends the rows to the dry run, a chunk at a time. A verdict lands only while its row is still owned by this request.
   // A `keep` run leaves the verdicts on screen until their answers replace them, and skips the rows a newer check
   // (a saved fix) answered after it started.
-  const checkRows = async (rows: number[], members: CheckMember[], current: () => boolean, keep = false) => {
+  const checkRows = async (
+    rows: number[],
+    members: MembersPayload['members'],
+    current: () => boolean,
+    keep = false
+  ) => {
     const since = checkTicket.current
     for (let start = 0; start < rows.length; start += CHECK_CHUNK_ROWS) {
       if (!current()) return
@@ -405,7 +407,6 @@ export const MembersImport = () => {
     const dropped = droppedRows(report, answers)
     checkedDropped.current = droppedKey(report, answers)
     const rows = table.rows.map((_, row) => row).filter((row) => !dropped.has(row))
-    const members = withoutPasswords(buildMembersPayload(table, targets, records, rows, dateOrder).members)
     if (quiet) setRefreshing(true)
     else {
       setVerdicts([])
@@ -413,6 +414,10 @@ export const MembersImport = () => {
       setChecking(true)
     }
     try {
+      const members = await hashMemberPasswords(
+        organization?.address ?? '',
+        buildMembersPayload(table, targets, records, rows, dateOrder).members
+      )
       await checkRows(rows, members, () => run === checkRun.current, quiet)
     } catch (error) {
       if (run === checkRun.current) setCheckError(error)
@@ -428,12 +433,16 @@ export const MembersImport = () => {
   // One row after a change to it: its verdict is pending until the answer comes back
   const checkRow = (row: number, current: MemberRecord[]) => {
     if (!table) return
-    const member = withoutPasswords(buildMembersPayload(table, targets, current, [row], dateOrder).members)
     // A run started since (a full check, or another one of this row) takes over: this answer is then dropped
     const run = checkRun.current
-    checkRows([row], member, () => run === checkRun.current).catch((error) => {
-      if (run === checkRun.current) setCheckError(error)
-    })
+    hashMemberPasswords(
+      organization?.address ?? '',
+      buildMembersPayload(table, targets, current, [row], dateOrder).members
+    )
+      .then((member) => checkRows([row], member, () => run === checkRun.current))
+      .catch((error) => {
+        if (run === checkRun.current) setCheckError(error)
+      })
   }
 
   // Not on every edit: a fix re-checks its row alone

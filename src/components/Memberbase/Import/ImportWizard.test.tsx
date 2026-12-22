@@ -537,6 +537,11 @@ describe('MembersImport', () => {
     expect(screen.queryByText(/s3cret/)).toBeNull()
     await waitFor(() => expect(members.check).toHaveBeenCalledTimes(1))
     expect(JSON.stringify(members.check.mock.calls)).not.toContain('s3cret')
+    expect(members.check.mock.calls[0][0].members[0]).toEqual({
+      name: 'Anna',
+      email: 'anna@example.org',
+      password: S3CRET_HASH,
+    })
 
     expect(
       screen.getByText(
@@ -618,10 +623,13 @@ describe('MembersImport', () => {
     const actual = await vi.importActual<typeof import('~utils/member-password')>('~utils/member-password')
     let release = () => {}
     const hashing = new Promise<void>((resolve) => (release = resolve))
-    vi.mocked(hashMemberPasswords).mockImplementationOnce(async (...args) => {
-      await hashing
-      return actual.hashMemberPasswords(...args)
-    })
+    // The first hashing is the check's, which runs unheld; the import's waits for the release
+    vi.mocked(hashMemberPasswords)
+      .mockImplementationOnce((...args) => actual.hashMemberPasswords(...args))
+      .mockImplementationOnce(async (...args) => {
+        await hashing
+        return actual.hashMemberPasswords(...args)
+      })
     const user = userEvent.setup()
     renderWizard()
     await upload(user, 'Name;Email;Password\nAnna;anna@example.org;s3cret\n')
@@ -867,7 +875,9 @@ describe('MembersImport', () => {
     members.check.mockImplementation(async ({ members: sent }) =>
       checked(
         sent.map((member) =>
-          member.email === 'person2000@example.org' ? { status: 'changed', memberId: 'member-2000' } : { status: 'new' }
+          member.email === 'person2000@example.org'
+            ? { status: 'changed', memberId: 'member-2000', changes: [{ field: 'name', from: 'Old' }] }
+            : { status: 'new' }
         )
       )
     )
@@ -991,9 +1001,7 @@ describe('MembersImport', () => {
     await waitFor(() =>
       expect(members.mutateAsync).toHaveBeenCalledWith(
         expect.objectContaining({
-          members: [
-            expect.objectContaining({ id: 'member-1', email: 'anna@example.org', password: expect.any(String) }),
-          ],
+          members: [expect.objectContaining({ email: 'anna@example.org', password: expect.any(String) })],
         })
       )
     )
@@ -1038,13 +1046,17 @@ describe('MembersImport', () => {
     expect(members.check).toHaveBeenCalledTimes(2)
   })
 
-  it('imports the rows the check sends as upserts, with their ids and without the values they are left without', async () => {
+  it('imports the rows the check sends as upserts, without their ids and without the values they are left without', async () => {
     setReactProvidersMock({
       useOrganization: () => ({ organization: { address: '0x00000000000000000000000000000000000000AA' } }),
     })
     members.check.mockImplementation(async ({ members: sent }) =>
       checked(
-        sent.map((member) => (member.name === 'Anna' ? { status: 'changed', memberId: 'member-1' } : { status: 'new' }))
+        sent.map((member) =>
+          member.name === 'Anna'
+            ? { status: 'changed', memberId: 'member-1', changes: [{ field: 'name', from: 'Ana' }] }
+            : { status: 'new' }
+        )
       )
     )
     const user = userEvent.setup()
@@ -1063,7 +1075,7 @@ describe('MembersImport', () => {
     await waitFor(() => expect(members.mutateAsync).toHaveBeenCalledTimes(1))
     expect(members.mutateAsync).toHaveBeenCalledWith({
       members: [
-        { id: 'member-1', name: 'Anna', email: 'anna@example.org', phone: '612345678', memberNumber: '00123' },
+        { name: 'Anna', email: 'anna@example.org', phone: '612345678', memberNumber: '00123' },
         { name: 'Pere', memberNumber: '00124' },
       ],
       source: { name: 'colegiados.csv' },
@@ -1124,13 +1136,32 @@ describe('MembersImport', () => {
   describe('labels', () => {
     const socis = { id: 'l1', name: 'Socis', membersCount: 0, createdAt: '', updatedAt: '' }
 
+    it('does not count a member whose only change is a label as an update, with the labels sent to the check', async () => {
+      members.labels = [socis]
+      members.check.mockImplementation(async ({ members: sent }) =>
+        checked(sent.map(() => ({ status: 'changed', memberId: 'member-1', newLabels: ['l1'] })))
+      )
+      const user = userEvent.setup()
+      renderWizard()
+      await upload(user, 'Name;Email\nAnna;anna@example.org\n')
+
+      expect(await screen.findByRole('button', { name: 'Nothing to import' })).toBeInTheDocument()
+      expect(members.check).toHaveBeenLastCalledWith(expect.objectContaining({ labels: ['l1'] }))
+      expect(screen.queryByRole('button', { name: /update/ })).toBeNull()
+    })
+
     // Anna is a member already (with the label, when `labelled`), Pere is new
     const annaChanged = (labelled: boolean) =>
       members.check.mockImplementation(async ({ members: sent }) =>
         checked(
           sent.map((member) =>
             member.name === 'Anna'
-              ? { status: 'changed', memberId: 'member-1', ...(labelled ? { newLabels: ['l1'] } : {}) }
+              ? {
+                  status: 'changed',
+                  memberId: 'member-1',
+                  changes: [{ field: 'name', from: 'Ana' }],
+                  ...(labelled ? { newLabels: ['l1'] } : {}),
+                }
               : { status: 'new' }
           )
         )
@@ -1201,7 +1232,7 @@ describe('MembersImport', () => {
 
       expect(members.mutateAsync).toHaveBeenCalledWith({
         members: [
-          { id: 'member-1', name: 'Anna', email: 'anna@example.org', phone: '612345678', memberNumber: '00123' },
+          { name: 'Anna', email: 'anna@example.org', phone: '612345678', memberNumber: '00123' },
           { name: 'Pere', memberNumber: '00124' },
         ],
         labels: ['l1'],
@@ -1224,7 +1255,7 @@ describe('MembersImport', () => {
 
       expect(members.mutateAsync).toHaveBeenCalledWith({
         members: [
-          { id: 'member-1', name: 'Anna', email: 'anna@example.org', phone: '612345678', memberNumber: '00123' },
+          { name: 'Anna', email: 'anna@example.org', phone: '612345678', memberNumber: '00123' },
           { name: 'Pere', memberNumber: '00124', labels: ['l1'] },
         ],
         source: { name: 'colegiados.csv' },
@@ -1269,8 +1300,8 @@ describe('MembersImport', () => {
 
       expect(members.mutateAsync).toHaveBeenCalledWith({
         members: [
-          { id: 'member-0', name: 'Anna', email: 'anna@example.org', memberNumber: '00123' },
-          { id: 'member-1', name: 'Pere', email: 'pere@example.org', memberNumber: '00124' },
+          { name: 'Anna', email: 'anna@example.org', memberNumber: '00123' },
+          { name: 'Pere', email: 'pere@example.org', memberNumber: '00124' },
         ],
         labels: ['l1'],
         source: { name: 'colegiados.csv' },

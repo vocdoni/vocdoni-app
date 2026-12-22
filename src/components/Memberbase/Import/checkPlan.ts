@@ -62,12 +62,11 @@ export type QueuedRow = {
 export type ReviewRow = FixRow | QueuedRow
 
 /**
- * A row sent to the import. `id` is the member it updates, unset for a new member and for a queued row. `drop` lists
- * the values to strip before sending, for a row imported without them.
+ * A row sent to the import. The import re-plans each row itself, so no member id is sent. `drop` lists the values
+ * to strip before sending, for a row imported without them.
  */
 export type SendRow = {
   row: number
-  id?: string
   drop?: DroppableField[]
 }
 
@@ -154,9 +153,8 @@ export const droppedRows = (report: IssueReport, answers: CheckAnswers): Set<num
   return dropped
 }
 
-const sendRow = (row: number, id: string | undefined, drop: DroppableField[]): SendRow => ({
+const sendRow = (row: number, drop: DroppableField[]): SendRow => ({
   row,
-  ...(id !== undefined ? { id } : {}),
   ...(drop.length > 0 ? { drop } : {}),
 })
 
@@ -213,14 +211,15 @@ export const buildCheckPlan = ({ report, verdicts, answers, memberTotal }: Check
       // A duplicateInFile review may be stale once its duplicate is kept: the caller re-checks after a keep
       groups.review.push({ kind: 'queued', row, verdict, reason: verdict.reason, out })
       if (out) leftOut.push({ row, reason: 'out' })
-      else send.push(sendRow(row, undefined, drop))
+      else send.push(sendRow(row, drop))
       return
     }
 
     if (verdict.status === 'new') groups.new.push({ row, verdict })
-    else if (verdict.status === 'changed') groups.changed.push({ row, verdict })
+    // The server also marks a row changed for the labels it lacks: with no field to change, it is unchanged
+    else if (verdict.status === 'changed' && verdict.changes?.length) groups.changed.push({ row, verdict })
     else groups.unchanged.push({ row, verdict })
-    send.push(sendRow(row, verdict.status === 'new' ? undefined : verdict.memberId, drop))
+    send.push(sendRow(row, drop))
   })
 
   const fix = groups.review.filter((review) => review.kind === 'fix').length

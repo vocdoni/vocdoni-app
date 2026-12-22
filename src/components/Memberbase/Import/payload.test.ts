@@ -1,6 +1,6 @@
 import type { Table } from '~components/Spreadsheet/readTable'
 import type { ColumnTarget } from './autoMatch'
-import { buildMembersPayload, extraKeys, sanitiseExtraKey, sendMembers, toRecords, withoutPasswords } from './payload'
+import { buildMembersPayload, extraKeys, sanitiseExtraKey, sendMembers, toRecords } from './payload'
 
 const header = ['Nom', 'Correu', 'Mòbil', 'Naixement', 'Quota 2026', 'Obs.', 'Ignored']
 const rows = [
@@ -101,17 +101,11 @@ describe('buildMembersPayload', () => {
   })
 })
 
-describe('withoutPasswords', () => {
-  it('takes the password out and keeps the other fields', () => {
-    expect(withoutPasswords([{ name: 'Anna', password: 'hash' }])).toEqual([{ name: 'Anna' }])
-  })
-})
-
 describe('sendMembers', () => {
   const members = [{ name: 'Anna', email: 'bad', birthDate: 'x' }, { name: 'Pere' }]
 
-  it('sets the id of an updated row and takes its dropped values out', () => {
-    const sends = [{ row: 0, id: 'm1', drop: ['email' as const, 'birthDate' as const] }, { row: 1 }]
-    expect(sendMembers(members, sends)).toEqual([{ name: 'Anna', id: 'm1' }, { name: 'Pere' }])
+  it('takes the dropped values out and never adds an id', () => {
+    const sends = [{ row: 0, drop: ['email' as const, 'birthDate' as const] }, { row: 1 }]
+    expect(sendMembers(members, sends)).toEqual([{ name: 'Anna' }, { name: 'Pere' }])
   })
 })

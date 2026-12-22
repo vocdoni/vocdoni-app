@@ -7,6 +7,9 @@ const verdict = (status: MemberCheckStatus, extra: Partial<MemberCheckRow> = {})
   ...extra,
 })
 
+// A field the file would change: a changed verdict has one, or it is unchanged
+const CHANGE = { field: 'name', from: 'Ana' }
+
 const noAnswers = (): CheckAnswers => ({ keeps: {}, without: {}, out: new Set() })
 
 const plan = (
@@ -19,16 +22,20 @@ const plan = (
 const groupIdOf = (records: MemberRecord[]) => detectIssues(records).duplicates[0].id
 
 describe('buildCheckPlan groups', () => {
-  it('puts each verdict in its group, and sends the matched members with their id', () => {
+  it('puts each verdict in its group, and sends the matched members without their id', () => {
     const result = plan(
       [{ name: 'Anna' }, { name: 'Pere' }, { name: 'Lluís' }],
-      [verdict('new'), verdict('changed', { memberId: 'm1' }), verdict('unchanged', { memberId: 'm2' })]
+      [
+        verdict('new'),
+        verdict('changed', { memberId: 'm1', changes: [CHANGE] }),
+        verdict('unchanged', { memberId: 'm2' }),
+      ]
     )
     expect(result.groups.new.map((row) => row.row)).toEqual([0])
     expect(result.groups.changed.map((row) => row.row)).toEqual([1])
     expect(result.groups.unchanged.map((row) => row.row)).toEqual([2])
     expect(result.groups.review).toEqual([])
-    expect(result.send).toEqual([{ row: 0 }, { row: 1, id: 'm1' }, { row: 2, id: 'm2' }])
+    expect(result.send).toEqual([{ row: 0 }, { row: 1 }, { row: 2 }])
     expect(result.leftOut).toEqual([])
   })
 
@@ -81,11 +88,11 @@ describe('buildCheckPlan groups', () => {
 describe('buildCheckPlan resolutions', () => {
   it('imports a row without its wrong email, phone or date, and says which values to drop', () => {
     const records = [{ name: 'Anna', email: 'anna@x', phone: '12', birthDate: '1987-02-31' }]
-    const verdicts = [verdict('changed', { memberId: 'm1', invalid: ['email', 'birthDate'] })]
+    const verdicts = [verdict('changed', { memberId: 'm1', invalid: ['email', 'birthDate'], changes: [CHANGE] })]
     const result = plan(records, verdicts, { without: { 0: ['email', 'phone', 'birthDate'] } })
     expect(result.groups.changed).toEqual([{ row: 0, verdict: verdicts[0] }])
     expect(result.groups.review).toEqual([])
-    expect(result.send).toEqual([{ row: 0, id: 'm1', drop: ['email', 'phone', 'birthDate'] }])
+    expect(result.send).toEqual([{ row: 0, drop: ['email', 'phone', 'birthDate'] }])
   })
 
   it('leaves a row open when only one of its two bad fields is dropped', () => {
@@ -232,16 +239,36 @@ describe('buildCheckPlan pending rows', () => {
   })
 })
 
+describe('buildCheckPlan changed without changes', () => {
+  it('counts a changed row with only new labels as unchanged, so the submit does not update it', () => {
+    const result = plan([{ name: 'Anna' }], [{ status: 'changed', memberId: 'm1', newLabels: ['l1'] }])
+    expect(result.groups.changed).toEqual([])
+    expect(result.groups.unchanged).toEqual([
+      { row: 0, verdict: { status: 'changed', memberId: 'm1', newLabels: ['l1'] } },
+    ])
+    expect(result.submit).toEqual({ add: 0, update: 0 })
+    expect(result.send).toEqual([{ row: 0 }])
+  })
+
+  it('counts a changed row with an empty changes list as unchanged', () => {
+    const result = plan([{ name: 'Anna' }], [verdict('changed', { memberId: 'm1', changes: [] })])
+    expect(result.groups.changed).toEqual([])
+    expect(result.counts.unchanged).toBe(1)
+  })
+})
+
 describe('buildCheckPlan after a fix', () => {
   it('moves a fixed row to the group its new verdict gives', () => {
     const before = [{ name: 'Anna', email: 'anna@x' }]
-    expect(plan(before, [verdict('changed', { memberId: 'm1' })]).groups.review).toHaveLength(1)
+    expect(plan(before, [verdict('changed', { memberId: 'm1', changes: [CHANGE] })]).groups.review).toHaveLength(1)
 
     const after = [{ name: 'Anna', email: 'anna@x.org' }]
-    const result = plan(after, [verdict('changed', { memberId: 'm1' })])
-    expect(result.groups.changed).toEqual([{ row: 0, verdict: verdict('changed', { memberId: 'm1' }) }])
+    const result = plan(after, [verdict('changed', { memberId: 'm1', changes: [CHANGE] })])
+    expect(result.groups.changed).toEqual([
+      { row: 0, verdict: verdict('changed', { memberId: 'm1', changes: [CHANGE] }) },
+    ])
     expect(result.groups.review).toEqual([])
-    expect(result.send).toEqual([{ row: 0, id: 'm1' }])
+    expect(result.send).toEqual([{ row: 0 }])
   })
 })
 
@@ -257,7 +284,7 @@ describe('buildCheckPlan counts and the submit button', () => {
     ]
     const verdicts = [
       verdict('new'),
-      verdict('changed', { memberId: 'm1' }),
+      verdict('changed', { memberId: 'm1', changes: [CHANGE] }),
       verdict('unchanged', { memberId: 'm2' }),
       verdict('new'),
       verdict('review', { reason: 'multipleMatches', memberId: 'm3' }),
@@ -276,14 +303,14 @@ describe('buildCheckPlan counts and the submit button', () => {
       leftOut: 2,
       pending: 0,
     })
-    expect(result.send).toEqual([{ row: 0 }, { row: 1, id: 'm1' }, { row: 2, id: 'm2' }, { row: 4 }])
+    expect(result.send).toEqual([{ row: 0 }, { row: 1 }, { row: 2 }, { row: 4 }])
     expect(result.submit).toEqual({ add: 1, update: 1 })
     // m1, m2 and m3 are in the file: 10 - 3
     expect(result.notInFile).toBe(7)
   })
 
   it('never reports a negative number of members left out of the file', () => {
-    const result = plan([{ name: 'Anna' }], [verdict('changed', { memberId: 'm1' })], {}, 0)
+    const result = plan([{ name: 'Anna' }], [verdict('changed', { memberId: 'm1', changes: [CHANGE] })], {}, 0)
     expect(result.notInFile).toBe(0)
   })
 })

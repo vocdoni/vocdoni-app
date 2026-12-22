@@ -114,10 +114,6 @@ export const buildMembersPayload = (
   return { members, sourceRows: rows, europeanDates, dropped }
 }
 
-/** The check reads no passwords: they are stored hashed, so the import's own figures settle them */
-export const withoutPasswords = (members: MembersPayload['members']) =>
-  members.map((member) => Object.fromEntries(Object.entries(member).filter(([key]) => key !== 'password')))
-
 /** Each member's own label ids, by the row it came from; a row with none is left as it is */
 export const withRowLabels = <M extends object>(
   members: M[],
@@ -129,10 +125,9 @@ export const withRowLabels = <M extends object>(
     return labels?.length ? { ...member, labels } : member
   })
 
-/** The members to import: each row's `id` set, and the values it is imported without taken out */
+/** The members to import: the values each row is imported without taken out */
 export const sendMembers = (members: MembersPayload['members'], sends: SendRow[]) =>
   members.map((member, index) => {
-    const { id, drop = [] } = sends[index]
-    const sent = Object.fromEntries(Object.entries(member).filter(([key]) => !drop.some((field) => field === key)))
-    return id ? { ...sent, id } : sent
+    const { drop = [] } = sends[index]
+    return Object.fromEntries(Object.entries(member).filter(([key]) => !drop.some((field) => field === key)))
   })
