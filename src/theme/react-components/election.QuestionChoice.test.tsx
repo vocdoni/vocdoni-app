@@ -1,4 +1,5 @@
 import userEvent from '@testing-library/user-event'
+import type { ComponentProps } from 'react'
 import { fireEvent, render, screen } from '~src/test-utils'
 import { ChoiceCard, electionComponents } from './election'
 
@@ -106,57 +107,61 @@ describe('electionComponents.QuestionChoice', () => {
     expect(focusRule).toBe(true)
   })
 
-  it('opens the image in a modal from a focusable button without selecting the choice', async () => {
-    const user = userEvent.setup()
-    const onSelect = vi.fn()
-    render(
+  describe('with an image', () => {
+    const image = { default: 'https://example.com/kiwi.jpg', thumbnail: 'https://example.com/kiwi-thumb.jpg' }
+    const option = (controlType: 'radio' | 'checkbox', props: Partial<ComponentProps<typeof QuestionChoice>> = {}) => (
       <QuestionChoice
         choice={{ value: 1, title: { default: 'With skin' } } as any}
         value='1'
         label='With skin'
         selected={false}
         disabled={false}
-        controlType='radio'
-        presentation='basic'
-        selectionMode='single'
+        controlType={controlType}
+        presentation='extended'
+        selectionMode={controlType === 'radio' ? 'single' : 'multiple'}
         compact={false}
         hasImage={true}
         canOpenImageModal={true}
-        dataAttrs={{ 'data-layout': 'grid' }}
-        image={{ default: 'https://example.com/kiwi.jpg', thumbnail: 'https://example.com/kiwi-thumb.jpg' }}
-        onSelect={onSelect}
-      />
-    )
-
-    const button = screen.getByRole('button', { name: 'With skin' })
-    button.focus()
-    await user.keyboard('{Enter}')
-
-    expect(await screen.findByRole('button', { name: 'Close' })).toBeInTheDocument()
-    expect(onSelect).not.toHaveBeenCalled()
-  })
-
-  it('leaves the image inert when it cannot be opened', () => {
-    render(
-      <QuestionChoice
-        choice={{ value: 1, title: { default: 'With skin' } } as any}
-        value='1'
-        label='With skin'
-        selected={false}
-        disabled={false}
-        controlType='radio'
-        presentation='basic'
-        selectionMode='single'
-        compact={false}
-        hasImage={true}
-        canOpenImageModal={false}
-        dataAttrs={{ 'data-layout': 'grid' }}
-        image={{ default: 'https://example.com/kiwi.jpg' }}
+        dataAttrs={{ 'data-layout': 'grid', 'data-choice-media': '' }}
+        image={image}
         onSelect={() => {}}
+        {...props}
       />
     )
 
-    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+    it.each(['radio', 'checkbox'] as const)('chooses the option when its image is tapped (%s)', async (controlType) => {
+      const onSelect = vi.fn()
+      render(option(controlType, { onSelect }))
+
+      await userEvent.click(screen.getByAltText('With skin'))
+
+      expect(onSelect).toHaveBeenCalledTimes(1)
+      expect(onSelect).toHaveBeenCalledWith(true)
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+
+    // The SDK sets `canOpenImageModal` once an image has its two sizes: neither the name nor the controls change with it.
+    it.each([
+      ['radio', 'With skin With skin'],
+      ['checkbox', 'With skin'],
+    ] as const)('has one control and the same name with one image size or two (%s)', (controlType, name) => {
+      const { unmount } = render(option(controlType, { canOpenImageModal: false, image: { default: image.default } }))
+      expect(screen.getByRole(controlType)).toHaveAccessibleName(name)
+      unmount()
+
+      render(option(controlType))
+      expect(screen.getByRole(controlType)).toHaveAccessibleName(name)
+      expect(screen.queryByRole('button')).not.toBeInTheDocument()
+    })
+
+    it('shows the thumbnail, or the whole image when that is the only one', () => {
+      const { unmount } = render(option('radio'))
+      expect(screen.getByAltText('With skin')).toHaveAttribute('src', image.thumbnail)
+      unmount()
+
+      render(option('radio', { canOpenImageModal: false, image: { default: image.default } }))
+      expect(screen.getByAltText('With skin')).toHaveAttribute('src', image.default)
+    })
   })
 
   it('reports an unchoose for a chosen radio pressed again only when it is deselectable', () => {

@@ -221,3 +221,36 @@ describe('the voter question error slot', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Pendent de reenviar')
   })
 })
+
+describe("the voter's option with an image", () => {
+  const Choice = slot('QuestionChoice')
+
+  it.each([
+    ['radio', 'single'],
+    ['checkbox', 'multiple'],
+  ])('is chosen by tapping its image (%s)', async (controlType, selectionMode) => {
+    const onSelect = vi.fn()
+    renderSlot(
+      <Choice
+        choice={{ title: { default: 'Piscina' }, value: 0 }}
+        value='0'
+        label='Piscina'
+        image={{ default: 'https://example.com/pool.jpg', thumbnail: 'https://example.com/pool-thumb.jpg' }}
+        compact={false}
+        hasImage
+        canOpenImageModal
+        presentation='extended'
+        selectionMode={selectionMode}
+        selected={false}
+        disabled={false}
+        controlType={controlType}
+        dataAttrs={{ 'data-layout': 'grid', 'data-choice-media': '' }}
+        onSelect={onSelect}
+      />
+    )
+    await userEvent.click(screen.getByAltText('Piscina'))
+    expect(onSelect).toHaveBeenCalledTimes(1)
+    expect(onSelect).toHaveBeenCalledWith(true)
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+})

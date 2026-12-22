@@ -367,14 +367,6 @@ export const QuestionChoice = defineSlotRecipe({
       textStyle: 'body',
       wordBreak: 'break-word',
     },
-
-    modalLabel: {
-      textStyle: 'body',
-    },
-
-    modalDescription: {
-      textStyle: 'body',
-    },
   },
   variants: {
     context: {
