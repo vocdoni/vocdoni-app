@@ -376,6 +376,7 @@
   "end_time": "Endzeit",
   "error": {
     "crash_description": "Lade die Seite neu oder kehre zum Dashboard zurück.",
+    "crash_description_reload": "Lade die Seite neu. Wenn es wieder passiert, versuche es in ein paar Minuten erneut.",
     "crash_title": "Etwas ist schiefgelaufen",
     "go_to_dashboard": "Zum Dashboard",
     "loading_languages": "Fehler beim Laden der Sprachen",

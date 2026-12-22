@@ -13,7 +13,8 @@ const ErrorPage = () => {
   return (
     <AppProviders language={language} followSystem>
       <PublicLayout pathname={pathname}>
-        <ErrorView isNotFound={statusCode === 404} returnHomeHref={returnHomeHref} />
+        {/* Only public pages render on the server, so a failure there offers visitors just a reload */}
+        {statusCode === 404 ? <ErrorView isNotFound returnHomeHref={returnHomeHref} /> : <ErrorView />}
       </PublicLayout>
     </AppProviders>
   )

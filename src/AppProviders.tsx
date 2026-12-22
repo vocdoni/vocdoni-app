@@ -31,12 +31,15 @@ export const AppProviders = ({
   language,
   followSystem,
   primaryColor,
+  returnHomeHref,
 }: PropsWithChildren<{
   queryClient?: QueryClient
   language?: string
   followSystem?: boolean
   /** A branded vote's colour, resolved on the server; replaces PRIMARY_COLOR for this page. */
   primaryColor?: string
+  /** Where the crash screen leads back to. Public pages leave it out: home is the admin sign-in, no use to a voter. */
+  returnHomeHref?: string
 }>) => {
   // Runtime env comes from Vike's globalContext (resolved on the server, passed
   // to the client). resolveAppEnv falls back to defaults if it isn't available
@@ -79,8 +82,6 @@ export const AppProviders = ({
     setActiveI18n(i18nInstance)
   }
 
-  const returnHomeHref = language ? `/${language}` : '/'
-
   return (
     <AppEnvProvider value={appEnv}>
       <I18nextProvider i18n={i18nInstance}>
@@ -98,7 +99,7 @@ export const AppProviders = ({
 
 // The router that would handle the back button crashed with the rest of the tree, and Vike skips
 // re-rendering the same page on popstate, so a fresh page load is the only way to recover there.
-const AppErrorFallback = ({ returnHomeHref }: { returnHomeHref: string }) => {
+const AppErrorFallback = ({ returnHomeHref }: { returnHomeHref?: string }) => {
   useEffect(() => {
     const reload = () => window.location.reload()
     window.addEventListener('popstate', reload)

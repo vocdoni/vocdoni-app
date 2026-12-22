@@ -54,6 +54,15 @@ describe('RoutesProvider', () => {
     expect(createBrowserRouter).toHaveBeenCalledWith(expect.any(Array), expect.objectContaining({ basename: '/en' }))
   })
 
+  it('gives every route tree our crash screen, home and public ones included', async () => {
+    const { RoutesProvider } = await import('./Router')
+
+    render(<RoutesProvider basename='/en' />)
+
+    const [routes] = createBrowserRouter.mock.calls[0] as unknown as [{ path: string; errorElement?: unknown }[]]
+    expect(routes.filter((route) => !route.errorElement)).toEqual([])
+  })
+
   it('hands the router routes to the prefetch provider', async () => {
     const routes = [{ path: '/admin' }]
     createBrowserRouter.mockImplementationOnce(() => ({ id: 'router-routes', dispose, routes }) as never)

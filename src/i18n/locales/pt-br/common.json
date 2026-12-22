@@ -381,6 +381,7 @@
   "end_time": "Horário de encerramento",
   "error": {
     "crash_description": "Recarregue a página ou volte ao painel.",
+    "crash_description_reload": "Recarregue a página. Se acontecer de novo, tente novamente em alguns minutos.",
     "crash_title": "Algo deu errado",
     "go_to_dashboard": "Ir para o painel",
     "loading_languages": "Erro ao carregar os idiomas",

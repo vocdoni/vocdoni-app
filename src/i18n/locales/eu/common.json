@@ -376,6 +376,7 @@
   "end_time": "Amaiera-ordua",
   "error": {
     "crash_description": "Kargatu berriro orria edo itzuli Dashboard-era.",
+    "crash_description_reload": "Kargatu berriro orria. Berriz gertatzen bada, saiatu minutu batzuk barru.",
     "crash_title": "Zerbait gaizki joan da",
     "go_to_dashboard": "Joan Dashboard-era",
     "loading_languages": "Errorea hizkuntzak kargatzean",

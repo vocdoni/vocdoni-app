@@ -20,7 +20,7 @@ export const Providers = ({ basename, language }: { basename?: string; language?
     <LocalizedProviders initialLanguage={language} />
   ) : (
     // Non-localized entry (e.g. the legacy SPA mount): keep the previous behavior.
-    <AppProviders>
+    <AppProviders returnHomeHref='/'>
       <RoutesProvider basename={basename} />
     </AppProviders>
   )
@@ -110,7 +110,7 @@ const LocalizedProviders = ({ initialLanguage }: { initialLanguage: string }) =>
 
   return (
     <LanguageRoutingContext.Provider value={routingValue}>
-      <AppProviders language={language}>
+      <AppProviders language={language} returnHomeHref={`/${language}`}>
         <RoutesProvider basename={`/${language}`} />
       </AppProviders>
     </LanguageRoutingContext.Provider>
