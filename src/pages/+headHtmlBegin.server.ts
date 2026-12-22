@@ -4,10 +4,10 @@ import { normalizeLanguages } from '~src/app-env'
 import type { AppEnv } from '~src/app-env-build'
 import { colorModeScript, isPublicHomePath, isVoterPageId } from '~theme/color-mode-script'
 
-// The host the browser sees (window.location.hostname on the client): the proxy's forwarded host or the request's
-// own, first hop, port stripped.
+// The host the browser sees (window.location.hostname on the client): the proxy's forwarded host
+// (only when TRUST_PROXY=true) or the request's own, first hop, port stripped.
 const requestHostname = (headers: PageContextServer['headers']) =>
-  String(headers?.['x-forwarded-host'] || headers?.host || '')
+  String((process.env.TRUST_PROXY === 'true' ? headers?.['x-forwarded-host'] : undefined) || headers?.host || '')
     .split(',')[0]
     .trim()
     .replace(/:\d+$/, '')

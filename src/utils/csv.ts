@@ -26,15 +26,20 @@ const PLAIN: CsvDialect = { delimiter: ',', decimal: '.' }
 export const toCsv = (rows: ReadonlyArray<ReadonlyArray<string | number>>, dialect: CsvDialect = PLAIN): string =>
   `\uFEFF${rows.map((row) => row.map((value) => cell(value, dialect)).join(dialect.delimiter)).join('\r\n')}\r\n`
 
-/** Hands the browser a text file to save. */
-export const downloadTextFile = (name: string, content: string, type: string) => {
-  const url = URL.createObjectURL(new Blob([content], { type }))
+/** Saves a file the app built in the browser, under `fileName`. */
+export const downloadBlob = (blob: Blob, fileName: string) => {
+  const url = URL.createObjectURL(blob)
   const anchor = document.createElement('a')
   anchor.href = url
-  anchor.download = name
+  anchor.download = fileName
   anchor.rel = 'noopener noreferrer'
   document.body.appendChild(anchor)
   anchor.click()
   anchor.remove()
+  // Some browsers start the download after the click returns
   window.setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
+
+/** Hands the browser a text file to save. */
+export const downloadTextFile = (name: string, content: string, type: string) =>
+  downloadBlob(new Blob([content], { type }), name)

@@ -1,4 +1,4 @@
-import type { i18n as I18nInstance } from 'i18next'
+import i18next, { type i18n as I18nInstance } from 'i18next'
 import { setActiveI18n } from '~i18n/active-language'
 import { api, ApiError, configureApiBaseUrl, getApiErrorMessage } from './api'
 
@@ -85,5 +85,29 @@ describe('api() language parameter', () => {
 
     // vitest.setup initializes the shared instance as English.
     expect(langOfLastRequest()).toBe('en')
+  })
+})
+
+describe('api() proxy errors', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+    setActiveI18n(undefined)
+  })
+
+  it('reports a non-JSON error body in the language on screen', async () => {
+    // A localized route (/ca/...) renders with its own instance while the singleton stays English.
+    const ca = i18next.createInstance()
+    await ca.init({
+      lng: 'ca',
+      defaultNS: 'common',
+      resources: { ca: { common: { error: { service_unavailable: 'El servei no està disponible' } } } },
+    })
+    setActiveI18n(ca)
+    configureApiBaseUrl('https://saas-api.example.test')
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('<html>503</html>', { status: 503 }))
+
+    const error = await api('users/me').catch((e: unknown) => e)
+
+    expect(getApiErrorMessage(error)).toBe('El servei no està disponible')
   })
 })

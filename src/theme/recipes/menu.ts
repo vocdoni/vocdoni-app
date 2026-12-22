@@ -86,6 +86,8 @@ export const Menu = defineSlotRecipe({
           color: 'fg',
           _icon: { boxSize: { base: '4.5', lg: '4' }, color: 'fg.subtle' },
           '&[data-danger]': { color: 'danger.action', _icon: { color: 'danger.action' } },
+          // An item with a second line (`ResponsiveMenuItem.description`): as tall as its two lines, its icon on the first.
+          '&[data-described]': { h: 'auto', py: '2', alignItems: 'flex-start', _icon: { mt: '0.5' } },
         },
         separator: {
           display: { base: 'none', lg: 'block' },

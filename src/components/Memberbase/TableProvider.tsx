@@ -3,7 +3,6 @@ import { createContext, ReactNode, useContext, useEffect, useState } from 'react
 export type TableColumn = {
   id: string
   label: string
-  visible?: boolean
 }
 
 type TableProviderProps = {
@@ -21,40 +20,19 @@ export type SelectedRow = {
   id: string
   name: string
   surname: string
+  email: string
+  memberNumber: string
+  labels?: string[]
 }
 
-const STORAGE_KEY = 'table_columns_visibility'
-
-const getStoredVisibleIds = (): Set<string> | null => {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY)
-    if (!saved) return null
-    return new Set<string>(JSON.parse(saved))
-  } catch (e) {
-    console.warn('Error reading column visibility from localStorage:', e)
-    return null
-  }
-}
-
-const computeColumns = (params: {
-  initialColumns: TableColumn[]
-  prevColumns?: TableColumn[]
-  storedVisibleIds?: Set<string> | null
-}): TableColumn[] => {
-  const { initialColumns, prevColumns, storedVisibleIds } = params
-
-  const prevVisibility = prevColumns ? new Map(prevColumns.map((c) => [c.id, c.visible])) : null
-
-  return initialColumns.map((column) => {
-    const visible =
-      (prevVisibility?.has(column.id) ? prevVisibility.get(column.id) : undefined) ??
-      (storedVisibleIds ? storedVisibleIds.has(column.id)! : undefined) ??
-      column.visible !== false
-
-    // a stored visible id must never surface the password, which the API never returns
-    return { ...column, visible: column.id === 'password' ? false : visible }
-  })
-}
+const toSelectedRow = ({ id, name, surname, email, memberNumber, labels }: SelectedRow): SelectedRow => ({
+  id,
+  name,
+  surname,
+  email,
+  memberNumber,
+  labels,
+})
 
 const useTableProvider = ({
   data = [],
@@ -65,38 +43,43 @@ const useTableProvider = ({
   initialColumns,
 }: Omit<TableProviderProps, 'children'>) => {
   const [selectedRows, setSelectedRows] = useState<SelectedRow[]>([])
+  // The whole filter is selected, not just the rows on screen: bulk actions resolve its ids.
+  const [allMatching, setAllMatching] = useState(false)
+  // Set when unticking a row left that mode, so the selection bar can say the rest of the filter is no longer selected.
+  const [leftAllMatching, setLeftAllMatching] = useState(false)
   // Rows are on screen while a fetch replaces them (a refetch, or placeholder rows of a new page or sort).
   const isUpdatingRows = isFetching && data.length > 0
-  const [columns, setColumnsState] = useState<TableColumn[]>(() => {
-    const storedVisibleIds = getStoredVisibleIds()
-    return computeColumns({ initialColumns, storedVisibleIds })
-  })
 
-  // Sync stored columns when the source definitions (e.g., translations) change while keeping visibility.
+  // The selected rows keep the labels they were picked with out of date, so they follow the list as it reloads.
   useEffect(() => {
-    setColumnsState((prev) => computeColumns({ initialColumns, prevColumns: prev }))
-  }, [initialColumns])
+    setSelectedRows((prev) => {
+      let changed = false
+      const next = prev.map((row) => {
+        const fresh = data.find((item) => item.id === row.id)
+        if (!fresh || (fresh.labels ?? []).join() === (row.labels ?? []).join()) return row
+        changed = true
+        return { ...row, labels: fresh.labels }
+      })
+      return changed ? next : prev
+    })
+  }, [data])
 
-  const setColumns = (updatedColumns: TableColumn[]) => {
-    const visibleIds = updatedColumns.filter((column) => column.visible).map((column) => column.id)
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(visibleIds))
-    } catch (e) {
-      console.warn('Error saving column visibility to localStorage:', e)
-    }
-    setColumnsState(updatedColumns)
-  }
+  // Every member the filter matches counts as selected, on any page.
+  const isSelected = (id: string) => allMatching || selectedRows.some((row) => row.id === id)
 
-  const isSelected = (id: string) => selectedRows.some((row) => row.id === id)
-
-  const allVisibleSelected = data.length && data.every((item) => isSelected(item.id))
+  const allVisibleSelected = allMatching || (data.length && data.every((item) => isSelected(item.id)))
   const someSelected = selectedRows.length > 0 && !allVisibleSelected
 
   const toggleAll = (checked: boolean) => {
+    setAllMatching(false)
+    setLeftAllMatching(false)
+    // Unticking the page in "all N" mode clears the selection: only the rows of other pages would be left.
+    if (!checked && allMatching) {
+      setSelectedRows([])
+      return
+    }
     if (checked) {
-      const newSelections = data
-        .filter((item) => !isSelected(item.id))
-        .map(({ id, name, surname }) => ({ id, name, surname }))
+      const newSelections = data.filter((item) => !isSelected(item.id)).map(toSelectedRow)
       setSelectedRows((prev) => [...prev, ...newSelections])
     } else {
       const visibleIds = new Set(data.map((item) => item.id))
@@ -105,17 +88,46 @@ const useTableProvider = ({
   }
 
   const toggleOne = (id: string, checked: boolean) => {
+    setAllMatching(false)
+    // Unticking one row of "all N" keeps the rows on this page minus that one, not the few ticked on earlier pages.
+    if (!checked && allMatching) {
+      setSelectedRows(data.filter((item) => item.id !== id).map(toSelectedRow))
+      setLeftAllMatching(true)
+      return
+    }
     if (checked) {
+      setLeftAllMatching(false)
       const item = data.find((i) => i.id === id)
       if (item) {
-        setSelectedRows((prev) => [...prev, { id: item.id, name: item.name, surname: item.surname }])
+        setSelectedRows((prev) => [...prev, toSelectedRow(item)])
       }
     } else {
       setSelectedRows((prev) => prev.filter((row) => row.id !== id))
     }
   }
 
-  const resetSelectedRows = () => setSelectedRows([])
+  const selectAllMatching = () => {
+    setLeftAllMatching(false)
+    setAllMatching(true)
+  }
+
+  // Brings the selected rows' labels in step with a change made from the table, on any page.
+  const applyLabelChange = (memberIds: string[], labelId: string, adding: boolean) => {
+    const ids = new Set(memberIds)
+    setSelectedRows((prev) =>
+      prev.map((row) => {
+        if (!ids.has(row.id)) return row
+        const others = (row.labels ?? []).filter((id) => id !== labelId)
+        return { ...row, labels: adding ? [...others, labelId] : others }
+      })
+    )
+  }
+
+  const resetSelectedRows = () => {
+    setSelectedRows([])
+    setAllMatching(false)
+    setLeftAllMatching(false)
+  }
 
   return {
     data,
@@ -125,14 +137,17 @@ const useTableProvider = ({
     isPlaceholderData,
     isUpdatingRows,
     selectedRows,
+    allMatching,
+    leftAllMatching,
     allVisibleSelected,
     someSelected,
+    selectAllMatching,
+    applyLabelChange,
     resetSelectedRows,
     isSelected,
     toggleAll,
     toggleOne,
-    columns,
-    setColumns,
+    columns: initialColumns,
   }
 }
 

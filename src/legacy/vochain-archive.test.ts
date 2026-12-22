@@ -47,6 +47,16 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+describe('getVochainGatewayUrl', () => {
+  it('uses the SDK gateway of each network, and its own for TRY, which the SDK does not know', () => {
+    expect(getVochainGatewayUrl('prod')).toBe('https://api.vocdoni.io/v2')
+    expect(getVochainGatewayUrl('stg')).toBe('https://api-stg.vocdoni.net/v2')
+    expect(getVochainGatewayUrl('dev')).toBe('https://api-dev.vocdoni.net/v2')
+    expect(getVochainGatewayUrl('try')).toBe('https://api-try.vocdoni.net/v2')
+    expect(getVochainGatewayUrl('unknown')).toBe('https://api-dev.vocdoni.net/v2')
+  })
+})
+
 describe('isLegacyProcessId', () => {
   it('matches 64-hex vochain ids with or without 0x and rejects Mongo ids', () => {
     expect(isLegacyProcessId(rawElection.electionId)).toBe(true)
@@ -99,6 +109,17 @@ describe('fetchLegacyElection', () => {
     vi.restoreAllMocks()
     mockFetchJson({ ...rawElection, status: 'READY', startDate: '2020-01-01T00:00:00Z' })
     expect((await fetchLegacyElection(gateway, rawElection.electionId)).status).toBe('ONGOING')
+  })
+
+  it('passes an AbortSignal timeout to gateway fetch requests', async () => {
+    const fetchSpy = mockFetchJson(rawElection)
+
+    await fetchLegacyElection(gateway, rawElection.electionId)
+
+    expect(fetchSpy).toHaveBeenCalledWith(
+      `${gateway}/elections/${rawElection.electionId}`,
+      expect.objectContaining({ signal: expect.any(AbortSignal) })
+    )
   })
 
   it('throws VochainNotFoundError on gateway 404s and non-legacy ids', async () => {
@@ -192,5 +213,32 @@ describe('fetchLegacyOrganizationElections', () => {
       `${gateway}/elections?organizationId=3d500f14d30d468baee8f4125b02e93697d5d5ee&page=0`
     )
     expect(fetchSpy).toHaveBeenCalledTimes(2)
+  })
+
+  it('reads a page past the last one (404 code 4057) as an empty page', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify({ code: 4057, error: 'page not found' }), { status: 404 }) as Response
+    )
+
+    const page = await fetchLegacyOrganizationElections(gateway, rawElection.organizationId, 3)
+
+    expect(page.elections).toEqual([])
+    expect(page.pagination).toEqual({
+      totalItems: undefined,
+      previousPage: null,
+      currentPage: 3,
+      nextPage: null,
+      lastPage: 3,
+    })
+  })
+
+  it('still throws VochainNotFoundError for an unknown organization (404 code 4006)', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify({ code: 4006, error: 'organization not found' }), { status: 404 }) as Response
+    )
+
+    await expect(fetchLegacyOrganizationElections(gateway, rawElection.organizationId, 0)).rejects.toBeInstanceOf(
+      VochainNotFoundError
+    )
   })
 })

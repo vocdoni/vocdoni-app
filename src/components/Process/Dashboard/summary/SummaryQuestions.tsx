@@ -13,6 +13,7 @@ import { Routes } from '~src/router/routes'
 import { isLegacyProcess } from '~src/types/voting-process'
 import { ChevronRightIcon, LockIcon } from '~theme/icons'
 import { AnalyticsEvents, trackAnalyticsEvent } from '~utils/analytics'
+import { withServedCounts } from '~utils/question-tally'
 import { isSettledQuestion } from '~utils/vote-state'
 import { ByQuestionCard } from './by-question/ByQuestionCard'
 import { AllAtOnceRow, showsTally } from './QuestionRows'
@@ -87,11 +88,12 @@ export const SummaryQuestions = ({ model }: { model: SummaryModel }) => {
     const served = new Map((results?.questions ?? []).map((entry) => [entry.questionId, entry]))
     return election.questions.map((question): VotingProcessQuestion => {
       const tally = served.get(question.id)
-      if (!tally?.results?.length) return question
+      const counted = withServedCounts(question.results, tally)
+      if (!tally?.results?.length) return counted === question.results ? question : { ...question, results: counted }
       return {
         ...question,
         results: {
-          ...question.results,
+          ...counted,
           results: tally.results,
           finalResults: tally.finalResults ?? question.results?.finalResults,
           voteCount: question.results?.voteCount ?? tally.voteCount,

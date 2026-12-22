@@ -23,6 +23,7 @@ const IntegratorsSignin = () => {
       signUpRoute={Routes.integrators.signUp}
       recoveryRoute={Routes.integrators.recovery}
       verifyNextRoute={Routes.integrators.base}
+      googleRegisteredRoute={Routes.integrators.base}
     />
   )
 }

@@ -99,6 +99,11 @@
     "weight": "Your voting power is: "
   },
   "csp": {
-    "authenticate": "Identify"
+    "authenticate": "Identify",
+    "errors": {
+      "code_rejected": "The code is not valid or has expired. Check it or start over to get a new one.",
+      "resend_expired": "This code has expired. Start over to get a new one.",
+      "resend_limit": "Resend limit reached. The code you received is still valid: enter it to continue."
+    }
   }
 }

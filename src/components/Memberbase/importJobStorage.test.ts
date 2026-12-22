@@ -1,4 +1,23 @@
-import { getStoredImportJobId, setStoredImportJobId } from './importJobStorage'
+import { getStoredImportJobId, readAccountId, setStoredImportJobId } from './importJobStorage'
+
+describe('readAccountId', () => {
+  beforeEach(() => {
+    localStorage.clear()
+  })
+
+  it('prefers the signed-in address', () => {
+    localStorage.setItem('signerAddress', '0xdef')
+
+    expect(readAccountId('0xabc')).toBe('0xabc')
+  })
+
+  it('falls back to the last signer stored while the address loads', () => {
+    localStorage.setItem('signerAddress', '0xdef')
+
+    expect(readAccountId(undefined)).toBe('0xdef')
+    expect(readAccountId(null)).toBe('0xdef')
+  })
+})
 
 describe('importJobStorage', () => {
   beforeEach(() => {

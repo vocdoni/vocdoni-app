@@ -31,13 +31,19 @@
     "code_sent": "Codi de verificació enviat",
     "contact_match_help": "Ha de coincidir amb el registrat al sistema",
     "errors": {
+      "code_locked": "Massa codis incorrectes. Torna enrere i identifica't de nou per rebre'n un de nou.",
       "code_rejected": "El codi no és vàlid o ha caducat. Revisa'l o torna a començar per obtenir-ne un de nou.",
+      "code_superseded": "Aquest codi és d'un missatge anterior i ha caducat. Fes servir el codi de l'últim.",
+      "code_wrong": "El codi no és correcte. Revisa els dígits i torna-ho a provar.",
       "credentials_or_password_incorrect": "No hem pogut verificar la teva identitat. Comprova les teves credencials i la teva contrasenya i torna-ho a provar.",
       "missing_data": "Omple tots els camps.",
       "participant_not_found": "El votant no figura al cens o les credencials proporcionades són incorrectes.",
       "requests_on_cooldown": "Hi ha massa sol·licituds. Si us plau, espera un moment abans de tornar-ho a provar.",
-      "resend_limit": "No pots demanar més codis per a aquest intent. Torna a començar per obtenir-ne un de nou.",
+      "requests_on_cooldown_seconds_many": "Espera {{count}} segons abans de tornar-lo a demanar.",
+      "requests_on_cooldown_seconds_one": "Espera {{count}} segon abans de tornar-lo a demanar.",
+      "requests_on_cooldown_seconds_other": "Espera {{count}} segons abans de tornar-lo a demanar.",
       "resend_expired": "Aquest codi ha caducat. Torna a començar per obtenir-ne un de nou.",
+      "resend_limit": "Has arribat al límit de reenviaments. El codi que has rebut encara és vàlid: introdueix-lo per continuar.",
       "too_many_attempts": "Massa intents. Torna-ho a provar més tard.",
       "too_many_attempts_hours_many": "Massa intents. Torna-ho a provar d'aquí a {{count}} hores.",
       "too_many_attempts_hours_one": "Massa intents. Torna-ho a provar d'aquí a {{count}} hora.",
@@ -68,6 +74,7 @@
       "footer": "Si tens cap problema, contacta amb la teva organització.",
       "helper": "Hem enviat un codi al telèfon o al correu electrònic indicats. Si has triat el correu electrònic, revisa també la carpeta de correu brossa.",
       "resend": "Torna a enviar el codi",
+      "resend_cooldown": "Pots tornar-lo a demanar d'aquí a {{count}} s",
       "resend_failed": "No s'ha pogut tornar a enviar el codi",
       "resend_failed_detail": "No s'ha pogut tornar a enviar el codi: {{ detail }}",
       "resend_success": "Codi tornat a enviar correctament",
@@ -92,13 +99,22 @@
     "vote_no_open_questions": "Ara mateix aquestes preguntes no estan obertes per votar. Torna-ho a provar quan s'obrin.",
     "vote_closed_question": "La votació d'aquesta pregunta està tancada.",
     "vote_closed_questions": "La votació d'aquestes preguntes està tancada.",
+    "vote_not_votable_question": "Ara mateix no es pot votar aquesta pregunta.",
+    "vote_not_votable_questions": "Ara mateix no es poden votar aquestes preguntes.",
+    "vote_dropped_question": "La teva resposta a la pregunta {{ number }} no s'ha comptat: ja no es pot votar.",
+    "vote_dropped_question_not_votable": "La teva resposta a la pregunta {{ number }} no s'ha comptat: ara mateix no es pot votar.",
     "vote_partial": "Només s'ha emès una part del teu vot: s'han registrat {{ cast }} de {{ total }} preguntes. {{ detail }} Torna a enviar-lo per reintentar les que han fallat.",
     "vote_unconfirmed": "Encara no s'ha pogut confirmar el teu vot. És possible que s'hagi registrat igualment: torna-ho a enviar d'aquí a un moment per comprovar-ho.",
     "vote_eligibility_changed": "El teu dret a votar ha canviat des que es va mostrar la papereta. Revisa les teves respostes i torna a votar.",
     "vote_ineligible_question": "No tens dret a votar en aquesta pregunta.",
     "vote_ineligible_questions": "No tens dret a votar en les preguntes que queden.",
     "wrong_data_description": "Les dades especificades no són correctes",
-    "wrong_data_title": "Dades incorrectes"
+    "wrong_data_title": "Dades incorrectes",
+    "invalid_ballot": "El teu vot ha estat rebutjat perquè no segueix les regles de la pregunta, així que no s'ha emès. Posa't en contacte amb l'organització.",
+    "vote_already_voted_question": "Ja has votat en aquesta pregunta.",
+    "vote_already_voted_questions": "Ja has votat en aquestes preguntes.",
+    "vote_refused_unavailable": "La votació anònima no està disponible temporalment. Torna-ho a provar més tard.",
+    "vote_refused_unknown_election": "La teva papereta inclou una pregunta que no forma part d'aquesta votació. Torna a carregar la pàgina i torna-ho a provar."
   },
   "pagination": {
     "next": "Següent",
@@ -186,6 +202,7 @@
     "voted_description": "Per verificar el teu vot, pots utilitzar aquesta identificació única: {{ id }}",
     "voted_question_description": "L'identificador del teu vot per a «{{ title }}» és {{ id }}.",
     "voted_title": "El teu vot s'ha registrat amb èxit!",
-    "weight": "El teu poder de vot és: "
+    "weight": "El teu poder de vot és: ",
+    "blank_exclusive": "Triar-ho esborra les altres opcions."
   }
 }
