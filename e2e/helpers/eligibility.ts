@@ -18,8 +18,12 @@ export const restrictQuestions = async (
   const [address] = await saas.getOrganizationAddresses(token)
   const client = new VocdoniApiClient({ apiUrl, authToken: token })
 
-  const { members } = await client.organizations.listMembers(address)
-  const memberIdByNumber = new Map(members.map((member) => [member.memberNumber, member.id]))
+  const memberIdByNumber = new Map<string | undefined, string | undefined>()
+  for (let page: number | null = 1; page; ) {
+    const { members, pagination } = await client.organizations.listMembers(address, page)
+    for (const member of members) memberIdByNumber.set(member.memberNumber, member.id)
+    page = pagination.nextPage
+  }
   const process = await client.elections.get(processId)
 
   for (const [index, memberNumbers] of eligible.entries()) {

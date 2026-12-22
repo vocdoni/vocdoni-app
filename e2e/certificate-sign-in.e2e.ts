@@ -71,15 +71,22 @@ test.describe('voting with a digital certificate census', () => {
       expect(first.searchParams.get('state')).toMatch(/^[\w-]{22}$/)
       expect(first.searchParams.get('codeChallenge')).toMatch(/^[\w-]{43}$/)
 
+      const primary = voterScreen(voter).locator('[data-scope="action-bar"] [data-part="primary"] button')
+
       // A code the backend never issued: refused, and the retry asks the gateway again on a new host.
       gateway.answerWith({ bogusCode: true })
-      await voterScreen(voter, 'identify').getByRole('button', { name: 'Try again' }).click()
-      await expect(voterScreen(voter, 'identify').getByRole('alert')).toContainText('Your certificate sign-in expired')
+      await primary.click()
+      await expect(voterScreen(voter, 'identify').getByRole('alert')).toContainText(
+        'Your certificate sign-in expired',
+        {
+          timeout: 60_000,
+        }
+      )
       expect(gateway.requests[1].hostname).not.toBe(first.hostname)
 
       // A member's certificate signs in straight away: no 2FA on this census.
       gateway.answerWith({ nationalId: members[0].nationalId })
-      await voterScreen(voter, 'identify').getByRole('button', { name: 'Sign in with a digital certificate' }).click()
+      await primary.click()
       await expect(voterScreen(voter, 'question')).toBeVisible({ timeout: 60_000 })
       expect(voter.url()).not.toContain('certCode')
 

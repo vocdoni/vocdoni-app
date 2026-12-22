@@ -65,8 +65,8 @@ const setUp = async (
  * One per screen, from the summary: opens each question in turn, which leaves the voter on the summary, and votes it
  * from there. Each cast leaves nothing else votable, so it lands on the summary again.
  */
-const castEachInTurn = async (page: Page, voter: Page, processId: string, from = 0) => {
-  for (let index = from; index < QUESTIONS.length; index++) {
+const castEachInTurn = async (page: Page, voter: Page, processId: string) => {
+  for (let index = 0; index < QUESTIONS.length; index++) {
     await openQuestion(page, processId, index)
     await expect(summaryVote(voter, index)).toBeVisible(AUTO)
     await summaryVote(voter, index).click()

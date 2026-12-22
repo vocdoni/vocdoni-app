@@ -41,8 +41,9 @@ running just reuses it.
 The compose project is `vocdoni-app-integration`, whichever checkout starts it.
 To run a second stack on the same machine, set `COMPOSE_PROJECT_NAME` to another
 name as well as the three ports, in every shell that runs `up`, the suite or
-`down`: containers and volumes are per project. With the ports alone, `up` reuses
-the stack that is already running and `down` removes it.
+`down`: containers and volumes are per project. With the ports alone, `up` takes
+over the stack that is already running, recreating its api and inbox on the new
+ports, and `down` removes it.
 
 To point the app at it:
 

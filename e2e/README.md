@@ -100,8 +100,8 @@ export INTEGRATION_HOST_PORT=18080 INTEGRATION_MAILHOG_PORT=18025 INTEGRATION_AP
 ```
 
 Without the name, every checkout shares the project `vocdoni-app-integration`:
-a second `up` reuses the first stack whatever its ports, and its `down` removes
-that stack and its volumes.
+a second `up` takes over the first stack, recreating its api and inbox on the
+new ports, and its `down` removes that stack and its volumes.
 
 ## When everything suddenly fails
 
