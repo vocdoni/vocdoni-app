@@ -92,30 +92,6 @@ vi.mock('~utils/images/prepare', async (importOriginal) => ({
   prepareOptionImage: prepare,
 }))
 
-// Stands for the card, with its roles and names
-vi.mock('~components/Layout/Uploader', async () => {
-  const { retryButtonId, useOptionImage } = await import('./OptionImages/useOptionImages')
-  const ImageUploader = ({ name }: { name: string }) => {
-    const [question, option] = name.match(/\d+/g).map(Number)
-    const { image, slot, slotId, pick, retry, remove } = useOptionImage(question, option)
-    return (
-      <div role='group' aria-label={`Image for option ${option + 1}`}>
-        <img alt='' src={slot.pending ?? image?.thumbnail ?? image?.default} />
-        <input type='file' onChange={(event) => pick(event.target.files[0])} />
-        {slot.status === 'failed' && (
-          <button type='button' id={retryButtonId(slotId)} onClick={retry}>
-            Try again
-          </button>
-        )}
-        <button type='button' onClick={remove}>
-          Remove image
-        </button>
-      </div>
-    )
-  }
-  return { ImageUploader }
-})
-
 const createPath = '/admin/processes/create'
 const draftId = '6650f0c0c0c0c0c0c0c0c0c0'
 
@@ -320,13 +296,36 @@ describe('an image that is uploading ends in its own option', () => {
   })
 })
 
+it('shows the very cut that is sent, then the stored one, and saves both URLs in the order of the answer', async () => {
+  const image = { whole: new File(['the whole image'], 'whole'), cut: new File(['its cut'], 'cut') }
+  prepare.mockResolvedValueOnce(image)
+  const shown = new Map<string, unknown>()
+  URL.createObjectURL = (blob) => {
+    shown.set('blob:the-cut', blob)
+    return 'blob:the-cut'
+  }
+  await openWizard()
+  const uploaded = await upload('A')
+
+  expect(shown.get(card('A').picture())).toBe(image.cut)
+  const { body } = auth.bearedFetch.mock.calls.find(([path]) => path === 'storage')[1]
+  expect(body.getAll('file').map(({ size }: File) => size)).toEqual([image.whole.size, image.cut.size])
+
+  await uploaded.store()
+  expect(card('A').picture()).toBe(storedImage(1).thumbnail)
+  await press('Save')
+  await waitFor(() => expect(lastSavedImages()).toEqual([[storedImage(1), undefined]]))
+})
+
 it.each([
-  ['that has just been stored', undefined, true],
+  ['that has just been stored', undefined, async () => (await upload('A')).store()],
+  ['that failed', undefined, async () => (await upload('A')).fail()],
+  ['whose replacement failed', older, async () => (await upload('A')).fail()],
   // Its options have no slot
-  ['of a draft that was opened', older, false],
-])('an image %s is not saved any more once it is removed', async (_, image, uploadsIt) => {
+  ['of a draft that was opened', older, async () => {}],
+])('an image %s is not saved any more once it is removed', async (_, image, prepareCard) => {
   await openWizard(draftWith(draftQuestion('Q1', ['A', 'B'], { image })))
-  if (uploadsIt) await (await upload('A')).store()
+  await prepareCard()
 
   await card('A').remove()
   await press('Save')
@@ -691,10 +690,14 @@ describe('leaving while an image uploads', () => {
       const image = await upload('A')
 
       await release()
+      // Moving the focus saves too, and that save does have the image: held, it is not what is tested
+      holdNextSave()
       await image.store()
       await goElsewhere(router)
 
       await waitFor(() => expect(leaveDialog()).toBeInTheDocument())
+      await settle()
+      expect(leaveDialog()).toBeInTheDocument()
       expect(router.state.location.pathname).toBe(createPath)
     })
 

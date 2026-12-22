@@ -17,9 +17,10 @@ import { useTranslation } from 'react-i18next'
 import { AddIcon, DeleteIcon, DragHandleIcon } from '~theme/icons'
 import { DashboardBox } from '~components/Dashboard/Contents'
 import Editor from '~components/Editor'
-import { ImageUploader } from '~components/Layout/Uploader'
 import { DragHandle } from '~components/ui/DragHandle'
+import { Tooltip } from '~components/ui/Tooltip'
 import { Process } from '../common'
+import { OptionImageField } from '../OptionImages/OptionImageField'
 
 const ExtendedQuestionEditor = ({
   index,
@@ -97,6 +98,7 @@ const SortableExtendedOption = ({
     transition,
     opacity: isDragging ? 0.5 : 1,
   }
+  const removeLabel = t('process_create.remove_option', { defaultValue: 'Remove option' })
 
   return (
     <div ref={setNodeRef} style={style}>
@@ -110,25 +112,24 @@ const SortableExtendedOption = ({
 
         {/* Trash button */}
         {fieldsLength > 2 && (
-          <IconButton
-            aria-label={t('process_create.remove_option', { defaultValue: 'Remove option' })}
-            size='sm'
-            variant='danger'
-            onClick={onRemove}
-            position='absolute'
-            top='2'
-            right='2'
-            zIndex='contents'
-          >
-            <Icon as={DeleteIcon} />
-          </IconButton>
+          <Tooltip content={removeLabel} showArrow>
+            <IconButton
+              aria-label={removeLabel}
+              size='xs'
+              variant='over-media'
+              data-danger=''
+              onClick={onRemove}
+              position='absolute'
+              top='2'
+              right='2'
+              zIndex='contents'
+            >
+              <Icon as={DeleteIcon} />
+            </IconButton>
+          </Tooltip>
         )}
 
-        <Box data-choice-media>
-          {/* Image uploader */}
-          <ImageUploader name={`questions.${questionIndex}.options.${optionIndex}.image`} borderTopRadius='sm' />
-        </Box>
-        <Box data-choice-body>
+        <OptionImageField questionIndex={questionIndex} optionIndex={optionIndex}>
           {/* Title */}
           <FormControl invalid={!!errors.questions?.[questionIndex]?.options?.[optionIndex]?.option}>
             <Input
@@ -160,7 +161,7 @@ const SortableExtendedOption = ({
               />
             )}
           />
-        </Box>
+        </OptionImageField>
       </Box>
     </div>
   )

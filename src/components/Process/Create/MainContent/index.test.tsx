@@ -25,10 +25,6 @@ vi.mock('~components/Editor', () => ({
   default: () => <div data-testid='editor' />,
 }))
 
-vi.mock('~components/Layout/Uploader', () => ({
-  ImageUploader: () => <div data-testid='image-uploader' />,
-}))
-
 type HarnessProps = {
   questionCount: number
   startPaused?: boolean
