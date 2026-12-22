@@ -9,6 +9,7 @@ import { useVoteText } from '~i18n/use-vote-text'
 import { getPublicProcessPath } from '~src/ssr/public-pages'
 import { ChevronRightIcon } from '~theme/icons'
 import { quantity } from '~utils/numbers'
+import { showsOpenSetTogether } from '~utils/voter-layout'
 import { BallotQuestion } from './ballot/BallotQuestion'
 import { BallotStatus } from './ballot/BallotStatus'
 import { SummaryCardHeader } from './summary/SummaryCardHeader'
@@ -44,6 +45,9 @@ const BallotPaper = ({ model }: { model: SummaryModel }) => {
   const styles = useSlotRecipe({ key: 'ballotPaper' })()
   const { election, byQuestion, state, secret } = model
   const count = election.questions.length
+  // Together, the count stays plain: the mode line already says the questions open together.
+  const together = showsOpenSetTogether(election)
+  const togetherSet = byQuestion && together
   const description = text(election.description)?.trim()
   const overwrite = shared(election.questions.map((question) => !!question.ballotProtocol?.maxVoteOverwrites))
   let results: string
@@ -63,9 +67,13 @@ const BallotPaper = ({ model }: { model: SummaryModel }) => {
     {
       id: 'mode',
       label: t('votes.ballot.label.mode', { defaultValue: 'How they are voted' }),
-      value: byQuestion
-        ? t('votes.ballot.mode.by_question', { defaultValue: 'Question by question, as they open' })
-        : t('votes.ballot.mode.all', { defaultValue: 'All at once, on a single ballot' }),
+      value: !byQuestion
+        ? together
+          ? t('votes.ballot.mode.all_together', { defaultValue: 'All at once, on one screen' })
+          : t('votes.ballot.mode.all', { defaultValue: 'All at once, one question per screen' })
+        : together
+          ? t('votes.ballot.mode.by_question_together', { defaultValue: 'As they open, together on one screen' })
+          : t('votes.ballot.mode.by_question', { defaultValue: 'Question by question, as they open' }),
     },
     ...(overwrite === undefined
       ? []
@@ -94,17 +102,23 @@ const BallotPaper = ({ model }: { model: SummaryModel }) => {
           <Box css={styles.heading}>
             <chakra.h2>{t('votes.ballot.title', { defaultValue: 'What voters see' })}</chakra.h2>
             <Text as='span' css={styles.count}>
-              {byQuestion
-                ? t('votes.ballot.count_by_question', {
+              {togetherSet
+                ? t('votes.list.meta_questions', {
                     defaultValue_one: '{{count, number}} question',
-                    defaultValue_other: '{{count, number}} questions, question by question',
+                    defaultValue_other: '{{count, number}} questions',
                     count,
                   })
-                : t('votes.ballot.count_all', {
-                    defaultValue_one: '{{count, number}} question',
-                    defaultValue_other: '{{count, number}} questions, all at once',
-                    count,
-                  })}
+                : byQuestion
+                  ? t('votes.ballot.count_by_question', {
+                      defaultValue_one: '{{count, number}} question',
+                      defaultValue_other: '{{count, number}} questions, question by question',
+                      count,
+                    })
+                  : t('votes.ballot.count_all', {
+                      defaultValue_one: '{{count, number}} question',
+                      defaultValue_other: '{{count, number}} questions, all at once',
+                      count,
+                    })}
             </Text>
           </Box>
           <Link

@@ -173,9 +173,8 @@ const textLink = defineStyle({
   },
 })
 
-// Underlined text in the vote's link tone, sized by the text around it: a choice set apart from the screen's buttons
-// ("No votar aquesta pregunta") and the agenda's "Mostra-les" (boards V4VoterWideLive 1b, 2). Its hit area still
-// reaches 44px (`touchTarget`).
+// Underlined text in the vote's link tone, sized by the text around it: an action inside a sentence, as the agenda's
+// "Mostra-les" (board V4VoterWideLive 1b). Its hit area still reaches 44px (`touchTarget`).
 const textAction = defineStyle({
   ...touchTarget,
   h: 'auto',
@@ -191,6 +190,19 @@ const textAction = defineStyle({
   whiteSpace: 'normal',
   _active: { transform: 'none' },
   _hover: { color: 'accent.fg.hover' },
+})
+
+// A column header that sorts its table: the header's own small text, a hover fill and one icon. The active one carries
+// `data-selected` (its `th` carries `aria-sort`) and is in ink.
+const sort = defineStyle({
+  ...touchTarget,
+  bg: 'transparent',
+  color: 'fg.subtle',
+  fontWeight: 'medium',
+  borderRadius: 'sm',
+  _hover: { bg: 'state.hover.bg' },
+  _icon: { color: 'fg.faint' },
+  _selected: { color: 'fg', fontWeight: 'semibold', _icon: { color: 'fg' } },
 })
 
 // Dashboard sidebar entry, 32px tall whatever the size (see the compound variants).
@@ -484,6 +496,7 @@ export const Button = defineRecipe({
       'menu-trigger': menuTrigger,
       segment,
       chip,
+      sort,
       disclosure,
       quiet,
       danger,
@@ -528,6 +541,22 @@ export const Button = defineRecipe({
         _icon: { width: '4.5', height: '4.5' },
       },
     },
+    // A sheet row with a second line grows from the row's height. The minimum is repeated at `md` and `lg` because the
+    // size's multiline rules come in those media queries and would win over a base-only minimum.
+    {
+      variant: 'sheet-row',
+      multiline: true,
+      css: {
+        h: 'auto',
+        minH: 'control.row',
+        md: { minH: 'control.row' },
+        lg: { minH: 'control.row' },
+        alignItems: 'flex-start',
+        py: '2.5',
+        textAlign: 'start',
+        _icon: { mt: '0.5' },
+      },
+    },
     { variant: 'sheet-close', css: { h: 'control.touch', minW: '0', textStyle: 'control-touch' } },
     // "More": square below `lg` (no sides), a tighter end, gap and chevron from `lg`. The size would reset them.
     {
@@ -545,6 +574,21 @@ export const Button = defineRecipe({
     },
     // The chip is a smaller control than a button at every width: 36px on a phone, 32px on a tablet, 28px from `lg`.
     { variant: 'chip', css: { h: chipHeight, minW: '0', gap: 'chip', textStyle: 'control-chip' } },
+    // 24px with 6px sides, pulled back by them so its text starts where the header's would.
+    {
+      variant: 'sort',
+      css: {
+        h: '6',
+        minW: '0',
+        px: '1.5',
+        mx: '-1.5',
+        gap: '0.5',
+        textStyle: 'xs',
+        // The size's responsive font and icon would win at `md` and `lg`, so every breakpoint is set.
+        fontSize: { base: 'xs', md: 'xs', lg: 'xs' },
+        _icon: { width: { base: '3', md: '3', lg: '3' }, height: { base: '3', md: '3', lg: '3' } },
+      },
+    },
     // The text action takes no size's sides or text at any width: the size's responsive values come in media queries
     // and would beat the variant's own from `md` and `lg`.
     {
@@ -554,9 +598,10 @@ export const Button = defineRecipe({
         fontSize: { base: '[inherit]', md: '[inherit]', lg: '[inherit]' },
       },
     },
-    // The voter scale: a wrapping label keeps the 52px height, the secondary is 550, and the unavailable look stays
-    // sunken at every width with a 16px label in 550.
-    { multiline: true, size: 'ballot', css: { minH: 'control.ballot' } },
+    // The voter scale: a wrapping label keeps the 52px height and centres its lines, and a word longer than the
+    // button breaks (`anywhere`, unlike `break-word`, also lets the button shrink below it). The secondary is 550, and
+    // the unavailable look stays sunken at every width with a 16px label in 550.
+    { multiline: true, size: 'ballot', css: { minH: 'control.ballot', textAlign: 'center', overflowWrap: 'anywhere' } },
     { variant: 'outline', size: 'ballot', css: { fontWeight: 'medium-plus' } },
     {
       variant: 'off',

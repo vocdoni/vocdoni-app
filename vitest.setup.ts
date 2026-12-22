@@ -65,7 +65,6 @@ if (!i18n.isInitialized) {
     lng: 'en',
     fallbackLng: 'en',
     defaultNS: 'common',
-    showSupportNotice: false,
     interpolation: { escapeValue: false },
     resources: { en: { common: {} } },
   })

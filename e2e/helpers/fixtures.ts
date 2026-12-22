@@ -57,6 +57,15 @@ export const checkCheckbox = async (scope: Locator): Promise<void> => {
 }
 
 /**
+ * Ticks a ballot option, centred first: on a phone the sticky action bar covers the bottom of the screen, and a forced
+ * click on an option under it lands on the bar.
+ */
+export const checkBallotOption = async (option: Locator): Promise<void> => {
+  await option.evaluate((element) => element.scrollIntoView({ block: 'center' }))
+  await option.check({ force: true })
+}
+
+/**
  * Picks an option in a `chakra-react-select` combobox (the group selector, the
  * column mappers). These are div-based comboboxes, not `<select>`, so
  * `selectOption` does not apply: open it, then click the rendered option.

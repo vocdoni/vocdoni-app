@@ -1,6 +1,12 @@
+import { uniqueEmail } from './data'
+import { createMailtmAddress, mailtmInbox } from './mailtm'
+import { createQamailAddress, qamailInbox } from './qamail'
+
 /**
  * Reads the emails the saas-backend sends, out of the MailHog inbox the
- * integration stack runs (integration/docker-compose.ci.yml).
+ * integration stack runs (integration/docker-compose.ci.yml), or out of
+ * real inboxes on a deployed environment: E2E_INBOX=qamail (qamail.ts) or
+ * E2E_INBOX=mailtm (mailtm.ts).
  *
  * This is the piece the whole suite exists for: OTP codes and verification
  * links are invisible in dev and unassertable in CI without it. The same inbox
@@ -11,23 +17,29 @@ const MAILHOG_URL = (
   process.env.MAILHOG_URL || `http://localhost:${process.env.INTEGRATION_MAILHOG_PORT || 8025}`
 ).replace(/\/$/, '')
 
-/** Subjects the backend sends, from saas-backend/assets/*_en.yaml. */
+/**
+ * Subjects the backend sends, from saas-backend/assets/mail/i18n/en.yaml. A list matches any
+ * entry: code mails also match the subject environments on an older backend still send.
+ */
 export const MailSubjects = {
   /** Account signup verification. Body: `Your Vocdoni verification code is: <code>`. */
-  accountVerification: 'Verify Your Vocdoni Account',
+  accountVerification: ['is your Vocdoni verification code', 'Verify your Vocdoni account'],
   /**
-   * CSP 2FA challenge. Full subject is `Verification Code - <organization>`,
-   * body `Your verification code is: <code>`.
-   *
-   * NOTE the overlap: the account-verification body contains this body as a
-   * substring, so a code extracted by body pattern alone can come from the
-   * wrong mail. Always select by subject (and recipient) first — which is what
-   * `waitForEmail` does.
+   * CSP 2FA challenge, `<code> is your code to vote at <organization>`; the body
+   * carries the code on a line of its own.
    */
-  twoFactorChallenge: 'Verification Code',
-  passwordReset: 'Vocdoni password reset',
-  organizationInvite: 'Vocdoni organization invitation',
+  twoFactorChallenge: ['is your code to vote at', 'Your code to vote at'],
+  passwordReset: 'Reset your Vocdoni password',
+  organizationInvite: "You've been invited to manage",
+  /** Sent to the admin who ran a memberbase import; the full subject adds the error count and the organization. */
+  membersImport: 'Members import completed',
 } as const
+
+/** A subject substring, or a list of them any of which matches. */
+export type SubjectPattern = string | readonly string[]
+
+export const subjectMatches = (subject: string, pattern: SubjectPattern): boolean =>
+  typeof pattern === 'string' ? subject.includes(pattern) : pattern.some((part) => subject.includes(part))
 
 export type Email = {
   id: string
@@ -92,19 +104,38 @@ const request = async <T>(path: string, init?: RequestInit): Promise<T> => {
   return response.status === 204 ? (undefined as T) : ((await response.json()) as T)
 }
 
-/** Every message currently addressed to `recipient`, newest first. */
-export const inboxFor = async (recipient: string): Promise<Email[]> => {
+const inbox = process.env.E2E_INBOX
+const useMailtm = inbox === 'mailtm'
+// Real inboxes stamp mail with their own clock, which this machine's may run ahead of.
+const remoteInbox = useMailtm || inbox === 'qamail'
+
+/**
+ * A fresh address the inbox can read. MailHog and qa-mail catch anything, so it is just a unique one; mail.tm needs
+ * the mailbox created first.
+ */
+export const newMailbox = (prefix: string): Promise<string> => {
+  if (useMailtm) return createMailtmAddress(prefix)
+  return Promise.resolve(inbox === 'qamail' ? createQamailAddress(prefix) : uniqueEmail(prefix))
+}
+
+const mailhogInbox = async (recipient: string): Promise<Email[]> => {
   const data = await request<{ items?: MailHogMessage[] }>(
     `/api/v2/search?kind=to&query=${encodeURIComponent(recipient)}`
   )
   return (data.items ?? []).map(toEmail).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
 }
 
+/** Every message currently addressed to `recipient`, newest first. */
+export const inboxFor = (recipient: string): Promise<Email[]> => {
+  if (useMailtm) return mailtmInbox(recipient)
+  return inbox === 'qamail' ? qamailInbox(recipient) : mailhogInbox(recipient)
+}
+
 export type WaitForEmailOptions = {
   /** Recipient address to search for. */
   to: string
-  /** Substring the subject must contain — how mail *kinds* are told apart. */
-  subject: string
+  /** Substring(s) the subject must contain — how mail *kinds* are told apart. */
+  subject: SubjectPattern
   /**
    * Ignore anything delivered at or before this instant. Pass the time taken
    * just before the action that triggers the mail, so a re-run of the same
@@ -125,20 +156,24 @@ export const waitForEmail = async ({
 }: WaitForEmailOptions): Promise<Email> => {
   const deadline = Date.now() + timeoutMs
   let lastSeen: Email[] = []
+  // mail.tm stamps messages to the second, and a real inbox's clock may lag this one: a mail sent within the
+  // trigger's own second would read as older.
+  const after = since && remoteInbox ? new Date(Math.floor(since.getTime() / 1000) * 1000 - 1) : since
 
   while (Date.now() < deadline) {
     lastSeen = await inboxFor(to)
     const match = lastSeen.find(
       // `>=` would re-accept a mail delivered in the same millisecond as the
       // trigger, which is the stale one we are trying to skip.
-      (email) => email.subject.includes(subject) && (!since || email.createdAt > since)
+      (email) => subjectMatches(email.subject, subject) && (!after || email.createdAt > after)
     )
     if (match) return match
-    await new Promise((resolve) => setTimeout(resolve, pollIntervalMs))
+    // mail.tm rate-limits per IP, so it is never polled faster than once a second.
+    await new Promise((resolve) => setTimeout(resolve, useMailtm ? Math.max(pollIntervalMs, 1_000) : pollIntervalMs))
   }
 
   throw new Error(
-    `Timed out after ${timeoutMs}ms waiting for an email to ${to} with subject containing "${subject}".` +
+    `Timed out after ${timeoutMs}ms waiting for an email to ${to} with subject containing ${JSON.stringify(subject)}.` +
       ` Inbox holds: ${JSON.stringify(lastSeen.map((email) => ({ subject: email.subject, at: email.createdAt })))}`
   )
 }
@@ -146,11 +181,11 @@ export const waitForEmail = async ({
 /**
  * The numeric/alphanumeric code out of a verification or 2FA mail.
  *
- * Matches the shared tail of both templates (`…verification code is: <code>`)
- * — safe only because the caller already picked the right mail by subject.
+ * Account mails say `…code is: <code>`; the 2FA mail has the code alone on a
+ * line. Safe only because the caller already picked the right mail by subject.
  */
 export const extractCode = (email: Email): string => {
-  const match = email.body.match(/verification code is:\s*([A-Za-z0-9]+)/)
+  const match = email.body.match(/code is:\s*([A-Za-z0-9]+)/) ?? email.body.match(/^\s*([A-Za-z0-9]{4,8})\s*$/m)
   if (!match) {
     throw new Error(`No verification code in "${email.subject}". Body was:\n${email.body}`)
   }

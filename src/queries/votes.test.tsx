@@ -6,6 +6,7 @@ import { QueryKeys } from './keys'
 import {
   resultsStaleTime,
   useCanManageVotes,
+  useCensusVotes,
   useDeleteDraft,
   useInvalidateVotes,
   useOrganizationVotes,
@@ -81,6 +82,44 @@ describe('useOrganizationVotes', () => {
     await act(async () => answer(page(['a'], 2)))
 
     expect(client.elections.list).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('useOrganizationVotes refresh', () => {
+  const observerOptions = (queryClient: QueryClient) =>
+    queryClient.getQueryCache().find({ queryKey: QueryKeys.organization.votes('0xorg') })?.observers[0]?.options
+
+  it('keeps the votes page fresh on every visit and refreshes it each minute', () => {
+    const { queryClient } = setup(() => useOrganizationVotes())
+
+    expect(observerOptions(queryClient)).toMatchObject({ staleTime: 0, refetchInterval: 60_000 })
+  })
+
+  it('lets a census read the list without refreshing it itself', () => {
+    const { queryClient } = setup(() => useCensusVotes('g1'))
+
+    expect(observerOptions(queryClient)).toMatchObject({ staleTime: 30_000, refetchInterval: false })
+  })
+})
+
+describe('useCensusVotes', () => {
+  it('lists the votes of one census, drafts included, once the whole list is read', async () => {
+    client.elections.list.mockResolvedValueOnce({
+      processes: [
+        { id: 'a', published: true, questions: [], census: { groupId: 'g1' } },
+        { id: 'b', published: false, questions: [], census: { groupId: 'g1' } },
+        { id: 'c', published: true, questions: [], census: { groupId: 'g2' } },
+      ],
+      pagination: { totalItems: 3, currentPage: 1, lastPage: 1, previousPage: null, nextPage: null },
+    })
+    const { result } = setup(() => useCensusVotes('g1'))
+    expect(result.current.complete).toBe(false)
+
+    await waitFor(() => expect(result.current.complete).toBe(true))
+    expect(result.current.rows.map(({ process, state }) => [process.id, state])).toEqual([
+      ['a', 'ready'],
+      ['b', 'draft'],
+    ])
   })
 })
 

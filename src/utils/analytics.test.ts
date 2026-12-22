@@ -6,14 +6,6 @@ vi.mock('@plausible-analytics/tracker', () => ({
   track: mockPlausibleTrack,
 }))
 
-const mockGtmInitialize = vi.fn()
-const mockGtmDataLayer = vi.fn()
-
-vi.mock('react-gtm-module', () => ({
-  initialize: mockGtmInitialize,
-  dataLayer: mockGtmDataLayer,
-}))
-
 const mockPosthog = {
   init: vi.fn(),
   capture: vi.fn(),
@@ -40,8 +32,6 @@ describe('analytics initialization', () => {
     vi.resetModules()
     mockPlausibleInit.mockClear()
     mockPlausibleTrack.mockClear()
-    mockGtmInitialize.mockClear()
-    mockGtmDataLayer.mockClear()
   })
 
   it('adds analytics client id to plausible custom properties on init', async () => {
@@ -53,16 +43,33 @@ describe('analytics initialization', () => {
     const config = mockPlausibleInit.mock.calls[0][0]
     expect(config.customProperties).toEqual({ client: 'client-1' })
   })
+})
 
-  it('sets analytics client id in the GTM dataLayer on init', async () => {
-    const { initializeGTM } = await import('./analytics')
+describe('analytics events tracked while a sink loads', () => {
+  beforeEach(() => {
+    vi.resetModules()
+    mockPlausibleInit.mockClear()
+    mockPlausibleTrack.mockClear()
+  })
 
-    initializeGTM({ gtmId: 'GTM-XXXX' }, 'client-1')
-    await vi.waitFor(() => expect(mockGtmInitialize).toHaveBeenCalledTimes(1))
+  // the OAuth callback replays its held-back events right after init, before the tracker has loaded
+  it('sends a Plausible event tracked right after init, once init ran', async () => {
+    const { initializePlausible, trackPlausibleEvent } = await import('./analytics')
 
-    expect(mockGtmDataLayer).toHaveBeenCalledWith({
-      dataLayer: { client: 'client-1' },
-    })
+    initializePlausible({ domain: 'example.com' })
+    trackPlausibleEvent({ name: 'LoggedIn', props: { method: 'google' } })
+
+    await vi.waitFor(() => expect(mockPlausibleTrack).toHaveBeenCalledWith('LoggedIn', { props: { method: 'google' } }))
+    expect(mockPlausibleInit.mock.invocationCallOrder[0]).toBeLessThan(mockPlausibleTrack.mock.invocationCallOrder[0])
+  })
+
+  it('drops events for a sink that was never initialized', async () => {
+    const { trackPlausibleEvent } = await import('./analytics')
+
+    trackPlausibleEvent({ name: 'LoggedIn' })
+    await new Promise((resolve) => setTimeout(resolve, 20))
+
+    expect(mockPlausibleTrack).not.toHaveBeenCalled()
   })
 })
 
@@ -73,24 +80,11 @@ describe('analytics error handling', () => {
     vi.resetModules()
     mockPlausibleInit.mockReset()
     mockPlausibleTrack.mockReset()
-    mockGtmInitialize.mockReset()
-    mockGtmDataLayer.mockReset()
     consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
   })
 
   afterEach(() => {
     consoleSpy.mockRestore()
-  })
-
-  it('catches and logs an error when GTM initialize throws', async () => {
-    mockGtmInitialize.mockImplementationOnce(() => {
-      throw new Error('GTM init failed')
-    })
-    const { initializeGTM } = await import('./analytics')
-
-    initializeGTM({ gtmId: 'GTM-XXXX' })
-
-    await vi.waitFor(() => expect(consoleSpy).toHaveBeenCalledWith('Failed to initialize GTM:', expect.any(Error)))
   })
 
   it('catches and logs an error when Plausible init throws', async () => {
@@ -120,20 +114,6 @@ describe('analytics error handling', () => {
     await vi.waitFor(() =>
       expect(consoleSpy).toHaveBeenCalledWith('Failed to track Plausible event:', expect.any(Error))
     )
-  })
-
-  it('catches and logs an error when GTM track dataLayer throws', async () => {
-    const { initializeGTM, trackGTMEvent } = await import('./analytics')
-
-    initializeGTM({ gtmId: 'GTM-XXXX' })
-    await vi.waitFor(() => expect(mockGtmInitialize).toHaveBeenCalledTimes(1))
-
-    mockGtmDataLayer.mockImplementationOnce(() => {
-      throw new Error('GTM dataLayer failed')
-    })
-    trackGTMEvent({ name: 'Signup' })
-
-    await vi.waitFor(() => expect(consoleSpy).toHaveBeenCalledWith('Failed to track GTM event:', expect.any(Error)))
   })
 })
 
@@ -455,6 +435,43 @@ describe('posthog before_send guard', () => {
     }
 
     expect(posthogBeforeSend(event)).not.toBeNull()
+  })
+
+  it('drops any event whose $current_url is the oauth callback', async () => {
+    const posthogBeforeSend = await beforeSendFromInit()
+
+    const event = { event: '$pageview', properties: { $current_url: 'https://app.test/account/oauth/callback#code=x' } }
+    expect(posthogBeforeSend(event)).toBeNull()
+  })
+
+  it('drops events without a url when the window is on the oauth callback', async () => {
+    const posthogBeforeSend = await beforeSendFromInit()
+
+    window.history.pushState({}, '', '/account/oauth/callback')
+    const event = { event: '$snapshot', properties: {} }
+    expect(posthogBeforeSend(event)).toBeNull()
+  })
+})
+
+describe('isOAuthCallbackPath', () => {
+  beforeEach(() => {
+    vi.resetModules()
+  })
+
+  it('matches the callback path with and without language prefixes', async () => {
+    const { isOAuthCallbackPath } = await import('./analytics')
+
+    expect(isOAuthCallbackPath('/account/oauth/callback')).toBe(true)
+    expect(isOAuthCallbackPath('/ca/account/oauth/callback')).toBe(true)
+    expect(isOAuthCallbackPath('/pt-br/account/oauth/callback/')).toBe(true)
+  })
+
+  it('does not match unrelated paths', async () => {
+    const { isOAuthCallbackPath } = await import('./analytics')
+
+    expect(isOAuthCallbackPath('/account/signin')).toBe(false)
+    expect(isOAuthCallbackPath('/admin')).toBe(false)
+    expect(isOAuthCallbackPath('/account/oauth')).toBe(false)
   })
 })
 
@@ -833,6 +850,19 @@ describe('posthog identity helpers', () => {
     expect(mockPosthog.identify).toHaveBeenNthCalledWith(2, 'user-1', { email: 'a@b.com' })
   })
 
+  // the OAuth callback holds PostHog back, so an identify can come before it starts
+  it('reports an identify made before PostHog started and keeps its signup method', async () => {
+    const analytics = await import('./analytics')
+
+    analytics.rememberSignupMethod('google')
+    expect(analytics.identifyPosthogUser('user-1')).toBe(false)
+    analytics.initializePosthog({ key: 'phc_test', consent: 'accepted' })
+    expect(analytics.identifyPosthogUser('user-1')).toBe(true)
+
+    await vi.waitFor(() => expect(mockPosthog.identify).toHaveBeenCalledTimes(1))
+    expect(mockPosthog.identify).toHaveBeenCalledWith('user-1', undefined, { signup_method: 'google' })
+  })
+
   it('does not carry a remembered signup method over to the next user after a reset', async () => {
     const analytics = await import('./analytics')
 
@@ -889,7 +919,7 @@ describe('AnalyticsEvents export', () => {
     vi.resetModules()
   })
 
-  it('exports AnalyticsEvents (plural) with all event name constants', async () => {
+  it('keeps the legacy Plausible event names', async () => {
     const analytics = (await import('./analytics')) as unknown as Record<string, unknown>
     const events = analytics.AnalyticsEvents as Record<string, string>
     expect(events).toBeDefined()

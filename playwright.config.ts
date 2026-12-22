@@ -1,4 +1,5 @@
-import { defineConfig, devices } from '@playwright/test'
+import { randomBytes } from 'node:crypto'
+import { defineConfig, devices, type PlaywrightTestConfig } from '@playwright/test'
 
 // End-to-end suite: drives a real browser against the production SSR bundle
 // (`pnpm serve:ssr`), pointed at the disposable full stack booted by
@@ -12,7 +13,47 @@ const appPort = Number(process.env.INTEGRATION_APP_PORT || 3000)
 const baseURL = process.env.APP_URL || `http://localhost:${appPort}`
 const saasUrl = process.env.SAAS_URL || `http://localhost:${process.env.INTEGRATION_HOST_PORT || 8080}`
 
-export default defineConfig({
+// Remote mode (E2E_REMOTE=1) runs the `smoke` project against a deployed environment: APP_URL and SAAS_URL as given,
+// no local server. See e2e/README.md, "Against a deployed environment".
+const remote = process.env.E2E_REMOTE === '1'
+if (remote) {
+  if (!process.env.APP_URL || !process.env.SAAS_URL) throw new Error('E2E_REMOTE=1 needs APP_URL and SAAS_URL')
+  // Checked before any case runs, so a run with no readable inbox never submits a real sign-up.
+  const inbox = process.env.E2E_INBOX
+  if (inbox !== 'qamail' && inbox !== 'mailtm') throw new Error('E2E_REMOTE=1 needs E2E_INBOX=qamail or mailtm')
+  if (inbox === 'qamail' && !process.env.QA_MAIL_READ_TOKEN)
+    throw new Error('E2E_INBOX=qamail needs QA_MAIL_READ_TOKEN')
+  // Set once here, before the workers fork, so a worker restarted after a failure keeps the run's names and mailboxes.
+  process.env.QA_SMOKE_RUN_ID ||= process.env.GITHUB_RUN_ID || new Date().toISOString().replace(/\D/g, '').slice(0, 14)
+  process.env.E2E_MAILTM_SECRET ||= randomBytes(16).toString('hex')
+}
+
+const localProjects: PlaywrightTestConfig['projects'] = [
+  {
+    name: 'chromium',
+    testIgnore: 'smoke/**',
+    use: { ...devices['Desktop Chrome'] },
+  },
+  {
+    // The same specs again, emulated as a phone: most voters are on one, and
+    // the app is a different UI below `md`. Pixel rather than iPhone because
+    // its `defaultBrowserType` is chromium — no second browser download in CI.
+    name: 'mobile-chrome',
+    testIgnore: 'smoke/**',
+    use: { ...devices['Pixel 7'] },
+  },
+]
+
+// The checklists' smoke cases (docs/qa), in checklist order: each file starts from what the previous one left.
+const remoteProjects: PlaywrightTestConfig['projects'] = [
+  {
+    name: 'smoke',
+    testMatch: 'smoke/**/*.e2e.ts',
+    use: { ...devices['Desktop Chrome'] },
+  },
+]
+
+const config = defineConfig({
   testDir: './e2e',
   testMatch: '**/*.e2e.ts',
   // The journeys are long by nature (a real signup, a real on-chain publish, a
@@ -21,7 +62,8 @@ export default defineConfig({
   expect: { timeout: 15_000 },
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 1 : 0,
+  // A retry against a deployed environment would sign up and write a second time.
+  retries: process.env.CI && !remote ? 1 : 0,
   // Serial: both flows register users and publish on-chain processes against a
   // single shared backend. Parallel workers would contend for the same MailHog
   // inbox and the same faucet.
@@ -37,23 +79,12 @@ export default defineConfig({
     // own longer timeout at the call site.
     actionTimeout: 30_000,
     navigationTimeout: 60_000,
-    trace: 'on-first-retry',
+    // Remote runs never retry, so their only trace is the failed attempt's.
+    trace: remote ? 'retain-on-failure' : 'on-first-retry',
     video: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
-  projects: [
-    {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
-    },
-    {
-      // The same specs again, emulated as a phone: most voters are on one, and
-      // the app is a different UI below `md`. Pixel rather than iPhone because
-      // its `defaultBrowserType` is chromium — no second browser download in CI.
-      name: 'mobile-chrome',
-      use: { ...devices['Pixel 7'] },
-    },
-  ],
+  projects: remote ? remoteProjects : localProjects,
   webServer: {
     // Serves dist/, so `pnpm build` must have run first (integration-stack.sh
     // `run` and the CI workflow both do it as an explicit step).
@@ -77,20 +108,20 @@ export default defineConfig({
       PORT: String(appPort),
       APP_URL: baseURL,
       SAAS_URL: saasUrl,
+      // No such host exists: e2e/helpers/cert-gateway.ts answers navigations to it. The app ignores a gateway
+      // that is not an https origin.
+      CERT_GATEWAY_URL: 'https://cert-gateway.test:15140',
       VOCDONI_ENVIRONMENT: 'dev',
       // Every third-party integration is disabled when its key is empty (see
       // buildAppEnv in src/app-env-build.ts). Keep them empty so no test run
-      // phones home to GTM/Plausible/PostHog/Crisp, and so no external script
+      // phones home to Plausible/PostHog/Crisp, and so no external script
       // can slow down or block the page.
-      GTM_CONTAINER_ID: '',
       PLAUSIBLE_DOMAIN: '',
       POSTHOG_KEY: '',
       CRISP_WEBSITE_ID: '',
       ANALYTICS_CLIENT_ID: '',
-      // The create form's "Open the questions yourself" switch (questions start paused) is behind
-      // this flag, and question-by-question-voting.e2e.ts needs it. For every other spec it only
-      // adds the switch above the questions, left off, and lets "Duplicate" keep a source vote's
-      // paused questions (open for the others).
+      // On by default, pinned so a QUESTION_BY_QUESTION=false in the shell cannot hide the switch
+      // question-by-question-voting.e2e.ts needs.
       QUESTION_BY_QUESTION: 'true',
       // Only in Stripe mode (INTEGRATION_STRIPE_SECRET_KEY set, see integration/README.md) does the
       // app get a publishable key, so the checkout spec can reach Stripe. Otherwise it stays empty
@@ -101,3 +132,8 @@ export default defineConfig({
     },
   },
 })
+
+// A deployed environment is already served: no local app to start.
+if (remote) delete config.webServer
+
+export default config

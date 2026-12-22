@@ -192,6 +192,8 @@ describe('WalletTopUp', () => {
       await continueToPayment(user, '50')
 
       expect(await screen.findByText('€10.00')).toBeInTheDocument()
+      // The net amount, in the same column as Stripe's VAT and total.
+      expect(screen.getByText('€50.00')).toBeInTheDocument()
       expect(screen.getByText('€60.50')).toBeInTheDocument()
       expect(screen.getByRole('button', { name: 'Pay €50' })).toBeInTheDocument()
     })

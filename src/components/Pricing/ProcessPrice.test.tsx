@@ -59,10 +59,10 @@ describe('ProcessPriceBreakdown', () => {
 
     expect(await screen.findByText('Voting process')).toBeInTheDocument()
     expect(getPrice).toHaveBeenCalledWith(processId)
-    expect(screen.getByText('€290')).toBeInTheDocument()
+    expect(screen.getByText('€290.00')).toBeInTheDocument()
     expect(screen.getByText('Email verification code')).toBeInTheDocument()
-    expect(screen.getByText('€7')).toBeInTheDocument()
-    expect(screen.getByText('€297')).toBeInTheDocument()
+    expect(screen.getByText('€7.00')).toBeInTheDocument()
+    expect(screen.getByText('€297.00')).toBeInTheDocument()
     expect(screen.getByText(/Prices exclude VAT, which is added when you top up your wallet/)).toBeInTheDocument()
   })
 
@@ -74,7 +74,7 @@ describe('ProcessPriceBreakdown', () => {
     renderWithRouter(<ProcessPriceBreakdown processId={processId} />)
 
     expect(await screen.findByText('Minimum charge')).toBeInTheDocument()
-    expect(screen.getAllByText('€1')).toHaveLength(2)
+    expect(screen.getAllByText('€1.00')).toHaveLength(2)
   })
 
   it('never calls a quote-only price free, nor offers the wallet for it', async () => {
@@ -121,7 +121,7 @@ describe('ProcessPriceBreakdown', () => {
     renderWithRouter(<ProcessPriceBreakdown processId={processId} />)
 
     expect(await screen.findByText(/Paid: publishing this voting process costs nothing more/)).toBeInTheDocument()
-    expect(screen.getByText('€297')).toBeInTheDocument()
+    expect(screen.getByText('€297.00')).toBeInTheDocument()
     expect(screen.queryByText(/Your wallet/)).not.toBeInTheDocument()
   })
 
@@ -185,7 +185,7 @@ describe('ProcessPriceBreakdown failures', () => {
 
     renderWithRouter(<ProcessPriceBreakdown processId={processId} />)
 
-    expect(await screen.findByText('€297')).toBeInTheDocument()
+    expect(await screen.findByText('€297.00')).toBeInTheDocument()
     expect(screen.queryByText(/Your wallet/)).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Top up wallet' })).not.toBeInTheDocument()
   })
@@ -199,7 +199,7 @@ describe('ProcessPriceBreakdown failures', () => {
     expect(await screen.findByText('The price could not be loaded.')).toBeInTheDocument()
     expect(screen.queryByText(/once the draft is saved/)).not.toBeInTheDocument()
     act(() => screen.getByRole('button', { name: 'Try again' }).click())
-    expect(await screen.findByText('€297')).toBeInTheDocument()
+    expect(await screen.findByText('€297.00')).toBeInTheDocument()
   })
 
   it('drops a price the backend no longer stands by when re-reading it fails', async () => {
@@ -213,12 +213,12 @@ describe('ProcessPriceBreakdown failures', () => {
       </>
     )
 
-    expect(await screen.findByText('€297')).toBeInTheDocument()
+    expect(await screen.findByText('€297.00')).toBeInTheDocument()
     expect(screen.getByText(/we recommend a custom quote/)).toBeInTheDocument()
     await act(() => queryClient.invalidateQueries({ queryKey: QueryKeys.process.price(processId) }))
 
     expect(await screen.findByText(/once the draft is saved/)).toBeInTheDocument()
-    expect(screen.queryByText('€297')).not.toBeInTheDocument()
+    expect(screen.queryByText('€297.00')).not.toBeInTheDocument()
     expect(screen.queryByText(/custom quote/)).not.toBeInTheDocument()
   })
 

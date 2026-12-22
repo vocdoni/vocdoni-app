@@ -90,6 +90,19 @@ describe('usePreferredPublicLanguageRedirect', () => {
     expect(window.localStorage.getItem(PUBLIC_LANGUAGE_STORAGE_KEY)).toBeNull()
   })
 
+  // the callback consumes its single-use flow, so a reload racing it would lose the sign-in
+  it('does not redirect the OAuth callback', async () => {
+    const navigate = vi.fn()
+    window.history.replaceState({}, '', '/en/account/oauth/callback#code=abc')
+    window.localStorage.setItem(PUBLIC_LANGUAGE_STORAGE_KEY, 'ca')
+
+    render(<TestRedirect pathname='/en/account/oauth/callback' navigate={navigate} />)
+
+    await waitFor(() => {
+      expect(navigate).not.toHaveBeenCalled()
+    })
+  })
+
   it('follows a language the user picked explicitly', async () => {
     const navigate = vi.fn()
     window.history.replaceState({}, '', '/en/processes/0xprocess')

@@ -209,10 +209,10 @@ Typography is a role, not three props.
 
 App roles (`src/theme/textStyles.ts`): `body`, `body-sm`, `body-strong` (the weight of an emphasised word in running text), `caption`, `eyebrow` (12px, medium; Fil has no uppercase),
 `page-title` (24px on a phone, 28px from `md`, semibold, tight tracking), `section-title` (the `control` size, semibold), `display`, `control` (a control's text, on the `control` font
-size, with no weight: buttons, field labels and card titles add 550 in their recipes), `figure` (numerals, dates, counts and codes: JetBrains Mono at 12px), `quote-label` (the sector over a featured quote), `separator-label` (the label of a
+size, with no weight: buttons, field labels and card titles add 550 in their recipes), `label-aside` (the aside after a field label, such as "(required)": the `control` size, regular weight), `figure` (numerals, dates, counts and codes: JetBrains Mono at 12px), `quote-label` (the sector over a featured quote), `separator-label` (the label of a
 `LabelledSeparator`), `status-title` (a process status as a headline) and `role-name` (a role shown from its raw
-value, capitalised), `item-title` (a row's title in a list, 16px, 15px from `md`), `feature-title` (the larger title of the row a
-list promotes, 19px, 20px from `md`), `vote-title` (a vote's page title, 22px, 28px from `md`), `meta` (secondary text of a row and the quiet line under a question's title, 14px,
+value, capitalised), `item-title` (a row's title in a list, 16px, 15px from `md`), `item-description` (the second line under an action's label, 12px, regular weight), `feature-title` (the larger title of the row a
+list promotes, 19px, 20px from `md`), `view-title` (the name of the view a list is showing, under the page title: the `feature-title` size and weight), `vote-title` (a vote's page title, 22px, 28px from `md`), `meta` (secondary text of a row and the quiet line under a question's title, 14px,
 13px from `md`), `turnout-headline` (the headline sentence of a vote's turnout card: 22px, 28px from `md`, 34px from `lg`) and `turnout-line` (the line under it: 16px, 19px, 20px),
 `question-number` (its number, in figures), `dialog-title` (a confirm dialog's and a bottom sheet's title: 17px below `lg`, 24px with the page's tracking from `lg`), `dialog-body` (what a
 confirm dialog says: 15px on a phone, 14px from `md`, 1.45) and `bar-caption` (the line over a bar, "184 of 312 voted": 14px, 13.5px from `lg`, 550).
@@ -264,6 +264,7 @@ and `control-tab` (15px, 13.5px from `lg`) are what button, field, menu, chip an
   | Icon button hit area            | 44px           | 40px          | 28px           |
   | Chip (`variant='chip'`)         | 36px, 14px     | 32px, 14px    | 28px, 13.5px   |
   | Field and select height, text   | 44px, 16px     | 40px, 14px    | 34px, 13.5px   |
+  | Compact field (`size='compact'`) | 44px           | 40px          | 28px           |
   | Menu item height, text          | 52px, 16px     | 40px, 14px    | 32px, 13.5px   |
   | Action menu (`ResponsiveMenu`)  | sheet, 52px rows | fits its items, 40px rows, 18px icons | fits its items, 34px rows, 16px icons |
   | Confirm dialog                  | bottom sheet   | 440px, 22px padding, 12px corners | 460px, 6px corners, ruled footer |
@@ -303,7 +304,7 @@ and `control-tab` (15px, 13.5px from `lg`) are what button, field, menu, chip an
   `<Icon size='md'>` cannot drift apart; `icon.xl` is `{sizes.12}`.
 - **Page widths**: `content.wide` (1600px), `content.medium` (1200px), `content.narrow` (900px), read through
   `PageContainer` (below).
-- **Other named sizes**: `card.empty`, `table.action`, `list.label` (the leading column of a list row: a vote's state and date, 112px; `list.label.tablet` 104px), `content.list` (920px, the votes list's column), `lead` (560px, the measure of a lead paragraph; `lead.tablet` 584px), `facts` (392px, the side column of a vote's Gestió and Papereta tabs), `results.share` (38px, a result bar's share; `results.detail` 520px, the longest a question's turnout and bars grow on a tablet), `actionbar` (60px, a card footer that holds a button), `option` (42px, an option's row on the organiser's ballot; `option.touch` 48px on a phone), `mark.box` and `mark.wide` (24px and 36px, the empty rank and points boxes before an option; `.touch` 26px and 38px below `lg`), `icon.xs` (13px, a mark in small text), `toolbar`, `dashboard.menu.expanded|collapsed`,
+- **Other named sizes**: `card.empty`, `table.action`, `facets` (220px, the column beside a list that filters it: `FacetRail`, full width below `lg`), `list.label` (the leading column of a list row: a vote's state and date, 112px; `list.label.tablet` 104px), `list.placeholder` (150px, a list's empty or loading message), `search` (300px, a list's search field), `content.list` (920px, the votes list's column), `lead` (560px, the measure of a lead paragraph; `lead.tablet` 584px), `facts` (392px, the side column of a vote's Gestió and Papereta tabs), `results.share` (38px, a result bar's share; `results.detail` 520px, the longest a question's turnout and bars grow on a tablet), `actionbar` (60px, a card footer that holds a button), `option` (42px, an option's row on the organiser's ballot; `option.touch` 48px on a phone), `mark.box` and `mark.wide` (24px and 36px, the empty rank and points boxes before an option; `.touch` 26px and 38px below `lg`), `icon.xs` (13px, a mark in small text), `toolbar`, `dashboard.menu.expanded|collapsed`,
   `dashboard.header`, `dashboard.topbar`, `dashboard.drawer`, `dashboard.panel`, `dialog.tablet` and `dialog.desktop` (a confirm dialog's width), `icon.chevron` (15px, the chevron of a control that opens a menu), `control.floating` (support chat launcher), `control.icon-link` (square icon
   link), `control.md` (34px, the default height of buttons, inputs and selects), `control.area` (76px, textarea
   minimum height), `dot` (7px status dot), `loader` (min height of `PageLoader`), `wordmark` (width of the Vocdoni wordmark:
@@ -336,32 +337,38 @@ What exists today:
 
 | Recipe              | Variants and axes                                                                                                                                                                                                                                                                                                                                                   |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `button`            | `variant`: `off` (an action shown but not available now, as "Open" before a question-by-question vote starts: sunken fill, no ring, `cursor.unavailable`; pair it with `aria-disabled` and a described reason, never `disabled`), `link`, `link-underline`, `text`, `text-link`, `text-action` (underlined text in the vote's link tone, sized by the text around it, a 44px hit area: a choice set apart from the screen's buttons, the agenda's "Mostra-les"), `nav-item`, `menu-item`, `menu-item-strong`, `sheet-row` (a 52px sheet row under a rule, 18px muted icon), `sheet-close` (the sheet's 44px dismiss button, its ring drawn inside so the scrolling body does not clip it), `menu-trigger`, `more` (a page header's "More": the borderless "…" icon alone below `lg`, from `lg` a secondary with its word, a 15px muted chevron and a tighter end; its word and chevron carry `hideBelow='lg'`, the icon `hideFrom='lg'`, under one accessible name), `segment`, `toggle`, `quiet` (text action), `chip` (a filter chip, at `size='sm'`: a 1px border, transparent when chosen, and its count in `fg.subtle`), `disclosure`, `danger` (the destructive secondary: danger text, `bg.error` hover, never filled), `floating`, `whatsapp`, `lang-tag` (the voter's language trigger, at `size='tag'`); `size`: `cta`, `row` (the small action inside a list row: 40px below `lg`, 28px with 10px sides and 13px text from `lg`), `ballot` (the voter scale: 52px, 17px; with `outline` 550 and with `off` sunken at every width), `ballot-sm` (the voter's button inside a card, such as a receipt's "Copia els codis": 44px, 15px in 550), `tag` (a control drawn as a small tag); `multiline`; the sizes `2xs` to `2xl` and `cta` carry a 14px icon from `lg`, `row` a 16px icon at every width, `ballot`, `ballot-sm` and `tag` none. Chakra's own `solid`, `outline`, `ghost`… stay |
-| `card`              | `outline`, `section`, `frame` (a 1px ring, not a border, so it takes no room, as the guide's cards), `sunken`, `inverse`, `highlight`, `list-item`, `standalone`, `dropzone`, `note` (a dashed explanation, no fill), `plain` (a filled card without a border, around a page-level empty state), `ballot` and `ballot-notice` (the voter page's cards: thin ring, 12px corners); `Card.Body data-current` marks the row being worked on with an accent rule                                                               |
+| `button`            | `variant`: `off` (an action shown but not available now, as "Open" before a question-by-question vote starts: sunken fill, no ring, `cursor.unavailable`; pair it with `aria-disabled` and a described reason, never `disabled`), `link`, `link-underline`, `text`, `text-link`, `text-action` (underlined text in the vote's link tone, sized by the text around it, a 44px hit area: an action inside a sentence, as the agenda's "Mostra-les"), `nav-item`, `menu-item`, `menu-item-strong`, `sheet-row` (a 52px sheet row under a rule, 18px muted icon), `sheet-close` (the sheet's 44px dismiss button, its ring drawn inside so the scrolling body does not clip it), `menu-trigger`, `more` (a page header's "More": the borderless "…" icon alone below `lg`, from `lg` a secondary with its word, a 15px muted chevron and a tighter end; its word and chevron carry `hideBelow='lg'`, the icon `hideFrom='lg'`, under one accessible name), `segment`, `toggle`, `quiet` (text action), `chip` (a filter chip, at `size='sm'`: a 1px border, transparent when chosen, and its count in `fg.subtle`), `sort` (a sortable column header: the header's 12px medium text, a hover fill and one 12px icon, 24px tall; `data-selected` in ink and semibold), `disclosure`, `danger` (the destructive secondary: danger text, `bg.error` hover, never filled), `floating`, `whatsapp`, `lang-tag` (the voter's language trigger, at `size='tag'`); `size`: `cta`, `row` (the small action inside a list row: 40px below `lg`, 28px with 10px sides and 13px text from `lg`), `ballot` (the voter scale: 52px, 17px; with `outline` 550 and with `off` sunken at every width), `ballot-sm` (the voter's button inside a card, such as a receipt's "Copia els codis": 44px, 15px in 550), `tag` (a control drawn as a small tag); `multiline` (a long label wraps; at `ballot` it keeps 52px, centres its lines and breaks a word longer than the button); the sizes `2xs` to `2xl` and `cta` carry a 14px icon from `lg`, `row` a 16px icon at every width, `ballot`, `ballot-sm` and `tag` none. Chakra's own `solid`, `outline`, `ghost`… stay |
+| `card` | `outline`, `section`, `frame` (a 1px ring, not a border, so it takes no room, as the guide's cards), `sunken`, `inverse`, `highlight`, `list-item`, `standalone`, `dropzone`, `note` (a dashed explanation, no fill), `plain` (a filled card without a border, around a page-level empty state), `ballot` and `ballot-notice` (the voter page's cards: thin ring, 12px corners); `Card.Body data-current` marks the row being worked on with an accent rule; `selectable` + `Card.Header data-selected`: the header is the list's toolbar, inset as the table's cells, ruled off from the rows and tinted while one is selected; `focusTarget` for a card that only takes focus from code (`tabIndex={-1}`, as a list after a delete): no focus ring |
+| `facetList` | The pieces of `FacetRail` and `FacetList`: `header` (a section's heading over a hairline rule, from the second section on), `heading` (the eyebrow, in `fg.subtle`), `item` (a 32px row with the hand cursor, `aria-pressed` or `aria-checked` in `accent.subtle` at 550; a link row uses `aria-current`), `itemIcon` (the row's leading icon), `itemLabel`, `itemCount` (figures), `editRow`, `editBox` (the boxed inline form), `hint` (a caption under the rows); the rail is a `card` `frame` at `facets` wide |
+| `table`             | `variant`: `outline` (a hairline between rows, a transparent header), `line`; `rowStates` (a table whose rows can be checked or opened, as the members list): a checked row (`aria-selected`) tints `accent.subtle` with no inner rule, and the open row (`data-current`) tints the same and carries a 2px accent rule on its leading edge; `interactive` (the hover of a plain list) |
 | `alert`             | `layout`: `inline` (default), `banner`, `compact`, `panel`, `notice` (the guide's notice, a paused vote: tinted band in ink, `status.warning.ring`, 15px icon), `ballot` (the voter page's notice: tinted band in ink at every width, inner hairline, 12px corners, 15px, no icon); Chakra's `status` stays                                                                                                                                                                                                                                                                                 |
-| `link`              | `variant`: `plain`, `title` (a title that opens what it names, as a list row's: the heading's ink and weight, the accent on hover), `unstyled`, `icon-button`, `subtle`, `tile`, `back` (the way back over a page title: 14px medium with a chevron up to `lg`, a quiet 12px label from `lg`), `row-action` (a list row's or card's one action: 15px text and a 44/40px hit area up to `lg`, 13.5px text alone from `lg`); `size`, `emphasis`, `tone` (`muted`, `quiet`)                                                                                                                                                                                                                                                      |
+| `link`              | `variant`: `plain`, `title` (a title that opens what it names, as a list row's: the heading's ink and weight, the accent on hover), `inline` (a link inside the text of an alert or band: semibold and underlined in every state), `unstyled`, `icon-button`, `subtle`, `tile`, `back` (the way back over a page title: 14px medium with a chevron up to `lg`, a quiet 12px label from `lg`), `row-action` (a list row's or card's one action: 15px text and a 44/40px hit area up to `lg`, 13.5px text alone from `lg`); `size`, `emphasis`, `tone` (`muted`, `quiet`)                                                                                                                                                                                                                                                      |
 | `tabs`              | `variant`: `line` (default: hairline and a 2px ink line under the current tab), `pill` (segmented)                                                                                                                                                                                                                                                                  |
-| `drawer`            | `variant`: `panel` (the default, and the shell of `PanelDrawer`), `sidebar` (the dashboard's navigation below `lg`, `dashboard.drawer` wide), `sheet` (a bottom sheet as the boards draw it: grab handle, `dialog-title`, rows under rules, padding 8 16 24, `scrim.sheet`); dialog and drawer backdrops otherwise paint `scrim.strong`                                                                                                                                                                            |
+| `popover`                                             | `variant`: `panel` (a list of rows in a popover: the title in `caption` and `fg.subtle`, rows inset 10px from the edge, a footer for its button). Width stays Chakra's default.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `drawer`            | `variant`: `panel` (the default: a side panel), `sidebar` (the dashboard's navigation below `lg`, `dashboard.drawer` wide), `sheet` (a bottom sheet as the boards draw it: grab handle, `dialog-title`, rows under rules, padding 8 16 24, `scrim.sheet`); dialog and drawer backdrops otherwise paint `scrim.strong`                                                                                                                                                                            |
 | `dialog`            | `placement` defaults to `center`, which is a bottom sheet below `md`; `size`: `review` (the publish review, full screen on phones); the header stacks the title over a muted description (`DialogHeader`)                                                                                                                                                                                                                         |
-| `menu`              | Items are 52px, 40px, 32px rows by breakpoint, highlight through `_highlighted` with `state.hover`, and keep `state.selected` when selected, never `_focus` (Ark menu items are highlighted, not focused). `variant='actions'` is `ResponsiveMenu`'s dropdown: as wide as its longest item, every item with its icon; 40px rows and 18px icons on a tablet, 34px rows, 16px icons, `shadow.raised.halo` and a rule before the destructive items from `lg` |
+| `menu`              | Items are 52px, 40px, 32px rows by breakpoint, highlight through `_highlighted` with `state.hover`, and keep `state.selected` when selected, never `_focus` (Ark menu items are highlighted, not focused). An item with a `description` is two lines tall (`data-described`), its icon on the first line. `variant='actions'` is `ResponsiveMenu`'s dropdown: as wide as its longest item, every item with its icon; 40px rows and 18px icons on a tablet, 34px rows, 16px icons, `shadow.raised.halo` and a rule before the destructive items from `lg` |
+| `popover`           | `variant`: `panel` (a list of rows in a popover: an `eyebrow` title in `fg.subtle`, rows that pad themselves and reach the edge, footers ruled off from the rows, each a column). Width stays Chakra's default. |
+| `checkbox`          | `layout`: `row` (a full-width list row, 32px from `lg`, a hover fill, the label grows, a note sits at its end), `pill` (a ringed pill with the box inside, an accent ring while checked) |
 | `progress`          | `variant`: `results` (thin bar in ink, one per choice; in a final result with a clear leader the other bars are dimmed, set by `ElectionResults` through `data-dimmed`, and no option is ticked as the winner), `turnout` (the share that voted, a 4px bar with round ends and a gap after the fill), `meter` (`UsageMeter`), `job` (a background job), `line` (the voter's step progress: 3px in the exact fill, no track, no edge; `StepProgress`)                                                                                                                  |
 | `stat`              | `size`: `sm` (labelled field), `md`, `lg` (default, headline figure); parts `label`, `valueText`, `valueUnit`                                                                                                                                                                                                                            |
+| `stepMark`          | `status`: `idle` (a step to come), `active` (the step being done now, in the accent: the import wizard), `current` (a step that needs attention, in warning: the census), `done` (a tick in success), `error`; a numbered disc drawn by `figureMark`, the step's label beside it |
 | `status`            | size `sm` is 13px up to `lg` and 12px from `lg`, `ballot` is the voter's status line (13.5px medium, 8px after the dot); `tone`: `success`, `warning`, `danger`, `gray`, `ink`, `hollow`, `closed` (the voter's ended vote: muted word, faint dot) (a dot and a word; `ProcessStatus` picks the tone)                                                                                                                                                                                                                                                  |
 | `dataList`          | `variant`: `ruled` (the rows of a card under its title, label left and value right, each under a `border.muted` rule and padded to the card's edge; the label keeps its line; see `FactList`)                                                                                                                                                                                                                                                                          |
 | `ballotPaper`       | Slots `header`, `heading`, `count`, `intro`, `introLabel`, `introText`, `head`, `number`, `title`, `description` (a question's own text, as markdown), `note`, `tag`, `option`, `mark`, `statement`, `statementTitle`, `statementNote`, `statementText`, `tile`: the organiser's view of a ballot (Papereta, boards V4VotePaper and M4VotePaper); `kind` (`one`, `many`, `rank`, `points`) picks the empty mark before each option: a radio, a checkbox, a rank box or a points box |
-| `ballotAside`       | A choice set apart under a ballot's answers ("No voto aquesta pregunta"): 22px above (`spacing.ballot.aside`), the `border.muted` rule, 16px under it, in `ballot-hint` |
-| `questionDock`      | Slots `page`, `root`, `line`, `title`, `note`, `actions`: the phone's bottom action bar of a question-by-question vote (board M4VoteOne), fixed, padded for the home indicator, hidden from `md`; `page` goes on the page around it and keeps its content clear of the bar while it is there (`QuestionDock`); `variant='ballot'` is the voter page's action bar, with the `primary`, `secondary` and `credit` slots (`ActionBar`) |
+| `questionDock`      | Slots `page`, `root`, `line`, `title`, `note`, `actions`: the phone's bottom action bar of a question-by-question vote (board M4VoteOne), fixed, padded for the home indicator, hidden from `md`; `page` goes on the page around it and keeps its content clear of the bar while it is there (`QuestionDock`); `variant='ballot'` is the voter page's action bar, with the `primary`, `secondary`, `tertiary` and `credit` slots, and `layout='stacked'` for three buttons (`ActionBar`) |
 | `censusRuler`       | Slots `root`, `track`, `range`, `scale`, `start`, `end` (`CensusRuler`); `layout`: `scale` (default), `compact` (the bar alone, 12px tall from `lg`; responsive values work); `closed` (ink fill) |
 | `confirmModal`      | Imported by `ui/ConfirmDialog`. `layout`: `decision` (default, the guide's confirm: sheet, tablet dialog, desktop dialog), and the older `panel`, `inline`, `compact`, `summary`; slots include `backdrop`, `positioner`, `content`, `warning`, `warningIcon` |
-| `input`, `textarea` | `variant`: `inline` (no border or side padding; the rich-text `Editor` passes its `variant` to the textarea recipe); input `code` (a read-only value to copy, such as a voting link: sunken, no ring, in the figure face); input `size='ballot'` (the voter's 52px field, 16px text, `shadow.invalid` when it fails) with `field` `size='ballot'` (its 15px medium label)                                                                                                                                                                                                                                                 |
-| `list`              | `variant`: `marker`                                                                                                                                                                                                                                                                                                                                                 |
+| `input`, `textarea` | `size`: `compact` (the compact field, beside a `size='sm'` button in a dense row: 28px from `lg`, 40px and 44px below); `variant`: `inline` (no border or side padding; the rich-text `Editor` passes its `variant` to the textarea recipe); input `code` (a read-only value to copy, such as a voting link: sunken, no ring, in the figure face); input `size='ballot'` (the voter's 52px field, 16px text, `shadow.invalid` when it fails) with `field` `size='ballot'` (its 15px medium label)                                                                                                                                                                                                                                                 |
+| `list`              | `variant`: `marker`; `size`: `compact` (small body text and tight rows, for a short list in a card or dialog) |
 | `emptyState`        | `size`: `sm`, `md`, `lg`                                                                                                                                                                                                                                                                                                                                            |
 | `text`, `heading`   | `text`: `size`, `variant='muted'`; `heading`: `variant` `heavy`, `subsection`, `page` (`PageTitle`'s: from `lg` a control-tall box with the text at its foot, so every page title reads on the same line)                                                                                                                                                                                                                                                                                       |
-| `badge`, `tag`      | Badge `size` (`xs` to `lg`), `variant`: `count` (tab counter), `label` (neutral role chip, capitalised); Tag has one outlined look (radius `xs`), plus `kind` (the same in `fg.muted`: a question's ballot type) and `proposal` (dashed); for a status use `StatusBadge`                                                                                                                                                                                               |
+| `badge`, `tag`      | Badge `size` (`xs` to `lg`), `variant`: `count` (tab counter), `label` (neutral role chip, capitalised); Tag has one outlined look (radius `xs`), plus `kind` (the same in `fg.muted`: a question's ballot type), `proposal` (dashed), and `overflow` (the rest of a tag list folded into a count: caption text in `fg.subtle`, no outline or fill, focusable with its ring); for a status use `StatusBadge`                                                                                                                                                                                               |
 | `nativeSelect`      | The input's field look (panel, ring, outside focus ring) at the shared control height, whatever the size; `code` is a neutral chip like `badge` (both default to the `gray` palette, not the accent)                                                                                                                                                                |
 | `pinInput`          | Merged into Chakra's: its sizes, variants and defaults stay (the CSP code step in `react-components/csp.tsx`, `Auth/Verify`). `variant='field'` with `size='ballot'` is the voter's one-time code: 56 by 64 boxes (48 by 58 below `md`), the field ring, a 2px inner ring of the focus colour on the box being typed in |
 | `QuestionChoice`, `ElectionQuestions`, `QuestionsTip` | The voter page's slots read context `voter` (the option at the board's measures, 22px marks, `data-quiet` and `data-disabled` quiet the text) and layout `voter` (the question's help, options and hint spacing); the app-wide slots keep `card` and `list` |
 | `footnote`          | The line under a card's rows (a hint, a note on what the card shows): a hairline over it and `body-sm` in `fg.subtle`, through `ui/Footnote`; `variant`: `muted` (a solid `border.muted` rule instead of the hairline) |
+| `previewPane`       | The preview side of a dialog: `surface.inset` with a hairline on the side next to the controls (on top below `md`) and its padding, through `ui/PreviewPane`; no variants                                              |
 | `chromeBar`         | A bar of the app's frame: the top bar under `lg` (`Dashboard/TopBar`), the sidebar's `surface.sidebar` fill with a hairline under it |
 | `dashedRule`        | A row set apart from the one above by a dashed rule, the legend rows of the empty votes list (`Votes/VotesEmpty`) |
 | `timelineMark`, `timelineThread` | The calendar of a vote (`SummaryCalendar`): the dot, `variant`: `current` (filled in the accent where the vote is now) or `hollow`; and the thread between two dots |
@@ -395,6 +402,9 @@ Chakra v2 props (`colorScheme`, `noOfLines`, `isInvalid`, `isLoading`…) are si
 category and fail the inventory. Forms use Chakra's `Field` anatomy through the existing `FormControl` aliases; do not
 write a custom field wrapper.
 
+A list whose rows a fetch is replacing fades through `globalCss` (`system.ts`): give it `data-fades-busy` and set
+`aria-busy` while it refetches (the members list's `placeholderRowsStyle` does both). No component sets the opacity.
+
 ## Shared components
 
 All in `src/components/ui/`. Use them instead of rebuilding the pattern.
@@ -408,6 +418,7 @@ All in `src/components/ui/`. Use them instead of rebuilding the pattern.
 | `RoutedTabs`                               | Tabs that are child routes: `tabs` (`{ label, route, count? }`), optional `value`, `outletContext`, `rhythm` (`page`: 20/24/32px to the content, a vote's tabs), `notice` (a banner between the tabs and the content); renders the `Outlet`                                                                                                |
 | `ListStateAlert`                           | A list or block that failed to load: `error`, `title`, `fallback` (for a non-`Error`), `show`. Use it instead of a hand-built error `Alert`    |
 | `Footnote`                                 | The line under a card's rows: a hint or a note on what the card shows, with a hairline over it. `variant='muted'` for a solid grey rule (the recipe `footnote`) |
+| `PreviewPane`                              | The side of a dialog that previews what voters will see: an inset surface (`surface.inset`) with a hairline on the side next to the controls at `md`, on top below it, and its padding (the recipe `previewPane`). The dialog's grid and the pane's content stay with the caller |
 | `Tooltip`                                  | Every tooltip: `content`, `showArrow`, `contentProps`, `portalled` (off inside another portal)                                                 |
 | `useIsMobile`, `useTableAsCards`, `useIsDesktop` | The mobile breakpoint (below `md`) as a boolean; the second is the same hook, named for tables shown as cards; the third is `lg` and up (the dashboard's fixed sidebar). Only for behaviour that differs by width (a sheet or a dropdown, the phone's bottom bar, the dashboard's sidebar): what a screen shows and says is one tree, styled by width                                                                                                           |
 | `ConfirmDialog` (`ConfirmDialogContent`, `ConfirmDialogShell`) | Every confirmation. `title`, `description`, `warning` (the amber line with the warning icon), `tone` (`danger`, the default: an outline in the danger colour, never filled; `primary`: the filled accent), `layout` (`decision`, the default and the guide's; `panel`, `inline`, `compact`, `summary` for older screens). `useConfirm` prompts render in the same shell |
@@ -416,11 +427,12 @@ All in `src/components/ui/`. Use them instead of rebuilding the pattern.
 | `CensusRuler`                              | A turnout bar with its scale (`RulerProps`): `value`, `max`, `label` (accessible name), `closed` (ink fill), `layout` (`scale`, `compact`; responsive). 0 and the total are always printed |
 | `TurnoutBar`                               | "184 of 312 voted" and its share over a `CensusRuler`: `caption`, `share` (formatted), and every `RulerProps` prop                                                                                                            |
 | `FactList`                                 | Label and value rows as a `dl`, the ruled rows of a card: `facts` (`{ id, label, value }`)                                                                                                                                              |
+| `FacetRail`, `FacetSection`, `FacetItem`, `FacetEditRow`, `FacetEditBox`, `FacetHint`, `FacetCreate` | The column beside a list that scopes or filters it: sections of rows with a count, single (`mode='single'`, the default) or multiple (`mode='multiple'`, a checkbox) selection, a single row with `to` is a link to its page, an optional leading `icon` per row, an edit mode whose rows carry icon actions, and `FacetCreate`, a name field with its button under the rows (Enter submits, the field clears once `onCreate` resolves true) |
 | `PageLoader`, `ListLoader`, `InlineLoader` | A page with nothing yet, a list or block that is fetching, a wait inside a control                                                             |
 | `EmptyState`                               | Nothing to show. `size` `sm` (table row), `md` (inside a card), `lg` (instead of a whole list); `icon` or `image`                              |
 | `CloseButton`                              | A close control with a translated `aria-label`                                                                                                 |
-| `ResponsiveMenu`                           | A list of actions: `label` (trigger name and sheet title), `title` (the sheet's title when it names an item), `trigger`, `items` (`{ value, label, onSelect?, href?, danger?, disabled?, icon? }`). Menu `actions` from `md`, a bottom sheet of 52px rows and a Cancel button below it; danger items last, ruled off from `lg` |
-| `PanelDrawer` (`ui/Drawer`)                | Every side panel: `title`, `description`, `footer` (pinned actions), `trigger`; a close button in the corner is built in                                                                                                |
+| `ResponsiveMenu`                           | A list of actions: `label` (trigger name and sheet title), `title` (the sheet's title when it names an item), `trigger`, `items` (`{ value, label, onSelect?, href?, danger?, disabled?, icon?, description?, testId? }`; `description` is a second line under the label, `testId` the item's `data-testid`). Menu `actions` from `md`, a bottom sheet of 52px rows, taller with a description, and a Cancel button below it; danger items last, ruled off from `lg` |
+| Row opened in place                        | Not shared: the edit form of a member under its table row or phone card (`MemberDetailForm` in `Members/MemberRowDetail.tsx`) and the new member's form in a row at the top of the table or a card above the phone cards (`MemberNewForm` in `Members/MemberNewRow.tsx`), the DESIGN.md "Row opened in place" pattern. `useOpenMember` (`Members/MembersShared.tsx`) holds the one open slot and its unsaved-changes guard; a member's trigger is `MemberExpandButton` |
 | `DialogHeader`                             | A dialog's `title` (its accessible name) and muted `description`. Dialogs are centred by default; do not set `placement`                                                                                                |
 | `DragHandle`                               | The grip of a sortable item: `placement` `start`, `center` or `corner`, and `dragging`                                                                                                                                  |
 | `VoterShell`, `VoterCredit`, `StepProgress`, `StepRail`, `ActionBar`, `AgendaList`, `PhaseList`, `SuccessDisc`, `ReceiptCodes`, `RankBadge` | The voter page's pieces: see [Voter page](#voter-page). Not for organiser screens |
@@ -436,27 +448,22 @@ import { ListStateAlert } from '~components/ui/ListStateAlert'
   <StatusBadge colorPalette='success'>{t('status.ongoing')}</StatusBadge>
 </PageSection>
 
-<RoutedTabs tabs={[{ label: t('members'), route: 'members', count: total }, { label: t('groups'), route: 'groups' }]} />
+<RoutedTabs tabs={[{ label: t('settings'), route: 'settings' }, { label: t('results'), route: 'results' }]} />
 <ListStateAlert error={error} title={t('could_not_load')} fallback={t('try_again')} />
 
 <ConfirmDialog layout='inline' open={open} title={title} onConfirm={revoke} loading={isPending} />
 ```
 
-A section title, a usage meter and a side panel:
+A section title and a usage meter:
 
 ```tsx
 import { SectionHeader } from '~components/ui/SectionHeader'
 import { UsageMeter } from '~components/ui/UsageMeter'
 import { quantity } from '~utils/numbers'
-import { PanelDrawer } from '~components/ui/Drawer'
 
 <SectionHeader title={t('team')} description={t('team_hint')} actions={<Button>{t('invite')}</Button>} />
 
 <UsageMeter label={t('votes')} value={used} max={limit} unit={`/ ${quantity(limit)}`} color='chart.1' />
-
-<PanelDrawer open={open} onOpenChange={(e) => setOpen(e.open)} title={t('add_group')} footer={<Button type='submit' form={formId}>{t('save')}</Button>}>
-  <form id={formId}>…</form>
-</PanelDrawer>
 ```
 
 `UsageMeter` formats `value` with `quantity()` (the page's locale); `unit` is printed as given, so format any number in it too. With no `max` it shows the figure alone, with no
@@ -482,7 +489,7 @@ Not in `ui/`: `LabelledSeparator` (`~components/Layout/Separators`), a hairline 
 `ModalForm` (`~components/Form/ModalForm`) is a dialog wrapping a short form, with Cancel and a submit action that
 submits the form inside it and shows its loading state. The form inside must take `formRef` and `setIsSubmitting` from
 `useModalForm()` (as `src/components/Account/Password.tsx` does), otherwise submit does nothing and no loading state
-shows.
+shows. Pass `finalFocusEl` when the control that opened it can go (a menu item), so focus returns to the menu's trigger.
 
 New user-facing text in any of these goes through `t(…)`, like everywhere else (see `AGENTS.md`).
 
@@ -500,23 +507,22 @@ The voter scale (tokens):
 | Button and field height | `sizes.control.ballot` | 52px at every width |
 | Radio, checkbox, phase disc | `sizes.mark.ballot` | 22px |
 | One-time code box | `sizes.ballot.code.width`, `.height` (`.touch` below `md`) | 56 by 64; 48 by 58 |
-| Column from `lg` | `sizes.ballot.column` (beside the rail), `.narrow`, `.code`, `.sending`, `.results`; `lead` on a status screen | 600, 440, 480, 520, 640, 560px |
+| Column from `lg` | `sizes.ballot.column` on every screen; text at the `lead` measure inside it unless the screen fills it | 600px; 560px |
 | Rail, logo, Vocdoni symbol, credit row in the phone bar | `sizes.ballot.rail`, `.logo`, `.symbol`, `.credit` | 280, 30, 22, 38px |
 | Wordmark in the credit | `sizes.wordmark.credit` (`wordmark` keeps its 125px width) | 13px tall |
 | Step progress line | `sizes.bar.thin` | 3px |
-| Rail to column, phone clearance under the action bar, help to options below `lg` | `spacing.ballot.gutter`, `.dock`, `.options`, `.agenda` (the agenda list's top margin, `.options`), `.aside` (above the rule that sets a choice apart under the answers, `.options`), `.mark` (the consent checkbox under its label's first line) | 72, 150, 22, 22, 1px |
+| Rail to column, phone clearance under the action bar, help to options below `lg` | `spacing.ballot.gutter`, `.dock` (`.dock.stacked` 331px under the bar of three buttons and its note at its tallest: 320px wide, the longest locale's weighted-vote note, three-line labels), `.options`, `.agenda` (the agenda list's top margin, `.options`), `.mark` (the consent checkbox under its label's first line) | 72, 150, 22, 22, 1px |
 | Above and below an agenda step | `spacing.step` | 9px |
 | Type | `fontSizes.ballot.lead` (18px), `.code` (26px), `.status` (13.5px), `.fold` (11px, a fold's count in the agenda's badge), next to `.option` (17px) and `.question` (32px); `letterSpacings.heading.open` (-0.02em) | |
 | A mark still to come | `border.pending` (the track grey) and `shadow.mark` (its 1.5px inner ring) | |
 | A field that failed | `shadow.invalid` (a 2px inner ring in `status.error.fg`) | |
 
 Text roles, in the voter's tracking (`letterSpacings.voter`) on the running line height unless they name their own:
-`ballot-title` (a question's title, 32px semibold), `ballot-kicker` (14px medium), `ballot-lead` (the welcome line,
+`ballot-title` (a question's title, 32px semibold), `ballot-kicker` (14px medium), `ballot-lead` (identify's lead,
 18px), `ballot-body` (16px: help, field values, agenda rows, the shell's root), `ballot-hint` (15px: hints, notices,
 receipt rows), `ballot-label` (a field's label, 15px medium), `ballot-button` (17px, the button recipe sets the
 weight), `ballot-rail-title` (the vote's title, 15px, 17px from `lg`, semibold), `ballot-rail-meta` (13px, 14px from
-`lg`), `ballot-progress` (the strip's label, 13px medium), `ballot-status` (13.5px medium), `ballot-row-value` (a review
-value, 16px, 17px from `lg`, 550), `ballot-phase` (17px), `ballot-open-title` (22px semibold), `ballot-caption` (15px,
+`lg`), `ballot-progress` (the strip's label, 13px medium), `ballot-status` (13.5px medium), `ballot-phase` (17px), `ballot-open-title` (22px semibold), `ballot-caption` (15px,
 550), `ballot-result-title` (17px semibold), and in mono `ballot-code-digit` (26px),
 `ballot-rank` (15px), `ballot-figure` (12px), `ballot-figure-fold` (11px, no tracking: a fold's "+4" in the agenda's badge), `ballot-receipt` (13px), `ballot-code` (13px with no tracking: agenda
 numbers, a share); the top bar's `topbar-name` (15px, 550), `topbar-link` (14px medium) and `topbar-lang` (13px medium on
@@ -538,10 +544,9 @@ Recipes at the voter scale:
   `data-disabled` (a paused vote) quiet the text unless chosen.
 - `ElectionQuestions` and `QuestionsTip` layout `voter`: help 10px under the title, options 10px apart and 22px (28px
   from `lg`) under it; the hint at 15px, 14px under the options.
-- `Card variant='ballot'` (thin ring, 12px corners, rows 14px and 18px in; its title is `ballot-body` in semibold) and
+- `Card variant='ballot'` (thin ring, 12px corners, rows 14px and 18px in; its title is `ballot-body` in semibold; the
+  footer's actions wrap to a second row when one does not hold them) and
   `'ballot-notice'` (one notice: padded 18px and 20px, a semibold title over a quiet note).
-- `ReviewRow` (the review card's rows, `first` for the card's top row and `shaded` for the vote-weight row): a label
-  in `body` over its value, the Change action in `ballot-caption` on the right, a hairline above it.
 - `ElectionHeader`: the organiser's header image on the voter page, cut to the card's 12px corners.
 - `Alert layout='ballot'` with `status='warning'` or `'error'`: a tinted band in ink with the inner hairline, 12px
   corners, 15px text with a semibold lead sentence, no icon. The page sets `role='status'` or `role='alert'`.
@@ -553,20 +558,31 @@ Shared components (`src/components/ui/`, each with its recipe in `src/theme/reci
 visible and accessible string as a prop and hold no logic: the page translates and decides.
 
 - `VoterShell`: the frame. Top bar (56px, 64px from `lg`) with the organisation's `logo` or the Vocdoni symbol, its
-  `name` and `actions`; the vote's `head` (title, status) as the strip below `lg`, with `progress` under it, and as the
-  `rail`'s head from `lg`; the column (`column`: `rail`, `narrow`, `code`, `sending`, `status`, `results`); the
-  `credit` at the foot.
+  `name` and `actions`; the vote's `head` (title, status) as the strip below `lg`, with `progress` under it, and from
+  `lg` as the `rail`'s head, or over the column (the `columnHead` slot) on a screen with no `rail`; the column, one
+  width on every screen so its left edge never moves (`column`: `full` for the question, the summary, the room and the
+  results, `lead` keeps the text at 560px, anchored left), held in the centre track from `xl` with the rail on its
+  left; the `credit` at the foot; a `banner` (the TRY demo notice) over the top bar, inside the frame's full-height
+  floor so the page does not scroll by its height.
 - `VoterCredit`: "Votació feta amb" and the Vocdoni wordmark in ink (`text`, `brand`).
 - `StepProgress`: the strip's label and the 3px line on its bottom rule (`label`, `value`, `total`); the label is a
   polite live region that announces each change, and the bar under it is `aria-hidden`; nothing for a one-question vote.
+  `action` puts a text action at the label's end (the `row` slot), shown with one question too.
 - `StepRail`: the numbered agenda from `lg` (`items`: `number`, `title`, `state` `pending`, `now`, `done`, `skipped` or `more`, `detail`,
-  `onSelect` to make the row a button); the current step has `aria-current='step'`. `skipped` is a question that closed
+  `onSelect` to make the row a button, `current` for the step on screen); the `current` row has `aria-current='step'`
+  and reads in `fg` semibold, whatever its `state` (`now` only says the question is open now). With a step on screen, the other
+  `now` rows step back (`data-aside`): the badge an `accent.line` ring with its number in `accent.fg`, the row in `fg.muted` at the
+  regular weight. `skipped` is a question that closed
   without the voter's vote: its number ringed in `fg.subtle`, muted, no tick; `more` is a fold row ("+4") with its count
   at 11px (`ballot-figure-fold`).
-- `ActionBar`: the buttons (`primary`, `secondary`, `note`, `credit`, `label`; `noteDescribesPrimary` when the note explains the main action). Fixed to the bottom below `md`, padded
-  for the home indicator, the credit inside it; a row in the flow from `md`. Inside `VoterShell` the column keeps clear
-  of it and the foot's credit hides below `md`.
-- `AgendaList`: the ruled list of questions (`label`, `items` with `number`, `title`, `note`).
+- `ActionBar`: the buttons (`primary`, `secondary`, `tertiary`, `note`, `credit`, `label`; `noteDescribesPrimary` when the note explains the main action). Fixed to the bottom below `md`, padded
+  for the home indicator, the credit inside it; a row in the flow from `md`. With `tertiary` (a third action after the
+  main one), below `md` the main action takes the bar's width and the other two share the row under it, made `multiline`
+  so a long label wraps (centred, a word longer than the half broken) instead of overflowing it; the note takes a row of its own at every width, and a
+  row of buttons too wide for the column wraps. The bar carries `data-layout` (`row` or `stacked`). Inside `VoterShell` the column keeps clear
+  of it (`spacing.ballot.dock`, `.dock.stacked`) and the foot's credit hides below `md`. The DOM keeps secondary, main, tertiary at every width, so the reading
+  and focus order is the desktop's; below `md` only the look moves the main action up (`order`), as it does the note.
+- `AgendaList`: the ruled list of questions (`label`, `items` with `number`, `title`).
 - `PhaseList`: the phases while a vote is sent (`items` with `state` `done`, `now` or `next`); the current disc turns
   unless the reader asks for less motion.
 - `SuccessDisc`: the green disc over a vote that landed (decoration only).
@@ -669,9 +685,9 @@ it when the code goes.
    `style-inventory.ts` so the scanner skips them; add a new one there too.
 
 5. **Mind the collision.** A raw token whose dashed name equals a nested semantic path (a raw `elevation-rest` next to a
-   semantic `elevation.rest`) shares a CSS variable with it and white-screens the app at runtime. The "token names" test
-   in `system.test.ts` fails on it, in the stock and a branded system. Parents with a `DEFAULT` and raw names without
-   the dashed form of a semantic path avoid it.
+   semantic `elevation.rest`) shares a CSS variable with it and white-screens the app at runtime. The "has no two tokens
+   sharing a CSS variable" test in `surface.test.ts` fails on it, in the stock and a branded system. Parents with a
+   `DEFAULT` and raw names without the dashed form of a semantic path avoid it.
 6. **Regenerate the typings** with `pnpm chakra:typegen` (nothing to commit: the output lives in `node_modules`), then
    check a page in both colour modes, with and without `PRIMARY_COLOR`. If `tsc` complains about a recipe variant or
    token that exists, the generated typings are stale: run typegen again.
@@ -702,16 +718,16 @@ escape is not a way around the ratchet.
 
 ## The checks
 
-| Check                                                 | Command                                             | In CI                                                                    |
-| ----------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------ |
-| Types, including `strictTokens`                       | `pnpm lint`                                         | `Lint` step of `Build (dev)` / `Build (stg)`                             |
-| Theme integrity (real tokens, no shared CSS variable) | `pnpm test src/theme/system.test.ts`                | `Test` step of the same jobs                                             |
-| Style inventory                                       | `pnpm test src/theme/style-inventory.test.ts`       | `Test` step of the same jobs                                             |
-| Stress theme                                          | `pnpm ui:snapshot -- --label stress --theme stress` | `Stress theme` job (any PR that touches what renders, whatever its base) |
-| Accessibility (axe)                                   | `pnpm ui:snapshot -- --label a11y --a11y`           | `Accessibility (axe)` job (same trigger as `Stress theme`)               |
-| Offline snapshot and diff                             | `pnpm ui:snapshot`, `pnpm ui:diff`                  | not run                                                                  |
+| Check                                                 | Command                                                        | In CI                                                                    |
+| ----------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Types, including `strictTokens`                       | `pnpm lint`                                                    | `Lint` step of `Build (dev)` / `Build (stg)`                             |
+| Theme integrity (real tokens, no shared CSS variable) | `pnpm test src/theme/system.test.ts src/theme/surface.test.ts` | `Test` step of the same jobs                                             |
+| Style inventory                                       | `pnpm test src/theme/style-inventory.test.ts`                  | `Test` step of the same jobs                                             |
+| Stress theme                                          | `pnpm ui:snapshot -- --label stress --theme stress`            | `Stress theme` job (any PR that touches what renders, whatever its base) |
+| Accessibility (axe)                                   | `pnpm ui:snapshot -- --label a11y --a11y`                      | `Accessibility (axe)` job (same trigger as `Stress theme`)               |
+| Offline snapshot and diff                             | `pnpm ui:snapshot`, `pnpm ui:diff`                             | not run                                                                  |
 
-The build jobs run on PRs to `develop`, `stage` and `d/**` only; on a PR to any other base (a stacked PR), run
+The build jobs run on PRs to `main`, `hotfix/**` and `d/**` only; on a PR to any other base (a stacked PR), run
 `pnpm lint` and `pnpm test` yourself.
 
 ### Style inventory
@@ -755,7 +771,7 @@ server.
 ### Snapshot
 
 For a UI change that should not change anything on screen (a token swap, a recipe refactor), take a baseline on
-`develop`, a second run on your branch, and compare:
+`main`, a second run on your branch, and compare:
 
 ```bash
 pnpm ui:snapshot -- --label before

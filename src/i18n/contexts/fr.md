@@ -22,6 +22,8 @@ Address the user with formal **vous / votre** throughout — in French this is t
 |---|---|---|
 | election / voting process | élection / processus de vote | Use these consistently; don't drift to "scrutin" or a bare "vote" for the process |
 | census | liste électorale | The established French electoral term — equivalent of Spanish "censo" / Catalan "cens". Not "recensement" (that means a population census and is confusing here) |
+| label | étiquette | A name a member can carry, to group members (not a census) |
+| quick list | liste rapide | A ready-made filter of the members list, built from each member's data |
 | organization | organisation | |
 | voter | électeur / électrice | Use "les électeurs" as the generic plural; add "(trices)" only in formal written contexts |
 | voting power / weight | poids de vote | |

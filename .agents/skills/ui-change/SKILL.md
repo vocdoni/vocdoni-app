@@ -21,8 +21,8 @@ These are where changes have gone wrong before. Breaking one is a must-fix in re
 3. **Never raise `src/theme/style-inventory.baseline.json`**, not even "after a rebase". A new ratchet hit means a
    token or variant is missing; add it. Only lower the baseline, with the change that earned it.
 4. **Reuse the shared pieces** (`src/components/ui/`, `LabelledSeparator`, `Card` variants, `DialogHeader`,
-   `CloseButton`, `SectionHeader`, `StatusBadge`, `EmptyState`, loaders, `ListStateAlert`, `ConfirmDialog`,
-   `PanelDrawer`). Do not rebuild one inside a feature, even in a recipe.
+   `CloseButton`, `SectionHeader`, `StatusBadge`, `EmptyState`, loaders, `ListStateAlert`, `ConfirmDialog`). Do
+   not rebuild one inside a feature, even in a recipe.
 5. **Defaults first.** The look comes from the recipe default, the text style or the shared component; a prop that
    restates one of them is deleted. Look props (background, border, radius, shadow, typography) on `Box`, `Flex` or
    `Stack` are a missing variant, text style or shared component, even when every value is a token:
@@ -70,7 +70,7 @@ If the issue or a reviewer asks for something that breaks these, say so in the P
    - `pnpm lint` (types, including `strictTokens`) and `pnpm test` (style inventory, theme integrity, contrast).
    - Look at the screen in light and dark mode, with and without `PRIMARY_COLOR`, on a phone width and a desktop.
    - Keyboard: every control reachable, focus visible, dialogs return focus.
-   - For a change meant to look the same: `pnpm ui:snapshot -- --label before` on `develop`, `--label after` on the
+   - For a change meant to look the same: `pnpm ui:snapshot -- --label before` on `main`, `--label after` on the
      branch, `pnpm ui:diff -- before after` (see `scripts/ui-snapshot/README.md`).
    - For a change meant to look different: before and after screenshots in the PR, both modes. CI also runs the stress
      theme and axe jobs on PRs that touch what renders.
@@ -83,7 +83,7 @@ If the issue or a reviewer asks for something that breaks these, say so in the P
 | Style inventory: ratchet count went up                              | A px size, px spacing or palette step was added: use a token. Never update the baseline               |
 | Style inventory: ratchet count went down                            | Good. Lock it in: `UPDATE_STYLE_BASELINE=1 npx vitest run src/theme/style-inventory.test.ts`          |
 | Style inventory: an exception excuses nothing                       | The code it covered is gone; remove the `STYLE_EXCEPTIONS` entry                                      |
-| `system.test.ts`: unknown token / collision                         | A typo (Chakra drops unknown tokens silently) or a raw token whose dashed name equals a semantic path |
+| `system.test.ts`: unknown token; `surface.test.ts`: collision       | A typo (Chakra drops unknown tokens silently) or a raw token whose dashed name equals a semantic path |
 | `tsc` rejects a token or variant that exists                        | Stale typings: `pnpm chakra:typegen`                                                                  |
 | Stress theme job reports a new leak                                 | Something bypasses the theme (a stock value); fix it, do not raise `stress-baseline.json`             |
 | Axe job reports a new violation                                     | Fix it; `a11y-baseline.json` is refreshed from a CI artifact only (`scripts/ui-snapshot/README.md`)   |

@@ -115,6 +115,25 @@ describe('on-demand languages', () => {
     }
   })
 
+  it('drops a loaded detected language that the runtime languages leave out', async () => {
+    const navigatorLanguages = Object.getOwnPropertyDescriptor(window.navigator, 'languages')
+    Object.defineProperty(window.navigator, 'languages', { value: ['ca'], configurable: true })
+    window.localStorage.removeItem('i18nextLng')
+    try {
+      const { getBaseI18n, loadLanguages } = await import('./index')
+      await loadLanguages(['ca', 'en'])
+      expect(getBaseI18n().resolvedLanguage).toBe('ca')
+
+      const instance = getBaseI18n({ supportedLanguages: ['en', 'es'], fallbackLanguage: 'en' })
+      expect(instance.resolvedLanguage).toBe('en')
+      expect(instance.t('menu.login')).toBe('Login')
+    } finally {
+      if (navigatorLanguages) Object.defineProperty(window.navigator, 'languages', navigatorLanguages)
+      else delete (window.navigator as { languages?: readonly string[] }).languages
+      window.localStorage.removeItem('i18nextLng')
+    }
+  })
+
   it('renders the detected language once the page loads it', async () => {
     const navigatorLanguages = Object.getOwnPropertyDescriptor(window.navigator, 'languages')
     Object.defineProperty(window.navigator, 'languages', { value: ['de-DE', 'de'], configurable: true })

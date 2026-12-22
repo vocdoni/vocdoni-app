@@ -16,3 +16,6 @@ export const setActiveI18n = (instance: I18nInstance | undefined) => {
 }
 
 export const getActiveLanguage = (): string | undefined => (activeI18n ? resolveActiveLanguage(activeI18n) : undefined)
+
+/** The instance the React tree renders with, for imperative callers that translate. */
+export const getActiveI18n = (): I18nInstance | undefined => activeI18n

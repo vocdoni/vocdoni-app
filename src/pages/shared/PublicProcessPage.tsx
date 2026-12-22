@@ -27,6 +27,7 @@ export default function PublicProcessPage() {
           publicLanguageLinks={publicLanguageLinks}
           enableChat={false}
           showDashboardButton={false}
+          shortDemoBanner
           organizationLogo={headerLogoFromBrand(data.brand)}
         >
           <PublicProcessView

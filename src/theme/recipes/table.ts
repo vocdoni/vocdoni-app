@@ -25,6 +25,8 @@ export const Table = defineSlotRecipe({
         bg: 'accent.subtle',
         boxShadow: '[inset 2px 0 0 {colors.accent.line}]',
       },
+      // The form cell of an open row wraps, where the table's scroll area above it is `nowrap`.
+      '&[data-current] td[colspan]': { whiteSpace: 'normal' },
     },
   },
   variants: {
@@ -55,15 +57,28 @@ export const Table = defineSlotRecipe({
         },
       },
     },
-    // Opt-in: the same hover and selection on rows that are not `interactive`.
+    // Opt-in: the same hover and selection on rows that are not `interactive`. The header row does not tint.
     rowStates: {
       true: {
+        header: {
+          '& tr': {
+            _hover: {
+              bg: 'transparent',
+            },
+          },
+        },
         row: {
           _hover: {
             bg: 'state.hover.bg',
           },
+          // The checked rows are tinted; the open row (`data-current`) is marked by its accent rule.
           _selected: {
             bg: 'accent.subtle',
+            boxShadow: '[none]',
+          },
+          _current: {
+            bg: 'accent.subtle',
+            boxShadow: '[inset {borderWidths.thick} 0 0 {colors.accent.line}]',
           },
         },
       },

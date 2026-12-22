@@ -28,7 +28,6 @@ vi.mock('react-router', async (importOriginal) => ({
   ...(await importOriginal<typeof import('react-router')>()),
   useParams: () => ({}),
   useSearchParams: () => [new URLSearchParams()],
-  useOutletContext: () => ({ jobId: 'job1' }),
 }))
 
 vi.mock('~components/Auth/useAuth', () => ({ useAuth: () => ({ currentAddress: '0xabc', bearedFetch }) }))
@@ -98,7 +97,7 @@ describe('queries that stay fresh on mount', () => {
 
     await expectRead(
       QueryKeys.organization.membersImportProgress('0xabc', 'job1'),
-      () => useImportJobProgress(),
+      () => useImportJobProgress('job1'),
       bearedFetch
     )
   })

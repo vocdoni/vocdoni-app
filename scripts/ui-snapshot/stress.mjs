@@ -9,7 +9,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(HERE, '../..')
 
 export const STRESS_MODULE = 'src/theme/test-themes/stress.ts'
-const STRESS_BASELINE = path.join(HERE, 'stress-baseline.json')
+export const STRESS_BASELINE = path.join(HERE, 'stress-baseline.json')
 export const UPDATE_FLAG = '--update-stress-baseline'
 
 // The vite alias that swaps the app's system for the stress one, on the server and in the browser.
@@ -179,6 +179,10 @@ export const loadSpec = async (page) => {
 export const probe = (page, spec) =>
   page.evaluate(probeStress, { spec, exceptions: STRESS_EXCEPTIONS, kinds: KINDS }).then(summarize)
 
+// The leak keys above their baseline entry: the one rule checkStress and the --checks-only screenshots share.
+export const overStressBaseline = (before, stress) =>
+  Object.keys(stress).filter((key) => stress[key].count > (before[key] ?? 0))
+
 // Compares the captures' leaks with the baseline; with `update`, writes them into it instead. Captures that did
 // not run keep their baseline entry. Returns whether the run has leaks the baseline does not hold.
 export const checkStress = (captures, { update }) => {
@@ -198,11 +202,11 @@ export const checkStress = (captures, { update }) => {
   let fixed = 0
   for (const capture of ran) {
     const before = baseline[capture.file] ?? {}
-    for (const [key, { count, examples }] of Object.entries(capture.stress)) {
-      if (count > (before[key] ?? 0))
-        added.push(
-          `  ${capture.file}  ${key}: ${count} (baseline ${before[key] ?? 0})\n      ${examples.join('\n      ')}`
-        )
+    for (const key of overStressBaseline(before, capture.stress)) {
+      const { count, examples } = capture.stress[key]
+      added.push(
+        `  ${capture.file}  ${key}: ${count} (baseline ${before[key] ?? 0})\n      ${examples.join('\n      ')}`
+      )
     }
     for (const [key, count] of Object.entries(before)) if ((capture.stress[key]?.count ?? 0) < count) fixed += 1
   }
