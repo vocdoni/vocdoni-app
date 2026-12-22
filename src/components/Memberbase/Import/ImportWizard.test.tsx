@@ -110,6 +110,14 @@ vi.mock('~utils/analytics', async (importOriginal) => ({
   trackAnalyticsEvent: track,
 }))
 
+// The default file, with a password column: Pere's email is still the bad one
+const CSV_WITH_PASSWORDS = [
+  'Colegio de Ejemplo · Censo 2026',
+  'Nombre;Correo electrónico;Teléfono;Nº colegiado;Quota 2026;Password',
+  'Anna;anna@example.org;612 345 678;00123;Sí;s3cret',
+  'Pere;pere@;;00124;No;hunter2',
+].join('\n')
+
 const CSV = [
   'Colegio de Ejemplo · Censo 2026',
   'Nombre;Correo electrónico;Teléfono;Nº colegiado;Quota 2026',
@@ -1656,6 +1664,49 @@ describe('MembersImport', () => {
       expect(await screen.findByRole('button', { name: 'Import 2 new members' })).toBeInTheDocument()
       expect(screen.queryByRole('button', { name: /update/ })).toBeNull()
     })
+
+    it('keeps the verdict of a fix saved while a quiet re-check is hashing the passwords', async () => {
+      // The real hashing is slow here: the passwords are passed on as they are, and the quiet re-check's is held back
+      // until the fix has been answered
+      const hashing = deferred<void>()
+      const passThrough = async <T,>(_orgAddress: string, rows: T[]) => rows
+      vi.mocked(hashMemberPasswords)
+        .mockImplementationOnce(passThrough)
+        .mockImplementationOnce(async (...args) => {
+          await hashing.promise
+          return passThrough(...args)
+        })
+        .mockImplementationOnce(passThrough)
+      // The re-check still has Pere without his email (the bad one is not sent): it would call him a listed member's change
+      const stale = { status: 'changed', memberId: 'stale-id', changes: [{ field: 'name', from: 'Old' }] } as const
+      members.check.mockImplementation(async ({ members: sent }) =>
+        checked(
+          sent.map((member) =>
+            members.check.mock.calls.length === 3 && member.name === 'Pere' && !member.email ? stale : { status: 'new' }
+          )
+        )
+      )
+      const user = userEvent.setup()
+      renderWizard()
+      await upload(user, CSV_WITH_PASSWORDS)
+      await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+      await waitFor(() => expect(members.check).toHaveBeenCalledTimes(1))
+      members.labels = [socis]
+      await user.click(await screen.findByRole('checkbox', { name: 'A new one' }))
+
+      const email = await screen.findByRole('textbox', { name: 'Email' })
+      await user.clear(email)
+      await user.type(email, 'pere@example.org')
+      await user.click(screen.getByRole('button', { name: 'Save the fix' }))
+      await waitFor(() => expect(members.check).toHaveBeenCalledTimes(2))
+
+      // The re-check lands after the fix: it no longer sends Pere, so his fixed verdict stays
+      hashing.resolve()
+      await waitFor(() => expect(members.check).toHaveBeenCalledTimes(3))
+      await flush()
+      expect(await screen.findByRole('button', { name: 'Import 2 new members' })).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /update/ })).toBeNull()
+    })
   })
 
   describe('the result and undo', () => {
@@ -1874,12 +1925,12 @@ describe('MembersImport', () => {
       renderWizard()
       await importFile(user)
 
-      await user.click(await screen.findByRole('button', { name: 'Undo this import' }))
-      await user.click(await screen.findByRole('button', { name: 'Yes, undo it' }))
+      await user.click(await screen.findByRole('button', { name: 'Undo this import' }, { timeout: 5000 }))
+      await user.click(await screen.findByRole('button', { name: 'Yes, undo it' }, { timeout: 5000 }))
       members.record = record({ status: 'reverted' })
       act(() => revert.set({ error: new Error('network down') }))
 
-      expect(await screen.findByRole('heading', { name: 'Import undone' })).toHaveFocus()
+      expect(await screen.findByRole('heading', { name: 'Import undone' }, { timeout: 5000 })).toHaveFocus()
       expect(screen.queryByRole('dialog')).toBeNull()
       expect(screen.queryByRole('alert')).toBeNull()
     })

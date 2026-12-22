@@ -362,14 +362,14 @@ export const MembersImport = () => {
 
   // Sends the rows to the dry run, a chunk at a time. A verdict lands only while its row is still owned by this request.
   // A `keep` run leaves the verdicts on screen until their answers replace them, and skips the rows a newer check
-  // (a saved fix) answered after it started.
+  // (a saved fix) answered after `since`, the ticket read before its members were hashed.
   const checkRows = async (
     rows: number[],
     members: MembersPayload['members'],
     current: () => boolean,
+    since: number,
     keep = false
   ) => {
-    const since = checkTicket.current
     for (let start = 0; start < rows.length; start += CHECK_CHUNK_ROWS) {
       if (!current()) return
       const owned = rows
@@ -416,11 +416,13 @@ export const MembersImport = () => {
       setChecking(true)
     }
     try {
+      // Read before hashing: a fix saved meanwhile takes a newer ticket and keeps its verdict
+      const since = checkTicket.current
       const members = await hashMemberPasswords(
         organization?.address ?? '',
         buildMembersPayload(table, targets, records, rows, dateOrder).members
       )
-      await checkRows(rows, members, () => run === checkRun.current, quiet)
+      await checkRows(rows, members, () => run === checkRun.current, since, quiet)
     } catch (error) {
       if (run === checkRun.current) setCheckError(error)
     } finally {
@@ -437,11 +439,12 @@ export const MembersImport = () => {
     if (!table) return
     // A run started since (a full check, or another one of this row) takes over: this answer is then dropped
     const run = checkRun.current
+    const since = checkTicket.current
     hashMemberPasswords(
       organization?.address ?? '',
       buildMembersPayload(table, targets, current, [row], dateOrder).members
     )
-      .then((member) => checkRows([row], member, () => run === checkRun.current))
+      .then((member) => checkRows([row], member, () => run === checkRun.current, since))
       .catch((error) => {
         if (run === checkRun.current) setCheckError(error)
       })
