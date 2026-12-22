@@ -38,6 +38,12 @@ Ports are overridable with `INTEGRATION_HOST_PORT`, `INTEGRATION_MAILHOG_PORT`
 and `INTEGRATION_APP_PORT`. Re-running `up` against a stack that is already
 running just reuses it.
 
+The compose project is `vocdoni-app-integration`, whichever checkout starts it.
+To run a second stack on the same machine, set `COMPOSE_PROJECT_NAME` to another
+name as well as the three ports, in every shell that runs `up`, the suite or
+`down`: containers and volumes are per project. With the ports alone, `up` reuses
+the stack that is already running and `down` removes it.
+
 To point the app at it:
 
 ```bash
@@ -47,6 +53,25 @@ SAAS_URL=http://localhost:8080 pnpm build && pnpm serve:ssr
 The stack runs the `:main` images of `vocdoni-sequencer` and `saas-backend` and the
 npm `@vocdoni/*` packages from the lockfile. To run against unmerged upstream
 commits instead, see [Pinning upstream commits](#pinning-upstream-commits).
+
+## Test settings on the api
+
+`docker-compose.ci.yml` gives the `api` four settings that only suit a test stack:
+
+- `VOCDONI_OTPCOOLDOWN: 1s`. A voter whose code is used can ask for a new one
+  after a second, not the default 60 s.
+- `VOCDONI_ENVIRONMENT: development`. It lets the api read the SMS test prefixes,
+  which the default `production` ignores.
+- `VOCDONI_SMSTESTPREFIXES: '+34600000'`. A phone in this range is sent no SMS,
+  and its code is the last six digits of the number. No SMS provider is set, so
+  any other phone is refused.
+- `VOCDONI_CERT_GATEWAY_PUBLIC_KEYS: 'e2e:...'`. It turns on certificate sign-in
+  (`/cert-auth/assertions` answers 404 without it) and trusts one gateway key:
+  the test key that `e2e/helpers/cert-gateway.ts` derives from a fixed phrase.
+
+No certificate gateway runs in the stack. The suite fakes it inside the voter's
+browser and posts its signed assertions to the `api`, which checks them for real
+(see [e2e/README.md](../e2e/README.md#voter-sign-in)).
 
 ## Stripe mode (opt-in)
 
@@ -66,8 +91,8 @@ INTEGRATION_STRIPE_SECRET_KEY=sk_test_... INTEGRATION_STRIPE_PUBLIC_KEY=pk_test_
 In CI, `.github/workflows/integration.yml` runs the whole e2e suite in Stripe mode
 when the `INTEGRATION_STRIPE_SECRET_KEY` secret and the `INTEGRATION_STRIPE_PUBLIC_KEY`
 variable (or secret) are set. Without the secret (fork PRs, or a repo with no
-sandbox) the stack runs on dummy Stripe keys, the payg checkout spec skips, and the job warns
-that billing was not exercised. A `/integration` comment on a fork PR also skips
+sandbox) the stack runs on dummy Stripe keys, the payg checkout spec skips (with it the only
+SMS sign-in), and the job warns that billing was not exercised. A `/integration` comment on a fork PR also skips
 billing, because that run checks out the fork's code and CI never gives it the secrets.
 
 The sandbox needs:
