@@ -608,8 +608,11 @@ export const MembersImport = () => {
         keeps[groupId] = row
         return { ...previous, keeps }
       }
-      // Reopening also puts back rows left out, or a group settled by elimination would stay settled
+      // A group settled by elimination left its other rows out: reopening puts them back. A row the admin left out
+      // before an explicit keep stays out: reopening only drops the keep.
+      const settledByElimination = keeps[groupId] === undefined
       delete keeps[groupId]
+      if (!settledByElimination) return { ...previous, keeps }
       const rows = report.duplicates.find((group) => group.id === groupId)?.rows ?? []
       const out = new Set([...previous.out].filter((left) => !rows.includes(left)))
       return { ...previous, keeps, out }

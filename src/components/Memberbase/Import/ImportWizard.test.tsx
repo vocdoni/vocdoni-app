@@ -942,6 +942,37 @@ describe('MembersImport', () => {
     expect(screen.getByRole('button', { name: 'Keep this one, row 3' })).toBeInTheDocument()
   })
 
+  it('keeps a row left out before the keep out of the reopened group', async () => {
+    const user = userEvent.setup()
+    renderWizard()
+    await upload(user, 'Name;Email\nAnna;same@example.org\nAnna;same@example.org\nAnna;same@example.org\n')
+    await screen.findByText(/^We recognised all 2 columns/)
+
+    await user.click(await screen.findByRole('button', { name: 'Don’t import it, row 4' }))
+    await user.click(await screen.findByRole('button', { name: 'Keep this one, row 2' }))
+    await user.click(await screen.findByRole('button', { name: 'Look at it again, row 2' }))
+
+    expect(await screen.findByRole('button', { name: 'Keep this one, row 2' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Keep this one, row 3' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Look at it again, row 4' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Keep this one, row 4' })).not.toBeInTheDocument()
+  })
+
+  it('puts back a row left out before the keep when it is looked at again', async () => {
+    const user = userEvent.setup()
+    renderWizard()
+    await upload(user, 'Name;Email\nAnna;same@example.org\nAnna;same@example.org\nAnna;same@example.org\n')
+    await screen.findByText(/^We recognised all 2 columns/)
+
+    await user.click(await screen.findByRole('button', { name: 'Don’t import it, row 4' }))
+    await user.click(await screen.findByRole('button', { name: 'Keep this one, row 2' }))
+    await user.click(await screen.findByRole('button', { name: 'Look at it again, row 4' }))
+
+    expect(await screen.findByRole('button', { name: 'Keep this one, row 4' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Keep this one, row 2' })).toBeInTheDocument()
+    expect(screen.queryByText('Not imported')).not.toBeInTheDocument()
+  })
+
   it('imports an unchanged member whose only new value is a password, which the check cannot compare', async () => {
     setReactProvidersMock({
       useOrganization: () => ({ organization: { address: '0x00000000000000000000000000000000000000AA' } }),

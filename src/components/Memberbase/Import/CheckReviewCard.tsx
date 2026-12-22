@@ -473,7 +473,12 @@ export const DuplicateCard = ({
                         row: number,
                         defaultValue: 'Look at it again, row {{row}}',
                       })}
-                      onClick={() => (state === 'out' ? onOut(row, false) : onKeep(group.id, null))}
+                      onClick={() => {
+                        if (state === 'out') return onOut(row, false)
+                        onKeep(group.id, null)
+                        // A row left out before the keep comes back with the group
+                        if (out.has(row)) onOut(row, false)
+                      }}
                     >
                       {t('members.import.check.look_again', { defaultValue: 'Look at it again' })}
                     </Button>
