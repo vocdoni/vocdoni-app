@@ -28,17 +28,18 @@ and their card says "Phone number hidden.", so the phone was stored (regression,
 changes here will overwrite it."; change the email → "Save changes". Toast "Member updated successfully!" and the
 list shows the new email.
 
-**C3. Import a CSV.** `smoke` Memberbase → "Add members" → "Import a file" → drop the CSV → "Continue: check the
-members" (each column recognised by its name) → the review flags the invalid phone (C4) → "Import `<n>` members".
-The result says "`<n>` members added", an email confirms it, and the list's total counts every imported member.
+**C3. Import a CSV.** `smoke` Memberbase → "Add members" → "Import a file" → drop the CSV. A file whose columns are all
+recognised (each named after its member field) goes straight to the check step, with "Review the columns" to change
+them; otherwise the columns step comes first. The check holds back the row with the invalid phone (C4): click "Import
+it without mobile" on it, so it counts in `<n>`. Then "Import `<n>` members". The result says "`<n>` members added", an
+email confirms it, and the list's total counts every imported member.
 
-**C4. Rows the import cannot take.** `full` The review flags the invalid phone with "This mobile isn’t valid. Use
-digits, with the country code (+34…) if it’s from abroad."; left as is, the row is imported with an empty phone
-("Rows with problems are imported without the wrong value."). Import a second file with a row whose `password`
-column is `abc`: the review flags it with "This password is too weak: use at least 6 characters, including a
-letter and a number, or the row isn’t imported.", and after the import that row is skipped with the warning "1 row
-was not imported because its password does not meet the requirements (at least 6 characters, including a letter
-and a number): line `<n>`."
+**C4. Rows the import cannot take.** `full` A row with an invalid phone, or a weak password, is kept back in the check
+step until it is answered, and nothing is sent for it before then. For the phone: "Save the fix" with a corrected
+value, "Import it without mobile" (the row is imported with an empty phone), or "Don't import it". For the password:
+"Save the fix" or "Don't import it". Import a second file with a row whose `password` column is `abc`: the check shows
+"This password is too weak" on that row, and the import sends it only once it is fixed or left out. After the import,
+no "row was not imported" warning appears for the password.
 
 **C5. Unsupported file.** `full` Drop a `.txt` or `.pdf` file in the importer: "Wrong file format. It must be a
 CSV, XLS, XLSX or ODS file."

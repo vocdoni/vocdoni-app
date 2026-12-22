@@ -70,13 +70,14 @@ test.describe('census', () => {
       ...Array.from({ length: 10 }, (_, i) =>
         member(i + 3, `${runPrefix}-m${i + 3}@example.com`, `+346000001${i + 13}`)
       ),
-      // The checklist's row with an invalid phone: imported with an empty phone, by design (C4).
-      member(13, `${runPrefix}-m13@example.com`, '12'),
     ]
+    // The row with an invalid phone is held back in the check until it is answered: imported without its mobile (C4).
+    const invalidPhone = member(13, `${runPrefix}-m13@example.com`, '12')
     const csv = [
       'memberNumber,name,surname,email,phone',
-      ...imported.map((m) => [m.memberNumber, m.name, m.surname, m.email, m.phone].join(',')),
+      ...[...imported, invalidPhone].map((m) => [m.memberNumber, m.name, m.surname, m.email, m.phone].join(',')),
     ].join('\n')
+    const added = [...imported, { ...invalidPhone, phone: '' }]
 
     await page.goto('/admin/memberbase/members')
     await addMembers(page, /^Import a file/)
@@ -88,21 +89,25 @@ test.describe('census', () => {
         mimeType: 'text/csv',
         buffer: Buffer.from(csv, 'utf8'),
       })
-    // The columns are named after the member fields, so the match step recognises them all.
-    await page.locator('[data-step="match"] button[type="submit"]').click()
-    await expect(
-      page
-        .locator('[data-step="review"]')
-        .getByText(/This mobile isn.t valid/)
-        .first()
-    ).toBeVisible()
+    // The columns are named after the member fields, so the wizard knows them all and goes straight to the check.
+    const review = page.locator('[data-step="review"]')
+    await expect(review).toBeVisible()
+    // The check runs first: the submit is enabled once it has answered.
+    const submit = review.locator('button[type="submit"]')
+    await expect(submit).toBeEnabled({ timeout: 60_000 })
+    await expect(review.getByText(/This mobile isn.t valid/).first()).toBeVisible()
+    await review
+      .getByRole('group', { name: alias(invalidPhone), exact: true })
+      .getByRole('button', { name: 'Import it without mobile', exact: true })
+      .click()
+    await expect(submit).toBeEnabled({ timeout: 60_000 })
     const submittedAt = new Date()
-    await page.locator('[data-step="review"] button[type="submit"]').click()
+    await submit.click()
 
-    await expect(page.getByRole('heading', { name: `${imported.length} members added` })).toBeVisible({
+    await expect(page.getByRole('heading', { name: `${added.length} members added` })).toBeVisible({
       timeout: 180_000,
     })
-    saveState({ members: [...members, ...imported] })
+    saveState({ members: [...members, ...added] })
 
     const mail = await mailOrNote(
       { to: admin.email, subject: MailSubjects.membersImport, since: submittedAt },
@@ -110,7 +115,7 @@ test.describe('census', () => {
     )
     if (mail) expect(mail.subject).toContain(organization)
 
-    const total = members.length + imported.length
+    const total = members.length + added.length
     await page.goto('/admin/memberbase/members')
     await expect(page.getByText(new RegExp(`of ${total} members`))).toBeVisible()
   })
