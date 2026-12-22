@@ -1768,12 +1768,6 @@
         "short": "Anonyme",
         "title": "Vote anonyme"
       },
-      "mechanism": {
-        "blind_csp": {
-          "description": "Le fournisseur du service de justificatifs a autorisé chaque bulletin par une signature aveugle : il n'a jamais vu le bulletin ni l'adresse qui l'a émis, et ne conserve donc aucun lien entre un électeur et son vote.",
-          "title": "Signature aveugle"
-        }
-      },
       "private": {
         "description": "Personne ne voit qui a voté quoi, mais un vote pourrait encore être relié à un électeur.",
         "short": "Privé",
@@ -2956,7 +2950,6 @@
       "lead": "Voici les questions de ce vote."
     }
   },
-  "voter_anonymity": "Anonymat des électeurs",
   "voter_auth": {
     "anonymity": "Anonymat du bulletin : {{ mode }}",
     "button": {

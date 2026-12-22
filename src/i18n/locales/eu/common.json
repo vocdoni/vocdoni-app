@@ -1665,12 +1665,6 @@
         "short": "Anonimoa",
         "title": "Boto anonimoa"
       },
-      "mechanism": {
-        "blind_csp": {
-          "description": "Kredentzial-zerbitzuaren hornitzaileak sinadura itsu baten bidez baimendu zuen boto bakoitza: ez zuen ikusi ez botoa ez hura eman zuen helbidea, eta, beraz, ez du gordetzen boto-emailea eta haren botoa lotzen dituen erregistrorik.",
-          "title": "Sinadura itsua"
-        }
-      },
       "private": {
         "description": "Inork ez du ikusten nork zer bozkatu duen, baina boto bat boto-emaile batekin lotu ahal izango litzateke.",
         "short": "Pribatua",
@@ -2811,7 +2805,6 @@
       "lead": "Hauek dira bozketa honen galderak."
     }
   },
-  "voter_anonymity": "Boto-emaileen anonimotasuna",
   "voter_auth": {
     "anonymity": "Botoaren anonimotasuna: {{ mode }}",
     "button": {

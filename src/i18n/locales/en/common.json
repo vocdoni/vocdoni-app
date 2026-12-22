@@ -1665,12 +1665,6 @@
         "short": "Anonymous",
         "title": "Anonymous vote"
       },
-      "mechanism": {
-        "blind_csp": {
-          "description": "The credential service provider authorized each ballot with a blind signature: it never saw the ballot or the address that cast it, so it keeps no record linking a voter to their vote.",
-          "title": "Blind signature"
-        }
-      },
       "private": {
         "description": "Nobody sees who voted what, but a vote could still be traced back to a voter.",
         "short": "Private",
@@ -2811,7 +2805,6 @@
       "lead": "These are the questions of this vote."
     }
   },
-  "voter_anonymity": "Voter anonymity",
   "voter_auth": {
     "anonymity": "Ballot anonymity: {{ mode }}",
     "button": {

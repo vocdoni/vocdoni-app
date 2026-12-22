@@ -1768,12 +1768,6 @@
         "short": "Anònim",
         "title": "Vot anònim"
       },
-      "mechanism": {
-        "blind_csp": {
-          "description": "El proveïdor del servei de credencials va autoritzar cada vot amb una signatura cega: mai no va veure el vot ni l'adreça que el va emetre, de manera que no guarda cap vincle entre un votant i el seu vot.",
-          "title": "Signatura cega"
-        }
-      },
       "private": {
         "description": "Ningú veu qui ha votat què, però un vot encara es podria rastrejar fins a un votant.",
         "short": "Privat",
@@ -2956,7 +2950,6 @@
       "lead": "Aquestes són les preguntes d'aquesta votació."
     }
   },
-  "voter_anonymity": "Anonimat del votant",
   "voter_auth": {
     "anonymity": "Anonimat del vot: {{ mode }}",
     "button": {

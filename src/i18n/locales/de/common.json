@@ -1665,12 +1665,6 @@
         "short": "Anonym",
         "title": "Anonyme Stimmabgabe"
       },
-      "mechanism": {
-        "blind_csp": {
-          "description": "Der Anbieter des Credential-Dienstes hat jede Stimme mit einer blinden Signatur autorisiert: Er hat weder die Stimme noch die Adresse gesehen, die sie abgegeben hat, und speichert daher keine Verknüpfung zwischen einer wählenden Person und ihrer Stimme.",
-          "title": "Blinde Signatur"
-        }
-      },
       "private": {
         "description": "Niemand sieht, wer was gewählt hat, aber eine Stimme könnte sich zu einer wählenden Person zurückverfolgen lassen.",
         "short": "Privat",
@@ -2811,7 +2805,6 @@
       "lead": "Das sind die Fragen dieser Abstimmung."
     }
   },
-  "voter_anonymity": "Anonymität der Wählenden",
   "voter_auth": {
     "anonymity": "Anonymität der Stimmabgabe: {{ mode }}",
     "button": {

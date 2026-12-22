@@ -17,7 +17,6 @@ import {
 } from '@vocdoni/ballot'
 import { useElection } from '@vocdoni/react-components'
 
-import { getAnonymityLabels } from '~components/Process/anonymityLabels'
 import { abstentionsOf, visibleChoices } from '~utils/question-tally'
 import { hasFinalResults, isAwaitingResults } from '~utils/vote-state'
 import { type TFunction } from 'i18next'
@@ -314,7 +313,6 @@ export const buildCertificateData = ({
           defaultValue: 'Disabled: no additional identity check has been configured in this voting process',
         })
   const blockchainNetwork = election.chainId || notAvailableLabel
-  const anonymity = getAnonymityLabels(t, election.census?.anonymous)
   const resultsVisibility = isSecretUntilTheEnd(election)
     ? t('results_state.hidden_until_end', { defaultValue: 'Hidden until the end' })
     : t('results_state.live_results', { defaultValue: 'Live results' })
@@ -357,13 +355,6 @@ export const buildCertificateData = ({
     {
       label: t('process_pdf.authentication.method', { defaultValue: 'Authentication method' }),
       value: authenticationMethod,
-    },
-    {
-      // Section 3 is about how the voter proved who they were, which is exactly what the blind
-      // signature changes: the CSP authorizes a ballot it cannot read.
-      label: t('voter_anonymity', { defaultValue: 'Voter anonymity' }),
-      value: anonymity.mechanismTitle ? `${anonymity.title} · ${anonymity.mechanismTitle}` : anonymity.title,
-      helperText: [anonymity.description, anonymity.mechanismDescription].filter(Boolean).join(' '),
     },
     {
       label: t('process_pdf.authentication.identity_source', { defaultValue: 'Required voter credentials' }),
@@ -695,7 +686,7 @@ export const buildCertificateData = ({
       }),
       // Stated per mode: claiming voter anonymity for a private (pseudonymous) process would be
       // false, and this document is issued as a formal technical certification.
-      anonymity.mechanism
+      election.census?.anonymous
         ? t('process_pdf.disclaimer.bullet_4', {
             defaultValue: 'Ballot secrecy and voter anonymity are preserved by design.',
           })

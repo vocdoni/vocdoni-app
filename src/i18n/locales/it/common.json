@@ -1768,12 +1768,6 @@
         "short": "Anonimo",
         "title": "Voto anonimo"
       },
-      "mechanism": {
-        "blind_csp": {
-          "description": "Il fornitore del servizio di credenziali ha autorizzato ogni voto con una firma cieca: non ha mai visto il voto né l'indirizzo che lo ha espresso, quindi non conserva alcun collegamento tra un votante e il suo voto.",
-          "title": "Firma cieca"
-        }
-      },
       "private": {
         "description": "Nessuno vede chi ha votato cosa, ma un voto potrebbe comunque essere ricondotto a un votante.",
         "short": "Privato",
@@ -2956,7 +2950,6 @@
       "lead": "Queste sono le domande di questa votazione."
     }
   },
-  "voter_anonymity": "Anonimato del votante",
   "voter_auth": {
     "anonymity": "Anonimato del voto: {{ mode }}",
     "button": {
