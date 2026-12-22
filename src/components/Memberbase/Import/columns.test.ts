@@ -1,6 +1,6 @@
 import type { Table } from '~components/Spreadsheet/readTable'
 import { autoMatch } from './autoMatch'
-import { canSkipMatch, detectNameOrder, emailDoubt, splitFullName } from './columns'
+import { canSkipMatch, detectNameOrder, emailDoubt, everyValueHasComma, splitFullName } from './columns'
 
 const table = (header: string[] = [], rows: string[][] = [], fixes: Table['fixes'] = []) => ({ header, rows, fixes })
 
@@ -163,5 +163,13 @@ describe('canSkipMatch', () => {
     const headers = ['Nom', 'Palavra-passe']
     const labels = { password: 'Palavra-passe' }
     expect(canSkipMatch(matched(headers, labels), table(headers, [['Anna', 'segredo1']]))).toBe(true)
+  })
+})
+
+describe('everyValueHasComma', () => {
+  it('ignores blank cells and needs at least one filled value', () => {
+    expect(everyValueHasComma(['', '  '])).toBe(false)
+    expect(everyValueHasComma(['Garcia, Joan', '  ', ''])).toBe(true)
+    expect(everyValueHasComma(['Garcia, Joan', 'Anna Puig'])).toBe(false)
   })
 })

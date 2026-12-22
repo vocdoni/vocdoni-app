@@ -117,6 +117,12 @@ export const mostlyCommas = (values: string[]): boolean => {
   return filled.length > 0 && withComma >= filled.length * 0.6
 }
 
+/** Every filled value carries a comma, so the comma splits all of them and no word order is left to choose. */
+export const everyValueHasComma = (values: string[]): boolean => {
+  const filled = values.map((value) => value.trim()).filter(Boolean)
+  return filled.length > 0 && filled.every((value) => value.includes(','))
+}
+
 /** Surname-first when most values carry a comma, name-first otherwise. */
 export const detectNameOrder = (values: string[]): NameOrder => (mostlyCommas(values) ? 'surname-first' : 'name-first')
 

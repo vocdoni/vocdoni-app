@@ -24,7 +24,7 @@ import type { MemberLabel } from '~src/queries/labels'
 import { ForwardIcon, InfoIcon, WarningIcon } from '~theme/icons'
 import { useMemberFields } from '../fields'
 import { type ColumnTarget, isSensitiveHeader } from './autoMatch'
-import { emailDoubt, mostlyCommas, type NameOrder, splitFullName } from './columns'
+import { emailDoubt, everyValueHasComma, mostlyCommas, type NameOrder, splitFullName } from './columns'
 import { ColumnLabelsPanel } from './ColumnLabelsPanel'
 import { columnLabelValues } from './labelPlan'
 import { MAX_EXTRA_COLUMNS } from './payload'
@@ -384,21 +384,23 @@ export const MatchStep = ({
                   <Text textStyle='body-sm' color='fg.muted'>
                     {splitNote(column)}
                   </Text>
-                  <OrderSwitch
-                    label={t('members.import.match.name_order', { defaultValue: 'Which word comes first' })}
-                    options={[
-                      {
-                        value: 'name-first',
-                        label: t('members.import.match.name_first', { defaultValue: 'First name first' }),
-                      },
-                      {
-                        value: 'surname-first',
-                        label: t('members.import.match.surname_first', { defaultValue: 'Last name first' }),
-                      },
-                    ]}
-                    value={nameOrder}
-                    onChange={onNameOrderChange}
-                  />
+                  {!everyValueHasComma(columnValues(column)) && (
+                    <OrderSwitch
+                      label={t('members.import.match.name_order', { defaultValue: 'Which word comes first' })}
+                      options={[
+                        {
+                          value: 'name-first',
+                          label: t('members.import.match.name_first', { defaultValue: 'First name first' }),
+                        },
+                        {
+                          value: 'surname-first',
+                          label: t('members.import.match.surname_first', { defaultValue: 'Last name first' }),
+                        },
+                      ]}
+                      value={nameOrder}
+                      onChange={onNameOrderChange}
+                    />
+                  )}
                   <Button
                     variant='text-action'
                     alignSelf='flex-start'

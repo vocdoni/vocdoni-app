@@ -79,11 +79,20 @@ describe('MatchStep', () => {
 
   it('reports the order of a full name', async () => {
     const user = userEvent.setup()
-    const props = stepProps(['fullName', 'email', 'birthDate', 'skip'])
+    const props = stepProps(['fullName', 'email', 'birthDate', 'skip'], {
+      table: { ...table, rows: [['Anna Ferrer', 'a@x.org', '', ''], ...table.rows] },
+    })
     render(<MatchStep {...props} />)
 
     await user.click(screen.getByRole('radio', { name: 'Last name first' }))
     expect(props.onNameOrderChange).toHaveBeenCalledWith('surname-first')
+  })
+
+  it('does not offer the word order when every value carries a comma, which already splits it', () => {
+    render(<MatchStep {...stepProps(['fullName', 'email', 'birthDate', 'skip'])} />)
+
+    expect(screen.getByText('Split at the comma')).toBeInTheDocument()
+    expect(screen.queryByRole('radio', { name: 'Last name first' })).toBeNull()
   })
 
   it('takes the name out when a full name is chosen elsewhere', async () => {
