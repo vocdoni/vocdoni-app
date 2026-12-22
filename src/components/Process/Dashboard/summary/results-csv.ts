@@ -12,7 +12,7 @@ import {
   type TallyUnit,
   withServedCounts,
 } from '~utils/question-tally'
-import { isSettledQuestion, questionElectorate } from '~utils/vote-state'
+import { isSettledQuestion, percentOf, questionElectorate } from '~utils/vote-state'
 
 // `useVoteText().text`: a localized title in the reader's language.
 type Text = (value: LocalizedInput | undefined) => string
@@ -109,8 +109,8 @@ export const resultsCsvRows = (
       return choice ? text(choice.title) : t('votes.manage.abstention', { defaultValue: 'Abstention' })
     }
     for (const entry of tally) {
-      // One decimal, as a number: the file's dialect writes its decimal mark.
-      const share = base > 0 ? Math.round((entry.votes / base) * 1000) / 10 : 0
+      // Two decimals, as a number: the file's dialect writes its decimal mark.
+      const share = percentOf(entry.votes, base) ?? 0
       rows.push([
         index + 1,
         text(question.title),
