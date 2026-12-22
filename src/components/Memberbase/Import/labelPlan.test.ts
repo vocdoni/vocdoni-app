@@ -411,4 +411,34 @@ describe('labels cells with several values', () => {
     expect(plan.create).toEqual(['Soci'])
     expect(plan.rows).toEqual([{ row: 0, labels: [{ name: 'Soci' }] }])
   })
+
+  it('reads a queued row’s multi-value cell, and creates a picked value only a queued row carries', () => {
+    const plan = buildLabelPlan(
+      input({
+        rows: allRows(2),
+        column: { values: ['Board; Amics', 'Volunteers'], picked: ['Amics', 'Volunteers'] },
+        verdicts: [verdict('review', { reason: 'nameMatch' }), verdict('new')],
+      })
+    )
+    expect(plan.create).toEqual(['Amics', 'Volunteers'])
+    expect(plan.rows).toEqual([
+      { row: 0, labels: [{ name: 'Amics' }] },
+      { row: 1, labels: [{ name: 'Volunteers' }] },
+    ])
+    expect(plan.counts).toEqual([{ label: { name: 'Volunteers' }, members: 1 }])
+  })
+
+  it('ignores separators and empty parts in a cell', () => {
+    expect(columnLabelValues([], 10, [',;', 'Board,,', ' ; Board ;'], null, []).values).toEqual([
+      expect.objectContaining({ value: 'Board', members: 2, state: 'new' }),
+    ])
+  })
+
+  it('counts duplicates that differ only in case or accent once per cell', () => {
+    const result = columnLabelValues([], 10, ['Board, board', 'Board', 'Café; cafe'], null, [])
+    expect(result.values.map(({ value, members }) => ({ value, members }))).toEqual([
+      { value: 'Board', members: 2 },
+      { value: 'Café', members: 1 },
+    ])
+  })
 })
