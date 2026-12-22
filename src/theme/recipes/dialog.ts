@@ -5,9 +5,6 @@ import { fadeOnReducedMotion } from './reducedMotion'
 const baseStyle = {
   backdrop: {
     bg: 'scrim.strong',
-    // No slower than the box itself
-    _open: { animationDuration: 'moderate' },
-    _closed: { animationDuration: 'fast' },
   },
   content: {
     bg: 'surface.overlay',

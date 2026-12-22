@@ -695,11 +695,9 @@ describe('overlay motion', () => {
     system.getSlotRecipe(name).base?.content as Record<string, any>
 
   it.each(['dialog', 'drawer', 'menu', 'popover', 'tooltip'] as const)(
-    'opens the %s in 200ms at most, and only fades it on reduced motion',
+    'only fades the %s when the system asks for less motion',
     (name) => {
       const { _open, _closed } = content(name)
-      expect(['fast', 'moderate']).toContain(_open.animationDuration)
-      expect(['faster', 'fast']).toContain(_closed.animationDuration)
       expect(_open._motionReduce).toEqual({ animationName: 'fade-in !important' })
       expect(_closed._motionReduce).toEqual({ animationName: 'fade-out !important' })
     }

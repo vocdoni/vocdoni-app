@@ -317,8 +317,8 @@ and `control-tab` (15px, 13.5px from `lg`) are what button, field, menu, chip an
   its label's first line; the voter's consent box uses it as its 1px nudge).
 - **z-index**: tokens only (`background`, `contents`, `sidebar`, `topbar`, `top`, `public-header`, `dashboard-menu`).
 - **Opacity**: `inactive` (0.6) for content that cannot be used right now, `dimmed` (0.5) for de-emphasis.
-- **Durations**: Chakra's names plus `instant` (0s). Overlays open in `moderate` (200ms) at most and close faster; one
-  that slides or scales spreads `fadeOnReducedMotion` (`src/theme/recipes/reducedMotion.ts`).
+- **Durations**: Chakra's names plus `instant` (0s). An overlay that slides or scales spreads `fadeOnReducedMotion`
+  (`src/theme/recipes/reducedMotion.ts`).
 
 A one-off size with no token is a design question: ask whether it should become one. If it really is a one-off, use the
 escape below and expect the inventory to count it.

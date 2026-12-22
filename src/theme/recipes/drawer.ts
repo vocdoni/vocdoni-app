@@ -7,14 +7,10 @@ export const Drawer = defineSlotRecipe({
   base: {
     backdrop: {
       bg: 'scrim.strong',
-      _open: { animationDuration: 'moderate' },
-      _closed: { animationDuration: 'fast' },
     },
-    // Chakra's drawer takes 500ms in and 400ms out, which makes a menu opened many times a day feel slow.
     content: {
       boxShadow: 'shadow.overlay',
-      _open: { ...fadeOnReducedMotion._open, animationDuration: 'moderate', animationTimingFunction: 'ease-out' },
-      _closed: { ...fadeOnReducedMotion._closed, animationDuration: 'fast', animationTimingFunction: 'ease-out' },
+      ...fadeOnReducedMotion,
     },
     title: {
       textStyle: 'xl',
