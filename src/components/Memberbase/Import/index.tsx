@@ -251,9 +251,8 @@ export const MembersImport = () => {
   }, [plan, labelPlan])
   // The unchanged members with a mobile or a password: the check cannot compare those, so the import is sent for them
   const uncomparedUnchanged = useMemo(
-    () =>
-      plan.groups.unchanged.filter(({ row, verdict }) => verdict.uncompared?.length || records[row]?.password).length,
-    [plan, records]
+    () => plan.groups.unchanged.filter(({ verdict }) => verdict.uncompared?.length).length,
+    [plan]
   )
 
   // The picked values are the labels column's: another column, or none, starts them over

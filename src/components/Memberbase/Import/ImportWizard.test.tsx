@@ -988,7 +988,7 @@ describe('MembersImport', () => {
       useOrganization: () => ({ organization: { address: '0x00000000000000000000000000000000000000AA' } }),
     })
     members.check.mockImplementation(async ({ members: sent }) =>
-      checked(sent.map(() => ({ status: 'unchanged', memberId: 'member-1' })))
+      checked(sent.map(() => ({ status: 'unchanged', memberId: 'member-1', uncompared: ['password'] })))
     )
     const user = userEvent.setup()
     renderWizard()
@@ -1044,6 +1044,38 @@ describe('MembersImport', () => {
 
     expect(await screen.findByText(/1 to fix here · 0 kept in Members for later/)).toBeInTheDocument()
     expect(members.check).toHaveBeenCalledTimes(2)
+  })
+
+  it('offers a retry when hashing the passwords fails before the full check', async () => {
+    vi.mocked(hashMemberPasswords).mockRejectedValueOnce(new Error('no crypto'))
+    const user = userEvent.setup()
+    renderWizard()
+    await upload(user)
+    await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+
+    expect(await screen.findByText('The file could not be checked.')).toBeInTheDocument()
+    expect(members.check).not.toHaveBeenCalled()
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+
+    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(1))
+    expect(await screen.findByText(/1 to fix here · 0 kept in Members for later/)).toBeInTheDocument()
+  })
+
+  it('shows the check error when hashing the password of a fixed row fails', async () => {
+    const user = userEvent.setup()
+    renderWizard()
+    await upload(user)
+    await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(1))
+
+    const email = await screen.findByRole('textbox', { name: 'Email' })
+    await user.clear(email)
+    await user.type(email, 'pere@example.org')
+    vi.mocked(hashMemberPasswords).mockRejectedValueOnce(new Error('no crypto'))
+    await user.click(screen.getByRole('button', { name: 'Save the fix' }))
+
+    expect(await screen.findByText('The file could not be checked.')).toBeInTheDocument()
+    expect(members.check).toHaveBeenCalledTimes(1)
   })
 
   it('imports the rows the check sends as upserts, without their ids and without the values they are left without', async () => {
@@ -1281,10 +1313,10 @@ describe('MembersImport', () => {
       expect(members.check).toHaveBeenCalledTimes(checks)
     })
 
-    it('imports a file whose members are all unchanged when a label is added to them', async () => {
+    it('imports a file whose members only gain a label, which the check marks as changed', async () => {
       members.labels = [socis]
       members.check.mockImplementation(async ({ members: sent }) =>
-        checked(sent.map((_, index) => ({ status: 'unchanged', memberId: `member-${index}`, newLabels: ['l1'] })))
+        checked(sent.map((_, index) => ({ status: 'changed', memberId: `member-${index}`, newLabels: ['l1'] })))
       )
       const user = userEvent.setup()
       renderWizard()
