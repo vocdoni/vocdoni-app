@@ -9,9 +9,19 @@ const mocks = vi.hoisted(() => ({
     data: undefined as { jobId: string } | undefined,
     error: null as unknown,
     isPending: false,
+    submittedAt: 1,
     mutate: vi.fn(),
   },
-  record: { data: undefined as Partial<ImportRecord> | undefined, isError: false, refetch: vi.fn() },
+  // A read of the record stamps it, as react-query's does when the fetch lands
+  record: {
+    data: undefined as Partial<ImportRecord> | undefined,
+    dataUpdatedAt: 0,
+    isError: false,
+    isFetching: false,
+    refetch: vi.fn(() => {
+      mocks.record.dataUpdatedAt = Date.now() + 1000
+    }),
+  },
   job: { data: undefined as ImportJob | undefined, isError: false },
   invalidate: vi.fn(),
 }))
@@ -45,7 +55,10 @@ describe('useRevertJob', () => {
     mocks.revert.mutate.mockReset()
     mocks.record.data = { status: 'completed' }
     mocks.record.isError = false
-    mocks.record.refetch.mockReset()
+    mocks.record.isFetching = false
+    mocks.record.dataUpdatedAt = 0
+    mocks.record.refetch.mockClear()
+    mocks.revert.submittedAt = 1
     mocks.job.data = undefined
     mocks.job.isError = false
     mocks.invalidate.mockReset()
@@ -177,6 +190,29 @@ describe('useRevertJob', () => {
     const { rerender } = renderHook(() => useRevertJob('imp1'))
     rerender()
     expect(mocks.record.refetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps a reverted record done when the record is fetched again', () => {
+    mocks.revert.error = apiError(40911)
+    mocks.record.data = { status: 'reverted' }
+    const { result, rerender } = renderHook(() => useRevertJob('imp1'))
+    expect(result.current.state).toEqual({ status: 'done' })
+
+    mocks.record.isFetching = true
+    rerender()
+    expect(result.current.state).toEqual({ status: 'done' })
+  })
+
+  it('refreshes the members again when a retry whose response was lost settles', () => {
+    mocks.revert.error = new Error('network down')
+    const { rerender } = renderHook(() => useRevertJob('imp1'))
+    expect(mocks.invalidate).toHaveBeenCalledTimes(1)
+
+    mocks.revert.submittedAt = 2
+    mocks.revert.error = apiError(40911)
+    mocks.record.data = { status: 'reverted' }
+    rerender()
+    expect(mocks.invalidate).toHaveBeenCalledTimes(2)
   })
 
   it('is unconfirmed when the job poll fails and the record query errors', () => {

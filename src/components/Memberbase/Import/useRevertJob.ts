@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { type RevertRefusal, revertErrorKind, useImportRecord, useRevertImport } from '~queries/member-imports'
 import { useImportJobProgress, useInvalidateMembers } from '~queries/members'
 
@@ -27,14 +27,19 @@ export const useRevertJob = (importId: string | null) => {
   const jobStatus = job.data?.status
   const recordStatus = record.data?.status
   const { error: revertError } = revert
-  // The record is read after a refused or lost undo: a lost response or a second undo leaves its outcome there
+  // When the undo errored: a lost response or a second undo leaves its outcome on the record, read after this
+  const [errorAt, setErrorAt] = useState<number>()
   useEffect(() => {
-    if (revertError) void refetchRecord()
+    if (!revertError) return
+    setErrorAt(Date.now())
+    void refetchRecord()
   }, [revertError, refetchRecord])
 
   const state = ((): RevertState => {
     if (revertError) {
-      if (record.isFetching || recordStatus === 'reverting') return { status: 'pending' }
+      // Only the first read after the error decides: later fetches of the same record must not undo its outcome
+      const readAfterError = record.isError || (errorAt !== undefined && (record.dataUpdatedAt ?? 0) >= errorAt)
+      if (!readAfterError || recordStatus === 'reverting') return { status: 'pending' }
       if (recordStatus === 'reverted') return { status: 'done' }
       if (recordStatus === 'revertFailed') return { status: 'failed', canRetry: true }
       const refusal = revertErrorKind(revertError)
@@ -60,7 +65,8 @@ export const useRevertJob = (importId: string | null) => {
   const settled = state.status === 'done' || state.status === 'failed'
   // The deps change identity on every render, so the refresh runs once per undo
   const refreshedFor = useRef<string | null>(null)
-  const refreshKey = jobId ?? 'record'
+  // Per attempt: a retry whose response is lost must refresh the members again when its outcome settles
+  const refreshKey = jobId ?? String(revert.submittedAt)
   useEffect(() => {
     if (!settled || !importId || refreshedFor.current === refreshKey) return
     refreshedFor.current = refreshKey

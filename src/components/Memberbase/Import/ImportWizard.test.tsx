@@ -26,6 +26,14 @@ const members = vi.hoisted(() => ({
   revertLost: false,
 }))
 const track = vi.hoisted(() => vi.fn())
+// When the record was last read: a read after an undo's error is what shows its outcome
+const recordRead = vi.hoisted(() => ({ at: 0 }))
+// Stable, as react-query's refetch is: the hook re-reads the record once per error
+const refetch = vi.hoisted(() =>
+  vi.fn(() => {
+    recordRead.at = Date.now()
+  })
+)
 
 // The undo's request state, set by the tests: the mock re-renders the wizard when it changes
 const revertListeners = vi.hoisted(() => new Set<() => void>())
@@ -50,7 +58,12 @@ vi.mock('~queries/member-imports', async (importOriginal) => {
     ...(await importOriginal<typeof import('~queries/member-imports')>()),
     useCheckMembers: () => ({ mutateAsync: members.check, isPending: false }),
     useImportMembers: () => ({ mutateAsync: members.mutateAsync, isPending: false }),
-    useImportRecord: () => ({ data: members.record, refetch: vi.fn(), isError: false }),
+    useImportRecord: () => ({
+      data: members.record,
+      dataUpdatedAt: recordRead.at,
+      refetch,
+      isError: false,
+    }),
     useRevertImport: () => ({
       ...useSyncExternalStore(
         (listener: () => void) => {
@@ -1858,6 +1871,24 @@ describe('MembersImport', () => {
       expect(screen.getByRole('alert')).toHaveTextContent(message)
       await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
       expect(screen.queryByText(/^Wrong file\?/) !== null).toBe(stillUndoable)
+    })
+
+    it('shows an undo the record reads as done after a lost response, once and without reopening the dialog', async () => {
+      finished({ added: 2 })
+      members.record = record()
+      members.existing = 3
+      const user = userEvent.setup()
+      renderWizard()
+      await importFile(user)
+
+      await user.click(await screen.findByRole('button', { name: 'Undo this import' }))
+      await user.click(await screen.findByRole('button', { name: 'Yes, undo it' }))
+      members.record = record({ status: 'reverted' })
+      act(() => revert.set({ error: new Error('network down') }))
+
+      expect(await screen.findByRole('heading', { name: 'Import undone' })).toHaveFocus()
+      expect(screen.queryByRole('dialog')).toBeNull()
+      expect(screen.queryByRole('alert')).toBeNull()
     })
 
     it('says it cannot tell whether the undo ran when the job poll gives up', async () => {
