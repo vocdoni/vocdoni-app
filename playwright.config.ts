@@ -108,6 +108,9 @@ const config = defineConfig({
       PORT: String(appPort),
       APP_URL: baseURL,
       SAAS_URL: saasUrl,
+      // No such host exists: e2e/helpers/cert-gateway.ts answers navigations to it. The app ignores a gateway
+      // that is not an https origin.
+      CERT_GATEWAY_URL: 'https://cert-gateway.test:15140',
       VOCDONI_ENVIRONMENT: 'dev',
       // Every third-party integration is disabled when its key is empty (see
       // buildAppEnv in src/app-env-build.ts). Keep them empty so no test run

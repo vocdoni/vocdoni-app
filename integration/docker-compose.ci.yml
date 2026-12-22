@@ -137,8 +137,16 @@ services:
       VOCDONI_HOST: 0.0.0.0
       VOCDONI_PORT: 8080
       VOCDONI_SECRET: supersecret
-      # A voter who reloads identifies again within seconds; the default 60s code cooldown would refuse it (40103).
+      # A voter who reloads after signing in identifies again within seconds. Their code is spent, and the
+      # default 60s cooldown would refuse them a new one (40103).
       VOCDONI_OTPCOOLDOWN: 1s
+      # Test numbers in the +34600000 range take their code from the last six digits and send no SMS.
+      # The default `production` environment ignores these prefixes.
+      VOCDONI_ENVIRONMENT: development
+      VOCDONI_SMSTESTPREFIXES: '+34600000'
+      # Public key of the fake certificate gateway that e2e/helpers/cert-gateway.ts signs assertions with.
+      # Without it the cert-auth route answers 404.
+      VOCDONI_CERT_GATEWAY_PUBLIC_KEYS: 'e2e:PWLfWGc3K52tARPcKHMffIWkp0EhJPT5nV7ValMowCQ='
       # The app under test, served on the host by `pnpm serve:ssr`. This is what
       # the backend interpolates into the {{.Link}} of every email it sends
       # (verification, password reset, invites), so a link the suite follows —
