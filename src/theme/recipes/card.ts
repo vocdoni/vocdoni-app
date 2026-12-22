@@ -61,6 +61,30 @@ export const Card = defineSlotRecipe({
     footer: { px: { base: '4', md: 'card' }, pb: '4' },
   },
   variants: {
+    // A card that takes focus only from code (the members list, after a delete) draws no ring around itself.
+    // Opt-in, with no default: a base rule would change every card's emitted CSS.
+    focusTarget: {
+      true: {
+        root: { '&:focus-visible': { outline: 'none' } },
+      },
+    },
+    // A card whose rows can be selected, with the list's toolbar as its header: inset as the table's cells, ruled off
+    // from the rows, and tinted while one of them is selected (`Card.Header data-selected`).
+    selectable: {
+      true: {
+        header: {
+          px: { base: '4', md: '3' },
+          minH: 'control.row',
+          justifyContent: 'center',
+          pt: '2.5',
+          pb: '2.5',
+          borderTopRadius: 'l3',
+          borderBottomWidth: 'hairline',
+          borderColor: 'border',
+          '&[data-selected]': { bg: 'accent.subtle' },
+        },
+      },
+    },
     // Chakra's sizes only set the title style and `--card-padding`; every title is a control label.
     size: {
       sm: { title: title },
@@ -171,8 +195,16 @@ export const Card = defineSlotRecipe({
         title: { textStyle: 'ballot-body', fontWeight: 'semibold' },
         header: { px: '4.5', py: '3.5' },
         body: { px: '4.5', py: '3.5' },
-        // A receipt's actions sit in the footer under a rule, as the rows above.
-        footer: { px: '4.5', py: '3.5', gap: '2.5', borderTopWidth: 'hairline', borderColor: 'border.muted' },
+        // A receipt's actions sit in the footer under a rule, as the rows above. Two that do not fit a narrow phone's
+        // row (a long locale) take two rows instead of running out of the card.
+        footer: {
+          flexWrap: 'wrap',
+          px: '4.5',
+          py: '3.5',
+          gap: '2.5',
+          borderTopWidth: 'hairline',
+          borderColor: 'border.muted',
+        },
       },
       // The same card around one notice ("Encara no es pot votar"), padded 18px and 20px on the root: its title in
       // semibold over a quiet note (compound variant below, after the size's title).

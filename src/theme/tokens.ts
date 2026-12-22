@@ -179,12 +179,18 @@ const spacing = defineTokens.spacing({
   // for the action bar (ui/ActionBar), and above a question's options below `lg`.
   ballot: {
     gutter: { value: '72px' },
-    dock: { value: '150px' },
+    dock: {
+      DEFAULT: { value: '150px' },
+      // The bar of three buttons and its note at its tallest: a 320px screen, the longest locale's weighted-vote note
+      // and three-line labels.
+      stacked: { value: '331px' },
+    },
     options: { value: '22px' },
     // Above the agenda list on the welcome screen: the same 22px.
     agenda: { value: '{spacing.ballot.options}' },
-    // Above the light rule that sets a choice apart under a ballot's answers (V4VoterWideLive 2): the options' 22px.
-    aside: { value: '{spacing.ballot.options}' },
+    // What keeps a `lead` column's text at the 560px measure inside the 600px column (sizes `ballot.column` less
+    // `lead`). A token, not a calc of the two sizes, so the stress theme moves it.
+    lead: { value: '40px' },
   },
 })
 
@@ -265,17 +271,11 @@ const sizes = defineTokens.sizes({
   bar: {
     thin: { value: '3px' },
   },
-  // The voter page: its column from `lg` (600px beside the agenda rail, narrower or wider on the centred screens), the
-  // rail, the organisation's logo and the Vocdoni symbol in the top bar, the credit's row inside the phone's action
-  // bar, and a one-time code's box (56 by 64; 48 by 58 below `md`).
+  // The voter page: its column from `lg` (600px on every screen, beside the agenda rail or not), the rail, the
+  // organisation's logo and the Vocdoni symbol in the top bar, the credit's row inside the phone's action bar, and a
+  // one-time code's box (56 by 64; 48 by 58 below `md`).
   ballot: {
-    column: {
-      DEFAULT: { value: '600px' },
-      narrow: { value: '440px' },
-      code: { value: '480px' },
-      sending: { value: '520px' },
-      results: { value: '640px' },
-    },
+    column: { value: '600px' },
     rail: { value: '280px' },
     logo: { value: '30px' },
     symbol: { value: '22px' },
@@ -304,7 +304,13 @@ const sizes = defineTokens.sizes({
       DEFAULT: { value: '112px' },
       tablet: { value: '104px' },
     },
+    // The height of a list's empty or loading message, so a list with nothing yet does not collapse.
+    placeholder: { value: '150px' },
   },
+  // The width of a list's search field.
+  search: { value: '330px' },
+  // The column beside a list that filters it (ui/FacetList's rail): full width below `lg`.
+  facets: { value: '220px' },
   // Minimum height of a row of controls, so a row with a button and one without line up.
   toolbar: { value: '42px' },
   // Square controls drawn by recipes: the support chat launcher (button `floating`) and link `icon-button`.

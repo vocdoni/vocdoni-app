@@ -26,6 +26,7 @@ export const VoterLegalLinks = () => {
 type VoterActionBarProps = {
   primary?: ReactNode
   secondary?: ReactNode
+  tertiary?: ReactNode
   note?: ReactNode
   noteDescribesPrimary?: boolean
 }

@@ -8,9 +8,10 @@ import AddressBtn from './Address'
 const mockUseOrganization = vi.fn()
 const mockUseClient = vi.fn()
 const mockUseToast = vi.fn()
+const mockEnvironment = vi.fn(() => 'dev')
 
 vi.mock('~src/app-env', () => ({
-  useAppEnv: () => ({ VOCDONI_ENVIRONMENT: 'dev' }),
+  useAppEnv: () => ({ VOCDONI_ENVIRONMENT: mockEnvironment() }),
 }))
 
 vi.mock('~components/Toast', () => ({
@@ -25,6 +26,7 @@ vi.mock('react-i18next', () => ({
 
 describe('AddressBtn', () => {
   beforeEach(() => {
+    mockEnvironment.mockReturnValue('dev')
     setReactProvidersMock({
       useOrganization: () => mockUseOrganization(),
       useClient: () => mockUseClient(),
@@ -65,10 +67,9 @@ describe('AddressBtn', () => {
     open.mockRestore()
   })
 
-  it('opens the explorer URL with noopener,noreferrer', async () => {
-    mockUseOrganization.mockReturnValue({
-      organization: { address: '0x1234567890abcdef' },
-    })
+  it('leaves the open-in-explorer item out in an environment with no explorer', async () => {
+    mockEnvironment.mockReturnValue('try')
+    mockUseOrganization.mockReturnValue({ organization: { address: '0x1234567890abcdef' } })
     mockUseClient.mockReturnValue({ client: {} })
 
     render(
@@ -76,12 +77,9 @@ describe('AddressBtn', () => {
         <AddressBtn />
       </ChakraProvider>
     )
-    const open = vi.spyOn(window, 'open').mockReturnValue(null)
-
     await userEvent.click(screen.getByRole('button'))
-    await userEvent.click(screen.getByText('open_in_explorer'))
 
-    expect(open).toHaveBeenCalledWith(expect.stringContaining('0x1234567890abcdef'), '_blank', 'noopener,noreferrer')
-    open.mockRestore()
+    expect(screen.getByText('copy.address')).toBeInTheDocument()
+    expect(screen.queryByText('open_in_explorer')).toBeNull()
   })
 })

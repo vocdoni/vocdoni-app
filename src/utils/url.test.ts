@@ -1,44 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isSafeLinkUrl, withParam } from './url'
-
-describe('isSafeLinkUrl', () => {
-  it.each([
-    'https://vocdoni.io',
-    'https://vocdoni.io/path?a=1#section',
-    'http://example.com',
-    'HTTPS://VOCDONI.IO/Docs',
-    '  https://vocdoni.io  ',
-    'mailto:hello@vocdoni.io',
-    'mailto:hello@vocdoni.io?subject=Hello',
-    'MAILTO:hello@vocdoni.io',
-  ])('accepts safe URL: %s', (url) => {
-    expect(isSafeLinkUrl(url)).toBe(true)
-  })
-
-  it.each([
-    '',
-    '   ',
-    'https://',
-    'http://',
-    'mailto:',
-    'mailto:   ',
-    'not-a-url',
-    '/relative/path',
-    '//evil.example/path',
-    'javascript:alert(1)',
-    'JAVASCRIPT:alert(1)',
-    '  javascript:alert(1)',
-    'java\tscript:alert(1)',
-    'java\nscript:alert(1)',
-    'data:text/html,<script>alert(1)</script>',
-    'vbscript:msgbox(1)',
-    'file:///etc/passwd',
-    'ftp://example.com/file',
-    'blob:https://vocdoni.io/1234',
-  ])('rejects unsafe or invalid URL: %s', (url) => {
-    expect(isSafeLinkUrl(url)).toBe(false)
-  })
-})
+import { normalizeLinkUrl, safeAppPath, withParam } from './url'
 
 describe('withParam', () => {
   it('appends to a bare path', () => {
@@ -69,5 +30,68 @@ describe('withParam', () => {
 
   it('does not mistake a question mark inside the fragment for a query', () => {
     expect(withParam('/x#a?b', 'email', 'a@b.com')).toBe('/x?email=a%40b.com#a?b')
+  })
+})
+
+describe('normalizeLinkUrl', () => {
+  it.each([
+    ['https://vocdoni.io/path?a=1#section', 'https://vocdoni.io/path?a=1#section'],
+    ['http://example.org', 'http://example.org'],
+    ['  https://vocdoni.io  ', 'https://vocdoni.io'],
+    ['www.example.org', 'https://www.example.org'],
+    ['example.org/statutes.pdf', 'https://example.org/statutes.pdf'],
+    ['example.org:8080/docs', 'https://example.org:8080/docs'],
+    ['mailto:hello@vocdoni.io?subject=Hello', 'mailto:hello@vocdoni.io?subject=Hello'],
+    ['hello@vocdoni.io', 'mailto:hello@vocdoni.io'],
+    // Pasted or typed after the `https://` the field starts with
+    ['https://https://vocdoni.io', 'https://vocdoni.io'],
+    ['https://http://example.org', 'http://example.org'],
+    ['https://hello@vocdoni.io', 'mailto:hello@vocdoni.io'],
+  ])('turns %s into %s', (typed, expected) => {
+    expect(normalizeLinkUrl(typed)).toBe(expected)
+  })
+
+  it.each([
+    '',
+    '   ',
+    'https://',
+    'https://vocdoni',
+    'mailto:',
+    'word',
+    'two words',
+    '/relative/path',
+    '//evil.example/path',
+    '../up.html',
+    '#section.two',
+    'javascript:alert(1)',
+    '  JAVASCRIPT:alert(document.domain)',
+    'https://javascript:alert(1)',
+    'java\tscript:alert(1)',
+    'data:text/html,<script>alert(1)</script>',
+    'vbscript:msgbox(1)',
+    'file:///etc/passwd.txt',
+    'ftp://example.com/file',
+    'blob:https://vocdoni.io/1234',
+  ])('refuses %j', (typed) => {
+    expect(normalizeLinkUrl(typed)).toBeUndefined()
+  })
+})
+
+describe('safeAppPath', () => {
+  it('keeps root-relative app paths, query and fragment included', () => {
+    expect(safeAppPath('/admin/processes?tab=2#top', '/admin')).toBe('/admin/processes?tab=2#top')
+  })
+
+  it.each([
+    null,
+    undefined,
+    '',
+    'admin',
+    'https://evil.example/x',
+    '//evil.example',
+    '/\\evil.example',
+    'javascript:alert(1)',
+  ])('falls back for %s', (path) => {
+    expect(safeAppPath(path, '/admin')).toBe('/admin')
   })
 })

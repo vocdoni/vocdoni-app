@@ -56,10 +56,32 @@ describe('integration-report.sh', () => {
         '- integrator-sdk: npm (lockfile)',
         `- Run: ${RUN_URL}`,
         '',
-        'One-shot run: pushes keep using the previous sticky refs, if any.',
+        'One-shot run: pushes to this PR keep running as they did before this comment.',
         '',
       ].join('\n')
     )
+  })
+
+  it('says a bare /integration comment re-runs on every push', () => {
+    expect(report({ STICKY: 'true' })).toBe(
+      [
+        '✅ Integration run: **success**',
+        '',
+        appLine,
+        '- vocdoni-sequencer: :main image',
+        '- saas-backend: :main image',
+        '- integrator-sdk: npm (lockfile)',
+        `- Run: ${RUN_URL}`,
+        '',
+        'Pushes to this PR also run the suite, against the `:main` images and npm packages. `/integration reset` turns that off. A push whose merge with the base predates this behaviour still treats a bare `/integration` as one-shot.',
+        '',
+      ].join('\n')
+    )
+  })
+
+  it('says sticky refs are re-resolved on every push', () => {
+    const out = report({ SAAS_REF: 'feat/x', STICKY: 'true' })
+    expect(out).toContain('These refs are re-resolved on every push to this PR until `/integration reset`.')
   })
 
   it('puts the e2e failure excerpt in a collapsed block with a fence it cannot close', () => {
@@ -130,7 +152,7 @@ describe('integration-report.sh', () => {
   it('reports a reset', () => {
     expect(report({ RESET: 'true', RESULT: '' })).toBe(
       [
-        'Sticky integration refs cleared; pushes use the `:main` images and the npm SDK again.',
+        'Sticky integration run cleared; pushes to this PR no longer re-run the suite.',
         '',
         `- Run: ${RUN_URL}`,
         '',
@@ -162,10 +184,16 @@ describe('integration-report.sh', () => {
     )
   })
 
-  it('says a push run on stage or main ran unpinned, and includes its failure output', () => {
+  it('says a push run with a bare sticky comment ran unpinned', () => {
+    const out = report({ EVENT: 'pull_request' })
+    expect(out).toContain(
+      'No ref is pinned: this PR has a sticky `/integration` comment with no refs, so it ran against the :main images and npm packages.'
+    )
+  })
+
+  it('includes the failure output of a failed push run', () => {
     const out = report({ EVENT: 'pull_request', RESULT: 'failure', FAILURE: 'Error: boom' })
     expect(out.startsWith('❌ Integration run on push: **failure**\n')).toBe(true)
-    expect(out).toContain('No ref is pinned: this PR targets stage or main, so it ran against the :main images')
     expect(out).toContain('<summary>Failure output</summary>')
     expect(out).not.toContain('<!--')
   })

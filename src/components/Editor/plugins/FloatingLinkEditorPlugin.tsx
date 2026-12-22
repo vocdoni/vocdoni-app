@@ -21,8 +21,8 @@ import { Dispatch, useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { CheckIcon, CloseIcon, DeleteIcon, EditIcon } from '~theme/icons'
-import { isSafeLinkUrl } from '~utils/url'
-import { getSelectedNode } from './FloatingTextFormatToolbarPlugin'
+import { normalizeLinkUrl } from '~utils/url'
+import { getSelectedNode, NEW_LINK_URL } from './FloatingTextFormatToolbarPlugin'
 
 const VERTICAL_GAP = 10
 const HORIZONTAL_OFFSET = 5
@@ -83,7 +83,8 @@ function FloatingLinkEditor({
   const editorRef = useRef<HTMLDivElement | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const [linkUrl, setLinkUrl] = useState('')
-  const [editedLinkUrl, setEditedLinkUrl] = useState('https://')
+  const [editedLinkUrl, setEditedLinkUrl] = useState(NEW_LINK_URL)
+  const [isInvalid, setIsInvalid] = useState(false)
   const [lastSelection, setLastSelection] = useState<BaseSelection | null>(null)
 
   const updateLinkEditor = useCallback(() => {
@@ -210,20 +211,26 @@ function FloatingLinkEditor({
       handleLinkSubmission()
     } else if (event.key === 'Escape') {
       event.preventDefault()
-      setIsLinkEditMode(false)
+      cancelLinkEdit()
     }
   }
 
-  const isEditedUrlSafe = isSafeLinkUrl(editedLinkUrl)
+  const cancelLinkEdit = () => {
+    // A new link holds only its placeholder address until confirmed, so cancelling must not leave it in the text
+    if (linkUrl === NEW_LINK_URL) editor.dispatchCommand(TOGGLE_LINK_COMMAND, null)
+    setIsInvalid(false)
+    setIsLinkEditMode(false)
+  }
 
   const handleLinkSubmission = () => {
     if (lastSelection !== null) {
-      const trimmedUrl = editedLinkUrl.trim()
-      if (!isSafeLinkUrl(trimmedUrl)) {
+      const url = normalizeLinkUrl(editedLinkUrl)
+      if (!url) {
+        setIsInvalid(true)
         return
       }
       if (linkUrl !== '') {
-        editor.dispatchCommand(TOGGLE_LINK_COMMAND, trimmedUrl)
+        editor.dispatchCommand(TOGGLE_LINK_COMMAND, url)
         editor.update(() => {
           const selection = $getSelection()
           if ($isRangeSelection(selection)) {
@@ -239,7 +246,7 @@ function FloatingLinkEditor({
           }
         })
       }
-      setEditedLinkUrl('https://')
+      setEditedLinkUrl(NEW_LINK_URL)
       setIsLinkEditMode(false)
     }
   }
@@ -256,9 +263,12 @@ function FloatingLinkEditor({
             ref={inputRef}
             flex={1}
             value={editedLinkUrl}
-            onChange={(e) => setEditedLinkUrl(e.target.value)}
+            aria-invalid={isInvalid}
+            onChange={(e) => {
+              setIsInvalid(false)
+              setEditedLinkUrl(e.target.value)
+            }}
             onKeyDown={monitorInputInteraction}
-            aria-invalid={editedLinkUrl.trim() !== '' && editedLinkUrl.trim() !== 'https://' && !isEditedUrlSafe}
             placeholder={t('editor.link.placeholder', { defaultValue: 'Enter link URL' })}
             size='sm'
           />
@@ -267,14 +277,13 @@ function FloatingLinkEditor({
             size='xs'
             variant='ghost'
             onMouseDown={(e) => e.preventDefault()}
-            onClick={() => setIsLinkEditMode(false)}
+            onClick={cancelLinkEdit}
           >
             <Icon as={CloseIcon} />
           </IconButton>
           <IconButton
             aria-label={t('editor.link.confirm', { defaultValue: 'Confirm' })}
             size='xs'
-            disabled={!isEditedUrlSafe}
             onMouseDown={(e) => e.preventDefault()}
             onClick={handleLinkSubmission}
           >
@@ -283,13 +292,7 @@ function FloatingLinkEditor({
         </HStack>
       ) : (
         <HStack gap='2'>
-          <Link
-            flex={1}
-            href={isSafeLinkUrl(linkUrl) ? linkUrl : undefined}
-            target='_blank'
-            rel='noopener noreferrer'
-            size='sm'
-          >
+          <Link flex={1} href={normalizeLinkUrl(linkUrl)} target='_blank' rel='noopener noreferrer' size='sm'>
             {linkUrl}
           </Link>
           <IconButton
@@ -383,10 +386,8 @@ function useFloatingLinkEditorToolbar(
             const linkNode = $findMatchingParent(node, $isLinkNode)
             if ($isLinkNode(linkNode) && (payload.metaKey || payload.ctrlKey)) {
               payload.preventDefault()
-              const url = linkNode.getURL()
-              if (isSafeLinkUrl(url)) {
-                window.open(url, '_blank', 'noopener,noreferrer')
-              }
+              const url = normalizeLinkUrl(linkNode.getURL())
+              if (url) window.open(url, '_blank', 'noopener,noreferrer')
               return true
             }
           }

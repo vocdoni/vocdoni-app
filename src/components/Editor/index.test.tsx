@@ -160,94 +160,72 @@ describe('Editor', () => {
     }
   })
 
-  it('allows submitting a safe link URL and blocks unsafe schemes in the floating link editor', async () => {
-    const user = userEvent.setup()
-    const onChange = vi.fn()
-    render(<Editor placeholder='Add a description...' defaultValue='hello world' onChange={onChange} />)
-
-    const textbox = screen.getByRole('textbox')
-    await user.click(textbox)
-    const text = textbox.querySelector('span')!.firstChild!
+  const select = (node: Node, end: number) => {
     const range = document.createRange()
-    range.setStart(text, 0)
-    range.setEnd(text, 5)
+    range.setStart(node, 0)
+    range.setEnd(node, end)
     window.getSelection()!.removeAllRanges()
     window.getSelection()!.addRange(range)
     document.dispatchEvent(new Event('selectionchange'))
+  }
 
+  const startLink = async (user: ReturnType<typeof userEvent.setup>) => {
+    render(<Editor placeholder='Add a description...' defaultValue='hello world' />)
+    const textbox = screen.getByRole('textbox')
+    await user.click(textbox)
+    select(textbox.querySelector('span')!.firstChild!, 5)
     await user.click(await screen.findByRole('button', { name: 'Link' }))
-    const input = await screen.findByPlaceholderText('Enter link URL')
-    const confirm = screen.getByRole('button', { name: 'Confirm' })
+    return { textbox, input: await screen.findByPlaceholderText('Enter link URL') }
+  }
 
-    // Unsafe javascript: scheme is blocked
+  it('adds the https:// a typed link lacks, and refuses a dangerous one', async () => {
+    const user = userEvent.setup()
+    const { textbox, input } = await startLink(user)
+
     await user.clear(input)
-    await user.type(input, 'javascript:alert(1)')
-    expect(confirm).toBeDisabled()
-    await user.keyboard('{Enter}')
-    expect(screen.getByPlaceholderText('Enter link URL')).toBeInTheDocument()
+    await user.type(input, 'javascript:alert(1){Enter}')
+    expect(input).toHaveAttribute('aria-invalid', 'true')
     expect(textbox.querySelector('a')?.getAttribute('href')).not.toContain('javascript:')
 
-    // Safe https: URL is accepted
     await user.clear(input)
-    await user.type(input, 'https://vocdoni.io')
-    expect(confirm).toBeEnabled()
-    await user.click(confirm)
+    await user.type(input, 'www.example.org')
+    expect(input).not.toHaveAttribute('aria-invalid', 'true')
+    await user.click(screen.getByRole('button', { name: 'Confirm' }))
 
-    await waitFor(() => expect(textbox.querySelector('a')).toHaveAttribute('href', 'https://vocdoni.io'))
+    await waitFor(() => expect(textbox.querySelector('a')).toHaveAttribute('href', 'https://www.example.org'))
   })
 
-  it('opens safe links on Ctrl+Click with noopener,noreferrer and ignores unsafe links', async () => {
+  it('leaves no link behind when a new one is cancelled', async () => {
     const user = userEvent.setup()
-    const open = vi.spyOn(window, 'open').mockReturnValue(null)
+    const { textbox } = await startLink(user)
 
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+
+    await waitFor(() => expect(textbox.querySelector('a')).toBeNull())
+    expect(textbox).toHaveTextContent('hello world')
+  })
+
+  it.each([
+    ['www.example.org', 'https://www.example.org'],
+    ['/admin', undefined],
+  ])('opens %s on Ctrl+click as %s', async (saved, opened) => {
+    const open = vi.spyOn(window, 'open').mockReturnValue(null)
     try {
-      const { unmount } = render(<Editor defaultValue='[Vocdoni](https://vocdoni.io)' />)
+      render(<Editor defaultValue={`[Statutes](${saved})`} />)
       const textbox = screen.getByRole('textbox')
-      await user.click(textbox)
+      await userEvent.setup().click(textbox)
       const link = await waitFor(() => {
         const anchor = textbox.querySelector('a')
         expect(anchor).not.toBeNull()
         return anchor!
       })
-
-      // Place selection inside the link node, then Ctrl+Click it
-      const linkText = link.querySelector('span')?.firstChild ?? link.firstChild!
-      await act(async () => {
-        const range = document.createRange()
-        range.setStart(linkText, 0)
-        range.setEnd(linkText, 1)
-        window.getSelection()!.removeAllRanges()
-        window.getSelection()!.addRange(range)
-        document.dispatchEvent(new Event('selectionchange'))
-      })
-
+      await act(async () => select(link.querySelector('span')!.firstChild!, 1))
       await act(async () => {
         link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true }))
       })
-      expect(open).toHaveBeenCalledWith('https://vocdoni.io', '_blank', 'noopener,noreferrer')
-      unmount()
 
-      open.mockClear()
-      render(<Editor defaultValue='[Bad](javascript:alert(1))' />)
-      const badTextbox = screen.getByRole('textbox')
-      await user.click(badTextbox)
-      const badLink = badTextbox.querySelector('a')
-      if (badLink) {
-        const badText = badLink.querySelector('span')?.firstChild ?? badLink.firstChild!
-        await act(async () => {
-          const badRange = document.createRange()
-          badRange.setStart(badText, 0)
-          badRange.setEnd(badText, 1)
-          window.getSelection()!.removeAllRanges()
-          window.getSelection()!.addRange(badRange)
-          document.dispatchEvent(new Event('selectionchange'))
-        })
-
-        await act(async () => {
-          badLink.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true }))
-        })
-      }
-      expect(open).not.toHaveBeenCalled()
+      if (opened) expect(open).toHaveBeenCalledWith(opened, '_blank', 'noopener,noreferrer')
+      else expect(open).not.toHaveBeenCalled()
     } finally {
       open.mockRestore()
     }

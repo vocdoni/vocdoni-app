@@ -10,6 +10,7 @@ import {
   resolvePreferredPublicLanguageClient,
 } from '~i18n/public-language'
 import { normalizeLanguages } from '~src/app-env'
+import { isOAuthCallbackPath } from '~utils/analytics'
 
 // These redirect hooks run at the Vike page-shell level (the `ssr: false`
 // catch-all pages) OUTSIDE the React AppEnvProvider that AppProviders mounts, so
@@ -32,6 +33,9 @@ export const usePreferredPublicLanguageRedirect = ({
   const languages = useRedirectLanguages()
   useEffect(() => {
     if (typeof window === 'undefined') return
+    // The callback consumes its single-use flow while a reload would still be on its way; it
+    // returns to the flow's own language itself.
+    if (isOAuthCallbackPath(pathname)) return
 
     const supportedLanguages = Object.keys(languages)
     const cookieEnabled = hasAcceptedCookieConsent()

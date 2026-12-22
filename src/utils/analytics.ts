@@ -10,12 +10,8 @@ type PlausibleConfig = {
   customProperties?: Record<string, string> | ((eventName: string) => Record<string, string>)
 }
 
-type TagManagerArgs = {
-  gtmId: string
-}
-
 export const AnalyticsEvents = {
-  // Legacy events keep their original names so Plausible/GTM history stays
+  // Legacy events keep their original names so Plausible history stays
   // continuous; PostHog receives them renamed via posthogEventNames below.
   AccountSignup: 'Signup',
   OrganizationCreated: 'OrganizationCreated',
@@ -27,6 +23,10 @@ export const AnalyticsEvents = {
   ProcessResultsViewed: 'process_results_viewed',
   MembersImportStarted: 'members_import_started',
   MembersImportCompleted: 'members_import_completed',
+  MembersImportMapped: 'members_import_mapped',
+  MembersImportErrorsDownloaded: 'members_import_errors_downloaded',
+  MembersImportNextClicked: 'members_import_next_clicked',
+  MembersTemplateDownloaded: 'members_template_downloaded',
   MemberGroupCreated: 'member_group_created',
   MemberGroupDeleted: 'member_group_deleted',
   CensusConfigured: 'census_configured',
@@ -45,21 +45,16 @@ export interface AnalyticsEvent {
   props?: Record<string, string | number | boolean>
 }
 
-let plausibleInitialized = false
-let gtmInitialized = false
+// Set when init starts and resolved once the sink is live (false if it failed), so events tracked
+// in between wait for it instead of being dropped.
+let plausibleReady: Promise<boolean> | null = null
 let plausibleModulePromise: Promise<typeof import('@plausible-analytics/tracker')> | null = null
-let gtmModulePromise: Promise<typeof import('react-gtm-module')> | null = null
 
 const canUseBrowserAnalytics = () => typeof window !== 'undefined'
 
 const loadPlausibleModule = () => {
   plausibleModulePromise ??= import('@plausible-analytics/tracker')
   return plausibleModulePromise
-}
-
-const loadGtmModule = () => {
-  gtmModulePromise ??= import('react-gtm-module')
-  return gtmModulePromise
 }
 
 const addAnalyticsClientIdToPlausibleConfig = (
@@ -88,47 +83,30 @@ const addAnalyticsClientIdToPlausibleConfig = (
   }
 }
 
-export const initializeGTM = (config: TagManagerArgs, analyticsClientId?: string): void => {
-  if (gtmInitialized) return
-  if (!canUseBrowserAnalytics()) return
-
-  void loadGtmModule()
-    .then((TagManager) => {
-      TagManager.initialize(config)
-      if (analyticsClientId) {
-        TagManager.dataLayer({
-          dataLayer: {
-            client: analyticsClientId,
-          },
-        })
-      }
-      gtmInitialized = true
-    })
-    .catch((error) => {
-      console.error('Failed to initialize GTM:', error)
-    })
-}
-
 export const initializePlausible = (config: PlausibleConfig, analyticsClientId?: string): void => {
-  if (plausibleInitialized) return
+  if (plausibleReady) return
   if (!canUseBrowserAnalytics()) return
 
-  void loadPlausibleModule()
+  plausibleReady = loadPlausibleModule()
     .then(({ init }) => {
       init(addAnalyticsClientIdToPlausibleConfig(config, analyticsClientId))
-      plausibleInitialized = true
+      return true
     })
     .catch((error) => {
       console.error('Failed to initialize Plausible:', error)
+      plausibleReady = null
+      return false
     })
 }
 
 export const trackPlausibleEvent = (event: AnalyticsEvent): void => {
-  if (!plausibleInitialized) return
+  if (!plausibleReady) return
   if (!canUseBrowserAnalytics()) return
 
-  void loadPlausibleModule()
-    .then(({ track }) => {
+  void plausibleReady
+    .then(async (ready) => {
+      if (!ready) return
+      const { track } = await loadPlausibleModule()
       // Plausible only accepts string custom property values
       const props =
         event.props && Object.fromEntries(Object.entries(event.props).map(([key, value]) => [key, String(value)]))
@@ -139,30 +117,11 @@ export const trackPlausibleEvent = (event: AnalyticsEvent): void => {
     })
 }
 
-export const trackGTMEvent = (event: AnalyticsEvent): void => {
-  if (!gtmInitialized) return
-  if (!canUseBrowserAnalytics()) return
-
-  void loadGtmModule()
-    .then((TagManager) => {
-      TagManager.dataLayer({
-        dataLayer: {
-          event: event.name,
-          ...event.props,
-        },
-      })
-    })
-    .catch((error) => {
-      console.error('Failed to track GTM event:', error)
-    })
-}
-
 // Fans an event out to every configured sink. Safe to call from hooks or query
-// files without the AnalyticsProvider context: every sink silently no-ops until
-// it has been initialized.
+// files without the AnalyticsProvider context: a sink drops events until its init
+// starts, and holds them while it loads.
 export const trackAnalyticsEvent = (event: AnalyticsEvent): void => {
   trackPlausibleEvent(event)
-  trackGTMEvent(event)
   trackPosthogEvent(event)
 }
 
@@ -219,6 +178,13 @@ export const isVotingPath = (
   )
 }
 
+// The OAuth callback carries a single-use login code in its fragment: no sink may record it.
+const OAUTH_CALLBACK_PATH = /^\/([a-z]{2}(-[a-z]{2})?\/)?account\/oauth\/callback\/?$/i
+export const isOAuthCallbackPath = (pathname: string) => OAUTH_CALLBACK_PATH.test(pathname)
+// Dispatched on window once the callback has scrubbed its URL and navigated away; detail holds the
+// events it could not send while analytics were off.
+export const OAUTH_CALLBACK_DONE_EVENT = 'vocdoni:oauth-callback-done'
+
 // Query params that may carry PII (signup redirects carry `?email=`,
 // password-reset links carry tokens) and must never reach analytics.
 const SENSITIVE_QUERY_PARAMS = ['email', 'token', 'code']
@@ -266,6 +232,7 @@ const EXCEPTION_PAYLOAD_KEYS = ['$exception_message', '$exception_values', '$exc
 const posthogBeforeSend = (event: CaptureResult | null, votingRoutes: VotingRouteConfig = {}): CaptureResult | null => {
   if (!event) return null
   if (canUseBrowserAnalytics() && isVotingPath(window.location.pathname, votingRoutes)) return null
+  if (canUseBrowserAnalytics() && isOAuthCallbackPath(window.location.pathname)) return null
 
   const currentUrl = event.properties?.$current_url
   let pathname = ''
@@ -277,6 +244,7 @@ const posthogBeforeSend = (event: CaptureResult | null, votingRoutes: VotingRout
     }
   }
   if (pathname && isVotingPath(pathname, votingRoutes)) return null
+  if (pathname && isOAuthCallbackPath(pathname)) return null
 
   if (typeof currentUrl === 'string') {
     event.properties.$current_url = sanitizeAnalyticsUrl(currentUrl)
@@ -397,7 +365,7 @@ export const initializePosthog = ({
     })
 }
 
-// Maps legacy event names (kept as-is for Plausible/GTM continuity) to the
+// Maps legacy event names (kept as-is for Plausible continuity) to the
 // snake_case taxonomy used in PostHog. Unmapped names pass through unchanged.
 const posthogEventNames: Record<string, string> = {
   Signup: 'account_signed_up',
@@ -445,7 +413,9 @@ export const rememberSignupMethod = (method: AuthMethod, email?: string): void =
   pendingSignup = { method, email: email || undefined }
 }
 
-export const identifyPosthogUser = (id: string, props?: Record<string, unknown>): void => {
+// identifyPosthogUser returns false when PostHog has not started, so the caller can try again later.
+export const identifyPosthogUser = (id: string, props?: Record<string, unknown>): boolean => {
+  if (!posthogInitStarted || !canUseBrowserAnalytics()) return false
   // Decide at call time: the PostHog callback runs asynchronously, by when the pending
   // method may belong to another sign-up or have been cleared by a reset.
   const signup =
@@ -459,6 +429,7 @@ export const identifyPosthogUser = (id: string, props?: Record<string, unknown>)
       posthog.identify(id, props)
     }
   })
+  return true
 }
 
 export const resetPosthogUser = (): void => {

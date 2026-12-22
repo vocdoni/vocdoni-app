@@ -19,7 +19,6 @@ import { $getRoot } from 'lexical'
 import { FocusEvent, useState } from 'react'
 
 import editor from '~theme/editor'
-import { isSafeLinkUrl } from '~utils/url'
 import { FloatingLinkEditorPlugin, FloatingTextFormatToolbarPlugin } from './plugins'
 import MarkdownValuePlugin from './plugins/MarkdownValuePlugin'
 import OnChangeMarkdown from './plugins/OnChangeMarkdown'
@@ -121,7 +120,7 @@ const MarkdownEditor = (props: EditorProps) => {
 
       <HistoryPlugin />
       <ListPlugin />
-      <LinkPlugin validateUrl={isSafeLinkUrl} />
+      <LinkPlugin />
       <ReadOnlyPlugin disabled={props.disabled} />
       <MarkdownValuePlugin value={props.value} transformers={TRANSFORMERS} />
       <OnChangeMarkdown onChange={onChange} transformers={TRANSFORMERS} />

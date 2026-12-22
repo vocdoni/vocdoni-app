@@ -4,6 +4,7 @@ import {
   formatVoteDay,
   formatVoteReturnDay,
   formatVoteTime,
+  formatQuestionNumbers,
   maskContact,
   resultKind,
   resultsFinal,
@@ -49,6 +50,17 @@ describe('maskContact', () => {
     expect(maskContact('+34 600 123 678')).toBe('•••678')
     expect(maskContact('12')).toBe('•••')
     expect(maskContact(undefined)).toBe('•••')
+  })
+})
+
+describe('formatQuestionNumbers', () => {
+  it('joins one, two or three question numbers as a list in the language', () => {
+    expect(formatQuestionNumbers([2], 'en')).toBe('2')
+    expect(formatQuestionNumbers([2, 3], 'en')).toBe('2 and 3')
+    expect(formatQuestionNumbers([2, 3, 4], 'en')).toBe('2, 3, and 4')
+    expect(formatQuestionNumbers([2], 'ca')).toBe('2')
+    expect(formatQuestionNumbers([2, 3], 'ca')).toBe('2 i 3')
+    expect(formatQuestionNumbers([2, 3, 4], 'ca')).toBe('2, 3 i 4')
   })
 })
 
@@ -146,15 +158,29 @@ describe('textOf', () => {
 })
 
 describe('voterTurnout', () => {
+  // A together vote of two questions: a voter may leave one empty, so the count is a floor.
+  const metadata = { voterLayout: 'together' }
   const election = {
     questions: [
-      { id: 'q1', results: { voteCount: 184, maxVoters: 312 } },
-      { id: 'q2', results: { voteCount: 180, maxVoters: 312 } },
+      { id: 'q1', metadata, results: { voteCount: 184, maxVoters: 312 } },
+      { id: 'q2', metadata, results: { voteCount: 180, maxVoters: 312 } },
     ],
   } as never
 
-  it('counts the most voted question and takes the census from the read', () => {
-    expect(voterTurnout(election, {})).toEqual({ count: 184, total: 312 })
+  it('counts the most voted question as a floor and takes the census from the read', () => {
+    expect(voterTurnout(election, {})).toEqual({ count: 184, total: 312, atLeast: true })
+  })
+
+  it('says "at least" one question per screen, unless the vote has one', () => {
+    const oneByOne = { voterLayout: 'oneByOne' }
+    const walk = {
+      questions: [
+        { id: 'q1', metadata: oneByOne, results: { voteCount: 184, maxVoters: 312 } },
+        { id: 'q2', metadata: oneByOne, results: { voteCount: 180, maxVoters: 312 } },
+      ],
+    } as never
+    expect(voterTurnout(walk, {})).toEqual({ count: 184, total: 312, atLeast: true })
+    expect(voterTurnout({ questions: [{ id: 'q1', results: { voteCount: 3 } }] } as never, {})).toEqual({ count: 3 })
   })
 
   it('says "at least" question by question, where the count is the highest per-question one', () => {

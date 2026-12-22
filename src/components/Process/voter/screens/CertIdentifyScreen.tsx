@@ -21,7 +21,7 @@ import { useVoterFlow } from '../flow-context'
 import { textOf } from '../format'
 import { InlineAction, ScreenHeading, ScreenHelp, ScreenHint, VoterScreenFrame } from '../parts/ScreenParts'
 import { VoterActionBar } from '../parts/VoterActionBar'
-import { VoterMedia } from '../parts/VoterMedia'
+import { IdentifyIntro } from '../parts/IdentifyIntro'
 import { VoterTermsField } from '../parts/VoterTermsField'
 import { VoteStatusLine } from '../parts/VoteStatusLine'
 import { showsLiveResults } from '../voter-flow'
@@ -236,14 +236,17 @@ export const CertIdentifyScreen = ({
       <ScreenHeading focus={moved} mt='2.5'>
         {textOf(election.title as Parameters<typeof textOf>[0])}
       </ScreenHeading>
-      <ScreenHelp>
-        {mode === 'contact'
-          ? t('voter.identify.cert_contact_help')
-          : state.checkReceipt
-            ? t('voter.results.check_vote')
-            : t('voter.identify.cert_help')}
-      </ScreenHelp>
-      <VoterMedia />
+      <IdentifyIntro
+        help={
+          <ScreenHelp>
+            {mode === 'contact'
+              ? t('voter.identify.cert_contact_help')
+              : state.checkReceipt
+                ? t('voter.results.check_vote')
+                : t('voter.identify.cert_help')}
+          </ScreenHelp>
+        }
+      />
       {failure && (
         <Alert.Root status='error' layout='ballot' mt='5' role='alert'>
           <Alert.Content>

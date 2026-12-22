@@ -181,7 +181,7 @@ export const VoterAuthentication = ({ group, triggerRef }: VoterAuthenticationPr
       {!groupId && (
         <Text color='fg.muted' textStyle='caption'>
           {t('voter_auth.no_group_description', {
-            defaultValue: 'Please select a group first to configure authentication.',
+            defaultValue: 'Select a census first to set up authentication.',
           })}
         </Text>
       )}
