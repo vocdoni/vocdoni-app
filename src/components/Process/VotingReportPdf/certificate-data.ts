@@ -17,7 +17,7 @@ import {
 } from '@vocdoni/ballot'
 import { useElection } from '@vocdoni/react-components'
 
-import { abstentionsOf, visibleChoices } from '~utils/question-tally'
+import { abstentionsOf, visibleChoices, withServedCounts } from '~utils/question-tally'
 import { hasFinalResults, isAwaitingResults } from '~utils/vote-state'
 import { type TFunction } from 'i18next'
 
@@ -277,7 +277,14 @@ export const buildCertificateData = ({
   // Ballots cast: per-question counts from the results endpoint; the process-level
   // figure is the highest per-question count, a floor of who voted when a voter may leave a question unvoted
   // (`turnoutIsFloor`).
-  const questionsResults = new Map((results?.questions ?? []).map((entry) => [entry.questionId, entry]))
+  const served = new Map((results?.questions ?? []).map((entry) => [entry.questionId, entry]))
+  // Blank votes and abstentions a results read lacks come from the process read, as in the CSV.
+  const questionsResults = new Map(
+    election.questions.flatMap(({ id, results: carried }) => {
+      const entry = served.get(id)
+      return entry ? [[id, { ...entry, ...withServedCounts(entry, carried) }] as const] : []
+    })
+  )
   const count = results ? processVoteCount(results) : null
 
   // Decode each question's on-chain histogram into per-choice tallies (plus the

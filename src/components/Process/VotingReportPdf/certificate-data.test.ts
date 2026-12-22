@@ -364,6 +364,19 @@ describe('buildCertificateData', () => {
     expect(reportedAbstentions(createQuestionResults())).toBeUndefined()
   })
 
+  it('takes the abstentions from the process read when the results read has none', () => {
+    const [question] = createElection().questions
+    const carried: CountedQuestionResults = { ...question.results!, voteCount: 10, identifiedUsers: 13 }
+    const data = buildCertificateData({
+      election: createElection({ questions: [{ ...question, results: carried }] }),
+      results: createResults(),
+      t: translate,
+      now: new Date('2026-01-03T10:00:00Z'),
+    })
+
+    expect(data.votingProcessQuestions[0].abstentions).toBe('3')
+  })
+
   it('degrades to not-available values when the results are missing', () => {
     const data = buildCertificateData({
       election: createElection(),
