@@ -1,8 +1,15 @@
 import type { TestInfo } from '@playwright/test'
 import type { ProcessCheckoutResponse } from '@vocdoni/api-types'
-import { makeMembers } from './helpers/data'
-import { fillProcessWizard, importMembers, signUpWithOrganization } from './helpers/flows'
-import { expect, test } from './helpers/fixtures'
+import { makeMembers, smsTestCode, smsTestPhone } from './helpers/data'
+import {
+  createAndPublishTwoFactorProcess,
+  fillProcessWizard,
+  identifyWithContact,
+  importMembers,
+  signUpWithOrganization,
+  voterScreen,
+} from './helpers/flows'
+import { expect, fillPinInput, prepareContext, test } from './helpers/fixtures'
 import { fillStripeCheckout, payStripeCheckout } from './helpers/stripe-checkout'
 import { localStack, type StripeClient, type SaasClient } from './helpers/stripe'
 
@@ -11,7 +18,7 @@ import { localStack, type StripeClient, type SaasClient } from './helpers/stripe
  * census size the wallet cannot cover the publish, so the review dialog leads to
  * its card step; the test pays through Checkout Elements and checks the backend
  * credited, debited and published.
- * A second test tops the wallet up from the billing page and checks the credit.
+ * A second test tops the wallet up from the billing page and checks the credit, then pays for an SMS census with it.
  */
 
 /** Above the backend's free census size (25): the process is not free. */
@@ -140,8 +147,8 @@ test.describe('pay-per-process checkout', () => {
     }
   })
 
-  test('tops up the wallet from the billing page', async ({ page }, testInfo) => {
-    test.setTimeout(10 * 60_000)
+  test('tops up the wallet from the billing page and pays for an SMS census', async ({ page, browser }, testInfo) => {
+    test.setTimeout(15 * 60_000)
 
     const { stripe, saas } = localStack()
     const seed = String(Date.now()).slice(-6)
@@ -185,6 +192,35 @@ test.describe('pay-per-process checkout', () => {
       const wallet = await saas.getWallet(token, address)
       const credit = wallet.history.find((entry) => entry.kind === 'topup')
       expect(credit?.amountCents).toBe(WALLET_TOPUP_CENTS)
+
+      // The topped-up wallet pays the SMS census's price at publish, and a test-range phone signs in with no SMS.
+      const phone = smsTestPhone(101)
+      const [member] = makeMembers(1, seed).map((candidate) => ({ ...candidate, phone }))
+      await importMembers(page, [member])
+      const processId = await createAndPublishTwoFactorProcess(page, {
+        title: `E2E SMS ${seed}`,
+        questions: [{ title: 'Do you approve?', choices: [{ label: 'Yes' }, { label: 'No' }] }],
+        twoFactor: 'sms',
+      })
+      const price = await saas.getProcessPrice(token, processId)
+      expect(price.totalCents).toBeGreaterThan(0)
+      const { history } = await saas.getWallet(token, address)
+      const debit = history.find(
+        (entry) => entry.kind === 'payment' && entry.processId?.toLowerCase() === processId.toLowerCase()
+      )
+      expect(debit?.amountCents).toBe(-price.totalCents)
+
+      const voterContext = await browser.newContext()
+      try {
+        await prepareContext(voterContext)
+        const voter = await voterContext.newPage()
+        await voter.goto(`/processes/${processId}`)
+        await identifyWithContact(voter, member, phone)
+        await fillPinInput(voterScreen(voter, 'code'), smsTestCode(phone))
+        await expect(voterScreen(voter, 'question')).toBeVisible({ timeout: 60_000 })
+      } finally {
+        await voterContext.close()
+      }
     } finally {
       await cleanUpCheckoutSessions(stripe, orgAddress, sinceUnix, testInfo)
     }

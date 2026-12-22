@@ -191,8 +191,8 @@ export type ProcessSpec = {
   weighted?: boolean
   /** The credentials voters identify with, as checkbox values (API field names). Defaults to `memberNumber`. */
   credentials?: string[]
-  /** The one-time code: `true` or unset is email; the other methods are the names the wizard's radio cards use. */
-  twoFactor?: boolean | 'email' | 'sms' | 'voter_choice'
+  /** The one-time code's channel. `true` or unset is email. */
+  twoFactor?: boolean | 'email' | 'sms'
   /** Digital certificate sign-in, which replaces the credential checkboxes with the national ID. */
   certAuth?: boolean
   /**
@@ -481,6 +481,21 @@ export const waitForHydration = async (locator: Locator, timeout = 60_000): Prom
 }
 
 /**
+ * Identifies a voter against a 2FA census and stops on the code screen. The form has one field for both channels and
+ * routes `contact`, an email or a phone, to the one the census uses.
+ */
+export const identifyWithContact = async (page: Page, member: TestMember, contact: string): Promise<void> => {
+  const screen = await openIdentifyModal(page)
+  await screen.locator('input[name="memberNumber"]').fill(member.memberNumber)
+  await screen.locator('input[name="contact"]').fill(contact)
+  // Terms acceptance: required, and until it is ticked the page refuses to continue with its own message (the form is
+  // `noValidate`, so the browser does not block it).
+  await checkCheckbox(screen)
+  await screen.locator('button[type="submit"]').click()
+  await expect(voterScreen(page, 'code')).toBeVisible({ timeout: 60_000 })
+}
+
+/**
  * Authenticates a voter against a 2FA census: identify (credentials + contact) → read the emailed OTP → the code
  * screen. Leaves the voter on `landing`: by default the walk's first question, votable when every question is open.
  */
@@ -489,18 +504,8 @@ export const authenticateVoterWithOtp = async (
   member: TestMember,
   landing = 'question'
 ): Promise<string> => {
-  const screen = await openIdentifyModal(page)
-
-  await screen.locator('input[name="memberNumber"]').fill(member.memberNumber)
-  // One field for both channels: the form routes it to `email` or `phone`
-  // depending on the census's twoFaFields (email only, here).
-  await screen.locator('input[name="contact"]').fill(member.email)
-  // Terms acceptance: required, and until it is ticked the page refuses to continue with its own message (the form is
-  // `noValidate`, so the browser does not block it).
-  await checkCheckbox(screen)
-
   const requestedAt = new Date()
-  await screen.locator('button[type="submit"]').click()
+  await identifyWithContact(page, member, member.email)
 
   const otp = await waitForCode({
     to: member.email,
