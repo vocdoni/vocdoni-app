@@ -350,7 +350,7 @@ export const QuestionChoice = defineSlotRecipe({
       p: '4',
       textAlign: 'center',
       borderTopRadius: 'xl',
-      bg: 'scrim.strong',
+      bg: 'scrim',
       color: 'scrim.fg',
     },
 

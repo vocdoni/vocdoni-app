@@ -72,7 +72,7 @@ describe('QuestionChoice image', () => {
       inset: 'var(--chakra-spacing-0)',
       alignItems: 'center',
       justifyContent: 'center',
-      background: 'var(--chakra-colors-scrim-strong)',
+      background: 'var(--chakra-colors-scrim)',
       color: 'var(--chakra-colors-scrim-fg)',
       borderTopLeftRadius: layer(styles.image).borderTopLeftRadius,
       borderTopRightRadius: layer(styles.image).borderTopRightRadius,

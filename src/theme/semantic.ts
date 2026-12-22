@@ -245,11 +245,13 @@ const colors = defineSemanticTokens.colors({
       },
     },
   },
-  // Dims what is under it so a control on top stays legible: an image's hover action, an upload in progress.
   scrim: {
+    // Over a picture, so that text and controls on it stay legible: a pure white one still gives `scrim.fg` 4.5:1. The
+    // same in both modes, as the picture is.
     DEFAULT: {
-      value: '{colors.blackAlpha.400}',
+      value: 'rgb(0 0 0 / 0.64)',
     },
+    // Behind a dialog or a drawer.
     strong: {
       value: {
         _light: 'rgb(23 23 23 / 0.56)',
