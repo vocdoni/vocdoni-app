@@ -1230,6 +1230,8 @@
       "title_match": "¿Qué hay en cada columna?",
       "title_review": "Comprueba los miembros",
       "title_running": "Importando",
+      "unconfirmed": "No hemos podido confirmar que la importación haya empezado",
+      "unconfirmed_hint": "Comprueba tu conexión y mira Miembros antes de volver a intentarlo.",
       "undo": {
         "answered": "Las filas que ya has respondido en «Por revisar» se quedan como están.",
         "cancel": "No, dejarlo como está",

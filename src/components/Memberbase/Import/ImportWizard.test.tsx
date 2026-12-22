@@ -17,6 +17,7 @@ const members = vi.hoisted(() => ({
   existing: 0,
   labels: [] as MemberLabel[],
   createLabel: vi.fn(),
+  deleteLabel: vi.fn(),
   // When the members count was last fetched: a count fetched after the outcome is the one shown
   countAt: 0,
   record: undefined as unknown,
@@ -71,6 +72,7 @@ vi.mock('~src/queries/labels', async (importOriginal) => {
     ...actual,
     useLabels: () => ({ data: { labels: members.labels, max: 10 } }),
     useCreateLabel: () => ({ mutateAsync: members.createLabel }),
+    useDeleteLabel: () => ({ mutateAsync: members.deleteLabel }),
   }
 })
 
@@ -171,6 +173,10 @@ describe('MembersImport', () => {
     members.countAt = Number.MAX_SAFE_INTEGER
     members.labels = []
     members.createLabel.mockReset().mockImplementation(async (name: string) => ({ id: `new-${name}`, name }))
+    members.deleteLabel.mockReset().mockImplementation(async (id: string) => {
+      members.labels = members.labels.filter((label) => label.id !== id)
+      return { removedFrom: 0 }
+    })
     members.record = undefined
     members.revertJob = undefined
     members.revertLost = false
@@ -1367,13 +1373,16 @@ describe('MembersImport', () => {
       })
     })
 
-    it('does not create a label again when the import is refused after the create', async () => {
+    const createLabelOnSave = () =>
       members.createLabel.mockImplementation(async (name: string) => {
         const created = { id: `new-${name}`, name, membersCount: 0, createdAt: '', updatedAt: '' }
         members.labels = [...members.labels, created]
         return created
       })
-      members.mutateAsync.mockRejectedValueOnce(new Error('quota reached'))
+
+    it('keeps the label ticked, and does not create it again, when the import may have started', async () => {
+      createLabelOnSave()
+      members.mutateAsync.mockRejectedValueOnce(new Error('connection lost'))
       const user = userEvent.setup()
       renderWizard()
       await upload(user)
@@ -1383,7 +1392,8 @@ describe('MembersImport', () => {
       await user.type(screen.getByRole('textbox', { name: 'Name of the new label' }), 'Lectores')
 
       await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
-      expect(await screen.findByText('quota reached')).toBeInTheDocument()
+      expect(await screen.findByText('We could not confirm that the import started')).toBeInTheDocument()
+      expect(members.deleteLabel).not.toHaveBeenCalled()
       await waitFor(() =>
         expect(members.check).toHaveBeenLastCalledWith(expect.objectContaining({ labels: ['new-Lectores'] }))
       )
@@ -1405,6 +1415,81 @@ describe('MembersImport', () => {
           ],
         })
       )
+    })
+
+    it('deletes the label a refused import created, and creates it again on the retry', async () => {
+      createLabelOnSave()
+      members.mutateAsync.mockRejectedValueOnce(new ApiError({ error: 'refused' }, new Response(null, { status: 409 })))
+      const user = userEvent.setup()
+      renderWizard()
+      await upload(user)
+      await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+      await importWithoutEmail(user)
+      await user.click(await screen.findByRole('checkbox', { name: 'A new one' }))
+      await user.type(screen.getByRole('textbox', { name: 'Name of the new label' }), 'Lectores')
+
+      await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
+      await waitFor(() => expect(members.deleteLabel).toHaveBeenCalledWith('new-Lectores'))
+      await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
+
+      expect(members.createLabel).toHaveBeenCalledTimes(2)
+      expect(members.mutateAsync).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          members: expect.arrayContaining([expect.objectContaining({ labels: ['new-Lectores'] })]),
+        })
+      )
+    })
+
+    it('deletes the labels created before one that cannot be created', async () => {
+      members.createLabel.mockImplementation(async (name: string) => {
+        if (name === 'Junta')
+          throw new ApiError(
+            { error: 'raw backend message', code: ErrorCode.MaxLabelsReached },
+            new Response(null, { status: 409 })
+          )
+        return { id: `new-${name}`, name, membersCount: 0, createdAt: '', updatedAt: '' }
+      })
+      const user = userEvent.setup()
+      renderWizard()
+      await upload(
+        user,
+        'Nombre;Correo electrónico;Nº colegiado;Grupo\nAnna;anna@example.org;00123;Socis\nPere;pere@example.org;00124;Junta'
+      )
+      await user.click(await screen.findByRole('button', { name: 'Show it' }))
+      await user.click(screen.getByRole('combobox', { name: 'Grupo' }))
+      await user.click(await screen.findByRole('option', { name: 'Labels (you pick the values)' }))
+      await user.click(screen.getByRole('checkbox', { name: 'Socis' }))
+      await user.click(screen.getByRole('checkbox', { name: 'Junta' }))
+      await user.click(screen.getByRole('button', { name: 'Continue: check the members' }))
+      await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
+
+      expect(
+        await screen.findByText('You have reached the limit of labels. Delete one to create another.')
+      ).toBeInTheDocument()
+      expect(members.deleteLabel).toHaveBeenCalledTimes(1)
+      expect(members.deleteLabel).toHaveBeenCalledWith('new-Socis')
+      expect(members.mutateAsync).not.toHaveBeenCalled()
+    })
+
+    it('says another import is running when the server refuses the import with 40914', async () => {
+      createLabelOnSave()
+      members.mutateAsync.mockRejectedValueOnce(
+        new ApiError(
+          { error: 'raw backend message', code: ErrorCode.ImportInProgress },
+          new Response(null, { status: 409 })
+        )
+      )
+      const user = userEvent.setup()
+      renderWizard()
+      await upload(user)
+      await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+      await importWithoutEmail(user)
+      await user.click(await screen.findByRole('checkbox', { name: 'A new one' }))
+      await user.type(screen.getByRole('textbox', { name: 'Name of the new label' }), 'Lectores')
+      await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
+
+      expect(await screen.findByText('Another import is still running. Try again when it ends.')).toBeInTheDocument()
+      expect(screen.queryByText('raw backend message')).toBeNull()
     })
 
     it('says the labels must be fixed, and keeps the import waiting, when the new name is taken', async () => {

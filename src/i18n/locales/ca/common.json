@@ -1230,6 +1230,8 @@
       "title_match": "Què hi ha a cada columna?",
       "title_review": "Comprova els membres",
       "title_running": "S'està important",
+      "unconfirmed": "No hem pogut confirmar que la importació hagi començat",
+      "unconfirmed_hint": "Comprova la connexió i mira Membres abans de tornar-ho a provar.",
       "undo": {
         "answered": "Les files que ja has respost a «Per revisar» es queden com estan.",
         "cancel": "No, deixa-ho com està",

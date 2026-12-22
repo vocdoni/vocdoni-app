@@ -1159,6 +1159,8 @@
       "title_match": "What is in each column?",
       "title_review": "Check the members",
       "title_running": "Importing",
+      "unconfirmed": "We could not confirm that the import started",
+      "unconfirmed_hint": "Check your connection and look at Members before you try again.",
       "undo": {
         "answered": "Rows you already answered in “To review” stay as they are.",
         "cancel": "No, leave it as it is",

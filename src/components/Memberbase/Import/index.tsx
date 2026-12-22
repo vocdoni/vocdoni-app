@@ -3,7 +3,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { generatePath, Link as RouterLink, useBlocker, useNavigate, useSearchParams } from 'react-router'
 import { useOrganization } from '@vocdoni/react-components'
+import { ApiError, apiErrorDetails, ErrorCode } from '~components/Auth/api'
 import { useAuth } from '~components/Auth/useAuth'
+import { importInProgressMessage } from '~components/Memberbase/importErrors'
 import { labelWriteErrorMessage } from '~components/Memberbase/labelErrors'
 import { normalizeLabelName } from '~components/Memberbase/labelName'
 import { censusGrowthPaymentErrorMessage, paymentErrorToastOptions } from '~components/Pricing/payment-errors'
@@ -18,7 +20,7 @@ import { Routes } from '~routes'
 import { ChevronLeftIcon } from '~theme/icons'
 import { useMembersCount } from '~src/queries/members'
 import { type MemberCheckRow, useCheckMembers, useImportMembers } from '~queries/member-imports'
-import { type MemberLabel, useCreateLabel, useLabels } from '~src/queries/labels'
+import { type MemberLabel, useCreateLabel, useDeleteLabel, useLabels } from '~src/queries/labels'
 import { AnalyticsEvents, trackAnalyticsEvent } from '~utils/analytics'
 import { hashMemberPasswords } from '~utils/member-password'
 import { type MemberFieldId, useMemberFields } from '../fields'
@@ -161,6 +163,7 @@ export const MembersImport = () => {
   const [labelPicked, setLabelPicked] = useState<string[]>([])
   const { data: labelsData } = useLabels()
   const createLabel = useCreateLabel()
+  const deleteLabel = useDeleteLabel()
   const memberLabels = labelsData?.labels ?? NO_LABELS
   const labelsMax = labelsData?.max ?? 0
   // The orders the admin picked; until then they follow the file's full-name and birth date columns
@@ -469,6 +472,27 @@ export const MembersImport = () => {
     void runCheck(true)
   }, [droppedIds, isSubmitting, step])
 
+  // Deletes the labels this submit created, when the import is refused or a label cannot be created. A label that
+  // cannot be deleted stays ticked; the box's new label is typed again only when its label was deleted.
+  const undoCreatedLabels = async (createdIdsByName: Record<string, string>, boxName: string | null) => {
+    const removed: string[] = []
+    for (const [name, id] of Object.entries(createdIdsByName)) {
+      try {
+        await deleteLabel.mutateAsync(id)
+        removed.push(name)
+      } catch (error) {
+        console.error(error)
+      }
+    }
+    if (!removed.length) return
+    const removedIds = removed.map((name) => createdIdsByName[name])
+    setLabelChoice((previous) => ({
+      ...previous,
+      labelIds: previous.labelIds.filter((id) => !removedIds.includes(id)),
+      newName: boxName !== null && removed.includes(normalizeLabelName(boxName)) ? boxName : previous.newName,
+    }))
+  }
+
   const submit = async () => {
     if (!table || submitGuard.current || labelsBlocked) return
     const sends = plan.send
@@ -483,9 +507,11 @@ export const MembersImport = () => {
     const duplicateRows = new Set(report.duplicates.flatMap((group) => group.rows))
     submitGuard.current = true
     setIsSubmitting(true)
+    // The labels the import creates, and whether its request went out: a failure after that may have started the import
+    const createdIdsByName: Record<string, string> = {}
+    let requestSent = false
     try {
       // The labels the import creates come first, one after the other: each one counts against the limit
-      const createdIdsByName: Record<string, string> = {}
       try {
         for (const name of labelPlan.create) {
           const created = await createLabel.mutateAsync(name)
@@ -496,6 +522,7 @@ export const MembersImport = () => {
         }
       } catch (error) {
         console.error(error)
+        await undoCreatedLabels(createdIdsByName, labelChoice.newName)
         toast({
           type: 'error',
           title: t('members.import.labels.create_failed', {
@@ -527,6 +554,7 @@ export const MembersImport = () => {
         name: AnalyticsEvents.MembersImportStarted,
         props: { total_rows: members.length, method: 'file' },
       })
+      requestSent = true
       const response = await importMembers.mutateAsync({
         members,
         ...labelsField(refs.labels),
@@ -549,11 +577,29 @@ export const MembersImport = () => {
       setStep('done')
     } catch (error) {
       console.error(error)
+      // A refused import adds no members, so the labels created for it are deleted
+      const status = error instanceof ApiError ? error.response?.status : undefined
+      if (status !== undefined && status >= 400 && status < 500)
+        await undoCreatedLabels(createdIdsByName, labelChoice.newName)
+      // Without an answer from the server, the import may have started: the members are the place to check
+      if (requestSent && !(error instanceof ApiError)) {
+        toast({
+          type: 'error',
+          title: t('members.import.unconfirmed', { defaultValue: 'We could not confirm that the import started' }),
+          description: t('members.import.unconfirmed_hint', {
+            defaultValue: 'Check your connection and look at Members before you try again.',
+          }),
+        })
+        return
+      }
       const paymentMessage = censusGrowthPaymentErrorMessage(t, error)
+      const inProgress = apiErrorDetails(error)?.code === ErrorCode.ImportInProgress
       toast({
         type: 'error',
         title: t('members.import.failed', { defaultValue: 'The import couldn’t start' }),
-        description: paymentMessage ?? (error instanceof Error ? error.message : undefined),
+        description: inProgress
+          ? importInProgressMessage(t)
+          : (paymentMessage ?? (error instanceof Error ? error.message : undefined)),
         action: buyRoomAction(error),
         ...(paymentMessage ? paymentErrorToastOptions : {}),
       })

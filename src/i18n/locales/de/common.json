@@ -1159,6 +1159,8 @@
       "title_match": "Was steht in jeder Spalte?",
       "title_review": "Mitglieder prüfen",
       "title_running": "Import läuft",
+      "unconfirmed": "Wir konnten nicht bestätigen, dass der Import gestartet wurde",
+      "unconfirmed_hint": "Prüfe deine Verbindung und schau unter Mitglieder nach, bevor du es erneut versuchst.",
       "undo": {
         "answered": "Zeilen, die du unter „Zu prüfen“ schon beantwortet hast, bleiben, wie sie sind.",
         "cancel": "Nein, so lassen",

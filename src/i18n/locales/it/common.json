@@ -1230,6 +1230,8 @@
       "title_match": "Cosa c’è in ogni colonna?",
       "title_review": "Controlla i membri",
       "title_running": "Importazione in corso",
+      "unconfirmed": "Non siamo riusciti a confermare che l'importazione è iniziata",
+      "unconfirmed_hint": "Controlla la connessione e guarda in Membri prima di riprovare.",
       "undo": {
         "answered": "Le righe a cui hai già risposto in «Da rivedere» restano come sono.",
         "cancel": "No, lascia com’è",

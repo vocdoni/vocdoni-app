@@ -1230,6 +1230,8 @@
       "title_match": "Que contient chaque colonne ?",
       "title_review": "Vérifiez les membres",
       "title_running": "Importation en cours",
+      "unconfirmed": "Nous n'avons pas pu confirmer que l'importation a bien démarré",
+      "unconfirmed_hint": "Vérifiez votre connexion et consultez Membres avant de réessayer.",
       "undo": {
         "answered": "Les lignes auxquelles vous avez déjà répondu dans « À vérifier » restent telles quelles.",
         "cancel": "Non, laisser tel quel",

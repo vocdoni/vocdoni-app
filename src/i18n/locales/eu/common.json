@@ -1159,6 +1159,8 @@
       "title_match": "Zer dago zutabe bakoitzean?",
       "title_review": "Egiaztatu kideak",
       "title_running": "Inportatzen",
+      "unconfirmed": "Ezin izan dugu baieztatu inportazioa hasi dela",
+      "unconfirmed_hint": "Egiaztatu konexioa eta begiratu Kideak atalean, berriro saiatu aurretik.",
       "undo": {
         "answered": "«Berrikusteko» atalean dagoeneko erantzun dituzun errenkadak bere horretan geratzen dira.",
         "cancel": "Ez, utzi dagoen bezala",
