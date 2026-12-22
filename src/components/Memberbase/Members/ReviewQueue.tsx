@@ -2,7 +2,7 @@ import { Box, Button, Card, Stack, Table, Text } from '@chakra-ui/react'
 import { RoutedPaginationProvider } from '@vocdoni/react-components'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { generatePath, Navigate } from 'react-router'
+import { generatePath, Navigate, useLocation } from 'react-router'
 import RoutedPaginatedTableFooter from '~components/Pagination/PaginatedTableFooter'
 import { EmptyState } from '~components/ui/EmptyState'
 import { ListStateAlert } from '~components/ui/ListStateAlert'
@@ -44,6 +44,7 @@ export const ReviewQueue = () => {
   const { t } = useTranslation()
   const { page, limit } = useUrlPagination(MEMBERS_PAGE_SIZE)
   const { data, isLoading, error } = useReviewQueue({ page, limit })
+  const { search } = useLocation()
   const reasonText = useReviewReason()
   const sourceText = useSourceText()
   const isCards = useTableAsCards()
@@ -72,12 +73,15 @@ export const ReviewQueue = () => {
   // A closed sheet returns focus to the row it came from, or to the heading once that row is gone
   const finalFocusEl = () => (returnFocus.current?.isConnected ? returnFocus.current : headingRef.current)
 
-  // The last page emptied by answers: the queue reads from its new last page.
+  // The last page emptied by answers: the queue reads from its new last page, with the same page size.
   if (!isLoading && !error && items.length === 0 && total > 0 && page > pagination.lastPage) {
     return (
       <Navigate
         replace
-        to={`${generatePath(Routes.dashboard.memberbase.members, { page: String(pagination.lastPage) })}?view=review`}
+        to={{
+          pathname: generatePath(Routes.dashboard.memberbase.members, { page: String(pagination.lastPage) }),
+          search,
+        }}
       />
     )
   }

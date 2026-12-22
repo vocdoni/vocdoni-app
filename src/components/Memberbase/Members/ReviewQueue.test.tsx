@@ -160,6 +160,20 @@ describe('ReviewQueue pages', () => {
     expect(router.state.location.search).toBe('?view=review')
     expect(router.state.historyAction).toBe('REPLACE')
   })
+
+  it('keeps the page size when it moves to the last page', () => {
+    hoisted.queue.data = {
+      items: [],
+      pagination: { totalItems: 41, currentPage: 5, lastPage: 4, previousPage: 4, nextPage: null },
+    }
+    const router = createTestMemoryRouter([{ path: Routes.dashboard.memberbase.members, element: <ReviewQueue /> }], {
+      initialEntries: ['/admin/memberbase/members/5?view=review&limit=10'],
+    })
+    render(<TestRouterProvider router={router} />)
+
+    expect(router.state.location.pathname).toBe('/admin/memberbase/members/4')
+    expect(router.state.location.search).toBe('?view=review&limit=10')
+  })
 })
 
 describe('ReviewQueue sheet flow', () => {
