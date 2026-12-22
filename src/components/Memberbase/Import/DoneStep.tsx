@@ -1,19 +1,4 @@
-import {
-  Alert,
-  Box,
-  Button,
-  Card,
-  Flex,
-  Grid,
-  Heading,
-  Icon,
-  Link,
-  List,
-  Progress,
-  Stack,
-  Stat,
-  Text,
-} from '@chakra-ui/react'
+import { Box, Button, Card, Flex, Grid, Heading, Icon, Link, List, Progress, Stack, Stat, Text } from '@chakra-ui/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import {
@@ -26,7 +11,6 @@ import {
   WarningIcon,
 } from '~theme/icons'
 import type { Table } from '~components/Spreadsheet/readTable'
-import { Footnote } from '~components/ui/Footnote'
 import { SectionHeader } from '~components/ui/SectionHeader'
 import { useImportRecord } from '~queries/member-imports'
 import { useMembersCount } from '~queries/members'
@@ -35,19 +19,16 @@ import { csvDialect, downloadTextFile, toCsv } from '~utils/csv'
 import { type FailedRow, type JobError, failedRowsSheet, mapFailedRows } from './failedRows'
 import type { ColumnTarget } from './autoMatch'
 import type { MemberRecord } from './detectIssues'
-import { RevertRefusalMessage, RevertUnconfirmedMessage, UndoImportDialog } from './UndoImportDialog'
 import type { DroppedContact } from './payload'
 import { quotedList } from './quotedList'
 import type { ReceiptItem } from './receipt'
 import type { ReturnToKind } from './returnTo'
+import { ImportUndo } from './ImportUndo'
 import { useImportJob } from './useImportJob'
 import { useRevertJob } from './useRevertJob'
 
 /** How many failed rows the receipt lists before pointing to the download */
 const LISTED_FAILURES = 10
-
-/** How often the undo window is checked against the clock, so the undo line goes once it has passed */
-const UNDO_CHECK_MS = 60_000
 
 export type NextAction = 'create_vote' | 'return' | 'members' | 'new_members' | 'review'
 
@@ -110,17 +91,7 @@ export const DoneStep = ({
   const undoneHeading = useRef<HTMLHeadingElement>(null)
   const countSince = (since: number | undefined) =>
     since !== undefined && !membersCount.isError && membersCount.dataUpdatedAt > since ? membersCount.total : undefined
-  const [undoOpen, setUndoOpen] = useState(false)
-  const [now, setNow] = useState(() => Date.now())
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), UNDO_CHECK_MS)
-    return () => clearInterval(timer)
-  }, [])
-  // The dialog closes once the undo has an outcome: a refusal or a failure is shown in place, and a retry reopens it
   const undoStatus = undo.state.status
-  useEffect(() => {
-    if (undoStatus !== 'idle' && undoStatus !== 'pending') setUndoOpen(false)
-  }, [undoStatus])
   const completed = job.completed
   useEffect(() => {
     if ((completed || job.failed) && settledAt === undefined) setSettledAt(Date.now())
@@ -141,12 +112,6 @@ export const DoneStep = ({
   const updated = job.data?.result?.updated ?? 0
   const unchanged = job.data?.result?.unchanged ?? 0
   const review = job.data?.result?.review ?? 0
-  // Only a record that completed can be undone, and only until its window closes or a refusal says it has
-  const revertibleUntil = record.data?.status === 'completed' ? record.data.revertibleUntil : null
-  const undoClosed =
-    undo.state.status === 'refused' &&
-    (undo.state.refusal.kind === 'pastWindow' || undo.state.refusal.kind === 'notRevertible')
-  const undoableUntil = !undoClosed && revertibleUntil && now < Date.parse(revertibleUntil) ? revertibleUntil : null
   const failures = useMemo(
     () => mapFailedRows(job.errors, sourceRows, table, dropped),
     [job.errors, sourceRows, table, dropped]
@@ -518,61 +483,6 @@ export const DoneStep = ({
     },
   ].filter((figure) => figure.value > 0)
 
-  const undoFailure = () => {
-    switch (undo.state.status) {
-      case 'refused':
-        return (
-          <Alert.Root status='error' layout='compact' role='alert'>
-            <Alert.Indicator />
-            <Alert.Content>
-              <Alert.Title>
-                {t('members.import.undo.not_undone', { defaultValue: 'The import was not undone. Nothing changed.' })}
-              </Alert.Title>
-              <Alert.Description>
-                <RevertRefusalMessage refusal={undo.state.refusal} />
-              </Alert.Description>
-            </Alert.Content>
-          </Alert.Root>
-        )
-      case 'failed':
-        return (
-          <Alert.Root status='error' layout='compact' role='alert'>
-            <Alert.Indicator />
-            <Alert.Content>
-              <Alert.Title>
-                {t('members.import.undo.failed', { defaultValue: 'The import could not be undone.' })}
-              </Alert.Title>
-              {!undo.state.canRetry && (
-                <Alert.Description>
-                  {t('members.import.undo.failed_no_retry', {
-                    defaultValue: 'Reload the page to see its current state.',
-                  })}
-                </Alert.Description>
-              )}
-            </Alert.Content>
-            {undo.state.canRetry && (
-              <Button size='sm' variant='outline' onClick={undo.start}>
-                {t('common.retry', { defaultValue: 'Try again' })}
-              </Button>
-            )}
-          </Alert.Root>
-        )
-      case 'unconfirmed':
-        return (
-          <Alert.Root status='warning' layout='compact' role='alert'>
-            <Alert.Indicator />
-            <Alert.Content>
-              <Alert.Description>
-                <RevertUnconfirmedMessage />
-              </Alert.Description>
-            </Alert.Content>
-          </Alert.Root>
-        )
-      default:
-        return null
-    }
-  }
-
   return (
     <Stack gap='5'>
       <Flex align='center' gap='3'>
@@ -746,36 +656,11 @@ export const DoneStep = ({
         </Link>
       </Flex>
 
-      {undoFailure()}
-
-      {undoableUntil && (
-        <Footnote display='flex' alignItems='center' justifyContent='space-between' gap='3' flexWrap='wrap' pt='4'>
-          <Text>
-            {t('members.import.undo.line', {
-              when: new Intl.DateTimeFormat(i18n.language, { dateStyle: 'long', timeStyle: 'short' }).format(
-                new Date(undoableUntil)
-              ),
-              defaultValue: 'Wrong file? You can undo it until {{when}}.',
-            })}
-          </Text>
-          <Button size='sm' variant='outline' onClick={() => setUndoOpen(true)}>
-            <Icon as={ResetIcon} />
-            {t('members.import.undo.open', { defaultValue: 'Undo this import' })}
-          </Button>
-        </Footnote>
-      )}
-
-      {record.data && (
-        <UndoImportDialog
-          // A retry from the alert has no confirmation: its pending run shows here
-          open={undoOpen || undo.state.status === 'pending'}
-          onOpenChange={({ open }) => setUndoOpen(open)}
-          record={record.data}
-          hadLabels={labelNames.length > 0 || record.data.labels.length > 0}
-          pending={undo.state.status === 'pending'}
-          onConfirm={undo.start}
-        />
-      )}
+      <ImportUndo
+        record={record.data}
+        undo={undo}
+        hadLabels={labelNames.length > 0 || (record.data?.labels.length ?? 0) > 0}
+      />
     </Stack>
   )
 }

@@ -16,6 +16,7 @@ import { EmptyState } from '~components/ui/EmptyState'
 import { useTableAsCards } from '~components/ui/useTableAsCards'
 import { useAuth } from '~components/Auth/useAuth'
 import { ImportProgress } from '../Import/ImportProgress'
+import { ImportViewUndo } from '../Import/ImportUndo'
 import { useImportJob } from '../Import/useImportJob'
 import { getStoredImportJobId, readAccountId, setStoredImportJobId } from '../importJobStorage'
 import type { AddMemberState } from '../membersHandoff'
@@ -206,6 +207,9 @@ const MembersTable = () => {
           )}
         </Flex>
       </ViewHeader>
+      {importId && (
+        <ImportViewUndo importId={importId} onDone={() => goToFirstPage((params) => params.delete('import'))} />
+      )}
       <Card.Root ref={openMember.openRow.listRef} tabIndex={-1} variant='frame' selectable focusTarget>
         {!isEmptyList && (
           <Card.Header data-selected={selectedRows.length > 0 || undefined}>

@@ -15,6 +15,7 @@ import { resetReactProvidersMock, setReactProvidersMock } from '~src/test-utils-
 import { generatePath } from 'react-router'
 import { Routes } from '~routes'
 import type { Group } from '~src/queries/groups'
+import type { ImportRecord } from '~src/queries/member-imports'
 import type { MemberFilter } from '~src/queries/members'
 import type { MemberLabel } from '~src/queries/labels'
 import { TableProvider } from '../TableProvider'
@@ -126,6 +127,13 @@ vi.mock('../Import/ImportProgress', () => ({
 // The empty state reads whether the import is still running, from the same job the banner shows
 const importJob = vi.hoisted(() => ({ pending: false }))
 vi.mock('../Import/useImportJob', () => ({ useImportJob: () => importJob }))
+// The undo of the import the list shows: its record, and the state of its undo
+const importUndo = vi.hoisted(() => ({ record: undefined as ImportRecord | undefined, state: { status: 'idle' } }))
+vi.mock('~src/queries/member-imports', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('~src/queries/member-imports')>()),
+  useImportRecord: () => ({ data: importUndo.record }),
+}))
+vi.mock('../Import/useRevertJob', () => ({ useRevertJob: () => ({ state: importUndo.state, start: vi.fn() }) }))
 
 const navigateMock = vi.hoisted(() => vi.fn())
 // The groups the census header, the selection bar and the add dialog read
@@ -888,6 +896,53 @@ describe('MembersTable toolbar and rows', () => {
       filter: expect.objectContaining({ importId: 'i1' }),
     })
     matchState.matching = undefined
+  })
+
+  describe('the undo of a tracked import', () => {
+    const importRecord = (revertibleUntil: string): ImportRecord => ({
+      id: 'i1',
+      jobId: 'job1',
+      status: 'completed',
+      labels: [],
+      total: 2,
+      added: 2,
+      updated: 0,
+      unchanged: 0,
+      review: 0,
+      createdAt: '2026-12-18T10:32:00.000Z',
+      revertibleUntil,
+      revertedAt: null,
+      revertJobId: null,
+    })
+    const DAY_MS = 24 * 60 * 60 * 1000
+
+    beforeEach(() => {
+      importUndo.record = undefined
+      importUndo.state = { status: 'idle' }
+    })
+
+    it('offers the undo while the import window is open', async () => {
+      importUndo.record = importRecord(new Date(Date.now() + DAY_MS).toISOString())
+      renderMembers('/admin/memberbase/members/1?import=i1')
+
+      expect(await screen.findByRole('button', { name: 'Undo this import' })).toBeInTheDocument()
+    })
+
+    it('offers no undo once the import window has passed', () => {
+      importUndo.record = importRecord(new Date(Date.now() - DAY_MS).toISOString())
+      renderMembers('/admin/memberbase/members/1?import=i1')
+
+      expect(screen.queryByRole('button', { name: 'Undo this import' })).not.toBeInTheDocument()
+    })
+
+    it('leaves the import view once its undo is done', () => {
+      importUndo.record = importRecord(new Date(Date.now() + DAY_MS).toISOString())
+      importUndo.state = { status: 'done' }
+      renderMembers('/admin/memberbase/members/1?import=i1')
+
+      expect(navigateMock).toHaveBeenCalledTimes(1)
+      expect(navigateMock.mock.calls[0][0]).not.toContain('import=')
+    })
   })
 
   it('lists up to six names in the delete dialog and counts the rest', async () => {

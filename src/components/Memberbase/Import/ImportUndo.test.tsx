@@ -1,0 +1,103 @@
+import userEvent from '@testing-library/user-event'
+import type { ImportRecord } from '~queries/member-imports'
+import { render, screen, within } from '~src/test-utils'
+import { ImportUndo, ImportViewUndo } from './ImportUndo'
+import type { RevertState } from './useRevertJob'
+
+const mocks = vi.hoisted(() => ({
+  record: { data: undefined as ImportRecord | undefined },
+  undo: { state: { status: 'idle' } as RevertState, start: vi.fn() },
+}))
+
+vi.mock('~queries/member-imports', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('~queries/member-imports')>()),
+  useImportRecord: () => mocks.record,
+}))
+
+vi.mock('./useRevertJob', () => ({ useRevertJob: () => mocks.undo }))
+
+const DAY_MS = 24 * 60 * 60 * 1000
+
+const record = (overrides: Partial<ImportRecord> = {}): ImportRecord => ({
+  id: 'imp1',
+  jobId: 'job1',
+  status: 'completed',
+  source: { name: 'members.csv' },
+  labels: [],
+  total: 5,
+  added: 2,
+  updated: 1,
+  unchanged: 1,
+  review: 0,
+  createdAt: '2026-12-18T10:32:00.000Z',
+  completedAt: '2026-12-18T10:33:00.000Z',
+  revertibleUntil: new Date(Date.now() + DAY_MS).toISOString(),
+  revertedAt: null,
+  revertJobId: null,
+  ...overrides,
+})
+
+const undoLine = () => screen.queryByRole('button', { name: 'Undo this import' })
+
+describe('ImportUndo', () => {
+  beforeEach(() => {
+    mocks.undo.state = { status: 'idle' }
+    mocks.undo.start.mockReset()
+  })
+
+  it('offers the undo while the window is open, and confirms it before starting', async () => {
+    const user = userEvent.setup()
+    render(<ImportUndo record={record()} undo={mocks.undo} hadLabels={false} />)
+
+    expect(screen.getByText(/Wrong file\? You can undo it until/)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Undo this import' }))
+    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Yes, undo it' }))
+
+    expect(mocks.undo.start).toHaveBeenCalledTimes(1)
+  })
+
+  it('offers no undo once the window has passed', () => {
+    render(
+      <ImportUndo
+        record={record({ revertibleUntil: new Date(Date.now() - DAY_MS).toISOString() })}
+        undo={mocks.undo}
+        hadLabels={false}
+      />
+    )
+    expect(undoLine()).not.toBeInTheDocument()
+  })
+
+  it('offers no undo for an import that is not completed', () => {
+    render(<ImportUndo record={record({ status: 'reverted' })} undo={mocks.undo} hadLabels={false} />)
+    expect(undoLine()).not.toBeInTheDocument()
+  })
+
+  it('offers no undo once a refusal says the import cannot be undone', () => {
+    mocks.undo.state = { status: 'refused', refusal: { kind: 'pastWindow' } }
+    render(<ImportUndo record={record()} undo={mocks.undo} hadLabels={false} />)
+    expect(undoLine()).not.toBeInTheDocument()
+  })
+})
+
+describe('ImportViewUndo', () => {
+  beforeEach(() => {
+    mocks.record.data = record()
+    mocks.undo.state = { status: 'idle' }
+  })
+
+  it('offers the undo on the members list of an import', () => {
+    render(<ImportViewUndo importId='imp1' onDone={vi.fn()} />)
+    expect(undoLine()).toBeInTheDocument()
+  })
+
+  it('leaves the import view once the undo is done, once', () => {
+    const onDone = vi.fn()
+    const { rerender } = render(<ImportViewUndo importId='imp1' onDone={onDone} />)
+    expect(onDone).not.toHaveBeenCalled()
+
+    mocks.undo.state = { status: 'done' }
+    rerender(<ImportViewUndo importId='imp1' onDone={onDone} />)
+    rerender(<ImportViewUndo importId='imp1' onDone={onDone} />)
+    expect(onDone).toHaveBeenCalledTimes(1)
+  })
+})
