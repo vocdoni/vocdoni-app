@@ -1,5 +1,6 @@
 import { popoverAnatomy as parts } from '@chakra-ui/react/anatomy'
 import { defineSlotRecipe, type SystemStyleObject } from '@chakra-ui/react'
+import { fadeOnReducedMotion } from './reducedMotion'
 
 const baseStyle = {
   content: {
@@ -8,16 +9,7 @@ const baseStyle = {
     boxShadow: 'shadow.raised.popover',
     padding: '1',
     borderColor: 'border',
-    _open: {
-      animationDuration: 'fast',
-      animationTimingFunction: 'ease-out',
-      _motionReduce: { animationName: 'fade-in' },
-    },
-    _closed: {
-      animationDuration: 'faster',
-      animationTimingFunction: 'ease-out',
-      _motionReduce: { animationName: 'fade-out' },
-    },
+    ...fadeOnReducedMotion,
   },
   // Chakra's own padding keys, not `p`: a shorthand would be emitted after the variant's px/pt/pb and zero them.
   header: {

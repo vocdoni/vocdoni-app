@@ -1,5 +1,6 @@
 import { menuAnatomy } from '@chakra-ui/react/anatomy'
 import { defineSlotRecipe, type SystemStyleObject } from '@chakra-ui/react'
+import { fadeOnReducedMotion } from './reducedMotion'
 
 const baseStyle = {
   content: {
@@ -7,18 +8,7 @@ const baseStyle = {
     borderRadius: 'l2',
     boxShadow: 'shadow.raised',
     bg: 'surface.raised',
-    _open: {
-      animationStyle: 'scale-fade-in',
-      animationDuration: 'fast',
-      animationTimingFunction: 'ease-out',
-      _motionReduce: { animationName: 'fade-in' },
-    },
-    _closed: {
-      animationStyle: 'scale-fade-out',
-      animationDuration: 'faster',
-      animationTimingFunction: 'ease-out',
-      _motionReduce: { animationName: 'fade-out' },
-    },
+    ...fadeOnReducedMotion,
   },
   item: {
     bg: 'surface.raised',

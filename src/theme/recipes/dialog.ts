@@ -1,26 +1,19 @@
 import { dialogAnatomy as parts } from '@chakra-ui/react/anatomy'
 import { defineSlotRecipe, type SystemStyleObject } from '@chakra-ui/react'
+import { fadeOnReducedMotion } from './reducedMotion'
 
 const baseStyle = {
   backdrop: {
     bg: 'scrim.strong',
-    _open: { animationDuration: 'moderate', animationTimingFunction: 'ease-out' },
-    _closed: { animationDuration: 'fast', animationTimingFunction: 'ease-out' },
+    // No slower than the box itself
+    _open: { animationDuration: 'moderate' },
+    _closed: { animationDuration: 'fast' },
   },
   content: {
     bg: 'surface.overlay',
     borderRadius: 'l3',
     boxShadow: 'shadow.overlay',
-    _open: {
-      animationDuration: 'moderate',
-      animationTimingFunction: 'ease-out',
-      _motionReduce: { animationName: 'fade-in' },
-    },
-    _closed: {
-      animationDuration: 'faster',
-      animationTimingFunction: 'ease-out',
-      _motionReduce: { animationName: 'fade-out' },
-    },
+    ...fadeOnReducedMotion,
   },
   title: {
     textStyle: 'xl',
@@ -55,14 +48,6 @@ export const Dialog = defineSlotRecipe({
             borderBottomRadius: 'none',
             borderTopRadius: 'xl',
             pb: '[env(safe-area-inset-bottom)]',
-            _open: {
-              animationName: '[slide-from-bottom-full, fade-in]',
-              _motionReduce: { animationName: 'fade-in' },
-            },
-            _closed: {
-              animationName: '[slide-to-bottom-full, fade-out]',
-              _motionReduce: { animationName: 'fade-out' },
-            },
           },
         },
       },
@@ -82,21 +67,9 @@ export const Dialog = defineSlotRecipe({
       },
     },
   },
-  // The review fills a phone's screen, so it drops the bottom sheet's rounded top and full-height slide.
+  // The review fills a phone's screen, so it drops the bottom sheet's rounded top.
   compoundVariants: [
-    {
-      placement: 'center',
-      size: 'review',
-      css: {
-        content: {
-          mdDown: {
-            borderTopRadius: 'none',
-            _open: { animationName: '[scale-in, fade-in]', _motionReduce: { animationName: 'fade-in' } },
-            _closed: { animationName: '[scale-out, fade-out]', _motionReduce: { animationName: 'fade-out' } },
-          },
-        },
-      },
-    },
+    { placement: 'center', size: 'review', css: { content: { mdDown: { borderTopRadius: 'none' } } } },
   ],
   defaultVariants: { placement: 'center' },
 })

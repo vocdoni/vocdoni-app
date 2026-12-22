@@ -87,7 +87,6 @@ const off = defineStyle({
   bg: { base: 'bg.muted', lg: 'bg.emphasized' },
   color: { base: 'fg.subtle', lg: 'fg.muted' },
   cursor: 'unavailable',
-  _active: { transform: 'none' },
   _disabled: { opacity: 'opaque', cursor: 'unavailable' },
 })
 
@@ -112,10 +111,6 @@ const baseStyle = defineStyle({
   fontWeight: 'medium-plus',
   borderRadius: 'l2',
   borderWidth: '[0]',
-  transitionDuration: 'fast',
-  transitionTimingFunction: 'ease-out',
-  _active: { transform: 'scale(0.97)' },
-  _motionReduce: { transition: '[none]', _active: { transform: 'none' } },
   _focusVisible: focusRing,
   _currentPage: {
     fontWeight: 'bold',
@@ -135,7 +130,6 @@ const link = defineStyle({
   verticalAlign: 'unset',
   color: 'accent.fg',
   fontWeight: 'medium-plus',
-  _active: { transform: 'none' },
   _hover: {
     color: 'accent.fg.hover',
   },
@@ -147,7 +141,6 @@ const linkUnderline = defineStyle({
   h: 'auto',
   p: '0',
   textDecoration: 'underline',
-  _active: { transform: 'none' },
 })
 
 // Reads as the text around it: no box, the parent's line height (support chat teaser).
@@ -160,7 +153,6 @@ const text = defineStyle({
   '&': { lineHeight: '[inherit]' },
   whiteSpace: 'normal',
   fontWeight: 'normal',
-  _active: { transform: 'none' },
 })
 
 // Same, in the accent colour, for a count that opens its list.
@@ -188,7 +180,6 @@ const textAction = defineStyle({
   textDecoration: 'underline',
   textUnderlineOffset: '[0.2em]',
   whiteSpace: 'normal',
-  _active: { transform: 'none' },
   _hover: { color: 'accent.fg.hover' },
 })
 
@@ -217,7 +208,6 @@ const navItem = defineStyle({
   textStyle: 'control',
   fontWeight: 'normal-plus',
   color: 'fg.muted',
-  _active: { transform: 'none' },
   _hover: {
     bg: 'state.hover.bg',
   },
@@ -237,7 +227,6 @@ const menuItem = defineStyle({
   justifyContent: 'start',
   bg: 'transparent',
   fontWeight: 'normal',
-  _active: { transform: 'none' },
   _hover: {
     bg: 'state.hover.bg',
   },
@@ -336,7 +325,6 @@ const chip = defineStyle({
 const disclosure = defineStyle({
   color: 'fg.muted',
   px: '0',
-  _active: { transform: 'none' },
 })
 
 // A `text` action that stays quiet until pointed at: muted, underlined on hover. On phones its 44px target
@@ -398,6 +386,7 @@ const whatsapp = defineStyle({
   // White text fails AA on the brand green; black passes at rest and on hover.
   color: 'black',
   _hover: { bg: 'whatsapp.600' },
+  transition: '[background-color {durations.moderate} ease-in-out]',
 })
 
 // Header call to action: default height, wider padding.
@@ -465,7 +454,6 @@ const topbar = defineStyle({
   bg: 'transparent',
   color: 'fg.muted',
   textStyle: 'topbar-link',
-  _active: { transform: 'none' },
   _hover: { color: 'fg' },
   _expanded: { color: 'fg' },
 })

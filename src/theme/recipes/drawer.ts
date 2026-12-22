@@ -1,26 +1,20 @@
 import { drawerAnatomy as parts } from '@chakra-ui/react/anatomy'
 import { defineSlotRecipe } from '@chakra-ui/react'
+import { fadeOnReducedMotion } from './reducedMotion'
 
 export const Drawer = defineSlotRecipe({
   slots: parts.keys(),
   base: {
     backdrop: {
       bg: 'scrim.strong',
-      _open: { animationDuration: 'moderate', animationTimingFunction: 'ease-out' },
-      _closed: { animationDuration: 'fast', animationTimingFunction: 'ease-out' },
+      _open: { animationDuration: 'moderate' },
+      _closed: { animationDuration: 'fast' },
     },
+    // Chakra's drawer takes 500ms in and 400ms out, which makes a menu opened many times a day feel slow.
     content: {
       boxShadow: 'shadow.overlay',
-      _open: {
-        animationDuration: 'moderate',
-        animationTimingFunction: 'ease-out',
-        _motionReduce: { animationName: 'fade-in' },
-      },
-      _closed: {
-        animationDuration: 'fast',
-        animationTimingFunction: 'ease-out',
-        _motionReduce: { animationName: 'fade-out' },
-      },
+      _open: { ...fadeOnReducedMotion._open, animationDuration: 'moderate', animationTimingFunction: 'ease-out' },
+      _closed: { ...fadeOnReducedMotion._closed, animationDuration: 'fast', animationTimingFunction: 'ease-out' },
     },
     title: {
       textStyle: 'xl',
