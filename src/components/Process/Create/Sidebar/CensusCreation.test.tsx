@@ -1,6 +1,7 @@
 import userEvent from '@testing-library/user-event'
-import i18n from 'i18next'
 import { FieldErrors, FormProvider, useController, useForm, UseFormReturn, useFormContext } from 'react-hook-form'
+import { generatePath } from 'react-router'
+import { Routes } from '~routes'
 import { Group, withMembersCount } from '~src/queries/groups'
 import { act, render, screen, TestMemoryRouter, waitFor } from '~src/test-utils'
 import { Census, defaultProcessValues, Process } from '../common'
@@ -64,6 +65,7 @@ const BadgeHarness = ({ groupId = '', census = null }: { groupId?: string; censu
 const groups = [
   { id: 'group-1', title: 'Board', membersCount: 5 },
   { id: 'group-2', title: 'Staff', membersCount: 9 },
+  { id: 'group-3', title: 'Empty', membersCount: 0 },
 ] as Group[]
 
 const configuredCensus: Census = { credentials: ['email'], use2FA: false, use2FAMethod: 'email' }
@@ -120,7 +122,7 @@ describe('GroupSelect', () => {
   it('names the group combobox through its visible label', () => {
     render(<GroupSelectHarness />)
 
-    expect(screen.getByRole('combobox', { name: /Select a group of members to create the census/ })).toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: /Select a census/ })).toBeInTheDocument()
   })
 
   it('keeps voter authentication when the same group is picked again', async () => {
@@ -130,6 +132,17 @@ describe('GroupSelect', () => {
 
     expect(screen.getByTestId('census')).toHaveTextContent('"credentials":["email"]')
     expect(mockToast).not.toHaveBeenCalled()
+  })
+
+  // The backend refuses a census with no members as a voter census.
+  it('offers no census without members', async () => {
+    const user = userEvent.setup()
+    render(<GroupSelectHarness />)
+
+    await user.click(screen.getByRole('combobox'))
+
+    expect(await screen.findByRole('option', { name: /Empty/ })).toHaveAttribute('aria-disabled', 'true')
+    expect(screen.getByRole('option', { name: /Staff/ })).not.toHaveAttribute('aria-disabled', 'true')
   })
 
   // Drafts restore groupId and census through setValue, not through the select.
@@ -181,14 +194,14 @@ describe('CensusCreation', () => {
     expect(mockUseGroup).toHaveBeenCalledWith('group-9', true)
   })
 
-  it('renders group empty state without crashing', () => {
-    i18n.addResource(
-      'en',
-      'common',
-      'process_create.census.group.no_groups',
-      'To start a vote, you first need to create a group of eligible voters from your memberbase. <0/>.'
+  it('points to the members page to create a census when there are none', () => {
+    render(<CensusCreationHarness />)
+
+    expect(screen.getByText(/you need a census/i)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Create one in Members' })).toHaveAttribute(
+      'href',
+      generatePath(Routes.dashboard.memberbase.members, { page: '1' })
     )
-    expect(() => render(<CensusCreationHarness />)).not.toThrow()
   })
 
   // The controls that edit the group and the census only render once the

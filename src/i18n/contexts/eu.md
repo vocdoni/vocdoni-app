@@ -19,7 +19,9 @@ Tone: professional yet approachable. Strings are user-facing UI text (buttons, l
 | English | Basque | Notes |
 |---|---|---|
 | election / voting process | hauteskunde / boto-ematearen prozesua | Use consistently |
-| census | erroldea | Not "zentsua" |
+| census | errolda | Not "zentsua" |
+| label | etiketa | A name a member can carry, to group members (not a census) |
+| quick list | zerrenda azkarra | A ready-made filter of the members list, built from each member's data |
 | organization | erakundea | |
 | voter | botogilea | |
 | voting power / weight | boto-pisua | |

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { withParam } from './url'
+import { safeAppPath, withParam } from './url'
 
 describe('withParam', () => {
   it('appends to a bare path', () => {
@@ -30,5 +30,24 @@ describe('withParam', () => {
 
   it('does not mistake a question mark inside the fragment for a query', () => {
     expect(withParam('/x#a?b', 'email', 'a@b.com')).toBe('/x?email=a%40b.com#a?b')
+  })
+})
+
+describe('safeAppPath', () => {
+  it('keeps root-relative app paths, query and fragment included', () => {
+    expect(safeAppPath('/admin/processes?tab=2#top', '/admin')).toBe('/admin/processes?tab=2#top')
+  })
+
+  it.each([
+    null,
+    undefined,
+    '',
+    'admin',
+    'https://evil.example/x',
+    '//evil.example',
+    '/\\evil.example',
+    'javascript:alert(1)',
+  ])('falls back for %s', (path) => {
+    expect(safeAppPath(path, '/admin')).toBe('/admin')
   })
 })

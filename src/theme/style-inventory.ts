@@ -114,27 +114,19 @@ export const STYLE_EXCEPTIONS: readonly StyleException[] = [
     categories: ['colorModeLogic'],
     reason: 'the colour-mode implementation itself (useColorMode / useColorModeValue)',
   },
-  ...[
-    'src/components/Layout/SaasSelector.tsx',
-    'src/components/Memberbase/Members/index.tsx',
-    'src/components/Process/Create/Sidebar/CensusCreation.tsx',
-  ].map((glob) => ({
-    glob,
-    categories: ['v2Prop'] as const,
-    match: /^(Select|SelectCustom) isLoading$/,
-    reason: 'isLoading on the react-select wrapper (~components/Form/Select) is a react-select prop',
-  })),
+  ...['src/components/Layout/SaasSelector.tsx', 'src/components/Process/Create/Sidebar/CensusCreation.tsx'].map(
+    (glob) => ({
+      glob,
+      categories: ['v2Prop'] as const,
+      match: /^(Select|SelectCustom) isLoading$/,
+      reason: 'isLoading on the react-select wrapper (~components/Form/Select) is a react-select prop',
+    })
+  ),
   {
     glob: 'src/components/ui/EmptyState.tsx',
     categories: ['colorModeLogic'],
     match: /^_dark=\{\{ filter: 'invert\(\d+%\)' \}\}$/,
     reason: 'dark artwork in an image (empty-state illustrations) that colour tokens cannot recolour',
-  },
-  {
-    glob: 'src/components/Memberbase/Members/index.tsx',
-    categories: ['rawLineHeight'],
-    match: /^'\[0\]'$/,
-    reason: 'the sort carets stack collapses its line box so the two icons sit flush; no line-height token is 0',
   },
   {
     glob: 'src/components/SupportChat/Messages.tsx',

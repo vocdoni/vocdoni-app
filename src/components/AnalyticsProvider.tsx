@@ -6,26 +6,26 @@ import { COOKIE_CONSENT_CHANGE_EVENT, getCookieConsent, watchCrossSiteConsent } 
 import { useProfile } from '~queries/account'
 import { useAppEnv, useLanguagesEnv } from '~src/app-env'
 import {
+  AnalyticsEvent,
   applyPosthogConsent,
   identifyPosthogUser,
-  initializeGTM,
   initializePlausible,
   initializePosthog,
+  isOAuthCallbackPath,
   isVotingPath,
+  OAUTH_CALLBACK_DONE_EVENT,
   PosthogConsent,
   registerPosthogSuperProperties,
   resetPosthogUser,
   setPosthogOrganization,
   setPosthogSessionRecording,
   trackAnalyticsEvent,
-  trackGTMEvent,
   trackPlausibleEvent,
   trackPosthogEvent,
 } from '~utils/analytics'
 
 const useAnalyticsProvider = () => {
   const {
-    GTM_CONTAINER_ID: gtmContainerId,
     PLAUSIBLE_DOMAIN: plausibleDomain,
     POSTHOG_KEY: posthogKey,
     POSTHOG_HOST: posthogHost,
@@ -40,6 +40,21 @@ const useAnalyticsProvider = () => {
   const { i18n } = useTranslation()
   const [consent, setConsent] = useState<PosthogConsent>(() => getCookieConsent())
 
+  // the callback page initializes nothing until it has scrubbed the code from its URL
+  const [onOAuthCallback, setOnOAuthCallback] = useState(
+    () => typeof window !== 'undefined' && isOAuthCallbackPath(window.location.pathname)
+  )
+  const pendingOAuthEvents = useRef<AnalyticsEvent[]>([])
+  useEffect(() => {
+    if (!onOAuthCallback) return
+    const done = (e: Event) => {
+      pendingOAuthEvents.current = (e as CustomEvent<AnalyticsEvent[]>).detail ?? []
+      setOnOAuthCallback(false)
+    }
+    window.addEventListener(OAUTH_CALLBACK_DONE_EVENT, done)
+    return () => window.removeEventListener(OAUTH_CALLBACK_DONE_EVENT, done)
+  }, [onOAuthCallback])
+
   useEffect(() => {
     const syncConsent = () => setConsent(getCookieConsent())
     window.addEventListener(COOKIE_CONSENT_CHANGE_EVENT, syncConsent)
@@ -53,22 +68,15 @@ const useAnalyticsProvider = () => {
   }, [])
 
   useEffect(() => {
-    // This provider also mounts on the public voting pages (PublicProcessPage
-    // renders AppProviders), so the privacy boundary has to gate *every*
-    // app-owned sink, not just PostHog: Plausible's init auto-captures a ballot
-    // pageview, and the GTM condition below (`/`) is only ever true on the
-    // HOME_PROCESS_ID voting homepage, which would inject the container into a
-    // ballot. Voting pages are always fresh documents, so checking once at
-    // mount is enough.
+    // This provider also mounts on the public voting pages, so every app-owned
+    // sink is gated here: Plausible's init auto-captures a ballot pageview.
+    // Voting pages are always fresh documents, so checking once at mount is enough.
     const votingRoutes = { homeProcessId, supportedLanguages: Object.keys(languagesMap) }
     if (isVotingPath(window.location.pathname, votingRoutes)) return
+    if (onOAuthCallback) return
 
     if (plausibleDomain) {
       initializePlausible({ domain: plausibleDomain }, analyticsClientId)
-    }
-
-    if (gtmContainerId && window.location.pathname === '/') {
-      initializeGTM({ gtmId: gtmContainerId }, analyticsClientId)
     }
 
     if (posthogKey) {
@@ -80,8 +88,10 @@ const useAnalyticsProvider = () => {
         ...votingRoutes,
       })
     }
+
+    // events the OAuth callback held back until the code left the URL
+    pendingOAuthEvents.current.splice(0).forEach(trackAnalyticsEvent)
   }, [
-    gtmContainerId,
     plausibleDomain,
     posthogKey,
     posthogHost,
@@ -89,42 +99,49 @@ const useAnalyticsProvider = () => {
     consent,
     homeProcessId,
     languagesMap,
+    onOAuthCallback,
   ])
 
   useEffect(() => {
     applyPosthogConsent(consent)
   }, [consent])
 
+  // PostHog has not started during the OAuth callback blackout, so the effects below skip it and
+  // re-run when it ends.
+
   // Session replay only for consented, authenticated dashboard users
   useEffect(() => {
+    if (onOAuthCallback) return
     setPosthogSessionRecording(consent === 'accepted' && isAuthenticated)
-  }, [consent, isAuthenticated])
+  }, [consent, isAuthenticated, onOAuthCallback])
 
   // Keep the interface locale attached to every event. The `site` super
   // property that separates this app from vocdoni.io in the shared PostHog
   // project is registered inside initializePosthog, so it cannot miss an init
   // retry the way an effect with i18n-only deps would.
   useEffect(() => {
+    if (onOAuthCallback) return
     const locale = i18n.resolvedLanguage || i18n.language
     if (locale) {
       registerPosthogSuperProperties({ locale })
     }
-  }, [i18n.resolvedLanguage, i18n.language])
+  }, [i18n.resolvedLanguage, i18n.language, onOAuthCallback])
 
   // Identify dashboard users only after explicit cookie consent; anonymous
   // visitors and voters never get a person profile.
   const identifiedRef = useRef<string | null>(null)
   useEffect(() => {
+    if (onOAuthCallback) return
     if (consent !== 'accepted' || !profile?.id || identifiedRef.current === profile.id) return
 
-    identifyPosthogUser(profile.id, {
+    const identified = identifyPosthogUser(profile.id, {
       email: profile.email,
       first_name: profile.firstName,
       last_name: profile.lastName,
       organizations_count: profile.organizations?.length,
     })
-    identifiedRef.current = profile.id
-  }, [consent, profile])
+    if (identified) identifiedRef.current = profile.id
+  }, [consent, profile, onOAuthCallback])
 
   // Unlink the device from the user on logout
   const wasAuthenticatedRef = useRef(false)
@@ -139,7 +156,7 @@ const useAnalyticsProvider = () => {
   // Organization-level BI: group profile plus super properties so insights can
   // break down by organization even without the group analytics add-on.
   useEffect(() => {
-    if (!organization?.address) return
+    if (onOAuthCallback || !organization?.address) return
 
     setPosthogOrganization(organization.address, {
       // PostHog labels a group by its `name` property; without it every
@@ -164,12 +181,12 @@ const useAnalyticsProvider = () => {
     organization?.country,
     organization?.size,
     organization?.createdAt,
+    onOAuthCallback,
   ])
 
   return {
     trackEvent: trackAnalyticsEvent,
     trackPlausibleEvent,
-    trackGTMEvent,
     trackPosthogEvent,
   }
 }

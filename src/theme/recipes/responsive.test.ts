@@ -71,6 +71,7 @@ describe('responsive text styles', () => {
     ['page-title', 'page', '2xl', '1.5rem', '1.75rem'],
     ['item-title', 'lg', 'item', '1rem', '0.9375rem'],
     ['feature-title', 'feature', 'xl', '1.1875rem', '1.25rem'],
+    ['view-title', 'feature', 'xl', '1.1875rem', '1.25rem'],
     ['vote-title', 'vote', '2xl', '1.375rem', '1.75rem'],
     ['meta', 'md', 'sm', '0.875rem', '0.8125rem'],
   ])('%s steps from %s to %s at md', (name, base, md, basePx, mdPx) => {
