@@ -331,6 +331,7 @@ describe('participation', () => {
     expect(percentOf(9, 41)).toBe(21.95)
     // Rounds like the voting report: 23 of 160 is 14.375%, not the float's 14.374999…
     expect(percentOf(23, 160)).toBe(14.38)
+    expect(percentOf(57, 800)).toBe(7.13)
     expect(percentOf(5, 0)).toBeUndefined()
     expect(percentOf(5, undefined)).toBeUndefined()
   })

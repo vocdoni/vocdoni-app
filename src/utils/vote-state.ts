@@ -208,8 +208,8 @@ export const percentOf = (part: number, whole: number | undefined): number | und
   // Never round a partial share to 0% or 100%: 99999 of 100000 is 99.99%, 1 of 100000 is 0.01%.
   if (exact > 0 && exact < 0.01) return 0.01
   if (exact > 99.99 && exact < 100) return 99.99
-  // The same rounding as the voting report's, so app and PDF print the same hundredth.
-  return Math.round((part / whole) * 10000) / 100
+  // Float noise is snapped first (57 of 800 is 712.4999… hundredths), so ties round up as in the voting report.
+  return Math.round(Number(((part / whole) * 10000).toPrecision(12))) / 100
 }
 
 /**
