@@ -774,7 +774,7 @@ const ProcessCreateView = () => {
   const { isSamePath, cancel, proceed, resetSamePath, saveCooldown } = useConfirmOnNavigate({
     isDirty,
     isSubmitting,
-    isUploading: isUploading && !publishDialog,
+    isUploading,
     onOpen: openConfirmationModal,
     onClose: () => setLeaveConfirmationOpen(false),
   })
@@ -1020,6 +1020,12 @@ const ProcessCreateView = () => {
     skipSave(false)
     setPublishDialog(null)
   }
+
+  // A file dialog that was open before the page went inert can still start an upload. The draft to publish does not
+  // have that image: back to the editor, to publish it from there
+  useEffect(() => {
+    if (isUploading && publishDialog) closePublishDialog()
+  }, [isUploading, publishDialog])
 
   const onError = (errors) => {
     console.error(

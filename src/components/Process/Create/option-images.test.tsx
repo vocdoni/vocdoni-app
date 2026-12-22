@@ -579,16 +579,37 @@ describe('Publish', () => {
   })
 
   // The system's file dialog can have been open since before the page went inert
-  it("leaves for the vote's page also when a file was picked behind the publish dialog", async () => {
-    await openWizard()
-    await publish()
-    await waitFor(() => expect(publishDialog()).toBeInTheDocument())
-    await upload('A')
+  describe('with a file picked when the page is already inert', () => {
+    const expectToPublishItFromTheEditor = async (image: Upload) => {
+      await waitFor(() => expect(publishDialog()).not.toBeInTheDocument())
+      await waitFor(() => expect(isInert()).toBe(false))
+      await publish()
+      await image.store()
+      await waitFor(() => expect(publishDialog()).toBeInTheDocument())
+      expect(lastSavedImages()).toEqual([[storedImage(1), undefined]])
+    }
 
-    await press('Pay and publish')
+    it('goes back to the editor from the publish dialog', async () => {
+      await openWizard()
+      await publish()
+      await waitFor(() => expect(publishDialog()).toBeInTheDocument())
 
-    expect(await screen.findByText("The vote's page")).toBeInTheDocument()
-    expect(uploads[0].signal.aborted).toBe(true)
+      await expectToPublishItFromTheEditor(await upload('A'))
+    })
+
+    it('goes back to the editor once the draft is written', async () => {
+      await openWizard()
+      await settle()
+      const release = holdNextSave()
+      await publish()
+      await waitFor(() => expect(isInert()).toBe(true))
+      const image = await upload('A')
+
+      await release()
+      await settle()
+
+      await expectToPublishItFromTheEditor(image)
+    })
   })
 })
 
