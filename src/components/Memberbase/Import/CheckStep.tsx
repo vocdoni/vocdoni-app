@@ -681,6 +681,7 @@ export const CheckStep = ({
       rows: memberPage,
       title: groupCopy[group].title,
       labelOf,
+      targets,
     }
     list = group === 'changed' ? <ChangedMembers {...members} /> : <NewMembers {...members} />
   }

@@ -114,6 +114,36 @@ describe('CheckStep', () => {
     expect(screen.queryByText('Cy Changed')).not.toBeInTheDocument()
   })
 
+  it('lists a change to a kept extra column with its file value, and no phone or password change', async () => {
+    const user = userEvent.setup()
+    const records = [{ name: 'Ada', surname: 'Puig', email: 'ada@x.org' }]
+    const { props } = propsFor({
+      records,
+      verdicts: [
+        verdict('changed', {
+          memberId: 'm1',
+          changes: [
+            { field: 'other.Club', from: 'Nord' },
+            { field: 'phone', from: '600000000' },
+          ],
+        }),
+      ],
+    })
+    render(
+      <CheckStep
+        {...props}
+        table={{ ...props.table, header: ['Name', 'Email', 'Club'], rows: [['Ada', 'ada@x.org', 'Sud']] }}
+        targets={['name', 'email', 'extra']}
+      />
+    )
+
+    await user.click(screen.getByRole('radio', { name: /^Changing/ }))
+    expect(screen.getByText('Club')).toBeInTheDocument()
+    expect(screen.getByText('Nord')).toBeInTheDocument()
+    expect(screen.getByText('Sud')).toBeInTheDocument()
+    expect(screen.queryByText('600000000')).toBeNull()
+  })
+
   it('lists 25 rows per page and pages through the rest', async () => {
     const user = userEvent.setup()
     const records = Array.from({ length: 30 }, (_, index) => ({ name: `Member ${index + 1}` }))

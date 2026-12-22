@@ -3,8 +3,10 @@ import { useTranslation } from 'react-i18next'
 import type { Table as FileTable } from '~components/Spreadsheet/readTable'
 import { ForwardIcon } from '~theme/icons'
 import { MEMBER_FIELD_IDS, type MemberFieldId } from '../fields'
+import type { ColumnTarget } from './autoMatch'
 import type { CheckRow } from './checkPlan'
 import type { MemberRecord } from './detectIssues'
+import { extraKeys } from './payload'
 
 type CheckMembersProps = {
   table: FileTable
@@ -13,10 +15,17 @@ type CheckMembersProps = {
   /** Names the table for screen readers */
   title: string
   labelOf: (field: string) => string
+  /** The changed group reads the file's value of an extra column from them */
+  targets: ColumnTarget[]
 }
 
 /** The columns after the name: they wrap to a full row below `md` */
 const CONTACT_FIELDS = ['email', 'phone', 'birthDate'] as const satisfies readonly MemberFieldId[]
+
+/** The check cannot compare a mobile or a password (they are stored hashed), so no change is shown for them */
+const CHANGE_FIELD_IDS = MEMBER_FIELD_IDS.filter((field) => field !== 'phone' && field !== 'password')
+/** The upsert writes extra columns under `other`, so their changes are keyed `other.<column key>` */
+const OTHER_PREFIX = 'other.'
 
 const displayName = (record: MemberRecord) => [record.name, record.surname].filter(Boolean).join(' ')
 
@@ -86,8 +95,9 @@ export const NewMembers = ({ table, records, rows, title, labelOf }: CheckMember
 }
 
 /** The members of the file that change: the stored value struck through, the file's value beside it */
-export const ChangedMembers = ({ table, records, rows, title, labelOf }: CheckMembersProps) => {
+export const ChangedMembers = ({ table, records, rows, title, labelOf, targets }: CheckMembersProps) => {
   const { t } = useTranslation()
+  const columnOf = new Map(Array.from(extraKeys(table.header, targets), ([column, key]) => [key, column] as const))
 
   return (
     <Table.Root variant='outline' size='sm' className='ph-no-capture' display={{ base: 'block', md: 'table' }}>
@@ -123,9 +133,17 @@ export const ChangedMembers = ({ table, records, rows, title, labelOf }: CheckMe
               <Table.Cell gridColumn={{ base: '1 / -1', md: 'auto' }}>
                 <Stack as='ul' gap='1'>
                   {(verdict.changes ?? [])
-                    .filter((change) => (MEMBER_FIELD_IDS as readonly string[]).includes(change.field))
-                    .map((change) => {
-                      const label = labelOf(change.field)
+                    .flatMap((change) => {
+                      if (!change.field.startsWith(OTHER_PREFIX)) {
+                        if (!(CHANGE_FIELD_IDS as readonly string[]).includes(change.field)) return []
+                        const now = records[row][change.field as MemberFieldId] ?? ''
+                        return [{ change, label: labelOf(change.field), now }]
+                      }
+                      const key = change.field.slice(OTHER_PREFIX.length)
+                      const column = columnOf.get(key)
+                      return column === undefined ? [] : [{ change, label: key, now: table.rows[row][column] ?? '' }]
+                    })
+                    .map(({ change, label, now: value }) => {
                       const was = t('members.import.check.was', { defaultValue: 'was' })
                       const now = t('members.import.check.now', { defaultValue: 'now' })
                       return (
@@ -153,7 +171,7 @@ export const ChangedMembers = ({ table, records, rows, title, labelOf }: CheckMe
                           <Icon as={ForwardIcon} color='fg.faint' aria-hidden />
                           <Text textStyle='body-strong' truncate>
                             <VisuallyHidden>{now}: </VisuallyHidden>
-                            {records[row][change.field as MemberFieldId] ?? ''}
+                            {value}
                           </Text>
                         </Grid>
                       )
