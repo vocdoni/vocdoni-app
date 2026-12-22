@@ -85,12 +85,7 @@ export const AppProviders = ({
     <AppEnvProvider value={appEnv}>
       <I18nextProvider i18n={i18nInstance}>
         <Theme followSystem={followSystem} primaryColor={primaryColor}>
-          {/* Vike re-renders the same Page for SPA URLs, so without a reset its fallback would outlive the
-              navigation that "Back to home" or the browser's back button starts. */}
-          <ErrorBoundary
-            fallback={<ErrorFallback returnHomeHref={returnHomeHref} />}
-            resetKeys={[pageContext?.urlPathname]}
-          >
+          <ErrorBoundary fallback={<AppErrorFallback returnHomeHref={returnHomeHref} />}>
             <QueryClientProvider client={client}>
               <AppRuntimeProviders>{children}</AppRuntimeProviders>
             </QueryClientProvider>
@@ -99,6 +94,18 @@ export const AppProviders = ({
       </I18nextProvider>
     </AppEnvProvider>
   )
+}
+
+// The router that would handle the back button crashed with the rest of the tree, and Vike skips
+// re-rendering the same page on popstate, so a fresh page load is the only way to recover there.
+const AppErrorFallback = ({ returnHomeHref }: { returnHomeHref: string }) => {
+  useEffect(() => {
+    const reload = () => window.location.reload()
+    window.addEventListener('popstate', reload)
+    return () => window.removeEventListener('popstate', reload)
+  }, [])
+
+  return <ErrorFallback returnHomeHref={returnHomeHref} />
 }
 
 const SaasProviders = ({ children }: PropsWithChildren<{}>) => (

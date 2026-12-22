@@ -45,7 +45,10 @@ export const ErrorFallback = ({ onReturnHome, returnHomeHref, returnTo = 'home' 
         </Button>
         {returnHomeHref ? (
           <Button asChild>
-            <a href={returnHomeHref}>{returnContent}</a>
+            {/* A full page load: Vike's client routing would re-render into the tree that just crashed. */}
+            <a href={returnHomeHref} data-vike='false'>
+              {returnContent}
+            </a>
           </Button>
         ) : (
           <Button onClick={onReturnHome}>{returnContent}</Button>

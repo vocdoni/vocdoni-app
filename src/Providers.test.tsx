@@ -150,38 +150,28 @@ describe('Providers', () => {
     }
   })
 
-  it('retries the app once Vike navigates to another URL after a crash', async () => {
+  it('leaves the crash screen with a full page load, from its link or the back button', async () => {
     const { AppProviders } = await import('./AppProviders')
-    const { usePageContext } = await import('vike-react/usePageContext')
-    const pageContext = usePageContext() as { urlPathname?: string }
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
-    let crash = true
-    const MaybeThrowingChild = () => {
-      if (crash) throw new Error('post-hydration crash')
-      return <p>Recovered</p>
+    const reload = vi.fn()
+    const location = vi.spyOn(window, 'location', 'get').mockReturnValue({ ...window.location, reload })
+    const ThrowingChild = (): never => {
+      throw new Error('post-hydration crash')
     }
 
     try {
-      pageContext.urlPathname = '/en/admin/processes'
-      const { rerender } = render(
+      render(
         <AppProviders language='en'>
-          <MaybeThrowingChild />
-        </AppProviders>
-      )
-      expect(screen.getByText('Something went wrong')).toBeInTheDocument()
-
-      crash = false
-      pageContext.urlPathname = '/en'
-      rerender(
-        <AppProviders language='en'>
-          <MaybeThrowingChild />
+          <ThrowingChild />
         </AppProviders>
       )
 
-      expect(screen.getByText('Recovered')).toBeInTheDocument()
-      expect(screen.queryByText('Something went wrong')).not.toBeInTheDocument()
+      // Vike's client router skips links marked data-vike="false".
+      expect(screen.getByRole('link', { name: 'Back to home' })).toHaveAttribute('data-vike', 'false')
+      window.dispatchEvent(new PopStateEvent('popstate'))
+      expect(reload).toHaveBeenCalledTimes(1)
     } finally {
-      delete pageContext.urlPathname
+      location.mockRestore()
       consoleError.mockRestore()
     }
   })
