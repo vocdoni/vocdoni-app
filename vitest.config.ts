@@ -33,7 +33,7 @@ export default defineConfig({
     },
     server: {
       deps: {
-        inline: ['@plausible-analytics/tracker', 'react-gtm-module', 'posthog-js'],
+        inline: ['@plausible-analytics/tracker', 'posthog-js'],
       },
     },
   },
@@ -41,7 +41,6 @@ export default defineConfig({
     alias: {
       // Mock problematic packages for testing
       '@plausible-analytics/tracker': path.resolve(__dirname, './src/__mocks__/@plausible-analytics/tracker.ts'),
-      'react-gtm-module': path.resolve(__dirname, './src/__mocks__/react-gtm-module.ts'),
       'posthog-js': path.resolve(__dirname, './src/__mocks__/posthog-js.ts'),
     },
   },

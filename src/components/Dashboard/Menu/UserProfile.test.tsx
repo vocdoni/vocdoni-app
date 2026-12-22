@@ -19,7 +19,7 @@ vi.mock('./OrganizationSwitcher', () => ({
 }))
 
 vi.mock('~components/Layout/ColorModeSwitcher', () => ({
-  ThemeToggleGroup: () => <div>Theme</div>,
+  AppearanceSegment: () => <div>Theme</div>,
 }))
 
 vi.mock('~components/Navbar/LanguagesList', () => ({

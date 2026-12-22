@@ -28,7 +28,15 @@ export const AppProviders = ({
   children,
   queryClient,
   language,
-}: PropsWithChildren<{ queryClient?: QueryClient; language?: string }>) => {
+  followSystem,
+  primaryColor,
+}: PropsWithChildren<{
+  queryClient?: QueryClient
+  language?: string
+  followSystem?: boolean
+  /** A branded vote's colour, resolved on the server; replaces PRIMARY_COLOR for this page. */
+  primaryColor?: string
+}>) => {
   // Runtime env comes from Vike's globalContext (resolved on the server, passed
   // to the client). resolveAppEnv falls back to defaults if it isn't available
   // (e.g. an unexpected render outside the Vike runtime) and warns, so broken
@@ -65,12 +73,15 @@ export const AppProviders = ({
 
   // Point the imperative api() layer at this tree's instance. During render, not in
   // an effect, so the first request a child fires already carries the language.
-  setActiveI18n(i18nInstance)
+  // Only on the client — during SSR, concurrent requests share the module singleton.
+  if (typeof window !== 'undefined') {
+    setActiveI18n(i18nInstance)
+  }
 
   return (
     <AppEnvProvider value={appEnv}>
       <I18nextProvider i18n={i18nInstance}>
-        <Theme>
+        <Theme followSystem={followSystem} primaryColor={primaryColor}>
           <QueryClientProvider client={client}>
             <AppRuntimeProviders>{children}</AppRuntimeProviders>
           </QueryClientProvider>
@@ -98,7 +109,7 @@ const AppRuntimeProviders = ({ children }: PropsWithChildren) => {
 
   return (
     <ComponentsProvider components={uiScaffoldComponents}>
-      {/* App-owned components (ActionButtons, ConfirmActionModal) call useConfirm
+      {/* App-owned components call useConfirm
           outside any react-components auto-mounted provider, so one is needed for
           the whole tree. It must sit inside ComponentsProvider because the confirm
           modal renders through the themed component slots. */}

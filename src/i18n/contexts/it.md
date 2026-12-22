@@ -20,6 +20,8 @@ Tone: professional yet approachable. Strings are user-facing UI text (buttons, l
 |---|---|---|
 | election / voting process | elezione / processo di voto | Use consistently — don't drift to a bare "votazione" for the process |
 | census | censimento | This is the term used consistently throughout the existing translations ("Non sei nel censimento", "Cerca nel censimento…"). Keep "censimento" — do not switch to "lista elettorale" |
+| label | etichetta | A name a member can carry, to group members (not a census) |
+| quick list | lista rapida | A ready-made filter of the members list, built from each member's data |
 | organization | organizzazione | |
 | voter | votante | Gender-neutral; prefer over "elettore/elettrice" in most contexts |
 | voting power / weight | peso del voto | |

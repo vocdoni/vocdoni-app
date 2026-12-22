@@ -6,24 +6,38 @@ const sectionSubtitle = defineStyle({
 
 export const heading = defineRecipe({
   base: {
-    fontWeight: 'bold',
+    fontWeight: 'semibold',
   },
   variants: {
+    // Large sizes are set tight; Chakra's size axis only picks the text style.
+    size: {
+      xl: { letterSpacing: 'tight' },
+      '2xl': { letterSpacing: 'tight' },
+      '3xl': { letterSpacing: 'tighter' },
+      '4xl': { letterSpacing: 'tighter' },
+      '5xl': { letterSpacing: 'tighter' },
+      '6xl': { letterSpacing: 'tighter' },
+      '7xl': { letterSpacing: 'tighter' },
+    },
     variant: {
       heavy: {
-        fontWeight: 'extrabold',
+        fontWeight: 'semibold',
       },
       subsection: sectionSubtitle,
+      // The page's one title (`PageTitle`). From `lg` it sits in a box as tall as a control with the text at its foot,
+      // so a title beside buttons and one alone read on the same line, on every page.
+      page: { display: { lg: 'flex' }, alignItems: { lg: 'flex-end' }, minH: { lg: 'control.md' } },
     },
   },
 })
 
 export const link = defineRecipe({
   base: {
-    color: 'link.fg',
-    textDecoration: 'underline',
-    textDecorationThickness: 'from-font',
-    textUnderlineOffset: '0.15em',
+    // The guide's link: label and chevron 4px apart.
+    gap: '1',
+    color: 'accent.fg',
+    fontWeight: 'medium-plus',
+    textDecoration: 'none',
     // Repeats the token on purpose: `.dark &` is more specific than a single class, so in dark mode
     // it beats the palette colour of Chakra's plain/underline variants and of a Button rendering a
     // Link (`asChild`), as the members CSV template download does.
@@ -34,20 +48,36 @@ export const link = defineRecipe({
       },
     },
     _hover: {
-      color: 'link.fg.hover',
+      color: 'accent.fg.hover',
     },
   },
   variants: {
     variant: {
-      // Chakra's default `plain` variant (applied via defaultVariants) fades the
-      // underline to currentColor/20 and shifts its offset to 3px on hover,
-      // fighting the base styles above — pin both so hover keeps a solid,
-      // consistent underline.
+      // Chakra's default `plain` variant (applied via defaultVariants) sets its own colour, and variants beat the
+      // base: restate the accent colour. Never underlined: hover only darkens it, and keyboard focus keeps the
+      // outline.
       plain: {
+        color: 'accent.fg',
         _hover: {
-          textDecorationColor: 'current',
-          textUnderlineOffset: '0.15em',
+          color: 'accent.fg.hover',
+          textDecoration: 'none',
         },
+      },
+      // A title that opens what it names (a list row's): the heading's own ink and weight, the accent on hover. Its
+      // lines start at the start when it is a button, which centres them.
+      title: {
+        color: '[inherit]',
+        fontWeight: '[inherit]',
+        textAlign: 'start',
+        _hover: { color: 'accent.fg.hover' },
+        _dark: { color: '[inherit]', _hover: { color: 'link.fg.hover' } },
+      },
+      // A link inside the text of an alert or band: weight and an underline set it apart, as colour is never the only
+      // signal and a tinted band can bring the accent close to the text around it.
+      inline: {
+        fontWeight: 'semibold',
+        textDecoration: 'underline',
+        _hover: { textDecoration: 'underline' },
       },
       unstyled: {
         textDecoration: 'none',
@@ -66,13 +96,39 @@ export const link = defineRecipe({
         cursor: 'button',
         textDecoration: 'none',
       },
-      // Grey, underlined only on hover; the hover colour still follows the base.
+      // Grey, darkening to the text colour on hover; never underlined.
       subtle: {
         textDecoration: 'none',
         color: 'fg.muted',
         _hover: {
-          textDecoration: 'underline',
+          color: 'fg',
         },
+      },
+      // The way back to the parent page over a page title: a chevron and 14px medium up to `lg` (the chevron is
+      // the component's, hidden from `lg`), a quiet 12px label from `lg`.
+      back: {
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: '0.5',
+        textStyle: { base: 'md', lg: 'xs' },
+        lineHeight: { base: 'moderate', lg: 'row.label' },
+        letterSpacing: { lg: 'none' },
+        fontWeight: { base: 'medium', lg: 'normal' },
+        minH: { base: 'control.touch', md: 'control.tablet', lg: 'auto' },
+        color: 'fg.subtle',
+        _hover: { color: 'fg' },
+      },
+      // The one action of a list row or card ("Continue", "Duplicate"): 15px text and a touch hit area up to `lg` (the
+      // touch boards keep 15px on a tablet too), text alone from `lg`.
+      'row-action': {
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: '1',
+        fontSize: { base: 'item', lg: 'control' },
+        lineHeight: 'moderate',
+        _icon: { boxSize: { lg: 'icon.xs' } },
+        whiteSpace: 'nowrap',
+        minH: { base: 'control.touch', md: 'control.tablet', lg: 'auto' },
       },
       // A whole row-sized link used as a tile: a centred label with badges laid over its corners.
       tile: {
@@ -119,11 +175,11 @@ export const link = defineRecipe({
         _hover: { color: 'fg.muted' },
         _dark: { color: 'fg.muted', _hover: { color: 'fg.muted' } },
       },
-      // Navigation-style links: text colour, underlined only on hover.
+      // Navigation-style links: the text colour in every state, never underlined.
       quiet: {
         color: 'fg',
         textDecoration: 'none',
-        _hover: { color: 'fg', textDecoration: 'underline' },
+        _hover: { color: 'fg' },
         _dark: { color: 'fg', _hover: { color: 'fg' } },
       },
     },

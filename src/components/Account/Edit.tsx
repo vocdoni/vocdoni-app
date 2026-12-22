@@ -26,13 +26,13 @@ export const AccountEdit = () => {
             defaultValue: 'Permanently delete your account and all associated data',
           })}
         />
-        <Button colorPalette={'danger'} alignSelf={'flex-end'} onClick={() => setOpen(true)}>
+        <Button variant='danger' alignSelf={'flex-end'} onClick={() => setOpen(true)}>
           <Trans i18nKey='delete_my_account'>Delete Account</Trans>
         </Button>
       </DashboardBox>
       <ConfirmDialog
         layout='compact'
-        destructive={false}
+        tone='primary'
         size='md'
         open={isOpen}
         onOpenChange={({ open }) => setOpen(open)}

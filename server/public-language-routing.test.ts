@@ -222,6 +222,13 @@ describe('public language server routing', () => {
     ).toBeNull()
   })
 
+  it('returns null without throwing on malformed URLs', () => {
+    for (const urlOriginal of ['http://[invalid', '//invalid:port/path']) {
+      expect(() => resolvePublicLanguageRedirect({ urlOriginal, supportedLanguages: ['en', 'ca'] })).not.toThrow()
+      expect(resolvePublicLanguageRedirect({ urlOriginal, supportedLanguages: ['en', 'ca'] })).toBeNull()
+    }
+  })
+
   it('keeps the HOME_PROCESS_ID root unless the visitor prefers another language', () => {
     const options = { urlOriginal: '/', supportedLanguages: ['en', 'ca'], homeProcessId: '0xhome' }
 

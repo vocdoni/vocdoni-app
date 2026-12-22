@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { LRUCache, createSsrCacheMiddleware, getCacheKey, getTtl, ssrCache } from './ssr-cache.mjs'
+import { createSsrCacheMiddleware, getCacheKey, getTtl, ssrCache } from './ssr-cache.mjs'
 
 // ---------------------------------------------------------------------------
 // Minimal Express-like fakes
@@ -73,11 +73,25 @@ describe('getCacheKey', () => {
   it('returns the pathname for organization routes', () => {
     expect(getCacheKey('/en/organization/0xabc123')).toBe('/en/organization/0xabc123')
     expect(getCacheKey('/ca/organization/0xdef')).toBe('/ca/organization/0xdef')
+    expect(getCacheKey('/pt-br/organization/0xabc123')).toBe('/pt-br/organization/0xabc123')
+    expect(getCacheKey('/pt-br/organization/0xabc123/')).toBe('/pt-br/organization/0xabc123')
   })
 
   it('returns the pathname for processes routes', () => {
     expect(getCacheKey('/es/processes/0xprocess')).toBe('/es/processes/0xprocess')
     expect(getCacheKey('/it/processes/0xid')).toBe('/it/processes/0xid')
+    expect(getCacheKey('/pt-br/processes/0xprocess')).toBe('/pt-br/processes/0xprocess')
+    expect(getCacheKey('/pt-br/processes/0xprocess/')).toBe('/pt-br/processes/0xprocess')
+  })
+
+  it('returns null for invalid locale prefixes', () => {
+    expect(getCacheKey('/pt-br-extra/processes/0xid')).toBeNull()
+    expect(getCacheKey('/english/processes/0xid')).toBeNull()
+    expect(getCacheKey('/PT-BR/processes/0xid')).toBeNull()
+    expect(getCacheKey('/a/processes/0xid')).toBeNull()
+    expect(getCacheKey('/pt-/organization/0xabc')).toBeNull()
+    expect(getCacheKey('/-br/organization/0xabc')).toBeNull()
+    expect(getCacheKey('/pt_br/organization/0xabc')).toBeNull()
   })
 
   it('prefixes the key with origin when provided', () => {
@@ -101,33 +115,18 @@ describe('ssrCache byte-based size calculation', () => {
     ssrCache.clear()
   })
 
-  it('uses UTF-8 byte encoding for size calculation', () => {
-    // Verify that byte counting is accurate by checking cache behavior
-    // With a small maxSize, we can verify byte-based eviction
-    const testCache = new LRUCache({
-      max: 10,
-      maxSize: 10, // 10 bytes hard cap
-      sizeCalculation: (entry) => new TextEncoder().encode(entry.body).length,
-      ttlResolution: 0,
-    })
+  it('sizes entries by their UTF-8 byte length', () => {
+    ssrCache.set('/en/organization/0xascii', { body: 'a', statusCode: 200, headers: [] })
+    expect(ssrCache.calculatedSize).toBe(1)
+    // 'é' is one UTF-16 unit but two UTF-8 bytes.
+    ssrCache.set('/en/organization/0xutf8', { body: 'é', statusCode: 200, headers: [] })
+    expect(ssrCache.calculatedSize).toBe(3)
+  })
 
-    // 'a' = 1 byte in UTF-8
-    testCache.set('one-byte', { body: 'a', statusCode: 200, headers: [] })
-    expect(testCache.get('one-byte')).toBeDefined()
-
-    // Adding 9 more single-byte chars should fill the cache (1+9=10 bytes)
-    for (let i = 0; i < 9; i++) {
-      testCache.set(`char-${i}`, { body: 'x', statusCode: 200, headers: [] })
-    }
-    expect(testCache.size).toBe(10) // 10 entries, each 1 byte
-
-    // Adding a 2-byte UTF-8 character should evict the oldest entry (LRU)
-    testCache.set('two-bytes', { body: 'é', statusCode: 200, headers: [] })
-    // Should have 9 entries now (evicted oldest to make room for 2-byte char)
-    expect(testCache.size).toBe(9)
-
-    // The first entry ('one-byte') should be evicted because it was LRU
-    expect(testCache.get('one-byte')).toBeUndefined()
+  it('clamps empty bodies to size 1 so lru-cache does not throw', () => {
+    expect(() => ssrCache.set('/en/organization/0xempty', { body: '', statusCode: 200, headers: [] })).not.toThrow()
+    expect(ssrCache.get('/en/organization/0xempty')).toEqual({ body: '', statusCode: 200, headers: [] })
+    expect(ssrCache.calculatedSize).toBe(1)
   })
 })
 
@@ -138,14 +137,17 @@ describe('getTtl', () => {
   it('returns null for non-cacheable paths', () => {
     expect(getTtl('/plans')).toBeNull()
     expect(getTtl('/en/other')).toBeNull()
+    expect(getTtl('/pt-br-extra/processes/0xprocess')).toBeNull()
   })
 
   it('returns 5 minutes (300 000 ms) for organization routes', () => {
     expect(getTtl('/en/organization/0xabc')).toBe(5 * 60 * 1000)
+    expect(getTtl('/pt-br/organization/0xabc')).toBe(5 * 60 * 1000)
   })
 
   it('returns 1 minute (60 000 ms) for processes routes', () => {
     expect(getTtl('/en/processes/0xprocess')).toBe(1 * 60 * 1000)
+    expect(getTtl('/pt-br/processes/0xprocess')).toBe(1 * 60 * 1000)
   })
 })
 
@@ -260,15 +262,67 @@ describe('createSsrCacheMiddleware', () => {
       expect(res.headers['X-SSR-Cache']).toBeUndefined()
     })
 
+    it('renders every request and caches nothing when cache is off', async () => {
+      const renderPage = makeRenderPage()
+      const mw = createSsrCacheMiddleware({
+        renderPage,
+        getViteServer: () => null,
+        isProduction: true,
+        cache: false,
+      })
+      const req = makeReq('/en/organization/0xabc')
+      await mw(req, makeRes(), next)
+      await mw(req, makeRes(), next)
+      expect(renderPage).toHaveBeenCalledTimes(2)
+      expect(ssrCache.size).toBe(0)
+    })
+
     it('different lang prefixes get separate cache entries', async () => {
       const renderPage = makeRenderPage()
       const mw = createSsrCacheMiddleware({ renderPage, getViteServer: () => null, isProduction: true })
 
       await mw(makeReq('/en/organization/0xabc'), makeRes(), next)
       await mw(makeReq('/ca/organization/0xabc'), makeRes(), next)
+      await mw(makeReq('/pt-br/organization/0xabc'), makeRes(), next)
 
-      expect(ssrCache.size).toBe(2)
+      expect(ssrCache.size).toBe(3)
+      expect(renderPage).toHaveBeenCalledTimes(3)
+    })
+
+    it('caches /pt-br/processes and /pt-br/organization routes', async () => {
+      const renderPage = makeRenderPage()
+      const mw = createSsrCacheMiddleware({ renderPage, getViteServer: () => null, isProduction: true })
+
+      for (const path of ['/pt-br/processes/0xproc', '/pt-br/organization/0xorg']) {
+        const res1 = makeRes()
+        await mw(makeReq(path), res1, next)
+        expect(res1.headers['X-SSR-Cache']).toBe('MISS')
+
+        const res2 = makeRes()
+        await mw(makeReq(path), res2, next)
+        expect(res2.headers['X-SSR-Cache']).toBe('HIT')
+        expect(res2._body).toBe('<html>page</html>')
+      }
+
       expect(renderPage).toHaveBeenCalledTimes(2)
+      expect(ssrCache.size).toBe(2)
+    })
+
+    it('caches empty 200 responses without throwing in lru-cache', async () => {
+      const renderPage = makeRenderPage({ statusCode: 200, body: '' })
+      const mw = createSsrCacheMiddleware({ renderPage, getViteServer: () => null, isProduction: true })
+
+      const res1 = makeRes()
+      await mw(makeReq('/en/organization/0xempty'), res1, next)
+      expect(next).not.toHaveBeenCalled()
+      expect(res1.headers['X-SSR-Cache']).toBe('MISS')
+      expect(ssrCache.size).toBe(1)
+
+      const res2 = makeRes()
+      await mw(makeReq('/en/organization/0xempty'), res2, next)
+      expect(res2.headers['X-SSR-Cache']).toBe('HIT')
+      expect(res2._body).toBe('')
+      expect(renderPage).toHaveBeenCalledOnce()
     })
 
     it('different Host headers produce separate cache entries', async () => {
@@ -300,9 +354,40 @@ describe('createSsrCacheMiddleware', () => {
       }
     })
 
+    it('ignores x-forwarded-host and x-forwarded-proto unless TRUST_PROXY=true', async () => {
+      const previousAppUrl = process.env.APP_URL
+      const previousTrustProxy = process.env.TRUST_PROXY
+      delete process.env.APP_URL
+      delete process.env.TRUST_PROXY
+
+      try {
+        const renderPage = makeRenderPage()
+        const mw = createSsrCacheMiddleware({ renderPage, getViteServer: () => null, isProduction: true })
+
+        await mw(
+          makeReq('/en/organization/0xabc', 'GET', {
+            host: 'app.example.org',
+            'x-forwarded-host': 'evil.example',
+            'x-forwarded-proto': 'http',
+          }),
+          makeRes(),
+          next
+        )
+
+        expect(Array.from(ssrCache.keys())).toEqual(['https://app.example.org/en/organization/0xabc'])
+      } finally {
+        if (previousAppUrl === undefined) delete process.env.APP_URL
+        else process.env.APP_URL = previousAppUrl
+        if (previousTrustProxy === undefined) delete process.env.TRUST_PROXY
+        else process.env.TRUST_PROXY = previousTrustProxy
+      }
+    })
+
     it('keys the cache on the first forwarded host only, never a poisoned list', async () => {
       const previous = process.env.APP_URL
+      const previousTrustProxy = process.env.TRUST_PROXY
       delete process.env.APP_URL
+      process.env.TRUST_PROXY = 'true'
 
       try {
         const renderPage = makeRenderPage()
@@ -316,13 +401,18 @@ describe('createSsrCacheMiddleware', () => {
 
         expect(Array.from(ssrCache.keys())).toEqual(['http://localhost:13000/en/organization/0xabc'])
       } finally {
-        process.env.APP_URL = previous
+        if (previous === undefined) delete process.env.APP_URL
+        else process.env.APP_URL = previous
+        if (previousTrustProxy === undefined) delete process.env.TRUST_PROXY
+        else process.env.TRUST_PROXY = previousTrustProxy
       }
     })
 
     it('ignores a junk forwarded proto and uses the default scheme', async () => {
       const previous = process.env.APP_URL
+      const previousTrustProxy = process.env.TRUST_PROXY
       delete process.env.APP_URL
+      process.env.TRUST_PROXY = 'true'
 
       try {
         const renderPage = makeRenderPage()
@@ -350,13 +440,18 @@ describe('createSsrCacheMiddleware', () => {
           'https://app.example.org/en/organization/0xabc',
         ])
       } finally {
-        process.env.APP_URL = previous
+        if (previous === undefined) delete process.env.APP_URL
+        else process.env.APP_URL = previous
+        if (previousTrustProxy === undefined) delete process.env.TRUST_PROXY
+        else process.env.TRUST_PROXY = previousTrustProxy
       }
     })
 
     it('falls back to a path-only cache key when the forwarded host is invalid', async () => {
       const previous = process.env.APP_URL
+      const previousTrustProxy = process.env.TRUST_PROXY
       delete process.env.APP_URL
+      process.env.TRUST_PROXY = 'true'
 
       try {
         const renderPage = makeRenderPage()
@@ -366,7 +461,10 @@ describe('createSsrCacheMiddleware', () => {
 
         expect(Array.from(ssrCache.keys())).toEqual(['/en/organization/0xabc'])
       } finally {
-        process.env.APP_URL = previous
+        if (previous === undefined) delete process.env.APP_URL
+        else process.env.APP_URL = previous
+        if (previousTrustProxy === undefined) delete process.env.TRUST_PROXY
+        else process.env.TRUST_PROXY = previousTrustProxy
       }
     })
 
@@ -474,6 +572,41 @@ describe('createSsrCacheMiddleware', () => {
       expect(res1._body).toBe('<html>page</html>')
       expect(res2._body).toBe('<html>page</html>')
       expect(res3._body).toBe('<html>page</html>')
+    })
+
+    it('coalesces concurrent /pt-br/processes and /pt-br/organization requests', async () => {
+      for (const path of ['/pt-br/processes/0xproc', '/pt-br/organization/0xorg']) {
+        ssrCache.clear()
+        let resolveRender!: (v: any) => void
+        const renderPage = vi.fn(
+          () =>
+            new Promise((resolve) => {
+              resolveRender = resolve
+            })
+        )
+        const mw = createSsrCacheMiddleware({ renderPage, getViteServer: () => null, isProduction: true })
+
+        const res1 = makeRes()
+        const res2 = makeRes()
+        const p1 = mw(makeReq(path), res1, next)
+        const p2 = mw(makeReq(path), res2, next)
+
+        resolveRender({
+          httpResponse: {
+            statusCode: 200,
+            headers: [['content-type', 'text/html']],
+            getBody: async () => '<html>pt-br</html>',
+          },
+        })
+
+        await Promise.all([p1, p2])
+
+        expect(renderPage).toHaveBeenCalledOnce()
+        expect(res1.headers['X-SSR-Cache']).toBe('MISS')
+        expect(res2.headers['X-SSR-Cache']).toBe('COALESCED')
+        expect(res1._body).toBe('<html>pt-br</html>')
+        expect(res2._body).toBe('<html>pt-br</html>')
+      }
     })
   })
 })

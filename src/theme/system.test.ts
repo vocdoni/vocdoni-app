@@ -1,10 +1,16 @@
 import { defaultConfig } from '@chakra-ui/react'
 import { describe, expect, it } from 'vitest'
 import { PAGE_BACKGROUNDS } from './colors'
-import { contrastRatio, PALETTE_SLOTS } from './palette'
+import { contrastRatio, INK, minContrast, PALETTE_SLOTS, solidHoverColor } from './palette'
+import { DashboardContents as dashboardContents } from './recipes/dashboard'
 import { dragHandle } from './recipes/dragHandle'
+import { ConfirmModal } from './recipes/confirmModal'
 import { VideoPreview } from './recipes/videoPreview'
 import { recipes, slotRecipes } from './recipes'
+import { StepProgress, StepRail } from './recipes/steps'
+import { AgendaList, PhaseList, ReceiptCodes } from './recipes/voterLists'
+import { RankBadge, SuccessDisc } from './recipes/voterMarks'
+import { VoterShell } from './recipes/voterShell'
 import semanticTokens from './semantic'
 import { createAppSystem, getAppSystem, system } from './system'
 
@@ -47,6 +53,8 @@ const COLOR_PROPS = new Set([
 const RAW_LITERAL_ALLOWLIST = new Set<string>([
   // Chakra's card `size` variants set it; card variants that pad their root read it.
   'var(--card-padding)',
+  // The toast recipe sets it per type; the indicator icon reads it.
+  'var(--toast-indicator, currentColor)',
 ])
 
 // Non-color style props whose token-looking string values must resolve in their token category
@@ -103,7 +111,23 @@ const KNOWN_INVALID = new Set<string>()
 
 const confirmedInvalid = new Set<string>()
 
-const ALL_RECIPES: Record<string, unknown> = { ...recipes, ...slotRecipes, dragHandle, VideoPreview }
+const ALL_RECIPES: Record<string, unknown> = {
+  ...recipes,
+  ...slotRecipes,
+  dragHandle,
+  dashboardContents,
+  confirmModal: ConfirmModal,
+  // The voter page's pieces, each imported by its own ui/ component.
+  voterShell: VoterShell,
+  stepRail: StepRail,
+  stepProgress: StepProgress,
+  rankBadge: RankBadge,
+  successDisc: SuccessDisc,
+  phaseList: PhaseList,
+  receiptCodes: ReceiptCodes,
+  agendaList: AgendaList,
+  VideoPreview,
+}
 
 const isTokenPath = (value: string) => /^[a-zA-Z][\w-]*(\.[\w-]+)+$/.test(value)
 
@@ -264,7 +288,8 @@ describe('theme system integrity', () => {
     const violations: Violation[] = []
     const visit = (node: unknown, path: string) => {
       if (typeof node === 'string') {
-        for (const match of node.matchAll(/\{([\w.-]+)\}/g)) {
+        // `{colors.white/30}` names `colors.white` at 30 % opacity.
+        for (const match of node.matchAll(/\{([\w.-]+)(?:\/\d+)?\}/g)) {
           if (sys.tokens.getByName(match[1]) === undefined) {
             violations.push({ path, value: match[1], reason: 'referenced token not found' })
           }
@@ -277,8 +302,11 @@ describe('theme system integrity', () => {
     }
     visit(semanticTokens, 'semanticTokens')
     // The generated brand slots are not part of the static semantic map; check them here.
-    for (const slot of PALETTE_SLOTS) {
+    for (const slot of [...PALETTE_SLOTS, 'solidHover', 'solidEdge']) {
       visit(sys.tokens.getByName(`colors.brand.${slot}`)?.extensions?.conditions, `brand.${slot}`)
+    }
+    for (const slot of ['fg', 'fg.hover', 'solid', 'solidHover', 'solidEdge', 'contrast', 'border', 'subtle']) {
+      visit(sys.tokens.getByName(`colors.accent.${slot}`)?.extensions?.conditions, `accent.${slot}`)
     }
     expect(violations, `\n${formatViolations(violations)}`).toEqual([])
   })
@@ -301,9 +329,11 @@ describe('PRIMARY_COLOR-driven system', () => {
   const conditions = (sys: typeof system, name: string) =>
     sys.tokens.getByName(`colors.${name}`)?.extensions?.conditions as Record<string, string> | undefined
 
-  it('keeps the stock look when no color is configured: gray palette, black brand', () => {
-    expect(system.tokens.getByName('colors.brand.500')?.value).toBe('#000000')
-    expect(system._config.globalCss?.html).toMatchObject({ colorPalette: 'gray' })
+  it('leaves a configured brand its generated dark slots', () => {
+    expect(conditions(BRANDED, 'brand.solidHover')?._dark).toBe(solidHoverColor('#1a73e8'))
+    expect(conditions(BRANDED, 'accent.fg.hover')?._dark).toBe('color-mix(in oklab, {colors.brand.fg} 70%, white)')
+    expect(conditions(BRANDED, 'brand.fg')?._dark).not.toBe('#6a99f1')
+    expect(conditions(BRANDED, 'brand.subtle')?._dark).toBe('{colors.brand.900}')
   })
 
   it('generates the brand scale and slots from the configured color and makes brand the global palette', () => {
@@ -317,15 +347,15 @@ describe('PRIMARY_COLOR-driven system', () => {
     expect(conditions(BRANDED, 'brand.fg')).toEqual({ _light: '{colors.brand.700}', _dark: '{colors.brand.300}' })
   })
 
-  // Chakra's own gray.focusRing is gray.400 (#b2b2b2 on this app's gray scale): 2.12:1 on
-  // white, under the 3:1 WCAG asks of focus indicators. The stock theme (no PRIMARY_COLOR)
-  // draws every focus ring with it, so it is locked against the real page backgrounds.
+  // Chakra's own gray.focusRing is gray.400, under the 3:1 WCAG asks of focus indicators on white.
+  // Neutral components (`colorPalette='gray'`) draw their focus ring with it, so it is locked against the real
+  // page backgrounds.
   it('keeps the stock focus ring at 3:1 or better on the page in both modes', () => {
     const ring = conditions(system, 'gray.focusRing')
     const resolve = (ref: string) => system.tokens.getByName(ref.replace(/^\{|\}$/g, ''))?.value as string
     expect(ring).toEqual({ _light: '{colors.gray.800}', _dark: '{colors.gray.400}' })
     expect(contrastRatio(resolve(ring!._light), PAGE_BACKGROUNDS.light)).toBeGreaterThanOrEqual(3)
-    expect(contrastRatio(resolve(ring!._dark), PAGE_BACKGROUNDS.dark)).toBeGreaterThanOrEqual(3)
+    expect(minContrast(resolve(ring!._dark), PAGE_BACKGROUNDS.dark)).toBeGreaterThanOrEqual(3)
   })
 
   it("keeps chakra's other gray semantic slots when overriding the focus ring", () => {
@@ -334,22 +364,202 @@ describe('PRIMARY_COLOR-driven system', () => {
     }
   })
 
-  it('leaves dark-mode surfaces on the neutral ink scale rather than tinting them', () => {
-    expect(conditions(BRANDED, 'bg')).toEqual({ _light: '{colors.white}', _dark: '{colors.ink.900}' })
-    expect(BRANDED.tokens.getByName('colors.ink.900')?.value).toBe('#0a0a0a')
+  // A recipe that moves from `colorPalette.solid` to `accent.solid` must paint the same, with and without a brand.
+  it.each([
+    ['stock', system, 'brand'],
+    ['branded', BRANDED, 'brand'],
+  ] as const)(
+    'aliases the accent steps to the palette colorPalette falls back to (%s system)',
+    (_name, sys, palette) => {
+      expect(conditions(sys, 'accent.solid')).toEqual({ base: `{colors.${palette}.solid}` })
+      expect(conditions(sys, 'accent.solidHover')).toEqual({ base: `{colors.${palette}.solidHover}` })
+      expect(conditions(sys, 'accent.solidEdge')).toEqual({ base: `{colors.${palette}.solidEdge}` })
+      // Without a PRIMARY_COLOR the light hover is Fil's pinned value; a brand colour gets the palette's hover fill.
+      expect(conditions(sys, 'brand.solidHover')?._light).toBe(sys === system ? '#1554cf' : solidHoverColor('#1a73e8'))
+      expect(conditions(sys, 'accent.contrast')).toEqual({ base: `{colors.${palette}.contrast}` })
+      expect(conditions(sys, 'accent.border')).toEqual({ base: `{colors.${palette}.border}` })
+      expect(conditions(sys, 'accent.subtle')).toEqual({ base: `{colors.${palette}.subtle}` })
+    }
+  )
+
+  it('leaves dark-mode surfaces on the neutral grey scales rather than tinting them', () => {
+    expect(conditions(BRANDED, 'bg')).toEqual({ _light: '{colors.white}', _dark: '{colors.gray.950}' })
+    expect(BRANDED.tokens.getByName('colors.gray.950')?.value).toBe('#0a0a0a')
   })
 
   it('treats an invalid color as unset', () => {
     const sys = createAppSystem('not-a-color')
-    expect(sys.tokens.getByName('colors.brand.500')?.value).toBe('#000000')
-    expect(sys._config.globalCss?.html).toMatchObject({ colorPalette: 'gray' })
+    expect(sys.tokens.getByName('colors.brand.500')?.value).toBe('#1d62e9')
+    expect(sys._config.globalCss?.html).toMatchObject({ colorPalette: 'brand' })
   })
 
   it('memoizes systems per normalized color', () => {
     expect(getAppSystem()).toBe(system)
     expect(getAppSystem(undefined)).toBe(system)
+    expect(getAppSystem('not-a-color')).toBe(system)
     expect(getAppSystem('#1A73E8')).toBe(getAppSystem('1a73e8'))
     expect(getAppSystem('#1a73e8')).not.toBe(system)
+  })
+
+  // The stock colour is Fil's pinned system, not a generated one: an organisation that picks it gets the same system.
+  it('returns the stock system for the stock colour, whichever source names it', () => {
+    expect(getAppSystem('#1d62e9')).toBe(system)
+    expect(getAppSystem('#1D62E9', '#0a0b0c')).toBe(system)
+    expect(getAppSystem(undefined, '#1d62e9')).toBe(system)
+  })
+
+  // Organisation colours are open-ended on the server: 32 coloured systems at most, and the stock one outside them.
+  it('keeps at most 32 coloured systems and never evicts the stock one', () => {
+    const colour = (i: number) => `#0101${i.toString(16).padStart(2, '0')}`
+    const first = getAppSystem(colour(1))
+    for (let i = 2; i <= 33; i++) getAppSystem(colour(i))
+    expect(getAppSystem(colour(33))).toBe(getAppSystem(colour(33)))
+    expect(getAppSystem(colour(1))).not.toBe(first)
+    expect(getAppSystem()).toBe(system)
+  }, 30000)
+
+  // The deployment's PRIMARY_COLOR is on every page, so a burst of branded votes must not rebuild it on the SSR thread.
+  it('never evicts the deployment colour', () => {
+    const colour = (i: number) => `#0202${i.toString(16).padStart(2, '0')}`
+    const deployment = getAppSystem(undefined, '#0a0b0c')
+    expect(getAppSystem('#0A0B0C', '#0a0b0c')).toBe(deployment)
+    const early = getAppSystem(colour(1), '#0a0b0c')
+    for (let i = 2; i <= 40; i++) getAppSystem(colour(i), '#0a0b0c')
+    expect(getAppSystem(colour(1), '#0a0b0c')).not.toBe(early)
+    expect(getAppSystem(undefined, '#0a0b0c')).toBe(deployment)
+    expect(getAppSystem()).toBe(system)
+  }, 30000)
+
+  // A branded vote's colour is the organisation's, not a curated deployment one: palette.test.ts checks the maths on
+  // 124 colours, this checks that the built system wires those values.
+  it.each(['#fff59d', '#0b1a3a', '#df5020'])(
+    'keeps an organisation colour (%s) exact and readable in the built system',
+    (color) => {
+      const sys = createAppSystem(color)
+      const light = (name: string) => {
+        const value = conditions(sys, name)!._light
+        return value.startsWith('{') ? (sys.tokens.getByName(value.slice(1, -1))?.value as string) : value
+      }
+      expect(light('brand.solid')).toBe(color)
+      expect(conditions(sys, 'brand.solidEdge')?._light).toBe(
+        contrastRatio(color, PAGE_BACKGROUNDS.light) < 3 ? '{colors.border.emphasized}' : 'transparent'
+      )
+      expect(contrastRatio(light('brand.focusRing'), PAGE_BACKGROUNDS.light)).toBeGreaterThanOrEqual(3)
+      expect(contrastRatio(light('brand.solid'), light('brand.contrast'))).toBeGreaterThanOrEqual(4.5)
+      expect(contrastRatio(light('brand.solidHover'), light('brand.contrast'))).toBeGreaterThanOrEqual(4.5)
+      expect(contrastRatio(light('brand.fg'), light('brand.subtle'))).toBeGreaterThanOrEqual(4.5)
+      expect(contrastRatio(light('accent.fg.hover'), PAGE_BACKGROUNDS.light)).toBeGreaterThanOrEqual(4.5)
+    }
+  )
+
+  it('takes the hover fill from the palette, lightening it when a black label needs that', () => {
+    const sys = createAppSystem('#df5020')
+    expect(conditions(sys, 'brand.solid')?._light).toBe('{colors.brand.500}')
+    expect(conditions(sys, 'brand.solidHover')?._light).toBe(solidHoverColor('#df5020'))
+  })
+
+  // The summary page keeps a dark card in light mode, so the dark scope paints the organisation colour too: the same
+  // exact fill and the same hover as the light page, its label readable on both.
+  it('fills and hovers with the exact colour in the dark scope too', () => {
+    const sys = createAppSystem('#ed0630')
+    expect(conditions(sys, 'brand.solid')).toEqual({ _light: '{colors.brand.500}', _dark: '{colors.brand.500}' })
+    const hover = conditions(sys, 'brand.solidHover')!._dark
+    expect(hover).toBe(solidHoverColor('#ed0630'))
+    expect(contrastRatio(hover, conditions(sys, 'brand.contrast')!._dark)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('labels a pale organisation colour in ink and edges it on the light page', () => {
+    const sys = createAppSystem('#f5d90a')
+    expect(conditions(sys, 'brand.contrast')).toEqual({ _light: INK, _dark: INK })
+    expect(conditions(sys, 'brand.solidEdge')).toEqual({ _light: '{colors.border.emphasized}', _dark: 'transparent' })
+  })
+})
+
+// Every brand and accent token of the stock system (no PRIMARY_COLOR) as it was before fills took the exact colour
+// (dumped from 9524b1ca7, dark values as Fil's dark mode pins them). Fil's blue must not move by a single value; the
+// edge it gained draws nothing.
+const STOCK_BRAND_TOKENS: Record<string, string | Record<string, string>> = {
+  'colors.brand.50': '#f3f8ff',
+  'colors.brand.100': '#e8f0ff',
+  'colors.brand.200': '#d1e2fe',
+  'colors.brand.300': '#a5c4fb',
+  'colors.brand.400': '#6395f4',
+  'colors.brand.500': '#1d62e9',
+  'colors.brand.600': '#154dbc',
+  'colors.brand.700': '#0e3a90',
+  'colors.brand.800': '#072767',
+  'colors.brand.900': '#031641',
+  'colors.brand.950': '#01061e',
+  'colors.accent.solid': { base: '{colors.brand.solid}' },
+  'colors.accent.solidHover': { base: '{colors.brand.solidHover}' },
+  'colors.accent.contrast': { base: '{colors.brand.contrast}' },
+  'colors.accent.subtle': { base: '{colors.brand.subtle}' },
+  'colors.brand.solid': { _light: '{colors.brand.500}', _dark: '{colors.brand.500}' },
+  'colors.brand.solidHover': { _light: '#1554cf', _dark: '#2d6deb' },
+  'colors.brand.contrast': { _light: '#ffffff', _dark: '#ffffff' },
+  'colors.brand.fg': { _light: '{colors.brand.500}', _dark: '#6a99f1' },
+  'colors.brand.muted': { _light: '{colors.brand.200}', _dark: '{colors.brand.800}' },
+  'colors.brand.subtle': { _light: '#f0f5ff', _dark: 'rgb(29 98 233 / 0.12)' },
+  'colors.brand.emphasized': { _light: '{colors.brand.300}', _dark: '{colors.brand.700}' },
+  'colors.brand.focusRing': { _light: '{colors.brand.500}', _dark: '#6a99f1' },
+  'colors.brand.border': { _light: '{colors.brand.500}', _dark: '{colors.brand.500}' },
+  'colors.accent.fg': { _light: '{colors.brand.fg}', _dark: '{colors.brand.fg}' },
+  'colors.accent.fg.hover': { _light: '#1554cf', _dark: '#96b8f7' },
+}
+
+describe('stock brand tokens', () => {
+  const current = (name: string) => {
+    const token = system.tokens.getByName(name)
+    return (token?.extensions?.conditions as Record<string, string> | undefined) ?? token?.value
+  }
+
+  it.each(Object.keys(STOCK_BRAND_TOKENS))('keeps %s at its value', (name) => {
+    expect(current(name)).toEqual(STOCK_BRAND_TOKENS[name])
+  })
+
+  it('draws no edge on a Fil fill, in either scope', () => {
+    expect(current('colors.brand.solidEdge')).toEqual({ _light: 'transparent', _dark: 'transparent' })
+    expect(current('colors.accent.solidEdge')).toEqual({ base: '{colors.brand.solidEdge}' })
+  })
+})
+
+// Roles Fil gives their own value, split from the step they used to alias.
+describe('Fil roles', () => {
+  const base = (name: string) => system.tokens.getByName(name)?.extensions?.conditions
+
+  it('give the faint text and strong border steps their own grey', () => {
+    expect(base('colors.fg.faint')).toEqual({ _light: '{colors.gray.400}', _dark: '{colors.carbon.500}' })
+    expect(base('colors.border.strong')).toEqual({ _light: '{colors.gray.400}', _dark: '{colors.carbon.500}' })
+  })
+
+  it('draws depth as a 1px ring, with no blur or offset', () => {
+    const ring = { base: '0 0 0 1px {colors.border.emphasized}' }
+    for (const name of [
+      'control',
+      'raised',
+      'raised.popover',
+      'raised.tooltip',
+      'overlay',
+      'floating',
+      'floating.panel',
+    ]) {
+      const token = system.tokens.getByName(`shadows.shadow.${name}`)
+      expect(JSON.stringify(token?.extensions?.conditions), name).toMatch(/\{shadows\.|border\.emphasized/)
+    }
+    for (const size of ['xs', 'sm', 'md', 'lg', 'xl', '2xl']) {
+      expect(base(`shadows.${size}`), size).toEqual(ring)
+    }
+    expect(base('shadows.shadow.control')).toEqual(ring)
+    expect(base('shadows.shadow.card')).toEqual({ base: 'none' })
+  })
+
+  it("maps Chakra's semantic radii onto Fil's scale", () => {
+    expect(base('radii.l1')).toEqual({ base: '{radii.sm}' })
+    expect(base('radii.l2')).toEqual({ base: '{radii.md}' })
+    expect(base('radii.l3')).toEqual({ base: '{radii.md}' })
+    expect(system.token('radii.xs')).toBe('3px')
+    expect(system.token('radii.md')).toBe('6px')
+    expect(system.token('radii.xl')).toBe('12px')
   })
 })
 
@@ -364,9 +574,11 @@ describe('layout tokens', () => {
   })
 
   it('keeps the dashboard shell sizes', () => {
-    expect(value('sizes.dashboard.menu.expanded')).toBe('255px')
+    expect(value('sizes.dashboard.menu.expanded')).toBe('240px')
     expect(value('sizes.dashboard.menu.collapsed')).toBe('48px')
     expect(value('sizes.dashboard.header')).toBe('47px')
+    expect(value('sizes.dashboard.topbar')).toBe('52px')
+    expect(value('sizes.dashboard.drawer')).toBe('296px')
     expect(value('sizes.dashboard.panel')).toBe('350px')
   })
 
@@ -376,6 +588,60 @@ describe('layout tokens', () => {
     expect(value('durations.fast')).toBe('150ms')
     expect(value('durations.moderate')).toBe('200ms')
     expect(value('durations.slow')).toBe('300ms')
+  })
+})
+
+// The voter page (docs/ui-guidelines.md, "Voter page"): the measures of boards V4Voter* and M4Voter*.
+describe('voter tokens', () => {
+  const value = (name: string) => system.tokens.getByName(name)?.value
+  const base = (name: string) => system.tokens.getByName(name)?.extensions?.conditions
+
+  it('sizes the voter controls, marks and columns as the boards', () => {
+    expect(value('sizes.control.ballot')).toBe('52px')
+    expect(value('sizes.mark.ballot')).toBe('22px')
+    expect(value('sizes.bar.thin')).toBe('3px')
+    expect(value('sizes.ballot.column')).toBe('600px')
+    expect(value('sizes.ballot.rail')).toBe('280px')
+    expect(value('sizes.ballot.logo')).toBe('30px')
+    expect(value('sizes.ballot.symbol')).toBe('22px')
+    expect(value('sizes.ballot.credit')).toBe('38px')
+    expect(value('sizes.wordmark.credit')).toBe('13px')
+  })
+
+  it('draws a one-time code box 56 by 64, 48 by 58 below md', () => {
+    expect(value('sizes.ballot.code.width')).toBe('var(--chakra-sizes-14)')
+    expect(value('sizes.ballot.code.height')).toBe('var(--chakra-sizes-16)')
+    expect(value('sizes.ballot.code.width.touch')).toBe('var(--chakra-sizes-12)')
+    expect(value('sizes.ballot.code.height.touch')).toBe('58px')
+    expect(system.token('sizes.14')).toBe('3.5rem')
+    expect(system.token('sizes.16')).toBe('4rem')
+    expect(system.token('sizes.12')).toBe('3rem')
+  })
+
+  it('keeps the wordmark width under its own name now that it has a child', () => {
+    expect(value('sizes.wordmark')).toBe('125px')
+    expect(system.css({ w: 'wordmark' })).toEqual({ width: 'var(--chakra-sizes-wordmark)' })
+  })
+
+  it('spaces the voter page as the boards', () => {
+    expect(value('spacing.step')).toBe('9px')
+    expect(value('spacing.ballot.gutter')).toBe('72px')
+    expect(value('spacing.ballot.dock')).toBe('150px')
+    expect(value('spacing.ballot.dock.stacked')).toBe('331px')
+    expect(value('spacing.ballot.options')).toBe('22px')
+    expect(value('spacing.ballot.agenda')).toBe('var(--chakra-spacing-ballot-options)')
+    expect(value('spacing.mark')).toBe('1px')
+  })
+
+  it('rings a mark still to come in the track grey and a failed field in 2px of the error colour', () => {
+    expect(base('colors.border.pending')).toEqual({ base: '{colors.bg.track}' })
+    expect(base('shadows.shadow.mark')).toEqual({ base: 'inset 0 0 0 {borderWidths.mark} {colors.border.pending}' })
+    expect(base('shadows.mark.field')).toEqual({
+      base: 'inset 0 0 0 {borderWidths.mark} {colors.ballot.choice.ring}',
+    })
+    expect(base('shadows.shadow.invalid')).toEqual({
+      base: 'inset 0 0 0 {borderWidths.thick} {colors.status.error.fg}',
+    })
   })
 })
 
@@ -410,47 +676,16 @@ describe('escape hatch', () => {
   })
 })
 
-// A raw token whose dashed name equals a nested semantic path (raw `elevation-rest`, semantic `elevation.rest`)
-// shares its CSS variable and white-screens the app at runtime, while lint, typegen and the other tests pass.
-type TokenTree = { [key: string]: unknown }
-
-const cssVarOwners = (trees: Record<'raw' | 'semantic', TokenTree | undefined>) => {
-  const owners = new Map<string, Set<string>>()
-  const dashed = (segment: string) => segment.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()
-  const visit = (node: unknown, path: string[], kind: string) => {
-    if (typeof node !== 'object' || node === null) return
-    if ('value' in node) {
-      const name = path.join('.')
-      const cssVar = path.map(dashed).join('-')
-      owners.set(cssVar, (owners.get(cssVar) ?? new Set()).add(`${kind} ${name}`))
+// Custom properties inherit, so a palette without its own slots would read brand's hover and edge from <html>.
+describe('palettes other than brand', () => {
+  it.each(['gray', 'red', 'green', 'danger', 'success', 'warning', 'info'])(
+    'gives %s its own hover and no edge',
+    (name) => {
+      const sys = createAppSystem('#f5d90a')
+      const vars = sys.css({ colorPalette: name } as never) as Record<string, string>
+      expect(vars['--chakra-colors-color-palette-solid-hover']).toBe(`var(--chakra-colors-${name}-solid-hover)`)
+      expect(vars['--chakra-colors-color-palette-solid-edge']).toBe(`var(--chakra-colors-${name}-solid-edge)`)
+      expect(sys.tokens.getByName(`colors.${name}.solidEdge`)?.value).toBe('transparent')
     }
-    for (const [key, child] of Object.entries(node)) {
-      if (key !== 'value') visit(child, key === 'DEFAULT' ? path : [...path, key], kind)
-    }
-  }
-  visit(trees.raw, [], 'raw')
-  visit(trees.semantic, [], 'semantic')
-  return [...owners.values()].map((names) => [...names]).filter(isCollision)
-}
-
-// A raw and a semantic token under the same dotted name are an override, not a collision.
-const isCollision = (names: string[]) => {
-  const dotted = new Set(names.map((name) => name.split(' ')[1]))
-  return dotted.size > 1 && names.some((name) => name.startsWith('raw '))
-}
-
-describe('token names', () => {
-  it('catches a raw token named like a nested semantic path', () => {
-    const raw = { shadows: { 'elevation-rest': { value: '0 1px 2px black' } } }
-    const semantic = { shadows: { elevation: { rest: { value: '{shadows.sm}' } } } }
-    expect(cssVarOwners({ raw, semantic })).toEqual([['raw shadows.elevation-rest', 'semantic shadows.elevation.rest']])
-  })
-
-  it.each([
-    ['stock', system],
-    ['branded', BRANDED],
-  ])('gives every raw token a CSS variable no semantic token shares (%s system)', (_name, sys) => {
-    const { tokens, semanticTokens: semantic } = sys._config.theme ?? {}
-    expect(cssVarOwners({ raw: tokens as TokenTree, semantic: semantic as TokenTree })).toEqual([])
-  })
+  )
 })

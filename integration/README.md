@@ -3,12 +3,14 @@
 A disposable, self-contained Vocdoni backend for local development and for the
 end-to-end suite in [`e2e/`](../e2e/README.md):
 
-| Service   | What it is                            | Published on            |
-| --------- | ------------------------------------- | ----------------------- |
-| `mongo`   | saas-backend's database               | —                       |
-| `vocone`  | single-node Vochain (`voconed`)       | —                       |
-| `api`     | `ghcr.io/vocdoni/saas-backend:main`   | `localhost:8080`        |
-| `mailhog` | SMTP sink with a readable HTTP inbox  | `localhost:8025`        |
+| Service          | What it is                                     | Published on     |
+| ---------------- | ---------------------------------------------- | ---------------- |
+| `mongo`          | saas-backend's database                        | —                |
+| `postgres`       | vocone's database (`vocone_chain`)             | —                |
+| `vocone-migrate` | one-shot: brings its schema up to date         | —                |
+| `vocone`         | single-node Vochain (`voconed`)                | —                |
+| `api`            | `ghcr.io/vocdoni/saas-backend:main`            | `localhost:8080` |
+| `mailhog`        | SMTP sink with a readable HTTP inbox           | `localhost:8025` |
 
 The app under test is **not** part of the stack — it runs on the host
 (`pnpm serve:ssr`), so the suite exercises the same server bundle we ship.
@@ -27,9 +29,26 @@ the inbox. `run` is one-shot and stops the containers when it finishes, *unless*
 the suite failed (the logs and inbox are the evidence you need) or
 `INTEGRATION_KEEP_STACK` is set. `down` is the explicit full clean.
 
+**After pulling the Postgres-only vocone change**, the stack starts a new chain in
+a new volume, `vocone_chain`. The two volumes of the removed on-disk chain are no
+longer part of the stack, so `down` leaves them. Remove them with
+`docker volume rm vocdoni-app-integration_vocone_run vocdoni-app-integration_vocone_pg`.
+
 Ports are overridable with `INTEGRATION_HOST_PORT`, `INTEGRATION_MAILHOG_PORT`
 and `INTEGRATION_APP_PORT`. Re-running `up` against a stack that is already
 running just reuses it.
+
+The compose project is `vocdoni-app-integration`, whichever checkout starts it.
+To run a second stack on the same machine, set `COMPOSE_PROJECT_NAME` to another
+name as well as the three ports, in every shell that runs `up`, the suite or
+`down`: containers and volumes are per project. With the ports alone, `up` takes
+over the stack that is already running, recreating its api and inbox on the new
+ports, and `down` removes it.
+
+```bash
+export COMPOSE_PROJECT_NAME=vocdoni-app-e2e-2
+export INTEGRATION_HOST_PORT=18080 INTEGRATION_MAILHOG_PORT=18025 INTEGRATION_APP_PORT=13000
+```
 
 To point the app at it:
 
@@ -37,9 +56,30 @@ To point the app at it:
 SAAS_URL=http://localhost:8080 pnpm build && pnpm serve:ssr
 ```
 
-The stack runs the `:main` images of `vochain-sequencer` and `saas-backend` and the
+The stack runs the `:main` images of `vocdoni-sequencer` and `saas-backend` and the
 npm `@vocdoni/*` packages from the lockfile. To run against unmerged upstream
 commits instead, see [Pinning upstream commits](#pinning-upstream-commits).
+
+## Test settings on the api
+
+`docker-compose.ci.yml` gives the `api` four settings that only suit a test stack:
+
+- `VOCDONI_OTPCOOLDOWN: 1s`. A voter whose code is used can ask for a new one
+  after a second, not the default 60 s.
+- `VOCDONI_ENVIRONMENT: development`. It lets the api read the SMS test prefixes,
+  which the default `production` ignores.
+- `VOCDONI_SMSTESTPREFIXES: '+34600000'`. A phone in this range is sent no SMS,
+  and its code is the last six digits of the number. No SMS provider is set, so
+  any other phone is refused.
+- `VOCDONI_CERT_GATEWAY_PUBLIC_KEYS: 'e2e:...'`. It turns on certificate sign-in
+  (`/cert-auth/assertions` answers 404 without it) and trusts one gateway key:
+  the test key that `e2e/helpers/cert-gateway.ts` derives from a fixed phrase.
+  Anyone can derive its private half, so never set this `e2e:` key on a deployed
+  backend.
+
+No certificate gateway runs in the stack. The suite fakes it inside the voter's
+browser and posts its signed assertions to the `api`, which checks them for real
+(see [e2e/README.md](../e2e/README.md#voter-sign-in)).
 
 ## Stripe mode (opt-in)
 
@@ -59,8 +99,8 @@ INTEGRATION_STRIPE_SECRET_KEY=sk_test_... INTEGRATION_STRIPE_PUBLIC_KEY=pk_test_
 In CI, `.github/workflows/integration.yml` runs the whole e2e suite in Stripe mode
 when the `INTEGRATION_STRIPE_SECRET_KEY` secret and the `INTEGRATION_STRIPE_PUBLIC_KEY`
 variable (or secret) are set. Without the secret (fork PRs, or a repo with no
-sandbox) the stack runs on dummy Stripe keys, the payg checkout spec skips, and the job warns
-that billing was not exercised. A `/integration` comment on a fork PR also skips
+sandbox) the stack runs on dummy Stripe keys, the payg checkout spec skips (with it the only
+SMS sign-in), and the job warns that billing was not exercised. A `/integration` comment on a fork PR also skips
 billing, because that run checks out the fork's code and CI never gives it the secrets.
 
 The sandbox needs:
@@ -96,8 +136,9 @@ are refused before anything starts.
   filters by org metadata.
 
 Switching modes on a running stack: `up` reconciles it. Default mode removes an
-orphaned `stripe-listen`. Mongo keeps its data in an anonymous volume: `run` keeps
-it, and `down` (`down -v`) drops it.
+orphaned `stripe-listen`. Mongo keeps its data in an anonymous volume, and vocone
+keeps its whole chain in Postgres (`vocone_chain`): `run` keeps them both, and `down`
+(`down -v`) drops them.
 
 ## Pinning upstream commits
 
@@ -105,18 +146,21 @@ Comment on a pull request to run the suite against upstream built from source.
 Each key is optional:
 
 ```text
-/integration vochain-sequencer=<ref> saas-backend=<ref> integrator-sdk=<ref>
+/integration vocdoni-sequencer=<ref> saas-backend=<ref> integrator-sdk=<ref>
 ```
 
-- A bare `/integration` is an ordinary run: `:main` images and the npm packages
-  from the lockfile.
+- A bare `/integration` runs against the `:main` images and the npm packages from
+  the lockfile, and sticks like any comment without a SHA (see "One-shot or sticky").
 - A ref is a commit SHA (7-40 hex), a branch, a tag, or a PR number for that
   upstream repo's PR head. Write the PR number bare (`saas-backend=760`), which is
   the recommended form. `saas-backend=#760` still works. GitHub autolinks `#760` to
   this repo's issue, and copying a rendered comment pastes links the parser rejects.
   A branch or tag named only 1-6 digits cannot be pinned by name.
-- `vochain-sequencer` and `saas-backend` are built into Docker images and the stack
+- `vocdoni-sequencer` and `saas-backend` are built into Docker images and the stack
   runs those instead of `:main`.
+- A `vocdoni-sequencer` pin must include commit `2f724eeb` (the grouped `VOCONED_*`
+  setting names) or be later. An older build does not read the names the stack
+  sets, so `vocone-migrate` finds no DSN and `up` fails.
 - `integrator-sdk` is built and packed. Its `@vocdoni/*` packages are installed in
   place of the npm versions, transitive copies included, through pnpm overrides.
   The overrides are added to `pnpm-workspace.yaml` for that run only, so nothing
@@ -130,31 +174,36 @@ Each key is optional:
   run gets 90 minutes instead of 45.
 - The result is posted back to the PR as a comment with the App head, the upstream
   SHAs and the run link. A failed run's comment includes the failing step's output.
-  A push run on a pinned PR posts a new comment each time, with the same details.
-- The comment trigger runs the workflow file from `develop` (the default branch),
+  A push run on a PR with a sticky comment posts a new comment each time, with
+  the same details.
+- The comment trigger runs the workflow file from `main` (the default branch),
   so changes to the workflow only take effect once merged.
 
 ### One-shot or sticky
 
-- A comment with any SHA runs once.
-- A comment whose refs are all branches, tags or `#PR`s sticks: every push to the
-  PR re-resolves those refs and builds them again, until `/integration reset`. A
-  later sticky comment replaces the earlier one, for all three keys.
-- A bare `/integration` is one-shot and does not change the sticky state.
+- A comment with any SHA runs once and does not change the sticky state.
+- Any other comment sticks, a bare `/integration` included: every push to the PR
+  re-runs the suite, re-resolving and rebuilding the refs it names, until
+  `/integration reset`. After a bare `/integration` the pushes run against the
+  `:main` images and the npm packages. A later sticky comment replaces the earlier
+  one for all three keys, so a bare `/integration` after a pinned one drops the pins.
+  A bare `/integration` posted before 2026-11-27 (when it was one-shot) stays one-shot.
 - `/integration reset` clears the sticky state, and takes no other token.
-- Only sticky refs from users with write access count, checked the same way as
+- Only sticky comments from users with write access count, checked the same way as
   comment runs. Other comments are ignored for this purpose.
-- A sticky pin also runs the end-to-end job on pull requests into `develop`, which
-  otherwise skip it, so every push to that PR runs the suite against those refs.
+- A sticky comment also runs the end-to-end job on a pull request, which otherwise
+  skips it, so every push to that PR runs the suite.
 - A push to an upstream PR does not trigger a run: comment the same line again, or
   re-run the workflow from the Actions tab.
-- The `pull_request` run uses the workflow from the PR's merge commit, so once this
-  is merged into `develop`, open PRs pick it up on their next push, unless they
-  conflict with `develop`.
+- The `pull_request` run takes the workflow and the sticky scripts from the PR's
+  merge commit, so a push re-runs the suite once the PR's branch or its base has
+  this behaviour. The push report comes from the base branch's
+  `integration-report.sh`. Open PRs into `main` pick up a change here on their
+  next push, unless they conflict with `main`.
 
 ### Actions tab
 
-The "Run workflow" form takes `vochain_sequencer_ref`, `saas_backend_ref` (same forms
+The "Run workflow" form takes `vocdoni_sequencer_ref`, `saas_backend_ref` (same forms
 as above) and `integrator_sdk_ref`: the SDK commit, branch, tag or `#PR` to build
 and install. Leave `integrator_sdk_ref` empty for the npm packages from the
 lockfile. The branch picked in "Use workflow from" is the app under test.
@@ -162,17 +211,25 @@ lockfile. The branch picked in "Use workflow from" is the app under test.
 Locally, build an image and point the stack at it:
 
 ```bash
-out="$(scripts/integration-build-image.sh vochain-sequencer <ref>)"
+out="$(scripts/integration-build-image.sh vocdoni-sequencer <ref>)"
 image="$(sed -n 's/^image=//p' <<<"$out")"
-[ -n "$image" ] && VOCHAIN_SEQUENCER_IMAGE="$image" pnpm test:e2e:stack
+[ -n "$image" ] && VOCDONI_SEQUENCER_IMAGE="$image" pnpm test:e2e:stack
 ```
 
 Use `SAAS_BACKEND_IMAGE` and `saas-backend` the same way. `up` prints the two
 images it is using, so a run shows what it tested.
 
-Both vochain-sequencer and saas-backend are private, so building them locally
-fetches over SSH and needs your own GitHub SSH access. CI uses the read-only
-`VOCHAIN_SEQUENCER_DEPLOY_KEY` and `SAAS_BACKEND_DEPLOY_KEY` deploy keys.
+Both vocdoni-sequencer and saas-backend are private, so building them locally
+fetches over SSH and needs your own GitHub SSH access. A saas-backend image also
+reads the vocdoni-sequencer Go module, with the token in `VOCDONI_SEQUENCER_TOKEN`.
+The Dockerfile of the ref you build can read that token, so use a fine-grained one with
+read-only Contents access to vocdoni-sequencer. `$(gh auth token)` also works, but it
+usually has much wider access: use it only for refs you trust.
+
+CI uses the read-only `VOCDONI_SEQUENCER_DEPLOY_KEY` and `SAAS_BACKEND_DEPLOY_KEY`
+deploy keys. For a saas-backend build it also mints a vocdoni-sequencer token with
+the vocdoni-infra-bot `VOCDONI_INFRA_BOT_CLIENT_ID` variable and
+`VOCDONI_INFRA_BOT_PRIVATE_KEY` secret.
 
 Locally, pack the SDK and install it in place of the npm packages:
 
@@ -206,21 +263,22 @@ what lets `VOCDONI_SMTPSERVER=127.0.0.1` work with no credentials at all.
 
 `docker-compose.ci.yml` is **vendored from integrator-sdk's**
 `integration/docker-compose.ci.yml`. Both track the moving `:main` tags of
-`saas-backend` and `vochain-sequencer`, so when upstream changes its startup
+`saas-backend` and `vocdoni-sequencer`, so when upstream changes its startup
 contract, re-sync from there rather than rediscovering the fix — the comments in
 that file encode real failure modes (notably the sizing of vocone's healthcheck
 window; **do not tighten it**).
 
 The CI workflow prints the resolved image digests on every run, so a job that
 goes red with no change in this repo can be reproduced locally. Locally, the
-`VOCHAIN_SEQUENCER_IMAGE` and `SAAS_BACKEND_IMAGE` environment variables override the
+`VOCDONI_SEQUENCER_IMAGE` and `SAAS_BACKEND_IMAGE` environment variables override the
 `:main` images (see [Pinning upstream commits](#pinning-upstream-commits)).
 
-PRs into `stage` or `main` also run against `saas-backend:main`, the only tag
-saas-backend publishes besides `latest`. A `develop` → `stage` release PR carries
-`develop`'s code and needs no pin. Hotfix PRs into `stage` or `main` and `stage` →
-`main` release PRs carry older code that can break on backend changes it never
-saw: their `integration-stack.sh` fails on `GET /plans`, which `:main` dropped with
-pay-per-process. On those, pin the backend branch the base deploys against:
-`/integration saas-backend=stage` for a hotfix into `stage`, `saas-backend=lts`
-for a PR into `main`.
+PRs into `main` run against `saas-backend:main`, the only tag saas-backend publishes
+besides `latest`. Nothing runs the suite on a `hotfix/` branch by itself: run it before
+the commit is pinned, with a comment on a PR into the branch or with Run workflow on
+the branch. A hotfix branch cut from an older deployed commit carries code that can
+break on backend changes it never saw: its `integration-stack.sh` fails on
+`GET /plans`, which `:main` dropped with pay-per-process. So pin the saas-backend
+commit the target environment runs (its `sha` in vocdoni-infra's
+`releases/<env>.yaml`), `/integration saas-backend=<sha>`, and comment again after
+a later push: a SHA pin is a one-shot run.

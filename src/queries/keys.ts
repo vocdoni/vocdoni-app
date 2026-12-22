@@ -1,5 +1,7 @@
 import { electionQueryKeys } from '@vocdoni/react-components'
 
+const questionStatusKey = (processId?: string) => ['process', 'question-status', processId ?? null]
+
 export const QueryKeys = {
   // Keys the @vocdoni/react-providers ElectionProvider reads through (shared
   // cache namespace: ['process', id] / ['process-results', id]) — use these to
@@ -33,8 +35,12 @@ export const QueryKeys = {
     members: (address?: string) => ['organizations', 'members', address].filter(Boolean),
     membersImportProgress: (address?: string, jobID?: string) =>
       ['organizations', 'members', address, 'importJobProgress', jobID].filter(Boolean),
-    drafts: (address?: string) => ['organizations', 'drafts', address].filter(Boolean),
+    // Every process of the organization, drafts included (the votes list loads them all).
+    votes: (address?: string) => ['organizations', 'votes', address ?? null],
+    // Prefix of every votes list key: what a publish, a draft save or a status change invalidates.
+    votesAll: ['organizations', 'votes'],
     groups: (address?: string) => ['organizations', 'groups', address].filter(Boolean),
+    labels: (address?: string) => ['organizations', 'labels', address].filter(Boolean),
     // Pre-flight census validation. `spec` is the normalized census signature, so
     // two orderings of the same credentials share one cache entry.
     censusCheck: (address: string | undefined, spec: string) => [
@@ -57,6 +63,12 @@ export const QueryKeys = {
       ['process', 'participants', processId, field, value].filter(Boolean),
     endDate: (processId?: string) => ['process', 'end-date', processId].filter(Boolean),
     price: (processId?: string) => ['process', 'price', processId].filter(Boolean),
+    // Mutation key of the per-question status changes and the end-date change (a prefix of it), so any header action
+    // can tell one is running.
+    questionStatus: questionStatusKey,
+    endDateChange: (processId?: string) => [...questionStatusKey(processId), 'end-date'],
+    // The failure a resend can finish, kept per vote so it survives leaving the vote page within the app.
+    endDateFailure: (processId?: string) => ['process', 'end-date-failure', processId ?? null],
   },
   integrator: {
     info: (address?: string) => ['integrator', 'info', address].filter(Boolean),

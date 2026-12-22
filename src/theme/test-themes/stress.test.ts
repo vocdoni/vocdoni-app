@@ -35,6 +35,17 @@ describe('stress theme', () => {
   it('gives every semantic colour its own non-grey value in both modes, never a palette step', () => {
     const tokens = semantic('colors')
     expect(tokens.length).toBeGreaterThan(200)
+    // The roles that start as aliases of another token still get a value of their own here.
+    expect(tokens.map((token) => token.name)).toEqual(
+      expect.arrayContaining([
+        'colors.fg.faint',
+        'colors.border.strong',
+        'colors.accent.solid',
+        'colors.accent.solidHover',
+        'colors.accent.contrast',
+        'colors.accent.subtle',
+      ])
+    )
     for (const [mode, index] of [
       ['light', 0],
       ['dark', 1],
@@ -53,9 +64,23 @@ describe('stress theme', () => {
     }
   })
 
+  // A hover is a fill and an edge is a line, so the stress palette gives them the lightness of those roles, not the
+  // surface's (the light values run solid 40, line 55, surface 90).
+  it('gives the accent fill hover the solid role and its edge the line role', () => {
+    const lightness = (hex: string) => {
+      const [r, g, b] = rgb(hex).map((channel) => channel / 255)
+      return ((Math.max(r, g, b) + Math.min(r, g, b)) / 2) * 100
+    }
+    expect(lightness(modeValues('colors.accent.solidHover')[0])).toBeLessThan(70)
+    expect(lightness(modeValues('colors.accent.solidEdge')[0])).toBeLessThan(75)
+    expect(lightness(modeValues('colors.accent.solid')[0])).toBeLessThan(70)
+  })
+
   it('gives every shadow role its own coloured shadow', () => {
     const tokens = semantic('shadows')
-    expect(tokens.map((token) => token.name)).toEqual(expect.arrayContaining(['shadows.shadow.card', 'shadows.md']))
+    expect(tokens.map((token) => token.name)).toEqual(
+      expect.arrayContaining(['shadows.shadow.card', 'shadows.shadow.control', 'shadows.md'])
+    )
     const light = tokens.map((token) => modeValues(token.name)[0])
     expect(new Set(light).size).toBe(light.length)
     for (const value of light) {
@@ -65,7 +90,7 @@ describe('stress theme', () => {
   })
 
   it('moves fonts, radii, font sizes and spacing off every stock value', () => {
-    for (const name of ['fonts.body', 'fonts.heading', 'fonts.mono']) {
+    for (const name of ['fonts.body', 'fonts.heading', 'fonts.figure', 'fonts.mono']) {
       expect(stressSystem.tokens.getByName(name)?.value).toContain(`"${STRESS_FONT_MARKER} `)
     }
     for (const [category, stockValues] of [
@@ -80,14 +105,21 @@ describe('stress theme', () => {
       for (const token of changed) {
         const stressed = String(stressSystem.tokens.getByName(token.name)?.value)
         if (/^0(px|rem)$/.test(String(token.value))) continue
-        expect(stressed, token.name).toMatch(/^\d+px$/)
+        expect(stressed, token.name).toMatch(/^\d+(\.\d+)?px$/)
         expect(stockValues, `${token.name} = ${stressed}`).not.toContain(Number.parseFloat(stressed))
       }
     }
   })
 
+  it('moves the control heights a pixel, so an input padded by its height is off the spacing scale', () => {
+    expect(stockSystem.token('sizes.control.touch')).toBe('44px')
+    expect(stressSystem.token('sizes.control.touch')).toBe('45px')
+    expect(stressSystem.token('sizes.control.tablet')).toBe('41px')
+    expect(stressSystem.token('sizes.control.md')).toBe('35px')
+  })
+
   it('lists the stock palette steps it looks for, without the third-party brand marks', () => {
-    expect(stressProbeSpec.palette['#737373']).toBe('gray.500')
+    expect(stressProbeSpec.palette['#6b6b6b']).toBe('gray.500')
     expect(Object.values(stressProbeSpec.palette).some((name) => name.startsWith('whatsapp.'))).toBe(false)
   })
 })

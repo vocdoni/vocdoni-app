@@ -8,6 +8,9 @@ import type {
   VotingProcessResponse,
 } from '@vocdoni/api-types'
 import { format } from 'date-fns'
+import { isQuestionByQuestion } from '~src/types/voting-process'
+import { showsOpenSetTogether, voterLayoutChoice } from '~utils/voter-layout'
+import { voterResultsChoice } from '~utils/voter-results'
 import { defaultProcessValues, Process, SelectorTypes } from './common'
 import { TwoFAMethod } from './VoterAuthentication/utils'
 
@@ -54,6 +57,7 @@ export const votingProcessToForm = (process: VotingProcessResponse, disableAnony
   const authFields = process.census?.authFields ?? []
   const twoFaFields = process.census?.twoFaFields ?? []
   const twoFaMethod = twoFaMethodOf(twoFaFields)
+  const layout = voterLayoutChoice(questions)
 
   return {
     ...defaultProcessValues,
@@ -65,6 +69,12 @@ export const votingProcessToForm = (process: VotingProcessResponse, disableAnony
     endDate: endDate ? format(endDate, 'yyyy-MM-dd') : '',
     endTime: endDate ? format(endDate, 'HH:mm') : '',
     streamUri: process.streamUri ?? '',
+    startPaused: isQuestionByQuestion(process),
+    // A vote that predates the choice reads as its voters see it: together, unless it started paused.
+    oneByOne: !showsOpenSetTogether(process),
+    draftLayout: layout !== null,
+    // Off unless the creator chose to show them; a vote that predates the choice starts off, as a new one does.
+    showVoterResults: voterResultsChoice(questions) === 'shown',
     resultVisibility: isSecretUntilTheEnd(process) ? 'hidden' : 'live',
     weightedVote: process.census?.weighted ?? false,
     // Force off when the anonymous voting option is not offered.
@@ -78,6 +88,7 @@ export const votingProcessToForm = (process: VotingProcessResponse, disableAnony
             credentials: [...authFields],
             use2FA: twoFaFields.length > 0,
             use2FAMethod: twoFaMethod ?? 'email',
+            ...(process.census?.certAuth && { certAuth: true }),
           }
         : defaultProcessValues.census,
     // A process always has at least one question (the API rejects an empty list),
@@ -86,6 +97,10 @@ export const votingProcessToForm = (process: VotingProcessResponse, disableAnony
       ? questions.map((question) => {
           const metas = choiceMetas(question)
           const isMultiChoice = question.type === MULTICHOICE_QUESTION_TYPE
+          // The blank choice is restored as the toggle, not as one of the options.
+          const allChoices = question.choices ?? []
+          const optionChoices = allChoices.filter((choice) => !choice.blank)
+          const blankChoice = allChoices.find((choice) => choice.blank)
 
           return {
             title: localStr(question.title),
@@ -101,12 +116,12 @@ export const votingProcessToForm = (process: VotingProcessResponse, disableAnony
             extendedInfo: metas.length > 0,
             minNumberOfChoices: isMultiChoice ? (question.typeSetup?.minChoices ?? 0) : null,
             maxNumberOfChoices: isMultiChoice
-              ? (question.typeSetup?.maxChoices ??
-                question.ballotProtocol?.maxCount ??
-                question.choices?.length ??
-                null)
+              ? // A dense protocol's maxCount also counts the blank group's fields, which are not options.
+                (question.typeSetup?.maxChoices ??
+                Math.min(question.ballotProtocol?.maxCount ?? optionChoices.length, optionChoices.length))
               : null,
-            options: (question.choices ?? []).map((choice) => {
+            ...(blankChoice && { blankChoice: true, blankChoiceTitle: localStr(blankChoice.title) }),
+            options: optionChoices.map((choice) => {
               const meta = metas.find((entry) => entry.value === choice.value)
 
               return {
@@ -124,7 +139,9 @@ export const votingProcessToForm = (process: VotingProcessResponse, disableAnony
 const questionToRequest = (question: VotingProcessQuestion): VotingProcessQuestionRequest => ({
   title: question.title,
   description: question.description,
-  choices: question.choices,
+  // A secret multiple choice reads back its blank as a group of copies: a clone sends the first alone, and the SDK
+  // rebuilds the group for the question's current minChoices.
+  choices: question.choices?.filter((choice, index, all) => !choice.blank || all.findIndex((c) => c.blank) === index),
   // A question needs either a named type or a raw ballot protocol; backend-derived
   // questions can come back with an empty type, so fall back to their protocol.
   // uniqueChoices must be false on multichoice (the API rejects it since ballot
@@ -165,6 +182,7 @@ export const votingProcessToCreateRequest = (
     anonymous: disableAnonymous ? undefined : process.census?.anonymous,
     authFields: process.census?.authFields,
     twoFaFields: process.census?.twoFaFields,
+    certAuth: process.census?.certAuth,
     // Absent for an organization-wide census, which is exactly what we want to
     // send back for one.
     groupId: process.census?.groupId,

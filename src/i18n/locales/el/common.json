@@ -5,28 +5,18 @@
   },
   "actions": {
     "cancel": "Ακύρωση",
-    "cancel_description": "Ακύρωση της ψηφοφορίας «{{ election.title.default }}»...\n\nΠροσοχή: αυτή η ενέργεια είναι μη αναστρέψιμη και θα ακυρώσει όλες τις προηγούμενες ψήφους.",
     "confirm": "Επιβεβαίωση",
     "continue": "Συνεχίστε αμέσως τη διαδικασία, αν έχει τεθεί σε παύση",
-    "continue_description": "Συνέχιση της ψηφοφορίας «{{ election.title.default }}»...",
     "create_first_vote": "Προβολή όλων των διαδικασιών",
     "create_new_vote": "Δημιουργία νέας ψηφοφορίας",
-    "edit": "Επεξεργασία",
     "end": "Τερματισμός της ψηφοφορίας τώρα. Δεν θα μπορούν να υποβληθούν νέες ψήφοι και θα εμφανιστούν τα αποτελέσματα (δεν μπορεί να αναιρεθεί).",
-    "end_description": "Τερματισμός της ψηφοφορίας «{{ election.title.default }}»...\n\nΠροσοχή: αυτή η ενέργεια είναι μη αναστρέψιμη και οι ψηφοφόροι δεν θα μπορούν πλέον να ψηφίσουν.",
-    "error_title": "Παρουσιάστηκε σφάλμα κατά την εκτέλεση της συναλλαγής",
     "manage_team": "Διαχείριση ομάδας",
-    "more": "Περισσότερες επιλογές",
     "pause": "Προσωρινή παύση της ψηφοφορίας μέχρι να συνεχιστεί χειροκίνητα. Όσο είναι σε παύση, οι ψηφοφόροι δεν μπορούν να υποβάλουν ψήφο.",
-    "pause_description": "Παύση της ψηφοφορίας «{{ election.title.default }}»...",
     "save": "Αποθήκευση αλλαγών",
     "save_changes": "Αποθήκευση αλλαγών",
-    "view_active_votes": "Προβολή ενεργών ψηφοφοριών",
-    "waiting_title": "Αναμονή για επιβεβαίωση της συναλλαγής..."
+    "view_active_votes": "Προβολή ενεργών ψηφοφοριών"
   },
   "add_new_org": "Προσθήκη νέου οργανισμού",
-  "additional_actions": "Πρόσθετες ενέργειες",
-  "all_processes": "Όλες",
   "already_member": "Έχετε ήδη λογαριασμό;",
   "alt": {
     "images": {
@@ -34,16 +24,14 @@
       "organization_logo": "Λογότυπο οργανισμού"
     }
   },
+  "appearance": "Εμφάνιση",
   "aside": {
-    "anonymous_receipt_gone": "Η απόδειξή σας εμφανίστηκε όταν ψηφίσατε και δεν μπορεί να ανακτηθεί.",
-    "has_already_voted": "Η ψήφος σας έχει καταχωρηθεί σωστά",
-    "is_not_in_census": "Δεν ανήκετε στο μητρώο ψηφοφόρων",
-    "votes_one": "<span>1</span> <text>ψηφοφόρος</text>",
-    "votes_other": "<span>{{ count }}</span> <text>ψηφοφόροι</text>",
-    "votes_weight_one": "<span>1</span> <text>ψήφος</text>",
-    "votes_weight_other": "<span>{{ count }}</span> <text>ψήφοι</text>"
+    "anonymous_receipt_gone": "Η απόδειξή σας εμφανίστηκε όταν ψηφίσατε και δεν μπορεί να ανακτηθεί."
   },
   "auth": {
+    "integrators": {
+      "showcase_label": "Ενοποιητές"
+    },
     "showcase": {
       "fallback_headline": "Αποφάσεις που τα μέλη σας μπορούν να επαληθεύσουν"
     },
@@ -51,6 +39,10 @@
       "associations": {
         "label": "Σύλλογοι",
         "trust_bar": "Ασφαλείς γενικές συνελεύσεις, εκλογές διοικητικού συμβουλίου και διαβουλεύσεις μελών. Οι σύλλογοι εμπιστεύονται ήδη το Vocdoni:"
+      },
+      "cooperatives": {
+        "label": "Συνεταιρισμοί",
+        "trust_bar": "Ασφαλείς γενικές συνελεύσεις, εκλογές διοικητικού συμβουλίου και διαβουλεύσεις μελών. Οι συνεταιρισμοί εμπιστεύονται ήδη το Vocdoni:"
       },
       "generic": {
         "label": "Ιστορίες επιτυχίας",
@@ -79,6 +71,10 @@
       "trade_unions": {
         "label": "Συνδικάτα",
         "trust_bar": "Ασφαλείς ψηφοφορίες απεργίας, συλλογικών συμβάσεων και εκλογές ηγεσίας. Τα συνδικάτα εμπιστεύονται ήδη το Vocdoni:"
+      },
+      "universities_schools": {
+        "label": "Εκπαίδευση",
+        "trust_bar": "Ασφαλείς εκλογές διοικητικού συμβουλίου, συνελεύσεις και διαβουλεύσεις. Οι εκπαιδευτικές κοινότητες εμπιστεύονται ήδη το Vocdoni:"
       }
     }
   },
@@ -93,19 +89,17 @@
     "unavailable": "Η κράτηση δεν είναι διαθέσιμη αυτήν τη στιγμή. Δοκιμάστε ξανά αργότερα."
   },
   "calendar": {
-    "max_duration_exceeded": "Η διάρκεια υπερβαίνει το όριο των {{ maxDuration }} ημερών. Μειώστε τη διάρκεια της ψηφοφορίας.",
-    "title": "Χρονοδιάγραμμα"
+    "max_duration_exceeded": "Η διάρκεια υπερβαίνει το όριο των {{ maxDuration }} ημερών. Μειώστε τη διάρκεια της ψηφοφορίας."
   },
   "cancel": "Ακύρωση",
-  "cancel_vote": "Ακύρωση ψηφοφορίας",
   "census": {
     "checkout": {
       "admin_only": "Μόνο οι διαχειριστές μπορούν να προσθέσουν θέσεις ψηφοφόρων.",
-      "amount_net": "Θέσεις (χωρίς ΦΠΑ)",
       "back_to_members": "Επιστροφή στα μέλη",
       "balance": "Το wallet σας έχει {{balance}}.",
       "bought": "Προστέθηκαν θέσεις ψηφοφόρων: από το wallet σας χρεώθηκαν {{amount}}. Δοκιμάστε ξανά να προσθέσετε τα μέλη.",
       "buy": "Προσθήκη θέσεων ψηφοφόρων",
+      "credited": "Η πληρωμή σας προστέθηκε στο wallet σας, αλλά το wallet δεν καλύπτει ακόμη αυτές τις θέσεις ψηφοφόρων. Δοκιμάστε ξανά να προσθέσετε τα μέλη για να δείτε τι λείπει ακόμη.",
       "intro": "Θέσεις για {{size}} ψηφοφόρους, με επιπλέον {{due}} (χωρίς ΦΠΑ).",
       "intro_no_price": "Θέσεις για {{size}} ψηφοφόρους.",
       "invalid": "Αυτή η σελίδα χρειάζεται τον αριθμό των ψηφοφόρων για τους οποίους θα προσθέσετε θέσεις. Ανοίξτε την από την αρνημένη αλλαγή.",
@@ -114,7 +108,12 @@
       "timeout": "Η πληρωμή σας επιβεβαιώθηκε· οι θέσεις προστίθενται μόλις υποβληθεί σε επεξεργασία. Δοκιμάστε ξανά να προσθέσετε τα μέλη σε λίγο.",
       "timeout_redirected": "Αναμένουμε ακόμα να προστεθούν οι θέσεις. Δοκιμάστε ξανά να προσθέσετε τα μέλη σε λίγο.",
       "title": "Προσθήκη θέσεων ψηφοφόρων",
-      "waiting": "Η πληρωμή ελήφθη. Προστίθενται οι θέσεις ψηφοφόρων…"
+      "topup_intro": "Αυτές οι θέσεις ψηφοφόρων κοστίζουν {{due}} (χωρίς ΦΠΑ). Η κάρτα σας πληρώνει επαναφόρτιση του wallet ύψους {{amount}} (χωρίς ΦΠΑ), και στη συνέχεια οι θέσεις χρεώνονται από το wallet σας.",
+      "topup_intro_no_price": "Η κάρτα σας πληρώνει επαναφόρτιση του wallet ύψους {{amount}} (χωρίς ΦΠΑ), και στη συνέχεια οι θέσεις ψηφοφόρων χρεώνονται από το wallet σας.",
+      "topup_net": "Επαναφόρτιση του wallet (χωρίς ΦΠΑ)",
+      "topup_surplus": "{{surplus}} από την επαναφόρτιση παραμένουν στη συνέχεια στο wallet σας.",
+      "waiting": "Η πληρωμή ελήφθη. Προστίθενται οι θέσεις ψηφοφόρων…",
+      "wallet_covers": "Το wallet σας το καλύπτει: οι θέσεις χρεώνονται από το wallet σας, χωρίς πληρωμή με κάρτα."
     },
     "search": {
       "description": "Αναζητήστε έναν ψηφοφόρο με τα στοιχεία του για να ελέγξετε αν περιλαμβάνεται στο μητρώο και αν έχει ήδη ψηφίσει.",
@@ -139,13 +138,11 @@
       "voted_partial": "Έχει ψηφίσει {{voted}}/{{total}}"
     }
   },
-  "census_size": "Μέγεθος μητρώου",
   "change_password": {
     "subtitle": "Πληκτρολογήστε τον τρέχοντα κωδικό πρόσβασης και έναν νέο για να ενημερώσετε τα στοιχεία σύνδεσής σας.",
     "title": "Αλλαγή κωδικού πρόσβασης"
   },
   "close": "Κλείσιμο",
-  "color_mode_switcher": "Εναλλαγή λειτουργίας χρώματος",
   "common": {
     "back": "Πίσω",
     "home": "Αρχική",
@@ -153,12 +150,7 @@
   },
   "confirm": {
     "cancel": "Ακύρωση",
-    "cancel_button": "Ακύρωση",
-    "cancel_process_button": "Ακύρωση ψηφοφορίας",
-    "cancel_process_title": "Ακύρωση ψηφοφορίας",
-    "confirm": "Επιβεβαίωση ψήφου",
-    "end_process_button": "Τερματισμός ψηφοφορίας",
-    "end_process_title": "Τερματισμός ψηφοφορίας"
+    "confirm": "Επιβεβαίωση ψήφου"
   },
   "confirm_password": "Επιβεβαίωση κωδικού πρόσβασης",
   "confirm_password_placeholder": "Επιβεβαιώστε τον νέο κωδικό πρόσβασής σας",
@@ -169,7 +161,6 @@
     "restored_title": "Η σύνδεση αποκαταστάθηκε"
   },
   "contact_us": "Επικοινωνήστε μαζί μας",
-  "control_panel": "Πίνακας ελέγχου",
   "cookies": {
     "accept": "Αποδοχή",
     "aria_label": "Banner συναίνεσης για cookies",
@@ -180,8 +171,7 @@
   },
   "copy": {
     "address": "Αντιγραφή διεύθυνσης",
-    "copied_title": "Αντιγράφηκε!",
-    "copy": "Αντιγραφή"
+    "copied_title": "Αντιγράφηκε!"
   },
   "country_selector": {
     "selector_label": "Χώρα"
@@ -197,8 +187,78 @@
     "title": "Πείτε μας για τον οργανισμό σας"
   },
   "csp": {
+    "auth_failed": "Η ταυτοποίηση απέτυχε",
     "authenticate": "Ταυτοποίηση",
+    "cert": {
+      "contact_organization": "If you keep having problems, contact {{organization}}.",
+      "contact_organization_unnamed": "If you keep having problems, contact the organization running this vote.",
+      "copy_failed": "Couldn't copy. Copy the address from your browser's address bar.",
+      "copy_link": "Copy link",
+      "errors": {
+        "backend_unavailable": "The voting service didn't answer. Try again in a few minutes.",
+        "check_unavailable": "We couldn't check your certificate right now. Try again in a few minutes.",
+        "code_refused": "Your certificate sign-in expired. Sign in again.",
+        "code_refused_contact": "Your certificate sign-in expired, or the email or phone doesn't match. Sign in again.",
+        "expired": "This certificate has expired. Get a new one from its issuer.",
+        "generic": "We couldn't sign you in with your certificate.",
+        "identity_invalid": "We couldn't read the identity in this certificate. Use another certificate if you have one.",
+        "identity_unsupported_document": "This certificate has no DNI or NIE. You need a certificate issued with your DNI or NIE.",
+        "invalid_chain": "We couldn't verify this certificate. Use another certificate if you have one.",
+        "mismatch": "Your certificate sign-in didn't finish in this tab. Sign in again.",
+        "no_certificate": "No certificate was selected.",
+        "not_in_census": "The DNI/NIE of this certificate isn't in the census of this vote.",
+        "not_yet_valid": "This certificate isn't active yet. If you got it today, try again later. If not, check your device's date and time.",
+        "process_unavailable": "This vote can't be accessed with a certificate right now.",
+        "rate_limited": "Too many attempts. Try again later.",
+        "revocation_unknown": "We couldn't confirm with its issuer that this certificate is still valid. Use another certificate if you have one.",
+        "revoked": "This certificate has been revoked.",
+        "test_certificate": "This is a test certificate. Use your real certificate.",
+        "unsupported_certificate": "This certificate isn't accepted. Use a personal certificate from FNMT, idCAT, ACCV, DIGITEL, Bewor or Sectigo.",
+        "unsupported_profile": "This certificate is for a company, a representative or an employee. Use the certificate issued to you as a person.",
+        "unsupported_purpose": "This certificate can't be used to sign in. Use the certificate you use to identify yourself.",
+        "weak_algorithm": "This certificate is too old to use here. Get a new one from its issuer.",
+        "zero_weight": "You don't have enough voting power to access the vote."
+      },
+      "in_app": {
+        "explanation": "You opened this link inside an app. Its built-in viewer can't use your digital certificate, but your browser can.",
+        "open": "Open in your browser",
+        "steps": "Copy the link, then open this link in your browser. Many apps also have a menu option to open the page in your browser."
+      },
+      "link_copied": "Link copied",
+      "not_a_certificate": "idCAT Mòbil and Cl@ve are not certificates: you need a digital certificate installed on this device.",
+      "not_loaded": "The certificate page didn't load? Try another network, such as mobile data, or copy the link and open it on another device.",
+      "other_device": "Is your certificate on another device? Copy the link and open it there.",
+      "picker_help": "Your browser will ask you to choose a certificate: choose the one with your name. We accept FNMT, idCAT, ACCV, DIGITEL, Bewor and Sectigo certificates.",
+      "reference": "Support reference: {{reference}}",
+      "restart_browser": "If your browser doesn't ask you to choose a certificate again, close every window of the browser and open the voting link again.",
+      "retry": "Try again",
+      "signing_in": "Signing you in…",
+      "start": "Sign in with a digital certificate",
+      "title": "Digital certificate",
+      "unavailable": "Signing in with a digital certificate is not available here."
+    },
+    "code_wrong": "Ο κωδικός δεν είναι σωστός. Ελέγξτε τα ψηφία και δοκιμάστε ξανά.",
     "contact_match_help": "Πρέπει να ταιριάζει με το στοιχείο που είναι καταχωρημένο στο σύστημα",
+    "errors": {
+      "code_locked": "Πάρα πολλοί λανθασμένοι κωδικοί. Επιστρέψτε και ταυτοποιηθείτε ξανά για να λάβετε νέο κωδικό.",
+      "code_superseded": "Αυτός ο κωδικός είναι από προηγούμενο μήνυμα και έχει λήξει. Χρησιμοποιήστε τον κωδικό του τελευταίου μηνύματος.",
+      "credentials_or_password_incorrect": "Δεν μπορέσαμε να επαληθεύσουμε την ταυτότητά σας. Ελέγξτε τα στοιχεία ταυτοποίησης και τον κωδικό πρόσβασής σας και δοκιμάστε ξανά.",
+      "participant_not_found": "Ο ψηφοφόρος δεν περιλαμβάνεται στον κατάλογο ή τα στοιχεία ταυτοποίησης είναι λανθασμένα.",
+      "requests_on_cooldown": "Πάρα πολλά αιτήματα. Προσπαθήστε ξανά σε λίγο.",
+      "requests_on_cooldown_hours_one": "Περιμένετε {{count}} ώρα πριν τον ζητήσετε ξανά.",
+      "requests_on_cooldown_hours_other": "Περιμένετε {{count}} ώρες πριν τον ζητήσετε ξανά.",
+      "requests_on_cooldown_minutes_one": "Περιμένετε {{count}} λεπτό πριν τον ζητήσετε ξανά.",
+      "requests_on_cooldown_minutes_other": "Περιμένετε {{count}} λεπτά πριν τον ζητήσετε ξανά.",
+      "requests_on_cooldown_seconds_one": "Περιμένετε {{count}} δευτερόλεπτο πριν τον ζητήσετε ξανά.",
+      "requests_on_cooldown_seconds_other": "Περιμένετε {{count}} δευτερόλεπτα πριν τον ζητήσετε ξανά.",
+      "sms_unavailable": "Δεν μπορούμε να στείλουμε κωδικό SMS σε αυτό τον αριθμό. Χρησιμοποίησε άλλον τρόπο λήψης ή επικοινώνησε με την οργάνωση.",
+      "too_many_attempts": "Πάρα πολλές προσπάθειες. Δοκιμάστε ξανά αργότερα.",
+      "too_many_attempts_hours_one": "Πάρα πολλές προσπάθειες. Δοκιμάστε ξανά σε {{count}} ώρα.",
+      "too_many_attempts_hours_other": "Πάρα πολλές προσπάθειες. Δοκιμάστε ξανά σε {{count}} ώρες.",
+      "too_many_attempts_minutes_one": "Πάρα πολλές προσπάθειες. Δοκιμάστε ξανά σε {{count}} λεπτό.",
+      "too_many_attempts_minutes_other": "Πάρα πολλές προσπάθειες. Δοκιμάστε ξανά σε {{count}} λεπτά.",
+      "zero_voting_weight": "Δεν έχετε αρκετή δύναμη ψήφου για να αποκτήσετε πρόσβαση σε αυτή τη διαδικασία ψηφοφορίας."
+    },
     "fields": {
       "birthDate": "Ημερομηνία γέννησης",
       "contact": "Επικοινωνία",
@@ -212,11 +272,17 @@
       "surname": "Επώνυμο"
     },
     "important": "Σημαντικό",
+    "password_unavailable": "Ο κωδικός πρόσβασης δεν μπορεί να ελεγχθεί αυτή τη στιγμή. Ανανεώστε τη σελίδα και δοκιμάστε ξανά.",
     "receive_code": "Λήψη κωδικού",
     "step1": {
+      "resend_failed": "Η επαναποστολή του κωδικού απέτυχε",
       "resend_text": "Δεν λάβατε τον κωδικό; <resendBtn>Στείλτε τον ξανά</resendBtn>",
       "subtitle": "Πληκτρολογήστε τον κωδικό επαλήθευσης",
-      "title": "Ταυτοποίηση"
+      "title": "Ταυτοποίηση",
+      "validation": {
+        "length": "Ο κωδικός πρέπει να έχει 6 ψηφία",
+        "required": "Ο κωδικός είναι υποχρεωτικός"
+      }
     },
     "terms_acceptance": "Έχω διαβάσει και αποδέχομαι τους <2>Όρους και Προϋποθέσεις</2> και την <6>Πολιτική Απορρήτου</6>."
   },
@@ -226,10 +292,6 @@
     "actions": {
       "reset_form": "Επαναφορά φόρμας",
       "toggle_sidebar": "Εναλλαγή πλευρικής μπάρας"
-    },
-    "process_view": {
-      "date_format": "MMMM do, y",
-      "time_format": "p"
     },
     "usage": {
       "description": "Παρακολουθήστε τη χρήση του οργανισμού σας σε σχέση με τα όριά του.",
@@ -268,25 +330,17 @@
     "delete_title": "Διαγραφή λογαριασμού"
   },
   "delete_my_account": "Διαγραφή του λογαριασμού μου",
+  "demo_banner": {
+    "full": "Περιβάλλον επίδειξης, μόνο για δοκιμές: οι πληρωμές δεν είναι πραγματικές και τα δεδομένα μπορεί να διαγραφούν ανά πάσα στιγμή. Πραγματικές εκλογές: <appLink>app.vocdoni.io</appLink>",
+    "short": "Ψηφοφορία επίδειξης, μόνο για δοκιμές."
+  },
   "description": "Περιγραφή",
   "do_it_later": "Αργότερα",
-  "draft_processes": "Πρόχειρα",
   "drafts": {
-    "actions": "Ενέργειες προχείρου",
-    "clone": "Αντιγραφή προχείρου",
     "cloned_draft": "Το πρόχειρο αντιγράφηκε με επιτυχία",
     "cloned_draft_error": "Σφάλμα κατά την αντιγραφή του προχείρου",
-    "delete": "Διαγραφή προχείρου",
     "deleted_draft": "Το πρόχειρο διαγράφηκε με επιτυχία",
-    "edit": "Επεξεργασία προχείρου",
-    "empty": "Δεν βρέθηκαν πρόχειρα",
-    "empty_description": "Δημιουργήστε ένα πρόχειρο για να ξεκινήσετε.",
-    "load_error": "Δεν ήταν δυνατή η φόρτωση των προχείρων",
-    "load_error_description": "Δοκιμάστε ξανά.",
-    "not_defined": "Δεν έχει οριστεί ακόμη",
-    "question_type": {
-      "mixed": "Μικτός"
-    }
+    "not_defined": "Δεν έχει οριστεί ακόμη"
   },
   "drag_handle": {
     "label": "Σύρετε για αναδιάταξη"
@@ -319,10 +373,7 @@
   },
   "email": "Email",
   "email_placeholder": "name@email.com",
-  "end_date": "Ημερομηνία λήξης",
   "end_time": "Ώρα λήξης",
-  "end_vote": "Τερματισμός ψηφοφορίας",
-  "ended_processes": "Ολοκληρωμένες",
   "error": {
     "crash_description": "Φορτώστε ξανά τη σελίδα ή επιστρέψτε στον πίνακα ελέγχου.",
     "crash_title": "Κάτι πήγε στραβά",
@@ -338,6 +389,7 @@
     "not_found_description": "Η σελίδα που αναζητάτε δεν υπάρχει ή έχει μετακινηθεί.",
     "reload": "Επαναφόρτωση",
     "return_to_home": "Επιστροφή στην αρχική",
+    "service_unavailable": "Η υπηρεσία δεν είναι προσωρινά διαθέσιμη. Δοκιμάστε ξανά σε λίγα λεπτά.",
     "title": "Σφάλμα"
   },
   "footer": {
@@ -379,6 +431,8 @@
         "invalid_birth_date": "Η ημερομηνία γέννησης δεν μπορεί να είναι στο μέλλον",
         "invalid_email": "Μη έγκυρη διεύθυνση email",
         "invalid_phone": "Μη έγκυρος αριθμός τηλεφώνου",
+        "name_or_surname": "Πληκτρολογήστε το όνομα ή το επώνυμο. Χρειάζεται τουλάχιστον ένα από τα δύο.",
+        "name_required": "Πληκτρολογήστε το όνομα. Είναι το μόνο στοιχείο που χρειάζεται.",
         "password_requirements": "Χρησιμοποιήστε τουλάχιστον 6 χαρακτήρες, με ένα γράμμα και έναν αριθμό."
       }
     },
@@ -408,65 +462,6 @@
       "voting_issue": "Θέμα ψηφοφορίας"
     }
   },
-  "google_oauth_conflict_error": "Υπάρχει ήδη λογαριασμός με αυτό το email. Συνδεθείτε με την υπάρχουσα μέθοδό σας.",
-  "google_oauth_error": "Σφάλμα Google OAuth",
-  "google_oauth_error_description": "Σφάλμα Google OAuth. Δοκιμάστε ξανά",
-  "group": {
-    "actions": {
-      "cancel": "Ακύρωση",
-      "create_vote": "Δημιουργία ψηφοφορίας",
-      "delete": "Διαγραφή",
-      "delete_confirm_description": "Είστε βέβαιοι ότι θέλετε να διαγράψετε το <bold>{{title}}</bold>; Αυτή η ενέργεια δεν μπορεί να αναιρεθεί και θα αφαιρέσει οριστικά την ομάδα από τον οργανισμό σας.",
-      "delete_confirm_title": "Διαγραφή ομάδας",
-      "delete_error": "Σφάλμα κατά τη διαγραφή της ομάδας",
-      "delete_group": "Διαγραφή ομάδας",
-      "delete_success": "Η ομάδα διαγράφηκε με επιτυχία",
-      "edit_description": "Ενημερώστε το όνομα και την περιγραφή αυτής της ομάδας.",
-      "edit_error": "Σφάλμα κατά την ενημέρωση της ομάδας",
-      "edit_success": "Η ομάδα ενημερώθηκε με επιτυχία",
-      "history": "Ιστορικό",
-      "view_members": "Προβολή μελών"
-    },
-    "actions_description": "Όταν δημιουργείται μια νέα ψηφοφορία, το σύστημα λαμβάνει ένα στιγμιότυπο των μελών της ομάδας εκείνη τη στιγμή. Οποιαδήποτε αλλαγή στη λίστα μελών μετά από αυτό δεν θα επηρεάσει το δημιουργημένο μητρώο.",
-    "actions_title": "Ενέργειες",
-    "create_vote": "Δημιουργία ψηφοφορίας",
-    "created_on": "Δημιουργήθηκε στις {{date}}",
-    "delete_group": "Διαγραφή ομάδας",
-    "delete_member": {
-      "subtitle_one": "Είστε βέβαιοι ότι θέλετε να διαγράψετε {{count}} μέλος;",
-      "subtitle_other": "Είστε βέβαιοι ότι θέλετε να διαγράψετε {{count}} μέλη;",
-      "title": "Διαγραφή μελών"
-    },
-    "email": "Email",
-    "members": {
-      "empty": "Δεν βρέθηκαν μέλη",
-      "empty_description": "Προσθέστε μέλη για να εμφανιστούν εδώ.",
-      "error": "Δεν ήταν δυνατή η φόρτωση των μελών της ομάδας"
-    },
-    "members_one": "{{count}} μέλος",
-    "members_other": "{{count}} μέλη",
-    "name": "Όνομα"
-  },
-  "groups_board": {
-    "auto_group": {
-      "description": "Περιλαμβάνει αυτόματα όλα τα μέλη του οργανισμού σας.",
-      "title": "Όλα τα μέλη"
-    },
-    "create_group": "Δημιουργήστε μια νέα ομάδα για να ξεκινήσετε.",
-    "history": {
-      "close": "Κλείσιμο",
-      "description": "Δείτε το ιστορικό αυτής της ομάδας και των σχετικών μητρώων της",
-      "title": "Ιστορικό {{ title }}"
-    },
-    "info": {
-      "description": "Οι ομάδες είναι συλλογές μελών μέσα στο μητρώο μελών σας και μπορούν να χρησιμοποιηθούν για τη δημιουργία καταλόγων ψηφοφόρων.",
-      "extra": "Όταν ξεκινάτε μια ψηφοφορία, δημιουργείται ένας κατάλογος ψηφοφόρων ως στιγμιότυπο της ομάδας εκείνη τη στιγμή. Τυχόν μεταγενέστερες αλλαγές στην ομάδα δεν θα επηρεάσουν τους υπάρχοντες καταλόγους, αλλά θα ισχύσουν για μελλοντικές ψηφοφορίες.",
-      "title": "Σχετικά με τις ομάδες"
-    },
-    "load_error": "Δεν ήταν δυνατή η φόρτωση των ομάδων",
-    "load_more": "Φόρτωση περισσότερων",
-    "no_groups": "Δεν βρέθηκαν ομάδες"
-  },
   "head": {
     "description": "Δημιουργήστε, διαχειριστείτε και ενσωματώστε ασφαλείς εκλογές, επαληθεύσιμες από άκρο σε άκρο, με το Vocdoni. Μια ευέλικτη πλατφόρμα για οργανισμούς, κυβερνήσεις και προγραμματιστές, για αξιόπιστη ψηφιακή ψηφοφορία και λήψη αποφάσεων.",
     "title": "Vocdoni | Ασφαλής και επαληθεύσιμη υποδομή ψηφοφορίας"
@@ -475,20 +470,6 @@
     "support": {
       "btn_watch": "Προγραμματίστε μια κλήση"
     }
-  },
-  "import_progress": {
-    "completed_with_errors": "Η εισαγωγή ολοκληρώθηκε με σφάλματα",
-    "completed_with_errors_description": "Τα δεδομένα των μελών σας έχουν εισαχθεί, αλλά προέκυψαν ορισμένα σφάλματα και εξαιτίας αυτού κάποιοι χρήστες έχουν ελλιπή πεδία.",
-    "description": "Τα δεδομένα των μελών σας εισάγονται. Αυτό μπορεί να διαρκέσει λίγα λεπτά ανάλογα με το μέγεθος του αρχείου σας.",
-    "error_description": "Παρουσιάστηκε σφάλμα κατά την εισαγωγή των δεδομένων των μελών σας. Δοκιμάστε ξανά αργότερα.",
-    "error_modal_title": "Σφάλματα εισαγωγής",
-    "error_title": "Σφάλμα εισαγωγής",
-    "note": "Μπορείτε να κλείσετε με ασφάλεια αυτή τη σελίδα. Θα λάβετε email όταν ολοκληρωθεί η διαδικασία.",
-    "success_description": "Μπορείτε πλέον να αρχίσετε να χρησιμοποιείτε τα εισαγμένα μέλη σας.",
-    "success_title": "Τα δεδομένα των μελών σας εισήχθησαν με επιτυχία.",
-    "title": "Η εισαγωγή στο μητρώο μελών βρίσκεται σε εξέλιξη",
-    "view_errors_one": "Προβολή {{count}} σφάλματος",
-    "view_errors_other": "Προβολή {{count}} σφαλμάτων"
   },
   "integrators": {
     "api_keys": {
@@ -647,157 +628,498 @@
   "logout": "Αποσύνδεση",
   "memberbase": {
     "add_member": {
-      "button": "Προσθήκη μέλους",
-      "description": "Συμπληρώστε παρακάτω τα στοιχεία του μέλους.",
+      "done": "Τέλος, κλείσιμο",
       "error": "Σφάλμα κατά την προσθήκη μέλους.",
-      "success": "Το μέλος προστέθηκε με επιτυχία!",
-      "title": "Προσθήκη μέλους"
+      "save": "Αποθήκευση μέλους",
+      "save_and_add": "Αποθήκευση και προσθήκη άλλου",
+      "success": "Προσθέσατε το μέλος {{name}}.",
+      "success_hidden": "Αν δεν το βλέπετε, καθαρίστε την αναζήτηση ή τα φίλτρα."
     },
     "delete_member": {
-      "cancel": "Ακύρωση",
-      "delete": "Διαγραφή",
+      "and_more_one": "και {{count}} ακόμα",
+      "and_more_other": "και {{count}} ακόμα",
+      "cancel": "Όχι, επιστροφή",
+      "delete_one": "Διαγραφή μέλους",
+      "delete_other": "Διαγραφή {{count}} μελών",
       "error_one": "Σφάλμα κατά τη διαγραφή μέλους",
       "error_other": "Σφάλμα κατά τη διαγραφή μελών",
       "loading": "Φόρτωση μελών προς διαγραφή...",
-      "subtitle_one": "Είστε βέβαιοι ότι θέλετε να διαγράψετε {{count}} μέλος; Αυτή η ενέργεια δεν μπορεί να αναιρεθεί.",
-      "subtitle_other": "Είστε βέβαιοι ότι θέλετε να διαγράψετε {{count}} μέλη; Αυτή η ενέργεια δεν μπορεί να αναιρεθεί.",
+      "subtitle": "Θα αφαιρεθούν από τη λίστα μελών και από όλους τους καταλόγους ψηφοφόρων στους οποίους ανήκουν. Η ενέργεια αυτή δεν μπορεί να αναιρεθεί.",
       "success_one": "Το μέλος διαγράφηκε με επιτυχία",
       "success_other": "Τα μέλη διαγράφηκαν με επιτυχία",
-      "title": "Διαγραφή μελών"
-    },
-    "download_template": {
-      "subtitle": "Κατεβάστε το πρότυπο με τις στήλες που επιλέξατε, προσθέστε τα δεδομένα των μελών σας και ανεβάστε το αρχείο για να ρυθμίσετε το μητρώο μελών σας. Όταν είναι έτοιμο, μπορείτε να αρχίσετε να δημιουργείτε ψηφοφορίες.",
-      "title": "Λήψη προτύπου εισαγωγής"
+      "title_one": "Διαγραφή {{name}};",
+      "title_other": "Διαγραφή {{count}} μελών;"
     },
     "edit_member": {
-      "description": "Επεξεργαστείτε παρακάτω τα στοιχεία του μέλους.",
       "error": "Σφάλμα κατά την ενημέρωση του μέλους.",
       "missing_id": "Λείπει το αναγνωριστικό μέλους για ενημέρωση.",
-      "success": "Το μέλος ενημερώθηκε με επιτυχία!",
-      "title": "Επεξεργασία μέλους"
+      "success": "Το μέλος ενημερώθηκε με επιτυχία!"
     },
     "form": {
-      "cancel": "Ακύρωση",
+      "field_error": "Ελέγξτε αυτή την τιμή",
+      "less": "Απόκρυψη βαρύτητας ψήφου και κωδικού πρόσβασης",
+      "more": "Περισσότερα στοιχεία: βαρύτητα ψήφου και κωδικός πρόσβασης",
+      "national_id_hidden": "Ο αριθμός ταυτότητας είναι κρυμμένος. Πληκτρολογήστε νέο για να τον αντικαταστήσετε.",
+      "national_id_will_be_removed": "Ο αποθηκευμένος αριθμός ταυτότητας θα αφαιρεθεί κατά την αποθήκευση.",
+      "password_hint": "Μόνο για ψηφοφορίες που ζητούν κωδικό πρόσβασης. 6 χαρακτήρες ή περισσότεροι, με ένα γράμμα και έναν αριθμό.",
       "password_set": "Υπάρχει αποθηκευμένος κωδικός πρόσβασης. Πληκτρολογήστε νέο για να τον αντικαταστήσετε.",
       "password_will_be_removed": "Ο αποθηκευμένος κωδικός πρόσβασης θα αφαιρεθεί κατά την αποθήκευση.",
+      "phone_hint": "Με τον κωδικό χώρας.",
       "phone_warning": "Ο αριθμός τηλεφώνου είναι κρυφός. Τυχόν αλλαγές εδώ θα τον αντικαταστήσουν.",
       "phone_will_be_removed": "Ο αποθηκευμένος αριθμός τηλεφώνου θα αφαιρεθεί κατά την αποθήκευση.",
-      "save": "Αποθήκευση αλλαγών"
-    },
-    "groups": {
-      "title": "Ομάδες"
+      "required": "(υποχρεωτικό)",
+      "save": "Αποθήκευση αλλαγών",
+      "weight_hint": "Μόνο για σταθμισμένες ψηφοφορίες."
     },
     "import": {
+      "name_rows_skipped_one": "{{count}} γραμμή δεν εισήχθη επειδή δεν έχει όνομα ή επώνυμο: γραμμή {{lines}}.",
+      "name_rows_skipped_other": "{{count}} γραμμές δεν εισήχθησαν επειδή δεν έχουν όνομα ή επώνυμο: γραμμές {{lines}}.",
       "password_rows_skipped_one": "{{count}} γραμμή δεν εισήχθη επειδή ο κωδικός πρόσβασής της δεν πληροί τις απαιτήσεις (τουλάχιστον 6 χαρακτήρες, με ένα γράμμα και έναν αριθμό): γραμμή {{lines}}.",
       "password_rows_skipped_other": "{{count}} γραμμές δεν εισήχθησαν επειδή ο κωδικός πρόσβασής τους δεν πληροί τις απαιτήσεις (τουλάχιστον 6 χαρακτήρες, με ένα γράμμα και έναν αριθμό): γραμμές {{lines}}."
     },
-    "import_file": {
-      "subtitle": "Ανεβάστε το αρχείο CSV, XLS, XLSX ή ODS που περιέχει τα δεδομένα των μελών. Βεβαιωθείτε ότι οι επικεφαλίδες των στηλών ταιριάζουν με το πρότυπο για σωστή αντιστοίχιση.",
-      "title": "Εισαγωγή αρχείου"
-    },
-    "importer": {
-      "button": "Εισαγωγή",
-      "cancel": "Ακύρωση",
-      "data_preview": "Προεπισκόπηση δεδομένων",
-      "download_template_btn": "Λήψη προτύπου",
-      "error": {
-        "invalid_file_type": "Αυτός ο τύπος αρχείου δεν υποστηρίζεται. Ανεβάστε ένα αρχείο .csv, .xlsx, .xls ή .ods.",
-        "read_failed": "Δεν ήταν δυνατή η ανάγνωση αυτού του αρχείου. Ελέγξτε ότι είναι έγκυρο αρχείο CSV ή υπολογιστικό φύλλο και δοκιμάστε ξανά."
-      },
-      "field_mapper": {
-        "empty": "-- Να μην εισαχθεί --",
-        "placeholder": "Επιλογή στήλης"
-      },
-      "included_columns": "Επιλέξτε τις στήλες που θα συμπεριληφθούν:",
-      "map_columns": {
-        "subtitle": "Αντιστοιχίστε τις στήλες του αρχείου σας με τα αντίστοιχα πεδία του συστήματός μας. Τα υποχρεωτικά πεδία επισημαίνονται με αστερίσκο (*).",
-        "title": "Αντιστοίχιση στηλών"
-      },
-      "reset": "Επαναφορά εισαγωγής",
-      "select_at_least_one_column": "Επιλέξτε τουλάχιστον μία στήλη για να κατεβάσετε το πρότυπο.",
-      "submit": "Εισαγωγή δεδομένων",
-      "subtitle": "Κατεβάστε ένα πρότυπο ή ανεβάστε το δικό σας αρχείο CSV, XLS, XLSX ή ODS για να προσθέσετε μέλη.",
-      "title": "Εισαγωγή μελών",
-      "warning": {
-        "subtitle": "Οι πληροφορίες των στηλών που δεν έχουν αντιστοιχιστεί δεν θα εισαχθούν.",
-        "title": "Προειδοποίηση"
-      }
-    },
     "members": {
-      "title": "Μέλη"
+      "title": "Όλα τα μέλη"
     },
-    "subtitle": "Διαχειριστείτε τα μέλη του οργανισμού σας και δημιουργήστε ομάδες",
-    "title": "Μητρώο μελών"
+    "title": "Μέλη"
   },
   "members": {
+    "add": {
+      "import": "Εισαγωγή αρχείου",
+      "import_hint": "Excel ή CSV, πολλά μέλη μαζί",
+      "one": "Χειροκίνητη προσθήκη ενός μέλους",
+      "one_hint": "Ένα μόνο, πληκτρολογώντας τα στοιχεία του",
+      "open": "Προσθήκη μελών"
+    },
+    "censuses": {
+      "add_dialog": {
+        "all_in": "Όλα τα μέλη βρίσκονται ήδη σε αυτό το μητρώο.",
+        "already_in": "Ήδη σε αυτό το μητρώο",
+        "more": "Εμφανίζονται τα πρώτα 100 από {{total, number}}. Αναζητήστε ένα όνομα για να βρείτε περισσότερα.",
+        "none": "Κανένα μέλος δεν ταιριάζει με το «{{search}}».",
+        "submit_one": "Προσθήκη {{count}} μέλους",
+        "submit_other": "Προσθήκη {{count}} μελών",
+        "title": "Προσθήκη μελών στο «{{name}}»"
+      },
+      "add_error": "Δεν ήταν δυνατή η προσθήκη των μελών",
+      "add_members": "Προσθήκη μελών",
+      "add_members_to_census": "Προσθήκη μελών στο μητρώο",
+      "add_to": "Προσθήκη σε μητρώο μελών",
+      "added": "Τα επιλεγμένα μέλη βρίσκονται πλέον στο «{{name}}».",
+      "all_members": "Όλα τα μέλη",
+      "create_error": "Δεν ήταν δυνατή η δημιουργία του μητρώου μελών",
+      "create_name": "Όνομα νέου μητρώου μελών",
+      "create_placeholder": "Νέο μητρώο μελών",
+      "create_submit": "Δημιουργία",
+      "create_vote": "Δημιουργία ψηφοφορίας με αυτό το μητρώο",
+      "create_vote_all": "Δημιουργία ψηφοφορίας με όλα τα μέλη",
+      "create_vote_empty": "Προσθέστε μέλη στο μητρώο για να δημιουργήσετε ψηφοφορία.",
+      "created_one": "Δημιουργήσατε το μητρώο μελών «{{name}}». Έχει {{count}} μέλος.",
+      "created_other": "Δημιουργήσατε το μητρώο μελών «{{name}}». Έχει {{count}} μέλη.",
+      "created_empty": "Δημιουργήσατε το μητρώο μελών «{{name}}». Δεν έχει ακόμη μέλη.",
+      "delete": {
+        "confirm": "Διαγραφή μητρώου μελών",
+        "description": "Τα μέλη δεν διαγράφονται.",
+        "error": "Δεν ήταν δυνατή η διαγραφή του μητρώου μελών",
+        "title": "Διαγραφή του «{{name}}»;",
+        "warning": "Υπάρχουν ψηφοφορίες που χρησιμοποιούν αυτό το μητρώο: τα μέλη του δεν θα μπορούν πλέον να ψηφίσουν σε αυτές.",
+        "warning_draft": "Το πρόχειρο «{{name}}» θα μείνει χωρίς μητρώο μελών.",
+        "warning_live": "Ψηφοφορίες που δεν έχουν λήξει χρησιμοποιούν αυτό το μητρώο, και τα μέλη τους δεν θα μπορούν πλέον να ψηφίσουν σε αυτές: {{votes}}."
+      },
+      "delete_named": "Διαγραφή του «{{name}}»",
+      "deleted": "Διαγράψατε το μητρώο μελών «{{name}}».",
+      "duplicate_error": "Δεν ήταν δυνατή η δημιουργία διπλότυπου του μητρώου μελών",
+      "duplicate_named": "Δημιουργία διπλότυπου του «{{name}}»",
+      "duplicated": "Δημιουργήσατε διπλότυπο του «{{name}}» με το όνομα «{{duplicate}}».",
+      "edit": "Επεξεργασία μητρώων μελών",
+      "edit_done": "Ολοκληρώθηκε, επιστροφή στη λίστα",
+      "empty": "Δεν έχετε ακόμη μητρώα μελών. Δημιουργήστε το πρώτο παρακάτω.",
+      "empty_census": "Αυτό το μητρώο δεν έχει ακόμη μέλη.",
+      "error": {
+        "signed": "Ορισμένα από αυτά τα μέλη έχουν ήδη το ψηφοδέλτιό τους σε μια ψηφοφορία σε εξέλιξη, οπότε δεν μπορούν να αποχωρήσουν από το μητρώο μέχρι να τελειώσει η ψηφοφορία."
+      },
+      "load_error": "Δεν ήταν δυνατή η φόρτωση των μητρώων μελών",
+      "menu_item_one": "{{name}} · {{count, number}}",
+      "menu_item_other": "{{name}} · {{count, number}}",
+      "name_error": {
+        "duplicate": "Έχετε ήδη μητρώο μελών με αυτό το όνομα.",
+        "required": "Το μητρώο μελών χρειάζεται όνομα.",
+        "too_long": "Το όνομα είναι πολύ μεγάλο. Χρησιμοποιήστε έως 60 χαρακτήρες."
+      },
+      "name_label": "Όνομα μητρώου μελών",
+      "new": {
+        "from_all": "Όλα τα μέλη",
+        "from_census": "Τα μέλη του «{{name}}»",
+        "from_label": "Ετικέτα «{{name}}»",
+        "from_none": "Χωρίς μέλη",
+        "from_selection_one": "Το επιλεγμένο μέλος",
+        "from_selection_other": "Τα {{count}} επιλεγμένα μέλη",
+        "name_placeholder": "Για παράδειγμα, Φθινοπωρινή συνέλευση",
+        "start_with": "Έναρξη από",
+        "submit": "Δημιουργία μητρώου μελών",
+        "title": "Νέο μητρώο μελών"
+      },
+      "new_item": "Νέο μητρώο μελών…",
+      "remove": "Αφαίρεση από το μητρώο",
+      "remove_confirm": {
+        "confirm": "Αφαίρεση μελών",
+        "description": "Τα μέλη παραμένουν στη λίστα μελών και στα άλλα μητρώα στα οποία βρίσκονται.",
+        "title": "Αφαίρεση από το «{{name}}»;",
+        "warning": "Υπάρχουν ψηφοφορίες που χρησιμοποιούν αυτό το μητρώο: τα μέλη αυτά δεν θα μπορούν πλέον να ψηφίσουν σε αυτές.",
+        "warning_live": "Ψηφοφορίες που δεν έχουν λήξει χρησιμοποιούν αυτό το μητρώο, και τα μέλη αυτά δεν θα μπορούν πλέον να ψηφίσουν σε αυτές: {{votes}}."
+      },
+      "remove_error": "Δεν ήταν δυνατή η αφαίρεση των μελών",
+      "removed_one": "Αφαιρέθηκε {{count}} μέλος από το «{{name}}».",
+      "removed_other": "Αφαιρέθηκαν {{count}} μέλη από το «{{name}}».",
+      "rename_error": "Δεν ήταν δυνατή η μετονομασία του μητρώου μελών",
+      "rename_named": "Μετονομασία του «{{name}}»",
+      "renamed": "Το «{{old}}» μετονομάστηκε σε «{{name}}».",
+      "save_name": "Αποθήκευση ονόματος",
+      "title": "Μητρώα μελών",
+      "votes": {
+        "count_one": "Χρησιμοποιείται σε {{count, number}} ψηφοφορία",
+        "count_other": "Χρησιμοποιείται σε {{count, number}} ψηφοφορίες",
+        "note": "Οι ψηφοφορίες ακολουθούν αυτό το μητρώο: η προσθήκη ή η αφαίρεση μελών αλλάζει και τις ψηφοφορίες που δεν έχουν λήξει.",
+        "title": "Ψηφοφορίες με αυτό το μητρώο μελών"
+      }
+    },
+    "detail": {
+      "close": "Κλείσιμο",
+      "delete": "Διαγραφή",
+      "discard": "Απόρριψη αλλαγών",
+      "discard_description": "Οι αλλαγές σε αυτό το μέλος δεν έχουν αποθηκευτεί.",
+      "discard_title": "Απόρριψη των αλλαγών σας;"
+    },
+    "empty": {
+      "clear_filters": "Αφαίρεση φίλτρων και αναζήτησης",
+      "clear_search": "Εκκαθάριση αναζήτησης",
+      "first_description": "Εισαγάγετε τη λίστα σας ή προσθέστε τα ένα ένα.",
+      "first_importing": "Τα μέλη σας θα εμφανιστούν εδώ μόλις ολοκληρωθεί η εισαγωγή.",
+      "first_title": "Δεν έχετε ακόμη μέλη",
+      "no_match_filters": "Κανένα μέλος δεν πληροί όλα τα φίλτρα που έχετε ορίσει.",
+      "no_match_search": "Κανένα μέλος δεν έχει «{{search}}» στο όνομα, το email, τον αριθμό, την ταυτότητα ή την ημερομηνία γέννησης.",
+      "no_match_title": "Δεν βρέθηκαν αντίστοιχα μέλη"
+    },
     "fields": {
       "birth_date": "Ημερομηνία γέννησης",
       "email": "Email",
       "firstname": "Όνομα",
+      "labels": "Ετικέτες",
       "member_number": "Αριθμός μέλους",
       "national_id": "Αριθμός ταυτότητας",
+      "on_file": "Αποθηκευμένο (κρυφό για λόγους απορρήτου)",
       "password": "Κωδικός πρόσβασης",
       "phone": "Τηλέφωνο",
       "surname": "Επώνυμο",
       "weight": "Δύναμη ψήφου (Βάρος)"
     },
+    "import": {
+      "back": "Πίσω",
+      "banner": {
+        "dismiss": "Κλείσιμο",
+        "done_one": "Η εισαγωγή ολοκληρώθηκε: προστέθηκε {{formattedCount}} μέλος.",
+        "done_other": "Η εισαγωγή ολοκληρώθηκε: προστέθηκαν {{formattedCount}} μέλη.",
+        "done_with_errors_one": "Η εισαγωγή ολοκληρώθηκε, αλλά μία γραμμή είχε μια τιμή που δεν μπορέσαμε να χρησιμοποιήσουμε.",
+        "done_with_errors_other": "Η εισαγωγή ολοκληρώθηκε, αλλά {{count}} γραμμές είχαν τιμές που δεν μπορέσαμε να χρησιμοποιήσουμε.",
+        "errors_title": "Προβλήματα εισαγωγής",
+        "failed": "Η εισαγωγή δεν ολοκληρώθηκε. Δοκιμάστε ξανά ή επικοινωνήστε μαζί μας αν συνεχίσει να συμβαίνει.",
+        "label": "Πρόοδος εισαγωγής",
+        "running": "Γίνεται εισαγωγή των μελών σας… Μπορείτε να φύγετε από αυτή τη σελίδα: θα σας στείλουμε email όταν ολοκληρωθεί.",
+        "view_errors_one": "Δείτε το πρόβλημα",
+        "view_errors_other": "Δείτε τα {{count}} προβλήματα"
+      },
+      "change_file": "Επιλογή άλλου αρχείου",
+      "continue": "Συνέχεια",
+      "done": {
+        "added_one": "Προστέθηκε {{formattedCount}} μέλος",
+        "added_other": "Προστέθηκαν {{formattedCount}} μέλη",
+        "again": "Εισαγωγή άλλου αρχείου",
+        "back": "Επιστροφή",
+        "back_to_draft": "Επιστροφή στο πρόχειρό σας",
+        "back_to_members": "Επιστροφή στα μέλη",
+        "back_to_vote": "Επιστροφή στην ψηφοφορία",
+        "back_while": "Επιστροφή στα Μέλη όσο ολοκληρώνεται",
+        "batch_check": "Ελέγξτε τη λίστα πριν τις εισαγάγετε ξανά.",
+        "batch_title_one": "Μία γραμμή ίσως δεν εισήχθη",
+        "batch_title_other": "{{count}} γραμμές ίσως δεν εισήχθησαν",
+        "check_again": "Νέος έλεγχος",
+        "create_vote": "Δημιουργία ψηφοφορίας με όλους",
+        "download_failed_one": "Λήψη της γραμμής",
+        "download_failed_other": "Λήψη των {{count}} γραμμών",
+        "failed_batch": "Ίσως δεν έχει εισαχθεί.",
+        "failed_birth_date": "Δεν μπορέσαμε να διαβάσουμε την ημερομηνία γέννησης, οπότε παραλείφθηκε.",
+        "failed_email": "Το email δεν είναι έγκυρο, οπότε παραλείφθηκε.",
+        "failed_heading": "Η εισαγωγή δεν μπόρεσε να ολοκληρωθεί",
+        "failed_phone": "Το κινητό δεν είναι έγκυρο, οπότε παραλείφθηκε.",
+        "failed_title_one": "Μία γραμμή εισήχθη χωρίς μια τιμή που δεν μπορέσαμε να χρησιμοποιήσουμε",
+        "failed_title_other": "{{count}} γραμμές εισήχθησαν χωρίς μια τιμή που δεν μπορέσαμε να χρησιμοποιήσουμε",
+        "from_file": "Από το {{file}}",
+        "go_to_members": "Μετάβαση στα Μέλη",
+        "importing": "Γίνεται εισαγωγή των μελών",
+        "job_failed": "Η εισαγωγή δεν ολοκληρώθηκε. Δοκιμάστε ξανά ή επικοινωνήστε μαζί μας αν συνεχίσει να συμβαίνει.",
+        "leave": "Η εισαγωγή συνεχίζεται από μόνη της. Όταν επιστρέψετε, θα δείτε πώς πήγε, εδώ και στα Μέλη. Θα σας στείλουμε επίσης email όταν ολοκληρωθεί.",
+        "leave_title": "Μπορείτε να φύγετε από αυτή τη σελίδα ή να την κλείσετε.",
+        "more_failed_one": "Και άλλη {{count}} στο αρχείο λήψης.",
+        "more_failed_other": "Και άλλες {{count}} στο αρχείο λήψης.",
+        "partial": "Ορισμένα μέλη ίσως έχουν ήδη προστεθεί. Ελέγξτε τη λίστα πριν εισαγάγετε ξανά αυτό το αρχείο.",
+        "partial_heading": "Η εισαγωγή σταμάτησε πριν ολοκληρωθεί",
+        "problem_column": "Πρόβλημα",
+        "receipt_dates_one": "Διαβάσαμε μία ημερομηνία γέννησης γραμμένη με την ημέρα πρώτα (31/12/1990).",
+        "receipt_dates_other": "Διαβάσαμε {{formattedCount}} ημερομηνίες γέννησης γραμμένες με την ημέρα πρώτα (31/12/1990).",
+        "receipt_duplicates_one": "Παραλείψαμε μία επαναλαμβανόμενη γραμμή, όπως επιλέξατε.",
+        "receipt_duplicates_other": "Παραλείψαμε {{count}} επαναλαμβανόμενες γραμμές, όπως επιλέξατε.",
+        "receipt_encoding": "Διαβάσαμε σωστά τους τόνους του αρχείου σας (ήταν αποθηκευμένο σε παλαιότερη μορφή των Windows).",
+        "receipt_extra": "Κρατήσαμε {{columns}} ως επιπλέον πληροφορίες.",
+        "receipt_leading_zeros_one": "Κρατήσαμε τα αρχικά μηδενικά μίας τιμής, όπως 00123.",
+        "receipt_leading_zeros_other": "Κρατήσαμε τα αρχικά μηδενικά {{formattedCount}} τιμών, όπως 00123.",
+        "receipt_left_out": "Παραλείψαμε {{columns}}, όπως επιλέξατε.",
+        "receipt_matched": "Αντιστοιχίσαμε {{matched}} από {{total}} στήλες: {{columns}}.",
+        "receipt_title": "Τι κάναμε για εσάς",
+        "receipt_title_rows_one": "Παραλείψαμε τη γραμμή τίτλου πάνω από τα ονόματα των στηλών σας.",
+        "receipt_title_rows_other": "Παραλείψαμε τις {{count}} γραμμές τίτλου πάνω από τα ονόματα των στηλών σας.",
+        "receipt_trimmed_one": "Αφαιρέσαμε περιττά κενά από ένα κελί.",
+        "receipt_trimmed_other": "Αφαιρέσαμε περιττά κενά από {{formattedCount}} κελιά.",
+        "rows": "Γραμμή {{done}} από {{total}}",
+        "unknown": "Χάσαμε την επαφή με την εισαγωγή. Μπορεί να εκτελείται ακόμη ή να έχει ολοκληρωθεί: ελέγξτε τη λίστα στα Μέλη πριν εισαγάγετε ξανά αυτό το αρχείο.",
+        "unknown_heading": "Δεν γνωρίζουμε πώς πηγαίνει η εισαγωγή"
+      },
+      "failed": "Δεν ήταν δυνατή η έναρξη της εισαγωγής",
+      "leave": {
+        "confirm": "Ναι, έξοδος χωρίς εισαγωγή",
+        "description": "Δεν έχει εισαχθεί τίποτα και κανένα μέλος δεν έχει αλλάξει. Αν φύγετε τώρα, όσα επιλέξατε για αυτό το αρχείο θα χαθούν και θα χρειαστεί να τα επιλέξετε ξανά.",
+        "stay": "Συνέχεια με το αρχείο",
+        "title": "Θέλετε να σταματήσετε εδώ;"
+      },
+      "match": {
+        "all_matched": "Τις αναγνωρίσαμε όλες από το όνομά τους.",
+        "continue": "Συνέχεια: έλεγχος των μελών",
+        "extra": "Διατήρηση ως επιπλέον πληροφορία",
+        "fields": "Πεδία μέλους",
+        "first_values": "Πρώτες τιμές",
+        "imported_as": "Εισαγωγή ως",
+        "intro": "Αντιστοιχίσαμε {{matched}} από {{total}} στήλες. Ελέγξτε τις και συνεχίστε.",
+        "missing_name": "Για να συνεχίσετε, επιλέξτε ποια στήλη έχει το όνομα.",
+        "no_values": "Κενή",
+        "sensitive": "Ευαίσθητα;",
+        "sensitive_kept": "Ορισμένες στήλες που κρατάτε μοιάζουν με δεδομένα υγείας, τραπεζικά στοιχεία ή ιδιωτικές σημειώσεις. Κρατήστε τις μόνο αν τις χρειάζεστε για τις ψηφοφορίες σας.",
+        "skip": "Να μη γίνει εισαγωγή",
+        "title_one": "Εισάγεται {{count}} στήλη",
+        "title_other": "Εισάγονται {{count}} στήλες",
+        "your_column": "Η στήλη σας"
+      },
+      "one": {
+        "description": "Για μια εγγραφή επιτόπου: πληκτρολογείτε τα στοιχεία του μέλους και μπαίνει αμέσως στη λίστα.",
+        "title": "Προσθήκη ενός μέλους"
+      },
+      "privacy": "Το αρχείο σας διαβάζεται στο πρόγραμμα περιήγησής σας. Στέλνονται μόνο οι στήλες που διατηρείτε.",
+      "review": {
+        "all_rows": "Όλες οι γραμμές",
+        "duplicate_same": "Ίδια στοιχεία: {{fields}}",
+        "duplicates_title_one": "Το ίδιο άτομο δύο φορές;",
+        "duplicates_title_other": "Το ίδιο άτομο δύο φορές; ({{count}})",
+        "edit_label": "{{field}}, γραμμή {{row}}",
+        "filter_label": "Γραμμές προς εμφάνιση",
+        "fix_email": "Αυτό το email δεν είναι έγκυρο. Διορθώστε το, αλλιώς θα εισαχθεί χωρίς αυτό.",
+        "fix_name": "Προσθέστε το όνομα ή το επώνυμο, αλλιώς η γραμμή δεν θα εισαχθεί.",
+        "fix_password": "Αυτός ο κωδικός πρόσβασης είναι πολύ αδύναμος: χρησιμοποιήστε τουλάχιστον 6 χαρακτήρες, με ένα γράμμα και έναν αριθμό, αλλιώς η γραμμή δεν θα εισαχθεί.",
+        "fix_phone": "Αυτό το κινητό δεν είναι έγκυρο. Χρησιμοποιήστε ψηφία, με τον κωδικό χώρας (+34…) αν είναι από το εξωτερικό.",
+        "fixed": "Διορθώθηκε",
+        "keep_all": "Διατήρηση όλων",
+        "keep_both": "Διατήρηση και των δύο",
+        "keep_first": "Διατήρηση του πρώτου",
+        "keep_label": "Ποιο θα κρατήσετε",
+        "keep_last": "Διατήρηση του τελευταίου",
+        "name": "Όνομα",
+        "no_name": "Χωρίς όνομα",
+        "no_problems": "Δεν απέμειναν προβλήματα στις γραμμές.",
+        "note": "Οι γραμμές με προβλήματα εισάγονται χωρίς τη λανθασμένη τιμή.",
+        "ok": "Έτοιμο",
+        "placeholder_email": "Email",
+        "placeholder_name": "Όνομα",
+        "placeholder_phone": "Κινητό",
+        "problem_rows": "Μόνο γραμμές με προβλήματα",
+        "ready_email": "Μπορεί να λάβει κωδικό μέσω email",
+        "ready_none": "Κανένα ακόμη",
+        "ready_sms": "Μόνο μέσω SMS",
+        "row": "Γραμμή",
+        "row_number": "Γραμμή {{row}}",
+        "show_more_one": "Εμφάνιση {{count}} ακόμη",
+        "show_more_other": "Εμφάνιση {{count}} ακόμη",
+        "submit_one": "Εισαγωγή {{formattedCount}} μέλους",
+        "submit_other": "Εισαγωγή {{formattedCount}} μελών",
+        "value": "Τιμή",
+        "what_to_fix": "Τι να διορθώσετε"
+      },
+      "steps": {
+        "check": "Έλεγχος",
+        "file": "Αρχείο",
+        "import": "Εισαγωγή",
+        "label": "Βήματα εισαγωγής"
+      },
+      "sub_match": "Αντιστοιχίσαμε κάθε στήλη του αρχείου σας με ένα στοιχείο. Αν κάποια δεν είναι σωστή, αλλάξτε την.",
+      "sub_review": "Αυτά θα εισαχθούν όταν πατήσετε το κουμπί παρακάτω.",
+      "sub_upload_one": "Έχετε τώρα {{count}} μέλος.",
+      "sub_upload_other": "Έχετε τώρα {{count}} μέλη.",
+      "sub_upload_none": "Δεν έχετε ακόμη μέλη. Εισαγάγετε τη λίστα σας ή προσθέστε τα ένα ένα.",
+      "title": "Προσθήκη μελών",
+      "title_done": "Αποτέλεσμα της εισαγωγής",
+      "title_match": "Τι υπάρχει σε κάθε στήλη;",
+      "title_review": "Ελέγξτε τα μέλη",
+      "title_running": "Γίνεται εισαγωγή",
+      "upload": {
+        "book_call": "Κλείστε κλήση",
+        "empty": "Αυτό το αρχείο φαίνεται κενό.",
+        "intro": "Εισαγάγετε τη λίστα των μελών σας. Στο επόμενο βήμα θα ορίσετε τι περιέχει κάθε στήλη.",
+        "invalid_type": "Λάθος μορφή αρχείου. Πρέπει να είναι αρχείο CSV, XLS, XLSX ή ODS.",
+        "large_file": "Μεγάλο αρχείο; Μπορούμε να το εισαγάγουμε μαζί σας σε μια κλήση 20 λεπτών.",
+        "no_rows": "Υπάρχει μόνο η γραμμή με τα ονόματα των στηλών και κανένα μέλος από κάτω. Ελέγξτε ότι εξαγάγατε ολόκληρη τη λίστα.",
+        "read_failed": "Δεν μπορέσαμε να διαβάσουμε αυτό το αρχείο. Ελέγξτε ότι είναι υπολογιστικό φύλλο ή CSV και δοκιμάστε ξανά.",
+        "summary_one": "{{formattedCount}} γραμμή με μέλος · {{columns}} στήλες",
+        "summary_other": "{{formattedCount}} γραμμές με μέλη · {{columns}} στήλες",
+        "template_csv": "CSV (.csv)",
+        "template_hint": "Δεν έχετε ακόμη αρχείο; Κατεβάστε το πρότυπο, συμπληρώστε το και επιστρέψτε.",
+        "template_xlsx": "Excel (.xlsx)",
+        "title": "Εισαγωγή αρχείου",
+        "too_big": "Αυτό το αρχείο ξεπερνά τα {{size}} MB. Χωρίστε το σε μικρότερα αρχεία και εισαγάγετέ τα ένα ένα.",
+        "too_many_rows": "Αυτό το αρχείο έχει περισσότερες από {{rows}} γραμμές. Χωρίστε το σε μικρότερα αρχεία και εισαγάγετέ τα ένα ένα.",
+        "untitled_column": "Στήλη {{letter}}"
+      }
+    },
+    "labels": {
+      "bulk": {
+        "added_one": "Προσθέσατε το «{{name}}» σε {{count}} μέλος.",
+        "added_other": "Προσθέσατε το «{{name}}» σε {{count}} μέλη.",
+        "added_none": "Όλα τα επιλεγμένα μέλη είχαν ήδη το «{{name}}».",
+        "added_some_one": "Προσθέσατε το «{{name}}» σε {{count}} μέλος. Τα υπόλοιπα {{others}} το είχαν ήδη.",
+        "added_some_other": "Προσθέσατε το «{{name}}» σε {{count}} μέλη. Τα υπόλοιπα {{others}} το είχαν ήδη.",
+        "assign_error": "Δεν ήταν δυνατή η αλλαγή των ετικετών των μελών",
+        "create": "Δημιουργία ετικέτας",
+        "create_and_add": "Δημιουργία και προσθήκη",
+        "create_hint_one": "Δημιουργείται και προστίθεται στο επιλεγμένο μέλος.",
+        "create_hint_other": "Δημιουργείται και προστίθεται στα {{count}} επιλεγμένα μέλη.",
+        "done": "Τέλος",
+        "empty": "Δεν έχετε ακόμη ετικέτες. Δημιουργήστε μία παρακάτω.",
+        "hint": "Επιλέξτε μια ετικέτα για να την προσθέσετε σε όλα τα επιλεγμένα μέλη. Αποεπιλέξτε την για να την αφαιρέσετε από όλα.",
+        "open": "Ετικέτες",
+        "removed_one": "Αφαιρέσατε το «{{name}}» από {{count}} μέλος.",
+        "removed_other": "Αφαιρέσατε το «{{name}}» από {{count}} μέλη.",
+        "removed_none": "Κανένα από τα επιλεγμένα μέλη δεν είχε το «{{name}}».",
+        "state_all": "Όλα το έχουν",
+        "state_none": "Κανένα δεν το έχει",
+        "state_some_one": "{{have}} από {{count}} το έχουν",
+        "state_some_other": "{{have}} από {{count}} το έχουν",
+        "title_one": "Ετικέτες του επιλεγμένου μέλους",
+        "title_other": "Ετικέτες των {{count}} επιλεγμένων μελών",
+        "title_plain": "Ετικέτες των επιλεγμένων μελών",
+        "undo": "Αναίρεση",
+        "undo_error": "Δεν ήταν δυνατή η αναίρεση της αλλαγής",
+        "undone": "Τέλος. Οι ετικέτες επανήλθαν όπως ήταν."
+      },
+      "create_error": "Δεν ήταν δυνατή η δημιουργία της ετικέτας",
+      "create_name": "Όνομα νέας ετικέτας",
+      "create_placeholder": "Νέα ετικέτα",
+      "create_submit": "Δημιουργία",
+      "delete": {
+        "confirm": "Διαγραφή ετικέτας",
+        "description_one": "1 μέλος θα χάσει αυτή την ετικέτα. Τα μέλη δεν διαγράφονται και τα μητρώα δεν αλλάζουν.",
+        "description_other": "{{count}} μέλη θα χάσουν αυτή την ετικέτα. Τα μέλη δεν διαγράφονται και τα μητρώα δεν αλλάζουν.",
+        "description_none": "Κανένα μέλος δεν έχει αυτή την ετικέτα. Τα μέλη δεν διαγράφονται και τα μητρώα δεν αλλάζουν.",
+        "title": "Διαγραφή του «{{name}}»;"
+      },
+      "delete_error": "Δεν ήταν δυνατή η διαγραφή της ετικέτας",
+      "delete_named": "Διαγραφή του «{{name}}»",
+      "deleted": "Διαγράψατε την ετικέτα «{{name}}».",
+      "detail": {
+        "empty": "Δεν έχετε ακόμη ετικέτες. Δημιουργήστε μία στις Ετικέτες, στη λίστα μελών.",
+        "heading_one": "Ετικέτες ({{count}})",
+        "heading_other": "Ετικέτες ({{count}})"
+      },
+      "edit": "Επεξεργασία ετικετών",
+      "edit_done": "Ολοκληρώθηκε, επιστροφή στη λίστα",
+      "empty": "Δεν έχετε ακόμη ετικέτες. Δημιουργήστε την πρώτη παρακάτω.",
+      "error": {
+        "limit": "Έχετε φτάσει το όριο ετικετών. Διαγράψτε μία για να δημιουργήσετε άλλη.",
+        "not_found": "Αυτή η ετικέτα δεν υπάρχει πια. Ίσως έχει διαγραφεί από αλλού."
+      },
+      "limit_hint_one": "Έχετε ήδη {{count}} ετικέτα, το μέγιστο. Για να δημιουργήσετε άλλη, διαγράψτε την πρώτα.",
+      "limit_hint_other": "Έχετε ήδη {{count}} ετικέτες, το μέγιστο. Για να δημιουργήσετε μία, διαγράψτε πρώτα μία.",
+      "load_error": "Δεν ήταν δυνατή η φόρτωση των ετικετών",
+      "more_one": "και {{count}} ακόμα",
+      "more_other": "και {{count}} ακόμα",
+      "more_names": "Επίσης {{names}}",
+      "name_error": {
+        "duplicate": "Έχετε ήδη ετικέτα με αυτό το όνομα.",
+        "invalid": "Το όνομα περιέχει μη επιτρεπτούς χαρακτήρες, όπως ο χαρακτήρας tab ή η αλλαγή γραμμής.",
+        "required": "Η ετικέτα χρειάζεται όνομα.",
+        "too_long": "Το όνομα είναι πολύ μεγάλο. Περιορίστε το σε 28 χαρακτήρες ή λιγότερους."
+      },
+      "name_label": "Όνομα ετικέτας",
+      "rename_error": "Δεν ήταν δυνατή η μετονομασία της ετικέτας",
+      "rename_named": "Μετονομασία του «{{name}}»",
+      "renamed": "Το «{{old}}» μετονομάστηκε σε «{{name}}».",
+      "save_name": "Αποθήκευση ονόματος",
+      "title": "Ετικέτες"
+    },
     "list": {
       "empty_description": "Προσθέστε το πρώτο σας μέλος για να ξεκινήσετε.",
-      "error": "Δεν ήταν δυνατή η φόρτωση των μελών",
-      "no_search_results_description": "Δοκιμάστε να τροποποιήσετε τους όρους αναζήτησης."
+      "error": "Δεν ήταν δυνατή η φόρτωση των μελών"
+    },
+    "new": {
+      "close": "Κλείσιμο του νέου μέλους",
+      "title": "Νέο μέλος"
+    },
+    "quick_lists": {
+      "combine_hint": "Αν επιλέξετε περισσότερες από μία, εμφανίζονται τα μέλη που πληρούν όλες.",
+      "hint": "Υπολογίζονται αυτόματα από τα στοιχεία κάθε μέλους.",
+      "invalid_email": "Ελλιπές email",
+      "no_contact": "Χωρίς email ή κινητό",
+      "no_email": "Χωρίς email",
+      "no_phone": "Χωρίς κινητό",
+      "title": "Γρήγορες λίστες",
+      "under_18": "Κάτω των 18",
+      "under_30": "Κάτω των 30"
+    },
+    "rail": {
+      "label": "Μητρώα μελών και φίλτρα"
     },
     "table": {
-      "actions": "Ενέργειες",
-      "add_to_census": "Προσθήκη στο μητρώο μελών",
-      "add_to_census_button_one": "Προσθέστε {{count}} μέλος",
-      "add_to_census_button_other": "Προσθέστε {{count}} μέλη",
-      "add_to_census_confirmation_one": "Θα προσθέσετε {{count}} μέλος στο μητρώο μελών της διαδικασίας «{{process}}».",
-      "add_to_census_confirmation_other": "Θα προσθέσετε {{count}} μέλη στο μητρώο μελών της διαδικασίας «{{process}}».",
-      "add_to_census_description": "Επιλέξτε μια ενεργή διαδικασία ψηφοφορίας για να προσθέσετε τα μέλη στο μητρώο μελών της.",
-      "add_to_census_error": "Σφάλμα κατά την προσθήκη μελών στο μητρώο",
-      "add_to_census_partial": "Ορισμένα μέλη δεν μπόρεσαν να προστεθούν.",
-      "add_to_census_success_one": "{{count}} μέλος προστέθηκε στο μητρώο",
-      "add_to_census_success_other": "{{count}} μέλη προστέθηκαν στο μητρώο",
-      "add_to_group": "Προσθήκη σε ομάδα",
-      "add_to_group_button_one": "Προσθήκη {{count}} μέλους",
-      "add_to_group_button_other": "Προσθήκη {{count}} μελών",
-      "add_to_group_confirmation_one": "Θα προσθέσετε {{count}} μέλος στην ομάδα «{{group}}».",
-      "add_to_group_confirmation_other": "Θα προσθέσετε {{count}} μέλη στην ομάδα «{{group}}».",
-      "add_to_group_description": "Επιλέξτε ομάδα για να προσθέσετε τα μέλη.",
-      "add_to_group_error": "Σφάλμα κατά την προσθήκη μελών στην ομάδα",
-      "add_to_group_success": "Τα μέλη προστέθηκαν στην ομάδα με επιτυχία",
+      "all_selected_one": "Όλα τα {{count, number}} είναι επιλεγμένα.",
+      "all_selected_other": "Όλα τα {{count, number}} είναι επιλεγμένα.",
       "bulk_delete": "Διαγραφή",
       "cancel": "Ακύρωση",
+      "clear_search": "Εκκαθάριση αναζήτησης",
+      "clear_selection": "Κατάργηση επιλογής",
       "clear_sort": "Κατάργηση ταξινόμησης",
-      "create_group": "Δημιουργία ομάδας",
-      "create_group_error": "Σφάλμα κατά τη δημιουργία ομάδας",
-      "create_group_form_description": "Δημιουργήστε μια νέα ομάδα από τα επιλεγμένα μέλη για να τα οργανώσετε για μελλοντικές ψηφοφορίες.",
-      "create_group_form_title": "Δημιουργία νέας ομάδας",
-      "create_group_success": "Η ομάδα δημιουργήθηκε με επιτυχία",
-      "delete": "Διαγραφή",
-      "delete_all": "Διαγραφή (Όλα)",
-      "edit": "Επεξεργασία",
-      "group_description": "Περιγραφή (προαιρετικό)",
-      "group_description_placeholder": "Πληκτρολογήστε μια σύντομη περιγραφή της ομάδας",
-      "group_members": "Επιλεγμένα μέλη",
-      "group_members_count_one": "Επιλέχθηκε {{count}} μέλος",
-      "group_members_count_other": "Επιλέχθηκαν {{count}} μέλη",
-      "group_name": "Όνομα ομάδας",
-      "manage_columns": "Διαχείριση στηλών",
-      "manage_columns_description": "Προσαρμόστε ποιες στήλες εμφανίζονται στον πίνακα μελών.",
-      "no_active_processes": "Δεν βρέθηκαν ενεργές διαδικασίες",
-      "no_filter_results": "Δεν βρέθηκαν μέλη με αυτά τα χαρακτηριστικά",
+      "close_card": "Κλείσιμο κάρτας {{name}}",
+      "count_one": "{{count, number}} μέλος",
+      "count_other": "{{count, number}} μέλη",
+      "count_of_one": "{{count, number}} μέλος από {{total, number}}",
+      "count_of_other": "{{count, number}} μέλη από {{total, number}}",
+      "delete_all": "Διαγραφή όλων των μελών",
+      "incomplete_email": "Ελλιπές email",
+      "left_all_selected": "Τώρα είναι επιλεγμένα μόνο τα μέλη της σελίδας.",
+      "more_actions": "Περισσότερες ενέργειες",
+      "no_contact": "Χωρίς email ή κινητό",
+      "no_email": "Χωρίς email",
+      "no_name": "Χωρίς όνομα",
       "no_results": "Δεν βρέθηκαν μέλη",
-      "remaining_members_one": "+{{count}} ακόμη",
-      "remaining_members_other": "+{{count}} ακόμη",
-      "search": "Αναζήτηση μελών...",
+      "number_column": "Αρ.",
+      "open_card": "Άνοιγμα κάρτας {{name}}",
+      "resolve_error": "Δεν ήταν δυνατή η ανάγνωση των επιλεγμένων μελών.",
+      "resolve_retry": "Δοκιμάστε ξανά",
+      "resolving": "Ετοιμάζονται τα μέλη…",
+      "search": "Όνομα, email, αριθμός, ταυτότητα ή ημερομηνία γέννησης",
+      "search_label": "Αναζήτηση μελών",
+      "search_locked": "Αποθηκεύστε ή απορρίψτε τις αλλαγές σας για να κάνετε αναζήτηση",
       "select_all": "Επιλογή όλων",
-      "select_group": "Επιλογή ομάδας",
-      "select_hint": "Επιλέξτε μέλη για μαζικές ενέργειες",
+      "select_all_census_one": "Επιλογή όλων των {{count, number}} σε αυτό το μητρώο",
+      "select_all_census_other": "Επιλογή όλων των {{count, number}} σε αυτό το μητρώο",
+      "select_all_matching_one": "Επιλογή όλων των {{count, number}} που ταιριάζουν",
+      "select_all_matching_other": "Επιλογή όλων των {{count, number}} που ταιριάζουν",
+      "select_all_members_one": "Επιλογή όλων των {{count, number}} μελών",
+      "select_all_members_other": "Επιλογή όλων των {{count, number}} μελών",
       "select_member": "Επιλογή {{name}}",
-      "select_process": "Επιλέξτε διαδικασία",
-      "selected_one": "Επιλεγμένα: <strong>{{count}} μέλος</strong>",
-      "selected_other": "Επιλεγμένα: <strong>{{count}} μέλη</strong>",
+      "selected_short_one": "{{count}} επιλεγμένο",
+      "selected_short_other": "{{count}} επιλεγμένα",
       "showing_members_one": "Εμφάνιση {{from, number}}–{{to, number}} από {{count, number}} μέλος",
       "showing_members_other": "Εμφάνιση {{from, number}}–{{to, number}} από {{count, number}} μέλη",
       "showing_results_one": "Εμφάνιση {{from, number}}–{{to, number}} από {{count, number}} αποτέλεσμα",
@@ -806,13 +1128,15 @@
       "sorted_by_asc": "Ταξινομημένα κατά {{column}}, αύξουσα σειρά",
       "sorted_by_desc": "Ταξινομημένα κατά {{column}}, φθίνουσα σειρά",
       "this_member": "αυτού του μέλους",
-      "toggle_column": "Εναλλαγή στήλης {{column}}"
+      "too_many": "Υπάρχουν πάρα πολλά μέλη για να προστεθούν σε μητρώο ή να διαγραφούν ταυτόχρονα. Περιορίστε τη λίστα σε λιγότερα μέλη.",
+      "too_many_census": "Υπάρχουν πάρα πολλά μέλη για να προστεθούν σε μητρώο. Περιορίστε τη λίστα σε λιγότερα μέλη."
     }
   },
   "membership_size": {
     "selector_label": "Μέγεθος μελών"
   },
   "menu": {
+    "close": "Κλείσιμο μενού",
     "collapse": "Σύμπτυξη μενού",
     "create": "Δημιουργία διαδικασίας",
     "dashboard": "Πίνακας ελέγχου",
@@ -834,14 +1158,29 @@
   "new_password_placeholder": "Πληκτρολογήστε τον νέο κωδικό πρόσβασής σας",
   "new_vote": "Νέα ψηφοφορία",
   "new_voting": "Νέα ψηφοφορία",
-  "no_results_filtering": "Το τρέχον φίλτρο αναζήτησης δεν επιστρέφει αποτελέσματα",
   "not_registred_yet": "Δεν έχετε λογαριασμό;",
   "oauth": {
+    "callback": {
+      "loading": "Σύνδεση…"
+    },
+    "error": {
+      "already_linked": "Αυτός ο λογαριασμός Google έχει ήδη συνδεθεί με άλλο λογαριασμό.",
+      "already_linked_self": "Το Google έχει ήδη συνδεθεί με αυτόν τον λογαριασμό.",
+      "denied": "Η σύνδεση μέσω Google ακυρώθηκε.",
+      "email_mismatch": "Αυτός ο λογαριασμός Google χρησιμοποιεί διαφορετικό email από αυτόν τον λογαριασμό.",
+      "expired": "Η σύνδεση άργησε πολύ ή ανοίχτηκε σε άλλη καρτέλα. Δοκιμάστε ξανά.",
+      "link_required": "Υπάρχει ήδη λογαριασμός με αυτό το email. Συνδεθείτε με τον κωδικό σας και συνδέστε το Google από τη σελίδα λογαριασμού σας.",
+      "maintenance": "Βρισκόμαστε σε προγραμματισμένη συντήρηση. Δοκιμάστε ξανά σε λίγα λεπτά.",
+      "server": "Κάτι πήγε στραβά. Δοκιμάστε ξανά.",
+      "title": "Η σύνδεση μέσω Google απέτυχε",
+      "unverified_email": "Το email του λογαριασμού σας Google δεν έχει επαληθευτεί."
+    },
     "link": {
       "action": "Σύνδεση λογαριασμού {{provider}}",
       "error": "Αποτυχία σύνδεσης παρόχου",
       "success": "Ο πάροχος συνδέθηκε με επιτυχία"
     },
+    "linked_existing": "Το Google συνδέθηκε τώρα με τον υπάρχοντα λογαριασμό σας.",
     "title": "Σύνδεση λογαριασμών",
     "unlink": {
       "action": "Αποσύνδεση {{provider}}",
@@ -957,7 +1296,6 @@
     "success": "Ο κωδικός πρόσβασης ενημερώθηκε με επιτυχία"
   },
   "passwords_do_not_match": "Οι κωδικοί πρόσβασης δεν ταιριάζουν",
-  "pause_vote": "Παύση ψηφοφορίας",
   "payment": {
     "stripe_unavailable": "Οι πληρωμές είναι προσωρινά μη διαθέσιμες. Δοκιμάστε ξανά αργότερα."
   },
@@ -967,7 +1305,6 @@
   },
   "please_check_email_to_verify": "Ελέγξτε το email σας για να επαληθεύσετε τον λογαριασμό σας",
   "preferences": "Προτιμήσεις",
-  "preview": "Προεπισκόπηση",
   "privacy_policy": "Πολιτική απορρήτου",
   "process": {
     "anonymity": {
@@ -988,7 +1325,6 @@
         "title": "Ιδιωτική ψήφος"
       }
     },
-    "census": "Μητρώο",
     "checkout": {
       "cancel_open": "Ακύρωση της εκκρεμούς πληρωμής",
       "check_again": "Νέος έλεγχος",
@@ -1053,22 +1389,20 @@
         "draft": "Πρόχειρο"
       }
     },
-    "created_by": "Δημιουργήθηκε από",
     "date": {
       "ended": "Ολοκληρώθηκε",
       "ends": "Λήγει",
-      "relative": "{{ date, relative(past: πριν από %time; future: σε %time) }}",
       "relative_inline": "{{ status }} {{ date, relative(past: πριν από %time; future: σε %time) }}",
       "starts": "Ξεκινά"
     },
     "extended_info": "Εκτεταμένες πληροφορίες",
     "is_invalid": "Αυτή η διαδικασία περιέχει λανθασμένα δεδομένα και επομένως είναι μη έγκυρη",
-    "no_description": "Δεν παρέχεται περιγραφή",
     "payment": {
       "error": {
         "census_growth_payment_in_progress": "Η πληρωμή μιας διαδικασίας ψηφοφορίας που χρησιμοποιεί αυτά τα μέλη βρίσκεται ακόμα σε επεξεργασία. Δοκιμάστε ξανά μόλις ολοκληρωθεί.",
         "census_growth_payment_required": "Τα μέλη αυτά θα αύξαναν το μητρώο μελών μιας διαδικασίας ψηφοφορίας πέρα από όσα έχουν πληρωθεί. Η επέκταση κοστίζει έως {{amount}} επιπλέον (χωρίς ΦΠΑ) και πρέπει να αγοραστεί πριν προσθέσετε αυτά τα μέλη.",
         "census_growth_payment_shortfall": "Τα μέλη αυτά θα αύξαναν το μητρώο μελών μιας διαδικασίας ψηφοφορίας πέρα από όσα έχουν πληρωθεί. Η επέκταση κοστίζει έως {{amount}} επιπλέον (χωρίς ΦΠΑ) και πρέπει να αγοραστεί πριν προσθέσετε αυτά τα μέλη. Το wallet σας δεν καλύπτει {{shortfall}} από αυτό το ποσό.",
+        "census_growth_payment_wallet_covers": "Τα μέλη αυτά θα αύξαναν το μητρώο μελών μιας διαδικασίας ψηφοφορίας πέρα από όσα έχουν πληρωθεί. Η επέκταση κοστίζει έως {{amount}} επιπλέον (χωρίς ΦΠΑ) και πρέπει να αγοραστεί πριν προσθέσετε αυτά τα μέλη. Το wallet σας την καλύπτει, οπότε χρεώνεται από το wallet χωρίς πληρωμή με κάρτα.",
         "census_growth_quote_required": "Αυτά τα μέλη θα αύξαναν το μητρώο μιας διαδικασίας ψηφοφορίας πάνω από 50.000 ψηφοφόρους, κάτι που απαιτεί εξατομικευμένη προσφορά. Επικοινωνήστε μαζί μας για να το αυξήσετε.",
         "census_growth_spend_cap_reached": "Αυτές οι θέσεις ψηφοφόρων θα υπερέβαιναν το ανώτατο όριο δαπάνης που όρισε ο οργανισμός ενοποίησης για αυτόν τον οργανισμό. Ο οργανισμός ενοποίησης πρέπει να το αυξήσει πρώτα.",
         "census_growth_wallet_insufficient": "Το wallet του οργανισμού ενοποίησης δεν καλύπτει το κόστος προσθήκης αυτών των μελών σε μια διαδικασία ψηφοφορίας. Ο οργανισμός ενοποίησης που διαχειρίζεται αυτόν τον οργανισμό πρέπει να φορτίσει πρώτα το wallet του.",
@@ -1233,17 +1567,9 @@
       "canceled": "Η διαδικασία ακυρώθηκε",
       "ended": "Ολοκληρώθηκε",
       "paused": "Η διαδικασία βρίσκεται σε παύση",
-      "paused_description": "Η ψηφοφορία δεν είναι διαθέσιμη αυτή τη στιγμή",
       "results": "Διαθέσιμα αποτελέσματα",
       "unknown": "Άγνωστο",
       "upcoming": "Προσεχής"
-    },
-    "success_modal": {
-      "btn": "Κλείσιμο",
-      "text": "<p>Η ψήφος σας έχει καταχωρηθεί με ασφάλεια και αποθηκεύτηκε με την τεχνολογία της Vocdoni. <verify>Μπορείτε να την επαληθεύσετε εδώ</verify>.</p>",
-      "text_no_id": "<p>Η ψήφος σας καταχωρήθηκε με επιτυχία.</p>",
-      "text_no_link": "<p>Η ψήφος σας έχει καταχωρηθεί με ασφάλεια και αποθηκεύτηκε με την τεχνολογία της Vocdoni.</p>",
-      "title": "Η ψήφος υποβλήθηκε!"
     },
     "summary": {
       "countdown": "{{days}}η : {{hours}}ω : {{minutes}}λ",
@@ -1265,19 +1591,10 @@
       "tech_verifiability": "<b>Επαληθευσιμότητα:</b> κάθε συμμετέχων μπορεί να ελέγξει ότι η ψήφος του καταγράφηκε και μετρήθηκε σωστά, χωρίς να διακυβεύεται η μυστικότητα της ψήφου.",
       "time_remaining": "Χρόνος που απομένει για ψηφοφορία",
       "time_until_start": "Χρόνος μέχρι την έναρξη",
-      "view_summary": "Παρακολούθηση της διαδικασίας",
       "votes_cast_one": "{{votes}} ψήφος",
       "votes_cast_other": "{{votes}} ψήφοι"
     },
-    "vote_failed": {
-      "close": "Κλείσιμο",
-      "none": "Δεν καταχωρίστηκε καμία απάντηση. Δοκιμάστε ξανά.",
-      "partial": "Ορισμένες απαντήσεις δεν καταχωρίστηκαν. Ψηφίστε ξανά για να σταλούν οι υπόλοιπες.",
-      "title": "Η ψήφος σας δεν ήταν δυνατό να καταχωριστεί"
-    },
     "voters": "Ψηφοφόροι",
-    "voting": "Επεξεργαζόμαστε την ψήφο σας. Θα διαρκέσει λίγα δευτερόλεπτα. Μην κλείσετε ή ανανεώσετε αυτή τη σελίδα.",
-    "voting_label": "Υποβολή της ψήφου σας",
     "voting_method": {
       "approval": "Έγκριση",
       "budget": "Κατανομή προϋπολογισμού",
@@ -1290,12 +1607,6 @@
   "process_actions": {
     "manage": "Διαχείριση στον πίνακα ελέγχου"
   },
-  "process_context": {
-    "clone_as_draft": "Αντιγραφή ως πρόχειρο",
-    "explorer": "Explorer",
-    "more_info": "Περισσότερες πληροφορίες",
-    "public_voting_page": "Δημόσια σελίδα ψηφοφορίας"
-  },
   "process_create": {
     "anonymity": {
       "title": "Ανώνυμη ψηφοφορία",
@@ -1303,6 +1614,10 @@
     },
     "auto_start": "Άμεση έναρξη",
     "basic_configuration": "Βασική ρύθμιση",
+    "blank_choice": {
+      "switch": "Προσθήκη επιλογής λευκής ψήφου",
+      "title": "Λευκή ψήφος"
+    },
     "census": {
       "auth_missing": {
         "action": "Ρύθμιση",
@@ -1310,18 +1625,19 @@
         "title": "Η ταυτοποίηση ψηφοφόρων δεν έχει ρυθμιστεί"
       },
       "auth_reset": {
-        "description": "Είχε ελεγχθεί με την προηγούμενη ομάδα. Οι επιλογές σας διατηρούνται: επιβεβαιώστε τις για αυτήν την ομάδα.",
+        "description": "Ελέγχθηκε με το προηγούμενο μητρώο μελών. Οι επιλογές σας διατηρούνται: επιβεβαιώστε τις για αυτό το μητρώο.",
         "title": "Η ταυτοποίηση ψηφοφόρων επαναφέρθηκε"
       },
       "group": {
-        "no_groups": "Για να ξεκινήσετε μια ψηφοφορία, πρέπει πρώτα να δημιουργήσετε μια ομάδα ψηφοφόρων με δικαίωμα ψήφου από το μητρώο μελών σας. <1>Δημιουργήστε μία εδώ</1>."
+        "no_groups": "Για να ξεκινήσετε μια ψηφοφορία, χρειάζεστε ένα μητρώο μελών: τη λίστα των μελών που μπορούν να ψηφίσουν. <1>Δημιουργήστε ένα στα Μέλη</1>."
       },
       "group_missing": {
-        "description": "Επιλέξτε μια ομάδα μελών, ρυθμίστε την ταυτοποίηση ψηφοφόρων και δημοσιεύστε ξανά.",
+        "description": "Επιλέξτε ένα μητρώο μελών, ρυθμίστε την ταυτοποίηση των ψηφοφόρων και δημοσιεύστε ξανά.",
         "title": "Επιλέξτε ποιοι μπορούν να ψηφίσουν"
       },
       "memberbase": {
-        "label": "Επιλέξτε μια ομάδα μελών για να δημιουργήσετε το μητρώο"
+        "empty_hint": "Ένα μητρώο χωρίς μέλη δεν μπορεί να χρησιμοποιηθεί για ψηφοφορία. Προσθέστε πρώτα μέλη σε αυτό.",
+        "label": "Επιλέξτε μητρώο μελών"
       },
       "status": {
         "ready": "Έτοιμο",
@@ -1336,7 +1652,7 @@
     "end_datetime": "Ημερομηνία και ώρα λήξης",
     "extra_configuration": "Πρόσθετη ρύθμιση",
     "group": {
-      "select": "Επιλέξτε ομάδα"
+      "select": "Επιλέξτε μητρώο μελών"
     },
     "groups": {
       "scroll_to_load": "Κάντε κύλιση για να φορτώσετε περισσότερα..."
@@ -1365,6 +1681,60 @@
     },
     "settings": "Ρυθμίσεις",
     "start_datetime": "Ημερομηνία και ώρα έναρξης",
+    "voter_layout": {
+      "description": "Επιλέξτε πότε ανοίγει κάθε ερώτηση και πώς τις διατρέχουν οι ψηφοφόροι.",
+      "edit": "Αλλαγή",
+      "layout": {
+        "label": "Πώς εμφανίζονται οι ερωτήσεις;",
+        "one_by_one": "Μία ανά οθόνη",
+        "one_by_one_help": "Οι ψηφοφόροι βλέπουν μία ερώτηση κάθε φορά και ψηφίζουν την καθεμία ξεχωριστά. Ιδανικό για πολλές ή μεγάλες ερωτήσεις.",
+        "together": "Όλες σε μία οθόνη",
+        "together_help": "Οι ψηφοφόροι βλέπουν όλες τις ερωτήσεις μαζί και υποβάλλουν τις απαντήσεις τους με μία κίνηση. Μια ερώτηση που μένει αναπάντητη είναι αποχή. Ιδανικό για λίγες σύντομες ερωτήσεις."
+      },
+      "locked": "Αυτό το προσχέδιο έχει ήδη αυτές τις ρυθμίσεις. Δεν μπορείτε να τις αλλάξετε εδώ.",
+      "opening": {
+        "label": "Ποιος ανοίγει τις ερωτήσεις;",
+        "paused": "Τις ανοίγω εγώ",
+        "paused_help": "Οι ερωτήσεις ξεκινούν σε παύση. Τις ανοίγετε και τις κλείνετε από τη σελίδα της ψηφοφορίας, μία μία ή σε ομάδες. Ιδανικό για μια συνάντηση σε πραγματικό χρόνο.",
+        "start": "Αυτόματα",
+        "start_help": "Όλες οι ερωτήσεις ανοίγουν στην αρχή και κλείνουν όταν λήγει η ψηφοφορία. Ιδανικό για ψηφοφορίες που διαρκούν αρκετές ημέρες."
+      },
+      "preview": {
+        "by_question_all": "Οι ψηφοφόροι μπορούν να περιηγηθούν σε όλες τις ερωτήσεις, μία ανά οθόνη, και να ψηφίσουν την καθεμία όσο είναι ανοιχτή. Οι ερωτήσεις σε παύση και οι κλειστές δείχνουν την κατάστασή τους.",
+        "by_question_together_all": "Οι ψηφοφόροι βλέπουν όλες τις ερωτήσεις σε μία οθόνη και ψηφίζουν τις ανοιχτές. Οι ερωτήσεις σε παύση και οι κλειστές δείχνουν την κατάστασή τους.",
+        "closed": "Κλειστή",
+        "example": "Ένα παράδειγμα με ενδεικτικές ερωτήσεις",
+        "hide": "Απόκρυψη προεπισκόπησης",
+        "one_by_one": "Οι ψηφοφόροι βλέπουν μία ερώτηση ανά οθόνη και ψηφίζουν την καθεμία ξεχωριστά ή απέχουν. Στο τέλος, μια σύνοψη δείχνει κάθε ερώτηση με την ψήφο τους και την απόδειξή της.",
+        "open": "Ανοιχτή τώρα",
+        "question": "Ερώτηση {{number}}",
+        "show": "Εμφάνιση προεπισκόπησης",
+        "step": "Ερώτηση {{current}} από {{total}}",
+        "title": "Τι βλέπουν οι ψηφοφόροι",
+        "together_all": "Οι ψηφοφόροι βλέπουν όλες τις ερωτήσεις σε μία οθόνη και υποβάλλουν τις απαντήσεις τους με μία κίνηση. Μια ερώτηση που μένει αναπάντητη είναι αποχή. Αν κλείσετε μια ερώτηση νωρίτερα, παραμένει ορατή στους ψηφοφόρους, χωρίς να μπορούν να την ψηφίσουν.",
+        "voted": "Ψηφίστηκε",
+        "waiting": "Δεν έχει ανοίξει ακόμη"
+      },
+      "save": "Αποθήκευση",
+      "summary": {
+        "layout": {
+          "label": "Πώς εμφανίζονται"
+        },
+        "opening": {
+          "label": "Άνοιγμα των ερωτήσεων",
+          "paused": "Όταν τις ανοίγω εγώ",
+          "start": "Όταν ξεκινά η ψηφοφορία"
+        }
+      },
+      "title": "Πώς βλέπουν οι ψηφοφόροι τις ερωτήσεις",
+      "usual": "Αυτή είναι η συνήθης ρύθμιση. Μπορείτε να την αλλάξετε μέχρι να δημοσιεύσετε."
+    },
+    "voter_results": {
+      "help_all": "Οι ψηφοφόροι βλέπουν το αποτέλεσμα κάθε ερώτησης μόλις την ψηφίσουν ή όταν κλείσει, και όλα τα αποτελέσματα όταν τελειώσει η ψηφοφορία. Τα αποτελέσματα που είναι κρυφά μέχρι το τέλος εμφανίζονται όταν τελειώσει η ψηφοφορία.",
+      "help_by_question": "Οι ψηφοφόροι βλέπουν το αποτέλεσμα κάθε ερώτησης μόλις την ψηφίσουν ή όταν κλείσει, και όλα τα αποτελέσματα όταν τελειώσει η ψηφοφορία.",
+      "help_by_question_hidden": "Με κρυφά αποτελέσματα, οι ψηφοφόροι θα τα δουν όλα όταν τελειώσει η ψηφοφορία.",
+      "label": "Εμφάνιση των αποτελεσμάτων στους ψηφοφόρους"
+    },
     "weight": {
       "equal": "Ένα άτομο, μία ψήφος",
       "title": "Δύναμη ψήφου",
@@ -1375,17 +1745,6 @@
       "accordion_title": "Επισύναψη βίντεο (προαιρετικό)",
       "title": "Βίντεο ζωντανής μετάδοσης"
     }
-  },
-  "process_list": {
-    "end_date": "Ημερομηνία λήξης",
-    "not_yet": "Όχι ακόμη",
-    "recount": "Επανακαταμέτρηση",
-    "results": "Αποτελέσματα",
-    "results_live": "Ζωντανά",
-    "start_date": "Ημερομηνία έναρξης",
-    "status": "Κατάσταση",
-    "title": "Τίτλος",
-    "type": "Τύπος"
   },
   "process_pdf": {
     "authentication": {
@@ -1495,6 +1854,8 @@
     "voting_process": {
       "card": {
         "abstain": "Αποχή",
+        "abstentions": "Ταυτοποιήθηκαν, δεν απάντησαν",
+        "blank_votes": "Λευκές ψήφοι",
         "item": "Σύνολο ψήφων",
         "option": "Επιλογή",
         "outcome_label": "Μέθοδος ψηφοφορίας",
@@ -1529,10 +1890,6 @@
       "paragraph_4": "Μόλις ολοκληρωθεί η διαδικασία ψηφοφορίας, τα τελικά αποτελέσματα και τα σχετικά αρχεία της διαδικασίας δεσμεύονται στο blockchain. Αυτό καθιστά τη διαδικασία ελέγξιμη και βοηθά να διασφαλιστεί ότι η δημοσιευμένη αναφορά μπορεί να συγκριθεί με τα δημόσια τεχνικά αρχεία."
     }
   },
-  "processes": {
-    "load_error": "Δεν ήταν δυνατή η φόρτωση των ψηφοφοριών",
-    "load_error_description": "Δοκιμάστε ξανά."
-  },
   "profile": {
     "error": "Αποτυχία ενημέρωσης προφίλ",
     "success": "Το προφίλ ενημερώθηκε με επιτυχία"
@@ -1542,26 +1899,14 @@
     "verify": "Επαληθεύστε στον εξερευνητή blockchain:",
     "verify_process": "Προβολή διαδικασίας"
   },
-  "questions_and_results": "Ερωτήσεις και αποτελέσματα",
   "registration_failed": "Η εγγραφή απέτυχε",
   "registration_successful": "Η εγγραφή ολοκληρώθηκε με επιτυχία",
   "remove_avatar": "Αφαίρεση άβαταρ",
   "reset_password_button": "Επαναφορά κωδικού πρόσβασης",
-  "result_visibility": "Ορατότητα αποτελεσμάτων",
   "results_state": {
-    "enabled": "Ενεργοποιημένο",
     "hidden_until_end": "Κρυφό μέχρι το τέλος",
-    "live_results": "Ζωντανά αποτελέσματα",
-    "live_results_tooltip": "Αυτή η ψηφοφορία εμφανίζει ζωντανά αποτελέσματα. Επειδή είναι ακόμη σε εξέλιξη, τα αποτελέσματα μπορεί να αλλάξουν πριν ολοκληρωθεί.",
-    "not_enabled": "Δεν είναι ενεργοποιημένο",
-    "results_available": "Αποτελέσματα διαθέσιμα",
-    "secret_until_end": "Αναμονή αποτελεσμάτων",
-    "secret_until_end_tooltip": "Τα αποτελέσματα είναι κρυφά και θα είναι διαθέσιμα μόνο όταν ολοκληρωθεί η ψηφοφορία"
+    "live_results": "Ζωντανά αποτελέσματα"
   },
-  "results_type": {
-    "title": "Τύπος ψηφοφορίας"
-  },
-  "resume_vote": "Συνέχιση",
   "role": {
     "full_access": {
       "badge": "(Πλήρης πρόσβαση)",
@@ -1569,7 +1914,7 @@
     },
     "manage_members_votes": {
       "badge": "(Διαχείριση μελών και ψηφοφοριών)",
-      "description": "Μπορεί να διαχειρίζεται μέλη, ομάδες, καταλόγους ψηφοφόρων και ψηφοφορίες."
+      "description": "Μπορεί να διαχειρίζεται μέλη, μητρώα μελών και ψηφοφορίες."
     },
     "read_only": {
       "badge": "(Μόνο ανάγνωση)",
@@ -1616,7 +1961,6 @@
   "signup_lastname": "Επώνυμο",
   "signup_subtitle": "Συμπληρώστε τα στοιχεία σας για να ξεκινήσετε",
   "signup_title": "Εγγραφή",
-  "start_date": "Ημερομηνία έναρξης",
   "start_time": "Ώρα έναρξης",
   "support": "Υποστήριξη",
   "support_chat": {
@@ -1646,7 +1990,6 @@
     "teaser_dismiss": "Απόρριψη",
     "whatsapp": "Συνομιλία στο WhatsApp"
   },
-  "switch_mode": "Μετάβαση σε λειτουργία {{ mode }}",
   "switch_organization": "Αλλαγή οργανισμού",
   "system": "Σύστημα",
   "team": {
@@ -1691,6 +2034,10 @@
   },
   "terms_of_service": "Όροι υπηρεσίας",
   "testimonials": {
+    "afa_collserola": {
+      "position": "Μέλος του διοικητικού συμβουλίου",
+      "text": "Στον σύλλογο οικογενειών (AFA) της Escola Collserola θέλαμε η εκλογή του διοικητικού συμβουλίου να φτάσει σε όλες τις οικογένειες, όχι μόνο σε όσες μπορούσαν να έρθουν στη συνέλευση. Κάθε οικογένεια έχει τις δικές της συνθήκες: ωράρια εργασίας, μικρά παιδιά, μετακινήσεις... Με το Vocdoni δώσαμε σε όλους τη δυνατότητα να ψηφίσουν εξ αποστάσεως, απλά και με ασφάλεια."
+    },
     "aguicat": {
       "company": "Associació de Guies Habilitats de Catalunya",
       "position": "Υπεύθυνος IT",
@@ -1734,9 +2081,17 @@
       "position": "Εθνική Γραμματέας Μελών, Αντικαταπιεστικού Αγώνα και Συναισθηματικής Ευεξίας",
       "text": "Εδώ και χρόνια εμπιστευόμαστε το Vocdoni γιατί μας προσφέρει ένα ασφαλές, ελέγξιμο και εύχρηστο σύστημα που μας επιτρέπει να οργανώνουμε ψηφοφορίες με όλες τις εγγυήσεις και προσαρμοσμένες στις ανάγκες της οργάνωσής μας."
     },
+    "foodcoop": {
+      "position": "Μέλος του Consell Rector",
+      "text": "Πολλά μέλη της FoodcoopBCN δεν μπορούν πάντα να έρθουν στη συνέλευση, λόγω δουλειάς, οικογενειακών υποχρεώσεων ή επειδή μένουν μακριά. Με την υβριδική ψηφοφορία, 30 μέλη παρακολούθησαν τη συνέλευση μέσω ζωντανής μετάδοσης και ψήφισαν με ασφάλεια από το σπίτι. Πρόκειται για φωνές που μια αμιγώς δια ζώσης συνέλευση θα είχε αφήσει εκτός."
+    },
     "granollers": {
       "position": "Υπεύθυνος επικοινωνίας",
       "text": "Στο «Granollers Primàries» κατανοούμε την ψηφιακή συμμετοχή ως βασικό εργαλείο για την επέκταση και διευκόλυνση της συμμετοχής των πολιτών. Γι' αυτό αναζητούσαμε μια πλατφόρμα που να εγγυάται ουδετερότητα, διαφάνεια και μέγιστη ασφάλεια στις διαδικασίες ψηφοφορίας. Το Vocdoni προσφέρει όλα αυτά και για τον λόγο αυτό το επιλέξαμε για τις εκλογές μας και σχεδιάζουμε να συνεχίσουμε να το χρησιμοποιούμε σε μελλοντικές διαβουλεύσεις."
+    },
+    "henza": {
+      "position": "Ιδρυτής",
+      "text": "Στη Henza αναζητούσαμε μια πλατφόρμα επαληθεύσιμης ψηφοφορίας με διεπαφή στα ισπανικά για τις συνελεύσεις των πελατών μας. Με το Vocdoni οργανώσαμε δύο ψηφοφορίες για έναν σύλλογο 76 μελών χωρίς κανένα πρόβλημα, και κάθε απορία μας λύθηκε την ίδια μέρα."
     },
     "icoes": {
       "company": "Σύλλογος Νοσηλευτών Σεβίλλης",
@@ -1760,24 +2115,24 @@
       "text": "Με το Vocdoni βρήκαμε μια πολύ καλή λύση, καθώς πρόκειται για μια ουδέτερη και επαληθεύσιμη υποδομή που εγγυόταν τόσο την ακεραιότητα της καταμέτρησης όσο και το απόρρητο των ψηφοφόρων. Αυτό επέτρεπε σε κάθε εκπαιδευτικό να ψηφίσει μόνο μία φορά με ασφάλεια και ανωνυμία."
     }
   },
-  "theme": "Θέμα",
-  "total_votes": "Σύνολο ψήφων",
-  "turnout": "Συμμετοχή",
   "uploaded_image_preview": "Προεπισκόπηση της εικόνας που ανέβηκε",
   "uploader": {
     "avatar_upload_failed": "Η μεταφόρτωση άβαταρ απέτυχε",
     "avatar_upload_success": "Το άβαταρ ανέβηκε",
-    "click_or_drag_and_drop": "<click>Κάντε κλικ για μεταφόρτωση ή σύρετε και αποθέστε</click><formats>(Επιτρεπόμενες μορφές: {{ formats, list }})</formats>",
+    "choose_file": "Επιλογή αρχείου",
     "click_or_drag_and_drop_image": "Μεταφόρτωση εικόνας",
-    "csv_row_limit_exceeded_one": "Αυτή η εισαγωγή θα οδηγήσει σε {{count}} συνολική γραμμή, υπερβαίνοντας το όριο των {{max}} μελών.",
-    "csv_row_limit_exceeded_other": "Αυτή η εισαγωγή θα οδηγήσει σε {{count}} συνολικές γραμμές, υπερβαίνοντας το όριο των {{max}} μελών.",
+    "csv_row_limit_exceeded_one": "Θα ξεπερνούσατε τα {{max}} μέλη: το αρχείο και η λίστα σας φτάνουν συνολικά τα {{count}}. Για να ξεπεράσετε τα {{max}}, μιλήστε πρώτα με την ομάδα του Vocdoni, από τη Βοήθεια.",
+    "csv_row_limit_exceeded_other": "Θα ξεπερνούσατε τα {{max}} μέλη: το αρχείο και η λίστα σας φτάνουν συνολικά τα {{count}}. Για να ξεπεράσετε τα {{max}}, μιλήστε πρώτα με την ομάδα του Vocdoni, από τη Βοήθεια.",
+    "drag_here": "Σύρετε το αρχείο εδώ",
     "drop_here": "Αποθέστε το αρχείο εδώ",
     "error": {
       "invalid_image_type": "Αυτός ο τύπος αρχείου δεν υποστηρίζεται. Ανεβάστε μια εικόνα .png ή .jpg.",
       "too_many_files": "Ανεβάστε ένα αρχείο τη φορά."
     },
+    "formats": "Μορφές: {{formats, list}}",
     "image_upload_failed": "Η μεταφόρτωση εικόνας απέτυχε",
     "image_upload_success": "Η εικόνα ανέβηκε",
+    "or": "ή",
     "upload_failed": "Η μεταφόρτωση απέτυχε"
   },
   "use_read_more": {
@@ -1821,8 +2176,284 @@
   "vote": {
     "anonymous_receipt": "Ανώνυμη ψήφος: αποθηκεύστε αυτή την απόδειξη τώρα, η πλατφόρμα δεν μπορεί να σας την εμφανίσει ξανά."
   },
-  "vote_information": "Πληροφορίες ψηφοφορίας",
-  "vote_overwrite": "Αλλαγή ψήφου",
+  "voter": {
+    "actions_label": "Ενέργειες ψηφοφορίας",
+    "agenda": "Ερωτήσεις προς ψήφιση",
+    "answer": {
+      "ranked_item": "{{position}}. {{label}}"
+    },
+    "back": "Πίσω",
+    "canceled": {
+      "body": "Ο οργανισμός ακύρωσε αυτή την ψηφοφορία. Δεν μπορείτε να ψηφίσετε και δεν θα υπάρξουν αποτελέσματα.",
+      "card_body": "Η ψήφος σας δεν θα καταμετρηθεί. Αν ο οργανισμός τη συγκαλέσει ξανά, θα λάβετε νέο σύνδεσμο.",
+      "card_title": "Αν είχατε ήδη ψηφίσει"
+    },
+    "checking": "Έλεγχος των στοιχείων σας",
+    "closed": {
+      "no_vote_found": "Δεν βρήκαμε καμία ψήφο σας σε αυτή την ψηφοφορία.",
+      "not_cast": "Η ψήφος σας δεν καταγράφηκε πριν κλείσει η ψηφοφορία.",
+      "partly_cast_one": "Μόνο {{count}} από τις {{total}} απαντήσεις σας καταγράφηκε πριν κλείσει η ψηφοφορία.",
+      "partly_cast_other": "Μόνο {{count}} από τις {{total}} απαντήσεις σας καταγράφηκαν πριν κλείσει η ψηφοφορία.",
+      "partly_unconfirmed_one": "Επιβεβαιώθηκε ότι {{count}} από τις {{total}} απαντήσεις σας έχει καταγραφεί. Οι υπόλοιπες δεν επιβεβαιώθηκαν πριν κλείσει η ψηφοφορία και μπορεί να έχουν καταγραφεί κι αυτές: ελέγξτε την ψήφο σας για να το μάθετε.",
+      "partly_unconfirmed_other": "Επιβεβαιώθηκε ότι {{count}} από τις {{total}} απαντήσεις σας έχουν καταγραφεί. Οι υπόλοιπες δεν επιβεβαιώθηκαν πριν κλείσει η ψηφοφορία και μπορεί να έχουν καταγραφεί κι αυτές: ελέγξτε την ψήφο σας για να το μάθετε.",
+      "turnout_one": "Ψήφισε {{count}} από {{total}} άτομα.",
+      "turnout_other": "Ψήφισαν {{count}} από {{total}} άτομα.",
+      "turnout_any_one": "Ψήφισε τουλάχιστον {{count}} από {{total}} άτομα.",
+      "turnout_any_other": "Ψήφισαν τουλάχιστον {{count}} από {{total}} άτομα.",
+      "turnout_any_count_one": "Ψήφισε τουλάχιστον {{count}} άτομο.",
+      "turnout_any_count_other": "Ψήφισαν τουλάχιστον {{count}} άτομα.",
+      "turnout_count_one": "Ψήφισε {{count}} άτομο.",
+      "turnout_count_other": "Ψήφισαν {{count}} άτομα.",
+      "unconfirmed": "Δεν ήταν δυνατό να επιβεβαιωθεί η ψήφος σας πριν κλείσει η ψηφοφορία. Μπορεί να έχει καταγραφεί: ελέγξτε την ψήφο σας για να το μάθετε."
+    },
+    "code": {
+      "label": "Κωδικός μίας χρήσης",
+      "resend": "Δεν τον λάβατε; <resend>Στείλτε τον ξανά</resend>.",
+      "resend_wait_one": "Μπορείτε να τον ζητήσετε ξανά σε {{count}} δευτερόλεπτο.",
+      "resend_wait_other": "Μπορείτε να τον ζητήσετε ξανά σε {{count}} δευτερόλεπτα.",
+      "resend_wait_minutes_one": "Μπορείτε να τον ζητήσετε ξανά σε {{count}} λεπτό.",
+      "resend_wait_minutes_other": "Μπορείτε να τον ζητήσετε ξανά σε {{count}} λεπτά.",
+      "resent": "Σας στείλαμε ξανά τον κωδικό σας.",
+      "same_code": "Αν τον ζητήσετε ξανά, θα σας στείλουμε τον ίδιο κωδικό. Αυτός που έχετε ήδη εξακολουθεί να ισχύει.",
+      "sent_to": "Τον στείλαμε στο {{contact}}.",
+      "spam_hint": "Αν επιλέξατε email, ελέγξτε και τον φάκελο ανεπιθύμητης αλληλογραφίας.",
+      "title": "Εισαγάγετε τον κωδικό που σας στείλαμε"
+    },
+    "continue": "Συνέχεια",
+    "credit": {
+      "brand": "Vocdoni",
+      "text": "Ψηφοφορία με το"
+    },
+    "identify": {
+      "cert_contact_help": "Εισαγάγετε το email ή το τηλέφωνο που έχουν καταχωρηθεί για αυτή την ψηφοφορία. Θα σας στείλουμε έναν κωδικό για να επιβεβαιώσουμε ότι είστε εσείς.",
+      "cert_help": "Συνδεθείτε με το ψηφιακό σας πιστοποιητικό για να ψηφίσετε.",
+      "failed": "Δεν καταφέραμε να σας ταυτοποιήσουμε. Δοκιμάστε ξανά σε λίγο.",
+      "field_required": "Συμπληρώστε αυτό το πεδίο.",
+      "help": "Ταυτοποιηθείτε για να ψηφίσετε.",
+      "mismatch": "Δεν βρήκαμε κανέναν με αυτά τα στοιχεία στον κατάλογο ψηφοφόρων αυτής της ψηφοφορίας. Ελέγξτε τα και δοκιμάστε ξανά.",
+      "retry": "Δοκιμάστε ξανά",
+      "session_expired": "Η συνεδρία σας έληξε. Ταυτοποιηθείτε ξανά.",
+      "terms": "Έχω διαβάσει και αποδέχομαι τους <terms>όρους</terms> και την <privacy>πολιτική απορρήτου</privacy>.",
+      "terms_required": "Αποδεχτείτε τους όρους για να συνεχίσετε."
+    },
+    "language": {
+      "cancel": "Συνέχεια ψηφοφορίας",
+      "confirm": "Αλλαγή γλώσσας",
+      "confirm_body": "Με την αλλαγή γλώσσας ξεκινάτε από την αρχή: θα ταυτοποιηθείτε και θα απαντήσετε ξανά.",
+      "confirm_title": "Αλλαγή γλώσσας;",
+      "label": "Γλώσσα: {{language}}"
+    },
+    "not_eligible": {
+      "body": "Ταυτοποιηθήκατε σωστά, αλλά δεν είστε στη λίστα των ατόμων που μπορούν να ψηφίσουν.",
+      "card_body": "Επικοινωνήστε με {{organization}}. Μόνο ο οργανισμός μπορεί να σας προσθέσει στον κατάλογο ψηφοφόρων.",
+      "card_title": "Πιστεύετε ότι πρόκειται για λάθος;",
+      "title": "Δεν έχετε δικαίωμα ψήφου σε αυτή την ψηφοφορία"
+    },
+    "paused": {
+      "notice_body": "Μην κλείσετε τη σελίδα: θα μπορέσετε να συνεχίσετε όταν συνεχιστεί η ψηφοφορία.",
+      "notice_end": "Η ψηφοφορία κλείνει {{date}} στις {{time}}.",
+      "notice_title": "Η ψηφοφορία σταμάτησε προσωρινά."
+    },
+    "progress": {
+      "question": "Ερώτηση {{current}} από {{total}}",
+      "room_none_one": "Καμία ερώτηση ανοιχτή. {{count}} από {{total}} κλειστή",
+      "room_none_other": "Καμία ερώτηση ανοιχτή. {{count}} από {{total}} κλειστές",
+      "room_open": "Ερώτηση {{current}} από {{total}}, ανοιχτή τώρα"
+    },
+    "question": {
+      "approval_over": "Επιλέξτε το πολύ {{max}}. Αφαιρέστε τις επιπλέον για να συνεχίσετε.",
+      "blank": "Λευκή ψήφος",
+      "can_leave": "Μπορείτε να το αφήσετε έτσι.",
+      "chosen_one": "{{count}} από {{max}} επιλεγμένη.",
+      "chosen_other": "{{count}} από {{max}} επιλεγμένες.",
+      "help_approval": "Επιλέξτε όλες τις επιλογές που εγκρίνετε.",
+      "help_approval_cap_one": "Επιλέξτε έως {{count}} επιλογή με την οποία συμφωνείτε.",
+      "help_approval_cap_other": "Επιλέξτε έως {{count}} επιλογές με τις οποίες συμφωνείτε.",
+      "help_exact_one": "Επιλέξτε {{count}} επιλογή.",
+      "help_exact_other": "Επιλέξτε {{count}} επιλογές.",
+      "help_multiple_one": "Επιλέξτε έως {{count}} επιλογή.",
+      "help_multiple_other": "Επιλέξτε έως {{count}} επιλογές.",
+      "help_range": "Επιλέξτε από {{min}} έως {{max}} επιλογές.",
+      "help_ranked": "Επιλέξτε τις με σειρά προτίμησης. Επιλέξτε ξανά μία για να την αφαιρέσετε.",
+      "help_single": "Επιλέξτε μία απάντηση.",
+      "missing_one": "Λείπει {{count}}.",
+      "missing_other": "Λείπουν {{count}}.",
+      "rank_position": "Στη θέση {{position}} από {{total}}. Πατήστε για να την αφαιρέσετε.",
+      "rank_unranked": "Χωρίς σειρά ακόμη. Πατήστε για να την τοποθετήσετε στη θέση {{position}}."
+    },
+    "receipt": {
+      "anonymous_warning": "<strong>Ανώνυμη ψήφος:</strong> αποθηκεύστε αυτό το αποδεικτικό τώρα, η πλατφόρμα δεν θα μπορεί να σας το εμφανίσει ξανά.",
+      "card_note_one": "Σας επιτρέπει να ελέγξετε ότι η ψήφος σας καταμετρήθηκε, χωρίς να αποκαλύπτει τι ψηφίσατε.",
+      "card_note_other": "Ένας κωδικός ανά απάντηση. Σας επιτρέπουν να ελέγξετε ότι καταμετρήθηκαν, χωρίς να αποκαλύπτουν τι ψηφίσατε.",
+      "card_note_anonymous_one": "Σας επιτρέπει να επαληθεύσετε ότι η ψήφος σας καταμετρήθηκε, χωρίς να αποκαλύπτει τι ψηφίσατε.",
+      "card_note_anonymous_other": "Ένας κωδικός ανά απάντηση. Σας επιτρέπουν να επαληθεύσετε ότι καταμετρήθηκαν, χωρίς να αποκαλύπτουν τι ψηφίσατε.",
+      "card_title": "Το αποδεικτικό σας",
+      "copied": "Αντιγράφηκε",
+      "copied_announce": "Οι κωδικοί αντιγράφηκαν στο πρόχειρο.",
+      "copy": "Αντιγραφή των κωδικών",
+      "copy_code": "{{code}}: αντιγραφή ολόκληρου του κωδικού του {{question}}",
+      "copy_failed": "Η αντιγραφή απέτυχε",
+      "copy_failed_announce": "Δεν ήταν δυνατή η αντιγραφή των κωδικών. Κατεβάστε τους αντ' αυτού.",
+      "download": "Λήψη",
+      "file_name": "αποδεικτικό",
+      "help_one": "Επιβεβαιώθηκε: η απάντησή σας έχει καταχωριστεί. Μπορείτε να κλείσετε τη σελίδα.",
+      "help_other": "Επιβεβαιώθηκε: οι {{count}} απαντήσεις έχουν καταχωριστεί. Μπορείτε να κλείσετε τη σελίδα.",
+      "help_anonymous_one": "Επιβεβαιώθηκε: η απάντησή σας έχει καταχωριστεί.",
+      "help_anonymous_other": "Επιβεβαιώθηκε: οι {{count}} απαντήσεις έχουν καταχωριστεί.",
+      "title": "Η ψήφος υποβλήθηκε. Ευχαριστούμε."
+    },
+    "results": {
+      "check_vote": "Ελέγξτε την ψήφο σας",
+      "closed": "Έληξε",
+      "closed_on": "Έληξε {{date}} στις {{time}}",
+      "counting_help": "Τα τελικά αποτελέσματα θα εμφανιστούν εδώ μόλις καταμετρηθούν. Δεν χρειάζεται να ανανεώσετε τη σελίδα.",
+      "counting_help_secret": "Τα αποτελέσματα θα εμφανιστούν εδώ μόλις καταμετρηθούν. Δεν χρειάζεται να ανανεώσετε τη σελίδα.",
+      "counting_last": "Τελευταία αποτελέσματα πριν από την καταμέτρηση. Μπορεί ακόμη να αλλάξουν.",
+      "counting_title": "Καταμέτρηση των ψήφων",
+      "final_title": "Τελικά αποτελέσματα",
+      "hidden_card_body": "Δεν χρειάζεται να κάνετε κάτι άλλο. Μπορείτε να κλείσετε τη σελίδα και να επιστρέψετε {{day}}.",
+      "hidden_help": "Τα αποτελέσματα θα εμφανιστούν εδώ ακριβώς όταν κλείσει η ψηφοφορία, {{date}} στις {{time}}.",
+      "kind_approval": "Ψηφοφορία έγκρισης",
+      "kind_multiple_one": "Έως {{count}} επιλογή",
+      "kind_multiple_other": "Έως {{count}} επιλογές",
+      "kind_ranked": "Σειρά προτίμησης, σε βαθμούς",
+      "kind_single": "Μία επιλογή",
+      "no_votes": "Δεν υπάρχουν ακόμη ψήφοι.",
+      "no_votes_final": "Δεν δόθηκε καμία ψήφος.",
+      "not_counted": "Δεν έχει καταμετρηθεί ακόμη.",
+      "not_counted_final": "Δεν υπάρχει αποτέλεσμα για εμφάνιση.",
+      "of_vote": "{{title}}{{stop}}",
+      "provisional_note": "Η ψηφοφορία είναι ακόμη ανοιχτή και αυτά τα αποτελέσματα μπορεί να αλλάξουν.",
+      "provisional_title": "Προσωρινά αποτελέσματα",
+      "show": "Εμφάνιση αποτελεσμάτων",
+      "turnout_one": "Ψήφισε {{count}} άτομο.",
+      "turnout_other": "Ψήφισαν {{count}} άτομα.",
+      "turnout_any_one": "Ψήφισε τουλάχιστον {{count}} άτομο.",
+      "turnout_any_other": "Ψήφισαν τουλάχιστον {{count}} άτομα.",
+      "turnout_any_share_one": "Ψήφισε τουλάχιστον {{count}} από {{total}} άτομα ({{percent}}%).",
+      "turnout_any_share_other": "Ψήφισαν τουλάχιστον {{count}} από {{total}} άτομα ({{percent}}%).",
+      "turnout_share_one": "Ψήφισε {{count}} από {{total}} άτομα ({{percent}}%).",
+      "turnout_share_other": "Ψήφισαν {{count}} από {{total}} άτομα ({{percent}}%)."
+    },
+    "review": {
+      "cast": "Υποβολή ψήφου",
+      "note": "Μετά την υποβολή δεν μπορεί να αλλάξει.",
+      "retry": "Δοκιμάστε ξανά"
+    },
+    "room": {
+      "fold_closed": "Ερωτήσεις {{from}} έως {{to}}",
+      "fold_closed_note": "Κλειστές.",
+      "fold_more_one": "{{count}} ακόμη ερώτηση",
+      "fold_more_other": "{{count}} ακόμη ερωτήσεις",
+      "fold_more_note": "Από την {{from}} έως την {{to}}.",
+      "kicker_set": "Οι ερωτήσεις ανοίγουν μαζί.",
+      "late_help": "Η ψήφος σας έφτασε αφού η ερώτηση είχε κλείσει και δεν καταμετρήθηκε.",
+      "late_title": "Η ψήφος σας έφτασε πολύ αργά",
+      "live": "Ζωντανά. Ενημερώνεται μόνη της.",
+      "lost_help": "Η ψήφος σας εγκρίθηκε, αλλά δεν έφτασε στο μητρώο και αυτή η συσκευή δεν μπορεί να την ξαναστείλει. Επικοινωνήστε με τον οργανισμό.",
+      "lost_help_several": "Οι ψήφοι σας εγκρίθηκαν, αλλά δεν έφτασαν στο μητρώο και αυτή η συσκευή δεν μπορεί να τις ξαναστείλει. Επικοινωνήστε με τον οργανισμό.",
+      "lost_title": "Παρουσιάστηκε σφάλμα κατά την αποστολή της ψήφου σας",
+      "lost_title_several": "Παρουσιάστηκε σφάλμα κατά την αποστολή των ψήφων σας",
+      "none_body": "Όταν ανοίξει κάποια, θα εμφανιστεί εδώ από μόνη της. Δεν χρειάζεται να ανανεώσετε τη σελίδα.",
+      "none_title": "Αυτή τη στιγμή δεν είναι ανοιχτή καμία ερώτηση",
+      "not_started_line": "Δεν έχει ξεκινήσει ακόμη",
+      "note_weighted": "Η ψήφος σας μετράει {{weight}}. Μόλις υποβληθεί, δεν μπορεί να αλλάξει.",
+      "open_label": "Ερώτηση {{number}}, ανοιχτή τώρα",
+      "open_now": "Ερωτήσεις ανοιχτές τώρα: {{numbers}}",
+      "open_title": "Μια ερώτηση είναι ανοιχτή",
+      "open_title_set": "Οι ερωτήσεις είναι ανοιχτές",
+      "paused_title_set": "Αυτές οι ερωτήσεις είναι σε παύση",
+      "read_prev": "Προηγούμενη ερώτηση",
+      "result_provisional": "Προσωρινό αποτέλεσμα",
+      "result_title": "Αποτέλεσμα",
+      "show_them": "Εμφάνισή τους",
+      "state": {
+        "canceled": "Ακυρωμένη",
+        "closed": "Κλειστή",
+        "closed_late": "Κλειστή. Η ψήφος σας έφτασε πολύ αργά.",
+        "closed_lost": "Κλειστή. Σφάλμα: η ψήφος σας δεν καταγράφηκε.",
+        "closed_missed": "Κλειστή. Δεν την ψηφίσατε.",
+        "closed_unknown": "Κλειστή. Δεν ήταν δυνατό να επιβεβαιωθεί η ψήφος σας.",
+        "closed_voted": "Κλειστή. Ψηφίσατε.",
+        "open": "Ανοιχτή τώρα",
+        "open_lost": "Ανοιχτή. Σφάλμα: η ψήφος σας δεν καταγράφηκε.",
+        "open_skipped": "Ανοιχτή. Δεν την ψηφίσατε.",
+        "open_voted": "Ψηφίσατε. Αναμονή για το κλείσιμό της.",
+        "paused": "Σε παύση",
+        "voted": "Ψηφίστηκε",
+        "waiting": "Δεν έχει ανοίξει ακόμη"
+      },
+      "unconfirmed_help": "Παρουσιάστηκε σφάλμα σύνδεσης κατά την αποστολή. Ενδέχεται να έχει καταγραφεί.",
+      "unconfirmed_title": "Δεν μπορέσαμε να επιβεβαιώσουμε την ψήφο σας",
+      "vote_question": "Ψηφίστε την ερώτηση {{number}}",
+      "voted_elsewhere": "Είχατε ήδη ψηφίσει σε αυτή την ερώτηση από άλλη συσκευή.",
+      "will_abstain": "Θα απέχετε από αυτή την ερώτηση. Μπορείτε να την ψηφίσετε όσο παραμένει ανοιχτή.",
+      "will_vote": "Θα ψηφίσετε: <answer>{{answer}}</answer>",
+      "you_voted": "Ψηφίσατε: <answer>{{answer}}</answer>"
+    },
+    "sending": {
+      "authorizing": "Εξουσιοδότηση της ψήφου",
+      "confirming_one": "Επιβεβαίωση ότι έφτασε",
+      "confirming_other": "Επιβεβαίωση ότι έφτασαν",
+      "hint": "Μην κλείσετε αυτή τη σελίδα. Αν διακοπεί η σύνδεση, θα τη στείλουμε ξανά αυτόματα.",
+      "sending_one": "Αποστολή της απάντησης",
+      "sending_other": "Αποστολή των {{count}} απαντήσεων",
+      "title": "Καταχωρίζουμε την ψήφο σας"
+    },
+    "sign_out": "Αποσύνδεση",
+    "status": {
+      "canceled": "Ακυρώθηκε",
+      "open_until": "Ανοιχτή έως {{date}} στις {{time}}",
+      "paused": "Σε παύση"
+    },
+    "unavailable": {
+      "body": "Η σελίδα θα δοκιμάσει ξανά αυτόματα.",
+      "refused_body": "Η σελίδα δεν μπορεί να επιβεβαιώσει ότι βρίσκεστε στον κατάλογο ψηφοφόρων αυτής της ψηφοφορίας. Φορτώστε ξανά τη σελίδα αργότερα ή επικοινωνήστε με τον οργανισμό, αν πιστεύετε ότι πρόκειται για λάθος.",
+      "title": "Αυτή η ψηφοφορία δεν μπορεί να εμφανιστεί αυτή τη στιγμή"
+    },
+    "upcoming": {
+      "card_body": "Επιστρέψτε σε αυτή τη σελίδα όταν ανοίξει.",
+      "card_title": "Δεν μπορείτε να ψηφίσετε ακόμη",
+      "sentence": "Η ψηφοφορία ανοίγει {{startDate}} στις {{startTime}} και κλείνει {{endDate}} στις {{endTime}}."
+    },
+    "verify": {
+      "error_format": "Αυτός ο κωδικός δεν έχει τη σωστή μορφή. Αντιγράψτε τον ολόκληρο από το αποδεικτικό.",
+      "error_incomplete": "Αυτός ο κωδικός δεν είναι πλήρης. Αντιγράψτε τον ολόκληρο από το αποδεικτικό, χωρίς αποσιωπητικά.",
+      "field_label": "Κωδικός αποδεικτικού",
+      "help": "Επικολλήστε έναν από τους κωδικούς του αποδεικτικού που αποθηκεύσατε όταν ψηφίσατε. Υπάρχει ένας ανά ερώτηση: μπορείτε να τους επαληθεύσετε έναν έναν.",
+      "hint": "Ο Explorer θα ανοίξει σε νέα καρτέλα. Δεν χρειάζεται να ταυτοποιηθείτε.",
+      "submit": "Επαλήθευση στον Explorer",
+      "title": "Επαληθεύστε το αποδεικτικό σας"
+    },
+    "voted": {
+      "anonymous_card_note": "Εμφανίστηκε όταν ολοκληρώσατε την ψήφο σας. Με αυτούς τους κωδικούς μπορείτε να επαληθεύσετε στον Explorer ότι η ψήφος σας καταμετρήθηκε.",
+      "anonymous_card_note_no_explorer": "Εμφανίστηκε όταν ολοκληρώσατε την ψηφοφορία. Φυλάξτε αυτούς τους κωδικούς: είναι η απόδειξη της ψήφου σας.",
+      "anonymous_help": "Η ψηφοφορία είναι ανώνυμη: η πλατφόρμα δεν γνωρίζει ποια ψήφος είναι δική σας, γι' αυτό δεν μπορεί να την επιβεβαιώσει ούτε να την εμφανίσει από αυτή τη συσκευή.",
+      "anonymous_title": "Η ψήφος σας έχει ήδη εγκριθεί",
+      "body": "Δεν μπορείτε να ψηφίσετε ξανά.",
+      "title": "Έχετε ήδη ψηφίσει"
+    },
+    "walk": {
+      "abstain": "Αποχή από αυτή την ερώτηση",
+      "abstain_note": "Η αποχή δεν στέλνει τίποτα. Μπορείτε να ψηφίσετε αυτή την ερώτηση όσο παραμένει ανοιχτή.",
+      "next": "Επόμενη",
+      "not_votable": "Η ερώτηση {{number}} δεν μπορεί να ψηφιστεί τώρα.",
+      "opened": "Η ερώτηση {{number}} είναι ανοιχτή",
+      "opened_many_one": "{{count}} ερώτηση είναι ανοιχτή",
+      "opened_many_other": "{{count}} ερωτήσεις είναι ανοιχτές",
+      "question_number": "Ερώτηση {{number}}",
+      "summary": "Σύνοψη",
+      "summary_note_one": "Το αποδεικτικό παρακάτω σας επιτρέπει να ελέγξετε ότι η ψήφος σας καταμετρήθηκε, χωρίς να αποκαλύπτει τι ψηφίσατε.",
+      "summary_note_other": "Τα αποδεικτικά παρακάτω σας επιτρέπουν να ελέγξετε ότι οι ψήφοι σας καταμετρήθηκαν, χωρίς να αποκαλύπτουν τι ψηφίσατε.",
+      "to_summary": "Μετάβαση στη σύνοψη",
+      "view_question": "Εμφάνιση ερώτησης",
+      "view_question_label": "Εμφάνιση ερώτησης {{number}}",
+      "vote": "Ψηφίστε"
+    },
+    "welcome": {
+      "lead": "Αυτές είναι οι ερωτήσεις αυτής της ψηφοφορίας."
+    }
+  },
   "voter_anonymity": "Ανωνυμία ψηφοφόρων",
   "voter_auth": {
     "anonymity": "Ανωνυμία ψήφου: {{ mode }}",
@@ -1830,7 +2461,16 @@
       "configure": "Ρύθμιση ταυτοποίησης ψηφοφόρων",
       "edit": "Επεξεργασία ταυτοποίησης ψηφοφόρων"
     },
+    "cert": {
+      "description": "Voters sign in with their Spanish personal certificate (FNMT, idCAT…), which proves their DNI/NIE.",
+      "label": "Digital certificate",
+      "missing_label": "a valid DNI/NIE",
+      "missing_members_one": "{{count}} member can't sign in: they're missing {{fields}}.",
+      "missing_members_other": "{{count}} members can't sign in: they're missing {{fields}}.",
+      "not_a_certificate": "Voters need a certificate already installed: idCAT Mòbil and Cl@ve are not certificates."
+    },
     "code": {
+      "demo_sms_note": "Σε αυτό το demo, η αποστολή SMS είναι περιορισμένη. Οι αριθμοί δοκιμής που αρχίζουν με {{prefix}} λειτουργούν πάντα: ο κωδικός τους είναι τα τελευταία 6 ψηφία του αριθμού.",
       "description": "Πριν από την ψηφοφορία, στέλνουμε έναν 6ψήφιο κωδικό στο email ή στο τηλέφωνο του ψηφοφόρου. Αποδεικνύει ότι τα κατέχει, ώστε κανείς να μην μπορεί να ψηφίσει με τα στοιχεία κάποιου άλλου.",
       "email_description": "Αποστέλλεται στο email που υπάρχει στον κατάλογο μελών σας.",
       "email_label": "Email",
@@ -1859,7 +2499,7 @@
       "group_summary_other": "{{group}} · {{count}} μέλη",
       "title": "Πώς θα συνδέονται οι ψηφοφόροι;"
     },
-    "no_group_description": "Επιλέξτε πρώτα μια ομάδα για να ρυθμίσετε την ταυτοποίηση.",
+    "no_group_description": "Επιλέξτε πρώτα ένα μητρώο μελών για να ρυθμίσετε την ταυτοποίηση.",
     "password_needs_another_credential": "Ο κωδικός πρόσβασης από μόνος του δεν μπορεί να ταυτοποιήσει τους ψηφοφόρους. Επιλέξτε και ένα ακόμη στοιχείο ή στείλτε κωδικό μίας χρήσης.",
     "pending": {
       "description": "Επιλέξτε ποια στοιχεία μέλους πρέπει να εισαγάγουν οι ψηφοφόροι για να ψηφίσουν, όπως ο αριθμός ταυτότητας ή ο αριθμός μέλους τους.",
@@ -1873,6 +2513,8 @@
     },
     "protection": {
       "basic_risk": "Όποιος γνωρίζει αυτά τα στοιχεία θα μπορούσε να ψηφίσει στη θέση ενός μέλους.",
+      "cert": "A personal certificate proves the voter: someone would need a member's certificate to vote in their place.",
+      "cert_code": "Someone would need a member's personal certificate and their email or phone to vote in their place.",
       "good_code_risk": "Όποιος μπορεί να ανοίξει το email ή το τηλέφωνο ενός μέλους θα μπορούσε να ψηφίσει στη θέση του.",
       "good_details_risk": "Κάποιος θα χρειαζόταν αρκετά στοιχεία, τουλάχιστον ένα από αυτά ιδιωτικό, για να ψηφίσει στη θέση ενός μέλους.",
       "label": "Προστασία",
@@ -1889,6 +2531,7 @@
       "surname": "Smith"
     },
     "save": {
+      "anyway": "Save anyway",
       "failed": "Οι ρυθμίσεις σύνδεσης δεν αποθηκεύτηκαν",
       "submit": "Αποθήκευση",
       "unchecked": "Αποθηκεύτηκε, αλλά δεν μπορέσαμε να ελέγξουμε τον κατάλογο μελών σας"
@@ -1907,10 +2550,12 @@
       "retry": "Έλεγχος ξανά",
       "unavailable": "Δεν μπορέσαμε να ελέγξουμε τον κατάλογο μελών σας. Μπορείτε παρ' όλα αυτά να αποθηκεύσετε.",
       "valid": "Όλα τα μέλη μπορούν να συνδεθούν.",
-      "valid_count_one": "Το μοναδικό μέλος αυτής της ομάδας μπορεί να συνδεθεί.",
+      "valid_count_one": "Το μοναδικό μέλος αυτού του μητρώου μπορεί να συνδεθεί.",
       "valid_count_other": "Και τα {{count}} μέλη μπορούν να συνδεθούν."
     },
     "summary": {
+      "cert_missing_members_one": "{{count}} member can't sign in.",
+      "cert_missing_members_other": "{{count}} members can't sign in.",
       "code_choice": "Κωδικός μίας χρήσης μέσω email ή SMS",
       "code_email": "Κωδικός μίας χρήσης μέσω email",
       "code_none": "Χωρίς κωδικό μίας χρήσης",
@@ -1920,14 +2565,524 @@
       "title": "Σύνδεση ψηφοφόρων"
     }
   },
+  "votes": {
+    "ballot": {
+      "count_all_one": "{{count, number}} ερώτηση",
+      "count_all_other": "{{count, number}} ερωτήσεις, όλες ταυτόχρονα",
+      "count_by_question_one": "{{count, number}} ερώτηση",
+      "count_by_question_other": "{{count, number}} ερωτήσεις, ερώτηση προς ερώτηση",
+      "credits_one": "{{count, number}} μονάδα",
+      "credits_other": "{{count, number}} μονάδες",
+      "fix": {
+        "cancel_and_duplicate": "Ακυρώστε την ψηφοφορία και αντιγράψτε την για να τη διορθώσετε.",
+        "duplicate": "Αντιγράψτε την για να τη διορθώσετε σε μια νέα ψηφοφορία.",
+        "title": "Εντοπίσατε κάποιο λάθος;"
+      },
+      "intro": "Εισαγωγικό κείμενο",
+      "label": {
+        "mode": "Πώς ψηφίζονται"
+      },
+      "locked": {
+        "opened": "Από τη στιγμή που άνοιξε η ψηφοφορία, οι ερωτήσεις και οι επιλογές είναι οριστικές. Όλοι ψηφίζουν το ίδιο κείμενο.",
+        "published": "Από τη στιγμή που δημοσιεύτηκε η ψηφοφορία, οι ερωτήσεις και οι επιλογές είναι οριστικές. Όλοι θα ψηφίσουν το ίδιο κείμενο.",
+        "title": "Το ψηφοδέλτιο δεν μπορεί πλέον να αλλάξει"
+      },
+      "mode": {
+        "all": "Όλες ταυτόχρονα, μία ερώτηση ανά οθόνη",
+        "all_together": "Όλες ταυτόχρονα, σε μία οθόνη",
+        "by_question": "Ερώτηση προς ερώτηση, καθώς ανοίγουν",
+        "by_question_together": "Καθώς ανοίγουν, όλες μαζί σε μία οθόνη"
+      },
+      "options_label": "Επιλογές της ερώτησης {{number}}",
+      "points_one": "{{count, number}} πόντος",
+      "points_other": "{{count, number}} πόντοι",
+      "rule": {
+        "approval_any": "Εγκρίνονται όσες επιλογές θέλει ο καθένας.",
+        "approval_up_to_one": "Εγκρίνεται έως {{count, number}} επιλογή.",
+        "approval_up_to_other": "Εγκρίνονται έως {{count, number}} επιλογές.",
+        "budget_one": "Κάθε άτομο μοιράζει {{amount}} σε {{count, number}} επιλογή, όπως θέλει.",
+        "budget_other": "Κάθε άτομο μοιράζει {{amount}} στις {{count, number}} επιλογές, όπως θέλει.",
+        "budget_weighted_one": "Κάθε άτομο μοιράζει πόντους σε {{count, number}} επιλογή, όπως θέλει.",
+        "budget_weighted_other": "Κάθε άτομο μοιράζει πόντους στις {{count, number}} επιλογές, όπως θέλει.",
+        "multiple_between": "Σημειώνονται από {{min}} έως {{max}} επιλογές.",
+        "multiple_exact_one": "Σημειώνεται {{count, number}} επιλογή.",
+        "multiple_exact_other": "Σημειώνονται {{count, number}} επιλογές.",
+        "multiple_up_to_one": "Σημειώνεται έως {{count, number}} επιλογή.",
+        "multiple_up_to_other": "Σημειώνονται έως {{count, number}} επιλογές.",
+        "quadratic_one": "Κάθε άτομο ξοδεύει {{amount}} σε {{count, number}} επιλογή. Κάθε επιπλέον ψήφος στην ίδια επιλογή κοστίζει περισσότερες μονάδες.",
+        "quadratic_other": "Κάθε άτομο μοιράζει {{amount}} στις {{count, number}} επιλογές. Κάθε επιπλέον ψήφος στην ίδια επιλογή κοστίζει περισσότερες μονάδες.",
+        "quadratic_weighted_one": "Κάθε άτομο ξοδεύει μονάδες σε {{count, number}} επιλογή. Κάθε επιπλέον ψήφος στην ίδια επιλογή κοστίζει περισσότερες μονάδες.",
+        "quadratic_weighted_other": "Κάθε άτομο μοιράζει μονάδες στις {{count, number}} επιλογές. Κάθε επιπλέον ψήφος στην ίδια επιλογή κοστίζει περισσότερες μονάδες.",
+        "ranked_one": "Κατατάσσεται {{count, number}} επιλογή, από την πιο επιθυμητή στη λιγότερο επιθυμητή.",
+        "ranked_other": "Οι {{count, number}} επιλογές κατατάσσονται, από την πιο επιθυμητή στη λιγότερο επιθυμητή.",
+        "single": "Επιλέγεται μόνο μία επιλογή."
+      },
+      "rules_title": "Πώς γίνεται η ψηφοφορία",
+      "status_label": "Κατάσταση του ψηφοδελτίου",
+      "tag": {
+        "exact": "{{max}} από {{total}}",
+        "per_person": "{{amount}} ανά άτομο",
+        "single": "Μία επιλογή",
+        "up_to": "Έως {{max}} από {{total}}"
+      },
+      "title": "Τι βλέπουν οι ψηφοφόροι"
+    },
+    "cancel": {
+      "body_all_one": "Η {{count, number}} ψήφος που δόθηκε θα απορριφθεί και δεν θα υπάρξουν αποτελέσματα.",
+      "body_all_other": "Οι {{count, number}} ψήφοι που δόθηκαν θα απορριφθούν και δεν θα υπάρξουν αποτελέσματα.",
+      "body_all_unknown": "Οι ψήφοι που δόθηκαν θα απορριφθούν και δεν θα υπάρξουν αποτελέσματα.",
+      "body_by_question_one": "Η {{count, number}} ψήφος που δόθηκε σε {{questions}} θα απορριφθεί και κανένα αποτέλεσμα δεν θα ισχύσει.",
+      "body_by_question_other": "Οι {{count, number}} ψήφοι που δόθηκαν σε {{questions}} θα απορριφθούν και κανένα αποτέλεσμα δεν θα ισχύσει.",
+      "body_final": "Δεν μπορεί να αναιρεθεί.",
+      "body_none": "Δεν έχει δοθεί ακόμη καμία ψήφος.",
+      "body_not_open": "Δεν έχει ανοίξει ακόμη και δεν υπάρχει καμία ψήφος.",
+      "error": "Δεν ήταν δυνατή η ακύρωση της ψηφοφορίας",
+      "keep": "Όχι, συνέχιση της ψηφοφορίας",
+      "open_now_one": "Η ερώτηση {{numbers}} είναι ανοιχτή αυτή τη στιγμή.",
+      "open_now_other": "Οι ερωτήσεις {{numbers}} είναι ανοιχτές αυτή τη στιγμή.",
+      "questions_one": "{{count, number}} ερώτηση",
+      "questions_other": "{{count, number}} ερωτήσεις",
+      "title": "Ακύρωση της «{{title}}»;"
+    },
+    "clone": {
+      "all_at_once": "Το αντίγραφο ψηφίζει όλες τις ερωτήσεις ταυτόχρονα."
+    },
+    "date": {
+      "at": "{{weekday}} {{day}} στις {{time}}",
+      "at_time": "στις {{time}}",
+      "day": "{{weekday}} {{day}}",
+      "on_date": "την {{date}}"
+    },
+    "downloads": {
+      "csv": {
+        "abstentions": "Ταυτοποιήθηκαν, δεν απάντησαν",
+        "action": "Λήψη των αποτελεσμάτων σε CSV",
+        "answered": "Άτομα που απάντησαν",
+        "blank_votes": "Λευκές ψήφοι",
+        "census": "Μητρώο",
+        "method": "Μέθοδος",
+        "note": "Το αποτέλεσμα κάθε επιλογής, ερώτηση προς ερώτηση.",
+        "number": "Αριθμός ερώτησης",
+        "option": "Επιλογή",
+        "question": "Ερώτηση",
+        "result": "Αποτέλεσμα",
+        "share": "Ποσοστό (%)",
+        "title": "Αποτελέσματα σε CSV",
+        "unit": {
+          "header": "Μονάδα",
+          "points": "πόντοι",
+          "votes": "ψήφοι",
+          "weight": "βάρος"
+        }
+      },
+      "pdf": {
+        "action": "Λήψη της τελικής αναφοράς σε PDF",
+        "note": "Για έλεγχο.",
+        "title": "Τελική αναφορά σε PDF"
+      },
+      "title": "Λήψη των αποτελεσμάτων"
+    },
+    "empty": {
+      "body": "Δημιουργήστε την πρώτη όποτε θέλετε. Επιλέγετε τι ψηφίζεται, ποιοι ψηφίζουν και μέχρι πότε, και τη δημοσιεύετε όταν είναι έτοιμη.",
+      "body_member": "Όταν ο οργανισμός διοργανώσει μια ψηφοφορία, θα εμφανιστεί εδώ με την κατάστασή της.",
+      "create": "Δημιουργία ψηφοφορίας",
+      "legend": {
+        "closed": "Έχετε το αποτέλεσμα και μπορείτε να την αντιγράψετε για την επόμενη.",
+        "draft": "Την προετοιμάζετε με τον δικό σας ρυθμό. Κανείς δεν τη βλέπει και δεν κοστίζει τίποτα.",
+        "live": "Οι άνθρωποι ψηφίζουν και εσείς παρακολουθείτε τη συμμετοχή.",
+        "ready": "Είναι δημοσιευμένη και περιμένει την ημέρα που επιλέξατε."
+      },
+      "legend_hint": "Κάθε ψηφοφορία εμφανίζεται εδώ με την κατάστασή της.",
+      "legend_member": {
+        "closed": "Τα αποτελέσματα είναι έτοιμα.",
+        "draft": "Οι διοργανωτές την ετοιμάζουν. Κανείς δεν μπορεί ακόμη να ψηφίσει.",
+        "live": "Οι ψηφοφόροι ψηφίζουν τώρα.",
+        "ready": "Έχει δημοσιευθεί και περιμένει την έναρξή της."
+      },
+      "legend_title": "Τι θα δείτε εδώ",
+      "title": "Δεν υπάρχουν ακόμη ψηφοφορίες"
+    },
+    "end": {
+      "body_all_one": "Θα κλείσει πριν από τη λήξη της προθεσμίας, με την {{count, number}} ψήφο που δόθηκε. Τα αποτελέσματα θα δημοσιευτούν και οι ψηφοφόροι θα τα δουν. Δεν μπορεί να ανοίξει ξανά.",
+      "body_all_other": "Θα κλείσει πριν από τη λήξη της προθεσμίας, με τις {{count, number}} ψήφους που δόθηκαν. Τα αποτελέσματα θα δημοσιευτούν και οι ψηφοφόροι θα τα δουν. Δεν μπορεί να ανοίξει ξανά.",
+      "body_all_unknown": "Θα κλείσει πριν από τη λήξη της προθεσμίας, με τις ψήφους που δόθηκαν. Τα αποτελέσματα θα δημοσιευτούν και οι ψηφοφόροι θα τα δουν. Δεν μπορεί να ανοίξει ξανά.",
+      "body_final": "Τα αποτελέσματα θα είναι οριστικά και οι ψηφοφόροι θα τα δουν.",
+      "body_question_one": "Η ερώτηση {{number}} θα κλείσει με την {{count, number}} ψήφο που έχει τώρα.",
+      "body_question_other": "Η ερώτηση {{number}} θα κλείσει με τις {{count, number}} ψήφους που έχει τώρα.",
+      "body_questions": "Οι ερωτήσεις {{numbers}} θα κλείσουν με τις ψήφους που έχουν τώρα.",
+      "error": "Δεν ήταν δυνατή η λήξη της ψηφοφορίας",
+      "keep": "Συνέχιση της ψηφοφορίας",
+      "not_voted_one": "{{count, number}} άτομο δεν έχει ψηφίσει ακόμη και δεν θα μπορεί πλέον να ψηφίσει.",
+      "not_voted_other": "{{count, number}} άτομα δεν έχουν ψηφίσει ακόμη και δεν θα μπορούν πλέον να ψηφίσουν.",
+      "title": "Λήξη της ψηφοφορίας;",
+      "title_now": "Λήξη της ψηφοφορίας τώρα;",
+      "unopened_one": "Η ερώτηση {{numbers}} δεν άνοιξε και θα μείνει χωρίς ψήφους.",
+      "unopened_other": "Οι ερωτήσεις {{numbers}} δεν άνοιξαν και θα μείνουν χωρίς ψήφους."
+    },
+    "error": {
+      "other": "Κάτι πήγε στραβά. Φορτώστε ξανά τη σελίδα και δοκιμάστε πάλι."
+    },
+    "extend": {
+      "choose_another": "Επιλέξτε άλλη ημερομηνία",
+      "current": "Η ψηφοφορία λήγει {{date}}.",
+      "done": "Η ημερομηνία λήξης παρατάθηκε",
+      "end_time": "Νέα ώρα λήξης",
+      "error": {
+        "closing": "Η ψηφοφορία είναι πολύ κοντά στη λήξη της για να παραταθεί με ασφάλεια.",
+        "ended": "Η ψηφοφορία έχει ήδη λήξει, οπότε η λήξη της δεν μπορεί να αλλάξει.",
+        "failed": "Η ημερομηνία λήξης δεν μπόρεσε να αλλάξει. Δοκιμάστε ξανά.",
+        "invalid_date": "Εισαγάγετε μια έγκυρη ημερομηνία και ώρα.",
+        "partial_one": "Η ερώτηση {{numbers}} δεν μπόρεσε να παραταθεί. Δοκιμάστε ξανά για να την ολοκληρώσετε.",
+        "partial_other": "Οι ερωτήσεις {{numbers}} δεν μπόρεσαν να παραταθούν. Δοκιμάστε ξανά για να τις ολοκληρώσετε.",
+        "refused": "Η ημερομηνία λήξης δεν μπόρεσε να αλλάξει. Επιλέξτε άλλη λήξη και δοκιμάστε ξανά.",
+        "too_long": "Η ψηφοφορία μπορεί να διαρκέσει το πολύ {{days}} ημέρες από την έναρξή της.",
+        "too_soon": "Η νέα λήξη πρέπει να είναι τουλάχιστον {{minutes}} λεπτά μετά την τρέχουσα.",
+        "unavailable": "Αυτή η ψηφοφορία δεν μπορεί πλέον να αλλάξει την ημερομηνία λήξης της.",
+        "unavailable_later": "Η υπηρεσία είναι απασχολημένη με την ολοκλήρωση άλλων αλλαγών. Δοκιμάστε ξανά σε λίγα λεπτά.",
+        "unfinished": "Μια προηγούμενη αλλαγή δεν ολοκληρώθηκε. Δοκιμάστε ξανά για να την ολοκληρώσετε."
+      },
+      "for_vote": "Για «{{title}}»",
+      "new_end": "Νέα ημερομηνία και ώρα λήξης",
+      "pending": "Αυτό διαρκεί περίπου ένα λεπτό ανά ερώτηση.",
+      "range": "Μεταξύ {{min}} και {{max}}",
+      "retry": "Δοκιμάστε ξανά",
+      "running": "Γίνεται παράταση της ημερομηνίας λήξης. Αυτό μπορεί να διαρκέσει μερικά λεπτά.",
+      "submit": "Αποθήκευση νέας ημερομηνίας λήξης",
+      "subtitle": "Οι ανοιχτές ερωτήσεις παραμένουν ανοιχτές έως τη νέα λήξη. Η νέα λήξη μπορεί να είναι μόνο μεταγενέστερη της τρέχουσας.",
+      "title": "Παράταση της ημερομηνίας λήξης"
+    },
+    "header": {
+      "line": {
+        "by_question_canceled": "Στις {{day}} στις {{time}}. Οι ψήφοι απορρίφθηκαν.",
+        "by_question_ended": "Στις {{day}} στις {{time}}, μετά από {{duration}}.",
+        "by_question_live": "Ερώτηση προς ερώτηση. Ξεκίνησε την {{date}}, {{ago}}.",
+        "by_question_live_today": "{{day}}, ερώτηση προς ερώτηση. Ξεκίνησε στις {{time}}, {{ago}}.",
+        "by_question_paused": "Ερώτηση προς ερώτηση. Ξεκίνησε την {{date}}.",
+        "by_question_paused_today": "Ερώτηση προς ερώτηση. Ξεκίνησε στις {{time}}.",
+        "by_question_ready": "{{date}}. Ερώτηση προς ερώτηση.",
+        "canceled": "Οι ψήφοι απορρίφθηκαν.",
+        "canceled_on": "{{date}}. Οι ψήφοι απορρίφθηκαν.",
+        "canceled_today": "Σήμερα, {{day}}, στις {{time}}. Οι ψήφοι απορρίφθηκαν.",
+        "closes": "Κλείνει την {{date}}.",
+        "closes_left": "Κλείνει την {{date}}. {{left}}.",
+        "closes_paused": "Κλείνει την {{date}}. Η προθεσμία δεν σταματά.",
+        "closes_paused_touch": "Κλείνει {{end}}. Η προθεσμία δεν σταματά.",
+        "ended": "Έληξε την {{date}}.",
+        "ended_today": "Έληξε σήμερα, {{day}}, στις {{time}}.",
+        "opens": "Ανοίγει την {{start}} και κλείνει την {{end}}.",
+        "starts": "Ξεκινά την {{date}}."
+      }
+    },
+    "job": {
+      "partial": "Ορισμένες ερωτήσεις δεν μπόρεσαν να αλλάξουν: {{failed, number}} από {{total, number}}. Η σελίδα δείχνει σε ποια κατάσταση είναι η καθεμία.",
+      "slow": "Η αλλαγή δεν έχει ολοκληρωθεί ακόμη. Συνεχίζουμε να περιμένουμε και θα ανανεώσουμε τη σελίδα όταν ολοκληρωθεί.",
+      "slow_title": "Εξακολουθούμε να εργαζόμαστε",
+      "stale": "Μια ερώτηση είχε ήδη αλλάξει κατάσταση. Η σελίδα δείχνει τώρα σε ποια κατάσταση είναι η καθεμία."
+    },
+    "list": {
+      "action": {
+        "continue": "Επεξεργασία",
+        "follow": "Παρακολούθηση",
+        "manage": "Διαχείριση ψηφοφορίας",
+        "result": "Αποτέλεσμα",
+        "view": "Προβολή"
+      },
+      "action_label": "{{action}}: {{title}}",
+      "closed_on": "στις {{date}}",
+      "closes": "Κλείνει την {{date}}.",
+      "delete": "Διαγραφή",
+      "delete_body": "Δεν μπορεί να αναιρεθεί.",
+      "delete_confirm": "Διαγραφή του πρόχειρου",
+      "delete_error": "Δεν ήταν δυνατή η διαγραφή του πρόχειρου",
+      "delete_title": "Διαγραφή αυτού του προχείρου;",
+      "duplicate_short": "Αντιγραφή",
+      "filter": {
+        "all": "Όλες",
+        "closed": "Κλειστές",
+        "drafts": "Πρόχειρα",
+        "live": "Σε εξέλιξη",
+        "paused": "Σε παύση",
+        "ready": "Έτοιμες"
+      },
+      "filter_label": "Φιλτράρισμα ανά κατάσταση",
+      "load_error": "Δεν ήταν δυνατή η φόρτωση των ψηφοφοριών",
+      "meta": "{{questions}}, {{voters}}.",
+      "meta_no_voters": "{{questions}}.",
+      "meta_questions_one": "{{count, number}} ερώτηση",
+      "meta_questions_other": "{{count, number}} ερωτήσεις",
+      "meta_voters_one": "{{count, number}} ψηφοφόρος",
+      "meta_voters_other": "{{count, number}} ψηφοφόροι",
+      "more": "Περισσότερες ενέργειες",
+      "new": "Νέα ψηφοφορία",
+      "no_match": "Καμία ψηφοφορία δεν ταιριάζει",
+      "no_match_hint": "Δοκιμάστε άλλο φίλτρο ή άλλη αναζήτηση.",
+      "refresh_error": "Δεν ήταν δυνατή η ανανέωση της λίστας",
+      "refresh_error_hint": "Δείχνει τις ψηφοφορίες όπως φορτώθηκαν την τελευταία φορά.",
+      "retry": "Δοκιμάστε ξανά",
+      "row_error": "Αυτή η ψηφοφορία δεν μπόρεσε να εμφανιστεί.",
+      "search": "Αναζήτηση ψηφοφορίας",
+      "starts": "Ξεκινά στις {{date}}.",
+      "starts_live": "Ζωντανά, {{date}}.",
+      "title": "Ψηφοφορίες",
+      "turnout": "Συμμετοχή {{percent}}%.",
+      "turnout_any": "Συμμετοχή τουλάχιστον {{percent}}%.",
+      "warning": {
+        "end_passed": "Η ημερομηνία λήξης έχει περάσει.",
+        "missing_end": "Δεν υπάρχει ακόμη ημερομηνία λήξης."
+      },
+      "when": "{{weekday}} {{day}} στις {{time}}",
+      "when_day": "{{weekday}} {{day}} στις {{time}}"
+    },
+    "manage": {
+      "abstention": "Αποχή",
+      "action_label": "{{action}}: ερώτηση {{number}}, {{title}}",
+      "close": "Κλείσιμο",
+      "close_body_one": "Η «{{title}}» θα κλείσει με την {{votes}} ψήφο που έχει τώρα και το αποτέλεσμα θα είναι οριστικό. Μια κλειστή ερώτηση δεν μπορεί να ανοίξει ξανά.",
+      "close_body_other": "Η «{{title}}» θα κλείσει με τις {{votes}} ψήφους που έχει τώρα και το αποτέλεσμα θα είναι οριστικό. Μια κλειστή ερώτηση δεν μπορεί να ανοίξει ξανά.",
+      "close_cancel": "Όχι, να μείνει ανοιχτή",
+      "close_confirm": "Κλείσιμο ερώτησης {{number}}",
+      "close_last_warning": "Είναι η τελευταία ερώτηση: αν την κλείσετε, κλείνει και η ψηφοφορία.",
+      "close_title": "Κλείσιμο της ερώτησης {{number}};",
+      "close_zero_votes_warning": "Δεν έχει υποβληθεί ακόμα κανένα ψηφοδέλτιο: η ερώτηση θα κλείσει χωρίς κανένα αποτέλεσμα.",
+      "count": {
+        "canceled_one": "{{count, number}} άκυρη",
+        "canceled_other": "{{count, number}} άκυρες",
+        "closed_one": "{{count, number}} κλειστή",
+        "closed_other": "{{count, number}} κλειστές",
+        "not_opened_one": "{{count, number}} δεν άνοιξε",
+        "not_opened_other": "{{count, number}} δεν άνοιξαν",
+        "open_one": "{{count, number}} ανοιχτή",
+        "open_other": "{{count, number}} ανοιχτές",
+        "paused_one": "{{count, number}} σε παύση",
+        "paused_other": "{{count, number}} σε παύση",
+        "to_open_one": "{{count, number}} προς άνοιγμα",
+        "to_open_other": "{{count, number}} προς άνοιγμα"
+      },
+      "error": {
+        "busy": "Μια άλλη αλλαγή βρίσκεται σε εξέλιξη. Δοκιμάστε ξανά σε λίγα δευτερόλεπτα.",
+        "open_all": "Οι ερωτήσεις δεν μπόρεσαν να ανοίξουν",
+        "stale": "Η ερώτηση είχε ήδη αλλάξει κατάσταση.",
+        "timeout": "Αυτό διαρκεί περισσότερο από το αναμενόμενο. Η κατάσταση θα ενημερωθεί από μόνη της.",
+        "title": "Η ερώτηση δεν μπόρεσε να αλλάξει"
+      },
+      "held_note": "Σταματημένη λόγω της παύσης της ψηφοφορίας.",
+      "kind": "{{kind}}.",
+      "locked": "Τα αποτελέσματα θα φανούν όταν κλείσει η ερώτηση.",
+      "next": {
+        "close_one": "Επόμενο βήμα: κλείστε την ερώτηση {{numbers}}",
+        "close_other": "Επόμενο βήμα: κλείστε τις ερωτήσεις {{numbers}}",
+        "open": "Επόμενο βήμα: ανοίξτε την ερώτηση {{numbers}}",
+        "resume_vote": "Επόμενο βήμα: συνεχίστε την ψηφοφορία"
+      },
+      "open": "Άνοιγμα",
+      "open_all": "Άνοιγμα όλων",
+      "open_off_note": "Το «Άνοιγμα» είναι απενεργοποιημένο πριν από την ώρα έναρξης και όσο η ψηφοφορία είναι σε παύση.",
+      "paused_note": "Κανείς δεν μπορεί να την ψηφίσει.",
+      "percent": "{{percent}}%",
+      "provisional": "Προσωρινό αποτέλεσμα.",
+      "question_ruler": "Ψήφισαν {{voted}} από {{total}} άτομα, {{percent}}%.",
+      "question_ruler_count": "Ψήφισαν {{voted}} άτομα.",
+      "starts": "Η ψηφοφορία ξεκινά στις {{date}}.",
+      "toggle_hint": "Εμφάνιση ή απόκρυψη λεπτομερειών",
+      "toggle_number": "Ερώτηση {{number}}:",
+      "turnout_figure": "<n>{{percent}}%</n> συμμετοχή"
+    },
+    "page": {
+      "back": "Ψηφοφορίες",
+      "cancel_vote": "Ακύρωση της ψηφοφορίας",
+      "duplicate": "Αντιγραφή",
+      "duplicate_vote": "Αντιγραφή της ψηφοφορίας",
+      "end_now": "Τερματισμός τώρα",
+      "end_vote": "Λήξη της ψηφοφορίας",
+      "extend_end": "Παράταση της ημερομηνίας λήξης",
+      "more": "Περισσότερα",
+      "more_actions": "Περισσότερες ενέργειες",
+      "pause": "Παύση",
+      "resume": "Συνέχιση",
+      "show_as_voter": "Προβολή ως ψηφοφόρος",
+      "tab": {
+        "ballot": "Ψηφοδέλτιο",
+        "summary": "Διαχείριση"
+      }
+    },
+    "pause": {
+      "error": {
+        "pause": "Δεν ήταν δυνατή η παύση της ψηφοφορίας",
+        "resume": "Δεν ήταν δυνατή η συνέχιση της ψηφοφορίας"
+      }
+    },
+    "question_state": {
+      "canceled": "Άκυρη",
+      "closed": "Κλειστή",
+      "not_opened": "Δεν άνοιξε",
+      "open": "Ανοιχτή",
+      "paused": "Σε παύση",
+      "to_open": "Προς άνοιγμα"
+    },
+    "results": {
+      "choice_points_one": "{{votes}} πόντος",
+      "choice_points_other": "{{votes}} πόντοι",
+      "choice_votes_one": "{{votes}} ψήφος",
+      "choice_votes_other": "{{votes}} ψήφοι",
+      "choice_weight_one": "{{votes}} σταθμισμένη ψήφος",
+      "choice_weight_other": "{{votes}} σταθμισμένες ψήφοι",
+      "counting": "Η ψηφοφορία έκλεισε. Τα αποτελέσματα καταμετρώνται και θα εμφανιστούν εδώ σύντομα.",
+      "share_of_people": "το {{percent}}% των ατόμων"
+    },
+    "state": {
+      "canceled": "Ακυρωμένη",
+      "closed": "Κλειστή",
+      "draft": "Πρόχειρο",
+      "live": "Σε εξέλιξη",
+      "paused": "Σε παύση",
+      "ready": "Έτοιμη"
+    },
+    "summary": {
+      "abstentions_one": "{{count, number}} άτομο με δικαίωμα ταυτοποιήθηκε και δεν την απάντησε.",
+      "abstentions_other": "{{count, number}} άτομα με δικαίωμα ταυτοποιήθηκαν και δεν την απάντησαν.",
+      "abstentions_none": "Όλοι όσοι είχαν δικαίωμα και ταυτοποιήθηκαν την απάντησαν.",
+      "all_open": "Όλες ανοιχτές μαζί",
+      "answered": "Συμμετοχή: {{answered}} από {{total}}",
+      "answered_count_label_one": "{{count, number}} άτομο απάντησε στην ερώτηση {{number}}.",
+      "answered_count_label_other": "{{count, number}} άτομα απάντησαν στην ερώτηση {{number}}.",
+      "answered_label": "{{answered}} από {{total}} άτομα απάντησαν την ερώτηση {{number}}.",
+      "auth": {
+        "code_email": "<b>Ένας κωδικός μίας χρήσης</b> μέσω email.",
+        "code_email_or_sms": "<b>Ένας κωδικός μίας χρήσης</b> μέσω email ή SMS.",
+        "code_sms": "<b>Ένας κωδικός μίας χρήσης</b> μέσω SMS.",
+        "fields": "<b>{{fields}}</b>.",
+        "fields_code_email": "<b>{{fields}}</b>, και ένας <b>κωδικός μίας χρήσης</b> μέσω email.",
+        "fields_code_email_or_sms": "<b>{{fields}}</b>, και ένας <b>κωδικός μίας χρήσης</b> μέσω email ή SMS.",
+        "fields_code_sms": "<b>{{fields}}</b>, και ένας <b>κωδικός μίας χρήσης</b> μέσω SMS.",
+        "title": "Μέθοδος ταυτοποίησης"
+      },
+      "ballot_link": "Ψηφοδέλτιο",
+      "blank_one": "{{count, number}} από τους {{voters}} ψηφοφόρους την άφησε κενή.",
+      "blank_other": "{{count, number}} από τους {{voters}} ψηφοφόρους την άφησαν κενή.",
+      "blank_none": "Κανείς δεν την άφησε κενή.",
+      "calendar": {
+        "at": "Στις {{time}}.",
+        "close": "Αυτόματη λήξη και αποτελέσματα για όλους",
+        "ended_auto": "Έκλεισε αυτόματα στη λήξη της προθεσμίας",
+        "ended_manual": "Τερματίστηκε χειροκίνητα",
+        "opened": "Η ψηφοφορία άνοιξε",
+        "opens": "Ανοίγει η ψηφοφορία",
+        "title": "Ημερολόγιο",
+        "today": "Σήμερα",
+        "today_paused": "Σήμερα. Ψηφοφορία σε παύση"
+      },
+      "copy_link": "Αντιγραφή του δημόσιου συνδέσμου",
+      "count_unknown": "Δεν ήταν δυνατή η φόρτωση της συμμετοχής.",
+      "dock": {
+        "label": "Χειρισμοί ψηφοφορίας",
+        "questions_open_one": "{{count, number}} ερώτηση ανοιχτή",
+        "questions_open_other": "{{count, number}} ερωτήσεις ανοιχτές",
+        "state_votes": "{{state}}, {{votes}}",
+        "title": "{{number}}. {{title}}"
+      },
+      "electoral": {
+        "census_one": "<n>{{count, number}}</n> άτομο με δικαίωμα ψήφου.",
+        "census_other": "<n>{{count, number}}</n> άτομα με δικαίωμα ψήφου.",
+        "closing": "Λήξη",
+        "date": "{{date}}.",
+        "results_by_question": "Φαίνονται όταν κλείνει κάθε ερώτηση.",
+        "results_live": "Φαίνονται ζωντανά, κατά τη διάρκεια της ψηφοφορίας.",
+        "results_public": "Είναι πλέον δημόσια.",
+        "results_secret": "Θα φανούν όταν κλείσει η ψηφοφορία."
+      },
+      "electoral_title": "Στοιχεία ψηφοφορίας",
+      "fact": {
+        "census_one": "{{count, number}} άτομο",
+        "census_other": "{{count, number}} άτομα",
+        "overwrite_allowed": "Ενεργή",
+        "overwrite_not_allowed": "Ανενεργή",
+        "results_hidden": "όταν κλείσει η ψηφοφορία",
+        "results_hidden_by_question": "όταν κλείσει κάθε ερώτηση",
+        "results_live": "ζωντανά, κατά τη διάρκεια της ψηφοφορίας",
+        "results_out": "δημόσια"
+      },
+      "headline": {
+        "any_count_one": "Τουλάχιστον {{count, number}} άτομο έχει ψηφίσει σε μια ερώτηση.",
+        "any_count_other": "Τουλάχιστον {{count, number}} άτομα έχουν ψηφίσει σε μια ερώτηση.",
+        "any_of_one": "Τουλάχιστον {{count, number}} από {{total}} άτομα έχει ψηφίσει σε μια ερώτηση, το {{percent}}%.",
+        "any_of_other": "Τουλάχιστον {{count, number}} από {{total}} άτομα έχουν ψηφίσει σε μια ερώτηση, το {{percent}}%.",
+        "count_one": "Έχει ψηφίσει {{count, number}} άτομο.",
+        "count_other": "Έχουν ψηφίσει {{count, number}} άτομα.",
+        "nobody": "Δεν ψήφισε κανείς.",
+        "nobody_yet": "Δεν έχει ψηφίσει κανείς ακόμη.",
+        "of_one": "Έχει ψηφίσει {{count, number}} από {{total}} άτομα, το {{percent}}%.",
+        "of_other": "Έχουν ψηφίσει {{count, number}} από {{total}} άτομα, το {{percent}}%."
+      },
+      "idle": {
+        "by_question_body": "Όταν ξεκινήσει, οι ερωτήσεις θα είναι σε παύση και θα τις ανοίγετε όποτε θέλετε.",
+        "by_question_started_body": "Ανοίξτε την πρώτη ερώτηση για να ξεκινήσει η ψηφοφορία.",
+        "by_question_started_title": "Δεν υπάρχει ακόμα ανοιχτή ερώτηση",
+        "by_question_started_viewer_body": "Ο διοργανωτής ανοίγει τις ερωτήσεις όποτε θέλει.",
+        "by_question_viewer_body": "Όταν ξεκινήσει, οι ερωτήσεις θα είναι σε παύση και ο διοργανωτής θα τις ανοίγει όποτε θέλει.",
+        "canceled_body": "Οι ψήφοι που δόθηκαν απορρίφθηκαν. Δεν υπάρχουν αποτελέσματα.",
+        "canceled_hint": "Μπορείτε να την αντιγράψετε για να τη συγκαλέσετε ξανά.",
+        "canceled_title": "Η ψηφοφορία ακυρώθηκε",
+        "duplicate": "Αντιγραφή",
+        "ended_counting": "Τα οριστικά αποτελέσματα καταμετρώνται ακόμη.",
+        "ended_final": "Τα αποτελέσματα είναι οριστικά και οι ψηφοφόροι μπορούν ήδη να τα δουν.",
+        "not_started": "Δεν έχει ξεκινήσει ακόμα",
+        "questions_one": "{{count, number}} ερώτηση",
+        "questions_other": "{{count, number}} ερωτήσεις",
+        "ready_body_one": "{{people}} στο μητρώο και {{questions}}.",
+        "ready_body_other": "{{people}} στο μητρώο και {{questions}}, όλες ανοιχτές μαζί.",
+        "ready_title": "Θα ανοίξει αυτόματα την {{date}}"
+      },
+      "label": {
+        "census": "Μητρώο",
+        "closed": "Έκλεισε",
+        "overwrite": "Αντικατάσταση ψήφου",
+        "questions": "Ερωτήσεις",
+        "results": "Αποτελέσματα"
+      },
+      "line": {
+        "left": "Απομένουν <b>{{left}}</b> για την ψηφοφορία.",
+        "paused": "Η ψηφοφορία είναι <b>σε παύση</b>."
+      },
+      "link_copied": "Ο σύνδεσμος αντιγράφηκε",
+      "no_results": "χωρίς αποτελέσματα",
+      "none_open": "καμία ανοιχτή",
+      "paused": {
+        "all_at_once_one": "Κανείς δεν μπορεί να ψηφίσει μέχρι να συνεχιστεί. Η {{votes}} ψήφος που δόθηκε διατηρείται και η προθεσμία δεν αλλάζει.",
+        "all_at_once_other": "Κανείς δεν μπορεί να ψηφίσει μέχρι να συνεχιστεί. Οι {{votes}} ψήφοι που δόθηκαν διατηρούνται και η προθεσμία δεν αλλάζει.",
+        "all_at_once_no_votes": "Κανείς δεν μπορεί να ψηφίσει μέχρι να συνεχιστεί. Η προθεσμία δεν αλλάζει.",
+        "by_question": "Κανείς δεν μπορεί να ψηφίσει και καμία ερώτηση δεν μπορεί να ανοίξει ή να κλείσει μέχρι να συνεχιστεί. Οι ψήφοι που δόθηκαν διατηρούνται.",
+        "by_question_no_votes": "Κανείς δεν μπορεί να ψηφίσει και καμία ερώτηση δεν μπορεί να ανοίξει ή να κλείσει μέχρι να συνεχιστεί.",
+        "title": "Η ψηφοφορία είναι σε παύση."
+      },
+      "question_votes_one": "{{count, number}} ψήφος",
+      "question_votes_other": "{{count, number}} ψήφοι",
+      "results_line": {
+        "live": "Τα αποτελέσματα φαίνονται ζωντανά, κατά τη διάρκεια της ψηφοφορίας.",
+        "none": "Δεν θα υπάρξουν αποτελέσματα.",
+        "public": "Τα αποτελέσματα είναι πλέον δημόσια.",
+        "secret": "Τα αποτελέσματα θα φανούν όταν κλείσει η ψηφοφορία."
+      },
+      "ruler_label_one": "{{count, number}} από {{total}} άτομα ψήφισαν, {{percent}}%",
+      "ruler_label_other": "{{count, number}} από {{total}} άτομα ψήφισαν, {{percent}}%",
+      "ruler_label_any": "Τουλάχιστον {{voted}} από {{total}} άτομα ψήφισαν σε μια ερώτηση, {{percent}}%",
+      "share_note": "Σύνδεσμος για την ψηφιακή κάλπη. Μοιραστείτε τον με όσους έχουν δικαίωμα ψήφου.",
+      "share_note_closed": "Σύνδεσμος για τη δημόσια σελίδα της ψηφοφορίας, με τα αποτελέσματά της.",
+      "share_note_ready": "Η ψηφοφορία δεν έχει ανοίξει ακόμα. Μοιραστείτε τον σύνδεσμο ώστε οι ψηφοφόροι να τον έχουν έτοιμο όταν ξεκινήσει.",
+      "share_title": "Για κοινοποίηση"
+    },
+    "time_left": "Απομένουν {{duration}}",
+    "waiting": {
+      "cancel": "Ακύρωση της «{{title}}»…",
+      "continue": "Συνέχιση της «{{title}}»…",
+      "end": "Λήξη της «{{title}}»…",
+      "pause": "Παύση της «{{title}}»…",
+      "title": "Αναμονή επιβεβαίωσης της αλλαγής"
+    }
+  },
   "voting_link": {
-    "description": "Μοιραστείτε αυτόν τον σύνδεσμο με τους ψηφοφόρους σας για να συμμετάσχουν στην ψηφοφορία",
     "title": "Σύνδεσμος ψηφοφορίας"
   },
   "voting_processes": "Ψηφοφορίες",
-  "voting_processes_description": "Διαχειριστείτε και παρακολουθήστε τις ψηφοφορίες σας",
-  "voting_settings": "Ρυθμίσεις ψηφοφορίας",
-  "voting_status": "Κατάσταση ψηφοφορίας",
   "wallet": {
     "balance": "Υπόλοιπο",
     "balance_note": "Προπληρωμένη πίστωση, χωρίς ΦΠΑ. Η δημοσίευση μιας διαδικασίας ψηφοφορίας με χρέωση πληρώνεται από αυτό το υπόλοιπο.",

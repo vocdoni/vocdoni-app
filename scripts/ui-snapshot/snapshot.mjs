@@ -7,24 +7,36 @@ import net from 'node:net'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
-import { A11Y_UPDATE_FLAG, checkA11y, safeAudit } from './a11y.mjs'
+import { A11Y_BASELINE, A11Y_UPDATE_FLAG, checkA11y, compareA11y, safeAudit } from './a11y.mjs'
+import { readBaseline } from './baseline.mjs'
 import { FAKE_TOKEN, FIXED_NOW, MOCK_PORT, ORG, TOKEN_EXPIRY, startMock } from './mock-saas.mjs'
 import { captureName, captureNames, DEFAULT_MODES, DEFAULT_VIEWPORTS, ROUTES, statesAt } from './routes.mjs'
-import { checkStress, loadSpec, probe, STRESS_MODULE, stressAlias, UPDATE_FLAG } from './stress.mjs'
+import {
+  checkStress,
+  loadSpec,
+  overStressBaseline,
+  probe,
+  STRESS_BASELINE,
+  STRESS_MODULE,
+  stressAlias,
+  UPDATE_FLAG,
+} from './stress.mjs'
 
 const USAGE = `pnpm ui:snapshot -- --label <name> [--primary-color <hex>] [--url <base>] [--routes a,b]
-                    [--viewports 1440,390] [--modes light,dark] [--no-warmup]
-                    [--theme stress] [${UPDATE_FLAG}] [--a11y] [${A11Y_UPDATE_FLAG}]`
+                    [--viewports 1440,390] [--modes light,dark] [--no-warmup] [--build]
+                    [--theme stress] [${UPDATE_FLAG}] [--a11y] [${A11Y_UPDATE_FLAG}] [--lang ca]
+                    [--jobs 1-8 (needs --build or --url)] [--checks-only (needs --a11y or --theme stress)]`
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const OUT_ROOT = path.join(ROOT, '.ui-snapshot')
+// --build writes the production build here, outside OUT_ROOT so the uploaded artifacts stay small. Removed at the end.
+const BUILD_ROOT = path.join(ROOT, '.ui-snapshot-build')
 // Port 3000 is often taken by another checkout's dev server; UI_SNAPSHOT_PORT picks another one.
 const APP_PORT = Number(process.env.UI_SNAPSHOT_PORT || 3000)
 const DEFAULT_BASE = `http://localhost:${APP_PORT}`
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]', '::1'])
 const TIMEZONE = 'Europe/Madrid'
 const LOCALE = 'en-US'
-const LANG = 'en'
 const sameItems = (a, b) => a.length === b.length && b.every((item) => a.includes(item))
 
 // Computed properties saved for every visible element. Shorthands cover the four sides.
@@ -87,10 +99,14 @@ const parseCli = () => {
       viewports: { type: 'string', default: DEFAULT_VIEWPORTS.join(',') },
       modes: { type: 'string', default: DEFAULT_MODES.join(',') },
       'no-warmup': { type: 'boolean', default: false },
+      build: { type: 'boolean', default: false },
       theme: { type: 'string', default: 'stock' },
       'update-stress-baseline': { type: 'boolean', default: false },
       a11y: { type: 'boolean', default: false },
       'update-a11y-baseline': { type: 'boolean', default: false },
+      lang: { type: 'string', default: 'en' },
+      jobs: { type: 'string', default: '1' },
+      'checks-only': { type: 'boolean', default: false },
       help: { type: 'boolean', short: 'h', default: false },
     },
   })
@@ -114,6 +130,17 @@ const parseCli = () => {
   if (values.a11y && primaryColor)
     fail('--a11y needs the stock palette: --primary-color makes colour-contrast incomparable')
   if (values['update-a11y-baseline'] && !values.a11y) fail(`${A11Y_UPDATE_FLAG} needs --a11y`)
+  if (!/^[a-z]{2}(-[a-z]{2})?$/.test(values.lang)) fail('--lang takes a locale folder name, e.g. ca or pt-br')
+  if (values.lang !== 'en' && (stress || values.a11y))
+    fail('--lang is for side-by-side checks: run stress and a11y in en')
+  if (values.build && values.url) fail('--build starts the app itself: drop --url')
+  const concurrency = Number(values.jobs)
+  if (!/^\d+$/.test(values.jobs) || concurrency < 1 || concurrency > 8) {
+    fail(`--jobs takes a whole number from 1 to 8 (got "${values.jobs}")`)
+  }
+  // The dev server compiles pages on demand and reloads them mid-capture; parallel jobs make that likelier.
+  if (concurrency > 1 && !values.build && !values.url) fail('--jobs above 1 needs --build or --url')
+  if (values['checks-only'] && !values.a11y && !stress) fail('--checks-only needs --a11y or --theme stress')
   let base = DEFAULT_BASE
   if (values.url) {
     let u
@@ -142,11 +169,16 @@ const parseCli = () => {
     routes: only ? ROUTES.filter((r) => only.includes(r.slug)) : ROUTES,
     // Only a run over every capture may prune the a11y baseline (see checkA11y).
     fullRun: !only && sameItems(viewports, DEFAULT_VIEWPORTS) && sameItems(modes, DEFAULT_MODES),
-    warmup: !values['no-warmup'],
+    build: values.build,
+    // Warm-up compiles routes on demand in the dev server; a production build has nothing to compile.
+    warmup: !values['no-warmup'] && !values.build,
     stress,
     updateStressBaseline: values['update-stress-baseline'],
     a11y: values.a11y,
     updateA11yBaseline: values['update-a11y-baseline'],
+    lang: values.lang,
+    concurrency,
+    checksOnly: values['checks-only'],
   }
 }
 
@@ -181,11 +213,9 @@ const appEnv = (mockUrl, primaryColor) => ({
   SAAS_URL: mockUrl,
   // Server-rendered dates use the same zone as the browser.
   TZ: TIMEZONE,
-  OAUTH_URL: `${mockUrl}/oauth`,
   APP_URL: DEFAULT_BASE,
   VOCDONI_ENVIRONMENT: 'dev',
   PRIMARY_COLOR: primaryColor || '',
-  GTM_CONTAINER_ID: '',
   PLAUSIBLE_DOMAIN: '',
   POSTHOG_KEY: '',
   CRISP_WEBSITE_ID: '',
@@ -226,27 +256,21 @@ const viteConfigEnv = (stress) => {
   return { VITE_CONFIG: JSON.stringify({ server, ...(stress && { resolve: { alias: stressAlias() } }) }) }
 }
 
-// Set as soon as the dev server is spawned, so an interrupt during its start-up still stops it.
-let spawnedDev = null
+// Set as soon as a child is spawned, so an interrupt during its start-up still stops it.
+let spawnedApp = null
+// Set by the signal handler: whatever was still starting stops quietly, and the handler exits 130.
+let interrupted = false
 
-const startDevServer = async ({ mockUrl, primaryColor, stress, logFile }) => {
-  if (await portInUse(APP_PORT)) {
-    fail(
-      `port ${APP_PORT} is already in use. Stop whatever listens there (lsof -nP -iTCP:${APP_PORT} -sTCP:LISTEN), ` +
-        'or start the app yourself and pass --url (see README.md).'
-    )
-  }
+// Spawns `command` in its own process group, so stopping it also stops what it started. Output goes to the log
+// file and to memory, for the readiness checks. `exit` resolves once the child and its output pipes are closed.
+const spawnApp = ({ command, args, env, logFile }) => {
+  // An interrupt during an await before the spawn has already run the cleanup, so nothing may start after it.
+  if (interrupted) fail('interrupted')
   const log = fs.createWriteStream(logFile)
   let output = ''
-  const child = spawn('pnpm', ['exec', 'vike', 'dev'], {
+  const child = spawn(command, args, {
     cwd: ROOT,
-    env: {
-      ...process.env,
-      ...appEnv(mockUrl, primaryColor),
-      ...viteConfigEnv(stress),
-      FORCE_COLOR: '0',
-      BROWSER: 'none',
-    },
+    env: { ...process.env, ...env, FORCE_COLOR: '0', BROWSER: 'none' },
     detached: true,
     stdio: ['ignore', 'pipe', 'pipe'],
   })
@@ -258,49 +282,125 @@ const startDevServer = async ({ mockUrl, primaryColor, stress, logFile }) => {
   child.stdout.on('data', onData)
   child.stderr.on('data', onData)
   let exited = null
-  child.once('exit', (code, signal) => (exited = { code, signal }))
-  const dev = {
-    child,
+  const exit = new Promise((resolve) => child.once('close', (code, signal) => resolve((exited = { code, signal }))))
+  const app = {
     log: () => output,
+    exited: () => exited,
+    exit,
     stop: async () => {
-      if (exited) return
-      const wait = new Promise((resolve) => child.once('exit', resolve))
-      try {
-        process.kill(-child.pid, 'SIGTERM')
-      } catch {}
-      const timer = setTimeout(() => {
+      const killGroup = (signal) => {
         try {
-          process.kill(-child.pid, 'SIGKILL')
+          process.kill(-child.pid, signal)
         } catch {}
-      }, 5000)
-      await wait
-      clearTimeout(timer)
+      }
+      if (!exited) {
+        killGroup('SIGTERM')
+        const timer = setTimeout(() => killGroup('SIGKILL'), 5000)
+        await exit
+        clearTimeout(timer)
+      }
       log.end()
     },
   }
-  spawnedDev = dev
+  spawnedApp = app
+  return app
+}
+
+const requireFreePort = async () => {
+  if (await portInUse(APP_PORT)) {
+    fail(
+      `port ${APP_PORT} is already in use. Stop whatever listens there (lsof -nP -iTCP:${APP_PORT} -sTCP:LISTEN), ` +
+        'or start the app yourself and pass --url (see README.md).'
+    )
+  }
+}
+
+// Whether the app at DEFAULT_BASE answers (anything below a 500).
+const answers = async () => {
+  try {
+    const res = await fetch(`${DEFAULT_BASE}/`, { signal: AbortSignal.timeout(5000) })
+    return res.status < 500
+  } catch {
+    return false
+  }
+}
+
+const startDevServer = async ({ mockUrl, primaryColor, stress, logFile }) => {
+  await requireFreePort()
+  const dev = spawnApp({
+    command: 'pnpm',
+    args: ['exec', 'vike', 'dev'],
+    env: { ...appEnv(mockUrl, primaryColor), ...viteConfigEnv(stress) },
+    logFile,
+  })
   const deadline = Date.now() + 120_000
   for (;;) {
-    if (exited) {
-      try {
-        process.kill(-child.pid, 'SIGKILL')
-      } catch {}
-      fail(`the dev server exited early (${JSON.stringify(exited)}). Log: ${logFile}`)
+    if (dev.exited()) {
+      await dev.stop()
+      fail(`the dev server exited early (${JSON.stringify(dev.exited())}). Log: ${logFile}`)
     }
-    const local = output.match(/Local:\s+http:\/\/[^:/\s]+:(\d+)/)
+    const local = dev.log().match(/Local:\s+http:\/\/[^:/\s]+:(\d+)/)
     if (local && Number(local[1]) !== APP_PORT) {
       await dev.stop()
       fail(`vite started on port ${local[1]} instead of ${APP_PORT}: something else holds ${APP_PORT}.`)
     }
-    if (local) {
-      try {
-        const res = await fetch(`${DEFAULT_BASE}/`, { signal: AbortSignal.timeout(5000) })
-        if (res.status < 500) return dev
-      } catch {}
-    }
+    if (local && (await answers())) return dev
     if (Date.now() > deadline) {
       await dev.stop()
       fail(`the dev server did not answer on ${DEFAULT_BASE} within 120 s. Log: ${logFile}`)
+    }
+    await new Promise((r) => setTimeout(r, 500))
+  }
+}
+
+// Builds the app into buildDir, as `pnpm build` does, with the dev server's env. `vike build` is used rather than
+// `vite build` because only the vike CLI reads VITE_CONFIG, which carries the stress alias.
+const buildApp = async ({ mockUrl, primaryColor, stress, buildDir, logFile }) => {
+  const build = spawnApp({
+    command: 'pnpm',
+    args: ['exec', 'vike', 'build'],
+    env: {
+      ...appEnv(mockUrl, primaryColor),
+      NODE_ENV: 'production',
+      BUILD_PATH: buildDir,
+      VITE_CONFIG: stress ? JSON.stringify({ resolve: { alias: stressAlias() } }) : undefined,
+      UI_SNAPSHOT_TEST_THEME: stress ? '1' : undefined,
+    },
+    logFile,
+  })
+  const exit = await build.exit
+  await build.stop()
+  if (interrupted) return
+  if (exit.code !== 0) fail(`the build failed (${JSON.stringify(exit)}). Log: ${logFile}`)
+}
+
+// Serves the production build with the app's own server (server/index.mjs). The SSR cache is off, so every capture
+// renders the same way.
+const startProdServer = async ({ mockUrl, primaryColor, buildDir, logFile }) => {
+  await requireFreePort()
+  const server = spawnApp({
+    command: process.execPath,
+    args: ['server/index.mjs'],
+    env: {
+      ...appEnv(mockUrl, primaryColor),
+      NODE_ENV: 'production',
+      PORT: String(APP_PORT),
+      UI_SNAPSHOT_HOST: '127.0.0.1',
+      DIST_DIR: buildDir,
+      SSR_CACHE: 'off',
+    },
+    logFile,
+  })
+  const deadline = Date.now() + 120_000
+  for (;;) {
+    if (server.exited()) {
+      await server.stop()
+      fail(`the server exited early (${JSON.stringify(server.exited())}). Log: ${logFile}`)
+    }
+    if (server.log().includes('Server running at') && (await answers())) return server
+    if (Date.now() > deadline) {
+      await server.stop()
+      fail(`the server did not answer on ${DEFAULT_BASE} within 120 s. Log: ${logFile}`)
     }
     await new Promise((r) => setTimeout(r, 500))
   }
@@ -330,7 +430,7 @@ const isLocalUrl = (url) => {
   }
 }
 
-const newPage = async (browser, { width, mode, auth, authKey, blocked }) => {
+const newPage = async (browser, { width, mode, auth, authKey, blocked, storage = {} }) => {
   const context = await browser.newContext({
     viewport: { width, height: width < 768 ? 844 : 900 },
     deviceScaleFactor: 1,
@@ -373,7 +473,7 @@ const newPage = async (browser, { width, mode, auth, authKey, blocked }) => {
   await context.addCookies([{ name: 'vocdoni-cookie-consent', value: 'rejected', url: DEFAULT_BASE }])
   await page.clock.setFixedTime(new Date(FIXED_NOW))
   await context.addInitScript(
-    ({ mode, auth, authKey, org, token, expiry, css }) => {
+    ({ mode, auth, authKey, org, token, expiry, css, storage }) => {
       // Seeded Math.random (mulberry32): testimonials, avatars etc. pick the same item every run.
       let seed = 0x5eed
       Math.random = () => {
@@ -386,6 +486,7 @@ const newPage = async (browser, { width, mode, auth, authKey, blocked }) => {
         localStorage.setItem('theme-preference', mode)
         localStorage.setItem('vocdoni-cookie-consent', 'rejected')
         localStorage.setItem('vocdoni-cookie-consent-migrated', '1')
+        for (const [key, value] of Object.entries(storage)) localStorage.setItem(key, value)
         if (auth) {
           localStorage.setItem(`${authKey}.token`, token)
           localStorage.setItem(`${authKey}.expiry`, expiry)
@@ -412,7 +513,7 @@ const newPage = async (browser, { width, mode, auth, authKey, blocked }) => {
         observer.observe(document, { childList: true })
       }
     },
-    { mode, auth, authKey, org: ORG, token: FAKE_TOKEN, expiry: TOKEN_EXPIRY, css: DETERMINISM_CSS }
+    { mode, auth, authKey, org: ORG, token: FAKE_TOKEN, expiry: TOKEN_EXPIRY, css: DETERMINISM_CSS, storage }
   )
   page.on('console', (m) => {
     if (m.type() !== 'error') return
@@ -526,25 +627,85 @@ const collectStyles = (props) => {
   return { props, styles, elements }
 }
 
-// Clicks the first visible match among the candidates of one step.
-// Waits up to 5 s for one of the candidates to show: a dialog's later steps often appear after a request.
-const clickFirst = async (page, candidates) => {
-  const deadline = Date.now() + 5000
-  for (;;) {
-    for (const [role, name] of candidates) {
-      const loc = role === 'css' ? page.locator(name) : page.getByRole(role, { name })
+// Runs one step of a state. A candidate is `[role, name]` or `['css', selector]` (click the first visible match),
+// `['fill', selector, value]` (type into the first visible match), `['wait', selector]` (wait for a visible match, click
+// nothing: the screen a mocked change should lead to), `['mock', pathname, body]` (from now on, answer that
+// mock path with this JSON in this page) or `['refocus']` (the page regains focus: react-query refetches what is stale).
+// How long a css or fill step waits for its target to show.
+const STEP_WAIT_MS = 8000
+
+// A server-rendered page (the voter page) shows its buttons before React hydrates them, and a click in that window is
+// lost: wait until React owns the page's root (it tags hydrated elements with its own keys). Other pages pass at once.
+const waitHydrated = (page) =>
+  page
+    .waitForFunction(
+      () => {
+        const root = document.querySelector('[data-testid="voter-screen"]')
+        return !root || Object.keys(root).some((key) => key.startsWith('__react'))
+      },
+      undefined,
+      { timeout: STEP_WAIT_MS }
+    )
+    .catch(() => {})
+
+const runStep = async (page, candidates) => {
+  const instant = ([role]) => role === 'refocus' || role === 'mock'
+  const run = async ([role, name, value]) => {
+    if (role === 'refocus') {
+      // Hidden, then visible: react-query only refetches when its focus state changes, and the page may have set it
+      // already.
+      await page.evaluate(() => {
+        for (const state of ['hidden', 'visible']) {
+          Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => state })
+          window.dispatchEvent(new Event('visibilitychange'))
+        }
+      })
+    } else {
+      await page.route(
+        (url) => url.port === String(MOCK_PORT) && url.pathname === name,
+        (request) => request.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(value) })
+      )
+    }
+  }
+  const targets = candidates
+    .filter((candidate) => !instant(candidate))
+    .map(([role, name, value]) => ({
+      role,
+      value,
+      loc: role === 'css' || role === 'fill' || role === 'wait' ? page.locator(name) : page.getByRole(role, { name }),
+    }))
+  // A voter step often follows a screen change that waits on the mock (identify, the membership check, the cast) or
+  // on hydration: poll for its target, found by selector or by role, until a visible one takes the action. A single
+  // wait is not enough: a screen can show the target for a frame and re-render it away (the check settling), and the
+  // element is then gone by the time it is counted. All alternatives share one deadline, so an absent one costs nothing.
+  const deadline = Date.now() + STEP_WAIT_MS
+  let lastError = null
+  while (targets.length) {
+    for (const { role, value, loc } of targets) {
       const n = await loc.count()
       for (let i = 0; i < n; i++) {
         const el = loc.nth(i)
-        if (await el.isVisible().catch(() => false)) {
-          await el.click({ timeout: 5000 })
+        if (!(await el.isVisible().catch(() => false))) continue
+        try {
+          if (role === 'wait') return true
+          if (role === 'fill') await el.fill(value, { timeout: 5000 })
+          else await el.click({ timeout: 5000 })
           return true
+        } catch (error) {
+          // Detached or covered while acting: look again.
+          lastError = error
         }
       }
     }
-    if (Date.now() >= deadline) return false
+    if (Date.now() >= deadline) break
     await page.waitForTimeout(100)
   }
+  for (const candidate of candidates.filter(instant)) {
+    await run(candidate)
+    return true
+  }
+  if (lastError) console.warn(`step found its target but could not act: ${String(lastError.message).split('\n')[0]}`)
+  return false
 }
 
 // ---- run ----------------------------------------------------------------------------------
@@ -560,6 +721,11 @@ const gitInfo = () => {
 
 const RELOAD_RE = /new dependencies optimized|optimized dependencies changed|page reload/i
 
+// Whether a capture has a count its ratchet baseline does not allow, as checkStress and checkA11y count them.
+const overBaseline = (file, { stress, a11y }, baselines) =>
+  (!!stress && overStressBaseline(baselines.stress[file] ?? {}, stress).length > 0) ||
+  (!!a11y && compareA11y([{ file, a11y }], baselines.a11y).added.length > 0)
+
 const main = async () => {
   const opts = parseCli()
   const authKey = readAuthStorageKey()
@@ -572,20 +738,31 @@ const main = async () => {
   const mockLog = fs.createWriteStream(path.join(outDir, 'mock-requests.log'))
 
   let mock
-  let dev
+  let app
   let browser
-  let cleaning = false
-  const cleanup = async () => {
-    if (cleaning) return
-    cleaning = true
-    await browser?.close().catch(() => {})
-    await (dev ?? spawnedDev)?.stop().catch(() => {})
-    await mock?.close().catch(() => {})
-    mockLog.end()
+  let buildDir = null
+  // One run shared by the signal handler and the finally block, so each waits for the whole stop.
+  let cleanupRun = null
+  const cleanup = () => {
+    cleanupRun ??= (async () => {
+      await browser?.close().catch(() => {})
+      await (app ?? spawnedApp)?.stop().catch(() => {})
+      await mock?.close().catch(() => {})
+      mockLog.end()
+      if (buildDir) {
+        fs.rmSync(buildDir, { recursive: true, force: true })
+        // Drops the parent too, unless another label's build is still in it (rmdir refuses a non-empty folder).
+        try {
+          fs.rmdirSync(BUILD_ROOT)
+        } catch {}
+      }
+    })()
+    return cleanupRun
   }
   for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
     process.once(signal, async () => {
-      console.error(`\nui:snapshot: ${signal}, stopping the mock, the dev server and the browser…`)
+      interrupted = true
+      console.error(`\nui:snapshot: ${signal}, stopping the mock, the app server and the browser…`)
       await cleanup()
       process.exit(130)
     })
@@ -598,12 +775,31 @@ const main = async () => {
       fail(`the SaaS mock could not listen on 127.0.0.1:${MOCK_PORT} (${e.code || e.message}). Is another run active?`)
     }
     console.log(`Mock SaaS API on ${mock.url}`)
+    const variant = opts.stress ? ' (stress theme)' : opts.primaryColor ? ` (PRIMARY_COLOR=${opts.primaryColor})` : ''
     if (opts.external) {
       console.log(`Using the app at ${opts.base}. It must run with SAAS_URL=${mock.url} (see README.md).`)
+    } else if (opts.build) {
+      await requireFreePort()
+      buildDir = path.join(BUILD_ROOT, opts.label)
+      console.log(`Building the app${variant}…`)
+      await buildApp({
+        mockUrl: mock.url,
+        primaryColor: opts.primaryColor,
+        stress: opts.stress,
+        buildDir,
+        logFile: path.join(outDir, 'build.log'),
+      })
+      if (interrupted) return
+      console.log(`Starting the built app on ${DEFAULT_BASE}…`)
+      app = await startProdServer({
+        mockUrl: mock.url,
+        primaryColor: opts.primaryColor,
+        buildDir,
+        logFile: path.join(outDir, 'server.log'),
+      })
     } else {
-      const variant = opts.stress ? ' (stress theme)' : opts.primaryColor ? ` (PRIMARY_COLOR=${opts.primaryColor})` : ''
       console.log(`Starting the dev server on ${DEFAULT_BASE}${variant}…`)
-      dev = await startDevServer({
+      app = await startDevServer({
         mockUrl: mock.url,
         primaryColor: opts.primaryColor,
         stress: opts.stress,
@@ -622,10 +818,18 @@ const main = async () => {
         auth: route.auth !== false,
         authKey,
         blocked,
+        storage: route.storage,
       })
       try {
-        // Straight to the English URL: the app would otherwise redirect /admin to /en/admin.
-        await page.goto(`${opts.base}/${LANG}${route.path}`, { waitUntil: 'domcontentloaded', timeout: 60_000 })
+        // A route's own answers for some mock paths (an empty list), checked before the request reaches the mock.
+        for (const [pathname, body] of Object.entries(route.mock || {})) {
+          await page.route(
+            (url) => url.port === String(MOCK_PORT) && url.pathname === pathname,
+            (request) => request.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) })
+          )
+        }
+        // Straight to the language's URL: the app would otherwise redirect /admin to /en/admin.
+        await page.goto(`${opts.base}/${opts.lang}${route.path}`, { waitUntil: 'domcontentloaded', timeout: 60_000 })
         await settle(page, warnings)
         return { context, page, record, warnings }
       } catch (e) {
@@ -675,41 +879,52 @@ const main = async () => {
     }
 
     // Warm-up: vite optimizes dependencies the first time a route needs them and reloads the
-    // page when it does. Visit everything once so no reload lands in the middle of a capture.
+    // page when it does. Visit every route once so no reload lands in the middle of a capture.
+    // States are skipped: a dialog or menu rarely loads a module its route did not already load.
     if (opts.warmup) {
       for (let round = 1; round <= 3; round++) {
-        const before = dev ? dev.log().length : 0
+        const before = app ? app.log().length : 0
         console.log(`Warm-up round ${round}…`)
         for (const route of opts.routes) {
-          const { context, page } = await visit({ route, width: 1440, mode: 'light' }).catch(() => ({}))
-          if (!page) continue
-          for (const state of route.states || []) {
-            for (const step of state.open) await clickFirst(page, step).catch(() => {})
-            await page.waitForTimeout(500)
-          }
-          await context.close()
+          const { context } = await visit({ route, width: 1440, mode: 'light' }).catch(() => ({}))
+          await context?.close()
         }
-        if (!dev || !RELOAD_RE.test(dev.log().slice(before))) break
+        if (!app || !RELOAD_RE.test(app.log().slice(before))) break
       }
     }
 
     const captures = []
-    const captureStart = dev ? dev.log().length : 0
-    const save = async (page, name, fullPage) => {
-      const styles = await page.evaluate(collectStyles, STYLE_PROPS)
-      fs.writeFileSync(path.join(outDir, `${name}.json`), JSON.stringify(styles))
-      await page.screenshot({
+    const captureStart = app ? app.log().length : 0
+    // Read once, not per capture: the baselines only change after every capture has run.
+    const baselines = opts.checksOnly
+      ? { stress: readBaseline(STRESS_BASELINE), a11y: readBaseline(A11Y_BASELINE) }
+      : null
+    const screenshot = (page, name, fullPage) =>
+      page.screenshot({
         path: path.join(outDir, `${name}.png`),
         fullPage,
         animations: 'disabled',
         caret: 'hide',
         scale: 'css',
       })
+    // --checks-only keeps neither the styles nor the screenshot (shotIfFlagged keeps one for a failing capture).
+    const save = async (page, name, fullPage) => {
+      if (opts.checksOnly) return null
+      const styles = await page.evaluate(collectStyles, STYLE_PROPS)
+      fs.writeFileSync(path.join(outDir, `${name}.json`), JSON.stringify(styles))
+      await screenshot(page, name, fullPage)
       return Object.keys(styles.elements).length
     }
+    const shotIfFlagged = async (page, name, fullPage, checks) => {
+      if (opts.checksOnly && overBaseline(name, checks, baselines)) await screenshot(page, name, fullPage)
+    }
+    const described = (elements) => (elements === null ? 'checks only' : `${elements} elements`)
 
-    for (const { route, width, mode, states } of jobs) {
-      if (cleaning) return // interrupted: the signal handler is stopping everything
+    // A job is one route at one width and mode: its route capture, then its states in order. Each job has its own
+    // browser context; the shared pieces it writes are only touched between awaits, so jobs can run side by side.
+    const runJob = async (job, jobIndex) => {
+      const { route, width, mode, states } = job
+      if (interrupted) return // the signal handler is stopping everything
       const t0 = Date.now()
       const base = { route: route.slug, viewport: width, mode }
       let visited
@@ -719,7 +934,9 @@ const main = async () => {
         const elements = await save(visited.page, name, true)
         const stress = stressSpec && (await probe(visited.page, stressSpec))
         const a11y = opts.a11y && (await safeAudit(visited.page))
+        await shotIfFlagged(visited.page, name, true, { stress, a11y })
         captures.push({
+          order: [jobIndex, -1],
           ...base,
           state: null,
           file: name,
@@ -733,12 +950,12 @@ const main = async () => {
           ...(stress && { stress }),
           ...(a11y && { a11y }),
         })
-        console.log(`${name}: ${elements} elements, ${Date.now() - t0} ms`)
+        console.log(`${name}: ${described(elements)}, ${Date.now() - t0} ms`)
       } catch (e) {
-        captures.push({ ...base, state: null, error: String(e.message || e).slice(0, 500) })
+        captures.push({ order: [jobIndex, -1], ...base, state: null, error: String(e.message || e).slice(0, 500) })
         console.log(`${captureName(route, width, mode)}: ERROR ${e.message}`)
         await visited?.context.close()
-        continue
+        return
       }
       for (const [i, state] of states.entries()) {
         const s0 = Date.now()
@@ -751,14 +968,25 @@ const main = async () => {
           const errorsBefore = visited.record.consoleErrors.length
           const failedBefore = visited.record.failedRequests.length
           const warnings = []
-          for (const step of state.open) {
-            if (!(await clickFirst(visited.page, step))) throw new Error(`no visible trigger for ${state.slug}`)
+          await waitHydrated(visited.page)
+          for (const [n, step] of state.open.entries()) {
+            if (!(await runStep(visited.page, step))) {
+              const on = await visited.page
+                .locator('[data-testid="voter-screen"]')
+                .first()
+                .getAttribute('data-screen', { timeout: 1000 })
+                .catch(() => null)
+              const where = on ? `, on screen ${on}` : ''
+              throw new Error(`no visible trigger for ${state.slug} (step ${n + 1}: ${String(step[0][1])}${where})`)
+            }
           }
           await settle(visited.page, warnings)
           const elements = await save(visited.page, name, false)
           const stress = stressSpec && (await probe(visited.page, stressSpec))
           const a11y = opts.a11y && (await safeAudit(visited.page))
+          await shotIfFlagged(visited.page, name, false, { stress, a11y })
           captures.push({
+            order: [jobIndex, i],
             ...base,
             state: state.slug,
             file: name,
@@ -772,18 +1000,36 @@ const main = async () => {
             ...(stress && { stress }),
             ...(a11y && { a11y }),
           })
-          console.log(`${name}: ${elements} elements, ${Date.now() - s0} ms`)
+          console.log(`${name}: ${described(elements)}, ${Date.now() - s0} ms`)
         } catch (e) {
-          captures.push({ ...base, state: state.slug, error: String(e.message || e).slice(0, 500) })
+          captures.push({
+            order: [jobIndex, i],
+            ...base,
+            state: state.slug,
+            error: String(e.message || e).slice(0, 500),
+          })
           console.log(`${name}: ERROR ${e.message}`)
         }
       }
       await visited.context.close()
     }
 
-    if (cleaning) return
-    const reloads = dev
-      ? dev
+    // Workers take the next job from one shared index, so jobs start in list order.
+    let nextJob = 0
+    const worker = async () => {
+      while (nextJob < jobs.length) {
+        const index = nextJob++
+        await runJob(jobs[index], index)
+      }
+    }
+    await Promise.all(Array.from({ length: Math.min(opts.concurrency, jobs.length) }, worker))
+    // Workers finish in any order: back to job order, then drop the tag so the output keeps its shape.
+    captures.sort((a, b) => a.order[0] - b.order[0] || a.order[1] - b.order[1])
+    for (const capture of captures) delete capture.order
+
+    if (interrupted) return
+    const reloads = app
+      ? app
           .log()
           .slice(captureStart)
           .split('\n')
@@ -796,10 +1042,13 @@ const main = async () => {
       ...gitInfo(),
       browser: { channel: launched.channel, version: browser.version() },
       baseUrl: opts.base,
-      devServer: opts.external ? 'external' : 'spawned',
+      devServer: opts.external ? 'external' : opts.build ? 'build' : 'spawned',
+      build: opts.build,
       primaryColor: opts.primaryColor ?? null,
       theme: opts.stress ? 'stress' : 'stock',
       a11y: opts.a11y,
+      checksOnly: opts.checksOnly,
+      jobs: opts.concurrency,
       fixedTime: new Date(FIXED_NOW).toISOString(),
       timezone: TIMEZONE,
       locale: LOCALE,
@@ -850,6 +1099,8 @@ const main = async () => {
 }
 
 main().catch((e) => {
+  // An interrupted run ends in its signal handler, which exits 130 once the cleanup is done.
+  if (interrupted) return
   console.error(e instanceof SnapshotError ? `ui:snapshot: ${e.message}` : e)
   process.exit(1)
 })

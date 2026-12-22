@@ -1,4 +1,4 @@
-import { defineRecipe, defineSlotRecipe } from '@chakra-ui/react'
+import { defineRecipe, defineSlotRecipe, type SystemStyleObject } from '@chakra-ui/react'
 import {
   questionChoiceAnatomy,
   questionsAnatomy,
@@ -10,6 +10,7 @@ import {
   votedAnatomy,
   voteWeightAnatomy,
 } from '~theme/react-components/anatomy/election'
+import { chosenEdge, solidEdge } from './solidEdge'
 import { link } from './typography'
 
 export const ElectionDescription = defineRecipe({
@@ -21,6 +22,15 @@ export const ElectionDescription = defineRecipe({
 export const ElectionVideo = defineRecipe({
   base: {
     w: 'full',
+  },
+})
+
+// The organiser's header image on the voter page: the card's 12px corners, cut the picture.
+export const ElectionHeader = defineRecipe({
+  base: {
+    w: 'full',
+    borderRadius: 'xl',
+    overflow: 'hidden',
   },
 })
 
@@ -73,10 +83,17 @@ export const ElectionQuestions = defineSlotRecipe({
     title: {
       display: 'block',
       textAlign: 'start',
-      lineHeight: 'short',
-      fontSize: 'lg',
+      lineHeight: 'question',
+      fontSize: 'ballot.question',
       fontWeight: 'semibold',
+      letterSpacing: 'heading.question',
       mb: '6',
+    },
+    description: {
+      fontSize: 'lg',
+      letterSpacing: 'voter',
+      color: 'fg.muted',
+      mb: '4',
     },
     body: {
       width: 'full',
@@ -123,6 +140,18 @@ export const ElectionQuestions = defineSlotRecipe({
           gap: '4',
         },
       },
+      // The voter page: one question per screen. Its help 10px under the title in the muted ink, and its options a
+      // column 10px apart, 22px under the help (28px from `lg`).
+      voter: {
+        title: { mb: '0' },
+        description: { textStyle: 'ballot-body', color: 'fg.muted', mt: '2.5', mb: '0' },
+        stack: {
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '2.5',
+          mt: { base: 'ballot.options', lg: '7' },
+        },
+      },
     },
   },
   defaultVariants: {
@@ -157,10 +186,13 @@ export const ElectionResults = defineSlotRecipe({
     choiceTitle: {
       color: 'fg',
       fontSize: 'sm',
+      fontWeight: 'medium',
       minW: '0',
       overflowWrap: 'break-word',
     },
+    // The tally string carries the percentage, so the whole line takes the figure face.
     choiceVotes: {
+      textStyle: 'figure',
       color: 'fg.muted',
       fontSize: 'sm',
       whiteSpace: 'nowrap',
@@ -169,18 +201,118 @@ export const ElectionResults = defineSlotRecipe({
       width: 'full',
       minW: '0',
     },
+    // One choice of a result. In a final result with a clear leader that row carries `data-leading` (a medium
+    // figure) and the others `data-dimmed` (their bar at 0.4). It is highlighted, never called the winner: the
+    // organisation decides how many options win. Live, provisional or tied results set neither.
+    choice: {
+      '&[data-dimmed] [data-scope="progress"][data-part="root"]': {
+        opacity: '[0.4]',
+      },
+      '&[data-leading] [data-result-figure]': {
+        fontWeight: 'medium',
+      },
+    },
   },
 })
 
 export const ElectionSchedule = defineRecipe({
   base: {
-    fontWeight: 'bold',
+    fontWeight: 'normal',
     fontSize: 'sm',
     textAlign: 'center',
-    fontStyle: 'italic',
     color: 'ballot.schedule',
   },
 })
+
+// The public ballot's option: a card with the field ring, the chosen one in the accent (context `card`, and the
+// voter page's `voter` below).
+const cardWrapper = {
+  // The minimum height keeps a one-line option as tall as before; the padding gives a wrapped one room.
+  minH: '16',
+  py: '3',
+  px: '4.5',
+  borderRadius: 'xl',
+  borderWidth: 'hairline',
+  borderColor: 'ballot.choice.border',
+  transition:
+    '[border-color {durations.moderate} ease, box-shadow {durations.moderate} ease, background-color {durations.moderate} ease]',
+  bg: 'bg.panel',
+  // A second 1px ring of the border's colour: the choice reads 2px without moving the layout. Outside it, the
+  // hairline a colour too pale for the page draws (`solidEdge`, transparent otherwise).
+  '&[data-state="checked"]': {
+    borderColor: 'colorPalette.solid',
+    boxShadow: chosenEdge(['0 0 0 {borderWidths.hairline} {colors.colorPalette.solid}'], '{borderWidths.thick}'),
+    bg: 'accent.subtle',
+    // A line, so in dark the text blue, as the guide draws the chosen option.
+    _dark: { borderColor: 'colorPalette.fg', boxShadow: '[0 0 0 1px {colors.colorPalette.fg}]' },
+    '& [data-choice-label]': { fontWeight: 'semibold' },
+  },
+  '& [data-choice-control][data-control-type="checkbox"]': {
+    boxSize: 'icon.lg',
+    borderRadius: 'xs',
+    borderWidth: 'mark',
+    borderColor: 'ballot.choice.ring',
+    bg: 'transparent',
+    // The fill replaces the outline, so the edge is drawn on the box's outer boundary and the size holds.
+    '&[data-state="checked"]': {
+      borderWidth: '[0]',
+      bg: 'colorPalette.solid',
+      color: 'accent.contrast',
+      boxShadow: solidEdge,
+    },
+  },
+  '&:has(input:focus-visible)': {
+    outlineWidth: '{borderWidths.focusRing}',
+    outlineStyle: 'solid',
+    outlineColor: 'colorPalette.focusRing',
+    outlineOffset: '{spacing.0.5}',
+  },
+  '&[data-disabled="true"]': {
+    opacity: 'inactive',
+    cursor: 'disabled',
+  },
+} satisfies SystemStyleObject
+
+// The voter page's option (its own slot, mounted by the voter page): the card above at the board's measures, 8px and
+// 16px inside (18px from `md`), a 22px radio or checkbox (4px corners) and the label on the running line height. The
+// radio mark is drawn here, so the voter's slot gives it no look props of its own. A blank vote (`data-quiet`) and an
+// option that cannot be chosen now (`data-disabled`, a paused vote) keep their box and turn the text quiet unless
+// chosen.
+const voterWrapper = {
+  ...cardWrapper,
+  py: '2',
+  px: { base: '4', md: '4.5' },
+  '& [data-choice-control][data-control-type="checkbox"]': {
+    ...cardWrapper['& [data-choice-control][data-control-type="checkbox"]'],
+    boxSize: 'mark.ballot',
+    borderRadius: 'sm',
+    // The ring is an inset shadow of the mark width, not a border: a 1.5px border paints 1px at DPR 1. A chosen
+    // box keeps the brand edge it already draws.
+    borderWidth: '[0]',
+    boxShadow: 'mark.field',
+    // Forced colours drop box shadows, so the ring falls back to its border width there.
+    _highContrast: { borderWidth: 'mark' },
+    '& svg': { boxSize: '3.5' },
+  },
+  '& [data-choice-mark]': {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    boxSize: 'mark.ballot',
+    borderRadius: 'full',
+    borderWidth: '[0]',
+    boxShadow: 'mark.field',
+    _highContrast: { borderWidth: 'mark' },
+    color: 'accent.contrast',
+    '& svg': { boxSize: '3.5' },
+  },
+  '&[data-state="checked"] [data-choice-mark]': { bg: 'colorPalette.solid', boxShadow: solidEdge },
+  '&[data-disabled="true"]': { opacity: 'opaque', cursor: 'unavailable' },
+  // A paused vote keeps every option readable: the SDK's own half opacity on the control and label is undone.
+  '&[data-disabled="true"] :is([data-part="control"], [data-part="label"], [data-choice-mark])': { opacity: 'opaque' },
+  '&[data-disabled="true"]:not([data-state="checked"])': { color: 'fg.subtle' },
+  '&[data-quiet]:not([data-state="checked"])': { color: 'fg.subtle' },
+} satisfies SystemStyleObject
 
 export const QuestionChoice = defineSlotRecipe({
   slots: questionChoiceAnatomy,
@@ -189,6 +321,8 @@ export const QuestionChoice = defineSlotRecipe({
       '& [data-choice-control]': {
         flexShrink: 0,
       },
+      // The chosen radio's disc (react-components/election.tsx), edged when the colour is too pale for the page.
+      '&[data-state="checked"] [data-choice-mark]': { boxShadow: solidEdge },
     },
 
     skeleton: {
@@ -199,15 +333,17 @@ export const QuestionChoice = defineSlotRecipe({
     image: {
       w: 'full',
       h: 'full',
-      borderTopRadius: 'lg',
+      borderTopRadius: 'xl',
       objectFit: 'cover',
       objectPosition: 'center',
     },
 
-    // Body size on both controls: the checkbox label would otherwise pass on its smaller one.
+    // The option label is larger than body text and medium; the chosen one turns semibold (see `context`).
+    // Set on both controls: the checkbox label would otherwise pass on its smaller one.
     label: {
-      textStyle: 'body',
-      fontWeight: 'semibold',
+      fontSize: 'ballot.option',
+      lineHeight: 'short',
+      fontWeight: 'medium',
       wordBreak: 'break-word',
     },
 
@@ -233,22 +369,11 @@ export const QuestionChoice = defineSlotRecipe({
         },
       },
       card: {
-        wrapper: {
-          borderRadius: 'md',
-          borderWidth: 'hairline',
-          borderColor: 'ballot.choice.border',
-          transition:
-            '[border-color {durations.moderate} ease, box-shadow {durations.moderate} ease, background-color {durations.moderate} ease]',
-          bg: 'transparent',
-          p: '3',
-          '&[data-state="checked"]': {
-            borderColor: 'colorPalette.solid',
-          },
-          '&[data-disabled="true"]': {
-            opacity: 'inactive',
-            cursor: 'disabled',
-          },
-        },
+        wrapper: cardWrapper,
+      },
+      voter: {
+        wrapper: voterWrapper,
+        label: { lineHeight: 'moderate' },
       },
       plain: {
         wrapper: {
@@ -263,7 +388,7 @@ export const QuestionChoice = defineSlotRecipe({
         wrapper: {
           display: 'flex',
           alignItems: 'center',
-          gap: '3',
+          gap: '3.5',
           '& [data-choice-body]': {
             display: 'flex',
             flexDirection: 'column',
@@ -291,7 +416,7 @@ export const QuestionChoice = defineSlotRecipe({
           '& [data-choice-control][data-control-type="checkbox"]': {
             borderWidth: 'hairline',
             borderColor: 'border',
-            boxShadow: 'sm',
+            bg: 'bg.panel',
           },
           '& [data-choice-control][data-control-type="radio"]': {
             bg: 'transparent',
@@ -340,7 +465,19 @@ export const QuestionsConfirmation = defineSlotRecipe({
       mb: '4',
     },
     title: {
-      fontWeight: 'bold',
+      fontWeight: 'semibold',
+    },
+    // The same success disc as `Voted`, at the size of a card's title line.
+    check: {
+      boxSize: '5',
+      mt: '0.5',
+      flexShrink: '0',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderRadius: 'full',
+      bg: 'status.success.mark',
+      color: 'status.success.contrast',
     },
   },
 })
@@ -360,7 +497,7 @@ export const QuestionsEmpty = defineSlotRecipe({
     },
     description: {
       fontSize: 'sm',
-      color: 'fg.muted',
+      color: 'fg.subtle',
       textAlign: 'center',
     },
   },
@@ -377,8 +514,18 @@ export const QuestionsTip = defineSlotRecipe({
       alignItems: 'end',
     },
     text: {
-      fontSize: 'sm',
-      fontWeight: 'semibold',
+      fontSize: 'lg',
+      letterSpacing: 'voter',
+      color: 'fg.subtle',
+    },
+  },
+  variants: {
+    // The voter page's hint under the options: 15px in the muted ink, 14px under them, at the start.
+    layout: {
+      voter: {
+        wrapper: { mt: '3.5', justifyContent: 'flex-start', alignItems: 'flex-start' },
+        text: { fontSize: 'item', lineHeight: 'moderate', color: 'fg.muted' },
+      },
     },
   },
 })
@@ -386,13 +533,21 @@ export const QuestionsTip = defineSlotRecipe({
 export const QuestionsTypeBadge = defineSlotRecipe({
   slots: questionTypeBadgeAnatomy,
   base: {
+    // A ringed tag, never a filled pill.
     box: {
-      display: 'flex',
-      flexDirection: 'column',
-      gap: '2',
+      display: 'inline-flex',
+      alignItems: 'center',
+      w: '[fit-content]',
+      px: '1.5',
+      borderWidth: 'hairline',
+      borderColor: 'border.emphasized',
+      borderRadius: 'xs',
     },
     title: {
-      fontWeight: 'bold',
+      fontSize: 'xs',
+      fontWeight: 'medium',
+      lineHeight: 'moderate',
+      color: 'fg.subtle',
     },
     tooltip: {},
   },
@@ -401,7 +556,31 @@ export const QuestionsTypeBadge = defineSlotRecipe({
 export const Voted = defineSlotRecipe({
   slots: votedAnatomy,
   base: {
+    // No coloured panel: the green is the disc alone.
+    container: {
+      bg: 'transparent',
+      borderColor: 'border',
+      color: 'fg',
+      gap: '3',
+    },
+    // Fil's done disc: a filled disc in the success ink with a white tick.
+    icon: {
+      boxSize: 'control.floating',
+      borderRadius: 'full',
+      bg: 'status.success.mark',
+      color: 'status.success.contrast',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      '& svg': { boxSize: '6' },
+    },
+    title: {
+      fontSize: 'xl',
+      fontWeight: 'semibold',
+      color: 'fg',
+    },
     description: {
+      color: 'fg',
       // Without an explorer the vote id is plain text, so the line has to wrap it on a phone.
       overflowWrap: 'anywhere',
       // The vote id is a bare <a> inside each line's <p>, so it takes the `link` recipe's base.
@@ -421,7 +600,7 @@ export const VoteWeight = defineSlotRecipe({
       gap: '2',
     },
     weight: {
-      fontWeight: 'bold',
+      fontWeight: 'semibold',
     },
   },
 })

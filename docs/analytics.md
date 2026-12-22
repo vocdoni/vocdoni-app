@@ -1,9 +1,9 @@
 # Analytics & PostHog
 
-The app fans analytics out to three sinks — Plausible, GTM, and **PostHog** (EU Cloud) — through a single
+The app fans analytics out to two sinks — Plausible and **PostHog** (EU Cloud) — through a single
 abstraction: `src/utils/analytics.ts` (vendor modules, lazy-loaded) and `src/components/AnalyticsProvider.tsx`
 (React wiring: consent, identity, organization group). PostHog is the primary product-analytics/BI tool;
-Plausible/GTM are kept for continuity.
+Plausible is kept for continuity.
 
 ## Configuration (runtime env)
 
@@ -30,11 +30,9 @@ Env is runtime-injected (see `src/app-env-build.ts`), so a single Docker image w
      path or the event URL is a voting path, including events carrying an older dashboard URL.
    - `AnalyticsProvider` also mounts on the public voting pages (`PublicProcessPage` renders
      `AppProviders`), so its init effect bails out on a voting path before *any* sink starts —
-     Plausible's `init` would otherwise auto-capture a ballot pageview, and the GTM branch (`/`) is
-     only ever reached on the `HOME_PROCESS_ID` voting homepage.
+     Plausible's `init` would otherwise auto-capture a ballot pageview.
    Consequently there are **no voter-side events** in the taxonomy; election participation BI
-   comes from admin-side events (`process_results_viewed`) and, later, the backend. These guards cover
-   the sinks this app owns, not third-party tags configured in an external GTM container.
+   comes from admin-side events (`process_results_viewed`) and, later, the backend.
 2. **Cookieless until consent.** Before the cookie banner is accepted, PostHog runs with
    `persistence: 'memory'` (no cookies/localStorage) and anonymous events only
    (`person_profiles: 'identified_only'`). On accept: persistence upgrades and dashboard users are
@@ -45,13 +43,27 @@ Env is runtime-injected (see `src/app-env-build.ts`), so a single Docker image w
    content carries `.ph-no-capture` as defense in depth.
 5. **Memberbase PII is never recorded.** Every surface that renders a member record carries
    `.ph-no-capture`, so rrweb skips the subtree entirely (text _and_ attributes): member table cells
-   (`Memberbase/Members/index.tsx`), member cards (`MemberCard.tsx` — the checkbox `aria-label`
-   embeds the member name, so the whole card is excluded), group member table cells
-   (`GroupsBoard.tsx`), and the CSV import error list (`Members/Import.tsx`), which quotes offending
-   rows. Member search and the add/edit member form are covered by `maskAllInputs`. Surrounding
-   chrome — tabs, headings, buttons, counts, group names — stays visible, so replays remain usable.
+   (`Memberbase/Members/MembersTableView.tsx`), member cards (`MemberCard.tsx` — the checkbox `aria-label`
+   embeds the member name, so the whole card is excluded), the expanded member row form
+   (`MemberRowDetail.tsx`), the labels cell and its "+N" tooltip (`MemberLabelTags.tsx`), the delete dialog's
+   name list (`Members/DeleteMembersDialog.tsx`), the labels popover of the selection (`Members/BulkLabelsPopover.tsx`) and
+   the row's label toggles (`Members/MemberLabels.tsx`), the incomplete-email hint and its tooltip
+   (`Members/IncompleteEmail.tsx`), the add members to census dialog's rows and empty search line
+   (`Members/AddMembersToCensusDialog.tsx`), and the import wizard: the sample values (`Import/MatchStep.tsx`), the review
+   table (`Import/ReviewStep.tsx`), the failed rows and receipt (`Import/DoneStep.tsx`), and the progress
+   banner's error list (`Import/ImportProgress.tsx`), which quotes offending rows. Member search and the
+   add/edit member form are covered by `maskAllInputs`. Surrounding chrome — tabs, headings, buttons,
+   counts, group names — stays visible, so replays remain usable.
    **When adding a component that renders member fields, add `className='ph-no-capture'` to it.**
-6. **Opting a field back in.** `maskAllInputs` hides every input value, including ones that are not
+6. **OAuth callback is analytics-dark until it navigates away.** `/account/oauth/callback` (with or
+   without a language prefix) carries a single-use authorization code in its URL fragment.
+   `isOAuthCallbackPath` (`src/utils/analytics.ts`) identifies it; `AnalyticsProvider` (every sink, and
+   the PostHog locale, identify, recording and organization settings) waits there until `OAuthCallback` dispatches `OAUTH_CALLBACK_DONE_EVENT`, once it has scrubbed
+   the URL, completed the exchange and its navigation away has committed. That event carries the queued
+   sign-in or sign-up events, which `AnalyticsProvider` replays right after init; Plausible holds
+   events tracked while it loads. The client language redirect also skips this page, so a reload
+   cannot race the single-use flow.
+7. **Opting a field back in.** `maskAllInputs` hides every input value, including ones that are not
    personal data. `posthogMaskInput` (wired as `maskInputFn`) restores the value for inputs inside a
    `data-ph-unmask` subtree; passwords are never restored. The only current use is the organization
    name in Settings → Organization details (`Organization/Form.tsx`).
@@ -87,7 +99,7 @@ marketing site), which is more durable than `$host` across preview hosts and cus
 
 Use `useAnalytics().trackEvent(...)` in components, or `trackAnalyticsEvent(...)` from
 `~utils/analytics` in hooks/query files. Event names live in `AnalyticsEvents`; the six legacy names
-keep their historical strings for Plausible/GTM and are renamed to snake_case for PostHog via
+keep their historical strings for Plausible and are renamed to snake_case for PostHog via
 `posthogEventNames`. New events are snake_case everywhere. Properties must be primitives and must never
 contain voter identifiers, ballot content, emails, or tokens.
 
@@ -95,6 +107,11 @@ Current taxonomy (PostHog names): `account_signed_up`, `user_logged_in`, `organi
 `process_created`, `process_creation_failed`, `process_action`, `process_results_viewed`, `members_import_started`,
 `members_import_completed`, `member_group_created`, `member_group_deleted`, `census_configured`,
 `team_member_invited`, `team_member_removed`, `pdf_report_downloaded`.
+
+The import wizard (`/admin/memberbase/import`) sends `members_template_downloaded` (`format`: xlsx|csv, `surface`:
+import), `members_import_mapped` when leaving the Match step (`auto_pct`: share of columns matched automatically,
+`is_template`, `extra_columns`), `members_import_errors_downloaded` (`count`) and `members_import_next_clicked`
+(`next`: create_vote|return|members). Their props are counts and flags only.
 
 Organization-level BI: every session registers `org_address`/`org_name` super properties, and
 the `organization` group profile carries name, type, country, size and creation date (see

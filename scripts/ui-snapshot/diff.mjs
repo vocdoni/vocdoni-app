@@ -39,6 +39,14 @@ const dirB = dirOf(labelB)
 const summaryA = JSON.parse(fs.readFileSync(path.join(dirA, 'summary.json'), 'utf8'))
 const summaryB = JSON.parse(fs.readFileSync(path.join(dirB, 'summary.json'), 'utf8'))
 
+// A --checks-only run writes no style JSON, so a diff would compare nothing and pass
+for (const [label, summary] of [
+  [labelA, summaryA],
+  [labelB, summaryB],
+]) {
+  if (summary.checksOnly) usage(`"${label}" was captured with --checks-only and has no styles to compare`)
+}
+
 if (summaryA.browser?.version !== summaryB.browser?.version) {
   console.log(
     `WARNING: different browsers (${summaryA.browser?.version} vs ${summaryB.browser?.version}); rendering may differ.\n`

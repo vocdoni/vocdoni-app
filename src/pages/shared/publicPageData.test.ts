@@ -11,6 +11,7 @@ vi.mock('~src/app-env-server', () => ({
     LANGUAGES: { en: 'English', ca: 'Catalan' },
     APP_URL: process.env.APP_URL,
     SAAS_URL: 'https://saas-api.example.test',
+    SHOW_ORG_LOGO: process.env.SHOW_ORG_LOGO === 'true',
   }),
 }))
 
@@ -31,6 +32,26 @@ describe('public page data loaders', () => {
 
   afterEach(() => {
     delete process.env.APP_URL
+    delete process.env.SHOW_ORG_LOGO
+    delete process.env.TRUST_PROXY
+  })
+
+  it('hands the deployment SHOW_ORG_LOGO to the process brand', async () => {
+    createVocdoniApiClient.mockReturnValue({
+      organizations: {
+        get: vi.fn().mockResolvedValue({
+          address: '0xorg',
+          name: { default: 'Acme' },
+          logo: { default: 'https://cdn.example/acme.png' },
+        }),
+      },
+      elections: { get: vi.fn().mockResolvedValue({ id: 'abc', orgAddress: 'org', questions: [] }), list: vi.fn() },
+    })
+    const pageContext = { routeParams: { lang: 'en', id: 'abc' }, headers: { host: 'app.example.org' } } as any
+
+    expect((await loadProcessPublicPageData(pageContext))?.brand).toEqual({ branded: false, name: 'Acme' })
+    process.env.SHOW_ORG_LOGO = 'true'
+    expect((await loadProcessPublicPageData(pageContext))?.brand.logo).toBe('https://cdn.example/acme.png')
   })
 
   it('builds the organization client with the language the request asked for', async () => {
@@ -194,7 +215,27 @@ describe('public page data loaders', () => {
     expect(result.meta.alternates.every((alternate) => alternate.href.startsWith('https://app.vocdoni.io'))).toBe(true)
   })
 
+  it('ignores spoofed forwarded host headers unless TRUST_PROXY=true', async () => {
+    createVocdoniApiClient.mockReturnValue({
+      organizations: {
+        get: vi.fn().mockResolvedValue({ address: '0xorganization', name: { en: 'Example Org' } }),
+      },
+      elections: {
+        get: vi.fn(),
+        list: vi.fn().mockResolvedValue({ processes: [], pagination: { currentPage: 1, lastPage: 1 } }),
+      },
+    })
+
+    const result = await loadOrganizationPublicPageData({
+      routeParams: { lang: 'en', address: '0xorganization' },
+      headers: { host: 'app.example.org', 'x-forwarded-host': 'evil.example', 'x-forwarded-proto': 'http' },
+    } as any)
+
+    expect(result.meta.canonicalUrl).toBe('https://app.example.org/en/organization/0xorganization')
+  })
+
   it('uses only the first forwarded host when building public URLs without APP_URL', async () => {
+    process.env.TRUST_PROXY = 'true'
     createVocdoniApiClient.mockReturnValue({
       organizations: {
         get: vi.fn().mockResolvedValue({ address: '0xorganization', name: { en: 'Example Org' } }),
@@ -214,6 +255,7 @@ describe('public page data loaders', () => {
   })
 
   it('ignores a junk forwarded proto and uses the default scheme', async () => {
+    process.env.TRUST_PROXY = 'true'
     createVocdoniApiClient.mockReturnValue({
       organizations: {
         get: vi.fn().mockResolvedValue({ address: '0xorganization', name: { en: 'Example Org' } }),
@@ -234,6 +276,7 @@ describe('public page data loaders', () => {
   })
 
   it('omits public URLs when the first forwarded host is invalid', async () => {
+    process.env.TRUST_PROXY = 'true'
     createVocdoniApiClient.mockReturnValue({
       organizations: {
         get: vi.fn().mockResolvedValue({ address: '0xorganization', name: { en: 'Example Org' } }),

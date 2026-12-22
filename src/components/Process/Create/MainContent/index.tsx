@@ -18,6 +18,7 @@ import { ConfirmDialog } from '~components/ui/ConfirmDialog'
 import { MaxQuestionsPerProcess } from '~constants'
 import { defaultQuestion, Process } from '../common'
 import { QuestionForm } from './QuestionForm'
+import { VoterLayoutCard } from './VoterLayout'
 
 const DeleteQuestionModal = ({ open, onOpenChange, removeQuestion }) => {
   const { t } = useTranslation()
@@ -119,6 +120,7 @@ export const Questions = () => {
 
   return (
     <VStack align='stretch' gap='4'>
+      <VoterLayoutCard />
       <DndContext
         sensors={sensors}
         collisionDetection={closestCenter}

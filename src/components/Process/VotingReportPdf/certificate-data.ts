@@ -24,6 +24,7 @@ import {
 import { useElection } from '@vocdoni/react-components'
 
 import { getAnonymityLabels } from '~components/Process/anonymityLabels'
+import { abstentionsOf, visibleChoices } from '~utils/question-tally'
 import { type TFunction } from 'i18next'
 
 /** Anything callers may hand us as an election: a typed process response or an untyped record. */
@@ -67,6 +68,9 @@ export type CertificateQuestion = {
   votingMethod: string
   countingBasisLabel: string
   submittedBallots: string
+  /** Absent when the API serves no count, so the report leaves the field out rather than print a guess. */
+  blankVotes?: string
+  abstentions?: string
   votingPowerUsed: string
   eligibleVotingPower: string
   isWeighted: boolean
@@ -174,22 +178,22 @@ const getIdentityFieldLabel = (field: string, t: TFunction) => {
   switch (field) {
     case 'name':
     case 'firstname':
-      return t('members.fields.firstname', { defaultValue: 'First Name' })
+      return t('members.fields.firstname', { defaultValue: 'First name' })
     case 'surname':
-      return t('members.fields.surname', { defaultValue: 'Last Name' })
+      return t('members.fields.surname', { defaultValue: 'Last name' })
     case 'email':
       return t('members.fields.email', { defaultValue: 'Email' })
     case 'phone':
       return t('members.fields.phone', { defaultValue: 'Phone' })
     case 'memberNumber':
     case 'member_number':
-      return t('members.fields.member_number', { defaultValue: 'Member Number' })
+      return t('members.fields.member_number', { defaultValue: 'Member number' })
     case 'nationalId':
     case 'national_id':
       return t('members.fields.national_id', { defaultValue: 'National ID' })
     case 'birthDate':
     case 'birth_date':
-      return t('members.fields.birth_date', { defaultValue: 'Birth Date' })
+      return t('members.fields.birth_date', { defaultValue: 'Birth date' })
     case 'weight':
       return t('members.fields.weight', { defaultValue: 'Voting power (Weight)' })
     case 'password':
@@ -282,7 +286,8 @@ export const buildCertificateData = ({
   const earlyEndDatetime = formatUtcDateTime(earlyEndDate)
 
   // Ballots cast: per-question counts from the results endpoint; the process-level
-  // figure is the max across questions (every voter votes every question).
+  // figure is the highest per-question count, a floor of who voted when a voter may leave a question unvoted
+  // (`turnoutIsFloor`).
   const questionsResults = new Map((results?.questions ?? []).map((entry) => [entry.questionId, entry]))
   const count = results ? processVoteCount(results) : null
 
@@ -586,7 +591,7 @@ export const buildCertificateData = ({
             decodedAbstain && isAbstainVisible(question, decodedAbstain.votes) ? decodedAbstain : undefined
           const questionTotal = questionVotingPower(question, questionResults, isWeighted)
 
-          const choiceRows = question.choices.map((choice, choiceIndex) => ({
+          const choiceRows = visibleChoices(question.choices).map((choice, choiceIndex) => ({
             name: getDefaultText(choice.title) || notAvailableLabel,
             votes: decodedChoices?.[choiceIndex]?.votes ?? null,
             percentage: decodedChoices?.[choiceIndex]?.percentage ?? null,
@@ -630,6 +635,8 @@ export const buildCertificateData = ({
             votingMethod: getVotingMethod(question, t, isWeighted),
             countingBasisLabel,
             submittedBallots: questionResults ? String(questionResults.voteCount ?? 0) : notAvailableLabel,
+            blankVotes: questionResults?.blankVotes,
+            abstentions: abstentionsOf(questionResults)?.toString(),
             votingPowerUsed: questionTotal === null ? notAvailableLabel : String(questionTotal),
             eligibleVotingPower: totalEligibleVotingPower,
             isWeighted,

@@ -270,12 +270,7 @@ const getRoleDescription = (role: Role) => {
       <Trans i18nKey='role.full_access.description' defaults='Full access to all organization settings and members.' />
     )
   } else if (hasOrgPermission || hasProcessPermission) {
-    return (
-      <Trans
-        i18nKey='role.manage_members_votes.description'
-        defaults='Can manage members, groups, censuses, and voting processes.'
-      />
-    )
+    return <Trans i18nKey='role.manage_members_votes.description' defaults='Can manage members, censuses and votes.' />
   }
 
   return <Trans i18nKey='role.read_only.description' defaults='Read-only access to organization data.' />
@@ -380,9 +375,7 @@ const ChangeRoleForm = ({ user, onClose }: ChangeRoleFormProps) => {
         <Card.Root variant='section' size='sm'>
           <Flex gap='2' align='center'>
             <Text>{roleIcons[currentRole]}</Text>
-            <Text fontWeight='semibold' textTransform='capitalize'>
-              {currentRole}
-            </Text>
+            <Text textStyle='role-name'>{currentRole}</Text>
           </Flex>
         </Card.Root>
         <RoleRadioGroup currentRole={currentRole} />

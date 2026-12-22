@@ -15,6 +15,7 @@ export const STRESS_FONT_MARKER = 'Stress'
 const fonts = {
   body: { value: `"${STRESS_FONT_MARKER} Body", "Courier New", monospace` },
   heading: { value: `"${STRESS_FONT_MARKER} Heading", Georgia, serif` },
+  figure: { value: `"${STRESS_FONT_MARKER} Figure", "Courier New", monospace` },
   mono: { value: `"${STRESS_FONT_MARKER} Mono", monospace` },
 }
 
@@ -36,8 +37,26 @@ const stockPixels = (category: string) =>
 
 // One pixel more keeps the layout and lands off the stock scale (stress.test.ts checks every nudged value), so a
 // stock value left on screen did not come from it.
-const nudged = (category: string) =>
-  Object.fromEntries(stockPixels(category).map(([name, px]) => [name, { value: `${px + 1}px` }]))
+// When that lands on another stock step (Fil's 12, 13, 14 font sizes), it keeps stepping by half a pixel.
+const nudged = (category: string) => {
+  const stockValues = new Set(stockPixels(category).map(([, px]) => px))
+  const off = (px: number) => {
+    let next = px + 1
+    while (stockValues.has(next)) next += 0.5
+    return next
+  }
+  return Object.fromEntries(stockPixels(category).map(([name, px]) => [name, { value: `${off(px)}px` }]))
+}
+
+// Control heights are sizes, which the probe does not look for, but Chakra's InputGroup pads an input by its height to
+// clear an icon: a 44px touch field would read as stock spacing (11). One pixel more moves that padding too.
+const nudgedControls = {
+  control: Object.fromEntries(
+    stockPixels('sizes')
+      .filter(([name]) => name.startsWith('control.'))
+      .map(([name, px]) => [name.slice('control.'.length), { value: `${px + 1}px` }])
+  ),
+}
 
 // ---------------------------------------------------------------------------
 // Colours: each semantic colour token gets its own saturated hue, at a lightness that fits its role, so no surface,
@@ -55,8 +74,8 @@ const roleOf = (path: string[]): Role => {
   if (has('fg', 'color', 'placeholder', 'emphasis', 'logo', 'schedule') || (path[0] === 'ballot' && has('error'))) {
     return 'text'
   }
-  if (has('border', 'focusRing', 'rule', 'ring', 'track')) return 'line'
-  if (has('solid', 'icon', 'chart', 'meter', 'balance', 'dragover', 'inverted')) return 'solid'
+  if (has('border', 'focusRing', 'rule', 'ring', 'track', 'solidEdge')) return 'line'
+  if (has('solid', 'solidHover', 'icon', 'chart', 'meter', 'balance', 'dragover', 'inverted')) return 'solid'
   return 'surface'
 }
 
@@ -139,6 +158,7 @@ export const stressSystem = withEscapeHatch(
         radii: nudged('radii'),
         fontSizes: nudged('fontSizes'),
         spacing: nudged('spacing'),
+        sizes: nudgedControls,
       },
       semanticTokens: { colors, shadows } as NonNullable<SystemConfig['theme']>['semanticTokens'],
     },
@@ -146,7 +166,7 @@ export const stressSystem = withEscapeHatch(
 )
 
 export const system = stressSystem
-export const getAppSystem = (_primaryColor?: string) => stressSystem
+export const getAppSystem = (_primaryColor?: string, _deploymentColor?: string) => stressSystem
 
 // Stock values the harness looks for on screen: a leak is a stock value the stress theme replaced. Palette steps
 // stay stock in the stress theme, so a step on screen was read directly rather than through a semantic token.

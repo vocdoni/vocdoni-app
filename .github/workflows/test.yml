@@ -3,8 +3,8 @@ name: Test
 on:
   push:
     branches:
-      - develop
-      - stage
+      - main
+      - hotfix/**
       - d/**
   pull_request:
 
@@ -19,20 +19,20 @@ jobs:
     runs-on: ubuntu-22.04
     environment: develop
     if: >
-      (github.event_name == 'push' && (github.ref == 'refs/heads/develop')) ||
-      (github.event_name == 'pull_request' && github.base_ref == 'develop')
+      (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/hotfix/'))) ||
+      (github.event_name == 'pull_request' && (github.base_ref == 'main' || startsWith(github.base_ref, 'hotfix/')))
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22.x
 
       - name: Install pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Install
         run: pnpm install --frozen-lockfile
@@ -56,22 +56,22 @@ jobs:
     name: Build (stg)
     runs-on: ubuntu-22.04
     environment: stage
-    # Only run for pushes/PRs to stage branch or d/** branches
+    # Only run for pushes/PRs to d/** branches
     if: >
-      (github.event_name == 'push' && (github.ref == 'refs/heads/stage' || startsWith(github.ref, 'refs/heads/d/'))) ||
-      (github.event_name == 'pull_request' && (github.base_ref == 'stage' || startsWith(github.base_ref, 'd/')))
+      (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/d/')) ||
+      (github.event_name == 'pull_request' && startsWith(github.base_ref, 'd/'))
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22.x
 
       - name: Install pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Install
         run: pnpm install --frozen-lockfile
@@ -91,9 +91,9 @@ jobs:
           CALCOM_EVENT_SLUG: ${{ secrets.CALCOM_EVENT_SLUG }}
           SAAS_URL: https://saas-api-stg.vocdoni.net
 
-  # Renders the app against the snapshot's mock SaaS (no docker, no backend) in two legs. Both fail on counts above
-  # their baseline: stress-baseline.json (leaks of stock values) and a11y-baseline.json (axe violations).
-  # See scripts/ui-snapshot/README.md.
+  # Two legs render the app against the snapshot's mock SaaS and fail on counts above their baseline. Both serve a
+  # production build (--build; the dev server warm-up took most of the 30 minutes) and render 4 captures at a time
+  # (--jobs 4), keeping only the reports and screenshots of captures over their baseline (--checks-only).
   ui-snapshot:
     name: ${{ matrix.name }}
     runs-on: ubuntu-22.04
@@ -103,12 +103,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: Stress theme, label: stress, args: --theme stress }
-          - { name: Accessibility (axe), label: a11y, args: --a11y }
+          - { name: Stress theme, label: stress, args: --theme stress --build --jobs 4 --checks-only }
+          - { name: Accessibility (axe), label: a11y, args: --a11y --build --jobs 4 --checks-only }
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
@@ -117,7 +117,7 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          if git diff --quiet "$BASE_SHA" HEAD -- src scripts/ui-snapshot package.json pnpm-lock.yaml vite.config.ts public .github/workflows/test.yml; then
+          if git diff --quiet "$BASE_SHA" HEAD -- src server scripts/ui-snapshot package.json pnpm-lock.yaml vite.config.ts public .github/workflows/test.yml; then
             echo "Nothing that changes what renders was touched: no snapshot run."
           else
             echo "run=true" >> "$GITHUB_OUTPUT"
@@ -125,13 +125,13 @@ jobs:
 
       - name: Setup Node.js
         if: steps.changes.outputs.run == 'true'
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22.x
 
       - name: Install pnpm
         if: steps.changes.outputs.run == 'true'
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Install
         if: steps.changes.outputs.run == 'true'
@@ -147,7 +147,7 @@ jobs:
 
       - name: Upload the run
         if: always() && steps.changes.outputs.run == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.label }}
           path: .ui-snapshot/${{ matrix.label }}
