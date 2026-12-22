@@ -7,6 +7,12 @@ import type { RevertState } from './useRevertJob'
 const mocks = vi.hoisted(() => ({
   record: { data: undefined as ImportRecord | undefined },
   undo: { state: { status: 'idle' } as RevertState, start: vi.fn() },
+  toast: vi.fn(),
+}))
+
+vi.mock('~components/Toast', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('~components/Toast')>()),
+  useToast: () => mocks.toast,
 }))
 
 vi.mock('~queries/member-imports', async (importOriginal) => ({
@@ -83,11 +89,28 @@ describe('ImportViewUndo', () => {
   beforeEach(() => {
     mocks.record.data = record()
     mocks.undo.state = { status: 'idle' }
+    mocks.toast.mockReset()
   })
 
   it('offers the undo on the members list of an import', () => {
     render(<ImportViewUndo importId='imp1' onDone={vi.fn()} />)
     expect(undoLine()).toBeInTheDocument()
+  })
+
+  it('renders nothing once the window has passed', () => {
+    mocks.record.data = record({ revertibleUntil: new Date(Date.now() - DAY_MS).toISOString() })
+    render(<ImportViewUndo importId='imp1' onDone={vi.fn()} />)
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+  })
+
+  it('neither tells nor leaves when the import was already reverted on arrival', () => {
+    const onDone = vi.fn()
+    mocks.record.data = record({ status: 'reverted' })
+    render(<ImportViewUndo importId='imp1' onDone={onDone} />)
+
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+    expect(mocks.toast).not.toHaveBeenCalled()
+    expect(onDone).not.toHaveBeenCalled()
   })
 
   it('leaves the import view once the undo is done, once', () => {
@@ -99,5 +122,6 @@ describe('ImportViewUndo', () => {
     rerender(<ImportViewUndo importId='imp1' onDone={onDone} />)
     rerender(<ImportViewUndo importId='imp1' onDone={onDone} />)
     expect(onDone).toHaveBeenCalledTimes(1)
+    expect(mocks.toast).toHaveBeenCalledTimes(1)
   })
 })

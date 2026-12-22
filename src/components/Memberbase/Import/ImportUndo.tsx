@@ -19,26 +19,34 @@ type ImportUndoProps = {
   hadLabels: boolean
 }
 
-/** The undo of an import: its line while the window is open, the dialog that asks, and an undo that was not done. */
-export const ImportUndo = ({ record, undo, hadLabels }: ImportUndoProps) => {
-  const { t, i18n } = useTranslation()
-  const [undoOpen, setUndoOpen] = useState(false)
+/**
+ * The time the undo window closes, while the undo can still be offered: a refusal that says it has closed, or a record
+ * that is not completed, ends it.
+ */
+const useUndoableUntil = (record: ImportRecord | undefined, undo: ImportUndoProps['undo']) => {
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), UNDO_CHECK_MS)
     return () => clearInterval(timer)
   }, [])
-  // The dialog closes once the undo has an outcome: a refusal or a failure is shown in place, and a retry reopens it
-  const undoStatus = undo.state.status
-  useEffect(() => {
-    if (undoStatus !== 'idle' && undoStatus !== 'pending') setUndoOpen(false)
-  }, [undoStatus])
   // Only a record that completed can be undone, and only until its window closes or a refusal says it has
   const revertibleUntil = record?.status === 'completed' ? record.revertibleUntil : null
   const undoClosed =
     undo.state.status === 'refused' &&
     (undo.state.refusal.kind === 'pastWindow' || undo.state.refusal.kind === 'notRevertible')
-  const undoableUntil = !undoClosed && revertibleUntil && now < Date.parse(revertibleUntil) ? revertibleUntil : null
+  return !undoClosed && revertibleUntil && now < Date.parse(revertibleUntil) ? revertibleUntil : null
+}
+
+/** The undo of an import: its line while the window is open, the dialog that asks, and an undo that was not done. */
+export const ImportUndo = ({ record, undo, hadLabels }: ImportUndoProps) => {
+  const { t, i18n } = useTranslation()
+  const [undoOpen, setUndoOpen] = useState(false)
+  // The dialog closes once the undo has an outcome: a refusal or a failure is shown in place, and a retry reopens it
+  const undoStatus = undo.state.status
+  useEffect(() => {
+    if (undoStatus !== 'idle' && undoStatus !== 'pending') setUndoOpen(false)
+  }, [undoStatus])
+  const undoableUntil = useUndoableUntil(record, undo)
 
   const undoFailure = () => {
     switch (undo.state.status) {
@@ -144,12 +152,17 @@ export const ImportViewUndo = ({ importId, onDone }: ImportViewUndoProps) => {
   const record = useImportRecord(importId)
   const undo = useRevertJob(importId)
   const undoStatus = undo.state.status
-  // Keyed on the status alone: the toast and the callback change identity on every render, and this runs once
+  // Keyed on the status alone: the toast and onDone are new on every render, so listing them would repeat the toast
+  // for as long as the undo stays done
   useEffect(() => {
     if (undoStatus !== 'done') return
     toast({ title: t('members.import.undone.announce', { defaultValue: 'Import undone.' }) })
     onDone()
   }, [undoStatus])
+  const undoableUntil = useUndoableUntil(record.data, undo)
+  // Nothing is in the flow past the window, while the undo runs or once it is done: the list keeps its spacing then
+  const hasOutcome = undoStatus === 'refused' || undoStatus === 'failed' || undoStatus === 'unconfirmed'
+  if (!undoableUntil && !hasOutcome) return null
 
   return (
     <Box mb='4'>
