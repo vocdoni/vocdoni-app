@@ -16,8 +16,11 @@ import { isValidMemberPassword } from '~utils/member-password'
 import { clearMemberDraft, saveMemberDraft, takeMemberDraft } from './memberDraft'
 import { useCensusParam } from './membersNavigation'
 import { useTable } from '../TableProvider'
+import { useCensusWriteErrorToast } from '../useCensusWriteErrorToast'
 
 type MemberFormData = Record<string, string>
+
+type CensusJoin = { joined: boolean; error?: Error }
 
 type UseMemberFormOptions = {
   // Edit mode when set: the form shows this member and sends only what changed
@@ -49,6 +52,7 @@ export const useMemberForm = ({
   const { t } = useTranslation()
   const toast = useToast()
   const buyRoomAction = useBuyRoomAction()
+  const showCensusWriteError = useCensusWriteErrorToast()
   const restoredRef = useRef(false)
   const { columns, isFetching: isListFetching } = useTable()
   const addMember = useAddMembers()
@@ -258,10 +262,10 @@ export const useMemberForm = ({
       }
       // Busy from here until the list is on screen: the census write comes before the refetch
       setRefreshing(true)
-      const joined = !censusId || (await joinCensus(addedId))
+      const join: CensusJoin = censusId ? await joinCensus(addedId) : { joined: true }
       // After the census write: a list read started before it would not hold the member, and the refetch below joins it
       void invalidateMembers()
-      if (joined) {
+      if (join.joined) {
         toast({
           // ph-no-capture: the add title names the member, which session replays must not record.
           title: createElement(
@@ -282,21 +286,21 @@ export const useMemberForm = ({
           isClosable: true,
         })
       } else {
-        toast({
-          title: census?.title
-            ? t('members.new.census_add_failed', {
-                defaultValue: 'You added {{name}}, but not to “{{census}}”.',
-                name: [name, surname].filter(Boolean).join(' '),
-                census: census.title,
-              })
-            : t('members.new.census_add_failed_unnamed', {
-                defaultValue: 'You added {{name}}, but not to this census.',
-                name: [name, surname].filter(Boolean).join(' '),
-              }),
-          type: 'warning',
-          duration: 5000,
-          isClosable: true,
-        })
+        const title = census?.title
+          ? t('members.new.census_add_failed', {
+              defaultValue: 'You added {{name}}, but not to “{{census}}”.',
+              name: [name, surname].filter(Boolean).join(' '),
+              census: census.title,
+            })
+          : t('members.new.census_add_failed_unnamed', {
+              defaultValue: 'You added {{name}}, but not to this census.',
+              name: [name, surname].filter(Boolean).join(' '),
+            })
+        if (join.error) {
+          showCensusWriteError(join.error, title)
+        } else {
+          toast({ title, type: 'warning', duration: 5000, isClosable: true })
+        }
       }
       // Add keeps the row until the refetched list is on screen (see the effect below), or it would flash the empty
       // state. Only the list is awaited; if it fails, the add still went through and the list shows its own error.
@@ -309,13 +313,14 @@ export const useMemberForm = ({
     }
 
     // The member is in the census once the census write lands. Without an id to add, it is not.
-    const joinCensus = async (addedId?: string) => {
-      if (!censusId || !addedId) return false
+    // The error is kept so the toast can say why the census refused the member.
+    const joinCensus = async (addedId?: string): Promise<CensusJoin> => {
+      if (!censusId || !addedId) return { joined: false }
       try {
         await updateGroup.mutateAsync({ groupId: censusId, body: { addMembers: [addedId] } })
-        return true
-      } catch {
-        return false
+        return { joined: true }
+      } catch (error) {
+        return { joined: false, error: error as Error }
       }
     }
 

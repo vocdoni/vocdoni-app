@@ -721,6 +721,32 @@ describe('MemberNewForm census', () => {
     expect(screen.queryByText('You added Ada.')).not.toBeInTheDocument()
   })
 
+  it('says why the census refused the member when the refusal is a census growth payment', async () => {
+    const user = userEvent.setup()
+    const growth = {
+      processId: '6650f0c0c0c0c0c0c0c0c0c0',
+      lines: [],
+      totalCents: 31000,
+      paidCents: 29000,
+      dueCents: 2000,
+      censusSize: 700,
+      currency: 'eur',
+    }
+    const refusal = new ApiError(
+      { error: 'raw', code: ApiErrorCode.PaymentRequired, data: growth },
+      new Response(null, { status: 402 })
+    )
+    updateGroupMutateAsync.mockImplementation(() => Promise.reject(refusal))
+    render(<MemberNewForm onClose={vi.fn()} />)
+
+    await user.type(await nameField(), 'Ada')
+    await user.click(screen.getByRole('button', { name: 'Save member' }))
+
+    expect(await screen.findByText('You added Ada, but not to “Board”.')).toBeVisible()
+    expect(screen.getByText(/beyond what was paid for/)).toBeVisible()
+    expect(buyRoomAction).toHaveBeenCalledWith(refusal)
+  })
+
   it('says the member was not added to the census when the add returned no id', async () => {
     const user = userEvent.setup()
     addMutate.mockImplementation((_payload, options) => options.onSuccess({ count: 1 }))
