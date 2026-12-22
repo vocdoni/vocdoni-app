@@ -1,14 +1,16 @@
-import type { BrowserContext, Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
 import { makeMembers } from './helpers/data'
 import {
   authenticateVoterWithOtp,
   createAndPublishTwoFactorProcess,
   identifyWithContact,
   importMembers,
+  openVoter,
+  secondaryAction,
   signUpWithOrganization,
   voterScreen,
 } from './helpers/flows'
-import { expect, fillPinInput, prepareContext, test } from './helpers/fixtures'
+import { expect, fillPinInput, test } from './helpers/fixtures'
 import { MailSubjects, waitForCode } from './helpers/mailhog'
 
 /**
@@ -41,13 +43,10 @@ test.describe('voter code failures', () => {
     expect(processId).toBeTruthy()
 
     // --- voters ----------------------------------------------------------
-    const contexts: BrowserContext[] = []
+    const voters: Page[] = []
     const newVoter = async (): Promise<Page> => {
-      const context = await browser.newContext()
-      contexts.push(context)
-      await prepareContext(context)
-      const voter = await context.newPage()
-      await voter.goto(`/processes/${processId}`)
+      const voter = await openVoter(browser, processId)
+      voters.push(voter)
       return voter
     }
 
@@ -91,10 +90,10 @@ test.describe('voter code failures', () => {
       await expect(resend).not.toHaveAttribute('aria-disabled', 'true')
 
       // Back to identify, for a new code.
-      await voterScreen(secondSession).locator('[data-scope="action-bar"] [data-part="secondary"] button').click()
+      await secondaryAction(secondSession).click()
       await authenticateVoterWithOtp(secondSession, member)
     } finally {
-      await Promise.all(contexts.map((context) => context.close()))
+      await Promise.all(voters.map((voter) => voter.context().close()))
     }
   })
 })

@@ -6,10 +6,11 @@ import {
   createAndPublishTwoFactorProcess,
   importMembers,
   openIdentifyModal,
+  openVoter,
   signUpWithOrganization,
   voterScreen,
 } from './helpers/flows'
-import { checkCheckbox, expect, fillPinInput, prepareContext, test } from './helpers/fixtures'
+import { checkCheckbox, expect, fillPinInput, test } from './helpers/fixtures'
 import { MailSubjects, waitForCode } from './helpers/mailhog'
 
 /**
@@ -43,13 +44,10 @@ test.describe('voting with a digital certificate census', () => {
   test('a voter with a certificate is refused, retries and signs in, then votes', async ({ page, browser }) => {
     const { processId, members } = await setUp(page, false)
 
-    const voterContext = await browser.newContext()
-    await prepareContext(voterContext)
-    const gateway = await fakeCertGateway(voterContext)
-    const voter = await voterContext.newPage()
+    const voter = await openVoter(browser, processId)
 
     try {
-      await voter.goto(`/processes/${processId}`)
+      const gateway = await fakeCertGateway(voter.context())
       const screen = await openIdentifyModal(voter)
 
       // A certificate outside the census: the gateway's refusal, with its support reference.
@@ -89,7 +87,7 @@ test.describe('voting with a digital certificate census', () => {
 
       await castVote(voter, 0)
     } finally {
-      await voterContext.close()
+      await voter.context().close()
     }
   })
 
@@ -97,13 +95,10 @@ test.describe('voting with a digital certificate census', () => {
     const { processId, members } = await setUp(page, true)
     const [member] = members
 
-    const voterContext = await browser.newContext()
-    await prepareContext(voterContext)
-    const gateway = await fakeCertGateway(voterContext)
-    const voter = await voterContext.newPage()
+    const voter = await openVoter(browser, processId)
 
     try {
-      await voter.goto(`/processes/${processId}`)
+      const gateway = await fakeCertGateway(voter.context())
       const screen = await openIdentifyModal(voter)
 
       gateway.answerWith({ nationalId: member.nationalId })
@@ -129,7 +124,7 @@ test.describe('voting with a digital certificate census', () => {
 
       await castVote(voter, 0)
     } finally {
-      await voterContext.close()
+      await voter.context().close()
     }
   })
 })

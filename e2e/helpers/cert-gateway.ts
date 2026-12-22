@@ -33,7 +33,7 @@ type FakeCertGateway = {
   answerWith: (next: CertGatewayAnswer) => void
 }
 
-/** Intercepts the voter's navigations to the gateway on `context`. Call it on that context before the voter goes. */
+/** Intercepts the voter's navigations to the gateway on `context`. Call it before the voter signs in. */
 export const fakeCertGateway = async (context: BrowserContext): Promise<FakeCertGateway> => {
   const requests: URL[] = []
   let next: CertGatewayAnswer | undefined

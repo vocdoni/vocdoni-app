@@ -1,6 +1,6 @@
-import { expect, type Locator, type Page } from '@playwright/test'
+import { type Browser, expect, type Locator, type Page } from '@playwright/test'
 import { membersCsv, TEST_PASSWORD, type TestMember, uniqueEmail } from './data'
-import { checkCheckbox, fillPinInput, selectComboboxOption, toggleSwitch } from './fixtures'
+import { checkCheckbox, fillPinInput, prepareContext, selectComboboxOption, toggleSwitch } from './fixtures'
 import { MailSubjects, waitForCode } from './mailhog'
 
 /**
@@ -478,6 +478,15 @@ export const waitForHydration = async (locator: Locator, timeout = 60_000): Prom
     .toBe(true)
 }
 
+/** Opens the process's public page as a new visitor, in a context of its own. The caller closes `page.context()`. */
+export const openVoter = async (browser: Browser, processId: string): Promise<Page> => {
+  const context = await browser.newContext()
+  await prepareContext(context)
+  const page = await context.newPage()
+  await page.goto(`/processes/${processId}`)
+  return page
+}
+
 /**
  * Identifies a voter against a 2FA census and stops on the code screen. The form has one field for both channels and
  * routes `contact`, an email or a phone, to the one the census uses.
@@ -596,9 +605,12 @@ export const voteQuestion = async (page: Page, selection: BallotSelection): Prom
   await castQuestion(page)
 }
 
-/** "Previous question", the action bar's secondary button on a question of the walk. */
-export const previousQuestion = (page: Page): Locator =>
+/** The action bar's secondary button on the screen on display: "Back" on the code screen, for one. */
+export const secondaryAction = (page: Page): Locator =>
   voterScreen(page).locator('[data-scope="action-bar"] [data-part="secondary"] button')
+
+/** "Previous question", the secondary action on a question of the walk. */
+export const previousQuestion = (page: Page): Locator => secondaryAction(page)
 
 /** "Abstain on this question", the action bar's third button: it sends nothing and moves on along the walk. */
 export const abstain = async (page: Page): Promise<void> => {
@@ -678,11 +690,12 @@ export const openAllQuestions = async (page: Page, processId: string, indexes: n
   await openVotePage(page, processId)
   const openAll = page.getByRole('button', { name: /^Open all$/ })
   await expect(openAll).toBeEnabled({ timeout: 60_000 })
-  const batch = page.waitForRequest(
-    (request) => request.method() === 'PUT' && new URL(request.url()).pathname.endsWith('/questions/status')
-  )
-  await openAll.click()
-  await batch
+  await Promise.all([
+    page.waitForRequest(
+      (request) => request.method() === 'PUT' && new URL(request.url()).pathname.endsWith('/questions/status')
+    ),
+    openAll.click(),
+  ])
   for (const index of indexes) {
     await expect(questionButton(page, 'Close', index)).toBeVisible({ timeout: 120_000 })
   }

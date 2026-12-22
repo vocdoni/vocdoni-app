@@ -6,10 +6,11 @@ import {
   fillProcessWizard,
   identifyWithContact,
   importMembers,
+  openVoter,
   signUpWithOrganization,
   voterScreen,
 } from './helpers/flows'
-import { expect, fillPinInput, prepareContext, test } from './helpers/fixtures'
+import { expect, fillPinInput, test } from './helpers/fixtures'
 import { fillStripeCheckout, payStripeCheckout } from './helpers/stripe-checkout'
 import { localStack, type StripeClient, type SaasClient } from './helpers/stripe'
 
@@ -210,16 +211,13 @@ test.describe('pay-per-process checkout', () => {
       )
       expect(debit?.amountCents).toBe(-price.totalCents)
 
-      const voterContext = await browser.newContext()
+      const voter = await openVoter(browser, processId)
       try {
-        await prepareContext(voterContext)
-        const voter = await voterContext.newPage()
-        await voter.goto(`/processes/${processId}`)
         await identifyWithContact(voter, member, phone)
         await fillPinInput(voterScreen(voter, 'code'), smsTestCode(phone))
         await expect(voterScreen(voter, 'question')).toBeVisible({ timeout: 60_000 })
       } finally {
-        await voterContext.close()
+        await voter.context().close()
       }
     } finally {
       await cleanUpCheckoutSessions(stripe, orgAddress, sinceUnix, testInfo)

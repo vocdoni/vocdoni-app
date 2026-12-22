@@ -4,6 +4,7 @@ import {
   createAndPublishTwoFactorProcess,
   identifyWithMemberNumber,
   importMembers,
+  openVoter,
   type QuestionSpec,
   receiptCodes,
   signUpWithOrganization,
@@ -11,7 +12,7 @@ import {
   trackSignBatches,
   voterScreen,
 } from './helpers/flows'
-import { checkBallotOption, expect, prepareContext, test } from './helpers/fixtures'
+import { checkBallotOption, expect, test } from './helpers/fixtures'
 
 /**
  * Per-question eligibility on a census that is not restricted as a whole. Three questions sit on one screen; member B
@@ -58,11 +59,8 @@ test.describe('per-question eligibility on the voter page', () => {
     ])
 
     // --- member B: eligible for the first and third question ------------------
-    const voterB = await browser.newContext()
-    await prepareContext(voterB)
-    const pageB = await voterB.newPage()
+    const pageB = await openVoter(browser, processId)
     try {
-      await pageB.goto(`/processes/${processId}`)
       const signBatchesB = trackSignBatches(pageB)
       await identifyWithMemberNumber(pageB, memberB, 'roomSet')
 
@@ -81,22 +79,19 @@ test.describe('per-question eligibility on the voter page', () => {
       expect(signBatchesB).toEqual([2])
       expect(await receiptCodes(pageB.getByTestId('vote-receipt'))).toHaveLength(2)
     } finally {
-      await voterB.close()
+      await pageB.context().close()
     }
 
     // --- member C: eligible for no question -----------------------------------
-    const voterC = await browser.newContext()
-    await prepareContext(voterC)
-    const pageC = await voterC.newPage()
+    const pageC = await openVoter(browser, processId)
     try {
-      await pageC.goto(`/processes/${processId}`)
       const signBatchesC = trackSignBatches(pageC)
       await identifyWithMemberNumber(pageC, memberC, 'notEligible')
 
       await expect(pageC.getByTestId('voter-cast')).toHaveCount(0)
       expect(signBatchesC).toEqual([])
     } finally {
-      await voterC.close()
+      await pageC.context().close()
     }
   })
 })

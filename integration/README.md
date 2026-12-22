@@ -45,6 +45,11 @@ name as well as the three ports, in every shell that runs `up`, the suite or
 over the stack that is already running, recreating its api and inbox on the new
 ports, and `down` removes it.
 
+```bash
+export COMPOSE_PROJECT_NAME=vocdoni-app-e2e-2
+export INTEGRATION_HOST_PORT=18080 INTEGRATION_MAILHOG_PORT=18025 INTEGRATION_APP_PORT=13000
+```
+
 To point the app at it:
 
 ```bash

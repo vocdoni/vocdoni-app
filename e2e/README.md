@@ -90,18 +90,8 @@ If `8080`, `8025` or `3000` are taken (by this stack or by an unrelated dev
 server), set `INTEGRATION_HOST_PORT`, `INTEGRATION_MAILHOG_PORT` or
 `INTEGRATION_APP_PORT` before `up`.
 
-To run several stacks on one machine (one per git worktree, say), give each its
-own `COMPOSE_PROJECT_NAME` and its own three ports, in every shell that runs
-`up`, the suite or `down`:
-
-```bash
-export COMPOSE_PROJECT_NAME=vocdoni-app-e2e-2
-export INTEGRATION_HOST_PORT=18080 INTEGRATION_MAILHOG_PORT=18025 INTEGRATION_APP_PORT=13000
-```
-
-Without the name, every checkout shares the project `vocdoni-app-integration`:
-a second `up` takes over the first stack, recreating its api and inbox on the
-new ports, and its `down` removes that stack and its volumes.
+To run several stacks on one machine (one per git worktree, say), see
+[integration/README.md](../integration/README.md#usage): the ports alone are not enough.
 
 ## When everything suddenly fails
 
@@ -159,18 +149,20 @@ Together the specs cover the four combinations: A `voter-journey-all-at-once`, C
 
 ## Voter sign-in
 
+The api settings behind these are in [integration/README.md](../integration/README.md#test-settings-on-the-api).
+
 - **Wrong code.** The code screen refuses it and the voter types the right one on the same screen.
 - **Expired code.** No spec waits for a code to time out: `VOCDONI_OTPEXPIRY` applies to the whole stack and is read
   when the api starts. The api answers a code that another session already used exactly as a timed-out one, so
   `voter-code-failures` opens two sessions of one voter, which share the pending code, uses it in the first and types
   it in the second.
-- **Cooldown.** The refusal of a new code (40103) has no case of its own. The stack sets `VOCDONI_OTPCOOLDOWN: 1s`,
-  counted from the last send of the voter's previous code, so a voter who identifies again right after that code was
-  used can meet it. The window is too short to assert reliably, so `voter-code-failures` waits it out. saas-backend
-  tests the refusal and Vitest its wording.
-- **SMS.** The stack sends no SMS. A phone in the `+34600000` range (`smsTestPhone`) gets no message, and its code is
-  the last six digits of the number (`smsTestCode`); any other phone is refused. An SMS census has a price and only a
-  Stripe top-up funds a wallet, so SMS sign-in runs in Stripe mode only, in `payg-checkout`.
+- **Cooldown.** The refusal of a new code (40103) has no case of its own. The stack sets it to 1 s, counted from the
+  last send of the voter's previous code, so a voter who identifies again right after that code was used can meet it.
+  The window is too short to assert reliably, so `voter-code-failures` waits it out. saas-backend tests the refusal
+  and Vitest its wording.
+- **SMS.** The stack sends none: `smsTestPhone` gives a number in the test range and `smsTestCode` its code. An SMS
+  census has a price and only a Stripe top-up funds a wallet, so SMS sign-in runs in Stripe mode only, in
+  `payg-checkout`.
 - **Digital certificate.** No certificate gateway runs. `playwright.config.ts` points the app at
   `https://cert-gateway.test:15140`, a host that does not exist, and `fakeCertGateway` (`helpers/cert-gateway.ts`)
   answers the voter's navigation to it: it posts a signed assertion to the stack's api, which checks the signature
@@ -220,14 +212,14 @@ stays in the test account. A run cancelled before that cleanup is swept by
 - `helpers/mailhog.ts` — read the inbox: `waitForEmail`, `waitForCode`,
   `inboxFor`, `extractCode`, `extractLink`, `newMailbox`, and the `MailSubjects` the backend
   sends. With `E2E_INBOX=mailtm` the same functions read mail.tm through `helpers/mailtm.ts`.
-- `helpers/flows.ts` — reusable journeys (`signUpWithOrganization`,
-  `createOrganization`, `importMembers`, `createAndPublishTwoFactorProcess`,
-  `authenticateVoterWithOtp`, `identifyWithContact`, `identifyWithMemberNumber`, `fillBallot`, `castQuestion`/`voteQuestion`, `abstain`,
-  `previousQuestion`, `submitBallot`, `castVote`, `summaryVote`, `summaryTitle`, `summaryResults`, `trackSignBatches`,
+- `helpers/flows.ts` — reusable journeys (`signUpWithOrganization`, `createOrganization`, `importMembers`,
+  `createAndPublishTwoFactorProcess`, `openVoter`, `authenticateVoterWithOtp`, `identifyWithContact`,
+  `identifyWithMemberNumber`, `fillBallot`, `castQuestion`/`voteQuestion`, `abstain`, `previousQuestion`,
+  `secondaryAction`, `submitBallot`, `castVote`, `summaryVote`, `summaryTitle`, `summaryResults`, `trackSignBatches`,
   `votedCodes`, and for question-by-question votes
   `openQuestion`/`openAllQuestions`/`closeQuestion`/`endVote`/`pauseVote`/`resumeVote` on the organiser's page and
-  `castOpenQuestion` on the voter's). A `ProcessSpec` takes `twoFactor: 'sms'` for codes by
-  SMS, and `certAuth` for a certificate census.
+  `castOpenQuestion` on the voter's). A `ProcessSpec` takes `twoFactor: 'sms'` for codes by SMS, and `certAuth` for a
+  certificate census.
 - `helpers/fixtures.ts` — the `test` export to use instead of
   `@playwright/test` (it suppresses the cookie banner, which otherwise blocks
   clicks), plus helpers for Chakra's checkbox / switch / pin-input / combobox.
