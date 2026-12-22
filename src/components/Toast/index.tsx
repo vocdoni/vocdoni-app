@@ -1,5 +1,5 @@
 import { Box, Portal, Toast, Toaster, createToaster } from '@chakra-ui/react'
-import { PropsWithChildren, createContext, useContext, useEffect, useMemo } from 'react'
+import { PropsWithChildren, createContext, useContext, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 type ToastContextValue = ReturnType<typeof createToaster>
@@ -8,18 +8,7 @@ const ToastContext = createContext<ToastContextValue | null>(null)
 
 export const ToastProvider = ({ children }: PropsWithChildren) => {
   const { t } = useTranslation()
-  const toaster = useMemo(() => createToaster({ placement: 'bottom', pauseOnPageIdle: true }), [])
-
-  // @zag-js/toast 1.31 dispatches unhandled PAUSE_ALL/RESUME_ALL events on visibilitychange,
-  // so pause and resume the store directly while the tab is hidden.
-  useEffect(() => {
-    const onVisibilityChange = () => {
-      if (document.visibilityState === 'hidden') toaster.pause()
-      else toaster.resume()
-    }
-    document.addEventListener('visibilitychange', onVisibilityChange)
-    return () => document.removeEventListener('visibilitychange', onVisibilityChange)
-  }, [toaster])
+  const toaster = useMemo(() => createToaster({ placement: 'bottom' }), [])
   return (
     <ToastContext.Provider value={toaster}>
       {children}
@@ -73,6 +62,7 @@ export const useToast = (): ToastFn => {
     const { status, isClosable, duration, ...rest } = options
     return toaster.create({
       ...rest,
+      // Zag throws on a toast without a type, and with no boundary above it the whole page goes blank
       type: rest.type ?? status ?? 'info',
       closable: rest.closable ?? isClosable,
       duration: duration === null ? Infinity : duration,

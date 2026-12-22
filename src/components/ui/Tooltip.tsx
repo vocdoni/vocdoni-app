@@ -10,27 +10,13 @@ export interface TooltipProps extends ChakraTooltip.RootProps {
   disabled?: boolean
 }
 
-export const DEFAULT_TOOLTIP_OPEN_DELAY = 350
-export const DEFAULT_TOOLTIP_CLOSE_DELAY = 150
-
 export const Tooltip = React.forwardRef<HTMLDivElement, TooltipProps>(function Tooltip(props, ref) {
-  const {
-    showArrow,
-    children,
-    disabled,
-    portalled = true,
-    content,
-    contentProps,
-    portalRef,
-    openDelay = DEFAULT_TOOLTIP_OPEN_DELAY,
-    closeDelay = DEFAULT_TOOLTIP_CLOSE_DELAY,
-    ...rest
-  } = props
+  const { showArrow, children, disabled, portalled = true, content, contentProps, portalRef, ...rest } = props
 
   if (disabled) return children
 
   return (
-    <ChakraTooltip.Root openDelay={openDelay} closeDelay={closeDelay} {...rest}>
+    <ChakraTooltip.Root {...rest}>
       <ChakraTooltip.Trigger asChild>{children}</ChakraTooltip.Trigger>
       <Portal disabled={!portalled} container={portalRef}>
         <ChakraTooltip.Positioner>
