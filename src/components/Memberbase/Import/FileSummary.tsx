@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { Table } from '~components/Spreadsheet/readTable'
 import { SpreadsheetIcon } from '~theme/icons'
 
-/** How many of the file's first rows can be picked as the header */
+/** How many of the file's first non-blank rows are offered as the header */
 const HEADER_CHOICES = 6
 /** How many cells of each row are shown, to tell the header row from a title */
 const HEADER_CELLS = 5
@@ -16,13 +16,21 @@ type HeaderRowProps = {
   onPick: (headerRowNumber: number) => boolean
 }
 
+/** The rows offered as the header: the first non-blank ones, plus the current header whatever its place. */
+const headerChoices = (table: Table) => {
+  const rows = table.grid.map((row, index) => ({ number: table.gridFirstRowNumber + index, row }))
+  const filled = rows.filter(({ row }) => row.some((cell) => cell.trim() !== '')).slice(0, HEADER_CHOICES)
+  if (filled.some(({ number }) => number === table.headerRowNumber)) return filled
+  const header = rows.find(({ number }) => number === table.headerRowNumber)
+  return header ? [...filled, header].sort((a, b) => a.number - b.number) : filled
+}
+
 /** The first rows of the file, to mark the one with the column names. */
 const HeaderRowPicker = ({ table, error, onPick }: HeaderRowProps & { table: Table }) => {
   const { t } = useTranslation()
-  const rows = table.grid.slice(0, HEADER_CHOICES)
+  const choices = headerChoices(table)
   // A refused pick leaves the value as it was, which the group does not show again: it is remounted
   const [refusals, setRefusals] = useState(0)
-  const rowNumber = (index: number) => table.gridFirstRowNumber + index
 
   return (
     <Card.Root variant='section' size='sm'>
@@ -44,8 +52,7 @@ const HeaderRowPicker = ({ table, error, onPick }: HeaderRowProps & { table: Tab
           }}
         >
           <Stack gap='2'>
-            {rows.map((row, index) => {
-              const number = rowNumber(index)
+            {choices.map(({ number, row }) => {
               const tag =
                 number === table.headerRowNumber
                   ? t('members.import.header.names', { defaultValue: 'Column names' })
