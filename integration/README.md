@@ -187,8 +187,14 @@ Use `SAAS_BACKEND_IMAGE` and `saas-backend` the same way. `up` prints the two
 images it is using, so a run shows what it tested.
 
 Both vocdoni-sequencer and saas-backend are private, so building them locally
-fetches over SSH and needs your own GitHub SSH access. CI uses the read-only
-`VOCDONI_SEQUENCER_DEPLOY_KEY` and `SAAS_BACKEND_DEPLOY_KEY` deploy keys.
+fetches over SSH and needs your own GitHub SSH access. A saas-backend image also
+reads the vocdoni-sequencer Go module, with a token that can read it in
+`VOCDONI_SEQUENCER_TOKEN` (e.g. `VOCDONI_SEQUENCER_TOKEN=$(gh auth token)`).
+
+CI uses the read-only `VOCDONI_SEQUENCER_DEPLOY_KEY` and `SAAS_BACKEND_DEPLOY_KEY`
+deploy keys. For a saas-backend build it also mints a vocdoni-sequencer token with
+the vocdoni-infra-bot `VOCDONI_INFRA_BOT_CLIENT_ID` variable and
+`VOCDONI_INFRA_BOT_PRIVATE_KEY` secret.
 
 Locally, pack the SDK and install it in place of the npm packages:
 
