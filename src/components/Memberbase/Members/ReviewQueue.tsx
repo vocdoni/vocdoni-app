@@ -30,7 +30,13 @@ const NO_PAGINATION: PaginationResponse['pagination'] = {
 const useSourceText = () => {
   const { t } = useTranslation()
   return (item: ReviewQueueItem) =>
-    t('members.review.source', { defaultValue: '{{file}}, row {{row}}', file: item.source.name, row: item.source.row })
+    item.source.name
+      ? t('members.review.source', {
+          defaultValue: '{{file}}, row {{row}}',
+          file: item.source.name,
+          row: item.source.row,
+        })
+      : t('members.review.sheet_source_row', { defaultValue: 'Row {{row}}', row: item.source.row })
 }
 
 // The rows the import kept for a look, oldest first. Each opens its comparison in a sheet; the rows stay until

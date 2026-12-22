@@ -112,6 +112,15 @@ describe('ReviewQueue rows', () => {
     expect(within(row).getByRole('button', { name: 'Review Ona Sala Prat' })).toBeInTheDocument()
   })
 
+  it('names only the row when the import has no file name', () => {
+    setQueue([{ ...queued('r1', 'multipleMatches', 3, 'Ona', 'Sala'), source: { importId: 'i1', row: 3 } }])
+    renderQueue()
+
+    const row = rowOf('Ona Sala')
+    expect(within(row).getByText('Row 3')).toBeInTheDocument()
+    expect(within(row).queryByText(/^,/)).not.toBeInTheDocument()
+  })
+
   it.each([
     ['multipleMatches', 'Matches more than one member in your list'],
     ['nameMismatch', 'Shares an email with a member of another name'],
