@@ -137,7 +137,7 @@ describe('Providers', () => {
 
     try {
       render(
-        <AppProviders language='en'>
+        <AppProviders language='en' returnHomeHref='/en'>
           <ThrowingChild />
         </AppProviders>
       )
@@ -145,6 +145,28 @@ describe('Providers', () => {
       expect(screen.getByText('Something went wrong')).toBeInTheDocument()
       expect(screen.getByRole('button', { name: 'Reload' })).toBeInTheDocument()
       expect(screen.getByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/en')
+    } finally {
+      consoleError.mockRestore()
+    }
+  })
+
+  it('offers only a reload when a public page crashes', async () => {
+    const { AppProviders } = await import('./AppProviders')
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const ThrowingChild = (): never => {
+      throw new Error('ballot crash')
+    }
+
+    try {
+      render(
+        <AppProviders language='en'>
+          <ThrowingChild />
+        </AppProviders>
+      )
+
+      expect(screen.getByRole('button', { name: 'Reload' })).toBeInTheDocument()
+      expect(screen.queryByRole('link')).not.toBeInTheDocument()
+      expect(screen.queryByText(/dashboard/i)).not.toBeInTheDocument()
     } finally {
       consoleError.mockRestore()
     }
@@ -161,7 +183,7 @@ describe('Providers', () => {
 
     try {
       render(
-        <AppProviders language='en'>
+        <AppProviders language='en' returnHomeHref='/en'>
           <ThrowingChild />
         </AppProviders>
       )

@@ -63,6 +63,7 @@ describe('Vike error page', () => {
 
     render(<ErrorPage />)
 
-    expect(errorView).toHaveBeenCalledWith({ isNotFound: false, returnHomeHref: '/' })
+    // Nor a link home: that is the admin sign-in, and only visitors reach this page.
+    expect(errorView).toHaveBeenCalledWith({})
   })
 })

@@ -54,11 +54,14 @@ const Error = () => {
 
   const returnPath = getNotFoundReturnPath({ isAuthenticated, pathname })
 
+  const isNotFound = isNotFoundError(error)
+
   const view = (
     <ErrorView
-      isNotFound={isNotFoundError(error)}
+      isNotFound={isNotFound}
       returnTo={returnPath === Routes.dashboard.base ? 'dashboard' : 'home'}
-      onReturnHome={() => navigate(returnPath)}
+      // Home is the admin sign-in: only someone signed in gets sent there after a crash
+      onReturnHome={isNotFound || isAuthenticated ? () => navigate(returnPath) : undefined}
     />
   )
 

@@ -39,6 +39,7 @@ describe('ErrorView', () => {
             error: {
               crash_title: 'Something went wrong',
               crash_description: 'Reload the page or go back to the dashboard.',
+              crash_description_reload: 'Reload the page.',
               go_to_dashboard: 'Go to dashboard',
               not_found: 'Page Not Found',
               not_found_description: 'The page you are looking for does not exist.',
@@ -141,14 +142,26 @@ describe('ErrorView', () => {
     expect(navigate).toHaveBeenCalledWith(Routes.dashboard.base)
   })
 
-  it('sends everyone else back home', async () => {
+  it('sends signed-in users outside the dashboard back home', async () => {
     const i18nInstance = await createI18nInstance()
+    auth.isAuthenticated = true
     useRouteError.mockReturnValue(new Error('Boom'))
 
     render(<RouteErrorComponent />, { i18nInstance })
     fireEvent.click(screen.getByRole('button', { name: 'Back to home' }))
 
     expect(navigate).toHaveBeenCalledWith(Routes.root)
+  })
+
+  it('offers visitors only a reload, since home is the admin sign-in', async () => {
+    const i18nInstance = await createI18nInstance()
+    useRouteError.mockReturnValue(new Error('Boom'))
+
+    render(<RouteErrorComponent />, { i18nInstance })
+
+    expect(screen.getAllByRole('button')).toEqual([screen.getByRole('button', { name: 'Reload' })])
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+    expect(screen.queryByText(/dashboard/)).not.toBeInTheDocument()
   })
 
   it('takes the dashboard page container only inside the dashboard shell', async () => {

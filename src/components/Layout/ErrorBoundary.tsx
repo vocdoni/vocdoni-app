@@ -12,8 +12,10 @@ export type ErrorFallbackProps = {
   returnTo?: 'dashboard' | 'home'
 }
 
+/** Without a way back (`onReturnHome` or `returnHomeHref`) it only offers to reload, for voters and other visitors. */
 export const ErrorFallback = ({ onReturnHome, returnHomeHref, returnTo = 'home' }: ErrorFallbackProps) => {
   const { t } = useTranslation()
+  const canReturn = !!(onReturnHome || returnHomeHref)
 
   const returnContent =
     returnTo === 'dashboard' ? (
@@ -33,26 +35,27 @@ export const ErrorFallback = ({ onReturnHome, returnHomeHref, returnTo = 'home' 
       <Icon as={ErrorIcon} boxSize='icon.xl' color='fg.muted' />
       <PageTitle>{t('error.crash_title', { defaultValue: 'Something went wrong' })}</PageTitle>
       <PageSubtitle m='0' maxW='[45ch]'>
-        {t('error.crash_description', {
-          defaultValue: 'Reload the page or go back to the dashboard.',
-        })}
+        {canReturn
+          ? t('error.crash_description', { defaultValue: 'Reload the page or go back to the dashboard.' })
+          : t('error.crash_description_reload', {
+              defaultValue: 'Reload the page. If it happens again, try in a few minutes.',
+            })}
       </PageSubtitle>
 
       <Flex gap='3' wrap='wrap' justify='center'>
-        <Button variant='outline' onClick={() => window.location.reload()}>
+        <Button variant={canReturn ? 'outline' : 'solid'} onClick={() => window.location.reload()}>
           <Icon as={RefreshIcon} />
           {t('error.reload', { defaultValue: 'Reload' })}
         </Button>
-        {returnHomeHref ? (
+        {returnHomeHref && (
           <Button asChild>
             {/* A full page load: Vike's client routing would re-render into the tree that just crashed. */}
             <a href={returnHomeHref} data-vike='false'>
               {returnContent}
             </a>
           </Button>
-        ) : (
-          <Button onClick={onReturnHome}>{returnContent}</Button>
         )}
+        {!returnHomeHref && onReturnHome && <Button onClick={onReturnHome}>{returnContent}</Button>}
       </Flex>
     </Flex>
   )
