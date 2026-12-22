@@ -1711,7 +1711,10 @@
     },
     "vote_gate": {
       "blocked": "Il contenuto della scheda non corrisponde a quanto registrato dall'organizzazione, quindi il voto non può essere espresso. Riprova più tardi o contatta l'organizzazione.",
-      "pending": "Verifica del contenuto della scheda prima del voto…"
+      "pending": "Verifica del contenuto della scheda prima del voto…",
+      "retry": "Riprova",
+      "uncheckable": "Parte del contenuto della scheda non può essere verificata nel browser, quindi il voto non può essere espresso. Contatta l'organizzazione.",
+      "unverified": "Non è stato possibile verificare il contenuto della scheda, quindi il voto non può ancora essere espresso. Controlla la connessione e riprova."
     },
     "voters": "Votanti",
     "voting_method": {

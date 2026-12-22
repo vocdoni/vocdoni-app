@@ -203,8 +203,10 @@ describe('the open set on one screen (roomSet)', () => {
         enabled: true,
         source: 'saas',
         pending: gate === 'pending',
+        checking: false,
         failed: false,
         gate,
+        retry: () => {},
         srcFor: (url) => url,
       }
       return {

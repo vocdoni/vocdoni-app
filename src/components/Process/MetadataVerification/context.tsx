@@ -10,9 +10,13 @@ export type MetadataVerificationContextValue = {
   /** Where the committed hashes were read from (see `MetadataVerificationSource`). */
   source: MetadataVerificationSource
   pending: boolean
+  /** A check is running, the first one or a retry. */
+  checking: boolean
   failed: boolean
   data?: ProcessVerification
   gate: VoteGate
+  /** Runs the check again, for a ballot that could not be checked. */
+  retry: () => void
   /** The `src` to render a displayed image from (see `resolveMediaSrc`). */
   srcFor: (url?: string) => string | undefined
 }
@@ -31,7 +35,7 @@ export const MetadataVerificationProvider = ({
   source = 'saas',
 }: PropsWithChildren<{ source?: MetadataVerificationSource }>) => {
   const { election } = useElection()
-  const { enabled, data, isPending, isError } = useMetadataVerification(source)
+  const { enabled, data, isPending, isFetching, isError, refetch } = useMetadataVerification(source)
   const parent = election as { upstreamId?: string; metadataURL?: string; metadataHash?: string } | null
   const hasParent = !!(parent?.upstreamId || parent?.metadataURL || parent?.metadataHash)
   const [blobUrls, setBlobUrls] = useState<Record<string, string>>({})
@@ -55,12 +59,14 @@ export const MetadataVerificationProvider = ({
       enabled,
       source,
       pending: enabled && isPending,
+      checking: enabled && isFetching,
       failed: isError,
       data,
       gate: voteGate({ enabled, pending: enabled && isPending, failed: isError, data }),
+      retry: () => void refetch(),
       srcFor,
     }),
-    [enabled, source, isPending, isError, data, srcFor]
+    [enabled, source, isPending, isFetching, isError, data, refetch, srcFor]
   )
 
   return <MetadataVerificationContext.Provider value={value}>{children}</MetadataVerificationContext.Provider>

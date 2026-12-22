@@ -1644,7 +1644,10 @@
     },
     "vote_gate": {
       "blocked": "The ballot content doesn't match what the organizer committed, so the vote can't be cast. Try again later or contact the organizer.",
-      "pending": "Checking the ballot content before you vote…"
+      "pending": "Checking the ballot content before you vote…",
+      "retry": "Try again",
+      "uncheckable": "Part of the ballot content can't be checked in the browser, so the vote can't be cast. Contact the organizer.",
+      "unverified": "The ballot content could not be checked, so the vote can't be cast yet. Check your connection and try again."
     },
     "voters": "Voters",
     "voting_method": {

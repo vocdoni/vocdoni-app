@@ -1711,7 +1711,10 @@
     },
     "vote_gate": {
       "blocked": "Le contenu du bulletin ne correspond pas à ce que l'organisation a enregistré : le vote ne peut donc pas être émis. Réessayez plus tard ou contactez l'organisation.",
-      "pending": "Vérification du contenu du bulletin avant votre vote…"
+      "pending": "Vérification du contenu du bulletin avant votre vote…",
+      "retry": "Réessayer",
+      "uncheckable": "Une partie du contenu du bulletin ne peut pas être vérifiée dans le navigateur : le vote ne peut donc pas être émis. Contactez l'organisation.",
+      "unverified": "Le contenu du bulletin n'a pas pu être vérifié : le vote ne peut pas encore être émis. Vérifiez votre connexion et réessayez."
     },
     "voters": "Électeurs",
     "voting_method": {

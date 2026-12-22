@@ -1711,7 +1711,10 @@
     },
     "vote_gate": {
       "blocked": "El contingut de la papereta no coincideix amb el que va registrar l'organització, així que no es pot emetre el vot. Torna-ho a provar més tard o contacta amb l'organització.",
-      "pending": "Comprovant el contingut de la papereta abans de votar…"
+      "pending": "Comprovant el contingut de la papereta abans de votar…",
+      "retry": "Torna-ho a provar",
+      "uncheckable": "Part del contingut de la papereta no es pot comprovar al navegador, així que no es pot emetre el vot. Contacta amb l'organització.",
+      "unverified": "No s'ha pogut comprovar el contingut de la papereta, així que encara no es pot emetre el vot. Comprova la connexió i torna-ho a provar."
     },
     "voters": "Votants",
     "voting_method": {

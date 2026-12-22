@@ -1711,7 +1711,10 @@
     },
     "vote_gate": {
       "blocked": "O conteúdo da cédula não corresponde ao que a organização registrou, então o voto não pode ser registrado. Tente mais tarde ou entre em contato com a organização.",
-      "pending": "Verificando o conteúdo da cédula antes de você votar…"
+      "pending": "Verificando o conteúdo da cédula antes de você votar…",
+      "retry": "Tentar novamente",
+      "uncheckable": "Parte do conteúdo da cédula não pode ser verificada no navegador, então o voto não pode ser registrado. Entre em contato com a organização.",
+      "unverified": "Não foi possível verificar o conteúdo da cédula, então o voto ainda não pode ser registrado. Verifique sua conexão e tente novamente."
     },
     "voters": "Eleitores",
     "voting_method": {

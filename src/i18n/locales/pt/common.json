@@ -1711,7 +1711,10 @@
     },
     "vote_gate": {
       "blocked": "O conteúdo do boletim não corresponde ao que a organização registou, por isso o voto não pode ser registado. Tenta mais tarde ou contacta a organização.",
-      "pending": "A verificar o conteúdo do boletim antes de votares…"
+      "pending": "A verificar o conteúdo do boletim antes de votares…",
+      "retry": "Tentar novamente",
+      "uncheckable": "Parte do conteúdo do boletim não pode ser verificada no navegador, por isso o voto não pode ser registado. Contacta a organização.",
+      "unverified": "Não foi possível verificar o conteúdo do boletim, por isso o voto ainda não pode ser registado. Verifica a tua ligação e tenta novamente."
     },
     "voters": "Votantes",
     "voting_method": {

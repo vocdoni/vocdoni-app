@@ -1711,7 +1711,10 @@
     },
     "vote_gate": {
       "blocked": "El contenido de la papeleta no coincide con lo que registró la organización, así que no se puede emitir el voto. Inténtalo más tarde o contacta con la organización.",
-      "pending": "Comprobando el contenido de la papeleta antes de votar…"
+      "pending": "Comprobando el contenido de la papeleta antes de votar…",
+      "retry": "Reintentar",
+      "uncheckable": "Parte del contenido de la papeleta no se puede comprobar en el navegador, así que no se puede emitir el voto. Contacta con la organización.",
+      "unverified": "No se ha podido comprobar el contenido de la papeleta, así que todavía no se puede emitir el voto. Comprueba tu conexión e inténtalo de nuevo."
     },
     "voters": "Votantes",
     "voting_method": {

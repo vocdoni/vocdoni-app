@@ -1644,7 +1644,10 @@
     },
     "vote_gate": {
       "blocked": "Txartelaren edukia ez dator bat erakundeak erregistratutakoarekin, beraz ezin da botoa eman. Saiatu berriro geroago edo jarri harremanetan erakundearekin.",
-      "pending": "Txartelaren edukia egiaztatzen bozkatu aurretik…"
+      "pending": "Txartelaren edukia egiaztatzen bozkatu aurretik…",
+      "retry": "Saiatu berriro",
+      "uncheckable": "Txartelaren edukiaren zati bat ezin da nabigatzailean egiaztatu, beraz ezin da botoa eman. Jarri harremanetan erakundearekin.",
+      "unverified": "Ezin izan da txartelaren edukia egiaztatu, beraz oraindik ezin da botoa eman. Egiaztatu konexioa eta saiatu berriro."
     },
     "voters": "Boto-emaileak",
     "voting_method": {

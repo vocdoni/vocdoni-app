@@ -6,10 +6,17 @@
  * The chain cannot tell what the voter's screen showed, so the client enforces it: a vote is
  * only cast once the ballot shown matches what the organizer committed.
  */
-import type { MediaVerification, ProcessVerification } from './verify'
+import type { MediaVerification, ProcessVerification, UnverifiableReason } from './verify'
 
-/** `pending` while the check runs, `blocked` when the ballot shown is not the committed one. */
-export type VoteGate = 'allowed' | 'pending' | 'blocked'
+/**
+ * `pending` while the check runs, `blocked` when the ballot shown is not the committed one,
+ * `unverified` when it could not be checked (a failed fetch or check), which a retry may clear,
+ * and `uncheckable` when part of it can never be checked here (too large, or an unreadable URL).
+ */
+export type VoteGate = 'allowed' | 'pending' | 'blocked' | 'unverified' | 'uncheckable'
+
+/** Causes a retry cannot clear: only the organizer can, by publishing the content differently. */
+const PERMANENT_REASONS: UnverifiableReason[] = ['unsupported-url', 'too-large']
 
 export type VoteGateInput = {
   /** False when there is nothing to check (no published question) or no way to (no WebCrypto). */
@@ -22,7 +29,7 @@ export type VoteGateInput = {
 export const voteGate = ({ enabled, pending, failed, data }: VoteGateInput): VoteGate => {
   if (!enabled) return 'allowed'
   if (pending) return 'pending'
-  if (failed || !data) return 'blocked'
+  if (failed || !data) return 'unverified'
   // Published before the chain committed any hash: there is nothing to hold the page to.
   if (data.status === 'no-hash') return 'allowed'
   if (data.status === 'mismatch') return 'blocked'
@@ -30,11 +37,16 @@ export const voteGate = ({ enabled, pending, failed, data }: VoteGateInput): Vot
   // unverified. It is served by the same server as the ballot itself, so this adds no new
   // availability dependency.
   const documents = data.process.reason === 'no-parent' ? data.documents : [data.process, ...data.documents]
-  if (documents.some((document) => document.status === 'unverifiable')) return 'blocked'
   // A committed image that could not be fetched and hashed would be shown unverified, or not
   // at all: the voter would not be voting on the committed ballot.
-  if (data.media.some((medium) => medium.committed && medium.status !== 'verified')) return 'blocked'
-  return 'allowed'
+  const unchecked = [
+    ...documents.filter((document) => document.status === 'unverifiable'),
+    ...data.media.filter((medium) => medium.committed && medium.status !== 'verified'),
+  ]
+  if (!unchecked.length) return 'allowed'
+  return unchecked.some((entry) => entry.reason && PERMANENT_REASONS.includes(entry.reason))
+    ? 'uncheckable'
+    : 'unverified'
 }
 
 export type MediaSourceInput = {

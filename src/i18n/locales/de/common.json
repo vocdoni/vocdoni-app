@@ -1644,7 +1644,10 @@
     },
     "vote_gate": {
       "blocked": "Der Inhalt des Stimmzettels stimmt nicht mit dem überein, was die Organisation hinterlegt hat, daher kann die Stimme nicht abgegeben werden. Versuche es später erneut oder wende dich an die Organisation.",
-      "pending": "Der Inhalt des Stimmzettels wird vor der Abstimmung geprüft…"
+      "pending": "Der Inhalt des Stimmzettels wird vor der Abstimmung geprüft…",
+      "retry": "Erneut versuchen",
+      "uncheckable": "Ein Teil des Stimmzettelinhalts kann im Browser nicht geprüft werden, daher kann die Stimme nicht abgegeben werden. Wende dich an die Organisation.",
+      "unverified": "Der Inhalt des Stimmzettels konnte nicht geprüft werden, daher kann die Stimme noch nicht abgegeben werden. Prüfe deine Verbindung und versuche es erneut."
     },
     "voters": "Wählende",
     "voting_method": {
