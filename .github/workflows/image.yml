@@ -116,6 +116,9 @@ jobs:
         id: build
         if: steps.existing.outputs.found != 'true'
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        env:
+          # Only published images upload their source maps; while the secret is unset, the build skips it.
+          POSTHOG_CLI_API_KEY: ${{ github.event_name != 'pull_request' && secrets.POSTHOG_CLI_API_KEY || '' }}
         with:
           context: .
           platforms: linux/amd64
@@ -124,6 +127,8 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
             COMMIT_SHA=${{ env.SHA }}
+          secret-envs: |
+            posthog_cli_api_key=POSTHOG_CLI_API_KEY
           cache-from: type=gha
           # Other refs' caches are unreadable from the default branch and only evict its entries.
           cache-to: ${{ github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && 'type=gha,mode=max' || '' }}
