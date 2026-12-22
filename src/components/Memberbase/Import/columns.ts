@@ -1,6 +1,5 @@
 import { dateOrderDoubt, type Table } from '~components/Spreadsheet/readTable'
-import type { ColumnTarget } from './autoMatch'
-import type { MatchResult } from './autoMatch'
+import type { ColumnTarget, MatchResult } from './autoMatch'
 import { isValidEmail } from './detectIssues'
 
 /** Which word of a full name comes first */
