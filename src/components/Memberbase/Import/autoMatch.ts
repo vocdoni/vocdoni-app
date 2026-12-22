@@ -11,6 +11,8 @@ export type MatchResult = {
   targets: ColumnTarget[]
   /** Columns matched to a member field */
   matched: number
+  /** Columns matched by an exact header or the app's field label, not by one inside a longer header */
+  exact: boolean[]
   /** Every header is one of the template's, as the template names them */
   isTemplate: boolean
 }
@@ -277,9 +279,6 @@ const fieldOf = (header: string) => EXACT.get(compact(header)) ?? containedField
 /** Whether a header is one we'd match to a member field: tells the header row from a title above it. */
 export const isKnownHeader = (header: string) => EXACT.has(compact(header)) || Boolean(containedField(header))
 
-/** Whether a header is one of the names we know exactly, not one that only contains one */
-export const isExactHeader = (header: string) => EXACT.has(compact(header))
-
 /**
  * Matches each file column to a member field: by the app's field labels first (a French "Nom" is a
  * surname), then by an exact synonym, then by one inside a longer header. Each field takes one column,
@@ -288,9 +287,11 @@ export const isExactHeader = (header: string) => EXACT.has(compact(header))
 export const autoMatch = (headers: string[], labels: Partial<Record<MemberFieldId, string>> = {}): MatchResult => {
   const targets: ColumnTarget[] = headers.map(() => 'skip')
   const taken = new Set<MemberFieldId | 'fullName'>()
-  const assign = (index: number, field?: MemberFieldId | 'fullName') => {
+  const exact = headers.map(() => false)
+  const assign = (index: number, field?: MemberFieldId | 'fullName', isExact = false) => {
     if (!field || taken.has(field) || targets[index] !== 'skip') return
     targets[index] = field
+    exact[index] = isExact
     taken.add(field)
   }
 
@@ -316,12 +317,12 @@ export const autoMatch = (headers: string[], labels: Partial<Record<MemberFieldI
     taken.add('surname')
   }
 
-  headers.forEach((header, index) => assign(index, byLabel.get(compact(header))))
+  headers.forEach((header, index) => assign(index, byLabel.get(compact(header)), true))
   // French files name the first name "Prénom" and the surname "Nom", which elsewhere is the first name
   const hasPrenom = headers.some((header) => compact(header) === 'prenom')
   headers.forEach((header, index) => {
     const key = compact(header)
-    assign(index, hasPrenom && key === 'nom' ? 'surname' : EXACT.get(key))
+    assign(index, hasPrenom && key === 'nom' ? 'surname' : EXACT.get(key), true)
   })
   // The full-name pass above has already decided that header
   headers.forEach((header, index) => {
@@ -337,7 +338,7 @@ export const autoMatch = (headers: string[], labels: Partial<Record<MemberFieldI
       return target !== 'skip' && target !== 'extra' && byLabel.get(compact(header)) === target
     })
 
-  return { targets, matched, isTemplate }
+  return { targets, matched, exact, isTemplate }
 }
 
 const SENSITIVE_WORDS = [

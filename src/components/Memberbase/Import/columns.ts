@@ -1,5 +1,6 @@
 import { dateOrderDoubt, type Table } from '~components/Spreadsheet/readTable'
-import { type ColumnTarget, isExactHeader } from './autoMatch'
+import type { ColumnTarget } from './autoMatch'
+import type { MatchResult } from './autoMatch'
 import { isValidEmail } from './detectIssues'
 
 /** Which word of a full name comes first */
@@ -12,6 +13,8 @@ const PARTICLES = new Set([
   'la',
   'las',
   'los',
+  'dels',
+  'les',
   'da',
   'das',
   'do',
@@ -36,6 +39,7 @@ const MARIA_SECOND_NAMES = new Set([
   'rosario',
   'roser',
   'angeles',
+  'angels',
   'mercedes',
   'dolores',
   'rocio',
@@ -128,20 +132,25 @@ export const emailDoubt = (values: string[]): boolean => {
 }
 
 /**
- * Every column is known and there is no encoding fix, so the columns step adds nothing. The encoding
- * fix stays visible there, as the admin should see the file was read differently. A column whose match
- * or values are doubtful (a header that only contains a known word, dates that read both ways) is still
- * checked by the admin.
+ * Every column is known and there is no encoding fix, so the columns step adds nothing. A header that only
+ * contains a known word, a tied date order or non-email values are guesses, so the admin checks them.
  */
-export const canSkipMatch = (targets: ColumnTarget[], table: Pick<Table, 'fixes' | 'header' | 'rows'>): boolean =>
-  !targets.some((target) => target === 'skip' || target === 'fullName') &&
-  (targets.includes('name') || targets.includes('surname')) &&
-  !table.fixes.some((fix) => fix.kind === 'encoding') &&
-  targets.every((target, index) => {
-    if (target === 'extra') return true
-    if (!isExactHeader(table.header[index])) return false
-    const values = table.rows.map((row) => row[index] ?? '')
-    if (target === 'birthDate') return !dateOrderDoubt(values)
-    if (target === 'email') return !emailDoubt(values)
-    return true
-  })
+export const canSkipMatch = (
+  match: Pick<MatchResult, 'targets' | 'exact'>,
+  table: Pick<Table, 'fixes' | 'rows'>
+): boolean => {
+  const { targets, exact } = match
+  return (
+    !targets.some((target) => target === 'skip' || target === 'fullName') &&
+    (targets.includes('name') || targets.includes('surname')) &&
+    !table.fixes.some((fix) => fix.kind === 'encoding') &&
+    targets.every((target, index) => {
+      if (target === 'extra') return true
+      if (!exact[index]) return false
+      const values = table.rows.map((row) => row[index] ?? '')
+      if (target === 'birthDate') return !dateOrderDoubt(values)
+      if (target === 'email') return !emailDoubt(values)
+      return true
+    })
+  )
+}

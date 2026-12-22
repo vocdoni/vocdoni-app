@@ -279,7 +279,7 @@ export const MembersImport = () => {
       // A big file stays on the upload step, where a call with our team is offered
       if (next.rows.length > LARGE_FILE_ROWS) return
       // Every column is known by its name: there is nothing to match, so the file goes straight to the review
-      if (canSkipMatch(match.targets, next)) {
+      if (canSkipMatch(match, next)) {
         trackMapped(next, match.targets, match.targets, match.isTemplate)
         setSkipped(true)
         setStep('review')

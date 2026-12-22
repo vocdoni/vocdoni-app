@@ -217,6 +217,14 @@ export const MatchStep = ({
     return yearFirst && { ...yearFirst, yearFirst: true }
   }
 
+  // An ISO date reads the same either way round, so the order only matters for a value that reads either way
+  const orderMatters = (column: number) =>
+    columnValues(column).some(
+      (value) =>
+        !/^\d{4}/.test(value.trim()) &&
+        (normaliseDate(value, undefined, 'dmy') !== null || normaliseDate(value, undefined, 'mdy') !== null)
+    )
+
   const formatDate = (date: Date) =>
     date.toLocaleDateString(i18n.resolvedLanguage, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 
@@ -251,6 +259,7 @@ export const MatchStep = ({
     const selectId = `import-column-${column}`
     const choices = choicesFor(target)
     const example = target === 'birthDate' ? dateExample(column) : undefined
+    const orderFixed = example?.yearFirst === true && !orderMatters(column)
     return (
       <Fragment key={column}>
         <Table.Row display={{ base: 'block', md: 'table-row' }}>
@@ -314,7 +323,7 @@ export const MatchStep = ({
                               defaultValue: 'We read day, month and year: “{{example}}” is {{date}}.',
                             }))}
                     </Text>
-                    {!example?.yearFirst && (
+                    {!orderFixed && (
                       <Button variant='text-action' aria-expanded={dateOpen} onClick={() => setDateOpen(!dateOpen)}>
                         {example
                           ? t('members.import.match.date_change', { defaultValue: 'Change the order' })
@@ -322,7 +331,7 @@ export const MatchStep = ({
                       </Button>
                     )}
                   </Flex>
-                  {dateOpen && !example?.yearFirst && (
+                  {dateOpen && !orderFixed && (
                     <Flex align='center' gap='3' wrap='wrap'>
                       <Text textStyle='body-sm' color='fg.muted'>
                         {t('members.import.match.date_order', {

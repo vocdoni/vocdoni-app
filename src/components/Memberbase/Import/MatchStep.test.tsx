@@ -146,6 +146,20 @@ describe('MatchStep', () => {
     expect(screen.queryByRole('button', { name: 'Change the order' })).not.toBeInTheDocument()
   })
 
+  it('keeps the order controls when another value reads either way', async () => {
+    const mixed: FileTable = {
+      ...table,
+      rows: [
+        ['Anna Ferrer', 'anna@x.org', '1990-12-31', '10'],
+        ['Pere Vila', 'pere@x.org', '12/31/1990', '20'],
+      ],
+    }
+    render(<MatchStep {...stepProps(['name', 'email', 'birthDate', 'skip'], { table: mixed })} />)
+
+    expect(screen.getByText('We read year, month and day: “1990-12-31” is December 31, 1990.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Change the order' })).toBeInTheDocument()
+  })
+
   it('warns when the values of an email column do not look like emails', () => {
     const emails: FileTable = {
       ...table,

@@ -1,5 +1,7 @@
 import { MEMBER_FIELD_IDS, type MemberFieldId } from '../fields'
 import { autoMatch, isSensitiveHeader, normaliseHeader } from './autoMatch'
+import { canSkipMatch } from './columns'
+import { templateRows } from './template'
 
 const LOCALES = ['en', 'ca', 'es', 'de', 'el', 'eu', 'fr', 'it', 'pt', 'pt-br']
 const LABEL_KEYS: Record<MemberFieldId, string> = {
@@ -38,6 +40,8 @@ describe('autoMatch', () => {
     expect(result.targets).toEqual([...MEMBER_FIELD_IDS])
     expect(result.matched).toBe(MEMBER_FIELD_IDS.length)
     expect(result.isTemplate).toBe(true)
+    const [header, example] = templateRows(MEMBER_FIELD_IDS.map((id) => ({ id, label: labels[id] })))
+    expect(canSkipMatch(autoMatch(header, labels), { fixes: [], rows: [example] })).toBe(true)
   })
 
   it('matches the English template without being told the labels', async () => {
