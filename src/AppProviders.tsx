@@ -1,3 +1,4 @@
+import { Flex } from '@chakra-ui/react'
 import { QueryClientProvider, type QueryClient } from '@tanstack/react-query'
 import { ComponentsProvider, ConfirmProvider } from '@vocdoni/react-components'
 import { AuthProvider as SdkAuthProvider } from '@vocdoni/react-providers'
@@ -106,7 +107,12 @@ const AppErrorFallback = ({ returnHomeHref }: { returnHomeHref?: string }) => {
     return () => window.removeEventListener('popstate', reload)
   }, [])
 
-  return <ErrorFallback returnHomeHref={returnHomeHref} />
+  // The page's layout crashed too, so the message centres itself in the window
+  return (
+    <Flex direction='column' justify='center' minH='dvh'>
+      <ErrorFallback returnHomeHref={returnHomeHref} />
+    </Flex>
+  )
 }
 
 const SaasProviders = ({ children }: PropsWithChildren<{}>) => (
