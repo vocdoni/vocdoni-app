@@ -67,7 +67,6 @@ const InputPassword = ({
                 ? t('form.hide_password', { defaultValue: 'Hide password' })
                 : t('form.show_password', { defaultValue: 'Show password' })
             }
-            aria-pressed={show}
             onClick={handleClick}
           >
             <Icon as={show ? HideIcon : ViewIcon} />
