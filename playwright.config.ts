@@ -108,12 +108,14 @@ const config = defineConfig({
       PORT: String(appPort),
       APP_URL: baseURL,
       SAAS_URL: saasUrl,
+      // No such host exists: e2e/helpers/cert-gateway.ts answers navigations to it. The app ignores a gateway
+      // that is not an https origin.
+      CERT_GATEWAY_URL: 'https://cert-gateway.test:15140',
       VOCDONI_ENVIRONMENT: 'dev',
       // Every third-party integration is disabled when its key is empty (see
       // buildAppEnv in src/app-env-build.ts). Keep them empty so no test run
-      // phones home to GTM/Plausible/PostHog/Crisp, and so no external script
+      // phones home to Plausible/PostHog/Crisp, and so no external script
       // can slow down or block the page.
-      GTM_CONTAINER_ID: '',
       PLAUSIBLE_DOMAIN: '',
       POSTHOG_KEY: '',
       CRISP_WEBSITE_ID: '',

@@ -24,6 +24,10 @@ export type TestMember = {
   weight?: number
   /** Member password, in plaintext as the organizer types it. Optional: omitted, the CSV has no password column. */
   password?: string
+  /** SMS 2FA channel. Optional: omitted, the CSV has no phone column. */
+  phone?: string
+  /** Spanish national ID (DNI), the certificate sign-in credential. Optional: omitted, no nationalId column. */
+  nationalId?: string
 }
 
 /**
@@ -55,18 +59,37 @@ export const makeMembers = (count: number, seed: string, weights?: number[]): Te
 
 /**
  * The members as a CSV buffer. The headers are the field ids the import wizard
- * matches on its own, so `importMembers` maps nothing. The weight and password
- * columns only exist when the members carry them.
+ * matches on its own, so `importMembers` maps nothing. The optional columns
+ * only exist when a member carries them.
  */
 export const membersCsv = (members: TestMember[]): Buffer => {
   const weighted = members.some((m) => m.weight !== undefined)
   const withPasswords = members.some((m) => m.password !== undefined)
-  const header = `name,surname,email,memberNumber${weighted ? ',weight' : ''}${withPasswords ? ',password' : ''}`
+  const withPhones = members.some((m) => m.phone !== undefined)
+  const withNationalIds = members.some((m) => m.nationalId !== undefined)
+  const header = `name,surname,email,memberNumber${weighted ? ',weight' : ''}${withPasswords ? ',password' : ''}${
+    withPhones ? ',phone' : ''
+  }${withNationalIds ? ',nationalId' : ''}`
   const rows = members.map(
     (m) =>
       `${m.name},${m.surname},${m.email},${m.memberNumber}${weighted ? `,${m.weight}` : ''}${
         withPasswords ? `,${m.password ?? ''}` : ''
-      }`
+      }${withPhones ? `,${m.phone ?? ''}` : ''}${withNationalIds ? `,${m.nationalId ?? ''}` : ''}`
   )
   return Buffer.from([header, ...rows].join('\n'), 'utf8')
 }
+
+/**
+ * A valid Spanish national ID for `n`: eight digits and the control letter the DNI
+ * check uses. Each `n` is a distinct member, so the census stays unique.
+ */
+export const dniFor = (n: number): string => String(n).padStart(8, '0') + 'TRWAGMYFPDXBNJZSQVHLCKE'[n % 23]
+
+/**
+ * A phone in the stack's SMS test range (`VOCDONI_SMSTESTPREFIXES` in integration/docker-compose.ci.yml).
+ * Nothing is sent to it; the code is `smsTestCode`.
+ */
+export const smsTestPhone = (suffix: number): string => '+34600000' + String(suffix).padStart(3, '0')
+
+/** The code the backend issues for a test-range phone: the last six digits of the number. */
+export const smsTestCode = (phone: string): string => phone.slice(-6)

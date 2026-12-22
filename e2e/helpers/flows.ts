@@ -1,6 +1,6 @@
-import { expect, type Locator, type Page } from '@playwright/test'
+import { type Browser, expect, type Locator, type Page } from '@playwright/test'
 import { membersCsv, TEST_PASSWORD, type TestMember, uniqueEmail } from './data'
-import { checkCheckbox, fillPinInput, selectComboboxOption, toggleSwitch } from './fixtures'
+import { checkCheckbox, fillPinInput, prepareContext, selectComboboxOption, toggleSwitch } from './fixtures'
 import { MailSubjects, waitForCode } from './mailhog'
 
 /**
@@ -191,8 +191,10 @@ export type ProcessSpec = {
   weighted?: boolean
   /** The credentials voters identify with, as checkbox values (API field names). Defaults to `memberNumber`. */
   credentials?: string[]
-  /** Email 2FA on top of the credentials. Defaults to on. */
-  twoFactor?: boolean
+  /** The one-time code's channel. `true` or unset is email. */
+  twoFactor?: boolean | 'email' | 'sms'
+  /** Digital certificate sign-in, which replaces the credential checkboxes with the national ID. */
+  certAuth?: boolean
   /**
    * Closing time, in minutes from now (the pickers have minute resolution, so it ends within the minute after).
    * Unset, the wizard's end fields stay as they are.
@@ -280,7 +282,7 @@ export const chooseVoterLayout = async (
 /**
  * Fills the create wizard up to its Settings panel, stopping before Publish, so
  * the caller can publish or assert on what Publish does. `twoFactor` (on by
- * default) adds the emailed OTP to the memberNumber census.
+ * default, by email) adds the one-time code to the census.
  */
 export const fillProcessWizard = async (page: Page, spec: ProcessSpec): Promise<void> => {
   await page.goto('/admin/processes/create')
@@ -370,25 +372,34 @@ export const fillProcessWizard = async (page: Page, spec: ProcessSpec): Promise<
   await page.getByRole('button', { name: /Configure Voter Authentication/i }).click()
   const dialog = page.getByRole('dialog')
 
-  // What voters type. The checkbox card `value` is the API field name, so this
-  // does not depend on the translated label.
-  for (const credential of spec.credentials ?? ['memberNumber']) {
-    await checkCheckbox(
-      dialog
-        .locator('[data-scope="checkbox"][data-part="root"]')
-        .filter({ has: page.locator(`input[value="${credential}"]`) })
-    )
-    await expect(dialog.locator(`input[value="${credential}"]`)).toBeChecked()
+  if (spec.certAuth) {
+    // The certificate card's input has no value or name, so it is found by its label. Ticking it
+    // leaves the national ID as the only credential.
+    await checkCheckbox(dialog.locator('[data-scope="checkbox"][data-part="root"]').filter({ hasText: 'certificate' }))
+    await expect(dialog.locator('input[value="nationalId"]')).toBeChecked()
+  } else {
+    // What voters type. The checkbox card `value` is the API field name, so this
+    // does not depend on the translated label.
+    for (const credential of spec.credentials ?? ['memberNumber']) {
+      await checkCheckbox(
+        dialog
+          .locator('[data-scope="checkbox"][data-part="root"]')
+          .filter({ has: page.locator(`input[value="${credential}"]`) })
+      )
+      await expect(dialog.locator(`input[value="${credential}"]`)).toBeChecked()
+    }
   }
 
   // The one-time code, a radio card group whose item values are the method
   // names ('none' | 'email' | 'sms' | 'voter_choice'). It starts on 'none'.
-  if (spec.twoFactor ?? true) {
+  const twoFactor = spec.twoFactor ?? true
+  if (twoFactor) {
+    const method = twoFactor === true ? 'email' : twoFactor
     await dialog
       .locator('[data-scope="radio-group"][data-part="item"]')
-      .filter({ has: page.locator('input[value="email"]') })
+      .filter({ has: page.locator(`input[value="${method}"]`) })
       .click()
-    await expect(dialog.locator('input[value="email"]')).toBeChecked()
+    await expect(dialog.locator(`input[value="${method}"]`)).toBeChecked()
   }
 
   // Saving runs the backend census validation (the chosen credentials must be
@@ -467,6 +478,30 @@ export const waitForHydration = async (locator: Locator, timeout = 60_000): Prom
     .toBe(true)
 }
 
+/** Opens the process's public page as a new visitor, in a context of its own. The caller closes `page.context()`. */
+export const openVoter = async (browser: Browser, processId: string): Promise<Page> => {
+  const context = await browser.newContext()
+  await prepareContext(context)
+  const page = await context.newPage()
+  await page.goto(`/processes/${processId}`)
+  return page
+}
+
+/**
+ * Identifies a voter against a 2FA census and stops on the code screen. The form has one field for both channels and
+ * routes `contact`, an email or a phone, to the one the census uses.
+ */
+export const identifyWithContact = async (page: Page, member: TestMember, contact: string): Promise<void> => {
+  const screen = await openIdentifyModal(page)
+  await screen.locator('input[name="memberNumber"]').fill(member.memberNumber)
+  await screen.locator('input[name="contact"]').fill(contact)
+  // Terms acceptance: required, and until it is ticked the page refuses to continue with its own message (the form is
+  // `noValidate`, so the browser does not block it).
+  await checkCheckbox(screen)
+  await screen.locator('button[type="submit"]').click()
+  await expect(voterScreen(page, 'code')).toBeVisible({ timeout: 60_000 })
+}
+
 /**
  * Authenticates a voter against a 2FA census: identify (credentials + contact) → read the emailed OTP → the code
  * screen. Leaves the voter on `landing`: by default the walk's first question, votable when every question is open.
@@ -476,18 +511,8 @@ export const authenticateVoterWithOtp = async (
   member: TestMember,
   landing = 'question'
 ): Promise<string> => {
-  const screen = await openIdentifyModal(page)
-
-  await screen.locator('input[name="memberNumber"]').fill(member.memberNumber)
-  // One field for both channels: the form routes it to `email` or `phone`
-  // depending on the census's twoFaFields (email only, here).
-  await screen.locator('input[name="contact"]').fill(member.email)
-  // Terms acceptance: required, and until it is ticked the page refuses to continue with its own message (the form is
-  // `noValidate`, so the browser does not block it).
-  await checkCheckbox(screen)
-
   const requestedAt = new Date()
-  await screen.locator('button[type="submit"]').click()
+  await identifyWithContact(page, member, member.email)
 
   const otp = await waitForCode({
     to: member.email,
@@ -580,9 +605,12 @@ export const voteQuestion = async (page: Page, selection: BallotSelection): Prom
   await castQuestion(page)
 }
 
-/** "Previous question", the action bar's secondary button on a question of the walk. */
-export const previousQuestion = (page: Page): Locator =>
+/** The action bar's secondary button on the screen on display: "Back" on the code screen, for one. */
+export const secondaryAction = (page: Page): Locator =>
   voterScreen(page).locator('[data-scope="action-bar"] [data-part="secondary"] button')
+
+/** "Previous question", the secondary action on a question of the walk. */
+export const previousQuestion = (page: Page): Locator => secondaryAction(page)
 
 /** "Abstain on this question", the action bar's third button: it sends nothing and moves on along the walk. */
 export const abstain = async (page: Page): Promise<void> => {
@@ -652,6 +680,25 @@ export const openQuestion = async (page: Page, processId: string, index: number)
   await open.click()
   // An open question's row offers Close; a waiting one does not.
   await expect(questionButton(page, 'Close', index)).toBeVisible({ timeout: 120_000 })
+}
+
+/**
+ * On the organiser's vote page, opens the questions at `indexes` with one "Open all" click, which sends a single bulk
+ * request, and waits for each of them to read open.
+ */
+export const openAllQuestions = async (page: Page, processId: string, indexes: number[]): Promise<void> => {
+  await openVotePage(page, processId)
+  const openAll = page.getByRole('button', { name: /^Open all$/ })
+  await expect(openAll).toBeEnabled({ timeout: 60_000 })
+  await Promise.all([
+    page.waitForRequest(
+      (request) => request.method() === 'PUT' && new URL(request.url()).pathname.endsWith('/questions/status')
+    ),
+    openAll.click(),
+  ])
+  for (const index of indexes) {
+    await expect(questionButton(page, 'Close', index)).toBeVisible({ timeout: 120_000 })
+  }
 }
 
 /** Closes question `index` (confirming the dialog) and waits for it to read closed. */
