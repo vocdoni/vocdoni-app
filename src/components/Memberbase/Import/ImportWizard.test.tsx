@@ -1753,6 +1753,46 @@ describe('MembersImport', () => {
       expect(screen.queryByRole('button', { name: /update/ })).toBeNull()
     })
 
+    it('keeps the newer check of a row whose older fix hashes last', async () => {
+      // The email fix hashes first and is held back; a label's quiet re-check, started after it, owns the row
+      const held = deferred<void>()
+      const passThrough = async <T,>(_orgAddress: string, rows: T[]) => rows
+      vi.mocked(hashMemberPasswords)
+        .mockImplementationOnce(passThrough)
+        .mockImplementationOnce(async (...args) => {
+          await held.promise
+          return passThrough(...args)
+        })
+        .mockImplementationOnce(passThrough)
+      // The held fix's answer, if it were still allowed to land: it would call Pere a listed member's change
+      members.check.mockImplementation(async ({ members: sent }) =>
+        checked(
+          sent.map(() =>
+            members.check.mock.calls.length === 3
+              ? { status: 'changed', memberId: 'stale-id', changes: [{ field: 'name', from: 'Old' }] }
+              : { status: 'new' }
+          )
+        )
+      )
+      const user = userEvent.setup()
+      renderWizard()
+      await upload(user)
+      await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+      await waitFor(() => expect(members.check).toHaveBeenCalledTimes(1))
+
+      const email = await screen.findByRole('textbox', { name: 'Email' })
+      await user.clear(email)
+      await user.type(email, 'pere@example.org{Enter}')
+      members.labels = [socis]
+      await user.click(await screen.findByRole('checkbox', { name: 'A new one' }))
+      await waitFor(() => expect(members.check).toHaveBeenCalledTimes(2))
+
+      held.resolve()
+      await flush()
+      expect(members.check).toHaveBeenCalledTimes(2)
+      expect(await screen.findByRole('button', { name: 'Import 2 new members' })).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /update/ })).toBeNull()
+    })
   })
 
   describe('the result and undo', () => {

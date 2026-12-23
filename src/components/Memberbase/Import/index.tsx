@@ -360,31 +360,21 @@ export const MembersImport = () => {
     setStep('review')
   }
 
-  // Sends the rows to the dry run, a chunk at a time. A verdict lands only while its row is still owned by this request.
-  // A `keep` run leaves the verdicts on screen until their answers replace them, and skips the rows a newer check
-  // (a saved fix) answered after `since`, the ticket read before its members were hashed.
+  // Sends the rows to the dry run, a chunk at a time. A verdict lands only while its row is still owned by this ticket:
+  // a fix saved meanwhile owns its row, and its answer is the one kept.
   const checkRows = async (
     rows: number[],
     members: MembersPayload['members'],
     current: () => boolean,
-    since: number,
-    keep = false
+    ticket: number
   ) => {
     for (let start = 0; start < rows.length; start += CHECK_CHUNK_ROWS) {
       if (!current()) return
       const owned = rows
         .slice(start, start + CHECK_CHUNK_ROWS)
         .map((row, index) => ({ row, index }))
-        .filter(({ row }) => !keep || (checkOwner.current[row] ?? 0) <= since)
+        .filter(({ row }) => checkOwner.current[row] === ticket)
       if (owned.length === 0) continue
-      const ticket = ++checkTicket.current
-      owned.forEach(({ row }) => (checkOwner.current[row] = ticket))
-      if (!keep)
-        setVerdicts((previous) => {
-          const next = [...previous]
-          owned.forEach(({ row }) => delete next[row])
-          return next
-        })
       const response = await checkMembers.mutateAsync({
         members: owned.map(({ index }) => members[start + index]),
         ...labelsField(labelIds),
@@ -416,13 +406,14 @@ export const MembersImport = () => {
       setChecking(true)
     }
     try {
-      // Read before hashing: a fix saved meanwhile takes a newer ticket and keeps its verdict
-      const since = checkTicket.current
+      // Owned before hashing: a fix saved meanwhile takes a newer ticket and keeps its verdict
+      const ticket = ++checkTicket.current
+      rows.forEach((row) => (checkOwner.current[row] = ticket))
       const members = await hashMemberPasswords(
         organization?.address ?? '',
         buildMembersPayload(table, targets, records, rows, dateOrder).members
       )
-      await checkRows(rows, members, () => run === checkRun.current, since, quiet)
+      await checkRows(rows, members, () => run === checkRun.current, ticket)
     } catch (error) {
       if (run === checkRun.current) setCheckError(error)
     } finally {
@@ -439,14 +430,17 @@ export const MembersImport = () => {
     if (!table) return
     // A run started since (a full check, or another one of this row) takes over: this answer is then dropped
     const run = checkRun.current
-    const since = checkTicket.current
+    // Owned before hashing: a newer fix of this row takes the row and drops this answer
+    const ticket = ++checkTicket.current
+    checkOwner.current[row] = ticket
+    forgetVerdict(row)
     hashMemberPasswords(
       organization?.address ?? '',
       buildMembersPayload(table, targets, current, [row], dateOrder).members
     )
-      .then((member) => checkRows([row], member, () => run === checkRun.current, since))
+      .then((member) => checkRows([row], member, () => run === checkRun.current, ticket))
       .catch((error) => {
-        if (run === checkRun.current) setCheckError(error)
+        if (run === checkRun.current && checkOwner.current[row] === ticket) setCheckError(error)
       })
   }
 
