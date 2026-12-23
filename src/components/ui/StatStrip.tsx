@@ -1,4 +1,4 @@
-import { Box, useSlotRecipe } from '@chakra-ui/react'
+import { Box, Stat, useSlotRecipe } from '@chakra-ui/react'
 import type { ReactNode } from 'react'
 import { StatStrip as statStripRecipe } from '~theme/recipes/statStrip'
 
@@ -23,14 +23,10 @@ export const StatStrip = ({ items, 'aria-label': ariaLabel }: StatStripProps) =>
   return (
     <Box as='dl' aria-label={ariaLabel} css={styles.root}>
       {items.map(({ id, value, label, muted }) => (
-        <Box as='div' key={id} css={styles.item} data-muted={muted ? '' : undefined}>
-          <Box as='dt' css={styles.label}>
-            {label}
-          </Box>
-          <Box as='dd' css={styles.value}>
-            {value}
-          </Box>
-        </Box>
+        <Stat.Root key={id} css={styles.item} data-muted={muted ? '' : undefined}>
+          <Stat.Label>{label}</Stat.Label>
+          <Stat.ValueText color={muted ? 'fg.subtle' : undefined}>{value}</Stat.ValueText>
+        </Stat.Root>
       ))}
     </Box>
   )

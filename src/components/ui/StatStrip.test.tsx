@@ -26,6 +26,13 @@ describe('StatStrip', () => {
     expect(first).not.toHaveAttribute('data-muted')
   })
 
+  it('builds each figure from the Stat parts, so it looks like a Stat elsewhere', () => {
+    render(<StatStrip items={figures} />)
+
+    screen.getAllByRole('term').forEach((label) => expect(label.className).toMatch(/chakra-stat__label/))
+    screen.getAllByRole('definition').forEach((value) => expect(value.className).toMatch(/chakra-stat__valueText/))
+  })
+
   it('renders nothing for an empty list', () => {
     const { container } = render(<StatStrip items={[]} />)
 

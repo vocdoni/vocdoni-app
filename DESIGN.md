@@ -49,6 +49,9 @@ Use the piece that already exists for each job. The full list, with props, is in
 | The title of a card, section or settings block | `SectionHeader` (`title`, `description`, `actions`)                          |
 | A boxed group                                  | `Card` with a variant (`section`, `outline`, `sunken`, `highlight`…)         |
 | A labelled figure or usage                     | the `stat` recipe, `UsageMeter`                                              |
+| Figures side by side, as a strip of counts     | `StatStrip` (its figures are the `Stat` parts)                               |
+| A trail over a page title                      | `Breadcrumb`                                                                 |
+| An answer that is a button with a description  | `ChoiceButton`                                                               |
 | Tabs that change the URL                       | `RoutedTabs`                                                                 |
 | A status                                       | `StatusBadge` with `colorPalette`                                            |
 | Nothing to show / loading / failed             | `EmptyState`, `PageLoader` / `ListLoader` / `InlineLoader`, `ListStateAlert` |
