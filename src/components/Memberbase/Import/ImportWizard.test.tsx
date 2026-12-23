@@ -1196,6 +1196,26 @@ describe('MembersImport', () => {
     expect(screen.queryByText('Not imported')).not.toBeInTheDocument()
   })
 
+  it('lists a row left out that a column change clears, and puts it back to the check', async () => {
+    const user = userEvent.setup()
+    renderWizard()
+    await upload(user, 'Name;Email\nAnna;anna@example.org\nPere;pere@\n')
+    await user.click(await screen.findByRole('button', { name: 'Don’t import it' }))
+
+    // Back, the email column left out: Pere's email is no longer checked, so the row is clean and still left out
+    await user.click(screen.getByRole('button', { name: 'Back' }))
+    await user.click(columnChoice('Email'))
+    await user.click(await screen.findByRole('option', { name: 'Do not import' }))
+    await user.click(screen.getByRole('button', { name: 'Continue: check the members' }))
+
+    // Nothing is left to review, so the check opens on another group: the row is listed under To review
+    await user.click(await screen.findByRole('radio', { name: /To review/ }))
+    expect(await screen.findByText('Not imported')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Look at it again' }))
+    expect(await screen.findByRole('button', { name: 'Import 2 new members' })).toBeInTheDocument()
+    expect(screen.queryByText('Not imported')).not.toBeInTheDocument()
+  })
+
   it('imports an unchanged member whose only new value is a password, which the check cannot compare', async () => {
     setReactProvidersMock({
       useOrganization: () => ({ organization: { address: '0x00000000000000000000000000000000000000AA' } }),

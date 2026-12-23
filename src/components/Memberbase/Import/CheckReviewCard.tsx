@@ -31,7 +31,7 @@ const WITHOUT: Partial<Record<ProblemKind, DroppableField>> = {
 }
 
 /** A row answered here that no longer needs a look, listed under To review until it is looked at again */
-export type Answer = { kind: 'fixed' } | { kind: 'without'; fields: DroppableField[] }
+export type Answer = { kind: 'fixed' } | { kind: 'without'; fields: DroppableField[] } | { kind: 'out' }
 
 /** The words the check step and its download use for a review row */
 export const useCheckTexts = () => {
@@ -320,10 +320,12 @@ export type AnsweredCardProps = {
   answer: Answer
   /** Takes back one value the row was imported without */
   onRestore: (field: DroppableField) => void
+  /** Puts a row left out back to the check */
+  onPutBack: () => void
 }
 
-/** A row answered here that no longer needs a look: muted, with an undo for each value it was imported without */
-export const AnsweredCard = ({ row, rowNumber, record, answer, onRestore }: AnsweredCardProps) => {
+/** A row answered here that no longer needs a look: muted, with an undo for each value it was imported without or left out */
+export const AnsweredCard = ({ row, rowNumber, record, answer, onRestore, onPutBack }: AnsweredCardProps) => {
   const { t } = useTranslation()
   const texts = useCheckTexts()
   const nameId = useId()
@@ -341,7 +343,16 @@ export const AnsweredCard = ({ row, rowNumber, record, answer, onRestore }: Answ
           </Text>
         </Stack>
         <Stack gap='2' minW='0' alignSelf='start'>
-          {answer.kind === 'fixed' ? (
+          {answer.kind === 'out' ? (
+            <Flex gap='3' align='center' wrap='wrap'>
+              <Text textStyle='body-sm' color='fg.muted'>
+                {t('members.import.check.not_imported', { defaultValue: 'Not imported' })}
+              </Text>
+              <Button type='button' variant='text-action' onClick={onPutBack}>
+                {t('members.import.check.look_again', { defaultValue: 'Look at it again' })}
+              </Button>
+            </Flex>
+          ) : answer.kind === 'fixed' ? (
             <Flex gap='1.5' align='flex-start'>
               <Icon as={InfoIcon} color='fg.muted' flexShrink={0} aria-hidden />
               <Text textStyle='body-sm' color='fg.muted'>

@@ -166,7 +166,9 @@ export const CheckStep = ({
         .filter((duplicate) => duplicate.rows.some((row) => byRow.has(row)))
         .map((duplicate) => duplicate.id)
     )
-    const rows = [...new Set([...byRow.keys(), ...answered.keys(), ...droppedByRow.keys()])].sort((a, b) => a - b)
+    const rows = [...new Set([...byRow.keys(), ...answered.keys(), ...droppedByRow.keys(), ...answers.out])].sort(
+      (a, b) => a - b
+    )
     const entries: ReviewEntry[] = []
     const emitted = new Set<string>()
     for (const row of rows) {
@@ -188,6 +190,8 @@ export const CheckStep = ({
       else if (droppedByRow.has(row))
         entries.push({ kind: 'row', row, answer: { kind: 'without', fields: droppedByRow.get(row)! } })
       else if (answered.has(row)) entries.push({ kind: 'row', row, answer: answered.get(row) })
+      // A row left out with a clean verdict has no card of its own: this one, unless its duplicate group lists it
+      else if (!duplicate || !shownGroups.has(duplicate.id)) entries.push({ kind: 'row', row, answer: { kind: 'out' } })
     }
     return entries
   }
@@ -655,6 +659,7 @@ export const CheckStep = ({
           record={records[row]}
           answer={answeredAs}
           onRestore={(field) => withoutRow(row, field, false)}
+          onPutBack={() => restore(row)}
         />
       )
     })
