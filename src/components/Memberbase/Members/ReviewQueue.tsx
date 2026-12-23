@@ -16,7 +16,7 @@ import { membersImportPath, membersListPath } from '../membersHandoff'
 import { memberAlias } from './memberAlias'
 import { MembersLoading } from './MembersShared'
 import { ReviewSheet } from './ReviewSheet'
-import { useReviewReason } from './reviewReason'
+import { useReviewImportDate, useReviewReason } from './reviewReason'
 import { ViewHeader } from './ViewHeader'
 
 const NO_PAGINATION: PaginationResponse['pagination'] = {
@@ -30,17 +30,14 @@ const NO_PAGINATION: PaginationResponse['pagination'] = {
 // The import a queued member came from, else its file, else its position. The row is left out: the backend
 // numbers the members it was sent, not the file's rows.
 const useSourceText = () => {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const importDate = useReviewImportDate()
   return (item: ReviewQueueItem) => {
     if (item.source.importId) {
-      const date = new Date(item.createdAt).toLocaleDateString(i18n.resolvedLanguage, {
-        day: 'numeric',
-        month: 'numeric',
-      })
       return (
         <Link asChild variant='row-action'>
           <RouterLink to={membersImportPath(item.source.importId)}>
-            {t('members.review.source_import', { defaultValue: 'Import of {{date}}', date })}
+            {t('members.review.source_import', { defaultValue: 'Import of {{date}}', date: importDate(item) })}
           </RouterLink>
         </Link>
       )

@@ -89,7 +89,9 @@ const renderSheet = (sheet: ReviewQueueItem = item()) => {
   return { onClose, onAnswered }
 }
 
-const rowOf = (label: string) => screen.getByRole('rowheader', { name: label }).closest('tr') as HTMLElement
+// A row header holds the label and, for the phone, its note: the label is matched as the start of the name
+const rowOf = (label: string) =>
+  screen.getByRole('rowheader', { name: new RegExp(`^${label}`) }).closest('tr') as HTMLElement
 
 beforeEach(() => {
   mocks.resolve.mockReset().mockImplementation((_vars, options) => options.onSuccess({ id: 'r1' }))
@@ -100,34 +102,78 @@ beforeEach(() => {
 })
 
 describe('ReviewSheet compare', () => {
-  it('marks each compared field Same or Different in words, and phone as not comparable', async () => {
+  it('compares in three columns: the field, the list, the file', async () => {
     renderSheet()
     await screen.findByRole('radio', { name: /Anna Vidal/ })
 
-    expect(within(rowOf('Last name')).getByText('Different')).toBeInTheDocument()
-    expect(within(rowOf('Member number')).getByText('Same')).toBeInTheDocument()
+    expect(screen.getAllByRole('columnheader')).toHaveLength(3)
+    expect(screen.queryByText('Different')).not.toBeInTheDocument()
+    expect(screen.queryByText('Same')).not.toBeInTheDocument()
+  })
+
+  it('marks a differing value on the file side, and not one that only differs in case', async () => {
+    renderSheet()
+    await screen.findByRole('radio', { name: /Anna Vidal/ })
+
+    expect(within(rowOf('Name and surname')).getByText('(different)')).toBeInTheDocument()
     // Emails match regardless of case
-    expect(within(rowOf('Email')).getByText('Same')).toBeInTheDocument()
+    expect(within(rowOf('Email')).queryByText('(different)')).not.toBeInTheDocument()
     expect(within(rowOf('Phone')).getByText('Can’t be compared')).toBeInTheDocument()
   })
 
-  it('names the file, and the reason in words', async () => {
+  it('prints a birth date as the locale writes it, not as typed', async () => {
     renderSheet()
     await screen.findByRole('radio', { name: /Anna Vidal/ })
 
-    expect(screen.getByText('From socis.xlsx')).toBeInTheDocument()
-    expect(screen.getByText('Matches 2 members of your list')).toBeInTheDocument()
+    expect(within(rowOf('Birth date')).getAllByText('1/2/90')).toHaveLength(2)
+    expect(screen.queryByText('1990-01-02')).not.toBeInTheDocument()
+  })
+
+  it('says where the row comes from, and its number in the file', async () => {
+    renderSheet()
+    await screen.findByRole('radio', { name: /Anna Vidal/ })
+
+    expect(screen.getByText('Import of 12/1 (socis.xlsx), no. 0012')).toBeInTheDocument()
+    expect(screen.getByText('May be someone you already have')).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', {
+        name: 'Ona Sala Prat matches more than one member of your list. Is it one of them?',
+      })
+    ).toBeInTheDocument()
+  })
+
+  it('asks about an email shared with another name in the data of both members', async () => {
+    renderSheet(item({ reason: 'nameMismatch' }))
+    await screen.findByRole('radio', { name: /Ona Sala/ })
+
+    expect(
+      screen.getByRole('heading', {
+        name: 'The email ona@example.cat belongs to Ona Sala in your list, and to Ona Sala Prat in the file. Is it the same member?',
+      })
+    ).toBeInTheDocument()
+  })
+
+  it('asks to add a row repeated in the file as a member, with a button saying so', () => {
+    renderSheet(item({ reason: 'duplicateInFile', candidates: [] }))
+
+    expect(
+      screen.getByRole('heading', {
+        name: 'Ona Sala Prat is in the file more than once. Add this row as a member too?',
+      })
+    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Yes, add it as a new member' })).toBeEnabled()
+    expect(screen.queryByText('No member of your list matches this one.')).not.toBeInTheDocument()
   })
 
   it('compares the first candidate, and switches to another one picked from the list', async () => {
     const user = userEvent.setup()
     renderSheet()
 
-    expect(within(rowOf('Last name')).getByText('Sala')).toBeInTheDocument()
+    expect(within(rowOf('Name and surname')).getByText('Ona Sala')).toBeInTheDocument()
 
     await user.click(screen.getByRole('radio', { name: /Anna Vidal/ }))
 
-    expect(within(rowOf('Last name')).getByText('Vidal')).toBeInTheDocument()
+    expect(within(rowOf('Name and surname')).getByText('Anna Vidal')).toBeInTheDocument()
     expect(within(rowOf('Member number')).getByText('0044')).toBeInTheDocument()
   })
 
@@ -359,7 +405,7 @@ describe('ReviewSheet answers', () => {
     renderSheet(item({ source: { row: 14 } }))
     await screen.findByRole('radio', { name: /Anna Vidal/ })
 
-    expect(screen.getByText('Member 14 of the import')).toBeInTheDocument()
+    expect(screen.getByText('Member 14 of the import, no. 0012')).toBeInTheDocument()
   })
 
   it('moves focus to the question when the next item replaces the answered one', async () => {
@@ -367,13 +413,14 @@ describe('ReviewSheet answers', () => {
     const onClose = vi.fn()
     const onAnswered = vi.fn()
     const { rerender } = render(<ReviewSheet item={item()} onClose={onClose} onAnswered={onAnswered} />)
-    const question = screen.getByRole('heading', { name: 'Is this the same member?' })
+    const question = 'Ona Sala Prat matches more than one member of your list. Is it one of them?'
+    const heading = screen.getByRole('heading', { name: question })
     await user.click(screen.getByRole('button', { name: 'No, add them as a new member' }))
-    expect(question).not.toHaveFocus()
+    expect(heading).not.toHaveFocus()
 
     rerender(<ReviewSheet item={item({ id: 'r2' })} onClose={onClose} onAnswered={onAnswered} />)
 
-    expect(screen.getByRole('heading', { name: 'Is this the same member?' })).toHaveFocus()
+    expect(screen.getByRole('heading', { name: question })).toHaveFocus()
   })
 
   it('never prints a stored phone: only that there is one', async () => {
@@ -393,7 +440,6 @@ describe('ReviewSheet answers', () => {
       })
     )
 
-    expect(within(rowOf('First name')).getByText('Same')).toBeInTheDocument()
-    expect(within(rowOf('Last name')).getByText('Same')).toBeInTheDocument()
+    expect(within(rowOf('Name and surname')).queryByText('(different)')).not.toBeInTheDocument()
   })
 })

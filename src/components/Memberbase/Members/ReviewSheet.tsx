@@ -23,23 +23,12 @@ import {
   useDropReviewItems,
   useResolveReviewItem,
 } from '~src/queries/member-imports'
-import { useInvalidateMembers } from '~src/queries/members'
+import { type Member, useInvalidateMembers } from '~src/queries/members'
 import { censusWriteErrorMessage } from '../censusErrors'
 import { importInProgressMessage } from '../importErrors'
 import { useCensusWriteErrorToast } from '../useCensusWriteErrorToast'
 import { memberAlias } from './memberAlias'
-import { useReviewReason } from './reviewReason'
-
-// The fields compared side by side. Names ignore accents, as the backend matches them. Phone is never printed
-// (stored hashed) and never compared: the check cannot compare it before the import.
-const COMPARED_FIELDS = [
-  { key: 'name', label: 'members.fields.firstname', fallback: 'First name', accents: false },
-  { key: 'surname', label: 'members.fields.surname', fallback: 'Last name', accents: false },
-  { key: 'memberNumber', label: 'members.fields.member_number', fallback: 'Member number', accents: true },
-  { key: 'nationalId', label: 'members.fields.national_id', fallback: 'National ID', accents: true },
-  { key: 'email', label: 'members.fields.email', fallback: 'Email', accents: true },
-  { key: 'birthDate', label: 'members.fields.birth_date', fallback: 'Birth date', accents: true },
-] as const
+import { useReviewImportDate, useReviewKicker, useReviewQuestion } from './reviewReason'
 
 const foldCase = (value: string | undefined) => (value ?? '').trim().toLowerCase()
 const foldAccents = (value: string | undefined) =>
@@ -47,6 +36,21 @@ const foldAccents = (value: string | undefined) =>
 
 const sameValue = (a: string | undefined, b: string | undefined, accents: boolean) =>
   accents ? foldCase(a) === foldCase(b) : foldAccents(a) === foldAccents(b)
+
+const fullName = (member: Member) => [member.name, member.surname].filter(Boolean).join(' ')
+
+// One row of the comparison: what each side holds, and what an empty side shows instead
+type ComparedRow = {
+  key: string
+  label: string
+  note?: string
+  listed?: string
+  filed?: string
+  empty: string
+  // Phones are stored hashed: the cells say only that there is one
+  hidden?: boolean
+  same: boolean
+}
 
 type ReviewSheetProps = {
   // The item on screen; undefined while the sheet is closed
@@ -59,12 +63,22 @@ type ReviewSheetProps = {
 }
 
 // The value as the sheet may print it. A phone is only shown as there or not: stored phones are hashed.
-const CompareValue = ({ value, hidden = false }: { value?: string; hidden?: boolean }) => {
+const CompareValue = ({
+  value,
+  empty,
+  differs,
+  hidden = false,
+}: {
+  value?: string
+  empty: string
+  differs: boolean
+  hidden?: boolean
+}) => {
   const { t } = useTranslation()
   if (!value) {
     return (
       <Text textStyle='body-sm' color='fg.subtle'>
-        {t('members.review.none', { defaultValue: 'None' })}
+        {empty}
       </Text>
     )
   }
@@ -73,7 +87,7 @@ const CompareValue = ({ value, hidden = false }: { value?: string; hidden?: bool
       {t('members.review.on_file', { defaultValue: 'On file' })}
     </Text>
   ) : (
-    <Text textStyle='body-sm' truncate title={value}>
+    <Text textStyle={differs ? 'body-strong' : 'body-sm'} truncate title={value}>
       {value}
     </Text>
   )
@@ -82,9 +96,11 @@ const CompareValue = ({ value, hidden = false }: { value?: string; hidden?: bool
 // The file's member against the one of the list it may be, with the answers. Compare only: nothing is written
 // until one of the answers is chosen.
 export const ReviewSheet = ({ item, onClose, onAnswered, finalFocusEl }: ReviewSheetProps) => {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const toast = useToast()
-  const reasonText = useReviewReason()
+  const kickerText = useReviewKicker()
+  const questionText = useReviewQuestion()
+  const importDate = useReviewImportDate()
   const showWriteError = useCensusWriteErrorToast()
   const invalidateMembers = useInvalidateMembers()
   const resolve = useResolveReviewItem()
@@ -94,6 +110,90 @@ export const ReviewSheet = ({ item, onClose, onAnswered, finalFocusEl }: ReviewS
   const moreCandidates = Math.max(0, (item?.candidateCount ?? 0) - MAX_REVIEW_CANDIDATES)
   const pickedId = pick?.itemId === item?.id ? pick?.memberId : undefined
   const candidate = candidates.find((member) => member.id === pickedId) ?? candidates[0]
+  // Where the row came from: its import and file, then its number in the file
+  const sourceText = (row: ReviewQueueItem) => {
+    const base = row.source.importId
+      ? row.source.name
+        ? t('members.review.sheet_source', {
+            date: importDate(row),
+            file: row.source.name,
+            defaultValue: 'Import of {{date}} ({{file}})',
+          })
+        : t('members.review.sheet_source_no_file', { date: importDate(row), defaultValue: 'Import of {{date}}' })
+      : row.source.name ||
+        t('members.review.source_position', {
+          defaultValue: 'Member {{position}} of the import',
+          position: row.source.row,
+        })
+    return row.member.memberNumber
+      ? `${base}${t('members.review.sheet_source_number', { number: row.member.memberNumber, defaultValue: ', no. {{number}}' })}`
+      : base
+  }
+  // The birth date as the locale prints it when it is a date, as typed otherwise
+  const birthDate = (value?: string) =>
+    value && /^\d{4}-\d{2}-\d{2}$/.test(value)
+      ? new Intl.DateTimeFormat(i18n.language, { dateStyle: 'short', timeZone: 'UTC' }).format(new Date(value))
+      : value
+  const comparedRows = (listed: Member, filed: Member): ComparedRow[] => {
+    const none = t('members.review.none', { defaultValue: 'None' })
+    const rows: ComparedRow[] = [
+      {
+        key: 'name',
+        label: t('members.review.column_name', { defaultValue: 'Name and surname' }),
+        listed: fullName(listed),
+        filed: fullName(filed),
+        empty: none,
+        same: sameValue(fullName(listed), fullName(filed), false),
+      },
+      {
+        key: 'memberNumber',
+        label: t('members.fields.member_number', { defaultValue: 'Member number' }),
+        listed: listed.memberNumber,
+        filed: filed.memberNumber,
+        empty: none,
+        same: sameValue(listed.memberNumber, filed.memberNumber, true),
+      },
+    ]
+    if (listed.nationalId || filed.nationalId) {
+      rows.push({
+        key: 'nationalId',
+        label: t('members.fields.national_id', { defaultValue: 'National ID' }),
+        listed: listed.nationalId,
+        filed: filed.nationalId,
+        empty: none,
+        same: sameValue(listed.nationalId, filed.nationalId, true),
+      })
+    }
+    rows.push(
+      {
+        key: 'email',
+        label: t('members.fields.email', { defaultValue: 'Email' }),
+        listed: listed.email,
+        filed: filed.email,
+        empty: t('members.import.check.no_email', { defaultValue: 'No email' }),
+        same: sameValue(listed.email, filed.email, true),
+      },
+      {
+        key: 'phone',
+        label: t('members.fields.phone', { defaultValue: 'Phone' }),
+        note: t('members.review.not_compared', { defaultValue: 'Can’t be compared' }),
+        listed: listed.phone,
+        filed: filed.phone,
+        empty: t('members.import.check.no_mobile', { defaultValue: 'No mobile' }),
+        hidden: true,
+        same: true,
+      },
+      {
+        key: 'birthDate',
+        label: t('members.fields.birth_date', { defaultValue: 'Birth date' }),
+        listed: birthDate(listed.birthDate),
+        filed: birthDate(filed.birthDate),
+        empty: t('members.import.check.no_birth_date', { defaultValue: 'No birth date' }),
+        same: sameValue(listed.birthDate, filed.birthDate, true),
+      }
+    )
+    return rows
+  }
   const pending = resolve.isPending ? resolve.variables?.resolution.action : undefined
   const busy = resolve.isPending || drop.isPending
   const questionRef = useRef<HTMLHeadingElement>(null)
@@ -222,18 +322,7 @@ export const ReviewSheet = ({ item, onClose, onAnswered, finalFocusEl }: ReviewS
       onOpenChange={({ open }) => !open && onClose()}
       finalFocusEl={finalFocusEl}
       title={item ? <chakra.span className='ph-no-capture'>{memberAlias(item.member)}</chakra.span> : ''}
-      description={
-        item && (
-          <chakra.span className='ph-no-capture'>
-            {item.source.name
-              ? t('members.review.sheet_source_file', { defaultValue: 'From {{file}}', file: item.source.name })
-              : t('members.review.source_position', {
-                  defaultValue: 'Member {{position}} of the import',
-                  position: item.source.row,
-                })}
-          </chakra.span>
-        )
-      }
+      description={item && <chakra.span className='ph-no-capture'>{sourceText(item)}</chakra.span>}
       footer={
         <Flex w='full' justify='space-between' gap='3'>
           <Button variant='outline' disabled={!item || busy} loading={drop.isPending} onClick={dropItem}>
@@ -248,10 +337,10 @@ export const ReviewSheet = ({ item, onClose, onAnswered, finalFocusEl }: ReviewS
       {item && (
         <Stack gap='4'>
           <Text textStyle='eyebrow' color='fg.subtle'>
-            {reasonText(item)}
+            {kickerText(item.reason)}
           </Text>
           <Heading as='h3' ref={questionRef} tabIndex={-1} textStyle='section-title'>
-            {t('members.review.question', { defaultValue: 'Is this the same member?' })}
+            {questionText(item, candidate)}
           </Heading>
           {candidates.length > 1 && (
             <RadioCard.Root
@@ -309,64 +398,43 @@ export const ReviewSheet = ({ item, onClose, onAnswered, finalFocusEl }: ReviewS
                     <Table.ColumnHeader>
                       {t('members.review.in_file', { defaultValue: 'In the file' })}
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader>
-                      <VisuallyHidden>{t('members.review.compared', { defaultValue: 'Compared' })}</VisuallyHidden>
-                    </Table.ColumnHeader>
                   </Table.Row>
                 </Table.Header>
                 <Table.Body>
-                  {COMPARED_FIELDS.map(({ key, label, fallback, accents }) => {
-                    const listed = candidate[key]
-                    const filed = item.member[key]
-                    const same = sameValue(listed, filed, accents)
-                    return (
-                      <Table.Row key={key}>
-                        <Table.Cell as='th' scope='row'>
+                  {comparedRows(candidate, item.member).map((row) => (
+                    <Table.Row key={row.key}>
+                      <Table.Cell as='th' scope='row'>
+                        <Text textStyle='caption' color='fg.subtle'>
+                          {row.label}
+                        </Text>
+                        {row.note && (
                           <Text textStyle='caption' color='fg.subtle'>
-                            {t(label, { defaultValue: fallback })}
+                            {row.note}
                           </Text>
-                        </Table.Cell>
-                        <Table.Cell>
-                          <CompareValue value={listed} />
-                        </Table.Cell>
-                        <Table.Cell>
-                          <CompareValue value={filed} />
-                        </Table.Cell>
-                        <Table.Cell>
-                          <Text textStyle='caption' color={same ? 'fg.subtle' : 'fg.warning'}>
-                            {same
-                              ? t('members.review.same', { defaultValue: 'Same' })
-                              : t('members.review.different', { defaultValue: 'Different' })}
-                          </Text>
-                        </Table.Cell>
-                      </Table.Row>
-                    )
-                  })}
-                  <Table.Row>
-                    <Table.Cell as='th' scope='row'>
-                      <Text textStyle='caption' color='fg.subtle'>
-                        {t('members.fields.phone', { defaultValue: 'Phone' })}
-                      </Text>
-                    </Table.Cell>
-                    <Table.Cell>
-                      <CompareValue value={candidate.phone} hidden />
-                    </Table.Cell>
-                    <Table.Cell>
-                      <CompareValue value={item.member.phone} hidden />
-                    </Table.Cell>
-                    <Table.Cell>
-                      <Text textStyle='caption' color='fg.subtle'>
-                        {t('members.review.not_compared', { defaultValue: 'Can’t be compared' })}
-                      </Text>
-                    </Table.Cell>
-                  </Table.Row>
+                        )}
+                      </Table.Cell>
+                      <Table.Cell>
+                        <CompareValue value={row.listed} empty={row.empty} differs={!row.same} hidden={row.hidden} />
+                      </Table.Cell>
+                      <Table.Cell>
+                        <CompareValue value={row.filed} empty={row.empty} differs={!row.same} hidden={row.hidden} />
+                        {!row.same && (
+                          <VisuallyHidden>
+                            {t('members.review.differs', { defaultValue: '(different)' })}
+                          </VisuallyHidden>
+                        )}
+                      </Table.Cell>
+                    </Table.Row>
+                  ))}
                 </Table.Body>
               </Table.Root>
             </Card.Root>
           ) : (
-            <Text textStyle='body-sm' color='fg.muted'>
-              {t('members.review.no_candidate', { defaultValue: 'No member of your list matches this one.' })}
-            </Text>
+            item.reason !== 'duplicateInFile' && (
+              <Text textStyle='body-sm' color='fg.muted'>
+                {t('members.review.no_candidate', { defaultValue: 'No member of your list matches this one.' })}
+              </Text>
+            )
           )}
           <Stack gap='3'>
             {candidate?.id && (
@@ -388,7 +456,11 @@ export const ReviewSheet = ({ item, onClose, onAnswered, finalFocusEl }: ReviewS
               />
             )}
             <AnswerOption
-              label={t('members.review.answer_new', { defaultValue: 'No, add them as a new member' })}
+              label={
+                candidate || item.reason !== 'duplicateInFile'
+                  ? t('members.review.answer_new', { defaultValue: 'No, add them as a new member' })
+                  : t('members.review.answer_add', { defaultValue: 'Yes, add it as a new member' })
+              }
               hint={t('members.review.answer_new_hint', {
                 defaultValue: 'They join your list as a new member, with the values from the file.',
               })}

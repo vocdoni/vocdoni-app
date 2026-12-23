@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import type { ReviewQueueItem } from '~src/queries/member-imports'
+import type { MemberMatchReason, ReviewQueueItem } from '~src/queries/member-imports'
+import type { Member } from '~src/queries/members'
 import { memberAlias } from './memberAlias'
 
 // The values a reason's sentence prints, taken from the first candidate and the row's member
@@ -119,5 +120,91 @@ export const useReviewReason = () => {
           defaultValue: 'Would be a second voter of a census',
         })
     }
+  }
+}
+
+// The day an import was made, as the review queue and its sheet print it
+export const useReviewImportDate = () => {
+  const { i18n } = useTranslation()
+
+  return (item: ReviewQueueItem): string =>
+    new Date(item.createdAt).toLocaleDateString(i18n.resolvedLanguage, { day: 'numeric', month: 'numeric' })
+}
+
+// The line above the question: what kind of row the import kept
+export const useReviewKicker = () => {
+  const { t } = useTranslation()
+
+  return (reason: MemberMatchReason): string => {
+    switch (reason) {
+      case 'multipleMatches':
+      case 'nameMismatch':
+      case 'nameMatch':
+      case 'identifierConflict':
+        return t('members.review.kicker.possible_match', { defaultValue: 'May be someone you already have' })
+      case 'duplicateInFile':
+        return t('members.review.kicker.in_file_twice', { defaultValue: 'Is in the file more than once' })
+      case 'censusConflict':
+        return t('members.review.kicker.census_second', { defaultValue: 'Would be a second voter of a census' })
+    }
+  }
+}
+
+// The question the sheet asks, in the data of the file's member and of the candidate picked, when there is one
+export const useReviewQuestion = () => {
+  const { t } = useTranslation()
+
+  return (item: ReviewQueueItem, candidate?: Member): string => {
+    const file = memberAlias(item.member)
+    const name = candidate && memberAlias(candidate)
+    switch (item.reason) {
+      case 'nameMismatch':
+        if (name) {
+          return t('members.review.question.name_mismatch', {
+            email: item.member.email,
+            name,
+            file,
+            defaultValue:
+              'The email {{email}} belongs to {{name}} in your list, and to {{file}} in the file. Is it the same member?',
+          })
+        }
+        break
+      case 'nameMatch':
+        if (name) {
+          return t('members.review.question.name_match', {
+            name,
+            defaultValue: 'You already have a {{name}} in your list. Is it the same member?',
+          })
+        }
+        break
+      case 'identifierConflict':
+        if (name) {
+          return t('members.review.question.identifier_conflict', {
+            file,
+            name,
+            defaultValue:
+              '{{file}} matches {{name}} in your list, but the member number or national ID is not the same. Is it the same member?',
+          })
+        }
+        break
+      case 'multipleMatches':
+        return t('members.review.question.multiple_matches', {
+          file,
+          defaultValue: '{{file}} matches more than one member of your list. Is it one of them?',
+        })
+      case 'duplicateInFile':
+        if (name) {
+          return t('members.review.question.duplicate_in_file', {
+            file,
+            name,
+            defaultValue: '{{file}} is in the file more than once. Is this row the same member as {{name}}?',
+          })
+        }
+        return t('members.review.question.duplicate_in_file_new', {
+          file,
+          defaultValue: '{{file}} is in the file more than once. Add this row as a member too?',
+        })
+    }
+    return t('members.review.question.same_member', { defaultValue: 'Is this the same member?' })
   }
 }
