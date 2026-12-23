@@ -381,6 +381,7 @@
   "end_time": "Ora fine",
   "error": {
     "crash_description": "Ricarica la pagina o torna alla dashboard.",
+    "crash_description_reload": "Ricarica la pagina. Se succede di nuovo, riprova tra qualche minuto.",
     "crash_title": "Qualcosa è andato storto",
     "go_to_dashboard": "Vai alla dashboard",
     "loading_languages": "Errore durante il caricamento delle lingue",

@@ -381,6 +381,7 @@
   "end_time": "Hora de fim",
   "error": {
     "crash_description": "Recarrega a página ou volta ao Dashboard.",
+    "crash_description_reload": "Recarrega a página. Se voltar a acontecer, tenta novamente dentro de alguns minutos.",
     "crash_title": "Algo correu mal",
     "go_to_dashboard": "Ir para o Dashboard",
     "loading_languages": "Erro ao carregar os idiomas",

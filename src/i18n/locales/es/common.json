@@ -381,6 +381,7 @@
   "end_time": "Hora de finalización",
   "error": {
     "crash_description": "Recarga la página o vuelve al panel.",
+    "crash_description_reload": "Recarga la página. Si vuelve a pasar, inténtalo en unos minutos.",
     "crash_title": "Algo ha ido mal",
     "go_to_dashboard": "Ir al panel",
     "loading_languages": "Error cargando idiomas",

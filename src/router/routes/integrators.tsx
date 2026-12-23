@@ -33,6 +33,7 @@ const OrganizationSupport = lazy(() => import('~components/Organization/Dashboar
 export const useIntegratorsAuthRoutes = () => {
   return {
     element: <NonLoggedRoute redirectTo={Routes.integrators.base} />,
+    errorElement: <Error />,
     children: [
       {
         element: <LayoutIntegratorsAuth />,
@@ -82,6 +83,9 @@ export const useIntegratorsRoutes = () => {
         <AccountProtectedRoute signInRoute={Routes.integrators.signIn} />
       </SuspenseLoader>
     ),
+    // Safety net for crashes in the guards or the layout. Pages below have their own, so their
+    // crashes render inside the integrators shell.
+    errorElement: <Error />,
     children: [
       {
         // Layout first (always-visible sidebar/shell), then the guard renders either the pages,

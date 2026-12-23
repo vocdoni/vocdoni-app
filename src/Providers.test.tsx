@@ -128,6 +128,76 @@ describe('Providers', () => {
     expect(window.localStorage.getItem(PUBLIC_LANGUAGE_STORAGE_KEY)).toBe('ca')
   })
 
+  it('catches render errors in AppProviders children and renders the recovery UI', async () => {
+    const { AppProviders } = await import('./AppProviders')
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const ThrowingChild = (): never => {
+      throw new Error('post-hydration crash')
+    }
+
+    try {
+      render(
+        <AppProviders language='en' returnHomeHref='/en'>
+          <ThrowingChild />
+        </AppProviders>
+      )
+
+      expect(screen.getByText('Something went wrong')).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Reload' })).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/en')
+    } finally {
+      consoleError.mockRestore()
+    }
+  })
+
+  it('offers only a reload when a public page crashes', async () => {
+    const { AppProviders } = await import('./AppProviders')
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const ThrowingChild = (): never => {
+      throw new Error('ballot crash')
+    }
+
+    try {
+      render(
+        <AppProviders language='en'>
+          <ThrowingChild />
+        </AppProviders>
+      )
+
+      expect(screen.getByRole('button', { name: 'Reload' })).toBeInTheDocument()
+      expect(screen.queryByRole('link')).not.toBeInTheDocument()
+      expect(screen.queryByText(/dashboard/i)).not.toBeInTheDocument()
+    } finally {
+      consoleError.mockRestore()
+    }
+  })
+
+  it('leaves the crash screen with a full page load, from its link or the back button', async () => {
+    const { AppProviders } = await import('./AppProviders')
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const reload = vi.fn()
+    const location = vi.spyOn(window, 'location', 'get').mockReturnValue({ ...window.location, reload })
+    const ThrowingChild = (): never => {
+      throw new Error('post-hydration crash')
+    }
+
+    try {
+      render(
+        <AppProviders language='en' returnHomeHref='/en'>
+          <ThrowingChild />
+        </AppProviders>
+      )
+
+      // Vike's client router skips links marked data-vike="false".
+      expect(screen.getByRole('link', { name: 'Back to home' })).toHaveAttribute('data-vike', 'false')
+      window.dispatchEvent(new PopStateEvent('popstate'))
+      expect(reload).toHaveBeenCalledTimes(1)
+    } finally {
+      location.mockRestore()
+      consoleError.mockRestore()
+    }
+  })
+
   it('keeps the HTML language and native translations in sync across language switches and history', async () => {
     const { Providers } = await import('./Providers')
     // What +onBeforeRenderClient does before Vike renders a localized page.

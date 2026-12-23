@@ -1,12 +1,17 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { flushSync } from 'react-dom'
 import { createBrowserRouter, type RouteObject, RouterProvider, type RouterProviderProps } from 'react-router'
+import Error from '~elements/Error'
 import { RoutePrefetchProvider } from './route-prefetch'
 import { useAuthRoutes, useCreateOrganizationRoutes } from './routes/auth'
 import { useDashboardRoutes } from './routes/dashboard'
 import { useIntegratorsAuthRoutes, useIntegratorsRoutes } from './routes/integrators'
 import { useHomeRoute } from './routes/home'
 import { useRootRoutes } from './routes/root'
+
+// A crash in a tree with no errorElement of its own would show React Router's raw error screen.
+const withErrorElement = (route: RouteObject): RouteObject =>
+  route.errorElement ? route : { ...route, errorElement: <Error /> }
 
 // What the `react-router/dom` RouterProvider would pre-bind (it wants a void-returning
 // signature, hence the wrapper). We pass it ourselves and import everything from the main
@@ -43,9 +48,10 @@ export const RoutesProvider = ({ basename }: { basename?: string }) => {
     // Creating it also starts the matched routes' `lazy` page code, alongside the session
     // requests, instead of when the auth guards above the page finally render it.
     () =>
-      createBrowserRouter([home, root, auth, dashboard, integrators, integratorsAuth, createOrganizationRoute], {
-        basename: resolvedBasename,
-      }),
+      createBrowserRouter(
+        [home, root, auth, dashboard, integrators, integratorsAuth, createOrganizationRoute].map(withErrorElement),
+        { basename: resolvedBasename }
+      ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [resolvedBasename]
   )

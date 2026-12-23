@@ -1,3 +1,4 @@
+import { Flex } from '@chakra-ui/react'
 import { QueryClientProvider, type QueryClient } from '@tanstack/react-query'
 import { ComponentsProvider, ConfirmProvider } from '@vocdoni/react-components'
 import { AuthProvider as SdkAuthProvider } from '@vocdoni/react-providers'
@@ -10,6 +11,7 @@ import { AnalyticsProvider } from '~components/AnalyticsProvider'
 import { AuthProvider } from '~components/Auth/AuthContext'
 import { CookieConsent } from '~components/Cookies/CookieConsent'
 import { ConnectionToastProvider } from '~components/Layout/ConnectionToast'
+import { ErrorBoundary, ErrorFallback } from '~components/Layout/ErrorBoundary'
 import { ToastProvider } from '~components/Toast'
 import { setActiveI18n } from '~i18n/active-language'
 import { ApiClientProvider, AUTH_STORAGE_KEY } from '~src/providers/ApiClientProvider'
@@ -30,12 +32,15 @@ export const AppProviders = ({
   language,
   followSystem,
   primaryColor,
+  returnHomeHref,
 }: PropsWithChildren<{
   queryClient?: QueryClient
   language?: string
   followSystem?: boolean
   /** A branded vote's colour, resolved on the server; replaces PRIMARY_COLOR for this page. */
   primaryColor?: string
+  /** Where the crash screen leads back to. Public pages leave it out: home is the admin sign-in, no use to a voter. */
+  returnHomeHref?: string
 }>) => {
   // Runtime env comes from Vike's globalContext (resolved on the server, passed
   // to the client). resolveAppEnv falls back to defaults if it isn't available
@@ -82,12 +87,31 @@ export const AppProviders = ({
     <AppEnvProvider value={appEnv}>
       <I18nextProvider i18n={i18nInstance}>
         <Theme followSystem={followSystem} primaryColor={primaryColor}>
-          <QueryClientProvider client={client}>
-            <AppRuntimeProviders>{children}</AppRuntimeProviders>
-          </QueryClientProvider>
+          <ErrorBoundary fallback={<AppErrorFallback returnHomeHref={returnHomeHref} />}>
+            <QueryClientProvider client={client}>
+              <AppRuntimeProviders>{children}</AppRuntimeProviders>
+            </QueryClientProvider>
+          </ErrorBoundary>
         </Theme>
       </I18nextProvider>
     </AppEnvProvider>
+  )
+}
+
+// The router that would handle the back button crashed with the rest of the tree, and Vike skips
+// re-rendering the same page on popstate, so a fresh page load is the only way to recover there.
+const AppErrorFallback = ({ returnHomeHref }: { returnHomeHref?: string }) => {
+  useEffect(() => {
+    const reload = () => window.location.reload()
+    window.addEventListener('popstate', reload)
+    return () => window.removeEventListener('popstate', reload)
+  }, [])
+
+  // The page's layout crashed too, so the message centres itself in the window
+  return (
+    <Flex direction='column' justify='center' minH='dvh'>
+      <ErrorFallback returnHomeHref={returnHomeHref} />
+    </Flex>
   )
 }
 

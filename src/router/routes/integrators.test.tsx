@@ -1,4 +1,4 @@
-import { Fragment } from 'react'
+import { Fragment, isValidElement } from 'react'
 import { render, renderHook, waitFor } from '@testing-library/react'
 import {
   createMemoryRouter,
@@ -8,6 +8,7 @@ import {
   type LoaderFunctionArgs,
   type RouteObject,
 } from 'react-router'
+import Error from '~elements/Error'
 import { Routes } from '.'
 import { mockUseClient } from '~src/test-utils'
 import { setReactProvidersMock } from '~src/test-utils-react-providers-mock'
@@ -51,8 +52,10 @@ describe('integrators routes', () => {
 
     const { result } = renderHook(() => useIntegratorsRoutes())
 
-    // Check that the route has an element (AccountProtectedRoute)
+    // Check that the route has an element (AccountProtectedRoute) and top-level errorElement
     expect(result.current.element).toBeDefined()
+    expect(isValidElement(result.current.errorElement)).toBe(true)
+    expect(result.current.errorElement.type).toBe(Error)
 
     // Check children - one main child: the layout, which wraps IntegratorOrgGuard
     const children = result.current.children ?? []
@@ -96,6 +99,8 @@ describe('integrators auth routes', () => {
 
     // NonLoggedRoute wrapper -> LayoutIntegratorsAuth -> signin/signup pages
     expect(result.current.element).toBeDefined()
+    expect(isValidElement(result.current.errorElement)).toBe(true)
+    expect(result.current.errorElement.type).toBe(Error)
     const layoutRoute = (result.current.children ?? [])[0]
     expect(layoutRoute).toBeDefined()
 

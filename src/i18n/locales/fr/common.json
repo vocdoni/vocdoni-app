@@ -381,6 +381,7 @@
   "end_time": "Heure de fin",
   "error": {
     "crash_description": "Rechargez la page ou revenez au Dashboard.",
+    "crash_description_reload": "Rechargez la page. Si cela se reproduit, réessayez dans quelques minutes.",
     "crash_title": "Une erreur s'est produite",
     "go_to_dashboard": "Aller au Dashboard",
     "loading_languages": "Erreur lors du chargement des langues",

@@ -14,6 +14,9 @@ const Home = () => {
   return <div>HOME</div>
 }
 
+// The real one loads the auth and dashboard modules, which these tests do not need.
+vi.mock('~elements/Error', () => ({ default: () => null }))
+
 vi.mock('./routes/home', () => ({ useHomeRoute: () => ({ path: '/', element: <Home /> }) }))
 vi.mock('./routes/root', () => ({ useRootRoutes: () => ({ path: '/admin', element: <div>ADMIN</div> }) }))
 vi.mock('./routes/auth', () => ({
