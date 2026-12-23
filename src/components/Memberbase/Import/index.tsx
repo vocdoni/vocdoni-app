@@ -1,7 +1,7 @@
 import { Box, Button, Flex, Stack, VisuallyHidden } from '@chakra-ui/react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { generatePath, useBlocker, useNavigate, useSearchParams } from 'react-router'
+import { useBlocker, useNavigate, useSearchParams } from 'react-router'
 import { useOrganization } from '@vocdoni/react-components'
 import { ApiError, apiErrorDetails, ErrorCode } from '~components/Auth/api'
 import { useAuth } from '~components/Auth/useAuth'
@@ -17,7 +17,6 @@ import { ConfirmDialog } from '~components/ui/ConfirmDialog'
 import { PageSection } from '~components/ui/PageContainer'
 import { PageSubtitle, PageTitle } from '~components/ui/PageTitle'
 import { RouteBreadcrumb } from '~src/router/crumbs'
-import { Routes } from '~routes'
 import { useMembersCount } from '~src/queries/members'
 import { type MemberCheckRow, useCheckMembers, useImportMembers } from '~queries/member-imports'
 import { type MemberLabel, useCreateLabel, useDeleteLabel, useLabels } from '~src/queries/labels'
@@ -25,13 +24,13 @@ import { AnalyticsEvents, trackAnalyticsEvent } from '~utils/analytics'
 import { hashMemberPasswords } from '~utils/member-password'
 import { type MemberFieldId, useMemberFields } from '../fields'
 import { getStoredImportJobId, readAccountId, setStoredImportJobId } from '../importJobStorage'
-import { membersImportPath, membersListPath, membersReviewPath } from '../membersHandoff'
+import { membersImportPath, membersLabelsPath, membersListPath, membersReviewPath } from '../membersHandoff'
 import { autoMatch, type ColumnTarget } from './autoMatch'
 import { canSkipMatch, detectNameOrder, type NameOrder } from './columns'
 import { buildCheckPlan, type CheckAnswers, type DroppableField, unsentRows } from './checkPlan'
 import { CheckStep } from './CheckStep'
 import { detectIssues, type IssueReport } from './detectIssues'
-import { DoneStep, type NextAction } from './DoneStep'
+import { DoneStep, type ImportedLabel, type NextAction } from './DoneStep'
 import { FileSummary } from './FileSummary'
 import {
   buildLabelPlan,
@@ -64,8 +63,8 @@ type Submitted = {
   dropped: DroppedContact[]
   /** Rows of the file that were not sent: left out by the user, or not answered */
   notImported: number
-  /** The labels the import puts on its members, by name */
-  labelNames: string[]
+  /** The labels the import puts on its members, the ones with members only */
+  labels: ImportedLabel[]
   /** The labels created for this import, by name: they stay when the import fails */
   createdLabels: string[]
 }
@@ -495,6 +494,7 @@ export const MembersImport = () => {
         return
       }
       const refs = resolveLabelRefs(labelPlan, createdIdsByName)
+      const importedIds = new Set([...refs.labels, ...refs.rows.flatMap((row) => row.labels)])
       const nameById = new Map([
         ...memberLabels.map((label) => [label.id, label.name] as const),
         ...Object.entries(createdIdsByName).map(([name, id]) => [id, name] as const),
@@ -529,9 +529,12 @@ export const MembersImport = () => {
         sourceRows: payload.sourceRows,
         dropped: payload.dropped,
         notImported: plan.counts.leftOut,
-        labelNames: [...new Set([...refs.labels, ...refs.rows.flatMap((row) => row.labels)])].flatMap(
-          (id) => nameById.get(id) ?? []
-        ),
+        labels: labelPlan.counts.flatMap(({ label, members }) => {
+          const id = 'id' in label ? label.id : createdIdsByName[label.name]
+          const name = nameById.get(id)
+          if (!importedIds.has(id) || members === 0 || name === undefined) return []
+          return [{ id, name, members, created: createdIdsByName[name] !== undefined }]
+        }),
         createdLabels: Object.keys(createdIdsByName),
       })
       setStep('done')
@@ -580,8 +583,8 @@ export const MembersImport = () => {
 
   const onNext = (next: NextAction) => {
     trackAnalyticsEvent({ name: AnalyticsEvents.MembersImportNextClicked, props: { next } })
-    if (next === 'create_vote') navigate(generatePath(Routes.processes.create))
-    else if (next === 'return' && returnTo) navigate(returnTo)
+    if (next === 'return' && returnTo) navigate(returnTo)
+    else if (next === 'labelled' && submitted) navigate(membersLabelsPath(submitted.labels.map((label) => label.id)))
     else if ((next === 'new_members' || next === 'import_view') && submitted)
       navigate(membersImportPath(submitted.importId))
     else if (next === 'review') navigate(membersReviewPath)
@@ -784,7 +787,7 @@ export const MembersImport = () => {
             sourceRows={submitted.sourceRows}
             dropped={submitted.dropped}
             notImported={submitted.notImported}
-            labelNames={submitted.labelNames}
+            labels={submitted.labels}
             createdLabels={submitted.createdLabels}
             returnTo={returnTo ? returnToKind(returnTo) : null}
             onNext={onNext}

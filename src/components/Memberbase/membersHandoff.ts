@@ -10,6 +10,10 @@ export const membersCensusPath = (censusId: string) => `${membersListPath}?${new
 /** The members list filtered to the review queue, linked from the rail. */
 export const membersReviewPath = `${membersListPath}?view=review`
 
+/** The members list filtered to the members with any of these labels. */
+export const membersLabelsPath = (labelIds: string[]) =>
+  `${membersListPath}?${new URLSearchParams({ labels: labelIds.join(',') })}`
+
 /** The members list filtered to the members a tracked import added. */
 export const membersImportPath = (importId: string) => `${membersListPath}?${new URLSearchParams({ import: importId })}`
 

@@ -549,7 +549,7 @@ describe('MembersImport', () => {
 
     expect(await screen.findByRole('heading', { name: 'Import done' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Back to your draft' })).toBeNull()
-    expect(screen.getByRole('button', { name: 'Go to Members' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Show the 2 new members' })).toBeInTheDocument()
   })
 
   it('explains a file it cannot use', async () => {
@@ -1342,6 +1342,26 @@ describe('MembersImport', () => {
         )
       )
 
+    it('says which labels the import put on how many members, and links to them', async () => {
+      members.labels = [socis]
+      members.job = { jobId: 'job-1', status: 'completed', result: { added: 2, total: 2, progress: 100 }, errors: [] }
+      const user = userEvent.setup()
+      renderWizard()
+      await upload(user)
+      await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+      await importWithoutEmail(user)
+      await user.click(await screen.findByRole('checkbox', { name: 'Socis' }))
+      await user.click(await screen.findByRole('checkbox', { name: 'A new one' }))
+      await user.type(screen.getByRole('textbox', { name: 'Name of the new label' }), 'Lectores')
+      await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
+
+      expect(
+        await screen.findByText('Labels: we added “Socis” to 2 members and “Lectores” (new) to 2 members.')
+      ).toBeInTheDocument()
+      await user.click(screen.getByRole('button', { name: 'Show the members with the labels “Socis” and “Lectores”' }))
+      expect(await screen.findByText('?labels=l1%2Cnew-Lectores')).toBeInTheDocument()
+    })
+
     it('creates the label a column names before the import, and sends its id to each member', async () => {
       const user = userEvent.setup()
       renderWizard()
@@ -1844,6 +1864,17 @@ describe('MembersImport', () => {
       ...patch,
     })
 
+    it('makes showing the new members the main action, with no vote or second members button', async () => {
+      finished({ added: 2, unchanged: 0, review: 1 })
+      const user = userEvent.setup()
+      renderWizard('/admin/memberbase/import')
+      await importFile(user)
+
+      expect(await screen.findByRole('button', { name: 'Show the 2 new members' })).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Go to Members' })).toBeNull()
+      expect(screen.queryByRole('button', { name: 'Create a vote with everyone' })).toBeNull()
+    })
+
     it('shows the figures that are not zero, the members now, and the links to them', async () => {
       finished({ added: 2, unchanged: 3, review: 1 })
       members.existing = 5
@@ -1995,7 +2026,7 @@ describe('MembersImport', () => {
       renderWizard()
       await importFile(user)
 
-      expect(await screen.findByRole('button', { name: 'Create a vote with everyone' })).toBeInTheDocument()
+      expect(await screen.findByRole('heading', { name: 'Import done' })).toBeInTheDocument()
       expect(screen.queryByRole('button', { name: 'See this import in Members' })).toBeNull()
     })
 

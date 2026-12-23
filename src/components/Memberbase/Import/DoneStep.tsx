@@ -22,7 +22,10 @@ import { useRevertJob } from './useRevertJob'
 /** How many failed rows are listed before pointing to the download */
 const LISTED_FAILURES = 10
 
-export type NextAction = 'create_vote' | 'return' | 'members' | 'new_members' | 'import_view' | 'review'
+/** A label the import put on members: `members` is how many, `created` when the import created it */
+export type ImportedLabel = { id: string; name: string; members: number; created: boolean }
+
+export type NextAction = 'return' | 'members' | 'new_members' | 'import_view' | 'review' | 'labelled'
 
 type DoneStepProps = {
   jobId: string
@@ -35,8 +38,8 @@ type DoneStepProps = {
   dropped: DroppedContact[]
   /** Rows of the file that were not sent: left out by the user, or not answered */
   notImported: number
-  /** The labels the import put on its members, by name */
-  labelNames: string[]
+  /** The labels the import put on its members, the ones with members only */
+  labels: ImportedLabel[]
   /** The labels created for this import, by name: they stay when the import fails */
   createdLabels: string[]
   returnTo: ReturnToKind | null
@@ -60,7 +63,7 @@ export const DoneStep = ({
   sourceRows,
   dropped,
   notImported,
-  labelNames,
+  labels,
   createdLabels,
   returnTo,
   onNext,
@@ -460,10 +463,10 @@ export const DoneStep = ({
               defaultValue_other: '{{formattedCount}} members are waiting in “To review”',
             })}
             description={t('members.import.done.review_description', {
-              defaultValue: 'Each one may be a member you already have. Nothing changes until you answer.',
+              defaultValue: 'They have not been imported yet. You can go there now or whenever you want, from Members.',
             })}
             actions={
-              <Button onClick={() => onNext('review')}>
+              <Button variant='outline' onClick={() => onNext('review')}>
                 {t('members.import.done.review_now', { defaultValue: 'Review them now' })}
                 <Icon as={ForwardIcon} />
               </Button>
@@ -472,11 +475,27 @@ export const DoneStep = ({
         </Card.Root>
       )}
 
-      {labelNames.length > 0 && (
+      {labels.length > 0 && (
         <Text textStyle='body-sm' color='fg.muted'>
-          {t('members.import.done.labels', {
-            labels: quotedList(t, i18n.resolvedLanguage, labelNames),
-            defaultValue: 'Labels on these members: {{labels}}.',
+          {t('members.import.done.labels_added', {
+            list: new Intl.ListFormat(i18n.resolvedLanguage, { style: 'long', type: 'conjunction' }).format(
+              labels.map((label) =>
+                label.created
+                  ? t('members.import.done.labels_item_new', {
+                      label: label.name,
+                      count: label.members,
+                      defaultValue_one: '“{{label}}” (new) to {{count}} member',
+                      defaultValue_other: '“{{label}}” (new) to {{count}} members',
+                    })
+                  : t('members.import.done.labels_item', {
+                      label: label.name,
+                      count: label.members,
+                      defaultValue_one: '“{{label}}” to {{count}} member',
+                      defaultValue_other: '“{{label}}” to {{count}} members',
+                    })
+              )
+            ),
+            defaultValue: 'Labels: we added {{list}}.',
           })}
         </Text>
       )}
@@ -540,7 +559,7 @@ export const DoneStep = ({
           )
         )}
         {added > 0 && (
-          <Button variant={returnTo || review > 0 ? 'outline' : undefined} onClick={() => onNext('new_members')}>
+          <Button variant={returnTo ? 'outline' : undefined} onClick={() => onNext('new_members')}>
             {t('members.import.done.show_new', {
               count: added,
               formattedCount: format(added),
@@ -550,10 +569,7 @@ export const DoneStep = ({
             <Icon as={ForwardIcon} />
           </Button>
         )}
-        <Button variant='outline' onClick={() => onNext('create_vote')}>
-          {t('members.import.done.create_vote', { defaultValue: 'Create a vote with everyone' })}
-        </Button>
-        {(returnTo || added > 0) && (
+        {returnTo && (
           <Button variant='outline' onClick={() => onNext('members')}>
             {t('members.import.done.go_to_members', { defaultValue: 'Go to Members' })}
           </Button>
@@ -563,6 +579,22 @@ export const DoneStep = ({
           <Button variant='outline' onClick={() => onNext('import_view')}>
             {t('members.import.done.show_import', { defaultValue: 'See this import in Members' })}
           </Button>
+        )}
+        {labels.length > 0 && (
+          <Link asChild variant='row-action'>
+            <button type='button' onClick={() => onNext('labelled')}>
+              {t('members.import.done.show_labelled', {
+                count: labels.length,
+                labels: quotedList(
+                  t,
+                  i18n.resolvedLanguage,
+                  labels.map((label) => label.name)
+                ),
+                defaultValue_one: 'Show the members with the label {{labels}}',
+                defaultValue_other: 'Show the members with the labels {{labels}}',
+              })}
+            </button>
+          </Link>
         )}
         <Link asChild variant='row-action'>
           <button type='button' onClick={onAgain}>
@@ -574,7 +606,7 @@ export const DoneStep = ({
       <ImportUndo
         record={record.data}
         undo={undo}
-        hadLabels={labelNames.length > 0 || (record.data?.labels.length ?? 0) > 0}
+        hadLabels={labels.length > 0 || (record.data?.labels.length ?? 0) > 0}
         undoableUntil={undoableUntil}
       />
     </Card.Root>
