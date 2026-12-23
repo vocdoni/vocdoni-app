@@ -227,7 +227,7 @@ export const MembersImport = () => {
   const labelIds = useMemo(() => memberLabels.map((label) => label.id).sort(), [memberLabels])
   const labelIdsKey = labelIds.join(',')
   const checkedLabelIds = useRef(labelIdsKey)
-  // The rows the last check was made for, as a key; null while a full check runs
+  // The rows the last check skipped, as a key; null while a full check runs
   const checkedUnsent = useRef<string | null>('')
   // The rows the import does not send, by their verdicts: a change of them is checked again
   const unsentKey = useMemo(() => rowsKey(unsentRows(report, verdicts, answers)), [report, verdicts, answers])
@@ -378,8 +378,8 @@ export const MembersImport = () => {
     }
   }
 
-  // The whole file, checked when the review opens or its file, columns or orders change. Only the rows the import
-  // sends are checked. A `quiet` run keeps the verdicts and the step on screen while the answers replace them.
+  // The whole file, checked when the review opens or its file, columns or orders change. A full run skips the rows with
+  // a known problem; the quiet run that follows skips the rest. A `quiet` run keeps the verdicts and the step on screen.
   const runCheck = async (quiet = false) => {
     if (!table) return
     const run = ++checkRun.current

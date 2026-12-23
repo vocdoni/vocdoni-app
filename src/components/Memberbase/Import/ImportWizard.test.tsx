@@ -962,6 +962,31 @@ describe('MembersImport', () => {
     expect(await screen.findByText(/kept in Members for later/)).toBeInTheDocument()
   })
 
+  it('imports the rows the check sent', async () => {
+    members.check.mockImplementation(async ({ members: sent }) =>
+      checked(
+        sent.map((member, index) =>
+          sent.findIndex((other) => other.name === member.name) < index
+            ? { status: 'review', reason: 'duplicateInFile' }
+            : { status: 'new' }
+        )
+      )
+    )
+    const user = userEvent.setup()
+    renderWizard()
+    await upload(user, 'Name;Email\nNuria;not-an-email\nPere;pere@example.org\nNuria;\n')
+    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(1))
+
+    await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
+
+    await waitFor(() => expect(members.mutateAsync).toHaveBeenCalledTimes(1))
+    expect(members.mutateAsync).toHaveBeenCalledWith(
+      expect.objectContaining({
+        members: [{ name: 'Pere', email: 'pere@example.org' }, { name: 'Nuria' }],
+      })
+    )
+  })
+
   it('checks again without a queued row the admin leaves out', async () => {
     members.check.mockImplementation(async ({ members: sent }) =>
       checked(
@@ -1716,6 +1741,7 @@ describe('MembersImport', () => {
       expect(members.createLabel).toHaveBeenCalledTimes(1)
       expect(members.check).toHaveBeenCalledTimes(checks)
     })
+
     it('starts a new check for a fix saved while a quiet check is in flight, and drops the older answer', async () => {
       // The quiet check for the label (the second request) is held back until the fix has been checked
       const stale = deferred<ReturnType<typeof checked>>()
@@ -1723,7 +1749,6 @@ describe('MembersImport', () => {
         if (members.check.mock.calls.length === 2) return stale.promise
         return checked(sent.map(() => ({ status: 'new' })))
       })
-      const socis = { id: 'l1', name: 'Socis', membersCount: 0, createdAt: '', updatedAt: '' }
       const user = userEvent.setup()
       renderWizard()
       await upload(user)
