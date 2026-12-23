@@ -231,6 +231,11 @@ export const buildCheckPlan = ({ report, verdicts, answers, memberTotal }: Check
       leftOut.push({ row, reason: out ? 'out' : 'unanswered' })
       return
     }
+    // Left out stays out when its new verdict is clean, as unsentRows counts it: only a queued row keeps its card
+    if (answers.out.has(row) && verdict?.status !== 'review') {
+      leftOut.push({ row, reason: 'out' })
+      return
+    }
 
     const drop = without.filter((field) => found.has(FIELD_PROBLEM[field]))
     if (drop.length > 0) dropped.set(row, drop)

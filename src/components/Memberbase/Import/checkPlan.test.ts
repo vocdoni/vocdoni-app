@@ -136,10 +136,21 @@ describe('buildCheckPlan resolutions', () => {
     expect(result.leftOut).toEqual([{ row: 0, reason: 'out' }])
   })
 
-  it('ignores an answer on a clean row that is not queued', () => {
+  it('out + verdict new stays out', () => {
     const result = plan([{ name: 'Anna' }], [verdict('new')], { out: new Set([0]) })
-    expect(result.send).toEqual([{ row: 0 }])
-    expect(result.leftOut).toEqual([])
+    expect(result.groups.new).toEqual([])
+    expect(result.send).toEqual([])
+    expect(result.leftOut).toEqual([{ row: 0, reason: 'out' }])
+    expect(
+      unsentRows(detectIssues([{ name: 'Anna' }]), [verdict('new')], { ...noAnswers(), out: new Set([0]) })
+    ).toEqual(new Set([0]))
+  })
+
+  it.each(['changed', 'unchanged'] as const)('out + verdict %s stays out', (status) => {
+    const verdicts = [verdict(status, { memberId: 'm1', changes: status === 'changed' ? [CHANGE] : undefined })]
+    const result = plan([{ name: 'Anna' }], verdicts, { out: new Set([0]) })
+    expect(result.send).toEqual([])
+    expect(result.leftOut).toEqual([{ row: 0, reason: 'out' }])
   })
 })
 
