@@ -67,7 +67,9 @@ export const useSaasAccount = () => {
 
 const useSaasAccountProvider = (options?: Parameters<typeof useSaasOrganization>[0]) => {
   const { currentAddress } = useAuth()
-  const { data: info, refetch, isLoading, isError, error } = useSaasOrganization(options)
+  const { data: info, refetch, isPending, fetchStatus, isError, error } = useSaasOrganization(options)
+  // Offline, a first load is paused, which the query's own `isLoading` does not count as loading
+  const isLoading = isPending && fetchStatus !== 'idle'
 
   const refetchAccount = useCallback(() => {
     refetch()
