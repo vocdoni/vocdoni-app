@@ -884,8 +884,11 @@ describe('MembersImport', () => {
     await upload(user)
     await screen.findByText('We matched 4 of 5 columns. Check them, then continue.')
 
-    await user.click(screen.getByRole('button', { name: 'Change the header row' }))
-    expect(screen.getByRole('button', { name: 'Change the header row' })).toHaveAttribute('aria-expanded', 'true')
+    await user.click(screen.getByRole('button', { name: 'Change the row with the column names' }))
+    expect(screen.getByRole('button', { name: 'Change the row with the column names' })).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    )
     await user.click(screen.getByRole('radio', { name: /^Row 1/ }))
 
     expect(await screen.findByText('To continue, choose which column has the name.')).toBeInTheDocument()
@@ -942,7 +945,7 @@ describe('MembersImport', () => {
     await upload(user, 'Nombre;Correo electrónico;Quota 2026\nAnna;anna@example.org;Sí\nPere;pere@example.org;No\n')
     await screen.findByText('We matched 2 of 3 columns. Check them, then continue.')
 
-    await user.click(screen.getByRole('button', { name: 'Change the header row' }))
+    await user.click(screen.getByRole('button', { name: 'Change the row with the column names' }))
     await user.click(screen.getByRole('radio', { name: /^Row 3/ }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
@@ -964,7 +967,7 @@ describe('MembersImport', () => {
     await waitFor(() => expect(screen.queryByText('This email isn’t valid. Fix it, or import without it.')).toBeNull())
 
     await user.click(screen.getByRole('button', { name: 'Back' }))
-    await user.click(screen.getByRole('button', { name: 'Change the header row' }))
+    await user.click(screen.getByRole('button', { name: 'Change the row with the column names' }))
     await user.click(screen.getByRole('radio', { name: /^Row 1/ }))
     await user.click(screen.getByRole('radio', { name: /^Row 2/ }))
     await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))

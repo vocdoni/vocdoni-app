@@ -199,6 +199,17 @@ describe('MatchStep', () => {
     expect(hide.compareDocumentPosition(quota) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
+  it('mutes the row of a column left out, and not the row of an imported one', async () => {
+    const user = userEvent.setup()
+    render(<MatchStep {...stepProps(['name', 'email', 'birthDate', 'skip'])} />)
+
+    const name = screen.getByRole('combobox', { name: 'Nom' }).closest('tr') as HTMLElement
+    expect(name).not.toHaveAttribute('data-skipped')
+    await user.click(screen.getByRole('button', { name: 'Show it' }))
+    const quota = screen.getByRole('combobox', { name: 'Quota' }).closest('tr') as HTMLElement
+    expect(quota).toHaveAttribute('data-skipped')
+  })
+
   it('moves the focus to the fold row when a column is left out', async () => {
     const user = userEvent.setup()
     render(<Harness initial={['name', 'email', 'birthDate', 'skip']} onChange={vi.fn()} />)

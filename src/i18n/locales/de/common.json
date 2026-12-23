@@ -1013,7 +1013,7 @@
       },
       "failed": "Der Import konnte nicht starten",
       "header": {
-        "change": "Kopfzeile ändern",
+        "change": "Die Zeile mit den Spaltennamen ändern",
         "empty": "leer",
         "intro": "Markiere die Zeile mit den Spaltennamen. Wir haben Zeile {{row}} gewählt, weil sie die erste Zeile mit Namen in ihren Spalten ist. Alles oberhalb der markierten Zeile wird nicht mitgezählt.",
         "label": "Zeile mit den Spaltennamen",
@@ -1031,6 +1031,9 @@
         "column_intro": "Hake die Werte an, um sie zu Labels zu machen. Werte ohne Haken bekommen kein Label.",
         "column_more_one": "Und {{count}} weiterer Wert mit wenigen Mitgliedern. Er bekommt kein Label.",
         "column_more_other": "Und {{count}} weitere Werte mit wenigen Mitgliedern. Sie bekommen kein Label.",
+        "column_slots_one": "Du kannst noch 1 Label erstellen, insgesamt bis zu {{max}}.",
+        "column_slots_other": "Du kannst noch {{count}} Labels erstellen, insgesamt bis zu {{max}}.",
+        "column_slots_none": "Du hast {{max}} Labels erreicht, mehr geht nicht.",
         "column_values": "Die Werte dieser Spalte",
         "create_failed": "Es wurde nichts importiert. Ein Label konnte nicht erstellt werden.",
         "name": "Name des neuen Labels",

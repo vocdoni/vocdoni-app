@@ -1013,7 +1013,7 @@
       },
       "failed": "The import couldn’t start",
       "header": {
-        "change": "Change the header row",
+        "change": "Change the row with the column names",
         "empty": "empty",
         "intro": "Mark the row that holds the column names. We chose row {{row}} because it is the first row with names in its columns. Anything above the row you mark is not counted.",
         "label": "Row with the column names",
@@ -1031,6 +1031,9 @@
         "column_intro": "Tick the values to turn them into labels. The values left unticked get no label.",
         "column_more_one": "And 1 more value, with few members. It gets no label.",
         "column_more_other": "And {{count}} more values, with few members. They get no label.",
+        "column_slots_one": "You can create 1 more label, up to {{max}} in all.",
+        "column_slots_other": "You can create {{count}} more labels, up to {{max}} in all.",
+        "column_slots_none": "You have reached {{max}} labels, the most there can be.",
         "column_values": "The values of this column",
         "create_failed": "Nothing has been imported. A label could not be created.",
         "name": "Name of the new label",

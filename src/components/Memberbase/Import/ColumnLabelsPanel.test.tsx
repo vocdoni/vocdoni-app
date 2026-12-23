@@ -50,7 +50,7 @@ describe('ColumnLabelsPanel', () => {
     )
   })
 
-  it('says how many values are left out, that there is no room, and how many labels are free', () => {
+  it('says how many values are left out, that there is no room, and that no more labels can be created', () => {
     panel()
 
     expect(screen.getByText('And 2 more values, with few members. They get no label.')).toBeInTheDocument()
@@ -59,6 +59,12 @@ describe('ColumnLabelsPanel', () => {
         'There is no room for more new labels. You can still tick the values you already have as a label.'
       )
     ).toBeInTheDocument()
-    expect(screen.getByText('0 of 3 labels free')).toBeInTheDocument()
+    expect(screen.getByText('You have reached 3 labels, the most there can be.')).toBeInTheDocument()
+  })
+
+  it('says how many labels can still be created, up to the most there can be', () => {
+    render(<ColumnLabelsPanel max={10} column={{ ...column, remaining: 3 }} picked={[]} onChange={vi.fn()} />)
+
+    expect(screen.getByText('You can create 3 more labels, up to 10 in all.')).toBeInTheDocument()
   })
 })

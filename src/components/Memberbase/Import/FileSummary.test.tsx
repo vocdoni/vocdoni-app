@@ -23,7 +23,7 @@ describe('FileSummary', () => {
     const user = userEvent.setup()
     render(<FileSummary table={table} action={null} headerRow={{ onPick: vi.fn(() => true) }} />)
 
-    await user.click(screen.getByRole('button', { name: 'Change the header row' }))
+    await user.click(screen.getByRole('button', { name: 'Change the row with the column names' }))
 
     const choices = screen.getAllByRole('radio')
     expect(choices).toHaveLength(2)
@@ -42,7 +42,7 @@ describe('FileSummary', () => {
     }
     render(<FileSummary table={seven} action={null} headerRow={{ onPick: vi.fn(() => true) }} />)
 
-    await user.click(screen.getByRole('button', { name: 'Change the header row' }))
+    await user.click(screen.getByRole('button', { name: 'Change the row with the column names' }))
 
     const values = screen.getAllByRole('radio').map((radio) => (radio as HTMLInputElement).value)
     expect(values).toEqual(['3', '4', '5', '6', '7', '8', '10'])

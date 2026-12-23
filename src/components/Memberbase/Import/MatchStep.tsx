@@ -262,7 +262,7 @@ export const MatchStep = ({
     const orderFixed = example?.yearFirst === true && !orderMatters(column)
     return (
       <Fragment key={column}>
-        <Table.Row display={{ base: 'block', md: 'table-row' }}>
+        <Table.Row data-skipped={target === 'skip' || undefined} display={{ base: 'block', md: 'table-row' }}>
           <Table.Cell display={{ base: 'block', md: 'table-cell' }}>
             <Flex align='center' gap='2' wrap='wrap'>
               {/* ph-no-capture: the column header can be personal ("Jordi's notes") */}
@@ -523,27 +523,29 @@ export const MatchStep = ({
         </Alert>
       )}
 
-      <Flex direction={{ base: 'column-reverse', md: 'row' }} justify='flex-end' gap='3'>
-        <Button type='button' variant='ghost' onClick={onCancel}>
-          {t('actions.cancel', { defaultValue: 'Cancel' })}
-        </Button>
-        <Button
-          type='submit'
-          variant={blocked ? 'off' : undefined}
-          aria-disabled={blocked || undefined}
-          aria-describedby={blocked ? 'import-match-why' : undefined}
-        >
-          {t('members.import.match.continue', { defaultValue: 'Continue: check the members' })}
-          <Icon as={ForwardIcon} />
-        </Button>
-      </Flex>
-      {blocked && (
-        <Text id='import-match-why' role='alert' textStyle='body-sm' color='fg.error' textAlign={{ md: 'end' }}>
-          {t('members.import.match.missing_name', {
-            defaultValue: 'To continue, choose which column has the name.',
-          })}
-        </Text>
-      )}
+      <Card.Root variant='section' size='sm' gap='3'>
+        <Flex direction={{ base: 'column-reverse', md: 'row' }} justify='flex-end' gap='3'>
+          <Button type='button' variant='ghost' onClick={onCancel}>
+            {t('actions.cancel', { defaultValue: 'Cancel' })}
+          </Button>
+          <Button
+            type='submit'
+            variant={blocked ? 'off' : undefined}
+            aria-disabled={blocked || undefined}
+            aria-describedby={blocked ? 'import-match-why' : undefined}
+          >
+            {t('members.import.match.continue', { defaultValue: 'Continue: check the members' })}
+            <Icon as={ForwardIcon} />
+          </Button>
+        </Flex>
+        {blocked && (
+          <Text id='import-match-why' role='alert' textStyle='body-sm' color='fg.error' textAlign={{ md: 'end' }}>
+            {t('members.import.match.missing_name', {
+              defaultValue: 'To continue, choose which column has the name.',
+            })}
+          </Text>
+        )}
+      </Card.Root>
     </Stack>
   )
 }
