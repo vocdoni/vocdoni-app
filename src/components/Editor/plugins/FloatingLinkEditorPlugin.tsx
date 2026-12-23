@@ -21,7 +21,11 @@ import { Dispatch, useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { CheckIcon, CloseIcon, DeleteIcon, EditIcon } from '~theme/icons'
-import { getSelectedNode } from './FloatingTextFormatToolbarPlugin'
+import { normalizeLinkUrl } from '~utils/url'
+import { getSelectedNode, NEW_LINK_URL } from './FloatingTextFormatToolbarPlugin'
+
+/** The saved address when it is a valid link. It is not corrected, since voters get it exactly as saved. */
+const openableUrl = (saved: string) => (normalizeLinkUrl(saved) === saved ? saved : undefined)
 
 const VERTICAL_GAP = 10
 const HORIZONTAL_OFFSET = 5
@@ -82,7 +86,8 @@ function FloatingLinkEditor({
   const editorRef = useRef<HTMLDivElement | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const [linkUrl, setLinkUrl] = useState('')
-  const [editedLinkUrl, setEditedLinkUrl] = useState('https://')
+  const [editedLinkUrl, setEditedLinkUrl] = useState(NEW_LINK_URL)
+  const [isInvalid, setIsInvalid] = useState(false)
   const [lastSelection, setLastSelection] = useState<BaseSelection | null>(null)
 
   const updateLinkEditor = useCallback(() => {
@@ -209,14 +214,26 @@ function FloatingLinkEditor({
       handleLinkSubmission()
     } else if (event.key === 'Escape') {
       event.preventDefault()
-      setIsLinkEditMode(false)
+      cancelLinkEdit()
     }
+  }
+
+  const cancelLinkEdit = () => {
+    // A new link holds only its placeholder address until confirmed, so cancelling must not leave it in the text
+    if (linkUrl === NEW_LINK_URL) editor.dispatchCommand(TOGGLE_LINK_COMMAND, null)
+    setIsInvalid(false)
+    setIsLinkEditMode(false)
   }
 
   const handleLinkSubmission = () => {
     if (lastSelection !== null) {
+      const url = normalizeLinkUrl(editedLinkUrl)
+      if (!url) {
+        setIsInvalid(true)
+        return
+      }
       if (linkUrl !== '') {
-        editor.dispatchCommand(TOGGLE_LINK_COMMAND, editedLinkUrl)
+        editor.dispatchCommand(TOGGLE_LINK_COMMAND, url)
         editor.update(() => {
           const selection = $getSelection()
           if ($isRangeSelection(selection)) {
@@ -232,7 +249,7 @@ function FloatingLinkEditor({
           }
         })
       }
-      setEditedLinkUrl('https://')
+      setEditedLinkUrl(NEW_LINK_URL)
       setIsLinkEditMode(false)
     }
   }
@@ -249,7 +266,11 @@ function FloatingLinkEditor({
             ref={inputRef}
             flex={1}
             value={editedLinkUrl}
-            onChange={(e) => setEditedLinkUrl(e.target.value)}
+            aria-invalid={isInvalid}
+            onChange={(e) => {
+              setIsInvalid(false)
+              setEditedLinkUrl(e.target.value)
+            }}
             onKeyDown={monitorInputInteraction}
             placeholder={t('editor.link.placeholder', { defaultValue: 'Enter link URL' })}
             size='sm'
@@ -259,7 +280,7 @@ function FloatingLinkEditor({
             size='xs'
             variant='ghost'
             onMouseDown={(e) => e.preventDefault()}
-            onClick={() => setIsLinkEditMode(false)}
+            onClick={cancelLinkEdit}
           >
             <Icon as={CloseIcon} />
           </IconButton>
@@ -274,7 +295,7 @@ function FloatingLinkEditor({
         </HStack>
       ) : (
         <HStack gap='2'>
-          <Link flex={1} href={linkUrl} target='_blank' rel='noopener noreferrer' size='sm'>
+          <Link flex={1} href={openableUrl(linkUrl)} target='_blank' rel='noopener noreferrer' size='sm'>
             {linkUrl}
           </Link>
           <IconButton
@@ -367,7 +388,9 @@ function useFloatingLinkEditorToolbar(
             const node = getSelectedNode(selection)
             const linkNode = $findMatchingParent(node, $isLinkNode)
             if ($isLinkNode(linkNode) && (payload.metaKey || payload.ctrlKey)) {
-              window.open(linkNode.getURL(), '_blank')
+              payload.preventDefault()
+              const url = openableUrl(linkNode.getURL())
+              if (url) window.open(url, '_blank', 'noopener,noreferrer')
               return true
             }
           }
