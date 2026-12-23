@@ -39,6 +39,7 @@ import { ucfirst } from '~utils/strings'
 import { canCancelVote, canceledAt, closedAt, type VoteState } from '~utils/vote-state'
 import { extensionBounds } from '~utils/end-date-extension'
 import { useCloneAsDraft } from './use-clone-as-draft'
+import { MetadataVerificationIndicator } from '../MetadataVerification/Indicator'
 
 type HeaderPartProps = { election: VotingProcessResponse; state: VoteState; now: Date }
 
@@ -210,6 +211,7 @@ const StatusLine = (props: HeaderPartProps) => {
       <Text fontSize={{ base: 'md', lg: 'control' }} color='fg.muted'>
         {line}
       </Text>
+      <MetadataVerificationIndicator />
     </Flex>
   )
 }

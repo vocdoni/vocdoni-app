@@ -1,8 +1,11 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { MetadataVerificationIndicator } from '~components/Process/MetadataVerification/Indicator'
 import { AgendaList } from '~components/ui/AgendaList'
 import { useVoterFlow } from '../flow-context'
+import { ballotEditedAt } from '../ballot-changes'
 import { textOf } from '../format'
+import { BallotEditedNote } from './BallotChangeNotice'
 import { ScreenLead } from './ScreenParts'
 import { VoterMedia } from './VoterMedia'
 
@@ -19,6 +22,7 @@ export const IdentifyIntro = ({ help }: { help: ReactNode }) => {
       <>
         {help}
         <VoterMedia />
+        <BallotEditedNote at={ballotEditedAt(election)} />
       </>
     )
   }
@@ -26,6 +30,8 @@ export const IdentifyIntro = ({ help }: { help: ReactNode }) => {
     <>
       <ScreenLead>{t('voter.welcome.lead')}</ScreenLead>
       <VoterMedia />
+      <BallotEditedNote at={ballotEditedAt(election)} />
+      <MetadataVerificationIndicator />
       <AgendaList
         mt='ballot.agenda'
         label={t('voter.agenda')}

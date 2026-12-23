@@ -1381,6 +1381,10 @@
         "title": "Vote privé"
       }
     },
+    "ballot_updated": {
+      "description": "L'organisation a modifié le contenu de ce vote après que vous l'avez ouvert. Relisez les questions mises à jour et votez à nouveau.",
+      "title": "Le bulletin a été mis à jour"
+    },
     "checkout": {
       "cancel_open": "Annuler le paiement en cours",
       "check_again": "Vérifier à nouveau",
@@ -1660,6 +1664,57 @@
       "votes_cast_one": "{{votes}} vote exprimé",
       "votes_cast_many": "{{votes}} votes exprimés",
       "votes_cast_other": "{{votes}} votes exprimés"
+    },
+    "verification": {
+      "ballot": "Texte du bulletin",
+      "checking": "Vérification du contenu…",
+      "description": {
+        "mismatch": "Une partie de ce qu'affiche cette page ne correspond pas à la version enregistrée sur la Vochain. Contactez l'organisation avant de voter.",
+        "no_hash": "Ce vote a été publié sans hash du contenu sur la Vochain : son contenu ne peut donc pas être vérifié.",
+        "unverifiable": "Votre navigateur n'a pas pu vérifier ce contenu auprès de la Vochain.",
+        "verified": "Ce qu'affiche cette page correspond, octet par octet, à la version que l'organisation a enregistrée sur la Vochain."
+      },
+      "field": {
+        "choice_description": "Description de l'option {{number}}",
+        "choice_image": "Image de l'option {{number}}",
+        "choice_title": "Texte de l'option {{number}}",
+        "choice_value": "Valeur de l'option {{number}}",
+        "choices": "Nombre d'options",
+        "header": "Image d'en-tête",
+        "process_description": "Description du vote",
+        "process_title": "Titre du vote",
+        "question_description": "Description de la question",
+        "question_list": "Liste des questions",
+        "question_title": "Question",
+        "stream": "Vidéo"
+      },
+      "footnote": "Vérifié dans votre navigateur en calculant le hash du contenu et en le comparant à la Vochain.",
+      "footnote_saas": "Vérifié dans votre navigateur avec les hashs de contenu sous lesquels ce vote a été publié.",
+      "images": "Images",
+      "item": {
+        "mismatch": "Ne correspond pas",
+        "no_hash": "Sans hash",
+        "unverifiable": "Non vérifiable",
+        "verified": "Vérifié"
+      },
+      "process": "Informations du vote",
+      "question": "Question {{number}}",
+      "status": {
+        "mismatch": "Le contenu ne correspond pas",
+        "no_hash": "Aucun hash du contenu sur la chaîne",
+        "unverifiable": "Contenu non vérifiable",
+        "verified": "Contenu vérifié"
+      },
+      "title": "Vérification du contenu",
+      "url_only_note": "Les images intégrées aux descriptions et la vidéo ne sont couvertes que par leur URL.",
+      "video_url": "Vidéo : URL vérifiée ; le contenu de la vidéo n'est pas couvert."
+    },
+    "vote_gate": {
+      "blocked": "Le contenu du bulletin ne correspond pas à ce que l'organisation a enregistré : le vote ne peut donc pas être émis. Réessayez plus tard ou contactez l'organisation.",
+      "pending": "Vérification du contenu du bulletin avant votre vote…",
+      "retry": "Réessayer",
+      "uncheckable": "Une partie du contenu du bulletin ne peut pas être vérifiée dans le navigateur : le vote ne peut donc pas être émis. Contactez l'organisation.",
+      "unverified": "Le contenu du bulletin n'a pas pu être vérifié : le vote ne peut pas encore être émis. Vérifiez votre connexion et réessayez."
     },
     "voters": "Électeurs",
     "voting_method": {
@@ -2253,6 +2308,25 @@
       "ranked_item": "{{position}}. {{label}}"
     },
     "back": "Retour",
+    "ballot_changed": {
+      "after": "Maintenant",
+      "answers_kept": "Vos réponses sont conservées.",
+      "before": "Avant",
+      "edited": "Texte modifié",
+      "note": "Textes modifiés le {{date, datetime}}",
+      "ok": "Compris",
+      "title_one": "{{count}} texte de ce vote a été corrigé",
+      "title_many": "{{count}} textes de ce vote ont été corrigés",
+      "title_other": "{{count}} textes de ce vote ont été corrigés",
+      "where": {
+        "choice": "Question {{number}}, une option",
+        "choice_description": "Question {{number}}, description d'une option",
+        "description": "Description du vote",
+        "question": "Question {{number}}",
+        "question_description": "Question {{number}}, description",
+        "title": "Titre du vote"
+      }
+    },
     "canceled": {
       "body": "L'organisation a annulé ce vote. Vous ne pouvez pas y voter et il n'y aura pas de résultats.",
       "card_body": "Votre vote ne sera pas comptabilisé. Si l'organisation organise de nouveau ce vote, vous recevrez un nouveau lien.",

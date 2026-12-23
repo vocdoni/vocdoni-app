@@ -1381,6 +1381,10 @@
         "title": "Voto privado"
       }
     },
+    "ballot_updated": {
+      "description": "La organización ha cambiado el contenido de esta votación después de que la abrieras. Revisa las preguntas actualizadas y vuelve a votar.",
+      "title": "La papeleta se ha actualizado"
+    },
     "checkout": {
       "cancel_open": "Cancelar el pago abierto",
       "check_again": "Volver a comprobar",
@@ -1660,6 +1664,57 @@
       "votes_cast_one": "{{votes}} voto emitido",
       "votes_cast_many": "{{votes}} votos emitidos",
       "votes_cast_other": "{{votes}} votos emitidos"
+    },
+    "verification": {
+      "ballot": "Texto de la papeleta",
+      "checking": "Comprobando el contenido…",
+      "description": {
+        "mismatch": "Parte de lo que muestra esta página no coincide con la versión registrada en la Vochain. Contacta con la organización antes de votar.",
+        "no_hash": "Esta votación se publicó sin un hash del contenido en la Vochain, así que su contenido no se puede comprobar.",
+        "unverifiable": "Tu navegador no ha podido comprobar este contenido con la Vochain.",
+        "verified": "Lo que muestra esta página coincide, byte a byte, con la versión que la organización registró en la Vochain."
+      },
+      "field": {
+        "choice_description": "Descripción de la opción {{number}}",
+        "choice_image": "Imagen de la opción {{number}}",
+        "choice_title": "Texto de la opción {{number}}",
+        "choice_value": "Valor de la opción {{number}}",
+        "choices": "Número de opciones",
+        "header": "Imagen de cabecera",
+        "process_description": "Descripción de la votación",
+        "process_title": "Título de la votación",
+        "question_description": "Descripción de la pregunta",
+        "question_list": "Lista de preguntas",
+        "question_title": "Pregunta",
+        "stream": "Vídeo"
+      },
+      "footnote": "Comprobado en tu navegador calculando el hash del contenido y comparándolo con la Vochain.",
+      "footnote_saas": "Comprobado en tu navegador con los hashes de contenido con los que se publicó esta votación.",
+      "images": "Imágenes",
+      "item": {
+        "mismatch": "No coincide",
+        "no_hash": "Sin hash",
+        "unverifiable": "No verificable",
+        "verified": "Verificado"
+      },
+      "process": "Datos de la votación",
+      "question": "Pregunta {{number}}",
+      "status": {
+        "mismatch": "El contenido no coincide",
+        "no_hash": "Sin hash del contenido en la cadena",
+        "unverifiable": "Contenido no verificable",
+        "verified": "Contenido verificado"
+      },
+      "title": "Verificación del contenido",
+      "url_only_note": "Las imágenes incrustadas en las descripciones y el vídeo solo están cubiertos por su URL.",
+      "video_url": "Vídeo: URL verificada; el contenido del vídeo no está cubierto."
+    },
+    "vote_gate": {
+      "blocked": "El contenido de la papeleta no coincide con lo que registró la organización, así que no se puede emitir el voto. Inténtalo más tarde o contacta con la organización.",
+      "pending": "Comprobando el contenido de la papeleta antes de votar…",
+      "retry": "Reintentar",
+      "uncheckable": "Parte del contenido de la papeleta no se puede comprobar en el navegador, así que no se puede emitir el voto. Contacta con la organización.",
+      "unverified": "No se ha podido comprobar el contenido de la papeleta, así que todavía no se puede emitir el voto. Comprueba tu conexión e inténtalo de nuevo."
     },
     "voters": "Votantes",
     "voting_method": {
@@ -2253,6 +2308,25 @@
       "ranked_item": "{{position}}. {{label}}"
     },
     "back": "Atrás",
+    "ballot_changed": {
+      "after": "Ahora",
+      "answers_kept": "Tus respuestas se mantienen.",
+      "before": "Antes",
+      "edited": "Texto modificado",
+      "note": "Textos modificados el {{date, datetime}}",
+      "ok": "Entendido",
+      "title_one": "Se ha corregido {{count}} texto de la votación",
+      "title_many": "Se han corregido {{count}} textos de la votación",
+      "title_other": "Se han corregido {{count}} textos de la votación",
+      "where": {
+        "choice": "Pregunta {{number}}, una opción",
+        "choice_description": "Pregunta {{number}}, descripción de una opción",
+        "description": "Descripción de la votación",
+        "question": "Pregunta {{number}}",
+        "question_description": "Pregunta {{number}}, descripción",
+        "title": "Título de la votación"
+      }
+    },
     "canceled": {
       "body": "La organización ha cancelado esta votación. No se puede votar y no habrá resultados.",
       "card_body": "Tu voto no se contará. Si la organización la vuelve a convocar, recibirás un enlace nuevo.",

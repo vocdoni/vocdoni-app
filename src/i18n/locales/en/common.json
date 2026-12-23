@@ -1325,6 +1325,10 @@
         "title": "Private vote"
       }
     },
+    "ballot_updated": {
+      "description": "The organizer changed the content of this vote after you opened it. Review the updated questions and vote again.",
+      "title": "The ballot has been updated"
+    },
     "checkout": {
       "cancel_open": "Cancel the open payment",
       "check_again": "Check again",
@@ -1593,6 +1597,57 @@
       "time_until_start": "Time until start",
       "votes_cast_one": "{{votes}} vote cast",
       "votes_cast_other": "{{votes}} votes cast"
+    },
+    "verification": {
+      "ballot": "Ballot text",
+      "checking": "Checking content…",
+      "description": {
+        "mismatch": "Part of what this page shows does not match the version committed on the Vochain. Contact the organizer before voting.",
+        "no_hash": "This vote was published without a content hash on the Vochain, so its content cannot be checked.",
+        "unverifiable": "Your browser could not check this content against the Vochain.",
+        "verified": "What this page shows matches, byte for byte, the version the organizer committed on the Vochain."
+      },
+      "field": {
+        "choice_description": "Option {{number}} description",
+        "choice_image": "Option {{number}} image",
+        "choice_title": "Option {{number}} text",
+        "choice_value": "Option {{number}} value",
+        "choices": "Number of options",
+        "header": "Header image",
+        "process_description": "Vote description",
+        "process_title": "Vote title",
+        "question_description": "Question description",
+        "question_list": "Question list",
+        "question_title": "Question",
+        "stream": "Video"
+      },
+      "footnote": "Checked in your browser by hashing the content and comparing it with the Vochain.",
+      "footnote_saas": "Checked in your browser against the content hashes this vote was published with.",
+      "images": "Images",
+      "item": {
+        "mismatch": "Does not match",
+        "no_hash": "No hash",
+        "unverifiable": "Not verifiable",
+        "verified": "Verified"
+      },
+      "process": "Vote details",
+      "question": "Question {{number}}",
+      "status": {
+        "mismatch": "Content does not match",
+        "no_hash": "No content hash on chain",
+        "unverifiable": "Content not verifiable",
+        "verified": "Content verified"
+      },
+      "title": "Content verification",
+      "url_only_note": "Images embedded in descriptions and the video are covered only by their URL.",
+      "video_url": "Video: URL verified; the video content itself is not covered."
+    },
+    "vote_gate": {
+      "blocked": "The ballot content doesn't match what the organizer committed, so the vote can't be cast. Try again later or contact the organizer.",
+      "pending": "Checking the ballot content before you vote…",
+      "retry": "Try again",
+      "uncheckable": "Part of the ballot content can't be checked in the browser, so the vote can't be cast. Contact the organizer.",
+      "unverified": "The ballot content could not be checked, so the vote can't be cast yet. Check your connection and try again."
     },
     "voters": "Voters",
     "voting_method": {
@@ -2183,6 +2238,24 @@
       "ranked_item": "{{position}}. {{label}}"
     },
     "back": "Back",
+    "ballot_changed": {
+      "after": "Now",
+      "answers_kept": "Your answers are kept.",
+      "before": "Before",
+      "edited": "Text changed",
+      "note": "Texts changed on {{date, datetime}}",
+      "ok": "Got it",
+      "title_one": "{{count}} text of this vote was corrected",
+      "title_other": "{{count}} texts of this vote were corrected",
+      "where": {
+        "choice": "Question {{number}}, an option",
+        "choice_description": "Question {{number}}, an option's description",
+        "description": "Vote description",
+        "question": "Question {{number}}",
+        "question_description": "Question {{number}}, description",
+        "title": "Vote title"
+      }
+    },
     "canceled": {
       "body": "The organization has canceled this vote. You can't vote in it and there will be no results.",
       "card_body": "Your vote won't be counted. If the organization calls the vote again, you'll get a new link.",

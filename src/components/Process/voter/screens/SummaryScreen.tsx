@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { SuccessDisc } from '~components/ui/SuccessDisc'
 import { useVoterFlow } from '../flow-context'
 import { textOf } from '../format'
+import { BallotEditedTag } from '../parts/BallotChangeNotice'
 import { KeepCodes } from '../parts/KeepCodes'
 import { PausedNotice } from '../parts/PausedNotice'
 import { QuestionTag, useQuestionRecord } from '../parts/QuestionReadOnly'
@@ -35,6 +36,7 @@ const SummaryQuestion = ({ index, votable }: { index: number; votable: boolean }
     <Box as='section' aria-labelledby={titleId} mt='10' data-question-index={index} data-votable={votable}>
       <ScreenKicker>{t('voter.walk.question_number', { number })}</ScreenKicker>
       <QuestionTag tag={tag} />
+      <BallotEditedTag index={index} />
       {/* The title opens the question too, as the button beside it does. */}
       <Flex mt='1.5' gap='4' wrap='wrap' justify='space-between' align='center'>
         <Heading

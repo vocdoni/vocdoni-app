@@ -1,6 +1,8 @@
 import { Box, VisuallyHidden } from '@chakra-ui/react'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useVoteGate, VoteGateNotice } from '~components/Process/MetadataVerification/VoteGateNotice'
+import { useBallotChange } from '../ballot-change-context'
 import { useVoterFlow } from '../flow-context'
 import { describeAnswer, formatQuestionNumbers } from '../format'
 import { KeepCodes } from '../parts/KeepCodes'
@@ -28,6 +30,9 @@ export const RoomAllScreen = () => {
   const { send, skip, incomplete } = splitGroupCast(group, facts.answered, state.answers)
   const ready = !paused && send.length > 0 && incomplete.length === 0
   const failed = state.castError !== null
+  const gate = useVoteGate()
+  // A correction the voter has not read yet holds the vote until "Got it".
+  const corrected = !!useBallotChange()?.changes.length
   const baseId = useId()
   const helpIdOf = (index: number) => `${baseId}-help-${index}`
   const noteId = useId()
@@ -95,8 +100,16 @@ export const RoomAllScreen = () => {
       })}
       {keepCode && <KeepCodes actionsOnly />}
       <RoomCastError failed={failed} />
+      {group.length > 0 && <VoteGateNotice />}
       <VoterActionBar
-        primary={<RoomCastButton ready={ready} failed={failed} describedBy={reason} onCast={() => void castGroup()} />}
+        primary={
+          <RoomCastButton
+            ready={ready && gate === 'allowed' && !corrected}
+            failed={failed}
+            describedBy={reason}
+            onCast={() => void castGroup()}
+          />
+        }
         note={
           paused || group.length ? (
             <RoomCastNote id={noteId} paused={paused} />

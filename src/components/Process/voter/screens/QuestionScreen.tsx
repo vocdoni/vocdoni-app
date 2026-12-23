@@ -1,6 +1,8 @@
 import { Alert, Button, Card, VisuallyHidden } from '@chakra-ui/react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useVoteGate, VoteGateNotice } from '~components/Process/MetadataVerification/VoteGateNotice'
+import { useBallotChange } from '../ballot-change-context'
 import { useVoterFlow } from '../flow-context'
 import { describeAnswer } from '../format'
 import { KeepCodes } from '../parts/KeepCodes'
@@ -30,6 +32,9 @@ export const QuestionScreen = ({ index, votable }: { index: number; votable: boo
   const notice = votable ? lockedNotice(question.id) : undefined
   const answered = facts.answered[index] || !!notice
   const failed = state.castError !== null && state.castQuestionId === question.id
+  const gate = useVoteGate()
+  // A correction the voter has not read yet holds the vote until "Got it".
+  const corrected = !!useBallotChange()?.changes.length
   const previous = questionBefore(questions, { name: 'question', index })
   const after = stepAfter(questions, index)
   const position = walk.indexOf(index) + 1
@@ -106,6 +111,7 @@ export const QuestionScreen = ({ index, votable }: { index: number; votable: boo
           />
           <WillVoteHint answer={answer} />
           <RoomCastError failed={failed} />
+          <VoteGateNotice />
         </>
       ) : (
         <>
@@ -135,7 +141,7 @@ export const QuestionScreen = ({ index, votable }: { index: number; votable: boo
         primary={
           votable ? (
             <RoomCastButton
-              ready={answered}
+              ready={answered && gate === 'allowed' && !corrected}
               failed={failed || !!notice}
               describedBy={answered ? noteId : helpId}
               label={t('voter.walk.vote')}
