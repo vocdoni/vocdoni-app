@@ -36,6 +36,12 @@ describe('splitFullName', () => {
     expect(splitFullName('DE LA FUENTE Ana', 'surname-first')).toEqual({ name: 'Ana', surname: 'DE LA FUENTE' })
   })
 
+  it('keeps a name that starts with a particle as the name', () => {
+    expect(splitFullName('Van Morrison', 'name-first')).toEqual({ name: 'Van', surname: 'Morrison' })
+    expect(splitFullName('Del Shannon', 'name-first')).toEqual({ name: 'Del', surname: 'Shannon' })
+    expect(splitFullName('Van Morrison', 'surname-first')).toEqual({ name: 'Morrison', surname: 'Van' })
+  })
+
   it('keeps a second name after María with the first name', () => {
     expect(splitFullName('María del Carmen Ruiz', 'name-first')).toEqual({ name: 'María del Carmen', surname: 'Ruiz' })
     expect(splitFullName('Maria Pilar Puig', 'name-first')).toEqual({ name: 'Maria Pilar', surname: 'Puig' })

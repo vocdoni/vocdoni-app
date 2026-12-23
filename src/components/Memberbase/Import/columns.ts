@@ -74,8 +74,8 @@ const nameUnits = (words: string[]): string[] => {
 
 /**
  * Splits a full name into name and surname. A comma always reads "Last, First". Without one, a single word
- * is the name and the last (or first, surname-first) one or two units are the surname, a unit being a word
- * with the particles before it.
+ * is the name, and the last (or first, surname-first) units are the surname, a unit being a word with the
+ * particles before it. A name-first first word is always the name, even a particle ("Van Morrison").
  */
 export const splitFullName = (value: string, order: NameOrder): { name: string; surname: string } => {
   const text = value.replace(/\s+/g, ' ').trim()
@@ -90,7 +90,9 @@ export const splitFullName = (value: string, order: NameOrder): { name: string; 
 
   const words = text.split(' ')
   if (words.length === 1) return { name: words[0], surname: '' }
-  let units = nameUnits(words)
+  let units = order === 'name-first' ? [words[0], ...nameUnits(words.slice(1))] : nameUnits(words)
+  // A single unit ("Van Morrison" surname-first) would leave no name: the last word is the name
+  if (units.length === 1) units = [words.slice(0, -1).join(' '), words[words.length - 1]]
   // "María del Carmen Ruiz": the second name is part of the first name, not a surname
   const [first, second] = units
   const mariaName =
