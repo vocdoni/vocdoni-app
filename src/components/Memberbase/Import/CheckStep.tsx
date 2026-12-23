@@ -133,6 +133,7 @@ export const CheckStep = ({
   const nothingId = useId()
   const labelsId = useId()
   const { counts } = plan
+  const queuedSent = plan.groups.review.filter((item) => item.kind === 'queued' && !item.out).length
 
   const [picked, setPicked] = useState<CheckGroup | null>(null)
   const [pageIndex, setPageIndex] = useState(0)
@@ -410,8 +411,8 @@ export const CheckStep = ({
           defaultValue_other: '{{formattedCount}} to fix here',
         }),
         t('members.import.check.tile_review_later', {
-          count: counts.queued,
-          formattedCount: format(counts.queued),
+          count: queuedSent,
+          formattedCount: format(queuedSent),
           defaultValue_one: '{{formattedCount}} kept in Members for later',
           defaultValue_other: '{{formattedCount}} kept in Members for later',
         }),
@@ -483,7 +484,6 @@ export const CheckStep = ({
     })
   }
 
-  const queuedSent = plan.groups.review.filter((item) => item.kind === 'queued' && !item.out).length
   const { add, update } = plan.submit
   const sendable = add + update + queuedSent + uncomparedUnchanged + labelled > 0
   // A row still being re-checked is in no group yet: the import waits for it rather than dropping it

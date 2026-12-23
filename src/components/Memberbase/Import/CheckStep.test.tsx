@@ -83,6 +83,19 @@ const setup = (options: SetupOptions) => {
 }
 
 describe('CheckStep', () => {
+  it('counts in the To review tile only the queued rows kept in Members, not the ones left out', async () => {
+    setup({
+      records: [{ name: 'Ana' }, { name: 'Pere' }],
+      verdicts: [
+        verdict('review', { memberId: 'm1', reason: 'nameMatch' }),
+        verdict('review', { memberId: 'm2', reason: 'nameMismatch' }),
+      ],
+      answers: { ...NO_ANSWERS, out: new Set([1]) },
+    })
+
+    expect(await screen.findByText(/· 1 kept in Members for later/)).toBeInTheDocument()
+  })
+
   it('shows the counts in the tiles and switches the list to the selected group', async () => {
     const user = userEvent.setup()
     setup({
