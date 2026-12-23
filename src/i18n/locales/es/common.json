@@ -1263,10 +1263,10 @@
           "signedFor": "Un miembro que añadió esta importación ya tiene su papeleta en una votación en curso."
         },
         "removed_one": "El miembro nuevo sale de tu lista.",
-        "removed_many": "Los {{count}} miembros que añadió esta importación se eliminan.",
+        "removed_many": "Los {{count}} miembros nuevos salen de tu lista.",
         "removed_other": "Los {{count}} miembros nuevos salen de tu lista.",
         "restored_one": "El miembro que cambió vuelve a como estaba.",
-        "restored_many": "Los {{count}} miembros que cambió esta importación recuperan los datos que tenían.",
+        "restored_many": "Los {{count}} miembros que cambiaron vuelven a como estaban.",
         "restored_other": "Los {{count}} miembros que cambiaron vuelven a como estaban.",
         "title": "¿Deshacer la importación del {{date}}?",
         "unconfirmed": "No hemos podido confirmar si esta importación se ha deshecho. Vuelve a cargar la página para ver su estado actual.",

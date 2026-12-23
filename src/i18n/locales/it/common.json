@@ -1263,10 +1263,10 @@
           "signedFor": "Un membro aggiunto da questa importazione ha già la scheda in una votazione in corso."
         },
         "removed_one": "Il nuovo membro esce dalla tua lista.",
-        "removed_many": "I {{count}} membri aggiunti da questa importazione vengono rimossi.",
+        "removed_many": "I {{count}} nuovi membri escono dalla tua lista.",
         "removed_other": "I {{count}} nuovi membri escono dalla tua lista.",
         "restored_one": "Il membro modificato torna com'era.",
-        "restored_many": "I {{count}} membri modificati da questa importazione riottengono i dati che avevano.",
+        "restored_many": "I {{count}} membri modificati tornano come erano.",
         "restored_other": "I {{count}} membri modificati tornano come erano.",
         "title": "Annullare l'importazione del {{date}}?",
         "unconfirmed": "Non siamo riusciti a confermare se questa importazione è stata annullata. Ricarica la pagina per vedere lo stato attuale.",

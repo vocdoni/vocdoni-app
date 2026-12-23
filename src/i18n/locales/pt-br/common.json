@@ -1263,10 +1263,10 @@
           "signedFor": "Um membro que esta importação adicionou já tem a cédula em uma votação em andamento."
         },
         "removed_one": "O novo membro sai da sua lista.",
-        "removed_many": "Os {{count}} membros que esta importação adicionou são removidos.",
+        "removed_many": "Os {{count}} novos membros saem da sua lista.",
         "removed_other": "Os {{count}} novos membros saem da sua lista.",
         "restored_one": "O membro alterado volta a estar como estava.",
-        "restored_many": "Os {{count}} membros que esta importação alterou recuperam os dados que tinham.",
+        "restored_many": "Os {{count}} membros alterados voltam a estar como estavam.",
         "restored_other": "Os {{count}} membros alterados voltam a estar como estavam.",
         "title": "Desfazer a importação de {{date}}?",
         "unconfirmed": "Não conseguimos confirmar se esta importação foi desfeita. Recarregue a página para ver o estado atual.",

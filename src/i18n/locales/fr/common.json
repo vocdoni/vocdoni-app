@@ -1263,10 +1263,10 @@
           "signedFor": "Un membre ajouté par cette importation a déjà son bulletin dans un vote en cours."
         },
         "removed_one": "Le nouveau membre quitte votre liste.",
-        "removed_many": "Les {{count}} membres ajoutés par cette importation sont supprimés.",
+        "removed_many": "Les {{count}} nouveaux membres quittent votre liste.",
         "removed_other": "Les {{count}} nouveaux membres quittent votre liste.",
         "restored_one": "Le membre modifié retrouve son état d'avant.",
-        "restored_many": "Les {{count}} membres modifiés par cette importation retrouvent les données qu'ils avaient.",
+        "restored_many": "Les {{count}} membres modifiés retrouvent leur état d'avant.",
         "restored_other": "Les {{count}} membres modifiés retrouvent leur état d'avant.",
         "title": "Annuler l'importation du {{date}} ?",
         "unconfirmed": "Nous n'avons pas pu confirmer si cette importation a été annulée. Rechargez la page pour voir son état actuel.",

@@ -1192,7 +1192,7 @@
         "removed_other": "{{count}} kide berri zure zerrendatik kanpo geratzen dira.",
         "restored_one": "Aldatutako kidea lehengo egoerara itzultzen da.",
         "restored_other": "Aldatutako {{count}} kideak lehengo egoerara itzultzen dira.",
-        "title": "{{date}}ko inportazioa desegin?",
+        "title": "Inportazioa desegin: {{date}}?",
         "unconfirmed": "Ezin izan dugu baieztatu inportazio hau desegin den. Kargatu berriro orria uneko egoera ikusteko.",
         "until": "Desegin dezakezu {{when}} arte.",
         "warning": "Kideren bat ordutik editatu bada, edo dagoeneko boto-papera badu abian dagoen botazio batean, desegitea ukatu egingo da eta ez da ezer aldatuko."
