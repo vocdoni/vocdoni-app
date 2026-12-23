@@ -108,7 +108,9 @@ const ImportUndoLine = ({ record, undo, hadLabels, undoableUntil, layout = 'line
   }
 
   const when = undoableUntil
-    ? new Intl.DateTimeFormat(i18n.language, { dateStyle: 'long', timeStyle: 'short' }).format(new Date(undoableUntil))
+    ? new Intl.DateTimeFormat(i18n.resolvedLanguage, { dateStyle: 'long', timeStyle: 'short' }).format(
+        new Date(undoableUntil)
+      )
     : null
   const undoButton = (
     <Button size='sm' variant='outline' onClick={() => setUndoOpen(true)}>
@@ -130,7 +132,7 @@ const ImportUndoLine = ({ record, undo, hadLabels, undoableUntil, layout = 'line
 
   if (layout === 'header')
     return (
-      <Flex direction='column' align='flex-end' gap='2' textAlign='end'>
+      <Flex direction='column' align={{ base: 'flex-start', md: 'flex-end' }} gap='2' textAlign={{ md: 'end' }}>
         {undoFailure()}
         {when && (
           <>

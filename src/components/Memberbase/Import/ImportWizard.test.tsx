@@ -1400,7 +1400,7 @@ describe('MembersImport', () => {
       await user.click(await screen.findByRole('checkbox', { name: 'Socis' }))
       await user.click(await screen.findByRole('checkbox', { name: 'A new one' }))
       await user.type(screen.getByRole('textbox', { name: 'Name of the new label' }), 'Lectores')
-      await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
+      await user.click(await screen.findByRole('button', { name: 'Import 2 new members and label 2 members' }))
 
       expect(
         await screen.findByText('Labels: we added “Socis” to 2 members and “Lectores” (new) to 2 members.')
@@ -1420,7 +1420,7 @@ describe('MembersImport', () => {
       await user.click(screen.getByRole('button', { name: 'Continue: check the members' }))
 
       await importWithoutEmail(user)
-      await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
+      await user.click(await screen.findByRole('button', { name: 'Import 2 new members and label 1 member' }))
 
       expect(members.createLabel).toHaveBeenCalledTimes(1)
       expect(members.createLabel).toHaveBeenCalledWith('Sí')
@@ -1450,7 +1450,7 @@ describe('MembersImport', () => {
       await user.click(screen.getByRole('button', { name: 'Continue: check the members' }))
 
       await importWithoutEmail(user)
-      await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
+      await user.click(await screen.findByRole('button', { name: 'Import 2 new members and label 1 member' }))
 
       expect(
         await screen.findByText('You have reached the limit of labels. Delete one to create another.')
@@ -1473,7 +1473,9 @@ describe('MembersImport', () => {
       await user.click(
         screen.getByRole('radio', { name: 'All 2 in the file: the new ones and the ones you already have' })
       )
-      await user.click(await screen.findByRole('button', { name: 'Import 1 new member and update 1' }))
+      await user.click(
+        await screen.findByRole('button', { name: 'Import 1 new member and update 1 and label 2 members' })
+      )
 
       expect(members.mutateAsync).toHaveBeenCalledWith({
         members: [
@@ -1497,7 +1499,9 @@ describe('MembersImport', () => {
       await openLabelsBox(user)
       await user.click(await screen.findByRole('checkbox', { name: 'Socis' }))
       await waitFor(() => expect(members.check).toHaveBeenLastCalledWith(expect.objectContaining({ labels: ['l1'] })))
-      await user.click(await screen.findByRole('button', { name: 'Import 1 new member and update 1' }))
+      await user.click(
+        await screen.findByRole('button', { name: 'Import 1 new member and update 1 and label 1 member' })
+      )
 
       expect(members.mutateAsync).toHaveBeenCalledWith({
         members: [
@@ -1570,7 +1574,7 @@ describe('MembersImport', () => {
       await user.click(screen.getByRole('checkbox', { name: 'Socis' }))
       await user.click(screen.getByRole('checkbox', { name: 'Junta' }))
       await user.click(screen.getByRole('button', { name: 'Continue: check the members' }))
-      await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
+      await user.click(await screen.findByRole('button', { name: 'Import 2 new members and label 2 members' }))
 
       expect(members.createLabel).toHaveBeenCalledTimes(1)
       expect(members.createLabel).toHaveBeenCalledWith('Junta')
@@ -1602,13 +1606,13 @@ describe('MembersImport', () => {
       await user.click(await screen.findByRole('checkbox', { name: 'A new one' }))
       await user.type(screen.getByRole('textbox', { name: 'Name of the new label' }), 'Lectores')
 
-      await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
+      await user.click(await screen.findByRole('button', { name: 'Import 2 new members and label 2 members' }))
       expect(await screen.findByText('We could not confirm that the import started')).toBeInTheDocument()
       expect(members.deleteLabel).not.toHaveBeenCalled()
       await waitFor(() =>
         expect(members.check).toHaveBeenLastCalledWith(expect.objectContaining({ labels: ['new-Lectores'] }))
       )
-      await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
+      await user.click(await screen.findByRole('button', { name: 'Import 2 new members and label 2 members' }))
 
       expect(members.createLabel).toHaveBeenCalledTimes(1)
       expect(members.mutateAsync).toHaveBeenCalledTimes(2)
@@ -1640,9 +1644,9 @@ describe('MembersImport', () => {
       await user.click(await screen.findByRole('checkbox', { name: 'A new one' }))
       await user.type(screen.getByRole('textbox', { name: 'Name of the new label' }), 'Lectores')
 
-      await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
+      await user.click(await screen.findByRole('button', { name: 'Import 2 new members and label 2 members' }))
       await waitFor(() => expect(members.deleteLabel).toHaveBeenCalledWith('new-Lectores'))
-      await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
+      await user.click(await screen.findByRole('button', { name: 'Import 2 new members and label 2 members' }))
 
       expect(members.createLabel).toHaveBeenCalledTimes(2)
       expect(members.mutateAsync).toHaveBeenLastCalledWith(
@@ -1665,7 +1669,7 @@ describe('MembersImport', () => {
       await openLabelsBox(user)
       await user.click(await screen.findByRole('checkbox', { name: 'A new one' }))
       await user.type(screen.getByRole('textbox', { name: 'Name of the new label' }), 'Lectores')
-      await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
+      await user.click(await screen.findByRole('button', { name: 'Import 2 new members and label 2 members' }))
 
       await waitFor(() => expect(members.deleteLabel).toHaveBeenCalledWith('new-Lectores'))
       expect(await screen.findByText('The import couldn’t start')).toBeInTheDocument()
@@ -1683,7 +1687,7 @@ describe('MembersImport', () => {
       await user.type(screen.getByRole('textbox', { name: 'Name of the new label' }), 'Lectores')
       // The submit's own hashing is the one that fails: the import is never sent
       vi.mocked(hashMemberPasswords).mockRejectedValueOnce(new Error('no crypto'))
-      await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
+      await user.click(await screen.findByRole('button', { name: 'Import 2 new members and label 2 members' }))
 
       await waitFor(() => expect(members.deleteLabel).toHaveBeenCalledWith('new-Lectores'))
       expect(members.mutateAsync).not.toHaveBeenCalled()
@@ -1710,7 +1714,7 @@ describe('MembersImport', () => {
       await user.click(screen.getByRole('checkbox', { name: 'Socis' }))
       await user.click(screen.getByRole('checkbox', { name: 'Junta' }))
       await user.click(screen.getByRole('button', { name: 'Continue: check the members' }))
-      await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
+      await user.click(await screen.findByRole('button', { name: 'Import 2 new members and label 2 members' }))
 
       expect(
         await screen.findByText('You have reached the limit of labels. Delete one to create another.')
@@ -1736,7 +1740,7 @@ describe('MembersImport', () => {
       await openLabelsBox(user)
       await user.click(await screen.findByRole('checkbox', { name: 'A new one' }))
       await user.type(screen.getByRole('textbox', { name: 'Name of the new label' }), 'Lectores')
-      await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
+      await user.click(await screen.findByRole('button', { name: 'Import 2 new members and label 2 members' }))
 
       expect(await screen.findByText('Another import is still running. Try again when it ends.')).toBeInTheDocument()
       expect(screen.queryByText('raw backend message')).toBeNull()
@@ -1771,7 +1775,7 @@ describe('MembersImport', () => {
       await openLabelsBox(user)
       await user.click(await screen.findByRole('checkbox', { name: 'A new one' }))
       await user.type(screen.getByRole('textbox', { name: 'Name of the new label' }), 'Lectores')
-      await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
+      await user.click(await screen.findByRole('button', { name: 'Import 2 new members and label 2 members' }))
 
       expect(await screen.findByText('We could not confirm that the import started')).toBeInTheDocument()
       expect(members.deleteLabel).not.toHaveBeenCalled()
@@ -1783,7 +1787,7 @@ describe('MembersImport', () => {
       const user = userEvent.setup()
       renderWizard()
       await junta(user)
-      await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
+      await user.click(await screen.findByRole('button', { name: 'Import 2 new members and label 2 members' }))
 
       await waitFor(() => expect(members.deleteLabel).toHaveBeenCalledTimes(2))
       expect(members.deleteLabel).toHaveBeenCalledWith('new-Junta')
@@ -1806,10 +1810,10 @@ describe('MembersImport', () => {
       const user = userEvent.setup()
       renderWizard()
       await junta(user)
-      await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
+      await user.click(await screen.findByRole('button', { name: 'Import 2 new members and label 2 members' }))
 
       await waitFor(() => expect(members.deleteLabel).toHaveBeenCalledTimes(2))
-      await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
+      await user.click(await screen.findByRole('button', { name: 'Import 2 new members and label 2 members' }))
 
       expect(members.createLabel.mock.calls.filter(([name]) => name === 'Junta')).toHaveLength(1)
       expect(members.createLabel.mock.calls.filter(([name]) => name === 'Lectores')).toHaveLength(2)
@@ -1828,7 +1832,10 @@ describe('MembersImport', () => {
       await user.type(screen.getByRole('textbox', { name: 'Name of the new label' }), 'Socis')
 
       expect(await screen.findByText('Fix the labels above to import.')).toBeInTheDocument()
-      expect(screen.getByRole('button', { name: 'Import 2 new members' })).toHaveAttribute('aria-disabled', 'true')
+      expect(screen.getByRole('button', { name: 'Import 2 new members and label 2 members' })).toHaveAttribute(
+        'aria-disabled',
+        'true'
+      )
     })
 
     it('forgets the labels ticked for a file when another file is chosen', async () => {
@@ -1866,7 +1873,7 @@ describe('MembersImport', () => {
       await user.type(screen.getByRole('textbox', { name: 'Name of the new label' }), 'Lectores')
       const checks = members.check.mock.calls.length
 
-      await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
+      await user.click(await screen.findByRole('button', { name: 'Import 2 new members and label 2 members' }))
 
       expect(await screen.findByRole('heading', { name: 'Importing the members' })).toBeInTheDocument()
       expect(members.createLabel).toHaveBeenCalledTimes(1)
@@ -2028,7 +2035,7 @@ describe('MembersImport', () => {
       await openLabelsBox(user)
       await user.click(await screen.findByRole('checkbox', { name: 'A new one' }))
       await user.type(screen.getByRole('textbox', { name: 'Name of the new label' }), 'Lectores')
-      await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
+      await user.click(await screen.findByRole('button', { name: 'Import 2 new members and label 2 members' }))
 
       expect(await screen.findByRole('heading', { name: 'It could not be imported' })).toBeInTheDocument()
       expect(screen.getByText('The label “Lectores” was created before the import, and it stays.')).toBeInTheDocument()

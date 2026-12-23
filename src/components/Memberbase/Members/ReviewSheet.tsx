@@ -88,7 +88,8 @@ const CompareValue = ({
       {t('members.review.on_file', { defaultValue: 'On file' })}
     </Text>
   ) : (
-    <Text textStyle={differs ? 'body-strong' : 'body-sm'} truncate title={value}>
+    // Long values (an email) break anywhere: a nowrap cell would keep the table wider than the panel
+    <Text textStyle={differs ? 'body-strong' : 'body-sm'} overflowWrap='anywhere' title={value}>
       {value}
     </Text>
   )
@@ -166,20 +167,26 @@ export const ReviewSheet = ({ item, onClose, onAnswered, finalFocusEl }: ReviewS
       ? `${base}${t('members.review.sheet_source_number', { number: row.member.memberNumber, defaultValue: ', no. {{number}}' })}`
       : base
   }
-  // The birth date as the locale prints it when it is a date, as typed otherwise
+  // The birth date as the locale prints it when it is a date, as typed otherwise. The year keeps its four digits:
+  // a two-digit one is ambiguous for a birth date.
   const birthDate = (value?: string) => {
     if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return value
     const date = new Date(value)
     return Number.isNaN(date.getTime())
       ? value
-      : new Intl.DateTimeFormat(i18n.resolvedLanguage, { dateStyle: 'short', timeZone: 'UTC' }).format(date)
+      : new Intl.DateTimeFormat(i18n.resolvedLanguage, {
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric',
+          timeZone: 'UTC',
+        }).format(date)
   }
   const comparedRows = (listed: Member, filed: Member): ComparedRow[] => {
     const none = t('members.review.none', { defaultValue: 'None' })
     const rows: ComparedRow[] = [
       {
         key: 'name',
-        label: t('members.review.column_name', { defaultValue: 'Name and surname' }),
+        label: t('members.import.check.col_full_name', { defaultValue: 'Name and surname' }),
         listed: fullName(listed),
         filed: fullName(filed),
         empty: none,
@@ -492,7 +499,7 @@ export const ReviewSheet = ({ item, onClose, onAnswered, finalFocusEl }: ReviewS
             <Button variant='outline' disabled={!item || busy} loading={drop.isPending} onClick={dropItem}>
               {t('members.review.drop', { defaultValue: 'Don’t import it' })}
             </Button>
-            <Button variant='ghost' onClick={onClose}>
+            <Button variant='ghost' disabled={busy} onClick={onClose}>
               {t('members.review.later', { defaultValue: 'I’ll look later' })}
             </Button>
           </Flex>

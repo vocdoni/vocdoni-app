@@ -77,6 +77,7 @@ describe('autoMatch', () => {
       'weight',
     ])
     expect(autoMatch(['NÚMERO DE COL·LEGIAT', 'e-mail']).targets).toEqual(['memberNumber', 'email'])
+    expect(autoMatch(['Núm. de membre', 'Número de membre']).targets).toEqual(['memberNumber', 'skip'])
   })
 
   it('gives each field one column and leaves the rest out', () => {

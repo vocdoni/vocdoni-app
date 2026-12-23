@@ -95,6 +95,12 @@ describe('MatchStep', () => {
     expect(screen.queryByRole('radio', { name: 'Last name first' })).toBeNull()
   })
 
+  it('sets the weight of a column name in the table, so a left-out row can lighten it', () => {
+    render(<MatchStep {...stepProps(['name', 'skip', 'surname', 'birthDate'])} />)
+
+    expect(screen.getByText('Nom', { selector: 'label' })).toHaveAttribute('data-name')
+  })
+
   it('takes the name out when a full name is chosen elsewhere', async () => {
     const user = userEvent.setup()
     const props = stepProps(['name', 'skip', 'surname', 'birthDate'])

@@ -568,6 +568,33 @@ describe('CheckStep', () => {
     expect(await screen.findByRole('button', { name: 'Import 1 new member and update 2' })).toBeEnabled()
   })
 
+  it('counts every labelled member in its button, new ones too', async () => {
+    setup({
+      records: [{ name: 'A' }, { name: 'B' }, { name: 'C', email: 'c@x.org' }],
+      verdicts: [
+        verdict('new'),
+        verdict('new'),
+        verdict('changed', { memberId: 'm1', changes: [{ field: 'email', from: 'x@x.org' }] }),
+      ],
+      labelledTotal: 2,
+    })
+    expect(
+      await screen.findByRole('button', { name: 'Import 2 new members and update 1 and label 2 members' })
+    ).toBeEnabled()
+  })
+
+  it('says nothing about labels in its button when no member is labelled', async () => {
+    setup({
+      records: [{ name: 'A' }, { name: 'B' }, { name: 'C', email: 'c@x.org' }],
+      verdicts: [
+        verdict('new'),
+        verdict('new'),
+        verdict('changed', { memberId: 'm1', changes: [{ field: 'email', from: 'x@x.org' }] }),
+      ],
+    })
+    expect(await screen.findByRole('button', { name: 'Import 2 new members and update 1' })).toBeEnabled()
+  })
+
   it('makes the button unavailable and explains it when nothing is sent', async () => {
     setup({
       records: [{ name: 'A', email: 'a@x.org' }],

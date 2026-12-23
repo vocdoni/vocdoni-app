@@ -393,14 +393,15 @@ export const DoneStep = ({
       <Card.Body>
         {note}
         {/* ph-no-capture: names and the backend's messages quote the members' data */}
-        <Table.Root variant='outline' size='sm' className='ph-no-capture'>
+        {/* The card is the frame: the table draws only its row rules */}
+        <Table.Root variant='line' size='sm' className='ph-no-capture'>
           <Table.Header>
             <Table.Row>
               <Table.ColumnHeader w='4.5'>
                 {t('members.import.done.col_row', { defaultValue: 'Row' })}
               </Table.ColumnHeader>
               <Table.ColumnHeader>
-                {t('members.import.done.col_name', { defaultValue: 'Name and surname' })}
+                {t('members.import.check.col_full_name', { defaultValue: 'Name and surname' })}
               </Table.ColumnHeader>
               <Table.ColumnHeader>
                 {t('members.import.done.col_problem', { defaultValue: 'What happened' })}
@@ -474,9 +475,9 @@ export const DoneStep = ({
     <Card.Root variant='section' size='sm' gap='5'>
       <Stack gap='3'>
         {batchCount + otherCount > 0 ? (
-          <Icon as={WarningIcon} boxSize='icon.xl' color='fg.warning' aria-hidden />
+          <Icon as={WarningIcon} boxSize='icon.md' color='fg.warning' aria-hidden />
         ) : (
-          <Icon as={SuccessIcon} boxSize='icon.xl' color='fg.success' aria-hidden />
+          <Icon as={SuccessIcon} boxSize='icon.md' color='fg.success' aria-hidden />
         )}
         <Box>
           <Heading as='h2' textStyle='section-title'>
@@ -603,7 +604,7 @@ export const DoneStep = ({
           </Button>
         )}
         {labels.length > 0 && (
-          <Link asChild variant='row-action'>
+          <Link asChild variant='row-action-wrap'>
             <button type='button' onClick={() => onNext('labelled')}>
               {t('members.import.done.show_labelled', {
                 count: labels.length,

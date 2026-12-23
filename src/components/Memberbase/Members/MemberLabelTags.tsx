@@ -24,8 +24,9 @@ export const MemberLabelTags = ({ member }: { member: Member }) => {
   return (
     <Flex gap='1' align='center' minW='0'>
       {shown.map((label) => (
-        <Tag.Root key={label.id} flexShrink='0'>
-          <Tag.Label>{label.name}</Tag.Label>
+        // A long name gives way with an ellipsis; the "and N more" tag beside it keeps its width
+        <Tag.Root key={label.id} minW='0'>
+          <Tag.Label truncate>{label.name}</Tag.Label>
         </Tag.Root>
       ))}
       {rest.length > 0 && (
@@ -34,7 +35,7 @@ export const MemberLabelTags = ({ member }: { member: Member }) => {
           // Member data: the tooltip portals out of the cell, so it carries the replay exclusion itself.
           contentProps={{ className: 'ph-no-capture' }}
         >
-          <Tag.Root variant='overflow' tabIndex={0}>
+          <Tag.Root variant='overflow' flexShrink='0' tabIndex={0}>
             <Tag.Label>
               {t('members.labels.more', { defaultValue: 'and {{count}} more', count: rest.length })}
             </Tag.Label>

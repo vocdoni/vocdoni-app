@@ -235,7 +235,9 @@ export const ReviewQueue = () => {
                       {sourceText(item)}
                     </Text>
                   </Card.Body>
-                  <Card.Footer>{reviewButton(item)}</Card.Footer>
+                  <Card.Footer px='0' pb='0'>
+                    {reviewButton(item)}
+                  </Card.Footer>
                 </Card.Root>
               ))}
             </Stack>
@@ -250,7 +252,7 @@ export const ReviewQueue = () => {
                 <Table.Row>
                   <Table.ColumnHeader>{t('members.table.number_column', { defaultValue: 'No.' })}</Table.ColumnHeader>
                   <Table.ColumnHeader>
-                    {t('members.review.column_name', { defaultValue: 'Name and surname' })}
+                    {t('members.import.check.col_full_name', { defaultValue: 'Name and surname' })}
                   </Table.ColumnHeader>
                   <Table.ColumnHeader>
                     {t('members.review.column_check', { defaultValue: 'What to check' })}
@@ -270,17 +272,17 @@ export const ReviewQueue = () => {
                       </Text>
                     </Table.Cell>
                     <Table.Cell>
-                      <Text textStyle='body-strong' truncate>
+                      <Text textStyle='body-strong' maxW='56' truncate>
                         {memberAlias(item.member)}
                       </Text>
                     </Table.Cell>
                     <Table.Cell>
-                      <Text textStyle='body-sm' color='fg.muted'>
+                      <Text textStyle='body-sm' color='fg.muted' whiteSpace='normal'>
                         {reasonText(item)}
                       </Text>
                     </Table.Cell>
                     <Table.Cell>
-                      <Text textStyle='body-sm' color='fg.subtle' truncate>
+                      <Text textStyle='body-sm' color='fg.subtle' maxW='56' truncate>
                         {sourceText(item)}
                       </Text>
                     </Table.Cell>

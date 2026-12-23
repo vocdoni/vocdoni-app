@@ -27,12 +27,16 @@ export const Table = defineSlotRecipe({
       },
       // The form cell of an open row wraps, where the table's scroll area above it is `nowrap`.
       '&[data-current] td[colspan]': { whiteSpace: 'normal' },
+      // The values and the name of a row are set here, not with a text style or colour prop: those would beat the
+      // state below.
+      '& [data-values]': { color: 'fg.muted' },
+      '& [data-name]': { fontWeight: 'semibold' },
       // A row listed but not taken (a column left out of an import): its name and values give up their ink, not the
       // badges or the select, so the state never rests on colour alone.
       '&[data-skipped]': {
         color: 'fg.subtle',
-        '& :is(label, p)': { color: '[inherit]' },
-        '& label': { fontWeight: 'medium' },
+        '& [data-values]': { color: 'fg.subtle' },
+        '& [data-name]': { fontWeight: 'medium' },
       },
     },
   },

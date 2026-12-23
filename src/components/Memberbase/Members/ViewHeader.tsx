@@ -8,6 +8,7 @@ import { useAllGroups } from '~src/queries/groups'
 import { useLabels } from '~src/queries/labels'
 import { ForwardIcon } from '~theme/icons'
 import { MemberbaseTabsContext } from '..'
+import { formatImportDay } from '../importDate'
 import { membersListPath, membersReviewPath } from '../membersHandoff'
 import { CensusVotesPopover } from './CensusVotesPopover'
 import { conditionLabel } from './conditionLabels'
@@ -53,11 +54,9 @@ export const ViewHeader = ({ count, children, headingRef, actions }: ViewHeaderP
   const emptyHintId = useId()
   const votesChip = voteGroupId && !hideVote ? <CensusVotesPopover groupId={voteGroupId} /> : null
   // The import's date and time, in the page's language; the record may still be loading
-  const importDate = importRecord
-    ? new Intl.DateTimeFormat(i18n.language, { day: 'numeric', month: 'long' }).format(new Date(importRecord.createdAt))
-    : undefined
+  const importDate = importRecord ? formatImportDay(importRecord.createdAt, i18n.resolvedLanguage) : undefined
   const importTime = importRecord
-    ? new Intl.DateTimeFormat(i18n.language, { timeStyle: 'short' }).format(new Date(importRecord.createdAt))
+    ? new Intl.DateTimeFormat(i18n.resolvedLanguage, { timeStyle: 'short' }).format(new Date(importRecord.createdAt))
     : undefined
   const importFile = importRecord?.source?.name
   const importTitle = importRecord

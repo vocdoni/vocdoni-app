@@ -15,6 +15,13 @@ export const listSlotRecipe = defineSlotRecipe({
           listStylePosition: 'inside',
         },
       },
+      // Bullets hang in the padding, so a wrapped item's lines stay aligned with its first line.
+      hanging: {
+        root: {
+          listStylePosition: 'outside',
+          paddingStart: '4',
+        },
+      },
     },
     size: {
       // A short list in a card or dialog: small body text, tight rows.

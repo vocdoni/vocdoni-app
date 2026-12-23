@@ -125,7 +125,7 @@ describe('ReviewSheet compare', () => {
     renderSheet()
     await screen.findByRole('radio', { name: /Anna Vidal/ })
 
-    expect(within(rowOf('Birth date')).getAllByText('1/2/90')).toHaveLength(2)
+    expect(within(rowOf('Birth date')).getAllByText('01/02/1990')).toHaveLength(2)
     expect(screen.queryByText('1990-01-02')).not.toBeInTheDocument()
   })
 

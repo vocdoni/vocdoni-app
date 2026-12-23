@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { ConfirmDialog, type ConfirmDialogProps } from '~components/ui/ConfirmDialog'
 import { useLabels } from '~queries/labels'
 import type { ImportRecord, RevertRefusal } from '~queries/member-imports'
+import { formatImportDay } from '../importDate'
 import { quotedList } from './quotedList'
 
 type UndoImportDialogProps = Pick<ConfirmDialogProps, 'open' | 'onOpenChange'> & {
@@ -17,10 +18,8 @@ type UndoImportDialogProps = Pick<ConfirmDialogProps, 'open' | 'onOpenChange'> &
 export const UndoImportDialog = ({ record, hadLabels, onConfirm, pending, ...dialogProps }: UndoImportDialogProps) => {
   const { t, i18n } = useTranslation()
   const { data: labelsData } = useLabels()
-  const date = new Intl.DateTimeFormat(i18n.language, { day: 'numeric', month: 'long' }).format(
-    new Date(record.createdAt)
-  )
-  const when = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'long', timeStyle: 'short' }).format(
+  const date = formatImportDay(record.createdAt, i18n.resolvedLanguage)
+  const when = new Intl.DateTimeFormat(i18n.resolvedLanguage, { dateStyle: 'long', timeStyle: 'short' }).format(
     new Date(record.createdAt)
   )
   // Named only once the labels have loaded; otherwise the generic line stands in
@@ -51,7 +50,7 @@ export const UndoImportDialog = ({ record, hadLabels, onConfirm, pending, ...dia
       loading={pending}
       cancelDisabled={pending}
     >
-      <List.Root variant='marker' size='compact' className='ph-no-capture'>
+      <List.Root variant='hanging' size='compact' className='ph-no-capture'>
         {record.added > 0 && (
           <List.Item>
             {t('members.import.undo.removed', {

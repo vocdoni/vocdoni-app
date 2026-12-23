@@ -71,6 +71,8 @@ export type CheckStepProps = {
   labelsBlocked?: boolean
   /** Unchanged members the import labels: they are sent with no other change */
   labelled?: number
+  /** Every member the import labels, new or unchanged: the button counts them all */
+  labelledTotal?: number
   /** Unchanged members with a mobile or a password: the check cannot compare them, so the import sends them */
   uncomparedUnchanged?: number
   /** A quiet re-check runs for the labels: the verdicts stay, the import waits for them */
@@ -119,6 +121,7 @@ export const CheckStep = ({
   labelsBox,
   labelsBlocked = false,
   labelled = 0,
+  labelledTotal = 0,
   uncomparedUnchanged = 0,
   refreshing = false,
   inParts = false,
@@ -531,20 +534,21 @@ export const CheckStep = ({
     if (checkError) return t('members.import.check.submit_unavailable', { defaultValue: 'Import' })
     if (busy) return t('members.import.check.submit_busy', { defaultValue: 'Checking the file' })
     const action = actionLabel()
-    if (labelled === 0) return action ?? t('members.import.check.submit_none', { defaultValue: 'Nothing to import' })
+    if (labelledTotal === 0)
+      return action ?? t('members.import.check.submit_none', { defaultValue: 'Nothing to import' })
     if (action) {
       // The action is a sentence of its own, with its own plural: i18next takes one count per key
       return t('members.import.check.submit_action_and_label', {
         action,
-        count: labelled,
-        formattedCount: format(labelled),
+        count: labelledTotal,
+        formattedCount: format(labelledTotal),
         defaultValue_one: '{{action}} and label {{formattedCount}} member',
         defaultValue_other: '{{action}} and label {{formattedCount}} members',
       })
     }
     return t('members.import.check.submit_label', {
-      count: labelled,
-      formattedCount: format(labelled),
+      count: labelledTotal,
+      formattedCount: format(labelledTotal),
       defaultValue_one: 'Label {{formattedCount}} member',
       defaultValue_other: 'Label {{formattedCount}} members',
     })
