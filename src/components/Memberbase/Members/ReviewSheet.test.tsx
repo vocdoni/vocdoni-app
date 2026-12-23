@@ -89,7 +89,9 @@ const renderSheet = (sheet: ReviewQueueItem = item()) => {
   return { onClose, onAnswered }
 }
 
-const rowOf = (label: string) => screen.getByRole('rowheader', { name: label }).closest('tr') as HTMLElement
+// A row header holds the label and, for the phone, its note: the label is matched as the start of the name
+const rowOf = (label: string) =>
+  screen.getByRole('rowheader', { name: new RegExp(`^${label}`) }).closest('tr') as HTMLElement
 
 beforeEach(() => {
   mocks.resolve.mockReset().mockImplementation((_vars, options) => options.onSuccess({ id: 'r1' }))
@@ -100,34 +102,78 @@ beforeEach(() => {
 })
 
 describe('ReviewSheet compare', () => {
-  it('marks each compared field Same or Different in words, and phone as not comparable', async () => {
+  it('compares in three columns: the field, the list, the file', async () => {
     renderSheet()
     await screen.findByRole('radio', { name: /Anna Vidal/ })
 
-    expect(within(rowOf('Last name')).getByText('Different')).toBeInTheDocument()
-    expect(within(rowOf('Member number')).getByText('Same')).toBeInTheDocument()
+    expect(screen.getAllByRole('columnheader')).toHaveLength(3)
+    expect(screen.queryByText('Different')).not.toBeInTheDocument()
+    expect(screen.queryByText('Same')).not.toBeInTheDocument()
+  })
+
+  it('marks a differing value on the file side, and not one that only differs in case', async () => {
+    renderSheet()
+    await screen.findByRole('radio', { name: /Anna Vidal/ })
+
+    expect(within(rowOf('Name and surname')).getByText('(different)')).toBeInTheDocument()
     // Emails match regardless of case
-    expect(within(rowOf('Email')).getByText('Same')).toBeInTheDocument()
+    expect(within(rowOf('Email')).queryByText('(different)')).not.toBeInTheDocument()
     expect(within(rowOf('Phone')).getByText('Can’t be compared')).toBeInTheDocument()
   })
 
-  it('names the file, and the reason in words', async () => {
+  it('prints a birth date as the locale writes it, not as typed', async () => {
     renderSheet()
     await screen.findByRole('radio', { name: /Anna Vidal/ })
 
-    expect(screen.getByText('From socis.xlsx')).toBeInTheDocument()
-    expect(screen.getByText('Matches more than one member in your list')).toBeInTheDocument()
+    expect(within(rowOf('Birth date')).getAllByText('1/2/90')).toHaveLength(2)
+    expect(screen.queryByText('1990-01-02')).not.toBeInTheDocument()
+  })
+
+  it('says where the row comes from, and its number in the file', async () => {
+    renderSheet()
+    await screen.findByRole('radio', { name: /Anna Vidal/ })
+
+    expect(screen.getByText('Import of 12/1 (socis.xlsx), no. 0012')).toBeInTheDocument()
+    expect(screen.getByText('May be someone you already have')).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', {
+        name: 'Ona Sala Prat matches more than one member of your list. Is it one of them?',
+      })
+    ).toBeInTheDocument()
+  })
+
+  it('asks about an email shared with another name in the data of both members', async () => {
+    renderSheet(item({ reason: 'nameMismatch' }))
+    await screen.findByRole('radio', { name: /Ona Sala/ })
+
+    expect(
+      screen.getByRole('heading', {
+        name: 'The email ona@example.cat belongs to Ona Sala in your list, and to Ona Sala Prat in the file. Is it the same member?',
+      })
+    ).toBeInTheDocument()
+  })
+
+  it('asks to add a row repeated in the file as a member, with a button saying so', () => {
+    renderSheet(item({ reason: 'duplicateInFile', candidates: [] }))
+
+    expect(
+      screen.getByRole('heading', {
+        name: 'Ona Sala Prat is in the file more than once. Add this row as a member too?',
+      })
+    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Yes, add it as a new member' })).toBeEnabled()
+    expect(screen.queryByText('No member of your list matches this one.')).not.toBeInTheDocument()
   })
 
   it('compares the first candidate, and switches to another one picked from the list', async () => {
     const user = userEvent.setup()
     renderSheet()
 
-    expect(within(rowOf('Last name')).getByText('Sala')).toBeInTheDocument()
+    expect(within(rowOf('Name and surname')).getByText('Ona Sala')).toBeInTheDocument()
 
     await user.click(screen.getByRole('radio', { name: /Anna Vidal/ }))
 
-    expect(within(rowOf('Last name')).getByText('Vidal')).toBeInTheDocument()
+    expect(within(rowOf('Name and surname')).getByText('Anna Vidal')).toBeInTheDocument()
     expect(within(rowOf('Member number')).getByText('0044')).toBeInTheDocument()
   })
 
@@ -137,11 +183,11 @@ describe('ReviewSheet compare', () => {
     expect(screen.queryByRole('radio')).not.toBeInTheDocument()
   })
 
-  it('leaves only "No, add them as a new member" when there is no candidate', () => {
+  it('leaves only "No, they are two different members" when there is no candidate', () => {
     renderSheet(item({ candidates: [] }))
 
     expect(screen.queryByRole('button', { name: 'Yes, it’s the same member' })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'No, add them as a new member' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'No, they are two different members' })).toBeEnabled()
   })
 })
 
@@ -165,7 +211,7 @@ describe('ReviewSheet answers', () => {
     const user = userEvent.setup()
     const { onAnswered } = renderSheet()
 
-    await user.click(screen.getByRole('button', { name: 'No, add them as a new member' }))
+    await user.click(screen.getByRole('button', { name: 'No, they are two different members' }))
 
     expect(mocks.resolve).toHaveBeenCalledWith({ itemId: 'r1', resolution: { action: 'create' } }, expect.anything())
     expect(onAnswered).toHaveBeenCalledWith('r1')
@@ -200,7 +246,7 @@ describe('ReviewSheet answers', () => {
     )
     const { onClose, onAnswered } = renderSheet()
 
-    await user.click(screen.getByRole('button', { name: 'No, add them as a new member' }))
+    await user.click(screen.getByRole('button', { name: 'No, they are two different members' }))
 
     expect(onClose).toHaveBeenCalled()
     expect(onAnswered).not.toHaveBeenCalled()
@@ -216,7 +262,7 @@ describe('ReviewSheet answers', () => {
     )
     const { onClose, onAnswered } = renderSheet()
 
-    await user.click(screen.getByRole('button', { name: 'No, add them as a new member' }))
+    await user.click(screen.getByRole('button', { name: 'No, they are two different members' }))
 
     // The server has resolved the item already, so it is not kept on screen
     expect(onAnswered).toHaveBeenCalledWith('r1')
@@ -252,7 +298,7 @@ describe('ReviewSheet answers', () => {
     )
     const { onClose, onAnswered } = renderSheet()
 
-    await user.click(screen.getByRole('button', { name: 'No, add them as a new member' }))
+    await user.click(screen.getByRole('button', { name: 'No, they are two different members' }))
 
     expect(mocks.toast).toHaveBeenCalledWith(
       expect.objectContaining({ type: 'error', title: 'Your answer was not saved.', description: reason })
@@ -283,7 +329,7 @@ describe('ReviewSheet answers', () => {
     )
     renderSheet()
 
-    await user.click(screen.getByRole('button', { name: 'No, add them as a new member' }))
+    await user.click(screen.getByRole('button', { name: 'No, they are two different members' }))
 
     expect(mocks.toast).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -305,7 +351,7 @@ describe('ReviewSheet answers', () => {
     )
     renderSheet()
 
-    await user.click(screen.getByRole('button', { name: 'No, add them as a new member' }))
+    await user.click(screen.getByRole('button', { name: 'No, they are two different members' }))
 
     expect(mocks.toast).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -321,7 +367,7 @@ describe('ReviewSheet answers', () => {
     mocks.resolve.mockImplementation((_vars, options) => options.onError(new Error('network down')))
     renderSheet()
 
-    await user.click(screen.getByRole('button', { name: 'No, add them as a new member' }))
+    await user.click(screen.getByRole('button', { name: 'No, they are two different members' }))
 
     expect(mocks.toast).toHaveBeenCalledWith(
       expect.objectContaining({ type: 'error', title: 'Could not save your answer. Try again.' })
@@ -334,7 +380,7 @@ describe('ReviewSheet answers', () => {
 
     expect(
       screen.getByText(
-        'The file’s values replace theirs, except the password: theirs is kept. Empty cells erase nothing.'
+        'The member is renamed Ona Sala Prat. The file’s values replace the current ones, except the password, which is kept. Empty cells erase nothing.'
       )
     ).toBeInTheDocument()
   })
@@ -359,7 +405,7 @@ describe('ReviewSheet answers', () => {
     renderSheet(item({ source: { row: 14 } }))
     await screen.findByRole('radio', { name: /Anna Vidal/ })
 
-    expect(screen.getByText('Member 14 of the import')).toBeInTheDocument()
+    expect(screen.getByText('Member 14 of the import, no. 0012')).toBeInTheDocument()
   })
 
   it('moves focus to the question when the next item replaces the answered one', async () => {
@@ -367,13 +413,14 @@ describe('ReviewSheet answers', () => {
     const onClose = vi.fn()
     const onAnswered = vi.fn()
     const { rerender } = render(<ReviewSheet item={item()} onClose={onClose} onAnswered={onAnswered} />)
-    const question = screen.getByRole('heading', { name: 'Is this the same member?' })
-    await user.click(screen.getByRole('button', { name: 'No, add them as a new member' }))
-    expect(question).not.toHaveFocus()
+    const question = 'Ona Sala Prat matches more than one member of your list. Is it one of them?'
+    const heading = screen.getByRole('heading', { name: question })
+    await user.click(screen.getByRole('button', { name: 'No, they are two different members' }))
+    expect(heading).not.toHaveFocus()
 
     rerender(<ReviewSheet item={item({ id: 'r2' })} onClose={onClose} onAnswered={onAnswered} />)
 
-    expect(screen.getByRole('heading', { name: 'Is this the same member?' })).toHaveFocus()
+    expect(screen.getByRole('heading', { name: question })).toHaveFocus()
   })
 
   it('never prints a stored phone: only that there is one', async () => {
@@ -393,7 +440,70 @@ describe('ReviewSheet answers', () => {
       })
     )
 
-    expect(within(rowOf('First name')).getByText('Same')).toBeInTheDocument()
-    expect(within(rowOf('Last name')).getByText('Same')).toBeInTheDocument()
+    expect(within(rowOf('Name and surname')).queryByText('(different)')).not.toBeInTheDocument()
+  })
+})
+
+describe('ReviewSheet answers say what they do', () => {
+  it('says that "Yes" gives the file’s name when the two names differ', async () => {
+    renderSheet()
+    await screen.findByRole('radio', { name: /Anna Vidal/ })
+
+    expect(screen.getByRole('button', { name: 'Yes, it’s the same member' })).toHaveAccessibleDescription(
+      'The member is renamed Ona Sala Prat and gets the details from the file. Empty cells erase nothing.'
+    )
+  })
+
+  it('keeps the plain hint for "Yes" when the names are the same', async () => {
+    renderSheet(item({ member: { ...item().member, name: 'Ona', surname: 'Sala' } }))
+    await screen.findByRole('radio', { name: /Anna Vidal/ })
+
+    expect(screen.getByRole('button', { name: 'Yes, it’s the same member' })).toHaveAccessibleDescription(
+      'The file’s values replace theirs. Empty cells erase nothing.'
+    )
+  })
+
+  it('says what "No" does: the file joins the list as a new member', async () => {
+    renderSheet()
+    await screen.findByRole('radio', { name: /Anna Vidal/ })
+
+    expect(screen.getByRole('button', { name: 'No, they are two different members' })).toHaveAccessibleDescription(
+      'Ona Sala Prat joins your list as a new member, with the details from the file.'
+    )
+  })
+
+  it('puts "Don’t import it" and "I’ll look later" under the answers, in the body and not in a footer', async () => {
+    renderSheet()
+    await screen.findByRole('radio', { name: /Anna Vidal/ })
+    const answer = screen.getByRole('button', { name: 'No, they are two different members' })
+    const drop = screen.getByRole('button', { name: 'Don’t import it' })
+
+    expect(answer.compareDocumentPosition(drop) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(drop.closest('.chakra-drawer__body')).not.toBeNull()
+    expect(screen.getByRole('button', { name: 'I’ll look later' }).closest('.chakra-drawer__body')).not.toBeNull()
+  })
+})
+
+describe('ReviewSheet names on Yes', () => {
+  it('gives no rename hint when the file’s blank surname keeps the list’s', async () => {
+    renderSheet(item({ member: { ...item().member, name: 'Ona', surname: '' } }))
+    await screen.findByRole('radio', { name: /Anna Vidal/ })
+
+    expect(screen.getByRole('button', { name: 'Yes, it’s the same member' })).toHaveAccessibleDescription(
+      'The file’s values replace theirs. Empty cells erase nothing.'
+    )
+  })
+
+  it('asks whether it is the same member when a match has no member left to name', () => {
+    renderSheet(item({ reason: 'multipleMatches', candidates: [] }))
+
+    expect(screen.getByRole('heading', { name: 'Is this the same member?' })).toBeInTheDocument()
+  })
+
+  it('shows a birth date that is no real date as typed', async () => {
+    renderSheet(item({ member: { ...item().member, birthDate: '1990-13-45' } }))
+    await screen.findByRole('radio', { name: /Anna Vidal/ })
+
+    expect(within(rowOf('Birth date')).getByText('1990-13-45')).toBeInTheDocument()
   })
 })

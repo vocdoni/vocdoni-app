@@ -1,8 +1,8 @@
-import { Box, Button, Card, Stack, Table, Text } from '@chakra-ui/react'
+import { Box, Button, Card, Link, Stack, Table, Text } from '@chakra-ui/react'
 import { RoutedPaginationProvider } from '@vocdoni/react-components'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { generatePath, Navigate, useLocation } from 'react-router'
+import { generatePath, Link as RouterLink, Navigate, useLocation } from 'react-router'
 import RoutedPaginatedTableFooter from '~components/Pagination/PaginatedTableFooter'
 import { EmptyState } from '~components/ui/EmptyState'
 import { ListStateAlert } from '~components/ui/ListStateAlert'
@@ -12,10 +12,11 @@ import { type ReviewQueueItem, useReviewQueue } from '~src/queries/member-import
 import { MEMBERS_PAGE_SIZE, useUrlPagination } from '~src/queries/members'
 import type { PaginationResponse } from '~src/queries/pagination'
 import { CheckIcon } from '~theme/icons'
+import { membersImportPath, membersListPath } from '../membersHandoff'
 import { memberAlias } from './memberAlias'
 import { MembersLoading } from './MembersShared'
 import { ReviewSheet } from './ReviewSheet'
-import { useReviewReason } from './reviewReason'
+import { useReviewImportDate, useReviewReason } from './reviewReason'
 import { ViewHeader } from './ViewHeader'
 
 const NO_PAGINATION: PaginationResponse['pagination'] = {
@@ -26,16 +27,29 @@ const NO_PAGINATION: PaginationResponse['pagination'] = {
   nextPage: null,
 }
 
-// The file a queued member came from. The row is left out: the backend numbers the members it was sent,
-// not the file's rows.
+// The import a queued member came from, else its file, else its position. The row is left out: the backend
+// numbers the members it was sent, not the file's rows.
 const useSourceText = () => {
   const { t } = useTranslation()
-  return (item: ReviewQueueItem) =>
-    item.source.name ||
-    t('members.review.source_position', {
-      defaultValue: 'Member {{position}} of the import',
-      position: item.source.row,
-    })
+  const importDate = useReviewImportDate()
+  return (item: ReviewQueueItem) => {
+    if (item.source.importId) {
+      return (
+        <Link asChild variant='row-action'>
+          <RouterLink to={membersImportPath(item.source.importId)}>
+            {t('members.review.source_import', { defaultValue: 'Import of {{date}}', date: importDate(item) })}
+          </RouterLink>
+        </Link>
+      )
+    }
+    return (
+      item.source.name ||
+      t('members.review.source_position', {
+        defaultValue: 'Member {{position}} of the import',
+        position: item.source.row,
+      })
+    )
+  }
 }
 
 // The rows the import kept for a look, oldest first. Each opens its comparison in a sheet; the rows stay until
@@ -134,10 +148,22 @@ export const ReviewQueue = () => {
   }
 
   const countText = t('members.review.count', {
-    defaultValue: '{{count, number}} member to review',
-    defaultValue_other: '{{count, number}} members to review',
+    defaultValue: '{{count, number}} member',
+    defaultValue_other: '{{count, number}} members',
     count: remaining,
   })
+  // The rows shown on this page, numbered from the page's first row; answered rows are not shown, and no
+  // range is printed when none is left on the page
+  const from = (page - 1) * limit + 1
+  const rangeText =
+    visibleItems.length > 0
+      ? t('members.review.range', {
+          defaultValue: '{{from, number}}–{{to, number}} of {{count, number}}',
+          from,
+          to: from + visibleItems.length - 1,
+          count: remaining,
+        })
+      : undefined
 
   return (
     <RoutedPaginationProvider path={Routes.dashboard.memberbase.members} pagination={pagination}>
@@ -152,11 +178,13 @@ export const ReviewQueue = () => {
           )
         }
       >
-        <Text textStyle='body-sm' color='fg.subtle'>
-          {t('members.review.intro', {
-            defaultValue: 'None of these changes your list until you say what to do.',
-          })}
-        </Text>
+        {remaining > 0 && (
+          <Text textStyle='body-sm' color='fg.subtle'>
+            {t('members.review.intro', {
+              defaultValue: 'None of these changes your list until you say what to do.',
+            })}
+          </Text>
+        )}
       </ViewHeader>
       <ListStateAlert
         show={!!error && !isLoading}
@@ -175,7 +203,13 @@ export const ReviewQueue = () => {
               description={t('members.review.empty_description', {
                 defaultValue: 'Every member of your imports has an answer.',
               })}
-            />
+            >
+              <Link asChild variant='row-action'>
+                <RouterLink to={membersListPath}>
+                  {t('members.review.back_to_all', { defaultValue: 'Back to “All members”' })}
+                </RouterLink>
+              </Link>
+            </EmptyState>
           </Card.Body>
         ) : isCards ? (
           <Box p='4'>
@@ -195,7 +229,7 @@ export const ReviewQueue = () => {
                   </Card.Header>
                   <Card.Body>
                     <Text textStyle='body-sm' color='fg.muted'>
-                      {reasonText(item.reason)}
+                      {reasonText(item)}
                     </Text>
                     <Text textStyle='body-sm' color='fg.subtle' truncate>
                       {sourceText(item)}
@@ -206,7 +240,7 @@ export const ReviewQueue = () => {
               ))}
             </Stack>
             <Box pt='4'>
-              <RoutedPaginatedTableFooter rowsPerPage={false} />
+              <RoutedPaginatedTableFooter rowsPerPage={false} summary={rangeText} />
             </Box>
           </Box>
         ) : (
@@ -216,7 +250,7 @@ export const ReviewQueue = () => {
                 <Table.Row>
                   <Table.ColumnHeader>{t('members.table.number_column', { defaultValue: 'No.' })}</Table.ColumnHeader>
                   <Table.ColumnHeader>
-                    {t('members.review.column_member', { defaultValue: 'Member' })}
+                    {t('members.review.column_name', { defaultValue: 'Name and surname' })}
                   </Table.ColumnHeader>
                   <Table.ColumnHeader>
                     {t('members.review.column_check', { defaultValue: 'What to check' })}
@@ -241,8 +275,8 @@ export const ReviewQueue = () => {
                       </Text>
                     </Table.Cell>
                     <Table.Cell>
-                      <Text textStyle='body-sm' color='fg.muted' truncate>
-                        {reasonText(item.reason)}
+                      <Text textStyle='body-sm' color='fg.muted'>
+                        {reasonText(item)}
                       </Text>
                     </Table.Cell>
                     <Table.Cell>
@@ -255,7 +289,7 @@ export const ReviewQueue = () => {
                 ))}
               </Table.Body>
               <Table.Caption>
-                <RoutedPaginatedTableFooter rowsPerPage={false} />
+                <RoutedPaginatedTableFooter rowsPerPage={false} summary={rangeText} />
               </Table.Caption>
             </Table.Root>
           </Table.ScrollArea>
