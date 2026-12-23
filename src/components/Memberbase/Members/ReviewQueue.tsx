@@ -235,7 +235,9 @@ export const ReviewQueue = () => {
                       {sourceText(item)}
                     </Text>
                   </Card.Body>
-                  <Card.Footer>{reviewButton(item)}</Card.Footer>
+                  <Card.Footer px='0' pb='0'>
+                    {reviewButton(item)}
+                  </Card.Footer>
                 </Card.Root>
               ))}
             </Stack>
