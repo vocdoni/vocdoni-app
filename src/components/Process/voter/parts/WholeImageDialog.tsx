@@ -83,8 +83,12 @@ const WholeImage = ({ src, option }: WholeImageProps) => {
   const { scale, canEnlarge, isEnlarged, toggle, toggleAt } = useCloserLook(image, areaRef)
   const { wasDragged, ...dragHandlers } = useMouseDrag(areaRef)
 
-  const onLoad = ({ currentTarget }: SyntheticEvent<HTMLImageElement>) =>
-    setImage({ width: currentTarget.naturalWidth, height: currentTarget.naturalHeight })
+  const onLoad = ({ currentTarget }: SyntheticEvent<HTMLImageElement>) => {
+    const { naturalWidth: width, naturalHeight: height } = currentTarget
+    // An SVG without a size loads, but there is nothing to draw
+    if (!width || !height) return setHasFailed(true)
+    setImage({ width, height })
+  }
 
   return (
     <Box css={styles.root}>

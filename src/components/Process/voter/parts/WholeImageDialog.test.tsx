@@ -81,9 +81,14 @@ describe('WholeImageDialog', () => {
     expect(screen.getByRole('img', { name: 'Whole image of Piscina' })).toHaveStyle({ width: '300px', height: '400px' })
   })
 
-  it('says that the image could not be loaded', () => {
+  it.each([
+    ['cannot be loaded', () => fireEvent.error(document.querySelector('[role="dialog"] img'))],
+    // An SVG without a size loads and draws nothing
+    ['has no width', () => load(0, 150)],
+    ['has no height', () => load(150, 0)],
+  ])('says that the image could not be loaded when it %s', (_, fail) => {
     show()
-    fireEvent.error(document.querySelector('[role="dialog"] img'))
+    fail()
     expect(screen.getByRole('alert')).toHaveTextContent('The image could not be loaded.')
     expect(screen.queryByText('loading')).toBeNull()
     expect(screen.queryByRole('img')).toBeNull()
