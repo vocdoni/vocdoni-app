@@ -41,6 +41,8 @@ const GoogleAuth = ({ successRoute, registeredRoute, leave }: GoogleAuthProps) =
         status: 'error',
         title: t('oauth.error.title', { defaultValue: 'Google sign-in failed' }),
         description: t('oauth.error.server', { defaultValue: 'Something went wrong. Please try again.' }),
+        duration: null,
+        isClosable: true,
       })
     }
   }

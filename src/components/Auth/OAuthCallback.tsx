@@ -89,6 +89,7 @@ const OAuthCallback = ({ relocate = (url) => window.location.replace(url) }: OAu
         window.dispatchEvent(new CustomEvent(OAUTH_CALLBACK_DONE_EVENT, { detail: events }))
       )
     }
+    // Errors and the auto-link notice show after a redirect, so they stay until closed.
     const fail = (slug: OAuthErrorSlug, to: string) => {
       if (flow?.intent !== 'link') {
         events.push({ name: AnalyticsEvents.AuthFailed, props: { method: 'google', reason: slug } })
@@ -100,6 +101,8 @@ const OAuthCallback = ({ relocate = (url) => window.location.replace(url) }: OAu
             ? t('oauth.link.error', { defaultValue: 'Failed to link provider' })
             : t('oauth.error.title', { defaultValue: 'Google sign-in failed' }),
         description: messages[slug],
+        duration: null,
+        isClosable: true,
       })
       finish(to)
     }
@@ -149,6 +152,8 @@ const OAuthCallback = ({ relocate = (url) => window.location.replace(url) }: OAu
           toast({
             status: 'info',
             title: t('oauth.linked_existing', { defaultValue: 'Google is now linked to your existing account.' }),
+            duration: null,
+            isClosable: true,
           })
         }
         finish(flow.returnTo)
