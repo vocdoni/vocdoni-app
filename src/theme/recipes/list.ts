@@ -10,8 +10,13 @@ export const listSlotRecipe = defineSlotRecipe({
   },
   variants: {
     variant: {
-      // Bullets hang in the padding, so a wrapped item's lines stay aligned with its first line.
       marker: {
+        root: {
+          listStylePosition: 'inside',
+        },
+      },
+      // Bullets hang in the padding, so a wrapped item's lines stay aligned with its first line.
+      hanging: {
         root: {
           listStylePosition: 'outside',
           paddingStart: '4',

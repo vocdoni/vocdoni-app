@@ -154,7 +154,7 @@ export const ImportProgress = ({ jobId, job, onDismiss }: ImportProgressProps) =
               <DialogHeader title={t('members.import.banner.errors_title', { defaultValue: 'Import problems' })} />
               <Dialog.Body>
                 {/* ph-no-capture: import errors quote the values of the offending rows */}
-                <List.Root className='ph-no-capture' variant='marker' size='compact'>
+                <List.Root className='ph-no-capture' variant='hanging' size='compact'>
                   {job.errors.map((error, index) => (
                     <List.Item key={index} whiteSpace='pre-wrap'>
                       {error}

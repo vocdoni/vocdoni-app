@@ -50,7 +50,7 @@ export const UndoImportDialog = ({ record, hadLabels, onConfirm, pending, ...dia
       loading={pending}
       cancelDisabled={pending}
     >
-      <List.Root variant='marker' size='compact' className='ph-no-capture'>
+      <List.Root variant='hanging' size='compact' className='ph-no-capture'>
         {record.added > 0 && (
           <List.Item>
             {t('members.import.undo.removed', {

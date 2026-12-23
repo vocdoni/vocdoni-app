@@ -129,7 +129,7 @@ export const DeleteMemberModal = ({
       {!isDeleteAllMode && selection && <BulkSelectionNotice selection={selection} />}
       {!isDeleteAllMode && !selection?.allMatching && selectedRows.length > 0 && (
         // ph-no-capture: the listed names are member data, which session replays must not record.
-        <List.Root variant='marker' className='ph-no-capture'>
+        <List.Root variant='hanging' className='ph-no-capture'>
           {selectedRows.slice(0, LISTED_NAMES).map((row) => (
             <List.Item key={row.id}>{memberAlias(row) || fallbackName}</List.Item>
           ))}
