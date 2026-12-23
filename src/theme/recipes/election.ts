@@ -333,6 +333,9 @@ const voterWrapper = {
 // The button sizes grow to a touch target under `lg`, step by step, so a fixed size has to be said at each step.
 const openerSize = { base: '7', md: '7', lg: '7' } as const
 
+// A button that is only its icon. It keeps its text as its name.
+const iconOnly = { px: '0', '& > span': { display: 'none' } } satisfies SystemStyleObject
+
 export const QuestionChoice = defineSlotRecipe({
   slots: questionChoiceAnatomy,
   base: {
@@ -566,6 +569,18 @@ export const QuestionChoice = defineSlotRecipe({
         },
         label: { fontSize: { base: 'lg', md: 'md', lg: 'sm' } },
         description: { fontSize: { base: 'lg', md: 'md', lg: 'xs' } },
+        // The buttons over the picture stay on one line: on one too narrow for them they give up their texts, the one of
+        // "Change" first. The widths are what the longest language needs, with the larger buttons there are under `lg`
+        // and with the ones from it. In `rem`, as larger texts need more.
+        skeleton: { containerType: 'inline-size' },
+        adjustButton: {
+          lgDown: { '@container (max-width: 16.5rem)': iconOnly },
+          lg: { '@container (max-width: 13.25rem)': iconOnly },
+        },
+        changeButton: {
+          lgDown: { '@container (max-width: 20.5rem)': iconOnly },
+          lg: { '@container (max-width: 17.5rem)': iconOnly },
+        },
       },
     },
   ],

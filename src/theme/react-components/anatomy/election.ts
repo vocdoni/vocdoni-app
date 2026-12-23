@@ -8,6 +8,8 @@ export const questionChoiceAnatomy = [
   'cell',
   'opener',
   'openerButton',
+  'adjustButton',
+  'changeButton',
 ] as const
 
 export const questionsAnatomy = [

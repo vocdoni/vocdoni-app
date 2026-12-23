@@ -48,6 +48,7 @@ import { RadioCard } from './radioCard'
 import { RadioGroup } from './radioGroup'
 import { DashedRule } from './rule'
 import { SegmentGroup } from './segmentGroup'
+import { Slider } from './slider'
 import { Stat } from './stat'
 import { Status } from './status'
 import { StepMark } from './stepMark'
@@ -116,6 +117,7 @@ export const slotRecipes: Record<string, SlotRecipeDefinition> = {
   radioCard: RadioCard,
   radioGroup: RadioGroup,
   segmentGroup: SegmentGroup,
+  slider: Slider,
   stat: Stat,
   status: Status,
   switch: switchRecipe,

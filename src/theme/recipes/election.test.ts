@@ -125,6 +125,31 @@ describe('QuestionChoice with an image, in the editor and for the voter', () => 
   })
 })
 
+describe('QuestionChoice, the buttons over the picture in the editor', () => {
+  type Rules = Record<string, any>
+  const choice = system.sva(system.getSlotRecipe('QuestionChoice'))
+  const slots = (context: 'editor' | 'voter', layout: 'grid' | 'list') => choice({ context, layout }) as Rules
+  const editor = slots('editor', 'grid')
+  /** Under which widths of the picture a button is only its icon: up to `lg`, and from it. */
+  const stepsOf = (slot: string) =>
+    [...JSON.stringify(editor[slot]).matchAll(/@container \(max-width: ([\d.]+)rem\)/g)].map(([, rem]) => Number(rem))
+
+  it('measures the picture, and only the one of the editor', () => {
+    expect(editor.skeleton['@layer recipes'].containerType).toBe('inline-size')
+    for (const other of [slots('voter', 'grid'), slots('voter', 'list'), slots('editor', 'list')]) {
+      expect(other.skeleton['@layer recipes'].containerType).toBeUndefined()
+      for (const slot of ['adjustButton', 'changeButton']) expect(other[slot] ?? {}).toEqual({})
+    }
+  })
+
+  it('takes the text off “Change” before “Adjust”', () => {
+    const [change, adjust] = [stepsOf('changeButton'), stepsOf('adjustButton')]
+    expect(change).toHaveLength(2)
+    expect(adjust).toHaveLength(2)
+    adjust.forEach((step, index) => expect(step).toBeLessThan(change[index]))
+  })
+})
+
 describe('QuestionChoice, the button over the picture of an option', () => {
   type Rules = Record<string, any>
   const choice = system.sva(system.getSlotRecipe('QuestionChoice'))

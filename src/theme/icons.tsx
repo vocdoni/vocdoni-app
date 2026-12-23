@@ -26,6 +26,7 @@ import {
   LuCircleStop,
   LuClock,
   LuCopy,
+  LuCrop,
   LuEllipsis,
   LuExternalLink,
   LuEye,
@@ -54,6 +55,7 @@ import {
   LuMenu,
   LuMessageCircle,
   LuMessagesSquare,
+  LuMinus,
   LuNetwork,
   LuPalette,
   LuPanelLeft,
@@ -102,6 +104,7 @@ export type { IconType } from 'react-icons'
 export const AddIcon = LuPlus
 export const AddImageIcon = LuImagePlus
 export const AddUserIcon = LuUserPlus
+export const AdjustImageIcon = LuCrop
 export const CancelIcon = LuCircleX
 export const CloseIcon = LuX
 export const CopyIcon = LuCopy
@@ -124,6 +127,7 @@ export const RetryIcon = LuRotateCw
 export const SearchIcon = LuSearch
 export const SendIcon = LuSend
 export const StopIcon = LuCircleStop
+export const SubtractIcon = LuMinus
 export const UploadIcon = LuUpload
 export const ViewIcon = LuEye
 export const WholeImageIcon = LuMaximize2
