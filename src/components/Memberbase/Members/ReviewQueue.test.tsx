@@ -222,6 +222,59 @@ describe('ReviewQueue answers that a refetch already dropped', () => {
 
     expect(await screen.findByRole('dialog', { name: 'Carla Balcells' })).toBeInTheDocument()
   })
+  it('does not open the next row when the user closed the sheet and a refetch then dropped the answered row', async () => {
+    const user = userEvent.setup()
+    setQueue([queued('r1', 'nameMatch', 2, 'Biel', 'Tarrés'), queued('r2', 'nameMatch', 5, 'Carla', 'Balcells')])
+    const router = createTestMemoryRouter([{ path: '*', element: <ReviewQueue /> }], {
+      initialEntries: ['/admin/memberbase/members/1?view=review'],
+    })
+    render(<TestRouterProvider router={router} />)
+
+    let answerB: { onSuccess: (result: { id: string }) => void } | undefined
+    hoisted.resolve.mockImplementationOnce((_vars, options) => {
+      answerB = options
+    })
+    await user.click(screen.getByRole('button', { name: 'Review Biel Tarrés' }))
+    await user.click(screen.getByRole('button', { name: 'No, they are two different members' }))
+    await user.click(screen.getByRole('button', { name: 'Close' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    setQueue([queued('r2', 'nameMatch', 5, 'Carla', 'Balcells')])
+    await refetchLands(router)
+
+    await act(async () => answerB?.onSuccess({ id: 'x' }))
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('keeps the sheet of another row open when an answer for an earlier row lands after a refetch dropped it', async () => {
+    const user = userEvent.setup()
+    setQueue([
+      queued('r1', 'nameMatch', 2, 'Biel', 'Tarrés'),
+      queued('r3', 'nameMatch', 7, 'Dani', 'Ferrer'),
+      queued('r2', 'nameMatch', 5, 'Carla', 'Balcells'),
+    ])
+    const router = createTestMemoryRouter([{ path: '*', element: <ReviewQueue /> }], {
+      initialEntries: ['/admin/memberbase/members/1?view=review'],
+    })
+    render(<TestRouterProvider router={router} />)
+
+    let answerB: { onSuccess: (result: { id: string }) => void } | undefined
+    hoisted.resolve.mockImplementationOnce((_vars, options) => {
+      answerB = options
+    })
+    await user.click(screen.getByRole('button', { name: 'Review Biel Tarrés' }))
+    await user.click(screen.getByRole('button', { name: 'No, they are two different members' }))
+    await user.click(screen.getByRole('button', { name: 'Close' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    await user.click(screen.getByRole('button', { name: 'Review Carla Balcells' }))
+    expect(await screen.findByRole('dialog', { name: 'Carla Balcells' })).toBeInTheDocument()
+    setQueue([queued('r3', 'nameMatch', 7, 'Dani', 'Ferrer'), queued('r2', 'nameMatch', 5, 'Carla', 'Balcells')])
+    await refetchLands(router)
+
+    await act(async () => answerB?.onSuccess({ id: 'x' }))
+
+    expect(await screen.findByRole('dialog', { name: 'Carla Balcells' })).toBeInTheDocument()
+  })
 })
 
 describe('ReviewQueue pages', () => {

@@ -80,6 +80,8 @@ export const ReviewQueue = () => {
   itemsRef.current = items
   const openIdRef = useRef(openId)
   openIdRef.current = openId
+  // Set when the user closes the sheet, cleared when one opens: an answer that lands after that opens no next sheet
+  const sheetClosed = useRef(false)
   const visibleItems = items.filter((item) => !answeredIds.has(item.id))
   const pagination = data?.pagination ?? NO_PAGINATION
   // Answered rows stay on the server's total until the refetch drops them; the view shows what is left
@@ -105,9 +107,9 @@ export const ReviewQueue = () => {
     const rest = shown.filter((item) => item.id !== answeredId)
     answeredRef.current = new Set(answeredRef.current).add(answeredId)
     setAnsweredIds(answeredRef.current)
-    // Closed while the answer saved, with the row still listed: the row is answered and no next sheet opens. A row a
-    // refetch dropped may have closed the sheet itself, so the next row still opens then
-    if (openIdRef.current !== answeredId && index !== -1) return
+    // A sheet the user closed stays closed, and another row's open sheet is not replaced. A row a refetch dropped
+    // closes its own sheet without the user, so the next row still opens then
+    if (sheetClosed.current || (openIdRef.current && openIdRef.current !== answeredId)) return
     const next = rest[Math.max(0, Math.min(index, rest.length - 1))]
     if (next) {
       openSheet(next.id)
@@ -119,7 +121,15 @@ export const ReviewQueue = () => {
 
   const openSheet = (id: string | null) => {
     setOpenId(id)
-    if (id) returnFocus.current = reviewButtons.current.get(id) ?? null
+    if (id) {
+      sheetClosed.current = false
+      returnFocus.current = reviewButtons.current.get(id) ?? null
+    }
+  }
+
+  const closeSheet = () => {
+    sheetClosed.current = true
+    openSheet(null)
   }
 
   // A closed sheet returns focus to the row it came from, or to the heading once that row is gone
@@ -306,7 +316,7 @@ export const ReviewQueue = () => {
           </Table.ScrollArea>
         )}
       </Card.Root>
-      <ReviewSheet item={openItem} onClose={() => openSheet(null)} onAnswered={advance} finalFocusEl={finalFocusEl} />
+      <ReviewSheet item={openItem} onClose={closeSheet} onAnswered={advance} finalFocusEl={finalFocusEl} />
     </RoutedPaginationProvider>
   )
 }
