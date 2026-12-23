@@ -10,7 +10,7 @@ import { useAnalytics } from '~components/AnalyticsProvider'
 import { ApiEndpoints } from '~components/Auth/api'
 import { useAuth } from '~components/Auth/useAuth'
 import { LocalStorageKeys } from '~components/Auth/useAuthProvider'
-import { inferOrgLanguage } from '~i18n/languages'
+import { usePublicLanguage } from '~i18n/usePublicLanguage'
 import { CreateOrgParams } from '~components/Organization/AccountTypes'
 import { QueryKeys } from '~src/queries/keys'
 import { useOrganizationLanguages } from '~src/queries/organization'
@@ -84,15 +84,15 @@ export const OrganizationCreate = ({
   const { handleSubmit } = methods
   const { trackEvent } = useAnalytics()
 
-  // Infer the notification language from the selected country until the user
-  // picks one manually (the selector marks the field dirty on user picks)
+  // Follow the UI language until the user picks one manually (the selector marks the
+  // field dirty on user picks), or the API default when the backend does not serve it
   const { data: orgLanguages, isLoading: isLoadingLanguages } = useOrganizationLanguages()
-  const country = methods.watch('country')
+  const language = usePublicLanguage()
   useEffect(() => {
     if (orgLanguages && !methods.getFieldState('defaultLang').isDirty) {
-      methods.setValue('defaultLang', inferOrgLanguage(country, orgLanguages))
+      methods.setValue('defaultLang', orgLanguages.languages.includes(language) ? language : orgLanguages.default)
     }
-  }, [country, orgLanguages])
+  }, [language, orgLanguages])
 
   const { mutateAsync: createOrganization } = useOrganizationCreate({
     onSuccess: async ({ address }, values) => {
