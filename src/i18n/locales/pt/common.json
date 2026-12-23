@@ -476,6 +476,32 @@
       "btn_watch": "Marcar uma chamada"
     }
   },
+  "image_upload": {
+    "alt": "Imagem da opção {{number}}",
+    "change": "Alterar",
+    "drop": "Larga a imagem aqui",
+    "drop_replace": "Larga aqui para substituir",
+    "error": {
+      "damaged": "Não é possível abrir este ficheiro. Pode estar danificado. Escolhe outra imagem.",
+      "failed": "Não foi possível carregar a imagem.",
+      "kept": "A imagem anterior mantém-se.",
+      "replace_failed": "Não foi possível carregar a nova imagem.",
+      "size": "Este ficheiro tem mais de 25 MB. Escolhe um mais leve.",
+      "type": "Só são aceites imagens JPG ou PNG."
+    },
+    "formats": "JPG ou PNG",
+    "publish_blocked": {
+      "description": "A imagem de «{{option}}» não foi carregada. Tenta de novo ou remove-a.",
+      "title": "Ainda não é possível publicar"
+    },
+    "publish_waiting": "A carregar imagens",
+    "remove": "Remover imagem",
+    "retry": "Tentar de novo",
+    "small": "Imagem pequena. Pode ficar desfocada.",
+    "upload": "Carregar uma imagem",
+    "uploaded": "Imagem carregada",
+    "uploading": "A carregar a imagem"
+  },
   "integrators": {
     "api_keys": {
       "actions": "Ações",
@@ -2184,10 +2210,7 @@
       "text": "Com o Vocdoni encontrámos uma solução muito boa, por ser uma infraestrutura neutra e verificável que garantia tanto a integridade da contagem como a privacidade dos votantes. Isto permitia que cada docente votasse uma única vez de forma segura e anónima."
     }
   },
-  "uploaded_image_preview": "Pré-visualização da imagem carregada",
   "uploader": {
-    "avatar_upload_failed": "Falha no carregamento do avatar",
-    "avatar_upload_success": "Avatar carregado",
     "choose_file": "Escolher um ficheiro",
     "click_or_drag_and_drop_image": "Carregar imagem",
     "csv_row_limit_exceeded_one": "Passarias dos {{max}} membros: o ficheiro e a tua lista somam {{count}}. Para passar dos {{max}}, fala primeiro com a equipa da Vocdoni, a partir da Ajuda.",
@@ -2196,14 +2219,10 @@
     "drag_here": "Arrasta o ficheiro para aqui",
     "drop_here": "Larga o ficheiro aqui",
     "error": {
-      "invalid_image_type": "Este tipo de ficheiro não é suportado. Carrega uma imagem .png ou .jpg.",
       "too_many_files": "Carrega um ficheiro de cada vez."
     },
     "formats": "Formatos: {{formats, list}}",
-    "image_upload_failed": "Falha no carregamento da imagem",
-    "image_upload_success": "Imagem carregada",
-    "or": "ou",
-    "upload_failed": "Falha no carregamento"
+    "or": "ou"
   },
   "use_read_more": {
     "read_less": "Ler menos",

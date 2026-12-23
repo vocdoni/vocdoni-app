@@ -471,6 +471,32 @@
       "btn_watch": "Schedule a call"
     }
   },
+  "image_upload": {
+    "alt": "Image for option {{number}}",
+    "change": "Change",
+    "drop": "Drop it here",
+    "drop_replace": "Drop it here to replace it",
+    "error": {
+      "damaged": "This file can't be opened. It may be damaged. Choose another image.",
+      "failed": "The image could not be uploaded.",
+      "kept": "The previous one is kept.",
+      "replace_failed": "The new image could not be uploaded.",
+      "size": "This file is over 25 MB. Choose a lighter one.",
+      "type": "Only JPG or PNG images are accepted."
+    },
+    "formats": "JPG or PNG",
+    "publish_blocked": {
+      "description": "The image for “{{option}}” was not uploaded. Try again or remove it.",
+      "title": "It can't be published yet"
+    },
+    "publish_waiting": "Uploading images",
+    "remove": "Remove image",
+    "retry": "Try again",
+    "small": "Small image. It may look blurred.",
+    "upload": "Upload an image",
+    "uploaded": "Image uploaded",
+    "uploading": "Uploading the image"
+  },
   "integrators": {
     "api_keys": {
       "actions": "Actions",
@@ -2115,10 +2141,7 @@
       "text": "With Vocdoni we found a very good solution, being a neutral and verifiable infrastructure that guaranteed both the integrity of the count and the privacy of voters. This allowed every teacher to vote only once, securely and anonymously."
     }
   },
-  "uploaded_image_preview": "Preview of the uploaded image",
   "uploader": {
-    "avatar_upload_failed": "Avatar upload failed",
-    "avatar_upload_success": "Avatar uploaded",
     "choose_file": "Choose a file",
     "click_or_drag_and_drop_image": "Upload Image",
     "csv_row_limit_exceeded_one": "It would go over {{max}} members: the file and your list add up to {{count}}. To go over {{max}}, talk to the Vocdoni team first, from Help.",
@@ -2126,14 +2149,10 @@
     "drag_here": "Drag the file here",
     "drop_here": "Drop the file here",
     "error": {
-      "invalid_image_type": "This file type isn't supported. Upload a .png or .jpg image.",
       "too_many_files": "Upload one file at a time."
     },
     "formats": "Formats: {{formats, list}}",
-    "image_upload_failed": "Image upload failed",
-    "image_upload_success": "Image uploaded",
-    "or": "or",
-    "upload_failed": "Upload failed"
+    "or": "or"
   },
   "use_read_more": {
     "read_less": "Read less",

@@ -471,6 +471,32 @@
       "btn_watch": "Antolatu dei bat"
     }
   },
+  "image_upload": {
+    "alt": "{{number}}. aukeraren irudia",
+    "change": "Aldatu",
+    "drop": "Jaregin hemen",
+    "drop_replace": "Jaregin hemen ordezkatzeko",
+    "error": {
+      "damaged": "Ezin da fitxategi hau ireki. Baliteke hondatuta egotea. Aukeratu beste irudi bat.",
+      "failed": "Ezin izan da irudia igo.",
+      "kept": "Aurreko irudia mantentzen da.",
+      "replace_failed": "Ezin izan da irudi berria igo.",
+      "size": "Fitxategi honek 25 MB baino gehiago ditu. Aukeratu arinago bat.",
+      "type": "JPG edo PNG irudiak bakarrik onartzen dira."
+    },
+    "formats": "JPG edo PNG",
+    "publish_blocked": {
+      "description": "«{{option}}» aukeraren irudia ez da igo. Saiatu berriro edo kendu irudia.",
+      "title": "Oraindik ezin da argitaratu"
+    },
+    "publish_waiting": "Irudiak igotzen",
+    "remove": "Kendu irudia",
+    "retry": "Saiatu berriro",
+    "small": "Irudi txikia. Baliteke lauso ikustea.",
+    "upload": "Igo irudi bat",
+    "uploaded": "Irudia igo da",
+    "uploading": "Irudia igotzen"
+  },
   "integrators": {
     "api_keys": {
       "actions": "Ekintzak",
@@ -2115,10 +2141,7 @@
       "text": "Vocdonirekin irtenbide oso ona aurkitu genuen, azpiegitura neutral eta egiaztagarria izanik, zenbaketaren osotasuna zein boto-emaileen pribatutasuna bermatzen baitzituen. Horri esker, irakasle bakoitzak behin bakarrik bozka zezakeen, modu seguru eta anonimoan."
     }
   },
-  "uploaded_image_preview": "Kargatutako irudiaren aurrebista",
   "uploader": {
-    "avatar_upload_failed": "Errorea avatarra kargatzean",
-    "avatar_upload_success": "Avatarra kargatu da",
     "choose_file": "Aukeratu fitxategi bat",
     "click_or_drag_and_drop_image": "Kargatu irudia",
     "csv_row_limit_exceeded_one": "{{max}} kide baino gehiago izango zenituzke: fitxategiak eta zure zerrendak {{count}} egiten dute guztira. {{max}} gainditzeko, hitz egin lehenik Vocdoniko taldearekin, Laguntza ataletik.",
@@ -2126,14 +2149,10 @@
     "drag_here": "Arrastatu fitxategia hona",
     "drop_here": "Jaregin hemen",
     "error": {
-      "invalid_image_type": "Fitxategi mota hau ez da onartzen. Igo .png edo .jpg irudi bat.",
       "too_many_files": "Igo fitxategi bakarra aldi bakoitzean."
     },
     "formats": "Formatuak: {{formats, list}}",
-    "image_upload_failed": "Errorea irudia kargatzean",
-    "image_upload_success": "Irudia kargatu da",
-    "or": "edo",
-    "upload_failed": "Errorea kargatzean"
+    "or": "edo"
   },
   "use_read_more": {
     "read_less": "Irakurri gutxiago",
