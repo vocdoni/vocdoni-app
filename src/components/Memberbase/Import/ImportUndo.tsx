@@ -17,7 +17,11 @@ type ImportUndoProps = {
   undo: ReturnType<typeof useRevertJob>
   /** The import put labels on members, from the request or from a column: the undo takes them off */
   hadLabels: boolean
+  /** The end of the undo window from `useUndoableUntil`: a caller that has it passes it, so the clock runs once */
+  undoableUntil?: string | null
 }
+
+type ImportUndoLineProps = Omit<ImportUndoProps, 'undoableUntil'> & { undoableUntil: string | null }
 
 /**
  * The time the undo window closes, while the undo can still be offered: a refusal that says it has closed, or a record
@@ -37,8 +41,7 @@ export const useUndoableUntil = (record: ImportRecord | undefined, undo: ImportU
   return !undoClosed && revertibleUntil && now < Date.parse(revertibleUntil) ? revertibleUntil : null
 }
 
-/** The undo of an import: its line while the window is open, the dialog that asks, and an undo that was not done. */
-export const ImportUndo = ({ record, undo, hadLabels }: ImportUndoProps) => {
+const ImportUndoLine = ({ record, undo, hadLabels, undoableUntil }: ImportUndoLineProps) => {
   const { t, i18n } = useTranslation()
   const [undoOpen, setUndoOpen] = useState(false)
   // The dialog closes once the undo has an outcome: a refusal or a failure is shown in place, and a retry reopens it
@@ -46,7 +49,6 @@ export const ImportUndo = ({ record, undo, hadLabels }: ImportUndoProps) => {
   useEffect(() => {
     if (undoStatus !== 'idle' && undoStatus !== 'pending') setUndoOpen(false)
   }, [undoStatus])
-  const undoableUntil = useUndoableUntil(record, undo)
 
   const undoFailure = () => {
     switch (undo.state.status) {
@@ -139,6 +141,19 @@ export const ImportUndo = ({ record, undo, hadLabels }: ImportUndoProps) => {
   )
 }
 
+/** Runs the undo window's clock for a caller that does not have the window's end yet. */
+const ImportUndoClocked = (props: Omit<ImportUndoProps, 'undoableUntil'>) => (
+  <ImportUndoLine {...props} undoableUntil={useUndoableUntil(props.record, props.undo)} />
+)
+
+/** The undo of an import: its line while the window is open, the dialog that asks, and an undo that was not done. */
+export const ImportUndo = ({ undoableUntil, ...props }: ImportUndoProps) =>
+  undoableUntil === undefined ? (
+    <ImportUndoClocked {...props} />
+  ) : (
+    <ImportUndoLine {...props} undoableUntil={undoableUntil} />
+  )
+
 type ImportViewUndoProps = {
   importId: string
   /** The undo is done: the members list leaves the import's view */
@@ -172,7 +187,7 @@ export const ImportViewUndo = ({ importId, onDone }: ImportViewUndoProps) => {
   return (
     // The dialog is a portal, so without a line or an alert the box takes no room
     <Box mb={inFlow ? '4' : undefined}>
-      <ImportUndo record={record.data} undo={undo} hadLabels={hadLabels} />
+      <ImportUndo record={record.data} undo={undo} hadLabels={hadLabels} undoableUntil={undoableUntil} />
     </Box>
   )
 }

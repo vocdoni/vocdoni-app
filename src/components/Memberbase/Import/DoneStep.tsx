@@ -667,6 +667,7 @@ export const DoneStep = ({
         record={record.data}
         undo={undo}
         hadLabels={labelNames.length > 0 || (record.data?.labels.length ?? 0) > 0}
+        undoableUntil={undoableUntil}
       />
     </Stack>
   )
