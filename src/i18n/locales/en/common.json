@@ -1050,6 +1050,8 @@
         "scope_all_other": "All {{count}} in the file: the new ones and the ones you already have",
         "scope_every_one": "The 1 member in the file is new",
         "scope_every_other": "All {{count}} members in the file are new",
+        "scope_existing_one": "The 1 member in the file",
+        "scope_existing_other": "All {{count}} members in the file",
         "scope_new_one": "Only the 1 new member",
         "scope_new_other": "Only the {{count}} new members",
         "slots_one": "1 of {{max}} labels free",

@@ -1050,6 +1050,8 @@
         "scope_all_other": "Fitxategiko {{count}} guztiak: berriak eta dagoeneko dituzunak",
         "scope_every_one": "Fitxategiko kide bakarra berria da",
         "scope_every_other": "Fitxategiko {{count}} kideak berriak dira",
+        "scope_existing_one": "Fitxategiko kide bakarra",
+        "scope_existing_other": "Fitxategiko {{count}} kide guztiak",
         "scope_new_one": "Kide berria bakarrik",
         "scope_new_other": "{{count}} kide berriak bakarrik",
         "slots_one": "{{max}} etiketatik {{count}} libre",

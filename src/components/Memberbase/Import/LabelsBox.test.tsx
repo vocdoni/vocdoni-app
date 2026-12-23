@@ -191,6 +191,16 @@ describe('LabelsBox', () => {
     expect(screen.getAllByRole('radio')).toHaveLength(1)
   })
 
+  it('offers the scope of the members already there when none is new', async () => {
+    box(choice({ labelIds: ['l1'] }), vi.fn(), 10, [
+      { status: 'changed', memberId: 'm1' },
+      { status: 'unchanged', memberId: 'm2' },
+    ])
+
+    expect(await screen.findByRole('radio', { name: 'All 2 members in the file' })).toBeInTheDocument()
+    expect(screen.getAllByRole('radio')).toHaveLength(1)
+  })
+
   it('states there is no room when a new label does not fit', async () => {
     box(choice({ newName: 'Soci' }), vi.fn(), 2)
 

@@ -1050,6 +1050,8 @@
         "scope_all_other": "Όλα τα {{count}} του αρχείου: τα νέα και εκείνα που ήδη έχεις",
         "scope_every_one": "Το μοναδικό μέλος του αρχείου είναι νέο",
         "scope_every_other": "Και τα {{count}} μέλη του αρχείου είναι νέα",
+        "scope_existing_one": "Το 1 μέλος του αρχείου",
+        "scope_existing_other": "Και τα {{count}} μέλη του αρχείου",
         "scope_new_one": "Μόνο το ένα νέο μέλος",
         "scope_new_other": "Μόνο τα {{count}} νέα μέλη",
         "slots_one": "{{count}} από {{max}} ετικέτες ελεύθερη",

@@ -221,10 +221,10 @@ export const LabelsBox = ({ labels, max, choice, onChange, plan }: LabelsBoxProp
                     ) : news === 0 ? (
                       <ScopeItem
                         value='all'
-                        label={t('members.import.labels.scope_all', {
+                        label={t('members.import.labels.scope_existing', {
                           count: total,
                           defaultValue_one: 'The 1 member in the file',
-                          defaultValue_other: 'All {{count}} in the file: the new ones and the ones you already have',
+                          defaultValue_other: 'All {{count}} members in the file',
                         })}
                       />
                     ) : (
@@ -259,14 +259,12 @@ export const LabelsBox = ({ labels, max, choice, onChange, plan }: LabelsBoxProp
               </Fieldset.Root>
             )}
           </Grid>
-
-          {counts.length > 0 && (
-            <Footnote pt='3' aria-live='polite'>
-              {sentence}
-            </Footnote>
-          )}
         </>
       )}
+
+      <Footnote pt={counts.length > 0 ? '3' : undefined} aria-live='polite'>
+        {counts.length > 0 && sentence}
+      </Footnote>
     </Card.Root>
   )
 }
