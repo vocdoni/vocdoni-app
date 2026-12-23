@@ -400,6 +400,12 @@ describe('labels cells with several values', () => {
     expect(plan.rows).toEqual([{ row: 0, labels: [{ id: 'l1' }] }])
   })
 
+  it('keeps an existing label with a comma whole inside a cell split on semicolons', () => {
+    const result = columnLabelValues([label('l1', 'Board, Youth')], 10, ['Board, Youth; Seniors'], null, [])
+    expect(result.values.map((item) => item.value)).toEqual(['Board, Youth', 'Seniors'])
+    expect(result.values.map((item) => item.state)).toEqual(['existing', 'new'])
+  })
+
   it('creates a picked value only when a sent row carries it', () => {
     const plan = buildLabelPlan(
       input({

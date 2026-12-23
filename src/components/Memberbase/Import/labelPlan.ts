@@ -97,9 +97,9 @@ const MAX_COLUMN_VALUES = 8
 const refKey = (ref: LabelRef): string => ('id' in ref ? `id:${ref.id}` : `name:${ref.name}`)
 
 /**
- * Reads the label names of a labels cell. A cell equal to an existing label is one name, so "Board, Volunteers" can
- * be a label of its own; otherwise the cell splits on commas and semicolons. Names are trimmed and deduped. Memoised
- * per cell, as a plan reads each cell more than once.
+ * Reads the label names of a labels cell. A cell equal to an existing label is one name, and so is each semicolon
+ * part that is one, so "Board, Volunteers" stays whole; the other parts split on commas. Names are trimmed and deduped.
+ * Memoised per cell, as a plan reads each cell more than once.
  */
 const labelNamesReader = (labels: MemberLabel[]) => {
   const existing = new Set(labels.map((label) => comparableName(label.name)))
@@ -107,11 +107,18 @@ const labelNamesReader = (labels: MemberLabel[]) => {
   return (cell: string): string[] => {
     const cached = memo.get(cell)
     if (cached) return cached
-    const whole = normalizeLabelName(cell)
     // A name that passes the name rules alone is a duplicate when its comparable form is taken
-    const isExisting = existing.has(comparableName(whole)) && labelNameError(whole, []) === null
+    const isExisting = (name: string): boolean =>
+      existing.has(comparableName(name)) && labelNameError(name, []) === null
+    const whole = normalizeLabelName(cell)
+    const parts = isExisting(whole)
+      ? [whole]
+      : whole.split(';').flatMap((segment) => {
+          const name = normalizeLabelName(segment)
+          return isExisting(name) ? [name] : name.split(',')
+        })
     const names = new Map<string, string>()
-    for (const part of isExisting ? [whole] : whole.split(/[,;]/)) {
+    for (const part of parts) {
       const name = normalizeLabelName(part)
       if (name && !names.has(comparableName(name))) names.set(comparableName(name), name)
     }
