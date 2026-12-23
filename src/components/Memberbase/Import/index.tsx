@@ -782,6 +782,7 @@ export const MembersImport = () => {
               }
               labelsBlocked={labelsBlocked}
               labelled={labelledUnchanged}
+              labelledTotal={labelPlan.labelledRows.length}
               uncomparedUnchanged={uncomparedUnchanged}
               refreshing={refreshing}
               inParts={sendRows.length > CHECK_CHUNK_ROWS}
