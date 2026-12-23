@@ -19,6 +19,22 @@ export type BallotTextChange = {
   after: string
 }
 
+export type BallotImageField = 'header' | 'choiceImage' | 'choiceThumbnail'
+
+/** One image the voter was shown that is another now: a new URL, or new bytes committed under the same URL. */
+export type BallotImageChange = {
+  key: string
+  field: BallotImageField
+  image: true
+  question?: number
+  choice?: number
+  /** Image URLs; empty when there was, or is, no image. */
+  before: string
+  after: string
+}
+
+export type BallotChange = BallotTextChange | BallotImageChange
+
 type Located = Omit<BallotTextChange, 'before' | 'after'> & { text: string }
 
 const text = (value: unknown) => textOf(value as Parameters<typeof textOf>[0])
@@ -56,6 +72,55 @@ export const ballotTextChanges = (seen: VotingProcessResponse, now: VotingProces
   for (const { text: before, ...where } of ballotTexts(seen).values()) {
     const current = after.get(where.key)
     if (current && current.text !== before) changes.push({ ...where, before, after: current.text })
+  }
+  return changes
+}
+
+const imageUrl = (image: unknown, kind: 'default' | 'thumbnail') => {
+  if (typeof image === 'string') return kind === 'default' ? image : ''
+  const value = (image ?? {}) as Record<string, unknown>
+  return typeof value[kind] === 'string' ? (value[kind] as string) : ''
+}
+
+type LocatedImage = Omit<BallotImageChange, 'before' | 'after' | 'image'> & { url: string }
+
+/** Every image the ballot shows: the header and each choice's image and thumbnail. */
+const ballotImages = (election: VotingProcessResponse): Map<string, LocatedImage> => {
+  const images = new Map<string, LocatedImage>()
+  images.set('h', { key: 'h', field: 'header', url: election.header ?? '' })
+  election.questions.forEach((question, q) =>
+    question.choices.forEach((choice, c) => {
+      const image = (choice.meta as { image?: unknown } | undefined)?.image
+      for (const [kind, field] of [
+        ['default', 'choiceImage'],
+        ['thumbnail', 'choiceThumbnail'],
+      ] as const) {
+        const key = `q${q}.c${c}.${kind}`
+        images.set(key, { key, field, question: q, choice: c, url: imageUrl(image, kind) })
+      }
+    })
+  )
+  return images
+}
+
+/**
+ * The images that changed between the ballot the voter saw and the current one. A same-URL image compares by the
+ * content hash its metadata commits (`seenHashes` when the voter saw it, `hashes` now), so swapped bytes count too; one
+ * without a known hash on either side compares by URL only.
+ */
+export const ballotImageChanges = (
+  seen: VotingProcessResponse,
+  now: VotingProcessResponse,
+  seenHashes: Record<string, string>,
+  hashes: Record<string, string>
+): BallotImageChange[] => {
+  const after = ballotImages(now)
+  const changes: BallotImageChange[] = []
+  for (const { url: before, ...where } of ballotImages(seen).values()) {
+    const current = after.get(where.key)?.url ?? ''
+    const [was, is] = [seenHashes[before], hashes[before]]
+    if (before !== current || (before && was && is && was !== is))
+      changes.push({ ...where, image: true, before, after: current })
   }
   return changes
 }
