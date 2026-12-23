@@ -628,9 +628,10 @@ const collectStyles = (props) => {
 }
 
 // Runs one step of a state. A candidate is `[role, name]` or `['css', selector]` (click the first visible match),
-// `['fill', selector, value]` (type into the first visible match), `['wait', selector]` (wait for a visible match, click
-// nothing: the screen a mocked change should lead to), `['mock', pathname, body]` (from now on, answer that
-// mock path with this JSON in this page) or `['refocus']` (the page regains focus: react-query refetches what is stale).
+// `['fill', selector, value]` (type into the first visible match), `['file', selector, name, type]` (give the first
+// matching file input a file made here), `['wait', selector]` (wait for a visible match, click nothing: the screen a
+// mocked change should lead to), `['mock', pathname, body]` (from now on, answer that mock path with this JSON in this
+// page) or `['refocus']` (the page regains focus: react-query refetches what is stale).
 // How long a css or fill step waits for its target to show.
 const STEP_WAIT_MS = 8000
 
@@ -647,6 +648,23 @@ const waitHydrated = (page) =>
       { timeout: STEP_WAIT_MS }
     )
     .catch(() => {})
+
+// A file for a `file` step: a picture the browser draws for an image type, a line of text for any other.
+const makeFile = async (page, name, mimeType) => {
+  if (!mimeType.startsWith('image/')) return { name, mimeType, buffer: Buffer.from('Not an image.') }
+  const dataUrl = await page.evaluate((type) => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 1200
+    canvas.height = 900
+    const context = canvas.getContext('2d')
+    context.fillStyle = 'teal'
+    context.fillRect(0, 0, canvas.width, canvas.height)
+    context.fillStyle = 'gold'
+    context.fillRect(300, 225, 600, 450)
+    return canvas.toDataURL(type)
+  }, mimeType)
+  return { name, mimeType, buffer: Buffer.from(dataUrl.split(',')[1], 'base64') }
+}
 
 const runStep = async (page, candidates) => {
   const instant = ([role]) => role === 'refocus' || role === 'mock'
@@ -669,10 +687,11 @@ const runStep = async (page, candidates) => {
   }
   const targets = candidates
     .filter((candidate) => !instant(candidate))
-    .map(([role, name, value]) => ({
+    .map(([role, name, value, type]) => ({
       role,
       value,
-      loc: role === 'css' || role === 'fill' || role === 'wait' ? page.locator(name) : page.getByRole(role, { name }),
+      type,
+      loc: ['css', 'fill', 'file', 'wait'].includes(role) ? page.locator(name) : page.getByRole(role, { name }),
     }))
   // A voter step often follows a screen change that waits on the mock (identify, the membership check, the cast) or
   // on hydration: poll for its target, found by selector or by role, until a visible one takes the action. A single
@@ -681,15 +700,20 @@ const runStep = async (page, candidates) => {
   const deadline = Date.now() + STEP_WAIT_MS
   let lastError = null
   while (targets.length) {
-    for (const { role, value, loc } of targets) {
+    for (const { role, value, type, loc } of targets) {
       const n = await loc.count()
       for (let i = 0; i < n; i++) {
         const el = loc.nth(i)
-        if (!(await el.isVisible().catch(() => false))) continue
+        // A file input is hidden behind the button that opens its dialog
+        if (role !== 'file' && !(await el.isVisible().catch(() => false))) continue
         try {
           if (role === 'wait') return true
           if (role === 'fill') await el.fill(value, { timeout: 5000 })
-          else await el.click({ timeout: 5000 })
+          else if (role === 'file') {
+            await el.setInputFiles(await makeFile(page, value, type), { timeout: 5000 })
+            // Nothing is clicked, so nothing scrolls: bring what the input belongs to into the capture
+            await el.evaluate((input) => input.parentElement.scrollIntoView({ block: 'center' }))
+          } else await el.click({ timeout: 5000 })
           return true
         } catch (error) {
           // Detached or covered while acting: look again.

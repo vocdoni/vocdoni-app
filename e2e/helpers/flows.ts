@@ -411,15 +411,10 @@ export const fillProcessWizard = async (page: Page, spec: ProcessSpec): Promise<
 }
 
 /**
- * Creates and publishes a process whose census authenticates voters by
- * `memberNumber` and challenges them with an emailed OTP — the configuration
- * the CSP 2FA voting flow exists to exercise.
- *
- * Returns the published process id, read off the URL the wizard redirects to.
+ * Publishes what the wizard holds, through the review dialog. Returns the published process id, read off the URL the
+ * wizard redirects to.
  */
-export const createAndPublishTwoFactorProcess = async (page: Page, spec: ProcessSpec): Promise<string> => {
-  await fillProcessWizard(page, spec)
-
+export const publishProcess = async (page: Page): Promise<string> => {
   await page.getByRole('button', { name: /^Publish$/ }).click()
 
   // Publish saves the draft and opens the review dialog. Its primary is the
@@ -445,6 +440,18 @@ export const createAndPublishTwoFactorProcess = async (page: Page, spec: Process
   const processId = page.url().split('/').pop()
   if (!processId) throw new Error(`Could not read the process id from ${page.url()}`)
   return processId
+}
+
+/**
+ * Creates and publishes a process whose census authenticates voters by
+ * `memberNumber` and challenges them with an emailed OTP — the configuration
+ * the CSP 2FA voting flow exists to exercise.
+ *
+ * Returns the published process id.
+ */
+export const createAndPublishTwoFactorProcess = async (page: Page, spec: ProcessSpec): Promise<string> => {
+  await fillProcessWizard(page, spec)
+  return publishProcess(page)
 }
 
 /** The voter page's screen on display (`data-testid="voter-screen"` with `data-screen="<kind>"`). */

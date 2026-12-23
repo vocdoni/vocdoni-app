@@ -42,9 +42,9 @@ pnpm ui:diff -- before after
 comparison; `--limit <n>` caps the elements printed per capture (default 50; totals always count
 everything).
 
-A full run covers 564 captures (71 routes and their states, at 2 widths and 2 modes). Measured on a
-4-CPU-class run, the axe leg took about 17 minutes one capture at a time (1040 s) and about 5 minutes with
-`--jobs 4` (321 s). `ui:diff` reported 0 of the 564 captures different between the two, so the parallel run
+A full run covers 638 captures (76 routes and their states, at 2 widths and 2 modes). Measured on a
+4-CPU-class run when there were 564, the axe leg took about 17 minutes one capture at a time (1040 s) and about
+5 minutes with `--jobs 4` (321 s). `ui:diff` reported no capture different between the two, so the parallel run
 is as deterministic as the serial one. `--jobs` above 4 is not measured.
 
 `--jobs` and `--checks-only` do not change the exit codes. CI runs both legs with `--jobs 4 --checks-only`, so
@@ -215,11 +215,20 @@ fields set up a route's data: `storage` (localStorage entries written before the
 pause memory) and `mock` (a mock path answered with this JSON instead, such as an empty `/processes` for the
 empty votes list). Each state step clicks the first
 visible match among its candidates (`[role, name]` or `['css', selector]`); use `viewports: [1440]`
-when the trigger only exists on desktop. A step waits up to 5 s for a candidate to appear, as a
-dialog's next step does after a request. If the screen needs data the mock lacks, add a handler in
+when the trigger only exists on desktop. A step waits up to 8 s for a candidate to appear, as a
+dialog's next step does after a request. Other steps do not click: `['file', selector, name, type]` gives a file
+input, which can be hidden, a file made on the spot (a picture for an image type, a line of text for any other) and
+scrolls to it, and the rest are under [Voter flow](#voter-flow). If the screen needs data the mock lacks, add a handler in
 `mock-saas.mjs` (`summary.json` lists every request the mock could not answer under
 `mockUnmatched`). Take a new baseline after adding routes: `ui:diff` counts a capture that exists on
 one side only as a difference.
+
+## The images of a vote's options
+
+`create-images` opens a draft of its own (`P_DRAFT_IMAGES`, reached by id only) whose options have an image, a small
+one, with its warning, and none. `failed` picks a picture for the last one while the mock answers `/storage` without
+URLs, and `file-not-taken` offers a PDF to the first, which keeps its image. The mock's storage keeps nothing: it
+answers one URL per file sent, all of the same picture.
 
 ## Board states
 
@@ -339,11 +348,11 @@ pnpm ui:snapshot -- --label anon --lang ca --viewports 1440 --modes light \
   server with the real clock while the browser runs on the fixed one, so relative dates ("in over 4
   years" vs "3 months ago") differ and React re-renders that tree on the client. What gets captured
   is the client render, which is deterministic.
-- **Three more expected console errors**: the admin results page reads each ended question's end
+- **Four more expected console errors**: the admin results page reads each ended question's end
   date from the public vochain gateway (`api-dev.vocdoni.net`), which is blocked, and the app
   logs `[ProcessCreate] Validation failed` on purpose in the `publish-errors` state. The three
   `create-draft--publish-*` states log one browser warning about `:first-child` in SSR (from the
-  publish dialog's styles).
+  publish dialog's styles). `create-images--failed` logs the upload that failed.
 - **Publish dialog states stop before publishing.** They open the review of the valid draft
   (summary, cost panel, wallet step). The mock's balance covers the price, so the card step never
   shows (Stripe is off), and the outcome step is not captured: reaching it means a publish, which

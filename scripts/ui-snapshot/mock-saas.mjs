@@ -11,6 +11,8 @@ export const FIXED_NOW = Date.UTC(2026, 5, 15, 10, 0, 0)
 
 export const ORG = '0x7e57c0de00000000000000000000000000a11ce5'
 export const P_DRAFT = '650000000000000000000d01'
+// A draft whose options carry images: one, a small one and none. Reached by id only.
+export const P_DRAFT_IMAGES = '650000000000000000000d02'
 export const P_ONGOING = '650000000000000000000a01'
 export const P_ENDED = '650000000000000000000e01'
 export const P_QBQ = '650000000000000000000b01'
@@ -276,6 +278,15 @@ const question = (pid, idx, title, choices, status, results) => ({
   metadata: {},
   ...(results ? { results } : {}),
 })
+// Pictures the storage serves, at the width of the app's 4:3 cut; `small` is one the app warns about.
+const PICTURE_WIDTHS = { park: 800, small: 320 }
+const pictureUrl = (name) => `http://${MOCK_HOST}:${MOCK_PORT}/storage/${name}.svg`
+const storedImage = (name) => ({ default: pictureUrl(name), thumbnail: pictureUrl(name) })
+const picture = (width) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${width * 0.75}" viewBox="0 0 80 60">` +
+  '<rect width="80" height="60" fill="#bfe3f5"/><circle cx="62" cy="14" r="6" fill="#ffd166"/>' +
+  '<path d="M0 42 Q20 26 40 40 T80 36 V60 H0Z" fill="#6aa84f"/><path d="M0 52 Q30 42 80 54 V60 H0Z" fill="#38761d"/></svg>'
+
 const census = {
   groupId: GROUPS[0].id,
   authFields: ['memberNumber'],
@@ -401,6 +412,32 @@ const PROCESSES = [
     questions: [
       question(P_DRAFT, 1, 'Approve the new statutes?', ['Yes', 'No'], 'UPCOMING'),
       question(P_DRAFT, 2, 'Apply them from January?', ['Yes', 'No'], 'UPCOMING'),
+    ],
+  },
+  {
+    id: P_DRAFT_IMAGES,
+    unlisted: true,
+    orgAddress: ORG_NOPFX,
+    title: ml('Neighbourhood projects (draft)'),
+    description: ml(''),
+    header: '',
+    census,
+    published: false,
+    startDate: '2031-01-10T08:00:00.000Z',
+    endDate: '2031-01-17T20:00:00.000Z',
+    createdAt: '2026-06-14T08:00:00.000Z',
+    updatedAt: '2026-06-14T08:00:00.000Z',
+    questions: [
+      {
+        ...question(P_DRAFT_IMAGES, 1, 'Which project goes first?', ['New park', 'Market', 'River walk'], 'UPCOMING'),
+        metadata: {
+          choices: [
+            { value: 0, description: 'Trees, benches and a playground.', image: storedImage('park') },
+            { value: 1, image: storedImage('small') },
+            { value: 2 },
+          ],
+        },
+      },
     ],
   },
 ]
@@ -1085,6 +1122,9 @@ on('GET', '/processes', (m, q) => {
   }
 })
 on('POST', '/processes', () => ({ processId: P_DRAFT }))
+// As the API: one URL per file of the form. What was sent is not kept, so they all serve the same picture.
+on('POST', '/storage', (m, q, body) => ({ urls: (body.match(/name="file"/g) ?? []).map(() => pictureUrl('park')) }))
+on('GET', '/storage/(park|small)\\.svg', (m) => [200, picture(PICTURE_WIDTHS[m[1]]), 'image/svg+xml'])
 on('POST', '/processes/census/validation', () => '')
 on(
   'GET',
@@ -1299,7 +1339,8 @@ export const startMock = ({ port = MOCK_PORT, log = () => {} } = {}) =>
       const p = url.pathname.replace(/\/+$/, '') || '/'
       let body = ''
       req.on('data', (c) => {
-        if (body.length < 65536) body += c
+        // Room for the two files of an image
+        if (body.length < 4 * 1024 * 1024) body += c
       })
       req.on('end', () => {
         if (req.method === 'OPTIONS') {
@@ -1308,11 +1349,12 @@ export const startMock = ({ port = MOCK_PORT, log = () => {} } = {}) =>
         }
         const r = routes.find((x) => x.method.test(req.method) && x.re.test(p))
         let status = 200
+        let type = 'application/json'
         let out
         if (r) {
           out = r.handler(p.match(r.re), url.searchParams, body)
           if (out === HANG) return log(`${req.method} ${url.pathname}${url.search} -> (left open)`)
-          if (Array.isArray(out) && typeof out[0] === 'number') [status, out] = out
+          if (Array.isArray(out) && typeof out[0] === 'number') [status, out, type = type] = out
         } else if (req.method === 'GET') {
           status = 404
           out = { error: `mock: no handler for ${p}`, code: 404 }
@@ -1323,8 +1365,8 @@ export const startMock = ({ port = MOCK_PORT, log = () => {} } = {}) =>
           unmatched.push(`${req.method} ${url.pathname}${url.search} (answered 200 {})`)
         }
         log(`${req.method} ${url.pathname}${url.search} -> ${status}`)
-        res.writeHead(status, { 'Content-Type': 'application/json', ...corsHeaders(origin) })
-        res.end(out === undefined ? '' : JSON.stringify(out))
+        res.writeHead(status, { 'Content-Type': type, ...corsHeaders(origin) })
+        res.end(out === undefined ? '' : type === 'application/json' ? JSON.stringify(out) : out)
       })
     })
     server.once('error', reject)
