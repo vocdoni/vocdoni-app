@@ -60,6 +60,19 @@ export const Dialog = defineSlotRecipe({
           overflow: 'hidden',
         },
       },
+      // A dialog around a picture (`PictureView`): as tall as the screen allows, and the picture takes what the header
+      // leaves. The sheet's top margin keeps a taller one within reach: aligned to the end, its top could not be
+      // scrolled to.
+      picture: {
+        content: {
+          maxW: '2xl',
+          minH: { base: '[calc(100dvh - {spacing.16})]', md: '[calc(100dvh - {spacing.20})]' },
+          mdDown: { mt: 'auto' },
+        },
+        // Whatever the picture is called: clear of the close button, and never wider than the dialog.
+        title: { pe: '8', wordBreak: 'break-word' },
+        body: { display: 'flex', flexDirection: 'column', px: { base: '4', md: '6' }, pb: { base: '4', md: '6' } },
+      },
     },
   },
   // The review fills a phone's screen, so it drops the bottom sheet's rounded top.

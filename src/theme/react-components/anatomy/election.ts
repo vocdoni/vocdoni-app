@@ -1,4 +1,14 @@
-export const questionChoiceAnatomy = ['label', 'description', 'image', 'imageScrim', 'wrapper', 'skeleton'] as const
+export const questionChoiceAnatomy = [
+  'label',
+  'description',
+  'image',
+  'imageScrim',
+  'wrapper',
+  'skeleton',
+  'cell',
+  'opener',
+  'openerButton',
+] as const
 
 export const questionsAnatomy = [
   'wrapper',

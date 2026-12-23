@@ -50,6 +50,7 @@ import {
   LuLock,
   LuLogOut,
   LuMail,
+  LuMaximize2,
   LuMenu,
   LuMessageCircle,
   LuMessagesSquare,
@@ -88,6 +89,8 @@ import {
   LuVote,
   LuX,
   LuZap,
+  LuZoomIn,
+  LuZoomOut,
 } from 'react-icons/lu'
 import { MdOutlineWhatsapp } from 'react-icons/md'
 
@@ -105,12 +108,14 @@ export const CopyIcon = LuCopy
 export const DeleteIcon = LuTrash2
 export const DownloadFileIcon = LuFileDown
 export const EditIcon = LuPencil
+export const EnlargeIcon = LuZoomIn
 export const ExternalLinkIcon = LuExternalLink
 export const GoToIcon = LuArrowUpRight
 export const HideIcon = LuEyeOff
 export const LogoutIcon = LuLogOut
 export const MoreIcon = LuEllipsis
 export const PauseIcon = LuPause
+export const ReduceIcon = LuZoomOut
 export const RefreshIcon = LuRefreshCw
 export const ReplaceImageIcon = LuImageUp
 export const ResetIcon = LuRotateCcw
@@ -121,6 +126,7 @@ export const SendIcon = LuSend
 export const StopIcon = LuCircleStop
 export const UploadIcon = LuUpload
 export const ViewIcon = LuEye
+export const WholeImageIcon = LuMaximize2
 
 // Navigation
 export const BackIcon = LuArrowLeft

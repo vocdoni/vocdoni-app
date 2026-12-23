@@ -64,6 +64,11 @@ describe('responsive controls', () => {
     expect(center.content.mdDown).toMatchObject({ maxW: 'full', borderTopRadius: 'xl', mx: '0' })
     expect(system.token('radii.xl')).toBe('12px')
   })
+
+  it('keeps the top of a sheet around a picture within reach when it is taller than the screen', () => {
+    const { content } = Dialog.variants?.size?.picture as { content: Record<string, unknown> }
+    expect(content.mdDown).toEqual({ mt: 'auto' })
+  })
 })
 
 describe('responsive text styles', () => {

@@ -1,6 +1,7 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ComponentProps, ComponentType } from 'react'
+import { renderToString } from 'react-dom/server'
 import { AllProviders } from '~src/test-utils'
 import { VoterFlowContext } from './flow-context'
 import { testFlow } from './test-flow'
@@ -239,33 +240,93 @@ describe('the voter question error slot', () => {
 
 describe("the voter's option with an image", () => {
   const Choice = slot('QuestionChoice')
+  const image = { default: 'https://example.com/pool.jpg', thumbnail: 'https://example.com/pool-thumb.jpg' }
+  const choiceProps = (over: Record<string, unknown> = {}) => ({
+    choice: { title: { default: 'Piscina' }, value: 0 },
+    value: '0',
+    label: 'Piscina',
+    image,
+    compact: false,
+    hasImage: true,
+    canOpenImageModal: true,
+    presentation: 'extended',
+    selectionMode: 'single',
+    selected: false,
+    disabled: false,
+    controlType: 'radio',
+    dataAttrs: { 'data-layout': 'grid', 'data-choice-media': '' },
+    onSelect: vi.fn(),
+    ...over,
+  })
+  const opener = () => screen.getByRole('button', { name: 'Show the whole image of Piscina' })
+  const wholeImage = () => screen.getByRole('dialog').querySelector('img')
 
   it.each([
     ['radio', 'single'],
     ['checkbox', 'multiple'],
   ])('is chosen by tapping its image (%s)', async (controlType, selectionMode) => {
-    const onSelect = vi.fn()
-    renderSlot(
-      <Choice
-        choice={{ title: { default: 'Piscina' }, value: 0 }}
-        value='0'
-        label='Piscina'
-        image={{ default: 'https://example.com/pool.jpg', thumbnail: 'https://example.com/pool-thumb.jpg' }}
-        compact={false}
-        hasImage
-        canOpenImageModal
-        presentation='extended'
-        selectionMode={selectionMode}
-        selected={false}
-        disabled={false}
-        controlType={controlType}
-        dataAttrs={{ 'data-layout': 'grid', 'data-choice-media': '' }}
-        onSelect={onSelect}
-      />
-    )
+    const props = choiceProps({ controlType, selectionMode })
+    renderSlot(<Choice {...props} />)
     await userEvent.click(screen.getByAltText('Piscina'))
-    expect(onSelect).toHaveBeenCalledTimes(1)
-    expect(onSelect).toHaveBeenCalledWith(true)
+    expect(props.onSelect).toHaveBeenCalledTimes(1)
+    expect(props.onSelect).toHaveBeenCalledWith(true)
     expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it.each([
+    ['radio', 'single', false],
+    ['radio', 'single', true],
+    ['checkbox', 'multiple', false],
+    ['checkbox', 'multiple', true],
+  ])('opens the whole image and chooses nothing (%s, %s choice, disabled: %s)', async (controlType, mode, disabled) => {
+    const props = choiceProps({ controlType, selectionMode: mode, disabled })
+    renderSlot(<Choice {...props} />)
+    expect(opener()).toBeEnabled()
+    expect(opener()).toHaveAttribute('aria-haspopup', 'dialog')
+
+    // Without the focus, which Safari does not give to a pressed button
+    fireEvent.click(opener())
+    expect(screen.getByRole('dialog')).toHaveAccessibleName('Piscina')
+    expect(wholeImage()).toHaveAttribute('src', image.default)
+    expect(props.onSelect).not.toHaveBeenCalled()
+
+    await waitFor(() => expect(screen.getByRole('dialog')).toContainElement(document.activeElement as HTMLElement))
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    await waitFor(() => expect(opener()).toHaveFocus())
+    expect(props.onSelect).not.toHaveBeenCalled()
+  })
+
+  it.each(['radio', 'checkbox'])('keeps the button out of the name of the option (%s)', (controlType) => {
+    // The image's alternative text and the label
+    renderSlot(<Choice {...choiceProps({ controlType, description: 'Obres' })} />)
+    const option = screen.getByRole(controlType)
+    expect(option).toHaveAccessibleName(controlType === 'radio' ? 'Piscina Piscina Obres' : 'Piscina Obres')
+    expect(opener().closest('label')).toBeNull()
+  })
+
+  it('shows the cut when it is all there is', async () => {
+    renderSlot(<Choice {...choiceProps({ image: { thumbnail: image.thumbnail } })} />)
+    await userEvent.click(opener())
+    expect(wholeImage()).toHaveAttribute('src', image.thumbnail)
+  })
+
+  it('has no button when it has no image', () => {
+    renderSlot(<Choice {...choiceProps({ image: undefined, hasImage: false })} />)
+    expect(screen.getByRole('radio')).toBeInTheDocument()
+    expect(screen.queryByRole('button')).toBeNull()
+  })
+
+  it('takes its dialog with it when it goes away', async () => {
+    const { rerender } = renderSlot(<Choice {...choiceProps()} />)
+    await userEvent.click(opener())
+    rerender(tree(<p>Votació tancada</p>))
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('sends the button from the server, and not the whole image', () => {
+    const html = renderToString(tree(<Choice {...choiceProps()} />))
+    expect(html).toContain('Show the whole image of Piscina')
+    expect(html).not.toContain(image.default)
   })
 })
