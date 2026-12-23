@@ -7,6 +7,7 @@ import type { ColumnTarget } from './autoMatch'
 import type { CheckRow } from './checkPlan'
 import type { MemberRecord } from './detectIssues'
 import { extraKeys } from './payload'
+import { nameColumn, previewFields } from './previewColumns'
 
 type CheckMembersProps = {
   table: FileTable
@@ -19,9 +20,6 @@ type CheckMembersProps = {
   targets: ColumnTarget[]
 }
 
-/** The columns after the name: they wrap to a full row below `md` */
-const CONTACT_FIELDS = ['email', 'phone', 'birthDate'] as const satisfies readonly MemberFieldId[]
-
 /** The check cannot compare a mobile or a password (they are stored hashed), so no change is shown for them */
 const CHANGE_FIELD_IDS = MEMBER_FIELD_IDS.filter((field) => field !== 'phone' && field !== 'password')
 /** The upsert writes extra columns under `other`, so their changes are keyed `other.<column key>` */
@@ -32,25 +30,26 @@ const displayName = (record: MemberRecord) => [record.name, record.surname].filt
 /** The members of the file that are new or already the same: their own values, as the file has them */
 export const NewMembers = ({ table, records, rows, title, labelOf }: CheckMembersProps) => {
   const { t } = useTranslation()
+  const fields = previewFields(records)
   const missing = {
     email: t('members.import.check.no_email', { defaultValue: 'No email' }),
     phone: t('members.import.check.no_mobile', { defaultValue: 'No mobile' }),
     birthDate: t('members.import.check.no_birth_date', { defaultValue: 'No birth date' }),
   }
+  const numberTitle = t('members.import.check.col_number', { defaultValue: 'No.' })
 
   // ph-no-capture: the rows are the members' own data
+  // Below `md` the first two cells share the first line, every other cell takes a row of its own
   return (
     <Table.Root variant='outline' size='sm' className='ph-no-capture' display={{ base: 'block', md: 'table' }}>
       <VisuallyHidden as='caption'>{title}</VisuallyHidden>
       <Table.Header display={{ base: 'none', md: 'table-header-group' }}>
         <Table.Row>
-          <Table.ColumnHeader w='4.5'>
-            {t('members.import.check.col_number', { defaultValue: 'No.' })}
-          </Table.ColumnHeader>
-          <Table.ColumnHeader>{t('members.import.check.col_member', { defaultValue: 'Member' })}</Table.ColumnHeader>
-          <Table.ColumnHeader>{labelOf('email')}</Table.ColumnHeader>
-          <Table.ColumnHeader>{labelOf('phone')}</Table.ColumnHeader>
-          <Table.ColumnHeader>{labelOf('birthDate')}</Table.ColumnHeader>
+          {fields.map((field) => (
+            <Table.ColumnHeader key={field} w={field === 'memberNumber' ? '4.5' : undefined}>
+              {field === 'memberNumber' ? numberTitle : labelOf(field)}
+            </Table.ColumnHeader>
+          ))}
         </Table.Row>
       </Table.Header>
       <Table.Body display={{ base: 'block', md: 'table-row-group' }}>
@@ -64,28 +63,29 @@ export const NewMembers = ({ table, records, rows, title, labelOf }: CheckMember
               columnGap='2'
               py={{ base: '2', md: '0' }}
             >
-              <Table.Cell textStyle='figure' color='fg.muted'>
-                {table.rowNumbers[row]}
-              </Table.Cell>
-              <Table.Cell>
-                <Text textStyle='body-strong' truncate>
-                  {displayName(record) || t('members.import.check.no_name', { defaultValue: 'No name' })}
-                </Text>
-              </Table.Cell>
-              {CONTACT_FIELDS.map((field) => {
-                const value = record[field]
-                return (
-                  <Table.Cell key={field} gridColumn={{ base: '1 / -1', md: 'auto' }}>
+              {fields.map((field, column) => (
+                <Table.Cell key={field} gridColumn={column < 2 ? undefined : { base: '1 / -1', md: 'auto' }}>
+                  {field === 'memberNumber' && (
+                    <Text textStyle='figure' color='fg.muted'>
+                      {record.memberNumber}
+                    </Text>
+                  )}
+                  {(field === 'name' || field === 'surname') && (
+                    <Text textStyle='body-strong' truncate>
+                      {record[field]}
+                    </Text>
+                  )}
+                  {(field === 'email' || field === 'phone' || field === 'birthDate') && (
                     <Text
                       textStyle={field === 'birthDate' ? 'figure' : 'body-sm'}
-                      color={value ? 'fg.muted' : 'fg.subtle'}
+                      color={record[field] ? 'fg.muted' : 'fg.subtle'}
                       truncate
                     >
-                      {value || missing[field]}
+                      {record[field] || missing[field]}
                     </Text>
-                  </Table.Cell>
-                )
-              })}
+                  )}
+                </Table.Cell>
+              ))}
             </Table.Row>
           )
         })}
@@ -98,22 +98,38 @@ export const NewMembers = ({ table, records, rows, title, labelOf }: CheckMember
 export const ChangedMembers = ({ table, records, rows, title, labelOf, targets }: CheckMembersProps) => {
   const { t } = useTranslation()
   const columnOf = new Map(Array.from(extraKeys(table.header, targets), ([column, key]) => [key, column] as const))
+  const fields = previewFields(records)
+  const numberTitle = t('members.import.check.col_number', { defaultValue: 'No.' })
+  const nameTitle = {
+    name: labelOf('name'),
+    surname: labelOf('surname'),
+    full: t('members.import.check.col_full_name', { defaultValue: 'Name and surname' }),
+  }[nameColumn(fields)]
 
   return (
     <Table.Root variant='outline' size='sm' className='ph-no-capture' display={{ base: 'block', md: 'table' }}>
       <VisuallyHidden as='caption'>{title}</VisuallyHidden>
       <Table.Header display={{ base: 'none', md: 'table-header-group' }}>
         <Table.Row>
-          <Table.ColumnHeader w='4.5'>
-            {t('members.import.check.col_number', { defaultValue: 'No.' })}
-          </Table.ColumnHeader>
-          <Table.ColumnHeader>{t('members.import.check.col_member', { defaultValue: 'Member' })}</Table.ColumnHeader>
+          {fields.includes('memberNumber') && <Table.ColumnHeader w='4.5'>{numberTitle}</Table.ColumnHeader>}
+          <Table.ColumnHeader>{nameTitle}</Table.ColumnHeader>
           <Table.ColumnHeader>{t('members.import.check.col_changes', { defaultValue: 'Changes' })}</Table.ColumnHeader>
         </Table.Row>
       </Table.Header>
       <Table.Body display={{ base: 'block', md: 'table-row-group' }}>
         {rows.map(({ row, verdict }) => {
           const record = records[row]
+          const lines = (verdict.changes ?? []).flatMap((change) => {
+            if (!change.field.startsWith(OTHER_PREFIX)) {
+              if (!(CHANGE_FIELD_IDS as readonly string[]).includes(change.field)) return []
+              const now = records[row][change.field as MemberFieldId] ?? ''
+              return [{ change, label: labelOf(change.field), now }]
+            }
+            const key = change.field.slice(OTHER_PREFIX.length)
+            const column = columnOf.get(key)
+            return column === undefined ? [] : [{ change, label: key, now: table.rows[row][column] ?? '' }]
+          })
+          const uncompared = verdict.uncompared ?? []
           return (
             <Table.Row
               key={row}
@@ -122,9 +138,11 @@ export const ChangedMembers = ({ table, records, rows, title, labelOf, targets }
               columnGap='2'
               py={{ base: '2', md: '0' }}
             >
-              <Table.Cell textStyle='figure' color='fg.muted'>
-                {table.rowNumbers[row]}
-              </Table.Cell>
+              {fields.includes('memberNumber') && (
+                <Table.Cell textStyle='figure' color='fg.muted'>
+                  {record.memberNumber}
+                </Table.Cell>
+              )}
               <Table.Cell>
                 <Text textStyle='body-strong' truncate>
                   {displayName(record) || t('members.import.check.no_name', { defaultValue: 'No name' })}
@@ -132,50 +150,64 @@ export const ChangedMembers = ({ table, records, rows, title, labelOf, targets }
               </Table.Cell>
               <Table.Cell gridColumn={{ base: '1 / -1', md: 'auto' }}>
                 <Stack as='ul' gap='1'>
-                  {(verdict.changes ?? [])
-                    .flatMap((change) => {
-                      if (!change.field.startsWith(OTHER_PREFIX)) {
-                        if (!(CHANGE_FIELD_IDS as readonly string[]).includes(change.field)) return []
-                        const now = records[row][change.field as MemberFieldId] ?? ''
-                        return [{ change, label: labelOf(change.field), now }]
-                      }
-                      const key = change.field.slice(OTHER_PREFIX.length)
-                      const column = columnOf.get(key)
-                      return column === undefined ? [] : [{ change, label: key, now: table.rows[row][column] ?? '' }]
-                    })
-                    .map(({ change, label, now: value }) => {
-                      const was = t('members.import.check.was', { defaultValue: 'was' })
-                      const now = t('members.import.check.now', { defaultValue: 'now' })
-                      return (
-                        <Grid
-                          as='li'
-                          key={change.field}
-                          templateColumns='minmax(0, 1fr) minmax(0, 2fr) auto minmax(0, 2fr)'
-                          gap='2'
-                          alignItems='center'
-                        >
-                          <Text textStyle='caption' color='fg.subtle' truncate>
-                            {label}
+                  {lines.map(({ change, label, now: value }) => {
+                    const was = t('members.import.check.was', { defaultValue: 'was' })
+                    const now = t('members.import.check.now', { defaultValue: 'now' })
+                    return (
+                      <Grid
+                        as='li'
+                        key={change.field}
+                        templateColumns='minmax(0, 1fr) minmax(0, 2fr) auto minmax(0, 2fr)'
+                        gap='2'
+                        alignItems='center'
+                      >
+                        <Text textStyle='caption' color='fg.subtle' truncate>
+                          {label}
+                        </Text>
+                        {change.from ? (
+                          <Text as='del' textStyle='body-sm' color='fg.subtle' truncate>
+                            <VisuallyHidden>{was}: </VisuallyHidden>
+                            {change.from}
                           </Text>
-                          {change.from ? (
-                            <Text as='del' textStyle='body-sm' color='fg.subtle' truncate>
-                              <VisuallyHidden>{was}: </VisuallyHidden>
-                              {change.from}
-                            </Text>
-                          ) : (
-                            <Text textStyle='body-sm' color='fg.subtle' truncate>
-                              <VisuallyHidden>{was}: </VisuallyHidden>
-                              {t('members.import.check.empty', { defaultValue: 'Empty' })}
-                            </Text>
-                          )}
-                          <Icon as={ForwardIcon} color='fg.faint' aria-hidden />
-                          <Text textStyle='body-strong' truncate>
-                            <VisuallyHidden>{now}: </VisuallyHidden>
-                            {value}
+                        ) : (
+                          <Text textStyle='body-sm' color='fg.subtle' truncate>
+                            <VisuallyHidden>{was}: </VisuallyHidden>
+                            {t('members.import.check.empty', { defaultValue: 'Empty' })}
                           </Text>
-                        </Grid>
-                      )
-                    })}
+                        )}
+                        <Icon as={ForwardIcon} color='fg.faint' aria-hidden />
+                        <Text textStyle='body-strong' truncate>
+                          <VisuallyHidden>{now}: </VisuallyHidden>
+                          {value}
+                        </Text>
+                      </Grid>
+                    )
+                  })}
+                  {uncompared.map((field) => (
+                    <Grid
+                      as='li'
+                      key={`uncompared.${field}`}
+                      templateColumns='minmax(0, 1fr) minmax(0, 2fr) auto minmax(0, 2fr)'
+                      gap='2'
+                      alignItems='center'
+                    >
+                      <Text textStyle='caption' color='fg.subtle' truncate>
+                        {labelOf(field)}
+                      </Text>
+                      <Text textStyle='body-sm' color='fg.subtle' gridColumn='2 / -1'>
+                        {t('members.import.check.uncompared_change', {
+                          defaultValue: 'Can’t be compared before importing',
+                        })}
+                      </Text>
+                    </Grid>
+                  ))}
+                  {lines.length + uncompared.length === 0 && (
+                    <Text as='li' textStyle='body-sm' color='fg.muted'>
+                      {t('members.import.check.change_hidden', {
+                        defaultValue: 'A detail that is not shown here changes.',
+                      })}
+                    </Text>
+                  )}
                 </Stack>
               </Table.Cell>
             </Table.Row>

@@ -110,8 +110,9 @@ describe('CheckStep', () => {
     expect(screen.queryByRole('button', { name: 'Save the fix' })).not.toBeInTheDocument()
 
     await user.click(screen.getByRole('radio', { name: /^New/ }))
-    expect(screen.getByText('Ada New')).toBeInTheDocument()
-    expect(screen.queryByText('Cy Changed')).not.toBeInTheDocument()
+    expect(screen.getByRole('cell', { name: 'Ada' })).toBeInTheDocument()
+    expect(screen.getByRole('cell', { name: 'New' })).toBeInTheDocument()
+    expect(screen.queryByRole('cell', { name: 'Changed' })).not.toBeInTheDocument()
   })
 
   it('lists a change to a kept extra column with its file value, and no phone or password change', async () => {
@@ -592,7 +593,9 @@ describe('CheckStep', () => {
       answers: { keeps: {}, without: { 0: ['email'] }, out: new Set() },
     })
 
-    expect(await screen.findByText('No email')).toBeInTheDocument()
+    // No member of the file keeps an email, so the column is not shown at all
+    expect(await screen.findByText('Ana')).toBeInTheDocument()
+    expect(screen.queryByRole('columnheader', { name: 'Email', hidden: true })).not.toBeInTheDocument()
     expect(screen.queryByText('bad')).not.toBeInTheDocument()
   })
 
