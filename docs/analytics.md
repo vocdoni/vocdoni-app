@@ -115,7 +115,7 @@ The import wizard (`/admin/memberbase/import`) sends `members_template_downloade
 import), `members_import_mapped` when leaving the Match step, or when that step is skipped because every column
 is known (`auto_pct`: share of columns matched automatically, `is_template`, `extra_columns`),
 `members_import_errors_downloaded` (`count`) and `members_import_next_clicked` (`next`:
-create_vote|return|members|new_members|review). Their props are counts and flags only.
+create_vote|return|members|new_members|import_view|review). Their props are counts and flags only.
 
 Organization-level BI: every session registers `org_address`/`org_name` super properties, and
 the `organization` group profile carries name, type, country, size and creation date (see

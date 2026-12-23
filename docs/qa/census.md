@@ -20,6 +20,12 @@ built from each member's data. See [README.md](README.md) for environments and h
   those numbers or those emails.
 - For C30-C31, `review.csv` with the same columns and 3 rows: two with the email of a member of the 30-member CSV,
   another name and the numbers `9101` and `9102`, and one with only the name `Alex` and the surname `Twin`.
+- For C33, `update.csv` with the columns `memberNumber,name,surname` and 2 rows: the numbers `9002` and `9003`, the
+  name `Alex` and the surname `Twins`.
+- For C34, `family.csv` with the columns `memberNumber,name,surname,email` and 4 rows, numbered `9201`…`9204`: `Anna`
+  `Puig` and `Pere` `Puig` with one email, then `Anna Maria` `Serra` twice with another email, the second time with
+  two spaces in the name (`Anna  Maria`). No other member has those emails.
+- For C35, a wallet that covers one more voter place (payg.md P4).
 
 Cases run in order: each starts from the state the previous one left.
 
@@ -219,8 +225,34 @@ number and the email of a member you have, and leave the field: "`<name>` alread
 button reads "It’s another member: save". Press it: "You added `<name>`.", and both new members show "Board" in the
 list.
 
+**C33. An import that only updates members.** `full` Import `update.csv`: the check shows "New" 0 and "Changing" 2 →
+"Update 2 members". The result says "Import done" with "Updated" 2, and offers "See this import in Members" beside
+"Go to Members". Press it: the list is headed "update.csv added no members", with "Wrong file? You can undo it until
+`<when>`." above it → "Undo this import": "The 2 members this import changed get back the data they had." → "Yes,
+undo it": toast "Import undone.", the list is back on "All members" and both members have the surname `Twin` again.
+The link lasts as long as the undo: on a result left open until `<when>` has passed, "See this import in Members"
+and the "Wrong file?" line go within a minute.
+
+**C34. A shared email in one file.** `full` Import `family.csv`: the check shows "New" 1 and "To review" 3, with "2
+to fix here · 1 kept in Members for later". The two `Puig` rows are not paired, as a family can share an email: the
+first is new, and the second says "Another row of the file may be the same member." and "You will answer this in
+Members, after the import." The two `Serra` rows share one card, "This member is in the file more than once. Keep
+one of the rows, or leave them all out." and "Same email" → "Keep this one" on the first → "Import 2 new members",
+with "1 row is kept in Members for you to answer." and "1 row is not imported." below it. The result says "2
+members added", "Kept for review" 1 and "Not imported" 1 → "Review them now": the row says "May be in the file more
+than once" → "Review" → "No, add them as a new member": "The member was added as a new member." "All members" then
+lists Anna and Pere Puig with the same email, and one Anna Maria Serra.
+
+**C35. Voter places while adding a member in a census.** `full` Publish a vote over "All members" with an email
+code, paid as in payg.md P7-P8: from then on every new member needs a voter place in it. Open a census with no vote
+→ "Add members" → "Add a new member" → a name and an email → "Save member": the toast "Error adding member." says
+the member "would grow the census of a voting process beyond what was paid for it" and offers "Add voter places".
+Press it and pay from the wallet: "Voter places added: `<amount>` was charged from your wallet. Try adding the
+members again." → "Back to members" opens that census, not "All members": the new row is filled in with what you
+typed and is sent by itself, toast "You added `<name>`.", and the member is in the census and in "All members".
+
 ## Cleanup
 
-Delete C24's draft, then "Delete all members" as in C12 and delete the censuses and labels left from "Edit
-censuses" and "Edit labels". Delete the organization's account as in [auth.md](auth.md) cleanup when this was
-its last checklist.
+End C35's vote (voting.md V11) and delete C24's draft, then "Delete all members" as in C12 and delete the censuses and
+labels left from "Edit censuses" and "Edit labels". Delete the organization's account as in [auth.md](auth.md) cleanup
+when this was its last checklist.
