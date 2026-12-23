@@ -55,7 +55,7 @@ export const BallotChangeNotice = () => {
   const srcFor = useMetadataVerificationContext()?.srcFor
   if (!change?.changes.length) return null
   const thumb = (src: string | undefined, label: string) =>
-    src ? <Image src={src} alt={label} maxH='16' maxW='32' objectFit='contain' /> : <Text>—</Text>
+    src ? <Image src={src} alt={label} w='32' h='16' objectFit='contain' objectPosition='left' /> : <Text>—</Text>
   const count = change.changes.length
   return (
     <Alert.Root status='info' layout='ballot' mt='6' role='alert' data-testid='ballot-changed'>
@@ -118,14 +118,14 @@ export const BallotEditedTag = ({ index }: { index: number }) => {
   )
 }
 
-/** "Texts changed on …" under the vote's head; nothing for a vote whose texts were never edited. */
+/** "Changed on …" under the vote's head; nothing for a vote never edited after it was published. */
 export const BallotEditedNote = ({ at }: { at?: string }) => {
   const { t } = useTranslation()
   if (!at) return null
   return (
     <Text textStyle='ballot-hint' color='fg.muted' mt='2' data-testid='ballot-edited-note'>
       {t('voter.ballot_changed.note', {
-        defaultValue: 'Texts changed on {{date, datetime}}',
+        defaultValue: 'Changed on {{date, datetime}}',
         date: new Date(at),
         formatParams: { date: { dateStyle: 'long', timeStyle: 'short' } },
       })}

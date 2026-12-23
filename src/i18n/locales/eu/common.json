@@ -2243,7 +2243,7 @@
       "answers_kept": "Zure erantzunak mantentzen dira.",
       "before": "Lehen",
       "edited": "Aldatuta",
-      "note": "Testuak aldatu ziren: {{date, datetime}}",
+      "note": "Aldatua: {{date, datetime}}",
       "ok": "Ulertuta",
       "title_one": "Bozketa honetako elementu {{count}} zuzendu da",
       "title_other": "Bozketa honetako {{count}} elementu zuzendu dira",

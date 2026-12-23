@@ -2313,7 +2313,7 @@
       "answers_kept": "As suas respostas mantêm-se.",
       "before": "Antes",
       "edited": "Alterado",
-      "note": "Textos alterados a {{date, datetime}}",
+      "note": "Alterada a {{date, datetime}}",
       "ok": "Entendido",
       "title_one": "Foi corrigido {{count}} elemento desta votação",
       "title_many": "Foram corrigidos {{count}} textos desta votação",

@@ -2313,7 +2313,7 @@
       "answers_kept": "Les respostes es mantenen.",
       "before": "Abans",
       "edited": "Modificat",
-      "note": "Textos modificats el {{date, datetime}}",
+      "note": "Modificada el {{date, datetime}}",
       "ok": "Entesos",
       "title_one": "S'ha corregit {{count}} element de la papereta",
       "title_many": "S'han corregit {{count}} textos de la papereta",

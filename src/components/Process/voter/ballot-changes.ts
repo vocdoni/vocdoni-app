@@ -125,7 +125,7 @@ export const ballotImageChanges = (
   return changes
 }
 
-/** When the vote's texts were last edited after it was published, for the voter's "Texts changed on …" note. */
+/** When the vote was last edited after it was published, for the voter's "Changed on …" note. */
 export const ballotEditedAt = (election: VotingProcessResponse): string | undefined =>
   // Cast until the published SDK types `contentUpdatedAt` (isdk#80); then read it off the response type.
   (election as VotingProcessResponse & { contentUpdatedAt?: string }).contentUpdatedAt || undefined

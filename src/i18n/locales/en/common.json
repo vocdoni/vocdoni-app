@@ -2243,7 +2243,7 @@
       "answers_kept": "Your answers are kept.",
       "before": "Before",
       "edited": "Changed",
-      "note": "Texts changed on {{date, datetime}}",
+      "note": "Changed on {{date, datetime}}",
       "ok": "Got it",
       "title_one": "{{count}} part of this vote was corrected",
       "title_other": "{{count}} parts of this vote were corrected",

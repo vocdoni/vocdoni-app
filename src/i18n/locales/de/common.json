@@ -2243,7 +2243,7 @@
       "answers_kept": "Deine Antworten bleiben erhalten.",
       "before": "Vorher",
       "edited": "Geändert",
-      "note": "Texte geändert am {{date, datetime}}",
+      "note": "Geändert am {{date, datetime}}",
       "ok": "Verstanden",
       "title_one": "{{count}} Element dieser Abstimmung wurde korrigiert",
       "title_other": "{{count}} Elemente dieser Abstimmung wurden korrigiert",
