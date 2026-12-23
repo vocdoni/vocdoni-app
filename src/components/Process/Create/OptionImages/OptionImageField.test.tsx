@@ -1,20 +1,23 @@
 import userEvent, { type UserEvent } from '@testing-library/user-event'
 import { act } from 'react'
 import { FormProvider, useForm, type UseFormReturn } from 'react-hook-form'
+import type { MockInstance } from 'vitest'
 import { fireEvent, render, screen, waitFor, within } from '~src/test-utils'
 import { DamagedImageError, type PreparedOptionImage } from '~utils/images/prepare'
 import { defaultProcessValues, defaultQuestion, type Option, type Process } from '../common'
 import { OptionImageField } from './OptionImageField'
 import { OptionImagesProvider, useOptionImages } from './useOptionImages'
 
-const storage = vi.hoisted(() => ({ store: vi.fn() }))
-vi.mock('~queries/storage', () => ({ useStoreImages: () => storage.store }))
+const storage = vi.hoisted(() => ({ store: vi.fn(), read: vi.fn() }))
+vi.mock('~queries/storage', () => ({ useStoreImages: () => storage.store, useStoredImage: storage.read }))
 
 // jsdom has no canvas
 const prepare = vi.hoisted(() => vi.fn())
+const prepareCut = vi.hoisted(() => vi.fn())
 vi.mock('~utils/images/prepare', async (importOriginal) => ({
   ...(await importOriginal<typeof import('~utils/images/prepare')>()),
   prepareOptionImage: prepare,
+  prepareCut,
 }))
 
 const stored = { default: 'https://img.example/whole.jpg', thumbnail: 'https://img.example/cut.jpg' }
@@ -177,11 +180,11 @@ describe('what the card shows', () => {
     expect(buttons()).toEqual([])
   })
 
-  it('with an image, its cut, "Change" and "Remove image"', async () => {
+  it('with an image, its cut, "Adjust", "Change" and "Remove image"', async () => {
     renderCards(older)
 
     expect(picture()).toHaveAttribute('src', older.thumbnail)
-    expect(buttons()).toEqual(['Change', 'Remove image'])
+    expect(buttons()).toEqual(['Adjust', 'Change', 'Remove image'])
 
     const open = vi.spyOn(fileInput(), 'click')
     await user.click(button('Change'))
@@ -202,7 +205,7 @@ describe('what the card shows', () => {
     await drag()
 
     expect(within(card()).getByText('Drop it here to replace it')).toBeInTheDocument()
-    expect(buttons()).toEqual(['Change', 'Remove image'])
+    expect(buttons()).toEqual(['Adjust', 'Change', 'Remove image'])
   })
 
   it('while an image is replaced, the current one until the new one is ready, in the same place', async () => {
@@ -221,7 +224,7 @@ describe('what the card shows', () => {
     // The browser keeps a picture until the next one has loaded only if both are of the same element
     expect(picture()).toBe(place)
     expect(loader()).toBeNull()
-    expect(buttons()).toEqual(['Change', 'Remove image'])
+    expect(buttons()).toEqual(['Adjust', 'Change', 'Remove image'])
   })
 
   it('takes another file dropped while one uploads', async () => {
@@ -260,7 +263,7 @@ describe('what the card shows', () => {
     expect(picture()).toHaveAttribute('src', older.thumbnail)
     expect(picture()).not.toHaveAttribute('data-failed')
     expect(message()).toHaveTextContent('The new image could not be uploaded. The previous one is kept.')
-    expect(buttons()).toEqual(['Change', 'Remove image', 'Try again'])
+    expect(buttons()).toEqual(['Adjust', 'Change', 'Remove image', 'Try again'])
 
     await user.click(button('Try again'))
     expect(picture()).toHaveAttribute('src', 'blob:cut-1')
@@ -439,7 +442,7 @@ describe('the note on a small image', () => {
 })
 
 describe('with a keyboard', () => {
-  it('holds the focus while the first image uploads, then goes to "Change"', async () => {
+  it('holds the focus while the first image uploads, then goes to "Adjust"', async () => {
     renderCards()
     tile().focus()
 
@@ -449,7 +452,7 @@ describe('with a keyboard', () => {
     expect(group()).toHaveFocus()
 
     await store()
-    expect(button('Change')).toHaveFocus()
+    expect(button('Adjust')).toHaveFocus()
   })
 
   it('holds it from "Change" too, and goes to "Try again" when the upload fails', async () => {
@@ -471,7 +474,7 @@ describe('with a keyboard', () => {
     expect(group()).toHaveFocus()
 
     await store()
-    expect(button('Change')).toHaveFocus()
+    expect(button('Adjust')).toHaveFocus()
   })
 
   it('gives it back to the tile when the first file is damaged', async () => {
@@ -531,6 +534,189 @@ describe('with a keyboard', () => {
   })
 })
 
+describe('"Adjust"', () => {
+  const cut = new File([], 'new cut')
+  const adjusted = {
+    default: older.default,
+    thumbnail: stored.thumbnail,
+    // An arrow moves the image by 2 % of the frame's width: 24 px up from the 140 it began at
+    area: { x: 0, y: 0.0725, width: 1, height: 0.5625 },
+  }
+  let sizes: MockInstance<() => number>[]
+  const dialog = () => screen.queryByRole('dialog', { name: 'Adjust the image' })
+  const stage = () => within(dialog()).getByRole('group')
+  const inDialog = (name: string) => within(dialog()).getByRole('button', { name })
+
+  beforeEach(() => {
+    storage.read.mockReset().mockReturnValue({ data: new Blob(), refetch: vi.fn() })
+    prepareCut.mockReset().mockResolvedValue(cut)
+    // The dialog gives the focus only to what takes some room
+    sizes = (['offsetWidth', 'offsetHeight'] as const).map((side) =>
+      vi.spyOn(HTMLElement.prototype, side, 'get').mockReturnValue(400)
+    )
+  })
+  afterEach(() => sizes.forEach((size) => size.mockRestore()))
+
+  /** Opens the dialog over an image of 1200 × 1600, whose automatic cut begins at 140 px. */
+  const open = async () => {
+    await user.click(button('Adjust'))
+    const whole = stage().querySelector('img')
+    Object.defineProperties(whole, { naturalWidth: { value: 1200 }, naturalHeight: { value: 1600 } })
+    fireEvent.load(whole)
+    await waitFor(() => expect(stage()).toHaveFocus())
+  }
+  const move = () => user.keyboard('{ArrowDown}')
+  const save = async () => {
+    await user.click(inDialog('Save'))
+    await waitFor(() => expect(dialog()).toBeNull())
+  }
+  const cancel = async () => {
+    await user.click(inDialog('Cancel'))
+    await waitFor(() => expect(dialog()).toBeNull())
+  }
+  const storeCut = () => act(async () => requests.at(-1).resolve([stored.thumbnail]))
+
+  it('opens the whole image that is stored', async () => {
+    renderCards(older)
+    await open()
+    expect(storage.read).toHaveBeenLastCalledWith(older.default)
+  })
+
+  it('stores only the new cut, and keeps with it the part that was chosen', async () => {
+    renderCards(older)
+    await open()
+    await move()
+    await save()
+
+    expect(storage.store).toHaveBeenCalledTimes(1)
+
+    expect(storage.store).toHaveBeenCalledWith([cut], expect.any(AbortSignal))
+    expect(picture()).toHaveAttribute('src', 'blob:cut-1')
+    expect(loader()).toBeInTheDocument()
+    expect(buttons()).toEqual([])
+
+    await storeCut()
+    expect(form.getValues('questions.0.options.1.image')).toEqual(adjusted)
+    expect(buttons()).toEqual(['Adjust', 'Change', 'Remove image'])
+  })
+
+  it('stores nothing when nothing has been moved', async () => {
+    renderCards(older)
+    await open()
+    await save()
+
+    expect(storage.store).not.toHaveBeenCalled()
+    expect(form.getValues('questions.0.options.1.image')).toEqual(older)
+  })
+
+  it('is there after a file that is not taken, whose message goes when it is pressed', async () => {
+    renderCards(older)
+    await pick(pdf())
+    await open()
+    await cancel()
+    expect(message()).toBeNull()
+  })
+
+  it('works on the image that is kept when its replacement fails, and takes its place', async () => {
+    await failReplacement()
+    await open()
+    expect(storage.read).toHaveBeenLastCalledWith(older.default)
+
+    await move()
+    await save()
+    expect(within(card()).queryByRole('button', { name: 'Try again' })).toBeNull()
+    await storeCut()
+    expect(form.getValues('questions.0.options.1.image')).toMatchObject({ default: older.default })
+  })
+
+  it('leaves the message of a damaged file until there is another cut', async () => {
+    renderCards(older)
+    await pick(photo())
+    await damaged()
+
+    await open()
+    await cancel()
+    expect(message()).toHaveTextContent('It may be damaged')
+
+    await open()
+    await move()
+    await save()
+    expect(message()).toBeNull()
+  })
+
+  it('ignores a file dropped on its dialog, which the browser does not open either', async () => {
+    renderCards(older)
+    await open()
+    const files = { dataTransfer: dataTransfer([photo()]) }
+
+    await act(async () => fireEvent.dragEnter(stage(), files))
+    expect(fireEvent.dragOver(stage(), files)).toBe(false)
+    let isLeftToTheBrowser = true
+    await act(async () => {
+      isLeftToTheBrowser = fireEvent.drop(stage(), files)
+    })
+    await tick()
+
+    expect(isLeftToTheBrowser).toBe(false)
+    expect(within(card()).queryByText('Drop it here to replace it')).toBeNull()
+    expect(prepare).not.toHaveBeenCalled()
+    expect(dialog()).toBeInTheDocument()
+  })
+
+  it('goes on with its image when another one is stored for the option meanwhile', async () => {
+    renderCards(older)
+    await open()
+    await act(async () => form.setValue('questions.0.options.1.image', stored))
+    await move()
+    await save()
+    await storeCut()
+    expect(form.getValues('questions.0.options.1.image').default).toBe(older.default)
+  })
+
+  describe('gives the focus', () => {
+    it.each([
+      ['Cancel', () => user.click(inDialog('Cancel'))],
+      ['Escape', () => user.keyboard('{Escape}')],
+    ])('back to itself after %s', async (_, leave) => {
+      renderCards(older)
+      await open()
+      await leave()
+      await waitFor(() => expect(button('Adjust')).toHaveFocus())
+    })
+
+    it('to the card while the cut uploads, and then back to itself', async () => {
+      renderCards(older)
+      await open()
+      await move()
+      await save()
+      await waitFor(() => expect(group()).toHaveFocus())
+
+      await storeCut()
+      expect(button('Adjust')).toHaveFocus()
+    })
+
+    it('to "Try again" when the upload has failed before the dialog is gone', async () => {
+      storage.store.mockRejectedValue(new Error('Failed to fetch'))
+      renderCards(older)
+      await open()
+      await move()
+      await save()
+      await waitFor(() => expect(button('Try again')).toHaveFocus())
+    })
+
+    it('back to itself after a cancel, also when a cut saved before could not be stored', async () => {
+      renderCards(older)
+      await open()
+      await move()
+      await save()
+      await fail()
+      await open()
+      await cancel()
+      await waitFor(() => expect(button('Adjust')).toHaveFocus())
+    })
+  })
+})
+
 describe('with a screen reader', () => {
   it('names the group of each option, says nothing of the picture and hides the file input', () => {
     renderCards(older)
@@ -585,9 +771,21 @@ describe('with a screen reader', () => {
     expect(message()).toHaveTextContent('Only JPG or PNG images are accepted.')
   })
 
-  it('explains "Remove image", which is only an icon, with a tooltip', async () => {
+  // Without a layout no text takes any room, as on a narrow picture
+  it.each(['Remove image', 'Change', 'Adjust'])('explains %s with a tooltip when it is only an icon', async (name) => {
     renderCards(older)
-    await user.hover(button('Remove image'))
-    await waitFor(() => expect(screen.getByRole('tooltip')).toHaveTextContent('Remove image'))
+    await user.hover(button(name))
+    await waitFor(() => expect(screen.getByRole('tooltip')).toHaveTextContent(name))
+  })
+
+  it('has no tooltip for a button whose text can be read', async () => {
+    const width = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(40)
+    renderCards(older)
+    await user.hover(button('Change'))
+    await user.hover(button('Adjust'))
+    // Longer than a tooltip waits
+    await act(() => new Promise((resolve) => setTimeout(resolve, 600)))
+    expect(screen.queryByRole('tooltip')).toBeNull()
+    width.mockRestore()
   })
 })

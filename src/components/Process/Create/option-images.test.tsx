@@ -3,10 +3,12 @@ import userEvent, { type UserEvent } from '@testing-library/user-event'
 import type { VotingProcessResponse } from '@vocdoni/api-types'
 import { act, type ReactElement, type ReactNode } from 'react'
 import { Link, Outlet, type Blocker } from 'react-router'
+import type { MockInstance } from 'vitest'
 import {
   cleanup,
   createTestMemoryRouter,
   createTestQueryClient,
+  fireEvent,
   render,
   screen,
   TestRouterProvider,
@@ -15,11 +17,8 @@ import {
 } from '~src/test-utils'
 import { setReactProvidersMock } from '~src/test-utils-react-providers-mock'
 import { Routes } from '~routes'
-import { areaOf, framingOf, OPTION_IMAGE_RATIO } from '~utils/images/geometry'
 import { votingProcessToForm } from './draft-mapping'
 import ProcessCreate from './index'
-import type { ImageFiles } from './OptionImages/slots'
-import { startingArea } from './OptionImages/starting-area'
 import type { useOptionImage } from './OptionImages/useOptionImages'
 
 // The whole wizard, with real dialogs and router
@@ -92,9 +91,11 @@ vi.mock('@dnd-kit/core', async (importOriginal) => {
 
 // jsdom has no canvas
 const prepare = vi.hoisted(() => vi.fn())
+const prepareCut = vi.hoisted(() => vi.fn())
 vi.mock('~utils/images/prepare', async (importOriginal) => ({
   ...(await importOriginal<typeof import('~utils/images/prepare')>()),
   prepareOptionImage: prepare,
+  prepareCut,
 }))
 
 // What the card of each option can do, by its place, for what these tests do without its buttons
@@ -133,6 +134,7 @@ type StorageRequest = { body: FormData; signal: AbortSignal }
 type Upload = { signal: AbortSignal; store: () => Promise<void>; fail: () => Promise<void> }
 let uploads: Upload[]
 let user: UserEvent
+let sizes: MockInstance<() => number>[]
 
 const openWizard = async (draft = draftWith(draftQuestion('Q1', ['A', 'B'])), queryClient?: QueryClient) => {
   api.elections.get.mockResolvedValue(draft)
@@ -167,6 +169,7 @@ const card = (option: string) => {
     root,
     picture: () => root.querySelector('img').getAttribute('src'),
     pick: () => user.upload(root.querySelector<HTMLInputElement>('input[type=file]'), new File(['x'], 'photo.png')),
+    adjust: () => button('Adjust'),
     retry: () => button('Try again'),
     remove: () => user.click(button('Remove image')),
   }
@@ -185,6 +188,26 @@ const drop = async (list: number, from: number, over: number) => {
   const { ids, onDragEnd } = [...dragLists.values()][list]
   await act(async () => onDragEnd({ active: { id: ids[from] }, over: { id: ids[over] } }))
 }
+
+const adjustDialog = () => screen.queryByRole('dialog', { name: 'Adjust the image' })
+const adjusting = (name: string) => within(adjustDialog()).getByRole('button', { name })
+const stage = () => within(adjustDialog()).getByRole('group')
+
+/** Opens the dialog that adjusts an option's image, whose whole is 1200 × 1600. */
+const openAdjust = async (option: string) => {
+  await user.click(card(option).adjust())
+  await waitFor(() => expect(stage().querySelector('img')).not.toBeNull())
+  const whole = stage().querySelector('img')
+  Object.defineProperties(whole, { naturalWidth: { value: 1200 }, naturalHeight: { value: 1600 } })
+  fireEvent.load(whole)
+  await waitFor(() => expect(stage()).toHaveFocus())
+}
+const closeAdjust = async (name: 'Save' | 'Cancel') => {
+  await user.click(adjusting(name))
+  await waitFor(() => expect(adjustDialog()).not.toBeInTheDocument())
+}
+/** Where the image is behind the frame, as its style says. */
+const framed = () => stage().querySelector('img').getAttribute('style')
 
 /** Lets every answer, render and timer that is due go by. */
 const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 50)))
@@ -224,6 +247,12 @@ beforeEach(() => {
   api.elections.update.mockReset().mockResolvedValue(undefined)
   api.elections.get.mockReset()
   prepare.mockReset().mockImplementation(async () => ({ whole: new File([], 'whole'), cut: new File([], 'cut') }))
+  prepareCut.mockReset().mockImplementation(async () => new File(['its new cut'], 'cut'))
+  // The dialog that adjusts an image reads it back, and needs some room to draw it
+  vi.stubGlobal('fetch', async () => ({ ok: true, blob: async () => new Blob(['the whole image']) }))
+  sizes = (['offsetWidth', 'offsetHeight'] as const).map((side) =>
+    vi.spyOn(HTMLElement.prototype, side, 'get').mockReturnValue(400)
+  )
   URL.createObjectURL = () => 'blob:cut'
   URL.revokeObjectURL = () => {}
   auth.bearedFetch.mockReset().mockImplementation((path: string, { body, signal }: Partial<StorageRequest> = {}) => {
@@ -248,6 +277,11 @@ beforeEach(() => {
   vi.mocked(console.error).mockImplementation((...args: unknown[]) => {
     if (args[0] !== 'Error uploading image:') log(...args)
   })
+})
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  sizes.forEach((size) => size.mockRestore())
 })
 
 describe('an image that is uploading ends in its own option', () => {
@@ -339,14 +373,14 @@ it('shows the very cut that is sent, then the stored one, and saves both URLs in
 })
 
 describe('an adjusted image', () => {
-  const area = { x: 0.1, y: 0.25, width: 0.5, height: 0.5 }
+  const area = { x: 0.25, y: 0.5, width: 0.5, height: 0.28125 }
   const adjusted = { ...older, area }
 
-  const adjust = async (files: Pick<ImageFiles, 'area'>) => {
-    const cut = new File(['its new cut'], 'cut')
-    await act(async () => optionImages.get('0.0').adjust({ whole: older.default, cut, ...files }))
+  const save = async () => {
+    await closeAdjust('Save')
+    // The cut goes alone
     const { body } = auth.bearedFetch.mock.lastCall[1]
-    expect(body.getAll('file').map(({ size }: File) => size)).toEqual([cut.size])
+    expect(body.getAll('file').map(({ size }: File) => size)).toEqual(['its new cut'.length])
     await uploads.at(-1).store()
   }
   const savedImage = async () => {
@@ -358,25 +392,38 @@ describe('an adjusted image', () => {
 
   it('is saved with its area over the same whole image, and is as it was when the draft is opened again', async () => {
     await openWizard(draftWith(draftQuestion('Q1', ['A', 'B'], { image: older })))
-    await adjust({ area })
+    await openAdjust('A')
+    await user.click(adjusting('Zoom in'))
+    act(() => stage().focus())
+    await user.keyboard('{Shift>}{ArrowDown}{ArrowRight}{/Shift}')
+    const chosen = framed()
+    await save()
     expect(card('A').picture()).toBe(storedImage(1).thumbnail)
 
-    const image = { default: older.default, thumbnail: storedImage(1).thumbnail, area }
-    expect(await savedImage()).toStrictEqual(image)
+    // The automatic cut is 1200 × 900 at 140 px. Zoomed by 1.2 around its middle, and moved by a tenth of its width
+    const [x, y, width, height] = [0, 140 + 75 - 100, 1000, 750]
+    const image = {
+      default: older.default,
+      thumbnail: storedImage(1).thumbnail,
+      area: {
+        x,
+        y: expect.closeTo(y / 1600, 4),
+        width: expect.closeTo(width / 1200, 4),
+        height: expect.closeTo(height / 1600, 4),
+      },
+    }
+    const saved = await savedImage()
+    expect(saved).toStrictEqual(image)
     const { questions } = structuredClone(api.elections.update.mock.lastCall[1])
     cleanup()
 
     await openWizard(draftWith(...questions))
     expect(card('A').picture()).toBe(image.thumbnail)
-    const size = { width: 1600, height: 1200 }
-    const start = startingArea(optionImages.get('0.0').image, size, OPTION_IMAGE_RATIO)
-    expect(areaOf(size, OPTION_IMAGE_RATIO, framingOf(size, OPTION_IMAGE_RATIO, start))).toEqual({
-      x: 160,
-      y: 300,
-      width: 800,
-      height: 600,
-    })
-    expect(await savedImage()).toStrictEqual(image)
+    await openAdjust('A')
+    const numbers = (style: string) => style.match(/-?[\d.]+(?=px)/g).map(Number)
+    numbers(framed()).forEach((side, index) => expect(side).toBeCloseTo(numbers(chosen)[index], 0))
+    await closeAdjust('Cancel')
+    expect(await savedImage()).toStrictEqual(saved)
   })
 
   it('has no area any more once it is changed for another', async () => {
@@ -390,7 +437,9 @@ describe('an adjusted image', () => {
   it('has a new cut and no area once it goes back to the automatic one', async () => {
     await openWizard(draftWith(draftQuestion('Q1', ['A', 'B'], { image: adjusted })))
 
-    await adjust({})
+    await openAdjust('A')
+    await user.click(adjusting('Reset'))
+    await save()
 
     expect(await savedImage()).toStrictEqual({ default: older.default, thumbnail: storedImage(1).thumbnail })
   })
@@ -905,6 +954,24 @@ describe('doing something else while Publish waits', () => {
     expect(publishDialog()).not.toBeInTheDocument()
     // The image is there, and Publish can be pressed again
     expect(card('A').picture()).toBe(storedImage(1).thumbnail)
+    expect(publishButton()).toBeEnabled()
+  })
+
+  it('ends the wait when "Adjust" is pressed on another option', async () => {
+    await openWizard(draftWith(draftQuestion('Q1', ['A', 'B'], { image: older })))
+    const image = await upload('A')
+    await publish()
+    await waitFor(() => expect(publishButton()).toBeDisabled())
+
+    await openAdjust('B')
+    await image.store()
+    await settle()
+    expect(publishDialog()).not.toBeInTheDocument()
+
+    // Nor once it is closed
+    await closeAdjust('Cancel')
+    await settle()
+    expect(publishDialog()).not.toBeInTheDocument()
     expect(publishButton()).toBeEnabled()
   })
 

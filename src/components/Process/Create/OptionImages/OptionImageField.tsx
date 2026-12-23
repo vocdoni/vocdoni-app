@@ -1,6 +1,7 @@
 import {
   Box,
   Button,
+  type ButtonProps,
   Card,
   Flex,
   type FlexProps,
@@ -15,13 +16,22 @@ import {
 import { type ReactNode, type Ref, type RefObject, useEffect, useId, useRef, useState } from 'react'
 import { type FileRejection, useDropzone } from 'react-dropzone'
 import { useTranslation } from 'react-i18next'
-import { AddImageIcon, CloseIcon, ReplaceImageIcon, RetryIcon, WarningIcon } from '~theme/icons'
+import {
+  AddImageIcon,
+  AdjustImageIcon,
+  CloseIcon,
+  type IconType,
+  ReplaceImageIcon,
+  RetryIcon,
+  WarningIcon,
+} from '~theme/icons'
 import { imageAccept, type ImageProblem, imageProblemMessage, imageProblemOf } from '~components/Layout/image-problems'
 import { InlineLoader } from '~components/ui/Loader'
 import { Tooltip } from '~components/ui/Tooltip'
 import { chakraProps } from '~utils/chakraProps'
 import { automaticCut, OPTION_IMAGE_RATIO, SHARP_WIDTH } from '~utils/images/geometry'
 import { MAX_IMAGE_BYTES } from '~utils/images/prepare'
+import { AdjustImageDialog } from './AdjustImageDialog'
 import { retryButtonId, useOptionImage } from './useOptionImages'
 
 type OptionImageFieldProps = {
@@ -34,9 +44,15 @@ type OptionImageFieldProps = {
 /** The inside of an option's card: its image as voters will see it, what has happened to it, and the texts. */
 export const OptionImageField = ({ questionIndex, optionIndex, children }: OptionImageFieldProps) => {
   const { t } = useTranslation()
-  const { image, slot, slotId, pick, retry, remove } = useOptionImage(questionIndex, optionIndex)
+  const { image, slot, slotId, pick, beginAdjusting, adjust, retry, remove } = useOptionImage(
+    questionIndex,
+    optionIndex
+  )
   const { refused, refuse, acceptAgain } = useRefusedFile()
+  const styles = useChoiceStyles()
   const messageId = useId()
+  const [isAdjusting, setIsAdjusting] = useState(false)
+  const hasSaved = useRef(false)
 
   const isUploading = slot.status === 'uploading'
   const hasFailed = slot.status === 'failed'
@@ -63,9 +79,18 @@ export const OptionImageField = ({ questionIndex, optionIndex, children }: Optio
     noClick: true,
     noKeyboard: true,
   })
-  const { nextStep, holdFocus } = useHeldFocus(rootRef, { isUploading, hasPicture: !!picture })
+  const { tileRef, adjustRef, retryRef, nextStep, holdFocus } = useHeldFocus(rootRef, {
+    isUploading,
+    hasPicture: !!picture,
+  })
   const { isSmall, ...measured } = useSmallPicture(picture)
 
+  const onAdjust = () => {
+    beginAdjusting()
+    acceptAgain()
+    hasSaved.current = false
+    setIsAdjusting(true)
+  }
   const onRetry = () => {
     holdFocus()
     acceptAgain()
@@ -114,16 +139,27 @@ export const OptionImageField = ({ questionIndex, optionIndex, children }: Optio
               )}
               {!isUploading && (
                 <HStack position='absolute' bottom='2' right='2' gap='1.5'>
-                  <Button ref={hasFailed ? undefined : nextStep} size='xs' variant='over-media' onClick={open}>
-                    <Icon as={ReplaceImageIcon} />
-                    {t('image_upload.change', { defaultValue: 'Change' })}
-                  </Button>
+                  {image && (
+                    <PictureButton
+                      ref={adjustRef}
+                      css={styles.adjustButton}
+                      icon={AdjustImageIcon}
+                      label={t('image_upload.adjust', { defaultValue: 'Adjust' })}
+                      onClick={onAdjust}
+                    />
+                  )}
+                  <PictureButton
+                    css={styles.changeButton}
+                    icon={ReplaceImageIcon}
+                    label={t('image_upload.change', { defaultValue: 'Change' })}
+                    onClick={open}
+                  />
                   <RemoveButton onClick={onRemove} />
                 </HStack>
               )}
             </Picture>
           ) : (
-            <UploadTile ref={nextStep} isDragging={isDragActive} isPreparing={isUploading} onClick={open} />
+            <UploadTile ref={tileRef} isDragging={isDragActive} isPreparing={isUploading} onClick={open} />
           )}
         </Box>
         {problem && (
@@ -133,7 +169,7 @@ export const OptionImageField = ({ questionIndex, optionIndex, children }: Optio
             </Note>
             {hasFailed && (
               <Button
-                ref={nextStep}
+                ref={retryRef}
                 id={retryButtonId(slotId)}
                 aria-describedby={messageId}
                 size='xs'
@@ -155,6 +191,18 @@ export const OptionImageField = ({ questionIndex, optionIndex, children }: Optio
           </Note>
         )}
       </Box>
+      {/* Out of the drop area: what is dropped on the dialog would reach it, as React's events do */}
+      {isAdjusting && (
+        <AdjustImageDialog
+          image={image}
+          finalFocusEl={() => (hasSaved.current ? nextStep() : adjustRef.current) ?? rootRef.current}
+          onClose={() => setIsAdjusting(false)}
+          onSave={(files) => {
+            hasSaved.current = true
+            adjust(files)
+          }}
+        />
+      )}
     </>
   )
 }
@@ -178,13 +226,18 @@ const useHeldFocus = (
   group: RefObject<HTMLElement>,
   { isUploading, hasPicture }: { isUploading: boolean; hasPicture: boolean }
 ) => {
-  const nextStep = useRef<HTMLButtonElement>(null)
+  const tileRef = useRef<HTMLButtonElement>(null)
+  const adjustRef = useRef<HTMLButtonElement>(null)
+  const retryRef = useRef<HTMLButtonElement>(null)
+  /** The first thing to do in the card. There is none while an image uploads. */
+  const nextStep = () => retryRef.current ?? adjustRef.current ?? tileRef.current
+
   useEffect(() => {
     if (isUploading || document.activeElement !== group.current) return
-    nextStep.current?.focus({ preventScroll: true })
+    nextStep()?.focus({ preventScroll: true })
   }, [group, isUploading, hasPicture])
 
-  return { nextStep, holdFocus: () => group.current.focus({ preventScroll: true }) }
+  return { tileRef, adjustRef, retryRef, nextStep, holdFocus: () => group.current.focus({ preventScroll: true }) }
 }
 
 /** Whether voters may see the picture blurred. It is known once it has loaded: until then its size is 0. */
@@ -235,6 +288,32 @@ const Picture = ({ src, isFaded, imageRef, onLoad, children }: PictureProps) => 
 const PictureScrim = ({ children }: { children: ReactNode }) => <Box css={useChoiceStyles().imageScrim}>{children}</Box>
 
 const useChoiceStyles = () => useSlotRecipe({ key: 'QuestionChoice' })({ context: 'editor', layout: 'grid' })
+
+type PictureButtonProps = Omit<ButtonProps, 'children'> & {
+  ref?: Ref<HTMLButtonElement>
+  icon: IconType
+  label: string
+}
+
+/** A button over the picture. On a narrow one it is only its icon (`QuestionChoice`), and a tooltip says what it does. */
+const PictureButton = ({ icon, label, ...props }: PictureButtonProps) => {
+  const labelRef = useRef<HTMLSpanElement>(null)
+  const [isReadable, setIsReadable] = useState(false)
+  return (
+    <Tooltip
+      content={label}
+      showArrow
+      // Hidden and not kept closed: coming from another tooltip, it opens whatever its `open` says
+      contentProps={{ hidden: isReadable || undefined }}
+      onOpenChange={({ open }) => open && setIsReadable(labelRef.current.offsetWidth > 0)}
+    >
+      <Button aria-label={label} size='xs' variant='over-media' {...props}>
+        <Icon as={icon} />
+        <span ref={labelRef}>{label}</span>
+      </Button>
+    </Tooltip>
+  )
+}
 
 const RemoveButton = ({ onClick }: { onClick: () => void }) => {
   const { t } = useTranslation()
