@@ -228,9 +228,6 @@ const colors = defineSemanticTokens.colors({
       DEFAULT: {
         value: '{colors.gray.800}',
       },
-      border: {
-        value: '{colors.gray.600}',
-      },
       rule: {
         value: '{colors.whiteAlpha.300}',
       },
