@@ -77,11 +77,7 @@ export const NewMembers = ({ table, records, rows, title, labelOf, fields }: Che
                       {record.memberNumber}
                     </Text>
                   )}
-                  {(field === 'name' || field === 'surname') && (
-                    <Text textStyle='body-strong' truncate>
-                      {record[field]}
-                    </Text>
-                  )}
+                  {(field === 'name' || field === 'surname') && <Text textStyle='body-strong'>{record[field]}</Text>}
                   {(field === 'email' || field === 'phone' || field === 'birthDate') && (
                     <Text
                       textStyle={field === 'birthDate' ? 'figure' : 'body-sm'}
@@ -152,7 +148,7 @@ export const ChangedMembers = ({ table, records, rows, title, labelOf, fields, t
               )}
               {hasName && (
                 <Table.Cell>
-                  <Text textStyle='body-strong' truncate>
+                  <Text textStyle='body-strong'>
                     {displayName(record) || t('members.import.check.no_name', { defaultValue: 'No name' })}
                   </Text>
                 </Table.Cell>

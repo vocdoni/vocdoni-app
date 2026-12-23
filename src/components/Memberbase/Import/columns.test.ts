@@ -42,6 +42,10 @@ describe('splitFullName', () => {
     expect(splitFullName('Van Morrison', 'surname-first')).toEqual({ name: 'Morrison', surname: 'Van' })
   })
 
+  it('splits a surname alone, "de la Fuente", as the name "de" and the surname "la Fuente"', () => {
+    expect(splitFullName('de la Fuente', 'name-first')).toEqual({ name: 'de', surname: 'la Fuente' })
+  })
+
   it('keeps a second name after María with the first name', () => {
     expect(splitFullName('María del Carmen Ruiz', 'name-first')).toEqual({ name: 'María del Carmen', surname: 'Ruiz' })
     expect(splitFullName('Maria Pilar Puig', 'name-first')).toEqual({ name: 'Maria Pilar', surname: 'Puig' })

@@ -25,7 +25,7 @@ export const MemberLabelTags = ({ member }: { member: Member }) => {
     <Flex gap='1' align='center' minW='0'>
       {shown.map((label) => (
         // A long name is capped and gives way with an ellipsis; the "and N more" tag beside it keeps its width
-        <Tag.Root key={label.id} minW='0' maxW='24'>
+        <Tag.Root key={label.id} minW='0' maxW='24' title={label.name}>
           <Tag.Label truncate minW='0'>
             {label.name}
           </Tag.Label>

@@ -106,166 +106,169 @@ export const LabelsBox = ({ labels, max, choice, onChange, plan }: LabelsBoxProp
   }
 
   return (
-    <Card.Root variant='section' size='sm' as='section' gap='4' aria-label={title}>
-      <Flex justify='space-between' align='center' gap='3'>
-        <Checkbox.Root
-          checked={open}
-          onCheckedChange={({ checked }) => {
-            setOpen(!!checked)
-            if (!checked) onChange({ labelIds: [], newName: null, scope: choice.scope })
-          }}
-        >
-          <Checkbox.HiddenInput />
-          <Checkbox.Control />
-          <Checkbox.Label>{title}</Checkbox.Label>
-        </Checkbox.Root>
-        <Text textStyle='caption' color='fg.subtle'>
-          {t('members.import.labels.optional', { defaultValue: 'Optional' })}
-        </Text>
-      </Flex>
+    <Card.Root variant='section' size='sm' as='section' aria-label={title}>
+      <Stack gap='4'>
+        <Flex justify='space-between' align='center' gap='3'>
+          <Checkbox.Root
+            checked={open}
+            onCheckedChange={({ checked }) => {
+              setOpen(!!checked)
+              if (!checked) onChange({ labelIds: [], newName: null, scope: choice.scope })
+            }}
+          >
+            <Checkbox.HiddenInput />
+            <Checkbox.Control />
+            <Checkbox.Label>{title}</Checkbox.Label>
+          </Checkbox.Root>
+          <Text textStyle='caption' color='fg.subtle'>
+            {t('members.import.labels.optional', { defaultValue: 'Optional' })}
+          </Text>
+        </Flex>
 
-      {open && (
-        <>
-          <Grid templateColumns={{ base: 'minmax(0, 1fr)', md: 'minmax(0, 3fr) minmax(0, 2fr)' }} gap='6'>
-            <Stack gap='4'>
-              <Fieldset.Root size='sm'>
-                <Fieldset.Legend>{t('members.import.labels.which', { defaultValue: 'Which labels' })}</Fieldset.Legend>
-                {labels.length === 0 && (
-                  <Fieldset.HelperText>
-                    {t('members.import.labels.none', {
-                      defaultValue: 'You have no labels yet. Tick “A new one” to make one.',
-                    })}
-                  </Fieldset.HelperText>
-                )}
-                {(plan.freeForBox === 1 || plan.freeForBox === 2) && (
-                  <Fieldset.HelperText>
-                    {t('members.import.labels.slots', {
-                      count: plan.freeForBox,
-                      max,
-                      defaultValue_one: '1 of {{max}} labels free',
-                      defaultValue_other: '{{count}} of {{max}} labels free',
-                    })}
-                  </Fieldset.HelperText>
-                )}
-                <LabelPills labels={labels} selected={choice.labelIds} onToggle={toggleLabel}>
-                  {(plan.freeForBox > 0 || choice.newName !== null) && (
-                    <Checkbox.Root
-                      layout='pill'
-                      checked={choice.newName !== null}
-                      onCheckedChange={() => {
-                        setNameBlurred(false)
-                        onChange({ ...choice, newName: choice.newName === null ? '' : null })
-                      }}
-                    >
-                      <Checkbox.HiddenInput />
-                      <Checkbox.Control />
-                      <Checkbox.Label>
-                        {t('members.import.labels.new_label', { defaultValue: 'A new one' })}
-                      </Checkbox.Label>
-                    </Checkbox.Root>
+        {open && (
+          <>
+            <Grid templateColumns={{ base: 'minmax(0, 1fr)', md: 'minmax(0, 3fr) minmax(0, 2fr)' }} gap='6'>
+              <Stack gap='4'>
+                <Fieldset.Root size='sm'>
+                  <Fieldset.Legend>
+                    {t('members.import.labels.which', { defaultValue: 'Which labels' })}
+                  </Fieldset.Legend>
+                  {labels.length === 0 && (
+                    <Fieldset.HelperText>
+                      {t('members.import.labels.none', {
+                        defaultValue: 'You have no labels yet. Tick “A new one” to make one.',
+                      })}
+                    </Fieldset.HelperText>
                   )}
-                </LabelPills>
-                {plan.freeForBox === 0 && choice.newName === null && (
-                  <Fieldset.HelperText>
-                    {t('members.import.labels.no_room_hint', {
-                      defaultValue: 'You have no free labels. Delete one under Labels to create another.',
-                    })}
-                  </Fieldset.HelperText>
+                  {(plan.freeForBox === 1 || plan.freeForBox === 2) && (
+                    <Fieldset.HelperText>
+                      {t('members.import.labels.slots', {
+                        count: plan.freeForBox,
+                        max,
+                        defaultValue_one: '1 of {{max}} labels free',
+                        defaultValue_other: '{{count}} of {{max}} labels free',
+                      })}
+                    </Fieldset.HelperText>
+                  )}
+                  <LabelPills labels={labels} selected={choice.labelIds} onToggle={toggleLabel}>
+                    {(plan.freeForBox > 0 || choice.newName !== null) && (
+                      <Checkbox.Root
+                        layout='pill'
+                        checked={choice.newName !== null}
+                        onCheckedChange={() => {
+                          setNameBlurred(false)
+                          onChange({ ...choice, newName: choice.newName === null ? '' : null })
+                        }}
+                      >
+                        <Checkbox.HiddenInput />
+                        <Checkbox.Control />
+                        <Checkbox.Label>
+                          {t('members.import.labels.new_label', { defaultValue: 'A new one' })}
+                        </Checkbox.Label>
+                      </Checkbox.Root>
+                    )}
+                  </LabelPills>
+                  {plan.freeForBox === 0 && choice.newName === null && (
+                    <Fieldset.HelperText>
+                      {t('members.import.labels.no_room_hint', {
+                        defaultValue: 'You have no free labels. Delete one under Labels to create another.',
+                      })}
+                    </Fieldset.HelperText>
+                  )}
+                </Fieldset.Root>
+
+                {choice.newName !== null && (
+                  <Field.Root invalid={!!shownError}>
+                    <Field.Label>
+                      {t('members.import.labels.name', { defaultValue: 'Name of the new label' })}
+                    </Field.Label>
+                    <Input
+                      size='sm'
+                      maxW='xs'
+                      value={newName}
+                      placeholder={t('members.import.labels.name_placeholder', {
+                        defaultValue: 'For example, New members 2026',
+                      })}
+                      onChange={(event) => onChange({ ...choice, newName: event.target.value })}
+                      onBlur={() => setNameBlurred(true)}
+                    />
+                    {shownError && <Field.ErrorText>{labelNameErrorMessage(t, shownError)}</Field.ErrorText>}
+                  </Field.Root>
                 )}
-              </Fieldset.Root>
-
-              {choice.newName !== null && (
-                <Field.Root invalid={!!shownError}>
-                  <Field.Label>
-                    {t('members.import.labels.name', { defaultValue: 'Name of the new label' })}
-                  </Field.Label>
-                  <Input
-                    size='sm'
-                    maxW='xs'
-                    value={newName}
-                    placeholder={t('members.import.labels.name_placeholder', {
-                      defaultValue: 'For example, New members 2026',
+                {choice.newName !== null && plan.noRoom && (
+                  <Text role='alert' textStyle='body-sm' color='fg.error'>
+                    {t('members.import.labels.no_room', {
+                      defaultValue: 'There is no room for this label. Delete one under Labels first.',
                     })}
-                    onChange={(event) => onChange({ ...choice, newName: event.target.value })}
-                    onBlur={() => setNameBlurred(true)}
-                  />
-                  {shownError && <Field.ErrorText>{labelNameErrorMessage(t, shownError)}</Field.ErrorText>}
-                </Field.Root>
-              )}
-              {choice.newName !== null && plan.noRoom && (
-                <Text role='alert' textStyle='body-sm' color='fg.error'>
-                  {t('members.import.labels.no_room', {
-                    defaultValue: 'There is no room for this label. Delete one under Labels first.',
-                  })}
-                </Text>
-              )}
-            </Stack>
+                  </Text>
+                )}
+              </Stack>
 
-            {total > 0 && (
-              <Fieldset.Root size='sm'>
-                <Fieldset.Legend>{t('members.import.labels.who', { defaultValue: 'Who gets them' })}</Fieldset.Legend>
-                <RadioGroup.Root
-                  value={plan.scope}
-                  onValueChange={({ value }) => onChange({ ...choice, scope: value === 'all' ? 'all' : 'new' })}
-                >
-                  <Stack gap='2'>
-                    {news === total ? (
-                      <ScopeItem
-                        value='new'
-                        label={t('members.import.labels.scope_every', {
-                          count: total,
-                          defaultValue_one: 'The 1 member in the file is new',
-                          defaultValue_other: 'All {{count}} members in the file are new',
-                        })}
-                      />
-                    ) : news === 0 ? (
-                      <ScopeItem
-                        value='all'
-                        label={t('members.import.labels.scope_existing', {
-                          count: total,
-                          defaultValue_one: 'The 1 member in the file',
-                          defaultValue_other: 'All {{count}} members in the file',
-                        })}
-                      />
-                    ) : (
-                      <>
+              {total > 0 && (
+                <Fieldset.Root size='sm'>
+                  <Fieldset.Legend>{t('members.import.labels.who', { defaultValue: 'Who gets them' })}</Fieldset.Legend>
+                  <RadioGroup.Root
+                    value={plan.scope}
+                    onValueChange={({ value }) => onChange({ ...choice, scope: value === 'all' ? 'all' : 'new' })}
+                  >
+                    <Stack gap='2'>
+                      {news === total ? (
                         <ScopeItem
                           value='new'
-                          label={t('members.import.labels.scope_new', {
-                            count: news,
-                            defaultValue_one: 'Only the 1 new member',
-                            defaultValue_other: 'Only the {{count}} new members',
+                          label={t('members.import.labels.scope_every', {
+                            count: total,
+                            defaultValue_one: 'The 1 member in the file is new',
+                            defaultValue_other: 'All {{count}} members in the file are new',
                           })}
                         />
+                      ) : news === 0 ? (
                         <ScopeItem
                           value='all'
-                          label={t('members.import.labels.scope_all', {
+                          label={t('members.import.labels.scope_existing', {
                             count: total,
                             defaultValue_one: 'The 1 member in the file',
-                            defaultValue_other: 'All {{count}} in the file: the new ones and the ones you already have',
+                            defaultValue_other: 'All {{count}} members in the file',
                           })}
                         />
-                      </>
-                    )}
-                  </Stack>
-                </RadioGroup.Root>
-                {plan.scope === 'all' && (
-                  <Fieldset.HelperText>
-                    {t('members.import.labels.only_added', {
-                      defaultValue: 'Labels are only added: nothing is taken off a member.',
-                    })}
-                  </Fieldset.HelperText>
-                )}
-              </Fieldset.Root>
-            )}
-          </Grid>
-        </>
-      )}
+                      ) : (
+                        <>
+                          <ScopeItem
+                            value='new'
+                            label={t('members.import.labels.scope_new', {
+                              count: news,
+                              defaultValue_one: 'Only the 1 new member',
+                              defaultValue_other: 'Only the {{count}} new members',
+                            })}
+                          />
+                          <ScopeItem
+                            value='all'
+                            label={t('members.import.labels.scope_all', {
+                              count: total,
+                              defaultValue_one: 'The 1 member in the file',
+                              defaultValue_other:
+                                'All {{count}} in the file: the new ones and the ones you already have',
+                            })}
+                          />
+                        </>
+                      )}
+                    </Stack>
+                  </RadioGroup.Root>
+                  {plan.scope === 'all' && (
+                    <Fieldset.HelperText>
+                      {t('members.import.labels.only_added', {
+                        defaultValue: 'Labels are only added: nothing is taken off a member.',
+                      })}
+                    </Fieldset.HelperText>
+                  )}
+                </Fieldset.Root>
+              )}
+            </Grid>
+          </>
+        )}
+      </Stack>
 
-      {/* The live region stays mounted so its first sentence is announced; `contents` keeps it out of the gap */}
-      <Box aria-live='polite' display='contents'>
-        {counts.length > 0 && <Footnote pt='3'>{sentence}</Footnote>}
-      </Box>
+      {/* The live region stays mounted so its first sentence is announced; empty, it takes no space */}
+      <Box aria-live='polite'>{counts.length > 0 && <Footnote pt='7'>{sentence}</Footnote>}</Box>
     </Card.Root>
   )
 }
