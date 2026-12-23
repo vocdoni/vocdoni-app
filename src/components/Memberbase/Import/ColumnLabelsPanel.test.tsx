@@ -50,7 +50,7 @@ describe('ColumnLabelsPanel', () => {
     )
   })
 
-  it('says how many values are left out, that there is no room, and how many labels are free', () => {
+  it('says how many values are left out, that there is no room, and that no more labels can be created', () => {
     panel()
 
     expect(screen.getByText('And 2 more values, with few members. They get no label.')).toBeInTheDocument()
