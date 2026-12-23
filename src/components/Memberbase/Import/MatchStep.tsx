@@ -481,7 +481,7 @@ export const MatchStep = ({
                 <Table.Cell colSpan={4} display={{ base: 'block', md: 'table-cell' }}>
                   <Flex align='center' gap='3' wrap='wrap'>
                     <Icon as={InfoIcon} color='fg.muted' flexShrink={0} aria-hidden />
-                    <Text textStyle='body-sm' color='fg.muted' flex='1' minW='0'>
+                    <Text textStyle='body-sm' color='fg.muted' flex='1' minW='0' className='ph-no-capture'>
                       {foldedCopy}
                     </Text>
                     <Button

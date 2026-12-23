@@ -1,4 +1,4 @@
-import { List, Text } from '@chakra-ui/react'
+import { chakra, List, Text } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
 import { ConfirmDialog, type ConfirmDialogProps } from '~components/ui/ConfirmDialog'
 import { useLabels } from '~queries/labels'
@@ -32,13 +32,16 @@ export const UndoImportDialog = ({ record, hadLabels, onConfirm, pending, ...dia
       {...dialogProps}
       title={t('members.import.undo.title', { defaultValue: 'Undo the import of {{date}}?', date })}
       description={
-        record.source?.name
-          ? t('members.import.undo.description', {
-              defaultValue: '“{{file}}”, {{when}}.',
-              file: record.source.name,
-              when,
-            })
-          : t('members.import.undo.description_no_file', { defaultValue: 'Imported on {{when}}.', when })
+        // ph-no-capture: the file name can be personal, as the import view's
+        <chakra.span className='ph-no-capture'>
+          {record.source?.name
+            ? t('members.import.undo.description', {
+                defaultValue: '“{{file}}”, {{when}}.',
+                file: record.source.name,
+                when,
+              })
+            : t('members.import.undo.description_no_file', { defaultValue: 'Imported on {{when}}.', when })}
+        </chakra.span>
       }
       warning={t('members.import.undo.warning', {
         defaultValue:

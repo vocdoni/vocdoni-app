@@ -50,7 +50,8 @@ Env is runtime-injected (see `src/app-env-build.ts`), so a single Docker image w
    the row's label toggles (`Members/MemberLabels.tsx`), the incomplete-email hint and its tooltip
    (`Members/IncompleteEmail.tsx`), the add members to census dialog's rows and empty search line
    (`Members/AddMembersToCensusDialog.tsx`), the review queue and its per-member sheet
-   (`Members/ReviewQueue.tsx`, `Members/ReviewSheet.tsx`), the file name and time line of an import's view
+   (`Members/ReviewQueue.tsx`, `Members/ReviewSheet.tsx`), the census toasts that name a new member
+   (`Members/useMemberForm.ts`), the file name and time line of an import's view
    (`Members/ViewHeader.tsx`), and the import wizard: the column names and sample values (`Import/MatchStep.tsx`), the
    check step's review cards and member tables (`Import/CheckReviewCard.tsx`, `Import/CheckMembers.tsx`), the file
    name and the header row picker (`Import/FileSummary.tsx`), a column's labels (`Import/ColumnLabelsPanel.tsx`), the

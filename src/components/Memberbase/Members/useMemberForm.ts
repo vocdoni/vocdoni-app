@@ -286,16 +286,21 @@ export const useMemberForm = ({
           isClosable: true,
         })
       } else {
-        const title = census?.title
-          ? t('members.new.census_add_failed', {
-              defaultValue: 'You added {{name}}, but not to “{{census}}”.',
-              name: [name, surname].filter(Boolean).join(' '),
-              census: census.title,
-            })
-          : t('members.new.census_add_failed_unnamed', {
-              defaultValue: 'You added {{name}}, but not to this census.',
-              name: [name, surname].filter(Boolean).join(' '),
-            })
+        // ph-no-capture: the title names the member, as the success toast's does
+        const title = createElement(
+          'span',
+          { className: 'ph-no-capture' },
+          census?.title
+            ? t('members.new.census_add_failed', {
+                defaultValue: 'You added {{name}}, but not to “{{census}}”.',
+                name: [name, surname].filter(Boolean).join(' '),
+                census: census.title,
+              })
+            : t('members.new.census_add_failed_unnamed', {
+                defaultValue: 'You added {{name}}, but not to this census.',
+                name: [name, surname].filter(Boolean).join(' '),
+              })
+        )
         if (join.error) {
           showCensusWriteError(join.error, title)
         } else {

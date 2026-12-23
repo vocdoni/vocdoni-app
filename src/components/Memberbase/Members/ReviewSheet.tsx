@@ -377,7 +377,7 @@ export const ReviewSheet = ({ item, onClose, onAnswered, finalFocusEl }: ReviewS
             {kickerText(item.reason)}
           </Text>
           <Heading as='h3' ref={questionRef} tabIndex={-1} textStyle='section-title'>
-            {questionText(item, candidate)}
+            <chakra.span className='ph-no-capture'>{questionText(item, candidate)}</chakra.span>
           </Heading>
           {candidates.length > 1 && (
             <RadioCard.Root
@@ -477,7 +477,7 @@ export const ReviewSheet = ({ item, onClose, onAnswered, finalFocusEl }: ReviewS
             {candidate?.id && (
               <ChoiceButton
                 title={t('members.review.answer_same', { defaultValue: 'Yes, it’s the same member' })}
-                description={sameHint(item, renamedTo)}
+                description={<chakra.span className='ph-no-capture'>{sameHint(item, renamedTo)}</chakra.span>}
                 loading={pending === 'update'}
                 disabled={busy}
                 onClick={() => answer({ action: 'update', memberId: candidate.id })}
@@ -485,10 +485,14 @@ export const ReviewSheet = ({ item, onClose, onAnswered, finalFocusEl }: ReviewS
             )}
             <ChoiceButton
               title={createTitle}
-              description={t('members.review.answer_new_hint', {
-                file: memberAlias(item.member),
-                defaultValue: '{{file}} joins your list as a new member, with the details from the file.',
-              })}
+              description={
+                <chakra.span className='ph-no-capture'>
+                  {t('members.review.answer_new_hint', {
+                    file: memberAlias(item.member),
+                    defaultValue: '{{file}} joins your list as a new member, with the details from the file.',
+                  })}
+                </chakra.span>
+              }
               loading={pending === 'create'}
               disabled={busy}
               onClick={() => answer({ action: 'create' })}
