@@ -1000,16 +1000,16 @@ describe('MembersTable labels, filters and census', () => {
     expect(screen.getByRole('columnheader', { name: 'Labels' })).toBeInTheDocument()
   })
 
-  it('shows the two rarest labels of a member, and "and N more" naming the rest on hover', async () => {
+  it('shows the rarest label of a member, and "and N more" naming the rest on hover', async () => {
     const user = userEvent.setup()
     renderMembers('/admin/memberbase/members/1', {}, [{ ...members[0], labels: ['l2', 'l3', 'l1'] }])
 
     expect(screen.getByText('Board')).toBeInTheDocument()
-    expect(screen.getByText('Treasury')).toBeInTheDocument()
+    expect(screen.queryByText('Treasury')).not.toBeInTheDocument()
     expect(screen.queryByText('Volunteers')).not.toBeInTheDocument()
-    await user.hover(screen.getByText('and 1 more'))
+    await user.hover(screen.getByText('and 2 more'))
 
-    expect(await screen.findByRole('tooltip')).toHaveTextContent('Volunteers')
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Treasury, Volunteers')
   })
 
   it('names the labels in the title, and hides the vote button, while the list is filtered', () => {
