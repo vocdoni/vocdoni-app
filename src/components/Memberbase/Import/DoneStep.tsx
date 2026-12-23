@@ -28,6 +28,10 @@ export type ImportedLabel = { id: string; name: string; members: number; created
 
 export type NextAction = 'return' | 'members' | 'new_members' | 'import_view' | 'review' | 'labelled'
 
+// The backend's own words for a failed import's rollback, in the job's errors
+const ROLLING_BACK = 'import failed and is being rolled back'
+const KEPT_MEMBER = /^member (\S+) was edited after the import/
+
 type DoneStepProps = {
   jobId: string
   table: FileTable
@@ -207,8 +211,12 @@ export const DoneStep = ({
         ? t('members.import.done.back_to_vote', { defaultValue: 'Back to the vote' })
         : t('members.import.done.back', { defaultValue: 'Go back' })
 
-  // The upsert job is all or nothing: a failed job wrote no row, so the file can be sent again
+  // The upsert job is all or nothing: a failed job wrote no row, so the file can be sent again, once its rollback
+  // has settled. The job's first error says whether the rollback is still running, and the errors name the members it
+  // left as they are.
   if (job.failed) {
+    const rollingBack = job.errors[0]?.startsWith(ROLLING_BACK) ?? false
+    const keptMembers = job.errors.flatMap((error) => error.match(KEPT_MEMBER)?.[1] ?? [])
     return (
       <Card.Root variant='section' size='sm' gap='4' alignItems='flex-start'>
         <Icon as={ErrorIcon} boxSize='icon.xl' color='fg.error' aria-hidden />
@@ -216,21 +224,54 @@ export const DoneStep = ({
           {t('members.import.done.not_imported_heading', { defaultValue: 'It could not be imported' })}
         </Heading>
         <Stack gap='1' role='alert'>
-          <Text color='fg.muted'>
-            {unchangedTotal !== undefined
-              ? t('members.import.done.failed_count', {
-                  count: unchangedTotal,
-                  formattedCount: format(unchangedTotal),
-                  defaultValue_one: 'Nothing has changed: you have the same {{formattedCount}} member as before.',
-                  defaultValue_other: 'Nothing has changed: you have the same {{formattedCount}} members as before.',
-                })
-              : t('members.import.done.failed_nothing', { defaultValue: 'No member was added or changed.' })}
-          </Text>
-          <Text color='fg.muted'>
-            {t('members.import.done.failed_kept', {
-              defaultValue: 'Your file and everything you chose are still here.',
-            })}
-          </Text>
+          {rollingBack ? (
+            <Text color='fg.muted'>
+              {t('members.import.done.failed_rolling_back', {
+                defaultValue:
+                  'The import failed and is still being undone. Nothing is final yet: check Members again in a few minutes.',
+              })}
+            </Text>
+          ) : keptMembers.length > 0 ? (
+            <>
+              <Text color='fg.muted'>
+                {t('members.import.done.failed_kept_members', {
+                  count: keptMembers.length,
+                  formattedCount: format(keptMembers.length),
+                  defaultValue_one:
+                    'The import failed and was rolled back, except 1 member you edited meanwhile, which is left as it is:',
+                  defaultValue_other:
+                    'The import failed and was rolled back, except {{formattedCount}} members you edited meanwhile, which are left as they are:',
+                })}
+              </Text>
+              {keptMembers.map((id) => (
+                <Text key={id} color='fg.muted' textStyle='body-sm'>
+                  {t('members.import.done.failed_kept_member', {
+                    id,
+                    defaultValue:
+                      'Member {{id}}: edited after the import, signed for in a vote, or a duplicate in a census.',
+                  })}
+                </Text>
+              ))}
+            </>
+          ) : (
+            <Text color='fg.muted'>
+              {unchangedTotal !== undefined
+                ? t('members.import.done.failed_count', {
+                    count: unchangedTotal,
+                    formattedCount: format(unchangedTotal),
+                    defaultValue_one: 'Nothing has changed: you have the same {{formattedCount}} member as before.',
+                    defaultValue_other: 'Nothing has changed: you have the same {{formattedCount}} members as before.',
+                  })
+                : t('members.import.done.failed_nothing', { defaultValue: 'No member was added or changed.' })}
+            </Text>
+          )}
+          {!rollingBack && (
+            <Text color='fg.muted'>
+              {t('members.import.done.failed_kept', {
+                defaultValue: 'Your file and everything you chose are still here.',
+              })}
+            </Text>
+          )}
           {createdLabels.length > 0 && (
             <Text color='fg.muted'>
               {t('members.import.done.failed_labels', {
@@ -243,7 +284,7 @@ export const DoneStep = ({
           )}
         </Stack>
         <Flex gap='3' wrap='wrap'>
-          <Button onClick={onRetry}>{t('common.retry', { defaultValue: 'Try again' })}</Button>
+          {!rollingBack && <Button onClick={onRetry}>{t('common.retry', { defaultValue: 'Try again' })}</Button>}
           <Button variant='outline' onClick={() => onNext('members')}>
             {t('members.import.done.back_to_members', { defaultValue: 'Back to members' })}
           </Button>
