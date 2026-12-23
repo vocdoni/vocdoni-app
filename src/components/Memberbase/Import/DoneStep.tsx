@@ -603,7 +603,8 @@ export const DoneStep = ({
           </Button>
         )}
         {labels.length > 0 && (
-          <Link asChild variant='row-action'>
+          // The labels' names are as long as the user typed them, so the link wraps where the row-action text does not
+          <Link asChild variant='row-action' whiteSpace='normal'>
             <button type='button' onClick={() => onNext('labelled')}>
               {t('members.import.done.show_labelled', {
                 count: labels.length,
