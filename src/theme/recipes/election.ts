@@ -157,11 +157,14 @@ export const ElectionQuestions = defineSlotRecipe({
       voterGrid: {
         title: { mb: '0' },
         description: { textStyle: 'ballot-body', color: 'fg.muted', mt: '2.5', mb: '0' },
+        // No row gap: it would also open inside each card's subgrid and push the text down in a row with no image. The
+        // cards carry the 10px as their top margin, so `mt` is the `voter` stack's (`ballot.options`, `7`) minus 10px.
         stack: {
           display: 'grid',
           gridTemplateColumns: { base: 'repeat(2, minmax(0, 1fr))', md: 'repeat(3, minmax(0, 1fr))' },
-          gap: '2.5',
-          mt: { base: 'ballot.options', lg: '7' },
+          columnGap: '2.5',
+          rowGap: '0',
+          mt: { base: '3', lg: '4.5' },
         },
       },
     },
@@ -459,8 +462,9 @@ export const QuestionChoice = defineSlotRecipe({
   },
   // An image option on the voter page: a small card with the image inside its padding, never against the border,
   // and the radio or checkbox beside the label under it, never over the image. The text is set smaller, as the card
-  // is a third of the column. Each card takes two rows of the question's grid, image and text, so the text lines up
-  // across a row even in an option with no image.
+  // is a third of the column. Each card spans two rows of the question's grid (image, text), so text lines up across
+  // a row; its top margin is the row spacing, and as a subgrid it ignores `minH`, so a card with no image is as tall
+  // as its text.
   compoundVariants: [
     {
       layout: 'grid',
@@ -474,6 +478,7 @@ export const QuestionChoice = defineSlotRecipe({
           alignItems: 'start',
           rowGap: '0',
           columnGap: '2',
+          mt: '2.5',
           p: '2',
           px: '2',
           py: '2',

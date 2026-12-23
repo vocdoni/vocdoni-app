@@ -61,6 +61,49 @@ describe('QuestionReadOnly, its options', () => {
     expect(screen.getAllByText('Blank vote')).toHaveLength(1)
     expect(screen.getByText('C')).toBeInTheDocument()
   })
+
+  it('gives every image option its control, media and body hooks, so the card lays out as on the live ballot', () => {
+    const pictured = testElection({
+      ...election,
+      questions: [
+        {
+          ...election.questions[0],
+          choices: [
+            { title: { default: 'Pictured' }, value: 0, meta: { image: { default: 'https://example.com/a.jpg' } } },
+            { title: { default: 'Plain' }, value: 1 },
+          ],
+        },
+        election.questions[1],
+      ],
+    })
+    renderWithFlow(
+      <QuestionReadOnly index={0} />,
+      testFlow({ election: pictured, facts: testFacts({ room: testRoom(['paused', 'open']) }) })
+    )
+
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-layout="grid"]'))
+    expect(cards).toHaveLength(2)
+    for (const card of cards) {
+      expect(card.querySelector('[data-choice-control]')).not.toBeNull()
+      expect(card.querySelector('[data-choice-body]')).not.toBeNull()
+    }
+    const [image] = cards.filter((card) => card.querySelector('img'))
+    expect(image.querySelector('[data-choice-media] img')).not.toBeNull()
+  })
+
+  it('gives every list option its control and body hooks', () => {
+    renderWithFlow(
+      <QuestionReadOnly index={0} />,
+      testFlow({ election, facts: testFacts({ room: testRoom(['paused', 'open']) }) })
+    )
+
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-layout="list"]'))
+    expect(cards).toHaveLength(2)
+    for (const card of cards) {
+      expect(card.querySelector('[data-choice-control]')).not.toBeNull()
+      expect(card.querySelector('[data-choice-body]')).not.toBeNull()
+    }
+  })
 })
 
 describe('QuestionReadOnly, its result', () => {

@@ -74,9 +74,10 @@ const clearLeader = (choices: { votes?: string }[]) => {
 
 const markdown = (value?: string) => (value ? <Markdown>{value}</Markdown> : null)
 
-// A small image card has no room for the margin Markdown puts under a paragraph.
+// Markdown's paragraph without the margin under it, for a small image card: a recipe rule cannot reach it, as
+// Markdown's own props are unlayered. The weight is Markdown's medium, which `chakra.p` would drop.
 const cardMarkdown = (value: string) => (
-  <Markdown components={{ p: ({ children }) => <chakra.p>{children}</chakra.p> }}>{value}</Markdown>
+  <Markdown components={{ p: ({ children }) => <Text fontWeight='medium'>{children}</Text> }}>{value}</Markdown>
 )
 
 // The public ballot's radio mark, drawn here for the `card` context; the voter page's (`voter`) is drawn by its recipe.
