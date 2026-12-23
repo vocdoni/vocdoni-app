@@ -4,9 +4,10 @@ import { VerificationPending } from './Verify'
 
 // Kept apart from Verify.test.tsx, which mocks PinInput: what a paste does depends on the real one.
 const verifyAsyncMock = vi.fn()
+const mailVerifyState = { isPending: false, isError: false }
 
 vi.mock('~components/Auth/useAuth', () => ({
-  useAuth: () => ({ mailVerify: { mutateAsync: verifyAsyncMock, isPending: false, isError: false } }),
+  useAuth: () => ({ mailVerify: { mutateAsync: verifyAsyncMock, ...mailVerifyState } }),
 }))
 
 vi.mock('~components/Auth/authQueries', () => ({
@@ -31,18 +32,22 @@ describe('VerificationPending paste', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     verifyAsyncMock.mockResolvedValue(undefined)
+    mailVerifyState.isError = false
   })
 
-  it.each(['a1b2c3', 'a1b2c3 ', ' a1b2c3', 'a1b2c3\n', 'a1b 2c3'])('submits a code pasted as %j', async (pasted) => {
-    render(<VerificationPending email='test@example.com' />)
+  it.each(['a1b2c3', 'a1b2c3 ', ' a1b2c3', 'a1b2c3\n', 'a1b 2c3', 'a1b2c3.', '\u200ba1b2c3'])(
+    'submits a code pasted as %j',
+    async (pasted) => {
+      render(<VerificationPending email='test@example.com' />)
 
-    await pasteInto(0, pasted)
+      await pasteInto(0, pasted)
 
-    await waitFor(() => {
-      expect(verifyAsyncMock).toHaveBeenCalledWith({ email: 'test@example.com', code: 'a1b2c3' })
-    })
-    expect(getPinInputs().map((input) => input.value)).toEqual(['a', '1', 'b', '2', 'c', '3'])
-  })
+      await waitFor(() => {
+        expect(verifyAsyncMock).toHaveBeenCalledWith({ email: 'test@example.com', code: 'a1b2c3' })
+      })
+      expect(getPinInputs().map((input) => input.value)).toEqual(['a', '1', 'b', '2', 'c', '3'])
+    }
+  )
 
   it('replaces a rejected code with one pasted into the last box', async () => {
     verifyAsyncMock.mockRejectedValueOnce(new Error('wrong code'))
@@ -52,6 +57,23 @@ describe('VerificationPending paste', () => {
     await waitFor(() => expect(verifyAsyncMock).toHaveBeenCalledTimes(1))
     await pasteInto(5, 'a1b2c3')
 
+    await waitFor(() => {
+      expect(verifyAsyncMock).toHaveBeenLastCalledWith({ email: 'test@example.com', code: 'a1b2c3' })
+    })
+    expect(getPinInputs().map((input) => input.value)).toEqual(['a', '1', 'b', '2', 'c', '3'])
+  })
+
+  it('takes another code after the one in the link is rejected, once it is complete', async () => {
+    mailVerifyState.isError = true
+    verifyAsyncMock.mockRejectedValueOnce(new Error('wrong code'))
+    render(<VerificationPending email='test@example.com' code='111111' />)
+    await waitFor(() => expect(verifyAsyncMock).toHaveBeenCalledTimes(1))
+
+    await userEvent.setup().clear(getPinInputs()[5])
+    await waitFor(() => expect(getPinInputs()[5]).toHaveValue(''))
+    expect(verifyAsyncMock).toHaveBeenCalledTimes(1)
+
+    await pasteInto(0, 'a1b2c3')
     await waitFor(() => {
       expect(verifyAsyncMock).toHaveBeenLastCalledWith({ email: 'test@example.com', code: 'a1b2c3' })
     })
