@@ -24,6 +24,9 @@ import { CheckIcon, CloseIcon, DeleteIcon, EditIcon } from '~theme/icons'
 import { normalizeLinkUrl } from '~utils/url'
 import { getSelectedNode, NEW_LINK_URL } from './FloatingTextFormatToolbarPlugin'
 
+/** The saved address when it is a valid link. It is not corrected, since voters get it exactly as saved. */
+const openableUrl = (saved: string) => (normalizeLinkUrl(saved) === saved ? saved : undefined)
+
 const VERTICAL_GAP = 10
 const HORIZONTAL_OFFSET = 5
 
@@ -292,7 +295,7 @@ function FloatingLinkEditor({
         </HStack>
       ) : (
         <HStack gap='2'>
-          <Link flex={1} href={normalizeLinkUrl(linkUrl)} target='_blank' rel='noopener noreferrer' size='sm'>
+          <Link flex={1} href={openableUrl(linkUrl)} target='_blank' rel='noopener noreferrer' size='sm'>
             {linkUrl}
           </Link>
           <IconButton
@@ -386,7 +389,7 @@ function useFloatingLinkEditorToolbar(
             const linkNode = $findMatchingParent(node, $isLinkNode)
             if ($isLinkNode(linkNode) && (payload.metaKey || payload.ctrlKey)) {
               payload.preventDefault()
-              const url = normalizeLinkUrl(linkNode.getURL())
+              const url = openableUrl(linkNode.getURL())
               if (url) window.open(url, '_blank', 'noopener,noreferrer')
               return true
             }

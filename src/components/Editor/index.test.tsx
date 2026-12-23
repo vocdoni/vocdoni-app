@@ -206,7 +206,9 @@ describe('Editor', () => {
   })
 
   it.each([
-    ['www.example.org', 'https://www.example.org'],
+    ['https://www.example.org', 'https://www.example.org'],
+    // Opening the corrected address would hide that the saved one is broken for voters
+    ['www.example.org', undefined],
     ['/admin', undefined],
   ])('opens %s on Ctrl+click as %s', async (saved, opened) => {
     const open = vi.spyOn(window, 'open').mockReturnValue(null)
