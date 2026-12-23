@@ -97,6 +97,26 @@ describe('ImportViewUndo', () => {
     expect(undoLine()).toBeInTheDocument()
   })
 
+  it('warns about labels when a matched member may have gained one from a labels column', async () => {
+    const user = userEvent.setup()
+    mocks.record.data = record({ labels: [], updated: 1, unchanged: 0 })
+    render(<ImportViewUndo importId='imp1' onDone={vi.fn()} />)
+    await user.click(screen.getByRole('button', { name: 'Undo this import' }))
+
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByText('The labels this import added are taken off those members.')).toBeInTheDocument()
+  })
+
+  it('does not warn about labels when no member was matched', async () => {
+    const user = userEvent.setup()
+    mocks.record.data = record({ labels: [], updated: 0, unchanged: 0 })
+    render(<ImportViewUndo importId='imp1' onDone={vi.fn()} />)
+    await user.click(screen.getByRole('button', { name: 'Undo this import' }))
+
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).queryByText(/taken off those members/)).not.toBeInTheDocument()
+  })
+
   it('renders nothing once the window has passed', () => {
     mocks.record.data = record({ revertibleUntil: new Date(Date.now() - DAY_MS).toISOString() })
     render(<ImportViewUndo importId='imp1' onDone={vi.fn()} />)
