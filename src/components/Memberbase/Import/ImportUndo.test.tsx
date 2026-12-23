@@ -22,6 +22,11 @@ vi.mock('~queries/member-imports', async (importOriginal) => ({
 
 vi.mock('./useRevertJob', () => ({ useRevertJob: () => mocks.undo }))
 
+vi.mock('~queries/labels', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('~queries/labels')>()),
+  useLabels: () => ({ data: { labels: [], max: 10 } }),
+}))
+
 const DAY_MS = 24 * 60 * 60 * 1000
 
 const record = (overrides: Partial<ImportRecord> = {}): ImportRecord => ({
