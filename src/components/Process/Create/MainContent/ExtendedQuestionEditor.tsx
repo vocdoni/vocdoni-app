@@ -38,7 +38,7 @@ const ExtendedQuestionEditor = ({
   const { t } = useTranslation()
   const { errors } = useFormState({ control, name: `questions.${index}.options` })
   const choiceRecipe = useSlotRecipe({ key: 'QuestionChoice' })
-  const cardStyles = choiceRecipe({ context: 'card', layout: 'grid' })
+  const cardStyles = choiceRecipe({ context: 'editor', layout: 'grid' })
 
   return (
     <SimpleGrid columns={{ base: 1, lg: 2, xl: 3, '2xl': 4 }} gap='4'>
@@ -120,8 +120,8 @@ const SortableExtendedOption = ({
               data-danger=''
               onClick={onRemove}
               position='absolute'
-              top='2'
-              right='2'
+              top='4'
+              right='4'
               zIndex='contents'
             >
               <Icon as={DeleteIcon} />
@@ -131,15 +131,16 @@ const SortableExtendedOption = ({
 
         <OptionImageField questionIndex={questionIndex} optionIndex={optionIndex}>
           {/* Title */}
-          <FormControl invalid={!!errors.questions?.[questionIndex]?.options?.[optionIndex]?.option}>
+          <FormControl
+            css={cardStyles.label}
+            invalid={!!errors.questions?.[questionIndex]?.options?.[optionIndex]?.option}
+          >
             <Input
               variant='inline'
+              size='text'
               placeholder={t('process_create.option.placeholder', 'Option {{number}}', {
                 number: optionIndex + 1,
               })}
-              fontWeight='semibold'
-              fontSize='md'
-              _placeholder={{ fontWeight: 'semibold' }}
               {...register(`questions.${questionIndex}.options.${optionIndex}.option`, {
                 required: t('form.error.required', 'This field is required'),
               })}
@@ -149,18 +150,21 @@ const SortableExtendedOption = ({
             </FormErrorMessage>
           </FormControl>
           {/* Description */}
-          <Controller
-            name={`questions.${questionIndex}.options.${optionIndex}.description`}
-            control={control}
-            render={({ field }) => (
-              <Editor
-                onChange={field.onChange}
-                variant='inline'
-                placeholder={t('process_create.option.description_placeholder', 'Project description')}
-                defaultValue={field.value}
-              />
-            )}
-          />
+          <Box css={cardStyles.description}>
+            <Controller
+              name={`questions.${questionIndex}.options.${optionIndex}.description`}
+              control={control}
+              render={({ field }) => (
+                <Editor
+                  onChange={field.onChange}
+                  variant='inline'
+                  size='text'
+                  placeholder={t('process_create.option.description_placeholder', 'Project description')}
+                  defaultValue={field.value}
+                />
+              )}
+            />
+          </Box>
         </OptionImageField>
       </Box>
     </div>

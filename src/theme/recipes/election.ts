@@ -395,6 +395,10 @@ export const QuestionChoice = defineSlotRecipe({
         wrapper: voterWrapper,
         label: { lineHeight: 'moderate' },
       },
+      // The organiser's card of an option with an image. With `grid` it is the voter's card, typed in place.
+      editor: {
+        wrapper: cardWrapper,
+      },
       plain: {
         wrapper: {
           border: '[none]',
@@ -465,11 +469,29 @@ export const QuestionChoice = defineSlotRecipe({
       },
     },
   },
-  // An image option on the voter page: a small card with the image inside its padding, never against the border,
-  // and the radio or checkbox beside the label under it, never over the image. The text is set smaller, as the card
-  // is a third of the column. Each card takes two rows of the question's grid, image and text, so the text lines up
-  // across a row even in an option with no image.
   compoundVariants: [
+    // An image option, for the voter and in the organiser's editor, which has to show what the voter gets: a small card
+    // with the image inside its padding, never against the border. The text is set smaller, as the card is a third of
+    // the column.
+    {
+      layout: 'grid',
+      context: ['voter', 'editor'],
+      css: {
+        wrapper: {
+          p: '2',
+          px: '2',
+          py: '2',
+          '& [data-choice-media]': { mb: '2', borderRadius: 'md' },
+          '& [data-choice-body]': { p: '0', gap: '0.5' },
+        },
+        image: { borderTopRadius: 'md' },
+        imageScrim: { borderTopRadius: 'md' },
+        label: { fontSize: 'sm', lineHeight: 'short' },
+        description: { textStyle: 'caption', color: 'fg.muted' },
+      },
+    },
+    // On the voter page the radio or checkbox goes beside the label under the image, never over it. Each card takes two
+    // rows of the question's grid, image and text, so the text lines up across a row even in an option with no image.
     {
       layout: 'grid',
       context: 'voter',
@@ -482,18 +504,25 @@ export const QuestionChoice = defineSlotRecipe({
           alignItems: 'start',
           rowGap: '0',
           columnGap: '2',
-          p: '2',
-          px: '2',
-          py: '2',
           cursor: 'button',
-          '& [data-choice-media]': { gridRow: '1', gridColumn: '1 / -1', mb: '2', borderRadius: 'md' },
-          '& [data-choice-media] img': { borderRadius: 'md' },
+          '& [data-choice-media]': { gridRow: '1', gridColumn: '1 / -1' },
           '& [data-choice-control]': { gridRow: '2', gridColumn: '1', position: 'static', mt: '0.5' },
-          '& [data-choice-body]': { p: '0', gap: '0.5' },
           '& > :is([data-choice-body], [data-part="label"])': { gridRow: '2', gridColumn: '2', minW: '0' },
         },
-        label: { fontSize: 'sm', lineHeight: 'short' },
-        description: { textStyle: 'caption', color: 'fg.muted' },
+      },
+    },
+    // In the editor the texts are fields (`size='text'`): the card's padding above and below them is theirs to press,
+    // and under `lg` they take the text of a field, so iOS does not zoom.
+    {
+      layout: 'grid',
+      context: 'editor',
+      css: {
+        wrapper: {
+          '& [data-choice-body] input': { pt: '2', mt: '-2' },
+          '& [data-choice-body] [role="textbox"]': { pb: '2', mb: '-2' },
+        },
+        label: { fontSize: { base: 'lg', md: 'md', lg: 'sm' } },
+        description: { fontSize: { base: 'lg', md: 'md', lg: 'xs' } },
       },
     },
   ],

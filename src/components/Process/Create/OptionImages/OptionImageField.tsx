@@ -130,7 +130,7 @@ export const OptionImageField = ({ questionIndex, optionIndex, children }: Optio
           )}
         </Box>
         {problem && (
-          <Flex direction='column' align='start' gap='2' px='4' pt='3'>
+          <Flex direction='column' align='start' gap='2' pb='2'>
             <Note key={refused?.times} id={messageId} role='alert' tone='error'>
               {imageProblemMessage(t, problem, { replacing: !!image })}
             </Note>
@@ -237,7 +237,7 @@ const Picture = ({ src, isFaded, imageRef, onLoad, children }: PictureProps) => 
 
 const PictureScrim = ({ children }: { children: ReactNode }) => <Box css={useChoiceStyles().imageScrim}>{children}</Box>
 
-const useChoiceStyles = () => useSlotRecipe({ key: 'QuestionChoice' })({ context: 'card', layout: 'grid' })
+const useChoiceStyles = () => useSlotRecipe({ key: 'QuestionChoice' })({ context: 'editor', layout: 'grid' })
 
 const RemoveButton = ({ onClick }: { onClick: () => void }) => {
   const { t } = useTranslation()

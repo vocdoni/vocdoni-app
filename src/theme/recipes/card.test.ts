@@ -64,19 +64,16 @@ describe('Card dropzone-frame variant', () => {
   const card = system.sva(system.getSlotRecipe('card'))
   const root = layer(card({ variant: 'dropzone-frame' }).root)
 
-  it('fills the place of a 4:3 picture, its top corners too, with a dashed rule under it and no other edge', () => {
+  it('fills the place of a 4:3 picture, its corners too, with a dashed edge', () => {
     expect(root).toMatchObject({
       width: 'var(--chakra-sizes-full)',
       aspectRatio: 'var(--chakra-aspect-ratios-landscape)',
       background: 'var(--chakra-colors-bg-subtle)',
-      borderRadius: 'var(--chakra-radii-none)',
-      borderTopLeftRadius: 'var(--chakra-radii-xl)',
-      borderTopRightRadius: 'var(--chakra-radii-xl)',
-      borderBottomWidth: 'var(--chakra-border-widths-hairline)',
+      borderRadius: 'var(--chakra-radii-md)',
+      borderWidth: 'var(--chakra-border-widths-hairline)',
       borderStyle: 'dashed',
       borderColor: 'var(--chakra-colors-border-emphasized)',
     })
-    expect(root.borderWidth).toBeUndefined()
   })
 
   it('turns to the accent, its icon too, while a file is over it', () => {

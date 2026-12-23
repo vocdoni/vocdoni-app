@@ -58,7 +58,7 @@ describe('QuestionChoice recipe', () => {
 })
 
 describe('QuestionChoice image', () => {
-  const styles = system.sva(system.getSlotRecipe('QuestionChoice'))({ context: 'card', layout: 'grid' })
+  const styles = system.sva(system.getSlotRecipe('QuestionChoice'))({ context: 'editor', layout: 'grid' })
   const layer = (slot: unknown) => (slot as Record<string, Record<string, unknown>>)['@layer recipes']
 
   it('fades an image that failed to upload, and no other', () => {
@@ -77,6 +77,44 @@ describe('QuestionChoice image', () => {
       borderTopLeftRadius: layer(styles.image).borderTopLeftRadius,
       borderTopRightRadius: layer(styles.image).borderTopRightRadius,
     })
+  })
+})
+
+// The organiser has to see what the voter gets, so both cards come from one place.
+describe('QuestionChoice with an image, in the editor and for the voter', () => {
+  type Rules = Record<string, any>
+  const choice = system.sva(system.getSlotRecipe('QuestionChoice'))
+  const layer = (context: 'editor' | 'voter', slot: string): Rules =>
+    (choice({ context, layout: 'grid' }) as Rules)[slot]['@layer recipes']
+  // What a rule says from 1024px, where the widest step of the editor's text applies
+  const fromLg = (rules: Rules, property: string) => {
+    const media = Object.keys(rules).find((name) => name.startsWith('@media') && name.includes('min-width: 64rem'))
+    return rules[media]?.[property] ?? rules[property]
+  }
+
+  it('has the same room around the image and the texts', () => {
+    const [editor, voter] = [layer('editor', 'wrapper'), layer('voter', 'wrapper')]
+    expect(editor.padding).toBe('var(--chakra-spacing-2)')
+    expect(voter.padding).toBe(editor.padding)
+    const room = { marginBottom: 'var(--chakra-spacing-2)', borderRadius: 'var(--chakra-radii-md)' }
+    expect(editor['& [data-choice-media]']).toMatchObject(room)
+    expect(voter['& [data-choice-media]']).toMatchObject(room)
+    const texts = { padding: 'var(--chakra-spacing-0)', gap: 'var(--chakra-spacing-0\\.5)' }
+    expect(editor['& [data-choice-body]']).toMatchObject(texts)
+    expect(voter['& [data-choice-body]']).toMatchObject(texts)
+  })
+
+  it.each(['label', 'description'])('sets the %s in the same type from lg', (slot) => {
+    const [editor, voter] = [layer('editor', slot), layer('voter', slot)]
+    expect(fromLg(editor, 'fontSize')).toBeTruthy()
+    for (const property of ['fontSize', 'fontWeight', 'color']) {
+      expect(fromLg(editor, property)).toEqual(fromLg(voter, property))
+    }
+  })
+
+  it('types them at 16px on a phone, so iOS does not zoom', () => {
+    expect(layer('editor', 'label').fontSize).toBe('var(--chakra-font-sizes-lg)')
+    expect(layer('editor', 'description').fontSize).toBe('var(--chakra-font-sizes-lg)')
   })
 })
 

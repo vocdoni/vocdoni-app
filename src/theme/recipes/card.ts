@@ -173,9 +173,8 @@ export const Card = defineSlotRecipe({
           },
         },
       },
-      // The same, in the place of a card's picture: it takes the picture's shape, rounded at the top as the image of
-      // `QuestionChoice`, and only rules itself off from what is under it. The root is the button (`asChild`), so the
-      // focus ring is its own, inside, where no card cuts it.
+      // The same, in the place of a card's picture: it takes the picture's shape and its corners. The root is the
+      // button (`asChild`), so the focus ring is its own, inside, where no card cuts it.
       'dropzone-frame': {
         root: {
           w: 'full',
@@ -184,11 +183,10 @@ export const Card = defineSlotRecipe({
           justifyContent: 'center',
           textAlign: 'center',
           bg: 'bg.subtle',
-          borderBottomWidth: 'hairline',
+          borderWidth: 'hairline',
           borderStyle: '[dashed]',
           borderColor: 'border.emphasized',
-          borderRadius: 'none',
-          borderTopRadius: 'xl',
+          borderRadius: 'md',
           // It is not a button while the file is on its way
           '&:is(button)': { cursor: 'button' },
           // Not `_icon`: an `Icon` sets its own colour, and that condition does not win over it.
