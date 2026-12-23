@@ -134,8 +134,53 @@ describe('useProfile', () => {
       expect(mockBearedFetch).toHaveBeenCalledTimes(1)
     })
 
-    it('does not poll for errors the server actually answered', async () => {
-      await failedProfile(new ApiError({ error: 'boom' } as any, { status: 500 } as Response))
+    it.each([502, 503, 504])('keeps retrying while a gateway answers %i for a server that is down', async (status) => {
+      const { result } = await failedProfile(new ApiError({ error: 'down' } as any, { status } as Response))
+      expect(mockRecordFailure).toHaveBeenCalled()
+      expect(mockRecordSuccess).not.toHaveBeenCalled()
+
+      mockBearedFetch.mockResolvedValue({ id: '1' })
+      await act(() => vi.advanceTimersByTimeAsync(5_000))
+
+      await waitFor(() => expect(result.current.isSuccess).toBe(true))
+      expect(mockRecordSuccess).toHaveBeenCalled()
+    })
+
+    it('keeps reporting the error, not a new load, while it retries', async () => {
+      const { result } = await failedProfile(new ApiError({ error: 'down' } as any, { status: 503 } as Response))
+      let answer = (_: unknown) => {}
+      mockBearedFetch.mockReturnValue(new Promise((resolve) => (answer = resolve)))
+
+      await act(() => vi.advanceTimersByTimeAsync(5_000))
+      expect(result.current).toMatchObject({ isFetching: true, isLoading: false, isError: true })
+
+      await act(async () => answer({ id: '1' }))
+      await waitFor(() => expect(result.current).toMatchObject({ isSuccess: true, isError: false }))
+    })
+
+    it('reports a new load after an expired session', async () => {
+      const { result } = await failedProfile(new UnauthorizedApiError(undefined, { status: 401 } as Response))
+      mockBearedFetch.mockReturnValue(new Promise(() => {}))
+
+      act(() => void result.current.refetch())
+      await waitFor(() => expect(result.current).toMatchObject({ isLoading: true, isError: false }))
+    })
+
+    it('asks once per interval however many components read the profile', async () => {
+      mockBearedFetch.mockRejectedValue(new TypeError('Failed to fetch'))
+      const both = renderHook(() => [useProfile(), useProfile()], { wrapper })
+      await waitFor(() => expect(both.result.current[0].isError).toBe(true))
+      mockBearedFetch.mockClear()
+      mockBearedFetch.mockResolvedValue({ id: '1' })
+
+      await act(() => vi.advanceTimersByTimeAsync(5_000))
+
+      await waitFor(() => expect(both.result.current[1].isSuccess).toBe(true))
+      expect(mockBearedFetch).toHaveBeenCalledTimes(1)
+    })
+
+    it.each([404, 500])('does not poll for a %i, which the server actually answered', async (status) => {
+      await failedProfile(new ApiError({ error: 'boom' } as any, { status } as Response))
       expect(mockRecordFailure).not.toHaveBeenCalled()
       expect(mockRecordSuccess).toHaveBeenCalled()
 

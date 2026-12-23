@@ -155,7 +155,7 @@
   "confirm_password": "Confirma la contrasenya",
   "confirm_password_placeholder": "Confirma la teva nova contrasenya",
   "connection": {
-    "error_description": "No s'ha pogut connectar amb el servidor. Comprova la teva connexió.",
+    "error_description": "No podem connectar amb el servidor. Ho tornarem a provar automàticament.",
     "error_title": "Problemes de connexió detectats",
     "restored_description": "Ja estàs en línia de nou.",
     "restored_title": "Connexió restablerta"

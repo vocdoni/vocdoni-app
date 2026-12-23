@@ -155,7 +155,7 @@
   "confirm_password": "Berretsi pasahitza",
   "confirm_password_placeholder": "Berretsi zure pasahitz berria",
   "connection": {
-    "error_description": "Ezin da zerbitzariarekin konektatu. Egiaztatu zure konexioa.",
+    "error_description": "Ezin dugu zerbitzariarekin konektatu. Automatikoki saiatuko gara berriro.",
     "error_title": "Konexio-arazoak antzeman dira",
     "restored_description": "Berriz ere konektatuta zaude.",
     "restored_title": "Konexioa berreskuratu da"

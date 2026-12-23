@@ -35,7 +35,7 @@ export const ConnectionToastProvider = ({ children }: { children: ReactNode }) =
       toast({
         id: toastErrorId,
         title: t('connection.error_title', 'Connection issues detected'),
-        description: t('connection.error_description', 'Unable to reach the server. Please check your connection.'),
+        description: t('connection.error_description', "We can't reach the server. We'll keep trying automatically."),
         type: 'error',
         duration: null, // Persistent
         isClosable: false,

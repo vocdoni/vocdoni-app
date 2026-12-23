@@ -1,5 +1,5 @@
 import { QueryKey, UndefinedInitialDataOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useRef } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, ApiEndpoints, ApiError, getApiErrorMessage, isClientError } from '~components/Auth/api'
 import { useAuth } from '~components/Auth/useAuth'
@@ -50,6 +50,18 @@ export interface AuthResponse {
   expirity: string
 }
 
+const CONNECTION_RETRY_MS = 5_000
+
+// What a gateway answers when the server behind it is down or restarting
+const GATEWAY_STATUSES = [502, 503, 504]
+
+/** Whether the server could not be reached: no response at all, or only its gateway answered. */
+const isConnectionIssue = (error: unknown): boolean => {
+  if (error instanceof ApiError) return !error.response || GATEWAY_STATUSES.includes(error.response.status)
+  // Native fetch errors (TypeError) carry no response when the network is down
+  return error instanceof Error && !(error as { response?: unknown }).response
+}
+
 export const useProfile = (
   options?: Omit<UndefinedInitialDataOptions<User, Error, User, QueryKey>, 'queryKey' | 'queryFn'>
 ) => {
@@ -68,66 +80,23 @@ export const useProfile = (
       // Allow up to 3 retries for other errors, then fail
       return _failureCount < 3
     },
+    // Once those retries run out, keep asking while the server cannot be reached, so the app recovers by itself
+    refetchInterval: ({ state }) =>
+      state.status === 'error' && isConnectionIssue(state.error) ? CONNECTION_RETRY_MS : false,
   })
 
-  // Manual retry logic with connection status tracking
-  const retryIntervalRef = useRef<NodeJS.Timeout | null>(null)
-
-  const isConnectionIssue = (error: unknown) => {
-    if (error instanceof ApiError) {
-      // Treat missing response as connectivity failure, otherwise only 404 counts
-      return !error.response || error.response.status === 404
-    }
-
-    // Native fetch errors (TypeError) don't include a response when the network is down
-    if (error instanceof Error && !(error as { response?: unknown }).response) {
-      return true
-    }
-
-    return false
-  }
-
+  const { isError, isSuccess, isPending, error } = query
+  const [isUnreachable, setUnreachable] = useState(false)
   useEffect(() => {
-    if (query.isError) {
-      const connectionIssue = isConnectionIssue(query.error)
+    if (isError || isSuccess) setUnreachable(isError && isConnectionIssue(error))
+    if (isError && isConnectionIssue(error)) recordFailure()
+    // Any answer, even an error, means the server can be reached
+    else if (isError || isSuccess) recordSuccess()
+  }, [isError, isSuccess, error, recordFailure, recordSuccess])
 
-      if (connectionIssue) {
-        recordFailure()
-
-        // Start manual retry loop if not already running
-        if (!retryIntervalRef.current) {
-          retryIntervalRef.current = setInterval(() => {
-            if (!query.isFetching) query.refetch()
-          }, 5_000) // Retry every 5 seconds
-        }
-      } else {
-        // Not a connection problem: mark connection as healthy and stop retrying
-        recordSuccess()
-        if (retryIntervalRef.current) {
-          clearInterval(retryIntervalRef.current)
-          retryIntervalRef.current = null
-        }
-      }
-    } else if (query.isSuccess) {
-      recordSuccess()
-
-      // Stop manual retries when successful
-      if (retryIntervalRef.current) {
-        clearInterval(retryIntervalRef.current)
-        retryIntervalRef.current = null
-      }
-    }
-
-    // Cleanup on unmount
-    return () => {
-      if (retryIntervalRef.current) {
-        clearInterval(retryIntervalRef.current)
-        retryIntervalRef.current = null
-      }
-    }
-  }, [query.isError, query.isSuccess, query.error, query.refetch, recordFailure, recordSuccess])
-
-  return query
+  // A refetch without data goes back to pending. Keep reporting the error until the server answers, so the screens
+  // that wait for the profile don't alternate with their loader on every retry.
+  return isUnreachable && isPending ? { ...query, isLoading: false, isError: true } : query
 }
 
 export const useUpdateProfile = () => {

@@ -155,7 +155,7 @@
   "confirm_password": "Confirmar senha",
   "confirm_password_placeholder": "Confirme sua nova senha",
   "connection": {
-    "error_description": "Não foi possível conectar ao servidor. Verifique sua conexão.",
+    "error_description": "Não conseguimos conectar ao servidor. Vamos tentar novamente automaticamente.",
     "error_title": "Problemas de conexão detectados",
     "restored_description": "Você está online novamente.",
     "restored_title": "Conexão restabelecida"

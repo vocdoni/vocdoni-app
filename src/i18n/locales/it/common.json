@@ -155,7 +155,7 @@
   "confirm_password": "Conferma password",
   "confirm_password_placeholder": "Conferma la nuova password",
   "connection": {
-    "error_description": "Impossibile raggiungere il server. Controllare la connessione.",
+    "error_description": "Non riusciamo a raggiungere il server. Riproveremo automaticamente.",
     "error_title": "Rilevati problemi di connessione",
     "restored_description": "Sei di nuovo online.",
     "restored_title": "Connessione ripristinata"

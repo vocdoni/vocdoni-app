@@ -155,7 +155,7 @@
   "confirm_password": "Confirmer le mot de passe",
   "confirm_password_placeholder": "Confirmez votre nouveau mot de passe",
   "connection": {
-    "error_description": "Impossible de joindre le serveur. Vérifiez votre connexion.",
+    "error_description": "Nous ne parvenons pas à joindre le serveur. Nous réessaierons automatiquement.",
     "error_title": "Problèmes de connexion détectés",
     "restored_description": "Vous êtes de nouveau en ligne.",
     "restored_title": "Connexion rétablie"

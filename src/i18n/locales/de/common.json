@@ -155,7 +155,7 @@
   "confirm_password": "Passwort bestätigen",
   "confirm_password_placeholder": "Neues Passwort bestätigen",
   "connection": {
-    "error_description": "Der Server ist nicht erreichbar. Bitte überprüfe deine Verbindung.",
+    "error_description": "Wir können den Server nicht erreichen. Wir versuchen es automatisch weiter.",
     "error_title": "Verbindungsprobleme festgestellt",
     "restored_description": "Du bist wieder online.",
     "restored_title": "Verbindung wiederhergestellt"

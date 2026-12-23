@@ -155,7 +155,7 @@
   "confirm_password": "Confirmar palavra-passe",
   "confirm_password_placeholder": "Confirma a tua nova palavra-passe",
   "connection": {
-    "error_description": "Não foi possível contactar o servidor. Verifica a tua ligação.",
+    "error_description": "Não conseguimos contactar o servidor. Vamos tentar novamente de forma automática.",
     "error_title": "Foram detetados problemas de ligação",
     "restored_description": "Estás novamente online.",
     "restored_title": "Ligação restabelecida"
