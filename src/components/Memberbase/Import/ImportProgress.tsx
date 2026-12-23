@@ -51,6 +51,8 @@ export const ImportProgress = ({ jobId, job, onDismiss }: ImportProgressProps) =
     />
   )
   const errorCount = job.errors.length
+  const added = job.data?.result?.added ?? 0
+  const updated = job.data?.result?.updated ?? 0
 
   return (
     <Box mb='4'>
@@ -97,12 +99,21 @@ export const ImportProgress = ({ jobId, job, onDismiss }: ImportProgressProps) =
           <AlertIndicator />
           <AlertContent>
             <AlertDescription>
-              {t('members.import.banner.done', {
-                count: job.data?.result?.added ?? 0,
-                formattedCount: (job.data?.result?.added ?? 0).toLocaleString(i18n.resolvedLanguage),
-                defaultValue_one: 'Import finished: {{formattedCount}} member added.',
-                defaultValue_other: 'Import finished: {{formattedCount}} members added.',
-              })}
+              {added > 0
+                ? t('members.import.banner.done', {
+                    count: added,
+                    formattedCount: added.toLocaleString(i18n.resolvedLanguage),
+                    defaultValue_one: 'Import finished: {{formattedCount}} member added.',
+                    defaultValue_other: 'Import finished: {{formattedCount}} members added.',
+                  })
+                : updated > 0
+                  ? t('members.import.banner.done_updated', {
+                      count: updated,
+                      formattedCount: updated.toLocaleString(i18n.resolvedLanguage),
+                      defaultValue_one: 'Import finished: {{formattedCount}} member updated.',
+                      defaultValue_other: 'Import finished: {{formattedCount}} members updated.',
+                    })
+                  : t('members.import.banner.done_none', { defaultValue: 'Import finished.' })}
             </AlertDescription>
           </AlertContent>
           {close}
