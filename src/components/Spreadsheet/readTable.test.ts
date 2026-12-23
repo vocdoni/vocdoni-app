@@ -260,7 +260,7 @@ describe('dateOrderDoubt', () => {
 })
 
 describe('buildTable', () => {
-  it('trims cells, keeps leading zeros and records what it fixed', () => {
+  it('trims cells and keeps leading zeros as text', () => {
     const table = buildTable(
       [
         ['Socis 2026'],
@@ -280,11 +280,7 @@ describe('buildTable', () => {
     ])
     expect(table.rowNumbers).toEqual([4, 6])
     expect(table.headerRowNumber).toBe(3)
-    expect(table.fixes).toEqual([
-      { kind: 'title_rows', count: 1 },
-      { kind: 'trimmed', count: 2 },
-      { kind: 'leading_zeros', count: 1 },
-    ])
+    expect(table.fixes).toEqual([])
   })
 
   it('names data columns without a header and drops empty ones', () => {
@@ -344,20 +340,12 @@ describe('retable', () => {
     expect(again.fixes).toEqual(table.fixes)
   })
 
-  it('keeps the fixes made while reading and counts the title rows again', () => {
+  it('keeps the encoding fix made while reading', () => {
     const table = { ...buildTable(rawRows, { isKnownHeader: known }, 1), fileName: 'socis.csv' }
-    const read = {
-      ...table,
-      fixes: [{ kind: 'encoding' as const }, { kind: 'trimmed' as const, count: 3 }, ...table.fixes],
-    }
-    const retabled = retable(read, 3)
+    const retabled = retable({ ...table, fixes: [{ kind: 'encoding' }] }, 3)
 
     expect(retabled.fileName).toBe('socis.csv')
-    expect(retabled.fixes).toEqual([
-      { kind: 'encoding' },
-      { kind: 'title_rows', count: 2 },
-      { kind: 'trimmed', count: 3 },
-    ])
+    expect(retabled.fixes).toEqual([{ kind: 'encoding' }])
   })
 
   it('refuses a header row with no data under it', () => {
@@ -383,7 +371,7 @@ describe('readTable', () => {
     expect(table.header).toEqual(['Nom', 'Cognoms'])
     expect(table.rows).toEqual([['Núria', 'Peña']])
     expect(table.rowNumbers).toEqual([3])
-    expect(table.fixes).toEqual([{ kind: 'encoding' }, { kind: 'title_rows', count: 1 }])
+    expect(table.fixes).toEqual([{ kind: 'encoding' }])
   })
 
   it('reads an XLSX with dates as YYYY-MM-DD and long numbers in full', async () => {

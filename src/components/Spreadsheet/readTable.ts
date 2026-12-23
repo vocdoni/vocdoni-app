@@ -9,18 +9,10 @@ import type { ParsedRows } from './readRows'
  * import can tell the admin about them.
  */
 
-/** Something we fixed while reading, for the import receipt. */
+/** Something the reader changed about the file. */
 export type TableFix =
   /** The CSV wasn't UTF-8: it was read as Windows-1252 (what Excel saves on Windows) */
-  | { kind: 'encoding' }
-  /** Rows above the headers (a title, a date) were left out */
-  | { kind: 'title_rows'; count: number }
-  /** Cells with spaces around their value */
-  | { kind: 'trimmed'; count: number }
-  /** Values like 00123 kept as text, so their leading zeros survive */
-  | { kind: 'leading_zeros'; count: number }
-  /** Day-first dates (31/12/1990) turned into 1990-12-31 */
-  | { kind: 'european_dates'; count: number }
+  { kind: 'encoding' }
 
 export type Table = {
   fileName: string
@@ -186,8 +178,6 @@ export const dateOrderDoubt = (values: string[], today: Date = new Date()): bool
   return counts.dmy === counts.mdy && counts.dmy > 0
 }
 
-const LEADING_ZEROS = /^0\d+$/
-
 /**
  * Turns raw rows (blank ones included, so row numbers hold) into a table: trims every cell, finds the
  * header row (or takes `headerIndex`) and drops columns with neither a header nor data.
@@ -197,20 +187,12 @@ export const buildTable = (
   { isKnownHeader, untitledColumn = (letter) => `Column ${letter}`, headerIndex: chosen }: ReadTableOptions = {},
   firstRowNumber = 1
 ): Omit<Table, 'fileName'> => {
-  let trimmed = 0
-  const rows = rawRows.map((row) =>
-    row.map((raw) => {
-      const value = (raw ?? '').trim()
-      if (value !== '' && value !== raw) trimmed++
-      return value
-    })
-  )
+  const rows = rawRows.map((row) => row.map((raw) => (raw ?? '').trim()))
 
   const autoHeaderIndex = findHeaderRow(rows, isKnownHeader)
   if (autoHeaderIndex < 0) throw new ErrorMissingHeader()
   const headerIndex = chosen ?? autoHeaderIndex
   if (headerIndex < 0 || headerIndex >= rows.length) throw new ErrorMissingHeader()
-  const titleRows = rows.slice(0, headerIndex).filter((row) => !isBlankRow(row)).length
 
   const data = rows
     .map((row, index) => ({ row, number: firstRowNumber + index }))
@@ -227,12 +209,6 @@ export const buildTable = (
   )
   const header = columns.map((index) => headerRow[index] || untitledColumn(columnLetter(index)))
   const tableRows = data.map(({ row }) => columns.map((index) => row[index] ?? ''))
-  const leadingZeros = tableRows.reduce((sum, row) => sum + row.filter((cell) => LEADING_ZEROS.test(cell)).length, 0)
-
-  const fixes: TableFix[] = []
-  if (titleRows) fixes.push({ kind: 'title_rows', count: titleRows })
-  if (trimmed) fixes.push({ kind: 'trimmed', count: trimmed })
-  if (leadingZeros) fixes.push({ kind: 'leading_zeros', count: leadingZeros })
 
   return {
     header,
@@ -242,14 +218,11 @@ export const buildTable = (
     autoHeaderRowNumber: firstRowNumber + autoHeaderIndex,
     grid: rows,
     gridFirstRowNumber: firstRowNumber,
-    fixes,
+    fixes: [],
   }
 }
 
-/**
- * The same table with another row as its header, rebuilt from the rows kept in `grid`. The fixes
- * that came from reading the file stay; the ones about the header and the data are counted again.
- */
+/** The same table with another row as its header, rebuilt from the rows kept in `grid`. */
 export const retable = (
   table: Table,
   headerRowNumber: number,
@@ -264,13 +237,7 @@ export const retable = (
     ...rebuilt,
     fileName: table.fileName,
     autoHeaderRowNumber: table.autoHeaderRowNumber,
-    fixes: [
-      ...table.fixes.filter(({ kind }) => kind === 'encoding'),
-      ...rebuilt.fixes.filter(({ kind }) => kind === 'title_rows'),
-      // Trimmed when the file was read, so the grid has nothing left to trim
-      ...table.fixes.filter(({ kind }) => kind === 'trimmed'),
-      ...rebuilt.fixes.filter(({ kind }) => kind === 'leading_zeros'),
-    ],
+    fixes: table.fixes,
   }
 }
 

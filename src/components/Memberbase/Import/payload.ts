@@ -72,8 +72,6 @@ export type MembersPayload = {
   members: (Record<string, unknown> & { password?: string })[]
   /** The table row each member came from: job errors name members by their position */
   sourceRows: number[]
-  /** Birth dates turned from day-first into YYYY-MM-DD */
-  europeanDates: number
   /** Invalid emails and mobiles left out before sending: the backend never sees them */
   dropped: DroppedContact[]
 }
@@ -90,7 +88,6 @@ export const buildMembersPayload = (
   dateOrder: DateOrder = 'dmy'
 ): MembersPayload => {
   const keys = extraKeys(table.header, targets)
-  let europeanDates = 0
   const dropped: DroppedContact[] = []
   const members = rows.map((index) => {
     const { email, phone, birthDate, ...rest } = records[index]
@@ -101,7 +98,6 @@ export const buildMembersPayload = (
     else if (phone?.trim()) dropped.push({ row: index, reason: 'phone' })
     if (birthDate) {
       const date = normaliseDate(birthDate, undefined, dateOrder)
-      if (date?.dayFirst) europeanDates++
       member.birthDate = date?.date ?? birthDate
     }
     if (keys.size) {
@@ -111,7 +107,7 @@ export const buildMembersPayload = (
     }
     return member
   })
-  return { members, sourceRows: rows, europeanDates, dropped }
+  return { members, sourceRows: rows, dropped }
 }
 
 /** Each member's own label ids, by the row it came from; a row with none is left as it is */

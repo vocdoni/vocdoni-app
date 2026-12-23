@@ -132,10 +132,9 @@ describe('canSkipMatch', () => {
     expect(canSkipMatch(matched(['Correu', 'Telèfon']), table(['Correu', 'Telèfon'], members))).toBe(false)
   })
 
-  it('does not skip when the encoding was fixed, but does for other fixes', () => {
+  it('does not skip when the encoding was fixed', () => {
     const headers = ['name', 'surname', 'email', 'memberNumber']
     expect(canSkipMatch(matched(headers), table(headers, members, [{ kind: 'encoding' }]))).toBe(false)
-    expect(canSkipMatch(matched(headers), table(headers, members, [{ kind: 'trimmed', count: 3 }]))).toBe(true)
   })
 
   it('does not skip a birth date column whose order is a guess', () => {

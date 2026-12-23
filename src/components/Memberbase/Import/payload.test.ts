@@ -60,7 +60,6 @@ describe('full name and date order', () => {
     const records = toRecords(dated, targets)
     const american = buildMembersPayload(dated, targets, records, [0], 'mdy')
     expect(american.members[0].birthDate).toBe('1990-02-12')
-    expect(american.europeanDates).toBe(0)
     expect(buildMembersPayload(dated, targets, records, [0]).members[0].birthDate).toBe('1990-12-02')
   })
 })
@@ -82,7 +81,6 @@ describe('buildMembersPayload', () => {
       birthDate: '1985-02-01',
       other: { 'Quota 2026': '', Obs: '' },
     })
-    expect(payload.europeanDates).toBe(1)
     expect(payload.sourceRows).toEqual([0, 1])
     // Pere's email and mobile are not valid: they are left out and reported, not sent
     expect(payload.dropped).toEqual([
