@@ -280,7 +280,7 @@ export const MatchStep = ({
           <Table.Cell display={{ base: 'block', md: 'table-cell' }} className='ph-no-capture'>
             <Stack gap='2'>
               {/* Values wrap, two lines at most, so a long one cannot push the table out of its card */}
-              <Text textStyle='body-sm' color='fg.muted' overflowWrap='anywhere' lineClamp='2'>
+              <Text textStyle='body-sm' data-values overflowWrap='anywhere' lineClamp='2'>
                 <VisuallyHidden>
                   {t('members.import.match.first_values', { defaultValue: 'First values' })}:{' '}
                 </VisuallyHidden>
