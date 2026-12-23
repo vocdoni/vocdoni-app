@@ -189,7 +189,8 @@ export const Card = defineSlotRecipe({
           borderColor: 'border.emphasized',
           borderRadius: 'none',
           borderTopRadius: 'xl',
-          cursor: 'button',
+          // It is not a button while the file is on its way
+          '&:is(button)': { cursor: 'button' },
           // Not `_icon`: an `Icon` sets its own colour, and that condition does not win over it.
           '& svg': { color: 'fg.subtle' },
           _dragging: {
