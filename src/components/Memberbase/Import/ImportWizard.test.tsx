@@ -43,6 +43,19 @@ const revert = vi.hoisted(() => ({
 }))
 
 // Passes through to the real hashing, but can hold it open to test a click during it
+// Records whether the check step was drawn with its loader on, so a first frame of the content is caught
+const checkRenders = vi.hoisted(() => [] as boolean[])
+vi.mock('./CheckStep', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('./CheckStep')>()
+  return {
+    ...actual,
+    CheckStep: (props: Parameters<typeof actual.CheckStep>[0]) => {
+      checkRenders.push(props.checking)
+      return <actual.CheckStep {...props} />
+    },
+  }
+})
+
 vi.mock('~utils/member-password', async (importOriginal) => {
   const actual = await importOriginal<typeof import('~utils/member-password')>()
   return { ...actual, hashMemberPasswords: vi.fn(actual.hashMemberPasswords) }
@@ -211,6 +224,18 @@ describe('MembersImport', () => {
     revert.mutate.mockReset()
     revert.set({ isPending: false, data: undefined, error: null })
     track.mockReset()
+  })
+
+  it('draws the check step with its loader on, never with the content, when the review opens', async () => {
+    const user = userEvent.setup()
+    renderWizard()
+    await upload(user)
+    checkRenders.length = 0
+
+    await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(1))
+
+    expect(checkRenders[0]).toBe(true)
   })
 
   it('shows the trail from Members on the upload and check steps', async () => {
@@ -478,7 +503,7 @@ describe('MembersImport', () => {
     expect(screen.getByText('new members').nextElementSibling).toHaveTextContent('2')
     expect(screen.queryByText('What we did for you')).toBeNull()
     expect(screen.queryByText(/Matched 4 of 5 columns/)).toBeNull()
-    // The rows that were not imported are a table: the file row, the name and what happened
+    // The rows with a problem are a table: the file row, the name and what happened
     expect(screen.getByRole('columnheader', { name: 'Name and surname' })).toBeInTheDocument()
     expect(
       within(screen.getByRole('row', { name: /Pere/ }))
@@ -486,7 +511,7 @@ describe('MembersImport', () => {
         .map((cell) => cell.textContent)
     ).toEqual(['4', 'Pere', 'The email isn’t valid, so it was left out. The mobile isn’t valid, so it was left out.'])
     // The failed rows can be downloaded
-    expect(screen.getByRole('button', { name: 'Download the row that was not imported' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Download the row with a problem' })).toBeInTheDocument()
     // The receipt says how the job went, so the members list stops following it
     await waitFor(() => expect(localStorage.getItem('memberbaseImportJobId:0xabc')).toBeNull())
 
@@ -743,7 +768,7 @@ describe('MembersImport', () => {
         .map((cell) => cell.textContent)
     ).toEqual(['3', 'Anna', 'It may not have been imported.'])
     expect(screen.queryByText(/E11000/)).toBeNull()
-    expect(screen.getByRole('button', { name: 'Download the 2 rows that were not imported' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Download the 2 rows with a problem' })).toBeInTheDocument()
   })
 
   it('moves the focus to the step title on each step, and reads the outcome from one live region', async () => {

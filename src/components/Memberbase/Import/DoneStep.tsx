@@ -1,12 +1,11 @@
-import { Box, Button, Card, Flex, Heading, Icon, Link, List, Progress, Stack, Table, Text } from '@chakra-ui/react'
+import { Box, Button, Card, Flex, Heading, Icon, Link, Progress, Stack, Table, Text } from '@chakra-ui/react'
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
-import { Link as RouterLink } from 'react-router'
 import { ErrorIcon, ForwardIcon, ResetIcon, SuccessIcon, WarningIcon } from '~theme/icons'
 import type { Table as FileTable } from '~components/Spreadsheet/readTable'
+import { SupportLink } from '~components/Layout/SupportLink'
 import { SectionHeader } from '~components/ui/SectionHeader'
 import { StatStrip } from '~components/ui/StatStrip'
-import { Routes } from '~routes'
 import { useImportRecord } from '~queries/member-imports'
 import { useMembersCount } from '~queries/members'
 import { AnalyticsEvents, trackAnalyticsEvent } from '~utils/analytics'
@@ -249,13 +248,11 @@ export const DoneStep = ({
           </Button>
         </Flex>
         <Text textStyle='body-sm' color='fg.muted'>
-          {t('members.import.done.failed_help', { defaultValue: 'If it fails again, write to us from' })}{' '}
-          <Link asChild variant='inline'>
-            <RouterLink to={Routes.dashboard.settings.support}>
-              {t('members.import.done.failed_support', { defaultValue: 'Support' })}
-            </RouterLink>
-          </Link>
-          .
+          <Trans
+            i18nKey='members.import.done.failed_help'
+            defaults='If it fails again, write to us from <support>Support</support>.'
+            components={{ support: <SupportLink variant='inline' /> }}
+          />
         </Text>
       </Card.Root>
     )
@@ -540,14 +537,16 @@ export const DoneStep = ({
                   ? t('members.import.done.labels_item_new', {
                       label: label.name,
                       count: label.members,
-                      defaultValue_one: '“{{label}}” (new) to {{count}} member',
-                      defaultValue_other: '“{{label}}” (new) to {{count}} members',
+                      formattedCount: format(label.members),
+                      defaultValue_one: '“{{label}}” (new) to {{formattedCount}} member',
+                      defaultValue_other: '“{{label}}” (new) to {{formattedCount}} members',
                     })
                   : t('members.import.done.labels_item', {
                       label: label.name,
                       count: label.members,
-                      defaultValue_one: '“{{label}}” to {{count}} member',
-                      defaultValue_other: '“{{label}}” to {{count}} members',
+                      formattedCount: format(label.members),
+                      defaultValue_one: '“{{label}}” to {{formattedCount}} member',
+                      defaultValue_other: '“{{label}}” to {{formattedCount}} members',
                     })
               )
             ),
@@ -624,8 +623,8 @@ export const DoneStep = ({
             <button type='button' onClick={downloadFailures}>
               {t('members.import.done.download_failed', {
                 count: failures.rows.length,
-                defaultValue_one: 'Download the row that was not imported',
-                defaultValue_other: 'Download the {{count}} rows that were not imported',
+                defaultValue_one: 'Download the row with a problem',
+                defaultValue_other: 'Download the {{count}} rows with a problem',
               })}
             </button>
           </Link>

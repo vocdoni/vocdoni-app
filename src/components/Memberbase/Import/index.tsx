@@ -282,6 +282,8 @@ export const MembersImport = () => {
       if (canSkipMatch(match, next)) {
         trackMapped(next, match.targets, match.targets, match.isTemplate)
         setSkipped(true)
+        // The check starts with the step: its first frame is the loader, not the empty content
+        setChecking(true)
         setStep('review')
         return
       }
@@ -328,6 +330,7 @@ export const MembersImport = () => {
   // Going back to the review: the outcome of the job that failed is no longer the one on screen
   const onRetry = () => {
     setOutcome('')
+    setChecking(true)
     setStep('review')
   }
 
@@ -355,6 +358,7 @@ export const MembersImport = () => {
     if (!table) return
     trackMapped(table, autoTargets, targets, isTemplate)
     setSkipped(false)
+    setChecking(true)
     setStep('review')
   }
 
