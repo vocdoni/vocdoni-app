@@ -179,6 +179,33 @@ describe('ReviewQueue rows', () => {
   })
 })
 
+describe('ReviewQueue answers that a refetch already dropped', () => {
+  it('opens the first row still listed when the answered row left the queue before its answer landed', async () => {
+    const user = userEvent.setup()
+    setQueue([queued('r1', 'nameMatch', 2, 'Biel', 'Tarrés'), queued('r2', 'nameMatch', 5, 'Carla', 'Balcells')])
+    const router = createTestMemoryRouter([{ path: '*', element: <ReviewQueue /> }], {
+      initialEntries: ['/admin/memberbase/members/1?view=review'],
+    })
+    render(<TestRouterProvider router={router} />)
+
+    // The answer to Biel stays pending while a refetch drops Biel from the queue
+    let answerB: { onSuccess: (result: { id: string }) => void } | undefined
+    hoisted.resolve.mockImplementationOnce((_vars, options) => {
+      answerB = options
+    })
+    await user.click(screen.getByRole('button', { name: 'Review Biel Tarrés' }))
+    await user.click(screen.getByRole('button', { name: 'No, they are two different members' }))
+    setQueue([queued('r2', 'nameMatch', 5, 'Carla', 'Balcells')])
+    await refetchLands(router)
+    // The sheet of a row that left the list closes on its own before the answer lands
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Biel Tarrés' })).not.toBeInTheDocument())
+
+    await act(async () => answerB?.onSuccess({ id: 'x' }))
+
+    expect(await screen.findByRole('dialog', { name: 'Carla Balcells' })).toBeInTheDocument()
+  })
+})
+
 describe('ReviewQueue pages', () => {
   it('moves to the last page when answers empty the page it is on', () => {
     hoisted.queue.data = {
@@ -341,31 +368,6 @@ describe('ReviewQueue counts what is left', () => {
   })
 })
 
-describe('ReviewQueue answers that a refetch already dropped', () => {
-  it('opens the first row still listed when the answered row left the queue before its answer landed', async () => {
-    const user = userEvent.setup()
-    setQueue([queued('r1', 'nameMatch', 2, 'Biel', 'Tarrés'), queued('r2', 'nameMatch', 5, 'Carla', 'Balcells')])
-    const router = createTestMemoryRouter([{ path: '*', element: <ReviewQueue /> }], {
-      initialEntries: ['/admin/memberbase/members/1?view=review'],
-    })
-    render(<TestRouterProvider router={router} />)
-
-    // The answer to Biel stays pending while a refetch drops Biel from the queue
-    let answerB: { onSuccess: (result: { id: string }) => void } | undefined
-    hoisted.resolve.mockImplementationOnce((_vars, options) => {
-      answerB = options
-    })
-    await user.click(screen.getByRole('button', { name: 'Review Biel Tarrés' }))
-    await user.click(screen.getByRole('button', { name: 'No, they are two different members' }))
-    setQueue([queued('r2', 'nameMatch', 5, 'Carla', 'Balcells')])
-    await refetchLands(router)
-
-    await act(async () => answerB?.onSuccess({ id: 'x' }))
-
-    expect(screen.getByRole('dialog', { name: 'Carla Balcells' })).toBeInTheDocument()
-  })
-})
-
 describe('ReviewQueue footer range', () => {
   it('counts the range from the rows still shown when an answered row is still on the page', async () => {
     const user = userEvent.setup()
@@ -398,5 +400,26 @@ describe('ReviewQueue footer range', () => {
     await user.click(screen.getByRole('button', { name: 'No, they are two different members' }))
 
     expect(screen.queryByText(/^\d+–\d+ of \d+$/)).not.toBeInTheDocument()
+  })
+})
+
+describe('ReviewQueue answers that land after the sheet closed', () => {
+  it('does not reopen the sheet on the next row when the answer lands after the sheet was closed', async () => {
+    const user = userEvent.setup()
+    setQueue([queued('r1', 'nameMatch', 2, 'Biel', 'Tarrés'), queued('r2', 'nameMatch', 5, 'Carla', 'Balcells')])
+    renderQueue()
+
+    let answerB: { onSuccess: (result: { id: string }) => void } | undefined
+    hoisted.resolve.mockImplementationOnce((_vars, options) => {
+      answerB = options
+    })
+    await user.click(screen.getByRole('button', { name: 'Review Biel Tarrés' }))
+    await user.click(screen.getByRole('button', { name: 'No, they are two different members' }))
+    await user.click(screen.getByRole('button', { name: 'Close' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+
+    await act(async () => answerB?.onSuccess({ id: 'x' }))
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 })

@@ -75,6 +75,8 @@ export const ReviewQueue = () => {
   // advance reads the latest rows, so a refetch that lands while an answer is pending is seen
   const itemsRef = useRef(items)
   itemsRef.current = items
+  const openIdRef = useRef(openId)
+  openIdRef.current = openId
   const visibleItems = items.filter((item) => !answeredIds.has(item.id))
   const pagination = data?.pagination ?? NO_PAGINATION
   // Answered rows stay on the server's total until the refetch drops them; the view shows what is left
@@ -100,6 +102,9 @@ export const ReviewQueue = () => {
     const rest = shown.filter((item) => item.id !== answeredId)
     answeredRef.current = new Set(answeredRef.current).add(answeredId)
     setAnsweredIds(answeredRef.current)
+    // Closed while the answer saved, with the row still listed: the row is answered and no next sheet opens. A row a
+    // refetch dropped may have closed the sheet itself, so the next row still opens then
+    if (openIdRef.current !== answeredId && index !== -1) return
     const next = rest[Math.max(0, Math.min(index, rest.length - 1))]
     if (next) {
       openSheet(next.id)
