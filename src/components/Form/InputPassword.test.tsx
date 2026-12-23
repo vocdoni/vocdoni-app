@@ -29,4 +29,17 @@ describe('InputPassword', () => {
     await user.click(screen.getByRole('button', { name: 'Hide password' }))
     expect(input).toHaveAttribute('type', 'password')
   })
+
+  it('forwards autoComplete to the underlying input', () => {
+    render(
+      <Wrapper>
+        <InputPassword formValue='password' label='Password' autoComplete='current-password' />
+      </Wrapper>
+    )
+
+    expect(document.querySelector<HTMLInputElement>('input[name="password"]')).toHaveAttribute(
+      'autocomplete',
+      'current-password'
+    )
+  })
 })

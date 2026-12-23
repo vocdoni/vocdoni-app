@@ -3,7 +3,7 @@ import { VocdoniApiError } from '@vocdoni/api-client'
 import { useAuth as useSdkAuth } from '@vocdoni/react-providers'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { api, ApiEndpoints, ApiParams } from '~components/Auth/api'
+import { api, ApiEndpoints, ApiParams, isClientError } from '~components/Auth/api'
 import { useLogin, useRegister, useVerifyMail } from '~components/Auth/authQueries'
 import { clearOAuthStorage } from '~components/Auth/oauthStorage'
 import { clearMemberDraft } from '~components/Memberbase/Members/memberDraft'
@@ -15,13 +15,6 @@ export enum LocalStorageKeys {
   // The organization address the session is currently acting as (multi-org accounts).
   SignerAddress = 'signerAddress',
 }
-
-/**
- * Whether the API answered with a 4xx, i.e. a definitive "no" rather than a
- * failure to reach it. Retrying those only delays the answer.
- */
-export const isClientError = (error: unknown) =>
-  error instanceof VocdoniApiError && error.status >= 400 && error.status < 500
 
 const getStorageItem = (key: string) => (typeof localStorage === 'undefined' ? null : localStorage.getItem(key))
 const setStorageItem = (key: string, value: string) => {

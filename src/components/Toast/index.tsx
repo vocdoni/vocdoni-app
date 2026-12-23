@@ -62,7 +62,8 @@ export const useToast = (): ToastFn => {
     const { status, isClosable, duration, ...rest } = options
     return toaster.create({
       ...rest,
-      type: rest.type ?? status,
+      // Zag throws on a toast without a type, and with no boundary above it the whole page goes blank
+      type: rest.type ?? status ?? 'info',
       closable: rest.closable ?? isClosable,
       duration: duration === null ? Infinity : duration,
     })

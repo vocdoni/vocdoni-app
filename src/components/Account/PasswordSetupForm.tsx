@@ -83,12 +83,14 @@ const PasswordSetupForm = ({ code }: PasswordSetupFormProps) => {
           label={t('verification_code', { defaultValue: 'Verification Code' })}
           placeholder={t('verification_code_placeholder', { defaultValue: 'Enter the verification code' })}
           type='text'
+          autoComplete='one-time-code'
           required
         />
         <InputPassword
           formValue='newPassword'
           label={t('new_password', { defaultValue: 'New Password' })}
           placeholder={t('new_password_placeholder', { defaultValue: 'Enter your new password' })}
+          autoComplete='new-password'
           required
           validation={{
             minLength: {
@@ -101,6 +103,7 @@ const PasswordSetupForm = ({ code }: PasswordSetupFormProps) => {
           formValue='confirmPassword'
           label={t('confirm_password', { defaultValue: 'Confirm Password' })}
           placeholder={t('confirm_password_placeholder', { defaultValue: 'Confirm your new password' })}
+          autoComplete='new-password'
           required
           validation={{
             validate: (value: string) => value === methods.getValues('newPassword') || t('passwords_do_not_match'),

@@ -317,7 +317,8 @@ and `control-tab` (15px, 13.5px from `lg`) are what button, field, menu, chip an
   its label's first line; the voter's consent box uses it as its 1px nudge).
 - **z-index**: tokens only (`background`, `contents`, `sidebar`, `topbar`, `top`, `public-header`, `dashboard-menu`).
 - **Opacity**: `inactive` (0.6) for content that cannot be used right now, `dimmed` (0.5) for de-emphasis.
-- **Durations**: Chakra's names plus `instant` (0s).
+- **Durations**: Chakra's names plus `instant` (0s). An overlay whose recipe slides or scales with `animationName` (not
+  the toast, which uses `transition`) spreads `fadeOnReducedMotion` (`src/theme/recipes/reducedMotion.ts`).
 
 A one-off size with no token is a design question: ask whether it should become one. If it really is a one-off, use the
 escape below and expect the inventory to count it.
@@ -737,11 +738,11 @@ Chakra-typed objects, react-select configs). Strings elsewhere (i18n keys, data,
 category:
 
 - **Hard rules, at zero; any new occurrence fails**: `hex`, `namedColor`, `unknownToken`, `pxFontSize`, `pxRadius`,
-  `rawLineHeight`, `rawLetterSpacing`, `numericFontWeight`, `rawZIndex`, `rawDuration`, `colorModeLogic`,
+  `rawLineHeight`, `rawLetterSpacing`, `numericFontWeight`, `rawZIndex`, `rawDuration`, `rawPalette`, `colorModeLogic`,
   `deprecatedAlias`, `v2Prop`. The baseline cannot hold them. The failure names the file, the line and what to use
   instead.
-- **Ratchet, may only go down per file**: the categories in `RATCHET_CATEGORIES` (today `pxSize`, `pxSpacing`,
-  `rawPalette`), counted per file in `src/theme/style-inventory.baseline.json`. A new occurrence fails. A removed one
+- **Ratchet, may only go down per file**: the categories in `RATCHET_CATEGORIES` (today `pxSize`,
+  `pxSpacing`), counted per file in `src/theme/style-inventory.baseline.json`. A new occurrence fails. A removed one
   also fails until you lock the progress in:
 
   ```bash

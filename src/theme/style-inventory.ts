@@ -31,7 +31,7 @@ export type StyleCategory = (typeof STYLE_CATEGORIES)[number]
 
 // Categories that still have occurrences and only ratchet down. Every other one is at zero and is a hard rule: a new
 // occurrence fails whatever the baseline says. style-inventory.test.ts fails when one of these reaches zero.
-export const RATCHET_CATEGORIES: readonly StyleCategory[] = ['pxSize', 'pxSpacing', 'rawPalette']
+export const RATCHET_CATEGORIES: readonly StyleCategory[] = ['pxSize', 'pxSpacing']
 
 export const HARD_CATEGORIES: readonly StyleCategory[] = STYLE_CATEGORIES.filter(
   (category) => !RATCHET_CATEGORIES.includes(category)

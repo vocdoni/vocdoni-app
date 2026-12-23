@@ -44,6 +44,9 @@ import {
   UnderlineIcon,
 } from '~theme/icons'
 
+/** What a new link points to until its address is confirmed. */
+export const NEW_LINK_URL = 'https://'
+
 export function getSelectedNode(selection: RangeSelection): TextNode | ElementNode {
   const anchor = selection.anchor
   const focus = selection.focus
@@ -145,7 +148,7 @@ function TextFormatFloatingToolbar({
 
   const insertLink = useCallback(() => {
     if (!isLink) {
-      editor.dispatchCommand(TOGGLE_LINK_COMMAND, 'https://')
+      editor.dispatchCommand(TOGGLE_LINK_COMMAND, NEW_LINK_URL)
       setIsLinkEditMode(true)
     } else {
       editor.dispatchCommand(TOGGLE_LINK_COMMAND, null)
