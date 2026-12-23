@@ -341,6 +341,31 @@ describe('ReviewQueue counts what is left', () => {
   })
 })
 
+describe('ReviewQueue answers that a refetch already dropped', () => {
+  it('opens the first row still listed when the answered row left the queue before its answer landed', async () => {
+    const user = userEvent.setup()
+    setQueue([queued('r1', 'nameMatch', 2, 'Biel', 'Tarrés'), queued('r2', 'nameMatch', 5, 'Carla', 'Balcells')])
+    const router = createTestMemoryRouter([{ path: '*', element: <ReviewQueue /> }], {
+      initialEntries: ['/admin/memberbase/members/1?view=review'],
+    })
+    render(<TestRouterProvider router={router} />)
+
+    // The answer to Biel stays pending while a refetch drops Biel from the queue
+    let answerB: { onSuccess: (result: { id: string }) => void } | undefined
+    hoisted.resolve.mockImplementationOnce((_vars, options) => {
+      answerB = options
+    })
+    await user.click(screen.getByRole('button', { name: 'Review Biel Tarrés' }))
+    await user.click(screen.getByRole('button', { name: 'No, they are two different members' }))
+    setQueue([queued('r2', 'nameMatch', 5, 'Carla', 'Balcells')])
+    await refetchLands(router)
+
+    await act(async () => answerB?.onSuccess({ id: 'x' }))
+
+    expect(screen.getByRole('dialog', { name: 'Carla Balcells' })).toBeInTheDocument()
+  })
+})
+
 describe('ReviewQueue footer range', () => {
   it('counts the range from the rows still shown when an answered row is still on the page', async () => {
     const user = userEvent.setup()

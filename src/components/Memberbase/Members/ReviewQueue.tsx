@@ -92,14 +92,15 @@ export const ReviewQueue = () => {
   }, [data])
 
   // The next row still shown takes the sheet once one is answered, the one before it when the answered row was
-  // the last. With none left, focus goes to the heading instead of the row just answered.
+  // the last. A refetch may have dropped the answered row already: the first row still shown then takes it. With none
+  // left, focus goes to the heading instead of the row just answered.
   const advance = (answeredId: string) => {
     const shown = itemsRef.current.filter((item) => !answeredRef.current.has(item.id))
     const index = shown.findIndex((item) => item.id === answeredId)
     const rest = shown.filter((item) => item.id !== answeredId)
     answeredRef.current = new Set(answeredRef.current).add(answeredId)
     setAnsweredIds(answeredRef.current)
-    const next = rest[Math.min(index, rest.length - 1)]
+    const next = rest[Math.max(0, Math.min(index, rest.length - 1))]
     if (next) {
       openSheet(next.id)
     } else {
