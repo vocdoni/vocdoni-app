@@ -156,7 +156,7 @@ export const ImportViewUndo = ({ importId, onDone }: ImportViewUndoProps) => {
   // for as long as the undo stays done
   useEffect(() => {
     if (undoStatus !== 'done') return
-    toast({ title: t('members.import.undone.announce', { defaultValue: 'Import undone.' }) })
+    toast({ title: t('members.import.undone.announce', { defaultValue: 'Import undone.' }), type: 'success' })
     onDone()
   }, [undoStatus])
   const undoableUntil = useUndoableUntil(record.data, undo)

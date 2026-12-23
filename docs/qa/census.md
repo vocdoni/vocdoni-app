@@ -177,7 +177,8 @@ have 30 members again." and "11 new members were removed."
 **C27. Undo an import from the members it added.** `full` "Import another file" → `twins.csv` again → "Show the 11
 new members": the list is headed "Added by twins.csv", holds the 11 and offers "Show all members". Above it is the
 same "Wrong file? You can undo it until `<when>`." with "Undo this import" → "Yes, undo it": toast "Import undone.",
-and the list is back on "All members" with 30 members.
+and the list is back on "All members" with 30 members. Undoing an import that held every member ends the same
+way, on "You have no members yet".
 
 **C28. A refused undo.** `full` Import `twins.csv` a third time → "Show the 11 new members". Open one member's card,
 add a valid mobile phone → "Save changes". "Undo this import" → "Yes, undo it": "The import was not undone. Nothing
