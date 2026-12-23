@@ -20,12 +20,9 @@ import { imageAccept, type ImageProblem, imageProblemMessage, imageProblemOf } f
 import { InlineLoader } from '~components/ui/Loader'
 import { Tooltip } from '~components/ui/Tooltip'
 import { chakraProps } from '~utils/chakraProps'
-import { automaticCut, OPTION_IMAGE_RATIO } from '~utils/images/geometry'
+import { automaticCut, OPTION_IMAGE_RATIO, SHARP_WIDTH } from '~utils/images/geometry'
 import { MAX_IMAGE_BYTES } from '~utils/images/prepare'
 import { retryButtonId, useOptionImage } from './useOptionImages'
-
-/** A cut narrower than this is stretched on the voter's screen. */
-const SHARP_WIDTH = 400
 
 type OptionImageFieldProps = {
   questionIndex: number

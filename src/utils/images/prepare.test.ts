@@ -1,5 +1,5 @@
-import type { Size } from './geometry'
-import { DamagedImageError, prepareLogo, prepareOptionImage } from './prepare'
+import type { Area, Size } from './geometry'
+import { DamagedImageError, prepareCut, prepareLogo, prepareOptionImage } from './prepare'
 
 const URL_OF_FILE = 'blob:picked'
 const picked = new Blob(['picked'])
@@ -259,5 +259,62 @@ describe('prepareLogo', () => {
   it('gives a DamagedImageError too', async () => {
     stubBrowser({ width: 0 })
     await expect(prepareLogo(picked)).rejects.toBeInstanceOf(DamagedImageError)
+  })
+})
+
+describe('prepareCut', () => {
+  const cutOf = async (area: Area, image?: Parameters<typeof stubBrowser>[0]) => {
+    const browser = stubBrowser(image)
+    const cut = await prepareCut(picked, area)
+    return { browser, cut }
+  }
+
+  it.each([
+    { width: 4000, steps: ['3200x2400', '1600x1200', '800x600'] },
+    { width: 2000, steps: ['1600x1200', '800x600'] },
+    { width: 1000, steps: ['800x600'] },
+    { width: 799.6, steps: ['800x600'] },
+    { width: 533.4, steps: ['533x400'] },
+    // Rounding each side alone would give 402x301
+    { width: 401.6, steps: ['402x302'] },
+  ])('makes one file of an area $width px wide, down by halves to 800 px at most', async ({ width, steps }) => {
+    const { browser, cut } = await cutOf({ x: 0, y: 0, width, height: (width * 3) / 4 })
+    expect(browser.steps()).toEqual([steps])
+    expect(browser.sizeOf(cut)).toBe(steps.at(-1))
+  })
+
+  it('has the height that goes with every width', async () => {
+    const heights: string[] = []
+    const expected: string[] = []
+    for (let width = 1; width <= 800; width++) {
+      const { browser, cut } = await cutOf({ x: 0, y: 0, width, height: (width * 3) / 4 })
+      heights.push(browser.sizeOf(cut))
+      expected.push(`${width}x${Math.round((width * 3) / 4)}`)
+      vi.restoreAllMocks()
+    }
+    expect(heights).toEqual(expected)
+  })
+
+  it('draws the very area asked for', async () => {
+    const { browser } = await cutOf({ x: 100.25, y: 1750.5, width: 1200, height: 900 })
+    expect(browser.draws[0].from).toEqual([100.25, 1750.5, 1200, 900])
+    expect((browser.draws[0].source as HTMLImageElement).src).toBe(URL_OF_FILE)
+  })
+
+  it('chooses the format as for a new image, and leaves nothing behind', async () => {
+    const area = { x: 0, y: 0, width: 1600, height: 1200 }
+    const photo = await cutOf(area)
+    expect(photo.cut.type).toBe('image/jpeg')
+    expect(photo.browser.held()).toBe(0)
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith(URL_OF_FILE)
+
+    expect((await cutOf(area, { lastAlpha: 254 })).cut.type).toBe('image/png')
+  })
+
+  it('gives a DamagedImageError too', async () => {
+    const browser = stubBrowser()
+    browser.decode.mockRejectedValue(new Error('The source image cannot be decoded'))
+    await expect(prepareCut(picked, { x: 0, y: 0, width: 400, height: 300 })).rejects.toBeInstanceOf(DamagedImageError)
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith(URL_OF_FILE)
   })
 })
