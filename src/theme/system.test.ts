@@ -8,6 +8,7 @@ import { dragHandle } from './recipes/dragHandle'
 import { ConfirmModal } from './recipes/confirmModal'
 import { VideoPreview } from './recipes/videoPreview'
 import { recipes, slotRecipes } from './recipes'
+import { StatStrip as statStrip } from './recipes/statStrip'
 import { StepProgress, StepRail } from './recipes/steps'
 import { AgendaList, PhaseList, ReceiptCodes } from './recipes/voterLists'
 import { RankBadge, SuccessDisc } from './recipes/voterMarks'
@@ -118,6 +119,7 @@ const ALL_RECIPES: Record<string, unknown> = {
   dragHandle,
   dashboardContents,
   breadcrumb,
+  statStrip,
   confirmModal: ConfirmModal,
   // The voter page's pieces, each imported by its own ui/ component.
   voterShell: VoterShell,
