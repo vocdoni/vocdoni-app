@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Member } from '~src/queries/members'
 import { useTable } from '../TableProvider'
 import { IncompleteEmail } from './IncompleteEmail'
-import { isIncompleteEmail } from './incompleteEmail'
+import { isIncompleteEmail } from './isIncompleteEmail'
 import { memberAlias } from './memberAlias'
 import { MemberLabelTags } from './MemberLabelTags'
 
