@@ -24,6 +24,8 @@ export enum ApiEndpoints {
   Login = 'auth/login',
   Job = 'jobs/{jobId}',
   ProcessEndDate = 'processes/{processId}/endDate',
+  ProcessMetadata = 'processes/{processId}/metadata',
+  ProcessMetadataHistory = 'processes/{processId}/metadata/history',
   Me = 'users/me',
   Organization = 'organizations/{address}',
   OrganizationUsers = 'organizations/{address}/users',

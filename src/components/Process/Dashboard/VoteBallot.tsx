@@ -1,17 +1,21 @@
 import { Box, Card, chakra, Flex, Grid, Icon, Link, Stack, Text, useSlotRecipe } from '@chakra-ui/react'
-import { useId } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ErrorBoundary } from '~components/Layout/ErrorBoundary'
 import { FactList, type Fact } from '~components/ui/FactList'
+import { InlineLoader } from '~components/ui/Loader'
 import { Markdown } from '~components/ui/Markdown'
 import { usePublicLanguage } from '~i18n/usePublicLanguage'
+import { useProcessMetadata, useProcessMetadataEdit, type ProcessMetadata } from '~queries/process-metadata'
 import { useVoteText } from '~i18n/use-vote-text'
 import { getPublicProcessPath } from '~src/ssr/public-pages'
 import { ChevronRightIcon } from '~theme/icons'
 import { quantity } from '~utils/numbers'
 import { showsOpenSetTogether } from '~utils/voter-layout'
+import { BallotEdit } from './ballot/BallotEdit'
+import { BallotEditBanner } from './ballot/BallotEditBanner'
 import { BallotQuestion } from './ballot/BallotQuestion'
-import { BallotStatus } from './ballot/BallotStatus'
+import { BallotStatus, ballotTextsEditable } from './ballot/BallotStatus'
 import { SummaryCardHeader } from './summary/SummaryCardHeader'
 import { SUMMARY_COLUMNS } from './summary/SummaryHero'
 import { useSummaryModel, type SummaryModel } from './summary/use-summary-model'
@@ -37,18 +41,13 @@ const BallotIntro = ({ description }: { description: string }) => {
   )
 }
 
-const BallotPaper = ({ model }: { model: SummaryModel }) => {
+/** "How voting works": the rules of the vote, which no edit changes. */
+const BallotRules = ({ model }: { model: SummaryModel }) => {
   const { t } = useTranslation()
-  const { text } = useVoteText()
-  const publicLanguage = usePublicLanguage()
   const factsId = useId()
-  const styles = useSlotRecipe({ key: 'ballotPaper' })()
   const { election, byQuestion, state, secret } = model
   const count = election.questions.length
-  // Together, the count stays plain: the mode line already says the questions open together.
   const together = showsOpenSetTogether(election)
-  const togetherSet = byQuestion && together
-  const description = text(election.description)?.trim()
   const overwrite = shared(election.questions.map((question) => !!question.ballotProtocol?.maxVoteOverwrites))
   let results: string
   if (state === 'closed') results = t('votes.summary.fact.results_out', { defaultValue: 'public' })
@@ -89,6 +88,31 @@ const BallotPaper = ({ model }: { model: SummaryModel }) => {
     { id: 'results', label: t('votes.summary.label.results', { defaultValue: 'Results' }), value: results },
   ]
 
+  return (
+    <Card.Root variant='frame' as='section' aria-labelledby={factsId}>
+      <SummaryCardHeader id={factsId} title={t('votes.ballot.rules_title', { defaultValue: 'How voting works' })} />
+      <FactList facts={facts} />
+    </Card.Root>
+  )
+}
+
+type BallotPaperProps = {
+  model: SummaryModel
+  /** The rules card and the edit entry; the paper renders the ballot itself. */
+  status: ReactNode
+}
+
+const BallotPaper = ({ model, status }: BallotPaperProps) => {
+  const { t } = useTranslation()
+  const { text } = useVoteText()
+  const publicLanguage = usePublicLanguage()
+  const styles = useSlotRecipe({ key: 'ballotPaper' })()
+  const { election, byQuestion } = model
+  const count = election.questions.length
+  // Together, the count stays plain: the mode line already says the questions open together.
+  const together = showsOpenSetTogether(election)
+  const togetherSet = byQuestion && together
+  const description = text(election.description)?.trim()
   // The questions render through the ballot type, which cannot be inferred for some legacy processes: each card
   // falls back to its title and options, and the list degrades on its own instead of taking the page down.
   const fallback = (
@@ -149,22 +173,96 @@ const BallotPaper = ({ model }: { model: SummaryModel }) => {
         </Stack>
       </Stack>
       <Stack gap='4' minW='0'>
-        <BallotStatus model={model} />
-        <Card.Root variant='frame' as='section' aria-labelledby={factsId}>
-          <SummaryCardHeader id={factsId} title={t('votes.ballot.rules_title', { defaultValue: 'How voting works' })} />
-          <FactList facts={facts} />
-        </Card.Root>
+        {status}
+        <BallotRules model={model} />
       </Stack>
     </Grid>
   )
 }
 
+/** Edit mode: the stored content is read first, so the form starts from what the chain commits. */
+const BallotEditor = ({
+  model,
+  onClose,
+  onSave,
+}: {
+  model: SummaryModel
+  onClose: () => void
+  onSave: (metadata: ProcessMetadata, changes: number) => void
+}) => {
+  const { t } = useTranslation()
+  const { data, isError } = useProcessMetadata(model.election.id)
+  if (isError)
+    return (
+      <Text color='fg.muted' role='alert'>
+        {t('error.loading_section', { defaultValue: 'This section could not be loaded' })}
+      </Text>
+    )
+  if (!data) return <InlineLoader />
+  return (
+    <BallotEdit
+      election={model.election}
+      stored={data}
+      votes={model.count}
+      aside={<BallotRules model={model} />}
+      onClose={onClose}
+      onSave={onSave}
+    />
+  )
+}
+
 /**
  * Papereta: the ballot as voters will read it (the intro text and each question with its options and how it is
- * answered), and beside it that the ballot is fixed and the rules of the vote. Boards V4VotePaper and M4VotePaper.
+ * answered), and beside it what can still change and the rules of the vote. Its texts are corrected here while the
+ * vote allows it (boards V4VotePaper, M4VotePaper, V4VoteEdit and M4VoteEdit).
  */
 export const VoteBallot = () => {
   const model = useSummaryModel()
+  const edit = useProcessMetadataEdit(model?.election.id)
+  const [editing, setEditing] = useState(false)
+  const [sent, setSent] = useState<{ metadata: ProcessMetadata; changes: number }>()
   if (!model) return null
-  return <BallotPaper model={model} />
+
+  const send = (metadata: ProcessMetadata, changes: number) => {
+    setSent({ metadata, changes })
+    setEditing(false)
+    void edit.save(metadata)
+  }
+  const editable = model.canManage && ballotTextsEditable(model)
+  const banner = (edit.pending || edit.outcome) && (
+    <BallotEditBanner
+      election={model.election}
+      pending={edit.pending}
+      changes={sent?.changes ?? 0}
+      outcome={edit.outcome}
+      onRetry={() => sent && send(sent.metadata, sent.changes)}
+    />
+  )
+
+  return (
+    <Stack gap='4'>
+      {banner}
+      {editing && editable ? (
+        <BallotEditor model={model} onClose={() => setEditing(false)} onSave={send} />
+      ) : (
+        <BallotPaper
+          model={model}
+          status={
+            <BallotStatus
+              model={model}
+              editBusy={edit.pending}
+              onEdit={
+                editable
+                  ? () => {
+                      edit.reset()
+                      setEditing(true)
+                    }
+                  : undefined
+              }
+            />
+          }
+        />
+      )}
+    </Stack>
+  )
 }
