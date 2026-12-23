@@ -272,7 +272,7 @@ export const ReviewQueue = () => {
                       </Text>
                     </Table.Cell>
                     <Table.Cell>
-                      <Text textStyle='body-strong' truncate>
+                      <Text textStyle='body-strong' maxW='56' truncate>
                         {memberAlias(item.member)}
                       </Text>
                     </Table.Cell>
@@ -282,7 +282,7 @@ export const ReviewQueue = () => {
                       </Text>
                     </Table.Cell>
                     <Table.Cell>
-                      <Text textStyle='body-sm' color='fg.subtle' truncate>
+                      <Text textStyle='body-sm' color='fg.subtle' maxW='56' truncate>
                         {sourceText(item)}
                       </Text>
                     </Table.Cell>
