@@ -1,9 +1,14 @@
 import type { RouteObject } from 'react-router'
+import { lazyPage } from './lazy-page'
 import { prefetchRouteCode } from './route-prefetch'
 
 const page = async () => ({ Component: () => null })
 
 describe('prefetchRouteCode', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
   it('starts the code of every route the path matches, and only those', () => {
     const section = vi.fn(page)
     const tab = vi.fn(page)
@@ -57,5 +62,20 @@ describe('prefetchRouteCode', () => {
   it('does nothing for a path no route matches or before the routes exist', () => {
     expect(() => prefetchRouteCode(undefined, '/admin')).not.toThrow()
     expect(() => prefetchRouteCode([{ path: '/admin' }], '/nowhere')).not.toThrow()
+  })
+
+  it('does not reload the page when the prefetched code is gone', async () => {
+    const reload = vi.fn()
+    vi.stubGlobal('location', { ...window.location, reload })
+    vi.stubGlobal('fetch', vi.fn())
+    const failing = lazyPage(() =>
+      Promise.reject(new Error('Failed to fetch dynamically imported module: https://app.test/assets/page-abc.js'))
+    )
+
+    prefetchRouteCode([{ path: '/admin/profile', lazy: failing }], '/admin/profile')
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    expect(reload).not.toHaveBeenCalled()
+    expect(fetch).not.toHaveBeenCalled()
   })
 })
