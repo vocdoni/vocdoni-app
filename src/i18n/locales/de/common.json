@@ -2682,6 +2682,21 @@
       },
       "title": "Ergebnisse herunterladen"
     },
+    "edit_content": {
+      "error": {
+        "busy": "Eine andere Änderung dieser Abstimmung läuft gerade. Versuche es in ein paar Sekunden erneut.",
+        "changed": "Die Abstimmung hat sich geändert, während du sie bearbeitet hast. Lade die Seite neu und versuche es erneut.",
+        "edit_pending": "Die vorherige Bearbeitung ist noch nicht abgeschlossen. Warte, bis sie fertig ist, und bearbeite dann erneut.",
+        "failed": "Die Bearbeitung konnte nicht gespeichert werden. Versuche es erneut.",
+        "image": "Ein Bild konnte nicht importiert werden. Verwende ein anderes Bild und versuche es erneut.",
+        "image_url": "Das Bild unter {{url}} konnte nicht importiert werden. Verwende ein anderes Bild und versuche es erneut.",
+        "not_editable": "Diese Abstimmung kann nicht mehr bearbeitet werden: Nur offene oder pausierte Fragen können sich ändern.",
+        "partial": "Ein Teil der Bearbeitung wurde nicht gespeichert. Speichere erneut, um sie abzuschließen.",
+        "publishing": "Die Abstimmung wird noch veröffentlicht. Versuche es erneut, sobald sie veröffentlicht ist.",
+        "timeout": "Das dauert länger als erwartet. Die Abstimmung zeigt die Bearbeitung, sobald sie gespeichert ist.",
+        "unavailable_later": "Der Dienst ist gerade mit dem Abschluss anderer Änderungen beschäftigt. Versuche es in ein paar Minuten erneut."
+      }
+    },
     "empty": {
       "body": "Erstelle die erste, wann du willst. Du legst fest, worüber abgestimmt wird, wer abstimmt und bis wann, und veröffentlichst sie, wenn sie bereit ist.",
       "body_member": "Sobald die Organisation eine Abstimmung startet, erscheint sie hier mit ihrem Status.",

@@ -2802,6 +2802,21 @@
       },
       "title": "Baixa els resultats"
     },
+    "edit_content": {
+      "error": {
+        "busy": "Hi ha un altre canvi d'aquesta votació en curs. Torna-ho a provar d'aquí a uns segons.",
+        "changed": "La votació ha canviat mentre l'editaves. Recarrega la pàgina i torna-ho a provar.",
+        "edit_pending": "L'edició anterior encara no ha acabat. Espera que acabi i torna a editar.",
+        "failed": "No s'ha pogut desar l'edició. Torna-ho a provar.",
+        "image": "No s'ha pogut importar una imatge. Fes servir una altra imatge i torna-ho a provar.",
+        "image_url": "No s'ha pogut importar la imatge de {{url}}. Fes servir una altra imatge i torna-ho a provar.",
+        "not_editable": "Aquesta votació ja no es pot editar: només poden canviar les preguntes obertes o en pausa.",
+        "partial": "Una part de l'edició no s'ha desat. Torna a desar per acabar-la.",
+        "publishing": "La votació encara s'està publicant. Torna-ho a provar quan estigui publicada.",
+        "timeout": "Això tarda més del previst. La votació mostrarà l'edició tan bon punt es desi.",
+        "unavailable_later": "El servei està ocupat acabant altres canvis. Torna-ho a provar d’aquí a uns minuts."
+      }
+    },
     "empty": {
       "body": "Crea la primera quan vulguis. Tries què es vota, qui vota i fins quan, i la publiques quan estigui a punt.",
       "body_member": "Quan l'organització iniciï una votació, apareixerà aquí amb el seu estat.",

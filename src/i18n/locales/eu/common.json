@@ -2682,6 +2682,21 @@
       },
       "title": "Deskargatu emaitzak"
     },
+    "edit_content": {
+      "error": {
+        "busy": "Bozketa honen beste aldaketa bat abian da. Saiatu berriro segundo batzuen buruan.",
+        "changed": "Bozketa aldatu egin da editatzen ari zinen bitartean. Kargatu berriro orria eta saiatu berriro.",
+        "edit_pending": "Aurreko edizioa ez da oraindik amaitu. Itxaron amaitu arte, eta editatu berriro.",
+        "failed": "Ezin izan da edizioa gorde. Saiatu berriro.",
+        "image": "Ezin izan da irudi bat inportatu. Erabili beste irudi bat eta saiatu berriro.",
+        "image_url": "Ezin izan da {{url}} helbideko irudia inportatu. Erabili beste irudi bat eta saiatu berriro.",
+        "not_editable": "Bozketa hau ezin da editatu jada: galdera irekiak edo etenak bakarrik alda daitezke.",
+        "partial": "Edizioaren zati bat ez da gorde. Gorde berriro amaitzeko.",
+        "publishing": "Bozketa argitaratzen ari da oraindik. Saiatu berriro argitaratuta dagoenean.",
+        "timeout": "Espero baino gehiago irauten ari da. Bozketak edizioa erakutsiko du gordetzen denean.",
+        "unavailable_later": "Zerbitzua beste aldaketa batzuk amaitzen ari da. Saiatu berriro minutu batzuk barru."
+      }
+    },
     "empty": {
       "body": "Sortu lehena nahi duzunean. Zer bozkatzen den, nork bozkatzen duen eta noiz arte aukeratzen duzu, eta prest dagoenean argitaratzen duzu.",
       "body_member": "Erakundeak bozketa bat abiarazten duenean, hemen agertuko da bere egoerarekin.",

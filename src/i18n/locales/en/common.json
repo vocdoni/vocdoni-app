@@ -2682,6 +2682,21 @@
       },
       "title": "Download the results"
     },
+    "edit_content": {
+      "error": {
+        "busy": "Another change of this vote is under way. Try again in a few seconds.",
+        "changed": "The vote changed while you were editing. Reload the page and try again.",
+        "edit_pending": "The previous edit is not finished yet. Wait for it to finish, then edit again.",
+        "failed": "The edit could not be saved. Try again.",
+        "image": "An image could not be imported. Use another image and try again.",
+        "image_url": "The image at {{url}} could not be imported. Use another image and try again.",
+        "not_editable": "This vote can no longer be edited: only open or paused questions can change.",
+        "partial": "Part of the edit was not saved. Save again to finish it.",
+        "publishing": "The vote is still being published. Try again once it is published.",
+        "timeout": "This is taking longer than expected. The vote will show the edit once it is saved.",
+        "unavailable_later": "The service is busy finishing other changes. Try again in a few minutes."
+      }
+    },
     "empty": {
       "body": "Create the first one whenever you like. You choose what is voted, who votes and until when, and publish it when it is ready.",
       "body_member": "When the organization runs a vote, it shows here with its state.",

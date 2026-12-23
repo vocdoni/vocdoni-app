@@ -2802,6 +2802,21 @@
       },
       "title": "Scarica i risultati"
     },
+    "edit_content": {
+      "error": {
+        "busy": "Un altro cambiamento di questa votazione è in corso. Riprova tra qualche secondo.",
+        "changed": "La votazione è cambiata mentre la modificavi. Ricarica la pagina e riprova.",
+        "edit_pending": "La modifica precedente non è ancora terminata. Attendi che finisca, poi modifica di nuovo.",
+        "failed": "Non è stato possibile salvare la modifica. Riprova.",
+        "image": "Non è stato possibile importare un’immagine. Usa un’altra immagine e riprova.",
+        "image_url": "Non è stato possibile importare l’immagine all’indirizzo {{url}}. Usa un’altra immagine e riprova.",
+        "not_editable": "Questa votazione non può più essere modificata: possono cambiare solo le domande aperte o in pausa.",
+        "partial": "Una parte della modifica non è stata salvata. Salva di nuovo per completarla.",
+        "publishing": "La votazione è ancora in fase di pubblicazione. Riprova quando sarà pubblicata.",
+        "timeout": "Ci vuole più tempo del previsto. La votazione mostrerà la modifica appena sarà salvata.",
+        "unavailable_later": "Il servizio è occupato a completare altre modifiche. Riprova tra qualche minuto."
+      }
+    },
     "empty": {
       "body": "Crea la prima quando vuoi. Scegli su cosa si vota, chi vota e fino a quando, e la pubblichi quando è pronta.",
       "body_member": "Quando l'organizzazione avvierà una votazione, comparirà qui con il suo stato.",

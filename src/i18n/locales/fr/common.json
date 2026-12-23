@@ -2802,6 +2802,21 @@
       },
       "title": "Télécharger les résultats"
     },
+    "edit_content": {
+      "error": {
+        "busy": "Une autre modification de ce vote est en cours. Réessayez dans quelques secondes.",
+        "changed": "Le vote a changé pendant que vous le modifiiez. Rechargez la page et réessayez.",
+        "edit_pending": "La modification précédente n'est pas encore terminée. Attendez qu'elle se termine, puis modifiez à nouveau.",
+        "failed": "La modification n'a pas pu être enregistrée. Réessayez.",
+        "image": "Une image n'a pas pu être importée. Utilisez une autre image et réessayez.",
+        "image_url": "L'image à l'adresse {{url}} n'a pas pu être importée. Utilisez une autre image et réessayez.",
+        "not_editable": "Ce vote ne peut plus être modifié : seules les questions ouvertes ou en pause peuvent changer.",
+        "partial": "Une partie de la modification n'a pas été enregistrée. Enregistrez à nouveau pour la terminer.",
+        "publishing": "Le vote est encore en cours de publication. Réessayez une fois qu'il sera publié.",
+        "timeout": "Cela prend plus de temps que prévu. Le vote affichera la modification dès qu'elle sera enregistrée.",
+        "unavailable_later": "Le service est occupé à terminer d’autres modifications. Réessayez dans quelques minutes."
+      }
+    },
     "empty": {
       "body": "Créez le premier quand vous voulez. Vous choisissez ce qui est voté, qui vote et jusqu'à quand, puis vous le publiez quand il est prêt.",
       "body_member": "Lorsque l'organisation lancera un vote, il apparaîtra ici avec son état.",

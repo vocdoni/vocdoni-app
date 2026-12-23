@@ -2802,6 +2802,21 @@
       },
       "title": "Descarregar os resultados"
     },
+    "edit_content": {
+      "error": {
+        "busy": "Está em curso outra alteração desta votação. Tenta novamente dentro de alguns segundos.",
+        "changed": "A votação mudou enquanto a editavas. Recarrega a página e tenta novamente.",
+        "edit_pending": "A edição anterior ainda não terminou. Espera que termine e volta a editar.",
+        "failed": "Não foi possível guardar a edição. Tenta novamente.",
+        "image": "Não foi possível importar uma imagem. Usa outra imagem e tenta novamente.",
+        "image_url": "Não foi possível importar a imagem em {{url}}. Usa outra imagem e tenta novamente.",
+        "not_editable": "Esta votação já não pode ser editada: só as perguntas abertas ou em pausa podem mudar.",
+        "partial": "Parte da edição não foi guardada. Guarda novamente para a concluir.",
+        "publishing": "A votação ainda está a ser publicada. Tenta novamente quando estiver publicada.",
+        "timeout": "Está a demorar mais do que o esperado. A votação vai mostrar a edição assim que for guardada.",
+        "unavailable_later": "O serviço está ocupado a concluir outras alterações. Tenta novamente dentro de alguns minutos."
+      }
+    },
     "empty": {
       "body": "Cria a primeira quando quiseres. Escolhes o que se vota, quem vota e até quando, e publicas quando estiver pronta.",
       "body_member": "Quando a organização lançar uma votação, ela aparece aqui com o estado.",
