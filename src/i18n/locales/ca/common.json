@@ -2693,6 +2693,14 @@
         "duplicate": "Duplica-la per corregir-la en una votació nova.",
         "title": "Hi has vist un error?"
       },
+      "history": {
+        "entry_one": "{{who}} · {{count}} text",
+        "entry_many": "{{who}} · {{count}} textos",
+        "entry_other": "{{who}} · {{count}} textos",
+        "report": "Surten a l'informe de la votació.",
+        "title": "Canvis de text",
+        "when": "{{date, datetime}}"
+      },
       "intro": "Text d'entrada",
       "label": {
         "mode": "Com es voten"

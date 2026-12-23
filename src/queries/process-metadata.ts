@@ -192,6 +192,31 @@ export const useProcessMetadata = (processId: string | undefined, enabled = true
   })
 }
 
+/** One published edit, as GET /processes/{processId}/metadata/history lists them (oldest first). */
+export type ProcessMetadataEdit = {
+  at: string
+  by: { email?: string; name?: string }
+  /** The texts it changed, summed over the elections it reached. */
+  changes: number
+  elections: number
+}
+
+/** The published edits of a process's texts; managers only. */
+export const useProcessMetadataHistory = (processId: string | undefined, enabled = true) => {
+  const { bearedFetch } = useAuth()
+  return useQuery({
+    queryKey: QueryKeys.process.metadataHistory(processId),
+    // Gives way to the SDK's getProcessMetadataHistory (vocdoni-integrator-sdk#80) once that release lands.
+    queryFn: async () =>
+      (
+        await bearedFetch<{ edits?: ProcessMetadataEdit[] }>(
+          ApiEndpoints.ProcessMetadataHistory.replace('{processId}', processId!)
+        )
+      )?.edits ?? [],
+    enabled: !!processId && enabled,
+  })
+}
+
 export type MetadataEditOutcome =
   | { ok: true; changed: boolean }
   | {
@@ -242,6 +267,7 @@ export const useProcessMetadataEdit = (processId: string | undefined) => {
       await Promise.allSettled([
         queryClient.invalidateQueries({ queryKey: QueryKeys.election.process(processId) }),
         queryClient.invalidateQueries({ queryKey: QueryKeys.process.metadata(processId) }),
+        queryClient.invalidateQueries({ queryKey: QueryKeys.process.metadataHistory(processId) }),
       ])
       void queryClient.invalidateQueries({ queryKey: QueryKeys.organization.votesAll })
       void queryClient.invalidateQueries({ queryKey: QueryKeys.organization.electionLists })

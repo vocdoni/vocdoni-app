@@ -72,6 +72,7 @@ export const QueryKeys = {
     // The stored content GET /processes/{processId}/metadata returns, and the mutation that edits it.
     metadata: (processId?: string) => ['process', 'metadata', processId ?? null],
     metadataEdit: (processId?: string) => ['process', 'metadata-edit', processId ?? null],
+    metadataHistory: (processId?: string) => ['process', 'metadata-history', processId ?? null],
   },
   integrator: {
     info: (address?: string) => ['integrator', 'info', address].filter(Boolean),

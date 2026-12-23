@@ -2586,6 +2586,13 @@
         "duplicate": "Duplicate it to correct it in a new vote.",
         "title": "Spotted a mistake?"
       },
+      "history": {
+        "entry_one": "{{who}} · {{count}} text",
+        "entry_other": "{{who}} · {{count}} texts",
+        "report": "They are listed in the vote's report.",
+        "title": "Text changes",
+        "when": "{{date, datetime}}"
+      },
       "intro": "Intro text",
       "label": {
         "mode": "How they are voted"

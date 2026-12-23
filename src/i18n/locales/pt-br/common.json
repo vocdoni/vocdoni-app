@@ -2693,6 +2693,14 @@
         "duplicate": "Duplique-a para corrigi-la em uma nova votação.",
         "title": "Viu um erro?"
       },
+      "history": {
+        "entry_one": "{{who}} · {{count}} texto",
+        "entry_many": "{{who}} · {{count}} textos",
+        "entry_other": "{{who}} · {{count}} textos",
+        "report": "Aparecem no relatório da votação.",
+        "title": "Alterações de texto",
+        "when": "{{date, datetime}}"
+      },
       "intro": "Texto de introdução",
       "label": {
         "mode": "Como são votadas"

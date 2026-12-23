@@ -2586,6 +2586,13 @@
         "duplicate": "Bikoiztu, bozketa berri batean zuzentzeko.",
         "title": "Akatsen bat ikusi duzu?"
       },
+      "history": {
+        "entry_one": "{{who}} · {{count}} testu",
+        "entry_other": "{{who}} · {{count}} testu",
+        "report": "Bozketaren txostenean agertzen dira.",
+        "title": "Testu-aldaketak",
+        "when": "{{date, datetime}}"
+      },
       "intro": "Sarrerako testua",
       "label": {
         "mode": "Nola bozkatzen diren"

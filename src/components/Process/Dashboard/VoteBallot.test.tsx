@@ -1,5 +1,5 @@
 import type { VotingProcessResponse } from '@vocdoni/api-types'
-import type { MetadataEditOutcome, ProcessMetadata } from '~queries/process-metadata'
+import type { MetadataEditOutcome, ProcessMetadata, ProcessMetadataEdit } from '~queries/process-metadata'
 import { fireEvent, render, screen, TestMemoryRouter, waitFor, within } from '~src/test-utils'
 import { setReactProvidersMock } from '~src/test-utils-react-providers-mock'
 import { VoteBallot } from './VoteBallot'
@@ -31,12 +31,14 @@ vi.mock('~components/Actions/ActionsContext', async () => {
 const save = vi.fn()
 let editState: { pending: boolean; outcome?: MetadataEditOutcome } = { pending: false }
 let stored: ProcessMetadata
+let history: ProcessMetadataEdit[] = []
 vi.mock('~queries/process-metadata', async (importOriginal) => {
   const actual = await importOriginal<typeof import('~queries/process-metadata')>()
   return {
     ...actual,
     useProcessMetadata: () => ({ data: stored, isError: false }),
     useProcessMetadataEdit: () => ({ save, ...editState, reset: vi.fn() }),
+    useProcessMetadataHistory: () => ({ data: history }),
   }
 })
 vi.mock('~components/Auth/useAuth', () => ({ useAuth: () => ({ bearedFetch: vi.fn() }) }))
@@ -115,6 +117,7 @@ beforeEach(() => {
   save.mockReset()
   editState = { pending: false }
   stored = STORED
+  history = []
 })
 
 describe('VoteBallot', () => {
@@ -289,6 +292,33 @@ describe('VoteBallot', () => {
       expect(screen.getByText('You can correct the texts')).toBeInTheDocument()
       expect(screen.getByText('Need to change questions or options?')).toBeInTheDocument()
       expect(screen.getByRole('button', { name: 'Edit the texts' })).toBeEnabled()
+    })
+
+    it('lists the published edits, latest first, with who made them and how many texts', () => {
+      history = [
+        { at: '2026-03-09T09:00:00Z', by: { email: 'ops@example.org' }, changes: 1, elections: 1 },
+        {
+          at: '2026-03-10T10:40:00Z',
+          by: { name: 'Marta Soler', email: 'marta@example.org' },
+          changes: 6,
+          elections: 2,
+        },
+      ]
+      renderBallot(editable())
+
+      const card = screen.getByTestId('ballot-edit-history')
+      expect(within(card).getByText('Text changes')).toBeInTheDocument()
+      expect(
+        within(card)
+          .getAllByRole('listitem')
+          .map((item) => item.lastChild?.textContent)
+      ).toEqual(['Marta Soler · 6 texts', 'ops@example.org · 1 text'])
+      expect(within(card).getByText("They are listed in the vote's report.")).toBeInTheDocument()
+    })
+
+    it('shows no edit history before the first edit', () => {
+      renderBallot(editable())
+      expect(screen.queryByTestId('ballot-edit-history')).not.toBeInTheDocument()
     })
 
     it('tells someone who cannot manage the vote that they cannot correct it', () => {

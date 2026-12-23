@@ -2586,6 +2586,13 @@
         "duplicate": "Dupliziere sie, um sie in einer neuen Abstimmung zu korrigieren.",
         "title": "Einen Fehler entdeckt?"
       },
+      "history": {
+        "entry_one": "{{who}} · {{count}} Text",
+        "entry_other": "{{who}} · {{count}} Texte",
+        "report": "Sie stehen im Bericht der Abstimmung.",
+        "title": "Textänderungen",
+        "when": "{{date, datetime}}"
+      },
       "intro": "Einleitungstext",
       "label": {
         "mode": "Wie abgestimmt wird"
