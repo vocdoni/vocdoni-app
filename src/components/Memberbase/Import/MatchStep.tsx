@@ -266,7 +266,7 @@ export const MatchStep = ({
           <Table.Cell display={{ base: 'block', md: 'table-cell' }}>
             <Flex align='center' gap='2' wrap='wrap'>
               {/* ph-no-capture: the column header can be personal ("Jordi's notes") */}
-              <chakra.label htmlFor={selectId} textStyle='body-strong' className='ph-no-capture'>
+              <chakra.label htmlFor={selectId} data-name className='ph-no-capture'>
                 {header}
               </chakra.label>
               {sensitive && (
