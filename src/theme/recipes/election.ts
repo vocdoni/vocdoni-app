@@ -490,7 +490,7 @@ export const QuestionChoice = defineSlotRecipe({
         image: { borderTopRadius: 'md' },
         imageScrim: { borderTopRadius: 'md' },
         label: { fontSize: 'sm', lineHeight: 'short' },
-        description: { textStyle: 'caption', color: 'fg.muted' },
+        description: { textStyle: 'caption', fontWeight: 'medium', color: 'fg.muted' },
       },
     },
     // On the voter page the radio or checkbox goes beside the label under the image, never over it. Each card spans two
