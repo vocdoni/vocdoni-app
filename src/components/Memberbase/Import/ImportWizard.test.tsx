@@ -1473,9 +1473,7 @@ describe('MembersImport', () => {
       await user.click(
         screen.getByRole('radio', { name: 'All 2 in the file: the new ones and the ones you already have' })
       )
-      await user.click(
-        await screen.findByRole('button', { name: 'Import 1 new member and update 1 and label 2 members' })
-      )
+      await user.click(await screen.findByRole('button', { name: 'Import 1 new member, update 1 and label 2' }))
 
       expect(members.mutateAsync).toHaveBeenCalledWith({
         members: [
@@ -1499,9 +1497,7 @@ describe('MembersImport', () => {
       await openLabelsBox(user)
       await user.click(await screen.findByRole('checkbox', { name: 'Socis' }))
       await waitFor(() => expect(members.check).toHaveBeenLastCalledWith(expect.objectContaining({ labels: ['l1'] })))
-      await user.click(
-        await screen.findByRole('button', { name: 'Import 1 new member and update 1 and label 1 member' })
-      )
+      await user.click(await screen.findByRole('button', { name: 'Import 1 new member, update 1 and label 1' }))
 
       expect(members.mutateAsync).toHaveBeenCalledWith({
         members: [

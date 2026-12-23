@@ -536,6 +536,18 @@ export const CheckStep = ({
     const action = actionLabel()
     if (labelledTotal === 0)
       return action ?? t('members.import.check.submit_none', { defaultValue: 'Nothing to import' })
+    if (add > 0 && update > 0) {
+      // Both actions and the labels in one list, so the joined "and" comes once: "Import 2, update 1 and label 3"
+      return t('members.import.check.submit_both_and_label', {
+        count: add,
+        formattedAdd: format(add),
+        formattedUpdate: format(update),
+        formattedCount: format(labelledTotal),
+        defaultValue_one: 'Import {{formattedAdd}} new member, update {{formattedUpdate}} and label {{formattedCount}}',
+        defaultValue_other:
+          'Import {{formattedAdd}} new members, update {{formattedUpdate}} and label {{formattedCount}}',
+      })
+    }
     if (action) {
       // The action is a sentence of its own, with its own plural: i18next takes one count per key
       return t('members.import.check.submit_action_and_label', {

@@ -915,6 +915,8 @@
         "submit_add_other": "Import {{formattedCount}} new members",
         "submit_both_one": "Import {{formattedAdd}} new member and update {{formattedUpdate}}",
         "submit_both_other": "Import {{formattedAdd}} new members and update {{formattedUpdate}}",
+        "submit_both_and_label_one": "Import {{formattedAdd}} new member, update {{formattedUpdate}} and label {{formattedCount}}",
+        "submit_both_and_label_other": "Import {{formattedAdd}} new members, update {{formattedUpdate}} and label {{formattedCount}}",
         "submit_busy": "Checking the file",
         "submit_label_one": "Label {{formattedCount}} member",
         "submit_label_other": "Label {{formattedCount}} members",

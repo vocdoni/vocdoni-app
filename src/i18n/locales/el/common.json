@@ -915,6 +915,8 @@
         "submit_add_other": "Εισαγωγή {{formattedCount}} νέων μελών",
         "submit_both_one": "Εισαγωγή {{formattedAdd}} νέου μέλους και ενημέρωση {{formattedUpdate}}",
         "submit_both_other": "Εισαγωγή {{formattedAdd}} νέων μελών και ενημέρωση {{formattedUpdate}}",
+        "submit_both_and_label_one": "Εισαγωγή {{formattedAdd}} νέου μέλους, ενημέρωση {{formattedUpdate}} και προσθήκη ετικέτας σε {{formattedCount}}",
+        "submit_both_and_label_other": "Εισαγωγή {{formattedAdd}} νέων μελών, ενημέρωση {{formattedUpdate}} και προσθήκη ετικέτας σε {{formattedCount}}",
         "submit_busy": "Γίνεται έλεγχος του αρχείου",
         "submit_label_one": "Προσθήκη ετικέτας σε {{formattedCount}} μέλος",
         "submit_label_other": "Προσθήκη ετικέτας σε {{formattedCount}} μέλη",

@@ -18,6 +18,8 @@ export const listSlotRecipe = defineSlotRecipe({
       // Bullets hang in the padding, so a wrapped item's lines stay aligned with its first line.
       hanging: {
         root: {
+          // Chakra's marker: the bullets come back, the position moves them into the padding
+          listStyle: 'revert',
           listStylePosition: 'outside',
           paddingStart: '4',
         },

@@ -24,9 +24,11 @@ export const MemberLabelTags = ({ member }: { member: Member }) => {
   return (
     <Flex gap='1' align='center' minW='0'>
       {shown.map((label) => (
-        // A long name gives way with an ellipsis; the "and N more" tag beside it keeps its width
-        <Tag.Root key={label.id} minW='0'>
-          <Tag.Label truncate>{label.name}</Tag.Label>
+        // A long name is capped and gives way with an ellipsis; the "and N more" tag beside it keeps its width
+        <Tag.Root key={label.id} minW='0' maxW='48'>
+          <Tag.Label truncate minW='0'>
+            {label.name}
+          </Tag.Label>
         </Tag.Root>
       ))}
       {rest.length > 0 && (

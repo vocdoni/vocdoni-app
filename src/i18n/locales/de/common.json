@@ -915,6 +915,8 @@
         "submit_add_other": "{{formattedCount}} neue Mitglieder importieren",
         "submit_both_one": "{{formattedAdd}} neues Mitglied importieren und {{formattedUpdate}} aktualisieren",
         "submit_both_other": "{{formattedAdd}} neue Mitglieder importieren und {{formattedUpdate}} aktualisieren",
+        "submit_both_and_label_one": "{{formattedAdd}} neues Mitglied importieren, {{formattedUpdate}} aktualisieren und {{formattedCount}} mit Labels versehen",
+        "submit_both_and_label_other": "{{formattedAdd}} neue Mitglieder importieren, {{formattedUpdate}} aktualisieren und {{formattedCount}} mit Labels versehen",
         "submit_busy": "Die Datei wird geprüft",
         "submit_label_one": "{{formattedCount}} Mitglied mit Labels versehen",
         "submit_label_other": "{{formattedCount}} Mitglieder mit Labels versehen",

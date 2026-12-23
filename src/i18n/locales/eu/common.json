@@ -915,6 +915,8 @@
         "submit_add_other": "Inportatu {{formattedCount}} kide berri",
         "submit_both_one": "Inportatu {{formattedAdd}} kide berri eta eguneratu {{formattedUpdate}}",
         "submit_both_other": "Inportatu {{formattedAdd}} kide berri eta eguneratu {{formattedUpdate}}",
+        "submit_both_and_label_one": "Inportatu {{formattedAdd}} kide berri, eguneratu {{formattedUpdate}} eta etiketatu {{formattedCount}}",
+        "submit_both_and_label_other": "Inportatu {{formattedAdd}} kide berri, eguneratu {{formattedUpdate}} eta etiketatu {{formattedCount}}",
         "submit_busy": "Fitxategia egiaztatzen",
         "submit_label_one": "Etiketatu {{formattedCount}} kide",
         "submit_label_other": "Etiketatu {{formattedCount}} kide",

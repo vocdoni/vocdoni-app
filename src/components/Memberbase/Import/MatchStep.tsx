@@ -469,7 +469,7 @@ export const MatchStep = ({
                 {t('members.import.match.first_values', { defaultValue: 'First values' })}
               </Table.ColumnHeader>
               <Table.ColumnHeader />
-              <Table.ColumnHeader minW='80'>
+              <Table.ColumnHeader minW='96'>
                 {t('members.import.match.imported_as', { defaultValue: 'Imported as' })}
               </Table.ColumnHeader>
             </Table.Row>

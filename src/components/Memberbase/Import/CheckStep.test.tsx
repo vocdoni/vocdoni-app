@@ -578,9 +578,7 @@ describe('CheckStep', () => {
       ],
       labelledTotal: 2,
     })
-    expect(
-      await screen.findByRole('button', { name: 'Import 2 new members and update 1 and label 2 members' })
-    ).toBeEnabled()
+    expect(await screen.findByRole('button', { name: 'Import 2 new members, update 1 and label 2' })).toBeEnabled()
   })
 
   it('says nothing about labels in its button when no member is labelled', async () => {
