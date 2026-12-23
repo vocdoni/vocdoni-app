@@ -3,6 +3,13 @@ import type { ImportRecord, RevertRefusal } from '~queries/member-imports'
 import { render, screen } from '~src/test-utils'
 import { RevertRefusalMessage, RevertUnconfirmedMessage, UndoImportDialog } from './UndoImportDialog'
 
+const labelsState = vi.hoisted(() => ({ labels: [] as { id: string; name: string }[] }))
+
+vi.mock('~queries/labels', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('~queries/labels')>()),
+  useLabels: () => ({ data: { labels: labelsState.labels, max: 10 } }),
+}))
+
 const record = (overrides: Partial<ImportRecord> = {}): ImportRecord => ({
   id: 'imp1',
   jobId: 'job1',
@@ -36,24 +43,41 @@ const dialog = (props: Partial<Parameters<typeof UndoImportDialog>[0]> = {}) =>
   )
 
 describe('UndoImportDialog', () => {
+  beforeEach(() => {
+    labelsState.labels = []
+  })
+
   it('dates an import without a file name', () => {
     dialog({ record: record({ source: undefined }) })
 
     expect(screen.getByText(/^Imported on /)).toBeInTheDocument()
   })
 
-  it('names the file and states what the undo does, without promising labels are deleted', () => {
-    dialog({ record: record({ labels: ['label-1'], review: 4 }), hadLabels: true })
+  it('titles the undo with the import date, and names the file', () => {
+    dialog()
 
-    expect(screen.getByText('Undo this import?')).toBeInTheDocument()
+    expect(screen.getByText('Undo the import of December 18?')).toBeInTheDocument()
     expect(screen.getByText(/members\.csv/)).toBeInTheDocument()
-    expect(screen.getByText('The 2 members this import added are removed.')).toBeInTheDocument()
-    expect(screen.getByText('The member this import changed gets back the data it had.')).toBeInTheDocument()
+  })
+
+  it('states what the undo does, with its figures, without promising labels are deleted', () => {
+    dialog({ record: record({ labels: ['label-1'], review: 8 }), hadLabels: true })
+
+    expect(screen.getByText('The 2 new members leave your list.')).toBeInTheDocument()
+    expect(screen.getByText('The member that changed goes back to how it was.')).toBeInTheDocument()
     expect(screen.getByText('The labels this import added are taken off those members.')).toBeInTheDocument()
-    expect(screen.getByText('The rows this import queued for review are dropped.')).toBeInTheDocument()
+    expect(screen.getByText('The 8 members to review are dropped.')).toBeInTheDocument()
     expect(screen.getByText('Rows you already answered in “To review” stay as they are.')).toBeInTheDocument()
     expect(screen.getByText(/the undo is refused and nothing changes/)).toBeInTheDocument()
     expect(screen.queryByText(/deleted/i)).not.toBeInTheDocument()
+  })
+
+  it('names the labels the import put on members, once they are loaded', () => {
+    labelsState.labels = [{ id: 'label-1', name: 'Board' }]
+    dialog({ record: record({ labels: ['label-1'] }), hadLabels: true })
+
+    expect(screen.getByText('The label “Board” is taken off those members.')).toBeInTheDocument()
+    expect(screen.queryByText('The labels this import added are taken off those members.')).not.toBeInTheDocument()
   })
 
   it('says the labels are taken off when they came from a column, not from the request', () => {
@@ -73,7 +97,7 @@ describe('UndoImportDialog', () => {
     expect(screen.queryByText(/is removed\./)).not.toBeInTheDocument()
     expect(screen.queryByText(/get back the data/)).not.toBeInTheDocument()
     expect(screen.queryByText(/taken off those members/)).not.toBeInTheDocument()
-    expect(screen.queryByText(/queued for review/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/to review are dropped/)).not.toBeInTheDocument()
   })
 
   it('confirms the undo', async () => {

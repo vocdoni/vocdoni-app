@@ -374,30 +374,29 @@ describe('MembersTable range summary', () => {
     mockPagination(1, 1234)
     renderMembers('/admin/memberbase/members/1')
 
-    expect(screen.getByText('Showing 1–2 of 1,234 members')).toBeInTheDocument()
+    expect(screen.getByText('1–2 of 1,234')).toBeInTheDocument()
   })
 
   it('offsets the range by the current page and rows per page', () => {
     mockPagination(3, 42)
     renderMembers('/admin/memberbase/members/3?limit=20')
 
-    expect(screen.getByText('Showing 41–42 of 42 members')).toBeInTheDocument()
+    expect(screen.getByText('41–42 of 42')).toBeInTheDocument()
   })
 
-  it('counts search results instead of members while searching', () => {
+  it('shows the range of the search results while searching', () => {
     outletContext.debouncedSearch = 'a'
     mockPagination(1, 2)
     renderMembers('/admin/memberbase/members/1')
 
-    expect(screen.getByText('Showing 1–2 of 2 results')).toBeInTheDocument()
-    expect(screen.queryByText(/of 2 members/)).not.toBeInTheDocument()
+    expect(screen.getByText('1–2 of 2')).toBeInTheDocument()
   })
 
   it('shows no range while the rows on screen are the previous page', () => {
     mockPagination(2, 43)
     renderMembers('/admin/memberbase/members/2', { isFetching: true, isPlaceholderData: true })
 
-    expect(screen.queryByText(/^Showing/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/of 43/)).not.toBeInTheDocument()
   })
 })
 
@@ -859,6 +858,12 @@ describe('MembersTable toolbar and rows', () => {
     expect(screen.queryByRole('button', { name: 'More actions' })).not.toBeInTheDocument()
   })
 
+  it('offers no add menu on an import, which lists only the members it added', () => {
+    renderMembers('/admin/memberbase/members/1?import=i1')
+
+    expect(screen.queryByRole('button', { name: 'Add members' })).not.toBeInTheDocument()
+  })
+
   it('deletes a tracked import by the ids of every page it selects, never the whole organization', async () => {
     matchState.matching = 30
     matchState.ids = Array.from({ length: 30 }, (_, index) => `m${index}`)
@@ -1000,16 +1005,16 @@ describe('MembersTable labels, filters and census', () => {
     expect(screen.getByRole('columnheader', { name: 'Labels' })).toBeInTheDocument()
   })
 
-  it('shows the two rarest labels of a member, and "and N more" naming the rest on hover', async () => {
+  it('shows the rarest label of a member, and "and N more" naming the rest on hover', async () => {
     const user = userEvent.setup()
     renderMembers('/admin/memberbase/members/1', {}, [{ ...members[0], labels: ['l2', 'l3', 'l1'] }])
 
     expect(screen.getByText('Board')).toBeInTheDocument()
-    expect(screen.getByText('Treasury')).toBeInTheDocument()
+    expect(screen.queryByText('Treasury')).not.toBeInTheDocument()
     expect(screen.queryByText('Volunteers')).not.toBeInTheDocument()
-    await user.hover(screen.getByText('and 1 more'))
+    await user.hover(screen.getByText('and 2 more'))
 
-    expect(await screen.findByRole('tooltip')).toHaveTextContent('Volunteers')
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Treasury, Volunteers')
   })
 
   it('names the labels in the title, and hides the vote button, while the list is filtered', () => {

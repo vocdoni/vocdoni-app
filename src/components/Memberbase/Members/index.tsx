@@ -194,6 +194,15 @@ const MembersTable = () => {
             </Text>
           )
         }
+        actions={
+          importId && (
+            <ImportViewUndo
+              key={importId}
+              importId={importId}
+              onDone={() => goToFirstPage((params) => params.delete('import'))}
+            />
+          )
+        }
       >
         <Flex align='center' gap='2' flexWrap='wrap' hideFrom='md'>
           <Text textStyle='body-sm' color='fg.subtle'>
@@ -207,13 +216,6 @@ const MembersTable = () => {
           )}
         </Flex>
       </ViewHeader>
-      {importId && (
-        <ImportViewUndo
-          key={importId}
-          importId={importId}
-          onDone={() => goToFirstPage((params) => params.delete('import'))}
-        />
-      )}
       <Card.Root ref={openMember.openRow.listRef} tabIndex={-1} variant='frame' selectable focusTarget>
         {!isEmptyList && (
           <Card.Header data-selected={selectedRows.length > 0 || undefined}>
@@ -225,12 +227,15 @@ const MembersTable = () => {
                   onDeleteAll={censusId || searching ? undefined : openDeleteAll}
                   searchLocked={openMember.hasChanges}
                 />
-                <AddMembersMenu
-                  size='sm'
-                  onAddOne={openMember.openNew}
-                  onPickFromAll={censusId ? onOpenAddMembers : undefined}
-                  triggerRef={addTrigger}
-                />
+                {/* An import's view lists the members it added, so a member added here would not show in it */}
+                {!importId && (
+                  <AddMembersMenu
+                    size='sm'
+                    onAddOne={openMember.openNew}
+                    onPickFromAll={censusId ? onOpenAddMembers : undefined}
+                    triggerRef={addTrigger}
+                  />
+                )}
               </Flex>
             )}
           </Card.Header>

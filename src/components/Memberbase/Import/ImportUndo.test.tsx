@@ -22,6 +22,11 @@ vi.mock('~queries/member-imports', async (importOriginal) => ({
 
 vi.mock('./useRevertJob', () => ({ useRevertJob: () => mocks.undo }))
 
+vi.mock('~queries/labels', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('~queries/labels')>()),
+  useLabels: () => ({ data: { labels: [], max: 10 } }),
+}))
+
 const DAY_MS = 24 * 60 * 60 * 1000
 
 const record = (overrides: Partial<ImportRecord> = {}): ImportRecord => ({
@@ -60,6 +65,16 @@ describe('ImportUndo', () => {
     await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Yes, undo it' }))
 
     expect(mocks.undo.start).toHaveBeenCalledTimes(1)
+  })
+
+  it('says the window closes at the end of a header, and opens the dialog from its button', async () => {
+    const user = userEvent.setup()
+    render(<ImportUndo record={record()} undo={mocks.undo} hadLabels={false} layout='header' />)
+
+    expect(screen.getByText(/^It can be undone until/)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Undo this import' }))
+
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
   })
 
   it('offers no undo once the window has passed', () => {

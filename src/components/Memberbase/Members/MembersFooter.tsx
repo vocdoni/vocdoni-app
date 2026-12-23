@@ -26,15 +26,15 @@ export const MembersRangeSummary = () => {
     <Text textStyle='body-sm'>
       {debouncedSearch
         ? t('members.table.showing_results', {
-            defaultValue: 'Showing {{from, number}}–{{to, number}} of {{count, number}} result',
-            defaultValue_other: 'Showing {{from, number}}–{{to, number}} of {{count, number}} results',
+            defaultValue: '{{from, number}}–{{to, number}} of {{count, number}}',
+            defaultValue_other: '{{from, number}}–{{to, number}} of {{count, number}}',
             count,
             from,
             to,
           })
         : t('members.table.showing_members', {
-            defaultValue: 'Showing {{from, number}}–{{to, number}} of {{count, number}} member',
-            defaultValue_other: 'Showing {{from, number}}–{{to, number}} of {{count, number}} members',
+            defaultValue: '{{from, number}}–{{to, number}} of {{count, number}}',
+            defaultValue_other: '{{from, number}}–{{to, number}} of {{count, number}}',
             count,
             from,
             to,

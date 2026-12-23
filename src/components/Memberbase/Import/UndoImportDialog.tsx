@@ -1,7 +1,9 @@
 import { List, Text } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
 import { ConfirmDialog, type ConfirmDialogProps } from '~components/ui/ConfirmDialog'
+import { useLabels } from '~queries/labels'
 import type { ImportRecord, RevertRefusal } from '~queries/member-imports'
+import { quotedList } from './quotedList'
 
 type UndoImportDialogProps = Pick<ConfirmDialogProps, 'open' | 'onOpenChange'> & {
   record: ImportRecord
@@ -14,14 +16,22 @@ type UndoImportDialogProps = Pick<ConfirmDialogProps, 'open' | 'onOpenChange'> &
 /** Says what the undo does to this import's members, rows and labels, and that a refused undo changes nothing. */
 export const UndoImportDialog = ({ record, hadLabels, onConfirm, pending, ...dialogProps }: UndoImportDialogProps) => {
   const { t, i18n } = useTranslation()
+  const { data: labelsData } = useLabels()
+  const date = new Intl.DateTimeFormat(i18n.language, { day: 'numeric', month: 'long' }).format(
+    new Date(record.createdAt)
+  )
   const when = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'long', timeStyle: 'short' }).format(
     new Date(record.createdAt)
   )
+  // Named only once the labels have loaded; otherwise the generic line stands in
+  const labelNames = record.labels
+    .map((id) => labelsData?.labels.find((label) => label.id === id)?.name)
+    .filter((name): name is string => !!name)
 
   return (
     <ConfirmDialog
       {...dialogProps}
-      title={t('members.import.undo.title', { defaultValue: 'Undo this import?' })}
+      title={t('members.import.undo.title', { defaultValue: 'Undo the import of {{date}}?', date })}
       description={
         record.source?.name
           ? t('members.import.undo.description', {
@@ -45,8 +55,8 @@ export const UndoImportDialog = ({ record, hadLabels, onConfirm, pending, ...dia
         {record.added > 0 && (
           <List.Item>
             {t('members.import.undo.removed', {
-              defaultValue: 'The member this import added is removed.',
-              defaultValue_other: 'The {{count}} members this import added are removed.',
+              defaultValue: 'The new member leaves your list.',
+              defaultValue_other: 'The {{count}} new members leave your list.',
               count: record.added,
             })}
           </List.Item>
@@ -54,23 +64,36 @@ export const UndoImportDialog = ({ record, hadLabels, onConfirm, pending, ...dia
         {record.updated > 0 && (
           <List.Item>
             {t('members.import.undo.restored', {
-              defaultValue: 'The member this import changed gets back the data it had.',
-              defaultValue_other: 'The {{count}} members this import changed get back the data they had.',
+              defaultValue: 'The member that changed goes back to how it was.',
+              defaultValue_other: 'The {{count}} members that changed go back to how they were.',
               count: record.updated,
             })}
           </List.Item>
         )}
-        {hadLabels && (
+        {labelNames.length > 0 ? (
           <List.Item>
-            {t('members.import.undo.labels', {
-              defaultValue: 'The labels this import added are taken off those members.',
+            {t('members.import.undo.labels_named', {
+              defaultValue: 'The label {{labels}} is taken off those members.',
+              defaultValue_other: 'The labels {{labels}} are taken off those members.',
+              count: labelNames.length,
+              labels: quotedList(t, i18n.language, labelNames),
             })}
           </List.Item>
+        ) : (
+          hadLabels && (
+            <List.Item>
+              {t('members.import.undo.labels', {
+                defaultValue: 'The labels this import added are taken off those members.',
+              })}
+            </List.Item>
+          )
         )}
         {record.review > 0 && (
           <List.Item>
             {t('members.import.undo.queued', {
-              defaultValue: 'The rows this import queued for review are dropped.',
+              defaultValue: 'The member to review is dropped.',
+              defaultValue_other: 'The {{count}} members to review are dropped.',
+              count: record.review,
             })}
           </List.Item>
         )}

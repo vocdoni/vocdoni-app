@@ -1162,10 +1162,13 @@
         "failed": "Der Import konnte nicht rückgängig gemacht werden.",
         "failed_no_retry": "Lade die Seite neu, um den aktuellen Stand zu sehen.",
         "labels": "Die Labels, die dieser Import hinzugefügt hat, werden von diesen Mitgliedern entfernt.",
+        "labels_named_one": "Das Label {{labels}} wird von diesen Mitgliedern entfernt.",
+        "labels_named_other": "Die Labels {{labels}} werden von diesen Mitgliedern entfernt.",
         "line": "Falsche Datei? Du kannst den Import bis zum {{when}} rückgängig machen.",
         "not_undone": "Der Import wurde nicht rückgängig gemacht. Nichts hat sich geändert.",
         "open": "Diesen Import rückgängig machen",
-        "queued": "Die Zeilen, die dieser Import zur Prüfung vorgemerkt hat, werden verworfen.",
+        "queued_one": "Das zu prüfende Mitglied wird verworfen.",
+        "queued_other": "Die {{count}} zu prüfenden Mitglieder werden verworfen.",
         "refusal": {
           "busy": "Die Mitglieder werden gerade aktualisiert. Versuche es in ein paar Minuten noch einmal.",
           "memberEdited_one": "{{count}} Mitglied wurde seit diesem Import bearbeitet.",
@@ -1175,12 +1178,13 @@
           "pastWindow": "Die Frist, um diesen Import rückgängig zu machen, ist abgelaufen.",
           "signedFor": "Ein Mitglied, das dieser Import hinzugefügt hat, hat bereits seinen Stimmzettel in einer laufenden Abstimmung."
         },
-        "removed_one": "Das Mitglied, das dieser Import hinzugefügt hat, wird entfernt.",
-        "removed_other": "Die {{count}} Mitglieder, die dieser Import hinzugefügt hat, werden entfernt.",
-        "restored_one": "Das Mitglied, das dieser Import geändert hat, bekommt seine früheren Daten zurück.",
-        "restored_other": "Die {{count}} Mitglieder, die dieser Import geändert hat, bekommen ihre früheren Daten zurück.",
-        "title": "Diesen Import rückgängig machen?",
+        "removed_one": "Das neue Mitglied verlässt deine Liste.",
+        "removed_other": "Die {{count}} neuen Mitglieder verlassen deine Liste.",
+        "restored_one": "Das Mitglied, das sich geändert hat, wird wieder so, wie es war.",
+        "restored_other": "Die {{count}} Mitglieder, die sich geändert haben, werden wieder so, wie sie waren.",
+        "title": "Import vom {{date}} rückgängig machen?",
         "unconfirmed": "Wir konnten nicht bestätigen, ob dieser Import rückgängig gemacht wurde. Lade die Seite neu, um den aktuellen Stand zu sehen.",
+        "until": "Du kannst den Import bis zum {{when}} rückgängig machen.",
         "warning": "Wenn ein Mitglied seitdem bearbeitet wurde oder bereits seinen Stimmzettel in einer laufenden Abstimmung hat, wird das Rückgängigmachen abgelehnt und nichts ändert sich."
       },
       "undone": {
@@ -1212,6 +1216,14 @@
         "too_many_rows": "Diese Datei hat mehr als {{rows}} Zeilen. Teile sie in kleinere Dateien auf und importiere sie einzeln.",
         "untitled_column": "Spalte {{letter}}"
       }
+    },
+    "import_view": {
+      "meta": "<figure>{{file}}</figure> · {{time}}",
+      "none_added": "Bei diesem Import wurde kein Mitglied hinzugefügt.",
+      "title": "Import vom {{date}}",
+      "title_loading": "Import",
+      "to_review_one": "{{count}} zu prüfen",
+      "to_review_other": "{{count}} zu prüfen"
     },
     "labels": {
       "bulk": {
@@ -1321,7 +1333,6 @@
     },
     "review": {
       "added_as_new": "Das Mitglied wurde als neues Mitglied hinzugefügt.",
-      "added_by": "Hinzugefügt durch {{file}}",
       "already_answered": "Das hat schon jemand beantwortet.",
       "answer_error": "Deine Antwort konnte nicht gespeichert werden. Versuche es noch einmal.",
       "answer_new": "Nein, als neues Mitglied hinzufügen",
@@ -1345,9 +1356,6 @@
       "error_members_limit": "Deine Organisation hat ihre Mitgliederobergrenze erreicht, daher kann dieses Mitglied nicht hinzugefügt werden.",
       "error_publishing": "Ein Abstimmungsprozess, dem dieses Mitglied beitreten würde, wird gerade veröffentlicht. Warte einen Moment und antworte dann erneut.",
       "error_would_duplicate": "Ein anderes Mitglied einer Teilnehmerliste würde dieselben Anmeldedaten erhalten. Ändere eine davon und antworte dann erneut.",
-      "import_title": "Durch einen Import hinzugefügte Mitglieder",
-      "import_title_none": "Dieser Import hat keine Mitglieder hinzugefügt",
-      "import_title_none_file": "{{file}} hat keine Mitglieder hinzugefügt",
       "in_file": "In der Datei",
       "in_list": "In deiner Liste",
       "intro": "Nichts davon ändert deine Liste, bis du sagst, was geschehen soll.",
@@ -1374,7 +1382,6 @@
       "review_named": "{{name}} prüfen",
       "same": "Gleich",
       "sheet_source_file": "Aus {{file}}",
-      "show_all": "Alle Mitglieder anzeigen",
       "source_position": "Mitglied {{position}} des Imports",
       "title": "Zu prüfen",
       "updated_from_file": "Das Mitglied wurde aus der Datei aktualisiert.",
@@ -1419,10 +1426,10 @@
       "select_member": "{{name}} auswählen",
       "selected_short_one": "{{count}} ausgewählt",
       "selected_short_other": "{{count}} ausgewählt",
-      "showing_members_one": "Zeige {{from, number}}–{{to, number}} von {{count, number}} Mitglied",
-      "showing_members_other": "Zeige {{from, number}}–{{to, number}} von {{count, number}} Mitgliedern",
-      "showing_results_one": "Zeige {{from, number}}–{{to, number}} von {{count, number}} Ergebnis",
-      "showing_results_other": "Zeige {{from, number}}–{{to, number}} von {{count, number}} Ergebnissen",
+      "showing_members_one": "{{from, number}}–{{to, number}} von {{count, number}}",
+      "showing_members_other": "{{from, number}}–{{to, number}} von {{count, number}}",
+      "showing_results_one": "{{from, number}}–{{to, number}} von {{count, number}}",
+      "showing_results_other": "{{from, number}}–{{to, number}} von {{count, number}}",
       "sort_by": "Nach {{column}} sortieren",
       "sorted_by_asc": "Sortiert nach {{column}}, aufsteigend",
       "sorted_by_desc": "Sortiert nach {{column}}, absteigend",

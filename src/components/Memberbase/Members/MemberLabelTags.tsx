@@ -4,8 +4,8 @@ import { Tooltip } from '~components/ui/Tooltip'
 import { type MemberLabel, useLabels } from '~src/queries/labels'
 import { type Member } from '~src/queries/members'
 
-// Labels shown in full; the rest collapse into a plain "and N more" text, one line with them.
-const SHOWN_LABELS = 2
+// Up to two labels show in full. With more, only the rarest shows and the rest fold into "and N more".
+const MAX_FULL_LABELS = 2
 
 // The labels a member carries, rarest first so the most telling ones show. Labels not loaded yet are left out.
 export const MemberLabelTags = ({ member }: { member: Member }) => {
@@ -18,12 +18,13 @@ export const MemberLabelTags = ({ member }: { member: Member }) => {
 
   if (!labels.length) return null
 
-  const rest = labels.slice(SHOWN_LABELS)
+  const shown = labels.length > MAX_FULL_LABELS ? labels.slice(0, 1) : labels
+  const rest = labels.slice(shown.length)
 
   return (
     <Flex gap='1' align='center' minW='0'>
-      {labels.slice(0, SHOWN_LABELS).map((label) => (
-        <Tag.Root key={label.id}>
+      {shown.map((label) => (
+        <Tag.Root key={label.id} flexShrink='0'>
           <Tag.Label>{label.name}</Tag.Label>
         </Tag.Root>
       ))}

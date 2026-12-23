@@ -1162,10 +1162,13 @@
         "failed": "The import could not be undone.",
         "failed_no_retry": "Reload the page to see its current state.",
         "labels": "The labels this import added are taken off those members.",
+        "labels_named_one": "The label {{labels}} is taken off those members.",
+        "labels_named_other": "The labels {{labels}} are taken off those members.",
         "line": "Wrong file? You can undo it until {{when}}.",
         "not_undone": "The import was not undone. Nothing changed.",
         "open": "Undo this import",
-        "queued": "The rows this import queued for review are dropped.",
+        "queued_one": "The member to review is dropped.",
+        "queued_other": "The {{count}} members to review are dropped.",
         "refusal": {
           "busy": "Members are being updated right now. Try again in a few minutes.",
           "memberEdited_one": "One member was edited since this import.",
@@ -1175,12 +1178,13 @@
           "pastWindow": "The time to undo this import has passed.",
           "signedFor": "A member this import added already has their ballot in a vote in progress."
         },
-        "removed_one": "The member this import added is removed.",
-        "removed_other": "The {{count}} members this import added are removed.",
-        "restored_one": "The member this import changed gets back the data it had.",
-        "restored_other": "The {{count}} members this import changed get back the data they had.",
-        "title": "Undo this import?",
+        "removed_one": "The new member leaves your list.",
+        "removed_other": "The {{count}} new members leave your list.",
+        "restored_one": "The member that changed goes back to how it was.",
+        "restored_other": "The {{count}} members that changed go back to how they were.",
+        "title": "Undo the import of {{date}}?",
         "unconfirmed": "We could not confirm whether this import was undone. Reload the page to see its current state.",
+        "until": "It can be undone until {{when}}.",
         "warning": "If a member was edited since, or already has their ballot in a vote in progress, the undo is refused and nothing changes."
       },
       "undone": {
@@ -1212,6 +1216,14 @@
         "too_many_rows": "This file has more than {{rows}} rows. Split it into smaller files and import each one.",
         "untitled_column": "Column {{letter}}"
       }
+    },
+    "import_view": {
+      "meta": "<figure>{{file}}</figure> · {{time}}",
+      "none_added": "This import added no members.",
+      "title": "Import of {{date}}",
+      "title_loading": "Import",
+      "to_review_one": "{{count}} to review",
+      "to_review_other": "{{count}} to review"
     },
     "labels": {
       "bulk": {
@@ -1321,7 +1333,6 @@
     },
     "review": {
       "added_as_new": "The member was added as a new member.",
-      "added_by": "Added by {{file}}",
       "already_answered": "Someone already answered this one.",
       "answer_error": "Could not save your answer. Try again.",
       "answer_new": "No, add them as a new member",
@@ -1345,9 +1356,6 @@
       "error_members_limit": "Your organization has reached its member limit, so this member cannot be added.",
       "error_publishing": "A vote this member would join is being published right now. Wait a moment, then answer again.",
       "error_would_duplicate": "Another member of a census would end up with the same sign-in details. Change one of them, then answer again.",
-      "import_title": "Members added by an import",
-      "import_title_none": "This import added no members",
-      "import_title_none_file": "{{file}} added no members",
       "in_file": "In the file",
       "in_list": "In your list",
       "intro": "None of these changes your list until you say what to do.",
@@ -1374,7 +1382,6 @@
       "review_named": "Review {{name}}",
       "same": "Same",
       "sheet_source_file": "From {{file}}",
-      "show_all": "Show all members",
       "source_position": "Member {{position}} of the import",
       "title": "To review",
       "updated_from_file": "The member was updated from the file.",
@@ -1419,10 +1426,10 @@
       "select_member": "Select {{name}}",
       "selected_short_one": "{{count}} selected",
       "selected_short_other": "{{count}} selected",
-      "showing_members_one": "Showing {{from, number}}–{{to, number}} of {{count, number}} member",
-      "showing_members_other": "Showing {{from, number}}–{{to, number}} of {{count, number}} members",
-      "showing_results_one": "Showing {{from, number}}–{{to, number}} of {{count, number}} result",
-      "showing_results_other": "Showing {{from, number}}–{{to, number}} of {{count, number}} results",
+      "showing_members_one": "{{from, number}}–{{to, number}} of {{count, number}}",
+      "showing_members_other": "{{from, number}}–{{to, number}} of {{count, number}}",
+      "showing_results_one": "{{from, number}}–{{to, number}} of {{count, number}}",
+      "showing_results_other": "{{from, number}}–{{to, number}} of {{count, number}}",
       "sort_by": "Sort by {{column}}",
       "sorted_by_asc": "Sorted by {{column}}, ascending",
       "sorted_by_desc": "Sorted by {{column}}, descending",

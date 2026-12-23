@@ -84,6 +84,7 @@ export const MembersRail = () => {
             label={t('members.review.title', { defaultValue: 'To review' })}
             icon={ScanEyeIcon}
             count={reviewCount}
+            tone='warning'
             selected={isReview}
             to={membersReviewPath}
           />
