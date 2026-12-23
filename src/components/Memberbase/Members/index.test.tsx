@@ -20,7 +20,7 @@ import type { MemberFilter } from '~src/queries/members'
 import type { MemberLabel } from '~src/queries/labels'
 import { TableProvider } from '../TableProvider'
 import MembersTable from './index'
-import { clearMemberDraft, saveMemberDraft } from './memberDraft'
+import { clearMemberDraft, markMemberDraftBought, saveMemberDraft } from './memberDraft'
 
 const outletContext = vi.hoisted(() => ({ debouncedSearch: '' }))
 // jsdom does not tell a mounted table about a breakpoint change, so a test flips the layout here.
@@ -115,7 +115,7 @@ vi.mock('~src/queries/groups', async (importOriginal) => {
     useCreateGroup: () => ({ mutate: vi.fn(), mutateAsync: createGroupMutateAsync, isPending: false }),
     useAllGroups: () => ({ data: { censuses: groupsState.censuses, autoGroup: groupsState.autoGroup } }),
     useGroup: () => ({ data: groupsState.detail }),
-    useUpdateGroup: () => ({ mutate: groupUpdate.mutate, isPending: false }),
+    useUpdateGroup: () => ({ mutate: groupUpdate.mutate, mutateAsync: groupUpdate.mutateAsync, isPending: false }),
   }
 })
 
@@ -142,7 +142,7 @@ const groupsState = vi.hoisted(() => ({
   autoGroup: undefined as Group | undefined,
   detail: undefined as (Group & { memberIds?: string[] }) | undefined,
 }))
-const groupUpdate = vi.hoisted(() => ({ mutate: vi.fn() }))
+const groupUpdate = vi.hoisted(() => ({ mutate: vi.fn(), mutateAsync: vi.fn() }))
 
 const originalMatchMedia = window.matchMedia
 
@@ -175,6 +175,7 @@ afterEach(() => {
   groupsState.autoGroup = undefined
   groupsState.detail = undefined
   groupUpdate.mutate.mockReset()
+  groupUpdate.mutateAsync.mockReset()
   labelsState.labels = []
 })
 
@@ -1469,6 +1470,18 @@ describe('MembersTable new member row', () => {
 
     expect(await screen.findByText('New member')).toBeInTheDocument()
     expect(screen.getByLabelText(/^First name/)).toHaveValue('Grace')
+  })
+
+  it('adds a bought census draft to its census once it is sent again', async () => {
+    addMutate.mockImplementation((_payload, options) => options.onSuccess({ count: 1, memberIds: ['m-new'] }))
+    groupUpdate.mutateAsync.mockResolvedValue(undefined)
+    saveMemberDraft({ organization: ORG, processId, censusId: 'c1', values: { name: 'Grace' }, passwordHash: 'h' })
+    markMemberDraftBought(processId)
+    renderMembers('/admin/memberbase/members/1?census=c1')
+
+    await waitFor(() =>
+      expect(groupUpdate.mutateAsync).toHaveBeenCalledWith({ groupId: 'c1', body: { addMembers: ['m-new'] } })
+    )
   })
 
   it('keeps a new row open when the view changes to a census, so it joins the census', async () => {

@@ -329,6 +329,10 @@ describe('MemberNewForm refused add', () => {
     setReactProvidersMock({ useOrganization: () => ({ organization: { address: ORG } }) })
   })
 
+  afterEach(() => {
+    censusState.census = undefined
+  })
+
   it('refuses a second save while a bought draft waits for its number check', async () => {
     const user = userEvent.setup()
     const onClose = vi.fn()
@@ -410,7 +414,6 @@ describe('MemberNewForm refused add', () => {
     await user.click(await screen.findByRole('button', { name: 'Add voter places' }))
 
     expect(takeMemberDraft(ORG, 'c1')).toMatchObject({ processId, censusId: 'c1', bought: false })
-    censusState.census = undefined
   })
 
   it('keeps nothing when the refusal is not acted on', async () => {
