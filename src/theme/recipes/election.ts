@@ -157,11 +157,14 @@ export const ElectionQuestions = defineSlotRecipe({
       voterGrid: {
         title: { mb: '0' },
         description: { textStyle: 'ballot-body', color: 'fg.muted', mt: '2.5', mb: '0' },
+        // No row gap: it would also open inside each card's subgrid and push the text down in a row with no image. The
+        // cards carry the 10px as their top margin, so `mt` is the `voter` stack's (`ballot.options`, `7`) minus 10px.
         stack: {
           display: 'grid',
           gridTemplateColumns: { base: 'repeat(2, minmax(0, 1fr))', md: 'repeat(3, minmax(0, 1fr))' },
-          gap: '2.5',
-          mt: { base: 'ballot.options', lg: '7' },
+          columnGap: '2.5',
+          rowGap: '0',
+          mt: { base: '3', lg: '4.5' },
         },
       },
     },
@@ -490,8 +493,9 @@ export const QuestionChoice = defineSlotRecipe({
         description: { textStyle: 'caption', color: 'fg.muted' },
       },
     },
-    // On the voter page the radio or checkbox goes beside the label under the image, never over it. Each card takes two
-    // rows of the question's grid, image and text, so the text lines up across a row even in an option with no image.
+    // On the voter page the radio or checkbox goes beside the label under the image, never over it. Each card spans two
+    // rows of the question's grid (image, text), so text lines up across a row; its top margin is the row spacing, and
+    // as a subgrid it ignores `minH`, so a card with no image is as tall as its text.
     {
       layout: 'grid',
       context: 'voter',
@@ -500,10 +504,13 @@ export const QuestionChoice = defineSlotRecipe({
           display: 'grid',
           gridRow: 'span 2',
           gridTemplateRows: 'subgrid',
+          // Without subgrid support the grid layout's full height plus the top margin would overflow the card's area.
+          height: 'auto',
           gridTemplateColumns: 'auto minmax(0, 1fr)',
           alignItems: 'start',
           rowGap: '0',
           columnGap: '2',
+          mt: '2.5',
           cursor: 'button',
           '& [data-choice-media]': { gridRow: '1', gridColumn: '1 / -1' },
           '& [data-choice-control]': { gridRow: '2', gridColumn: '1', position: 'static', mt: '0.5' },

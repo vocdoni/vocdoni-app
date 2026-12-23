@@ -140,7 +140,14 @@ export const QuestionReadOnly = ({
                 selectionMode={multiple ? 'multiple' : 'single'}
                 presentation={presentation}
                 compact={!grid}
-                dataAttrs={{ 'data-layout': grid ? 'grid' : 'list' }}
+                // The recipe places the radio, image and text by these hooks, as on the live ballot. The card
+                // keeps out `data-choice-card`: it marks an option the voter can choose.
+                dataAttrs={{
+                  'data-choice-control': '',
+                  'data-choice-media': '',
+                  'data-choice-body': '',
+                  'data-layout': grid ? 'grid' : 'list',
+                }}
                 selected={chosen.includes(String(choice.value))}
                 disabled
                 onSelect={() => undefined}

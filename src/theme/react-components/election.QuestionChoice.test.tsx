@@ -31,8 +31,8 @@ describe('electionComponents.QuestionChoice', () => {
     expect(screen.getByAltText('With skin')).toBeInTheDocument()
   })
 
-  it('leaves no margin under the description of a small image card on the voter page', () => {
-    const card = (context: 'voter' | 'card') => (
+  it('leaves no margin under the description of a small image card on the voter page, and keeps its medium weight', () => {
+    const card = (context: 'voter' | 'card', layout: 'list' | 'grid') => (
       <ChoiceCard
         context={context}
         choice={{ value: 1, title: { default: 'Pool' } } as any}
@@ -45,16 +45,23 @@ describe('electionComponents.QuestionChoice', () => {
         selectionMode='single'
         compact={false}
         hasImage={false}
-        dataAttrs={{ 'data-layout': 'grid' }}
+        dataAttrs={{ 'data-layout': layout }}
         description='45.000 €'
         onSelect={() => {}}
       />
     )
-    const { rerender } = render(card('voter'))
-    expect(getComputedStyle(screen.getByText('45.000 €')).marginBottom).not.toBe('var(--chakra-spacing-4)')
+    const { rerender } = render(card('voter', 'grid'))
+    const voterGrid = getComputedStyle(screen.getByText('45.000 €'))
+    expect(voterGrid.marginBottom).not.toBe('var(--chakra-spacing-4)')
+    const voterGridWeight = voterGrid.fontWeight
 
-    rerender(card('card'))
+    rerender(card('voter', 'list'))
     expect(getComputedStyle(screen.getByText('45.000 €')).marginBottom).toBe('var(--chakra-spacing-4)')
+
+    rerender(card('card', 'grid'))
+    const cardGrid = getComputedStyle(screen.getByText('45.000 €'))
+    expect(cardGrid.marginBottom).toBe('var(--chakra-spacing-4)')
+    expect(voterGridWeight).toBe(cardGrid.fontWeight)
   })
 
   it('renders radio for single and checkbox for multiple', () => {

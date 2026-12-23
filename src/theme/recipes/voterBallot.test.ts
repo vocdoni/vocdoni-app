@@ -123,9 +123,13 @@ describe('voter image options (ElectionQuestions layout `voterGrid`, QuestionCho
     expect(stack).toMatchObject({
       display: 'grid',
       gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-      gap: 'var(--chakra-spacing-2\\.5)',
+      columnGap: 'var(--chakra-spacing-2\\.5)',
+      rowGap: 'var(--chakra-spacing-0)',
     })
+    expect(stack.gap).toBeUndefined()
+    expect(stack.marginTop).toBe('var(--chakra-spacing-3)')
     expect(at(stack, '48rem')).toMatchObject({ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' })
+    expect(at(stack, '64rem')).toEqual({ marginTop: 'var(--chakra-spacing-4\\.5)' })
   })
 
   it('keeps the image inside the card, 8px from its border, on a row of its own', () => {
@@ -136,7 +140,13 @@ describe('voter image options (ElectionQuestions layout `voterGrid`, QuestionCho
 
   it('keeps the text on the row under the images, also in an option with no image', () => {
     const wrapper = layer(choice({ context: 'voter', layout: 'grid' }).wrapper)
-    expect(wrapper).toMatchObject({ display: 'grid', gridRow: 'span 2', gridTemplateRows: 'subgrid' })
+    expect(wrapper).toMatchObject({
+      display: 'grid',
+      gridRow: 'span 2',
+      gridTemplateRows: 'subgrid',
+      marginTop: 'var(--chakra-spacing-2\\.5)',
+      height: 'var(--chakra-sizes-auto)',
+    })
     expect(wrapper['& [data-choice-control]']).toMatchObject({ gridRow: '2' })
     expect(wrapper['& > :is([data-choice-body], [data-part="label"])']).toMatchObject({ gridRow: '2' })
   })
