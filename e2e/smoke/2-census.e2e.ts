@@ -121,7 +121,7 @@ test.describe('census', () => {
 
     const total = members.length + added.length
     await page.goto('/admin/memberbase/members')
-    await expect(page.getByText(new RegExp(`of ${total} members`))).toBeVisible()
+    await expect(page.getByText(new RegExp(`\\d+ of ${total}$`))).toBeVisible()
   })
 
   test('C7 create a census', { tag: '@mutating' }, async ({ page }) => {
