@@ -964,7 +964,8 @@ const ProcessCreateView = () => {
   }
 
   const onSubmit = async (form: Process) => {
-    if (images.isUploading()) {
+    // Outdated when the last upload ended while the form was validated
+    if (images.isUploading() || images.isOutdated(form)) {
       if (!(await images.whenSettled())) return
       // From the start, to validate what was typed meanwhile. Returned, so that Publish stays busy until it ends
       return methods.handleSubmit(onSubmit, onError)()
@@ -1021,10 +1022,11 @@ const ProcessCreateView = () => {
     setPublishDialog(null)
   }
 
-  // A file dialog that was open before the page went inert can still start an upload. The draft to publish does not
-  // have that image: back to the editor, to publish it from there
+  // A file dialog that was open before the page went inert can still bring an image, and its upload can even end before
+  // the draft is written. The draft to publish does not have it: back to the editor, to publish it from there
   useEffect(() => {
-    if (isUploading && publishDialog) closePublishDialog()
+    if (!publishDialog?.form) return
+    if (isUploading || images.firstMissing() || images.isOutdated(publishDialog.form)) closePublishDialog()
   }, [isUploading, publishDialog])
 
   const onError = (errors) => {

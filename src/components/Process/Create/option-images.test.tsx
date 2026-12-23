@@ -398,6 +398,22 @@ describe('Publish', () => {
     await waitFor(() => expect(publishDialog()).toHaveTextContent('My vote, edited'))
   })
 
+  it('has an image that is stored while the form is validated', async () => {
+    await openWizard()
+    const image = await upload('A')
+
+    // When the click returns, Publish has copied the form and nothing more
+    await act(async () => {
+      publishButton().click()
+      await image.store()
+    })
+
+    await waitFor(() => expect(publishDialog()).toBeInTheDocument())
+    await settle()
+    expect(publishDialog()).toBeInTheDocument()
+    expect(lastSavedImages()).toEqual([[storedImage(1), undefined]])
+  })
+
   it('validates again after waiting', async () => {
     await openWizard()
     const image = await upload('A')
@@ -621,6 +637,38 @@ describe('Publish', () => {
       await settle()
 
       await expectToPublishItFromTheEditor(image)
+    })
+
+    it('goes back to the editor too when the image is stored before the draft is written', async () => {
+      await openWizard()
+      await settle()
+      const release = holdNextSave()
+      await publish()
+      await waitFor(() => expect(isInert()).toBe(true))
+      await (await upload('A')).store()
+
+      await release()
+      await settle()
+
+      expect(publishDialog()).not.toBeInTheDocument()
+      await publish()
+      await waitFor(() => expect(publishDialog()).toBeInTheDocument())
+      expect(lastSavedImages()).toEqual([[storedImage(1), undefined]])
+    })
+
+    it('goes back to the editor too when the image fails before the draft is written', async () => {
+      await openWizard()
+      await settle()
+      const release = holdNextSave()
+      await publish()
+      await waitFor(() => expect(isInert()).toBe(true))
+      await (await upload('A')).fail()
+
+      await release()
+      await settle()
+
+      expect(publishDialog()).not.toBeInTheDocument()
+      expect(card('A').retry()).toBeEnabled()
     })
   })
 })

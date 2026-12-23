@@ -10,6 +10,9 @@ import { createImageSlots } from './slots'
 type OptionImages = ReturnType<typeof createOptionImages>
 type MissingImage = ReturnType<OptionImages['firstMissing']>
 
+const urlsOf = ({ questions }: Process) =>
+  JSON.stringify(questions.map(({ options }) => options.map(({ image }) => [image?.default, image?.thumbnail])))
+
 /** Ties the uploads to the form: where each image goes, which ones count, and when they have all ended. */
 const createOptionImages = (form: UseFormReturn<Process>, send: ReturnType<typeof useStoreImages>) => {
   const slots = createImageSlots({
@@ -83,6 +86,9 @@ const createOptionImages = (form: UseFormReturn<Process>, send: ReturnType<typeo
 
     /** The first option left without an image because its upload failed. */
     firstMissing: () => findOption(({ image }, status) => status === 'failed' && !image),
+
+    /** Whether an image has been stored since this copy of the form was made: the copy does not have it. */
+    isOutdated: (copy: Process) => urlsOf(copy) !== urlsOf(form.getValues()),
   }
 }
 
