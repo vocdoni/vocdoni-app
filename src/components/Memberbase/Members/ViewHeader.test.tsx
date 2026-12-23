@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createTestMemoryRouter, render, TestRouterProvider } from '~src/test-utils'
-import { membersListPath, membersReviewPath } from '../membersHandoff'
+import { membersImportReviewPath, membersListPath } from '../membersHandoff'
 import { ViewHeader } from './ViewHeader'
 
 vi.mock('react-router', async (importOriginal) => ({
@@ -21,9 +21,13 @@ const importRecord = vi.hoisted(() => ({
   data: undefined as { source?: { name: string }; added?: number; review?: number; createdAt?: string } | undefined,
 }))
 
+// The rows of the import still in the review queue, live
+const reviewQueue = vi.hoisted(() => ({ total: 0 }))
+
 vi.mock('~src/queries/member-imports', async (importOriginal) => ({
   ...(await importOriginal<typeof import('~src/queries/member-imports')>()),
   useImportRecord: () => importRecord,
+  useReviewQueue: () => ({ data: { items: [], pagination: { totalItems: reviewQueue.total } } }),
 }))
 
 const renderHeader = (search: string) => {
@@ -64,11 +68,20 @@ describe('ViewHeader titles', () => {
     expect(within(trail).getByText('Import of December 15')).toHaveAttribute('aria-current', 'page')
   })
 
-  it('links the members to review of an import to the queue', () => {
-    importRecord.data = { source: { name: 'socis.xlsx' }, added: 3, review: 8, createdAt: '2026-12-15T12:00:00Z' }
+  it('links the rows of an import still in the review queue to that queue, with the live count', () => {
+    importRecord.data = { source: { name: 'socis.xlsx' }, added: 3, review: 3, createdAt: '2026-12-15T12:00:00Z' }
+    reviewQueue.total = 8
     renderHeader('?import=imp1')
 
-    expect(screen.getByRole('link', { name: '8 to review' })).toHaveAttribute('href', membersReviewPath)
+    expect(screen.getByRole('link', { name: '8 to review' })).toHaveAttribute('href', membersImportReviewPath('imp1'))
+  })
+
+  it('shows no review link once the import has nothing left in the queue', () => {
+    importRecord.data = { source: { name: 'socis.xlsx' }, added: 3, review: 3, createdAt: '2026-12-15T12:00:00Z' }
+    reviewQueue.total = 0
+    renderHeader('?import=imp1')
+
+    expect(screen.queryByRole('link', { name: /to review/ })).not.toBeInTheDocument()
   })
 
   it('says an import that added no members so, under its title', () => {

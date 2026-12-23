@@ -14,6 +14,10 @@ export const membersReviewPath = `${membersListPath}?view=review`
 export const membersLabelsPath = (labelIds: string[]) =>
   `${membersListPath}?${new URLSearchParams({ labels: labelIds.join(',') })}`
 
+/** The review queue filtered to the rows one import left in it. */
+export const membersImportReviewPath = (importId: string) =>
+  `${membersReviewPath}&${new URLSearchParams({ import: importId })}`
+
 /** The members list filtered to the members a tracked import added. */
 export const membersImportPath = (importId: string) => `${membersListPath}?${new URLSearchParams({ import: importId })}`
 

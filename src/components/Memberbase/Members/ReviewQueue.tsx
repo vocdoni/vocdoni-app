@@ -15,6 +15,7 @@ import { CheckIcon } from '~theme/icons'
 import { membersImportPath, membersListPath } from '../membersHandoff'
 import { memberAlias } from './memberAlias'
 import { MembersLoading } from './MembersShared'
+import { useImportId } from './membersNavigation'
 import { ReviewSheet } from './ReviewSheet'
 import { useReviewImportDate, useReviewReason } from './reviewReason'
 import { ViewHeader } from './ViewHeader'
@@ -57,7 +58,9 @@ const useSourceText = () => {
 export const ReviewQueue = () => {
   const { t } = useTranslation()
   const { page, limit } = useUrlPagination(MEMBERS_PAGE_SIZE)
-  const { data, isLoading, error } = useReviewQueue({ page, limit })
+  // `?import=` narrows the queue to the rows one import left in it
+  const importId = useImportId()
+  const { data, isLoading, error } = useReviewQueue({ importId: importId ?? undefined, page, limit })
   const { search } = useLocation()
   const reasonText = useReviewReason()
   const sourceText = useSourceText()

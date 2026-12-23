@@ -5,13 +5,14 @@ import { ApiError, ErrorCode } from '~components/Auth/api'
 import { createTestMemoryRouter, render, TestRouterProvider } from '~src/test-utils'
 import type { ReviewQueueItem } from '~src/queries/member-imports'
 import type { MemberMatchReason } from '~src/queries/member-imports'
-import type { Member } from '~src/queries/members'
+import { MEMBERS_PAGE_SIZE, type Member } from '~src/queries/members'
 import { Routes } from '~routes'
 import { membersImportPath } from '../membersHandoff'
 import { ReviewQueue } from './ReviewQueue'
 
 const hoisted = vi.hoisted(() => ({
   queue: { data: undefined as unknown, isLoading: false, error: null as Error | null },
+  queueCalls: [] as unknown[],
   resolve: vi.fn(),
   drop: vi.fn(),
   toast: vi.fn(),
@@ -41,7 +42,10 @@ vi.mock('~src/queries/member-imports', async (importOriginal) => {
   const actual = await importOriginal<typeof import('~src/queries/member-imports')>()
   return {
     ...actual,
-    useReviewQueue: () => hoisted.queue,
+    useReviewQueue: (params: unknown) => {
+      hoisted.queueCalls.push(params)
+      return hoisted.queue
+    },
     useResolveReviewItem: () => ({ mutate: hoisted.resolve, isPending: false, variables: undefined }),
     useImportRecord: () => ({ data: undefined }),
     useDropReviewItems: () => ({ mutate: hoisted.drop, isPending: false }),
@@ -176,6 +180,20 @@ describe('ReviewQueue rows', () => {
     expect(screen.getByRole('link', { name: 'Back to “All members”' })).toBeInTheDocument()
     expect(screen.queryByText('None of these changes your list until you say what to do.')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /^Review/ })).not.toBeInTheDocument()
+  })
+})
+
+describe('ReviewQueue import filter', () => {
+  it('asks the queue only for the rows of the import in the URL', () => {
+    hoisted.queueCalls.length = 0
+    setQueue([queued('r1', 'nameMatch', 2, 'Biel', 'Tarrés')])
+    const router = createTestMemoryRouter([{ path: '*', element: <ReviewQueue /> }], {
+      initialEntries: ['/admin/memberbase/members/1?view=review&import=imp1'],
+    })
+    render(<TestRouterProvider router={router} />)
+
+    // The view's own query: the header's count asks for one row of the same import
+    expect(hoisted.queueCalls).toContainEqual(expect.objectContaining({ importId: 'imp1', limit: MEMBERS_PAGE_SIZE }))
   })
 })
 

@@ -3,13 +3,13 @@ import { type ReactNode, type Ref, useId } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { Link as RouterLink, useOutletContext } from 'react-router'
 import { Breadcrumb } from '~components/ui/Breadcrumb'
-import { useImportRecord } from '~src/queries/member-imports'
+import { useImportRecord, useReviewQueue } from '~src/queries/member-imports'
 import { useAllGroups } from '~src/queries/groups'
 import { useLabels } from '~src/queries/labels'
 import { ForwardIcon } from '~theme/icons'
 import { MemberbaseTabsContext } from '..'
 import { formatImportDay } from '../importDate'
-import { membersListPath, membersReviewPath } from '../membersHandoff'
+import { membersImportReviewPath, membersListPath } from '../membersHandoff'
 import { CensusVotesPopover } from './CensusVotesPopover'
 import { conditionLabel } from './conditionLabels'
 import { useCensusParam, useImportId, useMemberFilters, useReviewView } from './membersNavigation'
@@ -27,6 +27,22 @@ type ViewHeaderProps = {
 }
 
 // The title of the list on screen (the census, else all members) with its count and the vote it leads to.
+// The rows of this import still in the review queue, live: the import's own count is a snapshot from when it ran
+const ImportReviewLink = ({ importId }: { importId: string }) => {
+  const { t } = useTranslation()
+  const { data } = useReviewQueue({ importId, page: 1, limit: 1 })
+  const count = data?.pagination.totalItems ?? 0
+  if (count === 0) return null
+
+  return (
+    <Link asChild variant='row-action'>
+      <RouterLink to={membersImportReviewPath(importId)}>
+        {t('members.import_view.to_review', { defaultValue: '{{count}} to review', count })}
+      </RouterLink>
+    </Link>
+  )
+}
+
 export const ViewHeader = ({ count, children, headingRef, actions }: ViewHeaderProps) => {
   const { t, i18n } = useTranslation()
   const { censusId } = useCensusParam()
@@ -62,13 +78,7 @@ export const ViewHeader = ({ count, children, headingRef, actions }: ViewHeaderP
   const importTitle = importRecord
     ? t('members.import_view.title', { defaultValue: 'Import of {{date}}', date: importDate })
     : t('members.import_view.title_loading', { defaultValue: 'Import' })
-  const reviewLink = importId && importRecord && importRecord.review > 0 && (
-    <Link asChild variant='row-action'>
-      <RouterLink to={membersReviewPath}>
-        {t('members.import_view.to_review', { defaultValue: '{{count}} to review', count: importRecord.review })}
-      </RouterLink>
-    </Link>
-  )
+  const reviewLink = importId && <ImportReviewLink importId={importId} />
 
   return (
     <Flex
