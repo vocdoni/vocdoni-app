@@ -16,7 +16,9 @@ vi.mock('~src/queries/labels', () => ({ useLabels: () => ({ data: undefined }) }
 
 vi.mock('./useNavigateToVote', () => ({ useNavigateToVote: () => vi.fn() }))
 
-const importRecord = vi.hoisted(() => ({ data: undefined as { source?: { name: string } } | undefined }))
+const importRecord = vi.hoisted(() => ({
+  data: undefined as { source?: { name: string }; added?: number } | undefined,
+}))
 
 vi.mock('~src/queries/member-imports', async (importOriginal) => ({
   ...(await importOriginal<typeof import('~src/queries/member-imports')>()),
@@ -48,6 +50,13 @@ describe('ViewHeader titles', () => {
     await user.click(screen.getByRole('button', { name: 'Show all members' }))
 
     expect(router.state.location.search).toBe('?labels=l1')
+  })
+
+  it('titles an import that added no members with its file, and says so', () => {
+    importRecord.data = { source: { name: 'socis.xlsx' }, added: 0 }
+    renderHeader('?import=imp1')
+
+    expect(screen.getByRole('heading', { name: 'socis.xlsx added no members' })).toBeInTheDocument()
   })
 
   it('keeps the import title while its record is not there', () => {

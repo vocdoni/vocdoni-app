@@ -30,7 +30,7 @@ import { useRevertJob } from './useRevertJob'
 /** How many failed rows the receipt lists before pointing to the download */
 const LISTED_FAILURES = 10
 
-export type NextAction = 'create_vote' | 'return' | 'members' | 'new_members' | 'review'
+export type NextAction = 'create_vote' | 'return' | 'members' | 'new_members' | 'import_view' | 'review'
 
 type DoneStepProps = {
   jobId: string
@@ -647,6 +647,12 @@ export const DoneStep = ({
         {(returnTo || added > 0) && (
           <Button variant='outline' onClick={() => onNext('members')}>
             {t('members.import.done.go_to_members', { defaultValue: 'Go to Members' })}
+          </Button>
+        )}
+        {/* The undo lives in the import's view, so an import that added nobody still has a way to it */}
+        {added === 0 && record.data?.status === 'completed' && !!record.data.revertibleUntil && (
+          <Button variant='outline' onClick={() => onNext('import_view')}>
+            {t('members.import.done.show_import', { defaultValue: 'See this import in Members' })}
           </Button>
         )}
         <Link asChild variant='row-action'>

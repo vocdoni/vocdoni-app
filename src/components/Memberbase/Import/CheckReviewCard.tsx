@@ -74,7 +74,7 @@ export const useCheckTexts = () => {
         defaultValue: 'Its member number or national ID differs from the member it would update.',
       }),
       duplicateInFile: t('members.import.check.reason_duplicate', {
-        defaultValue: 'Another row of the file is the same member.',
+        defaultValue: 'Another row of the file may be the same member.',
       }),
       censusConflict: t('members.import.check.reason_census', {
         defaultValue: 'Importing it would add a second entry for someone already in a census.',

@@ -1,5 +1,6 @@
 import { act, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useLocation } from 'react-router'
 import { ApiError, ErrorCode } from '~components/Auth/api'
 import { createTestMemoryRouter, render, screen, TestRouterProvider, waitFor, within } from '~src/test-utils'
 import { setReactProvidersMock } from '~src/test-utils-react-providers-mock'
@@ -125,12 +126,19 @@ const CSV = [
   'Pere;pere@;;00124;No',
 ].join('\n')
 
+// Shows the query the import's links lead with, so a test can check where it lands
+const MembersStub = () => (
+  <>
+    <h1>Members</h1>
+    <p>{useLocation().search}</p>
+  </>
+)
 const renderWizard = (url = '/admin/memberbase/import?returnTo=/admin/processes/create') => {
   const router = createTestMemoryRouter(
     [
       { path: '/admin/memberbase/import', element: <MembersImport /> },
       { path: '/admin/processes/create', element: <h1>Draft</h1> },
-      { path: '/admin/memberbase/members/:page?', element: <h1>Members</h1> },
+      { path: '/admin/memberbase/members/:page?', element: <MembersStub /> },
     ],
     { initialEntries: [url] }
   )
@@ -1918,6 +1926,33 @@ describe('MembersImport', () => {
 
       expect(await screen.findByRole('heading', { name: '2 members added' })).toBeInTheDocument()
       expect(screen.queryByText(/^Wrong file\?/)).toBeNull()
+    })
+
+    it('links an import that added no member to its view, while it can be undone', async () => {
+      finished({ added: 0, updated: 2 })
+      members.record = record({ added: 0, updated: 2 })
+      const user = userEvent.setup()
+      renderWizard()
+      await importFile(user)
+
+      await user.click(await screen.findByRole('button', { name: 'See this import in Members' }))
+      expect(track).toHaveBeenCalledWith({ name: 'members_import_next_clicked', props: { next: 'import_view' } })
+      expect(await screen.findByRole('heading', { name: 'Members' })).toBeInTheDocument()
+      expect(screen.getByText('?import=import-1')).toBeInTheDocument()
+    })
+
+    it.each([
+      ['it added members', { added: 2 }, record()],
+      ['it has no undo window', { added: 0, updated: 2 }, record({ added: 0, updated: 2, revertibleUntil: null })],
+    ])('leaves out that link when %s', async (_, result, importRecord) => {
+      finished(result)
+      members.record = importRecord
+      const user = userEvent.setup()
+      renderWizard()
+      await importFile(user)
+
+      expect(await screen.findByRole('button', { name: 'Create a vote with everyone' })).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'See this import in Members' })).toBeNull()
     })
 
     it('undoes the import after its confirmation, and then says so', async () => {

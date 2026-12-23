@@ -25,7 +25,7 @@ export const useReviewReason = () => {
         })
       case 'duplicateInFile':
         return t('members.review.reason.duplicate_in_file', {
-          defaultValue: 'Appears more than once in the file',
+          defaultValue: 'May be in the file more than once',
         })
       case 'censusConflict':
         return t('members.review.reason.census_conflict', {

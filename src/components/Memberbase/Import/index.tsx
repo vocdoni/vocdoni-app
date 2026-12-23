@@ -589,7 +589,8 @@ export const MembersImport = () => {
     trackAnalyticsEvent({ name: AnalyticsEvents.MembersImportNextClicked, props: { next } })
     if (next === 'create_vote') navigate(generatePath(Routes.processes.create))
     else if (next === 'return' && returnTo) navigate(returnTo)
-    else if (next === 'new_members' && submitted) navigate(membersImportPath(submitted.importId))
+    else if ((next === 'new_members' || next === 'import_view') && submitted)
+      navigate(membersImportPath(submitted.importId))
     else if (next === 'review') navigate(membersReviewPath)
     else navigate(membersListPath)
   }

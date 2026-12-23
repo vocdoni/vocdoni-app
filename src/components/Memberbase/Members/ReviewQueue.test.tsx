@@ -131,7 +131,7 @@ describe('ReviewQueue rows', () => {
     ['nameMismatch', 'Shares an email with a member of another name'],
     ['nameMatch', 'Has the same name as a member, and their phone or password cannot be compared'],
     ['identifierConflict', 'Has the same name, but another member number or national ID'],
-    ['duplicateInFile', 'Appears more than once in the file'],
+    ['duplicateInFile', 'May be in the file more than once'],
     ['censusConflict', 'Would be a second voter of a census'],
   ] as const)('says in words what %s asks to check', (reason, words) => {
     setQueue([queued('r1', reason, 2, 'Biel', 'Tarrés')])
