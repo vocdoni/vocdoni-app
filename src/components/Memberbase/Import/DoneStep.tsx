@@ -393,7 +393,8 @@ export const DoneStep = ({
       <Card.Body>
         {note}
         {/* ph-no-capture: names and the backend's messages quote the members' data */}
-        <Table.Root variant='outline' size='sm' className='ph-no-capture'>
+        {/* The card is the frame: the table draws only its row rules */}
+        <Table.Root variant='line' size='sm' className='ph-no-capture'>
           <Table.Header>
             <Table.Row>
               <Table.ColumnHeader w='4.5'>
@@ -474,9 +475,9 @@ export const DoneStep = ({
     <Card.Root variant='section' size='sm' gap='5'>
       <Stack gap='3'>
         {batchCount + otherCount > 0 ? (
-          <Icon as={WarningIcon} boxSize='icon.xl' color='fg.warning' aria-hidden />
+          <Icon as={WarningIcon} boxSize='icon.md' color='fg.warning' aria-hidden />
         ) : (
-          <Icon as={SuccessIcon} boxSize='icon.xl' color='fg.success' aria-hidden />
+          <Icon as={SuccessIcon} boxSize='icon.md' color='fg.success' aria-hidden />
         )}
         <Box>
           <Heading as='h2' textStyle='section-title'>
