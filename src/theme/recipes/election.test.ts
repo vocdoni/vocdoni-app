@@ -112,6 +112,13 @@ describe('QuestionChoice with an image, in the editor and for the voter', () => 
     }
   })
 
+  it('gives the description room for two lines, and for the padding under it that is also its own', () => {
+    expect(layer('editor', 'wrapper')['& [data-choice-body] [role="textbox"]']).toMatchObject({
+      minHeight: 'calc(2lh + var(--chakra-spacing-2))',
+      paddingBottom: 'var(--chakra-spacing-2)',
+    })
+  })
+
   it('types them at 16px on a phone, so iOS does not zoom', () => {
     expect(layer('editor', 'label').fontSize).toBe('var(--chakra-font-sizes-lg)')
     expect(layer('editor', 'description').fontSize).toBe('var(--chakra-font-sizes-lg)')

@@ -96,7 +96,7 @@ const MarkdownEditor = (props: EditorProps) => {
                 aria-label={props.ariaLabel ?? props.placeholder}
                 overflow='auto'
                 role='textbox'
-                minH={isText ? '0' : '[30px]'}
+                minH={isText ? undefined : '[30px]'}
                 w='full'
                 h={isText ? 'auto' : 'full'}
                 css={[textareaStyles, editor, isText && inheritedParagraph]}

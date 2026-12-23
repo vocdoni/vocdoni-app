@@ -512,14 +512,15 @@ export const QuestionChoice = defineSlotRecipe({
       },
     },
     // In the editor the texts are fields (`size='text'`): the card's padding above and below them is theirs to press,
-    // and under `lg` they take the text of a field, so iOS does not zoom.
+    // and under `lg` they take the text of a field, so iOS does not zoom. The description has room for two lines from
+    // the start, so it reads as a place for a longer text than the label.
     {
       layout: 'grid',
       context: 'editor',
       css: {
         wrapper: {
           '& [data-choice-body] input': { pt: '2', mt: '-2' },
-          '& [data-choice-body] [role="textbox"]': { pb: '2', mb: '-2' },
+          '& [data-choice-body] [role="textbox"]': { minH: '[calc(2lh + {spacing.2})]', pb: '2', mb: '-2' },
         },
         label: { fontSize: { base: 'lg', md: 'md', lg: 'sm' } },
         description: { fontSize: { base: 'lg', md: 'md', lg: 'xs' } },
