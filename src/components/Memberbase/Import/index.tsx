@@ -428,7 +428,7 @@ export const MembersImport = () => {
   // One row after a change to it: its verdict is pending until the answer comes back
   const checkRow = (row: number, current: MemberRecord[]) => {
     if (!table) return
-    // A run started since (a full check, or another one of this row) takes over: this answer is then dropped
+    // A run started since takes over: this answer is then dropped
     const run = checkRun.current
     // Owned before hashing: a newer fix of this row takes the row and drops this answer
     const ticket = ++checkTicket.current

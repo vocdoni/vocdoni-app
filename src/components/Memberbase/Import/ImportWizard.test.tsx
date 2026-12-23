@@ -1754,7 +1754,7 @@ describe('MembersImport', () => {
     })
 
     it('keeps the newer check of a row whose older fix hashes last', async () => {
-      // The email fix hashes first and is held back; a label's quiet re-check, started after it, owns the row
+      // The email fix hashes first and is held back; a label's quiet re-check, started after it, supersedes it
       const held = deferred<void>()
       const passThrough = async <T,>(_orgAddress: string, rows: T[]) => rows
       vi.mocked(hashMemberPasswords)
