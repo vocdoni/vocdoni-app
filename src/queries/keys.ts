@@ -76,4 +76,7 @@ export const QueryKeys = {
       ['integrator', 'managed', address, page, limit].filter((v) => v !== undefined && v !== null),
   },
   profile: ['profile'],
+  storage: {
+    image: (url: string) => ['storage', 'image', url],
+  },
 }

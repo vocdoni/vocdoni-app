@@ -4,6 +4,7 @@ import type { VotingProcessResponse } from '@vocdoni/api-types'
 import { act, type ReactElement, type ReactNode } from 'react'
 import { Link, Outlet, type Blocker } from 'react-router'
 import {
+  cleanup,
   createTestMemoryRouter,
   createTestQueryClient,
   render,
@@ -14,8 +15,12 @@ import {
 } from '~src/test-utils'
 import { setReactProvidersMock } from '~src/test-utils-react-providers-mock'
 import { Routes } from '~routes'
+import { areaOf, framingOf, OPTION_IMAGE_RATIO } from '~utils/images/geometry'
 import { votingProcessToForm } from './draft-mapping'
 import ProcessCreate from './index'
+import type { ImageFiles } from './OptionImages/slots'
+import { startingArea } from './OptionImages/starting-area'
+import type { useOptionImage } from './OptionImages/useOptionImages'
 
 // The whole wizard, with real dialogs and router
 vi.setConfig({ testTimeout: 20_000 })
@@ -92,6 +97,18 @@ vi.mock('~utils/images/prepare', async (importOriginal) => ({
   prepareOptionImage: prepare,
 }))
 
+// What the card of each option can do, by its place, for what these tests do without its buttons
+const optionImages = vi.hoisted(() => new Map<string, ReturnType<typeof useOptionImage>>())
+vi.mock('./OptionImages/useOptionImages', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('./OptionImages/useOptionImages')>()
+  const useObservedImage: typeof useOptionImage = (questionIndex, optionIndex) => {
+    const optionImage = actual.useOptionImage(questionIndex, optionIndex)
+    optionImages.set(`${questionIndex}.${optionIndex}`, optionImage)
+    return optionImage
+  }
+  return { ...actual, useOptionImage: useObservedImage }
+})
+
 const createPath = '/admin/processes/create'
 const draftId = '6650f0c0c0c0c0c0c0c0c0c0'
 
@@ -112,6 +129,7 @@ const storedImage = (upload: number) => ({
   thumbnail: `https://img.example/${upload}-cut.jpg`,
 })
 
+type StorageRequest = { body: FormData; signal: AbortSignal }
 type Upload = { signal: AbortSignal; store: () => Promise<void>; fail: () => Promise<void> }
 let uploads: Upload[]
 let user: UserEvent
@@ -196,6 +214,7 @@ const lastSavedImages = () => imagesOf(api.elections.update.mock.lastCall[1])
 beforeEach(() => {
   localStorage.clear()
   dragLists.clear()
+  optionImages.clear()
   blocker.instead = undefined
   user = userEvent.setup()
   uploads = []
@@ -207,13 +226,15 @@ beforeEach(() => {
   prepare.mockReset().mockImplementation(async () => ({ whole: new File([], 'whole'), cut: new File([], 'cut') }))
   URL.createObjectURL = () => 'blob:cut'
   URL.revokeObjectURL = () => {}
-  auth.bearedFetch.mockReset().mockImplementation((path: string, { signal }: { signal?: AbortSignal } = {}) => {
+  auth.bearedFetch.mockReset().mockImplementation((path: string, { body, signal }: Partial<StorageRequest> = {}) => {
     if (path !== 'storage') return Promise.resolve(undefined)
     const answer = Promise.withResolvers<{ urls: string[] }>()
+    const files = body.getAll('file').length
     const image = storedImage(uploads.length + 1)
     uploads.push({
       signal,
-      store: () => act(async () => answer.resolve({ urls: [image.default, image.thumbnail] })),
+      // A cut can go alone, and is always the last
+      store: () => act(async () => answer.resolve({ urls: [image.default, image.thumbnail].slice(-files) })),
       fail: () => act(async () => answer.reject(new Error('Network down'))),
     })
     return answer.promise
@@ -315,6 +336,64 @@ it('shows the very cut that is sent, then the stored one, and saves both URLs in
   expect(card('A').picture()).toBe(storedImage(1).thumbnail)
   await press('Save')
   await waitFor(() => expect(lastSavedImages()).toEqual([[storedImage(1), undefined]]))
+})
+
+describe('an adjusted image', () => {
+  const area = { x: 0.1, y: 0.25, width: 0.5, height: 0.5 }
+  const adjusted = { ...older, area }
+
+  const adjust = async (files: Pick<ImageFiles, 'area'>) => {
+    const cut = new File(['its new cut'], 'cut')
+    await act(async () => optionImages.get('0.0').adjust({ whole: older.default, cut, ...files }))
+    const { body } = auth.bearedFetch.mock.lastCall[1]
+    expect(body.getAll('file').map(({ size }: File) => size)).toEqual([cut.size])
+    await uploads.at(-1).store()
+  }
+  const savedImage = async () => {
+    const before = saves()
+    await press('Save')
+    await waitFor(() => expect(saves()).toBeGreaterThan(before))
+    return lastSavedImages()[0][0]
+  }
+
+  it('is saved with its area over the same whole image, and is as it was when the draft is opened again', async () => {
+    await openWizard(draftWith(draftQuestion('Q1', ['A', 'B'], { image: older })))
+    await adjust({ area })
+    expect(card('A').picture()).toBe(storedImage(1).thumbnail)
+
+    const image = { default: older.default, thumbnail: storedImage(1).thumbnail, area }
+    expect(await savedImage()).toStrictEqual(image)
+    const { questions } = structuredClone(api.elections.update.mock.lastCall[1])
+    cleanup()
+
+    await openWizard(draftWith(...questions))
+    expect(card('A').picture()).toBe(image.thumbnail)
+    const size = { width: 1600, height: 1200 }
+    const start = startingArea(optionImages.get('0.0').image, size, OPTION_IMAGE_RATIO)
+    expect(areaOf(size, OPTION_IMAGE_RATIO, framingOf(size, OPTION_IMAGE_RATIO, start))).toEqual({
+      x: 160,
+      y: 300,
+      width: 800,
+      height: 600,
+    })
+    expect(await savedImage()).toStrictEqual(image)
+  })
+
+  it('has no area any more once it is changed for another', async () => {
+    await openWizard(draftWith(draftQuestion('Q1', ['A', 'B'], { image: adjusted })))
+
+    await (await upload('A')).store()
+
+    expect(await savedImage()).toStrictEqual(storedImage(1))
+  })
+
+  it('has a new cut and no area once it goes back to the automatic one', async () => {
+    await openWizard(draftWith(draftQuestion('Q1', ['A', 'B'], { image: adjusted })))
+
+    await adjust({})
+
+    expect(await savedImage()).toStrictEqual({ default: older.default, thumbnail: storedImage(1).thumbnail })
+  })
 })
 
 it.each([

@@ -23,10 +23,13 @@ vi.mock('~utils/images/prepare', async (importOriginal) => ({
 
 const stored = { default: 'https://img.example/whole.jpg', thumbnail: 'https://img.example/cut.jpg' }
 const older = { default: 'https://img.example/older.jpg' }
+/** What the dialog gives for `older`, and the image it makes of it. */
+const newCut = { whole: older.default, cut: new File([], 'new-cut'), area: { x: 0, y: 0.1, width: 0.5, height: 0.5 } }
+const adjusted = { ...older, thumbnail: 'https://img.example/new-cut.jpg', area: newCut.area }
 
-let requests: (PromiseWithResolvers<string[]> & { signal: AbortSignal })[]
-const send: StoreImages = (_, signal) => {
-  const request = { ...Promise.withResolvers<string[]>(), signal }
+let requests: (PromiseWithResolvers<string[]> & { images: Blob[]; signal: AbortSignal })[]
+const send: StoreImages = (images, signal) => {
+  const request = { ...Promise.withResolvers<string[]>(), images, signal }
   requests.push(request)
   return request.promise
 }
@@ -52,7 +55,7 @@ const Wizard = ({ questions, children }: { questions: Option[][]; children?: Rea
 }
 
 const Card = ({ question = 0, option = 0 }) => {
-  const { image, slot, pick, retry, remove } = useOptionImage(question, option)
+  const { image, slot, pick, adjust, beginAdjusting, retry, remove } = useOptionImage(question, option)
   return (
     <>
       <p>{`${slot.status}, ${image?.thumbnail ?? 'no image'}`}</p>
@@ -65,6 +68,8 @@ const Card = ({ question = 0, option = 0 }) => {
       >
         pick twice
       </button>
+      <button onClick={() => adjust(newCut)}>adjust</button>
+      <button onClick={beginAdjusting}>begin adjusting</button>
       <button onClick={retry}>retry</button>
       <button onClick={remove}>remove</button>
     </>
@@ -426,5 +431,84 @@ describe('useOptionImage', () => {
 
     expect(screen.getByText('uploading, no image')).toBeInTheDocument()
     expect(form.getValues('questions.0.options.0.imageSlot')).toBe('from-before')
+  })
+
+  describe('adjust', () => {
+    // A reopened draft has images and no slots
+    it('stores a new cut of an image that was never uploaded here, and marks the form as changed', async () => {
+      renderWizard([[{ option: 'A' }, { option: 'B', image: older }]], <Card option={1} />)
+      expect(form.formState.isDirty).toBe(false)
+
+      await press('adjust')
+      expect(screen.getByText('uploading, no image')).toBeInTheDocument()
+      expect(form.formState.isDirty).toBe(true)
+      expect(requests[0].images).toEqual([newCut.cut])
+
+      await act(async () => requests[0].resolve([adjusted.thumbnail]))
+      expect(screen.getByText(`idle, ${adjusted.thumbnail}`)).toBeInTheDocument()
+      const [untouched, option] = form.getValues('questions.0.options')
+      expect(untouched).toEqual({ option: 'A' })
+      expect(option).toStrictEqual({ option: 'B', image: adjusted, imageSlot: expect.any(String) })
+    })
+
+    it('uses the slot of the files that are picked', async () => {
+      renderWizard([[{ option: 'A', image: older }]], <Card />)
+      await press('adjust')
+      const { imageSlot } = form.getValues('questions.0.options.0')
+
+      await press('pick')
+
+      expect(form.getValues('questions.0.options.0.imageSlot')).toBe(imageSlot)
+      expect(requests[0].signal.aborted).toBe(true)
+    })
+
+    it('leaves the image as it was when it fails, which does not stop Publish, and can be retried', async () => {
+      renderWizard([[{ option: 'A', image: stored }]], <Card />)
+      await press('adjust')
+      await act(async () => requests[0].reject(new Error('Network down')))
+
+      expect(screen.getByText(`failed, ${stored.thumbnail}`)).toBeInTheDocument()
+      expect(form.getValues('questions.0.options.0.image')).toEqual(stored)
+      expect(wizard.images.firstMissing()).toBeUndefined()
+
+      await press('retry')
+      await act(async () => requests[1].resolve([adjusted.thumbnail]))
+      expect(form.getValues('questions.0.options.0.image')).toStrictEqual(adjusted)
+    })
+
+    it('leaves nothing of the area in the image that replaces it', async () => {
+      renderWizard([[{ option: 'A', image: adjusted }]], <Card />)
+      await press('pick')
+
+      await act(async () => requests[0].resolve([stored.default, stored.thumbnail]))
+
+      expect(form.getValues('questions.0.options.0.image')).toStrictEqual(stored)
+    })
+
+    it('makes a copy of the form outdated once it is stored', async () => {
+      renderWizard([[{ option: 'A', image: older }]], <Card />)
+      const copy = structuredClone(form.getValues())
+      await press('adjust')
+      expect(wizard.images.isOutdated(copy)).toBe(false)
+
+      await act(async () => requests[0].resolve([adjusted.thumbnail]))
+
+      expect(wizard.images.isOutdated(copy)).toBe(true)
+    })
+  })
+
+  // Publish would open its dialog, and save, behind the one that adjusts
+  it('ends every wait for the images when an adjustment begins, and the uploads go on', async () => {
+    renderWizard([[{ option: 'A', image: older }], [{ option: 'B', imageSlot: 'b' }]], <Card />)
+    const image = await upload('b')
+    const wait = await waitForImages()
+
+    await press('begin adjusting')
+    expect(wait.settled).toBe(false)
+    expect(image.signal.aborted).toBe(false)
+
+    await image.store()
+    expect(wait.settled).toBe(false)
+    expect(form.getValues('questions.1.options.0.image')).toEqual(stored)
   })
 })
