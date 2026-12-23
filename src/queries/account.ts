@@ -1,5 +1,5 @@
 import { QueryKey, UndefinedInitialDataOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, ApiEndpoints, ApiError, getApiErrorMessage, UnauthorizedApiError } from '~components/Auth/api'
 import { useAuth } from '~components/Auth/useAuth'
@@ -85,14 +85,18 @@ export const useProfile = (
       state.status === 'error' && isConnectionIssue(state.error) ? CONNECTION_RETRY_MS : false,
   })
 
-  const { isError, isSuccess, error } = query
+  const { isError, isSuccess, isPending, error } = query
+  const [isUnreachable, setUnreachable] = useState(false)
   useEffect(() => {
+    if (isError || isSuccess) setUnreachable(isError && isConnectionIssue(error))
     if (isError && isConnectionIssue(error)) recordFailure()
     // Any answer, even an error, means the server can be reached
     else if (isError || isSuccess) recordSuccess()
   }, [isError, isSuccess, error, recordFailure, recordSuccess])
 
-  return query
+  // A refetch without data goes back to pending. Keep reporting the error until the server answers, so the screens
+  // that wait for the profile don't alternate with their loader on every retry.
+  return isUnreachable && isPending ? { ...query, isLoading: false, isError: true } : query
 }
 
 export const useUpdateProfile = () => {

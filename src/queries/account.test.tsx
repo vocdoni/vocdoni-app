@@ -131,6 +131,26 @@ describe('useProfile', () => {
       expect(mockRecordSuccess).toHaveBeenCalled()
     })
 
+    it('keeps reporting the error, not a new load, while it retries', async () => {
+      const { result } = await failedProfile(new ApiError({ error: 'down' } as any, { status: 503 } as Response))
+      let answer = (_: unknown) => {}
+      mockBearedFetch.mockReturnValue(new Promise((resolve) => (answer = resolve)))
+
+      await act(() => vi.advanceTimersByTimeAsync(5_000))
+      expect(result.current).toMatchObject({ isFetching: true, isLoading: false, isError: true })
+
+      await act(async () => answer({ id: '1' }))
+      await waitFor(() => expect(result.current).toMatchObject({ isSuccess: true, isError: false }))
+    })
+
+    it('reports a new load after an expired session', async () => {
+      const { result } = await failedProfile(new UnauthorizedApiError(undefined, { status: 401 } as Response))
+      mockBearedFetch.mockReturnValue(new Promise(() => {}))
+
+      act(() => void result.current.refetch())
+      await waitFor(() => expect(result.current).toMatchObject({ isLoading: true, isError: false }))
+    })
+
     it('asks once per interval however many components read the profile', async () => {
       mockBearedFetch.mockRejectedValue(new TypeError('Failed to fetch'))
       const both = renderHook(() => [useProfile(), useProfile()], { wrapper })
