@@ -1,6 +1,6 @@
 import { act } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { createTestMemoryRouter, render, screen, TestRouterProvider, waitFor } from '~src/test-utils'
+import { createTestMemoryRouter, render, screen, TestRouterProvider, waitFor, within } from '~src/test-utils'
 import { MembersRail } from './MembersRail'
 
 const groupsQuery = vi.hoisted(() => ({ censuses: [] as unknown[] }))
@@ -102,6 +102,14 @@ describe('MembersRail review entry', () => {
     renderRail()
 
     expect(screen.queryByRole('link', { name: /To review/ })).not.toBeInTheDocument()
+  })
+
+  it('marks the queue count as pending work with the warning tone', () => {
+    reviewQuery.total = 8
+    renderRail()
+
+    const entry = screen.getByRole('link', { name: /To review.*8/ })
+    expect(within(entry).getByText('8')).toHaveAttribute('data-tone', 'warning')
   })
 
   it('lists the queue with its count, linking to the review view', () => {

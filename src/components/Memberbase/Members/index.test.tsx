@@ -374,30 +374,29 @@ describe('MembersTable range summary', () => {
     mockPagination(1, 1234)
     renderMembers('/admin/memberbase/members/1')
 
-    expect(screen.getByText('Showing 1–2 of 1,234 members')).toBeInTheDocument()
+    expect(screen.getByText('1–2 of 1,234')).toBeInTheDocument()
   })
 
   it('offsets the range by the current page and rows per page', () => {
     mockPagination(3, 42)
     renderMembers('/admin/memberbase/members/3?limit=20')
 
-    expect(screen.getByText('Showing 41–42 of 42 members')).toBeInTheDocument()
+    expect(screen.getByText('41–42 of 42')).toBeInTheDocument()
   })
 
-  it('counts search results instead of members while searching', () => {
+  it('shows the range of the search results while searching', () => {
     outletContext.debouncedSearch = 'a'
     mockPagination(1, 2)
     renderMembers('/admin/memberbase/members/1')
 
-    expect(screen.getByText('Showing 1–2 of 2 results')).toBeInTheDocument()
-    expect(screen.queryByText(/of 2 members/)).not.toBeInTheDocument()
+    expect(screen.getByText('1–2 of 2')).toBeInTheDocument()
   })
 
   it('shows no range while the rows on screen are the previous page', () => {
     mockPagination(2, 43)
     renderMembers('/admin/memberbase/members/2', { isFetching: true, isPlaceholderData: true })
 
-    expect(screen.queryByText(/^Showing/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/of 43/)).not.toBeInTheDocument()
   })
 })
 
