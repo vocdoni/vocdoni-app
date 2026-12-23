@@ -17,6 +17,7 @@ import { apiErrorDetails, ErrorCode } from '~components/Auth/api'
 import { useToast } from '~components/Toast'
 import { SidePanel } from '~components/ui/SidePanel'
 import {
+  MAX_REVIEW_CANDIDATES,
   type ReviewQueueItem,
   type ReviewResolution,
   useDropReviewItems,
@@ -90,7 +91,7 @@ export const ReviewSheet = ({ item, onClose, onAnswered, finalFocusEl }: ReviewS
   const drop = useDropReviewItems()
   const [pick, setPick] = useState<{ itemId: string; memberId: string }>()
   const candidates = item?.candidates ?? []
-  const moreCandidates = (item?.candidateCount ?? 0) - candidates.length
+  const moreCandidates = Math.max(0, (item?.candidateCount ?? 0) - MAX_REVIEW_CANDIDATES)
   const pickedId = pick?.itemId === item?.id ? pick?.memberId : undefined
   const candidate = candidates.find((member) => member.id === pickedId) ?? candidates[0]
   const pending = resolve.isPending ? resolve.variables?.resolution.action : undefined
@@ -123,6 +124,10 @@ export const ReviewSheet = ({ item, onClose, onAnswered, finalFocusEl }: ReviewS
         })
       case ErrorCode.ImportInProgress:
         return importInProgressMessage(t)
+      case ErrorCode.PublishInProgress:
+        return t('members.review.error_publishing', {
+          defaultValue: 'A vote this member would join is being published right now. Wait a moment, then answer again.',
+        })
     }
     return undefined
   }

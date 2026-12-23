@@ -1350,6 +1350,7 @@
       "empty_description": "Jedes Mitglied aus deinen Importen hat eine Antwort.",
       "error_duplicate": "Dieses Mitglied ist bereits in deiner Liste. Antworte stattdessen mit „Ja, es ist dasselbe Mitglied“.",
       "error_members_limit": "Deine Organisation hat ihre Mitgliederobergrenze erreicht, daher kann dieses Mitglied nicht hinzugefügt werden.",
+      "error_publishing": "Ein Abstimmungsprozess, dem dieses Mitglied beitreten würde, wird gerade veröffentlicht. Warte einen Moment und antworte dann erneut.",
       "error_would_duplicate": "Ein anderes Mitglied einer Teilnehmerliste würde dieselben Anmeldedaten erhalten. Ändere eine davon und antworte dann erneut.",
       "import_title": "Durch einen Import hinzugefügte Mitglieder",
       "in_file": "In der Datei",

@@ -1350,6 +1350,7 @@
       "empty_description": "Zure inportazioetako kide guztiek dute erantzuna.",
       "error_duplicate": "Kide hau dagoeneko zure zerrendan dago. Erantzun «Bai, kide bera da» horren ordez.",
       "error_members_limit": "Zure erakundeak kide-muga bete du, beraz kide hau ezin da gehitu.",
+      "error_publishing": "Kide honek sartuko litzatekeen boto-ematearen prozesua une honetan argitaratzen ari da. Itxaron apur bat, eta erantzun berriro.",
       "error_would_duplicate": "Errolda bateko beste kide batek sarbide-datu berberak izango lituzke. Aldatu horietako bat eta erantzun berriro.",
       "import_title": "Inportazio batek gehitutako kideak",
       "in_file": "Fitxategian",

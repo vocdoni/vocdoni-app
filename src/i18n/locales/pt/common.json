@@ -1439,6 +1439,7 @@
       "empty_description": "Todos os membros das tuas importações têm resposta.",
       "error_duplicate": "Este membro já está na tua lista. Responde «Sim, é o mesmo membro» em vez disso.",
       "error_members_limit": "A tua organização atingiu o limite de membros, por isso não é possível adicionar este membro.",
+      "error_publishing": "Um processo de votação ao qual este membro se juntaria está a ser publicado neste momento. Espera um pouco e responde de novo.",
       "error_would_duplicate": "Outro membro de uma lista de participantes ficaria com os mesmos dados de acesso. Altera um deles e responde de novo.",
       "import_title": "Membros adicionados por uma importação",
       "in_file": "No ficheiro",

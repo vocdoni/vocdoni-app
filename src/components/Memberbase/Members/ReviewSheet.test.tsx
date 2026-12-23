@@ -241,6 +241,10 @@ describe('ReviewSheet answers', () => {
       'Another member of a census would end up with the same sign-in details. Change one of them, then answer again.',
     ],
     [ErrorCode.ImportInProgress, 'Another import is still running. Try again when it ends.'],
+    [
+      ErrorCode.PublishInProgress,
+      'A vote this member would join is being published right now. Wait a moment, then answer again.',
+    ],
   ])('a refused answer (%i) says why, and keeps the sheet open', async (code, reason) => {
     const user = userEvent.setup()
     mocks.resolve.mockImplementation((_vars, options) =>
@@ -292,6 +296,26 @@ describe('ReviewSheet answers', () => {
     expect(buyRoomAction).toHaveBeenCalledWith(expect.objectContaining({ message: expect.any(String) }))
   })
 
+  it('a census refusal for a quote only a custom quote can settle (40176) says so', async () => {
+    const user = userEvent.setup()
+    mocks.resolve.mockImplementation((_vars, options) =>
+      options.onError(
+        new ApiError({ error: 'raw', code: ApiErrorCode.QuoteRequired }, new Response(null, { status: 422 }))
+      )
+    )
+    renderSheet()
+
+    await user.click(screen.getByRole('button', { name: 'No, add them as a new member' }))
+
+    expect(mocks.toast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'error',
+        title: 'Your answer was not saved.',
+        description: expect.stringContaining('needs a custom quote'),
+      })
+    )
+  })
+
   it('an unknown refusal keeps the generic message', async () => {
     const user = userEvent.setup()
     mocks.resolve.mockImplementation((_vars, options) => options.onError(new Error('network down')))
@@ -316,9 +340,19 @@ describe('ReviewSheet answers', () => {
   })
 
   it('counts the members that match past the candidates it lists', async () => {
-    renderSheet(item({ candidateCount: 4 }))
+    renderSheet(item({ candidateCount: 12 }))
 
     expect(await screen.findByText('And 2 more members match. They are not listed here.')).toBeInTheDocument()
+  })
+
+  it('shows no more count when every match the row keeps is listed', async () => {
+    const candidates = Array.from({ length: 9 }, (_, i) =>
+      member({ id: `c${i}`, name: 'Ona', surname: `Sala ${i}`, memberNumber: `${i}` })
+    )
+    renderSheet(item({ candidates, candidateCount: 10 }))
+
+    expect(await screen.findAllByRole('radio')).toHaveLength(9)
+    expect(screen.queryByText(/more members? match/)).not.toBeInTheDocument()
   })
 
   it('names the position in the import when the file has no name', async () => {

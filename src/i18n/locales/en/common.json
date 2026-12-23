@@ -1350,6 +1350,7 @@
       "empty_description": "Every member of your imports has an answer.",
       "error_duplicate": "This member is already in your list. Answer “Yes, it’s the same member” instead.",
       "error_members_limit": "Your organization has reached its member limit, so this member cannot be added.",
+      "error_publishing": "A vote this member would join is being published right now. Wait a moment, then answer again.",
       "error_would_duplicate": "Another member of a census would end up with the same sign-in details. Change one of them, then answer again.",
       "import_title": "Members added by an import",
       "in_file": "In the file",

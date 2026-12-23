@@ -89,6 +89,7 @@ export enum ErrorCode {
   ImportInProgress = 40914,
   DuplicateConflict = 40901,
   UpdateWouldCreateDuplicates = 40902,
+  PublishInProgress = 40903,
   MembersLimitReached = 40145,
   CensusMemberAlreadySignedFor = 40173,
   Maintenance = 50304,

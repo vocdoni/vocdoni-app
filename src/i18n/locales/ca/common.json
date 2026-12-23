@@ -1439,6 +1439,7 @@
       "empty_description": "Tots els membres de les teves importacions tenen resposta.",
       "error_duplicate": "Aquest membre ja és a la teva llista. Respon «Sí, és el mateix membre» en lloc d'això.",
       "error_members_limit": "La teva organització ha arribat al límit de membres, així que no es pot afegir aquest membre.",
+      "error_publishing": "Un procés de votació al qual s'uniria aquest membre s'està publicant ara mateix. Espera un moment i torna a respondre.",
       "error_would_duplicate": "Un altre membre d'un cens acabaria amb les mateixes dades d'accés. Canvia'n un dels dos i torna a respondre.",
       "import_title": "Membres afegits per una importació",
       "in_file": "Al fitxer",

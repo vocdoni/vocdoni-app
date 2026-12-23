@@ -94,6 +94,9 @@ export type RevertImportResponse = {
   jobId: string
 }
 
+// Mirrors the backend's db.MaxImportRowCandidates: a row lists at most this many candidates
+export const MAX_REVIEW_CANDIDATES = 10
+
 export type ReviewQueueItem = {
   id: string
   reason: MemberMatchReason
