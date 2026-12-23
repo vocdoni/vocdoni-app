@@ -1,6 +1,7 @@
 import { Alert, Button, Flex, Icon, Text } from '@chakra-ui/react'
 import { useEffect, useState } from 'react'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
+import { SupportLink } from '~components/Layout/SupportLink'
 import { useToast } from '~components/Toast'
 import { Footnote } from '~components/ui/Footnote'
 import { type ImportRecord, useImportRecord } from '~queries/member-imports'
@@ -89,6 +90,24 @@ const ImportUndoLine = ({ record, undo, hadLabels, undoableUntil, layout = 'line
                 {t('common.retry', { defaultValue: 'Try again' })}
               </Button>
             )}
+          </Alert.Root>
+        )
+      case 'expired':
+        return (
+          <Alert.Root status='error' layout='compact' role='alert'>
+            <Alert.Indicator />
+            <Alert.Content>
+              <Alert.Title>
+                {t('members.import.undo.failed', { defaultValue: 'The import could not be undone.' })}
+              </Alert.Title>
+              <Alert.Description>
+                <Trans
+                  i18nKey='members.import.undo.expired'
+                  defaults='It can no longer be undone: the time to try again has passed. Write to us from <support>Support</support>.'
+                  components={{ support: <SupportLink variant='inline' /> }}
+                />
+              </Alert.Description>
+            </Alert.Content>
           </Alert.Root>
         )
       case 'unconfirmed':
@@ -198,7 +217,8 @@ export const ImportViewUndo = ({ importId, onDone }: ImportViewUndoProps) => {
     onDone()
   }, [undoStatus])
   const undoableUntil = useUndoableUntil(record.data, undo)
-  const hasOutcome = undoStatus === 'refused' || undoStatus === 'failed' || undoStatus === 'unconfirmed'
+  const hasOutcome =
+    undoStatus === 'refused' || undoStatus === 'failed' || undoStatus === 'expired' || undoStatus === 'unconfirmed'
   const inFlow = !!undoableUntil || hasOutcome
   // The record lists only the request's labels; a labels column's are stored per member, so any matched
   // member may have gained one (a label-only row counts as unchanged)

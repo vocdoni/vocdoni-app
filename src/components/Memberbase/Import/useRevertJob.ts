@@ -15,21 +15,20 @@ export type RevertState =
   | { status: 'done'; removed?: number; restored?: number }
   // A failed request changed nothing, so it can be sent again; a record that says revertFailed can be retried too
   | { status: 'failed'; canRetry: boolean }
+  // The record says revertFailed, but the retry deadline has passed: the undo can no longer be sent
+  | { status: 'expired' }
   // The job poll and the record cannot say whether the undo ran, so the page must be reloaded to see it
   | { status: 'unconfirmed' }
   | { status: 'refused'; refusal: RevertRefusal }
 
-const HOUR_MS = 60 * 60 * 1000
-// A failed undo can be sent again until the window and the retention after it have passed: the constants of
-// ImportRevertWindow and ImportChangeRetention in saas-backend's db/org_member_imports_types.go
-const REVERT_WINDOW_MS = 24 * HOUR_MS
-const CHANGE_RETENTION_MS = 7 * 24 * HOUR_MS
+// A failed undo can be sent again until the retention after the undo window: ImportChangeRetention in saas-backend's
+// db/org_member_imports_types.go. The record's revertibleUntil is the window's end.
+const CHANGE_RETENTION_MS = 7 * 24 * 60 * 60 * 1000
 
-// Whether a record that says revertFailed can still be retried, by the backend's clock from its completion
 const retryOpen = (record: ImportRecord | undefined) =>
   record?.status === 'revertFailed' &&
-  !!record.completedAt &&
-  Date.now() < Date.parse(record.completedAt) + REVERT_WINDOW_MS + CHANGE_RETENTION_MS
+  !!record.revertibleUntil &&
+  Date.now() < Date.parse(record.revertibleUntil) + CHANGE_RETENTION_MS
 
 /**
  * Starts the undo of an import and follows it. When the request errors or the job poll gives up, the import record, which
@@ -45,6 +44,8 @@ export const useRevertJob = (importId: string | null) => {
   const jobStatus = job.data?.status
   const recordStatus = record.data?.status
   const canRetry = retryOpen(record.data)
+  // A record that says revertFailed is retried while the retry deadline is open, and is expired once it has passed
+  const failedUndo = (): RevertState => (canRetry ? { status: 'failed', canRetry: true } : { status: 'expired' })
   const { error: revertError, submittedAt: attempt } = revert
   // A lost response, or a refusal that follows one, leaves the outcome on the record: only a read made after this
   // attempt's error can tell. The promise resolves when that read lands, failed or not.
@@ -58,22 +59,23 @@ export const useRevertJob = (importId: string | null) => {
     if (revertError) {
       if (readFor !== attempt || recordStatus === 'reverting') return { status: 'pending' }
       if (recordStatus === 'reverted') return { status: 'done' }
-      if (recordStatus === 'revertFailed') return { status: 'failed', canRetry }
+      if (recordStatus === 'revertFailed') return failedUndo()
       const refusal = revertErrorKind(revertError)
       return refusal ? { status: 'refused', refusal } : { status: 'failed', canRetry: true }
     }
     if (revert.isPending) return { status: 'pending' }
     // Without an attempt in this page, a record left revertFailed by an earlier page load is still a failed undo
-    if (!revert.data) return recordStatus === 'revertFailed' ? { status: 'failed', canRetry } : { status: 'idle' }
+    if (!revert.data) return recordStatus === 'revertFailed' ? failedUndo() : { status: 'idle' }
     if (jobStatus === 'completed') {
       const result = job.data?.result
       return { status: 'done', removed: result?.removed, restored: result?.restored }
     }
-    if (jobStatus === 'failed') return { status: 'failed', canRetry }
+    if (jobStatus === 'failed')
+      return recordStatus === 'revertFailed' ? failedUndo() : { status: 'failed', canRetry: false }
     if (job.isError) {
       if (record.isError || !recordStatus) return { status: 'unconfirmed' }
       if (recordStatus === 'reverted') return { status: 'done' }
-      if (recordStatus === 'revertFailed') return { status: 'failed', canRetry }
+      if (recordStatus === 'revertFailed') return failedUndo()
       if (recordStatus === 'reverting' || recordStatus === 'running') return { status: 'pending' }
       return { status: 'unconfirmed' }
     }
@@ -88,7 +90,7 @@ export const useRevertJob = (importId: string | null) => {
     if (state.status !== 'idle' && state.status !== 'pending') outcome.current = { attempt, state }
   })
 
-  const settled = state.status === 'done' || state.status === 'failed'
+  const settled = state.status === 'done' || state.status === 'failed' || state.status === 'expired'
   // The deps change identity on every render, so the refresh runs once per attempt
   const refreshedFor = useRef<number>(undefined)
   useEffect(() => {

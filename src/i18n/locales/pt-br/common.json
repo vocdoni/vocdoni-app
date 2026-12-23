@@ -1235,6 +1235,7 @@
         "confirm": "Sim, desfazer",
         "description": "“{{file}}”, {{when}}.",
         "description_no_file": "Importado em {{when}}.",
+        "expired": "Não dá mais para desfazer: o prazo para tentar de novo passou. Se precisar, escreva para nós pelo <support>Suporte</support>.",
         "failed": "Não foi possível desfazer a importação.",
         "failed_no_retry": "Recarregue a página para ver o estado atual.",
         "labels": "As etiquetas que esta importação adicionou são removidas desses membros.",

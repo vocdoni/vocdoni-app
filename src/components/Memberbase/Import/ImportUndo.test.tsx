@@ -1,6 +1,6 @@
 import userEvent from '@testing-library/user-event'
 import type { ImportRecord } from '~queries/member-imports'
-import { render, screen, within } from '~src/test-utils'
+import { render, screen, TestMemoryRouter, within } from '~src/test-utils'
 import { ImportUndo, ImportViewUndo } from './ImportUndo'
 import type { RevertState } from './useRevertJob'
 
@@ -54,6 +54,19 @@ describe('ImportUndo', () => {
   beforeEach(() => {
     mocks.undo.state = { status: 'idle' }
     mocks.undo.start.mockReset()
+  })
+
+  it('says an undo past its retry deadline can no longer be sent, with no retry and no reload advice', () => {
+    mocks.undo.state = { status: 'expired' }
+    render(
+      <TestMemoryRouter initialEntries={['/']}>
+        <ImportUndo record={record({ status: 'revertFailed' })} undo={mocks.undo} hadLabels={false} />
+      </TestMemoryRouter>
+    )
+
+    expect(screen.getByText(/It can no longer be undone: the time to try again has passed\./)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull()
+    expect(screen.queryByText(/Reload the page/)).toBeNull()
   })
 
   it('offers the undo while the window is open, and confirms it before starting', async () => {

@@ -1235,6 +1235,7 @@
         "confirm": "Sí, deshacerla",
         "description": "«{{file}}», {{when}}.",
         "description_no_file": "Importado el {{when}}.",
+        "expired": "Ya no se puede deshacer: el tiempo para volver a intentarlo ha pasado. Si lo necesitas, escríbenos desde <support>Soporte</support>.",
         "failed": "No se ha podido deshacer la importación.",
         "failed_no_retry": "Vuelve a cargar la página para ver su estado actual.",
         "labels": "Las etiquetas que añadió esta importación se quitan de esos miembros.",

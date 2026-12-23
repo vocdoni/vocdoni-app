@@ -1235,6 +1235,7 @@
         "confirm": "Sim, anulá-la",
         "description": "«{{file}}», {{when}}.",
         "description_no_file": "Importado a {{when}}.",
+        "expired": "Já não pode ser revertido: o prazo para tentar de novo passou. Se precisar, escreva-nos a partir de <support>Suporte</support>.",
         "failed": "Não foi possível anular a importação.",
         "failed_no_retry": "Recarrega a página para veres o estado atual.",
         "labels": "As etiquetas que esta importação adicionou são retiradas desses membros.",

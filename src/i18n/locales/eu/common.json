@@ -1166,6 +1166,7 @@
         "confirm": "Bai, desegin",
         "description": "«{{file}}», {{when}}.",
         "description_no_file": "{{when}} inportatua.",
+        "expired": "Ezin da jada atzera egin: berriro saiatzeko epea igaro da. Behar baduzu, idatzi guri hemendik: <support>Laguntza</support>.",
         "failed": "Ezin izan da inportazioa desegin.",
         "failed_no_retry": "Kargatu berriro orria uneko egoera ikusteko.",
         "labels": "Inportazio honek gehitutako etiketak kide horiei kenduko zaizkie.",

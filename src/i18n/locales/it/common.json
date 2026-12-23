@@ -1235,6 +1235,7 @@
         "confirm": "Sì, annullala",
         "description": "«{{file}}», {{when}}.",
         "description_no_file": "Importato il {{when}}.",
+        "expired": "Non è più possibile annullarlo: il tempo per riprovare è scaduto. Se serve, scrivici da <support>Supporto</support>.",
         "failed": "Non è stato possibile annullare l’importazione.",
         "failed_no_retry": "Ricarica la pagina per vedere lo stato attuale.",
         "labels": "Le etichette aggiunte da questa importazione vengono tolte a quei membri.",

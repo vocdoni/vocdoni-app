@@ -1235,6 +1235,7 @@
         "confirm": "Sí, desfés-la",
         "description": "«{{file}}», {{when}}.",
         "description_no_file": "Importat el {{when}}.",
+        "expired": "Ja no es pot desfer: s’ha acabat el temps per tornar-ho a intentar. Si ho necessites, escriu-nos des de <support>Suport</support>.",
         "failed": "No s'ha pogut desfer la importació.",
         "failed_no_retry": "Torna a carregar la pàgina per veure'n l'estat actual.",
         "labels": "Les etiquetes que va afegir aquesta importació es treuen d'aquests membres.",

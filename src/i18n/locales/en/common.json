@@ -1166,6 +1166,7 @@
         "confirm": "Yes, undo it",
         "description": "“{{file}}”, {{when}}.",
         "description_no_file": "Imported on {{when}}.",
+        "expired": "It can no longer be undone: the time to try again has passed. Write to us from <support>Support</support>.",
         "failed": "The import could not be undone.",
         "failed_no_retry": "Reload the page to see its current state.",
         "labels": "The labels this import added are taken off those members.",
