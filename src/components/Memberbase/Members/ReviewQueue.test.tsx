@@ -6,6 +6,7 @@ import type { ReviewQueueItem } from '~src/queries/member-imports'
 import type { MemberMatchReason } from '~src/queries/member-imports'
 import type { Member } from '~src/queries/members'
 import { Routes } from '~routes'
+import { membersImportPath } from '../membersHandoff'
 import { ReviewQueue } from './ReviewQueue'
 
 const hoisted = vi.hoisted(() => ({
@@ -108,17 +109,17 @@ describe('ReviewQueue rows', () => {
     renderQueue()
 
     expect(screen.getByRole('heading', { name: 'To review' })).toBeInTheDocument()
-    expect(screen.getByText('1 member to review')).toBeInTheDocument()
+    expect(screen.getByText('1 member')).toBeInTheDocument()
     const row = rowOf('Ona Sala Prat')
     expect(within(row).getByText('0014')).toBeInTheDocument()
-    expect(within(row).getByText('Matches more than one member in your list')).toBeInTheDocument()
-    expect(within(row).getByText('socis.xlsx')).toBeInTheDocument()
+    expect(within(row).getByText('Matches more than one member of your list')).toBeInTheDocument()
+    expect(within(row).getByRole('link', { name: 'Import of 12/1' })).toHaveAttribute('href', membersImportPath('i1'))
     expect(within(row).queryByText(/row 14/i)).not.toBeInTheDocument()
     expect(within(row).getByRole('button', { name: 'Review Ona Sala Prat' })).toBeInTheDocument()
   })
 
   it('names only the position in the import when the import has no file name', () => {
-    setQueue([{ ...queued('r1', 'multipleMatches', 3, 'Ona', 'Sala'), source: { importId: 'i1', row: 3 } }])
+    setQueue([{ ...queued('r1', 'multipleMatches', 3, 'Ona', 'Sala'), source: { row: 3 } }])
     renderQueue()
 
     const row = rowOf('Ona Sala')
@@ -127,11 +128,11 @@ describe('ReviewQueue rows', () => {
   })
 
   it.each([
-    ['multipleMatches', 'Matches more than one member in your list'],
-    ['nameMismatch', 'Shares an email with a member of another name'],
-    ['nameMatch', 'Has the same name as a member, and their phone or password cannot be compared'],
-    ['identifierConflict', 'Has the same name, but another member number or national ID'],
-    ['duplicateInFile', 'May be in the file more than once'],
+    ['multipleMatches', 'Matches more than one member of your list'],
+    ['nameMismatch', 'Has the same email as member 0001'],
+    ['nameMatch', 'You already have a Biel Old, member 0001'],
+    ['identifierConflict', 'Matches Biel Old, who has member number 0001'],
+    ['duplicateInFile', 'Repeats another row of the file'],
     ['censusConflict', 'Would be a second voter of a census'],
   ] as const)('says in words what %s asks to check', (reason, words) => {
     setQueue([queued('r1', reason, 2, 'Biel', 'Tarrés')])
@@ -140,11 +141,34 @@ describe('ReviewQueue rows', () => {
     expect(within(rowOf('Biel Tarrés')).getByText(words)).toBeInTheDocument()
   })
 
-  it('says nothing is left to review once the queue is empty', () => {
+  it('says what a number or ID clash matches, with the number of the member in the list', () => {
+    setQueue([
+      {
+        ...queued('r1', 'identifierConflict', 61, 'Marc', 'Serra'),
+        candidates: [member({ id: 'r1-m', name: 'Marc', surname: 'Serra', memberNumber: '0058' })],
+      },
+    ])
+    renderQueue()
+
+    const row = screen.getByRole('cell', { name: 'Marc Serra' }).closest('tr') as HTMLElement
+    expect(within(row).getByText('Matches Marc Serra, who has member number 0058')).toBeInTheDocument()
+  })
+
+  it('names the columns by what they hold, never "Member"', () => {
+    setQueue([queued('r1', 'multipleMatches', 14, 'Ona', 'Sala Prat')])
+    renderQueue()
+
+    expect(screen.getByRole('columnheader', { name: 'Name and surname' })).toBeInTheDocument()
+    expect(screen.queryByRole('columnheader', { name: 'Member' })).not.toBeInTheDocument()
+  })
+
+  it('says nothing is left to review once the queue is empty, and links back to all members', () => {
     setQueue([], 0)
     renderQueue()
 
     expect(screen.getByText('Nothing left to review')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Back to “All members”' })).toBeInTheDocument()
+    expect(screen.queryByText('None of these changes your list until you say what to do.')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /^Review/ })).not.toBeInTheDocument()
   })
 })
@@ -282,7 +306,7 @@ describe('ReviewQueue counts what is left', () => {
     await user.click(screen.getByRole('button', { name: 'No, add them as a new member' }))
 
     expect(screen.getByText('Nothing left to review')).toBeInTheDocument()
-    expect(screen.queryByText('1 member to review')).not.toBeInTheDocument()
+    expect(screen.queryByText('1 member')).not.toBeInTheDocument()
   })
 
   it('opens the next row that the refetch brings in while an answer is pending', async () => {

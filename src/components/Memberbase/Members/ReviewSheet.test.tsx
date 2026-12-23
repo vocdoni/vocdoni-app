@@ -116,7 +116,7 @@ describe('ReviewSheet compare', () => {
     await screen.findByRole('radio', { name: /Anna Vidal/ })
 
     expect(screen.getByText('From socis.xlsx')).toBeInTheDocument()
-    expect(screen.getByText('Matches more than one member in your list')).toBeInTheDocument()
+    expect(screen.getByText('Matches 2 members of your list')).toBeInTheDocument()
   })
 
   it('compares the first candidate, and switches to another one picked from the list', async () => {

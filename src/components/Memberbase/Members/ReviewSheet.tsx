@@ -248,7 +248,7 @@ export const ReviewSheet = ({ item, onClose, onAnswered, finalFocusEl }: ReviewS
       {item && (
         <Stack gap='4'>
           <Text textStyle='eyebrow' color='fg.subtle'>
-            {reasonText(item.reason)}
+            {reasonText(item)}
           </Text>
           <Heading as='h3' ref={questionRef} tabIndex={-1} textStyle='section-title'>
             {t('members.review.question', { defaultValue: 'Is this the same member?' })}
