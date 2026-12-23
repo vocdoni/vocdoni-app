@@ -586,9 +586,8 @@ export const MembersImport = () => {
       const unconfirmed =
         requestSent &&
         (!(error instanceof ApiError) || (apiErrorDetails(error)?.code === undefined && (status ?? 0) >= 500))
-      // A refused import adds no members, so the labels created for it are deleted
-      if (!unconfirmed && status !== undefined && status >= 400 && status < 500)
-        await undoCreatedLabels(createdIdsByName, labelChoice.newName)
+      // A refusal with a backend code, or a failure before the request, started no job: its new labels are deleted
+      if (!unconfirmed) await undoCreatedLabels(createdIdsByName, labelChoice.newName)
       if (unconfirmed) {
         toast({
           type: 'error',

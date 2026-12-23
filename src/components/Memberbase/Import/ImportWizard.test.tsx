@@ -1464,6 +1464,41 @@ describe('MembersImport', () => {
       )
     })
 
+    it('deletes the label of an import the backend refused with a code, even when the status is 5xx', async () => {
+      createLabelOnSave()
+      members.mutateAsync.mockRejectedValueOnce(
+        new ApiError({ error: 'busy', code: 50302 }, new Response(null, { status: 503 }))
+      )
+      const user = userEvent.setup()
+      renderWizard()
+      await upload(user)
+      await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+      await importWithoutEmail(user)
+      await user.click(await screen.findByRole('checkbox', { name: 'A new one' }))
+      await user.type(screen.getByRole('textbox', { name: 'Name of the new label' }), 'Lectores')
+      await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
+
+      await waitFor(() => expect(members.deleteLabel).toHaveBeenCalledWith('new-Lectores'))
+      expect(await screen.findByText('The import couldn’t start')).toBeInTheDocument()
+    })
+
+    it('deletes the label of an import that failed before its request was sent', async () => {
+      createLabelOnSave()
+      const user = userEvent.setup()
+      renderWizard()
+      await upload(user)
+      await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+      await importWithoutEmail(user)
+      await user.click(await screen.findByRole('checkbox', { name: 'A new one' }))
+      await user.type(screen.getByRole('textbox', { name: 'Name of the new label' }), 'Lectores')
+      // The submit's own hashing is the one that fails: the import is never sent
+      vi.mocked(hashMemberPasswords).mockRejectedValueOnce(new Error('no crypto'))
+      await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
+
+      await waitFor(() => expect(members.deleteLabel).toHaveBeenCalledWith('new-Lectores'))
+      expect(members.mutateAsync).not.toHaveBeenCalled()
+    })
+
     it('deletes the labels created before one that cannot be created', async () => {
       members.createLabel.mockImplementation(async (name: string) => {
         if (name === 'Junta')
@@ -1717,6 +1752,7 @@ describe('MembersImport', () => {
       expect(await screen.findByRole('button', { name: 'Import 2 new members' })).toBeInTheDocument()
       expect(screen.queryByRole('button', { name: /update/ })).toBeNull()
     })
+
   })
 
   describe('the result and undo', () => {
