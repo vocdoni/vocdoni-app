@@ -26,6 +26,8 @@ const members = vi.hoisted(() => ({
   revertJob: undefined as unknown,
   // The undo job's poll gives up
   revertLost: false,
+  // Names of the members on the cached lists, by member id
+  names: {} as Record<string, string>,
 }))
 const track = vi.hoisted(() => vi.fn())
 // Stable, as react-query's refetch is: the hook re-reads the record once per error
@@ -108,6 +110,8 @@ vi.mock('~src/queries/members', () => ({
           refetch: members.refetch,
         },
   useInvalidateMembers: () => vi.fn(),
+  useCachedMemberNames: (ids: string[]) =>
+    new Map(ids.filter((id) => members.names[id]).map((id) => [id, members.names[id]])),
   useMembersCount: () => ({
     total: members.existing,
     dataUpdatedAt: members.countAt,
@@ -226,6 +230,7 @@ describe('MembersImport', () => {
     })
     members.record = undefined
     members.revertJob = undefined
+    members.names = {}
     members.revertLost = false
     revert.mutate.mockReset()
     revert.set({ isPending: false, data: undefined, error: null })
@@ -2056,8 +2061,9 @@ describe('MembersImport', () => {
       expect(screen.getByRole('button', { name: 'Back to members' })).toBeInTheDocument()
     })
 
-    it('lists the members a rollback left as they are, and does not say nothing changed', async () => {
+    it('names the members a rollback left as they are, and does not say nothing changed', async () => {
       members.countAt = 0
+      members.names = { '65f0a1': 'Ada Lovelace' }
       members.job = {
         jobId: 'job-1',
         status: 'failed',
@@ -2072,11 +2078,34 @@ describe('MembersImport', () => {
       await importFile(user)
 
       expect(await screen.findByRole('heading', { name: 'It could not be imported' })).toBeInTheDocument()
-      expect(
-        screen.getByText('Member 65f0a1: edited after the import, signed for in a vote, or a duplicate in a census.')
-      ).toBeInTheDocument()
+      expect(screen.getByText(/^The import failed and was rolled back, except these members you edited/)).toBeVisible()
+      expect(screen.getByText('Ada Lovelace')).toBeInTheDocument()
+      expect(screen.queryByText(/65f0a1/)).toBeNull()
       expect(screen.queryByText(/Nothing has changed/)).toBeNull()
       expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument()
+    })
+
+    it('counts the members a rollback left as they are when their names are not cached', async () => {
+      members.countAt = 0
+      members.job = {
+        jobId: 'job-1',
+        status: 'failed',
+        result: { added: 0, total: 2, progress: 0 },
+        errors: [
+          'import failed and was rolled back, except the members named in the errors, edited meanwhile: E11000',
+          'member 65f0a1 was edited after the import, is signed for in an ongoing vote, or would duplicate a census voter, and was left as it is',
+        ],
+      }
+      const user = userEvent.setup()
+      renderWizard()
+      await importFile(user)
+
+      expect(
+        await screen.findByText(
+          'The import failed and was rolled back, except 1 member you edited meanwhile, which is left as it is.'
+        )
+      ).toBeInTheDocument()
+      expect(screen.queryByText(/65f0a1/)).toBeNull()
     })
 
     it('says the labels it created before a failed import stay', async () => {

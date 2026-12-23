@@ -14,6 +14,7 @@ import {
   useInvalidateMembers,
   useMembersCount,
   useMembersSearch,
+  useCachedMemberNames,
   useMembersSummary,
   usePaginatedMembers,
   useRefetchMemberList,
@@ -272,6 +273,33 @@ describe('usePaginatedMembers placeholder data', () => {
     await waitFor(() => expect(bearedFetch).toHaveBeenCalledTimes(2))
     expect(result.current.isPlaceholderData).toBe(false)
     expect(result.current.data).toBeUndefined()
+  })
+})
+
+describe('useCachedMemberNames', () => {
+  it('names the given members found on a cached list, and leaves out the others', () => {
+    setReactProvidersMock({ useOrganization: () => ({ organization: { address: '0xorg' } }) })
+    const queryClient = createTestQueryClient()
+    queryClient.setQueryData(['organizations', 'members', '0xorg', 'list', 1], {
+      members: [
+        { id: 'm1', name: 'Ada', surname: 'Lovelace' },
+        { id: 'm2', name: 'Grace', surname: '' },
+        { id: 'm3', name: 'Alan', surname: 'Turing' },
+      ],
+    })
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <AllProviders queryClient={queryClient}>
+        <TestMemoryRouter initialEntries={['/']}>{children}</TestMemoryRouter>
+      </AllProviders>
+    )
+    const { result } = renderHook(() => useCachedMemberNames(['m1', 'm2', 'm9']), { wrapper })
+
+    expect(result.current).toEqual(
+      new Map([
+        ['m1', 'Ada Lovelace'],
+        ['m2', 'Grace'],
+      ])
+    )
   })
 })
 

@@ -7,7 +7,7 @@ import { SupportLink } from '~components/Layout/SupportLink'
 import { SectionHeader } from '~components/ui/SectionHeader'
 import { StatStrip } from '~components/ui/StatStrip'
 import { useImportRecord } from '~queries/member-imports'
-import { useMembersCount } from '~queries/members'
+import { useCachedMemberNames, useMembersCount } from '~queries/members'
 import { AnalyticsEvents, trackAnalyticsEvent } from '~utils/analytics'
 import { csvDialect, downloadTextFile, toCsv } from '~utils/csv'
 import { type FailedRow, type JobError, failedRowsSheet, mapFailedRows } from './failedRows'
@@ -211,12 +211,16 @@ export const DoneStep = ({
         ? t('members.import.done.back_to_vote', { defaultValue: 'Back to the vote' })
         : t('members.import.done.back', { defaultValue: 'Go back' })
 
+  // The members a rollback left as they are, named by the members lists already cached: the job's errors carry only ids
+  const keptMembers = job.errors.flatMap((error) => error.match(KEPT_MEMBER)?.[1] ?? [])
+  const keptNameById = useCachedMemberNames(keptMembers)
   // The upsert job is all or nothing: a failed job wrote no row, so the file can be sent again, once its rollback
   // has settled. The job's first error says whether the rollback is still running, and the errors name the members it
   // left as they are.
   if (job.failed) {
     const rollingBack = job.errors[0]?.startsWith(ROLLING_BACK) ?? false
-    const keptMembers = job.errors.flatMap((error) => error.match(KEPT_MEMBER)?.[1] ?? [])
+    const keptNames = keptMembers.map((id) => keptNameById.get(id))
+    const namesKnown = keptNames.length > 0 && keptNames.every(Boolean)
     return (
       <Card.Root variant='section' size='sm' gap='4' alignItems='flex-start'>
         <Icon as={ErrorIcon} boxSize='icon.xl' color='fg.error' aria-hidden />
@@ -231,28 +235,31 @@ export const DoneStep = ({
                   'The import failed and is still being undone. Nothing is final yet: check Members again in a few minutes.',
               })}
             </Text>
-          ) : keptMembers.length > 0 ? (
+          ) : namesKnown ? (
             <>
               <Text color='fg.muted'>
-                {t('members.import.done.failed_kept_members', {
-                  count: keptMembers.length,
-                  formattedCount: format(keptMembers.length),
-                  defaultValue_one:
-                    'The import failed and was rolled back, except 1 member you edited meanwhile, which is left as it is:',
-                  defaultValue_other:
-                    'The import failed and was rolled back, except {{formattedCount}} members you edited meanwhile, which are left as they are:',
+                {t('members.import.done.failed_kept_named', {
+                  defaultValue:
+                    'The import failed and was rolled back, except these members you edited meanwhile, which are left as they are:',
                 })}
               </Text>
-              {keptMembers.map((id) => (
-                <Text key={id} color='fg.muted' textStyle='body-sm'>
-                  {t('members.import.done.failed_kept_member', {
-                    id,
-                    defaultValue:
-                      'Member {{id}}: edited after the import, signed for in a vote, or a duplicate in a census.',
-                  })}
+              {keptNames.map((name, index) => (
+                <Text key={keptMembers[index]} color='fg.muted' textStyle='body-sm'>
+                  {name}
                 </Text>
               ))}
             </>
+          ) : keptMembers.length > 0 ? (
+            <Text color='fg.muted'>
+              {t('members.import.done.failed_kept_members', {
+                count: keptMembers.length,
+                formattedCount: format(keptMembers.length),
+                defaultValue_one:
+                  'The import failed and was rolled back, except 1 member you edited meanwhile, which is left as it is.',
+                defaultValue_other:
+                  'The import failed and was rolled back, except {{formattedCount}} members you edited meanwhile, which are left as they are.',
+              })}
+            </Text>
           ) : (
             <Text color='fg.muted'>
               {unchangedTotal !== undefined

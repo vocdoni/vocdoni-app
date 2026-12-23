@@ -270,6 +270,25 @@ export const useInvalidateMembers = () => {
     ])
 }
 
+// Member names by id, from the member lists already in the query cache: the API has no lookup by id, so an id on no
+// cached page is missing from the map, and the caller must not assume a name for it.
+export const useCachedMemberNames = (ids: string[]) => {
+  const queryClient = useQueryClient()
+  const { organization } = useOrganization()
+  const names = new Map<string, string>()
+  if (ids.length === 0) return names
+  const lists = queryClient.getQueriesData<MembersResponse>({
+    queryKey: QueryKeys.organization.members(organization?.address),
+  })
+  for (const [, data] of lists) {
+    for (const member of data?.members ?? []) {
+      const name = [member.name, member.surname].filter(Boolean).join(' ')
+      if (member.id && name && ids.includes(member.id)) names.set(member.id, name)
+    }
+  }
+  return names
+}
+
 // Refetches only the member lists on screen (not the summary, the search or the side queries), so a save can wait
 // for the list it lands in without waiting on retries of the others. Rejects when a list refetch fails.
 export const useRefetchMemberList = () => {
