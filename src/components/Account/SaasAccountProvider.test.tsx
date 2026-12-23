@@ -1,7 +1,8 @@
+import { onlineManager } from '@tanstack/react-query'
 import type { Organization } from '@vocdoni/api-types'
 import { OrganizationProvider, useOrganization } from '@vocdoni/react-components'
 import { useState } from 'react'
-import { act, render, screen } from '~src/test-utils'
+import { act, fireEvent, render, screen } from '~src/test-utils'
 import { setReactProvidersMock } from '~src/test-utils-react-providers-mock'
 import { SaasAccountProvider, toOrganizationData, useSaasAccount } from './SaasAccountProvider'
 
@@ -132,5 +133,36 @@ describe('shared organization cache entry', () => {
     expect(await screen.findByTestId('provider-name')).toHaveTextContent('Vocdoni Association')
     expect(getMock).toHaveBeenCalledTimes(1)
     expect(getMock).toHaveBeenCalledWith(address)
+  })
+})
+
+describe('retrying a failed load', () => {
+  const getMock = vi.fn()
+
+  const State = () => {
+    const { isLoading, isError, organization, refetchAccount } = useSaasAccount()
+    const state = isLoading ? 'loading' : isError ? 'error' : `loaded ${organization.account.name.default}`
+    return <button onClick={refetchAccount}>{state}</button>
+  }
+
+  afterEach(() => onlineManager.setOnline(true))
+
+  it('stays loading while offline, never loaded without data', async () => {
+    getMock.mockRejectedValue(new Error('boom'))
+    setReactProvidersMock({ useClient: () => ({ client: { organizations: { get: getMock } } }) })
+    render(
+      <SaasAccountProvider>
+        <State />
+      </SaasAccountProvider>
+    )
+    await screen.findByText('error')
+
+    act(() => onlineManager.setOnline(false))
+    fireEvent.click(screen.getByRole('button'))
+    expect(await screen.findByText('loading')).toBeInTheDocument()
+
+    getMock.mockResolvedValue(saasOrganization)
+    act(() => onlineManager.setOnline(true))
+    expect(await screen.findByText('loaded Vocdoni Association')).toBeInTheDocument()
   })
 })

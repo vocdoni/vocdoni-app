@@ -107,6 +107,17 @@ export class UnverifiedApiError extends ApiError {}
 
 class UserAlreadyVerifiedApiError extends ApiError {}
 
+/**
+ * Whether the API answered with a definitive "no" (a 4xx), rather than failing to be reached.
+ * Retrying those only delays the answer; a timeout (408) or a rate limit (429) can still pass.
+ */
+export const isClientError = (error: unknown): boolean => {
+  if (error instanceof UnauthorizedApiError) return true
+  const status =
+    error instanceof VocdoniApiError ? error.status : error instanceof ApiError ? error.response?.status : undefined
+  return status !== undefined && status >= 400 && status < 500 && status !== 408 && status !== 429
+}
+
 export type ApiErrorDetails = {
   code?: number
   data?: unknown

@@ -1,5 +1,5 @@
 import { useAuth } from '~components/Auth/useAuth'
-import { isClientError } from '~components/Auth/useAuthProvider'
+import { isClientError } from '~components/Auth/api'
 
 /**
  * Whether the session has a usable organization: an org exists when the session
