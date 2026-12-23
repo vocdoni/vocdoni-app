@@ -93,6 +93,16 @@ describe('autoMatch', () => {
     expect(autoMatch(['Nombre', 'Apellidos', 'Full name']).targets).toEqual(['skip', 'skip', 'fullName'])
   })
 
+  it('matches a surname-first full-name column and an abbreviated birth date header', () => {
+    expect(autoMatch(['Núm. soci', 'Cognoms, Nom', 'E-mail', 'Data naix.']).targets).toEqual([
+      'memberNumber',
+      'fullName',
+      'email',
+      'birthDate',
+    ])
+    expect(autoMatch(['Nom', 'Cognoms']).targets).toEqual(['name', 'surname'])
+  })
+
   it('takes a contained full-name header only when no column is a name or surname', () => {
     const labels = { name: 'Nom', surname: 'Cognoms' }
     expect(autoMatch(['Nom', 'Cognoms', 'Nom complet del tutor', 'Email'], labels).targets).toEqual([
