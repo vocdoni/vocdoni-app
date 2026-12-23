@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { type RevertRefusal, revertErrorKind, useImportRecord, useRevertImport } from '~queries/member-imports'
+import {
+  type ImportRecord,
+  type RevertRefusal,
+  revertErrorKind,
+  useImportRecord,
+  useRevertImport,
+} from '~queries/member-imports'
 import { useImportJobProgress, useInvalidateMembers } from '~queries/members'
 
 export type RevertState =
@@ -12,6 +18,18 @@ export type RevertState =
   // The job poll and the record cannot say whether the undo ran, so the page must be reloaded to see it
   | { status: 'unconfirmed' }
   | { status: 'refused'; refusal: RevertRefusal }
+
+const HOUR_MS = 60 * 60 * 1000
+// A failed undo can be sent again until the window and the retention after it have passed: the constants of
+// ImportRevertWindow and ImportChangeRetention in saas-backend's db/org_member_imports_types.go
+const REVERT_WINDOW_MS = 24 * HOUR_MS
+const CHANGE_RETENTION_MS = 7 * 24 * HOUR_MS
+
+// Whether a record that says revertFailed can still be retried, by the backend's clock from its completion
+const retryOpen = (record: ImportRecord | undefined) =>
+  record?.status === 'revertFailed' &&
+  !!record.completedAt &&
+  Date.now() < Date.parse(record.completedAt) + REVERT_WINDOW_MS + CHANGE_RETENTION_MS
 
 /**
  * Starts the undo of an import and follows it. When the request errors or the job poll gives up, the import record, which
@@ -26,6 +44,7 @@ export const useRevertJob = (importId: string | null) => {
   const job = useImportJobProgress(jobId)
   const jobStatus = job.data?.status
   const recordStatus = record.data?.status
+  const canRetry = retryOpen(record.data)
   const { error: revertError, submittedAt: attempt } = revert
   // A lost response, or a refusal that follows one, leaves the outcome on the record: only a read made after this
   // attempt's error can tell. The promise resolves when that read lands, failed or not.
@@ -39,22 +58,22 @@ export const useRevertJob = (importId: string | null) => {
     if (revertError) {
       if (readFor !== attempt || recordStatus === 'reverting') return { status: 'pending' }
       if (recordStatus === 'reverted') return { status: 'done' }
-      if (recordStatus === 'revertFailed') return { status: 'failed', canRetry: true }
+      if (recordStatus === 'revertFailed') return { status: 'failed', canRetry }
       const refusal = revertErrorKind(revertError)
       return refusal ? { status: 'refused', refusal } : { status: 'failed', canRetry: true }
     }
     if (revert.isPending) return { status: 'pending' }
     // Without an attempt in this page, a record left revertFailed by an earlier page load is still a failed undo
-    if (!revert.data) return recordStatus === 'revertFailed' ? { status: 'failed', canRetry: true } : { status: 'idle' }
+    if (!revert.data) return recordStatus === 'revertFailed' ? { status: 'failed', canRetry } : { status: 'idle' }
     if (jobStatus === 'completed') {
       const result = job.data?.result
       return { status: 'done', removed: result?.removed, restored: result?.restored }
     }
-    if (jobStatus === 'failed') return { status: 'failed', canRetry: recordStatus === 'revertFailed' }
+    if (jobStatus === 'failed') return { status: 'failed', canRetry }
     if (job.isError) {
       if (record.isError || !recordStatus) return { status: 'unconfirmed' }
       if (recordStatus === 'reverted') return { status: 'done' }
-      if (recordStatus === 'revertFailed') return { status: 'failed', canRetry: true }
+      if (recordStatus === 'revertFailed') return { status: 'failed', canRetry }
       if (recordStatus === 'reverting' || recordStatus === 'running') return { status: 'pending' }
       return { status: 'unconfirmed' }
     }

@@ -124,16 +124,33 @@ describe('useRevertJob', () => {
   it('ends as failed, and offers a retry when the record says revertFailed', () => {
     mocks.revert.data = { jobId: 'undo-1' }
     mocks.job.data = job({ status: 'failed' })
-    mocks.record.data = { status: 'revertFailed' }
+    mocks.record.data = { status: 'revertFailed', completedAt: new Date().toISOString() }
 
     expect(renderHook(() => useRevertJob('imp1')).result.current.state).toEqual({ status: 'failed', canRetry: true })
   })
 
   it('offers a retry on a fresh mount when the record says revertFailed', () => {
     mocks.revert.data = undefined
-    mocks.record.data = { status: 'revertFailed' }
+    mocks.record.data = { status: 'revertFailed', completedAt: new Date().toISOString() }
 
     expect(renderHook(() => useRevertJob('imp1')).result.current.state).toEqual({ status: 'failed', canRetry: true })
+  })
+
+  describe('the retry window of a failed undo', () => {
+    const HOUR_MS = 60 * 60 * 1000
+    // The backend keeps a failed undo retryable for ImportRevertWindow (24h) plus ImportChangeRetention (7d)
+    const WINDOW_MS = 24 * HOUR_MS + 7 * 24 * HOUR_MS
+    const completedAgo = (ms: number) => new Date(Date.now() - ms).toISOString()
+
+    it('offers the retry just inside the window', () => {
+      mocks.record.data = { status: 'revertFailed', completedAt: completedAgo(WINDOW_MS - 60_000) }
+      expect(renderHook(() => useRevertJob('imp1')).result.current.state).toEqual({ status: 'failed', canRetry: true })
+    })
+
+    it('shows the failed undo without a retry just past the window', () => {
+      mocks.record.data = { status: 'revertFailed', completedAt: completedAgo(WINDOW_MS + 60_000) }
+      expect(renderHook(() => useRevertJob('imp1')).result.current.state).toEqual({ status: 'failed', canRetry: false })
+    })
   })
 
   it('ends as failed without a retry when the record is not revertFailed', () => {
@@ -173,7 +190,9 @@ describe('useRevertJob', () => {
     mocks.revert.data = { jobId: 'undo-1' }
     mocks.job.isError = true
     mocks.job.data = job({ status: 'pending' })
-    mocks.record.data = recordStatus ? { status: recordStatus as ImportRecord['status'] } : undefined
+    mocks.record.data = recordStatus
+      ? { status: recordStatus as ImportRecord['status'], completedAt: new Date().toISOString() }
+      : undefined
 
     expect(renderHook(() => useRevertJob('imp1')).result.current.state).toEqual(expected)
   })
@@ -220,7 +239,7 @@ describe('useRevertJob', () => {
     [40911, 'completed', { status: 'refused', refusal: { kind: 'notRevertible' } }],
   ])('reads the record behind error %s when the record is %s', async (code, recordStatus, expected) => {
     mocks.revert.error = code === 'network' ? new Error('network down') : apiError(code)
-    mocks.record.data = { status: recordStatus as ImportRecord['status'] }
+    mocks.record.data = { status: recordStatus as ImportRecord['status'], completedAt: new Date().toISOString() }
     expect((await renderRead()).result.current.state).toEqual(expected)
   })
 
