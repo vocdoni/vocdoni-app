@@ -95,7 +95,8 @@ const VerifyForm = ({
     setCode(pasted.split(''))
   }
 
-  if (autoSubmit && complete && !isVerifyError) {
+  // Only for the link's own code: swapping the form out while someone types loses their keystrokes.
+  if (autoSubmit && complete && codeString === initialCode && !isVerifyError) {
     return (
       <Box height='[100px]'>
         <PageLoader minHeight='1' />

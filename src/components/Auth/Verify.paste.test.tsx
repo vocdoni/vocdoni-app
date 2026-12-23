@@ -1,13 +1,13 @@
+import { useMutation } from '@tanstack/react-query'
 import userEvent from '@testing-library/user-event'
 import { render, screen, waitFor } from '~src/test-utils'
 import { VerificationPending } from './Verify'
 
 // Kept apart from Verify.test.tsx, which mocks PinInput: what a paste does depends on the real one.
 const verifyAsyncMock = vi.fn()
-const mailVerifyState = { isPending: false, isError: false }
 
 vi.mock('~components/Auth/useAuth', () => ({
-  useAuth: () => ({ mailVerify: { mutateAsync: verifyAsyncMock, ...mailVerifyState } }),
+  useAuth: () => ({ mailVerify: useMutation({ mutationFn: (variables: unknown) => verifyAsyncMock(variables) }) }),
 }))
 
 vi.mock('~components/Auth/authQueries', () => ({
@@ -32,7 +32,6 @@ describe('VerificationPending paste', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     verifyAsyncMock.mockResolvedValue(undefined)
-    mailVerifyState.isError = false
   })
 
   it.each(['a1b2c3', 'a1b2c3 ', ' a1b2c3', 'a1b2c3\n', 'a1b 2c3', 'a1b2c3.', '\u200ba1b2c3'])(
@@ -63,11 +62,11 @@ describe('VerificationPending paste', () => {
     expect(getPinInputs().map((input) => input.value)).toEqual(['a', '1', 'b', '2', 'c', '3'])
   })
 
-  it('takes another code after the one in the link is rejected, once it is complete', async () => {
-    mailVerifyState.isError = true
-    verifyAsyncMock.mockRejectedValueOnce(new Error('wrong code'))
+  it('keeps the form while another code is checked after the one in the link is rejected', async () => {
+    verifyAsyncMock.mockRejectedValueOnce(new Error('wrong code')).mockReturnValueOnce(new Promise(() => {}))
     render(<VerificationPending email='test@example.com' code='111111' />)
-    await waitFor(() => expect(verifyAsyncMock).toHaveBeenCalledTimes(1))
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+    await waitFor(() => expect(getPinInputs()).toHaveLength(6))
 
     await userEvent.setup().clear(getPinInputs()[5])
     await waitFor(() => expect(getPinInputs()[5]).toHaveValue(''))
@@ -77,5 +76,6 @@ describe('VerificationPending paste', () => {
     await waitFor(() => {
       expect(verifyAsyncMock).toHaveBeenLastCalledWith({ email: 'test@example.com', code: 'a1b2c3' })
     })
+    expect(getPinInputs()).toHaveLength(6)
   })
 })
