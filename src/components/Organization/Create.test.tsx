@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom'
 import userEvent from '@testing-library/user-event'
-import { render, screen, TestMemoryRouter, waitFor } from '~src/test-utils'
+import { act, createTestI18n, render, screen, TestMemoryRouter, waitFor } from '~src/test-utils'
 import { OrganizationCreate } from './Create'
 
 const mockLanguages = vi.hoisted(() => ({
@@ -28,12 +28,23 @@ vi.mock('~src/queries/organization', () => ({
   useOrganizationLanguages: () => mockLanguages,
 }))
 
-const renderCreate = () =>
-  render(
-    <TestMemoryRouter>
-      <OrganizationCreate />
-    </TestMemoryRouter>
-  )
+// i18next only resolves to a language that has some translations loaded
+const renderCreate = async (lng: string) => {
+  const translations = { common: { placeholder: 'placeholder' } }
+  const i18nInstance = await createTestI18n({
+    lng,
+    resources: { en: translations, es: translations, ca: translations },
+  })
+  await act(async () => {
+    render(
+      <TestMemoryRouter>
+        <OrganizationCreate />
+      </TestMemoryRouter>,
+      { i18nInstance }
+    )
+  })
+  return i18nInstance
+}
 
 // The selectors are chakra-react-select comboboxes labelled through their FormLabel
 const selectOption = async (
@@ -49,45 +60,39 @@ const selectOption = async (
 // The picked language is the only place its native name is rendered once the menu closes
 const expectLanguage = (name: string) => waitFor(() => expect(screen.getByText(name)).toBeInTheDocument())
 
-describe('OrganizationCreate defaultLang inference', () => {
+describe('OrganizationCreate default communications language', () => {
   beforeEach(() => {
     mockLanguages.data = { languages: ['en', 'es', 'ca'], default: 'en' }
   })
 
-  it('defaults to the API default language', async () => {
-    renderCreate()
-    await expectLanguage('English')
-  })
-
-  it('infers the language from the selected country', async () => {
-    const user = userEvent.setup()
-    renderCreate()
-
-    await selectOption(user, /country/i, /Spain/)
-    await expectLanguage('Español')
-
-    await selectOption(user, /country/i, /Andorra/)
+  it('defaults to the current UI language and follows it', async () => {
+    const i18n = await renderCreate('ca')
     await expectLanguage('Català')
 
-    await selectOption(user, /country/i, /Germany/)
-    await expectLanguage('English')
+    await act(() => i18n.changeLanguage('es'))
+    await expectLanguage('Español')
   })
 
-  it('falls back to the API default when the inferred language is not served', async () => {
-    mockLanguages.data = { languages: ['en'], default: 'en' }
+  it('does not change with the selected country', async () => {
     const user = userEvent.setup()
-    renderCreate()
+    await renderCreate('ca')
 
     await selectOption(user, /country/i, /Spain/)
-    await expectLanguage('English')
+    await expectLanguage('Català')
   })
 
-  it('keeps a manually picked language when the country changes', async () => {
+  it('falls back to the API default when the UI language is not served', async () => {
+    mockLanguages.data = { languages: ['en', 'es'], default: 'es' }
+    await renderCreate('ca')
+    await expectLanguage('Español')
+  })
+
+  it('keeps a manually picked language when the UI language changes', async () => {
     const user = userEvent.setup()
-    renderCreate()
+    const i18n = await renderCreate('en')
 
     await selectOption(user, /communications language/i, 'Català')
-    await selectOption(user, /country/i, /Spain/)
+    await act(() => i18n.changeLanguage('es'))
 
     await expectLanguage('Català')
   })
