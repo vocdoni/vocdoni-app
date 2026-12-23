@@ -250,7 +250,7 @@ export const ReviewQueue = () => {
                 <Table.Row>
                   <Table.ColumnHeader>{t('members.table.number_column', { defaultValue: 'No.' })}</Table.ColumnHeader>
                   <Table.ColumnHeader>
-                    {t('members.review.column_name', { defaultValue: 'Name and surname' })}
+                    {t('members.import.check.col_full_name', { defaultValue: 'Name and surname' })}
                   </Table.ColumnHeader>
                   <Table.ColumnHeader>
                     {t('members.review.column_check', { defaultValue: 'What to check' })}

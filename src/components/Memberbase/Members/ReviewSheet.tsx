@@ -179,7 +179,7 @@ export const ReviewSheet = ({ item, onClose, onAnswered, finalFocusEl }: ReviewS
     const rows: ComparedRow[] = [
       {
         key: 'name',
-        label: t('members.review.column_name', { defaultValue: 'Name and surname' }),
+        label: t('members.import.check.col_full_name', { defaultValue: 'Name and surname' }),
         listed: fullName(listed),
         filed: fullName(filed),
         empty: none,

@@ -958,7 +958,6 @@
         "batch_title_one": "Errenkada bat agian ez da inportatu",
         "batch_title_other": "{{count}} errenkada agian ez dira inportatu",
         "check_again": "Egiaztatu berriro",
-        "col_name": "Izena eta abizenak",
         "col_problem": "Zer gertatu den",
         "col_row": "Errenkada",
         "done_heading": "Inportazioa amaitu da",
@@ -1220,7 +1219,7 @@
     "import_view": {
       "meta": "<figure>{{file}}</figure> · {{time}}",
       "none_added": "Inportazio honek ez du kiderik gehitu.",
-      "title": "Inportazioa: {{date}}",
+      "title": "{{date}}ko inportazioa",
       "title_loading": "Inportazioa",
       "to_review_one": "{{count}} berrikusteko",
       "to_review_other": "{{count}} berrikusteko"
@@ -1346,7 +1345,6 @@
       "answer_same_renamed_password": "Kideak {{file}} izena izango du. Fitxategiko balioek oraingoak ordezkatzen dituzte, pasahitza izan ezik, hori mantentzen da. Hutsik dauden gelaxkek ez dute ezer ezabatzen.",
       "back_to_all": "Itzuli «Kide guztiak» atalera",
       "column_check": "Zer egiaztatu",
-      "column_name": "Izena eta abizenak",
       "column_source": "Jatorria",
       "compare": "Konparatutako eremuak",
       "count_one": "{{count, number}} kide",

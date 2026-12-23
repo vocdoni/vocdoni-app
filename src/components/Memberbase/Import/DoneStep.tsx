@@ -400,7 +400,7 @@ export const DoneStep = ({
                 {t('members.import.done.col_row', { defaultValue: 'Row' })}
               </Table.ColumnHeader>
               <Table.ColumnHeader>
-                {t('members.import.done.col_name', { defaultValue: 'Name and surname' })}
+                {t('members.import.check.col_full_name', { defaultValue: 'Name and surname' })}
               </Table.ColumnHeader>
               <Table.ColumnHeader>
                 {t('members.import.done.col_problem', { defaultValue: 'What happened' })}
