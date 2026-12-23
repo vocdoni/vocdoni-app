@@ -88,7 +88,8 @@ const CompareValue = ({
       {t('members.review.on_file', { defaultValue: 'On file' })}
     </Text>
   ) : (
-    <Text textStyle={differs ? 'body-strong' : 'body-sm'} truncate title={value}>
+    // Long values (an email) break anywhere: a nowrap cell would keep the table wider than the panel
+    <Text textStyle={differs ? 'body-strong' : 'body-sm'} overflowWrap='anywhere' title={value}>
       {value}
     </Text>
   )
