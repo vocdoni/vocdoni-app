@@ -6,6 +6,7 @@ import {
   Button,
   type ButtonProps,
   Card,
+  chakra,
   Checkbox,
   type DialogContentProps,
   Field,
@@ -70,6 +71,11 @@ const clearLeader = (choices: { votes?: string }[]) => {
 }
 
 const markdown = (value?: string) => (value ? <Markdown>{value}</Markdown> : null)
+
+// A small image card has no room for the margin Markdown puts under a paragraph.
+const cardMarkdown = (value: string) => (
+  <Markdown components={{ p: ({ children }) => <chakra.p>{children}</chakra.p> }}>{value}</Markdown>
+)
 
 // The public ballot's radio mark, drawn here for the `card` context; the voter page's (`voter`) is drawn by its recipe.
 // The input is invisible, so its keyboard focus is drawn on the mark, as Chakra's radiomark draws it.
@@ -163,7 +169,11 @@ export const ChoiceCard = ({
       <Text css={styles.label} data-choice-label=''>
         {label}
       </Text>
-      {description ? <Box css={styles.description}>{markdown(description)}</Box> : null}
+      {description ? (
+        <Box css={styles.description}>
+          {context === 'voter' && layout === 'grid' ? cardMarkdown(description) : markdown(description)}
+        </Box>
+      ) : null}
     </Box>
   )
 
