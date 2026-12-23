@@ -2573,8 +2573,16 @@
       "count_by_question_other": "{{count, number}} galdera, galdera bakoitza bere aldetik",
       "credits_one": "{{count, number}} kreditu",
       "credits_other": "{{count, number}} kreditu",
+      "editable": {
+        "edit": "Editatu testuak",
+        "no_rights_text": "Bozketa kudeatzen duenak bakarrik egin dezake.",
+        "no_rights_title": "Ezin dituzu testuak zuzendu",
+        "text": "Galderak, aukerak eta bozkatzeko modua finkatuta geratzen dira.",
+        "title": "Testuak zuzen ditzakezu"
+      },
       "fix": {
         "cancel_and_duplicate": "Utzi bozketa bertan behera eta bikoiztu, zuzentzeko.",
+        "change_title": "Galderak edo aukerak aldatu behar dira?",
         "duplicate": "Bikoiztu, bozketa berri batean zuzentzeko.",
         "title": "Akatsen bat ikusi duzu?"
       },
@@ -2592,6 +2600,9 @@
         "all_together": "Denak batera, pantaila bakarrean",
         "by_question": "Galderaz galdera, irekitzen diren heinean",
         "by_question_together": "Irekitzen diren heinean, denak batera pantaila bakarrean"
+      },
+      "not_editable": {
+        "title": "Bozketa honek ez du testu-aldaketarik onartzen"
       },
       "options_label": "{{number}}. galderaren aukerak",
       "points_one": "{{count, number}} puntu",
@@ -2683,6 +2694,19 @@
       "title": "Deskargatu emaitzak"
     },
     "edit_content": {
+      "after": "Orain",
+      "bar": {
+        "count_one": "Testu {{count, number}} aldatuta",
+        "count_other": "{{count, number}} testu aldatuta"
+      },
+      "before": "Lehen",
+      "changes": {
+        "empty": "Oraindik ez duzu ezer aldatu.",
+        "title": "Aldaketak"
+      },
+      "close": "Itxi edizioa",
+      "discard": "Baztertu aldaketak",
+      "empty_value": "(hutsik)",
       "error": {
         "busy": "Bozketa honen beste aldaketa bat abian da. Saiatu berriro segundo batzuen buruan.",
         "changed": "Bozketa aldatu egin da editatzen ari zinen bitartean. Kargatu berriro orria eta saiatu berriro.",
@@ -2692,10 +2716,46 @@
         "image_url": "Ezin izan da {{url}} helbideko irudia inportatu. Erabili beste irudi bat eta saiatu berriro.",
         "not_editable": "Bozketa hau ezin da editatu jada: galdera irekiak edo etenak bakarrik alda daitezke.",
         "partial": "Edizioaren zati bat ez da gorde. Gorde berriro amaitzeko.",
+        "partial_questions_one": "Ezin izan dira gorde {{numbers}}. galderaren aldaketak.",
+        "partial_questions_other": "Ezin izan dira gorde {{numbers}}. galderen aldaketak.",
         "publishing": "Bozketa argitaratzen ari da oraindik. Saiatu berriro argitaratuta dagoenean.",
         "timeout": "Espero baino gehiago irauten ari da. Bozketak edizioa erakutsiko du gordetzen denean.",
         "unavailable_later": "Zerbitzua beste aldaketa batzuk amaitzen ari da. Saiatu berriro minutu batzuk barru."
-      }
+      },
+      "field": {
+        "choice_description": "{{question}}. galdera · {{choice}}. aukera · deskribapena",
+        "choice_image": "{{question}}. galdera · {{choice}}. aukera · irudia",
+        "choice_title": "{{question}}. galdera · {{choice}}. aukera",
+        "description": "Sarrera-testua",
+        "question_description": "{{question}}. galdera · deskribapena",
+        "question_title": "{{question}}. galdera · izenburua",
+        "stream_uri": "Zuzeneko bideoa",
+        "title": "Bozketaren izenburua"
+      },
+      "image_after": "Irudi berria",
+      "image_before": "Oraingo irudia",
+      "keep_editing": "Jarraitu editatzen",
+      "label": {
+        "image": "Irudia",
+        "option": "{{number}}. aukera",
+        "optional_description": "Deskribapena (aukerakoa)",
+        "question": "{{number}}. galdera"
+      },
+      "locked_question": "Galdera hau itxita dago: bere testuak ezin dira gehiago aldatu.",
+      "note": "Testuak alda ditzakezu. Ezin da galderarik edo aukerarik gehitu edo kendu.",
+      "required": "Testu bat behar da.",
+      "retry": "Saiatu berriro",
+      "review": "Berrikusi eta gorde",
+      "review_title": "Berrikusi aldaketak",
+      "save": "Gorde aldaketak",
+      "saved": "Aldaketak gorde dira. Hautesleek testu berriak ikusten dituzte jada.",
+      "saving_one": "Aldaketa {{count, number}} gordetzen. Minutu batzuk iraun ditzake; bitartean, hautesleek aurreko testuak ikusten dituzte.",
+      "saving_other": "{{count, number}} aldaketa gordetzen. Minutu batzuk iraun ditzake; bitartean, hautesleek aurreko testuak ikusten dituzte.",
+      "unchanged": "Ez zegoen ezer gordetzeko: testuak horrela zeuden jada.",
+      "undo": "Desegin",
+      "voters_notice": "Hautesleek testu berriak irakurriko dituzte gorde bezain laster.",
+      "votes_warning_one": "Kide {{votes}}ek bozkatu du jada. Zuzendu akatsak, baina ez aldatu galdera edo aukera baten esanahia.",
+      "votes_warning_other": "{{votes}} kidek bozkatu dute jada. Zuzendu akatsak, baina ez aldatu galdera edo aukera baten esanahia."
     },
     "empty": {
       "body": "Sortu lehena nahi duzunean. Zer bozkatzen den, nork bozkatzen duen eta noiz arte aukeratzen duzu, eta prest dagoenean argitaratzen duzu.",

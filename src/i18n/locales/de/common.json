@@ -2573,8 +2573,16 @@
       "count_by_question_other": "{{count, number}} Fragen, Frage für Frage",
       "credits_one": "{{count, number}} Credit",
       "credits_other": "{{count, number}} Credits",
+      "editable": {
+        "edit": "Texte bearbeiten",
+        "no_rights_text": "Nur wer die Abstimmung verwaltet, kann das tun.",
+        "no_rights_title": "Du kannst die Texte nicht korrigieren",
+        "text": "Die Fragen, die Optionen und die Art der Abstimmung bleiben fest.",
+        "title": "Du kannst die Texte korrigieren"
+      },
       "fix": {
         "cancel_and_duplicate": "Brich die Abstimmung ab und dupliziere sie, um sie zu korrigieren.",
+        "change_title": "Müssen Fragen oder Optionen geändert werden?",
         "duplicate": "Dupliziere sie, um sie in einer neuen Abstimmung zu korrigieren.",
         "title": "Einen Fehler entdeckt?"
       },
@@ -2592,6 +2600,9 @@
         "all_together": "Alle auf einmal, auf einer Seite",
         "by_question": "Frage für Frage, sobald sie geöffnet werden",
         "by_question_together": "Während sie geöffnet werden, gemeinsam auf einer Seite"
+      },
+      "not_editable": {
+        "title": "Diese Abstimmung erlaubt keine Textänderungen"
       },
       "options_label": "Optionen von Frage {{number}}",
       "points_one": "{{count, number}} Punkt",
@@ -2683,6 +2694,19 @@
       "title": "Ergebnisse herunterladen"
     },
     "edit_content": {
+      "after": "Jetzt",
+      "bar": {
+        "count_one": "{{count, number}} Text geändert",
+        "count_other": "{{count, number}} Texte geändert"
+      },
+      "before": "Vorher",
+      "changes": {
+        "empty": "Du hast noch nichts geändert.",
+        "title": "Änderungen"
+      },
+      "close": "Bearbeitung schließen",
+      "discard": "Änderungen verwerfen",
+      "empty_value": "(leer)",
       "error": {
         "busy": "Eine andere Änderung dieser Abstimmung läuft gerade. Versuche es in ein paar Sekunden erneut.",
         "changed": "Die Abstimmung hat sich geändert, während du sie bearbeitet hast. Lade die Seite neu und versuche es erneut.",
@@ -2692,10 +2716,46 @@
         "image_url": "Das Bild unter {{url}} konnte nicht importiert werden. Verwende ein anderes Bild und versuche es erneut.",
         "not_editable": "Diese Abstimmung kann nicht mehr bearbeitet werden: Nur offene oder pausierte Fragen können sich ändern.",
         "partial": "Ein Teil der Bearbeitung wurde nicht gespeichert. Speichere erneut, um sie abzuschließen.",
+        "partial_questions_one": "Die Änderungen an Frage {{numbers}} konnten nicht gespeichert werden.",
+        "partial_questions_other": "Die Änderungen an den Fragen {{numbers}} konnten nicht gespeichert werden.",
         "publishing": "Die Abstimmung wird noch veröffentlicht. Versuche es erneut, sobald sie veröffentlicht ist.",
         "timeout": "Das dauert länger als erwartet. Die Abstimmung zeigt die Bearbeitung, sobald sie gespeichert ist.",
         "unavailable_later": "Der Dienst ist gerade mit dem Abschluss anderer Änderungen beschäftigt. Versuche es in ein paar Minuten erneut."
-      }
+      },
+      "field": {
+        "choice_description": "Frage {{question}} · Option {{choice}} · Beschreibung",
+        "choice_image": "Frage {{question}} · Option {{choice}} · Bild",
+        "choice_title": "Frage {{question}} · Option {{choice}}",
+        "description": "Einleitungstext",
+        "question_description": "Frage {{question}} · Beschreibung",
+        "question_title": "Frage {{question}} · Titel",
+        "stream_uri": "Live-Video",
+        "title": "Titel der Abstimmung"
+      },
+      "image_after": "Neues Bild",
+      "image_before": "Aktuelles Bild",
+      "keep_editing": "Weiter bearbeiten",
+      "label": {
+        "image": "Bild",
+        "option": "Option {{number}}",
+        "optional_description": "Beschreibung (optional)",
+        "question": "Frage {{number}}"
+      },
+      "locked_question": "Diese Frage ist geschlossen: Ihre Texte können sich nicht mehr ändern.",
+      "note": "Du kannst die Texte ändern. Fragen und Optionen können nicht hinzugefügt oder entfernt werden.",
+      "required": "Ein Text ist nötig.",
+      "retry": "Erneut versuchen",
+      "review": "Prüfen und speichern",
+      "review_title": "Änderungen prüfen",
+      "save": "Änderungen speichern",
+      "saved": "Änderungen gespeichert. Die Wählenden sehen jetzt die neuen Texte.",
+      "saving_one": "{{count, number}} Änderung wird gespeichert. Das kann ein paar Minuten dauern; bis dahin sehen die Wählenden die vorherigen Texte.",
+      "saving_other": "{{count, number}} Änderungen werden gespeichert. Das kann ein paar Minuten dauern; bis dahin sehen die Wählenden die vorherigen Texte.",
+      "unchanged": "Nichts zu speichern: Die Texte waren schon so.",
+      "undo": "Rückgängig",
+      "voters_notice": "Die Wählenden lesen die neuen Texte, sobald sie gespeichert sind.",
+      "votes_warning_one": "{{votes}} Mitglied hat schon abgestimmt. Korrigiere Fehler, aber ändere nicht den Sinn einer Frage oder Option.",
+      "votes_warning_other": "{{votes}} Mitglieder haben schon abgestimmt. Korrigiere Fehler, aber ändere nicht den Sinn einer Frage oder Option."
     },
     "empty": {
       "body": "Erstelle die erste, wann du willst. Du legst fest, worüber abgestimmt wird, wer abstimmt und bis wann, und veröffentlichst sie, wenn sie bereit ist.",

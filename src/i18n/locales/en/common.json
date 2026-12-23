@@ -2573,8 +2573,16 @@
       "count_by_question_other": "{{count, number}} questions, question by question",
       "credits_one": "{{count, number}} credit",
       "credits_other": "{{count, number}} credits",
+      "editable": {
+        "edit": "Edit the texts",
+        "no_rights_text": "Only those who manage the vote can do it.",
+        "no_rights_title": "You cannot correct the texts",
+        "text": "The questions, the options and how they are voted stay fixed.",
+        "title": "You can correct the texts"
+      },
       "fix": {
         "cancel_and_duplicate": "Cancel the vote and duplicate it to correct it.",
+        "change_title": "Need to change questions or options?",
         "duplicate": "Duplicate it to correct it in a new vote.",
         "title": "Spotted a mistake?"
       },
@@ -2592,6 +2600,9 @@
         "all_together": "All at once, on one screen",
         "by_question": "Question by question, as they open",
         "by_question_together": "As they open, together on one screen"
+      },
+      "not_editable": {
+        "title": "This vote does not allow text changes"
       },
       "options_label": "Options of question {{number}}",
       "points_one": "{{count, number}} point",
@@ -2683,6 +2694,19 @@
       "title": "Download the results"
     },
     "edit_content": {
+      "after": "Now",
+      "bar": {
+        "count_one": "{{count, number}} text changed",
+        "count_other": "{{count, number}} texts changed"
+      },
+      "before": "Before",
+      "changes": {
+        "empty": "You haven't changed anything yet.",
+        "title": "Changes"
+      },
+      "close": "Close editing",
+      "discard": "Discard the changes",
+      "empty_value": "(empty)",
       "error": {
         "busy": "Another change of this vote is under way. Try again in a few seconds.",
         "changed": "The vote changed while you were editing. Reload the page and try again.",
@@ -2692,10 +2716,46 @@
         "image_url": "The image at {{url}} could not be imported. Use another image and try again.",
         "not_editable": "This vote can no longer be edited: only open or paused questions can change.",
         "partial": "Part of the edit was not saved. Save again to finish it.",
+        "partial_questions_one": "The changes of question {{numbers}} could not be saved.",
+        "partial_questions_other": "The changes of questions {{numbers}} could not be saved.",
         "publishing": "The vote is still being published. Try again once it is published.",
         "timeout": "This is taking longer than expected. The vote will show the edit once it is saved.",
         "unavailable_later": "The service is busy finishing other changes. Try again in a few minutes."
-      }
+      },
+      "field": {
+        "choice_description": "Question {{question}} · option {{choice}} · description",
+        "choice_image": "Question {{question}} · option {{choice}} · image",
+        "choice_title": "Question {{question}} · option {{choice}}",
+        "description": "Intro text",
+        "question_description": "Question {{question}} · description",
+        "question_title": "Question {{question}} · title",
+        "stream_uri": "Live video",
+        "title": "Vote title"
+      },
+      "image_after": "New image",
+      "image_before": "Current image",
+      "keep_editing": "Keep editing",
+      "label": {
+        "image": "Image",
+        "option": "Option {{number}}",
+        "optional_description": "Description (optional)",
+        "question": "Question {{number}}"
+      },
+      "locked_question": "This question is closed: its texts can no longer change.",
+      "note": "You can change the texts. Questions and options cannot be added or removed.",
+      "required": "A text is needed.",
+      "retry": "Try again",
+      "review": "Review and save",
+      "review_title": "Review the changes",
+      "save": "Save the changes",
+      "saved": "Changes saved. Voters now see the new texts.",
+      "saving_one": "Saving {{count, number}} change. It can take a few minutes; meanwhile voters see the previous texts.",
+      "saving_other": "Saving {{count, number}} changes. It can take a few minutes; meanwhile voters see the previous texts.",
+      "unchanged": "Nothing to save: the texts were already like this.",
+      "undo": "Undo",
+      "voters_notice": "Voters will read the new texts once they are saved.",
+      "votes_warning_one": "{{votes}} member has already voted. Correct mistakes, but do not change the meaning of a question or an option.",
+      "votes_warning_other": "{{votes}} members have already voted. Correct mistakes, but do not change the meaning of a question or an option."
     },
     "empty": {
       "body": "Create the first one whenever you like. You choose what is voted, who votes and until when, and publish it when it is ready.",

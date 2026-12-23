@@ -2680,8 +2680,16 @@
       "credits_one": "{{count, number}} crèdit",
       "credits_many": "{{count, number}} crèdits",
       "credits_other": "{{count, number}} crèdits",
+      "editable": {
+        "edit": "Edita els textos",
+        "no_rights_text": "Només ho pot fer qui gestiona la votació.",
+        "no_rights_title": "No pots corregir els textos",
+        "text": "Les preguntes, les opcions i la manera de votar queden fixades.",
+        "title": "Pots corregir els textos"
+      },
       "fix": {
         "cancel_and_duplicate": "Cancel·la la votació i duplica-la per corregir-la.",
+        "change_title": "Cal canviar preguntes o opcions?",
         "duplicate": "Duplica-la per corregir-la en una votació nova.",
         "title": "Hi has vist un error?"
       },
@@ -2699,6 +2707,9 @@
         "all_together": "Totes alhora, en una sola pantalla",
         "by_question": "Pregunta per pregunta, a mesura que s'obren",
         "by_question_together": "A mesura que s'obren, totes juntes en una sola pantalla"
+      },
+      "not_editable": {
+        "title": "Aquesta votació no admet canvis de text"
       },
       "options_label": "Opcions de la pregunta {{number}}",
       "points_one": "{{count, number}} punt",
@@ -2803,6 +2814,20 @@
       "title": "Baixa els resultats"
     },
     "edit_content": {
+      "after": "Ara",
+      "bar": {
+        "count_one": "{{count, number}} text canviat",
+        "count_many": "{{count, number}} textos canviats",
+        "count_other": "{{count, number}} textos canviats"
+      },
+      "before": "Abans",
+      "changes": {
+        "empty": "Encara no has canviat res.",
+        "title": "Canvis"
+      },
+      "close": "Tanca l'edició",
+      "discard": "Descarta els canvis",
+      "empty_value": "(buit)",
       "error": {
         "busy": "Hi ha un altre canvi d'aquesta votació en curs. Torna-ho a provar d'aquí a uns segons.",
         "changed": "La votació ha canviat mentre l'editaves. Recarrega la pàgina i torna-ho a provar.",
@@ -2812,10 +2837,49 @@
         "image_url": "No s'ha pogut importar la imatge de {{url}}. Fes servir una altra imatge i torna-ho a provar.",
         "not_editable": "Aquesta votació ja no es pot editar: només poden canviar les preguntes obertes o en pausa.",
         "partial": "Una part de l'edició no s'ha desat. Torna a desar per acabar-la.",
+        "partial_questions_one": "No s'han pogut desar els canvis de la pregunta {{numbers}}.",
+        "partial_questions_many": "No s'han pogut desar els canvis de les preguntes {{numbers}}.",
+        "partial_questions_other": "No s'han pogut desar els canvis de les preguntes {{numbers}}.",
         "publishing": "La votació encara s'està publicant. Torna-ho a provar quan estigui publicada.",
         "timeout": "Això tarda més del previst. La votació mostrarà l'edició tan bon punt es desi.",
         "unavailable_later": "El servei està ocupat acabant altres canvis. Torna-ho a provar d’aquí a uns minuts."
-      }
+      },
+      "field": {
+        "choice_description": "Pregunta {{question}} · opció {{choice}} · descripció",
+        "choice_image": "Pregunta {{question}} · opció {{choice}} · imatge",
+        "choice_title": "Pregunta {{question}} · opció {{choice}}",
+        "description": "Text d'entrada",
+        "question_description": "Pregunta {{question}} · descripció",
+        "question_title": "Pregunta {{question}} · títol",
+        "stream_uri": "Vídeo en directe",
+        "title": "Títol de la votació"
+      },
+      "image_after": "Imatge nova",
+      "image_before": "La imatge d'ara",
+      "keep_editing": "Continua editant",
+      "label": {
+        "image": "Imatge",
+        "option": "Opció {{number}}",
+        "optional_description": "Descripció (opcional)",
+        "question": "Pregunta {{number}}"
+      },
+      "locked_question": "Aquesta pregunta està tancada: els seus textos ja no poden canviar.",
+      "note": "Pots canviar els textos. No es poden afegir ni treure preguntes ni opcions.",
+      "required": "Cal un text.",
+      "retry": "Torna-ho a provar",
+      "review": "Revisa i desa",
+      "review_title": "Revisa els canvis",
+      "save": "Desa els canvis",
+      "saved": "Canvis desats. Els votants ja veuen els textos nous.",
+      "saving_one": "S'està desant {{count, number}} canvi. Pot trigar uns minuts; mentrestant els votants veuen els textos d'abans.",
+      "saving_many": "S'estan desant {{count, number}} canvis. Pot trigar uns minuts; mentrestant els votants veuen els textos d'abans.",
+      "saving_other": "S'estan desant {{count, number}} canvis. Pot trigar uns minuts; mentrestant els votants veuen els textos d'abans.",
+      "unchanged": "No hi havia res a desar: els textos ja eren així.",
+      "undo": "Desfés",
+      "voters_notice": "Els votants llegiran els textos nous quan es desin.",
+      "votes_warning_one": "Ja ha votat {{votes}} membre. Corregeix errors, però no canviïs el sentit d’una pregunta o d’una opció.",
+      "votes_warning_many": "Ja han votat {{votes}} membres. Corregeix errors, però no canviïs el sentit d’una pregunta o d’una opció.",
+      "votes_warning_other": "Ja han votat {{votes}} membres. Corregeix errors, però no canviïs el sentit d’una pregunta o d’una opció."
     },
     "empty": {
       "body": "Crea la primera quan vulguis. Tries què es vota, qui vota i fins quan, i la publiques quan estigui a punt.",

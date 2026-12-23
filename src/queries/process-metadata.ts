@@ -40,8 +40,11 @@ export type ProcessMetadata = {
 // A metadata transaction the chain drops is failed once its mempool TTL passes, which the backend bounds at 16 minutes.
 export const METADATA_EDIT_TIMEOUT_MS = 16 * 60_000
 
-/** Statuses in which the chain accepts a metadata update of an election. */
-const EDITABLE_STATUSES = new Set(['READY', 'PAUSED'])
+/** Statuses in which the chain accepts a metadata update of an election (ONGOING is the app's name for READY). */
+const EDITABLE_STATUSES = new Set(['READY', 'ONGOING', 'PAUSED'])
+
+/** Whether a question's own texts can still change: closed and canceled questions keep theirs. */
+export const questionContentEditable = (question: { status?: string }) => EDITABLE_STATUSES.has(question.status ?? '')
 
 /**
  * Whether the content of a published process can be edited: it commits its metadata hash on chain (the only kind the
@@ -51,7 +54,7 @@ export const canEditPublishedContent = (process: VotingProcessResponse | undefin
   if (!process?.published) return false
   // Typed by the SDK from vocdoni-integrator-sdk#80 on.
   if (!(process as { commitMetadataHash?: boolean }).commitMetadataHash) return false
-  return process.questions.some((question) => EDITABLE_STATUSES.has(question.status ?? ''))
+  return process.questions.some(questionContentEditable)
 }
 
 export type MetadataEditErrorKind =
@@ -191,7 +194,14 @@ export const useProcessMetadata = (processId: string | undefined, enabled = true
 
 export type MetadataEditOutcome =
   | { ok: true; changed: boolean }
-  | { ok: false; kind: MetadataEditErrorKind; retryable: boolean; imageUrl?: string }
+  | {
+      ok: false
+      kind: MetadataEditErrorKind
+      retryable: boolean
+      imageUrl?: string
+      /** On a partial failure, the questions that kept their previous texts. */
+      failedQuestionIds?: string[]
+    }
 
 /**
  * Saves an edit of a process's content and waits for its job: 200 when nothing on chain changes (no job), 202 with a
@@ -221,7 +231,13 @@ export const useProcessMetadataEdit = (processId: string | undefined) => {
         // A wait that gives up leaves the job running, as a timeout does.
         const kind = sent && !(error instanceof JobFailedError) ? 'timeout' : metadataEditErrorKind(error)
         if (kind === 'other') console.error('Metadata edit failed', error)
-        outcome = { ok: false, kind, retryable: metadataEditRetryable(kind), imageUrl: refusedImageUrl(error) }
+        outcome = {
+          ok: false,
+          kind,
+          retryable: metadataEditRetryable(kind),
+          imageUrl: refusedImageUrl(error),
+          failedQuestionIds: error instanceof JobFailedError ? failedEntries(error.job).questionIds : undefined,
+        }
       }
       await Promise.allSettled([
         queryClient.invalidateQueries({ queryKey: QueryKeys.election.process(processId) }),

@@ -2680,8 +2680,16 @@
       "credits_one": "{{count, number}} credito",
       "credits_many": "{{count, number}} crediti",
       "credits_other": "{{count, number}} crediti",
+      "editable": {
+        "edit": "Modifica i testi",
+        "no_rights_text": "Può farlo solo chi gestisce la votazione.",
+        "no_rights_title": "Non puoi correggere i testi",
+        "text": "Le domande, le opzioni e il modo di votare restano fissi.",
+        "title": "Puoi correggere i testi"
+      },
       "fix": {
         "cancel_and_duplicate": "Annulla la votazione e duplicala per correggerla.",
+        "change_title": "Devi cambiare domande o opzioni?",
         "duplicate": "Duplicala per correggerla in una nuova votazione.",
         "title": "Hai notato un errore?"
       },
@@ -2699,6 +2707,9 @@
         "all_together": "Tutte insieme, in un’unica schermata",
         "by_question": "Domanda per domanda, man mano che si aprono",
         "by_question_together": "Man mano che si aprono, tutte insieme in un’unica schermata"
+      },
+      "not_editable": {
+        "title": "Questa votazione non ammette modifiche ai testi"
       },
       "options_label": "Opzioni della domanda {{number}}",
       "points_one": "{{count, number}} punto",
@@ -2803,6 +2814,20 @@
       "title": "Scarica i risultati"
     },
     "edit_content": {
+      "after": "Ora",
+      "bar": {
+        "count_one": "{{count, number}} testo modificato",
+        "count_many": "{{count, number}} testi modificati",
+        "count_other": "{{count, number}} testi modificati"
+      },
+      "before": "Prima",
+      "changes": {
+        "empty": "Non hai ancora cambiato nulla.",
+        "title": "Modifiche"
+      },
+      "close": "Chiudi la modifica",
+      "discard": "Scarta le modifiche",
+      "empty_value": "(vuoto)",
       "error": {
         "busy": "Un altro cambiamento di questa votazione è in corso. Riprova tra qualche secondo.",
         "changed": "La votazione è cambiata mentre la modificavi. Ricarica la pagina e riprova.",
@@ -2812,10 +2837,49 @@
         "image_url": "Non è stato possibile importare l’immagine all’indirizzo {{url}}. Usa un’altra immagine e riprova.",
         "not_editable": "Questa votazione non può più essere modificata: possono cambiare solo le domande aperte o in pausa.",
         "partial": "Una parte della modifica non è stata salvata. Salva di nuovo per completarla.",
+        "partial_questions_one": "Non è stato possibile salvare le modifiche della domanda {{numbers}}.",
+        "partial_questions_many": "Non è stato possibile salvare le modifiche delle domande {{numbers}}.",
+        "partial_questions_other": "Non è stato possibile salvare le modifiche delle domande {{numbers}}.",
         "publishing": "La votazione è ancora in fase di pubblicazione. Riprova quando sarà pubblicata.",
         "timeout": "Ci vuole più tempo del previsto. La votazione mostrerà la modifica appena sarà salvata.",
         "unavailable_later": "Il servizio è occupato a completare altre modifiche. Riprova tra qualche minuto."
-      }
+      },
+      "field": {
+        "choice_description": "Domanda {{question}} · opzione {{choice}} · descrizione",
+        "choice_image": "Domanda {{question}} · opzione {{choice}} · immagine",
+        "choice_title": "Domanda {{question}} · opzione {{choice}}",
+        "description": "Testo introduttivo",
+        "question_description": "Domanda {{question}} · descrizione",
+        "question_title": "Domanda {{question}} · titolo",
+        "stream_uri": "Video in diretta",
+        "title": "Titolo della votazione"
+      },
+      "image_after": "Nuova immagine",
+      "image_before": "Immagine attuale",
+      "keep_editing": "Continua a modificare",
+      "label": {
+        "image": "Immagine",
+        "option": "Opzione {{number}}",
+        "optional_description": "Descrizione (facoltativa)",
+        "question": "Domanda {{number}}"
+      },
+      "locked_question": "Questa domanda è chiusa: i suoi testi non possono più cambiare.",
+      "note": "Puoi cambiare i testi. Non si possono aggiungere né togliere domande o opzioni.",
+      "required": "Serve un testo.",
+      "retry": "Riprova",
+      "review": "Controlla e salva",
+      "review_title": "Controlla le modifiche",
+      "save": "Salva le modifiche",
+      "saved": "Modifiche salvate. Chi vota ora vede i nuovi testi.",
+      "saving_one": "Salvataggio di {{count, number}} modifica. Può richiedere qualche minuto; nel frattempo chi vota vede i testi precedenti.",
+      "saving_many": "Salvataggio di {{count, number}} modifiche. Può richiedere qualche minuto; nel frattempo chi vota vede i testi precedenti.",
+      "saving_other": "Salvataggio di {{count, number}} modifiche. Può richiedere qualche minuto; nel frattempo chi vota vede i testi precedenti.",
+      "unchanged": "Niente da salvare: i testi erano già così.",
+      "undo": "Annulla",
+      "voters_notice": "Chi vota leggerà i nuovi testi appena saranno salvati.",
+      "votes_warning_one": "Ha già votato {{votes}} membro. Correggi gli errori, ma non cambiare il senso di una domanda o di un’opzione.",
+      "votes_warning_many": "Hanno già votato {{votes}} membri. Correggi gli errori, ma non cambiare il senso di una domanda o di un’opzione.",
+      "votes_warning_other": "Hanno già votato {{votes}} membri. Correggi gli errori, ma non cambiare il senso di una domanda o di un’opzione."
     },
     "empty": {
       "body": "Crea la prima quando vuoi. Scegli su cosa si vota, chi vota e fino a quando, e la pubblichi quando è pronta.",
