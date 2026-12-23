@@ -97,6 +97,14 @@ describe('findDuplicates', () => {
     expect(groups).toEqual([{ id: '0:email', keys: ['email'], rows: [0, 1] }])
   })
 
+  it('pairs rows sharing an email whose names differ only in inner spaces', () => {
+    const groups = findDuplicates([
+      { name: 'Anna Maria', surname: 'Puig', email: 'am@x.org' },
+      { name: 'Anna  Maria', surname: 'Puig', email: 'am@x.org' },
+    ])
+    expect(groups).toEqual([{ id: '0:email', keys: ['email'], rows: [0, 1] }])
+  })
+
   it('still pairs rows sharing a member number that is not an email', () => {
     const groups = findDuplicates([
       { memberNumber: '-', name: 'Anna' },

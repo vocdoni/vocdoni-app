@@ -50,7 +50,9 @@ export const rowIssues = (record: MemberRecord): RowIssue[] => {
 
 const DUPLICATE_KEYS: DuplicateKey[] = ['memberNumber', 'email', 'nationalId']
 
-const normalizeName = (value?: string) => (value ?? '').trim().normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+// Inner runs of spaces collapse, as the server's name key does
+const normalizeName = (value?: string) =>
+  (value ?? '').trim().split(/\s+/).join(' ').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 
 const duplicateValue = (key: DuplicateKey, record: MemberRecord) => {
   const trimmed = record[key]?.trim()
