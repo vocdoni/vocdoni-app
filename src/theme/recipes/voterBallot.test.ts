@@ -145,6 +145,7 @@ describe('voter image options (ElectionQuestions layout `voterGrid`, QuestionCho
       gridRow: 'span 2',
       gridTemplateRows: 'subgrid',
       marginTop: 'var(--chakra-spacing-2\\.5)',
+      height: 'var(--chakra-sizes-auto)',
     })
     expect(wrapper['& [data-choice-control]']).toMatchObject({ gridRow: '2' })
     expect(wrapper['& > :is([data-choice-body], [data-part="label"])']).toMatchObject({ gridRow: '2' })

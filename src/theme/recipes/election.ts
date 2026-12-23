@@ -474,6 +474,8 @@ export const QuestionChoice = defineSlotRecipe({
           display: 'grid',
           gridRow: 'span 2',
           gridTemplateRows: 'subgrid',
+          // Without subgrid support the grid layout's full height plus the top margin would overflow the card's area.
+          height: 'auto',
           gridTemplateColumns: 'auto minmax(0, 1fr)',
           alignItems: 'start',
           rowGap: '0',
