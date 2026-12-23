@@ -105,11 +105,11 @@ describe('CheckStep', () => {
     expect(screen.getByText(/1 to fix here · 0 kept in Members for later/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Save the fix' })).toBeInTheDocument()
 
-    await user.click(screen.getByRole('radio', { name: /Changing/ }))
+    await user.click(screen.getByRole('radio', { name: /^\d+\s*Changing/ }))
     expect(screen.getByText('old@x.org')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Save the fix' })).not.toBeInTheDocument()
 
-    await user.click(screen.getByRole('radio', { name: /New/ }))
+    await user.click(screen.getByRole('radio', { name: /^\d+\s*New/ }))
     expect(screen.getByRole('cell', { name: 'Ada' })).toBeInTheDocument()
     expect(screen.getByRole('cell', { name: 'New' })).toBeInTheDocument()
     expect(screen.queryByRole('cell', { name: 'Changed' })).not.toBeInTheDocument()
@@ -138,7 +138,7 @@ describe('CheckStep', () => {
       />
     )
 
-    await user.click(screen.getByRole('radio', { name: /Changing/ }))
+    await user.click(screen.getByRole('radio', { name: /^\d+\s*Changing/ }))
     expect(screen.getByText('Club')).toBeInTheDocument()
     expect(screen.getByText('Nord')).toBeInTheDocument()
     expect(screen.getByText('Sud')).toBeInTheDocument()
@@ -164,7 +164,7 @@ describe('CheckStep', () => {
       />
     )
 
-    await user.click(screen.getByRole('radio', { name: /Changing/ }))
+    await user.click(screen.getByRole('radio', { name: /^\d+\s*Changing/ }))
     expect(screen.getByText('Club (2)')).toBeInTheDocument()
     expect(screen.getByText('Second')).toBeInTheDocument()
     expect(screen.queryByText('First')).toBeNull()
@@ -277,8 +277,8 @@ describe('CheckStep', () => {
     const { callbacks, rerender } = setup({ records, verdicts })
 
     // Pick the review group explicitly, from another tile: the default group moves once the row leaves review
-    await user.click(screen.getByRole('radio', { name: /New/ }))
-    await user.click(screen.getByRole('radio', { name: /To review/ }))
+    await user.click(screen.getByRole('radio', { name: /^\d+\s*New/ }))
+    await user.click(screen.getByRole('radio', { name: /^\d+\s*To review/ }))
     await user.click(screen.getByRole('button', { name: 'Import it without email' }))
     expect(callbacks.onWithout).toHaveBeenCalledWith(0, 'email', true)
 
@@ -307,8 +307,8 @@ describe('CheckStep', () => {
     rerender(<CheckStep {...next.props} onWithout={callbacks.onWithout} />)
 
     expect(screen.getByText('Imported without email')).toBeInTheDocument()
-    expect(screen.getByRole('radio', { name: /To review/ })).toBeChecked()
-    await user.click(screen.getByRole('radio', { name: /To review/ }))
+    expect(screen.getByRole('radio', { name: /^\d+\s*To review/ })).toBeChecked()
+    await user.click(screen.getByRole('radio', { name: /^\d+\s*To review/ }))
     expect(screen.getByText('Imported without email')).toBeInTheDocument()
   })
 
@@ -422,8 +422,8 @@ describe('CheckStep', () => {
     const verdicts = [verdict('new')]
     const { callbacks, rerender } = setup({ records, verdicts })
 
-    await user.click(screen.getByRole('radio', { name: /New/ }))
-    await user.click(screen.getByRole('radio', { name: /To review/ }))
+    await user.click(screen.getByRole('radio', { name: /^\d+\s*New/ }))
+    await user.click(screen.getByRole('radio', { name: /^\d+\s*To review/ }))
     await user.click(screen.getByRole('button', { name: 'Import it without email' }))
     await user.click(screen.getByRole('button', { name: 'Import it without mobile' }))
 
@@ -449,7 +449,7 @@ describe('CheckStep', () => {
     const user = userEvent.setup()
     setup({ records: [{ name: 'A' }], verdicts: [verdict('new')] })
 
-    await user.click(screen.getByRole('radio', { name: /Same/ }))
+    await user.click(screen.getByRole('radio', { name: /^\d+\s*Same/ }))
     expect(screen.getByText('No member is already the same.')).toBeInTheDocument()
   })
 
@@ -463,7 +463,7 @@ describe('CheckStep', () => {
       ],
     })
 
-    expect(await screen.findByRole('radio', { name: /New/ })).toBeInTheDocument()
+    expect(await screen.findByRole('radio', { name: /^\d+\s*New/ })).toBeInTheDocument()
     expect(screen.queryByText(/Your file has/)).not.toBeInTheDocument()
     expect(screen.queryByText('Nothing has changed yet.')).not.toBeInTheDocument()
   })
@@ -478,10 +478,26 @@ describe('CheckStep', () => {
       ],
     })
 
-    await user.click(await screen.findByRole('radio', { name: /Changing/ }))
+    await user.click(await screen.findByRole('radio', { name: /^\d+\s*Changing/ }))
     expect(screen.getByText(/An empty cell never erases a value you already have/)).toBeInTheDocument()
-    await user.click(screen.getByRole('radio', { name: /New/ }))
+    await user.click(screen.getByRole('radio', { name: /^\d+\s*New/ }))
     expect(screen.queryByText(/An empty cell never erases/)).not.toBeInTheDocument()
+  })
+
+  it('leaves a column out when only a row left out of the import has a value for it', async () => {
+    const user = userEvent.setup()
+    setup({
+      records: [
+        { name: 'Ada', surname: 'Puig', email: 'not-an-email', phone: '600111222' },
+        { name: 'Joan', surname: 'Mas', email: 'joan@x.org' },
+      ],
+      verdicts: [verdict('new'), verdict('new')],
+      answers: { keeps: {}, without: {}, out: new Set([0]) },
+    })
+
+    await user.click(await screen.findByRole('radio', { name: /^\d+\s*New/ }))
+    expect(screen.getByRole('cell', { name: 'Joan' })).toBeInTheDocument()
+    expect(screen.queryByRole('columnheader', { name: 'Phone', hidden: true })).not.toBeInTheDocument()
   })
 
   it('says a member in a running census gets the code at the new email or mobile, on the Changing tab', async () => {
@@ -492,7 +508,7 @@ describe('CheckStep', () => {
     })
     render(<CheckStep {...props} />)
 
-    await user.click(await screen.findByRole('radio', { name: /Changing/ }))
+    await user.click(await screen.findByRole('radio', { name: /^\d+\s*Changing/ }))
     expect(screen.getByText(/already in the census of a vote in progress/)).toBeInTheDocument()
   })
 
@@ -504,7 +520,7 @@ describe('CheckStep', () => {
     })
     render(<CheckStep {...props} targets={['name', 'birthDate']} />)
 
-    await user.click(await screen.findByRole('radio', { name: /Changing/ }))
+    await user.click(await screen.findByRole('radio', { name: /^\d+\s*Changing/ }))
     expect(screen.queryByText(/already in the census of a vote in progress/)).not.toBeInTheDocument()
   })
 
@@ -608,7 +624,7 @@ describe('CheckStep', () => {
       verdicts: [verdict('new')],
     })
 
-    screen.getByRole('radio', { name: /To review/ }).focus()
+    screen.getByRole('radio', { name: /^\d+\s*To review/ }).focus()
     await user.keyboard('{Enter}')
     expect(callbacks.onSubmit).not.toHaveBeenCalled()
   })
@@ -620,7 +636,7 @@ describe('CheckStep', () => {
     const answers: CheckAnswers = { keeps: {}, without: { 0: ['email'] }, out: new Set() }
     const { callbacks } = setup({ records, verdicts, answers })
 
-    await user.click(screen.getByRole('radio', { name: /To review/ }))
+    await user.click(screen.getByRole('radio', { name: /^\d+\s*To review/ }))
     expect(screen.getByText('Imported without email')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Look at it again' }))
     expect(callbacks.onWithout).toHaveBeenCalledWith(0, 'email', false)
@@ -663,7 +679,7 @@ describe('CheckStep', () => {
   it('hides the rule of a file checked in parts when the file is checked at once', async () => {
     setup({ records: [{ name: 'A' }], verdicts: [verdict('new')] })
 
-    expect(await screen.findByRole('radio', { name: /New/ })).toBeInTheDocument()
+    expect(await screen.findByRole('radio', { name: /^\d+\s*New/ })).toBeInTheDocument()
     expect(screen.queryByText(/checked in parts/)).not.toBeInTheDocument()
   })
 
@@ -674,7 +690,7 @@ describe('CheckStep', () => {
       memberTotal: 0,
     })
 
-    expect(await screen.findByRole('radio', { name: /New/ })).toBeInTheDocument()
+    expect(await screen.findByRole('radio', { name: /^\d+\s*New/ })).toBeInTheDocument()
     expect(screen.queryByText(/We can’t tell who you already have/)).not.toBeInTheDocument()
     expect(screen.queryByText(/Mobiles and passwords/)).not.toBeInTheDocument()
     expect(screen.queryByText(/An empty cell never erases/)).not.toBeInTheDocument()
@@ -684,7 +700,7 @@ describe('CheckStep', () => {
     setup({ records: [{ name: 'A' }], verdicts: [], checking: true })
 
     expect(screen.getByRole('progressbar')).toBeInTheDocument()
-    expect(screen.queryByRole('radio', { name: /New/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('radio', { name: /^\d+\s*New/ })).not.toBeInTheDocument()
   })
 
   it('shows a retryable error when the dry run fails', async () => {

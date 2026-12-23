@@ -31,6 +31,7 @@ import {
 } from './CheckReviewCard'
 import type { DuplicateGroup, IssueReport, MemberRecord } from './detectIssues'
 import { type FailedRow, type JobError, failedRowsSheet } from './failedRows'
+import { previewFields } from './previewColumns'
 
 /** Rows per page of the list */
 const PAGE = 25
@@ -647,12 +648,15 @@ export const CheckStep = ({
       const drop = droppedByRow.get(row)
       return drop ? { ...record, ...Object.fromEntries(drop.map((field) => [field, ''])) } : record
     })
+    // The columns are the fields the rows imported here have a value for: a row left out keeps none
+    const fields = previewFields(plan.send.map(({ row }) => shownRecords[row]))
     const members = {
       table,
       records: shownRecords,
       rows: memberPage,
       title: groupCopy[group].title,
       labelOf,
+      fields,
       targets,
     }
     list = group === 'changed' ? <ChangedMembers {...members} /> : <NewMembers {...members} />

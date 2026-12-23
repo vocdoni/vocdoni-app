@@ -4,6 +4,7 @@ import { render, screen } from '~src/test-utils'
 import type { CheckRow } from './checkPlan'
 import { ChangedMembers, NewMembers } from './CheckMembers'
 import type { MemberRecord } from './detectIssues'
+import { previewFields } from './previewColumns'
 
 const labelOf = (field: string) =>
   ({ name: 'First name', surname: 'Last name', email: 'Email', phone: 'Phone', birthDate: 'Birth Date' })[field] ??
@@ -34,6 +35,7 @@ describe('NewMembers', () => {
       <NewMembers
         table={table}
         records={records}
+        fields={previewFields(records)}
         rows={newRows(records)}
         title='New'
         labelOf={labelOf}
@@ -41,7 +43,7 @@ describe('NewMembers', () => {
       />
     )
 
-    expect(screen.queryByRole('columnheader', { name: 'Phone' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('columnheader', { name: 'Phone', hidden: true })).not.toBeInTheDocument()
     expect(screen.queryByText('No mobile')).not.toBeInTheDocument()
   })
 
@@ -53,6 +55,7 @@ describe('NewMembers', () => {
       <NewMembers
         table={table}
         records={records}
+        fields={previewFields(records)}
         rows={newRows(records)}
         title='New'
         labelOf={labelOf}
@@ -72,6 +75,7 @@ describe('NewMembers', () => {
       <NewMembers
         table={table}
         records={records}
+        fields={previewFields(records)}
         rows={newRows(records)}
         title='New'
         labelOf={labelOf}
@@ -81,7 +85,7 @@ describe('NewMembers', () => {
 
     expect(screen.getByRole('columnheader', { name: 'First name', hidden: true })).toBeInTheDocument()
     expect(screen.getByRole('columnheader', { name: 'Last name', hidden: true })).toBeInTheDocument()
-    expect(screen.queryByRole('columnheader', { name: 'Member' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('columnheader', { name: 'Member', hidden: true })).not.toBeInTheDocument()
   })
 })
 
@@ -94,6 +98,7 @@ describe('ChangedMembers', () => {
       <ChangedMembers
         table={table}
         records={records}
+        fields={previewFields(records)}
         rows={[changedRow({ status: 'changed', changes: [{ field: 'email', from: 'old@x.org' }] })]}
         title='Changed'
         labelOf={labelOf}
@@ -102,7 +107,7 @@ describe('ChangedMembers', () => {
     )
 
     expect(screen.getByRole('columnheader', { name: 'Name and surname', hidden: true })).toBeInTheDocument()
-    expect(screen.queryByRole('columnheader', { name: 'Member' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('columnheader', { name: 'Member', hidden: true })).not.toBeInTheDocument()
   })
 
   it('shows a value that cannot be compared before importing, beside the changes', () => {
@@ -113,6 +118,7 @@ describe('ChangedMembers', () => {
       <ChangedMembers
         table={table}
         records={records}
+        fields={previewFields(records)}
         rows={[
           changedRow({
             status: 'changed',
@@ -130,6 +136,26 @@ describe('ChangedMembers', () => {
     expect(screen.getByText('Can’t be compared before importing')).toBeInTheDocument()
   })
 
+  it('leaves the name column out when the file has no name', () => {
+    const records: MemberRecord[] = [{ email: 'ada@x.org' }]
+    const table = tableOf(records, ['email'])
+
+    render(
+      <ChangedMembers
+        table={table}
+        records={records}
+        fields={previewFields(records)}
+        rows={[changedRow({ status: 'changed', changes: [{ field: 'email', from: 'old@x.org' }] })]}
+        title='Changed'
+        labelOf={labelOf}
+        targets={['email']}
+      />
+    )
+
+    expect(screen.queryByRole('columnheader', { name: 'Name and surname', hidden: true })).not.toBeInTheDocument()
+    expect(screen.queryByText('No name')).not.toBeInTheDocument()
+  })
+
   it('says a detail changes when the only change cannot be shown', () => {
     const records: MemberRecord[] = [{ name: 'Ada' }]
     const table = tableOf(records, ['name'])
@@ -138,6 +164,7 @@ describe('ChangedMembers', () => {
       <ChangedMembers
         table={table}
         records={records}
+        fields={previewFields(records)}
         rows={[changedRow({ status: 'changed', changes: [{ field: 'password', from: 'old' }] })]}
         title='Changed'
         labelOf={labelOf}

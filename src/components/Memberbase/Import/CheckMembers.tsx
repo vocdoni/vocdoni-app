@@ -7,7 +7,7 @@ import type { ColumnTarget } from './autoMatch'
 import type { CheckRow } from './checkPlan'
 import type { MemberRecord } from './detectIssues'
 import { extraKeys } from './payload'
-import { nameColumn, previewFields } from './previewColumns'
+import { type PreviewField, nameColumn } from './previewColumns'
 
 type CheckMembersProps = {
   table: FileTable
@@ -16,9 +16,14 @@ type CheckMembersProps = {
   /** Names the table for screen readers */
   title: string
   labelOf: (field: string) => string
+  /** The columns, in display order: the fields the rows imported here have a value for */
+  fields: PreviewField[]
   /** The changed group reads the file's value of an extra column from them */
   targets: ColumnTarget[]
 }
+
+/** Below `md` these cells share the first line of a row; the contact cells take a line each */
+const FIRST_LINE_FIELDS: readonly PreviewField[] = ['memberNumber', 'name', 'surname']
 
 /** The check cannot compare a mobile or a password (they are stored hashed), so no change is shown for them */
 const CHANGE_FIELD_IDS = MEMBER_FIELD_IDS.filter((field) => field !== 'phone' && field !== 'password')
@@ -28,9 +33,8 @@ const OTHER_PREFIX = 'other.'
 const displayName = (record: MemberRecord) => [record.name, record.surname].filter(Boolean).join(' ')
 
 /** The members of the file that are new or already the same: their own values, as the file has them */
-export const NewMembers = ({ table, records, rows, title, labelOf }: CheckMembersProps) => {
+export const NewMembers = ({ table, records, rows, title, labelOf, fields }: CheckMembersProps) => {
   const { t } = useTranslation()
-  const fields = previewFields(records)
   const missing = {
     email: t('members.import.check.no_email', { defaultValue: 'No email' }),
     phone: t('members.import.check.no_mobile', { defaultValue: 'No mobile' }),
@@ -59,12 +63,15 @@ export const NewMembers = ({ table, records, rows, title, labelOf }: CheckMember
             <Table.Row
               key={row}
               display={{ base: 'grid', md: 'table-row' }}
-              gridTemplateColumns='auto minmax(0, 1fr)'
+              gridTemplateColumns='auto minmax(0, 1fr) minmax(0, 1fr)'
               columnGap='2'
               py={{ base: '2', md: '0' }}
             >
-              {fields.map((field, column) => (
-                <Table.Cell key={field} gridColumn={column < 2 ? undefined : { base: '1 / -1', md: 'auto' }}>
+              {fields.map((field) => (
+                <Table.Cell
+                  key={field}
+                  gridColumn={FIRST_LINE_FIELDS.includes(field) ? undefined : { base: '1 / -1', md: 'auto' }}
+                >
                   {field === 'memberNumber' && (
                     <Text textStyle='figure' color='fg.muted'>
                       {record.memberNumber}
@@ -95,11 +102,11 @@ export const NewMembers = ({ table, records, rows, title, labelOf }: CheckMember
 }
 
 /** The members of the file that change: the stored value struck through, the file's value beside it */
-export const ChangedMembers = ({ table, records, rows, title, labelOf, targets }: CheckMembersProps) => {
+export const ChangedMembers = ({ table, records, rows, title, labelOf, fields, targets }: CheckMembersProps) => {
   const { t } = useTranslation()
   const columnOf = new Map(Array.from(extraKeys(table.header, targets), ([column, key]) => [key, column] as const))
-  const fields = previewFields(records)
   const numberTitle = t('members.import.check.col_number', { defaultValue: 'No.' })
+  const hasName = fields.includes('name') || fields.includes('surname')
   const nameTitle = {
     name: labelOf('name'),
     surname: labelOf('surname'),
@@ -112,7 +119,7 @@ export const ChangedMembers = ({ table, records, rows, title, labelOf, targets }
       <Table.Header display={{ base: 'none', md: 'table-header-group' }}>
         <Table.Row>
           {fields.includes('memberNumber') && <Table.ColumnHeader w='4.5'>{numberTitle}</Table.ColumnHeader>}
-          <Table.ColumnHeader>{nameTitle}</Table.ColumnHeader>
+          {hasName && <Table.ColumnHeader>{nameTitle}</Table.ColumnHeader>}
           <Table.ColumnHeader>{t('members.import.check.col_changes', { defaultValue: 'Changes' })}</Table.ColumnHeader>
         </Table.Row>
       </Table.Header>
@@ -143,11 +150,13 @@ export const ChangedMembers = ({ table, records, rows, title, labelOf, targets }
                   {record.memberNumber}
                 </Table.Cell>
               )}
-              <Table.Cell>
-                <Text textStyle='body-strong' truncate>
-                  {displayName(record) || t('members.import.check.no_name', { defaultValue: 'No name' })}
-                </Text>
-              </Table.Cell>
+              {hasName && (
+                <Table.Cell>
+                  <Text textStyle='body-strong' truncate>
+                    {displayName(record) || t('members.import.check.no_name', { defaultValue: 'No name' })}
+                  </Text>
+                </Table.Cell>
+              )}
               <Table.Cell gridColumn={{ base: '1 / -1', md: 'auto' }}>
                 <Stack as='ul' gap='1'>
                   {lines.map(({ change, label, now: value }) => {

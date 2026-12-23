@@ -1,7 +1,7 @@
 import type { MemberRecord } from './detectIssues'
 
 const PREVIEW_FIELDS = ['memberNumber', 'name', 'surname', 'email', 'phone', 'birthDate'] as const
-type PreviewField = (typeof PREVIEW_FIELDS)[number]
+export type PreviewField = (typeof PREVIEW_FIELDS)[number]
 
 /** The fields some member of the file has a value for, in display order: a column no member fills is not shown */
 export const previewFields = (records: MemberRecord[]): PreviewField[] =>
