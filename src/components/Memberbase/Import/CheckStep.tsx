@@ -722,7 +722,7 @@ export const CheckStep = ({
                         >
                           {format(tile.count)}
                         </Stat.ValueText>
-                      </Stat.Root>
+                      </Stat.Root>{' '}
                       <RadioCard.ItemText>{tile.label}</RadioCard.ItemText>
                       <RadioCard.ItemDescription>{tile.sub}</RadioCard.ItemDescription>
                     </RadioCard.ItemContent>

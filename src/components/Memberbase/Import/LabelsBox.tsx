@@ -1,4 +1,4 @@
-import { Card, Checkbox, Field, Fieldset, Flex, Grid, Input, RadioGroup, Stack, Text } from '@chakra-ui/react'
+import { Box, Card, Checkbox, Field, Fieldset, Flex, Grid, Input, RadioGroup, Stack, Text } from '@chakra-ui/react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { labelNameErrorMessage } from '~components/Memberbase/labelErrors'
@@ -262,9 +262,10 @@ export const LabelsBox = ({ labels, max, choice, onChange, plan }: LabelsBoxProp
         </>
       )}
 
-      <Footnote pt={counts.length > 0 ? '3' : undefined} aria-live='polite'>
-        {counts.length > 0 && sentence}
-      </Footnote>
+      {/* The live region stays mounted so its first sentence is announced; `contents` keeps it out of the gap */}
+      <Box aria-live='polite' display='contents'>
+        {counts.length > 0 && <Footnote pt='3'>{sentence}</Footnote>}
+      </Box>
     </Card.Root>
   )
 }
