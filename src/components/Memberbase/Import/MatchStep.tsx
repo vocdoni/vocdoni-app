@@ -279,7 +279,8 @@ export const MatchStep = ({
           {/* ph-no-capture: the first values are the members' own data */}
           <Table.Cell display={{ base: 'block', md: 'table-cell' }} className='ph-no-capture'>
             <Stack gap='2'>
-              <Text textStyle='body-sm' color='fg.muted' truncate>
+              {/* Values wrap, two lines at most, so a long one cannot push the table out of its card */}
+              <Text textStyle='body-sm' color='fg.muted' overflowWrap='anywhere' lineClamp='2'>
                 <VisuallyHidden>
                   {t('members.import.match.first_values', { defaultValue: 'First values' })}:{' '}
                 </VisuallyHidden>
@@ -468,7 +469,7 @@ export const MatchStep = ({
                 {t('members.import.match.first_values', { defaultValue: 'First values' })}
               </Table.ColumnHeader>
               <Table.ColumnHeader />
-              <Table.ColumnHeader minW='64'>
+              <Table.ColumnHeader minW='80'>
                 {t('members.import.match.imported_as', { defaultValue: 'Imported as' })}
               </Table.ColumnHeader>
             </Table.Row>
