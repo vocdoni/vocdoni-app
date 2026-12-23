@@ -53,7 +53,7 @@ export const createImageSlots = ({
   prepare: (file: File) => Promise<PreparedOptionImage>
   /** Stores the images and answers with their URLs, in the same order. */
   send: (images: Blob[], signal: AbortSignal) => Promise<string[]>
-  onStored: (slot: string, image: Required<OptionImage>) => void
+  onStored: (slot: string, image: OptionImage & { thumbnail: string }) => void
 }) => {
   const held = new Map<string, { state: State; shown: Slot }>()
   const listeners = new Set<() => void>()

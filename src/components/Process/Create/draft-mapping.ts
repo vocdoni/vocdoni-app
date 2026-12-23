@@ -9,6 +9,7 @@ import type {
 } from '@vocdoni/api-types'
 import { format } from 'date-fns'
 import { isQuestionByQuestion } from '~src/types/voting-process'
+import type { AreaShares } from '~utils/images/geometry'
 import { showsOpenSetTogether, voterLayoutChoice } from '~utils/voter-layout'
 import { voterResultsChoice } from '~utils/voter-results'
 import { defaultProcessValues, OptionImage, Process, SelectorTypes } from './common'
@@ -27,13 +28,27 @@ const choiceMetas = (question: Pick<VotingProcessQuestion, 'metadata'>): ChoiceM
 
 const isUrl = (value: unknown): value is string => typeof value === 'string' && value !== ''
 
+// Two shares rounded to 4 decimals can add up to a little over the whole side
+const WHOLE_SIDE = 1.001
+
+/** Reads the area chosen for an image. One that lies outside the image, or is not an area, is as good as none. */
+const toArea = (raw: unknown): AreaShares | undefined => {
+  const { x, y, width, height } = (raw ?? {}) as AreaShares
+  if (![x, y, width, height].every(Number.isFinite)) return
+  if (x < 0 || y < 0 || width <= 0 || height <= 0) return
+  if (x + width > WHOLE_SIDE || y + height > WHOLE_SIDE) return
+  return { x, y, width, height }
+}
+
 /** Reads a stored image in any of its shapes: a plain URL, or an object with one or both sizes. */
 export const toOptionImage = (raw: unknown): OptionImage | undefined => {
   if (isUrl(raw)) return { default: raw }
 
-  const { default: whole, thumbnail } = (raw ?? {}) as Record<string, unknown>
+  const { default: whole, thumbnail, area: rawArea } = (raw ?? {}) as Record<string, unknown>
   if (!isUrl(whole)) return isUrl(thumbnail) ? { default: thumbnail } : undefined
-  return isUrl(thumbnail) ? { default: whole, thumbnail } : { default: whole }
+  if (!isUrl(thumbnail)) return { default: whole }
+  const area = toArea(rawArea)
+  return { default: whole, thumbnail, ...(area && { area }) }
 }
 
 // `VotingProcessQuestion.type` uses the API's canonical lowercase names
