@@ -63,8 +63,8 @@ describe('BallotChangeNotice', () => {
 
   it('shows the edit date note only with a date', () => {
     const { rerender } = render(<BallotEditedNote at={undefined} />)
-    expect(screen.queryByText(/ballot_changed\.note|Texts changed/)).toBeNull()
+    expect(screen.queryByText(/ballot_changed\.note|Changed on/)).toBeNull()
     rerender(<BallotEditedNote at='2026-12-20T10:00:00Z' />)
-    expect(screen.getByText(/ballot_changed\.note|Texts changed/)).toBeInTheDocument()
+    expect(screen.getByText(/ballot_changed\.note|Changed on/)).toBeInTheDocument()
   })
 })
