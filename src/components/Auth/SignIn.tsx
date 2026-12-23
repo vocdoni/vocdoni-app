@@ -1,11 +1,11 @@
-import { Box, Button, Flex, Link, Text } from '@chakra-ui/react'
+import { AlertRoot as Alert, AlertDescription, AlertIndicator, Box, Button, Flex, Link, Text } from '@chakra-ui/react'
 import { useMutation } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { NavLink, useNavigate, useOutletContext } from 'react-router'
 import { useAnalytics } from '~components/AnalyticsProvider'
-import { api, ApiEndpoints, getApiErrorMessage, UnverifiedApiError } from '~components/Auth/api'
+import { api, ApiEndpoints, getApiErrorMessage, UnauthorizedApiError, UnverifiedApiError } from '~components/Auth/api'
 import { ILoginParams } from '~components/Auth/authQueries'
 import { useAuth } from '~components/Auth/useAuth'
 import { VerificationPending } from '~components/Auth/Verify'
@@ -20,6 +20,9 @@ import { safeAppPath } from '~utils/url'
 import GoogleAuth from './GoogleAuth'
 
 type FormData = ILoginParams
+
+// Kept as a flag, not as text, so the alert follows a language switch.
+type LoginError = { message: string; invalidCredentials?: boolean }
 
 const useVerificationCodeStatus = () =>
   useMutation({
@@ -79,6 +82,7 @@ const SignIn = ({
     login: { mutateAsync: login, reset },
   } = useAuth()
   const [verifyNeeded, setVerifyNeeded] = useState(false)
+  const [loginError, setLoginError] = useState<LoginError | null>(null)
   const { mutateAsync: checkVerificationCodeStatus } = useVerificationCodeStatus()
   const { mutateAsync: resendVerificationCode } = useResendVerificationCode()
 
@@ -93,7 +97,15 @@ const SignIn = ({
     reset()
   }, [])
 
+  useEffect(() => {
+    const subscription = watch(() => {
+      setLoginError((prev) => (prev ? null : prev))
+    })
+    return () => subscription.unsubscribe()
+  }, [watch])
+
   const onSubmit = async (data: FormData) => {
+    setLoginError(null)
     await login(data)
       .then(() => {
         trackEvent({ name: AnalyticsEvents.UserLoggedIn, props: { method: 'password' } })
@@ -119,22 +131,10 @@ const SignIn = ({
               closable: true,
             })
           } catch (error) {
-            toast({
-              title: t('error.title', { defaultValue: 'Error' }),
-              description: getApiErrorMessage(error),
-              type: 'error',
-              duration: 5000,
-              closable: true,
-            })
+            setLoginError({ message: getApiErrorMessage(error) })
           }
         } else {
-          toast({
-            title: t('error.title', { defaultValue: 'Error' }),
-            description: getApiErrorMessage(e),
-            type: 'error',
-            duration: 5000,
-            isClosable: true,
-          })
+          setLoginError({ message: getApiErrorMessage(e), invalidCredentials: e instanceof UnauthorizedApiError })
         }
       })
   }
@@ -153,12 +153,14 @@ const SignIn = ({
               label={t('email')}
               placeholder={t('email_placeholder', { defaultValue: 'your@email.com' })}
               type='email'
+              autoComplete='email'
             />
             <Flex flexDir='column' gap='0'>
               <InputPassword
                 formValue='password'
                 label={t('password')}
                 placeholder={t('password_placeholder', { defaultValue: 'Enter your password' })}
+                autoComplete='current-password'
                 required
               />
               {/* minH keeps the lone link a 24px target (WCAG 2.5.8) without growing its text. */}
@@ -174,6 +176,19 @@ const SignIn = ({
                 <NavLink to={recoveryRoute}>{t('forgot_password_title')}</NavLink>
               </Link>
             </Flex>
+            {loginError && (
+              <Alert status='error' role='alert'>
+                <AlertIndicator />
+                <AlertDescription>
+                  {/* The API words a wrong email or password in English only */}
+                  {loginError.invalidCredentials
+                    ? t('signin_invalid_credentials', {
+                        defaultValue: 'Wrong email or password. Check them and try again.',
+                      })
+                    : loginError.message}
+                </AlertDescription>
+              </Alert>
+            )}
           </Flex>
           <Button type='submit' w='full' loading={isSubmitting}>
             {t('signin')}

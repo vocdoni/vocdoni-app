@@ -394,8 +394,7 @@
     "not_found_description": "La pagina che stai cercando non esiste o è stata spostata.",
     "reload": "Ricarica",
     "return_to_home": "Torna alla home",
-    "service_unavailable": "Il servizio è temporaneamente non disponibile. Riprova tra qualche minuto.",
-    "title": "Errore"
+    "service_unavailable": "Il servizio è temporaneamente non disponibile. Riprova tra qualche minuto."
   },
   "footer": {
     "company": "Azienda",
@@ -2021,6 +2020,7 @@
   },
   "signin": "Accedi",
   "signin_google": "Accedi con Google",
+  "signin_invalid_credentials": "L'email o la password non sono corrette. Controllale e riprova.",
   "signin_subtitle": "Continua per accedere al tuo account",
   "signin_title": "Benvenuto",
   "signup_agree_promotions": "Accetto di ricevere promozioni e offerte per i servizi di voto digitale offerti da Vocdoni.",

@@ -389,8 +389,7 @@
     "not_found_description": "Die gesuchte Seite existiert nicht oder wurde verschoben.",
     "reload": "Neu laden",
     "return_to_home": "Zurück zur Startseite",
-    "service_unavailable": "Der Dienst ist vorübergehend nicht verfügbar. Bitte versuche es in ein paar Minuten erneut.",
-    "title": "Fehler"
+    "service_unavailable": "Der Dienst ist vorübergehend nicht verfügbar. Bitte versuche es in ein paar Minuten erneut."
   },
   "footer": {
     "company": "Unternehmen",
@@ -1952,6 +1951,7 @@
   },
   "signin": "Anmelden",
   "signin_google": "Mit Google anmelden",
+  "signin_invalid_credentials": "E-Mail-Adresse oder Passwort ist falsch. Überprüfe beides und versuche es erneut.",
   "signin_subtitle": "Weiter zum Zugriff auf dein Konto",
   "signin_title": "Willkommen",
   "signup_agree_promotions": "Ich stimme zu, Werbung und Angebote für digitale Abstimmungsdienste von Vocdoni zu erhalten.",

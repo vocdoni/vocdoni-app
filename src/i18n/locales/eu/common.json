@@ -389,8 +389,7 @@
     "not_found_description": "Bilatzen ari zaren orria ez dago edo lekuz aldatu da.",
     "reload": "Kargatu berriro",
     "return_to_home": "Itzuli hasierara",
-    "service_unavailable": "Zerbitzua aldi baterako ez dago erabilgarri. Saiatu berriro minutu batzuk barru.",
-    "title": "Errorea"
+    "service_unavailable": "Zerbitzua aldi baterako ez dago erabilgarri. Saiatu berriro minutu batzuk barru."
   },
   "footer": {
     "company": "Konpainia",
@@ -1952,6 +1951,7 @@
   },
   "signin": "Hasi saioa",
   "signin_google": "Hasi saioa Googlerekin",
+  "signin_invalid_credentials": "Posta elektronikoa edo pasahitza ez da zuzena. Egiaztatu eta saiatu berriro.",
   "signin_subtitle": "Sartu zure kontuan",
   "signin_title": "Ongi etorri",
   "signup_agree_promotions": "Onartzen dut Vocdoniren boto-zerbitzu digitalen sustapenak eta eskaintzak jasotzea.",

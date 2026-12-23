@@ -103,6 +103,7 @@ const PasswordForm = ({ onSuccess }: PasswordFormProps) => {
           <FormLabel>{t('password_update.old.label', { defaultValue: 'Current Password' })}</FormLabel>
           <Input
             type='password'
+            autoComplete='current-password'
             {...register('oldPassword', {
               required: t('password_update.old.required', { defaultValue: 'Current password is required' }),
             })}
@@ -114,6 +115,7 @@ const PasswordForm = ({ onSuccess }: PasswordFormProps) => {
           <FormLabel>{t('password_update.new.label', { defaultValue: 'New Password' })}</FormLabel>
           <Input
             type='password'
+            autoComplete='new-password'
             {...register('newPassword', {
               required: t('password_update.new.required', { defaultValue: 'Password is required' }),
               minLength: {

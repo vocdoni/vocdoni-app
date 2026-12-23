@@ -75,6 +75,7 @@ const PasswordForgotForm: React.FC<PasswordForgotFormProps> = ({ resetRoute = Ro
             label={t('email')}
             placeholder={t('email_placeholder', { defaultValue: 'your@email.com' })}
             type='email'
+            autoComplete='email'
             required
           />
           <Button type='submit' w='full'>
