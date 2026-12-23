@@ -1,10 +1,16 @@
-import { AlertRoot as Alert, AlertDescription, HStack } from '@chakra-ui/react'
-import { CloseButton } from '~components/ui/CloseButton'
+import { AlertRoot as Alert, AlertDescription, chakra, HStack } from '@chakra-ui/react'
 import { useLocalStorage } from '@uidotdev/usehooks'
-import { useEffect, useMemo, useState } from 'react'
+import { type ComponentProps, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { CloseButton } from '~components/ui/CloseButton'
+import { Markdown } from '~components/ui/Markdown'
 import { PageContainer } from '~components/ui/PageContainer'
 import { useAppEnv } from '~src/app-env'
+
+// Keep paragraphs marginless so the banner text stays vertically centred beside the close button.
+const bannerMarkdownComponents: ComponentProps<typeof Markdown>['components'] = {
+  p: ({ children }) => <chakra.p>{children}</chakra.p>,
+}
 
 type AnnouncementStatus = (typeof Statuses)[number]
 
@@ -84,7 +90,9 @@ const DismissibleAnnouncementBanner = ({ limited }: { limited?: boolean }) => {
 
   const row = (
     <HStack w='full' justifyContent='space-between'>
-      <AlertDescription dangerouslySetInnerHTML={{ __html: message }} />
+      <AlertDescription>
+        <Markdown components={bannerMarkdownComponents}>{message}</Markdown>
+      </AlertDescription>
       <CloseButton onClick={() => setDismissed(true)} />
     </HStack>
   )
