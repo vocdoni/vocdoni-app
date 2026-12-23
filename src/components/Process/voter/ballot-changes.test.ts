@@ -21,7 +21,8 @@ describe('ballotTextChanges', () => {
     expect(ballotTextChanges(testElection(), testElection())).toEqual([])
   })
 
-  it('has no edit date to show until the API serves one', () => {
+  it('reads the edit date the API serves, and none for a vote never edited', () => {
+    expect(ballotEditedAt(testElection({ contentUpdatedAt: '2026-12-20T10:40:00Z' }))).toBe('2026-12-20T10:40:00Z')
     expect(ballotEditedAt(edited())).toBeUndefined()
   })
 })

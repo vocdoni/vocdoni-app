@@ -60,8 +60,7 @@ export const ballotTextChanges = (seen: VotingProcessResponse, now: VotingProces
   return changes
 }
 
-/**
- * When the vote's texts were last edited after it was published, for the voter's "Texts changed on …" note. The API
- * does not serve it yet, so the note stays hidden.
- */
-export const ballotEditedAt = (_election: VotingProcessResponse): string | undefined => undefined
+/** When the vote's texts were last edited after it was published, for the voter's "Texts changed on …" note. */
+export const ballotEditedAt = (election: VotingProcessResponse): string | undefined =>
+  // Cast until the published SDK types `contentUpdatedAt` (isdk#80); then read it off the response type.
+  (election as VotingProcessResponse & { contentUpdatedAt?: string }).contentUpdatedAt || undefined

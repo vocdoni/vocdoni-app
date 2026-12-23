@@ -20,7 +20,7 @@ const BallotChangeContext = createContext<BallotChangeValue | null>(null)
 export const useBallotChange = () => useContext(BallotChangeContext)
 
 /** The screens that show the ballot's texts; a correction read elsewhere is taken in without a notice. */
-const BALLOT_SCREENS: ReadonlySet<VoterScreenKind> = new Set<VoterScreenKind>([
+export const BALLOT_SCREENS: ReadonlySet<VoterScreenKind> = new Set<VoterScreenKind>([
   'question',
   'summary',
   'roomSet',

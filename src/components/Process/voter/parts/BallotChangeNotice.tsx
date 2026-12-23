@@ -88,12 +88,12 @@ export const BallotEditedTag = ({ index }: { index: number }) => {
   )
 }
 
-/** "Texts changed on …" under the vote's head, once the API serves when the texts were edited. */
+/** "Texts changed on …" under the vote's head; nothing for a vote whose texts were never edited. */
 export const BallotEditedNote = ({ at }: { at?: string }) => {
   const { t } = useTranslation()
   if (!at) return null
   return (
-    <Text textStyle='ballot-hint' color='fg.muted' mt='2'>
+    <Text textStyle='ballot-hint' color='fg.muted' mt='2' data-testid='ballot-edited-note'>
       {t('voter.ballot_changed.note', {
         defaultValue: 'Texts changed on {{date, datetime}}',
         date: new Date(at),
