@@ -166,6 +166,8 @@ export const MembersImport = () => {
   const [headerError, setHeaderError] = useState<string>()
   const untitledColumn = useUntitledColumn()
   const [submitted, setSubmitted] = useState<Submitted>()
+  // Set once the import is undone: the page then reads as the upload it started from
+  const [undone, setUndone] = useState(false)
   // Hashing the passwords runs before the request, so the button's pending state alone is too late
   const [isSubmitting, setIsSubmitting] = useState(false)
   // A ref, not the state: a second click can land before the state update has rendered
@@ -343,6 +345,7 @@ export const MembersImport = () => {
     setSkipped(false)
     setHeaderError(undefined)
     setSubmitted(undefined)
+    setUndone(false)
     // Cleared, so that an outcome with the same text is announced again
     setOutcome('')
     setStep('upload')
@@ -523,6 +526,7 @@ export const MembersImport = () => {
         source: { name: table.fileName },
       })
       setStoredImportJobId(response.jobId, readAccountId(currentAddress))
+      setUndone(false)
       setSubmitted({
         jobId: response.jobId,
         importId: response.importId,
@@ -574,6 +578,8 @@ export const MembersImport = () => {
       setIsSubmitting(false)
     }
   }
+
+  const onUndone = useCallback(() => setUndone(true), [])
 
   // The result reports how the job went, so the members list needn't follow it
   const onSettled = useCallback(() => {
@@ -650,6 +656,7 @@ export const MembersImport = () => {
   }
 
   const pageCopy = (): { title: string; subtitle?: string } => {
+    if (undone) return { title: t('members.import.title', { defaultValue: 'Add members' }) }
     if (step === 'match')
       return {
         title: t('members.import.title_match', { defaultValue: 'What is in each column?' }),
@@ -704,7 +711,7 @@ export const MembersImport = () => {
               </PageTitle>
               {copy.subtitle && <PageSubtitle>{copy.subtitle}</PageSubtitle>}
             </Box>
-            {step !== 'upload' && (
+            {step !== 'upload' && !undone && (
               <Stepper current={step} finished={step === 'done' && (!submitted || job.completed)} />
             )}
           </Flex>
@@ -794,6 +801,7 @@ export const MembersImport = () => {
             onRetry={onRetry}
             onAgain={onAgain}
             onSettled={onSettled}
+            onUndone={onUndone}
             onAnnounce={setOutcome}
           />
         )}

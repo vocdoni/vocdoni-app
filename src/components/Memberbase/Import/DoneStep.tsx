@@ -1,10 +1,12 @@
-import { Box, Button, Card, Flex, Heading, Icon, Link, List, Progress, Stack, Text } from '@chakra-ui/react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Box, Button, Card, Flex, Heading, Icon, Link, List, Progress, Stack, Table, Text } from '@chakra-ui/react'
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
-import { DownloadFileIcon, ErrorIcon, ForwardIcon, ResetIcon, SuccessIcon, WarningIcon } from '~theme/icons'
-import type { Table } from '~components/Spreadsheet/readTable'
+import { Link as RouterLink } from 'react-router'
+import { ErrorIcon, ForwardIcon, ResetIcon, SuccessIcon, WarningIcon } from '~theme/icons'
+import type { Table as FileTable } from '~components/Spreadsheet/readTable'
 import { SectionHeader } from '~components/ui/SectionHeader'
 import { StatStrip } from '~components/ui/StatStrip'
+import { Routes } from '~routes'
 import { useImportRecord } from '~queries/member-imports'
 import { useMembersCount } from '~queries/members'
 import { AnalyticsEvents, trackAnalyticsEvent } from '~utils/analytics'
@@ -29,7 +31,7 @@ export type NextAction = 'return' | 'members' | 'new_members' | 'import_view' | 
 
 type DoneStepProps = {
   jobId: string
-  table: Table
+  table: FileTable
   targets: ColumnTarget[]
   records: MemberRecord[]
   importId: string
@@ -50,6 +52,8 @@ type DoneStepProps = {
   onAgain: () => void
   /** The job ended: it no longer needs following from the members list */
   onSettled: () => void
+  /** The undo finished: the page leaves the steps and reads as the upload again */
+  onUndone: () => void
   /** Reads the outcome out in the wizard's live region, which stays mounted */
   onAnnounce: (text: string) => void
 }
@@ -70,6 +74,7 @@ export const DoneStep = ({
   onRetry,
   onAgain,
   onSettled,
+  onUndone,
   onAnnounce,
 }: DoneStepProps) => {
   const { t, i18n } = useTranslation()
@@ -98,7 +103,8 @@ export const DoneStep = ({
     if (undoStatus !== 'done') return
     undoneHeading.current?.focus()
     onAnnounce(t('members.import.undone.announce', { defaultValue: 'Import undone.' }))
-  }, [undoStatus, onAnnounce, t])
+    onUndone()
+  }, [undoStatus, onAnnounce, onUndone, t])
   const total = countSince(settledAt)
   // A failed job wrote nothing, so the count the page already has is the right one: no fetch follows a failure
   const unchangedTotal = membersCount.isError ? undefined : membersCount.total
@@ -211,18 +217,20 @@ export const DoneStep = ({
         </Heading>
         <Stack gap='1' role='alert'>
           <Text color='fg.muted'>
-            {t('members.import.done.failed_nothing', { defaultValue: 'No member was added or changed.' })}
+            {unchangedTotal !== undefined
+              ? t('members.import.done.failed_count', {
+                  count: unchangedTotal,
+                  formattedCount: format(unchangedTotal),
+                  defaultValue_one: 'Nothing has changed: you have the same {{formattedCount}} member as before.',
+                  defaultValue_other: 'Nothing has changed: you have the same {{formattedCount}} members as before.',
+                })
+              : t('members.import.done.failed_nothing', { defaultValue: 'No member was added or changed.' })}
           </Text>
-          {unchangedTotal !== undefined && (
-            <Text color='fg.muted'>
-              {t('members.import.done.failed_count', {
-                count: unchangedTotal,
-                formattedCount: format(unchangedTotal),
-                defaultValue_one: 'You have the same {{formattedCount}} member as before.',
-                defaultValue_other: 'You have the same {{formattedCount}} members as before.',
-              })}
-            </Text>
-          )}
+          <Text color='fg.muted'>
+            {t('members.import.done.failed_kept', {
+              defaultValue: 'Your file and everything you chose are still here.',
+            })}
+          </Text>
           {createdLabels.length > 0 && (
             <Text color='fg.muted'>
               {t('members.import.done.failed_labels', {
@@ -240,6 +248,15 @@ export const DoneStep = ({
             {t('members.import.done.back_to_members', { defaultValue: 'Back to members' })}
           </Button>
         </Flex>
+        <Text textStyle='body-sm' color='fg.muted'>
+          {t('members.import.done.failed_help', { defaultValue: 'If it fails again, write to us from' })}{' '}
+          <Link asChild variant='inline'>
+            <RouterLink to={Routes.dashboard.settings.support}>
+              {t('members.import.done.failed_support', { defaultValue: 'Support' })}
+            </RouterLink>
+          </Link>
+          .
+        </Text>
       </Card.Root>
     )
   }
@@ -359,7 +376,9 @@ export const DoneStep = ({
           )}
         </Stack>
         <Flex gap='3' wrap='wrap'>
-          <Button onClick={onAgain}>{t('members.import.done.again', { defaultValue: 'Import another file' })}</Button>
+          <Button onClick={onAgain}>
+            {t('members.import.undone.back', { defaultValue: 'Back to “Add members”' })}
+          </Button>
           <Button variant='outline' onClick={() => onNext('members')}>
             {t('members.import.done.go_to_members', { defaultValue: 'Go to Members' })}
           </Button>
@@ -368,25 +387,58 @@ export const DoneStep = ({
     )
   }
 
-  // One download covers every failed row: it sits on the last card shown
-  const downloadButton = failures.rows.length > 0 && (
-    <Button size='sm' variant='outline' onClick={downloadFailures}>
-      <Icon as={DownloadFileIcon} />
-      {t('members.import.done.download_failed', {
-        count: failures.rows.length,
-        defaultValue_one: 'Download the row',
-        defaultValue_other: 'Download the {{count}} rows',
-      })}
-    </Button>
-  )
-
-  const listRow = (row: FailedRow) => (
-    <List.Item key={row.tableRow}>
-      <Text as='span' textStyle='figure' color='fg.muted'>
-        {t('members.import.review.row_number', { row: row.rowNumber, defaultValue: 'Row {{row}}' })}
-      </Text>{' '}
-      · {nameOf(row)} · {row.reasons.map(describe).join(' ')}
-    </List.Item>
+  // A failure group is a table: one row per file row, and an error no row could be placed on fills the last column
+  const failureCard = (title: string, rows: FailedRow[], unplaced: JobError[], note?: ReactNode) => (
+    <Card.Root variant='frame'>
+      <Card.Header>
+        <SectionHeader title={title} />
+      </Card.Header>
+      <Card.Body>
+        {note}
+        {/* ph-no-capture: names and the backend's messages quote the members' data */}
+        <Table.Root variant='outline' size='sm' className='ph-no-capture'>
+          <Table.Header>
+            <Table.Row>
+              <Table.ColumnHeader w='4.5'>
+                {t('members.import.done.col_row', { defaultValue: 'Row' })}
+              </Table.ColumnHeader>
+              <Table.ColumnHeader>
+                {t('members.import.done.col_name', { defaultValue: 'Name and surname' })}
+              </Table.ColumnHeader>
+              <Table.ColumnHeader>
+                {t('members.import.done.col_problem', { defaultValue: 'What happened' })}
+              </Table.ColumnHeader>
+            </Table.Row>
+          </Table.Header>
+          <Table.Body>
+            {rows.slice(0, LISTED_FAILURES).map((row) => (
+              <Table.Row key={row.tableRow}>
+                <Table.Cell textStyle='figure' color='fg.muted'>
+                  {row.rowNumber}
+                </Table.Cell>
+                <Table.Cell>{nameOf(row)}</Table.Cell>
+                <Table.Cell>{row.reasons.map(describe).join(' ')}</Table.Cell>
+              </Table.Row>
+            ))}
+            {unplaced.slice(0, LISTED_FAILURES).map((error, index) => (
+              <Table.Row key={`unplaced-${index}`}>
+                <Table.Cell />
+                <Table.Cell />
+                <Table.Cell>{describe(error)}</Table.Cell>
+              </Table.Row>
+            ))}
+          </Table.Body>
+        </Table.Root>
+        {rows.length > LISTED_FAILURES && (
+          <Text textStyle='body-sm' color='fg.muted' mt='2'>
+            {t('members.import.done.more_failed', {
+              count: rows.length - LISTED_FAILURES,
+              defaultValue: 'And {{count}} more in the download.',
+            })}
+          </Text>
+        )}
+      </Card.Body>
+    </Card.Root>
   )
 
   const figures = [
@@ -424,7 +476,11 @@ export const DoneStep = ({
   return (
     <Card.Root variant='section' size='sm' gap='5'>
       <Stack gap='3'>
-        <Icon as={SuccessIcon} boxSize='icon.xl' color='fg.success' aria-hidden />
+        {batchCount + otherCount > 0 ? (
+          <Icon as={WarningIcon} boxSize='icon.xl' color='fg.warning' aria-hidden />
+        ) : (
+          <Icon as={SuccessIcon} boxSize='icon.xl' color='fg.success' aria-hidden />
+        )}
         <Box>
           <Heading as='h2' textStyle='section-title'>
             {t('members.import.done.done_heading', { defaultValue: 'Import done' })}
@@ -500,52 +556,19 @@ export const DoneStep = ({
         </Text>
       )}
 
-      {batchCount > 0 && (
-        <Card.Root variant='section' size='sm'>
-          <SectionHeader title={batchTitle} actions={otherCount === 0 ? downloadButton : undefined} />
-          <Text textStyle='body-sm' color='fg.muted'>
+      {batchCount > 0 &&
+        failureCard(
+          batchTitle,
+          batchRows,
+          unplacedBatch,
+          <Text textStyle='body-sm' color='fg.muted' mb='2'>
             {t('members.import.done.batch_check', {
               defaultValue: 'Check the list before importing them again.',
             })}
           </Text>
-          {/* ph-no-capture: names quote the members' data */}
-          <List.Root className='ph-no-capture' variant='marker' size='compact'>
-            {batchRows.slice(0, LISTED_FAILURES).map(listRow)}
-            {unplacedBatch.slice(0, LISTED_FAILURES).map((error, index) => (
-              <List.Item key={`unplaced-batch-${index}`}>{describe(error)}</List.Item>
-            ))}
-          </List.Root>
-          {batchRows.length > LISTED_FAILURES && (
-            <Text textStyle='body-sm' color='fg.muted' mt='2'>
-              {t('members.import.done.more_failed', {
-                count: batchRows.length - LISTED_FAILURES,
-                defaultValue: 'And {{count}} more in the download.',
-              })}
-            </Text>
-          )}
-        </Card.Root>
-      )}
+        )}
 
-      {otherCount > 0 && (
-        <Card.Root variant='section' size='sm'>
-          <SectionHeader title={failedTitle} actions={downloadButton} />
-          {/* ph-no-capture: names and the backend's messages quote the members' data */}
-          <List.Root className='ph-no-capture' variant='marker' size='compact'>
-            {otherRows.slice(0, LISTED_FAILURES).map(listRow)}
-            {unplacedOther.slice(0, LISTED_FAILURES).map((error, index) => (
-              <List.Item key={`unplaced-${index}`}>{error.message}</List.Item>
-            ))}
-          </List.Root>
-          {otherRows.length > LISTED_FAILURES && (
-            <Text textStyle='body-sm' color='fg.muted' mt='2'>
-              {t('members.import.done.more_failed', {
-                count: otherRows.length - LISTED_FAILURES,
-                defaultValue: 'And {{count}} more in the download.',
-              })}
-            </Text>
-          )}
-        </Card.Root>
-      )}
+      {otherCount > 0 && failureCard(failedTitle, otherRows, unplacedOther)}
 
       <Flex gap='3' wrap='wrap' align='center'>
         {returnTo ? (
@@ -592,6 +615,17 @@ export const DoneStep = ({
                 ),
                 defaultValue_one: 'Show the members with the label {{labels}}',
                 defaultValue_other: 'Show the members with the labels {{labels}}',
+              })}
+            </button>
+          </Link>
+        )}
+        {failures.rows.length > 0 && (
+          <Link asChild variant='row-action'>
+            <button type='button' onClick={downloadFailures}>
+              {t('members.import.done.download_failed', {
+                count: failures.rows.length,
+                defaultValue_one: 'Download the row that was not imported',
+                defaultValue_other: 'Download the {{count}} rows that were not imported',
               })}
             </button>
           </Link>

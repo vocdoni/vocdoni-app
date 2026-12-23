@@ -478,11 +478,15 @@ describe('MembersImport', () => {
     expect(screen.getByText('new members').nextElementSibling).toHaveTextContent('2')
     expect(screen.queryByText('What we did for you')).toBeNull()
     expect(screen.queryByText(/Matched 4 of 5 columns/)).toBeNull()
-    expect(screen.getByText(/Row 4/).closest('li')).toHaveTextContent(
-      'Row 4 · Pere · The email isn’t valid, so it was left out. The mobile isn’t valid, so it was left out.'
-    )
+    // The rows that were not imported are a table: the file row, the name and what happened
+    expect(screen.getByRole('columnheader', { name: 'Name and surname' })).toBeInTheDocument()
+    expect(
+      within(screen.getByRole('row', { name: /Pere/ }))
+        .getAllByRole('cell')
+        .map((cell) => cell.textContent)
+    ).toEqual(['4', 'Pere', 'The email isn’t valid, so it was left out. The mobile isn’t valid, so it was left out.'])
     // The failed rows can be downloaded
-    expect(screen.getByRole('button', { name: 'Download the row' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Download the row that was not imported' })).toBeInTheDocument()
     // The receipt says how the job went, so the members list stops following it
     await waitFor(() => expect(localStorage.getItem('memberbaseImportJobId:0xabc')).toBeNull())
 
@@ -733,9 +737,13 @@ describe('MembersImport', () => {
 
     expect(await screen.findByText('2 rows may not have been imported')).toBeInTheDocument()
     expect(screen.getByText('Check the list before importing them again.')).toBeInTheDocument()
-    expect(screen.getByText(/Row 3/).closest('li')).toHaveTextContent('Row 3 · Anna · It may not have been imported.')
+    expect(
+      within(screen.getByRole('row', { name: /Anna/ }))
+        .getAllByRole('cell')
+        .map((cell) => cell.textContent)
+    ).toEqual(['3', 'Anna', 'It may not have been imported.'])
     expect(screen.queryByText(/E11000/)).toBeNull()
-    expect(screen.getByRole('button', { name: 'Download the 2 rows' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Download the 2 rows that were not imported' })).toBeInTheDocument()
   })
 
   it('moves the focus to the step title on each step, and reads the outcome from one live region', async () => {
@@ -1939,8 +1947,9 @@ describe('MembersImport', () => {
       await importFile(user)
 
       expect(await screen.findByRole('heading', { name: 'It could not be imported' })).toBeInTheDocument()
-      expect(screen.getByText('No member was added or changed.')).toBeInTheDocument()
-      expect(screen.getByText('You have the same 2 members as before.')).toBeInTheDocument()
+      expect(screen.getByText('Nothing has changed: you have the same 2 members as before.')).toBeInTheDocument()
+      expect(screen.getByText('Your file and everything you chose are still here.')).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: 'Support' })).toBeInTheDocument()
       expect(screen.queryByText(/may already have been added/)).toBeNull()
       expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument()
       expect(screen.getByRole('button', { name: 'Back to members' })).toBeInTheDocument()
@@ -1965,7 +1974,7 @@ describe('MembersImport', () => {
 
       expect(await screen.findByRole('heading', { name: 'It could not be imported' })).toBeInTheDocument()
       expect(screen.getByText('The label “Lectores” was created before the import, and it stays.')).toBeInTheDocument()
-      expect(screen.getByText('No member was added or changed.')).toBeInTheDocument()
+      expect(screen.getByText(/^Nothing has changed: you have the same \d+ members? as before\.$/)).toBeInTheDocument()
     })
 
     it('shows the undo line until its window passes, and only for a completed import', async () => {
@@ -2051,6 +2060,10 @@ describe('MembersImport', () => {
       expect(screen.getByText(/members again/).closest('p')).toHaveTextContent('You have 3 members again.')
       expect(screen.getByText('2 new members were removed.')).toBeInTheDocument()
       expect(screen.queryByText('One member got back the data it had.')).toBeNull()
+      // Once undone, the page is the upload again: no steps, and the way back is named after it
+      expect(screen.getByRole('heading', { level: 1, name: 'Add members' })).toBeInTheDocument()
+      expect(screen.queryByRole('list', { name: 'Import steps' })).toBeNull()
+      expect(screen.getByRole('button', { name: 'Back to “Add members”' })).toBeInTheDocument()
     })
 
     it('says one member in the singular after an undo', async () => {
