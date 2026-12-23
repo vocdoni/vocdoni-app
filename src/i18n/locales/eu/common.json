@@ -1020,7 +1020,7 @@
         "review_title_one": "{{formattedCount}} kide zain dago «Berrikusteko» atalean",
         "review_title_other": "{{formattedCount}} kide zain daude «Berrikusteko» atalean",
         "rows": "Errenkada: {{done}} / {{total}}",
-        "show_import": "Ikusi inportazio hau kideetan",
+        "show_import": "Ikusi inportazio hau Kideak atalean",
         "show_new_one": "Erakutsi kide berria",
         "show_new_other": "Erakutsi {{formattedCount}} kide berriak",
         "unknown": "Inportazioarekiko lotura galdu dugu. Baliteke oraindik martxan egotea edo amaituta egotea: egiaztatu zerrenda Kideak atalean fitxategi hau berriro inportatu aurretik.",

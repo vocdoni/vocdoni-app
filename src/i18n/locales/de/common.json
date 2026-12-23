@@ -1020,7 +1020,7 @@
         "review_title_one": "{{formattedCount}} Mitglied wartet unter „Zu prüfen“",
         "review_title_other": "{{formattedCount}} Mitglieder warten unter „Zu prüfen“",
         "rows": "Zeile {{done}} von {{total}}",
-        "show_import": "Diesen Import in den Mitgliedern anzeigen",
+        "show_import": "Diesen Import unter Mitglieder ansehen",
         "show_new_one": "Das neue Mitglied anzeigen",
         "show_new_other": "Die {{formattedCount}} neuen Mitglieder anzeigen",
         "unknown": "Wir haben den Kontakt zum Import verloren. Vielleicht läuft er noch, vielleicht ist er schon fertig: Prüfe die Liste unter Mitglieder, bevor du diese Datei noch einmal importierst.",

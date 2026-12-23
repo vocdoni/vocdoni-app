@@ -23,7 +23,7 @@ type ImportUndoProps = {
  * The time the undo window closes, while the undo can still be offered: a refusal that says it has closed, or a record
  * that is not completed, ends it.
  */
-const useUndoableUntil = (record: ImportRecord | undefined, undo: ImportUndoProps['undo']) => {
+export const useUndoableUntil = (record: ImportRecord | undefined, undo: ImportUndoProps['undo']) => {
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), UNDO_CHECK_MS)

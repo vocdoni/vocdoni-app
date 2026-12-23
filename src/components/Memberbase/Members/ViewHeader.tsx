@@ -49,25 +49,21 @@ export const ViewHeader = ({ count, children, headingRef }: ViewHeaderProps) => 
   const isEmptyCensus = !!census && census.membersCount === 0
   const emptyHintId = useId()
   const votesChip = voteGroupId && !hideVote ? <CensusVotesPopover groupId={voteGroupId} /> : null
-  // ph-no-capture: the file name can be personal
   const importFile = importRecord?.source?.name
   // An import that added nobody has no member to list under its title, so the title says so
-  const importTitle =
-    importRecord?.added === 0 ? (
-      importFile ? (
-        <chakra.span className='ph-no-capture'>
-          {t('members.review.import_title_none_file', { defaultValue: '{{file}} added no members', file: importFile })}
-        </chakra.span>
-      ) : (
-        t('members.review.import_title_none', { defaultValue: 'This import added no members' })
-      )
-    ) : importFile ? (
-      <chakra.span className='ph-no-capture'>
-        {t('members.review.added_by', { defaultValue: 'Added by {{file}}', file: importFile })}
-      </chakra.span>
-    ) : (
-      t('members.review.import_title', { defaultValue: 'Members added by an import' })
-    )
+  const noneAdded = importRecord?.added === 0
+  // ph-no-capture: the file name can be personal
+  const importTitle = importFile ? (
+    <chakra.span className='ph-no-capture'>
+      {noneAdded
+        ? t('members.review.import_title_none_file', { defaultValue: '{{file}} added no members', file: importFile })
+        : t('members.review.added_by', { defaultValue: 'Added by {{file}}', file: importFile })}
+    </chakra.span>
+  ) : noneAdded ? (
+    t('members.review.import_title_none', { defaultValue: 'This import added no members' })
+  ) : (
+    t('members.review.import_title', { defaultValue: 'Members added by an import' })
+  )
 
   return (
     <Flex

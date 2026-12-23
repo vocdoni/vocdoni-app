@@ -1944,6 +1944,11 @@ describe('MembersImport', () => {
     it.each([
       ['it added members', { added: 2 }, record()],
       ['it has no undo window', { added: 0, updated: 2 }, record({ added: 0, updated: 2, revertibleUntil: null })],
+      [
+        'its undo window has closed',
+        { added: 0, updated: 2 },
+        record({ added: 0, updated: 2, revertibleUntil: future(-1000) }),
+      ],
     ])('leaves out that link when %s', async (_, result, importRecord) => {
       finished(result)
       members.record = importRecord

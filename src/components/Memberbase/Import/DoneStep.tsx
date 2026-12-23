@@ -23,7 +23,7 @@ import type { DroppedContact } from './payload'
 import { quotedList } from './quotedList'
 import type { ReceiptItem } from './receipt'
 import type { ReturnToKind } from './returnTo'
-import { ImportUndo } from './ImportUndo'
+import { ImportUndo, useUndoableUntil } from './ImportUndo'
 import { useImportJob } from './useImportJob'
 import { useRevertJob } from './useRevertJob'
 
@@ -84,6 +84,7 @@ export const DoneStep = ({
   const job = useImportJob(jobId)
   const record = useImportRecord(importId)
   const undo = useRevertJob(importId)
+  const undoableUntil = useUndoableUntil(record.data, undo)
   const membersCount = useMembersCount()
   // The outcome's time: the count is only shown once it was fetched after that, so it never reads the count from before
   const [settledAt, setSettledAt] = useState<number>()
@@ -650,7 +651,7 @@ export const DoneStep = ({
           </Button>
         )}
         {/* The undo lives in the import's view, so an import that added nobody still has a way to it */}
-        {added === 0 && record.data?.status === 'completed' && !!record.data.revertibleUntil && (
+        {added === 0 && undoableUntil && (
           <Button variant='outline' onClick={() => onNext('import_view')}>
             {t('members.import.done.show_import', { defaultValue: 'See this import in Members' })}
           </Button>
