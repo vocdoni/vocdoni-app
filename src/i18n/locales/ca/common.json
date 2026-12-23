@@ -815,14 +815,14 @@
     },
     "fields": {
       "birth_date": "Data de naixement",
-      "email": "Correu electrònic",
+      "email": "Correu",
       "firstname": "Nom",
       "labels": "Etiquetes",
       "member_number": "Número de soci",
-      "national_id": "Document d'Identitat",
+      "national_id": "DNI o NIE",
       "on_file": "Desat (ocult per privacitat)",
       "password": "Contrasenya",
-      "phone": "Telèfon",
+      "phone": "Mòbil",
       "surname": "Cognom",
       "weight": "Poder de votació (Pes)"
     },
