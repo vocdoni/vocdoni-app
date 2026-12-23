@@ -737,11 +737,11 @@ Chakra-typed objects, react-select configs). Strings elsewhere (i18n keys, data,
 category:
 
 - **Hard rules, at zero; any new occurrence fails**: `hex`, `namedColor`, `unknownToken`, `pxFontSize`, `pxRadius`,
-  `rawLineHeight`, `rawLetterSpacing`, `numericFontWeight`, `rawZIndex`, `rawDuration`, `colorModeLogic`,
+  `rawLineHeight`, `rawLetterSpacing`, `numericFontWeight`, `rawZIndex`, `rawDuration`, `rawPalette`, `colorModeLogic`,
   `deprecatedAlias`, `v2Prop`. The baseline cannot hold them. The failure names the file, the line and what to use
   instead.
-- **Ratchet, may only go down per file**: the categories in `RATCHET_CATEGORIES` (today `pxSize`, `pxSpacing`,
-  `rawPalette`), counted per file in `src/theme/style-inventory.baseline.json`. A new occurrence fails. A removed one
+- **Ratchet, may only go down per file**: the categories in `RATCHET_CATEGORIES` (today `pxSize`,
+  `pxSpacing`), counted per file in `src/theme/style-inventory.baseline.json`. A new occurrence fails. A removed one
   also fails until you lock the progress in:
 
   ```bash
