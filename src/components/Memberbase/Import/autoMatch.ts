@@ -295,8 +295,6 @@ const containedField = (header: string) => {
   return CONTAINED.find(({ phrase }) => padded.includes(` ${phrase} `))?.field
 }
 
-const fieldOf = (header: string) => EXACT.get(compact(header)) ?? containedField(header)
-
 /** Whether a header is one we'd match to a member field: tells the header row from a title above it. */
 export const isKnownHeader = (header: string) => EXACT.has(compact(header)) || Boolean(containedField(header))
 

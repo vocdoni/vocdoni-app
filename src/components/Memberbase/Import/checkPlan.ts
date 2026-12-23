@@ -253,7 +253,7 @@ export const buildCheckPlan = ({ report, verdicts, answers, memberTotal }: Check
     }
 
     if (verdict.status === 'new') groups.new.push({ row, verdict })
-    // The server also marks a row changed for the labels it lacks: with no field to change, it is unchanged
+    // A row that only gains labels comes back unchanged, never changed: the server leaves the status to the fields
     else if (verdict.status === 'changed' && verdict.changes?.length) groups.changed.push({ row, verdict })
     else groups.unchanged.push({ row, verdict })
     send.push(sendRow(row, drop))
