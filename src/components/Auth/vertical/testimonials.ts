@@ -233,6 +233,18 @@ export const useAuthTestimonials = (): AuthTestimonial[] => {
       verticals: ['universities-schools', 'associations'],
       logo: 'afa_collserola',
     },
+    {
+      id: 'gob',
+      author: 'Tonina Siquier',
+      position: t('testimonials.gob.position', { defaultValue: 'Vice-president' }),
+      company: 'GOB Mallorca',
+      quote: t('testimonials.gob.text', {
+        defaultValue:
+          'At GOB it was the first time we enabled online voting for the general assembly. We ran a hybrid vote: members could vote online in the days before or in person on the day of the assembly. Vocdoni made both the logistics and participation easier for us, and the technical support was first-rate. The experience has been very positive and we will do it again.',
+      }),
+      verticals: ['associations'],
+      logo: 'gob',
+    },
   ]
 }
 
