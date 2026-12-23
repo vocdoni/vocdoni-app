@@ -818,12 +818,12 @@
       "email": "Correu",
       "firstname": "Nom",
       "labels": "Etiquetes",
-      "member_number": "Número de soci",
+      "member_number": "Número de membre",
       "national_id": "DNI o NIE",
       "on_file": "Desat (ocult per privacitat)",
       "password": "Contrasenya",
       "phone": "Mòbil",
-      "surname": "Cognom",
+      "surname": "Cognoms",
       "weight": "Poder de votació (Pes)"
     },
     "import": {
