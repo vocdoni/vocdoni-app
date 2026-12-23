@@ -108,7 +108,9 @@ const ImportUndoLine = ({ record, undo, hadLabels, undoableUntil, layout = 'line
   }
 
   const when = undoableUntil
-    ? new Intl.DateTimeFormat(i18n.language, { dateStyle: 'long', timeStyle: 'short' }).format(new Date(undoableUntil))
+    ? new Intl.DateTimeFormat(i18n.resolvedLanguage, { dateStyle: 'long', timeStyle: 'short' }).format(
+        new Date(undoableUntil)
+      )
     : null
   const undoButton = (
     <Button size='sm' variant='outline' onClick={() => setUndoOpen(true)}>
