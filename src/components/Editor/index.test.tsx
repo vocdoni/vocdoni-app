@@ -58,6 +58,15 @@ describe('Editor', () => {
     expect(screen.getByRole('textbox', { name: 'Add a description...' })).toBeInTheDocument()
   })
 
+  it('takes the type and the height of its text at size text', async () => {
+    render(<Editor variant='inline' size='text' defaultValue='Hello' />)
+
+    const textbox = screen.getByRole('textbox')
+    await waitFor(() => expect(textbox).toHaveTextContent('Hello'))
+    expect(textbox).toHaveStyle({ height: 'var(--chakra-sizes-auto)' })
+    expect(textbox.querySelector('p')).toHaveStyle({ fontSize: 'inherit', lineHeight: 'inherit' })
+  })
+
   // Each floating toolbar listens to every selection change in the document: with one per editor, a form with
   // many editors ran all of them on each caret move
   it('runs the floating toolbars only for the focused editor', async () => {

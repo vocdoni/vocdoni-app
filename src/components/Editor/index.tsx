@@ -18,7 +18,7 @@ import { TableCellNode, TableNode, TableRowNode } from '@lexical/table'
 import { $getRoot } from 'lexical'
 import { FocusEvent, useState } from 'react'
 
-import editor from '~theme/editor'
+import editor, { inheritedParagraph } from '~theme/editor'
 import { FloatingLinkEditorPlugin, FloatingTextFormatToolbarPlugin } from './plugins'
 import MarkdownValuePlugin from './plugins/MarkdownValuePlugin'
 import OnChangeMarkdown from './plugins/OnChangeMarkdown'
@@ -35,6 +35,8 @@ type EditorProps = {
   defaultValue?: string
   value?: string
   variant?: TextareaProps['variant']
+  /** `text`: as tall as its lines and in the type of its place, for a text typed where it is read. */
+  size?: 'text'
   padding?: TextareaProps['padding']
 }
 
@@ -77,6 +79,7 @@ const MarkdownEditor = (props: EditorProps) => {
     const next = event.relatedTarget
     if (next && !event.currentTarget.contains(next)) setHasFocus(false)
   }
+  const isText = props.size === 'text'
   const isUnstyled = props.variant === ('unstyled' as EditorProps['variant'])
   const recipe = useRecipe({ key: 'textarea' })
   const textareaStyles = isUnstyled ? undefined : recipe(props)
@@ -93,10 +96,10 @@ const MarkdownEditor = (props: EditorProps) => {
                 aria-label={props.ariaLabel ?? props.placeholder}
                 overflow='auto'
                 role='textbox'
-                minH='[30px]'
+                minH={isText ? '0' : '[30px]'}
                 w='full'
-                h='full'
-                css={[textareaStyles, editor]}
+                h={isText ? 'auto' : 'full'}
+                css={[textareaStyles, editor, isText && inheritedParagraph]}
               />
             </Box>
           }

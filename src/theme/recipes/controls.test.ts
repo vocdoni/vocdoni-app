@@ -201,6 +201,19 @@ describe('input and textarea', () => {
   it('has a 76px minimum height', () => {
     expect(layer(textarea({})).minHeight).toBe('var(--chakra-sizes-control-area)')
   })
+
+  it('keeps no empty room under an inline text', () => {
+    expect(layer(textarea({ variant: 'inline' })).minHeight).toBe('var(--chakra-sizes-0)')
+  })
+
+  it('is as tall as its text, in the type of its place, at size text', () => {
+    const inherited = { fontSize: 'inherit', lineHeight: 'inherit', paddingBlock: 'var(--chakra-spacing-0)' }
+    expect(layer(input({ variant: 'inline', size: 'text' }))).toMatchObject({
+      ...inherited,
+      height: 'var(--chakra-sizes-auto)',
+    })
+    expect(layer(textarea({ variant: 'inline', size: 'text' }))).toMatchObject(inherited)
+  })
 })
 
 describe('checkbox, radio and switch', () => {
