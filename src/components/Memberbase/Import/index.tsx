@@ -1,7 +1,7 @@
-import { Box, Button, Flex, Icon, Link, Stack, VisuallyHidden } from '@chakra-ui/react'
+import { Box, Button, Flex, Stack, VisuallyHidden } from '@chakra-ui/react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { generatePath, Link as RouterLink, useBlocker, useNavigate, useSearchParams } from 'react-router'
+import { generatePath, useBlocker, useNavigate, useSearchParams } from 'react-router'
 import { useOrganization } from '@vocdoni/react-components'
 import { ApiError, apiErrorDetails, ErrorCode } from '~components/Auth/api'
 import { useAuth } from '~components/Auth/useAuth'
@@ -16,8 +16,8 @@ import { useToast } from '~components/Toast'
 import { ConfirmDialog } from '~components/ui/ConfirmDialog'
 import { PageSection } from '~components/ui/PageContainer'
 import { PageSubtitle, PageTitle } from '~components/ui/PageTitle'
+import { RouteBreadcrumb } from '~src/router/crumbs'
 import { Routes } from '~routes'
-import { ChevronLeftIcon } from '~theme/icons'
 import { useMembersCount } from '~src/queries/members'
 import { type MemberCheckRow, useCheckMembers, useImportMembers } from '~queries/member-imports'
 import { type MemberLabel, useCreateLabel, useDeleteLabel, useLabels } from '~src/queries/labels'
@@ -713,12 +713,7 @@ export const MembersImport = () => {
     <PageSection data-step={step} w='full'>
       <Stack gap='6'>
         <Stack gap='3'>
-          <Link asChild variant='back'>
-            <RouterLink to={membersListPath}>
-              <Icon as={ChevronLeftIcon} display={{ lg: 'none' }} />
-              {t('memberbase.title', { defaultValue: 'Members' })}
-            </RouterLink>
-          </Link>
+          <RouteBreadcrumb />
           <Flex direction={{ base: 'column', md: 'row' }} justify='space-between' align={{ md: 'flex-end' }} gap='3'>
             <Box minW='0'>
               <PageTitle ref={title} tabIndex={-1}>

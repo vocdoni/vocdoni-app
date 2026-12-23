@@ -7,6 +7,7 @@ import { setReactProvidersMock } from '~src/test-utils-react-providers-mock'
 import type { MemberCheckRow } from '~queries/member-imports'
 import type { MemberLabel } from '~src/queries/labels'
 import { hashMemberPasswords } from '~utils/member-password'
+import { crumb } from '~src/router/crumbs'
 import { MembersImport } from './index'
 
 const members = vi.hoisted(() => ({
@@ -136,9 +137,14 @@ const MembersStub = () => (
 const renderWizard = (url = '/admin/memberbase/import?returnTo=/admin/processes/create') => {
   const router = createTestMemoryRouter(
     [
-      { path: '/admin/memberbase/import', element: <MembersImport /> },
-      { path: '/admin/processes/create', element: <h1>Draft</h1> },
-      { path: '/admin/memberbase/members/:page?', element: <MembersStub /> },
+      {
+        handle: crumb(() => 'Members', '/admin/memberbase/members/1'),
+        children: [
+          { path: '/admin/memberbase/import', element: <MembersImport />, handle: crumb(() => 'Add members') },
+          { path: '/admin/processes/create', element: <h1>Draft</h1> },
+          { path: '/admin/memberbase/members/:page?', element: <MembersStub /> },
+        ],
+      },
     ],
     { initialEntries: [url] }
   )
@@ -205,6 +211,22 @@ describe('MembersImport', () => {
     revert.mutate.mockReset()
     revert.set({ isPending: false, data: undefined, error: null })
     track.mockReset()
+  })
+
+  it('shows the trail from Members on the upload and check steps', async () => {
+    const user = userEvent.setup()
+    renderWizard()
+
+    const trail = screen.getByRole('navigation', { name: 'Breadcrumb' })
+    expect(within(trail).getByRole('link', { name: 'Members' })).toBeInTheDocument()
+    expect(within(trail).getByText('Add members')).toHaveAttribute('aria-current', 'page')
+
+    await upload(user)
+    await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(1))
+
+    const checkTrail = screen.getByRole('navigation', { name: 'Breadcrumb' })
+    expect(within(checkTrail).getByText('Add members')).toHaveAttribute('aria-current', 'page')
   })
 
   it('imports a file from upload to receipt', async () => {

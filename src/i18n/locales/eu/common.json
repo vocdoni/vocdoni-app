@@ -1454,6 +1454,9 @@
     "title": "Menua"
   },
   "name": "Izena",
+  "navigation": {
+    "breadcrumb": "Nabigazio-bidea"
+  },
   "need_help": {
     "description": "Laguntza behar duzu zure lehen bozketa-prozesuarekin? Ikusi tutorial hau edo antolatu dei bat.",
     "title": "Lehen urratsak"

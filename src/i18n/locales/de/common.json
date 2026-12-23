@@ -1454,6 +1454,9 @@
     "title": "Menü"
   },
   "name": "Name",
+  "navigation": {
+    "breadcrumb": "Navigationspfad"
+  },
   "need_help": {
     "description": "Benötigst du Hilfe bei deinem ersten Abstimmungsprozess? Schau dir dieses Tutorial an oder vereinbare einen Anruf.",
     "title": "Erste Schritte"

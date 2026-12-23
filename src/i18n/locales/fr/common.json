@@ -1553,6 +1553,9 @@
     "title": "Menu"
   },
   "name": "Nom",
+  "navigation": {
+    "breadcrumb": "Fil d’Ariane"
+  },
   "need_help": {
     "description": "Avez-vous besoin d'aide pour votre premier processus de vote ? Regardez ce tutoriel ou réservez un appel.",
     "title": "Premiers pas"

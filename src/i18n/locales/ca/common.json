@@ -1553,6 +1553,9 @@
     "title": "Menú"
   },
   "name": "Nom",
+  "navigation": {
+    "breadcrumb": "Ruta de navegació"
+  },
   "need_help": {
     "description": "Necessites ajuda amb el teu primer procés de votació? Mira aquest tutorial o programa una trucada.",
     "title": "Primers passos"

@@ -1454,6 +1454,9 @@
     "title": "Menu"
   },
   "name": "Name",
+  "navigation": {
+    "breadcrumb": "Breadcrumb"
+  },
   "need_help": {
     "description": "Do you need some help with your first voting process? Watch this tutorial or schedule a call.",
     "title": "First steps"
