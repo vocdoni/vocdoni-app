@@ -55,7 +55,7 @@ Env is runtime-injected (see `src/app-env-build.ts`), so a single Docker image w
    (`Members/ViewHeader.tsx`), and the import wizard: the column names and sample values (`Import/MatchStep.tsx`), the
    check step's review cards and member tables (`Import/CheckReviewCard.tsx`, `Import/CheckMembers.tsx`), the file
    name and the header row picker (`Import/FileSummary.tsx`), a column's labels (`Import/ColumnLabelsPanel.tsx`), the
-   failed rows tables (`Import/DoneStep.tsx`), the undo dialog's list, which names labels
+   failed rows tables (`Import/DoneStep.tsx`), the undo dialog's description, which names the file, and its list of labels
    (`Import/UndoImportDialog.tsx`), and the progress banner's error list (`Import/ImportProgress.tsx`), which quotes
    offending rows. Member search and the add/edit member form are covered by `maskAllInputs`. Surrounding
    chrome — tabs, headings, buttons, counts, group names — stays visible, so replays remain usable.
