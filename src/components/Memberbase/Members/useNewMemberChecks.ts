@@ -16,7 +16,7 @@ type CheckedField = 'memberNumber' | 'email' | 'nationalId'
 
 // What the new member's form shows and blocks from the members already there. Lookups run after a blur, once the
 // typing has paused. A failed lookup says nothing and blocks nothing.
-export const useNewMemberChecks = (methods: MemberForm['methods']) => {
+export const useNewMemberChecks = (methods: MemberForm['methods'], isSaving: () => boolean) => {
   const { t } = useTranslation()
   const nextNumber = useNextMemberNumber()
   const fetchDuplicates = useFetchMemberDuplicates()
@@ -65,10 +65,14 @@ export const useNewMemberChecks = (methods: MemberForm['methods']) => {
     // The field error after a blur; the save checks the number again, awaited, in validateNumber
     numberTakenMessage: numberMember ? numberTakenMessage(values.memberNumber.trim(), numberMember) : undefined,
     // Awaited on submit, so a save that comes before the blur lookup (Enter in the field) is still blocked.
-    // A failed lookup lets the save through.
+    // A failed lookup lets the save through. Typing checks only the blur lookup, so it does not post per keystroke.
     validateNumber: async (value: string) => {
       const number = value?.trim()
       if (!number) return true
+      if (!isSaving()) {
+        const typed = duplicateOf('memberNumber', number)
+        return typed ? numberTakenMessage(number, typed) : true
+      }
       try {
         const lookupNumber: DuplicateLookup = { memberNumber: number }
         const { duplicates: found } = await fetchDuplicates(lookupNumber)

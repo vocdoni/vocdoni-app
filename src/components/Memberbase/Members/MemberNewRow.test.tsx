@@ -39,6 +39,8 @@ const checksState = vi.hoisted(() => ({
   duplicates: [] as { member: { id: string; name: string; surname: string }; matchedBy: string[] }[],
   // Holds the lookup open until it resolves, to test a save while the save's own number check runs
   lookupGate: undefined as Promise<void> | undefined,
+  // The member numbers a lookup was sent for, in order
+  numberLookups: [] as string[],
 }))
 vi.mock('~src/queries/labels', () => ({
   useLabels: () => ({ data: { labels: checksState.labels, max: 10 } }),
@@ -52,6 +54,7 @@ vi.mock('~src/queries/member-imports', () => ({
     data: enabled ? { duplicates: duplicatesFor(lookup) } : undefined,
   }),
   useFetchMemberDuplicates: () => async (lookup: Record<string, string | undefined>) => {
+    if (lookup.memberNumber) checksState.numberLookups.push(lookup.memberNumber)
     await checksState.lookupGate
     return { duplicates: duplicatesFor(lookup) }
   },
@@ -680,6 +683,25 @@ describe('MemberNewForm duplicates', () => {
 
     expect(await screen.findByText('0058 is already the number of Marc Serra Pons.')).toBeVisible()
     expect(addMutate).not.toHaveBeenCalled()
+  })
+
+  it('checks a taken number on blur after a refused save, not on every keystroke', async () => {
+    const user = userEvent.setup()
+    checksState.duplicates = [{ member: MARC, matchedBy: ['memberNumber'] }]
+    render(<MemberNewForm onClose={vi.fn()} />)
+
+    await user.type(await nameField(), 'Ada')
+    const number = await screen.findByLabelText(/^Member number/)
+    await user.type(number, '0058')
+    fireEvent.submit(number.closest('form')!)
+    expect(await screen.findByText('0058 is already the number of Marc Serra Pons.')).toBeVisible()
+    checksState.numberLookups = []
+
+    await user.type(number, '123')
+    expect(checksState.numberLookups).toEqual([])
+
+    await user.tab()
+    expect(checksState.numberLookups).toEqual([])
   })
 
   it('shows a national ID hint, and drops it once the ID is edited', async () => {

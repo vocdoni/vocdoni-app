@@ -54,7 +54,7 @@ export const MemberNewForm = ({ onClose, actionRef, onEditsChange, narrowed = fa
   })
   const { methods, formId, isSubmitting, saving, submitOnce, hasChanges } = form
   const busy = isSubmitting || saving
-  const checks = useNewMemberChecks(methods)
+  const checks = useNewMemberChecks(methods, form.isSaving)
   const toggleLabel = (labelId: string) =>
     setLabelIds((current) =>
       current.includes(labelId) ? current.filter((id) => id !== labelId) : [...current, labelId]

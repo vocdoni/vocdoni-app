@@ -472,6 +472,7 @@ export const useMemberForm = ({
     isSubmitting,
     saving,
     submitOnce,
+    isSaving: () => saveInFlight.current,
     hasChanges,
     fieldValidations,
     hadPhone,
