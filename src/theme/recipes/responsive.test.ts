@@ -65,9 +65,9 @@ describe('responsive controls', () => {
     expect(system.token('radii.xl')).toBe('12px')
   })
 
-  it('keeps the top of a sheet around a picture within reach when it is taller than the screen', () => {
-    const { content } = Dialog.variants?.size?.picture as { content: Record<string, unknown> }
-    expect(content.mdDown).toEqual({ mt: 'auto' })
+  it('keeps the top of a sheet within reach when it is taller than the screen', () => {
+    const { content } = Dialog.variants?.placement?.center as { content: { mdDown: Record<string, unknown> } }
+    expect(content.mdDown.mt).toBe('auto')
   })
 })
 
