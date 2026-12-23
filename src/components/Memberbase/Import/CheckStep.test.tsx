@@ -548,6 +548,54 @@ describe('CheckStep', () => {
     expect(callbacks.onSubmit).not.toHaveBeenCalled()
   })
 
+  it('does not import on Enter in a field of the step', async () => {
+    const user = userEvent.setup()
+    const { callbacks } = setup({
+      records: [{ name: 'A', email: 'a@x.org' }],
+      verdicts: [verdict('new')],
+      labelsBox: <input aria-label='Label name' />,
+    })
+
+    await user.type(screen.getByRole('textbox', { name: 'Label name' }), '{Enter}')
+    expect(callbacks.onSubmit).not.toHaveBeenCalled()
+  })
+
+  it('does not import on Enter on a group tile', async () => {
+    const user = userEvent.setup()
+    const { callbacks } = setup({
+      records: [{ name: 'A', email: 'a@x.org' }],
+      verdicts: [verdict('new')],
+    })
+
+    screen.getByRole('radio', { name: /^To review/ }).focus()
+    await user.keyboard('{Enter}')
+    expect(callbacks.onSubmit).not.toHaveBeenCalled()
+  })
+
+  it('keeps a row imported without a value in To review when the tile is picked', async () => {
+    const user = userEvent.setup()
+    const records = [{ name: 'Ana', surname: 'Fix', email: 'bad' }]
+    const verdicts = [verdict('new')]
+    const answers: CheckAnswers = { keeps: {}, without: { 0: ['email'] }, out: new Set() }
+    const { callbacks } = setup({ records, verdicts, answers })
+
+    await user.click(screen.getByRole('radio', { name: /^To review/ }))
+    expect(screen.getByText('Imported without email')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Look at it again' }))
+    expect(callbacks.onWithout).toHaveBeenCalledWith(0, 'email', false)
+  })
+
+  it('shows no email, not the value the row was imported without, in New', async () => {
+    setup({
+      records: [{ name: 'Ana', surname: 'Fix', email: 'bad' }],
+      verdicts: [verdict('new')],
+      answers: { keeps: {}, without: { 0: ['email'] }, out: new Set() },
+    })
+
+    expect(await screen.findByText('No email')).toBeInTheDocument()
+    expect(screen.queryByText('bad')).not.toBeInTheDocument()
+  })
+
   it('shows the rules that apply to the file', async () => {
     setup({
       records: [{ name: 'A', email: 'a@x.org' }],

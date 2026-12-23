@@ -147,6 +147,10 @@ export const CheckStep = ({
   })
 
   const byRow = new Map(plan.groups.review.map((item) => [item.row, item]))
+  // A row imported without values keeps its answer after it leaves review, so the answer survives a tile switch
+  const droppedByRow = new Map(
+    plan.send.filter((send) => send.drop?.length).map((send) => [send.row, send.drop!] as const)
+  )
   const groupOf = (row: number) => report.duplicates.find((duplicate) => duplicate.rows.includes(row))
   const rowNumber = (row: number) => table.rowNumbers[row]
 
@@ -157,7 +161,7 @@ export const CheckStep = ({
         .filter((duplicate) => duplicate.rows.some((row) => byRow.has(row)))
         .map((duplicate) => duplicate.id)
     )
-    const rows = [...new Set([...byRow.keys(), ...answered.keys()])].sort((a, b) => a - b)
+    const rows = [...new Set([...byRow.keys(), ...answered.keys(), ...droppedByRow.keys()])].sort((a, b) => a - b)
     const entries: ReviewEntry[] = []
     const emitted = new Set<string>()
     for (const row of rows) {
@@ -176,6 +180,8 @@ export const CheckStep = ({
         }
       }
       if (item) entries.push({ kind: 'row', row, item })
+      else if (droppedByRow.has(row))
+        entries.push({ kind: 'row', row, answer: { kind: 'without', fields: droppedByRow.get(row)! } })
       else if (answered.has(row)) entries.push({ kind: 'row', row, answer: answered.get(row) })
     }
     return entries
@@ -263,18 +269,15 @@ export const CheckStep = ({
     return lines[field]
   }
 
+  // The answer is kept by the parent and read back through the plan, so nothing is stored here
   const withoutRow = (row: number, field: DroppableField, without: boolean) => {
     onWithout(row, field, without)
-    const held = answered.get(row)
-    const fields = held?.kind === 'without' ? held.fields : []
+    setPicked(group)
     if (without) {
-      answer(row, { kind: 'without', fields: [...new Set([...fields, field])] })
       setStatus({ text: withoutLine(row, field), tone: 'done' })
       focusCardAfter(row)
       return
     }
-    const rest = fields.filter((value) => value !== field)
-    answer(row, rest.length > 0 ? { kind: 'without', fields: rest } : null)
     setStatus({
       text: t('members.import.check.status_checked', {
         row: rowNumber(row),
@@ -675,9 +678,14 @@ export const CheckStep = ({
       )
     })
   } else {
+    // A value the row is imported without shows as missing, as it will be in Members
+    const shownRecords = records.map((record, row) => {
+      const drop = droppedByRow.get(row)
+      return drop ? { ...record, ...Object.fromEntries(drop.map((field) => [field, ''])) } : record
+    })
     const members = {
       table,
-      records,
+      records: shownRecords,
       rows: memberPage,
       title: groupCopy[group].title,
       labelOf,
@@ -706,15 +714,7 @@ export const CheckStep = ({
   )
 
   return (
-    <Stack
-      as='form'
-      gap='5'
-      onSubmit={(event) => {
-        event.preventDefault()
-        // An unavailable submit is aria-disabled, not disabled, so it can still be clicked: the guard is here
-        if (canSubmit) onSubmit()
-      }}
-    >
+    <Stack gap='5'>
       {checkError ? (
         <Stack gap='3'>
           <ListStateAlert
@@ -822,7 +822,19 @@ export const CheckStep = ({
         </>
       )}
 
-      <Flex direction={{ base: 'column-reverse', md: 'row' }} justify='flex-end' align={{ md: 'center' }} gap='3'>
+      {/* Only the footer is a form: Enter in the review list or the labels must not start the import */}
+      <Flex
+        as='form'
+        direction={{ base: 'column-reverse', md: 'row' }}
+        justify='flex-end'
+        align={{ md: 'center' }}
+        gap='3'
+        onSubmit={(event) => {
+          event.preventDefault()
+          // An unavailable submit is aria-disabled, not disabled, so it can still be clicked: the guard is here
+          if (canSubmit) onSubmit()
+        }}
+      >
         <Flex gap='1.5' align='center' me={{ md: 'auto' }}>
           <Icon as={ShieldCheckIcon} color='fg.success' aria-hidden />
           <Text textStyle='body-sm' color='fg.muted'>
