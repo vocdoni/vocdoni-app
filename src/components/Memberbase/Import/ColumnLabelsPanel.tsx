@@ -60,6 +60,19 @@ export const ColumnLabelsPanel = ({ max, column, picked, onChange }: ColumnLabel
   return (
     <Card.Root variant='sunken' size='sm' gap='3'>
       <Text textStyle='body-sm' color='fg.muted'>
+        {column.remaining > 0
+          ? t('members.import.labels.column_slots', {
+              count: column.remaining,
+              max,
+              defaultValue_one: 'You can create 1 more label, up to {{max}} in all.',
+              defaultValue_other: 'You can create {{count}} more labels, up to {{max}} in all.',
+            })
+          : t('members.import.labels.column_slots_none', {
+              max,
+              defaultValue: 'You have reached {{max}} labels, the most there can be.',
+            })}
+      </Text>
+      <Text textStyle='body-sm' color='fg.muted'>
         {t('members.import.labels.column_intro', {
           defaultValue: 'Tick the values to turn them into labels. The values left unticked get no label.',
         })}
@@ -115,14 +128,6 @@ export const ColumnLabelsPanel = ({ max, column, picked, onChange }: ColumnLabel
           </Text>
         </Flex>
       )}
-      <Text textStyle='caption' color='fg.subtle'>
-        {t('members.import.labels.slots', {
-          count: column.remaining,
-          max,
-          defaultValue_one: '1 of {{max}} labels free',
-          defaultValue_other: '{{count}} of {{max}} labels free',
-        })}
-      </Text>
     </Card.Root>
   )
 }

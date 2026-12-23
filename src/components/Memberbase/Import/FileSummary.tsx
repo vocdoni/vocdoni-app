@@ -158,7 +158,7 @@ export const FileSummary = ({ table, action, headerRow, skipped }: FileSummaryPr
         </Stack>
         {headerRow && (
           <Button size='sm' variant='outline' aria-expanded={choosingRow} onClick={() => setChoosingRow(!choosingRow)}>
-            {t('members.import.header.change', { defaultValue: 'Change the header row' })}
+            {t('members.import.header.change', { defaultValue: 'Change the row with the column names' })}
           </Button>
         )}
         {skipped && (

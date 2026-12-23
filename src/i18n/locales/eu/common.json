@@ -1028,7 +1028,7 @@
       },
       "failed": "Ezin izan da inportazioa hasi",
       "header": {
-        "change": "Aldatu goiburuko errenkada",
+        "change": "Aldatu zutabeen izenak dituen errenkada",
         "empty": "hutsik",
         "intro": "Markatu zutabe-izenak dituen errenkada. {{row}}. errenkada aukeratu dugu, zutabeetan izenak dituen lehena delako. Markatzen duzun errenkadaren gainean dagoena ez da kontuan hartzen.",
         "label": "Zutabe-izenen errenkada",
@@ -1046,6 +1046,9 @@
         "column_intro": "Markatu balioak etiketa bihurtzeko. Markatu gabeko balioek ez dute etiketarik izango.",
         "column_more_one": "Eta beste {{count}} balio, kide gutxirekin. Ez du etiketarik izango.",
         "column_more_other": "Eta beste {{count}} balio, kide gutxirekin. Ez dute etiketarik izango.",
+        "column_slots_one": "1 etiketa gehiago sor dezakezu, guztira {{max}} arte.",
+        "column_slots_other": "{{count}} etiketa gehiago sor ditzakezu, guztira {{max}} arte.",
+        "column_slots_none": "{{max}} etiketara iritsi zara, gehieneko kopurua.",
         "column_values": "Zutabe honen balioak",
         "create_failed": "Ez da ezer inportatu. Ezin izan da etiketa bat sortu.",
         "name": "Etiketa berriaren izena",
