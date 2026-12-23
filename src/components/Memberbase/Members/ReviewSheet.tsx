@@ -130,11 +130,12 @@ export const ReviewSheet = ({ item, onClose, onAnswered, finalFocusEl }: ReviewS
         ? t('members.review.answer_same_renamed_password', {
             file: newName,
             defaultValue:
-              'They will be called {{file}}. The file’s values replace theirs, except the password: theirs is kept. Empty cells erase nothing.',
+              'The member is renamed {{file}}. The file’s values replace the current ones, except the password, which is kept. Empty cells erase nothing.',
           })
         : t('members.review.answer_same_renamed', {
             file: newName,
-            defaultValue: 'They will be called {{file}} and get the details from the file. Empty cells erase nothing.',
+            defaultValue:
+              'The member is renamed {{file}} and gets the details from the file. Empty cells erase nothing.',
           })
     }
     return row.member.hasPassword

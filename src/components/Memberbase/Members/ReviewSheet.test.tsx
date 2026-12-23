@@ -380,7 +380,7 @@ describe('ReviewSheet answers', () => {
 
     expect(
       screen.getByText(
-        'They will be called Ona Sala Prat. The file’s values replace theirs, except the password: theirs is kept. Empty cells erase nothing.'
+        'The member is renamed Ona Sala Prat. The file’s values replace the current ones, except the password, which is kept. Empty cells erase nothing.'
       )
     ).toBeInTheDocument()
   })
@@ -450,7 +450,7 @@ describe('ReviewSheet answers say what they do', () => {
     await screen.findByRole('radio', { name: /Anna Vidal/ })
 
     expect(screen.getByRole('button', { name: 'Yes, it’s the same member' })).toHaveAccessibleDescription(
-      'They will be called Ona Sala Prat and get the details from the file. Empty cells erase nothing.'
+      'The member is renamed Ona Sala Prat and gets the details from the file. Empty cells erase nothing.'
     )
   })
 
