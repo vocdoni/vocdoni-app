@@ -54,6 +54,7 @@ export const FacetList = defineSlotRecipe({
       boxSize: 'icon.sm',
       color: 'fg.subtle',
       '& svg': { boxSize: 'full' },
+      '&[data-tone=warning]': { color: 'fg.warning' },
     },
     itemLabel: {
       flex: '1',
@@ -64,6 +65,7 @@ export const FacetList = defineSlotRecipe({
       flexShrink: 0,
       textStyle: 'figure',
       color: 'fg.subtle',
+      '&[data-tone=warning]': { color: 'fg.warning' },
     },
     editRow: {
       display: 'flex',
