@@ -240,6 +240,12 @@ describe('sameFraming', () => {
     expect(isSame(more)).toBe(false)
   })
 
+  it('sees a zoom that leaves the corner of the cut where it was', () => {
+    const inCorner = (zoom: number) => ({ x: 0, y: 0, zoom })
+    expect(sameFraming(image, OPTION_IMAGE_RATIO, inCorner(1.25), inCorner(1.2505))).toBe(true)
+    expect(sameFraming(image, OPTION_IMAGE_RATIO, inCorner(1.25), inCorner(1.252))).toBe(false)
+  })
+
   it('does not care about a position that the edge hides', () => {
     const at = (x: number) => ({ x, y: 0.5, zoom: 1 })
     expect(sameFraming(image, OPTION_IMAGE_RATIO, at(0.1), at(0.9))).toBe(true)
