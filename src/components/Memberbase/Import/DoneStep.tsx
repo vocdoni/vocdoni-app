@@ -29,7 +29,6 @@ export type ImportedLabel = { id: string; name: string; members: number; created
 export type NextAction = 'return' | 'members' | 'new_members' | 'import_view' | 'review' | 'labelled'
 
 // The backend's own words for a failed import's rollback, in the job's errors
-const ROLLING_BACK = 'import failed and is being rolled back'
 const KEPT_MEMBER = /^member (\S+) was edited after the import/
 
 type DoneStepProps = {
@@ -214,11 +213,15 @@ export const DoneStep = ({
   // The members a rollback left as they are, named by the members lists already cached: the job's errors carry only ids
   const keptMembers = job.errors.flatMap((error) => error.match(KEPT_MEMBER)?.[1] ?? [])
   const keptNameById = useCachedMemberNames(keptMembers)
-  // The upsert job is all or nothing: a failed job wrote no row, so the file can be sent again, once its rollback
-  // has settled. The job's first error says whether the rollback is still running, and the errors name the members it
-  // left as they are.
+  // The job's errors are read once it ends, so they are read again when the record settles and the rollback is over
+  const recordStatus = record.data?.status
+  useEffect(() => {
+    if (job.failed && recordStatus && recordStatus !== 'running') void job.refetch()
+  }, [job.failed, recordStatus])
+  // A failed job wrote no row, so the file can be sent again once its rollback has settled. The record stays running
+  // until then, and the job's errors name the members the rollback left as they are.
   if (job.failed) {
-    const rollingBack = job.errors[0]?.startsWith(ROLLING_BACK) ?? false
+    const rollingBack = recordStatus === 'running'
     const keptNames = keptMembers.map((id) => keptNameById.get(id))
     const namesKnown = keptNames.length > 0 && keptNames.every(Boolean)
     return (
@@ -240,7 +243,7 @@ export const DoneStep = ({
               <Text color='fg.muted'>
                 {t('members.import.done.failed_kept_named', {
                   defaultValue:
-                    'The import failed and was rolled back, except these members you edited meanwhile, which are left as they are:',
+                    'The import failed and was rolled back, except these members. They were left as they are: each was edited after the import, is signed for in a vote, or duplicates a census voter:',
                 })}
               </Text>
               {keptNames.map((name, index) => (
@@ -255,9 +258,9 @@ export const DoneStep = ({
                 count: keptMembers.length,
                 formattedCount: format(keptMembers.length),
                 defaultValue_one:
-                  'The import failed and was rolled back, except 1 member you edited meanwhile, which is left as it is.',
+                  'The import failed and was rolled back, except 1 member. It was left as it is: it was edited after the import, is signed for in a vote, or duplicates a census voter.',
                 defaultValue_other:
-                  'The import failed and was rolled back, except {{formattedCount}} members you edited meanwhile, which are left as they are.',
+                  'The import failed and was rolled back, except {{formattedCount}} members. They were left as they are: each was edited after the import, is signed for in a vote, or duplicates a census voter.',
               })}
             </Text>
           ) : (

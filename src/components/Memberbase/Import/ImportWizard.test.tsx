@@ -32,6 +32,8 @@ const members = vi.hoisted(() => ({
 const track = vi.hoisted(() => vi.fn())
 // Stable, as react-query's refetch is: the hook re-reads the record once per error
 const refetch = vi.hoisted(() => vi.fn(() => Promise.resolve()))
+// Re-renders the wizard when a test changes the import record, as a poll of the record does
+const recordListeners = vi.hoisted(() => new Set<() => void>())
 
 // The undo's request state, set by the tests: the mock re-renders the wizard when it changes
 const revertListeners = vi.hoisted(() => new Set<() => void>())
@@ -70,7 +72,15 @@ vi.mock('~queries/member-imports', async (importOriginal) => {
     useCheckMembers: () => ({ mutateAsync: members.check, isPending: false }),
     useImportMembers: () => ({ mutateAsync: members.mutateAsync, isPending: false }),
     useImportRecord: () => ({
-      data: members.record,
+      data: useSyncExternalStore(
+        (listener: () => void) => {
+          recordListeners.add(listener)
+          return () => {
+            recordListeners.delete(listener)
+          }
+        },
+        () => members.record
+      ),
       refetch,
       isError: false,
     }),
@@ -2044,6 +2054,7 @@ describe('MembersImport', () => {
 
     it('says a failed import is still being undone, and offers no retry until its rollback settles', async () => {
       members.countAt = 0
+      members.record = record({ status: 'running' })
       members.job = {
         jobId: 'job-1',
         status: 'failed',
@@ -2059,6 +2070,36 @@ describe('MembersImport', () => {
       expect(screen.queryByText(/Nothing has changed/)).toBeNull()
       expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull()
       expect(screen.getByRole('button', { name: 'Back to members' })).toBeInTheDocument()
+    })
+
+    it('reads the final errors and offers a retry once the rollback settles', async () => {
+      members.countAt = 0
+      members.record = record({ status: 'running' })
+      members.job = {
+        jobId: 'job-1',
+        status: 'failed',
+        result: { added: 0, total: 2, progress: 0 },
+        errors: ['import failed and is being rolled back: E11000 duplicate key'],
+      }
+      const user = userEvent.setup()
+      renderWizard()
+      await importFile(user)
+      expect(await screen.findByText(/^The import failed and is still being undone\./)).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull()
+
+      members.refetch.mockClear()
+      members.record = record({ status: 'failed' })
+      members.job = {
+        jobId: 'job-1',
+        status: 'failed',
+        result: { added: 0, total: 2, progress: 0 },
+        errors: ['import failed and was rolled back: E11000 duplicate key'],
+      }
+      act(() => recordListeners.forEach((listener) => listener()))
+
+      expect(await screen.findByRole('button', { name: 'Try again' })).toBeInTheDocument()
+      expect(screen.queryByText(/still being undone/)).toBeNull()
+      expect(members.refetch).toHaveBeenCalledTimes(1)
     })
 
     it('names the members a rollback left as they are, and does not say nothing changed', async () => {
@@ -2078,7 +2119,7 @@ describe('MembersImport', () => {
       await importFile(user)
 
       expect(await screen.findByRole('heading', { name: 'It could not be imported' })).toBeInTheDocument()
-      expect(screen.getByText(/^The import failed and was rolled back, except these members you edited/)).toBeVisible()
+      expect(screen.getByText(/^The import failed and was rolled back, except these members\./)).toBeVisible()
       expect(screen.getByText('Ada Lovelace')).toBeInTheDocument()
       expect(screen.queryByText(/65f0a1/)).toBeNull()
       expect(screen.queryByText(/Nothing has changed/)).toBeNull()
@@ -2102,7 +2143,7 @@ describe('MembersImport', () => {
 
       expect(
         await screen.findByText(
-          'The import failed and was rolled back, except 1 member you edited meanwhile, which is left as it is.'
+          'The import failed and was rolled back, except 1 member. It was left as it is: it was edited after the import, is signed for in a vote, or duplicates a census voter.'
         )
       ).toBeInTheDocument()
       expect(screen.queryByText(/65f0a1/)).toBeNull()
