@@ -16,12 +16,13 @@ export const Breadcrumb = ({ label, items }: BreadcrumbProps) => {
   const styles = useSlotRecipe({ recipe: breadcrumbRecipe })()
   // A page with nothing above it has no trail.
   if (!items.some((item) => item.to)) return null
+  const firstLink = items.findIndex((item) => item.to)
 
   return (
     <Box as='nav' aria-label={label} css={styles.root}>
       <Box as='ol' css={styles.list}>
         {items.map((crumb, index) => (
-          <Box as='li' key={crumb.label} css={styles.item} data-current={crumb.to ? undefined : ''}>
+          <Box as='li' key={`${index}-${crumb.label}`} css={styles.item} data-current={crumb.to ? undefined : ''}>
             {index > 0 && (
               <Box as='span' css={styles.separator} aria-hidden>
                 /
@@ -30,7 +31,7 @@ export const Breadcrumb = ({ label, items }: BreadcrumbProps) => {
             {crumb.to ? (
               <chakra.a asChild css={styles.link}>
                 <RouterLink to={crumb.to}>
-                  {index === 0 && <Icon as={BackIcon} aria-hidden />}
+                  {index === firstLink && <Icon as={BackIcon} aria-hidden />}
                   <Box as='span' css={styles.label}>
                     {crumb.label}
                   </Box>

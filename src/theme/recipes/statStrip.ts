@@ -27,7 +27,7 @@ export const StatStrip = defineSlotRecipe({
       gap: '0.5',
       px: '4',
       py: '3',
-      '&:last-child:nth-child(odd)': { gridColumn: { base: 'span 2', md: 'auto' } },
+      '&:last-of-type:nth-of-type(odd)': { gridColumn: { base: 'span 2', md: 'auto' } },
     },
     value: {
       m: '0',
