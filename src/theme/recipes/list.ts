@@ -23,6 +23,7 @@ export const listSlotRecipe = defineSlotRecipe({
           listStylePosition: 'outside',
           paddingStart: '4',
         },
+        item: { _marker: { color: 'fg.subtle' } },
       },
     },
     size: {
