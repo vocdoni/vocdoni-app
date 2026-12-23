@@ -10,7 +10,7 @@ import {
 } from '~components/Pricing/payment-errors'
 import { useBuyRoomAction } from '~components/Pricing/useBuyRoomAction'
 import { useToast } from '~components/Toast'
-import { useGroup, useUpdateGroup } from '~src/queries/groups'
+import { useAllGroups, useUpdateGroup } from '~src/queries/groups'
 import { Member, useAddMembers, useEditMember, useInvalidateMembers, useRefetchMemberList } from '~src/queries/members'
 import { isValidMemberPassword } from '~utils/member-password'
 import { clearMemberDraft, saveMemberDraft, takeMemberDraft } from './memberDraft'
@@ -63,7 +63,9 @@ export const useMemberForm = ({
   const refetchMemberList = useRefetchMemberList()
   // A member added from a census joins it
   const { censusId } = useCensusParam()
-  const { data: census } = useGroup(censusId ?? '')
+  // The title only, from the groups list: a census fetch would load every member of it for each form opened
+  const { data: groups } = useAllGroups()
+  const census = groups?.censuses.find((group) => group.id === censusId)
   const [isRefreshing, setRefreshing] = useState(false)
   const [listSettled, setListSettled] = useState(false)
   // The stored phone is never returned, so the field starts blank and cannot show a clear as a

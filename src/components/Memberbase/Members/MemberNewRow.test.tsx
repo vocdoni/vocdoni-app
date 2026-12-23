@@ -60,8 +60,15 @@ vi.mock('~src/queries/member-imports', () => ({
   },
 }))
 const updateGroupMutateAsync = vi.hoisted(() => vi.fn(() => Promise.resolve()))
+const groupLookups = vi.hoisted(() => [] as string[])
 vi.mock('~src/queries/groups', () => ({
-  useGroup: () => ({ data: censusState.census ? { title: censusState.census.title } : undefined }),
+  useGroup: (groupId: string) => {
+    groupLookups.push(groupId)
+    return { data: censusState.census ? { title: censusState.census.title } : undefined }
+  },
+  useAllGroups: () => ({
+    data: { censuses: censusState.census ? [{ id: censusState.census.id, title: censusState.census.title }] : [] },
+  }),
   useUpdateGroup: () => ({ mutateAsync: updateGroupMutateAsync }),
 }))
 // The census the row is open in (?census=), read from the router in the app
@@ -752,6 +759,17 @@ describe('MemberNewForm census', () => {
     checksState.duplicates = []
     censusState.census = { id: 'c1', title: 'Board' }
     setReactProvidersMock({ useOrganization: () => ({ organization: { address: ORG } }) })
+  })
+
+  it('reads the census title from the groups list, without fetching the census', async () => {
+    const user = userEvent.setup()
+    groupLookups.length = 0
+    render(<MemberNewForm onClose={vi.fn()} />)
+    await user.type(await nameField(), 'Ada')
+    await user.click(screen.getByRole('button', { name: 'Save member' }))
+
+    await waitFor(() => expect(addMutate).toHaveBeenCalledTimes(1))
+    expect(groupLookups).not.toContain('c1')
   })
 
   it('adds the saved member to the census', async () => {
