@@ -591,10 +591,10 @@ export const MembersImport = () => {
     if (submitted?.jobId && getStoredImportJobId(account) === submitted.jobId) setStoredImportJobId(null, account)
   }, [currentAddress, submitted?.jobId])
 
-  const onNext = (next: NextAction) => {
+  const onNext = (next: NextAction, labelId?: string) => {
     trackAnalyticsEvent({ name: AnalyticsEvents.MembersImportNextClicked, props: { next } })
     if (next === 'return' && returnTo) navigate(returnTo)
-    else if (next === 'labelled' && submitted) navigate(membersLabelsPath(submitted.labels.map((label) => label.id)))
+    else if (next === 'labelled' && labelId) navigate(membersLabelsPath([labelId]))
     else if ((next === 'new_members' || next === 'import_view') && submitted)
       navigate(membersImportPath(submitted.importId))
     else if (next === 'review') navigate(membersReviewPath)

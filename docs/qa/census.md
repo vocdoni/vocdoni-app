@@ -193,8 +193,8 @@ members were removed." The page is titled "Add members" again, without the steps
 list, the labels box is closed: it shows only the checkbox "Label the members of this file" and "Optional". Tick it:
 "Which labels" and "Who gets them" open, the second with "All 11 members in the file are new". Tick "Board": "“Board”
 will be added to 11 members.", and the button reads "Import 11 new members and label 11 members". Press it: the result
-says "Labels: we added “Board” to 11 members.", the same figure as the button, and offers "Show the members with the
-label “Board”" → "Show the 11 new members": the list is headed "Import of `<date>`" with "twins.csv · `<time>`" under it
+says "Labels: we added “Board” to 11 members.", the same figure as the button, and offers "Show the members with
+“Board”" → "Show the 11 new members": the list is headed "Import of `<date>`" with "twins.csv · `<time>`" under it
 and holds the 11. Over the title, "All members" goes back to the whole list, and the list has no "Add members" button.
 At the end of the header: "It can be undone until `<when>`." with "Undo this import" → "Yes, undo it": toast "Import
 undone.", and the list is back on "All members" with 30 members. Undoing an import that held every member ends the same

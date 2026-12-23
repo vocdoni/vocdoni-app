@@ -44,7 +44,8 @@ type DoneStepProps = {
   /** The labels created for this import, by name: they stay when the import fails */
   createdLabels: string[]
   returnTo: ReturnToKind | null
-  onNext: (next: NextAction) => void
+  /** The label of a `labelled` action: its members list is filtered to that one label */
+  onNext: (next: NextAction, labelId?: string) => void
   /** The job failed before adding any row: the review is shown again, with the choices still made */
   onRetry: () => void
   /** Starts another file from the upload step */
@@ -603,22 +604,16 @@ export const DoneStep = ({
             {t('members.import.done.show_import', { defaultValue: 'See this import in Members' })}
           </Button>
         )}
-        {labels.length > 0 && (
-          <Link asChild variant='row-action-wrap'>
-            <button type='button' onClick={() => onNext('labelled')}>
+        {labels.map((label) => (
+          <Link key={label.id} asChild variant='row-action-wrap'>
+            <button type='button' onClick={() => onNext('labelled', label.id)}>
               {t('members.import.done.show_labelled', {
-                count: labels.length,
-                labels: quotedList(
-                  t,
-                  i18n.resolvedLanguage,
-                  labels.map((label) => label.name)
-                ),
-                defaultValue_one: 'Show the members with the label {{labels}}',
-                defaultValue_other: 'Show the members with the labels {{labels}}',
+                label: label.name,
+                defaultValue: 'Show the members with “{{label}}”',
               })}
             </button>
           </Link>
-        )}
+        ))}
         {failures.rows.length > 0 && (
           <Link asChild variant='row-action'>
             <button type='button' onClick={downloadFailures}>

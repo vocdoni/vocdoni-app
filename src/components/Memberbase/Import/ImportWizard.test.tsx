@@ -1388,7 +1388,7 @@ describe('MembersImport', () => {
         )
       )
 
-    it('says which labels the import put on how many members, and links to them', async () => {
+    it('says which labels the import put on how many members, and links to each one alone', async () => {
       members.labels = [socis]
       members.job = { jobId: 'job-1', status: 'completed', result: { added: 2, total: 2, progress: 100 }, errors: [] }
       const user = userEvent.setup()
@@ -1405,8 +1405,10 @@ describe('MembersImport', () => {
       expect(
         await screen.findByText('Labels: we added “Socis” to 2 members and “Lectores” (new) to 2 members.')
       ).toBeInTheDocument()
-      await user.click(screen.getByRole('button', { name: 'Show the members with the labels “Socis” and “Lectores”' }))
-      expect(await screen.findByText('?labels=l1%2Cnew-Lectores')).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Show the members with “Socis”' })).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /Show the members with the labels/ })).not.toBeInTheDocument()
+      await user.click(screen.getByRole('button', { name: 'Show the members with “Lectores”' }))
+      expect(await screen.findByText('?labels=new-Lectores')).toBeInTheDocument()
     })
 
     it('creates the label a column names before the import, and sends its id to each member', async () => {
