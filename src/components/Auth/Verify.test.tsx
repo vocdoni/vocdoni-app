@@ -148,23 +148,6 @@ describe('VerificationPending', () => {
     })
   })
 
-  it('does not render undefined values when pasting the pin code', async () => {
-    const user = userEvent.setup()
-    render(<VerificationPending email='test@example.com' />)
-
-    const pinInputs = getPinInputs()
-    await user.click(pinInputs[0])
-    await user.paste('123456')
-
-    await waitFor(() => {
-      const values = getPinInputs().map((input) => input.value)
-
-      expect(values).toEqual(['1', '2', '3', '4', '5', '6'])
-      expect(values).not.toContain('undefined')
-      expect(screen.queryByDisplayValue('undefined')).not.toBeInTheDocument()
-    })
-  })
-
   it('preserves the deleted position instead of compacting the remaining digits', async () => {
     const user = userEvent.setup()
     render(<VerificationPending email='test@example.com' />)

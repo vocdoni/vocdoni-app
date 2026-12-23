@@ -10,7 +10,7 @@ import {
   PinInputRoot,
   Text,
 } from '@chakra-ui/react'
-import { useCallback, useEffect, useState } from 'react'
+import { type ClipboardEvent, useCallback, useEffect, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { useNavigate, useOutletContext } from 'react-router'
 import { useResendVerificationMail } from '~components/Auth/authQueries'
@@ -85,6 +85,15 @@ const VerifyForm = ({
     }
   }, [autoSubmit, codeString])
 
+  // PinInput silently drops a paste holding any whitespace, and inserts one made in a filled form
+  // at the focused box. A whole code always replaces what is there.
+  const handlePaste = (event: ClipboardEvent) => {
+    const pasted = event.clipboardData.getData('text').replace(/\s/g, '')
+    if (!/^[a-z0-9]{6}$/i.test(pasted)) return
+    event.preventDefault()
+    setCode(pasted.split(''))
+  }
+
   if (autoSubmit && codeString && !isVerifyError) {
     return (
       <Box height='[100px]'>
@@ -109,7 +118,7 @@ const VerifyForm = ({
           autoFocus
           count={6}
         >
-          <PinInputControl>
+          <PinInputControl onPasteCapture={handlePaste}>
             {Array.from({ length: 6 }).map((_, index) => (
               <PinInputInput key={index} index={index} />
             ))}
