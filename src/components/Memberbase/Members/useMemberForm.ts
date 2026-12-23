@@ -10,12 +10,17 @@ import {
 } from '~components/Pricing/payment-errors'
 import { useBuyRoomAction } from '~components/Pricing/useBuyRoomAction'
 import { useToast } from '~components/Toast'
+import { useGroup, useUpdateGroup } from '~src/queries/groups'
 import { Member, useAddMembers, useEditMember, useInvalidateMembers, useRefetchMemberList } from '~src/queries/members'
 import { isValidMemberPassword } from '~utils/member-password'
 import { clearMemberDraft, saveMemberDraft, takeMemberDraft } from './memberDraft'
+import { useCensusParam } from './membersNavigation'
 import { useTable } from '../TableProvider'
+import { useCensusWriteErrorToast } from '../useCensusWriteErrorToast'
 
 type MemberFormData = Record<string, string>
+
+type CensusJoin = { joined: boolean; error?: Error }
 
 type UseMemberFormOptions = {
   // Edit mode when set: the form shows this member and sends only what changed
@@ -24,6 +29,10 @@ type UseMemberFormOptions = {
   restoreDraft?: boolean
   // The list is searched or filtered, so the new member may not show in it
   narrowed?: boolean
+  // Label ids given to the new member, when it is added
+  labels?: string[]
+  // Ticks the labels of a reopened draft, as the labels are the form's own state
+  onDraftLabels?: (labelIds: string[]) => void
   onDone: () => void
 }
 
@@ -36,18 +45,25 @@ export const useMemberForm = ({
   member = null,
   restoreDraft = false,
   narrowed = false,
+  labels,
+  onDraftLabels,
   onDone,
 }: UseMemberFormOptions) => {
   const { t } = useTranslation()
   const toast = useToast()
   const buyRoomAction = useBuyRoomAction()
+  const showCensusWriteError = useCensusWriteErrorToast()
   const restoredRef = useRef(false)
   const { columns, isFetching: isListFetching } = useTable()
   const addMember = useAddMembers()
   const editMember = useEditMember()
+  const updateGroup = useUpdateGroup()
   const { organization } = useOrganization()
   const invalidateMembers = useInvalidateMembers()
   const refetchMemberList = useRefetchMemberList()
+  // A member added from a census joins it
+  const { censusId } = useCensusParam()
+  const { data: census } = useGroup(censusId ?? '')
   const [isRefreshing, setRefreshing] = useState(false)
   const [listSettled, setListSettled] = useState(false)
   // The stored phone is never returned, so the field starts blank and cannot show a clear as a
@@ -173,15 +189,16 @@ export const useMemberForm = ({
   useEffect(() => {
     const address = organization?.address
     if (!restoreDraft || isEdit || restoredRef.current || !address) return
-    const draft = takeMemberDraft(address)
+    const draft = takeMemberDraft(address, censusId)
     if (!draft) return
     restoredRef.current = true
     // Kept as the defaults, the restored values would not count as unsaved: Escape and the blocker would let them go
     methods.reset({ ...defaultValues, ...draft.values }, { keepDefaultValues: true })
     setPasswordEdited(false)
     setKeptPasswordHash(draft.passwordHash)
+    if (draft.labelIds) onDraftLabels?.(draft.labelIds)
     setAutoSubmit(draft.bought)
-  }, [restoreDraft, organization?.address])
+  }, [restoreDraft, organization?.address, censusId])
 
   const phoneWillBeRemoved = hadPhone && phoneEdited && !methods.watch('phone')
   const passwordWillBeRemoved = hadPassword && passwordEdited && !methods.watch('password')?.trim()
@@ -229,43 +246,86 @@ export const useMemberForm = ({
       weight,
     })
 
-    const handleSuccess = async () => {
-      toast({
-        // ph-no-capture: the add title names the member, which session replays must not record.
-        title: isEdit
-          ? t('memberbase.edit_member.success', { defaultValue: 'Member updated successfully!' })
-          : createElement(
-              'span',
-              { className: 'ph-no-capture' },
-              t('memberbase.add_member.success', {
-                defaultValue: 'You added {{name}}.',
-                name: [name, surname].filter(Boolean).join(' '),
-              })
-            ),
-        description: narrowed
-          ? t('memberbase.add_member.success_hidden', {
-              defaultValue: 'If you do not see them, clear the search or the filters.',
-            })
-          : undefined,
-        type: 'success',
-        duration: 3000,
-        isClosable: true,
-      })
+    const handleSuccess = async (addedId?: string) => {
       // The member is in: a refused one kept for buying must not reopen once it is added
       if (!isEdit) clearMemberDraft()
-      void invalidateMembers()
       if (isEdit) {
+        void invalidateMembers()
+        toast({
+          title: t('memberbase.edit_member.success', { defaultValue: 'Member updated successfully!' }),
+          type: 'success',
+          duration: 3000,
+          isClosable: true,
+        })
         closeSaved()
         return
       }
+      // Busy from here until the list is on screen: the census write comes before the refetch
+      setRefreshing(true)
+      const join: CensusJoin = censusId ? await joinCensus(addedId) : { joined: true }
+      // After the census write: a list read started before it would not hold the member, and the refetch below joins it
+      void invalidateMembers()
+      if (join.joined) {
+        toast({
+          // ph-no-capture: the add title names the member, which session replays must not record.
+          title: createElement(
+            'span',
+            { className: 'ph-no-capture' },
+            t('memberbase.add_member.success', {
+              defaultValue: 'You added {{name}}.',
+              name: [name, surname].filter(Boolean).join(' '),
+            })
+          ),
+          description: narrowed
+            ? t('memberbase.add_member.success_hidden', {
+                defaultValue: 'If you do not see them, clear the search or the filters.',
+              })
+            : undefined,
+          type: 'success',
+          duration: 3000,
+          isClosable: true,
+        })
+      } else {
+        // ph-no-capture: the title names the member, as the success toast's does
+        const title = createElement(
+          'span',
+          { className: 'ph-no-capture' },
+          census?.title
+            ? t('members.new.census_add_failed', {
+                defaultValue: 'You added {{name}}, but not to “{{census}}”.',
+                name: [name, surname].filter(Boolean).join(' '),
+                census: census.title,
+              })
+            : t('members.new.census_add_failed_unnamed', {
+                defaultValue: 'You added {{name}}, but not to this census.',
+                name: [name, surname].filter(Boolean).join(' '),
+              })
+        )
+        if (join.error) {
+          showCensusWriteError(join.error, title)
+        } else {
+          toast({ title, type: 'warning', duration: 5000, isClosable: true })
+        }
+      }
       // Add keeps the row until the refetched list is on screen (see the effect below), or it would flash the empty
       // state. Only the list is awaited; if it fails, the add still went through and the list shows its own error.
-      setRefreshing(true)
       try {
         await refetchMemberList()
         setListSettled(true)
       } catch {
         closeSaved()
+      }
+    }
+
+    // The member is in the census once the census write lands. Without an id to add, it is not.
+    // The error is kept so the toast can say why the census refused the member.
+    const joinCensus = async (addedId?: string): Promise<CensusJoin> => {
+      if (!censusId || !addedId) return { joined: false }
+      try {
+        await updateGroup.mutateAsync({ groupId: censusId, body: { addMembers: [addedId] } })
+        return { joined: true }
+      } catch (error) {
+        return { joined: false, error: error as Error }
       }
     }
 
@@ -282,8 +342,10 @@ export const useMemberForm = ({
               saveMemberDraft({
                 organization: address,
                 processId: target.processId,
+                censusId: censusId ?? undefined,
                 values: stringifyObjectValues(values),
                 passwordHash: sentPasswordHash,
+                labelIds: labels,
               })
             }
           : undefined
@@ -359,24 +421,45 @@ export const useMemberForm = ({
       editMember.mutate(
         { id: memberId, ...changes },
         {
-          onSuccess: handleSuccess,
+          onSuccess: () => handleSuccess(),
           onError: handleError,
         }
       )
       return
     }
 
-    addMember.mutate([memberPayload], {
-      onSuccess: handleSuccess,
-      onError: handleError,
-    })
+    addMember.mutate(
+      { members: [memberPayload], labels },
+      {
+        onSuccess: ({ memberIds }) => handleSuccess(memberIds?.[0]),
+        onError: handleError,
+      }
+    )
+  }
+
+  // A save runs its number check before it submits, so isSubmitting does not cover that wait. Shared by the
+  // buttons and the bought draft's resend, so a second submit during the wait is refused.
+  const [saving, setSaving] = useState(false)
+  const saveInFlight = useRef(false)
+  // onBeforeSubmit runs only when the save starts, so a refused second submit changes nothing
+  const submitOnce = (onBeforeSubmit?: () => void) => {
+    if (saveInFlight.current || isSubmitting) return
+    saveInFlight.current = true
+    setSaving(true)
+    onBeforeSubmit?.()
+    void methods
+      .handleSubmit(onSubmit)()
+      .finally(() => {
+        saveInFlight.current = false
+        setSaving(false)
+      })
   }
 
   // After the render that holds the kept password, so onSubmit sends it
   useEffect(() => {
     if (!autoSubmit) return
     setAutoSubmit(false)
-    void methods.handleSubmit(onSubmit)()
+    submitOnce()
   }, [autoSubmit])
 
   return {
@@ -387,6 +470,8 @@ export const useMemberForm = ({
     onSubmit,
     isEdit,
     isSubmitting,
+    saving,
+    submitOnce,
     hasChanges,
     fieldValidations,
     hadPhone,

@@ -15,10 +15,12 @@ import { resetReactProvidersMock, setReactProvidersMock } from '~src/test-utils-
 import { generatePath } from 'react-router'
 import { Routes } from '~routes'
 import type { Group } from '~src/queries/groups'
+import type { ImportRecord } from '~src/queries/member-imports'
+import type { MemberFilter } from '~src/queries/members'
 import type { MemberLabel } from '~src/queries/labels'
 import { TableProvider } from '../TableProvider'
 import MembersTable from './index'
-import { clearMemberDraft, saveMemberDraft } from './memberDraft'
+import { clearMemberDraft, markMemberDraftBought, saveMemberDraft } from './memberDraft'
 
 const outletContext = vi.hoisted(() => ({ debouncedSearch: '' }))
 // jsdom does not tell a mounted table about a breakpoint change, so a test flips the layout here.
@@ -32,6 +34,11 @@ const invalidateMembers = vi.hoisted(() => vi.fn(() => Promise.resolve([])))
 const labelsState = vi.hoisted(() => ({ labels: [] as MemberLabel[] }))
 const refetchList = vi.hoisted(() => vi.fn((): Promise<unknown> => Promise.resolve([])))
 const addMutate = vi.hoisted(() => vi.fn())
+// The filter's count and the ids a select-all resolves to, which may span several pages
+const matchState = vi.hoisted(() => ({ matching: undefined as number | undefined, ids: [] as string[] }))
+const deleteMutateAsync = vi.hoisted(() => vi.fn())
+const resolveIds = vi.hoisted(() => vi.fn())
+const createGroupMutateAsync = vi.hoisted(() => vi.fn(() => Promise.resolve({ id: 'g-new', membersCount: 30 })))
 // The toast action of a refused add: choosing it keeps the member, then leaves the page, as the real action does
 const buy = vi.hoisted(() => ({ leave: undefined as undefined | (() => void) }))
 
@@ -69,8 +76,17 @@ vi.mock('~src/queries/members', async (importOriginal) => {
   return {
     ...actual,
     useMembersCount: () => ({ total: membersCount.total, isFetching: false }),
-    useMembersSummary: () => ({ data: { total: membersCount.total } }),
-    useDeleteMembers: () => ({ mutate: vi.fn(), mutateAsync: vi.fn(), isPending: false }),
+    useMembersSummary: () => ({ data: { total: membersCount.total, matching: matchState.matching } }),
+    useResolveMemberIds: (filter: MemberFilter, enabled: boolean) => {
+      resolveIds(filter, enabled)
+      return {
+        data: enabled ? { ids: matchState.ids, complete: true } : undefined,
+        isFetching: false,
+        isError: false,
+        refetch: vi.fn(),
+      }
+    },
+    useDeleteMembers: () => ({ mutate: vi.fn(), mutateAsync: deleteMutateAsync, isPending: false }),
     useEditMember: () => ({ mutate: editMutate, isPending: editState.isPending }),
     useInvalidateMembers: () => invalidateMembers,
     useRefetchMemberList: () => refetchList,
@@ -96,10 +112,10 @@ vi.mock('~src/queries/groups', async (importOriginal) => {
   return {
     ...actual,
     useGroups: () => ({ data: [], isLoading: false, isFetched: true, error: null }),
-    useCreateGroup: () => ({ mutate: vi.fn(), isPending: false }),
+    useCreateGroup: () => ({ mutate: vi.fn(), mutateAsync: createGroupMutateAsync, isPending: false }),
     useAllGroups: () => ({ data: { censuses: groupsState.censuses, autoGroup: groupsState.autoGroup } }),
     useGroup: () => ({ data: groupsState.detail }),
-    useUpdateGroup: () => ({ mutate: groupUpdate.mutate, isPending: false }),
+    useUpdateGroup: () => ({ mutate: groupUpdate.mutate, mutateAsync: groupUpdate.mutateAsync, isPending: false }),
   }
 })
 
@@ -111,6 +127,13 @@ vi.mock('../Import/ImportProgress', () => ({
 // The empty state reads whether the import is still running, from the same job the banner shows
 const importJob = vi.hoisted(() => ({ pending: false }))
 vi.mock('../Import/useImportJob', () => ({ useImportJob: () => importJob }))
+// The undo of the import the list shows: its record, and the state of its undo
+const importUndo = vi.hoisted(() => ({ record: undefined as ImportRecord | undefined, state: { status: 'idle' } }))
+vi.mock('~src/queries/member-imports', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('~src/queries/member-imports')>()),
+  useImportRecord: () => ({ data: importUndo.record }),
+}))
+vi.mock('../Import/useRevertJob', () => ({ useRevertJob: () => ({ state: importUndo.state, start: vi.fn() }) }))
 
 const navigateMock = vi.hoisted(() => vi.fn())
 // The groups the census header, the selection bar and the add dialog read
@@ -119,7 +142,7 @@ const groupsState = vi.hoisted(() => ({
   autoGroup: undefined as Group | undefined,
   detail: undefined as (Group & { memberIds?: string[] }) | undefined,
 }))
-const groupUpdate = vi.hoisted(() => ({ mutate: vi.fn() }))
+const groupUpdate = vi.hoisted(() => ({ mutate: vi.fn(), mutateAsync: vi.fn() }))
 
 const originalMatchMedia = window.matchMedia
 
@@ -152,6 +175,7 @@ afterEach(() => {
   groupsState.autoGroup = undefined
   groupsState.detail = undefined
   groupUpdate.mutate.mockReset()
+  groupUpdate.mutateAsync.mockReset()
   labelsState.labels = []
 })
 
@@ -350,30 +374,29 @@ describe('MembersTable range summary', () => {
     mockPagination(1, 1234)
     renderMembers('/admin/memberbase/members/1')
 
-    expect(screen.getByText('Showing 1–2 of 1,234 members')).toBeInTheDocument()
+    expect(screen.getByText('1–2 of 1,234')).toBeInTheDocument()
   })
 
   it('offsets the range by the current page and rows per page', () => {
     mockPagination(3, 42)
     renderMembers('/admin/memberbase/members/3?limit=20')
 
-    expect(screen.getByText('Showing 41–42 of 42 members')).toBeInTheDocument()
+    expect(screen.getByText('41–42 of 42')).toBeInTheDocument()
   })
 
-  it('counts search results instead of members while searching', () => {
+  it('shows the range of the search results while searching', () => {
     outletContext.debouncedSearch = 'a'
     mockPagination(1, 2)
     renderMembers('/admin/memberbase/members/1')
 
-    expect(screen.getByText('Showing 1–2 of 2 results')).toBeInTheDocument()
-    expect(screen.queryByText(/of 2 members/)).not.toBeInTheDocument()
+    expect(screen.getByText('1–2 of 2')).toBeInTheDocument()
   })
 
   it('shows no range while the rows on screen are the previous page', () => {
     mockPagination(2, 43)
     renderMembers('/admin/memberbase/members/2', { isFetching: true, isPlaceholderData: true })
 
-    expect(screen.queryByText(/^Showing/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/of 43/)).not.toBeInTheDocument()
   })
 })
 
@@ -664,7 +687,7 @@ describe('MembersTable toolbar and rows', () => {
     expect(screen.getByRole('textbox', { name: 'Search members' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'First name' })).toBeInTheDocument()
     expect(screen.getByText('Sorted by First name, ascending')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Add members to the census' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Add members' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'More actions' })).not.toBeInTheDocument()
   })
 
@@ -747,7 +770,7 @@ describe('MembersTable toolbar and rows', () => {
       expect(navigateMock).not.toHaveBeenCalled()
     })
 
-    it('shows the empty census with an add button that opens the add dialog', async () => {
+    it('shows the empty census with an add menu that opens the add dialog', async () => {
       const user = userEvent.setup()
       setReactProvidersMock({ useRoutedPagination: () => ({ page: 1, pagination: { totalItems: 0 } }) })
       groupsState.censuses = [census('c1', 'Board', 0)]
@@ -756,9 +779,22 @@ describe('MembersTable toolbar and rows', () => {
 
       const emptyState = screen.getByText('This census has no members yet.').parentElement as HTMLElement
       await user.click(within(emptyState).getByRole('button', { name: 'Add members' }))
+      await user.click(await screen.findByRole('menuitem', { name: /^Pick from all members/ }))
 
       const dialog = await screen.findByRole('dialog')
       expect(within(dialog).getByText('Add members to "Board"')).toBeInTheDocument()
+    })
+
+    it('opens the new member row from the census menu, to join the census', async () => {
+      const user = userEvent.setup()
+      groupsState.censuses = [census('c1', 'Board', 2)]
+      membersCount.total = 2
+      setReactProvidersMock({ useRoutedPagination: () => ({ page: 1, pagination: { totalItems: 2 } }) })
+      renderMembers('/admin/memberbase/members/1?census=c1')
+
+      await user.click(screen.getByRole('button', { name: 'Add members' }))
+      await user.click(await screen.findByRole('menuitem', { name: /^Add a new member/ }))
+      expect(await screen.findByText('New member')).toBeInTheDocument()
     })
 
     it('shows an empty census with no toolbar, only its one add button', () => {
@@ -822,6 +858,99 @@ describe('MembersTable toolbar and rows', () => {
     expect(screen.queryByRole('button', { name: 'More actions' })).not.toBeInTheDocument()
   })
 
+  it('offers no add menu on an import, which lists only the members it added', () => {
+    renderMembers('/admin/memberbase/members/1?import=i1')
+
+    expect(screen.queryByRole('button', { name: 'Add members' })).not.toBeInTheDocument()
+  })
+
+  it('deletes a tracked import by the ids of every page it selects, never the whole organization', async () => {
+    matchState.matching = 30
+    matchState.ids = Array.from({ length: 30 }, (_, index) => `m${index}`)
+    deleteMutateAsync.mockReset().mockResolvedValue(undefined)
+    const user = userEvent.setup()
+    renderMembers('/admin/memberbase/members/1?import=i1')
+
+    await user.click(screen.getByRole('checkbox', { name: 'Select all' }))
+    await user.click(screen.getByRole('button', { name: 'Select all 30 that match' }))
+    await user.click(screen.getByRole('button', { name: 'Delete' }))
+    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Delete 30 members' }))
+
+    await waitFor(() => expect(deleteMutateAsync).toHaveBeenCalledTimes(1))
+    expect(deleteMutateAsync).toHaveBeenCalledWith({ ids: matchState.ids })
+    expect(resolveIds).toHaveBeenCalledWith(expect.objectContaining({ importId: 'i1' }), true)
+    matchState.matching = undefined
+  })
+
+  it('starts a census from the members of a tracked import, by its filter', async () => {
+    matchState.matching = 30
+    matchState.ids = Array.from({ length: 30 }, (_, index) => `m${index}`)
+    createGroupMutateAsync.mockClear()
+    const user = userEvent.setup()
+    renderMembers('/admin/memberbase/members/1?import=i1')
+
+    await user.click(screen.getByRole('checkbox', { name: 'Select all' }))
+    await user.click(screen.getByRole('button', { name: 'Select all 30 that match' }))
+    await user.click(screen.getByRole('button', { name: 'Add to a census' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'New census…' }))
+    await user.type(await screen.findByRole('textbox', { name: 'Census name' }), 'Autumn')
+    await user.click(screen.getByRole('button', { name: 'Create census' }))
+
+    await waitFor(() => expect(createGroupMutateAsync).toHaveBeenCalledTimes(1))
+    expect(createGroupMutateAsync).toHaveBeenCalledWith({
+      title: 'Autumn',
+      filter: expect.objectContaining({ importId: 'i1' }),
+    })
+    matchState.matching = undefined
+  })
+
+  describe('the undo of a tracked import', () => {
+    const importRecord = (revertibleUntil: string): ImportRecord => ({
+      id: 'i1',
+      jobId: 'job1',
+      status: 'completed',
+      labels: [],
+      total: 2,
+      added: 2,
+      updated: 0,
+      unchanged: 0,
+      review: 0,
+      createdAt: '2026-12-18T10:32:00.000Z',
+      revertibleUntil,
+      revertedAt: null,
+      revertJobId: null,
+    })
+    const DAY_MS = 24 * 60 * 60 * 1000
+
+    beforeEach(() => {
+      importUndo.record = undefined
+      importUndo.state = { status: 'idle' }
+    })
+
+    it('offers the undo while the import window is open', async () => {
+      importUndo.record = importRecord(new Date(Date.now() + DAY_MS).toISOString())
+      renderMembers('/admin/memberbase/members/1?import=i1')
+
+      expect(await screen.findByRole('button', { name: 'Undo this import' })).toBeInTheDocument()
+    })
+
+    it('offers no undo once the import window has passed', () => {
+      importUndo.record = importRecord(new Date(Date.now() - DAY_MS).toISOString())
+      renderMembers('/admin/memberbase/members/1?import=i1')
+
+      expect(screen.queryByRole('button', { name: 'Undo this import' })).not.toBeInTheDocument()
+    })
+
+    it('leaves the import view once its undo is done', () => {
+      importUndo.record = importRecord(new Date(Date.now() + DAY_MS).toISOString())
+      importUndo.state = { status: 'done' }
+      renderMembers('/admin/memberbase/members/1?import=i1')
+
+      expect(navigateMock).toHaveBeenCalledTimes(1)
+      expect(navigateMock.mock.calls[0][0]).not.toContain('import=')
+    })
+  })
+
   it('lists up to six names in the delete dialog and counts the rest', async () => {
     const many = Array.from({ length: 7 }, (_, index) => ({
       id: `${index + 10}`,
@@ -876,16 +1005,16 @@ describe('MembersTable labels, filters and census', () => {
     expect(screen.getByRole('columnheader', { name: 'Labels' })).toBeInTheDocument()
   })
 
-  it('shows the two rarest labels of a member, and "and N more" naming the rest on hover', async () => {
+  it('shows the rarest label of a member, and "and N more" naming the rest on hover', async () => {
     const user = userEvent.setup()
     renderMembers('/admin/memberbase/members/1', {}, [{ ...members[0], labels: ['l2', 'l3', 'l1'] }])
 
     expect(screen.getByText('Board')).toBeInTheDocument()
-    expect(screen.getByText('Treasury')).toBeInTheDocument()
+    expect(screen.queryByText('Treasury')).not.toBeInTheDocument()
     expect(screen.queryByText('Volunteers')).not.toBeInTheDocument()
-    await user.hover(screen.getByText('and 1 more'))
+    await user.hover(screen.getByText('and 2 more'))
 
-    expect(await screen.findByRole('tooltip')).toHaveTextContent('Volunteers')
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Treasury, Volunteers')
   })
 
   it('names the labels in the title, and hides the vote button, while the list is filtered', () => {
@@ -1188,7 +1317,7 @@ describe('MembersTable add menu', () => {
     })
 
     const saveFirstMember = async (user: ReturnType<typeof userEvent.setup>) => {
-      addMutate.mockImplementation((_payload, options) => options.onSuccess())
+      addMutate.mockImplementation((_payload, options) => options.onSuccess({ count: 1 }))
       renderMembers(undefined, {}, [])
       await addOneByHand(user)
       await user.type(screen.getByLabelText(/^First name/), 'Grace')
@@ -1244,7 +1373,7 @@ describe('MembersTable add menu', () => {
 
     it('hands focus back to its add menu after saving the first member', async () => {
       const user = userEvent.setup()
-      addMutate.mockImplementation((_payload, options) => options.onSuccess())
+      addMutate.mockImplementation((_payload, options) => options.onSuccess({ count: 1 }))
       setReactProvidersMock({
         useRoutedPagination: () => ({ page: 1, pagination: { totalItems: 0 } }),
         useOrganization: () => ({ organization: { address: '0x00000000000000000000000000000000000000AA' } }),
@@ -1316,7 +1445,7 @@ describe('MembersTable new member row', () => {
 
   it('closes the row on Save member, and hands focus back to the Add members button', async () => {
     const user = userEvent.setup()
-    addMutate.mockImplementation((_payload, options) => options.onSuccess())
+    addMutate.mockImplementation((_payload, options) => options.onSuccess({ count: 1 }))
     renderMembers()
 
     await addOneByHand(user)
@@ -1335,7 +1464,32 @@ describe('MembersTable new member row', () => {
     expect(screen.getByLabelText(/^First name/)).toHaveValue('Grace')
   })
 
-  it('closes a clean new row when the view changes to a census', async () => {
+  it('reopens a census draft only in that census view', async () => {
+    saveMemberDraft({ organization: ORG, processId, censusId: 'c1', values: { name: 'Grace' }, passwordHash: 'h' })
+    const view = renderMembers()
+
+    expect(screen.queryByText('New member')).not.toBeInTheDocument()
+    await act(async () => {
+      await view.router.navigate('/admin/memberbase/members/1?census=c1')
+    })
+
+    expect(await screen.findByText('New member')).toBeInTheDocument()
+    expect(screen.getByLabelText(/^First name/)).toHaveValue('Grace')
+  })
+
+  it('adds a bought census draft to its census once it is sent again', async () => {
+    addMutate.mockImplementation((_payload, options) => options.onSuccess({ count: 1, memberIds: ['m-new'] }))
+    groupUpdate.mutateAsync.mockResolvedValue(undefined)
+    saveMemberDraft({ organization: ORG, processId, censusId: 'c1', values: { name: 'Grace' }, passwordHash: 'h' })
+    markMemberDraftBought(processId)
+    renderMembers('/admin/memberbase/members/1?census=c1')
+
+    await waitFor(() =>
+      expect(groupUpdate.mutateAsync).toHaveBeenCalledWith({ groupId: 'c1', body: { addMembers: ['m-new'] } })
+    )
+  })
+
+  it('keeps a new row open when the view changes to a census, so it joins the census', async () => {
     const user = userEvent.setup()
     const view = renderMembers()
 
@@ -1345,7 +1499,7 @@ describe('MembersTable new member row', () => {
       await view.router.navigate('/admin/memberbase/members/1?census=c1')
     })
 
-    await waitFor(() => expect(screen.queryByText('New member')).not.toBeInTheDocument())
+    expect(screen.getByText('New member')).toBeInTheDocument()
   })
 
   it('gives way to the empty list while the row is open, and takes it back once the row closes', async () => {

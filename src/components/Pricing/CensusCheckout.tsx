@@ -112,6 +112,8 @@ export type CensusCheckoutProps = {
   redirectStatus?: string
   // Called when the places are confirmed bought, never on a timeout
   onBought?: () => void
+  // Where "Back to members" goes; the members list when not given
+  membersPath?: string
 }
 
 const errorMessage = (error: unknown) => (error instanceof Error ? error.message : String(error))
@@ -162,6 +164,7 @@ const CensusCheckoutView = ({
   topUpAmountCents,
   redirectStatus,
   onBought,
+  membersPath,
 }: CensusCheckoutProps) => {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
@@ -289,7 +292,7 @@ const CensusCheckoutView = ({
     shortfallCents === 0 && balanceCents !== undefined && dueCents !== undefined && balanceCents >= dueCents
   const backToMembers = (
     <Button asChild variant='outline'>
-      <RouterLink to={Routes.dashboard.memberbase.base}>
+      <RouterLink to={membersPath ?? Routes.dashboard.memberbase.base}>
         {t('census.checkout.back_to_members', { defaultValue: 'Back to members' })}
       </RouterLink>
     </Button>

@@ -169,7 +169,8 @@ const MemberTableItem = ({ member, open, onToggle, onClose, onDelete, openRow }:
             isIncompleteEmail(member.email) ? (
               <IncompleteEmail email={member.email} />
             ) : (
-              <Text textStyle='body-sm' color='fg.muted' truncate>
+              // Capped so a long address truncates instead of pushing the row's chevron out of the table
+              <Text textStyle='body-sm' color='fg.muted' truncate maxW='40' title={member.email}>
                 {member.email}
               </Text>
             )

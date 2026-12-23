@@ -17,7 +17,7 @@ export type BulkSelection = {
   allMatching: boolean
   // The list filter, which a census can take in place of ids
   filter: MemberFilter
-  // The filter has no search, census, label or condition, so it matches every member
+  // The filter has no search, census, import, label or condition, so it matches every member
   unfiltered: boolean
   // Ids to change. In "all matching" mode they are resolved first, so an action that takes ids waits for `complete`.
   ids: string[]
@@ -45,7 +45,8 @@ export const useBulkSelection = (filter: MemberFilter): BulkSelection => {
   }, [allMatching])
 
   const matching = summary?.matching ?? 0
-  const unfiltered = !filter.search && !filter.groupId && !filter.labels?.length && !filter.conditions?.length
+  const unfiltered =
+    !filter.search && !filter.groupId && !filter.importId && !filter.labels?.length && !filter.conditions?.length
   const tooMany = allMatching && matching > RESOLVE_MAX_PAGES * RESOLVE_PAGE_SIZE
   // An unfiltered list needs no ids for label, delete-all or new census actions, so they are read only when asked for
   const resolver = useResolveMemberIds(filter, allMatching && !tooMany && (!unfiltered || idsRequested))

@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useParams, useSearchParams } from 'react-router'
 import { CensusCheckout, readStoredPending } from '~components/Pricing/CensusCheckout'
-import { markMemberDraftBought } from '~components/Memberbase/Members/memberDraft'
+import { markMemberDraftBought, memberDraftCensusId } from '~components/Memberbase/Members/memberDraft'
+import { membersCensusPath } from '~components/Memberbase/membersHandoff'
 
 // A whole number from a search param, or undefined when it is missing or not one
 const wholeNumber = (value: string | null) => (value !== null && /^\d+$/.test(value) ? Number(value) : undefined)
@@ -18,6 +19,8 @@ const ProcessCensusCheckout = ({ id }: { id: string }) => {
   // The return URL carries only the session id, so the room the payment was made for comes from storage.
   // Read once on mount: the URL is replaced after the return, and the room must stay the same.
   const [stored] = useState(() => (sessionId === undefined ? null : readStoredPending(id)))
+  // The census the refused member was added to: the checkout's way back returns there
+  const [censusId] = useState(() => memberDraftCensusId(id))
   const room = stored ?? {
     censusSize: wholeNumber(searchParams.get('size')),
     dueCents: wholeNumber(searchParams.get('due')),
@@ -36,6 +39,7 @@ const ProcessCensusCheckout = ({ id }: { id: string }) => {
       topUpAmountCents={stored?.topUpAmountCents}
       redirectStatus={searchParams.get('redirect_status') ?? undefined}
       onBought={() => markMemberDraftBought(id)}
+      membersPath={censusId ? membersCensusPath(censusId) : undefined}
     />
   )
 }

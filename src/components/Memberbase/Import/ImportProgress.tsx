@@ -78,7 +78,7 @@ export const ImportProgress = ({ jobId, job, onDismiss }: ImportProgressProps) =
               <Stack gap='2'>
                 <Text>
                   {t('members.import.banner.running', {
-                    defaultValue: 'Importing your members… You can leave this page: we’ll email you when it’s done.',
+                    defaultValue: 'Importing your members… You can leave this page: your list updates when it’s done.',
                   })}
                 </Text>
                 <Progress.Root variant='job' value={job.progress}>
@@ -154,7 +154,7 @@ export const ImportProgress = ({ jobId, job, onDismiss }: ImportProgressProps) =
               <DialogHeader title={t('members.import.banner.errors_title', { defaultValue: 'Import problems' })} />
               <Dialog.Body>
                 {/* ph-no-capture: import errors quote the values of the offending rows */}
-                <List.Root className='ph-no-capture' variant='marker' size='compact'>
+                <List.Root className='ph-no-capture' variant='hanging' size='compact'>
                   {job.errors.map((error, index) => (
                     <List.Item key={index} whiteSpace='pre-wrap'>
                       {error}

@@ -10,6 +10,7 @@ import { QueryKeys } from '~queries/keys'
 import OrganizationProtectedRoute from '~src/router/OrganizationProtectedRoute'
 import ProtectedRoutes from '~src/router/ProtectedRoutes'
 import { redirectLegacyPath, Routes } from '.'
+import { crumb } from '../crumbs'
 import AccountProtectedRoute from '../AccountProtectedRoute'
 import { lazyPage } from '../lazy-page'
 import PrivateAppGuard from '../PrivateAppGuard'
@@ -190,31 +191,41 @@ export const useDashboardRoutes = () => {
                         errorElement: <Error />,
                       },
                       {
-                        path: Routes.dashboard.memberbase.base,
-                        lazy: lazyPage(Memberbase),
-                        errorElement: <Error />,
+                        // The members list and the import share this crumb: the import's trail starts at Members
+                        handle: crumb(
+                          (t) => t('memberbase.title', { defaultValue: 'Members' }),
+                          generatePath(Routes.dashboard.memberbase.members, { page: '1' })
+                        ),
                         children: [
-                          indexRedirect(generatePath(Routes.dashboard.memberbase.members, { page: '1' })),
                           {
-                            path: Routes.dashboard.memberbase.members,
-                            lazy: lazyPage(Members),
+                            path: Routes.dashboard.memberbase.base,
+                            lazy: lazyPage(Memberbase),
+                            errorElement: <Error />,
+                            children: [
+                              indexRedirect(generatePath(Routes.dashboard.memberbase.members, { page: '1' })),
+                              {
+                                path: Routes.dashboard.memberbase.members,
+                                lazy: lazyPage(Members),
+                              },
+                              // The censuses live in the members list's rail; these paths only redirect.
+                              {
+                                path: Routes.dashboard.memberbase.censuses,
+                                ...redirectLegacyPath(generatePath(Routes.dashboard.memberbase.members, { page: '1' })),
+                              },
+                              {
+                                path: Routes.dashboard.memberbase.groups,
+                                ...redirectLegacyPath(generatePath(Routes.dashboard.memberbase.members, { page: '1' })),
+                              },
+                            ],
                           },
-                          // The censuses live in the members list's rail; these paths only redirect.
                           {
-                            path: Routes.dashboard.memberbase.censuses,
-                            ...redirectLegacyPath(generatePath(Routes.dashboard.memberbase.members, { page: '1' })),
-                          },
-                          {
-                            path: Routes.dashboard.memberbase.groups,
-                            ...redirectLegacyPath(generatePath(Routes.dashboard.memberbase.members, { page: '1' })),
+                            // A page of its own, not a tab: long multi-step work
+                            path: Routes.dashboard.memberbase.import,
+                            lazy: lazyPage(MembersImport),
+                            errorElement: <Error />,
+                            handle: crumb((t) => t('members.import.title', { defaultValue: 'Add members' })),
                           },
                         ],
-                      },
-                      {
-                        // A page of its own, not a tab: long multi-step work
-                        path: Routes.dashboard.memberbase.import,
-                        lazy: lazyPage(MembersImport),
-                        errorElement: <Error />,
                       },
                       {
                         path: Routes.dashboard.settings.base,

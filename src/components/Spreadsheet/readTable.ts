@@ -9,18 +9,10 @@ import type { ParsedRows } from './readRows'
  * import can tell the admin about them.
  */
 
-/** Something we fixed while reading, for the import receipt. */
+/** Something the reader changed about the file. */
 export type TableFix =
   /** The CSV wasn't UTF-8: it was read as Windows-1252 (what Excel saves on Windows) */
-  | { kind: 'encoding' }
-  /** Rows above the headers (a title, a date) were left out */
-  | { kind: 'title_rows'; count: number }
-  /** Cells with spaces around their value */
-  | { kind: 'trimmed'; count: number }
-  /** Values like 00123 kept as text, so their leading zeros survive */
-  | { kind: 'leading_zeros'; count: number }
-  /** Day-first dates (31/12/1990) turned into 1990-12-31 */
-  | { kind: 'european_dates'; count: number }
+  { kind: 'encoding' }
 
 export type Table = {
   fileName: string
@@ -31,6 +23,12 @@ export type Table = {
   rowNumbers: number[]
   /** The spreadsheet row number of the header */
   headerRowNumber: number
+  /** The spreadsheet row number of the header found automatically, before the admin picks another */
+  autoHeaderRowNumber: number
+  /** Every row of the file, trimmed and blank ones included, so another header row can be picked */
+  grid: string[][]
+  /** The spreadsheet row number of `grid[0]` */
+  gridFirstRowNumber: number
   fixes: TableFix[]
 }
 
@@ -39,6 +37,8 @@ export type ReadTableOptions = {
   isKnownHeader?: (cell: string) => boolean
   /** The name of a column whose header cell is empty, from its letter ("Column C") */
   untitledColumn?: (letter: string) => string
+  /** The index in the rows of the header, when the admin picked it instead of finding it */
+  headerIndex?: number
 }
 
 // MIME types mapped to extensions: dropzones accept a file when either matches, so a .csv the OS
@@ -94,58 +94,105 @@ export const columnLetter = (index: number): string =>
 const DAY_FIRST = /^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4}|\d{2})$/
 const YEAR_FIRST = /^(\d{4})[/.\-](\d{1,2})[/.\-](\d{1,2})$/
 
+/** Whether the first part of a day-first-looking date is the day (dmy) or the month (mdy). */
+export type DateOrder = 'dmy' | 'mdy'
+
 const isValidDate = (year: number, month: number, day: number) => {
   if (month < 1 || month > 12 || day < 1) return false
   return day <= new Date(Date.UTC(year, month, 0)).getUTCDate()
 }
 
+/** The year of a date part: a two-digit one is in the past (85 is 1985, 12 is 2012). */
+const fullYear = (year: string, today: Date): number => {
+  if (year.length !== 4) {
+    const century = Math.floor(today.getFullYear() / 100) * 100
+    return century + Number(year) > today.getFullYear() ? century - 100 + Number(year) : century + Number(year)
+  }
+  return Number(year)
+}
+
+/** The day and the month of the two parts of a date, in the order the admin's file uses. */
+const dayAndMonth = (first: number, second: number, order: DateOrder): [number, number] =>
+  order === 'mdy' ? [second, first] : [first, second]
+
 /**
- * A birth date as YYYY-MM-DD. Day-first dates (31/12/1990, 1.2.85) are what European spreadsheets
- * hold; a second part above 12 can only be a day, so 12/31/1990 reads month first. Two-digit years
- * are in the past. `null` when the value isn't a date we can read: it's then sent as is.
+ * A birth date as YYYY-MM-DD, reading its parts in `order` (31/12/1990 or 1.2.85 are day-first by default);
+ * a part above 12 can only be a day, so it is swapped in. Two-digit years are in the past. `null` when
+ * unreadable: it's then sent as is.
  */
-export const normaliseDate = (value: string, today: Date = new Date()): { date: string; dayFirst: boolean } | null => {
+export const normaliseDate = (
+  value: string,
+  today: Date = new Date(),
+  order: DateOrder = 'dmy'
+): { date: string; dayFirst: boolean } | null => {
   const trimmed = value.trim()
   const yearFirst = YEAR_FIRST.exec(trimmed)
   if (yearFirst) {
     const [year, month, day] = yearFirst.slice(1).map(Number)
     return isValidDate(year, month, day) ? { date: `${year}-${pad(month)}-${pad(day)}`, dayFirst: false } : null
   }
-  const dayFirst = DAY_FIRST.exec(trimmed)
-  if (!dayFirst) return null
-  let [day, month] = [Number(dayFirst[1]), Number(dayFirst[2])]
-  if (month > 12 && day <= 12) [day, month] = [month, day]
-  let year = Number(dayFirst[3])
-  if (dayFirst[3].length === 2) {
-    const century = Math.floor(today.getFullYear() / 100) * 100
-    year = century + year > today.getFullYear() ? century - 100 + year : century + year
-  }
-  return isValidDate(year, month, day) ? { date: `${year}-${pad(month)}-${pad(day)}`, dayFirst: true } : null
+  const parts = DAY_FIRST.exec(trimmed)
+  if (!parts) return null
+  let [day, month] = dayAndMonth(Number(parts[1]), Number(parts[2]), order)
+  const swapped = month > 12 && day <= 12
+  if (swapped) [day, month] = [month, day]
+  const year = fullYear(parts[3], today)
+  // Read day-first unless the order says otherwise, and a swap flips which part was the day
+  const dayFirst = (order === 'dmy') !== swapped
+  return isValidDate(year, month, day) ? { date: `${year}-${pad(month)}-${pad(day)}`, dayFirst } : null
 }
 
-const LEADING_ZEROS = /^0\d+$/
+/** How many of the first birth dates are read, to tell which order the file uses. */
+const DATE_ORDER_SAMPLE = 200
+
+/** How many of the first dates are valid day-first and how many month-first. */
+const countDateOrders = (values: string[], today: Date): Record<DateOrder, number> => {
+  const counts: Record<DateOrder, number> = { dmy: 0, mdy: 0 }
+  for (const value of values
+    .map((text) => text.trim())
+    .filter(Boolean)
+    .slice(0, DATE_ORDER_SAMPLE)) {
+    const parts = DAY_FIRST.exec(value)
+    if (!parts) continue
+    const year = fullYear(parts[3], today)
+    for (const order of ['dmy', 'mdy'] as const) {
+      const [day, month] = dayAndMonth(Number(parts[1]), Number(parts[2]), order)
+      if (isValidDate(year, month, day)) counts[order]++
+    }
+  }
+  return counts
+}
+
+/**
+ * The order of the day and month in the file's dates: `mdy` only when more of its dates are valid
+ * month-first than day-first, so an ambiguous file (03/11/1987) stays day-first.
+ */
+export const detectDateOrder = (values: string[], today: Date = new Date()): DateOrder => {
+  const counts = countDateOrders(values, today)
+  return counts.mdy > counts.dmy ? 'mdy' : 'dmy'
+}
+
+/** Whether the dates read the same either way round, so the order is a guess. */
+export const dateOrderDoubt = (values: string[], today: Date = new Date()): boolean => {
+  const counts = countDateOrders(values, today)
+  return counts.dmy === counts.mdy && counts.dmy > 0
+}
 
 /**
  * Turns raw rows (blank ones included, so row numbers hold) into a table: trims every cell, finds the
- * header row and drops columns with neither a header nor data.
+ * header row (or takes `headerIndex`) and drops columns with neither a header nor data.
  */
 export const buildTable = (
   rawRows: string[][],
-  { isKnownHeader, untitledColumn = (letter) => `Column ${letter}` }: ReadTableOptions = {},
+  { isKnownHeader, untitledColumn = (letter) => `Column ${letter}`, headerIndex: chosen }: ReadTableOptions = {},
   firstRowNumber = 1
 ): Omit<Table, 'fileName'> => {
-  let trimmed = 0
-  const rows = rawRows.map((row) =>
-    row.map((raw) => {
-      const value = (raw ?? '').trim()
-      if (value !== '' && value !== raw) trimmed++
-      return value
-    })
-  )
+  const rows = rawRows.map((row) => row.map((raw) => (raw ?? '').trim()))
 
-  const headerIndex = findHeaderRow(rows, isKnownHeader)
-  if (headerIndex < 0) throw new ErrorMissingHeader()
-  const titleRows = rows.slice(0, headerIndex).filter((row) => !isBlankRow(row)).length
+  const autoHeaderIndex = findHeaderRow(rows, isKnownHeader)
+  if (autoHeaderIndex < 0) throw new ErrorMissingHeader()
+  const headerIndex = chosen ?? autoHeaderIndex
+  if (headerIndex < 0 || headerIndex >= rows.length) throw new ErrorMissingHeader()
 
   const data = rows
     .map((row, index) => ({ row, number: firstRowNumber + index }))
@@ -162,19 +209,35 @@ export const buildTable = (
   )
   const header = columns.map((index) => headerRow[index] || untitledColumn(columnLetter(index)))
   const tableRows = data.map(({ row }) => columns.map((index) => row[index] ?? ''))
-  const leadingZeros = tableRows.reduce((sum, row) => sum + row.filter((cell) => LEADING_ZEROS.test(cell)).length, 0)
-
-  const fixes: TableFix[] = []
-  if (titleRows) fixes.push({ kind: 'title_rows', count: titleRows })
-  if (trimmed) fixes.push({ kind: 'trimmed', count: trimmed })
-  if (leadingZeros) fixes.push({ kind: 'leading_zeros', count: leadingZeros })
 
   return {
     header,
     rows: tableRows,
     rowNumbers: data.map(({ number }) => number),
     headerRowNumber: firstRowNumber + headerIndex,
-    fixes,
+    autoHeaderRowNumber: firstRowNumber + autoHeaderIndex,
+    grid: rows,
+    gridFirstRowNumber: firstRowNumber,
+    fixes: [],
+  }
+}
+
+/** The same table with another row as its header, rebuilt from the rows kept in `grid`. */
+export const retable = (
+  table: Table,
+  headerRowNumber: number,
+  { untitledColumn }: Pick<ReadTableOptions, 'untitledColumn'> = {}
+): Table => {
+  const rebuilt = buildTable(
+    table.grid,
+    { untitledColumn, headerIndex: headerRowNumber - table.gridFirstRowNumber },
+    table.gridFirstRowNumber
+  )
+  return {
+    ...rebuilt,
+    fileName: table.fileName,
+    autoHeaderRowNumber: table.autoHeaderRowNumber,
+    fixes: table.fixes,
   }
 }
 

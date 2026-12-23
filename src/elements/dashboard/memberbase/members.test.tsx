@@ -39,6 +39,15 @@ vi.mock('~src/queries/labels', () => ({
 
 vi.mock('~src/queries/groups', () => ({
   useAllGroups: () => hoisted.groups,
+  useGroup: () => ({ data: undefined }),
+  useUpdateGroup: () => ({ mutateAsync: vi.fn() }),
+}))
+
+// The new member form's number, email and ID lookups: nothing is taken and no number is suggested here
+vi.mock('~src/queries/member-imports', () => ({
+  useNextMemberNumber: () => ({ data: undefined }),
+  useMemberDuplicates: () => ({ data: undefined }),
+  useFetchMemberDuplicates: () => () => Promise.resolve({ duplicates: [] }),
 }))
 
 // The table itself is not under test: stand in for it with the member form, which reads its fields
@@ -96,7 +105,8 @@ describe('members page', () => {
 
     expect(hoisted.paginated).toHaveBeenLastCalledWith({
       search: '',
-      filter: { labels: [], conditions: [], groupId: undefined },
+      filter: { labels: [], conditions: [], groupId: undefined, importId: undefined },
+      enabled: true,
     })
   })
 
@@ -116,7 +126,8 @@ describe('members page', () => {
     expect(await screen.findByText('Ada')).toBeInTheDocument()
     expect(hoisted.paginated).toHaveBeenLastCalledWith({
       search: '',
-      filter: { labels: ['l1', 'l2'], conditions: [], groupId: 'c1' },
+      filter: { labels: ['l1', 'l2'], conditions: [], groupId: 'c1', importId: undefined },
+      enabled: true,
     })
     expect(router.state.location.search).toBe('?census=c1&labels=l1,l2')
   })

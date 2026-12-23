@@ -466,6 +466,10 @@ describe('memberFilterParams', () => {
     expect(memberFilterParams({ groupId: 'g1', search: '' }).toString()).toBe('groupId=g1')
     expect(memberFilterParams({ search: 'ada' }).get('search')).toBe('ada')
   })
+
+  it('sends the import filter as importId', () => {
+    expect(memberFilterParams({ importId: 'imp1' }).toString()).toBe('importId=imp1')
+  })
 })
 
 describe('usePaginatedMembers filter', () => {

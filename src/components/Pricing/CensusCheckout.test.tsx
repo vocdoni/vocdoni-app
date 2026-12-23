@@ -5,6 +5,7 @@ import CensusCheckoutPage from '~elements/dashboard/processes/census-checkout'
 import { Routes } from '~src/router/routes'
 import { createTestQueryClient, render, screen, TestMemoryRouter, waitFor } from '~src/test-utils'
 import { CensusCheckout, type CensusCheckoutProps } from './CensusCheckout'
+import { clearMemberDraft, saveMemberDraft } from '~components/Memberbase/Members/memberDraft'
 
 const checkoutState = vi.hoisted(() => ({ current: {} as any }))
 const stripePromise = vi.hoisted(() => ({ current: Promise.resolve({}) as Promise<any> | null }))
@@ -821,6 +822,34 @@ describe('CensusCheckout', () => {
     expect(screen.queryByText(/Your wallet covers it/)).not.toBeInTheDocument()
   })
 
+  describe('back to members', () => {
+    it('goes to the members path given, the members list otherwise', async () => {
+      const user = userEvent.setup()
+      mutateAsync.mockResolvedValue({ amountCents: 500, currency: 'eur' })
+      renderCheckout({ membersPath: '/admin/memberbase/members/1?census=c1' })
+
+      await user.click(buyButton())
+
+      expect(await screen.findByRole('link', { name: 'Back to members' })).toHaveAttribute(
+        'href',
+        '/admin/memberbase/members/1?census=c1'
+      )
+    })
+
+    it('goes to the members list when no path is given', async () => {
+      const user = userEvent.setup()
+      mutateAsync.mockResolvedValue({ amountCents: 500, currency: 'eur' })
+      renderCheckout()
+
+      await user.click(buyButton())
+
+      expect(await screen.findByRole('link', { name: 'Back to members' })).toHaveAttribute(
+        'href',
+        Routes.dashboard.memberbase.base
+      )
+    })
+  })
+
   describe('onBought', () => {
     it('is called once when the wallet covers the places', async () => {
       const user = userEvent.setup()
@@ -915,5 +944,58 @@ describe('CensusCheckout', () => {
 
       await waitFor(() => expect(onBought).toHaveBeenCalledTimes(1))
     })
+  })
+})
+
+// The page reads the census of a refused member's draft for its "Back to members" link
+describe('census checkout page back to members', () => {
+  const ORG = '0x00000000000000000000000000000000000000AA'
+
+  afterEach(() => {
+    clearMemberDraft()
+  })
+
+  const renderPage = () =>
+    render(
+      <TestMemoryRouter
+        initialEntries={[`/admin/process/${processId}/census/checkout?size=1200&due=500&shortfall=300`]}
+      >
+        <RouteTree>
+          <Route path={Routes.dashboard.census.checkout} element={<CensusCheckoutPage />} />
+        </RouteTree>
+      </TestMemoryRouter>
+    )
+
+  it('returns to the census of the refused member', async () => {
+    const user = userEvent.setup()
+    mutateAsync.mockResolvedValue({ amountCents: 500, currency: 'eur' })
+    saveMemberDraft({ organization: ORG, processId, censusId: 'c1', values: { name: 'Ada' } })
+    renderPage()
+
+    await user.click(buyButton())
+
+    expect(await screen.findByRole('link', { name: 'Back to members' })).toHaveAttribute(
+      'href',
+      '/admin/memberbase/members/1?census=c1'
+    )
+  })
+
+  it('returns to the members list when the draft is for another process', async () => {
+    const user = userEvent.setup()
+    mutateAsync.mockResolvedValue({ amountCents: 500, currency: 'eur' })
+    saveMemberDraft({
+      organization: ORG,
+      processId: '6650f0c0c0c0c0c0c0c0c0c1',
+      censusId: 'c1',
+      values: { name: 'Ada' },
+    })
+    renderPage()
+
+    await user.click(buyButton())
+
+    expect(await screen.findByRole('link', { name: 'Back to members' })).toHaveAttribute(
+      'href',
+      Routes.dashboard.memberbase.base
+    )
   })
 })

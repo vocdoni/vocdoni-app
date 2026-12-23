@@ -191,4 +191,13 @@ describe('FacetList', () => {
 
     expect(screen.getByRole('textbox', { name: 'Name' })).toBeInTheDocument()
   })
+
+  it('marks the icon and the count of a row with a warning tone, and not its label', () => {
+    render(<FacetItem label='To review' count={8} selected={false} icon={EditIcon} tone='warning' onSelect={vi.fn()} />)
+
+    const row = screen.getByRole('button', { name: /^To review/ })
+    expect(screen.getByText(quantity(8))).toHaveAttribute('data-tone', 'warning')
+    expect(row.querySelector('svg')?.parentElement).toHaveAttribute('data-tone', 'warning')
+    expect(screen.getByText('To review')).not.toHaveAttribute('data-tone')
+  })
 })

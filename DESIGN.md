@@ -49,12 +49,22 @@ Use the piece that already exists for each job. The full list, with props, is in
 | The title of a card, section or settings block | `SectionHeader` (`title`, `description`, `actions`)                          |
 | A boxed group                                  | `Card` with a variant (`section`, `outline`, `sunken`, `highlight`…)         |
 | A labelled figure or usage                     | the `stat` recipe, `UsageMeter`                                              |
+| Figures side by side, as a strip of counts     | `StatStrip` (its figures are the `Stat` parts)                               |
+| A trail over a page title                      | `Breadcrumb`                                                                 |
+| An answer that is a button with a description  | `ChoiceButton`                                                               |
 | Tabs that change the URL                       | `RoutedTabs`                                                                 |
 | A status                                       | `StatusBadge` with `colorPalette`                                            |
 | Nothing to show / loading / failed             | `EmptyState`, `PageLoader` / `ListLoader` / `InlineLoader`, `ListStateAlert` |
 | A table on a phone                             | `useTableAsCards` and the card layout of the existing tables                 |
 | An icon                                        | a concept from `~theme/icons`, never an icon pack                            |
 | The Vocdoni logo                               | `VocdoniLogo`                                                                |
+
+### The way back
+
+- A page inside a section that has a parent page (a members import under All members) puts a `Breadcrumb` over its
+  title: the parent crumbs are links, and the current page is the last crumb, unlinked and `aria-current`.
+- The `back` link (`Link` variant `back`) is only for a page with no trail: a top-level page, such as a vote's page in
+  the dashboard, whose parent is the list it came from. A page with a section parent never uses it.
 
 ### Choosing a container for a task
 
@@ -68,8 +78,8 @@ Use the piece that already exists for each job. The full list, with props, is in
   changes button. Saving a new row does not move the list: the toast names what was added, and the row appears where
   the list's order and filters put it. Not for anything with steps.
 - **Side panel** (a `Drawer`, whose default `panel` variant is this look): editing or adding one thing that is not a
-  row of the list behind it, while keeping that list in view. Its actions are pinned in its footer. Nothing uses one
-  today: build it as a shared component in `src/components/ui/` when the first case comes.
+  row of the list behind it, while keeping that list in view. Its actions are pinned in its footer. The shared one is
+  `SidePanel` in `src/components/ui/`.
 - **Dialog** (`Dialog` with `DialogHeader`, or `ModalForm` for a short form): a short, focused step that has to finish
   or be dismissed before going on. Centred, never re-placed. A dialog is not a page: if it needs its own scrolling
   layout, sticky header and footer and several steps, question whether it should be one, and if it must, build it from

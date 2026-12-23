@@ -20,9 +20,6 @@ export type DuplicateGroup = {
   rows: number[]
 }
 
-/** Who can get a voting code: by email, by SMS only, or not yet */
-export type Readiness = 'email' | 'sms' | 'none'
-
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const PHONE_PATTERN = /^\+?[1-9]\d{7,14}$/
 
@@ -51,23 +48,26 @@ export const rowIssues = (record: MemberRecord): RowIssue[] => {
   return issues
 }
 
-const readinessOf = (record: MemberRecord): Readiness => {
-  if (isValidEmail(record.email)) return 'email'
-  if (isValidPhone(record.phone)) return 'sms'
-  return 'none'
-}
-
 const DUPLICATE_KEYS: DuplicateKey[] = ['memberNumber', 'email', 'nationalId']
 
-const duplicateValue = (key: DuplicateKey, value?: string) => {
-  const trimmed = value?.trim()
+// Inner runs of spaces collapse, as the server's name key does
+const normalizeName = (value?: string) =>
+  (value ?? '').trim().split(/\s+/).join(' ').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+
+const duplicateValue = (key: DuplicateKey, record: MemberRecord) => {
+  const trimmed = record[key]?.trim()
   if (!trimmed) return ''
-  return key === 'email' ? trimmed.toLowerCase() : trimmed.toUpperCase()
+  if (key === 'email') {
+    if (!isValidEmail(trimmed)) return ''
+    // Families share an email: only the same name makes the same member
+    return JSON.stringify([trimmed.toLowerCase(), normalizeName(record.name), normalizeName(record.surname)])
+  }
+  return trimmed.toUpperCase()
 }
 
 /**
- * Rows that share a member number, an email or a national ID. Rows linked through different keys
- * (A and B share an email, B and C a member number) form one group.
+ * Rows that share a member number, a valid email with the same name, or a national ID, joined through any
+ * of these keys into one group. An email alone is shared by families: the server queues such a row for Members.
  */
 export const findDuplicates = (records: MemberRecord[]): DuplicateGroup[] => {
   const parent = records.map((_, index) => index)
@@ -77,7 +77,7 @@ export const findDuplicates = (records: MemberRecord[]): DuplicateGroup[] => {
   for (const key of DUPLICATE_KEYS) {
     const firstWith = new Map<string, number>()
     records.forEach((record, index) => {
-      const value = duplicateValue(key, record[key])
+      const value = duplicateValue(key, record)
       if (!value) return
       const first = firstWith.get(value)
       if (first === undefined) {
@@ -113,10 +113,3 @@ export const detectIssues = (records: MemberRecord[]): IssueReport => ({
   rows: records.map(rowIssues),
   duplicates: findDuplicates(records),
 })
-
-/** How many of these people can get a voting code by email, by SMS only, or neither yet. */
-export const countReadiness = (records: MemberRecord[]): Record<Readiness, number> => {
-  const counts: Record<Readiness, number> = { email: 0, sms: 0, none: 0 }
-  records.forEach((record) => counts[readinessOf(record)]++)
-  return counts
-}

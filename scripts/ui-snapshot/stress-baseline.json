@@ -11,18 +11,6 @@
   "dashboard--user-menu-1440-light": {
     "spacing 2px": 1
   },
-  "memberbase-members--add-member-1440-dark": {
-    "radius 6px": 2
-  },
-  "memberbase-members--add-member-1440-light": {
-    "radius 6px": 2
-  },
-  "memberbase-members--add-member-390-dark": {
-    "radius 6px": 2
-  },
-  "memberbase-members--add-member-390-light": {
-    "radius 6px": 2
-  },
   "plans-loggedin-1440-dark": {
     "font-size 16px": 6
   },
