@@ -398,6 +398,21 @@ describe('MemberNewForm refused add', () => {
     expect(await screen.findByRole('checkbox', { name: 'Board' })).toBeChecked()
   })
 
+  it('keeps the census the member was being added to', async () => {
+    const user = userEvent.setup()
+    censusState.census = { id: 'c1', title: 'Board' }
+    refuseAdd()
+    offerBuy()
+    render(<MemberNewForm onClose={vi.fn()} />)
+
+    await user.type(await nameField(), 'Ada')
+    await user.click(screen.getByRole('button', { name: 'Save member' }))
+    await user.click(await screen.findByRole('button', { name: 'Add voter places' }))
+
+    expect(takeMemberDraft(ORG, 'c1')).toMatchObject({ processId, censusId: 'c1', bought: false })
+    censusState.census = undefined
+  })
+
   it('keeps nothing when the refusal is not acted on', async () => {
     const user = userEvent.setup()
     refuseAdd()

@@ -189,7 +189,7 @@ export const useMemberForm = ({
   useEffect(() => {
     const address = organization?.address
     if (!restoreDraft || isEdit || restoredRef.current || !address) return
-    const draft = takeMemberDraft(address)
+    const draft = takeMemberDraft(address, censusId)
     if (!draft) return
     restoredRef.current = true
     // Kept as the defaults, the restored values would not count as unsaved: Escape and the blocker would let them go
@@ -198,7 +198,7 @@ export const useMemberForm = ({
     setKeptPasswordHash(draft.passwordHash)
     if (draft.labelIds) onDraftLabels?.(draft.labelIds)
     setAutoSubmit(draft.bought)
-  }, [restoreDraft, organization?.address])
+  }, [restoreDraft, organization?.address, censusId])
 
   const phoneWillBeRemoved = hadPhone && phoneEdited && !methods.watch('phone')
   const passwordWillBeRemoved = hadPassword && passwordEdited && !methods.watch('password')?.trim()
@@ -337,6 +337,7 @@ export const useMemberForm = ({
               saveMemberDraft({
                 organization: address,
                 processId: target.processId,
+                censusId: censusId ?? undefined,
                 values: stringifyObjectValues(values),
                 passwordHash: sentPasswordHash,
                 labelIds: labels,

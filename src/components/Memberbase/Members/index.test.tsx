@@ -1458,6 +1458,19 @@ describe('MembersTable new member row', () => {
     expect(screen.getByLabelText(/^First name/)).toHaveValue('Grace')
   })
 
+  it('reopens a census draft only in that census view', async () => {
+    saveMemberDraft({ organization: ORG, processId, censusId: 'c1', values: { name: 'Grace' }, passwordHash: 'h' })
+    const view = renderMembers()
+
+    expect(screen.queryByText('New member')).not.toBeInTheDocument()
+    await act(async () => {
+      await view.router.navigate('/admin/memberbase/members/1?census=c1')
+    })
+
+    expect(await screen.findByText('New member')).toBeInTheDocument()
+    expect(screen.getByLabelText(/^First name/)).toHaveValue('Grace')
+  })
+
   it('keeps a new row open when the view changes to a census, so it joins the census', async () => {
     const user = userEvent.setup()
     const view = renderMembers()

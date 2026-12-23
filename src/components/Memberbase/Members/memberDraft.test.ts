@@ -2,6 +2,7 @@ import {
   clearMemberDraft,
   hasMemberDraft,
   markMemberDraftBought,
+  memberDraftCensusId,
   saveMemberDraft,
   takeMemberDraft,
 } from './memberDraft'
@@ -68,6 +69,23 @@ describe('memberDraft', () => {
     expect(hasMemberDraft(ORG)).toBe(true)
     expect(takeMemberDraft(ORG)).toEqual({ ...draft, bought: false })
     expect(hasMemberDraft(ORG)).toBe(false)
+  })
+
+  it('keeps a census draft for its own census view only', () => {
+    saveMemberDraft({ ...draft, censusId: 'c1' })
+
+    expect(hasMemberDraft(ORG)).toBe(false)
+    expect(hasMemberDraft(ORG, 'c1')).toBe(true)
+    expect(takeMemberDraft(ORG)).toBeUndefined()
+    expect(takeMemberDraft(ORG, 'c2')).toBeUndefined()
+    expect(takeMemberDraft(ORG, 'c1')).toEqual({ ...draft, censusId: 'c1', bought: false })
+  })
+
+  it('reports the census of the draft for its process only', () => {
+    saveMemberDraft({ ...draft, censusId: 'c1' })
+
+    expect(memberDraftCensusId(processId)).toBe('c1')
+    expect(memberDraftCensusId('6650f0c0c0c0c0c0c0c0c0c1')).toBeUndefined()
   })
 
   it('drops the draft when cleared', () => {

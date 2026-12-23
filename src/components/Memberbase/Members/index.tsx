@@ -81,8 +81,8 @@ const MembersTable = () => {
   // A member refused for lack of voter places reopens in the new row, to be sent again
   const address = organization?.address
   useEffect(() => {
-    if (address && !censusId && hasMemberDraft(address)) openMember.openNew()
-  }, [address])
+    if (address && hasMemberDraft(address, censusId)) openMember.openNew()
+  }, [address, censusId])
   // The import page's "Add one member" card asks for the new row on arrival, once: a reload must not reopen it
   const asksToAdd = Boolean((location.state as AddMemberState | null)?.addMember)
   useEffect(() => {

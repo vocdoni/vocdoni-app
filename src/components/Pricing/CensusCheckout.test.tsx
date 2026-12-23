@@ -821,6 +821,34 @@ describe('CensusCheckout', () => {
     expect(screen.queryByText(/Your wallet covers it/)).not.toBeInTheDocument()
   })
 
+  describe('back to members', () => {
+    it('goes to the members path given, the members list otherwise', async () => {
+      const user = userEvent.setup()
+      mutateAsync.mockResolvedValue({ amountCents: 500, currency: 'eur' })
+      renderCheckout({ membersPath: '/admin/memberbase/members/1?census=c1' })
+
+      await user.click(buyButton())
+
+      expect(await screen.findByRole('link', { name: 'Back to members' })).toHaveAttribute(
+        'href',
+        '/admin/memberbase/members/1?census=c1'
+      )
+    })
+
+    it('goes to the members list when no path is given', async () => {
+      const user = userEvent.setup()
+      mutateAsync.mockResolvedValue({ amountCents: 500, currency: 'eur' })
+      renderCheckout()
+
+      await user.click(buyButton())
+
+      expect(await screen.findByRole('link', { name: 'Back to members' })).toHaveAttribute(
+        'href',
+        Routes.dashboard.memberbase.base
+      )
+    })
+  })
+
   describe('onBought', () => {
     it('is called once when the wallet covers the places', async () => {
       const user = userEvent.setup()
