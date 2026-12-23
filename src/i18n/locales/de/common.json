@@ -471,7 +471,20 @@
       "btn_watch": "Gespräch vereinbaren"
     }
   },
+  "image_adjust": {
+    "description": "Verschiebe das Bild und zoome hinein. Die Wählenden sehen, was im Rahmen liegt.",
+    "load_failed": "Das Bild konnte nicht geladen werden.",
+    "reset": "Zurücksetzen",
+    "save": "Speichern",
+    "stage": "Bild im Rahmen. Mit den Pfeiltasten verschiebst du es, mit Plus und Minus zoomst du.",
+    "title": "Bild anpassen",
+    "too_small": "Dieses Bild ist zu klein zum Heranzoomen.",
+    "zoom": "Zoom",
+    "zoom_in": "Heranzoomen",
+    "zoom_out": "Herauszoomen"
+  },
   "image_upload": {
+    "adjust": "Anpassen",
     "alt": "Bild zu Option {{number}}",
     "change": "Ändern",
     "drop": "Hier ablegen",
@@ -2254,6 +2267,14 @@
       "session_expired": "Deine Sitzung ist abgelaufen. Melde dich erneut an.",
       "terms": "Ich habe die <terms>Bedingungen</terms> und die <privacy>Datenschutzerklärung</privacy> gelesen und akzeptiere sie.",
       "terms_required": "Akzeptiere die Bedingungen, um fortzufahren."
+    },
+    "image": {
+      "enlarge": "Vergrößern",
+      "enlarged": "Vergrößertes Bild. Scrolle, um alles zu sehen.",
+      "load_failed": "Das Bild konnte nicht geladen werden.",
+      "open": "Das ganze Bild zu {{option}} anzeigen",
+      "reduce": "Verkleinern",
+      "whole": "Ganzes Bild zu {{option}}"
     },
     "language": {
       "cancel": "Weiter abstimmen",

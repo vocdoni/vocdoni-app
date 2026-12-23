@@ -471,7 +471,20 @@
       "btn_watch": "Schedule a call"
     }
   },
+  "image_adjust": {
+    "description": "Drag the image and zoom in. Voters will see what is inside the frame.",
+    "load_failed": "The image could not be loaded.",
+    "reset": "Reset",
+    "save": "Save",
+    "stage": "Image inside the frame. Arrow keys move it, plus and minus zoom.",
+    "title": "Adjust the image",
+    "too_small": "This image is too small to zoom in.",
+    "zoom": "Zoom",
+    "zoom_in": "Zoom in",
+    "zoom_out": "Zoom out"
+  },
   "image_upload": {
+    "adjust": "Adjust",
     "alt": "Image for option {{number}}",
     "change": "Change",
     "drop": "Drop it here",
@@ -2254,6 +2267,14 @@
       "session_expired": "Your session expired. Identify yourself again.",
       "terms": "I have read and accept the <terms>terms</terms> and the <privacy>privacy policy</privacy>.",
       "terms_required": "Accept the terms to continue."
+    },
+    "image": {
+      "enlarge": "Enlarge",
+      "enlarged": "Enlarged image. Scroll to see all of it.",
+      "load_failed": "The image could not be loaded.",
+      "open": "Show the whole image of {{option}}",
+      "reduce": "Reduce",
+      "whole": "Whole image of {{option}}"
     },
     "language": {
       "cancel": "Keep voting",
