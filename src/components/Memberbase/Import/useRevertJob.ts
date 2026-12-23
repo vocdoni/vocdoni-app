@@ -44,7 +44,8 @@ export const useRevertJob = (importId: string | null) => {
       return refusal ? { status: 'refused', refusal } : { status: 'failed', canRetry: true }
     }
     if (revert.isPending) return { status: 'pending' }
-    if (!revert.data) return { status: 'idle' }
+    // Without an attempt in this page, a record left revertFailed by an earlier page load is still a failed undo
+    if (!revert.data) return recordStatus === 'revertFailed' ? { status: 'failed', canRetry: true } : { status: 'idle' }
     if (jobStatus === 'completed') {
       const result = job.data?.result
       return { status: 'done', removed: result?.removed, restored: result?.restored }

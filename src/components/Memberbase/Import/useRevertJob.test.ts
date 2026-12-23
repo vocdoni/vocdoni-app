@@ -129,6 +129,13 @@ describe('useRevertJob', () => {
     expect(renderHook(() => useRevertJob('imp1')).result.current.state).toEqual({ status: 'failed', canRetry: true })
   })
 
+  it('offers a retry on a fresh mount when the record says revertFailed', () => {
+    mocks.revert.data = undefined
+    mocks.record.data = { status: 'revertFailed' }
+
+    expect(renderHook(() => useRevertJob('imp1')).result.current.state).toEqual({ status: 'failed', canRetry: true })
+  })
+
   it('ends as failed without a retry when the record is not revertFailed', () => {
     mocks.revert.data = { jobId: 'undo-1' }
     mocks.job.data = job({ status: 'failed' })
