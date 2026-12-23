@@ -32,21 +32,61 @@ const planFor = (value: LabelChoice, max = 10, sent = verdicts) =>
 const box = (value: LabelChoice, onChange = vi.fn(), max = 10, sent = verdicts) =>
   render(<LabelsBox labels={labels} max={max} choice={value} onChange={onChange} plan={planFor(value, max, sent)} />)
 
+const boxCheckbox = () => screen.getByRole('checkbox', { name: 'Label the members of this file' })
+
 describe('LabelsBox', () => {
-  it('offers the labels as pills and "A new one", and says labels are only added', () => {
+  it('starts closed, and opens with its checkbox to offer the labels as pills and "A new one"', async () => {
     box(choice())
 
-    expect(screen.getByText('Label the members of this file')).toBeInTheDocument()
+    expect(boxCheckbox()).not.toBeChecked()
+    expect(screen.queryByRole('checkbox', { name: 'Board' })).not.toBeInTheDocument()
+
+    await userEvent.click(boxCheckbox())
     expect(screen.getByRole('checkbox', { name: 'Board' })).not.toBeChecked()
     expect(screen.getByRole('checkbox', { name: 'A new one' })).not.toBeChecked()
-    expect(screen.getByText('Labels are only added: nothing is taken off a member.')).toBeInTheDocument()
   })
 
-  it('shows no scope and says what to pick until a label is chosen', () => {
+  it('shows no label group and no scope until the box is ticked', async () => {
     box(choice())
 
-    expect(screen.queryByRole('radio')).not.toBeInTheDocument()
-    expect(screen.getByText('Pick a label, or type the name of the new one.')).toBeInTheDocument()
+    expect(screen.queryByText('Which labels')).not.toBeInTheDocument()
+    expect(screen.queryByText('Who gets them')).not.toBeInTheDocument()
+
+    await userEvent.click(boxCheckbox())
+    expect(screen.getByText('Which labels')).toBeInTheDocument()
+    expect(screen.getByText('Who gets them')).toBeInTheDocument()
+  })
+
+  it('says labels are only added while the scope is everyone', async () => {
+    const { unmount } = box(choice({ labelIds: ['l1'], scope: 'all' }))
+    expect(await screen.findByText('Labels are only added: nothing is taken off a member.')).toBeInTheDocument()
+    unmount()
+
+    box(choice({ labelIds: ['l1'], scope: 'new' }))
+    expect(await screen.findByRole('radio', { name: 'Only the 2 new members' })).toBeInTheDocument()
+    expect(screen.queryByText('Labels are only added: nothing is taken off a member.')).not.toBeInTheDocument()
+  })
+
+  it('starts open when the choice has a label, and unticking clears the labels and keeps the scope', async () => {
+    const onChange = vi.fn()
+    box(choice({ labelIds: ['l1'], scope: 'all' }), onChange)
+
+    expect(boxCheckbox()).toBeChecked()
+    await userEvent.click(boxCheckbox())
+
+    expect(onChange).toHaveBeenCalledWith({ labelIds: [], newName: null, scope: 'all' })
+    expect(screen.queryByText('Which labels')).not.toBeInTheDocument()
+  })
+
+  it('shows the free labels line only when the limit is near or reached', async () => {
+    const { unmount } = box(choice(), vi.fn(), 7)
+    await userEvent.click(boxCheckbox())
+    expect(screen.queryByText(/labels free/)).not.toBeInTheDocument()
+    unmount()
+
+    box(choice(), vi.fn(), 3)
+    await userEvent.click(boxCheckbox())
+    expect(screen.getByText('1 of 3 labels free')).toBeInTheDocument()
   })
 
   it('reports the id of the label ticked, and keeps the others ticked', async () => {
@@ -89,7 +129,9 @@ describe('LabelsBox', () => {
     const onChange = vi.fn()
     box(choice({ labelIds: ['l1'] }), onChange)
 
-    await userEvent.click(screen.getByRole('radio', { name: 'Everyone in the file (3 members)' }))
+    await userEvent.click(
+      screen.getByRole('radio', { name: 'All 3 in the file: the new ones and the ones you already have' })
+    )
     expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ scope: 'all' }))
   })
 
@@ -149,6 +191,16 @@ describe('LabelsBox', () => {
     expect(screen.getAllByRole('radio')).toHaveLength(1)
   })
 
+  it('offers the scope of the members already there when none is new', async () => {
+    box(choice({ labelIds: ['l1'] }), vi.fn(), 10, [
+      { status: 'changed', memberId: 'm1' },
+      { status: 'unchanged', memberId: 'm2' },
+    ])
+
+    expect(await screen.findByRole('radio', { name: 'All 2 members in the file' })).toBeInTheDocument()
+    expect(screen.getAllByRole('radio')).toHaveLength(1)
+  })
+
   it('states there is no room when a new label does not fit', async () => {
     box(choice({ newName: 'Soci' }), vi.fn(), 2)
 
@@ -167,8 +219,11 @@ describe('LabelsBox', () => {
       column,
     })
     render(<LabelsBox labels={labels} max={3} choice={value} onChange={vi.fn()} plan={plan} />)
+    await userEvent.click(boxCheckbox())
 
-    expect(await screen.findByText('0 of 3 labels free')).toBeInTheDocument()
+    expect(
+      await screen.findByText('You have no free labels. Delete one under Labels to create another.')
+    ).toBeInTheDocument()
     expect(screen.queryByRole('checkbox', { name: 'A new one' })).not.toBeInTheDocument()
   })
 

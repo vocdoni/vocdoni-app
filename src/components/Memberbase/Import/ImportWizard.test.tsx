@@ -185,6 +185,12 @@ const checked = (rows: MemberCheckRow[]) => ({
 const importWithoutEmail = async (user: ReturnType<typeof userEvent.setup>) =>
   user.click(await screen.findByRole('button', { name: 'Import it without email' }))
 
+// The labels box of the check step is closed until it is ticked: opens it unless it already is
+const openLabelsBox = async (user: ReturnType<typeof userEvent.setup>) => {
+  const box = (await screen.findByRole('checkbox', { name: 'Label the members of this file' })) as HTMLInputElement
+  if (!box.checked) await user.click(box)
+}
+
 // A check that answers when the test says so, to hold one run back
 const deferred = <T,>() => {
   let resolve: (value: T) => void = () => {}
@@ -655,8 +661,10 @@ describe('MembersImport', () => {
     renderWizard()
     await upload(user, 'Name;Email\nAnna;anna@example.org\n;joan@example.org\n')
 
-    expect(await screen.findByText('Add their name or surname, or the row isn’t imported.')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Don’t import it' }))
+    await waitFor(() =>
+      expect(screen.getByText('Add their name or surname, or the row isn’t imported.')).toBeInTheDocument()
+    )
+    await user.click(await screen.findByRole('button', { name: 'Don’t import it' }))
     await user.click(await screen.findByRole('button', { name: 'Import 1 new member' }))
 
     await waitFor(() => expect(members.mutateAsync).toHaveBeenCalledTimes(1))
@@ -698,9 +706,11 @@ describe('MembersImport', () => {
     renderWizard()
     await upload(user, 'Name;Email\n;same@example.org\n;same@example.org\n')
 
-    expect(
-      await screen.findByText('This member is in the file more than once. Keep one of the rows, or leave them all out.')
-    ).toBeInTheDocument()
+    await waitFor(() =>
+      expect(
+        screen.getByText('This member is in the file more than once. Keep one of the rows, or leave them all out.')
+      ).toBeInTheDocument()
+    )
     expect(screen.queryByText('—')).toBeNull()
   })
 
@@ -1453,9 +1463,12 @@ describe('MembersImport', () => {
       await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
       await importWithoutEmail(user)
 
+      await openLabelsBox(user)
       await user.click(await screen.findByRole('checkbox', { name: 'Socis' }))
       await waitFor(() => expect(members.check).toHaveBeenLastCalledWith(expect.objectContaining({ labels: ['l1'] })))
-      await user.click(screen.getByRole('radio', { name: 'Everyone in the file (2 members)' }))
+      await user.click(
+        screen.getByRole('radio', { name: 'All 2 in the file: the new ones and the ones you already have' })
+      )
       await user.click(await screen.findByRole('button', { name: 'Import 1 new member and update 1' }))
 
       expect(members.mutateAsync).toHaveBeenCalledWith({
@@ -1477,6 +1490,7 @@ describe('MembersImport', () => {
       await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
       await importWithoutEmail(user)
 
+      await openLabelsBox(user)
       await user.click(await screen.findByRole('checkbox', { name: 'Socis' }))
       await waitFor(() => expect(members.check).toHaveBeenLastCalledWith(expect.objectContaining({ labels: ['l1'] })))
       await user.click(await screen.findByRole('button', { name: 'Import 1 new member and update 1' }))
@@ -1499,6 +1513,7 @@ describe('MembersImport', () => {
       await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
       await importWithoutEmail(user)
 
+      await openLabelsBox(user)
       const box = await screen.findByRole('checkbox', { name: 'Socis' })
       const checks = members.check.mock.calls.length
       await user.click(box)
@@ -1523,6 +1538,7 @@ describe('MembersImport', () => {
       // Every column is known, so the file goes straight to the check
       expect(await screen.findByRole('button', { name: 'Nothing to import' })).toBeInTheDocument()
 
+      await openLabelsBox(user)
       await user.click(await screen.findByRole('checkbox', { name: 'Socis' }))
       await user.click(await screen.findByRole('button', { name: 'Label 2 members' }))
 
@@ -1578,6 +1594,7 @@ describe('MembersImport', () => {
       await upload(user)
       await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
       await importWithoutEmail(user)
+      await openLabelsBox(user)
       await user.click(await screen.findByRole('checkbox', { name: 'A new one' }))
       await user.type(screen.getByRole('textbox', { name: 'Name of the new label' }), 'Lectores')
 
@@ -1615,6 +1632,7 @@ describe('MembersImport', () => {
       await upload(user)
       await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
       await importWithoutEmail(user)
+      await openLabelsBox(user)
       await user.click(await screen.findByRole('checkbox', { name: 'A new one' }))
       await user.type(screen.getByRole('textbox', { name: 'Name of the new label' }), 'Lectores')
 
@@ -1640,6 +1658,7 @@ describe('MembersImport', () => {
       await upload(user)
       await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
       await importWithoutEmail(user)
+      await openLabelsBox(user)
       await user.click(await screen.findByRole('checkbox', { name: 'A new one' }))
       await user.type(screen.getByRole('textbox', { name: 'Name of the new label' }), 'Lectores')
       await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
@@ -1655,6 +1674,7 @@ describe('MembersImport', () => {
       await upload(user)
       await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
       await importWithoutEmail(user)
+      await openLabelsBox(user)
       await user.click(await screen.findByRole('checkbox', { name: 'A new one' }))
       await user.type(screen.getByRole('textbox', { name: 'Name of the new label' }), 'Lectores')
       // The submit's own hashing is the one that fails: the import is never sent
@@ -1709,6 +1729,7 @@ describe('MembersImport', () => {
       await upload(user)
       await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
       await importWithoutEmail(user)
+      await openLabelsBox(user)
       await user.click(await screen.findByRole('checkbox', { name: 'A new one' }))
       await user.type(screen.getByRole('textbox', { name: 'Name of the new label' }), 'Lectores')
       await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
@@ -1728,6 +1749,7 @@ describe('MembersImport', () => {
       await user.click(await screen.findByRole('option', { name: 'Labels (you pick the values)' }))
       await user.click(screen.getByRole('checkbox', { name: 'Junta' }))
       await user.click(screen.getByRole('button', { name: 'Continue: check the members' }))
+      await openLabelsBox(user)
       await user.click(await screen.findByRole('checkbox', { name: 'A new one' }))
       await user.type(screen.getByRole('textbox', { name: 'Name of the new label' }), 'Lectores')
     }
@@ -1742,6 +1764,7 @@ describe('MembersImport', () => {
       await upload(user)
       await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
       await importWithoutEmail(user)
+      await openLabelsBox(user)
       await user.click(await screen.findByRole('checkbox', { name: 'A new one' }))
       await user.type(screen.getByRole('textbox', { name: 'Name of the new label' }), 'Lectores')
       await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
@@ -1796,6 +1819,7 @@ describe('MembersImport', () => {
       await upload(user)
       await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
       await importWithoutEmail(user)
+      await openLabelsBox(user)
       await user.click(await screen.findByRole('checkbox', { name: 'A new one' }))
       await user.type(screen.getByRole('textbox', { name: 'Name of the new label' }), 'Socis')
 
@@ -1810,6 +1834,7 @@ describe('MembersImport', () => {
       await upload(user)
       await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
       await importWithoutEmail(user)
+      await openLabelsBox(user)
       await user.click(await screen.findByRole('checkbox', { name: 'Socis' }))
 
       await user.click(screen.getByRole('button', { name: 'Choose another file' }))
@@ -1817,6 +1842,7 @@ describe('MembersImport', () => {
       await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
       await importWithoutEmail(user)
 
+      await openLabelsBox(user)
       expect(await screen.findByRole('checkbox', { name: 'Socis' })).not.toBeChecked()
     })
 
@@ -1831,6 +1857,7 @@ describe('MembersImport', () => {
       await upload(user)
       await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
       await importWithoutEmail(user)
+      await openLabelsBox(user)
       await user.click(await screen.findByRole('checkbox', { name: 'A new one' }))
       await user.type(screen.getByRole('textbox', { name: 'Name of the new label' }), 'Lectores')
       const checks = members.check.mock.calls.length
@@ -1856,6 +1883,7 @@ describe('MembersImport', () => {
       await waitFor(() => expect(members.check).toHaveBeenCalledTimes(1))
       // A label appears while the review is open: the rows are checked again for it
       members.labels = [socis]
+      await openLabelsBox(user)
       await user.click(await screen.findByRole('checkbox', { name: 'A new one' }))
       await waitFor(() => expect(members.check).toHaveBeenCalledTimes(2))
 
@@ -1993,6 +2021,7 @@ describe('MembersImport', () => {
       await upload(user)
       await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
       await importWithoutEmail(user)
+      await openLabelsBox(user)
       await user.click(await screen.findByRole('checkbox', { name: 'A new one' }))
       await user.type(screen.getByRole('textbox', { name: 'Name of the new label' }), 'Lectores')
       await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
