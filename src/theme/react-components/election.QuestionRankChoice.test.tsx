@@ -126,6 +126,29 @@ describe('electionComponents.QuestionRankChoice', () => {
     expect(renderedOptions[1]).not.toHaveAttribute('data-taken')
   })
 
+  it('renders the thumbnail of an image with two sizes, and nothing to open it', () => {
+    const { container } = render(
+      <QuestionRankChoice
+        choice={{ value: 1, title: { default: 'Option' } } as any}
+        value='1'
+        label='Option'
+        presentation='extended'
+        compact={false}
+        hasImage={true}
+        canOpenImageModal={true}
+        dataAttrs={{ 'data-layout': 'grid' }}
+        image={{ default: 'https://example.com/kiwi.jpg', thumbnail: 'https://example.com/kiwi-thumb.jpg' }}
+        position={null}
+        options={options}
+        onRank={() => {}}
+      />
+    )
+
+    expect(screen.getByAltText('Option')).toHaveAttribute('src', 'https://example.com/kiwi-thumb.jpg')
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+    expect(container.querySelector('[data-can-open-modal]')).toBeNull()
+  })
+
   it('resolves ipfs:// choice images to a gateway URL', () => {
     render(
       <QuestionRankChoice

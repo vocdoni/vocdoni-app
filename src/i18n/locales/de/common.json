@@ -471,6 +471,32 @@
       "btn_watch": "Gespräch vereinbaren"
     }
   },
+  "image_upload": {
+    "alt": "Bild zu Option {{number}}",
+    "change": "Ändern",
+    "drop": "Hier ablegen",
+    "drop_replace": "Zum Ersetzen hier ablegen",
+    "error": {
+      "damaged": "Diese Datei kann nicht geöffnet werden. Vielleicht ist sie beschädigt. Wähle ein anderes Bild.",
+      "failed": "Das Bild konnte nicht hochgeladen werden.",
+      "kept": "Das bisherige Bild bleibt erhalten.",
+      "replace_failed": "Das neue Bild konnte nicht hochgeladen werden.",
+      "size": "Diese Datei ist größer als 25 MB. Wähle eine kleinere.",
+      "type": "Es werden nur JPG- oder PNG-Bilder akzeptiert."
+    },
+    "formats": "JPG oder PNG",
+    "publish_blocked": {
+      "description": "Das Bild zu „{{option}}“ wurde nicht hochgeladen. Versuche es erneut oder entferne das Bild.",
+      "title": "Veröffentlichen ist noch nicht möglich"
+    },
+    "publish_waiting": "Bilder werden hochgeladen",
+    "remove": "Bild entfernen",
+    "retry": "Erneut versuchen",
+    "small": "Kleines Bild. Es kann unscharf wirken.",
+    "upload": "Bild hochladen",
+    "uploaded": "Bild hochgeladen",
+    "uploading": "Bild wird hochgeladen"
+  },
   "integrators": {
     "api_keys": {
       "actions": "Aktionen",
@@ -2115,10 +2141,7 @@
       "text": "Mit Vocdoni fanden wir eine sehr gute Lösung, da es eine neutrale und überprüfbare Infrastruktur ist, die sowohl die Integrität der Auszählung als auch die Privatsphäre der Wählenden gewährleistet. So konnte jede Lehrkraft nur einmal sicher und anonym abstimmen."
     }
   },
-  "uploaded_image_preview": "Vorschau des hochgeladenen Bildes",
   "uploader": {
-    "avatar_upload_failed": "Avatar-Upload fehlgeschlagen",
-    "avatar_upload_success": "Avatar hochgeladen",
     "choose_file": "Datei wählen",
     "click_or_drag_and_drop_image": "Bild hochladen",
     "csv_row_limit_exceeded_one": "Damit wären es mehr als {{max}} Mitglieder: Die Datei und deine Liste ergeben zusammen {{count}}. Für mehr als {{max}} sprich vorher mit dem Vocdoni-Team, über die Hilfe.",
@@ -2126,14 +2149,10 @@
     "drag_here": "Datei hierher ziehen",
     "drop_here": "Datei hier ablegen",
     "error": {
-      "invalid_image_type": "Dieser Dateityp wird nicht unterstützt. Lade ein .png- oder .jpg-Bild hoch.",
       "too_many_files": "Lade jeweils nur eine Datei hoch."
     },
     "formats": "Formate: {{formats, list}}",
-    "image_upload_failed": "Bild-Upload fehlgeschlagen",
-    "image_upload_success": "Bild hochgeladen",
-    "or": "oder",
-    "upload_failed": "Upload fehlgeschlagen"
+    "or": "oder"
   },
   "use_read_more": {
     "read_less": "Weniger anzeigen",

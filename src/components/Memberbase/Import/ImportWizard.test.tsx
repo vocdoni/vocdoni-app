@@ -398,6 +398,27 @@ describe('MembersImport', () => {
     )
   })
 
+  it.each([
+    ['one it can use', new File(['Name\nAnna\n'], 'newer.csv'), 'We recognised them all by their name.'],
+    ['one it cannot', new File(['x'], 'photo.png'), 'Wrong file format. It must be a CSV, XLS, XLSX or ODS file.'],
+  ])('forgets a file that is slow to read once there is a newer one: %s', async (_, newer, outcome) => {
+    const user = userEvent.setup({ applyAccept: false })
+    renderWizard()
+    const input = document.querySelector('input[type="file"]') as HTMLInputElement
+    const reading = Promise.withResolvers<ArrayBuffer>()
+    const slow = Object.assign(new File([], 'slow.csv'), { arrayBuffer: () => reading.promise })
+    await user.upload(input, slow)
+    expect(document.querySelector('.chakra-spinner')).toBeInTheDocument()
+
+    await user.upload(input, newer)
+    expect(await screen.findByText(outcome)).toBeInTheDocument()
+    expect(document.querySelector('.chakra-spinner')).toBeNull()
+
+    reading.resolve(new TextEncoder().encode(CSV).buffer as ArrayBuffer)
+    await expect(screen.findByText('We matched 4 of 5 columns. Check them, then continue.')).rejects.toThrow()
+    expect(screen.getByText(outcome)).toBeInTheDocument()
+  })
+
   it('offers a call for a big file before matching it', async () => {
     const user = userEvent.setup()
     renderWizard()

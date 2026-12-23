@@ -95,6 +95,31 @@ describe('useAuthProvider logout', () => {
   })
 })
 
+describe('useAuthProvider bearedFetch', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    addressesMock.mockReset().mockResolvedValue({ addresses: [] })
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('sends the session token and hands the abort signal to fetch', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response('{}'))
+    vi.stubGlobal('fetch', fetchMock)
+    localStorage.setItem('auth.token', 'token')
+    const { result } = renderHook(() => useAuthProvider(), { wrapper: AllProviders })
+    const { signal } = new AbortController()
+
+    await act(() => result.current.bearedFetch('storage', { method: 'POST', signal }))
+
+    const [, init] = fetchMock.mock.calls[0]
+    expect(init.headers.get('Authorization')).toBe('Bearer token')
+    expect(init.signal).toBe(signal)
+  })
+})
+
 describe('useAuthProvider member draft', () => {
   beforeEach(() => {
     vi.clearAllMocks()

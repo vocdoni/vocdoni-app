@@ -379,10 +379,12 @@ const durations = defineTokens.durations({
 // option); `dimmed` is only de-emphasised and matches Chakra's own `_disabled` layer style (0.5).
 // `outvoted` is a choice that lost a final tally; `opaque` undoes Chakra's
 // `_disabled` fade on a control that draws its own unavailable look.
+// `failed` is a picture that could not be uploaded: still there to recognise, clearly not in place.
 const opacity = defineTokens.opacity({
   inactive: { value: 0.6 },
   dimmed: { value: 0.5 },
   outvoted: { value: 0.4 },
+  failed: { value: 0.35 },
   opaque: { value: 1 },
 })
 

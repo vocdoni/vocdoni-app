@@ -17,6 +17,7 @@ import {
   P_BRAND_OFF,
   P_BRANDED,
   P_DRAFT,
+  P_DRAFT_IMAGES,
   P_ENDED,
   P_ONGOING,
   P_QBQ,
@@ -67,6 +68,8 @@ const BELOW_LG = [768, 390]
 // Triggers named in English and in Catalan, so a `--lang ca` run opens the same states as the boards.
 const named = (role, en, ca) => [role, new RegExp(`^(${en}|${ca})$`)]
 const MORE = [named('button', 'More', 'Més'), named('button', 'More actions', 'Més accions')]
+// The file input of an option's image in the create wizard, `index` counted from 0.
+const OPTION_IMAGE_INPUT = (index) => `[data-choice-card] input[type="file"] >> nth=${index}`
 const voteMenu = { slug: 'vote-menu', open: [MORE] }
 const cancelVote = {
   slug: 'cancel-confirm',
@@ -221,6 +224,29 @@ export const ROUTES = [
       {
         slug: 'publish-wallet',
         open: [[['button', /^Publish$/]], [['css', '[data-primary="wallet"]']]],
+      },
+    ],
+  },
+  // The options' images: the page has one with an image, one with a small one and one without.
+  {
+    slug: 'create-images',
+    path: `/admin/processes/create?draftId=${P_DRAFT_IMAGES}`,
+    states: [
+      {
+        slug: 'failed',
+        open: [
+          // An answer without the URLs is a failed upload
+          [['mock', '/storage', { urls: [] }]],
+          [['file', OPTION_IMAGE_INPUT(2), 'photo.jpg', 'image/jpeg']],
+          [['wait', 'button[id^="retry-image-"]']],
+        ],
+      },
+      {
+        slug: 'file-not-taken',
+        open: [
+          [['file', OPTION_IMAGE_INPUT(0), 'notes.pdf', 'application/pdf']],
+          [['wait', '[data-choice-card] [role="alert"]']],
+        ],
       },
     ],
   },

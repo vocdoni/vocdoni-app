@@ -22,26 +22,23 @@ export const dropRejectionMessage = (
 }
 
 // Tracks the latest drop on a dropzone, so the async work (a read, an upload) of an earlier drop can't overwrite the
-// outcome of a newer one, and nothing is written once the dropzone unmounts. `busy` is true while the latest drop's
-// work runs.
+// outcome of a newer one. Each drop is a signal: a newer drop aborts it, and so does unmounting the dropzone, after
+// which nothing may be written. `busy` is true while the latest drop's work runs.
 export const useLatestDrop = () => {
-  const latest = useRef(0)
+  const latest = useRef<AbortController>(undefined)
   const [busy, setBusy] = useState(false)
-  useEffect(
-    () => () => {
-      latest.current++
-    },
-    []
-  )
-  // Supersedes any earlier drop and returns the new drop's token. `working` is false for a drop with nothing to run
-  // (e.g. a rejected one), which also stops the spinner of the drop it supersedes
-  const start = useCallback((working: boolean) => {
+  useEffect(() => () => latest.current?.abort(), [])
+  // Supersedes any earlier drop and returns the new one. `working` is false for a drop with nothing to run (e.g. a
+  // rejected one), which also stops the spinner of the drop it supersedes
+  const start = useCallback((working: boolean): AbortSignal => {
+    latest.current?.abort()
+    latest.current = new AbortController()
     setBusy(working)
-    return ++latest.current
+    return latest.current.signal
   }, [])
-  const isLatest = useCallback((drop: number) => drop === latest.current, [])
-  const finish = useCallback((drop: number) => {
-    if (drop === latest.current) setBusy(false)
+  const isLatest = useCallback((drop: AbortSignal) => !drop.aborted, [])
+  const finish = useCallback((drop: AbortSignal) => {
+    if (!drop.aborted) setBusy(false)
   }, [])
 
   return { busy, start, isLatest, finish }

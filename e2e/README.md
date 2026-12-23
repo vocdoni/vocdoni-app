@@ -15,7 +15,8 @@ Three repositories test the stack, each for what it owns:
   [integrator-sdk](https://github.com/vocdoni/vocdoni-integrator-sdk)'s integration suite (`integration/*.itest.ts`).
 - Endpoint responses belong to [saas-backend](https://github.com/vocdoni/saas-backend)'s API tests (`api/*_test.go`).
 - This suite keeps only what this app owns: OTP signup, the voter's identification (email and SMS codes, member
-  password, digital certificate), the voter UI journeys, and the pay-per-process checkout.
+  password, digital certificate), the voter UI journeys, the images of a vote's options, and the pay-per-process
+  checkout.
 
 Closing at a scheduled end is proven in Vitest; how the backend answers identification after it belongs to saas-backend.
 
@@ -124,6 +125,7 @@ plans were retired fails signup with `no default plan available`.
 | `question-eligibility.e2e.ts`        | **Chromium only.** Per-question eligibility on three questions on one screen (C, auth-only `memberNumber` census): a member allowed on the first and third sees only those two, and one cast signs two ballots for two codes; a member allowed on none lands on `notEligible` and signs nothing. The eligibility is set through the API (see below).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `certificate-sign-in.e2e.ts`         | **Chromium only.** A census authenticated by digital certificate, against a fake gateway (see [Voter sign-in](#voter-sign-in)). Without 2FA: the request the app sends the gateway, a certificate outside the census refused with its support reference, a code the backend refuses, then a member's certificate signs in and votes. With email 2FA: the certificate, then the email and its emailed code, then the vote.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `voter-code-failures.e2e.ts`         | **Chromium only.** An email 2FA census: a wrong code is refused on the code screen and the right one typed there signs in; a code already used in another session reads as expired, and the voter goes back, identifies again and signs in with a new code.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `option-images.e2e.ts`               | The images of a vote's options, on an auth-only `memberNumber` census: the browser draws two JPEG photos larger than anything the app stores, one upload is lost on its way, and Publish names that option and takes the organiser to its "Try again". The request carries the organisation and the app's own file names, storage has each photo whole at 1600 px and its 4:3 cut at 800 px (measured on the stored files), and a voter chooses an option by tapping its image.                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `payg-checkout.e2e.ts`               | Opt-in (Stripe mode, see below), chromium only: a census above the free size is refused at Publish for lack of balance → pay through Stripe Checkout Elements in the test sandbox → the backend credits the wallet, debits the process and publishes it. Also a wallet top-up from the billing page, checked against the ledger, which then pays for an SMS 2FA census whose voter signs in with a test number's code.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 
 Everything runs through the UI. Nothing is provisioned behind the app's back, so
@@ -213,7 +215,8 @@ stays in the test account. A run cancelled before that cleanup is swept by
   `inboxFor`, `extractCode`, `extractLink`, `newMailbox`, and the `MailSubjects` the backend
   sends. With `E2E_INBOX=mailtm` the same functions read mail.tm through `helpers/mailtm.ts`.
 - `helpers/flows.ts` — reusable journeys (`signUpWithOrganization`, `createOrganization`, `importMembers`,
-  `createAndPublishTwoFactorProcess`, `openVoter`, `authenticateVoterWithOtp`, `identifyWithContact`,
+  `fillProcessWizard` and `publishProcess`, `createAndPublishTwoFactorProcess` (the two in one),
+  `openVoter`, `authenticateVoterWithOtp`, `identifyWithContact`,
   `identifyWithMemberNumber`, `fillBallot`, `castQuestion`/`voteQuestion`, `abstain`, `previousQuestion`,
   `secondaryAction`, `submitBallot`, `castVote`, `summaryVote`, `summaryTitle`, `summaryResults`, `trackSignBatches`,
   `votedCodes`, and for question-by-question votes
@@ -225,6 +228,9 @@ stays in the test account. A run cancelled before that cleanup is swept by
   clicks), plus helpers for Chakra's checkbox / switch / pin-input / combobox.
 - `helpers/data.ts` — unique emails and the generated members CSV, with a `phone` or `nationalId` column when a
   member carries one; `dniFor` (a valid Spanish DNI), `smsTestPhone` and `smsTestCode`.
+- `helpers/images.ts` — an option's image in the wizard: `optionImage` (its card), `pickPhoto` (a JPEG the browser
+  draws, picked through the file dialog), `loseNextUpload`, `uploadOf` (the form an action uploads and the URLs it
+  gets) and `imageSize` (of a stored file, in pixels).
 - `helpers/eligibility.ts` — `restrictQuestions`: which members may answer each question, set through the API.
 - `helpers/cert-gateway.ts` — `fakeCertGateway`, the certificate gateway's stand-in.
 - `helpers/stripe.ts` — the Stripe REST client (refuses live keys, lists and

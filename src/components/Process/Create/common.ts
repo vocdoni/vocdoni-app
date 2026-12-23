@@ -18,10 +18,15 @@ export enum SelectorTypes {
   Multiple = 'multiChoice',
 }
 
+/** An option's image as stored in `metadata.choices`. One saved before there were two sizes has only `default`. */
+export type OptionImage = { default: string; thumbnail?: string }
+
 export interface Option {
   option: string
   description?: string
-  image?: string
+  image?: OptionImage
+  /** Where the image's upload is followed (see OptionImages). Never sent. */
+  imageSlot?: string
 }
 
 /**

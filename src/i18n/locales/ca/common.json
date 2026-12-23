@@ -476,6 +476,32 @@
       "btn_watch": "Programa una trucada"
     }
   },
+  "image_upload": {
+    "alt": "Imatge de l'opció {{number}}",
+    "change": "Canvia",
+    "drop": "Deixa-la aquí",
+    "drop_replace": "Deixa-la aquí per canviar-la",
+    "error": {
+      "damaged": "No es pot obrir aquest fitxer. Potser està malmès. Tria una altra imatge.",
+      "failed": "No s'ha pogut pujar la imatge.",
+      "kept": "Es manté l'anterior.",
+      "replace_failed": "No s'ha pogut pujar la imatge nova.",
+      "size": "Aquest fitxer pesa més de 25 MB. Tria'n un de més lleuger.",
+      "type": "Només s'accepten imatges JPG o PNG."
+    },
+    "formats": "JPG o PNG",
+    "publish_blocked": {
+      "description": "La imatge de «{{option}}» no s'ha pujat. Torna-ho a provar o treu-la.",
+      "title": "Encara no es pot publicar"
+    },
+    "publish_waiting": "Pujant imatges",
+    "remove": "Treu la imatge",
+    "retry": "Torna-ho a provar",
+    "small": "Imatge petita. Es pot veure borrosa.",
+    "upload": "Puja una imatge",
+    "uploaded": "Imatge pujada",
+    "uploading": "Pujant la imatge"
+  },
   "integrators": {
     "api_keys": {
       "actions": "Accions",
@@ -2184,10 +2210,7 @@
       "text": "Amb Vocdoni vam trobar una molt bona solució, en ser una infraestructura neutral i verificable que garantia tant la integritat del recompte com la privacitat dels votants. Això permetia que cada docent votés una sola vegada de forma segura i anònima."
     }
   },
-  "uploaded_image_preview": "Previsualització de la imatge carregada",
   "uploader": {
-    "avatar_upload_failed": "Error en pujar l'avatar",
-    "avatar_upload_success": "Avatar pujat",
     "choose_file": "Tria un fitxer",
     "click_or_drag_and_drop_image": "Puja una imatge",
     "csv_row_limit_exceeded_one": "Passaries de {{max}} membres: el fitxer i la teva llista en sumen {{count}}. Per passar de {{max}} cal parlar abans amb l'equip de Vocdoni, des d'Ajuda.",
@@ -2196,14 +2219,10 @@
     "drag_here": "Arrossega el fitxer fins aquí",
     "drop_here": "Deixa-ho aquí",
     "error": {
-      "invalid_image_type": "Aquest tipus de fitxer no és compatible. Puja una imatge .png o .jpg.",
       "too_many_files": "Puja un sol fitxer cada vegada."
     },
     "formats": "Formats: {{formats, list}}",
-    "image_upload_failed": "Error en pujar la imatge",
-    "image_upload_success": "Imatge pujada",
-    "or": "o",
-    "upload_failed": "Error en pujar"
+    "or": "o"
   },
   "use_read_more": {
     "read_less": "Llegeix menys",

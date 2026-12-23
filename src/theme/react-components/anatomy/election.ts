@@ -1,18 +1,4 @@
-export const questionChoiceAnatomy = [
-  'label',
-  'description',
-  'image',
-  'wrapper',
-  'skeleton',
-  'skeletonModal',
-  'modalBody',
-  'modalContent',
-  'modalClose',
-  'modalDescription',
-  'modalImage',
-  'modalLabel',
-  'modalOverlay',
-] as const
+export const questionChoiceAnatomy = ['label', 'description', 'image', 'imageScrim', 'wrapper', 'skeleton'] as const
 
 export const questionsAnatomy = [
   'wrapper',

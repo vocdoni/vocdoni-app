@@ -476,6 +476,32 @@
       "btn_watch": "Agenda una llamada"
     }
   },
+  "image_upload": {
+    "alt": "Imagen de la opción {{number}}",
+    "change": "Cambiar",
+    "drop": "Suéltala aquí",
+    "drop_replace": "Suéltala aquí para cambiarla",
+    "error": {
+      "damaged": "No se puede abrir este archivo. Puede que esté dañado. Elige otra imagen.",
+      "failed": "No se ha podido subir la imagen.",
+      "kept": "Se mantiene la imagen anterior.",
+      "replace_failed": "No se ha podido subir la imagen nueva.",
+      "size": "Este archivo pesa más de 25 MB. Elige uno más ligero.",
+      "type": "Solo se aceptan imágenes JPG o PNG."
+    },
+    "formats": "JPG o PNG",
+    "publish_blocked": {
+      "description": "La imagen de «{{option}}» no se ha subido. Vuelve a intentarlo o quítala.",
+      "title": "Aún no se puede publicar"
+    },
+    "publish_waiting": "Subiendo imágenes",
+    "remove": "Quitar la imagen",
+    "retry": "Reintentar",
+    "small": "Imagen pequeña. Puede verse borrosa.",
+    "upload": "Subir una imagen",
+    "uploaded": "Imagen subida",
+    "uploading": "Subiendo la imagen"
+  },
   "integrators": {
     "api_keys": {
       "actions": "Acciones",
@@ -2184,10 +2210,7 @@
       "text": "Con Vocdoni encontramos una muy buena solución, al ser una infraestructura neutral y verificable que garantizaba tanto la integridad del recuento como la privacidad de los votantes. Esto permitía que cada docente votara una sola vez de forma segura y anónima."
     }
   },
-  "uploaded_image_preview": "Vista previa de la imagen cargada",
   "uploader": {
-    "avatar_upload_failed": "Error al subir el avatar",
-    "avatar_upload_success": "Avatar subido",
     "choose_file": "Elegir un archivo",
     "click_or_drag_and_drop_image": "Subir imagen",
     "csv_row_limit_exceeded_one": "Pasarías de {{max}} miembros: el archivo y tu lista suman {{count}}. Para pasar de {{max}}, habla antes con el equipo de Vocdoni, desde Ayuda.",
@@ -2196,14 +2219,10 @@
     "drag_here": "Arrastra el archivo hasta aquí",
     "drop_here": "Suelta aquí",
     "error": {
-      "invalid_image_type": "Este tipo de archivo no es compatible. Sube una imagen .png o .jpg.",
       "too_many_files": "Sube un solo archivo cada vez."
     },
     "formats": "Formatos: {{formats, list}}",
-    "image_upload_failed": "Error al subir la imagen",
-    "image_upload_success": "Imagen subida",
-    "or": "o",
-    "upload_failed": "Error al subir"
+    "or": "o"
   },
   "use_read_more": {
     "read_less": "Leer menos",

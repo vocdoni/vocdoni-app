@@ -173,6 +173,38 @@ export const Card = defineSlotRecipe({
           },
         },
       },
+      // The same, in the place of a card's picture: it takes the picture's shape and its corners. The root is the
+      // button (`asChild`), so the focus ring is its own, inside, where no card cuts it.
+      'dropzone-frame': {
+        root: {
+          w: 'full',
+          aspectRatio: 'landscape',
+          alignItems: 'center',
+          justifyContent: 'center',
+          textAlign: 'center',
+          bg: 'bg.subtle',
+          borderWidth: 'hairline',
+          borderStyle: '[dashed]',
+          borderColor: 'border.emphasized',
+          borderRadius: 'md',
+          // It is not a button while the file is on its way
+          '&:is(button)': { cursor: 'button' },
+          // Not `_icon`: an `Icon` sets its own colour, and that condition does not win over it.
+          '& svg': { color: 'fg.subtle' },
+          _dragging: {
+            bg: 'accent.subtle',
+            borderColor: 'accent.line',
+            color: 'accent.fg',
+            '& svg': { color: 'accent.fg' },
+          },
+          _focusVisible: {
+            outlineWidth: '{borderWidths.focusRing}',
+            outlineStyle: 'solid',
+            outlineColor: 'colorPalette.focusRing',
+            outlineOffset: '[calc({borderWidths.focusRing} * -1)]',
+          },
+        },
+      },
       // An explanation rather than data (what each vote state means): a dashed edge, no fill.
       note: {
         root: {

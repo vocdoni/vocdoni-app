@@ -476,6 +476,32 @@
       "btn_watch": "Prenota una chiamata"
     }
   },
+  "image_upload": {
+    "alt": "Immagine dell’opzione {{number}}",
+    "change": "Cambia",
+    "drop": "Rilasciala qui",
+    "drop_replace": "Rilasciala qui per sostituirla",
+    "error": {
+      "damaged": "Impossibile aprire questo file. Potrebbe essere danneggiato. Scegli un’altra immagine.",
+      "failed": "Impossibile caricare l’immagine.",
+      "kept": "Resta l’immagine precedente.",
+      "replace_failed": "Impossibile caricare la nuova immagine.",
+      "size": "Questo file supera i 25 MB. Scegline uno più leggero.",
+      "type": "Sono accettate solo immagini JPG o PNG."
+    },
+    "formats": "JPG o PNG",
+    "publish_blocked": {
+      "description": "L’immagine di «{{option}}» non è stata caricata. Riprova o rimuovila.",
+      "title": "Non è ancora possibile pubblicare"
+    },
+    "publish_waiting": "Caricamento delle immagini",
+    "remove": "Rimuovi immagine",
+    "retry": "Riprova",
+    "small": "Immagine piccola. Potrebbe apparire sfocata.",
+    "upload": "Carica un’immagine",
+    "uploaded": "Immagine caricata",
+    "uploading": "Caricamento dell’immagine"
+  },
   "integrators": {
     "api_keys": {
       "actions": "Azioni",
@@ -2184,10 +2210,7 @@
       "text": "Con Vocdoni abbiamo trovato un'ottima soluzione, essendo un'infrastruttura neutrale e verificabile che garantiva sia l'integrità del conteggio sia la privacy dei votanti. Questo permetteva a ogni docente di votare una sola volta, in modo sicuro e anonimo."
     }
   },
-  "uploaded_image_preview": "Anteprima dell'immagine caricata",
   "uploader": {
-    "avatar_upload_failed": "Caricamento avatar non riuscito",
-    "avatar_upload_success": "Avatar caricato",
     "choose_file": "Scegli un file",
     "click_or_drag_and_drop_image": "Carica Immagine",
     "csv_row_limit_exceeded_one": "Supereresti i {{max}} membri: il file e la tua lista ne sommano {{count}}. Per superare i {{max}}, parla prima con il team di Vocdoni, da Aiuto.",
@@ -2196,14 +2219,10 @@
     "drag_here": "Trascina il file qui",
     "drop_here": "Rilascia il file qui",
     "error": {
-      "invalid_image_type": "Questo tipo di file non è supportato. Carica un'immagine .png o .jpg.",
       "too_many_files": "Carica un solo file alla volta."
     },
     "formats": "Formati: {{formats, list}}",
-    "image_upload_failed": "Caricamento immagine non riuscito",
-    "image_upload_success": "Immagine caricata",
-    "or": "o",
-    "upload_failed": "Caricamento non riuscito"
+    "or": "o"
   },
   "use_read_more": {
     "read_less": "Leggi meno",

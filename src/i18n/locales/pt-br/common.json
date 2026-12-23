@@ -476,6 +476,32 @@
       "btn_watch": "Agendar uma chamada"
     }
   },
+  "image_upload": {
+    "alt": "Imagem da opção {{number}}",
+    "change": "Alterar",
+    "drop": "Solte a imagem aqui",
+    "drop_replace": "Solte aqui para substituir",
+    "error": {
+      "damaged": "Não é possível abrir este arquivo. Ele pode estar danificado. Escolha outra imagem.",
+      "failed": "Não foi possível enviar a imagem.",
+      "kept": "A imagem anterior foi mantida.",
+      "replace_failed": "Não foi possível enviar a nova imagem.",
+      "size": "Este arquivo tem mais de 25 MB. Escolha um mais leve.",
+      "type": "Só são aceitas imagens JPG ou PNG."
+    },
+    "formats": "JPG ou PNG",
+    "publish_blocked": {
+      "description": "A imagem de “{{option}}” não foi enviada. Tente novamente ou remova-a.",
+      "title": "Ainda não é possível publicar"
+    },
+    "publish_waiting": "Enviando imagens",
+    "remove": "Remover imagem",
+    "retry": "Tentar novamente",
+    "small": "Imagem pequena. Pode ficar desfocada.",
+    "upload": "Enviar uma imagem",
+    "uploaded": "Imagem enviada",
+    "uploading": "Enviando a imagem"
+  },
   "integrators": {
     "api_keys": {
       "actions": "Ações",
@@ -2184,10 +2210,7 @@
       "text": "Com a Vocdoni encontramos uma solução muito boa, por ser uma infraestrutura neutra e verificável que garantiu tanto a integridade da contagem quanto a privacidade dos eleitores. Isso permitiu que cada professor votasse apenas uma vez, de forma segura e anônima."
     }
   },
-  "uploaded_image_preview": "Visualização da imagem enviada",
   "uploader": {
-    "avatar_upload_failed": "Falha ao enviar o avatar",
-    "avatar_upload_success": "Avatar enviado",
     "choose_file": "Escolher um arquivo",
     "click_or_drag_and_drop_image": "Enviar imagem",
     "csv_row_limit_exceeded_one": "Você passaria de {{max}} membros: o arquivo e a sua lista somam {{count}}. Para passar de {{max}}, fale antes com a equipe da Vocdoni, pela Ajuda.",
@@ -2196,14 +2219,10 @@
     "drag_here": "Arraste o arquivo para cá",
     "drop_here": "Solte o arquivo aqui",
     "error": {
-      "invalid_image_type": "Este tipo de arquivo não é compatível. Envie uma imagem .png ou .jpg.",
       "too_many_files": "Envie um arquivo de cada vez."
     },
     "formats": "Formatos: {{formats, list}}",
-    "image_upload_failed": "Falha ao enviar a imagem",
-    "image_upload_success": "Imagem enviada",
-    "or": "ou",
-    "upload_failed": "Falha no envio"
+    "or": "ou"
   },
   "use_read_more": {
     "read_less": "Ler menos",

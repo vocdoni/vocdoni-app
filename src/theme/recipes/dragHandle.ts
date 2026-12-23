@@ -1,4 +1,5 @@
 import { defineRecipe } from '@chakra-ui/react'
+import { compactHeight, overMedia } from './button'
 
 // Styles of ui/DragHandle. It sets `data-dragging` while the item is held, which swaps the cursor.
 export const dragHandle = defineRecipe({
@@ -24,16 +25,20 @@ export const dragHandle = defineRecipe({
         display: 'flex',
         alignItems: 'center',
       },
+      // On a picture, 8px from its edges, so it is the same box as the card's other controls there (button `over-media`).
       corner: {
+        ...overMedia,
+        color: 'fg.muted',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        w: compactHeight,
+        h: compactHeight,
+        borderRadius: 'l2',
         position: 'absolute',
-        top: '2',
-        left: '2',
+        top: '4',
+        left: '4',
         zIndex: 'contents',
-        p: '1',
-        borderRadius: 'md',
-        _hover: {
-          bg: 'state.hover.bg',
-        },
       },
     },
   },

@@ -1,6 +1,6 @@
 import type { VotingProcessQuestion, VotingProcessResponse } from '@vocdoni/api-types'
 import { defaultProcessValues, SelectorTypes } from './common'
-import { votingProcessToCreateRequest, votingProcessToForm } from './draft-mapping'
+import { toOptionImage, votingProcessToCreateRequest, votingProcessToForm } from './draft-mapping'
 import { buildCensusSpec } from '.'
 
 const BALLOT_PROTOCOL = {
@@ -46,6 +46,30 @@ const process = (overrides: Partial<VotingProcessResponse> = {}): VotingProcessR
     questions: [question([{ title: 'Option 1' }, { title: 'Option 2' }])],
     ...overrides,
   }) as VotingProcessResponse
+
+describe('toOptionImage', () => {
+  const whole = 'https://example.com/whole.jpg'
+  const cut = 'https://example.com/cut.jpg'
+
+  it.each([
+    ['a plain URL', whole, { default: whole }],
+    ['both sizes', { default: whole, thumbnail: cut }, { default: whole, thumbnail: cut }],
+    ['only the whole image', { default: whole }, { default: whole }],
+    ['only the thumbnail', { thumbnail: cut }, { default: cut }],
+    ['an empty whole image', { default: '', thumbnail: cut }, { default: cut }],
+    ['an unusable thumbnail', { default: whole, thumbnail: 7 }, { default: whole }],
+    ['an empty thumbnail', { default: whole, thumbnail: '' }, { default: whole }],
+  ])('reads %s', (_, raw, image) => {
+    expect(toOptionImage(raw)).toStrictEqual(image)
+  })
+
+  it.each([undefined, null, '', 7, {}, { default: '' }, { default: 7 }, { url: whole }])(
+    'finds no image in %j',
+    (raw) => {
+      expect(toOptionImage(raw)).toBeUndefined()
+    }
+  )
+})
 
 describe('votingProcessToForm', () => {
   it('restores the process texts and its questions', () => {
@@ -299,7 +323,7 @@ describe('votingProcessToForm', () => {
       )
 
       expect(form.questions[0].options).toEqual([
-        { option: 'Option 1', description: 'Why 1', image: 'https://example.com/1.png' },
+        { option: 'Option 1', description: 'Why 1', image: { default: 'https://example.com/1.png' } },
         { option: 'Option 2', description: undefined, image: undefined },
       ])
     })

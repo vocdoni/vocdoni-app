@@ -476,6 +476,32 @@
       "btn_watch": "Réserver un appel"
     }
   },
+  "image_upload": {
+    "alt": "Image de l'option {{number}}",
+    "change": "Changer",
+    "drop": "Déposez-la ici",
+    "drop_replace": "Déposez-la ici pour la remplacer",
+    "error": {
+      "damaged": "Impossible d'ouvrir ce fichier. Il est peut-être endommagé. Choisissez une autre image.",
+      "failed": "L'image n'a pas pu être importée.",
+      "kept": "L'image précédente est conservée.",
+      "replace_failed": "La nouvelle image n'a pas pu être importée.",
+      "size": "Ce fichier dépasse 25 Mo. Choisissez-en un plus léger.",
+      "type": "Seules les images JPG ou PNG sont acceptées."
+    },
+    "formats": "JPG ou PNG",
+    "publish_blocked": {
+      "description": "L'image de « {{option}} » n'a pas été importée. Réessayez ou retirez-la.",
+      "title": "Impossible de publier pour l'instant"
+    },
+    "publish_waiting": "Importation des images",
+    "remove": "Retirer l'image",
+    "retry": "Réessayer",
+    "small": "Petite image. Elle peut paraître floue.",
+    "upload": "Importer une image",
+    "uploaded": "Image importée",
+    "uploading": "Importation de l'image"
+  },
   "integrators": {
     "api_keys": {
       "actions": "Actions",
@@ -2184,10 +2210,7 @@
       "text": "Avec Vocdoni, nous avons trouvé une très bonne solution, une infrastructure neutre et vérifiable qui garantissait à la fois l'intégrité du décompte et la confidentialité des votants. Cela permettait à chaque enseignant de voter une seule fois, de manière sûre et anonyme."
     }
   },
-  "uploaded_image_preview": "Aperçu de l'image chargée",
   "uploader": {
-    "avatar_upload_failed": "Échec du chargement de l'avatar",
-    "avatar_upload_success": "Avatar chargé",
     "choose_file": "Choisir un fichier",
     "click_or_drag_and_drop_image": "Charger une image",
     "csv_row_limit_exceeded_one": "Vous dépasseriez {{max}} membres : le fichier et votre liste en totalisent {{count}}. Pour dépasser {{max}}, parlez-en d'abord à l'équipe Vocdoni, depuis l'Aide.",
@@ -2196,14 +2219,10 @@
     "drag_here": "Glissez le fichier ici",
     "drop_here": "Déposez le fichier ici",
     "error": {
-      "invalid_image_type": "Ce type de fichier n'est pas pris en charge. Importez une image .png ou .jpg.",
       "too_many_files": "Importez un seul fichier à la fois."
     },
     "formats": "Formats : {{formats, list}}",
-    "image_upload_failed": "Échec du chargement de l'image",
-    "image_upload_success": "Image chargée",
-    "or": "ou",
-    "upload_failed": "Échec du chargement"
+    "or": "ou"
   },
   "use_read_more": {
     "read_less": "Lire moins",

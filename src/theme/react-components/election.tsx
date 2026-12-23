@@ -8,7 +8,6 @@ import {
   Card,
   chakra,
   Checkbox,
-  Dialog,
   type DialogContentProps,
   Field,
   Flex,
@@ -27,7 +26,6 @@ import {
   useRecipe,
   useSlotRecipe,
 } from '@chakra-ui/react'
-import { CloseButton } from '~components/ui/CloseButton'
 import {
   type ComponentsDefinition,
   type ComponentsPartialDefinition,
@@ -101,7 +99,7 @@ const cardMark = (selected: boolean): BoxProps => ({
   justifyContent: 'center',
 })
 
-export type ChoiceCardProps = ComponentProps<ComponentsDefinition['QuestionChoice']> & {
+export type ChoiceCardProps = Omit<ComponentProps<ComponentsDefinition['QuestionChoice']>, 'canOpenImageModal'> & {
   /** `card`: the public ballot everywhere (dashboard preview, summary). `voter`: the voter page's own slot set. */
   context?: 'card' | 'voter'
   /** A quiet option (the voter's blank vote): its text in the subtle ink until chosen. */
@@ -123,19 +121,16 @@ export const ChoiceCard = ({
   selected,
   disabled,
   controlType,
-  canOpenImageModal,
   dataAttrs,
   onSelect,
 }: ChoiceCardProps) => {
   const recipe = useSlotRecipe({ key: 'QuestionChoice' })
   const layout = dataAttrs?.['data-layout'] === 'grid' ? 'grid' : 'list'
   const styles = recipe({ layout, context })
-  const [isOpen, setIsOpen] = useState(false)
   const [loaded, setLoaded] = useState(false)
   const imageRef = useRef<HTMLImageElement>(null)
 
-  const imageDefault = image?.default
-  const imageThumbnail = image?.thumbnail ?? imageDefault
+  const imageThumbnail = image?.thumbnail ?? image?.default
   const hasImage = Boolean(imageThumbnail)
 
   // An image can already be fully loaded before React attaches `onLoad` — it
@@ -165,26 +160,7 @@ export const ChoiceCard = ({
   const media = hasImage ? (
     <Box data-choice-media={dataAttrs?.['data-choice-media']}>
       <Skeleton loading={!loaded} css={styles.skeleton}>
-        {canOpenImageModal && imageDefault ? (
-          // Named by the image's alt: a name of its own would also end up in the choice's accessible name.
-          <chakra.button
-            type='button'
-            aria-haspopup='dialog'
-            display='block'
-            w='full'
-            h='full'
-            borderTopRadius='lg'
-            focusVisibleRing='inside'
-            onClick={(event) => {
-              event.preventDefault()
-              setIsOpen(true)
-            }}
-          >
-            {thumbnail}
-          </chakra.button>
-        ) : (
-          thumbnail
-        )}
+        {thumbnail}
       </Skeleton>
     </Box>
   ) : null
@@ -207,58 +183,13 @@ export const ChoiceCard = ({
     const inputName = dataAttrs?.['data-choice-field-name']
 
     return (
-      <>
-        <Checkbox.Root
-          ids={{
-            root: `${idBase}-root`,
-            hiddenInput: `${idBase}-input`,
-            control: `${idBase}-control`,
-            label: `${idBase}-label`,
-          }}
-          css={styles.wrapper}
-          w='full'
-          data-state={selected ? 'checked' : 'unchecked'}
-          data-disabled={disabled ? 'true' : undefined}
-          data-choice-card={dataAttrs?.['data-choice-card']}
-          data-quiet={quiet ? '' : undefined}
-          data-layout={layout}
-          checked={selected}
-          disabled={disabled}
-          onCheckedChange={(details) => onSelect(Boolean(details.checked))}
-        >
-          <Checkbox.HiddenInput value={value} name={inputName} />
-          <Checkbox.Control data-choice-control={dataAttrs?.['data-choice-control']} data-control-type='checkbox'>
-            <Checkbox.Indicator />
-          </Checkbox.Control>
-          {media}
-          <Checkbox.Label as='div'>{body}</Checkbox.Label>
-        </Checkbox.Root>
-
-        {canOpenImageModal && imageDefault ? (
-          <Dialog.Root open={isOpen} onOpenChange={({ open }) => setIsOpen(open)}>
-            <Dialog.Backdrop css={styles.modalOverlay} />
-            <Dialog.Positioner>
-              <Dialog.Content css={styles.modalContent} aria-label={label}>
-                <Dialog.CloseTrigger asChild>
-                  <CloseButton css={styles.modalClose} />
-                </Dialog.CloseTrigger>
-                <Dialog.Body css={styles.modalBody}>
-                  <Image src={imageDefault} alt={label} css={styles.modalImage} />
-                  <Text css={styles.modalLabel}>{label}</Text>
-                  {description ? <Box css={styles.modalDescription}>{markdown(description)}</Box> : null}
-                </Dialog.Body>
-              </Dialog.Content>
-            </Dialog.Positioner>
-          </Dialog.Root>
-        ) : null}
-      </>
-    )
-  }
-
-  return (
-    <>
-      <Box
-        as='label'
+      <Checkbox.Root
+        ids={{
+          root: `${idBase}-root`,
+          hiddenInput: `${idBase}-input`,
+          control: `${idBase}-control`,
+          label: `${idBase}-label`,
+        }}
         css={styles.wrapper}
         w='full'
         data-state={selected ? 'checked' : 'unchecked'}
@@ -266,45 +197,50 @@ export const ChoiceCard = ({
         data-choice-card={dataAttrs?.['data-choice-card']}
         data-quiet={quiet ? '' : undefined}
         data-layout={layout}
+        checked={selected}
+        disabled={disabled}
+        onCheckedChange={(details) => onSelect(Boolean(details.checked))}
       >
-        <Box data-choice-control={dataAttrs?.['data-choice-control']} data-control-type='radio'>
-          <input
-            type={controlType}
-            value={value}
-            checked={selected}
-            disabled={disabled}
-            onChange={(event: ChangeEvent<HTMLInputElement>) => onSelect(event.target.checked)}
-            // A click on a checked radio fires no change; Space and a tap on the label both arrive here as a click.
-            onClick={deselectable && selected ? () => onSelect(false) : undefined}
-            className='peer'
-            style={{ position: 'absolute', opacity: 0, pointerEvents: 'none' }}
-          />
-          <Box data-choice-mark='' {...(context === 'card' ? cardMark(selected) : undefined)}>
-            {selected ? <Icon as={CheckIcon} /> : null}
-          </Box>
-        </Box>
+        <Checkbox.HiddenInput value={value} name={inputName} />
+        <Checkbox.Control data-choice-control={dataAttrs?.['data-choice-control']} data-control-type='checkbox'>
+          <Checkbox.Indicator />
+        </Checkbox.Control>
         {media}
-        {body}
-      </Box>
+        <Checkbox.Label as='div'>{body}</Checkbox.Label>
+      </Checkbox.Root>
+    )
+  }
 
-      {canOpenImageModal && imageDefault ? (
-        <Dialog.Root open={isOpen} onOpenChange={({ open }) => setIsOpen(open)}>
-          <Dialog.Backdrop css={styles.modalOverlay} />
-          <Dialog.Positioner>
-            <Dialog.Content css={styles.modalContent} aria-label={label}>
-              <Dialog.CloseTrigger asChild>
-                <CloseButton css={styles.modalClose} />
-              </Dialog.CloseTrigger>
-              <Dialog.Body css={styles.modalBody}>
-                <Image src={imageDefault} alt={label} css={styles.modalImage} />
-                <Text css={styles.modalLabel}>{label}</Text>
-                {description ? <Box css={styles.modalDescription}>{markdown(description)}</Box> : null}
-              </Dialog.Body>
-            </Dialog.Content>
-          </Dialog.Positioner>
-        </Dialog.Root>
-      ) : null}
-    </>
+  return (
+    <Box
+      as='label'
+      css={styles.wrapper}
+      w='full'
+      data-state={selected ? 'checked' : 'unchecked'}
+      data-disabled={disabled ? 'true' : undefined}
+      data-choice-card={dataAttrs?.['data-choice-card']}
+      data-quiet={quiet ? '' : undefined}
+      data-layout={layout}
+    >
+      <Box data-choice-control={dataAttrs?.['data-choice-control']} data-control-type='radio'>
+        <input
+          type={controlType}
+          value={value}
+          checked={selected}
+          disabled={disabled}
+          onChange={(event: ChangeEvent<HTMLInputElement>) => onSelect(event.target.checked)}
+          // A click on a checked radio fires no change; Space and a tap on the label both arrive here as a click.
+          onClick={deselectable && selected ? () => onSelect(false) : undefined}
+          className='peer'
+          style={{ position: 'absolute', opacity: 0, pointerEvents: 'none' }}
+        />
+        <Box data-choice-mark='' {...(context === 'card' ? cardMark(selected) : undefined)}>
+          {selected ? <Icon as={CheckIcon} /> : null}
+        </Box>
+      </Box>
+      {media}
+      {body}
+    </Box>
   )
 }
 
@@ -395,7 +331,7 @@ export const electionComponents: ComponentsPartialDefinition = {
       image,
       compact,
       hasImage: _hasImage,
-      canOpenImageModal,
+      canOpenImageModal: _canOpenImageModal,
       dataAttrs,
       presentation,
       position,
@@ -453,12 +389,7 @@ export const electionComponents: ComponentsPartialDefinition = {
           {imageSrc ? (
             <Box data-choice-media={dataAttrs?.['data-choice-media']}>
               <Box css={styles.skeleton}>
-                <Image
-                  css={styles.image}
-                  src={linkifyIpfs(imageSrc)}
-                  alt={label}
-                  data-can-open-modal={canOpenImageModal ? 'true' : undefined}
-                />
+                <Image css={styles.image} src={linkifyIpfs(imageSrc)} alt={label} />
               </Box>
             </Box>
           ) : null}

@@ -17,9 +17,10 @@ import { useTranslation } from 'react-i18next'
 import { AddIcon, DeleteIcon, DragHandleIcon } from '~theme/icons'
 import { DashboardBox } from '~components/Dashboard/Contents'
 import Editor from '~components/Editor'
-import { ImageUploader } from '~components/Layout/Uploader'
 import { DragHandle } from '~components/ui/DragHandle'
+import { Tooltip } from '~components/ui/Tooltip'
 import { Process } from '../common'
+import { OptionImageField } from '../OptionImages/OptionImageField'
 
 const ExtendedQuestionEditor = ({
   index,
@@ -37,7 +38,7 @@ const ExtendedQuestionEditor = ({
   const { t } = useTranslation()
   const { errors } = useFormState({ control, name: `questions.${index}.options` })
   const choiceRecipe = useSlotRecipe({ key: 'QuestionChoice' })
-  const cardStyles = choiceRecipe({ context: 'card', layout: 'grid' })
+  const cardStyles = choiceRecipe({ context: 'editor', layout: 'grid' })
 
   return (
     <SimpleGrid columns={{ base: 1, lg: 2, xl: 3, '2xl': 4 }} gap='4'>
@@ -67,7 +68,7 @@ const ExtendedQuestionEditor = ({
       >
         <button type='button' onClick={() => append({ option: '', description: '' })}>
           {/* Spans: a button only takes phrasing content */}
-          <VStack as='span' justify='center' align='center' height='[100%]'>
+          <VStack as='span' gap='2' justify='center' align='center' height='[100%]'>
             <Icon as={AddIcon} boxSize='icon.lg' />
             <Text as='span'>{t('process_create.new_option', { defaultValue: 'Add option' })}</Text>
           </VStack>
@@ -97,6 +98,7 @@ const SortableExtendedOption = ({
     transition,
     opacity: isDragging ? 0.5 : 1,
   }
+  const removeLabel = t('process_create.remove_option', { defaultValue: 'Remove option' })
 
   return (
     <div ref={setNodeRef} style={style}>
@@ -110,35 +112,35 @@ const SortableExtendedOption = ({
 
         {/* Trash button */}
         {fieldsLength > 2 && (
-          <IconButton
-            aria-label={t('process_create.remove_option', { defaultValue: 'Remove option' })}
-            size='sm'
-            variant='danger'
-            onClick={onRemove}
-            position='absolute'
-            top='2'
-            right='2'
-            zIndex='contents'
-          >
-            <Icon as={DeleteIcon} />
-          </IconButton>
+          <Tooltip content={removeLabel} showArrow>
+            <IconButton
+              aria-label={removeLabel}
+              size='xs'
+              variant='over-media'
+              data-danger=''
+              onClick={onRemove}
+              position='absolute'
+              top='4'
+              right='4'
+              zIndex='contents'
+            >
+              <Icon as={DeleteIcon} />
+            </IconButton>
+          </Tooltip>
         )}
 
-        <Box data-choice-media>
-          {/* Image uploader */}
-          <ImageUploader name={`questions.${questionIndex}.options.${optionIndex}.image`} borderTopRadius='sm' />
-        </Box>
-        <Box data-choice-body>
+        <OptionImageField questionIndex={questionIndex} optionIndex={optionIndex}>
           {/* Title */}
-          <FormControl invalid={!!errors.questions?.[questionIndex]?.options?.[optionIndex]?.option}>
+          <FormControl
+            css={cardStyles.label}
+            invalid={!!errors.questions?.[questionIndex]?.options?.[optionIndex]?.option}
+          >
             <Input
               variant='inline'
+              size='text'
               placeholder={t('process_create.option.placeholder', 'Option {{number}}', {
                 number: optionIndex + 1,
               })}
-              fontWeight='semibold'
-              fontSize='md'
-              _placeholder={{ fontWeight: 'semibold' }}
               {...register(`questions.${questionIndex}.options.${optionIndex}.option`, {
                 required: t('form.error.required', 'This field is required'),
               })}
@@ -148,19 +150,22 @@ const SortableExtendedOption = ({
             </FormErrorMessage>
           </FormControl>
           {/* Description */}
-          <Controller
-            name={`questions.${questionIndex}.options.${optionIndex}.description`}
-            control={control}
-            render={({ field }) => (
-              <Editor
-                onChange={field.onChange}
-                variant='inline'
-                placeholder={t('process_create.option.description_placeholder', 'Project description')}
-                defaultValue={field.value}
-              />
-            )}
-          />
-        </Box>
+          <Box css={cardStyles.description}>
+            <Controller
+              name={`questions.${questionIndex}.options.${optionIndex}.description`}
+              control={control}
+              render={({ field }) => (
+                <Editor
+                  onChange={field.onChange}
+                  variant='inline'
+                  size='text'
+                  placeholder={t('process_create.option.description_placeholder', 'Project description')}
+                  defaultValue={field.value}
+                />
+              )}
+            />
+          </Box>
+        </OptionImageField>
       </Box>
     </div>
   )

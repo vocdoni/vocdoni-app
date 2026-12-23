@@ -3,7 +3,6 @@ import {
   AvatarImage,
   AvatarRoot,
   Box,
-  BoxProps,
   Button,
   Card,
   Flex,
@@ -13,21 +12,20 @@ import {
   FieldLabel as FormLabel,
   Icon,
   IconButton,
-  Image,
   Text,
 } from '@chakra-ui/react'
-import { useMutation } from '@tanstack/react-query'
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { DropzoneInputProps, DropzoneRootProps, FileRejection, useDropzone } from 'react-dropzone'
-import { SetValueConfig, useFormContext, useWatch } from 'react-hook-form'
+import { useFormContext } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { DeleteIcon, UploadIcon } from '~theme/icons'
-import { ApiEndpoints } from '~components/Auth/api'
-import { useAuth } from '~components/Auth/useAuth'
 import { useToast } from '~components/Toast'
 import { InlineLoader } from '~components/ui/Loader'
+import { useStoreImages } from '~queries/storage'
 import { chakraProps } from '~utils/chakraProps'
-import { dropRejectionMessage, useLatestDrop } from './dropzone'
+import { DamagedImageError, MAX_IMAGE_BYTES, prepareLogo } from '~utils/images/prepare'
+import { useLatestDrop } from './dropzone'
+import { imageAccept, type ImageProblem, imageProblemMessage, imageProblemOf } from './image-problems'
 
 export type UploaderProps = {
   getRootProps: <T extends DropzoneRootProps>(props?: T) => T
@@ -37,131 +35,52 @@ export type UploaderProps = {
   formats?: string[]
 }
 
-type ImageUploaderProps = {
-  name: string
-} & Pick<BoxProps, 'w' | 'h' | 'borderTopRadius'>
-
-const imageAccept = {
-  'image/png': ['.png'],
-  'image/jpeg': ['.jpg', '.jpeg'],
-}
-
-const useUploadFile = () => {
-  const { bearedFetch } = useAuth()
-  return useMutation({
-    mutationFn: async (file: File) => {
-      const formData = new FormData()
-      formData.append('file1', file)
-      const response = await bearedFetch<{ urls: string[] }>(ApiEndpoints.Storage, {
-        method: 'POST',
-        body: formData,
-      })
-      return response.urls[0]
-    },
-  })
-}
-
-type ImageDropUploadOptions = {
-  name: string
-  successTitle: string
-  failureTitle: string
-  // Prepended to the console error when an upload fails
-  logPrefix: string
-  setValueOptions?: SetValueConfig
-}
-
-// Shared drop handling for the image dropzones: explains rejected drops, uploads the accepted image and stores its
-// URL in the `name` form field.
-// Drop and upload problems are kept as local state, not form errors: these fields are never registered, so the
-// form's validation would never clear a `setError` on them and it would block submitting until a valid image is
-// uploaded. It also avoids looking up index-based names (`questions.0.options.2.image`) in the nested errors object
-const useImageDropUpload = ({
-  name,
-  successTitle,
-  failureTitle,
-  logPrefix,
-  setValueOptions,
-}: ImageDropUploadOptions) => {
+export const AvatarUploader = (props: FormControlProps) => {
   const { t } = useTranslation()
   const toast = useToast()
-  const { setValue } = useFormContext()
-  const { mutateAsync: uploadFile } = useUploadFile()
-  const [error, setError] = useState<string>()
+  const storeImages = useStoreImages()
+  const { watch, getValues, setValue } = useFormContext()
+  const { busy: isUploading, start, isLatest, finish } = useLatestDrop()
+  // Not an error of the form: the field is not registered, so it would never clear, and it would block saving
+  const [problem, setProblem] = useState<ImageProblem>()
 
-  // A slow upload from an earlier drop can't overwrite the outcome of a newer one, and once unmounted (e.g. the
-  // option was removed) a pending upload has no field left to write to. `isPending` only reflects the latest drop, so
-  // the spinner doesn't keep spinning for an upload a newer drop superseded
-  const { busy: isPending, start, isLatest, finish } = useLatestDrop()
-  // Field-array names are index based (e.g. `questions.0.options.2.image`) and shift when an earlier item is
-  // removed, so the upload result must go to the field's current name, not the one captured when it was dropped
-  const currentName = useRef(name)
-  currentName.current = name
-  const onUpload = async (files: File[], rejections: FileRejection[] = []) => {
-    // Nothing was dropped at all (e.g. an empty folder): keep any visible error and any upload in flight
+  const onDrop = async (files: File[], rejections: FileRejection[]) => {
+    // An empty folder brings nothing at all
     if (!files.length && !rejections.length) return
-    const rejected = dropRejectionMessage(
-      t,
-      files,
-      rejections,
-      t('uploader.error.invalid_image_type', {
-        defaultValue: "This file type isn't supported. Upload a .png or .jpg image.",
-      })
-    )
-    const drop = start(!rejected)
-    setError(rejected)
-    if (rejected) return
+    const refused = imageProblemOf(files, rejections)
+    const drop = start(!refused)
+    setProblem(refused)
+    if (refused) return
     try {
-      const url = await uploadFile(files[0])
+      const [url] = await storeImages([await prepareLogo(files[0])], drop)
       if (!isLatest(drop)) return
-      setValue(currentName.current, url, setValueOptions)
+      setValue('avatar', url)
       toast({
-        title: successTitle,
+        title: t('image_upload.uploaded', { defaultValue: 'Image uploaded' }),
         type: 'success',
         duration: 3000,
         isClosable: true,
       })
-    } catch (e) {
-      console.error(logPrefix, e)
+    } catch (error) {
       if (!isLatest(drop)) return
-      const errorMessage =
-        e instanceof Error ? e.message : t('uploader.upload_failed', { defaultValue: 'Upload failed' })
-      setError(errorMessage)
-      toast({
-        title: failureTitle,
-        description: errorMessage,
-        type: 'error',
-        duration: 3000,
-        isClosable: true,
-      })
+      console.error('Error uploading the logo:', error)
+      setProblem(error instanceof DamagedImageError ? 'damaged' : 'failed')
     } finally {
       finish(drop)
     }
   }
-
-  const dropzone = useDropzone({
-    onDrop: onUpload,
-    multiple: false,
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    onDrop,
     accept: imageAccept,
-  })
-
-  return { ...dropzone, error, isPending }
-}
-
-export const AvatarUploader = (props: FormControlProps) => {
-  const { t } = useTranslation()
-  const { watch, getValues, setValue } = useFormContext()
-  const { getRootProps, getInputProps, isDragActive, isPending, error } = useImageDropUpload({
-    name: 'avatar',
-    successTitle: t('uploader.avatar_upload_success', { defaultValue: 'Avatar uploaded' }),
-    failureTitle: t('uploader.avatar_upload_failed', { defaultValue: 'Avatar upload failed' }),
-    logPrefix: 'Error uploading avatar:',
+    maxSize: MAX_IMAGE_BYTES,
+    multiple: false,
   })
 
   const avatar = watch('avatar')
   const name = getValues('name')
 
   return (
-    <FormControl invalid={!!error} {...props}>
+    <FormControl invalid={!!problem} {...props}>
       <FormLabel>{t('avatar.label', { defaultValue: 'Logo/Avatar' })}</FormLabel>
       <Box borderRadius='full' px='6'>
         {avatar ? (
@@ -217,7 +136,7 @@ export const AvatarUploader = (props: FormControlProps) => {
               justifyContent='center'
             >
               <input {...getInputProps({ 'aria-label': t('avatar.label', { defaultValue: 'Logo/Avatar' }) })} />
-              {isPending ? <InlineLoader /> : <Icon as={UploadIcon} boxSize='icon.lg' color='fg.muted' />}
+              {isUploading ? <InlineLoader /> : <Icon as={UploadIcon} boxSize='icon.lg' color='fg.muted' />}
             </Box>
             <Button variant='outline'>
               <Icon as={UploadIcon} boxSize='icon.sm' />
@@ -226,74 +145,9 @@ export const AvatarUploader = (props: FormControlProps) => {
           </Flex>
         )}
       </Box>
-      <FormErrorMessage>{error}</FormErrorMessage>
-    </FormControl>
-  )
-}
-
-export const ImageUploader = ({ name, borderTopRadius, w = 'full', h = '[150px]' }: ImageUploaderProps) => {
-  const { t } = useTranslation()
-  const { control } = useFormContext()
-  const { getRootProps, getInputProps, isDragActive, isPending, error } = useImageDropUpload({
-    name,
-    successTitle: t('uploader.image_upload_success', { defaultValue: 'Image uploaded' }),
-    failureTitle: t('uploader.image_upload_failed', { defaultValue: 'Image upload failed' }),
-    logPrefix: 'Error uploading image:',
-    setValueOptions: { shouldDirty: true },
-  })
-
-  const value = useWatch({ control, name })
-
-  return (
-    <FormControl invalid={!!error}>
-      <Flex direction='column' gap='2' align='center' w='full'>
-        {value ? (
-          <Flex
-            {...chakraProps(getRootProps())}
-            w={w}
-            h={h}
-            position='relative'
-            overflow='hidden'
-            borderTopRadius={borderTopRadius}
-            cursor='button'
-          >
-            <input {...getInputProps()} />
-            <Image
-              src={value}
-              alt={t('uploaded_image_preview', { defaultValue: 'Preview of the uploaded image' })}
-              w='full'
-              h='full'
-              objectFit='cover'
-            />
-            {/* A new image dropped over the current one is uploading */}
-            {isPending && (
-              <Flex position='absolute' inset='0' align='center' justify='center' bg='scrim.strong'>
-                <InlineLoader color='scrim.fg' />
-              </Flex>
-            )}
-          </Flex>
-        ) : (
-          <Flex
-            {...chakraProps(getRootProps())}
-            w={w}
-            h={h}
-            bg='surface.inverse'
-            justify='center'
-            align='center'
-            cursor='button'
-            borderTopRadius={borderTopRadius}
-            borderColor={isDragActive ? 'state.dragover.border' : 'surface.inverse.border'}
-          >
-            <input {...getInputProps()} />
-            {isPending ? (
-              <InlineLoader color='surface.inverse.fg' />
-            ) : (
-              <Icon as={UploadIcon} boxSize='icon.lg' color='surface.inverse.fg.muted' />
-            )}
-          </Flex>
-        )}
-      </Flex>
-      <FormErrorMessage>{error}</FormErrorMessage>
+      <FormErrorMessage role='alert'>
+        {problem && imageProblemMessage(t, problem, { replacing: !!avatar })}
+      </FormErrorMessage>
     </FormControl>
   )
 }

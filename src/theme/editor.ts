@@ -56,4 +56,9 @@ const editor: SystemStyleObject = {
   },
 }
 
+/** Over `editor`: a typed paragraph in the type of the place the editor is in. */
+export const inheritedParagraph: SystemStyleObject = {
+  '& .lexical-paragraph': { fontSize: '[inherit]', lineHeight: '[inherit]' },
+}
+
 export default editor

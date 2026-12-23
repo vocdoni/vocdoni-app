@@ -22,7 +22,7 @@ const controlSize = defineStyle({
 })
 // The compact size is the 28px one on a desktop. An icon button is drawn at it, so its hit area is 44px, 40px, 28px
 // (the icon keeps its size).
-const compactHeight = { base: 'control.touch', md: 'control.tablet', lg: '7' } as const
+export const compactHeight = { base: 'control.touch', md: 'control.tablet', lg: '7' } as const
 const compactSize = defineStyle({ ...controlSize, h: compactHeight, minW: compactHeight })
 
 // Chakra's sizes keep their names so call sites work: the four large ones draw the control, the small ones the compact.
@@ -79,6 +79,15 @@ const outline = defineStyle({
   _expanded: { bg: 'surface.control', bgImage: PANEL_HOVER },
   // A loading secondary keeps its ring and ink; only a truly disabled one fades.
   _disabled: { '&[data-loading]': { opacity: '[1]', cursor: '[progress]' } },
+})
+
+// The secondary over a picture: its own fill is see-through in dark, so the panel takes its place, under the hover tint
+// too.
+export const overMedia = defineStyle({
+  ...outline,
+  bg: 'bg.panel',
+  _hover: { bg: 'bg.panel', bgImage: PANEL_HOVER },
+  _expanded: { bg: 'bg.panel', bgImage: PANEL_HOVER },
 })
 
 // The boards' `.btn.off`: an action that exists but is not available now. Set `aria-disabled` with it, not `disabled`,
@@ -488,6 +497,11 @@ export const Button = defineRecipe({
       disclosure,
       quiet,
       danger,
+      // A destructive one carries `data-danger`: quiet over the picture until it is pointed at.
+      'over-media': {
+        ...overMedia,
+        '&[data-danger]': { color: 'fg.muted', _hover: { color: 'danger.action' } },
+      },
       floating,
       whatsapp,
       'lang-tag': langTag,
