@@ -2308,6 +2308,25 @@
       "ranked_item": "{{position}}. {{label}}"
     },
     "back": "Enrere",
+    "ballot_changed": {
+      "after": "Ara",
+      "answers_kept": "Les respostes es mantenen.",
+      "before": "Abans",
+      "edited": "Text modificat",
+      "note": "Textos modificats el {{date, datetime}}",
+      "ok": "Entesos",
+      "title_one": "S'ha corregit {{count}} text de la papereta",
+      "title_many": "S'han corregit {{count}} textos de la papereta",
+      "title_other": "S'han corregit {{count}} textos de la papereta",
+      "where": {
+        "choice": "Pregunta {{number}}, una opció",
+        "choice_description": "Pregunta {{number}}, descripció d'una opció",
+        "description": "Descripció de la votació",
+        "question": "Pregunta {{number}}",
+        "question_description": "Pregunta {{number}}, descripció",
+        "title": "Títol de la votació"
+      }
+    },
     "canceled": {
       "body": "L'entitat ha cancel·lat aquesta votació. No s'hi pot votar i no hi haurà resultats.",
       "card_body": "El teu vot no es comptarà. Si l'entitat la torna a convocar, rebràs un enllaç nou.",

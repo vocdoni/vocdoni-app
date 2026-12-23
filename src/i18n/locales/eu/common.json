@@ -2238,6 +2238,24 @@
       "ranked_item": "{{position}}. {{label}}"
     },
     "back": "Atzera",
+    "ballot_changed": {
+      "after": "Orain",
+      "answers_kept": "Zure erantzunak mantentzen dira.",
+      "before": "Lehen",
+      "edited": "Testua aldatuta",
+      "note": "Testuak aldatu ziren: {{date, datetime}}",
+      "ok": "Ulertuta",
+      "title_one": "Bozketa honetako testu {{count}} zuzendu da",
+      "title_other": "Bozketa honetako {{count}} testu zuzendu dira",
+      "where": {
+        "choice": "{{number}}. galdera, aukera bat",
+        "choice_description": "{{number}}. galdera, aukera baten deskribapena",
+        "description": "Bozketaren deskribapena",
+        "question": "{{number}}. galdera",
+        "question_description": "{{number}}. galdera, deskribapena",
+        "title": "Bozketaren izenburua"
+      }
+    },
     "canceled": {
       "body": "Erakundeak bozketa hau bertan behera utzi du. Ezin da bozkatu eta ez da emaitzarik izango.",
       "card_body": "Zure botoa ez da zenbatuko. Erakundeak berriro deitzen badu, esteka berri bat jasoko duzu.",

@@ -2238,6 +2238,24 @@
       "ranked_item": "{{position}}. {{label}}"
     },
     "back": "Zurück",
+    "ballot_changed": {
+      "after": "Jetzt",
+      "answers_kept": "Deine Antworten bleiben erhalten.",
+      "before": "Vorher",
+      "edited": "Text geändert",
+      "note": "Texte geändert am {{date, datetime}}",
+      "ok": "Verstanden",
+      "title_one": "{{count}} Text dieser Abstimmung wurde korrigiert",
+      "title_other": "{{count}} Texte dieser Abstimmung wurden korrigiert",
+      "where": {
+        "choice": "Frage {{number}}, eine Option",
+        "choice_description": "Frage {{number}}, Beschreibung einer Option",
+        "description": "Beschreibung der Abstimmung",
+        "question": "Frage {{number}}",
+        "question_description": "Frage {{number}}, Beschreibung",
+        "title": "Titel der Abstimmung"
+      }
+    },
     "canceled": {
       "body": "Die Organisation hat diese Abstimmung abgebrochen. Du kannst nicht abstimmen, und es wird keine Ergebnisse geben.",
       "card_body": "Deine Stimme wird nicht gezählt. Setzt die Organisation die Abstimmung neu an, bekommst du einen neuen Link.",

@@ -2308,6 +2308,25 @@
       "ranked_item": "{{position}}. {{label}}"
     },
     "back": "Voltar",
+    "ballot_changed": {
+      "after": "Agora",
+      "answers_kept": "Suas respostas são mantidas.",
+      "before": "Antes",
+      "edited": "Texto alterado",
+      "note": "Textos alterados em {{date, datetime}}",
+      "ok": "Entendi",
+      "title_one": "Foi corrigido {{count}} texto desta votação",
+      "title_many": "Foram corrigidos {{count}} textos desta votação",
+      "title_other": "Foram corrigidos {{count}} textos desta votação",
+      "where": {
+        "choice": "Pergunta {{number}}, uma opção",
+        "choice_description": "Pergunta {{number}}, descrição de uma opção",
+        "description": "Descrição da votação",
+        "question": "Pergunta {{number}}",
+        "question_description": "Pergunta {{number}}, descrição",
+        "title": "Título da votação"
+      }
+    },
     "canceled": {
       "body": "A organização cancelou esta votação. Não é possível votar e não haverá resultados.",
       "card_body": "Seu voto não será contado. Se a organização convocá-la novamente, você receberá um novo link.",

@@ -9,6 +9,7 @@ import { useFollowSystemColorMode } from '~theme/color-mode'
 import type { ProcessBrand } from '~utils/process-brand'
 import { useVoterLive } from './use-voter-live'
 import { VOTER_COMPONENTS } from './voter-components'
+import { BallotChangeProvider } from './ballot-change-context'
 import { VoterFlowProvider } from './VoterFlowProvider'
 import { VoterView } from './VoterView'
 
@@ -54,7 +55,9 @@ export const VoterPage = ({ id, election, fetchedAt, brand, publicLanguageLinks 
                 {/* One ballot verification for the page: indicator, vote gate and verified images. */}
                 <MetadataVerificationProvider>
                   <VoterFlowProvider brand={brand} endPassed={live.endPassed}>
-                    <VoterView publicLanguageLinks={publicLanguageLinks} />
+                    <BallotChangeProvider>
+                      <VoterView publicLanguageLinks={publicLanguageLinks} />
+                    </BallotChangeProvider>
                   </VoterFlowProvider>
                 </MetadataVerificationProvider>
               </BallotUpdateProvider>

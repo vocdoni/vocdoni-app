@@ -2238,6 +2238,24 @@
       "ranked_item": "{{position}}. {{label}}"
     },
     "back": "Back",
+    "ballot_changed": {
+      "after": "Now",
+      "answers_kept": "Your answers are kept.",
+      "before": "Before",
+      "edited": "Text changed",
+      "note": "Texts changed on {{date, datetime}}",
+      "ok": "Got it",
+      "title_one": "{{count}} text of this vote was corrected",
+      "title_other": "{{count}} texts of this vote were corrected",
+      "where": {
+        "choice": "Question {{number}}, an option",
+        "choice_description": "Question {{number}}, an option's description",
+        "description": "Vote description",
+        "question": "Question {{number}}",
+        "question_description": "Question {{number}}, description",
+        "title": "Vote title"
+      }
+    },
     "canceled": {
       "body": "The organization has canceled this vote. You can't vote in it and there will be no results.",
       "card_body": "Your vote won't be counted. If the organization calls the vote again, you'll get a new link.",

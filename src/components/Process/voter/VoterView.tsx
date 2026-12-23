@@ -5,6 +5,8 @@ import { StaticLegalNotice } from '~components/Layout/LegalNotice'
 import { VoterShell, type VoterShellColumn } from '~components/ui/VoterShell'
 import { useVoterFlow } from './flow-context'
 import { textOf } from './format'
+import { ballotEditedAt } from './ballot-changes'
+import { BallotChangeNotice, BallotEditedNote } from './parts/BallotChangeNotice'
 import { DroppedAnswersNotice } from './parts/DroppedAnswersNotice'
 import { VoterLegalLinks } from './parts/VoterActionBar'
 import { VoterBrandLogo } from './parts/VoterBrandLogo'
@@ -152,6 +154,8 @@ export const VoterView = ({ publicLanguageLinks }: { publicLanguageLinks?: Recor
       column={columnOf(screen)}
       credit={{ text: t('voter.credit.text'), brand: t('voter.credit.brand'), links: <VoterLegalLinks /> }}
     >
+      <BallotEditedNote at={ballotEditedAt(election)} />
+      <BallotChangeNotice />
       <DroppedAnswersNotice />
       <Screen screen={screen} />
       {showsLegalNotice(screen.kind) && <StaticLegalNotice orgName={brand.name} variant='voter' />}
