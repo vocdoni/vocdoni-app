@@ -151,9 +151,7 @@ export const CheckStep = ({
 
   const byRow = new Map(plan.groups.review.map((item) => [item.row, item]))
   // A row imported without values keeps its answer after it leaves review, so the answer survives a tile switch
-  const droppedByRow = new Map(
-    plan.send.filter((send) => send.drop?.length).map((send) => [send.row, send.drop!] as const)
-  )
+  const droppedByRow = plan.dropped
   const groupOf = (row: number) => report.duplicates.find((duplicate) => duplicate.rows.includes(row))
   const rowNumber = (row: number) => table.rowNumbers[row]
 

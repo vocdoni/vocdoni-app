@@ -99,6 +99,11 @@ export type CheckPlan = {
   send: SendRow[]
   /** The rows not sent, in file order */
   leftOut: LeftOutRow[]
+  /**
+   * The values each row without an open problem is imported without, sent or still pending. A row with an open
+   * problem is a fix card instead.
+   */
+  dropped: Map<number, DroppableField[]>
   /** Members of the organization that the file does not name: the import does not touch them */
   notInFile: number
   /** The figures of the submit button: "Import {add} new members and update {update}" */
@@ -204,11 +209,12 @@ const sendRow = (row: number, drop: DroppableField[]): SendRow => ({
  */
 export const buildCheckPlan = ({ report, verdicts, answers, memberTotal }: CheckPlanInput): CheckPlan => {
   const problems = problemsByRow(report, verdicts, answers)
-  const dropped = droppedRows(report, answers)
+  const settledCopies = droppedRows(report, answers)
 
   const groups: CheckPlan['groups'] = { new: [], changed: [], unchanged: [], review: [] }
   const send: SendRow[] = []
   const leftOut: LeftOutRow[] = []
+  const dropped = new Map<number, DroppableField[]>()
   const memberIds = new Set<string>()
   let pending = 0
 
@@ -217,7 +223,7 @@ export const buildCheckPlan = ({ report, verdicts, answers, memberTotal }: Check
     const { found, open } = problems[row]
     if (verdict?.memberId) memberIds.add(verdict.memberId)
 
-    const out = answers.out.has(row) || dropped.has(row)
+    const out = answers.out.has(row) || settledCopies.has(row)
     const without = answers.without[row] ?? []
 
     if (open.length > 0) {
@@ -225,12 +231,14 @@ export const buildCheckPlan = ({ report, verdicts, answers, memberTotal }: Check
       leftOut.push({ row, reason: out ? 'out' : 'unanswered' })
       return
     }
+
+    const drop = without.filter((field) => found.has(FIELD_PROBLEM[field]))
+    if (drop.length > 0) dropped.set(row, drop)
     if (!verdict) {
       pending += 1
       return
     }
 
-    const drop = without.filter((field) => found.has(FIELD_PROBLEM[field]))
     if (verdict.status === 'review') {
       // A duplicateInFile review may be stale once its duplicate is kept: the caller re-checks after a keep
       groups.review.push({ kind: 'queued', row, verdict, reason: verdict.reason, out })
@@ -265,6 +273,7 @@ export const buildCheckPlan = ({ report, verdicts, answers, memberTotal }: Check
     counts,
     send,
     leftOut,
+    dropped,
     notInFile: Math.max(0, memberTotal - memberIds.size),
     submit: { add: counts.new, update: counts.changed },
   }

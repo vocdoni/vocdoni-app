@@ -255,6 +255,13 @@ describe('buildCheckPlan pending rows', () => {
     expect(result.groups.review).toEqual([])
   })
 
+  it('lists the values a pending row is imported without, though it is neither sent nor listed', () => {
+    const result = plan([{ name: 'Anna', email: '-' }], [], { without: { 0: ['email'] } })
+    expect(result.counts.pending).toBe(1)
+    expect(result.send).toEqual([])
+    expect(result.dropped).toEqual(new Map([[0, ['email']]]))
+  })
+
   it('lists a row with an open problem as a fix card without a verdict, not as pending', () => {
     const result = plan([{ name: 'Anna', email: '-' }], [])
     expect(result.counts.pending).toBe(0)

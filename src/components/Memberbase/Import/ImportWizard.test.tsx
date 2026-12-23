@@ -1020,6 +1020,24 @@ describe('MembersImport', () => {
     ])
   })
 
+  it('keeps a row imported without its email listed while its check is pending', async () => {
+    // The quiet check that follows the answer is held back: the row has no verdict until it lands
+    const held = deferred<ReturnType<typeof checked>>()
+    members.check.mockImplementation(async ({ members: sent }) => {
+      if (members.check.mock.calls.length === 2) return held.promise
+      return checked(sent.map(() => ({ status: 'new' })))
+    })
+    const user = userEvent.setup()
+    renderWizard()
+    await upload(user, 'Name;Email\nAnna;-\nPere;pere@example.org\n')
+    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(1))
+
+    await importWithoutEmail(user)
+
+    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(2))
+    expect(await screen.findByText('Imported without email')).toBeInTheDocument()
+  })
+
   it('checks the file again when a fix is saved, with the fixed row in it', async () => {
     const user = userEvent.setup()
     renderWizard()
