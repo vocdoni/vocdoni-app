@@ -152,14 +152,18 @@ export const ReviewQueue = () => {
     defaultValue_other: '{{count, number}} members',
     count: remaining,
   })
-  // The range of the rows on this page, with those answered out of it
+  // The rows shown on this page, numbered from the page's first row; answered rows are not shown, and no
+  // range is printed when none is left on the page
   const from = (page - 1) * limit + 1
-  const rangeText = t('members.review.range', {
-    defaultValue: '{{from, number}}–{{to, number}} of {{count, number}}',
-    from,
-    to: Math.min(page * limit, remaining),
-    count: remaining,
-  })
+  const rangeText =
+    visibleItems.length > 0
+      ? t('members.review.range', {
+          defaultValue: '{{from, number}}–{{to, number}} of {{count, number}}',
+          from,
+          to: from + visibleItems.length - 1,
+          count: remaining,
+        })
+      : undefined
 
   return (
     <RoutedPaginationProvider path={Routes.dashboard.memberbase.members} pagination={pagination}>

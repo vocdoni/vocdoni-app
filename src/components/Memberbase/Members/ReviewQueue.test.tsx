@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ApiError, ErrorCode } from '~components/Auth/api'
@@ -23,6 +24,11 @@ vi.mock('react-router', async (importOriginal) => ({
 }))
 
 vi.mock('~components/ui/useTableAsCards', () => ({ useTableAsCards: () => false }))
+
+// The pager reads the router's pagination; these tests only check the range it is given
+vi.mock('~components/Pagination/PaginatedTableFooter', () => ({
+  default: ({ summary }: { summary?: ReactNode }) => <div>{summary}</div>,
+}))
 
 vi.mock('~components/Pricing/useBuyRoomAction', () => ({ useBuyRoomAction: () => () => undefined }))
 
@@ -332,5 +338,40 @@ describe('ReviewQueue counts what is left', () => {
     await act(async () => answerB?.onSuccess({ id: 'x' }))
 
     expect(screen.getByRole('dialog', { name: 'Dani Puig' })).toBeInTheDocument()
+  })
+})
+
+describe('ReviewQueue footer range', () => {
+  it('counts the range from the rows still shown when an answered row is still on the page', async () => {
+    const user = userEvent.setup()
+    // Two pages of 40 rows: the footer is only printed when there is more than one
+    hoisted.queue.data = {
+      items: [
+        queued('r1', 'nameMatch', 2, 'Biel', 'Tarrés'),
+        queued('r2', 'nameMatch', 3, 'Anna', 'Vidal'),
+        queued('r3', 'nameMatch', 4, 'Ona', 'Sala'),
+      ],
+      pagination: { totalItems: 40, currentPage: 1, lastPage: 2, previousPage: null, nextPage: 2 },
+    }
+    renderQueue()
+
+    await user.click(screen.getByRole('button', { name: 'Review Biel Tarrés' }))
+    await user.click(screen.getByRole('button', { name: 'No, they are two different members' }))
+
+    expect(screen.getByText('1–2 of 39')).toBeInTheDocument()
+  })
+
+  it('prints no range when no row is left on the page', async () => {
+    const user = userEvent.setup()
+    hoisted.queue.data = {
+      items: [queued('r1', 'nameMatch', 2, 'Biel', 'Tarrés')],
+      pagination: { totalItems: 2, currentPage: 1, lastPage: 2, previousPage: null, nextPage: 2 },
+    }
+    renderQueue()
+
+    await user.click(screen.getByRole('button', { name: 'Review Biel Tarrés' }))
+    await user.click(screen.getByRole('button', { name: 'No, they are two different members' }))
+
+    expect(screen.queryByText(/^\d+–\d+ of \d+$/)).not.toBeInTheDocument()
   })
 })
