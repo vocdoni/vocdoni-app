@@ -1,17 +1,10 @@
-import { Box, Button, Card, Flex, Grid, Heading, Icon, Link, List, Progress, Stack, Stat, Text } from '@chakra-ui/react'
+import { Box, Button, Card, Flex, Heading, Icon, Link, List, Progress, Stack, Text } from '@chakra-ui/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
-import {
-  DownloadFileIcon,
-  ErrorIcon,
-  ForwardIcon,
-  ResetIcon,
-  SparklesIcon,
-  SuccessIcon,
-  WarningIcon,
-} from '~theme/icons'
+import { DownloadFileIcon, ErrorIcon, ForwardIcon, ResetIcon, SuccessIcon, WarningIcon } from '~theme/icons'
 import type { Table } from '~components/Spreadsheet/readTable'
 import { SectionHeader } from '~components/ui/SectionHeader'
+import { StatStrip } from '~components/ui/StatStrip'
 import { useImportRecord } from '~queries/member-imports'
 import { useMembersCount } from '~queries/members'
 import { AnalyticsEvents, trackAnalyticsEvent } from '~utils/analytics'
@@ -21,13 +14,12 @@ import type { ColumnTarget } from './autoMatch'
 import type { MemberRecord } from './detectIssues'
 import type { DroppedContact } from './payload'
 import { quotedList } from './quotedList'
-import type { ReceiptItem } from './receipt'
 import type { ReturnToKind } from './returnTo'
 import { ImportUndo, useUndoableUntil } from './ImportUndo'
 import { useImportJob } from './useImportJob'
 import { useRevertJob } from './useRevertJob'
 
-/** How many failed rows the receipt lists before pointing to the download */
+/** How many failed rows are listed before pointing to the download */
 const LISTED_FAILURES = 10
 
 export type NextAction = 'create_vote' | 'return' | 'members' | 'new_members' | 'import_view' | 'review'
@@ -47,7 +39,6 @@ type DoneStepProps = {
   labelNames: string[]
   /** The labels created for this import, by name: they stay when the import fails */
   createdLabels: string[]
-  receipt: ReceiptItem[]
   returnTo: ReturnToKind | null
   onNext: (next: NextAction) => void
   /** The job failed before adding any row: the review is shown again, with the choices still made */
@@ -71,7 +62,6 @@ export const DoneStep = ({
   notImported,
   labelNames,
   createdLabels,
-  receipt,
   returnTo,
   onNext,
   onRetry,
@@ -375,66 +365,6 @@ export const DoneStep = ({
     )
   }
 
-  const receiptText = (item: ReceiptItem) => {
-    const list = (columns: string[]) => columns.map((column) => `“${column}”`).join(', ')
-    switch (item.kind) {
-      case 'matched':
-        return t('members.import.done.receipt_matched', {
-          matched: item.matched,
-          total: item.total,
-          columns: list(item.columns),
-          defaultValue: 'Matched {{matched}} of {{total}} columns: {{columns}}.',
-        })
-      case 'encoding':
-        return t('members.import.done.receipt_encoding', {
-          defaultValue: 'Read the accents in your file correctly (it was saved in an older Windows format).',
-        })
-      case 'title_rows':
-        return t('members.import.done.receipt_title_rows', {
-          count: item.count,
-          defaultValue_one: 'Skipped the title row above your column names.',
-          defaultValue_other: 'Skipped the {{count}} title rows above your column names.',
-        })
-      case 'trimmed':
-        return t('members.import.done.receipt_trimmed', {
-          count: item.count,
-          formattedCount: format(item.count),
-          defaultValue_one: 'Removed extra spaces from one cell.',
-          defaultValue_other: 'Removed extra spaces from {{formattedCount}} cells.',
-        })
-      case 'leading_zeros':
-        return t('members.import.done.receipt_leading_zeros', {
-          count: item.count,
-          formattedCount: format(item.count),
-          defaultValue_one: 'Kept the leading zeros of one value, like 00123.',
-          defaultValue_other: 'Kept the leading zeros of {{formattedCount}} values, like 00123.',
-        })
-      case 'european_dates':
-        return t('members.import.done.receipt_dates', {
-          count: item.count,
-          formattedCount: format(item.count),
-          defaultValue_one: 'Read one birth date written day first (31/12/1990).',
-          defaultValue_other: 'Read {{formattedCount}} birth dates written day first (31/12/1990).',
-        })
-      case 'duplicates':
-        return t('members.import.done.receipt_duplicates', {
-          count: item.count,
-          defaultValue_one: 'Left out one repeated row, as you chose.',
-          defaultValue_other: 'Left out {{count}} repeated rows, as you chose.',
-        })
-      case 'left_out':
-        return t('members.import.done.receipt_left_out', {
-          columns: list(item.columns),
-          defaultValue: 'Left out {{columns}}, as you chose.',
-        })
-      case 'kept_extra':
-        return t('members.import.done.receipt_extra', {
-          columns: list(item.columns),
-          defaultValue: 'Kept {{columns}} as extra info.',
-        })
-    }
-  }
-
   // One download covers every failed row: it sits on the last card shown
   const downloadButton = failures.rows.length > 0 && (
     <Button size='sm' variant='outline' onClick={downloadFailures}>
@@ -459,43 +389,43 @@ export const DoneStep = ({
   const figures = [
     {
       key: 'new',
-      label: t('members.import.done.figure_new', { defaultValue: 'New' }),
+      label: t('members.import.done.figure_new', {
+        count: added,
+        defaultValue_one: 'new member',
+        defaultValue_other: 'new members',
+      }),
       value: added,
     },
     {
       key: 'updated',
-      label: t('members.import.done.figure_updated', { defaultValue: 'Updated' }),
+      label: t('members.import.done.figure_updated', { defaultValue: 'updated' }),
       value: updated,
     },
     {
       key: 'unchanged',
-      label: t('members.import.done.figure_unchanged', { defaultValue: 'Already the same' }),
+      label: t('members.import.done.figure_unchanged', { defaultValue: 'already the same' }),
       value: unchanged,
     },
     {
       key: 'review',
-      label: t('members.import.done.figure_review', { defaultValue: 'Kept for review' }),
+      label: t('members.import.done.figure_review', { defaultValue: 'to review' }),
       value: review,
     },
     {
       key: 'not_imported',
-      label: t('members.import.done.figure_not_imported', { defaultValue: 'Not imported' }),
+      label: t('members.import.done.figure_not_imported', { defaultValue: 'not imported' }),
       value: notImported,
     },
   ].filter((figure) => figure.value > 0)
 
   return (
-    <Stack gap='5'>
-      <Flex align='center' gap='3'>
+    <Card.Root variant='section' size='sm' gap='5'>
+      <Stack gap='3'>
         <Icon as={SuccessIcon} boxSize='icon.xl' color='fg.success' aria-hidden />
         <Box>
           <Heading as='h2' textStyle='section-title'>
-            {headline}
+            {t('members.import.done.done_heading', { defaultValue: 'Import done' })}
           </Heading>
-          {/* ph-no-capture: the file name can be personal */}
-          <Text textStyle='body-sm' color='fg.muted' className='ph-no-capture'>
-            {t('members.import.done.from_file', { file: table.fileName, defaultValue: 'From {{file}}' })}
-          </Text>
           {total !== undefined && (
             <Text textStyle='body-sm' color='fg.muted'>
               <Trans
@@ -512,19 +442,12 @@ export const DoneStep = ({
             </Text>
           )}
         </Box>
-      </Flex>
+      </Stack>
 
       {figures.length > 0 && (
-        <Grid templateColumns={{ base: 'repeat(2, minmax(0, 1fr))', md: 'repeat(auto-fit, minmax(0, 1fr))' }} gap='3'>
-          {figures.map((figure) => (
-            <Card.Root key={figure.key} variant='section' size='sm'>
-              <Stat.Root>
-                <Stat.Label>{figure.label}</Stat.Label>
-                <Stat.ValueText>{format(figure.value)}</Stat.ValueText>
-              </Stat.Root>
-            </Card.Root>
-          ))}
-        </Grid>
+        <StatStrip
+          items={figures.map((figure) => ({ id: figure.key, value: format(figure.value), label: figure.label }))}
+        />
       )}
 
       {review > 0 && (
@@ -556,21 +479,6 @@ export const DoneStep = ({
             defaultValue: 'Labels on these members: {{labels}}.',
           })}
         </Text>
-      )}
-
-      {receipt.length > 0 && (
-        <Card.Root variant='section' size='sm'>
-          <SectionHeader
-            icon={SparklesIcon}
-            title={t('members.import.done.receipt_title', { defaultValue: 'What we did for you' })}
-          />
-          {/* ph-no-capture: column names can be personal ("Jordi's notes") */}
-          <List.Root className='ph-no-capture' variant='marker' size='compact'>
-            {receipt.map((item, index) => (
-              <List.Item key={`${item.kind}-${index}`}>{receiptText(item)}</List.Item>
-            ))}
-          </List.Root>
-        </Card.Root>
       )}
 
       {batchCount > 0 && (
@@ -669,6 +577,6 @@ export const DoneStep = ({
         hadLabels={labelNames.length > 0 || (record.data?.labels.length ?? 0) > 0}
         undoableUntil={undoableUntil}
       />
-    </Stack>
+    </Card.Root>
   )
 }

@@ -310,7 +310,7 @@ describe('MembersImport', () => {
     await importWithoutEmail(user)
     await user.click(screen.getByRole('button', { name: 'Import 2 new members' }))
 
-    expect(await screen.findByRole('heading', { name: '2 members added' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Import done' })).toBeInTheDocument()
     const steps = within(screen.getByRole('list', { name: 'Import steps' }))
     expect(steps.getByText('Import').closest('li')).not.toHaveAttribute('aria-current')
   })
@@ -474,11 +474,10 @@ describe('MembersImport', () => {
     await importWithoutEmail(user)
     await user.click(screen.getByRole('button', { name: 'Import 2 new members' }))
 
-    expect(await screen.findByRole('heading', { name: '2 members added' })).toBeInTheDocument()
-    expect(screen.getByText('From colegiados.csv')).toBeInTheDocument()
-    expect(screen.getByText('Skipped the title row above your column names.')).toBeInTheDocument()
-    expect(screen.getByText(/Matched 4 of 5 columns/)).toBeInTheDocument()
-    expect(screen.getByText('Left out “Quota 2026”, as you chose.')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Import done' })).toBeInTheDocument()
+    expect(screen.getByText('new members').nextElementSibling).toHaveTextContent('2')
+    expect(screen.queryByText('What we did for you')).toBeNull()
+    expect(screen.queryByText(/Matched 4 of 5 columns/)).toBeNull()
     expect(screen.getByText(/Row 4/).closest('li')).toHaveTextContent(
       'Row 4 · Pere · The email isn’t valid, so it was left out. The mobile isn’t valid, so it was left out.'
     )
@@ -548,7 +547,7 @@ describe('MembersImport', () => {
     await importWithoutEmail(user)
     await user.click(screen.getByRole('button', { name: 'Import 2 new members' }))
 
-    expect(await screen.findByRole('heading', { name: '2 members added' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Import done' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Back to your draft' })).toBeNull()
     expect(screen.getByRole('button', { name: 'Go to Members' })).toBeInTheDocument()
   })
@@ -1852,10 +1851,10 @@ describe('MembersImport', () => {
       renderWizard()
       await importFile(user)
 
-      expect(await screen.findByText('Already the same')).toBeInTheDocument()
-      expect(screen.getByText('Kept for review')).toBeInTheDocument()
-      expect(screen.queryByText('Updated')).toBeNull()
-      expect(screen.queryByText('Not imported')).toBeNull()
+      expect(await screen.findByText('already the same')).toBeInTheDocument()
+      expect(screen.getByText('to review')).toBeInTheDocument()
+      expect(screen.queryByText('updated')).toBeNull()
+      expect(screen.queryByText('not imported')).toBeNull()
       expect(screen.getByText(/You now have/).closest('p')).toHaveTextContent('You now have 5 members.')
       expect(screen.getByText('1 member is waiting in “To review”')).toBeInTheDocument()
 
@@ -1882,7 +1881,7 @@ describe('MembersImport', () => {
       renderWizard()
       await importFile(user)
 
-      expect(await screen.findByRole('heading', { name: '2 members added' })).toBeInTheDocument()
+      expect(await screen.findByRole('heading', { name: 'Import done' })).toBeInTheDocument()
       expect(screen.queryByText(/You now have/)).toBeNull()
     })
 
@@ -1896,7 +1895,7 @@ describe('MembersImport', () => {
       expect(track).toHaveBeenCalledWith({ name: 'members_import_next_clicked', props: { next: 'new_members' } })
       expect(await screen.findByRole('heading', { name: 'Members' })).toBeInTheDocument()
       expect(screen.queryByRole('button', { name: 'Review them now' })).toBeNull()
-      expect(screen.queryByText('Kept for review')).toBeNull()
+      expect(screen.queryByText('to review')).toBeNull()
     })
 
     it('says a failed import changed nothing, and offers a retry and a way back', async () => {
@@ -1953,7 +1952,7 @@ describe('MembersImport', () => {
       await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
       await importWithoutEmail(user)
       await user.click(screen.getByRole('button', { name: 'Import 2 new members' }))
-      expect(await screen.findByRole('heading', { name: '2 members added' })).toBeInTheDocument()
+      expect(await screen.findByRole('heading', { name: 'Import done' })).toBeInTheDocument()
       expect(screen.queryByText(/^Wrong file\?/)).toBeNull()
     })
 
@@ -1964,7 +1963,7 @@ describe('MembersImport', () => {
       renderWizard()
       await importFile(user)
 
-      expect(await screen.findByRole('heading', { name: '2 members added' })).toBeInTheDocument()
+      expect(await screen.findByRole('heading', { name: 'Import done' })).toBeInTheDocument()
       expect(screen.queryByText(/^Wrong file\?/)).toBeNull()
     })
 

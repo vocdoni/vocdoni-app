@@ -52,7 +52,6 @@ import {
   toRecords,
   withRowLabels,
 } from './payload'
-import { buildReceipt } from './receipt'
 import { returnToKind, safeReturnTo } from './returnTo'
 import { type ImportStep, Stepper } from './Stepper'
 import { LARGE_FILE_ROWS, UploadStep, useUntitledColumn } from './UploadStep'
@@ -62,10 +61,7 @@ type Submitted = {
   jobId: string
   importId: string
   sourceRows: number[]
-  europeanDates: number
   dropped: DroppedContact[]
-  /** Rows of a file duplicate that were left out */
-  duplicatesLeftOut: number
   /** Rows of the file that were not sent: left out by the user, or not answered */
   notImported: number
   /** The labels the import puts on its members, by name */
@@ -125,7 +121,7 @@ const useLeaveGuard = (active: boolean) => {
 
 /**
  * The member import, a full page in four steps: upload a file, match its columns, check the file against the
- * members, and a receipt of what happened.
+ * members, and the result.
  */
 export const MembersImport = () => {
   const { t } = useTranslation()
@@ -175,7 +171,7 @@ export const MembersImport = () => {
   const [isSubmitting, setIsSubmitting] = useState(false)
   // A ref, not the state: a second click can land before the state update has rendered
   const submitGuard = useRef(false)
-  // Shared with the receipt: the title and the stepper need to know whether the job is still running
+  // Shared with the result: the title and the stepper need to know whether the job is still running
   const job = useImportJob(step === 'done' ? (submitted?.jobId ?? null) : null)
   const { total } = useMembersCount()
 
@@ -471,7 +467,6 @@ export const MembersImport = () => {
       sends.map((send) => send.row),
       dateOrder
     )
-    const duplicateRows = new Set(report.duplicates.flatMap((group) => group.rows))
     submitGuard.current = true
     setIsSubmitting(true)
     // The labels the import creates, and whether its request went out: a failure after that may have started the import
@@ -532,9 +527,7 @@ export const MembersImport = () => {
         jobId: response.jobId,
         importId: response.importId,
         sourceRows: payload.sourceRows,
-        europeanDates: payload.europeanDates,
         dropped: payload.dropped,
-        duplicatesLeftOut: plan.leftOut.filter(({ row }) => duplicateRows.has(row)).length,
         notImported: plan.counts.leftOut,
         labelNames: [...new Set([...refs.labels, ...refs.rows.flatMap((row) => row.labels)])].flatMap(
           (id) => nameById.get(id) ?? []
@@ -579,7 +572,7 @@ export const MembersImport = () => {
     }
   }
 
-  // The receipt reports how the job went, so the members list needn't follow it
+  // The result reports how the job went, so the members list needn't follow it
   const onSettled = useCallback(() => {
     const account = readAccountId(currentAddress)
     if (submitted?.jobId && getStoredImportJobId(account) === submitted.jobId) setStoredImportJobId(null, account)
@@ -594,19 +587,6 @@ export const MembersImport = () => {
     else if (next === 'review') navigate(membersReviewPath)
     else navigate(membersListPath)
   }
-
-  const receipt = useMemo(() => {
-    if (!table || !submitted) return []
-    const fixes = [...table.fixes]
-    if (submitted.europeanDates) fixes.push({ kind: 'european_dates', count: submitted.europeanDates })
-    return buildReceipt({
-      header: table.header,
-      autoTargets,
-      targets,
-      fixes,
-      duplicatesLeftOut: submitted.duplicatesLeftOut,
-    })
-  }, [table, submitted, autoTargets, targets])
 
   // A fix is saved into the row, and its verdict waits for the check again
   const onFix = (row: number, field: MemberFieldId, value: string) => {
@@ -806,7 +786,6 @@ export const MembersImport = () => {
             notImported={submitted.notImported}
             labelNames={submitted.labelNames}
             createdLabels={submitted.createdLabels}
-            receipt={receipt}
             returnTo={returnTo ? returnToKind(returnTo) : null}
             onNext={onNext}
             onRetry={onRetry}
