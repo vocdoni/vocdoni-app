@@ -896,6 +896,7 @@
         "rule_no_key": "Ezin dugu jakin nor duzun dagoeneko: fitxategiak ez du kide-zenbakiaren, posta elektronikoaren edo NAN/AIZaren zutaberik.",
         "rule_not_in_file_one": "Duzun {{formattedCount}} kide ez dago fitxategian. Ez da ukitzen.",
         "rule_not_in_file_other": "Dituzun {{formattedCount}} kide ez daude fitxategian. Ez dira ukitzen.",
+        "rule_parts": "Horren luzea den fitxategia zatika egiaztatzen da; beraz, fitxategian urrun errepikatutako kide bat hemen ez da atzeman ahal izango. Inportazioak errenkada guztiak berriro egiaztatzen ditu, beraz azken zifrak desberdinak izan daitezke.",
         "rule_uncompared": "Mugikorrak eta pasahitzak ezin dira inportatu aurretik konparatu; beraz, azken zifrak desberdinak izan daitezke.",
         "rules_label": "Zer aldatuko den eta zer ez",
         "save_fix": "Gorde zuzenketa",

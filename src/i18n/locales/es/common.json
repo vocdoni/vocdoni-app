@@ -919,6 +919,7 @@
         "rule_not_in_file_one": "{{formattedCount}} miembro que tienes no está en el archivo. No se toca.",
         "rule_not_in_file_many": "{{formattedCount}} miembros que tienes no están en el archivo. No se tocan.",
         "rule_not_in_file_other": "{{formattedCount}} miembros que tienes no están en el archivo. No se tocan.",
+        "rule_parts": "Un archivo tan largo se revisa por partes, así que un miembro repetido muy separado dentro del archivo puede pasar desapercibido aquí. La importación vuelve a revisar cada fila, así que las cifras finales pueden variar.",
         "rule_uncompared": "Los móviles y las contraseñas no se pueden comparar antes de importar, así que las cifras finales pueden variar.",
         "rules_label": "Qué cambiará y qué no",
         "save_fix": "Guardar la corrección",

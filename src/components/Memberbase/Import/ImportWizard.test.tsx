@@ -925,12 +925,76 @@ describe('MembersImport', () => {
     expect(await screen.findByRole('button', { name: 'Import 2,000 new members and update 1' })).toBeEnabled()
   })
 
-  it('checks only the row whose fix was saved', async () => {
+  it('checks the rows the import sends, and checks them again when a fix sends another', async () => {
+    // The server marks a later copy of a name an earlier row was sent under as a duplicate in the file
+    members.check.mockImplementation(async ({ members: sent }) =>
+      checked(
+        sent.map((member, index) =>
+          sent.findIndex((other) => other.name === member.name) < index
+            ? { status: 'review', reason: 'duplicateInFile' }
+            : { status: 'new' }
+        )
+      )
+    )
+    const user = userEvent.setup()
+    renderWizard()
+    await upload(user, 'Name;Email\nNuria;not-an-email\nPere;pere@example.org\nNuria;\n')
+
+    // The invalid row is not sent: the check gets Pere and the second Nuria only
+    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(1))
+    expect(members.check.mock.calls[0][0].members.map((member: { name: string }) => member.name)).toEqual([
+      'Pere',
+      'Nuria',
+    ])
+    expect(await screen.findByRole('button', { name: 'Import 2 new members' })).toBeEnabled()
+
+    const email = await screen.findByRole('textbox', { name: 'Email' })
+    await user.clear(email)
+    await user.type(email, 'nuria@example.org')
+    await user.click(screen.getByRole('button', { name: 'Save the fix' }))
+
+    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(2))
+    expect(members.check.mock.calls[1][0].members.map((member: { name: string }) => member.name)).toEqual([
+      'Nuria',
+      'Pere',
+      'Nuria',
+    ])
+    expect(await screen.findByText(/kept in Members for later/)).toBeInTheDocument()
+  })
+
+  it('checks again without a queued row the admin leaves out', async () => {
+    members.check.mockImplementation(async ({ members: sent }) =>
+      checked(
+        sent.map((member, index) =>
+          sent.findIndex((other) => other.name === member.name) < index
+            ? { status: 'review', reason: 'duplicateInFile' }
+            : { status: 'new' }
+        )
+      )
+    )
+    const user = userEvent.setup()
+    renderWizard()
+    await upload(user, 'Name;Email\nNuria;\nPere;pere@example.org\nNuria;\n')
+    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(1))
+
+    // The one row queued for Members: its card's button has no row in its name
+    await user.click(await screen.findByRole('button', { name: 'Don’t import it' }))
+
+    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(2))
+    expect(members.check.mock.calls[1][0].members.map((member: { name: string }) => member.name)).toEqual([
+      'Nuria',
+      'Pere',
+    ])
+  })
+
+  it('checks the file again when a fix is saved, with the fixed row in it', async () => {
     const user = userEvent.setup()
     renderWizard()
     await upload(user)
     await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+    // Pere's bad email is not sent: only Anna is checked
     await waitFor(() => expect(members.check).toHaveBeenCalledTimes(1))
+    expect(members.check.mock.calls[0][0].members.map((member: { name: string }) => member.name)).toEqual(['Anna'])
 
     const email = await screen.findByRole('textbox', { name: 'Email' })
     await user.clear(email)
@@ -938,34 +1002,35 @@ describe('MembersImport', () => {
     await user.click(screen.getByRole('button', { name: 'Save the fix' }))
 
     await waitFor(() => expect(members.check).toHaveBeenCalledTimes(2))
-    expect(members.check).toHaveBeenLastCalledWith({
-      members: [{ name: 'Pere', email: 'pere@example.org', memberNumber: '00124' }],
-    })
+    expect(members.check.mock.calls[1][0].members.map((member: { name: string }) => member.name)).toEqual([
+      'Anna',
+      'Pere',
+    ])
   })
 
-  it('checks the kept row of a file duplicate again', async () => {
+  it('checks the kept row of a file duplicate once it is kept', async () => {
     const user = userEvent.setup()
     renderWizard()
     await upload(user, 'Name;Email\nAnna;same@example.org\nAnna;same@example.org\n')
     await screen.findByText(/^We recognised all 2 columns/)
-    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(1))
+    // Neither copy is sent while the duplicate is open
+    expect(members.check).not.toHaveBeenCalled()
 
     await user.click(await screen.findByRole('button', { name: 'Keep this one, row 3' }))
 
-    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(2))
+    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(1))
     expect(members.check).toHaveBeenLastCalledWith({ members: [{ name: 'Anna', email: 'same@example.org' }] })
   })
 
-  it('checks the row left in a file duplicate again when its twin is left out', async () => {
+  it('checks the row left in a file duplicate when its twin is left out', async () => {
     const user = userEvent.setup()
     renderWizard()
     await upload(user, 'Name;Email\nAnna;same@example.org\nAnna;same@example.org\n')
     await screen.findByText(/^We recognised all 2 columns/)
-    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(1))
 
     await user.click(await screen.findByRole('button', { name: 'Don’t import it, row 2' }))
 
-    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(2))
+    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(1))
     expect(members.check).toHaveBeenLastCalledWith({ members: [{ name: 'Anna', email: 'same@example.org' }] })
   })
 
@@ -1050,14 +1115,13 @@ describe('MembersImport', () => {
     renderWizard()
     await upload(user, 'Name;Email\nAnna;same@example.org\nAnna;same@example.org\n')
     await screen.findByText(/^We recognised all 2 columns/)
-    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(1))
 
     await user.click(await screen.findByRole('button', { name: 'Keep this one, row 3' }))
-    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(2))
+    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(1))
     await user.click(await screen.findByRole('button', { name: 'Back' }))
     await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
 
-    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(3))
+    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(2))
     expect(members.check).toHaveBeenLastCalledWith({ members: [{ name: 'Anna', email: 'same@example.org' }] })
     expect(await screen.findByRole('button', { name: 'Import 1 new member' })).toBeEnabled()
   })
@@ -1169,29 +1233,6 @@ describe('MembersImport', () => {
     )
     await flush()
     expect(screen.getByRole('button', { name: 'Import 2 new members' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /and update/ })).toBeNull()
-  })
-
-  it('keeps the newer answer of a row whose older answer arrives last', async () => {
-    const older = deferred<ReturnType<typeof checked>>()
-    const user = userEvent.setup()
-    renderWizard()
-    await upload(user, 'Name;Email\nAnna;same@example.org\nAnna;same@example.org\n')
-    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(1))
-
-    members.check.mockImplementationOnce(() => older.promise)
-    await user.click(await screen.findByRole('button', { name: 'Keep this one, row 3' }))
-    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(2))
-    // Reopening the group puts row 2 back in the check, and keeping row 3 again leaves it out once more
-    await user.click(await screen.findByRole('button', { name: 'Look at it again, row 3' }))
-    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(3))
-    members.check.mockImplementationOnce(async () => checked([{ status: 'new' }]))
-    await user.click(await screen.findByRole('button', { name: 'Keep this one, row 3' }))
-    await waitFor(() => expect(members.check).toHaveBeenCalledTimes(4))
-
-    older.resolve(checked([{ status: 'changed', memberId: 'member-1' }]))
-    await flush()
-    expect(screen.getByRole('button', { name: 'Import 1 new member' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /and update/ })).toBeNull()
   })
 
@@ -1675,18 +1716,19 @@ describe('MembersImport', () => {
       expect(members.createLabel).toHaveBeenCalledTimes(1)
       expect(members.check).toHaveBeenCalledTimes(checks)
     })
-
-    it('keeps the answer of a fix saved while a quiet re-check is in flight', async () => {
-      // The quiet re-check (the second request) is held back until the fix has been answered
+    it('starts a new check for a fix saved while a quiet check is in flight, and drops the older answer', async () => {
+      // The quiet check for the label (the second request) is held back until the fix has been checked
       const stale = deferred<ReturnType<typeof checked>>()
       members.check.mockImplementation(async ({ members: sent }) => {
         if (members.check.mock.calls.length === 2) return stale.promise
         return checked(sent.map(() => ({ status: 'new' })))
       })
+      const socis = { id: 'l1', name: 'Socis', membersCount: 0, createdAt: '', updatedAt: '' }
       const user = userEvent.setup()
       renderWizard()
       await upload(user)
       await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
+      await waitFor(() => expect(members.check).toHaveBeenCalledTimes(1))
       // A label appears while the review is open: the rows are checked again for it
       members.labels = [socis]
       await user.click(await screen.findByRole('checkbox', { name: 'A new one' }))
@@ -1698,98 +1740,9 @@ describe('MembersImport', () => {
       await user.click(screen.getByRole('button', { name: 'Save the fix' }))
       await waitFor(() => expect(members.check).toHaveBeenCalledTimes(3))
 
-      // Pere's answer from the quiet run says he is someone already listed: it must not replace the fix's answer
-      stale.resolve(
-        checked([
-          { status: 'new' },
-          { status: 'changed', memberId: 'stale-id', changes: [{ field: 'name', from: 'Old' }] },
-        ])
-      )
+      // The held answer calls Anna a listed member's change: it comes late and must not replace the newer answer
+      stale.resolve(checked([{ status: 'changed', memberId: 'stale-id', changes: [{ field: 'name', from: 'Old' }] }]))
       await flush()
-      expect(await screen.findByRole('button', { name: 'Import 2 new members' })).toBeInTheDocument()
-      expect(screen.queryByRole('button', { name: /update/ })).toBeNull()
-    })
-
-    it('keeps the verdict of a fix saved while a quiet re-check is hashing the passwords', async () => {
-      // The real hashing is slow here: the passwords are passed on as they are, and the quiet re-check's is held back
-      // until the fix has been answered
-      const hashing = deferred<void>()
-      const passThrough = async <T,>(_orgAddress: string, rows: T[]) => rows
-      vi.mocked(hashMemberPasswords)
-        .mockImplementationOnce(passThrough)
-        .mockImplementationOnce(async (...args) => {
-          await hashing.promise
-          return passThrough(...args)
-        })
-        .mockImplementationOnce(passThrough)
-      // The re-check still has Pere without his email (the bad one is not sent): it would call him a listed member's change
-      const stale = { status: 'changed', memberId: 'stale-id', changes: [{ field: 'name', from: 'Old' }] } as const
-      members.check.mockImplementation(async ({ members: sent }) =>
-        checked(
-          sent.map((member) =>
-            members.check.mock.calls.length === 3 && member.name === 'Pere' && !member.email ? stale : { status: 'new' }
-          )
-        )
-      )
-      const user = userEvent.setup()
-      renderWizard()
-      await upload(user, CSV_WITH_PASSWORDS)
-      await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
-      await waitFor(() => expect(members.check).toHaveBeenCalledTimes(1))
-      members.labels = [socis]
-      await user.click(await screen.findByRole('checkbox', { name: 'A new one' }))
-
-      const email = await screen.findByRole('textbox', { name: 'Email' })
-      await user.clear(email)
-      await user.type(email, 'pere@example.org')
-      await user.click(screen.getByRole('button', { name: 'Save the fix' }))
-      await waitFor(() => expect(members.check).toHaveBeenCalledTimes(2))
-
-      // The re-check lands after the fix: it no longer sends Pere, so his fixed verdict stays
-      hashing.resolve()
-      await waitFor(() => expect(members.check).toHaveBeenCalledTimes(3))
-      await flush()
-      expect(await screen.findByRole('button', { name: 'Import 2 new members' })).toBeInTheDocument()
-      expect(screen.queryByRole('button', { name: /update/ })).toBeNull()
-    })
-
-    it('keeps the newer check of a row whose older fix hashes last', async () => {
-      // The email fix hashes first and is held back; a label's quiet re-check, started after it, supersedes it
-      const held = deferred<void>()
-      const passThrough = async <T,>(_orgAddress: string, rows: T[]) => rows
-      vi.mocked(hashMemberPasswords)
-        .mockImplementationOnce(passThrough)
-        .mockImplementationOnce(async (...args) => {
-          await held.promise
-          return passThrough(...args)
-        })
-        .mockImplementationOnce(passThrough)
-      // The held fix's answer, if it were still allowed to land: it would call Pere a listed member's change
-      members.check.mockImplementation(async ({ members: sent }) =>
-        checked(
-          sent.map(() =>
-            members.check.mock.calls.length === 3
-              ? { status: 'changed', memberId: 'stale-id', changes: [{ field: 'name', from: 'Old' }] }
-              : { status: 'new' }
-          )
-        )
-      )
-      const user = userEvent.setup()
-      renderWizard()
-      await upload(user)
-      await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
-      await waitFor(() => expect(members.check).toHaveBeenCalledTimes(1))
-
-      const email = await screen.findByRole('textbox', { name: 'Email' })
-      await user.clear(email)
-      await user.type(email, 'pere@example.org{Enter}')
-      members.labels = [socis]
-      await user.click(await screen.findByRole('checkbox', { name: 'A new one' }))
-      await waitFor(() => expect(members.check).toHaveBeenCalledTimes(2))
-
-      held.resolve()
-      await flush()
-      expect(members.check).toHaveBeenCalledTimes(2)
       expect(await screen.findByRole('button', { name: 'Import 2 new members' })).toBeInTheDocument()
       expect(screen.queryByRole('button', { name: /update/ })).toBeNull()
     })

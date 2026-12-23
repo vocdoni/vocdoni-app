@@ -74,6 +74,8 @@ export type CheckStepProps = {
   uncomparedUnchanged?: number
   /** A quiet re-check runs for the labels: the verdicts stay, the import waits for them */
   refreshing?: boolean
+  /** The file is checked in parts: a member repeated far apart in it can be missed by a part */
+  inParts?: boolean
 }
 
 /** The group the list opens on: the rows to answer first, then the changes */
@@ -118,6 +120,7 @@ export const CheckStep = ({
   labelled = 0,
   uncomparedUnchanged = 0,
   refreshing = false,
+  inParts = false,
 }: CheckStepProps) => {
   const { t, i18n } = useTranslation()
   const format = (value: number) => value.toLocaleString(i18n.resolvedLanguage)
@@ -510,6 +513,16 @@ export const CheckStep = ({
       }),
     })
   }
+  if (inParts) {
+    rules.push({
+      key: 'parts',
+      tone: 'warn',
+      text: t('members.import.check.rule_parts', {
+        defaultValue:
+          'A file this long is checked in parts, so a member repeated far apart in it can be missed here. The import checks every row again, so the final figures can differ.',
+      }),
+    })
+  }
 
   const queuedSent = plan.groups.review.filter((item) => item.kind === 'queued' && !item.out).length
   const { add, update } = plan.submit
@@ -678,7 +691,7 @@ export const CheckStep = ({
       )
     })
   } else {
-    // A value the row is imported without shows as missing, as it will be in Members
+    // A value the row is imported without is not sent, so it is not shown
     const shownRecords = records.map((record, row) => {
       const drop = droppedByRow.get(row)
       return drop ? { ...record, ...Object.fromEntries(drop.map((field) => [field, ''])) } : record

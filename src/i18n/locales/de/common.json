@@ -896,6 +896,7 @@
         "rule_no_key": "Wir können nicht erkennen, wen du schon hast: Die Datei hat keine Spalte für Mitgliedsnummer, E-Mail oder Ausweisnummer.",
         "rule_not_in_file_one": "{{formattedCount}} Mitglied, das du hast, steht nicht in der Datei. Es bleibt unverändert.",
         "rule_not_in_file_other": "{{formattedCount}} Mitglieder, die du hast, stehen nicht in der Datei. Sie bleiben unverändert.",
+        "rule_parts": "Eine so lange Datei wird in Teilen geprüft, daher kann ein Mitglied, das weit entfernt in der Datei mehrfach vorkommt, hier übersehen werden. Der Import prüft jede Zeile erneut, daher können die endgültigen Zahlen abweichen.",
         "rule_uncompared": "Handynummern und Passwörter lassen sich vor dem Import nicht vergleichen, daher können die endgültigen Zahlen abweichen.",
         "rules_label": "Was sich ändert und was nicht",
         "save_fix": "Korrektur speichern",

@@ -896,6 +896,7 @@
         "rule_no_key": "We can’t tell who you already have: the file has no member number, email or national ID column.",
         "rule_not_in_file_one": "{{formattedCount}} member you have is not in the file. It is untouched.",
         "rule_not_in_file_other": "{{formattedCount}} members you have are not in the file. They are untouched.",
+        "rule_parts": "A file this long is checked in parts, so a member repeated far apart in it can be missed here. The import checks every row again, so the final figures can differ.",
         "rule_uncompared": "Mobiles and passwords can’t be compared before importing, so the final figures can differ.",
         "rules_label": "What will and will not change",
         "save_fix": "Save the fix",

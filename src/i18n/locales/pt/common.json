@@ -919,6 +919,7 @@
         "rule_not_in_file_one": "{{formattedCount}} membro que tens não está no ficheiro. Não é alterado.",
         "rule_not_in_file_many": "{{formattedCount}} membros que tens não estão no ficheiro. Não são alterados.",
         "rule_not_in_file_other": "{{formattedCount}} membros que tens não estão no ficheiro. Não são alterados.",
+        "rule_parts": "Um ficheiro tão longo é verificado por partes, por isso um membro repetido muito afastado no ficheiro pode passar despercebido aqui. A importação verifica de novo cada linha, por isso os números finais podem ser diferentes.",
         "rule_uncompared": "Os telemóveis e as palavras-passe não podem ser comparados antes de importar, por isso os números finais podem ser diferentes.",
         "rules_label": "O que vai mudar e o que não",
         "save_fix": "Guardar a correção",

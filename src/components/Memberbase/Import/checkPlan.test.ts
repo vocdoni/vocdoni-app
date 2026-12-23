@@ -1,5 +1,5 @@
 import type { MemberCheckRow, MemberCheckStatus } from '~queries/member-imports'
-import { type CheckAnswers, buildCheckPlan } from './checkPlan'
+import { type CheckAnswers, buildCheckPlan, unsentRows } from './checkPlan'
 import { detectIssues, type MemberRecord } from './detectIssues'
 
 const verdict = (status: MemberCheckStatus, extra: Partial<MemberCheckRow> = {}): MemberCheckRow => ({
@@ -253,6 +253,47 @@ describe('buildCheckPlan pending rows', () => {
     expect(result.send).toEqual([{ row: 0 }])
     expect(result.leftOut).toEqual([])
     expect(result.groups.review).toEqual([])
+  })
+
+  it('lists a row with an open problem as a fix card without a verdict, not as pending', () => {
+    const result = plan([{ name: 'Anna', email: '-' }], [])
+    expect(result.counts.pending).toBe(0)
+    expect(result.groups.review).toEqual([
+      { kind: 'fix', row: 0, verdict: undefined, problems: ['invalid_email'], out: false },
+    ])
+    expect(result.send).toEqual([])
+  })
+})
+
+describe('unsentRows', () => {
+  const unsent = (records: MemberRecord[], verdicts: MemberCheckRow[], answers: Partial<CheckAnswers> = {}) =>
+    unsentRows(detectIssues(records), verdicts, { ...noAnswers(), ...answers })
+
+  it('holds a row with an open client problem, which the check does not send', () => {
+    const records = [{ name: 'Anna', email: '-' }, { name: 'Pere' }]
+    expect(unsent(records, [verdict('new'), verdict('new')])).toEqual(new Set([0]))
+  })
+
+  it('holds a row the server finds invalid', () => {
+    expect(unsent([{ name: 'Anna' }], [verdict('new', { invalid: ['email'] })])).toEqual(new Set([0]))
+  })
+
+  it('holds a row left out once it has a verdict, but not before', () => {
+    const records = [{ name: 'Anna' }, { name: 'Pere' }]
+    expect(unsent(records, [verdict('new'), verdict('new')], { out: new Set([0]) })).toEqual(new Set([0]))
+    expect(unsent(records, [], { out: new Set([0]) })).toEqual(new Set())
+  })
+
+  it('holds the copy of a duplicate that is not kept', () => {
+    const records = [
+      { name: 'Bo', surname: 'Dup', memberNumber: '7' },
+      { name: 'Bo', surname: 'Twin', memberNumber: '7' },
+    ]
+    expect(unsent(records, [verdict('new')], { keeps: { [groupIdOf(records)]: 0 } })).toEqual(new Set([1]))
+  })
+
+  it('does not hold a row whose bad value is dropped', () => {
+    expect(unsent([{ name: 'Anna', email: '-' }], [verdict('new')], { without: { 0: ['email'] } })).toEqual(new Set())
   })
 })
 

@@ -28,9 +28,9 @@ import { getStoredImportJobId, readAccountId, setStoredImportJobId } from '../im
 import { membersImportPath, membersListPath, membersReviewPath } from '../membersHandoff'
 import { autoMatch, type ColumnTarget } from './autoMatch'
 import { canSkipMatch, detectNameOrder, type NameOrder } from './columns'
-import { buildCheckPlan, type CheckAnswers, type DroppableField, droppedRows } from './checkPlan'
+import { buildCheckPlan, type CheckAnswers, type DroppableField, unsentRows } from './checkPlan'
 import { CheckStep } from './CheckStep'
-import { detectIssues, type IssueReport, type MemberRecord } from './detectIssues'
+import { detectIssues, type IssueReport } from './detectIssues'
 import { DoneStep, type NextAction } from './DoneStep'
 import { FileSummary } from './FileSummary'
 import {
@@ -79,9 +79,8 @@ const CHECK_CHUNK_ROWS = 2000
 
 const noAnswers = (): CheckAnswers => ({ keeps: {}, without: {}, out: new Set() })
 
-// The rows the answers drop from the check, as a key: when it changes, the rows put back are checked again
-const droppedKey = (report: IssueReport, answers: CheckAnswers) =>
-  [...droppedRows(report, answers)].sort((a, b) => a - b).join(',')
+// The rows as a key: when the rows the import sends change, the file is checked again
+const rowsKey = (rows: Set<number>) => [...rows].sort((a, b) => a - b).join(',')
 
 const NO_LABELS: MemberLabel[] = []
 
@@ -154,10 +153,8 @@ export const MembersImport = () => {
   // A quiet run is in flight: the verdicts on screen are still shown, but the import waits for the new answers
   const [refreshing, setRefreshing] = useState(false)
   const [checkError, setCheckError] = useState<unknown>()
-  // Each check run numbers its rows' requests: an answer only lands for the request its row still waits on
+  // Each check run numbers its requests: an answer only lands while its run is the latest one
   const checkRun = useRef(0)
-  const checkTicket = useRef(0)
-  const checkOwner = useRef<Record<number, number>>({})
   // The labels box's choice, and the values ticked in the labels column: both are for this file only
   const [labelChoice, setLabelChoice] = useState<LabelChoice>(noLabelChoice)
   const [labelPicked, setLabelPicked] = useState<string[]>([])
@@ -230,7 +227,10 @@ export const MembersImport = () => {
   const labelIds = useMemo(() => memberLabels.map((label) => label.id).sort(), [memberLabels])
   const labelIdsKey = labelIds.join(',')
   const checkedLabelIds = useRef(labelIdsKey)
-  const checkedDropped = useRef('')
+  // The rows the last check was made for, as a key; null while a full check runs
+  const checkedUnsent = useRef<string | null>('')
+  // The rows the import does not send, by their verdicts: a change of them is checked again
+  const unsentKey = useMemo(() => rowsKey(unsentRows(report, verdicts, answers)), [report, verdicts, answers])
   const sendRows = useMemo(() => plan.send.map((send) => send.row), [plan])
   const labelPlan = useMemo(
     () =>
@@ -360,45 +360,33 @@ export const MembersImport = () => {
     setStep('review')
   }
 
-  // Sends the rows to the dry run, a chunk at a time. A verdict lands only while its row is still owned by this ticket:
-  // a fix saved meanwhile owns its row, and its answer is the one kept.
-  const checkRows = async (
-    rows: number[],
-    members: MembersPayload['members'],
-    current: () => boolean,
-    ticket: number
-  ) => {
+  // Sends the rows to the dry run, a chunk at a time. A verdict lands only while its run is the latest one.
+  const checkRows = async (rows: number[], members: MembersPayload['members'], current: () => boolean) => {
     for (let start = 0; start < rows.length; start += CHECK_CHUNK_ROWS) {
       if (!current()) return
-      const owned = rows
-        .slice(start, start + CHECK_CHUNK_ROWS)
-        .map((row, index) => ({ row, index }))
-        .filter(({ row }) => checkOwner.current[row] === ticket)
-      if (owned.length === 0) continue
+      const chunk = rows.slice(start, start + CHECK_CHUNK_ROWS)
       const response = await checkMembers.mutateAsync({
-        members: owned.map(({ index }) => members[start + index]),
+        members: members.slice(start, start + CHECK_CHUNK_ROWS),
         ...labelsField(labelIds),
       })
       if (!current()) return
       setVerdicts((previous) => {
         const next = [...previous]
-        owned.forEach(({ row }, index) => {
-          if (checkOwner.current[row] === ticket) next[row] = response.rows[index]
-        })
+        chunk.forEach((row, index) => (next[row] = response.rows[index]))
         return next
       })
     }
   }
 
-  // The whole file, checked when the review opens or its file, columns or orders change. A `quiet` run, for a new
-  // label, keeps the verdicts and the step on screen while the answers replace them.
+  // The whole file, checked when the review opens or its file, columns or orders change. Only the rows the import
+  // sends are checked. A `quiet` run keeps the verdicts and the step on screen while the answers replace them.
   const runCheck = async (quiet = false) => {
     if (!table) return
     const run = ++checkRun.current
-    // A settled duplicate is left out of the check: the kept row is judged without the copies it replaces
-    const dropped = droppedRows(report, answers)
-    checkedDropped.current = droppedKey(report, answers)
-    const rows = table.rows.map((_, row) => row).filter((row) => !dropped.has(row))
+    const skip = unsentRows(report, quiet ? verdicts : [], answers)
+    const skipKey = rowsKey(skip)
+    const rows = table.rows.map((_, row) => row).filter((row) => !skip.has(row))
+    checkedUnsent.current = quiet ? skipKey : null
     if (quiet) setRefreshing(true)
     else {
       setVerdicts([])
@@ -406,45 +394,24 @@ export const MembersImport = () => {
       setChecking(true)
     }
     try {
-      // Owned before hashing: a fix saved meanwhile takes a newer ticket and keeps its verdict
-      const ticket = ++checkTicket.current
-      rows.forEach((row) => (checkOwner.current[row] = ticket))
       const members = await hashMemberPasswords(
         organization?.address ?? '',
         buildMembersPayload(table, targets, records, rows, dateOrder).members
       )
-      await checkRows(rows, members, () => run === checkRun.current, ticket)
+      await checkRows(rows, members, () => run === checkRun.current)
     } catch (error) {
       if (run === checkRun.current) setCheckError(error)
     } finally {
       // The latest run ends both: a quiet run may have taken over a full one, which then never reaches its own end
       if (run === checkRun.current) {
+        if (checkedUnsent.current === null) checkedUnsent.current = skipKey
         setChecking(false)
         setRefreshing(false)
       }
     }
   }
 
-  // One row after a change to it: its verdict is pending until the answer comes back
-  const checkRow = (row: number, current: MemberRecord[]) => {
-    if (!table) return
-    // A run started since takes over: this answer is then dropped
-    const run = checkRun.current
-    // Owned before hashing: a newer fix of this row takes the row and drops this answer
-    const ticket = ++checkTicket.current
-    checkOwner.current[row] = ticket
-    forgetVerdict(row)
-    hashMemberPasswords(
-      organization?.address ?? '',
-      buildMembersPayload(table, targets, current, [row], dateOrder).members
-    )
-      .then((member) => checkRows([row], member, () => run === checkRun.current, ticket))
-      .catch((error) => {
-        if (run === checkRun.current && checkOwner.current[row] === ticket) setCheckError(error)
-      })
-  }
-
-  // Not on every edit: a fix re-checks its row alone
+  // Not on every edit: a change of the rows the import sends is checked again (see `unsentKey`)
   useEffect(() => {
     if (step !== 'review') return
     void runCheck()
@@ -462,12 +429,13 @@ export const MembersImport = () => {
     void runCheck(true)
   }, [labelIdsKey, isSubmitting, step])
 
-  // The rows a settled duplicate drops changed: the rows put back are checked, quietly, as the labels are
-  const droppedIds = droppedKey(report, answers)
+  // The rows the import sends changed since the last check: the file is checked again, quietly, so that a duplicate
+  // in the file is judged among the rows sent
   useEffect(() => {
-    if (checkedDropped.current === droppedIds || isSubmitting || step !== 'review') return
+    if (step !== 'review' || isSubmitting || checkedUnsent.current === null) return
+    if (checkedUnsent.current === unsentKey) return
     void runCheck(true)
-  }, [droppedIds, isSubmitting, step])
+  }, [unsentKey, checking, isSubmitting, step])
 
   // Deletes the labels this submit created, when the import is refused or a label cannot be created. A label that
   // cannot be deleted stays ticked; the box's new label is typed again only when its label was deleted.
@@ -491,7 +459,9 @@ export const MembersImport = () => {
   }
 
   const submit = async () => {
-    if (!table || submitGuard.current || labelsBlocked) return
+    // The import sends the rows of the last check only: a check still running, or one for other rows, is waited for
+    if (!table || submitGuard.current || labelsBlocked || checking || refreshing) return
+    if (checkedUnsent.current !== unsentKey) return
     const sends = plan.send
     if (!sends.length) return
     const payload = buildMembersPayload(
@@ -637,12 +607,10 @@ export const MembersImport = () => {
     })
   }, [table, submitted, autoTargets, targets])
 
-  // A fix is saved into the row and that row alone is checked again
+  // A fix is saved into the row, and its verdict waits for the check again
   const onFix = (row: number, field: MemberFieldId, value: string) => {
-    if (!table) return
-    const nextEdits = { ...edits, [row]: { ...edits[row], [field]: value } }
-    setEdits(nextEdits)
-    checkRow(row, toRecords(table, targets, nextEdits, nameOrder))
+    setEdits({ ...edits, [row]: { ...edits[row], [field]: value } })
+    forgetVerdict(row)
   }
 
   // A row whose answer changes what the check said about it waits for the check again, not for its old verdict
@@ -654,7 +622,7 @@ export const MembersImport = () => {
       return next
     })
 
-  // The rows the keep drops change: the check runs again for the rows left in it (see `droppedIds`)
+  // The rows the keep drops change: the check runs again for the rows left in it (see `unsentKey`)
   const onKeep = (groupId: string, row: number | null) => {
     setAnswers((previous) => {
       const keeps = { ...previous.keeps }
@@ -826,6 +794,7 @@ export const MembersImport = () => {
               labelled={labelledUnchanged}
               uncomparedUnchanged={uncomparedUnchanged}
               refreshing={refreshing}
+              inParts={sendRows.length > CHECK_CHUNK_ROWS}
             />
           </>
         )}

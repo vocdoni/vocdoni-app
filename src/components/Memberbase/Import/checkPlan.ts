@@ -143,7 +143,7 @@ export const keptRow = (group: DuplicateGroup, answers: CheckAnswers) => {
  * The rows a settled duplicate group drops: all of them when every row is left out, else each row but the kept one.
  * They are not sent, so the check does not judge them with the kept row.
  */
-export const droppedRows = (report: IssueReport, answers: CheckAnswers): Set<number> => {
+const droppedRows = (report: IssueReport, answers: CheckAnswers): Set<number> => {
   const dropped = new Set<number>()
   for (const group of report.duplicates) {
     const keep = keptRow(group, answers)
@@ -151,6 +151,45 @@ export const droppedRows = (report: IssueReport, answers: CheckAnswers): Set<num
     else if (group.rows.every((row) => answers.out.has(row))) group.rows.forEach((row) => dropped.add(row))
   }
   return dropped
+}
+
+type RowProblems = {
+  /** Every problem the row has, from the file, the server's verdict and its duplicates */
+  found: Set<ProblemKind>
+  /** The problems the answers leave open */
+  open: ProblemKind[]
+}
+
+/** The problems of each row, and the ones still open once the answers clear what they settle */
+const problemsByRow = (report: IssueReport, verdicts: MemberCheckRow[], answers: CheckAnswers): RowProblems[] => {
+  const kept = new Set<number>()
+  const duplicateRows = new Set<number>()
+  for (const group of report.duplicates) {
+    group.rows.forEach((row) => duplicateRows.add(row))
+    const keep = keptRow(group, answers)
+    if (keep !== undefined) kept.add(keep)
+  }
+  return report.rows.map((issues, row) => {
+    const found = new Set<ProblemKind>(issues.map((issue) => issue.kind))
+    verdicts[row]?.invalid?.forEach((field) => found.add(FIELD_PROBLEM[field]))
+    if (duplicateRows.has(row)) found.add('duplicate_in_file')
+
+    const cleared = new Set<ProblemKind>((answers.without[row] ?? []).map((field) => FIELD_PROBLEM[field]))
+    if (kept.has(row)) cleared.add('duplicate_in_file')
+    return { found, open: [...found].filter((problem) => !cleared.has(problem)) }
+  })
+}
+
+/**
+ * The rows the import does not send yet: a row with an open problem, and a row the admin left out that has a verdict
+ * (its card needs the verdict, not the check). The check sends every other row, so a change here re-checks the file.
+ */
+export const unsentRows = (report: IssueReport, verdicts: MemberCheckRow[], answers: CheckAnswers): Set<number> => {
+  const unsent = new Set<number>()
+  problemsByRow(report, verdicts, answers).forEach(({ open }, row) => {
+    if (open.length > 0 || (answers.out.has(row) && verdicts[row] !== undefined)) unsent.add(row)
+  })
+  return unsent
 }
 
 const sendRow = (row: number, drop: DroppableField[]): SendRow => ({
@@ -164,13 +203,7 @@ const sendRow = (row: number, drop: DroppableField[]): SendRow => ({
  * group is settled by the row kept, or by leaving out every row of it.
  */
 export const buildCheckPlan = ({ report, verdicts, answers, memberTotal }: CheckPlanInput): CheckPlan => {
-  const kept = new Set<number>()
-  const duplicateRows = new Set<number>()
-  for (const group of report.duplicates) {
-    group.rows.forEach((row) => duplicateRows.add(row))
-    const keep = keptRow(group, answers)
-    if (keep !== undefined) kept.add(keep)
-  }
+  const problems = problemsByRow(report, verdicts, answers)
   const dropped = droppedRows(report, answers)
 
   const groups: CheckPlan['groups'] = { new: [], changed: [], unchanged: [], review: [] }
@@ -179,32 +212,23 @@ export const buildCheckPlan = ({ report, verdicts, answers, memberTotal }: Check
   const memberIds = new Set<string>()
   let pending = 0
 
-  report.rows.forEach((issues, row) => {
+  report.rows.forEach((_, row) => {
     const verdict = verdicts[row]
-    // A dropped row keeps its card without a verdict: the card needs its problems, not the check
-    if (!verdict && !dropped.has(row)) {
-      pending += 1
-      return
-    }
+    const { found, open } = problems[row]
     if (verdict?.memberId) memberIds.add(verdict.memberId)
 
     const out = answers.out.has(row) || dropped.has(row)
     const without = answers.without[row] ?? []
-    const found = new Set<ProblemKind>(issues.map((issue) => issue.kind))
-    verdict?.invalid?.forEach((field) => found.add(FIELD_PROBLEM[field]))
-    if (duplicateRows.has(row)) found.add('duplicate_in_file')
-
-    const cleared = new Set<ProblemKind>(without.map((field) => FIELD_PROBLEM[field]))
-    if (kept.has(row)) cleared.add('duplicate_in_file')
-    const open = [...found].filter((problem) => !cleared.has(problem))
 
     if (open.length > 0) {
       groups.review.push({ kind: 'fix', row, verdict, problems: open, out })
       leftOut.push({ row, reason: out ? 'out' : 'unanswered' })
       return
     }
-    // A dropped row has an open duplicate problem, so it is a card above: there is no verdict left to read
-    if (!verdict) return
+    if (!verdict) {
+      pending += 1
+      return
+    }
 
     const drop = without.filter((field) => found.has(FIELD_PROBLEM[field]))
     if (verdict.status === 'review') {

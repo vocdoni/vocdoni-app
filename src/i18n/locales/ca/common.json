@@ -919,6 +919,7 @@
         "rule_not_in_file_one": "{{formattedCount}} membre que tens no és al fitxer. No es toca.",
         "rule_not_in_file_many": "{{formattedCount}} membres que tens no són al fitxer. No es toquen.",
         "rule_not_in_file_other": "{{formattedCount}} membres que tens no són al fitxer. No es toquen.",
+        "rule_parts": "Un fitxer tan llarg es revisa per parts, de manera que un membre repetit lluny dins del fitxer es pot passar per alt aquí. La importació revisa cada fila de nou, de manera que les xifres finals poden variar.",
         "rule_uncompared": "Els mòbils i les contrasenyes no es poden comparar abans d'importar, de manera que les xifres finals poden variar.",
         "rules_label": "Què canviarà i què no",
         "save_fix": "Desa la correcció",

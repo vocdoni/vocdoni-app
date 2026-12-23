@@ -611,6 +611,19 @@ describe('CheckStep', () => {
     expect(screen.getByText(/Mobiles and passwords can’t be compared/)).toBeInTheDocument()
   })
 
+  it('shows the rule of a file checked in parts', async () => {
+    setup({ records: [{ name: 'A' }], verdicts: [verdict('new')], inParts: true })
+
+    expect(await screen.findByText(/A file this long is checked in parts/)).toBeInTheDocument()
+  })
+
+  it('hides the rule of a file checked in parts when the file is checked at once', async () => {
+    setup({ records: [{ name: 'A' }], verdicts: [verdict('new')] })
+
+    expect(await screen.findByRole('radio', { name: /^New/ })).toBeInTheDocument()
+    expect(screen.queryByText(/checked in parts/)).not.toBeInTheDocument()
+  })
+
   it('hides the key and comparison rules when they do not apply', async () => {
     setup({
       records: [{ name: 'A' }],
