@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createTestMemoryRouter, render, TestRouterProvider } from '~src/test-utils'
 import { membersListPath, membersReviewPath } from '../membersHandoff'
@@ -54,6 +54,14 @@ describe('ViewHeader titles', () => {
 
     expect(router.state.location.pathname).toBe(membersListPath)
     expect(router.state.location.search).toBe('')
+  })
+
+  it('ends the trail of an import with the import itself, as the current page', () => {
+    importRecord.data = { source: { name: 'socis.xlsx' }, added: 3, review: 0, createdAt: '2026-12-15T12:00:00Z' }
+    renderHeader('?import=imp1')
+
+    const trail = screen.getByRole('navigation', { name: 'Breadcrumb' })
+    expect(within(trail).getByText('Import of December 15')).toHaveAttribute('aria-current', 'page')
   })
 
   it('links the members to review of an import to the queue', () => {

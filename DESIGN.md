@@ -59,6 +59,13 @@ Use the piece that already exists for each job. The full list, with props, is in
 | An icon                                        | a concept from `~theme/icons`, never an icon pack                            |
 | The Vocdoni logo                               | `VocdoniLogo`                                                                |
 
+### The way back
+
+- A page inside a section that has a parent page (a members import under All members) puts a `Breadcrumb` over its
+  title: the parent crumbs are links, and the current page is the last crumb, unlinked and `aria-current`.
+- The `back` link (`Link` variant `back`) is only for a page with no trail: a top-level page, such as a vote's page in
+  the dashboard, whose parent is the list it came from. A page with a section parent never uses it.
+
 ### Choosing a container for a task
 
 - **Page**: the task is a place the user navigates to and may bookmark or share (a process, the members list,

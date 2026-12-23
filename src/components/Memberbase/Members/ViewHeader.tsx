@@ -82,7 +82,10 @@ export const ViewHeader = ({ count, children, headingRef, actions }: ViewHeaderP
         {importId && (
           <Breadcrumb
             label={t('navigation.breadcrumb', { defaultValue: 'Breadcrumb' })}
-            items={[{ label: t('memberbase.members.title', { defaultValue: 'All members' }), to: membersListPath }]}
+            items={[
+              { label: t('memberbase.members.title', { defaultValue: 'All members' }), to: membersListPath },
+              { label: importTitle },
+            ]}
           />
         )}
         <Heading as='h2' ref={headingRef} tabIndex={-1} textStyle='view-title'>
