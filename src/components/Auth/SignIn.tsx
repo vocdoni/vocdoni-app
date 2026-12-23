@@ -21,6 +21,9 @@ import GoogleAuth from './GoogleAuth'
 
 type FormData = ILoginParams
 
+// Kept as a flag, not as text, so the alert follows a language switch.
+type LoginError = { message: string; invalidCredentials?: boolean }
+
 const useVerificationCodeStatus = () =>
   useMutation({
     mutationFn: async (email: string) => {
@@ -79,7 +82,7 @@ const SignIn = ({
     login: { mutateAsync: login, reset },
   } = useAuth()
   const [verifyNeeded, setVerifyNeeded] = useState(false)
-  const [loginError, setLoginError] = useState<string | null>(null)
+  const [loginError, setLoginError] = useState<LoginError | null>(null)
   const { mutateAsync: checkVerificationCodeStatus } = useVerificationCodeStatus()
   const { mutateAsync: resendVerificationCode } = useResendVerificationCode()
 
@@ -128,17 +131,10 @@ const SignIn = ({
               closable: true,
             })
           } catch (error) {
-            setLoginError(getApiErrorMessage(error))
+            setLoginError({ message: getApiErrorMessage(error) })
           }
         } else {
-          // The API words a wrong email or password in English only
-          setLoginError(
-            e instanceof UnauthorizedApiError
-              ? t('signin_invalid_credentials', {
-                  defaultValue: 'Wrong email or password. Check them and try again.',
-                })
-              : getApiErrorMessage(e)
-          )
+          setLoginError({ message: getApiErrorMessage(e), invalidCredentials: e instanceof UnauthorizedApiError })
         }
       })
   }
@@ -183,7 +179,14 @@ const SignIn = ({
             {loginError && (
               <Alert status='error' role='alert'>
                 <AlertIndicator />
-                <AlertDescription>{loginError}</AlertDescription>
+                <AlertDescription>
+                  {/* The API words a wrong email or password in English only */}
+                  {loginError.invalidCredentials
+                    ? t('signin_invalid_credentials', {
+                        defaultValue: 'Wrong email or password. Check them and try again.',
+                      })
+                    : loginError.message}
+                </AlertDescription>
               </Alert>
             )}
           </Flex>

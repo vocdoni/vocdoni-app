@@ -105,4 +105,22 @@ describe('SignIn', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent(text)
   })
+
+  it('keeps the wrong email or password alert in the active language', async () => {
+    i18n.addResources('es', 'common', { signin_invalid_credentials: 'Correo o contraseña incorrectos' })
+    loginMock.mockRejectedValueOnce(
+      new UnauthorizedApiError({ error: 'invalid login credentials' }, { status: 401 } as Response)
+    )
+    const user = userEvent.setup()
+    renderSignIn()
+
+    await user.type(document.querySelector<HTMLInputElement>('input[name="email"]')!, 'user@example.com')
+    await user.type(document.querySelector<HTMLInputElement>('input[name="password"]')!, 'wrong-password')
+    await user.click(screen.getByRole('button', { name: 'signin' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Wrong email or password')
+
+    await switchLanguage('es')
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Correo o contraseña incorrectos')
+  })
 })
