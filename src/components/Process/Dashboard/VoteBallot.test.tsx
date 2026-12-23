@@ -351,6 +351,44 @@ describe('VoteBallot', () => {
       expect(screen.queryByRole('dialog', { name: 'Review the changes' })).not.toBeInTheDocument()
     })
 
+    it('edits each language of a multi-language vote and saves them together', async () => {
+      stored = {
+        ...STORED,
+        title: { default: 'General assembly', ca: 'Assemblea general' },
+        questions: STORED.questions.map((question) => ({
+          ...question,
+          title: { ...question.title, ca: `${question.title.default} (ca)` },
+        })),
+      }
+      renderBallot(editable())
+      openEditor()
+
+      fireEvent.change(screen.getByRole('textbox', { name: 'Vote title' }), {
+        target: { value: 'General assembly 2026' },
+      })
+      fireEvent.click(screen.getByRole('button', { name: 'Catalan' }))
+      const title = screen.getByRole('textbox', { name: 'Vote title' })
+      expect(title).toHaveValue('Assemblea general')
+      fireEvent.change(title, { target: { value: 'Assemblea general 2026' } })
+
+      const changes = screen.getByRole('region', { name: /Changes/ })
+      await waitFor(() =>
+        expect(
+          within(changes)
+            .getAllByRole('listitem')
+            .map((item) => item.textContent)
+        ).toEqual(['Vote title · Main language', 'Vote title · Catalan'])
+      )
+
+      fireEvent.click(screen.getByRole('button', { name: 'Review and save' }))
+      const dialog = await screen.findByRole('dialog', { name: 'Review the changes' })
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Save the changes' }))
+      await waitFor(() => expect(save).toHaveBeenCalledTimes(1))
+      const sent = save.mock.calls[0][0] as ProcessMetadata
+      expect(sent.title).toEqual({ default: 'General assembly 2026', ca: 'Assemblea general 2026' })
+      expect(sent.questions[0].title).toBe(stored.questions[0].title)
+    })
+
     it('keeps the texts of a closed question as they are', () => {
       renderBallot(editable({ questions: [QUESTIONS[0], { ...QUESTIONS[1], status: 'ENDED' }] }))
       openEditor()

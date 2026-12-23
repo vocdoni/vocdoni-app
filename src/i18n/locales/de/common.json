@@ -2741,6 +2741,8 @@
         "optional_description": "Beschreibung (optional)",
         "question": "Frage {{number}}"
       },
+      "lang_default": "Hauptsprache",
+      "lang_switch": "Sprache der Texte",
       "locked_question": "Diese Frage ist geschlossen: Ihre Texte können sich nicht mehr ändern.",
       "note": "Du kannst die Texte ändern. Fragen und Optionen können nicht hinzugefügt oder entfernt werden.",
       "required": "Ein Text ist nötig.",

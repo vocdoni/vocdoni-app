@@ -2863,6 +2863,8 @@
         "optional_description": "Descrizione (facoltativa)",
         "question": "Domanda {{number}}"
       },
+      "lang_default": "Lingua principale",
+      "lang_switch": "Lingua dei testi",
       "locked_question": "Questa domanda è chiusa: i suoi testi non possono più cambiare.",
       "note": "Puoi cambiare i testi. Non si possono aggiungere né togliere domande o opzioni.",
       "required": "Serve un testo.",

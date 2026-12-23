@@ -1,10 +1,17 @@
 import type { MultiLangString } from '@vocdoni/api-types'
 import type { ProcessMetadata, ProcessMetadataChoice } from '~queries/process-metadata'
 
-export type ContentChoiceForm = { title: string; description: string; image: string }
-export type ContentQuestionForm = { title: string; description: string; choices: ContentChoiceForm[] }
-/** The texts of a published process as the edit form holds them: one string per field, in its default language. */
-export type ContentForm = { title: string; description: string; streamUri: string; questions: ContentQuestionForm[] }
+/** One text in every language the vote carries, keyed like a MultiLangString (`default` first). */
+export type ContentTexts = Record<string, string>
+export type ContentChoiceForm = { title: ContentTexts; description: string; image: string }
+export type ContentQuestionForm = { title: ContentTexts; description: ContentTexts; choices: ContentChoiceForm[] }
+/** The content of a published process as the edit form holds it; option descriptions and images have no languages. */
+export type ContentForm = {
+  title: ContentTexts
+  description: ContentTexts
+  streamUri: string
+  questions: ContentQuestionForm[]
+}
 
 export type ContentField =
   | 'title'
@@ -20,6 +27,8 @@ export type ContentField =
 export type ContentChange = {
   path: string
   field: ContentField
+  /** The language of a translated text; absent for fields without languages. */
+  lang?: string
   /** 1-based, as the organiser reads them. */
   question?: number
   choice?: number
@@ -27,27 +36,59 @@ export type ContentChange = {
   after: string
 }
 
-// The wizard writes every text under `default`; other languages, if any, are left as stored.
-const plain = (value: MultiLangString | string | undefined): string =>
-  typeof value === 'string' ? value : (value?.default ?? Object.values(value ?? {}).find(Boolean) ?? '')
+export const DEFAULT_LANG = 'default'
 
-const relabel = (value: MultiLangString | string | undefined, next: string): MultiLangString =>
-  typeof value === 'object' && value ? { ...value, default: next } : { default: next }
+type Texty = MultiLangString | string | undefined
+
+const textsOf = (value: Texty): Record<string, string> =>
+  typeof value === 'string' ? { [DEFAULT_LANG]: value } : Object.fromEntries(Object.entries(value ?? {}))
+
+/** Every language any text of the vote carries, `default` first, so no translation is left behind on an edit. */
+export const contentLanguages = (metadata: ProcessMetadata): string[] => {
+  const found = new Set<string>()
+  const add = (value: Texty) => Object.keys(textsOf(value)).forEach((lang) => found.add(lang))
+  add(metadata.title)
+  add(metadata.description)
+  metadata.questions.forEach((question) => {
+    add(question.title)
+    add(question.description)
+    question.choices.forEach((choice) => add(choice.title))
+  })
+  found.delete(DEFAULT_LANG)
+  return [DEFAULT_LANG, ...[...found].sort()]
+}
+
+const formTexts = (value: Texty, langs: string[]): ContentTexts => {
+  const texts = textsOf(value)
+  return Object.fromEntries(langs.map((lang) => [lang, texts[lang] ?? '']))
+}
+
+const sameTexts = (a: ContentTexts, b: ContentTexts) => Object.keys(a).every((lang) => a[lang] === b[lang])
+
+/** The stored value with the form's texts in place; an empty translation is dropped, as is a text left empty. */
+const withTexts = (value: Texty, texts: ContentTexts): MultiLangString | undefined => {
+  const next: Record<string, string> = typeof value === 'object' && value ? { ...value } : {}
+  for (const [lang, text] of Object.entries(texts)) {
+    if (text.trim()) next[lang] = text.trim()
+    else delete next[lang]
+  }
+  return Object.keys(next).length ? (next as MultiLangString) : undefined
+}
 
 const imageOf = (choice: ProcessMetadataChoice) => {
   const image = choice.meta?.image
   return typeof image === 'string' ? image : (image?.default ?? '')
 }
 
-export const toContentForm = (metadata: ProcessMetadata): ContentForm => ({
-  title: plain(metadata.title),
-  description: plain(metadata.description),
+export const toContentForm = (metadata: ProcessMetadata, langs = contentLanguages(metadata)): ContentForm => ({
+  title: formTexts(metadata.title, langs),
+  description: formTexts(metadata.description, langs),
   streamUri: metadata.streamUri ?? '',
   questions: metadata.questions.map((question) => ({
-    title: plain(question.title),
-    description: plain(question.description),
+    title: formTexts(question.title, langs),
+    description: formTexts(question.description, langs),
     choices: question.choices.map((choice) => ({
-      title: plain(choice.title),
+      title: formTexts(choice.title, langs),
       description: choice.meta?.description ?? '',
       image: imageOf(choice),
     })),
@@ -59,25 +100,25 @@ export const toContentForm = (metadata: ProcessMetadata): ContentForm => ({
  * when its description or image changed, since a sent `meta` replaces the stored one whole.
  */
 export const toProcessMetadata = (stored: ProcessMetadata, form: ContentForm): ProcessMetadata => {
-  const initial = toContentForm(stored)
-  const optional = (value: MultiLangString | undefined, before: string, after: string) =>
-    after === before ? value : after.trim() ? relabel(value, after) : undefined
+  const initial = toContentForm(stored, Object.keys(form.title))
+  const texts = <T extends Texty>(value: T, before: ContentTexts, after: ContentTexts) =>
+    sameTexts(before, after) ? value : withTexts(value, after)
   return {
     ...stored,
-    title: form.title === initial.title ? stored.title : relabel(stored.title, form.title.trim()),
-    description: optional(stored.description, initial.description, form.description),
+    title: texts(stored.title, initial.title, form.title) ?? stored.title,
+    description: texts(stored.description, initial.description, form.description),
     streamUri: form.streamUri === initial.streamUri ? stored.streamUri : form.streamUri.trim() || undefined,
     questions: stored.questions.map((question, q) => {
       const edited = form.questions[q]
       const was = initial.questions[q]
       return {
         ...question,
-        title: edited.title === was.title ? question.title : relabel(question.title, edited.title.trim()),
-        description: optional(question.description, was.description, edited.description),
+        title: texts(question.title, was.title, edited.title) ?? question.title,
+        description: texts(question.description, was.description, edited.description),
         choices: question.choices.map((choice, c) => {
           const next = edited.choices[c]
           const before = was.choices[c]
-          const title = next.title === before.title ? choice.title : relabel(choice.title, next.title.trim())
+          const title = texts(choice.title, before.title, next.title) ?? choice.title
           const { meta, ...rest } = choice
           if (next.description === before.description && next.image === before.image) return { ...rest, title }
           return {
@@ -91,35 +132,44 @@ export const toProcessMetadata = (stored: ProcessMetadata, form: ContentForm): P
   }
 }
 
-/** Every field the form changed, in the order the form shows them. */
+/** Every field the form changed, in the order the form shows them, each language of a text on its own. */
 export const contentChanges = (initial: ContentForm, current: ContentForm): ContentChange[] => {
   const changes: ContentChange[] = []
-  const add = (change: Omit<ContentChange, 'before' | 'after'>, before: string, after: string) => {
-    if (before !== after) changes.push({ ...change, before, after })
+  const langs = Object.keys(initial.title)
+  const add = (change: Omit<ContentChange, 'before' | 'after'>, before: string, after: string | undefined) => {
+    if (after !== undefined && before !== after) changes.push({ ...change, before, after })
   }
-  add({ path: 'title', field: 'title' }, initial.title, current.title)
-  add({ path: 'description', field: 'description' }, initial.description, current.description)
+  const addTexts = (
+    change: Omit<ContentChange, 'before' | 'after' | 'lang'>,
+    before: ContentTexts,
+    after: ContentTexts | undefined
+  ) =>
+    langs.forEach((lang) =>
+      add({ ...change, path: `${change.path}.${lang}`, lang }, before[lang] ?? '', after?.[lang] ?? before[lang])
+    )
+  addTexts({ path: 'title', field: 'title' }, initial.title, current.title)
+  addTexts({ path: 'description', field: 'description' }, initial.description, current.description)
   add({ path: 'streamUri', field: 'streamUri' }, initial.streamUri, current.streamUri)
   initial.questions.forEach((was, q) => {
-    const now = current.questions[q]
+    const now = current.questions?.[q]
     const question = q + 1
-    add({ path: `questions.${q}.title`, field: 'questionTitle', question }, was.title, now.title)
-    add(
+    addTexts({ path: `questions.${q}.title`, field: 'questionTitle', question }, was.title, now?.title)
+    addTexts(
       { path: `questions.${q}.description`, field: 'questionDescription', question },
       was.description,
-      now.description
+      now?.description
     )
     was.choices.forEach((before, c) => {
-      const after = now.choices[c]
+      const after = now?.choices?.[c]
       const at = `questions.${q}.choices.${c}`
       const choice = c + 1
-      add({ path: `${at}.title`, field: 'choiceTitle', question, choice }, before.title, after.title)
+      addTexts({ path: `${at}.title`, field: 'choiceTitle', question, choice }, before.title, after?.title)
       add(
         { path: `${at}.description`, field: 'choiceDescription', question, choice },
         before.description,
-        after.description
+        after?.description
       )
-      add({ path: `${at}.image`, field: 'choiceImage', question, choice }, before.image, after.image)
+      add({ path: `${at}.image`, field: 'choiceImage', question, choice }, before.image, after?.image)
     })
   })
   return changes

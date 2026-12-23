@@ -2863,6 +2863,8 @@
         "optional_description": "Descripció (opcional)",
         "question": "Pregunta {{number}}"
       },
+      "lang_default": "Idioma principal",
+      "lang_switch": "Idioma dels textos",
       "locked_question": "Aquesta pregunta està tancada: els seus textos ja no poden canviar.",
       "note": "Pots canviar els textos. No es poden afegir ni treure preguntes ni opcions.",
       "required": "Cal un text.",

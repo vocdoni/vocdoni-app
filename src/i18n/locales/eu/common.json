@@ -2741,6 +2741,8 @@
         "optional_description": "Deskribapena (aukerakoa)",
         "question": "{{number}}. galdera"
       },
+      "lang_default": "Hizkuntza nagusia",
+      "lang_switch": "Testuen hizkuntza",
       "locked_question": "Galdera hau itxita dago: bere testuak ezin dira gehiago aldatu.",
       "note": "Testuak alda ditzakezu. Ezin da galderarik edo aukerarik gehitu edo kendu.",
       "required": "Testu bat behar da.",

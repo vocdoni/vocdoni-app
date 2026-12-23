@@ -24,10 +24,76 @@ import { questionContentEditable, type ProcessMetadata } from '~queries/process-
 import { quantity } from '~utils/numbers'
 import { SummaryCardHeader } from '../summary/SummaryCardHeader'
 import { SUMMARY_COLUMNS } from '../summary/SummaryHero'
-import { contentChanges, toContentForm, toProcessMetadata, type ContentChange, type ContentForm } from './content-form'
+import {
+  contentChanges,
+  contentLanguages,
+  DEFAULT_LANG,
+  toContentForm,
+  toProcessMetadata,
+  type ContentChange,
+  type ContentForm,
+} from './content-form'
+
+/** A language's name in the organiser's language; `default` is the vote's main language. */
+const useLanguageName = () => {
+  const { t, i18n } = useTranslation()
+  return (lang: string) => {
+    if (lang === DEFAULT_LANG) return t('votes.edit_content.lang_default', { defaultValue: 'Main language' })
+    try {
+      return new Intl.DisplayNames([i18n.language], { type: 'language' }).of(lang) ?? lang
+    } catch {
+      return lang
+    }
+  }
+}
+
+/** Which language the text fields edit; only shown on a vote that carries more than one. */
+const LanguageSwitch = ({
+  langs,
+  lang,
+  onChange,
+}: {
+  langs: string[]
+  lang: string
+  onChange: (lang: string) => void
+}) => {
+  const { t } = useTranslation()
+  const name = useLanguageName()
+  return (
+    <Flex
+      gap='2'
+      wrap='wrap'
+      align='center'
+      role='group'
+      aria-label={t('votes.edit_content.lang_switch', { defaultValue: 'Language of the texts' })}
+    >
+      <Text fontSize='sm' color='fg.muted'>
+        {t('votes.edit_content.lang_switch', { defaultValue: 'Language of the texts' })}
+      </Text>
+      {langs.map((code) => (
+        <Button
+          key={code}
+          size='xs'
+          variant={code === lang ? 'solid' : 'outline'}
+          aria-pressed={code === lang}
+          onClick={() => onChange(code)}
+        >
+          {name(code)}
+        </Button>
+      ))}
+    </Flex>
+  )
+}
 
 /** The organiser's name of a changed field: "Vote title", "Question 2 · option 3 · image". */
-const useChangeLabel = () => {
+const useChangeLabel = (multilingual: boolean) => {
+  const name = useLanguageName()
+  const fieldLabel = useFieldLabel()
+  return (change: Pick<ContentChange, 'field' | 'question' | 'choice' | 'lang'>) =>
+    multilingual && change.lang ? `${fieldLabel(change)} · ${name(change.lang)}` : fieldLabel(change)
+}
+
+const useFieldLabel = () => {
   const { t } = useTranslation()
   return ({ field, question, choice }: Pick<ContentChange, 'field' | 'question' | 'choice'>) => {
     switch (field) {
@@ -137,11 +203,12 @@ const ImageField = ({ path, label, initial }: { path: Path<ContentForm>; label: 
 
 type EditQuestionProps = {
   index: number
+  lang: string
   initial: ContentForm['questions'][number]
   question: VotingProcessResponse['questions'][number] | undefined
 }
 
-const EditQuestion = ({ index, initial, question }: EditQuestionProps) => {
+const EditQuestion = ({ index, lang, initial, question }: EditQuestionProps) => {
   const { t } = useTranslation()
   const styles = useSlotRecipe({ key: 'ballotPaper' })()
   const number = index + 1
@@ -163,16 +230,18 @@ const EditQuestion = ({ index, initial, question }: EditQuestionProps) => {
           )}
         </Flex>
         <TextField
-          path={`${at}.title`}
+          key={`${at}.title.${lang}`}
+          path={`${at}.title.${lang}`}
           label={t('votes.edit_content.label.question', { defaultValue: 'Question {{number}}', number })}
-          initial={initial.title}
-          required
+          initial={initial.title[lang] ?? ''}
+          required={lang === DEFAULT_LANG}
           disabled={locked}
         />
         <TextField
-          path={`${at}.description`}
+          key={`${at}.description.${lang}`}
+          path={`${at}.description.${lang}`}
           label={t('votes.edit_content.label.optional_description', { defaultValue: 'Description (optional)' })}
-          initial={initial.description}
+          initial={initial.description[lang] ?? ''}
           multiline
           disabled={locked}
         />
@@ -180,10 +249,11 @@ const EditQuestion = ({ index, initial, question }: EditQuestionProps) => {
           question?.choices[c]?.blank ? null : (
             <Stack key={c} gap='3' ps={{ base: '0', md: '4' }} borderStartWidth={{ md: 'hairline' }}>
               <TextField
-                path={`${at}.choices.${c}.title`}
+                key={`${at}.choices.${c}.title.${lang}`}
+                path={`${at}.choices.${c}.title.${lang}`}
                 label={t('votes.edit_content.label.option', { defaultValue: 'Option {{number}}', number: c + 1 })}
-                initial={choice.title}
-                required
+                initial={choice.title[lang] ?? ''}
+                required={lang === DEFAULT_LANG}
                 disabled={locked}
               />
               {extended && !locked && (
@@ -212,9 +282,9 @@ const EditQuestion = ({ index, initial, question }: EditQuestionProps) => {
 }
 
 /** "Changes": every field changed so far, by its name, so the organiser sees what the save will touch. */
-const ChangesCard = ({ changes }: { changes: ContentChange[] }) => {
+const ChangesCard = ({ changes, multilingual }: { changes: ContentChange[]; multilingual: boolean }) => {
   const { t } = useTranslation()
-  const label = useChangeLabel()
+  const label = useChangeLabel(multilingual)
   const id = useId()
   return (
     <Card.Root variant='frame' as='section' aria-labelledby={id}>
@@ -261,14 +331,15 @@ type ReviewProps = {
   open: boolean
   changes: ContentChange[]
   votes: number
+  multilingual: boolean
   onKeepEditing: () => void
   onSave: () => void
 }
 
 /** "Review the changes": each change before and after, and a warning once anyone has voted. */
-const ReviewDialog = ({ open, changes, votes, onKeepEditing, onSave }: ReviewProps) => {
+const ReviewDialog = ({ open, changes, votes, multilingual, onKeepEditing, onSave }: ReviewProps) => {
   const { t } = useTranslation()
-  const label = useChangeLabel()
+  const label = useChangeLabel(multilingual)
   return (
     <ConfirmDialog
       open={open}
@@ -339,13 +410,20 @@ type BallotEditProps = {
  */
 export const BallotEdit = ({ election, stored, votes, aside, onClose, onSave }: BallotEditProps) => {
   const { t } = useTranslation()
-  const initial = useMemo(() => toContentForm(stored), [stored])
+  const langs = useMemo(() => contentLanguages(stored), [stored])
+  const multilingual = langs.length > 1
+  const [lang, setLang] = useState(DEFAULT_LANG)
+  const initial = useMemo(() => toContentForm(stored, langs), [stored, langs])
   const methods = useForm<ContentForm>({ defaultValues: initial, mode: 'onChange' })
   const current = useWatch({ control: methods.control }) as ContentForm
   const changes = useMemo(() => contentChanges(initial, { ...initial, ...current }), [initial, current])
   const [reviewing, setReviewing] = useState(false)
 
-  const review = methods.handleSubmit(() => setReviewing(true))
+  // Only a main-language title is required, so an invalid form is shown in that language.
+  const review = methods.handleSubmit(
+    () => setReviewing(true),
+    () => setLang(DEFAULT_LANG)
+  )
   const save = () => {
     setReviewing(false)
     onSave(toProcessMetadata(stored, methods.getValues()), changes.length)
@@ -366,18 +444,21 @@ export const BallotEdit = ({ election, stored, votes, aside, onClose, onSave }: 
                 defaultValue: 'You can change the texts. Questions and options cannot be added or removed.',
               })}
             </Text>
+            {multilingual && <LanguageSwitch langs={langs} lang={lang} onChange={setLang} />}
             <Card.Root variant='frame'>
               <Card.Body gap='4'>
                 <TextField
-                  path='title'
+                  key={`title.${lang}`}
+                  path={`title.${lang}`}
                   label={t('votes.edit_content.field.title', { defaultValue: 'Vote title' })}
-                  initial={initial.title}
-                  required
+                  initial={initial.title[lang] ?? ''}
+                  required={lang === DEFAULT_LANG}
                 />
                 <TextField
-                  path='description'
+                  key={`description.${lang}`}
+                  path={`description.${lang}`}
                   label={t('votes.edit_content.field.description', { defaultValue: 'Intro text' })}
-                  initial={initial.description}
+                  initial={initial.description[lang] ?? ''}
                   multiline
                 />
                 <TextField
@@ -390,12 +471,18 @@ export const BallotEdit = ({ election, stored, votes, aside, onClose, onSave }: 
             </Card.Root>
             <Stack as='ol' gap='4' aria-label={t('process.questions')}>
               {initial.questions.map((question, index) => (
-                <EditQuestion key={index} index={index} initial={question} question={election.questions[index]} />
+                <EditQuestion
+                  key={index}
+                  index={index}
+                  lang={lang}
+                  initial={question}
+                  question={election.questions[index]}
+                />
               ))}
             </Stack>
           </Stack>
           <Stack gap='4' minW='0'>
-            <ChangesCard changes={changes} />
+            <ChangesCard changes={changes} multilingual={multilingual} />
             {aside}
           </Stack>
         </Grid>
@@ -438,6 +525,7 @@ export const BallotEdit = ({ election, stored, votes, aside, onClose, onSave }: 
         open={reviewing}
         changes={changes}
         votes={votes}
+        multilingual={multilingual}
         onKeepEditing={() => setReviewing(false)}
         onSave={save}
       />
