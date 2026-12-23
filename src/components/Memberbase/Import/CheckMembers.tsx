@@ -63,7 +63,7 @@ export const NewMembers = ({ table, records, rows, title, labelOf, fields }: Che
             <Table.Row
               key={row}
               display={{ base: 'grid', md: 'table-row' }}
-              gridTemplateColumns='auto minmax(0, 1fr) minmax(0, 1fr)'
+              gridTemplateColumns='auto auto minmax(0, 1fr)'
               columnGap='2'
               py={{ base: '2', md: '0' }}
             >
@@ -170,22 +170,22 @@ export const ChangedMembers = ({ table, records, rows, title, labelOf, fields, t
                         gap='2'
                         alignItems='center'
                       >
-                        <Text textStyle='caption' color='fg.subtle' truncate>
+                        <Text textStyle='caption' color='fg.subtle' overflowWrap='anywhere'>
                           {label}
                         </Text>
                         {change.from ? (
-                          <Text as='del' textStyle='body-sm' color='fg.subtle' truncate>
+                          <Text as='del' textStyle='body-sm' color='fg.subtle' overflowWrap='anywhere'>
                             <VisuallyHidden>{was}: </VisuallyHidden>
                             {change.from}
                           </Text>
                         ) : (
-                          <Text textStyle='body-sm' color='fg.subtle' truncate>
+                          <Text textStyle='body-sm' color='fg.subtle' overflowWrap='anywhere'>
                             <VisuallyHidden>{was}: </VisuallyHidden>
                             {t('members.import.check.empty', { defaultValue: 'Empty' })}
                           </Text>
                         )}
                         <Icon as={ForwardIcon} color='fg.faint' aria-hidden />
-                        <Text textStyle='body-strong' truncate>
+                        <Text textStyle='body-strong' overflowWrap='anywhere'>
                           <VisuallyHidden>{now}: </VisuallyHidden>
                           {value}
                         </Text>
@@ -200,7 +200,7 @@ export const ChangedMembers = ({ table, records, rows, title, labelOf, fields, t
                       gap='2'
                       alignItems='center'
                     >
-                      <Text textStyle='caption' color='fg.subtle' truncate>
+                      <Text textStyle='caption' color='fg.subtle' overflowWrap='anywhere'>
                         {labelOf(field)}
                       </Text>
                       <Text textStyle='body-sm' color='fg.subtle' gridColumn='2 / -1'>
