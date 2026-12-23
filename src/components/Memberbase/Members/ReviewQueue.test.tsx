@@ -25,7 +25,7 @@ vi.mock('react-router', async (importOriginal) => ({
 
 vi.mock('~components/ui/useTableAsCards', () => ({ useTableAsCards: () => false }))
 
-// The pager reads the router's pagination; these tests only check the range it is given
+// The setup stubs useRoutedPagination, so the real footer renders nothing; these tests only check the range it is given
 vi.mock('~components/Pagination/PaginatedTableFooter', () => ({
   default: ({ summary }: { summary?: ReactNode }) => <div>{summary}</div>,
 }))
@@ -344,7 +344,7 @@ describe('ReviewQueue counts what is left', () => {
 describe('ReviewQueue footer range', () => {
   it('counts the range from the rows still shown when an answered row is still on the page', async () => {
     const user = userEvent.setup()
-    // Two pages of 40 rows: the footer is only printed when there is more than one
+    // Two pages of 40 rows
     hoisted.queue.data = {
       items: [
         queued('r1', 'nameMatch', 2, 'Biel', 'Tarrés'),
