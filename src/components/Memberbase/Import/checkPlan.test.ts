@@ -146,6 +146,13 @@ describe('buildCheckPlan resolutions', () => {
     ).toEqual(new Set([0]))
   })
 
+  it('left out, no verdict yet: left out, not pending', () => {
+    const result = plan([{ name: 'Anna' }], [], { out: new Set([0]) })
+    expect(result.send).toEqual([])
+    expect(result.leftOut).toEqual([{ row: 0, reason: 'out' }])
+    expect(result.counts.pending).toBe(0)
+  })
+
   it.each(['changed', 'unchanged'] as const)('out + verdict %s stays out', (status) => {
     const verdicts = [verdict(status, { memberId: 'm1', changes: status === 'changed' ? [CHANGE] : undefined })]
     const result = plan([{ name: 'Anna' }], verdicts, { out: new Set([0]) })

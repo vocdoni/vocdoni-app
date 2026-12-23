@@ -231,7 +231,7 @@ export const buildCheckPlan = ({ report, verdicts, answers, memberTotal }: Check
       leftOut.push({ row, reason: out ? 'out' : 'unanswered' })
       return
     }
-    // Left out stays out when its new verdict is clean, as unsentRows counts it: only a queued row keeps its card
+    // Left out stays out, as unsentRows counts it, unless its verdict queues it for review: only that row keeps a card
     if (answers.out.has(row) && verdict?.status !== 'review') {
       leftOut.push({ row, reason: 'out' })
       return
