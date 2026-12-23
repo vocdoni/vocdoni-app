@@ -167,13 +167,19 @@ export const ReviewSheet = ({ item, onClose, onAnswered, finalFocusEl }: ReviewS
       ? `${base}${t('members.review.sheet_source_number', { number: row.member.memberNumber, defaultValue: ', no. {{number}}' })}`
       : base
   }
-  // The birth date as the locale prints it when it is a date, as typed otherwise
+  // The birth date as the locale prints it when it is a date, as typed otherwise. The year keeps its four digits:
+  // a two-digit one is ambiguous for a birth date.
   const birthDate = (value?: string) => {
     if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return value
     const date = new Date(value)
     return Number.isNaN(date.getTime())
       ? value
-      : new Intl.DateTimeFormat(i18n.resolvedLanguage, { dateStyle: 'short', timeZone: 'UTC' }).format(date)
+      : new Intl.DateTimeFormat(i18n.resolvedLanguage, {
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric',
+          timeZone: 'UTC',
+        }).format(date)
   }
   const comparedRows = (listed: Member, filed: Member): ComparedRow[] => {
     const none = t('members.review.none', { defaultValue: 'None' })
