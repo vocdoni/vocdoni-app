@@ -188,10 +188,13 @@ export const useReviewQuestion = () => {
         }
         break
       case 'multipleMatches':
-        return t('members.review.question.multiple_matches', {
-          file,
-          defaultValue: '{{file}} matches more than one member of your list. Is it one of them?',
-        })
+        if (name) {
+          return t('members.review.question.multiple_matches', {
+            file,
+            defaultValue: '{{file}} matches more than one member of your list. Is it one of them?',
+          })
+        }
+        break
       case 'duplicateInFile':
         if (name) {
           return t('members.review.question.duplicate_in_file', {

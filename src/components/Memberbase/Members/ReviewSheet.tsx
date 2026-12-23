@@ -111,24 +111,29 @@ export const ReviewSheet = ({ item, onClose, onAnswered, finalFocusEl }: ReviewS
   const moreCandidates = Math.max(0, (item?.candidateCount ?? 0) - MAX_REVIEW_CANDIDATES)
   const pickedId = pick?.itemId === item?.id ? pick?.memberId : undefined
   const candidate = candidates.find((member) => member.id === pickedId) ?? candidates[0]
-  // The file's name replaces theirs when the two differ
-  const renamed = !!item && !!candidate && !sameValue(fullName(candidate), fullName(item.member), false)
+  // An empty field of the file keeps the list's value, so the name the row ends with is the merge of both
+  const resultingName =
+    item && candidate
+      ? [item.member.name || candidate.name, item.member.surname || candidate.surname].filter(Boolean).join(' ')
+      : ''
+  // The name the member gets on "Yes" when it differs from the list's
+  const renamedTo =
+    item && candidate && !sameValue(fullName(candidate), resultingName, false) ? resultingName : undefined
   const createTitle =
     item?.reason === 'duplicateInFile' && !candidate
       ? t('members.review.answer_add', { defaultValue: 'Yes, add it as a new member' })
       : t('members.review.answer_new', { defaultValue: 'No, they are two different members' })
   // What "Yes" does: the file's values replace theirs, and the password is kept when the row has one
-  const sameHint = (row: ReviewQueueItem, isRenamed: boolean) => {
-    const file = memberAlias(row.member)
-    if (isRenamed) {
+  const sameHint = (row: ReviewQueueItem, newName: string | undefined) => {
+    if (newName) {
       return row.member.hasPassword
         ? t('members.review.answer_same_renamed_password', {
-            file,
+            file: newName,
             defaultValue:
               'They will be called {{file}}. The file’s values replace theirs, except the password: theirs is kept. Empty cells erase nothing.',
           })
         : t('members.review.answer_same_renamed', {
-            file,
+            file: newName,
             defaultValue: 'They will be called {{file}} and get the details from the file. Empty cells erase nothing.',
           })
     }
@@ -161,10 +166,13 @@ export const ReviewSheet = ({ item, onClose, onAnswered, finalFocusEl }: ReviewS
       : base
   }
   // The birth date as the locale prints it when it is a date, as typed otherwise
-  const birthDate = (value?: string) =>
-    value && /^\d{4}-\d{2}-\d{2}$/.test(value)
-      ? new Intl.DateTimeFormat(i18n.language, { dateStyle: 'short', timeZone: 'UTC' }).format(new Date(value))
-      : value
+  const birthDate = (value?: string) => {
+    if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return value
+    const date = new Date(value)
+    return Number.isNaN(date.getTime())
+      ? value
+      : new Intl.DateTimeFormat(i18n.resolvedLanguage, { dateStyle: 'short', timeZone: 'UTC' }).format(date)
+  }
   const comparedRows = (listed: Member, filed: Member): ComparedRow[] => {
     const none = t('members.review.none', { defaultValue: 'None' })
     const rows: ComparedRow[] = [
@@ -461,7 +469,7 @@ export const ReviewSheet = ({ item, onClose, onAnswered, finalFocusEl }: ReviewS
             {candidate?.id && (
               <ChoiceButton
                 title={t('members.review.answer_same', { defaultValue: 'Yes, it’s the same member' })}
-                description={sameHint(item, renamed)}
+                description={sameHint(item, renamedTo)}
                 loading={pending === 'update'}
                 disabled={busy}
                 onClick={() => answer({ action: 'update', memberId: candidate.id })}

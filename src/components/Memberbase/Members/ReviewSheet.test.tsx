@@ -483,3 +483,27 @@ describe('ReviewSheet answers say what they do', () => {
     expect(screen.getByRole('button', { name: 'I’ll look later' }).closest('.chakra-drawer__body')).not.toBeNull()
   })
 })
+
+describe('ReviewSheet names on Yes', () => {
+  it('gives no rename hint when the file’s blank surname keeps the list’s', async () => {
+    renderSheet(item({ member: { ...item().member, name: 'Ona', surname: '' } }))
+    await screen.findByRole('radio', { name: /Anna Vidal/ })
+
+    expect(screen.getByRole('button', { name: 'Yes, it’s the same member' })).toHaveAccessibleDescription(
+      'The file’s values replace theirs. Empty cells erase nothing.'
+    )
+  })
+
+  it('asks whether it is the same member when a match has no member left to name', () => {
+    renderSheet(item({ reason: 'multipleMatches', candidates: [] }))
+
+    expect(screen.getByRole('heading', { name: 'Is this the same member?' })).toBeInTheDocument()
+  })
+
+  it('shows a birth date that is no real date as typed', async () => {
+    renderSheet(item({ member: { ...item().member, birthDate: '1990-13-45' } }))
+    await screen.findByRole('radio', { name: /Anna Vidal/ })
+
+    expect(within(rowOf('Birth date')).getByText('1990-13-45')).toBeInTheDocument()
+  })
+})
