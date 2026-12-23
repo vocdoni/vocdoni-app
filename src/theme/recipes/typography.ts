@@ -26,7 +26,13 @@ export const heading = defineRecipe({
       subsection: sectionSubtitle,
       // The page's one title (`PageTitle`). From `lg` it sits in a box as tall as a control with the text at its foot,
       // so a title beside buttons and one alone read on the same line, on every page.
-      page: { display: { lg: 'flex' }, alignItems: { lg: 'flex-end' }, minH: { lg: 'control.md' } },
+      // A title focused by script after a step change is not a control, so it shows no ring.
+      page: {
+        display: { lg: 'flex' },
+        alignItems: { lg: 'flex-end' },
+        minH: { lg: 'control.md' },
+        '&[tabindex="-1"]:focus-visible': { outline: 'none' },
+      },
     },
   },
 })

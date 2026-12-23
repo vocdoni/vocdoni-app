@@ -2,6 +2,7 @@ import { defaultConfig } from '@chakra-ui/react'
 import { describe, expect, it } from 'vitest'
 import { PAGE_BACKGROUNDS } from './colors'
 import { contrastRatio, INK, minContrast, PALETTE_SLOTS, solidHoverColor } from './palette'
+import { Breadcrumb as breadcrumb } from './recipes/breadcrumb'
 import { DashboardContents as dashboardContents } from './recipes/dashboard'
 import { dragHandle } from './recipes/dragHandle'
 import { ConfirmModal } from './recipes/confirmModal'
@@ -116,6 +117,7 @@ const ALL_RECIPES: Record<string, unknown> = {
   ...slotRecipes,
   dragHandle,
   dashboardContents,
+  breadcrumb,
   confirmModal: ConfirmModal,
   // The voter page's pieces, each imported by its own ui/ component.
   voterShell: VoterShell,
