@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import type { PropsWithChildren } from 'react'
 import type { Blocker } from 'react-router'
 import { Route, Routes, useLocation, useNavigate } from 'react-router'
-import { createTestQueryClient, render, screen, TestMemoryRouter, waitFor } from '~src/test-utils'
+import { createTestQueryClient, fireEvent, render, screen, TestMemoryRouter, waitFor } from '~src/test-utils'
 import { setReactProvidersMock } from '~src/test-utils-react-providers-mock'
 import { CensusTypes } from '../Census/CensusType'
 import { defaultQuestion, Process, SelectorTypes } from './common'
@@ -1076,5 +1076,297 @@ describe('the wizard around the publish dialog', () => {
 
     await user.click(screen.getByRole('button', { name: 'view-back' }))
     await waitFor(() => expect(screen.getByPlaceholderText('Voting Process Title').closest('[inert]')).toBeNull())
+  })
+
+  it('does not mark the form dirty when opening an unmodified draft', async () => {
+    mockApiClient.elections.get.mockResolvedValue({
+      id: draftId,
+      published: false,
+      addOns: {},
+      title: { default: 'Saved draft' },
+      description: { default: 'Saved description' },
+      questions: [
+        {
+          title: { default: 'Saved question' },
+          type: 'singlechoice',
+          choices: [
+            { title: { default: 'Yes' }, value: 0 },
+            { title: { default: 'No' }, value: 1 },
+          ],
+        },
+      ],
+    })
+    renderWizard(`/admin/processes/create?draftId=${draftId}`)
+
+    const title = await screen.findByPlaceholderText('Voting Process Title')
+    await waitFor(() => expect(title).toHaveValue('Saved draft'))
+
+    // Opening the draft should not trigger the leave-confirmation blocker.
+    expect(mockUseBlocker).not.toHaveBeenCalledWith(true)
+
+    // Subsequent edits mark the form dirty and engage the blocker.
+    await userEvent.setup().type(title, ' edited')
+    await waitFor(() => expect(mockUseBlocker).toHaveBeenLastCalledWith(true))
+  })
+
+  it('clears dirty state after a manual save so leaving does not warn even past the cooldown', async () => {
+    localStorage.clear()
+    renderWizard('/admin/processes/create')
+
+    const user = userEvent.setup()
+    const title = screen.getByPlaceholderText('Voting Process Title')
+    await user.type(title, 'My vote')
+    await waitFor(() => expect(mockUseBlocker).toHaveBeenLastCalledWith(true))
+
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(mockApiClient.elections.create).toHaveBeenCalledTimes(1))
+    await waitFor(() => expect(mockUseBlocker).toHaveBeenLastCalledWith(false))
+
+    // Move past the 30s save cooldown and force a re-render so `isSnoozed` is false:
+    // the blocker must stay off because the form itself is clean.
+    const now = Date.now()
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(now + 10 * 60 * 1000)
+    try {
+      mockUseBlocker.mockClear()
+      await user.click(screen.getByTestId('wizard-settings-toggle'))
+      await waitFor(() => expect(mockUseBlocker).toHaveBeenLastCalledWith(false))
+
+      // Editing again marks the form dirty and re-enables the blocker.
+      await user.type(title, ' updated')
+      await waitFor(() => expect(mockUseBlocker).toHaveBeenLastCalledWith(true))
+    } finally {
+      clock.mockRestore()
+    }
+  })
+
+  describe('the draft writes around a save', () => {
+    /** A promise plus the handle to settle it, so a request can be held in flight. */
+    const deferred = () => {
+      let resolve!: (value?: unknown) => void
+      const promise = new Promise((r) => {
+        resolve = r as () => void
+      })
+      return { promise, resolve }
+    }
+    const savedDraft = {
+      id: draftId,
+      published: false,
+      addOns: {},
+      title: { default: 'Saved draft' },
+      census: { groupId: 'group-a', authFields: ['memberNumber'], twoFaFields: ['email'] },
+      questions: [
+        {
+          title: { default: 'Saved question' },
+          type: 'singlechoice',
+          choices: [
+            { title: { default: 'Yes' }, value: 0 },
+            { title: { default: 'No' }, value: 1 },
+          ],
+        },
+      ],
+    }
+
+    it('keeps what was typed during a manual save dirty, and saves it next', async () => {
+      localStorage.clear()
+      const gate = deferred()
+      // The first update is the manual save's: the blur auto-save creates the draft before it
+      mockApiClient.elections.update.mockImplementationOnce(async () => {
+        await gate.promise
+      })
+      renderWizard('/admin/processes/create')
+
+      const user = userEvent.setup()
+      await user.type(screen.getByPlaceholderText('Voting Process Title'), 'My vote')
+      await user.click(screen.getByRole('button', { name: 'Save' }))
+      await waitFor(() => expect(mockApiClient.elections.update).toHaveBeenCalledTimes(1))
+
+      await user.type(screen.getByPlaceholderText('Voting Process Title'), ' EXTRA')
+      await act(async () => gate.resolve())
+      await user.tab()
+
+      await waitFor(() => expect(mockApiClient.elections.update).toHaveBeenCalledTimes(2))
+      expect(mockApiClient.elections.update).toHaveBeenLastCalledWith(
+        draftId,
+        expect.objectContaining({ title: { default: 'My vote EXTRA' } })
+      )
+    })
+
+    it('keeps revalidating after a failed publish followed by a save', async () => {
+      localStorage.clear()
+      // The failed publish logs its validation state on purpose; only the assertions below matter
+      const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+      try {
+        renderWizard('/admin/processes/create')
+
+        const user = userEvent.setup()
+        await user.click(screen.getByRole('button', { name: 'Publish' }))
+        expect(await screen.findByText('This field is required')).toBeInTheDocument()
+
+        const title = screen.getByPlaceholderText('Voting Process Title')
+        await user.type(title, 'My vote')
+        await waitFor(() => expect(screen.queryByText('This field is required')).not.toBeInTheDocument())
+
+        await user.click(screen.getByRole('button', { name: 'Save' }))
+        await waitFor(() => expect(mockApiClient.elections.create).toHaveBeenCalledTimes(1))
+        await screen.findByText('Draft saved')
+
+        // The submit that failed is still on record: clearing the title asks for it again
+        await user.clear(title)
+        expect(await screen.findByText('This field is required')).toBeInTheDocument()
+      } finally {
+        error.mockRestore()
+      }
+    })
+
+    it('keeps Publish loading when a save finishes ahead of it', async () => {
+      localStorage.clear()
+      const manualSave = deferred()
+      const publish = deferred()
+      mockApiClient.elections.update
+        .mockImplementationOnce(async () => {
+          await manualSave.promise
+        })
+        .mockImplementationOnce(async () => {
+          await publish.promise
+        })
+      renderWizard('/admin/processes/create')
+
+      const user = userEvent.setup()
+      await user.type(screen.getByPlaceholderText('Voting Process Title'), 'My vote')
+      const publishButton = screen.getByRole('button', { name: 'Publish' })
+      await user.click(screen.getByRole('button', { name: 'Save' }))
+      await waitFor(() => expect(mockApiClient.elections.update).toHaveBeenCalledTimes(1))
+
+      await user.click(publishButton)
+      await act(async () => manualSave.resolve())
+      await waitFor(() => expect(mockApiClient.elections.update).toHaveBeenCalledTimes(2))
+      await act(async () => {})
+      expect(publishButton).toBeDisabled()
+
+      await act(async () => publish.resolve())
+      expect(await screen.findByText(`view:${draftId}:{"kind":"summary"}`)).toBeInTheDocument()
+    })
+
+    it('treats a group picked in the URL as an unsaved change of the opened draft', async () => {
+      localStorage.clear()
+      mockApiClient.elections.get.mockResolvedValue(savedDraft)
+      renderWizard(`/admin/processes/create/group-b?draftId=${draftId}`)
+
+      const title = await screen.findByPlaceholderText('Voting Process Title')
+      await waitFor(() => expect(title).toHaveValue('Saved draft'))
+      await waitFor(() => expect(mockUseBlocker).toHaveBeenLastCalledWith(true))
+
+      const user = userEvent.setup()
+      await user.click(title)
+      await user.tab()
+
+      await waitFor(() =>
+        expect(mockApiClient.elections.update).toHaveBeenCalledWith(
+          draftId,
+          expect.objectContaining({ census: expect.objectContaining({ groupId: 'group-b' }) })
+        )
+      )
+    })
+
+    it('saves an opened draft once more without marking it dirty', async () => {
+      localStorage.clear()
+      mockApiClient.elections.get.mockResolvedValue(savedDraft)
+      renderWizard(`/admin/processes/create?draftId=${draftId}`)
+
+      const title = await screen.findByPlaceholderText('Voting Process Title')
+      await waitFor(() => expect(title).toHaveValue('Saved draft'))
+      expect(mockApiClient.elections.update).not.toHaveBeenCalled()
+
+      const user = userEvent.setup()
+      await user.click(title)
+      await user.tab()
+
+      await waitFor(() => expect(mockApiClient.elections.update).toHaveBeenCalledTimes(1))
+      expect(mockApiClient.elections.update).toHaveBeenCalledWith(
+        draftId,
+        expect.objectContaining({ title: { default: 'Saved draft' } })
+      )
+      expect(mockUseBlocker).not.toHaveBeenCalledWith(true)
+
+      // The re-save is a one-off: leaving the field again writes nothing
+      await user.click(title)
+      await user.tab()
+      await act(async () => {})
+      expect(mockApiClient.elections.update).toHaveBeenCalledTimes(1)
+    })
+
+    it('does not write the blank form over a draft that is still loading', async () => {
+      localStorage.clear()
+      const gate = deferred()
+      mockApiClient.elections.get.mockImplementation(async () => {
+        await gate.promise
+        return savedDraft
+      })
+      renderWizard(`/admin/processes/create?draftId=${draftId}`)
+
+      const user = userEvent.setup()
+      await user.click(await screen.findByRole('button', { name: 'Save' }))
+      await act(async () => gate.resolve())
+
+      const title = screen.getByPlaceholderText('Voting Process Title')
+      await waitFor(() => expect(title).toHaveValue('Saved draft'))
+      await act(async () => {})
+      expect(mockApiClient.elections.update).not.toHaveBeenCalled()
+
+      // Once the draft is in the form, the same click saves it
+      await user.click(screen.getByRole('button', { name: 'Save' }))
+      await waitFor(() => expect(mockApiClient.elections.update).toHaveBeenCalledTimes(1))
+      expect(mockApiClient.elections.update).toHaveBeenCalledWith(
+        draftId,
+        expect.objectContaining({ title: { default: 'Saved draft' } })
+      )
+    })
+
+    it('does not re-save the reset form onto the draft it was reset from', async () => {
+      localStorage.clear()
+      mockApiClient.elections.get.mockResolvedValue(savedDraft)
+      renderWizard(`/admin/processes/create?draftId=${draftId}`)
+
+      const title = await screen.findByPlaceholderText('Voting Process Title')
+      await waitFor(() => expect(title).toHaveValue('Saved draft'))
+
+      // Plain clicks: no field is blurred, so the re-save of the opened draft is still pending
+      fireEvent.click(screen.getByRole('button', { name: 'Reset form' }))
+      fireEvent.click(await screen.findByRole('button', { name: 'Reset' }))
+      // The reset re-enables saving in a microtask, and the draft id is only dropped by the render after it:
+      // a field blurred in between auto-saves the reset form
+      await act(async () => {
+        await Promise.resolve()
+        window.dispatchEvent(new FocusEvent('focusout'))
+      })
+
+      await waitFor(() => expect(title).toHaveValue(''))
+      await act(async () => {})
+      expect(mockApiClient.elections.update).not.toHaveBeenCalled()
+      expect(mockApiClient.elections.create).not.toHaveBeenCalled()
+    })
+
+    it('does not re-save the discarded form onto its draft when leaving without saving', async () => {
+      localStorage.clear()
+      mockApiClient.elections.get.mockResolvedValue(savedDraft)
+      mockUseBlocker.mockReturnValue({
+        state: 'blocked',
+        reset: vi.fn(),
+        proceed: vi.fn(),
+        location: { pathname: '/admin/processes', search: '', hash: '', state: null, key: 'test' },
+      })
+      renderWizard(`/admin/processes/create?draftId=${draftId}`)
+
+      const title = await screen.findByPlaceholderText('Voting Process Title')
+      await waitFor(() => expect(title).toHaveValue('Saved draft'))
+
+      // Changed without focusing it: no blur, so the re-save of the opened draft is still pending
+      fireEvent.change(title, { target: { value: 'Edited' } })
+      fireEvent.click(await screen.findByRole('button', { name: 'Leave without saving' }))
+      window.dispatchEvent(new FocusEvent('focusout'))
+
+      await act(async () => {})
+      expect(mockApiClient.elections.update).not.toHaveBeenCalled()
+    })
   })
 })
