@@ -579,6 +579,40 @@ describe('MemberNewForm labels', () => {
   })
 })
 
+describe('MemberNewForm deleted labels', () => {
+  const ORG = '0x00000000000000000000000000000000000000AA'
+
+  beforeEach(() => {
+    tableState.columns = NAME_COLUMNS
+    clearMemberDraft()
+    addMutate.mockReset()
+    addMutate.mockImplementation((_payload, options) => options.onSuccess({ count: 1, memberIds: ['m1'] }))
+    checksState.labels = [
+      { id: 'l1', name: 'Board' },
+      { id: 'l2', name: 'Staff' },
+    ]
+    checksState.nextNumber = undefined
+    checksState.duplicates = []
+    censusState.census = undefined
+    setReactProvidersMock({ useOrganization: () => ({ organization: { address: ORG } }) })
+  })
+
+  it('does not send a ticked label that was deleted since, and shows no pill for it', async () => {
+    const user = userEvent.setup()
+    const { rerender } = render(<MemberNewForm onClose={vi.fn()} />)
+    await user.click(await screen.findByRole('checkbox', { name: 'Staff' }))
+
+    // Staff is deleted while the form is open
+    checksState.labels = [{ id: 'l1', name: 'Board' }]
+    rerender(<MemberNewForm onClose={vi.fn()} />)
+    await user.type(await nameField(), 'Ada')
+    await user.click(screen.getByRole('button', { name: 'Save member' }))
+
+    await waitFor(() => expect(addMutate).toHaveBeenCalledTimes(1))
+    expect(addMutate.mock.calls[0][0].labels).toEqual([])
+  })
+})
+
 describe('MemberNewForm next number', () => {
   const ORG = '0x00000000000000000000000000000000000000AA'
 

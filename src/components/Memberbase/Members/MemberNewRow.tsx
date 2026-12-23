@@ -27,6 +27,12 @@ export const MemberNewForm = ({ onClose, actionRef, onEditsChange, narrowed = fa
   const [labelIds, setLabelIds] = useState<string[]>([])
   const { data: labelsData } = useLabels()
   const labels = labelsData?.labels ?? []
+  // A label deleted since it was ticked, or kept by a draft, has no pill and the server refuses it: it is dropped.
+  // Until the labels load, the ids are kept.
+  const knownLabelIds = labelsData ? labelIds.filter((id) => labels.some((label) => label.id === id)) : labelIds
+  useEffect(() => {
+    if (knownLabelIds.length !== labelIds.length) setLabelIds(knownLabelIds)
+  }, [knownLabelIds, labelIds])
   const formRef = useRef<HTMLDivElement>(null)
   const focusFirst = () => {
     formRef.current?.querySelector<HTMLInputElement>('input')?.focus()
@@ -34,7 +40,7 @@ export const MemberNewForm = ({ onClose, actionRef, onEditsChange, narrowed = fa
   const form = useMemberForm({
     restoreDraft: true,
     narrowed,
-    labels: labelIds,
+    labels: knownLabelIds,
     onDraftLabels: setLabelIds,
     onDone: () => {
       if (!addAnother.current) {
@@ -108,7 +114,7 @@ export const MemberNewForm = ({ onClose, actionRef, onEditsChange, narrowed = fa
               })}
             </Fieldset.HelperText>
           ) : (
-            <LabelPills labels={labels} selected={labelIds} onToggle={toggleLabel} disabled={busy} />
+            <LabelPills labels={labels} selected={knownLabelIds} onToggle={toggleLabel} disabled={busy} />
           )}
         </Fieldset.Root>
       </Grid>
