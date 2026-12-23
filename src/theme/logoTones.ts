@@ -30,6 +30,7 @@ export const LogoTones: Record<string, string> = {
   eic: '#152030',
   erc: '#301915',
   foodcoop: '#2b2a1f',
+  gob: '#18232d',
   granollers: '#2e1817',
   henza: '#1a252b',
   icoes: '#152e30',
