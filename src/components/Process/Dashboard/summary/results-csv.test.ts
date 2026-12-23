@@ -129,8 +129,8 @@ describe('resultsCsvRows', () => {
     const rows = resultsCsvRows(process([question('q1', 'Budget', 5, ['3', '2'])]), served, t, text, true)
 
     expect(rows.slice(1).map((row) => [row[4], row[6], row[7]])).toEqual([
-      [4, 66.7, 6],
-      [2, 33.3, 6],
+      [4, 66.67, 6],
+      [2, 33.33, 6],
     ])
   })
 

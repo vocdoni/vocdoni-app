@@ -506,7 +506,7 @@ describe('VotingCertificateDocument', () => {
       expect.arrayContaining([expect.objectContaining({ backgroundColor: '#18a3a8' }), { width: '30%' }])
     )
     expect((votesText as { props: { children: ReactNode } }).props.children).toBe('7')
-    expect((shareText as { props: { children: ReactNode } }).props.children).toBe('70.0%')
+    expect((shareText as { props: { children: ReactNode } }).props.children).toBe('70%')
   })
 
   it('renders weighted question cards with voting-power result columns', async () => {

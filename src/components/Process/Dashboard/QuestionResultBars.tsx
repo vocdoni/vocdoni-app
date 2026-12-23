@@ -3,7 +3,7 @@ import type { QuestionResults, VotingProcessQuestion } from '@vocdoni/api-types'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useVoteText } from '~i18n/use-vote-text'
-import { quantity } from '~utils/numbers'
+import { percentage, quantity } from '~utils/numbers'
 import { tallyBase, tallyOf, tallyPeople, tallyUnit, type Tally } from '~utils/question-tally'
 import { percentOf } from '~utils/vote-state'
 
@@ -109,12 +109,12 @@ export const QuestionResultBars = ({
         const percent = percentOf(entry.votes, base) ?? 0
         const label = choiceTitle(entry)
         const count = countOf(entry)
-        const share = t('votes.manage.percent', { defaultValue: '{{percent}}%', percent })
+        const share = t('votes.manage.percent', { defaultValue: '{{percent}}%', percent: percentage(percent) })
         const ofPeople =
           people !== undefined && entry.key !== 'abstain'
             ? t('votes.results.share_of_people', {
                 defaultValue: '{{percent}}% of people',
-                percent: percentOf(entry.votes, people) ?? 0,
+                percent: percentage(percentOf(entry.votes, people) ?? 0),
               })
             : undefined
         return (

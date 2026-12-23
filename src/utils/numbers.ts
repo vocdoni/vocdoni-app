@@ -4,6 +4,11 @@ import i18n from '~i18n/index'
 // Counts (voters, members...) with the digit grouping of the language the page renders in.
 export const quantity = (count: number) => count.toLocaleString(getActiveLanguage() ?? i18n.resolvedLanguage)
 
+// A percentage figure, up to two decimals without trailing zeros ("58.54", "23,1" in Catalan, "100"), the sign left
+// to each locale's template.
+export const percentage = (value: number) =>
+  value.toLocaleString(getActiveLanguage() ?? i18n.resolvedLanguage, { maximumFractionDigits: 2 })
+
 export type CurrencyOptions = {
   /** `always`: both cent digits on whole amounts too ("€33.00"), so a column of amounts lines up. */
   cents?: 'auto' | 'always'

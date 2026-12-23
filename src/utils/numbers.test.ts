@@ -1,6 +1,6 @@
 import type { i18n as I18nInstance } from 'i18next'
 import { setActiveI18n } from '~i18n/active-language'
-import { amountFigure, currency, parseEuroAmountCents, quantity } from './numbers'
+import { amountFigure, currency, parseEuroAmountCents, percentage, quantity } from './numbers'
 
 describe('currency', () => {
   afterEach(() => setActiveI18n(undefined))
@@ -50,6 +50,23 @@ describe('quantity', () => {
     expect(quantity(50000)).toBe('50,000')
     setActiveI18n({ resolvedLanguage: 'es' } as I18nInstance)
     expect(quantity(50000)).toBe('50.000')
+  })
+})
+
+describe('percentage', () => {
+  afterEach(() => setActiveI18n(undefined))
+
+  it('keeps up to two decimals, without trailing zeros, in the language the page renders in', () => {
+    setActiveI18n({ resolvedLanguage: 'en' } as I18nInstance)
+    expect(percentage(58.54)).toBe('58.54')
+    expect(percentage(70)).toBe('70')
+    expect(percentage(23.1)).toBe('23.1')
+    expect(percentage(0)).toBe('0')
+    expect(percentage(100)).toBe('100')
+    setActiveI18n({ resolvedLanguage: 'ca' } as I18nInstance)
+    expect(percentage(58.54)).toBe('58,54')
+    expect(percentage(99.99)).toBe('99,99')
+    expect(percentage(23.1)).toBe('23,1')
   })
 })
 

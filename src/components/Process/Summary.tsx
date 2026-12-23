@@ -89,11 +89,9 @@ const ParticipationCard = () => {
   const startDate = new Date(election.startDate)
   const endDate = new Date(election.endDate)
   const target = upcoming ? startDate : endDate
+  // Up to `fractionDigits` decimals, without trailing zeros.
   const nf = (value: number, fractionDigits = 0) =>
-    new Intl.NumberFormat(i18n.language, {
-      maximumFractionDigits: fractionDigits,
-      minimumFractionDigits: fractionDigits,
-    }).format(value)
+    new Intl.NumberFormat(i18n.language, { maximumFractionDigits: fractionDigits }).format(value)
   const datetime = (date?: Date) =>
     date
       ? new Intl.DateTimeFormat(i18n.language, {
@@ -123,7 +121,7 @@ const ParticipationCard = () => {
             <Text>
               <Trans
                 i18nKey='process.summary.participation_current'
-                values={{ percent: nf(percent, 1) }}
+                values={{ percent: nf(percent, 2) }}
                 components={{ b: <Text as='span' color='colorPalette.fg' fontWeight='bold' /> }}
               />
             </Text>
@@ -177,11 +175,9 @@ const KeyIndicators = () => {
 
   const voteCount = processVoteCount(results)
   const percent = census > 0 ? (voteCount / census) * 100 : 0
+  // Up to `fractionDigits` decimals, without trailing zeros.
   const nf = (value: number, fractionDigits = 0) =>
-    new Intl.NumberFormat(i18n.language, {
-      maximumFractionDigits: fractionDigits,
-      minimumFractionDigits: fractionDigits,
-    }).format(value)
+    new Intl.NumberFormat(i18n.language, { maximumFractionDigits: fractionDigits }).format(value)
 
   return (
     <Box>

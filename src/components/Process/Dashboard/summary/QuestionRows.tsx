@@ -3,7 +3,7 @@ import type { VotingProcessQuestion } from '@vocdoni/api-types'
 import { useTranslation } from 'react-i18next'
 import { TurnoutBar } from '~components/ui/TurnoutBar'
 import { useVoteText } from '~i18n/use-vote-text'
-import { quantity } from '~utils/numbers'
+import { percentage, quantity } from '~utils/numbers'
 import { tallyIsPublic } from '~utils/question-tally'
 import { percentOf, questionElectorate, type QuestionState } from '~utils/vote-state'
 import { QuestionResultBars } from '../QuestionResultBars'
@@ -77,7 +77,11 @@ const QuestionTurnout = ({ question, index, model }: RowProps) => {
               count: votes,
             })
       }
-      share={percent === undefined ? undefined : t('votes.manage.percent', { defaultValue: '{{percent}}%', percent })}
+      share={
+        percent === undefined
+          ? undefined
+          : t('votes.manage.percent', { defaultValue: '{{percent}}%', percent: percentage(percent) })
+      }
       value={votes}
       max={electorate}
       layout='compact'

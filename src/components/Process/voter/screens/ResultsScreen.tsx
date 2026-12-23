@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { QuestionResultBars } from '~components/Process/Dashboard/QuestionResultBars'
 import { useAppEnv } from '~src/app-env'
 import { tallyIsPublic } from '~utils/question-tally'
+import { percentage } from '~utils/numbers'
 import { percentOf } from '~utils/vote-state'
 import { useVoterFlow } from '../flow-context'
 import {
@@ -37,10 +38,18 @@ const ResultsTurnout = ({ turnout, share }: { turnout: Turnout; share: boolean }
     <Text as='span' data-testid='process-vote-count'>
       {turnout.atLeast
         ? percent !== undefined
-          ? t('voter.results.turnout_any_share', { count: turnout.count, total: turnout.total, percent })
+          ? t('voter.results.turnout_any_share', {
+              count: turnout.count,
+              total: turnout.total,
+              percent: percentage(percent),
+            })
           : t('voter.results.turnout_any', { count: turnout.count })
         : percent !== undefined
-          ? t('voter.results.turnout_share', { count: turnout.count, total: turnout.total, percent })
+          ? t('voter.results.turnout_share', {
+              count: turnout.count,
+              total: turnout.total,
+              percent: percentage(percent),
+            })
           : t('voter.results.turnout', { count: turnout.count })}
     </Text>
   )

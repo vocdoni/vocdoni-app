@@ -3,6 +3,7 @@ import { processVoteCount, resolveEndDate } from '@vocdoni/api-client'
 import type { VotingProcessResultsResponse } from '@vocdoni/api-types'
 import { useTranslation } from 'react-i18next'
 import { isQuestionByQuestion } from '~src/types/voting-process'
+import { percentage } from '~utils/numbers'
 import { draftWarning, percentOf, type VoteRow } from '~utils/vote-state'
 import { turnoutIsFloor } from '~utils/voter-layout'
 
@@ -102,8 +103,8 @@ export const VoteRowMeta = ({ row, results, now }: VoteRowMetaProps) => {
     percent === undefined
       ? null
       : turnoutIsFloor(process)
-        ? t('votes.list.turnout_any', { defaultValue: 'At least {{percent}}% turnout.', percent })
-        : t('votes.list.turnout', { defaultValue: '{{percent}}% turnout.', percent })
+        ? t('votes.list.turnout_any', { defaultValue: 'At least {{percent}}% turnout.', percent: percentage(percent) })
+        : t('votes.list.turnout', { defaultValue: '{{percent}}% turnout.', percent: percentage(percent) })
 
   return (
     <Text textStyle='meta' color='fg.subtle'>
