@@ -76,7 +76,23 @@ describe('findDuplicates', () => {
   it('still pairs rows sharing a valid email in a different case', () => {
     const groups = findDuplicates([
       { name: 'Anna', email: 'a@b.cat' },
-      { name: 'Anna Vila', email: 'A@B.cat' },
+      { name: 'Anna', email: 'A@B.cat' },
+    ])
+    expect(groups).toEqual([{ id: '0:email', keys: ['email'], rows: [0, 1] }])
+  })
+
+  it('does not pair family members sharing only an email', () => {
+    const groups = findDuplicates([
+      { name: 'Anna', surname: 'Puig', email: 'fam@x.org' },
+      { name: 'Pere', surname: 'Puig', email: 'FAM@x.org' },
+    ])
+    expect(groups).toEqual([])
+  })
+
+  it('pairs rows sharing an email with the same name, ignoring accents and case', () => {
+    const groups = findDuplicates([
+      { name: 'José', surname: 'Puig', email: 'jp@x.org' },
+      { name: 'jose', surname: 'PUIG', email: 'jp@x.org' },
     ])
     expect(groups).toEqual([{ id: '0:email', keys: ['email'], rows: [0, 1] }])
   })

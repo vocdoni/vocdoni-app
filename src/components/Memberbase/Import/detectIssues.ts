@@ -50,17 +50,22 @@ export const rowIssues = (record: MemberRecord): RowIssue[] => {
 
 const DUPLICATE_KEYS: DuplicateKey[] = ['memberNumber', 'email', 'nationalId']
 
-const duplicateValue = (key: DuplicateKey, value?: string) => {
-  const trimmed = value?.trim()
+const normalizeName = (value?: string) => (value ?? '').trim().normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+
+const duplicateValue = (key: DuplicateKey, record: MemberRecord) => {
+  const trimmed = record[key]?.trim()
   if (!trimmed) return ''
-  if (key === 'email') return isValidEmail(trimmed) ? trimmed.toLowerCase() : ''
+  if (key === 'email') {
+    if (!isValidEmail(trimmed)) return ''
+    // Families share an email: only the same name makes the same member
+    return JSON.stringify([trimmed.toLowerCase(), normalizeName(record.name), normalizeName(record.surname)])
+  }
   return trimmed.toUpperCase()
 }
 
 /**
- * Rows that share a member number, a valid email or a national ID. Rows linked through different keys
- * (A and B share an email, B and C a member number) form one group.
- * An invalid email is never sent, so it cannot make two rows the same member.
+ * Rows that share a member number, a valid email with the same name, or a national ID, joined through any
+ * of these keys into one group. An email alone is shared by families: the server queues such a row for Members.
  */
 export const findDuplicates = (records: MemberRecord[]): DuplicateGroup[] => {
   const parent = records.map((_, index) => index)
@@ -70,7 +75,7 @@ export const findDuplicates = (records: MemberRecord[]): DuplicateGroup[] => {
   for (const key of DUPLICATE_KEYS) {
     const firstWith = new Map<string, number>()
     records.forEach((record, index) => {
-      const value = duplicateValue(key, record[key])
+      const value = duplicateValue(key, record)
       if (!value) return
       const first = firstWith.get(value)
       if (first === undefined) {

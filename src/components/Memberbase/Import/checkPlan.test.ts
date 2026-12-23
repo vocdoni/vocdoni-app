@@ -146,7 +146,7 @@ describe('buildCheckPlan resolutions', () => {
 describe('buildCheckPlan duplicates in the file', () => {
   const records = [
     { name: 'Eva', email: 'eva@x.org' },
-    { name: 'Eva Puig', email: 'eva@x.org' },
+    { name: 'Eva', email: 'eva@x.org' },
   ]
   const verdicts = [verdict('new'), verdict('new')]
   const id = groupIdOf(records)
@@ -211,7 +211,7 @@ describe('buildCheckPlan duplicates in the file', () => {
   it('keeps a duplicate with a data problem open until both answers are given', () => {
     const withPhone = [
       { name: 'Eva', email: 'eva@x.org', phone: '12' },
-      { name: 'Eva Puig', email: 'eva@x.org' },
+      { name: 'Eva', email: 'eva@x.org' },
     ]
     const kept = plan(withPhone, verdicts, { keeps: { [id]: 0 } })
     expect(kept.groups.review).toEqual([
