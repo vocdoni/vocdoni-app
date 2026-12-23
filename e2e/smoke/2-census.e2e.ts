@@ -104,9 +104,13 @@ test.describe('census', () => {
     const submittedAt = new Date()
     await submit.click()
 
-    await expect(page.getByRole('heading', { name: `${added.length} members added` })).toBeVisible({
-      timeout: 180_000,
-    })
+    await expect(page.getByRole('heading', { name: 'Import done', exact: true })).toBeVisible({ timeout: 180_000 })
+    await expect(
+      page
+        .locator('dl > div')
+        .filter({ has: page.getByRole('term').filter({ hasText: /^new members?$/ }) })
+        .getByRole('definition')
+    ).toHaveText(String(added.length))
     saveState({ members: [...members, ...added] })
 
     const mail = await mailOrNote(
