@@ -42,7 +42,12 @@ describe('normalizeLinkUrl', () => {
     ['example.org/statutes.pdf', 'https://example.org/statutes.pdf'],
     ['example.org:8080/docs', 'https://example.org:8080/docs'],
     ['mailto:hello@vocdoni.io?subject=Hello', 'mailto:hello@vocdoni.io?subject=Hello'],
+    ['mailto:a@example.org,b@example.org?cc=c@example.org', 'mailto:a@example.org,b@example.org?cc=c@example.org'],
     ['hello@vocdoni.io', 'mailto:hello@vocdoni.io'],
+    // An `@` in the query or fragment does not make an address an email
+    ['https://example.org?user=a@b.com', 'https://example.org?user=a@b.com'],
+    ['https://example.org#a@b', 'https://example.org#a@b'],
+    ['example.org?user=a@b.com', 'https://example.org?user=a@b.com'],
     // Pasted or typed after the `https://` the field starts with
     ['https://https://vocdoni.io', 'https://vocdoni.io'],
     ['https://http://example.org', 'http://example.org'],
@@ -57,6 +62,7 @@ describe('normalizeLinkUrl', () => {
     'https://',
     'https://vocdoni',
     'mailto:',
+    'mailto:?cc=a@example.org',
     'word',
     'two words',
     '/relative/path',

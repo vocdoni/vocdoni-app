@@ -32,11 +32,13 @@ export const withParam = (path: string, key: string, value: string): string => {
  */
 export const normalizeLinkUrl = (typed: string): string | undefined => {
   // The field starts with `https://`, so a pasted address or email often ends up behind a second scheme
-  const url = typed.trim().replace(/^https?:\/\/(?=https?:\/\/|mailto:|[^\s@/:]+@[^\s@/]+$)/i, '')
+  const url = typed.trim().replace(/^https?:\/\/(?=https?:\/\/|mailto:|[^\s@/\\:?#]+@[^\s@/]+$)/i, '')
   if (!url || /\s/.test(url)) return undefined
 
-  if (/^mailto:/i.test(url)) return /^mailto:[^@]+@[^@]+$/i.test(url) ? url : undefined
-  if (/^[^\s@/:]+@[^\s@/]+$/.test(url)) return `mailto:${url}`
+  // Several recipients may be listed, and the query may hold more addresses (`?cc=`)
+  if (/^mailto:/i.test(url))
+    return /^mailto:[^@?,]+@[^@?,]+(?:,[^@?,]+@[^@?,]+)*(?:\?.*)?$/i.test(url) ? url : undefined
+  if (/^[^\s@/\\:?#]+@[^\s@/]+$/.test(url)) return `mailto:${url}`
 
   // `example.org:8080` is a host with its port, not a scheme
   const hasOtherScheme = /^[a-z][a-z\d+.-]*:(?!\d+(?:[/?#]|$))/i.test(url) && !/^https?:\/\//i.test(url)
