@@ -42,7 +42,6 @@ const revert = vi.hoisted(() => ({
   },
 }))
 
-// Passes through to the real hashing, but can hold it open to test a click during it
 // Records whether the check step was drawn with its loader on, so a first frame of the content is caught
 const checkRenders = vi.hoisted(() => [] as boolean[])
 vi.mock('./CheckStep', async (importOriginal) => {
@@ -56,6 +55,7 @@ vi.mock('./CheckStep', async (importOriginal) => {
   }
 })
 
+// Passes through to the real hashing, but can hold it open to test a click during it
 vi.mock('~utils/member-password', async (importOriginal) => {
   const actual = await importOriginal<typeof import('~utils/member-password')>()
   return { ...actual, hashMemberPasswords: vi.fn(actual.hashMemberPasswords) }
@@ -1396,6 +1396,7 @@ describe('MembersImport', () => {
       await upload(user)
       await user.click(await screen.findByRole('button', { name: 'Continue: check the members' }))
       await importWithoutEmail(user)
+      await openLabelsBox(user)
       await user.click(await screen.findByRole('checkbox', { name: 'Socis' }))
       await user.click(await screen.findByRole('checkbox', { name: 'A new one' }))
       await user.type(screen.getByRole('textbox', { name: 'Name of the new label' }), 'Lectores')
