@@ -275,7 +275,7 @@ export const ReviewQueue = () => {
                       </Text>
                     </Table.Cell>
                     <Table.Cell>
-                      <Text textStyle='body-sm' color='fg.muted'>
+                      <Text textStyle='body-sm' color='fg.muted' whiteSpace='normal'>
                         {reasonText(item)}
                       </Text>
                     </Table.Cell>
