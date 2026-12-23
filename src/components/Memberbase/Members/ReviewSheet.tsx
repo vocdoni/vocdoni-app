@@ -499,7 +499,7 @@ export const ReviewSheet = ({ item, onClose, onAnswered, finalFocusEl }: ReviewS
             <Button variant='outline' disabled={!item || busy} loading={drop.isPending} onClick={dropItem}>
               {t('members.review.drop', { defaultValue: 'Don’t import it' })}
             </Button>
-            <Button variant='ghost' onClick={onClose}>
+            <Button variant='ghost' disabled={busy} onClick={onClose}>
               {t('members.review.later', { defaultValue: 'I’ll look later' })}
             </Button>
           </Flex>
