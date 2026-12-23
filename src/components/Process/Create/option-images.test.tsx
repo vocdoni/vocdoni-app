@@ -434,6 +434,19 @@ describe('Publish', () => {
     expect(lastSavedImages()).toEqual([undefined])
   })
 
+  it('is not blocked by a file that was not taken', async () => {
+    user = userEvent.setup({ applyAccept: false })
+    await openWizard()
+    const { root } = card('A')
+    await user.upload(root.querySelector<HTMLInputElement>('input[type=file]'), new File(['x'], 'notes.pdf'))
+    expect(await within(root).findByText('Only JPG or PNG images are accepted.')).toBeInTheDocument()
+
+    await publish()
+
+    await waitFor(() => expect(publishDialog()).toBeInTheDocument())
+    expect(lastSavedImages()).toEqual([[undefined, undefined]])
+  })
+
   describe('with an image that failed', () => {
     it('stops, says which one it is and takes the user to its "Try again"', async () => {
       const scrolled: Element[] = []
