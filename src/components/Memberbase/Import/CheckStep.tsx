@@ -1,6 +1,6 @@
 import { Box, Button, Card, Flex, Grid, Icon, RadioCard, Stack, Stat, Text } from '@chakra-ui/react'
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
-import { Trans, useTranslation } from 'react-i18next'
+import { useTranslation } from 'react-i18next'
 import { PrevNextPagination } from '~components/Pagination/PrevNextPagination'
 import type { Table as FileTable } from '~components/Spreadsheet/readTable'
 import { EmptyState } from '~components/ui/EmptyState'
@@ -412,68 +412,11 @@ export const CheckStep = ({
     },
   ]
 
-  // Rows still waiting for their verdict are left out of the sentence: the figures are the decided ones
-  const decided = counts.total - counts.pending
-  const strongFigure = <Text as='strong' textStyle='body-strong' color='fg' />
-  // Literal keys, so the extractor keeps them; each part's plural label is picked here, its figure is set by <strong>
-  const summaryParts = [
-    {
-      count: counts.new,
-      label: t('members.import.check.summary_new', {
-        count: counts.new,
-        defaultValue_one: 'new member',
-        defaultValue_other: 'new members',
-      }),
-    },
-    {
-      count: counts.changed,
-      label: t('members.import.check.summary_changed', {
-        count: counts.changed,
-        defaultValue_one: 'member you have that changes',
-        defaultValue_other: 'members you have that change',
-      }),
-    },
-    {
-      count: counts.unchanged,
-      label: t('members.import.check.summary_same', {
-        count: counts.unchanged,
-        defaultValue_one: 'member you already have, unchanged',
-        defaultValue_other: 'members you already have, unchanged',
-      }),
-    },
-    {
-      count: counts.review,
-      label: t('members.import.check.summary_review', {
-        count: counts.review,
-        defaultValue_one: 'row to review',
-        defaultValue_other: 'rows to review',
-      }),
-    },
-  ].filter((part) => part.count > 0)
-  const summaryList = new Intl.ListFormat(i18n.resolvedLanguage, { style: 'long', type: 'conjunction' })
-    .formatToParts(summaryParts.map((_, index) => String(index)))
-    .map((part, index) => {
-      if (part.type !== 'element') return part.value
-      const { count, label } = summaryParts[Number(part.value)]
-      return (
-        <Trans
-          key={index}
-          i18nKey='members.import.check.summary_part'
-          values={{ formattedCount: format(count), label }}
-          components={{ strong: strongFigure }}
-          defaults='<strong>{{formattedCount}}</strong> {{label}}'
-        />
-      )
-    })
-  const rowsLabel = t('members.import.check.summary_rows', {
-    count: decided,
-    defaultValue_one: 'row',
-    defaultValue_other: 'rows',
-  })
-
+  // Warnings sit over the list; the rows about the Changing tab sit under its header
   const rules: Rule[] = []
+  const tabRules: Rule[] = []
   if (counts.changed + counts.unchanged > 0) {
-    rules.push({
+    tabRules.push({
       key: 'empty',
       tone: 'safe',
       text: t('members.import.check.rule_empty', {
@@ -482,7 +425,7 @@ export const CheckStep = ({
     })
   }
   if (plan.notInFile > 0) {
-    rules.push({
+    tabRules.push({
       key: 'not_in_file',
       tone: 'safe',
       text: t('members.import.check.rule_not_in_file', {
@@ -490,6 +433,16 @@ export const CheckStep = ({
         formattedCount: format(plan.notInFile),
         defaultValue_one: '{{formattedCount}} member you have is not in the file. It is untouched.',
         defaultValue_other: '{{formattedCount}} members you have are not in the file. They are untouched.',
+      }),
+    })
+  }
+  if (counts.changed > 0 && (targets.includes('email') || targets.includes('phone'))) {
+    tabRules.push({
+      key: 'running_vote',
+      tone: 'info',
+      text: t('members.import.check.note_running_vote', {
+        defaultValue:
+          'If one of these members is already in the census of a vote in progress that asks for a code, they will get it at the new email or mobile.',
       }),
     })
   }
@@ -705,22 +658,23 @@ export const CheckStep = ({
     list = group === 'changed' ? <ChangedMembers {...members} /> : <NewMembers {...members} />
   }
 
+  const ruleRow = (rule: Rule) => (
+    <Card.Body key={rule.key}>
+      <Flex gap='3' align='flex-start'>
+        <Icon as={RULE_ICON[rule.tone]} color={RULE_COLOR[rule.tone]} flexShrink={0} aria-hidden />
+        <Text textStyle='body-sm' color='fg.muted'>
+          {rule.text}
+        </Text>
+      </Flex>
+    </Card.Body>
+  )
   const rulesList = rules.length > 0 && (
     <Card.Root
       variant='frame'
       as='section'
       aria-label={t('members.import.check.rules_label', { defaultValue: 'What will and will not change' })}
     >
-      {rules.map((rule) => (
-        <Card.Body key={rule.key}>
-          <Flex gap='3' align='flex-start'>
-            <Icon as={RULE_ICON[rule.tone]} color={RULE_COLOR[rule.tone]} flexShrink={0} aria-hidden />
-            <Text textStyle='body-sm' color='fg.muted'>
-              {rule.text}
-            </Text>
-          </Flex>
-        </Card.Body>
-      ))}
+      {rules.map(ruleRow)}
     </Card.Root>
   )
 
@@ -744,18 +698,6 @@ export const CheckStep = ({
         <ListLoader aria-label={t('members.import.check.checking', { defaultValue: 'Checking the file' })} />
       ) : (
         <>
-          {decided > 0 && summaryParts.length > 0 && (
-            <Text textStyle='body-sm' color='fg.muted'>
-              <Trans
-                i18nKey='members.import.check.summary_head'
-                values={{ formattedCount: format(decided), rows: rowsLabel }}
-                components={{ strong: strongFigure }}
-                defaults='Your file has <strong>{{formattedCount}}</strong> {{rows}}:'
-              />{' '}
-              {summaryList}.
-            </Text>
-          )}
-
           <RadioCard.Root
             aria-label={t('members.import.check.tiles_label', { defaultValue: 'Members of the file by group' })}
             value={group}
@@ -770,15 +712,15 @@ export const CheckStep = ({
                   <RadioCard.ItemControl>
                     <RadioCard.ItemContent>
                       <Stat.Root as='span'>
-                        <Stat.Label as='span'>{tile.label}</Stat.Label>
                         <Stat.ValueText
                           as='span'
                           color={tile.count === 0 ? 'fg.subtle' : tile.group === 'review' ? 'fg.warning' : undefined}
                         >
                           {format(tile.count)}
                         </Stat.ValueText>
-                        <Stat.HelpText as='span'>{tile.sub}</Stat.HelpText>
                       </Stat.Root>
+                      <RadioCard.ItemText>{tile.label}</RadioCard.ItemText>
+                      <RadioCard.ItemDescription>{tile.sub}</RadioCard.ItemDescription>
                     </RadioCard.ItemContent>
                   </RadioCard.ItemControl>
                 </RadioCard.Item>
@@ -808,6 +750,7 @@ export const CheckStep = ({
                 }
               />
             </Card.Header>
+            {group === 'changed' && tabRules.map(ruleRow)}
             {/* Always mounted, so a screen reader announces each new status */}
             <Box role='status' aria-live='polite'>
               {status && (
@@ -833,62 +776,58 @@ export const CheckStep = ({
         </>
       )}
 
-      {/* Only the footer is a form: Enter in the review list or the labels must not start the import */}
-      <Flex
-        as='form'
-        direction={{ base: 'column-reverse', md: 'row' }}
-        justify='flex-end'
-        align={{ md: 'center' }}
-        gap='3'
-        onSubmit={(event) => {
-          event.preventDefault()
-          // An unavailable submit is aria-disabled, not disabled, so it can still be clicked: the guard is here
-          if (canSubmit) onSubmit()
-        }}
-      >
-        <Flex gap='1.5' align='center' me={{ md: 'auto' }}>
-          <Icon as={ShieldCheckIcon} color='fg.success' aria-hidden />
-          <Text textStyle='body-sm' color='fg.muted'>
-            {t('members.import.check.nothing_changed', { defaultValue: 'Nothing has changed yet.' })}
-          </Text>
-        </Flex>
-        <Button type='button' variant='ghost' onClick={onCancel} disabled={submitting}>
-          {t('actions.cancel', { defaultValue: 'Cancel' })}
-        </Button>
-        <Button type='button' variant='outline' onClick={onBack} disabled={submitting}>
-          <Icon as={BackIcon} />
-          {t('members.import.back', { defaultValue: 'Back' })}
-        </Button>
-        <Button
-          type='submit'
-          variant={canSubmit ? undefined : 'off'}
-          aria-disabled={canSubmit ? undefined : true}
-          aria-describedby={
-            [!busy && !sendable && nothingId, labelsBlocked && labelsId].filter(Boolean).join(' ') || undefined
-          }
-          loading={submitting}
-          multiline
+      <Card.Root variant='section' size='sm'>
+        {/* Only the footer is a form: Enter in the review list or the labels must not start the import */}
+        <Flex
+          as='form'
+          direction={{ base: 'column-reverse', md: 'row' }}
+          justify='flex-end'
+          align={{ md: 'center' }}
+          gap='3'
+          onSubmit={(event) => {
+            event.preventDefault()
+            // An unavailable submit is aria-disabled, not disabled, so it can still be clicked: the guard is here
+            if (canSubmit) onSubmit()
+          }}
         >
-          {submitLabel()}
-        </Button>
-      </Flex>
-      {labelsBlocked && (
-        <Text id={labelsId} role='alert' textStyle='body-sm' color='fg.error' textAlign={{ md: 'end' }}>
-          {t('members.import.check.labels_blocked', { defaultValue: 'Fix the labels above to import.' })}
-        </Text>
-      )}
-      {!busy && !sendable && (
-        <Text id={nothingId} role='alert' textStyle='body-sm' color='fg.error' textAlign={{ md: 'end' }}>
-          {t('members.import.check.nothing_to_import', {
-            defaultValue: 'Every row is already the same, or not imported.',
-          })}
-        </Text>
-      )}
-      {!busy && sendable && notes.length > 0 && (
-        <Text textStyle='body-sm' color='fg.muted' textAlign={{ md: 'end' }}>
-          {notes.join(' ')}
-        </Text>
-      )}
+          <Button type='button' variant='ghost' onClick={onCancel} disabled={submitting}>
+            {t('actions.cancel', { defaultValue: 'Cancel' })}
+          </Button>
+          <Button type='button' variant='outline' onClick={onBack} disabled={submitting}>
+            <Icon as={BackIcon} />
+            {t('members.import.back', { defaultValue: 'Back' })}
+          </Button>
+          <Button
+            type='submit'
+            variant={canSubmit ? undefined : 'off'}
+            aria-disabled={canSubmit ? undefined : true}
+            aria-describedby={
+              [!busy && !sendable && nothingId, labelsBlocked && labelsId].filter(Boolean).join(' ') || undefined
+            }
+            loading={submitting}
+            multiline
+          >
+            {submitLabel()}
+          </Button>
+        </Flex>
+        {labelsBlocked && (
+          <Text id={labelsId} role='alert' textStyle='body-sm' color='fg.error' textAlign={{ md: 'end' }}>
+            {t('members.import.check.labels_blocked', { defaultValue: 'Fix the labels above to import.' })}
+          </Text>
+        )}
+        {!busy && !sendable && (
+          <Text id={nothingId} role='alert' textStyle='body-sm' color='fg.error' textAlign={{ md: 'end' }}>
+            {t('members.import.check.nothing_to_import', {
+              defaultValue: 'Every row is already the same, or not imported.',
+            })}
+          </Text>
+        )}
+        {!busy && sendable && notes.length > 0 && (
+          <Text textStyle='body-sm' color='fg.muted' textAlign={{ md: 'end' }}>
+            {notes.join(' ')}
+          </Text>
+        )}
+      </Card.Root>
     </Stack>
   )
 }
