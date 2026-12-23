@@ -84,6 +84,21 @@ describe('useProfile', () => {
     })
   })
 
+  describe('retries', () => {
+    it.each([
+      ['asks once for a 401', new UnauthorizedApiError({ error: 'no' }, { status: 401 } as Response), 1],
+      ['asks once for a 403', new ApiError({ error: 'no' }, { status: 403 } as Response), 1],
+      ['retries a 429 three times', new ApiError({ error: 'slow down' }, { status: 429 } as Response), 4],
+      ['retries a 500 three times', new ApiError({ error: 'boom' }, { status: 500 } as Response), 4],
+    ])('%s', async (_label, error, calls) => {
+      mockBearedFetch.mockRejectedValue(error)
+      const { result } = renderHook(() => useProfile(), { wrapper })
+
+      await waitFor(() => expect(result.current.isError).toBe(true))
+      expect(mockBearedFetch).toHaveBeenCalledTimes(calls)
+    })
+  })
+
   // The query gives up after its own retries; while the failure looks like lost
   // connectivity the hook keeps polling every 5s so the app recovers by itself.
   describe('connection recovery', () => {

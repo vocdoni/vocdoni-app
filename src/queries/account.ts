@@ -1,7 +1,7 @@
 import { QueryKey, UndefinedInitialDataOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { api, ApiEndpoints, ApiError, getApiErrorMessage, UnauthorizedApiError } from '~components/Auth/api'
+import { api, ApiEndpoints, ApiError, getApiErrorMessage, isClientError } from '~components/Auth/api'
 import { useAuth } from '~components/Auth/useAuth'
 import { useConnectionToast } from '~components/Layout/ConnectionToast'
 import { useToast } from '~components/Toast'
@@ -63,8 +63,8 @@ export const useProfile = (
     queryFn: () => bearedFetch<User>(ApiEndpoints.Me),
     // Use default retry (3 attempts) so query can fail and enter error state
     retry: (_failureCount, error) => {
-      // Don't retry auth errors - those won't fix themselves
-      if (error instanceof UnauthorizedApiError) return false
+      // Don't retry a definitive answer - it won't change by itself
+      if (isClientError(error)) return false
       // Allow up to 3 retries for other errors, then fail
       return _failureCount < 3
     },
