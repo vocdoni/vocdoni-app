@@ -69,6 +69,9 @@ export const QueryKeys = {
     endDateChange: (processId?: string) => [...questionStatusKey(processId), 'end-date'],
     // The failure a resend can finish, kept per vote so it survives leaving the vote page within the app.
     endDateFailure: (processId?: string) => ['process', 'end-date-failure', processId ?? null],
+    // The stored content GET /processes/{processId}/metadata returns, and the mutation that edits it.
+    metadata: (processId?: string) => ['process', 'metadata', processId ?? null],
+    metadataEdit: (processId?: string) => ['process', 'metadata-edit', processId ?? null],
   },
   integrator: {
     info: (address?: string) => ['integrator', 'info', address].filter(Boolean),
