@@ -162,7 +162,8 @@ export const ImportViewUndo = ({ importId, onDone }: ImportViewUndoProps) => {
   const undoableUntil = useUndoableUntil(record.data, undo)
   const hasOutcome = undoStatus === 'refused' || undoStatus === 'failed' || undoStatus === 'unconfirmed'
   const inFlow = !!undoableUntil || hasOutcome
-  // The record lists only the request's labels; a column's labels are stored per member, so any matched one may have one
+  // The record lists only the request's labels; a labels column's are stored per member, so any matched
+  // member may have gained one (a label-only row counts as unchanged)
   const hadLabels =
     (record.data?.labels.length ?? 0) > 0 || (record.data?.updated ?? 0) + (record.data?.unchanged ?? 0) > 0
   // A pending undo keeps its dialog after the record turns `reverting`
