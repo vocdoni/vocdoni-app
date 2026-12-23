@@ -213,7 +213,7 @@ describe('ReviewQueue sheet flow', () => {
     await user.click(screen.getByRole('button', { name: 'Review Biel Tarrés' }))
     expect(screen.getByRole('dialog', { name: 'Biel Tarrés' })).toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'No, add them as a new member' }))
+    await user.click(screen.getByRole('button', { name: 'No, they are two different members' }))
 
     expect(hoisted.resolve).toHaveBeenCalledWith({ itemId: 'r1', resolution: { action: 'create' } }, expect.anything())
     expect(screen.getByRole('dialog', { name: 'Carla Balcells' })).toBeInTheDocument()
@@ -225,7 +225,7 @@ describe('ReviewQueue sheet flow', () => {
     renderQueue()
 
     await user.click(screen.getByRole('button', { name: 'Review Biel Tarrés' }))
-    await user.click(screen.getByRole('button', { name: 'No, add them as a new member' }))
+    await user.click(screen.getByRole('button', { name: 'No, they are two different members' }))
 
     expect(screen.queryByRole('dialog', { name: 'Biel Tarrés' })).not.toBeInTheDocument()
   })
@@ -252,7 +252,7 @@ describe('ReviewQueue sheet flow', () => {
     renderQueue()
 
     await user.click(screen.getByRole('button', { name: 'Review Biel Tarrés' }))
-    await user.click(screen.getByRole('button', { name: 'No, add them as a new member' }))
+    await user.click(screen.getByRole('button', { name: 'No, they are two different members' }))
 
     expect(screen.queryByRole('dialog', { name: 'Biel Tarrés' })).not.toBeInTheDocument()
     expect(hoisted.toast).toHaveBeenCalledWith(expect.objectContaining({ title: 'Someone already answered this one.' }))
@@ -270,7 +270,7 @@ describe('ReviewQueue answers before the refetch lands', () => {
     render(<TestRouterProvider router={router} />)
 
     await user.click(screen.getByRole('button', { name: 'Review Biel Tarrés' }))
-    await user.click(screen.getByRole('button', { name: 'No, add them as a new member' }))
+    await user.click(screen.getByRole('button', { name: 'No, they are two different members' }))
 
     const heading = screen.getByRole('heading', { name: 'To review' })
     await waitFor(() => expect(heading).toHaveFocus())
@@ -286,9 +286,9 @@ describe('ReviewQueue answers before the refetch lands', () => {
     renderQueue()
 
     await user.click(screen.getByRole('button', { name: 'Review Biel Tarrés' }))
-    await user.click(screen.getByRole('button', { name: 'No, add them as a new member' }))
+    await user.click(screen.getByRole('button', { name: 'No, they are two different members' }))
     expect(screen.getByRole('dialog', { name: 'Carla Balcells' })).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'No, add them as a new member' }))
+    await user.click(screen.getByRole('button', { name: 'No, they are two different members' }))
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(screen.queryByRole('dialog', { name: 'Biel Tarrés' })).not.toBeInTheDocument()
@@ -303,7 +303,7 @@ describe('ReviewQueue counts what is left', () => {
     renderQueue()
 
     await user.click(screen.getByRole('button', { name: 'Review Biel Tarrés' }))
-    await user.click(screen.getByRole('button', { name: 'No, add them as a new member' }))
+    await user.click(screen.getByRole('button', { name: 'No, they are two different members' }))
 
     expect(screen.getByText('Nothing left to review')).toBeInTheDocument()
     expect(screen.queryByText('1 member')).not.toBeInTheDocument()
@@ -318,14 +318,14 @@ describe('ReviewQueue counts what is left', () => {
     render(<TestRouterProvider router={router} />)
 
     await user.click(screen.getByRole('button', { name: 'Review Biel Tarrés' }))
-    await user.click(screen.getByRole('button', { name: 'No, add them as a new member' }))
+    await user.click(screen.getByRole('button', { name: 'No, they are two different members' }))
 
     // B's answer stays pending while the refetch brings in C
     let answerB: { onSuccess: (result: { id: string }) => void } | undefined
     hoisted.resolve.mockImplementationOnce((_vars, options) => {
       answerB = options
     })
-    await user.click(screen.getByRole('button', { name: 'No, add them as a new member' }))
+    await user.click(screen.getByRole('button', { name: 'No, they are two different members' }))
     setQueue([queued('r2', 'nameMatch', 5, 'Carla', 'Balcells'), queued('r3', 'nameMatch', 7, 'Dani', 'Puig')])
     await refetchLands(router)
 

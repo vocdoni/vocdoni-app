@@ -1,20 +1,21 @@
 import {
-  Box,
   Button,
   Card,
   Flex,
   Heading,
   RadioCard,
+  Separator,
   Stack,
   Table,
   Text,
   VisuallyHidden,
   chakra,
 } from '@chakra-ui/react'
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { apiErrorDetails, ErrorCode } from '~components/Auth/api'
 import { useToast } from '~components/Toast'
+import { ChoiceButton } from '~components/ui/ChoiceButton'
 import { SidePanel } from '~components/ui/SidePanel'
 import {
   MAX_REVIEW_CANDIDATES,
@@ -110,6 +111,36 @@ export const ReviewSheet = ({ item, onClose, onAnswered, finalFocusEl }: ReviewS
   const moreCandidates = Math.max(0, (item?.candidateCount ?? 0) - MAX_REVIEW_CANDIDATES)
   const pickedId = pick?.itemId === item?.id ? pick?.memberId : undefined
   const candidate = candidates.find((member) => member.id === pickedId) ?? candidates[0]
+  // The file's name replaces theirs when the two differ
+  const renamed = !!item && !!candidate && !sameValue(fullName(candidate), fullName(item.member), false)
+  const createTitle =
+    item?.reason === 'duplicateInFile' && !candidate
+      ? t('members.review.answer_add', { defaultValue: 'Yes, add it as a new member' })
+      : t('members.review.answer_new', { defaultValue: 'No, they are two different members' })
+  // What "Yes" does: the file's values replace theirs, and the password is kept when the row has one
+  const sameHint = (row: ReviewQueueItem, isRenamed: boolean) => {
+    const file = memberAlias(row.member)
+    if (isRenamed) {
+      return row.member.hasPassword
+        ? t('members.review.answer_same_renamed_password', {
+            file,
+            defaultValue:
+              'They will be called {{file}}. The file’s values replace theirs, except the password: theirs is kept. Empty cells erase nothing.',
+          })
+        : t('members.review.answer_same_renamed', {
+            file,
+            defaultValue: 'They will be called {{file}} and get the details from the file. Empty cells erase nothing.',
+          })
+    }
+    return row.member.hasPassword
+      ? t('members.review.answer_same_hint_password', {
+          defaultValue:
+            'The file’s values replace theirs, except the password: theirs is kept. Empty cells erase nothing.',
+        })
+      : t('members.review.answer_same_hint', {
+          defaultValue: 'The file’s values replace theirs. Empty cells erase nothing.',
+        })
+  }
   // Where the row came from: its import and file, then its number in the file
   const sourceText = (row: ReviewQueueItem) => {
     const base = row.source.importId
@@ -323,16 +354,6 @@ export const ReviewSheet = ({ item, onClose, onAnswered, finalFocusEl }: ReviewS
       finalFocusEl={finalFocusEl}
       title={item ? <chakra.span className='ph-no-capture'>{memberAlias(item.member)}</chakra.span> : ''}
       description={item && <chakra.span className='ph-no-capture'>{sourceText(item)}</chakra.span>}
-      footer={
-        <Flex w='full' justify='space-between' gap='3'>
-          <Button variant='outline' disabled={!item || busy} loading={drop.isPending} onClick={dropItem}>
-            {t('members.review.drop', { defaultValue: 'Don’t import it' })}
-          </Button>
-          <Button variant='ghost' onClick={onClose}>
-            {t('members.review.later', { defaultValue: 'I’ll look later' })}
-          </Button>
-        </Flex>
-      }
     >
       {item && (
         <Stack gap='4'>
@@ -438,70 +459,36 @@ export const ReviewSheet = ({ item, onClose, onAnswered, finalFocusEl }: ReviewS
           )}
           <Stack gap='3'>
             {candidate?.id && (
-              <AnswerOption
-                label={t('members.review.answer_same', { defaultValue: 'Yes, it’s the same member' })}
-                hint={
-                  item.member.hasPassword
-                    ? t('members.review.answer_same_hint_password', {
-                        defaultValue:
-                          'The file’s values replace theirs, except the password: theirs is kept. Empty cells erase nothing.',
-                      })
-                    : t('members.review.answer_same_hint', {
-                        defaultValue: 'The file’s values replace theirs. Empty cells erase nothing.',
-                      })
-                }
+              <ChoiceButton
+                title={t('members.review.answer_same', { defaultValue: 'Yes, it’s the same member' })}
+                description={sameHint(item, renamed)}
                 loading={pending === 'update'}
                 disabled={busy}
                 onClick={() => answer({ action: 'update', memberId: candidate.id })}
               />
             )}
-            <AnswerOption
-              label={
-                candidate || item.reason !== 'duplicateInFile'
-                  ? t('members.review.answer_new', { defaultValue: 'No, add them as a new member' })
-                  : t('members.review.answer_add', { defaultValue: 'Yes, add it as a new member' })
-              }
-              hint={t('members.review.answer_new_hint', {
-                defaultValue: 'They join your list as a new member, with the values from the file.',
+            <ChoiceButton
+              title={createTitle}
+              description={t('members.review.answer_new_hint', {
+                file: memberAlias(item.member),
+                defaultValue: '{{file}} joins your list as a new member, with the details from the file.',
               })}
               loading={pending === 'create'}
               disabled={busy}
               onClick={() => answer({ action: 'create' })}
             />
           </Stack>
+          <Separator />
+          <Flex gap='3' wrap='wrap'>
+            <Button variant='outline' disabled={!item || busy} loading={drop.isPending} onClick={dropItem}>
+              {t('members.review.drop', { defaultValue: 'Don’t import it' })}
+            </Button>
+            <Button variant='ghost' onClick={onClose}>
+              {t('members.review.later', { defaultValue: 'I’ll look later' })}
+            </Button>
+          </Flex>
         </Stack>
       )}
     </SidePanel>
-  )
-}
-
-type AnswerOptionProps = {
-  label: string
-  hint: string
-  loading: boolean
-  disabled: boolean
-  onClick: () => void
-}
-
-// An answer is a button with what it does under it, so the two read the same weight.
-const AnswerOption = ({ label, hint, loading, disabled, onClick }: AnswerOptionProps) => {
-  const hintId = useId()
-  return (
-    <Box>
-      <Button
-        variant='outline'
-        multiline
-        w='full'
-        loading={loading}
-        disabled={disabled}
-        aria-describedby={hintId}
-        onClick={onClick}
-      >
-        {label}
-      </Button>
-      <Text id={hintId} textStyle='caption' color='fg.subtle'>
-        {hint}
-      </Text>
-    </Box>
   )
 }
