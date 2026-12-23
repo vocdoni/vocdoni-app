@@ -1265,6 +1265,7 @@
         "restored_other": "Los {{count}} miembros que cambió esta importación recuperan los datos que tenían.",
         "title": "¿Deshacer esta importación?",
         "unconfirmed": "No hemos podido confirmar si esta importación se ha deshecho. Vuelve a cargar la página para ver su estado actual.",
+        "until": "Puedes deshacerla hasta el {{when}}.",
         "warning": "Si algún miembro se ha editado desde entonces, o ya tiene su papeleta en una votación en curso, no se puede deshacer y no cambia nada."
       },
       "undone": {
@@ -1299,6 +1300,15 @@
         "too_many_rows": "Este archivo tiene más de {{rows}} filas. Divídelo en archivos más pequeños e impórtalos uno a uno.",
         "untitled_column": "Columna {{letter}}"
       }
+    },
+    "import_view": {
+      "meta": "{{file}} · {{time}}",
+      "none_added": "Esta importación no ha añadido ningún miembro.",
+      "title": "Importación del {{date}}",
+      "title_loading": "Importación",
+      "to_review_one": "{{count}} por revisar",
+      "to_review_many": "{{count}} por revisar",
+      "to_review_other": "{{count}} por revisar"
     },
     "labels": {
       "bulk": {
@@ -1418,7 +1428,6 @@
     },
     "review": {
       "added_as_new": "El miembro se ha añadido como miembro nuevo.",
-      "added_by": "Añadidos por {{file}}",
       "already_answered": "Alguien ya lo ha respondido.",
       "answer_error": "No se ha podido guardar tu respuesta. Vuelve a intentarlo.",
       "answer_new": "No, añadirlo como miembro nuevo",
@@ -1443,9 +1452,6 @@
       "error_members_limit": "Tu organización ha alcanzado su límite de miembros, así que no se puede añadir este miembro.",
       "error_publishing": "Un proceso de votación al que se uniría este miembro se está publicando ahora mismo. Espera un momento y responde de nuevo.",
       "error_would_duplicate": "Otro miembro de un censo acabaría con los mismos datos de acceso. Cambia uno de ellos y responde de nuevo.",
-      "import_title": "Miembros añadidos por una importación",
-      "import_title_none": "Esta importación no ha añadido ningún miembro",
-      "import_title_none_file": "{{file}} no ha añadido ningún miembro",
       "in_file": "En el archivo",
       "in_list": "En tu lista",
       "intro": "Ninguno de estos cambia tu lista hasta que digas qué hacer.",
@@ -1473,7 +1479,6 @@
       "review_named": "Revisar a {{name}}",
       "same": "Igual",
       "sheet_source_file": "Del archivo {{file}}",
-      "show_all": "Mostrar todos los miembros",
       "source_position": "Miembro {{position}} de la importación",
       "title": "Por revisar",
       "updated_from_file": "El miembro se ha actualizado con el archivo.",
@@ -1553,6 +1558,9 @@
     "title": "Menú"
   },
   "name": "Nombre",
+  "navigation": {
+    "breadcrumb": "Ruta de navegación"
+  },
   "need_help": {
     "description": "¿Necesitas ayuda con tu primer proceso de votación? Mira este tutorial o programa una llamada.",
     "title": "Primeros pasos"

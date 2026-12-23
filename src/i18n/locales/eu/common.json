@@ -1191,6 +1191,7 @@
         "restored_other": "Inportazio honek aldatutako {{count}} kideek lehen zituzten datuak berreskuratuko dituzte.",
         "title": "Inportazio hau desegin?",
         "unconfirmed": "Ezin izan dugu baieztatu inportazio hau desegin den. Kargatu berriro orria uneko egoera ikusteko.",
+        "until": "Desegin dezakezu {{when}} arte.",
         "warning": "Kideren bat ordutik editatu bada, edo dagoeneko boto-papera badu abian dagoen botazio batean, desegitea ukatu egingo da eta ez da ezer aldatuko."
       },
       "undone": {
@@ -1221,6 +1222,14 @@
         "too_many_rows": "Fitxategi honek {{rows}} errenkada baino gehiago ditu. Zatitu fitxategi txikiagotan eta inportatu banan-banan.",
         "untitled_column": "{{letter}} zutabea"
       }
+    },
+    "import_view": {
+      "meta": "{{file}} · {{time}}",
+      "none_added": "Inportazio honek ez du kiderik gehitu.",
+      "title": "{{date}}ko inportazioa",
+      "title_loading": "Inportazioa",
+      "to_review_one": "{{count}} berrikusteko",
+      "to_review_other": "{{count}} berrikusteko"
     },
     "labels": {
       "bulk": {
@@ -1330,7 +1339,6 @@
     },
     "review": {
       "added_as_new": "Kidea kide berri gisa gehitu da.",
-      "added_by": "{{file}} fitxategiak gehituak",
       "already_answered": "Norbaitek dagoeneko erantzun dio honi.",
       "answer_error": "Ezin izan da zure erantzuna gorde. Saiatu berriro.",
       "answer_new": "Ez, gehitu kide berri gisa",
@@ -1354,9 +1362,6 @@
       "error_members_limit": "Zure erakundeak kide-muga bete du, beraz kide hau ezin da gehitu.",
       "error_publishing": "Kide hau sartuko litzatekeen boto-ematearen prozesua une honetan argitaratzen ari da. Itxaron apur bat, eta erantzun berriro.",
       "error_would_duplicate": "Errolda bateko beste kide batek sarbide-datu berberak izango lituzke. Aldatu horietako bat eta erantzun berriro.",
-      "import_title": "Inportazio batek gehitutako kideak",
-      "import_title_none": "Inportazio honek ez du kiderik gehitu",
-      "import_title_none_file": "{{file}} fitxategiak ez du kiderik gehitu",
       "in_file": "Fitxategian",
       "in_list": "Zure zerrendan",
       "intro": "Hauetako batek ere ez du zure zerrenda aldatuko zer egin esan arte.",
@@ -1383,7 +1388,6 @@
       "review_named": "Berrikusi {{name}}",
       "same": "Berdina",
       "sheet_source_file": "{{file}} fitxategitik",
-      "show_all": "Erakutsi kide guztiak",
       "source_position": "Inportazioko {{position}}. kidea",
       "title": "Berrikusteko",
       "updated_from_file": "Kidea fitxategitik eguneratu da.",
@@ -1454,6 +1458,9 @@
     "title": "Menua"
   },
   "name": "Izena",
+  "navigation": {
+    "breadcrumb": "Nabigazio-bidea"
+  },
   "need_help": {
     "description": "Laguntza behar duzu zure lehen bozketa-prozesuarekin? Ikusi tutorial hau edo antolatu dei bat.",
     "title": "Lehen urratsak"

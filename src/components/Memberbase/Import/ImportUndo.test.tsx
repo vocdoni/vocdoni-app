@@ -62,6 +62,16 @@ describe('ImportUndo', () => {
     expect(mocks.undo.start).toHaveBeenCalledTimes(1)
   })
 
+  it('says the window closes at the end of a header, and opens the dialog from its button', async () => {
+    const user = userEvent.setup()
+    render(<ImportUndo record={record()} undo={mocks.undo} hadLabels={false} layout='header' />)
+
+    expect(screen.getByText(/^It can be undone until/)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Undo this import' }))
+
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
+  })
+
   it('offers no undo once the window has passed', () => {
     render(
       <ImportUndo

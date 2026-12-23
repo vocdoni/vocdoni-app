@@ -1,15 +1,17 @@
-import { Button, Flex, Heading, Icon, Text, chakra } from '@chakra-ui/react'
+import { Button, Flex, Heading, Icon, Link, Text } from '@chakra-ui/react'
 import { type ReactNode, type Ref, useId } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useOutletContext } from 'react-router'
+import { Link as RouterLink, useOutletContext } from 'react-router'
+import { Breadcrumb } from '~components/ui/Breadcrumb'
 import { useImportRecord } from '~src/queries/member-imports'
 import { useAllGroups } from '~src/queries/groups'
 import { useLabels } from '~src/queries/labels'
 import { ForwardIcon } from '~theme/icons'
 import { MemberbaseTabsContext } from '..'
+import { membersListPath, membersReviewPath } from '../membersHandoff'
 import { CensusVotesPopover } from './CensusVotesPopover'
 import { conditionLabel } from './conditionLabels'
-import { useCensusParam, useGoToFirstPage, useImportId, useMemberFilters, useReviewView } from './membersNavigation'
+import { useCensusParam, useImportId, useMemberFilters, useReviewView } from './membersNavigation'
 import { useNavigateToVote } from './useNavigateToVote'
 
 type ViewHeaderProps = {
@@ -19,10 +21,12 @@ type ViewHeaderProps = {
   children: ReactNode
   // Focus goes here when a view closes its sheet and has nothing left to return to
   headingRef?: Ref<HTMLHeadingElement>
+  // At the end of the header row: an import's undo
+  actions?: ReactNode
 }
 
 // The title of the list on screen (the census, else all members) with its count and the vote it leads to.
-export const ViewHeader = ({ count, children, headingRef }: ViewHeaderProps) => {
+export const ViewHeader = ({ count, children, headingRef, actions }: ViewHeaderProps) => {
   const { t, i18n } = useTranslation()
   const { censusId } = useCensusParam()
   const { data: groups } = useAllGroups()
@@ -31,7 +35,6 @@ export const ViewHeader = ({ count, children, headingRef }: ViewHeaderProps) => 
   const isReview = useReviewView()
   const importId = useImportId()
   const { data: importRecord } = useImportRecord(importId)
-  const goToFirstPage = useGoToFirstPage()
   const { debouncedSearch } = useOutletContext<MemberbaseTabsContext>()
   const navigateToVote = useNavigateToVote()
   const census = censusId ? groups?.censuses.find((group) => group.id === censusId) : undefined
@@ -49,20 +52,27 @@ export const ViewHeader = ({ count, children, headingRef }: ViewHeaderProps) => 
   const isEmptyCensus = !!census && census.membersCount === 0
   const emptyHintId = useId()
   const votesChip = voteGroupId && !hideVote ? <CensusVotesPopover groupId={voteGroupId} /> : null
+  // The import's date and time, in the page's language; the record may still be loading
+  const importDate = importRecord
+    ? new Intl.DateTimeFormat(i18n.language, { day: 'numeric', month: 'long' }).format(new Date(importRecord.createdAt))
+    : undefined
+  const importTime = importRecord
+    ? new Intl.DateTimeFormat(i18n.language, { timeStyle: 'short' }).format(new Date(importRecord.createdAt))
+    : undefined
   const importFile = importRecord?.source?.name
-  // An import that added nobody has no member to list under its title, so the title says so
-  const noneAdded = importRecord?.added === 0
   // ph-no-capture: the file name can be personal
-  const importTitle = importFile ? (
-    <chakra.span className='ph-no-capture'>
-      {noneAdded
-        ? t('members.review.import_title_none_file', { defaultValue: '{{file}} added no members', file: importFile })
-        : t('members.review.added_by', { defaultValue: 'Added by {{file}}', file: importFile })}
-    </chakra.span>
-  ) : noneAdded ? (
-    t('members.review.import_title_none', { defaultValue: 'This import added no members' })
-  ) : (
-    t('members.review.import_title', { defaultValue: 'Members added by an import' })
+  const importMeta = importFile
+    ? t('members.import_view.meta', { defaultValue: '{{file}} · {{time}}', file: importFile, time: importTime })
+    : importTime
+  const importTitle = importRecord
+    ? t('members.import_view.title', { defaultValue: 'Import of {{date}}', date: importDate })
+    : t('members.import_view.title_loading', { defaultValue: 'Import' })
+  const reviewLink = importId && importRecord && importRecord.review > 0 && (
+    <Link asChild variant='row-action'>
+      <RouterLink to={membersReviewPath}>
+        {t('members.import_view.to_review', { defaultValue: '{{count}} to review', count: importRecord.review })}
+      </RouterLink>
+    </Link>
   )
 
   return (
@@ -74,6 +84,12 @@ export const ViewHeader = ({ count, children, headingRef }: ViewHeaderProps) => 
       mb='3.5'
     >
       <Flex direction='column' gap='1'>
+        {importId && (
+          <Breadcrumb
+            label={t('navigation.breadcrumb', { defaultValue: 'Breadcrumb' })}
+            items={[{ label: t('memberbase.members.title', { defaultValue: 'All members' }), to: membersListPath }]}
+          />
+        )}
         <Heading as='h2' ref={headingRef} tabIndex={-1} textStyle='view-title'>
           {isReview
             ? t('members.review.title', { defaultValue: 'To review' })
@@ -84,23 +100,28 @@ export const ViewHeader = ({ count, children, headingRef }: ViewHeaderProps) => 
                   ? new Intl.ListFormat(i18n.language, { type: 'conjunction' }).format(filterNames)
                   : t('memberbase.members.title', { defaultValue: 'All members' })))}
         </Heading>
-        {(count || votesChip) && (
+        {importRecord && (
+          <Flex direction='column'>
+            <Text textStyle='body-sm' color='fg.subtle' className='ph-no-capture'>
+              {importMeta}
+            </Text>
+            {importRecord.added === 0 && (
+              <Text textStyle='body-sm' color='fg.subtle'>
+                {t('members.import_view.none_added', { defaultValue: 'This import added no members.' })}
+              </Text>
+            )}
+          </Flex>
+        )}
+        {(count || reviewLink || votesChip) && (
           <Flex align='center' gap='3' flexWrap='wrap'>
             {count}
+            {reviewLink}
             {votesChip}
           </Flex>
         )}
         {children}
-        {importId && (
-          <Button
-            variant='text-action'
-            alignSelf='flex-start'
-            onClick={() => goToFirstPage((params) => params.delete('import'))}
-          >
-            {t('members.review.show_all', { defaultValue: 'Show all members' })}
-          </Button>
-        )}
       </Flex>
+      {actions}
       {voteGroupId && !hideVote && (
         <Flex align='center' gap='3' flexWrap='wrap'>
           {isEmptyCensus && (

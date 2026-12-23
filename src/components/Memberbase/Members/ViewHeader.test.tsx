@@ -1,6 +1,7 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createTestMemoryRouter, render, TestRouterProvider } from '~src/test-utils'
+import { membersListPath, membersReviewPath } from '../membersHandoff'
 import { ViewHeader } from './ViewHeader'
 
 vi.mock('react-router', async (importOriginal) => ({
@@ -17,7 +18,7 @@ vi.mock('~src/queries/labels', () => ({ useLabels: () => ({ data: undefined }) }
 vi.mock('./useNavigateToVote', () => ({ useNavigateToVote: () => vi.fn() }))
 
 const importRecord = vi.hoisted(() => ({
-  data: undefined as { source?: { name: string }; added?: number } | undefined,
+  data: undefined as { source?: { name: string }; added?: number; review?: number; createdAt?: string } | undefined,
 }))
 
 vi.mock('~src/queries/member-imports', async (importOriginal) => ({
@@ -34,36 +35,47 @@ const renderHeader = (search: string) => {
 }
 
 describe('ViewHeader titles', () => {
-  it('keeps the import title when the record has no file name', () => {
-    importRecord.data = {}
+  it('titles an import with its date, and names its file and time under the title', () => {
+    importRecord.data = { source: { name: 'socis.xlsx' }, added: 3, review: 0, createdAt: '2026-12-15T12:00:00Z' }
     renderHeader('?import=imp1')
 
-    expect(screen.getByRole('heading', { name: 'Members added by an import' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Import of December 15' })).toBeInTheDocument()
+    expect(screen.getByText(/^socis\.xlsx · /)).toBeInTheDocument()
+    expect(screen.queryByText(/Added by/)).not.toBeInTheDocument()
   })
 
-  it('titles the import filter with its file once the record loads, and a way back to all members', async () => {
+  it('links back to all members from an import, and drops the "Show all members" button', async () => {
     const user = userEvent.setup()
-    importRecord.data = { source: { name: 'socis.xlsx' } }
+    importRecord.data = { source: { name: 'socis.xlsx' }, added: 3, review: 0, createdAt: '2026-12-15T12:00:00Z' }
     const router = renderHeader('?import=imp1&labels=l1')
 
-    expect(screen.getByRole('heading', { name: 'Added by socis.xlsx' })).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Show all members' }))
+    expect(screen.queryByRole('button', { name: 'Show all members' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('link', { name: 'All members' }))
 
-    expect(router.state.location.search).toBe('?labels=l1')
+    expect(router.state.location.pathname).toBe(membersListPath)
+    expect(router.state.location.search).toBe('')
   })
 
-  it('titles an import that added no members with its file, and says so', () => {
-    importRecord.data = { source: { name: 'socis.xlsx' }, added: 0 }
+  it('links the members to review of an import to the queue', () => {
+    importRecord.data = { source: { name: 'socis.xlsx' }, added: 3, review: 8, createdAt: '2026-12-15T12:00:00Z' }
     renderHeader('?import=imp1')
 
-    expect(screen.getByRole('heading', { name: 'socis.xlsx added no members' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '8 to review' })).toHaveAttribute('href', membersReviewPath)
   })
 
-  it('keeps the import title while its record is not there', () => {
+  it('says an import that added no members so, under its title', () => {
+    importRecord.data = { source: { name: 'socis.xlsx' }, added: 0, review: 0, createdAt: '2026-12-15T12:00:00Z' }
+    renderHeader('?import=imp1')
+
+    expect(screen.getByRole('heading', { name: 'Import of December 15' })).toBeInTheDocument()
+    expect(screen.getByText('This import added no members.')).toBeInTheDocument()
+  })
+
+  it('titles the import while its record is loading', () => {
     importRecord.data = undefined
     renderHeader('?import=imp1')
 
-    expect(screen.getByRole('heading', { name: 'Members added by an import' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Import' })).toBeInTheDocument()
   })
 
   it('titles the review queue, with no vote to create from it', () => {

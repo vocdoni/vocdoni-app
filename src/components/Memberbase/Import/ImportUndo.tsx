@@ -1,4 +1,4 @@
-import { Alert, Box, Button, Icon, Text } from '@chakra-ui/react'
+import { Alert, Button, Flex, Icon, Text } from '@chakra-ui/react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useToast } from '~components/Toast'
@@ -19,6 +19,8 @@ type ImportUndoProps = {
   hadLabels: boolean
   /** The end of the undo window from `useUndoableUntil`: a caller that has it passes it, so the clock runs once */
   undoableUntil?: string | null
+  /** `header` puts the sentence and the button at the end of a page header, `line` under the content */
+  layout?: 'line' | 'header'
 }
 
 type ImportUndoLineProps = Omit<ImportUndoProps, 'undoableUntil'> & { undoableUntil: string | null }
@@ -41,7 +43,7 @@ export const useUndoableUntil = (record: ImportRecord | undefined, undo: ImportU
   return !undoClosed && revertibleUntil && now < Date.parse(revertibleUntil) ? revertibleUntil : null
 }
 
-const ImportUndoLine = ({ record, undo, hadLabels, undoableUntil }: ImportUndoLineProps) => {
+const ImportUndoLine = ({ record, undo, hadLabels, undoableUntil, layout = 'line' }: ImportUndoLineProps) => {
   const { t, i18n } = useTranslation()
   const [undoOpen, setUndoOpen] = useState(false)
   // The dialog closes once the undo has an outcome: a refusal or a failure is shown in place, and a retry reopens it
@@ -105,38 +107,57 @@ const ImportUndoLine = ({ record, undo, hadLabels, undoableUntil }: ImportUndoLi
     }
   }
 
+  const when = undoableUntil
+    ? new Intl.DateTimeFormat(i18n.language, { dateStyle: 'long', timeStyle: 'short' }).format(new Date(undoableUntil))
+    : null
+  const undoButton = (
+    <Button size='sm' variant='outline' onClick={() => setUndoOpen(true)}>
+      <Icon as={ResetIcon} />
+      {t('members.import.undo.open', { defaultValue: 'Undo this import' })}
+    </Button>
+  )
+  const dialog = record && (
+    <UndoImportDialog
+      // A retry from the alert has no confirmation: its pending run shows here
+      open={undoOpen || undo.state.status === 'pending'}
+      onOpenChange={({ open }) => setUndoOpen(open)}
+      record={record}
+      hadLabels={hadLabels}
+      pending={undo.state.status === 'pending'}
+      onConfirm={undo.start}
+    />
+  )
+
+  if (layout === 'header')
+    return (
+      <Flex direction='column' align='flex-end' gap='2' textAlign='end'>
+        {undoFailure()}
+        {when && (
+          <>
+            <Text textStyle='body-sm' color='fg.subtle'>
+              {t('members.import.undo.until', { when, defaultValue: 'It can be undone until {{when}}.' })}
+            </Text>
+            {undoButton}
+          </>
+        )}
+        {dialog}
+      </Flex>
+    )
+
   return (
     <>
       {undoFailure()}
 
-      {undoableUntil && (
+      {when && (
         <Footnote display='flex' alignItems='center' justifyContent='space-between' gap='3' flexWrap='wrap' pt='4'>
           <Text>
-            {t('members.import.undo.line', {
-              when: new Intl.DateTimeFormat(i18n.language, { dateStyle: 'long', timeStyle: 'short' }).format(
-                new Date(undoableUntil)
-              ),
-              defaultValue: 'Wrong file? You can undo it until {{when}}.',
-            })}
+            {t('members.import.undo.line', { when, defaultValue: 'Wrong file? You can undo it until {{when}}.' })}
           </Text>
-          <Button size='sm' variant='outline' onClick={() => setUndoOpen(true)}>
-            <Icon as={ResetIcon} />
-            {t('members.import.undo.open', { defaultValue: 'Undo this import' })}
-          </Button>
+          {undoButton}
         </Footnote>
       )}
 
-      {record && (
-        <UndoImportDialog
-          // A retry from the alert has no confirmation: its pending run shows here
-          open={undoOpen || undo.state.status === 'pending'}
-          onOpenChange={({ open }) => setUndoOpen(open)}
-          record={record}
-          hadLabels={hadLabels}
-          pending={undo.state.status === 'pending'}
-          onConfirm={undo.start}
-        />
-      )}
+      {dialog}
     </>
   )
 }
@@ -185,9 +206,6 @@ export const ImportViewUndo = ({ importId, onDone }: ImportViewUndoProps) => {
   if (!inFlow && undoStatus !== 'pending') return null
 
   return (
-    // The dialog is a portal, so without a line or an alert the box takes no room
-    <Box mb={inFlow ? '4' : undefined}>
-      <ImportUndo record={record.data} undo={undo} hadLabels={hadLabels} undoableUntil={undoableUntil} />
-    </Box>
+    <ImportUndo record={record.data} undo={undo} hadLabels={hadLabels} undoableUntil={undoableUntil} layout='header' />
   )
 }

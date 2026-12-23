@@ -1191,6 +1191,7 @@
         "restored_other": "The {{count}} members this import changed get back the data they had.",
         "title": "Undo this import?",
         "unconfirmed": "We could not confirm whether this import was undone. Reload the page to see its current state.",
+        "until": "It can be undone until {{when}}.",
         "warning": "If a member was edited since, or already has their ballot in a vote in progress, the undo is refused and nothing changes."
       },
       "undone": {
@@ -1221,6 +1222,14 @@
         "too_many_rows": "This file has more than {{rows}} rows. Split it into smaller files and import each one.",
         "untitled_column": "Column {{letter}}"
       }
+    },
+    "import_view": {
+      "meta": "{{file}} · {{time}}",
+      "none_added": "This import added no members.",
+      "title": "Import of {{date}}",
+      "title_loading": "Import",
+      "to_review_one": "{{count}} to review",
+      "to_review_other": "{{count}} to review"
     },
     "labels": {
       "bulk": {
@@ -1330,7 +1339,6 @@
     },
     "review": {
       "added_as_new": "The member was added as a new member.",
-      "added_by": "Added by {{file}}",
       "already_answered": "Someone already answered this one.",
       "answer_error": "Could not save your answer. Try again.",
       "answer_new": "No, add them as a new member",
@@ -1354,9 +1362,6 @@
       "error_members_limit": "Your organization has reached its member limit, so this member cannot be added.",
       "error_publishing": "A vote this member would join is being published right now. Wait a moment, then answer again.",
       "error_would_duplicate": "Another member of a census would end up with the same sign-in details. Change one of them, then answer again.",
-      "import_title": "Members added by an import",
-      "import_title_none": "This import added no members",
-      "import_title_none_file": "{{file}} added no members",
       "in_file": "In the file",
       "in_list": "In your list",
       "intro": "None of these changes your list until you say what to do.",
@@ -1383,7 +1388,6 @@
       "review_named": "Review {{name}}",
       "same": "Same",
       "sheet_source_file": "From {{file}}",
-      "show_all": "Show all members",
       "source_position": "Member {{position}} of the import",
       "title": "To review",
       "updated_from_file": "The member was updated from the file.",
@@ -1454,6 +1458,9 @@
     "title": "Menu"
   },
   "name": "Name",
+  "navigation": {
+    "breadcrumb": "Breadcrumb"
+  },
   "need_help": {
     "description": "Do you need some help with your first voting process? Watch this tutorial or schedule a call.",
     "title": "First steps"

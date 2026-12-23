@@ -859,6 +859,12 @@ describe('MembersTable toolbar and rows', () => {
     expect(screen.queryByRole('button', { name: 'More actions' })).not.toBeInTheDocument()
   })
 
+  it('offers no add menu on an import, which lists only the members it added', () => {
+    renderMembers('/admin/memberbase/members/1?import=i1')
+
+    expect(screen.queryByRole('button', { name: 'Add members' })).not.toBeInTheDocument()
+  })
+
   it('deletes a tracked import by the ids of every page it selects, never the whole organization', async () => {
     matchState.matching = 30
     matchState.ids = Array.from({ length: 30 }, (_, index) => `m${index}`)

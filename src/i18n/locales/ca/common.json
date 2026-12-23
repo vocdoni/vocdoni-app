@@ -1265,6 +1265,7 @@
         "restored_other": "Els {{count}} membres que va canviar aquesta importació recuperen les dades que tenien.",
         "title": "Vols desfer aquesta importació?",
         "unconfirmed": "No hem pogut confirmar si aquesta importació s'ha desfet. Torna a carregar la pàgina per veure'n l'estat actual.",
+        "until": "Es pot desfer fins al {{when}}.",
         "warning": "Si algun membre s'ha editat des de llavors, o ja té la papereta d'una votació en marxa, no es pot desfer i no canvia res."
       },
       "undone": {
@@ -1299,6 +1300,15 @@
         "too_many_rows": "Aquest fitxer té més de {{rows}} files. Divideix-lo en fitxers més petits i importa'ls d'un en un.",
         "untitled_column": "Columna {{letter}}"
       }
+    },
+    "import_view": {
+      "meta": "{{file}} · {{time}}",
+      "none_added": "Aquesta importació no ha afegit cap membre.",
+      "title": "Importació del {{date}}",
+      "title_loading": "Importació",
+      "to_review_one": "{{count}} per revisar",
+      "to_review_many": "{{count}} per revisar",
+      "to_review_other": "{{count}} per revisar"
     },
     "labels": {
       "bulk": {
@@ -1418,7 +1428,6 @@
     },
     "review": {
       "added_as_new": "S'ha afegit el membre com a membre nou.",
-      "added_by": "Afegits per {{file}}",
       "already_answered": "Algú ja l'ha respost.",
       "answer_error": "No s'ha pogut desar la teva resposta. Torna-ho a provar.",
       "answer_new": "No, afegeix-lo com a membre nou",
@@ -1443,9 +1452,6 @@
       "error_members_limit": "La teva organització ha arribat al límit de membres, així que no es pot afegir aquest membre.",
       "error_publishing": "Un procés de votació al qual s'uniria aquest membre s'està publicant ara mateix. Espera un moment i torna a respondre.",
       "error_would_duplicate": "Un altre membre d'un cens acabaria amb les mateixes dades d'accés. Canvia'n un dels dos i torna a respondre.",
-      "import_title": "Membres afegits per una importació",
-      "import_title_none": "Aquesta importació no ha afegit cap membre",
-      "import_title_none_file": "{{file}} no ha afegit cap membre",
       "in_file": "Al fitxer",
       "in_list": "A la teva llista",
       "intro": "Cap d'aquests canvia la teva llista fins que diguis què cal fer.",
@@ -1473,7 +1479,6 @@
       "review_named": "Revisa {{name}}",
       "same": "Igual",
       "sheet_source_file": "Del fitxer {{file}}",
-      "show_all": "Mostra tots els membres",
       "source_position": "Membre {{position}} de la importació",
       "title": "Per revisar",
       "updated_from_file": "El membre s'ha actualitzat amb el fitxer.",
@@ -1553,6 +1558,9 @@
     "title": "Menú"
   },
   "name": "Nom",
+  "navigation": {
+    "breadcrumb": "Ruta de navegació"
+  },
   "need_help": {
     "description": "Necessites ajuda amb el teu primer procés de votació? Mira aquest tutorial o programa una trucada.",
     "title": "Primers passos"
