@@ -1228,6 +1228,7 @@
     "import_view": {
       "meta": "<figure>{{file}}</figure> · {{time}}",
       "none_added": "Inportazio honek ez du kiderik gehitu.",
+      "review_all": "Ikusi guztiak berrikusteko",
       "title": "Inportazioa: {{date}}",
       "title_loading": "Inportazioa",
       "to_review_one": "{{count}} berrikusteko",

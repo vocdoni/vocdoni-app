@@ -1306,6 +1306,7 @@
     "import_view": {
       "meta": "<figure>{{file}}</figure> · {{time}}",
       "none_added": "Aquesta importació no ha afegit cap membre.",
+      "review_all": "Mostra-ho tot per revisar",
       "title": "Importació del {{date}}",
       "title_loading": "Importació",
       "to_review_one": "{{count}} per revisar",

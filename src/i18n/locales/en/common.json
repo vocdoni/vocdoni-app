@@ -1228,6 +1228,7 @@
     "import_view": {
       "meta": "<figure>{{file}}</figure> · {{time}}",
       "none_added": "This import added no members.",
+      "review_all": "Show all to review",
       "title": "Import of {{date}}",
       "title_loading": "Import",
       "to_review_one": "{{count}} to review",

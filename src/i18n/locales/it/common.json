@@ -1306,6 +1306,7 @@
     "import_view": {
       "meta": "<figure>{{file}}</figure> · {{time}}",
       "none_added": "Questa importazione non ha aggiunto membri.",
+      "review_all": "Mostra tutto da verificare",
       "title": "Importazione del {{date}}",
       "title_loading": "Importazione",
       "to_review_one": "{{count}} da rivedere",

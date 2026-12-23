@@ -1228,6 +1228,7 @@
     "import_view": {
       "meta": "<figure>{{file}}</figure> · {{time}}",
       "none_added": "Αυτή η εισαγωγή δεν πρόσθεσε μέλη.",
+      "review_all": "Εμφάνιση όλων προς έλεγχο",
       "title": "Εισαγωγή της {{date}}",
       "title_loading": "Εισαγωγή",
       "to_review_one": "{{count}} προς έλεγχο",
