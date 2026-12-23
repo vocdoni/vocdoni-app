@@ -67,18 +67,15 @@ describe('AnnouncementBanner', () => {
     expect(description?.textContent).toContain('<img src=x onerror=alert(1)>')
   })
 
-  it('sanitizes javascript: URLs in Markdown links', () => {
+  it('renders Markdown links with a javascript: URL as plain text', () => {
     const jsLinkAnnouncement = JSON.stringify({
       status: 'warning',
       message: '[Click here](javascript:alert(1))',
       lsKey: 'test.js-url',
     })
 
-    const { container } = renderBanner(jsLinkAnnouncement)
+    renderBanner(jsLinkAnnouncement)
 
-    const description = container.querySelector('.chakra-alert__description')
-    expect(description).not.toBeNull()
-    const anchor = description?.querySelector('a')
-    expect(anchor?.getAttribute('href') ?? '').not.toMatch(/^javascript:/i)
+    expect(screen.getByText('Click here').closest('a')).toBeNull()
   })
 })
