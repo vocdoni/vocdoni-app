@@ -40,7 +40,7 @@ describe('ViewHeader titles', () => {
     renderHeader('?import=imp1')
 
     expect(screen.getByRole('heading', { name: 'Import of December 15' })).toBeInTheDocument()
-    expect(screen.getByText(/^socis\.xlsx · /)).toBeInTheDocument()
+    expect(screen.getByText('socis.xlsx').closest('p')).toHaveTextContent('socis.xlsx · ')
     expect(screen.queryByText(/Added by/)).not.toBeInTheDocument()
   })
 

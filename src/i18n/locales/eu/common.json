@@ -1227,9 +1227,9 @@
       }
     },
     "import_view": {
-      "meta": "{{file}} · {{time}}",
+      "meta": "<figure>{{file}}</figure> · {{time}}",
       "none_added": "Inportazio honek ez du kiderik gehitu.",
-      "title": "{{date}}ko inportazioa",
+      "title": "Inportazioa: {{date}}",
       "title_loading": "Inportazioa",
       "to_review_one": "{{count}} berrikusteko",
       "to_review_other": "{{count}} berrikusteko"

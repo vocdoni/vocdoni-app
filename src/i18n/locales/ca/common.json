@@ -1307,7 +1307,7 @@
       }
     },
     "import_view": {
-      "meta": "{{file}} · {{time}}",
+      "meta": "<figure>{{file}}</figure> · {{time}}",
       "none_added": "Aquesta importació no ha afegit cap membre.",
       "title": "Importació del {{date}}",
       "title_loading": "Importació",

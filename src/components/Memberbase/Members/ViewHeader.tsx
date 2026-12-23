@@ -1,6 +1,6 @@
 import { Button, Flex, Heading, Icon, Link, Text } from '@chakra-ui/react'
 import { type ReactNode, type Ref, useId } from 'react'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { Link as RouterLink, useOutletContext } from 'react-router'
 import { Breadcrumb } from '~components/ui/Breadcrumb'
 import { useImportRecord } from '~src/queries/member-imports'
@@ -60,10 +60,6 @@ export const ViewHeader = ({ count, children, headingRef, actions }: ViewHeaderP
     ? new Intl.DateTimeFormat(i18n.language, { timeStyle: 'short' }).format(new Date(importRecord.createdAt))
     : undefined
   const importFile = importRecord?.source?.name
-  // ph-no-capture: the file name can be personal
-  const importMeta = importFile
-    ? t('members.import_view.meta', { defaultValue: '{{file}} · {{time}}', file: importFile, time: importTime })
-    : importTime
   const importTitle = importRecord
     ? t('members.import_view.title', { defaultValue: 'Import of {{date}}', date: importDate })
     : t('members.import_view.title_loading', { defaultValue: 'Import' })
@@ -102,8 +98,18 @@ export const ViewHeader = ({ count, children, headingRef, actions }: ViewHeaderP
         </Heading>
         {importRecord && (
           <Flex direction='column'>
+            {/* ph-no-capture: the file name can be personal */}
             <Text textStyle='body-sm' color='fg.subtle' className='ph-no-capture'>
-              {importMeta}
+              {importFile ? (
+                <Trans
+                  i18nKey='members.import_view.meta'
+                  defaults='<figure>{{file}}</figure> · {{time}}'
+                  values={{ file: importFile, time: importTime }}
+                  components={{ figure: <Text as='span' textStyle='figure' color='fg' /> }}
+                />
+              ) : (
+                importTime
+              )}
             </Text>
             {importRecord.added === 0 && (
               <Text textStyle='body-sm' color='fg.subtle'>
