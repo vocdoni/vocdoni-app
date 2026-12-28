@@ -67,6 +67,11 @@ const ImportUndoLine = ({ record, undo, hadLabels, undoableUntil, layout = 'line
                 <RevertRefusalMessage refusal={undo.state.refusal} />
               </Alert.Description>
             </Alert.Content>
+            {undo.state.canRetry && (
+              <Button size='sm' variant='outline' onClick={undo.start}>
+                {t('common.retry', { defaultValue: 'Try again' })}
+              </Button>
+            )}
           </Alert.Root>
         )
       case 'failed':

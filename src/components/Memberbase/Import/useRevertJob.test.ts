@@ -178,6 +178,25 @@ describe('useRevertJob', () => {
     expect((await renderRead()).result.current.state).toEqual({ status: 'refused', refusal })
   })
 
+  it.each([
+    [40173, { kind: 'signedFor' }],
+    [50302, { kind: 'busy' }],
+    [40914, { kind: 'busy' }],
+  ])('refuses error %i on a revertFailed record, and keeps the retry offered', async (code, refusal) => {
+    mocks.revert.error = apiError(code)
+    mocks.record.data = { status: 'revertFailed', revertibleUntil: new Date().toISOString() }
+    expect((await renderRead()).result.current.state).toEqual({ status: 'refused', refusal, canRetry: true })
+  })
+
+  it('refuses a clearing refusal on a revertFailed record past the retry deadline, with no retry', async () => {
+    mocks.revert.error = apiError(40173)
+    mocks.record.data = {
+      status: 'revertFailed',
+      revertibleUntil: new Date(Date.now() - 8 * 24 * 60 * 60 * 1000).toISOString(),
+    }
+    expect((await renderRead()).result.current.state).toEqual({ status: 'refused', refusal: { kind: 'signedFor' } })
+  })
+
   it('keeps the members edited since the import in a refusal', async () => {
     mocks.revert.error = apiError(40913, { memberIds: ['m1', 'm2'] })
     expect((await renderRead()).result.current.state).toEqual({

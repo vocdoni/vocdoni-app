@@ -19,7 +19,8 @@ export type RevertState =
   | { status: 'expired' }
   // The job poll and the record cannot say whether the undo ran, so the page must be reloaded to see it
   | { status: 'unconfirmed' }
-  | { status: 'refused'; refusal: RevertRefusal }
+  // A refusal that can clear (a member signed for in a vote, the import busy) can be sent again on a revertFailed record
+  | { status: 'refused'; refusal: RevertRefusal; canRetry?: boolean }
 
 // A failed undo can be sent again until the retention after the undo window: ImportChangeRetention in saas-backend's
 // db/org_member_imports_types.go. The record's revertibleUntil is the window's end.
@@ -59,9 +60,13 @@ export const useRevertJob = (importId: string | null) => {
     if (revertError) {
       if (readFor !== attempt || recordStatus === 'reverting') return { status: 'pending' }
       if (recordStatus === 'reverted') return { status: 'done' }
-      if (recordStatus === 'revertFailed') return failedUndo()
       const refusal = revertErrorKind(revertError)
-      return refusal ? { status: 'refused', refusal } : { status: 'failed', canRetry: true }
+      // The backend answers these refusals before it changes the record, so the record's status says nothing about them
+      const clears = refusal?.kind === 'signedFor' || refusal?.kind === 'busy'
+      if (refusal && (recordStatus !== 'revertFailed' || clears))
+        return { status: 'refused', refusal, ...(canRetry && { canRetry: true }) }
+      if (recordStatus === 'revertFailed') return failedUndo()
+      return { status: 'failed', canRetry: true }
     }
     if (revert.isPending) return { status: 'pending' }
     // Without an attempt in this page, a record left revertFailed by an earlier page load is still a failed undo
