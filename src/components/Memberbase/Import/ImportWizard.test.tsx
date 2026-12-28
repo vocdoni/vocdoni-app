@@ -2120,7 +2120,7 @@ describe('MembersImport', () => {
 
       expect(await screen.findByRole('heading', { name: 'It could not be imported' })).toBeInTheDocument()
       expect(screen.getByText(/^The import failed and was rolled back, except these members\./)).toBeVisible()
-      expect(screen.getByText('Ada Lovelace')).toBeInTheDocument()
+      expect(screen.getByText('Ada Lovelace')).toHaveClass('ph-no-capture')
       expect(screen.queryByText(/65f0a1/)).toBeNull()
       expect(screen.queryByText(/Nothing has changed/)).toBeNull()
       expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument()
