@@ -30,7 +30,14 @@ import { MemberBulkActions } from './SelectionBar'
 import { useBulkSelection } from './useBulkSelection'
 import { MembersList, SortableColumnHeader } from './MembersTableView'
 import { MembersCardList } from './MembersCards'
-import { useCensusParam, useGoToFirstPage, useImportId, useMemberFilters, writeMemberSort } from './membersNavigation'
+import {
+  useCensusParam,
+  useGoToFirstPage,
+  useImportId,
+  useMemberFilters,
+  useReviewView,
+  writeMemberSort,
+} from './membersNavigation'
 import { MembersRangeSummary } from './MembersFooter'
 import { AddMembersMenu } from './MembersHeaderActions'
 import { DiscardChangesDialog, NEW_MEMBER, useOpenMember } from './MembersShared'
@@ -80,9 +87,13 @@ const MembersTable = () => {
   const { censusId } = useCensusParam()
   // A member refused for lack of voter places reopens in the new row, to be sent again
   const address = organization?.address
+  // Not in an import's or the review's view, where the add menu is hidden: the draft stays until the list opens it
+  const importId = useImportId()
+  const isReview = useReviewView()
+  const draftOpens = !importId && !isReview
   useEffect(() => {
-    if (address && hasMemberDraft(address, censusId)) openMember.openNew()
-  }, [address, censusId])
+    if (address && draftOpens && hasMemberDraft(address, censusId)) openMember.openNew()
+  }, [address, censusId, draftOpens])
   // The import page's "Add one member" card asks for the new row on arrival, once: a reload must not reopen it
   const asksToAdd = Boolean((location.state as AddMemberState | null)?.addMember)
   useEffect(() => {
@@ -93,7 +104,6 @@ const MembersTable = () => {
   const { data: summary } = useMembersSummary({ groupId: censusId ?? undefined })
   const total = summary?.total
   const { labels, conditions, isFiltered } = useMemberFilters()
-  const importId = useImportId()
   const searching = !!debouncedSearch || isFiltered || !!importId
   const listFilter: MemberFilter = {
     labels,

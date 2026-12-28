@@ -1464,6 +1464,23 @@ describe('MembersTable new member row', () => {
     expect(screen.getByLabelText(/^First name/)).toHaveValue('Grace')
   })
 
+  it('keeps a draft out of an import view and the review view, and opens it once the list is back', async () => {
+    saveMemberDraft({ organization: ORG, processId, censusId: undefined, values: { name: 'Grace' }, passwordHash: 'h' })
+    const view = renderMembers('/admin/memberbase/members/1?import=imp1')
+    expect(screen.queryByText('New member')).not.toBeInTheDocument()
+
+    await act(async () => {
+      await view.router.navigate('/admin/memberbase/members/1?view=review')
+    })
+    expect(screen.queryByText('New member')).not.toBeInTheDocument()
+
+    await act(async () => {
+      await view.router.navigate('/admin/memberbase/members/1')
+    })
+    expect(await screen.findByText('New member')).toBeInTheDocument()
+    expect(screen.getByLabelText(/^First name/)).toHaveValue('Grace')
+  })
+
   it('reopens a census draft only in that census view', async () => {
     saveMemberDraft({ organization: ORG, processId, censusId: 'c1', values: { name: 'Grace' }, passwordHash: 'h' })
     const view = renderMembers()
