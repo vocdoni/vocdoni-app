@@ -4,7 +4,6 @@ import { VocdoniApiError } from '@vocdoni/api-client'
 import { ReactNode } from 'react'
 import { saveMemberDraft, takeMemberDraft } from '~components/Memberbase/Members/memberDraft'
 import { AllProviders, createTestQueryClient } from '~src/test-utils'
-import { useToast } from '~components/Toast'
 import { OAUTH_ERROR_TOAST_ID, OAUTH_LINK_REQUIRED_TOAST_ID, OAUTH_LINKED_TOAST_ID } from './oauthToasts'
 import { useAuthProvider } from './useAuthProvider'
 
@@ -20,7 +19,13 @@ const draftFor = (organization: string) => ({
 })
 
 const addressesMock = vi.fn()
+const toastMock = Object.assign(vi.fn(), { close: vi.fn(), isActive: vi.fn() })
 let loginOptions: { onSuccess: (data: { token: string; expirity: string }) => void }
+
+vi.mock('~components/Toast', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('~components/Toast')>()
+  return { ...actual, useToast: () => toastMock }
+})
 
 vi.mock('~components/Auth/authQueries', () => ({
   useLogin: (options: typeof loginOptions) => {
@@ -102,9 +107,6 @@ describe('useAuthProvider logout', () => {
 })
 
 describe('useAuthProvider Google sign-in toasts', () => {
-  // vitest.setup.ts stubs useToast with one shared object
-  const close = vi.mocked(useToast().close)
-
   beforeEach(() => {
     vi.clearAllMocks()
     localStorage.clear()
@@ -116,7 +118,7 @@ describe('useAuthProvider Google sign-in toasts', () => {
 
     act(() => loginOptions.onSuccess({ token: 't', expirity: new Date(Date.now() + 3_600_000).toISOString() }))
 
-    expect(close.mock.calls).toEqual([[OAUTH_ERROR_TOAST_ID]])
+    expect(toastMock.close.mock.calls).toEqual([[OAUTH_ERROR_TOAST_ID]])
   })
 
   it('closes them all on logout', () => {
@@ -124,7 +126,11 @@ describe('useAuthProvider Google sign-in toasts', () => {
 
     act(() => result.current.logout())
 
-    expect(close.mock.calls.flat()).toEqual([OAUTH_ERROR_TOAST_ID, OAUTH_LINK_REQUIRED_TOAST_ID, OAUTH_LINKED_TOAST_ID])
+    expect(toastMock.close.mock.calls).toEqual([
+      [OAUTH_ERROR_TOAST_ID],
+      [OAUTH_LINK_REQUIRED_TOAST_ID],
+      [OAUTH_LINKED_TOAST_ID],
+    ])
   })
 })
 
