@@ -13,6 +13,7 @@ import { AnalyticsEvent, AnalyticsEvents, OAUTH_CALLBACK_DONE_EVENT, rememberSig
 import { safeAppPath } from '~utils/url'
 import { api, ApiEndpoints } from './api'
 import { isOAuthErrorSlug, oauthErrorSlug, OAuthErrorSlug, saveOAuthFlow, takeOAuthFlow } from './oauthFlow'
+import { OAUTH_ERROR_TOAST_ID, OAUTH_LINK_REQUIRED_TOAST_ID, OAUTH_LINKED_TOAST_ID } from './oauthToasts'
 import { useAuth } from './useAuth'
 
 type ExchangeResponse = { token: string; expirity: string; registered: boolean; linked: boolean }
@@ -95,6 +96,7 @@ const OAuthCallback = ({ relocate = (url) => window.location.replace(url) }: OAu
         events.push({ name: AnalyticsEvents.AuthFailed, props: { method: 'google', reason: slug } })
       }
       toast({
+        id: slug === 'link_required' ? OAUTH_LINK_REQUIRED_TOAST_ID : OAUTH_ERROR_TOAST_ID,
         status: 'error',
         title:
           flow?.intent === 'link'
@@ -150,6 +152,7 @@ const OAuthCallback = ({ relocate = (url) => window.location.replace(url) }: OAu
         events.push({ name: AnalyticsEvents.UserLoggedIn, props: { method: 'google' } })
         if (resp.linked) {
           toast({
+            id: OAUTH_LINKED_TOAST_ID,
             status: 'info',
             title: t('oauth.linked_existing', { defaultValue: 'Google is now linked to your existing account.' }),
             duration: null,

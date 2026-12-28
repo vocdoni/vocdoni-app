@@ -1,9 +1,10 @@
 import userEvent from '@testing-library/user-event'
 import { ApiError } from '~components/Auth/api'
+import { OAUTH_LINKED_TOAST_ID } from '~components/Auth/oauthToasts'
 import { render, screen, waitFor, within } from '~src/test-utils'
 import AccountForm from './Form'
 
-const toastSpy = vi.fn()
+const toastSpy = Object.assign(vi.fn(), { close: vi.fn() })
 
 vi.mock('~components/Toast', async (importOriginal) => {
   const actual = await importOriginal<typeof import('~components/Toast')>()
@@ -55,6 +56,7 @@ describe('AccountForm', () => {
   beforeEach(() => {
     bearedFetchMock.mockClear()
     toastSpy.mockClear()
+    toastSpy.close.mockClear()
     startOAuthMock.mockClear()
     navigateMock.mockClear()
   })
@@ -81,6 +83,17 @@ describe('AccountForm', () => {
     await user.click(within(dialog).getByRole('button', { name: /cancel/i }))
 
     expect(bearedFetchMock).not.toHaveBeenCalled()
+  })
+
+  it('closes the notice that Google is linked once it is unlinked', async () => {
+    const user = userEvent.setup()
+    render(<AccountForm profile={baseProfile} />)
+
+    await user.click(screen.getByRole('button', { name: /unlink google/i }))
+    const dialog = await screen.findByRole('dialog')
+    await user.click(within(dialog).getByRole('button', { name: /unlink google/i }))
+
+    await waitFor(() => expect(toastSpy.close).toHaveBeenCalledWith(OAUTH_LINKED_TOAST_ID))
   })
 
   it('shows api error message when unlink fails', async () => {

@@ -4,6 +4,8 @@ import { VocdoniApiError } from '@vocdoni/api-client'
 import { ReactNode } from 'react'
 import { saveMemberDraft, takeMemberDraft } from '~components/Memberbase/Members/memberDraft'
 import { AllProviders, createTestQueryClient } from '~src/test-utils'
+import { useToast } from '~components/Toast'
+import { OAUTH_ERROR_TOAST_ID, OAUTH_LINK_REQUIRED_TOAST_ID, OAUTH_LINKED_TOAST_ID } from './oauthToasts'
 import { useAuthProvider } from './useAuthProvider'
 
 // Keys clearOAuthStorage removes; inlined to avoid importing them from production code.
@@ -18,9 +20,13 @@ const draftFor = (organization: string) => ({
 })
 
 const addressesMock = vi.fn()
+let loginOptions: { onSuccess: (data: { token: string; expirity: string }) => void }
 
 vi.mock('~components/Auth/authQueries', () => ({
-  useLogin: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useLogin: (options: typeof loginOptions) => {
+    loginOptions = options
+    return { mutateAsync: vi.fn(), isPending: false }
+  },
   useRegister: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useVerifyMail: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }))
@@ -92,6 +98,33 @@ describe('useAuthProvider logout', () => {
     })
 
     expect(takeMemberDraft('0xreal')).toBeUndefined()
+  })
+})
+
+describe('useAuthProvider Google sign-in toasts', () => {
+  // vitest.setup.ts stubs useToast with one shared object
+  const close = vi.mocked(useToast().close)
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    localStorage.clear()
+    addressesMock.mockReset().mockResolvedValue({ addresses: [] })
+  })
+
+  it('closes the error on a password sign-in, but not the link_required instructions', () => {
+    renderHook(() => useAuthProvider(), { wrapper: AllProviders })
+
+    act(() => loginOptions.onSuccess({ token: 't', expirity: new Date(Date.now() + 3_600_000).toISOString() }))
+
+    expect(close.mock.calls).toEqual([[OAUTH_ERROR_TOAST_ID]])
+  })
+
+  it('closes them all on logout', () => {
+    const { result } = renderHook(() => useAuthProvider(), { wrapper: AllProviders })
+
+    act(() => result.current.logout())
+
+    expect(close.mock.calls.flat()).toEqual([OAUTH_ERROR_TOAST_ID, OAUTH_LINK_REQUIRED_TOAST_ID, OAUTH_LINKED_TOAST_ID])
   })
 })
 

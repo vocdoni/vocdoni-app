@@ -6,6 +6,7 @@ import { useToast } from '~components/Toast'
 import { GoogleIcon } from '~theme/icons'
 import { AnalyticsEvents } from '~utils/analytics'
 import { useStartOAuth } from './oauthFlow'
+import { OAUTH_ERROR_TOAST_ID } from './oauthToasts'
 
 type GoogleAuthProps = {
   // where a signed-in user lands, and where a brand-new account goes instead
@@ -38,6 +39,7 @@ const GoogleAuth = ({ successRoute, registeredRoute, leave }: GoogleAuthProps) =
       console.error('Google sign-in could not start', error)
       trackEvent({ name: AnalyticsEvents.AuthFailed, props: { method: 'google', reason: 'oauth_error' } })
       toast({
+        id: OAUTH_ERROR_TOAST_ID,
         status: 'error',
         title: t('oauth.error.title', { defaultValue: 'Google sign-in failed' }),
         description: t('oauth.error.server', { defaultValue: 'Something went wrong. Please try again.' }),
