@@ -200,7 +200,7 @@ const SecurityFactors = ({ mfa, onUnavailable }: { mfa: MFAStatus; onUnavailable
               <Text textStyle='body-sm' fontWeight='medium'>
                 {passkey.name}
               </Text>
-              <Text textStyle='body-xs' color='fg.muted'>
+              <Text textStyle='caption' color='fg.muted'>
                 {t('mfa.security.passkey_dates', {
                   defaultValue: 'Added {{created}}. Last used: {{used}}',
                   created: formatDate(passkey.createdAt, i18n.language),
@@ -308,7 +308,7 @@ const TotpSetupDialog = ({ enrollment, onClose, onDone }: TotpSetupDialogProps) 
             </QrCode.Frame>
           </QrCode.Root>
           <Stack gap='1' align='center'>
-            <Text textStyle='body-xs' color='fg.muted'>
+            <Text textStyle='caption' color='fg.muted'>
               {t('mfa.security.totp_secret', { defaultValue: 'Setup key' })}
             </Text>
             <Code wordBreak='break-all'>{enrollment.secret}</Code>
