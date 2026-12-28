@@ -60,8 +60,8 @@ describe('StepUpProvider', () => {
     await user.click(screen.getByRole('button', { name: 'change' }))
     await screen.findByText('Confirm it is you')
     await user.click(screen.getAllByRole('textbox')[0])
+    // A full code submits by itself; an extra Enter would press the change button again once focus returns to it.
     await user.paste('123456')
-    await user.keyboard('{Enter}')
 
     await screen.findByText('done')
     expect(bearedFetchMock).toHaveBeenCalledWith('auth/stepup', {
