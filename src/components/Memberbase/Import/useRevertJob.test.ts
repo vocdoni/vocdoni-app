@@ -129,6 +129,25 @@ describe('useRevertJob', () => {
     expect(renderHook(() => useRevertJob('imp1')).result.current.state).toEqual({ status: 'failed', canRetry: true })
   })
 
+  it('ends as done with the members the undo left as they are, from the job errors', () => {
+    mocks.revert.data = { jobId: 'undo-1' }
+    mocks.job.data = job({
+      status: 'completed',
+      result: { removed: 2 },
+      errors: [
+        'member m1 was edited after the import, is signed for in an ongoing vote, or would duplicate a census voter, and was left as it is',
+        'member m2 was edited after the import, is signed for in an ongoing vote, or would duplicate a census voter, and was left as it is',
+      ],
+    })
+
+    expect(renderHook(() => useRevertJob('imp1')).result.current.state).toEqual({
+      status: 'done',
+      removed: 2,
+      restored: undefined,
+      keptMembers: ['m1', 'm2'],
+    })
+  })
+
   it('offers a retry on a fresh mount when the record says revertFailed', () => {
     mocks.revert.data = undefined
     mocks.record.data = { status: 'revertFailed', revertibleUntil: new Date().toISOString() }

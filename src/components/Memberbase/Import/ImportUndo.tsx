@@ -6,6 +6,7 @@ import { useToast } from '~components/Toast'
 import { Footnote } from '~components/ui/Footnote'
 import { type ImportRecord, useImportRecord } from '~queries/member-imports'
 import { ResetIcon } from '~theme/icons'
+import { KeptMembers, useKeptMemberNames } from './keptMembers'
 import { RevertRefusalMessage, RevertUnconfirmedMessage, UndoImportDialog } from './UndoImportDialog'
 import { useRevertJob } from './useRevertJob'
 
@@ -214,11 +215,22 @@ export const ImportViewUndo = ({ importId, onDone }: ImportViewUndoProps) => {
   const record = useImportRecord(importId)
   const undo = useRevertJob(importId)
   const undoStatus = undo.state.status
+  // The members an undo left as they are: the toast says so rather than reading as a clean success
+  const undoKept = undo.state.status === 'done' ? (undo.state.keptMembers ?? []) : []
+  const undoKeptNames = useKeptMemberNames(undoKept)
   // Keyed on the status alone: the toast and onDone are new on every render, so listing them would repeat the toast
   // for as long as the undo stays done
   useEffect(() => {
     if (undoStatus !== 'done') return
-    toast({ title: t('members.import.undone.announce', { defaultValue: 'Import undone.' }), type: 'success' })
+    if (undoKept.length > 0) {
+      toast({
+        title: t('members.import.undone.kept_announce', { defaultValue: 'Import undone, except for some members.' }),
+        description: <KeptMembers count={undoKept.length} names={undoKeptNames} />,
+        type: 'warning',
+      })
+    } else {
+      toast({ title: t('members.import.undone.announce', { defaultValue: 'Import undone.' }), type: 'success' })
+    }
     onDone()
   }, [undoStatus])
   const undoableUntil = useUndoableUntil(record.data, undo)

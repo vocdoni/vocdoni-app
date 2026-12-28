@@ -2261,6 +2261,34 @@ describe('MembersImport', () => {
       expect(screen.getByRole('button', { name: 'Back to “Add members”' })).toBeInTheDocument()
     })
 
+    it.each([
+      ['by name when every kept member is known', { m1: 'Ada Lovelace' }, /Ada Lovelace/],
+      ['by count when a kept member is not known', {}, /1 member was left as it is/],
+    ])('says the undo left members as they are, %s', async (_, names, expected) => {
+      finished({ added: 2 })
+      members.record = record()
+      members.names = names
+      members.revertJob = {
+        jobId: 'revert-1',
+        status: 'completed',
+        result: { removed: 1 },
+        errors: [
+          'member m1 was edited after the import, is signed for in an ongoing vote, or would duplicate a census voter, and was left as it is',
+        ],
+      }
+      const user = userEvent.setup()
+      renderWizard()
+      await importFile(user)
+
+      await user.click(await screen.findByRole('button', { name: 'Undo this import' }))
+      await user.click(await screen.findByRole('button', { name: 'Yes, undo it' }))
+      act(() => revert.set({ isPending: false, data: { jobId: 'revert-1' } }))
+      await screen.findByRole('heading', { name: 'Import undone' })
+      expect(screen.getByText(expected)).toBeInTheDocument()
+      if (Object.keys(names).length > 0)
+        expect(screen.getByText(/Ada Lovelace/).closest('.ph-no-capture')).not.toBeNull()
+    })
+
     it('says one member in the singular after an undo', async () => {
       finished({ added: 2 })
       members.record = record()

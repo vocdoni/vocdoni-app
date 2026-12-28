@@ -7,12 +7,14 @@ import {
   useRevertImport,
 } from '~queries/member-imports'
 import { useImportJobProgress, useInvalidateMembers } from '~queries/members'
+import { keptMemberIds } from './keptMembers'
 
 export type RevertState =
   | { status: 'idle' }
   | { status: 'pending' }
   // The counts are unknown when only the record shows the undo ended
-  | { status: 'done'; removed?: number; restored?: number }
+  // The members the undo left as they are, by id: an undo can complete and still keep some
+  | { status: 'done'; removed?: number; restored?: number; keptMembers?: string[] }
   // A failed request changed nothing, so it can be sent again; a record that says revertFailed can be retried too
   | { status: 'failed'; canRetry: boolean }
   // The record says revertFailed, but the retry deadline has passed: the undo can no longer be sent
@@ -73,7 +75,13 @@ export const useRevertJob = (importId: string | null) => {
     if (!revert.data) return recordStatus === 'revertFailed' ? failedUndo() : { status: 'idle' }
     if (jobStatus === 'completed') {
       const result = job.data?.result
-      return { status: 'done', removed: result?.removed, restored: result?.restored }
+      const keptMembers = keptMemberIds(job.data?.errors ?? [])
+      return {
+        status: 'done',
+        removed: result?.removed,
+        restored: result?.restored,
+        ...(keptMembers.length > 0 && { keptMembers }),
+      }
     }
     if (jobStatus === 'failed')
       return recordStatus === 'revertFailed' ? failedUndo() : { status: 'failed', canRetry: false }

@@ -7,7 +7,7 @@ import { SupportLink } from '~components/Layout/SupportLink'
 import { SectionHeader } from '~components/ui/SectionHeader'
 import { StatStrip } from '~components/ui/StatStrip'
 import { useImportRecord } from '~queries/member-imports'
-import { useCachedMemberNames, useMembersCount } from '~queries/members'
+import { useMembersCount } from '~queries/members'
 import { AnalyticsEvents, trackAnalyticsEvent } from '~utils/analytics'
 import { csvDialect, downloadTextFile, toCsv } from '~utils/csv'
 import { type FailedRow, type JobError, failedRowsSheet, mapFailedRows } from './failedRows'
@@ -17,6 +17,7 @@ import type { DroppedContact } from './payload'
 import { quotedList } from './quotedList'
 import type { ReturnToKind } from './returnTo'
 import { ImportUndo, useUndoableUntil } from './ImportUndo'
+import { KeptMembers, keptMemberIds, useKeptMemberNames } from './keptMembers'
 import { useImportJob } from './useImportJob'
 import { useRevertJob } from './useRevertJob'
 
@@ -29,7 +30,6 @@ export type ImportedLabel = { id: string; name: string; members: number; created
 export type NextAction = 'return' | 'members' | 'new_members' | 'import_view' | 'review' | 'labelled'
 
 // The backend's own words for a failed import's rollback, in the job's errors
-const KEPT_MEMBER = /^member (\S+) was edited after the import/
 
 type DoneStepProps = {
   jobId: string
@@ -94,6 +94,9 @@ export const DoneStep = ({
   const countSince = (since: number | undefined) =>
     since !== undefined && !membersCount.isError && membersCount.dataUpdatedAt > since ? membersCount.total : undefined
   const undoStatus = undo.state.status
+  // The members an undo left as they are, named when every one is in the members lists already loaded
+  const undoneKept = undo.state.status === 'done' ? (undo.state.keptMembers ?? []) : []
+  const undoneKeptNames = useKeptMemberNames(undoneKept)
   const completed = job.completed
   useEffect(() => {
     if ((completed || job.failed) && settledAt === undefined) setSettledAt(Date.now())
@@ -211,8 +214,8 @@ export const DoneStep = ({
         : t('members.import.done.back', { defaultValue: 'Go back' })
 
   // The members a rollback left as they are, named by the members lists already cached: the job's errors carry only ids
-  const keptMembers = job.errors.flatMap((error) => error.match(KEPT_MEMBER)?.[1] ?? [])
-  const keptNameById = useCachedMemberNames(keptMembers)
+  const keptMembers = keptMemberIds(job.errors)
+  const keptNames = useKeptMemberNames(keptMembers)
   // The job's errors are read once it ends, so they are read again when the record settles and the rollback is over
   const recordStatus = record.data?.status
   useEffect(() => {
@@ -222,8 +225,6 @@ export const DoneStep = ({
   // until then, and the job's errors name the members the rollback left as they are.
   if (job.failed) {
     const rollingBack = recordStatus === 'running'
-    const keptNames = keptMembers.map((id) => keptNameById.get(id))
-    const namesKnown = keptNames.length > 0 && keptNames.every(Boolean)
     return (
       <Card.Root variant='section' size='sm' gap='4' alignItems='flex-start'>
         <Icon as={ErrorIcon} boxSize='icon.xl' color='fg.error' aria-hidden />
@@ -238,7 +239,7 @@ export const DoneStep = ({
                   'The import failed and is still being undone. Nothing is final yet: check Members again in a few minutes.',
               })}
             </Text>
-          ) : namesKnown ? (
+          ) : keptNames ? (
             <>
               <Text color='fg.muted'>
                 {t('members.import.done.failed_kept_named', {
@@ -247,7 +248,7 @@ export const DoneStep = ({
                 })}
               </Text>
               {keptNames.map((name, index) => (
-                <Text key={keptMembers[index]} color='fg.muted' textStyle='body-sm'>
+                <Text key={keptMembers[index]} color='fg.muted' textStyle='body-sm' className='ph-no-capture'>
                   {name}
                 </Text>
               ))}
@@ -401,6 +402,11 @@ export const DoneStep = ({
                 }}
                 defaults='You have <strong>{{formattedCount}}</strong> members again.'
               />
+            </Text>
+          )}
+          {undoneKept.length > 0 && (
+            <Text color='fg.muted'>
+              <KeptMembers count={undoneKept.length} names={undoneKeptNames} />
             </Text>
           )}
           {removed !== undefined && removed > 0 && (

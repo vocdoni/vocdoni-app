@@ -8,6 +8,13 @@ const mocks = vi.hoisted(() => ({
   record: { data: undefined as ImportRecord | undefined },
   undo: { state: { status: 'idle' } as RevertState, start: vi.fn() },
   toast: vi.fn(),
+  names: {} as Record<string, string>,
+}))
+
+vi.mock('~queries/members', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('~queries/members')>()),
+  useCachedMemberNames: (ids: string[]) =>
+    new Map(ids.filter((id) => mocks.names[id]).map((id) => [id, mocks.names[id]])),
 }))
 
 vi.mock('~components/Toast', async (importOriginal) => ({
@@ -115,9 +122,31 @@ describe('ImportUndo', () => {
 
 describe('ImportViewUndo', () => {
   beforeEach(() => {
+    mocks.names = {}
     mocks.record.data = record()
     mocks.undo.state = { status: 'idle' }
     mocks.toast.mockReset()
+  })
+
+  it('says the undo left members as they are, by name when they are all known', () => {
+    mocks.names = { m1: 'Ada Lovelace', m2: 'Grace Hopper' }
+    mocks.undo.state = { status: 'done', removed: 2, keptMembers: ['m1', 'm2'] }
+    render(<ImportViewUndo importId='imp1' onDone={vi.fn()} />)
+
+    const toast = mocks.toast.mock.calls[0][0]
+    expect(toast).toMatchObject({ title: 'Import undone, except for some members.', type: 'warning' })
+    render(<>{toast.description}</>)
+    expect(screen.getByText(/Ada Lovelace/).closest('.ph-no-capture')).not.toBeNull()
+  })
+
+  it('says how many members the undo left as they are when their names are not known', () => {
+    mocks.undo.state = { status: 'done', removed: 2, keptMembers: ['m1', 'm2'] }
+    render(<ImportViewUndo importId='imp1' onDone={vi.fn()} />)
+
+    const toast = mocks.toast.mock.calls[0][0]
+    expect(toast).toMatchObject({ title: 'Import undone, except for some members.', type: 'warning' })
+    render(<>{toast.description}</>)
+    expect(screen.getByText(/2 members were left as they are/)).toBeInTheDocument()
   })
 
   it('offers the undo on the members list of an import', () => {
