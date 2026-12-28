@@ -806,9 +806,9 @@ describe('MembersImport', () => {
 
     await upload(user)
     expect(await screen.findByText('We matched 4 of 5 columns. Check them, then continue.')).toBeInTheDocument()
-    expect(title).toHaveFocus()
+    await waitFor(() => expect(title).toHaveFocus())
     await user.click(screen.getByRole('button', { name: 'Continue: check the members' }))
-    expect(title).toHaveFocus()
+    await waitFor(() => expect(title).toHaveFocus())
 
     await importWithoutEmail(user)
     await user.click(await screen.findByRole('button', { name: 'Import 2 new members' }))
@@ -2254,7 +2254,7 @@ describe('MembersImport', () => {
       expect(screen.getByRole('dialog')).toBeInTheDocument()
       act(() => revert.set({ isPending: false, data: { jobId: 'revert-1' } }))
       const undone = await screen.findByRole('heading', { name: 'Import undone' })
-      expect(undone).toHaveFocus()
+      await waitFor(() => expect(undone).toHaveFocus())
       expect(screen.getByText(/members again/).closest('p')).toHaveTextContent('You have 3 members again.')
       expect(screen.getByText('2 new members were removed.')).toBeInTheDocument()
       expect(screen.queryByText('One member got back the data it had.')).toBeNull()
@@ -2407,7 +2407,9 @@ describe('MembersImport', () => {
       members.record = record({ status: 'reverted' })
       act(() => revert.set({ error: new Error('network down') }))
 
-      expect(await screen.findByRole('heading', { name: 'Import undone' }, { timeout: 5000 })).toHaveFocus()
+      const undone = await screen.findByRole('heading', { name: 'Import undone' }, { timeout: 5000 })
+      // The focus moves in an effect, after the heading is drawn
+      await waitFor(() => expect(undone).toHaveFocus())
       expect(screen.queryByRole('dialog')).toBeNull()
       expect(screen.queryByRole('alert')).toBeNull()
     })
