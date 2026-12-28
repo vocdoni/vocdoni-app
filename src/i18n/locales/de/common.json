@@ -1144,6 +1144,36 @@
     "open": "Menü öffnen",
     "title": "Menü"
   },
+  "mfa": {
+    "code": {
+      "otp_label": "Code aus deiner Authenticator-App",
+      "recovery_label": "Wiederherstellungscode",
+      "use_otp": "Authenticator-App verwenden",
+      "use_passkey": "Passkey verwenden",
+      "use_recovery": "Wiederherstellungscode verwenden",
+      "verify": "Bestätigen"
+    },
+    "error": {
+      "expired": "Diese Bestätigung ist abgelaufen. Fang noch einmal an.",
+      "generic": "Etwas ist schiefgelaufen. Versuche es erneut.",
+      "not_configured": "Die Zwei-Faktor-Authentifizierung ist gerade nicht verfügbar. Versuche es später erneut.",
+      "passkey_cancelled": "Die Passkey-Anfrage wurde abgebrochen oder ist abgelaufen.",
+      "passkey_failed": "Der Passkey konnte nicht bestätigt werden. Versuche es erneut oder nutze eine andere Methode.",
+      "throttled": "Zu viele Versuche. Versuche es in {{minutes}} Min. erneut.",
+      "throttled_later": "Zu viele Versuche. Warte ein paar Minuten und versuche es erneut.",
+      "unavailable": "Diese Methode ist für dein Konto nicht verfügbar. Kontaktiere den Support, um den Zugang wiederherzustellen.",
+      "wrong_code": "Dieser Code ist ungültig. Überprüfe ihn und versuche es erneut."
+    },
+    "signin": {
+      "back": "Zurück zur Anmeldung",
+      "description": "Dein Konto hat einen zweiten Faktor. Bestätige, dass du es bist, um die Anmeldung abzuschließen.",
+      "expired": "Die Anmeldung hat zu lange gedauert. Melde dich erneut an.",
+      "passkey": "Mit Passkey anmelden",
+      "recovery_left": "Verbleibende Wiederherstellungscodes: {{left}}. Auf deiner Kontoseite kannst du neue erstellen.",
+      "recovery_used": "Du hast dich mit einem Wiederherstellungscode angemeldet",
+      "title": "Bestätigung in zwei Schritten"
+    }
+  },
   "name": "Name",
   "need_help": {
     "description": "Benötigst du Hilfe bei deinem ersten Abstimmungsprozess? Schau dir dieses Tutorial an oder vereinbare einen Anruf.",
@@ -1170,6 +1200,7 @@
       "expired": "Die Anmeldung hat zu lange gedauert oder wurde in einem anderen Tab geöffnet. Bitte versuche es erneut.",
       "link_required": "Es existiert bereits ein Konto mit dieser E-Mail-Adresse. Melde dich mit deinem Passwort an und verknüpfe Google auf deiner Kontoseite.",
       "maintenance": "Wir führen geplante Wartungsarbeiten durch. Bitte versuche es in einigen Minuten erneut.",
+      "mfa_unavailable": "Dein Konto hat keinen nutzbaren zweiten Faktor mehr. Kontaktiere den Support, um den Zugang wiederherzustellen.",
       "server": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
       "title": "Google-Anmeldung fehlgeschlagen",
       "unverified_email": "Die E-Mail-Adresse deines Google-Kontos ist nicht verifiziert."

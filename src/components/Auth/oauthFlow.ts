@@ -36,6 +36,7 @@ const OAUTH_ERROR_SLUGS = [
   'already_linked',
   'already_linked_self',
   'maintenance',
+  'mfa_unavailable',
 ] as const
 export type OAuthErrorSlug = (typeof OAUTH_ERROR_SLUGS)[number]
 
@@ -145,6 +146,8 @@ export const oauthErrorSlug = (error: unknown): OAuthErrorSlug => {
       return 'already_linked_self'
     case ErrorCode.Maintenance:
       return 'maintenance'
+    case ErrorCode.MFAMethodUnavailable:
+      return 'mfa_unavailable'
     default:
       return 'server'
   }

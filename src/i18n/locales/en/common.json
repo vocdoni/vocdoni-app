@@ -1144,6 +1144,36 @@
     "open": "Open menu",
     "title": "Menu"
   },
+  "mfa": {
+    "code": {
+      "otp_label": "Code from your authenticator app",
+      "recovery_label": "Recovery code",
+      "use_otp": "Use your authenticator app",
+      "use_passkey": "Use a passkey",
+      "use_recovery": "Use a recovery code",
+      "verify": "Verify"
+    },
+    "error": {
+      "expired": "This verification expired. Start again.",
+      "generic": "Something went wrong. Try again.",
+      "not_configured": "Two-factor authentication is not available right now. Try again later.",
+      "passkey_cancelled": "The passkey request was cancelled or timed out.",
+      "passkey_failed": "The passkey could not be verified. Try again or use another method.",
+      "throttled": "Too many attempts. Try again in {{minutes}} min.",
+      "throttled_later": "Too many attempts. Wait a few minutes and try again.",
+      "unavailable": "This method is not available for your account. Contact support to recover access.",
+      "wrong_code": "That code is not valid. Check it and try again."
+    },
+    "signin": {
+      "back": "Back to sign in",
+      "description": "Your account has a second factor. Confirm it is you to finish signing in.",
+      "expired": "The sign-in took too long. Sign in again.",
+      "passkey": "Sign in with a passkey",
+      "recovery_left": "Recovery codes left: {{left}}. You can generate a new set from your account page.",
+      "recovery_used": "You signed in with a recovery code",
+      "title": "Two-step verification"
+    }
+  },
   "name": "Name",
   "need_help": {
     "description": "Do you need some help with your first voting process? Watch this tutorial or schedule a call.",
@@ -1170,6 +1200,7 @@
       "expired": "The sign-in took too long or was opened in another tab. Please try again.",
       "link_required": "An account with this email already exists. Sign in with your password and link Google from your Account page.",
       "maintenance": "We are under scheduled maintenance. Please try again in a few minutes.",
+      "mfa_unavailable": "Your account has no usable second factor left. Contact support to recover access.",
       "server": "Something went wrong. Please try again.",
       "title": "Google sign-in failed",
       "unverified_email": "Your Google account email is not verified."

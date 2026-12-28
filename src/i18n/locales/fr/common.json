@@ -1200,6 +1200,36 @@
     "open": "Ouvrir le menu",
     "title": "Menu"
   },
+  "mfa": {
+    "code": {
+      "otp_label": "Code de votre application d'authentification",
+      "recovery_label": "Code de récupération",
+      "use_otp": "Utiliser votre application d'authentification",
+      "use_passkey": "Utiliser une clé d'accès",
+      "use_recovery": "Utiliser un code de récupération",
+      "verify": "Vérifier"
+    },
+    "error": {
+      "expired": "Cette vérification a expiré. Recommencez.",
+      "generic": "Une erreur s'est produite. Réessayez.",
+      "not_configured": "L'authentification à deux facteurs n'est pas disponible pour le moment. Réessayez plus tard.",
+      "passkey_cancelled": "La demande de clé d'accès a été annulée ou a expiré.",
+      "passkey_failed": "La clé d'accès n'a pas pu être vérifiée. Réessayez ou utilisez une autre méthode.",
+      "throttled": "Trop de tentatives. Réessayez dans {{minutes}} min.",
+      "throttled_later": "Trop de tentatives. Patientez quelques minutes et réessayez.",
+      "unavailable": "Cette méthode n'est pas disponible pour votre compte. Contactez l'assistance pour récupérer l'accès.",
+      "wrong_code": "Ce code n'est pas valide. Vérifiez-le et réessayez."
+    },
+    "signin": {
+      "back": "Retour à la connexion",
+      "description": "Votre compte a un second facteur. Confirmez qu'il s'agit bien de vous pour terminer la connexion.",
+      "expired": "La connexion a pris trop de temps. Reconnectez-vous.",
+      "passkey": "Se connecter avec une clé d'accès",
+      "recovery_left": "Codes de récupération restants : {{left}}. Vous pouvez en générer de nouveaux depuis la page de votre compte.",
+      "recovery_used": "Vous vous êtes connecté avec un code de récupération",
+      "title": "Vérification en deux étapes"
+    }
+  },
   "name": "Nom",
   "need_help": {
     "description": "Avez-vous besoin d'aide pour votre premier processus de vote ? Regardez ce tutoriel ou réservez un appel.",
@@ -1226,6 +1256,7 @@
       "expired": "La connexion a pris trop de temps ou a été ouverte dans un autre onglet. Veuillez réessayer.",
       "link_required": "Un compte avec cet e-mail existe déjà. Connectez-vous avec votre mot de passe et liez Google depuis la page de votre compte.",
       "maintenance": "Nous sommes en maintenance programmée. Veuillez réessayer dans quelques minutes.",
+      "mfa_unavailable": "Votre compte n'a plus de second facteur utilisable. Contactez l'assistance pour récupérer l'accès.",
       "server": "Quelque chose a mal tourné. Veuillez réessayer.",
       "title": "Échec de la connexion Google",
       "unverified_email": "L'adresse e-mail de votre compte Google n'est pas vérifiée."

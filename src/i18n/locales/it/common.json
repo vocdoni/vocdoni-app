@@ -1200,6 +1200,36 @@
     "open": "Apri menu",
     "title": "Menu"
   },
+  "mfa": {
+    "code": {
+      "otp_label": "Codice dalla tua app di autenticazione",
+      "recovery_label": "Codice di recupero",
+      "use_otp": "Usa la tua app di autenticazione",
+      "use_passkey": "Usa una passkey",
+      "use_recovery": "Usa un codice di recupero",
+      "verify": "Verifica"
+    },
+    "error": {
+      "expired": "Questa verifica è scaduta. Ricomincia.",
+      "generic": "Qualcosa è andato storto. Riprova.",
+      "not_configured": "L'autenticazione a due fattori non è disponibile al momento. Riprova più tardi.",
+      "passkey_cancelled": "La richiesta della passkey è stata annullata o è scaduta.",
+      "passkey_failed": "Non è stato possibile verificare la passkey. Riprova o usa un altro metodo.",
+      "throttled": "Troppi tentativi. Riprova tra {{minutes}} min.",
+      "throttled_later": "Troppi tentativi. Attendi qualche minuto e riprova.",
+      "unavailable": "Questo metodo non è disponibile per il tuo account. Contatta l'assistenza per recuperare l'accesso.",
+      "wrong_code": "Questo codice non è valido. Controllalo e riprova."
+    },
+    "signin": {
+      "back": "Torna all'accesso",
+      "description": "Il tuo account ha un secondo fattore. Conferma che sei tu per completare l'accesso.",
+      "expired": "L'accesso ha richiesto troppo tempo. Accedi di nuovo.",
+      "passkey": "Accedi con una passkey",
+      "recovery_left": "Codici di recupero rimasti: {{left}}. Puoi generarne di nuovi dalla pagina del tuo account.",
+      "recovery_used": "Hai effettuato l'accesso con un codice di recupero",
+      "title": "Verifica in due passaggi"
+    }
+  },
   "name": "Nome",
   "need_help": {
     "description": "Hai bisogno di aiuto con il tuo primo processo di voto? Guarda questo tutorial o prenota una chiamata.",
@@ -1226,6 +1256,7 @@
       "expired": "L'accesso ha impiegato troppo tempo o è stato aperto in un'altra scheda. Riprova.",
       "link_required": "Esiste già un account con questa email. Accedi con la tua password e collega Google dalla pagina del tuo account.",
       "maintenance": "Siamo in manutenzione programmata. Riprova tra qualche minuto.",
+      "mfa_unavailable": "Il tuo account non ha più un secondo fattore utilizzabile. Contatta l'assistenza per recuperare l'accesso.",
       "server": "Qualcosa è andato storto. Riprova.",
       "title": "Accesso con Google non riuscito",
       "unverified_email": "L'email del tuo account Google non è verificata."

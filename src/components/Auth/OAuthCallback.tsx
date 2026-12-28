@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { PageLoader } from '~components/ui/Loader'
@@ -14,9 +14,18 @@ import { safeAppPath } from '~utils/url'
 import { api, ApiEndpoints } from './api'
 import { isOAuthErrorSlug, oauthErrorSlug, OAuthErrorSlug, saveOAuthFlow, takeOAuthFlow } from './oauthFlow'
 import { setLastSignInMethod } from './lastSignIn'
+import { isMFAChallenge, MFAChallenge, MFASession } from './mfa'
+import { MFAChallengeStep } from './MFAChallengeStep'
 import { useAuth } from './useAuth'
 
-type ExchangeResponse = { token: string; expirity: string; registered: boolean; linked: boolean }
+type ExchangeResponse = { token: string; expirity: string; registered: boolean; linked: boolean } | MFAChallenge
+
+type PendingMFA = {
+  challenge: MFAChallenge
+  verified: (session: MFASession) => void
+  restart: () => void
+  back: () => void
+}
 
 type OAuthCallbackProps = {
   relocate?: (url: string) => void
@@ -32,6 +41,7 @@ const OAuthCallback = ({ relocate = (url) => window.location.replace(url) }: OAu
   const supportedLanguages = Object.keys(useLanguagesEnv())
   // StrictMode runs effects twice; the flow and the code are single-use
   const ran = useRef(false)
+  const [mfa, setMfa] = useState<PendingMFA | null>(null)
 
   // explicit keys so the translation extractor finds every message
   const messages: Record<OAuthErrorSlug, string> = {
@@ -56,6 +66,9 @@ const OAuthCallback = ({ relocate = (url) => window.location.replace(url) }: OAu
     }),
     maintenance: t('oauth.error.maintenance', {
       defaultValue: 'We are under scheduled maintenance. Please try again in a few minutes.',
+    }),
+    mfa_unavailable: t('oauth.error.mfa_unavailable', {
+      defaultValue: 'Your account has no usable second factor left. Contact support to recover access.',
     }),
   }
 
@@ -127,37 +140,64 @@ const OAuthCallback = ({ relocate = (url) => window.location.replace(url) }: OAu
             method: 'POST',
             body: { code, codeVerifier: flow.verifier },
           })
+    const signedIn = (resp: { registered?: boolean; linked?: boolean }) => {
+      setLastSignInMethod('google')
+      void refreshAddresses()
+      // the saved page is used now; left stored it would hijack a later password sign-in
+      try {
+        localStorage.removeItem('redirectTo')
+      } catch {}
+      if (resp.registered) {
+        events.push({ name: AnalyticsEvents.AccountSignup, props: { method: 'google' } })
+        rememberSignupMethod('google')
+        return finish(flow.registeredTo)
+      }
+      events.push({ name: AnalyticsEvents.UserLoggedIn, props: { method: 'google' } })
+      if (resp.linked) {
+        toast({
+          status: 'info',
+          title: t('oauth.linked_existing', { defaultValue: 'Google is now linked to your existing account.' }),
+        })
+      }
+      finish(flow.returnTo)
+    }
     exchange
       .then((resp) => {
+        // a sign-in to an account with a second factor: no session until the second step
+        if (isMFAChallenge(resp)) {
+          return setMfa({
+            challenge: resp,
+            verified: (session) => {
+              setSession({ token: session.token, expirity: session.expirity })
+              signedIn(session)
+            },
+            restart: () => {
+              setMfa(null)
+              fail('expired', flow.errorTo)
+            },
+            back: () => {
+              setMfa(null)
+              finish(flow.errorTo)
+            },
+          })
+        }
         setSession({ token: resp.token, expirity: resp.expirity })
         if (flow.intent === 'link') {
           queryClient.invalidateQueries({ queryKey: QueryKeys.profile })
           toast({ status: 'success', title: t('oauth.link.success', { defaultValue: 'Provider linked successfully' }) })
           return finish(flow.returnTo)
         }
-        setLastSignInMethod('google')
-        void refreshAddresses()
-        // the saved page is used now; left stored it would hijack a later password sign-in
-        try {
-          localStorage.removeItem('redirectTo')
-        } catch {}
-        if (resp.registered) {
-          events.push({ name: AnalyticsEvents.AccountSignup, props: { method: 'google' } })
-          rememberSignupMethod('google')
-          return finish(flow.registeredTo)
-        }
-        events.push({ name: AnalyticsEvents.UserLoggedIn, props: { method: 'google' } })
-        if (resp.linked) {
-          toast({
-            status: 'info',
-            title: t('oauth.linked_existing', { defaultValue: 'Google is now linked to your existing account.' }),
-          })
-        }
-        finish(flow.returnTo)
+        signedIn(resp)
       })
       .catch((error) => fail(oauthErrorSlug(error), flow.errorTo))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  if (mfa) {
+    return (
+      <MFAChallengeStep challenge={mfa.challenge} onVerified={mfa.verified} onRestart={mfa.restart} onBack={mfa.back} />
+    )
+  }
 
   return <PageLoader>{t('oauth.callback.loading', { defaultValue: 'Signing you in…' })}</PageLoader>
 }

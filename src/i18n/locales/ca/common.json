@@ -1200,6 +1200,36 @@
     "open": "Obre menú",
     "title": "Menú"
   },
+  "mfa": {
+    "code": {
+      "otp_label": "Codi de la teva aplicació d'autenticació",
+      "recovery_label": "Codi de recuperació",
+      "use_otp": "Fes servir la teva aplicació d'autenticació",
+      "use_passkey": "Fes servir una clau d'accés",
+      "use_recovery": "Fes servir un codi de recuperació",
+      "verify": "Verifica"
+    },
+    "error": {
+      "expired": "Aquesta verificació ha caducat. Torna a començar.",
+      "generic": "Alguna cosa ha anat malament. Torna-ho a provar.",
+      "not_configured": "L'autenticació en dos passos no està disponible ara mateix. Torna-ho a provar més tard.",
+      "passkey_cancelled": "La sol·licitud de la clau d'accés s'ha cancel·lat o ha caducat.",
+      "passkey_failed": "No s'ha pogut verificar la clau d'accés. Torna-ho a provar o fes servir un altre mètode.",
+      "throttled": "Massa intents. Torna-ho a provar d'aquí a {{minutes}} min.",
+      "throttled_later": "Massa intents. Espera uns minuts i torna-ho a provar.",
+      "unavailable": "Aquest mètode no està disponible per al teu compte. Contacta amb el suport per recuperar l'accés.",
+      "wrong_code": "Aquest codi no és vàlid. Revisa'l i torna-ho a provar."
+    },
+    "signin": {
+      "back": "Torna a l'inici de sessió",
+      "description": "El teu compte té un segon factor. Confirma que ets tu per acabar d'iniciar la sessió.",
+      "expired": "L'inici de sessió ha trigat massa. Torna a iniciar la sessió.",
+      "passkey": "Inicia sessió amb una clau d'accés",
+      "recovery_left": "Codis de recuperació restants: {{left}}. Pots generar-ne un joc nou des de la pàgina del teu compte.",
+      "recovery_used": "Has iniciat la sessió amb un codi de recuperació",
+      "title": "Verificació en dos passos"
+    }
+  },
   "name": "Nom",
   "need_help": {
     "description": "Necessites ajuda amb el teu primer procés de votació? Mira aquest tutorial o programa una trucada.",
@@ -1226,6 +1256,7 @@
       "expired": "L'inici de sessió ha tardat massa o s'ha obert en una altra pestanya. Torneu-ho a intentar.",
       "link_required": "Ja existeix un compte amb aquest correu electrònic. Inicieu sessió amb la contrasenya i vinculeu Google des de la pàgina del vostre compte.",
       "maintenance": "Estem en manteniment programat. Torneu-ho a intentar d'aquí a uns minuts.",
+      "mfa_unavailable": "Al teu compte no li queda cap segon factor utilitzable. Contacta amb el suport per recuperar l'accés.",
       "server": "Alguna cosa ha fallat. Torneu-ho a intentar.",
       "title": "Error d'inici de sessió amb Google",
       "unverified_email": "El correu electrònic del vostre compte de Google no s'ha verificat."

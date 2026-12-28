@@ -38,7 +38,7 @@ export const AnalyticsEvents = {
 
 // How an account was created or signed in to; sent as the `method` event
 // property and stored once on the person as `signup_method`.
-export type AuthMethod = 'password' | 'google' | 'invite'
+export type AuthMethod = 'password' | 'google' | 'passkey' | 'invite'
 
 export interface AnalyticsEvent {
   name: (typeof AnalyticsEvents)[keyof typeof AnalyticsEvents]
