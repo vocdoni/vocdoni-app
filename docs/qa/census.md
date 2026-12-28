@@ -200,6 +200,10 @@ At the end of the header: "It can be undone until `<when>`." with "Undo this imp
 undone.", and the list is back on "All members" with 30 members. Undoing an import that held every member ends the same
 way, on "You have no members yet".
 
+No step covers an undo that keeps a member or leaves a census unsized ("Import undone, except for some members." or
+"Import undone, but some censuses could not be updated."): the server refuses a member edited since the import instead, and a
+resize failure cannot be caused by hand, so these are checked in the tests.
+
 **C28. A refused undo.** `full` Import `twins.csv` a third time → "Show the 11 new members". Open one member's card,
 add a valid mobile phone → "Save changes". "Undo this import" → "Yes, undo it": "The import was not undone. Nothing
 changed." with "One member was edited since this import.", and the 11 members stay in the list.
@@ -214,8 +218,8 @@ importing".
 later". The two rows with a known email say "A member you have shares this email, with another name.", the Alex Twin row
 "A member you have has this name, but other details differ.", and each adds "You will answer this in Members, after the
 import." → "Import 3 rows for review", with "3 rows are kept in Members for you to answer." below it. The result says
-"Import done", with 3 "to review" in its figures and "3 members are waiting in “To review”" → "Review them now": "To
-review" lists the 3 under "3 members" and "None of these changes your list until you say what to do.", each with what to
+"Import done", with 3 "to review" in its figures and "3 members are waiting in “To review”", with "They have not been
+imported yet. You have 30 days to answer them, from Members." → "Review them now": "To review" lists the 3 under "3 members" and "None of these changes your list until you say what to do. Rows you leave unanswered are dropped 30 days after their import.", each with what to
 check and, as its source, the link "Import of `<date>`" to that import's members. The rail shows "To review" 3 in the
 warning colour, and "All members" still counts 41.
 

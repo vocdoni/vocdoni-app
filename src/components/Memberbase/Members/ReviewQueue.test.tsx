@@ -190,7 +190,7 @@ describe('ReviewQueue retention', () => {
 
     expect(
       screen.getByText(
-        'None of these changes your list until you say what to do. Rows you leave unanswered are dropped after 30 days.'
+        'None of these changes your list until you say what to do. Rows you leave unanswered are dropped 30 days after their import.'
       )
     ).toBeInTheDocument()
   })

@@ -202,7 +202,7 @@ export const ReviewQueue = () => {
           <Text textStyle='body-sm' color='fg.subtle'>
             {t('members.review.intro', {
               defaultValue:
-                'None of these changes your list until you say what to do. Rows you leave unanswered are dropped after {{days}} days.',
+                'None of these changes your list until you say what to do. Rows you leave unanswered are dropped {{days}} days after their import.',
               days: REVIEW_RETENTION_DAYS,
             })}
           </Text>
