@@ -16,6 +16,7 @@ import type { MemberRecord } from './detectIssues'
 import type { DroppedContact } from './payload'
 import { quotedList } from './quotedList'
 import type { ReturnToKind } from './returnTo'
+import { REVIEW_RETENTION_DAYS } from '../reviewRetention'
 import { ImportUndo, useUndoableUntil } from './ImportUndo'
 import { KeptMembers, keptMemberIds, useKeptMemberNames } from './keptMembers'
 import { useImportJob } from './useImportJob'
@@ -575,7 +576,8 @@ export const DoneStep = ({
               defaultValue_other: '{{formattedCount}} members are waiting in “To review”',
             })}
             description={t('members.import.done.review_description', {
-              defaultValue: 'They have not been imported yet. You can go there now or whenever you want, from Members.',
+              defaultValue: 'They have not been imported yet. You have {{days}} days to answer them, from Members.',
+              days: REVIEW_RETENTION_DAYS,
             })}
             actions={
               <Button variant='outline' onClick={() => onNext('review')}>

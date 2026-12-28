@@ -1052,7 +1052,7 @@
         "more_failed_other": "Et {{count}} autres dans le fichier téléchargé.",
         "not_imported_heading": "L'importation n'a pas pu se faire",
         "problem_column": "Problème",
-        "review_description": "Elles ne sont pas encore importées. Vous pouvez y aller maintenant ou quand vous voulez, depuis Membres.",
+        "review_description": "Elles ne sont pas encore importées. Vous avez {{days}} jours pour y répondre, depuis Membres.",
         "review_now": "Les vérifier maintenant",
         "review_title_one": "{{formattedCount}} membre attend dans « À vérifier »",
         "review_title_many": "{{formattedCount}} membres attendent dans « À vérifier »",
@@ -1464,7 +1464,7 @@
       "error_would_duplicate": "Un autre membre d'une liste électorale aurait les mêmes identifiants de connexion. Modifiez l'un d'eux, puis répondez à nouveau.",
       "in_file": "Dans le fichier",
       "in_list": "Dans votre liste",
-      "intro": "Aucun d'eux ne modifie votre liste tant que vous n'avez pas dit quoi faire.",
+      "intro": "Aucun d'eux ne modifie votre liste tant que vous n'avez pas dit quoi faire. Les lignes sans réponse sont supprimées après {{days}} jours.",
       "kicker": {
         "census_second": "Serait un deuxième électeur d’une liste électorale",
         "in_file_twice": "Figure plusieurs fois dans le fichier",

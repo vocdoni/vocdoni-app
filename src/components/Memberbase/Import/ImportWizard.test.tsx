@@ -1993,6 +1993,9 @@ describe('MembersImport', () => {
       expect(screen.queryByText('not imported')).toBeNull()
       expect(screen.getByText(/You now have/).closest('p')).toHaveTextContent('You now have 5 members.')
       expect(screen.getByText('1 member is waiting in “To review”')).toBeInTheDocument()
+      expect(
+        screen.getByText('They have not been imported yet. You have 30 days to answer them, from Members.')
+      ).toBeInTheDocument()
 
       await user.click(screen.getByRole('button', { name: 'Review them now' }))
       expect(track).toHaveBeenCalledWith({ name: 'members_import_next_clicked', props: { next: 'review' } })

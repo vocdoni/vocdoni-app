@@ -17,6 +17,7 @@ import { memberAlias } from './memberAlias'
 import { MembersLoading } from './MembersShared'
 import { useImportId } from './membersNavigation'
 import { ReviewSheet } from './ReviewSheet'
+import { REVIEW_RETENTION_DAYS } from '../reviewRetention'
 import { useReviewImportDate, useReviewReason } from './reviewReason'
 import { ViewHeader } from './ViewHeader'
 
@@ -200,7 +201,9 @@ export const ReviewQueue = () => {
         {remaining > 0 && (
           <Text textStyle='body-sm' color='fg.subtle'>
             {t('members.review.intro', {
-              defaultValue: 'None of these changes your list until you say what to do.',
+              defaultValue:
+                'None of these changes your list until you say what to do. Rows you leave unanswered are dropped after {{days}} days.',
+              days: REVIEW_RETENTION_DAYS,
             })}
           </Text>
         )}

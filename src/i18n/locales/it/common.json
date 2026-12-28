@@ -1052,7 +1052,7 @@
         "more_failed_other": "E altre {{count}} nel file scaricato.",
         "not_imported_heading": "Non è stato possibile importare",
         "problem_column": "Problema",
-        "review_description": "Non sono ancora stati importati. Puoi andarci ora o quando vuoi, da Membri.",
+        "review_description": "Non sono ancora stati importati. Hai {{days}} giorni per rispondere, da Membri.",
         "review_now": "Rivedili ora",
         "review_title_one": "{{formattedCount}} membro è in attesa in «Da rivedere»",
         "review_title_many": "{{formattedCount}} membri sono in attesa in «Da rivedere»",
@@ -1464,7 +1464,7 @@
       "error_would_duplicate": "Un altro membro di un censimento otterrebbe gli stessi dati di accesso. Cambiane uno, poi rispondi di nuovo.",
       "in_file": "Nel file",
       "in_list": "Nella tua lista",
-      "intro": "Nessuno di questi cambia la tua lista finché non dici cosa fare.",
+      "intro": "Nessuno di questi cambia la tua lista finché non dici cosa fare. Le righe senza risposta vengono eliminate dopo {{days}} giorni.",
       "kicker": {
         "census_second": "Sarebbe un secondo votante di un censimento",
         "in_file_twice": "È nel file più di una volta",

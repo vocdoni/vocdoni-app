@@ -1052,7 +1052,7 @@
         "more_failed_other": "E mais {{count}} no ficheiro transferido.",
         "not_imported_heading": "Não foi possível importar",
         "problem_column": "Problema",
-        "review_description": "Ainda não foram importados. Podes ir agora ou quando quiseres, a partir de Membros.",
+        "review_description": "Ainda não foram importados. Tens {{days}} dias para as responder, a partir de Membros.",
         "review_now": "Revê-los agora",
         "review_title_one": "{{formattedCount}} membro está à espera em «Para rever»",
         "review_title_many": "{{formattedCount}} membros estão à espera em «Para rever»",
@@ -1464,7 +1464,7 @@
       "error_would_duplicate": "Outro membro de uma lista de participantes ficaria com os mesmos dados de acesso. Altera um deles e responde de novo.",
       "in_file": "No ficheiro",
       "in_list": "Na tua lista",
-      "intro": "Nenhum destes altera a tua lista até dizeres o que fazer.",
+      "intro": "Nenhum destes altera a tua lista até dizeres o que fazer. As linhas sem resposta são eliminadas após {{days}} dias.",
       "kicker": {
         "census_second": "Seria um segundo votante de uma lista de participantes",
         "in_file_twice": "Está no ficheiro mais do que uma vez",

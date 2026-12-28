@@ -1006,7 +1006,7 @@
         "more_failed_other": "And {{count}} more in the download.",
         "not_imported_heading": "It could not be imported",
         "problem_column": "Problem",
-        "review_description": "They have not been imported yet. You can go there now or whenever you want, from Members.",
+        "review_description": "They have not been imported yet. You have {{days}} days to answer them, from Members.",
         "review_now": "Review them now",
         "review_title_one": "{{formattedCount}} member is waiting in “To review”",
         "review_title_other": "{{formattedCount}} members are waiting in “To review”",
@@ -1373,7 +1373,7 @@
       "error_would_duplicate": "Another member of a census would end up with the same sign-in details. Change one of them, then answer again.",
       "in_file": "In the file",
       "in_list": "In your list",
-      "intro": "None of these changes your list until you say what to do.",
+      "intro": "None of these changes your list until you say what to do. Rows you leave unanswered are dropped after {{days}} days.",
       "kicker": {
         "census_second": "Would be a second voter of a census",
         "in_file_twice": "Is in the file more than once",

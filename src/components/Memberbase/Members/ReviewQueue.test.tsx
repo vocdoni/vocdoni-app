@@ -178,8 +178,21 @@ describe('ReviewQueue rows', () => {
 
     expect(screen.getByText('Nothing left to review')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Back to “All members”' })).toBeInTheDocument()
-    expect(screen.queryByText('None of these changes your list until you say what to do.')).not.toBeInTheDocument()
+    expect(screen.queryByText(/None of these changes your list/)).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /^Review/ })).not.toBeInTheDocument()
+  })
+})
+
+describe('ReviewQueue retention', () => {
+  it('says the rows left unanswered are dropped after 30 days', () => {
+    setQueue([queued('r1', 'nameMatch', 2, 'Biel', 'Tarrés')])
+    renderQueue()
+
+    expect(
+      screen.getByText(
+        'None of these changes your list until you say what to do. Rows you leave unanswered are dropped after 30 days.'
+      )
+    ).toBeInTheDocument()
   })
 })
 

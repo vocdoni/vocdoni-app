@@ -1052,7 +1052,7 @@
         "more_failed_other": "I {{count}} més a la descàrrega.",
         "not_imported_heading": "No s'ha pogut importar",
         "problem_column": "Problema",
-        "review_description": "Encara no s’han importat. Hi pots anar ara o quan vulguis, des de Membres.",
+        "review_description": "Encara no s’han importat. Tens {{days}} dies per respondre-les, des de Membres.",
         "review_now": "Revisa'ls ara",
         "review_title_one": "{{formattedCount}} membre espera a «Per revisar»",
         "review_title_many": "{{formattedCount}} membres esperen a «Per revisar»",
@@ -1464,7 +1464,7 @@
       "error_would_duplicate": "Un altre membre d'un cens acabaria amb les mateixes dades d'accés. Canvia'n un dels dos i torna a respondre.",
       "in_file": "Al fitxer",
       "in_list": "A la teva llista",
-      "intro": "Cap d'aquests canvia la teva llista fins que diguis què cal fer.",
+      "intro": "Cap d'aquests canvia la teva llista fins que diguis què cal fer. Les files sense resposta s'eliminen després de {{days}} dies.",
       "kicker": {
         "census_second": "Seria un segon votant d’un cens",
         "in_file_twice": "Surt més d’una vegada al fitxer",

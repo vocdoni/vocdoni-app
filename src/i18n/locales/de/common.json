@@ -1006,7 +1006,7 @@
         "more_failed_other": "Und {{count}} weitere im Download.",
         "not_imported_heading": "Der Import war nicht möglich",
         "problem_column": "Problem",
-        "review_description": "Sie wurden noch nicht importiert. Du kannst jetzt oder jederzeit unter Mitglieder dorthin wechseln.",
+        "review_description": "Sie wurden noch nicht importiert. Du hast {{days}} Tage Zeit, sie unter Mitglieder zu beantworten.",
         "review_now": "Jetzt prüfen",
         "review_title_one": "{{formattedCount}} Mitglied wartet unter „Zu prüfen“",
         "review_title_other": "{{formattedCount}} Mitglieder warten unter „Zu prüfen“",
@@ -1373,7 +1373,7 @@
       "error_would_duplicate": "Ein anderes Mitglied einer Teilnehmerliste würde dieselben Anmeldedaten erhalten. Ändere eine davon und antworte dann erneut.",
       "in_file": "In der Datei",
       "in_list": "In deiner Liste",
-      "intro": "Nichts davon ändert deine Liste, bis du sagst, was geschehen soll.",
+      "intro": "Nichts davon ändert deine Liste, bis du sagst, was geschehen soll. Nicht beantwortete Zeilen werden nach {{days}} Tagen entfernt.",
       "kicker": {
         "census_second": "Wäre ein zweiter Wähler einer Teilnehmerliste",
         "in_file_twice": "Steht mehrmals in der Datei",
