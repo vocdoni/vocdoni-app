@@ -36,7 +36,9 @@ const renderRequirement = () =>
   )
 
 describe('MFARequirement', () => {
-  beforeEach(() => bearedFetchMock.mockReset())
+  beforeEach(() => {
+    bearedFetchMock.mockReset()
+  })
 
   it('tells the admin how many members have no second factor before requiring it', async () => {
     mockApi('admin')
