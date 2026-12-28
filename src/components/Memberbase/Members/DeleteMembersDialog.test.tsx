@@ -1,4 +1,5 @@
 import userEvent from '@testing-library/user-event'
+import { ApiError, ErrorCode } from '~components/Auth/api'
 import { render, screen, waitFor } from '~src/test-utils'
 import { DeleteMemberModal, DeleteModes } from './DeleteMembersDialog'
 import { type BulkSelection } from './useBulkSelection'
@@ -21,6 +22,8 @@ vi.mock('~src/queries/members', async (importOriginal) => {
 vi.mock('../TableProvider', () => ({
   useTable: () => ({ selectedRows: [], resetSelectedRows: vi.fn(), toggleOne: vi.fn() }),
 }))
+
+vi.mock('~components/Pricing/useBuyRoomAction', () => ({ useBuyRoomAction: () => () => undefined }))
 
 vi.mock('./membersNavigation', () => ({ useGoToFirstPage: () => vi.fn() }))
 
@@ -71,6 +74,28 @@ describe('DeleteMemberModal with every matching member', () => {
 
     await waitFor(() => expect(mocks.del).toHaveBeenCalledTimes(1))
     expect(mocks.del).toHaveBeenCalledWith({ ids: ['a', 'b'] })
+  })
+
+  it('says why in the app’s own words when a member already has their ballot in a vote in progress', async () => {
+    mocks.del.mockRejectedValue(
+      new ApiError(
+        { error: 'raw backend text', code: ErrorCode.CensusMemberAlreadySignedFor },
+        new Response(null, { status: 409 })
+      )
+    )
+    const user = userEvent.setup()
+    renderDelete(DeleteModes.SELECTED, selection({}))
+    await user.click(screen.getByRole('button', { name: 'Delete 2 members' }))
+
+    await waitFor(() =>
+      expect(mocks.toast).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: 'error',
+          title: 'Error deleting members',
+          description: expect.stringMatching(/^Some of these members already have their ballot in a vote in progress/),
+        })
+      )
+    )
   })
 
   it('keeps the confirm disabled, and says why, while the ids are not complete', () => {
