@@ -18,31 +18,41 @@ class StepUpCancelledError extends Error {}
 
 export const isStepUpCancelled = (error: unknown) => error instanceof StepUpCancelledError
 
-const StepUpContext = createContext<WithStepUp | null>(null)
-
-// Outside a StepUpProvider the call runs as is: a 40194 reaches the caller.
-const passThrough: WithStepUp = (call) => call()
+// Opens the step-up dialog; resolves once the second factor is verified.
+const StepUpContext = createContext<(() => Promise<void>) | null>(null)
 
 /**
  * Runs a sensitive change and, when the API answers it needs a recent authentication (40194), asks for the second
- * factor (or a new sign-in) and retries it once.
+ * factor (or a new sign-in) and retries it once. Outside a StepUpProvider a 40194 reaches the caller.
  */
-export const useStepUp = () => useContext(StepUpContext) ?? passThrough
+export const useStepUp = () => {
+  const ask = useContext(StepUpContext)
+  return useCallback<WithStepUp>(
+    async (call) => {
+      try {
+        return await call()
+      } catch (error) {
+        if (!ask || apiErrorDetails(error)?.code !== ErrorCode.StepUpRequired) throw error
+        await ask()
+        return call()
+      }
+    },
+    [ask]
+  )
+}
+
+// Asks for the second factor up front, as an organization that requires it does; null outside a StepUpProvider.
+export const useAskStepUp = () => useContext(StepUpContext)
 
 type Waiter = { resolve: () => void; reject: (error: unknown) => void }
 
 export const StepUpProvider = ({ children }: { children: ReactNode }) => {
   const [waiters, setWaiters] = useState<Waiter[]>([])
 
-  const withStepUp = useCallback<WithStepUp>(async (call) => {
-    try {
-      return await call()
-    } catch (error) {
-      if (apiErrorDetails(error)?.code !== ErrorCode.StepUpRequired) throw error
-      await new Promise<void>((resolve, reject) => setWaiters((current) => [...current, { resolve, reject }]))
-      return call()
-    }
-  }, [])
+  const ask = useCallback(
+    () => new Promise<void>((resolve, reject) => setWaiters((current) => [...current, { resolve, reject }])),
+    []
+  )
 
   const done = (verified: boolean) => {
     waiters.forEach((waiter) => (verified ? waiter.resolve() : waiter.reject(new StepUpCancelledError())))
@@ -50,7 +60,7 @@ export const StepUpProvider = ({ children }: { children: ReactNode }) => {
   }
 
   return (
-    <StepUpContext.Provider value={withStepUp}>
+    <StepUpContext.Provider value={ask}>
       {children}
       {/* Mounted only while asked: its profile query must not run, or report connection failures, on every page. */}
       {waiters.length > 0 && <StepUpDialog onDone={done} />}
@@ -74,7 +84,8 @@ const StepUpDialog = ({ onDone }: { onDone: (verified: boolean) => void }) => {
 
   const verified = (session: MFASession) => {
     setSession({ token: session.token, expirity: session.expirity })
-    if (session.recoveryCodesLeft !== undefined) queryClient.invalidateQueries({ queryKey: QueryKeys.profile })
+    // A spent recovery code and the organizations the session can act on both change.
+    queryClient.invalidateQueries({ queryKey: QueryKeys.profile })
     onDone(true)
   }
 

@@ -1165,6 +1165,26 @@
       "unavailable": "This method is not available for your account. Contact support to recover access.",
       "wrong_code": "That code is not valid. Check it and try again."
     },
+    "org": {
+      "blocked_enroll": "This organization requires two-factor authentication. Set up a second factor to continue.",
+      "blocked_stepup": "This organization requires two-factor authentication. Verify it to continue.",
+      "blocked_title": "Two-factor authentication required",
+      "confirm": "Require",
+      "confirm_all_set": "Every member already has a second factor.",
+      "confirm_missing_one": "{{count}} member has no second factor yet. They will have to set one up before working here.",
+      "confirm_missing_other": "{{count}} members have no second factor yet. They will have to set one up before working here.",
+      "confirm_title": "Require two-factor authentication?",
+      "description": "When required, members must use a second factor to work in this organization.",
+      "enroll_action": "Set up two-factor authentication",
+      "go_to_account": "Go to your account",
+      "own_factor_first": "Set up two-factor authentication on your own account first.",
+      "required_off": "Two-factor authentication is no longer required",
+      "required_on": "Two-factor authentication is now required",
+      "stepup_action": "Verify to continue",
+      "switch": "Require two-factor authentication for all members",
+      "switcher_blocked": "2FA required",
+      "title": "Two-factor authentication"
+    },
     "security": {
       "codes_copy": "Copy",
       "codes_dialog_description": "Each code works once if you lose your second factor. They are shown only now: keep them safe.",
@@ -2095,6 +2115,7 @@
     "load_error": "Unable to load team members",
     "load_error_description": "Please try again.",
     "max_writers_reached": "This organization already has {{max}} admins and managers, pending invitations included. Remove one or cancel a pending invitation to free a slot. Viewers are not limited.",
+    "mfa_enabled": "2FA on",
     "only_one_member": {
       "add_team_member": "Add team member",
       "subtitle": "Add team members to collaborate on your organization",

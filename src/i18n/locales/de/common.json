@@ -1165,6 +1165,26 @@
       "unavailable": "Diese Methode ist für dein Konto nicht verfügbar. Kontaktiere den Support, um den Zugang wiederherzustellen.",
       "wrong_code": "Dieser Code ist ungültig. Überprüfe ihn und versuche es erneut."
     },
+    "org": {
+      "blocked_enroll": "Diese Organisation verlangt die Zwei-Faktor-Authentifizierung. Richte einen zweiten Faktor ein, um fortzufahren.",
+      "blocked_stepup": "Diese Organisation verlangt die Zwei-Faktor-Authentifizierung. Bestätige sie, um fortzufahren.",
+      "blocked_title": "Zwei-Faktor-Authentifizierung erforderlich",
+      "confirm": "Verlangen",
+      "confirm_all_set": "Alle Mitglieder haben bereits einen zweiten Faktor.",
+      "confirm_missing_one": "{{count}} Mitglied hat noch keinen zweiten Faktor. Es muss einen einrichten, bevor es hier arbeiten kann.",
+      "confirm_missing_other": "{{count}} Mitglieder haben noch keinen zweiten Faktor. Sie müssen einen einrichten, bevor sie hier arbeiten können.",
+      "confirm_title": "Zwei-Faktor-Authentifizierung verlangen?",
+      "description": "Wenn sie verlangt wird, brauchen Mitglieder einen zweiten Faktor, um in dieser Organisation zu arbeiten.",
+      "enroll_action": "Zwei-Faktor-Authentifizierung einrichten",
+      "go_to_account": "Zu deinem Konto",
+      "own_factor_first": "Richte zuerst die Zwei-Faktor-Authentifizierung für dein eigenes Konto ein.",
+      "required_off": "Die Zwei-Faktor-Authentifizierung ist keine Pflicht mehr",
+      "required_on": "Die Zwei-Faktor-Authentifizierung ist jetzt Pflicht",
+      "stepup_action": "Bestätigen und fortfahren",
+      "switch": "Zwei-Faktor-Authentifizierung für alle Mitglieder verlangen",
+      "switcher_blocked": "2FA erforderlich",
+      "title": "Zwei-Faktor-Authentifizierung"
+    },
     "security": {
       "codes_copy": "Kopieren",
       "codes_dialog_description": "Jeder Code funktioniert einmal, falls du deinen zweiten Faktor verlierst. Sie werden nur jetzt angezeigt: Bewahre sie sicher auf.",
@@ -2095,6 +2115,7 @@
     "load_error": "Teammitglieder konnten nicht geladen werden",
     "load_error_description": "Bitte versuche es erneut.",
     "max_writers_reached": "Diese Organisation hat bereits {{max}} Administratoren und Manager, einschließlich ausstehender Einladungen. Entferne einen oder brich eine ausstehende Einladung ab, um einen Platz freizugeben. Betrachter sind nicht begrenzt.",
+    "mfa_enabled": "2FA aktiv",
     "only_one_member": {
       "add_team_member": "Teammitglied hinzufügen",
       "subtitle": "Füge Teammitglieder hinzu, um gemeinsam an deiner Organisation zu arbeiten",

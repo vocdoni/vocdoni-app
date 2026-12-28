@@ -53,6 +53,7 @@ type ActiveUser = {
   info: UserInfo
   role: string
   expiration?: string
+  mfaEnabled?: boolean
 }
 
 type PendingUser = {
@@ -155,6 +156,12 @@ const usePendingUsers = ({
     ...options,
     select: (data) => data.pending,
   })
+}
+
+// The members an organization that requires two-factor authentication would block.
+export const useMembersWithoutMFA = () => {
+  const { data } = useUsers()
+  return data?.filter((user) => isActiveUser(user) && !user.mfaEnabled)
 }
 
 export const useAllUsers = () => {
@@ -702,6 +709,11 @@ const UsersList = ({ users }: UsersListProps) => {
               <HStack align='center'>
                 <Text fontWeight='bold'>{name}</Text>
                 <Badge variant='label'>{user.role}</Badge>
+                {isActive && user.mfaEnabled && (
+                  <Badge variant='subtle' colorPalette='success'>
+                    {t('team.mfa_enabled', { defaultValue: '2FA on' })}
+                  </Badge>
+                )}
               </HStack>
               <Flex direction='column'>
                 <Text textStyle='body-sm' color='fg.muted'>

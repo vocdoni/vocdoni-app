@@ -1165,6 +1165,26 @@
       "unavailable": "Metodo hau ez dago erabilgarri zure konturako. Jarri harremanetan laguntza-zerbitzuarekin sarbidea berreskuratzeko.",
       "wrong_code": "Kode hori ez da baliozkoa. Egiaztatu eta saiatu berriro."
     },
+    "org": {
+      "blocked_enroll": "Erakunde honek bi urratseko egiaztapena eskatzen du. Konfiguratu bigarren faktore bat jarraitzeko.",
+      "blocked_stepup": "Erakunde honek bi urratseko egiaztapena eskatzen du. Egiaztatu jarraitzeko.",
+      "blocked_title": "Bi urratseko egiaztapena beharrezkoa da",
+      "confirm": "Eskatu",
+      "confirm_all_set": "Kide guztiek dute jada bigarren faktore bat.",
+      "confirm_missing_one": "{{count}} kidek ez du oraindik bigarren faktorerik. Bat konfiguratu beharko du hemen lan egin aurretik.",
+      "confirm_missing_other": "{{count}} kidek ez dute oraindik bigarren faktorerik. Bat konfiguratu beharko dute hemen lan egin aurretik.",
+      "confirm_title": "Bi urratseko egiaztapena eskatu?",
+      "description": "Derrigorrezkoa denean, kideek bigarren faktore bat erabili behar dute erakunde honetan lan egiteko.",
+      "enroll_action": "Konfiguratu bi urratseko egiaztapena",
+      "go_to_account": "Joan zure kontura",
+      "own_factor_first": "Lehenik, konfiguratu bi urratseko egiaztapena zure kontuan.",
+      "required_off": "Bi urratseko egiaztapena ez da derrigorrezkoa jada",
+      "required_on": "Bi urratseko egiaztapena derrigorrezkoa da orain",
+      "stepup_action": "Egiaztatu jarraitzeko",
+      "switch": "Eskatu bi urratseko egiaztapena kide guztiei",
+      "switcher_blocked": "2FA beharrezkoa",
+      "title": "Bi urratseko egiaztapena"
+    },
     "security": {
       "codes_copy": "Kopiatu",
       "codes_dialog_description": "Kode bakoitzak behin balio du zure bigarren faktorea galtzen baduzu. Orain bakarrik erakusten dira: gorde leku seguruan.",
@@ -2095,6 +2115,7 @@
     "load_error": "Ezin izan dira taldeko kideak kargatu",
     "load_error_description": "Saiatu berriro.",
     "max_writers_reached": "Erakunde honek jada {{max}} administratzaile eta kudeatzaile ditu, bidean dauden gonbidapenak barne. Kendu bat edo utzi bertan behera bidean dagoen gonbidapen bat leku bat askatzeko. Ikusleak ez dira mugatuak.",
+    "mfa_enabled": "2FA aktibatuta",
     "only_one_member": {
       "add_team_member": "Gehitu kidea taldera",
       "subtitle": "Gehitu kideak zure erakundean lankidetzan jarduteko",

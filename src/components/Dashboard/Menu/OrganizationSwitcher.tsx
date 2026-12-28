@@ -24,6 +24,7 @@ type SelectOption = {
   value: string
   label: string
   isIntegrator?: boolean
+  mfaBlocked?: boolean
   organization: Organization
 }
 
@@ -49,6 +50,7 @@ export const OrganizationSwitcher = () => {
         value: org.organization.address,
         label: names[org.organization.address] || org.organization.address,
         isIntegrator: org.isIntegrator,
+        mfaBlocked: !!org.mfaBlocked,
         organization: org.organization,
       }))
   }, [profile, names])
@@ -117,6 +119,11 @@ export const OrganizationSwitcher = () => {
                     <TagRoot>
                       {/* "API" is a universal acronym, not translated in any locale */}
                       <TagLabel>API</TagLabel>
+                    </TagRoot>
+                  )}
+                  {org.mfaBlocked && (
+                    <TagRoot colorPalette='warning'>
+                      <TagLabel>{t('mfa.org.switcher_blocked', { defaultValue: '2FA required' })}</TagLabel>
                     </TagRoot>
                   )}
                   {org.value === selectedOrg && (

@@ -27,8 +27,13 @@ export interface UserRole {
   // The integrator flag lives on the membership, not the organization: /users/me returns it at
   // organizations[].isIntegrator (alongside `role`), not on the nested organization object.
   isIntegrator?: boolean
+  mfaRequired?: boolean
+  // Why this session cannot act on the organization until it proves a second factor.
+  mfaBlocked?: OrgMFABlock
   organization: Organization
 }
+
+export type OrgMFABlock = 'enroll' | 'stepup'
 
 export interface User {
   id: string

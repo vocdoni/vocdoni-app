@@ -1221,6 +1221,27 @@
       "unavailable": "Este método não está disponível para a tua conta. Contacta o suporte para recuperar o acesso.",
       "wrong_code": "Esse código não é válido. Verifica-o e tenta novamente."
     },
+    "org": {
+      "blocked_enroll": "Esta organização exige a autenticação de dois fatores. Configura um segundo fator para continuar.",
+      "blocked_stepup": "Esta organização exige a autenticação de dois fatores. Verifica-a para continuar.",
+      "blocked_title": "Autenticação de dois fatores obrigatória",
+      "confirm": "Exigir",
+      "confirm_all_set": "Todos os membros já têm um segundo fator.",
+      "confirm_missing_one": "{{count}} membro ainda não tem segundo fator. Terá de configurar um antes de trabalhar aqui.",
+      "confirm_missing_many": "{{count}} membros ainda não têm segundo fator. Terão de configurar um antes de trabalhar aqui.",
+      "confirm_missing_other": "{{count}} membros ainda não têm segundo fator. Terão de configurar um antes de trabalhar aqui.",
+      "confirm_title": "Exigir a autenticação de dois fatores?",
+      "description": "Quando é obrigatória, os membros têm de usar um segundo fator para trabalhar nesta organização.",
+      "enroll_action": "Configurar a autenticação de dois fatores",
+      "go_to_account": "Ir para a tua conta",
+      "own_factor_first": "Primeiro configura a autenticação de dois fatores na tua própria conta.",
+      "required_off": "A autenticação de dois fatores deixou de ser obrigatória",
+      "required_on": "A autenticação de dois fatores passou a ser obrigatória",
+      "stepup_action": "Verificar para continuar",
+      "switch": "Exigir a autenticação de dois fatores a todos os membros",
+      "switcher_blocked": "2FA obrigatória",
+      "title": "Autenticação de dois fatores"
+    },
     "security": {
       "codes_copy": "Copiar",
       "codes_dialog_description": "Cada código funciona uma vez se perderes o teu segundo fator. Só são mostrados agora: guarda-os num lugar seguro.",
@@ -2166,6 +2187,7 @@
     "load_error": "Não foi possível carregar os membros da equipa",
     "load_error_description": "Tenta novamente.",
     "max_writers_reached": "Esta organização já tem {{max}} administradores e gestores, incluindo convites pendentes. Remove um ou cancela um convite pendente para libertar um lugar. Os visualizadores não têm limite.",
+    "mfa_enabled": "2FA ativada",
     "only_one_member": {
       "add_team_member": "Adicionar membro à equipa",
       "subtitle": "Adiciona membros à equipa para colaborar na tua organização",
