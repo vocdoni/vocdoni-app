@@ -1221,6 +1221,27 @@
       "unavailable": "Cette méthode n'est pas disponible pour votre compte. Contactez l'assistance pour récupérer l'accès.",
       "wrong_code": "Ce code n'est pas valide. Vérifiez-le et réessayez."
     },
+    "org": {
+      "blocked_enroll": "Cette organisation exige l'authentification à deux facteurs. Configurez un second facteur pour continuer.",
+      "blocked_stepup": "Cette organisation exige l'authentification à deux facteurs. Vérifiez-la pour continuer.",
+      "blocked_title": "Authentification à deux facteurs requise",
+      "confirm": "Exiger",
+      "confirm_all_set": "Tous les membres ont déjà un second facteur.",
+      "confirm_missing_one": "{{count}} membre n'a pas encore de second facteur. Il devra en configurer un avant de travailler ici.",
+      "confirm_missing_many": "{{count}} membres n'ont pas encore de second facteur. Ils devront en configurer un avant de travailler ici.",
+      "confirm_missing_other": "{{count}} membres n'ont pas encore de second facteur. Ils devront en configurer un avant de travailler ici.",
+      "confirm_title": "Exiger l'authentification à deux facteurs ?",
+      "description": "Lorsqu'elle est exigée, les membres doivent utiliser un second facteur pour travailler dans cette organisation.",
+      "enroll_action": "Configurer l'authentification à deux facteurs",
+      "go_to_account": "Aller à votre compte",
+      "own_factor_first": "Configurez d'abord l'authentification à deux facteurs sur votre propre compte.",
+      "required_off": "L'authentification à deux facteurs n'est plus exigée",
+      "required_on": "L'authentification à deux facteurs est désormais exigée",
+      "stepup_action": "Vérifier pour continuer",
+      "switch": "Exiger l'authentification à deux facteurs pour tous les membres",
+      "switcher_blocked": "2FA requise",
+      "title": "Authentification à deux facteurs"
+    },
     "security": {
       "codes_copy": "Copier",
       "codes_dialog_description": "Chaque code fonctionne une fois si vous perdez votre second facteur. Ils ne sont affichés que maintenant : conservez-les en lieu sûr.",
@@ -2166,6 +2187,7 @@
     "load_error": "Impossible de charger les membres de l'équipe",
     "load_error_description": "Veuillez réessayer.",
     "max_writers_reached": "Cette organisation compte déjà {{max}} administrateurs et gestionnaires, invitations en attente comprises. Retirez-en un ou annulez une invitation en attente pour libérer une place. Les observateurs ne sont pas limités.",
+    "mfa_enabled": "2FA activée",
     "only_one_member": {
       "add_team_member": "Ajouter un membre à l'équipe",
       "subtitle": "Ajoutez des membres à l'équipe pour collaborer dans votre organisation",

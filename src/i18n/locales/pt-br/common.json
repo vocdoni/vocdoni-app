@@ -1221,6 +1221,27 @@
       "unavailable": "Este método não está disponível para sua conta. Entre em contato com o suporte para recuperar o acesso.",
       "wrong_code": "Esse código não é válido. Confira e tente novamente."
     },
+    "org": {
+      "blocked_enroll": "Esta organização exige a autenticação de dois fatores. Configure um segundo fator para continuar.",
+      "blocked_stepup": "Esta organização exige a autenticação de dois fatores. Verifique-a para continuar.",
+      "blocked_title": "Autenticação de dois fatores obrigatória",
+      "confirm": "Exigir",
+      "confirm_all_set": "Todos os membros já têm um segundo fator.",
+      "confirm_missing_one": "{{count}} membro ainda não tem segundo fator. Ele precisará configurar um antes de trabalhar aqui.",
+      "confirm_missing_many": "{{count}} membros ainda não têm segundo fator. Eles precisarão configurar um antes de trabalhar aqui.",
+      "confirm_missing_other": "{{count}} membros ainda não têm segundo fator. Eles precisarão configurar um antes de trabalhar aqui.",
+      "confirm_title": "Exigir a autenticação de dois fatores?",
+      "description": "Quando ela é exigida, os membros precisam usar um segundo fator para trabalhar nesta organização.",
+      "enroll_action": "Configurar a autenticação de dois fatores",
+      "go_to_account": "Ir para sua conta",
+      "own_factor_first": "Primeiro configure a autenticação de dois fatores na sua própria conta.",
+      "required_off": "A autenticação de dois fatores não é mais obrigatória",
+      "required_on": "A autenticação de dois fatores agora é obrigatória",
+      "stepup_action": "Verificar para continuar",
+      "switch": "Exigir a autenticação de dois fatores de todos os membros",
+      "switcher_blocked": "2FA obrigatória",
+      "title": "Autenticação de dois fatores"
+    },
     "security": {
       "codes_copy": "Copiar",
       "codes_dialog_description": "Cada código funciona uma vez se você perder seu segundo fator. Eles só aparecem agora: guarde-os em um lugar seguro.",
@@ -2166,6 +2187,7 @@
     "load_error": "Não foi possível carregar os membros da equipe",
     "load_error_description": "Tente novamente.",
     "max_writers_reached": "Esta organização já tem {{max}} administradores e gerentes, incluindo convites pendentes. Remova um ou cancele um convite pendente para liberar uma vaga. Os visualizadores não têm limite.",
+    "mfa_enabled": "2FA ativada",
     "only_one_member": {
       "add_team_member": "Adicionar membro à equipe",
       "subtitle": "Adicione membros à equipe para colaborar na sua organização",

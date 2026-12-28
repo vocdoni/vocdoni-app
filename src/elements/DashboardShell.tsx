@@ -15,6 +15,7 @@ import { LocalStorageKeys } from '~constants'
 import { DashboardLayoutContext, DashboardOutletContext } from '~elements/DashboardLayoutContext'
 import { useIsDesktop } from '~components/ui/useIsMobile'
 import { DashboardOutlet } from '~elements/DashboardOutlet'
+import { Routes } from '~routes'
 
 /**
  * Shared dashboard layout used by both the admin and integrator apps: from `lg` a fixed sidebar, below it a top bar
@@ -57,7 +58,7 @@ const DashboardShell: React.FC<{ menu: DashboardMenuConfig }> = ({ menu }) => {
             <DashboardTopBar isMenuOpen={isOpen} onOpenMenu={onOpen} />
             <DemoBanner />
             <AnnouncementBanner />
-            <OrganizationGate>
+            <OrganizationGate allowMFABlocked={pathname === Routes.dashboard.profile}>
               <DashboardOutlet context={{ reduced: reducedValue } satisfies DashboardOutletContext} />
             </OrganizationGate>
           </Flex>

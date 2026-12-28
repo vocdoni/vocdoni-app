@@ -1221,6 +1221,27 @@
       "unavailable": "Este método no está disponible para tu cuenta. Contacta con soporte para recuperar el acceso.",
       "wrong_code": "Ese código no es válido. Revísalo y vuelve a intentarlo."
     },
+    "org": {
+      "blocked_enroll": "Esta organización exige la verificación en dos pasos. Configura un segundo factor para continuar.",
+      "blocked_stepup": "Esta organización exige la verificación en dos pasos. Verifícala para continuar.",
+      "blocked_title": "Verificación en dos pasos obligatoria",
+      "confirm": "Exigir",
+      "confirm_all_set": "Todos los miembros ya tienen un segundo factor.",
+      "confirm_missing_one": "{{count}} miembro aún no tiene segundo factor. Tendrá que configurarlo antes de trabajar aquí.",
+      "confirm_missing_many": "{{count}} miembros aún no tienen segundo factor. Tendrán que configurarlo antes de trabajar aquí.",
+      "confirm_missing_other": "{{count}} miembros aún no tienen segundo factor. Tendrán que configurarlo antes de trabajar aquí.",
+      "confirm_title": "¿Exigir la verificación en dos pasos?",
+      "description": "Si es obligatoria, los miembros deben usar un segundo factor para trabajar en esta organización.",
+      "enroll_action": "Configurar la verificación en dos pasos",
+      "go_to_account": "Ir a tu cuenta",
+      "own_factor_first": "Primero configura la verificación en dos pasos en tu propia cuenta.",
+      "required_off": "La verificación en dos pasos ya no es obligatoria",
+      "required_on": "La verificación en dos pasos ahora es obligatoria",
+      "stepup_action": "Verificar para continuar",
+      "switch": "Exigir la verificación en dos pasos a todos los miembros",
+      "switcher_blocked": "2FA obligatoria",
+      "title": "Verificación en dos pasos"
+    },
     "security": {
       "codes_copy": "Copiar",
       "codes_dialog_description": "Cada código sirve una vez si pierdes tu segundo factor. Solo se muestran ahora: guárdalos en un lugar seguro.",
@@ -2166,6 +2187,7 @@
     "load_error": "No se pudieron cargar los miembros del equipo",
     "load_error_description": "Inténtalo de nuevo.",
     "max_writers_reached": "Esta organización ya tiene {{max}} administradores y gestores, incluidas las invitaciones pendientes. Elimina a uno o cancela una invitación pendiente para liberar una plaza. Los visualizadores no tienen límite.",
+    "mfa_enabled": "2FA activada",
     "only_one_member": {
       "add_team_member": "Añadir miembro del equipo",
       "subtitle": "Añade miembros al equipo para colaborar en tu organización",

@@ -1,7 +1,12 @@
 import '@testing-library/jest-dom'
 import userEvent from '@testing-library/user-event'
-import { render, screen } from '~src/test-utils'
-import { getAuthMock, setAuthMock, setReactProvidersMock } from '~src/test-utils-react-providers-mock'
+import { render, screen, TestMemoryRouter } from '~src/test-utils'
+import {
+  getAuthMock,
+  resetAuthMock,
+  setAuthMock,
+  setReactProvidersMock,
+} from '~src/test-utils-react-providers-mock'
 import { OrganizationsUnavailable } from './OrganizationsUnavailable'
 import { OrganizationGate } from './OrganizationGate'
 
@@ -108,5 +113,46 @@ describe('OrganizationGate', () => {
     const button = await screen.findByRole('button', { name: /try again/i })
     await userEvent.click(button)
     expect(refreshAddresses).toHaveBeenCalledTimes(1)
+  })
+
+  describe('organization that requires two-factor authentication', () => {
+    const blockedProfile = (mfaBlocked: string) => ({
+      id: 'u1',
+      organizations: [{ role: 'admin', mfaRequired: true, mfaBlocked, organization: { address: '0x123' } }],
+    })
+
+    const renderBlocked = (mfaBlocked: string, allowMFABlocked = false) => {
+      setAuthMock({ currentAddress: '0x123', bearedFetch: () => Promise.resolve(blockedProfile(mfaBlocked)) })
+      setReactProvidersMock({
+        useOrganization: () => ({ organization: { address: '0x123' }, error: null, fetch: vi.fn() }),
+      })
+      render(
+        <TestMemoryRouter>
+          <OrganizationGate allowMFABlocked={allowMFABlocked}>
+            <div>content</div>
+          </OrganizationGate>
+        </TestMemoryRouter>
+      )
+    }
+
+    afterEach(() => resetAuthMock())
+
+    it('asks a member without a factor to set one up', async () => {
+      renderBlocked('enroll')
+      const link = await screen.findByRole('link', { name: 'Set up two-factor authentication' })
+      expect(link).toHaveAttribute('href', '/admin/profile')
+      expect(screen.queryByText('content')).not.toBeInTheDocument()
+    })
+
+    it('asks a member with a factor to verify it', async () => {
+      renderBlocked('stepup')
+      expect(await screen.findByText(/Verify it to continue/)).toBeInTheDocument()
+      expect(screen.queryByText('content')).not.toBeInTheDocument()
+    })
+
+    it('keeps the account page open', async () => {
+      renderBlocked('enroll', true)
+      expect(await screen.findByText('content')).toBeInTheDocument()
+    })
   })
 })

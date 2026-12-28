@@ -1221,6 +1221,27 @@
       "unavailable": "Aquest mètode no està disponible per al teu compte. Contacta amb el suport per recuperar l'accés.",
       "wrong_code": "Aquest codi no és vàlid. Revisa'l i torna-ho a provar."
     },
+    "org": {
+      "blocked_enroll": "Aquesta organització exigeix la verificació en dos passos. Configura un segon factor per continuar.",
+      "blocked_stepup": "Aquesta organització exigeix la verificació en dos passos. Verifica-la per continuar.",
+      "blocked_title": "Verificació en dos passos obligatòria",
+      "confirm": "Exigeix",
+      "confirm_all_set": "Tots els membres ja tenen un segon factor.",
+      "confirm_missing_one": "{{count}} membre encara no té segon factor. L'haurà de configurar abans de treballar aquí.",
+      "confirm_missing_many": "{{count}} membres encara no tenen segon factor. L'hauran de configurar abans de treballar aquí.",
+      "confirm_missing_other": "{{count}} membres encara no tenen segon factor. L'hauran de configurar abans de treballar aquí.",
+      "confirm_title": "Vols exigir la verificació en dos passos?",
+      "description": "Si és obligatòria, els membres han de fer servir un segon factor per treballar en aquesta organització.",
+      "enroll_action": "Configura la verificació en dos passos",
+      "go_to_account": "Ves al teu compte",
+      "own_factor_first": "Primer configura la verificació en dos passos al teu propi compte.",
+      "required_off": "La verificació en dos passos ja no és obligatòria",
+      "required_on": "La verificació en dos passos ara és obligatòria",
+      "stepup_action": "Verifica per continuar",
+      "switch": "Exigeix la verificació en dos passos a tots els membres",
+      "switcher_blocked": "2FA obligatòria",
+      "title": "Verificació en dos passos"
+    },
     "security": {
       "codes_copy": "Copia",
       "codes_dialog_description": "Cada codi serveix una vegada si perds el teu segon factor. Només es mostren ara: desa'ls en un lloc segur.",
@@ -2166,6 +2187,7 @@
     "load_error": "No s'han pogut carregar els membres de l'equip",
     "load_error_description": "Torna-ho a provar.",
     "max_writers_reached": "Aquesta organització ja té {{max}} administradors i gestors, incloses les invitacions pendents. Elimina'n un o cancel·la una invitació pendent per alliberar una plaça. Els visualitzadors no tenen límit.",
+    "mfa_enabled": "2FA activada",
     "only_one_member": {
       "add_team_member": "Afegeix un membre a l'equip",
       "subtitle": "Afegeix membres de l'equip per col·laborar a la teva organització",
