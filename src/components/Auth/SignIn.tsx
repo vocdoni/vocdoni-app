@@ -9,6 +9,8 @@ import { api, ApiEndpoints, getApiErrorMessage, UnauthorizedApiError, Unverified
 import { ILoginParams } from '~components/Auth/authQueries'
 import { useAuth } from '~components/Auth/useAuth'
 import { VerificationPending } from '~components/Auth/Verify'
+import { getLastSignInMethod, setLastSignInMethod } from '~components/Auth/lastSignIn'
+import { LastUsed } from '~components/Auth/LastUsed'
 import InputBasic from '~components/Form/InputBasic'
 import InputPassword from '~components/Form/InputPassword'
 import { OrSeparator } from '~components/Layout/Separators'
@@ -83,6 +85,7 @@ const SignIn = ({
   } = useAuth()
   const [verifyNeeded, setVerifyNeeded] = useState(false)
   const [loginError, setLoginError] = useState<LoginError | null>(null)
+  const [lastUsed] = useState(getLastSignInMethod)
   const { mutateAsync: checkVerificationCodeStatus } = useVerificationCodeStatus()
   const { mutateAsync: resendVerificationCode } = useResendVerificationCode()
 
@@ -108,6 +111,7 @@ const SignIn = ({
     setLoginError(null)
     await login(data)
       .then(() => {
+        setLastSignInMethod('password')
         trackEvent({ name: AnalyticsEvents.UserLoggedIn, props: { method: 'password' } })
         const redirect = localStorage.getItem('redirectTo')
         localStorage.removeItem('redirectTo')
@@ -190,13 +194,17 @@ const SignIn = ({
               </Alert>
             )}
           </Flex>
-          <Button type='submit' w='full' loading={isSubmitting}>
-            {t('signin')}
-          </Button>
+          <LastUsed show={lastUsed === 'password'}>
+            <Button type='submit' w='full' loading={isSubmitting}>
+              {t('signin')}
+            </Button>
+          </LastUsed>
           <OrSeparator my='6' />
         </Box>
       </FormProvider>
-      <GoogleAuth successRoute={successRoute} registeredRoute={googleRegisteredRoute} />
+      <LastUsed show={lastUsed === 'google'}>
+        <GoogleAuth successRoute={successRoute} registeredRoute={googleRegisteredRoute} />
+      </LastUsed>
 
       <Text
         display={'flex'}

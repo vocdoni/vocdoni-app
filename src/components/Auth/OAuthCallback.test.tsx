@@ -73,6 +73,7 @@ const collect = (e: Event) => sent.push(...((e as CustomEvent<unknown[]>).detail
 
 beforeEach(() => {
   sessionStorage.clear()
+  localStorage.removeItem('vocdoni.signin.last')
   vi.clearAllMocks()
   setAuthMock({ setSession: vi.fn(), refreshAddresses: vi.fn(), bearer: 'jwt', bearedFetch: bearedFetchMock })
   sent = []
@@ -96,6 +97,7 @@ describe('OAuthCallback', () => {
     expect(getAuthMock().setSession).toHaveBeenCalledWith({ token: 't', expirity: 'e' })
     await waitFor(() => expect(done).toHaveBeenCalled())
     expect(sent).toContainEqual({ name: AnalyticsEvents.UserLoggedIn, props: { method: 'google' } })
+    expect(localStorage.getItem('vocdoni.signin.last')).toBe('google')
     window.removeEventListener(OAUTH_CALLBACK_DONE_EVENT, done)
   })
 
@@ -164,6 +166,8 @@ describe('OAuthCallback', () => {
     expect(apiMock).not.toHaveBeenCalled()
     expect(invalidateMock).toHaveBeenCalled()
     expect(toastMock).toHaveBeenCalledWith(expect.objectContaining({ status: 'success' }))
+    // a link is no sign-in
+    expect(localStorage.getItem('vocdoni.signin.last')).toBeNull()
   })
 
   it('shows provider errors and goes back', async () => {
@@ -186,6 +190,7 @@ describe('OAuthCallback', () => {
     await screen.findByText('at /account/signin')
     expect(toastMock.mock.calls[0][0].description).toMatch(/Account page|link/i)
     expect(getAuthMock().setSession).not.toHaveBeenCalled()
+    expect(localStorage.getItem('vocdoni.signin.last')).toBeNull()
   })
 
   // the server picks the callback's language; the flow's targets belong to the one it started in

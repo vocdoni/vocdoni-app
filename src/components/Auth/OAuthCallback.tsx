@@ -13,6 +13,7 @@ import { AnalyticsEvent, AnalyticsEvents, OAUTH_CALLBACK_DONE_EVENT, rememberSig
 import { safeAppPath } from '~utils/url'
 import { api, ApiEndpoints } from './api'
 import { isOAuthErrorSlug, oauthErrorSlug, OAuthErrorSlug, saveOAuthFlow, takeOAuthFlow } from './oauthFlow'
+import { setLastSignInMethod } from './lastSignIn'
 import { useAuth } from './useAuth'
 
 type ExchangeResponse = { token: string; expirity: string; registered: boolean; linked: boolean }
@@ -134,6 +135,7 @@ const OAuthCallback = ({ relocate = (url) => window.location.replace(url) }: OAu
           toast({ status: 'success', title: t('oauth.link.success', { defaultValue: 'Provider linked successfully' }) })
           return finish(flow.returnTo)
         }
+        setLastSignInMethod('google')
         void refreshAddresses()
         // the saved page is used now; left stored it would hijack a later password sign-in
         try {
