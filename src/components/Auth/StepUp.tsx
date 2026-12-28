@@ -52,18 +52,19 @@ export const StepUpProvider = ({ children }: { children: ReactNode }) => {
   return (
     <StepUpContext.Provider value={withStepUp}>
       {children}
-      <StepUpDialog open={waiters.length > 0} onDone={done} />
+      {/* Mounted only while asked: its profile query must not run, or report connection failures, on every page. */}
+      {waiters.length > 0 && <StepUpDialog onDone={done} />}
     </StepUpContext.Provider>
   )
 }
 
 type PasskeyOptions = { publicKey: Record<string, any>; stepUpToken: string }
 
-const StepUpDialog = ({ open, onDone }: { open: boolean; onDone: (verified: boolean) => void }) => {
+const StepUpDialog = ({ onDone }: { onDone: (verified: boolean) => void }) => {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const { bearedFetch, setSession, logout } = useAuth()
-  const { data: profile } = useProfile({ enabled: open })
+  const { data: profile } = useProfile()
   const mfa = profile?.mfa
 
   const methods: MFAMethod[] = []
@@ -92,7 +93,7 @@ const StepUpDialog = ({ open, onDone }: { open: boolean; onDone: (verified: bool
 
   return (
     <MFADialog
-      open={open}
+      open
       onClose={() => onDone(false)}
       title={t('mfa.stepup.title', { defaultValue: 'Confirm it is you' })}
       description={
@@ -103,8 +104,8 @@ const StepUpDialog = ({ open, onDone }: { open: boolean; onDone: (verified: bool
           : undefined
       }
     >
-      {open && profile && methods.length > 0 && <MFACodeForm methods={methods} onCode={onCode} onPasskey={onPasskey} />}
-      {open && profile && !methods.length && (
+      {profile && methods.length > 0 && <MFACodeForm methods={methods} onCode={onCode} onPasskey={onPasskey} />}
+      {profile && !methods.length && (
         <Flex direction='column' gap='4'>
           <Text textStyle='body-sm'>
             {hasFactor
