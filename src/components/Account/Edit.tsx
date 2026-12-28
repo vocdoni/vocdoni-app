@@ -8,6 +8,7 @@ import { ConfirmDialog } from '~components/ui/ConfirmDialog'
 import { Routes } from '~routes'
 import { useProfile } from '~src/queries/account'
 import AccountForm from './Form'
+import { AccountSecurity } from './Security'
 
 export const AccountEdit = () => {
   const { t } = useTranslation()
@@ -19,6 +20,7 @@ export const AccountEdit = () => {
       <DashboardBox size='md'>
         <AccountForm profile={profile} />
       </DashboardBox>
+      <AccountSecurity />
       <DashboardBox size='md'>
         <SectionHeader
           title={t('delete.delete_title', { defaultValue: 'Delete Account' })}

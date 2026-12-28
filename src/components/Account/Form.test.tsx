@@ -38,6 +38,7 @@ vi.mock('~components/Auth/useAuth', () => ({
   useAuth: () => ({
     bearedFetch: bearedFetchMock,
     bearer: 'token',
+    getBearer: () => 'token',
   }),
 }))
 
