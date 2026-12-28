@@ -1198,6 +1198,7 @@
       "undone": {
         "announce": "Import rückgängig gemacht.",
         "back": "Zurück zu „Mitglieder hinzufügen“",
+        "census_partial": "Einige Teilnehmerlisten konnten nicht aktualisiert werden. Prüfe deine Teilnehmerlisten.",
         "heading": "Import rückgängig gemacht",
         "kept_announce": "Import zurückgenommen, außer bei einigen Mitgliedern.",
         "kept_members_one": "1 Mitglied wurde so belassen: Es wurde nach dem Import bearbeitet, ist in einer Abstimmung signiert oder ist ein Duplikat eines Wählers im Wählerverzeichnis.",
@@ -1205,10 +1206,12 @@
         "kept_named": "Diese Mitglieder wurden so belassen: Jedes wurde nach dem Import bearbeitet, ist in einer Abstimmung signiert oder ist ein Duplikat eines Wählers im Wählerverzeichnis:",
         "members_one": "Du hast wieder <strong>{{formattedCount}}</strong> Mitglied.",
         "members_other": "Du hast wieder <strong>{{formattedCount}}</strong> Mitglieder.",
+        "partial_announce": "Import zurückgenommen, aber einige Teilnehmerlisten konnten nicht aktualisiert werden.",
         "removed_one": "{{formattedCount}} neues Mitglied wurde entfernt.",
         "removed_other": "{{formattedCount}} neue Mitglieder wurden entfernt.",
         "restored_one": "{{formattedCount}} Mitglied hat seine früheren Daten zurückbekommen.",
-        "restored_other": "{{formattedCount}} Mitglieder haben ihre früheren Daten zurückbekommen."
+        "restored_other": "{{formattedCount}} Mitglieder haben ihre früheren Daten zurückbekommen.",
+        "unknown": "Der Import wurde zurückgenommen, aber wir konnten nicht prüfen, ob alle Mitglieder zurückgenommen wurden. Prüfe deine Mitglieder."
       },
       "upload": {
         "book_call": "Gespräch buchen",
@@ -1373,7 +1376,7 @@
       "error_would_duplicate": "Ein anderes Mitglied einer Teilnehmerliste würde dieselben Anmeldedaten erhalten. Ändere eine davon und antworte dann erneut.",
       "in_file": "In der Datei",
       "in_list": "In deiner Liste",
-      "intro": "Nichts davon ändert deine Liste, bis du sagst, was geschehen soll. Nicht beantwortete Zeilen werden nach {{days}} Tagen entfernt.",
+      "intro": "Nichts davon ändert deine Liste, bis du sagst, was geschehen soll. Nicht beantwortete Zeilen werden {{days}} Tage nach dem Import entfernt.",
       "kicker": {
         "census_second": "Wäre ein zweiter Wähler einer Teilnehmerliste",
         "in_file_twice": "Steht mehrmals in der Datei",

@@ -2292,6 +2292,70 @@ describe('MembersImport', () => {
         expect(screen.getByText(/Ada Lovelace/).closest('.ph-no-capture')).not.toBeNull()
     })
 
+    const announced = () => document.querySelector('[role="status"]')
+    const KEPT_NOTE =
+      'member m1 was edited after the import, is signed for in an ongoing vote, or would duplicate a census voter, and was left as it is'
+    const CENSUS_NOTE = 'question q1: could not load the process'
+
+    // Undoes the import, with the undo job's errors and the record the test sets, and waits for the outcome
+    const undoWith = async (job: { errors: string[] }) => {
+      finished({ added: 2 })
+      members.record = record()
+      members.existing = 2
+      members.names = { m1: 'Ada Lovelace' }
+      members.revertJob = { jobId: 'revert-1', status: 'completed', result: { removed: 1 }, ...job }
+      const user = userEvent.setup()
+      renderWizard()
+      await importFile(user)
+      await user.click(await screen.findByRole('button', { name: 'Undo this import' }))
+      await user.click(await screen.findByRole('button', { name: 'Yes, undo it' }))
+      act(() => revert.set({ isPending: false, data: { jobId: 'revert-1' } }))
+      await screen.findByRole('heading', { name: 'Import undone' })
+    }
+
+    it('announces an undo that kept members as not a clean success', async () => {
+      await undoWith({ errors: [KEPT_NOTE] })
+
+      expect(announced()).toHaveTextContent('Import undone, except for some members.')
+    })
+
+    it('says a census that could not be resized on the undo, and does not announce a clean undo', async () => {
+      await undoWith({ errors: [CENSUS_NOTE] })
+
+      expect(announced()).toHaveTextContent('Import undone, but some censuses could not be updated.')
+      expect(screen.getByText('Some censuses could not be updated. Check your censuses.')).toBeInTheDocument()
+      expect(screen.queryByText(/Ada Lovelace/)).toBeNull()
+    })
+
+    it('says both a kept member and a census that could not be resized', async () => {
+      await undoWith({ errors: [KEPT_NOTE, CENSUS_NOTE] })
+
+      expect(announced()).toHaveTextContent('Import undone, but some censuses could not be updated.')
+      expect(screen.getByText(/Ada Lovelace/).closest('.ph-no-capture')).not.toBeNull()
+      expect(screen.getByText('Some censuses could not be updated. Check your censuses.')).toBeInTheDocument()
+    })
+
+    it('does not claim the members were restored when the undo job cannot be read', async () => {
+      finished({ added: 2 })
+      members.record = record()
+      members.existing = 2
+      const user = userEvent.setup()
+      renderWizard()
+      await importFile(user)
+      await user.click(await screen.findByRole('button', { name: 'Undo this import' }))
+      await user.click(await screen.findByRole('button', { name: 'Yes, undo it' }))
+      members.record = record({ status: 'reverted' })
+      act(() => revert.set({ isPending: false, error: new Error('network down') }))
+
+      expect(await screen.findByRole('heading', { name: 'Import undone' })).toBeInTheDocument()
+      await waitFor(() =>
+        expect(announced()).toHaveTextContent(
+          'The import was undone, but we couldn’t check whether every member was. Check your members.'
+        )
+      )
+      expect(announced()).not.toHaveTextContent(/^Import undone\.$/)
+    })
+
     it('says one member in the singular after an undo', async () => {
       finished({ added: 2 })
       members.record = record()

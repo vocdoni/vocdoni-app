@@ -1198,6 +1198,7 @@
       "undone": {
         "announce": "Inportazioa desegin da.",
         "back": "Itzuli «Gehitu kideak»-ra",
+        "census_partial": "Erroldetako batzuk ezin izan dira eguneratu. Begiratu zure erroldak.",
         "heading": "Inportazioa desegin da",
         "kept_announce": "Inportazioa atzera egin da, kide batzuk izan ezik.",
         "kept_members_one": "Kide 1 hala utzi da: inportazioaren ondoren editatua izan da, boto batean sinatua dago edo errolda bateko bikoiztua da.",
@@ -1205,10 +1206,12 @@
         "kept_named": "Kide hauek hala utzi dira: bakoitza inportazioaren ondoren editatua izan da, boto batean sinatua dago edo errolda bateko bikoiztua da:",
         "members_one": "Berriro <strong>{{formattedCount}}</strong> kide duzu.",
         "members_other": "Berriro <strong>{{formattedCount}}</strong> kide dituzu.",
+        "partial_announce": "Inportazioa atzera egin da, baina erroldetako batzuk ezin izan dira eguneratu.",
         "removed_one": "{{formattedCount}} kide berri kendu da.",
         "removed_other": "{{formattedCount}} kide berri kendu dira.",
         "restored_one": "{{formattedCount}} kidek lehen zituen datuak berreskuratu ditu.",
-        "restored_other": "{{formattedCount}} kidek lehen zituzten datuak berreskuratu dituzte."
+        "restored_other": "{{formattedCount}} kidek lehen zituzten datuak berreskuratu dituzte.",
+        "unknown": "Inportazioa atzera egin da, baina ezin izan dugu egiaztatu kide guztiak atzera egin ote diren. Begiratu zure kideak."
       },
       "upload": {
         "book_call": "Erreserbatu dei bat",
@@ -1373,7 +1376,7 @@
       "error_would_duplicate": "Errolda bateko beste kide batek sarbide-datu berberak izango lituzke. Aldatu horietako bat eta erantzun berriro.",
       "in_file": "Fitxategian",
       "in_list": "Zure zerrendan",
-      "intro": "Hauetako batek ere ez du zure zerrenda aldatuko zer egin esan arte. Erantzun gabe uzten dituzun errenkadak {{days}} egun igaro ondoren ezabatuko dira.",
+      "intro": "Hauetako batek ere ez du zure zerrenda aldatuko zer egin esan arte. Erantzun gabe uzten dituzun errenkadak inportazioaren {{days}} egun ondoren ezabatuko dira.",
       "kicker": {
         "census_second": "Errolda baten bigarren botoslea izango litzateke",
         "in_file_twice": "Fitxategian behin baino gehiagotan dago",

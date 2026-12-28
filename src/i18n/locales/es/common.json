@@ -1052,7 +1052,7 @@
         "more_failed_other": "Y {{count}} más en la descarga.",
         "not_imported_heading": "No se ha podido importar",
         "problem_column": "Problema",
-        "review_description": "Aún no se han importado. Tienes {{days}} días para responderlas, desde Miembros.",
+        "review_description": "Aún no se han importado. Tienes {{days}} días para responderlos, desde Miembros.",
         "review_now": "Revisarlos ahora",
         "review_title_one": "{{formattedCount}} miembro espera en «Por revisar»",
         "review_title_many": "{{formattedCount}} miembros esperan en «Por revisar»",
@@ -1272,6 +1272,7 @@
       "undone": {
         "announce": "Importación deshecha.",
         "back": "Volver a «Añadir miembros»",
+        "census_partial": "No se han podido actualizar algunos censos. Revisa tus censos.",
         "heading": "Importación deshecha",
         "kept_announce": "Importación deshecha, excepto algunos miembros.",
         "kept_members_one": "1 miembro se quedó como está: fue editado después de la importación, está firmado en una votación o duplica a un votante de un censo.",
@@ -1281,12 +1282,14 @@
         "members_one": "Vuelves a tener <strong>{{formattedCount}}</strong> miembro.",
         "members_many": "Vuelves a tener <strong>{{formattedCount}}</strong> miembros.",
         "members_other": "Vuelves a tener <strong>{{formattedCount}}</strong> miembros.",
+        "partial_announce": "Importación deshecha, pero no se han podido actualizar algunos censos.",
         "removed_one": "Se ha eliminado {{formattedCount}} miembro nuevo.",
         "removed_many": "Se han eliminado {{formattedCount}} miembros nuevos.",
         "removed_other": "Se han eliminado {{formattedCount}} miembros nuevos.",
         "restored_one": "{{formattedCount}} miembro ha recuperado los datos que tenía.",
         "restored_many": "{{formattedCount}} miembros han recuperado los datos que tenían.",
-        "restored_other": "{{formattedCount}} miembros han recuperado los datos que tenían."
+        "restored_other": "{{formattedCount}} miembros han recuperado los datos que tenían.",
+        "unknown": "La importación se ha deshecho, pero no hemos podido comprobar si lo estaban todos los miembros. Revisa tus miembros."
       },
       "upload": {
         "book_call": "Reservar una llamada",
@@ -1464,7 +1467,7 @@
       "error_would_duplicate": "Otro miembro de un censo acabaría con los mismos datos de acceso. Cambia uno de ellos y responde de nuevo.",
       "in_file": "En el archivo",
       "in_list": "En tu lista",
-      "intro": "Ninguno de estos cambia tu lista hasta que digas qué hacer. Las filas sin respuesta se eliminan después de {{days}} días.",
+      "intro": "Ninguno de estos cambia tu lista hasta que digas qué hacer. Las filas sin respuesta se eliminan {{days}} días después de la importación.",
       "kicker": {
         "census_second": "Sería un segundo votante de un censo",
         "in_file_twice": "Aparece más de una vez en el archivo",

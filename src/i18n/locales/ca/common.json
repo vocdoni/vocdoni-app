@@ -1052,7 +1052,7 @@
         "more_failed_other": "I {{count}} més a la descàrrega.",
         "not_imported_heading": "No s'ha pogut importar",
         "problem_column": "Problema",
-        "review_description": "Encara no s’han importat. Tens {{days}} dies per respondre-les, des de Membres.",
+        "review_description": "Encara no s’han importat. Tens {{days}} dies per respondre’ls, des de Membres.",
         "review_now": "Revisa'ls ara",
         "review_title_one": "{{formattedCount}} membre espera a «Per revisar»",
         "review_title_many": "{{formattedCount}} membres esperen a «Per revisar»",
@@ -1272,6 +1272,7 @@
       "undone": {
         "announce": "Importació desfeta.",
         "back": "Torna a «Afegeix membres»",
+        "census_partial": "No s’han pogut actualitzar alguns censos. Revisa els teus censos.",
         "heading": "Importació desfeta",
         "kept_announce": "Importació desfeta, excepte alguns membres.",
         "kept_members_one": "1 membre s’ha deixat com està: va ser editat després de la importació, està signat en una votació o duplica un votant d’un cens.",
@@ -1281,12 +1282,14 @@
         "members_one": "Tornes a tenir <strong>{{formattedCount}}</strong> membre.",
         "members_many": "Tornes a tenir <strong>{{formattedCount}}</strong> membres.",
         "members_other": "Tornes a tenir <strong>{{formattedCount}}</strong> membres.",
+        "partial_announce": "Importació desfeta, però alguns censos no s’han pogut actualitzar.",
         "removed_one": "S'ha eliminat {{formattedCount}} membre nou.",
         "removed_many": "S'han eliminat {{formattedCount}} membres nous.",
         "removed_other": "S'han eliminat {{formattedCount}} membres nous.",
         "restored_one": "{{formattedCount}} membre ha recuperat les dades que tenia.",
         "restored_many": "{{formattedCount}} membres han recuperat les dades que tenien.",
-        "restored_other": "{{formattedCount}} membres han recuperat les dades que tenien."
+        "restored_other": "{{formattedCount}} membres han recuperat les dades que tenien.",
+        "unknown": "La importació s’ha desfet, però no hem pogut comprovar si ho estaven tots els membres. Revisa els teus membres."
       },
       "upload": {
         "book_call": "Reserva una trucada",
@@ -1464,7 +1467,7 @@
       "error_would_duplicate": "Un altre membre d'un cens acabaria amb les mateixes dades d'accés. Canvia'n un dels dos i torna a respondre.",
       "in_file": "Al fitxer",
       "in_list": "A la teva llista",
-      "intro": "Cap d'aquests canvia la teva llista fins que diguis què cal fer. Les files sense resposta s'eliminen després de {{days}} dies.",
+      "intro": "Cap d'aquests canvia la teva llista fins que diguis què cal fer. Les files sense resposta s'eliminen {{days}} dies després de la importació.",
       "kicker": {
         "census_second": "Seria un segon votant d’un cens",
         "in_file_twice": "Surt més d’una vegada al fitxer",

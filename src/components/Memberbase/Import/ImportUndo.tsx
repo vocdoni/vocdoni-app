@@ -1,5 +1,6 @@
 import { Alert, Button, Flex, Icon, Text } from '@chakra-ui/react'
 import { useEffect, useState } from 'react'
+import type { TFunction } from 'i18next'
 import { Trans, useTranslation } from 'react-i18next'
 import { SupportLink } from '~components/Layout/SupportLink'
 import { useToast } from '~components/Toast'
@@ -8,7 +9,7 @@ import { type ImportRecord, useImportRecord } from '~queries/member-imports'
 import { ResetIcon } from '~theme/icons'
 import { KeptMembers, useKeptMemberNames } from './keptMembers'
 import { RevertRefusalMessage, RevertUnconfirmedMessage, UndoImportDialog } from './UndoImportDialog'
-import { useRevertJob } from './useRevertJob'
+import { type RevertState, useRevertJob } from './useRevertJob'
 
 /** How often the undo window is checked against the clock, so the undo line goes once it has passed */
 const UNDO_CHECK_MS = 60_000
@@ -194,6 +195,47 @@ const ImportUndoClocked = (props: Omit<ImportUndoProps, 'undoableUntil'>) => (
   <ImportUndoLine {...props} undoableUntil={useUndoableUntil(props.record, props.undo)} />
 )
 
+const CENSUS_PARTIAL = 'Some censuses could not be updated. Check your censuses.'
+const UNKNOWN_UNDONE = 'The import was undone, but we couldn’t check whether every member was. Check your members.'
+
+type UndoneState = Extract<RevertState, { status: 'done' }>
+
+/**
+ * The title of a finished undo. A clean "Import undone" is said only when the finished job was read and had no errors,
+ * so every other outcome names what was left as it is.
+ */
+export const undoneTitle = (t: TFunction, undone: UndoneState) => {
+  if (undone.otherErrors)
+    return t('members.import.undone.partial_announce', {
+      defaultValue: 'Import undone, but some censuses could not be updated.',
+    })
+  if (undone.keptMembers)
+    return t('members.import.undone.kept_announce', { defaultValue: 'Import undone, except for some members.' })
+  if (undone.unknown) return t('members.import.undone.unknown', { defaultValue: UNKNOWN_UNDONE })
+  return t('members.import.undone.announce', { defaultValue: 'Import undone.' })
+}
+
+/** What a finished undo left as it is, or could not check, for the page that shows the undo. */
+export const UndoneNotes = ({ undone }: { undone: UndoneState }) => {
+  const { t } = useTranslation()
+  const kept = undone.keptMembers ?? []
+  const keptNames = useKeptMemberNames(kept)
+  if (undone.unknown)
+    return <Text color='fg.muted'>{t('members.import.undone.unknown', { defaultValue: UNKNOWN_UNDONE })}</Text>
+  return (
+    <>
+      {kept.length > 0 && (
+        <Text color='fg.muted'>
+          <KeptMembers count={kept.length} names={keptNames} />
+        </Text>
+      )}
+      {undone.otherErrors && (
+        <Text color='fg.muted'>{t('members.import.undone.census_partial', { defaultValue: CENSUS_PARTIAL })}</Text>
+      )}
+    </>
+  )
+}
+
 /** The undo of an import: its line while the window is open, the dialog that asks, and an undo that was not done. */
 export const ImportUndo = ({ undoableUntil, ...props }: ImportUndoProps) =>
   undoableUntil === undefined ? (
@@ -215,18 +257,27 @@ export const ImportViewUndo = ({ importId, onDone }: ImportViewUndoProps) => {
   const record = useImportRecord(importId)
   const undo = useRevertJob(importId)
   const undoStatus = undo.state.status
-  // The members an undo left as they are: the toast says so rather than reading as a clean success
-  const undoKept = undo.state.status === 'done' ? (undo.state.keptMembers ?? []) : []
+  // An undo that kept members or left a census unsized is not a clean success: the toast says so, and stays until closed
+  const undone = undo.state.status === 'done' ? undo.state : undefined
+  const undoKept = undone?.keptMembers ?? []
   const undoKeptNames = useKeptMemberNames(undoKept)
   // Keyed on the status alone: the toast and onDone are new on every render, so listing them would repeat the toast
   // for as long as the undo stays done
   useEffect(() => {
     if (undoStatus !== 'done') return
-    if (undoKept.length > 0) {
+    if (undone?.keptMembers || undone?.otherErrors || undone?.unknown) {
       toast({
-        title: t('members.import.undone.kept_announce', { defaultValue: 'Import undone, except for some members.' }),
-        description: <KeptMembers count={undoKept.length} names={undoKeptNames} />,
+        title: undoneTitle(t, undone),
+        description: (
+          <>
+            {undoKept.length > 0 && <KeptMembers count={undoKept.length} names={undoKeptNames} />}
+            {undoKept.length > 0 && undone.otherErrors && ' '}
+            {undone.otherErrors && t('members.import.undone.census_partial', { defaultValue: CENSUS_PARTIAL })}
+          </>
+        ),
         type: 'warning',
+        duration: null,
+        isClosable: true,
       })
     } else {
       toast({ title: t('members.import.undone.announce', { defaultValue: 'Import undone.' }), type: 'success' })

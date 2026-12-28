@@ -17,8 +17,8 @@ import type { DroppedContact } from './payload'
 import { quotedList } from './quotedList'
 import type { ReturnToKind } from './returnTo'
 import { REVIEW_RETENTION_DAYS } from '../reviewRetention'
-import { ImportUndo, useUndoableUntil } from './ImportUndo'
-import { KeptMembers, keptMemberIds, useKeptMemberNames } from './keptMembers'
+import { ImportUndo, UndoneNotes, undoneTitle, useUndoableUntil } from './ImportUndo'
+import { keptMemberIds, useKeptMemberNames } from './keptMembers'
 import { useImportJob } from './useImportJob'
 import { useRevertJob } from './useRevertJob'
 
@@ -29,8 +29,6 @@ const LISTED_FAILURES = 10
 export type ImportedLabel = { id: string; name: string; members: number; created: boolean }
 
 export type NextAction = 'return' | 'members' | 'new_members' | 'import_view' | 'review' | 'labelled'
-
-// The backend's own words for a failed import's rollback, in the job's errors
 
 type DoneStepProps = {
   jobId: string
@@ -95,9 +93,8 @@ export const DoneStep = ({
   const countSince = (since: number | undefined) =>
     since !== undefined && !membersCount.isError && membersCount.dataUpdatedAt > since ? membersCount.total : undefined
   const undoStatus = undo.state.status
-  // The members an undo left as they are, named when every one is in the members lists already loaded
-  const undoneKept = undo.state.status === 'done' ? (undo.state.keptMembers ?? []) : []
-  const undoneKeptNames = useKeptMemberNames(undoneKept)
+  const undoneOutcome = undo.state.status === 'done' ? undo.state : undefined
+  const undoneAnnounce = undoneOutcome ? undoneTitle(t, undoneOutcome) : ''
   const completed = job.completed
   useEffect(() => {
     if ((completed || job.failed) && settledAt === undefined) setSettledAt(Date.now())
@@ -109,9 +106,9 @@ export const DoneStep = ({
   useEffect(() => {
     if (undoStatus !== 'done') return
     undoneHeading.current?.focus()
-    onAnnounce(t('members.import.undone.announce', { defaultValue: 'Import undone.' }))
+    onAnnounce(undoneAnnounce)
     onUndone()
-  }, [undoStatus, onAnnounce, onUndone, t])
+  }, [undoStatus, undoneAnnounce, onAnnounce, onUndone])
   const total = countSince(settledAt)
   // A failed job wrote nothing, so the count the page already has is the right one: no fetch follows a failure
   const unchangedTotal = membersCount.isError ? undefined : membersCount.total
@@ -405,11 +402,7 @@ export const DoneStep = ({
               />
             </Text>
           )}
-          {undoneKept.length > 0 && (
-            <Text color='fg.muted'>
-              <KeptMembers count={undoneKept.length} names={undoneKeptNames} />
-            </Text>
-          )}
+          {undoneOutcome && <UndoneNotes undone={undoneOutcome} />}
           {removed !== undefined && removed > 0 && (
             <Text textStyle='body-sm' color='fg.muted'>
               {t('members.import.undone.removed', {

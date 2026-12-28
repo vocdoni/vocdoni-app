@@ -1272,6 +1272,7 @@
       "undone": {
         "announce": "Importation annulée.",
         "back": "Retour à « Ajouter des membres »",
+        "census_partial": "Certaines listes électorales n’ont pas pu être mises à jour . Vérifiez vos listes électorales.",
         "heading": "Importation annulée",
         "kept_announce": "Import annulé, sauf pour certains membres.",
         "kept_members_one": "1 membre est resté en l’état : il a été modifié après l’import, il est signé pour un vote ou il duplique un électeur d’un recensement.",
@@ -1281,12 +1282,14 @@
         "members_one": "Vous avez de nouveau <strong>{{formattedCount}}</strong> membre.",
         "members_many": "Vous avez de nouveau <strong>{{formattedCount}}</strong> membres.",
         "members_other": "Vous avez de nouveau <strong>{{formattedCount}}</strong> membres.",
+        "partial_announce": "Import annulé, mais certaines listes électorales n’ont pas pu être mises à jour .",
         "removed_one": "{{formattedCount}} nouveau membre a été supprimé.",
         "removed_many": "{{formattedCount}} nouveaux membres ont été supprimés.",
         "removed_other": "{{formattedCount}} nouveaux membres ont été supprimés.",
         "restored_one": "{{formattedCount}} membre a retrouvé les données qu'il avait.",
         "restored_many": "{{formattedCount}} membres ont retrouvé les données qu'ils avaient.",
-        "restored_other": "{{formattedCount}} membres ont retrouvé les données qu'ils avaient."
+        "restored_other": "{{formattedCount}} membres ont retrouvé les données qu'ils avaient.",
+        "unknown": "L’import a été annulé, mais nous n’avons pas pu vérifier si tous les membres l’étaient . Vérifiez vos membres."
       },
       "upload": {
         "book_call": "Réserver un appel",
@@ -1464,7 +1467,7 @@
       "error_would_duplicate": "Un autre membre d'une liste électorale aurait les mêmes identifiants de connexion. Modifiez l'un d'eux, puis répondez à nouveau.",
       "in_file": "Dans le fichier",
       "in_list": "Dans votre liste",
-      "intro": "Aucun d'eux ne modifie votre liste tant que vous n'avez pas dit quoi faire. Les lignes sans réponse sont supprimées après {{days}} jours.",
+      "intro": "Aucun d'eux ne modifie votre liste tant que vous n'avez pas dit quoi faire. Les lignes sans réponse sont supprimées {{days}} jours après l’import.",
       "kicker": {
         "census_second": "Serait un deuxième électeur d’une liste électorale",
         "in_file_twice": "Figure plusieurs fois dans le fichier",

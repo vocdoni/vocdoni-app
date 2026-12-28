@@ -1198,6 +1198,7 @@
       "undone": {
         "announce": "Import undone.",
         "back": "Back to “Add members”",
+        "census_partial": "Some censuses could not be updated. Check your censuses.",
         "heading": "Import undone",
         "kept_announce": "Import undone, except for some members.",
         "kept_members_one": "1 member was left as it is: it was edited after the import, is signed for in a vote, or duplicates a census voter.",
@@ -1205,10 +1206,12 @@
         "kept_named": "These members were left as they are, each edited after the import, signed for in a vote, or duplicating a census voter:",
         "members_one": "You have <strong>{{formattedCount}}</strong> member again.",
         "members_other": "You have <strong>{{formattedCount}}</strong> members again.",
+        "partial_announce": "Import undone, but some censuses could not be updated.",
         "removed_one": "One new member was removed.",
         "removed_other": "{{formattedCount}} new members were removed.",
         "restored_one": "One member got back the data it had.",
-        "restored_other": "{{formattedCount}} members got back the data they had."
+        "restored_other": "{{formattedCount}} members got back the data they had.",
+        "unknown": "The import was undone, but we couldn’t check whether every member was. Check your members."
       },
       "upload": {
         "book_call": "Book a call",
@@ -1373,7 +1376,7 @@
       "error_would_duplicate": "Another member of a census would end up with the same sign-in details. Change one of them, then answer again.",
       "in_file": "In the file",
       "in_list": "In your list",
-      "intro": "None of these changes your list until you say what to do. Rows you leave unanswered are dropped after {{days}} days.",
+      "intro": "None of these changes your list until you say what to do. Rows you leave unanswered are dropped {{days}} days after their import.",
       "kicker": {
         "census_second": "Would be a second voter of a census",
         "in_file_twice": "Is in the file more than once",

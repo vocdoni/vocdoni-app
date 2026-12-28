@@ -1052,7 +1052,7 @@
         "more_failed_other": "E mais {{count}} no ficheiro transferido.",
         "not_imported_heading": "Não foi possível importar",
         "problem_column": "Problema",
-        "review_description": "Ainda não foram importados. Tens {{days}} dias para as responder, a partir de Membros.",
+        "review_description": "Ainda não foram importados. Tens {{days}} dias para lhes responder, a partir de Membros.",
         "review_now": "Revê-los agora",
         "review_title_one": "{{formattedCount}} membro está à espera em «Para rever»",
         "review_title_many": "{{formattedCount}} membros estão à espera em «Para rever»",
@@ -1272,6 +1272,7 @@
       "undone": {
         "announce": "Importação anulada.",
         "back": "Voltar a «Adicionar membros»",
+        "census_partial": "Algumas listas de participantes não puderam ser atualizadas. Verifica as tuas listas de participantes.",
         "heading": "Importação anulada",
         "kept_announce": "Importação revertida, exceto alguns membros.",
         "kept_members_one": "1 membro ficou como está: foi editado depois da importação, está assinado numa votação ou duplica um eleitor de um recenseamento.",
@@ -1281,12 +1282,14 @@
         "members_one": "Voltas a ter <strong>{{formattedCount}}</strong> membro.",
         "members_many": "Voltas a ter <strong>{{formattedCount}}</strong> membros.",
         "members_other": "Voltas a ter <strong>{{formattedCount}}</strong> membros.",
+        "partial_announce": "Importação revertida, mas algumas listas de participantes não puderam ser atualizadas.",
         "removed_one": "{{formattedCount}} membro novo foi removido.",
         "removed_many": "{{formattedCount}} membros novos foram removidos.",
         "removed_other": "{{formattedCount}} membros novos foram removidos.",
         "restored_one": "{{formattedCount}} membro recuperou os dados que tinha.",
         "restored_many": "{{formattedCount}} membros recuperaram os dados que tinham.",
-        "restored_other": "{{formattedCount}} membros recuperaram os dados que tinham."
+        "restored_other": "{{formattedCount}} membros recuperaram os dados que tinham.",
+        "unknown": "A importação foi revertida, mas não conseguimos verificar se todos os membros foram. Verifica os teus membros."
       },
       "upload": {
         "book_call": "Marcar uma chamada",
@@ -1464,7 +1467,7 @@
       "error_would_duplicate": "Outro membro de uma lista de participantes ficaria com os mesmos dados de acesso. Altera um deles e responde de novo.",
       "in_file": "No ficheiro",
       "in_list": "Na tua lista",
-      "intro": "Nenhum destes altera a tua lista até dizeres o que fazer. As linhas sem resposta são eliminadas após {{days}} dias.",
+      "intro": "Nenhum destes altera a tua lista até dizeres o que fazer. As linhas sem resposta são eliminadas {{days}} dias após a importação.",
       "kicker": {
         "census_second": "Seria um segundo votante de uma lista de participantes",
         "in_file_twice": "Está no ficheiro mais do que uma vez",

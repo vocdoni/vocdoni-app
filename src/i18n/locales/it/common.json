@@ -1272,6 +1272,7 @@
       "undone": {
         "announce": "Importazione annullata.",
         "back": "Torna a «Aggiungi membri»",
+        "census_partial": "Alcuni censimenti non sono stati aggiornati. Controlla i tuoi censimenti.",
         "heading": "Importazione annullata",
         "kept_announce": "Importazione annullata, tranne per alcuni membri.",
         "kept_members_one": "1 membro è rimasto com’è: è stato modificato dopo l’importazione, è firmato per una votazione o duplica un elettore di un censimento.",
@@ -1281,12 +1282,14 @@
         "members_one": "Hai di nuovo <strong>{{formattedCount}}</strong> membro.",
         "members_many": "Hai di nuovo <strong>{{formattedCount}}</strong> membri.",
         "members_other": "Hai di nuovo <strong>{{formattedCount}}</strong> membri.",
+        "partial_announce": "Importazione annullata, ma alcuni censimenti non sono stati aggiornati.",
         "removed_one": "{{formattedCount}} nuovo membro è stato rimosso.",
         "removed_many": "{{formattedCount}} nuovi membri sono stati rimossi.",
         "removed_other": "{{formattedCount}} nuovi membri sono stati rimossi.",
         "restored_one": "{{formattedCount}} membro ha riottenuto i dati che aveva.",
         "restored_many": "{{formattedCount}} membri hanno riottenuto i dati che avevano.",
-        "restored_other": "{{formattedCount}} membri hanno riottenuto i dati che avevano."
+        "restored_other": "{{formattedCount}} membri hanno riottenuto i dati che avevano.",
+        "unknown": "L’importazione è stata annullata, ma non siamo riusciti a verificare se lo fossero tutti i membri. Controlla i tuoi membri."
       },
       "upload": {
         "book_call": "Prenota una chiamata",
@@ -1464,7 +1467,7 @@
       "error_would_duplicate": "Un altro membro di un censimento otterrebbe gli stessi dati di accesso. Cambiane uno, poi rispondi di nuovo.",
       "in_file": "Nel file",
       "in_list": "Nella tua lista",
-      "intro": "Nessuno di questi cambia la tua lista finché non dici cosa fare. Le righe senza risposta vengono eliminate dopo {{days}} giorni.",
+      "intro": "Nessuno di questi cambia la tua lista finché non dici cosa fare. Le righe senza risposta vengono eliminate {{days}} giorni dopo l’importazione.",
       "kicker": {
         "census_second": "Sarebbe un secondo votante di un censimento",
         "in_file_twice": "È nel file più di una volta",
