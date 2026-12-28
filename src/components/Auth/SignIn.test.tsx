@@ -33,6 +33,7 @@ const switchLanguage = (language: string) =>
 
 beforeEach(() => {
   loginMock.mockReset()
+  localStorage.clear()
   i18n.addResources('en', 'common', { signin_title: 'Welcome' })
   i18n.addResources('es', 'common', { signin_title: 'Bienvenido' })
 })
@@ -122,5 +123,40 @@ describe('SignIn', () => {
     await switchLanguage('es')
 
     expect(screen.getByRole('alert')).toHaveTextContent('Correo o contraseña incorrectos')
+  })
+
+  describe('last used method', () => {
+    const signIn = async () => {
+      const user = userEvent.setup()
+      renderSignIn()
+      await user.type(document.querySelector<HTMLInputElement>('input[name="email"]')!, 'user@example.com')
+      await user.type(document.querySelector<HTMLInputElement>('input[name="password"]')!, 'secret-password')
+      await user.click(screen.getByRole('button', { name: 'signin' }))
+    }
+
+    it('shows no tag before any sign-in', () => {
+      renderSignIn()
+      expect(screen.queryByText('Last used')).not.toBeInTheDocument()
+    })
+
+    it('tags the password form when it was used last', () => {
+      localStorage.setItem('vocdoni.signin.last', 'password')
+      renderSignIn()
+      expect(screen.getByText('Last used')).toBeInTheDocument()
+    })
+
+    it('remembers a password sign-in once it succeeds', async () => {
+      loginMock.mockResolvedValueOnce(undefined)
+      await signIn()
+      await waitFor(() => expect(localStorage.getItem('vocdoni.signin.last')).toBe('password'))
+    })
+
+    it('leaves the stored method alone when the sign-in fails', async () => {
+      localStorage.setItem('vocdoni.signin.last', 'google')
+      loginMock.mockRejectedValueOnce(new Error('Invalid credentials'))
+      await signIn()
+      await screen.findByRole('alert')
+      expect(localStorage.getItem('vocdoni.signin.last')).toBe('google')
+    })
   })
 })
