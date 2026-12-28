@@ -156,6 +156,27 @@ describe('input and textarea', () => {
   })
 })
 
+describe('number input', () => {
+  const numberInput = system.sva(system.getSlotRecipe('numberInput'))
+
+  it.each(['sm', 'md'] as const)('at size %s looks like any other field', (size) => {
+    const field = layer(input({ size }))
+    const number = layer(numberInput({ size }).input)
+    for (const prop of [
+      'background',
+      'color',
+      'borderWidth',
+      'borderRadius',
+      'boxShadow',
+      'fontSize',
+      '--input-height',
+    ]) {
+      expect(field[prop], prop).toBeDefined()
+      expect(number[prop], prop).toEqual(field[prop])
+    }
+  })
+})
+
 describe('checkbox, radio and switch', () => {
   const checkboxStyles = system.getSlotRecipe('checkbox')
   const radioStyles = system.getSlotRecipe('radioGroup')
