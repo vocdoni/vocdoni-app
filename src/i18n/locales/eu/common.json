@@ -1198,7 +1198,7 @@
       "undone": {
         "announce": "Inportazioa desegin da.",
         "back": "Itzuli «Gehitu kideak»-ra",
-        "census_partial": "Erroldetako batzuk ezin izan dira eguneratu. Begiratu zure erroldak.",
+        "census_partial": "Errolda batzuk ezin izan dira eguneratu. Begiratu zure erroldak.",
         "heading": "Inportazioa desegin da",
         "kept_announce": "Inportazioa atzera egin da, kide batzuk izan ezik.",
         "kept_members_one": "Kide 1 hala utzi da: inportazioaren ondoren editatua izan da, boto batean sinatua dago edo errolda bateko bikoiztua da.",
@@ -1206,7 +1206,7 @@
         "kept_named": "Kide hauek hala utzi dira: bakoitza inportazioaren ondoren editatua izan da, boto batean sinatua dago edo errolda bateko bikoiztua da:",
         "members_one": "Berriro <strong>{{formattedCount}}</strong> kide duzu.",
         "members_other": "Berriro <strong>{{formattedCount}}</strong> kide dituzu.",
-        "partial_announce": "Inportazioa atzera egin da, baina erroldetako batzuk ezin izan dira eguneratu.",
+        "partial_announce": "Inportazioa atzera egin da, baina errolda batzuk ezin izan dira eguneratu.",
         "removed_one": "{{formattedCount}} kide berri kendu da.",
         "removed_other": "{{formattedCount}} kide berri kendu dira.",
         "restored_one": "{{formattedCount}} kidek lehen zituen datuak berreskuratu ditu.",
@@ -1418,7 +1418,7 @@
         "name_mismatch_name": "Posta elektroniko bera dauka: {{name}}",
         "name_mismatch_number": "Posta elektroniko bera dauka {{number}} kideak"
       },
-      "resolve_partial": "Erroldetako batzuk ezin izan dira kide honekin eguneratu. Begiratu zure erroldak.",
+      "resolve_partial": "Errolda batzuk ezin izan dira kide honekin eguneratu. Begiratu zure erroldak.",
       "review": "Berrikusi",
       "review_named": "Berrikusi {{name}}",
       "sheet_source": "Inportazioa: {{date}} ({{file}})",

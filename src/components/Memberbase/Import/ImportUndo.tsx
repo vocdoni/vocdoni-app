@@ -268,7 +268,7 @@ export const ImportViewUndo = ({ importId, onDone }: ImportViewUndoProps) => {
     if (undone?.keptMembers || undone?.otherErrors || undone?.unknown) {
       toast({
         title: undoneTitle(t, undone),
-        description: (
+        description: !undone.unknown && (
           <>
             {undoKept.length > 0 && <KeptMembers count={undoKept.length} names={undoKeptNames} />}
             {undoKept.length > 0 && undone.otherErrors && ' '}

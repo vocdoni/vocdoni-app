@@ -12,10 +12,8 @@ import { hasOtherErrors, keptMemberIds } from './keptMembers'
 export type RevertState =
   | { status: 'idle' }
   | { status: 'pending' }
-  // The counts are unknown when only the record shows the undo ended
-  // The members the undo left as they are, by id: an undo can complete and still keep some
-  // What the finished job reports beyond its counts. `unknown`: the job could not be read, so nothing is known about
-  // the members or the censuses. `otherErrors`: a note that is not a kept member, such as a census that was not resized
+  // `keptMembers`: the ids the undo left as they are. `otherErrors`: any other note, such as a census not resized.
+  // `unknown`: only the record says the undo ended, so nothing else is known about it
   | {
       status: 'done'
       removed?: number
@@ -42,10 +40,6 @@ const retryOpen = (record: ImportRecord | undefined) =>
   !!record.revertibleUntil &&
   Date.now() < Date.parse(record.revertibleUntil) + CHANGE_RETENTION_MS
 
-/**
- * Starts the undo of an import and follows it. When the request errors or the job poll gives up, the import record, which
- * keeps polling while the undo runs, decides. The member lists and the record refresh once an attempt settles.
- */
 // A completed undo's outcome from its job: the notes name the members it kept and any other error it reported
 const undoneFrom = (job: ImportJob | undefined): RevertState => {
   const notes = job?.errors ?? []
@@ -59,6 +53,10 @@ const undoneFrom = (job: ImportJob | undefined): RevertState => {
   }
 }
 
+/**
+ * Starts the undo of an import and follows it. When the request errors or the job poll gives up, the import record, which
+ * keeps polling while the undo runs, decides. The member lists and the record refresh once an attempt settles.
+ */
 export const useRevertJob = (importId: string | null) => {
   const revert = useRevertImport()
   const record = useImportRecord(importId)
