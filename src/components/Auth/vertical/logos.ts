@@ -32,6 +32,7 @@ export const TrustLogos: Record<string, TrustLogo> = {
   foodcoop: { id: 'foodcoop', src: logoSrc('foodcoop'), name: 'Foodcoop BCN' },
   afa_collserola: { id: 'afa_collserola', src: logoSrc('afa_collserola'), name: 'AFA Collserola' },
   henza: { id: 'henza', src: logoSrc('henza'), name: 'Henza' },
+  gob: { id: 'gob', src: logoSrc('gob'), name: 'GOB Mallorca' },
 }
 
 /**
@@ -75,6 +76,7 @@ export const GenericLogos = [
   'foodcoop',
   'afa_collserola',
   'henza',
+  'gob',
 ] as const
 
 /**

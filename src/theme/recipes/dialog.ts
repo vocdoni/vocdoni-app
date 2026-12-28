@@ -1,5 +1,6 @@
 import { dialogAnatomy as parts } from '@chakra-ui/react/anatomy'
 import { defineSlotRecipe, type SystemStyleObject } from '@chakra-ui/react'
+import { fadeOnReducedMotion } from './reducedMotion'
 
 const baseStyle = {
   backdrop: {
@@ -9,6 +10,7 @@ const baseStyle = {
     bg: 'surface.overlay',
     borderRadius: 'l3',
     boxShadow: 'shadow.overlay',
+    ...fadeOnReducedMotion,
   },
   title: {
     textStyle: 'xl',

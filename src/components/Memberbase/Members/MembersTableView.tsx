@@ -6,7 +6,7 @@ import { Member, MemberSort, MemberSortField, SortOrder } from '~src/queries/mem
 import { useTable } from '../TableProvider'
 import { EmptyMembersMessage } from './MembersEmpty'
 import { IncompleteEmail } from './IncompleteEmail'
-import { isIncompleteEmail } from './incompleteEmail'
+import { isIncompleteEmail } from './isIncompleteEmail'
 import { memberAlias } from './memberAlias'
 import { MemberLabelTags } from './MemberLabelTags'
 import { MemberNewRow } from './MemberNewRow'

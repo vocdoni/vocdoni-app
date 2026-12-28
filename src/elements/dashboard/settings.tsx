@@ -9,7 +9,7 @@ import { Routes } from '~src/router/routes'
 
 const Settings = () => {
   const { t } = useTranslation()
-  const { isLoading, isError, error, organization } = useSaasAccount()
+  const { isLoading, isError, error, organization, refetchAccount } = useSaasAccount()
   const { canView: canViewWallet } = useWalletAccess()
 
   const menuItems: RoutedTab[] = [
@@ -48,7 +48,7 @@ const Settings = () => {
           defaultValue: 'Manage your organization, team members and billing',
         })}
       </PageSubtitle>
-      <QueryDataLayout loading={isLoading} isError={isError} error={error}>
+      <QueryDataLayout loading={isLoading} isError={isError} error={error} onRetry={refetchAccount}>
         <RoutedTabs tabs={menuItems} />
       </QueryDataLayout>
     </DashboardContents>

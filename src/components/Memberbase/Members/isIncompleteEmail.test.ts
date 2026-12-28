@@ -1,4 +1,4 @@
-import { isIncompleteEmail } from './incompleteEmail'
+import { isIncompleteEmail } from './isIncompleteEmail'
 
 // Some cases are saas-backend's org members filter fixtures; the rest pin how the backend's pattern reads
 // whitespace, control characters and a final newline.

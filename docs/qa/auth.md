@@ -32,8 +32,9 @@ then log out.
 **A4. Sign in with a password.** `smoke` Sign in as A (or the QA account) → "Log In". You land in the
 dashboard of your organization.
 
-**A5. Wrong password.** `smoke` Log out, sign in with the right email and a wrong password. An error toast titled
-"Error" explains the refusal and the button returns to normal; a silent spinner is a fail (regression, #1531).
+**A5. Wrong password.** `smoke` Log out, sign in with the right email and a wrong password. An alert
+inside the form says "Wrong email or password", stays until you edit a field, and the button returns to normal; a
+silent spinner is a fail (regression, #1531).
 
 **A6. Log out, and come back to the page you wanted.** `smoke` Signed in, user menu → "Logout": you are signed out.
 Open `<app>/en/admin/memberbase` directly: you get the sign-in page, and signing in takes you to the memberbase,

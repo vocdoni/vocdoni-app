@@ -155,7 +155,7 @@
   "confirm_password": "Confirmar contraseña",
   "confirm_password_placeholder": "Confirma tu nueva contraseña",
   "connection": {
-    "error_description": "No se puede conectar con el servidor. Comprueba tu conexión.",
+    "error_description": "No podemos conectar con el servidor. Lo volveremos a intentar automáticamente.",
     "error_title": "Problemas de conexión detectados",
     "restored_description": "Ya estás en línea de nuevo.",
     "restored_title": "Conexión restablecida"
@@ -394,8 +394,7 @@
     "not_found_description": "La página que buscas no existe o ha sido movida.",
     "reload": "Recargar",
     "return_to_home": "Volver al inicio",
-    "service_unavailable": "El servicio no está disponible temporalmente. Vuelve a intentarlo en unos minutos.",
-    "title": "Error"
+    "service_unavailable": "El servicio no está disponible temporalmente. Vuelve a intentarlo en unos minutos."
   },
   "footer": {
     "company": "Compañía",
@@ -2021,6 +2020,7 @@
   },
   "signin": "Iniciar sesión",
   "signin_google": "Iniciar sesión con Google",
+  "signin_invalid_credentials": "El correo electrónico o la contraseña no son correctos. Revísalos e inténtalo de nuevo.",
   "signin_subtitle": "Accede a tu cuenta",
   "signin_title": "Bienvenido",
   "signup_agree_promotions": "Acepto recibir promociones y ofertas de los servicios de votación digital ofrecidos por Vocdoni.",
@@ -2153,6 +2153,10 @@
     "foodcoop": {
       "position": "Vocal del Consell Rector",
       "text": "Muchas socias de FoodcoopBCN no siempre pueden venir a la asamblea, por trabajo, por cuidados o porque viven lejos. Con el voto híbrido, 30 socias siguieron la asamblea por streaming y votaron desde casa de forma segura. Son voces que una asamblea solo presencial habría dejado fuera."
+    },
+    "gob": {
+      "position": "Vicepresidenta",
+      "text": "En el GOB era la primera vez que habilitábamos el voto telemático para la asamblea general. Hicimos una votación híbrida: los socios y socias podían votar en línea los días previos o presencialmente el mismo día de la asamblea. Vocdoni nos facilitó tanto la operativa como la participación, y el soporte técnico fue de primera. La experiencia ha sido muy positiva y repetiremos."
     },
     "granollers": {
       "position": "Responsable de comunicación",

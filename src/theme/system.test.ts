@@ -689,3 +689,17 @@ describe('palettes other than brand', () => {
     }
   )
 })
+
+describe('overlay motion', () => {
+  const content = (name: 'dialog' | 'drawer' | 'menu' | 'popover' | 'tooltip') =>
+    system.getSlotRecipe(name).base?.content as Record<string, any>
+
+  it.each(['dialog', 'drawer', 'menu', 'popover', 'tooltip'] as const)(
+    'only fades the %s when the system asks for less motion',
+    (name) => {
+      const { _open, _closed } = content(name)
+      expect(_open._motionReduce).toEqual({ animationName: 'fade-in !important' })
+      expect(_closed._motionReduce).toEqual({ animationName: 'fade-out !important' })
+    }
+  )
+})

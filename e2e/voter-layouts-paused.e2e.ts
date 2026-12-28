@@ -4,6 +4,7 @@ import {
   createAndPublishTwoFactorProcess,
   identifyWithMemberNumber,
   importMembers,
+  openAllQuestions,
   openQuestion,
   previousQuestion,
   type ProcessSpec,
@@ -20,7 +21,8 @@ import type { Page } from '@playwright/test'
 
 /**
  * The paused voter layouts D and F (see e2e/README.md), each to the receipts with one code per question, on an
- * auth-only `memberNumber` census. Each wait on the voter's poll is up to 90 seconds.
+ * auth-only `memberNumber` census. Questions open one by one or with one "Open all" click. Each wait on the voter's
+ * poll is up to 90 seconds.
  */
 
 const AUTO = { timeout: 90_000 }
@@ -63,8 +65,8 @@ const setUp = async (
  * One per screen, from the summary: opens each question in turn, which leaves the voter on the summary, and votes it
  * from there. Each cast leaves nothing else votable, so it lands on the summary again.
  */
-const castEachInTurn = async (page: Page, voter: Page, processId: string, from = 0) => {
-  for (let index = from; index < QUESTIONS.length; index++) {
+const castEachInTurn = async (page: Page, voter: Page, processId: string) => {
+  for (let index = 0; index < QUESTIONS.length; index++) {
     await openQuestion(page, processId, index)
     await expect(summaryVote(voter, index)).toBeVisible(AUTO)
     await summaryVote(voter, index).click()
@@ -92,12 +94,13 @@ test.describe('voter layouts of a paused vote', () => {
     }
   })
 
-  test('D: the questions not open read with "Next" and "Previous question"; one that opens is announced', async ({
+  test('D: questions not open read with "Next"; one that opens is announced; "Open all" opens the rest', async ({
     page,
     browser,
   }) => {
     const { processId, voter, context } = await setUp(page, browser, { oneByOne: true }, 'summary')
     try {
+      const signBatches = trackSignBatches(voter)
       const heading = () => walkQuestion(voter).getByRole('heading', { level: 1 })
 
       // From the summary, a question's title goes to it: the last one, read-only.
@@ -125,14 +128,28 @@ test.describe('voter layouts of a paused vote', () => {
       await castOpenQuestion(voter, 0)
       // Nothing else is votable: the cast lands on the summary.
       await expect(voterScreen(voter, 'summary')).toBeVisible()
-      await castEachInTurn(page, voter, processId, 1)
+      // "Open all" opens the two waiting questions together; each is still cast on its own.
+      await openAllQuestions(page, processId, [1, 2])
+      await expect(summaryVote(voter, 1)).toBeVisible(AUTO)
+      await expect(summaryVote(voter, 2)).toBeVisible(AUTO)
+      await summaryVote(voter, 1).click()
+      await castOpenQuestion(voter, 0)
+      // The cast moves on to the next question that is open and not voted yet.
+      await expect(walkQuestion(voter, true)).toBeVisible()
+      await expect(heading()).toHaveText(QUESTIONS[2].title)
+      await castOpenQuestion(voter, 0)
+      await expect(voterScreen(voter, 'summary')).toBeVisible()
+      expect(signBatches).toEqual([1, 1, 1])
       expect(await votedCodes(voter, QUESTIONS.length)).toHaveLength(QUESTIONS.length)
     } finally {
       await context.close()
     }
   })
 
-  test('F: one screen, every question, the ones not open disabled, to the voted view', async ({ page, browser }) => {
+  test('F: one screen, every question, the ones not open disabled, "Open all" to the voted view', async ({
+    page,
+    browser,
+  }) => {
     const { processId, voter, context } = await setUp(page, browser, { oneByOne: false }, 'roomAll')
     try {
       const signBatches = trackSignBatches(voter)
@@ -156,8 +173,7 @@ test.describe('voter layouts of a paused vote', () => {
       await expect(all).toBeVisible()
       await expect(radios(QUESTIONS[1].title)).toBeDisabled()
 
-      await openQuestion(page, processId, 1)
-      await openQuestion(page, processId, 2)
+      await openAllQuestions(page, processId, [1, 2])
       for (const question of QUESTIONS.slice(1)) {
         const group = all.getByRole('radiogroup', { name: question.title })
         await expect(group.locator('input[type="radio"]').first()).toBeEnabled(AUTO)

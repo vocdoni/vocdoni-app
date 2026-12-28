@@ -1,4 +1,4 @@
-import { Button, Dialog } from '@chakra-ui/react'
+import { Button, Dialog, Portal } from '@chakra-ui/react'
 import { CloseButton } from '~components/ui/CloseButton'
 import { DialogHeader } from '~components/ui/DialogHeader'
 import React from 'react'
@@ -60,33 +60,36 @@ export const ModalForm = ({
   return (
     <ModalFormContext.Provider value={contextValue}>
       <Dialog.Root open={isOpen} onOpenChange={({ open }) => !open && onClose()} finalFocusEl={finalFocusEl}>
-        <Dialog.Backdrop />
-        <Dialog.Positioner>
-          <Dialog.Content>
-            <Dialog.CloseTrigger asChild>
-              <CloseButton />
-            </Dialog.CloseTrigger>
-            <DialogHeader title={title} description={subtitle} />
+        {/* A form inside another form stops the browser's submit event there, before React's root sees it. */}
+        <Portal>
+          <Dialog.Backdrop />
+          <Dialog.Positioner>
+            <Dialog.Content>
+              <Dialog.CloseTrigger asChild>
+                <CloseButton />
+              </Dialog.CloseTrigger>
+              <DialogHeader title={title} description={subtitle} />
 
-            <Dialog.Body>{children}</Dialog.Body>
+              <Dialog.Body>{children}</Dialog.Body>
 
-            <Dialog.Footer>
-              <Button variant='outline' onClick={onClose}>
-                {cancelText || t('actions.cancel', { defaultValue: 'Cancel' })}
-              </Button>
-              <Button
-                onClick={(e) => {
-                  e.preventDefault()
-                  e.stopPropagation()
-                  formRef.current?.requestSubmit()
-                }}
-                loading={isSubmitting}
-              >
-                {submitText || t('actions.save', { defaultValue: 'Save' })}
-              </Button>
-            </Dialog.Footer>
-          </Dialog.Content>
-        </Dialog.Positioner>
+              <Dialog.Footer>
+                <Button variant='outline' onClick={onClose}>
+                  {cancelText || t('actions.cancel', { defaultValue: 'Cancel' })}
+                </Button>
+                <Button
+                  onClick={(e) => {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    formRef.current?.requestSubmit()
+                  }}
+                  loading={isSubmitting}
+                >
+                  {submitText || t('actions.save', { defaultValue: 'Save' })}
+                </Button>
+              </Dialog.Footer>
+            </Dialog.Content>
+          </Dialog.Positioner>
+        </Portal>
       </Dialog.Root>
     </ModalFormContext.Provider>
   )

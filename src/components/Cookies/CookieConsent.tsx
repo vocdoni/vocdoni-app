@@ -2,34 +2,21 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { clearPublicLanguageCookie, getStoredPublicLanguage, persistPublicLanguageCookie } from '~i18n/public-language'
 import { useAppEnv, useLanguagesEnv } from '~src/app-env'
-import { isOAuthCallbackPath, OAUTH_CALLBACK_DONE_EVENT } from '~utils/analytics'
 
 import { AlertRoot as Alert, AlertDescription, AlertTitle, Box, Button, HStack, Link } from '@chakra-ui/react'
-import { getCookieConsent, hasCookieConsent, initializeGTM, setCookieConsent } from './utils'
+import { hasCookieConsent, setCookieConsent } from './utils'
 
 export function CookieConsent() {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const [mounted, setMounted] = useState(false)
-  const { PRIVACY_POLICY_URL: privacyPolicyUrl, GTM_CONTAINER_ID: gtmId } = useAppEnv()
+  const { PRIVACY_POLICY_URL: privacyPolicyUrl } = useAppEnv()
   const supportedLanguages = Object.keys(useLanguagesEnv())
 
   useEffect(() => {
     setMounted(true)
-    const start = () => {
-      if (hasCookieConsent()) {
-        // User has already made a choice, initialize GTM accordingly
-        initializeGTM(getCookieConsent() === 'accepted', gtmId)
-      } else {
-        // Show the cookie consent banner
-        setOpen(true)
-      }
-    }
-    // GTM must not load while the OAuth callback still has its single-use code in the URL
-    if (!isOAuthCallbackPath(window.location.pathname)) return start()
-    window.addEventListener(OAUTH_CALLBACK_DONE_EVENT, start, { once: true })
-    return () => window.removeEventListener(OAUTH_CALLBACK_DONE_EVENT, start)
-  }, [gtmId])
+    if (!hasCookieConsent()) setOpen(true)
+  }, [])
 
   const syncPublicLanguageCookie = () => {
     const storedLanguage = getStoredPublicLanguage({
@@ -49,7 +36,6 @@ export function CookieConsent() {
   const handleAccept = () => {
     setCookieConsent(true)
     syncPublicLanguageCookie()
-    initializeGTM(true, gtmId)
     setOpen(false)
   }
 
@@ -59,7 +45,6 @@ export function CookieConsent() {
       document,
       location: window.location,
     })
-    initializeGTM(false, gtmId)
     setOpen(false)
   }
 

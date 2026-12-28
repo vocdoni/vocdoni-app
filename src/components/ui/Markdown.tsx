@@ -14,18 +14,23 @@ const ProseHeading = ({ level, ...props }: HeadingProps & { level: keyof typeof 
 )
 
 const defaultComponents: NonNullable<Options['components']> = {
-  a: ({ children, ...props }) => (
-    // Links in user-written text keep their underline in every state, unlike the theme's links.
-    <Link
-      {...chakraProps(props)}
-      textDecoration='underline'
-      _hover={{ textDecoration: 'underline' }}
-      target='_blank'
-      rel='noreferrer'
-    >
-      {children}
-    </Link>
-  ),
+  a: ({ children, ...props }) => {
+    // react-markdown blanks the href of unsafe schemes, and an empty href would link to the current page.
+    if (!props.href) return <>{children}</>
+
+    return (
+      // Links in user-written text keep their underline in every state, unlike the theme's links.
+      <Link
+        {...chakraProps(props)}
+        textDecoration='underline'
+        _hover={{ textDecoration: 'underline' }}
+        target='_blank'
+        rel='noreferrer'
+      >
+        {children}
+      </Link>
+    )
+  },
   // One level down: the page's h1 is the process or organisation name above the description.
   h1: ({ children, ...props }) => (
     <ProseHeading as='h2' level='h1' {...chakraProps(props)}>

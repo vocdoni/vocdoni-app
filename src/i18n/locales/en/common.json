@@ -155,7 +155,7 @@
   "confirm_password": "Confirm Password",
   "confirm_password_placeholder": "Confirm your new password",
   "connection": {
-    "error_description": "Unable to reach the server. Please check your connection.",
+    "error_description": "We can't reach the server. We'll keep trying automatically.",
     "error_title": "Connection issues detected",
     "restored_description": "You are back online.",
     "restored_title": "Connection restored"
@@ -389,8 +389,7 @@
     "not_found_description": "The page you're looking for does not exist or has been moved.",
     "reload": "Reload",
     "return_to_home": "Back to home",
-    "service_unavailable": "The service is temporarily unavailable. Please try again in a few minutes.",
-    "title": "Error"
+    "service_unavailable": "The service is temporarily unavailable. Please try again in a few minutes."
   },
   "footer": {
     "company": "Company",
@@ -1952,6 +1951,7 @@
   },
   "signin": "Log In",
   "signin_google": "Sign in with Google",
+  "signin_invalid_credentials": "Wrong email or password. Check them and try again.",
   "signin_subtitle": "Continue to acces your account",
   "signin_title": "Welcome",
   "signup_agree_promotions": "I agree to receive promotions and offers for digital voting services offered by Vocdoni.",
@@ -2084,6 +2084,10 @@
     "foodcoop": {
       "position": "Member of the Consell Rector",
       "text": "Many FoodcoopBCN members can't always make it to the assembly, because of work, care duties or because they live far away. With hybrid voting, 30 members followed the assembly by livestream and voted securely from home. Those are voices an in-person-only assembly would have left out."
+    },
+    "gob": {
+      "position": "Vice-president",
+      "text": "At GOB it was the first time we enabled online voting for the general assembly. We ran a hybrid vote: members could vote online in the days before or in person on the day of the assembly. Vocdoni made both the logistics and participation easier for us, and the technical support was first-rate. The experience has been very positive and we will do it again."
     },
     "granollers": {
       "position": "Communications officer",

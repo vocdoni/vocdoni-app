@@ -1,5 +1,6 @@
 import { drawerAnatomy as parts } from '@chakra-ui/react/anatomy'
 import { defineSlotRecipe } from '@chakra-ui/react'
+import { fadeOnReducedMotion } from './reducedMotion'
 
 export const Drawer = defineSlotRecipe({
   slots: parts.keys(),
@@ -9,6 +10,7 @@ export const Drawer = defineSlotRecipe({
     },
     content: {
       boxShadow: 'shadow.overlay',
+      ...fadeOnReducedMotion,
     },
     title: {
       textStyle: 'xl',

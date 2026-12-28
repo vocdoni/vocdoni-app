@@ -51,6 +51,18 @@ describe('createPageI18nInstance', () => {
       'You selected 2 options from a maximum of 3'
     )
   })
+
+  it('declines German relative dates after their preposition', async () => {
+    const { createPageI18nInstance, loadLanguages } = await import('./index')
+    await loadLanguages(['de'])
+    const t = createPageI18nInstance('de').t
+    const day = 24 * 60 * 60 * 1000
+
+    const past = t('process.date.relative_inline', { status: 'Beendet', date: new Date(Date.now() - 90 * day) })
+    const future = t('process.date.relative_inline', { status: 'Endet', date: new Date(Date.now() + 3.5 * day) })
+    expect(past).toBe('Beendet vor 3 Monaten')
+    expect(future).toBe('Endet in 4 Tagen')
+  })
 })
 
 describe('on-demand languages', () => {

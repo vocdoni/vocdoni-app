@@ -109,11 +109,11 @@ describe('the voter question slot', () => {
       costFromWeight: false,
     },
   }
-  const renderQuestion = (answer: unknown, shown: typeof question = question) => {
+  const renderQuestion = (answer: unknown, shown: typeof question = question, selectionMode = 'multiple') => {
     const flow = testFlow({
       state: { ...initialVoterState, answers: answer === undefined ? {} : { '1': answer as string[] } },
     })
-    render(
+    return render(
       <AllProviders>
         <VoterFlowContext.Provider value={flow}>
           <Question
@@ -122,20 +122,35 @@ describe('the voter question slot', () => {
             layout='list'
             invalid={false}
             hasExtendedChoices={false}
-            selectionMode='multiple'
+            selectionMode={selectionMode}
             title='Qui vols a les dues vocalies?'
             fields={<div>fields</div>}
           />
         </VoterFlowContext.Provider>
       </AllProviders>
     )
-    return flow
   }
 
   it('labels the options by the screen heading, and draws no blank row where the question has no blank choice', () => {
     renderQuestion(undefined)
     expect(screen.getByRole('group')).toHaveAttribute('aria-labelledby', 'voter-question-1-title')
     expect(screen.queryByText('voter.question.blank')).toBeNull()
+  })
+
+  // A ranked option's card draws no image, so its question keeps the column. jsdom does not read the recipe's CSS
+  // layer, so the look is told by its class: the same styles give the same one.
+  it('lays options with an image out as a grid, unless they are ranked', () => {
+    const image = { default: 'https://example.com/p.jpg' }
+    const withImages = { ...question, choices: question.choices.map((choice) => ({ ...choice, meta: { image } })) }
+    const look = (shown: typeof question, selectionMode: string) => {
+      const { unmount } = renderQuestion(undefined, shown, selectionMode)
+      const { className } = screen.getByRole('group')
+      unmount()
+      return className
+    }
+    const column = look(question, 'multiple')
+    expect(look(withImages, 'multiple')).not.toBe(column)
+    expect(look(withImages, 'ranked')).toBe(column)
   })
 
   it('keeps the live hint in the page while it has nothing to say, so its first message is announced', () => {

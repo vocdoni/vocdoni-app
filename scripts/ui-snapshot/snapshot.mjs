@@ -216,7 +216,6 @@ const appEnv = (mockUrl, primaryColor) => ({
   APP_URL: DEFAULT_BASE,
   VOCDONI_ENVIRONMENT: 'dev',
   PRIMARY_COLOR: primaryColor || '',
-  GTM_CONTAINER_ID: '',
   PLAUSIBLE_DOMAIN: '',
   POSTHOG_KEY: '',
   CRISP_WEBSITE_ID: '',

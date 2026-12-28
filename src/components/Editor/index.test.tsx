@@ -1,5 +1,5 @@
 import userEvent from '@testing-library/user-event'
-import { render, screen, waitFor } from '~src/test-utils'
+import { act, render, screen, waitFor } from '~src/test-utils'
 import Editor from './index'
 
 if (!Range.prototype.getBoundingClientRect) {
@@ -157,6 +157,79 @@ describe('Editor', () => {
     } finally {
       add.mockRestore()
       remove.mockRestore()
+    }
+  })
+
+  const select = (node: Node, end: number) => {
+    const range = document.createRange()
+    range.setStart(node, 0)
+    range.setEnd(node, end)
+    window.getSelection()!.removeAllRanges()
+    window.getSelection()!.addRange(range)
+    document.dispatchEvent(new Event('selectionchange'))
+  }
+
+  const startLink = async (user: ReturnType<typeof userEvent.setup>) => {
+    render(<Editor placeholder='Add a description...' defaultValue='hello world' />)
+    const textbox = screen.getByRole('textbox')
+    await user.click(textbox)
+    select(textbox.querySelector('span')!.firstChild!, 5)
+    await user.click(await screen.findByRole('button', { name: 'Link' }))
+    return { textbox, input: await screen.findByPlaceholderText('Enter link URL') }
+  }
+
+  it('adds the https:// a typed link lacks, and refuses a dangerous one', async () => {
+    const user = userEvent.setup()
+    const { textbox, input } = await startLink(user)
+
+    await user.clear(input)
+    await user.type(input, 'javascript:alert(1){Enter}')
+    expect(input).toHaveAttribute('aria-invalid', 'true')
+    expect(textbox.querySelector('a')?.getAttribute('href')).not.toContain('javascript:')
+
+    await user.clear(input)
+    await user.type(input, 'www.example.org')
+    expect(input).not.toHaveAttribute('aria-invalid', 'true')
+    await user.click(screen.getByRole('button', { name: 'Confirm' }))
+
+    await waitFor(() => expect(textbox.querySelector('a')).toHaveAttribute('href', 'https://www.example.org'))
+  })
+
+  it('leaves no link behind when a new one is cancelled', async () => {
+    const user = userEvent.setup()
+    const { textbox } = await startLink(user)
+
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+
+    await waitFor(() => expect(textbox.querySelector('a')).toBeNull())
+    expect(textbox).toHaveTextContent('hello world')
+  })
+
+  it.each([
+    ['https://www.example.org', 'https://www.example.org'],
+    // Opening the corrected address would hide that the saved one is broken for voters
+    ['www.example.org', undefined],
+    ['/admin', undefined],
+  ])('opens %s on Ctrl+click as %s', async (saved, opened) => {
+    const open = vi.spyOn(window, 'open').mockReturnValue(null)
+    try {
+      render(<Editor defaultValue={`[Statutes](${saved})`} />)
+      const textbox = screen.getByRole('textbox')
+      await userEvent.setup().click(textbox)
+      const link = await waitFor(() => {
+        const anchor = textbox.querySelector('a')
+        expect(anchor).not.toBeNull()
+        return anchor!
+      })
+      await act(async () => select(link.querySelector('span')!.firstChild!, 1))
+      await act(async () => {
+        link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true }))
+      })
+
+      if (opened) expect(open).toHaveBeenCalledWith(opened, '_blank', 'noopener,noreferrer')
+      else expect(open).not.toHaveBeenCalled()
+    } finally {
+      open.mockRestore()
     }
   })
 })

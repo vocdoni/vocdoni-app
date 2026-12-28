@@ -6,15 +6,23 @@ interface IUserQueryLayout {
   loading: boolean
   isEmpty?: boolean
   isError: boolean
-  error?: Error | string
+  error?: unknown
+  onRetry?: () => void
 }
 
-const QueryDataLayout = ({ loading, isEmpty, isError, error, children }: IUserQueryLayout & PropsWithChildren) => {
+const QueryDataLayout = ({
+  loading,
+  isEmpty,
+  isError,
+  error,
+  onRetry,
+  children,
+}: IUserQueryLayout & PropsWithChildren) => {
   if (loading) {
     return <PageLoader minHeight='1' />
   }
   if (isError) {
-    return <ErrorComponent error={error} />
+    return <ErrorComponent error={error} onRetry={onRetry} />
   }
   if (isEmpty) {
     return null

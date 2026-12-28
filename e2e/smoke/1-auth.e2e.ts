@@ -97,10 +97,7 @@ test.describe('auth', () => {
 
     await page.goto('/account/signin')
     await signIn(page, admin.email, `${admin.password}-wrong`)
-    const toast = page.locator('[data-scope="toast"][data-part="root"][data-type="error"]')
-    await expect(toast.locator('[data-part="title"]')).toHaveText('Error')
-    // "explains the refusal": a description under the title.
-    await expect(toast.locator('[data-part="description"]')).not.toBeEmpty()
+    await expect(page.locator('form').getByRole('alert')).toContainText('Wrong email or password')
     const button = page.getByRole('button', { name: 'Log In', exact: true })
     await expect(button).toBeEnabled()
     await expect(button).not.toHaveAttribute('data-loading')

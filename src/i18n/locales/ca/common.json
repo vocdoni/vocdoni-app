@@ -155,7 +155,7 @@
   "confirm_password": "Confirma la contrasenya",
   "confirm_password_placeholder": "Confirma la teva nova contrasenya",
   "connection": {
-    "error_description": "No s'ha pogut connectar amb el servidor. Comprova la teva connexió.",
+    "error_description": "No podem connectar amb el servidor. Ho tornarem a provar automàticament.",
     "error_title": "Problemes de connexió detectats",
     "restored_description": "Ja estàs en línia de nou.",
     "restored_title": "Connexió restablerta"
@@ -394,8 +394,7 @@
     "not_found_description": "La pàgina que cerques no existeix o ha estat moguda.",
     "reload": "Recarrega",
     "return_to_home": "Torna a l'inici",
-    "service_unavailable": "El servei no està disponible temporalment. Torna-ho a provar d'aquí a uns minuts.",
-    "title": "Error"
+    "service_unavailable": "El servei no està disponible temporalment. Torna-ho a provar d'aquí a uns minuts."
   },
   "footer": {
     "company": "Empresa",
@@ -2021,6 +2020,7 @@
   },
   "signin": "Inicia sessió",
   "signin_google": "Inicia sessió amb Google",
+  "signin_invalid_credentials": "El correu electrònic o la contrasenya no són correctes. Revisa'ls i torna-ho a provar.",
   "signin_subtitle": "Introdueix la teva informació per començar",
   "signin_title": "Benvingut",
   "signup_agree_promotions": "Accepto rebre promocions i ofertes per als serveis de votació digital oferts per Vocdoni.",
@@ -2153,6 +2153,10 @@
     "foodcoop": {
       "position": "Vocal del Consell Rector",
       "text": "Moltes sòcies de FoodcoopBCN no sempre poden venir a l'assemblea, per feina, per cures o perquè viuen lluny. Amb el vot híbrid, 30 sòcies van seguir l'assemblea per streaming i van votar des de casa de forma segura. Són veus que una assemblea només presencial hauria deixat fora."
+    },
+    "gob": {
+      "position": "Vicepresidenta",
+      "text": "Al GOB era la primera vegada que habilitàvem el vot telemàtic per a l'assemblea general. Vam fer una votació híbrida: els socis i sòcies podien votar en línia els dies previs o presencialment el mateix dia de l'assemblea. Vocdoni ens va facilitar tant l'operativa com la participació, i el suport tècnic va ser de primera. L'experiència ha estat molt positiva i repetirem."
     },
     "granollers": {
       "position": "Responsable de comunicació",

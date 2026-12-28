@@ -1,11 +1,51 @@
 import { type CellObject, read, SSF, utils, type WorkSheet } from 'xlsx'
 import { MAX_SHEET_ROWS } from './readLimits'
 
-const REPLACEMENT_CHAR = '�'
-
 export type TextEncoding = 'utf-8' | 'utf-16' | 'windows-1252'
 
 const startsWith = (bytes: Uint8Array, magic: number[]) => magic.every((byte, i) => bytes[i] === byte)
+
+// The second byte's range for lead bytes that rule out overlong forms, UTF-16 surrogates and code points past U+10FFFF
+const SECOND_BYTE: Record<number, [number, number]> = {
+  0xe0: [0xa0, 0xbf],
+  0xed: [0x80, 0x9f],
+  0xf0: [0x90, 0xbf],
+  0xf4: [0x80, 0x8f],
+}
+
+/** The byte length a UTF-8 lead byte announces, or 0 when it can't start a character. */
+const sequenceLength = (lead: number) => {
+  if (lead < 0x80) return 1
+  if (lead >= 0xc2 && lead <= 0xdf) return 2
+  if (lead >= 0xe0 && lead <= 0xef) return 3
+  if (lead >= 0xf0 && lead <= 0xf4) return 4
+  return 0
+}
+
+/** Counts valid UTF-8 multi-byte characters and runs of invalid bytes, so one malformed sequence counts once. */
+const countUtf8 = (bytes: Uint8Array) => {
+  let accents = 0
+  let broken = 0
+  let inRun = false
+  for (let i = 0; i < bytes.length; ) {
+    const lead = bytes[i]
+    const length = sequenceLength(lead)
+    const [low, high] = SECOND_BYTE[lead] ?? [0x80, 0xbf]
+    let valid =
+      length > 0 && i + length <= bytes.length && (length === 1 || (bytes[i + 1] >= low && bytes[i + 1] <= high))
+    for (let j = 2; valid && j < length; j++) valid = (bytes[i + j] & 0xc0) === 0x80
+    if (valid) {
+      if (length > 1) accents++
+      inRun = false
+      i += length
+    } else {
+      if (!inRun) broken++
+      inRun = true
+      i++
+    }
+  }
+  return { accents, broken }
+}
 
 /**
  * Decodes a text file. Excel saves "CSV" as Windows-1252 and "Unicode text" as UTF-16, and a UTF-8 file with
@@ -19,10 +59,10 @@ export const decodeText = (bytes: Uint8Array): { text: string; encoding: TextEnc
   try {
     return { text: new TextDecoder('utf-8', { fatal: true }).decode(bytes), encoding: 'utf-8' }
   } catch {
-    // Any valid non-ASCII character means UTF-8 with a few broken bytes, not Windows-1252
-    const utf8 = new TextDecoder('utf-8').decode(bytes)
-    const hasAccents = [...utf8].some((char) => char > '\u007f' && char !== REPLACEMENT_CHAR)
-    if (hasAccents) return { text: utf8, encoding: 'utf-8' }
+    // At least as many valid multi-byte characters as broken spots means UTF-8 with a few bad bytes. One is not
+    // always enough: Windows-1252 text can hold a valid UTF-8 pair by chance, such as "Í" before a non-breaking space.
+    const { accents, broken } = countUtf8(bytes)
+    if (accents >= broken) return { text: new TextDecoder('utf-8').decode(bytes), encoding: 'utf-8' }
     return { text: new TextDecoder('windows-1252').decode(bytes), encoding: 'windows-1252' }
   }
 }

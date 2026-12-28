@@ -17,21 +17,29 @@ const MAILHOG_URL = (
   process.env.MAILHOG_URL || `http://localhost:${process.env.INTEGRATION_MAILHOG_PORT || 8025}`
 ).replace(/\/$/, '')
 
-/** Subjects the backend sends, from saas-backend/assets/mail/i18n/en.yaml. */
+/**
+ * Subjects the backend sends, from saas-backend/assets/mail/i18n/en.yaml. A list matches any
+ * entry: code mails also match the subject environments on an older backend still send.
+ */
 export const MailSubjects = {
   /** Account signup verification. Body: `Your Vocdoni verification code is: <code>`. */
-  accountVerification: 'Verify your Vocdoni account',
+  accountVerification: ['is your Vocdoni verification code', 'Verify your Vocdoni account'],
   /**
-   * CSP 2FA challenge. Full subject is `Your code to vote at <organization>`, and
-   * the body carries the code on a line of its own. Always select a mail by
-   * subject (and recipient) first, which is what `waitForEmail` does.
+   * CSP 2FA challenge, `<code> is your code to vote at <organization>`; the body
+   * carries the code on a line of its own.
    */
-  twoFactorChallenge: 'Your code to vote at',
+  twoFactorChallenge: ['is your code to vote at', 'Your code to vote at'],
   passwordReset: 'Reset your Vocdoni password',
   organizationInvite: "You've been invited to manage",
   /** Sent to the admin who ran a memberbase import; the full subject adds the error count and the organization. */
   membersImport: 'Members import completed',
 } as const
+
+/** A subject substring, or a list of them any of which matches. */
+export type SubjectPattern = string | readonly string[]
+
+export const subjectMatches = (subject: string, pattern: SubjectPattern): boolean =>
+  typeof pattern === 'string' ? subject.includes(pattern) : pattern.some((part) => subject.includes(part))
 
 export type Email = {
   id: string
@@ -126,8 +134,8 @@ export const inboxFor = (recipient: string): Promise<Email[]> => {
 export type WaitForEmailOptions = {
   /** Recipient address to search for. */
   to: string
-  /** Substring the subject must contain — how mail *kinds* are told apart. */
-  subject: string
+  /** Substring(s) the subject must contain — how mail *kinds* are told apart. */
+  subject: SubjectPattern
   /**
    * Ignore anything delivered at or before this instant. Pass the time taken
    * just before the action that triggers the mail, so a re-run of the same
@@ -157,7 +165,7 @@ export const waitForEmail = async ({
     const match = lastSeen.find(
       // `>=` would re-accept a mail delivered in the same millisecond as the
       // trigger, which is the stale one we are trying to skip.
-      (email) => email.subject.includes(subject) && (!after || email.createdAt > after)
+      (email) => subjectMatches(email.subject, subject) && (!after || email.createdAt > after)
     )
     if (match) return match
     // mail.tm rate-limits per IP, so it is never polled faster than once a second.
@@ -165,7 +173,7 @@ export const waitForEmail = async ({
   }
 
   throw new Error(
-    `Timed out after ${timeoutMs}ms waiting for an email to ${to} with subject containing "${subject}".` +
+    `Timed out after ${timeoutMs}ms waiting for an email to ${to} with subject containing ${JSON.stringify(subject)}.` +
       ` Inbox holds: ${JSON.stringify(lastSeen.map((email) => ({ subject: email.subject, at: email.createdAt })))}`
   )
 }

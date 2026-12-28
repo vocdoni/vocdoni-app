@@ -29,7 +29,7 @@ export const VerticalRegistry: Partial<Record<VerticalSlug, VerticalContent>> = 
   },
   associations: {
     accent: GenericAccent,
-    logos: ['omnium', 'cec', 'plataforma', 'arxivers', 'aguicat', 'afa_collserola'],
+    logos: ['omnium', 'cec', 'plataforma', 'arxivers', 'aguicat', 'afa_collserola', 'gob'],
   },
   'public-administration': {
     accent: GenericAccent,

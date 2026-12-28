@@ -137,10 +137,11 @@ The request and response types are in `@vocdoni/api-types` (`ProcessQuote`, `Pro
   `src/components/Process/Create/PublishReview/*.test.ts(x)` (the publish dialog, card and wallet steps, summary),
   `src/queries/{wallet,process-price,process-checkout,census-checkout}.test.ts`, `src/utils/numbers.test.ts`.
   `payment-errors.test.ts` checks every locale's `quote_required` copy states the 50,000 limit.
-- e2e: `e2e/payg-checkout.e2e.ts` (a refused publish paid by card, then a €50 top-up) runs only in Stripe mode, when
-  `INTEGRATION_STRIPE_SECRET_KEY` and `INTEGRATION_STRIPE_PUBLIC_KEY` point at a Stripe sandbox; otherwise it skips. The
-  helpers refuse live keys and clean up their sessions. Sandbox requirements (tax origin, product tax code, API
-  version) are in `integration/README.md` ("Stripe mode"); the spec and helpers in `e2e/README.md`.
+- e2e: `e2e/payg-checkout.e2e.ts` (a refused publish paid by card, then a €50 top-up that pays for an SMS
+  census) runs only in Stripe mode, when `INTEGRATION_STRIPE_SECRET_KEY` and `INTEGRATION_STRIPE_PUBLIC_KEY` point at a
+  Stripe sandbox; otherwise it skips. The helpers refuse live keys and clean up their sessions. Sandbox requirements
+  (tax origin, product tax code, API version) are in `integration/README.md` ("Stripe mode"); the spec and helpers in
+  `e2e/README.md`.
 - Stripe test cards: `4242 4242 4242 4242` succeeds; `4000 0027 6000 3184` asks for 3D Secure.
 
 ## Copy

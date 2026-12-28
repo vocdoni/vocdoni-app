@@ -24,6 +24,34 @@ export const withParam = (path: string, key: string, value: string): string => {
   return `${pathname}?${params.toString()}${hash}`
 }
 
+/**
+ * The address a link typed by hand should open, or undefined when it cannot be one.
+ *
+ * Without a scheme a browser reads `www.example.org` as a page of this app, so `https://` is added. Only http, https
+ * and mailto links are allowed: `javascript:` and the like could run code for whoever clicks.
+ */
+export const normalizeLinkUrl = (typed: string): string | undefined => {
+  // The field starts with `https://`, so a pasted address or email often ends up behind a second scheme
+  const url = typed.trim().replace(/^https?:\/\/(?=https?:\/\/|mailto:|[^\s@/\\:?#]+@[^\s@/]+$)/i, '')
+  if (!url || /\s/.test(url)) return undefined
+
+  // Several recipients may be listed, and the query may hold more addresses (`?cc=`)
+  if (/^mailto:/i.test(url))
+    return /^mailto:[^@?,]+@[^@?,]+(?:,[^@?,]+@[^@?,]+)*(?:\?.*)?$/i.test(url) ? url : undefined
+  if (/^[^\s@/\\:?#]+@[^\s@/]+$/.test(url)) return `mailto:${url}`
+
+  // `example.org:8080` is a host with its port, not a scheme
+  const hasOtherScheme = /^[a-z][a-z\d+.-]*:(?!\d+(?:[/?#]|$))/i.test(url) && !/^https?:\/\//i.test(url)
+  if (hasOtherScheme || /^[/\\.?#]/.test(url)) return undefined
+
+  const address = /^https?:\/\//i.test(url) ? url : `https://${url}`
+  try {
+    return /[^.]\.[^.]/.test(new URL(address).hostname) ? address : undefined
+  } catch {
+    return undefined
+  }
+}
+
 // safeAppPath returns path when it is a same-origin, root-relative app path, else fallback, so a
 // stored redirect target can never send the user off-site ("//host" and "/\host" are not paths).
 export const safeAppPath = (path: string | null | undefined, fallback: string): string => {

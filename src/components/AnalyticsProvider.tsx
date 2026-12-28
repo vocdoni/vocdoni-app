@@ -9,7 +9,6 @@ import {
   AnalyticsEvent,
   applyPosthogConsent,
   identifyPosthogUser,
-  initializeGTM,
   initializePlausible,
   initializePosthog,
   isOAuthCallbackPath,
@@ -21,14 +20,12 @@ import {
   setPosthogOrganization,
   setPosthogSessionRecording,
   trackAnalyticsEvent,
-  trackGTMEvent,
   trackPlausibleEvent,
   trackPosthogEvent,
 } from '~utils/analytics'
 
 const useAnalyticsProvider = () => {
   const {
-    GTM_CONTAINER_ID: gtmContainerId,
     PLAUSIBLE_DOMAIN: plausibleDomain,
     POSTHOG_KEY: posthogKey,
     POSTHOG_HOST: posthogHost,
@@ -71,23 +68,15 @@ const useAnalyticsProvider = () => {
   }, [])
 
   useEffect(() => {
-    // This provider also mounts on the public voting pages (PublicProcessPage
-    // renders AppProviders), so the privacy boundary has to gate *every*
-    // app-owned sink, not just PostHog: Plausible's init auto-captures a ballot
-    // pageview, and the GTM condition below (`/`) is only ever true on the
-    // HOME_PROCESS_ID voting homepage, which would inject the container into a
-    // ballot. Voting pages are always fresh documents, so checking once at
-    // mount is enough.
+    // This provider also mounts on the public voting pages, so every app-owned
+    // sink is gated here: Plausible's init auto-captures a ballot pageview.
+    // Voting pages are always fresh documents, so checking once at mount is enough.
     const votingRoutes = { homeProcessId, supportedLanguages: Object.keys(languagesMap) }
     if (isVotingPath(window.location.pathname, votingRoutes)) return
     if (onOAuthCallback) return
 
     if (plausibleDomain) {
       initializePlausible({ domain: plausibleDomain }, analyticsClientId)
-    }
-
-    if (gtmContainerId && window.location.pathname === '/') {
-      initializeGTM({ gtmId: gtmContainerId }, analyticsClientId)
     }
 
     if (posthogKey) {
@@ -103,7 +92,6 @@ const useAnalyticsProvider = () => {
     // events the OAuth callback held back until the code left the URL
     pendingOAuthEvents.current.splice(0).forEach(trackAnalyticsEvent)
   }, [
-    gtmContainerId,
     plausibleDomain,
     posthogKey,
     posthogHost,
@@ -199,7 +187,6 @@ const useAnalyticsProvider = () => {
   return {
     trackEvent: trackAnalyticsEvent,
     trackPlausibleEvent,
-    trackGTMEvent,
     trackPosthogEvent,
   }
 }

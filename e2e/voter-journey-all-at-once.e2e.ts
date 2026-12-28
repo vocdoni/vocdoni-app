@@ -21,7 +21,7 @@ import {
   walkQuestion,
 } from './helpers/flows'
 import { checkCheckbox, expect, prepareContext, test } from './helpers/fixtures'
-import { inboxFor, MailSubjects } from './helpers/mailhog'
+import { inboxFor, MailSubjects, subjectMatches } from './helpers/mailhog'
 
 /**
  * Flow 8: the walk, one question per screen, end to end, with the screens the other specs skip.
@@ -107,7 +107,8 @@ test.describe('the walk voter journey', () => {
       await authenticateVoterWithOtp(voter, first)
       // The member's code mail went into the same queue later, so a mail to the outsider would have arrived by now.
       const strangerInbox = await inboxFor(stranger.email)
-      expect(strangerInbox.filter((mail) => mail.subject.includes(MailSubjects.twoFactorChallenge))).toHaveLength(0)
+      const codeMails = strangerInbox.filter((mail) => subjectMatches(mail.subject, MailSubjects.twoFactorChallenge))
+      expect(codeMails).toHaveLength(0)
 
       await expect(heading()).toHaveText(QUESTIONS[0].title)
       // The first question of the walk has no "Previous question".
