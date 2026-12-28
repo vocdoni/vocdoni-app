@@ -1,12 +1,7 @@
 import '@testing-library/jest-dom'
 import userEvent from '@testing-library/user-event'
 import { render, screen, TestMemoryRouter } from '~src/test-utils'
-import {
-  getAuthMock,
-  resetAuthMock,
-  setAuthMock,
-  setReactProvidersMock,
-} from '~src/test-utils-react-providers-mock'
+import { getAuthMock, resetAuthMock, setAuthMock, setReactProvidersMock } from '~src/test-utils-react-providers-mock'
 import { OrganizationsUnavailable } from './OrganizationsUnavailable'
 import { OrganizationGate } from './OrganizationGate'
 
