@@ -2,6 +2,7 @@ import userEvent from '@testing-library/user-event'
 import { render, screen, TestMemoryRouter, waitFor } from '~src/test-utils'
 import { AnalyticsEvents } from '~utils/analytics'
 import GoogleAuth from './GoogleAuth'
+import { OAUTH_ERROR_TOAST_ID } from './oauthToasts'
 
 const trackEventMock = vi.fn()
 const toastMock = vi.fn()
@@ -51,7 +52,8 @@ describe('GoogleAuth', () => {
     localStorage.setItem('redirectTo', '/admin/x')
     startMock.mockRejectedValueOnce(new Error('down'))
     await userEvent.click(screen.getByRole('button'))
-    await waitFor(() => expect(toastMock).toHaveBeenCalled())
+    // the id makes a repeated failure update the open toast instead of stacking a copy
+    await waitFor(() => expect(toastMock).toHaveBeenCalledWith(expect.objectContaining({ id: OAUTH_ERROR_TOAST_ID })))
     expect(localStorage.getItem('redirectTo')).toBe('/admin/x')
     expect(trackEventMock).toHaveBeenCalledWith({
       name: AnalyticsEvents.AuthFailed,

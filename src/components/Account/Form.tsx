@@ -17,6 +17,7 @@ import { useNavigate } from 'react-router'
 import { GoogleIcon, LinkIcon } from '~theme/icons'
 import { apiErrorDetails, ApiEndpoints, ErrorCode, getApiErrorMessage } from '~components/Auth/api'
 import { useStartOAuth } from '~components/Auth/oauthFlow'
+import { OAUTH_ERROR_TOAST_ID, OAUTH_LINKED_TOAST_ID } from '~components/Auth/oauthToasts'
 import { useAuth } from '~components/Auth/useAuth'
 import { ConfirmDialog } from '~components/ui/ConfirmDialog'
 import { PageTitle } from '~components/ui/PageTitle'
@@ -93,6 +94,9 @@ const AccountForm = ({ profile }: { profile?: User }) => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QueryKeys.profile })
+      // Both can say Google is linked
+      toast.close(OAUTH_LINKED_TOAST_ID)
+      toast.close(OAUTH_ERROR_TOAST_ID)
       toast({
         title: t('oauth.unlink.success', { defaultValue: 'Provider unlinked successfully' }),
         status: 'success',

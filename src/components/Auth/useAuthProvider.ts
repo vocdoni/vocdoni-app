@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { api, ApiEndpoints, ApiParams, isClientError } from '~components/Auth/api'
 import { useLogin, useRegister, useVerifyMail } from '~components/Auth/authQueries'
 import { clearOAuthStorage } from '~components/Auth/oauthStorage'
+import { OAUTH_ERROR_TOAST_ID, OAUTH_LINK_REQUIRED_TOAST_ID, OAUTH_LINKED_TOAST_ID } from '~components/Auth/oauthToasts'
 import { clearMemberDraft } from '~components/Memberbase/Members/memberDraft'
 import { useToast } from '~components/Toast'
 import { useApiClient } from '~src/providers/ApiClientProvider'
@@ -35,6 +36,7 @@ export const useAuthProvider = () => {
   const login = useLogin({
     onSuccess: (data) => {
       setSession(data)
+      toast.close(OAUTH_ERROR_TOAST_ID)
     },
   })
   const register = useRegister({
@@ -57,6 +59,7 @@ export const useAuthProvider = () => {
   const mailVerify = useVerifyMail({
     onSuccess: (data) => {
       setSession(data)
+      toast.close(OAUTH_ERROR_TOAST_ID)
     },
   })
 
@@ -165,7 +168,10 @@ export const useAuthProvider = () => {
     // We intentionally keep signerAddress: the same user resumes their last-selected org, and
     // refreshAddresses overwrites it when a different user doesn't own that address.
     queryClient.clear()
-  }, [queryClient, sdkLogout])
+    toast.close(OAUTH_ERROR_TOAST_ID)
+    toast.close(OAUTH_LINK_REQUIRED_TOAST_ID)
+    toast.close(OAUTH_LINKED_TOAST_ID)
+  }, [queryClient, sdkLogout, toast])
 
   // The stored token is trusted blindly on load (`isAuthenticated` is just "a token exists"),
   // so the address list doubles as the session probe. The backend only answers it with a 401

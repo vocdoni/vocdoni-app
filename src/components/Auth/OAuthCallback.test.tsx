@@ -5,6 +5,7 @@ import { getAuthMock, setAuthMock } from '~src/test-utils-react-providers-mock'
 import { AnalyticsEvents, OAUTH_CALLBACK_DONE_EVENT } from '~utils/analytics'
 import { saveOAuthFlow, takeOAuthFlow } from './oauthFlow'
 import OAuthCallback from './OAuthCallback'
+import { OAUTH_ERROR_TOAST_ID, OAUTH_LINK_REQUIRED_TOAST_ID, OAUTH_LINKED_TOAST_ID } from './oauthToasts'
 
 const apiMock = vi.fn()
 const bearedFetchMock = vi.fn()
@@ -148,7 +149,9 @@ describe('OAuthCallback', () => {
     apiMock.mockResolvedValueOnce({ token: 't', expirity: 'e', registered: false, linked: true })
     renderAt('#code=abc')
     await screen.findByText('at /admin')
-    expect(toastMock).toHaveBeenCalledWith(expect.objectContaining({ status: 'info' }))
+    expect(toastMock).toHaveBeenCalledWith(
+      expect.objectContaining({ id: OAUTH_LINKED_TOAST_ID, status: 'info', duration: null, isClosable: true })
+    )
   })
 
   it('finishes a link flow via bearedFetch', async () => {
@@ -171,7 +174,9 @@ describe('OAuthCallback', () => {
     renderAt('#error=unverified_email')
     await screen.findByText('at /account/signin')
     expect(apiMock).not.toHaveBeenCalled()
-    expect(toastMock).toHaveBeenCalledWith(expect.objectContaining({ status: 'error' }))
+    expect(toastMock).toHaveBeenCalledWith(
+      expect.objectContaining({ id: OAUTH_ERROR_TOAST_ID, status: 'error', duration: null, isClosable: true })
+    )
     expect(sent).toContainEqual({
       name: AnalyticsEvents.AuthFailed,
       props: { method: 'google', reason: 'unverified_email' },
@@ -185,6 +190,8 @@ describe('OAuthCallback', () => {
     renderAt('#code=abc')
     await screen.findByText('at /account/signin')
     expect(toastMock.mock.calls[0][0].description).toMatch(/Account page|link/i)
+    // its own id: a password sign-in closes the other errors, not this one
+    expect(toastMock.mock.calls[0][0].id).toBe(OAUTH_LINK_REQUIRED_TOAST_ID)
     expect(getAuthMock().setSession).not.toHaveBeenCalled()
   })
 
