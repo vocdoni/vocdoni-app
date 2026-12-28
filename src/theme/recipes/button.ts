@@ -250,6 +250,36 @@ const sheetRow = defineStyle({
   '&[data-danger]': { color: 'danger.action', _icon: { color: 'danger.action' } },
 })
 
+// The same tint as PANEL_HOVER, one step deeper, for a press.
+const PANEL_PRESSED = '[linear-gradient({colors.state.selected.bg}, {colors.state.selected.bg})]'
+
+// An answer that is a button, with what it does inside it: the secondary's panel and ring, two lines from the start.
+const choice = defineStyle({
+  ...outline,
+  w: 'full',
+  justifyContent: 'flex-start',
+  textAlign: 'start',
+  whiteSpace: 'normal',
+  _active: { bg: 'surface.control', bgImage: PANEL_PRESSED },
+  // Neither a loading nor a disabled answer answers the pointer.
+  _disabled: { bgImage: '[none]', '&[data-loading]': { opacity: '[1]', cursor: '[progress]' } },
+  '& [data-part=text]': {
+    flex: '1',
+    minW: '0',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '1',
+    overflowWrap: 'anywhere',
+  },
+  '& [data-part=title]': { fontSize: { base: 'item', lg: 'md' }, lineHeight: 'moderate', fontWeight: 'semibold' },
+  '& [data-part=description]': {
+    textStyle: { base: 'body', md: 'body-sm' },
+    fontWeight: 'normal',
+    color: 'fg.muted',
+    textWrap: 'pretty',
+  },
+})
+
 // The sheet's closing button: a full-width secondary at the touch height.
 // The sheet's body scrolls, which clips an outer ring on three sides: the same ring, drawn inside the button.
 const sheetClose = defineStyle({
@@ -480,6 +510,7 @@ export const Button = defineRecipe({
       'menu-item-strong': { ...menuItem, fontWeight: 'bold' },
       'sheet-row': sheetRow,
       'sheet-close': sheetClose,
+      choice,
       more,
       'menu-trigger': menuTrigger,
       segment,
@@ -546,6 +577,17 @@ export const Button = defineRecipe({
       },
     },
     { variant: 'sheet-close', css: { h: 'control.touch', minW: '0', textStyle: 'control-touch' } },
+    // A size sets its height and sides in media queries that would beat a plain variant value, so these come last.
+    {
+      variant: 'choice',
+      css: {
+        h: { base: 'auto', md: 'auto', lg: 'auto' },
+        minW: '0',
+        px: { base: '4', md: '4', lg: '3.5' },
+        py: '3',
+        gap: '3',
+      },
+    },
     // "More": square below `lg` (no sides), a tighter end, gap and chevron from `lg`. The size would reset them.
     {
       variant: 'more',

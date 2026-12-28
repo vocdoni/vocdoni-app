@@ -1004,6 +1004,8 @@ on('GET', '/organizations/[^/]+/members/summary', (m, q) => {
     ),
   }
 })
+on('GET', '/organizations/[^/]+/members/review', () => ({ items: [], pagination: pagination(0) }))
+on('GET', '/organizations/[^/]+/members/next-number', () => ({ memberNumber: '1' }))
 on('GET', '/organizations/[^/]+/labels', () => ({ labels: LABELS, max: 10 }))
 on('GET', '/organizations/[^/]+/groups', () => ({ groups: GROUPS, pagination: pagination(GROUPS.length) }))
 on('GET', '/organizations/[^/]+/groups/([^/]+)', (m) => GROUPS.find((g) => g.id === m[1]) || GROUPS[0])

@@ -46,6 +46,13 @@ export enum ApiEndpoints {
   OrganizationLabel = 'organizations/{address}/labels/{labelId}',
   OrganizationMembersSummary = 'organizations/{address}/members/summary',
   OrganizationMembersLabels = 'organizations/{address}/members/labels',
+  OrganizationMembersImportCheck = 'organizations/{address}/members/import/check',
+  OrganizationMembersImport = 'organizations/{address}/members/imports/{importId}',
+  OrganizationMembersImportRevert = 'organizations/{address}/members/imports/{importId}/revert',
+  OrganizationMembersReview = 'organizations/{address}/members/review',
+  OrganizationMembersReviewResolve = 'organizations/{address}/members/review/{itemId}/resolve',
+  OrganizationMembersNextNumber = 'organizations/{address}/members/next-number',
+  OrganizationMembersDuplicates = 'organizations/{address}/members/duplicates',
   OAuthUnlink = 'auth/oauth/{provider}',
   Password = 'users/password',
   PasswordRecovery = 'users/password/recovery',
@@ -65,6 +72,7 @@ export enum ErrorCode {
   // Custom API errors
   AuthenticationRequired = 40001,
   MalformedJSONBody = 40004,
+  MalformedURLParam = 40010,
   UserNotVerified = 40014,
   UserAlreadyVerified = 40015,
   VerificationMaxAttempts = 40017,
@@ -75,10 +83,21 @@ export enum ErrorCode {
   ProviderAlreadyLinkedToAnotherAccount = 40044,
   OAuthLinkRequired = 40906,
   OAuthEmailMismatch = 40907,
+  ImportNotRevertible = 40911,
+  ImportPastRevertWindow = 40912,
+  ImportMemberEdited = 40913,
+  ImportInProgress = 40914,
+  DuplicateConflict = 40901,
+  UpdateWouldCreateDuplicates = 40902,
+  PublishInProgress = 40903,
+  MembersLimitReached = 40145,
   CensusMemberAlreadySignedFor = 40173,
   Maintenance = 50304,
   MaxLabelsReached = 40189,
   LabelNameAlreadyExists = 40909,
+  ImportBusy = 50302,
+  /** Answered by a review resolve of an item that is gone */
+  ReviewItemNotFound = 40191,
 }
 
 interface IApiError {

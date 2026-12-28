@@ -43,6 +43,12 @@ describe('useBulkSelection', () => {
     expect(select({ conditions: ['minor'] })).toBe(false)
   })
 
+  it('is not unfiltered inside a tracked import, so its select-all never means the whole organization', () => {
+    const select = (filter: MemberFilter) => renderHook(() => useBulkSelection(filter)).result.current.unfiltered
+
+    expect(select({ importId: 'i1' })).toBe(false)
+  })
+
   it('reads the ids of an unfiltered selection only once an action asks for them', () => {
     const { result } = renderHook(() => useBulkSelection({}))
     expect(mocks.resolverEnabled).toHaveBeenLastCalledWith(false)

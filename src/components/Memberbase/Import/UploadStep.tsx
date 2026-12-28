@@ -60,6 +60,15 @@ type UploadStepProps = {
   onContinue: () => void
 }
 
+/** The name of a column whose header cell is empty, from its letter */
+export const useUntitledColumn = () => {
+  const { t } = useTranslation()
+  return useCallback(
+    (letter: string) => t('members.import.upload.untitled_column', { letter, defaultValue: 'Column {{letter}}' }),
+    [t]
+  )
+}
+
 export const UploadStep = ({ table, onTable, onContinue }: UploadStepProps) => {
   const { t, i18n } = useTranslation()
   const [error, setError] = useState<string>()
@@ -68,11 +77,7 @@ export const UploadStep = ({ table, onTable, onContinue }: UploadStepProps) => {
   const existingMembers = total ?? 0
   // A slow read of an earlier drop must not replace a newer one, nor write after the page is left
   const { busy: reading, start, isLatest, finish } = useLatestDrop()
-
-  const untitledColumn = useCallback(
-    (letter: string) => t('members.import.upload.untitled_column', { letter, defaultValue: 'Column {{letter}}' }),
-    [t]
-  )
+  const untitledColumn = useUntitledColumn()
 
   const onDrop = useCallback(
     async (accepted: File[], rejections: FileRejection[] = []) => {

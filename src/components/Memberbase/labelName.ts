@@ -18,7 +18,7 @@ const stripLatinAccents = (name: string): string => {
   return kept
 }
 
-const comparableName = (name: string): string =>
+export const comparableName = (name: string): string =>
   stripLatinAccents(normalizeLabelName(name)).replace(/\s+/g, ' ').toLowerCase()
 
 const isTaken = (name: string, labels: MemberLabel[], exceptId?: string): boolean =>

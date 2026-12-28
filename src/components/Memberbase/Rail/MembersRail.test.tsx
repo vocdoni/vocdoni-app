@@ -1,9 +1,10 @@
 import { act } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { createTestMemoryRouter, render, screen, TestRouterProvider, waitFor } from '~src/test-utils'
+import { createTestMemoryRouter, render, screen, TestRouterProvider, waitFor, within } from '~src/test-utils'
 import { MembersRail } from './MembersRail'
 
 const groupsQuery = vi.hoisted(() => ({ censuses: [] as unknown[] }))
+const reviewQuery = vi.hoisted(() => ({ total: 0 as number | undefined }))
 const mocks = vi.hoisted(() => ({ create: vi.fn(), toast: vi.fn() }))
 
 vi.mock('~components/Toast', async (importOriginal) => ({
@@ -32,6 +33,11 @@ vi.mock('~src/queries/groups', async (importOriginal) => {
 vi.mock('~src/queries/members', async (importOriginal) => {
   const actual = await importOriginal<typeof import('~src/queries/members')>()
   return { ...actual, useMembersCount: () => ({ total: 10 }), useMembersSummary: () => ({ data: undefined }) }
+})
+
+vi.mock('~src/queries/member-imports', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('~src/queries/member-imports')>()
+  return { ...actual, useReviewCount: () => ({ total: reviewQuery.total }) }
 })
 
 // The labels section reads the labels and the census summary; no labels are needed for these tests.
@@ -83,6 +89,44 @@ describe('MembersRail links', () => {
     expect(screen.getByRole('link', { name: /All members/ })).not.toHaveAttribute('aria-current')
     expect(screen.getByRole('link', { name: /Board/ })).toHaveAttribute('href', '/admin/memberbase/members/1?census=c1')
     expect(screen.getByRole('link', { name: /Board/ })).toHaveAttribute('aria-current', 'page')
+  })
+})
+
+describe('MembersRail review entry', () => {
+  afterEach(() => {
+    reviewQuery.total = 0
+  })
+
+  it('is not listed while nothing waits for a look', () => {
+    reviewQuery.total = 0
+    renderRail()
+
+    expect(screen.queryByRole('link', { name: /To review/ })).not.toBeInTheDocument()
+  })
+
+  it('marks the queue count as pending work with the warning tone', () => {
+    reviewQuery.total = 8
+    renderRail()
+
+    const entry = screen.getByRole('link', { name: /To review.*8/ })
+    expect(within(entry).getByText('8')).toHaveAttribute('data-tone', 'warning')
+  })
+
+  it('lists the queue with its count, linking to the review view', () => {
+    reviewQuery.total = 8
+    renderRail()
+
+    const entry = screen.getByRole('link', { name: /To review.*8/ })
+    expect(entry).toHaveAttribute('href', '/admin/memberbase/members/1?view=review')
+    expect(entry).not.toHaveAttribute('aria-current')
+  })
+
+  it('marks the entry as the current page while the queue is open, and All members is not', () => {
+    reviewQuery.total = 2
+    renderRail('/admin/memberbase/members/1?view=review')
+
+    expect(screen.getByRole('link', { name: /To review/ })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('link', { name: /All members/ })).not.toHaveAttribute('aria-current')
   })
 })
 

@@ -1,7 +1,8 @@
-import { Box, Checkbox, Fieldset, Flex } from '@chakra-ui/react'
+import { Box, Fieldset } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
-import { type MemberLabel, useAssignLabels, useLabels } from '~src/queries/labels'
+import { useAssignLabels, useLabels } from '~src/queries/labels'
 import { type Member } from '~src/queries/members'
+import { LabelPills } from '../LabelPills'
 import { useLabelWriteErrorToast } from '../useLabelWriteErrorToast'
 import { useLabelChangeToast } from './useLabelChangeToast'
 
@@ -20,10 +21,11 @@ export const MemberLabels = ({ member }: MemberLabelsProps) => {
   const labels = data?.labels ?? []
   const carried = member.labels ?? []
 
-  const toggle = async (label: MemberLabel) => {
-    if (!member.id) return
+  const toggle = async (labelId: string) => {
+    const label = labels.find((item) => item.id === labelId)
+    if (!member.id || !label) return
     const memberIds = [member.id]
-    const adding = !carried.includes(label.id)
+    const adding = !carried.includes(labelId)
     try {
       const result = await assign.mutateAsync({ ...(adding ? { add: [label.id] } : { remove: [label.id] }), memberIds })
       const stat = result.labels.find((item) => item.id === label.id)
@@ -59,21 +61,7 @@ export const MemberLabels = ({ member }: MemberLabelsProps) => {
             })}
           </Fieldset.HelperText>
         ) : (
-          <Flex flexWrap='wrap' gap='2'>
-            {labels.map((label) => (
-              <Checkbox.Root
-                key={label.id}
-                layout='pill'
-                checked={carried.includes(label.id)}
-                disabled={assign.isPending}
-                onCheckedChange={() => toggle(label)}
-              >
-                <Checkbox.HiddenInput />
-                <Checkbox.Control />
-                <Checkbox.Label>{label.name}</Checkbox.Label>
-              </Checkbox.Root>
-            ))}
-          </Flex>
+          <LabelPills labels={labels} selected={carried} onToggle={toggle} disabled={assign.isPending} />
         )}
       </Fieldset.Root>
     </Box>

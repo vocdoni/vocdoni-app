@@ -1,5 +1,7 @@
 import { MEMBER_FIELD_IDS, type MemberFieldId } from '../fields'
 import { autoMatch, isSensitiveHeader, normaliseHeader } from './autoMatch'
+import { canSkipMatch } from './columns'
+import { templateRows } from './template'
 
 const LOCALES = ['en', 'ca', 'es', 'de', 'el', 'eu', 'fr', 'it', 'pt', 'pt-br']
 const LABEL_KEYS: Record<MemberFieldId, string> = {
@@ -38,6 +40,8 @@ describe('autoMatch', () => {
     expect(result.targets).toEqual([...MEMBER_FIELD_IDS])
     expect(result.matched).toBe(MEMBER_FIELD_IDS.length)
     expect(result.isTemplate).toBe(true)
+    const [header, example] = templateRows(MEMBER_FIELD_IDS.map((id) => ({ id, label: labels[id] })))
+    expect(canSkipMatch(autoMatch(header, labels), { fixes: [], rows: [example] })).toBe(true)
   })
 
   it('matches the English template without being told the labels', async () => {
@@ -73,6 +77,7 @@ describe('autoMatch', () => {
       'weight',
     ])
     expect(autoMatch(['NÚMERO DE COL·LEGIAT', 'e-mail']).targets).toEqual(['memberNumber', 'email'])
+    expect(autoMatch(['Núm. de membre', 'Número de membre']).targets).toEqual(['memberNumber', 'skip'])
   })
 
   it('gives each field one column and leaves the rest out', () => {
@@ -81,6 +86,34 @@ describe('autoMatch', () => {
 
   it('reads a French "Nom" next to "Prénom" as the surname', () => {
     expect(autoMatch(['Prénom', 'Nom', 'Courriel']).targets).toEqual(['name', 'surname', 'email'])
+  })
+
+  it('matches a full-name column and leaves name and surname out', () => {
+    expect(autoMatch(['Nom i cognoms', 'Correu']).targets).toEqual(['fullName', 'email'])
+    expect(autoMatch(['Apellidos y nombre']).targets).toEqual(['fullName'])
+    expect(autoMatch(['Nombre', 'Apellidos', 'Full name']).targets).toEqual(['skip', 'skip', 'fullName'])
+  })
+
+  it('matches a surname-first full-name column and an abbreviated birth date header', () => {
+    expect(autoMatch(['Núm. soci', 'Cognoms, Nom', 'E-mail', 'Data naix.']).targets).toEqual([
+      'memberNumber',
+      'fullName',
+      'email',
+      'birthDate',
+    ])
+    expect(autoMatch(['Nom', 'Cognoms']).targets).toEqual(['name', 'surname'])
+  })
+
+  it('takes a contained full-name header only when no column is a name or surname', () => {
+    const labels = { name: 'Nom', surname: 'Cognoms' }
+    expect(autoMatch(['Nom', 'Cognoms', 'Nom complet del tutor', 'Email'], labels).targets).toEqual([
+      'name',
+      'surname',
+      'skip',
+      'email',
+    ])
+    expect(autoMatch(['Nom complet del tutor', 'Correu']).targets).toEqual(['fullName', 'email'])
+    expect(autoMatch(['Cognoms del soci', 'Nom complet del tutor']).targets).toEqual(['surname', 'skip'])
   })
 
   it('does not match a generic word inside a longer header', () => {

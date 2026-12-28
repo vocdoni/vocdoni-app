@@ -127,8 +127,10 @@ The request and response types are in `@vocdoni/api-types` (`ProcessQuote`, `Pro
   voter places and the user picks "Add voter places", the typed member is kept in memory only (never in storage or
   history), with its password as the hash that was sent. `CensusCheckout`'s `onBought` (bought outcomes only, never a
   timeout) marks it, and the members list's add form (`restoreDraft`) reopens it filled in and sends it once
-  (`restoredRef`); otherwise it only reopens, and the user submits again. It is cleared on use, on cancel, on logout and
-  on organization switch. A full-page redirect loses it. Import and adding to a census do not keep theirs.
+  (`restoredRef`); otherwise it only reopens, and the user submits again. The draft carries the census it was added in
+  and reopens only in that census view (none: the members list); the checkout's "Back to members" returns there. It is
+  cleared on use, on cancel, on logout and on organization switch. A full-page redirect loses it. Import and the
+  add-to-census dialog do not keep theirs.
 
 ## Tests
 

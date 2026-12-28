@@ -4,26 +4,31 @@ import {
   FieldErrorText as FormErrorMessage,
   FieldHelperText as FormHelperText,
   FieldLabel as FormLabel,
+  Icon,
   Input,
   NumberInput,
   Text,
 } from '@chakra-ui/react'
 import { useEffect, useState } from 'react'
 import { Controller } from 'react-hook-form'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
+import { WarningIcon } from '~theme/icons'
 import { maskIfNeeded } from './maskIfNeeded'
+import type { NewMemberChecks } from './useNewMemberChecks'
 import type { MemberForm } from './useMemberForm'
 
 type MemberFieldsProps = {
   form: MemberForm
   // The weight and the password sit behind a "More details" toggle, as they are rarely needed
   foldExtra?: boolean
+  // Set on the new member's form only: the number, email and ID checks against the members already there
+  checks?: NewMemberChecks
 }
 
 const EXTRA_COLUMNS = ['weight', 'password']
 
 // One field per table column, shared by the new member row and the row or card an existing member is edited in.
-export const MemberFields = ({ form, foldExtra = false }: MemberFieldsProps) => {
+export const MemberFields = ({ form, foldExtra = false, checks }: MemberFieldsProps) => {
   const { t } = useTranslation()
   const [showExtra, setShowExtra] = useState(false)
   const {
@@ -66,6 +71,13 @@ export const MemberFields = ({ form, foldExtra = false }: MemberFieldsProps) => 
     const isNationalId = col.id === 'nationalId'
     const isBirthdate = col.id === 'birthDate'
     const isWeighted = col.id === 'weight'
+    const isMemberNumber = col.id === 'memberNumber'
+    const isEmail = col.id === 'email'
+    const isChecked = isMemberNumber || isEmail || isNationalId
+    // The number is someone else's: an error, as a refused value; an email or ID only warns
+    const takenMessage = isMemberNumber ? checks?.numberTakenMessage : undefined
+    const duplicateHint = isEmail ? checks?.emailHint : isNationalId ? checks?.nationalIdHint : undefined
+    const nextNumber = isMemberNumber ? checks?.nextNumber : undefined
     const hint = isPhone
       ? t('memberbase.form.phone_hint', { defaultValue: 'With the country code.' })
       : isWeighted
@@ -77,7 +89,7 @@ export const MemberFields = ({ form, foldExtra = false }: MemberFieldsProps) => 
           : null
 
     return (
-      <FormControl key={col.id} invalid={!!errors[col.id]} hidden={isFolded(col.id) && !extraOpen}>
+      <FormControl key={col.id} invalid={!!errors[col.id] || !!takenMessage} hidden={isFolded(col.id) && !extraOpen}>
         <FormLabel>
           {col.label}
           {isName && !form.isEdit && (
@@ -109,6 +121,8 @@ export const MemberFields = ({ form, foldExtra = false }: MemberFieldsProps) => 
           <Input
             {...methods.register(col.id, {
               ...(fieldValidations[col.id] || {}),
+              ...(isMemberNumber && checks && { validate: checks.validateNumber }),
+              ...(isChecked && checks && { onBlur: checks.onBlur }),
               ...(isPhone && {
                 onChange: () => {
                   setPhoneEdited(true)
@@ -173,11 +187,35 @@ export const MemberFields = ({ form, foldExtra = false }: MemberFieldsProps) => 
               defaultValue: 'A password is set. Type a new one to replace it.',
             })}
           </FormHelperText>
+        ) : nextNumber && nextNumber !== methods.watch(col.id) ? (
+          <FormHelperText>
+            <Trans
+              i18nKey='members.new.next_number'
+              values={{ number: nextNumber }}
+              components={{
+                figure: <Text as='span' textStyle='figure' color='fg' />,
+                use: (
+                  <Button
+                    variant='text-action'
+                    onClick={() => methods.setValue(col.id, nextNumber, { shouldDirty: true, shouldValidate: true })}
+                  />
+                ),
+              }}
+              defaults='The next free one is <figure>{{number}}</figure> <use>Use it</use>'
+            />
+          </FormHelperText>
+        ) : (isEmail || isNationalId) && checks ? (
+          // Mounted even when empty, so a screen reader announces the hint when it fills
+          <FormHelperText color='fg.warning' role='status' className='ph-no-capture'>
+            {duplicateHint && <Icon as={WarningIcon} me='1' />}
+            {duplicateHint}
+          </FormHelperText>
         ) : hint ? (
           <FormHelperText>{hint}</FormHelperText>
         ) : null}
-        <FormErrorMessage mt='2'>
-          {errors[col.id]?.message?.toString() ||
+        <FormErrorMessage mt='2' className='ph-no-capture'>
+          {takenMessage ||
+            errors[col.id]?.message?.toString() ||
             t('memberbase.form.field_error', { defaultValue: 'Check this value' })}
         </FormErrorMessage>
       </FormControl>

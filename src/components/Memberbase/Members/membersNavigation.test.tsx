@@ -55,6 +55,30 @@ describe('useMemberFilters', () => {
     expect(params.get('sortOrder')).toBe('desc')
   })
 
+  it('leaves the review queue when a label is picked', () => {
+    const { result } = renderFilters('/2?view=review&limit=50')
+
+    act(() => result.current.filters.toggleLabel('l1'))
+
+    expect(result.current.location.pathname).toBe(firstPage)
+    const params = new URLSearchParams(result.current.location.search)
+    expect(params.get('labels')).toBe('l1')
+    expect(params.get('limit')).toBe('50')
+    expect(params.has('view')).toBe(false)
+  })
+
+  it('leaves the review queue when a condition is picked', () => {
+    const { result } = renderFilters('/2?view=review&limit=50')
+
+    act(() => result.current.filters.toggleCondition('noEmail'))
+
+    expect(result.current.location.pathname).toBe(firstPage)
+    const params = new URLSearchParams(result.current.location.search)
+    expect(params.get('conditions')).toBe('noEmail')
+    expect(params.get('limit')).toBe('50')
+    expect(params.has('view')).toBe(false)
+  })
+
   it('removes a label that is already filtered', () => {
     const { result } = renderFilters('/?labels=l1,l2')
 

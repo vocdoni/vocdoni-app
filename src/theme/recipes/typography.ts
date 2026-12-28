@@ -26,10 +26,27 @@ export const heading = defineRecipe({
       subsection: sectionSubtitle,
       // The page's one title (`PageTitle`). From `lg` it sits in a box as tall as a control with the text at its foot,
       // so a title beside buttons and one alone read on the same line, on every page.
-      page: { display: { lg: 'flex' }, alignItems: { lg: 'flex-end' }, minH: { lg: 'control.md' } },
+      // A title focused by script after a step change is not a control, so it shows no ring.
+      page: {
+        display: { lg: 'flex' },
+        alignItems: { lg: 'flex-end' },
+        minH: { lg: 'control.md' },
+        '&[tabindex="-1"]:focus-visible': { outline: 'none' },
+      },
     },
   },
 })
+
+const rowAction = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '1',
+  fontSize: { base: 'item', lg: 'control' },
+  lineHeight: 'moderate',
+  _icon: { boxSize: { lg: 'icon.xs' } },
+  whiteSpace: 'nowrap',
+  minH: { base: 'control.touch', md: 'control.tablet', lg: 'auto' },
+} as const
 
 export const link = defineRecipe({
   base: {
@@ -120,16 +137,9 @@ export const link = defineRecipe({
       },
       // The one action of a list row or card ("Continue", "Duplicate"): 15px text and a touch hit area up to `lg` (the
       // touch boards keep 15px on a tablet too), text alone from `lg`.
-      'row-action': {
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: '1',
-        fontSize: { base: 'item', lg: 'control' },
-        lineHeight: 'moderate',
-        _icon: { boxSize: { lg: 'icon.xs' } },
-        whiteSpace: 'nowrap',
-        minH: { base: 'control.touch', md: 'control.tablet', lg: 'auto' },
-      },
+      'row-action': rowAction,
+      // The same action with a label that may run to two lines: it wraps from its start, not centred.
+      'row-action-wrap': { ...rowAction, whiteSpace: 'normal', textAlign: 'start' },
       // A whole row-sized link used as a tile: a centred label with badges laid over its corners.
       tile: {
         flexGrow: 1,

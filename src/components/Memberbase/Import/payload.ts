@@ -1,19 +1,18 @@
-import { normaliseDate } from '~components/Spreadsheet/readTable'
+import { type DateOrder, normaliseDate } from '~components/Spreadsheet/readTable'
 import type { Table } from '~components/Spreadsheet/readTable'
 import { MEMBER_FIELD_IDS, type MemberFieldId } from '../fields'
 import type { ColumnTarget } from './autoMatch'
 import { cleanPhone, type DuplicateGroup, isValidEmail, isValidPhone, type MemberRecord } from './detectIssues'
+import { type NameOrder, splitFullName } from './columns'
+import type { SendRow } from './checkPlan'
 
 // The backend stores `other` as is (T9 will limit it), so the app keeps it small and safe for Mongo
 export const MAX_EXTRA_COLUMNS = 20
 const MAX_EXTRA_KEY_LENGTH = 64
 const MAX_EXTRA_VALUE_LENGTH = 500
 
-/** Fixes the admin made in the review step: row index → field → value */
+/** Fixes the admin made in the check step: row index → field → value */
 export type RowEdits = Record<number, MemberRecord>
-
-/** What to do with the rows of a duplicate group */
-export type DuplicateDecision = 'first' | 'last' | 'both'
 
 /**
  * A column header as a key of `other`: trimmed, without dots (Mongo reads them as paths) or a leading
@@ -46,32 +45,25 @@ export const extraKeys = (header: string[], targets: ColumnTarget[]) => {
   return keys
 }
 
-/** Each row as member fields, from the matched columns and the admin's fixes. */
-export const toRecords = (table: Table, targets: ColumnTarget[], edits: RowEdits = {}): MemberRecord[] =>
+/** Each row as member fields, from the matched columns (a full name split in two) and the admin's fixes. */
+export const toRecords = (
+  table: Table,
+  targets: ColumnTarget[],
+  edits: RowEdits = {},
+  nameOrder: NameOrder = 'name-first'
+): MemberRecord[] =>
   table.rows.map((row, index) => {
     const record: MemberRecord = {}
     targets.forEach((target, column) => {
-      if ((MEMBER_FIELD_IDS as readonly string[]).includes(target) && row[column])
+      if (target === 'fullName' && row[column]) {
+        const { name, surname } = splitFullName(row[column], nameOrder)
+        if (name) record.name = name
+        if (surname) record.surname = surname
+      } else if ((MEMBER_FIELD_IDS as readonly string[]).includes(target) && row[column])
         record[target as MemberFieldId] = row[column]
     })
     return { ...record, ...edits[index] }
   })
-
-/** The rows that are imported once the duplicates are settled ("both" when undecided). */
-export const includedRows = (
-  count: number,
-  duplicates: DuplicateGroup[],
-  decisions: Record<string, DuplicateDecision>
-) => {
-  const excluded = new Set<number>()
-  for (const group of duplicates) {
-    const decision = decisions[group.id] ?? 'both'
-    if (decision === 'both') continue
-    const keep = decision === 'first' ? group.rows[0] : group.rows[group.rows.length - 1]
-    group.rows.filter((row) => row !== keep).forEach((row) => excluded.add(row))
-  }
-  return Array.from({ length: count }, (_, index) => index).filter((index) => !excluded.has(index))
-}
 
 /** A contact filled in but not valid: left out of the member, and reported as a failure */
 export type DroppedContact = { row: number; reason: 'email' | 'phone' }
@@ -80,24 +72,22 @@ export type MembersPayload = {
   members: (Record<string, unknown> & { password?: string })[]
   /** The table row each member came from: job errors name members by their position */
   sourceRows: number[]
-  /** Birth dates turned from day-first into YYYY-MM-DD */
-  europeanDates: number
   /** Invalid emails and mobiles left out before sending: the backend never sees them */
   dropped: DroppedContact[]
 }
 
 /**
  * The members to send: only matched fields, without the values the review found wrong, birth dates
- * as YYYY-MM-DD, and the kept columns as `other`.
+ * as YYYY-MM-DD (read in `dateOrder`), and the kept columns as `other`.
  */
 export const buildMembersPayload = (
   table: Table,
   targets: ColumnTarget[],
   records: MemberRecord[],
-  rows: number[]
+  rows: number[],
+  dateOrder: DateOrder = 'dmy'
 ): MembersPayload => {
   const keys = extraKeys(table.header, targets)
-  let europeanDates = 0
   const dropped: DroppedContact[] = []
   const members = rows.map((index) => {
     const { email, phone, birthDate, ...rest } = records[index]
@@ -107,8 +97,7 @@ export const buildMembersPayload = (
     if (isValidPhone(phone)) member.phone = cleanPhone(phone!)
     else if (phone?.trim()) dropped.push({ row: index, reason: 'phone' })
     if (birthDate) {
-      const date = normaliseDate(birthDate)
-      if (date?.dayFirst) europeanDates++
+      const date = normaliseDate(birthDate, undefined, dateOrder)
       member.birthDate = date?.date ?? birthDate
     }
     if (keys.size) {
@@ -118,5 +107,23 @@ export const buildMembersPayload = (
     }
     return member
   })
-  return { members, sourceRows: rows, europeanDates, dropped }
+  return { members, sourceRows: rows, dropped }
 }
+
+/** Each member's own label ids, by the row it came from; a row with none is left as it is */
+export const withRowLabels = <M extends object>(
+  members: M[],
+  rows: number[],
+  labelsByRow: Record<number, string[]>
+): M[] =>
+  members.map((member, index) => {
+    const labels = labelsByRow[rows[index]]
+    return labels?.length ? { ...member, labels } : member
+  })
+
+/** The members to import: the values each row is imported without taken out */
+export const sendMembers = (members: MembersPayload['members'], sends: SendRow[]) =>
+  members.map((member, index) => {
+    const { drop = [] } = sends[index]
+    return Object.fromEntries(Object.entries(member).filter(([key]) => !drop.some((field) => field === key)))
+  })

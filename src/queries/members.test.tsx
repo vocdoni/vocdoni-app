@@ -14,6 +14,7 @@ import {
   useInvalidateMembers,
   useMembersCount,
   useMembersSearch,
+  useCachedMemberNames,
   useMembersSummary,
   usePaginatedMembers,
   useRefetchMemberList,
@@ -275,6 +276,33 @@ describe('usePaginatedMembers placeholder data', () => {
   })
 })
 
+describe('useCachedMemberNames', () => {
+  it('names the given members found on a cached list, and leaves out the others', () => {
+    setReactProvidersMock({ useOrganization: () => ({ organization: { address: '0xorg' } }) })
+    const queryClient = createTestQueryClient()
+    queryClient.setQueryData(['organizations', 'members', '0xorg', 'list', 1], {
+      members: [
+        { id: 'm1', name: 'Ada', surname: 'Lovelace' },
+        { id: 'm2', name: 'Grace', surname: '' },
+        { id: 'm3', name: 'Alan', surname: 'Turing' },
+      ],
+    })
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <AllProviders queryClient={queryClient}>
+        <TestMemoryRouter initialEntries={['/']}>{children}</TestMemoryRouter>
+      </AllProviders>
+    )
+    const { result } = renderHook(() => useCachedMemberNames(['m1', 'm2', 'm9']), { wrapper })
+
+    expect(result.current).toEqual(
+      new Map([
+        ['m1', 'Ada Lovelace'],
+        ['m2', 'Grace'],
+      ])
+    )
+  })
+})
+
 describe('useInvalidateMembers', () => {
   const renderInvalidate = (queryClient: QueryClient) => {
     const wrapper = ({ children }: { children: ReactNode }) => (
@@ -465,6 +493,10 @@ describe('memberFilterParams', () => {
   it('sends the census as groupId and the search only when set', () => {
     expect(memberFilterParams({ groupId: 'g1', search: '' }).toString()).toBe('groupId=g1')
     expect(memberFilterParams({ search: 'ada' }).get('search')).toBe('ada')
+  })
+
+  it('sends the import filter as importId', () => {
+    expect(memberFilterParams({ importId: 'imp1' }).toString()).toBe('importId=imp1')
   })
 })
 

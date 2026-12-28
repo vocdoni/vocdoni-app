@@ -45,6 +45,8 @@ export type FacetItemProps = {
   icon?: ElementType
   /** `single` marks the row as pressed; `multiple` makes it a checkbox with a mark. */
   mode?: 'single' | 'multiple'
+  /** `warning` colours the icon and the count, for a count of things to look at; the label keeps its ink. */
+  tone?: 'warning'
 } & (
   | {
       /** A single row with `to` is a link to the page it shows, so it can be opened in a new tab. */
@@ -56,7 +58,16 @@ export type FacetItemProps = {
 )
 
 /** A row that scopes the list: its label, a count and whether it is the one (or one of the ones) chosen. */
-export const FacetItem = ({ label, count, selected, onSelect, icon: Icon, mode = 'single', to }: FacetItemProps) => {
+export const FacetItem = ({
+  label,
+  count,
+  selected,
+  onSelect,
+  icon: Icon,
+  mode = 'single',
+  tone,
+  to,
+}: FacetItemProps) => {
   const styles = useSlotRecipe({ recipe: facetListRecipe })()
   // The shared checkbox's box, drawn here: Chakra's Root is a label, which cannot wrap a button.
   const checkboxStyles = useSlotRecipe({ key: 'checkbox' })({ size: 'md', variant: 'solid' })
@@ -68,7 +79,7 @@ export const FacetItem = ({ label, count, selected, onSelect, icon: Icon, mode =
         </Box>
       )}
       {Icon && (
-        <Box as='span' css={styles.itemIcon}>
+        <Box as='span' css={styles.itemIcon} data-tone={tone}>
           <Icon />
         </Box>
       )}
@@ -76,7 +87,7 @@ export const FacetItem = ({ label, count, selected, onSelect, icon: Icon, mode =
         {label}
       </Box>
       {count !== undefined && (
-        <Box as='span' css={styles.itemCount}>
+        <Box as='span' css={styles.itemCount} data-tone={tone}>
           {quantity(count)}
         </Box>
       )}

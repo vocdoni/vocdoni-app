@@ -1,4 +1,4 @@
-import { countReadiness, detectIssues, findDuplicates, isValidPhone, rowIssues } from './detectIssues'
+import { detectIssues, findDuplicates, isValidPhone, rowIssues } from './detectIssues'
 
 describe('rowIssues', () => {
   it('finds a bad email, a bad phone and no name', () => {
@@ -63,16 +63,64 @@ describe('findDuplicates', () => {
   it('ignores empty values', () => {
     expect(findDuplicates([{ email: '' }, { email: ' ' }])).toEqual([])
   })
+
+  it('does not pair rows sharing an invalid email, as it is never sent', () => {
+    const groups = findDuplicates([
+      { name: 'Anna', email: '-' },
+      { name: 'Pere', email: '-' },
+      { name: 'Laia', email: '-' },
+    ])
+    expect(groups).toEqual([])
+  })
+
+  it('still pairs rows sharing a valid email in a different case', () => {
+    const groups = findDuplicates([
+      { name: 'Anna', email: 'a@b.cat' },
+      { name: 'Anna', email: 'A@B.cat' },
+    ])
+    expect(groups).toEqual([{ id: '0:email', keys: ['email'], rows: [0, 1] }])
+  })
+
+  it('does not pair family members sharing only an email', () => {
+    const groups = findDuplicates([
+      { name: 'Anna', surname: 'Puig', email: 'fam@x.org' },
+      { name: 'Pere', surname: 'Puig', email: 'FAM@x.org' },
+    ])
+    expect(groups).toEqual([])
+  })
+
+  it('pairs rows sharing an email with the same name, ignoring accents and case', () => {
+    const groups = findDuplicates([
+      { name: 'José', surname: 'Puig', email: 'jp@x.org' },
+      { name: 'jose', surname: 'PUIG', email: 'jp@x.org' },
+    ])
+    expect(groups).toEqual([{ id: '0:email', keys: ['email'], rows: [0, 1] }])
+  })
+
+  it('pairs rows sharing an email whose names differ only in inner spaces', () => {
+    const groups = findDuplicates([
+      { name: 'Anna Maria', surname: 'Puig', email: 'am@x.org' },
+      { name: 'Anna  Maria', surname: 'Puig', email: 'am@x.org' },
+    ])
+    expect(groups).toEqual([{ id: '0:email', keys: ['email'], rows: [0, 1] }])
+  })
+
+  it('still pairs rows sharing a member number that is not an email', () => {
+    const groups = findDuplicates([
+      { memberNumber: '-', name: 'Anna' },
+      { memberNumber: '-', name: 'Pere' },
+    ])
+    expect(groups).toEqual([{ id: '0:memberNumber', keys: ['memberNumber'], rows: [0, 1] }])
+  })
 })
 
-describe('detectIssues and countReadiness', () => {
-  it('reports every row and who can get a code', () => {
+describe('detectIssues', () => {
+  it('reports every row and the duplicates', () => {
     const records = [
       { name: 'Anna', email: 'anna@x.org' },
       { name: 'Pere', phone: '612345678' },
       { name: 'Laia', email: 'laia@', phone: '' },
     ]
     expect(detectIssues(records).rows).toEqual([[], [], [{ kind: 'invalid_email', field: 'email' }]])
-    expect(countReadiness(records)).toEqual({ email: 1, sms: 1, none: 1 })
   })
 })

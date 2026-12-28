@@ -73,6 +73,21 @@ describe('ImportProgress', () => {
     expect(screen.getByRole('progressbar', { name: 'Import progress' })).toHaveAttribute('aria-valuenow', '40')
   })
 
+  it('says how many members were updated when none was added', () => {
+    job.data = completed({ result: { progress: 100, added: 0, updated: 3, total: 3 } })
+    render(<Page jobId='job-1' onDismiss={vi.fn()} />)
+
+    expect(screen.getByText('Import finished: 3 members updated.')).toBeInTheDocument()
+    expect(screen.queryByText(/added/)).not.toBeInTheDocument()
+  })
+
+  it('says only that the import finished when nothing was added or updated', () => {
+    job.data = completed({ result: { progress: 100, added: 0, updated: 0, total: 3 } })
+    render(<Page jobId='job-1' onDismiss={vi.fn()} />)
+
+    expect(screen.getByText('Import finished.')).toBeInTheDocument()
+  })
+
   it('shows the formatted count when the import completed', () => {
     job.data = completed({ result: { progress: 100, added: 1234, total: 1234 } })
     render(<Page jobId='job-1' onDismiss={vi.fn()} />)

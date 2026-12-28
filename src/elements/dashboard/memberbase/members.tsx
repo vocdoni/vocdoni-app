@@ -5,7 +5,13 @@ import { generatePath, useNavigate, useOutletContext, useSearchParams } from 're
 import { ListStateAlert } from '~components/ui/ListStateAlert'
 import { MemberbaseTabsContext } from '~components/Memberbase'
 import MembersTable from '~components/Memberbase/Members'
-import { useCensusParam, useMemberFilters } from '~components/Memberbase/Members/membersNavigation'
+import { ReviewQueue } from '~components/Memberbase/Members/ReviewQueue'
+import {
+  useCensusParam,
+  useImportId,
+  useMemberFilters,
+  useReviewView,
+} from '~components/Memberbase/Members/membersNavigation'
 import { TableProvider } from '~components/Memberbase/TableProvider'
 import { Routes } from '~routes'
 import { useAllGroups } from '~src/queries/groups'
@@ -92,10 +98,14 @@ const Members = () => {
   const { censusId, setCensus } = useCensusParam()
   const { data: groups, isSuccess: groupsLoaded, isFetching: groupsFetching } = useAllGroups()
   const { labels, conditions } = useMemberFilters()
+  const importId = useImportId()
+  const isReview = useReviewView()
   usePruneStaleLabels()
   const { data, isLoading, isFetching, isPlaceholderData, error } = usePaginatedMembers({
     search: debouncedSearch,
-    filter: { labels, conditions, groupId: censusId ?? undefined },
+    filter: { labels, conditions, groupId: censusId ?? undefined, importId: importId ?? undefined },
+    // The review queue is listed instead of the members
+    enabled: !isReview,
   })
   // A census that is gone (deleted, or never this organization's) shows all members instead. Only a settled list
   // counts: a census just created is missing from the list until its refetch lands.
@@ -132,7 +142,7 @@ const Members = () => {
           title={t('members.list.error', { defaultValue: 'Unable to load members' })}
           error={error}
         />
-        <MembersTable />
+        {isReview ? <ReviewQueue /> : <MembersTable />}
       </RoutedPaginationProvider>
     </TableProvider>
   )

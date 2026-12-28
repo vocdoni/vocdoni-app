@@ -100,8 +100,13 @@ export const MemberBulkActions = ({ selection, onDelete, onNewCensus }: MemberBu
     selectAllMatching()
   }
 
-  // Narrowed by a search, label or condition, so the count names the filter; a census is named as one
-  const narrowed = !!(selection.filter.search || selection.filter.labels?.length || selection.filter.conditions?.length)
+  // Narrowed by a search, import, label or condition, so the count names the filter; a census is named as one
+  const narrowed = !!(
+    selection.filter.search ||
+    selection.filter.importId ||
+    selection.filter.labels?.length ||
+    selection.filter.conditions?.length
+  )
   const selectAllLabel = narrowed
     ? t('members.table.select_all_matching', {
         defaultValue: 'Select all {{count, number}} that match',
