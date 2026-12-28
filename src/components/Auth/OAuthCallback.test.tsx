@@ -1,3 +1,4 @@
+import userEvent from '@testing-library/user-event'
 import { Route, Routes as RRRoutes } from 'react-router'
 import { LanguageRoutingContext } from '~i18n/LanguageRoutingContext'
 import { createTestMemoryRouter, render, screen, TestMemoryRouter, TestRouterProvider, waitFor } from '~src/test-utils'
@@ -11,10 +12,15 @@ const bearedFetchMock = vi.fn()
 const toastMock = vi.fn()
 const rememberMock = vi.fn()
 const invalidateMock = vi.fn()
+const verifyCodeMock = vi.fn()
 
 vi.mock('./api', async () => ({
   ...(await vi.importActual<typeof import('./api')>('./api')),
   api: (...a: unknown[]) => apiMock(...a),
+}))
+vi.mock('./mfa', async () => ({
+  ...(await vi.importActual<typeof import('./mfa')>('./mfa')),
+  verifyMFACode: (...a: unknown[]) => verifyCodeMock(...a),
 }))
 vi.mock('~components/Toast', async () => ({
   ...(await vi.importActual<typeof import('~components/Toast')>('~components/Toast')),
@@ -284,5 +290,56 @@ describe('OAuthCallback', () => {
     expect(apiMock).not.toHaveBeenCalled()
     expect(bearedFetchMock).not.toHaveBeenCalled()
     expect(toastMock).not.toHaveBeenCalled()
+  })
+
+  describe('second factor', () => {
+    const challenge = { mfaRequired: true, mfaToken: 'mt', methods: ['otp', 'recovery'], expiresAt: 'x' }
+
+    const enterRecoveryCode = async (code: string) => {
+      const user = userEvent.setup()
+      await user.click(await screen.findByRole('button', { name: 'Use a recovery code' }))
+      await user.type(screen.getByLabelText('Recovery code'), code)
+      await user.click(screen.getByRole('button', { name: 'Verify' }))
+    }
+
+    it('asks for it before starting the session, then continues as usual', async () => {
+      flow()
+      apiMock.mockResolvedValueOnce(challenge)
+      verifyCodeMock.mockResolvedValueOnce({ token: 't', expirity: 'e', registered: true })
+      renderAt('#code=abc')
+
+      await screen.findByText('Two-step verification')
+      expect(getAuthMock().setSession).not.toHaveBeenCalled()
+
+      await enterRecoveryCode('abcd-efgh')
+
+      await screen.findByText('at /new')
+      expect(verifyCodeMock).toHaveBeenCalledWith('mt', 'recovery', 'abcd-efgh')
+      expect(getAuthMock().setSession).toHaveBeenCalledWith({ token: 't', expirity: 'e' })
+      expect(localStorage.getItem('vocdoni.signin.last')).toBe('google')
+    })
+
+    it('sends the user back to sign in when the challenge expired', async () => {
+      const { UnauthorizedApiError } = await import('./api')
+      flow()
+      apiMock.mockResolvedValueOnce(challenge)
+      verifyCodeMock.mockRejectedValueOnce(new UnauthorizedApiError({ error: 'expired', code: 40168 }))
+      renderAt('#code=abc')
+
+      await enterRecoveryCode('abcd-efgh')
+
+      await screen.findByText('at /account/signin')
+      expect(toastMock).toHaveBeenCalledWith(expect.objectContaining({ status: 'error' }))
+      expect(getAuthMock().setSession).not.toHaveBeenCalled()
+    })
+
+    it('points to support when no second factor is usable', async () => {
+      const { ApiError } = await import('./api')
+      flow()
+      apiMock.mockRejectedValueOnce(new ApiError({ error: 'x', code: 40192 }))
+      renderAt('#code=abc')
+      await screen.findByText('at /account/signin')
+      expect(toastMock.mock.calls[0][0].description).toMatch(/Contact support/)
+    })
   })
 })

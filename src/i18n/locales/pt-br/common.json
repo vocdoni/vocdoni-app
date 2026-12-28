@@ -1200,6 +1200,36 @@
     "open": "Abrir menu",
     "title": "Menu"
   },
+  "mfa": {
+    "code": {
+      "otp_label": "Código do seu aplicativo autenticador",
+      "recovery_label": "Código de recuperação",
+      "use_otp": "Usar seu aplicativo autenticador",
+      "use_passkey": "Usar uma chave de acesso",
+      "use_recovery": "Usar um código de recuperação",
+      "verify": "Verificar"
+    },
+    "error": {
+      "expired": "Esta verificação expirou. Comece de novo.",
+      "generic": "Algo deu errado. Tente novamente.",
+      "not_configured": "A autenticação de dois fatores não está disponível no momento. Tente mais tarde.",
+      "passkey_cancelled": "A solicitação da chave de acesso foi cancelada ou expirou.",
+      "passkey_failed": "Não foi possível verificar a chave de acesso. Tente novamente ou use outro método.",
+      "throttled": "Muitas tentativas. Tente novamente em {{minutes}} min.",
+      "throttled_later": "Muitas tentativas. Aguarde alguns minutos e tente novamente.",
+      "unavailable": "Este método não está disponível para sua conta. Entre em contato com o suporte para recuperar o acesso.",
+      "wrong_code": "Esse código não é válido. Confira e tente novamente."
+    },
+    "signin": {
+      "back": "Voltar para o login",
+      "description": "Sua conta tem um segundo fator. Confirme que é você para concluir o login.",
+      "expired": "O login demorou demais. Entre novamente.",
+      "passkey": "Entrar com uma chave de acesso",
+      "recovery_left": "Códigos de recuperação restantes: {{left}}. Você pode gerar um novo conjunto na página da sua conta.",
+      "recovery_used": "Você entrou com um código de recuperação",
+      "title": "Verificação em duas etapas"
+    }
+  },
   "name": "Nome",
   "need_help": {
     "description": "Precisa de ajuda com seu primeiro processo de votação? Assista a este tutorial ou agende uma chamada.",
@@ -1226,6 +1256,7 @@
       "expired": "O login demorou muito ou foi aberto em outra aba. Por favor, tente novamente.",
       "link_required": "Já existe uma conta com este e-mail. Entre com sua senha e vincule o Google na página da sua conta.",
       "maintenance": "Estamos em manutenção programada. Por favor, tente novamente em alguns minutos.",
+      "mfa_unavailable": "Sua conta não tem mais nenhum segundo fator utilizável. Entre em contato com o suporte para recuperar o acesso.",
       "server": "Algo deu errado. Por favor, tente novamente.",
       "title": "Falha ao entrar com o Google",
       "unverified_email": "O e-mail da sua conta Google não está verificado."

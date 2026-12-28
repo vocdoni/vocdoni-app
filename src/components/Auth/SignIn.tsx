@@ -1,30 +1,53 @@
-import { AlertRoot as Alert, AlertDescription, AlertIndicator, Box, Button, Flex, Link, Text } from '@chakra-ui/react'
+import {
+  AlertRoot as Alert,
+  AlertDescription,
+  AlertIndicator,
+  Box,
+  Button,
+  Flex,
+  Icon,
+  Link,
+  Text,
+} from '@chakra-ui/react'
 import { useMutation } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { NavLink, useNavigate, useOutletContext } from 'react-router'
 import { useAnalytics } from '~components/AnalyticsProvider'
-import { api, ApiEndpoints, getApiErrorMessage, UnauthorizedApiError, UnverifiedApiError } from '~components/Auth/api'
+import {
+  api,
+  ApiEndpoints,
+  apiErrorDetails,
+  ErrorCode,
+  getApiErrorMessage,
+  UnauthorizedApiError,
+  UnverifiedApiError,
+} from '~components/Auth/api'
 import { ILoginParams } from '~components/Auth/authQueries'
 import { useAuth } from '~components/Auth/useAuth'
 import { VerificationPending } from '~components/Auth/Verify'
-import { getLastSignInMethod, setLastSignInMethod } from '~components/Auth/lastSignIn'
+import { getLastSignInMethod, setLastSignInMethod, SignInMethod } from '~components/Auth/lastSignIn'
 import { LastUsed } from '~components/Auth/LastUsed'
+import { isMFAChallenge, MFAChallenge, signInWithPasskey } from '~components/Auth/mfa'
+import { MFAChallengeStep } from '~components/Auth/MFAChallengeStep'
+import { useMFAErrorText } from '~components/Auth/MFACodeForm'
+import { isPasskeyCancelled, passkeysSupported } from '~components/Auth/webauthn'
 import InputBasic from '~components/Form/InputBasic'
 import InputPassword from '~components/Form/InputPassword'
 import { OrSeparator } from '~components/Layout/Separators'
 import { useToast } from '~components/Toast'
 import { AuthOutletContextType } from '~elements/LayoutAuth'
 import { Routes } from '~src/router/routes'
+import { KeyIcon } from '~theme/icons'
 import { AnalyticsEvents } from '~utils/analytics'
 import { safeAppPath } from '~utils/url'
 import GoogleAuth from './GoogleAuth'
 
 type FormData = ILoginParams
 
-// Kept as a flag, not as text, so the alert follows a language switch.
-type LoginError = { message: string; invalidCredentials?: boolean }
+// Kept as flags and errors, not as text, so the alert follows a language switch.
+type LoginError = { message?: string; invalidCredentials?: boolean; mfa?: unknown; expired?: boolean }
 
 const useVerificationCodeStatus = () =>
   useMutation({
@@ -82,10 +105,14 @@ const SignIn = ({
 
   const {
     login: { mutateAsync: login, reset },
+    setSession,
   } = useAuth()
   const [verifyNeeded, setVerifyNeeded] = useState(false)
   const [loginError, setLoginError] = useState<LoginError | null>(null)
   const [lastUsed] = useState(getLastSignInMethod)
+  const [challenge, setChallenge] = useState<MFAChallenge | null>(null)
+  const [passkeyPending, setPasskeyPending] = useState(false)
+  const mfaErrorText = useMFAErrorText()
   const { mutateAsync: checkVerificationCodeStatus } = useVerificationCodeStatus()
   const { mutateAsync: resendVerificationCode } = useResendVerificationCode()
 
@@ -107,15 +134,33 @@ const SignIn = ({
     return () => subscription.unsubscribe()
   }, [watch])
 
+  const signedIn = (method: SignInMethod) => {
+    setLastSignInMethod(method)
+    trackEvent({ name: AnalyticsEvents.UserLoggedIn, props: { method } })
+    const redirect = localStorage.getItem('redirectTo')
+    localStorage.removeItem('redirectTo')
+    navigate(safeAppPath(redirect, successRoute))
+  }
+
+  const onPasskey = async () => {
+    setLoginError(null)
+    setPasskeyPending(true)
+    try {
+      setSession(await signInWithPasskey())
+      signedIn('passkey')
+    } catch (e) {
+      if (!isPasskeyCancelled(e)) setLoginError({ mfa: e })
+    } finally {
+      setPasskeyPending(false)
+    }
+  }
+
   const onSubmit = async (data: FormData) => {
     setLoginError(null)
     await login(data)
-      .then(() => {
-        setLastSignInMethod('password')
-        trackEvent({ name: AnalyticsEvents.UserLoggedIn, props: { method: 'password' } })
-        const redirect = localStorage.getItem('redirectTo')
-        localStorage.removeItem('redirectTo')
-        navigate(safeAppPath(redirect, successRoute))
+      .then((response) => {
+        if (isMFAChallenge(response)) return setChallenge(response)
+        signedIn('password')
       })
       .catch(async (e) => {
         if (e instanceof UnverifiedApiError && email) {
@@ -137,6 +182,8 @@ const SignIn = ({
           } catch (error) {
             setLoginError({ message: getApiErrorMessage(error) })
           }
+        } else if (apiErrorDetails(e)?.code === ErrorCode.MFAMethodUnavailable) {
+          setLoginError({ mfa: e })
         } else {
           setLoginError({ message: getApiErrorMessage(e), invalidCredentials: e instanceof UnauthorizedApiError })
         }
@@ -145,6 +192,23 @@ const SignIn = ({
 
   if (verifyNeeded) {
     return <VerificationPending email={email} nextRoute={verifyNextRoute} />
+  }
+
+  if (challenge) {
+    return (
+      <MFAChallengeStep
+        challenge={challenge}
+        onVerified={({ token, expirity }) => {
+          setSession({ token, expirity })
+          signedIn('password')
+        }}
+        onRestart={() => {
+          setChallenge(null)
+          setLoginError({ expired: true })
+        }}
+        onBack={() => setChallenge(null)}
+      />
+    )
   }
 
   return (
@@ -189,7 +253,11 @@ const SignIn = ({
                     ? t('signin_invalid_credentials', {
                         defaultValue: 'Wrong email or password. Check them and try again.',
                       })
-                    : loginError.message}
+                    : loginError.expired
+                      ? t('mfa.signin.expired', { defaultValue: 'The sign-in took too long. Sign in again.' })
+                      : loginError.mfa
+                        ? mfaErrorText(loginError.mfa)
+                        : loginError.message}
                 </AlertDescription>
               </Alert>
             )}
@@ -202,9 +270,19 @@ const SignIn = ({
           <OrSeparator my='6' />
         </Box>
       </FormProvider>
-      <LastUsed show={lastUsed === 'google'}>
-        <GoogleAuth successRoute={successRoute} registeredRoute={googleRegisteredRoute} />
-      </LastUsed>
+      <Flex flexDirection='column' gap='3'>
+        <LastUsed show={lastUsed === 'google'}>
+          <GoogleAuth successRoute={successRoute} registeredRoute={googleRegisteredRoute} />
+        </LastUsed>
+        {passkeysSupported() && (
+          <LastUsed show={lastUsed === 'passkey'}>
+            <Button variant='outline' w='full' loading={passkeyPending} onClick={onPasskey}>
+              <Icon as={KeyIcon} />
+              {t('mfa.signin.passkey', { defaultValue: 'Sign in with a passkey' })}
+            </Button>
+          </LastUsed>
+        )}
+      </Flex>
 
       <Text
         display={'flex'}

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, ApiEndpoints, ApiParams, isClientError } from '~components/Auth/api'
 import { useLogin, useRegister, useVerifyMail } from '~components/Auth/authQueries'
+import { isMFAChallenge } from '~components/Auth/mfa'
 import { clearOAuthStorage } from '~components/Auth/oauthStorage'
 import { clearMemberDraft } from '~components/Memberbase/Members/memberDraft'
 import { useToast } from '~components/Toast'
@@ -33,8 +34,9 @@ export const useAuthProvider = () => {
   const queryClient = useQueryClient()
 
   const login = useLogin({
+    // A challenge carries no token: the sign-in screen asks for the second factor and sets the session.
     onSuccess: (data) => {
-      setSession(data)
+      if (!isMFAChallenge(data)) setSession(data)
     },
   })
   const register = useRegister({

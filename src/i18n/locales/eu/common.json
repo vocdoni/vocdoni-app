@@ -1144,6 +1144,36 @@
     "open": "Ireki menua",
     "title": "Menua"
   },
+  "mfa": {
+    "code": {
+      "otp_label": "Zure autentifikazio-aplikazioko kodea",
+      "recovery_label": "Berreskuratze-kodea",
+      "use_otp": "Erabili zure autentifikazio-aplikazioa",
+      "use_passkey": "Erabili sarbide-gako bat",
+      "use_recovery": "Erabili berreskuratze-kode bat",
+      "verify": "Egiaztatu"
+    },
+    "error": {
+      "expired": "Egiaztapen hau iraungi da. Hasi berriro.",
+      "generic": "Zerbait gaizki joan da. Saiatu berriro.",
+      "not_configured": "Bi urratseko autentifikazioa ez dago erabilgarri une honetan. Saiatu berriro geroago.",
+      "passkey_cancelled": "Sarbide-gakoaren eskaera bertan behera geratu da edo iraungi da.",
+      "passkey_failed": "Ezin izan da sarbide-gakoa egiaztatu. Saiatu berriro edo erabili beste metodo bat.",
+      "throttled": "Saiakera gehiegi. Saiatu berriro {{minutes}} min barru.",
+      "throttled_later": "Saiakera gehiegi. Itxaron minutu batzuk eta saiatu berriro.",
+      "unavailable": "Metodo hau ez dago erabilgarri zure konturako. Jarri harremanetan laguntza-zerbitzuarekin sarbidea berreskuratzeko.",
+      "wrong_code": "Kode hori ez da baliozkoa. Egiaztatu eta saiatu berriro."
+    },
+    "signin": {
+      "back": "Itzuli saio-hasierara",
+      "description": "Zure kontuak bigarren faktore bat du. Berretsi zu zarela saioa hasten amaitzeko.",
+      "expired": "Saio-hasierak gehiegi iraun du. Hasi saioa berriro.",
+      "passkey": "Hasi saioa sarbide-gako batekin",
+      "recovery_left": "Geratzen diren berreskuratze-kodeak: {{left}}. Kode multzo berri bat sor dezakezu zure kontuaren orritik.",
+      "recovery_used": "Berreskuratze-kode batekin hasi duzu saioa",
+      "title": "Bi urratseko egiaztapena"
+    }
+  },
   "name": "Izena",
   "need_help": {
     "description": "Laguntza behar duzu zure lehen bozketa-prozesuarekin? Ikusi tutorial hau edo antolatu dei bat.",
@@ -1170,6 +1200,7 @@
       "expired": "Saioa hasteak denbora gehiegi hartu du edo beste fitxa batean ireki da. Saiatu berriro.",
       "link_required": "Helbide elektroniko honekin kontu bat dagoeneko badago. Hasi saioa pasahitzarekin eta lotu Google zure kontu orritik.",
       "maintenance": "Programatutako mantentze lanetan gaude. Saiatu berriro minutu batzuetan.",
+      "mfa_unavailable": "Zure kontuak ez du bigarren faktore erabilgarririk. Jarri harremanetan laguntza-zerbitzuarekin sarbidea berreskuratzeko.",
       "server": "Zerbait gaizki joan da. Saiatu berriro.",
       "title": "Huts egin du Google bidezko saio-hasierak",
       "unverified_email": "Zure Google kontuaren helbide elektronikoa ez dago egiaztatuta."

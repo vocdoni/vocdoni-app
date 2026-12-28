@@ -1200,6 +1200,36 @@
     "open": "Abrir menu",
     "title": "Menu"
   },
+  "mfa": {
+    "code": {
+      "otp_label": "Código da tua aplicação de autenticação",
+      "recovery_label": "Código de recuperação",
+      "use_otp": "Usa a tua aplicação de autenticação",
+      "use_passkey": "Usar uma chave de acesso",
+      "use_recovery": "Usar um código de recuperação",
+      "verify": "Verificar"
+    },
+    "error": {
+      "expired": "Esta verificação expirou. Começa de novo.",
+      "generic": "Algo correu mal. Tenta novamente.",
+      "not_configured": "A autenticação de dois fatores não está disponível neste momento. Tenta mais tarde.",
+      "passkey_cancelled": "O pedido da chave de acesso foi cancelado ou expirou.",
+      "passkey_failed": "Não foi possível verificar a chave de acesso. Tenta novamente ou usa outro método.",
+      "throttled": "Demasiadas tentativas. Tenta novamente daqui a {{minutes}} min.",
+      "throttled_later": "Demasiadas tentativas. Espera uns minutos e tenta novamente.",
+      "unavailable": "Este método não está disponível para a tua conta. Contacta o suporte para recuperar o acesso.",
+      "wrong_code": "Esse código não é válido. Verifica-o e tenta novamente."
+    },
+    "signin": {
+      "back": "Voltar ao início de sessão",
+      "description": "A tua conta tem um segundo fator. Confirma que és tu para terminar o início de sessão.",
+      "expired": "O início de sessão demorou demasiado. Inicia sessão novamente.",
+      "passkey": "Iniciar sessão com uma chave de acesso",
+      "recovery_left": "Códigos de recuperação restantes: {{left}}. Podes gerar um conjunto novo na página da tua conta.",
+      "recovery_used": "Iniciaste sessão com um código de recuperação",
+      "title": "Verificação em dois passos"
+    }
+  },
   "name": "Nome",
   "need_help": {
     "description": "Precisas de ajuda com o teu primeiro processo de votação? Vê este tutorial ou marca uma chamada.",
@@ -1226,6 +1256,7 @@
       "expired": "O início de sessão demorou demasiado ou foi aberto noutro separador. Por favor, tenta novamente.",
       "link_required": "Já existe uma conta com este email. Inicia sessão com a tua palavra-passe e associa o Google na página da tua conta.",
       "maintenance": "Estamos em manutenção programada. Por favor, tenta novamente em alguns minutos.",
+      "mfa_unavailable": "A tua conta já não tem nenhum segundo fator utilizável. Contacta o suporte para recuperar o acesso.",
       "server": "Algo correu mal. Por favor, tenta novamente.",
       "title": "Falha no início de sessão com o Google",
       "unverified_email": "O email da tua conta Google não está verificado."

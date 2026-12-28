@@ -1200,6 +1200,36 @@
     "open": "Abrir menú",
     "title": "Menú"
   },
+  "mfa": {
+    "code": {
+      "otp_label": "Código de tu aplicación de autenticación",
+      "recovery_label": "Código de recuperación",
+      "use_otp": "Usa tu aplicación de autenticación",
+      "use_passkey": "Usar una llave de acceso",
+      "use_recovery": "Usar un código de recuperación",
+      "verify": "Verificar"
+    },
+    "error": {
+      "expired": "Esta verificación ha caducado. Vuelve a empezar.",
+      "generic": "Algo ha ido mal. Inténtalo de nuevo.",
+      "not_configured": "La verificación en dos pasos no está disponible ahora mismo. Inténtalo más tarde.",
+      "passkey_cancelled": "La solicitud de la llave de acceso se ha cancelado o ha caducado.",
+      "passkey_failed": "No se ha podido verificar la llave de acceso. Inténtalo de nuevo o usa otro método.",
+      "throttled": "Demasiados intentos. Vuelve a intentarlo dentro de {{minutes}} min.",
+      "throttled_later": "Demasiados intentos. Espera unos minutos y vuelve a intentarlo.",
+      "unavailable": "Este método no está disponible para tu cuenta. Contacta con soporte para recuperar el acceso.",
+      "wrong_code": "Ese código no es válido. Revísalo y vuelve a intentarlo."
+    },
+    "signin": {
+      "back": "Volver al inicio de sesión",
+      "description": "Tu cuenta tiene un segundo factor. Confirma que eres tú para terminar de iniciar sesión.",
+      "expired": "El inicio de sesión ha tardado demasiado. Vuelve a iniciar sesión.",
+      "passkey": "Iniciar sesión con una llave de acceso",
+      "recovery_left": "Códigos de recuperación restantes: {{left}}. Puedes generar un juego nuevo desde la página de tu cuenta.",
+      "recovery_used": "Has iniciado sesión con un código de recuperación",
+      "title": "Verificación en dos pasos"
+    }
+  },
   "name": "Nombre",
   "need_help": {
     "description": "¿Necesitas ayuda con tu primer proceso de votación? Mira este tutorial o programa una llamada.",
@@ -1226,6 +1256,7 @@
       "expired": "El inicio de sesión tardó demasiado o se abrió en otra pestaña. Por favor, inténtalo de nuevo.",
       "link_required": "Ya existe una cuenta con este correo electrónico. Inicia sesión con tu contraseña y vincula Google desde la página de tu cuenta.",
       "maintenance": "Estamos en mantenimiento programado. Por favor, inténtalo de nuevo en unos minutos.",
+      "mfa_unavailable": "A tu cuenta no le queda ningún segundo factor utilizable. Contacta con soporte para recuperar el acceso.",
       "server": "Algo salió mal. Por favor, inténtalo de nuevo.",
       "title": "Error al iniciar sesión con Google",
       "unverified_email": "El correo electrónico de tu cuenta de Google no está verificado."
