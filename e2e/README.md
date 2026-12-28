@@ -274,11 +274,13 @@ against a deployed environment instead of the local stack. It only exists in rem
 ```bash
 E2E_REMOTE=1 E2E_INBOX=qamail QA_MAIL_READ_TOKEN=<token> \
 APP_URL=https://app-stg.vocdoni.io SAAS_URL=https://saas-api-stg.vocdoni.net \
+EXPLORER_URL=https://stg.explorer.vote \
 pnpm exec playwright test --project smoke
 ```
 
 - `E2E_REMOTE=1` drops the `webServer` and the `chromium`/`mobile-chrome` projects for a single `smoke` project
-  (desktop chromium, no retries); `APP_URL` and `SAAS_URL` are required. Without it, `smoke/**` is ignored.
+  (desktop chromium, no retries); `APP_URL`, `SAAS_URL` and `EXPLORER_URL` are required. Without it, `smoke/**` is
+  ignored.
 - `E2E_INBOX=qamail` reads mail from Vocdoni's catch-all `*@qa.vocdoni.net` (`helpers/qamail.ts`, the qa-mail
   Worker in vocdoni-infra `cloudflare/qa-mail`), with `QA_MAIL_READ_TOKEN` (same name in Bitwarden and as the
   workflow's secret). `E2E_INBOX=mailtm` uses [mail.tm](https://docs.mail.tm) instead
@@ -295,7 +297,8 @@ pnpm exec playwright test --project smoke
   `--grep-invert @mutating` keeps a run read-only.
 
 `.github/workflows/qa-smoke.yml` runs it on dispatch (`env`, the `app` and `api` commits the environment runs, and
-optionally `assignees` and the vocdoni-infra `promotion` PR), and records the result as a `qa-run` issue, or as a
+optionally its `seq` (vocdoni-sequencer) and `explorer` (explorer-ng) commits, `assignees` and the vocdoni-infra
+`promotion` PR), and records the result as a `qa-run` issue, or as a
 comment on the open one for the same environment and commits. It checks out the `app` commit, so the specs match the
 UI the environment runs. On `lts` it runs only the cases that are not
 `@mutating` (LTS has real users and no QA account) and lists every other smoke case for a person to run. The job fails

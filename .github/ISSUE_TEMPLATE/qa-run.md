@@ -6,7 +6,7 @@ labels: qa-run
 ---
 
 <!--
-Title: QA <ENV> <YYYY-MM-DD> · app <short sha> · api <short sha>
+Title: QA <ENV> <YYYY-MM-DD> · app <short sha> · api <short sha> · seq <short sha> · explorer <short sha>
 How to run and record it: docs/qa/README.md. Delete the cases out of scope, tick each one that passes and add
 its evidence after it (toast text, final URL, status codes). Mark skipped cases "skipped: <reason>".
 Close this issue when the run is done.
@@ -17,12 +17,14 @@ Close this issue when the run is done.
 - Env: DEV / STG / TRY / LTS
 - App: `<commit>` (image `<digest>`)
 - API: `<commit>` (image `<digest>`)
+- Sequencer: `<commit>` (image `<digest>`)
+- Explorer: `<commit>`
 - Run by: `<person>`, with `<agent, if any>`
 
 ## Scope
 
 - Level: smoke / full
-- Checklists: auth, census, voting, open-questions, voter-codes, payg, oauth
+- Checklists: auth, census, voting, open-questions, voter-codes, payg, oauth, explorer
 
 ## Results
 
@@ -127,6 +129,11 @@ Close this issue when the run is done.
 - [ ] G11 `full`
 - [ ] G12 `full`
 - [ ] G13 `smoke`
+
+### [explorer.md](../blob/main/docs/qa/explorer.md)
+
+- [ ] E1 `smoke`
+- [ ] E2 `smoke`
 
 ## Bugs opened
 

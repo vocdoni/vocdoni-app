@@ -13,11 +13,12 @@ const appPort = Number(process.env.INTEGRATION_APP_PORT || 3000)
 const baseURL = process.env.APP_URL || `http://localhost:${appPort}`
 const saasUrl = process.env.SAAS_URL || `http://localhost:${process.env.INTEGRATION_HOST_PORT || 8080}`
 
-// Remote mode (E2E_REMOTE=1) runs the `smoke` project against a deployed environment: APP_URL and SAAS_URL as given,
-// no local server. See e2e/README.md, "Against a deployed environment".
+// Remote mode (E2E_REMOTE=1) runs the `smoke` project against a deployed environment: APP_URL, SAAS_URL and
+// EXPLORER_URL as given, no local server. See e2e/README.md, "Against a deployed environment".
 const remote = process.env.E2E_REMOTE === '1'
 if (remote) {
-  if (!process.env.APP_URL || !process.env.SAAS_URL) throw new Error('E2E_REMOTE=1 needs APP_URL and SAAS_URL')
+  if (!process.env.APP_URL || !process.env.SAAS_URL || !process.env.EXPLORER_URL)
+    throw new Error('E2E_REMOTE=1 needs APP_URL, SAAS_URL and EXPLORER_URL')
   // Checked before any case runs, so a run with no readable inbox never submits a real sign-up.
   const inbox = process.env.E2E_INBOX
   if (inbox !== 'qamail' && inbox !== 'mailtm') throw new Error('E2E_REMOTE=1 needs E2E_INBOX=qamail or mailtm')

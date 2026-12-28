@@ -16,6 +16,14 @@ on:
       api:
         description: saas-backend commit the environment runs (full sha)
         required: true
+      seq:
+        description: vocdoni-sequencer commit the environment runs (full sha)
+        required: false
+        default: ''
+      explorer:
+        description: explorer-ng commit the environment runs (full sha)
+        required: false
+        default: ''
       assignees:
         description: GitHub logins to assign the run issue to, comma-separated
         required: false
@@ -39,6 +47,8 @@ jobs:
       QA_ENV: ${{ inputs.env }}
       QA_APP: ${{ inputs.app }}
       QA_API: ${{ inputs.api }}
+      QA_SEQ: ${{ inputs.seq }}
+      QA_EXPLORER: ${{ inputs.explorer }}
       QA_ASSIGNEES: ${{ inputs.assignees }}
       QA_PROMOTION: ${{ inputs.promotion }}
     steps:
@@ -46,7 +56,7 @@ jobs:
         id: validate
         run: |
           set -euo pipefail
-          for sha in "$QA_APP" "$QA_API"; do
+          for sha in "$QA_APP" "$QA_API" ${QA_SEQ:+"$QA_SEQ"} ${QA_EXPLORER:+"$QA_EXPLORER"}; do
             [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::not a full commit sha (40 hex characters): $sha"; exit 1; }
           done
           if [ -n "$QA_ASSIGNEES" ]; then
@@ -61,9 +71,11 @@ jobs:
           fi
           case "$QA_ENV" in
             stg) echo "APP_URL=https://app-stg.vocdoni.io" >> "$GITHUB_ENV"
-                 echo "SAAS_URL=https://saas-api-stg.vocdoni.net" >> "$GITHUB_ENV" ;;
+                 echo "SAAS_URL=https://saas-api-stg.vocdoni.net" >> "$GITHUB_ENV"
+                 echo "EXPLORER_URL=https://stg.explorer.vote" >> "$GITHUB_ENV" ;;
             lts) echo "APP_URL=https://app.vocdoni.io" >> "$GITHUB_ENV"
-                 echo "SAAS_URL=https://saas-api-lts.vocdoni.net" >> "$GITHUB_ENV" ;;
+                 echo "SAAS_URL=https://saas-api-lts.vocdoni.net" >> "$GITHUB_ENV"
+                 echo "EXPLORER_URL=https://explorer.vote" >> "$GITHUB_ENV" ;;
             *) echo "::error::unknown env: $QA_ENV"; exit 1 ;;
           esac
 
@@ -157,7 +169,7 @@ jobs:
           mkdir -p qa-smoke
           gh issue list --label qa-run --state open --json number,title --limit 200 > qa-smoke/open-issues.json
           node .qa-tools/scripts/qa-smoke-report.mjs --results qa-smoke/results.json --env "$QA_ENV" --app "$QA_APP" \
-            --api "$QA_API" --run-url "$RUN_URL" --promotion "$QA_PROMOTION" \
+            --api "$QA_API" --seq "$QA_SEQ" --explorer "$QA_EXPLORER" --run-url "$RUN_URL" --promotion "$QA_PROMOTION" \
             --open-issues qa-smoke/open-issues.json --out qa-smoke
           # A deploy that lands mid-run mixes two commits into the results: say so, and fail the run.
           now="$(curl -fsSL "$APP_URL/" | grep -o '<meta name="build-commit" content="[^"]*"' | sed -E 's/.*content="([^"]*)"/\1/' || true)"
