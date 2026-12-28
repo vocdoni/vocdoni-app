@@ -14,6 +14,7 @@ provider has to be in the loop.
 | [voter-codes.md](voter-codes.md) | The voter's one-time code: reuse, resends, wrong, locked and expired codes, the send wait and the daily ceiling |
 | [payg.md](payg.md) | Pay-per-process: price, wallet top-up with Stripe, paying a publication |
 | [oauth.md](oauth.md) | Google sign-up, sign-in, linking, unlinking, first password |
+| [mfa.md](mfa.md) | Authenticator app, passkeys, recovery codes, step-up, organizations that require two-factor authentication, staff reset |
 
 The checklists are static and versioned here. A PR that changes a behaviour a case covers updates that case in the
 same PR, and a new behaviour that needs a person gets a new case.
