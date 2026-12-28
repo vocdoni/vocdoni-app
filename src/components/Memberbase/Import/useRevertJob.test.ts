@@ -129,6 +129,56 @@ describe('useRevertJob', () => {
     expect(renderHook(() => useRevertJob('imp1')).result.current.state).toEqual({ status: 'failed', canRetry: true })
   })
 
+  it('reads the outcome of a lost undo from the job the record names', async () => {
+    mocks.revert.error = new Error('network down')
+    mocks.record.data = { status: 'reverted', revertJobId: 'undo-1' }
+    mocks.job.data = job({ status: 'completed', result: { removed: 4 } })
+
+    expect((await renderRead()).result.current.state).toEqual({ status: 'done', removed: 4 })
+  })
+
+  it('reports a lost undo as done with unknown details when the job it names cannot be read', async () => {
+    mocks.revert.error = new Error('network down')
+    mocks.record.data = { status: 'reverted', revertJobId: 'undo-1' }
+    mocks.job.isError = true
+
+    expect((await renderRead()).result.current.state).toEqual({ status: 'done', unknown: true })
+  })
+
+  it('reports a note that is not a kept member as other errors, with no kept members', () => {
+    mocks.revert.data = { jobId: 'undo-1' }
+    mocks.job.data = job({
+      status: 'completed',
+      result: { removed: 1 },
+      errors: ['question q1: could not load the process'],
+    })
+
+    expect(renderHook(() => useRevertJob('imp1')).result.current.state).toEqual({
+      status: 'done',
+      removed: 1,
+      otherErrors: true,
+    })
+  })
+
+  it('reports kept members and other errors together', () => {
+    mocks.revert.data = { jobId: 'undo-1' }
+    mocks.job.data = job({
+      status: 'completed',
+      result: { removed: 1 },
+      errors: [
+        'member m1 was edited after the import, is signed for in an ongoing vote, or would duplicate a census voter, and was left as it is',
+        'question q1: could not load the process',
+      ],
+    })
+
+    expect(renderHook(() => useRevertJob('imp1')).result.current.state).toEqual({
+      status: 'done',
+      removed: 1,
+      keptMembers: ['m1'],
+      otherErrors: true,
+    })
+  })
+
   it('ends as done with the members the undo left as they are, from the job errors', () => {
     mocks.revert.data = { jobId: 'undo-1' }
     mocks.job.data = job({
@@ -225,7 +275,7 @@ describe('useRevertJob', () => {
   })
 
   it.each<[string | undefined, RevertState]>([
-    ['reverted', { status: 'done' }],
+    ['reverted', { status: 'done', unknown: true }],
     ['revertFailed', { status: 'failed', canRetry: true }],
     ['reverting', { status: 'pending' }],
     ['running', { status: 'pending' }],
@@ -267,7 +317,7 @@ describe('useRevertJob', () => {
     mocks.record.data = { status: 'reverted' }
     mocks.record.isError = false
     await land()
-    expect(result.current.state).toEqual({ status: 'done' })
+    expect(result.current.state).toEqual({ status: 'done', unknown: true })
   })
 
   it('decides from the kept record when the read after the error fails', async () => {
@@ -279,7 +329,7 @@ describe('useRevertJob', () => {
   it.each<[number | 'network', string, RevertState]>([
     ['network', 'reverting', { status: 'pending' }],
     [40911, 'reverting', { status: 'pending' }],
-    [40911, 'reverted', { status: 'done' }],
+    [40911, 'reverted', { status: 'done', unknown: true }],
     [40911, 'revertFailed', { status: 'failed', canRetry: true }],
     [40911, 'completed', { status: 'refused', refusal: { kind: 'notRevertible' } }],
   ])('reads the record behind error %s when the record is %s', async (code, recordStatus, expected) => {
@@ -295,7 +345,7 @@ describe('useRevertJob', () => {
 
     mocks.record.data = { status: 'reverted' }
     rerender()
-    expect(result.current.state).toEqual({ status: 'done' })
+    expect(result.current.state).toEqual({ status: 'done', unknown: true })
   })
 
   it('refetches the record once when the undo errors', async () => {
@@ -334,7 +384,7 @@ describe('useRevertJob', () => {
 
     mocks.record.data = { status: 'reverted' }
     await land()
-    expect(result.current.state).toEqual({ status: 'done' })
+    expect(result.current.state).toEqual({ status: 'done', unknown: true })
     expect(mocks.invalidate).toHaveBeenCalledTimes(2)
   })
 

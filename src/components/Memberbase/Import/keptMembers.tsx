@@ -8,6 +8,9 @@ const KEPT_MEMBER = /^member (\S+) was edited after the import/
 /** The ids of the members a job left as they are, from its errors. */
 export const keptMemberIds = (errors: string[]) => errors.flatMap((error) => error.match(KEPT_MEMBER)?.[1] ?? [])
 
+/** Whether a job's errors hold a note that is not a kept member, such as a census that could not be resized. */
+export const hasOtherErrors = (errors: string[]) => errors.some((error) => !KEPT_MEMBER.test(error))
+
 /**
  * The kept members' names from the member lists already loaded, or null when any of them has no cached name: the
  * caller then says how many there are instead.
