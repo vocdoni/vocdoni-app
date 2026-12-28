@@ -1336,7 +1336,6 @@
         "create_hint_one": "Viene creata e aggiunta al membro selezionato.",
         "create_hint_many": "Viene creata e aggiunta ai {{count}} membri selezionati.",
         "create_hint_other": "Viene creata e aggiunta ai {{count}} membri selezionati.",
-        "done": "Fatto",
         "empty": "Non hai ancora nessuna etichetta. Creane una qui sotto.",
         "hint": "Spunta un'etichetta per aggiungerla a tutti i membri selezionati. Togli lo spunto per rimuoverla da tutti.",
         "open": "Etichette",

@@ -26,11 +26,10 @@ import { useLabelChangeToast } from './useLabelChangeToast'
 
 type BulkLabelsContentProps = {
   selection: BulkSelection
-  onDone: () => void
 }
 
 // Mounted only while the popover is open, so its queries run on demand.
-const BulkLabelsContent = ({ selection, onDone }: BulkLabelsContentProps) => {
+const BulkLabelsContent = ({ selection }: BulkLabelsContentProps) => {
   const { t } = useTranslation()
   const baseId = useId()
   const { selectedRows } = useTable()
@@ -250,9 +249,6 @@ const BulkLabelsContent = ({ selection, onDone }: BulkLabelsContentProps) => {
             {nameError && <Field.ErrorText>{nameError}</Field.ErrorText>}
           </Field.Root>
         )}
-        <Button size='sm' variant='outline' alignSelf='flex-start' onClick={onDone}>
-          {t('members.labels.bulk.done', { defaultValue: 'Done' })}
-        </Button>
       </Popover.Footer>
     </>
   )
@@ -265,15 +261,12 @@ type BulkLabelsPopoverProps = {
 // Adds and removes labels on the selected members. Offered on the whole members list only.
 export const BulkLabelsPopover = ({ selection }: BulkLabelsPopoverProps) => {
   const { t } = useTranslation()
-  const [open, setOpen] = useState(false)
   // Named here, not by zag: it names the dialog only once its title is seen, which a lazily mounted one can miss
   const titleId = useId()
 
   return (
     <Popover.Root
       variant='panel'
-      open={open}
-      onOpenChange={({ open }) => setOpen(open)}
       ids={{ title: titleId }}
       lazyMount
       unmountOnExit
@@ -289,7 +282,7 @@ export const BulkLabelsPopover = ({ selection }: BulkLabelsPopoverProps) => {
       <Popover.Positioner>
         {/* The counts are member data, so session replays must not record them */}
         <Popover.Content className='ph-no-capture' aria-labelledby={titleId}>
-          <BulkLabelsContent selection={selection} onDone={() => setOpen(false)} />
+          <BulkLabelsContent selection={selection} />
         </Popover.Content>
       </Popover.Positioner>
     </Popover.Root>

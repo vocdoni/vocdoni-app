@@ -1336,7 +1336,6 @@
         "create_hint_one": "Se crea y se añade al miembro seleccionado.",
         "create_hint_many": "Se crea y se añade a los {{count}} miembros seleccionados.",
         "create_hint_other": "Se crea y se añade a los {{count}} miembros seleccionados.",
-        "done": "Listo",
         "empty": "Todavía no tienes etiquetas. Crea una abajo.",
         "hint": "Marca una etiqueta para añadirla a todos los miembros seleccionados. Desmárcala para quitarla de todos.",
         "open": "Etiquetas",
