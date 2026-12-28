@@ -10,10 +10,6 @@ export const membersCensusPath = (censusId: string) => `${membersListPath}?${new
 /** The members list filtered to the review queue, linked from the rail. */
 export const membersReviewPath = `${membersListPath}?view=review`
 
-/** The members list filtered to the members with all of these labels: the filter ANDs them. */
-export const membersLabelsPath = (labelIds: string[]) =>
-  `${membersListPath}?${new URLSearchParams({ labels: labelIds.join(',') })}`
-
 /** The review queue filtered to the rows one import left in it. */
 export const membersImportReviewPath = (importId: string) =>
   `${membersReviewPath}&${new URLSearchParams({ import: importId })}`

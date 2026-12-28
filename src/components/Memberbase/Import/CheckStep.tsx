@@ -269,7 +269,7 @@ export const CheckStep = ({
       }),
       phone: t('members.import.check.status_without_phone', {
         row: rowNumber(row),
-        defaultValue: 'Row {{row}} will be imported without its mobile.',
+        defaultValue: 'Row {{row}} will be imported without its phone number.',
       }),
       birthDate: t('members.import.check.status_without_birth_date', {
         row: rowNumber(row),
@@ -354,10 +354,9 @@ export const CheckStep = ({
     downloadTextFile('members-import-check.csv', toCsv(sheet, csvDialect(i18n.language)), 'text/csv;charset=utf-8')
   }
 
-  const groupCopy: Record<CheckGroup, { title: string; description: string; empty: string }> = {
+  const groupCopy: Record<CheckGroup, { title: string; description?: string; empty: string }> = {
     new: {
-      title: t('members.import.check.group_new_title', { defaultValue: 'New members' }),
-      description: t('members.import.check.group_new_description', { defaultValue: 'They are added to your list.' }),
+      title: t('members.import.check.group_new_title', { defaultValue: 'New members to add' }),
       empty: t('members.import.check.empty_new', { defaultValue: 'No new members.' }),
     },
     changed: {
@@ -368,14 +367,15 @@ export const CheckStep = ({
       empty: t('members.import.check.empty_changed', { defaultValue: 'No member changes.' }),
     },
     unchanged: {
-      title: t('members.import.check.group_same_title', { defaultValue: 'Already the same' }),
-      description: t('members.import.check.group_same_description', { defaultValue: 'They are not saved again.' }),
+      title: t('members.import.check.group_same_title', {
+        defaultValue: 'Members you already have, not saved again',
+      }),
       empty: t('members.import.check.empty_same', { defaultValue: 'No member is already the same.' }),
     },
     review: {
       title: t('members.import.check.group_review_title', { defaultValue: 'To review' }),
       description: t('members.import.check.group_review_description', {
-        defaultValue: 'Fix a row here, or don’t import it. Rows for Members are answered after the import.',
+        defaultValue: 'Fix a row here, or don’t import it. Rows for Members are reviewed after the import.',
       }),
       empty: t('members.import.check.empty_review', { defaultValue: 'Nothing to review.' }),
     },
@@ -451,7 +451,7 @@ export const CheckStep = ({
       tone: 'info',
       text: t('members.import.check.note_running_vote', {
         defaultValue:
-          'If one of these members is already in the census of a vote in progress that asks for a code, they will get it at the new email or mobile.',
+          'If one of these members is already in the census of a vote in progress that asks for a code, they will get it at the new email or phone number.',
       }),
     })
   }
@@ -469,7 +469,7 @@ export const CheckStep = ({
       key: 'uncompared',
       tone: 'warn',
       text: t('members.import.check.rule_uncompared', {
-        defaultValue: 'Mobiles and passwords can’t be compared before importing, so the final figures can differ.',
+        defaultValue: 'The phone numbers and passwords in the file will replace the ones you already have.',
       }),
     })
   }
@@ -528,8 +528,8 @@ export const CheckStep = ({
       return t('members.import.check.submit_uncompared', {
         count: uncomparedUnchanged,
         formattedCount: format(uncomparedUnchanged),
-        defaultValue_one: 'Import the mobile or password of {{formattedCount}} member',
-        defaultValue_other: 'Import the mobiles or passwords of {{formattedCount}} members',
+        defaultValue_one: 'Import the phone number or password of {{formattedCount}} member',
+        defaultValue_other: 'Import the phone numbers or passwords of {{formattedCount}} members',
       })
     }
     return undefined
@@ -571,16 +571,6 @@ export const CheckStep = ({
   }
 
   const notes: string[] = []
-  if (queuedSent > 0) {
-    notes.push(
-      t('members.import.check.note_review', {
-        count: queuedSent,
-        formattedCount: format(queuedSent),
-        defaultValue_one: '{{formattedCount}} row is kept in Members for you to answer.',
-        defaultValue_other: '{{formattedCount}} rows are kept in Members for you to answer.',
-      })
-    )
-  }
   if (counts.leftOut > 0) {
     notes.push(
       t('members.import.check.note_left_out', {

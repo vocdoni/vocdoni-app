@@ -44,18 +44,19 @@ the trail "Members" / "Add members" over its title. A file whose columns are all
 field) goes straight to the check step, with "Review the columns" to change them; otherwise the columns step comes
 first. There, a column set to "Do not import" leaves the table for the line "1 column is not imported: “`<column>`”.
 Your file is not touched.", and "Show it" lists it again, muted. Set it back before you continue. The check holds back
-the row with the invalid phone (C4): click "Import it without mobile" on it, so it counts in `<n>`. Then "Import `<n>`
-new members". The result is headed "Import done", with "You now have `<total>` members." and `<n>` "new members" in its
-strip of figures. Under them, the table "One row was imported without a value we couldn’t use" ("Row", "Name and
-surname", "What happened") holds that row with "The mobile isn’t valid, so it was left out.", and "Download the row with
-a problem" downloads it. The list's total counts every imported member. No email follows the import.
+the row with the invalid phone (C4): click "Import it without the phone number" on it, so it counts in `<n>`. Then
+"Import `<n>` new members". The result is headed "Import done", with "You now have `<total>` members." and `<n>` "new
+members" in its strip of figures. Under them, the table "One row was imported without a value we couldn’t use" ("Row",
+"Name and surname", "What happened") holds that row with "The phone number isn’t valid, so it was left out.", and
+"Download the row with a problem" downloads it. The list's total counts every imported member. No email follows the
+import.
 
 **C4. Rows the import cannot take.** `full` A row with an invalid phone, or a weak password, is kept back in the check
 step until it is answered, and nothing is sent for it before then. For the phone: "Save the fix" with a corrected value,
-"Import it without mobile" (the row is imported with an empty phone), or "Don’t import it". For the password: "Save the
-fix" or "Don’t import it". Import a second file with a row whose `password` column is `abc`: the check shows "This
-password is too weak" on that row, and the import sends it only once it is fixed or left out. After the import, the
-result lists no row with a problem for the password.
+"Import it without the phone number" (the row is imported with an empty phone), or "Don’t import it". For the password:
+"Save the fix" or "Don’t import it". Import a second file with a row whose `password` column is `abc`: the check shows
+"This password is too weak" on that row, and the import sends it only once it is fixed or left out. After the import,
+the result lists no row with a problem for the password.
 
 **C5. Unsupported file.** `full` Drop a `.txt` or `.pdf` file in the importer: "Wrong file format. It must be a
 CSV, XLS, XLSX or ODS file."
@@ -131,8 +132,8 @@ type "zzz": "No member has “zzz” in their name, email, number, ID or birth d
 brings back "All members" and "30 members".
 
 **C19. Quick lists.** `full` "Quick lists" reads "Built automatically from each member's data." with No email 4 (the
-incomplete email is left out on import), No mobile 3, No email or mobile 1, Under 18 1 and Under 30 2, and "If you
-tick more than one, the members that meet all of them are shown." Each count matches the rows it lists.
+incomplete email is left out on import), No phone 3, No email or phone 1, Under 18 1 and Under 30 2, and "If you tick
+more than one, the members that meet all of them are shown." Each count matches the rows it lists.
 
 **C20. Rename and delete a label.** `full` Rail → "Edit labels" → "Rename" a label other than "Board" → type
 another label's name: "You already have a label with this name." and "Save name" disabled. A new name → "Save
@@ -193,12 +194,11 @@ members were removed." The page is titled "Add members" again, without the steps
 list, the labels box is closed: it shows only the checkbox "Label the members of this file" and "Optional". Tick it:
 "Which labels" and "Who gets them" open, the second with "All 11 members in the file are new". Tick "Board": "“Board”
 will be added to 11 members.", and the button reads "Import 11 new members and label 11 members". Press it: the result
-says "Labels: we added “Board” to 11 members.", the same figure as the button, and offers "Show the members with
-“Board”" → "Show the 11 new members": the list is headed "Import of `<date>`" with "twins.csv · `<time>`" under it
-and holds the 11. Over the title, "All members" goes back to the whole list, and the list has no "Add members" button.
-At the end of the header: "It can be undone until `<when>`." with "Undo this import" → "Yes, undo it": toast "Import
-undone.", and the list is back on "All members" with 30 members. Undoing an import that held every member ends the same
-way, on "You have no members yet".
+says "Labels: we added “Board” to 11 members.", the same figure as the button → "Show the 11 new members": the list is
+headed "Import of `<date>`" with "twins.csv · `<time>`" under it and holds the 11. Over the title, "All members" goes
+back to the whole list, and the list has no "Add members" button. At the end of the header: "It can be undone until
+`<when>`." with "Undo this import" → "Yes, undo it": toast "Import undone.", and the list is back on "All members" with
+30 members. Undoing an import that held every member ends the same way, on "You have no members yet".
 
 An undo also leaves as it is a member the import added or updated if one of the same import's review rows was then
 answered "Yes, it’s the same member" for them. The warning is then "Import undone, except for some members.". "Import
@@ -216,12 +216,11 @@ importing".
 
 **C30. Rows kept for review.** `full` Import `review.csv`: the check shows "To review" 3, with "3 kept in Members for
 later". The two rows with a known email say "A member you have shares this email, with another name.", the Alex Twin row
-"A member you have has this name, but other details differ.", and each adds "You will answer this in Members, after the
-import." → "Import 3 rows for review", with "3 rows are kept in Members for you to answer." below it. The result says
-"Import done", with 3 "to review" in its figures and "3 members are waiting in “To review”", with "They have not been
-imported yet. You have 30 days to answer them, from Members." → "Review them now": "To review" lists the 3 under
-"3 members" and "None of these changes your list until you say what to do. Rows you leave unanswered are dropped 30
-days after their import.", each with what to check and, as its source, the link "Import of `<date>`" to that import's members. The rail shows "To review" 3 in the
+"A member you have has this name, but other details differ.", and each adds "You will review this in Members, after the
+import." → "Import 3 rows for review". The result says "Import done", with 3 "to review" in its figures and "3 members
+are waiting in “To review”" → "Review them now": "To review" lists the 3 under "3 members" and "None of these changes
+your list until you say what to do. Rows you leave unreviewed are dropped 30 days after their import.", each with what
+to check and, as its source, the link "Import of `<date>`" to that import's members. The rail shows "To review" 3 in the
 warning colour, and "All members" still counts 41.
 
 **C31. Answer the rows to review.** `full` "Review" on a row that says "Has the same email as member `<number>`": the
@@ -234,7 +233,7 @@ details from the file. Empty cells erase nothing.": toast "The member was update
 to the next row by itself. On the other row that shares an email → "No, they are two different members": "The member was
 added as a new member." The Alex Twin row offers 10 members under "Which member of your list?" and says "And 1 more
 member matches. It is not listed here." → "Don’t import it": "The row will not be imported." The queue then shows
-"Nothing left to review", "Every member of your imports has an answer." and "Back to “All members”". Press it: 42
+"Nothing left to review", "Every member of your imports has been reviewed." and "Back to “All members”". Press it: 42
 members, the member answered as the same has the file's name and member number, and the rail no longer lists "To
 review".
 
@@ -259,14 +258,14 @@ and the "Wrong file?" line go within a minute.
 
 **C34. A shared email in one file.** `full` Import `family.csv`: the check shows "New" 1 and "To review" 3, with "2 to
 fix here · 1 kept in Members for later". The two `Puig` rows are not paired, as a family can share an email: the first
-is new, and the second says "Another row of the file may be the same member." and "You will answer this in Members,
+is new, and the second says "Another row of the file may be the same member." and "You will review this in Members,
 after the import." The two `Serra` rows share one card, "This member is in the file more than once. Keep one of the
 rows, or leave them all out." and "Same email" → "Keep this one" on the first → "Import 2 new members", with "1 row is
-kept in Members for you to answer." and "1 row is not imported." below it. The result says "Import done", with 2 "new
-members", 1 "to review" and 1 "not imported" → "Review them now": the row says "Repeats another row of the file" →
-"Review": the sheet says "Is in the file more than once" and asks "Pere Puig is in the file more than once. Add this row
-as a member too?" → "Yes, add it as a new member": "The member was added as a new member." "All members" then lists Anna
-and Pere Puig with the same email, and one Anna Maria Serra.
+not imported." below it. The result says "Import done", with 2 "new members", 1 "to review" and 1 "not imported" →
+"Review them now": the row says "Repeats another row of the file" → "Review": the sheet says "Is in the file more than
+once" and asks "Pere Puig is in the file more than once. Add this row as a member too?" → "Yes, add it as a new member":
+"The member was added as a new member." "All members" then lists Anna and Pere Puig with the same email, and one Anna
+Maria Serra.
 
 **C35. Voter places while adding a member in a census.** `full` Publish a vote over "All members" with an email
 code, paid as in payg.md P7-P8: from then on every new member needs a voter place in it. Open a census with no vote

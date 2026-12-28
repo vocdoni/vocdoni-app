@@ -37,7 +37,7 @@ export const NewMembers = ({ table, records, rows, title, labelOf, fields }: Che
   const { t } = useTranslation()
   const missing = {
     email: t('members.import.check.no_email', { defaultValue: 'No email' }),
-    phone: t('members.import.check.no_mobile', { defaultValue: 'No mobile' }),
+    phone: t('members.import.check.no_mobile', { defaultValue: 'No phone' }),
     birthDate: t('members.import.check.no_birth_date', { defaultValue: 'No birth date' }),
   }
   const numberTitle = t('members.import.check.col_number', { defaultValue: 'No.' })

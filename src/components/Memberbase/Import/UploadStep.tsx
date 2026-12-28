@@ -14,7 +14,7 @@ import { useCallback, useState } from 'react'
 import { type FileRejection, useDropzone } from 'react-dropzone'
 import { useTranslation } from 'react-i18next'
 import { Link as RouterLink } from 'react-router'
-import { AddIcon, AddUserIcon, CalendarIcon, DownloadFileIcon, LockIcon } from '~theme/icons'
+import { AddIcon, AddUserIcon, CalendarIcon, DownloadFileIcon } from '~theme/icons'
 import { dropRejectionMessage, useLatestDrop } from '~components/Layout/dropzone'
 import Uploader from '~components/Layout/Uploader'
 import { BookerModalButton } from '~components/Dashboard/Booker'
@@ -216,14 +216,6 @@ export const UploadStep = ({ table, onTable, onContinue }: UploadStepProps) => {
           </Card.Root>
         )}
 
-        <Flex align='center' gap='2'>
-          <Icon as={LockIcon} boxSize='icon.sm' color='fg.muted' flexShrink={0} aria-hidden />
-          <Text textStyle='body-sm' color='fg.muted'>
-            {t('members.import.privacy', {
-              defaultValue: 'Your file is read in your browser. Only the columns you keep are sent.',
-            })}
-          </Text>
-        </Flex>
         <Separator />
         <Flex align='center' gap='3' flexWrap='wrap'>
           <Text textStyle='body-sm' color='fg.muted' flex='1' minW='48'>

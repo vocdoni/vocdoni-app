@@ -7,9 +7,9 @@ export const conditionLabel = (t: TFunction, condition: MemberCondition): string
     case 'noEmail':
       return t('members.quick_lists.no_email', { defaultValue: 'No email' })
     case 'noPhone':
-      return t('members.quick_lists.no_phone', { defaultValue: 'No mobile' })
+      return t('members.quick_lists.no_phone', { defaultValue: 'No phone' })
     case 'noContact':
-      return t('members.quick_lists.no_contact', { defaultValue: 'No email or mobile' })
+      return t('members.quick_lists.no_contact', { defaultValue: 'No email or phone' })
     case 'invalidEmail':
       return t('members.quick_lists.invalid_email', { defaultValue: 'Incomplete email' })
     case 'minor':

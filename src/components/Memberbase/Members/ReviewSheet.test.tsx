@@ -250,7 +250,7 @@ describe('ReviewSheet answers', () => {
 
     expect(onClose).toHaveBeenCalled()
     expect(onAnswered).not.toHaveBeenCalled()
-    expect(mocks.toast).toHaveBeenCalledWith(expect.objectContaining({ title: 'Someone already answered this one.' }))
+    expect(mocks.toast).toHaveBeenCalledWith(expect.objectContaining({ title: 'Someone already reviewed this one.' }))
     expect(mocks.invalidate).toHaveBeenCalled()
   })
 
@@ -281,15 +281,15 @@ describe('ReviewSheet answers', () => {
 
   it.each([
     [ErrorCode.MembersLimitReached, 'Your organization has reached its member limit, so this member cannot be added.'],
-    [ErrorCode.DuplicateConflict, 'This member is already in your list. Answer “Yes, it’s the same member” instead.'],
+    [ErrorCode.DuplicateConflict, 'This member is already in your list. Choose “Yes, it’s the same member” instead.'],
     [
       ErrorCode.UpdateWouldCreateDuplicates,
-      'Another member of a census would end up with the same sign-in details. Change one of them, then answer again.',
+      'Another member of a census would end up with the same sign-in details. Change one of them, then try again.',
     ],
     [ErrorCode.ImportInProgress, 'Another import is still running. Try again when it ends.'],
     [
       ErrorCode.PublishInProgress,
-      'A vote this member would join is being published right now. Wait a moment, then answer again.',
+      'A vote this member would join is being published right now. Wait a moment, then try again.',
     ],
   ])('a refused answer (%i) says why, and keeps the sheet open', async (code, reason) => {
     const user = userEvent.setup()
@@ -301,7 +301,7 @@ describe('ReviewSheet answers', () => {
     await user.click(screen.getByRole('button', { name: 'No, they are two different members' }))
 
     expect(mocks.toast).toHaveBeenCalledWith(
-      expect.objectContaining({ type: 'error', title: 'Your answer was not saved.', description: reason })
+      expect.objectContaining({ type: 'error', title: 'The change was not saved.', description: reason })
     )
     expect(JSON.stringify(mocks.toast.mock.calls)).not.toContain('raw backend text')
     expect(onAnswered).not.toHaveBeenCalled()
@@ -334,7 +334,7 @@ describe('ReviewSheet answers', () => {
     expect(mocks.toast).toHaveBeenCalledWith(
       expect.objectContaining({
         type: 'error',
-        title: 'Your answer was not saved.',
+        title: 'The change was not saved.',
         description: expect.stringContaining('beyond what was paid for'),
         action: expect.objectContaining({ label: 'Add voter places' }),
       })
@@ -356,7 +356,7 @@ describe('ReviewSheet answers', () => {
     expect(mocks.toast).toHaveBeenCalledWith(
       expect.objectContaining({
         type: 'error',
-        title: 'Your answer was not saved.',
+        title: 'The change was not saved.',
         description: expect.stringContaining('needs a custom quote'),
       })
     )
@@ -370,7 +370,7 @@ describe('ReviewSheet answers', () => {
     await user.click(screen.getByRole('button', { name: 'No, they are two different members' }))
 
     expect(mocks.toast).toHaveBeenCalledWith(
-      expect.objectContaining({ type: 'error', title: 'Could not save your answer. Try again.' })
+      expect.objectContaining({ type: 'error', title: 'Could not save the change. Try again.' })
     )
   })
 

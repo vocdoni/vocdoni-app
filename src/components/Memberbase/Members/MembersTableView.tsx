@@ -178,7 +178,7 @@ const MemberTableItem = ({ member, open, onToggle, onClose, onDelete, openRow }:
             <Text textStyle='body-sm' color='fg.subtle'>
               {member.phone
                 ? t('members.table.no_email', { defaultValue: 'No email' })
-                : t('members.table.no_contact', { defaultValue: 'No email or mobile' })}
+                : t('members.table.no_contact', { defaultValue: 'No email or phone' })}
             </Text>
           )}
         </Table.Cell>

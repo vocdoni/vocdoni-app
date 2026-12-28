@@ -71,7 +71,7 @@ test.describe('census', () => {
         member(i + 3, `${runPrefix}-m${i + 3}@example.com`, `+346000001${i + 13}`)
       ),
     ]
-    // The row with an invalid phone is held back in the check until it is answered: imported without its mobile (C4).
+    // The row with an invalid phone is held back in the check until it is answered: imported without its phone number (C4).
     const invalidPhone = member(13, `${runPrefix}-m13@example.com`, '12')
     const csv = [
       'memberNumber,name,surname,email,phone',
@@ -95,10 +95,10 @@ test.describe('census', () => {
     // The check runs first: the submit is enabled once it has answered.
     const submit = review.locator('button[type="submit"]')
     await expect(submit).toBeEnabled({ timeout: 60_000 })
-    await expect(review.getByText(/This mobile isn.t valid/).first()).toBeVisible()
+    await expect(review.getByText(/This phone number isn.t valid/).first()).toBeVisible()
     await review
       .getByRole('group', { name: alias(invalidPhone), exact: true })
-      .getByRole('button', { name: 'Import it without mobile', exact: true })
+      .getByRole('button', { name: 'Import it without the phone number', exact: true })
       .click()
     await expect(submit).toBeEnabled({ timeout: 60_000 })
     const submittedAt = new Date()
