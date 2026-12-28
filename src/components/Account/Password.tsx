@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next'
 import { EditIcon } from '~theme/icons'
 import { ApiEndpoints } from '~components/Auth/api'
 import type { LoginResponse } from '~components/Auth/authQueries'
+import { isStepUpCancelled, useStepUp } from '~components/Auth/StepUp'
 import { useAuth } from '~components/Auth/useAuth'
 import { ModalForm, useModalForm } from '~components/Form/ModalForm'
 import { useToast } from '~components/Toast'
@@ -31,13 +32,16 @@ interface UpdatePasswordParams {
 
 const useUpdatePassword = () => {
   const { bearedFetch, setSession } = useAuth()
+  const withStepUp = useStepUp()
 
   return useMutation<LoginResponse | undefined, Error, UpdatePasswordParams>({
     mutationFn: (params) =>
-      bearedFetch<LoginResponse | undefined>(ApiEndpoints.Password, {
-        method: 'PUT',
-        body: params,
-      }),
+      withStepUp(() =>
+        bearedFetch<LoginResponse | undefined>(ApiEndpoints.Password, {
+          method: 'PUT',
+          body: params,
+        })
+      ),
     // A password change revokes every session, this one included, and answers with a fresh token.
     // Older backends answer with no body and keep the current session valid.
     onSuccess: (data) => {
@@ -82,6 +86,7 @@ const PasswordForm = ({ onSuccess }: PasswordFormProps) => {
       onSuccess?.()
       onClose()
     } catch (error) {
+      if (isStepUpCancelled(error)) return
       toast({
         title: t('password_update.error', { defaultValue: 'Failed to update password' }),
         type: 'error',

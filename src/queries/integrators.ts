@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import type { IntegratorInfo, ManagedOrganizationInfo, UpdateManagedOrganizationRequest } from '@vocdoni/api-types'
 import { ensure0x } from '~utils/address'
 import { ApiEndpoints } from '~components/Auth/api'
+import { useStepUp } from '~components/Auth/StepUp'
 import { useAuth } from '~components/Auth/useAuth'
 import { LocalStorageKeys } from '~components/Auth/useAuthProvider'
 import { useApiClient } from '~src/providers/ApiClientProvider'
@@ -115,16 +116,15 @@ export const useApiKeys = () => {
 /** Create an API key. The returned secret is shown only once. */
 export const useCreateApiKey = () => {
   const { bearedFetch, currentAddress } = useAuth()
+  const withStepUp = useStepUp()
   const address = currentAddress
   const queryClient = useQueryClient()
 
   return useMutation<CreatedApiKey, Error, CreateApiKeyBody>({
     mutationFn: (body) => {
       if (!address) return noAddressSelected()
-      return bearedFetch<CreatedApiKey>(ApiEndpoints.OrganizationApiKeys.replace('{orgAddress}', ensure0x(address)), {
-        method: 'POST',
-        body,
-      })
+      const path = ApiEndpoints.OrganizationApiKeys.replace('{orgAddress}', ensure0x(address))
+      return withStepUp(() => bearedFetch<CreatedApiKey>(path, { method: 'POST', body }))
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QueryKeys.organization.apikeys(address) })
@@ -135,16 +135,15 @@ export const useCreateApiKey = () => {
 /** Revoke (permanently disable) an API key. */
 export const useRevokeApiKey = () => {
   const { bearedFetch, currentAddress } = useAuth()
+  const withStepUp = useStepUp()
   const address = currentAddress
   const queryClient = useQueryClient()
 
   return useMutation<void, Error, { id: string }>({
     mutationFn: ({ id }) => {
       if (!address) return noAddressSelected()
-      return bearedFetch<void>(
-        ApiEndpoints.OrganizationApiKey.replace('{orgAddress}', ensure0x(address)).replace('{keyId}', id),
-        { method: 'DELETE' }
-      )
+      const path = ApiEndpoints.OrganizationApiKey.replace('{orgAddress}', ensure0x(address)).replace('{keyId}', id)
+      return withStepUp(() => bearedFetch<void>(path, { method: 'DELETE' }))
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QueryKeys.organization.apikeys(address) })

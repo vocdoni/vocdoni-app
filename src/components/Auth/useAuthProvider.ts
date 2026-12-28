@@ -27,11 +27,25 @@ export const useAuthProvider = () => {
   // react-providers AuthProvider. This hook layers the app-specific pieces on top:
   // register/verify/password REST, OAuth token injection, the active organization
   // address (formerly resolved through the SDK RemoteSigner) and routing.
-  const { token: bearer, expiry, isAuthenticated, setSession, logout: sdkLogout } = useSdkAuth()
+  const { token: bearer, expiry, isAuthenticated, setSession: sdkSetSession, logout: sdkLogout } = useSdkAuth()
   const { client: apiClient } = useApiClient()
   const toast = useToast()
   const { t } = useTranslation()
   const queryClient = useQueryClient()
+
+  // Read when a request starts, and set as soon as a session is issued: a request retried right after a
+  // step-up must send the new token before React renders it.
+  const bearerRef = useRef(bearer)
+  useEffect(() => {
+    bearerRef.current = bearer
+  }, [bearer])
+  const setSession = useCallback(
+    (session: Parameters<typeof sdkSetSession>[0]) => {
+      bearerRef.current = session.token
+      sdkSetSession(session)
+    },
+    [sdkSetSession]
+  )
 
   const login = useLogin({
     // A challenge carries no token: the sign-in screen asks for the second factor and sets the session.
@@ -64,13 +78,15 @@ export const useAuthProvider = () => {
 
   const bearedFetch = useCallback(
     <T>(path: string, { headers = new Headers({}), ...params }: ApiParams = {}) => {
-      if (bearer) {
-        headers.append('Authorization', `Bearer ${bearer}`)
+      if (bearerRef.current) {
+        headers.append('Authorization', `Bearer ${bearerRef.current}`)
       }
       return api<T>(path, { headers, ...params })
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [bearer]
   )
+  const getBearer = useCallback(() => bearerRef.current, [])
 
   // --- Active organization address -------------------------------------------------
   // Replaces the RemoteSigner: the list of org addresses the logged-in user owns comes
@@ -202,7 +218,9 @@ export const useAuthProvider = () => {
     // Set only when the address list could not be read at all (after retries).
     // Distinguishes "this account owns no organizations" from "we don't know".
     addressesError,
-    // Injects a session obtained out-of-band (the OAuth callback).
+    // Injects a session obtained out-of-band (the OAuth callback, a second factor, a step-up).
     setSession,
+    // The token a request started now would send, ahead of `bearer` right after a new session.
+    getBearer,
   }
 }

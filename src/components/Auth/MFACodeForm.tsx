@@ -48,6 +48,10 @@ export const useMFAErrorText = () => {
         })
       case ErrorCode.MFAChallengeInvalid:
         return t('mfa.error.expired', { defaultValue: 'This verification expired. Start again.' })
+      case ErrorCode.MFARequiredByOrg:
+        return t('mfa.error.required_by_org', {
+          defaultValue: 'An organization you belong to requires two-factor authentication. Keep at least one factor.',
+        })
       case ErrorCode.MFAUnavailable:
         return t('mfa.error.not_configured', {
           defaultValue: 'Two-factor authentication is not available right now. Try again later.',

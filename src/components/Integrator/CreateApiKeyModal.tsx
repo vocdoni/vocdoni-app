@@ -23,6 +23,7 @@ import { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { KeyIcon } from '~theme/icons'
 import { getApiErrorMessage } from '~components/Auth/api'
+import { isStepUpCancelled } from '~components/Auth/StepUp'
 import { useAuth } from '~components/Auth/useAuth'
 import { API_KEY_SCOPES, CreatedApiKey, useCreateApiKey } from '~src/queries/integrators'
 
@@ -116,7 +117,7 @@ export const CreateApiKeyButton = () => {
       })
       setCreated(result)
     } catch (err) {
-      setError(getApiErrorMessage(err))
+      if (!isStepUpCancelled(err)) setError(getApiErrorMessage(err))
     }
   }
 

@@ -18,6 +18,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DeleteIcon } from '~theme/icons'
 import { getApiErrorMessage } from '~components/Auth/api'
+import { isStepUpCancelled } from '~components/Auth/StepUp'
 import { useAuth } from '~components/Auth/useAuth'
 import { ConfirmDialog } from '~components/ui/ConfirmDialog'
 import { useToast } from '~components/Toast'
@@ -133,6 +134,7 @@ const ApiKeysPanel = () => {
       toast({ type: 'success', title: t('integrators.api_keys.revoked', { defaultValue: 'API key revoked' }) })
       setKeyToRevoke(null)
     } catch (err) {
+      if (isStepUpCancelled(err)) return
       toast({
         type: 'error',
         title: t('integrators.api_keys.revoke_error', { defaultValue: 'Could not revoke key' }),

@@ -42,6 +42,7 @@ export const resetReactProvidersMock = () => {
 const defaultAuthMock: Record<string, any> = {
   isAuthenticated: false,
   bearer: null,
+  getBearer: () => null,
   expiry: null,
   currentAddress: undefined,
   addresses: [],

@@ -99,3 +99,9 @@ export const getPasskeyAssertion = async (publicKey: Json) => {
   if (!credential) throw new PasskeyCancelledError()
   return credentialToJSON(credential as PublicKeyCredential)
 }
+
+export const createPasskey = async (publicKey: Json) => {
+  const credential = await navigator.credentials.create({ publicKey: creationOptions(publicKey) })
+  if (!credential) throw new PasskeyCancelledError()
+  return credentialToJSON(credential as PublicKeyCredential)
+}

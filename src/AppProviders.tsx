@@ -8,6 +8,7 @@ import { usePageContext } from 'vike-react/usePageContext'
 import { SaasAccountProvider } from '~components/Account/SaasAccountProvider'
 import { AnalyticsProvider } from '~components/AnalyticsProvider'
 import { AuthProvider } from '~components/Auth/AuthContext'
+import { StepUpProvider } from '~components/Auth/StepUp'
 import { CookieConsent } from '~components/Cookies/CookieConsent'
 import { ConnectionToastProvider } from '~components/Layout/ConnectionToast'
 import { ToastProvider } from '~components/Toast'
@@ -94,7 +95,9 @@ export const AppProviders = ({
 const SaasProviders = ({ children }: PropsWithChildren<{}>) => (
   <SdkAuthProvider storageKey={AUTH_STORAGE_KEY}>
     <AuthProvider>
-      <SaasAccountProvider>{children}</SaasAccountProvider>
+      <StepUpProvider>
+        <SaasAccountProvider>{children}</SaasAccountProvider>
+      </StepUpProvider>
     </AuthProvider>
   </SdkAuthProvider>
 )

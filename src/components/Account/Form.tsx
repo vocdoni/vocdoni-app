@@ -17,6 +17,7 @@ import { useNavigate } from 'react-router'
 import { GoogleIcon, LinkIcon } from '~theme/icons'
 import { apiErrorDetails, ApiEndpoints, ErrorCode, getApiErrorMessage } from '~components/Auth/api'
 import { useStartOAuth } from '~components/Auth/oauthFlow'
+import { isStepUpCancelled, useStepUp } from '~components/Auth/StepUp'
 import { useAuth } from '~components/Auth/useAuth'
 import { ConfirmDialog } from '~components/ui/ConfirmDialog'
 import { PageTitle } from '~components/ui/PageTitle'
@@ -38,7 +39,8 @@ const AccountForm = ({ profile }: { profile?: User }) => {
   const toast = useToast()
   const updateProfile = useUpdateProfile()
   const queryClient = useQueryClient()
-  const { bearedFetch, bearer } = useAuth()
+  const { bearedFetch, getBearer } = useAuth()
+  const withStepUp = useStepUp()
   const { start: startOAuthFlow, pending: oauthStartPending } = useStartOAuth()
   const navigate = useNavigate()
   const [linkingProvider, setLinkingProvider] = useState<OAuthProvider | null>(null)
@@ -69,14 +71,20 @@ const AccountForm = ({ profile }: { profile?: User }) => {
 
   // the tab leaves for Google; the callback route finishes the link and shows the result
   const linkProvider = useMutation({
-    mutationFn: async (provider: OAuthProvider) => {
-      if (!bearer) throw new Error('Missing auth token')
+    mutationFn: (provider: OAuthProvider) => {
       const back = Routes.dashboard.profile
-      await startOAuthFlow('link', { returnTo: back, registeredTo: back, errorTo: back }, { bearer, provider })
+      const targets = { returnTo: back, registeredTo: back, errorTo: back }
+      // The token is read per attempt: a step-up in between reissues it.
+      return withStepUp(async () => {
+        const bearer = getBearer()
+        if (!bearer) throw new Error('Missing auth token')
+        await startOAuthFlow('link', targets, { bearer, provider })
+      })
     },
     onMutate: (provider) => setLinkingProvider(provider),
     onError: (error: Error) => {
       setLinkingProvider(null)
+      if (isStepUpCancelled(error)) return
       toast({
         title: t('oauth.link.error', { defaultValue: 'Failed to link provider' }),
         description: getApiErrorMessage(error),
@@ -87,7 +95,9 @@ const AccountForm = ({ profile }: { profile?: User }) => {
 
   const unlinkProvider = useMutation({
     mutationFn: (provider: OAuthProvider) =>
-      bearedFetch<void>(ApiEndpoints.OAuthUnlink.replace('{provider}', provider), { method: 'DELETE' }),
+      withStepUp(() =>
+        bearedFetch<void>(ApiEndpoints.OAuthUnlink.replace('{provider}', provider), { method: 'DELETE' })
+      ),
     onMutate: (provider) => {
       setUnlinkingProvider(provider)
     },
@@ -99,6 +109,7 @@ const AccountForm = ({ profile }: { profile?: User }) => {
       })
     },
     onError: (error: Error) => {
+      if (isStepUpCancelled(error)) return
       toast({
         title: t('oauth.unlink.error', { defaultValue: 'Failed to unlink provider' }),
         description: getApiErrorMessage(error),
@@ -113,7 +124,7 @@ const AccountForm = ({ profile }: { profile?: User }) => {
   // Accounts without a password (OAuth-only) prove they own the mailbox with an emailed code, then
   // choose the password on the setup page.
   const requestPasswordSetup = useMutation({
-    mutationFn: () => bearedFetch<void>(ApiEndpoints.PasswordSetup, { method: 'POST' }),
+    mutationFn: () => withStepUp(() => bearedFetch<void>(ApiEndpoints.PasswordSetup, { method: 'POST' })),
     onSuccess: () => {
       toast({
         title: t('password_setup.request.success', { defaultValue: 'We sent you an email with a code' }),
@@ -122,6 +133,7 @@ const AccountForm = ({ profile }: { profile?: User }) => {
       navigate(Routes.auth.passwordSetup)
     },
     onError: (error: Error) => {
+      if (isStepUpCancelled(error)) return
       if (apiErrorDetails(error)?.code === ErrorCode.VerificationMaxAttempts) {
         toast({
           title: t('password_setup.request.sent_recently', {

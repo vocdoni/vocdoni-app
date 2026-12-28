@@ -38,6 +38,24 @@ export interface User {
   organizations: Array<UserRole>
   providers: string[]
   hasPassword: boolean
+  // Absent while the server has no MFA configuration.
+  mfa?: MFAStatus
+}
+
+export interface Passkey {
+  id: string
+  name: string
+  createdAt: string
+  // The zero time (year 1) when never used: Go's omitempty keeps zero structs.
+  lastUsedAt?: string
+}
+
+export interface MFAStatus {
+  totp: boolean
+  // Paused after too many wrong codes; a passkey or recovery code sign-in turns it back on.
+  totpDisabled: boolean
+  passkeys: Passkey[]
+  recoveryCodesLeft: number
 }
 
 export interface UpdateProfileParams {
