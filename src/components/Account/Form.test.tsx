@@ -1,6 +1,6 @@
 import userEvent from '@testing-library/user-event'
 import { ApiError } from '~components/Auth/api'
-import { OAUTH_LINKED_TOAST_ID } from '~components/Auth/oauthToasts'
+import { OAUTH_ERROR_TOAST_ID, OAUTH_LINKED_TOAST_ID } from '~components/Auth/oauthToasts'
 import { render, screen, waitFor, within } from '~src/test-utils'
 import AccountForm from './Form'
 
@@ -85,7 +85,7 @@ describe('AccountForm', () => {
     expect(bearedFetchMock).not.toHaveBeenCalled()
   })
 
-  it('closes the notice that Google is linked once it is unlinked', async () => {
+  it('closes the toasts that can say Google is linked once it is unlinked', async () => {
     const user = userEvent.setup()
     render(<AccountForm profile={baseProfile} />)
 
@@ -94,6 +94,7 @@ describe('AccountForm', () => {
     await user.click(within(dialog).getByRole('button', { name: /unlink google/i }))
 
     await waitFor(() => expect(toastSpy.close).toHaveBeenCalledWith(OAUTH_LINKED_TOAST_ID))
+    expect(toastSpy.close).toHaveBeenCalledWith(OAUTH_ERROR_TOAST_ID)
   })
 
   it('shows api error message when unlink fails', async () => {

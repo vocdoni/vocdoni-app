@@ -20,7 +20,9 @@ const draftFor = (organization: string) => ({
 
 const addressesMock = vi.fn()
 const toastMock = Object.assign(vi.fn(), { close: vi.fn(), isActive: vi.fn() })
-let loginOptions: { onSuccess: (data: { token: string; expirity: string }) => void }
+type SessionOptions = { onSuccess: (data: { token: string; expirity: string }) => void }
+let loginOptions: SessionOptions
+let verifyOptions: SessionOptions
 
 vi.mock('~components/Toast', async (importOriginal) => {
   const actual = await importOriginal<typeof import('~components/Toast')>()
@@ -28,12 +30,15 @@ vi.mock('~components/Toast', async (importOriginal) => {
 })
 
 vi.mock('~components/Auth/authQueries', () => ({
-  useLogin: (options: typeof loginOptions) => {
+  useLogin: (options: SessionOptions) => {
     loginOptions = options
     return { mutateAsync: vi.fn(), isPending: false }
   },
   useRegister: () => ({ mutateAsync: vi.fn(), isPending: false }),
-  useVerifyMail: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useVerifyMail: (options: SessionOptions) => {
+    verifyOptions = options
+    return { mutateAsync: vi.fn(), isPending: false }
+  },
 }))
 
 // Replaces the real SaaS API client with one whose `auth.addresses()` call is fully
@@ -113,10 +118,13 @@ describe('useAuthProvider Google sign-in toasts', () => {
     addressesMock.mockReset().mockResolvedValue({ addresses: [] })
   })
 
-  it('closes the error on a password sign-in, but not the link_required instructions', () => {
+  it.each([
+    ['a password sign-in', () => loginOptions],
+    ['a mail verification', () => verifyOptions],
+  ])('closes the error on %s, but not the link_required instructions', (_, options) => {
     renderHook(() => useAuthProvider(), { wrapper: AllProviders })
 
-    act(() => loginOptions.onSuccess({ token: 't', expirity: new Date(Date.now() + 3_600_000).toISOString() }))
+    act(() => options().onSuccess({ token: 't', expirity: new Date(Date.now() + 3_600_000).toISOString() }))
 
     expect(toastMock.close.mock.calls).toEqual([[OAUTH_ERROR_TOAST_ID]])
   })
