@@ -1148,6 +1148,9 @@ on('GET', '/processes/([0-9a-f]{24})/results', (m) => {
 })
 on('GET', '/processes/([0-9a-f]{24})/price', () => ({
   currency: 'eur',
+  // The final report of a published vote, not paid yet
+  signedCertificatePaid: false,
+  signedCertificateDueCents: 3900,
   lines: [
     { kind: 'base', description: 'Base price, 10 voters', amountCents: 1500 },
     { kind: 'emailTwoFA', description: 'Email verification', amountCents: 500 },
