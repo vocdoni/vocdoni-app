@@ -25,6 +25,7 @@ const price = (overrides: Partial<ProcessPriceResponse> = {}): ProcessPriceRespo
   currency: 'eur',
   quoteRecommended: false,
   quoteRequired: false,
+  signedCertificatePaid: false,
   ...overrides,
 })
 
