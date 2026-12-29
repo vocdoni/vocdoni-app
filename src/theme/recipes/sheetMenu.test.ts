@@ -10,7 +10,7 @@ const outlined = (styles: unknown, path = ''): string[] => {
 
 describe('the frame menu ring', () => {
   it('draws on a highlighted row only while the keyboard moves it', () => {
-    const styles = system.sva(system.getSlotRecipe('menu'))({ variant: 'panel' })
+    const styles = system.sva(system.getSlotRecipe('sheetMenu'))({ layer: 'menu', variant: 'panel' })
     const highlighted = outlined(styles).filter((path) => path.includes('data-highlighted'))
 
     expect(highlighted.length).toBeGreaterThan(0)

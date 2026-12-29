@@ -130,7 +130,7 @@ const Compose = ({ chat, inputRef }: { chat: SupportConversation; inputRef: Ref<
         aria-label={label}
         placeholder={askingName ? label : t('help.placeholder', { defaultValue: 'Write your message…' })}
       />
-      <Button variant='compose' loading={chat.phase === 'sending'} disabled={!chat.canSend} onClick={chat.send}>
+      <Button variant='send' loading={chat.phase === 'sending'} disabled={!chat.canSend} onClick={chat.send}>
         {t('help.send', { defaultValue: 'Send' })}
       </Button>
     </chakra.div>

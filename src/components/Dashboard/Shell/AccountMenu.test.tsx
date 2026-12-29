@@ -204,7 +204,7 @@ describe('AccountMenu', () => {
     renderAccount()
     const menu = await open()
 
-    const indicators = menu.querySelectorAll('[data-indicator]')
+    const indicators = menu.querySelectorAll('[data-at]')
     expect(indicators).toHaveLength(1)
     expect(indicators[0]).toHaveAttribute('data-at', '1')
     expect(within(menu).getByRole('menuitemradio', { name: 'Light' })).toHaveAttribute('data-state', 'checked')

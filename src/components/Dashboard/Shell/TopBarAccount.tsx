@@ -10,7 +10,7 @@ export const TopBarAccount = () => {
   const person = usePerson()
 
   const button = (
-    <Button variant='account' aria-haspopup='menu' disabled={!person}>
+    <Button variant='person' aria-haspopup='menu' disabled={!person}>
       <TriggerAction>
         {t('account_menu.button', { defaultValue: 'Account: profile, language, appearance and sign out' })}
       </TriggerAction>

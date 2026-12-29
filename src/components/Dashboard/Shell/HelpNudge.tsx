@@ -22,7 +22,7 @@ type HelpNudgeProps = {
 export const HelpNudge = ({ rowRef, onOpen, onDismiss }: HelpNudgeProps) => {
   const { t } = useTranslation()
   const { sidebarRef } = useShell()
-  const styles = useSlotRecipe({ key: 'messagePanel' })()
+  const styles = useSlotRecipe({ key: 'tooltip' })({ variant: 'callout' })
 
   return (
     <Tooltip.Root
@@ -42,13 +42,13 @@ export const HelpNudge = ({ rowRef, onOpen, onDismiss }: HelpNudgeProps) => {
             <Tooltip.Arrow>
               <Tooltip.ArrowTip />
             </Tooltip.Arrow>
-            <chakra.button type='button' css={styles.noteOpen} onClick={onOpen}>
-              <chakra.span css={styles.noteTitle}>{t('help.nudge_title', { defaultValue: 'Need help?' })}</chakra.span>
-              <chakra.span css={styles.noteText}>
+            <chakra.button type='button' css={styles.action} onClick={onOpen}>
+              <chakra.span css={styles.title}>{t('help.nudge_title', { defaultValue: 'Need help?' })}</chakra.span>
+              <chakra.span css={styles.description}>
                 {t('help.nudge_text', { defaultValue: 'Write to us and we reply by email.' })}
               </chakra.span>
             </chakra.button>
-            <chakra.span css={styles.noteClose}>
+            <chakra.span css={styles.dismiss}>
               <CloseButton
                 variant='dismiss'
                 size='mini'

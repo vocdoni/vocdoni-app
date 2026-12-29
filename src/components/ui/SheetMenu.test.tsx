@@ -289,7 +289,10 @@ describe('SheetMenu', () => {
 
     const open = async () => {
       await userEvent.click(trigger())
-      return screen.findByRole('dialog', { name: 'Account' })
+      const sheet = await screen.findByRole('dialog', { name: 'Account' })
+      // The trap takes focus a moment after opening: a click before that would leave focus behind on close
+      await waitFor(() => expect(sheet).toContainElement(document.activeElement as HTMLElement))
+      return sheet
     }
 
     it('is a sheet named by its label, with a closing button', async () => {

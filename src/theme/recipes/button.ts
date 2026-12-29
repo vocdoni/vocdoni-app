@@ -1,4 +1,5 @@
 import { defaultConfig, defineRecipe, defineStyle, type SystemStyleObject } from '@chakra-ui/react'
+import { focusRing, innerRing } from './focusRing'
 import { solidEdge } from './solidEdge'
 import { touchTarget } from './touchTarget'
 
@@ -6,9 +7,6 @@ import { touchTarget } from './touchTarget'
 type StyleMap = Record<string, SystemStyleObject>
 const stockVariants = defaultConfig.theme?.recipes?.button?.variants
 const stock = (stockVariants?.variant ?? {}) as StyleMap
-
-// The focus ring (`focusRing` below) drawn inside a control that has no room around it.
-const innerRing = { outlineOffset: '[calc(-1 * {borderWidths.focusRing})]' } as const
 
 // Fil has two control heights; `control.md` is the 34px default. Below `lg` a control grows to a touch target: 40px on
 // a tablet, 44px on a phone, and its text from 13.5px to 14px and 15px (`control-touch`).
@@ -60,15 +58,6 @@ const miniSize = defineStyle({
   borderRadius: 'sm',
   // Above the `Icon` recipe's specificity, as in `navSize`.
   '& svg': { width: '3.5', height: '3.5' },
-})
-
-// A focus ring is an outline of the palette's ring colour, offset 1px from the control.
-const focusRing = defineStyle({
-  // `outlineWidth` has no token category in Chakra: a bare 'focusRing' is dropped, so it is a reference.
-  outlineWidth: '{borderWidths.focusRing}',
-  outlineStyle: '[solid]',
-  outlineColor: 'colorPalette.focusRing',
-  outlineOffset: '[1px]',
 })
 
 // The app's primary: the palette's fill, with a hairline inside its edge only when that fill is too pale for the page
@@ -315,23 +304,13 @@ const sheetRow = defineStyle({
 })
 
 // The rows of ui/SheetMenu's sheet: an action (52px) and an identity (60px), flush with the sheet's own padding.
-// `data-check` marks the chosen row's tick, in ink.
 const sheetItem = defineStyle({
   ...sheetRow,
   px: '0',
+  _icon: undefined,
   letterSpacing: 'body',
   // The sheet's body scrolls, which would clip an outer ring at its sides.
   _focusVisible: innerRing,
-  '& [data-check]': { color: 'fg' },
-  '& [data-trailing]': {
-    ms: 'auto',
-    display: 'flex',
-    alignItems: 'center',
-    gap: '2',
-    textStyle: 'control-touch',
-    fontWeight: 'normal',
-    color: 'fg.subtle',
-  },
 })
 
 const sheetIdentity = defineStyle({
@@ -366,7 +345,7 @@ const identity = defineStyle({
 
 // The button that names who is signed in and opens their menu. Below `lg` (the top bar) it is a round target around
 // the avatar, filled while open; from `lg` (the sidebar's foot) a row under a rule that never fills.
-const account = defineStyle({
+const person = defineStyle({
   alignItems: 'center',
   textAlign: 'start',
   bg: 'transparent',
@@ -507,7 +486,7 @@ const danger = defineStyle({
 })
 
 // The primary of a message composer: with nothing to send it is an empty ringed box, not the grey disabled fill.
-const compose = defineStyle({
+const send = defineStyle({
   ...solid,
   letterSpacing: 'body',
   _disabled: {
@@ -642,7 +621,7 @@ export const Button = defineRecipe({
       'sheet-item': sheetItem,
       'sheet-identity': sheetIdentity,
       identity,
-      account,
+      person,
       'sheet-back': sheetBack,
       choice,
       more,
@@ -652,7 +631,7 @@ export const Button = defineRecipe({
       disclosure,
       quiet,
       danger,
-      compose,
+      send,
       dismiss,
       whatsapp,
       'lang-tag': langTag,
@@ -744,8 +723,7 @@ export const Button = defineRecipe({
         px: '0',
         gap: '3',
         textStyle: 'control-input',
-        '& svg': { width: '4', height: '4' },
-        '& [data-check]': { width: '4.5', height: '4.5' },
+        _icon: { width: '4.5', height: '4.5' },
         '&[role=radio]': { h: 'control.choice.touch' },
       },
     },
@@ -790,7 +768,7 @@ export const Button = defineRecipe({
     // 44px and round in the bar; in the sidebar 43px (rule, 12px, a 28px avatar, 2px), flush when collapsed. Every
     // breakpoint is set, or the size's values would win.
     {
-      variant: 'account',
+      variant: 'person',
       css: {
         h: { base: 'control.touch', md: 'control.touch', lg: 'auto' },
         w: { base: 'control.touch', md: 'control.touch', lg: 'full' },

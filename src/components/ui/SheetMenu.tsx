@@ -9,6 +9,7 @@ import {
   Stack,
   useControllableState,
   useMenuContext,
+  useSlotRecipe,
 } from '@chakra-ui/react'
 import {
   cloneElement,
@@ -60,11 +61,16 @@ export type SheetMenuRootProps = PropsWithChildren<{
 
 type Select = (action: (() => void) | undefined, closes: boolean) => void
 
+/** The parts Chakra's menu and drawer do not have, for the layer the menu is in. */
+const useStyles = (props: { layer: SheetMenuLayer; variant: 'panel' | 'identity' }) =>
+  useSlotRecipe({ key: 'sheetMenu' })(props)
+
 type SheetMenuContext = {
   layer: SheetMenuLayer
   variant: 'panel' | 'identity'
   label: string
   select: Select
+  styles: ReturnType<typeof useStyles>
 }
 
 const Context = createContext<SheetMenuContext | undefined>(undefined)
@@ -210,7 +216,8 @@ const Root = ({
     event.preventDefault()
     onBack()
   }
-  const context = { layer, variant, label, select }
+  const styles = useStyles({ layer, variant })
+  const context = { layer, variant, label, select, styles }
 
   if (layer === 'sheet') {
     return (
@@ -311,16 +318,14 @@ const Root = ({
 
 /** A title alone is the sheet's title and the dropdown's caption; with a description, a name over its address. */
 const Head = ({ title, description }: { title: string; description?: string }) => {
-  const { layer } = useSheetMenu()
+  const { layer, styles } = useSheetMenu()
 
   if (layer === 'sheet') {
     return (
-      <Drawer.Header data-head={description ? 'described' : 'title'}>
-        <Drawer.Title maxW='full' truncate>
-          {title}
-        </Drawer.Title>
+      <Drawer.Header css={description ? styles.head : styles.caption}>
+        <Drawer.Title css={styles.title}>{title}</Drawer.Title>
         {description && (
-          <Drawer.Description maxW='full' truncate title={description}>
+          <Drawer.Description css={styles.note} title={description}>
             {description}
           </Drawer.Description>
         )}
@@ -328,37 +333,46 @@ const Head = ({ title, description }: { title: string; description?: string }) =
     )
   }
 
+  // It only repeats the menu's name
+  if (!description) {
+    return (
+      <Box css={styles.caption} data-caption='' aria-hidden>
+        <chakra.span truncate>{title}</chakra.span>
+      </Box>
+    )
+  }
+
   return (
-    // A caption only repeats the menu's name
-    <Box data-head={description ? 'who' : 'caption'} aria-hidden={description ? undefined : true}>
-      <chakra.span truncate>{title}</chakra.span>
-      {description && (
-        <chakra.span truncate title={description}>
-          {description}
-        </chakra.span>
-      )}
+    <Box css={styles.head}>
+      <chakra.span css={styles.title}>{title}</chakra.span>
+      <chakra.span css={styles.note} title={description}>
+        {description}
+      </chakra.span>
     </Box>
   )
 }
 
 // Ark names menus and groups after their trigger or a label part: an empty `aria-labelledby` lets `aria-label` stand
 const Group = ({ children }: PropsWithChildren) => {
-  const { layer } = useSheetMenu()
+  const { layer, styles } = useSheetMenu()
   return layer === 'sheet' ? (
     <Stack gap='0'>{children}</Stack>
   ) : (
-    <Menu.ItemGroup aria-labelledby=''>{children}</Menu.ItemGroup>
+    <Menu.ItemGroup css={styles.group} aria-labelledby=''>
+      {children}
+    </Menu.ItemGroup>
   )
 }
 
 // The sheet rules off every row itself
-const Separator = () => (useSheetMenu().layer === 'sheet' ? null : <Menu.Separator />)
+const Separator = () => {
+  const { layer, styles } = useSheetMenu()
+  return layer === 'sheet' ? null : <Menu.Separator css={styles.separator} />
+}
 
 const rowVariant = { panel: 'sheet-item', identity: 'sheet-identity' } as const
 
 type ItemProps = {
-  /** Marks the row for the recipe. */
-  'data-back'?: ''
   value: string
   onSelect?: () => void
   /** The child is the row's element (a link); it keeps its own content. */
@@ -372,9 +386,13 @@ type ItemProps = {
   children: ReactNode
 }
 
+const Trailing = ({ children }: PropsWithChildren) => (
+  <chakra.span css={useSheetMenu().styles.trailing}>{children}</chakra.span>
+)
+
 const withTrailing = (children: ReactNode, trailing: ReactNode, asChild?: boolean) => {
   if (!trailing) return children
-  const end = <chakra.span data-trailing=''>{trailing}</chakra.span>
+  const end = <Trailing>{trailing}</Trailing>
   if (asChild && isValidElement<PropsWithChildren>(children))
     return cloneElement(children, undefined, children.props.children, end)
   return (
@@ -442,7 +460,7 @@ const RadioGroup = ({
   children,
   ...props
 }: RadioGroupProps) => {
-  const { layer, label, select } = useSheetMenu()
+  const { layer, label, select, styles } = useSheetMenu()
   const choose = (next: string) => select(next === value ? onReselect : () => onValueChange(next), closeOnSelect)
   const name = props['aria-label'] ?? label
 
@@ -453,7 +471,13 @@ const RadioGroup = ({
           {children}
         </Stack>
       ) : (
-        <Menu.RadioItemGroup value={value} onValueChange={(e) => choose(e.value)} aria-label={name} aria-labelledby=''>
+        <Menu.RadioItemGroup
+          css={styles.group}
+          value={value}
+          onValueChange={(e) => choose(e.value)}
+          aria-label={name}
+          aria-labelledby=''
+        >
           {children}
         </Menu.RadioItemGroup>
       )}
@@ -461,7 +485,7 @@ const RadioGroup = ({
   )
 }
 
-const Check = () => <Icon as={CheckIcon} data-check='' />
+const Check = () => <Icon as={CheckIcon} css={useSheetMenu().styles.check} />
 
 const RadioItem = ({ value, children, lang }: PropsWithChildren<{ value: string; lang?: string }>) => {
   const { layer, variant } = useSheetMenu()
@@ -480,11 +504,7 @@ const RadioItem = ({ value, children, lang }: PropsWithChildren<{ value: string;
         onClick={() => radios.choose(value)}
       >
         {children}
-        {checked && (
-          <chakra.span data-trailing=''>
-            <Check />
-          </chakra.span>
-        )}
+        {checked && <Check />}
       </Button>
     )
   }
@@ -509,11 +529,11 @@ const Back = ({
   'aria-label': string
   children: ReactNode
 }) => {
-  const { layer } = useSheetMenu()
+  const { layer, select, styles } = useSheetMenu()
 
   if (layer === 'sheet') {
     return (
-      <Drawer.Header data-head='back'>
+      <Drawer.Header css={styles.viewHead}>
         <Button variant='sheet-back' data-value='back' onClick={onSelect} {...props}>
           <Icon as={ChevronLeftIcon} />
           {children}
@@ -524,10 +544,17 @@ const Back = ({
 
   return (
     <Group>
-      <Item value='back' data-back='' closeOnSelect={false} onSelect={onSelect} {...props}>
+      <Menu.Item
+        css={styles.back}
+        value='back'
+        data-value='back'
+        closeOnSelect={false}
+        onSelect={() => select(onSelect, false)}
+        {...props}
+      >
         <Icon as={ChevronLeftIcon} />
         {children}
-      </Item>
+      </Menu.Item>
     </Group>
   )
 }
@@ -544,21 +571,24 @@ type SegmentsProps<T extends string> = {
 
 /** One of three, each an icon named by its label: choosing leaves the menu open. */
 const Segments = <T extends string>({ label, value, options, onValueChange }: SegmentsProps<T>) => {
-  const { layer } = useSheetMenu()
+  const { layer, styles } = useSheetMenu()
   const choose = (next: string) => {
     const option = options.find((o) => o.value === next)
     if (option) onValueChange(option.value)
   }
-  const indicator = <Box data-indicator='' data-at={options.findIndex((o) => o.value === value)} aria-hidden />
+  const indicator = <Box css={styles.indicator} data-at={options.findIndex((o) => o.value === value)} aria-hidden />
   if (layer === 'sheet') {
     return (
-      <Box data-segments=''>
-        <chakra.span aria-hidden>{label}</chakra.span>
-        <Box data-track='' role='radiogroup' aria-label={label}>
+      <Box css={styles.segments}>
+        <chakra.span css={styles.label} aria-hidden>
+          {label}
+        </chakra.span>
+        <Box css={styles.track} role='radiogroup' aria-label={label}>
           {indicator}
           {options.map((option) => (
             <chakra.button
               key={option.value}
+              css={styles.segment}
               type='button'
               role='radio'
               aria-checked={option.value === value}
@@ -577,20 +607,24 @@ const Segments = <T extends string>({ label, value, options, onValueChange }: Se
 
   return (
     <Menu.RadioItemGroup
+      css={styles.segments}
       data-segments=''
       value={value}
       onValueChange={(e) => choose(e.value)}
       aria-label={label}
       aria-labelledby=''
     >
-      <chakra.span data-caption='' aria-hidden>
+      <chakra.span css={styles.label} aria-hidden>
         {label}
       </chakra.span>
-      <Box data-track=''>
+      <Box css={styles.track}>
         {indicator}
         {options.map((option) => (
           <Menu.RadioItem
             key={option.value}
+            // An item for the arrow keys, without the look of a row
+            unstyled
+            css={styles.segment}
             value={option.value}
             data-value={option.value}
             aria-label={option.label}
@@ -609,22 +643,18 @@ export type SheetMenuLink = { value: string; label: string; href: string }
 
 /** Small links at the menu's foot, opening in a new tab. */
 const Links = ({ links }: { links: SheetMenuLink[] }) => {
-  const { layer } = useSheetMenu()
+  const { layer, styles } = useSheetMenu()
   if (!links.length) return null
 
   return (
-    <Box data-links=''>
+    <Box css={styles.links}>
       {links.map(({ value, label, href }) => {
-        const anchor = (
-          <chakra.a key={value} href={href} target='_blank' rel='noopener noreferrer'>
-            {label}
-          </chakra.a>
-        )
+        const anchor = { href, target: '_blank', rel: 'noopener noreferrer', children: label }
         return layer === 'sheet' ? (
-          anchor
+          <chakra.a key={value} css={styles.link} {...anchor} />
         ) : (
-          <Menu.Item key={value} value={value} data-value={value} tabIndex={-1} asChild>
-            {anchor}
+          <Menu.Item key={value} unstyled css={styles.link} value={value} data-value={value} tabIndex={-1} asChild>
+            <a {...anchor} />
           </Menu.Item>
         )
       })}

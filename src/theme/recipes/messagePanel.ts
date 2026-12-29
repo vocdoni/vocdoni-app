@@ -17,8 +17,7 @@ const bubble = {
 
 const foot = { display: 'flex', gap: '2', borderTopWidth: 'hairline', ...rule } satisfies SystemStyleObject
 
-// A panel where one writes a message and reads the answer (the help panel), and the small note that offers it: head,
-// conversation and foot, then the note's own parts (`note…`).
+// A panel where one writes a message and reads the answer (the help panel): head, conversation and foot.
 export const MessagePanel = defineSlotRecipe({
   slots: [
     'root',
@@ -36,10 +35,6 @@ export const MessagePanel = defineSlotRecipe({
     'compose',
     'done',
     'status',
-    'noteOpen',
-    'noteTitle',
-    'noteText',
-    'noteClose',
   ],
   base: {
     root: {
@@ -85,28 +80,5 @@ export const MessagePanel = defineSlotRecipe({
     compose: { ...foot, alignItems: 'flex-end', p: '3' },
     done: { ...foot, alignItems: 'center', justifyContent: 'space-between', py: '3', pe: '3', ps: '4' },
     status: { fontSize: 'sm', color: 'fg.subtle' },
-    noteOpen: {
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'flex-start',
-      gap: '0.5',
-      w: 'full',
-      px: '3',
-      py: '2.5',
-      borderRadius: 'note',
-      textAlign: 'start',
-      letterSpacing: 'body',
-      cursor: 'button',
-      _focusVisible: {
-        outlineWidth: '{borderWidths.focusRing}',
-        outlineStyle: '[solid]',
-        outlineColor: 'colorPalette.focusRing',
-        outlineOffset: '[calc(-1 * {borderWidths.focusRing})]',
-      },
-    },
-    // Clear of the note's close button.
-    noteTitle: { pe: '6', fontSize: 'control', fontWeight: 'semibold' },
-    noteText: { fontSize: 'sm', color: 'fg.muted', textWrap: 'pretty' },
-    noteClose: { position: 'absolute', top: '1.5', insetEnd: '1.5', display: 'flex' },
   },
 })

@@ -1,7 +1,6 @@
 import { menuAnatomy } from '@chakra-ui/react/anatomy'
 import { defineSlotRecipe, type SystemStyleObject } from '@chakra-ui/react'
 import { fadeOnReducedMotion } from './reducedMotion'
-import { segmentIndicator, segmentTrack } from './segments'
 
 const baseStyle = {
   content: {
@@ -35,8 +34,8 @@ const item = {
 // Highlight under the pointer or the keyboard (Ark menu items are highlighted, never focused).
 const highlight = { _highlighted: { bg: 'state.hover.bg', color: 'state.hover.fg' } } as const
 
-// ui/SheetMenu's dropdown, on a tablet and from `lg`: rows in padded groups, the groups ruled apart. `data-head` is
-// its head (a caption, or a name over an address), `data-trailing` a row's value at its end, `data-check` its tick.
+// ui/SheetMenu's dropdown, on a tablet and from `lg`: rows in padded groups, the groups ruled apart. The parts that are
+// not Chakra's (its head, its icon picker, a row's end) are in the recipe `sheetMenu`.
 const navigationContent = {
   p: '0',
   borderRadius: 'md',
@@ -45,21 +44,6 @@ const navigationContent = {
   // scroll container keeps it.
   overflowY: 'auto',
   overscrollBehavior: 'contain',
-  // The head pads itself, so the group under a caption drops its top padding.
-  '& [data-head]': { px: '3.5', py: '2.5', lineHeight: 'short' },
-  '& [data-head=caption]': {
-    pb: '1',
-    lineHeight: 'moderate',
-    fontSize: { base: 'xs-plus', lg: 'xs' },
-    color: 'fg.subtle',
-  },
-  '& [data-head=who]': { display: 'flex', flexDirection: 'column', fontSize: { base: 'md', lg: 'control' } },
-  '& [data-head=who] > :first-child': { fontWeight: 'semibold' },
-  '& [data-head=who] > :last-child:not(:first-child)': {
-    fontSize: { base: 'xs-plus', lg: 'xs' },
-    color: 'fg.subtle',
-  },
-  '& [data-head=caption] + [data-part=item-group]': { pt: '0' },
 } as const
 
 const navigationItem = {
@@ -72,76 +56,6 @@ const navigationItem = {
   // Chakra indents a radio item for a tick at its start; ours is at the end, in the row's flow.
   '&[data-type]': { ps: '2.5' },
   _highlighted: { bg: 'state.hover.bg' },
-} as const
-
-// Only while the keys move the highlight (`data-keyboard`): the menu holds DOM focus, so the two below, which have no
-// hover fill, would not otherwise show where the keyboard is. A pointer never draws it.
-const highlightRing = {
-  outlineWidth: '{borderWidths.focusRing}',
-  outlineStyle: '[solid]',
-  outlineColor: 'colorPalette.focusRing',
-  outlineOffset: '[calc(-1 * {borderWidths.focusRing})]',
-} as const
-
-// `data-segments` is a picker of one of a few icons: a caption over a sunken track of equal segments.
-const segments = {
-  '& [data-segments]': { display: 'flex', flexDirection: 'column', gap: '1.5', pt: '2', px: '2.5', pb: '2.5' },
-  // The tablet board draws no rule under it.
-  '& [data-segments] + [data-part=separator]': { display: { base: 'none', lg: 'block' } },
-  '& [data-caption]': {
-    px: '1',
-    lineHeight: 'moderate',
-    fontSize: { base: 'xs-plus', lg: 'xs' },
-    color: 'fg.subtle',
-  },
-  '& [data-track]': segmentTrack,
-  '& [data-indicator]': segmentIndicator,
-  '& [data-track] [role=menuitemradio]': {
-    position: 'relative',
-    flex: '1',
-    minW: '0',
-    minH: '0',
-    h: { base: '8', lg: 'control.segment' },
-    justifyContent: 'center',
-    p: '0',
-    borderRadius: 'sm',
-    bg: 'transparent',
-    color: 'fg.muted',
-    '& svg': { width: { base: '4.5', lg: 'icon.chevron' }, height: { base: '4.5', lg: 'icon.chevron' } },
-  },
-  '& [data-track] [role=menuitemradio][data-state=checked]': { color: 'fg' },
-  '&[data-keyboard] [data-track] [data-highlighted]': highlightRing,
-} as const
-
-// `data-links` is a menu's foot: small links, items of the menu so the arrow keys reach them.
-const footLinks = {
-  '& [data-links]': {
-    display: 'flex',
-    flexWrap: 'wrap',
-    columnGap: '3.5',
-    rowGap: '0.5',
-    px: '3.5',
-    pt: '2',
-    pb: 'step',
-    borderTopWidth: 'hairline',
-    borderTopColor: 'border.rule',
-    lineHeight: 'moderate',
-    fontSize: { base: 'xs-plus', lg: 'xs' },
-  },
-  '& [data-links] [data-part=item]': {
-    w: 'auto',
-    minH: '0',
-    h: 'auto',
-    p: '0',
-    borderRadius: 'none',
-    bg: 'transparent',
-    color: 'fg.subtle',
-    fontSize: '[inherit]',
-    lineHeight: '[inherit]',
-    fontWeight: 'normal',
-    '&[data-highlighted]': { textDecoration: 'underline' },
-  },
-  '&[data-keyboard] [data-links] [data-highlighted]': highlightRing,
 } as const
 
 const navigationIndicator = {
@@ -191,18 +105,7 @@ export const Menu = defineSlotRecipe({
     {
       variant: 'panel',
       css: {
-        content: {
-          ...navigationContent,
-          ...segments,
-          ...footLinks,
-          w: { base: 'dropdown.panel.tablet', lg: 'dropdown.panel' },
-          // The row that goes back from a view.
-          '& [data-back]': {
-            ps: '1.5',
-            fontWeight: 'semibold',
-            '& svg': { width: '3.5', height: '3.5', color: 'fg.subtle' },
-          },
-        },
+        content: { ...navigationContent, w: { base: 'dropdown.panel.tablet', lg: 'dropdown.panel' } },
         itemGroup: { p: '1' },
         separator: { h: '0', bg: 'transparent', borderTopWidth: 'hairline', borderTopColor: 'border.rule' },
         itemIndicator: navigationIndicator,
@@ -214,17 +117,6 @@ export const Menu = defineSlotRecipe({
           '&[role=menuitemradio]': { h: { base: '9', lg: 'control.choice' } },
           // The tablet board keeps the chosen row's weight.
           '&[role=menuitemradio][data-state=checked]': { fontWeight: { base: 'medium', lg: 'semibold' } },
-          '& [data-check]': { width: { base: '4.5', lg: '3.5' }, height: { base: '4.5', lg: '3.5' } },
-          '& [data-trailing]': {
-            ms: 'auto',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '2',
-            fontSize: { base: 'sm', lg: 'xs' },
-            fontWeight: 'normal',
-            color: 'fg.subtle',
-            '& svg': { width: '3.5', height: '3.5' },
-          },
         },
       },
     },
@@ -252,7 +144,6 @@ export const Menu = defineSlotRecipe({
             minH: { base: '12', lg: '9' },
             py: { base: '1.5', lg: '0' },
           },
-          '& [data-check]': { width: { base: '4', lg: '3.5' }, height: { base: '4', lg: '3.5' } },
         },
       },
     },
