@@ -3,6 +3,20 @@
     "subtitle": "Actualitza les dades del teu compte i la informació personal",
     "title": "Informació del compte"
   },
+  "account_menu": {
+    "appearance": "Aparença",
+    "automatic": "Automàtic",
+    "button": "Compte: perfil, idioma, aparença i sortir",
+    "dark": "Fosc",
+    "language": "Idioma",
+    "language_back": "Idioma. Torna al compte",
+    "light": "Clar",
+    "privacy": "Privadesa",
+    "profile": "El meu compte",
+    "sign_out": "Tanca la sessió",
+    "terms": "Condicions del servei",
+    "title": "Compte"
+  },
   "actions": {
     "cancel": "Cancel·la",
     "confirm": "Confirma",
@@ -23,7 +37,6 @@
       "organization_logo": "Logotip de l'organització"
     }
   },
-  "appearance": "Aparença",
   "aside": {
     "anonymous_receipt_gone": "El teu comprovant es va mostrar en votar i no es pot recuperar."
   },
@@ -290,7 +303,6 @@
     },
     "terms_acceptance": "He llegit i accepto els <2>Termes i Condicions</2> i la <6>Política de Privacitat.</6>"
   },
-  "dark": "Fosc",
   "dashboard": {
     "actions": {
       "reset_form": "Restableix el formulari",
@@ -620,7 +632,6 @@
   "layout": {
     "legal_notice": "Per garantir un vot segur, verificable i transparent, <strong>{{orgName}}</strong> utilitza la plataforma Vocdoni, que protegeix en tot moment la privacitat de les persones participants. Més informació a"
   },
-  "light": "Clar",
   "link": {
     "discord": "Enllaç al Discord de Vocdoni",
     "github": "Enllaç al Github de Vocdoni",
@@ -1766,8 +1777,6 @@
     "special_needs": "Necessites ajuda o alguna cosa específica? Programa una trucada."
   },
   "please_check_email_to_verify": "Si us plau, comprova el teu correu electrònic per verificar el teu compte.",
-  "preferences": "Preferències",
-  "privacy_policy": "Política de Privacitat",
   "process": {
     "anonymity": {
       "anonymous": {
@@ -2461,7 +2470,6 @@
     "teaser_dismiss": "Descarta",
     "whatsapp": "Parla per WhatsApp"
   },
-  "system": "Sistema",
   "team": {
     "actions": {
       "cancel_invitation": "Cancel·la la invitació",
@@ -2502,7 +2510,6 @@
     },
     "title": "Equip"
   },
-  "terms_of_service": "Termes del Servei",
   "testimonials": {
     "afa_collserola": {
       "position": "Vocal de la Junta",
@@ -2614,8 +2621,6 @@
     "read_less": "Llegeix menys",
     "read_more": "Llegeix més"
   },
-  "user_menu": "Menú d'usuari",
-  "user_settings": "Configuració de l'usuari",
   "validation": {
     "required": "Aquest camp és obligatori"
   },

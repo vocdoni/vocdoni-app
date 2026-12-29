@@ -3,6 +3,20 @@
     "subtitle": "Actualiza los datos de tu cuenta y tu información personal",
     "title": "Información de la cuenta"
   },
+  "account_menu": {
+    "appearance": "Apariencia",
+    "automatic": "Automático",
+    "button": "Cuenta: perfil, idioma, apariencia y salir",
+    "dark": "Oscuro",
+    "language": "Idioma",
+    "language_back": "Idioma. Volver a la cuenta",
+    "light": "Claro",
+    "privacy": "Privacidad",
+    "profile": "Mi cuenta",
+    "sign_out": "Cerrar sesión",
+    "terms": "Condiciones del servicio",
+    "title": "Cuenta"
+  },
   "actions": {
     "cancel": "Cancelar",
     "confirm": "Confirmar",
@@ -23,7 +37,6 @@
       "organization_logo": "Logotipo de la organización"
     }
   },
-  "appearance": "Apariencia",
   "aside": {
     "anonymous_receipt_gone": "Tu comprobante se mostró al votar y no se puede recuperar."
   },
@@ -290,7 +303,6 @@
     },
     "terms_acceptance": "He leído y acepto los <2>Términos y condiciones</2> y la <6>Política de privacidad</6>."
   },
-  "dark": "Oscuro",
   "dashboard": {
     "actions": {
       "reset_form": "Restablecer formulario",
@@ -620,7 +632,6 @@
   "layout": {
     "legal_notice": "Para garantizar un voto seguro, verificable y transparente, <strong>{{orgName}}</strong> utiliza la plataforma Vocdoni, que protege la privacidad de las personas participantes en todo momento. Más información en"
   },
-  "light": "Claro",
   "link": {
     "discord": "Enlace al Discord de Vocdoni",
     "github": "Enlace al GitHub de Vocdoni",
@@ -1766,8 +1777,6 @@
     "special_needs": "¿Necesitas ayuda o algo específico? Programa una llamada."
   },
   "please_check_email_to_verify": "Por favor, revisa tu correo electrónico para verificar tu cuenta",
-  "preferences": "Preferencias",
-  "privacy_policy": "Política de privacidad",
   "process": {
     "anonymity": {
       "anonymous": {
@@ -2461,7 +2470,6 @@
     "teaser_dismiss": "Descartar",
     "whatsapp": "Hablar por WhatsApp"
   },
-  "system": "Sistema",
   "team": {
     "actions": {
       "cancel_invitation": "Cancelar invitación",
@@ -2502,7 +2510,6 @@
     },
     "title": "Equipo"
   },
-  "terms_of_service": "Términos del servicio",
   "testimonials": {
     "afa_collserola": {
       "position": "Vocal de la Junta",
@@ -2614,8 +2621,6 @@
     "read_less": "Leer menos",
     "read_more": "Leer más"
   },
-  "user_menu": "Menú de usuario",
-  "user_settings": "Ajustes de usuario",
   "validation": {
     "required": "Este campo es obligatorio"
   },

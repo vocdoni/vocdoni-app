@@ -36,6 +36,8 @@ export const Avatar = defineSlotRecipe({
       solid: disc,
       subtle: disc,
       outline: disc,
+      // Whoever is signed in: the disc with their initials, 32px on a touch screen and 28px from `lg`.
+      person: { ...disc, fallback: { fontSize: 'xs', letterSpacing: 'none' } },
       // An organization without a logo: its initial on a square of ink. A logo covers the fallback, so only the
       // fallback is filled and dark artwork never lands on ink.
       tile: { fallback: { ...ink, borderRadius: 'sm', textStyle: 'body-sm' } },
@@ -66,6 +68,7 @@ export const Avatar = defineSlotRecipe({
         root: { '--avatar-size': 'sizes.tile', '--avatar-radius': 'radii.sm', bg: 'transparent', boxShadow: '[none]' },
       },
     },
+    { variant: 'person', css: { root: { '--avatar-size': { base: 'sizes.8', lg: 'sizes.7' } } } },
     { variant: 'tile-list', css: { root: listTile } },
     { variant: 'tile-action', css: { root: listTile } },
   ],

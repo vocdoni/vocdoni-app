@@ -52,6 +52,8 @@ import {
   LuMenu,
   LuMessageCircle,
   LuMessagesSquare,
+  LuMonitor,
+  LuMoon,
   LuNetwork,
   LuPalette,
   LuPanelLeft,
@@ -71,6 +73,7 @@ import {
   LuSparkles,
   LuSquareCheck,
   LuStrikethrough,
+  LuSun,
   LuTag,
   LuTerminal,
   LuText,
@@ -130,6 +133,11 @@ export const SortDescIcon = LuArrowDown
 export const DragHandleIcon = LuGripVertical
 export const MenuIcon = LuMenu
 export const SidebarIcon = LuPanelLeft
+
+// Appearance
+export const SystemThemeIcon = LuMonitor
+export const LightThemeIcon = LuSun
+export const DarkThemeIcon = LuMoon
 
 // Status and feedback
 export const CheckIcon = LuCheck

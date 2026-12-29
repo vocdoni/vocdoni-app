@@ -3,6 +3,20 @@
     "subtitle": "Aktualisiere deine Kontodetails und persönlichen Informationen",
     "title": "Kontoinformationen"
   },
+  "account_menu": {
+    "appearance": "Darstellung",
+    "automatic": "Automatisch",
+    "button": "Konto: Profil, Sprache, Darstellung und Abmelden",
+    "dark": "Dunkel",
+    "language": "Sprache",
+    "language_back": "Sprache. Zurück zum Konto",
+    "light": "Hell",
+    "privacy": "Datenschutz",
+    "profile": "Mein Konto",
+    "sign_out": "Abmelden",
+    "terms": "Nutzungsbedingungen",
+    "title": "Konto"
+  },
   "actions": {
     "cancel": "Abbrechen",
     "confirm": "Bestätigen",
@@ -23,7 +37,6 @@
       "organization_logo": "Logo der Organisation"
     }
   },
-  "appearance": "Darstellung",
   "aside": {
     "anonymous_receipt_gone": "Dein Beleg wurde bei der Stimmabgabe angezeigt und kann nicht erneut abgerufen werden."
   },
@@ -285,7 +298,6 @@
     },
     "terms_acceptance": "Ich habe die <2>Allgemeinen Geschäftsbedingungen</2> und die <6>Datenschutzrichtlinie</6> gelesen und akzeptiere sie."
   },
-  "dark": "Dunkel",
   "dashboard": {
     "actions": {
       "reset_form": "Formular zurücksetzen",
@@ -615,7 +627,6 @@
   "layout": {
     "legal_notice": "Um eine sichere, nachvollziehbare und transparente Abstimmung zu gewährleisten, nutzt <strong>{{orgName}}</strong> die Vocdoni-Plattform, die die Privatsphäre der Teilnehmenden jederzeit schützt. Weitere Informationen unter"
   },
-  "light": "Hell",
   "link": {
     "discord": "Link zu Vocdonis Discord",
     "github": "Link zu Vocdonis GitHub",
@@ -1662,8 +1673,6 @@
     "special_needs": "Brauchst du Hilfe oder etwas Bestimmtes? Vereinbare einen Termin."
   },
   "please_check_email_to_verify": "Bitte überprüfe deine E-Mail, um dein Konto zu bestätigen",
-  "preferences": "Einstellungen",
-  "privacy_policy": "Datenschutzerklärung",
   "process": {
     "anonymity": {
       "anonymous": {
@@ -2344,7 +2353,6 @@
     "teaser_dismiss": "Schließen",
     "whatsapp": "Über WhatsApp schreiben"
   },
-  "system": "System",
   "team": {
     "actions": {
       "cancel_invitation": "Einladung abbrechen",
@@ -2385,7 +2393,6 @@
     },
     "title": "Team"
   },
-  "terms_of_service": "Nutzungsbedingungen",
   "testimonials": {
     "afa_collserola": {
       "position": "Vorstandsmitglied",
@@ -2496,8 +2503,6 @@
     "read_less": "Weniger anzeigen",
     "read_more": "Mehr anzeigen"
   },
-  "user_menu": "Benutzermenü",
-  "user_settings": "Benutzereinstellungen",
   "validation": {
     "required": "Dieses Feld ist erforderlich"
   },

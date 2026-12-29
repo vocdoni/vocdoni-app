@@ -3,6 +3,20 @@
     "subtitle": "Mettez à jour les informations de votre compte et vos données personnelles",
     "title": "Informations du compte"
   },
+  "account_menu": {
+    "appearance": "Apparence",
+    "automatic": "Automatique",
+    "button": "Compte : profil, langue, apparence et déconnexion",
+    "dark": "Sombre",
+    "language": "Langue",
+    "language_back": "Langue. Retour au compte",
+    "light": "Clair",
+    "privacy": "Confidentialité",
+    "profile": "Mon compte",
+    "sign_out": "Se déconnecter",
+    "terms": "Conditions d'utilisation",
+    "title": "Compte"
+  },
   "actions": {
     "cancel": "Annuler",
     "confirm": "Confirmer",
@@ -23,7 +37,6 @@
       "organization_logo": "Logo de l'organisation"
     }
   },
-  "appearance": "Apparence",
   "aside": {
     "anonymous_receipt_gone": "Votre reçu a été affiché lors de votre vote et ne peut pas être récupéré."
   },
@@ -290,7 +303,6 @@
     },
     "terms_acceptance": "J'ai lu et j'accepte les <2>Conditions générales</2> et la <6>Politique de confidentialité</6>."
   },
-  "dark": "Sombre",
   "dashboard": {
     "actions": {
       "reset_form": "Réinitialiser le formulaire",
@@ -620,7 +632,6 @@
   "layout": {
     "legal_notice": "Pour garantir un vote sûr, vérifiable et transparent, <strong>{{orgName}}</strong> utilise la plateforme Vocdoni, qui protège à tout moment la vie privée des participants. Plus d'informations sur"
   },
-  "light": "Clair",
   "link": {
     "discord": "Lien vers le Discord de Vocdoni",
     "github": "Lien vers le GitHub de Vocdoni",
@@ -1766,8 +1777,6 @@
     "special_needs": "Besoin d'aide ou d'une demande spécifique ? Réservez un appel."
   },
   "please_check_email_to_verify": "Veuillez consulter votre boîte e-mail pour vérifier votre compte",
-  "preferences": "Préférences",
-  "privacy_policy": "Politique de confidentialité",
   "process": {
     "anonymity": {
       "anonymous": {
@@ -2461,7 +2470,6 @@
     "teaser_dismiss": "Ignorer",
     "whatsapp": "Discuter sur WhatsApp"
   },
-  "system": "Système",
   "team": {
     "actions": {
       "cancel_invitation": "Annuler l'invitation",
@@ -2502,7 +2510,6 @@
     },
     "title": "Équipe"
   },
-  "terms_of_service": "Conditions d'utilisation",
   "testimonials": {
     "afa_collserola": {
       "position": "Membre du bureau",
@@ -2614,8 +2621,6 @@
     "read_less": "Lire moins",
     "read_more": "Lire plus"
   },
-  "user_menu": "Menu utilisateur",
-  "user_settings": "Paramètres utilisateur",
   "validation": {
     "required": "Ce champ est obligatoire"
   },

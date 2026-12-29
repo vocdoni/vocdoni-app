@@ -179,7 +179,7 @@ const spacing = defineTokens.spacing({
   },
   // Room a phone page keeps under its content for the bottom action bar (recipe `questionDock`).
   dock: { value: '110px' },
-  // Above and below a row of the voter's numbered agenda (ui/StepRail).
+  // Above and below a row of the voter's numbered agenda (ui/StepRail), and under a menu's foot links.
   step: { value: '9px' },
   // The voter page: between the agenda rail and the column from `lg`, what a phone page keeps clear under its content
   // for the action bar (ui/ActionBar), and above a question's options below `lg`.
@@ -345,6 +345,8 @@ const sizes = defineTokens.sizes({
     row: { value: '52px' },
     // A phone's row that shows an identity (a tile, a name and a note).
     identity: { value: '60px' },
+    // A segment of a menu's icon track from `lg`.
+    segment: { value: '26px' },
     // A row that picks one of many (a language): from `lg` and on a phone.
     choice: {
       DEFAULT: { value: '30px' },

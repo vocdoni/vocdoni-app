@@ -98,6 +98,28 @@ describe('SheetMenu', () => {
     })
   })
 
+  it.each([
+    ['a dropdown', false, 'menuitemradio'],
+    ['a sheet', true, 'radio'],
+  ])('tells %s when the current choice is chosen again', async (_, isMobile, role) => {
+    vi.mocked(useIsMobile).mockReturnValue(isMobile)
+    const onValueChange = vi.fn()
+    const onReselect = vi.fn()
+    render(
+      <SheetMenu.Root label='Account' trigger={<button>Open account</button>}>
+        <SheetMenu.RadioGroup value='ca' closeOnSelect={false} onValueChange={onValueChange} onReselect={onReselect}>
+          <SheetMenu.RadioItem value='ca'>Català</SheetMenu.RadioItem>
+        </SheetMenu.RadioGroup>
+      </SheetMenu.Root>
+    )
+    await userEvent.click(trigger())
+
+    await userEvent.click(await screen.findByRole(role, { name: 'Català' }))
+
+    expect(onReselect).toHaveBeenCalledTimes(1)
+    expect(onValueChange).not.toHaveBeenCalled()
+  })
+
   describe('from md', () => {
     beforeEach(() => vi.mocked(useIsMobile).mockReturnValue(false))
 

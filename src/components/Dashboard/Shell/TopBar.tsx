@@ -1,9 +1,9 @@
 import { chakra, Icon, IconButton, Spacer } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
-import UserProfile from '~components/Dashboard/Menu/UserProfile'
 import { ChromeBar as chromeBarRecipe } from '~theme/recipes/chrome'
 import { MenuIcon } from '~theme/icons'
 import { useShell } from './ShellProvider'
+import { TopBarAccount } from './TopBarAccount'
 import { TopBarOrganization } from './TopBarOrganization'
 
 const Bar = chakra('header', chromeBarRecipe)
@@ -31,8 +31,7 @@ export const TopBar = () => {
       </IconButton>
       <TopBarOrganization />
       <Spacer minW='2' />
-      {/* The account menu mounts here. */}
-      <UserProfile compact />
+      <TopBarAccount />
     </Bar>
   )
 }

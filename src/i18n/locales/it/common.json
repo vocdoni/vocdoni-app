@@ -3,6 +3,20 @@
     "subtitle": "Aggiorna i dettagli dell'account e le informazioni personali",
     "title": "Informazioni sull'account"
   },
+  "account_menu": {
+    "appearance": "Aspetto",
+    "automatic": "Automatico",
+    "button": "Account: profilo, lingua, aspetto ed esci",
+    "dark": "Scuro",
+    "language": "Lingua",
+    "language_back": "Lingua. Torna all'account",
+    "light": "Chiaro",
+    "privacy": "Privacy",
+    "profile": "Il mio account",
+    "sign_out": "Esci",
+    "terms": "Condizioni del servizio",
+    "title": "Account"
+  },
   "actions": {
     "cancel": "Annulla",
     "confirm": "Conferma",
@@ -23,7 +37,6 @@
       "organization_logo": "Logo dell'organizzazione"
     }
   },
-  "appearance": "Aspetto",
   "aside": {
     "anonymous_receipt_gone": "La tua ricevuta è stata mostrata al momento del voto e non può essere recuperata."
   },
@@ -290,7 +303,6 @@
     },
     "terms_acceptance": "Ho letto e accetto i <2>Termini e condizioni</2> e la <6>Privacy Policy</6>."
   },
-  "dark": "Scuro",
   "dashboard": {
     "actions": {
       "reset_form": "Reimposta modulo",
@@ -620,7 +632,6 @@
   "layout": {
     "legal_notice": "Per garantire un voto sicuro, verificabile e trasparente, <strong>{{orgName}}</strong> utilizza la piattaforma Vocdoni, che protegge in ogni momento la privacy dei partecipanti. Maggiori informazioni su"
   },
-  "light": "Chiaro",
   "link": {
     "discord": "Link al discord di Vocdoni",
     "github": "Link al github di Vocdoni",
@@ -1766,8 +1777,6 @@
     "special_needs": "Hai bisogno di aiuto o di qualcosa di specifico? Prenota una chiamata."
   },
   "please_check_email_to_verify": "Controlla la tua email per verificare il tuo account",
-  "preferences": "Preferenze",
-  "privacy_policy": "Informativa sulla privacy",
   "process": {
     "anonymity": {
       "anonymous": {
@@ -2461,7 +2470,6 @@
     "teaser_dismiss": "Ignora",
     "whatsapp": "Scrivici su WhatsApp"
   },
-  "system": "Sistema",
   "team": {
     "actions": {
       "cancel_invitation": "Annulla Invito",
@@ -2502,7 +2510,6 @@
     },
     "title": "Team"
   },
-  "terms_of_service": "Termini di servizio",
   "testimonials": {
     "afa_collserola": {
       "position": "Membro del consiglio direttivo",
@@ -2614,8 +2621,6 @@
     "read_less": "Leggi meno",
     "read_more": "Leggi di più"
   },
-  "user_menu": "Menu utente",
-  "user_settings": "Impostazioni utente",
   "validation": {
     "required": "Questo campo è obbligatorio"
   },

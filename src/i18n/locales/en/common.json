@@ -3,6 +3,20 @@
     "subtitle": "Update your account details and personal information",
     "title": "Account Information"
   },
+  "account_menu": {
+    "appearance": "Appearance",
+    "automatic": "Automatic",
+    "button": "Account: profile, language, appearance and sign out",
+    "dark": "Dark",
+    "language": "Language",
+    "language_back": "Language. Back to the account",
+    "light": "Light",
+    "privacy": "Privacy",
+    "profile": "My account",
+    "sign_out": "Sign out",
+    "terms": "Terms of service",
+    "title": "Account"
+  },
   "actions": {
     "cancel": "Cancel",
     "confirm": "Confirm",
@@ -23,7 +37,6 @@
       "organization_logo": "Organization logo"
     }
   },
-  "appearance": "Appearance",
   "aside": {
     "anonymous_receipt_gone": "Your receipt was shown when you voted and cannot be retrieved."
   },
@@ -285,7 +298,6 @@
     },
     "terms_acceptance": "I have read and accept the <2>Terms and Conditions</2> and the <6>Privacy Policy</6>."
   },
-  "dark": "Dark",
   "dashboard": {
     "actions": {
       "reset_form": "Reset form",
@@ -615,7 +627,6 @@
   "layout": {
     "legal_notice": "To ensure a secure, verifiable and transparent vote, <strong>{{orgName}}</strong> uses the Vocdoni platform, which protects participants' privacy at all times. More information at"
   },
-  "light": "Light",
   "link": {
     "discord": "Link to Vocdoni's discord",
     "github": "Link to Vocdoni's github",
@@ -1662,8 +1673,6 @@
     "special_needs": "Need help or something specific? Schedule a call."
   },
   "please_check_email_to_verify": "Please check your email to verify your account",
-  "preferences": "Preferences",
-  "privacy_policy": "Privacy policy",
   "process": {
     "anonymity": {
       "anonymous": {
@@ -2344,7 +2353,6 @@
     "teaser_dismiss": "Dismiss",
     "whatsapp": "Chat on WhatsApp"
   },
-  "system": "System",
   "team": {
     "actions": {
       "cancel_invitation": "Cancel Invitation",
@@ -2385,7 +2393,6 @@
     },
     "title": "Team"
   },
-  "terms_of_service": "Terms of Service",
   "testimonials": {
     "afa_collserola": {
       "position": "Board member",
@@ -2496,8 +2503,6 @@
     "read_less": "Read less",
     "read_more": "Read more"
   },
-  "user_menu": "User menu",
-  "user_settings": "User settings",
   "validation": {
     "required": "This field is required"
   },

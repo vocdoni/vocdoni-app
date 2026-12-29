@@ -33,6 +33,8 @@ vi.mock('~src/queries/account', () => ({
   useProfile: () => ({ data: { firstName: 'Marta', lastName: 'Soler', email: 'marta@example.org' } }),
 }))
 
+vi.mock('~src/queries/members', () => ({ useMembersCount: () => ({ total: 340 }) }))
+
 vi.mock('~components/SupportChat', () => ({ default: () => null }))
 // The pending bar reads the data router's navigation, which the memory router here does not have
 vi.mock('~components/Layout/NavigationPendingBar', () => ({ NavigationPendingBar: () => null }))
@@ -54,7 +56,7 @@ const Frame = ({ model = navigation }: { model?: ShellNavigation }) => (
   </TestMemoryRouter>
 )
 
-// The segment inside the account menu starts its zag machine in a microtask after mount; flush it inside act.
+// The frame's menus start their machines in a microtask after mount; flush it inside act.
 const renderShell = async (model?: ShellNavigation) => {
   let view!: ReturnType<typeof render>
   await act(async () => {
@@ -83,7 +85,7 @@ describe('DashboardShell', () => {
     expect(within(topBar).getByRole('button', { name: 'Open the menu' })).toHaveAttribute('aria-expanded', 'false')
     expect(within(topBar).getByRole('button', { name: 'Open the menu' })).toHaveAttribute('aria-haspopup', 'dialog')
     expect(within(topBar).getByText('Ateneu de Vallnova')).toBeInTheDocument()
-    expect(within(topBar).getByRole('button', { name: /^User menu/ })).toBeInTheDocument()
+    expect(within(topBar).getByRole('button', { name: /^Account: profile/ })).toBeInTheDocument()
   })
 
   it('keeps the sidebar out of view below lg', async () => {

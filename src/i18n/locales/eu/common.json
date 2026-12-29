@@ -3,6 +3,20 @@
     "subtitle": "Eguneratu zure kontuko datuak eta informazio pertsonala",
     "title": "Kontuaren informazioa"
   },
+  "account_menu": {
+    "appearance": "Itxura",
+    "automatic": "Automatikoa",
+    "button": "Kontua: profila, hizkuntza, itxura eta saioa amaitzea",
+    "dark": "Iluna",
+    "language": "Hizkuntza",
+    "language_back": "Hizkuntza. Itzuli kontura",
+    "light": "Argia",
+    "privacy": "Pribatutasuna",
+    "profile": "Nire kontua",
+    "sign_out": "Amaitu saioa",
+    "terms": "Zerbitzuaren baldintzak",
+    "title": "Kontua"
+  },
   "actions": {
     "cancel": "Utzi",
     "confirm": "Berretsi",
@@ -23,7 +37,6 @@
       "organization_logo": "Erakundearen logotipoa"
     }
   },
-  "appearance": "Itxura",
   "aside": {
     "anonymous_receipt_gone": "Zure egiaztagiria bozkatu zenuenean erakutsi zen, eta ezin da berreskuratu."
   },
@@ -285,7 +298,6 @@
     },
     "terms_acceptance": "<2>Erabilera-baldintzak</2> eta <6>Pribatutasun-politika</6> irakurri eta onartzen ditut."
   },
-  "dark": "Iluna",
   "dashboard": {
     "actions": {
       "reset_form": "Berrezarri inprimakia",
@@ -615,7 +627,6 @@
   "layout": {
     "legal_notice": "Boto seguru, egiaztagarri eta gardena bermatzeko, <strong>{{orgName}}</strong> erakundeak Vocdoni plataforma erabiltzen du, parte-hartzaileen pribatutasuna une oro babesten duena. Informazio gehiago hemen"
   },
-  "light": "Argia",
   "link": {
     "discord": "Vocdoniren Discord-eko esteka",
     "github": "Vocdoniren GitHub-eko esteka",
@@ -1662,8 +1673,6 @@
     "special_needs": "Laguntza edo zerbait espezifikoa behar duzu? Antolatu dei bat."
   },
   "please_check_email_to_verify": "Mesedez, begiratu zure posta elektronikoa kontua egiaztatzeko",
-  "preferences": "Hobespenak",
-  "privacy_policy": "Pribatutasun-politika",
   "process": {
     "anonymity": {
       "anonymous": {
@@ -2344,7 +2353,6 @@
     "teaser_dismiss": "Baztertu",
     "whatsapp": "Idatzi WhatsApp bidez"
   },
-  "system": "Sistema",
   "team": {
     "actions": {
       "cancel_invitation": "Bertan behera utzi gonbidapena",
@@ -2385,7 +2393,6 @@
     },
     "title": "Taldea"
   },
-  "terms_of_service": "Zerbitzu-baldintzak",
   "testimonials": {
     "afa_collserola": {
       "position": "Zuzendaritza-batzordeko kidea",
@@ -2496,8 +2503,6 @@
     "read_less": "Irakurri gutxiago",
     "read_more": "Irakurri gehiago"
   },
-  "user_menu": "Erabiltzaile-menua",
-  "user_settings": "Erabiltzailearen ezarpenak",
   "validation": {
     "required": "Eremu hau bete beharrekoa da"
   },

@@ -3,6 +3,20 @@
     "subtitle": "Atualize os dados da sua conta e suas informações pessoais",
     "title": "Informações da conta"
   },
+  "account_menu": {
+    "appearance": "Aparência",
+    "automatic": "Automático",
+    "button": "Conta: perfil, idioma, aparência e sair",
+    "dark": "Escuro",
+    "language": "Idioma",
+    "language_back": "Idioma. Voltar à conta",
+    "light": "Claro",
+    "privacy": "Privacidade",
+    "profile": "Minha conta",
+    "sign_out": "Sair",
+    "terms": "Termos de serviço",
+    "title": "Conta"
+  },
   "actions": {
     "cancel": "Cancelar",
     "confirm": "Confirmar",
@@ -23,7 +37,6 @@
       "organization_logo": "Logotipo da organização"
     }
   },
-  "appearance": "Aparência",
   "aside": {
     "anonymous_receipt_gone": "Seu comprovante foi exibido quando você votou e não pode ser recuperado."
   },
@@ -290,7 +303,6 @@
     },
     "terms_acceptance": "Li e aceito os <2>Termos e Condições</2> e a <6>Política de Privacidade</6>."
   },
-  "dark": "Escuro",
   "dashboard": {
     "actions": {
       "reset_form": "Redefinir formulário",
@@ -620,7 +632,6 @@
   "layout": {
     "legal_notice": "Para garantir um voto seguro, verificável e transparente, <strong>{{orgName}}</strong> utiliza a plataforma Vocdoni, que protege a privacidade dos participantes em todos os momentos. Mais informações em"
   },
-  "light": "Claro",
   "link": {
     "discord": "Link para o Discord do Vocdoni",
     "github": "Link para o GitHub do Vocdoni",
@@ -1766,8 +1777,6 @@
     "special_needs": "Precisa de ajuda ou algo específico? Agende uma chamada."
   },
   "please_check_email_to_verify": "Verifique seu e-mail para confirmar sua conta",
-  "preferences": "Preferências",
-  "privacy_policy": "Política de privacidade",
   "process": {
     "anonymity": {
       "anonymous": {
@@ -2461,7 +2470,6 @@
     "teaser_dismiss": "Dispensar",
     "whatsapp": "Conversar pelo WhatsApp"
   },
-  "system": "Sistema",
   "team": {
     "actions": {
       "cancel_invitation": "Cancelar convite",
@@ -2502,7 +2510,6 @@
     },
     "title": "Equipe"
   },
-  "terms_of_service": "Termos de serviço",
   "testimonials": {
     "afa_collserola": {
       "position": "Membro da diretoria",
@@ -2614,8 +2621,6 @@
     "read_less": "Ler menos",
     "read_more": "Ler mais"
   },
-  "user_menu": "Menu do usuário",
-  "user_settings": "Configurações do usuário",
   "validation": {
     "required": "Este campo é obrigatório"
   },

@@ -8,7 +8,7 @@ import { ShellProvider } from './ShellProvider'
 import { Sidebar } from './Sidebar'
 
 vi.mock('~components/ui/useIsMobile', () => ({ useIsDesktop: () => true, useIsMobile: () => false }))
-vi.mock('~components/Dashboard/Menu/UserProfile', () => ({ default: () => null }))
+vi.mock('./SidebarAccount', () => ({ SidebarAccount: () => null }))
 vi.mock('~src/queries/members', () => ({ useMembersCount: () => ({ total: 340 }) }))
 vi.mock('~components/Account/SaasAccountProvider', () => ({
   useSaasAccount: () => ({ organization: { account: { name: { default: 'Ateneu de Vallnova' }, avatar: '' } } }),

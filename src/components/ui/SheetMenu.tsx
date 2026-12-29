@@ -14,6 +14,8 @@ import {
   cloneElement,
   createContext,
   isValidElement,
+  type KeyboardEvent,
+  type PointerEvent,
   type PropsWithChildren,
   type ReactElement,
   type ReactNode,
@@ -22,11 +24,12 @@ import {
   useEffect,
   useId,
   useRef,
+  useState,
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Tooltip } from '~components/ui/Tooltip'
 import { useIsDesktop, useIsMobile } from '~components/ui/useIsMobile'
-import { CheckIcon } from '~theme/icons'
+import { CheckIcon, ChevronLeftIcon, type IconType } from '~theme/icons'
 
 export type SheetMenuLayer = 'sheet' | 'menu'
 
@@ -50,6 +53,8 @@ export type SheetMenuRootProps = PropsWithChildren<{
   viewFocus?: string
   /** Given while a view has one to go back to: Escape calls it instead of closing. */
   onBack?: () => void
+  /** The `value` of the item that takes focus when the layer is mounted already open. */
+  initialFocus?: string
 }>
 
 type Select = (action: (() => void) | undefined, closes: boolean) => void
@@ -106,6 +111,16 @@ const MenuViewFocus = (props: Omit<ViewFocusProps, 'focus'>) => {
   return null
 }
 
+// Ark keeps DOM focus on the content, so `:focus-visible` can't tell a key from a pointer: the content says which of
+// the two last moved the highlight.
+const keyboardMark = {
+  onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
+    if (/^(Arrow|Home|End|Page)/.test(event.key)) event.currentTarget.setAttribute('data-keyboard', '')
+  },
+  onPointerMove: (event: PointerEvent<HTMLElement>) => event.currentTarget.removeAttribute('data-keyboard'),
+  onPointerDown: (event: PointerEvent<HTMLElement>) => event.currentTarget.removeAttribute('data-keyboard'),
+}
+
 const SheetViewFocus = (props: Omit<ViewFocusProps, 'focus'>) => {
   useViewFocus({ ...props, focus: (element) => element.focus() })
   return null
@@ -123,6 +138,7 @@ const Root = ({
   view,
   viewFocus,
   onBack,
+  initialFocus,
   children,
 }: SheetMenuRootProps) => {
   // Behaviour, not look: a phone gets a bottom sheet. The dashboard is client-only, so the first render reads the screen
@@ -142,6 +158,7 @@ const Root = ({
   }, [isDesktop, setOpen])
   const triggerId = useId()
   const content = useRef<HTMLDivElement>(null)
+  const [mountedOpen] = useState(open && !!initialFocus)
   // Both layers give focus back to the trigger as they close, so a chosen action waits until they have let go of it
   const pending = useRef<(() => void) | undefined>(undefined)
   const runPending = () => {
@@ -174,6 +191,13 @@ const Root = ({
           lazyMount
           unmountOnExit
           onExitComplete={runPending}
+          // Mounted already open, the focus trap would take the first control and give focus back to nothing
+          initialFocusEl={
+            mountedOpen
+              ? () => content.current?.querySelector<HTMLElement>(`[data-value="${initialFocus}"]`) ?? null
+              : undefined
+          }
+          finalFocusEl={mountedOpen ? () => document.getElementById(triggerId) : undefined}
         >
           <Drawer.Trigger asChild>{trigger}</Drawer.Trigger>
           <Portal>
@@ -202,6 +226,8 @@ const Root = ({
         onOpenChange={(e) => setOpen(e.open)}
         onExitComplete={runPending}
         onEscapeKeyDown={escape}
+        defaultHighlightedValue={mountedOpen ? initialFocus : undefined}
+        loopFocus
         lazyMount
         unmountOnExit
       >
@@ -217,7 +243,7 @@ const Root = ({
         </Tooltip>
         <Portal>
           <Menu.Positioner>
-            <Menu.Content ref={content} aria-label={label} aria-labelledby=''>
+            <Menu.Content ref={content} aria-label={label} aria-labelledby='' {...keyboardMark}>
               {children}
               <MenuViewFocus view={view} target={viewFocus} container={content} />
             </Menu.Content>
@@ -270,6 +296,8 @@ const Separator = () => (useSheetMenu().layer === 'sheet' ? null : <Menu.Separat
 const rowVariant = { panel: 'sheet-item', identity: 'sheet-identity' } as const
 
 type ItemProps = {
+  /** Marks the row for the recipe. */
+  'data-back'?: ''
   value: string
   onSelect?: () => void
   /** The child is the row's element (a link); it keeps its own content. */
@@ -334,14 +362,23 @@ type RadioGroupProps = PropsWithChildren<{
   value: string
   /** Called only for another value than the current one. */
   onValueChange: (value: string) => void
+  /** Called when the current one is chosen again. */
+  onReselect?: () => void
   closeOnSelect?: boolean
   /** Defaults to the menu's name. */
   'aria-label'?: string
 }>
 
-const RadioGroup = ({ value, onValueChange, closeOnSelect = true, children, ...props }: RadioGroupProps) => {
+const RadioGroup = ({
+  value,
+  onValueChange,
+  onReselect,
+  closeOnSelect = true,
+  children,
+  ...props
+}: RadioGroupProps) => {
   const { layer, label, select } = useSheetMenu()
-  const choose = (next: string) => select(next === value ? undefined : () => onValueChange(next), closeOnSelect)
+  const choose = (next: string) => select(next === value ? onReselect : () => onValueChange(next), closeOnSelect)
   const name = props['aria-label'] ?? label
 
   return (
@@ -397,7 +434,140 @@ const RadioItem = ({ value, children, lang }: PropsWithChildren<{ value: string;
   )
 }
 
-/** Content that is no item (the legal links). */
+/** The row that returns from a view; the sheet draws it where its title was. */
+const Back = ({
+  onSelect,
+  children,
+  ...props
+}: {
+  onSelect: () => void
+  'aria-label': string
+  children: ReactNode
+}) => {
+  const { layer } = useSheetMenu()
+
+  if (layer === 'sheet') {
+    return (
+      <Drawer.Header data-head='back'>
+        <Button variant='sheet-back' data-value='back' onClick={onSelect} {...props}>
+          <Icon as={ChevronLeftIcon} />
+          {children}
+        </Button>
+      </Drawer.Header>
+    )
+  }
+
+  return (
+    <Group>
+      <Item value='back' data-back='' closeOnSelect={false} onSelect={onSelect} {...props}>
+        <Icon as={ChevronLeftIcon} />
+        {children}
+      </Item>
+    </Group>
+  )
+}
+
+export type SheetMenuSegment<T extends string> = { value: T; label: string; icon: IconType }
+
+type SegmentsProps<T extends string> = {
+  label: string
+  value: T
+  /** Three: the recipe's indicator is a third of the track. */
+  options: [SheetMenuSegment<T>, SheetMenuSegment<T>, SheetMenuSegment<T>]
+  onValueChange: (value: T) => void
+}
+
+/** One of three, each an icon named by its label: choosing leaves the menu open. */
+const Segments = <T extends string>({ label, value, options, onValueChange }: SegmentsProps<T>) => {
+  const { layer } = useSheetMenu()
+  const choose = (next: string) => {
+    const option = options.find((o) => o.value === next)
+    if (option) onValueChange(option.value)
+  }
+  const indicator = <Box data-indicator='' data-at={options.findIndex((o) => o.value === value)} aria-hidden />
+  if (layer === 'sheet') {
+    return (
+      <Box data-segments=''>
+        <chakra.span aria-hidden>{label}</chakra.span>
+        <Box data-track='' role='radiogroup' aria-label={label}>
+          {indicator}
+          {options.map((option) => (
+            <chakra.button
+              key={option.value}
+              type='button'
+              role='radio'
+              aria-checked={option.value === value}
+              aria-label={option.label}
+              title={option.label}
+              data-value={option.value}
+              onClick={() => choose(option.value)}
+            >
+              <Icon as={option.icon} />
+            </chakra.button>
+          ))}
+        </Box>
+      </Box>
+    )
+  }
+
+  return (
+    <Menu.RadioItemGroup
+      data-segments=''
+      value={value}
+      onValueChange={(e) => choose(e.value)}
+      aria-label={label}
+      aria-labelledby=''
+    >
+      <chakra.span data-caption='' aria-hidden>
+        {label}
+      </chakra.span>
+      <Box data-track=''>
+        {indicator}
+        {options.map((option) => (
+          <Menu.RadioItem
+            key={option.value}
+            value={option.value}
+            data-value={option.value}
+            aria-label={option.label}
+            title={option.label}
+            closeOnSelect={false}
+          >
+            <Icon as={option.icon} />
+          </Menu.RadioItem>
+        ))}
+      </Box>
+    </Menu.RadioItemGroup>
+  )
+}
+
+export type SheetMenuLink = { value: string; label: string; href: string }
+
+/** Small links at the menu's foot, opening in a new tab. */
+const Links = ({ links }: { links: SheetMenuLink[] }) => {
+  const { layer } = useSheetMenu()
+  if (!links.length) return null
+
+  return (
+    <Box data-links=''>
+      {links.map(({ value, label, href }) => {
+        const anchor = (
+          <chakra.a key={value} href={href} target='_blank' rel='noopener noreferrer'>
+            {label}
+          </chakra.a>
+        )
+        return layer === 'sheet' ? (
+          anchor
+        ) : (
+          <Menu.Item key={value} value={value} data-value={value} asChild>
+            {anchor}
+          </Menu.Item>
+        )
+      })}
+    </Box>
+  )
+}
+
+/** Content that is no item. */
 const Slot = ({ children }: PropsWithChildren) => <Box data-slot=''>{children}</Box>
 
 /** The sheet's closing button; a dropdown has none. */
@@ -416,4 +586,17 @@ const Close = () => {
  * A menu that is a dropdown from `md` and a bottom sheet below it: a feature writes its content once, and each part
  * draws itself for the layer it is in.
  */
-export const SheetMenu = { Root, Head, Group, Separator, Item, RadioGroup, RadioItem, Slot, Close }
+export const SheetMenu = {
+  Root,
+  Head,
+  Back,
+  Group,
+  Separator,
+  Item,
+  RadioGroup,
+  RadioItem,
+  Segments,
+  Links,
+  Slot,
+  Close,
+}

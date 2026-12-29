@@ -299,6 +299,24 @@ const identity = defineStyle({
   '& > svg': { color: 'fg.subtle' },
 })
 
+// The button that names who is signed in and opens their menu. Below `lg` (the top bar) it is a round target around
+// the avatar, filled while open; from `lg` (the sidebar's foot) a row under a rule that never fills.
+const account = defineStyle({
+  alignItems: 'center',
+  textAlign: 'start',
+  bg: 'transparent',
+  color: 'fg',
+  _expanded: { bg: { base: 'state.current.bg', lg: 'transparent' } },
+  '& [data-part=name]': { flex: '1', minW: '0', fontWeight: 'medium' },
+  '& [data-part=note]': { color: 'fg.subtle' },
+})
+
+// The way back from a view of a bottom sheet, standing where the title was.
+const sheetBack = defineStyle({
+  bg: 'transparent',
+  color: 'fg',
+})
+
 // The same tint as PANEL_HOVER, one step deeper, for a press.
 const PANEL_PRESSED = '[linear-gradient({colors.state.selected.bg}, {colors.state.selected.bg})]'
 
@@ -349,15 +367,6 @@ const more = defineStyle({
   boxShadow: { base: '[none]', lg: 'shadow.control' },
   _hover: { bg: { base: 'state.hover.bg', lg: 'surface.control' }, bgImage: { lg: PANEL_HOVER }, color: 'fg' },
   _expanded: { bg: { base: 'state.hover.bg', lg: 'surface.control' }, bgImage: { lg: PANEL_HOVER }, color: 'fg' },
-})
-
-// Button that opens a menu about the current user: avatar, names and a chevron, left-aligned.
-const menuTrigger = defineStyle({
-  ...subtle,
-  display: 'flex',
-  justifyContent: 'start',
-  gap: '2',
-  p: '2',
 })
 
 // One option of a segmented switch; the selected one carries `aria-pressed`.
@@ -573,15 +582,15 @@ export const Button = defineRecipe({
       'text-action': textAction,
       'nav-item': navItem,
       'menu-item': menuItem,
-      'menu-item-strong': { ...menuItem, fontWeight: 'bold' },
       'sheet-row': sheetRow,
       'sheet-close': sheetClose,
       'sheet-item': sheetItem,
       'sheet-identity': sheetIdentity,
       identity,
+      account,
+      'sheet-back': sheetBack,
       choice,
       more,
-      'menu-trigger': menuTrigger,
       segment,
       chip,
       sort,
@@ -710,6 +719,45 @@ export const Button = defineRecipe({
           bg: 'transparent',
           boxShadow: '[none]',
         },
+      },
+    },
+    // 44px and round in the bar; in the sidebar 43px (rule, 12px, a 28px avatar, 2px), flush when collapsed. Every
+    // breakpoint is set, or the size's values would win.
+    {
+      variant: 'account',
+      css: {
+        h: { base: 'control.touch', md: 'control.touch', lg: 'auto' },
+        w: { base: 'control.touch', md: 'control.touch', lg: 'full' },
+        minW: '0',
+        flexShrink: '0',
+        justifyContent: { base: 'center', lg: 'flex-start' },
+        px: { base: '0', md: '0', lg: '2' },
+        pt: { base: '0', lg: '3' },
+        pb: { base: '0', lg: '0.5' },
+        gap: '2.5',
+        borderRadius: { base: 'full', lg: 'none' },
+        borderTopWidth: { lg: 'hairline' },
+        borderTopColor: 'border.rule',
+        textStyle: 'control',
+        fontWeight: 'normal',
+        '&[data-collapsed]': { px: '0', justifyContent: 'center' },
+      },
+    },
+    {
+      variant: 'sheet-back',
+      css: {
+        h: 'control.touch',
+        minW: '0',
+        mt: '-2',
+        mb: '1',
+        ms: '-1.5',
+        ps: '1',
+        pe: '2.5',
+        gap: '1.5',
+        borderRadius: 'md',
+        textStyle: 'dialog-title',
+        fontWeight: 'semibold',
+        '& svg': { width: '4.5', height: '4.5', color: 'fg.subtle' },
       },
     },
     // A size sets its height and sides in media queries that would beat a plain variant value, so these come last.
