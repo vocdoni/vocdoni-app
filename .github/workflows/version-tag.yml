@@ -1,0 +1,75 @@
+name: Version tag
+
+# Adds :vX.Y.Z to the image the tagged commit already has; it builds and tests nothing (vocdoni/vocdoni-infra
+# releases/README.md, Versions). A tag push runs the tagged commit's workflows. A commit older than this file may
+# rebuild its image then: once that run ends, dispatch this one from the default branch.
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: An existing vX.Y.Z git tag
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: version-tag-${{ inputs.tag || github.ref_name }}
+
+jobs:
+  retag:
+    runs-on: ${{ github.event.repository.private && 'self-hosted' || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    env:
+      IMAGE: ghcr.io/vocdoni/${{ github.event.repository.name }}
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ inputs.tag || github.ref_name }}
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Tag the image of this commit
+        run: |
+          set -euo pipefail
+          [[ $TAG =~ ^v(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*)){2}$ ]] || { echo "::error::$TAG is not vX.Y.Z"; exit 1; }
+          sha=$(git rev-parse HEAD)
+          # digest REF: the digest REF names, or nothing. Only a not-found answer means absent.
+          digest() {
+            local out
+            if out=$(docker buildx imagetools inspect "$1" --format '{{.Manifest.Digest}}' 2>&1); then echo "$out"
+            elif ! grep -qiE 'not found|manifest unknown|name unknown' <<<"$out"; then echo "$out" >&2; return 1; fi
+          }
+          # revision REF: the commit REF's image was built from. Fails when the registry cannot be read.
+          revision() {
+            local out
+            out=$(docker buildx imagetools inspect "$1" --format '{{json .Image}}' 2>&1) || { echo "$out" >&2; return 1; }
+            { grep -oE '"org.opencontainers.image.revision": *"[^"]*"' <<<"$out" || true; } | sed -E 's/.*"([^"]*)"$/\1/' | sort -u
+          }
+          want=$(digest "$IMAGE:$sha")
+          # decidim-vocdoni names its images sha-<12>.
+          if [ -z "$want" ]; then want=$(digest "$IMAGE:sha-${sha:0:12}"); fi
+          [ -n "$want" ] || { echo "::error::$IMAGE has no image of $sha: re-run its image workflow, or push the commit to a hotfix/** branch, then run this again"; exit 1; }
+          rev=$(revision "$IMAGE@$want") || { echo "::error::cannot read the revision label of $IMAGE@$want; see above"; exit 1; }
+          [ "$rev" = "$sha" ] || { echo "::error::$IMAGE@$want has revision ${rev:-missing}, not $sha"; exit 1; }
+          have=$(digest "$IMAGE:$TAG")
+          if [ "$have" = "$want" ]; then echo "::notice::$IMAGE:$TAG already names $want"; exit 0; fi
+          if [ -n "$have" ]; then
+            rev=$(revision "$IMAGE:$TAG") || { echo "::error::cannot read the revision label of $IMAGE:$TAG; see above"; exit 1; }
+            [ "$rev" = "$sha" ] || { echo "::error::$IMAGE:$TAG already names the image of ${rev:-an unknown commit}"; exit 1; }
+            echo "::warning::$IMAGE:$TAG moves from $have to $want, another build of $sha"
+          fi
+          # Without --prefer-index=false a single manifest is wrapped in an index, which has another digest.
+          docker buildx imagetools create --prefer-index=false --tag "$IMAGE:$TAG" "$IMAGE@$want"
+          got=$(digest "$IMAGE:$TAG")
+          [ "$got" = "$want" ] || { echo "::error::$IMAGE:$TAG names ${got:-nothing}, not $want"; exit 1; }
+          echo "### $IMAGE:$TAG names $want ($sha)" >>"$GITHUB_STEP_SUMMARY"
