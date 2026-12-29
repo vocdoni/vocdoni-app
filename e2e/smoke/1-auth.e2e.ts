@@ -70,9 +70,6 @@ test.describe('auth', () => {
       await page.locator('#type').click()
       await page.getByRole('option').first().click()
       await selectComboboxOption(page, page.locator('#country'), /Spain/)
-      // Spain infers Spanish; the run reads its mails by their English subjects.
-      const languageField = page.locator('#defaultLang')
-      if (await languageField.count()) await selectComboboxOption(page, languageField, 'English')
 
       await page.getByRole('button', { name: 'Create organization', exact: true }).click()
       await expectText(page, 'Organization created successfully', 120_000)
