@@ -13,6 +13,7 @@ export const CENSUS_SETUP_TOAST_ID = 'census-setup-missing'
 // feedback is easy to miss (or off screen entirely, when the title failed too
 // and took the focus). A publish blocked on it gets a toast that says what's
 // missing, and a direct way into the dialog once there's a group to set it up for.
+// Nothing in the app failed (`appFailure: false`): it says what is left to do, so it calls for no help.
 export const useCensusSetupToast = () => {
   const { t } = useTranslation()
   const toast = useToast()
@@ -29,6 +30,7 @@ export const useCensusSetupToast = () => {
           defaultValue: 'Select a census and set up voter authentication, then publish again.',
         }),
         type: 'error',
+        appFailure: false,
         duration: 8000,
         closable: true,
         // Explicit, so it clears a "Set it up" left by an earlier auth-missing
@@ -45,6 +47,7 @@ export const useCensusSetupToast = () => {
         defaultValue: 'Choose how voters will identify themselves, then publish again.',
       }),
       type: 'error',
+      appFailure: false,
       duration: 8000,
       closable: true,
       action: {

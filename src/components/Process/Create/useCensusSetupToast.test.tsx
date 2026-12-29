@@ -63,6 +63,16 @@ describe('useCensusSetupToast', () => {
     expect(result.current.dialog.open).toBe(true)
   })
 
+  it('is no app failure in either form: it says what is left to set up', () => {
+    const { result } = renderToastHook()
+
+    result.current.showToast({ groupId: required, census: required } as FieldErrors<Process>)
+    result.current.showToast({ census: required } as FieldErrors<Process>)
+
+    expect(mockToast).toHaveBeenCalledTimes(2)
+    for (const [options] of mockToast.mock.calls) expect(options.appFailure).toBe(false)
+  })
+
   // The toaster merges an update into the visible toast with the same id, so a
   // field the new variant leaves out would survive from the old one.
   it('drops the "Set it up" action when the group-missing toast replaces the auth one', () => {
