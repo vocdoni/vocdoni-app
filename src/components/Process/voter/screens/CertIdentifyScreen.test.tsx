@@ -263,7 +263,7 @@ describe('certificate identify screen', () => {
     expect(screen.getByText(/csp\.cert\.contact_organization/)).toHaveTextContent('csp.cert.reference')
   })
 
-  it('with 2FA the contact being sent keeps the contact step, with its help and a loading Continue', () => {
+  it('with 2FA the contact being sent keeps the contact step, with its help', () => {
     csp.context.twoFaFields = ['email']
     showCert({ status: 'redeeming' })
     renderScreen()
