@@ -1,5 +1,5 @@
 import { checkCheckbox, expect, fillPinInput, test } from '../helpers/fixtures'
-import { openIdentifyModal, voterScreen } from '../helpers/flows'
+import { openIdentifyModal, receiptCodes, voterScreen } from '../helpers/flows'
 import { MailSubjects } from '../helpers/mailhog'
 import { adminSession, codeWithResend, expectText, requireState, runPrefix, saveState, wrongCode } from './state'
 import { createDraftFromCensus, openVoterAuthentication } from './wizard'
@@ -123,6 +123,10 @@ test.describe('voting', () => {
     await page.getByTestId('voter-cast').click()
     await recording
     await expect(page.getByText('Vote cast. Thank you.')).toBeVisible({ timeout: 180_000 })
-    await expect(page.getByTestId('vote-receipt').locator('a[href*="/verify/"]').first()).toBeVisible()
+    const receipt = page.getByTestId('vote-receipt')
+    const [voteId] = await receiptCodes(receipt)
+    // The receipt links to the Explorer of this environment, the one E2 opens.
+    await expect(receipt.locator(`a[href^="${process.env.EXPLORER_URL}/verify/"]`).first()).toBeVisible()
+    saveState({ voteId })
   })
 })

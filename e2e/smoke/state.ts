@@ -28,6 +28,8 @@ export type SmokeState = {
   members?: SmokeMember[]
   census?: { name: string; size: number }
   processId?: string
+  /** The receipt code of V2's vote. */
+  voteId?: string
 }
 
 const stateFile = join(tmpdir(), `${runPrefix}.json`)

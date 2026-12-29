@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 
 // Checklist order of docs/qa; any other checklist with smoke cases follows, by name.
-const CHECKLIST_ORDER = ['auth.md', 'census.md', 'voting.md', 'payg.md', 'oauth.md']
+const CHECKLIST_ORDER = ['auth.md', 'census.md', 'voting.md', 'payg.md', 'oauth.md', 'explorer.md']
 // `full` cases a run without an account starts with.
 const STARTERS = new Set(['A1', 'A2'])
 const CASE_HEADING = /^\*\*([A-Z]\d+)\. [^*]*\*\* `(smoke|full)`/gm
@@ -34,7 +34,9 @@ export const readChecklists = (docsDir) =>
 // Cases no workflow can run, with why.
 const HUMAN_ONLY = { G7: 'needs a person (Google sign-in)' }
 
-const TITLE_PATTERN = /^QA (\w+) \S+ · app ([0-9a-f]+) · api ([0-9a-f]+)/
+// `seq` is vocdoni-sequencer and `explorer` explorer-ng. vocdoni-infra's manifest-check parses this title.
+const TITLE_PATTERN =
+  /^QA (\w+) \S+ · app ([0-9a-f]+) · api ([0-9a-f]+)(?: · seq ([0-9a-f]+))?(?: · explorer ([0-9a-f]+))?/
 
 const caseId = (title) => title.match(/^([A-Z]\d+)\b/)?.[1]
 
@@ -107,12 +109,18 @@ const caseLine = (id, level, result, lts) => {
   return `- [ ] ${label} — failed: ${result.detail.replace(/`/g, "'")}`
 }
 
-const buildReport = ({ report, checklists, env, app, api, runUrl, promotion, date = new Date() }) => {
+const buildReport = ({ report, checklists, env, app, api, seq, explorer, runUrl, promotion, date = new Date() }) => {
   const results = collectResults(report)
   const lts = env.toLowerCase() === 'lts'
   const ENV = env.toUpperCase()
   const day = date.toISOString().slice(0, 10)
-  const title = `QA ${ENV} ${day} · app ${app.slice(0, 8)} · api ${api.slice(0, 8)}`
+  const title = [
+    `QA ${ENV} ${day}`,
+    `app ${app.slice(0, 8)}`,
+    `api ${api.slice(0, 8)}`,
+    ...(seq ? [`seq ${seq.slice(0, 8)}`] : []),
+    ...(explorer ? [`explorer ${explorer.slice(0, 8)}`] : []),
+  ].join(' · ')
 
   const lines = [
     '## Environment',
@@ -120,6 +128,8 @@ const buildReport = ({ report, checklists, env, app, api, runUrl, promotion, dat
     `- Env: ${ENV}`,
     `- App: \`${app}\``,
     `- API: \`${api}\``,
+    ...(seq ? [`- Sequencer: \`${seq}\``] : []),
+    ...(explorer ? [`- Explorer: \`${explorer}\``] : []),
     `- Run by: qa-smoke workflow ${runUrl}`,
     '',
     '## Scope',
@@ -159,22 +169,28 @@ const buildReport = ({ report, checklists, env, app, api, runUrl, promotion, dat
     const where = promotion ? ` (see the promotion PR: ${promotion})` : ''
     lines.push(`Run the \`full\` checklists in scope${where} and close this issue.`)
   } else {
-    lines.push('This issue stays open until a person runs the pending cases and closes it.')
+    lines.push(
+      'This issue stays open until a person runs the pending cases. Closing it as completed lets these commits reach LTS;',
+      'if a failure must not ship, close it as not planned.'
+    )
   }
   return { title, body: `${lines.join('\n')}\n`, failed }
 }
 
-const shaMatches = (a, b) => a.startsWith(b) || b.startsWith(a)
+// Two missing commits match; a missing one never matches a commit.
+const shaMatches = (a = '', b = '') => (a && b ? a.startsWith(b) || b.startsWith(a) : a === b)
 
 /** The open `qa-run` issue for the same environment and commits, if any (`gh issue list --json number,title`). */
-const findExisting = (issues, { env, app, api }) =>
+const findExisting = (issues, { env, app, api, seq, explorer }) =>
   issues.find(({ title }) => {
     const match = title.match(TITLE_PATTERN)
     return (
       !!match &&
       match[1].toLowerCase() === env.toLowerCase() &&
       shaMatches(match[2], app.toLowerCase()) &&
-      shaMatches(match[3], api.toLowerCase())
+      shaMatches(match[3], api.toLowerCase()) &&
+      shaMatches(match[4], seq.toLowerCase()) &&
+      shaMatches(match[5], explorer.toLowerCase())
     )
   })?.number
 
@@ -185,6 +201,8 @@ const main = () => {
       env: { type: 'string' },
       app: { type: 'string' },
       api: { type: 'string' },
+      seq: { type: 'string', default: '' },
+      explorer: { type: 'string', default: '' },
       'run-url': { type: 'string' },
       promotion: { type: 'string', default: '' },
       docs: { type: 'string', default: 'docs/qa' },
@@ -202,12 +220,17 @@ const main = () => {
   } catch (error) {
     console.error(`No readable report at ${values.results}: ${error.message}`)
   }
+  const checklists = readChecklists(values.docs)
+  // The cases come from the app commit: one without Explorer cases must not vouch for the Explorer.
+  if (!checklists.some(({ file }) => file === 'explorer.md')) values.explorer = ''
   const { title, body, failed } = buildReport({
     report,
-    checklists: readChecklists(values.docs),
+    checklists,
     env: values.env,
     app: values.app,
     api: values.api,
+    seq: values.seq,
+    explorer: values.explorer,
     runUrl: values['run-url'],
     promotion: values.promotion,
   })
