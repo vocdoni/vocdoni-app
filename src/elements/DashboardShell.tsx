@@ -1,5 +1,6 @@
 import { Flex } from '@chakra-ui/react'
 import React from 'react'
+import { HelpProvider } from '~components/Dashboard/Shell/HelpProvider'
 import { NavDrawer } from '~components/Dashboard/Shell/NavDrawer'
 import type { ShellNavigation } from '~components/Dashboard/Shell/navigation'
 import { ShellProvider } from '~components/Dashboard/Shell/ShellProvider'
@@ -8,7 +9,6 @@ import { TopBar } from '~components/Dashboard/Shell/TopBar'
 import AnnouncementBanner from '~components/Layout/AnnouncementBanner'
 import DemoBanner from '~components/Layout/DemoBanner'
 import { OrganizationGate } from '~components/Organization/OrganizationGate'
-import SupportChat from '~components/SupportChat'
 import { DashboardOutlet } from '~elements/DashboardOutlet'
 
 /**
@@ -17,19 +17,20 @@ import { DashboardOutlet } from '~elements/DashboardOutlet'
  */
 const DashboardShell: React.FC<{ navigation: ShellNavigation }> = ({ navigation }) => (
   <ShellProvider>
-    <Flex minH='dvh' w='full' bg='surface.canvas'>
-      <Sidebar navigation={navigation} />
-      <Flex flex='1 1 0' flexDirection='column' minW='0'>
-        <TopBar />
-        <DemoBanner />
-        <AnnouncementBanner />
-        <OrganizationGate>
-          <DashboardOutlet />
-        </OrganizationGate>
+    <HelpProvider>
+      <Flex minH='dvh' w='full' bg='surface.canvas'>
+        <Sidebar navigation={navigation} />
+        <Flex flex='1 1 0' flexDirection='column' minW='0'>
+          <TopBar />
+          <DemoBanner />
+          <AnnouncementBanner />
+          <OrganizationGate>
+            <DashboardOutlet />
+          </OrganizationGate>
+        </Flex>
+        <NavDrawer navigation={navigation} />
       </Flex>
-      <NavDrawer navigation={navigation} />
-      <SupportChat />
-    </Flex>
+    </HelpProvider>
   </ShellProvider>
 )
 

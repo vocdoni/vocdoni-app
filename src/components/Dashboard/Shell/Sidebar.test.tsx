@@ -3,12 +3,15 @@ import { LocalStorageKeys } from '~constants'
 import { Routes } from '~src/router/routes'
 import { fireEvent, render, screen, TestMemoryRouter, within } from '~src/test-utils'
 import { AddIcon, HomeIcon, VoteIcon } from '~theme/icons'
+import { HelpProvider } from './HelpProvider'
 import type { ShellNavigation } from './navigation'
 import { ShellProvider } from './ShellProvider'
 import { Sidebar } from './Sidebar'
 
 vi.mock('~components/ui/useIsMobile', () => ({ useIsDesktop: () => true, useIsMobile: () => false }))
 vi.mock('./SidebarAccount', () => ({ SidebarAccount: () => null }))
+vi.mock('~components/Auth/useAuth', () => ({ useAuth: () => ({ bearedFetch: vi.fn() }) }))
+vi.mock('~src/queries/account', () => ({ useProfile: () => ({ data: undefined }) }))
 vi.mock('~src/queries/members', () => ({ useMembersCount: () => ({ total: 340 }) }))
 vi.mock('~components/Account/SaasAccountProvider', () => ({
   useSaasAccount: () => ({ organization: { account: { name: { default: 'Ateneu de Vallnova' }, avatar: '' } } }),
@@ -30,7 +33,9 @@ const renderSidebar = (pathname: string = Routes.dashboard.base) =>
   render(
     <TestMemoryRouter initialEntries={[pathname]}>
       <ShellProvider>
-        <Sidebar navigation={navigation} />
+        <HelpProvider>
+          <Sidebar navigation={navigation} />
+        </HelpProvider>
       </ShellProvider>
     </TestMemoryRouter>
   )

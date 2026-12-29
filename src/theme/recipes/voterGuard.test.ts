@@ -80,7 +80,6 @@ const BUTTON_VARIANTS = [
   'chip',
   'disclosure',
   'danger',
-  'floating',
   'whatsapp',
 ]
 const BUTTON_SIZES = ['2xs', 'xs', 'sm', 'md', 'lg', 'xl', '2xl', 'cta', 'row']
@@ -179,7 +178,7 @@ const EXPECTED: Record<keyof typeof pinned, Record<string, string>> = {
     'variant=link-underline': '4d7025b5',
     'variant=text': 'b3a148a3',
     'variant=text-link': '78532725',
-    'variant=nav-item': '45a471cd',
+    'variant=nav-item': 'ed749169',
     'variant=menu-item': 'f6895d20',
     'variant=sheet-row': '0f046302',
     'variant=sheet-close': '5df32a8d',
@@ -189,7 +188,6 @@ const EXPECTED: Record<keyof typeof pinned, Record<string, string>> = {
     'variant=chip': '90e820f2',
     'variant=disclosure': 'e9987bf2',
     'variant=danger': 'b80dfb8d',
-    'variant=floating': '15ecd7dd',
     'variant=whatsapp': '91d3e013',
     'size=2xs': '5346cf1c',
     'size=xs': '5346cf1c',

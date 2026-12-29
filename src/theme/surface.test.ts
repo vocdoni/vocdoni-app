@@ -41,8 +41,6 @@ const ROLES: Record<string, Record<Mode, string>> = {
   'shadows.shadow.raised': { light: '{shadows.md}', dark: '{shadows.md}' },
   'shadows.shadow.raised.popover': { light: '{shadows.lg}', dark: '{shadows.lg}' },
   'shadows.shadow.raised.tooltip': { light: '{shadows.xs}', dark: '{shadows.xs}' },
-  'shadows.shadow.floating': { light: '{shadows.lg}', dark: '{shadows.lg}' },
-  'shadows.shadow.floating.panel': { light: '{shadows.xl}', dark: '{shadows.xl}' },
   'shadows.shadow.overlay': { light: '{shadows.lg}', dark: '{shadows.lg}' },
 }
 

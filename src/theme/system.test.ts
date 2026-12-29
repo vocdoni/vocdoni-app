@@ -538,15 +538,7 @@ describe('Fil roles', () => {
 
   it('draws depth as a 1px ring, with no blur or offset', () => {
     const ring = { base: '0 0 0 1px {colors.border.emphasized}' }
-    for (const name of [
-      'control',
-      'raised',
-      'raised.popover',
-      'raised.tooltip',
-      'overlay',
-      'floating',
-      'floating.panel',
-    ]) {
+    for (const name of ['control', 'raised', 'raised.popover', 'raised.tooltip', 'overlay']) {
       const token = system.tokens.getByName(`shadows.shadow.${name}`)
       expect(JSON.stringify(token?.extensions?.conditions), name).toMatch(/\{shadows\.|border\.emphasized/)
     }

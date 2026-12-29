@@ -19,4 +19,34 @@ export const Tooltip = defineSlotRecipe({
   base: {
     content: baseStyle,
   },
+  variants: {
+    variant: {
+      // A card held beside its anchor with an arrow towards it (the help nudge): raised like a menu, not inverted.
+      // Under the modal layer, so a dialog covers it.
+      callout: {
+        content: {
+          '--tooltip-bg': 'colors.surface.raised',
+          w: 'flyout.note',
+          maxW: 'flyout.note',
+          p: '0',
+          borderRadius: 'note',
+          color: 'fg',
+          fontSize: 'control',
+          fontWeight: 'normal',
+          lineHeight: '[1.4]',
+          boxShadow: 'shadow.raised.lifted',
+          zIndex: 'overlay',
+          overflow: 'visible',
+          _dark: { boxShadow: 'shadow.raised.lifted' },
+          _open: {
+            animationName: 'enter-from-start',
+            animationDuration: '[calc({durations.moderate} * 1.2)]',
+            animationTimingFunction: 'ease-out',
+          },
+        },
+        arrow: { '--arrow-size': 'calc({sizes.dot} + {sizes.0.5})' },
+        arrowTip: { borderColor: 'border.emphasized', borderTopWidth: 'hairline', borderStartWidth: 'hairline' },
+      },
+    },
+  },
 })

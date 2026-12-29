@@ -188,6 +188,13 @@ export const createAppSystem = (primaryColor?: string) => {
         colors: { ...semanticTokens.colors, ...ownFillSlots, brand: brandSemantic, accent },
       }),
       textStyles,
+      // A card that comes out of the control it is held beside (the help nudge).
+      keyframes: {
+        'enter-from-start': {
+          from: { opacity: 0, transform: 'translateX(-6px)' },
+          to: { opacity: 1, transform: 'none' },
+        },
+      },
       recipes,
       slotRecipes,
     },

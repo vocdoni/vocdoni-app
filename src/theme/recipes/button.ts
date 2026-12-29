@@ -36,6 +36,27 @@ const sizes: StyleMap = {
   '2xl': controlSize,
 }
 
+// A secondary offered inside a message panel ("Book a call"): 30px with 13px text from `lg`, the touch heights below.
+const asideSize = defineStyle({
+  ...controlSize,
+  h: { base: 'control.touch', md: 'control.tablet', lg: 'control.choice' },
+  px: '2.5',
+  textStyle: undefined,
+  fontSize: { base: 'item', md: 'md', lg: 'sm' },
+  lineHeight: 'moderate',
+})
+
+// A 24px icon button from `lg` with a 14px icon (a floating card's close); touch heights below.
+const miniHeight = { base: 'control.touch', md: 'control.tablet', lg: '6' } as const
+const miniSize = defineStyle({
+  h: miniHeight,
+  minW: miniHeight,
+  px: '0',
+  borderRadius: 'sm',
+  // Above the `Icon` recipe's specificity, as in `navSize`.
+  '& svg': { width: '3.5', height: '3.5' },
+})
+
 // A focus ring is an outline of the palette's ring colour, offset 1px from the control.
 const focusRing = defineStyle({
   // `outlineWidth` has no token category in Chakra: a bare 'focusRing' is dropped, so it is a reference.
@@ -226,6 +247,30 @@ const navItem = defineStyle({
   },
   // The collapsed sidebar: the icon alone, centred.
   '&[data-collapsed]': { justifyContent: 'center', px: '0' },
+  // A quiet accent dot at the row's end (`data-dot`), for something to look at; on the icon's corner, ringed with the
+  // sidebar's fill, once collapsed.
+  position: 'relative',
+  '& [data-dot]': {
+    position: 'absolute',
+    insetY: '0',
+    my: 'auto',
+    insetEnd: '2.5',
+    boxSize: 'dot',
+    borderRadius: 'full',
+    bg: 'accent.solid',
+    pointerEvents: 'none',
+    animationName: 'fade-in',
+    animationDuration: 'slow',
+    animationTimingFunction: 'ease-out',
+    _motionReduce: { animation: '[none]' },
+  },
+  '&[data-collapsed] [data-dot]': {
+    insetY: '[auto]',
+    top: '1',
+    my: '0',
+    insetEnd: '[calc({spacing.1} + {spacing.seam})]',
+    boxShadow: '[0 0 0 {borderWidths.thick} {colors.surface.sidebar}]',
+  },
 })
 
 // Full-width row of a popover menu.
@@ -440,32 +485,20 @@ const danger = defineStyle({
   _dark: { _hover: outline._hover, _expanded: outline._expanded },
 })
 
-// Round launcher pinned to a corner of the viewport (support chat).
-const floating = defineStyle({
+// The primary of a message composer: with nothing to send it is an empty ringed box, not the grey disabled fill.
+const compose = defineStyle({
   ...solid,
-  // Ink, not accent: Fil keeps blue for the one primary action of a screen.
-  bg: 'bg.inverted',
-  color: 'fg.inverted',
-  // `solid` paints its hover fill while open; the chat keeps the ink.
-  _expanded: { bg: 'bg.inverted' },
-  w: 'control.floating',
-  h: 'control.floating',
-  borderRadius: 'full',
-  boxShadow: 'shadow.floating',
-  transition: '[transform {durations.fast}]',
-  _hover: {
-    bg: 'bg.inverted/90',
-    transform: 'scale(1.06)',
+  _disabled: {
+    '&:not([data-loading])': { bg: 'transparent', color: 'fg.faint', opacity: '[1]', boxShadow: 'shadow.ring' },
+    '&[data-loading]': { opacity: '[1]', cursor: '[progress]' },
   },
-  // In dark the launcher is the raised grey with a control ring and ink icon, not a light disc.
-  _dark: {
-    bg: 'surface.raised',
-    color: 'fg',
-    boxShadow: 'shadow.control',
-    _hover: { bg: 'surface.raised' },
-  },
-  _active: { transform: 'scale(0.96)' },
-  _motionReduce: { transition: '[none]', _hover: { transform: 'none' }, _active: { transform: 'none' } },
+})
+
+// A small close button on a floating card: subtle ink, a fill under the pointer. Use at `size='mini'`.
+const dismiss = defineStyle({
+  bg: 'transparent',
+  color: 'fg.subtle',
+  _hover: { bg: 'state.hover.bg' },
 })
 
 // WhatsApp contact button, in the brand's own green.
@@ -597,7 +630,8 @@ export const Button = defineRecipe({
       disclosure,
       quiet,
       danger,
-      floating,
+      compose,
+      dismiss,
       whatsapp,
       'lang-tag': langTag,
       topbar,
@@ -605,7 +639,17 @@ export const Button = defineRecipe({
     // An open map, so the compound variants below can name Chakra's own sizes. `row` is the small action inside a
     // list row (a question's "Open"): 40px with 14px sides below `lg`, 28px with 10px sides and 13px text from `lg`.
     // `ballot` is the voter scale: see the voter page's section of docs/ui-guidelines.md.
-    size: { ...sizes, cta, row, nav: navSize, ballot, 'ballot-sm': ballotSm, tag } as StyleMap,
+    size: {
+      ...sizes,
+      cta,
+      row,
+      nav: navSize,
+      ballot,
+      'ballot-sm': ballotSm,
+      tag,
+      aside: asideSize,
+      mini: miniSize,
+    } as StyleMap,
     // Long labels wrap onto more lines instead of overflowing the button.
     multiline: {
       true: {

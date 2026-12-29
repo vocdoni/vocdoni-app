@@ -7,7 +7,6 @@ import { Routes } from '~routes'
 import {
   AddIcon,
   BillingIcon,
-  ChatIcon,
   DashboardIcon,
   HomeIcon,
   type IconType,
@@ -105,8 +104,6 @@ export const useAdminNavigation = (): ShellNavigation => {
             ]
           : [{ path: settings.base, end: false }],
       },
-      // A plain link until the help panel replaces it, never marked: the settings row already is on that page.
-      { id: 'help', label: t('menu.help', { defaultValue: 'Help' }), icon: ChatIcon, to: settings.support, match: [] },
     ],
   }
 }

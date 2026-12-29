@@ -1,5 +1,5 @@
 import { useLocalStorage } from '@uidotdev/usehooks'
-import { createContext, type PropsWithChildren, useContext, useState } from 'react'
+import { createContext, type PropsWithChildren, type RefObject, useContext, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
 import { useIsDesktop } from '~components/ui/useIsMobile'
 import { LocalStorageKeys } from '~constants'
@@ -11,6 +11,8 @@ export type Shell = {
   drawerOpen: boolean
   openDrawer: () => void
   closeDrawer: () => void
+  /** The top bar's menu button: where focus goes when what the drawer opened closes. */
+  menuButtonRef: RefObject<HTMLButtonElement | null>
 }
 
 const ShellContext = createContext<Shell | undefined>(undefined)
@@ -20,6 +22,7 @@ export const ShellProvider = ({ children }: PropsWithChildren) => {
   // The dashboard is client-only, so the screen is read on the first render and the sidebar never flashes expanded.
   const isDesktop = useIsDesktop({ ssr: false })
   const { pathname } = useLocation()
+  const menuButtonRef = useRef<HTMLButtonElement>(null)
   // The path the drawer was opened on: leaving it, or reaching `lg`, closes the drawer.
   const [openedOn, setOpenedOn] = useState<string>()
 
@@ -31,6 +34,7 @@ export const ShellProvider = ({ children }: PropsWithChildren) => {
     drawerOpen: openedOn !== undefined,
     openDrawer: () => setOpenedOn(pathname),
     closeDrawer: () => setOpenedOn(undefined),
+    menuButtonRef,
   }
 
   return <ShellContext.Provider value={shell}>{children}</ShellContext.Provider>

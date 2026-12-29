@@ -127,6 +127,9 @@ const radii = defineTokens.radii({
   '2xl': { value: '12px' },
   // The rounded ends of a 4px bar: a turnout track and its fill, a sheet's grab handle.
   bar: { value: '2px' },
+  // A message's bubble and the note beside the sidebar; the flyout panel.
+  note: { value: '8px' },
+  panel: { value: '10px' },
   full: { value: '9999px' },
 })
 
@@ -232,6 +235,13 @@ const sizes = defineTokens.sizes({
       tablet: { value: '264px' },
     },
   },
+  // A panel that flies out beside the control that opens it (help): its width and height, and the width of the note
+  // that offers it.
+  flyout: {
+    DEFAULT: { value: '360px' },
+    height: { value: '470px' },
+    note: { value: '260px' },
+  },
   // The status dot (7px).
   dot: { value: '7px' },
   // The four icon sizes (inline, control, feature, empty state). sm–lg are Chakra's Icon sizes, so
@@ -332,7 +342,7 @@ const sizes = defineTokens.sizes({
   search: { value: '330px' },
   // The column beside a list that filters it (ui/FacetList's rail): full width below `lg`.
   facets: { value: '220px' },
-  // Square controls drawn by recipes: the support chat launcher (button `floating`) and link `icon-button`.
+  // Square controls drawn by recipes: the voter page's taller button and link `icon-button`.
   control: {
     floating: { value: '44px' },
     'icon-link': { value: '30px' },

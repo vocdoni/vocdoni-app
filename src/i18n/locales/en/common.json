@@ -475,6 +475,29 @@
     "description": "Build, manage, and integrate secure, e2e verifiable elections with Vocdoni. A flexible platform for organizations, governments, and developers to power trusted digital voting and decision-making.",
     "title": "Vocdoni | Secure & verifiable voting infrastructure"
   },
+  "help": {
+    "ask_name": "Before we send that, what's your name?",
+    "book_call": "Book a call",
+    "confirmation": "Thanks. We have your message and will reply to {{email}}.",
+    "confirmation_generic": "Thanks. We have your message and will reply by email.",
+    "error": "Sorry, we couldn't send your message. Please try again.",
+    "greeting": "Hello, {{name}}. Tell us what you need in one message and we reply by email.",
+    "greeting_no_name": "Hello. Tell us what you need in one message and we reply by email.",
+    "message_label": "Your message",
+    "name_label": "Your name",
+    "not_now": "Not now",
+    "nudge_text": "Write to us and we reply by email.",
+    "nudge_title": "Need help?",
+    "placeholder": "Write your message…",
+    "retry": "Try again",
+    "row_nudge": "Help. Need help?",
+    "send": "Send",
+    "send_another": "Send another",
+    "sent": "Message sent",
+    "subtitle": "We reply by email",
+    "talk": "Prefer to talk?",
+    "title": "Vocdoni help"
+  },
   "home": {
     "support": {
       "btn_watch": "Schedule a call"
@@ -2326,33 +2349,6 @@
   "signup_title": "Sign up",
   "start_time": "Start time",
   "support": "Support",
-  "support_chat": {
-    "ask_name": "Before we send that — what's your name?",
-    "book_call": "Book a call",
-    "close_label": "Close support chat",
-    "confirmation": "Thanks, {{name}}! We've received your message and we'll get back to you at {{email}} as soon as possible.",
-    "confirmation_generic": "Thanks! We've received your message and we'll reply by email as soon as possible.",
-    "confirmation_no_name": "Thanks! We've received your message and we'll get back to you at {{email}} as soon as possible.",
-    "contact_options": "Prefer to talk? You can also book a call with our team or message us on WhatsApp.",
-    "error": "Sorry — we couldn't send your message. Please try again.",
-    "greeting": "Hi {{name}}, welcome to Vocdoni support!",
-    "greeting_intro": "If you need help with the platform, want to know how to start a vote, have a request for a voting process, or need support of any kind — describe it in a single message below and we'll get back to you by email.",
-    "greeting_no_name": "Hi there, welcome to Vocdoni support!",
-    "header_subtitle": "We'll get back to you by email",
-    "header_title": "Vocdoni Support",
-    "input_placeholder": "Describe your request…",
-    "launcher_label": "Open support chat",
-    "messages_label": "Support conversation",
-    "new_request": "Start a new request",
-    "new_request_prompt": "What else can we help you with?",
-    "retry": "Try again",
-    "send_hint": "When you're done, send with the send button or {{shortcut}}.",
-    "send_label": "Send message",
-    "sent_status": "Request sent — we'll reply by email",
-    "teaser": "Do you need help?",
-    "teaser_dismiss": "Dismiss",
-    "whatsapp": "Chat on WhatsApp"
-  },
   "team": {
     "actions": {
       "cancel_invitation": "Cancel Invitation",

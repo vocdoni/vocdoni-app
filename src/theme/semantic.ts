@@ -398,7 +398,7 @@ const colors = defineSemanticTokens.colors({
     },
   },
   dashboard: {
-    // The light grey tint of the support cards and the chat header, which sit on white panels; the sidebar
+    // The light grey tint of the support cards, which sit on white panels; the sidebar
     // itself reads `surface.sidebar`.
     menu: {
       value: {
@@ -546,15 +546,6 @@ const shadows = defineSemanticTokens.shadows({
           _light: '0 0 0 1px {colors.border.emphasized}, 0 0 0 4px rgb(255 255 255 / 0.9)',
           _dark: '{shadows.md}',
         },
-      },
-    },
-    // The support chat launcher and teaser bubble; `panel` is the open chat.
-    floating: {
-      DEFAULT: {
-        value: '{shadows.lg}',
-      },
-      panel: {
-        value: '{shadows.xl}',
       },
     },
     // Dialogs and drawers (Chakra's own)

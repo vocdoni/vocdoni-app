@@ -10,6 +10,7 @@ import { useIsInShell } from '~components/Dashboard/Shell/ShellProvider'
 import { Routes } from '~src/router/routes'
 import { isPublicPageNotFoundError } from '~src/ssr/public-pages'
 import { capturePosthogException } from '~utils/analytics'
+import { reportAppError } from '~utils/app-errors'
 import { getNotFoundReturnPath, NotFoundView } from './NotFound'
 
 export type ErrorViewProps = {
@@ -97,6 +98,11 @@ const Error = () => {
     // Only a new error is worth reporting, not a path change while it is shown.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [error])
+
+  const failed = inDashboard && !isNotFoundError(error)
+  useEffect(() => {
+    if (failed) reportAppError()
+  }, [error, failed])
 
   const returnPath = getNotFoundReturnPath({ isAuthenticated, pathname })
 

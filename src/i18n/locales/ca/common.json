@@ -480,6 +480,29 @@
     "description": "Crea, gestiona i integra eleccions segures i verificables d'extrem a extrem amb Vocdoni. Una plataforma flexible perquè organitzacions, governs i desenvolupadors impulsin la votació digital i la presa de decisions de confiança.",
     "title": "Vocdoni | Infraestructura de votació segura i verificable"
   },
+  "help": {
+    "ask_name": "Abans d'enviar-ho, com et dius?",
+    "book_call": "Programa una trucada",
+    "confirmation": "Gràcies. Hem rebut el missatge i et responem a {{email}}.",
+    "confirmation_generic": "Gràcies. Hem rebut el missatge i et responem per correu.",
+    "error": "Ho sentim, no hem pogut enviar el teu missatge. Torna-ho a provar.",
+    "greeting": "Hola, {{name}}. Explica'ns què necessites en un sol missatge i et responem per correu.",
+    "greeting_no_name": "Hola. Explica'ns què necessites en un sol missatge i et responem per correu.",
+    "message_label": "El teu missatge",
+    "name_label": "El teu nom",
+    "not_now": "Ara no",
+    "nudge_text": "Escriu-nos i et responem per correu.",
+    "nudge_title": "Necessites ajuda?",
+    "placeholder": "Escriu el teu missatge…",
+    "retry": "Torna-ho a provar",
+    "row_nudge": "Ajuda. Necessites ajuda?",
+    "send": "Envia",
+    "send_another": "Envia'n un altre",
+    "sent": "Missatge enviat",
+    "subtitle": "Et responem per correu",
+    "talk": "Prefereixes parlar?",
+    "title": "Ajuda de Vocdoni"
+  },
   "home": {
     "support": {
       "btn_watch": "Programa una trucada"
@@ -2443,33 +2466,6 @@
   "signup_title": "Crea un compte",
   "start_time": "Hora d'inici",
   "support": "Suport",
-  "support_chat": {
-    "ask_name": "Abans d'enviar-ho, com et dius?",
-    "book_call": "Programa una trucada",
-    "close_label": "Tanca el xat de suport",
-    "confirmation": "Gràcies, {{name}}! Hem rebut el teu missatge i et respondrem a {{email}} tan aviat com sigui possible.",
-    "confirmation_generic": "Gràcies! Hem rebut el teu missatge i et respondrem per correu electrònic tan aviat com sigui possible.",
-    "confirmation_no_name": "Gràcies! Hem rebut el teu missatge i et respondrem a {{email}} tan aviat com sigui possible.",
-    "contact_options": "Prefereixes parlar? També pots programar una trucada amb el nostre equip o escriure'ns per WhatsApp.",
-    "error": "Ho sentim, no hem pogut enviar el teu missatge. Torna-ho a provar.",
-    "greeting": "Hola, {{name}}! Et donem la benvinguda al suport de Vocdoni.",
-    "greeting_intro": "Si necessites ajuda amb la plataforma, vols saber com iniciar una votació, tens una petició sobre un procés de votació o necessites suport, descriu-ho en un únic missatge aquí sota i et respondrem per correu electrònic.",
-    "greeting_no_name": "Hola! Et donem la benvinguda al suport de Vocdoni.",
-    "header_subtitle": "Et respondrem per correu electrònic",
-    "header_title": "Suport de Vocdoni",
-    "input_placeholder": "Descriu la teva sol·licitud…",
-    "launcher_label": "Obre el xat de suport",
-    "messages_label": "Conversa de suport",
-    "new_request": "Nova sol·licitud",
-    "new_request_prompt": "En què més et podem ajudar?",
-    "retry": "Torna-ho a provar",
-    "send_hint": "Quan acabis, envia el missatge amb el botó d'enviar o {{shortcut}}.",
-    "send_label": "Envia el missatge",
-    "sent_status": "Sol·licitud enviada, et respondrem per correu electrònic",
-    "teaser": "Necessites ajuda?",
-    "teaser_dismiss": "Descarta",
-    "whatsapp": "Parla per WhatsApp"
-  },
   "team": {
     "actions": {
       "cancel_invitation": "Cancel·la la invitació",

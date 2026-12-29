@@ -2,7 +2,7 @@ import type { ShellNavigation } from '~components/Dashboard/Shell/navigation'
 import { LocalStorageKeys } from '~constants'
 import { Routes } from '~src/router/routes'
 import { act, fireEvent, render, screen, TestMemoryRouter, waitFor, within } from '~src/test-utils'
-import { AddIcon, ChatIcon, HomeIcon, VoteIcon } from '~theme/icons'
+import { AddIcon, HomeIcon, VoteIcon } from '~theme/icons'
 import DashboardShell from './DashboardShell'
 
 const mockUseIsDesktop = vi.fn(() => false)
@@ -35,7 +35,6 @@ vi.mock('~src/queries/account', () => ({
 
 vi.mock('~src/queries/members', () => ({ useMembersCount: () => ({ total: 340 }) }))
 
-vi.mock('~components/SupportChat', () => ({ default: () => null }))
 // The pending bar reads the data router's navigation, which the memory router here does not have
 vi.mock('~components/Layout/NavigationPendingBar', () => ({ NavigationPendingBar: () => null }))
 vi.mock('~components/Layout/AnnouncementBanner', () => ({ default: () => null }))
@@ -47,7 +46,7 @@ const navigation: ShellNavigation = {
     { id: 'home', label: 'Home', icon: HomeIcon, to: Routes.dashboard.base },
     { id: 'votes', label: 'Votes', icon: VoteIcon, to: Routes.dashboard.processes.base, count: 10 },
   ],
-  foot: [{ id: 'help', label: 'Help', icon: ChatIcon, to: Routes.dashboard.settings.support, match: [] }],
+  foot: [],
 }
 
 const Frame = ({ model = navigation }: { model?: ShellNavigation }) => (
@@ -104,7 +103,7 @@ describe('DashboardShell', () => {
     const nav = within(drawer).getByRole('navigation', { name: 'Main navigation' })
     expect(within(nav).getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page')
     expect(within(nav).getByRole('link', { name: /^Votes/ })).toHaveTextContent('10')
-    expect(within(nav).getByRole('link', { name: 'Help' })).toBeInTheDocument()
+    expect(within(nav).getByRole('button', { name: 'Help' })).toHaveAttribute('aria-haspopup', 'dialog')
 
     // Focus moves into the drawer once it traps it; only then does it listen for Escape.
     await waitFor(() => expect(drawer).toContainElement(document.activeElement as HTMLElement))

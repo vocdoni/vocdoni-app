@@ -14,11 +14,12 @@ const Bar = chakra('header', chromeBarRecipe)
  */
 export const TopBar = () => {
   const { t } = useTranslation()
-  const { drawerOpen, openDrawer } = useShell()
+  const { drawerOpen, openDrawer, menuButtonRef } = useShell()
 
   return (
     <Bar display={{ base: 'flex', lg: 'none' }} alignItems='center' h='dashboard.topbar' flexShrink={0} ps='1' pe='1.5'>
       <IconButton
+        ref={menuButtonRef}
         aria-label={t('menu.open', { defaultValue: 'Open the menu' })}
         aria-haspopup='dialog'
         aria-expanded={drawerOpen}

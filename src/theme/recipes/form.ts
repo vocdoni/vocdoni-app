@@ -124,6 +124,16 @@ export const textarea = defineRecipe({
     size: {
       sm: { ...mobileSafeFontSize, borderRadius: 'l2', px: '3', py: '2', minH: 'control.area' },
       md: { ...mobileSafeFontSize, borderRadius: 'l2', px: '3', py: '2', minH: 'control.area' },
+      // A two-line composer beside its send button: as tall as its rows, never dragged.
+      compact: {
+        ...mobileSafeFontSize,
+        borderRadius: 'l2',
+        px: '2.5',
+        py: 'chip',
+        minH: '0',
+        lineHeight: 'moderate',
+        resize: 'none',
+      },
     },
     variant: {
       outline: field,

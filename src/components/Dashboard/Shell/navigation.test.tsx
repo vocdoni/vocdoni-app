@@ -38,8 +38,7 @@ describe('useAdminNavigation', () => {
     expect(navigation.home).toEqual({ to: Routes.dashboard.base, label: 'Vocdoni, home' })
     expect(navigation.action).toMatchObject({ to: generatePath(Routes.processes.create), label: 'New vote' })
     expect(navigation.main.map((entry) => entry.label)).toEqual(['Home', 'Votes', 'Members'])
-    expect(navigation.foot.map((entry) => entry.label)).toEqual(['Billing', 'Organization and team', 'Help'])
-    expect(byId('help').to).toBe(Routes.dashboard.settings.support)
+    expect(navigation.foot.map((entry) => entry.label)).toEqual(['Billing', 'Organization and team'])
   })
 
   it('counts every vote and every member, reading the votes rarely', () => {
@@ -62,7 +61,7 @@ describe('useAdminNavigation', () => {
   it('shows billing only to who can see the wallet', () => {
     wallet.canView = false
 
-    expect(admin().foot.map((entry) => entry.id)).toEqual(['organization', 'help'])
+    expect(admin().foot.map((entry) => entry.id)).toEqual(['organization'])
   })
 })
 

@@ -480,6 +480,29 @@
     "description": "Crea, gestisci e integra elezioni sicure e verificabili end-to-end con Vocdoni. Una piattaforma flessibile per organizzazioni, governi e sviluppatori per un voto digitale e processi decisionali affidabili.",
     "title": "Vocdoni | Infrastruttura di voto sicura e verificabile"
   },
+  "help": {
+    "ask_name": "Prima di inviarlo, come ti chiami?",
+    "book_call": "Prenota una chiamata",
+    "confirmation": "Grazie. Abbiamo ricevuto il messaggio e ti risponderemo a {{email}}.",
+    "confirmation_generic": "Grazie. Abbiamo ricevuto il messaggio e ti risponderemo via email.",
+    "error": "Spiacenti, non è stato possibile inviare il tuo messaggio. Riprova.",
+    "greeting": "Ciao, {{name}}. Dicci di cosa hai bisogno in un solo messaggio e ti rispondiamo via email.",
+    "greeting_no_name": "Ciao. Dicci di cosa hai bisogno in un solo messaggio e ti rispondiamo via email.",
+    "message_label": "Il tuo messaggio",
+    "name_label": "Il tuo nome",
+    "not_now": "Non ora",
+    "nudge_text": "Scrivici e ti rispondiamo via email.",
+    "nudge_title": "Ti serve aiuto?",
+    "placeholder": "Scrivi il tuo messaggio…",
+    "retry": "Riprova",
+    "row_nudge": "Aiuto. Ti serve aiuto?",
+    "send": "Invia",
+    "send_another": "Inviane un altro",
+    "sent": "Messaggio inviato",
+    "subtitle": "Rispondiamo via email",
+    "talk": "Preferisci parlare?",
+    "title": "Aiuto di Vocdoni"
+  },
   "home": {
     "support": {
       "btn_watch": "Prenota una chiamata"
@@ -2443,33 +2466,6 @@
   "signup_title": "Iscriviti",
   "start_time": "Ora inizio",
   "support": "Supporto",
-  "support_chat": {
-    "ask_name": "Prima di inviarlo, come ti chiami?",
-    "book_call": "Prenota una chiamata",
-    "close_label": "Chiudi la chat di supporto",
-    "confirmation": "Grazie, {{name}}! Abbiamo ricevuto il tuo messaggio e ti risponderemo a {{email}} il prima possibile.",
-    "confirmation_generic": "Grazie! Abbiamo ricevuto il tuo messaggio e ti risponderemo via email il prima possibile.",
-    "confirmation_no_name": "Grazie! Abbiamo ricevuto il tuo messaggio e ti risponderemo a {{email}} il prima possibile.",
-    "contact_options": "Preferisci parlare? Puoi anche prenotare una chiamata con il nostro team o scriverci su WhatsApp.",
-    "error": "Siamo spiacenti, non siamo riusciti a inviare il tuo messaggio. Riprova.",
-    "greeting": "Ciao {{name}}, ti diamo il benvenuto al supporto di Vocdoni!",
-    "greeting_intro": "Se hai bisogno di aiuto con la piattaforma, vuoi sapere come avviare una votazione, hai una richiesta per un processo di voto o ti serve supporto, descrivilo in un unico messaggio qui sotto e ti risponderemo via email.",
-    "greeting_no_name": "Ciao, ti diamo il benvenuto al supporto di Vocdoni!",
-    "header_subtitle": "Ti risponderemo via email",
-    "header_title": "Supporto Vocdoni",
-    "input_placeholder": "Descrivi la tua richiesta…",
-    "launcher_label": "Apri la chat di supporto",
-    "messages_label": "Conversazione di supporto",
-    "new_request": "Nuova richiesta",
-    "new_request_prompt": "In cos'altro possiamo aiutarti?",
-    "retry": "Riprova",
-    "send_hint": "Quando hai finito, invia il messaggio con il pulsante di invio o {{shortcut}}.",
-    "send_label": "Invia messaggio",
-    "sent_status": "Richiesta inviata, ti risponderemo via email",
-    "teaser": "Hai bisogno di aiuto?",
-    "teaser_dismiss": "Ignora",
-    "whatsapp": "Scrivici su WhatsApp"
-  },
   "team": {
     "actions": {
       "cancel_invitation": "Annulla Invito",

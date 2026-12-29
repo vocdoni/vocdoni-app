@@ -35,6 +35,7 @@ import { Footnote } from './footnote'
 import { input, switchRecipe, textarea } from './form'
 import { listSlotRecipe } from './list'
 import { Menu } from './menu'
+import { MessagePanel } from './messagePanel'
 import { NativeSelect } from './nativeSelect'
 import { OrganizationDescription, OrganizationImage, OrganizationName } from './organization'
 import { Pagination, PaginationButton } from './pagination'
@@ -107,6 +108,7 @@ export const slotRecipes: Record<string, SlotRecipeDefinition> = {
   field: Field,
   list: listSlotRecipe,
   menu: Menu,
+  messagePanel: MessagePanel,
   nativeSelect: NativeSelect,
   pinInput: PinInput,
   popover: Popover,

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { CloseButton } from '~components/ui/CloseButton'
 import { CloseIcon } from '~theme/icons'
 import { BrandLink } from './BrandLink'
+import { DrawerHelp } from './HelpRow'
 import { NavList } from './NavList'
 import type { ShellNavigation } from './navigation'
 import { NewVoteButton } from './NewVoteButton'
@@ -54,8 +55,9 @@ export const NavDrawer = ({ navigation }: { navigation: ShellNavigation }) => {
           >
             {navigation.action && <NewVoteButton action={navigation.action} mt='2' mb='3' />}
             <NavList entries={navigation.main} flexShrink={0} />
-            {/* The help row mounts as this list's child. */}
-            <NavList entries={navigation.foot} mt='auto' flexShrink={0} />
+            <NavList entries={navigation.foot} mt='auto' flexShrink={0}>
+              <DrawerHelp />
+            </NavList>
           </Stack>
         </Drawer.Content>
       </Drawer.Positioner>

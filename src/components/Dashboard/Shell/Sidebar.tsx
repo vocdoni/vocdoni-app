@@ -2,6 +2,7 @@ import { chakra, Stack } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
 import { ChromeBar as chromeBarRecipe } from '~theme/recipes/chrome'
 import { BrandRow } from './BrandRow'
+import { SidebarHelp } from './HelpRow'
 import { NavList } from './NavList'
 import type { ShellNavigation } from './navigation'
 import { NewVoteButton } from './NewVoteButton'
@@ -41,8 +42,9 @@ export const Sidebar = ({ navigation }: { navigation: ShellNavigation }) => {
         <Stack flex='1' minH='0' overflowY='auto' gap='3' m='-1' p='1'>
           {navigation.action && <NewVoteButton action={navigation.action} />}
           <NavList entries={navigation.main} collapsed={collapsed} flexShrink={0} />
-          {/* The help row mounts as this list's child. */}
-          <NavList entries={navigation.foot} collapsed={collapsed} mt='auto' flexShrink={0} />
+          <NavList entries={navigation.foot} collapsed={collapsed} mt='auto' flexShrink={0}>
+            <SidebarHelp />
+          </NavList>
         </Stack>
         <SidebarAccount />
       </Stack>
