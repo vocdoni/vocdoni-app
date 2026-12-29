@@ -177,7 +177,7 @@ describe('VoteListRow content', () => {
 
     it('counts the members who identified, as its page does, and says nothing about who won', () => {
       renderRow(one, { results: served(205, 250) })
-      expect(screen.getByRole('article')).toHaveTextContent('1 question, 312 voters. 80% turnout.')
+      expect(screen.getByRole('article')).toHaveTextContent('1 question, 312 members. 80% turnout.')
       expect(screen.getByRole('article')).not.toHaveTextContent(/Yes|198|wins/)
     })
 
@@ -187,7 +187,7 @@ describe('VoteListRow content', () => {
       ['two questions together', two('together')],
     ])('is exact once it is known who took part: %s', (_, process) => {
       renderRow(process, { results: served(205, 250) })
-      expect(screen.getByRole('article')).toHaveTextContent('312 voters. 80% turnout.')
+      expect(screen.getByRole('article')).toHaveTextContent('312 members. 80% turnout.')
     })
 
     it.each([
@@ -196,19 +196,19 @@ describe('VoteListRow content', () => {
       ['no record of who identified', { results: served(205) }],
     ])('counts the votes for %s', (_, props) => {
       const { unmount } = renderRow(one, props)
-      expect(screen.getByRole('article')).toHaveTextContent('1 question, 312 voters. 66% turnout.')
+      expect(screen.getByRole('article')).toHaveTextContent('1 question, 312 members. 66% turnout.')
       unmount()
       // Where a voter may leave a question unvoted, the votes are only a floor.
       for (const process of [questionByQuestion, two('oneByOne'), two('together')]) {
         const row = renderRow(process, props)
-        expect(screen.getByRole('article')).toHaveTextContent('312 voters. At least 66% turnout.')
+        expect(screen.getByRole('article')).toHaveTextContent('312 members. At least 66% turnout.')
         row.unmount()
       }
     })
 
     it('waits for the results', () => {
       renderRow(one)
-      expect(screen.getByRole('article')).toHaveTextContent(/312 voters\.(?!.*turnout)/)
+      expect(screen.getByRole('article')).toHaveTextContent(/312 members\.(?!.*turnout)/)
     })
   })
 
@@ -216,7 +216,7 @@ describe('VoteListRow content', () => {
     const march10 = new Date(2026, 2, 10, 12)
     const closes = new Date(2026, 2, 12, 20).toISOString()
     renderRow(make({ startDate: new Date(2026, 2, 1).toISOString(), endDate: closes }), { now: march10 })
-    expect(screen.getByText('1 question, 312 voters. Closes Thursday 12 at 20:00.')).toBeInTheDocument()
+    expect(screen.getByText('1 question, 312 members. Closes Thursday 12 at 20:00.')).toBeInTheDocument()
   })
 
   it('reads a ready question-by-question vote as live on its day, with the month when it is not this one', () => {

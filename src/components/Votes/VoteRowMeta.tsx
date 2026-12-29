@@ -62,12 +62,12 @@ export const VoteRowMeta = ({ row, results, canManage, now }: VoteRowMetaProps) 
     size === undefined
       ? t('votes.list.meta_no_voters', { defaultValue: '{{questions}}.', questions })
       : t('votes.list.meta', {
-          defaultValue: '{{questions}}, {{voters}}.',
+          defaultValue: '{{questions}}, {{members}}.',
           questions,
-          voters: t('votes.list.meta_voters', {
+          members: t('votes.list.meta_members', {
             count: size,
-            defaultValue_one: '{{count, number}} voter',
-            defaultValue_other: '{{count, number}} voters',
+            defaultValue_one: '{{count, number}} member',
+            defaultValue_other: '{{count, number}} members',
           }),
         })
 
