@@ -13,6 +13,8 @@ export type Shell = {
   closeDrawer: () => void
   /** The top bar's menu button: where focus goes when what the drawer opened closes. */
   menuButtonRef: RefObject<HTMLButtonElement | null>
+  /** The sidebar, for what floats beside it but comes right after it in the tab order. */
+  sidebarRef: RefObject<HTMLElement | null>
 }
 
 const ShellContext = createContext<Shell | undefined>(undefined)
@@ -23,6 +25,7 @@ export const ShellProvider = ({ children }: PropsWithChildren) => {
   const isDesktop = useIsDesktop({ ssr: false })
   const { pathname } = useLocation()
   const menuButtonRef = useRef<HTMLButtonElement>(null)
+  const sidebarRef = useRef<HTMLElement>(null)
   // The path the drawer was opened on: leaving it, or reaching `lg`, closes the drawer.
   const [openedOn, setOpenedOn] = useState<string>()
 
@@ -35,6 +38,7 @@ export const ShellProvider = ({ children }: PropsWithChildren) => {
     openDrawer: () => setOpenedOn(pathname),
     closeDrawer: () => setOpenedOn(undefined),
     menuButtonRef,
+    sidebarRef,
   }
 
   return <ShellContext.Provider value={shell}>{children}</ShellContext.Provider>

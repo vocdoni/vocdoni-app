@@ -38,7 +38,7 @@ const renderAccount = (Account = SidebarAccount, env: Record<string, unknown> = 
     { appEnv: env }
   )
 
-const trigger = () => screen.getByRole('button', { name: 'Account: profile, language, appearance and sign out' })
+const trigger = () => screen.getByRole('button', { name: /^Account: profile, language, appearance and sign out\. / })
 
 const open = async () => {
   await userEvent.click(trigger())
@@ -80,14 +80,25 @@ describe('AccountMenu', () => {
     expect(trigger()).toHaveTextContent('Português BR')
     await open()
     expect(item(/^Language/)).toHaveTextContent('Português (Brasil)')
+    expect(item(/^Language/)).toHaveAttribute('aria-haspopup', 'menu')
   })
 
   it('keeps only the avatar once collapsed, with the name still said', () => {
     state.collapsed = true
     renderAccount()
 
-    expect(trigger()).toHaveTextContent('Marta Soler')
+    expect(trigger()).toHaveAccessibleName('Account: profile, language, appearance and sign out. Marta Soler')
     expect(trigger()).not.toHaveTextContent('Català')
+  })
+
+  it.each([
+    ['sidebar', SidebarAccount],
+    ['top bar', TopBarAccount],
+  ])('names the %s button after what it does and the person it shows', (_, Account) => {
+    renderAccount(Account)
+
+    expect(trigger()).toHaveAccessibleName(/^Account: .*\. Marta Soler/)
+    expect(trigger()).toHaveAttribute('aria-expanded', 'false')
   })
 
   it('links to the profile page', async () => {

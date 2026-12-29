@@ -86,9 +86,10 @@ const endVote = {
 }
 // The dashboard frame's triggers. From `lg` they are in the sidebar; below it, in the top bar and the drawer.
 const OPEN_MENU = [named('button', 'Open the menu', 'Obre el menú')]
-const ORGANIZATION = [named('button', 'Switch organization', "Canvia d'entitat")]
+// The organization's and the person's name follow what the button does.
+const ORGANIZATION = [['button', /^(Switch organization|Canvia d'entitat)\. /]]
 const ACCOUNT = [
-  named('button', 'Account: profile, language, appearance and sign out', 'Compte: perfil, idioma, aparença i sortir'),
+  ['button', /^(Account: profile, language, appearance and sign out|Compte: perfil, idioma, aparença i sortir)\. /],
 ]
 // A menu item in the dropdown, a button in the phone's sheet; its name ends with the current language.
 const LANGUAGE = [

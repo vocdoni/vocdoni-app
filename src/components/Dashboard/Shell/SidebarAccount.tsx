@@ -2,6 +2,7 @@ import { Avatar, Button, Text, VisuallyHidden } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
 import { AccountMenu } from './AccountMenu'
 import { useShell } from './ShellProvider'
+import { TriggerAction } from './TriggerAction'
 import { shortLanguageName, useLanguageChoices } from './useLanguageChoices'
 import { usePerson } from './usePerson'
 
@@ -21,15 +22,10 @@ export const SidebarAccount = () => {
       gutter={6}
       tooltip={collapsed ? person.name : undefined}
       trigger={
-        <Button
-          variant='account'
-          colorPalette='gray'
-          mt='seam'
-          data-collapsed={collapsed ? '' : undefined}
-          aria-label={t('account_menu.button', {
-            defaultValue: 'Account: profile, language, appearance and sign out',
-          })}
-        >
+        <Button variant='account' colorPalette='gray' mt='seam' data-collapsed={collapsed ? '' : undefined}>
+          <TriggerAction>
+            {t('account_menu.button', { defaultValue: 'Account: profile, language, appearance and sign out' })}
+          </TriggerAction>
           <Avatar.Root variant='person' aria-hidden>
             <Avatar.Fallback name={person.name} />
           </Avatar.Root>

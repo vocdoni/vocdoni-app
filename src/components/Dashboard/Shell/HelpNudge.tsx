@@ -3,6 +3,7 @@ import type { RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CloseButton } from '~components/ui/CloseButton'
 import { CloseIcon } from '~theme/icons'
+import { useShell } from './ShellProvider'
 
 // The bubble's edge sits 14px from the row; the positioner adds half the 9px arrow to the gutter.
 const GUTTER = 14 - 9 / 2
@@ -20,6 +21,7 @@ type HelpNudgeProps = {
  */
 export const HelpNudge = ({ rowRef, onOpen, onDismiss }: HelpNudgeProps) => {
   const { t } = useTranslation()
+  const { sidebarRef } = useShell()
   const styles = useSlotRecipe({ key: 'messagePanel' })()
 
   return (
@@ -33,7 +35,8 @@ export const HelpNudge = ({ rowRef, onOpen, onDismiss }: HelpNudgeProps) => {
       closeOnScroll={false}
       positioning={{ placement: 'right', gutter: GUTTER, getAnchorElement: () => rowRef.current }}
     >
-      <Portal>
+      {/* In the sidebar, outside the rows that scroll: the next tab stop after the account, a few from the row */}
+      <Portal container={sidebarRef}>
         <Tooltip.Positioner>
           <Tooltip.Content role='status'>
             <Tooltip.Arrow>

@@ -20,12 +20,22 @@ export type Organizations = {
   canCreate: boolean
 }
 
-/** The organizations the person can switch between, as the session sees them. */
-export const useOrganizations = (): Organizations => {
+const useMemberships = () => {
   const { data: profile } = useProfile()
   const { currentAddress } = useAuth()
-  const memberships = profile?.organizations ?? []
   const isSelected = (address: string) => !!currentAddress && sameAddress(address, currentAddress)
+  return { memberships: profile?.organizations ?? [], isSelected }
+}
+
+/** The person's membership of the selected organization. Unlike `useOrganizations`, it reads no organization's name. */
+export const useCurrentMembership = () => {
+  const { memberships, isSelected } = useMemberships()
+  return memberships.find(({ organization }) => isSelected(organization.address))
+}
+
+/** The organizations the person can switch between, as the session sees them. */
+export const useOrganizations = (): Organizations => {
+  const { memberships, isSelected } = useMemberships()
   // Managed organizations belong to an integrator's set and are reached from its Managed organizations page
   const listed = memberships.filter(({ organization }) => !organization.managedBy)
   const { data: names = {}, logos } = useOrganizationNames(listed.map(({ organization }) => organization.address))

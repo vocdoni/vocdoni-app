@@ -6,6 +6,7 @@ import { MembersNote } from './MembersNote'
 import { OrganizationSwitcher } from './OrganizationSwitcher'
 import { OrganizationTile, useOrganizationIdentity } from './OrganizationTile'
 import { useShell } from './ShellProvider'
+import { TriggerAction } from './TriggerAction'
 
 /** The sidebar's organization switcher: 44px high, only its tile and 32px once collapsed. */
 export const SidebarOrganization = () => {
@@ -18,12 +19,8 @@ export const SidebarOrganization = () => {
       gutter={6}
       tooltip={collapsed ? name : undefined}
       trigger={
-        <Button
-          variant='identity'
-          colorPalette='gray'
-          data-collapsed={collapsed ? '' : undefined}
-          aria-label={t('organization_menu.switch', { defaultValue: 'Switch organization' })}
-        >
+        <Button variant='identity' colorPalette='gray' data-collapsed={collapsed ? '' : undefined}>
+          <TriggerAction>{t('organization_menu.switch', { defaultValue: 'Switch organization' })}</TriggerAction>
           {name && <OrganizationTile name={name} logo={logo} />}
           {collapsed ? (
             <VisuallyHidden>{name}</VisuallyHidden>

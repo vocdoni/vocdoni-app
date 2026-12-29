@@ -8,7 +8,7 @@ import { useMembersCount, useMembersCounts } from '~src/queries/members'
 import { AddIcon } from '~theme/icons'
 import { MembersNote } from './MembersNote'
 import { OrganizationTile } from './OrganizationTile'
-import { type ListedOrganization, useOrganizations } from './useOrganizations'
+import { type ListedOrganization, useCurrentMembership, useOrganizations } from './useOrganizations'
 import { useSelectOrganization } from './useSelectOrganization'
 
 type OrganizationSwitcherProps = {
@@ -20,11 +20,13 @@ type OrganizationSwitcherProps = {
 /** The button that names the organization, and the menu (a sheet on a phone) that switches to another. */
 export const OrganizationSwitcher = (props: OrganizationSwitcherProps) => {
   const { t } = useTranslation()
+  const current = useCurrentMembership()
 
   return (
     <SheetMenu.Root
       label={t('organization_menu.title', { defaultValue: 'Your organizations' })}
       variant='identity'
+      initialFocus={current?.organization.address}
       {...props}
     >
       <OrganizationList />

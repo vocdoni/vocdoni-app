@@ -173,6 +173,66 @@ describe('SheetMenu', () => {
       await waitFor(() => expect(trigger()).toHaveFocus())
     })
 
+    // Enter acts on the highlighted item, so focus must not walk the links apart from it
+    it('keeps its links out of the tab order, and closes on Tab', async () => {
+      render(
+        <SheetMenu.Root label='Account' trigger={<button>Open account</button>}>
+          <SheetMenu.Item value='profile' asChild>
+            <a href='/profile'>Profile</a>
+          </SheetMenu.Item>
+          <SheetMenu.Links links={[{ value: 'terms', label: 'Terms', href: '/terms' }]} />
+        </SheetMenu.Root>
+      )
+      const menu = await open()
+      await waitFor(() => expect(menu).toHaveFocus())
+      for (const name of ['Profile', 'Terms'])
+        expect(screen.getByRole('menuitem', { name })).toHaveAttribute('tabindex', '-1')
+
+      await userEvent.tab()
+
+      await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument())
+      // A browser goes on to the next control of the page; user-event stops on the trigger
+      expect(trigger()).toHaveFocus()
+    })
+
+    it('starts on the asked item when a key opens it, and on none for a pointer', async () => {
+      render(
+        <SheetMenu.Root label='Account' trigger={<button>Open account</button>} initialFocus='second'>
+          <SheetMenu.Item value='first'>First</SheetMenu.Item>
+          <SheetMenu.Item value='second'>Second</SheetMenu.Item>
+        </SheetMenu.Root>
+      )
+      const menu = await open()
+      await waitFor(() => expect(screen.getByRole('menuitem', { name: 'Second' })).toHaveAttribute('data-highlighted'))
+      await waitFor(() => expect(menu).toHaveFocus())
+      await userEvent.keyboard('{Escape}')
+      await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument())
+
+      await userEvent.click(trigger())
+      const reopened = await screen.findByRole('menu')
+      await waitFor(() => expect(reopened).toHaveFocus())
+      await new Promise((resolve) => requestAnimationFrame(resolve))
+      expect(reopened.querySelector('[data-highlighted]')).toBeNull()
+    })
+
+    it('tells the trigger when focus comes back from a pointer, until it is left', async () => {
+      render(<Example />)
+      await userEvent.click(trigger())
+      await waitFor(() => expect(screen.getByRole('menu')).toHaveFocus())
+      expect(trigger()).toHaveAttribute('aria-expanded', 'true')
+      const account = screen.getByRole('menuitem', { name: 'My account' })
+      await userEvent.hover(account)
+      await new Promise((resolve) => requestAnimationFrame(resolve))
+      await userEvent.click(account)
+
+      await waitFor(() => expect(trigger()).toHaveFocus())
+      expect(trigger()).toHaveAttribute('data-pointer')
+      expect(trigger()).toHaveAttribute('aria-expanded', 'false')
+
+      await userEvent.tab()
+      expect(trigger()).not.toHaveAttribute('data-pointer')
+    })
+
     it('swaps views in place, moves the highlight into each, and goes back on Escape', async () => {
       const onPick = vi.fn()
       render(<Example onPick={onPick} />)

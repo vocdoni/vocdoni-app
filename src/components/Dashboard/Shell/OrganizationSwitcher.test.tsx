@@ -56,7 +56,7 @@ const renderSwitcher = (Switcher = SidebarOrganization) =>
     </TestMemoryRouter>
   )
 
-const trigger = () => screen.getByRole('button', { name: 'Switch organization' })
+const trigger = () => screen.getByRole('button', { name: /^Switch organization\. / })
 const open = async () => {
   await userEvent.click(trigger())
   const menu = await screen.findByRole('menu', { name: 'Your organizations' })
@@ -86,6 +86,26 @@ describe('OrganizationSwitcher', () => {
       if (!address) throw new Error('forbidden')
       return { members: [], pagination: { totalItems: state.totals[address] } }
     })
+  })
+
+  it.each([
+    ['sidebar', SidebarOrganization],
+    ['top bar', TopBarOrganization],
+  ])('names the %s button after what it does and the organization it shows', (_, Switcher) => {
+    renderSwitcher(Switcher)
+
+    expect(trigger()).toHaveAccessibleName(/^Switch organization\. .*Ateneu de Vallnova/)
+    expect(trigger()).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('starts on the current organization when a key opens it', async () => {
+    state.currentAddress = '0xCoral'
+    renderSwitcher()
+    trigger().focus()
+    await userEvent.keyboard('{Enter}')
+
+    await waitFor(() => expect(row(/Coral|0xcoral/)).toHaveAttribute('data-highlighted'))
+    expect(row(/Coral|0xcoral/)).toHaveAttribute('aria-checked', 'true')
   })
 
   it('lists the organizations, the current one checked, without the managed ones', async () => {

@@ -78,6 +78,7 @@ const AccountView = ({ person, onLanguages }: { person: Person; onLanguages: () 
           value='language'
           closeOnSelect={false}
           onSelect={onLanguages}
+          aria-haspopup='menu'
           trailing={
             <>
               <chakra.span lang={current?.code}>{current?.name}</chakra.span>

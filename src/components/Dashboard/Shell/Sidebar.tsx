@@ -15,10 +15,11 @@ const Rail = chakra('nav', chromeBarRecipe)
 /** The navigation from `lg`; CSS hides it below, so the first paint is right at every width. */
 export const Sidebar = ({ navigation }: { navigation: ShellNavigation }) => {
   const { t } = useTranslation()
-  const { collapsed } = useShell()
+  const { collapsed, sidebarRef } = useShell()
 
   return (
     <Rail
+      ref={sidebarRef}
       edge='end'
       aria-label={t('menu.main', { defaultValue: 'Main navigation' })}
       display={{ base: 'none', lg: 'flex' }}

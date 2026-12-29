@@ -141,6 +141,8 @@ const baseStyle = defineStyle({
   borderRadius: 'l2',
   borderWidth: '[0]',
   _focusVisible: focusRing,
+  // Focus given back after a pointer or a touch (ui/SheetMenu's trigger): no ring, which browsers would draw.
+  '&[data-pointer]': { outline: '[none]' },
   _currentPage: {
     fontWeight: 'bold',
     backgroundColor: 'state.current.bg',

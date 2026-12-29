@@ -53,7 +53,7 @@ export type SheetMenuRootProps = PropsWithChildren<{
   viewFocus?: string
   /** Given while a view has one to go back to: Escape calls it instead of closing. */
   onBack?: () => void
-  /** The `value` of the item that takes focus when the layer is mounted already open. */
+  /** The `value` of the item to start on when a key opens the dropdown, or when the layer is mounted already open. */
   initialFocus?: string
 }>
 
@@ -117,8 +117,20 @@ const keyboardMark = {
   onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
     if (/^(Arrow|Home|End|Page)/.test(event.key)) event.currentTarget.setAttribute('data-keyboard', '')
   },
-  onPointerMove: (event: PointerEvent<HTMLElement>) => event.currentTarget.removeAttribute('data-keyboard'),
-  onPointerDown: (event: PointerEvent<HTMLElement>) => event.currentTarget.removeAttribute('data-keyboard'),
+  onPointer: (event: PointerEvent<HTMLElement>) => event.currentTarget.removeAttribute('data-keyboard'),
+}
+
+// A pointer highlights nothing; a key starts on the asked item, once the machine has highlighted the first one
+const MenuOpenFocus = ({ target }: { target?: string }) => {
+  const menu = useMenuContext()
+  useEffect(() => {
+    if (!target) return
+    const frame = requestAnimationFrame(() => menu.setHighlightedValue(target))
+    return () => cancelAnimationFrame(frame)
+    // Only as the menu opens
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  return null
 }
 
 const SheetViewFocus = (props: Omit<ViewFocusProps, 'focus'>) => {
@@ -159,6 +171,24 @@ const Root = ({
   const triggerId = useId()
   const content = useRef<HTMLDivElement>(null)
   const [mountedOpen] = useState(open && !!initialFocus)
+  const getTrigger = () => document.getElementById(triggerId)
+  // How the trigger and the open layer were last used. Browsers draw a ring on the trigger as it gets focus back, also
+  // after a tap, so the trigger says it was one (`data-pointer`, see the button recipe) until it is left.
+  const [usedBy, setUsedBy] = useState<'key' | 'pointer'>()
+  const lastUse = { onKeyDown: () => setUsedBy('key'), onPointerDown: () => setUsedBy('pointer') }
+  const triggerProps = {
+    ...lastUse,
+    'aria-expanded': open,
+    'data-pointer': usedBy === 'pointer' ? '' : undefined,
+    onBlur: () => setUsedBy((last) => (last === 'pointer' ? undefined : last)),
+  }
+  // Tab leaves the menu from its trigger, as if it had never opened. Captured, because the machine stops the key.
+  const leaveOnTab = (event: KeyboardEvent<HTMLElement>) => {
+    if (event.key !== 'Tab') return
+    event.stopPropagation()
+    getTrigger()?.focus()
+    setOpen(false)
+  }
   // Both layers give focus back to the trigger as they close, so a chosen action waits until they have let go of it
   const pending = useRef<(() => void) | undefined>(undefined)
   const runPending = () => {
@@ -197,13 +227,17 @@ const Root = ({
               ? () => content.current?.querySelector<HTMLElement>(`[data-value="${initialFocus}"]`) ?? null
               : undefined
           }
-          finalFocusEl={mountedOpen ? () => document.getElementById(triggerId) : undefined}
+          // Looked up as it closes: a rotation swaps the layer, and with it the trigger's element. Leaving while still
+          // open, focus goes to the dropdown that takes over.
+          finalFocusEl={() => (open ? content.current : getTrigger())}
         >
-          <Drawer.Trigger asChild>{trigger}</Drawer.Trigger>
+          <Drawer.Trigger asChild {...triggerProps}>
+            {trigger}
+          </Drawer.Trigger>
           <Portal>
             <Drawer.Backdrop />
             <Drawer.Positioner>
-              <Drawer.Content aria-label={label} aria-labelledby=''>
+              <Drawer.Content aria-label={label} aria-labelledby='' {...lastUse}>
                 <Drawer.Body ref={content}>
                   {children}
                   <SheetViewFocus view={view} target={viewFocus} container={content} />
@@ -239,12 +273,29 @@ const Root = ({
           ids={{ trigger: triggerId }}
           positioning={{ placement: 'right' }}
         >
-          <Menu.Trigger asChild>{trigger}</Menu.Trigger>
+          <Menu.Trigger asChild {...triggerProps}>
+            {trigger}
+          </Menu.Trigger>
         </Tooltip>
         <Portal>
           <Menu.Positioner>
-            <Menu.Content ref={content} aria-label={label} aria-labelledby='' {...keyboardMark}>
+            <Menu.Content
+              ref={content}
+              aria-label={label}
+              aria-labelledby=''
+              onKeyDownCapture={leaveOnTab}
+              onKeyDown={(event) => {
+                lastUse.onKeyDown()
+                keyboardMark.onKeyDown(event)
+              }}
+              onPointerDown={(event) => {
+                lastUse.onPointerDown()
+                keyboardMark.onPointer(event)
+              }}
+              onPointerMove={keyboardMark.onPointer}
+            >
               {children}
+              <MenuOpenFocus target={usedBy === 'key' ? initialFocus : undefined} />
               <MenuViewFocus view={view} target={viewFocus} container={content} />
             </Menu.Content>
           </Menu.Positioner>
@@ -306,6 +357,8 @@ type ItemProps = {
   /** Drawn at the row's end: a value, a chevron. */
   trailing?: ReactNode
   'aria-label'?: string
+  /** Set on an item that swaps the view for another menu. */
+  'aria-haspopup'?: 'menu'
   children: ReactNode
 }
 
@@ -345,6 +398,8 @@ const Item = ({ value, onSelect, asChild, closeOnSelect = true, trailing, childr
       value={value}
       data-value={value}
       asChild={asChild}
+      // A link is a tab stop of its own, and focus on it would part from the highlight that Enter acts on
+      tabIndex={asChild ? -1 : undefined}
       closeOnSelect={closeOnSelect}
       onSelect={() => select(onSelect, closeOnSelect)}
       {...props}
@@ -558,7 +613,7 @@ const Links = ({ links }: { links: SheetMenuLink[] }) => {
         return layer === 'sheet' ? (
           anchor
         ) : (
-          <Menu.Item key={value} value={value} data-value={value} asChild>
+          <Menu.Item key={value} value={value} data-value={value} tabIndex={-1} asChild>
             {anchor}
           </Menu.Item>
         )

@@ -68,6 +68,8 @@ const rail = () => screen.getByLabelText('Main navigation')
 const row = () => within(rail()).getByRole('button', { name: /^Help/, hidden: true })
 const panel = () => screen.queryByRole('dialog', { name: 'Vocdoni help' })
 const bubble = () => screen.queryByText('Need help?')
+// The bubble floats in the sidebar, so its buttons are the tab stops after the sidebar's own
+const nudge = (name: string | RegExp) => within(rail()).getByRole('button', { name, hidden: true })
 const press = async (element: HTMLElement) => {
   await act(async () => {
     fireEvent.click(element)
@@ -242,7 +244,7 @@ describe('Help in the frame', () => {
   it('opens the panel from the bubble', async () => {
     await renderShell()
     await advance(30_000)
-    await press(screen.getByRole('button', { name: /^Need help\?/ }))
+    await press(nudge(/^Need help\?/))
 
     expect(panel()).toBeInTheDocument()
     expect(bubble()).not.toBeInTheDocument()
@@ -252,7 +254,7 @@ describe('Help in the frame', () => {
   it('stays quiet for the session after "Not now"', async () => {
     await renderShell()
     await advance(30_000)
-    await press(screen.getByRole('button', { name: 'Not now' }))
+    await press(nudge('Not now'))
 
     expect(bubble()).not.toBeInTheDocument()
     expect(row()).toHaveAccessibleName('Help')
