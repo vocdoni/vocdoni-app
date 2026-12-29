@@ -4,16 +4,11 @@ import { Routes } from '~src/router/routes'
 import { AllProviders } from '~src/test-utils'
 import { isCurrent, type NavEntry, useAdminNavigation, useIntegratorNavigation } from './navigation'
 
-const votes = vi.hoisted(() => ({ current: undefined as unknown[] | undefined, options: undefined as unknown }))
+const votes = vi.hoisted(() => ({ total: undefined as number | undefined }))
 const members = vi.hoisted(() => ({ total: undefined as number | undefined }))
 const wallet = vi.hoisted(() => ({ canView: true }))
 
-vi.mock('~queries/votes', () => ({
-  useOrganizationVotes: (options: unknown) => {
-    votes.options = options
-    return { data: votes.current }
-  },
-}))
+vi.mock('~queries/votes', () => ({ useVotesCount: () => ({ data: votes.total }) }))
 vi.mock('~queries/members', () => ({ useMembersCount: () => ({ total: members.total }) }))
 vi.mock('~queries/wallet', () => ({ useWalletAccess: () => ({ canView: wallet.canView }) }))
 
@@ -26,7 +21,7 @@ const current = (pathname: string) =>
     .map((entry) => entry.id)
 
 beforeEach(() => {
-  votes.current = [{}, {}, {}]
+  votes.total = 3
   members.total = 340
   wallet.canView = true
 })
@@ -41,20 +36,19 @@ describe('useAdminNavigation', () => {
     expect(navigation.foot.map((entry) => entry.label)).toEqual(['Billing', 'Organization and team'])
   })
 
-  it('counts every vote and every member, reading the votes rarely', () => {
+  it('counts every vote and every member', () => {
     expect(byId('votes').count).toBe(3)
     expect(byId('members').count).toBe(340)
-    expect(votes.options).toEqual({ refetchInterval: false, staleTime: 5 * 60_000 })
   })
 
   it('has no count while loading, after a failure or at zero', () => {
-    votes.current = undefined
+    votes.total = undefined
     members.total = 0
 
     expect(byId('votes').count).toBeUndefined()
     expect(byId('members').count).toBeUndefined()
 
-    votes.current = []
+    votes.total = 0
     expect(byId('votes').count).toBeUndefined()
   })
 

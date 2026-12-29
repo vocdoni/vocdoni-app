@@ -43,6 +43,8 @@ export const QueryKeys = {
       ['organizations', 'members', address, 'duplicates', lookup].filter(Boolean),
     // Every process of the organization, drafts included (the votes list loads them all).
     votes: (address?: string) => ['organizations', 'votes', address ?? null],
+    // How many of them there are. Under the list's key, so what makes the list stale does the same to it.
+    votesCount: (address?: string) => ['organizations', 'votes', address ?? null, 'count'],
     // Prefix of every votes list key: what a publish, a draft save or a status change invalidates.
     votesAll: ['organizations', 'votes'],
     groups: (address?: string) => ['organizations', 'groups', address].filter(Boolean),

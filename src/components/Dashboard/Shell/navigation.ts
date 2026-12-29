@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { generatePath, matchPath } from 'react-router'
 import { useMembersCount } from '~queries/members'
-import { useOrganizationVotes } from '~queries/votes'
+import { useVotesCount } from '~queries/votes'
 import { useWalletAccess } from '~queries/wallet'
 import { Routes } from '~routes'
 import {
@@ -39,12 +39,9 @@ export type ShellNavigation = {
 export const isCurrent = (entry: NavEntry, pathname: string): boolean =>
   (entry.match ?? [{ path: entry.to, end: true }]).some(({ path, end = true }) => !!matchPath({ path, end }, pathname))
 
-// The sidebar counts need no more than a rough freshness, and reading the votes walks every page of the list.
-const VOTES_COUNT_STALE_MS = 5 * 60_000
-
 export const useAdminNavigation = (): ShellNavigation => {
   const { t } = useTranslation()
-  const { data: votes } = useOrganizationVotes({ refetchInterval: false, staleTime: VOTES_COUNT_STALE_MS })
+  const { data: votes } = useVotesCount()
   const { total: members } = useMembersCount()
   const { canView: canViewWallet } = useWalletAccess()
   const { settings, processes, process, memberbase, base } = Routes.dashboard
@@ -75,8 +72,7 @@ export const useAdminNavigation = (): ShellNavigation => {
           { path: processes.base, end: false },
           { path: process, end: false },
         ],
-        // The votes page's "All" filter keeps every process, so its count is the length of the list.
-        count: votes?.length || undefined,
+        count: votes || undefined,
       },
       {
         id: 'members',
