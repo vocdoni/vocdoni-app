@@ -1148,7 +1148,7 @@ on('GET', '/processes/([0-9a-f]{24})/results', (m) => {
 })
 on('GET', '/processes/([0-9a-f]{24})/price', () => ({
   currency: 'eur',
-  // The final report of a published vote, not paid yet
+  // The results certificate of a published vote, not paid yet
   signedCertificatePaid: false,
   signedCertificateDueCents: 3900,
   lines: [

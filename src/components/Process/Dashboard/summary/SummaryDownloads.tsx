@@ -1,117 +1,179 @@
-import { Box, Button, Card, Flex, Icon, Text } from '@chakra-ui/react'
+import { Alert, Box, Button, Card, Flex, HStack, Icon, Link, Text } from '@chakra-ui/react'
 import { useElection } from '@vocdoni/react-components'
-import { useId, type ReactNode } from 'react'
-import { useTranslation } from 'react-i18next'
-import {
-  pendingResultsHint,
-  useVotingReportPdfDownload,
-} from '~components/Process/VotingReportPdf/VotingReportPdfButton'
+import { useId, useState, type ReactNode } from 'react'
+import { Trans, useTranslation } from 'react-i18next'
+import { useVotingReportPdfDownload } from '~components/Process/VotingReportPdf/VotingReportPdfButton'
+import { InlineLoader } from '~components/ui/Loader'
+import { StatusBadge } from '~components/ui/StatusBadge'
 import { WalletTopUpPayment } from '~components/Wallet/TopUp'
 import { useVoteText } from '~i18n/use-vote-text'
-import { DownloadFileIcon } from '~theme/icons'
+import { DownloadFileIcon, WarningIcon } from '~theme/icons'
 import { csvDialect, downloadTextFile, toCsv } from '~utils/csv'
-import { currency } from '~utils/numbers'
+import { currency, currencyExact } from '~utils/numbers'
 import { csvReady, questionTallies, resultsCsvRows, resultsFileName } from './results-csv'
 import { SummaryCardHeader } from './SummaryCardHeader'
 import { useReportPurchase } from './use-report-purchase'
 import type { SummaryModel } from './use-summary-model'
 
-type RowProps = { title: string; note: string; action: ReactNode }
+const Note = ({ children }: { children: ReactNode }) => (
+  <Text textStyle='body-sm' color='fg.subtle'>
+    {children}
+  </Text>
+)
 
-const DownloadRow = ({ title, note, action }: RowProps) => (
-  <Card.Body py='3'>
-    <Flex align='center' gap='3'>
-      <Box flex='1' minW='0'>
-        <Text fontWeight='medium-plus'>{title}</Text>
-        <Text textStyle='body-sm' color='fg.subtle'>
-          {note}
-        </Text>
-      </Box>
-      {action}
-    </Flex>
-  </Card.Body>
+const Waiting = ({ children }: { children: ReactNode }) => (
+  <HStack role='status' align='start'>
+    <InlineLoader />
+    <Text>{children}</Text>
+  </HStack>
+)
+
+const Problem = ({ status, children }: { status: 'warning' | 'error'; children: ReactNode }) => (
+  <Alert.Root status={status} layout='compact' role={status === 'error' ? 'alert' : 'status'}>
+    <Alert.Indicator>
+      <WarningIcon />
+    </Alert.Indicator>
+    <Alert.Description>{children}</Alert.Description>
+  </Alert.Root>
 )
 
 /**
- * "Download the results" on a closed vote (boards V4VoteManageAll, V4VoteOne): the tally as a CSV file and the final
- * report as a PDF, which is paid once per vote before it downloads.
+ * "Download the results" of a vote (board V4VoteCert): the tally as a CSV file, free, and the results certificate as a
+ * PDF, paid once per vote. Whoever manages the vote can buy it before it closes and download it once the tally is final.
  */
 export const SummaryDownloads = ({ model }: { model: SummaryModel }) => {
   const { t, i18n } = useTranslation()
   const { text } = useVoteText()
   const titleId = useId()
   const { results } = useElection()
-  const { election, state } = model
-  const pdf = useVotingReportPdfDownload(election)
-  const purchase = useReportPurchase(model, () => void pdf.download())
+  const { election, state, canManage } = model
+  const pdf = useVotingReportPdfDownload(election, { inlineError: true })
+  const purchase = useReportPurchase(model)
+  const [toppingUp, setToppingUp] = useState(false)
 
-  if (state !== 'closed') return null
+  const closed = state === 'closed'
+  if (!closed && !(canManage && (state === 'live' || state === 'paused'))) return null
 
-  const ready = csvReady(questionTallies(election, results))
+  const ready = closed && csvReady(questionTallies(election, results))
+  const isFinal = closed && !!pdf.report
+  const { paid, priceLoading, canPay, dueCents, balanceCents, step, topUp } = purchase
 
   const downloadCsv = () =>
     downloadTextFile(
       resultsFileName(text(election.title), election.id),
       // Written the way a spreadsheet in the reader's language opens it: separator and decimal mark.
-      toCsv(resultsCsvRows(election, results, t, text, model.canManage), csvDialect(i18n.language)),
+      toCsv(resultsCsvRows(election, results, t, text, canManage), csvDialect(i18n.language)),
       'text/csv'
     )
 
-  const reportNote = () => {
-    if (purchase.step === 'waiting') {
-      return t('votes.downloads.pdf.waiting', {
-        defaultValue: 'Confirming your top-up. The report downloads as soon as it is paid.',
-      })
-    }
-    if (purchase.step === 'timeout') {
-      return t('votes.downloads.pdf.timeout', {
-        defaultValue: 'We could not confirm your top-up yet. If you paid, try again in a few minutes.',
-      })
-    }
-    if (!pdf.report) return pendingResultsHint(t)
-    if (purchase.paid || purchase.priceLoading) return t('votes.downloads.pdf.note', { defaultValue: 'For an audit.' })
-    if (!purchase.canPay) {
-      return t('votes.downloads.pdf.admin_only', { defaultValue: 'Not paid yet. Only admins can pay for it.' })
-    }
-    if (purchase.dueCents === undefined) {
-      return t('votes.downloads.pdf.price_error', { defaultValue: 'We could not check whether it is paid.' })
-    }
-    return t('votes.downloads.pdf.price', {
-      defaultValue: 'For an audit. {{price}} from the wallet, VAT excluded.',
-      price: currency(purchase.dueCents),
-    })
-  }
+  // One slot for the button of every state, so buying does not drop the keyboard focus
+  let button: ReactNode = null
+  let badge: ReactNode = dueCents !== undefined && <Text textStyle='figure'>{currencyExact(dueCents)}</Text>
+  let lead: ReactNode = null
+  let foot: string | undefined
 
-  const reportAction = () => {
-    if (!purchase.paid && !purchase.priceLoading && purchase.canPay) {
-      if (purchase.dueCents === undefined) {
-        return (
-          <Button variant='outline' onClick={purchase.reloadPrice}>
-            {t('common.retry', { defaultValue: 'Try again' })}
-          </Button>
+  if (paid) {
+    badge = (
+      <StatusBadge colorPalette={isFinal && !pdf.failed ? 'success' : 'gray'}>
+        {isFinal && !pdf.failed
+          ? t('votes.downloads.pdf.ready', { defaultValue: 'Ready' })
+          : t('votes.downloads.pdf.paid', { defaultValue: 'Paid' })}
+      </StatusBadge>
+    )
+    if (!isFinal) {
+      lead = (
+        <Note>
+          {t('votes.downloads.pdf.paid_pending', { defaultValue: 'You can download it once the votes are counted.' })}
+        </Note>
+      )
+    } else {
+      if (pdf.isGenerating) {
+        lead = <Waiting>{t('votes.downloads.pdf.preparing', { defaultValue: 'Preparing the certificate.' })}</Waiting>
+      } else if (pdf.failed) {
+        lead = (
+          <Problem status='error'>
+            <Trans i18nKey='votes.downloads.pdf.failed'>
+              We could not generate your certificate.{' '}
+              <Link variant='inline' href={`mailto:${import.meta.env.VOCDONI_CONTACT_EMAIL}`}>
+                Contact us
+              </Link>
+              .
+            </Trans>
+          </Problem>
         )
       }
-      return (
-        <Button
-          variant='outline'
-          disabled={!pdf.report || !!purchase.topUp}
-          loading={purchase.step === 'buying' || purchase.step === 'waiting'}
-          onClick={purchase.pay}
-        >
-          {t('votes.downloads.pdf.pay', { defaultValue: 'Pay and download' })}
+      button = (
+        <Button loading={pdf.isGenerating} onClick={() => void pdf.download()}>
+          {!pdf.failed && <Icon as={DownloadFileIcon} />}
+          {pdf.failed
+            ? t('common.retry', { defaultValue: 'Try again' })
+            : t('votes.downloads.pdf.download', { defaultValue: 'Download the PDF' })}
         </Button>
       )
     }
-    return (
+  } else if (priceLoading) {
+    badge = <InlineLoader />
+  } else if (!canPay) {
+    foot = t('votes.downloads.pdf.admin_only', { defaultValue: 'Not paid yet. Only admins can pay for it.' })
+  } else if (dueCents === undefined) {
+    foot = t('votes.downloads.pdf.price_error', { defaultValue: 'We could not check whether it is paid.' })
+    button = (
+      <Button variant='outline' onClick={purchase.reloadPrice}>
+        {t('common.retry', { defaultValue: 'Try again' })}
+      </Button>
+    )
+  } else if (topUp) {
+    lead = (
+      <Problem status='warning'>
+        {t('votes.downloads.pdf.short', {
+          defaultValue: 'Your wallet has {{balance}}. You need {{shortfall}} more to buy the certificate.',
+          balance: currencyExact(dueCents - topUp.shortfallCents),
+          shortfall: currencyExact(topUp.shortfallCents),
+        })}
+      </Problem>
+    )
+    foot = t('votes.downloads.pdf.short_note', {
+      defaultValue: 'Nothing has been charged yet. The certificate is paid as soon as the top-up arrives.',
+    })
+    button = !toppingUp && (
+      <Button onClick={() => setToppingUp(true)}>
+        {t('votes.downloads.pdf.top_up', { defaultValue: 'Top up the wallet' })}
+      </Button>
+    )
+  } else {
+    if (step === 'waiting') {
+      lead = (
+        <Waiting>
+          {t('votes.downloads.pdf.waiting', {
+            defaultValue: 'Confirming your top-up. The certificate is paid as soon as it arrives.',
+          })}
+        </Waiting>
+      )
+    } else if (step === 'timeout') {
+      lead = (
+        <Problem status='warning'>
+          {t('votes.downloads.pdf.timeout', {
+            defaultValue: 'We could not confirm your top-up yet. If you paid, try again in a few minutes.',
+          })}
+        </Problem>
+      )
+    }
+    if (balanceCents !== undefined) {
+      foot = t('votes.downloads.pdf.balance', {
+        defaultValue: 'Paid from your wallet, which now has {{balance}}. VAT excluded.',
+        balance: currencyExact(balanceCents),
+      })
+    }
+    button = (
       <Button
-        variant='outline'
-        disabled={!pdf.report || !purchase.paid}
-        loading={pdf.isGenerating}
-        onClick={() => void pdf.download()}
-        aria-label={t('votes.downloads.pdf.action', { defaultValue: 'Download the final report in PDF' })}
+        variant={closed ? 'solid' : 'outline'}
+        loading={step === 'buying' || step === 'waiting'}
+        onClick={purchase.pay}
       >
-        <Icon as={DownloadFileIcon} />
-        PDF
+        {t('votes.downloads.pdf.buy', {
+          defaultValue: 'Buy the certificate for {{price}}',
+          price: currencyExact(dueCents),
+        })}
       </Button>
     )
   }
@@ -119,14 +181,27 @@ export const SummaryDownloads = ({ model }: { model: SummaryModel }) => {
   return (
     <Card.Root variant='frame' as='section' aria-labelledby={titleId}>
       <SummaryCardHeader id={titleId} title={t('votes.downloads.title', { defaultValue: 'Download the results' })} />
-      <DownloadRow
-        title={t('votes.downloads.csv.title', { defaultValue: 'Results in CSV' })}
-        note={
-          ready
-            ? t('votes.downloads.csv.note', { defaultValue: 'The result of each option, question by question.' })
-            : pendingResultsHint(t)
-        }
-        action={
+      {closed && !ready && !isFinal && (
+        <Card.Body py='3'>
+          <Waiting>
+            {t('votes.downloads.counting', {
+              defaultValue: 'The votes are being counted. This screen updates by itself.',
+            })}
+          </Waiting>
+        </Card.Body>
+      )}
+      <Card.Body py='3'>
+        <Flex align='center' gap='3'>
+          <Box flex='1' minW='0'>
+            <Text fontWeight='medium-plus'>{t('votes.downloads.csv.title', { defaultValue: 'Results in CSV' })}</Text>
+            <Note>
+              {ready
+                ? t('votes.downloads.csv.note', {
+                    defaultValue: 'The result of each option, question by question. Free.',
+                  })
+                : t('votes.downloads.csv.pending', { defaultValue: 'Available once the votes are counted.' })}
+            </Note>
+          </Box>
           <Button
             variant='outline'
             disabled={!ready}
@@ -136,31 +211,56 @@ export const SummaryDownloads = ({ model }: { model: SummaryModel }) => {
             <Icon as={DownloadFileIcon} />
             CSV
           </Button>
-        }
-      />
-      <DownloadRow
-        title={t('votes.downloads.pdf.title', { defaultValue: 'Final report in PDF' })}
-        note={reportNote()}
-        action={reportAction()}
-      />
-      {purchase.topUp && (
-        <Card.Body gap='4'>
-          <Text>
-            {t('votes.downloads.pdf.topup', {
-              defaultValue:
-                'Your wallet is {{shortfall}} short. Top it up with {{amount}} (VAT excluded) and the report is paid and downloaded.',
-              shortfall: currency(purchase.topUp.shortfallCents),
-              amount: currency(purchase.topUp.amountCents),
-            })}
+        </Flex>
+      </Card.Body>
+      <Card.Body gap='3'>
+        <Flex align='center' justify='space-between' gap='3'>
+          <Text fontWeight='medium-plus'>
+            {t('votes.downloads.pdf.title', { defaultValue: 'Results certificate' })}
           </Text>
-          <WalletTopUpPayment
-            amountCents={purchase.topUp.amountCents}
-            onStart={purchase.topUp.onStart}
-            onDone={purchase.topUp.onDone}
-            onBack={purchase.topUp.onBack}
-          />
-        </Card.Body>
-      )}
+          {badge}
+        </Flex>
+        {!paid && !topUp && (
+          <Note>
+            {t('votes.downloads.pdf.note', {
+              defaultValue: 'A PDF with the results and the details of the vote, made for audits.',
+            })}
+            {!isFinal && canPay && dueCents !== undefined && (
+              <>
+                {' '}
+                {t('votes.downloads.pdf.early', {
+                  defaultValue: 'You can buy it now and download it once the votes are counted.',
+                })}
+              </>
+            )}
+          </Note>
+        )}
+        {lead}
+        {button && <Flex>{button}</Flex>}
+        {foot && <Note>{foot}</Note>}
+        {topUp && toppingUp && (
+          <>
+            <Text>
+              {t('votes.downloads.pdf.top_up_amount', {
+                defaultValue: 'You will top up {{amount}}, VAT excluded.',
+                amount: currency(topUp.amountCents),
+              })}
+            </Text>
+            <WalletTopUpPayment
+              amountCents={topUp.amountCents}
+              onStart={topUp.onStart}
+              onDone={() => {
+                setToppingUp(false)
+                topUp.onDone()
+              }}
+              onBack={() => {
+                setToppingUp(false)
+                topUp.onBack()
+              }}
+            />
+          </>
+        )}
+      </Card.Body>
     </Card.Root>
   )
 }

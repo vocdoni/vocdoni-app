@@ -40,6 +40,7 @@ vi.mock('./use-clone-as-draft', () => ({ useCloneAsDraft: () => ({ cloneAsDraft,
 vi.mock('./CensusSearch', () => ({ CensusSearch: () => <div>CensusSearch</div> }))
 vi.mock('~queries/wallet', async (importOriginal) => ({
   ...(await importOriginal<typeof import('~queries/wallet')>()),
+  useWallet: () => ({ data: undefined }),
   useWalletAccess: () => ({ canView: canManage, canTopUp: canManage }),
 }))
 vi.mock('~queries/question-status', () => ({
@@ -457,7 +458,7 @@ describe('VoteSummary', () => {
       expect(screen.queryByText(/being counted/)).not.toBeInTheDocument()
     })
 
-    it('offers the results in CSV and the final report on a closed vote only', () => {
+    it('offers the results in CSV and the certificate once a vote closed', () => {
       const { unmount } = renderSummary(
         createProcess({
           addOns: { signedCertificate: true },
@@ -468,9 +469,10 @@ describe('VoteSummary', () => {
 
       expect(screen.getByRole('region', { name: 'Download the results' })).toBeInTheDocument()
       expect(screen.getByRole('button', { name: 'Download the results in CSV' })).toBeEnabled()
-      expect(screen.getByRole('button', { name: 'Download the final report in PDF' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Download the PDF' })).toBeInTheDocument()
       unmount()
 
+      canManage = false
       renderSummary(createProcess(), 184)
       expect(screen.queryByRole('region', { name: 'Download the results' })).not.toBeInTheDocument()
     })

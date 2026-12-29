@@ -10,6 +10,7 @@ const getPrice = vi.hoisted(() => vi.fn())
 const buySignedCertificate = vi.hoisted(() => vi.fn())
 const download = vi.hoisted(() => vi.fn())
 const access = vi.hoisted(() => ({ canTopUp: true }))
+const pdf = vi.hoisted((): Record<string, unknown> => ({}))
 
 vi.mock('@vocdoni/react-components', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@vocdoni/react-components')>()),
@@ -20,11 +21,11 @@ vi.mock('~src/providers/ApiClientProvider', async (importOriginal) => ({
   useApiClient: () => ({ client: { elections: { getPrice, buySignedCertificate } } }),
 }))
 vi.mock('~components/Process/VotingReportPdf/VotingReportPdfButton', () => ({
-  pendingResultsHint: () => 'pending',
-  useVotingReportPdfDownload: () => ({ report: {}, isGenerating: false, download }),
+  useVotingReportPdfDownload: () => ({ report: {}, isGenerating: false, failed: false, download, ...pdf }),
 }))
 vi.mock('~queries/wallet', () => ({
   WALLET_TOPUP_MIN_CENTS: 100,
+  useWallet: () => ({ data: { balanceCents: 5804 } }),
   useWalletAccess: () => ({ canView: true, ...access }),
 }))
 // The real payment needs Stripe: `submit` is where it may redirect away, `confirm` where it says the card was accepted
@@ -55,18 +56,19 @@ const model = (election: Record<string, unknown> = {}, overrides: Partial<Summar
 
 const unpaid = { signedCertificatePaid: false, signedCertificateDueCents: 3900, lines: [], totalCents: 0 }
 const short = (shortfallCents: number) => new VocdoniApiError(402, null, 'short', 40178, { shortfallCents })
-const payButton = () => screen.findByRole('button', { name: 'Pay and download' })
-const pdfButton = () => screen.getByRole('button', { name: 'Download the final report in PDF' })
+const payButton = () => screen.findByRole('button', { name: 'Buy the certificate for €39.00' })
+const pdfButton = () => screen.getByRole('button', { name: 'Download the PDF' })
 
 beforeEach(() => {
   getPrice.mockReset().mockResolvedValue(unpaid)
   buySignedCertificate.mockReset().mockResolvedValue({ amountCents: 3900, currency: 'eur' })
   download.mockReset()
   access.canTopUp = true
+  for (const key of Object.keys(pdf)) delete pdf[key]
   sessionStorage.clear()
 })
 
-describe('SummaryDownloads, final report', () => {
+describe('SummaryDownloads, results certificate', () => {
   it('downloads a paid report without buying it, even when no quote line says so', async () => {
     getPrice.mockResolvedValue({ ...unpaid, signedCertificatePaid: true, signedCertificateDueCents: undefined })
     render(<SummaryDownloads model={model()} />)
@@ -77,18 +79,17 @@ describe('SummaryDownloads, final report', () => {
     expect(buySignedCertificate).not.toHaveBeenCalled()
   })
 
-  it('says the price, then pays from the wallet and downloads', async () => {
+  it('says the price and the balance, then pays from the wallet and offers the download', async () => {
     render(<SummaryDownloads model={model()} />)
 
     const button = await payButton()
-    expect(screen.getByText('For an audit. €39 from the wallet, VAT excluded.')).toBeInTheDocument()
+    expect(screen.getByText('Paid from your wallet, which now has €58.04. VAT excluded.')).toBeInTheDocument()
     expect(buySignedCertificate).not.toHaveBeenCalled()
     fireEvent.click(button)
 
-    await waitFor(() => expect(download).toHaveBeenCalledTimes(1))
+    await waitFor(() => expect(pdfButton()).toBeEnabled())
     expect(buySignedCertificate).toHaveBeenCalledTimes(1)
     expect(buySignedCertificate).toHaveBeenCalledWith(ID)
-    expect(pdfButton()).toBeEnabled()
   })
 
   it('offers a top-up for the shortfall and pays once it is credited', async () => {
@@ -96,12 +97,16 @@ describe('SummaryDownloads, final report', () => {
     render(<SummaryDownloads model={model()} />)
 
     fireEvent.click(await payButton())
-    expect(await screen.findByText('top-up 2900')).toBeInTheDocument()
+    expect(
+      await screen.findByText('Your wallet has €10.00. You need €29.00 more to buy the certificate.')
+    ).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Top up the wallet' }))
+    expect(screen.getByText('top-up 2900')).toBeInTheDocument()
     fireEvent.click(screen.getByText('submit'))
     expect(isCertificatePending(ID)).toBe(true)
     fireEvent.click(screen.getByText('confirm'))
 
-    await waitFor(() => expect(download).toHaveBeenCalledTimes(1))
+    await waitFor(() => expect(pdfButton()).toBeEnabled())
     expect(buySignedCertificate).toHaveBeenCalledTimes(2)
     expect(isCertificatePending(ID)).toBe(false)
   })
@@ -111,7 +116,8 @@ describe('SummaryDownloads, final report', () => {
     render(<SummaryDownloads model={model()} />)
 
     fireEvent.click(await payButton())
-    expect(await screen.findByText('top-up 100')).toBeInTheDocument()
+    fireEvent.click(await screen.findByRole('button', { name: 'Top up the wallet' }))
+    expect(screen.getByText('top-up 100')).toBeInTheDocument()
     fireEvent.click(screen.getByText('submit'))
     fireEvent.click(screen.getByText('back'))
 
@@ -128,12 +134,12 @@ describe('SummaryDownloads, final report', () => {
 
     storePendingCertificate(ID)
     render(<SummaryDownloads model={model()} />)
-    await waitFor(() => expect(download).toHaveBeenCalledTimes(1))
+    await waitFor(() => expect(pdfButton()).toBeEnabled())
     expect(buySignedCertificate).toHaveBeenCalledTimes(1)
   })
 
   it.each([
-    [40175, { requiredCents: 3900, availableCents: 1000 }, /integrator wallet has €10, but the final report costs €39/],
+    [40175, { requiredCents: 3900, availableCents: 1000 }, /integrator wallet has €10, but the certificate costs €39/],
     [40183, undefined, /would exceed the spend cap/],
   ])('explains a managed organization its refusal (%s)', async (code, data, message) => {
     buySignedCertificate.mockRejectedValue(new VocdoniApiError(402, null, 'refused', code, data))
@@ -141,7 +147,7 @@ describe('SummaryDownloads, final report', () => {
 
     fireEvent.click(await payButton())
     expect(await screen.findByText(message)).toBeInTheDocument()
-    expect(download).not.toHaveBeenCalled()
+    expect(screen.queryByRole('button', { name: 'Download the PDF' })).not.toBeInTheDocument()
   })
 
   it('does not let a manager pay', async () => {
@@ -149,7 +155,7 @@ describe('SummaryDownloads, final report', () => {
     render(<SummaryDownloads model={model()} />)
 
     expect(await screen.findByText('Not paid yet. Only admins can pay for it.')).toBeInTheDocument()
-    expect(pdfButton()).toBeDisabled()
+    expect(screen.queryByRole('button', { name: /certificate|PDF/ })).not.toBeInTheDocument()
   })
 
   it('gives viewers a paid report without reading the price', () => {
@@ -173,5 +179,45 @@ describe('SummaryDownloads, final report', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: 'Try again' }))
     expect(await payButton()).toBeEnabled()
+  })
+
+  it.each(['live', 'paused'] as const)('sells it ahead on a %s vote, and holds the download', async (state) => {
+    pdf.report = null
+    render(<SummaryDownloads model={model({}, { state })} />)
+
+    fireEvent.click(await payButton())
+    expect(await screen.findByText('You can download it once the votes are counted.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Download the PDF' })).not.toBeInTheDocument()
+    expect(screen.queryByText(/being counted/)).not.toBeInTheDocument()
+  })
+
+  it('says a closed vote is still being counted', async () => {
+    pdf.report = null
+    render(<SummaryDownloads model={model()} />)
+
+    expect(screen.getByText(/being counted/)).toBeInTheDocument()
+    expect(await payButton()).toBeEnabled()
+  })
+
+  it.each([
+    ['canceled', true],
+    ['ready', true],
+    ['live', false],
+  ] as const)('does not show on a %s vote (manager: %s)', (state, canManage) => {
+    render(<SummaryDownloads model={model({}, { state, canManage })} />)
+
+    expect(screen.queryByRole('region', { name: 'Download the results' })).not.toBeInTheDocument()
+    expect(getPrice).not.toHaveBeenCalled()
+  })
+
+  it('explains a paid certificate that could not be generated, with a retry', () => {
+    pdf.failed = true
+    render(<SummaryDownloads model={model({ addOns: { signedCertificate: true } })} />)
+
+    expect(screen.getByRole('alert')).toHaveTextContent('We could not generate your certificate. Contact us.')
+    expect(screen.getByRole('link', { name: 'Contact us' })).toHaveAttribute('href', expect.stringMatching(/^mailto:/))
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(download).toHaveBeenCalledTimes(1)
+    expect(buySignedCertificate).not.toHaveBeenCalled()
   })
 })

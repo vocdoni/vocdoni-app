@@ -13,7 +13,7 @@ import {
   useBuySignedCertificate,
   walletShortfall,
 } from '~queries/signed-certificate'
-import { useWalletAccess, WALLET_TOPUP_MIN_CENTS } from '~queries/wallet'
+import { useWallet, useWalletAccess, WALLET_TOPUP_MIN_CENTS } from '~queries/wallet'
 import { isLegacyProcess } from '~src/types/voting-process'
 import type { SummaryModel } from './use-summary-model'
 
@@ -25,11 +25,14 @@ type Step =
   | { name: 'waiting' }
   | { name: 'timeout' }
 
+// The backend sells it from the publish on. A canceled vote has no results to certify.
+const SOLD_IN: ReadonlySet<SummaryModel['state']> = new Set(['live', 'paused', 'closed'])
+
 /**
- * Whether the final report of a closed vote is paid (the signed results certificate) and the steps to pay it: a debit
- * from the wallet, after a top-up when it is short. `onPaid` runs once a purchase made here goes through.
+ * Whether the results certificate of a vote is paid and the steps to pay it, before or after the vote closes: a debit
+ * from the wallet, after a top-up when it is short.
  */
-export const useReportPurchase = ({ election, canManage, state }: SummaryModel, onPaid: () => void) => {
+export const useReportPurchase = ({ election, canManage, state }: SummaryModel) => {
   const { t } = useTranslation()
   const toast = useToast()
   const queryClient = useQueryClient()
@@ -38,7 +41,7 @@ export const useReportPurchase = ({ election, canManage, state }: SummaryModel, 
   // A legacy vote is a read-only projection the backend cannot price or sell. The add-on is public in the process
   // read, so viewers, who cannot read the price, still get a paid report.
   const included = isLegacyProcess(election) || !!election.addOns?.signedCertificate
-  const { price, query } = useProcessPrice(state === 'closed' && canManage && !included ? election.id : null)
+  const { price, query } = useProcessPrice(SOLD_IN.has(state) && canManage && !included ? election.id : null)
   const [bought, setBought] = useState(false)
   const [step, setStep] = useState<Step>(() => ({ name: isCertificatePending(election.id) ? 'waiting' : 'idle' }))
 
@@ -47,14 +50,13 @@ export const useReportPurchase = ({ election, canManage, state }: SummaryModel, 
     setStep({ name: 'idle' })
     void queryClient.invalidateQueries({ queryKey: QueryKeys.process.price(election.id) })
     void queryClient.invalidateQueries({ queryKey: ['organizations', 'wallet'] })
-    onPaid()
   }
 
   const fail = (error: unknown) => {
     setStep({ name: 'idle' })
     toast({
       type: 'error',
-      title: t('votes.downloads.pdf.pay_error', { defaultValue: 'Could not pay for the final report' }),
+      title: t('votes.downloads.pdf.pay_error', { defaultValue: 'Could not pay for the certificate' }),
       description: certificatePaymentErrorMessage(t, error) ?? (error instanceof Error ? error.message : String(error)),
       ...paymentErrorToastOptions,
     })
@@ -91,9 +93,14 @@ export const useReportPurchase = ({ election, canManage, state }: SummaryModel, 
     return () => controller.abort()
   }, [step.name, election.id])
 
+  const paid = included || bought || price?.signedCertificatePaid === true
+  // A managed organization has no wallet of its own: it gets no balance here
+  const { data: wallet } = useWallet({ limit: 1, enabled: canPay && !paid && price !== undefined })
+
   return {
-    paid: included || bought || price?.signedCertificatePaid === true,
+    paid,
     canPay,
+    balanceCents: wallet?.balanceCents,
     dueCents: price?.signedCertificateDueCents,
     priceLoading: query.isLoading,
     reloadPrice: () => void query.refetch(),
@@ -107,6 +114,7 @@ export const useReportPurchase = ({ election, canManage, state }: SummaryModel, 
             amountCents: Math.max(step.shortfallCents, WALLET_TOPUP_MIN_CENTS),
             onStart: () => storePendingCertificate(election.id),
             onDone: () => setStep({ name: 'waiting' }),
+            // Back to the buy button: the wallet may have been topped up elsewhere
             onBack: () => {
               clearPendingCertificate()
               setStep({ name: 'idle' })

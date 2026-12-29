@@ -132,9 +132,10 @@ The request and response types are in `@vocdoni/api-types` (`ProcessQuote`, `Pro
   and reopens only in that census view (none: the members list); the checkout's "Back to members" returns there. It is
   cleared on use, on cancel, on logout and on organization switch. A full-page redirect loses it. Import and the
   add-to-census dialog do not keep theirs.
-- **Final report of a closed vote** (`useReportPurchase` and `SummaryDownloads.tsx` in
-  `src/components/Process/Dashboard/summary/`): the PDF downloads only once the signed certificate is paid
-  (`signedCertificatePaid`, never the quote line). Paying debits the wallet at once; a 40178 offers a top-up of
+- **Results certificate** (`useReportPurchase` and `SummaryDownloads.tsx` in
+  `src/components/Process/Dashboard/summary/`): the PDF downloads only once the certificate is paid
+  (`signedCertificatePaid`, never the quote line) and the tally is final. It can be bought from the publish on, except
+  for a canceled vote. The browser builds the PDF and nothing signs it, so the copy never calls it signed. Paying debits the wallet at once; a 40178 offers a top-up of
   `shortfallCents`, and the purchase, which the backend debits once, is retried until the webhook credits it. A redirect
   returns to `/admin/process/:id/return/:sessionId` and resumes only with the `signed-certificate-pending` snapshot, so
   a link cannot spend the wallet. Legacy votes cannot be sold and stay free.
