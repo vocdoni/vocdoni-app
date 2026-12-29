@@ -17,7 +17,10 @@ jobs:
   build-dev:
     name: Build (dev)
     runs-on: ubuntu-22.04
-    environment: develop
+    # Secrets only: the job deploys nothing, so it leaves no deployment on the PR.
+    environment:
+      name: develop
+      deployment: false
     if: >
       (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/hotfix/'))) ||
       (github.event_name == 'pull_request' && (github.base_ref == 'main' || startsWith(github.base_ref, 'hotfix/')))
@@ -55,7 +58,10 @@ jobs:
   build-stg:
     name: Build (stg)
     runs-on: ubuntu-22.04
-    environment: stage
+    # Secrets only: the job deploys nothing, so it leaves no deployment on the PR.
+    environment:
+      name: stage
+      deployment: false
     # Only run for pushes/PRs to d/** branches
     if: >
       (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/d/')) ||
