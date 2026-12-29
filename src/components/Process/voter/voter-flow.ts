@@ -148,7 +148,7 @@ export type VoterLocalState = {
   landed: Record<string, Answer>
   /** The SDK's sentence for the last failed cast; kept by the flow because a poll resets the form's errors. */
   castError: string | null
-  /** The last failed cast could not learn whether its votes landed (the SDK's `errors.vote_unconfirmed`). */
+  /** The last failed cast could not learn whether its votes landed (the SDK's `outcome_unknown` code). */
   castUnconfirmed: boolean
   /** When the last failed cast was refused (ms epoch), for `lateCastOf`. */
   castFailedAt: number | null
@@ -559,7 +559,7 @@ export const castOutcomeOf = ({
   heldBefore: boolean
   onChainBefore: boolean
   onChainNow: boolean
-  /** The SDK's sentence says the outcome is unknown (`errors.vote_unconfirmed`). */
+  /** The SDK's error code says the outcome is unknown (`outcome_unknown`). */
   unconfirmed: boolean
 }): CastOutcome => {
   if (relayed) return 'landed'
