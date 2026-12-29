@@ -172,7 +172,7 @@ const linkUnderline = defineStyle({
   textDecoration: 'underline',
 })
 
-// Reads as the text around it: no box, the parent's line height (support chat teaser).
+// Reads as the text around it: no box, the parent's line height. The base of `text-link` and `text-action`.
 const text = defineStyle({
   h: 'auto',
   minW: '0',
@@ -610,7 +610,6 @@ export const Button = defineRecipe({
       subtle,
       link,
       'link-underline': linkUnderline,
-      text,
       'text-link': textLink,
       'text-action': textAction,
       'nav-item': navItem,

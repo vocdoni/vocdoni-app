@@ -119,7 +119,7 @@ describe('DashboardShell', () => {
     expect(within(drawer).getByRole('link', { name: 'Vocdoni, home' })).toHaveAttribute('href', Routes.dashboard.base)
     expect(within(drawer).getByRole('link', { name: 'New vote' })).toHaveAttribute('href', '/admin/processes/create')
     expect(within(drawer).queryByText('Ateneu de Vallnova')).not.toBeInTheDocument()
-    expect(within(drawer).queryByRole('button', { name: /Marta|User menu/ })).not.toBeInTheDocument()
+    expect(within(drawer).queryByRole('button', { name: /Marta|^Account:/ })).not.toBeInTheDocument()
   })
 
   it('has no new vote in the drawer of an app without that action', async () => {

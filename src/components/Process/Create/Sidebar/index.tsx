@@ -37,8 +37,6 @@ export const CreateSidebar = ({ draftId }: { draftId?: string | null }) => {
         )}
       </SidebarContents>
 
-      {/* Bottom room for the floating support chat launcher (bottom-right, over
-          this panel), so it never covers the last settings. */}
       <SidebarContents flex='1' overflowY='auto' pb='24'>
         <SidebarSubtitle>
           <Trans i18nKey='process_create.basic_configuration'>Basic Configuration</Trans>
