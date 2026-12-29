@@ -5,7 +5,7 @@ import { CloseIcon } from '~theme/icons'
 import { BrandLink } from './BrandLink'
 import { DrawerHelp } from './HelpRow'
 import { NavList } from './NavList'
-import type { ShellNavigation } from './navigation'
+import { type ShellNavigation, useFootReady } from './navigation'
 import { NewVoteButton } from './NewVoteButton'
 import { useShell } from './ShellProvider'
 
@@ -13,6 +13,7 @@ import { useShell } from './ShellProvider'
 export const NavDrawer = ({ navigation }: { navigation: ShellNavigation }) => {
   const { t } = useTranslation()
   const { drawerOpen, closeDrawer } = useShell()
+  const footReady = useFootReady()
 
   return (
     <Drawer.Root
@@ -55,9 +56,11 @@ export const NavDrawer = ({ navigation }: { navigation: ShellNavigation }) => {
           >
             {navigation.action && <NewVoteButton action={navigation.action} mt='2' mb='3' />}
             <NavList entries={navigation.main} flexShrink={0} />
-            <NavList entries={navigation.foot} mt='auto' flexShrink={0}>
-              <DrawerHelp />
-            </NavList>
+            {footReady && (
+              <NavList entries={navigation.foot} mt='auto' flexShrink={0}>
+                <DrawerHelp />
+              </NavList>
+            )}
           </Stack>
         </Drawer.Content>
       </Drawer.Positioner>

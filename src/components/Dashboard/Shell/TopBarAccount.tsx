@@ -8,7 +8,19 @@ import { usePerson } from './usePerson'
 export const TopBarAccount = () => {
   const { t } = useTranslation()
   const person = usePerson()
-  if (!person) return null
+
+  const button = (
+    <Button variant='account' colorPalette='gray' aria-haspopup='menu' disabled={!person}>
+      <TriggerAction>
+        {t('account_menu.button', { defaultValue: 'Account: profile, language, appearance and sign out' })}
+      </TriggerAction>
+      <Avatar.Root variant='person' aria-hidden>
+        {person && <Avatar.Fallback name={person.name} />}
+      </Avatar.Root>
+      {person && <VisuallyHidden>{person.name}</VisuallyHidden>}
+    </Button>
+  )
+  if (!person) return button
 
   return (
     <AccountMenu
@@ -17,17 +29,7 @@ export const TopBarAccount = () => {
       placement='bottom-end'
       // 50px from the top of the screen, as the board places it
       gutter={2.5}
-      trigger={
-        <Button variant='account' colorPalette='gray' aria-haspopup='menu'>
-          <TriggerAction>
-            {t('account_menu.button', { defaultValue: 'Account: profile, language, appearance and sign out' })}
-          </TriggerAction>
-          <Avatar.Root variant='person' aria-hidden>
-            <Avatar.Fallback name={person.name} />
-          </Avatar.Root>
-          <VisuallyHidden>{person.name}</VisuallyHidden>
-        </Button>
-      }
+      trigger={button}
     />
   )
 }

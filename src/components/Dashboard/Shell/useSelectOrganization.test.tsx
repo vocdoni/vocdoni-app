@@ -32,6 +32,10 @@ const userLevelKeys = [
 
 const organizationKeys = [
   organizationQueryKeys.organization(previous),
+  // Another one the switcher had listed, and what hangs from the chosen one's record.
+  organizationQueryKeys.organization('0xlisted'),
+  [...organizationQueryKeys.organization(next.address), 'detail'],
+  QueryKeys.organization.members(next.address),
   QueryKeys.organization.elections(previous),
   QueryKeys.organization.members(previous),
   QueryKeys.organization.wallet(previous, 1, 10),
@@ -71,6 +75,17 @@ describe('useSelectOrganization', () => {
     // Listing the offending keys makes a failure name them.
     expect(organizationKeys.filter((key) => queryClient.getQueryData(key) !== undefined)).toEqual([])
     expect(userLevelKeys.filter((key) => queryClient.getQueryData(key) === undefined)).toEqual([])
+  })
+
+  it('keeps the chosen organization’s own record, so its name is there at once', async () => {
+    const { queryClient, select } = setup()
+    queryClient.setQueryData(organizationQueryKeys.organization(next.address), { address: next.address })
+
+    await act(() => select(next))
+
+    expect(queryClient.getQueryData(organizationQueryKeys.organization(next.address))).toEqual({
+      address: next.address,
+    })
   })
 
   it('selects the organization, re-resolves the address and lands on the right private root', async () => {

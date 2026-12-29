@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { generatePath, matchPath } from 'react-router'
+import { useAuth } from '~components/Auth/useAuth'
+import { useProfile } from '~queries/account'
 import { useMembersCount } from '~queries/members'
 import { useVotesCount } from '~queries/votes'
 import { useWalletAccess } from '~queries/wallet'
@@ -38,6 +40,16 @@ export type ShellNavigation = {
 
 export const isCurrent = (entry: NavEntry, pathname: string): boolean =>
   (entry.match ?? [{ path: entry.to, end: true }]).some(({ path, end = true }) => !!matchPath({ path, end }, pathname))
+
+/**
+ * False until what decides the foot's rows is known: the profile (Billing) and the selected organization (Help). They
+ * are anchored to the bottom, so the foot is drawn at once and whole rather than pushed up row by row.
+ */
+export const useFootReady = (): boolean => {
+  const { isAuthLoading } = useAuth()
+  const { isLoading } = useProfile()
+  return !isAuthLoading && !isLoading
+}
 
 export const useAdminNavigation = (): ShellNavigation => {
   const { t } = useTranslation()

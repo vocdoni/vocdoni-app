@@ -12,7 +12,38 @@ export const SidebarAccount = () => {
   const { collapsed } = useShell()
   const { current } = useLanguageChoices()
   const person = usePerson()
-  if (!person) return null
+
+  const button = (
+    <Button
+      variant='account'
+      colorPalette='gray'
+      mt='seam'
+      disabled={!person}
+      data-collapsed={collapsed ? '' : undefined}
+    >
+      <TriggerAction>
+        {t('account_menu.button', { defaultValue: 'Account: profile, language, appearance and sign out' })}
+      </TriggerAction>
+      <Avatar.Root variant='person' aria-hidden>
+        {person && <Avatar.Fallback name={person.name} />}
+      </Avatar.Root>
+      {person && collapsed && <VisuallyHidden>{person.name}</VisuallyHidden>}
+      {person && !collapsed && (
+        <>
+          <Text as='span' data-part='name' textStyle='control' truncate>
+            {person.name}
+          </Text>
+          {current && (
+            <Text as='span' data-part='note' textStyle='caption' lang={current.code} whiteSpace='nowrap'>
+              {shortLanguageName(current)}
+            </Text>
+          )}
+        </>
+      )}
+    </Button>
+  )
+  // The empty row keeps its place until the profile arrives: the list over it is anchored to the bottom
+  if (!person) return button
 
   return (
     <AccountMenu
@@ -21,30 +52,7 @@ export const SidebarAccount = () => {
       placement='top-start'
       gutter={6}
       tooltip={collapsed ? person.name : undefined}
-      trigger={
-        <Button variant='account' colorPalette='gray' mt='seam' data-collapsed={collapsed ? '' : undefined}>
-          <TriggerAction>
-            {t('account_menu.button', { defaultValue: 'Account: profile, language, appearance and sign out' })}
-          </TriggerAction>
-          <Avatar.Root variant='person' aria-hidden>
-            <Avatar.Fallback name={person.name} />
-          </Avatar.Root>
-          {collapsed ? (
-            <VisuallyHidden>{person.name}</VisuallyHidden>
-          ) : (
-            <>
-              <Text as='span' data-part='name' textStyle='control' truncate>
-                {person.name}
-              </Text>
-              {current && (
-                <Text as='span' data-part='note' textStyle='caption' lang={current.code} whiteSpace='nowrap'>
-                  {shortLanguageName(current)}
-                </Text>
-              )}
-            </>
-          )}
-        </Button>
-      }
+      trigger={button}
     />
   )
 }

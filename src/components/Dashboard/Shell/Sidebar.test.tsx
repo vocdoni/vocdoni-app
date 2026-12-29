@@ -9,12 +9,29 @@ import { ShellProvider } from './ShellProvider'
 import { Sidebar } from './Sidebar'
 
 vi.mock('~components/ui/useIsMobile', () => ({ useIsDesktop: () => true, useIsMobile: () => false }))
-vi.mock('./SidebarAccount', () => ({ SidebarAccount: () => null }))
-vi.mock('~components/Auth/useAuth', () => ({ useAuth: () => ({ bearedFetch: vi.fn() }) }))
-vi.mock('~src/queries/account', () => ({ useProfile: () => ({ data: undefined }) }))
-vi.mock('~src/queries/members', () => ({ useMembersCount: () => ({ total: 340 }) }))
+const profile = { firstName: 'Marta', lastName: 'Soler', email: 'marta@example.test', organizations: [] }
+const loading = { profile: false, auth: false, organization: false }
+
+vi.mock('~components/Auth/useAuth', () => ({
+  useAuth: () => ({
+    bearedFetch: vi.fn(),
+    isAuthLoading: loading.auth,
+    currentAddress: loading.auth ? undefined : '0xabc',
+  }),
+}))
+vi.mock('~src/queries/account', () => ({
+  useProfile: () => ({ data: loading.profile ? undefined : profile, isLoading: loading.profile }),
+}))
+vi.mock('~src/queries/members', () => ({ useMembersCount: () => ({ total: loading.organization ? undefined : 340 }) }))
 vi.mock('~components/Account/SaasAccountProvider', () => ({
-  useSaasAccount: () => ({ organization: { account: { name: { default: 'Ateneu de Vallnova' }, avatar: '' } } }),
+  useSaasAccount: () => ({
+    isLoading: loading.organization,
+    // Its name is empty, not missing, until it is read
+    organization: {
+      address: '0xabc',
+      account: { name: { default: loading.organization ? '' : 'Ateneu de Vallnova' }, avatar: '' },
+    },
+  }),
 }))
 
 const newVote = generatePath(Routes.processes.create)
@@ -26,27 +43,30 @@ const navigation: ShellNavigation = {
     { id: 'home', label: 'Home', icon: HomeIcon, to: Routes.dashboard.base },
     { id: 'votes', label: 'Votes', icon: VoteIcon, to: Routes.dashboard.processes.base, count: 10 },
   ],
-  foot: [],
+  foot: [{ id: 'organization', label: 'Organization and team', icon: HomeIcon, to: Routes.dashboard.settings.base }],
 }
 
-const renderSidebar = (pathname: string = Routes.dashboard.base) =>
-  render(
-    <TestMemoryRouter initialEntries={[pathname]}>
-      <ShellProvider>
-        <HelpProvider>
-          <Sidebar navigation={navigation} />
-        </HelpProvider>
-      </ShellProvider>
-    </TestMemoryRouter>
-  )
+const Frame = ({ pathname = Routes.dashboard.base }: { pathname?: string }) => (
+  <TestMemoryRouter initialEntries={[pathname]}>
+    <ShellProvider>
+      <HelpProvider>
+        <Sidebar navigation={navigation} />
+      </HelpProvider>
+    </ShellProvider>
+  </TestMemoryRouter>
+)
+const renderSidebar = (pathname?: string) => render(<Frame pathname={pathname} />)
 
 // jsdom applies the base styles, where the sidebar is display:none, so every query includes hidden elements.
 const rail = () => screen.getByLabelText('Main navigation')
 const link = (name: string | RegExp) => within(rail()).getByRole('link', { name, hidden: true })
-const button = (name: string) => within(rail()).getByRole('button', { name, hidden: true })
+const button = (name: string | RegExp) => within(rail()).getByRole('button', { name, hidden: true })
 
 describe('Sidebar', () => {
-  beforeEach(() => localStorage.clear())
+  beforeEach(() => {
+    localStorage.clear()
+    Object.assign(loading, { profile: false, auth: false, organization: false })
+  })
 
   it('names the logo link after its destination', () => {
     renderSidebar()
@@ -73,6 +93,34 @@ describe('Sidebar', () => {
 
     fireEvent.click(button('Show the menu'))
     expect(localStorage.getItem(LocalStorageKeys.DashboardMenuReduced)).toBe('false')
+  })
+
+  it('keeps the place of the organization and the account while they load, and offers no menu yet', () => {
+    Object.assign(loading, { profile: true, organization: true })
+    const { rerender } = renderSidebar()
+
+    expect(button(/^Switch organization\./)).toBeDisabled()
+    expect(button(/^Account: /)).toBeDisabled()
+
+    Object.assign(loading, { profile: false, organization: false })
+    rerender(<Frame />)
+    expect(button(/^Switch organization\. .*Ateneu de Vallnova/)).toBeEnabled()
+    expect(button(/^Account: .*Marta Soler/)).toBeEnabled()
+  })
+
+  // Anchored to the bottom: a row that came later would push the others up
+  it.each(['profile', 'auth'] as const)('draws the foot at once, not before the %s is known', (missing) => {
+    loading[missing] = true
+    const { rerender } = renderSidebar()
+    const foot = () => [
+      within(rail()).queryByRole('link', { name: 'Organization and team', hidden: true }),
+      within(rail()).queryByRole('button', { name: 'Help', hidden: true }),
+    ]
+    expect(foot()).toEqual([null, null])
+
+    loading[missing] = false
+    rerender(<Frame />)
+    expect(foot()).not.toContain(null)
   })
 
   it('names collapsed rows by their label alone, with no count', () => {

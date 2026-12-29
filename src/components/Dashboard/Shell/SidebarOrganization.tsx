@@ -4,7 +4,7 @@ import { useMembersCount } from '~src/queries/members'
 import { ChevronsUpDownIcon } from '~theme/icons'
 import { MembersNote } from './MembersNote'
 import { OrganizationSwitcher } from './OrganizationSwitcher'
-import { OrganizationTile, useOrganizationIdentity } from './OrganizationTile'
+import { OrganizationTile, TilePlaceholder, useOrganizationIdentity, WordPlaceholder } from './OrganizationTile'
 import { useShell } from './ShellProvider'
 import { TriggerAction } from './TriggerAction'
 import { useCurrentMembership } from './useOrganizations'
@@ -13,7 +13,7 @@ import { useCurrentMembership } from './useOrganizations'
 export const SidebarOrganization = () => {
   const { t } = useTranslation()
   const { collapsed } = useShell()
-  const { name, logo } = useOrganizationIdentity()
+  const { name, logo, isLoading } = useOrganizationIdentity()
   const membership = useCurrentMembership()
 
   return (
@@ -21,8 +21,9 @@ export const SidebarOrganization = () => {
       gutter={6}
       tooltip={collapsed ? name : undefined}
       trigger={
-        <Button variant='identity' colorPalette='gray' data-collapsed={collapsed ? '' : undefined}>
+        <Button variant='identity' colorPalette='gray' disabled={isLoading} data-collapsed={collapsed ? '' : undefined}>
           <TriggerAction>{t('organization_menu.switch', { defaultValue: 'Switch organization' })}</TriggerAction>
+          {isLoading && <TilePlaceholder />}
           {name && <OrganizationTile name={name} logo={logo} />}
           {collapsed ? (
             <VisuallyHidden>{name}</VisuallyHidden>
@@ -30,7 +31,7 @@ export const SidebarOrganization = () => {
             <>
               <Stack as='span' gap='0' flex='1' minW='0'>
                 <Text as='span' textStyle='identity-name' truncate>
-                  {name}
+                  {isLoading ? <WordPlaceholder w='32' /> : name}
                 </Text>
                 {!membership?.isIntegrator && <MembersLine />}
               </Stack>
@@ -44,12 +45,16 @@ export const SidebarOrganization = () => {
 }
 
 const MembersLine = () => {
-  const { total } = useMembersCount()
-  if (total === undefined) return null
+  const { total, isError } = useMembersCount()
+  if (total === undefined && isError) return null
 
   return (
     <Text as='span' textStyle='identity-note' color='fg.subtle' truncate>
-      <MembersNote count={total} figure={<Text as='span' textStyle='figure' />} />
+      {total === undefined ? (
+        <WordPlaceholder w='20' />
+      ) : (
+        <MembersNote count={total} figure={<Text as='span' textStyle='figure' />} />
+      )}
     </Text>
   )
 }

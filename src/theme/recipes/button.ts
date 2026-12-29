@@ -141,8 +141,6 @@ const baseStyle = defineStyle({
   borderRadius: 'l2',
   borderWidth: '[0]',
   _focusVisible: focusRing,
-  // Focus given back after a pointer or a touch (ui/SheetMenu's trigger): no ring, which browsers would draw.
-  '&[data-pointer]': { outline: '[none]' },
   _currentPage: {
     fontWeight: 'bold',
     backgroundColor: 'state.current.bg',
@@ -333,6 +331,13 @@ const sheetIdentity = defineStyle({
   _icon: { color: 'fg' },
 })
 
+// The two buttons below open a ui/SheetMenu, which marks focus given back after a pointer or a touch: no ring, which
+// browsers would draw. They are only disabled while who they name loads, and their placeholder says so, not a fade.
+const menuTrigger = {
+  '&[data-pointer]': { outline: '[none]' },
+  _disabled: { opacity: 'opaque', cursor: '[progress]' },
+} as const
+
 // The button that names whose frame this is and opens the picker. Below `lg` (the top bar) it is bare and takes the
 // current fill while open; from `lg` (the sidebar) it is a ringed control that does not change when open.
 const identity = defineStyle({
@@ -344,6 +349,7 @@ const identity = defineStyle({
   boxShadow: { base: '[none]', lg: 'shadow.control' },
   _expanded: { bg: { base: 'state.current.bg', lg: 'surface.control' } },
   '& > svg': { color: 'fg.subtle' },
+  ...menuTrigger,
 })
 
 // The button that names who is signed in and opens their menu. Below `lg` (the top bar) it is a round target around
@@ -356,6 +362,7 @@ const account = defineStyle({
   _expanded: { bg: { base: 'state.current.bg', lg: 'transparent' } },
   '& [data-part=name]': { flex: '1', minW: '0', fontWeight: 'medium' },
   '& [data-part=note]': { color: 'fg.subtle' },
+  ...menuTrigger,
 })
 
 // The way back from a view of a bottom sheet, standing where the title was.

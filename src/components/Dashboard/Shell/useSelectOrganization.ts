@@ -1,4 +1,5 @@
 import { type Query, useQueryClient } from '@tanstack/react-query'
+import { organizationQueryKeys } from '@vocdoni/react-providers'
 import { useNavigate } from 'react-router'
 import { useAuth } from '~components/Auth/useAuth'
 import { LocalStorageKeys } from '~components/Auth/useAuthProvider'
@@ -23,6 +24,12 @@ const USER_LEVEL_QUERY_KEYS: readonly (readonly unknown[])[] = [
 const isUserLevelQuery = ({ queryKey }: Query) =>
   USER_LEVEL_QUERY_KEYS.some((prefix) => prefix.every((part, index) => queryKey[index] === part))
 
+// The record its name and logo come from, exactly: what hangs from the same prefix goes with the rest.
+const isRecordOf = ({ queryKey }: Query, address: string) => {
+  const record = organizationQueryKeys.organization(address)
+  return queryKey.length === record.length && record.every((part, index) => queryKey[index] === part)
+}
+
 /**
  * Switches the active organization app-wide: points signerAddress at the given org, drops the
  * previous organization's queries, re-resolves the active org address and navigates to the
@@ -37,8 +44,11 @@ export const useSelectOrganization = () => {
   // `isIntegrator` comes from the membership wrapper (UserRole), not the organization itself.
   return async (organization: Organization, isIntegrator: boolean = false) => {
     localStorage.setItem(LocalStorageKeys.SignerAddress, organization.address)
-    // Keep the user-level queries so the switch does not refetch the profile and replay the boot.
-    queryClient.removeQueries({ predicate: (query) => !isUserLevelQuery(query) })
+    // Keep the user-level queries so the switch does not refetch the profile and replay the boot, and the chosen
+    // organization's own record, which the switcher has just shown.
+    queryClient.removeQueries({
+      predicate: (query) => !isUserLevelQuery(query) && !isRecordOf(query, organization.address),
+    })
     queryClient.getMutationCache().clear()
     // re-resolve the active organization address for the new selection
     await refreshAddresses()
