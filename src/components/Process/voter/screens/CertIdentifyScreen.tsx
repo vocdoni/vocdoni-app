@@ -24,8 +24,8 @@ type CertIdentifyValues = { terms: boolean; contact: string }
 
 /**
  * The screen's step, from the certificate sign-in on this page: `start` (the terms and the certificate button), `redeem`
- * (a code without 2FA is being redeemed), `contact` (a code with 2FA, waiting for the email or phone), or a refusal
- * (`error`, or `mismatch` which brings the start back).
+ * (a code without 2FA is being redeemed), `contact` (a code with 2FA, waiting for the email or phone, or being sent
+ * with it), or a refusal (`error`, or `mismatch` which brings the start back).
  */
 type Mode = 'start' | 'mismatch' | 'error' | 'redeem' | 'contact'
 
@@ -61,6 +61,7 @@ export const CertIdentifyScreen = ({
   const { t, i18n } = useTranslation()
   const { election, moved, facts, state, brand, showResults, leaveReceipt } = useVoterFlow()
   const { twoFaFields, setAuthData, setCurrentStep } = useCspAuthContext()
+  const twoFactor = twoFaFields.length > 0
   const { CERT_GATEWAY_URL: gatewayUrl } = useAppEnv()
   const supportedLanguages = Object.keys(useLanguagesEnv())
   const cert = useCertAuth({
@@ -80,11 +81,12 @@ export const CertIdentifyScreen = ({
   const { error } = cert
   const starting = cert.status === 'starting'
 
+  // With 2FA the contact is sent while the status is `redeeming`: the contact step stays on screen until it is sent.
   const mode: Mode =
-    cert.status === 'redeeming'
-      ? 'redeem'
-      : cert.status === 'contact'
-        ? 'contact'
+    cert.status === 'contact' || (cert.status === 'redeeming' && twoFactor)
+      ? 'contact'
+      : cert.status === 'redeeming'
+        ? 'redeem'
         : error?.source === 'gateway'
           ? 'error'
           : error?.source === 'mismatch'

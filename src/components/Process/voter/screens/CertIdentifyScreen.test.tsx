@@ -1,5 +1,6 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import type { CertAuthFailure, CertAuthStatus, CertAuthValue } from '@vocdoni/react-components'
+import i18n from 'i18next'
 import { renderToString } from 'react-dom/server'
 import { AllProviders, mockUseElection } from '~src/test-utils'
 import { resetReactProvidersMock, setReactProvidersMock } from '~src/test-utils-react-providers-mock'
@@ -22,9 +23,11 @@ vi.mock('~components/Process/voter/csp/CspStepsProvider', () => ({
 }))
 
 // The certificate sign-in itself is the SDK's (useCertAuth, tested there); the screen shows the values it is given.
-const cert = vi.hoisted(() => ({ start: vi.fn(), redeem: vi.fn(), reset: vi.fn() }))
+const cert = vi.hoisted(() => ({ start: vi.fn(), redeem: vi.fn(), reset: vi.fn(), useCertAuth: vi.fn() }))
 
 const PID = 'p1'
+const GATEWAY = 'https://cert.test:15140'
+const appEnv = { CERT_GATEWAY_URL: GATEWAY, LANGUAGES: { en: 'English', es: 'Español' } }
 
 const certValue = (over: Partial<CertAuthValue> = {}): CertAuthValue => ({
   enabled: true,
@@ -68,10 +71,13 @@ const renderScreen = ({
 }: {
   notice?: 'sessionExpired'
   flow?: ReturnType<typeof flowFor>
-} = {}) => renderWithFlow(<CertIdentifyScreen notice={notice} />, flow)
+} = {}) => renderWithFlow(<CertIdentifyScreen notice={notice} />, flow, { appEnv })
 
 /** The SDK's sign-in state the screen is shown with. */
-const showCert = (over: Partial<CertAuthValue> = {}) => setReactProvidersMock({ useCertAuth: () => certValue(over) })
+const showCert = (over: Partial<CertAuthValue> = {}) => {
+  cert.useCertAuth.mockReturnValue(certValue(over))
+  setReactProvidersMock({ useCertAuth: cert.useCertAuth })
+}
 
 beforeEach(() => {
   sessionStorage.clear()
@@ -82,6 +88,7 @@ beforeEach(() => {
   cert.start.mockReset().mockResolvedValue(undefined)
   cert.redeem.mockReset().mockResolvedValue({})
   cert.reset.mockReset()
+  cert.useCertAuth.mockReset()
   setReactProvidersMock({
     useElection: () =>
       mockUseElection({ election: { id: PID, census: { certAuth: true, authFields: ['nationalId'] } } }),
@@ -124,6 +131,27 @@ describe('certificate identify screen', () => {
     fireEvent.click(screen.getByRole('checkbox', { hidden: true }))
     fireEvent.click(screen.getByRole('button', { name: 'csp.cert.start' }))
     await waitFor(() => expect(cert.start).toHaveBeenCalledTimes(1))
+  })
+
+  it('gives the SDK the gateway, the voting page and the language of the screen', async () => {
+    await act(() => i18n.changeLanguage('es'))
+    try {
+      renderScreen()
+    } finally {
+      await act(() => i18n.changeLanguage('en'))
+    }
+
+    expect(cert.useCertAuth).toHaveBeenCalledWith(
+      expect.objectContaining({ gatewayUrl: GATEWAY, returnUrl: `/es/processes/${PID}`, language: 'es' })
+    )
+  })
+
+  it('gives the SDK the English voting page under its language prefix, as the start did before', () => {
+    renderScreen()
+
+    expect(cert.useCertAuth).toHaveBeenCalledWith(
+      expect.objectContaining({ gatewayUrl: GATEWAY, returnUrl: `/en/processes/${PID}`, language: 'en' })
+    )
   })
 
   it('is unavailable, with no button, when the gateway is not configured', () => {
@@ -235,6 +263,30 @@ describe('certificate identify screen', () => {
     expect(screen.getByText(/csp\.cert\.contact_organization/)).toHaveTextContent('csp.cert.reference')
   })
 
+  it('with 2FA the contact being sent keeps the contact step, with its help and a loading Continue', () => {
+    csp.context.twoFaFields = ['email']
+    showCert({ status: 'redeeming' })
+    renderScreen()
+
+    expect(screen.getByRole('textbox', { name: /Email/ })).toBeInTheDocument()
+    expect(screen.getByText('csp.contact_match_help')).toBeInTheDocument()
+    expect(screen.getByText('voter.identify.cert_contact_help')).toBeInTheDocument()
+    expect(screen.queryByText('csp.cert.signing_in')).not.toBeInTheDocument()
+  })
+
+  it('a 2FA contact stays loading while it is being sent', async () => {
+    csp.context.twoFaFields = ['email']
+    cert.redeem.mockReturnValue(new Promise(() => {}))
+    showCert({ status: 'contact' })
+    renderScreen()
+
+    const continueButton = screen.getByRole('button', { name: 'voter.continue' })
+    fireEvent.change(screen.getByRole('textbox', { name: /Email/ }), { target: { value: 'voter@example.com' } })
+    fireEvent.click(continueButton)
+
+    await waitFor(() => expect(continueButton).toHaveAttribute('data-loading'))
+  })
+
   it('an auth-only code being redeemed is announced', () => {
     showCert({ status: 'redeeming' })
     renderScreen()
@@ -278,16 +330,25 @@ describe('certificate identify screen', () => {
     expect(screen.getByRole('button', { name: 'csp.cert.start' })).toBeInTheDocument()
   })
 
-  it('with 2FA a contact the SDK refuses keeps the screen on the contact step', async () => {
+  it('with 2FA a contact the SDK refuses does not go on, and the voter starts again', async () => {
     csp.context.twoFaFields = ['email']
     cert.redeem.mockResolvedValue(null)
     showCert({ status: 'contact' })
-    renderScreen()
+    const view = renderScreen()
 
     fireEvent.change(screen.getByRole('textbox', { name: /Email/ }), { target: { value: 'voter@example.com' } })
     fireEvent.click(screen.getByRole('button', { name: 'voter.continue' }))
-
     await waitFor(() => expect(cert.redeem).toHaveBeenCalledTimes(1))
+    expect(csp.context.setCurrentStep).not.toHaveBeenCalled()
+
+    // the SDK keeps the refusal as a redeem failure, which the screen renders on its next state
+    showCert({
+      status: 'contact',
+      error: failureOf({ source: 'redeem', code: 'code_refused_contact', canRetry: true }),
+    })
+    view.rerender(<CertIdentifyScreen />)
+    expect(screen.getByRole('alert')).toHaveTextContent('csp.cert.errors.code_refused_contact')
+    expect(screen.getByRole('button', { name: 'csp.cert.start' })).toBeInTheDocument()
     expect(csp.context.setCurrentStep).not.toHaveBeenCalled()
   })
 

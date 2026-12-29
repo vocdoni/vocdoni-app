@@ -100,13 +100,18 @@ const server = {
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
 let releaseJob: (() => void) | undefined
+// When set, the step-0 request waits for it: a sign-in whose contact is still being sent.
+let holdAuth0: Promise<void> | undefined
 
 const fetchStub = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
   const request = input instanceof Request ? input : new Request(String(input), init)
   const { pathname } = new URL(request.url)
   if (request.method === 'GET' && pathname === '/processes/p1') return json(200, server.process)
   if (pathname === '/processes/p1/results') return json(404, { error: 'none' })
-  if (pathname === '/processes/p1/auth/0') return json(200, { authToken: 'tok' })
+  if (pathname === '/processes/p1/auth/0') {
+    await holdAuth0
+    return json(200, { authToken: 'tok' })
+  }
   if (pathname === '/processes/p1/auth/1') return json(200, { authToken: 'tok' })
   if (server.offline) throw new TypeError('Failed to fetch')
   if (pathname === '/processes/p1/check') {
@@ -421,6 +426,30 @@ describe('voter page certificate sign-in', () => {
     await onScreen('question')
     expect(await bodiesTo('/processes/p1/auth/1')).toHaveLength(1)
     escape.mockRestore()
+  })
+
+  it('with 2FA the contact stays on its step while it is sent', async () => {
+    server.process = certProcess(['email'])
+    landOnCertReturn(`certCode=${CERT_CODE}&state=${CERT_STATE}`)
+    let release = () => undefined
+    holdAuth0 = new Promise((resolve) => (release = resolve))
+    try {
+      renderCertPage()
+
+      await onScreen('identify')
+      fireEvent.change(within(current()).getByRole('textbox', { name: /Email/ }), {
+        target: { value: 'voter@example.com' },
+      })
+      fireEvent.click(within(current()).getByRole('button', { name: 'voter.continue' }))
+      await waitFor(async () => expect(await bodiesTo('/processes/p1/auth/0')).toHaveLength(1))
+
+      expect(within(current()).getByRole('textbox', { name: /Email/ })).toBeInTheDocument()
+      expect(within(current()).queryByText('csp.cert.signing_in')).not.toBeInTheDocument()
+      release()
+      await onScreen('code')
+    } finally {
+      holdAuth0 = undefined
+    }
   })
 
   it('a return with no flow stored offers the sign-in again and calls nothing', async () => {
