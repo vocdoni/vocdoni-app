@@ -6,7 +6,7 @@ import { useProfile } from '~src/queries/account'
 import { SupportTicket, useSendSupportTicket } from '~src/queries/support'
 
 /** `name` is the question for a name the profile does not have. */
-export type ChatPhase = 'writing' | 'name' | 'sending' | 'sent' | 'error'
+export type HelpPhase = 'writing' | 'name' | 'sending' | 'sent' | 'error'
 
 const TITLE_MAX_LENGTH = 80
 // Backend-facing triage metadata, not user-visible
@@ -26,15 +26,15 @@ const buildTicket = (message: string, sender: string): SupportTicket => ({
 })
 
 type Conversation = {
-  phase: ChatPhase
+  phase: HelpPhase
   /** The message shown: held while the name is asked for, or already sent. */
   message: string
 }
 
 const NEW_CONVERSATION: Conversation = { phase: 'writing', message: '' }
 
-/** A support conversation with the selected organization: one message, filed as exactly one ticket. */
-export const useSupportChat = () => {
+/** The help conversation with the selected organization: one message, filed as exactly one ticket. */
+export const useHelpConversation = () => {
   const { currentAddress = '' } = useAuth()
   const { data: profile, isLoading: profileLoading } = useProfile()
   const { mutateAsync: sendTicket } = useSendSupportTicket()
@@ -89,4 +89,4 @@ export const useSupportChat = () => {
   }
 }
 
-export type SupportConversation = ReturnType<typeof useSupportChat>
+export type HelpConversation = ReturnType<typeof useHelpConversation>

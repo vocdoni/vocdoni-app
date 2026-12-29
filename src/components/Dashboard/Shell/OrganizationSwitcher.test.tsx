@@ -162,10 +162,14 @@ describe('OrganizationSwitcher', () => {
     // Its members are in the organizations it manages, so its own count says nothing
     expect(fetchedCounts().some((url) => url.includes('0xcoral'))).toBe(false)
 
+    // A frame between moving and clicking: see the next case
+    await userEvent.hover(row(/Coral|0xcoral/))
+    await new Promise((resolve) => requestAnimationFrame(resolve))
     await userEvent.click(row(/Coral|0xcoral/))
 
     await waitFor(() => expect(select).toHaveBeenCalledWith(state.memberships[1].organization, true))
     expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+    await waitFor(() => expect(trigger()).toHaveFocus())
   })
 
   it('says nothing of members under an integrator organization', async () => {

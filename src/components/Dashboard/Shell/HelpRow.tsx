@@ -1,16 +1,14 @@
 import { Box, Button, type ButtonProps, Icon, Popover, Portal, Text } from '@chakra-ui/react'
 import { forwardRef, useId, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ChatPanel, type ChatFocusTarget } from '~components/SupportChat/ChatPanel'
 import { Tooltip } from '~components/ui/Tooltip'
 import { useIsDesktop } from '~components/ui/useIsMobile'
 import { ChatIcon } from '~theme/icons'
+import { HELP_PANEL_OFFSET } from './floating'
 import { useHelp } from './HelpProvider'
 import { HelpNudge } from './HelpNudge'
+import { HelpPanel } from './HelpPanel'
 import { useShell } from './ShellProvider'
-
-// The board's gap from the row's end, and how far the panel's foot drops below the row's.
-const PANEL_OFFSET = { mainAxis: 14, crossAxis: 12 }
 
 type HelpRowProps = ButtonProps & { collapsed?: boolean; dot?: boolean }
 
@@ -46,10 +44,10 @@ export const SidebarHelp = () => {
   const isDesktop = useIsDesktop({ ssr: false })
   const rowRef = useRef<HTMLButtonElement>(null)
   const rowId = useId()
-  const focusRef = useRef<ChatFocusTarget>(null)
+  const focusRef = useRef<HTMLElement>(null)
 
   if (!help) return null
-  const { open, setOpen, dot, bubble, chat, dismissNudge } = help
+  const { open, setOpen, dot, bubble, conversation, dismissNudge } = help
 
   return (
     <>
@@ -57,7 +55,7 @@ export const SidebarHelp = () => {
         variant='compose'
         open={open && isDesktop}
         onOpenChange={(details) => setOpen(details.open)}
-        positioning={{ placement: 'right-end', offset: PANEL_OFFSET, flip: false }}
+        positioning={{ placement: 'right-end', offset: HELP_PANEL_OFFSET, flip: false }}
         ids={{ trigger: rowId }}
         initialFocusEl={() => focusRef.current}
         // The call booking opens over the panel: the press that closes it arrives once it is gone, as one outside.
@@ -83,7 +81,7 @@ export const SidebarHelp = () => {
         <Portal>
           <Popover.Positioner>
             <Popover.Content aria-label={t('help.title', { defaultValue: 'Vocdoni help' })}>
-              <ChatPanel chat={chat} focusRef={focusRef} onClose={() => setOpen(false)} />
+              <HelpPanel conversation={conversation} focusRef={focusRef} onClose={() => setOpen(false)} />
             </Popover.Content>
           </Popover.Positioner>
         </Portal>

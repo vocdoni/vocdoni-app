@@ -1,28 +1,32 @@
 import { Box, Button, chakra, Icon, Text, Textarea, useSlotRecipe } from '@chakra-ui/react'
-import { type KeyboardEvent, type Ref, type RefObject, useEffect, useRef } from 'react'
+import { type KeyboardEvent, type Ref, type RefObject, useCallback, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BookerModalButton } from '~components/Dashboard/Booker'
 import { CloseButton } from '~components/ui/CloseButton'
 import { useAppEnv } from '~src/app-env'
 import { CloseIcon } from '~theme/icons'
-import type { SupportConversation } from './useSupportChat'
+import type { HelpConversation } from './useHelpConversation'
 
-export type ChatFocusTarget = HTMLTextAreaElement & HTMLButtonElement
-
-type ChatPanelProps = {
-  chat: SupportConversation
+type HelpPanelProps = {
+  conversation: HelpConversation
   onClose: () => void
   /** The field, or "Send another" once sent: what opening the panel focuses. */
-  focusRef: RefObject<ChatFocusTarget | null>
+  focusRef: RefObject<HTMLElement | null>
 }
 
 /** The help panel's content: its head, the conversation and the foot that writes or starts again. */
-export const ChatPanel = ({ chat, onClose, focusRef }: ChatPanelProps) => {
+export const HelpPanel = ({ conversation, onClose, focusRef }: HelpPanelProps) => {
   const { t } = useTranslation()
   const styles = useSlotRecipe({ key: 'messagePanel' })()
-  const { phase, message } = chat
+  const { phase, message } = conversation
   const bodyRef = useRef<HTMLDivElement>(null)
   const shownPhase = useRef(phase)
+  const setFocus = useCallback(
+    (element: HTMLElement | null) => {
+      focusRef.current = element
+    },
+    [focusRef]
+  )
 
   // Follows the conversation as it moves on; opening is the container's to focus.
   useEffect(() => {
@@ -47,10 +51,10 @@ export const ChatPanel = ({ chat, onClose, focusRef }: ChatPanelProps) => {
 
       <chakra.div ref={bodyRef} css={styles.body}>
         <Text css={styles.bubble}>
-          {chat.firstName
+          {conversation.firstName
             ? t('help.greeting', {
                 defaultValue: 'Hello, {{name}}. Tell us what you need in one message and we reply by email.',
-                name: chat.firstName,
+                name: conversation.firstName,
               })
             : t('help.greeting_no_name', {
                 defaultValue: 'Hello. Tell us what you need in one message and we reply by email.',
@@ -65,10 +69,10 @@ export const ChatPanel = ({ chat, onClose, focusRef }: ChatPanelProps) => {
         )}
         {phase === 'sent' && (
           <Text role='status' css={styles.bubble}>
-            {chat.email
+            {conversation.email
               ? t('help.confirmation', {
                   defaultValue: 'Thanks. We have your message and will reply to {{email}}.',
-                  email: chat.email,
+                  email: conversation.email,
                 })
               : t('help.confirmation_generic', {
                   defaultValue: 'Thanks. We have your message and will reply by email.',
@@ -80,7 +84,7 @@ export const ChatPanel = ({ chat, onClose, focusRef }: ChatPanelProps) => {
             <Text role='alert' css={styles.bubble}>
               {t('help.error', { defaultValue: "Sorry, we couldn't send your message. Please try again." })}
             </Text>
-            <Button variant='outline' size='aside' disabled={!chat.canSend} onClick={chat.send}>
+            <Button variant='outline' size='aside' disabled={!conversation.canSend} onClick={conversation.send}>
               {t('help.retry', { defaultValue: 'Try again' })}
             </Button>
           </chakra.div>
@@ -90,21 +94,27 @@ export const ChatPanel = ({ chat, onClose, focusRef }: ChatPanelProps) => {
       {phase === 'sent' ? (
         <chakra.div css={styles.done}>
           <chakra.span css={styles.status}>{t('help.sent', { defaultValue: 'Message sent' })}</chakra.span>
-          <Button ref={focusRef} variant='outline' size='aside' onClick={chat.startNewRequest}>
+          <Button ref={setFocus} variant='outline' size='aside' onClick={conversation.startNewRequest}>
             {t('help.send_another', { defaultValue: 'Send another' })}
           </Button>
         </chakra.div>
       ) : (
-        <Compose chat={chat} inputRef={focusRef} />
+        <Compose conversation={conversation} inputRef={setFocus} />
       )}
     </chakra.div>
   )
 }
 
-const Compose = ({ chat, inputRef }: { chat: SupportConversation; inputRef: Ref<HTMLTextAreaElement> }) => {
+const Compose = ({
+  conversation,
+  inputRef,
+}: {
+  conversation: HelpConversation
+  inputRef: Ref<HTMLTextAreaElement>
+}) => {
   const { t } = useTranslation()
   const styles = useSlotRecipe({ key: 'messagePanel' })()
-  const askingName = chat.phase === 'name'
+  const askingName = conversation.phase === 'name'
   const label = askingName
     ? t('help.name_label', { defaultValue: 'Your name' })
     : t('help.message_label', { defaultValue: 'Your message' })
@@ -113,7 +123,7 @@ const Compose = ({ chat, inputRef }: { chat: SupportConversation; inputRef: Ref<
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
       event.preventDefault()
-      chat.send()
+      conversation.send()
     }
   }
 
@@ -123,14 +133,19 @@ const Compose = ({ chat, inputRef }: { chat: SupportConversation; inputRef: Ref<
         ref={inputRef}
         size='compact'
         rows={2}
-        value={chat.draft}
-        readOnly={chat.phase === 'sending'}
-        onChange={(event) => chat.setDraft(event.target.value)}
+        value={conversation.draft}
+        readOnly={conversation.phase === 'sending'}
+        onChange={(event) => conversation.setDraft(event.target.value)}
         onKeyDown={onKeyDown}
         aria-label={label}
         placeholder={askingName ? label : t('help.placeholder', { defaultValue: 'Write your message…' })}
       />
-      <Button variant='send' loading={chat.phase === 'sending'} disabled={!chat.canSend} onClick={chat.send}>
+      <Button
+        variant='send'
+        loading={conversation.phase === 'sending'}
+        disabled={!conversation.canSend}
+        onClick={conversation.send}
+      >
         {t('help.send', { defaultValue: 'Send' })}
       </Button>
     </chakra.div>

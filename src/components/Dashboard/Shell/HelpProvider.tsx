@@ -12,12 +12,12 @@ import {
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router'
 import { useAuth } from '~components/Auth/useAuth'
-import { ChatPanel, type ChatFocusTarget } from '~components/SupportChat/ChatPanel'
-import { type SupportConversation, useSupportChat } from '~components/SupportChat/useSupportChat'
 import { useIsDesktop } from '~components/ui/useIsMobile'
 import { SessionStorageKeys } from '~constants'
 import { onAppError } from '~utils/app-errors'
+import { HelpPanel } from './HelpPanel'
 import { useShell } from './ShellProvider'
+import { type HelpConversation, useHelpConversation } from './useHelpConversation'
 
 const NUDGE_DELAY_MS = 30_000
 const BUBBLE_MS = 12_000
@@ -30,7 +30,7 @@ type Help = {
   bubble: boolean
   /** "Not now": no more nudges this session. */
   dismissNudge: () => void
-  chat: SupportConversation
+  conversation: HelpConversation
 }
 
 // `used`: help has been opened since the frame mounted.
@@ -69,9 +69,9 @@ export const HelpProvider = ({ children }: PropsWithChildren) => {
   const [state, dispatch] = useReducer(reducer, { open: false, used: false })
   const { currentAddress } = useAuth()
   const enabled = !!currentAddress
-  const [dismissed, setDismissed] = useSessionStorage(SessionStorageKeys.SupportChatTeaserDismissed, false)
+  const [dismissed, setDismissed] = useSessionStorage(SessionStorageKeys.HelpNudgeDismissed, false)
   const isDesktop = useIsDesktop({ ssr: false })
-  const chat = useSupportChat()
+  const conversation = useHelpConversation()
 
   useEffect(() => {
     if (!enabled) return
@@ -109,7 +109,7 @@ export const HelpProvider = ({ children }: PropsWithChildren) => {
           setDismissed(true)
           dispatch('clear')
         },
-        chat,
+        conversation,
       }
     : null
 
@@ -121,10 +121,10 @@ export const HelpProvider = ({ children }: PropsWithChildren) => {
   )
 }
 
-const HelpDialog = ({ help: { open, setOpen, chat } }: { help: Help }) => {
+const HelpDialog = ({ help: { open, setOpen, conversation } }: { help: Help }) => {
   const { t } = useTranslation()
   const { menuButtonRef } = useShell()
-  const focusRef = useRef<ChatFocusTarget>(null)
+  const focusRef = useRef<HTMLElement>(null)
 
   return (
     <Dialog.Root
@@ -141,7 +141,7 @@ const HelpDialog = ({ help: { open, setOpen, chat } }: { help: Help }) => {
         <Dialog.Backdrop />
         <Dialog.Positioner>
           <Dialog.Content aria-label={t('help.title', { defaultValue: 'Vocdoni help' })}>
-            <ChatPanel chat={chat} focusRef={focusRef} onClose={() => setOpen(false)} />
+            <HelpPanel conversation={conversation} focusRef={focusRef} onClose={() => setOpen(false)} />
           </Dialog.Content>
         </Dialog.Positioner>
       </Portal>

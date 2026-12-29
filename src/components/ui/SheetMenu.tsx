@@ -662,9 +662,6 @@ const Links = ({ links }: { links: SheetMenuLink[] }) => {
   )
 }
 
-/** Content that is no item. */
-const Slot = ({ children }: PropsWithChildren) => <Box data-slot=''>{children}</Box>
-
 /** The sheet's closing button; a dropdown has none. */
 const Close = () => {
   const { t } = useTranslation()
@@ -692,6 +689,5 @@ export const SheetMenu = {
   RadioItem,
   Segments,
   Links,
-  Slot,
   Close,
 }

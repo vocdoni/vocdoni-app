@@ -1,6 +1,7 @@
 import { Button, Icon, Text } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
 import { ChevronsUpDownIcon } from '~theme/icons'
+import { TOP_BAR_ORGANIZATION_GAP } from './floating'
 import { OrganizationSwitcher } from './OrganizationSwitcher'
 import { OrganizationTile, TilePlaceholder, useOrganizationIdentity, WordPlaceholder } from './OrganizationTile'
 import { TriggerAction } from './TriggerAction'
@@ -12,7 +13,7 @@ export const TopBarOrganization = () => {
 
   return (
     <OrganizationSwitcher
-      gutter={4}
+      gutter={TOP_BAR_ORGANIZATION_GAP}
       trigger={
         <Button variant='identity' aria-haspopup='menu' disabled={isLoading}>
           <TriggerAction>{t('organization_menu.switch', { defaultValue: 'Switch organization' })}</TriggerAction>

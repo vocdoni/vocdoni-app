@@ -3,10 +3,8 @@ import type { RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CloseButton } from '~components/ui/CloseButton'
 import { CloseIcon } from '~theme/icons'
+import { HELP_NUDGE_GAP } from './floating'
 import { useShell } from './ShellProvider'
-
-// The bubble's edge sits 14px from the row; the positioner adds half the 9px arrow to the gutter.
-const GUTTER = 14 - 9 / 2
 
 type HelpNudgeProps = {
   rowRef: RefObject<HTMLButtonElement | null>
@@ -33,7 +31,7 @@ export const HelpNudge = ({ rowRef, onOpen, onDismiss }: HelpNudgeProps) => {
       closeOnClick={false}
       closeOnPointerDown={false}
       closeOnScroll={false}
-      positioning={{ placement: 'right', gutter: GUTTER, getAnchorElement: () => rowRef.current }}
+      positioning={{ placement: 'right', gutter: HELP_NUDGE_GAP, getAnchorElement: () => rowRef.current }}
     >
       {/* In the sidebar, outside the rows that scroll: the next tab stop after the account, a few from the row */}
       <Portal container={sidebarRef}>

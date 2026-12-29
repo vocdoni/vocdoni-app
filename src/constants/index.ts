@@ -19,7 +19,7 @@ export const LocalStorageKeys = {
 
 export const SessionStorageKeys = {
   // "Not now" on the help nudge: per browser session, so a later visit nudges again.
-  SupportChatTeaserDismissed: 'support.chat.teaser.dismissed',
+  HelpNudgeDismissed: 'support.chat.teaser.dismissed',
   // The help message being written, one per organization (its address is appended).
   HelpDraft: 'help.draft',
   // The auth vertical (`?type=`) for the visit, so the branding survives navigations that drop

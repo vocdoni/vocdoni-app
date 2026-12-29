@@ -2,6 +2,7 @@ import { Button, Icon, Stack, Text, VisuallyHidden } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
 import { useMembersCount } from '~src/queries/members'
 import { ChevronsUpDownIcon } from '~theme/icons'
+import { SIDEBAR_MENU_GAP } from './floating'
 import { MembersNote } from './MembersNote'
 import { OrganizationSwitcher } from './OrganizationSwitcher'
 import { OrganizationTile, TilePlaceholder, useOrganizationIdentity, WordPlaceholder } from './OrganizationTile'
@@ -18,7 +19,7 @@ export const SidebarOrganization = () => {
 
   return (
     <OrganizationSwitcher
-      gutter={6}
+      gutter={SIDEBAR_MENU_GAP}
       tooltip={collapsed ? name : undefined}
       trigger={
         <Button variant='identity' disabled={isLoading} data-collapsed={collapsed ? '' : undefined}>

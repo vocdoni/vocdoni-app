@@ -42,9 +42,7 @@ const Example = ({ onAccount, onPick = vi.fn() }: ExampleProps) => {
             </SheetMenu.Item>
           </SheetMenu.Group>
           <SheetMenu.Separator />
-          <SheetMenu.Slot>
-            <Layer />
-          </SheetMenu.Slot>
+          <Layer />
           <SheetMenu.Close />
         </>
       ) : (

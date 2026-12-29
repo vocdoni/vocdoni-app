@@ -1,8 +1,8 @@
 import { useRef } from 'react'
 import { act, fireEvent, render, screen } from '~src/test-utils'
 import { getAuthMock, resetAuthMock, setAuthMock } from '~src/test-utils-react-providers-mock'
-import { ChatPanel, type ChatFocusTarget } from './ChatPanel'
-import { useSupportChat } from './useSupportChat'
+import { HelpPanel } from './HelpPanel'
+import { useHelpConversation } from './useHelpConversation'
 
 const bearedFetchMock = vi.fn()
 let profileMock: Record<string, unknown> | null = null
@@ -22,9 +22,9 @@ vi.mock('@calcom/embed-react', () => ({
 }))
 
 const Harness = () => {
-  const chat = useSupportChat()
-  const focusRef = useRef<ChatFocusTarget>(null)
-  return <ChatPanel chat={chat} focusRef={focusRef} onClose={vi.fn()} />
+  const conversation = useHelpConversation()
+  const focusRef = useRef<HTMLElement>(null)
+  return <HelpPanel conversation={conversation} focusRef={focusRef} onClose={vi.fn()} />
 }
 
 const field = (name = 'Your message') => screen.getByRole('textbox', { name })
@@ -39,7 +39,7 @@ const sendMessage = async (text: string, name?: string) => {
 
 const lastTicket = () => bearedFetchMock.mock.calls[bearedFetchMock.mock.calls.length - 1][1].body
 
-describe('ChatPanel', () => {
+describe('HelpPanel', () => {
   beforeEach(() => {
     bearedFetchMock.mockReset().mockResolvedValue(undefined)
     resetAuthMock()

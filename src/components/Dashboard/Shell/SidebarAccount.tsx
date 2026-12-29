@@ -1,6 +1,7 @@
 import { Avatar, Button, Text, VisuallyHidden } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
 import { AccountMenu } from './AccountMenu'
+import { SIDEBAR_MENU_GAP } from './floating'
 import { useShell } from './ShellProvider'
 import { TriggerAction } from './TriggerAction'
 import { shortLanguageName, useLanguageChoices } from './useLanguageChoices'
@@ -44,7 +45,7 @@ export const SidebarAccount = () => {
       id='sidebar'
       person={person}
       placement='top-start'
-      gutter={6}
+      gutter={SIDEBAR_MENU_GAP}
       tooltip={collapsed ? person.name : undefined}
       trigger={button}
     />

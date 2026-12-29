@@ -532,8 +532,8 @@ const shadows = defineSemanticTokens.shadows({
       tooltip: {
         value: '{shadows.xs}',
       },
-      // What floats over the frame (its menus, the help panel and its nudge): the ring plus a soft drop shadow in light mode, the theme's one blur
-      // (owner ruling, 2026-12-29).
+      // What floats over the frame (its menus, the help panel and its nudge): the ring plus, in light mode, the
+      // theme's one soft drop shadow.
       lifted: {
         value: {
           _light: '0 0 0 1px {colors.border.emphasized}, 0 8px 24px rgb(0 0 0 / 0.12)',

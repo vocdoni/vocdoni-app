@@ -1,6 +1,7 @@
 import { Avatar, Button, VisuallyHidden } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
 import { AccountMenu } from './AccountMenu'
+import { TOP_BAR_ACCOUNT_GAP } from './floating'
 import { TriggerAction } from './TriggerAction'
 import { usePerson } from './usePerson'
 
@@ -23,13 +24,6 @@ export const TopBarAccount = () => {
   if (!person) return button
 
   return (
-    <AccountMenu
-      id='topbar'
-      person={person}
-      placement='bottom-end'
-      // 50px from the top of the screen, as the board places it
-      gutter={2.5}
-      trigger={button}
-    />
+    <AccountMenu id='topbar' person={person} placement='bottom-end' gutter={TOP_BAR_ACCOUNT_GAP} trigger={button} />
   )
 }

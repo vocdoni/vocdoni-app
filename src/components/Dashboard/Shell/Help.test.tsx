@@ -3,8 +3,18 @@ import { useNavigate } from 'react-router'
 import { useToast } from '~components/Toast'
 import { SessionStorageKeys } from '~constants'
 import { Routes } from '~src/router/routes'
-import { act, fireEvent, render, screen, TestMemoryRouter, within } from '~src/test-utils'
+import {
+  act,
+  createTestMemoryRouter,
+  fireEvent,
+  render,
+  screen,
+  TestMemoryRouter,
+  TestRouterProvider,
+  within,
+} from '~src/test-utils'
 import DashboardShell from '~src/elements/DashboardShell'
+import RouteError from '~src/elements/Error'
 import { reportAppError } from '~utils/app-errors'
 import type { ShellNavigation } from './navigation'
 
@@ -263,11 +273,67 @@ describe('Help in the frame', () => {
     expect(bubble()).not.toBeInTheDocument()
     expect(row()).toHaveAccessibleName('Help')
     expect(row()).toHaveFocus()
-    expect(sessionStorage.getItem(SessionStorageKeys.SupportChatTeaserDismissed)).toBe('true')
+    expect(sessionStorage.getItem(SessionStorageKeys.HelpNudgeDismissed)).toBe('true')
 
     await act(async () => reportAppError())
     await advance(50)
     expect(bubble()).not.toBeInTheDocument()
+  })
+
+  it('stays quiet after a reload in the same session', async () => {
+    sessionStorage.setItem(SessionStorageKeys.HelpNudgeDismissed, 'true')
+    await renderShell()
+    await advance(31_000)
+    await act(async () => reportAppError())
+    await advance(50)
+
+    expect(bubble()).not.toBeInTheDocument()
+    expect(row()).toHaveAccessibleName('Help')
+  })
+
+  // The page fails while the frame is mounting, so the nudge must be listening by then
+  it('nudges when a page of the dashboard fails to render', async () => {
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    const Broken = () => {
+      throw new Error('boom')
+    }
+    const router = createTestMemoryRouter(
+      [
+        {
+          path: Routes.dashboard.base,
+          element: (
+            <>
+              <Grab />
+              <DashboardShell navigation={navigation} />
+            </>
+          ),
+          children: [{ index: true, element: <Broken />, errorElement: <RouteError /> }],
+        },
+      ],
+      { initialEntries: [Routes.dashboard.base] }
+    )
+    await act(async () => {
+      render(<TestRouterProvider router={router} />)
+    })
+    await advance(50)
+
+    expect(bubble()).toBeInTheDocument()
+    quiet.mockRestore()
+  })
+
+  it('starts clean once another organization is selected', async () => {
+    await renderShell()
+    await press(row())
+    fireEvent.change(screen.getByRole('textbox', { name: 'Your message' }), { target: { value: 'For the first' } })
+    await press(within(panel()!).getByRole('button', { name: 'Send' }))
+    expect(within(panel()!).getByText('For the first')).toBeInTheDocument()
+
+    auth.currentAddress = '0xdef'
+    await press(row())
+    await press(row())
+
+    expect(within(panel()!).queryByText('For the first')).not.toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Your message' })).toHaveValue('')
   })
 
   it('has no nudge below lg', async () => {
