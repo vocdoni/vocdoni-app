@@ -2,7 +2,9 @@ import { QueryClient } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { VocdoniApiError } from '@vocdoni/api-client'
 import { ReactNode } from 'react'
+import { helpDraftKey } from '~components/Dashboard/Shell/helpDraft'
 import { saveMemberDraft, takeMemberDraft } from '~components/Memberbase/Members/memberDraft'
+import { SessionStorageKeys } from '~constants'
 import { AllProviders, createTestQueryClient } from '~src/test-utils'
 import { OAUTH_ERROR_TOAST_ID, OAUTH_LINK_REQUIRED_TOAST_ID, OAUTH_LINKED_TOAST_ID } from './oauthToasts'
 import { useAuthProvider } from './useAuthProvider'
@@ -108,6 +110,22 @@ describe('useAuthProvider logout', () => {
     })
 
     expect(takeMemberDraft('0xreal')).toBeUndefined()
+  })
+
+  it('drops the unsent help messages on logout, and nothing else of the session', () => {
+    sessionStorage.setItem(helpDraftKey('0xreal'), JSON.stringify('I cannot publish my vote'))
+    sessionStorage.setItem(helpDraftKey('0xother'), JSON.stringify('Half a question'))
+    sessionStorage.setItem(SessionStorageKeys.AuthVertical, 'kept')
+    const { result } = renderHook(() => useAuthProvider(), { wrapper: AllProviders })
+
+    act(() => {
+      result.current.logout()
+    })
+
+    expect(sessionStorage.getItem(helpDraftKey('0xreal'))).toBeNull()
+    expect(sessionStorage.getItem(helpDraftKey('0xother'))).toBeNull()
+    expect(sessionStorage.getItem(SessionStorageKeys.AuthVertical)).toBe('kept')
+    sessionStorage.clear()
   })
 })
 

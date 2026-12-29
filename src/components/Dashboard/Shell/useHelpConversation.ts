@@ -1,9 +1,9 @@
 import { useSessionStorage } from '@uidotdev/usehooks'
 import { useState } from 'react'
 import { useAuth } from '~components/Auth/useAuth'
-import { SessionStorageKeys } from '~constants'
 import { useProfile } from '~src/queries/account'
 import { SupportTicket, useSendSupportTicket } from '~src/queries/support'
+import { helpDraftKey } from './helpDraft'
 
 /** `name` is the question for a name the profile does not have. */
 export type HelpPhase = 'writing' | 'name' | 'sending' | 'sent' | 'error'
@@ -45,7 +45,7 @@ export const useHelpConversation = () => {
   const show = (conversation: Conversation) => setConversations((all) => ({ ...all, [currentAddress]: conversation }))
 
   // In storage, so a language switch, which remounts the frame, does not lose it. Kept until the ticket is filed.
-  const [draft, setDraft] = useSessionStorage(`${SessionStorageKeys.HelpDraft}.${currentAddress}`, '')
+  const [draft, setDraft] = useSessionStorage(helpDraftKey(currentAddress), '')
   const [name, setName] = useState('')
 
   const profileName = [profile?.firstName, profile?.lastName].filter(Boolean).join(' ')
