@@ -196,18 +196,17 @@ const sort = defineStyle({
   _selected: { color: 'fg', fontWeight: 'semibold', _icon: { color: 'fg' } },
 })
 
-// Dashboard sidebar entry, 32px tall whatever the size (see the compound variants).
+// A navigation row. Its measures follow the screen whatever the size (see the compound variants): a 44px touch row
+// with a 20px icon below `lg`, where it sits in the drawer, and a 32px one with a 16px icon in the sidebar.
 const navItem = defineStyle({
   display: 'flex',
   justifyContent: 'start',
   alignItems: 'center',
-  gap: '4',
-  px: '2',
   py: '0',
-  borderRadius: 'l1',
-  textStyle: 'control',
+  borderRadius: { base: 'md', lg: 'sm' },
   fontWeight: 'normal-plus',
   color: 'fg.muted',
+  _icon: { color: 'fg.subtle' },
   _hover: {
     bg: 'state.hover.bg',
   },
@@ -215,7 +214,10 @@ const navItem = defineStyle({
     bg: 'state.current.bg',
     color: 'fg',
     fontWeight: 'medium-plus',
+    _icon: { color: 'fg' },
   },
+  // The collapsed sidebar: the icon alone, centred.
+  '&[data-collapsed]': { justifyContent: 'center', px: '0' },
 })
 
 // Full-width row of a popover menu.
@@ -488,6 +490,21 @@ const topbar = defineStyle({
   _expanded: { color: 'fg' },
 })
 
+// The main action of a navigation: as tall as the rows under it, 44px below `lg` and 32px from there, with the rows'
+// 15px text and a 15px icon below `lg`.
+const navSize = defineStyle({
+  ...controlSize,
+  h: { base: 'control.touch', md: 'control.touch', lg: '8' },
+  // The collapsed sidebar leaves 32px, under the control's minimum width.
+  minW: { base: '0', md: '0', lg: '0' },
+  textStyle: 'control-tab',
+  _icon: {
+    width: { base: 'icon.chevron', md: 'icon.chevron', lg: '3.5' },
+    height: { base: 'icon.chevron', md: 'icon.chevron', lg: '3.5' },
+  },
+  '&[data-collapsed]': { px: '0' },
+})
+
 // A control drawn as a small tag (the language tag): 13px medium on a 22px line with 6px sides, at every width.
 const tag = defineStyle({ h: 'auto', minW: '0', px: '1.5', gap: '1', textStyle: 'topbar-lang' })
 
@@ -527,7 +544,7 @@ export const Button = defineRecipe({
     // An open map, so the compound variants below can name Chakra's own sizes. `row` is the small action inside a
     // list row (a question's "Open"): 40px with 14px sides below `lg`, 28px with 10px sides and 13px text from `lg`.
     // `ballot` is the voter scale: see the voter page's section of docs/ui-guidelines.md.
-    size: { ...sizes, cta, row, ballot, 'ballot-sm': ballotSm, tag } as StyleMap,
+    size: { ...sizes, cta, row, nav: navSize, ballot, 'ballot-sm': ballotSm, tag } as StyleMap,
     // Long labels wrap onto more lines instead of overflowing the button.
     multiline: {
       true: {
@@ -545,8 +562,22 @@ export const Button = defineRecipe({
       size,
       css: { minH: touchHeight },
     })),
-    // The sidebar entry and the segment keep their own height next to any size.
-    { variant: 'nav-item', css: { h: '8', minW: '0' } },
+    // The navigation row and the segment keep their own measures next to any size, whose responsive values would
+    // otherwise win: every breakpoint is set.
+    {
+      variant: 'nav-item',
+      css: {
+        h: { base: 'control.touch', md: 'control.touch', lg: '8' },
+        minW: '0',
+        px: { base: '2.5', md: '2.5', lg: '2' },
+        gap: { base: '3', md: '3', lg: '2.5' },
+        textStyle: 'control-tab',
+        _icon: {
+          width: { base: 'icon.md', md: 'icon.md', lg: 'icon.sm' },
+          height: { base: 'icon.md', md: 'icon.md', lg: 'icon.sm' },
+        },
+      },
+    },
     { variant: 'segment', css: { h: '7', minW: '0' } },
     // A sheet row is 52px with 16px text whatever the size; the close button is a 44px, 15px button.
     {

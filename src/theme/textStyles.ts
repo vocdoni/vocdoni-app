@@ -37,6 +37,12 @@ export const textStyles = defineTextStyles({
       letterSpacing: 'heading.page',
     },
   },
+  // The name that says whose frame this is (the selected organization): 15px below `lg`, 13.5px from it.
+  'identity-name': {
+    value: { fontSize: { base: 'item', lg: 'control' }, lineHeight: 'short', fontWeight: 'medium-plus' },
+  },
+  // A count at the end of a row: figures in regular weight, whatever the row's own.
+  count: { value: { fontFamily: 'figure', fontSize: 'xs', letterSpacing: 'none', fontWeight: 'normal' } },
   // A control's text. The line height is that of Chakra's `sm` style, which its control recipes read. No weight:
   // typed values and option labels are regular; buttons and field labels set 550 in their recipes.
   control: { value: { fontSize: 'control', lineHeight: 'moderate' } },

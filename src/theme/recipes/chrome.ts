@@ -1,11 +1,16 @@
 import { defineRecipe } from '@chakra-ui/react'
 
-// A bar of the app's frame, such as the top bar under `lg` that opens the sidebar: the sidebar's fill, with a hairline
-// under it.
+// A bar of the app's frame, the top bar under `lg` and the sidebar from it: the sidebar's fill, with a hairline on the
+// edge it shares with the page.
 export const ChromeBar = defineRecipe({
   base: {
     bg: 'surface.sidebar',
-    borderBottom: 'sm',
-    borderBottomColor: 'border',
   },
+  variants: {
+    edge: {
+      bottom: { borderBottom: 'sm', borderBottomColor: 'border' },
+      end: { borderInlineEndWidth: 'hairline', borderInlineEndColor: 'border' },
+    },
+  },
+  defaultVariants: { edge: 'bottom' },
 })

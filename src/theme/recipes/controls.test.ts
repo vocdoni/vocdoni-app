@@ -33,9 +33,14 @@ describe('button', () => {
     expect(steps(button({ size }), 'height', 'h')).toEqual({ base: touch, md: tablet, lg: var_('7') })
   })
 
-  it('keeps the sidebar entry at 32px and the segment at 28px next to any size', () => {
-    expect(height(button({ variant: 'nav-item', size: 'xs' }))).toBe('var(--chakra-sizes-8)')
-    expect(height(button({ variant: 'nav-item', size: 'md' }))).toBe('var(--chakra-sizes-8)')
+  it('keeps the navigation row at 44px then 32px, and the segment at 28px, next to any size', () => {
+    for (const size of ['xs', 'md'] as const) {
+      expect(steps(button({ variant: 'nav-item', size }), 'height', 'h')).toEqual({
+        base: touch,
+        md: touch,
+        lg: var_('8'),
+      })
+    }
     expect(height(button({ variant: 'segment', size: 'md' }))).toBe('var(--chakra-sizes-7)')
   })
 

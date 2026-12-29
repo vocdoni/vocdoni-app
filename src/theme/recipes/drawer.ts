@@ -22,8 +22,19 @@ export const Drawer = defineSlotRecipe({
   // sheet.
   variants: {
     variant: {
-      // Use with `placement='start'`; its width is the guide's drawer, whatever the size.
-      sidebar: { content: { bg: 'surface.overlay.drawer', maxW: 'dashboard.drawer' } },
+      // Use with `placement='start'`; its width is the guide's drawer, whatever the size, with a hairline on its end
+      // edge and the lighter dim. The content is a column of its own, so it uses no header or body.
+      sidebar: {
+        backdrop: { bg: 'scrim.sheet' },
+        content: {
+          bg: 'surface.overlay.drawer',
+          maxW: 'dashboard.drawer',
+          boxShadow: 'shadow.ring',
+          px: '2.5',
+          pt: '1',
+          pb: '3.5',
+        },
+      },
       // A bottom sheet (ui/ResponsiveMenu on a phone), as the boards draw it: rounded on top, a grab handle, the
       // title, then the rows (button `sheet-row`, each under a rule) and the close button
       // (`sheet-close`); clear of the home indicator. Use with `placement='bottom'`.

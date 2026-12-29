@@ -11,7 +11,7 @@ import {
   Text,
   VisuallyHidden,
 } from '@chakra-ui/react'
-import { useContext, useState } from 'react'
+import { useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import {
   ChevronLeftIcon,
@@ -26,8 +26,8 @@ import { useSaasAccount } from '~components/Account/SaasAccountProvider'
 import { useAuth } from '~components/Auth/useAuth'
 import { AppearanceSegment } from '~components/Layout/ColorModeSwitcher'
 import { LanguageListDashboard } from '~components/Navbar/LanguagesList'
+import { useShell } from '~components/Dashboard/Shell/ShellProvider'
 import { useIsMobile } from '~components/ui/useIsMobile'
-import { DashboardLayoutContext } from '~elements/DashboardLayoutContext'
 import { Routes } from '~routes'
 import { useAppEnv } from '~src/app-env'
 import { useProfile } from '~src/queries/account'
@@ -43,7 +43,7 @@ const UserProfile = ({ compact = false }: UserProfileProps) => {
   const { logout } = useAuth()
   const { data: profile } = useProfile()
   const { organization } = useSaasAccount()
-  const { reduced } = useContext(DashboardLayoutContext)
+  const { collapsed: reduced } = useShell()
   const isMobile = useIsMobile()
   const [switchOrg, setSwitchOrg] = useState(false)
 
@@ -76,6 +76,8 @@ const UserProfile = ({ compact = false }: UserProfileProps) => {
             variant='menu-trigger'
             mt='2'
             minW='0'
+            // The collapsed sidebar leaves 32px, the avatar's own width.
+            px={reduced ? '0' : undefined}
           >
             <Flex alignItems='center' gap='2' w='full'>
               <Avatar.Root size='xs'>

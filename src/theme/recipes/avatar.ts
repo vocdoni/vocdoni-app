@@ -24,6 +24,15 @@ export const Avatar = defineSlotRecipe({
       solid: disc,
       subtle: disc,
       outline: disc,
+      // An organization without a logo: its initial on a square of ink. A logo covers the fallback, so only the
+      // fallback is filled and dark artwork never lands on ink.
+      tile: {
+        fallback: { w: 'full', h: 'full', borderRadius: 'sm', bg: 'fg', color: 'fg.inverted', textStyle: 'body-sm' },
+      },
     },
   },
+  // A compound variant, so no `size` or `shape` can draw the tile at another measure.
+  compoundVariants: [
+    { variant: 'tile', css: { root: { '--avatar-size': 'sizes.tile', bg: 'transparent', borderRadius: 'sm' } } },
+  ],
 })

@@ -166,6 +166,8 @@ const spacing = defineTokens.spacing({
       tablet: { value: '220px' },
     },
   },
+  // Between the rows of a list that reads as one (the navigation from `lg`).
+  seam: { value: '1px' },
   // A 1px nudge that drops a mark beside a label onto the label's first line (the voter's consent box uses it too).
   mark: { value: '1px' },
   dashboard: {
@@ -199,18 +201,19 @@ const sizes = defineTokens.sizes({
   '0': { value: '0' },
   auto: { value: 'auto' },
   'cookies-consent': { value: '720px' },
-  // The dashboard shell: the sidebar expanded and collapsed (from `lg`), its logo row, the top bar and the navigation
-  // drawer that replace it below `lg`, and the right side panel.
+  // The dashboard shell: the sidebar expanded and collapsed (from `lg`), the top bar and the navigation drawer that
+  // replace it below `lg`, and the right side panel.
   dashboard: {
     menu: {
       expanded: { value: '240px' },
-      collapsed: { value: '48px' },
+      collapsed: { value: '56px' },
     },
-    header: { value: '47px' },
     topbar: { value: '52px' },
     drawer: { value: '296px' },
     panel: { value: '350px' },
   },
+  // The square an organization's logo or initial sits on.
+  tile: { value: '26px' },
   // The status dot (7px).
   dot: { value: '7px' },
   // The four icon sizes (inline, control, feature, empty state). sm–lg are Chakra's Icon sizes, so

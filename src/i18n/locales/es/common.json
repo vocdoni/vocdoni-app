@@ -1588,22 +1588,24 @@
     "selector_label": "Nº de Miembros"
   },
   "menu": {
+    "brand_home": "Vocdoni, inicio",
     "close": "Cerrar menú",
-    "collapse": "Contraer menú",
     "create": "Crear proceso",
     "dashboard": "Panel",
-    "expand": "Expandir menú",
+    "help": "Ayuda",
+    "hide": "Ocultar el menú",
+    "home": "Inicio",
     "login": "Iniciar sesión",
+    "main": "Navegación principal",
     "open": "Abrir menú",
-    "title": "Menú"
+    "organization_team": "Organización y equipo",
+    "show": "Mostrar el menú",
+    "title": "Menú",
+    "votes": "Votaciones"
   },
   "name": "Nombre",
   "navigation": {
     "breadcrumb": "Ruta de navegación"
-  },
-  "need_help": {
-    "description": "¿Necesitas ayuda con tu primer proceso de votación? Mira este tutorial o programa una llamada.",
-    "title": "Primeros pasos"
   },
   "new_organization": {
     "description1": "Configura tu <span>organización gratis</span> y empieza a crear procesos de votación para interactuar con tu comunidad.",
@@ -1658,7 +1660,6 @@
     "create_org": "Crear organización",
     "create_org_failed": "Error al crear la organización",
     "create_org_success": "Organización creada con éxito",
-    "dashboard": "Panel",
     "date_format": "d MMM y",
     "elections": "Votaciones",
     "elections_list": "Procesos de votación",
@@ -2402,12 +2403,7 @@
   "role_selector": {
     "selector_label": "Rol"
   },
-  "section": {
-    "help": "Ayuda",
-    "platform": "Plataforma"
-  },
   "send_invitation": "Enviar invitación",
-  "settings": "Configuración",
   "shared_census": {
     "instructions": {
       "identification": " Te pediremos tu identificación. Después, podrás emitir tu voto de forma segura.",
@@ -3639,7 +3635,6 @@
   "voting_link": {
     "title": "Enlace de votación"
   },
-  "voting_processes": "Procesos de votación",
   "wallet": {
     "balance": "Saldo",
     "balance_note": "Saldo prepagado, sin IVA. Publicar un proceso de votación de pago se cobra de este saldo.",

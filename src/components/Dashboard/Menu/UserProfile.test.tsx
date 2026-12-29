@@ -1,6 +1,9 @@
-import { DashboardLayoutContext } from '~elements/DashboardLayoutContext'
 import { render, screen, TestMemoryRouter } from '~src/test-utils'
 import UserProfile from './UserProfile'
+
+const shell = vi.hoisted(() => ({ collapsed: false }))
+
+vi.mock('~components/Dashboard/Shell/ShellProvider', () => ({ useShell: () => shell }))
 
 vi.mock('~components/Auth/useAuth', () => ({
   useAuth: () => ({ logout: vi.fn() }),
@@ -27,38 +30,32 @@ vi.mock('~components/Navbar/LanguagesList', () => ({
 }))
 
 describe('UserProfile', () => {
-  it('renders profile name', () => {
+  const renderProfile = () =>
     render(
       <TestMemoryRouter>
-        <DashboardLayoutContext.Provider value={{ reduced: false } as any}>
-          <UserProfile />
-        </DashboardLayoutContext.Provider>
+        <UserProfile />
       </TestMemoryRouter>
     )
+
+  beforeEach(() => {
+    shell.collapsed = false
+  })
+
+  it('renders profile name', () => {
+    renderProfile()
 
     expect(screen.getAllByText('Jane')[0]).toBeInTheDocument()
   })
 
   it('names the menu trigger after its visible text', () => {
-    render(
-      <TestMemoryRouter>
-        <DashboardLayoutContext.Provider value={{ reduced: false } as any}>
-          <UserProfile />
-        </DashboardLayoutContext.Provider>
-      </TestMemoryRouter>
-    )
+    renderProfile()
 
     expect(screen.getByRole('button', { name: /Jane/ })).toBeInTheDocument()
   })
 
-  it('keeps the "User menu" label when the sidebar is reduced', () => {
-    render(
-      <TestMemoryRouter>
-        <DashboardLayoutContext.Provider value={{ reduced: true } as any}>
-          <UserProfile />
-        </DashboardLayoutContext.Provider>
-      </TestMemoryRouter>
-    )
+  it('keeps the "User menu" label when the sidebar is collapsed', () => {
+    shell.collapsed = true
+    renderProfile()
 
     expect(screen.getByRole('button', { name: 'User menu' })).toBeInTheDocument()
   })

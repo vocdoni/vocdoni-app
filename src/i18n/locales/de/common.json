@@ -1485,22 +1485,24 @@
     "selector_label": "Mitgliederzahl"
   },
   "menu": {
+    "brand_home": "Vocdoni, Startseite",
     "close": "Menü schließen",
-    "collapse": "Menü einklappen",
     "create": "Abstimmung erstellen",
     "dashboard": "Dashboard",
-    "expand": "Menü ausklappen",
+    "help": "Hilfe",
+    "hide": "Menü ausblenden",
+    "home": "Start",
     "login": "Anmelden",
+    "main": "Hauptnavigation",
     "open": "Menü öffnen",
-    "title": "Menü"
+    "organization_team": "Organisation und Team",
+    "show": "Menü einblenden",
+    "title": "Menü",
+    "votes": "Abstimmungen"
   },
   "name": "Name",
   "navigation": {
     "breadcrumb": "Navigationspfad"
-  },
-  "need_help": {
-    "description": "Benötigst du Hilfe bei deinem ersten Abstimmungsprozess? Schau dir dieses Tutorial an oder vereinbare einen Anruf.",
-    "title": "Erste Schritte"
   },
   "new_organization": {
     "description1": "Richte deine <span>Organisation kostenlos ein</span> und erstelle Abstimmungsprozesse, um deine Gemeinschaft einzubinden.",
@@ -1555,7 +1557,6 @@
     "create_org": "Organisation erstellen",
     "create_org_failed": "Organisation konnte nicht erstellt werden",
     "create_org_success": "Organisation erfolgreich erstellt",
-    "dashboard": "Dashboard",
     "date_format": "d MMM y",
     "elections": "Abstimmungen",
     "elections_list": "Abstimmungsprozesse",
@@ -2286,12 +2287,7 @@
   "role_selector": {
     "selector_label": "Rolle"
   },
-  "section": {
-    "help": "Hilfe",
-    "platform": "Plattform"
-  },
   "send_invitation": "Einladung senden",
-  "settings": "Einstellungen",
   "shared_census": {
     "instructions": {
       "identification": "Wir werden dich nach deiner Identifikation fragen. Danach kannst du deine Stimme sicher abgeben.",
@@ -3439,7 +3435,6 @@
   "voting_link": {
     "title": "Abstimmungslink"
   },
-  "voting_processes": "Abstimmungsprozesse",
   "wallet": {
     "balance": "Guthaben",
     "balance_note": "Prepaid-Guthaben, ohne MwSt. Die Veröffentlichung eines kostenpflichtigen Abstimmungsprozesses wird davon abgebucht.",

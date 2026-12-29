@@ -10,15 +10,7 @@ import { AnalyticsEvents, trackAnalyticsEvent } from '~utils/analytics'
 import { requireOrganizationAddress } from '~utils/organization'
 import { QueryKeys } from './keys'
 
-export enum OrganizationMetaKeys {
-  dashboardTutorial = 'isDashboardTutorialClosed',
-  sidebarTutorial = 'isSidebarTutorialClosed',
-}
-
-export type OrganizationMeta = {
-  [OrganizationMetaKeys.dashboardTutorial]?: boolean
-  [OrganizationMetaKeys.sidebarTutorial]?: boolean
-}
+export type OrganizationMeta = Record<string, boolean | undefined>
 
 export type OrganizationMetaResponse = {
   meta: OrganizationMeta
@@ -218,42 +210,6 @@ export const useOrganizationMeta = () => {
     deleteMeta: deleteMeta.mutate,
     deleteMetaAsync: deleteMeta.mutateAsync,
     deleteMetaIsLoading: deleteMeta.isPending,
-  }
-}
-
-export const useTutorials = () => {
-  const { meta, metaIsLoading, metaIsError, hasOrganization, updateMeta, deleteMeta } = useOrganizationMeta()
-
-  const canUseMeta = hasOrganization && !metaIsLoading && !metaIsError && Boolean(meta)
-  const shouldDefaultToClosed = !hasOrganization || metaIsLoading || metaIsError || !meta
-
-  const isSidebarTutorialClosed = meta?.[OrganizationMetaKeys.sidebarTutorial] ?? shouldDefaultToClosed
-  const isDashboardTutorialClosed = meta?.[OrganizationMetaKeys.dashboardTutorial] ?? shouldDefaultToClosed
-
-  const closeSidebarTutorial = () => {
-    if (!canUseMeta) return
-    updateMeta({ [OrganizationMetaKeys.sidebarTutorial]: true })
-  }
-
-  const closeDashboardTutorial = () => {
-    if (!canUseMeta) return
-    updateMeta({ [OrganizationMetaKeys.dashboardTutorial]: true })
-  }
-
-  const resetTutorials = () => {
-    if (!canUseMeta) return
-    deleteMeta([OrganizationMetaKeys.sidebarTutorial, OrganizationMetaKeys.dashboardTutorial])
-  }
-
-  return {
-    isLoading: metaIsLoading,
-    isError: metaIsError,
-    isSidebarTutorialClosed,
-    isDashboardTutorialClosed,
-    closeSidebarTutorial,
-    closeDashboardTutorial,
-    resetTutorials,
-    canUseMeta,
   }
 }
 

@@ -142,7 +142,7 @@ export const ROUTES = [
     path: '/admin',
     states: [
       { slug: 'user-menu', open: [[['css', '[data-scope="popover"][data-part="trigger"]']]], viewports: DESKTOP },
-      { slug: 'nav-drawer', open: [[['button', /^Open menu$/i]]], viewports: BELOW_LG },
+      { slug: 'nav-drawer', open: [[named('button', 'Open the menu', 'Obre el menú')]], viewports: BELOW_LG },
     ],
   },
   {

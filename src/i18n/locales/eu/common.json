@@ -1485,22 +1485,24 @@
     "selector_label": "Kide-kopurua"
   },
   "menu": {
+    "brand_home": "Vocdoni, hasiera",
     "close": "Itxi menua",
-    "collapse": "Tolestu menua",
     "create": "Sortu prozesua",
     "dashboard": "Panela",
-    "expand": "Zabaldu menua",
+    "help": "Laguntza",
+    "hide": "Ezkutatu menua",
+    "home": "Hasiera",
     "login": "Hasi saioa",
+    "main": "Nabigazio nagusia",
     "open": "Ireki menua",
-    "title": "Menua"
+    "organization_team": "Erakundea eta taldea",
+    "show": "Erakutsi menua",
+    "title": "Menua",
+    "votes": "Bozketak"
   },
   "name": "Izena",
   "navigation": {
     "breadcrumb": "Nabigazio-bidea"
-  },
-  "need_help": {
-    "description": "Laguntza behar duzu zure lehen bozketa-prozesuarekin? Ikusi tutorial hau edo antolatu dei bat.",
-    "title": "Lehen urratsak"
   },
   "new_organization": {
     "description1": "Konfiguratu zure <span>erakundea doan</span> eta hasi bozketa-prozesuak sortzen zure komunitatearekin elkarreragiteko.",
@@ -1555,7 +1557,6 @@
     "create_org": "Sortu erakundea",
     "create_org_failed": "Errorea erakundea sortzean",
     "create_org_success": "Erakundea behar bezala sortu da",
-    "dashboard": "Panela",
     "date_format": "y MMM d",
     "elections": "Bozketak",
     "elections_list": "Bozketa-prozesuak",
@@ -2286,12 +2287,7 @@
   "role_selector": {
     "selector_label": "Rola"
   },
-  "section": {
-    "help": "Laguntza",
-    "platform": "Plataforma"
-  },
   "send_invitation": "Bidali gonbidapena",
-  "settings": "Ezarpenak",
   "shared_census": {
     "instructions": {
       "identification": "Identifikatzeko eskatuko dizugu. Ondoren, modu seguruan eman ahal izango duzu zure botoa.",
@@ -3439,7 +3435,6 @@
   "voting_link": {
     "title": "Bozketa-esteka"
   },
-  "voting_processes": "Bozketa-prozesuak",
   "wallet": {
     "balance": "Saldoa",
     "balance_note": "Aurrez ordaindutako kredituak, BEZ gabe. Ordainpeko boto-prozesu bat argitaratzean saldo honetatik kobratzen da.",

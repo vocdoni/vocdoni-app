@@ -1,10 +1,15 @@
 import React from 'react'
-import { useAdminMenuConfig } from '~components/Dashboard/Menu/menus'
+import { useAdminNavigation } from '~components/Dashboard/Shell/navigation'
+import { ShellOrganizationProvider } from '~components/Dashboard/Shell/ShellOrganizationProvider'
 import DashboardShell from '~elements/DashboardShell'
 
-const LayoutDashboard: React.FC = () => {
-  const menu = useAdminMenuConfig()
-  return <DashboardShell menu={menu} />
-}
+// The navigation counts read the selected organization, so the hook runs inside the provider.
+const AdminShell = () => <DashboardShell navigation={useAdminNavigation()} />
+
+const LayoutDashboard: React.FC = () => (
+  <ShellOrganizationProvider>
+    <AdminShell />
+  </ShellOrganizationProvider>
+)
 
 export default LayoutDashboard

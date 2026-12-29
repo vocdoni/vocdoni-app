@@ -1,12 +1,12 @@
 import { Button, Flex, Icon } from '@chakra-ui/react'
-import { useContext, useEffect } from 'react'
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isRouteErrorResponse, useLocation, useNavigate, useRouteError } from 'react-router'
 import { DashboardIcon, ErrorIcon, HomeIcon, RefreshIcon } from '~theme/icons'
 import { useAuth } from '~components/Auth/useAuth'
 import { PageSubtitle, PageTitle } from '~components/ui/PageTitle'
 import { DashboardContents } from '~components/Dashboard/Contents'
-import { DashboardLayoutContext } from '~elements/DashboardLayoutContext'
+import { useIsInShell } from '~components/Dashboard/Shell/ShellProvider'
 import { Routes } from '~src/router/routes'
 import { isPublicPageNotFoundError } from '~src/ssr/public-pages'
 import { capturePosthogException } from '~utils/analytics'
@@ -90,7 +90,7 @@ const Error = () => {
   const navigate = useNavigate()
   const { isAuthenticated } = useAuth()
   const { pathname } = useLocation()
-  const inDashboard = useContext(DashboardLayoutContext) !== undefined
+  const inDashboard = useIsInShell()
 
   useEffect(() => {
     reportRouteError(error, pathname)

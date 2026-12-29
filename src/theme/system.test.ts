@@ -579,8 +579,7 @@ describe('layout tokens', () => {
 
   it('keeps the dashboard shell sizes', () => {
     expect(value('sizes.dashboard.menu.expanded')).toBe('240px')
-    expect(value('sizes.dashboard.menu.collapsed')).toBe('48px')
-    expect(value('sizes.dashboard.header')).toBe('47px')
+    expect(value('sizes.dashboard.menu.collapsed')).toBe('56px')
     expect(value('sizes.dashboard.topbar')).toBe('52px')
     expect(value('sizes.dashboard.drawer')).toBe('296px')
     expect(value('sizes.dashboard.panel')).toBe('350px')

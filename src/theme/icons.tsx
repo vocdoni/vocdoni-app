@@ -26,6 +26,7 @@ import {
   LuCircleStop,
   LuClock,
   LuCopy,
+  LuCreditCard,
   LuEllipsis,
   LuExternalLink,
   LuEye,
@@ -139,6 +140,7 @@ export const SuccessIcon = LuCircleCheckBig
 export const WarningIcon = LuTriangleAlert
 
 // Menus and sections
+export const BillingIcon = LuCreditCard
 export const CalendarIcon = LuCalendar
 export const ChatIcon = LuMessageCircle
 export const ClockIcon = LuClock

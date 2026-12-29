@@ -1588,22 +1588,24 @@
     "selector_label": "Dimensione associazione"
   },
   "menu": {
+    "brand_home": "Vocdoni, inizio",
     "close": "Chiudi menu",
-    "collapse": "Comprimi menu",
     "create": "Crea processo",
     "dashboard": "Dashboard",
-    "expand": "Espandi menu",
+    "help": "Aiuto",
+    "hide": "Nascondi il menu",
+    "home": "Inizio",
     "login": "Accedi",
+    "main": "Navigazione principale",
     "open": "Apri menu",
-    "title": "Menu"
+    "organization_team": "Organizzazione e team",
+    "show": "Mostra il menu",
+    "title": "Menu",
+    "votes": "Votazioni"
   },
   "name": "Nome",
   "navigation": {
     "breadcrumb": "Percorso di navigazione"
-  },
-  "need_help": {
-    "description": "Hai bisogno di aiuto con il tuo primo processo di voto? Guarda questo tutorial o prenota una chiamata.",
-    "title": "Primi passi"
   },
   "new_organization": {
     "description1": "Configura la tua <span>organizzazione gratuitamente</span> e inizia a creare processi di voto per interagire con la tua comunità.",
@@ -1658,7 +1660,6 @@
     "create_org": "Crea organizzazione",
     "create_org_failed": "Creazione dell'organizzazione non riuscita",
     "create_org_success": "Organizzazione creata con successo",
-    "dashboard": "Dashboard",
     "date_format": "d MMM y",
     "elections": "Votazioni",
     "elections_list": "Processi di voto",
@@ -2402,12 +2403,7 @@
   "role_selector": {
     "selector_label": "Ruolo"
   },
-  "section": {
-    "help": "Aiuto",
-    "platform": "Piattaforma"
-  },
   "send_invitation": "Invia invito",
-  "settings": "Impostazioni",
   "shared_census": {
     "instructions": {
       "identification": "Dovrai identificarti per votare in sicurezza.",
@@ -3639,7 +3635,6 @@
   "voting_link": {
     "title": "Link di Voto"
   },
-  "voting_processes": "Processi di voto",
   "wallet": {
     "balance": "Saldo",
     "balance_note": "Credito prepagato, IVA esclusa. La pubblicazione di un processo di voto a pagamento viene addebitata da questo saldo.",

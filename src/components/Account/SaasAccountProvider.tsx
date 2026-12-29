@@ -37,7 +37,7 @@ const useSaasOrganization = ({
   const { client } = useApiClient()
 
   return useQuery({
-    // The react-providers `OrganizationProvider` mounted in DashboardShell reads the very
+    // The react-providers `OrganizationProvider` mounted by ShellOrganizationProvider reads the very
     // same `GET /organizations/{address}`. Use its key (exported for exactly this) so both
     // share one cache entry and one request instead of racing under divergent keys — and so
     // an invalidation reaches both.
