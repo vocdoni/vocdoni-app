@@ -725,20 +725,7 @@ const single = q({
     costFromWeight: false,
   },
 })
-const multiple = (min: number, max: number) =>
-  q({
-    type: 'multichoice',
-    typeSetup: { maxChoices: max, minChoices: min, uniqueChoices: false },
-    ballotProtocol: {
-      maxCount: 3,
-      maxValue: 1,
-      maxVoteOverwrites: 0,
-      costExponent: 1,
-      uniqueValues: false,
-      maxTotalCost: max,
-      costFromWeight: false,
-    },
-  })
+
 describe('approval cap and range', () => {
   it('approval: a cap is reported only when it is below the options (gate F10)', () => {
     const approval = (maxChoices?: number) =>
@@ -759,7 +746,7 @@ describe('approval cap and range', () => {
     expect(approvalCap(single)).toBeUndefined()
   })
 
-  // Gate-2 N4: the flow's rule is the only guard on an approval's cap, so it is pinned to the SDK's own range, the
+  // Gate-2 N4: `isQuestionAnswered` is the only guard on an approval's cap, so it is pinned to the SDK's range, the
   // number its fields and badge read, for every way a question can declare that cap.
   it('approval: answered exactly when max(min, 1) <= count <= max of questionSelectionRange (gate-2 N4)', () => {
     const protocol = (maxTotalCost: number, minTotalCost?: number) => ({
@@ -800,7 +787,7 @@ describe('approval cap and range', () => {
     }
   })
 
-  it('approval: the encoder takes a selection over the cap, which is why the rule above guards it (gate-2 N4)', () => {
+  it('approval: the encoder takes a selection over the cap, which is why the answer rule guards it (gate-2 N4)', () => {
     const approval = q({
       metadata: { type: { name: 'approval' } },
       typeSetup: { maxChoices: 2, minChoices: 1, uniqueChoices: false },

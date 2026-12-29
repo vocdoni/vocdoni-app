@@ -405,6 +405,20 @@ describe('VoterFlowProvider, question by question', () => {
     }
   })
 
+  it('a partial failure with one unknown outcome leaves that question uncertain', async () => {
+    await renderFlow()
+    act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
+    sdk.vote.mockResolvedValueOnce(false)
+    const failed = [{ questionId: 'q2', code: 'outcome_unknown', error: undefined }]
+    sdk.errors = { root: { vote: { type: 'vote', message: 'errors.vote_partial', code: 'partial', failed } } }
+    sdk.pendingVotes = { q2: true }
+    sdk.voteStatus = { q2: 'failed' }
+    await act(async () => {
+      await probe.current?.castQuestion(1)
+    })
+    expect(probe.current?.state.uncertain).toEqual(['q2'])
+  })
+
   it("settles an earlier unknown-outcome cast as this device's vote when a retry is refused (gate-3 F4)", async () => {
     await renderFlow()
     act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
