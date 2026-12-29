@@ -39,7 +39,7 @@ const highlight = { _highlighted: { bg: 'state.hover.bg', color: 'state.hover.fg
 const navigationContent = {
   p: '0',
   borderRadius: 'md',
-  boxShadow: 'shadow.raised',
+  boxShadow: 'shadow.raised.lifted',
   // The head pads itself, so the group under a caption drops its top padding.
   '& [data-head]': { px: '3.5', py: '2.5', lineHeight: 'short' },
   '& [data-head=caption]': {

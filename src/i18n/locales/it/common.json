@@ -1679,9 +1679,9 @@
   },
   "organization_menu": {
     "create": "Crea una nuova organizzazione",
-    "members_one": "{{count, number}} membro",
-    "members_many": "{{count, number}} membri",
-    "members_other": "{{count, number}} membri",
+    "members_one": "<figure>{{count, number}}</figure> membro",
+    "members_many": "<figure>{{count, number}}</figure> membri",
+    "members_other": "<figure>{{count, number}}</figure> membri",
     "new": "Nuova organizzazione",
     "switch": "Cambia organizzazione",
     "title": "Le tue organizzazioni"

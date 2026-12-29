@@ -1,7 +1,7 @@
 import userEvent from '@testing-library/user-event'
 import { useIsMobile } from '~components/ui/useIsMobile'
 import { Routes } from '~routes'
-import { render, screen, TestMemoryRouter, waitFor } from '~src/test-utils'
+import { createTestI18n, render, renderWithProviders, screen, TestMemoryRouter, waitFor } from '~src/test-utils'
 import { SidebarOrganization } from './SidebarOrganization'
 import { TopBarOrganization } from './TopBarOrganization'
 
@@ -114,6 +114,26 @@ describe('OrganizationSwitcher', () => {
     expect(row(/0xbroken/)).not.toHaveTextContent(/member|New organization/)
   })
 
+  it('lets the translation place the number, which the sidebar sets apart in figures', async () => {
+    const i18nInstance = await createTestI18n({
+      resources: {
+        en: { common: { organization_menu: { members_other: 'Members: <figure>{{count, number}}</figure>' } } },
+      },
+      useReactI18next: true,
+    })
+    state.totals['0xateneu'] = 1340
+    renderWithProviders(
+      <TestMemoryRouter>
+        <SidebarOrganization />
+      </TestMemoryRouter>,
+      { i18nInstance }
+    )
+
+    expect(await screen.findByText('1,340')).toBeInTheDocument()
+    expect(screen.getByRole('button')).toHaveTextContent('Members: 1,340')
+    expect(screen.getByRole('button')).not.toHaveTextContent('<figure>')
+  })
+
   it('switches with the membership’s integrator flag and tags integrators', async () => {
     state.memberships = [membership('0xateneu'), membership('0xcoral', { isIntegrator: true })]
     renderSwitcher()
@@ -130,6 +150,9 @@ describe('OrganizationSwitcher', () => {
     renderSwitcher()
     await open()
 
+    // A frame between moving and clicking, as a person leaves: Ark focuses the menu a frame after the pointer moves
+    await userEvent.hover(row(/Ateneu/))
+    await new Promise((resolve) => requestAnimationFrame(resolve))
     await userEvent.click(row(/Ateneu/))
 
     await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument())

@@ -2,10 +2,10 @@ import { Button, Icon, Stack, Text, VisuallyHidden } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
 import { useMembersCount } from '~src/queries/members'
 import { ChevronsUpDownIcon } from '~theme/icons'
+import { MembersNote } from './MembersNote'
 import { OrganizationSwitcher } from './OrganizationSwitcher'
 import { OrganizationTile, useOrganizationIdentity } from './OrganizationTile'
 import { useShell } from './ShellProvider'
-import { useMembersNote } from './useMembersNote'
 
 /** The sidebar's organization switcher: 44px high, only its tile and 32px once collapsed. */
 export const SidebarOrganization = () => {
@@ -44,22 +44,13 @@ export const SidebarOrganization = () => {
   )
 }
 
-// The number is set in figures, the words around it are not
 const MembersLine = () => {
   const { total } = useMembersCount()
-  const note = useMembersNote()(total)
-  if (!note) return null
-  const [, before, figure, after] = note.match(/^(\D*)(\d(?:.*\d)?)?(.*)$/) ?? ['', note]
+  if (total === undefined) return null
 
   return (
     <Text as='span' textStyle='identity-note' color='fg.subtle' truncate>
-      {before}
-      {figure && (
-        <Text as='span' textStyle='figure'>
-          {figure}
-        </Text>
-      )}
-      {after}
+      <MembersNote count={total} figure={<Text as='span' textStyle='figure' />} />
     </Text>
   )
 }

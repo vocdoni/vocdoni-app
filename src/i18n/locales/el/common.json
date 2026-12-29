@@ -1576,8 +1576,8 @@
   },
   "organization_menu": {
     "create": "Δημιουργία νέου οργανισμού",
-    "members_one": "{{count, number}} μέλος",
-    "members_other": "{{count, number}} μέλη",
+    "members_one": "<figure>{{count, number}}</figure> μέλος",
+    "members_other": "<figure>{{count, number}}</figure> μέλη",
     "new": "Νέος οργανισμός",
     "switch": "Αλλαγή οργανισμού",
     "title": "Οι οργανισμοί σου"

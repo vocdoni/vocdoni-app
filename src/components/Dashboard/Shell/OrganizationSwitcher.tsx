@@ -6,8 +6,8 @@ import { SheetMenu } from '~components/ui/SheetMenu'
 import { Routes } from '~routes'
 import { useMembersCount, useMembersCounts } from '~src/queries/members'
 import { AddIcon } from '~theme/icons'
+import { MembersNote } from './MembersNote'
 import { OrganizationTile } from './OrganizationTile'
-import { useMembersNote } from './useMembersNote'
 import { type ListedOrganization, useOrganizations } from './useOrganizations'
 import { useSelectOrganization } from './useSelectOrganization'
 
@@ -83,8 +83,6 @@ const OrganizationList = () => {
 }
 
 const OrganizationRow = ({ organization, count }: { organization: ListedOrganization; count?: number }) => {
-  const note = useMembersNote()(count)
-
   return (
     <>
       <OrganizationTile variant='tile-list' name={organization.name} logo={organization.logo} />
@@ -92,9 +90,9 @@ const OrganizationRow = ({ organization, count }: { organization: ListedOrganiza
         <Text as='span' data-part='title' textStyle='identity-title' truncate>
           {organization.name}
         </Text>
-        {note && (
+        {count !== undefined && (
           <Text as='span' textStyle='identity-note' color='fg.subtle'>
-            {note}
+            <MembersNote count={count} />
           </Text>
         )}
       </Stack>

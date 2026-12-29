@@ -557,6 +557,14 @@ describe('Fil roles', () => {
     expect(base('shadows.shadow.card')).toEqual({ base: 'none' })
   })
 
+  // Owner ruling of 2026-12-29: the one blurred shadow of the theme, for the frame's menus, in light mode only
+  it("lifts the frame's menus off the page with a soft shadow beside the ring", () => {
+    expect(base('shadows.shadow.raised.lifted')).toEqual({
+      _light: '0 0 0 1px {colors.border.emphasized}, 0 8px 24px rgb(0 0 0 / 0.12)',
+      _dark: '{shadows.md}',
+    })
+  })
+
   it("maps Chakra's semantic radii onto Fil's scale", () => {
     expect(base('radii.l1')).toEqual({ base: '{radii.sm}' })
     expect(base('radii.l2')).toEqual({ base: '{radii.md}' })

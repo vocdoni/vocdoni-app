@@ -532,6 +532,14 @@ const shadows = defineSemanticTokens.shadows({
       tooltip: {
         value: '{shadows.xs}',
       },
+      // The frame's menus, which float over it: the ring plus a soft drop shadow in light mode, the theme's one blur
+      // (owner ruling, 2026-12-29).
+      lifted: {
+        value: {
+          _light: '0 0 0 1px {colors.border.emphasized}, 0 8px 24px rgb(0 0 0 / 0.12)',
+          _dark: '{shadows.md}',
+        },
+      },
       // A desktop dropdown menu: the ring plus a 4px panel-coloured halo that lifts it off the page.
       halo: {
         value: {

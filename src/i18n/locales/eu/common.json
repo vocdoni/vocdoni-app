@@ -1576,8 +1576,8 @@
   },
   "organization_menu": {
     "create": "Sortu erakunde berri bat",
-    "members_one": "{{count, number}} kide",
-    "members_other": "{{count, number}} kide",
+    "members_one": "<figure>{{count, number}}</figure> kide",
+    "members_other": "<figure>{{count, number}}</figure> kide",
     "new": "Erakunde berria",
     "switch": "Aldatu erakundea",
     "title": "Zure erakundeak"

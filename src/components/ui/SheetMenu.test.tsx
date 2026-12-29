@@ -1,10 +1,10 @@
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
-import { useIsMobile } from '~components/ui/useIsMobile'
+import { useIsDesktop, useIsMobile } from '~components/ui/useIsMobile'
 import { render, screen, waitFor } from '~src/test-utils'
 import { SheetMenu, useSheetMenuLayer } from './SheetMenu'
 
-vi.mock('~components/ui/useIsMobile', () => ({ useIsMobile: vi.fn() }))
+vi.mock('~components/ui/useIsMobile', () => ({ useIsMobile: vi.fn(), useIsDesktop: vi.fn(() => false) }))
 
 type ExampleProps = {
   onAccount?: () => void
@@ -72,6 +72,32 @@ const Example = ({ onAccount, onPick = vi.fn() }: ExampleProps) => {
 const trigger = () => screen.getByRole('button', { name: 'Open account' })
 
 describe('SheetMenu', () => {
+  describe('crossing lg, where the frame swaps its triggers', () => {
+    it.each([
+      ['a dropdown turned from a tablet to a desktop', false, false, 'menu'],
+      ['a dropdown narrowed from a desktop', false, true, 'menu'],
+      ['a sheet widened past lg', true, false, 'dialog'],
+    ])('closes %s', async (_, isMobile, wasDesktop, role) => {
+      vi.mocked(useIsMobile).mockReturnValue(isMobile)
+      vi.mocked(useIsDesktop).mockReturnValue(wasDesktop)
+      const onOpenChange = vi.fn()
+      const menu = () => (
+        <SheetMenu.Root label='Account' trigger={<button>Open account</button>} onOpenChange={onOpenChange}>
+          <SheetMenu.Item value='account'>My account</SheetMenu.Item>
+        </SheetMenu.Root>
+      )
+      const { rerender } = render(menu())
+      await userEvent.click(trigger())
+      await screen.findByRole(role)
+
+      vi.mocked(useIsDesktop).mockReturnValue(!wasDesktop)
+      rerender(menu())
+
+      await waitFor(() => expect(screen.queryByRole(role)).not.toBeInTheDocument())
+      expect(onOpenChange).toHaveBeenLastCalledWith(false)
+    })
+  })
+
   describe('from md', () => {
     beforeEach(() => vi.mocked(useIsMobile).mockReturnValue(false))
 
@@ -101,9 +127,14 @@ describe('SheetMenu', () => {
         seen.push(document.activeElement, screen.queryByRole('menu')?.getAttribute('data-state') ?? 'closed')
       )
       render(<Example onAccount={onAccount} />)
-      await open()
+      const menu = await open()
+      await waitFor(() => expect(menu).toHaveFocus())
 
-      await userEvent.click(screen.getByRole('menuitem', { name: 'My account' }))
+      // A frame between moving and clicking: see the same case in OrganizationSwitcher.test
+      const account = screen.getByRole('menuitem', { name: 'My account' })
+      await userEvent.hover(account)
+      await new Promise((resolve) => requestAnimationFrame(resolve))
+      await userEvent.click(account)
 
       await waitFor(() => expect(onAccount).toHaveBeenCalledTimes(1))
       expect(seen).toEqual([trigger(), 'closed'])

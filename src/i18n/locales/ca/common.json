@@ -1679,9 +1679,9 @@
   },
   "organization_menu": {
     "create": "Crea una entitat nova",
-    "members_one": "{{count, number}} membre",
-    "members_many": "{{count, number}} membres",
-    "members_other": "{{count, number}} membres",
+    "members_one": "<figure>{{count, number}}</figure> membre",
+    "members_many": "<figure>{{count, number}}</figure> membres",
+    "members_other": "<figure>{{count, number}}</figure> membres",
     "new": "Entitat nova",
     "switch": "Canvia d'entitat",
     "title": "Les teves entitats"

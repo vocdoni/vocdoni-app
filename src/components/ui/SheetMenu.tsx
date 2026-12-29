@@ -25,7 +25,7 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Tooltip } from '~components/ui/Tooltip'
-import { useIsMobile } from '~components/ui/useIsMobile'
+import { useIsDesktop, useIsMobile } from '~components/ui/useIsMobile'
 import { CheckIcon } from '~theme/icons'
 
 export type SheetMenuLayer = 'sheet' | 'menu'
@@ -132,6 +132,14 @@ const Root = ({
     defaultValue: false,
     onChange: onOpenChange,
   })
+  // The frame swaps the sidebar's triggers for the top bar's at `lg`: a layer left open would hang from a hidden one
+  const isDesktop = useIsDesktop({ ssr: false })
+  const wasDesktop = useRef(isDesktop)
+  useEffect(() => {
+    if (wasDesktop.current === isDesktop) return
+    wasDesktop.current = isDesktop
+    setOpen(false)
+  }, [isDesktop, setOpen])
   const triggerId = useId()
   const content = useRef<HTMLDivElement>(null)
   // Both layers give focus back to the trigger as they close, so a chosen action waits until they have let go of it
