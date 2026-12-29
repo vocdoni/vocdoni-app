@@ -43,6 +43,7 @@ describe('ChatPanel', () => {
   beforeEach(() => {
     bearedFetchMock.mockReset().mockResolvedValue(undefined)
     resetAuthMock()
+    sessionStorage.clear()
     profileLoading = false
     profileMock = { firstName: 'Jane', lastName: 'Doe', email: 'jane@example.com' }
     setAuthMock({ currentAddress: '0x123', bearedFetch: bearedFetchMock })
@@ -191,6 +192,58 @@ describe('ChatPanel', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
     })
     expect(lastTicket().description).toBe('I need help with a vote\n\n— Ada')
+  })
+
+  describe('across organizations', () => {
+    const switchTo = (address: string, rerender: (ui: React.ReactElement) => void) => {
+      setAuthMock({ currentAddress: address, bearedFetch: bearedFetchMock })
+      rerender(<Harness />)
+    }
+
+    it('starts clean in another organization, and keeps the first one’s conversation out of it', async () => {
+      const { rerender } = render(<Harness />)
+      await sendMessage('About the first')
+      switchTo('0x456', rerender)
+
+      expect(screen.queryByText('About the first')).not.toBeInTheDocument()
+      expect(screen.queryByText('Message sent')).not.toBeInTheDocument()
+      expect(field()).toHaveValue('')
+    })
+
+    it('keeps an unsent message for its own organization, and sends it nowhere else', async () => {
+      const { rerender, unmount } = render(<Harness />)
+      fireEvent.change(field(), { target: { value: 'For the first' } })
+      switchTo('0x456', rerender)
+      expect(field()).toHaveValue('')
+      await sendMessage('For the second')
+      expect(bearedFetchMock.mock.calls.map(([url]) => url)).toEqual(['organizations/0x456/ticket'])
+
+      switchTo('0x123', rerender)
+      expect(field()).toHaveValue('For the first')
+
+      // A language switch remounts the frame
+      unmount()
+      render(<Harness />)
+      expect(field()).toHaveValue('For the first')
+    })
+
+    it.each([
+      ['arrives', (settle: { resolve: () => void }) => settle.resolve(), ''],
+      ['fails', (settle: { reject: (e: Error) => void }) => settle.reject(new Error('boom')), 'On its way'],
+    ])('leaves the other organization alone when a ticket on its way %s', async (_, end, kept) => {
+      let settle!: { resolve: () => void; reject: (e: Error) => void }
+      bearedFetchMock.mockReturnValueOnce(new Promise<void>((resolve, reject) => (settle = { resolve, reject })))
+      const { rerender } = render(<Harness />)
+      await sendMessage('On its way')
+      switchTo('0x456', rerender)
+      fireEvent.change(field(), { target: { value: 'Being written' } })
+      await act(async () => end(settle))
+
+      expect(field()).toHaveValue('Being written')
+      expect(screen.queryByText('Message sent')).not.toBeInTheDocument()
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+      expect(JSON.parse(sessionStorage.getItem('help.draft.0x123') ?? '""')).toBe(kept)
+    })
   })
 
   it('waits for the profile, so a name it holds is never asked for', () => {
