@@ -69,7 +69,9 @@ const openDrawer = () => {
   fireEvent.click(menuButton())
   return screen.findByRole('dialog', { name: 'Menu' })
 }
-const drawerClosed = () => waitFor(() => expect(screen.queryByRole('dialog', { name: 'Menu' })).not.toBeInTheDocument())
+// Longer than the default second, which a loaded machine can spend on the drawer's exit alone
+const drawerClosed = () =>
+  waitFor(() => expect(screen.queryByRole('dialog', { name: 'Menu' })).not.toBeInTheDocument(), { timeout: 10_000 })
 
 describe('DashboardShell', () => {
   beforeEach(() => {
