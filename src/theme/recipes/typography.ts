@@ -1,4 +1,5 @@
 import { defineRecipe, defineStyle, type SystemStyleObject } from '@chakra-ui/react'
+import { touchHeight } from './touchTarget'
 
 const sectionSubtitle = defineStyle({
   py: '4',
@@ -55,6 +56,9 @@ export const link = defineRecipe({
     color: 'accent.fg',
     fontWeight: 'medium-plus',
     textDecoration: 'none',
+    // Chakra draws the ring on any focus, a dialog's first control after a tap included: only for the keyboard.
+    focusRing: 'none',
+    focusVisibleRing: 'outside',
     // Repeats the token on purpose: `.dark &` is more specific than a single class, so in dark mode
     // it beats the palette colour of Chakra's plain/underline variants and of a Button rendering a
     // Link (`asChild`), as the members CSV template download does.
@@ -102,6 +106,8 @@ export const link = defineRecipe({
           textDecoration: 'none',
         },
       },
+      // A logo that links: no text to colour or underline, and a finger's height of target around it.
+      mark: { ...touchHeight, display: 'flex' },
       'icon-button': {
         display: 'flex',
         justifyContent: 'center',
