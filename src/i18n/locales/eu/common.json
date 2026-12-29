@@ -3040,7 +3040,7 @@
       },
       "pdf": {
         "admin_only": "Oraindik ordaindu gabe. Administratzaileek bakarrik ordain dezakete.",
-        "balance": "Zure wallet-etik kobratzen da; orain {{balance}} ditu. BEZa kanpo.",
+        "balance": "Zure wallet-etik kobratzen da; orain {{balance}} ditu.",
         "buy": "Erosi ziurtagiria: {{price}}",
         "download": "Deskargatu PDFa",
         "early": "Orain eros dezakezu, eta botoak zenbatu ondoren deskargatu.",
@@ -3054,10 +3054,12 @@
         "ready": "Prest",
         "short": "Zure wallet-ak {{balance}} ditu. {{shortfall}} falta dira ziurtagiria erosteko.",
         "short_note": "Oraindik ez da ezer kobratu. Ziurtagiria karga iritsi bezain laster ordainduko da.",
-        "timeout": "Oraindik ezin izan dugu zure karga berretsi. Ordaindu baduzu, saiatu berriro minutu batzuk barru.",
+        "timeout": "Oraindik ezin izan dugu zure karga berretsi. Ordaindu baduzu, saiatu berriro minutu batzuk barru. Bestela, kargatu <2><0>zure wallet-a</0></2> eta itzuli hona.",
         "title": "Emaitzen ziurtagiria",
         "top_up": "Kargatu wallet-a",
         "top_up_amount": "{{amount}} kargatuko dituzu, BEZa kanpo.",
+        "unavailable": "Bertan behera utzitako galdera bat duen bozketak ez du ziurtagiririk.",
+        "vat": "BEZa kanpo.",
         "waiting": "Zure karga berresten. Ziurtagiria iritsi bezain laster ordainduko da."
       },
       "title": "Deskargatu emaitzak"

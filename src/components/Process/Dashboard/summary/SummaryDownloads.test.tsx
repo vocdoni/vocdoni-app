@@ -1,6 +1,7 @@
+import type { ReactElement } from 'react'
 import { VocdoniApiError } from '@vocdoni/api-client'
 import type { VotingProcessResponse } from '@vocdoni/api-types'
-import { fireEvent, render, screen, waitFor } from '~src/test-utils'
+import { fireEvent, render as renderBare, screen, TestMemoryRouter, waitFor } from '~src/test-utils'
 import { readPendingCertificate, storePendingCertificate } from '~queries/signed-certificate'
 import { SummaryDownloads } from './SummaryDownloads'
 import type { SummaryModel } from './use-summary-model'
@@ -9,7 +10,7 @@ const ID = '6650f0c0c0c0c0c0c0c0c0c0'
 const getPrice = vi.hoisted(() => vi.fn())
 const buySignedCertificate = vi.hoisted(() => vi.fn())
 const download = vi.hoisted(() => vi.fn())
-const access = vi.hoisted(() => ({ canTopUp: true }))
+const access = vi.hoisted(() => ({ canTopUp: true, managed: false }))
 const pdf = vi.hoisted((): Record<string, unknown> => ({}))
 
 vi.mock('@vocdoni/react-components', async (importOriginal) => ({
@@ -25,7 +26,7 @@ vi.mock('~components/Process/VotingReportPdf/VotingReportPdfButton', () => ({
 }))
 vi.mock('~queries/wallet', () => ({
   WALLET_TOPUP_MIN_CENTS: 100,
-  useWallet: () => ({ data: { balanceCents: 5804 } }),
+  useWallet: () => ({ data: access.canTopUp && !access.managed ? { balanceCents: 5804 } : undefined }),
   useWalletAccess: () => ({ canView: true, ...access }),
 }))
 // The real payment needs Stripe: `submit` is where it may redirect away, `confirm` where it says the card was accepted
@@ -55,6 +56,10 @@ const model = (election: Record<string, unknown> = {}, overrides: Partial<Summar
     ...overrides,
   }) as SummaryModel
 
+const render = (ui: ReactElement) => {
+  const view = renderBare(<TestMemoryRouter>{ui}</TestMemoryRouter>)
+  return { ...view, rerender: (next: ReactElement) => view.rerender(<TestMemoryRouter>{next}</TestMemoryRouter>) }
+}
 const unpaid = { signedCertificatePaid: false, signedCertificateDueCents: 3900, lines: [], totalCents: 0 }
 const short = (shortfallCents: number) => new VocdoniApiError(402, null, 'short', 40178, { shortfallCents })
 const payButton = () => screen.findByRole('button', { name: 'Buy the certificate for €39.00' })
@@ -65,6 +70,7 @@ beforeEach(() => {
   buySignedCertificate.mockReset().mockResolvedValue({ amountCents: 3900, currency: 'eur' })
   download.mockReset()
   access.canTopUp = true
+  access.managed = false
   for (const key of Object.keys(pdf)) delete pdf[key]
   sessionStorage.clear()
 })
@@ -155,7 +161,7 @@ describe('SummaryDownloads, results certificate', () => {
     access.canTopUp = false
     render(<SummaryDownloads model={model()} />)
 
-    expect(await screen.findByText('Not paid yet. Only admins can pay for it.')).toBeInTheDocument()
+    expect(await screen.findByText(/Only admins can pay for it\. VAT excluded\./)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /certificate|PDF/ })).not.toBeInTheDocument()
   })
 
@@ -282,5 +288,62 @@ describe('SummaryDownloads, results certificate', () => {
     expect(pdfButton()).toBeEnabled()
     expect(screen.queryByText(leftover)).not.toBeInTheDocument()
     expect(readPendingCertificate(ID)).toBeUndefined()
+  })
+
+  it('stops the purchase when the vote is canceled while the top-up is being confirmed', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    buySignedCertificate.mockRejectedValue(short(2900))
+    const view = render(<SummaryDownloads model={model({}, { state: 'live' })} />)
+    await openTopUp()
+    fireEvent.click(screen.getByText('confirm'))
+    await screen.findByText(/Confirming your top-up/)
+    view.rerender(<SummaryDownloads model={model({}, { state: 'canceled' })} />)
+    buySignedCertificate.mockClear()
+
+    await vi.advanceTimersByTimeAsync(10_000)
+    vi.useRealTimers()
+    expect(buySignedCertificate).not.toHaveBeenCalled()
+    expect(readPendingCertificate(ID)).toBeUndefined()
+  })
+
+  it('does not resume the purchase of a vote canceled since', () => {
+    storePendingCertificate(ID)
+    render(<SummaryDownloads model={model({}, { state: 'canceled' })} />)
+
+    expect(buySignedCertificate).not.toHaveBeenCalled()
+    expect(readPendingCertificate(ID)).toBeUndefined()
+  })
+
+  it.each(['live', 'closed'] as const)('sells nothing on a %s vote with a canceled question', (state) => {
+    pdf.report = null
+    const questions = [{ status: 'RESULTS' }, { status: 'CANCELED' }]
+    render(<SummaryDownloads model={model({ questions }, { state })} />)
+
+    expect(screen.getByText('There is no certificate for a vote with a canceled question.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /certificate/ })).not.toBeInTheDocument()
+    expect(getPrice).not.toHaveBeenCalled()
+  })
+
+  it('links the wallet when the top-up could not be confirmed', async () => {
+    storePendingCertificate(ID, 'timeout')
+    render(<SummaryDownloads model={model()} />)
+
+    expect(await screen.findByRole('link', { name: 'your wallet' })).toHaveAttribute('href', '/admin/settings/billing')
+  })
+
+  it('says VAT is excluded to an organization with no wallet of its own', async () => {
+    access.managed = true
+    render(<SummaryDownloads model={model()} />)
+
+    await payButton()
+    expect(screen.getByText('VAT excluded.')).toBeInTheDocument()
+  })
+
+  it('does not call a free legacy report paid', () => {
+    pdf.report = null
+    render(<SummaryDownloads model={model({ legacy: true })} />)
+
+    expect(screen.getByText('Results certificate')).toBeInTheDocument()
+    expect(screen.queryByText('Paid')).not.toBeInTheDocument()
   })
 })

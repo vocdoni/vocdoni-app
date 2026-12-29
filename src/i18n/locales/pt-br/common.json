@@ -3207,7 +3207,7 @@
       },
       "pdf": {
         "admin_only": "Ainda não foi pago. Somente administradores podem pagá-lo.",
-        "balance": "É descontado da sua wallet, que agora tem {{balance}}. Impostos não incluídos.",
+        "balance": "É descontado da sua wallet, que agora tem {{balance}}.",
         "buy": "Comprar o certificado por {{price}}",
         "download": "Baixar o PDF",
         "early": "Você pode comprá-lo agora e baixá-lo quando a contagem terminar.",
@@ -3221,10 +3221,12 @@
         "ready": "Pronto",
         "short": "Sua wallet tem {{balance}}. Faltam {{shortfall}} para comprar o certificado.",
         "short_note": "Nada foi cobrado ainda. O certificado será pago assim que a recarga chegar.",
-        "timeout": "Ainda não conseguimos confirmar sua recarga. Se você pagou, tente novamente em alguns minutos.",
+        "timeout": "Ainda não conseguimos confirmar sua recarga. Se você pagou, tente novamente em alguns minutos. Se não, recarregue <2><0>sua wallet</0></2> e volte aqui.",
         "title": "Certificado de resultados",
         "top_up": "Recarregar a wallet",
         "top_up_amount": "Você vai recarregar {{amount}}, impostos não incluídos.",
+        "unavailable": "Uma votação com uma pergunta cancelada não tem certificado.",
+        "vat": "Impostos não incluídos.",
         "waiting": "Confirmando sua recarga. O certificado será pago assim que ela chegar."
       },
       "title": "Baixar os resultados"

@@ -41,7 +41,9 @@ export const useReportPurchase = ({ election, canManage, state }: SummaryModel) 
   // A legacy vote is a read-only projection the backend cannot price or sell. The add-on is public in the process
   // read, so viewers, who cannot read the price, still get a paid report.
   const included = isLegacyProcess(election) || !!election.addOns?.signedCertificate
-  const { price, query } = useProcessPrice(SOLD_IN.has(state) && canManage && !included ? election.id : null)
+  // A vote with a canceled question never gets its final results, so there will be nothing to download
+  const sellable = SOLD_IN.has(state) && !election.questions.some(({ status }) => status === 'CANCELED')
+  const { price, query } = useProcessPrice(sellable && canManage && !included ? election.id : null)
   const [bought, setBought] = useState(false)
   const paid = included || bought || price?.signedCertificatePaid === true
   const [pending] = useState(() => readPendingCertificate(election.id))
@@ -92,8 +94,12 @@ export const useReportPurchase = ({ election, canManage, state }: SummaryModel) 
   })
 
   useEffect(() => {
-    if (paid) clearPendingCertificate(election.id)
-    if (paid || step.name !== 'waiting') return
+    // Canceling the vote during the wait stops it: nothing is debited for a vote with no certificate
+    if (paid || !sellable) {
+      clearPendingCertificate(election.id)
+      return
+    }
+    if (step.name !== 'waiting') return
     const controller = new AbortController()
     buyOnceCredited(() => latest.current.buyCertificate(election.id), { signal: controller.signal }).then(
       (outcome) => {
@@ -110,13 +116,14 @@ export const useReportPurchase = ({ election, canManage, state }: SummaryModel) 
       }
     )
     return () => controller.abort()
-  }, [step.name, election.id, paid])
+  }, [step.name, election.id, paid, sellable])
 
   // A managed organization has no wallet of its own: it gets no balance here
   const { data: wallet } = useWallet({ limit: 1, enabled: canPay && !paid && price !== undefined })
 
   return {
     paid,
+    sellable,
     canPay,
     balanceCents: wallet?.balanceCents,
     dueCents: price?.signedCertificateDueCents,

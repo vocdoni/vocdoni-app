@@ -2,11 +2,14 @@ import { Alert, Box, Button, Card, Flex, HStack, Icon, Link, Text } from '@chakr
 import { useElection } from '@vocdoni/react-components'
 import { useId, useState, type ReactNode } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
+import { Link as RouterLink } from 'react-router'
 import { useVotingReportPdfDownload } from '~components/Process/VotingReportPdf/VotingReportPdfButton'
 import { InlineLoader } from '~components/ui/Loader'
 import { StatusBadge } from '~components/ui/StatusBadge'
 import { WalletTopUpPayment } from '~components/Wallet/TopUp'
 import { useVoteText } from '~i18n/use-vote-text'
+import { Routes } from '~routes'
+import { isLegacyProcess } from '~src/types/voting-process'
 import { DownloadFileIcon, WarningIcon } from '~theme/icons'
 import { csvDialect, downloadTextFile, toCsv } from '~utils/csv'
 import { currency, currencyExact } from '~utils/numbers'
@@ -56,7 +59,8 @@ export const SummaryDownloads = ({ model }: { model: SummaryModel }) => {
 
   const ready = closed && csvReady(questionTallies(election, results))
   const isFinal = closed && !!pdf.report
-  const { paid, priceLoading, canPay, dueCents, balanceCents, step, topUp } = purchase
+  const legacy = isLegacyProcess(election)
+  const { paid, sellable, priceLoading, canPay, dueCents, balanceCents, step, topUp } = purchase
 
   const downloadCsv = () =>
     downloadTextFile(
@@ -72,14 +76,25 @@ export const SummaryDownloads = ({ model }: { model: SummaryModel }) => {
   let lead: ReactNode = null
   let foot: string | undefined
 
-  if (paid) {
-    badge = (
-      <StatusBadge colorPalette={isFinal && !pdf.failed ? 'success' : 'gray'}>
-        {isFinal && !pdf.failed
-          ? t('votes.downloads.pdf.ready', { defaultValue: 'Ready' })
-          : t('votes.downloads.pdf.paid', { defaultValue: 'Paid' })}
-      </StatusBadge>
+  if (!sellable && !isFinal) {
+    badge = null
+    lead = (
+      <Note>
+        {t('votes.downloads.pdf.unavailable', {
+          defaultValue: 'There is no certificate for a vote with a canceled question.',
+        })}
+      </Note>
     )
+  } else if (paid) {
+    // A legacy vote is free: nobody paid for it
+    badge =
+      (isFinal && !pdf.failed) || !legacy ? (
+        <StatusBadge colorPalette={isFinal && !pdf.failed ? 'success' : 'gray'}>
+          {isFinal && !pdf.failed
+            ? t('votes.downloads.pdf.ready', { defaultValue: 'Ready' })
+            : t('votes.downloads.pdf.paid', { defaultValue: 'Paid' })}
+        </StatusBadge>
+      ) : null
     if (!isFinal) {
       lead = (
         <Note>
@@ -152,15 +167,19 @@ export const SummaryDownloads = ({ model }: { model: SummaryModel }) => {
     } else if (step === 'timeout') {
       lead = (
         <Problem status='warning'>
-          {t('votes.downloads.pdf.timeout', {
-            defaultValue: 'We could not confirm your top-up yet. If you paid, try again in a few minutes.',
-          })}
+          <Trans i18nKey='votes.downloads.pdf.timeout'>
+            We could not confirm your top-up yet. If you paid, try again in a few minutes. If you did not, top up in{' '}
+            <Link variant='inline' asChild>
+              <RouterLink to={Routes.dashboard.settings.billing}>your wallet</RouterLink>
+            </Link>{' '}
+            and come back.
+          </Trans>
         </Problem>
       )
     }
     if (balanceCents !== undefined) {
       foot = t('votes.downloads.pdf.balance', {
-        defaultValue: 'Paid from your wallet, which now has {{balance}}. VAT excluded.',
+        defaultValue: 'Paid from your wallet, which now has {{balance}}.',
         balance: currencyExact(balanceCents),
       })
     }
@@ -177,6 +196,8 @@ export const SummaryDownloads = ({ model }: { model: SummaryModel }) => {
       </Button>
     )
   }
+
+  const showsPrice = !paid && sellable && dueCents !== undefined
 
   return (
     <Card.Root variant='frame' as='section' aria-labelledby={titleId}>
@@ -220,7 +241,7 @@ export const SummaryDownloads = ({ model }: { model: SummaryModel }) => {
           </Text>
           {badge}
         </Flex>
-        {!paid && !topUp && (
+        {!paid && !topUp && sellable && (
           <Note>
             {t('votes.downloads.pdf.note', {
               defaultValue: 'A PDF with the results and the details of the vote, made for audits.',
@@ -237,7 +258,12 @@ export const SummaryDownloads = ({ model }: { model: SummaryModel }) => {
         )}
         {lead}
         {button && <Flex>{button}</Flex>}
-        {foot && <Note>{foot}</Note>}
+        {showsPrice && (
+          <Note>
+            {foot} {t('votes.downloads.pdf.vat', { defaultValue: 'VAT excluded.' })}
+          </Note>
+        )}
+        {!showsPrice && foot && <Note>{foot}</Note>}
         {topUp && toppingUp && (
           <>
             <Text>

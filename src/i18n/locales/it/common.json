@@ -3207,7 +3207,7 @@
       },
       "pdf": {
         "admin_only": "Non ancora pagato. Solo gli amministratori possono pagarlo.",
-        "balance": "Viene addebitato sul tuo wallet, che ora ha {{balance}}. IVA esclusa.",
+        "balance": "Viene addebitato sul tuo wallet, che ora ha {{balance}}.",
         "buy": "Acquista il certificato per {{price}}",
         "download": "Scarica il PDF",
         "early": "Puoi acquistarlo ora e scaricarlo al termine dello scrutinio.",
@@ -3221,10 +3221,12 @@
         "ready": "Pronto",
         "short": "Il tuo wallet ha {{balance}}. Mancano {{shortfall}} per acquistare il certificato.",
         "short_note": "Non è stato ancora addebitato nulla. Il certificato verrà pagato non appena arriva la ricarica.",
-        "timeout": "Non siamo ancora riusciti a confermare la ricarica. Se hai pagato, riprova tra qualche minuto.",
+        "timeout": "Non siamo ancora riusciti a confermare la ricarica. Se hai pagato, riprova tra qualche minuto. Altrimenti, ricarica <2><0>il tuo wallet</0></2> e torna qui.",
         "title": "Certificato dei risultati",
         "top_up": "Ricarica il wallet",
         "top_up_amount": "Ricaricherai {{amount}}, IVA esclusa.",
+        "unavailable": "Un voto con una domanda annullata non ha certificato.",
+        "vat": "IVA esclusa.",
         "waiting": "Stiamo confermando la ricarica. Il certificato verrà pagato non appena arriva."
       },
       "title": "Scarica i risultati"

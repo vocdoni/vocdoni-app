@@ -135,7 +135,7 @@ The request and response types are in `@vocdoni/api-types` (`ProcessQuote`, `Pro
 - **Results certificate** (`useReportPurchase` and `SummaryDownloads.tsx` in
   `src/components/Process/Dashboard/summary/`): the PDF downloads only once the certificate is paid
   (`signedCertificatePaid`, never the quote line) and the tally is final. It can be bought from the publish on, except
-  for a canceled vote. The browser builds the PDF and nothing signs it, so the copy never calls it signed. Paying debits the wallet at once; a 40178 offers a top-up of
+  for a canceled vote or one with a canceled question, which never gets a PDF (`sellable`). The browser builds the PDF and nothing signs it, so the copy never calls it signed. Paying debits the wallet at once; a 40178 offers a top-up of
   `shortfallCents`, and the purchase, which the backend debits once, is retried until the webhook credits it. A redirect
   returns to `/admin/process/:id/return/:sessionId` and resumes only with the `signed-certificate-pending:<id>`
   snapshot, so a link cannot spend the wallet. The snapshot lasts until the purchase ends (a decline clears it); after a

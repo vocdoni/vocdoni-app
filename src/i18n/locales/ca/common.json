@@ -3207,7 +3207,7 @@
       },
       "pdf": {
         "admin_only": "Encara no s'ha pagat. Només els administradors el poden pagar.",
-        "balance": "Es descompta del teu wallet, que ara té {{balance}}. IVA no inclòs.",
+        "balance": "Es descompta del teu wallet, que ara té {{balance}}.",
         "buy": "Compra el certificat per {{price}}",
         "download": "Baixa el PDF",
         "early": "El pots comprar ara i baixar-lo quan acabi el recompte.",
@@ -3221,10 +3221,12 @@
         "ready": "A punt",
         "short": "El teu wallet té {{balance}}. Falten {{shortfall}} per comprar el certificat.",
         "short_note": "Encara no s'ha cobrat res. El certificat es pagarà tan bon punt arribi la recàrrega.",
-        "timeout": "Encara no hem pogut confirmar la recàrrega. Si has pagat, torna-ho a provar d'aquí a uns minuts.",
+        "timeout": "Encara no hem pogut confirmar la recàrrega. Si has pagat, torna-ho a provar d'aquí a uns minuts. Si no, recarrega <2><0>el teu wallet</0></2> i torna aquí.",
         "title": "Certificat de resultats",
         "top_up": "Recarrega el wallet",
         "top_up_amount": "Recarregaràs {{amount}}, IVA no inclòs.",
+        "unavailable": "Una votació amb una pregunta cancel·lada no té certificat.",
+        "vat": "IVA no inclòs.",
         "waiting": "S'està confirmant la recàrrega. El certificat es pagarà tan bon punt arribi."
       },
       "title": "Baixa els resultats"

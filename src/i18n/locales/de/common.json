@@ -3040,7 +3040,7 @@
       },
       "pdf": {
         "admin_only": "Noch nicht bezahlt. Nur Administratoren können es bezahlen.",
-        "balance": "Wird von deinem Wallet abgebucht, das jetzt {{balance}} enthält. Zzgl. MwSt.",
+        "balance": "Wird von deinem Wallet abgebucht, das jetzt {{balance}} enthält.",
         "buy": "Zertifikat für {{price}} kaufen",
         "download": "PDF herunterladen",
         "early": "Du kannst es jetzt kaufen und herunterladen, sobald die Stimmen ausgezählt sind.",
@@ -3054,10 +3054,12 @@
         "ready": "Bereit",
         "short": "Dein Wallet enthält {{balance}}. Für das Zertifikat fehlen noch {{shortfall}}.",
         "short_note": "Es wurde noch nichts abgebucht. Das Zertifikat wird bezahlt, sobald die Aufladung eingeht.",
-        "timeout": "Wir konnten deine Aufladung noch nicht bestätigen. Wenn du bezahlt hast, versuche es in ein paar Minuten erneut.",
+        "timeout": "Wir konnten deine Aufladung noch nicht bestätigen. Wenn du bezahlt hast, versuche es in ein paar Minuten erneut. Falls nicht, lade <2><0>dein Wallet</0></2> auf und komm hierher zurück.",
         "title": "Ergebniszertifikat",
         "top_up": "Wallet aufladen",
         "top_up_amount": "Du lädst {{amount}} auf, zzgl. MwSt.",
+        "unavailable": "Für eine Abstimmung mit einer abgebrochenen Frage gibt es kein Zertifikat.",
+        "vat": "Zzgl. MwSt.",
         "waiting": "Deine Aufladung wird bestätigt. Das Zertifikat wird bezahlt, sobald sie eingeht."
       },
       "title": "Ergebnisse herunterladen"

@@ -3040,7 +3040,7 @@
       },
       "pdf": {
         "admin_only": "Not paid yet. Only admins can pay for it.",
-        "balance": "Paid from your wallet, which now has {{balance}}. VAT excluded.",
+        "balance": "Paid from your wallet, which now has {{balance}}.",
         "buy": "Buy the certificate for {{price}}",
         "download": "Download the PDF",
         "early": "You can buy it now and download it once the votes are counted.",
@@ -3054,10 +3054,12 @@
         "ready": "Ready",
         "short": "Your wallet has {{balance}}. You need {{shortfall}} more to buy the certificate.",
         "short_note": "Nothing has been charged yet. The certificate is paid as soon as the top-up arrives.",
-        "timeout": "We could not confirm your top-up yet. If you paid, try again in a few minutes.",
+        "timeout": "We could not confirm your top-up yet. If you paid, try again in a few minutes. If you did not, top up in <2><0>your wallet</0></2> and come back.",
         "title": "Results certificate",
         "top_up": "Top up the wallet",
         "top_up_amount": "You will top up {{amount}}, VAT excluded.",
+        "unavailable": "There is no certificate for a vote with a canceled question.",
+        "vat": "VAT excluded.",
         "waiting": "Confirming your top-up. The certificate is paid as soon as it arrives."
       },
       "title": "Download the results"

@@ -3207,7 +3207,7 @@
       },
       "pdf": {
         "admin_only": "Pas encore payé. Seuls les administrateurs peuvent le payer.",
-        "balance": "Prélevé sur votre wallet, qui contient actuellement {{balance}}. Prix HT.",
+        "balance": "Prélevé sur votre wallet, qui contient actuellement {{balance}}.",
         "buy": "Acheter le certificat pour {{price}}",
         "download": "Télécharger le PDF",
         "early": "Vous pouvez l'acheter maintenant et le télécharger une fois le dépouillement terminé.",
@@ -3221,10 +3221,12 @@
         "ready": "Prêt",
         "short": "Votre wallet contient {{balance}}. Il manque {{shortfall}} pour acheter le certificat.",
         "short_note": "Rien n'a encore été débité. Le certificat sera payé dès l'arrivée de la recharge.",
-        "timeout": "Nous n'avons pas encore pu confirmer votre recharge. Si vous avez payé, réessayez dans quelques minutes.",
+        "timeout": "Nous n'avons pas encore pu confirmer votre recharge. Si vous avez payé, réessayez dans quelques minutes. Sinon, rechargez <2><0>votre wallet</0></2> et revenez ici.",
         "title": "Certificat de résultats",
         "top_up": "Recharger le wallet",
         "top_up_amount": "Vous allez recharger {{amount}} HT.",
+        "unavailable": "Il n'y a pas de certificat pour un vote dont une question a été annulée.",
+        "vat": "Prix HT.",
         "waiting": "Confirmation de votre recharge en cours. Le certificat sera payé dès son arrivée."
       },
       "title": "Télécharger les résultats"
