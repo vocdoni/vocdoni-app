@@ -6,8 +6,10 @@ import { ProcessStatus } from '~components/ui/ProcessStatus'
 import { TurnoutBar } from '~components/ui/TurnoutBar'
 import { useVoteText } from '~i18n/use-vote-text'
 import { LockIcon } from '~theme/icons'
+import type { QuestionParticipation } from '~utils/participation'
 import { percentOf } from '~utils/vote-state'
 import { QuestionResultBars } from '../../QuestionResultBars'
+import { ParticipantsBar } from '../ParticipantsBar'
 import { QuestionRowFrame } from './QuestionRow'
 import { useManageText } from './use-manage-text'
 
@@ -16,13 +18,15 @@ export type ActiveQuestionRowProps = {
   number: number
   state: 'open' | 'paused' | 'held'
   electorate?: number
+  /** Its votes over its participants; without it, the votes over the electorate. */
+  counts?: QuestionParticipation
   weighted: boolean
   /** Close, or Open and Close on a paused question; none while the vote is paused as a whole. */
   buttons?: ReactNode
 }
 
 /**
- * An open, paused or held question: title and state, the question and how it is answered, "Turnout: 172 of 312" over
+ * An open, paused or held question: title and state, the question and how it is answered, its votes over
  * the bar, the provisional bars when results are live, then a note on what it means and the buttons. From `lg` a
  * plain row (V4VoteOne); below `lg` a tinted block (M4VoteOne) with the buttons at the end of the row on a tablet and
  * across it in equal parts on a phone.
@@ -32,6 +36,7 @@ export const ActiveQuestionRow = ({
   number,
   state,
   electorate,
+  counts,
   weighted,
   buttons,
 }: ActiveQuestionRowProps) => {
@@ -56,6 +61,7 @@ export const ActiveQuestionRow = ({
   // The column under the title: head, bar, bars and the note. The tablet's buttons span it.
   const tabletRows = 3 + (hasBars ? 1 : 0)
   const wide = { base: '1', lg: '1 / -1' } as const
+  const barWidth = { md: 'turnout.max', lg: 'full' } as const
 
   return (
     <QuestionRowFrame number={number} active held={state === 'held'}>
@@ -79,20 +85,24 @@ export const ActiveQuestionRow = ({
             </Text>
           )}
         </Stack>
-        <TurnoutBar
-          gridColumn={wide}
-          maxW={{ md: 'turnout.max', lg: 'full' }}
-          caption={manageText.turnout(count, electorate)}
-          share={
-            share !== undefined
-              ? t('votes.manage.percent', { defaultValue: '{{percent}}%', percent: share })
-              : undefined
-          }
-          value={count}
-          max={electorate}
-          label={manageText.turnoutLabel(count, electorate, share)}
-          layout='compact'
-        />
+        {counts ? (
+          <ParticipantsBar gridColumn={wide} maxW={barWidth} counts={counts} past={false} />
+        ) : (
+          <TurnoutBar
+            gridColumn={wide}
+            maxW={barWidth}
+            caption={manageText.turnout(count, electorate)}
+            share={
+              share !== undefined
+                ? t('votes.manage.percent', { defaultValue: '{{percent}}%', percent: share })
+                : undefined
+            }
+            value={count}
+            max={electorate}
+            label={manageText.turnoutLabel(count, electorate, share)}
+            layout='compact'
+          />
+        )}
         {hasBars && (
           <Box gridColumn={wide} maxW={{ md: 'results.detail', lg: 'full' }}>
             <QuestionResultBars question={question} results={question.results} weighted={weighted} />

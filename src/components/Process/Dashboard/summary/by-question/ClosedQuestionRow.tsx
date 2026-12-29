@@ -5,9 +5,11 @@ import { Trans, useTranslation } from 'react-i18next'
 import { ProcessStatus } from '~components/ui/ProcessStatus'
 import { TurnoutBar } from '~components/ui/TurnoutBar'
 import { useVoteText } from '~i18n/use-vote-text'
+import type { QuestionParticipation } from '~utils/participation'
 import { isSettledQuestion, percentOf } from '~utils/vote-state'
 import { QuestionResultBars } from '../../QuestionResultBars'
-import { useAbstentionsLine } from '../use-abstentions-line'
+import { ParticipantsBar } from '../ParticipantsBar'
+import { useParticipationText } from '../use-participation-text'
 import { QuestionRowFrame, RowChevron, RowHead, RowTitleLine } from './QuestionRow'
 import { useManageText } from './use-manage-text'
 
@@ -15,30 +17,31 @@ export type ClosedQuestionRowProps = {
   question: VotingProcessQuestion
   number: number
   electorate?: number
+  /** Its votes over its participants; without it, the votes over the electorate. */
+  counts?: QuestionParticipation
   weighted: boolean
-  /** A manager of the vote: only they see who identified and did not answer. */
-  canManage: boolean
   expanded: boolean
   onToggle: () => void
 }
 
 /**
- * A closed question: one line that opens its result. The title, "69% turnout", the state and a turning chevron (from
- * `lg` on one line, below it the turnout and the state under the title), and opened, the question, its turnout and a
- * bar per choice. No verdict: the bars tell it (owner).
+ * A closed question: one line that opens its result. The title, "214 of 238 voted" while it is folded, the state and a
+ * turning chevron (from `lg` on one line, below it the votes and the state under the title), and opened, the question,
+ * its votes over its participants and a bar per choice. No verdict: the bars tell it (owner).
  */
 export const ClosedQuestionRow = ({
   question,
   number,
   electorate,
+  counts,
   weighted,
-  canManage,
   expanded,
   onToggle,
 }: ClosedQuestionRowProps) => {
   const { t } = useTranslation()
   const { text } = useVoteText()
   const manageText = useManageText()
+  const participationText = useParticipationText()
   const detailId = useId()
   const results = question.results
   // Closed by the clock alone, votes may still land: no winner until the server says it is over.
@@ -47,7 +50,6 @@ export const ClosedQuestionRow = ({
   const share = percentOf(count, electorate)
   const percent = share !== undefined ? t('votes.manage.percent', { defaultValue: '{{percent}}%', percent: share }) : ''
   const note = manageText.note(question)
-  const abstentions = useAbstentionsLine(question, canManage)
 
   return (
     <QuestionRowFrame number={number}>
@@ -57,7 +59,8 @@ export const ClosedQuestionRow = ({
           toggle={{ expanded, onToggle, controls: detailId, number }}
         >
           <RowTitleLine title={text(question.title)}>
-            {share !== undefined && (
+            {/* Opened, the detail says it with the abstention. */}
+            {(counts ? !expanded : share !== undefined) && (
               <Text
                 as='span'
                 textStyle={{ base: 'meta', lg: 'caption' }}
@@ -65,13 +68,17 @@ export const ClosedQuestionRow = ({
                 color='fg.subtle'
                 whiteSpace='nowrap'
               >
-                {/* The figure in the figure face (the boards' `.m`), the words as they are. */}
-                <Trans
-                  i18nKey='votes.manage.turnout_figure'
-                  defaults='<n>{{percent}}%</n> turnout'
-                  values={{ percent: share }}
-                  components={{ n: <Span fontFamily='figure' letterSpacing='none' /> }}
-                />
+                {counts ? (
+                  participationText.folded(counts)
+                ) : (
+                  // The figure in the figure face (the boards' `.m`), the words as they are.
+                  <Trans
+                    i18nKey='votes.manage.turnout_figure'
+                    defaults='<n>{{percent}}%</n> turnout'
+                    values={{ percent: share }}
+                    components={{ n: <Span fontFamily='figure' letterSpacing='none' /> }}
+                  />
+                )}
               </Text>
             )}
             <ProcessStatus as='span' kind='question' state='closed' />
@@ -92,20 +99,28 @@ export const ClosedQuestionRow = ({
                   {note}
                 </Text>
               )}
-              <TurnoutBar
-                caption={manageText.turnout(count, electorate)}
-                share={percent || undefined}
-                value={count}
-                max={electorate}
-                label={manageText.turnoutLabel(count, electorate, share)}
-                layout='compact'
-              />
-              {abstentions && (
-                <Text textStyle='meta' color='fg.subtle'>
-                  {abstentions}
-                </Text>
+              {counts ? (
+                <ParticipantsBar counts={counts} past />
+              ) : (
+                <TurnoutBar
+                  caption={manageText.turnout(count, electorate)}
+                  share={percent || undefined}
+                  value={count}
+                  max={electorate}
+                  label={manageText.turnoutLabel(count, electorate, share)}
+                  layout='compact'
+                />
               )}
               <QuestionResultBars question={question} results={results} weighted={weighted} final={settled} />
+              {!!counts?.participants && (
+                <Text textStyle='meta' color='fg.subtle'>
+                  {t('votes.participation.question.at_close', {
+                    defaultValue_one: 'It had {{count, number}} participant when it closed.',
+                    defaultValue_other: 'It had {{count, number}} participants when it closed.',
+                    count: counts.participants,
+                  })}
+                </Text>
+              )}
             </Stack>
           )}
         </Box>

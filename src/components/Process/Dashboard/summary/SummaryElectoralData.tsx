@@ -120,7 +120,7 @@ export const SummaryElectoralData = ({ model }: { model: SummaryModel }) => {
           note: (
             <Trans
               i18nKey='votes.summary.electoral.census'
-              defaults='<n>{{count, number}}</n> people with the right to vote.'
+              defaults='<n>{{count, number}}</n> members with the right to vote.'
               count={census}
               components={{ n: <Span fontFamily='figure' letterSpacing='none' /> }}
             />

@@ -67,8 +67,8 @@ export const SummaryIdle = ({ model }: { model: SummaryModel }) => {
           defaultValue_other: '{{people}} in the census and {{questions}}, all open at once.',
           count: election.questions.length,
           people: t('votes.summary.fact.census', {
-            defaultValue_one: '{{count, number}} person',
-            defaultValue_other: '{{count, number}} people',
+            defaultValue_one: '{{count, number}} member',
+            defaultValue_other: '{{count, number}} members',
             count: total,
           }),
           questions: t('votes.summary.idle.questions', {

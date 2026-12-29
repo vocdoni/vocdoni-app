@@ -7,6 +7,12 @@ import { QueryKeys } from '~queries/keys'
 import { useActions } from '~components/Actions/ActionsContext'
 import { useProcessEarlyEndDate } from '~queries/process-end-date'
 import { isQuestionByQuestion } from '~src/types/voting-process'
+import {
+  type Participation,
+  participationOf,
+  type QuestionParticipation,
+  questionParticipationOf,
+} from '~utils/participation'
 import { turnoutIsFloor } from '~utils/voter-layout'
 import {
   closedAt,
@@ -35,6 +41,10 @@ export type SummaryModel = {
   /** The census size; without it there is no share to show. */
   total?: number
   percent?: number
+  /** Who took part, over the census. Without it (`participationOf`) the page tells the votes instead. */
+  participation?: Participation
+  /** The same for each question, in order. */
+  questionParticipation: (QuestionParticipation | undefined)[]
   /** Results stay hidden until the vote (or each question) closes. */
   secret: boolean
   /** When it closes, or closed (`closedAt`: a question-by-question vote's last question, the chain's end, the schedule). */
@@ -62,6 +72,7 @@ export const useSummaryModel = (): SummaryModel | null => {
     const total = election.census?.size
     const carried = election.questions.filter((question) => question.results)
     const count = Math.max(processVoteCount(results), ...carried.map((question) => question.results?.voteCount ?? 0))
+    const served = new Map((results?.questions ?? []).map((entry) => [entry.questionId, entry]))
     const closed = closedAt(election, earlyEndDate)
     return {
       election,
@@ -72,6 +83,10 @@ export const useSummaryModel = (): SummaryModel | null => {
       countUnknown: !results && resultsFailed && !carried.length,
       total,
       percent: percentOf(count, total),
+      participation: participationOf(election, results, canManage),
+      questionParticipation: election.questions.map((question) =>
+        canManage ? questionParticipationOf(question.results, served.get(question.id)) : undefined
+      ),
       secret: isSecretUntilTheEnd(election),
       endDate: state === 'closed' ? closed : (earlyEndDate ?? resolveEndDate(election)),
       endedEarly: state === 'closed' && closedBeforeSchedule(election, closed),

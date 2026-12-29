@@ -5,14 +5,21 @@ import { CensusRuler } from '~components/ui/CensusRuler'
 import { useVoteText } from '~i18n/use-vote-text'
 import { quantity } from '~utils/numbers'
 import { isSettledQuestion, timeLeft } from '~utils/vote-state'
+import { useParticipationText } from './use-participation-text'
 import type { SummaryModel } from './use-summary-model'
 
 /** A flexible column and the side one: the questions and the cards beside them, on Gestió and Papereta. */
 export const SUMMARY_COLUMNS = '[minmax(0, 1fr) {sizes.facts}]'
 
-/** What the headline says: how many voted, of how many, and the share; or that nobody has. */
-const useHeadline = ({ countIsFloor, state, count, countUnknown, total, percent }: SummaryModel): string => {
+/**
+ * What the headline says: how many took part, over the census. Without a full record of who identified, or for someone
+ * who cannot manage the vote, how many voted.
+ */
+const useHeadline = (model: SummaryModel): string => {
   const { t } = useTranslation()
+  const participationText = useParticipationText()
+  const { countIsFloor, state, count, countUnknown, total, percent, participation } = model
+  if (participation) return participationText.headline(participation, state === 'closed')
   if (countUnknown) return t('votes.summary.count_unknown', { defaultValue: 'The turnout could not be loaded.' })
   if (count === 0)
     return state === 'closed'
@@ -76,8 +83,8 @@ const useSecondLine = ({ election, state, endDate, now }: SummaryModel): ReactNo
 }
 
 /**
- * The top card of Gestió (board V4VoteManageAll, R34): a sentence that says how many voted, a line on the time left,
- * the pause or the results, and the turnout bar from 0 to the census. A vote that is ready or canceled shows
+ * The top card of Gestió (board V4VoteManageAll, R34): a sentence that says how many took part, a line on the time
+ * left, the pause or the results, and the turnout bar from 0 to the census. A vote that is ready or canceled shows
  * `SummaryIdle` instead. The same card at every width; the type steps down below `lg`.
  */
 export const SummaryHero = ({ model }: { model: SummaryModel }) => {
@@ -85,11 +92,11 @@ export const SummaryHero = ({ model }: { model: SummaryModel }) => {
   const labelId = useId()
   const headline = useHeadline(model)
   const second = useSecondLine(model)
-  const { countIsFloor, state, count, countUnknown, total, percent } = model
+  const { countIsFloor, state, count, countUnknown, total, percent, participation } = model
   const padding = { px: { base: '4', md: 'card', lg: '6' } } as const
 
   // The bar needs a census to measure against, and a count to draw.
-  const bar = !countUnknown && total !== undefined
+  const bar = !!participation || (!countUnknown && total !== undefined)
   const barLabel = countIsFloor
     ? t('votes.summary.ruler_label_any', {
         defaultValue: 'At least {{voted}} of {{total}} people voted on a question, {{percent}}%',
@@ -123,7 +130,12 @@ export const SummaryHero = ({ model }: { model: SummaryModel }) => {
       </Stack>
       {bar && (
         <Box {...padding} pt={{ base: '5', md: '6', lg: 'bar' }} pb={{ base: '4', md: '5', lg: 'card' }}>
-          <CensusRuler value={count} max={total} closed={state === 'closed'} label={barLabel} />
+          <CensusRuler
+            value={participation?.tookPart ?? count}
+            max={total}
+            closed={state === 'closed'}
+            label={participation ? headline : barLabel}
+          />
         </Box>
       )}
     </Card.Root>

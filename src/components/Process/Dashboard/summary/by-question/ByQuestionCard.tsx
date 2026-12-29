@@ -10,6 +10,7 @@ import { useIsMobile } from '~components/ui/useIsMobile'
 import { useVoteText } from '~i18n/use-vote-text'
 import { useQuestionStatusAction } from '~queries/question-status'
 import { useRemembered } from '~queries/vote-pause'
+import type { QuestionParticipation } from '~utils/participation'
 import {
   hasEndedBySchedule,
   isLastQuestionLeft,
@@ -35,11 +36,13 @@ import { WaitingQuestionRow } from './WaitingQuestionRow'
 export type ByQuestionCardProps = {
   /** The questions as Gestió shows them (the served tally merged in), in the process read's order. */
   questions: VotingProcessQuestion[]
+  /** Each question's votes over its participants, in the same order; none where it cannot be told. */
+  participation?: (QuestionParticipation | undefined)[]
   /** A line under the header ("The results are being counted"). */
   notice?: ReactNode
 }
 
-export const ByQuestionCard = ({ questions, notice }: ByQuestionCardProps) => {
+export const ByQuestionCard = ({ questions, participation, notice }: ByQuestionCardProps) => {
   const { t } = useTranslation()
   const { election } = useElection()
   const { dateAt, text } = useVoteText()
@@ -221,8 +224,8 @@ export const ByQuestionCard = ({ questions, notice }: ByQuestionCardProps) => {
                   key={question.id}
                   {...common}
                   electorate={questionElectorate(question, election, canManage)}
+                  counts={participation?.[index]}
                   weighted={weighted}
-                  canManage={canManage}
                   expanded={!!expanded[question.id]}
                   onToggle={toggle(question.id)}
                 />
@@ -235,6 +238,7 @@ export const ByQuestionCard = ({ questions, notice }: ByQuestionCardProps) => {
                   {...common}
                   state={state}
                   electorate={questionElectorate(question, election, canManage)}
+                  counts={participation?.[index]}
                   weighted={weighted}
                   buttons={canAct && activeButtons(question, index, state)}
                 />

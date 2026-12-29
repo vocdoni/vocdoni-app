@@ -13,3 +13,7 @@ export const useIsMobile = ({ ssr = true }: Options = {}) => useBreakpointValue(
 
 // From `lg`, a desktop: where a hardware keyboard and a pointer are the norm (labelled menu buttons).
 export const useIsDesktop = ({ ssr = true }: Options = {}) => !!useBreakpointValue({ base: false, lg: true }, { ssr })
+
+// From `xl`, where a page has room for a side column beside its main one.
+export const useHasSideColumn = ({ ssr = true }: Options = {}) =>
+  !!useBreakpointValue({ base: false, xl: true }, { ssr })

@@ -3,6 +3,7 @@ import { useElection } from '@vocdoni/react-components'
 import { useTranslation } from 'react-i18next'
 import { ConfirmDialog } from '~components/ui/ConfirmDialog'
 import { isQuestionByQuestion } from '~src/types/voting-process'
+import { participationOf } from '~utils/participation'
 import { useActions } from './ActionsContext'
 import { trackProcessAction } from './track'
 import { groupQuestions, useNumberList } from './vote-questions'
@@ -20,7 +21,7 @@ type DialogCopy = { title: string; description: string; warning?: string; confir
 const useEndCopy = (): DialogCopy | null => {
   const { t } = useTranslation()
   const { election, results } = useElection()
-  const { votePause, now } = useActions()
+  const { votePause, now, canManage } = useActions()
   const list = useNumberList()
   if (!election) return null
 
@@ -28,7 +29,10 @@ const useEndCopy = (): DialogCopy | null => {
     // No figure until the results are read: "0 votes" or "312 have not voted" would be stated as fact.
     const known = !!results
     const count = processVoteCount(results)
-    const notVoted = known ? Math.max(0, (election.census?.size ?? 0) - count) : 0
+    const participation = participationOf(election, results, canManage)
+    const absent = participation ? participation.census - participation.tookPart : 0
+    // Without a full record of who identified, who has not voted.
+    const notVoted = known && !participation ? Math.max(0, (election.census?.size ?? 0) - count) : 0
     return {
       title: t('votes.end.title_now', { defaultValue: 'End the vote now?' }),
       description: !known
@@ -43,13 +47,19 @@ const useEndCopy = (): DialogCopy | null => {
               'It will close before the deadline, with the {{count, number}} votes cast. The results will be published and the voters will see them. It cannot be reopened.',
             count,
           }),
-      warning: notVoted
-        ? t('votes.end.not_voted', {
-            defaultValue_one: '{{count, number}} person has not voted yet and will no longer be able to.',
-            defaultValue_other: '{{count, number}} people have not voted yet and will no longer be able to.',
-            count: notVoted,
+      warning: absent
+        ? t('votes.end.absent', {
+            defaultValue_one: '{{count, number}} member has not taken part yet and will no longer be able to.',
+            defaultValue_other: '{{count, number}} members have not taken part yet and will no longer be able to.',
+            count: absent,
           })
-        : undefined,
+        : notVoted
+          ? t('votes.end.not_voted', {
+              defaultValue_one: '{{count, number}} person has not voted yet and will no longer be able to.',
+              defaultValue_other: '{{count, number}} people have not voted yet and will no longer be able to.',
+              count: notVoted,
+            })
+          : undefined,
       confirm: t('votes.page.end_now', { defaultValue: 'End now' }),
     }
   }
