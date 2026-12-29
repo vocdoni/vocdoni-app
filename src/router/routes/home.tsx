@@ -1,4 +1,4 @@
-import { lazy, useMemo } from 'react'
+import { useMemo } from 'react'
 import { Navigate } from 'react-router'
 import { parseProcessIds } from '~components/Home/processIds'
 import Layout from '~elements/Layout'
@@ -6,10 +6,11 @@ import SimpleLayout from '~elements/SimpleLayout'
 import { useAppEnv, useCustomOrganizationDomains } from '~src/app-env'
 import { useApiClient } from '~src/providers/ApiClientProvider'
 import { PageLoader } from '~components/ui/Loader'
+import { lazyElement } from '../lazy-page'
 import { SuspenseLoader } from '../SuspenseLoader'
 
-const SharedCensus = lazy(() => import('~components/Home/SharedCensus'))
-const OrganizationView = lazy(() => import('~elements/organization/view'))
+const SharedCensus = lazyElement(() => import('~components/Home/SharedCensus'))
+const OrganizationView = lazyElement(() => import('~elements/organization/view'))
 
 export const useHomeRoute = () => {
   const { client } = useApiClient()

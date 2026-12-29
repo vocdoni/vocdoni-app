@@ -1,20 +1,20 @@
-import { lazy } from 'react'
 // These aren't lazy loaded since they are main layouts and related components
 import LayoutAuth from '~elements/LayoutAuth'
 import { Routes } from '.'
+import { lazyElement } from '../lazy-page'
 import AccountProtectedRoute from '../AccountProtectedRoute'
 import NonLoggedRoute from '../NonLoggedRoute'
 import { SuspenseLoader } from '../SuspenseLoader'
 
-const AcceptInvite = lazy(() => import('~elements/account/invite'))
-const OAuthCallback = lazy(() => import('~elements/account/oauth-callback'))
-const Signin = lazy(() => import('~elements/account/signin'))
-const SignUp = lazy(() => import('~elements/account/signup'))
-const Verify = lazy(() => import('~elements/account/verify'))
-const PasswordForgot = lazy(() => import('~elements/account/password'))
-const PasswordReset = lazy(() => import('~elements/account/password/reset'))
-const CreateOrganization = lazy(() => import('~elements/account/create-organization'))
-const PasswordSetup = lazy(() => import('~elements/account/password/setup'))
+const AcceptInvite = lazyElement(() => import('~elements/account/invite'))
+const OAuthCallback = lazyElement(() => import('~elements/account/oauth-callback'))
+const Signin = lazyElement(() => import('~elements/account/signin'))
+const SignUp = lazyElement(() => import('~elements/account/signup'))
+const Verify = lazyElement(() => import('~elements/account/verify'))
+const PasswordForgot = lazyElement(() => import('~elements/account/password'))
+const PasswordReset = lazyElement(() => import('~elements/account/password/reset'))
+const CreateOrganization = lazyElement(() => import('~elements/account/create-organization'))
+const PasswordSetup = lazyElement(() => import('~elements/account/password/setup'))
 
 const AuthElements = [
   {

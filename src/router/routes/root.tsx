@@ -1,5 +1,4 @@
 import { VocdoniApiError, type VocdoniApiClient } from '@vocdoni/api-client'
-import { lazy } from 'react'
 import { Params, redirectDocument, type LoaderFunctionArgs } from 'react-router'
 // These aren't lazy loaded since they are main layouts and related components
 import ErrorElement from '~elements/Error'
@@ -13,11 +12,12 @@ import {
 import { useApiClient } from '~src/providers/ApiClientProvider'
 import { Routes } from '.'
 import { PageLoader } from '~components/ui/Loader'
+import { lazyElement } from '../lazy-page'
 import { SuspenseLoader } from '../SuspenseLoader'
 
 // elements / pages
-const NotFound = lazy(() => import('~elements/NotFound'))
-const OrganizationView = lazy(() => import('~elements/organization/view'))
+const NotFound = lazyElement(() => import('~elements/NotFound'))
+const OrganizationView = lazyElement(() => import('~elements/organization/view'))
 
 const isSaasNotFoundError = (error: unknown) =>
   error instanceof VocdoniApiError && (error.status === 404 || error.status === 400)
