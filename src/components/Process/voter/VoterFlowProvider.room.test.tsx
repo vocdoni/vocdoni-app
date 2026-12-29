@@ -409,7 +409,17 @@ describe('VoterFlowProvider, question by question', () => {
     await renderFlow()
     act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
     sdk.vote.mockResolvedValueOnce(false)
-    sdk.errors = { root: { vote: { message: 'errors.vote_unconfirmed' } } }
+    sdk.errors = {
+      root: {
+        vote: {
+          type: 'vote',
+          message: 'errors.vote_unconfirmed',
+          code: 'outcome_unknown',
+          error: undefined,
+          failed: [],
+        },
+      },
+    }
     sdk.pendingVotes = { q2: true }
     sdk.voteStatus = { q2: 'failed' }
     await act(async () => {
@@ -744,7 +754,17 @@ describe('VoterFlowProvider, every question on one screen (voterLayout together)
     act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
     act(() => sdk.watch?.({ '2': '1' }, { name: '2' }))
     sdk.vote.mockImplementationOnce(async () => {
-      sdk.errors = { root: { vote: { message: 'errors.vote_unconfirmed' } } }
+      sdk.errors = {
+        root: {
+          vote: {
+            type: 'vote',
+            message: 'errors.vote_unconfirmed',
+            code: 'outcome_unknown',
+            error: undefined,
+            failed: [],
+          },
+        },
+      }
       return false
     })
     await act(async () => {
@@ -938,7 +958,17 @@ describe('VoterFlowProvider, the walk', () => {
     answerQ2()
     sdk.pendingVotes = { q2: true }
     sdk.vote.mockResolvedValueOnce(false)
-    sdk.errors = { root: { vote: { message: 'errors.vote_unconfirmed' } } }
+    sdk.errors = {
+      root: {
+        vote: {
+          type: 'vote',
+          message: 'errors.vote_unconfirmed',
+          code: 'outcome_unknown',
+          error: undefined,
+          failed: [],
+        },
+      },
+    }
     await act(async () => {
       await probe.current?.castQuestion(1)
     })
@@ -1203,7 +1233,17 @@ describe('VoterFlowProvider, a together vote', () => {
     await renderFlow()
     act(() => sdk.watch?.({ '0': '0' }, { name: '0' }))
     sdk.vote.mockImplementationOnce(async () => {
-      sdk.errors = { root: { vote: { message: 'errors.vote_unconfirmed' } } }
+      sdk.errors = {
+        root: {
+          vote: {
+            type: 'vote',
+            message: 'errors.vote_unconfirmed',
+            code: 'outcome_unknown',
+            error: undefined,
+            failed: [],
+          },
+        },
+      }
       return false
     })
     await act(async () => {

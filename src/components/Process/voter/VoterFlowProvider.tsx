@@ -7,6 +7,7 @@ import {
   useElection,
   useQuestionsForm,
   useReactComponentsLocalize,
+  voteFormError,
 } from '@vocdoni/react-components'
 import {
   createContext,
@@ -75,14 +76,16 @@ const NAMED_REFUSALS = [
 type FormErrors = Record<string, { message?: unknown } | undefined> & { root?: { vote?: { message?: unknown } } }
 
 /**
- * The SDK's sentence for a failed `vote()`, and whether it says the outcome is unknown. The SDK reports a cast whose
- * landing it could not check only in its sentence (alone, or inside the partial one): read here, in the language it
- * was written in, so the closed screen never calls it unrecorded (gate-2 N2).
+ * The SDK's sentence for a failed `vote()`, and whether its code says the outcome is unknown. Read here, in the
+ * language it was written in, so the closed screen never calls it unrecorded (gate-2 N2).
  */
-const castFailureOf = (errors: FormErrors, questionCount: number, unknownOutcome: string) => {
+const castFailureOf = (errors: FormErrors, questionCount: number) => {
   const fieldError = Array.from({ length: questionCount }, (_x, index) => errors[String(index)]?.message).find(Boolean)
   const message = String(errors.root?.vote?.message ?? fieldError ?? '')
-  return { message, unconfirmed: unknownOutcome !== '' && message.includes(unknownOutcome) }
+  const formError = voteFormError(errors as Parameters<typeof voteFormError>[0])
+  const unconfirmed =
+    formError?.code === 'outcome_unknown' || !!formError?.failed.some((failure) => failure.code === 'outcome_unknown')
+  return { message, unconfirmed }
 }
 
 /**
@@ -603,11 +606,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
         // A sign-out or a lost session while the cast ran: its outcome belongs to the voter who left.
         if (session !== sessionRef.current) return
         // Read before the re-check: the form resets when the process read changes, and that would drop the SDK's sentence.
-        const failure = castFailureOf(
-          fmethods.formState.errors as FormErrors,
-          questions.length,
-          localize('errors.vote_unconfirmed')
-        )
+        const failure = castFailureOf(fmethods.formState.errors as FormErrors, questions.length)
         const fresh = result ? null : await check().catch(() => null)
         if (session !== sessionRef.current) return
         settling.current = {
@@ -709,11 +708,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
       fmethods.clearErrors('root')
       const result = await vote(values, { only: ids })
       if (session !== sessionRef.current) return
-      const failure = castFailureOf(
-        fmethods.formState.errors as FormErrors,
-        questions.length,
-        localize('errors.vote_unconfirmed')
-      )
+      const failure = castFailureOf(fmethods.formState.errors as FormErrors, questions.length)
       const fresh = result === false ? await check().catch(() => null) : null
       if (session !== sessionRef.current) return
       if (result === false) {
