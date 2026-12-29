@@ -306,7 +306,8 @@ and `control-tab` (15px, 13.5px from `lg`) are what button, field, menu, chip an
   - **Loading**: the organization and the account keep their place with a placeholder, and the foot rows appear at once
     (`useFootReady`), so nothing in the frame moves as its data arrives.
   - **Help**: a row, not a link (`HelpProvider`, `HelpPanel`). From `lg` a nudge beside the row can offer
-    it, after half a minute or on an app error.
+    it, after half a minute or on an app error. Its bubble waits while the cookie banner is unanswered, which lies
+    over where it goes; the row's dot does not. Signing out drops any unsent message.
 
   Sidebar, top bar and drawer are chosen by CSS. The gutter is the `recipes/dashboard.ts` recipe read by
   `DashboardContents`, so a page never sets its own.
