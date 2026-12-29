@@ -16,7 +16,6 @@
     "save_changes": "Desa els canvis",
     "view_active_votes": "Mostra les votacions actives"
   },
-  "add_new_org": "Afegeix una nova organització",
   "already_member": "Ja tens un compte?",
   "alt": {
     "images": {
@@ -291,7 +290,6 @@
     },
     "terms_acceptance": "He llegit i accepto els <2>Termes i Condicions</2> i la <6>Política de Privacitat.</6>"
   },
-  "current": "Actual",
   "dark": "Fosc",
   "dashboard": {
     "actions": {
@@ -1679,6 +1677,15 @@
     "unavailable_retry": "Torna-ho a provar",
     "unavailable_title": "No hem pogut carregar les teves organitzacions"
   },
+  "organization_menu": {
+    "create": "Crea una entitat nova",
+    "members_one": "{{count, number}} membre",
+    "members_many": "{{count, number}} membres",
+    "members_other": "{{count, number}} membres",
+    "new": "Entitat nova",
+    "switch": "Canvia d'entitat",
+    "title": "Les teves entitats"
+  },
   "organization_settings": {
     "phone_support": {
       "description": "Truca directament al nostre equip per obtenir ajuda prioritària.",
@@ -1702,7 +1709,6 @@
     },
     "title": "Configuració de {{organization}}"
   },
-  "organizations": "Organitzacions ({{ numOrgs }})",
   "other_details": "Altres detalls",
   "pagination": {
     "next": "Pàgina següent",
@@ -2455,7 +2461,6 @@
     "teaser_dismiss": "Descarta",
     "whatsapp": "Parla per WhatsApp"
   },
-  "switch_organization": "Canvia d'organització",
   "system": "Sistema",
   "team": {
     "actions": {

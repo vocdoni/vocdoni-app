@@ -16,7 +16,6 @@
     "save_changes": "Αποθήκευση αλλαγών",
     "view_active_votes": "Προβολή ενεργών ψηφοφοριών"
   },
-  "add_new_org": "Προσθήκη νέου οργανισμού",
   "already_member": "Έχετε ήδη λογαριασμό;",
   "alt": {
     "images": {
@@ -286,7 +285,6 @@
     },
     "terms_acceptance": "Έχω διαβάσει και αποδέχομαι τους <2>Όρους και Προϋποθέσεις</2> και την <6>Πολιτική Απορρήτου</6>."
   },
-  "current": "Τρέχον",
   "dark": "Σκούρο",
   "dashboard": {
     "actions": {
@@ -1576,6 +1574,14 @@
     "unavailable_retry": "Δοκιμάστε ξανά",
     "unavailable_title": "Δεν ήταν δυνατή η φόρτωση των οργανισμών σας"
   },
+  "organization_menu": {
+    "create": "Δημιουργία νέου οργανισμού",
+    "members_one": "{{count, number}} μέλος",
+    "members_other": "{{count, number}} μέλη",
+    "new": "Νέος οργανισμός",
+    "switch": "Αλλαγή οργανισμού",
+    "title": "Οι οργανισμοί σου"
+  },
   "organization_settings": {
     "phone_support": {
       "description": "Καλέστε απευθείας την ομάδα μας για βοήθεια με προτεραιότητα.",
@@ -1599,7 +1605,6 @@
     },
     "title": "Ρυθμίσεις {{organization}}"
   },
-  "organizations": "Οργανισμοί ({{ numOrgs }})",
   "other_details": "Άλλες λεπτομέρειες",
   "pagination": {
     "next": "Επόμενο",
@@ -2339,7 +2344,6 @@
     "teaser_dismiss": "Απόρριψη",
     "whatsapp": "Συνομιλία στο WhatsApp"
   },
-  "switch_organization": "Αλλαγή οργανισμού",
   "system": "Σύστημα",
   "team": {
     "actions": {

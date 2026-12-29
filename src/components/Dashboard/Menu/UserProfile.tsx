@@ -11,16 +11,8 @@ import {
   Text,
   VisuallyHidden,
 } from '@chakra-ui/react'
-import { useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
-import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  ChevronsUpDownIcon,
-  LogoutIcon,
-  OrganizationIcon,
-  ProfileIcon,
-} from '~theme/icons'
+import { ChevronsUpDownIcon, LogoutIcon, ProfileIcon } from '~theme/icons'
 import { Link as ReactRouterLink } from 'react-router'
 import { useSaasAccount } from '~components/Account/SaasAccountProvider'
 import { useAuth } from '~components/Auth/useAuth'
@@ -31,7 +23,6 @@ import { useIsMobile } from '~components/ui/useIsMobile'
 import { Routes } from '~routes'
 import { useAppEnv } from '~src/app-env'
 import { useProfile } from '~src/queries/account'
-import { OrganizationSwitcher } from './OrganizationSwitcher'
 
 type UserProfileProps = {
   // The top bar's account button below `lg`: only the person's initials, the menu opening under it.
@@ -45,7 +36,6 @@ const UserProfile = ({ compact = false }: UserProfileProps) => {
   const { organization } = useSaasAccount()
   const { collapsed: reduced } = useShell()
   const isMobile = useIsMobile()
-  const [switchOrg, setSwitchOrg] = useState(false)
 
   const appEnv = useAppEnv()
   const privacyPolicyUrl = appEnv.PRIVACY_POLICY_URL
@@ -137,81 +127,51 @@ const UserProfile = ({ compact = false }: UserProfileProps) => {
                 >
                   {profile.firstName}
                 </Text>
-                {switchOrg ? (
-                  <Button
-                    onClick={() => setSwitchOrg(false)}
-                    fontSize='xs'
-                    h='[unset]'
-                    variant='plain'
-                    p='0'
-                    display='inline'
-                    asChild
-                  >
-                    <Link>
-                      <Icon as={ChevronLeftIcon} boxSize='icon.sm' />
-                      {t('back')}
-                    </Link>
-                  </Button>
-                ) : (
-                  <Text title={profile.email} fontWeight='light' textStyle='caption' maxW='var(--size)' truncate>
-                    {profile.email}
-                  </Text>
-                )}
+                <Text title={profile.email} fontWeight='light' textStyle='caption' maxW='var(--size)' truncate>
+                  {profile.email}
+                </Text>
               </Flex>
             </Box>
           </Popover.Header>
-          {switchOrg ? (
-            <OrganizationSwitcher />
-          ) : (
-            <>
-              <Popover.Body>
-                <Box borderBottom='sm' borderBottomColor='border' py='1'>
-                  <Button colorPalette='gray' variant='menu-item' onClick={() => setSwitchOrg(true)}>
-                    <Flex alignItems='center' gap='2' w='full'>
-                      <Icon as={OrganizationIcon} />
-                      <Trans i18nKey={'switch_organization'} />
-                      <Icon as={ChevronRightIcon} marginLeft='auto' />
-                    </Flex>
-                  </Button>
-                  <Button colorPalette='gray' variant='menu-item' asChild>
-                    <ReactRouterLink to={Routes.dashboard.profile}>
-                      <HStack gap='2'>
-                        <Icon as={ProfileIcon} />
-                        <Trans i18nKey={'user_settings'} />
-                      </HStack>
-                    </ReactRouterLink>
-                  </Button>
-                </Box>
-                <Box borderBottom='sm' borderBottomColor='border' py='1'>
-                  <Text fontWeight='extrabold' textStyle='body-sm' px='2' py='1.5'>
-                    {t('preferences', { defaultValue: 'Preferences' })}
-                  </Text>
-                  <Flex justifyContent='space-between' alignItems='center' flexWrap='wrap' px='2' py='1.5' gap='2'>
-                    <Text textStyle='body-sm'>{t('appearance', { defaultValue: 'Appearance' })}</Text>
-                    <AppearanceSegment />
-                  </Flex>
-                  <LanguageListDashboard px={2} py={1.5} />
-                </Box>
-                <Button colorPalette='gray' variant='menu-item-strong' onClick={logout}>
+          <Popover.Body>
+            <Box borderBottom='sm' borderBottomColor='border' py='1'>
+              <Button colorPalette='gray' variant='menu-item' asChild>
+                <ReactRouterLink to={Routes.dashboard.profile}>
                   <HStack gap='2'>
-                    <Icon as={LogoutIcon} />
-                    <Trans i18nKey={'logout'} />
+                    <Icon as={ProfileIcon} />
+                    <Trans i18nKey={'user_settings'} />
                   </HStack>
-                </Button>
-              </Popover.Body>
-              <Popover.Footer pt='1'>
-                <Flex gap='2' alignItems='center' justifyContent='center' w='full'>
-                  <Link href={privacyPolicyUrl} target='_blank' rel='noopener noreferrer' size='xs'>
-                    <Trans i18nKey='privacy_policy'>Privacy policy</Trans>
-                  </Link>
-                  <Text textStyle='caption'>•</Text>
-                  <Link href={termsOfServiceUrl} target='_blank' rel='noopener noreferrer' size='xs'>
-                    <Trans i18nKey='terms_of_service'>Terms of Service</Trans>
-                  </Link>
-                </Flex>
-              </Popover.Footer>
-            </>
-          )}
+                </ReactRouterLink>
+              </Button>
+            </Box>
+            <Box borderBottom='sm' borderBottomColor='border' py='1'>
+              <Text fontWeight='extrabold' textStyle='body-sm' px='2' py='1.5'>
+                {t('preferences', { defaultValue: 'Preferences' })}
+              </Text>
+              <Flex justifyContent='space-between' alignItems='center' flexWrap='wrap' px='2' py='1.5' gap='2'>
+                <Text textStyle='body-sm'>{t('appearance', { defaultValue: 'Appearance' })}</Text>
+                <AppearanceSegment />
+              </Flex>
+              <LanguageListDashboard px={2} py={1.5} />
+            </Box>
+            <Button colorPalette='gray' variant='menu-item-strong' onClick={logout}>
+              <HStack gap='2'>
+                <Icon as={LogoutIcon} />
+                <Trans i18nKey={'logout'} />
+              </HStack>
+            </Button>
+          </Popover.Body>
+          <Popover.Footer pt='1'>
+            <Flex gap='2' alignItems='center' justifyContent='center' w='full'>
+              <Link href={privacyPolicyUrl} target='_blank' rel='noopener noreferrer' size='xs'>
+                <Trans i18nKey='privacy_policy'>Privacy policy</Trans>
+              </Link>
+              <Text textStyle='caption'>•</Text>
+              <Link href={termsOfServiceUrl} target='_blank' rel='noopener noreferrer' size='xs'>
+                <Trans i18nKey='terms_of_service'>Terms of Service</Trans>
+              </Link>
+            </Flex>
+          </Popover.Footer>
         </Popover.Content>
       </Popover.Positioner>
     </Popover.Root>

@@ -16,7 +16,6 @@
     "save_changes": "Guardar alterações",
     "view_active_votes": "Ver votações ativas"
   },
-  "add_new_org": "Adicionar uma nova organização",
   "already_member": "Já tens uma conta?",
   "alt": {
     "images": {
@@ -291,7 +290,6 @@
     },
     "terms_acceptance": "Li e aceito os <2>Termos e Condições</2> e a <6>Política de Privacidade</6>."
   },
-  "current": "Atual",
   "dark": "Escuro",
   "dashboard": {
     "actions": {
@@ -1679,6 +1677,15 @@
     "unavailable_retry": "Tenta de novo",
     "unavailable_title": "Não foi possível carregar as tuas organizações"
   },
+  "organization_menu": {
+    "create": "Criar uma nova organização",
+    "members_one": "{{count, number}} membro",
+    "members_many": "{{count, number}} membros",
+    "members_other": "{{count, number}} membros",
+    "new": "Nova organização",
+    "switch": "Mudar de organização",
+    "title": "As tuas organizações"
+  },
   "organization_settings": {
     "phone_support": {
       "description": "Liga diretamente para a nossa equipa para obter ajuda prioritária.",
@@ -1702,7 +1709,6 @@
     },
     "title": "Definições de {{organization}}"
   },
-  "organizations": "Organizações ({{ numOrgs }})",
   "other_details": "Outros dados",
   "pagination": {
     "next": "Seguinte",
@@ -2455,7 +2461,6 @@
     "teaser_dismiss": "Dispensar",
     "whatsapp": "Falar pelo WhatsApp"
   },
-  "switch_organization": "Mudar de organização",
   "system": "Sistema",
   "team": {
     "actions": {

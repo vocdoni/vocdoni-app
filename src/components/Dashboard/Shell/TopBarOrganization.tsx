@@ -1,4 +1,35 @@
-import { OrganizationIdentity } from './OrganizationIdentity'
+import { Button, Icon, Text } from '@chakra-ui/react'
+import { useTranslation } from 'react-i18next'
+import { ChevronsUpDownIcon } from '~theme/icons'
+import { OrganizationSwitcher } from './OrganizationSwitcher'
+import { OrganizationTile, useOrganizationIdentity } from './OrganizationTile'
 
-/** Where the top bar's organization switcher goes: 40px high, as wide as its name, which truncates. */
-export const TopBarOrganization = () => <OrganizationIdentity h='10' ps='1.5' pe='2' />
+/** The top bar's organization switcher: as wide as its name, which truncates. */
+export const TopBarOrganization = () => {
+  const { t } = useTranslation()
+  const { name, logo } = useOrganizationIdentity()
+
+  return (
+    <OrganizationSwitcher
+      gutter={4}
+      trigger={
+        <Button
+          variant='identity'
+          colorPalette='gray'
+          aria-haspopup='menu'
+          aria-label={t('organization_menu.switch', { defaultValue: 'Switch organization' })}
+        >
+          {name && (
+            <>
+              <OrganizationTile name={name} logo={logo} />
+              <Text as='span' textStyle='identity-name' truncate>
+                {name}
+              </Text>
+              <Icon as={ChevronsUpDownIcon} />
+            </>
+          )}
+        </Button>
+      }
+    />
+  )
+}

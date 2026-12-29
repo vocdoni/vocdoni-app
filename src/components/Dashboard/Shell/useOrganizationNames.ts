@@ -4,12 +4,8 @@ import { useCallback } from 'react'
 import { useApiClient } from '~src/providers/ApiClientProvider'
 
 /**
- * Resolves display names for the given organization addresses from the SAAS API, falling back to
- * the raw address when a name can't be fetched. Shared by the sidebar OrganizationSwitcher and the
- * integrator switch-org modal.
- *
- * One query per address, under the key the rest of the app reads organizations through, so a name
- * reuses an organization that is already cached and a fetched one is reused in turn.
+ * Display names (the address when unreadable) and logos of organizations, one query each under the app's own
+ * organization key, so a cached organization is reused and a fetched one is reused in turn.
  */
 export const useOrganizationNames = (addresses: string[]) => {
   const { client } = useApiClient()
@@ -18,12 +14,16 @@ export const useOrganizationNames = (addresses: string[]) => {
   // Stable between renders for the same addresses, so `combine` is not re-run on every one of them
   // and the `names` object keeps its identity while nothing changed.
   const combine = useCallback(
-    (results: { data?: { name?: { default?: string } }; isPending: boolean }[]) => {
+    (results: { data?: { name?: { default?: string }; logo?: { default?: string } }; isPending: boolean }[]) => {
       const names: Record<string, string> = {}
+      const logos: Record<string, string> = {}
       results.forEach((result, index) => {
-        if (!result.isPending) names[addresses[index]] = result.data?.name?.default || addresses[index]
+        const address = addresses[index]
+        const logo = result.data?.logo?.default
+        if (!result.isPending) names[address] = result.data?.name?.default || address
+        if (logo) logos[address] = logo
       })
-      return { data: names, isPending: results.some((result) => result.isPending) }
+      return { data: names, logos, isPending: results.some((result) => result.isPending) }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [signature]

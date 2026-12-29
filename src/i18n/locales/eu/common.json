@@ -16,7 +16,6 @@
     "save_changes": "Gorde aldaketak",
     "view_active_votes": "Ikusi bozketa aktiboak"
   },
-  "add_new_org": "Gehitu erakunde berri bat",
   "already_member": "Baduzu kontua?",
   "alt": {
     "images": {
@@ -286,7 +285,6 @@
     },
     "terms_acceptance": "<2>Erabilera-baldintzak</2> eta <6>Pribatutasun-politika</6> irakurri eta onartzen ditut."
   },
-  "current": "Egungoa",
   "dark": "Iluna",
   "dashboard": {
     "actions": {
@@ -1576,6 +1574,14 @@
     "unavailable_retry": "Saiatu berriro",
     "unavailable_title": "Ezin izan dira zure erakundeak kargatu"
   },
+  "organization_menu": {
+    "create": "Sortu erakunde berri bat",
+    "members_one": "{{count, number}} kide",
+    "members_other": "{{count, number}} kide",
+    "new": "Erakunde berria",
+    "switch": "Aldatu erakundea",
+    "title": "Zure erakundeak"
+  },
   "organization_settings": {
     "phone_support": {
       "description": "Deitu zuzenean gure taldeari lehentasunezko laguntza jasotzeko.",
@@ -1599,7 +1605,6 @@
     },
     "title": "{{organization}} konfigurazioa"
   },
-  "organizations": "Erakundeak ({{ numOrgs }})",
   "other_details": "Bestelako xehetasunak",
   "pagination": {
     "next": "Hurrengo orrialdea",
@@ -2339,7 +2344,6 @@
     "teaser_dismiss": "Baztertu",
     "whatsapp": "Idatzi WhatsApp bidez"
   },
-  "switch_organization": "Aldatu erakundea",
   "system": "Sistema",
   "team": {
     "actions": {

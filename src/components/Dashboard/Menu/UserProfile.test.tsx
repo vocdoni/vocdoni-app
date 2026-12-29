@@ -17,10 +17,6 @@ vi.mock('~components/Account/SaasAccountProvider', () => ({
   useSaasAccount: () => ({ organization: { account: { avatar: '' } } }),
 }))
 
-vi.mock('./OrganizationSwitcher', () => ({
-  OrganizationSwitcher: () => <div>Org Switcher</div>,
-}))
-
 vi.mock('~components/Layout/ColorModeSwitcher', () => ({
   AppearanceSegment: () => <div>Theme</div>,
 }))

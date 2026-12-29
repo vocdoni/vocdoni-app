@@ -26,7 +26,7 @@ const isUserLevelQuery = ({ queryKey }: Query) =>
 /**
  * Switches the active organization app-wide: points signerAddress at the given org, drops the
  * previous organization's queries, re-resolves the active org address and navigates to the
- * matching private app root. Shared by the sidebar OrganizationSwitcher and the integrator
+ * matching private app root. Shared by the organization switcher and the integrator
  * "switch instead of creating" modal so the switch side-effects live in a single place.
  */
 export const useSelectOrganization = () => {
