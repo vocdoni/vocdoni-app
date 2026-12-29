@@ -40,7 +40,12 @@ const OrganizationList = () => {
   const { organizations, current, canCreate } = useOrganizations()
   const selectOrganization = useSelectOrganization()
   const { total } = useMembersCount()
-  const totals = useMembersCounts(organizations.filter((o) => !o.isCurrent).map((o) => o.address))
+  // An integrator's own organization has no members to count: they are in the ones it manages
+  const totals = useMembersCounts(organizations.filter((o) => !o.isCurrent && !o.isIntegrator).map((o) => o.address))
+  const countOf = ({ address, isCurrent, isIntegrator }: ListedOrganization) => {
+    if (isIntegrator) return
+    return isCurrent ? total : totals[address]
+  }
 
   const select = (address: string) => {
     const chosen = organizations.find((o) => o.address === address)
@@ -53,10 +58,7 @@ const OrganizationList = () => {
       <SheetMenu.RadioGroup value={current?.address ?? ''} onValueChange={select}>
         {organizations.map((organization) => (
           <SheetMenu.RadioItem key={organization.address} value={organization.address}>
-            <OrganizationRow
-              organization={organization}
-              count={organization.isCurrent ? total : totals[organization.address]}
-            />
+            <OrganizationRow organization={organization} count={countOf(organization)} />
           </SheetMenu.RadioItem>
         ))}
       </SheetMenu.RadioGroup>

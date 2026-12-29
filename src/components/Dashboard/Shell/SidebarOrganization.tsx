@@ -7,12 +7,14 @@ import { OrganizationSwitcher } from './OrganizationSwitcher'
 import { OrganizationTile, useOrganizationIdentity } from './OrganizationTile'
 import { useShell } from './ShellProvider'
 import { TriggerAction } from './TriggerAction'
+import { useCurrentMembership } from './useOrganizations'
 
 /** The sidebar's organization switcher: 44px high, only its tile and 32px once collapsed. */
 export const SidebarOrganization = () => {
   const { t } = useTranslation()
   const { collapsed } = useShell()
   const { name, logo } = useOrganizationIdentity()
+  const membership = useCurrentMembership()
 
   return (
     <OrganizationSwitcher
@@ -30,7 +32,7 @@ export const SidebarOrganization = () => {
                 <Text as='span' textStyle='identity-name' truncate>
                   {name}
                 </Text>
-                <MembersLine />
+                {!membership?.isIntegrator && <MembersLine />}
               </Stack>
               <Icon as={ChevronsUpDownIcon} />
             </>

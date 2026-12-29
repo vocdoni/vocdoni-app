@@ -159,11 +159,25 @@ describe('OrganizationSwitcher', () => {
     renderSwitcher()
     await open()
     expect(row(/Coral|0xcoral/)).toHaveTextContent('API')
+    // Its members are in the organizations it manages, so its own count says nothing
+    expect(fetchedCounts().some((url) => url.includes('0xcoral'))).toBe(false)
 
     await userEvent.click(row(/Coral|0xcoral/))
 
     await waitFor(() => expect(select).toHaveBeenCalledWith(state.memberships[1].organization, true))
     expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+  })
+
+  it('says nothing of members under an integrator organization', async () => {
+    state.memberships = [membership('0xateneu', { isIntegrator: true })]
+    state.totals['0xateneu'] = 0
+    renderSwitcher()
+    await open()
+    await waitFor(() => expect(fetchedCounts()).not.toHaveLength(0))
+    await waitFor(() => expect(row(/Ateneu/)).toBeInTheDocument())
+
+    expect(trigger()).not.toHaveTextContent('New organization')
+    expect(row(/Ateneu|0xateneu/)).not.toHaveTextContent('New organization')
   })
 
   it('only closes when the current organization is chosen', async () => {
