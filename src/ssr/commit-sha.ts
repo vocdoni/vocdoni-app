@@ -1,7 +1,8 @@
 import { execFileSync } from 'node:child_process'
 
 // Short sha for the `build-commit` meta tag, read at runtime since DO App Platform only exposes the commit to the
-// running container. COMMIT_SHA wins, git is the local-dev fallback; the charset keeps it inside the attribute.
+// running container. The image's BUILD_COMMIT wins, then COMMIT_SHA; git is the local-dev fallback. The charset keeps it
+// inside the attribute.
 const SAFE_SHA = /^[0-9a-zA-Z._-]+$/
 const FULL_HEX_SHA = /^[0-9a-f]{40}([0-9a-f]{24})?$/i
 
@@ -21,7 +22,7 @@ export const resolveCommitSha = ({
   gitShortSha?: () => string
   warn?: (message: string) => void
 } = {}): string => {
-  let sha = env.COMMIT_SHA?.trim()
+  let sha = env.BUILD_COMMIT?.trim() || env.COMMIT_SHA?.trim()
   if (!sha) {
     try {
       sha = gitShortSha().trim()
