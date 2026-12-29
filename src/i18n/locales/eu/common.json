@@ -1759,6 +1759,10 @@
         "census_growth_spend_cap_reached": "Botogile-leku hauek erakunde honentzat integratzaileak ezarritako gastu-muga gainditu lukete. Integratzaileak igo behar du lehenik.",
         "census_growth_wallet_insufficient": "Integratzailearen wallet-ak ez du estaltzen kide hauek boto-ematearen prozesu batera gehitzeko kostua. Erakunde hau kudeatzen duen integratzaileak lehenik wallet-a kargatu behar du.",
         "census_growth_wallet_insufficient_amounts": "Integratzailearen wallet-ak {{available}} ditu, baina kide hauek boto-ematearen prozesu batera gehitzeko {{required}} behar dira (BEZa kanpo). Erakunde hau kudeatzen duen integratzaileak lehenik wallet-a kargatu behar du.",
+        "certificate_payment_in_progress": "Azken txostena ezin da orain ordaindu: bozketa honen beste ordainketa bat irekita dago, edo itzuli egin da. Saiatu berriro minutu batzuk barru.",
+        "certificate_spend_cap_reached": "Azken txostenak gaindituko luke integratzaileak erakunde honentzat ezarri duen gastu-muga. Integratzaileak igo behar du lehenik.",
+        "certificate_wallet_insufficient": "Integratzailearen saldoak ez du azken txostena estaltzen. Erakunde hau kudeatzen duen integratzaileak bere saldoa kargatu behar du lehenik.",
+        "certificate_wallet_insufficient_amounts": "Integratzailearen saldoa {{available}} da, baina azken txostenak {{required}} balio du (BEZa kanpo). Erakunde hau kudeatzen duen integratzaileak bere saldoa kargatu behar du lehenik.",
         "draft_integrator_org": "Integratzaile gisa duzun erakundeak ezin ditu boto-ematearen prozesuak izan, kudeatzen dituen erakundeek bakarrik izan ditzakete. Gorde zirriborro hau horietako batean.",
         "draft_payment_in_progress": "Zirriborro hau ezin da gorde bere ordainketa dela eta. Ordaindu ondoren ezin dira markaren pertsonalizazioa edo URL pertsonalizatua gehitu: kendu itzazu. Ordainketa bat kreditatzen ari bada, itxaron pixka bat eta saiatu berriro.",
         "open_wallet": "Ireki wallet-a",
@@ -3034,8 +3038,16 @@
       },
       "pdf": {
         "action": "Deskargatu azken txostena PDF formatuan",
+        "admin_only": "Oraindik ordaindu gabe. Administratzaileek bakarrik ordain dezakete.",
         "note": "Auditoria baterako.",
-        "title": "Azken txostena PDF formatuan"
+        "pay": "Ordaindu eta deskargatu",
+        "pay_error": "Ezin izan da azken txostena ordaindu",
+        "price": "Auditoria baterako. {{price}} wallet-etik, BEZa kanpo.",
+        "price_error": "Ezin izan dugu egiaztatu ordainduta dagoen.",
+        "timeout": "Oraindik ezin izan dugu zure karga berretsi. Ordaindu baduzu, saiatu berriro minutu batzuk barru.",
+        "title": "Azken txostena PDF formatuan",
+        "topup": "Zure wallet-ak {{shortfall}} falta du. Kargatu {{amount}} (BEZa kanpo), eta txostena ordaindu eta deskargatuko da.",
+        "waiting": "Zure karga berresten. Txostena ordaindu bezain laster deskargatuko da."
       },
       "title": "Deskargatu emaitzak"
     },

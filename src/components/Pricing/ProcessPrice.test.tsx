@@ -22,6 +22,7 @@ vi.mock('~queries/wallet', () => ({
 }))
 
 const price = (overrides: Partial<ProcessPriceResponse> = {}): ProcessPriceResponse => ({
+  signedCertificatePaid: false,
   lines: [
     { kind: 'base', description: 'voting process (700 eligible voters)', amountCents: 29000 },
     { kind: 'emailTwoFA', description: 'email 2FA', amountCents: 700 },

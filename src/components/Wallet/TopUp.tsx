@@ -290,7 +290,8 @@ const TopUpCheckout = ({ stripePromise, amountCents, onBack, onStart, onDone }: 
   )
 }
 
-const PaymentStep = ({ amountCents, onBack, onStart, onDone }: PaymentStepProps) => {
+/** The payment of a top-up whose amount is already decided. */
+export const WalletTopUpPayment = ({ amountCents, onBack, onStart, onDone }: PaymentStepProps) => {
   const { t } = useTranslation()
   const stripePromise = useStripePromise()
 
@@ -330,5 +331,12 @@ export const WalletTopUp = ({ onStart, onDone, onCancel }: WalletTopUpProps) => 
     return <AmountStep amount={amount} onAmountChange={setAmount} onContinue={setAmountCents} onCancel={onCancel} />
   }
 
-  return <PaymentStep amountCents={amountCents} onBack={() => setAmountCents(null)} onStart={onStart} onDone={onDone} />
+  return (
+    <WalletTopUpPayment
+      amountCents={amountCents}
+      onBack={() => setAmountCents(null)}
+      onStart={onStart}
+      onDone={onDone}
+    />
+  )
 }

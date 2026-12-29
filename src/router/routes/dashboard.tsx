@@ -160,6 +160,11 @@ export const useDashboardRoutes = () => {
                         path: Routes.dashboard.processResults,
                         ...redirectLegacyPath(Routes.dashboard.process),
                       },
+                      // The report's top-up starts on Gestió, which picks the payment up again from its own snapshot.
+                      {
+                        path: Routes.dashboard.processReturn,
+                        ...redirectLegacyPath(Routes.dashboard.process),
+                      },
                       {
                         path: Routes.dashboard.census.checkout,
                         lazy: lazyPage(CensusCheckout),

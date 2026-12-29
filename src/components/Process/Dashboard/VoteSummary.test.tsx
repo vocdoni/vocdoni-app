@@ -38,6 +38,10 @@ vi.mock('~components/Actions/ActionsContext', async () => {
 })
 vi.mock('./use-clone-as-draft', () => ({ useCloneAsDraft: () => ({ cloneAsDraft, isCloning: false }) }))
 vi.mock('./CensusSearch', () => ({ CensusSearch: () => <div>CensusSearch</div> }))
+vi.mock('~queries/wallet', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('~queries/wallet')>()),
+  useWalletAccess: () => ({ canView: canManage, canTopUp: canManage }),
+}))
 vi.mock('~queries/question-status', () => ({
   useQuestionStatusAction: () => ({ change: vi.fn(), isBusy: false }),
 }))
@@ -455,7 +459,10 @@ describe('VoteSummary', () => {
 
     it('offers the results in CSV and the final report on a closed vote only', () => {
       const { unmount } = renderSummary(
-        createProcess({ questions: [question('q1', 'RESULTS', 181, ['150', '31'])] }),
+        createProcess({
+          addOns: { signedCertificate: true },
+          questions: [question('q1', 'RESULTS', 181, ['150', '31'])],
+        }),
         181
       )
 

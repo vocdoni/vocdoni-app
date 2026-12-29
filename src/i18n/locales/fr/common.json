@@ -1863,6 +1863,10 @@
         "census_growth_spend_cap_reached": "Ces places d'électeurs dépasseraient le plafond de dépenses défini par l'intégrateur pour cette organisation. L'intégrateur doit d'abord le relever.",
         "census_growth_wallet_insufficient": "Le wallet de l'organisation intégratrice ne couvre pas le coût d'ajout de ces membres à un processus de vote. L'intégrateur qui gère cette organisation doit d'abord recharger le wallet.",
         "census_growth_wallet_insufficient_amounts": "Le wallet de l'organisation intégratrice contient {{available}}, mais l'ajout de ces membres à un processus de vote nécessite {{required}} (hors TVA). L'intégrateur qui gère cette organisation doit d'abord recharger le wallet.",
+        "certificate_payment_in_progress": "Le rapport final ne peut pas être payé pour l'instant : un autre paiement de ce vote est encore ouvert ou a été remboursé. Réessayez dans quelques minutes.",
+        "certificate_spend_cap_reached": "Le rapport final dépasserait le plafond de dépenses défini par l'intégrateur pour cette organisation. L'intégrateur doit d'abord le relever.",
+        "certificate_wallet_insufficient": "Le solde de l'intégrateur ne couvre pas le rapport final. L'intégrateur qui gère cette organisation doit d'abord recharger son solde.",
+        "certificate_wallet_insufficient_amounts": "Le solde de l'intégrateur est de {{available}}, mais le rapport final coûte {{required}} (HT). L'intégrateur qui gère cette organisation doit d'abord recharger son solde.",
         "draft_integrator_org": "Votre organisation intégratrice ne peut pas posséder de processus de vote : seules les organisations qu'elle gère le peuvent. Enregistrez ce brouillon depuis l'une d'elles.",
         "draft_payment_in_progress": "Ce brouillon ne peut pas être enregistré en raison de son paiement. Une fois payé, la personnalisation de marque et l'URL personnalisée ne peuvent plus être ajoutées : supprimez-les. Si un paiement est en cours de crédit, patientez un instant puis réessayez.",
         "open_wallet": "Ouvrir le wallet",
@@ -3201,8 +3205,16 @@
       },
       "pdf": {
         "action": "Télécharger le rapport final en PDF",
+        "admin_only": "Pas encore payé. Seuls les administrateurs peuvent le payer.",
         "note": "Pour un audit.",
-        "title": "Rapport final en PDF"
+        "pay": "Payer et télécharger",
+        "pay_error": "Impossible de payer le rapport final",
+        "price": "Pour un audit. {{price}} HT, prélevés sur le wallet.",
+        "price_error": "Nous n'avons pas pu vérifier s'il est payé.",
+        "timeout": "Nous n'avons pas encore pu confirmer votre recharge. Si vous avez payé, réessayez dans quelques minutes.",
+        "title": "Rapport final en PDF",
+        "topup": "Il manque {{shortfall}} à votre wallet. Rechargez-le de {{amount}} (HT) : le rapport sera payé et téléchargé.",
+        "waiting": "Confirmation de votre recharge en cours. Le rapport se téléchargera dès qu'il sera payé."
       },
       "title": "Télécharger les résultats"
     },

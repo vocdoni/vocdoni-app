@@ -1863,6 +1863,10 @@
         "census_growth_spend_cap_reached": "Aquestes places al cens superarien el límit de despesa que l'integrador ha fixat per a aquesta organització. L'integrador l'ha d'apujar primer.",
         "census_growth_wallet_insufficient": "El wallet de l'integrador no cobreix el cost d'afegir aquests membres a un procés de votació. L'integrador que gestiona aquesta organització ha de recarregar primer el seu wallet.",
         "census_growth_wallet_insufficient_amounts": "El wallet de l'integrador té {{available}}, però per afegir aquests membres a un procés de votació calen {{required}} (sense IVA). L'integrador que gestiona aquesta organització ha de recarregar primer el seu wallet.",
+        "certificate_payment_in_progress": "L'informe final no es pot pagar ara: hi ha un altre pagament d'aquesta votació obert o s'ha reemborsat. Torna-ho a provar d'aquí a uns minuts.",
+        "certificate_spend_cap_reached": "L'informe final superaria el límit de despesa que l'integrador ha fixat per a aquesta organització. L'integrador l'ha d'apujar primer.",
+        "certificate_wallet_insufficient": "El saldo de l'integrador no cobreix l'informe final. L'integrador que gestiona aquesta organització ha de recarregar el saldo primer.",
+        "certificate_wallet_insufficient_amounts": "El saldo de l'integrador és de {{available}}, però l'informe final costa {{required}} (IVA no inclòs). L'integrador que gestiona aquesta organització ha de recarregar el saldo primer.",
         "draft_integrator_org": "L'integrador no pot tenir processos de votació, només ho poden fer les organitzacions que gestiona. Desa aquest esborrany des d'una d'elles.",
         "draft_payment_in_progress": "Aquest esborrany no es pot desar pel seu pagament. Un cop pagat, no es poden afegir la personalització de marca ni una URL pròpia: treu-les. Si hi ha un pagament que s'està abonant, espera una mica i torna-ho a provar.",
         "open_wallet": "Obrir wallet",
@@ -3201,8 +3205,16 @@
       },
       "pdf": {
         "action": "Baixa l'informe final en PDF",
+        "admin_only": "Encara no s'ha pagat. Només els administradors el poden pagar.",
         "note": "Per a una auditoria.",
-        "title": "Informe final en PDF"
+        "pay": "Paga i baixa",
+        "pay_error": "No s'ha pogut pagar l'informe final",
+        "price": "Per a una auditoria. {{price}} del wallet, IVA no inclòs.",
+        "price_error": "No hem pogut comprovar si està pagat.",
+        "timeout": "Encara no hem pogut confirmar la recàrrega. Si has pagat, torna-ho a provar d'aquí a uns minuts.",
+        "title": "Informe final en PDF",
+        "topup": "Al teu wallet li falten {{shortfall}}. Recarrega'l amb {{amount}} (IVA no inclòs) i l'informe es pagarà i es baixarà.",
+        "waiting": "S'està confirmant la recàrrega. L'informe es baixarà tan bon punt estigui pagat."
       },
       "title": "Baixa els resultats"
     },

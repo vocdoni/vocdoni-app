@@ -1863,6 +1863,10 @@
         "census_growth_spend_cap_reached": "Estas plazas para votantes superarían el límite de gasto que la organización integradora ha fijado para esta organización. La integradora debe aumentarlo primero.",
         "census_growth_wallet_insufficient": "La wallet de la organización integradora no cubre el coste de añadir estos miembros a un proceso de votación. La integradora que gestiona esta organización debe recargar su wallet primero.",
         "census_growth_wallet_insufficient_amounts": "La wallet de la organización integradora tiene {{available}}, pero para añadir estos miembros a un proceso de votación hacen falta {{required}} (sin IVA). La integradora que gestiona esta organización debe recargar su wallet primero.",
+        "certificate_payment_in_progress": "El informe final no se puede pagar ahora: hay otro pago de esta votación abierto o se ha reembolsado. Inténtalo de nuevo en unos minutos.",
+        "certificate_spend_cap_reached": "El informe final superaría el límite de gasto que la organización integradora ha fijado para esta organización. La integradora debe aumentarlo primero.",
+        "certificate_wallet_insufficient": "El saldo del integrador no cubre el informe final. El integrador que gestiona esta organización debe recargar su saldo primero.",
+        "certificate_wallet_insufficient_amounts": "El saldo del integrador es de {{available}}, pero el informe final cuesta {{required}} (IVA no incluido). El integrador que gestiona esta organización debe recargar su saldo primero.",
         "draft_integrator_org": "Tu organización integradora no puede tener procesos de votación, solo pueden tenerlos las organizaciones que gestiona. Guarda este borrador desde una de ellas.",
         "draft_payment_in_progress": "Este borrador no se puede guardar por su pago. Una vez pagado, no se pueden añadir la personalización de marca ni una URL propia: quítalas. Si hay un pago acreditándose, espera un momento y vuelve a intentarlo.",
         "open_wallet": "Abrir wallet",
@@ -3201,8 +3205,16 @@
       },
       "pdf": {
         "action": "Descarga el informe final en PDF",
+        "admin_only": "Aún no está pagado. Solo los administradores pueden pagarlo.",
         "note": "Para una auditoría.",
-        "title": "Informe final en PDF"
+        "pay": "Pagar y descargar",
+        "pay_error": "No se ha podido pagar el informe final",
+        "price": "Para una auditoría. {{price}} de la wallet, IVA no incluido.",
+        "price_error": "No hemos podido comprobar si está pagado.",
+        "timeout": "Aún no hemos podido confirmar tu recarga. Si has pagado, inténtalo de nuevo en unos minutos.",
+        "title": "Informe final en PDF",
+        "topup": "A tu wallet le faltan {{shortfall}}. Recárgala con {{amount}} (IVA no incluido) y el informe se pagará y se descargará.",
+        "waiting": "Confirmando tu recarga. El informe se descargará en cuanto esté pagado."
       },
       "title": "Descarga los resultados"
     },

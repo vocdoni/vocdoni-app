@@ -1759,6 +1759,10 @@
         "census_growth_spend_cap_reached": "These voter places would exceed the spend cap the integrator set for this organization. The integrator must raise it first.",
         "census_growth_wallet_insufficient": "The integrator wallet does not cover the cost of adding these members to a voting process. The integrator managing this organization must top up its wallet first.",
         "census_growth_wallet_insufficient_amounts": "The integrator wallet has {{available}}, but {{required}} (VAT excluded) is needed to add these members to a voting process. The integrator managing this organization must top up its wallet first.",
+        "certificate_payment_in_progress": "The final report cannot be paid right now: another payment of this vote is still open, or it was refunded. Try again in a few minutes.",
+        "certificate_spend_cap_reached": "The final report would exceed the spend cap the integrator set for this organization. The integrator must raise it first.",
+        "certificate_wallet_insufficient": "The integrator wallet does not cover the final report. The integrator managing this organization must top up its wallet first.",
+        "certificate_wallet_insufficient_amounts": "The integrator wallet has {{available}}, but the final report costs {{required}} (VAT excluded). The integrator managing this organization must top up its wallet first.",
         "draft_integrator_org": "Your integrator organization cannot own voting processes, only the organizations it manages can. Save this draft from one of them.",
         "draft_payment_in_progress": "This draft cannot be saved because of its payment. Branding or a custom URL cannot be added once it is paid: remove them. If a payment is being credited, wait a moment and try again.",
         "open_wallet": "Open wallet",
@@ -3034,8 +3038,16 @@
       },
       "pdf": {
         "action": "Download the final report in PDF",
+        "admin_only": "Not paid yet. Only admins can pay for it.",
         "note": "For an audit.",
-        "title": "Final report in PDF"
+        "pay": "Pay and download",
+        "pay_error": "Could not pay for the final report",
+        "price": "For an audit. {{price}} from the wallet, VAT excluded.",
+        "price_error": "We could not check whether it is paid.",
+        "timeout": "We could not confirm your top-up yet. If you paid, try again in a few minutes.",
+        "title": "Final report in PDF",
+        "topup": "Your wallet is {{shortfall}} short. Top it up with {{amount}} (VAT excluded) and the report is paid and downloaded.",
+        "waiting": "Confirming your top-up. The report downloads as soon as it is paid."
       },
       "title": "Download the results"
     },
