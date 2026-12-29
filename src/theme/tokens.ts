@@ -396,7 +396,6 @@ const zIndex = defineTokens.zIndex({
   contents: { value: 1 },
   sidebar: { value: 2 },
   topbar: { value: 3 },
-  top: { value: 9999 },
   'public-header': { value: 30 },
   'dashboard-menu': { value: 100 },
 })

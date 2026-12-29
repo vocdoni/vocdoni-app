@@ -19,6 +19,13 @@ describe('CookieConsent', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument()
   })
 
+  // Over an open layer it could not be used, and a tap on it would reach the row beneath
+  it('sits under the overlay layers', () => {
+    renderWithProviders(<CookieConsent />)
+
+    expect(getComputedStyle(screen.getByRole('dialog')).zIndex).toBe('var(--chakra-z-index-banner)')
+  })
+
   it('stores the acceptance, notifies listeners and closes the banner', async () => {
     const user = userEvent.setup()
     renderWithProviders(<CookieConsent />)

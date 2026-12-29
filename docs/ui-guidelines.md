@@ -331,7 +331,8 @@ and `control-tab` (15px, 13.5px from `lg`) are what button, field, menu, chip an
 - **Fil marks**: `borderWidths.mark` (1.5px ring of a checkbox or radio), `borderWidths.radio` (5px, a checked radio's
   filled ring), `spacing.track` (3px gutter of a segmented control) and `spacing.mark` (1px, drops a step mark onto
   its label's first line; the voter's consent box uses it as its 1px nudge).
-- **z-index**: tokens only (`background`, `contents`, `sidebar`, `topbar`, `top`, `public-header`, `dashboard-menu`).
+- **z-index**: tokens only (`background`, `contents`, `sidebar`, `topbar`, `public-header`, `dashboard-menu`, and Chakra's, from
+  `banner`, for the cookie banner, up to `overlay` and `modal`, which cover it).
 - **Opacity**: `inactive` (0.6) for content that cannot be used right now, `dimmed` (0.5) for de-emphasis.
 - **Durations**: Chakra's names plus `instant` (0s). An overlay whose recipe slides or scales with `animationName` (not
   the toast, which uses `transition`) spreads `fadeOnReducedMotion` (`src/theme/recipes/reducedMotion.ts`).
