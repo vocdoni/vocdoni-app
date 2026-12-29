@@ -123,4 +123,17 @@ test.describe('auth', () => {
       await expect(page).toHaveURL(/\/admin\/memberbase/)
     })
   })
+
+  test("A13 the API accepts the SDK's client header", async ({ request }) => {
+    const response = await request.fetch(`${(process.env.SAAS_URL ?? '').replace(/\/$/, '')}/info`, {
+      method: 'OPTIONS',
+      headers: {
+        Origin: 'https://example.com',
+        'Access-Control-Request-Method': 'GET',
+        'Access-Control-Request-Headers': 'x-vocdoni-client',
+      },
+    })
+    const allowed = (response.headers()['access-control-allow-headers'] ?? '').toLowerCase().split(/\s*,\s*/)
+    expect(allowed).toContain('x-vocdoni-client')
+  })
 })

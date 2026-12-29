@@ -43,6 +43,7 @@ lets the commits in the title of a completed STG run into LTS.
 - [ ] A10 `full`
 - [ ] A11 `full`
 - [ ] A12 `full`
+- [ ] A13 `smoke`
 
 ### [census.md](../blob/main/docs/qa/census.md)
 
