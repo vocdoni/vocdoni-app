@@ -490,7 +490,7 @@ const newPage = async (browser, { width, mode, auth, authKey, blocked, storage =
         if (auth) {
           localStorage.setItem(`${authKey}.token`, token)
           localStorage.setItem(`${authKey}.expiry`, expiry)
-          // The active organisation is the first one /users/me returns (the mock has one).
+          // The active organisation is the one /auth/addresses returns, the first of /users/me's.
         } else {
           localStorage.removeItem(`${authKey}.token`)
           localStorage.removeItem(`${authKey}.expiry`)

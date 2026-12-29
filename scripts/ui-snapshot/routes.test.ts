@@ -23,8 +23,10 @@ describe('captureNames', () => {
 
   it('covers the real routes at the default viewports and modes', () => {
     const names = captureNames({ viewports: [1440, 390], modes: ['light', 'dark'] })
-    expect(names).toContain('dashboard--user-menu-1440-dark')
-    expect(names).not.toContain('dashboard--user-menu-390-dark')
+    expect(names).toContain('dashboard--account-menu-1440-dark')
+    expect(names).toContain('dashboard--account-menu-390-dark')
+    expect(names).toContain('dashboard--help-panel-1440-dark')
+    expect(names).not.toContain('dashboard--help-panel-390-dark')
     expect(names).toContain('dashboard--nav-drawer-390-light')
     expect(names).not.toContain('dashboard--nav-drawer-1440-light')
     expect(names).toContain('signin-390-light')

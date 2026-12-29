@@ -84,6 +84,18 @@ const endVote = {
   slug: 'end-confirm',
   open: [[named('button', 'End the vote|End now', 'Finalitza la votació|Finalitza ara')]],
 }
+// The dashboard frame's triggers. From `lg` they are in the sidebar; below it, in the top bar and the drawer.
+const OPEN_MENU = [named('button', 'Open the menu', 'Obre el menú')]
+const ORGANIZATION = [named('button', 'Switch organization', "Canvia d'entitat")]
+const ACCOUNT = [
+  named('button', 'Account: profile, language, appearance and sign out', 'Compte: perfil, idioma, aparença i sortir'),
+]
+// A menu item in the dropdown, a button in the phone's sheet; its name ends with the current language.
+const LANGUAGE = [
+  ['menuitem', /^(Language|Idioma)/],
+  ['button', /^(Language|Idioma)/],
+]
+const HELP = [named('button', 'Help', 'Ajuda')]
 const DRAFT_ROW = `article:has-text("New statutes") >> role=button[name=/^(More actions|Més accions)(: .+)?$/]`
 const vote = (slug, id, states) => ({ slug, path: `/admin/process/${id}`, ...(states && { states }) })
 const ballot = (slug, id) => ({ slug, path: `/admin/process/${id}/ballot` })
@@ -141,8 +153,14 @@ export const ROUTES = [
     slug: 'dashboard',
     path: '/admin',
     states: [
-      { slug: 'user-menu', open: [[['css', '[data-scope="popover"][data-part="trigger"]']]], viewports: DESKTOP },
-      { slug: 'nav-drawer', open: [[named('button', 'Open the menu', 'Obre el menú')]], viewports: BELOW_LG },
+      { slug: 'sidebar-collapsed', open: [[named('button', 'Hide the menu', 'Amaga el menú')]], viewports: DESKTOP },
+      // A dropdown from `md`, a bottom sheet on a phone.
+      { slug: 'organization-menu', open: [ORGANIZATION] },
+      { slug: 'account-menu', open: [ACCOUNT] },
+      { slug: 'account-language', open: [ACCOUNT, LANGUAGE] },
+      { slug: 'help-panel', open: [HELP], viewports: DESKTOP },
+      { slug: 'nav-drawer', open: [OPEN_MENU], viewports: BELOW_LG },
+      { slug: 'help-dialog', open: [OPEN_MENU, HELP], viewports: BELOW_LG },
     ],
   },
   {
