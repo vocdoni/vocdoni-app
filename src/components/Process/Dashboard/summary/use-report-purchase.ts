@@ -42,7 +42,8 @@ export const useReportPurchase = ({ election, canManage, state }: SummaryModel) 
   // read, so viewers, who cannot read the price, still get a paid report.
   const included = isLegacyProcess(election) || !!election.addOns?.signedCertificate
   // A vote with a canceled question never gets its final results, so there will be nothing to download
-  const sellable = SOLD_IN.has(state) && !election.questions.some(({ status }) => status === 'CANCELED')
+  const canceled = state === 'canceled' || election.questions.some(({ status }) => status === 'CANCELED')
+  const sellable = SOLD_IN.has(state) && !canceled
   const { price, query } = useProcessPrice(sellable && canManage && !included ? election.id : null)
   const [bought, setBought] = useState(false)
   const paid = included || bought || price?.signedCertificatePaid === true
@@ -94,12 +95,9 @@ export const useReportPurchase = ({ election, canManage, state }: SummaryModel) 
   })
 
   useEffect(() => {
-    // Canceling the vote during the wait stops it: nothing is debited for a vote with no certificate
-    if (paid || !sellable) {
-      clearPendingCertificate(election.id)
-      return
-    }
-    if (step.name !== 'waiting') return
+    // Canceling during the wait stops it for good: nothing is debited for a vote with no certificate
+    if (paid || canceled) clearPendingCertificate(election.id)
+    if (paid || !sellable || step.name !== 'waiting') return
     const controller = new AbortController()
     buyOnceCredited(() => latest.current.buyCertificate(election.id), { signal: controller.signal }).then(
       (outcome) => {
@@ -116,7 +114,7 @@ export const useReportPurchase = ({ election, canManage, state }: SummaryModel) 
       }
     )
     return () => controller.abort()
-  }, [step.name, election.id, paid, sellable])
+  }, [step.name, election.id, paid, canceled, sellable])
 
   // A managed organization has no wallet of its own: it gets no balance here
   const { data: wallet } = useWallet({ limit: 1, enabled: canPay && !paid && price !== undefined })
@@ -133,7 +131,7 @@ export const useReportPurchase = ({ election, canManage, state }: SummaryModel) 
     pay,
     // Set while it is unpaid and the wallet is short: the least it takes to pay, within what a top-up accepts
     topUp:
-      !paid && step.name === 'topup'
+      !paid && sellable && step.name === 'topup'
         ? {
             shortfallCents: step.shortfallCents,
             amountCents: Math.max(step.shortfallCents, WALLET_TOPUP_MIN_CENTS),

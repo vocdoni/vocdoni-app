@@ -346,4 +346,33 @@ describe('SummaryDownloads, results certificate', () => {
     expect(screen.getByText('Results certificate')).toBeInTheDocument()
     expect(screen.queryByText('Paid')).not.toBeInTheDocument()
   })
+
+  it('closes the card form when a question is canceled', async () => {
+    buySignedCertificate.mockRejectedValue(short(2900))
+    const view = render(<SummaryDownloads model={model({}, { state: 'live' })} />)
+    fireEvent.click(await payButton())
+    fireEvent.click(await screen.findByRole('button', { name: 'Top up the wallet' }))
+    expect(screen.getByText('top-up 2900')).toBeInTheDocument()
+
+    pdf.report = null
+    view.rerender(<SummaryDownloads model={model({ questions: [{ status: 'CANCELED' }] }, { state: 'live' })} />)
+    expect(screen.queryByText('top-up 2900')).not.toBeInTheDocument()
+  })
+
+  it.each(['submitted', 'timeout'] as const)('keeps a %s top-up in mind while the vote reads as ready', (pending) => {
+    storePendingCertificate(ID, pending)
+    render(<SummaryDownloads model={model({}, { state: 'ready' })} />)
+
+    expect(readPendingCertificate(ID)).toBe(pending)
+    expect(buySignedCertificate).not.toHaveBeenCalled()
+  })
+
+  it('still says a certificate was paid when a question is canceled', () => {
+    pdf.report = null
+    const election = { addOns: { signedCertificate: true }, questions: [{ status: 'CANCELED' }] }
+    render(<SummaryDownloads model={model(election)} />)
+
+    expect(screen.getByText('Paid')).toBeInTheDocument()
+    expect(screen.getByText(/There is no certificate/)).toBeInTheDocument()
+  })
 })

@@ -76,8 +76,12 @@ export const SummaryDownloads = ({ model }: { model: SummaryModel }) => {
   let lead: ReactNode = null
   let foot: string | undefined
 
+  const paidBadge = (
+    <StatusBadge colorPalette='gray'>{t('votes.downloads.pdf.paid', { defaultValue: 'Paid' })}</StatusBadge>
+  )
+
   if (!sellable && !isFinal) {
-    badge = null
+    badge = paid && !legacy && paidBadge
     lead = (
       <Note>
         {t('votes.downloads.pdf.unavailable', {
@@ -88,13 +92,11 @@ export const SummaryDownloads = ({ model }: { model: SummaryModel }) => {
   } else if (paid) {
     // A legacy vote is free: nobody paid for it
     badge =
-      (isFinal && !pdf.failed) || !legacy ? (
-        <StatusBadge colorPalette={isFinal && !pdf.failed ? 'success' : 'gray'}>
-          {isFinal && !pdf.failed
-            ? t('votes.downloads.pdf.ready', { defaultValue: 'Ready' })
-            : t('votes.downloads.pdf.paid', { defaultValue: 'Paid' })}
-        </StatusBadge>
-      ) : null
+      isFinal && !pdf.failed ? (
+        <StatusBadge colorPalette='success'>{t('votes.downloads.pdf.ready', { defaultValue: 'Ready' })}</StatusBadge>
+      ) : (
+        !legacy && paidBadge
+      )
     if (!isFinal) {
       lead = (
         <Note>
