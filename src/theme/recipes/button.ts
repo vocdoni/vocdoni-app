@@ -98,6 +98,14 @@ const ghost = defineStyle({
   _expanded: { bg: 'state.hover.bg', color: 'fg' },
 })
 
+// An icon button that folds the region it sits in: a ghost that does not draw `aria-expanded`, since the region itself
+// shows the state and an expanded one would rest filled.
+const collapse = defineStyle({
+  bg: 'transparent',
+  color: 'fg.muted',
+  _hover: ghost._hover,
+})
+
 const subtle = defineStyle({
   bg: 'bg.muted',
   color: 'fg',
@@ -498,7 +506,8 @@ const navSize = defineStyle({
   // The collapsed sidebar leaves 32px, under the control's minimum width.
   minW: { base: '0', md: '0', lg: '0' },
   textStyle: 'control-tab',
-  _icon: {
+  // Not `_icon`: it ties with the `Icon` recipe's own 16px, and whichever style was inserted last would win.
+  '& svg': {
     width: { base: 'icon.chevron', md: 'icon.chevron', lg: '3.5' },
     height: { base: 'icon.chevron', md: 'icon.chevron', lg: '3.5' },
   },
@@ -516,6 +525,7 @@ export const Button = defineRecipe({
       off,
       outline,
       ghost,
+      collapse,
       subtle,
       link,
       'link-underline': linkUnderline,
@@ -572,7 +582,8 @@ export const Button = defineRecipe({
         px: { base: '2.5', md: '2.5', lg: '2' },
         gap: { base: '3', md: '3', lg: '2.5' },
         textStyle: 'control-tab',
-        _icon: {
+        // Above the `Icon` recipe's specificity, as in `navSize`.
+        '& svg': {
           width: { base: 'icon.md', md: 'icon.md', lg: 'icon.sm' },
           height: { base: 'icon.md', md: 'icon.md', lg: 'icon.sm' },
         },

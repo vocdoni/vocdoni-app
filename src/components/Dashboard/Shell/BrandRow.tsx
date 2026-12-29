@@ -28,7 +28,7 @@ export const BrandRow = ({ home }: { home: ShellNavigation['home'] }) => {
         }
         aria-expanded={!collapsed}
         colorPalette='gray'
-        variant='ghost'
+        variant='collapse'
         size='xs'
         onClick={toggleCollapsed}
       >

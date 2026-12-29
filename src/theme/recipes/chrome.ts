@@ -9,7 +9,8 @@ export const ChromeBar = defineRecipe({
   variants: {
     edge: {
       bottom: { borderBottom: 'sm', borderBottomColor: 'border' },
-      end: { borderInlineEndWidth: 'hairline', borderInlineEndColor: 'border' },
+      // An inset shadow, not a border, so the line takes no width from the column.
+      end: { boxShadow: '[inset calc(-1 * {borderWidths.hairline}) 0 0 {colors.border}]' },
     },
   },
   defaultVariants: { edge: 'bottom' },

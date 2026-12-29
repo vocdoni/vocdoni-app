@@ -69,6 +69,7 @@ import {
   LuShieldCheck,
   LuSmartphone,
   LuSparkles,
+  LuSquareCheck,
   LuStrikethrough,
   LuTag,
   LuTerminal,
@@ -83,7 +84,6 @@ import {
   LuUserPen,
   LuUserPlus,
   LuUsers,
-  LuVote,
   LuX,
   LuZap,
 } from 'react-icons/lu'
@@ -175,7 +175,7 @@ export const UnlinkIcon = LuUnlink
 export const UserCheckIcon = LuUserCheck
 export const UserCogIcon = LuUserCog
 export const UsersIcon = LuUsers
-export const VoteIcon = LuVote
+export const VoteIcon = LuSquareCheck
 export const ProfileIcon = LuUserPen
 
 // Text editor

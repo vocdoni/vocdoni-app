@@ -23,7 +23,12 @@ export const NavDrawer = ({ navigation }: { navigation: ShellNavigation }) => {
     >
       <Drawer.Backdrop />
       <Drawer.Positioner>
-        <Drawer.Content>
+        {/* Any link closes it: one to the current page changes no path, so the provider would not. */}
+        <Drawer.Content
+          onClick={({ target }) => {
+            if (target instanceof Element && target.closest('a')) closeDrawer()
+          }}
+        >
           <Flex align='center' justify='space-between' h='11' ps='2.5' flexShrink={0}>
             <BrandLink home={navigation.home} />
             <CloseButton

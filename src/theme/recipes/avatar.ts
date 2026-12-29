@@ -27,7 +27,17 @@ export const Avatar = defineSlotRecipe({
       // An organization without a logo: its initial on a square of ink. A logo covers the fallback, so only the
       // fallback is filled and dark artwork never lands on ink.
       tile: {
-        fallback: { w: 'full', h: 'full', borderRadius: 'sm', bg: 'fg', color: 'fg.inverted', textStyle: 'body-sm' },
+        fallback: {
+          w: 'full',
+          h: 'full',
+          // Fills the tile, so it centres its own initial; a block still, which `figureMark`'s trim needs.
+          alignContent: 'center',
+          textAlign: 'center',
+          borderRadius: 'sm',
+          bg: 'fg',
+          color: 'fg.inverted',
+          textStyle: 'body-sm',
+        },
       },
     },
   },

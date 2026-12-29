@@ -44,6 +44,20 @@ describe('button', () => {
     expect(height(button({ variant: 'segment', size: 'md' }))).toBe('var(--chakra-sizes-7)')
   })
 
+  it('rests a collapse toggle unfilled while expanded', () => {
+    const styles = JSON.stringify(button({ variant: 'collapse' }))
+
+    expect(styles).not.toContain('aria-expanded')
+    expect(styles).toContain('var(--chakra-colors-state-hover-bg)')
+  })
+
+  it.each([{ size: 'nav' }, { variant: 'nav-item' }] as const)(
+    'sizes the icon of %o above the Icon recipe',
+    (props) => {
+      expect(layer(button(props))['& svg']).toBeDefined()
+    }
+  )
+
   it('draws the secondary with a ring and no border', () => {
     const outline = layer(button({ variant: 'outline' }))
     expect(outline.boxShadow).toBe('var(--chakra-shadows-shadow-control)')

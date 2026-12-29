@@ -144,6 +144,15 @@ describe('DashboardShell', () => {
     await drawerClosed()
   })
 
+  // The path does not change, so only the activation itself can close the drawer.
+  it.each(['Home', 'Vocdoni, home'])('closes the drawer from the link of the current page (%s)', async (name) => {
+    await renderShell()
+    const drawer = await openDrawer()
+
+    fireEvent.click(within(drawer).getByRole('link', { name }))
+    await drawerClosed()
+  })
+
   it('closes the drawer once the screen reaches lg', async () => {
     const { rerender } = await renderShell()
     await openDrawer()
