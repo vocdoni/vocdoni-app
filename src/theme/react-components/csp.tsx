@@ -27,6 +27,7 @@ import {
   VStack,
   type BoxProps,
   type ButtonProps,
+  type DialogContentProps,
 } from '@chakra-ui/react'
 import { defineComponent, type ComponentsPartialDefinition, type CspAuthField } from '@vocdoni/react-components'
 import { useEffect, useId, useState, type FormEvent } from 'react'
@@ -53,35 +54,46 @@ const crispIdentity = (form: HTMLFormElement, fields: CspAuthField[]) => {
   return `${isEmail ? 'email' : 'phone'} ${contactValue}`
 }
 
+// A literal style prop next to a spread of all the style props overflows TypeScript (TS2590), so it is typed once and
+// spread. The slots' own props are declared as the component's (`rest`) for the same reason: one type for both spreads.
+const triggerStyle: ButtonProps = { w: 'full' }
+const contentStyle: DialogContentProps = { w: 'full', maxW: 'lg' }
+
 // The voter's CSP identify flow: the packaged CspAuth decides what each slot shows, these only draw it.
 export const cspAuthComponents: ComponentsPartialDefinition = {
-  CspAuthTrigger: defineComponent<'CspAuthTrigger', ButtonProps>(({ label, onClick, loading, ...props }) => (
-    <Button type='button' w='full' onClick={onClick} aria-busy={loading || undefined} {...props}>
-      {label}
-    </Button>
-  )),
+  CspAuthTrigger: defineComponent<'CspAuthTrigger', ButtonProps>(({ label, onClick, loading, ...props }) => {
+    const rest: ButtonProps = props
+    return (
+      <Button type='button' {...triggerStyle} onClick={onClick} aria-busy={loading || undefined} {...rest}>
+        {label}
+      </Button>
+    )
+  }),
   CspAuthLogout: defineComponent<'CspAuthLogout', ButtonProps>(({ label, onClick, ...props }) => (
     <Button type='button' onClick={onClick} {...props}>
       {label}
     </Button>
   )),
   CspAuthModal: defineComponent<'CspAuthModal', BoxProps>(
-    ({ isOpen, onClose, title, closeLabel, content, ...props }) => (
-      <Dialog.Root size='sm' open={isOpen} onOpenChange={({ open }) => !open && onClose()}>
-        <Portal>
-          <Dialog.Backdrop />
-          <Dialog.Positioner p={{ base: '4', md: '6' }}>
-            <Dialog.Content w='full' maxW='lg' {...props}>
-              <Dialog.CloseTrigger asChild>
-                <CloseButton aria-label={closeLabel} />
-              </Dialog.CloseTrigger>
-              <DialogHeader title={title} />
-              <Dialog.Body>{content}</Dialog.Body>
-            </Dialog.Content>
-          </Dialog.Positioner>
-        </Portal>
-      </Dialog.Root>
-    )
+    ({ isOpen, onClose, title, closeLabel, content, ...props }) => {
+      const rest: DialogContentProps = props
+      return (
+        <Dialog.Root size='sm' open={isOpen} onOpenChange={({ open }) => !open && onClose()}>
+          <Portal>
+            <Dialog.Backdrop />
+            <Dialog.Positioner p={{ base: '4', md: '6' }}>
+              <Dialog.Content {...contentStyle} {...rest}>
+                <Dialog.CloseTrigger asChild>
+                  <CloseButton aria-label={closeLabel} />
+                </Dialog.CloseTrigger>
+                <DialogHeader title={title} />
+                <Dialog.Body>{content}</Dialog.Body>
+              </Dialog.Content>
+            </Dialog.Positioner>
+          </Portal>
+        </Dialog.Root>
+      )
+    }
   ),
   CspAuthIdentifyForm: defineComponent<'CspAuthIdentifyForm', BoxProps>(
     ({ fields, terms, termsField, error, loading, submitLabel, info, onSubmit, ...props }) => {

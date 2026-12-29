@@ -717,6 +717,9 @@ it when the code goes.
 6. **Regenerate the typings** with `pnpm chakra:typegen` (nothing to commit: the output lives in `node_modules`), then
    check a page in both colour modes, with and without `PRIMARY_COLOR`. If `tsc` complains about a recipe variant or
    token that exists, the generated typings are stale: run typegen again.
+7. **Then run `npx tsc --noEmit -p .`.** TypeScript refuses unions past a size (TS2590, "too complex to represent"),
+   and every size token adds to them, so a new one can fail in a component nobody touched: one that sets a style prop
+   beside a spread of all of them. Type those props once and spread them, as `stackStyle` in `ui/TurnoutBar.tsx`.
 
 Chakra v3 drops unknown token names without an error, so a typo renders as "inherit". That is why `unknownToken` is a
 hard category in the inventory and why `system.test.ts` checks every recipe in its `ALL_RECIPES` and every `{token.ref}` in the

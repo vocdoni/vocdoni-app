@@ -50,6 +50,7 @@ type ElectionTitleVariantProps = RecipeVariantProps<typeof electionTitleRecipe>
 // A literal style prop next to a spread of all the style props overflows TypeScript (TS2590), so it is typed once and spread.
 const hrStyle: BoxProps = { as: 'hr', borderColor: 'border' }
 const questionsErrorStyle: TextProps = { color: 'ballot.error' }
+const rankedCard: BoxProps = { as: 'label', w: 'full' }
 // The ballot's one filled action is taller than the dashboard buttons: `xl` draws the same control as `md`, so the
 // extra height is set here and the button recipe is not touched. `control.floating` is the taller control token.
 const ballotAction: ButtonProps = {
@@ -437,12 +438,13 @@ export const electionComponents: ComponentsPartialDefinition = {
         </NativeSelect.Root>
       )
 
+      // The type of `rankedCard`, or the two spreads overflow TypeScript as well
+      const rest: BoxProps = props
       return (
         <Box
-          as='label'
           css={styles.wrapper}
-          w='full'
-          {...props}
+          {...rankedCard}
+          {...rest}
           data-presentation={presentation}
           data-selection-mode='ranked'
           data-choice-value={value}

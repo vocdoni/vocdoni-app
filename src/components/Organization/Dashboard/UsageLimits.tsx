@@ -1,4 +1,4 @@
-import { AlertRoot as Alert, AlertDescription, AlertIndicator, Separator, VStack } from '@chakra-ui/react'
+import { AlertRoot as Alert, AlertDescription, AlertIndicator, type Card, Separator, VStack } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
 import { useSaasAccount } from '~components/Account/SaasAccountProvider'
 import { UsersIcon, VoteIcon } from '~theme/icons'
@@ -18,6 +18,9 @@ type UsageMetric = {
   tooltip?: string
   color: UsageMeterColor
 }
+
+// A literal style prop next to a spread of all the style props overflows TypeScript (TS2590), so it is typed once and spread.
+const cardStyle: Card.RootProps = { size: 'md', height: 'full' }
 
 export const UsageLimits = (props: React.ComponentProps<typeof DashboardBox>) => {
   const { t } = useTranslation()
@@ -54,7 +57,7 @@ export const UsageLimits = (props: React.ComponentProps<typeof DashboardBox>) =>
   )
 
   return (
-    <DashboardBox size='md' height='full' {...props}>
+    <DashboardBox {...cardStyle} {...props}>
       <VStack align='stretch' gap='4'>
         <SectionHeader
           title={t('dashboard.usage.title', { defaultValue: 'Usage' })}
