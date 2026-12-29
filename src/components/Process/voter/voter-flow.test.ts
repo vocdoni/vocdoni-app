@@ -2,6 +2,7 @@ import type { VotingProcessQuestion } from '@vocdoni/api-types'
 import {
   BallotType,
   encodeQuestionSelections,
+  isQuestionAnswered,
   questionSelectionRange,
   tryInferQuestionBallotType,
 } from '@vocdoni/ballot'
@@ -16,7 +17,6 @@ import {
   heldByDrop,
   historyStateFor,
   initialVoterState,
-  isAnswered,
   isEmptyAnswer,
   isRoomCast,
   isRoomVisible,
@@ -739,83 +739,7 @@ const multiple = (min: number, max: number) =>
       costFromWeight: false,
     },
   })
-// A pick-slot multiple choice whose protocol reserves abstain values: the SDK accepts choosing nothing.
-const blankable = q({
-  type: 'multichoice',
-  typeSetup: { maxChoices: 2, minChoices: 0, uniqueChoices: false },
-  ballotProtocol: {
-    maxCount: 2,
-    maxValue: 4,
-    maxVoteOverwrites: 0,
-    costExponent: 1,
-    uniqueValues: true,
-    maxTotalCost: 0,
-    costFromWeight: false,
-  },
-})
-const ranked = q({
-  metadata: { type: { name: 'ranked' } },
-  ballotProtocol: {
-    maxCount: 3,
-    maxValue: 2,
-    maxVoteOverwrites: 0,
-    costExponent: 1,
-    uniqueValues: true,
-    maxTotalCost: 0,
-    costFromWeight: false,
-  },
-})
-
-describe('isAnswered', () => {
-  it('single choice: one value', () => {
-    expect(isAnswered(single, '1')).toBe(true)
-    expect(isAnswered(single, '')).toBe(false)
-    expect(isAnswered(single, undefined)).toBe(false)
-  })
-
-  it('multiple choice: a count within the question range, chosen on purpose', () => {
-    expect(isAnswered(multiple(1, 2), ['0'])).toBe(true)
-    expect(isAnswered(multiple(1, 2), ['0', '1', '2'])).toBe(false)
-    expect(isAnswered(multiple(1, 2), [])).toBe(false)
-    // Picking nothing is never an answer, whatever the minimum: it is an abstention.
-    expect(isAnswered(blankable, [])).toBe(false)
-    expect(isAnswered(blankable, '')).toBe(false)
-    expect(isAnswered(blankable, ['1'])).toBe(true)
-    expect(isAnswered(multiple(0, 2), [])).toBe(false)
-    expect(isAnswered(multiple(0, 2), ['0'])).toBe(true)
-  })
-
-  it('multiple choice: the blank choice is an answer alone, under any minimum, and never with others', () => {
-    const base = multiple(2, 3)
-    const withBlank = {
-      ...base,
-      choices: [...base.choices.slice(0, 2), { ...base.choices[2], blank: true }],
-    } as VotingProcessQuestion
-    expect(isAnswered(withBlank, ['2'])).toBe(true)
-    expect(isAnswered(withBlank, ['0'])).toBe(false)
-    // Blank with another choice is refused by the API, even inside the range.
-    expect(isAnswered(withBlank, ['0', '2'])).toBe(false)
-    expect(isAnswered(withBlank, ['0', '1'])).toBe(true)
-    expect(isAnswered(base, ['2'])).toBe(false)
-  })
-
-  it('ranked: every position filled', () => {
-    expect(isAnswered(ranked, ['2', '0', '1'])).toBe(true)
-    expect(isAnswered(ranked, ['2', '', '1'])).toBe(false)
-    expect(isAnswered(ranked, ['2', '0'])).toBe(false)
-  })
-
-  it('approval: one at least and no more than its cap (gate F10)', () => {
-    const approval = q({
-      metadata: { type: { name: 'approval' } },
-      typeSetup: { maxChoices: 2, minChoices: 1, uniqueChoices: false },
-    })
-    expect(isAnswered(approval, ['0'])).toBe(true)
-    expect(isAnswered(approval, ['0', '2'])).toBe(true)
-    expect(isAnswered(approval, ['0', '1', '2'])).toBe(false)
-    expect(isAnswered(approval, [])).toBe(false)
-  })
-
+describe('approval cap and range', () => {
   it('approval: a cap is reported only when it is below the options (gate F10)', () => {
     const approval = (maxChoices?: number) =>
       q({ metadata: { type: { name: 'approval' } }, typeSetup: { maxChoices, minChoices: 1, uniqueChoices: false } })
@@ -871,7 +795,7 @@ describe('isAnswered', () => {
       const { min, max } = questionSelectionRange(question)
       for (let count = 0; count <= question.choices.length; count++) {
         const answer = question.choices.slice(0, count).map((choice) => String(choice.value))
-        expect(isAnswered(question, answer)).toBe(count >= Math.max(min, 1) && count <= max)
+        expect(isQuestionAnswered(question, answer)).toBe(count >= Math.max(min, 1) && count <= max)
       }
     }
   })
@@ -881,19 +805,9 @@ describe('isAnswered', () => {
       metadata: { type: { name: 'approval' } },
       typeSetup: { maxChoices: 2, minChoices: 1, uniqueChoices: false },
     })
-    // If this ever throws, the encoder guards the cap too: say so in the comment on the approval rule.
+    // If this ever throws, the encoder guards the cap too, and the answer rule is not the only guard.
     expect(() => encodeQuestionSelections(approval, [0, 1, 2])).not.toThrow()
-    expect(isAnswered(approval, ['0', '1', '2'])).toBe(false)
-  })
-
-  it('budget and quadratic questions are never answered here (gate F10)', () => {
-    expect(isAnswered(q({ metadata: { type: { name: 'budget-based' } } }), '1')).toBe(false)
-    expect(isAnswered(q({ metadata: { type: { name: 'quadratic' } } }), '1')).toBe(false)
-  })
-
-  it('a locked question counts as done; a question with no ballot type never does', () => {
-    expect(isAnswered(single, undefined, true)).toBe(true)
-    expect(isAnswered(q({ type: '' }), '1')).toBe(false)
+    expect(isQuestionAnswered(approval, ['0', '1', '2'])).toBe(false)
   })
 })
 

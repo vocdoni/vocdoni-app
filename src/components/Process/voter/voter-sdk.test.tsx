@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { VotingProcessResponse } from '@vocdoni/api-types'
+import { isQuestionAnswered } from '@vocdoni/ballot'
 import {
   ComponentsProvider,
   composeComponents,
@@ -17,7 +18,7 @@ import { AllProviders } from '~src/test-utils'
 import { uiScaffoldComponents } from '~theme/react-components'
 import { voterComponents } from './voter-components'
 import { useOwnedAnswers } from './use-owned-answers'
-import { formValuesFor, initialVoterState, isAnswered, voterReducer } from './voter-flow'
+import { formValuesFor, initialVoterState, voterReducer } from './voter-flow'
 import { VoterFlowContext } from './flow-context'
 import { QuestionScreen } from './screens/QuestionScreen'
 import { testFacts, testFlow, testRoom } from './test-flow'
@@ -382,7 +383,7 @@ describe('a chosen option is unchosen by pressing it again', () => {
       state,
       facts: testFacts({
         room: testRoom(['open', 'open']),
-        answered: questions.map((item, index) => isAnswered(item as never, state.answers[String(index)])),
+        answered: questions.map((item, index) => isQuestionAnswered(item as never, state.answers[String(index)])),
       }),
     })
     return <VoterFlowContext.Provider value={flow}>{children}</VoterFlowContext.Provider>

@@ -459,6 +459,12 @@ describe('VoterFlowProvider, question by question', () => {
     expect(probe.current?.lockedNotice('q3')).toBeUndefined()
   })
 
+  it('counts a locked question as answered, with nothing picked on it', async () => {
+    sdk.voteStatus = { q2: 'confirmed' }
+    await renderFlow()
+    expect(probe.current?.facts.answered).toEqual([true, true, false])
+  })
+
   it('a trusted clock past the end closes the room, as before', async () => {
     sdk.endDate = new Date(Date.now() - 60_000).toISOString()
     await renderFlow(Date.now())

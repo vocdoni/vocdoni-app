@@ -99,7 +99,7 @@ export type VoterFacts = {
   isAbleToVote: boolean
   /** A cast or the SDK's automatic re-send is in flight. */
   voting: boolean
-  /** Per question, in order: answered by the flow's rule (`isAnswered`), locked questions counted as done. */
+  /** Per question, in order: answered by the SDK's rule (`isQuestionAnswered`), locked questions counted as done. */
   answered: readonly boolean[]
 }
 
@@ -656,43 +656,6 @@ export const blankPick = (question: QuestionShape, answer: string[]): 'alone' | 
   const picked = answer.filter((value) => value !== '')
   if (!blank || !picked.includes(String(blank.value))) return undefined
   return picked.length === 1 ? 'alone' : 'mixed'
-}
-
-/**
- * Whether a question's answer is complete: the gate for "Vote". The SDK validates only the mounted field, so the flow
- * decides. A locked question (its vote is being re-sent, or signed and not castable from here) counts as done.
- */
-export const isAnswered = (question: QuestionShape, answer: Answer | undefined, locked = false): boolean => {
-  if (locked) return true
-  const type = tryInferQuestionBallotType(question)
-  // Budget and quadratic questions have no field here (the SDK would draw them as a single choice, an answer the
-  // tally would misread): never answered, so never cast (gate F10).
-  if (type === undefined || type === BallotType.Budget || type === BallotType.Quadratic) return false
-  switch (type) {
-    case BallotType.MultiChoice: {
-      if (!Array.isArray(answer)) return false
-      const blank = blankPick(question, answer)
-      if (blank) return blank === 'alone'
-      const { min, max } = questionSelectionRange(question)
-      const count = answer.filter((value) => value !== '').length
-      // Picking nothing is an abstention, whatever the minimum: only an explicit blank choice is a blank vote.
-      return count >= Math.max(min, 1) && count <= max
-    }
-    case BallotType.Approval: {
-      // Within the SDK's range, and at least one. Nothing else checks the cap: the encoder does not count picks (gate
-      // F10, gate-2 N4). It does refuse a ballot below the minimum, so Vote stays off until the voter reaches it.
-      if (!Array.isArray(answer)) return false
-      const blank = blankPick(question, answer)
-      if (blank) return blank === 'alone'
-      const { min, max } = questionSelectionRange(question)
-      const count = answer.filter((value) => value !== '').length
-      return count >= Math.max(min, 1) && count <= max
-    }
-    case BallotType.Ranked:
-      return Array.isArray(answer) && answer.length === question.choices.length && answer.every((value) => value !== '')
-    default:
-      return typeof answer === 'string' && answer !== ''
-  }
 }
 
 /** Whether an answer holds no choice at all: the voter has not picked anything (`undefined`, `''`, `[]`, blanks). */

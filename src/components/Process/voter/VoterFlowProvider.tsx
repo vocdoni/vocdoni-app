@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { computeProcessStatus, isSecretUntilTheEnd, resolveEndDate } from '@vocdoni/api-client'
+import { isQuestionAnswered } from '@vocdoni/ballot'
 import {
   electionQueryKeys,
   lockedQuestionNotice,
@@ -39,7 +40,6 @@ import {
   heldByDrop,
   historyStateFor,
   initialVoterState,
-  isAnswered,
   isRoomCast,
   isRoomEligible,
   lateCastOf,
@@ -241,8 +241,9 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
       onChain(questionId) ? ON_CHAIN_NOTICE : lockedQuestionNotice(questionId, pendingVotes, voteStatus),
     [pendingVotes, voteStatus, onChain]
   )
-  const answered = questions.map((question, index) =>
-    isAnswered(question, state.answers[String(index)], !!lockedNotice(question.id))
+  // A locked question counts as done: its vote is re-sent or signed, and nothing is left to pick there.
+  const answered = questions.map(
+    (question, index) => !!lockedNotice(question.id) || isQuestionAnswered(question, state.answers[String(index)])
   )
   const byQuestion = !!election && isQuestionByQuestion(election)
   // Every question's state and cast, from the polled process read and the voter's state. `roomNow` is the server's
@@ -568,7 +569,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
       const key = String(index)
       // A refusal sends nothing, but never passes in silence: the question says why, as a failed cast does.
       const refuse = (message: string) => dispatch({ type: 'castRefused', questionId: question.id, message })
-      if (!isAnswered(question, latest.current.answers[key], !!lockedNotice(question.id))) {
+      if (!lockedNotice(question.id) && !isQuestionAnswered(question, latest.current.answers[key])) {
         return refuse(localize('validation.required'))
       }
       // No read holds the question, or this voter may not vote it: the generic sentence, nothing to blame on the voter.
@@ -660,8 +661,9 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     const group = roomGroup(roomQuestions)
     if (!group.length || castingRef.current || voting) return
     const refuse = (questionId: string, message: string) => dispatch({ type: 'castRefused', questionId, message })
-    const answeredNow = questions.map((question, member) =>
-      isAnswered(question, latest.current.answers[String(member)], !!lockedNotice(question.id))
+    const answeredNow = questions.map(
+      (question, member) =>
+        !!lockedNotice(question.id) || isQuestionAnswered(question, latest.current.answers[String(member)])
     )
     const { send: askedSet, incomplete } = splitGroupCast(group, answeredNow, latest.current.answers)
     if (incomplete.length) return refuse(questions[incomplete[0]].id, localize('validation.required'))
