@@ -19,7 +19,6 @@ import {
   questionElectorate,
   timeLeft,
   toVoteRows,
-  type VoteState,
   waitingQuestionIds,
 } from './vote-state'
 
@@ -56,72 +55,6 @@ const vote = (statuses: QuestionStatus[], extra: Record<string, unknown> = {}): 
   }) as VotingProcessResponse
 
 const byQuestion = { initialStatus: 'PAUSED' }
-
-describe('deriveVoteState', () => {
-  it.each<[string, VotingProcessResponse, VoteState]>([
-    ['an unpublished process is a draft', vote(['UPCOMING'], { published: false }), 'draft'],
-    [
-      'a draft stays a draft even past its end date',
-      vote([], { published: false, endDate: '2026-01-01T00:00:00Z' }),
-      'draft',
-    ],
-    ['every question canceled is canceled', vote(['CANCELED', 'CANCELED']), 'canceled'],
-    ['canceled mixed with ended is closed', vote(['CANCELED', 'ENDED']), 'closed'],
-    ['every question terminal is closed', vote(['ENDED', 'RESULTS']), 'closed'],
-    [
-      'past its end it is closed whatever the stored status',
-      vote(['ONGOING'], { endDate: '2026-06-10T00:00:00Z' }),
-      'closed',
-    ],
-    ['ended early (endedAt) is closed', vote(['ENDED'], { endedAt: '2026-06-12T00:00:00Z' }), 'closed'],
-    ['all at once, before its start, is ready', vote(['ONGOING'], { startDate: '2026-06-20T00:00:00Z' }), 'ready'],
-    ['all at once, open, is live', vote(['ONGOING', 'ONGOING']), 'live'],
-    ['all at once, every open question paused, is paused', vote(['PAUSED', 'PAUSED']), 'paused'],
-    ['question by question with every question paused is ready', vote(['PAUSED', 'PAUSED'], byQuestion), 'ready'],
-    [
-      'question by question stays ready before its start',
-      vote(['PAUSED'], { ...byQuestion, startDate: '2026-06-20T00:00:00Z' }),
-      'ready',
-    ],
-    ['question by question with an open question is live', vote(['RESULTS', 'ONGOING', 'PAUSED'], byQuestion), 'live'],
-    ['question by question with one closed and none open is live', vote(['ENDED', 'PAUSED'], byQuestion), 'live'],
-    ['question by question with every question closed is closed', vote(['ENDED', 'CANCELED'], byQuestion), 'closed'],
-    ['a published process with no questions is ready', vote([]), 'ready'],
-    [
-      'a published process with no questions is closed past its end',
-      vote([], { endDate: '2026-06-10T00:00:00Z' }),
-      'closed',
-    ],
-  ])('%s', (_name, process, expected) => {
-    expect(deriveVoteState(process, NOW)).toBe(expected)
-  })
-
-  describe('a question-by-question vote with nothing open', () => {
-    const withVotes = (statuses: QuestionStatus[], votes: number[], extra: Record<string, unknown> = {}) => {
-      const process = vote(statuses, { ...byQuestion, ...extra })
-      process.questions.forEach((q, index) => (q.results = { voteCount: votes[index] ?? 0 }))
-      return process
-    }
-
-    it('is paused when a question that had votes was paused on its own, on any device', () => {
-      expect(deriveVoteState(withVotes(['PAUSED', 'PAUSED'], [12, 0]), NOW)).toBe('paused')
-      expect(deriveVoteState(withVotes(['ENDED', 'PAUSED'], [9, 4]), NOW)).toBe('paused')
-    })
-
-    it('is paused when this browser remembers holding a question with no votes yet', () => {
-      expect(deriveVoteState(withVotes(['PAUSED', 'PAUSED'], [0, 0]), NOW, new Set(['q1']))).toBe('paused')
-    })
-
-    it('stays ready before its start, and ready or live when no paused question was open', () => {
-      const early = withVotes(['PAUSED'], [3], { startDate: '2026-06-20T00:00:00Z' })
-      expect(deriveVoteState(early, NOW, new Set(['q0']))).toBe('ready')
-      expect(deriveVoteState(withVotes(['PAUSED', 'PAUSED'], [0, 0]), NOW)).toBe('ready')
-      expect(deriveVoteState(withVotes(['ENDED', 'PAUSED'], [9, 0]), NOW)).toBe('live')
-      // A memory of a question that is open again or over says nothing.
-      expect(deriveVoteState(withVotes(['ENDED', 'PAUSED'], [9, 0]), NOW, new Set(['q0']))).toBe('live')
-    })
-  })
-})
 
 describe('pausedHoldIds', () => {
   const process = () => {
@@ -237,90 +170,6 @@ describe('isSettledQuestion', () => {
     const ended = vote(['ENDED', 'CANCELED'], byQuestion)
     expect(deriveVoteState(ended, NOW, new Set())).toBe('closed')
     expect(ended.questions.every((q) => isSettledQuestion(q, { finalResults: true }))).toBe(true)
-  })
-})
-
-describe('deriveQuestionState', () => {
-  const process = vote(['PAUSED'], byQuestion)
-  it.each<[string, VotingProcessQuestion, string]>([
-    ['canceled', question('CANCELED', 0, { endedAt: '2026-06-10T00:00:00Z' }), 'canceled'],
-    ['ended', question('ENDED'), 'closed'],
-    ['results', question('RESULTS'), 'closed'],
-    ['endedAt wins over a stale status', question('ONGOING', 0, { endedAt: '2026-06-10T00:00:00Z' }), 'closed'],
-    ['ongoing', question('ONGOING'), 'open'],
-    ['paused with votes', question('PAUSED', 0, { results: { voteCount: 3 } }), 'paused'],
-    ['paused with no votes', question('PAUSED', 0, { results: { voteCount: 0 } }), 'toOpen'],
-    ['paused with no results read', question('PAUSED'), 'toOpen'],
-  ])('%s', (_name, q, expected) => {
-    expect(deriveQuestionState(q, process, NOW)).toBe(expected)
-  })
-
-  it('shows an open or voted question as closed once the vote has ended, and one never opened as not opened', () => {
-    const ended = vote(['ONGOING'], { ...byQuestion, endDate: '2026-06-14T00:00:00Z' })
-    expect(deriveQuestionState(question('ONGOING'), ended, NOW)).toBe('closed')
-    expect(deriveQuestionState(question('PAUSED', 0, { results: { voteCount: 2 } }), ended, NOW)).toBe('closed')
-    expect(deriveQuestionState(question('PAUSED'), ended, NOW)).toBe('notOpened')
-  })
-
-  it('reads the unvoted questions the end of the vote closed together as not opened', () => {
-    const at = (time: string, votes: number) => ({ endedAt: time, results: { voteCount: votes } })
-    const ended = {
-      ...vote([], byQuestion),
-      questions: [
-        question('ENDED', 0, at('2026-06-14T10:00:00Z', 0)),
-        question('ENDED', 1, at('2026-06-14T11:00:00Z', 12)),
-        question('ENDED', 2, at('2026-06-14T11:00:01Z', 0)),
-      ],
-    } as VotingProcessResponse
-    expect(ended.questions.map((q) => deriveQuestionState(q, ended, NOW))).toEqual(['closed', 'closed', 'notOpened'])
-  })
-
-  // The backend submits one status change per question and waits for each block (~10 s), so a batch's ends run ~11 s apart.
-  it.each([2, 5, 10])('reads the unvoted questions of an end batch of %i questions as not opened', (size) => {
-    const seconds = [0, 11, 22, 34, 45, 57, 68, 80, 91, 103]
-    const start = Date.parse('2026-06-14T10:00:00Z')
-    const questions = seconds.slice(0, size).map((offset, index) =>
-      question('ENDED', index, {
-        endedAt: new Date(start + offset * 1000).toISOString(),
-        results: { voteCount: index === 0 ? 3 : 0 },
-      })
-    )
-    const ended = { ...vote([], byQuestion), questions } as VotingProcessResponse
-    expect(ended.questions.map((q) => deriveQuestionState(q, ended, NOW))).toEqual([
-      'closed',
-      ...Array(size - 1).fill('notOpened'),
-    ])
-  })
-
-  it('reads a question closed by hand with no votes as closed, when the vote ended 30 s after it', () => {
-    const at = (time: string, votes: number) => ({ endedAt: time, results: { voteCount: votes } })
-    const ended = {
-      ...vote([], byQuestion),
-      questions: [
-        question('ENDED', 0, at('2026-06-14T10:00:00Z', 0)),
-        question('ENDED', 1, at('2026-06-14T10:00:30Z', 5)),
-      ],
-    } as VotingProcessResponse
-    expect(ended.questions.map((q) => deriveQuestionState(q, ended, NOW))).toEqual(['closed', 'closed'])
-  })
-
-  it('reads no question as not opened while the vote is still live, whatever closed before it', () => {
-    const at = (time: string) => ({ endedAt: time, results: { voteCount: 0 } })
-    const live = {
-      ...vote([], byQuestion),
-      questions: [
-        question('ENDED', 0, at('2026-06-14T10:00:00Z')),
-        question('ENDED', 1, at('2026-06-14T10:00:30Z')),
-        question('PAUSED', 2, { results: { voteCount: 0 } }),
-      ],
-    } as VotingProcessResponse
-    expect(deriveVoteState(live, NOW, new Set())).toBe('live')
-    expect(live.questions.map((q) => deriveQuestionState(q, live, NOW))).toEqual(['closed', 'closed', 'toOpen'])
-  })
-
-  it('keeps an all-at-once question closed after the end', () => {
-    const ended = vote(['PAUSED'], { endDate: '2026-06-14T00:00:00Z' })
-    expect(deriveQuestionState(question('PAUSED'), ended, NOW)).toBe('closed')
   })
 })
 

@@ -1,21 +1,18 @@
-import { isBeforeStart, questionsEndedAt, resolveEndDate } from '@vocdoni/api-client'
-import type { QuestionStatus, VotingProcessQuestion, VotingProcessResponse } from '@vocdoni/api-types'
+import {
+  deriveQuestionState,
+  deriveVoteState,
+  isBeforeStart,
+  isTerminalQuestion,
+  questionsEndedAt,
+  resolveEndDate,
+  type QuestionState,
+  type VoteState,
+} from '@vocdoni/api-client'
+import type { VotingProcessQuestion, VotingProcessResponse } from '@vocdoni/api-types'
 import { intervalToDuration, type Duration } from 'date-fns'
 import { isQuestionByQuestion } from '~src/types/voting-process'
 
-/**
- * The one state a vote shows in the dashboard. The list and the vote page derive it with the same function; only a
- * question-by-question pause reads vote counts, which list items lack (see `pausedHoldIds`).
- */
-export type VoteState = 'draft' | 'ready' | 'live' | 'paused' | 'closed' | 'canceled'
-
-/** The state of one question of a question-by-question vote; `notOpened` once the vote ended before it opened. */
-export type QuestionState = 'toOpen' | 'open' | 'paused' | 'closed' | 'canceled' | 'notOpened'
-
-const TERMINAL: ReadonlySet<QuestionStatus> = new Set<QuestionStatus>(['ENDED', 'RESULTS', 'CANCELED'])
-
-export const isTerminalQuestion = (question: Pick<VotingProcessQuestion, 'status'>): boolean =>
-  TERMINAL.has(question.status)
+export { deriveQuestionState, deriveVoteState, isTerminalQuestion, type QuestionState, type VoteState }
 
 // A stored status can lag behind its end time; either one says the question is over.
 const isOverQuestion = (question: VotingProcessQuestion): boolean => isTerminalQuestion(question) || !!question.endedAt
@@ -71,78 +68,6 @@ export const pausedHoldIds = (process: VotingProcessResponse, remembered: Readon
   const fromMemory = paused.filter((question) => remembered.has(question.id))
   const held = fromMemory.length ? fromMemory : paused.filter((question) => (question.results?.voteCount ?? 0) > 0)
   return held.map(({ id }) => id)
-}
-
-/**
- * First match wins. Statuses arrive normalised by the client (`READY` reads as `ONGOING`). `remembered` is the pause
- * memory of this browser for this vote (question ids), never the source of the state on its own.
- */
-export const deriveVoteState = (
-  process: VotingProcessResponse,
-  now: Date = new Date(),
-  remembered: ReadonlySet<string> = NO_IDS
-): VoteState => {
-  if (!process.published) return 'draft'
-  const { questions } = process
-  // A published process with no questions has nothing open nor closed: only its schedule can end it.
-  if (!questions.length) return hasEndedBySchedule(process, now) ? 'closed' : 'ready'
-  if (questions.every((question) => question.status === 'CANCELED')) return 'canceled'
-  // A question-by-question vote whose questions are all over is closed too: nothing is left to end on chain.
-  if (isVoteOver(process, now)) return 'closed'
-  const anyOngoing = questions.some((question) => question.status === 'ONGOING')
-  if (isQuestionByQuestion(process)) {
-    if (anyOngoing) return 'live'
-    // Started, nothing open and a question that was open now paused: nobody can vote, so the vote is paused.
-    if (!isBeforeStart(process.startDate, now) && pausedHoldIds(process, remembered).length) return 'paused'
-    // Otherwise its questions start paused and open later: ready until one opens or closes, live between questions.
-    return questions.some(isOverQuestion) ? 'live' : 'ready'
-  }
-  if (isBeforeStart(process.startDate, now)) return 'ready'
-  return anyOngoing ? 'live' : 'paused'
-}
-
-// Ending a vote submits one status change per question, each waiting for its block (about 10 s), so the questions of
-// one end batch carry endedAt times about a block apart. Two blocks is the most a gap may be inside a batch.
-const CHAIN_GAP_MS = 25_000
-const endTime = (question: VotingProcessQuestion) => (question.endedAt ? new Date(question.endedAt).getTime() : NaN)
-
-/**
- * Whether a question-by-question vote ended before this question was ever opened. The API keeps no opened-at time,
- * so a question with no votes counts as never opened (the same rule that shows it as "to open") when the vote ended
- * by its schedule while it was still paused, or when it closed in the vote's last batch (ending the vote closes every
- * question left at once). The batch is chained back from the latest end: each end under a gap from the next joins it.
- * A question closed by hand within one gap of the batch looks the same, as the API has no signal to tell it apart.
- */
-const endedUnopened = (question: VotingProcessQuestion, process: VotingProcessResponse, now: Date): boolean => {
-  if (!isQuestionByQuestion(process) || (question.results?.voteCount ?? 0) > 0) return false
-  if (!isOverQuestion(question)) return question.status === 'PAUSED' && hasEndedBySchedule(process, now)
-  // Until the vote is over, a question that closed may just be the last batch so far: the rule waits for the end.
-  if (!isVoteOver(process, now)) return false
-  const own = endTime(question)
-  if (!Number.isFinite(own)) return false
-  const ends = process.questions
-    .map(endTime)
-    .filter(Number.isFinite)
-    .sort((a, b) => b - a)
-  let floor = 0
-  while (floor + 1 < ends.length && ends[floor] - ends[floor + 1] < CHAIN_GAP_MS) floor++
-  const batchStart = ends[floor]
-  return own >= batchStart && ends.filter((time) => time >= batchStart).length > 1
-}
-
-/** Per-question state, from the single process read (it carries `results.voteCount`; list items do not). */
-export const deriveQuestionState = (
-  question: VotingProcessQuestion,
-  process: VotingProcessResponse,
-  now: Date = new Date()
-): QuestionState => {
-  if (question.status === 'CANCELED') return 'canceled'
-  if (endedUnopened(question, process, now)) return 'notOpened'
-  if (isOverQuestion(question) || hasEndedBySchedule(process, now)) return 'closed'
-  if (question.status === 'ONGOING') return 'open'
-  // A paused question with no votes cannot be told apart from one never opened: both show as "to open".
-  if (question.status === 'PAUSED' && (question.results?.voteCount ?? 0) > 0) return 'paused'
-  return 'toOpen'
 }
 
 /** The open or paused questions of a question-by-question vote: the ones a voter can or could vote now. */
