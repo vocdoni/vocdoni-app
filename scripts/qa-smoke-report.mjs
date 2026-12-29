@@ -169,7 +169,10 @@ const buildReport = ({ report, checklists, env, app, api, seq, explorer, runUrl,
     const where = promotion ? ` (see the promotion PR: ${promotion})` : ''
     lines.push(`Run the \`full\` checklists in scope${where} and close this issue.`)
   } else {
-    lines.push('This issue stays open until a person runs the pending cases and closes it.')
+    lines.push(
+      'This issue stays open until a person runs the pending cases. Closing it as completed lets these commits reach LTS;',
+      'if a failure must not ship, close it as not planned.'
+    )
   }
   return { title, body: `${lines.join('\n')}\n`, failed }
 }
@@ -217,9 +220,12 @@ const main = () => {
   } catch (error) {
     console.error(`No readable report at ${values.results}: ${error.message}`)
   }
+  const checklists = readChecklists(values.docs)
+  // The cases come from the app commit: one without Explorer cases must not vouch for the Explorer.
+  if (!checklists.some(({ file }) => file === 'explorer.md')) values.explorer = ''
   const { title, body, failed } = buildReport({
     report,
-    checklists: readChecklists(values.docs),
+    checklists,
     env: values.env,
     app: values.app,
     api: values.api,

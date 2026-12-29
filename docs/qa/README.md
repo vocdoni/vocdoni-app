@@ -38,7 +38,8 @@ Every case is tagged `smoke` or `full`:
 | LTS | https://app.vocdoni.io | https://saas-api-lts.vocdoni.net | Production: real users |
 
 In the checklists, `<app>` and `<API>` stand for the App and API URLs of the environment under test, and `<explorer>`
-for its Explorer: https://stg.explorer.vote, https://try.explorer.vote or https://explorer.vote (LTS).
+for its Explorer: https://dev.explorer.vote, https://stg.explorer.vote, https://try.explorer.vote or
+https://explorer.vote (LTS).
 
 On LTS use only accounts made for QA, delete them at the end, and never touch a real user's account. LTS also has
 no test shortcuts: Stripe runs live (test cards are refused) and SMS codes go to real phones.
@@ -63,9 +64,9 @@ A person can run it, or an agent with a browser it drives (Playwright MCP) and a
 
 1. Open one issue in vocdoni-app from the **QA run** template (label `qa-run`), titled
    `QA <ENV> <YYYY-MM-DD> · app <short sha> · api <short sha> · seq <short sha> · explorer <short sha>`, and keep the
-   cases in scope. `seq` is vocdoni-sequencer and `explorer` explorer-ng: vocdoni-infra promotes a commit to LTS only if a
-   closed STG run names it.
+   cases in scope. `seq` is vocdoni-sequencer and `explorer` explorer-ng.
 2. Tick each case that passes and add its evidence next to it: toast text, final URL, status codes from the
    browser's network log. Mark skipped cases as such, with the reason.
 3. Open a separate bug issue for each failure (in the repository that owns it) and link it from the run.
-4. Close the run issue as completed when the run is done; close it as not planned if the build must not reach LTS.
+4. Close the run issue as completed when the run is done, or as not planned if a failure must not reach LTS. A completed
+   STG run vouches for the commits in its title when vocdoni-infra promotes them to LTS.

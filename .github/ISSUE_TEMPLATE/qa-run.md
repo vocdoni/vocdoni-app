@@ -9,7 +9,8 @@ labels: qa-run
 Title: QA <ENV> <YYYY-MM-DD> · app <short sha> · api <short sha> · seq <short sha> · explorer <short sha>
 How to run and record it: docs/qa/README.md. Delete the cases out of scope, tick each one that passes and add
 its evidence after it (toast text, final URL, status codes). Mark skipped cases "skipped: <reason>".
-Close this issue when the run is done.
+When the run is done, close this issue as completed, or as not planned if a failure must not reach LTS: vocdoni-infra
+lets the commits in the title of a completed STG run into LTS.
 -->
 
 ## Environment

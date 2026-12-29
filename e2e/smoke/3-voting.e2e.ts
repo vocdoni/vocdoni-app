@@ -123,7 +123,10 @@ test.describe('voting', () => {
     await page.getByTestId('voter-cast').click()
     await recording
     await expect(page.getByText('Vote cast. Thank you.')).toBeVisible({ timeout: 180_000 })
-    const [voteId] = await receiptCodes(page.getByTestId('vote-receipt'))
+    const receipt = page.getByTestId('vote-receipt')
+    const [voteId] = await receiptCodes(receipt)
+    // The receipt links to the Explorer of this environment, the one E2 opens.
+    await expect(receipt.locator(`a[href^="${process.env.EXPLORER_URL}/verify/"]`).first()).toBeVisible()
     saveState({ voteId })
   })
 })

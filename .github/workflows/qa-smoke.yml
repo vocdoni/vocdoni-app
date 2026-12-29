@@ -79,6 +79,19 @@ jobs:
             *) echo "::error::unknown env: $QA_ENV"; exit 1 ;;
           esac
 
+      # Before the app's check, so a failure here records no run either.
+      - name: Check the deployed Explorer
+        if: inputs.explorer != ''
+        run: |
+          set -uo pipefail
+          for attempt in $(seq 1 20); do
+            deployed="$(curl -fsSL "$EXPLORER_URL/version.json" | jq -r '.commit // empty')" || deployed=''
+            [ "$deployed" != "$QA_EXPLORER" ] || exit 0
+            sleep 30
+          done
+          echo "::error::$EXPLORER_URL serves explorer-ng ${deployed:-?}, not $QA_EXPLORER"
+          exit 1
+
       # The app publishes its short sha in the build-commit meta tag. A different one waits for the deploy to land; an
       # environment that does not publish it ("unknown") runs anyway, and the issue says the commit was not checked.
       - name: Check the deployed commit
@@ -180,6 +193,14 @@ jobs:
             printf '\n⚠️ %s moved to app `%s` during the run: some cases may have run against it.\n' "$APP_URL" "${now:-?}" \
               >> qa-smoke/body.md
             echo $(( $(cat qa-smoke/failed.txt) + 1 )) > qa-smoke/failed.txt
+          fi
+          if [ -n "$QA_EXPLORER" ]; then
+            now="$(curl -fsSL "$EXPLORER_URL/version.json" | jq -r '.commit // empty' || true)"
+            if [ "$now" != "$QA_EXPLORER" ]; then
+              printf '\n⚠️ %s moved to explorer-ng `%s` during the run: some cases may have run against it.\n' "$EXPLORER_URL" \
+                "${now:-?}" >> qa-smoke/body.md
+              echo $(( $(cat qa-smoke/failed.txt) + 1 )) > qa-smoke/failed.txt
+            fi
           fi
           existing="$(cat qa-smoke/existing.txt)"
           mentions="$(printf '%s' "$QA_ASSIGNEES" | sed -E 's/([^,]+)/@\1/g; s/,/, /g')"
