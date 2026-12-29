@@ -3,12 +3,14 @@ import { processVoteCount, resolveEndDate } from '@vocdoni/api-client'
 import type { VotingProcessResultsResponse } from '@vocdoni/api-types'
 import { useTranslation } from 'react-i18next'
 import { isQuestionByQuestion } from '~src/types/voting-process'
+import { participationOf } from '~utils/participation'
 import { draftWarning, percentOf, type VoteRow } from '~utils/vote-state'
 import { turnoutIsFloor } from '~utils/voter-layout'
 
 type VoteRowMetaProps = {
   row: VoteRow
   results?: VotingProcessResultsResponse | null
+  canManage: boolean
   now: Date
 }
 
@@ -45,7 +47,7 @@ const useRowDate = (now: Date) => {
  * The sentences under a vote's title, as the board writes them per state, with the one stressed fragment: what a draft
  * lacks (warning). A closed vote gives its turnout, never who won.
  */
-export const VoteRowMeta = ({ row, results, now }: VoteRowMetaProps) => {
+export const VoteRowMeta = ({ row, results, canManage, now }: VoteRowMetaProps) => {
   const { t } = useTranslation()
   const rowDate = useRowDate(now)
   const { process, state } = row
@@ -95,13 +97,15 @@ export const VoteRowMeta = ({ row, results, now }: VoteRowMetaProps) => {
         ? t('votes.list.warning.end_passed', { defaultValue: 'The closing date has passed.' })
         : null
 
-  // A closed vote says how many took part and nothing about who won: the result is read on its page. Where a voter may
-  // leave a question unvoted the count is the busiest question's, so, as on its page, it is "at least".
-  const percent = state === 'closed' && results ? percentOf(processVoteCount(results), size) : undefined
+  // A closed vote says how many took part and nothing about who won: the result is read on its page. As there, a viewer
+  // or a vote with no full record of who identified gets the votes, "at least" where a question may be left unvoted.
+  const closed = state === 'closed' && !!results
+  const participation = closed ? participationOf(process, results, canManage) : undefined
+  const percent = closed ? percentOf(participation?.tookPart ?? processVoteCount(results), size) : undefined
   const closing =
     percent === undefined
       ? null
-      : turnoutIsFloor(process)
+      : !participation && turnoutIsFloor(process)
         ? t('votes.list.turnout_any', { defaultValue: 'At least {{percent}}% turnout.', percent })
         : t('votes.list.turnout', { defaultValue: '{{percent}}% turnout.', percent })
 

@@ -1095,13 +1095,13 @@ on('GET', '/processes', (m, q) => {
   if (pub === 'false') list = list.filter((p) => !p.published)
   const st = q.get('status')
   if (st) list = list.filter((p) => STATUS_OF(p) === st)
-  // As the API: list items never carry per-question results, and pages follow `page` and `limit`.
+  // As the API: list items never carry results, per question or for the vote, and pages follow `page` and `limit`.
   const limit = Math.min(Math.max(Number(q.get('limit')) || 10, 1), 100)
   const lastPage = Math.max(1, Math.ceil(list.length / limit))
   const page = Math.min(Math.max(Number(q.get('page')) || 1, 1), lastPage)
   const processes = list
     .slice((page - 1) * limit, page * limit)
-    .map((p) => ({ ...p, questions: p.questions.map(({ results, ...rest }) => rest) }))
+    .map(({ results: _, ...p }) => ({ ...p, questions: p.questions.map(({ results, ...rest }) => rest) }))
   return {
     processes,
     pagination: {

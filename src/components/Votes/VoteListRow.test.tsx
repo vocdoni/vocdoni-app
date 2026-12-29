@@ -157,37 +157,59 @@ describe('VoteListRow content', () => {
     expect(screen.getByText('No closing date yet.')).toBeInTheDocument()
   })
 
-  it('gives the turnout of a closed vote and says nothing about who won', () => {
-    const results = {
-      id: 'p1',
-      questions: [{ questionId: 'q1', finalResults: true, voteCount: 205, results: [['198', '7']] }],
-    } as unknown as VotingProcessResultsResponse
-    renderRow(make({ census: { size: 312 }, questions: [question('ENDED')] }), { results })
-    expect(screen.getByRole('article')).toHaveTextContent('1 question, 312 voters. 66% turnout.')
-    expect(screen.getByRole('article')).not.toHaveTextContent(/Yes|198|wins/)
-  })
+  describe('turnout of a closed vote', () => {
+    const served = (voteCount: number, identifiedUsers?: number) =>
+      ({
+        id: 'p1',
+        voteCount,
+        identifiedUsers,
+        questions: [{ questionId: 'q1', finalResults: true, voteCount, results: [['198', '7']] }],
+      }) as unknown as VotingProcessResultsResponse
+    const one = make({ questions: [question('ENDED')] })
+    const questionByQuestion = make({ initialStatus: 'PAUSED', questions: [question('ENDED')] })
+    const two = (voterLayout: string) =>
+      make({
+        questions: [
+          question('ENDED', { metadata: { voterLayout } }),
+          question('ENDED', { id: 'q2', metadata: { voterLayout } }),
+        ],
+      })
 
-  it('says "at least" for the turnout of a closed question-by-question vote, as its page does', () => {
-    const results = {
-      id: 'p1',
-      questions: [{ questionId: 'q1', finalResults: true, voteCount: 205, results: [['198', '7']] }],
-    } as unknown as VotingProcessResultsResponse
-    renderRow(make({ initialStatus: 'PAUSED', questions: [question('ENDED')] }), { results })
-    expect(screen.getByRole('article')).toHaveTextContent('1 question, 312 voters. At least 66% turnout.')
-  })
+    it('counts the members who identified, as its page does, and says nothing about who won', () => {
+      renderRow(one, { results: served(205, 250) })
+      expect(screen.getByRole('article')).toHaveTextContent('1 question, 312 voters. 80% turnout.')
+      expect(screen.getByRole('article')).not.toHaveTextContent(/Yes|198|wins/)
+    })
 
-  it('says "at least" for a closed vote of two questions, one per screen or together', () => {
-    const results = {
-      id: 'p1',
-      questions: [{ questionId: 'q1', finalResults: true, voteCount: 205, results: [['198', '7']] }],
-    } as unknown as VotingProcessResultsResponse
-    const two = (metadata?: Record<string, unknown>) =>
-      make({ questions: [question('ENDED', { metadata }), question('ENDED', { id: 'q2', metadata })] })
-    const { unmount } = renderRow(two({ voterLayout: 'oneByOne' }), { results })
-    expect(screen.getByRole('article')).toHaveTextContent('2 questions, 312 voters. At least 66% turnout.')
-    unmount()
-    renderRow(two({ voterLayout: 'together' }), { results })
-    expect(screen.getByRole('article')).toHaveTextContent('2 questions, 312 voters. At least 66% turnout.')
+    it.each([
+      ['question by question', questionByQuestion],
+      ['two questions, one per screen', two('oneByOne')],
+      ['two questions together', two('together')],
+    ])('is exact once it is known who took part: %s', (_, process) => {
+      renderRow(process, { results: served(205, 250) })
+      expect(screen.getByRole('article')).toHaveTextContent('312 voters. 80% turnout.')
+    })
+
+    it.each([
+      ['a viewer', { results: served(205, 250), canManage: false }],
+      ['a record of who identified that is incomplete', { results: served(205, 20) }],
+      ['no record of who identified', { results: served(205) }],
+    ])('counts the votes for %s', (_, props) => {
+      const { unmount } = renderRow(one, props)
+      expect(screen.getByRole('article')).toHaveTextContent('1 question, 312 voters. 66% turnout.')
+      unmount()
+      // Where a voter may leave a question unvoted, the votes are only a floor.
+      for (const process of [questionByQuestion, two('oneByOne'), two('together')]) {
+        const row = renderRow(process, props)
+        expect(screen.getByRole('article')).toHaveTextContent('312 voters. At least 66% turnout.')
+        row.unmount()
+      }
+    })
+
+    it('waits for the results', () => {
+      renderRow(one)
+      expect(screen.getByRole('article')).toHaveTextContent(/312 voters\.(?!.*turnout)/)
+    })
   })
 
   it('tells a live vote by when it closes, without the month in the current month', () => {

@@ -183,7 +183,7 @@ export const VoteListRow = ({ row, results, canManage, now }: VoteListRowProps) 
         </GridItem>
 
         <GridItem area='meta' minW='0' mt='0.5' pe={textEnd}>
-          <VoteRowMeta row={row} results={results} now={now} />
+          <VoteRowMeta row={row} results={results} canManage={canManage} now={now} />
         </GridItem>
 
         <GridItem area='action' mt={{ base: '1', md: '0' }} pe={textEnd} alignSelf={{ base: 'auto', md: 'center' }}>

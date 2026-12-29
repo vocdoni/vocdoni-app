@@ -3358,8 +3358,8 @@
       "starts": "Inizia il {{date}}.",
       "starts_live": "In diretta, {{date}}.",
       "title": "Votazioni",
-      "turnout": "Affluenza {{percent}}%.",
-      "turnout_any": "Affluenza di almeno il {{percent}}%.",
+      "turnout": "{{percent}}% di partecipazione.",
+      "turnout_any": "Almeno {{percent, article}}% di partecipazione.",
       "warning": {
         "end_passed": "La data di chiusura è passata.",
         "missing_end": "Ancora nessuna data di chiusura."
