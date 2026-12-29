@@ -4,6 +4,7 @@ import { ConfirmDialog } from '~components/ui/ConfirmDialog'
 import { useToast } from '~components/Toast'
 import { useDeleteMembers, useInvalidateMembers, useMembersCount } from '~src/queries/members'
 import { type SelectedRow, useTable } from '../TableProvider'
+import { useCensusWriteErrorToast } from '../useCensusWriteErrorToast'
 import { memberAlias } from './memberAlias'
 import { useGoToFirstPage } from './membersNavigation'
 import { BulkSelectionNotice } from './BulkSelectionNotice'
@@ -40,6 +41,7 @@ export const DeleteMemberModal = ({
 }: DeleteMemberModalProps) => {
   const { t } = useTranslation()
   const toast = useToast()
+  const showWriteError = useCensusWriteErrorToast()
   const deleteMutation = useDeleteMembers()
   // Delete-all sends `{ all: true }`, so the dialog only needs the total, not the member rows.
   const { total: allTotal, isFetching: isFetchingAll } = useMembersCount()
@@ -76,17 +78,14 @@ export const DeleteMemberModal = ({
       onClose()
       await invalidateMembers()
     } catch (error) {
-      toast({
-        title: t('memberbase.delete_member.error', {
+      showWriteError(
+        error,
+        t('memberbase.delete_member.error', {
           defaultValue: 'Error deleting member',
           defaultValue_other: 'Error deleting members',
           count: selectedCount,
-        }),
-        description: error.message,
-        type: 'error',
-        duration: 3000,
-        isClosable: true,
-      })
+        })
+      )
     }
   }
 
