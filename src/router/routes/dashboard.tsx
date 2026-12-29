@@ -2,11 +2,21 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { Fragment } from 'react'
 import { useApiClient } from '~src/providers/ApiClientProvider'
-import { createSearchParams, generatePath, Params, redirect, replace, ShouldRevalidateFunctionArgs } from 'react-router'
+import {
+  createSearchParams,
+  generatePath,
+  type LoaderFunctionArgs,
+  Params,
+  redirect,
+  replace,
+  ShouldRevalidateFunctionArgs,
+} from 'react-router'
 import { PageSkeleton } from '~components/ui/PageSkeleton'
 import Error from '~elements/Error'
 import LayoutDashboard from '~elements/LayoutDashboard'
 import { QueryKeys } from '~queries/keys'
+import { DECLINED_REDIRECT_STATUSES } from '~queries/process-checkout'
+import { clearPendingCertificate } from '~queries/signed-certificate'
 import OrganizationProtectedRoute from '~src/router/OrganizationProtectedRoute'
 import ProtectedRoutes from '~src/router/ProtectedRoutes'
 import { redirectLegacyPath, Routes } from '.'
@@ -161,9 +171,19 @@ export const useDashboardRoutes = () => {
                         ...redirectLegacyPath(Routes.dashboard.process),
                       },
                       // The report's top-up starts on Gestió, which picks the payment up again from its own snapshot.
+                      // A payment Stripe says was declined has nothing to wait for.
                       {
                         path: Routes.dashboard.processReturn,
-                        ...redirectLegacyPath(Routes.dashboard.process),
+                        loader: ({ params, request }: LoaderFunctionArgs) => {
+                          if (
+                            DECLINED_REDIRECT_STATUSES.includes(
+                              new URL(request.url).searchParams.get('redirect_status') ?? ''
+                            )
+                          ) {
+                            clearPendingCertificate()
+                          }
+                          return redirect(generatePath(Routes.dashboard.process, { id: params.id! }))
+                        },
                       },
                       {
                         path: Routes.dashboard.census.checkout,

@@ -42,6 +42,9 @@ export const clearPendingCheckout = () => {
   }
 }
 
+// Stripe statuses, on a return URL, that say the payment did not go through: there is nothing to wait for
+export const DECLINED_REDIRECT_STATUSES = ['failed', 'requires_payment_method', 'canceled']
+
 // The job a publish was enqueued as: a publish already done answers without one
 export const enqueuedJobId = (response: unknown): string | undefined => {
   const jobId = (response as { jobId?: unknown } | undefined)?.jobId

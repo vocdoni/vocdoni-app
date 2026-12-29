@@ -102,17 +102,26 @@ describe('dashboard process routes', () => {
     expect(response.headers.get('Location')).toBe('/admin/process/0xabc')
   })
 
-  it("takes the return of the report's top-up to the vote summary", async () => {
-    const { useDashboardRoutes } = await import('./dashboard')
-    const { result } = renderHook(() => useDashboardRoutes())
-    const route = findRoute([result.current], Routes.dashboard.processReturn)!
-    const response = (await (route.loader as LoaderFunction)({
-      request: new Request('https://app.test/admin/process/0xabc/return/cs_123'),
-      params: { id: '0xabc', sessionId: 'cs_123' },
-    } as unknown as LoaderFunctionArgs)) as Response
+  it.each([
+    ['', '0xabc'],
+    ['?redirect_status=succeeded', '0xabc'],
+    ['?redirect_status=failed', null],
+  ])(
+    "takes the return of the report's top-up to the vote summary, dropping a declined one (%s)",
+    async (search, kept) => {
+      sessionStorage.setItem('signed-certificate-pending', '0xabc')
+      const { useDashboardRoutes } = await import('./dashboard')
+      const { result } = renderHook(() => useDashboardRoutes())
+      const route = findRoute([result.current], Routes.dashboard.processReturn)!
+      const response = (await (route.loader as LoaderFunction)({
+        request: new Request('https://app.test/admin/process/0xabc/return/cs_123' + search),
+        params: { id: '0xabc', sessionId: 'cs_123' },
+      } as unknown as LoaderFunctionArgs)) as Response
 
-    expect(response.headers.get('Location')).toBe('/admin/process/0xabc')
-  })
+      expect(response.headers.get('Location')).toBe('/admin/process/0xabc')
+      expect(sessionStorage.getItem('signed-certificate-pending')).toBe(kept)
+    }
+  )
 })
 
 describe('a draft opened at a vote address', () => {
