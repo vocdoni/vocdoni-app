@@ -35,7 +35,6 @@ export const Sidebar = ({ navigation }: { navigation: ShellNavigation }) => {
       flexShrink={0}
       w={collapsed ? 'dashboard.menu.collapsed' : 'dashboard.menu.expanded'}
       zIndex='dashboard-menu'
-      transition='[width {durations.slow} ease]'
     >
       <BrandRow home={navigation.home} />
       <SidebarOrganization />

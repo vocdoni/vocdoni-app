@@ -2,6 +2,8 @@ import { drawerAnatomy as parts } from '@chakra-ui/react/anatomy'
 import { defineSlotRecipe } from '@chakra-ui/react'
 import { fadeOnReducedMotion } from './reducedMotion'
 import { segmentIndicator, segmentTrack } from './segments'
+import { grabHandle } from './sheet'
+import { touchHeight } from './touchTarget'
 
 // The keyboard's ring on the sheet's own controls, drawn inside them: the body scrolls and would clip it.
 const keyRing = {
@@ -41,7 +43,7 @@ export const Drawer = defineSlotRecipe({
           boxShadow: 'shadow.ring',
           px: '2.5',
           pt: '1',
-          pb: '3.5',
+          pb: '[calc({spacing.3.5} + env(safe-area-inset-bottom))]',
         },
       },
       // A bottom sheet (ui/ResponsiveMenu on a phone), as the boards draw it: rounded on top, a grab handle, the
@@ -52,6 +54,8 @@ export const Drawer = defineSlotRecipe({
         content: {
           bg: 'surface.overlay',
           borderTopRadius: 'xl',
+          // A long one leaves some of the page to tap, and scrolls inside.
+          maxH: '[calc(100dvh - {spacing.12})]',
           px: '4',
           pt: '2',
           pb: '[calc({spacing.6} + env(safe-area-inset-bottom))]',
@@ -67,15 +71,7 @@ export const Drawer = defineSlotRecipe({
           '&[data-head=described]': { pb: '2' },
           // A view's way back stands in the title's place, its own margins around it.
           '&[data-head=back]': { pb: '0' },
-          _before: {
-            content: '""',
-            alignSelf: 'center',
-            w: '9',
-            h: '1',
-            mb: '3',
-            borderRadius: 'bar',
-            bg: 'bg.track',
-          },
+          _before: { ...grabHandle, mb: '3' },
         },
         // The name of what the actions act on. The base's `tight` tracking would win over the text style's: restate
         // the sheet's.
@@ -85,12 +81,16 @@ export const Drawer = defineSlotRecipe({
           display: 'flex',
           flexDirection: 'column',
           p: '0',
+          overscrollBehavior: 'contain',
           '& [data-segments]': {
             display: 'flex',
             flexShrink: '0',
             alignItems: 'center',
             justifyContent: 'space-between',
-            h: 'control.row',
+            // Zoomed in, the options drop under their label.
+            flexWrap: 'wrap',
+            minH: 'control.row',
+            py: '1',
             borderTopWidth: 'hairline',
             borderTopColor: 'border',
             textStyle: 'control-input',
@@ -123,7 +123,12 @@ export const Drawer = defineSlotRecipe({
             borderTopColor: 'border',
             fontSize: 'control',
             lineHeight: 'moderate',
-            '& a': { color: 'fg.subtle', _hover: { textDecoration: 'underline' }, _focusVisible: keyRing },
+            '& a': {
+              ...touchHeight,
+              color: 'fg.subtle',
+              _hover: { textDecoration: 'underline' },
+              _focusVisible: keyRing,
+            },
           },
         },
         // ui/SheetMenu's head: 10px under a title alone, 8px under an address that follows it.

@@ -7,6 +7,9 @@ type StyleMap = Record<string, SystemStyleObject>
 const stockVariants = defaultConfig.theme?.recipes?.button?.variants
 const stock = (stockVariants?.variant ?? {}) as StyleMap
 
+// The focus ring (`focusRing` below) drawn inside a control that has no room around it.
+const innerRing = { outlineOffset: '[calc(-1 * {borderWidths.focusRing})]' } as const
+
 // Fil has two control heights; `control.md` is the 34px default. Below `lg` a control grows to a touch target: 40px on
 // a tablet, 44px on a phone, and its text from 13.5px to 14px and 15px (`control-touch`).
 const touchHeight = { base: 'control.touch', md: 'control.tablet', lg: 'control.md' } as const
@@ -44,6 +47,8 @@ const asideSize = defineStyle({
   textStyle: undefined,
   fontSize: { base: 'item', md: 'md', lg: 'sm' },
   lineHeight: 'moderate',
+  letterSpacing: 'body',
+  _focusVisible: innerRing,
 })
 
 // A 24px icon button from `lg` with a 14px icon (a floating card's close); touch heights below.
@@ -122,6 +127,7 @@ const ghost = defineStyle({
 // An icon button that folds the region it sits in: a ghost that does not draw `aria-expanded`, since the region itself
 // shows the state and an expanded one would rest filled.
 const collapse = defineStyle({
+  borderRadius: 'sm',
   bg: 'transparent',
   color: 'fg.muted',
   _hover: ghost._hover,
@@ -244,7 +250,10 @@ const navItem = defineStyle({
     color: 'fg',
     fontWeight: 'medium-plus',
     _icon: { color: 'fg' },
+    // Not the lighter fill of the rows that are not open.
+    _hover: { bg: 'state.current.bg' },
   },
+  _focusVisible: innerRing,
   // The collapsed sidebar: the icon alone, centred.
   '&[data-collapsed]': { justifyContent: 'center', px: '0' },
   // A quiet accent dot at the row's end (`data-dot`), for something to look at; on the icon's corner, ringed with the
@@ -310,8 +319,9 @@ const sheetRow = defineStyle({
 const sheetItem = defineStyle({
   ...sheetRow,
   px: '0',
-  // Drawn inside the row: the sheet's body scrolls, which would clip an outer ring at its sides.
-  _focusVisible: { outlineOffset: '[calc(-1 * {borderWidths.focusRing})]' },
+  letterSpacing: 'body',
+  // The sheet's body scrolls, which would clip an outer ring at its sides.
+  _focusVisible: innerRing,
   '& [data-check]': { color: 'fg' },
   '& [data-trailing]': {
     ms: 'auto',
@@ -348,6 +358,8 @@ const identity = defineStyle({
   color: 'fg',
   boxShadow: { base: '[none]', lg: 'shadow.control' },
   _expanded: { bg: { base: 'state.current.bg', lg: 'surface.control' } },
+  // A button resets the page's tracking, which the bar's name has and the sidebar's has not.
+  letterSpacing: { base: 'body', lg: 'none' },
   '& > svg': { color: 'fg.subtle' },
   ...menuTrigger,
 })
@@ -497,6 +509,7 @@ const danger = defineStyle({
 // The primary of a message composer: with nothing to send it is an empty ringed box, not the grey disabled fill.
 const compose = defineStyle({
   ...solid,
+  letterSpacing: 'body',
   _disabled: {
     '&:not([data-loading])': { bg: 'transparent', color: 'fg.faint', opacity: '[1]', boxShadow: 'shadow.ring' },
     '&[data-loading]': { opacity: '[1]', cursor: '[progress]' },
@@ -508,6 +521,7 @@ const dismiss = defineStyle({
   bg: 'transparent',
   color: 'fg.subtle',
   _hover: { bg: 'state.hover.bg' },
+  _focusVisible: innerRing,
 })
 
 // WhatsApp contact button, in the brand's own green.
@@ -808,6 +822,7 @@ export const Button = defineRecipe({
         gap: '1.5',
         borderRadius: 'md',
         textStyle: 'dialog-title',
+        letterSpacing: 'body',
         fontWeight: 'semibold',
         '& svg': { width: '4.5', height: '4.5', color: 'fg.subtle' },
       },

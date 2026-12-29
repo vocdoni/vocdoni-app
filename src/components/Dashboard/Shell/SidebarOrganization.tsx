@@ -21,7 +21,7 @@ export const SidebarOrganization = () => {
       gutter={6}
       tooltip={collapsed ? name : undefined}
       trigger={
-        <Button variant='identity' colorPalette='gray' disabled={isLoading} data-collapsed={collapsed ? '' : undefined}>
+        <Button variant='identity' disabled={isLoading} data-collapsed={collapsed ? '' : undefined}>
           <TriggerAction>{t('organization_menu.switch', { defaultValue: 'Switch organization' })}</TriggerAction>
           {isLoading && <TilePlaceholder />}
           {name && <OrganizationTile name={name} logo={logo} />}

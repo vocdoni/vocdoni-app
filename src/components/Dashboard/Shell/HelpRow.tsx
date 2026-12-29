@@ -22,7 +22,6 @@ const HelpButton = forwardRef<HTMLButtonElement, HelpRowProps>(({ collapsed, dot
     <Button
       ref={ref}
       variant='nav-item'
-      colorPalette='gray'
       data-collapsed={collapsed ? '' : undefined}
       aria-label={dot ? t('help.row_nudge', { defaultValue: 'Help. Need help?' }) : collapsed ? label : undefined}
       {...props}

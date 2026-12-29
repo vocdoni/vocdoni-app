@@ -132,6 +132,7 @@ export const textarea = defineRecipe({
         py: 'chip',
         minH: '0',
         lineHeight: 'moderate',
+        letterSpacing: 'body',
         resize: 'none',
       },
     },

@@ -95,6 +95,7 @@ export const MessagePanel = defineSlotRecipe({
       py: '2.5',
       borderRadius: 'note',
       textAlign: 'start',
+      letterSpacing: 'body',
       cursor: 'button',
       _focusVisible: {
         outlineWidth: '{borderWidths.focusRing}',

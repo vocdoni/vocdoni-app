@@ -41,6 +41,10 @@ const navigationContent = {
   p: '0',
   borderRadius: 'md',
   boxShadow: 'shadow.raised.lifted',
+  // Its scroll stops at its end, not on the page, which would take the top bar and the menu away. Set here, as only a
+  // scroll container keeps it.
+  overflowY: 'auto',
+  overscrollBehavior: 'contain',
   // The head pads itself, so the group under a caption drops its top padding.
   '& [data-head]': { px: '3.5', py: '2.5', lineHeight: 'short' },
   '& [data-head=caption]': {

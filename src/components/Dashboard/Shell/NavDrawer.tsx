@@ -35,7 +35,6 @@ export const NavDrawer = ({ navigation }: { navigation: ShellNavigation }) => {
             <BrandLink home={navigation.home} />
             <CloseButton
               size='sm'
-              colorPalette='gray'
               me='-1'
               aria-label={t('menu.close', { defaultValue: 'Close the menu' })}
               onClick={closeDrawer}

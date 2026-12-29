@@ -27,7 +27,7 @@ const NavLink = ({ entry, collapsed }: { entry: NavEntry; collapsed?: boolean })
 
   return (
     <Tooltip content={entry.label} disabled={!collapsed} positioning={{ placement: 'right' }}>
-      <Button asChild variant='nav-item' colorPalette='gray' data-collapsed={collapsed ? '' : undefined}>
+      <Button asChild variant='nav-item' data-collapsed={collapsed ? '' : undefined}>
         <RouterLink
           to={entry.to}
           aria-current={isCurrent(entry, pathname) ? 'page' : undefined}

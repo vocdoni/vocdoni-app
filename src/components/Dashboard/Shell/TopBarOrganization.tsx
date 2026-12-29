@@ -14,7 +14,7 @@ export const TopBarOrganization = () => {
     <OrganizationSwitcher
       gutter={4}
       trigger={
-        <Button variant='identity' colorPalette='gray' aria-haspopup='menu' disabled={isLoading}>
+        <Button variant='identity' aria-haspopup='menu' disabled={isLoading}>
           <TriggerAction>{t('organization_menu.switch', { defaultValue: 'Switch organization' })}</TriggerAction>
           {isLoading && (
             <>

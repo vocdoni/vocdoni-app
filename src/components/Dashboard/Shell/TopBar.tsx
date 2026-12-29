@@ -23,7 +23,6 @@ export const TopBar = () => {
         aria-label={t('menu.open', { defaultValue: 'Open the menu' })}
         aria-haspopup='dialog'
         aria-expanded={drawerOpen}
-        colorPalette='gray'
         variant='ghost'
         size='xs'
         onClick={openDrawer}

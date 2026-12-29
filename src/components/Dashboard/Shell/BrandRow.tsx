@@ -1,5 +1,6 @@
 import { Flex, Icon, IconButton } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
+import { Tooltip } from '~components/ui/Tooltip'
 import { SidebarIcon } from '~theme/icons'
 import { BrandLink } from './BrandLink'
 import type { ShellNavigation } from './navigation'
@@ -9,6 +10,9 @@ import { useShell } from './ShellProvider'
 export const BrandRow = ({ home }: { home: ShellNavigation['home'] }) => {
   const { t } = useTranslation()
   const { collapsed, toggleCollapsed } = useShell()
+  const label = collapsed
+    ? t('menu.show', { defaultValue: 'Show the menu' })
+    : t('menu.hide', { defaultValue: 'Hide the menu' })
 
   return (
     <Flex
@@ -20,20 +24,17 @@ export const BrandRow = ({ home }: { home: ShellNavigation['home'] }) => {
       pe={collapsed ? '0' : '0.5'}
     >
       <BrandLink home={home} minimal={collapsed} />
-      <IconButton
-        aria-label={
-          collapsed
-            ? t('menu.show', { defaultValue: 'Show the menu' })
-            : t('menu.hide', { defaultValue: 'Hide the menu' })
-        }
-        aria-expanded={!collapsed}
-        colorPalette='gray'
-        variant='collapse'
-        size='xs'
-        onClick={toggleCollapsed}
-      >
-        <Icon as={SidebarIcon} boxSize='icon.sm' color='fg.subtle' />
-      </IconButton>
+      <Tooltip content={label} positioning={{ placement: 'right' }}>
+        <IconButton
+          aria-label={label}
+          aria-expanded={!collapsed}
+          variant='collapse'
+          size='xs'
+          onClick={toggleCollapsed}
+        >
+          <Icon as={SidebarIcon} boxSize='icon.sm' color='fg.subtle' />
+        </IconButton>
+      </Tooltip>
     </Flex>
   )
 }

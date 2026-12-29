@@ -27,6 +27,7 @@ import {
   useState,
 } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useLocation } from 'react-router'
 import { Tooltip } from '~components/ui/Tooltip'
 import { useIsDesktop, useIsMobile } from '~components/ui/useIsMobile'
 import { CheckIcon, ChevronLeftIcon, type IconType } from '~theme/icons'
@@ -160,14 +161,17 @@ const Root = ({
     defaultValue: false,
     onChange: onOpenChange,
   })
-  // The frame swaps the sidebar's triggers for the top bar's at `lg`: a layer left open would hang from a hidden one
+  // Going back must not change the page under an open layer. And the frame swaps the sidebar's triggers for the top
+  // bar's at `lg`, where one left open would hang from a hidden button
   const isDesktop = useIsDesktop({ ssr: false })
-  const wasDesktop = useRef(isDesktop)
+  const { pathname } = useLocation()
+  const place = `${isDesktop} ${pathname}`
+  const openedAt = useRef(place)
   useEffect(() => {
-    if (wasDesktop.current === isDesktop) return
-    wasDesktop.current = isDesktop
+    if (openedAt.current === place) return
+    openedAt.current = place
     setOpen(false)
-  }, [isDesktop, setOpen])
+  }, [place, setOpen])
   const triggerId = useId()
   const content = useRef<HTMLDivElement>(null)
   const [mountedOpen] = useState(open && !!initialFocus)
@@ -312,8 +316,14 @@ const Head = ({ title, description }: { title: string; description?: string }) =
   if (layer === 'sheet') {
     return (
       <Drawer.Header data-head={description ? 'described' : 'title'}>
-        <Drawer.Title>{title}</Drawer.Title>
-        {description && <Drawer.Description>{description}</Drawer.Description>}
+        <Drawer.Title maxW='full' truncate>
+          {title}
+        </Drawer.Title>
+        {description && (
+          <Drawer.Description maxW='full' truncate title={description}>
+            {description}
+          </Drawer.Description>
+        )}
       </Drawer.Header>
     )
   }

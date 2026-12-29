@@ -1,6 +1,7 @@
 import { dialogAnatomy as parts } from '@chakra-ui/react/anatomy'
 import { defineSlotRecipe, type SystemStyleObject } from '@chakra-ui/react'
 import { fadeOnReducedMotion } from './reducedMotion'
+import { grabHandle } from './sheet'
 
 const baseStyle = {
   backdrop: {
@@ -47,6 +48,14 @@ export const Dialog = defineSlotRecipe({
             pb: '[env(safe-area-inset-bottom)]',
           },
         },
+      },
+    },
+    // On a phone, the look of the drawer's `sheet`, for a dialog opened beside such sheets (help, by the frame's menus):
+    // their lighter dim and grab handle. From `md` it is any dialog.
+    variant: {
+      sheet: {
+        backdrop: { mdDown: { bg: 'scrim.sheet' } },
+        content: { mdDown: { pt: '2', _before: grabHandle } },
       },
     },
     // The publish review: full screen on a phone, a centred `publish-review.dialog` panel from md up. Chakra's

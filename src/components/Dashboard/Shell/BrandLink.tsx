@@ -9,14 +9,14 @@ export const BrandLink = ({ home, minimal = false }: { home: ShellNavigation['ho
   const prefetch = usePrefetchRoute()
 
   return (
-    <Link asChild variant='unstyled' display='flex' alignItems='center' h='7'>
+    <Link asChild variant='mark' h='7'>
       <RouterLink
         to={home.to}
         aria-label={home.label}
         onMouseEnter={() => prefetch(home.to)}
         onFocus={() => prefetch(home.to)}
       >
-        <VocdoniLogo minimal={minimal} h={minimal ? '5' : '4.5'} w='auto' aria-hidden />
+        <VocdoniLogo minimal={minimal} h={minimal ? '5' : '4.5'} w='auto' color='fg' aria-hidden />
       </RouterLink>
     </Link>
   )

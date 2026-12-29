@@ -10,6 +10,7 @@ import {
   useRef,
 } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useLocation } from 'react-router'
 import { useAuth } from '~components/Auth/useAuth'
 import { ChatPanel, type ChatFocusTarget } from '~components/SupportChat/ChatPanel'
 import { type SupportConversation, useSupportChat } from '~components/SupportChat/useSupportChat'
@@ -87,6 +88,15 @@ export const HelpProvider = ({ children }: PropsWithChildren) => {
     return () => clearTimeout(id)
   }, [state.nudge])
 
+  // Below `lg` the dialog covers the page: going back must not change it underneath.
+  const { pathname } = useLocation()
+  const shownOn = useRef(pathname)
+  useEffect(() => {
+    if (shownOn.current === pathname) return
+    shownOn.current = pathname
+    if (!isDesktop) dispatch('close')
+  }, [pathname, isDesktop])
+
   const dot = isDesktop && !dismissed && !!state.nudge
 
   const help: Help | null = enabled
@@ -118,6 +128,7 @@ const HelpDialog = ({ help: { open, setOpen, chat } }: { help: Help }) => {
 
   return (
     <Dialog.Root
+      variant='sheet'
       open={open}
       onOpenChange={(details) => setOpen(details.open)}
       lazyMount

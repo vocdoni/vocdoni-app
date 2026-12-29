@@ -14,13 +14,7 @@ export const SidebarAccount = () => {
   const person = usePerson()
 
   const button = (
-    <Button
-      variant='account'
-      colorPalette='gray'
-      mt='seam'
-      disabled={!person}
-      data-collapsed={collapsed ? '' : undefined}
-    >
+    <Button variant='account' mt='seam' disabled={!person} data-collapsed={collapsed ? '' : undefined}>
       <TriggerAction>
         {t('account_menu.button', { defaultValue: 'Account: profile, language, appearance and sign out' })}
       </TriggerAction>

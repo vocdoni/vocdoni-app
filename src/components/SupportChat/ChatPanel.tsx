@@ -80,7 +80,7 @@ export const ChatPanel = ({ chat, onClose, focusRef }: ChatPanelProps) => {
             <Text role='alert' css={styles.bubble}>
               {t('help.error', { defaultValue: "Sorry, we couldn't send your message. Please try again." })}
             </Text>
-            <Button variant='outline' colorPalette='gray' size='aside' disabled={!chat.canSend} onClick={chat.send}>
+            <Button variant='outline' size='aside' disabled={!chat.canSend} onClick={chat.send}>
               {t('help.retry', { defaultValue: 'Try again' })}
             </Button>
           </chakra.div>
@@ -90,7 +90,7 @@ export const ChatPanel = ({ chat, onClose, focusRef }: ChatPanelProps) => {
       {phase === 'sent' ? (
         <chakra.div css={styles.done}>
           <chakra.span css={styles.status}>{t('help.sent', { defaultValue: 'Message sent' })}</chakra.span>
-          <Button ref={focusRef} variant='outline' colorPalette='gray' size='aside' onClick={chat.startNewRequest}>
+          <Button ref={focusRef} variant='outline' size='aside' onClick={chat.startNewRequest}>
             {t('help.send_another', { defaultValue: 'Send another' })}
           </Button>
         </chakra.div>
@@ -152,14 +152,14 @@ const ContactOptions = () => {
         {CALCOM_EVENT_SLUG && (
           <BookerModalButton
             trigger={
-              <Button variant='outline' colorPalette='gray' size='aside'>
+              <Button variant='outline' size='aside'>
                 {t('help.book_call', { defaultValue: 'Book a call' })}
               </Button>
             }
           />
         )}
         {phone && (
-          <Button asChild variant='outline' colorPalette='gray' size='aside'>
+          <Button asChild variant='outline' size='aside'>
             <a href={`https://wa.me/${phone}`} target='_blank' rel='noopener noreferrer'>
               WhatsApp
             </a>

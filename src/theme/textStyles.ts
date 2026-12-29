@@ -74,9 +74,10 @@ export const textStyles = defineTextStyles({
   'control-input': { value: { fontSize: { base: 'lg', md: 'md', lg: 'control' }, lineHeight: 'moderate' } },
   // A filter chip: 14px up to `lg`.
   'control-chip': { value: { fontSize: { base: 'md', lg: 'control' }, lineHeight: 'moderate' } },
-  // A tab's label: 15px up to `lg`, in the body's tracking.
+  // A tab's label and a navigation row's: 15px up to `lg`, in the body's tracking. `md` is set too, or a button size's
+  // own 14px would win there.
   'control-tab': {
-    value: { fontSize: { base: 'item', lg: 'control' }, lineHeight: 'moderate', letterSpacing: 'body' },
+    value: { fontSize: { base: 'item', md: 'item', lg: 'control' }, lineHeight: 'moderate', letterSpacing: 'body' },
   },
   // Numerals, dates, counts and codes, in the mono family at the small size.
   figure: { value: { fontFamily: 'figure', fontSize: 'xs', letterSpacing: 'none' } },

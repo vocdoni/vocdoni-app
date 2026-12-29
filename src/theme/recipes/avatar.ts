@@ -17,6 +17,9 @@ const disc = {
 const centred = { w: 'full', h: 'full', alignContent: 'center', textAlign: 'center' } as const
 const ink = { ...centred, bg: 'fg', color: 'fg.inverted' } as const
 
+// A logo is shown whole, wordmarks too, on the light tile of Layout/Logo: many are dark artwork with no background.
+const logo = { objectFit: 'contain', bg: 'auth.logo.tile.bg' } as const
+
 // A tile in a picker's row: 32px on a phone, 26px on a tablet, 22px from `lg`.
 const listTile = {
   '--avatar-size': { base: 'sizes.8', md: 'sizes.tile', lg: 'sizes.tile.sm' },
@@ -40,9 +43,13 @@ export const Avatar = defineSlotRecipe({
       person: { ...disc, fallback: { fontSize: 'xs', letterSpacing: 'none' } },
       // An organization without a logo: its initial on a square of ink. A logo covers the fallback, so only the
       // fallback is filled and dark artwork never lands on ink.
-      tile: { fallback: { ...ink, borderRadius: 'sm', textStyle: 'body-sm' } },
+      tile: {
+        image: logo,
+        fallback: { ...ink, borderRadius: 'sm', textStyle: 'body-sm' },
+      },
       // The same tile in a picker's row: 32px on a phone, 26px on a tablet, 22px from `lg`.
       'tile-list': {
+        image: logo,
         fallback: {
           ...ink,
           fontSize: { base: 'item', md: 'sm', lg: 'xs' },
@@ -55,7 +62,12 @@ export const Avatar = defineSlotRecipe({
           color: { base: 'fg', md: 'fg.muted' },
           boxShadow: { base: '[inset 0 0 0 {borderWidths.hairline} {colors.border.emphasized}]', md: '[none]' },
           // Not `_icon`: it ties with the `Icon` recipe's own 16px.
-          '& svg': { width: { base: '4.5', lg: '3.5' }, height: { base: '4.5', lg: '3.5' } },
+          '& svg': {
+            display: 'block',
+            mx: 'auto',
+            width: { base: '4.5', lg: '3.5' },
+            height: { base: '4.5', lg: '3.5' },
+          },
         },
       },
     },

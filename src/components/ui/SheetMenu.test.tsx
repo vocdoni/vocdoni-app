@@ -1,7 +1,8 @@
 import userEvent from '@testing-library/user-event'
-import { useState } from 'react'
+import { type ReactElement, useState } from 'react'
+import { useNavigate } from 'react-router'
 import { useIsDesktop, useIsMobile } from '~components/ui/useIsMobile'
-import { render, screen, waitFor } from '~src/test-utils'
+import { act, render as renderPlain, screen, TestMemoryRouter, waitFor } from '~src/test-utils'
 import { SheetMenu, useSheetMenuLayer } from './SheetMenu'
 
 vi.mock('~components/ui/useIsMobile', () => ({ useIsMobile: vi.fn(), useIsDesktop: vi.fn(() => false) }))
@@ -69,6 +70,9 @@ const Example = ({ onAccount, onPick = vi.fn() }: ExampleProps) => {
   )
 }
 
+// It closes when the page changes, so it needs a router
+const render = (ui: ReactElement) => renderPlain(ui, { wrapper: TestMemoryRouter })
+
 const trigger = () => screen.getByRole('button', { name: 'Open account' })
 
 describe('SheetMenu', () => {
@@ -96,6 +100,30 @@ describe('SheetMenu', () => {
       await waitFor(() => expect(screen.queryByRole(role)).not.toBeInTheDocument())
       expect(onOpenChange).toHaveBeenLastCalledWith(false)
     })
+  })
+
+  it.each([
+    ['a dropdown', false, 'menu'],
+    ['a sheet', true, 'dialog'],
+  ])('closes %s when the page changes under it', async (_, isMobile, role) => {
+    vi.mocked(useIsMobile).mockReturnValue(isMobile)
+    let navigate!: ReturnType<typeof useNavigate>
+    const GrabNavigate = () => {
+      navigate = useNavigate()
+      return null
+    }
+    render(
+      <>
+        <GrabNavigate />
+        <Example />
+      </>
+    )
+    await userEvent.click(trigger())
+    await screen.findByRole(role)
+
+    await act(async () => navigate('/elsewhere'))
+
+    await waitFor(() => expect(screen.queryByRole(role)).not.toBeInTheDocument())
   })
 
   it.each([

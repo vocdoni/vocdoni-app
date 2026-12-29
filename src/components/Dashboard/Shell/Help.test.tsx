@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { useNavigate } from 'react-router'
 import { useToast } from '~components/Toast'
 import { SessionStorageKeys } from '~constants'
 import { Routes } from '~src/router/routes'
@@ -40,10 +41,13 @@ vi.mock('@calcom/embed-react', () => ({ default: () => <div>CalEmbed</div>, getC
 const navigation: ShellNavigation = { home: { to: Routes.dashboard.base, label: 'Vocdoni, home' }, main: [], foot: [] }
 
 let toast: ReturnType<typeof useToast>
-const GrabToast = () => {
-  const current = useToast()
+let navigate: ReturnType<typeof useNavigate>
+const Grab = () => {
+  const currentToast = useToast()
+  const currentNavigate = useNavigate()
   useEffect(() => {
-    toast = current
+    toast = currentToast
+    navigate = currentNavigate
   })
   return null
 }
@@ -54,7 +58,7 @@ const renderShell = async (options?: Parameters<typeof render>[1]) => {
   await act(async () => {
     render(
       <TestMemoryRouter initialEntries={[Routes.dashboard.base]}>
-        <GrabToast />
+        <Grab />
         <DashboardShell navigation={navigation} />
       </TestMemoryRouter>,
       options
@@ -273,6 +277,26 @@ describe('Help in the frame', () => {
 
     expect(bubble()).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Help. Need help?', hidden: true })).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ['closes the dialog below lg', false],
+    ['keeps the panel from lg', true],
+  ])('%s when the page changes', async (_, desktop) => {
+    mockUseIsDesktop.mockReturnValue(desktop)
+    await renderShell()
+    if (desktop) await press(row())
+    else {
+      await press(screen.getByRole('button', { name: 'Open the menu' }))
+      await press(within(screen.getByRole('dialog', { name: 'Menu' })).getByRole('button', { name: 'Help' }))
+    }
+    expect(panel()).toBeInTheDocument()
+
+    await act(async () => navigate(Routes.dashboard.profile))
+    await advance(500)
+
+    if (desktop) expect(panel()).toBeInTheDocument()
+    else expect(panel()).not.toBeInTheDocument()
   })
 
   it('closes the drawer and opens help in a dialog below lg', async () => {
