@@ -10,7 +10,7 @@ import {
   PinInputRoot,
   Text,
 } from '@chakra-ui/react'
-import { useCallback, useEffect, useState } from 'react'
+import { type ClipboardEvent, useCallback, useEffect, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { useNavigate, useOutletContext } from 'react-router'
 import { useResendVerificationMail } from '~components/Auth/authQueries'
@@ -49,6 +49,7 @@ const VerifyForm = ({
   } = useAuth()
 
   const codeString = code.join('')
+  const complete = code.every((c) => c.trim() !== '')
 
   const verify = useCallback(async () => {
     try {
@@ -74,18 +75,28 @@ const VerifyForm = ({
     }
   }, [codeString, email, verifyAsync, navigate, nextRoute, t, toast])
 
-  // Auto-submit if code is provided and autoSubmit is true, or when all 6 characters are entered.
+  // Submits once all 6 characters are there, from the link or typed.
   // The verify mutation outlives this form: a language switch remounts it mid-request, and
   // submitting the same code again would fail as already verified while the first succeeds.
   // Only that exact code is skipped, so a code corrected while a request is pending still goes.
   useEffect(() => {
     if (isVerifyPending && verifyVariables?.code === codeString) return
-    if ((autoSubmit && codeString) || (!autoSubmit && code.every((c) => c.trim() !== ''))) {
+    if (complete) {
       verify()
     }
-  }, [autoSubmit, codeString])
+  }, [codeString])
 
-  if (autoSubmit && codeString && !isVerifyError) {
+  // PinInput silently drops a paste holding anything but letters and digits, and inserts one made
+  // in a filled form at the focused box. A whole code always replaces what is there.
+  const handlePaste = (event: ClipboardEvent) => {
+    const pasted = event.clipboardData.getData('text').replace(/[^a-z0-9]/gi, '')
+    if (pasted.length !== 6) return
+    event.preventDefault()
+    setCode(pasted.split(''))
+  }
+
+  // Only for the link's own code: swapping the form out while someone types loses their keystrokes.
+  if (autoSubmit && complete && codeString === initialCode && !isVerifyError) {
     return (
       <Box height='[100px]'>
         <PageLoader minHeight='1' />
@@ -104,12 +115,11 @@ const VerifyForm = ({
               : Array.from({ length: 6 }, (_, i) => (valueAsString ?? '')[i] ?? '')
             setCode(next)
           }}
-          disabled={autoSubmit}
           type='alphanumeric'
           autoFocus
           count={6}
         >
-          <PinInputControl>
+          <PinInputControl onPasteCapture={handlePaste}>
             {Array.from({ length: 6 }).map((_, index) => (
               <PinInputInput key={index} index={index} />
             ))}
