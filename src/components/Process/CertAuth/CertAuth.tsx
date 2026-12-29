@@ -14,17 +14,15 @@ import {
   Stack,
   Text,
 } from '@chakra-ui/react'
+import { androidIntentUrl, inAppPlatform, startCertAuth, unansweredCertAuth } from '@vocdoni/api-client'
 import { useComponents, useElection, useElectionAuth, useReactComponentsLocalize } from '@vocdoni/react-components'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { CloseButton } from '~components/ui/CloseButton'
 import { DialogHeader } from '~components/ui/DialogHeader'
-import { normalizePublicLanguageCandidate } from '~i18n/public-language'
 import { useAppEnv, useLanguagesEnv } from '~src/app-env'
-import { inAppPlatform } from './browser-support'
 import { certErrorMessage } from './cert-messages'
-import { androidIntentUrl, copyPageLink } from './cert-page'
-import { startCertAuth, unansweredCertAuth } from './cert-auth'
+import { copyPageLink, processPagePath } from './cert-page'
 
 // The voter side of a certificate census (`census.certAuth`) on the Home and shared-census pages: the packaged CspAuth
 // renders nothing for those censuses, so the app draws the button and the terms here, with the same themed slots.
@@ -46,31 +44,6 @@ export const VoterTerms = () => {
       .
     </Trans>
   )
-}
-
-/**
- * Starts the certificate flow: a top-level navigation to the gateway, which comes back to this
- * process' voting page (`/[lang/]processes/<id>`, also from a home-process root page).
- */
-export const useStartCertAuth = (navigate: (url: string) => void = (url) => window.location.assign(url)) => {
-  const { election } = useElection()
-  const { i18n } = useTranslation()
-  const { CERT_GATEWAY_URL: gatewayUrl } = useAppEnv()
-  const supportedLanguages = Object.keys(useLanguagesEnv())
-
-  if (!gatewayUrl || !election) return null
-  return async () => {
-    const lang = normalizePublicLanguageCandidate(i18n.language, supportedLanguages)
-    const path = `${lang ? `/${lang}` : ''}/processes/${election.id}`
-    navigate(
-      await startCertAuth({
-        gatewayUrl,
-        processId: election.id,
-        returnUrl: window.location.origin + path,
-        language: i18n.language,
-      })
-    )
-  }
 }
 
 /** Copies the voting page's link, saying whether it worked. */
@@ -179,9 +152,24 @@ const StartCertAuthButton = ({
 
 /** Step 0 of a certificate census: the terms, then the certificate button. */
 export const CertAuthStart = ({ navigate }: { navigate?: (url: string) => void }) => {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { election } = useElection()
-  const start = useStartCertAuth(navigate)
+  const { CERT_GATEWAY_URL: gatewayUrl } = useAppEnv()
+  const supportedLanguages = Object.keys(useLanguagesEnv())
+  const go = navigate ?? ((url: string) => window.location.assign(url))
+  // A top-level navigation to the gateway, which comes back to this process' voting page
+  const start =
+    gatewayUrl && election
+      ? async () => {
+          const url = await startCertAuth({
+            gatewayUrl,
+            processId: election.id,
+            returnUrl: window.location.origin + processPagePath(election.id, i18n.language, supportedLanguages),
+            language: i18n.language,
+          })
+          go(url)
+        }
+      : null
   const [accepted, setAccepted] = useState(false)
   // a login this tab started moments ago that never came back with an answer
   const [pending, setPending] = useState(() => !!election && unansweredCertAuth(election.id))

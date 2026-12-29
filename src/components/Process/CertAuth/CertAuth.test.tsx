@@ -1,9 +1,9 @@
 import userEvent from '@testing-library/user-event'
+import { certAuthStorageKey } from '@vocdoni/api-client'
 import { CspAuthSession, reactComponentsNamespace, reactComponentsResources } from '@vocdoni/react-components'
 import i18n from 'i18next'
 import { act, render, screen, waitFor } from '~src/test-utils'
 import { setReactProvidersMock } from '~src/test-utils-react-providers-mock'
-import { certAuthStorageKey } from './cert-auth'
 import { CertAuthConnect } from './CertAuth'
 
 // The packaged CspAuthSession reads react-providers directly, out of reach of the app's mocks: a

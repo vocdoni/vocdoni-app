@@ -12,8 +12,6 @@ const csp = vi.hoisted(() => ({
     authData: { email: 'anna@exemple.cat' } as { email?: string; phone?: string; resendAt?: number },
     setAuthData: vi.fn(),
     setCurrentStep: vi.fn(),
-    certReturn: null,
-    clearCertReturn: vi.fn(),
     resetFlow: vi.fn(),
   },
   identify: {
