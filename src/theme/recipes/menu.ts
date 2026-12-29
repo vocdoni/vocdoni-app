@@ -34,6 +34,49 @@ const item = {
 // Highlight under the pointer or the keyboard (Ark menu items are highlighted, never focused).
 const highlight = { _highlighted: { bg: 'state.hover.bg', color: 'state.hover.fg' } } as const
 
+// ui/SheetMenu's dropdown, on a tablet and from `lg`: rows in padded groups, the groups ruled apart. `data-head` is
+// its head (a caption, or a name over an address), `data-trailing` a row's value at its end, `data-check` its tick.
+const navigationContent = {
+  p: '0',
+  borderRadius: 'md',
+  boxShadow: 'shadow.raised',
+  // The head pads itself, so the group under a caption drops its top padding.
+  '& [data-head]': { px: '3.5', py: '2.5', lineHeight: 'short' },
+  '& [data-head=caption]': {
+    pb: '1',
+    lineHeight: 'moderate',
+    fontSize: { base: 'xs-plus', lg: 'xs' },
+    color: 'fg.subtle',
+  },
+  '& [data-head=who]': { display: 'flex', flexDirection: 'column', fontSize: { base: 'md', lg: 'control' } },
+  '& [data-head=who] > :first-child': { fontWeight: 'semibold' },
+  '& [data-head=who] > :last-child:not(:first-child)': {
+    fontSize: { base: 'xs-plus', lg: 'xs' },
+    color: 'fg.subtle',
+  },
+  '& [data-head=caption] + [data-part=item-group]': { pt: '0' },
+} as const
+
+const navigationItem = {
+  gap: '2',
+  px: '2.5',
+  py: '0',
+  borderRadius: 'sm',
+  color: 'fg',
+  fontWeight: 'medium',
+  // Chakra indents a radio item for a tick at its start; ours is at the end, in the row's flow.
+  '&[data-type]': { ps: '2.5' },
+  _highlighted: { bg: 'state.hover.bg' },
+} as const
+
+const navigationIndicator = {
+  position: 'static',
+  transform: 'none',
+  display: 'flex',
+  ms: 'auto',
+  '&[hidden]': { display: 'none' },
+} as const
+
 export const Menu = defineSlotRecipe({
   slots: menuAnatomy.keys(),
   base: baseStyle,
@@ -60,12 +103,71 @@ export const Menu = defineSlotRecipe({
           _highlighted: { bg: 'state.hover.bg' },
         },
       },
+      // ui/SheetMenu's dropdowns: see the compound variants below.
+      panel: {},
+      identity: {},
     },
   },
   // The action menu, after the sizes so it keeps its own rows: as wide as its longest item (owner ruling, the boards'
   // fixed widths left empty space), every item with its icon. 40px rows on a tablet; from `lg` 34px rows, a halo
   // around its ring and a rule before the destructive items. A destructive item (`data-danger`) is in danger colour.
   compoundVariants: [
+    // A panel of one-line rows: 40px and 14px on a tablet, 32px and 13.5px from `lg`; a picked-from list is denser.
+    {
+      variant: 'panel',
+      css: {
+        content: { ...navigationContent, w: { base: 'dropdown.panel.tablet', lg: 'dropdown.panel' } },
+        itemGroup: { p: '1' },
+        separator: { h: '0', bg: 'transparent', borderTopWidth: 'hairline', borderTopColor: 'border.rule' },
+        itemIndicator: navigationIndicator,
+        item: {
+          ...navigationItem,
+          minH: '0',
+          h: { base: 'control.tablet', lg: '8' },
+          textStyle: 'control-touch',
+          '&[role=menuitemradio]': { h: { base: '9', lg: 'control.choice' } },
+          '&[data-state=checked]': { fontWeight: 'semibold' },
+          '& [data-check]': { width: { base: '4.5', lg: '3.5' }, height: { base: '4.5', lg: '3.5' } },
+          '& [data-trailing]': {
+            ms: 'auto',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '2',
+            fontSize: { base: 'sm', lg: 'xs' },
+            fontWeight: 'normal',
+            color: 'fg.subtle',
+          },
+        },
+      },
+    },
+    // A picker of identities: rows of a tile, a name and a note, 48px on a tablet and 44px from `lg`; an action
+    // among them (no note) is 48px and 36px.
+    {
+      variant: 'identity',
+      css: {
+        content: { ...navigationContent, w: { base: 'dropdown.identity.tablet', lg: 'dropdown.identity' } },
+        itemGroup: { p: '1' },
+        separator: { h: '0', bg: 'transparent', borderTopWidth: 'hairline', borderTopColor: 'border.rule' },
+        itemIndicator: navigationIndicator,
+        item: {
+          ...navigationItem,
+          gap: '2.5',
+          h: 'auto',
+          minH: { base: '12', lg: '11' },
+          py: '1.5',
+          '&[data-type]': { ps: '2.5' },
+          // A name is semibold on a tablet and, from `lg`, only the chosen one; an action stays medium.
+          fontWeight: { base: 'semibold', lg: 'medium' },
+          '&[data-state=checked]': { fontWeight: 'semibold' },
+          '&[role=menuitem]': {
+            fontWeight: 'medium',
+            minH: { base: '12', lg: '9' },
+            py: { base: '1.5', lg: '0' },
+          },
+          '& [data-check]': { width: { base: '4', lg: '3.5' }, height: { base: '4', lg: '3.5' } },
+        },
+      },
+    },
     {
       variant: 'actions',
       css: {

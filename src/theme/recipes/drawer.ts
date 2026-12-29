@@ -53,6 +53,7 @@ export const Drawer = defineSlotRecipe({
           gap: '0',
           p: '0',
           pb: '2',
+          '&[data-head=title]': { pb: '2.5' },
           _before: {
             content: '""',
             alignSelf: 'center',
@@ -67,6 +68,8 @@ export const Drawer = defineSlotRecipe({
         // the sheet's.
         title: { textStyle: 'dialog-title', letterSpacing: 'heading.item', color: 'fg' },
         body: { display: 'flex', flexDirection: 'column', p: '0' },
+        // ui/SheetMenu's head: 10px under a title alone, 8px under an address that follows it.
+        description: { textStyle: 'body', color: 'fg.subtle' },
       },
       // The header stacks the title over its description; the end padding keeps both clear of the close button.
       panel: {

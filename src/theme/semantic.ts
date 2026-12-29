@@ -328,6 +328,13 @@ const colors = defineSemanticTokens.colors({
         _dark: '{colors.gray.800}',
       },
     },
+    // The rule between the groups of a menu: a solid light grey, and the hairline's alpha on the dark menu grey.
+    rule: {
+      value: {
+        _light: '{colors.gray.200}',
+        _dark: 'rgb(255 255 255 / 0.1)',
+      },
+    },
     subtle: {
       value: {
         _light: '{colors.gray.100}',

@@ -114,7 +114,7 @@ const UserProfile = ({ compact = false }: UserProfileProps) => {
         )}
       </Popover.Trigger>
       <Popover.Positioner>
-        <Popover.Content w='user-profile'>
+        <Popover.Content w='dropdown.identity'>
           <Popover.Header>
             <Box display={'flex'} gap='2' alignItems={'center'} justifyContent={'start'} px='1' py='1.5' mb='1'>
               <Avatar.Root size='sm' borderRadius='md'>
@@ -122,7 +122,7 @@ const UserProfile = ({ compact = false }: UserProfileProps) => {
                 <Avatar.Fallback name={`${profile.firstName} ${profile.lastName}`} />
               </Avatar.Root>
               <Flex
-                css={{ '--size': 'calc(var(--chakra-sizes-user-profile) - 4rem)' }}
+                css={{ '--size': 'calc(var(--chakra-sizes-dropdown-identity) - 4rem)' }}
                 flexDirection='column'
                 justifyContent='start'
                 gap='0.5'

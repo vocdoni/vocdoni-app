@@ -18,6 +18,8 @@ const fontWeights = defineTokens.fontWeights(
 // (button, field, menu item). `2xs` and `3xl` upward stay Chakra's.
 const fontSizes = defineTokens.fontSizes({
   xs: { value: '0.75rem' },
+  // 12.5px: a touch dropdown's captions and second lines.
+  'xs-plus': { value: '0.78125rem' },
   sm: { value: '0.8125rem' },
   control: { value: '0.84375rem' },
   md: { value: '0.875rem' },
@@ -53,6 +55,8 @@ const fontSizes = defineTokens.fontSizes({
 const lineHeights = defineTokens.lineHeights({
   shorter: { value: 1.2 },
   short: { value: 1.3 },
+  // A name over its note, set tight as one block.
+  stacked: { value: 1.25 },
   moderate: { value: 1.45 },
   // A page's and a vote's title: 1.1 from `md`, 1.15 on a phone.
   page: {
@@ -212,8 +216,22 @@ const sizes = defineTokens.sizes({
     drawer: { value: '296px' },
     panel: { value: '350px' },
   },
-  // The square an organization's logo or initial sits on.
-  tile: { value: '26px' },
+  // The square an organization's logo or initial sits on; `sm` in a desktop dropdown's row.
+  tile: {
+    DEFAULT: { value: '26px' },
+    sm: { value: '22px' },
+  },
+  // The width of a navigation dropdown from `lg` and on a tablet: a picker of identities, and a panel of rows.
+  dropdown: {
+    identity: {
+      DEFAULT: { value: '280px' },
+      tablet: { value: '300px' },
+    },
+    panel: {
+      DEFAULT: { value: '216px' },
+      tablet: { value: '264px' },
+    },
+  },
   // The status dot (7px).
   dot: { value: '7px' },
   // The four icon sizes (inline, control, feature, empty state). sm–lg are Chakra's Icon sizes, so
@@ -314,8 +332,6 @@ const sizes = defineTokens.sizes({
   search: { value: '330px' },
   // The column beside a list that filters it (ui/FacetList's rail): full width below `lg`.
   facets: { value: '220px' },
-  // Minimum height of a row of controls, so a row with a button and one without line up.
-  toolbar: { value: '42px' },
   // Square controls drawn by recipes: the support chat launcher (button `floating`) and link `icon-button`.
   control: {
     floating: { value: '44px' },
@@ -327,6 +343,13 @@ const sizes = defineTokens.sizes({
     touch: { value: '44px' },
     // A row of a menu or a bottom sheet on a phone.
     row: { value: '52px' },
+    // A phone's row that shows an identity (a tile, a name and a note).
+    identity: { value: '60px' },
+    // A row that picks one of many (a language): from `lg` and on a phone.
+    choice: {
+      DEFAULT: { value: '30px' },
+      touch: { value: '46px' },
+    },
     // The voter's buttons and fields, at every width.
     ballot: { value: '52px' },
     // Minimum height of a textarea.
@@ -348,18 +371,11 @@ const sizes = defineTokens.sizes({
     DEFAULT: { value: '125px' },
     credit: { value: '13px' },
   },
-  'user-profile': { value: '280px' },
   // The publish dialog (recipes/publishReview): its width from md up, and the height a step keeps between steps
   // so the dialog does not jump.
   'publish-review': {
     dialog: { value: '820px' },
     step: { value: '22rem' },
-  },
-  voting: {
-    sidebar: { value: '320px' },
-    contents: {
-      min: { value: 'calc(640px + var(--chakra-sizes-voting-sidebar))' },
-    },
   },
 })
 

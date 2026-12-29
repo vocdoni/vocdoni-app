@@ -260,6 +260,45 @@ const sheetRow = defineStyle({
   '&[data-danger]': { color: 'danger.action', _icon: { color: 'danger.action' } },
 })
 
+// The rows of ui/SheetMenu's sheet: an action (52px) and an identity (60px), flush with the sheet's own padding.
+// `data-check` marks the chosen row's tick, in ink.
+const sheetItem = defineStyle({
+  ...sheetRow,
+  px: '0',
+  // Drawn inside the row: the sheet's body scrolls, which would clip an outer ring at its sides.
+  _focusVisible: { outlineOffset: '[calc(-1 * {borderWidths.focusRing})]' },
+  '& [data-check]': { color: 'fg' },
+  '& [data-trailing]': {
+    ms: 'auto',
+    display: 'flex',
+    alignItems: 'center',
+    gap: '2',
+    textStyle: 'control-touch',
+    fontWeight: 'normal',
+    color: 'fg.subtle',
+  },
+})
+
+const sheetIdentity = defineStyle({
+  ...sheetItem,
+  textAlign: 'start',
+  fontWeight: 'medium-plus',
+  _icon: { color: 'fg' },
+})
+
+// The button that names whose frame this is and opens the picker. Below `lg` (the top bar) it is bare and takes the
+// current fill while open; from `lg` (the sidebar) it is a ringed control that does not change when open.
+const identity = defineStyle({
+  justifyContent: 'flex-start',
+  alignItems: 'center',
+  textAlign: 'start',
+  bg: { base: 'transparent', lg: 'surface.control' },
+  color: 'fg',
+  boxShadow: { base: '[none]', lg: 'shadow.control' },
+  _expanded: { bg: { base: 'state.current.bg', lg: 'surface.control' } },
+  '& > svg': { color: 'fg.subtle' },
+})
+
 // The same tint as PANEL_HOVER, one step deeper, for a press.
 const PANEL_PRESSED = '[linear-gradient({colors.state.selected.bg}, {colors.state.selected.bg})]'
 
@@ -537,6 +576,9 @@ export const Button = defineRecipe({
       'menu-item-strong': { ...menuItem, fontWeight: 'bold' },
       'sheet-row': sheetRow,
       'sheet-close': sheetClose,
+      'sheet-item': sheetItem,
+      'sheet-identity': sheetIdentity,
+      identity,
       choice,
       more,
       'menu-trigger': menuTrigger,
@@ -619,6 +661,57 @@ export const Button = defineRecipe({
       },
     },
     { variant: 'sheet-close', css: { h: 'control.touch', minW: '0', textStyle: 'control-touch' } },
+    {
+      variant: 'sheet-item',
+      css: {
+        h: 'control.row',
+        minW: '0',
+        px: '0',
+        gap: '3',
+        textStyle: 'control-input',
+        '& svg': { width: '4', height: '4' },
+        '& [data-check]': { width: '4.5', height: '4.5' },
+        '&[role=radio]': { h: 'control.choice.touch' },
+      },
+    },
+    // Two lines: as tall as they are, from 60px. `h` and `minH` repeat at `md` and `lg` to beat the size's.
+    {
+      variant: 'sheet-identity',
+      css: {
+        h: { base: 'auto', md: 'auto', lg: 'auto' },
+        minH: 'control.identity',
+        minW: '0',
+        px: { base: '0', md: '0', lg: '0' },
+        py: '2',
+        gap: '3',
+        textStyle: 'control-input',
+        '& svg': { width: '4.5', height: '4.5' },
+      },
+    },
+    // The bar's button is 40px and as wide as its name, which truncates; the sidebar's is 44px and as wide as the
+    // sidebar, 32px and bare once collapsed. Every breakpoint is set, or the size's values would win.
+    {
+      variant: 'identity',
+      css: {
+        h: { base: 'control.tablet', md: 'control.tablet', lg: '11' },
+        w: { base: 'auto', lg: 'full' },
+        minW: '0',
+        flexShrink: { base: '1', lg: '0' },
+        ps: { base: '1.5', md: '1.5', lg: '2' },
+        pe: { base: '2', md: '2', lg: '2' },
+        gap: '2.5',
+        // Above the `Icon` recipe's specificity, as in `navSize`; the bar's chevron closes up on its name.
+        '& > svg': { width: '3.5', height: '3.5', ms: { base: '-1', lg: '0' } },
+        '&[data-collapsed]': {
+          h: '8',
+          ps: '0',
+          pe: '0',
+          justifyContent: 'center',
+          bg: 'transparent',
+          boxShadow: '[none]',
+        },
+      },
+    },
     // A size sets its height and sides in media queries that would beat a plain variant value, so these come last.
     {
       variant: 'choice',
