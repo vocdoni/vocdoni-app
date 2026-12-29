@@ -12,6 +12,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router'
 import { useAuth } from '~components/Auth/useAuth'
+import { useCookieConsentPending } from '~components/Cookies/useCookieConsentPending'
 import { useIsDesktop } from '~components/ui/useIsMobile'
 import { SessionStorageKeys } from '~constants'
 import { onAppError } from '~utils/app-errors'
@@ -82,11 +83,14 @@ export const HelpProvider = ({ children }: PropsWithChildren) => {
   // A layout effect, so it listens before a page that fails as the frame mounts reports it.
   useLayoutEffect(() => (enabled ? onAppError(() => dispatch('error-nudge')) : undefined), [enabled])
 
+  // The cookie banner lies over where the bubble goes: it waits for the answer, and its time runs from then.
+  const bannerInTheWay = useCookieConsentPending()
+  const bubbleShown = !!state.nudge?.bubble && !bannerInTheWay
   useEffect(() => {
-    if (!state.nudge?.bubble) return
+    if (!bubbleShown) return
     const id = setTimeout(() => dispatch('bubble-gone'), BUBBLE_MS)
     return () => clearTimeout(id)
-  }, [state.nudge])
+  }, [bubbleShown, state.nudge])
 
   // Below `lg` the dialog covers the page: going back must not change it underneath.
   const { pathname } = useLocation()
@@ -104,7 +108,7 @@ export const HelpProvider = ({ children }: PropsWithChildren) => {
         open: state.open,
         setOpen: (open) => dispatch(open ? 'open' : 'close'),
         dot,
-        bubble: dot && !!state.nudge?.bubble,
+        bubble: dot && bubbleShown,
         dismissNudge: () => {
           setDismissed(true)
           dispatch('clear')

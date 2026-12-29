@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router'
+import { setCookieConsent } from '~components/Cookies/utils'
 import { useToast } from '~components/Toast'
 import { SessionStorageKeys } from '~constants'
 import { Routes } from '~src/router/routes'
@@ -98,6 +99,8 @@ describe('Help in the frame', () => {
     auth.currentAddress = '0xabc'
     localStorage.clear()
     sessionStorage.clear()
+    // The cookie banner has been answered: unanswered, it holds the bubble back
+    setCookieConsent(false)
     bearedFetchMock.mockReset().mockResolvedValue(undefined)
   })
 
@@ -185,6 +188,25 @@ describe('Help in the frame', () => {
     await advance(30_000)
     await advance(12_100)
 
+    expect(bubble()).not.toBeInTheDocument()
+    expect(row()).toHaveAccessibleName('Help. Need help?')
+  })
+
+  it('holds the bubble under an unanswered cookie banner, and gives it its 12 seconds once answered', async () => {
+    document.cookie = 'vocdoni-cookie-consent=; Max-Age=0; path=/'
+    localStorage.clear()
+    await renderShell()
+    await advance(30_100)
+
+    expect(bubble()).not.toBeInTheDocument()
+    expect(row()).toHaveAccessibleName('Help. Need help?')
+
+    await advance(20_000)
+    act(() => setCookieConsent(false))
+    await advance(11_900)
+    expect(bubble()).toBeInTheDocument()
+
+    await advance(200)
     expect(bubble()).not.toBeInTheDocument()
     expect(row()).toHaveAccessibleName('Help. Need help?')
   })
