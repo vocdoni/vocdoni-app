@@ -8,6 +8,7 @@ import { securityHeaders } from './security-headers.mjs'
 import { createSsrCacheMiddleware } from './ssr-cache.mjs'
 import { isStaticAssetPath } from './static-asset-guard.mjs'
 import { staticCacheHeaders } from './static-cache.mjs'
+import { versionHandler } from './version.mjs'
 import { isViteInternalPath } from './vite-path-guard.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
@@ -41,6 +42,7 @@ if (isProduction && !process.env.APP_URL?.trim()) {
 app.use(securityHeaders({ isProduction }))
 // Before the static and dev middleware, which would otherwise serve public/ files.
 app.use(robotsTxtHandler())
+app.use(versionHandler())
 
 if (isProduction) {
   await import(pathToFileURL(join(distDir, 'server/entry.mjs')).href)

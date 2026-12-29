@@ -2,6 +2,14 @@ import { describe, expect, it, vi } from 'vitest'
 import { resolveCommitSha } from './commit-sha'
 
 describe('resolveCommitSha', () => {
+  it("prefers the image's BUILD_COMMIT over COMMIT_SHA, which a deploy may set empty", () => {
+    const gitShortSha = vi.fn(() => 'fromgit\n')
+
+    expect(resolveCommitSha({ env: { BUILD_COMMIT: 'deadbee', COMMIT_SHA: '' }, gitShortSha })).toBe('deadbee')
+    expect(resolveCommitSha({ env: { BUILD_COMMIT: '', COMMIT_SHA: 'cafecaf' }, gitShortSha })).toBe('cafecaf')
+    expect(gitShortSha).not.toHaveBeenCalled()
+  })
+
   it('prefers COMMIT_SHA over git, so a container without git still gets the sha', () => {
     const gitShortSha = vi.fn(() => 'fromgit\n')
 

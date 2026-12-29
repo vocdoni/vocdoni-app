@@ -90,7 +90,7 @@ there, here's a list of variables you can use:
   that environment; `try` has no explorer, so explorer links are left out.
 - `BASE_URL` is used to specify the public base page during build.
 - `BUILD_PATH` Specifies the destination of built files.
-- `COMMIT_SHA` Commit stamped in the `build-commit` meta tag of every page, read by the server at runtime (shortened to 7 characters). GHCR images carry it already: a runtime value overrides it and an empty one yields `unknown`, so leave it unset for image deploys. On DigitalOcean App Platform source deploys set it as a run-time variable to `${_self.COMMIT_HASH}`. Defaults to `git rev-parse --short HEAD`, or `unknown` without git.
+- `COMMIT_SHA` Commit stamped in the `build-commit` meta tag of every page, read by the server at runtime (shortened to 7 characters). GHCR images carry their own as `BUILD_COMMIT`, which wins; set this one only in source deploys (on DigitalOcean App Platform, `${_self.COMMIT_HASH}`). Defaults to `git rev-parse --short HEAD`, or `unknown` without git.
 - `CUSTOM_ORGANIZATION_DOMAINS` A JSON.stringified object of custom domains mapped to organization ids, to
   replace the homepage with their profile page.
 - `HOME_PROCESS_ID` a single process id that turns the app root into that process' voting page — the same
@@ -108,6 +108,7 @@ there, here's a list of variables you can use:
   not read on the page. Unset, the app keeps Fil blue (`#1d62e9`). On the public pages of a vote with
   the branding add-on, the organisation's colour replaces it. It is read at runtime, so a single
   build/image can be recolored with `docker run -e PRIMARY_COLOR=...`.
+- `RELEASE_VERSION` The release that `GET /version.json` reports, set by vocdoni-infra's deploys; `dev` without it.
 - `SHOW_ORG_LOGO` set it to `true` to brand the header of process pages with the logo of the organization
   that created the process, instead of the Vocdoni logo. A vote with the branding add-on shows its
   organisation's logo on these pages whatever this flag says; the flag shows the logo on every vote but never
