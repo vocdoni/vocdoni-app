@@ -43,11 +43,14 @@ HelpButton.displayName = 'HelpButton'
 export const SidebarHelp = () => {
   const { t } = useTranslation()
   const { collapsed } = useShell()
-  const { open, setOpen, dot, bubble, chat } = useHelp()
+  const help = useHelp()
   const isDesktop = useIsDesktop({ ssr: false })
   const rowRef = useRef<HTMLButtonElement>(null)
   const rowId = useId()
   const focusRef = useRef<ChatFocusTarget>(null)
+
+  if (!help) return null
+  const { open, setOpen, dot, bubble, chat, dismissNudge } = help
 
   return (
     <>
@@ -86,23 +89,25 @@ export const SidebarHelp = () => {
           </Popover.Positioner>
         </Portal>
       </Popover.Root>
-      {bubble && <HelpNudge rowRef={rowRef} />}
+      {bubble && <HelpNudge rowRef={rowRef} onOpen={() => setOpen(true)} onDismiss={dismissNudge} />}
     </>
   )
 }
 
 /** The drawer's "Help" row: it closes the drawer, and the frame's dialog takes over. */
 export const DrawerHelp = () => {
-  const { open, setOpen } = useHelp()
+  const help = useHelp()
   const { closeDrawer } = useShell()
+
+  if (!help) return null
 
   return (
     <HelpButton
       aria-haspopup='dialog'
-      aria-expanded={open}
+      aria-expanded={help.open}
       onClick={() => {
         closeDrawer()
-        setOpen(true)
+        help.setOpen(true)
       }}
     />
   )

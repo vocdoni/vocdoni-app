@@ -10,6 +10,7 @@ import {
   useRef,
 } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useAuth } from '~components/Auth/useAuth'
 import { ChatPanel, type ChatFocusTarget } from '~components/SupportChat/ChatPanel'
 import { type SupportConversation, useSupportChat } from '~components/SupportChat/useSupportChat'
 import { useIsDesktop } from '~components/ui/useIsMobile'
@@ -31,16 +32,20 @@ type Help = {
   chat: SupportConversation
 }
 
-type State = { open: boolean; nudge?: { bubble: boolean } }
-type Action = 'open' | 'close' | 'nudge' | 'bubble-gone' | 'clear'
+// `used`: help has been opened since the frame mounted.
+type State = { open: boolean; used: boolean; nudge?: { bubble: boolean } }
+type Action = 'open' | 'close' | 'timed-nudge' | 'error-nudge' | 'bubble-gone' | 'clear'
 
 const reducer = (state: State, action: Action): State => {
   switch (action) {
     case 'open':
-      return { open: true }
+      return { open: true, used: true }
     case 'close':
       return { ...state, open: false }
-    case 'nudge':
+    case 'timed-nudge':
+      // Who has already found help needs no reminder; an error is still worth one.
+      return state.used ? state : { ...state, nudge: { bubble: true } }
+    case 'error-nudge':
       return state.open ? state : { ...state, nudge: { bubble: true } }
     case 'bubble-gone':
       return { ...state, nudge: { bubble: false } }
@@ -49,28 +54,32 @@ const reducer = (state: State, action: Action): State => {
   }
 }
 
-const HelpContext = createContext<Help | undefined>(undefined)
+const HelpContext = createContext<Help | null | undefined>(undefined)
 
-export const useHelp = (): Help => {
+/** `null` without a selected organization: tickets are per organization, so there is no help to offer. */
+export const useHelp = (): Help | null => {
   const help = useContext(HelpContext)
-  if (!help) throw new Error('useHelp needs a HelpProvider')
+  if (help === undefined) throw new Error('useHelp needs a HelpProvider')
   return help
 }
 
 /** Help's state for the whole frame, and the dialog that holds its panel below `lg`. */
 export const HelpProvider = ({ children }: PropsWithChildren) => {
-  const [state, dispatch] = useReducer(reducer, { open: false })
+  const [state, dispatch] = useReducer(reducer, { open: false, used: false })
+  const { currentAddress } = useAuth()
+  const enabled = !!currentAddress
   const [dismissed, setDismissed] = useSessionStorage(SessionStorageKeys.SupportChatTeaserDismissed, false)
   const isDesktop = useIsDesktop({ ssr: false })
   const chat = useSupportChat()
 
   useEffect(() => {
-    const id = setTimeout(() => dispatch('nudge'), NUDGE_DELAY_MS)
+    if (!enabled) return
+    const id = setTimeout(() => dispatch('timed-nudge'), NUDGE_DELAY_MS)
     return () => clearTimeout(id)
-  }, [])
+  }, [enabled])
 
   // A layout effect, so it listens before a page that fails as the frame mounts reports it.
-  useLayoutEffect(() => onAppError(() => dispatch('nudge')), [])
+  useLayoutEffect(() => (enabled ? onAppError(() => dispatch('error-nudge')) : undefined), [enabled])
 
   useEffect(() => {
     if (!state.nudge?.bubble) return
@@ -80,29 +89,30 @@ export const HelpProvider = ({ children }: PropsWithChildren) => {
 
   const dot = isDesktop && !dismissed && !!state.nudge
 
-  const help: Help = {
-    open: state.open,
-    setOpen: (open) => dispatch(open ? 'open' : 'close'),
-    dot,
-    bubble: dot && !!state.nudge?.bubble,
-    dismissNudge: () => {
-      setDismissed(true)
-      dispatch('clear')
-    },
-    chat,
-  }
+  const help: Help | null = enabled
+    ? {
+        open: state.open,
+        setOpen: (open) => dispatch(open ? 'open' : 'close'),
+        dot,
+        bubble: dot && !!state.nudge?.bubble,
+        dismissNudge: () => {
+          setDismissed(true)
+          dispatch('clear')
+        },
+        chat,
+      }
+    : null
 
   return (
     <HelpContext.Provider value={help}>
       {children}
-      {!isDesktop && <HelpDialog />}
+      {help && !isDesktop && <HelpDialog help={help} />}
     </HelpContext.Provider>
   )
 }
 
-const HelpDialog = () => {
+const HelpDialog = ({ help: { open, setOpen, chat } }: { help: Help }) => {
   const { t } = useTranslation()
-  const { open, setOpen, chat } = useHelp()
   const { menuButtonRef } = useShell()
   const focusRef = useRef<ChatFocusTarget>(null)
 

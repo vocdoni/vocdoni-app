@@ -14,8 +14,10 @@ vi.mock('~components/ui/useIsMobile', () => ({
   useIsDesktop: () => mockUseIsDesktop(),
   useIsMobile: () => !mockUseIsDesktop(),
 }))
+const auth = { currentAddress: '0xabc' as string | undefined }
+
 vi.mock('~components/Auth/useAuth', () => ({
-  useAuth: () => ({ currentAddress: '0xabc', logout: vi.fn(), bearedFetch: bearedFetchMock }),
+  useAuth: () => ({ ...auth, logout: vi.fn(), bearedFetch: bearedFetchMock }),
 }))
 vi.mock('@vocdoni/react-components', async () => {
   const actual = await vi.importActual<typeof import('@vocdoni/react-components')>('@vocdoni/react-components')
@@ -77,6 +79,7 @@ describe('Help in the frame', () => {
   beforeEach(() => {
     vi.useFakeTimers()
     mockUseIsDesktop.mockReturnValue(true)
+    auth.currentAddress = '0xabc'
     localStorage.clear()
     sessionStorage.clear()
     bearedFetchMock.mockReset().mockResolvedValue(undefined)
@@ -194,6 +197,46 @@ describe('Help in the frame', () => {
     expect(bubble()).not.toBeInTheDocument()
     await press(row())
     expect(row()).toHaveAccessibleName('Help')
+  })
+
+  it('drops the timed nudge once help has been opened, but still nudges on an error', async () => {
+    await renderShell()
+    await press(row())
+    await press(row())
+    await advance(31_000)
+    expect(bubble()).not.toBeInTheDocument()
+    expect(row()).toHaveAccessibleName('Help')
+
+    await act(async () => reportAppError())
+    await advance(50)
+    expect(bubble()).toBeInTheDocument()
+  })
+
+  it('does not nudge for an error toast where nothing in the app failed', async () => {
+    await renderShell()
+    await act(async () => {
+      toast({ title: 'Offline', status: 'error', appFailure: false })
+      await vi.advanceTimersByTimeAsync(100)
+    })
+
+    expect(screen.getByText('Offline')).toBeInTheDocument()
+    expect(bubble()).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ['sidebar', true],
+    ['drawer', false],
+  ])('has no help at all in the %s without a selected organization', async (_, desktop) => {
+    mockUseIsDesktop.mockReturnValue(desktop)
+    auth.currentAddress = undefined
+    await renderShell()
+    if (!desktop) await press(screen.getByRole('button', { name: 'Open the menu' }))
+    await act(async () => reportAppError())
+    await advance(31_000)
+
+    expect(screen.queryByRole('button', { name: /^Help/, hidden: true })).not.toBeInTheDocument()
+    expect(bubble()).not.toBeInTheDocument()
+    expect(panel()).not.toBeInTheDocument()
   })
 
   it('opens the panel from the bubble', async () => {

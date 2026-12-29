@@ -45,6 +45,8 @@ type ToastOptionsInput = ToastOptions & {
   status?: ToastOptions['type']
   isClosable?: boolean
   duration?: ToastOptions['duration'] | null
+  /** `false` for an error toast where nothing in the app failed, such as a lost connection: it is not reported. */
+  appFailure?: boolean
 }
 
 type ToastFn = ((options: ToastOptionsInput) => ReturnType<ToastContextValue['create']>) & {
@@ -60,10 +62,10 @@ export const useToast = (): ToastFn => {
     throw new Error('useToast must be used within a ToastProvider')
   }
   const toast = ((options: ToastOptionsInput) => {
-    const { status, isClosable, duration, ...rest } = options
+    const { status, isClosable, duration, appFailure = true, ...rest } = options
     // Zag throws on a toast without a type, and with no boundary above it the whole page goes blank
     const type = rest.type ?? status ?? 'info'
-    if (type === 'error') reportAppError()
+    if (type === 'error' && appFailure) reportAppError()
     return toaster.create({
       ...rest,
       type,
