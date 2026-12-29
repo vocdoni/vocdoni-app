@@ -22,11 +22,8 @@ const BAR = '#6b6b6b'
 
 /** Column widths of a results table: result, share, and the second share of a multiple choice. */
 export const COLS = { value: 72, share: 78, baseShare: 82 }
-/** Column widths of the turnout: "at least", count, share, and what the share is of. Ranges take more room. */
-export const TURNOUT_COLS = {
-  exact: { qualifier: 64, count: 62, share: 60, base: 96 },
-  range: { qualifier: 0, count: 100, share: 92, base: 124 },
-}
+/** Column widths of the turnout: count, share, and what the share is of. */
+export const TURNOUT_COLS = { count: 62, share: 60, base: 96 }
 /** Between a share and what it is of. */
 export const BASE_GAP = 5
 export const DATA_LABEL_WIDTH = 150
@@ -87,7 +84,6 @@ export const styles = StyleSheet.create({
   ledgerRule: { height: 0.5, backgroundColor: HAIR },
   frameRule: { height: 0.75, backgroundColor: INK },
   ledgerLabel: { ...line(9.5, 13) },
-  qualifier: { textAlign: 'right', ...line(9, 13), color: SOFT },
   figure: { textAlign: 'right', fontFamily: FIGURES, ...line(9.5, 13) },
   figureShare: { textAlign: 'right', fontFamily: FIGURES, ...line(9.5, 13) },
   figureBase: { paddingLeft: BASE_GAP },

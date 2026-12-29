@@ -38,7 +38,7 @@ const textOf = async ({ election, results, closedEarly, language = 'en' }: Optio
     technicalValue: (label: string) => text.technical.rows.find((row) => row.label === label)?.value,
     turnoutOf: (label: string) => {
       const row = text.turnout.rows.find((entry) => entry.label === label)
-      return row && [row.qualifier, row.count, row.share, row.base].filter(Boolean).join(' ')
+      return row && [row.count, row.share, row.base].filter(Boolean).join(' ')
     },
   }
 }
@@ -73,48 +73,49 @@ describe('createReportText', () => {
   })
 
   it('says nothing of a census whose size is unknown', async () => {
-    const { summary, turnout, turnoutOf } = await textOf({ election: { census: undefined } })
+    const { summary, turnout, turnoutOf } = await textOf({
+      election: { census: undefined },
+      results: { identifiedUsers: 15 },
+    })
 
     expect(summary).not.toContain('Census')
     expect(turnout.rows).toHaveLength(1)
-    expect(turnoutOf('Voted')).toBe('10')
+    expect(turnoutOf('Took part')).toBe('15')
   })
 
   it("writes figures and dates in the report's language", async () => {
-    const results = { voteCount: 1234, identifiedUsers: 1500, questions: [createQuestionResults({ voteCount: 1234 })] }
+    const results = { voteCount: 1234, identifiedUsers: 1234, questions: [createQuestionResults({ voteCount: 1234 })] }
     const election = { census: { size: 4812 } }
     const catalan = await textOf({ language: 'ca', election, results })
     const french = await textOf({ language: 'fr', election, results })
 
     expect(catalan.issuedOn).toBe("Data d'emissió: 3 de gener de 2026")
-    expect(catalan.turnoutOf('Han votat')).toBe('1.234 25,64% del cens')
-    expect(french.turnoutOf('Ont voté')).toBe('1\u202f234 25,64\u00a0% des inscrits')
+    expect(catalan.turnoutOf('Han participat')).toBe('1.234 25,64% del cens')
+    expect(french.turnoutOf('Ont participé')).toBe('1\u202f234 25,64\u00a0% des inscrits')
   })
 
-  it('gives the turnout as exact figures with one question and as bounds with several', async () => {
+  it('gives as turnout the members who identified, with one question or several', async () => {
     const served = { voteCount: 10, identifiedUsers: 15 }
     const one = await textOf({ results: served })
     const two = await textOf({ election: twoQuestions.election, results: { ...twoQuestions.results, ...served } })
 
-    expect(one.turnoutOf('Voted')).toBe('10 10.00% of the census')
-    expect(one.turnoutOf('Abstention among those identified')).toBe('5 33.33% of those identified')
-    expect(one.turnoutOf('Abstention over the census')).toBe('90 90.00% of the census')
-    expect(one.turnout.note).not.toContain('maximum')
-
-    expect(two.turnoutOf('Voted')).toBe('at least 10 10.00% of the census')
-    expect(two.turnoutOf('Abstention among those identified')).toBe('at most 5 33.33% of those identified')
-    expect(two.turnout.note).toContain('the abstention is a maximum')
+    for (const { turnout, turnoutOf } of [one, two]) {
+      expect(turnout.rows.map(({ label }) => label)).toEqual([
+        'Members of the census',
+        'Took part',
+        'Did not take part',
+      ])
+      expect(turnoutOf('Took part')).toBe('15 15.00% of the census')
+      expect(turnoutOf('Did not take part')).toBe('85 85.00% of the census')
+      expect(turnout.note).toContain('identified on the voting page took part')
+    }
   })
 
-  it('leaves out the identified members, and what explains them, when they are not served', async () => {
+  it('says why there is no turnout when there is no full count of who identified', async () => {
     const { turnout, results, question } = await textOf()
 
-    expect(turnout.rows.map(({ label }) => label)).toEqual([
-      'Members of the census',
-      'Voted',
-      'Abstention over the census',
-    ])
-    expect(turnout.note).toBe('')
+    expect(turnout.rows.map(({ label }) => label)).toEqual(['Members of the census'])
+    expect(turnout.note).toContain('the turnout is not stated')
     expect(results.turnout(question)).toBe('10 members voted.')
   })
 
@@ -125,7 +126,7 @@ describe('createReportText', () => {
     }
     const { results, question } = await textOf({ results: { questions: [counted] } })
 
-    expect(results.turnout(question)).toBe('181 of the 201 identified members voted. Abstention: 20 (9.95%).')
+    expect(results.turnout(question)).toBe('181 of the 201 identified members voted (90.05%). Abstention: 20 (9.95%).')
   })
 
   it('gives the weight cast on a weighted census', async () => {
@@ -141,7 +142,7 @@ describe('createReportText', () => {
     })
 
     expect(text.turnoutOf('Total weight of the census')).toBe('20')
-    expect(text.turnoutOf('Vote weight cast')).toBe('5–10 25.00%–50.00% of the census weight')
+    expect(text.turnoutOf('Vote weight cast')).toBeUndefined()
     expect(text.results.turnout(text.question)).toBe(
       '2 members voted. Vote weight cast: 10 of 20 (50.00% of the census weight).'
     )

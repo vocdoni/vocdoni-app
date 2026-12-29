@@ -18,7 +18,7 @@ import {
   tallyOf,
   tallyPeople,
   tallyUnit,
-  withServedCounts,
+  type CountedQuestionResults,
   type TallyUnit,
 } from '~utils/question-tally'
 import { getDefaultText } from './certificate-data'
@@ -62,9 +62,8 @@ export type ReportQuestion = {
   weightedPoints: boolean
   /** Members who voted on the question. */
   voted: number
-  /** Members who identified, and those of them who did not vote on it. Absent when the count is not served. */
-  identified?: number
-  abstention?: Share
+  /** Members who identified before it closed, and the shares of them who voted on it and who did not. */
+  identified?: { count: number; voted: Share; abstention: Share }
   /** Weighted census: the weight cast on the question, of the weight of the whole census. */
   weight?: Share
   rows: ReportRow[]
@@ -91,21 +90,19 @@ export type VotingReport = {
   maxVoteOverwrites?: number
   /** Absent when some questions hid their results and others did not. */
   hiddenUntilEnd?: boolean
-  turnout: {
-    /** Members who voted. With two or more questions counted it is a floor: the count of the most voted one. */
-    voted: Share
-    votedIsFloor: boolean
-    identified?: Share
-    /** Those identified, and those of the whole census, who did not vote: ceilings when `votedIsFloor`. */
-    abstentionIdentified?: Share
-    abstentionCensus?: Share
-    /** Weighted census: the least and the most weight cast on a question. */
-    weight?: { min: Share; max: Share }
-  }
+  /** Taking part is identifying, even without voting. Absent when there is no full count of who identified. */
+  turnout?: { tookPart: Share; absent?: Share }
   questions: ReportQuestion[]
 }
 
 const shareOf = (count: number, base: number): Share => ({ count, share: base > 0 ? count / base : null })
+
+/**
+ * The served abstentions, unless fewer members identified than voted: then some logins were not recorded (a vote older
+ * than that record has none) and an abstention of 0 would be false.
+ */
+const reliableAbstentions = (results?: CountedQuestionResults): number | undefined =>
+  (results?.identifiedUsers ?? Infinity) < (results?.voteCount ?? 0) ? undefined : abstentionsOf(results)
 
 const parseDate = (value?: string | null): Date | undefined => {
   const date = value ? new Date(value) : undefined
@@ -188,7 +185,7 @@ export const buildVotingReport = ({
     const entry = served.get(question.id)
     // Abstentions a results read lacks come from the process read, as in the CSV, once its own are final.
     const carried = question.results?.finalResults ? question.results : undefined
-    const abstentions = abstentionsOf(entry && withServedCounts(entry, carried))
+    const abstentions = reliableAbstentions(abstentionsOf(entry) === undefined ? carried : entry)
     const voted = entry?.voteCount ?? 0
     const unit = tallyUnit(question, weighted)
     const identified = abstentions === undefined ? 0 : voted + abstentions
@@ -200,7 +197,15 @@ export const buildVotingReport = ({
       // A budget that follows the member's weight already has it in its points.
       weightedPoints: weighted && unit === 'points' && !question.ballotProtocol?.costFromWeight,
       voted,
-      ...(identified ? { identified, abstention: shareOf(abstentions ?? 0, identified) } : {}),
+      ...(identified
+        ? {
+            identified: {
+              count: identified,
+              voted: shareOf(voted, identified),
+              abstention: shareOf(identified - voted, identified),
+            },
+          }
+        : {}),
       explorerUrl: question.upstreamId ? explorerElectionUrl(election.chainId, question.upstreamId) : undefined,
     }
     if (question.status === 'CANCELED') return { ...base, status: 'canceled', rows: [], total: 0 }
@@ -217,13 +222,11 @@ export const buildVotingReport = ({
     }
   })
 
-  // The votes of a canceled question were discarded, so it says nothing about who voted.
-  const live = questions.filter(({ status }) => status !== 'canceled')
-  const voted = Math.max(0, ...live.map((question) => question.voted))
-  const servedIdentified = results.identifiedUsers ?? election.results?.identifiedUsers
-  // Whoever voted had identified, so a login count read below the votes is taken as the votes.
-  const identified = servedIdentified === undefined ? undefined : Math.max(servedIdentified, voted)
-  const weights = live.flatMap(({ weight }) => (weight ? [weight.count] : []))
+  const identified = results.identifiedUsers ?? election.results?.identifiedUsers
+  // Whoever voted had identified: with fewer logins than votes the record is incomplete, and no turnout is given.
+  const recorded = identified !== undefined && questions.every(({ voted }) => voted <= identified)
+  // Removing members after the vote shrinks its census, which then is no base for those who took part.
+  const base = recorded && size !== undefined && identified <= size ? size : 0
   const end = parseDate(election.endDate)
   const protocols = election.questions.flatMap(({ ballotProtocol }) => ballotProtocol ?? [])
   const hidden = election.questions.filter(({ secretUntilTheEnd }) => secretUntilTheEnd).length
@@ -248,21 +251,9 @@ export const buildVotingReport = ({
       ? Math.max(...protocols.map(({ maxVoteOverwrites }) => maxVoteOverwrites ?? 0))
       : undefined,
     hiddenUntilEnd: hidden === 0 || hidden === election.questions.length ? hidden > 0 : undefined,
-    turnout: {
-      voted: shareOf(voted, size ?? 0),
-      votedIsFloor: live.length > 1 && voted > 0,
-      ...(identified === undefined ? {} : { identified: shareOf(identified, size ?? 0) }),
-      ...(identified ? { abstentionIdentified: shareOf(identified - voted, identified) } : {}),
-      ...(size ? { abstentionCensus: shareOf(Math.max(size - voted, 0), size) } : {}),
-      ...(weights.length && totalWeight
-        ? {
-            weight: {
-              min: shareOf(Math.min(...weights), totalWeight),
-              max: shareOf(Math.max(...weights), totalWeight),
-            },
-          }
-        : {}),
-    },
+    turnout: recorded
+      ? { tookPart: shareOf(identified, base), ...(base ? { absent: shareOf(base - identified, base) } : {}) }
+      : undefined,
     questions,
   }
 }

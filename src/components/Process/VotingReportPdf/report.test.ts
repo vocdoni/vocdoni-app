@@ -227,76 +227,57 @@ describe('buildVotingReport', () => {
       ).turnout
     }
 
-    it('is exact with one question and a bound with several', () => {
+    it('is the members who identified, voting or not, however many questions there are', () => {
       const served = { voteCount: 10, identifiedUsers: 15 }
-      const figures = {
-        voted: { count: 10, share: 0.1 },
-        identified: { count: 15, share: 0.15 },
-        abstentionIdentified: { count: 5, share: 5 / 15 },
-        abstentionCensus: { count: 90, share: 0.9 },
-      }
+      const figures = { tookPart: { count: 15, share: 0.15 }, absent: { count: 85, share: 0.85 } }
 
-      expect(turnoutOf(1, served)).toEqual({ ...figures, votedIsFloor: false })
-      expect(turnoutOf(2, served)).toEqual({ ...figures, votedIsFloor: true })
-      // Nobody voted on any question: that is exact, however many there are.
-      expect(turnoutOf(2, { voteCount: 0, identifiedUsers: 5 }).votedIsFloor).toBe(false)
+      expect(turnoutOf(1, served)).toEqual(figures)
+      expect(turnoutOf(3, served)).toEqual(figures)
+      expect(turnoutOf(2, { voteCount: 0, identifiedUsers: 15 })).toEqual(figures)
     })
 
-    it('never counts fewer identified members than voters', () => {
-      expect(turnoutOf(2, { voteCount: 10, identifiedUsers: 8 })).toMatchObject({
-        identified: { count: 10 },
-        abstentionIdentified: { count: 0 },
-      })
-    })
-
-    it('leaves out the identified members when they are not served, and reads them from the process', () => {
-      const { identified, abstentionIdentified, abstentionCensus } = turnoutOf(1, { voteCount: 10 })
-      expect([identified, abstentionIdentified, abstentionCensus?.count]).toEqual([undefined, undefined, 90])
-
+    it('comes from the process read when the results read lacks it', () => {
       const process = { results: { voteCount: 10, identifiedUsers: 12 } }
-      expect(turnoutOf(1, { voteCount: 10 }, process).identified?.count).toBe(12)
+      expect(turnoutOf(1, { voteCount: 10 }, process)?.tookPart.count).toBe(12)
     })
 
-    it('takes no count from a canceled question, whose votes were discarded', () => {
-      const canceled = createQuestion({ id: 'question-2', status: 'CANCELED' })
-      const { turnout } = reportOf(
-        { questions: [createQuestion(), canceled] },
-        {
-          voteCount: 40,
-          questions: [createQuestionResults(), createQuestionResults({ questionId: 'question-2', voteCount: 40 })],
-        }
-      )
-
-      expect(turnout).toMatchObject({ voted: { count: 10 }, votedIsFloor: false })
+    it('is left out without a full count of who identified', () => {
+      expect(turnoutOf(1, { voteCount: 10 })).toBeUndefined()
+      expect(turnoutOf(2, { voteCount: 10, identifiedUsers: 0 })).toBeUndefined()
+      expect(turnoutOf(2, { voteCount: 10, identifiedUsers: 9 })).toBeUndefined()
     })
 
-    it('has no share of an unknown census', () => {
-      expect(turnoutOf(1, { voteCount: 10 }, { census: undefined })).toEqual({
-        voted: { count: 10, share: null },
-        votedIsFloor: false,
-      })
+    it('has no share of a census that is unknown, or smaller than the members who took part', () => {
+      const served = { voteCount: 10, identifiedUsers: 15 }
+      const figures = { tookPart: { count: 15, share: null } }
+
+      expect(turnoutOf(1, served, { census: undefined })).toEqual(figures)
+      expect(turnoutOf(1, served, { census: { size: 14 } })).toEqual(figures)
     })
   })
 
   describe('abstention of a question', () => {
     it('counts the identified members who did not vote on it', () => {
       expect(questionOf({}, { voteCount: 181, identifiedUsers: 201 })).toMatchObject({
-        identified: 201,
-        abstention: { count: 20, share: 20 / 201 },
+        identified: {
+          count: 201,
+          voted: { count: 181, share: 181 / 201 },
+          abstention: { count: 20, share: 20 / 201 },
+        },
       })
-      expect(questionOf({}, { abstentions: 0 })).toMatchObject({ identified: 10, abstention: { count: 0 } })
-      expect(questionOf({}, { identifiedUsers: 4 })).toMatchObject({ identified: 10, abstention: { count: 0 } })
+      expect(questionOf({}, { abstentions: 0 })).toMatchObject({ identified: { count: 10, abstention: { count: 0 } } })
     })
 
-    it('is left out when the identified members are not served, or when there were none', () => {
-      expect(questionOf({}, {})).not.toHaveProperty('abstention')
-      expect(questionOf({}, { voteCount: 0, identifiedUsers: 0 })).not.toHaveProperty('abstention')
+    it('is left out when the identified members are not served, are fewer than the votes, or were none', () => {
+      expect(questionOf({}, {})).not.toHaveProperty('identified')
+      expect(questionOf({}, { identifiedUsers: 4 })).not.toHaveProperty('identified')
+      expect(questionOf({}, { voteCount: 0, identifiedUsers: 0 })).not.toHaveProperty('identified')
     })
 
     it('comes from the process read when the results read has none, once that is final', () => {
       const abstentionOf = (finalResults: boolean) => {
         const carried: CountedQuestionResults = { ...createQuestionResults(), identifiedUsers: 13, finalResults }
-        return questionOf({ results: carried }, {}).abstention?.count
+        return questionOf({ results: carried }, {}).identified?.abstention.count
       }
 
       expect(abstentionOf(true)).toBe(3)
@@ -311,27 +292,9 @@ describe('buildVotingReport', () => {
         { questions: [createQuestionResults({ voteCount: 2, results: [['7', '3']] })] }
       )
 
-      expect(report.turnout).toMatchObject({
-        voted: { count: 2, share: 2 / 3 },
-        weight: { min: { count: 10, share: 0.5 }, max: { count: 10, share: 0.5 } },
-      })
       expect(report.questions[0]).toMatchObject({ unit: 'weight', voted: 2, weight: { count: 10, share: 0.5 } })
       // Of the weight cast, and of the weight of the whole census.
       expect(report.questions[0].rows[0]).toMatchObject({ value: 7, share: 0.7, baseShare: 0.35 })
-    })
-
-    it('ranges from the question with least weight cast to the one with most', () => {
-      const { turnout } = reportOf(
-        { census: weighted, questions: [createQuestion(), createQuestion({ id: 'question-2' })] },
-        {
-          questions: [
-            createQuestionResults({ results: [['7', '3']] }),
-            createQuestionResults({ questionId: 'question-2', results: [['2', '3']] }),
-          ],
-        }
-      )
-
-      expect(turnout.weight).toEqual({ min: { count: 5, share: 0.25 }, max: { count: 10, share: 0.5 } })
     })
 
     it.each([
@@ -365,8 +328,7 @@ describe('buildVotingReport', () => {
       expect(question).not.toHaveProperty('weight')
       expect(question.rows[0]).not.toHaveProperty('baseShare')
 
-      const { turnout, questions } = reportOf({ census: { ...weighted, totalWeight: undefined } })
-      expect(turnout.weight).toBeUndefined()
+      const { questions } = reportOf({ census: { ...weighted, totalWeight: undefined } })
       expect(questions[0]).not.toHaveProperty('weight')
       expect(questions[0].rows[0]).not.toHaveProperty('baseShare')
     })

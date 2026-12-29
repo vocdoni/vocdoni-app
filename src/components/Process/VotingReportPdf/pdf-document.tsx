@@ -140,19 +140,17 @@ const RowRule = ({ last }: { last: boolean }) => <View style={last ? styles.fram
 
 const TurnoutLine = ({ row, last, measure }: { row: TurnoutRow; last: boolean; measure: Measurer }) => {
   const strong = row.strong ? styles.strong : {}
-  const cols = row.wide ? TURNOUT_COLS.range : TURNOUT_COLS.exact
-  const labelWidth = TEXT_WIDTH - cols.qualifier - cols.count - cols.share - cols.base
+  const labelWidth = TEXT_WIDTH - TURNOUT_COLS.count - TURNOUT_COLS.share - TURNOUT_COLS.base
   return (
     <View>
       <View style={styles.ledgerRow}>
         <Lines measure={measure} width={labelWidth} style={styles.ledgerLabel}>
           {[{ text: row.label, weight: row.strong ? 600 : 400 }]}
         </Lines>
-        <Text style={[styles.qualifier, { width: cols.qualifier }]}>{row.qualifier}</Text>
-        <Text style={[styles.figure, strong, { width: cols.count }]}>{row.count}</Text>
-        <Text style={[styles.figureShare, strong, { width: cols.share }]}>{row.share}</Text>
+        <Text style={[styles.figure, strong, { width: TURNOUT_COLS.count }]}>{row.count}</Text>
+        <Text style={[styles.figureShare, strong, { width: TURNOUT_COLS.share }]}>{row.share}</Text>
         <View style={styles.figureBase}>
-          <Lines measure={measure} width={cols.base - BASE_GAP} style={styles.figureBaseText}>
+          <Lines measure={measure} width={TURNOUT_COLS.base - BASE_GAP} style={styles.figureBaseText}>
             {row.base ?? ''}
           </Lines>
         </View>
@@ -165,17 +163,15 @@ const TurnoutLine = ({ row, last, measure }: { row: TurnoutRow; last: boolean; m
 const Turnout = ({ text: { turnout }, measure }: VotingReportDocumentProps) => (
   <Section title={turnout.title} wrap={false}>
     <View style={styles.body}>
-      <View style={styles.frameRule} />
+      {turnout.rows.length > 0 && <View style={styles.frameRule} />}
       {turnout.rows.map((row, index) => (
         <TurnoutLine key={row.label} row={row} last={index === turnout.rows.length - 1} measure={measure} />
       ))}
-      {turnout.note ? (
-        <View style={styles.turnoutNote}>
-          <Lines measure={measure} width={TEXT_WIDTH} style={styles.note}>
-            {turnout.note}
-          </Lines>
-        </View>
-      ) : null}
+      <View style={styles.turnoutNote}>
+        <Lines measure={measure} width={TEXT_WIDTH} style={styles.note}>
+          {turnout.note}
+        </Lines>
+      </View>
     </View>
   </Section>
 )

@@ -10,15 +10,11 @@ export type ReportText = ReturnType<typeof createReportText>
 
 export type TurnoutRow = {
   label: string
-  /** "at least" or "at most", when the figure is a bound. */
-  qualifier?: string
   count: string
   share?: string
   /** What the share is taken of: "of the census". */
   base?: string
   strong?: boolean
-  /** The figures are ranges, which take more room than a count. */
-  wide?: boolean
 }
 
 export const hasBaseShare = (question: ReportQuestion) => question.rows.some(({ baseShare }) => baseShare !== undefined)
@@ -165,51 +161,28 @@ export const createReportText = (report: VotingReport, t: TFunction, format: Rep
     .join(' ')
 
   const ofCensus = t('process_pdf.turnout.of_census', { defaultValue: 'of the census' })
-  const atMost = t('process_pdf.turnout.at_most', { defaultValue: 'at most' })
-  const figures = ({ count, share }: Share, base: string) =>
-    share === null ? { count: int(count) } : { count: int(count), share: percent(share), base }
-  // With several questions the voters are a floor, so whoever is left over is a ceiling.
-  const abstention = (label: string, share: Share, base: string): TurnoutRow => ({
-    label,
-    qualifier: turnout.votedIsFloor && share.count > 0 ? atMost : undefined,
-    ...figures(share, base),
-  })
-  const range = (min: string, max: string) => (min === max ? max : `${min}–${max}`)
+  const figures = ({ count, share }: Share) =>
+    share === null ? { count: int(count) } : { count: int(count), share: percent(share), base: ofCensus }
 
   const turnoutRows: TurnoutRow[] = [
     ...(census.size
       ? [{ label: t('process_pdf.turnout.census', { defaultValue: 'Members of the census' }), count: int(census.size) }]
       : []),
-    ...(turnout.identified
+    ...(turnout
       ? [
           {
-            label: t('process_pdf.turnout.identified', { defaultValue: 'Identified members' }),
-            ...figures(turnout.identified, ofCensus),
+            label: t('process_pdf.turnout.took_part', { defaultValue: 'Took part' }),
+            ...figures(turnout.tookPart),
+            strong: true,
           },
         ]
       : []),
-    {
-      label: t('process_pdf.turnout.voted', { defaultValue: 'Voted' }),
-      qualifier: turnout.votedIsFloor ? t('process_pdf.turnout.at_least', { defaultValue: 'at least' }) : undefined,
-      ...figures(turnout.voted, ofCensus),
-      strong: true,
-    },
-    ...(turnout.abstentionIdentified
+    ...(turnout?.absent
       ? [
-          abstention(
-            t('process_pdf.turnout.abstention_identified', { defaultValue: 'Abstention among those identified' }),
-            turnout.abstentionIdentified,
-            t('process_pdf.turnout.of_identified', { defaultValue: 'of those identified' })
-          ),
-        ]
-      : []),
-    ...(turnout.abstentionCensus
-      ? [
-          abstention(
-            t('process_pdf.turnout.abstention_census', { defaultValue: 'Abstention over the census' }),
-            turnout.abstentionCensus,
-            ofCensus
-          ),
+          {
+            label: t('process_pdf.turnout.absent', { defaultValue: 'Did not take part' }),
+            ...figures(turnout.absent),
+          },
         ]
       : []),
     ...(census.weighted && census.totalWeight !== undefined
@@ -220,44 +193,17 @@ export const createReportText = (report: VotingReport, t: TFunction, format: Rep
           },
         ]
       : []),
-    ...(turnout.weight
-      ? [
-          {
-            label: t('process_pdf.turnout.weight_cast', { defaultValue: 'Vote weight cast' }),
-            count: range(int(turnout.weight.min.count), int(turnout.weight.max.count)),
-            share: range(percent(turnout.weight.min.share), percent(turnout.weight.max.share)),
-            base: t('process_pdf.turnout.of_weight', { defaultValue: 'of the census weight' }),
-            wide: turnout.weight.min.count !== turnout.weight.max.count,
-          },
-        ]
-      : []),
   ]
 
-  const turnoutNote = [
-    ...(turnout.identified
-      ? [
-          t('process_pdf.turnout.identified_note', {
-            defaultValue: 'Identified members are those whose credentials were accepted on the voting page.',
-          }),
-        ]
-      : []),
-    ...(turnout.abstentionIdentified && turnout.abstentionCensus
-      ? [
-          t('process_pdf.turnout.abstention_note', {
-            defaultValue:
-              'Abstention among those identified counts the identified members who did not vote; abstention over the census counts every member who did not vote.',
-          }),
-        ]
-      : []),
-    ...(turnout.votedIsFloor
-      ? [
-          t('process_pdf.turnout.bounds_note', {
-            defaultValue:
-              'A member may vote on some questions only: so the number of voters is a minimum (that of the most voted question) and the abstention is a maximum.',
-          }),
-        ]
-      : []),
-  ].join(' ')
+  const turnoutNote = turnout
+    ? t('process_pdf.turnout.note', {
+        defaultValue:
+          'Members who identified on the voting page took part, even if they then did not vote. The abstention of each question counts the members who had identified by the time it closed and did not vote on it.',
+      })
+    : t('process_pdf.turnout.unknown_note', {
+        defaultValue:
+          'There is no full count of the members who identified in this vote, so the turnout is not stated. Each question says how many members voted.',
+      })
 
   const columnLabels = {
     votes: {
@@ -282,14 +228,15 @@ export const createReportText = (report: VotingReport, t: TFunction, format: Rep
   }
 
   /** Who voted on the question, who did not and, on a weighted census, the weight cast. */
-  const questionTurnout = ({ voted, identified, abstention, weight }: ReportQuestion) =>
+  const questionTurnout = ({ voted, identified, weight }: ReportQuestion) =>
     [
-      identified !== undefined
+      identified
         ? t('process_pdf.results.voted_of_identified', {
-            defaultValue_one: '{{voted}} of the {{identified}} identified members voted.',
-            defaultValue_other: '{{voted}} of the {{identified}} identified members voted.',
+            defaultValue_one: '{{voted}} of the {{identified}} identified members voted ({{share}}).',
+            defaultValue_other: '{{voted}} of the {{identified}} identified members voted ({{share}}).',
             voted: int(voted),
-            identified: int(identified),
+            identified: int(identified.count),
+            share: percent(identified.voted.share),
             count: voted,
           })
         : t('process_pdf.results.voted', {
@@ -298,12 +245,12 @@ export const createReportText = (report: VotingReport, t: TFunction, format: Rep
             voted: int(voted),
             count: voted,
           }),
-      ...(abstention
+      ...(identified
         ? [
             t('process_pdf.results.abstention', {
               defaultValue: 'Abstention: {{abstentions}} ({{share}}).',
-              abstentions: int(abstention.count),
-              share: percent(abstention.share),
+              abstentions: int(identified.abstention.count),
+              share: percent(identified.abstention.share),
             }),
           ]
         : []),

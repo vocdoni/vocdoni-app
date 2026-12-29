@@ -171,9 +171,7 @@ describe('voting report labels', () => {
     }
 
     for (const row of text.turnout.rows) {
-      const cols = row.wide ? TURNOUT_COLS.range : TURNOUT_COLS.exact
-      check(row.qualifier, 9, cols.qualifier)
-      if (row.wide) check(row.base, 9, cols.base - BASE_GAP)
+      check(row.base, 9, TURNOUT_COLS.base - BASE_GAP)
     }
     for (const unit of ['votes', 'points', 'weight'] as const) {
       const rows = [{ kind: 'option' as const, name: '', value: 1, share: 1, baseShare: 1 }]
