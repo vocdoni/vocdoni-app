@@ -987,10 +987,6 @@ on('GET', '/organizations/[^/]+/wallet', () => ({
   ],
   pagination: pagination(2),
 }))
-on('GET', '/organizations/[^/]+/meta', () => ({
-  meta: { isDashboardTutorialClosed: true, isSidebarTutorialClosed: true },
-}))
-on('PUT|POST', '/organizations/[^/]+/meta', () => ({ meta: {} }))
 // The members a list request selects, as the backend reads its query: a census (its id or its group's), the
 // search and the labels, which must all be carried.
 const selectMembers = (q) => {
