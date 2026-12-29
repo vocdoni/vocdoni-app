@@ -8,7 +8,7 @@ import { useProcessPrice } from '~queries/process-price'
 import {
   buyOnceCredited,
   clearPendingCertificate,
-  isCertificatePending,
+  readPendingCertificate,
   storePendingCertificate,
   useBuySignedCertificate,
   walletShortfall,
@@ -43,7 +43,20 @@ export const useReportPurchase = ({ election, canManage, state }: SummaryModel) 
   const included = isLegacyProcess(election) || !!election.addOns?.signedCertificate
   const { price, query } = useProcessPrice(SOLD_IN.has(state) && canManage && !included ? election.id : null)
   const [bought, setBought] = useState(false)
-  const [step, setStep] = useState<Step>(() => ({ name: isCertificatePending(election.id) ? 'waiting' : 'idle' }))
+  const paid = included || bought || price?.signedCertificatePaid === true
+  const [pending] = useState(() => readPendingCertificate(election.id))
+  const [step, setStep] = useState<Step>(() => {
+    if (pending === 'submitted') return { name: 'waiting' }
+    return { name: pending ?? 'idle' }
+  })
+  // Once a top-up was submitted, a short wallet means it has not landed: never ask for a second one
+  const submitted = useRef(!!pending)
+
+  const waitForTopUp = () => {
+    submitted.current = true
+    storePendingCertificate(election.id)
+    setStep({ name: 'waiting' })
+  }
 
   const settle = () => {
     setBought(true)
@@ -67,6 +80,7 @@ export const useReportPurchase = ({ election, canManage, state }: SummaryModel) 
     buyCertificate(election.id).then(settle, (error) => {
       const shortfallCents = walletShortfall(error)
       if (shortfallCents === undefined) fail(error)
+      else if (submitted.current) waitForTopUp()
       else setStep({ name: 'topup', shortfallCents })
     })
   }
@@ -78,22 +92,26 @@ export const useReportPurchase = ({ election, canManage, state }: SummaryModel) 
   })
 
   useEffect(() => {
-    if (step.name !== 'waiting') return
-    clearPendingCertificate()
+    if (paid) clearPendingCertificate(election.id)
+    if (paid || step.name !== 'waiting') return
     const controller = new AbortController()
     buyOnceCredited(() => latest.current.buyCertificate(election.id), { signal: controller.signal }).then(
       (outcome) => {
         if (outcome === 'paid') latest.current.settle()
-        else if (outcome === 'timeout') setStep({ name: 'timeout' })
+        else if (outcome === 'timeout') {
+          storePendingCertificate(election.id, 'timeout')
+          setStep({ name: 'timeout' })
+        }
       },
       (error) => {
-        if (!controller.signal.aborted) latest.current.fail(error)
+        if (controller.signal.aborted) return
+        clearPendingCertificate(election.id)
+        latest.current.fail(error)
       }
     )
     return () => controller.abort()
-  }, [step.name, election.id])
+  }, [step.name, election.id, paid])
 
-  const paid = included || bought || price?.signedCertificatePaid === true
   // A managed organization has no wallet of its own: it gets no balance here
   const { data: wallet } = useWallet({ limit: 1, enabled: canPay && !paid && price !== undefined })
 
@@ -104,19 +122,20 @@ export const useReportPurchase = ({ election, canManage, state }: SummaryModel) 
     dueCents: price?.signedCertificateDueCents,
     priceLoading: query.isLoading,
     reloadPrice: () => void query.refetch(),
-    step: step.name,
+    step: paid ? 'idle' : step.name,
     pay,
-    // Set while the wallet is short: the least it takes to pay, within what a top-up accepts
+    // Set while it is unpaid and the wallet is short: the least it takes to pay, within what a top-up accepts
     topUp:
-      step.name === 'topup'
+      !paid && step.name === 'topup'
         ? {
             shortfallCents: step.shortfallCents,
             amountCents: Math.max(step.shortfallCents, WALLET_TOPUP_MIN_CENTS),
             onStart: () => storePendingCertificate(election.id),
-            onDone: () => setStep({ name: 'waiting' }),
+            onFail: () => clearPendingCertificate(election.id),
+            onDone: waitForTopUp,
             // Back to the buy button: the wallet may have been topped up elsewhere
             onBack: () => {
-              clearPendingCertificate()
+              clearPendingCertificate(election.id)
               setStep({ name: 'idle' })
             },
           }

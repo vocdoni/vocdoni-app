@@ -1,7 +1,7 @@
 import { VocdoniApiError } from '@vocdoni/api-client'
 import type { VotingProcessResponse } from '@vocdoni/api-types'
 import { fireEvent, render, screen, waitFor } from '~src/test-utils'
-import { isCertificatePending, storePendingCertificate } from '~queries/signed-certificate'
+import { readPendingCertificate, storePendingCertificate } from '~queries/signed-certificate'
 import { SummaryDownloads } from './SummaryDownloads'
 import type { SummaryModel } from './use-summary-model'
 
@@ -30,11 +30,12 @@ vi.mock('~queries/wallet', () => ({
 }))
 // The real payment needs Stripe: `submit` is where it may redirect away, `confirm` where it says the card was accepted
 vi.mock('~components/Wallet/TopUp', () => ({
-  WalletTopUpPayment: ({ amountCents, onStart, onDone, onBack }: any) => (
+  WalletTopUpPayment: ({ amountCents, onStart, onFail, onDone, onBack }: any) => (
     <div>
       <span>top-up {amountCents}</span>
       <button onClick={() => onStart(amountCents)}>submit</button>
       <button onClick={() => onDone(amountCents)}>confirm</button>
+      <button onClick={onFail}>decline</button>
       <button onClick={onBack}>back</button>
     </div>
   ),
@@ -103,12 +104,12 @@ describe('SummaryDownloads, results certificate', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Top up the wallet' }))
     expect(screen.getByText('top-up 2900')).toBeInTheDocument()
     fireEvent.click(screen.getByText('submit'))
-    expect(isCertificatePending(ID)).toBe(true)
+    expect(readPendingCertificate(ID)).toBe('submitted')
     fireEvent.click(screen.getByText('confirm'))
 
     await waitFor(() => expect(pdfButton()).toBeEnabled())
     expect(buySignedCertificate).toHaveBeenCalledTimes(2)
-    expect(isCertificatePending(ID)).toBe(false)
+    expect(readPendingCertificate(ID)).toBeUndefined()
   })
 
   it('tops up at least the minimum and forgets the payment when the user goes back', async () => {
@@ -121,7 +122,7 @@ describe('SummaryDownloads, results certificate', () => {
     fireEvent.click(screen.getByText('submit'))
     fireEvent.click(screen.getByText('back'))
 
-    expect(isCertificatePending(ID)).toBe(false)
+    expect(readPendingCertificate(ID)).toBeUndefined()
     expect(await payButton()).toBeEnabled()
   })
 
@@ -219,5 +220,67 @@ describe('SummaryDownloads, results certificate', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
     expect(download).toHaveBeenCalledTimes(1)
     expect(buySignedCertificate).not.toHaveBeenCalled()
+  })
+
+  const openTopUp = async () => {
+    fireEvent.click(await payButton())
+    fireEvent.click(await screen.findByRole('button', { name: 'Top up the wallet' }))
+    fireEvent.click(screen.getByText('submit'))
+  }
+
+  it('does not buy anything on the next visit after a declined card', async () => {
+    buySignedCertificate.mockRejectedValueOnce(short(2900))
+    const { unmount } = render(<SummaryDownloads model={model()} />)
+    await openTopUp()
+    fireEvent.click(screen.getByText('decline'))
+    unmount()
+
+    render(<SummaryDownloads model={model()} />)
+    expect(await payButton()).toBeEnabled()
+    expect(buySignedCertificate).toHaveBeenCalledTimes(1)
+  })
+
+  it('resumes the purchase when the page is left while the top-up is being confirmed', async () => {
+    buySignedCertificate.mockRejectedValue(short(2900))
+    const { unmount } = render(<SummaryDownloads model={model()} />)
+    await openTopUp()
+    fireEvent.click(screen.getByText('confirm'))
+    expect(await screen.findByText(/Confirming your top-up/)).toBeInTheDocument()
+    unmount()
+
+    buySignedCertificate.mockResolvedValue({ amountCents: 3900, currency: 'eur' })
+    render(<SummaryDownloads model={model()} />)
+    await waitFor(() => expect(pdfButton()).toBeEnabled())
+    expect(readPendingCertificate(ID)).toBeUndefined()
+  })
+
+  it('never asks for a second top-up after a timeout: a wallet still short waits again', async () => {
+    storePendingCertificate(ID, 'timeout')
+    buySignedCertificate.mockRejectedValue(short(2900))
+    render(<SummaryDownloads model={model()} />)
+
+    expect(await screen.findByText(/could not confirm your top-up yet/)).toBeInTheDocument()
+    const button = await payButton()
+    expect(buySignedCertificate).not.toHaveBeenCalled()
+    fireEvent.click(button)
+
+    expect(await screen.findByText(/Confirming your top-up/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Top up the wallet' })).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ['card form', async () => openTopUp(), /top-up 2900|You need/],
+    ['timeout note', async () => undefined, /could not confirm/],
+  ])('drops the %s once someone else pays', async (name, start, leftover) => {
+    if (name === 'timeout note') storePendingCertificate(ID, 'timeout')
+    buySignedCertificate.mockRejectedValue(short(2900))
+    const view = render(<SummaryDownloads model={model()} />)
+    await start()
+    expect((await screen.findAllByText(leftover)).length).toBeGreaterThan(0)
+
+    view.rerender(<SummaryDownloads model={model({ addOns: { signedCertificate: true } })} />)
+    expect(pdfButton()).toBeEnabled()
+    expect(screen.queryByText(leftover)).not.toBeInTheDocument()
+    expect(readPendingCertificate(ID)).toBeUndefined()
   })
 })

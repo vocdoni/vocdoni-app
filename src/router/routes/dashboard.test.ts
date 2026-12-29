@@ -103,13 +103,13 @@ describe('dashboard process routes', () => {
   })
 
   it.each([
-    ['', '0xabc'],
-    ['?redirect_status=succeeded', '0xabc'],
+    ['', 'submitted'],
+    ['?redirect_status=succeeded', 'submitted'],
     ['?redirect_status=failed', null],
   ])(
     "takes the return of the report's top-up to the vote summary, dropping a declined one (%s)",
     async (search, kept) => {
-      sessionStorage.setItem('signed-certificate-pending', '0xabc')
+      sessionStorage.setItem('signed-certificate-pending:0xabc', 'submitted')
       const { useDashboardRoutes } = await import('./dashboard')
       const { result } = renderHook(() => useDashboardRoutes())
       const route = findRoute([result.current], Routes.dashboard.processReturn)!
@@ -119,7 +119,7 @@ describe('dashboard process routes', () => {
       } as unknown as LoaderFunctionArgs)) as Response
 
       expect(response.headers.get('Location')).toBe('/admin/process/0xabc')
-      expect(sessionStorage.getItem('signed-certificate-pending')).toBe(kept)
+      expect(sessionStorage.getItem('signed-certificate-pending:0xabc')).toBe(kept)
     }
   )
 })

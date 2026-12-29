@@ -180,7 +180,7 @@ export const useDashboardRoutes = () => {
                               new URL(request.url).searchParams.get('redirect_status') ?? ''
                             )
                           ) {
-                            clearPendingCertificate()
+                            clearPendingCertificate(params.id!)
                           }
                           return redirect(generatePath(Routes.dashboard.process, { id: params.id! }))
                         },

@@ -137,8 +137,9 @@ The request and response types are in `@vocdoni/api-types` (`ProcessQuote`, `Pro
   (`signedCertificatePaid`, never the quote line) and the tally is final. It can be bought from the publish on, except
   for a canceled vote. The browser builds the PDF and nothing signs it, so the copy never calls it signed. Paying debits the wallet at once; a 40178 offers a top-up of
   `shortfallCents`, and the purchase, which the backend debits once, is retried until the webhook credits it. A redirect
-  returns to `/admin/process/:id/return/:sessionId` and resumes only with the `signed-certificate-pending` snapshot, so
-  a link cannot spend the wallet. Legacy votes cannot be sold and stay free.
+  returns to `/admin/process/:id/return/:sessionId` and resumes only with the `signed-certificate-pending:<id>`
+  snapshot, so a link cannot spend the wallet. The snapshot lasts until the purchase ends (a decline clears it); after a
+  timeout it only remembers the top-up, so a wallet still short waits again and never opens a second card form. Legacy votes cannot be sold and stay free.
 
 ## Tests
 

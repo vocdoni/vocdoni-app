@@ -102,6 +102,8 @@ type PaymentStepProps = {
   amountCents: number
   onBack: () => void
   onStart?: (amountCents: number) => void
+  // The payment started was declined or could not be confirmed; the form stays open.
+  onFail?: () => void
   onDone: (amountCents: number) => void
 }
 
@@ -109,10 +111,11 @@ type CheckoutFormProps = {
   amountCents: number
   onBack: () => void
   onStart?: (amountCents: number) => void
+  onFail?: () => void
   onDone: (amountCents: number) => void
 }
 
-const CheckoutForm = ({ amountCents, onBack, onStart, onDone }: CheckoutFormProps) => {
+const CheckoutForm = ({ amountCents, onBack, onStart, onFail, onDone }: CheckoutFormProps) => {
   const { t } = useTranslation()
   const checkoutState = useCheckoutElements()
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -131,6 +134,7 @@ const CheckoutForm = ({ amountCents, onBack, onStart, onDone }: CheckoutFormProp
       // No returnUrl here: the session already carries the return URL sent with the top-up.
       const result = await checkoutState.checkout.confirm({ redirect: 'if_required' })
       if (result.type === 'error') {
+        onFail?.()
         setError(result.error.message)
         setIsSubmitting(false)
       } else {
@@ -138,6 +142,7 @@ const CheckoutForm = ({ amountCents, onBack, onStart, onDone }: CheckoutFormProp
         onDone(amountCents)
       }
     } catch (err: any) {
+      onFail?.()
       setError(err.message)
       setIsSubmitting(false)
     }
@@ -229,7 +234,7 @@ type TopUpCheckoutProps = CheckoutFormProps & {
 const errorMessage = (error: unknown) => (error instanceof Error ? error.message : String(error))
 
 // Opens the top-up session once for this amount, then mounts the provider with its client secret
-const TopUpCheckout = ({ stripePromise, amountCents, onBack, onStart, onDone }: TopUpCheckoutProps) => {
+const TopUpCheckout = ({ stripePromise, amountCents, onBack, onStart, onFail, onDone }: TopUpCheckoutProps) => {
   const { t, i18n } = useTranslation()
   const elementsOptions = useCheckoutAppearance()
   const { mutateAsync: createTopUp } = useWalletTopUp()
@@ -285,13 +290,13 @@ const TopUpCheckout = ({ stripePromise, amountCents, onBack, onStart, onDone }: 
 
   return (
     <CheckoutElementsProvider stripe={stripePromise} options={options}>
-      <CheckoutForm amountCents={amountCents} onBack={onBack} onStart={onStart} onDone={onDone} />
+      <CheckoutForm amountCents={amountCents} onBack={onBack} onStart={onStart} onFail={onFail} onDone={onDone} />
     </CheckoutElementsProvider>
   )
 }
 
 /** The payment of a top-up whose amount is already decided. */
-export const WalletTopUpPayment = ({ amountCents, onBack, onStart, onDone }: PaymentStepProps) => {
+export const WalletTopUpPayment = ({ amountCents, onBack, onStart, onFail, onDone }: PaymentStepProps) => {
   const { t } = useTranslation()
   const stripePromise = useStripePromise()
 
@@ -318,6 +323,7 @@ export const WalletTopUpPayment = ({ amountCents, onBack, onStart, onDone }: Pay
       amountCents={amountCents}
       onBack={onBack}
       onStart={onStart}
+      onFail={onFail}
       onDone={onDone}
     />
   )

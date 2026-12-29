@@ -249,6 +249,7 @@ export const SummaryDownloads = ({ model }: { model: SummaryModel }) => {
             <WalletTopUpPayment
               amountCents={topUp.amountCents}
               onStart={topUp.onStart}
+              onFail={topUp.onFail}
               onDone={() => {
                 setToppingUp(false)
                 topUp.onDone()

@@ -44,7 +44,8 @@ export const VoteSummary = () => {
         <SummaryQuestions model={model} />
         <Stack gap={{ base: '5', md: '6', xl: '4' }} minW='0'>
           <SummaryShare link={votingLink} state={state} />
-          <SummaryDownloads model={model} />
+          {/* Keyed: a purchase or a payment under way belongs to one vote, never to the next one shown. */}
+          <SummaryDownloads key={election.id} model={model} />
           <SummaryElectoralData model={model} />
           {!byQuestion && <SummaryCalendar model={model} />}
           {authFields.length + twoFaFields.length > 0 && (

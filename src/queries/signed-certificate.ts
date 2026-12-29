@@ -63,30 +63,33 @@ export const buyOnceCredited = async (
   return undefined
 }
 
-// The process whose top-up was submitted, for the return of a redirect-based payment. The purchase only resumes with
-// it, so a link to the return route cannot spend the wallet.
-const PENDING_KEY = 'signed-certificate-pending'
+// How far the top-up of a process got in this tab: `submitted` resumes the purchase on the next visit, `timeout` only
+// remembers there is one, so no second top-up is asked for. A link to the return route cannot spend the wallet without it.
+export type PendingCertificate = 'submitted' | 'timeout'
+
+const pendingKey = (processId: string) => `signed-certificate-pending:${processId}`
 
 // sessionStorage can be blocked (private windows), so every access is guarded
-export const storePendingCertificate = (processId: string) => {
+export const storePendingCertificate = (processId: string, state: PendingCertificate = 'submitted') => {
   try {
-    sessionStorage.setItem(PENDING_KEY, processId)
+    sessionStorage.setItem(pendingKey(processId), state)
   } catch {
-    // Without storage the return only shows the pay button again
+    // Without storage the return only shows the buy button again
   }
 }
 
-export const isCertificatePending = (processId: string): boolean => {
+export const readPendingCertificate = (processId: string): PendingCertificate | undefined => {
   try {
-    return sessionStorage.getItem(PENDING_KEY) === processId
+    const state = sessionStorage.getItem(pendingKey(processId))
+    return state === 'submitted' || state === 'timeout' ? state : undefined
   } catch {
-    return false
+    return undefined
   }
 }
 
-export const clearPendingCertificate = () => {
+export const clearPendingCertificate = (processId: string) => {
   try {
-    sessionStorage.removeItem(PENDING_KEY)
+    sessionStorage.removeItem(pendingKey(processId))
   } catch {
     // Nothing to clear when storage is unavailable
   }
