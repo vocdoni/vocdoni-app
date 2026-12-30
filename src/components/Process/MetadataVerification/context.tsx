@@ -56,7 +56,8 @@ export const MetadataVerificationProvider = ({
 
   const value = useMemo<MetadataVerificationContextValue>(
     () => ({
-      enabled,
+      // The server never runs the check, so the first browser render cannot show it either.
+      enabled: enabled && mounted,
       source,
       pending: enabled && isPending,
       checking: enabled && isFetching,
@@ -66,7 +67,7 @@ export const MetadataVerificationProvider = ({
       retry: () => void refetch(),
       srcFor,
     }),
-    [enabled, source, isPending, isFetching, isError, data, refetch, srcFor]
+    [enabled, mounted, source, isPending, isFetching, isError, data, refetch, srcFor]
   )
 
   return <MetadataVerificationContext.Provider value={value}>{children}</MetadataVerificationContext.Provider>

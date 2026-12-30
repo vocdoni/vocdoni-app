@@ -110,6 +110,20 @@ describe('MetadataVerificationProvider', () => {
     expect(html).toContain('no image')
   })
 
+  it('shows the check only after the first render, which has to match the server', async () => {
+    verification.current = { enabled: true, isPending: true, isError: false, data: undefined }
+    const Shown = () => <span>shown:{String(useMetadataVerificationContext()?.enabled)}</span>
+    const element = (
+      <MetadataVerificationProvider>
+        <Shown />
+      </MetadataVerificationProvider>
+    )
+
+    expect(renderToString(element)).toContain('false')
+    render(element)
+    expect(await screen.findByText('shown:true')).toBeInTheDocument()
+  })
+
   it('releases the object URLs when the page goes away', async () => {
     verification.current = { enabled: true, isPending: false, isError: false, data: verified }
 

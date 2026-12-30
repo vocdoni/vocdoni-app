@@ -180,7 +180,7 @@ export const MetadataVerificationIndicator = () => {
   return (
     <Popover.Root positioning={{ placement: 'bottom-start' }}>
       <Popover.Trigger asChild>
-        <Button variant='ghost' size='xs' alignSelf='start' px='1' color={color} data-status={status}>
+        <Button variant='ghost' size='xs' alignSelf='start' px='1' ms='-1' color={color} data-status={status}>
           <Icon as={icon} />
           {headline[status]}
         </Button>
