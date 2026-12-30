@@ -247,8 +247,13 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
   // On chain first: the flow's own notice for a confirmed question, whatever the SDK helper answers.
   const lockedNotice = useCallback(
     (questionId: string) =>
-      onChain(questionId) ? ON_CHAIN_NOTICE : lockedQuestionNotice(questionId, pendingVotes, voteStatus),
-    [pendingVotes, voteStatus, onChain]
+      onChain(questionId)
+        ? ON_CHAIN_NOTICE
+        : lockedQuestionNotice(questionId, pendingVotes, voteStatus, {
+            // `check` alone: the other fields turn on locks the flow decides itself.
+            check: voterQuestions.find((entry) => entry.questionId === questionId),
+          }),
+    [pendingVotes, voteStatus, voterQuestions, onChain]
   )
   // A locked question counts as done: its vote is re-sent or signed, and nothing is left to pick there.
   const answered = questions.map(

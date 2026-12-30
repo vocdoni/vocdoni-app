@@ -21,6 +21,8 @@ const sdk = vi.hoisted(() => ({
   voting: false,
   /** Secret questions whose encryption keys are not published yet. */
   awaitingKeys: [] as string[],
+  /** Questions the check reads as closed while the process read still has them open. */
+  closedByCheck: [] as string[],
   pendingVotes: {} as Record<string, true>,
   errors: {} as Record<string, unknown>,
   // What the voter check answers: the questions on chain for this voter, and the ones they may not vote.
@@ -223,6 +225,7 @@ vi.mock('@vocdoni/react-components', async (importOriginal) => {
         questionId,
         hasVoted: sdk.checkVoted.includes(questionId),
         canVote: !sdk.notEligible.includes(questionId),
+        ...(sdk.closedByCheck.includes(questionId) ? { votableNow: false, reason: 'closed' } : {}),
       }))
     },
     voterLoaded: true,
@@ -289,6 +292,7 @@ beforeEach(() => {
   sdk.voteStatus = {}
   sdk.voting = false
   sdk.awaitingKeys = []
+  sdk.closedByCheck = []
   sdk.pendingVotes = {}
   sdk.errors = {}
   sdk.checkVoted = ['q1']
@@ -515,6 +519,14 @@ describe('VoterFlowProvider, question by question', () => {
     expect(probe.current?.lockedNotice('q2')).toBe('vote.disabled.voted')
     expect(probe.current?.lockedNotice('q1')).toBe('vote.disabled.voted')
     expect(probe.current?.lockedNotice('q3')).toBeUndefined()
+  })
+
+  it('a stored vote held back by an early close does not read as being sent again', async () => {
+    sdk.pendingVotes = { q2: true, q3: true }
+    sdk.closedByCheck = ['q1', 'q2']
+    await renderFlow()
+    expect(probe.current?.lockedNotice('q2')).toBe('vote.disabled.question_not_open')
+    expect(probe.current?.lockedNotice('q3')).toBe('vote.pending_resend')
   })
 
   it('counts a locked question as answered, with nothing picked on it', async () => {
