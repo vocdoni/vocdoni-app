@@ -3,6 +3,20 @@
     "subtitle": "Update your account details and personal information",
     "title": "Account Information"
   },
+  "account_menu": {
+    "appearance": "Appearance",
+    "automatic": "Automatic",
+    "button": "Account: profile, language, appearance and sign out",
+    "dark": "Dark",
+    "language": "Language",
+    "language_back": "Language. Back to the account",
+    "light": "Light",
+    "privacy": "Privacy",
+    "profile": "My account",
+    "sign_out": "Sign out",
+    "terms": "Terms of service",
+    "title": "Account"
+  },
   "actions": {
     "cancel": "Cancel",
     "confirm": "Confirm",
@@ -16,7 +30,6 @@
     "save_changes": "Save changes",
     "view_active_votes": "View active votes"
   },
-  "add_new_org": "Add a new organization",
   "already_member": "Already have an account?",
   "alt": {
     "images": {
@@ -24,7 +37,6 @@
       "organization_logo": "Organization logo"
     }
   },
-  "appearance": "Appearance",
   "aside": {
     "anonymous_receipt_gone": "Your receipt was shown when you voted and cannot be retrieved."
   },
@@ -286,8 +298,6 @@
     },
     "terms_acceptance": "I have read and accept the <2>Terms and Conditions</2> and the <6>Privacy Policy</6>."
   },
-  "current": "Current",
-  "dark": "Dark",
   "dashboard": {
     "actions": {
       "reset_form": "Reset form",
@@ -465,6 +475,29 @@
     "description": "Build, manage, and integrate secure, e2e verifiable elections with Vocdoni. A flexible platform for organizations, governments, and developers to power trusted digital voting and decision-making.",
     "title": "Vocdoni | Secure & verifiable voting infrastructure"
   },
+  "help": {
+    "ask_name": "Before we send that, what's your name?",
+    "book_call": "Book a call",
+    "confirmation": "Thanks. We have your message and will reply to {{email}}.",
+    "confirmation_generic": "Thanks. We have your message and will reply by email.",
+    "error": "Sorry, we couldn't send your message. Please try again.",
+    "greeting": "Hello, {{name}}. Tell us what you need in one message and we reply by email.",
+    "greeting_no_name": "Hello. Tell us what you need in one message and we reply by email.",
+    "message_label": "Your message",
+    "name_label": "Your name",
+    "not_now": "Not now",
+    "nudge_text": "Write to us and we reply by email.",
+    "nudge_title": "Need help?",
+    "placeholder": "Write your message…",
+    "retry": "Try again",
+    "row_nudge": "Help. Need help?",
+    "send": "Send",
+    "send_another": "Send another",
+    "sent": "Message sent",
+    "subtitle": "We reply by email",
+    "talk": "Prefer to talk?",
+    "title": "Vocdoni help"
+  },
   "home": {
     "support": {
       "btn_watch": "Schedule a call"
@@ -617,7 +650,6 @@
   "layout": {
     "legal_notice": "To ensure a secure, verifiable and transparent vote, <strong>{{orgName}}</strong> uses the Vocdoni platform, which protects participants' privacy at all times. More information at"
   },
-  "light": "Light",
   "link": {
     "discord": "Link to Vocdoni's discord",
     "github": "Link to Vocdoni's github",
@@ -1485,22 +1517,24 @@
     "selector_label": "Membership Size"
   },
   "menu": {
-    "close": "Close menu",
-    "collapse": "Collapse menu",
+    "brand_home": "Vocdoni, home",
+    "close": "Close the menu",
     "create": "Create Process",
     "dashboard": "Dashboard",
-    "expand": "Expand menu",
+    "help": "Help",
+    "hide": "Hide the menu",
+    "home": "Home",
     "login": "Login",
-    "open": "Open menu",
-    "title": "Menu"
+    "main": "Main navigation",
+    "open": "Open the menu",
+    "organization_team": "Organization and team",
+    "show": "Show the menu",
+    "title": "Menu",
+    "votes": "Votes"
   },
   "name": "Name",
   "navigation": {
     "breadcrumb": "Breadcrumb"
-  },
-  "need_help": {
-    "description": "Do you need some help with your first voting process? Watch this tutorial or schedule a call.",
-    "title": "First steps"
   },
   "new_organization": {
     "description1": "Set up your <span>organization for free</span> and start creating voting processes to engage with your community.",
@@ -1555,7 +1589,6 @@
     "create_org": "Create organization",
     "create_org_failed": "Failed to create organization",
     "create_org_success": "Organization created successfully",
-    "dashboard": "Dashboard",
     "date_format": "d MMM y",
     "elections": "Votings",
     "elections_list": "Voting processes",
@@ -1574,6 +1607,14 @@
     "unavailable_description": "Something went wrong while reading your organizations. This is usually temporary — please try again.",
     "unavailable_retry": "Try again",
     "unavailable_title": "We couldn't load your organizations"
+  },
+  "organization_menu": {
+    "create": "Create a new organization",
+    "members_one": "<figure>{{count, number}}</figure> member",
+    "members_other": "<figure>{{count, number}}</figure> members",
+    "new": "New organization",
+    "switch": "Switch organization",
+    "title": "Your organizations"
   },
   "organization_settings": {
     "phone_support": {
@@ -1598,7 +1639,6 @@
     },
     "title": "{{organization}} Settings"
   },
-  "organizations": "Organizations ({{ numOrgs }})",
   "other_details": "Other details",
   "pagination": {
     "next": "Next page",
@@ -1656,8 +1696,6 @@
     "special_needs": "Need help or something specific? Schedule a call."
   },
   "please_check_email_to_verify": "Please check your email to verify your account",
-  "preferences": "Preferences",
-  "privacy_policy": "Privacy policy",
   "process": {
     "anonymity": {
       "anonymous": {
@@ -2286,12 +2324,7 @@
   "role_selector": {
     "selector_label": "Role"
   },
-  "section": {
-    "help": "Help",
-    "platform": "Platform"
-  },
   "send_invitation": "Send invitation",
-  "settings": "Settings",
   "shared_census": {
     "instructions": {
       "identification": "We will ask for your identification. Afterwards, you can cast your vote securely.",
@@ -2316,35 +2349,6 @@
   "signup_title": "Sign up",
   "start_time": "Start time",
   "support": "Support",
-  "support_chat": {
-    "ask_name": "Before we send that — what's your name?",
-    "book_call": "Book a call",
-    "close_label": "Close support chat",
-    "confirmation": "Thanks, {{name}}! We've received your message and we'll get back to you at {{email}} as soon as possible.",
-    "confirmation_generic": "Thanks! We've received your message and we'll reply by email as soon as possible.",
-    "confirmation_no_name": "Thanks! We've received your message and we'll get back to you at {{email}} as soon as possible.",
-    "contact_options": "Prefer to talk? You can also book a call with our team or message us on WhatsApp.",
-    "error": "Sorry — we couldn't send your message. Please try again.",
-    "greeting": "Hi {{name}}, welcome to Vocdoni support!",
-    "greeting_intro": "If you need help with the platform, want to know how to start a vote, have a request for a voting process, or need support of any kind — describe it in a single message below and we'll get back to you by email.",
-    "greeting_no_name": "Hi there, welcome to Vocdoni support!",
-    "header_subtitle": "We'll get back to you by email",
-    "header_title": "Vocdoni Support",
-    "input_placeholder": "Describe your request…",
-    "launcher_label": "Open support chat",
-    "messages_label": "Support conversation",
-    "new_request": "Start a new request",
-    "new_request_prompt": "What else can we help you with?",
-    "retry": "Try again",
-    "send_hint": "When you're done, send with the send button or {{shortcut}}.",
-    "send_label": "Send message",
-    "sent_status": "Request sent — we'll reply by email",
-    "teaser": "Do you need help?",
-    "teaser_dismiss": "Dismiss",
-    "whatsapp": "Chat on WhatsApp"
-  },
-  "switch_organization": "Switch organization",
-  "system": "System",
   "team": {
     "actions": {
       "cancel_invitation": "Cancel Invitation",
@@ -2385,7 +2389,6 @@
     },
     "title": "Team"
   },
-  "terms_of_service": "Terms of Service",
   "testimonials": {
     "afa_collserola": {
       "position": "Board member",
@@ -2496,8 +2499,6 @@
     "read_less": "Read less",
     "read_more": "Read more"
   },
-  "user_menu": "User menu",
-  "user_settings": "User settings",
   "validation": {
     "required": "This field is required"
   },
@@ -3439,7 +3440,6 @@
   "voting_link": {
     "title": "Voting Link"
   },
-  "voting_processes": "Voting processes",
   "wallet": {
     "balance": "Balance",
     "balance_note": "Prepaid credit, VAT excluded. Publishing a paid voting process is charged from it.",

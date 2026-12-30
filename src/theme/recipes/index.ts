@@ -35,6 +35,7 @@ import { Footnote } from './footnote'
 import { input, switchRecipe, textarea } from './form'
 import { listSlotRecipe } from './list'
 import { Menu } from './menu'
+import { MessagePanel } from './messagePanel'
 import { NativeSelect } from './nativeSelect'
 import { OrganizationDescription, OrganizationImage, OrganizationName } from './organization'
 import { Pagination, PaginationButton } from './pagination'
@@ -48,6 +49,7 @@ import { RadioCard } from './radioCard'
 import { RadioGroup } from './radioGroup'
 import { DashedRule } from './rule'
 import { SegmentGroup } from './segmentGroup'
+import { SheetMenu } from './sheetMenu'
 import { Stat } from './stat'
 import { Status } from './status'
 import { StepMark } from './stepMark'
@@ -107,6 +109,7 @@ export const slotRecipes: Record<string, SlotRecipeDefinition> = {
   field: Field,
   list: listSlotRecipe,
   menu: Menu,
+  messagePanel: MessagePanel,
   nativeSelect: NativeSelect,
   pinInput: PinInput,
   popover: Popover,
@@ -116,6 +119,7 @@ export const slotRecipes: Record<string, SlotRecipeDefinition> = {
   radioCard: RadioCard,
   radioGroup: RadioGroup,
   segmentGroup: SegmentGroup,
+  sheetMenu: SheetMenu,
   stat: Stat,
   status: Status,
   switch: switchRecipe,

@@ -1,4 +1,5 @@
 import { defaultConfig, defineRecipe, defineStyle, type SystemStyleObject } from '@chakra-ui/react'
+import { focusRing, innerRing } from './focusRing'
 import { solidEdge } from './solidEdge'
 import { touchTarget } from './touchTarget'
 
@@ -36,13 +37,27 @@ const sizes: StyleMap = {
   '2xl': controlSize,
 }
 
-// A focus ring is an outline of the palette's ring colour, offset 1px from the control.
-const focusRing = defineStyle({
-  // `outlineWidth` has no token category in Chakra: a bare 'focusRing' is dropped, so it is a reference.
-  outlineWidth: '{borderWidths.focusRing}',
-  outlineStyle: '[solid]',
-  outlineColor: 'colorPalette.focusRing',
-  outlineOffset: '[1px]',
+// A secondary offered inside a message panel ("Book a call"): 30px with 13px text from `lg`, the touch heights below.
+const asideSize = defineStyle({
+  ...controlSize,
+  h: { base: 'control.touch', md: 'control.tablet', lg: 'control.choice' },
+  px: '2.5',
+  textStyle: undefined,
+  fontSize: { base: 'item', md: 'md', lg: 'sm' },
+  lineHeight: 'moderate',
+  letterSpacing: 'body',
+  _focusVisible: innerRing,
+})
+
+// A 24px icon button from `lg` with a 14px icon (a floating card's close); touch heights below.
+const miniHeight = { base: 'control.touch', md: 'control.tablet', lg: '6' } as const
+const miniSize = defineStyle({
+  h: miniHeight,
+  minW: miniHeight,
+  px: '0',
+  borderRadius: 'sm',
+  // Above the `Icon` recipe's specificity, as in `navSize`.
+  '& svg': { width: '3.5', height: '3.5' },
 })
 
 // The app's primary: the palette's fill, with a hairline inside its edge only when that fill is too pale for the page
@@ -98,6 +113,15 @@ const ghost = defineStyle({
   _expanded: { bg: 'state.hover.bg', color: 'fg' },
 })
 
+// An icon button that folds the region it sits in: a ghost that does not draw `aria-expanded`, since the region itself
+// shows the state and an expanded one would rest filled.
+const collapse = defineStyle({
+  borderRadius: 'sm',
+  bg: 'transparent',
+  color: 'fg.muted',
+  _hover: ghost._hover,
+})
+
 const subtle = defineStyle({
   bg: 'bg.muted',
   color: 'fg',
@@ -143,7 +167,7 @@ const linkUnderline = defineStyle({
   textDecoration: 'underline',
 })
 
-// Reads as the text around it: no box, the parent's line height (support chat teaser).
+// Reads as the text around it: no box, the parent's line height. The base of `text-link` and `text-action`.
 const text = defineStyle({
   h: 'auto',
   minW: '0',
@@ -196,18 +220,17 @@ const sort = defineStyle({
   _selected: { color: 'fg', fontWeight: 'semibold', _icon: { color: 'fg' } },
 })
 
-// Dashboard sidebar entry, 32px tall whatever the size (see the compound variants).
+// A navigation row. Its measures follow the screen whatever the size (see the compound variants): a 44px touch row
+// with a 20px icon below `lg`, where it sits in the drawer, and a 32px one with a 16px icon in the sidebar.
 const navItem = defineStyle({
   display: 'flex',
   justifyContent: 'start',
   alignItems: 'center',
-  gap: '4',
-  px: '2',
   py: '0',
-  borderRadius: 'l1',
-  textStyle: 'control',
+  borderRadius: { base: 'md', lg: 'sm' },
   fontWeight: 'normal-plus',
   color: 'fg.muted',
+  _icon: { color: 'fg.subtle' },
   _hover: {
     bg: 'state.hover.bg',
   },
@@ -215,6 +238,36 @@ const navItem = defineStyle({
     bg: 'state.current.bg',
     color: 'fg',
     fontWeight: 'medium-plus',
+    _icon: { color: 'fg' },
+    // Not the lighter fill of the rows that are not open.
+    _hover: { bg: 'state.current.bg' },
+  },
+  _focusVisible: innerRing,
+  // The collapsed sidebar: the icon alone, centred.
+  '&[data-collapsed]': { justifyContent: 'center', px: '0' },
+  // A quiet accent dot at the row's end (`data-dot`), for something to look at; on the icon's corner, ringed with the
+  // sidebar's fill, once collapsed.
+  position: 'relative',
+  '& [data-dot]': {
+    position: 'absolute',
+    insetY: '0',
+    my: 'auto',
+    insetEnd: '2.5',
+    boxSize: 'dot',
+    borderRadius: 'full',
+    bg: 'accent.solid',
+    pointerEvents: 'none',
+    animationName: 'fade-in',
+    animationDuration: 'slow',
+    animationTimingFunction: 'ease-out',
+    _motionReduce: { animation: '[none]' },
+  },
+  '&[data-collapsed] [data-dot]': {
+    insetY: '[auto]',
+    top: '1',
+    my: '0',
+    insetEnd: '[calc({spacing.1} + {spacing.seam})]',
+    boxShadow: '[0 0 0 {borderWidths.thick} {colors.surface.sidebar}]',
   },
 })
 
@@ -248,6 +301,65 @@ const sheetRow = defineStyle({
   _hover: { bg: 'transparent' },
   _icon: { color: 'fg.subtle' },
   '&[data-danger]': { color: 'danger.action', _icon: { color: 'danger.action' } },
+})
+
+// The rows of ui/SheetMenu's sheet: an action (52px) and an identity (60px), flush with the sheet's own padding.
+const sheetItem = defineStyle({
+  ...sheetRow,
+  px: '0',
+  _icon: undefined,
+  letterSpacing: 'body',
+  // The sheet's body scrolls, which would clip an outer ring at its sides.
+  _focusVisible: innerRing,
+})
+
+const sheetIdentity = defineStyle({
+  ...sheetItem,
+  textAlign: 'start',
+  fontWeight: 'medium-plus',
+  _icon: { color: 'fg' },
+})
+
+// The two buttons below open a ui/SheetMenu, which marks focus given back after a pointer or a touch: no ring, which
+// browsers would draw. They are only disabled while who they name loads, and their placeholder says so, not a fade.
+const menuTrigger = {
+  '&[data-pointer]': { outline: '[none]' },
+  _disabled: { opacity: 'opaque', cursor: '[progress]' },
+} as const
+
+// The button that names whose frame this is and opens the picker. Below `lg` (the top bar) it is bare and takes the
+// current fill while open; from `lg` (the sidebar) it is a ringed control that does not change when open.
+const identity = defineStyle({
+  justifyContent: 'flex-start',
+  alignItems: 'center',
+  textAlign: 'start',
+  bg: { base: 'transparent', lg: 'surface.control' },
+  color: 'fg',
+  boxShadow: { base: '[none]', lg: 'shadow.control' },
+  _expanded: { bg: { base: 'state.current.bg', lg: 'surface.control' } },
+  // A button resets the page's tracking, which the bar's name has and the sidebar's has not.
+  letterSpacing: { base: 'body', lg: 'none' },
+  '& > svg': { color: 'fg.subtle' },
+  ...menuTrigger,
+})
+
+// The button that names who is signed in and opens their menu. Below `lg` (the top bar) it is a round target around
+// the avatar, filled while open; from `lg` (the sidebar's foot) a row under a rule that never fills.
+const person = defineStyle({
+  alignItems: 'center',
+  textAlign: 'start',
+  bg: 'transparent',
+  color: 'fg',
+  _expanded: { bg: { base: 'state.current.bg', lg: 'transparent' } },
+  '& [data-part=name]': { flex: '1', minW: '0', fontWeight: 'medium' },
+  '& [data-part=note]': { color: 'fg.subtle' },
+  ...menuTrigger,
+})
+
+// The way back from a view of a bottom sheet, standing where the title was.
+const sheetBack = defineStyle({
+  bg: 'transparent',
+  color: 'fg',
 })
 
 // The same tint as PANEL_HOVER, one step deeper, for a press.
@@ -300,15 +412,6 @@ const more = defineStyle({
   boxShadow: { base: '[none]', lg: 'shadow.control' },
   _hover: { bg: { base: 'state.hover.bg', lg: 'surface.control' }, bgImage: { lg: PANEL_HOVER }, color: 'fg' },
   _expanded: { bg: { base: 'state.hover.bg', lg: 'surface.control' }, bgImage: { lg: PANEL_HOVER }, color: 'fg' },
-})
-
-// Button that opens a menu about the current user: avatar, names and a chevron, left-aligned.
-const menuTrigger = defineStyle({
-  ...subtle,
-  display: 'flex',
-  justifyContent: 'start',
-  gap: '2',
-  p: '2',
 })
 
 // One option of a segmented switch; the selected one carries `aria-pressed`.
@@ -382,32 +485,22 @@ const danger = defineStyle({
   _dark: { _hover: outline._hover, _expanded: outline._expanded },
 })
 
-// Round launcher pinned to a corner of the viewport (support chat).
-const floating = defineStyle({
+// The primary of a message composer: with nothing to send it is an empty ringed box, not the grey disabled fill.
+const send = defineStyle({
   ...solid,
-  // Ink, not accent: Fil keeps blue for the one primary action of a screen.
-  bg: 'bg.inverted',
-  color: 'fg.inverted',
-  // `solid` paints its hover fill while open; the chat keeps the ink.
-  _expanded: { bg: 'bg.inverted' },
-  w: 'control.floating',
-  h: 'control.floating',
-  borderRadius: 'full',
-  boxShadow: 'shadow.floating',
-  transition: '[transform {durations.fast}]',
-  _hover: {
-    bg: 'bg.inverted/90',
-    transform: 'scale(1.06)',
+  letterSpacing: 'body',
+  _disabled: {
+    '&:not([data-loading])': { bg: 'transparent', color: 'fg.faint', opacity: '[1]', boxShadow: 'shadow.ring' },
+    '&[data-loading]': { opacity: '[1]', cursor: '[progress]' },
   },
-  // In dark the launcher is the raised grey with a control ring and ink icon, not a light disc.
-  _dark: {
-    bg: 'surface.raised',
-    color: 'fg',
-    boxShadow: 'shadow.control',
-    _hover: { bg: 'surface.raised' },
-  },
-  _active: { transform: 'scale(0.96)' },
-  _motionReduce: { transition: '[none]', _hover: { transform: 'none' }, _active: { transform: 'none' } },
+})
+
+// A small close button on a floating card: subtle ink, a fill under the pointer. Use at `size='mini'`.
+const dismiss = defineStyle({
+  bg: 'transparent',
+  color: 'fg.subtle',
+  _hover: { bg: 'state.hover.bg' },
+  _focusVisible: innerRing,
 })
 
 // WhatsApp contact button, in the brand's own green.
@@ -488,6 +581,22 @@ const topbar = defineStyle({
   _expanded: { color: 'fg' },
 })
 
+// The main action of a navigation: as tall as the rows under it, 44px below `lg` and 32px from there, with the rows'
+// 15px text and a 15px icon below `lg`.
+const navSize = defineStyle({
+  ...controlSize,
+  h: { base: 'control.touch', md: 'control.touch', lg: '8' },
+  // The collapsed sidebar leaves 32px, under the control's minimum width.
+  minW: { base: '0', md: '0', lg: '0' },
+  textStyle: 'control-tab',
+  // Not `_icon`: it ties with the `Icon` recipe's own 16px, and whichever style was inserted last would win.
+  '& svg': {
+    width: { base: 'icon.chevron', md: 'icon.chevron', lg: '3.5' },
+    height: { base: 'icon.chevron', md: 'icon.chevron', lg: '3.5' },
+  },
+  '&[data-collapsed]': { px: '0' },
+})
+
 // A control drawn as a small tag (the language tag): 13px medium on a 22px line with 6px sides, at every width.
 const tag = defineStyle({ h: 'auto', minW: '0', px: '1.5', gap: '1', textStyle: 'topbar-lang' })
 
@@ -499,27 +608,31 @@ export const Button = defineRecipe({
       off,
       outline,
       ghost,
+      collapse,
       subtle,
       link,
       'link-underline': linkUnderline,
-      text,
       'text-link': textLink,
       'text-action': textAction,
       'nav-item': navItem,
       'menu-item': menuItem,
-      'menu-item-strong': { ...menuItem, fontWeight: 'bold' },
       'sheet-row': sheetRow,
       'sheet-close': sheetClose,
+      'sheet-item': sheetItem,
+      'sheet-identity': sheetIdentity,
+      identity,
+      person,
+      'sheet-back': sheetBack,
       choice,
       more,
-      'menu-trigger': menuTrigger,
       segment,
       chip,
       sort,
       disclosure,
       quiet,
       danger,
-      floating,
+      send,
+      dismiss,
       whatsapp,
       'lang-tag': langTag,
       topbar,
@@ -527,7 +640,17 @@ export const Button = defineRecipe({
     // An open map, so the compound variants below can name Chakra's own sizes. `row` is the small action inside a
     // list row (a question's "Open"): 40px with 14px sides below `lg`, 28px with 10px sides and 13px text from `lg`.
     // `ballot` is the voter scale: see the voter page's section of docs/ui-guidelines.md.
-    size: { ...sizes, cta, row, ballot, 'ballot-sm': ballotSm, tag } as StyleMap,
+    size: {
+      ...sizes,
+      cta,
+      row,
+      nav: navSize,
+      ballot,
+      'ballot-sm': ballotSm,
+      tag,
+      aside: asideSize,
+      mini: miniSize,
+    } as StyleMap,
     // Long labels wrap onto more lines instead of overflowing the button.
     multiline: {
       true: {
@@ -545,8 +668,23 @@ export const Button = defineRecipe({
       size,
       css: { minH: touchHeight },
     })),
-    // The sidebar entry and the segment keep their own height next to any size.
-    { variant: 'nav-item', css: { h: '8', minW: '0' } },
+    // The navigation row and the segment keep their own measures next to any size, whose responsive values would
+    // otherwise win: every breakpoint is set.
+    {
+      variant: 'nav-item',
+      css: {
+        h: { base: 'control.touch', md: 'control.touch', lg: '8' },
+        minW: '0',
+        px: { base: '2.5', md: '2.5', lg: '2' },
+        gap: { base: '3', md: '3', lg: '2.5' },
+        textStyle: 'control-tab',
+        // Above the `Icon` recipe's specificity, as in `navSize`.
+        '& svg': {
+          width: { base: 'icon.md', md: 'icon.md', lg: 'icon.sm' },
+          height: { base: 'icon.md', md: 'icon.md', lg: 'icon.sm' },
+        },
+      },
+    },
     { variant: 'segment', css: { h: '7', minW: '0' } },
     // A sheet row is 52px with 16px text whatever the size; the close button is a 44px, 15px button.
     {
@@ -577,6 +715,96 @@ export const Button = defineRecipe({
       },
     },
     { variant: 'sheet-close', css: { h: 'control.touch', minW: '0', textStyle: 'control-touch' } },
+    {
+      variant: 'sheet-item',
+      css: {
+        h: 'control.row',
+        minW: '0',
+        px: '0',
+        gap: '3',
+        textStyle: 'control-input',
+        _icon: { width: '4.5', height: '4.5' },
+        '&[role=radio]': { h: 'control.choice.touch' },
+      },
+    },
+    // Two lines: as tall as they are, from 60px. `h` and `minH` repeat at `md` and `lg` to beat the size's.
+    {
+      variant: 'sheet-identity',
+      css: {
+        h: { base: 'auto', md: 'auto', lg: 'auto' },
+        minH: 'control.identity',
+        minW: '0',
+        px: { base: '0', md: '0', lg: '0' },
+        py: '2',
+        gap: '3',
+        textStyle: 'control-input',
+        '& svg': { width: '4.5', height: '4.5' },
+      },
+    },
+    // The bar's button is 40px and as wide as its name, which truncates; the sidebar's is 44px and as wide as the
+    // sidebar, 32px and bare once collapsed. Every breakpoint is set, or the size's values would win.
+    {
+      variant: 'identity',
+      css: {
+        h: { base: 'control.tablet', md: 'control.tablet', lg: '11' },
+        w: { base: 'auto', lg: 'full' },
+        minW: '0',
+        flexShrink: { base: '1', lg: '0' },
+        ps: { base: '1.5', md: '1.5', lg: '2' },
+        pe: { base: '2', md: '2', lg: '2' },
+        gap: '2.5',
+        // Above the `Icon` recipe's specificity, as in `navSize`; the bar's chevron closes up on its name.
+        '& > svg': { width: '3.5', height: '3.5', ms: { base: '-1', lg: '0' } },
+        '&[data-collapsed]': {
+          h: '8',
+          ps: '0',
+          pe: '0',
+          justifyContent: 'center',
+          bg: 'transparent',
+          boxShadow: '[none]',
+        },
+      },
+    },
+    // 44px and round in the bar; in the sidebar 43px (rule, 12px, a 28px avatar, 2px), flush when collapsed. Every
+    // breakpoint is set, or the size's values would win.
+    {
+      variant: 'person',
+      css: {
+        h: { base: 'control.touch', md: 'control.touch', lg: 'auto' },
+        w: { base: 'control.touch', md: 'control.touch', lg: 'full' },
+        minW: '0',
+        flexShrink: '0',
+        justifyContent: { base: 'center', lg: 'flex-start' },
+        px: { base: '0', md: '0', lg: '2' },
+        pt: { base: '0', lg: '3' },
+        pb: { base: '0', lg: '0.5' },
+        gap: '2.5',
+        borderRadius: { base: 'full', lg: 'none' },
+        borderTopWidth: { lg: 'hairline' },
+        borderTopColor: 'border.rule',
+        textStyle: 'control',
+        fontWeight: 'normal',
+        '&[data-collapsed]': { px: '0', justifyContent: 'center' },
+      },
+    },
+    {
+      variant: 'sheet-back',
+      css: {
+        h: 'control.touch',
+        minW: '0',
+        mt: '-2',
+        mb: '1',
+        ms: '-1.5',
+        ps: '1',
+        pe: '2.5',
+        gap: '1.5',
+        borderRadius: 'md',
+        textStyle: 'dialog-title',
+        letterSpacing: 'body',
+        fontWeight: 'semibold',
+        '& svg': { width: '4.5', height: '4.5', color: 'fg.subtle' },
+      },
+    },
     // A size sets its height and sides in media queries that would beat a plain variant value, so these come last.
     {
       variant: 'choice',

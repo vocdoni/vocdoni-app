@@ -538,15 +538,7 @@ describe('Fil roles', () => {
 
   it('draws depth as a 1px ring, with no blur or offset', () => {
     const ring = { base: '0 0 0 1px {colors.border.emphasized}' }
-    for (const name of [
-      'control',
-      'raised',
-      'raised.popover',
-      'raised.tooltip',
-      'overlay',
-      'floating',
-      'floating.panel',
-    ]) {
+    for (const name of ['control', 'raised', 'raised.popover', 'raised.tooltip', 'overlay']) {
       const token = system.tokens.getByName(`shadows.shadow.${name}`)
       expect(JSON.stringify(token?.extensions?.conditions), name).toMatch(/\{shadows\.|border\.emphasized/)
     }
@@ -555,6 +547,14 @@ describe('Fil roles', () => {
     }
     expect(base('shadows.shadow.control')).toEqual(ring)
     expect(base('shadows.shadow.card')).toEqual({ base: 'none' })
+  })
+
+  // Owner ruling of 2026-12-29: the one blurred shadow of the theme, for the frame's menus, in light mode only
+  it("lifts the frame's menus off the page with a soft shadow beside the ring", () => {
+    expect(base('shadows.shadow.raised.lifted')).toEqual({
+      _light: '0 0 0 1px {colors.border.emphasized}, 0 8px 24px rgb(0 0 0 / 0.12)',
+      _dark: '{shadows.md}',
+    })
   })
 
   it("maps Chakra's semantic radii onto Fil's scale", () => {
@@ -579,8 +579,7 @@ describe('layout tokens', () => {
 
   it('keeps the dashboard shell sizes', () => {
     expect(value('sizes.dashboard.menu.expanded')).toBe('240px')
-    expect(value('sizes.dashboard.menu.collapsed')).toBe('48px')
-    expect(value('sizes.dashboard.header')).toBe('47px')
+    expect(value('sizes.dashboard.menu.collapsed')).toBe('56px')
     expect(value('sizes.dashboard.topbar')).toBe('52px')
     expect(value('sizes.dashboard.drawer')).toBe('296px')
     expect(value('sizes.dashboard.panel')).toBe('350px')

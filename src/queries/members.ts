@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient, type PlaceholderDataFunction } from '@tanstack/react-query'
+import { useMutation, useQueries, useQuery, useQueryClient, type PlaceholderDataFunction } from '@tanstack/react-query'
 import { useOrganization } from '@vocdoni/react-components'
 import { PaginationResponse } from '~src/queries/pagination'
 import { useParams, useSearchParams } from 'react-router'
@@ -239,6 +239,23 @@ export const usePaginatedMembers = ({
 export const useMembersCount = () => {
   const query = usePaginatedMembers({ countOnly: true })
   return { ...query, total: query.data?.pagination?.totalItems }
+}
+
+// Member totals of several organizations, one cached one-item page each. Unknown or failed ones are left out.
+export const useMembersCounts = (addresses: string[]) => {
+  const { bearedFetch } = useAuth()
+
+  return useQueries({
+    queries: addresses.map((address) => ({
+      queryKey: [...QueryKeys.organization.members(address), 'count'],
+      queryFn: () =>
+        bearedFetch<MembersResponse>(
+          `${ApiEndpoints.OrganizationMembers.replace('{address}', address)}?page=1&limit=1&search=`
+        ),
+    })),
+    combine: (results) =>
+      Object.fromEntries(addresses.map((address, index) => [address, results[index].data?.pagination?.totalItems])),
+  })
 }
 
 // Members matching a search, from the first 100 rows in the default order. Independent of the URL's page and sort.

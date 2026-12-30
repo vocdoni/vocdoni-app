@@ -10,20 +10,6 @@ import { AnalyticsEvents, trackAnalyticsEvent } from '~utils/analytics'
 import { requireOrganizationAddress } from '~utils/organization'
 import { QueryKeys } from './keys'
 
-export enum OrganizationMetaKeys {
-  dashboardTutorial = 'isDashboardTutorialClosed',
-  sidebarTutorial = 'isSidebarTutorialClosed',
-}
-
-export type OrganizationMeta = {
-  [OrganizationMetaKeys.dashboardTutorial]?: boolean
-  [OrganizationMetaKeys.sidebarTutorial]?: boolean
-}
-
-export type OrganizationMetaResponse = {
-  meta: OrganizationMeta
-}
-
 type PaginatedElectionsParams = {
   page?: number
   limit?: number
@@ -118,31 +104,13 @@ export const paginatedElectionsQuery = (
   },
 })
 
-type BearedFetch = ReturnType<typeof useAuth>['bearedFetch']
-
-// The organization meta read, shared by useOrganizationMeta and the boot prefetch so both use
-// one cache entry.
-const organizationMetaQuery = (address: string | undefined, bearedFetch: BearedFetch) => ({
-  queryKey: QueryKeys.organization.meta(address),
-  queryFn: async () => {
-    if (!address) {
-      throw new Error('Cannot read organization meta with no organization address selected')
-    }
-    const response = await bearedFetch<OrganizationMetaResponse>(
-      ApiEndpoints.OrganizationMeta.replace('{address}', address)
-    )
-    return response.meta
-  },
-})
-
 /**
- * Starts the reads the dashboard frame needs for `address` (the organization and its meta)
- * without subscribing to them, so they run alongside the session probe instead of after it.
+ * Starts the read of the organization at `address`, which the dashboard frame needs, without subscribing to it, so it
+ * runs alongside the session probe instead of after it.
  */
 export const usePrefetchOrganization = (address?: string) => {
   const queryClient = useQueryClient()
   const { client } = useApiClient()
-  const { bearedFetch } = useAuth()
 
   useEffect(() => {
     if (!address) return
@@ -153,108 +121,7 @@ export const usePrefetchOrganization = (address?: string) => {
       // prefetchQuery defaults to no retries; keep the client's so the shared read retries like the provider's
       retry: queryClient.getDefaultOptions().queries?.retry,
     })
-    void queryClient.prefetchQuery(organizationMetaQuery(address, bearedFetch))
-  }, [address, bearedFetch, client, queryClient])
-}
-
-export const useOrganizationMeta = () => {
-  const { bearedFetch, currentAddress: address } = useAuth()
-  const queryClient = useQueryClient()
-  // Keyed on the session address, not the loaded organization object: the address is all the
-  // request needs, so the read starts as soon as the session is confirmed.
-  const hasOrganization = Boolean(address)
-
-  const query = useQuery<OrganizationMeta>({
-    ...organizationMetaQuery(address, bearedFetch),
-    enabled: hasOrganization,
-    refetchOnWindowFocus: false,
-  })
-
-  const updateMeta = useMutation<void, Error, Partial<OrganizationMeta>>({
-    mutationFn: async (partialMeta: Partial<OrganizationMeta>) => {
-      const newMeta = {
-        ...query.data,
-        ...partialMeta,
-      }
-      await bearedFetch<OrganizationMetaResponse>(
-        ApiEndpoints.OrganizationMeta.replace('{address}', requireOrganizationAddress({ address })),
-        {
-          method: 'PUT',
-          body: { meta: newMeta },
-        }
-      )
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: QueryKeys.organization.meta(address),
-      })
-    },
-  })
-
-  const deleteMeta = useMutation<void, Error, string[]>({
-    mutationFn: async (keys: string[]) => {
-      await bearedFetch(ApiEndpoints.OrganizationMeta.replace('{address}', requireOrganizationAddress({ address })), {
-        method: 'DELETE',
-        body: { keys },
-      })
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: QueryKeys.organization.meta(address),
-      })
-    },
-  })
-
-  return {
-    meta: query.data,
-    metaIsLoading: query.isLoading,
-    metaIsError: query.isError,
-    hasOrganization,
-    // Update meta
-    updateMeta: updateMeta.mutate,
-    updateMetaAsync: updateMeta.mutateAsync,
-    updateMetaIsLoading: updateMeta.isPending,
-    // Delete meta
-    deleteMeta: deleteMeta.mutate,
-    deleteMetaAsync: deleteMeta.mutateAsync,
-    deleteMetaIsLoading: deleteMeta.isPending,
-  }
-}
-
-export const useTutorials = () => {
-  const { meta, metaIsLoading, metaIsError, hasOrganization, updateMeta, deleteMeta } = useOrganizationMeta()
-
-  const canUseMeta = hasOrganization && !metaIsLoading && !metaIsError && Boolean(meta)
-  const shouldDefaultToClosed = !hasOrganization || metaIsLoading || metaIsError || !meta
-
-  const isSidebarTutorialClosed = meta?.[OrganizationMetaKeys.sidebarTutorial] ?? shouldDefaultToClosed
-  const isDashboardTutorialClosed = meta?.[OrganizationMetaKeys.dashboardTutorial] ?? shouldDefaultToClosed
-
-  const closeSidebarTutorial = () => {
-    if (!canUseMeta) return
-    updateMeta({ [OrganizationMetaKeys.sidebarTutorial]: true })
-  }
-
-  const closeDashboardTutorial = () => {
-    if (!canUseMeta) return
-    updateMeta({ [OrganizationMetaKeys.dashboardTutorial]: true })
-  }
-
-  const resetTutorials = () => {
-    if (!canUseMeta) return
-    deleteMeta([OrganizationMetaKeys.sidebarTutorial, OrganizationMetaKeys.dashboardTutorial])
-  }
-
-  return {
-    isLoading: metaIsLoading,
-    isError: metaIsError,
-    isSidebarTutorialClosed,
-    isDashboardTutorialClosed,
-    closeSidebarTutorial,
-    closeDashboardTutorial,
-    resetTutorials,
-    canUseMeta,
-  }
+  }, [address, client, queryClient])
 }
 
 export const useRoles = () => {

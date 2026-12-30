@@ -8,11 +8,11 @@ import { NavigationPendingBar } from '~components/Layout/NavigationPendingBar'
  * router keeps the current page on screen (with the pending bar) until the next one is ready.
  * The Suspense boundary only shows on the first load of something that suspends while rendering.
  */
-export const DashboardOutlet = ({ context }: { context?: unknown }) => (
+export const DashboardOutlet = () => (
   <>
     <NavigationPendingBar />
     <Suspense fallback={<PageSkeleton />}>
-      <Outlet context={context} />
+      <Outlet />
     </Suspense>
   </>
 )

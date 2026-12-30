@@ -1,6 +1,7 @@
 import { Box, Portal, Toast, Toaster, createToaster } from '@chakra-ui/react'
 import { PropsWithChildren, createContext, useContext, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
+import { reportAppError } from '~utils/app-errors'
 
 type ToastContextValue = ReturnType<typeof createToaster>
 
@@ -44,6 +45,8 @@ type ToastOptionsInput = ToastOptions & {
   status?: ToastOptions['type']
   isClosable?: boolean
   duration?: ToastOptions['duration'] | null
+  /** `false` for an error toast where nothing in the app failed, such as a lost connection: it is not reported. */
+  appFailure?: boolean
 }
 
 type ToastFn = ((options: ToastOptionsInput) => ReturnType<ToastContextValue['create']>) & {
@@ -59,18 +62,23 @@ export const useToast = (): ToastFn => {
     throw new Error('useToast must be used within a ToastProvider')
   }
   const toast = ((options: ToastOptionsInput) => {
-    const { status, isClosable, duration, ...rest } = options
+    const { status, isClosable, duration, appFailure = true, ...rest } = options
+    // Zag throws on a toast without a type, and with no boundary above it the whole page goes blank
+    const type = rest.type ?? status ?? 'info'
+    if (type === 'error' && appFailure) reportAppError()
     return toaster.create({
       ...rest,
-      // Zag throws on a toast without a type, and with no boundary above it the whole page goes blank
-      type: rest.type ?? status ?? 'info',
+      type,
       closable: rest.closable ?? isClosable,
       duration: duration === null ? Infinity : duration,
     })
   }) as ToastFn
   toast.close = (id?: string) => toaster.dismiss(id)
   toast.closeAll = () => toaster.dismiss()
-  toast.update = (id: string, options: Partial<ToastOptions>) => toaster.update(id, options)
+  toast.update = (id: string, options: Partial<ToastOptions>) => {
+    if (options.type === 'error') reportAppError()
+    toaster.update(id, options)
+  }
   toast.isActive = (id?: string) => Boolean(id && toaster.getVisibleToasts().some((toastItem) => toastItem.id === id))
   return toast
 }

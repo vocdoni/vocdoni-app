@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { VocdoniApiError } from '@vocdoni/api-client'
 import type { ReactNode } from 'react'
+import { toVoteRows } from '~utils/vote-state'
 import { QueryKeys } from './keys'
 import {
   resultsStaleTime,
@@ -10,6 +11,7 @@ import {
   useDeleteDraft,
   useInvalidateVotes,
   useOrganizationVotes,
+  useVotesCount,
   useVotesResults,
 } from './votes'
 
@@ -99,6 +101,55 @@ describe('useOrganizationVotes refresh', () => {
     const { queryClient } = setup(() => useCensusVotes('g1'))
 
     expect(observerOptions(queryClient)).toMatchObject({ staleTime: 30_000, refetchInterval: false })
+  })
+})
+
+describe('useVotesCount', () => {
+  // The list API: pages of at most 100, drafts included, with the total on every page
+  const serve = (total: number) =>
+    client.elections.list.mockImplementation(async ({ page: at, limit }: { page: number; limit: number }) => ({
+      processes: Array.from({ length: Math.min(limit, total - (at - 1) * limit) }, (_, i) => ({
+        id: `${(at - 1) * limit + i}`,
+        questions: [],
+        published: i % 2 === 0,
+      })),
+      pagination: { totalItems: total, nextPage: at * limit < total ? at + 1 : null },
+    }))
+  const limits = () => client.elections.list.mock.calls.map(([{ limit }]) => limit)
+
+  it('counts what the votes page lists under "All", from one item', async () => {
+    serve(130)
+    const count = setup(useVotesCount)
+    await waitFor(() => expect(count.result.current.data).toBe(130))
+    expect(limits()).toEqual([1])
+
+    const list = setup(useOrganizationVotes)
+    await waitFor(() => expect(toVoteRows(list.result.current.data ?? [], new Date())).toHaveLength(130))
+  })
+
+  it('reads one item again, not the list, when a draft save makes the votes stale', async () => {
+    serve(3)
+    const { result } = setup(() => ({ count: useVotesCount(), invalidate: useInvalidateVotes() }))
+    await waitFor(() => expect(result.current.count.data).toBe(3))
+
+    serve(4)
+    await act(async () => result.current.invalidate())
+
+    await waitFor(() => expect(result.current.count.data).toBe(4))
+    expect(limits()).toEqual([1, 1])
+  })
+
+  it('follows the list wherever that is read', async () => {
+    serve(3)
+    const { result, queryClient } = setup(() => ({ count: useVotesCount(), list: useOrganizationVotes() }))
+    await waitFor(() => expect(result.current.count.data).toBe(3))
+    await waitFor(() => expect(result.current.list.data).toHaveLength(3))
+
+    serve(5)
+    await act(() => queryClient.refetchQueries({ queryKey: QueryKeys.organization.votes('0xorg'), exact: true }))
+
+    await waitFor(() => expect(result.current.count.data).toBe(5))
+    expect(limits().filter((limit) => limit === 1)).toHaveLength(1)
   })
 })
 

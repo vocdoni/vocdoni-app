@@ -3,6 +3,20 @@
     "subtitle": "Actualitza les dades del teu compte i la informació personal",
     "title": "Informació del compte"
   },
+  "account_menu": {
+    "appearance": "Aparença",
+    "automatic": "Automàtic",
+    "button": "Compte: perfil, idioma, aparença i sortir",
+    "dark": "Fosc",
+    "language": "Idioma",
+    "language_back": "Idioma. Torna al compte",
+    "light": "Clar",
+    "privacy": "Privadesa",
+    "profile": "El meu compte",
+    "sign_out": "Tanca la sessió",
+    "terms": "Condicions del servei",
+    "title": "Compte"
+  },
   "actions": {
     "cancel": "Cancel·la",
     "confirm": "Confirma",
@@ -16,7 +30,6 @@
     "save_changes": "Desa els canvis",
     "view_active_votes": "Mostra les votacions actives"
   },
-  "add_new_org": "Afegeix una nova organització",
   "already_member": "Ja tens un compte?",
   "alt": {
     "images": {
@@ -24,7 +37,6 @@
       "organization_logo": "Logotip de l'organització"
     }
   },
-  "appearance": "Aparença",
   "aside": {
     "anonymous_receipt_gone": "El teu comprovant es va mostrar en votar i no es pot recuperar."
   },
@@ -291,8 +303,6 @@
     },
     "terms_acceptance": "He llegit i accepto els <2>Termes i Condicions</2> i la <6>Política de Privacitat.</6>"
   },
-  "current": "Actual",
-  "dark": "Fosc",
   "dashboard": {
     "actions": {
       "reset_form": "Restableix el formulari",
@@ -470,6 +480,29 @@
     "description": "Crea, gestiona i integra eleccions segures i verificables d'extrem a extrem amb Vocdoni. Una plataforma flexible perquè organitzacions, governs i desenvolupadors impulsin la votació digital i la presa de decisions de confiança.",
     "title": "Vocdoni | Infraestructura de votació segura i verificable"
   },
+  "help": {
+    "ask_name": "Abans d'enviar-ho, com et dius?",
+    "book_call": "Programa una trucada",
+    "confirmation": "Gràcies. Hem rebut el missatge i et responem a {{email}}.",
+    "confirmation_generic": "Gràcies. Hem rebut el missatge i et responem per correu.",
+    "error": "Ho sentim, no hem pogut enviar el teu missatge. Torna-ho a provar.",
+    "greeting": "Hola, {{name}}. Explica'ns què necessites en un sol missatge i et responem per correu.",
+    "greeting_no_name": "Hola. Explica'ns què necessites en un sol missatge i et responem per correu.",
+    "message_label": "El teu missatge",
+    "name_label": "El teu nom",
+    "not_now": "Ara no",
+    "nudge_text": "Escriu-nos i et responem per correu.",
+    "nudge_title": "Necessites ajuda?",
+    "placeholder": "Escriu el teu missatge…",
+    "retry": "Torna-ho a provar",
+    "row_nudge": "Ajuda. Necessites ajuda?",
+    "send": "Envia",
+    "send_another": "Envia'n un altre",
+    "sent": "Missatge enviat",
+    "subtitle": "Et responem per correu",
+    "talk": "Prefereixes parlar?",
+    "title": "Ajuda de Vocdoni"
+  },
   "home": {
     "support": {
       "btn_watch": "Programa una trucada"
@@ -622,7 +655,6 @@
   "layout": {
     "legal_notice": "Per garantir un vot segur, verificable i transparent, <strong>{{orgName}}</strong> utilitza la plataforma Vocdoni, que protegeix en tot moment la privacitat de les persones participants. Més informació a"
   },
-  "light": "Clar",
   "link": {
     "discord": "Enllaç al Discord de Vocdoni",
     "github": "Enllaç al Github de Vocdoni",
@@ -1588,22 +1620,24 @@
     "selector_label": "Nombre de membres"
   },
   "menu": {
+    "brand_home": "Vocdoni, inici",
     "close": "Tanca el menú",
-    "collapse": "Contraure menú",
     "create": "Crear Procés",
     "dashboard": "Dashboard",
-    "expand": "Expandir menú",
+    "help": "Ajuda",
+    "hide": "Amaga el menú",
+    "home": "Inici",
     "login": "Iniciar sessió",
-    "open": "Obre menú",
-    "title": "Menú"
+    "main": "Navegació principal",
+    "open": "Obre el menú",
+    "organization_team": "Entitat i equip",
+    "show": "Mostra el menú",
+    "title": "Menú",
+    "votes": "Votacions"
   },
   "name": "Nom",
   "navigation": {
     "breadcrumb": "Ruta de navegació"
-  },
-  "need_help": {
-    "description": "Necessites ajuda amb el teu primer procés de votació? Mira aquest tutorial o programa una trucada.",
-    "title": "Primers passos"
   },
   "new_organization": {
     "description1": "Abans de començar a crear el teu procés de votació, <span>has de crear una organització</span>, és gratuït. Amb una organització, podràs crear una àmplia gamma d'eleccions i donar veu als membres de la teva comunitat.",
@@ -1658,7 +1692,6 @@
     "create_org": "Crear organització",
     "create_org_failed": "No s'ha pogut crear l'organització",
     "create_org_success": "Organització creada correctament",
-    "dashboard": "Tauler de control",
     "date_format": "d MMM y",
     "elections": "Votacions",
     "elections_list": "Processos de votació",
@@ -1677,6 +1710,15 @@
     "unavailable_description": "Alguna cosa ha fallat en llegir les teves organitzacions. Sol ser temporal: torna-ho a provar.",
     "unavailable_retry": "Torna-ho a provar",
     "unavailable_title": "No hem pogut carregar les teves organitzacions"
+  },
+  "organization_menu": {
+    "create": "Crea una entitat nova",
+    "members_one": "<figure>{{count, number}}</figure> membre",
+    "members_many": "<figure>{{count, number}}</figure> membres",
+    "members_other": "<figure>{{count, number}}</figure> membres",
+    "new": "Entitat nova",
+    "switch": "Canvia d'entitat",
+    "title": "Les teves entitats"
   },
   "organization_settings": {
     "phone_support": {
@@ -1701,7 +1743,6 @@
     },
     "title": "Configuració de {{organization}}"
   },
-  "organizations": "Organitzacions ({{ numOrgs }})",
   "other_details": "Altres detalls",
   "pagination": {
     "next": "Pàgina següent",
@@ -1759,8 +1800,6 @@
     "special_needs": "Necessites ajuda o alguna cosa específica? Programa una trucada."
   },
   "please_check_email_to_verify": "Si us plau, comprova el teu correu electrònic per verificar el teu compte.",
-  "preferences": "Preferències",
-  "privacy_policy": "Política de Privacitat",
   "process": {
     "anonymity": {
       "anonymous": {
@@ -2402,12 +2441,7 @@
   "role_selector": {
     "selector_label": "Rol"
   },
-  "section": {
-    "help": "Ajuda",
-    "platform": "Plataforma"
-  },
   "send_invitation": "Envia una invitació",
-  "settings": "Configuració",
   "shared_census": {
     "instructions": {
       "identification": "Et demanarem la teva identificació. Després, podràs emetre el teu vot de forma segura.",
@@ -2432,35 +2466,6 @@
   "signup_title": "Crea un compte",
   "start_time": "Hora d'inici",
   "support": "Suport",
-  "support_chat": {
-    "ask_name": "Abans d'enviar-ho, com et dius?",
-    "book_call": "Programa una trucada",
-    "close_label": "Tanca el xat de suport",
-    "confirmation": "Gràcies, {{name}}! Hem rebut el teu missatge i et respondrem a {{email}} tan aviat com sigui possible.",
-    "confirmation_generic": "Gràcies! Hem rebut el teu missatge i et respondrem per correu electrònic tan aviat com sigui possible.",
-    "confirmation_no_name": "Gràcies! Hem rebut el teu missatge i et respondrem a {{email}} tan aviat com sigui possible.",
-    "contact_options": "Prefereixes parlar? També pots programar una trucada amb el nostre equip o escriure'ns per WhatsApp.",
-    "error": "Ho sentim, no hem pogut enviar el teu missatge. Torna-ho a provar.",
-    "greeting": "Hola, {{name}}! Et donem la benvinguda al suport de Vocdoni.",
-    "greeting_intro": "Si necessites ajuda amb la plataforma, vols saber com iniciar una votació, tens una petició sobre un procés de votació o necessites suport, descriu-ho en un únic missatge aquí sota i et respondrem per correu electrònic.",
-    "greeting_no_name": "Hola! Et donem la benvinguda al suport de Vocdoni.",
-    "header_subtitle": "Et respondrem per correu electrònic",
-    "header_title": "Suport de Vocdoni",
-    "input_placeholder": "Descriu la teva sol·licitud…",
-    "launcher_label": "Obre el xat de suport",
-    "messages_label": "Conversa de suport",
-    "new_request": "Nova sol·licitud",
-    "new_request_prompt": "En què més et podem ajudar?",
-    "retry": "Torna-ho a provar",
-    "send_hint": "Quan acabis, envia el missatge amb el botó d'enviar o {{shortcut}}.",
-    "send_label": "Envia el missatge",
-    "sent_status": "Sol·licitud enviada, et respondrem per correu electrònic",
-    "teaser": "Necessites ajuda?",
-    "teaser_dismiss": "Descarta",
-    "whatsapp": "Parla per WhatsApp"
-  },
-  "switch_organization": "Canvia d'organització",
-  "system": "Sistema",
   "team": {
     "actions": {
       "cancel_invitation": "Cancel·la la invitació",
@@ -2501,7 +2506,6 @@
     },
     "title": "Equip"
   },
-  "terms_of_service": "Termes del Servei",
   "testimonials": {
     "afa_collserola": {
       "position": "Vocal de la Junta",
@@ -2613,8 +2617,6 @@
     "read_less": "Llegeix menys",
     "read_more": "Llegeix més"
   },
-  "user_menu": "Menú d'usuari",
-  "user_settings": "Configuració de l'usuari",
   "validation": {
     "required": "Aquest camp és obligatori"
   },
@@ -3639,7 +3641,6 @@
   "voting_link": {
     "title": "Enllaç de votació"
   },
-  "voting_processes": "Processos de votació",
   "wallet": {
     "balance": "Saldo",
     "balance_note": "Crèdit prepagat, sense IVA. La publicació d'un procés de votació de pagament es cobra d'aquest saldo.",

@@ -7,6 +7,7 @@ import { api, ApiEndpoints, ApiParams, isClientError } from '~components/Auth/ap
 import { useLogin, useRegister, useVerifyMail } from '~components/Auth/authQueries'
 import { clearOAuthStorage } from '~components/Auth/oauthStorage'
 import { OAUTH_ERROR_TOAST_ID, OAUTH_LINK_REQUIRED_TOAST_ID, OAUTH_LINKED_TOAST_ID } from '~components/Auth/oauthToasts'
+import { clearHelpDrafts } from '~components/Dashboard/Shell/helpDraft'
 import { clearMemberDraft } from '~components/Memberbase/Members/memberDraft'
 import { useToast } from '~components/Toast'
 import { useApiClient } from '~src/providers/ApiClientProvider'
@@ -161,6 +162,7 @@ export const useAuthProvider = () => {
     // Drops what the wallet-based Google sign-in left in storage.
     clearOAuthStorage()
     clearMemberDraft()
+    clearHelpDrafts()
     sdkLogout()
     // Wipe the query cache so a different account logging in afterwards doesn't inherit the
     // previous user's profile (the profile key is static). Without this, e.g. an integrator's

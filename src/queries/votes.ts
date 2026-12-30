@@ -45,7 +45,7 @@ export const useOrganizationVotes = ({
     // a moment ago shows at once. Filters are child routes of the same mounted page, so they never refetch.
     staleTime,
     refetchInterval,
-    queryFn: async ({ signal }) => {
+    queryFn: async ({ signal, client: queryClient }) => {
       if (!address) throw new Error('Cannot list votes with no organization address selected')
       const processes: VotingProcessResponse[] = []
       let page: number | null = 1
@@ -54,10 +54,29 @@ export const useOrganizationVotes = ({
         signal.throwIfAborted()
         const response = await client.elections.list({ orgAddress: address, page, limit: VOTES_PAGE_LIMIT })
         processes.push(...response.processes)
+        // The list on screen and the count beside it (useVotesCount) say the same
+        queryClient.setQueryData(QueryKeys.organization.votesCount(address), response.pagination.totalItems)
         const next: number | null = response.pagination.nextPage
         page = next && next > page ? next : null
       }
       return processes
+    },
+  })
+}
+
+/** How many votes the organization has, drafts included: the total of a one-item page, not the whole list. */
+export const useVotesCount = () => {
+  const { client } = useApiClient()
+  const { organization } = useOrganization()
+  const address = organization?.address
+
+  return useQuery({
+    queryKey: QueryKeys.organization.votesCount(address),
+    enabled: !!address,
+    queryFn: async () => {
+      if (!address) throw new Error('Cannot count votes with no organization address selected')
+      const { pagination } = await client.elections.list({ orgAddress: address, page: 1, limit: 1 })
+      return pagination.totalItems
     },
   })
 }

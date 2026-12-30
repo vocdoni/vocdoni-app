@@ -36,7 +36,7 @@ dashboard of your organization.
 inside the form says "Wrong email or password", stays until you edit a field, and the button returns to normal; a
 silent spinner is a fail (regression, #1531).
 
-**A6. Log out, and come back to the page you wanted.** `smoke` Signed in, user menu → "Logout": you are signed out.
+**A6. Log out, and come back to the page you wanted.** `smoke` Signed in, account menu → "Sign out": you are signed out.
 Open `<app>/en/admin/memberbase` directly: you get the sign-in page, and signing in takes you to the memberbase,
 not the dashboard home.
 
@@ -45,7 +45,7 @@ reset link". Toast "Recovery email sent" and a reset form; open the emailed link
 (it must not bounce to the dashboard: regression, #1531), set a new password → "Reset Password". Toast "Password
 reset successful", and the new password signs in.
 
-**A8. Change the password.** `full` User menu → "User settings" → the edit button beside "Password" → "Change
+**A8. Change the password.** `full` Account menu → "My account" → the edit button beside "Password" → "Change
 password". A wrong current password gives "Failed to update password"; the right one and a new password →
 "Save Password" give "Password updated successfully", and only the new password signs in afterwards.
 
@@ -55,7 +55,7 @@ manager → "Send invitation". Toast "Invitation sent successfully!" with "Email
 on the sign-in page, and B signs in to A's organization.
 
 **A10. Invite an existing account.** `full` Invite C as viewer. C's link shows the toast "Invitation accepted" with
-"You can now sign in"; once signed in, C sees A's organization (user menu → "Switch organization" if C has more
+"You can now sign in"; once signed in, C sees A's organization (the organization button → A's, if C has more
 than one) with read-only access.
 
 **A11. Resend and cancel an invitation.** `full` Invite a fresh address, then from its row "Resend Invitation":

@@ -18,9 +18,10 @@ export const LocalStorageKeys = {
 } as const
 
 export const SessionStorageKeys = {
-  // Suppressed per browser session, so a returning user sees the "Do you need
-  // help?" nudge again on their next visit rather than never again.
-  SupportChatTeaserDismissed: 'support.chat.teaser.dismissed',
+  // "Not now" on the help nudge: per browser session, so a later visit nudges again.
+  HelpNudgeDismissed: 'support.chat.teaser.dismissed',
+  // The help message being written, one per organization (its address is appended).
+  HelpDraft: 'help.draft',
   // The auth vertical (`?type=`) for the visit, so the branding survives navigations that drop
   // the query string — see `~components/Auth/vertical/useAuthVertical`.
   AuthVertical: 'auth.vertical',

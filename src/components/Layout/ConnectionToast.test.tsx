@@ -75,6 +75,7 @@ describe('ConnectionToastProvider', () => {
             type: 'error',
             duration: null,
             isClosable: false,
+            appFailure: false,
           })
         )
       })

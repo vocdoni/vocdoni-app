@@ -62,7 +62,8 @@ export function CookieConsent() {
       transform='translateX(-50%)'
       w='[calc(100% - {sizes.8})]'
       maxW='cookies-consent'
-      zIndex='top'
+      // Under the overlay layers: over an open one it could not be used, and a tap on it would reach the row beneath
+      zIndex='banner'
       flexDirection={{ base: 'column', md: 'row' }}
       alignItems={{ base: 'stretch', md: 'center' }}
       justifyContent='space-between'

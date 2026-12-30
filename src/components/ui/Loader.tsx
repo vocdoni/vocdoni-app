@@ -28,9 +28,12 @@ export const PageLoader = ({ children, ...props }: PageLoaderProps) => {
 
 export type ListLoaderProps = Omit<ProgressRootProps, 'value' | 'size' | 'colorPalette' | 'variant'>
 
+// A literal style prop next to a spread of all the style props overflows TypeScript (TS2590), so it is typed once and spread.
+const listBar: ProgressRootProps = { value: null, size: 'xs', colorPalette: 'gray', w: 'full' }
+
 /** A list, table or block of a page that is fetching: a thin grey indeterminate bar across its width. */
 export const ListLoader = (props: ListLoaderProps) => (
-  <Progress.Root value={null} size='xs' colorPalette='gray' w='full' {...props}>
+  <Progress.Root {...listBar} {...props}>
     <Progress.Track>
       <Progress.Range />
     </Progress.Track>

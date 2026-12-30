@@ -1,7 +1,7 @@
 import { fireEvent } from '@testing-library/react'
 import { UNSAFE_ErrorResponseImpl as ErrorResponseImpl } from 'react-router'
-import { DashboardLayoutContext } from './DashboardLayoutContext'
 import RouteErrorComponent, { ErrorView } from './Error'
+import { ShellProvider } from '~components/Dashboard/Shell/ShellProvider'
 import { VochainNotFoundError } from '~src/legacy/vochain-archive'
 import { Routes } from '~src/router/routes'
 import { createTestI18n, render, screen } from '~src/test-utils'
@@ -166,9 +166,9 @@ describe('ErrorView', () => {
     unmount()
 
     render(
-      <DashboardLayoutContext.Provider value={{ reduced: false }}>
+      <ShellProvider>
         <RouteErrorComponent />
-      </DashboardLayoutContext.Provider>,
+      </ShellProvider>,
       { i18nInstance }
     )
     expect(depth()).toBe(plain + 1)

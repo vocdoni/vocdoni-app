@@ -37,6 +37,31 @@ export const textStyles = defineTextStyles({
       letterSpacing: 'heading.page',
     },
   },
+  // The name that says whose frame this is (the selected organization): 15px below `lg`, 13.5px from it.
+  'identity-name': {
+    value: {
+      fontSize: { base: 'item', lg: 'control' },
+      lineHeight: { base: 'short', lg: 'stacked' },
+      fontWeight: 'medium-plus',
+    },
+  },
+  // An identity in a list, on a phone, a tablet and from `lg`: its name (or an action's among them) and the note under
+  // it. The title has no weight: the row's recipe sets it, and a style prop would beat the recipe's.
+  'identity-title': {
+    value: {
+      fontSize: { base: 'lg', md: 'md', lg: 'control' },
+      lineHeight: { base: 'short', lg: 'stacked' },
+    },
+  },
+  'identity-note': {
+    value: {
+      fontSize: { base: 'md', md: 'xs-plus', lg: 'xs' },
+      lineHeight: { base: 'short', lg: 'stacked' },
+      fontWeight: 'normal',
+    },
+  },
+  // A count at the end of a row: figures in regular weight, whatever the row's own.
+  count: { value: { fontFamily: 'figure', fontSize: 'xs', letterSpacing: 'none', fontWeight: 'normal' } },
   // A control's text. The line height is that of Chakra's `sm` style, which its control recipes read. No weight:
   // typed values and option labels are regular; buttons and field labels set 550 in their recipes.
   control: { value: { fontSize: 'control', lineHeight: 'moderate' } },
@@ -49,9 +74,10 @@ export const textStyles = defineTextStyles({
   'control-input': { value: { fontSize: { base: 'lg', md: 'md', lg: 'control' }, lineHeight: 'moderate' } },
   // A filter chip: 14px up to `lg`.
   'control-chip': { value: { fontSize: { base: 'md', lg: 'control' }, lineHeight: 'moderate' } },
-  // A tab's label: 15px up to `lg`, in the body's tracking.
+  // A tab's label and a navigation row's: 15px up to `lg`, in the body's tracking. `md` is set too, or a button size's
+  // own 14px would win there.
   'control-tab': {
-    value: { fontSize: { base: 'item', lg: 'control' }, lineHeight: 'moderate', letterSpacing: 'body' },
+    value: { fontSize: { base: 'item', md: 'item', lg: 'control' }, lineHeight: 'moderate', letterSpacing: 'body' },
   },
   // Numerals, dates, counts and codes, in the mono family at the small size.
   figure: { value: { fontFamily: 'figure', fontSize: 'xs', letterSpacing: 'none' } },

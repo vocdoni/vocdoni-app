@@ -26,6 +26,7 @@ import {
   LuCircleStop,
   LuClock,
   LuCopy,
+  LuCreditCard,
   LuEllipsis,
   LuExternalLink,
   LuEye,
@@ -51,6 +52,8 @@ import {
   LuMenu,
   LuMessageCircle,
   LuMessagesSquare,
+  LuMonitor,
+  LuMoon,
   LuNetwork,
   LuPalette,
   LuPanelLeft,
@@ -68,7 +71,9 @@ import {
   LuShieldCheck,
   LuSmartphone,
   LuSparkles,
+  LuSquareCheck,
   LuStrikethrough,
+  LuSun,
   LuTag,
   LuTerminal,
   LuText,
@@ -82,7 +87,6 @@ import {
   LuUserPen,
   LuUserPlus,
   LuUsers,
-  LuVote,
   LuX,
   LuZap,
 } from 'react-icons/lu'
@@ -130,6 +134,11 @@ export const DragHandleIcon = LuGripVertical
 export const MenuIcon = LuMenu
 export const SidebarIcon = LuPanelLeft
 
+// Appearance
+export const SystemThemeIcon = LuMonitor
+export const LightThemeIcon = LuSun
+export const DarkThemeIcon = LuMoon
+
 // Status and feedback
 export const CheckIcon = LuCheck
 export const ErrorIcon = LuCircleAlert
@@ -139,6 +148,7 @@ export const SuccessIcon = LuCircleCheckBig
 export const WarningIcon = LuTriangleAlert
 
 // Menus and sections
+export const BillingIcon = LuCreditCard
 export const CalendarIcon = LuCalendar
 export const ChatIcon = LuMessageCircle
 export const ClockIcon = LuClock
@@ -173,7 +183,7 @@ export const UnlinkIcon = LuUnlink
 export const UserCheckIcon = LuUserCheck
 export const UserCogIcon = LuUserCog
 export const UsersIcon = LuUsers
-export const VoteIcon = LuVote
+export const VoteIcon = LuSquareCheck
 export const ProfileIcon = LuUserPen
 
 // Text editor

@@ -1,24 +1,9 @@
-import {
-  Box,
-  Button,
-  Flex,
-  FieldRoot as FormControl,
-  FieldLabel as FormLabel,
-  Icon,
-  MenuContent,
-  MenuItem,
-  MenuPositioner,
-  MenuRoot,
-  MenuTrigger,
-  Text,
-} from '@chakra-ui/react'
+import { Button, Icon, MenuContent, MenuItem, MenuPositioner, MenuRoot, MenuTrigger } from '@chakra-ui/react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CheckIcon, ChevronDownIcon, ChevronUpIcon, LanguageIcon } from '~theme/icons'
-import { Select } from '~components/Form/Select'
+import { ChevronDownIcon, ChevronUpIcon, LanguageIcon } from '~theme/icons'
 import { navigateToPublicLanguage, usePublicLanguageRouting } from '~i18n/usePublicLanguageRouting'
 import { useLanguagesEnv } from '~src/app-env'
-import { languagesListSelectStyles } from '~theme/selectStyles'
 
 export const navigateToLanguage = (
   language: string,
@@ -110,79 +95,5 @@ export const LanguagesMenu = ({ publicLanguageLinks, ...props }: { publicLanguag
         </MenuContent>
       </MenuPositioner>
     </MenuRoot>
-  )
-}
-interface LanguageOption {
-  value: string
-  label: string
-}
-
-const LanguageOptionLabel = ({
-  label,
-  isSelected,
-  context,
-}: {
-  label: string
-  isSelected: boolean
-  context?: string
-}) => (
-  <Flex alignItems='center' gap='2' w='full' px='1'>
-    {context === 'menu' && (
-      <Box w='4' display='flex' alignItems='center' justifyContent='center'>
-        {isSelected && <Icon as={CheckIcon} boxSize='icon.sm' />}
-      </Box>
-    )}
-    <Text w='full'>{label}</Text>
-  </Flex>
-)
-
-export const LanguageListDashboard = ({ ...props }) => {
-  const { t, i18n } = useTranslation()
-  const { navigateToLanguage } = usePublicLanguageRouting()
-
-  const languages = useLanguagesEnv()
-  const languageOptions: LanguageOption[] = Object.entries(languages)
-    .map(([key, label]) => ({
-      value: key,
-      label,
-    }))
-    // Sort by code, not label, so non-Latin native names (e.g. Greek 'Ελληνικά')
-    // collate within the alphabet instead of being pushed to the end.
-    .sort((a, b) => a.value.localeCompare(b.value))
-
-  const selectedLanguage = languageOptions.find((opt) => opt.value === i18n.language)
-  const longestLabelLength = languageOptions.reduce((max, opt) => Math.max(max, opt.label.length), 0)
-
-  return (
-    <FormControl w='full' display='flex' justifyContent='space-between' alignItems='center' flexDir='row' {...props}>
-      <FormLabel fontSize='sm' m='0'>
-        {t('form.select_language', { defaultValue: 'Language' })}
-      </FormLabel>
-
-      <Select
-        options={languageOptions}
-        value={selectedLanguage}
-        onChange={(option: LanguageOption | null) => {
-          if (option) {
-            void navigateToLanguage(option.value)
-          }
-        }}
-        isClearable={false}
-        isSearchable={false}
-        size='sm'
-        placeholder={t('form.choose_an_option', { defaultValue: 'Choose an option' })}
-        menuPlacement='top'
-        formatOptionLabel={(option: LanguageOption, meta) => (
-          // Compare against the active (hook) i18n language so the checkmark
-          // follows in-place language switches, not the base i18n instance.
-          <LanguageOptionLabel
-            label={option.label}
-            isSelected={option.value === i18n.language}
-            context={meta.context}
-          />
-        )}
-        chakraStyles={languagesListSelectStyles(longestLabelLength)}
-      />
-    </FormControl>
   )
 }

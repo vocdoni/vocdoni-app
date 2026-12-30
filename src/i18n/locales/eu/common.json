@@ -3,6 +3,20 @@
     "subtitle": "Eguneratu zure kontuko datuak eta informazio pertsonala",
     "title": "Kontuaren informazioa"
   },
+  "account_menu": {
+    "appearance": "Itxura",
+    "automatic": "Automatikoa",
+    "button": "Kontua: profila, hizkuntza, itxura eta saioa amaitzea",
+    "dark": "Iluna",
+    "language": "Hizkuntza",
+    "language_back": "Hizkuntza. Itzuli kontura",
+    "light": "Argia",
+    "privacy": "Pribatutasuna",
+    "profile": "Nire kontua",
+    "sign_out": "Amaitu saioa",
+    "terms": "Zerbitzuaren baldintzak",
+    "title": "Kontua"
+  },
   "actions": {
     "cancel": "Utzi",
     "confirm": "Berretsi",
@@ -16,7 +30,6 @@
     "save_changes": "Gorde aldaketak",
     "view_active_votes": "Ikusi bozketa aktiboak"
   },
-  "add_new_org": "Gehitu erakunde berri bat",
   "already_member": "Baduzu kontua?",
   "alt": {
     "images": {
@@ -24,7 +37,6 @@
       "organization_logo": "Erakundearen logotipoa"
     }
   },
-  "appearance": "Itxura",
   "aside": {
     "anonymous_receipt_gone": "Zure egiaztagiria bozkatu zenuenean erakutsi zen, eta ezin da berreskuratu."
   },
@@ -286,8 +298,6 @@
     },
     "terms_acceptance": "<2>Erabilera-baldintzak</2> eta <6>Pribatutasun-politika</6> irakurri eta onartzen ditut."
   },
-  "current": "Egungoa",
-  "dark": "Iluna",
   "dashboard": {
     "actions": {
       "reset_form": "Berrezarri inprimakia",
@@ -465,6 +475,29 @@
     "description": "Sortu, kudeatu eta integratu hauteskunde seguruak eta muturretik muturrera egiaztagarriak Vocdonirekin. Plataforma malgua erakunde, gobernu eta garatzaileentzat, konfiantzazko boto-emate digitala eta erabakiak hartzea bultzatzeko.",
     "title": "Vocdoni | Boto-emate azpiegitura segurua eta egiaztagarria"
   },
+  "help": {
+    "ask_name": "Bidali aurretik, nola duzu izena?",
+    "book_call": "Programatu dei bat",
+    "confirmation": "Eskerrik asko. Zure mezua jaso dugu eta {{email}} helbidera erantzungo dizugu.",
+    "confirmation_generic": "Eskerrik asko. Zure mezua jaso dugu eta posta elektronikoz erantzungo dizugu.",
+    "error": "Barkatu, ezin izan dugu zure mezua bidali. Saiatu berriro.",
+    "greeting": "Kaixo, {{name}}. Azaldu mezu bakar batean zer behar duzun eta posta elektronikoz erantzungo dizugu.",
+    "greeting_no_name": "Kaixo. Azaldu mezu bakar batean zer behar duzun eta posta elektronikoz erantzungo dizugu.",
+    "message_label": "Zure mezua",
+    "name_label": "Zure izena",
+    "not_now": "Orain ez",
+    "nudge_text": "Idatzi eta posta elektronikoz erantzungo dizugu.",
+    "nudge_title": "Laguntza behar duzu?",
+    "placeholder": "Idatzi zure mezua…",
+    "retry": "Saiatu berriro",
+    "row_nudge": "Laguntza. Laguntza behar duzu?",
+    "send": "Bidali",
+    "send_another": "Bidali beste bat",
+    "sent": "Mezua bidali da",
+    "subtitle": "Posta elektronikoz erantzuten dugu",
+    "talk": "Nahiago duzu hitz egin?",
+    "title": "Vocdoniren laguntza"
+  },
   "home": {
     "support": {
       "btn_watch": "Antolatu dei bat"
@@ -617,7 +650,6 @@
   "layout": {
     "legal_notice": "Boto seguru, egiaztagarri eta gardena bermatzeko, <strong>{{orgName}}</strong> erakundeak Vocdoni plataforma erabiltzen du, parte-hartzaileen pribatutasuna une oro babesten duena. Informazio gehiago hemen"
   },
-  "light": "Argia",
   "link": {
     "discord": "Vocdoniren Discord-eko esteka",
     "github": "Vocdoniren GitHub-eko esteka",
@@ -1485,22 +1517,24 @@
     "selector_label": "Kide-kopurua"
   },
   "menu": {
+    "brand_home": "Vocdoni, hasiera",
     "close": "Itxi menua",
-    "collapse": "Tolestu menua",
     "create": "Sortu prozesua",
     "dashboard": "Panela",
-    "expand": "Zabaldu menua",
+    "help": "Laguntza",
+    "hide": "Ezkutatu menua",
+    "home": "Hasiera",
     "login": "Hasi saioa",
+    "main": "Nabigazio nagusia",
     "open": "Ireki menua",
-    "title": "Menua"
+    "organization_team": "Erakundea eta taldea",
+    "show": "Erakutsi menua",
+    "title": "Menua",
+    "votes": "Bozketak"
   },
   "name": "Izena",
   "navigation": {
     "breadcrumb": "Nabigazio-bidea"
-  },
-  "need_help": {
-    "description": "Laguntza behar duzu zure lehen bozketa-prozesuarekin? Ikusi tutorial hau edo antolatu dei bat.",
-    "title": "Lehen urratsak"
   },
   "new_organization": {
     "description1": "Konfiguratu zure <span>erakundea doan</span> eta hasi bozketa-prozesuak sortzen zure komunitatearekin elkarreragiteko.",
@@ -1555,7 +1589,6 @@
     "create_org": "Sortu erakundea",
     "create_org_failed": "Errorea erakundea sortzean",
     "create_org_success": "Erakundea behar bezala sortu da",
-    "dashboard": "Panela",
     "date_format": "y MMM d",
     "elections": "Bozketak",
     "elections_list": "Bozketa-prozesuak",
@@ -1574,6 +1607,14 @@
     "unavailable_description": "Arazo bat gertatu da zure erakundeak irakurtzean. Normalean aldi baterakoa izaten da; saiatu berriro.",
     "unavailable_retry": "Saiatu berriro",
     "unavailable_title": "Ezin izan dira zure erakundeak kargatu"
+  },
+  "organization_menu": {
+    "create": "Sortu erakunde berri bat",
+    "members_one": "<figure>{{count, number}}</figure> kide",
+    "members_other": "<figure>{{count, number}}</figure> kide",
+    "new": "Erakunde berria",
+    "switch": "Aldatu erakundea",
+    "title": "Zure erakundeak"
   },
   "organization_settings": {
     "phone_support": {
@@ -1598,7 +1639,6 @@
     },
     "title": "{{organization}} konfigurazioa"
   },
-  "organizations": "Erakundeak ({{ numOrgs }})",
   "other_details": "Bestelako xehetasunak",
   "pagination": {
     "next": "Hurrengo orrialdea",
@@ -1656,8 +1696,6 @@
     "special_needs": "Laguntza edo zerbait espezifikoa behar duzu? Antolatu dei bat."
   },
   "please_check_email_to_verify": "Mesedez, begiratu zure posta elektronikoa kontua egiaztatzeko",
-  "preferences": "Hobespenak",
-  "privacy_policy": "Pribatutasun-politika",
   "process": {
     "anonymity": {
       "anonymous": {
@@ -2286,12 +2324,7 @@
   "role_selector": {
     "selector_label": "Rola"
   },
-  "section": {
-    "help": "Laguntza",
-    "platform": "Plataforma"
-  },
   "send_invitation": "Bidali gonbidapena",
-  "settings": "Ezarpenak",
   "shared_census": {
     "instructions": {
       "identification": "Identifikatzeko eskatuko dizugu. Ondoren, modu seguruan eman ahal izango duzu zure botoa.",
@@ -2316,35 +2349,6 @@
   "signup_title": "Izen-ematea",
   "start_time": "Hasiera-ordua",
   "support": "Laguntza",
-  "support_chat": {
-    "ask_name": "Bidali aurretik — nola duzu izena?",
-    "book_call": "Deia programatu",
-    "close_label": "Itxi laguntza-txata",
-    "confirmation": "Eskerrik asko, {{name}}! Zure mezua jaso dugu eta lehenbailehen erantzungo dizugu {{email}} helbidean.",
-    "confirmation_generic": "Eskerrik asko! Zure mezua jaso dugu eta lehenbailehen erantzungo dizugu posta elektronikoz.",
-    "confirmation_no_name": "Eskerrik asko! Zure mezua jaso dugu eta lehenbailehen erantzungo dizugu {{email}} helbidean.",
-    "contact_options": "Nahiago duzu hitz egin? Gure taldearekin deia programatu edo WhatsApp bidez idatzi ere egin dezakezu.",
-    "error": "Sentitzen dugu — ezin izan dugu zure mezua bidali. Saiatu berriro.",
-    "greeting": "Kaixo {{name}}, ongi etorri Vocdoniren laguntzara!",
-    "greeting_intro": "Plataformarekin laguntza behar baduzu, botazio bat nola hasi jakin nahi baduzu, botazio-prozesu bati buruzko eskaera baduzu edo laguntza behar baduzu, azaldu mezu bakar batean hemen behean eta posta elektronikoz erantzungo dizugu.",
-    "greeting_no_name": "Kaixo, ongi etorri Vocdoniren laguntzara!",
-    "header_subtitle": "Posta elektronikoz erantzungo dizugu",
-    "header_title": "Vocdoniren laguntza",
-    "input_placeholder": "Deskribatu zure eskaera…",
-    "launcher_label": "Ireki laguntza-txata",
-    "messages_label": "Laguntza-elkarrizketa",
-    "new_request": "Eskaera berria",
-    "new_request_prompt": "Zertan lagundu diezazukegu gehiago?",
-    "retry": "Saiatu berriro",
-    "send_hint": "Amaitzen duzunean, bidali bidaltzeko botoiarekin edo {{shortcut}}.",
-    "send_label": "Bidali mezua",
-    "sent_status": "Eskaera bidalita — posta elektronikoz erantzungo dizugu",
-    "teaser": "Laguntza behar duzu?",
-    "teaser_dismiss": "Baztertu",
-    "whatsapp": "Idatzi WhatsApp bidez"
-  },
-  "switch_organization": "Aldatu erakundea",
-  "system": "Sistema",
   "team": {
     "actions": {
       "cancel_invitation": "Bertan behera utzi gonbidapena",
@@ -2385,7 +2389,6 @@
     },
     "title": "Taldea"
   },
-  "terms_of_service": "Zerbitzu-baldintzak",
   "testimonials": {
     "afa_collserola": {
       "position": "Zuzendaritza-batzordeko kidea",
@@ -2496,8 +2499,6 @@
     "read_less": "Irakurri gutxiago",
     "read_more": "Irakurri gehiago"
   },
-  "user_menu": "Erabiltzaile-menua",
-  "user_settings": "Erabiltzailearen ezarpenak",
   "validation": {
     "required": "Eremu hau bete beharrekoa da"
   },
@@ -3439,7 +3440,6 @@
   "voting_link": {
     "title": "Bozketa-esteka"
   },
-  "voting_processes": "Bozketa-prozesuak",
   "wallet": {
     "balance": "Saldoa",
     "balance_note": "Aurrez ordaindutako kredituak, BEZ gabe. Ordainpeko boto-prozesu bat argitaratzean saldo honetatik kobratzen da.",

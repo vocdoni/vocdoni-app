@@ -128,12 +128,6 @@ export const STYLE_EXCEPTIONS: readonly StyleException[] = [
     match: /^_dark=\{\{ filter: 'invert\(\d+%\)' \}\}$/,
     reason: 'dark artwork in an image (empty-state illustrations) that colour tokens cannot recolour',
   },
-  {
-    glob: 'src/components/SupportChat/Messages.tsx',
-    categories: ['rawDuration'],
-    match: /dotBounce/,
-    reason: 'the typing indicator loops a 1.2s bounce with a per-dot delay; durations tokens are for transitions',
-  },
 ]
 
 // Theme definition files are guarded by system.test.ts instead.

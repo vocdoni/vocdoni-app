@@ -3,6 +3,20 @@
     "subtitle": "Atualize os dados da sua conta e suas informações pessoais",
     "title": "Informações da conta"
   },
+  "account_menu": {
+    "appearance": "Aparência",
+    "automatic": "Automático",
+    "button": "Conta: perfil, idioma, aparência e sair",
+    "dark": "Escuro",
+    "language": "Idioma",
+    "language_back": "Idioma. Voltar à conta",
+    "light": "Claro",
+    "privacy": "Privacidade",
+    "profile": "Minha conta",
+    "sign_out": "Sair",
+    "terms": "Termos de serviço",
+    "title": "Conta"
+  },
   "actions": {
     "cancel": "Cancelar",
     "confirm": "Confirmar",
@@ -16,7 +30,6 @@
     "save_changes": "Salvar alterações",
     "view_active_votes": "Ver votações ativas"
   },
-  "add_new_org": "Adicionar uma nova organização",
   "already_member": "Já tem uma conta?",
   "alt": {
     "images": {
@@ -24,7 +37,6 @@
       "organization_logo": "Logotipo da organização"
     }
   },
-  "appearance": "Aparência",
   "aside": {
     "anonymous_receipt_gone": "Seu comprovante foi exibido quando você votou e não pode ser recuperado."
   },
@@ -291,8 +303,6 @@
     },
     "terms_acceptance": "Li e aceito os <2>Termos e Condições</2> e a <6>Política de Privacidade</6>."
   },
-  "current": "Atual",
-  "dark": "Escuro",
   "dashboard": {
     "actions": {
       "reset_form": "Redefinir formulário",
@@ -470,6 +480,29 @@
     "description": "Crie, gerencie e integre eleições seguras e verificáveis de ponta a ponta com a Vocdoni. Uma plataforma flexível para organizações, governos e desenvolvedores impulsionarem votações digitais e decisões confiáveis.",
     "title": "Vocdoni | Infraestrutura de votação segura e verificável"
   },
+  "help": {
+    "ask_name": "Antes de enviar, qual é o seu nome?",
+    "book_call": "Agendar uma ligação",
+    "confirmation": "Obrigado. Recebemos a mensagem e vamos responder para {{email}}.",
+    "confirmation_generic": "Obrigado. Recebemos a mensagem e vamos responder por e-mail.",
+    "error": "Não foi possível enviar sua mensagem. Tente novamente.",
+    "greeting": "Olá, {{name}}. Conte em uma só mensagem do que você precisa e respondemos por e-mail.",
+    "greeting_no_name": "Olá. Conte em uma só mensagem do que você precisa e respondemos por e-mail.",
+    "message_label": "Sua mensagem",
+    "name_label": "Seu nome",
+    "not_now": "Agora não",
+    "nudge_text": "Escreva para nós e respondemos por e-mail.",
+    "nudge_title": "Precisa de ajuda?",
+    "placeholder": "Escreva sua mensagem…",
+    "retry": "Tentar novamente",
+    "row_nudge": "Ajuda. Precisa de ajuda?",
+    "send": "Enviar",
+    "send_another": "Enviar outra",
+    "sent": "Mensagem enviada",
+    "subtitle": "Respondemos por e-mail",
+    "talk": "Prefere conversar?",
+    "title": "Ajuda da Vocdoni"
+  },
   "home": {
     "support": {
       "btn_watch": "Agendar uma chamada"
@@ -622,7 +655,6 @@
   "layout": {
     "legal_notice": "Para garantir um voto seguro, verificável e transparente, <strong>{{orgName}}</strong> utiliza a plataforma Vocdoni, que protege a privacidade dos participantes em todos os momentos. Mais informações em"
   },
-  "light": "Claro",
   "link": {
     "discord": "Link para o Discord do Vocdoni",
     "github": "Link para o GitHub do Vocdoni",
@@ -1588,22 +1620,24 @@
     "selector_label": "Número de membros"
   },
   "menu": {
+    "brand_home": "Vocdoni, início",
     "close": "Fechar menu",
-    "collapse": "Recolher menu",
     "create": "Criar processo",
     "dashboard": "Painel",
-    "expand": "Expandir menu",
+    "help": "Ajuda",
+    "hide": "Ocultar o menu",
+    "home": "Início",
     "login": "Entrar",
+    "main": "Navegação principal",
     "open": "Abrir menu",
-    "title": "Menu"
+    "organization_team": "Organização e equipe",
+    "show": "Mostrar o menu",
+    "title": "Menu",
+    "votes": "Votações"
   },
   "name": "Nome",
   "navigation": {
     "breadcrumb": "Caminho de navegação"
-  },
-  "need_help": {
-    "description": "Precisa de ajuda com seu primeiro processo de votação? Assista a este tutorial ou agende uma chamada.",
-    "title": "Primeiros passos"
   },
   "new_organization": {
     "description1": "Configure sua <span>organização gratuitamente</span> e comece a criar processos de votação para engajar sua comunidade.",
@@ -1658,7 +1692,6 @@
     "create_org": "Criar organização",
     "create_org_failed": "Falha ao criar a organização",
     "create_org_success": "Organização criada com sucesso",
-    "dashboard": "Painel",
     "date_format": "d MMM y",
     "elections": "Votações",
     "elections_list": "Processos de votação",
@@ -1677,6 +1710,15 @@
     "unavailable_description": "Algo deu errado ao ler suas organizações. Isso costuma ser temporário — tente novamente.",
     "unavailable_retry": "Tente novamente",
     "unavailable_title": "Não foi possível carregar suas organizações"
+  },
+  "organization_menu": {
+    "create": "Criar uma nova organização",
+    "members_one": "<figure>{{count, number}}</figure> membro",
+    "members_many": "<figure>{{count, number}}</figure> membros",
+    "members_other": "<figure>{{count, number}}</figure> membros",
+    "new": "Nova organização",
+    "switch": "Trocar de organização",
+    "title": "Suas organizações"
   },
   "organization_settings": {
     "phone_support": {
@@ -1701,7 +1743,6 @@
     },
     "title": "Configurações de {{organization}}"
   },
-  "organizations": "Organizações ({{ numOrgs }})",
   "other_details": "Outros detalhes",
   "pagination": {
     "next": "Próximo",
@@ -1759,8 +1800,6 @@
     "special_needs": "Precisa de ajuda ou algo específico? Agende uma chamada."
   },
   "please_check_email_to_verify": "Verifique seu e-mail para confirmar sua conta",
-  "preferences": "Preferências",
-  "privacy_policy": "Política de privacidade",
   "process": {
     "anonymity": {
       "anonymous": {
@@ -2402,12 +2441,7 @@
   "role_selector": {
     "selector_label": "Função"
   },
-  "section": {
-    "help": "Ajuda",
-    "platform": "Plataforma"
-  },
   "send_invitation": "Enviar convite",
-  "settings": "Configurações",
   "shared_census": {
     "instructions": {
       "identification": "Solicitaremos sua identificação. Em seguida, você poderá votar com segurança.",
@@ -2432,35 +2466,6 @@
   "signup_title": "Cadastre-se",
   "start_time": "Horário de início",
   "support": "Suporte",
-  "support_chat": {
-    "ask_name": "Antes de enviar — qual é o seu nome?",
-    "book_call": "Agendar uma chamada",
-    "close_label": "Fechar o chat de suporte",
-    "confirmation": "Obrigado, {{name}}! Recebemos a sua mensagem e responderemos para {{email}} o mais breve possível.",
-    "confirmation_generic": "Obrigado! Recebemos a sua mensagem e responderemos por email o mais breve possível.",
-    "confirmation_no_name": "Obrigado! Recebemos a sua mensagem e responderemos para {{email}} o mais breve possível.",
-    "contact_options": "Prefere conversar? Você também pode agendar uma chamada com a nossa equipe ou nos escrever pelo WhatsApp.",
-    "error": "Desculpe — não foi possível enviar a sua mensagem. Tente novamente.",
-    "greeting": "Olá {{name}}, boas-vindas ao suporte da Vocdoni!",
-    "greeting_intro": "Se você precisa de ajuda com a plataforma, quer saber como iniciar uma votação, tem uma solicitação sobre um processo de votação ou precisa de suporte, descreva em uma única mensagem abaixo e responderemos por email.",
-    "greeting_no_name": "Olá, boas-vindas ao suporte da Vocdoni!",
-    "header_subtitle": "Responderemos por email",
-    "header_title": "Suporte Vocdoni",
-    "input_placeholder": "Descreva a sua solicitação…",
-    "launcher_label": "Abrir o chat de suporte",
-    "messages_label": "Conversa de suporte",
-    "new_request": "Nova solicitação",
-    "new_request_prompt": "Em que mais podemos ajudar?",
-    "retry": "Tentar novamente",
-    "send_hint": "Quando terminar, envie com o botão de enviar ou {{shortcut}}.",
-    "send_label": "Enviar mensagem",
-    "sent_status": "Solicitação enviada — responderemos por email",
-    "teaser": "Precisa de ajuda?",
-    "teaser_dismiss": "Dispensar",
-    "whatsapp": "Conversar pelo WhatsApp"
-  },
-  "switch_organization": "Trocar de organização",
-  "system": "Sistema",
   "team": {
     "actions": {
       "cancel_invitation": "Cancelar convite",
@@ -2501,7 +2506,6 @@
     },
     "title": "Equipe"
   },
-  "terms_of_service": "Termos de serviço",
   "testimonials": {
     "afa_collserola": {
       "position": "Membro da diretoria",
@@ -2613,8 +2617,6 @@
     "read_less": "Ler menos",
     "read_more": "Ler mais"
   },
-  "user_menu": "Menu do usuário",
-  "user_settings": "Configurações do usuário",
   "validation": {
     "required": "Este campo é obrigatório"
   },
@@ -3639,7 +3641,6 @@
   "voting_link": {
     "title": "Link de votação"
   },
-  "voting_processes": "Processos de votação",
   "wallet": {
     "balance": "Saldo",
     "balance_note": "Crédito pré-pago, sem IVA. A publicação de um processo de votação pago é debitada deste saldo.",

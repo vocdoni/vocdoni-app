@@ -18,6 +18,8 @@ const fontWeights = defineTokens.fontWeights(
 // (button, field, menu item). `2xs` and `3xl` upward stay Chakra's.
 const fontSizes = defineTokens.fontSizes({
   xs: { value: '0.75rem' },
+  // 12.5px: a touch dropdown's captions and second lines.
+  'xs-plus': { value: '0.78125rem' },
   sm: { value: '0.8125rem' },
   control: { value: '0.84375rem' },
   md: { value: '0.875rem' },
@@ -53,6 +55,8 @@ const fontSizes = defineTokens.fontSizes({
 const lineHeights = defineTokens.lineHeights({
   shorter: { value: 1.2 },
   short: { value: 1.3 },
+  // A name over its note, set tight as one block.
+  stacked: { value: 1.25 },
   moderate: { value: 1.45 },
   // A page's and a vote's title: 1.1 from `md`, 1.15 on a phone.
   page: {
@@ -123,6 +127,9 @@ const radii = defineTokens.radii({
   '2xl': { value: '12px' },
   // The rounded ends of a 4px bar: a turnout track and its fill, a sheet's grab handle.
   bar: { value: '2px' },
+  // A message's bubble and the note beside the sidebar; the flyout panel.
+  note: { value: '8px' },
+  panel: { value: '10px' },
   full: { value: '9999px' },
 })
 
@@ -166,6 +173,8 @@ const spacing = defineTokens.spacing({
       tablet: { value: '220px' },
     },
   },
+  // Between the rows of a list that reads as one (the navigation from `lg`).
+  seam: { value: '1px' },
   // A 1px nudge that drops a mark beside a label onto the label's first line (the voter's consent box uses it too).
   mark: { value: '1px' },
   dashboard: {
@@ -173,7 +182,7 @@ const spacing = defineTokens.spacing({
   },
   // Room a phone page keeps under its content for the bottom action bar (recipe `questionDock`).
   dock: { value: '110px' },
-  // Above and below a row of the voter's numbered agenda (ui/StepRail).
+  // Above and below a row of the voter's numbered agenda (ui/StepRail), and under a menu's foot links.
   step: { value: '9px' },
   // The voter page: between the agenda rail and the column from `lg`, what a phone page keeps clear under its content
   // for the action bar (ui/ActionBar), and above a question's options below `lg`.
@@ -199,17 +208,39 @@ const sizes = defineTokens.sizes({
   '0': { value: '0' },
   auto: { value: 'auto' },
   'cookies-consent': { value: '720px' },
-  // The dashboard shell: the sidebar expanded and collapsed (from `lg`), its logo row, the top bar and the navigation
-  // drawer that replace it below `lg`, and the right side panel.
+  // The dashboard shell: the sidebar expanded and collapsed (from `lg`), the top bar and the navigation drawer that
+  // replace it below `lg`, and the right side panel.
   dashboard: {
     menu: {
       expanded: { value: '240px' },
-      collapsed: { value: '48px' },
+      collapsed: { value: '56px' },
     },
-    header: { value: '47px' },
     topbar: { value: '52px' },
     drawer: { value: '296px' },
     panel: { value: '350px' },
+  },
+  // The square an organization's logo or initial sits on; `sm` in a desktop dropdown's row.
+  tile: {
+    DEFAULT: { value: '26px' },
+    sm: { value: '22px' },
+  },
+  // The width of a navigation dropdown from `lg` and on a tablet: a picker of identities, and a panel of rows.
+  dropdown: {
+    identity: {
+      DEFAULT: { value: '280px' },
+      tablet: { value: '300px' },
+    },
+    panel: {
+      DEFAULT: { value: '216px' },
+      tablet: { value: '264px' },
+    },
+  },
+  // A panel that flies out beside the control that opens it (help): its width and height, and the width of the note
+  // that offers it.
+  flyout: {
+    DEFAULT: { value: '360px' },
+    height: { value: '470px' },
+    note: { value: '260px' },
   },
   // The status dot (7px).
   dot: { value: '7px' },
@@ -311,9 +342,7 @@ const sizes = defineTokens.sizes({
   search: { value: '330px' },
   // The column beside a list that filters it (ui/FacetList's rail): full width below `lg`.
   facets: { value: '220px' },
-  // Minimum height of a row of controls, so a row with a button and one without line up.
-  toolbar: { value: '42px' },
-  // Square controls drawn by recipes: the support chat launcher (button `floating`) and link `icon-button`.
+  // Square controls drawn by recipes: the voter page's taller button and link `icon-button`.
   control: {
     floating: { value: '44px' },
     'icon-link': { value: '30px' },
@@ -324,6 +353,15 @@ const sizes = defineTokens.sizes({
     touch: { value: '44px' },
     // A row of a menu or a bottom sheet on a phone.
     row: { value: '52px' },
+    // A phone's row that shows an identity (a tile, a name and a note).
+    identity: { value: '60px' },
+    // A segment of a menu's icon track from `lg`.
+    segment: { value: '26px' },
+    // A row that picks one of many (a language): from `lg` and on a phone.
+    choice: {
+      DEFAULT: { value: '30px' },
+      touch: { value: '46px' },
+    },
     // The voter's buttons and fields, at every width.
     ballot: { value: '52px' },
     // Minimum height of a textarea.
@@ -345,18 +383,11 @@ const sizes = defineTokens.sizes({
     DEFAULT: { value: '125px' },
     credit: { value: '13px' },
   },
-  'user-profile': { value: '280px' },
   // The publish dialog (recipes/publishReview): its width from md up, and the height a step keeps between steps
   // so the dialog does not jump.
   'publish-review': {
     dialog: { value: '820px' },
     step: { value: '22rem' },
-  },
-  voting: {
-    sidebar: { value: '320px' },
-    contents: {
-      min: { value: 'calc(640px + var(--chakra-sizes-voting-sidebar))' },
-    },
   },
 })
 
@@ -365,7 +396,6 @@ const zIndex = defineTokens.zIndex({
   contents: { value: 1 },
   sidebar: { value: 2 },
   topbar: { value: 3 },
-  top: { value: 9999 },
   'public-header': { value: 30 },
   'dashboard-menu': { value: 100 },
 })

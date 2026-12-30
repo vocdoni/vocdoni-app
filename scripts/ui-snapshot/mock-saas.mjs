@@ -157,9 +157,39 @@ const BRAND_ORGANIZATION = {
   color: '#f5d90a',
   subdomain: 'fictional-cooperative',
 }
-// Any address answers with the main organisation, except the branded one.
-const organizationFor = (address) =>
-  address.toLowerCase().replace(/^0x/, '') === BRAND_ORG.slice(2) ? BRAND_ORGANIZATION : ORGANIZATION
+// Two more memberships, for the organisation menu to list: a name and a member total each.
+const OTHER_ORGS = [
+  {
+    address: '0x07e40000000000000000000000000000000c1ab1',
+    name: 'Fictional Rowing Club of the Harbour',
+    members: 1240,
+  },
+  { address: '0x07e40000000000000000000000000000000f00d2', name: 'Fictional Parents Collective', members: 0 },
+]
+const bare = (address) => address.toLowerCase().replace(/^0x/, '')
+const otherOrg = (address) => OTHER_ORGS.find((org) => bare(org.address) === bare(address))
+// Any address answers with the main organisation, except the branded one and the other memberships.
+const organizationFor = (address) => {
+  if (bare(address) === bare(BRAND_ORG)) return BRAND_ORGANIZATION
+  const other = otherOrg(address)
+  return other ? { ...ORGANIZATION, address: other.address, name: ml(other.name) } : ORGANIZATION
+}
+
+const MEMBERSHIP = {
+  role: 'admin',
+  isIntegrator: false,
+  organization: {
+    address: ORG,
+    type: 'association',
+    size: 50,
+    color: '#3355aa',
+    logo: '',
+    subdomain: 'fictional-neighbours',
+    timezone: 'Europe/Madrid',
+    active: true,
+    subscription: SUB_DETAILS,
+  },
+}
 
 const USER = {
   id: 'u-0001',
@@ -168,22 +198,10 @@ const USER = {
   lastName: 'Testwell',
   providers: [],
   hasPassword: true,
+  // The selected organisation stays the first.
   organizations: [
-    {
-      role: 'admin',
-      isIntegrator: false,
-      organization: {
-        address: ORG,
-        type: 'association',
-        size: 50,
-        color: '#3355aa',
-        logo: '',
-        subdomain: 'fictional-neighbours',
-        timezone: 'Europe/Madrid',
-        active: true,
-        subscription: SUB_DETAILS,
-      },
-    },
+    MEMBERSHIP,
+    ...OTHER_ORGS.map(({ address }) => ({ ...MEMBERSHIP, organization: { ...MEMBERSHIP.organization, address } })),
   ],
 }
 
@@ -969,10 +987,6 @@ on('GET', '/organizations/[^/]+/wallet', () => ({
   ],
   pagination: pagination(2),
 }))
-on('GET', '/organizations/[^/]+/meta', () => ({
-  meta: { isDashboardTutorialClosed: true, isSidebarTutorialClosed: true },
-}))
-on('PUT|POST', '/organizations/[^/]+/meta', () => ({ meta: {} }))
 // The members a list request selects, as the backend reads its query: a census (its id or its group's), the
 // search and the labels, which must all be carried.
 const selectMembers = (q) => {
@@ -987,7 +1001,10 @@ const selectMembers = (q) => {
       labels.every((id) => x.labels.includes(id))
   )
 }
-on('GET', '/organizations/[^/]+/members', (m, q) => {
+on('GET', '/organizations/([^/]+)/members', (m, q) => {
+  // The other memberships only answer their total.
+  const other = otherOrg(m[1])
+  if (other) return { members: [], pagination: pagination(other.members) }
   const list = selectMembers(q)
   return { members: list, pagination: pagination(list.length) }
 })

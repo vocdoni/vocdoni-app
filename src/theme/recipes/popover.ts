@@ -30,6 +30,18 @@ export const Popover = defineSlotRecipe({
   base: baseStyle,
   variants: {
     variant: {
+      // The frame's panel for writing a message (help), anchored beside its row: ui content lays itself out, so the
+      // box only sets the size, which shrinks on a short screen.
+      compose: {
+        content: {
+          w: 'flyout',
+          h: 'flyout.height',
+          p: '0',
+          borderRadius: 'panel',
+          boxShadow: 'shadow.raised.lifted',
+          overflow: 'hidden',
+        },
+      },
       // A panel of rows: a small subtle title, rows that pad themselves and reach the panel's edge, and footers ruled
       // off from them, each a column (a note, a short form, a closing button at the start).
       panel: {

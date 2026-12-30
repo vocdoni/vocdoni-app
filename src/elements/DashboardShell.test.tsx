@@ -1,8 +1,8 @@
-import { useNavigate } from 'react-router'
-import { DashboardMenuConfig } from '~components/Dashboard/Menu/menus'
+import type { ShellNavigation } from '~components/Dashboard/Shell/navigation'
 import { LocalStorageKeys } from '~constants'
 import { Routes } from '~src/router/routes'
 import { act, fireEvent, render, screen, TestMemoryRouter, waitFor, within } from '~src/test-utils'
+import { AddIcon, HomeIcon, VoteIcon } from '~theme/icons'
 import DashboardShell from './DashboardShell'
 
 const mockUseIsDesktop = vi.fn(() => false)
@@ -33,47 +33,45 @@ vi.mock('~src/queries/account', () => ({
   useProfile: () => ({ data: { firstName: 'Marta', lastName: 'Soler', email: 'marta@example.org' } }),
 }))
 
-vi.mock('~src/queries/organization', () => ({
-  useTutorials: () => ({ isSidebarTutorialClosed: true, isLoading: false, closeSidebarTutorial: vi.fn() }),
-}))
+vi.mock('~src/queries/members', () => ({ useMembersCount: () => ({ total: 340 }) }))
 
-vi.mock('~components/SupportChat', () => ({ default: () => null }))
 // The pending bar reads the data router's navigation, which the memory router here does not have
 vi.mock('~components/Layout/NavigationPendingBar', () => ({ NavigationPendingBar: () => null }))
 vi.mock('~components/Layout/AnnouncementBanner', () => ({ default: () => null }))
 
-// One navigation link per menu, so a test can navigate from inside the drawer.
-vi.mock('~components/Dashboard/Menu/Options', () => ({
-  DashboardMenuOptions: () => {
-    const navigate = useNavigate()
-    return (
-      <button type='button' onClick={() => navigate(Routes.dashboard.profile)}>
-        Go to profile
-      </button>
-    )
-  },
-}))
-
-const menu: DashboardMenuConfig = {
-  homeRoute: Routes.dashboard.base,
-  homeLabel: 'Dashboard',
-  sections: [],
+const navigation: ShellNavigation = {
+  home: { to: Routes.dashboard.base, label: 'Vocdoni, home' },
+  action: { to: '/admin/processes/create', label: 'New vote', icon: AddIcon },
+  main: [
+    { id: 'home', label: 'Home', icon: HomeIcon, to: Routes.dashboard.base },
+    { id: 'votes', label: 'Votes', icon: VoteIcon, to: Routes.dashboard.processes.base, count: 10 },
+  ],
+  foot: [],
 }
 
-// The segment inside the account menu starts its zag machine in a microtask after mount; flush it inside act.
-const renderShell = async () => {
+const Frame = ({ model = navigation }: { model?: ShellNavigation }) => (
+  <TestMemoryRouter initialEntries={[Routes.dashboard.base]}>
+    <DashboardShell navigation={model} />
+  </TestMemoryRouter>
+)
+
+// The frame's menus start their machines in a microtask after mount; flush it inside act.
+const renderShell = async (model?: ShellNavigation) => {
   let view!: ReturnType<typeof render>
   await act(async () => {
-    view = render(
-      <TestMemoryRouter initialEntries={[Routes.dashboard.base]}>
-        <DashboardShell menu={menu} />
-      </TestMemoryRouter>
-    )
+    view = render(<Frame model={model} />)
   })
   return view
 }
 
-const menuButton = () => screen.getByRole('button', { name: 'Open menu' })
+const menuButton = () => screen.getByRole('button', { name: 'Open the menu' })
+const openDrawer = () => {
+  fireEvent.click(menuButton())
+  return screen.findByRole('dialog', { name: 'Menu' })
+}
+// Longer than the default second, which a loaded machine can spend on the drawer's exit alone
+const drawerClosed = () =>
+  waitFor(() => expect(screen.queryByRole('dialog', { name: 'Menu' })).not.toBeInTheDocument(), { timeout: 10_000 })
 
 describe('DashboardShell', () => {
   beforeEach(() => {
@@ -85,84 +83,103 @@ describe('DashboardShell', () => {
     await renderShell()
     const topBar = screen.getByRole('banner')
     expect(topBar).toBeVisible()
-    expect(within(topBar).getByRole('button', { name: 'Open menu' })).toHaveAttribute('aria-expanded', 'false')
-    expect(within(topBar).getByRole('button', { name: 'Open menu' })).toHaveAttribute('aria-haspopup', 'dialog')
+    expect(within(topBar).getByRole('button', { name: 'Open the menu' })).toHaveAttribute('aria-expanded', 'false')
+    expect(within(topBar).getByRole('button', { name: 'Open the menu' })).toHaveAttribute('aria-haspopup', 'dialog')
     expect(within(topBar).getByText('Ateneu de Vallnova')).toBeInTheDocument()
-    expect(within(topBar).getByRole('button', { name: /^User menu/ })).toBeInTheDocument()
+    expect(within(topBar).getByRole('button', { name: /^Account: profile/ })).toBeInTheDocument()
   })
 
   it('keeps the sidebar out of view below lg', async () => {
     await renderShell()
     // jsdom applies the base styles, where the sidebar is display:none: its links are not reachable.
-    expect(screen.queryByRole('link', { name: 'Dashboard' })).not.toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Dashboard', hidden: true })).not.toBeVisible()
+    expect(screen.queryByRole('link', { name: 'Home' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Home', hidden: true })).not.toBeVisible()
   })
 
   it('opens the navigation drawer from the menu button and closes it with Escape', async () => {
     await renderShell()
     const button = menuButton()
-    fireEvent.click(button)
-
-    const drawer = await screen.findByRole('dialog', { name: 'Menu' })
     // The open drawer hides the rest of the page from assistive technology, so the button is held from before.
+    const drawer = await openDrawer()
     expect(button).toHaveAttribute('aria-expanded', 'true')
-    expect(within(drawer).getByRole('link', { name: 'Dashboard' })).toBeInTheDocument()
-    expect(within(drawer).getByRole('button', { name: 'Close menu' })).toBeInTheDocument()
+    const nav = within(drawer).getByRole('navigation', { name: 'Main navigation' })
+    expect(within(nav).getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page')
+    expect(within(nav).getByRole('link', { name: /^Votes/ })).toHaveTextContent('10')
+    expect(within(nav).getByRole('button', { name: 'Help' })).toHaveAttribute('aria-haspopup', 'dialog')
 
     // Focus moves into the drawer once it traps it; only then does it listen for Escape.
     await waitFor(() => expect(drawer).toContainElement(document.activeElement as HTMLElement))
     fireEvent.keyDown(document.activeElement as HTMLElement, { key: 'Escape' })
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Menu' })).not.toBeInTheDocument())
+    await drawerClosed()
     expect(button).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('heads the drawer with the logo and the new vote, and keeps the organization and the account out', async () => {
+    await renderShell()
+    const drawer = await openDrawer()
+
+    expect(within(drawer).getByRole('link', { name: 'Vocdoni, home' })).toHaveAttribute('href', Routes.dashboard.base)
+    expect(within(drawer).getByRole('link', { name: 'New vote' })).toHaveAttribute('href', '/admin/processes/create')
+    expect(within(drawer).queryByText('Ateneu de Vallnova')).not.toBeInTheDocument()
+    expect(within(drawer).queryByRole('button', { name: /Marta|^Account:/ })).not.toBeInTheDocument()
+  })
+
+  it('has no new vote in the drawer of an app without that action', async () => {
+    await renderShell({ ...navigation, action: undefined })
+    const drawer = await openDrawer()
+
+    expect(within(drawer).queryByRole('link', { name: 'New vote' })).not.toBeInTheDocument()
   })
 
   it('closes the drawer from its close button', async () => {
     await renderShell()
-    fireEvent.click(menuButton())
-    const drawer = await screen.findByRole('dialog', { name: 'Menu' })
+    const drawer = await openDrawer()
 
-    fireEvent.click(within(drawer).getByRole('button', { name: 'Close menu' }))
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Menu' })).not.toBeInTheDocument())
+    fireEvent.click(within(drawer).getByRole('button', { name: 'Close the menu' }))
+    await drawerClosed()
   })
 
   it('closes the drawer after navigating to another section', async () => {
     await renderShell()
-    fireEvent.click(menuButton())
-    const drawer = await screen.findByRole('dialog', { name: 'Menu' })
+    const drawer = await openDrawer()
 
-    fireEvent.click(within(drawer).getByRole('button', { name: 'Go to profile' }))
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Menu' })).not.toBeInTheDocument())
+    fireEvent.click(within(drawer).getByRole('link', { name: /^Votes/ }))
+    await drawerClosed()
+  })
+
+  // The path does not change, so only the activation itself can close the drawer.
+  it.each(['Home', 'Vocdoni, home'])('closes the drawer from the link of the current page (%s)', async (name) => {
+    await renderShell()
+    const drawer = await openDrawer()
+
+    fireEvent.click(within(drawer).getByRole('link', { name }))
+    await drawerClosed()
   })
 
   it('closes the drawer once the screen reaches lg', async () => {
     const { rerender } = await renderShell()
-    fireEvent.click(menuButton())
-    await screen.findByRole('dialog', { name: 'Menu' })
+    await openDrawer()
 
     mockUseIsDesktop.mockReturnValue(true)
     await act(async () => {
-      rerender(
-        <TestMemoryRouter initialEntries={[Routes.dashboard.base]}>
-          <DashboardShell menu={menu} />
-        </TestMemoryRouter>
-      )
+      rerender(<Frame />)
     })
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Menu' })).not.toBeInTheDocument())
+    await drawerClosed()
   })
 
   it('collapses only the sidebar: below lg the drawer keeps the full menu', async () => {
     localStorage.setItem(LocalStorageKeys.DashboardMenuReduced, 'true')
     await renderShell()
-    fireEvent.click(menuButton())
-    const drawer = await screen.findByRole('dialog', { name: 'Menu' })
-    // A reduced menu names its account button "User menu"; the full one shows the person's name.
-    expect(within(drawer).getByRole('button', { name: /Marta/ })).toBeInTheDocument()
+    const drawer = await openDrawer()
+
+    expect(within(drawer).getByRole('link', { name: /^Votes/ })).toHaveTextContent('Votes10')
+    expect(within(drawer).getByRole('link', { name: 'New vote' })).toHaveTextContent('New vote')
   })
 
   it('collapses the sidebar from lg when the stored preference says so', async () => {
     localStorage.setItem(LocalStorageKeys.DashboardMenuReduced, 'true')
     mockUseIsDesktop.mockReturnValue(true)
     await renderShell()
-    expect(screen.getByLabelText('Expand menu')).toBeInTheDocument()
+    expect(screen.getByLabelText('Show the menu')).toBeInTheDocument()
   })
 })

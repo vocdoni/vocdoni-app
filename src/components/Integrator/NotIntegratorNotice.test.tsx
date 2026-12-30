@@ -34,11 +34,11 @@ vi.mock('~components/Auth/useAuthProvider', () => ({
   LocalStorageKeys: { SignerAddress: 'signerAddress' },
 }))
 
-vi.mock('~components/Dashboard/Menu/useSelectOrganization', () => ({
+vi.mock('~components/Dashboard/Shell/useSelectOrganization', () => ({
   useSelectOrganization: vi.fn(() => selectOrganization),
 }))
 
-vi.mock('~components/Dashboard/Menu/useOrganizationNames', () => ({
+vi.mock('~components/Dashboard/Shell/useOrganizationNames', () => ({
   useOrganizationNames: vi.fn(() => ({ data: {} })),
 }))
 

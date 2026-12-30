@@ -242,6 +242,10 @@ by hand: `MOCK_STATUS_BUSY=1` answers every status change with 503 (another chan
 `MOCK_SLOW_JOB_MS=150000` keeps a status job pending that long (the "still working" message after two minutes).
 The list endpoint pages by `page` and `limit` and, as the API, carries no per-question results.
 
+The `dashboard` route's states are the frame's: the organization and account menus and the latter's language view at
+every width (a sidebar dropdown, a tablet dropdown, a phone sheet), the collapsed sidebar and the help panel from `lg`,
+and below it the drawer and the help dialog. The default viewports have no tablet: add `--viewports 768`.
+
 ## Voter flow
 
 The `voter-*` routes render every screen of the voter page (spec AC3) with the boards' questions (`mock-saas.mjs`,
@@ -330,9 +334,9 @@ pnpm ui:snapshot -- --label anon --lang ca --viewports 1440 --modes light \
 
 ## Known limits
 
-- **Mock data, no backend.** Screens show what the mock returns: one admin user, two organizations (the second, a cooperative with the branding add-on's logo and colour, only behind
-  the vote-branded and vote-brand-off routes)
-  on the professional plan, four votes (draft, ongoing, ended with results, question by question),
+- **Mock data, no backend.** Screens show what the mock returns: one admin user in one organization and two more that
+  only the organization menu lists, a cooperative with the branding add-on's logo and colour (only behind the
+  vote-branded and vote-brand-off routes), on the professional plan, four votes (draft, ongoing, ended with results, question by question),
   the Fil boards' votes (below), ten members, two censuses, a team of three. Screens or states that need other data (empty states, errors, other
   plans, a vote in progress) are not covered. Writes answer `200 {}` and change nothing.
 - **Public SSR pages log one hydration error.** `/processes/:id` is server-rendered by the dev
@@ -352,7 +356,7 @@ pnpm ui:snapshot -- --label anon --lang ca --viewports 1440 --modes light \
   "Schedule a call" dialog says booking is unavailable, Stripe never loads.
 - **Full-page captures of fixed elements**: a `100vh` sidebar ends at the viewport height, and
   sticky or fixed bars (mobile vote bar, chat button) appear where the viewport was.
-- Desktop-only states: the user menu, the end-vote confirmation and the voter authentication
+- Desktop-only states: the end-vote confirmation and the voter authentication
   dialog sit behind other menus at phone width and are captured at 1440 only.
 - Computed styles do not see text content, pseudo-elements or anything inside an `svg`; the
   screenshots do. The diff prints how many screenshots are byte-identical, for information only:

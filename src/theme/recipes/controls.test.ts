@@ -33,11 +33,30 @@ describe('button', () => {
     expect(steps(button({ size }), 'height', 'h')).toEqual({ base: touch, md: tablet, lg: var_('7') })
   })
 
-  it('keeps the sidebar entry at 32px and the segment at 28px next to any size', () => {
-    expect(height(button({ variant: 'nav-item', size: 'xs' }))).toBe('var(--chakra-sizes-8)')
-    expect(height(button({ variant: 'nav-item', size: 'md' }))).toBe('var(--chakra-sizes-8)')
+  it('keeps the navigation row at 44px then 32px, and the segment at 28px, next to any size', () => {
+    for (const size of ['xs', 'md'] as const) {
+      expect(steps(button({ variant: 'nav-item', size }), 'height', 'h')).toEqual({
+        base: touch,
+        md: touch,
+        lg: var_('8'),
+      })
+    }
     expect(height(button({ variant: 'segment', size: 'md' }))).toBe('var(--chakra-sizes-7)')
   })
+
+  it('rests a collapse toggle unfilled while expanded', () => {
+    const styles = JSON.stringify(button({ variant: 'collapse' }))
+
+    expect(styles).not.toContain('aria-expanded')
+    expect(styles).toContain('var(--chakra-colors-state-hover-bg)')
+  })
+
+  it.each([{ size: 'nav' }, { variant: 'nav-item' }] as const)(
+    'sizes the icon of %o above the Icon recipe',
+    (props) => {
+      expect(layer(button(props))['& svg']).toBeDefined()
+    }
+  )
 
   it('draws the secondary with a ring and no border', () => {
     const outline = layer(button({ variant: 'outline' }))
@@ -76,12 +95,6 @@ describe('button', () => {
     const disabled = outline['&:is(:disabled, [disabled], [data-disabled], [aria-disabled=true])']
     expect(disabled['&[data-loading]']).toEqual({ opacity: '1', cursor: 'progress' })
     expect(outline.boxShadow).toBe('var(--chakra-shadows-shadow-control)')
-  })
-
-  it('keeps the support launcher in ink while its chat is open', () => {
-    const floating = layer(button({ variant: 'floating' })) as Record<string, any>
-    const expanded = Object.entries(floating).find(([key]) => key.includes('expanded'))?.[1]
-    expect(expanded?.background).toBe('var(--chakra-colors-bg-inverted)')
   })
 
   it('hovers the secondary and the discreet look one step below the selected fill', () => {
