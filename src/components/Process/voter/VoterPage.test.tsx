@@ -617,10 +617,10 @@ describe('voter results follow the vote with no reload (SP5)', () => {
     fireEvent.click(screen.getByTestId('voter-show-results'))
     await onScreen('results')
     expect(heading()).toHaveTextContent('voter.results.provisional_title')
-    expect(firstBar()).toHaveAttribute('aria-valuenow', '67')
+    expect(firstBar()).toHaveAttribute('aria-valuenow', '66.67')
     const focusedOnOpen = document.activeElement
     pushServer(tallied(makeProcess({ endDate }), { results: [['7', '2']] }))
-    await waitFor(() => expect(firstBar()).toHaveAttribute('aria-valuenow', '78'))
+    await waitFor(() => expect(firstBar()).toHaveAttribute('aria-valuenow', '77.78'))
     expect(document.querySelector('[data-leading]')).toBeNull()
     // The end instant passes: over by the clock, before the chain marks the tally final.
     await act(() => vi.advanceTimersByTimeAsync(121_000))

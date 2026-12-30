@@ -1,7 +1,7 @@
 import type { VotingProcessQuestion } from '@vocdoni/api-types'
 import { useTranslation } from 'react-i18next'
 import { useVoteText } from '~i18n/use-vote-text'
-import { quantity } from '~utils/numbers'
+import { percentage, quantity } from '~utils/numbers'
 import type { QuestionStateCounts } from '~utils/vote-state'
 import { questionKind } from '../question-kind'
 import type { ManageStep } from './row-state'
@@ -115,7 +115,7 @@ export const useManageText = () => {
             defaultValue: '{{voted}} of {{total}} people voted, {{percent}}%.',
             voted: quantity(votes),
             total: quantity(electorate),
-            percent: percent ?? 0,
+            percent: percentage(percent ?? 0),
           })
         : t('votes.manage.question_ruler_count', { defaultValue: '{{voted}} people voted.', voted: quantity(votes) }),
     next: (step: ManageStep) => {

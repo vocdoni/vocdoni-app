@@ -40,7 +40,9 @@ const ElectionStatus = ({ status }: { status: LegacyElectionStatus }) => {
  * All archive elections are finished, so this view never needs to vote.
  */
 const ArchiveProcessView = ({ election }: { election: LegacyElection }) => {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  // Up to two decimals, as ~utils/numbers' percentage(), which loads ~i18n/index that this view's tests mock away.
+  const percentage = (value: number) => value.toLocaleString(i18n.language, { maximumFractionDigits: 2 })
   const { format } = useDateFns()
   const localize = useLocalizedText()
   const { VOCDONI_ENVIRONMENT } = useAppEnv()
@@ -116,7 +118,7 @@ const ArchiveProcessView = ({ election }: { election: LegacyElection }) => {
                         <Text color='fg.muted' whiteSpace='nowrap'>
                           {choice.votes === null
                             ? t('public_process.no_tally', { defaultValue: 'No tally' })
-                            : `${choice.votes} · ${choice.percentage === null ? '—' : `${choice.percentage.toFixed(1)}%`}`}
+                            : `${choice.votes} · ${choice.percentage === null ? '—' : `${percentage(choice.percentage)}%`}`}
                         </Text>
                       </Flex>
                       <Progress.Root value={choice.percentage ?? 0} variant='results'>

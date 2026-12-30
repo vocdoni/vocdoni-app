@@ -203,13 +203,18 @@ const getIdentityFieldLabel = (field: string, t: TFunction) => {
   }
 }
 
+// Snapped like toPercentFigure and the app's percentOf, so every path rounds a tie the same way.
 const calculatePercentage = (numerator: number, denominator: number) =>
-  denominator > 0 ? Math.round((numerator / denominator) * 10000) / 100 : 0
+  denominator > 0 ? Math.round(Number(((numerator / denominator) * 10000).toPrecision(12))) / 100 : 0
 
-const formatPercentageValue = (value: number) => `${value.toFixed(2)}%`
+// Up to two decimals, without trailing zeros. The SDK's shares carry float noise (23 of 160 is 14.374999…),
+// snapped first so they round like calculatePercentage's.
+const toPercentFigure = (value: number) => String(Math.round(Number((value * 100).toPrecision(12))) / 100)
+
+const formatPercentageValue = (value: number) => `${toPercentFigure(value)}%`
 
 const formatDecodedPercentage = (percentage: number | null, fallback: string) =>
-  percentage === null ? fallback : `${percentage.toFixed(1)}%`
+  percentage === null ? fallback : `${toPercentFigure(percentage)}%`
 
 const formatNumberRange = (values: number[], fallback: string) => {
   const numericValues = values.filter((value) => Number.isFinite(value))
@@ -329,7 +334,7 @@ export const buildCertificateData = ({
     ? t('results_state.hidden_until_end', { defaultValue: 'Hidden until the end' })
     : t('results_state.live_results', { defaultValue: 'Live results' })
   const totalEligibleParticipants = String(eligibleVoters)
-  const participationPercentage = count === null ? null : calculatePercentage(count, eligibleVoters).toFixed(2)
+  const participationPercentage = count === null ? null : toPercentFigure(calculatePercentage(count, eligibleVoters))
   const hasHiddenResults = isSecretUntilTheEnd(election) && computeProcessStatus(election.questions) !== 'RESULTS'
   const hiddenResultFieldValue = t('process_pdf.results.hidden_field', {
     defaultValue: 'Hidden until final results',
@@ -610,7 +615,7 @@ export const buildCertificateData = ({
             const percentageLabel = formatDecodedPercentage(percentage, notAvailableLabel)
             const eligiblePowerPercentage =
               isWeighted && votes !== null && totalEligibleVotingPowerValue
-                ? `${calculatePercentage(votes, totalEligibleVotingPowerValue).toFixed(1)}%`
+                ? `${toPercentFigure(calculatePercentage(votes, totalEligibleVotingPowerValue))}%`
                 : undefined
 
             return {

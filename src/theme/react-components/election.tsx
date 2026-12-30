@@ -44,6 +44,8 @@ import { ConfirmDialogContent, ConfirmDialogShell } from '~components/ui/Confirm
 import { Markdown } from '~components/ui/Markdown'
 import { StatusBadge, type StatusBadgeProps } from '~components/ui/StatusBadge'
 import { ElectionTitle as electionTitleRecipe } from '~theme/recipes/election'
+import { percentage } from '~utils/numbers'
+import { percentOf } from '~utils/vote-state'
 
 type ElectionTitleVariantProps = RecipeVariantProps<typeof electionTitleRecipe>
 
@@ -633,6 +635,7 @@ export const electionComponents: ComponentsPartialDefinition = {
     const recipe = useSlotRecipe({ key: 'ElectionResults' })
     const styles = recipe()
     const { t } = useTranslation('react-components')
+    const { t: tApp } = useTranslation()
     const hasMultipleQuestions = (questions?.length ?? 0) > 1
     // Only a question whose tally is final has a leader; a live or provisional one keeps every bar in full ink,
     // even once the vote has ended. The library passes `questions` in the election's order.
@@ -644,6 +647,7 @@ export const electionComponents: ComponentsPartialDefinition = {
         {questions?.map((question, questionIndex) => {
           const isFinal = finalIds.has(election?.questions[questionIndex]?.id ?? '')
           const leader = isFinal ? clearLeader(question.choices) : -1
+          const base = question.choices.reduce((sum, choice) => sum + (tally(choice.votes) || 0), 0)
           return (
             <Box key={question.title} css={styles.question}>
               <Box css={styles.header}>
@@ -651,7 +655,9 @@ export const electionComponents: ComponentsPartialDefinition = {
               </Box>
               <Flex direction='column' css={styles.body}>
                 {question.choices.map((choice, index) => {
-                  const percent = Number(choice.percent.replace('%', '')) || 0
+                  // The SDK hands the share over with one decimal, so it is taken again from the votes, whose sum
+                  // is the app's share base (`tallyBase`), to show two.
+                  const percent = percentOf(tally(choice.votes) || 0, base) ?? 0
                   const isLeader = index === leader
                   return (
                     <Box
@@ -668,7 +674,10 @@ export const electionComponents: ComponentsPartialDefinition = {
                           <Text css={styles.choiceVotes} data-result-figure=''>
                             {t('results.votes', {
                               votes: choice.votes,
-                              percent: choice.percent,
+                              percent: tApp('votes.manage.percent', {
+                                defaultValue: '{{percent}}%',
+                                percent: percentage(percent),
+                              }),
                             })}
                           </Text>
                         ) : null}

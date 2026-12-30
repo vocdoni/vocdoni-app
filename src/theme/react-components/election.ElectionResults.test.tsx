@@ -1,3 +1,4 @@
+import i18n from 'i18next'
 import { mockUseElection, render, screen } from '~src/test-utils'
 import { resetReactProvidersMock, setReactProvidersMock } from '~src/test-utils-react-providers-mock'
 import { electionComponents } from './election'
@@ -162,5 +163,56 @@ describe('electionComponents.ElectionResults', () => {
 
       expect(rows()).toHaveLength(0)
     })
+  })
+})
+
+describe('electionComponents.ElectionResults percentages', () => {
+  // The SDK's template shows the tally with the percentage it is given; here it is the app's own two-decimal share.
+  beforeAll(() => {
+    i18n.addResourceBundle('en', 'react-components', { results: { votes: '{{votes}} votes ({{ percent }})' } })
+  })
+  afterAll(() => {
+    i18n.removeResourceBundle('en', 'react-components')
+  })
+  beforeEach(() => resetReactProvidersMock())
+
+  it('shows each share with up to two decimals, from the votes rather than the SDK percentage', () => {
+    render(
+      <ElectionResults
+        questions={[
+          question([
+            ['24', '58.5%'],
+            ['17', '41.5%'],
+          ]),
+        ]}
+      />
+    )
+
+    expect(screen.getByText('24 votes (58.54%)')).toBeInTheDocument()
+    expect(screen.getByText('17 votes (41.46%)')).toBeInTheDocument()
+    const bars = screen.getAllByRole('progressbar')
+    expect(bars[0]).toHaveAttribute('aria-valuenow', '58.54')
+    expect(bars[1]).toHaveAttribute('aria-valuenow', '41.46')
+  })
+
+  it('shows a sole choice with every vote as 100%', () => {
+    render(<ElectionResults questions={[question([['24', '100%']])]} />)
+
+    expect(screen.getByText('24 votes (100%)')).toBeInTheDocument()
+  })
+
+  it('shows 0% for each choice when nobody voted, without throwing', () => {
+    render(
+      <ElectionResults
+        questions={[
+          question([
+            ['0', '0.0%'],
+            ['0', '0.0%'],
+          ]),
+        ]}
+      />
+    )
+
+    expect(screen.getAllByText('0 votes (0%)')).toHaveLength(2)
   })
 })

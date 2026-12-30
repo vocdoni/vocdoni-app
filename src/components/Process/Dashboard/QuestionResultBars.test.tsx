@@ -71,8 +71,8 @@ describe('QuestionResultBars', () => {
     expect(screen.getAllByText('40%')).toHaveLength(2)
     expect(screen.getByText('20%')).toBeInTheDocument()
     // Beside each choice, the share of the three people who answered that picked it.
-    expect(screen.getAllByText('67% of people')).toHaveLength(2)
-    expect(screen.getByText('33% of people')).toBeInTheDocument()
+    expect(screen.getAllByText('66.67% of people')).toHaveLength(2)
+    expect(screen.getByText('33.33% of people')).toBeInTheDocument()
   })
 
   it('gives no share of people where each person makes one choice', () => {
@@ -130,11 +130,11 @@ describe('QuestionResultBars', () => {
       render(
         <QuestionResultBars
           question={threeChoices}
-          results={createQuestionResults({ voteCount: 400, results: [['399', '1', '0']] })}
+          results={createQuestionResults({ voteCount: 20001, results: [['20000', '1', '0']] })}
           layout='plain'
         />
       )
-      expect(screen.getByRole('progressbar', { name: 'Against, 1 vote, 1%' })).toBeInTheDocument()
+      expect(screen.getByRole('progressbar', { name: 'Against, 1 vote, 0.01%' })).toBeInTheDocument()
     })
 
     it('gives each count its unit and its share of the question votes, with no check and no tag', () => {
@@ -147,8 +147,8 @@ describe('QuestionResultBars', () => {
 
     it('counts points on a ranking, as a share of all the points', () => {
       render(<QuestionResultBars question={ranked} results={rankedTally} layout='plain' />)
-      expect(screen.getByRole('progressbar', { name: 'Roof, 16 points, 53%' })).toBeInTheDocument()
-      expect(screen.getByRole('progressbar', { name: 'Ramp, 5 points, 17%' })).toBeInTheDocument()
+      expect(screen.getByRole('progressbar', { name: 'Roof, 16 points, 53.33%' })).toBeInTheDocument()
+      expect(screen.getByRole('progressbar', { name: 'Ramp, 5 points, 16.67%' })).toBeInTheDocument()
     })
 
     it('weighs the top choice of a final tally (from `lg`) and dims the other bars, and nothing while it runs', () => {

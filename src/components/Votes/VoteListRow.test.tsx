@@ -163,7 +163,7 @@ describe('VoteListRow content', () => {
       questions: [{ questionId: 'q1', finalResults: true, voteCount: 205, results: [['198', '7']] }],
     } as unknown as VotingProcessResultsResponse
     renderRow(make({ census: { size: 312 }, questions: [question('ENDED')] }), { results })
-    expect(screen.getByRole('article')).toHaveTextContent('1 question, 312 voters. 66% turnout.')
+    expect(screen.getByRole('article')).toHaveTextContent('1 question, 312 voters. 65.71% turnout.')
     expect(screen.getByRole('article')).not.toHaveTextContent(/Yes|198|wins/)
   })
 
@@ -173,7 +173,7 @@ describe('VoteListRow content', () => {
       questions: [{ questionId: 'q1', finalResults: true, voteCount: 205, results: [['198', '7']] }],
     } as unknown as VotingProcessResultsResponse
     renderRow(make({ initialStatus: 'PAUSED', questions: [question('ENDED')] }), { results })
-    expect(screen.getByRole('article')).toHaveTextContent('1 question, 312 voters. At least 66% turnout.')
+    expect(screen.getByRole('article')).toHaveTextContent('1 question, 312 voters. At least 65.71% turnout.')
   })
 
   it('says "at least" for a closed vote of two questions, one per screen or together', () => {
@@ -184,10 +184,10 @@ describe('VoteListRow content', () => {
     const two = (metadata?: Record<string, unknown>) =>
       make({ questions: [question('ENDED', { metadata }), question('ENDED', { id: 'q2', metadata })] })
     const { unmount } = renderRow(two({ voterLayout: 'oneByOne' }), { results })
-    expect(screen.getByRole('article')).toHaveTextContent('2 questions, 312 voters. At least 66% turnout.')
+    expect(screen.getByRole('article')).toHaveTextContent('2 questions, 312 voters. At least 65.71% turnout.')
     unmount()
     renderRow(two({ voterLayout: 'together' }), { results })
-    expect(screen.getByRole('article')).toHaveTextContent('2 questions, 312 voters. At least 66% turnout.')
+    expect(screen.getByRole('article')).toHaveTextContent('2 questions, 312 voters. At least 65.71% turnout.')
   })
 
   it('tells a live vote by when it closes, without the month in the current month', () => {

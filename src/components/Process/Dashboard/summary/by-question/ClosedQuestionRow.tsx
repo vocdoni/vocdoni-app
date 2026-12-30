@@ -5,6 +5,7 @@ import { Trans, useTranslation } from 'react-i18next'
 import { ProcessStatus } from '~components/ui/ProcessStatus'
 import { TurnoutBar } from '~components/ui/TurnoutBar'
 import { useVoteText } from '~i18n/use-vote-text'
+import { percentage } from '~utils/numbers'
 import { isSettledQuestion, percentOf } from '~utils/vote-state'
 import { QuestionResultBars } from '../../QuestionResultBars'
 import { useAbstentionsLine } from '../use-abstentions-line'
@@ -45,7 +46,8 @@ export const ClosedQuestionRow = ({
   const settled = isSettledQuestion(question)
   const count = results?.voteCount ?? 0
   const share = percentOf(count, electorate)
-  const percent = share !== undefined ? t('votes.manage.percent', { defaultValue: '{{percent}}%', percent: share }) : ''
+  const percent =
+    share !== undefined ? t('votes.manage.percent', { defaultValue: '{{percent}}%', percent: percentage(share) }) : ''
   const note = manageText.note(question)
   const abstentions = useAbstentionsLine(question, canManage)
 
@@ -69,7 +71,7 @@ export const ClosedQuestionRow = ({
                 <Trans
                   i18nKey='votes.manage.turnout_figure'
                   defaults='<n>{{percent}}%</n> turnout'
-                  values={{ percent: share }}
+                  values={{ percent: percentage(share) }}
                   components={{ n: <Span fontFamily='figure' letterSpacing='none' /> }}
                 />
               </Text>
