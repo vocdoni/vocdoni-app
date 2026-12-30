@@ -229,6 +229,365 @@ describe('useFormDraftSaver', () => {
     expect(toast).not.toHaveBeenCalled()
   })
 
+  it('does not reset the 30s auto-save interval on re-renders', async () => {
+    vi.useFakeTimers()
+    try {
+      const storeDraftId = vi.fn()
+      const queryClient = createTestQueryClient()
+      const { rerender } = renderHook(
+        ({ isDirty }: { isDirty: boolean }) =>
+          useFormDraftSaver(
+            isDirty,
+            () => form,
+            'draft-1',
+            storeDraftId,
+            () => {}
+          ),
+        {
+          initialProps: { isDirty: false },
+          wrapper: ({ children }) => <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>,
+        }
+      )
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(15_000)
+      })
+      expect(update).not.toHaveBeenCalled()
+
+      // Flipping dirty state and passing fresh inline callbacks must not restart the 30s countdown.
+      rerender({ isDirty: true })
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(15_000)
+      })
+      expect(update).toHaveBeenCalledTimes(1)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('writes a clean draft on a manual save only', async () => {
+    const saveCooldown = vi.fn()
+    const { result } = renderHook(() => useFormDraftSaver(false, () => form, 'draft-1', vi.fn(), saveCooldown), {
+      wrapper: ({ children }) => <QueryClientProvider client={createTestQueryClient()}>{children}</QueryClientProvider>,
+    })
+
+    act(() => result.current.markDraftLoaded('draft-1'))
+    await expect(result.current.saveDraft(true)).resolves.toBe('skipped')
+    expect(update).not.toHaveBeenCalled()
+
+    await act(async () => {
+      await expect(result.current.saveDraft(false)).resolves.toBe('saved')
+    })
+    expect(update).toHaveBeenCalledTimes(1)
+    // Nothing was dirty, so there is no leave prompt to snooze
+    expect(saveCooldown).not.toHaveBeenCalled()
+  })
+
+  it('does not write a clean form without a draft, even on a manual save', async () => {
+    const { result } = renderHook(() => useFormDraftSaver(false, () => form, null, vi.fn()), {
+      wrapper: ({ children }) => <QueryClientProvider client={createTestQueryClient()}>{children}</QueryClientProvider>,
+    })
+
+    await expect(result.current.saveDraft(false)).resolves.toBe('skipped')
+    expect(create).not.toHaveBeenCalled()
+  })
+
+  it('writes a requested re-save once, and only for the draft it was requested for', async () => {
+    const { result } = renderHook(() => useFormDraftSaver(false, () => form, 'draft-1', vi.fn()), {
+      wrapper: ({ children }) => <QueryClientProvider client={createTestQueryClient()}>{children}</QueryClientProvider>,
+    })
+
+    act(() => result.current.markDraftLoaded('other', true))
+    await expect(result.current.saveDraft(true)).resolves.toBe('skipped')
+    expect(update).not.toHaveBeenCalled()
+
+    act(() => result.current.markDraftLoaded('draft-1', true))
+    await act(async () => {
+      await expect(result.current.saveDraft(true)).resolves.toBe('saved')
+    })
+    expect(update).toHaveBeenCalledTimes(1)
+
+    await expect(result.current.saveDraft(true)).resolves.toBe('skipped')
+    expect(update).toHaveBeenCalledTimes(1)
+  })
+
+  it('writes an auto-saved edit reverted to the baseline once, then skips the clean auto-saves', async () => {
+    // The auto-save does not rebaseline the form, so reverting the edit makes the form clean while the draft still holds it
+    const queryClient = createTestQueryClient()
+    const { result, rerender } = renderHook(
+      ({ isDirty }: { isDirty: boolean }) => useFormDraftSaver(isDirty, () => form, 'draft-1', vi.fn()),
+      {
+        initialProps: { isDirty: true },
+        wrapper: ({ children }) => <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>,
+      }
+    )
+
+    act(() => result.current.markDraftLoaded('draft-1'))
+    await act(async () => {
+      await expect(result.current.saveDraft(true)).resolves.toBe('saved')
+    })
+    expect(update).toHaveBeenCalledTimes(1)
+
+    rerender({ isDirty: false })
+    await act(async () => {
+      await expect(result.current.saveDraft(true)).resolves.toBe('saved')
+    })
+    expect(update).toHaveBeenCalledTimes(2)
+
+    await act(async () => {
+      await expect(result.current.saveDraft(true)).resolves.toBe('skipped')
+    })
+    expect(update).toHaveBeenCalledTimes(2)
+  })
+
+  it('retries a re-save that failed on a transient error, once', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const queryClient = createTestQueryClient()
+    const { result } = renderHook(() => useFormDraftSaver(false, () => form, 'draft-1', vi.fn()), {
+      wrapper: ({ children }) => <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>,
+    })
+
+    act(() => result.current.markDraftLoaded('draft-1', true))
+    update.mockRejectedValueOnce(new Error('network down'))
+    await expect(result.current.saveDraft(false)).rejects.toThrow('network down')
+    await expect(result.current.saveDraft(true)).resolves.toBe('saved')
+    expect(update).toHaveBeenCalledTimes(2)
+
+    await expect(result.current.saveDraft(true)).resolves.toBe('skipped')
+    expect(update).toHaveBeenCalledTimes(2)
+  })
+
+  it('gives a re-save that its payment refused one attempt only', async () => {
+    const locked = new VocdoniApiError(
+      409,
+      { error: 'draft locked', code: ApiErrorCode.PaymentSessionConflict },
+      'draft locked',
+      ApiErrorCode.PaymentSessionConflict
+    )
+    update.mockRejectedValue(locked)
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const queryClient = createTestQueryClient()
+    const { result } = renderHook(() => useFormDraftSaver(false, () => form, 'draft-1', vi.fn()), {
+      wrapper: ({ children }) => <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>,
+    })
+
+    act(() => result.current.markDraftLoaded('draft-1', true))
+    await expect(result.current.saveDraft(true)).resolves.toBe('error')
+    await expect(result.current.saveDraft(true)).resolves.toBe('skipped')
+    expect(update).toHaveBeenCalledTimes(1)
+  })
+
+  it('sends a pending re-save on unload from a clean form, without prompting to leave', async () => {
+    const queryClient = createTestQueryClient()
+    const { result } = renderHook(() => useFormDraftSaver(false, () => form, 'draft-1', vi.fn()), {
+      wrapper: ({ children }) => <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>,
+    })
+
+    act(() => result.current.markDraftLoaded('draft-1', true))
+    const unload = new Event('beforeunload', { cancelable: true })
+    act(() => {
+      window.dispatchEvent(unload)
+    })
+
+    expect(unload.defaultPrevented).toBe(false)
+    await waitFor(() => expect(update).toHaveBeenCalledTimes(1))
+  })
+
+  it('gives a re-save that a lasting refusal (404) answered one attempt only', async () => {
+    update.mockRejectedValue(new VocdoniApiError(404, { error: 'not found' }, 'not found'))
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const queryClient = createTestQueryClient()
+    const { result } = renderHook(() => useFormDraftSaver(false, () => form, 'draft-1', vi.fn()), {
+      wrapper: ({ children }) => <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>,
+    })
+
+    act(() => result.current.markDraftLoaded('draft-1', true))
+    await expect(result.current.saveDraft(true)).resolves.toBe('error')
+    await expect(result.current.saveDraft(true)).resolves.toBe('skipped')
+    expect(update).toHaveBeenCalledTimes(1)
+  })
+
+  it('retries a re-save that a server error (503) answered', async () => {
+    update.mockRejectedValueOnce(new VocdoniApiError(503, { error: 'unavailable' }, 'unavailable'))
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const queryClient = createTestQueryClient()
+    const { result } = renderHook(() => useFormDraftSaver(false, () => form, 'draft-1', vi.fn()), {
+      wrapper: ({ children }) => <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>,
+    })
+
+    act(() => result.current.markDraftLoaded('draft-1', true))
+    await expect(result.current.saveDraft(true)).resolves.toBe('error')
+    await expect(result.current.saveDraft(true)).resolves.toBe('saved')
+    expect(update).toHaveBeenCalledTimes(2)
+  })
+
+  it('keeps a dirty auto-saved edit prompting to leave until its revert is written', async () => {
+    const queryClient = createTestQueryClient()
+    const { result, rerender } = renderHook(
+      ({ isDirty }: { isDirty: boolean }) => useFormDraftSaver(isDirty, () => form, 'draft-1', vi.fn()),
+      {
+        initialProps: { isDirty: true },
+        wrapper: ({ children }) => <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>,
+      }
+    )
+    // Returns whether the unload asks the user before leaving
+    const unloadPrompts = () => {
+      const unload = new Event('beforeunload', { cancelable: true })
+      act(() => {
+        window.dispatchEvent(unload)
+      })
+      return unload.defaultPrevented
+    }
+
+    act(() => result.current.markDraftLoaded('draft-1'))
+    await act(async () => {
+      await expect(result.current.saveDraft(true)).resolves.toBe('saved')
+    })
+
+    rerender({ isDirty: false })
+    expect(unloadPrompts()).toBe(true)
+    await waitFor(() => expect(update).toHaveBeenCalledTimes(2))
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    })
+    expect(unloadPrompts()).toBe(false)
+  })
+
+  it('prompts on unload when an edit is reverted while its auto-save still runs', async () => {
+    const inFlight = deferred()
+    update.mockReturnValueOnce(inFlight.promise)
+    const queryClient = createTestQueryClient()
+    const { result, rerender } = renderHook(
+      ({ isDirty }: { isDirty: boolean }) => useFormDraftSaver(isDirty, () => form, 'draft-1', vi.fn()),
+      {
+        initialProps: { isDirty: true },
+        wrapper: ({ children }) => <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>,
+      }
+    )
+    act(() => result.current.markDraftLoaded('draft-1'))
+    const saving = result.current.saveDraft(true)
+    await waitFor(() => expect(update).toHaveBeenCalledTimes(1))
+    rerender({ isDirty: false })
+
+    const unload = new Event('beforeunload', { cancelable: true })
+    window.dispatchEvent(unload)
+    expect(unload.defaultPrevented).toBe(true)
+
+    inFlight.resolve()
+    await act(async () => {
+      await saving
+    })
+  })
+
+  it('writes a pending revert when the wizard is left without a blur', async () => {
+    const queryClient = createTestQueryClient()
+    const { result, rerender, unmount } = renderHook(
+      ({ isDirty }: { isDirty: boolean }) => useFormDraftSaver(isDirty, () => form, 'draft-1', vi.fn()),
+      {
+        initialProps: { isDirty: true },
+        wrapper: ({ children }) => <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>,
+      }
+    )
+    act(() => result.current.markDraftLoaded('draft-1'))
+    await act(async () => {
+      await result.current.saveDraft(true)
+    })
+    rerender({ isDirty: false })
+    unmount()
+
+    await waitFor(() => expect(update).toHaveBeenCalledTimes(2))
+  })
+
+  it('does not write a clean form onto a draft it does not hold', async () => {
+    const { result } = renderHook(() => useFormDraftSaver(false, () => form, 'draft-1', vi.fn()), {
+      wrapper: ({ children }) => <QueryClientProvider client={createTestQueryClient()}>{children}</QueryClientProvider>,
+    })
+
+    // Still loading: the id is known, its content is not in the form yet
+    await expect(result.current.saveDraft(false)).resolves.toBe('skipped')
+
+    // Loaded, then the form was emptied (reset, discarded) while the id is still the open one
+    act(() => result.current.markDraftLoaded('draft-1', true))
+    act(() => result.current.forgetLoadedDraft())
+    await expect(result.current.saveDraft(true)).resolves.toBe('skipped')
+    await expect(result.current.saveDraft(false)).resolves.toBe('skipped')
+    expect(update).not.toHaveBeenCalled()
+  })
+
+  it('writes a clean form onto the draft it created, on a manual save', async () => {
+    const { result, rerender } = renderHook(
+      ({ isDirty }: { isDirty: boolean }) => useFormDraftSaver(isDirty, () => form, null, vi.fn()),
+      {
+        initialProps: { isDirty: true },
+        wrapper: ({ children }) => (
+          <QueryClientProvider client={createTestQueryClient()}>{children}</QueryClientProvider>
+        ),
+      }
+    )
+
+    await act(async () => {
+      await expect(result.current.saveDraft(true)).resolves.toBe('saved')
+    })
+    expect(create).toHaveBeenCalledTimes(1)
+
+    rerender({ isDirty: false })
+    await act(async () => {
+      await expect(result.current.saveDraft(false)).resolves.toBe('saved')
+    })
+    expect(update).toHaveBeenCalledTimes(1)
+    expect(update).toHaveBeenCalledWith('draft-1', expect.anything())
+  })
+
+  it('does not rebaseline the form on a save that finished after the form left its draft', async () => {
+    const values = { ...form }
+    const inFlight = deferred()
+    update.mockReturnValueOnce(inFlight.promise)
+    const onSaved = vi.fn()
+    const { result, rerender } = renderHook(
+      ({ draftId }: { draftId: string | null }) => useFormDraftSaver(true, () => values, draftId, vi.fn()),
+      {
+        initialProps: { draftId: 'draft-1' as string | null },
+        wrapper: ({ children }) => (
+          <QueryClientProvider client={createTestQueryClient()}>{children}</QueryClientProvider>
+        ),
+      }
+    )
+
+    const saving = result.current.saveDraft(false, onSaved)
+    await waitFor(() => expect(update).toHaveBeenCalledTimes(1))
+    // The form was reset meanwhile: it no longer holds this draft
+    rerender({ draftId: null })
+
+    inFlight.resolve()
+    await act(async () => {
+      await expect(saving).resolves.toBe('saved')
+    })
+    expect(onSaved).not.toHaveBeenCalled()
+  })
+
+  it('hands a manual save the values it sent, not the ones typed while it ran', async () => {
+    const values = { ...form }
+    const inFlight = deferred()
+    update.mockReturnValueOnce(inFlight.promise)
+    const onSaved = vi.fn()
+    const { result } = renderHook(() => useFormDraftSaver(true, () => values, 'draft-1', vi.fn()), {
+      wrapper: ({ children }) => <QueryClientProvider client={createTestQueryClient()}>{children}</QueryClientProvider>,
+    })
+
+    const saving = result.current.saveDraft(false, onSaved)
+    await waitFor(() => expect(update).toHaveBeenCalledTimes(1))
+    values.title = 'Typed meanwhile'
+
+    inFlight.resolve()
+    await act(async () => {
+      await saving
+    })
+
+    expect(onSaved).toHaveBeenCalledTimes(1)
+    expect(onSaved.mock.calls[0][0]).toEqual(expect.objectContaining({ title: 'Draft' }))
+  })
+
   describe('clearPublishedDraftId', () => {
     it('drops the stored id when it points at the published draft', () => {
       persistDraftId(orgAddress, 'draft-1')

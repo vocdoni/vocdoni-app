@@ -100,6 +100,10 @@ type UpdateProcessRequest = {
  */
 const isDraftLimitError = (error: unknown) => apiErrorDetails(error)?.code === ErrorCode.DraftLimitReached
 
+/** A failure the next save may get past: no API answer, a server error, or a rate limit. */
+const isTransientDraftError = (error: unknown) =>
+  !(error instanceof VocdoniApiError) || error.status >= 500 || error.status === 429
+
 const saveTimeoutMs = 30000
 
 /** Every draft write (auto-save, manual save, publish) runs under this key, for whoever shows the saving state. */
@@ -228,9 +232,9 @@ export const useConfirmOnNavigate = ({ isDirty, isSubmitting, onOpen, onClose }:
     cancel()
   }
 
-  const saveCooldown = (ms: number) => {
+  const saveCooldown = useCallback((ms: number) => {
     setSnoozeUntil(Date.now() + Math.max(0, ms))
-  }
+  }, [])
 
   return { isSamePath, cancel, proceed, resetSamePath, saveCooldown }
 }
@@ -291,6 +295,31 @@ export const useFormDraftSaver = (
   // queued before a re-render still updates the draft its predecessor created
   // instead of creating a second one.
   const draftIdRef = useRef(draftId)
+  // The draft whose content the form holds: one read into it, or the one it created. `draftIdRef` alone
+  // can name a draft still loading, or one the form was just reset from: a clean form is never written there.
+  const loadedDraftIdRef = useRef<string | null>(null)
+  // A draft opened here is written once more by the next auto-save, without being dirty: the backend
+  // rebuilds its census and price only on a save. Keyed by id, so it never writes onto another draft.
+  const resaveDraftIdRef = useRef<string | null>(null)
+  // The stored draft differs from the form's baseline: an auto-save, save-and-leave or publish wrote the
+  // form without rebaselining it. A revert to the baseline must still be written, and a tab closed meanwhile prompts.
+  const staleBaselineDraftIdRef = useRef<string | null>(null)
+  const markDraftLoaded = useCallback((id: string, resave = false) => {
+    loadedDraftIdRef.current = id
+    // A freshly loaded draft matches the form's baseline
+    staleBaselineDraftIdRef.current = null
+    if (resave) resaveDraftIdRef.current = id
+  }, [])
+  const markBaselineStale = useCallback((id: string) => {
+    staleBaselineDraftIdRef.current = id
+  }, [])
+  // Called as the form is emptied (reset, discarded): `draftIdRef` only follows on the next render
+  const forgetLoadedDraft = useCallback(() => {
+    loadedDraftIdRef.current = null
+    resaveDraftIdRef.current = null
+    staleBaselineDraftIdRef.current = null
+  }, [])
+  const isDraftLoaded = useCallback((id: string) => loadedDraftIdRef.current === id, [])
 
   useEffect(() => {
     draftIdRef.current = draftId
@@ -370,14 +399,16 @@ export const useFormDraftSaver = (
     (getBody: () => CreateVotingProcessRequest) =>
       enqueueWrite(async () => {
         const body = getBody()
-        if (draftIdRef.current) {
-          await updateDraft({ processId: draftIdRef.current, body })
-          return draftIdRef.current
+        const landedId = draftIdRef.current
+        if (landedId) {
+          await updateDraft({ processId: landedId, body })
+          return landedId
         }
         const draftProcessId = await createDraft(body)
         // Record the new id before returning: a publish that fails after this
         // point must keep updating this draft instead of leaking another one.
         draftIdRef.current = draftProcessId
+        loadedDraftIdRef.current = draftProcessId
         // The form already holds this draft: seed its query instead of reading it back, which wrote the
         // values of this save over whatever was typed while it ran (#1890). A copy, as RHF mutates its values.
         queryClient.setQueryData(draftQueryKey(draftProcessId), structuredClone(getValues()))
@@ -389,8 +420,14 @@ export const useFormDraftSaver = (
   )
 
   const saveDraft = useCallback(
-    async (isAutoSave = true) => {
-      if (!isDirty || skipNextSaveRef.current) return 'skipped'
+    async (isAutoSave = true, onSaved?: (sent: Process) => void) => {
+      if (skipNextSaveRef.current) return 'skipped'
+      const openDraftId = draftIdRef.current
+      const holdsOpenDraft = !!openDraftId && loadedDraftIdRef.current === openDraftId
+      const resaveRequested = holdsOpenDraft && resaveDraftIdRef.current === openDraftId
+      const resave = resaveRequested || (holdsOpenDraft && staleBaselineDraftIdRef.current === openDraftId)
+      // A clean form is still written onto the draft it holds when the user asked for it, or it was just opened
+      if (!isDirty && !(holdsOpenDraft && (!isAutoSave || resave))) return 'skipped'
       // A draft can't be created without its owner org: wait for the address to resolve
       // instead of firing a request the API would reject.
       if (!organization?.address) return 'skipped'
@@ -402,19 +439,43 @@ export const useFormDraftSaver = (
       if (isAutoSave && pendingWriteRef.current) return 'skipped'
 
       try {
+        // Taken once per save: the catch gives it back only after a transient failure (network, 5xx, 429)
+        resaveDraftIdRef.current = null
+        // Before the write lands, so an edit reverted while it runs already counts as pending
+        if (isDirty && !onSaved && holdsOpenDraft) staleBaselineDraftIdRef.current = openDraftId
         // A draft is an unpublished process, so it is saved through the same
         // structured create/update requests the publish step uses. The values
         // are read when the write runs, not when it is queued, so a save that
         // waited for its turn still sends the latest form.
-        await writeDraft(() => {
+        const sent: { form?: Process } = {}
+        const writtenId = await writeDraft(() => {
           const form = getValues()
+          // What this write really sends; a copy, as RHF mutates its values
+          sent.form = structuredClone(form)
           return formToVotingProcessRequest(form, buildCensusSpec(form, disableAnonymousVoting))
         })
-        saveCooldown?.(saveTimeoutMs)
+        // A clean form has no leave prompt to snooze
+        if (isDirty) saveCooldown?.(saveTimeoutMs)
+        // A rebaselined or clean write leaves the stored draft matching the form
+        const rebaselined = !!onSaved && !!sent.form && draftIdRef.current === writtenId
+        if (rebaselined || !isDirty) {
+          if (staleBaselineDraftIdRef.current === writtenId) staleBaselineDraftIdRef.current = null
+        } else if (!onSaved && loadedDraftIdRef.current === writtenId) {
+          staleBaselineDraftIdRef.current = writtenId
+        }
         setDraftLimitReached(false)
         paymentLockNotifiedRef.current = false
+        // Not when the form has moved to another draft (or none) while the write ran: the rebaseline is for this one
+        if (sent.form && draftIdRef.current === writtenId) onSaved?.(sent.form)
         return 'saved'
       } catch (e) {
+        const retryable = !draftSavePaymentErrorMessage(notifyRef.current.t, e) && isTransientDraftError(e)
+        if (retryable) {
+          if (resaveRequested && loadedDraftIdRef.current === openDraftId) resaveDraftIdRef.current = openDraftId
+        } else if (!isDirty && staleBaselineDraftIdRef.current === openDraftId) {
+          // A refusal would repeat on every blur, and a clean form has nothing else to write
+          staleBaselineDraftIdRef.current = null
+        }
         // Check if it's a draft limit error
         if (isDraftLimitError(e)) {
           setDraftLimitReached(true)
@@ -443,34 +504,61 @@ export const useFormDraftSaver = (
         throw e
       }
     },
-    [isDirty, draftLimitReached, organization?.address, getValues, writeDraft, formToVotingProcessRequest, saveCooldown]
+    [
+      isDirty,
+      draftLimitReached,
+      organization?.address,
+      getValues,
+      writeDraft,
+      formToVotingProcessRequest,
+      disableAnonymousVoting,
+      saveCooldown,
+    ]
   )
+
+  // Read through refs so re-renders (or dirty-state toggles) never tear down the
+  // 30s auto-save interval or window listeners and reset the countdown.
+  const saveDraftRef = useRef(saveDraft)
+  saveDraftRef.current = saveDraft
+  const isDirtyRef = useRef(isDirty)
+  isDirtyRef.current = isDirty
 
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
-      if (!isDirty) return
+      saveDraftRef.current(true)
+      // Not while the publish dialog holds the draft: its payment may redirect to the bank
+      const revertPending =
+        !skipNextSaveRef.current && !!draftIdRef.current && staleBaselineDraftIdRef.current === draftIdRef.current
+      if (!isDirtyRef.current && !revertPending) return
       e.preventDefault()
       e.returnValue = ''
-      saveDraft(true)
     }
     window.addEventListener('beforeunload', handleBeforeUnload)
     return () => window.removeEventListener('beforeunload', handleBeforeUnload)
-  }, [isDirty, saveDraft])
+  }, [])
+
+  // Leaving inside the app without a blur (the browser's Back button) still writes a pending revert
+  useEffect(
+    () => () => {
+      if (!isDirtyRef.current && staleBaselineDraftIdRef.current) void saveDraftRef.current(true)
+    },
+    []
+  )
 
   useEffect(() => {
     const handleFocusOut = () => {
-      saveDraft(true)
+      saveDraftRef.current(true)
     }
     window.addEventListener('focusout', handleFocusOut)
     return () => window.removeEventListener('focusout', handleFocusOut)
-  }, [saveDraft])
+  }, [])
 
   useEffect(() => {
     const id = setInterval(() => {
-      saveDraft(true)
+      saveDraftRef.current(true)
     }, saveTimeoutMs)
     return () => clearInterval(id)
-  }, [saveDraft])
+  }, [])
 
   // Publishing turns the draft into a process, so the stored pointer must be
   // dropped: a later "delete draft" following it would delete the vote we just
@@ -488,7 +576,18 @@ export const useFormDraftSaver = (
     [organization?.address, storeDraftId]
   )
 
-  return { saveDraft, skipSave, draftLimitReached, writeDraft, clearPublishedDraftId, createdDraftId }
+  return {
+    saveDraft,
+    skipSave,
+    draftLimitReached,
+    writeDraft,
+    clearPublishedDraftId,
+    createdDraftId,
+    markDraftLoaded,
+    forgetLoadedDraft,
+    isDraftLoaded,
+    markBaselineStale,
+  }
 }
 
 // Its own component, so the saving state re-renders this button rather than the whole form
@@ -559,109 +658,115 @@ export const useCreateProcess = () => {
   })
 }
 
+const parseLocalDateTime = (dateStr?: string, timeStr?: string): string | undefined => {
+  if (!dateStr || !timeStr) return undefined
+  return parseFormDateTime(dateStr, timeStr).toISOString()
+}
+
 export const useFormToVotingProcessRequest = () => {
   const { DISABLE_ANONYMOUS_VOTING: disableAnonymousVoting, QUESTION_BY_QUESTION: questionByQuestion } = useAppEnv()
   const { organization } = useOrganization()
   const { t } = useTranslation()
+  const orgAddress = organization?.address
 
-  const parseLocalDateTime = (dateStr?: string, timeStr?: string): string | undefined => {
-    if (!dateStr || !timeStr) return undefined
-    return parseFormDateTime(dateStr, timeStr).toISOString()
-  }
-
-  return (form: Process, censusSpec: CensusSpec): CreateVotingProcessRequestWithMode => {
-    // The SAAS API rejects processes without an owner org. Draft saves are skipped and
-    // the publish/save buttons are disabled until the address resolves, so reaching this
-    // guard means a caller bypassed those checks.
-    if (!organization?.address) {
-      throw new Error('Organization address is not available yet')
-    }
-
-    const parsedStart = form.autoStart ? undefined : parseLocalDateTime(form.startDate, form.startTime)
-    const startRef = parsedStart ? new Date(parsedStart) : new Date()
-    const endDate =
-      form.endDate && form.endTime ? parseLocalDateTime(form.endDate, form.endTime) : addDays(startRef, 1).toISOString()
-
-    const secretUntilTheEnd = form.resultVisibility === 'hidden'
-    // Every question carries whether voters see the results on the voting page, in both voting modes.
-    const showVoterResults = !!form.showVoterResults
-    // With the flag off a new form writes no layout (voters see it together unless it started paused), and a draft's
-    // stored choices survive the save: the PUT replaces everything.
-    const layout = questionByQuestion || form.draftLayout ? voterLayoutMetadata(!!form.oneByOne) : {}
-
-    const questions: VotingProcessQuestionRequest[] = form.questions.map((question) => {
-      const choices: Choice[] = question.options.map((q: Option, i: number) => ({
-        title: { default: q.option },
-        value: i,
-      }))
-      // The blank choice goes last, after the options, so it stays out of the option indexes and limits. One is sent
-      // even on a secret multiple choice: the SDK builds the group the backend stores there.
-      if (question.blankChoice) {
-        choices.push({
-          title: {
-            default:
-              question.blankChoiceTitle || t('process_create.blank_choice.title', { defaultValue: 'Blank vote' }),
-          },
-          value: question.options.length,
-          blank: true,
-        })
+  return useCallback(
+    (form: Process, censusSpec: CensusSpec): CreateVotingProcessRequestWithMode => {
+      // The SAAS API rejects processes without an owner org. Draft saves are skipped and
+      // the publish/save buttons are disabled until the address resolves, so reaching this
+      // guard means a caller bypassed those checks.
+      if (!orgAddress) {
+        throw new Error('Organization address is not available yet')
       }
 
-      const extended: Record<string, unknown> = question.extendedInfo
-        ? {
-            choices: question.options.map((q, i) => ({ value: i, description: q.description, image: q.image })),
+      const parsedStart = form.autoStart ? undefined : parseLocalDateTime(form.startDate, form.startTime)
+      const startRef = parsedStart ? new Date(parsedStart) : new Date()
+      const endDate =
+        form.endDate && form.endTime
+          ? parseLocalDateTime(form.endDate, form.endTime)
+          : addDays(startRef, 1).toISOString()
+
+      const secretUntilTheEnd = form.resultVisibility === 'hidden'
+      // Every question carries whether voters see the results on the voting page, in both voting modes.
+      const showVoterResults = !!form.showVoterResults
+      // With the flag off a new form writes no layout (voters see it together unless it started paused), and a draft's
+      // stored choices survive the save: the PUT replaces everything.
+      const layout = questionByQuestion || form.draftLayout ? voterLayoutMetadata(!!form.oneByOne) : {}
+
+      const questions: VotingProcessQuestionRequest[] = form.questions.map((question) => {
+        const choices: Choice[] = question.options.map((q: Option, i: number) => ({
+          title: { default: q.option },
+          value: i,
+        }))
+        // The blank choice goes last, after the options, so it stays out of the option indexes and limits. One is sent
+        // even on a secret multiple choice: the SDK builds the group the backend stores there.
+        if (question.blankChoice) {
+          choices.push({
+            title: {
+              default:
+                question.blankChoiceTitle || t('process_create.blank_choice.title', { defaultValue: 'Blank vote' }),
+            },
+            value: question.options.length,
+            blank: true,
+          })
+        }
+
+        const extended: Record<string, unknown> = question.extendedInfo
+          ? {
+              choices: question.options.map((q, i) => ({ value: i, description: q.description, image: q.image })),
+            }
+          : {}
+        const metadata: Record<string, unknown> = {
+          ...extended,
+          ...voterResultsMetadata(showVoterResults),
+          ...layout,
+        }
+
+        if (question.type === SelectorTypes.Multiple) {
+          const maxChoices =
+            (question.maxNumberOfChoices ?? 0) > 0 ? question.maxNumberOfChoices! : question.options.length
+          return {
+            title: { default: question.title },
+            description: question.description ? { default: question.description } : undefined,
+            choices,
+            type: 'multichoice',
+            // uniqueChoices must stay false on multichoice: the backend derives the
+            // dense 0/1 layout (one field per choice) and maps this flag onto the
+            // on-chain uniqueValues, which would discard every multi-selection
+            // ballot at tally — the API rejects the combination since ballot 1.0.0.
+            typeSetup: { maxChoices, minChoices: question.minNumberOfChoices ?? 0, uniqueChoices: false },
+            secretUntilTheEnd,
+            metadata,
           }
-        : {}
-      const metadata: Record<string, unknown> = {
-        ...extended,
-        ...voterResultsMetadata(showVoterResults),
-        ...layout,
-      }
+        }
 
-      if (question.type === SelectorTypes.Multiple) {
-        const maxChoices =
-          (question.maxNumberOfChoices ?? 0) > 0 ? question.maxNumberOfChoices! : question.options.length
         return {
           title: { default: question.title },
           description: question.description ? { default: question.description } : undefined,
           choices,
-          type: 'multichoice',
-          // uniqueChoices must stay false on multichoice: the backend derives the
-          // dense 0/1 layout (one field per choice) and maps this flag onto the
-          // on-chain uniqueValues, which would discard every multi-selection
-          // ballot at tally — the API rejects the combination since ballot 1.0.0.
-          typeSetup: { maxChoices, minChoices: question.minNumberOfChoices ?? 0, uniqueChoices: false },
+          type: 'singlechoice',
           secretUntilTheEnd,
           metadata,
         }
-      }
+      })
 
       return {
-        title: { default: question.title },
-        description: question.description ? { default: question.description } : undefined,
-        choices,
-        type: 'singlechoice',
-        secretUntilTheEnd,
-        metadata,
+        orgAddress,
+        title: { default: form.title },
+        description: form.description ? { default: form.description } : undefined,
+        startDate: parsedStart,
+        endDate,
+        streamUri: form.streamUri || undefined,
+        // The backend rejects an anonymous census inside the publish job rather than at the draft,
+        // so never let the flag through when the anonymous voting option is not offered.
+        census: disableAnonymousVoting ? { ...censusSpec, anonymous: undefined } : censusSpec,
+        questions,
+        // Sent on create and on every update: the draft PUT replaces everything and an absent `initialStatus`
+        // resets it. The flag only hides the switch.
+        ...(form.startPaused ? { initialStatus: 'PAUSED' as const } : {}),
       }
-    })
-
-    return {
-      orgAddress: organization.address,
-      title: { default: form.title },
-      description: form.description ? { default: form.description } : undefined,
-      startDate: parsedStart,
-      endDate,
-      streamUri: form.streamUri || undefined,
-      // The backend rejects an anonymous census inside the publish job rather than at the draft,
-      // so never let the flag through when the anonymous voting option is not offered.
-      census: disableAnonymousVoting ? { ...censusSpec, anonymous: undefined } : censusSpec,
-      questions,
-      // Sent on create and on every update: the draft PUT replaces everything and an absent `initialStatus`
-      // resets it. The flag only hides the switch.
-      ...(form.startPaused ? { initialStatus: 'PAUSED' as const } : {}),
-    }
-  }
+    },
+    [disableAnonymousVoting, orgAddress, questionByQuestion, t]
+  )
 }
 
 export const useDraft = (draftId?: string | null, { enabled = true }: { enabled?: boolean } = {}) => {
@@ -746,13 +851,17 @@ const ProcessCreateView = () => {
     onOpen: openConfirmationModal,
     onClose: () => setLeaveConfirmationOpen(false),
   })
-  const { saveDraft, skipSave, writeDraft, clearPublishedDraftId, createdDraftId } = useFormDraftSaver(
-    isDirty,
-    methods.getValues,
-    effectiveDraftId,
-    storeDraftId,
-    saveCooldown
-  )
+  const {
+    saveDraft,
+    skipSave,
+    writeDraft,
+    clearPublishedDraftId,
+    createdDraftId,
+    markDraftLoaded,
+    forgetLoadedDraft,
+    isDraftLoaded,
+    markBaselineStale,
+  } = useFormDraftSaver(isDirty, methods.getValues, effectiveDraftId, storeDraftId, saveCooldown)
   // Only a draft opened here is read into the form; the one it created itself is already in it
   const isOwnDraft = !!effectiveDraftId && effectiveDraftId === createdDraftId
   const { data: formDraft } = useDraft(effectiveDraftId, { enabled: !isOwnDraft })
@@ -777,6 +886,8 @@ const ProcessCreateView = () => {
   useEffect(() => {
     if (!effectiveDraftId || formDraft !== null) return
     clearPublishedDraftId(effectiveDraftId)
+    // The form keeps what it holds, but no longer as a draft to write onto
+    forgetLoadedDraft()
     if (draftId === effectiveDraftId) {
       setSearchParams(
         (params) => {
@@ -786,7 +897,7 @@ const ProcessCreateView = () => {
         { replace: true }
       )
     }
-  }, [formDraft, effectiveDraftId, draftId, clearPublishedDraftId, setSearchParams])
+  }, [formDraft, effectiveDraftId, draftId, clearPublishedDraftId, forgetLoadedDraft, setSearchParams])
 
   useEffect(() => {
     setFormDraftLoaded(true)
@@ -797,16 +908,33 @@ const ProcessCreateView = () => {
     if (!formDraft || isOwnDraft) return
     setNextId(Date.now().toString())
 
-    Object.entries(formDraft).forEach(([key, value]) => {
-      // A draft only stores its group once voter authentication is set up (see
-      // buildCensusSpec), so a missing one means "not saved yet", not "none":
-      // opening it must not clear a picked group.
-      if (key === 'groupId' && (groupId || !value)) return
-      methods.setValue(key as keyof Process, value as Process[keyof Process], { shouldDirty: true })
-    })
+    // A draft only stores its group once voter authentication is set up (see
+    // buildCensusSpec), so a missing one means "not saved yet", not "none":
+    // opening it must not clear a picked group.
+    const nextGroupId = groupId || !formDraft.groupId ? methods.getValues('groupId') : formDraft.groupId
+    // The baseline is the draft as stored: a group picked meanwhile (the URL's) is an unsaved change
+    methods.reset(formDraft)
+    if ((nextGroupId ?? '') !== (formDraft.groupId ?? '')) {
+      methods.setValue('groupId', nextGroupId, { shouldDirty: true })
+    }
+    // No re-save while its payment is open in the publish dialog (a return from checkout): that write would be refused
+    if (effectiveDraftId) markDraftLoaded(effectiveDraftId, !publishDialog)
   }, [formDraft, isOwnDraft, groupId, methods])
 
+  // "New vote" from an opened draft leaves its content in the form: an unedited one is emptied, so the next
+  // edit does not write onto it. A dirty form is kept as it is, typed text is never dropped.
+  const previousDraftIdRef = useRef(draftId)
+  useEffect(() => {
+    const previousDraftId = previousDraftIdRef.current
+    previousDraftIdRef.current = draftId
+    if (!previousDraftId || draftId || effectiveDraftId || isFormDirty || !isDraftLoaded(previousDraftId)) return
+    forgetLoadedDraft()
+    reset()
+    setNextId(Date.now().toString())
+  }, [draftId, effectiveDraftId, isFormDirty, isDraftLoaded, forgetLoadedDraft, reset])
+
   const resetForm = () => {
+    forgetLoadedDraft()
     reset()
     // The description editor only reads its value when it mounts: remount it to show the cleared form
     setNextId(Date.now().toString())
@@ -848,9 +976,26 @@ const ProcessCreateView = () => {
     }
   }
 
+  // Rebaselines the form on what a manual save sent. Whatever was typed while it ran stays dirty.
+  const markSaved = (sent: Process) => {
+    // A reset also ends `isSubmitting`: a Publish queued behind this save writes the form itself
+    if (methods.formState.isSubmitting) return
+    // A group is left out of the census until voter authentication is set up: it stays an unsaved change
+    const groupNotSent = !!sent.groupId && !buildCensusSpec(sent, disableAnonymousVoting).groupId
+    methods.reset(groupNotSent ? { ...sent, groupId: '' } : sent, {
+      keepValues: true,
+      keepErrors: true,
+      keepIsSubmitted: true,
+      keepSubmitCount: true,
+      keepTouched: true,
+      keepIsSubmitSuccessful: true,
+    })
+    if (groupNotSent) methods.setValue('groupId', methods.getValues('groupId'), { shouldDirty: true })
+  }
+
   const handleManualSave = async () => {
     try {
-      const result = await saveDraft(false)
+      const result = await saveDraft(false, markSaved)
       if (result === 'saved') {
         toast({
           title: t('process.create.save_draft_success', { defaultValue: 'Draft saved' }),
@@ -868,6 +1013,7 @@ const ProcessCreateView = () => {
       // Only wipe the form and forget the draft id once the navigation is really
       // released; a no-op `proceed()` leaves the user here with their work intact.
       if (!proceed()) return
+      forgetLoadedDraft()
       reset()
       // The description editor reads its value only on mount; remount it so it shows the reset value
       setNextId(Date.now().toString())
@@ -937,6 +1083,9 @@ const ProcessCreateView = () => {
       // it resolves the draft id inside the queue, so a blur auto-save still in flight
       // is updated rather than raced.
       const processId = await writeDraft(() => request)
+      // The write does not rebaseline the form: a dirty form now differs from what is stored
+      if (isFormDirty) markBaselineStale(processId)
+      else markDraftLoaded(processId)
       // The dialog checks the balance as it is now: re-read every page of the wallet
       // (the key's tail is the page and its size)
       void queryClient.invalidateQueries({ queryKey: QueryKeys.organization.wallet(organization?.address).slice(0, 3) })
@@ -1065,7 +1214,7 @@ const ProcessCreateView = () => {
               )}
               <Spacer />
               <ButtonGroup size='sm'>
-                {isDirty && (
+                {(isDirty || effectiveDraftId) && (
                   <IconButton
                     onClick={openConfirmationModal}
                     variant='outline'
