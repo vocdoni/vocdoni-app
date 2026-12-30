@@ -2702,6 +2702,7 @@
       "title": "Λήψη των αποτελεσμάτων"
     },
     "edit_content": {
+      "add_description": "Πρόσθεσε μια περιγραφή",
       "after": "Τώρα",
       "bar": {
         "count_one": "{{count, number}} κείμενο άλλαξε",
@@ -2756,6 +2757,7 @@
       "image_after": "Νέα εικόνα",
       "keep_editing": "Συνέχεια επεξεργασίας",
       "label": {
+        "description": "Περιγραφή",
         "optional_description": "Περιγραφή (προαιρετικά)"
       },
       "lang_default": "Κύρια γλώσσα",

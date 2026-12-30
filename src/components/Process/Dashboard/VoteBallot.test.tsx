@@ -430,6 +430,42 @@ describe('VoteBallot', () => {
       expect(sent.questions[0].choices[1]).not.toHaveProperty('meta')
     })
 
+    it('adds a description to an option published without one', async () => {
+      renderBallot(editable())
+      openEditor()
+
+      const name = 'Question 1 · option 2 · description'
+      expect(screen.queryByRole('textbox', { name })).not.toBeInTheDocument()
+      fireEvent.click(screen.getByRole('button', { name: 'Add a description: Question 1 · option 2' }))
+      const field = screen.getByRole('textbox', { name })
+      expect(field).toHaveFocus()
+      fireEvent.change(field, { target: { value: 'The accounts go back to the board.' } })
+
+      fireEvent.click(await screen.findByRole('button', { name: 'Review and save' }))
+      const dialog = await screen.findByRole('dialog', { name: 'Review the changes' })
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Save the changes' }))
+
+      await waitFor(() => expect(save).toHaveBeenCalledTimes(1))
+      const { choices } = (save.mock.calls[0][0] as ProcessMetadata).questions[0]
+      expect(choices[1].meta).toEqual({ description: 'The accounts go back to the board.' })
+      expect(choices[0]).not.toHaveProperty('meta')
+    })
+
+    it("labels an option's description over its field", () => {
+      const [{ choices, ...first }, ...questions] = STORED.questions
+      const described = { ...choices[0], meta: { description: 'As the board presented them.' } }
+      stored = { ...STORED, questions: [{ ...first, choices: [described, ...choices.slice(1)] }, ...questions] }
+      renderBallot(editable())
+      openEditor()
+
+      const options = screen.getByRole('list', { name: 'Options of question 1' })
+      expect(within(options).getAllByText('Description')).toHaveLength(1)
+      expect(within(options).getByRole('textbox', { name: 'Question 1 · option 1 · description' })).toHaveValue(
+        'As the board presented them.'
+      )
+      expect(within(options).getAllByRole('button', { name: /^Add a description/ })).toHaveLength(2)
+    })
+
     it('does not review a title left empty', async () => {
       renderBallot(editable())
       openEditor()

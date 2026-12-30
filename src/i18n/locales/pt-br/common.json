@@ -2823,6 +2823,7 @@
       "title": "Baixar os resultados"
     },
     "edit_content": {
+      "add_description": "Adicionar uma descrição",
       "after": "Agora",
       "bar": {
         "count_one": "{{count, number}} texto alterado",
@@ -2882,6 +2883,7 @@
       "image_after": "Imagem nova",
       "keep_editing": "Continuar editando",
       "label": {
+        "description": "Descrição",
         "optional_description": "Descrição (opcional)"
       },
       "lang_default": "Idioma principal",

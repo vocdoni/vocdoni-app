@@ -2702,6 +2702,7 @@
       "title": "Ergebnisse herunterladen"
     },
     "edit_content": {
+      "add_description": "Beschreibung hinzufügen",
       "after": "Jetzt",
       "bar": {
         "count_one": "{{count, number}} Text geändert",
@@ -2756,6 +2757,7 @@
       "image_after": "Neues Bild",
       "keep_editing": "Weiter bearbeiten",
       "label": {
+        "description": "Beschreibung",
         "optional_description": "Beschreibung (optional)"
       },
       "lang_default": "Hauptsprache",

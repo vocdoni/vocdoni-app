@@ -2702,6 +2702,7 @@
       "title": "Deskargatu emaitzak"
     },
     "edit_content": {
+      "add_description": "Gehitu deskribapen bat",
       "after": "Orain",
       "bar": {
         "count_one": "Testu {{count, number}} aldatuta",
@@ -2756,6 +2757,7 @@
       "image_after": "Irudi berria",
       "keep_editing": "Jarraitu editatzen",
       "label": {
+        "description": "Deskribapena",
         "optional_description": "Deskribapena (aukerakoa)"
       },
       "lang_default": "Hizkuntza nagusia",

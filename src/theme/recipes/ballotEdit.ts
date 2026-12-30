@@ -101,7 +101,7 @@ export const BallotEdit = defineSlotRecipe({
       px: { base: '4', md: 'card' },
     },
     number: { display: 'flex', alignItems: 'center', h: line },
-    fields: { flex: '1', minW: '0', display: 'flex', flexDirection: 'column', gap: '2' },
+    fields: { flex: '1', minW: '0', display: 'flex', flexDirection: 'column', gap: '3' },
     // From `md` the options line up with the title, as on the ballot; on a phone the mark takes the card's edge, so the
     // fields keep their width.
     option: {

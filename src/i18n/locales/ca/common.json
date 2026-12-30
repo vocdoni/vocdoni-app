@@ -2823,6 +2823,7 @@
       "title": "Baixa els resultats"
     },
     "edit_content": {
+      "add_description": "Afegeix una descripció",
       "after": "Ara",
       "bar": {
         "count_one": "{{count, number}} text canviat",
@@ -2882,6 +2883,7 @@
       "image_after": "Imatge nova",
       "keep_editing": "Continua editant",
       "label": {
+        "description": "Descripció",
         "optional_description": "Descripció (opcional)"
       },
       "lang_default": "Idioma principal",

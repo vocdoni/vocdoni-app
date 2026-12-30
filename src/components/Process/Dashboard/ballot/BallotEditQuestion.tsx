@@ -1,4 +1,4 @@
-import { Box, Card, chakra, Flex, Text, useSlotRecipe } from '@chakra-ui/react'
+import { Box, Card, chakra, Flex, Link, Text, useSlotRecipe } from '@chakra-ui/react'
 import type { VotingProcessQuestion } from '@vocdoni/api-types'
 import { useMemo, useState } from 'react'
 import { useFormContext, useWatch } from 'react-hook-form'
@@ -16,12 +16,10 @@ type EditOptionProps = {
   choice: number
   lang: string
   initial: ContentForm['questions'][number]['choices'][number]
-  /** The question's options carry descriptions, so each one has its field. */
-  described: boolean
   mark?: { styles: object; text: string | null }
 }
 
-const EditOption = ({ question, choice, lang, initial, described, mark }: EditOptionProps) => {
+const EditOption = ({ question, choice, lang, initial, mark }: EditOptionProps) => {
   const { t } = useTranslation()
   const label = useFieldLabel()
   const styles = useSlotRecipe({ key: 'ballotEdit' })()
@@ -31,6 +29,9 @@ const EditOption = ({ question, choice, lang, initial, described, mark }: EditOp
   const image = useWatch({ control, name: `${at}.image` })
   const newImage = image !== initial.image
   const [imageError, setImageError] = useState<string>()
+  const description = useWatch({ control, name: `${at}.description` })
+  const [adding, setAdding] = useState(false)
+  const addDescription = t('votes.edit_content.add_description', { defaultValue: 'Add a description' })
   return (
     <chakra.li css={styles.option}>
       {mark && (
@@ -59,15 +60,26 @@ const EditOption = ({ question, choice, lang, initial, described, mark }: EditOp
           look='option'
           required={lang === DEFAULT_LANG}
         />
-        {described && (
+        {initial.description || description || adding ? (
           <BallotTextField
             path={`${at}.description`}
             label={label({ field: 'choiceDescription', ...where })}
-            placeholder={t('votes.edit_content.label.optional_description', { defaultValue: 'Description (optional)' })}
+            caption={t('votes.edit_content.label.description', { defaultValue: 'Description' })}
             initial={initial.description}
             look='quiet'
+            autoFocus={adding}
             multiline
           />
+        ) : (
+          <Link asChild variant='row-action' fontSize='sm' alignSelf='start'>
+            <button
+              type='button'
+              aria-label={`${addDescription}: ${label({ field: 'choiceTitle', ...where })}`}
+              onClick={() => setAdding(true)}
+            >
+              {addDescription}
+            </button>
+          </Link>
         )}
         {imageError && (
           <Text role='alert' textStyle='body-sm' color='fg.error'>
@@ -112,7 +124,6 @@ export const BallotEditQuestion = ({ index, lang, initial, question }: BallotEdi
   const paper = useSlotRecipe({ key: 'ballotPaper' })({ kind: rule?.mark })
   const number = index + 1
   const at = `questions.${index}` as const
-  const described = initial.choices.some((choice) => choice.description)
   const mark = rule ? { styles: paper.mark, text: rule.mark === 'points' ? '0' : null } : undefined
   const blank = visibleChoices(question.choices).find((choice) => choice.blank)
   return (
@@ -132,7 +143,7 @@ export const BallotEditQuestion = ({ index, lang, initial, question }: BallotEdi
             key={`description.${lang}`}
             path={`${at}.description.${lang}`}
             label={label({ field: 'questionDescription', question: number })}
-            placeholder={t('votes.edit_content.label.optional_description', { defaultValue: 'Description (optional)' })}
+            caption={t('votes.edit_content.label.optional_description', { defaultValue: 'Description (optional)' })}
             initial={initial.description[lang] ?? ''}
             look='quiet'
             multiline
@@ -144,15 +155,7 @@ export const BallotEditQuestion = ({ index, lang, initial, question }: BallotEdi
       >
         {initial.choices.map((choice, position) =>
           question.choices[position]?.blank ? null : (
-            <EditOption
-              key={position}
-              question={index}
-              choice={position}
-              lang={lang}
-              initial={choice}
-              described={described}
-              mark={mark}
-            />
+            <EditOption key={position} question={index} choice={position} lang={lang} initial={choice} mark={mark} />
           )
         )}
         {blank && (

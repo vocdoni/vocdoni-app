@@ -42,9 +42,11 @@ type BallotTextFieldProps = {
   /** The value to undo to. */
   initial: string
   look: 'title' | 'option' | 'quiet'
-  /** Prints the label over the field; a question's own fields are told by their place on the ballot. */
+  /** Prints the label over the field; a title or an option is told by its place on the ballot. */
   labelled?: boolean
-  placeholder?: string
+  /** A shorter label to print instead, where the place already says of what. */
+  caption?: string
+  autoFocus?: boolean
   /** A title cannot be left empty. */
   required?: boolean
   /** Keeps line breaks; a title is one line, however long. */
@@ -62,7 +64,8 @@ export const BallotTextField = ({
   initial,
   look,
   labelled,
-  placeholder,
+  caption,
+  autoFocus,
   required,
   multiline,
   type,
@@ -82,7 +85,7 @@ export const BallotTextField = ({
   const props = {
     ...field,
     css: { title: styles.titleField, option: styles.optionField, quiet: styles.quietField }[look],
-    placeholder,
+    autoFocus,
     'aria-label': labelled ? undefined : label,
     'data-changed': changed,
   }
@@ -98,7 +101,7 @@ export const BallotTextField = ({
   }
   return (
     <Field.Root invalid={!!error}>
-      {labelled && <Field.Label css={paper.introLabel}>{label}</Field.Label>}
+      {(labelled || caption) && <Field.Label css={paper.introLabel}>{caption ?? label}</Field.Label>}
       <Box css={styles.field} data-changed={changed}>
         {type ? (
           <Input {...props} type={type} onChange={onChange} />
