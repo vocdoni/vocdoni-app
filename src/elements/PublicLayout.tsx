@@ -1,5 +1,6 @@
 import { Box, Flex } from '@chakra-ui/react'
 import { lazy, PropsWithChildren, ReactNode, Suspense, useEffect, useState } from 'react'
+import { COOKIE_CONSENT_CHANGE_EVENT, getCookieConsent } from '~components/Cookies/utils'
 import AnnouncementBanner from '~components/Layout/AnnouncementBanner'
 import DemoBanner from '~components/Layout/DemoBanner'
 import { ErrorBoundary } from '~components/Layout/ErrorBoundary'
@@ -8,7 +9,7 @@ import Navbar from '~components/Navbar'
 import { PageContainer } from '~components/ui/PageContainer'
 import { stripPublicLanguagePrefix } from '~i18n/public-language'
 import { Routes } from '~routes'
-import { useLanguagesEnv } from '~src/app-env'
+import { useAppEnv, useLanguagesEnv } from '~src/app-env'
 import { useFollowSystemColorMode } from '~theme/color-mode'
 import type { HeaderOrganizationLogo } from '~src/pages/shared/headerOrganizationLogo'
 
@@ -52,6 +53,17 @@ const PublicLayout = ({
   useFollowSystemColorMode()
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
+  const { CRISP_WEBSITE_ID: crispWebsiteId } = useAppEnv()
+  // The nickname is set on `window.$crisp`, which exists only once the chat chunk loads. crisp-sdk-web keeps an existing
+  // array as its queue, so it is created here, and only where the chat may load: never without consent.
+  useEffect(() => {
+    const ensureCrispQueue = () => {
+      if (enableChat && crispWebsiteId && getCookieConsent() === 'accepted') window.$crisp ??= []
+    }
+    ensureCrispQueue()
+    window.addEventListener(COOKIE_CONSENT_CHANGE_EVENT, ensureCrispQueue)
+    return () => window.removeEventListener(COOKIE_CONSENT_CHANGE_EVENT, ensureCrispQueue)
+  }, [enableChat, crispWebsiteId])
   const normalizedPathname = stripPublicLanguagePrefix(pathname, Object.keys(useLanguagesEnv()))
   const isOrganizationPage = normalizedPathname === '/organization' || normalizedPathname.includes('/organization/')
   const footerBg = isOrganizationPage ? 'footer.bg.muted' : 'footer.bg'
