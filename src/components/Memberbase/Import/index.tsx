@@ -16,6 +16,7 @@ import { ChevronLeftIcon } from '~theme/icons'
 import { useAddMembers, useMembersCount } from '~src/queries/members'
 import { AnalyticsEvents, trackAnalyticsEvent } from '~utils/analytics'
 import { hashMemberPasswords } from '~utils/member-password'
+import { useLeaveGuard } from '~utils/use-leave-guard'
 import { type MemberFieldId, useMemberFields } from '../fields'
 import { getStoredImportJobId, readAccountId, setStoredImportJobId } from '../importJobStorage'
 import { membersListPath } from '../membersHandoff'
@@ -45,20 +46,6 @@ type Submitted = {
   sourceRows: number[]
   europeanDates: number
   dropped: DroppedContact[]
-}
-
-/** Asks before leaving while there's a matched or reviewed file that hasn't been sent. */
-const useLeaveGuard = (active: boolean) => {
-  useEffect(() => {
-    if (!active) return
-    const warn = (event: BeforeUnloadEvent) => {
-      event.preventDefault()
-      // Older browsers show the prompt only when a value is set
-      event.returnValue = ''
-    }
-    window.addEventListener('beforeunload', warn)
-    return () => window.removeEventListener('beforeunload', warn)
-  }, [active])
 }
 
 /**
