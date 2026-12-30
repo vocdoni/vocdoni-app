@@ -67,6 +67,11 @@ invitations included. In the next invitation the role field disables the admin a
 text reads "This organization already has 5 admins and managers, pending invitations included…"; a viewer
 invitation still goes through.
 
+**A13. The API accepts the SDK's client header.** `smoke` Run
+`curl -si -X OPTIONS <API>/info -H 'Origin: https://example.com' -H 'Access-Control-Request-Method: GET' -H 'Access-Control-Request-Headers: x-vocdoni-client'`.
+`Access-Control-Allow-Headers` contains `X-Vocdoni-Client`. Without it a browser refuses every request the SDK signs in or votes
+with. Look at the backend's CORS first, then at the rules of the proxy in front of it.
+
 ## Cleanup
 
 Cancel pending invitations. Census, voting and payg still use A, B and C, so only when this was the run's last
