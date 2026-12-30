@@ -4,6 +4,7 @@ import { ErrorCode } from '~components/Auth/api'
 import { isQuoteOnly, isUnpriceableDraft } from './process-price'
 
 const price = (overrides: Partial<ProcessPriceResponse> = {}): ProcessPriceResponse => ({
+  signedCertificatePaid: false,
   lines: [],
   totalCents: 500000,
   currency: 'eur',

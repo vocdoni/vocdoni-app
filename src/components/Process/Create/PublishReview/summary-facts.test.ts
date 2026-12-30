@@ -17,6 +17,7 @@ import {
 const t = i18n.getFixedT('en')
 
 const price = (overrides: Partial<ProcessPriceResponse> = {}): ProcessPriceResponse => ({
+  signedCertificatePaid: false,
   lines: [
     { kind: 'base', description: 'voting process (312 eligible voters)', amountCents: 15716 },
     { kind: 'smsTwoFA', description: 'sms 2FA', amountCents: 1560 },

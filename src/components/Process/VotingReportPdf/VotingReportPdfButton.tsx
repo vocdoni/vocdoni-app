@@ -27,8 +27,7 @@ import {
 
 export type { ElectionLike } from './certificate-data'
 
-/** Shared by the button and the menu item so the disabled state explains itself the same way. */
-export const pendingResultsHint = (t: TFunction) =>
+const pendingResultsHint = (t: TFunction) =>
   t('process_pdf.pending_results', {
     defaultValue: 'The report will be available once the voting process has computed all its results.',
   })
@@ -44,7 +43,8 @@ const sanitizeFileName = (value: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
 
-export const useVotingReportPdfDownload = (election?: ElectionLike) => {
+/** `inlineError`: the caller shows `failed` itself, so a failure raises no toast. */
+export const useVotingReportPdfDownload = (election?: ElectionLike, { inlineError = false } = {}) => {
   const { t } = useTranslation()
   const toast = useToast()
   const { organization } = useOrganization()
@@ -56,11 +56,13 @@ export const useVotingReportPdfDownload = (election?: ElectionLike) => {
   const isPendingResults = isVotingReportPending(getReportElection(electionContext, election))
   const report = getReportContext(electionContext, election)
   const [isGenerating, setIsGenerating] = useState(false)
+  const [failed, setFailed] = useState(false)
 
   const download = async () => {
     if (!report || isGenerating) return
 
     setIsGenerating(true)
+    setFailed(false)
     // The renderer chunk loads while the process and tallies are re-read; the button already shows its
     // loading state. The rejection is handled where the promise is awaited, not here.
     const rendererPromise = import('./render-report')
@@ -101,6 +103,8 @@ export const useVotingReportPdfDownload = (election?: ElectionLike) => {
       window.setTimeout(() => URL.revokeObjectURL(url), 1000)
       trackAnalyticsEvent({ name: AnalyticsEvents.PdfReportDownloaded, props: { election_id: election.id } })
     } catch {
+      setFailed(true)
+      if (inlineError) return
       toast({
         title: t('process_pdf.download_error', { defaultValue: 'Could not generate the PDF report' }),
         type: 'error',
@@ -112,7 +116,7 @@ export const useVotingReportPdfDownload = (election?: ElectionLike) => {
     }
   }
 
-  return { download, isGenerating, report, isPendingResults }
+  return { download, isGenerating, failed, report, isPendingResults }
 }
 
 export const VotingReportPdfButton = ({ election }: VotingReportPdfProps) => {

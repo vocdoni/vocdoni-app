@@ -1,7 +1,7 @@
 import userEvent from '@testing-library/user-event'
 import { StrictMode } from 'react'
 import { render, screen, waitFor } from '~src/test-utils'
-import { WalletTopUp } from './TopUp'
+import { WalletTopUp, WalletTopUpPayment } from './TopUp'
 
 const checkoutState = vi.hoisted(() => ({ current: {} as any }))
 const stripePromise = vi.hoisted(() => ({ current: Promise.resolve({}) as Promise<any> | null }))
@@ -212,17 +212,20 @@ describe('WalletTopUp', () => {
       expect(confirm).toHaveBeenCalledWith({ redirect: 'if_required' })
     })
 
-    it('shows the error and stays when the payment is rejected', async () => {
+    it.each([
+      ['is rejected', vi.fn().mockResolvedValue({ type: 'error', error: { message: 'Card declined' } })],
+      ['throws', vi.fn().mockRejectedValue(new Error('Card declined'))],
+    ])('shows the error, reports it and stays when the payment %s', async (_, confirm) => {
       const user = userEvent.setup()
-      const confirm = vi.fn().mockResolvedValue({ type: 'error', error: { message: 'Card declined' } })
       checkoutState.current = readyCheckout(confirm)
       const onDone = vi.fn()
-      render(<WalletTopUp onDone={onDone} onCancel={vi.fn()} />)
+      const onFail = vi.fn()
+      render(<WalletTopUpPayment amountCents={5000} onDone={onDone} onFail={onFail} onBack={vi.fn()} />)
 
-      await continueToPayment(user, '50')
       await user.click(await screen.findByRole('button', { name: 'Pay €50' }))
 
       expect(await screen.findByText('Card declined')).toBeInTheDocument()
+      expect(onFail).toHaveBeenCalledTimes(1)
       expect(onDone).not.toHaveBeenCalled()
     })
 

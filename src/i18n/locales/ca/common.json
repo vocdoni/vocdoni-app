@@ -1863,6 +1863,10 @@
         "census_growth_spend_cap_reached": "Aquestes places al cens superarien el límit de despesa que l'integrador ha fixat per a aquesta organització. L'integrador l'ha d'apujar primer.",
         "census_growth_wallet_insufficient": "El wallet de l'integrador no cobreix el cost d'afegir aquests membres a un procés de votació. L'integrador que gestiona aquesta organització ha de recarregar primer el seu wallet.",
         "census_growth_wallet_insufficient_amounts": "El wallet de l'integrador té {{available}}, però per afegir aquests membres a un procés de votació calen {{required}} (sense IVA). L'integrador que gestiona aquesta organització ha de recarregar primer el seu wallet.",
+        "certificate_payment_in_progress": "El certificat no es pot pagar ara: hi ha un altre pagament d'aquesta votació obert o s'ha reemborsat. Torna-ho a provar d'aquí a uns minuts.",
+        "certificate_spend_cap_reached": "El certificat superaria el límit de despesa que l'integrador ha fixat per a aquesta organització. L'integrador l'ha d'apujar primer.",
+        "certificate_wallet_insufficient": "El saldo de l'integrador no cobreix el certificat. L'integrador que gestiona aquesta organització ha de recarregar el saldo primer.",
+        "certificate_wallet_insufficient_amounts": "El saldo de l'integrador és de {{available}}, però el certificat costa {{required}} (IVA no inclòs). L'integrador que gestiona aquesta organització ha de recarregar el saldo primer.",
         "draft_integrator_org": "L'integrador no pot tenir processos de votació, només ho poden fer les organitzacions que gestiona. Desa aquest esborrany des d'una d'elles.",
         "draft_payment_in_progress": "Aquest esborrany no es pot desar pel seu pagament. Un cop pagat, no es poden afegir la personalització de marca ni una URL pròpia: treu-les. Si hi ha un pagament que s'està abonant, espera una mica i torna-ho a provar.",
         "open_wallet": "Obrir wallet",
@@ -3178,6 +3182,7 @@
       "on_date": "{{date}}"
     },
     "downloads": {
+      "counting": "S'estan comptant els vots. Aquesta pantalla s'actualitza sola.",
       "csv": {
         "abstentions": "Identificats sense respondre",
         "action": "Baixa els resultats en CSV",
@@ -3185,9 +3190,10 @@
         "blank_votes": "Vots en blanc",
         "census": "Cens",
         "method": "Mètode",
-        "note": "El resultat de cada opció, pregunta per pregunta.",
+        "note": "El resultat de cada opció, pregunta per pregunta. Gratuït.",
         "number": "Número de pregunta",
         "option": "Opció",
+        "pending": "Es podrà baixar quan acabi el recompte.",
         "question": "Pregunta",
         "result": "Resultat",
         "share": "Percentatge (%)",
@@ -3200,9 +3206,28 @@
         }
       },
       "pdf": {
-        "action": "Baixa l'informe final en PDF",
-        "note": "Per a una auditoria.",
-        "title": "Informe final en PDF"
+        "admin_only": "Encara no s'ha pagat. Només els administradors el poden pagar.",
+        "balance": "Es descompta del teu wallet, que ara té {{balance}}.",
+        "buy": "Compra el certificat per {{price}}",
+        "download": "Baixa el PDF",
+        "early": "El pots comprar ara i baixar-lo quan acabi el recompte.",
+        "failed": "No hem pogut generar-te el certificat. <2>Contacta'ns</2>.",
+        "note": "Un PDF amb els resultats i els detalls de la votació, pensat per a auditories.",
+        "paid": "Pagat",
+        "paid_pending": "El podràs baixar quan acabi el recompte.",
+        "pay_error": "No s'ha pogut pagar el certificat",
+        "preparing": "S'està preparant el certificat.",
+        "price_error": "No hem pogut comprovar si està pagat.",
+        "ready": "A punt",
+        "short": "El teu wallet té {{balance}}. Falten {{shortfall}} per comprar el certificat.",
+        "short_note": "Encara no s'ha cobrat res. El certificat es pagarà tan bon punt arribi la recàrrega.",
+        "timeout": "Encara no hem pogut confirmar la recàrrega. Si has pagat, torna-ho a provar d'aquí a uns minuts. Si no, recarrega <2><0>el teu wallet</0></2> i torna aquí.",
+        "title": "Certificat de resultats",
+        "top_up": "Recarrega el wallet",
+        "top_up_amount": "Recarregaràs {{amount}}, IVA no inclòs.",
+        "unavailable": "Una votació amb una pregunta cancel·lada no té certificat.",
+        "vat": "IVA no inclòs.",
+        "waiting": "S'està confirmant la recàrrega. El certificat es pagarà tan bon punt arribi."
       },
       "title": "Baixa els resultats"
     },

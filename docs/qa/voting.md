@@ -70,8 +70,8 @@ minimum below 1; set them from 1 to 2. As a voter, choosing a single option is a
 **V11. Results while the vote runs, and ending it.** `full` Publish a vote with "Live results" and the "Show the
 results to voters" switch on, and keep its page open while a voter casts in the other browser: the count and
 turnout update without reloading (regression, #1720, #1609). "End now" → the "End the vote now?" dialog → "End
-now": the vote shows as ended with its final results, the "CSV" button of "Results in CSV" and the "PDF" button of
-"Final report in PDF" download them, and the voter page offers "Show the results".
+now": the vote shows as ended with its final results, the "CSV" button of "Results in CSV" downloads them, "Buy the
+certificate" pays for the "Results certificate" and "Download the PDF" downloads it, and the voter page offers "Show the results".
 
 **V12. Managing from the organization's public page.** `full` Signed in as the admin, the vote's card on the
 organization's public page (`<app>/en/organization/<address>`) shows a settings button ("Manage in dashboard") that

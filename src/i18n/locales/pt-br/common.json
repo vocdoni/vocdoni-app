@@ -1863,6 +1863,10 @@
         "census_growth_spend_cap_reached": "Essas vagas para eleitores ultrapassariam o limite de gastos que o integrador definiu para esta organização. O integrador precisa aumentá-lo primeiro.",
         "census_growth_wallet_insufficient": "A wallet da organização integradora não cobre o custo de adicionar esses membros a um processo de votação. O integrador que gerencia esta organização precisa recarregar a wallet primeiro.",
         "census_growth_wallet_insufficient_amounts": "A wallet da organização integradora tem {{available}}, mas adicionar esses membros a um processo de votação exige {{required}} (sem IVA). O integrador que gerencia esta organização precisa recarregar a wallet primeiro.",
+        "certificate_payment_in_progress": "O certificado não pode ser pago agora: há outro pagamento desta votação em aberto ou que foi reembolsado. Tente novamente em alguns minutos.",
+        "certificate_spend_cap_reached": "O certificado ultrapassaria o limite de gastos que o integrador definiu para esta organização. O integrador precisa aumentá-lo primeiro.",
+        "certificate_wallet_insufficient": "O saldo do integrador não cobre o certificado. O integrador que gerencia esta organização precisa recarregar o saldo dele primeiro.",
+        "certificate_wallet_insufficient_amounts": "O saldo do integrador é de {{available}}, mas o certificado custa {{required}} (impostos não incluídos). O integrador que gerencia esta organização precisa recarregar o saldo dele primeiro.",
         "draft_integrator_org": "Sua organização integradora não pode ter processos de votação, apenas as organizações que ela gerencia podem. Salve este rascunho em uma delas.",
         "draft_payment_in_progress": "Este rascunho não pode ser salvo por causa do pagamento dele. Depois de pago, não é possível adicionar a personalização de marca nem uma URL própria: remova-as. Se houver um pagamento sendo creditado, aguarde um momento e tente novamente.",
         "open_wallet": "Abrir wallet",
@@ -3178,6 +3182,7 @@
       "on_date": "{{date}}"
     },
     "downloads": {
+      "counting": "Os votos estão sendo contados. Esta tela se atualiza sozinha.",
       "csv": {
         "abstentions": "Identificados sem responder",
         "action": "Baixar os resultados em CSV",
@@ -3185,9 +3190,10 @@
         "blank_votes": "Votos em branco",
         "census": "Lista de participantes",
         "method": "Método",
-        "note": "O resultado de cada opção, pergunta por pergunta.",
+        "note": "O resultado de cada opção, pergunta por pergunta. Grátis.",
         "number": "Número da pergunta",
         "option": "Opção",
+        "pending": "Disponível quando a contagem dos votos terminar.",
         "question": "Pergunta",
         "result": "Resultado",
         "share": "Porcentagem (%)",
@@ -3200,9 +3206,28 @@
         }
       },
       "pdf": {
-        "action": "Baixar o relatório final em PDF",
-        "note": "Para uma auditoria.",
-        "title": "Relatório final em PDF"
+        "admin_only": "Ainda não foi pago. Somente administradores podem pagá-lo.",
+        "balance": "É descontado da sua wallet, que agora tem {{balance}}.",
+        "buy": "Comprar o certificado por {{price}}",
+        "download": "Baixar o PDF",
+        "early": "Você pode comprá-lo agora e baixá-lo quando a contagem terminar.",
+        "failed": "Não conseguimos gerar seu certificado. <2>Fale conosco</2>.",
+        "note": "Um PDF com os resultados e os detalhes da votação, pensado para auditorias.",
+        "paid": "Pago",
+        "paid_pending": "Você poderá baixá-lo quando a contagem terminar.",
+        "pay_error": "Não foi possível pagar o certificado",
+        "preparing": "Preparando o certificado.",
+        "price_error": "Não conseguimos verificar se está pago.",
+        "ready": "Pronto",
+        "short": "Sua wallet tem {{balance}}. Faltam {{shortfall}} para comprar o certificado.",
+        "short_note": "Nada foi cobrado ainda. O certificado será pago assim que a recarga chegar.",
+        "timeout": "Ainda não conseguimos confirmar sua recarga. Se você pagou, tente novamente em alguns minutos. Se não, recarregue <2><0>sua wallet</0></2> e volte aqui.",
+        "title": "Certificado de resultados",
+        "top_up": "Recarregar a wallet",
+        "top_up_amount": "Você vai recarregar {{amount}}, impostos não incluídos.",
+        "unavailable": "Uma votação com uma pergunta cancelada não tem certificado.",
+        "vat": "Impostos não incluídos.",
+        "waiting": "Confirmando sua recarga. O certificado será pago assim que ela chegar."
       },
       "title": "Baixar os resultados"
     },

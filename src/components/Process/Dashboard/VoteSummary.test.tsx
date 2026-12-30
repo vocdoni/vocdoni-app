@@ -2,6 +2,7 @@ import type { VotingProcessResponse } from '@vocdoni/api-types'
 import { QueryKeys } from '~queries/keys'
 import { createTestQueryClient, fireEvent, render, screen, TestMemoryRouter, within } from '~src/test-utils'
 import { setReactProvidersMock } from '~src/test-utils-react-providers-mock'
+import { storePendingCertificate } from '~queries/signed-certificate'
 import { AnalyticsEvents, trackAnalyticsEvent } from '~utils/analytics'
 import type { CountedQuestionResults } from '~utils/question-tally'
 import { VoteSummary } from './VoteSummary'
@@ -38,6 +39,11 @@ vi.mock('~components/Actions/ActionsContext', async () => {
 })
 vi.mock('./use-clone-as-draft', () => ({ useCloneAsDraft: () => ({ cloneAsDraft, isCloning: false }) }))
 vi.mock('./CensusSearch', () => ({ CensusSearch: () => <div>CensusSearch</div> }))
+vi.mock('~queries/wallet', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('~queries/wallet')>()),
+  useWallet: () => ({ data: undefined }),
+  useWalletAccess: () => ({ canView: canManage, canTopUp: canManage }),
+}))
 vi.mock('~queries/question-status', () => ({
   useQuestionStatusAction: () => ({ change: vi.fn(), isBusy: false }),
 }))
@@ -453,19 +459,49 @@ describe('VoteSummary', () => {
       expect(screen.queryByText(/being counted/)).not.toBeInTheDocument()
     })
 
-    it('offers the results in CSV and the final report on a closed vote only', () => {
+    it('offers the results in CSV and the certificate once a vote closed', () => {
       const { unmount } = renderSummary(
-        createProcess({ questions: [question('q1', 'RESULTS', 181, ['150', '31'])] }),
+        createProcess({
+          addOns: { signedCertificate: true },
+          questions: [question('q1', 'RESULTS', 181, ['150', '31'])],
+        }),
         181
       )
 
       expect(screen.getByRole('region', { name: 'Download the results' })).toBeInTheDocument()
       expect(screen.getByRole('button', { name: 'Download the results in CSV' })).toBeEnabled()
-      expect(screen.getByRole('button', { name: 'Download the final report in PDF' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Download the PDF' })).toBeInTheDocument()
       unmount()
 
+      canManage = false
       renderSummary(createProcess(), 184)
       expect(screen.queryByRole('region', { name: 'Download the results' })).not.toBeInTheDocument()
+    })
+
+    it('leaves the payment of a vote behind when another one is shown in its place', () => {
+      const closed = (id: string) => createProcess({ id, questions: [question('q1', 'RESULTS', 181, ['150', '31'])] })
+      const [first, second] = [closed('6650f0c0c0c0c0c0c0c0c0c0'), closed('6650f0c0c0c0c0c0c0c0c0c1')]
+      storePendingCertificate(first.id, 'timeout')
+      const queryClient = createTestQueryClient()
+      for (const { id } of [first, second]) {
+        queryClient.setQueryData(QueryKeys.process.price(id), {
+          signedCertificatePaid: false,
+          signedCertificateDueCents: 3900,
+        })
+      }
+      const { rerender } = renderSummary(first, 181, queryClient)
+      expect(screen.getByText(/could not confirm your top-up yet/)).toBeInTheDocument()
+
+      currentElection = second
+      setReactProvidersMock({ useElection: () => ({ election: second, results: null }) })
+      rerender(
+        <TestMemoryRouter>
+          <VoteSummary />
+        </TestMemoryRouter>
+      )
+      expect(screen.getByRole('button', { name: /^Buy the certificate/ })).toBeEnabled()
+      expect(screen.queryByText(/could not confirm your top-up yet/)).not.toBeInTheDocument()
+      sessionStorage.clear()
     })
 
     it('keeps the CSV off while a closed vote has no tally yet', () => {

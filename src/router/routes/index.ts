@@ -43,6 +43,8 @@ export const Routes = {
     organization: '/admin/organization',
     organizationCreate: '/admin/organization/create', // Organization create with dashboard layout
     process: '/admin/process/:id',
+    // Stripe sends a redirect-based top-up back here, with the checkout session id appended
+    processReturn: '/admin/process/:id/return/:sessionId',
     processBallot: '/admin/process/:id/ballot',
     // The retired Results tab: it only redirects to the vote's Gestió now (old links and bookmarks).
     processResults: '/admin/process/:id/results',

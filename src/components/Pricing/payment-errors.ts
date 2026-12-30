@@ -233,6 +233,40 @@ export const censusGrowthPaymentErrorMessage = (t: TFunction, error: unknown): s
   return undefined
 }
 
+// A translated explanation of why the results certificate of a published vote could not be paid, or undefined when the error
+// is not a payment one. A standard organization's short wallet (40178) is not here: it is offered a top-up instead.
+export const certificatePaymentErrorMessage = (t: TFunction, error: unknown): string | undefined => {
+  const details = apiErrorDetails(error)
+  switch (details?.code) {
+    case ApiErrorCode.InsufficientWalletBalance:
+      if (hasNumbers(details.data, 'requiredCents', 'availableCents')) {
+        const { requiredCents, availableCents } = details.data as InsufficientWalletBalanceData
+        return t('process.payment.error.certificate_wallet_insufficient_amounts', {
+          defaultValue:
+            'The integrator wallet has {{available}}, but the certificate costs {{required}} (VAT excluded). The integrator managing this organization must top up its wallet first.',
+          available: currency(availableCents),
+          required: currency(requiredCents),
+        })
+      }
+      return t('process.payment.error.certificate_wallet_insufficient', {
+        defaultValue:
+          'The integrator wallet does not cover the certificate. The integrator managing this organization must top up its wallet first.',
+      })
+    case ApiErrorCode.SpendCapReached:
+      // The backend may send this without data, so the copy does not read it.
+      return t('process.payment.error.certificate_spend_cap_reached', {
+        defaultValue:
+          'The certificate would exceed the spend cap the integrator set for this organization. The integrator must raise it first.',
+      })
+    case ApiErrorCode.PaymentSessionConflict:
+      return t('process.payment.error.certificate_payment_in_progress', {
+        defaultValue:
+          'The certificate cannot be paid right now: another payment of this vote is still open, or it was refunded. Try again in a few minutes.',
+      })
+  }
+  return undefined
+}
+
 // The admin and manager limit in words, pending invitations included. Viewers are not limited.
 export const teamWriterLimitMessage = (t: TFunction): string =>
   t('team.max_writers_reached', {

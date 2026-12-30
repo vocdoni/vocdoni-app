@@ -1759,6 +1759,10 @@
         "census_growth_spend_cap_reached": "Botogile-leku hauek erakunde honentzat integratzaileak ezarritako gastu-muga gainditu lukete. Integratzaileak igo behar du lehenik.",
         "census_growth_wallet_insufficient": "Integratzailearen wallet-ak ez du estaltzen kide hauek boto-ematearen prozesu batera gehitzeko kostua. Erakunde hau kudeatzen duen integratzaileak lehenik wallet-a kargatu behar du.",
         "census_growth_wallet_insufficient_amounts": "Integratzailearen wallet-ak {{available}} ditu, baina kide hauek boto-ematearen prozesu batera gehitzeko {{required}} behar dira (BEZa kanpo). Erakunde hau kudeatzen duen integratzaileak lehenik wallet-a kargatu behar du.",
+        "certificate_payment_in_progress": "Ziurtagiria ezin da orain ordaindu: bozketa honen beste ordainketa bat irekita dago, edo itzuli egin da. Saiatu berriro minutu batzuk barru.",
+        "certificate_spend_cap_reached": "Ziurtagiriak gaindituko luke integratzaileak erakunde honentzat ezarri duen gastu-muga. Integratzaileak igo behar du lehenik.",
+        "certificate_wallet_insufficient": "Integratzailearen saldoak ez du ziurtagiria estaltzen. Erakunde hau kudeatzen duen integratzaileak bere saldoa kargatu behar du lehenik.",
+        "certificate_wallet_insufficient_amounts": "Integratzailearen saldoa {{available}} da, baina ziurtagiriak {{required}} balio du (BEZa kanpo). Erakunde hau kudeatzen duen integratzaileak bere saldoa kargatu behar du lehenik.",
         "draft_integrator_org": "Integratzaile gisa duzun erakundeak ezin ditu boto-ematearen prozesuak izan, kudeatzen dituen erakundeek bakarrik izan ditzakete. Gorde zirriborro hau horietako batean.",
         "draft_payment_in_progress": "Zirriborro hau ezin da gorde bere ordainketa dela eta. Ordaindu ondoren ezin dira markaren pertsonalizazioa edo URL pertsonalizatua gehitu: kendu itzazu. Ordainketa bat kreditatzen ari bada, itxaron pixka bat eta saiatu berriro.",
         "open_wallet": "Ireki wallet-a",
@@ -3011,6 +3015,7 @@
       "on_date": "{{date}}"
     },
     "downloads": {
+      "counting": "Botoak zenbatzen ari dira. Pantaila hau bere kabuz eguneratzen da.",
       "csv": {
         "abstentions": "Identifikatuak, erantzun gabe",
         "action": "Deskargatu emaitzak CSV formatuan",
@@ -3018,9 +3023,10 @@
         "blank_votes": "Boto zuriak",
         "census": "Erroldea",
         "method": "Metodoa",
-        "note": "Aukera bakoitzaren emaitza, galderaz galdera.",
+        "note": "Aukera bakoitzaren emaitza, galderaz galdera. Doan.",
         "number": "Galdera-zenbakia",
         "option": "Aukera",
+        "pending": "Botoak zenbatu ondoren egongo da eskuragarri.",
         "question": "Galdera",
         "result": "Emaitza",
         "share": "Ehunekoa (%)",
@@ -3033,9 +3039,28 @@
         }
       },
       "pdf": {
-        "action": "Deskargatu azken txostena PDF formatuan",
-        "note": "Auditoria baterako.",
-        "title": "Azken txostena PDF formatuan"
+        "admin_only": "Oraindik ordaindu gabe. Administratzaileek bakarrik ordain dezakete.",
+        "balance": "Zure wallet-etik kobratzen da; orain {{balance}} ditu.",
+        "buy": "Erosi ziurtagiria: {{price}}",
+        "download": "Deskargatu PDFa",
+        "early": "Orain eros dezakezu, eta botoak zenbatu ondoren deskargatu.",
+        "failed": "Ezin izan dugu zure ziurtagiria sortu. <2>Jarri gurekin harremanetan</2>.",
+        "note": "Bozketaren emaitzak eta xehetasunak biltzen dituen PDFa, auditorietarako pentsatua.",
+        "paid": "Ordainduta",
+        "paid_pending": "Botoak zenbatu ondoren deskargatu ahal izango duzu.",
+        "pay_error": "Ezin izan da ziurtagiria ordaindu",
+        "preparing": "Ziurtagiria prestatzen.",
+        "price_error": "Ezin izan dugu egiaztatu ordainduta dagoen.",
+        "ready": "Prest",
+        "short": "Zure wallet-ak {{balance}} ditu. {{shortfall}} falta dira ziurtagiria erosteko.",
+        "short_note": "Oraindik ez da ezer kobratu. Ziurtagiria karga iritsi bezain laster ordainduko da.",
+        "timeout": "Oraindik ezin izan dugu zure karga berretsi. Ordaindu baduzu, saiatu berriro minutu batzuk barru. Bestela, kargatu <2><0>zure wallet-a</0></2> eta itzuli hona.",
+        "title": "Emaitzen ziurtagiria",
+        "top_up": "Kargatu wallet-a",
+        "top_up_amount": "{{amount}} kargatuko dituzu, BEZa kanpo.",
+        "unavailable": "Bertan behera utzitako galdera bat duen bozketak ez du ziurtagiririk.",
+        "vat": "BEZa kanpo.",
+        "waiting": "Zure karga berresten. Ziurtagiria iritsi bezain laster ordainduko da."
       },
       "title": "Deskargatu emaitzak"
     },

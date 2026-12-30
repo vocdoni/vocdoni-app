@@ -22,6 +22,7 @@ import {
   type CensusRecovery,
 } from '~queries/census-checkout'
 import { isPermanentFailure } from '~queries/process-checkout'
+import { DECLINED_REDIRECT_STATUSES } from '~queries/process-checkout'
 import { useWallet, useWalletAccess } from '~queries/wallet'
 import { Routes } from '~src/router/routes'
 import { currency } from '~utils/numbers'
@@ -120,9 +121,6 @@ const errorMessage = (error: unknown) => (error instanceof Error ? error.message
 
 const censusCheckoutErrorMessage = (t: ReturnType<typeof useTranslation>['t'], error: unknown) =>
   censusGrowthPaymentErrorMessage(t, error) ?? errorMessage(error)
-
-// Stripe statuses that say the payment did not go through: no debit is coming, so there is nothing to wait for
-const DECLINED_REDIRECT_STATUSES = ['failed', 'requires_payment_method', 'canceled']
 
 // Where a redirect return starts: waiting when the payment was snapshotted, else neutral copy, since
 // nothing says whether the room was bought. Only a succeeded payment (or one with no status) may recover a top-up.

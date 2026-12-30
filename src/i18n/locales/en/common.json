@@ -1759,6 +1759,10 @@
         "census_growth_spend_cap_reached": "These voter places would exceed the spend cap the integrator set for this organization. The integrator must raise it first.",
         "census_growth_wallet_insufficient": "The integrator wallet does not cover the cost of adding these members to a voting process. The integrator managing this organization must top up its wallet first.",
         "census_growth_wallet_insufficient_amounts": "The integrator wallet has {{available}}, but {{required}} (VAT excluded) is needed to add these members to a voting process. The integrator managing this organization must top up its wallet first.",
+        "certificate_payment_in_progress": "The certificate cannot be paid right now: another payment of this vote is still open, or it was refunded. Try again in a few minutes.",
+        "certificate_spend_cap_reached": "The certificate would exceed the spend cap the integrator set for this organization. The integrator must raise it first.",
+        "certificate_wallet_insufficient": "The integrator wallet does not cover the certificate. The integrator managing this organization must top up its wallet first.",
+        "certificate_wallet_insufficient_amounts": "The integrator wallet has {{available}}, but the certificate costs {{required}} (VAT excluded). The integrator managing this organization must top up its wallet first.",
         "draft_integrator_org": "Your integrator organization cannot own voting processes, only the organizations it manages can. Save this draft from one of them.",
         "draft_payment_in_progress": "This draft cannot be saved because of its payment. Branding or a custom URL cannot be added once it is paid: remove them. If a payment is being credited, wait a moment and try again.",
         "open_wallet": "Open wallet",
@@ -3011,6 +3015,7 @@
       "on_date": "{{date}}"
     },
     "downloads": {
+      "counting": "The votes are being counted. This screen updates by itself.",
       "csv": {
         "abstentions": "Identified, did not answer",
         "action": "Download the results in CSV",
@@ -3018,9 +3023,10 @@
         "blank_votes": "Blank votes",
         "census": "Census",
         "method": "Method",
-        "note": "The result of each option, question by question.",
+        "note": "The result of each option, question by question. Free.",
         "number": "Question number",
         "option": "Option",
+        "pending": "Available once the votes are counted.",
         "question": "Question",
         "result": "Result",
         "share": "Share (%)",
@@ -3033,9 +3039,28 @@
         }
       },
       "pdf": {
-        "action": "Download the final report in PDF",
-        "note": "For an audit.",
-        "title": "Final report in PDF"
+        "admin_only": "Not paid yet. Only admins can pay for it.",
+        "balance": "Paid from your wallet, which now has {{balance}}.",
+        "buy": "Buy the certificate for {{price}}",
+        "download": "Download the PDF",
+        "early": "You can buy it now and download it once the votes are counted.",
+        "failed": "We could not generate your certificate. <2>Contact us</2>.",
+        "note": "A PDF with the results and the details of the vote, made for audits.",
+        "paid": "Paid",
+        "paid_pending": "You can download it once the votes are counted.",
+        "pay_error": "Could not pay for the certificate",
+        "preparing": "Preparing the certificate.",
+        "price_error": "We could not check whether it is paid.",
+        "ready": "Ready",
+        "short": "Your wallet has {{balance}}. You need {{shortfall}} more to buy the certificate.",
+        "short_note": "Nothing has been charged yet. The certificate is paid as soon as the top-up arrives.",
+        "timeout": "We could not confirm your top-up yet. If you paid, try again in a few minutes. If you did not, top up in <2><0>your wallet</0></2> and come back.",
+        "title": "Results certificate",
+        "top_up": "Top up the wallet",
+        "top_up_amount": "You will top up {{amount}}, VAT excluded.",
+        "unavailable": "There is no certificate for a vote with a canceled question.",
+        "vat": "VAT excluded.",
+        "waiting": "Confirming your top-up. The certificate is paid as soon as it arrives."
       },
       "title": "Download the results"
     },
