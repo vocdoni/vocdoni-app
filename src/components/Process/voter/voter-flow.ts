@@ -182,7 +182,7 @@ export type VoterLocalState = {
   sent: Record<string, Answer>
   /** The answers of the casts this session landed, by question index: what a read-only voted question names. */
   landed: Record<string, Answer>
-  /** The SDK's sentence for the last failed cast; kept by the flow because a poll resets the form's errors. */
+  /** The SDK's sentence for the last failed cast; kept by the flow because a changed ballot resets the form's errors. */
   castError: string | null
   /** The last failed cast could not learn whether its votes landed (the SDK's `outcome_unknown` code). */
   castUnconfirmed: boolean

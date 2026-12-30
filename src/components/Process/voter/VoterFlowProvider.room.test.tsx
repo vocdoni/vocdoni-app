@@ -379,7 +379,7 @@ describe('VoterFlowProvider, question by question', () => {
       pending = probe.current?.castQuestion(1)
     })
     await waitFor(() => expect(sdk.checkCalls).toBeGreaterThan(before))
-    // The form resets when the process read changes: its errors are cleared while the re-check is held.
+    // The form resets when a read changes the ballot: its errors are cleared while the re-check is held.
     sdk.errors = {}
     await act(async () => {
       release()

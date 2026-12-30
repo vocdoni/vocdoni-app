@@ -439,7 +439,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     if (droppedQuestions.length) dispatch({ type: 'castDropped', questions: droppedQuestions })
   }, [droppedQuestions])
   // Read the process once the cast has settled, so the room stops showing a dropped question as open. Held until then:
-  // the form resets when the process read changes, and that would drop the sentence of a cast still running.
+  // the form resets when a read changes the ballot, and that would drop the sentence of a cast still running.
   const refetchedFor = useRef<readonly DroppedAnswer[] | null>(null)
   useEffect(() => {
     if (casting || voting || !state.dropped.length || refetchedFor.current === state.dropped || !id) return
@@ -614,7 +614,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
         const result = await vote(values, { only: [question.id] })
         // A sign-out or a lost session while the cast ran: its outcome belongs to the voter who left.
         if (session !== sessionRef.current) return
-        // Read before the re-check: the form resets when the process read changes, and that would drop the SDK's sentence.
+        // Read before the re-check: the form resets when a read changes the ballot, and that would drop the SDK's sentence.
         const failure = castFailureOf(fmethods.formState.errors as FormErrors, questions.length)
         const fresh = result ? null : await check().catch(() => null)
         if (session !== sessionRef.current) return

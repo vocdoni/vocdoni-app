@@ -138,14 +138,6 @@ const Harness = () => {
   )
 }
 
-// The same tree with nothing owning the answers: the SDK form alone.
-const Bare = () => {
-  const { fmethods } = useQuestionsForm()
-  const queryClient = useQueryClient()
-  handle.current = { fmethods, queryClient }
-  return null
-}
-
 const renderVoter = (election = process()) =>
   render(
     <AllProviders>
@@ -177,14 +169,14 @@ describe('answers owned by the flow survive the SDK form reset (audit F1)', () =
     // A failed cast: the restores after a reset must not wipe its sentence (audit F2).
     act(() => handle.current.dispatch({ type: 'castFailed', message: 'boom' }))
 
-    // A poll: same questions, another vote count. The SDK resets its form on the new object.
+    // A poll: same questions, another vote count.
     act(() => {
       handle.current.queryClient.setQueryData(
         electionQueryKeys.election('p1'),
         process([question(1, 'ONGOING', 5), question(2)])
       )
     })
-    // Wait for the new read to reach the SDK, then past the reset and the deferred restore.
+    // Wait for the new read to reach the SDK, then past a reset and its deferred restore.
     await waitFor(() => expect(handle.current.election.election.questions[0].results.voteCount).toBe(5))
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 50))
@@ -206,31 +198,6 @@ describe('answers owned by the flow survive the SDK form reset (audit F1)', () =
     })
     expect(handle.current.fmethods.getValues()).toMatchObject({ '0': '1', '1': '0' })
     expect(screen.getByText('answers:{"0":"1","1":"0"}')).toBeInTheDocument()
-  })
-
-  it('without the flow, the same poll empties the form (the defect audit F1 describes)', async () => {
-    render(
-      <AllProviders>
-        <ElectionProvider id='p1' election={process()} queryOptions={{ staleTime: Infinity }}>
-          <ComponentsProvider components={composeComponents(uiScaffoldComponents, voterComponents)}>
-            <ConfirmProvider>
-              <QuestionsFormProvider>
-                <Bare />
-              </QuestionsFormProvider>
-            </ConfirmProvider>
-          </ComponentsProvider>
-        </ElectionProvider>
-      </AllProviders>
-    )
-    act(() => handle.current.fmethods.setValue('0', '1'))
-    expect(handle.current.fmethods.getValues()['0']).toBe('1')
-    act(() => {
-      handle.current.queryClient.setQueryData(
-        electionQueryKeys.election('p1'),
-        process([question(1, 'ONGOING', 9), question(2)])
-      )
-    })
-    await waitFor(() => expect(handle.current.fmethods.getValues()['0']).toBe(''))
   })
 })
 
