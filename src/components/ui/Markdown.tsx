@@ -1,5 +1,5 @@
 import { Box, chakra, Code, Heading, type HeadingProps, Link, List, Table, Text } from '@chakra-ui/react'
-import ReactMarkdown, { type Options } from 'react-markdown'
+import ReactMarkdown, { defaultUrlTransform, type Options } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { proseHeadingSizes } from '~theme/textStyles'
 import { chakraProps } from '~utils/chakraProps'
@@ -12,6 +12,10 @@ type MarkdownProps = Options & {
 const ProseHeading = ({ level, ...props }: HeadingProps & { level: keyof typeof proseHeadingSizes }) => (
   <Heading fontSize={proseHeadingSizes[level]} lineHeight='short' mt='5' mb='4' {...props} />
 )
+
+// react-markdown blanks the hrefs of schemes it does not know, which would drop the phone and SMS links organizers write.
+const urlTransform: NonNullable<Options['urlTransform']> = (url) =>
+  /^(tel|sms):/i.test(url) ? url : defaultUrlTransform(url)
 
 const defaultComponents: NonNullable<Options['components']> = {
   a: ({ children, ...props }) => {
@@ -78,9 +82,15 @@ const defaultComponents: NonNullable<Options['components']> = {
       {children}
     </Text>
   ),
+  blockquote: ({ children, ...props }) => (
+    // Same indent and rule as the editor's quotes (`.lexical-quote`), so quoted text reads as it was written.
+    <chakra.blockquote paddingLeft='4' marginY='5' borderLeft='lg' {...chakraProps(props)}>
+      {children}
+    </chakra.blockquote>
+  ),
   table: ({ children, ...props }) => (
     <Box overflowX='auto' maxW='full'>
-      <chakra.table {...chakraProps(props)}>{children}</chakra.table>
+      <Table.Root {...chakraProps(props)}>{children}</Table.Root>
     </Box>
   ),
   tr: ({ children, ...props }) => <Table.Row {...chakraProps(props)}>{children}</Table.Row>,
@@ -89,13 +99,20 @@ const defaultComponents: NonNullable<Options['components']> = {
   code: ({ children, ...props }) => <Code {...chakraProps(props)}>{children}</Code>,
 }
 
-export const Markdown = ({ children, components, remarkPlugins, ...rest }: MarkdownProps) => {
+export const Markdown = ({
+  children,
+  components,
+  remarkPlugins,
+  urlTransform: transformUrl,
+  ...rest
+}: MarkdownProps) => {
   if (!children) return null
 
   return (
     <ReactMarkdown
       remarkPlugins={remarkPlugins ?? [remarkGfm]}
       components={{ ...defaultComponents, ...components }}
+      urlTransform={transformUrl ?? urlTransform}
       {...rest}
     >
       {children}
