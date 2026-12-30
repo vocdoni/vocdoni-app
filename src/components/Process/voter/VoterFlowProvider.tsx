@@ -118,7 +118,7 @@ const useHydrating = () =>
 
 type VoterFlowProviderProps = {
   brand: ProcessBrand
-  /** The end-instant timer fired (`useVoterLive`). */
+  /** The end instant passed on the page's clock (`useElectionPolling`). */
   endPassed?: boolean
   children: ReactNode
 }

@@ -285,6 +285,18 @@ describe('voter page transitions (AC4)', () => {
     await onScreen('results')
   })
 
+  it('an end the organiser moves later reopens the ballot, and closes it again at the new end', async () => {
+    server.process = makeProcess({ endDate: new Date(NOW + 120_000).toISOString() })
+    renderPage()
+    await identify()
+    await act(() => vi.advanceTimersByTimeAsync(121_000))
+    await onScreen('closed')
+    pushServer(makeProcess({ endDate: new Date(NOW + 600_000).toISOString() }))
+    await onScreen('question')
+    await act(() => vi.advanceTimersByTimeAsync(601_000))
+    await onScreen('closed')
+  })
+
   it('a pause and a resume keep the answer: the question turns read-only, then votable again', async () => {
     renderPage()
     await identify()
@@ -380,6 +392,46 @@ const bodiesTo = async (suffix: string) => {
   }
   return bodies
 }
+
+describe('voter page polling stops once the vote settles', () => {
+  const processReads = () =>
+    fetchStub.mock.calls.filter(([input]) => {
+      const url = input instanceof Request ? input.url : String(input)
+      return new URL(url).pathname === '/processes/p1'
+    }).length
+
+  it('a question-by-question vote with a never-opened question that has its final tally: reads final, stops polling', async () => {
+    const endedAt = new Date(NOW - 60_000).toISOString()
+    const settled = makeProcess({ endDate: EARLIER })
+    server.process = {
+      ...settled,
+      initialStatus: 'PAUSED',
+      questions: [
+        {
+          ...settled.questions[0],
+          status: 'RESULTS',
+          endedAt,
+          results: { voteCount: 3, finalResults: true, results: [] },
+        },
+        {
+          ...settled.questions[1],
+          status: 'ENDED',
+          endedAt,
+          results: { voteCount: 0, finalResults: true, results: [] },
+        },
+      ],
+    } as VotingProcessResponse
+    renderPage()
+    await onScreen('closed')
+    fireEvent.click(within(current()).getByRole('button', { name: 'voter.results.show' }))
+    await onScreen('results')
+    expect(heading()).toHaveTextContent('voter.results.final_title')
+    await act(() => vi.advanceTimersByTimeAsync(30_000))
+    const reads = processReads()
+    await act(() => vi.advanceTimersByTimeAsync(10 * 60_000))
+    expect(processReads()).toBe(reads)
+  })
+})
 
 describe('voter page certificate sign-in', () => {
   const renderCertPage = () =>

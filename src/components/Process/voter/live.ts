@@ -1,21 +1,6 @@
-import { isBeforeStart } from '@vocdoni/api-client'
-import type { VotingProcessResponse } from '@vocdoni/api-types'
-import { isQuestionByQuestion } from '~src/types/voting-process'
-import { deriveVoteState, isTerminalQuestion } from '~utils/vote-state'
-import { resultsFinal } from './format'
-
-// Every timing of the voter page lives here (spec D5, audit F8).
-/** The process read's poll while nothing is about to change. */
+// Every timing of the voter page lives here (spec D5, audit F8), except the process poll, which the SDK owns.
+/** The clock tick the voter page re-renders on while nothing else changes. */
 export const VOTER_POLL_MS = 30_000
-/**
- * The poll of a question-by-question vote while it is live: the organiser opens and closes questions in front of a
- * room, and a voter waiting for the next one should not sit 30 s behind them (live test, 2026-11-24).
- */
-export const VOTER_QBQ_POLL_MS = 10_000
-/** The poll right after the scheduled end, until the stored status catches up. Provisional (spec D5). */
-export const VOTER_END_POLL_MS = 5_000
-/** How long the faster poll lasts after the end instant before going back to `VOTER_POLL_MS`. */
-export const VOTER_END_WINDOW_MS = 120_000
 /** Each tab spreads its intervals by up to this share, so a room of voters does not poll in step. */
 export const VOTER_JITTER = 0.2
 /**
@@ -37,8 +22,6 @@ export const VOTER_CAST_ARM_MS = 800
  * polled, closes it. The page data's instant is at most a minute old (the HTML cache), so this leaves a margin.
  */
 export const VOTER_CLOCK_TOLERANCE_MS = 120_000
-/** `setTimeout`'s ceiling: a longer delay fires at once, so the end-instant timer is not armed past it. */
-export const MAX_TIMEOUT_MS = 2_147_483_647
 
 /** A per-tab factor in [1 - VOTER_JITTER, 1 + VOTER_JITTER] from a number in [0, 1). */
 export const jitterFactor = (random: number): number => 1 + (random * 2 - 1) * VOTER_JITTER
@@ -54,69 +37,3 @@ export const checkRetryDelay = (failures: number, factor = 1): number =>
   Math.round(
     Math.min(VOTER_CHECK_RETRY_MAX_MS, VOTER_CHECK_RETRY_MS * 2 ** Math.min(Math.max(failures - 1, 0), 6)) * factor
   )
-
-/**
- * Nothing will change any more: every question is over on the server (a terminal status, or its end recorded) and the
- * results are final. The device clock does not decide it: a device ahead of the server would read the questions still
- * paused as never opened and stop the poll. A vote with nothing to count is final once over (`resultsFinal`).
- */
-export const isSettledProcess = (process: VotingProcessResponse | null | undefined): boolean => {
-  if (!process?.questions.length) return false
-  const over = process.questions.every((question) => isTerminalQuestion(question) || !!question.endedAt)
-  return over && resultsFinal(process)
-}
-
-/**
- * A question-by-question vote the organiser is running now: started by its date and not ended (`deriveVoteState`
- * `live`, `paused` as a whole, or `ready` once the start passed, waiting for the first question). Only then does the
- * room poll at `VOTER_QBQ_POLL_MS` (gate-3 F5). A paused room polls fast too, so the voters get their ballot back
- * within seconds of the organiser resuming (QA review 2026-11-25).
- */
-export const isLiveRoom = (process: VotingProcessResponse | null | undefined, now: Date): boolean => {
-  if (!process || !isQuestionByQuestion(process) || isBeforeStart(process.startDate, now)) return false
-  const state = deriveVoteState(process, now)
-  return state === 'live' || state === 'paused' || state === 'ready'
-}
-
-export type VoterLiveState = {
-  /** Until when (ms epoch) the end-instant window keeps the fast poll; unset before the end instant. */
-  endWindowUntil?: number
-  /** The tab's jitter factor (`jitterFactor`). */
-  factor: number
-  now: () => number
-}
-
-type IntervalQuery = { state: { data: unknown } }
-
-// 'always' while the vote can still change: the page sets a 30 s `staleTime` for its prefetched data, and a live vote's
-// poll keeps the read younger than that, so a plain `true` would never refetch on focus. The voter coming back sees
-// the vote's state at once. A settled vote has no poll left, and no focus or reconnect refetch either.
-const refetchOnReturn = (query: IntervalQuery) =>
-  isSettledProcess(query.state.data as VotingProcessResponse | undefined) ? false : ('always' as const)
-
-/**
- * The `queryOptions` and `resultsQueryOptions` of the voter page's `ElectionProvider` (audit F8: the provider owns
- * the key, the fetcher and the initial data, so the intervals are functions of the query's own data). Focus and
- * reconnect refetch explicitly, because the app's QueryClient turns focus refetching off. The results screen reads
- * its figures from the process read, as the organiser's Resum does (spec D7), so the results read is never polled:
- * the provider fetches it once.
- */
-export const voterLiveQueryOptions = ({ endWindowUntil, factor, now }: VoterLiveState) => ({
-  queryOptions: {
-    refetchInterval: (query: IntervalQuery) => {
-      if (isSettledProcess(query.state.data as VotingProcessResponse | undefined)) return false as const
-      const fast = endWindowUntil !== undefined && now() < endWindowUntil
-      const live = isLiveRoom(query.state.data as VotingProcessResponse | undefined, new Date(now()))
-      return Math.round((fast ? VOTER_END_POLL_MS : live ? VOTER_QBQ_POLL_MS : VOTER_POLL_MS) * factor)
-    },
-    refetchIntervalInBackground: false,
-    refetchOnWindowFocus: refetchOnReturn,
-    refetchOnReconnect: refetchOnReturn,
-  },
-  resultsQueryOptions: {
-    refetchInterval: false as const,
-    staleTime: Infinity,
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
-  },
-})
