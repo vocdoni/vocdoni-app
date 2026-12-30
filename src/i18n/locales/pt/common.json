@@ -2838,6 +2838,7 @@
       "retry": "Tentar de novo"
     },
     "room": {
+      "awaiting_keys": "O boletim desta pergunta ainda está a ser preparado: poderás votar daqui a pouco, sem recarregar a página.",
       "fold_closed": "Perguntas {{from}} a {{to}}",
       "fold_closed_note": "Fechadas.",
       "fold_more_one": "Mais {{count}} pergunta",

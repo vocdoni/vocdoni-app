@@ -99,3 +99,9 @@ export const WillAbstainHint = () => {
   const { t } = useTranslation()
   return <ScreenHint>{t('voter.room.will_abstain')}</ScreenHint>
 }
+
+/** Under a secret question whose keys are not published yet: its Vote waits for them, and a poll brings them. */
+export const AwaitingKeysHint = ({ id }: { id: string }) => {
+  const { t } = useTranslation()
+  return <ScreenHint id={id}>{t('voter.room.awaiting_keys')}</ScreenHint>
+}

@@ -1,22 +1,16 @@
 import { Alert, Button, chakra, Field, Input, Stack, Text } from '@chakra-ui/react'
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { androidIntentUrl } from '@vocdoni/api-client'
+import { useCertAuth } from '@vocdoni/react-components'
+import { useId, useState, type ReactNode } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import { inAppPlatform } from '~components/Process/CertAuth/browser-support'
-import {
-  PROCESS_CERT_ERRORS,
-  RETRYABLE_CERT_ERRORS,
-  STICKY_CERT_ERRORS,
-  unansweredCertAuth,
-  type CertReturn,
-} from '~components/Process/CertAuth/cert-auth'
 import { certErrorMessage } from '~components/Process/CertAuth/cert-messages'
-import { androidIntentUrl, copyPageLink } from '~components/Process/CertAuth/cert-page'
-import { useStartCertAuth } from '~components/Process/CertAuth/CertAuth'
+import { copyPageLink, processPagePath } from '~components/Process/CertAuth/cert-page'
 import { getContactFieldInputProps, getContactFieldLabel } from '~components/Process/Create/VoterAuthentication/fields'
 import { buildCspAuthRequest } from '~components/Process/voter/csp/auth-request'
 import { useCspAuthContext } from '~components/Process/voter/csp/CspStepsProvider'
-import { useCertRedeem } from '../cert/use-cert-redeem'
+import { useAppEnv, useLanguagesEnv } from '~src/app-env'
+import { useCertFailureMessage } from '../cert/use-cert-failure'
 import { useVoterFlow } from '../flow-context'
 import { textOf } from '../format'
 import { InlineAction, ScreenHeading, ScreenHelp, ScreenHint, VoterScreenFrame } from '../parts/ScreenParts'
@@ -29,18 +23,11 @@ import { showsLiveResults } from '../voter-flow'
 type CertIdentifyValues = { terms: boolean; contact: string }
 
 /**
- * The screen's step, from the gateway's answer on this page: `start` (the terms and the certificate button), `redeem`
- * (a code without 2FA is being redeemed), `contact` (a code with 2FA, waiting for the email or phone), or a refusal
- * (`error`, or `mismatch` which brings the start back).
+ * The screen's step, from the certificate sign-in on this page: `start` (the terms and the certificate button), `redeem`
+ * (a code without 2FA is being redeemed), `contact` (a code with 2FA, waiting for the email or phone, or being sent
+ * with it), or a refusal (`error`, or `mismatch` which brings the start back).
  */
 type Mode = 'start' | 'mismatch' | 'error' | 'redeem' | 'contact'
-
-const STICKY = STICKY_CERT_ERRORS as readonly string[]
-const PROCESS = PROCESS_CERT_ERRORS as readonly string[]
-const RETRYABLE = RETRYABLE_CERT_ERRORS as readonly string[]
-
-/** A refusal a new login can't change (the browser offers the same certificate); process codes never retry. */
-const isSticky = (code: string) => STICKY.includes(code) && !PROCESS.includes(code)
 
 /** Copies this page's link for the voter's other device or browser, and says whether it worked. */
 const CopyLink = () => {
@@ -61,8 +48,8 @@ const CopyLink = () => {
 
 /**
  * Identify on a certificate census (board V4VoterWide 1 with a certificate): the terms and the certificate
- * button, which opens the gateway. The gateway's answer comes back to this page as `certReturn`: a code without
- * 2FA is redeemed here at once, one with 2FA asks for its contact first, and a refusal says how to go on.
+ * button, which opens the gateway. The gateway's answer comes back to this page and `useCertAuth` redeems it: a code
+ * without 2FA at once, one with 2FA asks for its contact first, and a refusal says how to go on.
  */
 export const CertIdentifyScreen = ({
   notice,
@@ -71,112 +58,70 @@ export const CertIdentifyScreen = ({
   notice?: 'sessionExpired'
   navigate?: (url: string) => void
 }) => {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { election, moved, facts, state, brand, showResults, leaveReceipt } = useVoterFlow()
-  const { twoFaFields, certReturn, clearCertReturn, setAuthData, setCurrentStep } = useCspAuthContext()
-  const start = useStartCertAuth(navigate)
-  const redeem = useCertRedeem()
-  const { mutate } = redeem
+  const { twoFaFields, setAuthData, setCurrentStep } = useCspAuthContext()
+  const twoFactor = twoFaFields.length > 0
+  const { CERT_GATEWAY_URL: gatewayUrl } = useAppEnv()
+  const supportedLanguages = Object.keys(useLanguagesEnv())
+  const cert = useCertAuth({
+    gatewayUrl,
+    returnUrl: processPagePath(election.id, i18n.language, supportedLanguages),
+    language: i18n.language,
+    navigate,
+  })
+  const failureMessage = useCertFailureMessage()
   const formId = useId()
   const {
     register,
     handleSubmit,
     control,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<CertIdentifyValues>({ defaultValues: { terms: false, contact: '' } })
-  // The browser is read after hydration: the server's HTML has the start button off, as the fields screen does.
-  const [hydrated, setHydrated] = useState(false)
-  const [platform, setPlatform] = useState<ReturnType<typeof inAppPlatform>>(null)
-  const [pending, setPending] = useState(false)
-  const [starting, setStarting] = useState(false)
-  const [startFailed, setStartFailed] = useState(false)
-  const electionId = election.id
-  const readBrowser = useRef(false)
-  const redeemed = useRef(false)
+  const { error } = cert
+  const starting = cert.status === 'starting'
 
-  useEffect(() => {
-    setHydrated(true)
-    setPlatform(inAppPlatform())
-    // Once: a second read under StrictMode would find the hint already told.
-    if (readBrowser.current) return
-    readBrowser.current = true
-    setPending(unansweredCertAuth(electionId))
-  }, [electionId])
-
-  // The page can come back from the back/forward cache after a visit to the gateway: the start is no longer loading,
-  // and a gateway that never answered is told once more.
-  useEffect(() => {
-    const reset = (event: PageTransitionEvent) => {
-      setStarting(false)
-      if (event.persisted) setPending(unansweredCertAuth(electionId, { restored: true }))
-    }
-    window.addEventListener('pageshow', reset)
-    return () => window.removeEventListener('pageshow', reset)
-  }, [electionId])
-
-  const code = certReturn?.kind === 'code' ? certReturn : null
-  const twoFactor = twoFaFields.length > 0
-  // A code without 2FA is redeemed as soon as it is shown, once: it is single-use (StrictMode runs effects twice).
-  useEffect(() => {
-    if (!code || twoFactor || redeemed.current) return
-    redeemed.current = true
-    mutate({ certCode: code.certCode, codeVerifier: code.codeVerifier })
-  }, [code, twoFactor, mutate])
-
-  const mode: Mode = code
-    ? twoFactor
+  // With 2FA the contact is sent while the status is `redeeming`: the contact step stays on screen until it is sent.
+  const mode: Mode =
+    cert.status === 'contact' || (cert.status === 'redeeming' && twoFactor)
       ? 'contact'
-      : 'redeem'
-    : certReturn?.kind === 'error'
-      ? 'error'
-      : certReturn?.kind === 'mismatch'
-        ? 'mismatch'
-        : 'start'
-  const startMode = mode === 'start' || mode === 'mismatch'
+      : cert.status === 'redeeming'
+        ? 'redeem'
+        : error?.source === 'gateway'
+          ? 'error'
+          : error?.source === 'mismatch'
+            ? 'mismatch'
+            : 'start'
+  // A failed redeem keeps the screen on its own "start again" button, with no terms.
+  const redeemFailed = error?.source === 'redeem'
+  const startMode = (mode === 'start' || mode === 'mismatch') && !redeemFailed
   // Only the gateway's answer carries a code to show: a refused login names its code, a mismatch names none.
-  const errorCode = certReturn?.kind === 'error' ? certReturn.code : certReturn?.kind === 'mismatch' ? 'mismatch' : null
-  const reference = certReturn?.kind === 'error' ? certReturn.ref : undefined
+  const errorCode = error?.source === 'gateway' ? error.code : error?.source === 'mismatch' ? 'mismatch' : null
+  const reference = error?.source === 'gateway' ? error.ref : undefined
   // An in-app browser can't present a certificate, so the way on is the link in the real browser.
-  const inApp = !!platform && (startMode || errorCode === 'no_certificate')
-  const showStartForm = startMode && !!start && !inApp
-  const canRetry = !!errorCode && !!start && !inApp && (RETRYABLE.includes(errorCode) || isSticky(errorCode))
-  const redeemFailed = (mode === 'redeem' || mode === 'contact') && redeem.isError
-
-  const startLogin = async () => {
-    if (!start) return
-    setStarting(true)
-    setStartFailed(false)
-    try {
-      await start()
-    } catch {
-      setStarting(false)
-      setStartFailed(true)
-    }
-  }
+  const inApp = !!cert.inApp && (startMode || errorCode === 'no_certificate')
+  const showStartForm = startMode && cert.available && !inApp
+  const canRetry = !!errorCode && !!error?.canRetry
 
   const onSubmit = async (values: CertIdentifyValues) => {
-    if (mode === 'contact' && code) {
-      const destination = buildCspAuthRequest({ contact: values.contact.trim() }, [], twoFaFields)
-      try {
-        await redeem.mutateAsync({ certCode: code.certCode, codeVerifier: code.codeVerifier, ...destination })
-      } catch {
-        return // shown by the screen: the code is spent, so the voter starts again
-      }
-      setAuthData({ email: destination.email, phone: destination.phone })
-      setCurrentStep(1)
-      clearCertReturn()
+    if (mode !== 'contact') {
+      await cert.start()
       return
     }
-    await startLogin()
+    const destination = buildCspAuthRequest({ contact: values.contact.trim() }, [], twoFaFields)
+    const sent = await cert.redeem({ email: destination.email, phone: destination.phone })
+    if (!sent) return // shown by the screen: the code is spent, or the contact was refused
+    setAuthData({ email: destination.email, phone: destination.phone })
+    setCurrentStep(1)
   }
 
-  const unavailable = !start && startMode
+  const unavailable = !cert.available && startMode
   const failure = unavailable
     ? t('csp.cert.unavailable')
-    : startFailed
+    : error?.source === 'start'
       ? certErrorMessage(t, 'generic')
       : redeemFailed
-        ? (redeem.error?.message ?? null)
+        ? failureMessage(error)
         : errorCode
           ? certErrorMessage(t, errorCode)
           : null
@@ -184,7 +129,7 @@ export const CertIdentifyScreen = ({
   let primary: ReactNode
   if (redeemFailed) {
     primary = (
-      <Button size='ballot' loading={starting} onClick={startLogin}>
+      <Button size='ballot' loading={starting} onClick={() => cert.start()}>
         {t('csp.cert.start')}
       </Button>
     )
@@ -196,26 +141,26 @@ export const CertIdentifyScreen = ({
     )
   } else if (mode === 'contact') {
     primary = (
-      <Button type='submit' form={formId} size='ballot' loading={redeem.isPending}>
+      <Button type='submit' form={formId} size='ballot' loading={isSubmitting}>
         {t('voter.continue')}
       </Button>
     )
   } else if (inApp) {
     primary =
-      platform === 'android' ? (
+      cert.inApp === 'android' ? (
         <Button asChild size='ballot'>
           <a href={androidIntentUrl()}>{t('csp.cert.in_app.open')}</a>
         </Button>
       ) : undefined
   } else if (showStartForm) {
     primary = (
-      <Button type='submit' form={formId} size='ballot' loading={starting} disabled={!hydrated}>
+      <Button type='submit' form={formId} size='ballot' loading={starting} disabled={!cert.ready}>
         {t('csp.cert.start')}
       </Button>
     )
   } else if (canRetry) {
     primary = (
-      <Button size='ballot' loading={starting} onClick={startLogin}>
+      <Button size='ballot' loading={starting} onClick={() => cert.start()}>
         {t('csp.cert.retry')}
       </Button>
     )
@@ -271,7 +216,7 @@ export const CertIdentifyScreen = ({
           <ScreenHint>{t('csp.cert.in_app.steps')}</ScreenHint>
         </>
       )}
-      {mode === 'start' && pending && showStartForm && (
+      {mode === 'start' && cert.unanswered && showStartForm && (
         <>
           <Alert.Root status='warning' layout='ballot' mt='5'>
             <Alert.Content>
@@ -317,7 +262,7 @@ export const CertIdentifyScreen = ({
           <ScreenHint>{t('csp.cert.not_a_certificate')}</ScreenHint>
         </>
       )}
-      {errorCode && isSticky(errorCode) && !inApp && <ScreenHint>{t('csp.cert.restart_browser')}</ScreenHint>}
+      {error?.kind === 'sticky' && !inApp && <ScreenHint>{t('csp.cert.restart_browser')}</ScreenHint>}
       {errorCode === 'no_certificate' && !inApp && (
         <>
           <ScreenHint>{t('csp.cert.other_device')}</ScreenHint>

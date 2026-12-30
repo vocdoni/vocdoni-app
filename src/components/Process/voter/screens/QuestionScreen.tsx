@@ -8,11 +8,11 @@ import { PausedNotice } from '../parts/PausedNotice'
 import { QuestionBody } from '../parts/QuestionBody'
 import { QuestionReadOnly } from '../parts/QuestionReadOnly'
 import { ReceiptActions, receiptEntriesOf } from '../parts/ReceiptCard'
-import { RoomCastButton, RoomCastError, RoomCastNote, WillVoteHint } from '../parts/RoomCastControls'
+import { AwaitingKeysHint, RoomCastButton, RoomCastError, RoomCastNote, WillVoteHint } from '../parts/RoomCastControls'
 import { RoomCastNotice } from '../parts/RoomCastNotice'
 import { ScreenKicker, VoterScreenFrame } from '../parts/ScreenParts'
 import { VoterActionBar } from '../parts/VoterActionBar'
-import { questionBefore, roomGroup, stepAfter } from '../voter-flow'
+import { isAwaitingKeys, questionBefore, roomGroup, stepAfter } from '../voter-flow'
 
 /**
  * One question of the walk. Votable: its ballot, "Vote" and "Abstain on this question" (which casts nothing); a locked
@@ -53,6 +53,9 @@ export const QuestionScreen = ({ index, votable }: { index: number; votable: boo
 
   const helpId = useId()
   const noteId = useId()
+  const waitingId = useId()
+  // A secret question waiting for its keys: no cast until they are published, whatever is chosen.
+  const waiting = votable && isAwaitingKeys(entry)
   const answer = notice
     ? ''
     : describeAnswer(question, state.answers[String(index)], { blank: t('voter.question.blank'), ranked: () => '' })
@@ -104,7 +107,7 @@ export const QuestionScreen = ({ index, votable }: { index: number; votable: boo
               ) : undefined
             }
           />
-          <WillVoteHint answer={answer} />
+          {waiting ? <AwaitingKeysHint id={waitingId} /> : <WillVoteHint answer={answer} />}
           <RoomCastError failed={failed} />
         </>
       ) : (
@@ -135,9 +138,9 @@ export const QuestionScreen = ({ index, votable }: { index: number; votable: boo
         primary={
           votable ? (
             <RoomCastButton
-              ready={answered}
+              ready={answered && !waiting}
               failed={failed || !!notice}
-              describedBy={answered ? noteId : helpId}
+              describedBy={waiting ? waitingId : answered ? noteId : helpId}
               label={t('voter.walk.vote')}
               onCast={() => void castQuestion(index)}
             />

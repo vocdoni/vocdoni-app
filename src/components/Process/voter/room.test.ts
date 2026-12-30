@@ -1,14 +1,12 @@
 import type { QuestionState } from '~utils/vote-state'
 import { readOnlyTagOf, roomProgress, roomRail, roomRowOf, type RoomRailEntry } from './room'
-import type { RoomCast, RoomFacts, RoomQuestion } from './voter-flow'
+import { isRoomCast, type RoomCast, type RoomFacts, type RoomQuestion } from './voter-flow'
 
-const q = (state: QuestionState, cast: RoomCast = 'none', id = 'q', showsResult = false): RoomQuestion => ({
-  id,
-  state,
-  cast,
-  endedAt: null,
-  ...(showsResult ? { showsResult } : {}),
-})
+// An open question the voter has not cast, or whose cast is stored, carries the action the provider gives it.
+const q = (state: QuestionState, cast: RoomCast = 'none', id = 'q', showsResult = false): RoomQuestion => {
+  const action = state === 'open' && !isRoomCast({ cast }) ? (cast === 'none' ? 'vote' : 'resend') : undefined
+  return { id, state, cast, endedAt: null, ...(showsResult ? { showsResult } : {}), ...(action ? { action } : {}) }
+}
 const room = (questions: RoomQuestion[]): RoomFacts => ({
   voteState: 'live',
   questions: questions.map((question, index) => ({ ...question, id: `q${index + 1}` })),
@@ -17,7 +15,9 @@ const FOUR = room([q('closed', 'recorded'), q('closed', 'recorded'), q('open'), 
 // The check leaves this voter out of the question: the SDK skips it, so it has no row and no place in the strip.
 const leftOut = (facts: RoomFacts, id: string): RoomFacts => ({
   ...facts,
-  questions: facts.questions.map((question) => (question.id === id ? { ...question, eligible: false } : question)),
+  questions: facts.questions.map((question) =>
+    question.id === id ? { ...question, eligible: false, action: undefined } : question
+  ),
 })
 
 describe('roomRowOf: each question in the rail (board V4VoterWideLive)', () => {

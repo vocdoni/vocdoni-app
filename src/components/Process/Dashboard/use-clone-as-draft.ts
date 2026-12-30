@@ -1,4 +1,4 @@
-import type { VotingProcessResponse } from '@vocdoni/api-types'
+import type { CreateVotingProcessRequest, VotingProcessResponse } from '@vocdoni/api-types'
 import { useQueryClient } from '@tanstack/react-query'
 import { useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -9,7 +9,7 @@ import { MaxDraftsPerOrg } from '~constants'
 import { QueryKeys } from '~queries/keys'
 import { useAppEnv } from '~src/app-env'
 import { Routes } from '~src/router/routes'
-import { isQuestionByQuestion, type CreateVotingProcessRequestWithMode } from '~src/types/voting-process'
+import { isQuestionByQuestion } from '~src/types/voting-process'
 import { withoutVoterLayout, withoutVoterQuestions } from '~utils/voter-layout'
 import { useCreateProcess } from '../Create'
 import { votingProcessToCreateRequest } from '../Create/draft-mapping'
@@ -53,7 +53,7 @@ export const useCloneAsDraft = () => {
 
     const sourceIsByQuestion = isQuestionByQuestion(process)
     const copy = votingProcessToCreateRequest(process, process.orgAddress, disableAnonymousVoting)
-    const request: CreateVotingProcessRequestWithMode = {
+    const request: CreateVotingProcessRequest = {
       ...copy,
       // Only a source that started paused changes shape without the flag; any other keeps its layout, as a draft does.
       // The questions choice older votes stored is never copied.

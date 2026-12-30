@@ -47,7 +47,6 @@ import Editor from '~components/Editor'
 import { ConfirmDialog } from '~components/ui/ConfirmDialog'
 import { useToast } from '~components/Toast'
 import { useAppEnv } from '~src/app-env'
-import type { CreateVotingProcessRequestWithMode } from '~src/types/voting-process'
 import { MaxDraftsPerOrg } from '~constants'
 import { useInvalidateVotes } from '~queries/votes'
 import { QueryKeys } from '~queries/keys'
@@ -569,7 +568,7 @@ export const useFormToVotingProcessRequest = () => {
     return parseFormDateTime(dateStr, timeStr).toISOString()
   }
 
-  return (form: Process, censusSpec: CensusSpec): CreateVotingProcessRequestWithMode => {
+  return (form: Process, censusSpec: CensusSpec): CreateVotingProcessRequest => {
     // The SAAS API rejects processes without an owner org. Draft saves are skipped and
     // the publish/save buttons are disabled until the address resolves, so reaching this
     // guard means a caller bypassed those checks.

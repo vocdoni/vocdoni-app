@@ -4,7 +4,14 @@ import type { ReactElement, ReactNode } from 'react'
 import { render } from '~src/test-utils'
 import type { AppEnv } from '~src/app-env-build'
 import { VoterFlowContext, type VoterFlow } from './flow-context'
-import { initialVoterState, type RoomCast, type RoomFacts, type VoterFacts } from './voter-flow'
+import {
+  initialVoterState,
+  isRoomCast,
+  type RoomCast,
+  type RoomFacts,
+  type RoomQuestion,
+  type VoterFacts,
+} from './voter-flow'
 import type { QuestionState, VoteState } from '~utils/vote-state'
 
 /** A two-question single-choice vote, open until 2026-12-01, for the screen tests. */
@@ -46,7 +53,6 @@ export const testFacts = (over: Partial<VoterFacts> = {}): VoterFacts => ({
   challengePending: false,
   membership: 'ok',
   checkFailed: false,
-  voterStateReady: true,
   hasVoted: false,
   isAbleToVote: true,
   voting: false,
@@ -62,7 +68,10 @@ export const testRoom = (
   voteState,
   questions: questions.map((entry, index) => {
     const [state, cast] = Array.isArray(entry) ? entry : [entry, 'none' as RoomCast]
-    return { id: `q${index + 1}`, state, cast, endedAt: null }
+    // The action the provider sets for an eligible open question: `vote`, or `resend` once its vote is stored.
+    const action: RoomQuestion['action'] =
+      state === 'open' && !isRoomCast({ cast }) ? (cast === 'none' ? 'vote' : 'resend') : undefined
+    return { id: `q${index + 1}`, state, cast, endedAt: null, ...(action ? { action } : {}) }
   }),
 })
 

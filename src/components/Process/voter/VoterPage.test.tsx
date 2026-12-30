@@ -1,14 +1,15 @@
 import userEvent from '@testing-library/user-event'
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import type { VotingProcessResponse } from '@vocdoni/api-types'
+import { certAuthStorageKey } from '@vocdoni/api-client'
 import { electionQueryKeys } from '@vocdoni/react-components'
-import { QueryClient } from '@tanstack/react-query'
+import { focusManager, QueryClient } from '@tanstack/react-query'
 import { voteNullifier } from '@vocdoni/api-voting'
 import i18n from 'i18next'
 import { hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
-import { certAuthStorageKey } from '~components/Process/CertAuth/cert-auth'
 import { buildAppEnv } from '~src/app-env-build'
+import { resetCertAuthStore } from '@vocdoni/react-providers/test-utils'
 import { AllProviders, createTestQueryClient } from '~src/test-utils'
 import type { ProcessBrand } from '~utils/process-brand'
 import { VOTER_CAST_ARM_MS } from './live'
@@ -100,13 +101,18 @@ const server = {
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
 let releaseJob: (() => void) | undefined
+// When set, the step-0 request waits for it: a sign-in whose contact is still being sent.
+let holdAuth0: Promise<void> | undefined
 
 const fetchStub = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
   const request = input instanceof Request ? input : new Request(String(input), init)
   const { pathname } = new URL(request.url)
   if (request.method === 'GET' && pathname === '/processes/p1') return json(200, server.process)
   if (pathname === '/processes/p1/results') return json(404, { error: 'none' })
-  if (pathname === '/processes/p1/auth/0') return json(200, { authToken: 'tok' })
+  if (pathname === '/processes/p1/auth/0') {
+    await holdAuth0
+    return json(200, { authToken: 'tok' })
+  }
   if (pathname === '/processes/p1/auth/1') return json(200, { authToken: 'tok' })
   if (server.offline) throw new TypeError('Failed to fetch')
   if (pathname === '/processes/p1/check') {
@@ -200,6 +206,7 @@ beforeEach(() => {
   server.offline = false
   server.notVotable = {}
   queryClient = createTestQueryClient()
+  focusManager.setFocused(undefined)
 })
 afterEach(() => {
   vi.useRealTimers()
@@ -222,9 +229,9 @@ const pushServer = (process: VotingProcessResponse) => {
   act(() => queryClient.setQueryData(electionQueryKeys.election('p1'), process))
 }
 
-const identify = async () => {
+const identify = async (memberNumber = '42') => {
   await onScreen('identify')
-  fireEvent.change(within(current()).getByRole('textbox'), { target: { value: '42' } })
+  fireEvent.change(within(current()).getByRole('textbox'), { target: { value: memberNumber } })
   fireEvent.click(within(current()).getByRole('checkbox', { hidden: true }))
   fireEvent.click(within(current()).getByRole('button', { name: 'voter.continue' }))
   await onScreen('question')
@@ -278,6 +285,18 @@ describe('voter page transitions (AC4)', () => {
     await onScreen('closed')
     fireEvent.click(within(current()).getByRole('button', { name: 'voter.results.show' }))
     await onScreen('results')
+  })
+
+  it('an end the organiser moves later reopens the ballot, and closes it again at the new end', async () => {
+    server.process = makeProcess({ endDate: new Date(NOW + 120_000).toISOString() })
+    renderPage()
+    await identify()
+    await act(() => vi.advanceTimersByTimeAsync(121_000))
+    await onScreen('closed')
+    pushServer(makeProcess({ endDate: new Date(NOW + 600_000).toISOString() }))
+    await onScreen('question')
+    await act(() => vi.advanceTimersByTimeAsync(601_000))
+    await onScreen('closed')
   })
 
   it('a pause and a resume keep the answer: the question turns read-only, then votable again', async () => {
@@ -376,7 +395,48 @@ const bodiesTo = async (suffix: string) => {
   return bodies
 }
 
+describe('voter page polling stops once the vote settles', () => {
+  const processReads = () =>
+    fetchStub.mock.calls.filter(([input]) => {
+      const url = input instanceof Request ? input.url : String(input)
+      return new URL(url).pathname === '/processes/p1'
+    }).length
+
+  it('a question-by-question vote with a never-opened question that has its final tally: reads final, stops polling', async () => {
+    const endedAt = new Date(NOW - 60_000).toISOString()
+    const settled = makeProcess({ endDate: EARLIER })
+    server.process = {
+      ...settled,
+      initialStatus: 'PAUSED',
+      questions: [
+        {
+          ...settled.questions[0],
+          status: 'RESULTS',
+          endedAt,
+          results: { voteCount: 3, finalResults: true, results: [] },
+        },
+        {
+          ...settled.questions[1],
+          status: 'ENDED',
+          endedAt,
+          results: { voteCount: 0, finalResults: true, results: [] },
+        },
+      ],
+    } as VotingProcessResponse
+    renderPage()
+    await onScreen('closed')
+    fireEvent.click(within(current()).getByRole('button', { name: 'voter.results.show' }))
+    await onScreen('results')
+    expect(heading()).toHaveTextContent('voter.results.final_title')
+    await act(() => vi.advanceTimersByTimeAsync(30_000))
+    const reads = processReads()
+    await act(() => vi.advanceTimersByTimeAsync(10 * 60_000))
+    expect(processReads()).toBe(reads)
+  })
+})
+
 describe('voter page certificate sign-in', () => {
+  beforeEach(() => resetCertAuthStore())
   const renderCertPage = () =>
     render(
       <AllProviders queryClient={queryClient} appEnv={{ CERT_GATEWAY_URL: 'https://cert.test:15140' }}>
@@ -423,6 +483,30 @@ describe('voter page certificate sign-in', () => {
     escape.mockRestore()
   })
 
+  it('with 2FA the contact stays on its step while it is sent', async () => {
+    server.process = certProcess(['email'])
+    landOnCertReturn(`certCode=${CERT_CODE}&state=${CERT_STATE}`)
+    let release = () => undefined
+    holdAuth0 = new Promise((resolve) => (release = resolve))
+    try {
+      renderCertPage()
+
+      await onScreen('identify')
+      fireEvent.change(within(current()).getByRole('textbox', { name: /Email/ }), {
+        target: { value: 'voter@example.com' },
+      })
+      fireEvent.click(within(current()).getByRole('button', { name: 'voter.continue' }))
+      await waitFor(async () => expect(await bodiesTo('/processes/p1/auth/0')).toHaveLength(1))
+
+      expect(within(current()).getByRole('textbox', { name: /Email/ })).toBeInTheDocument()
+      expect(within(current()).queryByText('csp.cert.signing_in')).not.toBeInTheDocument()
+      release()
+      await onScreen('code')
+    } finally {
+      holdAuth0 = undefined
+    }
+  })
+
   it('a return with no flow stored offers the sign-in again and calls nothing', async () => {
     server.process = certProcess()
     landOnCertReturn(`certCode=${CERT_CODE}&state=${CERT_STATE}`, null)
@@ -431,6 +515,27 @@ describe('voter page certificate sign-in', () => {
     await onScreen('identify')
     expect(within(current()).getByRole('button', { name: 'csp.cert.start' })).toBeInTheDocument()
     expect(await bodiesTo('/processes/p1/auth/0')).toEqual([])
+  })
+
+  it('a stored flow from an earlier page load says the page did not load, once per login', async () => {
+    server.process = certProcess()
+    sessionStorage.setItem(
+      certAuthStorageKey('p1'),
+      JSON.stringify({
+        state: 's'.repeat(22),
+        codeVerifier: CERT_VERIFIER,
+        startedAt: Date.now() - 30_000,
+        loadId: 'earlier',
+      })
+    )
+    const { unmount } = renderCertPage()
+    await onScreen('identify')
+    expect(await screen.findByText('csp.cert.not_loaded')).toBeInTheDocument()
+    unmount()
+
+    renderCertPage()
+    await onScreen('identify')
+    expect(screen.queryByText('csp.cert.not_loaded')).not.toBeInTheDocument()
   })
 
   it('server-renders the certificate identify screen with the start off until hydration', () => {
@@ -465,9 +570,44 @@ describe('voter page membership check', () => {
     renderPage()
     await identify()
     server.check = 'unauthorized'
-    act(() => void queryClient.invalidateQueries({ queryKey: ['voter-check'] }))
+    act(() => {
+      focusManager.setFocused(false)
+      focusManager.setFocused(true)
+    })
     await onScreen('identify')
     expect(within(current()).getByText('voter.identify.session_expired')).toBeInTheDocument()
+  })
+})
+
+describe('a session that ends leaves no answer for the next voter', () => {
+  const signOut = async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'voter.sign_out' }))
+    await onScreen('identify')
+  }
+  const lostSession = async () => {
+    server.check = 'unauthorized'
+    act(() => {
+      focusManager.setFocused(false)
+      focusManager.setFocused(true)
+    })
+    await onScreen('identify')
+  }
+
+  // Voter A's answer is in the flow and in the SDK form: neither may reach voter B.
+  it.each([
+    ['signs out', signOut],
+    ['gets a 401 from the check', lostSession],
+  ])('after voter A %s, voter B finds question 1 unanswered', async (_how, end) => {
+    renderPage()
+    await identify()
+    await answerFirst()
+    await end()
+    server.check = 'ok'
+    await identify('43')
+    expect(within(current()).getByDisplayValue('1')).not.toBeChecked()
+    // "Vote" is off for everyone until it arms.
+    await act(() => vi.advanceTimersByTimeAsync(VOTER_CAST_ARM_MS))
+    expect(screen.getByTestId('voter-cast')).toHaveAttribute('aria-disabled')
   })
 })
 

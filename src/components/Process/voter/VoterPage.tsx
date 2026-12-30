@@ -1,13 +1,20 @@
 import type { VotingProcessResponse } from '@vocdoni/api-types'
-import { ComponentsProvider, ConfirmProvider, ElectionProvider, QuestionsFormProvider } from '@vocdoni/react-components'
+import {
+  ComponentsProvider,
+  ConfirmProvider,
+  ElectionProvider,
+  QuestionsFormProvider,
+  useElectionPolling,
+} from '@vocdoni/react-components'
+import { useContext } from 'react'
 import { CrispNicknameObserver } from '~components/Process/CrispNickname'
 import { CspAuthProvider } from '~components/Process/voter/csp/CspStepsProvider'
 import { PrefetchedStaleTime } from '~constants'
 import { useFollowSystemColorMode } from '~theme/color-mode'
 import type { ProcessBrand } from '~utils/process-brand'
-import { useVoterLive } from './use-voter-live'
+import { VOTER_CLOCK_TOLERANCE_MS } from './live'
 import { VOTER_COMPONENTS } from './voter-components'
-import { VoterFlowProvider } from './VoterFlowProvider'
+import { VoterFlowProvider, VoterServerNow } from './VoterFlowProvider'
 import { VoterView } from './VoterView'
 
 type VoterPageProps = {
@@ -28,14 +35,21 @@ export const VoterPage = ({ id, election, fetchedAt, brand, publicLanguageLinks 
   // The voter has no appearance control and always follows the system (ruling R12): the page no longer renders
   // through PublicLayout, which does this for the other public pages.
   useFollowSystemColorMode()
-  const live = useVoterLive(id, election)
+  const serverNow = useContext(VoterServerNow)
+  const { endPassed, ...polling } = useElectionPolling({
+    id,
+    election,
+    serverNow,
+    clockToleranceMs: VOTER_CLOCK_TOLERANCE_MS,
+  })
   const census = election?.census
   return (
     <ElectionProvider
       id={id}
       election={election}
-      queryOptions={{ ...live.queryOptions, staleTime: PrefetchedStaleTime, initialDataUpdatedAt: fetchedAt }}
-      resultsQueryOptions={live.resultsQueryOptions}
+      queryOptions={{ ...polling.queryOptions, staleTime: PrefetchedStaleTime, initialDataUpdatedAt: fetchedAt }}
+      // The figures come with the process read: the results are read once, and again when the vote settles.
+      resultsQueryOptions={{ ...polling.resultsQueryOptions, staleTime: Infinity }}
     >
       {/* Names the voter in the support chat once the identify screen's details are accepted. */}
       <CrispNicknameObserver />
@@ -48,7 +62,7 @@ export const VoterPage = ({ id, election, fetchedAt, brand, publicLanguageLinks 
               }
               processId={id}
             >
-              <VoterFlowProvider brand={brand} endPassed={live.endPassed}>
+              <VoterFlowProvider brand={brand} endPassed={endPassed}>
                 <VoterView publicLanguageLinks={publicLanguageLinks} />
               </VoterFlowProvider>
             </CspAuthProvider>

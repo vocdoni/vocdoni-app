@@ -2838,6 +2838,7 @@
       "retry": "Volver a intentarlo"
     },
     "room": {
+      "awaiting_keys": "La papeleta de esta pregunta aún se está preparando: podrás votar en un momento, sin recargar la página.",
       "fold_closed": "Preguntas {{from}} a {{to}}",
       "fold_closed_note": "Cerradas.",
       "fold_more_one": "{{count}} pregunta más",

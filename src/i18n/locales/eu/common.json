@@ -2698,6 +2698,7 @@
       "retry": "Saiatu berriro"
     },
     "room": {
+      "awaiting_keys": "Galdera honen papereta oraindik prestatzen ari da: laster bozkatu ahal izango duzu, orria berriz kargatu gabe.",
       "fold_closed": "{{from}}-{{to}} galderak",
       "fold_closed_note": "Itxita.",
       "fold_more_one": "Beste {{count}} galdera",

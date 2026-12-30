@@ -2838,6 +2838,7 @@
       "retry": "Riprova"
     },
     "room": {
+      "awaiting_keys": "La scheda di questa domanda è ancora in preparazione: potrai votare tra un momento, senza ricaricare la pagina.",
       "fold_closed": "Domande da {{from}} a {{to}}",
       "fold_closed_note": "Chiuse.",
       "fold_more_one": "{{count}} domanda in più",

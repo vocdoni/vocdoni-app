@@ -81,8 +81,8 @@ export const ScreenLead = ({ children }: { children: ReactNode }) => (
   </Text>
 )
 
-export const ScreenHint = ({ children }: { children: ReactNode }) => (
-  <Text as='div' textStyle='ballot-hint' color='fg.muted' mt='3.5'>
+export const ScreenHint = ({ id, children }: { id?: string; children: ReactNode }) => (
+  <Text as='div' id={id} textStyle='ballot-hint' color='fg.muted' mt='3.5'>
     {children}
   </Text>
 )

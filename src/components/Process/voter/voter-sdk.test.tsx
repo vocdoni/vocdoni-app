@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { VotingProcessResponse } from '@vocdoni/api-types'
+import { isQuestionAnswered } from '@vocdoni/ballot'
 import {
   ComponentsProvider,
   composeComponents,
@@ -17,7 +18,7 @@ import { AllProviders } from '~src/test-utils'
 import { uiScaffoldComponents } from '~theme/react-components'
 import { voterComponents } from './voter-components'
 import { useOwnedAnswers } from './use-owned-answers'
-import { formValuesFor, initialVoterState, isAnswered, voterReducer } from './voter-flow'
+import { formValuesFor, initialVoterState, voterReducer } from './voter-flow'
 import { VoterFlowContext } from './flow-context'
 import { QuestionScreen } from './screens/QuestionScreen'
 import { testFacts, testFlow, testRoom } from './test-flow'
@@ -137,14 +138,6 @@ const Harness = () => {
   )
 }
 
-// The same tree with nothing owning the answers: the SDK form alone.
-const Bare = () => {
-  const { fmethods } = useQuestionsForm()
-  const queryClient = useQueryClient()
-  handle.current = { fmethods, queryClient }
-  return null
-}
-
 const renderVoter = (election = process()) =>
   render(
     <AllProviders>
@@ -166,7 +159,7 @@ const identify = async () => {
 }
 
 describe('answers owned by the flow survive the SDK form reset (audit F1)', () => {
-  it('keeps two answers when a poll changes a vote count, and again when a question status changes', async () => {
+  it('keeps two answers when a read changes a vote count, a question status or the ballot itself', async () => {
     renderVoter()
     act(() => {
       handle.current.fmethods.setValue('0', '1')
@@ -176,14 +169,14 @@ describe('answers owned by the flow survive the SDK form reset (audit F1)', () =
     // A failed cast: the restores after a reset must not wipe its sentence (audit F2).
     act(() => handle.current.dispatch({ type: 'castFailed', message: 'boom' }))
 
-    // A poll: same questions, another vote count. The SDK resets its form on the new object.
+    // A poll: same questions, another vote count.
     act(() => {
       handle.current.queryClient.setQueryData(
         electionQueryKeys.election('p1'),
         process([question(1, 'ONGOING', 5), question(2)])
       )
     })
-    // Wait for the new read to reach the SDK, then past the reset and the deferred restore.
+    // Wait for the new read to reach the SDK, then past any reset.
     await waitFor(() => expect(handle.current.election.election.questions[0].results.voteCount).toBe(5))
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 50))
@@ -205,31 +198,21 @@ describe('answers owned by the flow survive the SDK form reset (audit F1)', () =
     })
     expect(handle.current.fmethods.getValues()).toMatchObject({ '0': '1', '1': '0' })
     expect(screen.getByText('answers:{"0":"1","1":"0"}')).toBeInTheDocument()
-  })
 
-  it('without the flow, the same poll empties the form (the defect audit F1 describes)', async () => {
-    render(
-      <AllProviders>
-        <ElectionProvider id='p1' election={process()} queryOptions={{ staleTime: Infinity }}>
-          <ComponentsProvider components={composeComponents(uiScaffoldComponents, voterComponents)}>
-            <ConfirmProvider>
-              <QuestionsFormProvider>
-                <Bare />
-              </QuestionsFormProvider>
-            </ConfirmProvider>
-          </ComponentsProvider>
-        </ElectionProvider>
-      </AllProviders>
-    )
-    act(() => handle.current.fmethods.setValue('0', '1'))
-    expect(handle.current.fmethods.getValues()['0']).toBe('1')
+    // An edited title changes the ballot, so the SDK does reset its form: the restore writes the answers back.
+    const edited = { ...question(1, 'PAUSED', 5), title: { default: 'Edited' } }
     act(() => {
       handle.current.queryClient.setQueryData(
         electionQueryKeys.election('p1'),
-        process([question(1, 'ONGOING', 9), question(2)])
+        process([edited, question(2, 'PAUSED')])
       )
     })
-    await waitFor(() => expect(handle.current.fmethods.getValues()['0']).toBe(''))
+    await waitFor(() => expect(handle.current.election.election.questions[0].title.default).toBe('Edited'))
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 50))
+    })
+    expect(handle.current.fmethods.getValues()).toMatchObject({ '0': '1', '1': '0' })
+    expect(handle.current.state.castError).toBe('boom')
   })
 })
 
@@ -382,7 +365,7 @@ describe('a chosen option is unchosen by pressing it again', () => {
       state,
       facts: testFacts({
         room: testRoom(['open', 'open']),
-        answered: questions.map((item, index) => isAnswered(item as never, state.answers[String(index)])),
+        answered: questions.map((item, index) => isQuestionAnswered(item as never, state.answers[String(index)])),
       }),
     })
     return <VoterFlowContext.Provider value={flow}>{children}</VoterFlowContext.Provider>

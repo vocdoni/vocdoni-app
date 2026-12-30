@@ -9,26 +9,32 @@ import { VoterFlowProvider, VoterServerNow } from './VoterFlowProvider'
 // these tests read the facts and what `castQuestion` hands to `vote()`; the transitions run on the real SDK
 // (VoterPage.room.test.tsx).
 const sdk = vi.hoisted(() => ({
+  // Bumped by the stub's `refreshVoter`: the SDK re-renders when a check lands, and so does this stub.
+  checkVersion: 0,
+  checkListeners: new Set<() => void>(),
   vote: vi.fn(
     async (_values: Record<string, unknown>, _options?: { only?: string[] }): Promise<string | false> => 'vote-2'
   ),
   // Vote ids the SDK publishes besides question 1's (`useElection().voteIds`).
   voteIds: {} as Record<string, string>,
   voteStatus: {} as Record<string, string>,
+  voting: false,
+  /** Secret questions whose encryption keys are not published yet. */
+  awaitingKeys: [] as string[],
+  /** Questions the check reads as closed while the process read still has them open. */
+  closedByCheck: [] as string[],
   pendingVotes: {} as Record<string, true>,
   errors: {} as Record<string, unknown>,
-  // What the membership check answers: the questions on chain for this voter, and the ones they may not vote.
+  // What the voter check answers: the questions on chain for this voter, and the ones they may not vote.
   checkVoted: ['q1'] as string[],
   notEligible: [] as string[],
-  // Questions the check alone says this voter may not vote: the SDK's status is not 'ineligible' for them.
-  checkOnlyIneligible: [] as string[],
   // Metadata of question 2 (its creator's result setting), for a test that closes it.
   q2Metadata: undefined as Record<string, unknown> | undefined,
   // Makes question 2 a multiple choice of three options picking at least this many (up to two).
   q2MultiMin: undefined as number | undefined,
   // The answers the SDK left out of the last cast (`droppedQuestions`).
   dropped: [] as { questionId: string; reason?: string }[],
-  // Holds the membership check until released, to let a sign-out overtake a re-check.
+  // Holds the SDK's check of a cast until released, to let a sign-out overtake it.
   holdCheck: undefined as Promise<void> | undefined,
   checkCalls: 0,
   clearErrors: vi.fn(),
@@ -83,12 +89,13 @@ vi.mock('@vocdoni/react-components', async (importOriginal) => {
     status,
     endedAt,
     results: { voteCount, maxVoters: 10 },
+    secretUntilTheEnd: sdk.awaitingKeys.includes(`q${n}`),
     metadata,
   })
   // One object per read, so a test that changes the read gives the provider a new process, as a poll would.
   let cached: { key: string; value: unknown } | undefined
   const electionOf = () => {
-    const key = `${sdk.q3Votes}|${sdk.statuses.join(',')}|${sdk.endDate}|${sdk.initialStatus}|${sdk.voterLayout}|${sdk.voterQuestions}`
+    const key = `${sdk.q3Votes}|${sdk.statuses.join(',')}|${sdk.endDate}|${sdk.initialStatus}|${sdk.voterLayout}|${sdk.voterQuestions}|${sdk.awaitingKeys}`
     if (cached?.key === key) return cached.value as ReturnType<typeof build>
     const value = build()
     cached = { key, value }
@@ -182,7 +189,7 @@ vi.mock('@vocdoni/react-components', async (importOriginal) => {
       belongsToProcess: true,
       questions: ids.map((questionId) => ({
         questionId,
-        canVote: !sdk.notEligible.includes(questionId) && !sdk.checkOnlyIneligible.includes(questionId),
+        canVote: !sdk.notEligible.includes(questionId),
         hasVoted: sdk.checkVoted.includes(questionId),
         hasSigned: sdk.checkVoted.includes(questionId),
       })),
@@ -201,7 +208,9 @@ vi.mock('@vocdoni/react-components', async (importOriginal) => {
     authToken: 'tok',
     check,
     clearVoter: () => undefined,
-    voting: false,
+    get voting() {
+      return sdk.voting
+    },
     get voteStatus() {
       return voteStatusOf()
     },
@@ -212,7 +221,21 @@ vi.mock('@vocdoni/react-components', async (importOriginal) => {
       return sdk.dropped
     },
     get voterQuestions() {
-      return ids.map((questionId) => ({ questionId, hasVoted: sdk.checkVoted.includes(questionId) }))
+      return ids.map((questionId) => ({
+        questionId,
+        hasVoted: sdk.checkVoted.includes(questionId),
+        canVote: !sdk.notEligible.includes(questionId),
+        ...(sdk.closedByCheck.includes(questionId) ? { votableNow: false, reason: 'closed' } : {}),
+      }))
+    },
+    voterLoaded: true,
+    voterError: null,
+    isInCensus: true,
+    zeroWeight: false,
+    endedByServer: false,
+    refreshVoter: () => {
+      sdk.checkVersion += 1
+      for (const listener of sdk.checkListeners) listener()
     },
     hasVoted: false,
     isAbleToVote: true,
@@ -225,7 +248,19 @@ vi.mock('@vocdoni/react-components', async (importOriginal) => {
     fmethods,
     vote: (values: Record<string, unknown>, options?: { only?: string[] }) => sdk.vote(values, options),
   }
-  return { ...actual, useElection: () => state, useQuestionsForm: () => form }
+  const { useSyncExternalStore } = await import('react')
+  const subscribe = (listener: () => void) => {
+    sdk.checkListeners.add(listener)
+    return () => sdk.checkListeners.delete(listener)
+  }
+  return {
+    ...actual,
+    useElection: () => {
+      useSyncExternalStore(subscribe, () => sdk.checkVersion)
+      return state
+    },
+    useQuestionsForm: () => form,
+  }
 })
 vi.mock('~components/Process/voter/csp/CspStepsProvider', () => ({
   useCspAuthContext: () => ({ currentStep: 0, resetFlow: () => undefined }),
@@ -255,11 +290,13 @@ beforeEach(() => {
   sdk.vote.mockClear()
   sdk.voteIds = {}
   sdk.voteStatus = {}
+  sdk.voting = false
+  sdk.awaitingKeys = []
+  sdk.closedByCheck = []
   sdk.pendingVotes = {}
   sdk.errors = {}
   sdk.checkVoted = ['q1']
   sdk.notEligible = []
-  sdk.checkOnlyIneligible = []
   sdk.q2Metadata = undefined
   sdk.dropped = []
   sdk.holdCheck = undefined
@@ -346,7 +383,7 @@ describe('VoterFlowProvider, question by question', () => {
       pending = probe.current?.castQuestion(1)
     })
     await waitFor(() => expect(sdk.checkCalls).toBeGreaterThan(before))
-    // The form resets when the process read changes: its errors are cleared while the re-check is held.
+    // The form resets when a read changes the ballot: its errors are cleared while the re-check is held.
     sdk.errors = {}
     await act(async () => {
       release()
@@ -405,11 +442,35 @@ describe('VoterFlowProvider, question by question', () => {
     }
   })
 
+  it('a partial failure with one unknown outcome leaves that question uncertain', async () => {
+    await renderFlow()
+    act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
+    sdk.vote.mockResolvedValueOnce(false)
+    const failed = [{ questionId: 'q2', code: 'outcome_unknown', error: undefined }]
+    sdk.errors = { root: { vote: { type: 'vote', message: 'errors.vote_partial', code: 'partial', failed } } }
+    sdk.pendingVotes = { q2: true }
+    sdk.voteStatus = { q2: 'failed' }
+    await act(async () => {
+      await probe.current?.castQuestion(1)
+    })
+    expect(probe.current?.state.uncertain).toEqual(['q2'])
+  })
+
   it("settles an earlier unknown-outcome cast as this device's vote when a retry is refused (gate-3 F4)", async () => {
     await renderFlow()
     act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
     sdk.vote.mockResolvedValueOnce(false)
-    sdk.errors = { root: { vote: { message: 'errors.vote_unconfirmed' } } }
+    sdk.errors = {
+      root: {
+        vote: {
+          type: 'vote',
+          message: 'errors.vote_unconfirmed',
+          code: 'outcome_unknown',
+          error: undefined,
+          failed: [],
+        },
+      },
+    }
     sdk.pendingVotes = { q2: true }
     sdk.voteStatus = { q2: 'failed' }
     await act(async () => {
@@ -438,10 +499,11 @@ describe('VoterFlowProvider, question by question', () => {
     sdk.holdCheck = new Promise<void>((resolve) => {
       release = resolve
     })
+    const checksBefore = sdk.checkCalls
     act(() => {
       void probe.current?.castQuestion(1)
     })
-    await waitFor(() => expect(sdk.checkCalls).toBeGreaterThan(1))
+    await waitFor(() => expect(sdk.checkCalls).toBeGreaterThan(checksBefore))
     act(() => probe.current?.signOut())
     await act(async () => {
       release()
@@ -457,6 +519,20 @@ describe('VoterFlowProvider, question by question', () => {
     expect(probe.current?.lockedNotice('q2')).toBe('vote.disabled.voted')
     expect(probe.current?.lockedNotice('q1')).toBe('vote.disabled.voted')
     expect(probe.current?.lockedNotice('q3')).toBeUndefined()
+  })
+
+  it('a stored vote held back by an early close does not read as being sent again', async () => {
+    sdk.pendingVotes = { q2: true, q3: true }
+    sdk.closedByCheck = ['q1', 'q2']
+    await renderFlow()
+    expect(probe.current?.lockedNotice('q2')).toBe('vote.disabled.question_not_open')
+    expect(probe.current?.lockedNotice('q3')).toBe('vote.pending_resend')
+  })
+
+  it('counts a locked question as answered, with nothing picked on it', async () => {
+    sdk.voteStatus = { q2: 'confirmed' }
+    await renderFlow()
+    expect(probe.current?.facts.answered).toEqual([true, true, false])
   })
 
   it('a trusted clock past the end closes the room, as before', async () => {
@@ -738,7 +814,17 @@ describe('VoterFlowProvider, every question on one screen (voterLayout together)
     act(() => sdk.watch?.({ '1': '0' }, { name: '1' }))
     act(() => sdk.watch?.({ '2': '1' }, { name: '2' }))
     sdk.vote.mockImplementationOnce(async () => {
-      sdk.errors = { root: { vote: { message: 'errors.vote_unconfirmed' } } }
+      sdk.errors = {
+        root: {
+          vote: {
+            type: 'vote',
+            message: 'errors.vote_unconfirmed',
+            code: 'outcome_unknown',
+            error: undefined,
+            failed: [],
+          },
+        },
+      }
       return false
     })
     await act(async () => {
@@ -930,9 +1016,21 @@ describe('VoterFlowProvider, the walk', () => {
   it('an unknown outcome keeps the voter on the question, with the sentence and the doubt on it', async () => {
     await renderFlow()
     answerQ2()
+    // The SDK leaves an unknown outcome's stored vote 'failed', so it is re-sent ('Try again').
     sdk.pendingVotes = { q2: true }
+    sdk.voteStatus = { q2: 'failed' }
     sdk.vote.mockResolvedValueOnce(false)
-    sdk.errors = { root: { vote: { message: 'errors.vote_unconfirmed' } } }
+    sdk.errors = {
+      root: {
+        vote: {
+          type: 'vote',
+          message: 'errors.vote_unconfirmed',
+          code: 'outcome_unknown',
+          error: undefined,
+          failed: [],
+        },
+      },
+    }
     await act(async () => {
       await probe.current?.castQuestion(1)
     })
@@ -1197,7 +1295,17 @@ describe('VoterFlowProvider, a together vote', () => {
     await renderFlow()
     act(() => sdk.watch?.({ '0': '0' }, { name: '0' }))
     sdk.vote.mockImplementationOnce(async () => {
-      sdk.errors = { root: { vote: { message: 'errors.vote_unconfirmed' } } }
+      sdk.errors = {
+        root: {
+          vote: {
+            type: 'vote',
+            message: 'errors.vote_unconfirmed',
+            code: 'outcome_unknown',
+            error: undefined,
+            failed: [],
+          },
+        },
+      }
       return false
     })
     await act(async () => {
@@ -1240,5 +1348,86 @@ describe('VoterFlowProvider, a together vote', () => {
     await renderFlow()
     expect(probe.current?.screen).toEqual({ kind: 'roomAll' })
     expect(probe.current?.facts.allQuestions).toBe(true)
+  })
+})
+
+describe('VoterFlowProvider, the SDK lists decide what the room sends', () => {
+  beforeEach(() => {
+    sdk.voterLayout = 'together'
+    sdk.initialStatus = undefined
+    sdk.checkVoted = []
+  })
+
+  it('an open question not voted is votable, and a stored failed vote is re-sent, both on the room', async () => {
+    sdk.statuses = ['ONGOING', 'ONGOING', 'CANCELED']
+    sdk.pendingVotes = { q2: true }
+    sdk.voteStatus = { q2: 'failed' }
+    await renderFlow()
+    const questions = probe.current?.facts.room?.questions ?? []
+    expect(questions.map((question) => question.action)).toEqual(['vote', 'resend', undefined])
+    expect(probe.current?.screen).toEqual({ kind: 'roomSet', set: [0, 1] })
+    act(() => sdk.watch?.({ '0': '0' }, { name: '0' }))
+    act(() => sdk.watch?.({ '1': '1' }, { name: '1' }))
+    await act(async () => {
+      await probe.current?.castGroup()
+    })
+    expect(sdk.vote.mock.calls[0][1]).toEqual({ only: ['q1', 'q2'] })
+  })
+
+  it('a secret question waiting for its encryption keys stays on its screen, marked as waiting, not votable', async () => {
+    sdk.statuses = ['ONGOING', 'ONGOING', 'CANCELED']
+    sdk.awaitingKeys = ['q1']
+    await renderFlow()
+    const actions = probe.current?.facts.room?.questions.map((question) => question.action)
+    expect(actions).toEqual(['awaitingKeys', 'vote', undefined])
+    expect(probe.current?.screen).toEqual({ kind: 'roomSet', set: [0, 1] })
+  })
+
+  it('casts nothing while a secret question waits for its keys, from the walk or the set (no silent no-op)', async () => {
+    sdk.statuses = ['ONGOING', 'ONGOING', 'CANCELED']
+    sdk.awaitingKeys = ['q1']
+    await renderFlow()
+    act(() => sdk.watch?.({ '0': '0' }, { name: '0' }))
+    await act(async () => {
+      await probe.current?.castQuestion(0)
+    })
+    expect(probe.current?.state).toMatchObject({ castQuestionId: 'q1', castError: 'voter.room.awaiting_keys' })
+    await act(async () => {
+      await probe.current?.castGroup()
+    })
+    expect(sdk.vote).not.toHaveBeenCalled()
+    expect(probe.current?.state).toMatchObject({ castQuestionId: 'q1', castError: 'voter.room.awaiting_keys' })
+  })
+
+  // The SDK drops the closed question from the cast, and the other one fails: the sentence goes on the failed one.
+  it('puts the failure of a together cast on the question still to vote, not on one the SDK dropped', async () => {
+    sdk.statuses = ['ONGOING', 'ONGOING', 'CANCELED']
+    await renderFlow()
+    act(() => sdk.watch?.({ '0': '0' }, { name: '0' }))
+    act(() => sdk.watch?.({ '1': '1' }, { name: '1' }))
+    sdk.vote.mockImplementationOnce(async () => {
+      sdk.dropped = [{ questionId: 'q1', reason: 'closed' }]
+      return false
+    })
+    sdk.errors = { root: { vote: { message: 'errors.vote_failed' } } }
+    await act(async () => {
+      await probe.current?.castGroup()
+    })
+    await waitFor(() =>
+      expect(probe.current?.state).toMatchObject({ castQuestionId: 'q2', castError: 'errors.vote_failed' })
+    )
+  })
+
+  it('a question being sent keeps its place while the vote runs, and not on a status left behind', async () => {
+    sdk.statuses = ['RESULTS', 'ONGOING', 'ONGOING']
+    sdk.voteStatus = { q2: 'submitting', q3: 'confirming' }
+    sdk.voting = true
+    const view = await renderFlow()
+    const actions = () => probe.current?.facts.room?.questions.map((question) => question.action)
+    expect(probe.current?.screen).toEqual({ kind: 'roomAll' })
+    expect(actions()).toEqual([undefined, 'sending', 'sending'])
+    sdk.voting = false
+    view.reread()
+    expect(actions()).toEqual([undefined, undefined, undefined])
   })
 })

@@ -2838,6 +2838,7 @@
       "retry": "Torna-ho a provar"
     },
     "room": {
+      "awaiting_keys": "La papereta d'aquesta pregunta encara s'està preparant: podràs votar d'aquí a un moment, sense recarregar la pàgina.",
       "fold_closed": "Preguntes {{from}} a {{to}}",
       "fold_closed_note": "Tancades.",
       "fold_more_one": "{{count}} pregunta més",

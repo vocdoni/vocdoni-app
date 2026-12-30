@@ -1,7 +1,9 @@
+import { VocdoniApiError } from '@vocdoni/api-client'
 import type { VotingProcessQuestion } from '@vocdoni/api-types'
 import {
   BallotType,
   encodeQuestionSelections,
+  isQuestionAnswered,
   questionSelectionRange,
   tryInferQuestionBallotType,
 } from '@vocdoni/ballot'
@@ -9,6 +11,7 @@ import {
   approvalCap,
   batchSize,
   castOutcomeOf,
+  membershipOf,
   chainRecordOf,
   deriveVoterScreen,
   droppedShownOn,
@@ -16,7 +19,6 @@ import {
   heldByDrop,
   historyStateFor,
   initialVoterState,
-  isAnswered,
   isEmptyAnswer,
   isRoomCast,
   isRoomVisible,
@@ -40,6 +42,7 @@ import {
   walkQuestionState,
   walkStep,
   type RoomCast,
+  type RoomQuestion,
   type RoomFacts,
   type VoterFacts,
   type VoterLocalState,
@@ -49,6 +52,9 @@ import { VOTER_CLOCK_TOLERANCE_MS } from './live'
 import type { QuestionState, VoteState } from '~utils/vote-state'
 
 // A question-by-question vote's room: each entry is a state, or [state, cast, endedAt].
+// The action the provider sets for an eligible open question: `vote` unless its vote is stored, `resend` if it is.
+const actionOf = (state: QuestionState, cast: RoomCast): RoomQuestion['action'] =>
+  state === 'open' && !isRoomCast({ cast }) ? (cast === 'none' ? 'vote' : 'resend') : undefined
 const roomOf = (
   entries: Array<QuestionState | [QuestionState, RoomCast?, (number | null)?]>,
   voteState: VoteState = 'live',
@@ -57,7 +63,15 @@ const roomOf = (
   voteState,
   questions: entries.map((entry, index) => {
     const [state, cast = 'none', endedAt = null] = Array.isArray(entry) ? entry : [entry]
-    return { id: `q${index + 1}`, state, cast, endedAt, ...(showsResult ? { showsResult } : {}) }
+    const action = actionOf(state, cast)
+    return {
+      id: `q${index + 1}`,
+      state,
+      cast,
+      endedAt,
+      ...(showsResult ? { showsResult } : {}),
+      ...(action ? { action } : {}),
+    }
   }),
 })
 const OPEN3 = roomOf(['open', 'open', 'open'])
@@ -74,7 +88,6 @@ const facts = (over: Partial<VoterFacts> = {}): VoterFacts => ({
   challengePending: false,
   membership: 'ok',
   checkFailed: false,
-  voterStateReady: true,
   hasVoted: false,
   isAbleToVote: true,
   voting: false,
@@ -152,10 +165,9 @@ describe('deriveVoterScreen: precedence, first match wins', () => {
     })
   })
 
-  it('checking: connected while the membership check has not answered, or the SDK state is not in', () => {
+  it('checking: connected while the membership check has not answered', () => {
     expect(screen({ membership: 'pending' })).toEqual({ kind: 'checking' })
     expect(screen({ membership: 'idle' })).toEqual({ kind: 'checking' })
-    expect(screen({ voterStateReady: false })).toEqual({ kind: 'checking' })
   })
 
   it('the membership check refused for good: unavailable', () => {
@@ -195,28 +207,23 @@ describe('deriveVoterScreen: precedence, first match wins', () => {
     }
   })
 
-  it('once the vote is over, a connected voter waits for the check and the SDK state before closed or their codes', () => {
+  it('once the vote is over, a connected voter waits for the check before closed or their codes', () => {
     const some = roomOf([['closed', 'recorded', 1], 'closed'], 'closed')
     const none = roomOf(['closed', 'closed'], 'closed')
     expect(screen({ status: 'ENDED', room: some, membership: 'pending' })).toEqual({ kind: 'checking' })
     expect(screen({ status: 'ENDED', room: some, membership: 'idle' })).toEqual({ kind: 'checking' })
     expect(screen({ status: 'ENDED', room: some })).toEqual({ kind: 'alreadyVoted' })
-    expect(screen({ status: 'ENDED', room: some, voterStateReady: false })).toEqual({ kind: 'checking' })
-    expect(screen({ endedBySchedule: true, room: some, voterStateReady: false })).toEqual({ kind: 'checking' })
-    expect(screen({ status: 'ENDED', room: none, voterStateReady: false })).toEqual({ kind: 'checking' })
     expect(screen({ status: 'ENDED', room: none })).toEqual({ kind: 'closed' })
-    expect(screen({ status: 'ENDED', room: some, voterStateReady: false }, { viewResults: true })).toEqual({
+    expect(screen({ status: 'ENDED', room: some }, { viewResults: true })).toEqual({
       kind: 'results',
       state: 'final',
     })
   })
 
-  it('once the vote is over, a cast only the SDK reports waits for its state, then shows the codes', () => {
+  it('once the vote is over, a cast only the SDK reports shows the codes', () => {
     for (const cast of ['authorised', 'lost'] as const) {
       const room = roomOf([['closed', cast, 1], 'closed'], 'closed')
-      expect(screen({ status: 'ENDED', room, voterStateReady: false })).toEqual({ kind: 'checking' })
-      expect(screen({ endedBySchedule: true, room, voterStateReady: false })).toEqual({ kind: 'checking' })
-      expect(screen({ status: 'ENDED', room, voterStateReady: true })).toEqual({ kind: 'alreadyVoted' })
+      expect(screen({ status: 'ENDED', room })).toEqual({ kind: 'alreadyVoted' })
     }
   })
 
@@ -235,7 +242,7 @@ describe('deriveVoterScreen: precedence, first match wins', () => {
     const some = roomOf([['closed', 'recorded', 1], 'closed'], 'closed')
     for (const membership of ['unavailable', 'sessionLost', 'notInProcess'] as const) {
       expect(screen({ status: 'ENDED', room: some, membership })).toEqual({ kind: 'closed' })
-      expect(screen({ status: 'ENDED', room: some, membership, voterStateReady: false })).toEqual({ kind: 'closed' })
+      expect(screen({ status: 'ENDED', room: some, membership })).toEqual({ kind: 'closed' })
     }
   })
 
@@ -406,7 +413,7 @@ describe('deriveVoterScreen: a question of the walk', () => {
 
   it('a question the check leaves the voter out of is not on the walk', () => {
     const room = roomOf(['open', 'open'])
-    room.questions[0] = { ...room.questions[0], eligible: false }
+    room.questions[0] = { ...room.questions[0], eligible: false, action: undefined }
     expect(screen(qbq(room))).toEqual(question(1))
     expect(screen(qbq(room), { step: at(0) })).toEqual(question(1))
   })
@@ -675,7 +682,7 @@ describe('question facts', () => {
 
   it('roomGroup: open, not cast, and the voter may vote it', () => {
     const room = roomOf(['open', ['open', 'recorded'], 'toOpen', 'open'])
-    room.questions[3] = { ...room.questions[3], eligible: false }
+    room.questions[3] = { ...room.questions[3], eligible: false, action: undefined }
     expect(roomGroup(room.questions)).toEqual([0])
   })
 
@@ -725,97 +732,8 @@ const single = q({
     costFromWeight: false,
   },
 })
-const multiple = (min: number, max: number) =>
-  q({
-    type: 'multichoice',
-    typeSetup: { maxChoices: max, minChoices: min, uniqueChoices: false },
-    ballotProtocol: {
-      maxCount: 3,
-      maxValue: 1,
-      maxVoteOverwrites: 0,
-      costExponent: 1,
-      uniqueValues: false,
-      maxTotalCost: max,
-      costFromWeight: false,
-    },
-  })
-// A pick-slot multiple choice whose protocol reserves abstain values: the SDK accepts choosing nothing.
-const blankable = q({
-  type: 'multichoice',
-  typeSetup: { maxChoices: 2, minChoices: 0, uniqueChoices: false },
-  ballotProtocol: {
-    maxCount: 2,
-    maxValue: 4,
-    maxVoteOverwrites: 0,
-    costExponent: 1,
-    uniqueValues: true,
-    maxTotalCost: 0,
-    costFromWeight: false,
-  },
-})
-const ranked = q({
-  metadata: { type: { name: 'ranked' } },
-  ballotProtocol: {
-    maxCount: 3,
-    maxValue: 2,
-    maxVoteOverwrites: 0,
-    costExponent: 1,
-    uniqueValues: true,
-    maxTotalCost: 0,
-    costFromWeight: false,
-  },
-})
 
-describe('isAnswered', () => {
-  it('single choice: one value', () => {
-    expect(isAnswered(single, '1')).toBe(true)
-    expect(isAnswered(single, '')).toBe(false)
-    expect(isAnswered(single, undefined)).toBe(false)
-  })
-
-  it('multiple choice: a count within the question range, chosen on purpose', () => {
-    expect(isAnswered(multiple(1, 2), ['0'])).toBe(true)
-    expect(isAnswered(multiple(1, 2), ['0', '1', '2'])).toBe(false)
-    expect(isAnswered(multiple(1, 2), [])).toBe(false)
-    // Picking nothing is never an answer, whatever the minimum: it is an abstention.
-    expect(isAnswered(blankable, [])).toBe(false)
-    expect(isAnswered(blankable, '')).toBe(false)
-    expect(isAnswered(blankable, ['1'])).toBe(true)
-    expect(isAnswered(multiple(0, 2), [])).toBe(false)
-    expect(isAnswered(multiple(0, 2), ['0'])).toBe(true)
-  })
-
-  it('multiple choice: the blank choice is an answer alone, under any minimum, and never with others', () => {
-    const base = multiple(2, 3)
-    const withBlank = {
-      ...base,
-      choices: [...base.choices.slice(0, 2), { ...base.choices[2], blank: true }],
-    } as VotingProcessQuestion
-    expect(isAnswered(withBlank, ['2'])).toBe(true)
-    expect(isAnswered(withBlank, ['0'])).toBe(false)
-    // Blank with another choice is refused by the API, even inside the range.
-    expect(isAnswered(withBlank, ['0', '2'])).toBe(false)
-    expect(isAnswered(withBlank, ['0', '1'])).toBe(true)
-    expect(isAnswered(base, ['2'])).toBe(false)
-  })
-
-  it('ranked: every position filled', () => {
-    expect(isAnswered(ranked, ['2', '0', '1'])).toBe(true)
-    expect(isAnswered(ranked, ['2', '', '1'])).toBe(false)
-    expect(isAnswered(ranked, ['2', '0'])).toBe(false)
-  })
-
-  it('approval: one at least and no more than its cap (gate F10)', () => {
-    const approval = q({
-      metadata: { type: { name: 'approval' } },
-      typeSetup: { maxChoices: 2, minChoices: 1, uniqueChoices: false },
-    })
-    expect(isAnswered(approval, ['0'])).toBe(true)
-    expect(isAnswered(approval, ['0', '2'])).toBe(true)
-    expect(isAnswered(approval, ['0', '1', '2'])).toBe(false)
-    expect(isAnswered(approval, [])).toBe(false)
-  })
-
+describe('approval cap and range', () => {
   it('approval: a cap is reported only when it is below the options (gate F10)', () => {
     const approval = (maxChoices?: number) =>
       q({ metadata: { type: { name: 'approval' } }, typeSetup: { maxChoices, minChoices: 1, uniqueChoices: false } })
@@ -835,7 +753,7 @@ describe('isAnswered', () => {
     expect(approvalCap(single)).toBeUndefined()
   })
 
-  // Gate-2 N4: the flow's rule is the only guard on an approval's cap, so it is pinned to the SDK's own range, the
+  // Gate-2 N4: `isQuestionAnswered` is the only guard on an approval's cap, so it is pinned to the SDK's range, the
   // number its fields and badge read, for every way a question can declare that cap.
   it('approval: answered exactly when max(min, 1) <= count <= max of questionSelectionRange (gate-2 N4)', () => {
     const protocol = (maxTotalCost: number, minTotalCost?: number) => ({
@@ -871,29 +789,19 @@ describe('isAnswered', () => {
       const { min, max } = questionSelectionRange(question)
       for (let count = 0; count <= question.choices.length; count++) {
         const answer = question.choices.slice(0, count).map((choice) => String(choice.value))
-        expect(isAnswered(question, answer)).toBe(count >= Math.max(min, 1) && count <= max)
+        expect(isQuestionAnswered(question, answer)).toBe(count >= Math.max(min, 1) && count <= max)
       }
     }
   })
 
-  it('approval: the encoder takes a selection over the cap, which is why the rule above guards it (gate-2 N4)', () => {
+  it('approval: the encoder takes a selection over the cap, which is why the answer rule guards it (gate-2 N4)', () => {
     const approval = q({
       metadata: { type: { name: 'approval' } },
       typeSetup: { maxChoices: 2, minChoices: 1, uniqueChoices: false },
     })
-    // If this ever throws, the encoder guards the cap too: say so in the comment on the approval rule.
+    // If this ever throws, the encoder guards the cap too, and the answer rule is not the only guard.
     expect(() => encodeQuestionSelections(approval, [0, 1, 2])).not.toThrow()
-    expect(isAnswered(approval, ['0', '1', '2'])).toBe(false)
-  })
-
-  it('budget and quadratic questions are never answered here (gate F10)', () => {
-    expect(isAnswered(q({ metadata: { type: { name: 'budget-based' } } }), '1')).toBe(false)
-    expect(isAnswered(q({ metadata: { type: { name: 'quadratic' } } }), '1')).toBe(false)
-  })
-
-  it('a locked question counts as done; a question with no ballot type never does', () => {
-    expect(isAnswered(single, undefined, true)).toBe(true)
-    expect(isAnswered(q({ type: '' }), '1')).toBe(false)
+    expect(isQuestionAnswered(approval, ['0', '1', '2'])).toBe(false)
   })
 })
 
@@ -1187,5 +1095,66 @@ describe('dropped answers: the SDK left them out of a cast', () => {
 
   it('is empty when nothing was dropped', () => {
     expect(shownOn({ kind: 'voted' }, { dropped: [] })).toEqual([])
+  })
+})
+
+describe('membershipOf: the SDK voter check', () => {
+  const member = {
+    connected: true,
+    voterLoaded: true,
+    voterError: null,
+    isInCensus: true,
+    questionCount: 2,
+    zeroWeight: false,
+  }
+  const failure = (status: number) => new VocdoniApiError(status, { error: 'failed' }, 'failed', status)
+
+  it('is ok for a member with questions to vote', () => {
+    expect(membershipOf(member)).toEqual({ membership: 'ok', checkFailed: false })
+  })
+
+  it('keeps the last answer while a background check fails, so the ballot stays on screen', () => {
+    expect(membershipOf({ ...member, voterError: new Error('503') })).toEqual({ membership: 'ok', checkFailed: false })
+  })
+
+  it('stays pending when the first check fails: there is no answer to keep, and it is reported as failed', () => {
+    expect(membershipOf({ ...member, voterLoaded: false, voterError: new Error('503') })).toEqual({
+      membership: 'pending',
+      checkFailed: true,
+    })
+  })
+
+  it('reports a check that failed with no answer, and not once one has answered', () => {
+    expect(membershipOf({ ...member, voterLoaded: false }).checkFailed).toBe(false)
+    expect(membershipOf({ ...member, voterLoaded: false, voterError: new Error('503') }).checkFailed).toBe(true)
+    expect(membershipOf({ ...member, voterError: new Error('503') }).checkFailed).toBe(false)
+  })
+
+  it('ends the session on a 401, even with an answer kept', () => {
+    expect(membershipOf({ ...member, voterError: failure(401) }).membership).toBe('sessionLost')
+  })
+
+  it('ends the session on a 401 with no answer', () => {
+    expect(membershipOf({ ...member, voterLoaded: false, voterError: failure(401) }).membership).toBe('sessionLost')
+  })
+
+  it('ends on the unavailable screen when the check is refused for good with no answer (a 403)', () => {
+    expect(membershipOf({ ...member, voterLoaded: false, voterError: failure(403) }).membership).toBe('unavailable')
+  })
+
+  it('keeps pending while a timeout or a rate limit may clear (a 408 or 429)', () => {
+    expect(membershipOf({ ...member, voterLoaded: false, voterError: failure(408) }).membership).toBe('pending')
+    expect(membershipOf({ ...member, voterLoaded: false, voterError: failure(429) }).membership).toBe('pending')
+  })
+
+  it('is not a member to vote when the census weight is zero', () => {
+    expect(membershipOf({ ...member, zeroWeight: true }).membership).toBe('notInProcess')
+  })
+
+  it('is idle without a session', () => {
+    expect(membershipOf({ ...member, connected: false, voterError: failure(401) })).toEqual({
+      membership: 'idle',
+      checkFailed: false,
+    })
   })
 })

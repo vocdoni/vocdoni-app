@@ -2698,6 +2698,7 @@
       "retry": "Try again"
     },
     "room": {
+      "awaiting_keys": "The ballot for this question is still being prepared: you can vote in a moment, without reloading the page.",
       "fold_closed": "Questions {{from}} to {{to}}",
       "fold_closed_note": "Closed.",
       "fold_more_one": "{{count}} more question",

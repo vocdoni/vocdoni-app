@@ -18,8 +18,8 @@ export const clearFormAnswer = (form: Pick<UseFormReturn<FieldValues>, 'getValue
 
 /**
  * The flow owns the answers (audit F1). Every change the voter makes in the SDK form is copied into the flow; a reset
- * of the form (the SDK resets it whenever the process read changes identity, which most polls do) is undone by
- * writing the stored answers back once the reset is done. Must be rendered inside `QuestionsFormProvider`.
+ * of the form (the SDK does one when a read changes the ballot) is undone by writing the stored answers back after it.
+ * Must be rendered inside `QuestionsFormProvider`.
  */
 export const useOwnedAnswers = (
   answers: Record<string, Answer>,

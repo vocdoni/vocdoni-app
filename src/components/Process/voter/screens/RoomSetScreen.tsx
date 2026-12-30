@@ -4,10 +4,17 @@ import { useTranslation } from 'react-i18next'
 import { useVoterFlow } from '../flow-context'
 import { describeAnswer } from '../format'
 import { QuestionBody } from '../parts/QuestionBody'
-import { RoomCastButton, RoomCastError, RoomCastNote, WillAbstainHint, WillVoteHint } from '../parts/RoomCastControls'
+import {
+  AwaitingKeysHint,
+  RoomCastButton,
+  RoomCastError,
+  RoomCastNote,
+  WillAbstainHint,
+  WillVoteHint,
+} from '../parts/RoomCastControls'
 import { ScreenHeading, ScreenKicker, VoterScreenFrame } from '../parts/ScreenParts'
 import { VoterActionBar } from '../parts/VoterActionBar'
-import { canCastHere, splitGroupCast } from '../voter-flow'
+import { canCastHere, isAwaitingKeys, splitGroupCast } from '../voter-flow'
 
 /**
  * A together vote's open set, two or more questions (`roomSet`): every question on one screen, each with what will be
@@ -17,16 +24,22 @@ import { canCastHere, splitGroupCast } from '../voter-flow'
 export const RoomSetScreen = ({ set }: { set: readonly number[] }) => {
   const { t } = useTranslation()
   const { election, facts, state, moved, lockedNotice, castGroup } = useVoterFlow()
+  const questions = facts.room?.questions ?? []
   const { send, skip, incomplete } = splitGroupCast(set, facts.answered, state.answers)
-  const ready = send.length > 0 && incomplete.length === 0
+  // A waiting question blocks the cast only once it is answered: `vote()` refuses the whole call.
+  const awaiting = send.filter((index) => isAwaitingKeys(questions[index]))
+  const ready = send.length > 0 && incomplete.length === 0 && awaiting.length === 0
   const failed = state.castError !== null && set.some((index) => election.questions[index].id === state.castQuestionId)
-  // The off cast points at the help lines of the questions started and not valid, or of all when none is answered.
+  // The off cast points at the help lines of the questions started and not valid, else at the lines of the answered ones
+  // waiting for their keys, or at every help line when none is answered.
   const baseId = useId()
   const helpIdOf = (index: number) => `${baseId}-help-${index}`
+  const awaitingIdOf = (index: number) => `${baseId}-keys-${index}`
 
   const noteId = useId()
   // Ready, the cast is described by the note under it: the vote is final.
-  const reason = ready ? noteId : (incomplete.length ? incomplete : set).map(helpIdOf).join(' ')
+  const blockedBy = incomplete.length ? incomplete.map(helpIdOf) : awaiting.map(awaitingIdOf)
+  const reason = ready ? noteId : (blockedBy.length ? blockedBy : set.map(helpIdOf)).join(' ')
 
   return (
     <VoterScreenFrame kind='roomSet' privateContent>
@@ -49,7 +62,9 @@ export const RoomSetScreen = ({ set }: { set: readonly number[] }) => {
               helpId={helpIdOf(index)}
               kicker={<ScreenKicker>{t('voter.room.open_label', { number: index + 1 })}</ScreenKicker>}
             />
-            {skip.includes(index) ? (
+            {isAwaitingKeys(questions[index]) ? (
+              <AwaitingKeysHint id={awaitingIdOf(index)} />
+            ) : skip.includes(index) ? (
               ready && canCastHere(question) && <WillAbstainHint />
             ) : (
               <WillVoteHint answer={answer} />

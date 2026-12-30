@@ -1,5 +1,5 @@
-// The voting page's own link, as the certificate flow shares it: the voter opens it elsewhere, or from an in-app
-// browser through Android's intent.
+// The voting page's own link, as the certificate flow shares it: the voter copies it to open elsewhere.
+import { normalizePublicLanguageCandidate } from '~i18n/public-language'
 
 /** This voting page without query or fragment: what the voter opens elsewhere. */
 const pageUrl = () => window.location.origin + window.location.pathname
@@ -11,6 +11,8 @@ export const copyPageLink = (): Promise<'copied' | 'failed'> =>
     () => 'failed'
   )
 
-/** Opens the page in the default browser (or asks which one): no package, so Android chooses. */
-export const androidIntentUrl = () =>
-  `intent://${window.location.host}${window.location.pathname}#Intent;scheme=https;end`
+/** The voting page's path for a process, in the visitor's language when the app serves it. */
+export const processPagePath = (processId: string, language: string, supportedLanguages: string[]) => {
+  const lang = normalizePublicLanguageCandidate(language, supportedLanguages)
+  return `${lang ? `/${lang}` : ''}/processes/${processId}`
+}
