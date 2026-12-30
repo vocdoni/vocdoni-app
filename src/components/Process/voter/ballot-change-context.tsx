@@ -7,11 +7,16 @@ import { createBlobUrls, revokeBlobUrls } from '~components/Process/MetadataVeri
 import type { MediaVerification } from '~components/Process/MetadataVerification/verify'
 import { ballotImageChanges, ballotTextChanges, type BallotChange } from './ballot-changes'
 import { useVoterFlow } from './flow-context'
-import type { VoterScreenKind } from './voter-flow'
+import { nothingLeftToCast, type VoterScreenKind } from './voter-flow'
 
 type BallotChangeValue = {
-  /** Texts and images corrected since the voter last read the ballot; the vote waits until they press "Got it". */
+  /**
+   * Texts and images corrected since the voter last read the ballot. The vote waits until they press "Got it"; with
+   * nothing left to cast they stay, for "Show changes".
+   */
   changes: BallotChange[]
+  /** Nothing is left for this voter to cast: a correction is told quietly, with nothing to take in. */
+  voted: boolean
   /** The `src` an image had when the voter last took the ballot in, from the bytes verified then. */
   seenSrc: (url: string) => string | undefined
   /** Questions with a text or image corrected since the voter opened the ballot, by index. */
@@ -24,12 +29,22 @@ const BallotChangeContext = createContext<BallotChangeValue | null>(null)
 /** Null outside a {@link BallotChangeProvider}: nothing then reports a corrected ballot. */
 export const useBallotChange = () => useContext(BallotChangeContext)
 
-/** The screens that show the ballot's texts; a correction read elsewhere is taken in without a notice. */
+/** The screens that show the ballot to vote on. */
 const BALLOT_SCREENS: ReadonlySet<VoterScreenKind> = new Set<VoterScreenKind>([
   'question',
   'summary',
   'roomSet',
   'roomAll',
+])
+
+/** The screens of a voter who holds no ballot yet: what they read is taken in without a notice. */
+const ENTRY_SCREENS: ReadonlySet<VoterScreenKind> = new Set<VoterScreenKind>([
+  'identify',
+  'code',
+  'upcoming',
+  'closed',
+  'canceled',
+  'notEligible',
 ])
 
 const REVIEW_SCREENS: ReadonlySet<VoterScreenKind> = new Set<VoterScreenKind>(['summary', 'roomAll'])
@@ -39,9 +54,15 @@ const REVIEW_SCREENS: ReadonlySet<VoterScreenKind> = new Set<VoterScreenKind>(['
  * texts the voter last took in, and the verified images against the content hashes committed then.
  */
 export const BallotChangeProvider = ({ children }: PropsWithChildren) => {
-  const { election, screen } = useVoterFlow()
+  const { election, screen, facts } = useVoterFlow()
   const queryClient = useQueryClient()
   const onBallot = BALLOT_SCREENS.has(screen.kind)
+  const entering = ENTRY_SCREENS.has(screen.kind)
+  const voted =
+    screen.kind === 'voted' ||
+    screen.kind === 'alreadyVoted' ||
+    (onBallot && !!facts.room && nothingLeftToCast(facts.room.questions))
+  const compares = onBallot || voted
   const [seen, setSeen] = useState<VotingProcessResponse>(election)
   const [edited, setEdited] = useState<ReadonlySet<number>>(new Set())
   const media = useMetadataVerificationContext()?.data?.media
@@ -51,24 +72,24 @@ export const BallotChangeProvider = ({ children }: PropsWithChildren) => {
 
   const changes = useMemo<BallotChange[]>(
     () =>
-      onBallot ? [...ballotTextChanges(seen, election), ...ballotImageChanges(seen, election, seenHashes, hashes)] : [],
-    [onBallot, seen, election, seenHashes, hashes]
+      compares ? [...ballotTextChanges(seen, election), ...ballotImageChanges(seen, election, seenHashes, hashes)] : [],
+    [compares, seen, election, seenHashes, hashes]
   )
 
   useEffect(() => {
-    if (!onBallot && seen !== election) setSeen(election)
-  }, [onBallot, seen, election])
+    if (entering && seen !== election) setSeen(election)
+  }, [entering, seen, election])
 
-  // Images first verified while on the ballot are taken in as seen; one already seen keeps its hash until "Got it".
+  // Images first verified past the entry are taken in as seen; one already seen keeps its hash until "Got it".
   useEffect(() => {
     if (!media) return
     setSeenMedia((before) => {
-      if (!onBallot) return media
+      if (entering) return media
       const known = new Set(before.map((medium) => medium.url))
       const added = media.filter((medium) => !known.has(medium.url))
       return added.length ? [...before, ...added] : before
     })
-  }, [media, onBallot])
+  }, [media, entering])
 
   const [seenSrcs, setSeenSrcs] = useState<Record<string, string>>({})
   useEffect(() => {
@@ -90,7 +111,10 @@ export const BallotChangeProvider = ({ children }: PropsWithChildren) => {
     if (media) setSeenMedia(media)
   }, [changes, election, media])
 
-  const value = useMemo(() => ({ changes, seenSrc, edited, acknowledge }), [changes, seenSrc, edited, acknowledge])
+  const value = useMemo(
+    () => ({ changes, voted, seenSrc, edited, acknowledge }),
+    [changes, voted, seenSrc, edited, acknowledge]
+  )
   return <BallotChangeContext.Provider value={value}>{children}</BallotChangeContext.Provider>
 }
 

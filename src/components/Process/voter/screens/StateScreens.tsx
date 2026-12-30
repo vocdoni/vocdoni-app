@@ -7,6 +7,7 @@ import { SuccessDisc } from '~components/ui/SuccessDisc'
 import { useAppEnv } from '~src/app-env'
 import { useVoterFlow } from '../flow-context'
 import { formatVoteDay, formatVoteTime, textOf, voterTurnout, type Turnout } from '../format'
+import { VotedChanges } from '../parts/BallotChangeNotice'
 import { CheckVoteAction } from '../parts/CheckVoteAction'
 import { ReceiptCard } from '../parts/ReceiptCard'
 import {
@@ -287,6 +288,7 @@ export const AlreadyVotedScreen = () => {
         body={t('voter.voted.anonymous_help')}
         privateContent
       >
+        <VotedChanges />
         <Card.Root variant='ballot' mt='6'>
           <Card.Body gap='2.5' py='4'>
             <Box>
@@ -319,6 +321,7 @@ export const AlreadyVotedScreen = () => {
       body={lost ? undefined : t('voter.voted.body')}
       privateContent
     >
+      <VotedChanges lost={lost} />
       {hasCodes ? <VotedQuestions castOnly /> : null}
       {locked ? (
         <NoticeCard

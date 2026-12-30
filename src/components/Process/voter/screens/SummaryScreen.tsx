@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { SuccessDisc } from '~components/ui/SuccessDisc'
 import { useVoterFlow } from '../flow-context'
 import { textOf } from '../format'
-import { BallotEditedTag } from '../parts/BallotChangeNotice'
+import { BallotEditedTag, VotedChanges } from '../parts/BallotChangeNotice'
 import { KeepCodes } from '../parts/KeepCodes'
 import { PausedNotice } from '../parts/PausedNotice'
 import { QuestionTag, useQuestionRecord } from '../parts/QuestionReadOnly'
@@ -113,6 +113,7 @@ export const SummaryScreen = () => {
         )}
         {/* What a code is for: each question's own code card has no room to say it. */}
         {!keepCodes && hasCodes && <ScreenHelp>{t('voter.walk.summary_note', { count: recorded })}</ScreenHelp>}
+        <VotedChanges lost={lost} />
         <LockedVoteNotice locked={locked} />
         {keepCodes && <KeepCodes actionsOnly={!state.justCast} />}
         {walk.map((index) => (

@@ -2237,10 +2237,13 @@
       "before": "Lehen",
       "edited": "Aldatuta",
       "empty": "(hutsik)",
+      "hide": "Ezkutatu aldaketak",
       "note": "Aldatua: {{date, datetime}}",
       "ok": "Ulertuta",
+      "show": "Erakutsi aldaketak",
       "title_one": "Bozketa honetako elementu {{count}} zuzendu da",
       "title_other": "Bozketa honetako {{count}} elementu zuzendu dira",
+      "vote_valid": "Zure botoak baliozkoa izaten jarraitzen du.",
       "where": {
         "choice": "{{number}}. galdera, aukera bat",
         "choice_description": "{{number}}. galdera, aukera baten deskribapena",

@@ -6,6 +6,7 @@ import { VoterShell, type VoterShellColumn } from '~components/ui/VoterShell'
 import { useVoterFlow } from './flow-context'
 import { textOf } from './format'
 import { ballotEditedAt } from './ballot-changes'
+import { useBallotChange } from './ballot-change-context'
 import { BallotChangeNotice, BallotEditedNote } from './parts/BallotChangeNotice'
 import { DroppedAnswersNotice } from './parts/DroppedAnswersNotice'
 import { VoterLegalLinks } from './parts/VoterActionBar'
@@ -124,6 +125,8 @@ export const VoterView = ({ publicLanguageLinks }: { publicLanguageLinks?: Recor
   const { t } = useTranslation()
   const { screen, election, brand, facts } = useVoterFlow()
   const room = facts.room && AGENDA_SCREENS.has(screen.kind) ? facts.room : null
+  // Once nothing is left to cast, these screens say in the column when the vote was edited (`VotedChanges`).
+  const noteInColumn = !!useBallotChange()?.voted && (screen.kind === 'voted' || screen.kind === 'summary')
   // A walk that started paused, and a together vote, read the live line; a walk that did not, its closing date.
   const status =
     room && (facts.byQuestion || facts.openSetTogether) ? (
@@ -139,7 +142,11 @@ export const VoterView = ({ publicLanguageLinks }: { publicLanguageLinks?: Recor
       name={brand.name}
       logo={brand.logo ? <VoterBrandLogo src={brand.logo} name={brand.name} /> : undefined}
       actions={<VoterTopActions publicLanguageLinks={publicLanguageLinks} />}
-      head={room ? { title, status, note: <BallotEditedNote at={ballotEditedAt(election)} /> } : undefined}
+      head={
+        room
+          ? { title, status, note: noteInColumn ? undefined : <BallotEditedNote at={ballotEditedAt(election)} /> }
+          : undefined
+      }
       progress={room ? <RoomStepProgress /> : undefined}
       rail={
         // The summary is a centred column: the head without the agenda.

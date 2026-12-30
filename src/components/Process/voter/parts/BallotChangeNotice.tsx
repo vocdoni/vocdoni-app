@@ -1,11 +1,12 @@
 import { Badge, Box, Button, chakra, Image, Text, useSlotRecipe, type TextProps } from '@chakra-ui/react'
-import { useId } from 'react'
+import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMetadataVerificationContext } from '~components/Process/MetadataVerification/context'
 import { plainText } from '~utils/plain-text'
 import { useBallotChange } from '../ballot-change-context'
-import { changedWords, type BallotChange } from '../ballot-changes'
-import { LocalText } from './ScreenParts'
+import { ballotEditedAt, changedWords, type BallotChange } from '../ballot-changes'
+import { useVoterFlow } from '../flow-context'
+import { InlineAction, LocalText } from './ScreenParts'
 
 /** Where a corrected text sits, as the voter reads it: "Question 2, an option". */
 const useWhere = () => {
@@ -83,7 +84,7 @@ const ImagePair = ({ before, after }: { before?: string; after?: string }) => {
   const was = t('voter.ballot_changed.before', { defaultValue: 'Before' })
   const now = t('voter.ballot_changed.after', { defaultValue: 'Now' })
   return (
-    <Box css={styles.pair}>
+    <Box css={styles.images}>
       <chakra.span css={styles.when}>{was}</chakra.span>
       {before ? <Image src={before} alt={was} css={styles.image} /> : <span>{empty}</span>}
       <chakra.span css={styles.when}>{now}</chakra.span>
@@ -92,22 +93,18 @@ const ImagePair = ({ before, after }: { before?: string; after?: string }) => {
   )
 }
 
-/**
- * The organiser corrected the ballot while the voter is on it (board V4VoteEditVoter 3-4): each text or image before and now,
- * on top of the current step until "Got it". The answers stay; the vote cannot be cast until then.
- */
-export const BallotChangeNotice = () => {
+/** The corrected texts and images, each before and now, under their count. */
+const ChangeList = ({ titleId }: { titleId: string }) => {
   const { t } = useTranslation()
   const where = useWhere()
   const styles = useSlotRecipe({ key: 'ballotChange' })()
-  const id = useId()
   const change = useBallotChange()
   const srcFor = useMetadataVerificationContext()?.srcFor
-  if (!change?.changes.length) return null
+  if (!change) return null
   const nowSrc = (url: string) => (srcFor ? srcFor(url) : url)
   return (
-    <Box as='section' css={styles.root} role='alert' aria-labelledby={id} data-testid='ballot-changed'>
-      <chakra.h2 id={id} css={styles.title}>
+    <>
+      <chakra.h2 id={titleId} css={styles.title}>
         {t('voter.ballot_changed.title', {
           defaultValue_one: '{{count}} part of this vote was corrected',
           defaultValue_other: '{{count}} parts of this vote were corrected',
@@ -129,6 +126,23 @@ export const BallotChangeNotice = () => {
           </li>
         ))}
       </chakra.ul>
+    </>
+  )
+}
+
+/**
+ * The organiser corrected the ballot while the voter is on it (board V4VoteEditVoter 3-4): each text or image before and now,
+ * on top of the current step until "Got it". The answers stay; the vote cannot be cast until then.
+ */
+export const BallotChangeNotice = () => {
+  const { t } = useTranslation()
+  const styles = useSlotRecipe({ key: 'ballotChange' })()
+  const id = useId()
+  const change = useBallotChange()
+  if (!change?.changes.length || change.voted) return null
+  return (
+    <Box as='section' css={styles.root} role='alert' aria-labelledby={id} data-testid='ballot-changed'>
+      <ChangeList titleId={id} />
       <Box css={styles.end}>
         <chakra.p>{t('voter.ballot_changed.answers_kept', { defaultValue: 'Your answers are kept.' })}</chakra.p>
         <Button variant='outline' size='ballot-sm' onClick={change.acknowledge}>
@@ -136,6 +150,50 @@ export const BallotChangeNotice = () => {
         </Button>
       </Box>
     </Box>
+  )
+}
+
+/**
+ * For a voter with nothing left to cast (board V4VoteEditVoter 5-6): when the vote was edited and, if that came after
+ * they voted, "Show changes", which opens the same list. `lost`: a vote the chain does not hold is not called valid.
+ */
+export const VotedChanges = ({ lost = false }: { lost?: boolean }) => {
+  const { t } = useTranslation()
+  const { election } = useVoterFlow()
+  const change = useBallotChange()
+  const [open, setOpen] = useState(false)
+  const styles = useSlotRecipe({ key: 'ballotChange' })({ after: 'vote' })
+  const id = useId()
+  const at = ballotEditedAt(election)
+  if (!change?.voted) return null
+  const changed = change.changes.length > 0
+  if (!at && !changed) return null
+  return (
+    <>
+      <Box css={styles.note}>
+        <BallotEditedNote at={at} />
+        {changed && (
+          <InlineAction
+            onClick={() => setOpen((shown) => !shown)}
+            ariaExpanded={open}
+            ariaControls={open ? `${id}-list` : undefined}
+            testId='ballot-changes-toggle'
+          >
+            {open
+              ? t('voter.ballot_changed.hide', { defaultValue: 'Hide changes' })
+              : t('voter.ballot_changed.show', { defaultValue: 'Show changes' })}
+          </InlineAction>
+        )}
+      </Box>
+      {changed && open && (
+        <Box as='section' id={`${id}-list`} css={styles.root} aria-labelledby={id} data-testid='ballot-changes'>
+          <ChangeList titleId={id} />
+          {!lost && (
+            <chakra.p>{t('voter.ballot_changed.vote_valid', { defaultValue: 'Your vote is still valid.' })}</chakra.p>
+          )}
+        </Box>
+      )}
+    </>
   )
 }
 

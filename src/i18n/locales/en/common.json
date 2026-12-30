@@ -2237,10 +2237,13 @@
       "before": "Before",
       "edited": "Changed",
       "empty": "(empty)",
+      "hide": "Hide changes",
       "note": "Changed on {{date, datetime}}",
       "ok": "Got it",
+      "show": "Show changes",
       "title_one": "{{count}} part of this vote was corrected",
       "title_other": "{{count}} parts of this vote were corrected",
+      "vote_valid": "Your vote is still valid.",
       "where": {
         "choice": "Question {{number}}, an option",
         "choice_description": "Question {{number}}, an option's description",

@@ -2237,10 +2237,13 @@
       "before": "Vorher",
       "edited": "Geändert",
       "empty": "(leer)",
+      "hide": "Änderungen ausblenden",
       "note": "Geändert am {{date, datetime}}",
       "ok": "Verstanden",
+      "show": "Änderungen anzeigen",
       "title_one": "{{count}} Element dieser Abstimmung wurde korrigiert",
       "title_other": "{{count}} Elemente dieser Abstimmung wurden korrigiert",
+      "vote_valid": "Deine Stimme ist weiterhin gültig.",
       "where": {
         "choice": "Frage {{number}}, eine Option",
         "choice_description": "Frage {{number}}, Beschreibung einer Option",

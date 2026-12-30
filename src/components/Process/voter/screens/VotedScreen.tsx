@@ -3,6 +3,7 @@ import { Trans, useTranslation } from 'react-i18next'
 import { SuccessDisc } from '~components/ui/SuccessDisc'
 import { useVoterFlow } from '../flow-context'
 import { textOf } from '../format'
+import { VotedChanges } from '../parts/BallotChangeNotice'
 import { LockedVoteNotice, useReceiptState } from '../parts/ReceiptHead'
 import { ScreenHeading, ScreenHelp, VoterScreenFrame } from '../parts/ScreenParts'
 import { useShowResultsAction } from '../parts/ShowResultsButton'
@@ -45,6 +46,7 @@ export const VotedScreen = () => {
         )}
         {/* What a code is for: each question's own code card has no room to say it. */}
         {!keepCodes && hasCodes && <ScreenHelp>{t('voter.receipt.card_note', { count: recorded })}</ScreenHelp>}
+        <VotedChanges lost={lost} />
         <LockedVoteNotice locked={locked} />
         {keepCodes && (
           <Alert.Root status='warning' layout='ballot' mt='5' role='status'>
