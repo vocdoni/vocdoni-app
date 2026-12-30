@@ -43,8 +43,6 @@ type BallotTextFieldProps = {
   initial: string
   /** `boxed` and `heading` are fields with a box and their label over it; the rest are typed where voters read them. */
   look: 'heading' | 'boxed' | 'question' | 'context' | 'option' | 'description'
-  /** A shorter label to print beside the text, where the place already says of what. */
-  caption?: string
   placeholder?: string
   autoFocus?: boolean
   /** A title cannot be left empty. */
@@ -63,7 +61,6 @@ export const BallotTextField = ({
   label,
   initial,
   look,
-  caption,
   placeholder,
   autoFocus,
   required,
@@ -106,9 +103,7 @@ export const BallotTextField = ({
   const place = { question: sheet.title, context: sheet.context, description: sheet.description }[look as string]
   return (
     <Field.Root invalid={!!error} css={place}>
-      {(boxed || caption) && (
-        <Field.Label css={boxed ? styles.label : sheet.descriptionLabel}>{caption ?? label}</Field.Label>
-      )}
+      {boxed && <Field.Label css={styles.label}>{label}</Field.Label>}
       <Box css={boxed ? styles.field : styles.inlineField} data-changed={changed} data-stacked={stacked || undefined}>
         {type ? (
           <Input {...props} type={type} onChange={onChange} css={styles.boxedField} />

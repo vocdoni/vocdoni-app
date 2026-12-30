@@ -2768,14 +2768,12 @@
       },
       "image_after": "Νέα εικόνα",
       "keep_editing": "Συνέχεια επεξεργασίας",
-      "label": {
-        "description": "Περιγραφή"
-      },
       "lang_default": "Κύρια γλώσσα",
       "lang_switch": "Γλώσσα των κειμένων",
       "locked_question": "Η ερώτηση έκλεισε. Δεν μπορεί πλέον να αλλάξει.",
       "note": "Μπορείτε να αλλάξετε τα κείμενα. Δεν μπορούν να προστεθούν ή να αφαιρεθούν ερωτήσεις ή επιλογές.",
       "optional": "(προαιρετικά)",
+      "optional_description": "Περιγραφή (προαιρετικά)",
       "question_changes_one": "{{count, number}} αλλαγή",
       "question_changes_other": "{{count, number}} αλλαγές",
       "required": "Χρειάζεται κείμενο.",

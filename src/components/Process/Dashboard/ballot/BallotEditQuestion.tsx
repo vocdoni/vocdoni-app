@@ -74,7 +74,7 @@ const EditOption = ({ question, choice, lang, layout, initial, mark }: EditOptio
       <BallotTextField
         path={`${at}.description`}
         label={label({ field: 'choiceDescription', ...where })}
-        caption={t('votes.edit_content.label.description', { defaultValue: 'Description' })}
+        placeholder={t('votes.edit_content.optional_description', { defaultValue: 'Description (optional)' })}
         initial={initial.description}
         look='description'
         stacked={layout === 'grid'}

@@ -505,7 +505,7 @@ describe('VoteBallot', () => {
       expect(choices[0]).not.toHaveProperty('meta')
     })
 
-    it("labels every option's description, written or not", () => {
+    it('says what an empty description is for, and prints no label over a written one', () => {
       const [{ choices, ...first }, ...questions] = STORED.questions
       const described = { ...choices[0], meta: { description: 'As the board presented them.' } }
       stored = { ...STORED, questions: [{ ...first, choices: [described, ...choices.slice(1)] }, ...questions] }
@@ -513,7 +513,10 @@ describe('VoteBallot', () => {
       openEditor()
 
       const options = screen.getByRole('list', { name: 'Options of question 1' })
-      expect(within(options).getAllByText('Description')).toHaveLength(3)
+      expect(within(options).queryByText('Description')).not.toBeInTheDocument()
+      const empty = within(options).getByRole('textbox', { name: 'Question 1 · option 2 · description' })
+      expect(empty).toHaveValue('')
+      expect(empty).toHaveAttribute('placeholder', 'Description (optional)')
       expect(within(options).getByRole('textbox', { name: 'Question 1 · option 1 · description' })).toHaveValue(
         'As the board presented them.'
       )

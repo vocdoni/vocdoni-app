@@ -2768,14 +2768,12 @@
       },
       "image_after": "Irudi berria",
       "keep_editing": "Jarraitu editatzen",
-      "label": {
-        "description": "Deskribapena"
-      },
       "lang_default": "Hizkuntza nagusia",
       "lang_switch": "Testuen hizkuntza",
       "locked_question": "Galdera itxita. Ezin da gehiago aldatu.",
       "note": "Testuak alda ditzakezu. Ezin da galderarik edo aukerarik gehitu edo kendu.",
       "optional": "(aukerakoa)",
+      "optional_description": "Deskribapena (aukerakoa)",
       "question_changes_one": "Aldaketa {{count, number}}",
       "question_changes_other": "{{count, number}} aldaketa",
       "required": "Testu bat behar da.",

@@ -2894,14 +2894,12 @@
       },
       "image_after": "Imagem nova",
       "keep_editing": "Continuar a editar",
-      "label": {
-        "description": "Descrição"
-      },
       "lang_default": "Idioma principal",
       "lang_switch": "Idioma dos textos",
       "locked_question": "Pergunta fechada. Já não pode ser alterada.",
       "note": "Podes mudar os textos. Não é possível acrescentar nem retirar perguntas ou opções.",
       "optional": "(opcional)",
+      "optional_description": "Descrição (opcional)",
       "question_changes_one": "{{count, number}} alteração",
       "question_changes_many": "{{count, number}} alterações",
       "question_changes_other": "{{count, number}} alterações",

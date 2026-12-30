@@ -2768,14 +2768,12 @@
       },
       "image_after": "New image",
       "keep_editing": "Keep editing",
-      "label": {
-        "description": "Description"
-      },
       "lang_default": "Main language",
       "lang_switch": "Language of the texts",
       "locked_question": "Question closed. It can no longer be changed.",
       "note": "You can change the texts. Questions and options cannot be added or removed.",
       "optional": "(optional)",
+      "optional_description": "Description (optional)",
       "question_changes_one": "{{count, number}} change",
       "question_changes_other": "{{count, number}} changes",
       "required": "A text is needed.",

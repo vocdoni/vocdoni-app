@@ -33,7 +33,6 @@ export const QuestionSheet = defineSlotRecipe({
     'lead',
     'body',
     'description',
-    'descriptionLabel',
     'lock',
   ],
   base: {
@@ -175,15 +174,7 @@ export const QuestionSheet = defineSlotRecipe({
     // As tall as the option's first line, so its mark is centred on it.
     lead: { flexShrink: '0', display: 'flex', alignItems: 'center', h: '[1lh]' },
     body: { flex: '1', minW: '0', display: 'flex', flexDirection: 'column' },
-    description: { fontWeight: 'normal', color: 'fg.muted', alignItems: 'stretch' },
-    descriptionLabel: {
-      flexShrink: '0',
-      alignSelf: 'flex-start',
-      fontSize: '[inherit]',
-      lineHeight: '[inherit]',
-      fontWeight: 'normal',
-      color: 'fg.subtle',
-    },
+    description: { gap: '0', fontWeight: 'normal', color: 'fg.muted' },
     lock: {
       flexShrink: '0',
       display: 'flex',
@@ -207,7 +198,7 @@ export const QuestionSheet = defineSlotRecipe({
           '&[data-changed]': { boxShadow: '[inset {borderWidths.stripe} 0 0 {colors.accent.line}]' },
         },
         foot: { gap: '3' },
-        description: { flexDirection: 'row', gap: '1.5', fontSize: typed('sm'), lineHeight: 'moderate' },
+        description: { fontSize: typed('sm'), lineHeight: 'moderate' },
       },
       grid: {
         options: {
@@ -232,7 +223,7 @@ export const QuestionSheet = defineSlotRecipe({
         foot: { gap: '2' },
         body: { gap: '0.5' },
         // Room for two lines from the start, so it reads as a place for a longer text than the title.
-        description: { flexDirection: 'column', gap: '0', fontSize: typed('xs'), '& textarea': { minH: '[2lh]' } },
+        description: { fontSize: typed('xs'), '& textarea': { minH: '[2lh]' } },
       },
     },
   },

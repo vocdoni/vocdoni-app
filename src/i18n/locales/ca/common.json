@@ -2894,14 +2894,12 @@
       },
       "image_after": "Imatge nova",
       "keep_editing": "Continua editant",
-      "label": {
-        "description": "Descripció"
-      },
       "lang_default": "Idioma principal",
       "lang_switch": "Idioma dels textos",
       "locked_question": "Pregunta tancada. Ja no es pot canviar.",
       "note": "Pots canviar els textos. No es poden afegir ni treure preguntes ni opcions.",
       "optional": "(opcional)",
+      "optional_description": "Descripció (opcional)",
       "question_changes_one": "{{count, number}} canvi",
       "question_changes_many": "{{count, number}} canvis",
       "question_changes_other": "{{count, number}} canvis",
