@@ -96,7 +96,7 @@ describe('SPA entry static imports', () => {
 
 describe('PublicProcessPage static imports', () => {
   it('reaches no heavy library that the voter page does not need upfront', () => {
-    const { offenders, visited } = findLazyOnlyImports(PUBLIC_PROCESS_ENTRY, PUBLIC_PROCESS_LAZY_ONLY)
+    const { offenders, removedOffenders, visited } = findLazyOnlyImports(PUBLIC_PROCESS_ENTRY, PUBLIC_PROCESS_LAZY_ONLY)
 
     expect(visited).toEqual(
       expect.arrayContaining([
@@ -108,17 +108,19 @@ describe('PublicProcessPage static imports', () => {
       ])
     )
     expect(offenders).toEqual([])
+    expect(removedOffenders).toEqual([])
   })
 })
 
 describe('PublicOrganizationPage static imports', () => {
   it('reaches no heavy library through the archive organization view', () => {
-    const { offenders, visited } = findLazyOnlyImports(
+    const { offenders, removedOffenders, visited } = findLazyOnlyImports(
       path.join(ROOT, 'src/pages/shared/PublicOrganizationPage.tsx'),
       PUBLIC_PROCESS_LAZY_ONLY
     )
 
     expect(visited).toEqual(expect.arrayContaining(['src/components/Organization/Archive/View.tsx']))
     expect(offenders).toEqual([])
+    expect(removedOffenders).toEqual([])
   })
 })

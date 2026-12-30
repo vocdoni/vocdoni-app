@@ -14,8 +14,6 @@ vi.mock('vike-react/usePageContext', async () => {
 vi.mock('~src/pages/shared/publicPageRedirect', () => ({ usePreferredPublicLanguageRedirect: () => {} }))
 vi.mock('~elements/organization/PublicPage', () => ({ default: () => <div>saas-organization</div> }))
 vi.mock('~components/Organization/Archive/View', () => ({ default: () => <div>archive-view</div> }))
-vi.mock('wagmi', () => ({ WagmiProvider: ({ children }: { children: ReactNode }) => <>{children}</> }))
-vi.mock('~src/constants/wagmi', () => ({ wagmiConfig: {} }))
 vi.mock('~components/Layout/ConnectionToast', () => ({
   ConnectionToastProvider: ({ children }: { children: ReactNode }) => <>{children}</>,
 }))
