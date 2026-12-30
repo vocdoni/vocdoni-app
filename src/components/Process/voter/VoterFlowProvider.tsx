@@ -16,6 +16,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useReducer,
   useRef,
@@ -406,6 +407,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
   }, [])
 
   // The step the walk shows is stored once it is resolved, so a later change of the questions never moves the voter.
+  // A layout effect, so a click on the first frame cannot land before it and be undone.
   const shownStep: VoterStep | null =
     screen.kind === 'summary'
       ? { name: 'summary' }
@@ -413,7 +415,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
         ? { name: 'question', index: screen.index }
         : null
   const stored = shownStep !== null && sameStep(shownStep, state.step)
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!shownStep || stored) return
     window.history.replaceState(historyStateFor(window.history.state, shownStep), '')
     dispatch({ type: 'land', step: shownStep })
