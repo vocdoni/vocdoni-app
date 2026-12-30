@@ -18,7 +18,7 @@ const CHUNK_FETCH_ERRORS = [
 export const isChunkFetchError = (error: unknown): error is Error =>
   error instanceof Error && CHUNK_FETCH_ERRORS.some((fragment) => error.message.toLowerCase().includes(fragment))
 
-const buildCommit = (doc: Pick<Document, 'querySelector'>) =>
+export const buildCommit = (doc: Pick<Document, 'querySelector'>) =>
   doc.querySelector<HTMLMetaElement>('meta[name="build-commit"]')?.content
 
 type Reload = { build: string; at: number }

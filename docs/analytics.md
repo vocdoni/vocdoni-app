@@ -99,6 +99,9 @@ What makes the two halves join up is a single `distinct_id` surviving the hop be
 Events from the two sites are told apart by the `site` super property (`app` here, `web` on the
 marketing site), which is more durable than `$host` across preview hosts and custom domains.
 
+Every event also carries `build_commit`, the short commit the page was served from, to tell which deploy an
+exception comes from.
+
 **Both sites must ship the consent cookie together.** Shipping only one leaves the bridge half-built.
 
 ## Tracking events

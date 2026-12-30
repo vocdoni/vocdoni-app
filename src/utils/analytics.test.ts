@@ -517,6 +517,18 @@ describe('posthog initialization', () => {
     await vi.waitFor(() => expect(mockPosthog.register).toHaveBeenCalledWith({ client: 'client-1' }))
   })
 
+  it('registers the build commit of the page at init', async () => {
+    const meta = document.createElement('meta')
+    meta.name = 'build-commit'
+    meta.content = '0123456'
+    document.head.append(meta)
+    onTestFinished(() => meta.remove())
+    const { initializePosthog } = await import('./analytics')
+
+    initializePosthog({ key: 'phc_test', consent: null })
+    await vi.waitFor(() => expect(mockPosthog.register).toHaveBeenCalledWith({ build_commit: '0123456' }))
+  })
+
   // `site` separates this app's events from vocdoni.io's in the shared PostHog
   // project; registering it at init (not in a React effect) means no init path
   // — including a retry after a failed chunk load — can miss it.

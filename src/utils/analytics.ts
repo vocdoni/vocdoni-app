@@ -4,6 +4,7 @@ import {
   getPublicLocalizedProcessRouteMatch,
   getPublicLocalizedProcessSummaryRouteMatch,
 } from '~src/ssr/public-routes'
+import { buildCommit } from './stale-chunk-reload'
 
 type PlausibleConfig = {
   domain: string
@@ -351,6 +352,8 @@ export const initializePosthog = ({
       // on every init path - including a retry after a failed chunk load,
       // which no effect re-runs for.
       posthog.register({ site: 'app' })
+      // Ties exceptions to a deploy: the uploaded source maps carry no release.
+      posthog.register({ build_commit: buildCommit(document) ?? 'unknown' })
       if (analyticsClientId) {
         posthog.register({ client: analyticsClientId })
       }
