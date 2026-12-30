@@ -408,7 +408,7 @@ const PROCESSES = [
 // The votes of the Fil boards (Catalan titles, a census of 312, the boards' tallies), dated around FIXED_NOW. The
 // list shows the ready, paused and canceled ones; the other states are reached by their id only (`unlisted`).
 const BOARD_CENSUS = { ...census, size: 312, totalWeight: 312 }
-const FOR = ['A favor', 'En contra', 'Abstenció']
+const FOR = ['A favor', 'En contra', 'En blanc']
 const tally = (votes, final) => ({
   voteCount: votes.reduce((sum, n) => sum + n, 0),
   maxVoters: 312,
@@ -490,7 +490,7 @@ const multi = (max, n) => ({
   ballotProtocol: { ...ballot(n), maxCount: n, maxValue: 1, maxTotalCost: max },
 })
 const AAO = [
-  ['Aproves els comptes anuals de 2025?', ['Sí', 'No', 'Abstenció'], {}, [150, 22, 9]],
+  ['Aproves els comptes anuals de 2025?', ['Sí', 'No', 'En blanc'], {}, [150, 22, 9]],
   // Dense 0/1 fields, one per choice: [did not pick, picked] of the 176 who answered (148 + 97 + 62 + 35 picks).
   [
     'Qui vols a les dues vocalies?',
@@ -607,6 +607,33 @@ const BOARD_PROCESSES = [
   ),
 ]
 
+// Who identified: over the whole vote, and by each question's close. A question not opened yet has nobody, and one with
+// no figure here has everyone who came in.
+const BOARD_PARTICIPANTS = {
+  [B_AAO_READY]: [0],
+  [B_AAO_LIVE]: [201],
+  [B_AAO_PAUSED]: [201],
+  [B_AAO_ENDED]: [201],
+  [B_AAO_CANCELED]: [201],
+  [B_QBQ_READY]: [0],
+  [B_QBQ_LIVE]: [245, [238, 241]],
+  [B_QBQ_HELD]: [245, [238, 241]],
+  [B_QBQ_CLOSED]: [245, [238, 241, 244]],
+  [B_QBQ_ENDED]: [245, [238, 241]],
+  [B_QBQ_CANCELED]: [245],
+  [B_QBQ_MANY]: [251, [230, 236, 238, 240, 241, 243, 244, 246, 249]],
+}
+for (const process of BOARD_PROCESSES) {
+  const [identifiedUsers, byClose = []] = BOARD_PARTICIPANTS[process.id]
+  process.results = {
+    voteCount: Math.max(...process.questions.map((q) => q.results.voteCount)),
+    identifiedUsers,
+  }
+  process.questions.forEach((q, i) => {
+    const unopened = q.status === 'PAUSED' && !q.results.voteCount
+    q.results = { ...q.results, identifiedUsers: unopened ? 0 : (byClose[i] ?? identifiedUsers) }
+  })
+}
 PROCESSES.push(...BOARD_PROCESSES)
 
 // Reached by id only (`unlisted`), so the admin lists and their captures do not change.
@@ -1068,13 +1095,13 @@ on('GET', '/processes', (m, q) => {
   if (pub === 'false') list = list.filter((p) => !p.published)
   const st = q.get('status')
   if (st) list = list.filter((p) => STATUS_OF(p) === st)
-  // As the API: list items never carry per-question results, and pages follow `page` and `limit`.
+  // As the API: list items never carry results, per question or for the vote, and pages follow `page` and `limit`.
   const limit = Math.min(Math.max(Number(q.get('limit')) || 10, 1), 100)
   const lastPage = Math.max(1, Math.ceil(list.length / limit))
   const page = Math.min(Math.max(Number(q.get('page')) || 1, 1), lastPage)
   const processes = list
     .slice((page - 1) * limit, page * limit)
-    .map((p) => ({ ...p, questions: p.questions.map(({ results, ...rest }) => rest) }))
+    .map(({ results: _, ...p }) => ({ ...p, questions: p.questions.map(({ results, ...rest }) => rest) }))
   return {
     processes,
     pagination: {
@@ -1143,6 +1170,7 @@ on('GET', '/processes/([0-9a-f]{24})/results', (m) => {
   if (!p) return [404, { error: 'not found' }]
   return {
     id: p.id,
+    ...(p.results ?? {}),
     questions: p.questions.map((qq) => ({ questionId: qq.id, upstreamId: qq.upstreamId, ...(qq.results || {}) })),
   }
 })

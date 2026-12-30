@@ -12,6 +12,15 @@ describe('TurnoutBar', () => {
     expect(screen.getByText('312')).toBeInTheDocument()
   })
 
+  it('says once what the empty part of the bar counts', () => {
+    render(
+      <TurnoutBar caption='184 of 201 voted' share='92%' rest='Abstention: 17' value={184} max={201} label='turnout' />
+    )
+
+    expect(screen.getAllByText('Abstention: 17')).toHaveLength(1)
+    expect(screen.getByText('92%')).toBeInTheDocument()
+  })
+
   it('passes the ruler props through', () => {
     render(<TurnoutBar caption='400 of 312 voted' value={400} max={312} label='turnout' />)
 

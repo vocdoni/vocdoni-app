@@ -40,7 +40,9 @@ the strip counts 3 questions ("Question `<n>` of 3", wording in #2232). They nev
 
 **Q3. Open one question.** `full` Identify as M1 again in the voters' profile. On the vote's page, question 1's
 "Open". Without reloading, question 1's block on M1's summary turns open, with a "Vote" button; M1 votes on it and
-its state reads as voted. The vote's page shows question 1's turnout as "Turnout: 1 of 4" and "25%".
+its state reads as voted. The vote's page counts question 1 over the members who have identified so far, never over the
+census: with only M1 in, "The only participant has voted" and "No abstention". Its "Turnout" card counts them over the
+census: 1 has taken part, 3 have not yet.
 
 **Q4. Open all.** `full` "Open all" while M1's page is on the live view: M1 stays there, question 1 still shows as
 voted, and questions 2-4 are open to vote. M1 votes on question 3.
@@ -54,8 +56,9 @@ M1-M2: accepted, since M3 has not voted on it. M3 casts: question 3 drops out of
 to the next question M3 can vote on, or to the summary, with no message (#2251: the voter should be told).
 Voting on the rest goes through.
 
-**Q7. Per-question turnout and closing.** `full` The vote's page shows question 3's turnout against its eligible
-members ("Turnout: `<n>` of 2" after Q6), the others against 4. A question's "Close" asks "Close question `<n>`?"
+**Q7. Per-question turnout and closing.** `full` The vote's page shows question 3's votes over its eligible
+members who have identified (at most 2 after Q6), the others over everyone who has. Closed, a question keeps the count
+it had: "It had `<n>` participants when it closed." in its details, whoever identifies later. A question's "Close" asks "Close question `<n>`?"
 with its vote count; "Close question `<n>`" closes it for good. Closing the last open question warns "This is the
 last question: closing it closes the vote too." The results match the votes cast.
 

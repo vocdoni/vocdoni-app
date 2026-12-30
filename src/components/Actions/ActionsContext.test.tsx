@@ -252,6 +252,26 @@ describe('header actions', () => {
     expect(screen.getByRole('button', { name: 'End now' })).toHaveAttribute('data-tone', 'primary')
   })
 
+  it('warns about the members who have not taken part when the vote records who identified', async () => {
+    show(
+      election({
+        initialStatus: undefined,
+        census: { size: 10 },
+        questions: [question('q1', 'ONGOING', 4)],
+        results: { voteCount: 4, identifiedUsers: 7 },
+      } as never),
+      'ONGOING',
+      { questions: [{ voteCount: 4 }] }
+    )
+
+    fireEvent.click(button('actions.end')!)
+
+    expect(
+      await screen.findByText('3 members have not taken part yet and will no longer be able to.')
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/have not voted yet/)).toBeNull()
+  })
+
   it('states no vote count while the results are not read yet', async () => {
     show(election({ initialStatus: undefined, census: { size: 10 }, questions: [question('q1', 'ONGOING')] } as never))
 

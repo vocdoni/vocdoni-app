@@ -74,7 +74,7 @@ const useTrackResultsViewed = (model: SummaryModel, visible: boolean) => {
 
 /**
  * The vote's questions. Question by question, the card that runs them (ByQuestionCard). All at once: each question's
- * turnout and blank votes, and when the results show, with the way to the ballot.
+ * votes and abstention, and when the results show, with the way to the ballot.
  */
 export const SummaryQuestions = ({ model }: { model: SummaryModel }) => {
   const { t } = useTranslation()
@@ -123,7 +123,8 @@ export const SummaryQuestions = ({ model }: { model: SummaryModel }) => {
     </Card.Body>
   )
 
-  if (byQuestion) return <ByQuestionCard questions={questions} notice={countingNote} />
+  if (byQuestion)
+    return <ByQuestionCard questions={questions} participation={model.questionParticipation} notice={countingNote} />
 
   return (
     <Card.Root variant='frame' as='section' aria-labelledby={titleId}>

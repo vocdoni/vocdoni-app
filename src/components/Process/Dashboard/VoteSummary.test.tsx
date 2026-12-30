@@ -8,6 +8,7 @@ import { VoteSummary } from './VoteSummary'
 
 let phone = false
 let canManage = true
+let sideColumn = true
 let currentElection: VotingProcessResponse
 const cloneAsDraft = vi.fn()
 
@@ -22,8 +23,12 @@ vi.mock('~utils/analytics', async (importOriginal) => ({
   trackAnalyticsEvent: vi.fn(),
 }))
 vi.mock('~queries/process-end-date', () => ({ useProcessEarlyEndDate: () => ({ data: null }) }))
-// Gestió is one tree at every width but for the phone's bottom bar and, held for the owner, the voting data card.
-vi.mock('~components/ui/useIsMobile', () => ({ useIsMobile: () => phone, useIsDesktop: () => !phone }))
+// Gestió is one tree at every width but for the phone's bottom bar and the place of the turnout card.
+vi.mock('~components/ui/useIsMobile', () => ({
+  useIsMobile: () => phone,
+  useIsDesktop: () => !phone,
+  useHasSideColumn: () => sideColumn,
+}))
 // The provider's values, with the real state derivation (no pause memory: what another device sees).
 vi.mock('~components/Actions/ActionsContext', async () => {
   const { deriveVoteState, pausedHoldIds } = await import('~utils/vote-state')
@@ -79,6 +84,16 @@ const createProcess = (overrides: Record<string, unknown> = {}) =>
     ...overrides,
   }) as unknown as VotingProcessResponse
 
+// A question with its votes and the members who had identified by its close.
+const counted = (id: string, status: string, voteCount: number, identifiedUsers: number, tally?: string[]) => {
+  const entry = question(id, status, voteCount, tally)
+  const results: CountedQuestionResults = { ...entry.results, identifiedUsers }
+  return { ...entry, results }
+}
+const withLogins = (questions: ReturnType<typeof counted>[], identifiedUsers: number) =>
+  createProcess({ questions, results: { voteCount: 0, identifiedUsers } })
+const turnoutCard = () => within(screen.getByRole('region', { name: 'Turnout' }))
+
 const byQuestion = (questions: unknown[]) => createProcess({ initialStatus: 'PAUSED', questions })
 const byQuestionReady = () =>
   createProcess({
@@ -113,6 +128,7 @@ const textMatching = (pattern: RegExp) => (_: string, element: Element | null) =
 beforeEach(() => {
   phone = false
   canManage = true
+  sideColumn = true
   cloneAsDraft.mockClear()
   vi.mocked(trackAnalyticsEvent).mockClear()
 })
@@ -152,7 +168,7 @@ describe('VoteSummary', () => {
         .getAllByText(/^(Census|Authentication method|Closing|Closed|Results)$/)
         .map((title) => title.textContent)
       expect(titles).toEqual(['Census', 'Authentication method', 'Closing', 'Results'])
-      expect(within(card).getByText(textContent('312 people with the right to vote.'))).toBeInTheDocument()
+      expect(within(card).getByText(textContent('312 members with the right to vote.'))).toBeInTheDocument()
       expect(within(card).getByText(textContent('Member number.'))).toBeInTheDocument()
       expect(within(card).getByText(/^Friday, January 2(, 2099)? at \d\d:00\.$/)).toBeInTheDocument()
       expect(within(card).getByText('They show live, during the vote.')).toBeInTheDocument()
@@ -243,68 +259,143 @@ describe('VoteSummary', () => {
       expect(resultsViewed()).toHaveLength(1)
     })
 
-    it('shows the identified users who did not answer instead of the estimated blank line', () => {
-      const served = (identifiedUsers: number, votes: number) => {
-        const entry = question('q1', 'ONGOING', votes)
-        const results: CountedQuestionResults = { ...entry.results, identifiedUsers }
-        return { ...entry, results }
-      }
-      renderSummary(createProcess({ questions: [served(186, 181), question('q2', 'ONGOING', 184)] }), 184)
+    describe('with the members who identified', () => {
+      it('says who took part over the census in the headline and in the card beside the questions', () => {
+        renderSummary(withLogins([counted('q1', 'ONGOING', 184, 201)], 201), 184)
 
-      expect(screen.getByText('5 eligible people identified themselves and did not answer it.')).toBeInTheDocument()
-      expect(screen.queryByText('3 of the 184 voters left it blank.')).not.toBeInTheDocument()
-    })
-
-    it('says everyone eligible who identified answered when every identified user voted', () => {
-      const entry = question('q1', 'ONGOING', 184)
-      const results: CountedQuestionResults = { ...entry.results, identifiedUsers: 184 }
-      renderSummary(createProcess({ questions: [{ ...entry, results }] }), 184)
-
-      expect(screen.getByText('Everyone eligible who identified themselves answered it.')).toBeInTheDocument()
-    })
-
-    it('says everyone eligible who identified answered when more people voted than were identified', () => {
-      const entry = question('q1', 'ONGOING', 181)
-      const results: CountedQuestionResults = { ...entry.results, identifiedUsers: 180 }
-      renderSummary(createProcess({ questions: [{ ...entry, results }] }), 181)
-
-      expect(screen.getByText('Everyone eligible who identified themselves answered it.')).toBeInTheDocument()
-    })
-
-    it('shows a legacy served abstentions count', () => {
-      const entry = question('q1', 'ONGOING', 181)
-      const results: CountedQuestionResults = { ...entry.results, abstentions: 5 }
-      renderSummary(createProcess({ questions: [{ ...entry, results }] }), 181)
-
-      expect(screen.getByText('5 eligible people identified themselves and did not answer it.')).toBeInTheDocument()
-    })
-
-    it('hides the identified users from someone who does not manage the vote', () => {
-      canManage = false
-      const entry = question('q1', 'ONGOING', 181)
-      const results: CountedQuestionResults = { ...entry.results, identifiedUsers: 186 }
-      renderSummary(createProcess({ questions: [{ ...entry, results }] }), 181)
-
-      expect(screen.queryByText(/identified themselves/)).not.toBeInTheDocument()
-    })
-
-    it('shows the identified users of a served entry that has no tally yet', () => {
-      const election = createProcess({ questions: [question('q1', 'ONGOING', 181)] })
-      currentElection = election
-      setReactProvidersMock({
-        useElection: () => ({
-          election,
-          results: { questions: [{ questionId: 'q1', voteCount: 181, results: [], identifiedUsers: 188 }] },
-        }),
+        const headline = '201 of 312 members have taken part, 64%.'
+        const hero = within(screen.getByRole('region', { name: headline }))
+        expect(hero.getByRole('progressbar', { name: headline })).toBeInTheDocument()
+        const card = turnoutCard()
+        expect(card.getByText('Of the 312 members in the census')).toBeInTheDocument()
+        expect(card.getAllByRole('term').map((term) => term.textContent)).toEqual([
+          'Have taken part',
+          'Have not taken part yet',
+        ])
+        expect(card.getAllByRole('definition').map((figure) => figure.textContent)).toEqual(['20164%', '11136%'])
+        // The text for the minutes needs final figures.
+        expect(card.queryByText('For the minutes')).toBeNull()
       })
-      render(
-        <TestMemoryRouter>
-          <VoteSummary />
-        </TestMemoryRouter>,
-        { queryClient: createTestQueryClient() }
-      )
 
-      expect(screen.getByText('7 eligible people identified themselves and did not answer it.')).toBeInTheDocument()
+      it('says how many of its participants voted each question, and its abstention, never over the census', () => {
+        renderSummary(withLogins([counted('q1', 'ONGOING', 184, 201), counted('q2', 'ONGOING', 201, 201)], 201), 201)
+
+        const card = within(screen.getByRole('region', { name: 'Questions' }))
+        expect(
+          card.getByRole('progressbar', { name: '184 of the 201 participants have voted, 92%' })
+        ).toBeInTheDocument()
+        expect(card.getByText('Abstention now: 17, 8%')).toBeInTheDocument()
+        expect(card.getByRole('progressbar', { name: 'All 201 participants have voted, 100%' })).toBeInTheDocument()
+        expect(card.getByText('No abstention')).toBeInTheDocument()
+        expect(card.queryByText(/312|left it blank/)).toBeNull()
+      })
+
+      it('speaks of no abstention before the first vote, nor of participants when nobody has come', () => {
+        const { unmount } = renderSummary(withLogins([counted('q1', 'ONGOING', 0, 12)], 12), 0)
+        expect(screen.getByText('None of the 12 participants has voted yet')).toBeInTheDocument()
+        expect(screen.queryByText(/Abstention/)).toBeNull()
+        unmount()
+
+        renderSummary(withLogins([counted('q1', 'ONGOING', 0, 0)], 0), 0)
+        expect(screen.getByRole('heading', { name: 'Nobody has taken part yet.' })).toBeInTheDocument()
+        expect(turnoutCard().getByText('Nobody has taken part yet.')).toBeInTheDocument()
+        expect(screen.getByText('There are no participants yet')).toBeInTheDocument()
+      })
+
+      it('gives the text for the minutes once every question is over, whole to the clipboard', async () => {
+        const writeText = vi.fn().mockResolvedValue(undefined)
+        vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } })
+        renderSummary(withLogins([counted('q1', 'RESULTS', 184, 201), counted('q2', 'RESULTS', 0, 201)], 201), 184)
+
+        expect(screen.getByRole('heading', { name: '201 of 312 members took part, 64%.' })).toBeInTheDocument()
+        expect(screen.getByText('Abstention: 17, 8%')).toBeInTheDocument()
+        expect(screen.getByText('Abstention: 201, 100%')).toBeInTheDocument()
+        const lead =
+          'Census: 312 members. 201 members took part, 64% of the census, and 111 did not, 36%. Whoever identified on the voting page counts as having taken part, even if they did not vote afterwards.'
+        const first = '“Question q1” 184 of the 201 participants voted, 92%. Abstention:\u00a017,\u00a08%.'
+        const second = '“Question q2” None of the 201 participants voted.'
+        expect(turnoutCard().getByText(lead)).toBeInTheDocument()
+        expect(turnoutCard().getByText(first.replaceAll('\u00a0', ' '))).toBeInTheDocument()
+        fireEvent.click(turnoutCard().getByRole('button', { name: 'Copy' }))
+        expect(await turnoutCard().findByRole('button', { name: 'Copied' })).toBeInTheDocument()
+        expect(writeText).toHaveBeenCalledWith([lead, `1. ${first}`, `2. ${second}`].join('\n'))
+        vi.unstubAllGlobals()
+      })
+
+      it('holds the text for the minutes while a question closed by the clock can still count votes', () => {
+        renderSummary(
+          { ...withLogins([counted('q1', 'ONGOING', 184, 201)], 201), endDate: '2026-01-02T10:00:00Z' } as never,
+          184
+        )
+
+        expect(turnoutCard().getByText('Took part')).toBeInTheDocument()
+        expect(screen.queryByText('For the minutes')).toBeNull()
+      })
+
+      it('says before the start that members come in when it begins, and nothing on a canceled vote', () => {
+        const ready = withLogins([counted('q1', 'ONGOING', 0, 0)], 0)
+        const { unmount } = renderSummary({ ...ready, startDate: '2099-01-01T10:00:00Z' } as never, 0)
+        expect(
+          turnoutCard().getByText('Nobody has taken part yet. Members can come in when the vote starts.')
+        ).toBeInTheDocument()
+        unmount()
+
+        renderSummary(withLogins([counted('q1', 'CANCELED', 10, 12)], 12), 10)
+        expect(screen.queryByRole('region', { name: 'Turnout' })).toBeNull()
+      })
+
+      it('puts the card after the voting link in the side column, and over the questions without one', () => {
+        const election = withLogins([counted('q1', 'ONGOING', 184, 201)], 201)
+        const order = () =>
+          screen
+            .getAllByRole('heading', { level: 2 })
+            .map((heading) => heading.textContent)
+            .filter((title) => ['Turnout', 'Questions', 'To share'].includes(title ?? ''))
+        const { unmount } = renderSummary(election, 184)
+        expect(order()).toEqual(['Questions', 'To share', 'Turnout'])
+        unmount()
+
+        sideColumn = false
+        renderSummary(election, 184)
+        expect(order()).toEqual(['Turnout', 'Questions', 'To share'])
+      })
+
+      it('reads the logins of a served entry that has no tally yet', () => {
+        const election = createProcess({ questions: [question('q1', 'ONGOING', 181)] })
+        currentElection = election
+        setReactProvidersMock({
+          useElection: () => ({
+            election,
+            results: { questions: [{ questionId: 'q1', voteCount: 181, results: [], identifiedUsers: 188 }] },
+          }),
+        })
+        render(
+          <TestMemoryRouter>
+            <VoteSummary />
+          </TestMemoryRouter>,
+          { queryClient: createTestQueryClient() }
+        )
+
+        expect(screen.getByText('Abstention now: 7, 4%')).toBeInTheDocument()
+      })
+
+      it('tells the votes, and guesses no abstention, when fewer members identified than voted', () => {
+        renderSummary(withLogins([counted('q1', 'ONGOING', 181, 180)], 180), 181)
+
+        expect(screen.getByRole('heading', { name: '181 of 312 people have voted, 58%.' })).toBeInTheDocument()
+        expect(screen.getByText('Turnout: 181 of 312')).toBeInTheDocument()
+        expect(screen.queryByText(/abstention/i)).toBeNull()
+        expect(screen.queryByRole('region', { name: 'Turnout' })).toBeNull()
+      })
+
+      it('shows none of it to someone who does not manage the vote', () => {
+        canManage = false
+        renderSummary(withLogins([counted('q1', 'ONGOING', 184, 201)], 201), 184)
+
+        expect(screen.getByRole('heading', { name: '184 of 312 people have voted, 59%.' })).toBeInTheDocument()
+        expect(screen.queryByText(/participants|abstention/i)).toBeNull()
+        expect(screen.queryByRole('region', { name: 'Turnout' })).toBeNull()
+      })
     })
 
     it('says nobody left a question blank when everyone answered it', () => {
@@ -420,7 +511,7 @@ describe('VoteSummary', () => {
       renderSummary(createProcess({ startDate: '2099-01-01T10:00:00Z' }), 0)
 
       expect(screen.getByRole('heading', { name: /^Opens by itself / })).toBeInTheDocument()
-      expect(screen.getByText('312 people in the census and 1 question.')).toBeInTheDocument()
+      expect(screen.getByText('312 members in the census and 1 question.')).toBeInTheDocument()
       expect(screen.queryByText('%')).toBeNull()
     })
 
@@ -689,6 +780,24 @@ describe('VoteSummary', () => {
       expect(data.getByText(/^Sunday, March 1(, 2026)? at \d\d:42\.$/)).toBeInTheDocument()
       expect(data.getByText('Public now.')).toBeInTheDocument()
       expect(screen.getByText('The results are final and voters can already see them.')).toBeInTheDocument()
+    })
+
+    it('counts each question over who had come in by its close, and says so in the minutes', () => {
+      const entries = [counted('q1', 'ENDED', 150, 160, ['100', '50']), counted('q2', 'ENDED', 201, 201)]
+      renderSummary({ ...byQuestion(entries), results: { voteCount: 201, identifiedUsers: 201 } } as never, 201)
+
+      expect(screen.getByRole('heading', { name: '201 of 312 members took part, 64%.' })).toBeInTheDocument()
+      expect(screen.getByText('150 of 160 voted')).toBeInTheDocument()
+      expect(
+        turnoutCard().getByText(
+          '“Question q1” 150 of the 160 participants it had when it closed voted, 94%. Abstention: 10, 6%.'
+        )
+      ).toBeInTheDocument()
+      // Opened, the detail takes over from the folded line.
+      fireEvent.click(screen.getByRole('button', { name: /^Question 1: Question q1/ }))
+      expect(screen.queryByText('150 of 160 voted')).toBeNull()
+      expect(screen.getByRole('progressbar', { name: '150 of the 160 participants voted, 94%' })).toBeInTheDocument()
+      expect(screen.getByText('It had 160 participants when it closed.')).toBeInTheDocument()
     })
 
     it('runs the questions from Summary: counts, next step and the open question with its buttons', () => {

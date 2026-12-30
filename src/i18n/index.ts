@@ -13,6 +13,7 @@ import {
   loadLocaleBundle,
   toBundleLanguage,
 } from './locales'
+import { numberWithArticle } from './number-article'
 
 // Each language is fetched on demand (English is always bundled as the fallback).
 // The runtime LANGUAGES config decides which languages are offered and which is the
@@ -135,6 +136,7 @@ const registerFormatters = (instance: I18nInstance) => {
     value.toLocaleLowerCase(lng)
   )
   instance.services.formatter?.add('ucfirst', (value: string, lng: string | undefined) => ucfirst(value, lng))
+  instance.services.formatter?.add('article', (value: number, lng: string | undefined) => numberWithArticle(value, lng))
 }
 
 const getI18nOptions = ({
