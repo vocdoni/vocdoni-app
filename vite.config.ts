@@ -16,6 +16,14 @@ const noTestThemes = (): Plugin => ({
   },
 })
 
+// scripts/posthog-sourcemaps.sh adds chunk ids to the built files after they are named. Hashing that in gives them other
+// URLs than a build without ids, whose copies browsers and the CDN cache as immutable (server/static-cache.mjs).
+const posthogChunkIds = (): Plugin => ({
+  name: 'posthog-chunk-ids',
+  apply: 'build',
+  augmentChunkHash: () => (process.env.POSTHOG_CHUNK_IDS === '1' ? 'posthog-chunk-ids' : undefined),
+})
+
 // https://vitejs.dev/config/
 //
 // Public runtime env (SAAS_URL, …) is NO LONGER baked into the bundle here. It is
@@ -56,7 +64,7 @@ const viteconfig = ({ mode }: { mode: string }) => {
       // Docker build uploads them to PostHog and deletes them (scripts/posthog-sourcemaps.sh).
       sourcemap: 'hidden',
     },
-    plugins: [noTestThemes(), ssr(), tsconfigPaths(), react(), svgr()],
+    plugins: [noTestThemes(), posthogChunkIds(), ssr(), tsconfigPaths(), react(), svgr()],
   })
 }
 
