@@ -19,10 +19,15 @@ const stoppedVotingStatuses = new Set<QuestionStatus>(['ENDED', 'CANCELED', 'RES
 export const hasStoppedVoting = (election?: VotingProcessResponse | null) =>
   !!election && stoppedVotingStatuses.has(computeProcessStatus(election.questions))
 
+// The report waits for this read: a gateway that never answers must not hold it back.
+const GATEWAY_TIMEOUT_MS = 5_000
+
 /** The `endDate` the chain recorded for one question's election, or null when unreadable. */
 const fetchQuestionEndDate = async (gatewayUrl: string, upstreamId: string): Promise<Date | null> => {
   try {
-    const response = await fetch(`${gatewayUrl}/elections/${upstreamId}`)
+    const response = await fetch(`${gatewayUrl}/elections/${upstreamId}`, {
+      signal: AbortSignal.timeout(GATEWAY_TIMEOUT_MS),
+    })
 
     if (!response.ok) return null
 
@@ -41,7 +46,8 @@ const fetchQuestionEndDate = async (gatewayUrl: string, upstreamId: string): Pro
  * stopped ahead of schedule still reports its original deadline. Each question is its own on-chain
  * election and the chain records the real end, so the process ends when its last question does.
  *
- * Returns null when no question can be read, leaving callers on the configured `endDate`.
+ * Returns null unless every question can be read, leaving callers on the end the backend holds: the question that
+ * could not be read may be the last one that closed.
  */
 export const fetchOnChainEndDate = async (election: VotingProcessResponse): Promise<Date | null> => {
   // Read from the process' own chain, not VOCDONI_ENVIRONMENT. An unknown chain has no gateway.
@@ -50,11 +56,10 @@ export const fetchOnChainEndDate = async (election: VotingProcessResponse): Prom
 
   if (!gatewayUrl || !upstreamIds.length) return null
 
-  const endDates = (await Promise.all(upstreamIds.map((id) => fetchQuestionEndDate(gatewayUrl, id)))).filter(
-    (date): date is Date => date !== null
-  )
+  const read = await Promise.all(upstreamIds.map((id) => fetchQuestionEndDate(gatewayUrl, id)))
+  const endDates = read.filter((date): date is Date => date !== null)
 
-  if (!endDates.length) return null
+  if (endDates.length < read.length) return null
 
   return endDates.reduce((latest, date) => (date > latest ? date : latest))
 }

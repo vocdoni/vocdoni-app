@@ -14,7 +14,7 @@ import { isLegacyProcess } from '~src/types/voting-process'
 import { ChevronRightIcon, LockIcon } from '~theme/icons'
 import { AnalyticsEvents, trackAnalyticsEvent } from '~utils/analytics'
 import { withServedCounts } from '~utils/question-tally'
-import { isSettledQuestion } from '~utils/vote-state'
+import { hasFinalResults } from '~utils/vote-state'
 import { ByQuestionCard } from './by-question/ByQuestionCard'
 import { AllAtOnceRow, showsTally } from './QuestionRows'
 import { SummaryCardHeader } from './SummaryCardHeader'
@@ -26,9 +26,9 @@ const ResultsLine = ({ model }: { model: SummaryModel }) => {
   let line: string
   if (model.state === 'canceled')
     line = t('votes.summary.results_line.none', { defaultValue: 'There will be no results.' })
-  // As the hero: public only once the server has every question over.
+  // As the hero: public only once every tally is final.
   else if (model.state === 'closed')
-    line = model.election.questions.every((question) => isSettledQuestion(question))
+    line = hasFinalResults(model.election)
       ? t('votes.summary.results_line.public', { defaultValue: 'The results are public now.' })
       : t('votes.summary.idle.ended_counting', { defaultValue: 'The final results are still being counted.' })
   else if (model.secret)

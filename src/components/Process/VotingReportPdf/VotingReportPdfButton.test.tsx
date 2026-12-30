@@ -1,33 +1,14 @@
-import { fireEvent, render, screen, waitFor } from '~src/test-utils'
+import { act, fireEvent, render, screen, waitFor } from '~src/test-utils'
 import { setReactProvidersMock } from '~src/test-utils-react-providers-mock'
 import { VotingReportPdfButton } from './VotingReportPdfButton'
 import { PROCESS_ID, createElection, createQuestion, createQuestionResults, createResults } from './__fixtures__'
 
 const mockModule = vi.hoisted(() => ({
-  pdfToBlob: vi.fn(),
-  pdfSpy: vi.fn(),
+  toast: vi.fn(),
+  renderReport: vi.fn(),
 }))
 
-vi.mock('@react-pdf/renderer', () => ({
-  pdf: (document) => {
-    mockModule.pdfSpy(document)
-    return { toBlob: mockModule.pdfToBlob }
-  },
-  Document: ({ children }: { children: import('react').ReactNode }) => <div>{children}</div>,
-  Image: ({ src, alt }: { src?: string; alt?: string }) => (
-    <img src={typeof src === 'string' ? src : undefined} alt={alt ?? 'image'} />
-  ),
-  Link: ({ children, ...props }: { children: import('react').ReactNode } & Record<string, unknown>) => (
-    <a {...props}>{children}</a>
-  ),
-  Page: ({ children }: { children: import('react').ReactNode }) => <div>{children}</div>,
-  Text: ({ children, ...props }: { children: import('react').ReactNode } & Record<string, unknown>) => (
-    <span {...props}>{children}</span>
-  ),
-  View: ({ children }: { children: import('react').ReactNode }) => <div>{children}</div>,
-  StyleSheet: { create: (styles: Record<string, unknown>) => styles },
-  Font: { registerHyphenationCallback: vi.fn() },
-}))
+vi.mock('./render-report', () => ({ renderVotingReportPdf: mockModule.renderReport }))
 
 vi.mock('~components/Toast', async (importOriginal) => {
   const actual = await importOriginal<typeof import('~components/Toast')>()
@@ -35,26 +16,25 @@ vi.mock('~components/Toast', async (importOriginal) => {
   return {
     ...actual,
     ToastProvider: ({ children }: { children: unknown }) => <>{children}</>,
-    useToast: () => vi.fn(),
+    useToast: () => mockModule.toast,
   }
 })
 
 describe('VotingReportPdfButton', () => {
-  const { pdfToBlob, pdfSpy } = mockModule
+  const { renderReport } = mockModule
   const realCreateElement = document.createElement.bind(document)
 
   beforeEach(() => {
-    pdfToBlob.mockReset()
-    pdfSpy.mockReset()
+    renderReport.mockReset()
   })
 
   it('downloads a pdf built from the fetched results when the button is clicked', async () => {
-    pdfToBlob.mockResolvedValue(new Blob(['pdf']))
+    renderReport.mockResolvedValue(new Blob(['pdf']))
     const getResults = vi.fn().mockResolvedValue(createResults())
     setReactProvidersMock({
       useClient: () => ({ client: { elections: { getResults } } }),
     })
-    const election = createElection()
+    const election = createElection({ title: { default: 'Assemblea Ordinària 2026' } })
     const anchor = realCreateElement('a')
     const clickSpy = vi.spyOn(anchor, 'click').mockImplementation(() => undefined)
     const createObjectUrlSpy = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:report')
@@ -68,9 +48,9 @@ describe('VotingReportPdfButton', () => {
     fireEvent.click(screen.getByRole('button', { name: /election report \(pdf\)/i }))
 
     await waitFor(() => {
-      expect(pdfSpy).toHaveBeenCalled()
+      expect(renderReport).toHaveBeenCalled()
       expect(clickSpy).toHaveBeenCalled()
-      expect(anchor.download).toBe(`annual-vote-${PROCESS_ID}.pdf`)
+      expect(anchor.download).toBe(`assemblea-ordinaria-2026-${PROCESS_ID}.pdf`)
     })
     expect(getResults).toHaveBeenCalledWith(PROCESS_ID)
 
@@ -80,8 +60,8 @@ describe('VotingReportPdfButton', () => {
     clickSpy.mockRestore()
   })
 
-  it('still generates the report when the results endpoint has nothing to return', async () => {
-    pdfToBlob.mockResolvedValue(new Blob(['pdf']))
+  it('certifies the tallies of the process read when the results cannot be read', async () => {
+    renderReport.mockResolvedValue(new Blob(['pdf']))
     const getResults = vi.fn().mockRejectedValue(new Error('no results yet'))
     setReactProvidersMock({
       useClient: () => ({ client: { elections: { getResults } } }),
@@ -94,14 +74,16 @@ describe('VotingReportPdfButton', () => {
       .spyOn(document, 'createElement')
       .mockImplementation((tagName) => (tagName === 'a' ? anchor : realCreateElement(tagName)))
 
-    render(<VotingReportPdfButton election={createElection()} />)
+    // The backend still stores it as ended: the live tally is what says the results are final.
+    const questions = [
+      createQuestion({ status: 'ENDED', results: { voteCount: 10, finalResults: true, results: [['7', '3']] } }),
+    ]
+    render(<VotingReportPdfButton election={createElection({ questions })} />)
 
     fireEvent.click(screen.getByRole('button', { name: /election report \(pdf\)/i }))
 
-    await waitFor(() => {
-      expect(pdfSpy).toHaveBeenCalled()
-      expect(clickSpy).toHaveBeenCalled()
-    })
+    await waitFor(() => expect(clickSpy).toHaveBeenCalled())
+    expect(renderReport.mock.calls[0][0].questions[0]).toMatchObject({ voted: 10, rows: [{ value: 7 }, { value: 3 }] })
 
     createElementSpy.mockRestore()
     createObjectUrlSpy.mockRestore()
@@ -109,8 +91,26 @@ describe('VotingReportPdfButton', () => {
     clickSpy.mockRestore()
   })
 
+  it('issues no report without its results, and stays ready to try again', async () => {
+    vi.useFakeTimers()
+    try {
+      const getResults = vi.fn().mockRejectedValue(new Error('offline'))
+      setReactProvidersMock({ useClient: () => ({ client: { elections: { getResults } } }) })
+
+      render(<VotingReportPdfButton election={createElection()} />)
+      fireEvent.click(screen.getByRole('button', { name: /election report \(pdf\)/i }))
+      await act(() => vi.advanceTimersByTimeAsync(30_000))
+
+      expect(renderReport).not.toHaveBeenCalled()
+      expect(mockModule.toast).toHaveBeenCalledWith(expect.objectContaining({ type: 'error' }))
+      expect(screen.getByRole('button', { name: /election report \(pdf\)/i })).toBeEnabled()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('re-reads the process and its tallies instead of certifying the election context copies', async () => {
-    pdfToBlob.mockResolvedValue(new Blob(['pdf']))
+    renderReport.mockResolvedValue(new Blob(['pdf']))
     const election = createElection()
     // What the ElectionProvider fetched when the dashboard mounted: it never polls, so by
     // download time these tallies can be arbitrarily old.
@@ -138,10 +138,7 @@ describe('VotingReportPdfButton', () => {
     expect(get).toHaveBeenCalledWith(PROCESS_ID)
     expect(getResults).toHaveBeenCalledWith(PROCESS_ID)
     // The certificate reports the freshly read tallies (7 + 3), not the context's stale 2.
-    expect(pdfSpy.mock.calls[0][0].props.data.votingProcessQuestions[0]).toMatchObject({
-      submittedBallots: '10',
-      choices: [expect.objectContaining({ votes: '7' }), expect.objectContaining({ votes: '3' })],
-    })
+    expect(renderReport.mock.calls[0][0].questions[0]).toMatchObject({ voted: 10, rows: [{ value: 7 }, { value: 3 }] })
 
     createElementSpy.mockRestore()
     createObjectUrlSpy.mockRestore()
@@ -150,7 +147,10 @@ describe('VotingReportPdfButton', () => {
   })
 
   it('renders nothing while the voting process is still ongoing', () => {
-    const ongoingElection = createElection({ questions: [createQuestion({ status: 'ONGOING' })] })
+    const ongoingElection = createElection({
+      questions: [createQuestion({ status: 'ONGOING' })],
+      endDate: '2099-01-02T10:00:00Z',
+    })
 
     render(<VotingReportPdfButton election={ongoingElection} />)
 

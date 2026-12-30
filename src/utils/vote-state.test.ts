@@ -9,6 +9,8 @@ import {
   deriveVoteState,
   draftWarning,
   isLastQuestionLeft,
+  hasFinalResults,
+  isAwaitingResults,
   isSettledQuestion,
   matchesSearch,
   nonTerminalQuestionIds,
@@ -237,6 +239,34 @@ describe('isSettledQuestion', () => {
     const ended = vote(['ENDED', 'CANCELED'], byQuestion)
     expect(deriveVoteState(ended, NOW, new Set())).toBe('closed')
     expect(ended.questions.every((q) => isSettledQuestion(q, { finalResults: true }))).toBe(true)
+  })
+})
+
+describe('hasFinalResults and isAwaitingResults', () => {
+  const tally = { results: { finalResults: true, results: [['3', '1']] } }
+  const at = (process: VotingProcessResponse) => [hasFinalResults(process), isAwaitingResults(process, NOW)]
+  const ended = { ...byQuestion, endDate: '2026-06-14T00:00:00Z' }
+
+  it('goes by the tally that can be read, whatever the stored status still says', () => {
+    expect(at({ ...vote(['ENDED']), questions: [question('ENDED', 0, tally)] })).toEqual([true, false])
+    expect(at({ ...vote(['ONGOING'], ended), questions: [question('ONGOING', 0, tally)] })).toEqual([true, false])
+    expect(at(vote(['RESULTS']))).toEqual([true, false])
+  })
+
+  it('awaits the last question, and never a canceled one', () => {
+    const [done, voided] = [question('ENDED', 0, tally), question('CANCELED', 1)]
+    expect(at({ ...vote([]), questions: [done, question('ENDED', 1)] })).toEqual([false, true])
+    expect(at({ ...vote([]), questions: [done, voided] })).toEqual([true, false])
+    expect(at({ ...vote([]), questions: [voided] })).toEqual([false, false])
+  })
+
+  it('takes a question marked final with no tally as still to come, for its status to settle', () => {
+    const marked = question('ENDED', 0, { results: { finalResults: true } })
+    expect(at({ ...vote([]), questions: [marked] })).toEqual([false, true])
+  })
+
+  it('awaits nothing while people can still vote', () => {
+    expect(at(vote(['ONGOING']))).toEqual([false, false])
   })
 })
 

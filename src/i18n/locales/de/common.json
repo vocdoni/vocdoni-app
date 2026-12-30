@@ -1665,12 +1665,6 @@
         "short": "Anonym",
         "title": "Anonyme Stimmabgabe"
       },
-      "mechanism": {
-        "blind_csp": {
-          "description": "Der Anbieter des Credential-Dienstes hat jede Stimme mit einer blinden Signatur autorisiert: Er hat weder die Stimme noch die Adresse gesehen, die sie abgegeben hat, und speichert daher keine Verknüpfung zwischen einer wählenden Person und ihrer Stimme.",
-          "title": "Blinde Signatur"
-        }
-      },
       "private": {
         "description": "Niemand sieht, wer was gewählt hat, aber eine Stimme könnte sich zu einer wählenden Person zurückverfolgen lassen.",
         "short": "Privat",
@@ -2099,147 +2093,126 @@
     }
   },
   "process_pdf": {
-    "authentication": {
-      "identity_source": "Identitätsdatenquelle",
-      "method": "Authentifizierungsmethode",
-      "two_fa": "Zwei-Faktor-Authentifizierung",
-      "two_fa_disabled": "Deaktiviert: In diesem Abstimmungsprozess wurde keine zusätzliche Identitätsprüfung konfiguriert.",
-      "two_fa_enabled": "Aktiviert: Wählende bestätigen ihre Identität mit einem Einmalcode, der an ihre persönlichen Geräte gesendet wird."
-    },
-    "census": {
-      "counting_basis": "Auszählungsgrundlage",
-      "counting_basis_1p1v": "1 Person, 1 Stimme",
-      "counting_basis_weighted": "Gewichtete Abstimmung",
-      "eligible_voters": "Stimmberechtigte",
-      "eligible_voting_power": "Gesamtes stimmberechtigtes Stimmgewicht",
-      "source": "Teilnehmerlisten-Quelle",
-      "voting_power_used": "Genutztes Stimmgewicht",
-      "weighted_participation": "Gewichtete Beteiligung"
-    },
-    "census_type": {
-      "csp": "CSP-Teilnehmerliste"
-    },
-    "disclaimer": {
-      "bullet_1": "Es stellt keine rechtliche Zertifizierung des Abstimmungsprozesses dar.",
-      "bullet_2": "Es ersetzt keine offiziellen Aufzeichnungen, Protokolle oder behördlichen Meldungen.",
-      "bullet_3": "Alle Daten stammen aus kryptografischen und blockchain-basierten Protokollen.",
-      "bullet_4": "Stimmgeheimniswahrung und Anonymität der Wählenden sind systembedingt gewährleistet.",
-      "bullet_4_private": "Die Wahrung des Stimmgeheimnisses ist systembedingt gewährleistet; Stimmen bleiben einer Wählerkennung zuordenbar.",
-      "paragraph_1": "Dieses Dokument stellt eine technische Zertifizierung dar, die aus systemgenerierten Aufzeichnungen des Vocdoni-Protokolls abgeleitet wurde.",
-      "paragraph_2": "Der technische Dienstleister übernimmt keine Verantwortung für die Richtigkeit der Eingabedaten (z. B. Zusammensetzung der Teilnehmerliste), die rechtliche Auslegung der Ergebnisse oder die Einhaltung geltender gesetzlicher oder regulatorischer Rahmenbedingungen.",
-      "paragraph_3": "Die Verantwortung für die rechtliche Auslegung und Verwendung dieser Zertifizierung liegt ausschließlich bei der anfragenden Organisation.",
-      "title": "Haftungsausschluss"
-    },
-    "document": {
-      "bookmarks": {
-        "general_information": "Technischer Rahmen und allgemeine Informationen",
-        "index": "Inhaltsverzeichnis",
-        "issuer": "Aussteller",
-        "voting_process": "Fragen und Ergebnisse"
-      },
-      "index": {
-        "intro": "Dieser Bericht ist in folgende Abschnitte gegliedert:",
-        "title": "Inhaltsverzeichnis"
-      },
-      "issued_by": "Ausgestellt von Vocdoni (Synergize SL) am {{issue_date}} um {{issue_time}} in seiner Eigenschaft als technischer Dienstleister.",
-      "process_id": "Prozess-ID: {{process_id}}",
-      "sections": {
-        "authentication": "3. Authentifizierung",
-        "general_information": "2. Allgemeine Informationen",
-        "issuer": "7. Aussteller",
-        "turnout_participation": "4. Teilnehmerliste und Beteiligung",
-        "verification": "6. Verifizierung",
-        "voting_process": "5. Fragen und Ergebnisse",
-        "voting_system": "1. Technischer Rahmen"
-      },
-      "title_prefix": "TECHNISCHE ZERTIFIZIERUNG DES DIGITALEN ABSTIMMUNGSPROZESSES"
-    },
     "download": "PDF herunterladen",
     "download_error": "PDF-Bericht konnte nicht erstellt werden",
     "downloading": "PDF wird erstellt",
-    "general": {
-      "actual_end": "Tatsächliches Ende",
-      "actual_end_helper": "Dieser Abstimmungsprozess wurde vor dem konfigurierten Ende beendet, daher wurde nach diesem Zeitpunkt keine Stimme mehr angenommen.",
-      "event_name": "Veranstaltungsname",
-      "network": "Netzwerk",
-      "organization": "Organisation",
-      "process_id": "Prozess-ID",
-      "process_id_helper": "Eindeutiger öffentlicher Bezeichner dieses Abstimmungsprozesses. Mit ihm lässt sich der Prozess in der Abstimmungsinfrastruktur finden und überprüfen.",
-      "results_visibility": "Sichtbarkeit der Ergebnisse",
-      "vote_overwrite": "Stimme ändern",
-      "voting_period_end": "Abstimmungszeitraum (Ende)",
-      "voting_period_start": "Abstimmungszeitraum (Beginn)"
-    },
-    "intro_paragraph_1": "Dieses Dokument stellt eine formelle technische Zertifizierung eines digitalen Abstimmungsprozesses dar, der mit dem Vocdoni-Protokoll durchgeführt wurde. Es liefert eine strukturierte, nachprüfbare und überprüfbare Aufzeichnung der Prozesskonfiguration, der berechtigten Teilnehmenden (Teilnehmerliste), der tatsächlichen Beteiligung und der abschließenden Ergebnisse. Sein Zweck ist es, unabhängigen Prüfenden und autorisierten Dritten die Beurteilung der Integrität, Konsistenz und ordnungsgemäßen Durchführung des Prozesses zu ermöglichen.",
-    "intro_paragraph_2": "Alle relevanten Daten dieses Abstimmungsprozesses wurden in öffentlich prüfbaren Aufzeichnungen im Vocdoni-Netzwerk erfasst und verankert. Diese Aufzeichnungen gewährleisten Transparenz, Unveränderlichkeit und durchgängige Nachvollziehbarkeit, während die Anonymität der Wählenden und die Vertraulichkeit der Stimmzettel durch kryptografische Mechanismen geschützt werden.",
-    "intro_paragraph_3": "Diese Zertifizierung wird ausschließlich vom technischen Dienstleister ausgestellt, um die Korrektheit der Systemausführung und die Integrität der aufgezeichneten Daten zu bestätigen. Sie ersetzt keine rechtliche Zertifizierung, stellt keine dar und behauptet auch keine Konformität mit jurisdiktionsspezifischen gesetzlichen oder regulatorischen Anforderungen.",
-    "issuer": {
-      "issuing_date": "Ausstellungsdatum",
-      "paragraph": "Ausgestellt im Auftrag der organisierenden Einheit in ihrer Eigenschaft als technischer Dienstleister.",
-      "provider": "Anbieter"
-    },
-    "not_available": "Nicht verfügbar",
+    "issued_by": "Ausgestellt von Vocdoni (Synergize SL) · {{date}}, {{time}} ({{zone}})",
+    "issued_on": "Ausstellungsdatum: {{date}}",
+    "page": "Seite {{page}} von {{total}}",
     "pending_results": "Der Bericht ist verfügbar, sobald der Abstimmungsprozess alle Ergebnisse berechnet hat.",
+    "percent": "{{value}} %",
     "results": {
-      "hidden_field": "Verborgen bis zur Veröffentlichung der Endergebnisse"
+      "abstention": "Enthaltung: {{abstentions}} ({{share}}).",
+      "canceled": "Abgebrochene Frage.",
+      "continued": "{{question}} (Fortsetzung)",
+      "empty": "Bei dieser Frage hat niemand abgestimmt.",
+      "option": "Option",
+      "points": "Punkte",
+      "question": "Frage {{number}}",
+      "share_census_weight": "% des Gesamtgewichts",
+      "share_points": "% der Punkte",
+      "share_voters": "% der Wählenden",
+      "share_votes": "% der Stimmen",
+      "share_weight": "% des Gewichts",
+      "shares_note": "„% der Stimmen“: Anteil an den {{picks}} abgegebenen Stimmen; die Summe ergibt 100 %. „% der Wählenden“: Anteil an den {{voters}} Mitgliedern, die bei dieser Frage abgestimmt haben; da jedes mehr als eine Option markieren kann, kann die Summe über 100 % liegen.",
+      "shares_note_unused": "„% der Stimmen“: Anteil an den {{picks}} gezählten Stimmen, ob vergeben oder nicht; die Summe ergibt 100 %. „% der Wählenden“: Anteil an den {{voters}} Mitgliedern, die bei dieser Frage abgestimmt haben; da jedes mehr als eine Option markieren kann, kann die Summe über 100 % liegen.",
+      "title": "Ergebnisse",
+      "total": "Gesamt",
+      "unreadable": "Die Auszählung dieser Frage kann nicht gelesen werden.",
+      "unused_picks": "Nicht vergebene Stimmen",
+      "voted_one": "{{voted}} Mitglied hat abgestimmt.",
+      "voted_other": "{{voted}} Mitglieder haben abgestimmt.",
+      "voted_of_identified_one": "{{voted}} der {{identified}} identifizierten Mitglieder hat abgestimmt ({{share}}).",
+      "voted_of_identified_other": "{{voted}} der {{identified}} identifizierten Mitglieder haben abgestimmt ({{share}}).",
+      "votes": "Stimmen",
+      "weight": "Gewichtete Stimmen",
+      "weight_cast": "Abgegebenes Stimmgewicht: {{cast}} von {{total}} ({{share}} des Gesamtgewichts der Teilnehmerliste).",
+      "weighted_points": "Die Punkte jedes Mitglieds werden mit seinem Stimmgewicht multipliziert."
     },
+    "rule": {
+      "approval_any": "Jedes Mitglied kann beliebig viele Optionen befürworten.",
+      "approval_up_to_one": "Jedes Mitglied kann bis zu {{count, number}} Option befürworten.",
+      "approval_up_to_other": "Jedes Mitglied kann bis zu {{count, number}} Optionen befürworten.",
+      "budget_one": "Jedes Mitglied verteilt {{count, number}} Punkt nach eigenem Ermessen auf die {{options}} Optionen.",
+      "budget_other": "Jedes Mitglied verteilt {{count, number}} Punkte nach eigenem Ermessen auf die {{options}} Optionen.",
+      "budget_open": "Jedes Mitglied verteilt Punkte nach eigenem Ermessen auf die {{options}} Optionen.",
+      "multiple_between": "Jedes Mitglied markiert zwischen {{min}} und {{max}} Optionen.",
+      "multiple_exact_one": "Jedes Mitglied markiert {{count, number}} Option.",
+      "multiple_exact_other": "Jedes Mitglied markiert {{count, number}} Optionen.",
+      "multiple_up_to_one": "Jedes Mitglied kann bis zu {{count, number}} Option markieren.",
+      "multiple_up_to_other": "Jedes Mitglied kann bis zu {{count, number}} Optionen markieren.",
+      "quadratic_one": "Jedes Mitglied verteilt {{count, number}} Credit auf die {{options}} Optionen. Jede weitere Stimme für dieselbe Option kostet mehr Credits.",
+      "quadratic_other": "Jedes Mitglied verteilt {{count, number}} Credits auf die {{options}} Optionen. Jede weitere Stimme für dieselbe Option kostet mehr Credits.",
+      "quadratic_open": "Jedes Mitglied verteilt Credits auf die {{options}} Optionen. Jede weitere Stimme für dieselbe Option kostet mehr Credits.",
+      "ranked_one": "Jedes Mitglied bringt die {{options}} Optionen in eine Reihenfolge, von der meistgewünschten bis zur am wenigsten gewünschten. Auf jedem Stimmzettel erhält die erste Option {{count, number}} Punkt und jeder folgende Platz einen Punkt weniger.",
+      "ranked_other": "Jedes Mitglied bringt die {{options}} Optionen in eine Reihenfolge, von der meistgewünschten bis zur am wenigsten gewünschten. Auf jedem Stimmzettel erhält die erste Option {{count, number}} Punkte und jeder folgende Platz einen Punkt weniger.",
+      "single": "Jedes Mitglied wählt eine einzige Option."
+    },
+    "scope": {
+      "generated": "Dieses PDF wird beim Herunterladen erzeugt und trägt das darin angegebene Ausstellungsdatum. Es ist weder mit einer elektronischen Signatur noch mit einem elektronischen Siegel versehen.",
+      "issuer": "Vocdoni (Synergize SL) stellt diesen Bericht als technischer Anbieter der Abstimmung aus. Er enthält die Zahlen der endgültigen Auszählung, wie sie auf der Plattform vorliegen.",
+      "legal": "Vocdoni bescheinigt weder die Rechtsgültigkeit der Abstimmung noch die von der Organisation bereitgestellte Teilnehmerliste noch die Einhaltung ihrer Satzung.",
+      "title": "Geltungsbereich"
+    },
+    "signature": {
+      "name": "Vor- und Nachname",
+      "place_date": "Ort und Datum",
+      "role": "Funktion",
+      "sign": "Unterschrift",
+      "title": "Unterschrift der Organisation"
+    },
+    "summary": {
+      "census_one": "Teilnehmerliste: {{members}} Mitglied.",
+      "census_other": "Teilnehmerliste: {{members}} Mitglieder.",
+      "open": "Abstimmungszeitraum: {{start}} – {{end}} ({{zone}}).",
+      "open_same_day": "Abstimmungszeitraum: {{date}}, {{from}} bis {{to}} ({{zone}}).",
+      "questions_one": "{{questions}} Frage.",
+      "questions_other": "{{questions}} Fragen."
+    },
+    "technical": {
+      "census": "Teilnehmerliste",
+      "census_equal": "Eine Stimme pro Mitglied",
+      "census_weighted": "Gewichtet: Jedes Mitglied stimmt mit seinem eigenen Stimmgewicht ab",
+      "closing": "Ende",
+      "code": "Einmalcode",
+      "code_email": "Einmalcode per E-Mail",
+      "code_sms": "Einmalcode per SMS",
+      "identification": "Identifizierung der Mitglieder",
+      "issued": "Ausstellung des Berichts",
+      "network": "Netzwerk",
+      "no_identification": "Nicht erfasst",
+      "opening": "Beginn",
+      "organization": "Adresse der Organisation",
+      "results_during": "Ergebnisse während der Abstimmung",
+      "results_hidden": "Bis zum Ende verborgen",
+      "results_live": "Live sichtbar",
+      "scheduled_closing": "Geplantes Ende",
+      "title": "Technische Daten",
+      "vote_changes": "Stimmänderung",
+      "vote_changes_allowed_one": "Eine Stimme konnte {{count, number}}-mal geändert werden",
+      "vote_changes_allowed_other": "Eine Stimme konnte bis zu {{count, number}}-mal geändert werden",
+      "vote_changes_none": "Eine abgegebene Stimme konnte nicht mehr geändert werden",
+      "vote_id": "Kennung der Abstimmung"
+    },
+    "title": "Ergebnisbericht",
     "turnout": {
-      "eligible": "Gesamtzahl der berechtigten Teilnehmenden",
-      "participation": "Die Anzahl der abgegebenen Stimmen umfasst nur jene Teilnehmenden, die während des festgelegten Abstimmungszeitraums einen gültigen Stimmzettel eingereicht haben.",
-      "submitted_ballots": "Abgegebene Stimmzettel",
-      "voter_participation": "Wahlbeteiligung",
-      "weighted_participation": "Abgegebene Stimmzettel zählen die teilnehmenden Wählenden. Gewichtete Gesamtergebnisse zählen das für jede Antwort erfasste Stimmgewicht."
+      "absent": "Nicht teilgenommen",
+      "census": "Mitglieder auf der Liste",
+      "note": "Ein Mitglied nimmt teil, sobald es sich auf der Abstimmungsseite identifiziert, auch wenn es danach nicht abstimmt. Die Enthaltung bei jeder Frage erfasst die Mitglieder, die sich vor deren Schließung identifiziert und dort nicht abgestimmt haben.",
+      "of_census": "der Teilnehmerliste",
+      "title": "Beteiligung",
+      "took_part": "Teilgenommen",
+      "total_weight": "Gesamtgewicht der Teilnehmerliste",
+      "unknown_note": "Für diese Abstimmung gibt es keine vollständige Zählung der identifizierten Mitglieder, daher wird keine Beteiligung angegeben. Bei jeder Frage steht, wie viele Mitglieder abgestimmt haben."
     },
     "verification": {
-      "explorer": "Verifizierungs-Explorer",
-      "paragraph": "Alle Prozessdaten wurden in einer blockchain-basierten Infrastruktur gespeichert und können über den folgenden öffentlichen Explorer unabhängig überprüft werden:",
-      "procedure_title": "Verifizierungsverfahren",
-      "question_n": "Frage {{number}}",
-      "step_1": "Öffne den Link zum Verifizierungs-Explorer. Diese Seite enthält das öffentliche technische Protokoll des Abstimmungsprozesses.",
-      "step_2": "Prüfe, ob die Prozess-ID im Explorer mit der Prozess-ID in diesem Bericht übereinstimmt. Dies bestätigt, dass sich beide Dokumente auf denselben Abstimmungsprozess beziehen.",
-      "step_4": "Prüfe, ob die Anzahl der erfassten Stimmzettel mit den in diesem Bericht angezeigten Beteiligungsdaten übereinstimmt.",
-      "step_5": "Vergleiche das abschließende Auszählungsergebnis im Explorer mit den Stimmzahl- oder gewichteten Stimmgewicht-Ergebnissen in diesem Bericht.",
-      "step_6": "Für eine tiefere technische Prüfung kann ein Prüfer die öffentlichen Aufzeichnungen im Detail einsehen oder die Auszählung neu berechnen, um sicherzustellen, dass die erfassten Stimmzettel und Endergebnisse übereinstimmen."
+      "intro": "Jede Frage ist ein eigener Abstimmungsprozess, der in der Vocdoni-Blockchain verzeichnet ist und eine öffentliche Seite im Explorer hat. Zur Überprüfung des Ergebnisses den Link öffnen oder den QR-Code scannen und die Zahl der Stimmen sowie die Auszählung mit den Angaben in diesem Bericht vergleichen.",
+      "no_explorer": "Dieses Netzwerk hat keinen öffentlichen Explorer.",
+      "title": "Überprüfung"
     },
-    "vote_overwrite_disabled": "Deaktiviert",
-    "vote_overwrite_enabled": "Aktiviert, bis zu {{votes}} Stimmänderungen pro Wählendem",
+    "vote_id": "Abstimmung {{id}}",
     "voting_process": {
-      "card": {
-        "abstain": "Enthalten",
-        "abstentions": "Identifiziert, nicht beantwortet",
-        "blank_votes": "Leere Stimmen",
-        "item": "Stimmen gesamt",
-        "option": "Option",
-        "outcome_label": "Abstimmungsmethode",
-        "participation_short": "{{votes}} Stimmen",
-        "results": "Ergebnisse:",
-        "share_cast_power": "Anteil am genutzten Stimmgewicht",
-        "share_eligible_power": "Anteil am berechtigten Stimmgewicht",
-        "share_votes": "Stimmenanteil",
-        "submitted_ballots_short": "{{ballots}} Stimmzettel",
-        "votes": "Stimmen",
-        "voting_power": "Stimmgewicht",
-        "voting_power_short": "{{power}} Stimmgewicht",
-        "voting_power_used": "Genutztes Stimmgewicht",
-        "weighted_method": "{{base}} mit gewichteter Abstimmung"
-      },
-      "intro_one": "Der Abstimmungsprozess {{process_name}} bestand aus 1 Frage.",
-      "intro_other": "Der Abstimmungsprozess {{process_name}} bestand aus {{count}} Fragen.",
       "results_hidden": "Ergebnisse werden erst nach Abschluss der endgültigen Ergebnisphase angezeigt."
-    },
-    "voting_system": {
-      "bullet_1": "Ein öffentliches Protokoll der Abstimmungsprozess-Konfiguration",
-      "bullet_2": "Eine Teilnehmerlisten-Referenz, die die Teilnehmerliste identifiziert, ohne personenbezogene Daten der Wählenden preiszugeben",
-      "bullet_3": "Kryptografische Mechanismen zum Schutz des Stimmgeheimnisses und der Privatsphäre der Wählenden",
-      "bullet_4": "Erfasste Beteiligungs- und Ergebnisdaten, die unabhängig überprüft werden können",
-      "bullet_5": "Manipulationssichere Aufzeichnungen in blockchain-basierter Infrastruktur",
-      "bullet_6": "Endergebnisse, die mit den öffentlichen Verifizierungsdaten verglichen werden können",
-      "executed_on": "Der Prozess {{voting_process}} wurde auf der {{blockchain_network}}-Infrastruktur ausgeführt.",
-      "guarantee_lead": "Das Vocdoni-Protokoll stärkt das Vertrauen in den Abstimmungsprozess durch:",
-      "paragraph_1": "Der Abstimmungsprozess wurde mit dem Vocdoni-Protokoll durchgeführt, einem digitalen Abstimmungsprotokoll, das Abstimmungsprozesse mit starken Integritätsgarantien erstellt, ausführt, erfasst und nachprüfbar macht.",
-      "paragraph_2": "Wenn ein Abstimmungsprozess erstellt wird, wird seine Konfiguration vor Beginn der Abstimmung in der Blockchain erfasst – so entsteht ein öffentliches und prüfbares Protokoll der geplanten Durchführung. Dies umfasst den Abstimmungszeitraum, die Abstimmungsmethode, die berechtigten Teilnehmenden, die Fragen sowie die Regeln zur Ergebnisermittlung. Die Teilnehmerliste legt fest, wer an der Abstimmung teilnehmen darf, und schützt dabei die Privatsphäre der einzelnen Wählenden.",
-      "paragraph_3": "Während des Abstimmungszeitraums authentifizieren sich berechtigte Wählende entsprechend der konfigurierten Methode und geben ihre Stimmzettel über das Abstimmungssystem ab. Das Protokoll ist so konzipiert, dass der Prozess von Anfang bis Ende nachvollziehbar ist.",
-      "paragraph_4": "Nach Abschluss des Abstimmungsprozesses werden die Endergebnisse und die relevanten Prozessaufzeichnungen in der Blockchain verankert. Dadurch ist der Prozess prüfbar, und der veröffentlichte Bericht kann mit den öffentlichen technischen Aufzeichnungen verglichen werden."
     }
   },
   "profile": {
@@ -2256,8 +2229,7 @@
   "remove_avatar": "Avatar entfernen",
   "reset_password_button": "Passwort zurücksetzen",
   "results_state": {
-    "hidden_until_end": "Verborgen bis zum Ende",
-    "live_results": "Live-Ergebnisse"
+    "hidden_until_end": "Verborgen bis zum Ende"
   },
   "role": {
     "full_access": {
@@ -2811,7 +2783,6 @@
       "lead": "Das sind die Fragen dieser Abstimmung."
     }
   },
-  "voter_anonymity": "Anonymität der Wählenden",
   "voter_auth": {
     "anonymity": "Anonymität der Stimmabgabe: {{ mode }}",
     "button": {

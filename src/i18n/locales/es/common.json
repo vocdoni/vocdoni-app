@@ -1768,12 +1768,6 @@
         "short": "Anónimo",
         "title": "Voto anónimo"
       },
-      "mechanism": {
-        "blind_csp": {
-          "description": "El proveedor del servicio de credenciales autorizó cada voto con una firma ciega: nunca vio el voto ni la dirección que lo emitió, por lo que no guarda ningún vínculo entre un votante y su voto.",
-          "title": "Firma ciega"
-        }
-      },
       "private": {
         "description": "Nadie ve quién ha votado qué, pero un voto aún podría rastrearse hasta un votante.",
         "short": "Privado",
@@ -2214,148 +2208,137 @@
     }
   },
   "process_pdf": {
-    "authentication": {
-      "identity_source": "Credenciales requeridas del votante",
-      "method": "Método de autenticación",
-      "two_fa": "Comprobación adicional de identidad",
-      "two_fa_disabled": "Desactivada: no se ha configurado ninguna comprobación adicional de identidad en este proceso de votación",
-      "two_fa_enabled": "Activada: los votantes confirman su identidad con un código de un solo uso enviado a sus dispositivos personales."
-    },
-    "census": {
-      "counting_basis": "Base de recuento",
-      "counting_basis_1p1v": "1 persona, 1 voto",
-      "counting_basis_weighted": "Voto ponderado",
-      "eligible_voters": "Votantes elegibles",
-      "eligible_voting_power": "Poder de voto elegible total",
-      "source": "Origen del censo",
-      "voting_power_used": "Poder de voto utilizado",
-      "weighted_participation": "Participación ponderada"
-    },
-    "census_type": {
-      "csp": "Censo de credenciales de la base de miembros"
-    },
-    "disclaimer": {
-      "bullet_1": "No constituye una certificación legal del proceso de votación.",
-      "bullet_2": "No sustituye los registros oficiales, actas o presentaciones regulatorias.",
-      "bullet_3": "Todos los datos proceden de registros criptográficos y basados en blockchain.",
-      "bullet_4": "El secreto del voto y el anonimato del votante se preservan por diseño.",
-      "bullet_4_private": "El secreto del voto se preserva por diseño; los votos siguen siendo vinculables a un identificador de votante.",
-      "paragraph_1": "Este documento constituye una certificación técnica derivada de datos registrados en la infraestructura de Vocdoni.",
-      "paragraph_2": "El proveedor técnico no asume responsabilidad por los datos proporcionados por la organización, incluida la composición del censo, los pesos de voto, la interpretación legal de los resultados o el cumplimiento de los marcos legales o regulatorios aplicables.",
-      "paragraph_3": "La responsabilidad sobre la interpretación legal y el uso de esta certificación recae exclusivamente en la organización solicitante.",
-      "title": "Aviso legal"
-    },
-    "document": {
-      "bookmarks": {
-        "general_information": "Marco técnico e información general",
-        "index": "Índice",
-        "issuer": "Emisor",
-        "voting_process": "Preguntas y resultados"
-      },
-      "index": {
-        "intro": "Este informe está organizado en las siguientes secciones:",
-        "title": "Índice"
-      },
-      "issued_by": "Emitido por Vocdoni (Synergize SL) el {{issue_date}} a las {{issue_time}}, en su calidad de proveedor técnico.",
-      "process_id": "ID del proceso: {{process_id}}",
-      "sections": {
-        "authentication": "3. Autenticación",
-        "general_information": "2. Información general",
-        "issuer": "7. Emisor",
-        "turnout_participation": "4. Censo y participación",
-        "verification": "6. Verificación",
-        "voting_process": "5. Preguntas y resultados",
-        "voting_system": "1. Marco técnico"
-      },
-      "title_prefix": "CERTIFICACIÓN TÉCNICA DEL PROCESO DE VOTACIÓN DIGITAL"
-    },
     "download": "Informe electoral (PDF)",
     "download_error": "No se ha podido generar el informe PDF",
     "downloading": "Generando PDF",
-    "general": {
-      "actual_end": "Finalización real",
-      "actual_end_helper": "Este proceso de votación se finalizó antes de la fecha configurada, por lo que no se aceptó ningún voto después de esta hora.",
-      "event_name": "Nombre del evento",
-      "network": "Infraestructura",
-      "organization": "Organización",
-      "process_id": "ID del proceso",
-      "process_id_helper": "Identificador público único de este proceso de votación. Se puede utilizar para encontrar y verificar el proceso en la infraestructura de votación.",
-      "results_visibility": "Visibilidad de los resultados",
-      "vote_overwrite": "Sobrescritura del voto",
-      "voting_period_end": "Periodo de votación (fin)",
-      "voting_period_start": "Periodo de votación (inicio)"
-    },
-    "intro_paragraph_1": "Este documento constituye una certificación técnica formal de un proceso de votación digital realizado con el Protocolo Vocdoni. Establece un registro estructurado, verificable y auditable de la configuración del proceso, el conjunto de participantes elegibles (censo electoral), la participación, y los resultados finales (recuento). Su propósito es permitir que auditores independientes y terceros autorizados evalúen la integridad, coherencia y correcta ejecución del proceso.",
-    "intro_paragraph_2": "Todos los datos relevantes asociados a este proceso de votación han sido registrados y anclados en registros públicamente auditables mediante el Protocolo Vocdoni. Estos registros garantizan transparencia, inmutabilidad y verificabilidad de extremo a extremo, preservando al mismo tiempo el anonimato del votante y la confidencialidad de la papeleta mediante mecanismos criptográficos.",
-    "intro_paragraph_3": "Esta certificación la emite exclusivamente el proveedor técnico para acreditar la correcta ejecución del sistema y la integridad de los datos registrados. No sustituye ni reemplaza ninguna certificación legal ni afirma el cumplimiento de requisitos legales o normativos específicos de una jurisdicción.",
-    "issuer": {
-      "issuing_date": "Fecha de emisión",
-      "paragraph": "Emitido en nombre de la entidad organizadora en su calidad de proveedor técnico.",
-      "provider": "Vocdoni"
-    },
-    "not_available": "No disponible",
+    "issued_by": "Emitido por Vocdoni (Synergize SL) · {{date}}, {{time}} ({{zone}})",
+    "issued_on": "Fecha de emisión: {{date}}",
+    "page": "Página {{page}} de {{total}}",
     "pending_results": "El informe estará disponible cuando el proceso de votación haya calculado todos sus resultados.",
+    "percent": "{{value}}%",
     "results": {
-      "hidden_field": "Oculto hasta los resultados finales"
+      "abstention": "Abstención: {{abstentions}} ({{share}}).",
+      "canceled": "Pregunta anulada.",
+      "continued": "{{question}} (continuación)",
+      "empty": "Nadie ha votado esta pregunta.",
+      "option": "Opción",
+      "points": "Puntos",
+      "question": "Pregunta {{number}}",
+      "share_census_weight": "% del peso del censo",
+      "share_points": "% de los puntos",
+      "share_voters": "% de los votantes",
+      "share_votes": "% de los votos",
+      "share_weight": "% del peso emitido",
+      "shares_note": "«% de los votos»: sobre los {{picks}} votos emitidos; suma el 100%. «% de los votantes»: sobre los {{voters}} miembros que han votado la pregunta; como cada uno puede marcar más de una opción, puede sumar más del 100%.",
+      "shares_note_unused": "«% de los votos»: sobre las {{picks}} opciones contadas, marcadas o no; suma el 100%. «% de los votantes»: sobre los {{voters}} miembros que han votado la pregunta; como cada uno puede marcar más de una opción, puede sumar más del 100%.",
+      "title": "Resultados",
+      "total": "Total",
+      "unreadable": "El recuento de esta pregunta no se puede leer.",
+      "unused_picks": "Opciones no marcadas",
+      "voted_one": "Ha votado {{voted}} miembro.",
+      "voted_many": "Han votado {{voted}} miembros.",
+      "voted_other": "Han votado {{voted}} miembros.",
+      "voted_of_identified_one": "Ha votado {{voted}} de los {{identified}} miembros identificados ({{share}}).",
+      "voted_of_identified_many": "Han votado {{voted}} de los {{identified}} miembros identificados ({{share}}).",
+      "voted_of_identified_other": "Han votado {{voted}} de los {{identified}} miembros identificados ({{share}}).",
+      "votes": "Votos",
+      "weight": "Votos ponderados",
+      "weight_cast": "Peso del voto emitido: {{cast}} de {{total}} ({{share}} del peso del censo).",
+      "weighted_points": "Los puntos de cada miembro se multiplican por su peso."
     },
+    "rule": {
+      "approval_any": "Cada miembro puede aprobar todas las opciones que quiera.",
+      "approval_up_to_one": "Cada miembro puede aprobar hasta {{count, number}} opción.",
+      "approval_up_to_many": "Cada miembro puede aprobar hasta {{count, number}} opciones.",
+      "approval_up_to_other": "Cada miembro puede aprobar hasta {{count, number}} opciones.",
+      "budget_one": "Cada miembro reparte {{count, number}} punto entre las {{options}} opciones, como quiera.",
+      "budget_many": "Cada miembro reparte {{count, number}} puntos entre las {{options}} opciones, como quiera.",
+      "budget_other": "Cada miembro reparte {{count, number}} puntos entre las {{options}} opciones, como quiera.",
+      "budget_open": "Cada miembro reparte puntos entre las {{options}} opciones, como quiera.",
+      "multiple_between": "Cada miembro marca entre {{min}} y {{max}} opciones.",
+      "multiple_exact_one": "Cada miembro marca {{count, number}} opción.",
+      "multiple_exact_many": "Cada miembro marca {{count, number}} opciones.",
+      "multiple_exact_other": "Cada miembro marca {{count, number}} opciones.",
+      "multiple_up_to_one": "Cada miembro puede marcar hasta {{count, number}} opción.",
+      "multiple_up_to_many": "Cada miembro puede marcar hasta {{count, number}} opciones.",
+      "multiple_up_to_other": "Cada miembro puede marcar hasta {{count, number}} opciones.",
+      "quadratic_one": "Cada miembro reparte {{count, number}} crédito entre las {{options}} opciones. Cada voto de más a la misma opción cuesta más créditos.",
+      "quadratic_many": "Cada miembro reparte {{count, number}} créditos entre las {{options}} opciones. Cada voto de más a la misma opción cuesta más créditos.",
+      "quadratic_other": "Cada miembro reparte {{count, number}} créditos entre las {{options}} opciones. Cada voto de más a la misma opción cuesta más créditos.",
+      "quadratic_open": "Cada miembro reparte créditos entre las {{options}} opciones. Cada voto de más a la misma opción cuesta más créditos.",
+      "ranked_one": "Cada miembro ordena las {{options}} opciones, de la que quiere primero a la que quiere última. En cada papeleta, la primera opción recibe {{count, number}} punto y cada posición siguiente, un punto menos.",
+      "ranked_many": "Cada miembro ordena las {{options}} opciones, de la que quiere primero a la que quiere última. En cada papeleta, la primera opción recibe {{count, number}} puntos y cada posición siguiente, un punto menos.",
+      "ranked_other": "Cada miembro ordena las {{options}} opciones, de la que quiere primero a la que quiere última. En cada papeleta, la primera opción recibe {{count, number}} puntos y cada posición siguiente, un punto menos.",
+      "single": "Cada miembro elige una sola opción."
+    },
+    "scope": {
+      "generated": "Este PDF se genera en el momento de descargarlo, con la fecha de emisión que consta en él. No lleva firma ni sello electrónico.",
+      "issuer": "Vocdoni (Synergize SL) emite este informe como proveedor técnico de la votación. En él constan las cifras del recuento final tal como figuran en la plataforma.",
+      "legal": "Vocdoni no certifica la validez legal de la votación, ni el censo que la organización ha aportado, ni el cumplimiento de sus estatutos.",
+      "title": "Alcance"
+    },
+    "signature": {
+      "name": "Nombre y apellidos",
+      "place_date": "Lugar y fecha",
+      "role": "Cargo",
+      "sign": "Firma",
+      "title": "Firma de la organización"
+    },
+    "summary": {
+      "census_one": "Censo: {{members}} miembro.",
+      "census_many": "Censo: {{members}} miembros.",
+      "census_other": "Censo: {{members}} miembros.",
+      "open": "Votación abierta: {{start}} – {{end}} ({{zone}}).",
+      "open_same_day": "Votación abierta: {{date}}, de {{from}} a {{to}} ({{zone}}).",
+      "questions_one": "{{questions}} pregunta.",
+      "questions_many": "{{questions}} preguntas.",
+      "questions_other": "{{questions}} preguntas."
+    },
+    "technical": {
+      "census": "Censo",
+      "census_equal": "Un voto por miembro",
+      "census_weighted": "Ponderado: cada miembro vota con su peso",
+      "closing": "Cierre",
+      "code": "Código de un solo uso",
+      "code_email": "Código de un solo uso enviado por correo electrónico",
+      "code_sms": "Código de un solo uso enviado por SMS",
+      "identification": "Identificación de los miembros",
+      "issued": "Emisión del informe",
+      "network": "Red",
+      "no_identification": "No consta",
+      "opening": "Apertura",
+      "organization": "Dirección de la organización",
+      "results_during": "Resultados durante la votación",
+      "results_hidden": "Ocultos hasta el cierre",
+      "results_live": "Visibles en directo",
+      "scheduled_closing": "Cierre previsto",
+      "title": "Datos técnicos",
+      "vote_changes": "Cambio de voto",
+      "vote_changes_allowed_one": "Se podía cambiar {{count, number}} vez",
+      "vote_changes_allowed_many": "Se podía cambiar hasta {{count, number}} veces",
+      "vote_changes_allowed_other": "Se podía cambiar hasta {{count, number}} veces",
+      "vote_changes_none": "No se podía cambiar el voto una vez emitido",
+      "vote_id": "Identificador de la votación"
+    },
+    "title": "Informe de resultados",
     "turnout": {
-      "eligible": "Número total de participantes elegibles",
-      "participation": "El número de votos emitidos refleja solo a aquellos participantes que enviaron efectivamente una papeleta válida durante el periodo de votación definido.",
-      "submitted_ballots": "Papeletas enviadas",
-      "voter_participation": "Participación de votantes",
-      "weighted_participation": "Las papeletas enviadas cuentan a los votantes que participaron. Los totales ponderados de resultados cuentan el poder de voto registrado para cada respuesta."
+      "absent": "No han participado",
+      "census": "Miembros del censo",
+      "note": "Un miembro participa cuando se identifica en la página de votación, aunque después no vote. La abstención de cada pregunta cuenta los miembros que se habían identificado antes de su cierre y no la han votado.",
+      "of_census": "del censo",
+      "title": "Participación",
+      "took_part": "Han participado",
+      "total_weight": "Peso total del censo",
+      "unknown_note": "No hay un recuento completo de los miembros que se identificaron en esta votación, por lo que no se indica la participación. Cada pregunta indica cuántos miembros han votado."
     },
     "verification": {
-      "explorer": "Ver en el explorador de verificación",
-      "paragraph": "Todos los datos del proceso han quedado registrados en una infraestructura basada en blockchain y pueden verificarse de forma independiente a través del siguiente explorador público:",
-      "procedure_title": "Procedimiento de verificación",
-      "question_n": "Pregunta {{number}}",
-      "step_1": "Abre el enlace del explorador de verificación de cada pregunta. Cada página contiene el registro técnico público de esa parte del proceso de votación.",
-      "step_2": "Comprueba que cada página enlazada muestra la misma pregunta y las mismas opciones que este informe. Esto confirma que el informe hace referencia a los mismos procesos de votación registrados en la blockchain.",
-      "step_4": "Comprueba que el número de papeletas registradas coincide con los datos de participación que se muestran en este informe.",
-      "step_5": "Compara el recuento final del explorador con los resultados por número de papeletas o por poder de voto ponderado que se muestran en este informe.",
-      "step_6": "Para una auditoría técnica más profunda, un auditor puede inspeccionar los registros públicos con más detalle o recalcular el recuento para confirmar que las papeletas registradas y los resultados finales son coherentes."
+      "intro": "Cada pregunta es un proceso de votación propio, registrado en la cadena de bloques de Vocdoni, con una página pública en el Explorer. Para comprobar su resultado, abre el enlace o escanea el código QR y compara el número de votos y el recuento con los de este informe.",
+      "no_explorer": "Esta red no tiene ningún explorador público.",
+      "title": "Verificación"
     },
-    "vote_overwrite_disabled": "Desactivada",
-    "vote_overwrite_enabled": "Activada, hasta {{votes}} sobrescrituras de voto por votante",
+    "vote_id": "Votación {{id}}",
     "voting_process": {
-      "card": {
-        "abstain": "Abstención",
-        "abstentions": "Identificados sin responder",
-        "blank_votes": "Votos en blanco",
-        "item": "Total de votos",
-        "option": "Opción",
-        "outcome_label": "Método de votación",
-        "participation_short": "{{votes}} votos",
-        "results": "Resultados:",
-        "share_cast_power": "Porcentaje del poder emitido",
-        "share_eligible_power": "Porcentaje del poder elegible",
-        "share_votes": "Porcentaje de votos",
-        "submitted_ballots_short": "{{ballots}} papeletas",
-        "votes": "Votos",
-        "voting_power": "Poder de voto",
-        "voting_power_short": "{{power}} de poder de voto",
-        "voting_power_used": "Poder de voto utilizado",
-        "weighted_method": "{{base}} con voto ponderado"
-      },
-      "intro_one": "El proceso de votación {{process_name}} consistió en 1 pregunta.",
-      "intro_many": "El proceso de votación {{process_name}} consistió en {{count}} preguntas.",
-      "intro_other": "El proceso de votación {{process_name}} consistió en {{count}} preguntas.",
       "results_hidden": "Los resultados están ocultos hasta que el proceso llegue a la fase de resultados finales."
-    },
-    "voting_system": {
-      "bullet_1": "Un registro público de la configuración del proceso de votación",
-      "bullet_2": "Una referencia del censo que identifica la lista de votantes elegibles sin revelar datos personales de los votantes",
-      "bullet_3": "Mecanismos criptográficos que protegen el secreto de la papeleta y la privacidad del votante",
-      "bullet_4": "Datos registrados de participación y resultados que pueden comprobarse de forma independiente",
-      "bullet_5": "Registros resistentes a manipulaciones anclados en una infraestructura basada en blockchain",
-      "bullet_6": "Resultados finales que pueden compararse con los datos públicos de verificación",
-      "executed_on": "El proceso {{voting_process}} se ejecutó sobre la infraestructura {{blockchain_network}}.",
-      "guarantee_lead": "El Protocolo Vocdoni aumenta la confianza en el proceso de votación proporcionando:",
-      "paragraph_1": "El proceso de votación se llevó a cabo mediante el Protocolo Vocdoni, un protocolo de votación digital diseñado para crear, ejecutar, registrar y verificar procesos de votación con sólidas garantías de integridad.",
-      "paragraph_2": "Cuando se crea un proceso de votación, su configuración se registra en la blockchain antes de que comience la votación, creando un registro público y auditable de cómo está previsto que funcione el proceso. Esto incluye el periodo de votación, el método de votación, el conjunto de participantes elegibles, las preguntas y las reglas que determinan cómo se cuentan los resultados. El censo define quién puede participar en el proceso, preservando la privacidad de los votantes individuales.",
-      "paragraph_3": "Durante el periodo de votación, los votantes elegibles se autentican según el método configurado y envían sus papeletas a través del sistema de votación. El protocolo está diseñado para que el proceso pueda verificarse de extremo a extremo.",
-      "paragraph_4": "Una vez completado el proceso de votación, los resultados finales y los registros relevantes del proceso quedan anclados en la blockchain. Esto hace que el proceso sea auditable y ayuda a garantizar que el informe publicado pueda compararse con registros técnicos públicos."
     }
   },
   "profile": {
@@ -2372,8 +2355,7 @@
   "remove_avatar": "Eliminar avatar",
   "reset_password_button": "Restablecer contraseña",
   "results_state": {
-    "hidden_until_end": "Ocultos hasta el final",
-    "live_results": "Resultados en directo"
+    "hidden_until_end": "Ocultos hasta el final"
   },
   "role": {
     "full_access": {
@@ -2956,7 +2938,6 @@
       "lead": "Estas son las preguntas de esta votación."
     }
   },
-  "voter_anonymity": "Anonimato del votante",
   "voter_auth": {
     "anonymity": "Anonimato del voto: {{ mode }}",
     "button": {

@@ -34,5 +34,6 @@ describe('VotingReportPdf integration', () => {
     createObjectUrlSpy.mockRestore()
     revokeObjectUrlSpy.mockRestore()
     clickSpy.mockRestore()
-  })
+    // Drawing a real PDF outlasts the default 5 s when the whole suite runs in parallel.
+  }, 15_000)
 })

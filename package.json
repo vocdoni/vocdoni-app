@@ -35,7 +35,6 @@
     "@vocdoni/ballot": "^1.7.1",
     "@vocdoni/react-components": "^4.7.0",
     "@vocdoni/react-providers": "^4.6.0",
-    "buffer": "^6.0.3",
     "chakra-react-select": "^6.1.1",
     "country-flag-emoji-json": "^2.0.0",
     "crisp-sdk-web": "^1.0.27",
@@ -59,6 +58,7 @@
     "react-router-dom": "^7.18.5",
     "remark-gfm": "^4.0.1",
     "stylis": "4.2.0",
+    "uqr": "0.1.2",
     "vike": "^0.4.258",
     "vike-react": "^0.6.21",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
@@ -73,6 +73,7 @@
     "build": "vite build",
     "serve:ssr": "NODE_ENV=production node server/index.mjs",
     "chakra:typegen": "chakra typegen ./src/theme/system.ts --tsconfig ./tsconfig.paths.json",
+    "report:fonts": "node scripts/report-fonts.mjs",
     "og:generate": "node scripts/og/generate.mjs",
     "lint": "tsc && tsc -p e2e && prettier --check src e2e && knip",
     "lint:fix": "prettier --write src e2e",

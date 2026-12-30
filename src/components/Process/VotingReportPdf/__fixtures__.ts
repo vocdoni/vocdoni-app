@@ -5,7 +5,6 @@ import type {
   VotingProcessQuestionResults,
   VotingProcessResultsResponse,
 } from '@vocdoni/api-types'
-import { isValidElement, type ReactNode } from 'react'
 
 export const PROCESS_ID = '6a3cfc6b3af4e390f5f79291'
 
@@ -67,30 +66,3 @@ export const createResults = (overrides: Partial<VotingProcessResultsResponse> =
   questions: [createQuestionResults()],
   ...overrides,
 })
-
-export const translate = ((key: string, options?: Record<string, unknown> & { defaultValue?: string }) => {
-  let value = options?.defaultValue ?? key
-
-  Object.entries(options ?? {}).forEach(([name, replacement]) => {
-    value = value.replace(`{{${name}}}`, String(replacement))
-  })
-
-  return value
-}) as never
-
-export const collectTextContent = (node: ReactNode): string[] => {
-  if (node === null || typeof node === 'undefined' || typeof node === 'boolean') return []
-  if (typeof node === 'string' || typeof node === 'number') return [String(node)]
-  if (Array.isArray(node)) return node.flatMap((child) => collectTextContent(child))
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  if (!isValidElement<any>(node)) return []
-
-  const props = node.props
-
-  if (typeof node.type === 'function') {
-    const Component = node.type as (componentProps: typeof props) => ReactNode
-    return collectTextContent(Component(props))
-  }
-
-  return collectTextContent((props as { children?: ReactNode }).children)
-}

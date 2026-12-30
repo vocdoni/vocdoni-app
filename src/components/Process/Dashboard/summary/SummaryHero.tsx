@@ -4,7 +4,7 @@ import { Trans, useTranslation } from 'react-i18next'
 import { CensusRuler } from '~components/ui/CensusRuler'
 import { useVoteText } from '~i18n/use-vote-text'
 import { quantity } from '~utils/numbers'
-import { isSettledQuestion, timeLeft } from '~utils/vote-state'
+import { hasFinalResults, timeLeft } from '~utils/vote-state'
 import type { SummaryModel } from './use-summary-model'
 
 /** A flexible column and the side one: the questions and the cards beside them, on Gestió and Papereta. */
@@ -68,8 +68,8 @@ const useSecondLine = ({ election, state, endDate, now }: SummaryModel): ReactNo
   if (state === 'paused')
     return <Trans i18nKey='votes.summary.line.paused' defaults='The vote is <b>paused</b>.' components={{ b: ink }} />
   if (state === 'closed')
-    // Only once the server has every question over: until then the tally may still change.
-    return election.questions.every((question) => isSettledQuestion(question))
+    // The same rule as the report's: until then the tally may still change, or be hidden.
+    return hasFinalResults(election)
       ? t('votes.summary.idle.ended_final', { defaultValue: 'The results are final and voters can already see them.' })
       : t('votes.summary.idle.ended_counting', { defaultValue: 'The final results are still being counted.' })
   return null

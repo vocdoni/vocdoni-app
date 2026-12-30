@@ -1665,12 +1665,6 @@
         "short": "Anonimoa",
         "title": "Boto anonimoa"
       },
-      "mechanism": {
-        "blind_csp": {
-          "description": "Kredentzial-zerbitzuaren hornitzaileak sinadura itsu baten bidez baimendu zuen boto bakoitza: ez zuen ikusi ez botoa ez hura eman zuen helbidea, eta, beraz, ez du gordetzen boto-emailea eta haren botoa lotzen dituen erregistrorik.",
-          "title": "Sinadura itsua"
-        }
-      },
       "private": {
         "description": "Inork ez du ikusten nork zer bozkatu duen, baina boto bat boto-emaile batekin lotu ahal izango litzateke.",
         "short": "Pribatua",
@@ -2099,147 +2093,126 @@
     }
   },
   "process_pdf": {
-    "authentication": {
-      "identity_source": "Nortasun-datuak eskatuta",
-      "method": "Autentifikazio-metodoa",
-      "two_fa": "Identitatearen egiaztapen gehigarria",
-      "two_fa_disabled": "Desgaituta: ez da identitatearen egiaztapen gehigarririk konfiguratu boto-emate-prozesu honetan",
-      "two_fa_enabled": "Gaituta: boto-emaileek beren nortasuna ziurtatzen dute kode bakarreko mezua bidaltzean haien gailu pertsonaletara."
-    },
-    "census": {
-      "counting_basis": "Zenbaketaren oinarria",
-      "counting_basis_1p1v": "1 pertsona, boto bat",
-      "counting_basis_weighted": "Ponderatutako botazioa",
-      "eligible_voters": "Botoa emateko eskubidea dutenak",
-      "eligible_voting_power": "Guztira boto-pisua",
-      "source": "Erroldaren iturria",
-      "voting_power_used": "Erabilitako boto-pisua",
-      "weighted_participation": "Ponderatutako parte-hartzea"
-    },
-    "census_type": {
-      "csp": "Kideen erroldea"
-    },
-    "disclaimer": {
-      "bullet_1": "Ez du bozketa-prozesuaren legezko ziurtagiria eratzen.",
-      "bullet_2": "Ez ditu ordezkatzen erregistro ofizialak, aktak edo arau-emaileen aurkezpenak.",
-      "bullet_3": "Datu guztiak kriptografikoko eta blockchaineko erregistroetatik datoz.",
-      "bullet_4": "Botoaren sekretua eta boto-emailearen anonimotasuna diseinuz babestuta daude.",
-      "bullet_4_private": "Botoaren sekretua diseinuz babestuta dago; botoak boto-emailearen identifikatzaile batekin lotu daitezke oraindik.",
-      "paragraph_1": "Dokumentu hau Vocdoni Protokoloaren sistemak sortutako erregistroetatik eratorritako ziurtagiri tekniko bat da.",
-      "paragraph_2": "Hornitzaile teknikoak ez du erantzukizunik hartzen sarrera-datuen zehaztasunari (esate baterako, erroldaren osaerari), boto-pisuei, emaitzen interpretazio juridikoari edo aplikatu beharreko esparru juridiko edo arau-emaileen betetzeari buruz.",
-      "paragraph_3": "Ziurtagiri honen interpretazio juridikoaren eta erabileraren erantzukizuna, esklusiboki, eskatzaile den erakundearena da.",
-      "title": "Lege-oharra"
-    },
-    "document": {
-      "bookmarks": {
-        "general_information": "Egitura tekniko eta informazio orokorra",
-        "index": "Indizea",
-        "issuer": "Emilea",
-        "voting_process": "Galderak eta emaitzak"
-      },
-      "index": {
-        "intro": "Txosten hau atal honetan antolatuta dago:",
-        "title": "Indizea"
-      },
-      "issued_by": "Vocdonik (Synergize SL) emana {{issue_date}}(e)an, {{issue_time}}(ean), hornitzaile tekniko gisa.",
-      "process_id": "Prozesuaren IDa: {{process_id}}",
-      "sections": {
-        "authentication": "3. Autentifikazioa",
-        "general_information": "2. Informazio orokorra",
-        "issuer": "7. Igorlea",
-        "turnout_participation": "4. Erroldea eta Parte-hartzea",
-        "verification": "6. Egiaztapena",
-        "voting_process": "5. Galderak eta Emaitzak",
-        "voting_system": "1. Marko Teknikoa"
-      },
-      "title_prefix": "BOZKETA-PROZESU DIGITALAREN ZIURTAGIRI TEKNIKOA"
-    },
     "download": "Hauteskundeen txostena (PDF)",
     "download_error": "Ezin izan da PDF txostena sortu",
     "downloading": "PDFa sortzen",
-    "general": {
-      "actual_end": "Benetako amaiera",
-      "actual_end_helper": "Boto-ematearen prozesu hau konfiguratutako amaiera baino lehen gelditu zen; beraz, ez zen botorik onartu ordu horren ondoren.",
-      "event_name": "Gertaeraren izena",
-      "network": "Azpiegitura",
-      "organization": "Erakundea",
-      "process_id": "Prozesuaren IDa",
-      "process_id_helper": "Bozketa-prozesu honen identifikatzaile publiko bakarra. Prozesua aurkitu eta egiaztatzeko erabil daiteke bozketa-azpiegituran.",
-      "results_visibility": "Emaitzen ikusgaitasuna",
-      "vote_overwrite": "Botoa aldatzea",
-      "voting_period_end": "Bozketa-aldia (amaiera)",
-      "voting_period_start": "Bozketa-aldia (hasiera)"
-    },
-    "intro_paragraph_1": "Dokumentu hau Vocdoni Protokoloarekin egindako bozketa-prozesu digital baten ziurtagiri tekniko formala da. Prozesuaren konfigurazioaren, parte-hartzaile hautagarrien multzoaren (hauteskunde-errolda), benetako parte-hartzearen eta azken emaitzen erregistro egituratu, egiaztagarri eta auditagarri bat ezartzen du. Bere helburua auditore independenteek eta baimendutako hirugarrenek prozesuaren osotasuna, koherentzia eta exekuzio zuzena ebaluatu ahal izatea da.",
-    "intro_paragraph_2": "Bozketa-prozesu honi lotutako datu garrantzitsu guztiak Vocdoni Protokoloaren bidez publikoki auditagarriak diren erregistroetan inskribatu eta ainguratu dira. Erregistro hauek gardentasuna, aldaezintasuna eta muturretik muturrera egiaztagarritasuna bermatzen dute, boto-emailearen anonimotasuna eta bozka-isilpea mekanismo kriptografikoen bidez babestuz.",
-    "intro_paragraph_3": "Ziurtagiri hau hornitzaile teknikoak emana da esklusiboki, sistemaren exekuzio zuzena eta erregistratutako datuen osotasuna egiaztatzeko. Ez du legezko ziurtagiririk ordezkatzen ezta jurisdikzio jakin bateko legezko edo arau-emaile eskakizunen betetzea baieztatzen.",
-    "issuer": {
-      "issuing_date": "Igorpen-data",
-      "paragraph": "Antolatzaile-erakundearen izenean emana, hornitzaile tekniko gisa.",
-      "provider": "Vocdoni"
-    },
-    "not_available": "Ez dago eskuragarri",
+    "issued_by": "Jaulkitzailea: Vocdoni (Synergize SL) · {{date}}, {{time}} ({{zone}})",
+    "issued_on": "Jaulkipen-data: {{date}}",
+    "page": "Orria: {{page}} / {{total}}",
     "pending_results": "Txostena eskuragarri egongo da boto-ematearen prozesuak emaitza guztiak kalkulatu ondoren.",
+    "percent": "%{{value}}",
     "results": {
-      "hidden_field": "Ezkutuan emaitzak iritsi arte"
+      "abstention": "Abstentzioa: {{abstentions}} ({{share}}).",
+      "canceled": "Bertan behera utzitako galdera.",
+      "continued": "{{question}} (jarraipena)",
+      "empty": "Inork ez du galdera honetan bozkatu.",
+      "option": "Aukera",
+      "points": "Puntuak",
+      "question": "{{number}}. galdera",
+      "share_census_weight": "Errolda-pisuaren %",
+      "share_points": "Puntuen %",
+      "share_voters": "Botogileen %",
+      "share_votes": "Botoen %",
+      "share_weight": "Emandako pisuaren %",
+      "shares_note": "«Botoen %»: emandako botoen gainean (guztira {{picks}}); batura %100 da. «Botogileen %»: galderan bozkatu duten kideen gainean (guztira {{voters}}); bakoitzak aukera bat baino gehiago marka dezakeenez, batura %100 baino handiagoa izan daiteke.",
+      "shares_note_unused": "«Botoen %»: zenbatutako aukeren gainean, markatuak zein markatu gabeak (guztira {{picks}}); batura %100 da. «Botogileen %»: galderan bozkatu duten kideen gainean (guztira {{voters}}); bakoitzak aukera bat baino gehiago marka dezakeenez, batura %100 baino handiagoa izan daiteke.",
+      "title": "Emaitzak",
+      "total": "Guztira",
+      "unreadable": "Ezin da galdera honen zenbaketa irakurri.",
+      "unused_picks": "Markatu gabeko aukerak",
+      "voted_one": "{{voted}} kidek bozkatu du.",
+      "voted_other": "{{voted}} kidek bozkatu dute.",
+      "voted_of_identified_one": "Bozkatu du: {{voted}} / {{identified}} kide identifikatu ({{share}}).",
+      "voted_of_identified_other": "Bozkatu dute: {{voted}} / {{identified}} kide identifikatu ({{share}}).",
+      "votes": "Botoak",
+      "weight": "Boto haztatuak",
+      "weight_cast": "Emandako boto-pisua: {{cast}} / {{total}} (errolda-pisuaren {{share}}).",
+      "weighted_points": "Kide bakoitzaren puntuak bere pisuaz biderkatzen dira."
     },
+    "rule": {
+      "approval_any": "Kide bakoitzak nahi adina aukera onar ditzake.",
+      "approval_up_to_one": "Kide bakoitzak gehienez {{count, number}} aukera onar dezake.",
+      "approval_up_to_other": "Kide bakoitzak gehienez {{count, number}} aukera onar ditzake.",
+      "budget_one": "Kide bakoitzak {{count, number}} puntu banatzen du {{options}} aukeren artean, nahi duen moduan.",
+      "budget_other": "Kide bakoitzak {{count, number}} puntu banatzen ditu {{options}} aukeren artean, nahi duen moduan.",
+      "budget_open": "Kide bakoitzak puntuak banatzen ditu {{options}} aukeren artean, nahi duen moduan.",
+      "multiple_between": "Kide bakoitzak {{min}} eta {{max}} aukera artean markatzen ditu.",
+      "multiple_exact_one": "Kide bakoitzak {{count, number}} aukera markatzen du.",
+      "multiple_exact_other": "Kide bakoitzak {{count, number}} aukera markatzen ditu.",
+      "multiple_up_to_one": "Kide bakoitzak gehienez {{count, number}} aukera marka dezake.",
+      "multiple_up_to_other": "Kide bakoitzak gehienez {{count, number}} aukera marka ditzake.",
+      "quadratic_one": "Kide bakoitzak {{count, number}} kreditu banatzen du {{options}} aukeren artean. Aukera berari emandako boto gehigarri bakoitzak kreditu gehiago kostatzen du.",
+      "quadratic_other": "Kide bakoitzak {{count, number}} kreditu banatzen ditu {{options}} aukeren artean. Aukera berari emandako boto gehigarri bakoitzak kreditu gehiago kostatzen du.",
+      "quadratic_open": "Kide bakoitzak kredituak banatzen ditu {{options}} aukeren artean. Aukera berari emandako boto gehigarri bakoitzak kreditu gehiago kostatzen du.",
+      "ranked_one": "Kide bakoitzak {{options}} aukerak ordenatzen ditu, gehien nahi duenetik gutxien nahi duenera. Boto-paper bakoitzean, lehen aukerak {{count, number}} puntu jasotzen du, eta hurrengo postu bakoitzak, aurrekoak baino puntu bat gutxiago.",
+      "ranked_other": "Kide bakoitzak {{options}} aukerak ordenatzen ditu, gehien nahi duenetik gutxien nahi duenera. Boto-paper bakoitzean, lehen aukerak {{count, number}} puntu jasotzen ditu, eta hurrengo postu bakoitzak, aurrekoak baino puntu bat gutxiago.",
+      "single": "Kide bakoitzak aukera bakarra hautatzen du."
+    },
+    "scope": {
+      "generated": "PDF hau deskargatzen den unean sortzen da, bertan ageri den jaulkipen-datarekin. Ez darama sinadura elektronikorik, ez zigilu elektronikorik.",
+      "issuer": "Vocdoni-k (Synergize SL) bozketaren hornitzaile tekniko gisa jaulkitzen du txosten hau. Bertan, behin betiko zenbaketaren zifrak jasotzen dira, plataforman ageri diren bezala.",
+      "legal": "Vocdoni-k ez du ziurtatzen bozketaren legezko baliozkotasuna, ez erakundeak emandako errolda, ezta erakundearen estatutuak bete direnik ere.",
+      "title": "Irismena"
+    },
+    "signature": {
+      "name": "Izen-abizenak",
+      "place_date": "Lekua eta data",
+      "role": "Kargua",
+      "sign": "Sinadura",
+      "title": "Erakundearen sinadura"
+    },
+    "summary": {
+      "census_one": "Errolda: {{members}} kide.",
+      "census_other": "Errolda: {{members}} kide.",
+      "open": "Bozketa irekita: {{start}} – {{end}} ({{zone}}).",
+      "open_same_day": "Bozketa irekita: {{date}}, {{from}} – {{to}} ({{zone}}).",
+      "questions_one": "{{questions}} galdera.",
+      "questions_other": "{{questions}} galdera."
+    },
+    "technical": {
+      "census": "Errolda",
+      "census_equal": "Boto bat kide bakoitzeko",
+      "census_weighted": "Haztatua: kide bakoitzak bere pisuarekin bozkatzen du",
+      "closing": "Itxiera",
+      "code": "Erabilera bakarreko kodea",
+      "code_email": "Posta elektronikoz bidalitako erabilera bakarreko kodea",
+      "code_sms": "SMS bidez bidalitako erabilera bakarreko kodea",
+      "identification": "Kideen identifikazioa",
+      "issued": "Txostenaren jaulkipena",
+      "network": "Sarea",
+      "no_identification": "Ez dago jasota",
+      "opening": "Irekiera",
+      "organization": "Erakundearen helbidea",
+      "results_during": "Emaitzak bozketan zehar",
+      "results_hidden": "Ezkutuan, bozketa itxi arte",
+      "results_live": "Zuzenean ikusgai",
+      "scheduled_closing": "Aurreikusitako itxiera",
+      "title": "Datu teknikoak",
+      "vote_changes": "Botoa aldatzea",
+      "vote_changes_allowed_one": "Botoa {{count, number}} aldiz alda zitekeen",
+      "vote_changes_allowed_other": "Botoa gehienez {{count, number}} aldiz alda zitekeen",
+      "vote_changes_none": "Behin emandako botoa ezin zen aldatu",
+      "vote_id": "Bozketaren identifikatzailea"
+    },
+    "title": "Emaitzen txostena",
     "turnout": {
-      "eligible": "Parte-hartzaile hautagarrien kopuru osoa",
-      "participation": "Emandako boto kopuruak benetan papereta baliozko bat bidali zuten parte-hartzaileak baino ez ditu islatzen, definitutako bozketa-aldian.",
-      "submitted_ballots": "Bidalitako paperetak",
-      "voter_participation": "Botogileen parte-hartzea",
-      "weighted_participation": "Bidalitako paperetek parte hartu duten botogileak zenbatzen dituzte. Emaitza pisatu guztiek erantzun bakoitzeko erregistratutako boto-pisua kontuan hartzen dute."
+      "absent": "Ez dute parte hartu",
+      "census": "Erroldako kideak",
+      "note": "Kide batek parte hartzen du bozketa-orrian identifikatzen denean, gero bozkatzen ez badu ere. Galdera bakoitzaren abstentzioak galdera itxi aurretik identifikatu ziren eta bertan bozkatu ez duten kideak zenbatzen ditu.",
+      "of_census": "erroldaren gainean",
+      "title": "Parte-hartzea",
+      "took_part": "Parte hartu dute",
+      "total_weight": "Erroldaren pisu osoa",
+      "unknown_note": "Ez dago bozketa honetan identifikatu ziren kideen zenbaketa osorik; horregatik, ez da parte-hartzea adierazten. Galdera bakoitzak adierazten du zenbat kidek bozkatu duten."
     },
     "verification": {
-      "explorer": "Ikusi egiaztapen esploratzailean",
-      "paragraph": "Prozesuaren datu guztiak blockchain azpiegituran inskribatuta daude eta independenteki egiazta daitezke hurrengo esploratzaile publikoaren bidez:",
-      "procedure_title": "Egiaztapen-prozedura",
-      "question_n": "{{number}}. galdera",
-      "step_1": "Ireki egiaztapen esploratzailearen esteka. Orrialde honek bozketa-prozesuaren erregistro tekniko publikoa du.",
-      "step_2": "Egiaztatu esploratzaileko Prozesu IDa txosteneko Prozesu IDarekin bat datorrela. Horrek ziurtatzen du bi dokumentuak bozketa-prozesu bera aipatzen dutela.",
-      "step_4": "Egiaztatu erregistratutako papereten kopurua txostenean agertzen den parte-hartze-daturekin bat datorrela.",
-      "step_5": "Konparatu esploratzaileko azken zenbaketaren emaitzak txostenean erakusten diren papereta-kontaketa edo boto-pisua pisatutako emaitzekin.",
-      "step_6": "Tekniko auditu sakonago baterako, auditore batek erregistro publikoak xehetasun gehiagotan azter ditzake edo birkalkulatu zenbaketaren emaitzak ziurtatzeko erregistratutako paperetak eta azken emaitzak koherenteak direla."
+      "intro": "Galdera bakoitza bozketa-prozesu independente bat da, Vocdoni-ren blockchainean erregistratua, eta orri publiko bat du Explorer-en. Emaitza egiaztatzeko, ireki esteka edo eskaneatu QR kodea, eta alderatu boto kopurua eta zenbaketa txosten honetakoekin.",
+      "no_explorer": "Sare honek ez du esploratzaile publikorik.",
+      "title": "Egiaztapena"
     },
-    "vote_overwrite_disabled": "Desgaituta",
-    "vote_overwrite_enabled": "Gaituta, boto {{votes}} aldaera arte boto-emaile bakoitzeko",
+    "vote_id": "Bozketa: {{id}}",
     "voting_process": {
-      "card": {
-        "abstain": "Abstenitu",
-        "abstentions": "Identifikatuak, erantzun gabe",
-        "blank_votes": "Boto zuriak",
-        "item": "Boto guztira",
-        "option": "Aukera",
-        "outcome_label": "Bozketa-metodoa",
-        "participation_short": "{{votes}} boto",
-        "results": "Emaitzak:",
-        "share_cast_power": "Emandako boto-pisuaren zatia",
-        "share_eligible_power": "Dagokion boto-pisuaren zatia",
-        "share_votes": "Botoen zatia",
-        "submitted_ballots_short": "{{ballots}} boto",
-        "votes": "Botoak",
-        "voting_power": "Boto-pisua",
-        "voting_power_short": "{{power}} boto-pisu",
-        "voting_power_used": "Erabilitako boto-pisua",
-        "weighted_method": "{{base}} boto-pisuarekin"
-      },
-      "intro_one": "{{process_name}} bozketa-prozesuak galdera 1 zuen.",
-      "intro_other": "{{process_name}} bozketa-prozesuak {{count}} galdera zituen.",
       "results_hidden": "Emaitzak ezkutuan daude prozesua emaitza-fase finaletara iritsi arte."
-    },
-    "voting_system": {
-      "bullet_1": "Bozketa-prozesuaren konfigurazioaren erregistro publikoa",
-      "bullet_2": "Botogile egokien zerrenda identifikatzen duen errolde-erreferentzia, botogileen datu pertsonalak azaleratu gabe",
-      "bullet_3": "Botoaren sekretua eta botogilearen pribatutasuna babesten dituzten mekanismo kriptografikoak",
-      "bullet_4": "Partaidetza eta emaitzen datu erregistratuak, independentez egiaztatu daitezkeenak",
-      "bullet_5": "Blockchain bidezko azpiegituran oinarritutako manipulatzearekiko erresistenteak diren erregistroak",
-      "bullet_6": "Erregistro publikoetako egiaztapen-datuekin konpara daitezkeen emaitza finalak",
-      "executed_on": "{{voting_process}} prozesua {{blockchain_network}} azpiegituran exekutatu zen.",
-      "guarantee_lead": "Vocdoni Protokoloak hauteskunde-prozesuan konfiantza handitzen du hau bermatuz:",
-      "paragraph_1": "Bozketa-prozesua Vocdoni Protokoloarekin egin da, osotasun-berme sendoekin bozketa-prozesuak sortu, exekutatu, erregistratu eta egiaztatzeko diseinatutako bozketa-digitalaren protokoloa.",
-      "paragraph_2": "Bozketa-prozesu bat sortzen denean, bere konfigurazioa blockchainean erregistratzen da bozketa hasi aurretik, prozesuak nola funtzionatu behar duen jakiteko erregistro publiko eta aztergarria sortuz. Horrek barne hartzen ditu bozketa-epea, bozketa-metodoa, parte-hartzaile egokien multzoa, galderak eta emaitzak nola zenbatzen diren zehazten dituzten arauak. Erroldeak prozesuan parte hartzeko baimena dutenak definitzen ditu, botogile bakoitzaren pribatutasuna gordetzearekin batera.",
-      "paragraph_3": "Bozketa-epean zehar, botogile egokiek konfiguraturiko metodoaren arabera autentifikatzen dira eta beren botoak bozketa-sistemaren bidez aurkezten dituzte. Protokoloa horrela diseinatuta dago prozesua mutur-muturreraino egiaztatu ahal izateko.",
-      "paragraph_4": "Bozketa-prozesua amaitutakoan, emaitza finalak eta prozesuaren erregistro egokiak blockchainean finkatzen dira. Horrek prozesua aztergarri bihurtzen du eta argitaratutako txostena erregistro tekniko publikoekin konpara daitekeela bermatzen laguntzen du."
     }
   },
   "profile": {
@@ -2256,8 +2229,7 @@
   "remove_avatar": "Kendu avatarra",
   "reset_password_button": "Berrezarri pasahitza",
   "results_state": {
-    "hidden_until_end": "Ezkutuak amaitu arte",
-    "live_results": "Zuzeneko emaitzak"
+    "hidden_until_end": "Ezkutuak amaitu arte"
   },
   "role": {
     "full_access": {
@@ -2811,7 +2783,6 @@
       "lead": "Hauek dira bozketa honen galderak."
     }
   },
-  "voter_anonymity": "Boto-emaileen anonimotasuna",
   "voter_auth": {
     "anonymity": "Botoaren anonimotasuna: {{ mode }}",
     "button": {

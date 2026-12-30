@@ -1,5 +1,6 @@
 import { Box, Button, HStack, Icon, Text } from '@chakra-ui/react'
 import { useQueryClient } from '@tanstack/react-query'
+import { resolveEndDate } from '@vocdoni/api-client'
 import { useOrganization } from '@vocdoni/react-components'
 import { useState } from 'react'
 import type { TFunction } from 'i18next'
@@ -9,21 +10,22 @@ import { DownloadFileIcon } from '~theme/icons'
 import { useToast } from '~components/Toast'
 import { Tooltip } from '~components/ui/Tooltip'
 import { QueryKeys } from '~queries/keys'
+import { resolveActiveLanguage } from '~i18n/active-language'
 import { fetchOnChainEndDate, getEarlyEndDate } from '~queries/process-end-date'
 import { useApiClient } from '~src/providers/ApiClientProvider'
 import { AnalyticsEvents, trackAnalyticsEvent } from '~utils/analytics'
 
 import {
-  buildCertificateData,
-  fetchProcessResults,
   getDefaultText,
   getReportContext,
   getReportElection,
   isVotingReportPending,
   resolveReportElection,
+  resolveReportResults,
   useOptionalElectionContext,
   type ElectionLike,
 } from './certificate-data'
+import { buildVotingReport } from './report'
 
 export type { ElectionLike } from './certificate-data'
 
@@ -39,13 +41,16 @@ export type VotingReportPdfProps = {
 
 const sanitizeFileName = (value: string) =>
   value
+    // "Ordinària" is "ordinaria", not "ordin-ria".
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
     .toLowerCase()
     .trim()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
 
 export const useVotingReportPdfDownload = (election?: ElectionLike) => {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const toast = useToast()
   const { organization } = useOrganization()
   const { client } = useApiClient()
@@ -66,30 +71,28 @@ export const useVotingReportPdfDownload = (election?: ElectionLike) => {
     const rendererPromise = import('./render-report')
     rendererPromise.catch(() => undefined)
     try {
-      // Always re-read the process and its tallies here instead of certifying the election
-      // context's cached copies: the process views poll only every 30s, list rows never poll, and
-      // the app disables `refetchOnWindowFocus` — so a report built from cache can certify a tally
-      // a full poll interval or more out of date. The cached results stay as the fallback for
-      // when the read fails.
+      // Always re-read the process and its tallies here instead of certifying the election context's
+      // cached copies, which can be a poll behind (list rows never poll). A copy is only the fallback
+      // for a failed read, and only with every tally final.
       const election = await resolveReportElection(client, report.election)
-      const results = (await fetchProcessResults(client, election.id)) ?? report.results
-      const earlyEndDate = getEarlyEndDate(election, await fetchOnChainEndDate(election))
+      const results = await resolveReportResults(client, election, report.results)
+      // Without the chain, the end the backend recorded: a vote ended early must not read as run to its schedule.
+      const endedAt = (await fetchOnChainEndDate(election)) ?? resolveEndDate(election)
 
       // Push both back into the queries the ElectionProvider observes so the dashboard shows the
       // same numbers the report just certified, instead of waiting out the rest of the poll interval.
       if (election !== report.election) queryClient.setQueryData(QueryKeys.election.process(election.id), election)
-      if (results) queryClient.setQueryData(QueryKeys.election.results(election.id), results)
-      const data = buildCertificateData({
+      queryClient.setQueryData(QueryKeys.election.results(election.id), results)
+      const votingReport = buildVotingReport({
         election,
         results,
-        earlyEndDate,
-        t,
+        closedEarly: getEarlyEndDate(election, endedAt),
         organizationName: getDefaultText(organization?.name) || undefined,
-        now: new Date(),
+        issuedAt: new Date(),
       })
 
       const { renderVotingReportPdf } = await rendererPromise
-      const blob = await renderVotingReportPdf(data, t)
+      const blob = await renderVotingReportPdf(votingReport, { t, language: resolveActiveLanguage(i18n) ?? 'en' })
       const url = URL.createObjectURL(blob)
       const anchor = document.createElement('a')
       anchor.href = url

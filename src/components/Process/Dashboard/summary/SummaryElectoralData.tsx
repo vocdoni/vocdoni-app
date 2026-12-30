@@ -4,7 +4,7 @@ import { Trans, useTranslation } from 'react-i18next'
 import { censusFieldLabel, getAuthFieldLabel } from '~components/Process/Create/VoterAuthentication/fields'
 import { useVoteText } from '~i18n/use-vote-text'
 import { ucfirst } from '~utils/strings'
-import { isSettledQuestion } from '~utils/vote-state'
+import { hasFinalResults } from '~utils/vote-state'
 import { SummaryCardHeader } from './SummaryCardHeader'
 import type { SummaryModel } from './use-summary-model'
 
@@ -101,8 +101,8 @@ export const SummaryElectoralData = ({ model }: { model: SummaryModel }) => {
   const closed = state === 'closed'
   let results: string
   if (closed)
-    // "Already public" only once the server has every question over, as the top card says.
-    results = election.questions.every((question) => isSettledQuestion(question))
+    // "Already public" only once every tally is final, as the top card says.
+    results = hasFinalResults(election)
       ? t('votes.summary.electoral.results_public', { defaultValue: 'Public now.' })
       : t('votes.summary.idle.ended_counting', { defaultValue: 'The final results are still being counted.' })
   else if (!secret)

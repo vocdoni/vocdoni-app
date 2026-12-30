@@ -637,7 +637,8 @@ The exceptions are `STYLE_EXCEPTIONS` in `src/theme/style-inventory.ts`; each ha
 an optional `match` (a regular expression on the whole source text of the occurrence, such as the full JSX attribute,
 that narrows the exception to the occurrences it names) and a `reason`. Today:
 
-- **PDF report** (`VotingReportPdf`): react-pdf renders outside Chakra, so raw values are the only option.
+- **PDF report** (`VotingReportPdf`): react-pdf renders outside Chakra, so raw values are the only option. Its results
+  never single out an option: which ones win is for the organization to say.
 - **Stripe Elements and Cal.com** (`src/components/Pricing/stripe.ts`, `src/theme/embedColors.ts`): both render in
   iframes and take raw CSS colours. `EMBED_DARK` in `embedColors.ts` is the one copy of the Fil dark values they get
   (Stripe and Cal.com's booker both import it); light keeps each embed's own look. `useColorMode` reports the forced mode on voter pages.
