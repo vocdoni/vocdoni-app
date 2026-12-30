@@ -1,6 +1,16 @@
 import type { VotingProcessResponse } from '@vocdoni/api-types'
 import type { MetadataEditOutcome, ProcessMetadata, ProcessMetadataEdit } from '~queries/process-metadata'
-import { fireEvent, render, screen, TestMemoryRouter, waitFor, within } from '~src/test-utils'
+import { useState } from 'react'
+import {
+  act,
+  createTestMemoryRouter,
+  fireEvent,
+  render,
+  screen,
+  TestRouterProvider,
+  waitFor,
+  within,
+} from '~src/test-utils'
 import { setReactProvidersMock } from '~src/test-utils-react-providers-mock'
 import { VoteBallot } from './VoteBallot'
 
@@ -31,12 +41,13 @@ vi.mock('~components/Actions/ActionsContext', async () => {
 const save = vi.fn()
 let editState: { pending: boolean; outcome?: MetadataEditOutcome } = { pending: false }
 let stored: ProcessMetadata
+let fresh = true
 let history: ProcessMetadataEdit[] = []
 vi.mock('~queries/process-metadata', async (importOriginal) => {
   const actual = await importOriginal<typeof import('~queries/process-metadata')>()
   return {
     ...actual,
-    useProcessMetadata: () => ({ data: stored, isError: false }),
+    useProcessMetadata: () => ({ data: stored, isError: false, isFetchedAfterMount: fresh }),
     useProcessMetadataEdit: () => ({ save, ...editState, reset: vi.fn() }),
     useProcessMetadataHistory: () => ({ data: history }),
   }
@@ -89,14 +100,31 @@ const createProcess = (overrides: Record<string, unknown> = {}) =>
     ...overrides,
   }) as unknown as VotingProcessResponse
 
-const renderBallot = (election: VotingProcessResponse) => {
+const showElection = (election: VotingProcessResponse) => {
   currentElection = election
   setReactProvidersMock({ useElection: () => ({ election, results: null }) })
-  return render(
-    <TestMemoryRouter>
-      <VoteBallot />
-    </TestMemoryRouter>
+}
+
+let redraw = () => {}
+// Redraws in place, as the page does when its data changes.
+const Page = () => {
+  const [, force] = useState(0)
+  redraw = () => act(() => force((count) => count + 1))
+  return <VoteBallot />
+}
+
+const renderBallot = (election: VotingProcessResponse) => {
+  showElection(election)
+  // A data router: the edit form blocks the navigation that would lose its changes.
+  const router = createTestMemoryRouter(
+    [
+      { path: '/ballot', element: <Page /> },
+      { path: '/manage', element: <p>Manage page</p> },
+    ],
+    { initialEntries: ['/ballot'] }
   )
+  render(<TestRouterProvider router={router} />)
+  return { router }
 }
 
 const STORED: ProcessMetadata = {
@@ -117,6 +145,7 @@ beforeEach(() => {
   save.mockReset()
   editState = { pending: false }
   stored = STORED
+  fresh = true
   history = []
 })
 
@@ -165,10 +194,26 @@ describe('VoteBallot', () => {
     expect(screen.getByRole('link', { name: /Show as voter/ })).toHaveAttribute('target', '_blank')
   })
 
-  it('leaves the intro out when there is no description', () => {
-    renderBallot(createProcess({ description: { default: '' } }))
+  it('says there is no intro text, and links the live video without its scheme', () => {
+    renderBallot(createProcess({ description: { default: '' }, streamUri: 'https://video.example.org/live' }))
 
-    expect(screen.queryByRole('heading', { name: 'Intro text' })).not.toBeInTheDocument()
+    const intro = screen.getByRole('region', { name: 'Intro text' })
+    expect(within(intro).getByText('No text.')).toBeInTheDocument()
+    expect(within(intro).getByRole('link', { name: 'video.example.org/live' })).toHaveAttribute(
+      'href',
+      'https://video.example.org/live'
+    )
+  })
+
+  it("shows an option's image and description", () => {
+    const [yes, ...rest] = QUESTIONS[0].choices
+    const described = { ...yes, meta: { description: 'As the board proposes', image: 'https://img.example.org/a.png' } }
+    renderBallot(createProcess({ questions: [{ ...QUESTIONS[0], choices: [described, ...rest] }] }))
+
+    const [first, second] = within(screen.getByRole('list', { name: 'Options of question 1' })).getAllByRole('listitem')
+    expect(within(first).getByText('As the board proposes')).toBeInTheDocument()
+    expect(first.querySelector('img')).toHaveAttribute('src', 'https://img.example.org/a.png')
+    expect(second.querySelector('img')).toBeNull()
   })
 
   it('says how voting works: questions, how they are voted, vote overwrite and results', () => {
@@ -294,6 +339,21 @@ describe('VoteBallot', () => {
       expect(screen.getByRole('button', { name: 'Edit the texts' })).toBeEnabled()
     })
 
+    it('says under the option why a new image was refused, and changes nothing', async () => {
+      const [{ choices, ...first }, ...questions] = STORED.questions
+      const pictured = { ...choices[0], meta: { image: 'https://img.example.org/a.png' } }
+      stored = { ...STORED, questions: [{ ...first, choices: [pictured, ...choices.slice(1)] }, ...questions] }
+      renderBallot(editable())
+      openEditor()
+
+      const button = await screen.findByRole('button', { name: /^Change the image/ })
+      const input = button.parentElement?.querySelector('input[type="file"]') as HTMLInputElement
+      fireEvent.change(input, { target: { files: [new File(['%PDF'], 'minutes.pdf', { type: 'application/pdf' })] } })
+
+      expect(await screen.findByRole('alert')).toHaveTextContent("This file type isn't supported")
+      expect(screen.queryByText('New image')).not.toBeInTheDocument()
+    })
+
     it('lists the published edits, latest first, with who made them and how many texts', () => {
       history = [
         { at: '2026-03-09T09:00:00Z', by: { email: 'ops@example.org' }, changes: 1, elections: 1 },
@@ -342,7 +402,7 @@ describe('VoteBallot', () => {
 
       const title = screen.getByRole('textbox', { name: 'Vote title' })
       fireEvent.change(title, { target: { value: 'General assembly 2026' } })
-      fireEvent.change(screen.getAllByRole('textbox', { name: 'Option 2' })[0], { target: { value: 'Nope' } })
+      fireEvent.change(screen.getByRole('textbox', { name: 'Question 1 · option 2' }), { target: { value: 'Nope' } })
       const changes = screen.getByRole('region', { name: /Changes/ })
       await waitFor(() =>
         expect(
@@ -354,7 +414,7 @@ describe('VoteBallot', () => {
       expect(screen.getByText('2 texts changed')).toBeInTheDocument()
 
       // Undo puts the stored text back.
-      fireEvent.click(screen.getAllByRole('button', { name: 'Undo' })[1])
+      fireEvent.click(screen.getByRole('button', { name: 'Undo: Question 1 · option 2' }))
       await waitFor(() => expect(screen.getByText('1 text changed')).toBeInTheDocument())
 
       fireEvent.click(screen.getByRole('button', { name: 'Review and save' }))
@@ -374,10 +434,11 @@ describe('VoteBallot', () => {
       renderBallot(editable())
       openEditor()
 
-      fireEvent.change(screen.getByRole('textbox', { name: 'Question 2' }), { target: { value: ' ' } })
+      fireEvent.change(screen.getByRole('textbox', { name: 'Question 2 · title' }), { target: { value: ' ' } })
       fireEvent.click(screen.getByRole('button', { name: 'Review and save' }))
 
       expect(await screen.findByText('A text is needed.')).toBeInTheDocument()
+      await waitFor(() => expect(screen.getByRole('textbox', { name: 'Question 2 · title' })).toHaveFocus())
       expect(screen.queryByRole('dialog', { name: 'Review the changes' })).not.toBeInTheDocument()
     })
 
@@ -423,9 +484,140 @@ describe('VoteBallot', () => {
       renderBallot(editable({ questions: [QUESTIONS[0], { ...QUESTIONS[1], status: 'ENDED' }] }))
       openEditor()
 
-      expect(screen.getByRole('textbox', { name: 'Question 1' })).toBeEnabled()
-      expect(screen.getByRole('textbox', { name: 'Question 2' })).toBeDisabled()
-      expect(screen.getByText('This question is closed: its texts can no longer change.')).toBeInTheDocument()
+      expect(screen.getByRole('textbox', { name: 'Question 1 · title' })).toBeEnabled()
+      expect(screen.queryByRole('textbox', { name: /^Question 2/ })).not.toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Share 10 points' })).toBeInTheDocument()
+      expect(screen.getByText('Question closed. It can no longer be changed.')).toBeInTheDocument()
+    })
+
+    it('waits for the stored texts to be read again before it opens the form', () => {
+      fresh = false
+      renderBallot(editable())
+      openEditor()
+      expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+
+      stored = { ...STORED, title: { default: 'General assembly 2028' } }
+      fresh = true
+      redraw()
+      expect(screen.getByRole('textbox', { name: 'Vote title' })).toHaveValue('General assembly 2028')
+    })
+
+    it('follows a newer read of the texts, and keeps the changed ones', async () => {
+      renderBallot(editable())
+      openEditor()
+      fireEvent.change(screen.getByRole('textbox', { name: 'Question 2 · title' }), { target: { value: 'My title' } })
+
+      stored = {
+        ...STORED,
+        title: { default: 'General assembly 2028' },
+        questions: STORED.questions.map((question) => ({ ...question, title: { default: 'Reworded' } })),
+      }
+      redraw()
+      await waitFor(() =>
+        expect(screen.getByRole('textbox', { name: 'Vote title' })).toHaveValue('General assembly 2028')
+      )
+      expect(screen.getByRole('textbox', { name: 'Question 1 · title' })).toHaveValue('Reworded')
+      expect(screen.getByRole('textbox', { name: 'Question 2 · title' })).toHaveValue('My title')
+      expect(screen.getByText('1 text changed')).toBeInTheDocument()
+    })
+
+    it('opens again with the texts of a save that failed', async () => {
+      renderBallot(editable())
+      openEditor()
+      fireEvent.change(screen.getByRole('textbox', { name: 'Vote title' }), { target: { value: 'Assembly' } })
+      fireEvent.click(await screen.findByRole('button', { name: 'Review and save' }))
+      fireEvent.click(await screen.findByRole('button', { name: 'Save the changes' }))
+      await waitFor(() => expect(save).toHaveBeenCalledTimes(1))
+
+      editState = { pending: false, outcome: { ok: false, kind: 'failed', retryable: true } }
+      redraw()
+      openEditor()
+      expect(screen.getByRole('textbox', { name: 'Vote title' })).toHaveValue('Assembly')
+      expect(await screen.findByText('1 text changed')).toBeInTheDocument()
+    })
+
+    it('drops the changes of a question that closes meanwhile, and keeps the rest', async () => {
+      renderBallot(editable())
+      openEditor()
+      fireEvent.change(screen.getByRole('textbox', { name: 'Vote title' }), { target: { value: 'Assembly' } })
+      fireEvent.change(screen.getByRole('textbox', { name: 'Question 2 · title' }), { target: { value: 'My title' } })
+      expect(await screen.findByText('2 texts changed')).toBeInTheDocument()
+
+      showElection(editable({ questions: [QUESTIONS[0], { ...QUESTIONS[1], status: 'ENDED' }] }))
+      redraw()
+      expect(
+        await screen.findByText('Question 2 has closed. The changes you had made to it were discarded.')
+      ).toBeInTheDocument()
+      expect(screen.getByText('1 text changed')).toBeInTheDocument()
+      expect(screen.getByRole('textbox', { name: 'Vote title' })).toHaveValue('Assembly')
+    })
+
+    it.each([
+      ['RESULTS', 'The vote has ended. The unsaved changes were discarded.'],
+      ['CANCELED', 'The vote was canceled. The unsaved changes were discarded.'],
+    ])('closes the form of a vote that is now %s, and says the changes are gone', async (status, notice) => {
+      renderBallot(editable())
+      openEditor()
+      fireEvent.change(screen.getByRole('textbox', { name: 'Vote title' }), { target: { value: 'Assembly' } })
+      await screen.findByText('1 text changed')
+
+      showElection(editable({ questions: QUESTIONS.map((question) => ({ ...question, status })) }))
+      redraw()
+      expect(await screen.findByText(notice)).toBeInTheDocument()
+      expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+    })
+
+    it('goes to a title emptied in the main language from another one', async () => {
+      stored = { ...STORED, title: { default: 'General assembly', ca: 'Assemblea general' } }
+      renderBallot(editable())
+      openEditor()
+      fireEvent.change(screen.getByRole('textbox', { name: 'Vote title' }), { target: { value: '' } })
+      fireEvent.click(screen.getByRole('button', { name: 'Catalan' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Review and save' }))
+
+      await waitFor(() => expect(screen.getByRole('textbox', { name: 'Vote title' })).toHaveFocus())
+      expect(screen.getByRole('textbox', { name: 'Vote title' })).toHaveValue('')
+      expect(screen.getByText('A text is needed.')).toBeInTheDocument()
+      expect(screen.queryByRole('dialog', { name: 'Review the changes' })).not.toBeInTheDocument()
+    })
+
+    it('asks before it discards the changes, and keeps them otherwise', async () => {
+      renderBallot(editable())
+      openEditor()
+      fireEvent.change(screen.getByRole('textbox', { name: 'Vote title' }), { target: { value: 'Assembly' } })
+      fireEvent.click(await screen.findByRole('button', { name: 'Discard the changes' }))
+
+      let dialog = await screen.findByRole('dialog', { name: 'Discard the change?' })
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Keep editing' }))
+      expect(screen.getByRole('textbox', { name: 'Vote title', hidden: true })).toHaveValue('Assembly')
+
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+      fireEvent.click(screen.getByRole('button', { name: 'Discard the changes' }))
+      dialog = await screen.findByRole('dialog', { name: 'Discard the change?' })
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Discard it' }))
+      await waitFor(() => expect(screen.queryByRole('textbox')).not.toBeInTheDocument())
+      expect(save).not.toHaveBeenCalled()
+    })
+
+    it('asks before another page would lose the changes', async () => {
+      const { router } = renderBallot(editable())
+      openEditor()
+      fireEvent.change(screen.getByRole('textbox', { name: 'Vote title' }), { target: { value: 'Assembly' } })
+      await screen.findByText('1 text changed')
+
+      await act(() => router.navigate('/manage'))
+      const dialog = await screen.findByRole('dialog', { name: 'Discard the change?' })
+      expect(router.state.location.pathname).toBe('/ballot')
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Discard it' }))
+      expect(await screen.findByText('Manage page')).toBeInTheDocument()
+    })
+
+    it('closes an untouched form without asking', () => {
+      renderBallot(editable())
+      openEditor()
+      expect(screen.getByRole('button', { name: 'Review and save' })).toBeDisabled()
+      fireEvent.click(screen.getByRole('button', { name: 'Close editing' }))
+      expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
     })
 
     it('says while it saves that voters still see the previous texts', () => {

@@ -2716,6 +2716,7 @@
         "by_question": "Question par question, au fur et à mesure de leur ouverture",
         "by_question_together": "Au fur et à mesure de leur ouverture, toutes ensemble sur un seul écran"
       },
+      "no_intro": "Aucun texte.",
       "not_editable": {
         "title": "Ce vote n'accepte pas de modification des textes"
       },
@@ -2829,12 +2830,28 @@
         "count_other": "{{count, number}} textes modifiés"
       },
       "before": "Avant",
+      "change_image": "Changer l'image",
       "changes": {
         "empty": "Vous n'avez encore rien changé.",
         "title": "Modifications"
       },
       "close": "Fermer la modification",
       "discard": "Abandonner les modifications",
+      "discard_dialog": {
+        "confirm_one": "L'abandonner",
+        "confirm_many": "Les abandonner",
+        "confirm_other": "Les abandonner",
+        "title_one": "Abandonner la modification ?",
+        "title_many": "Abandonner les {{count, number}} modifications ?",
+        "title_other": "Abandonner les {{count, number}} modifications ?"
+      },
+      "dropped": {
+        "canceled": "Le vote a été annulé. Les modifications non enregistrées ont été abandonnées.",
+        "ended": "Le vote est terminé. Les modifications non enregistrées ont été abandonnées.",
+        "question_one": "La question {{numbers}} est fermée. Les modifications que vous y aviez apportées ont été abandonnées.",
+        "question_many": "Les questions {{numbers}} sont fermées. Les modifications que vous y aviez apportées ont été abandonnées.",
+        "question_other": "Les questions {{numbers}} sont fermées. Les modifications que vous y aviez apportées ont été abandonnées."
+      },
       "empty_value": "(vide)",
       "error": {
         "busy": "Une autre modification de ce vote est en cours. Réessayez dans quelques secondes.",
@@ -2863,17 +2880,13 @@
         "title": "Titre du vote"
       },
       "image_after": "Nouvelle image",
-      "image_before": "Image actuelle",
       "keep_editing": "Continuer à modifier",
       "label": {
-        "image": "Image",
-        "option": "Option {{number}}",
-        "optional_description": "Description (facultative)",
-        "question": "Question {{number}}"
+        "optional_description": "Description (facultative)"
       },
       "lang_default": "Langue principale",
       "lang_switch": "Langue des textes",
-      "locked_question": "Cette question est fermée : ses textes ne peuvent plus changer.",
+      "locked_question": "Question fermée. Elle ne peut plus être modifiée.",
       "note": "Vous pouvez changer les textes. Il est impossible d’ajouter ou de retirer des questions ou des options.",
       "required": "Un texte est nécessaire.",
       "retry": "Réessayer",
@@ -2886,7 +2899,7 @@
       "saving_other": "Enregistrement de {{count, number}} modifications. Cela peut prendre quelques minutes ; en attendant, les votants voient les textes précédents.",
       "unchanged": "Rien à enregistrer : les textes étaient déjà ainsi.",
       "undo": "Annuler",
-      "voters_notice": "Les votants liront les nouveaux textes une fois enregistrés.",
+      "voters_notice": "Les votants verront que les textes ont été modifiés.",
       "votes_warning_one": "{{votes}} membre a déjà voté. Corrigez les erreurs, mais ne changez pas le sens d’une question ou d’une option.",
       "votes_warning_many": "{{votes}} membres ont déjà voté. Corrigez les erreurs, mais ne changez pas le sens d’une question ou d’une option.",
       "votes_warning_other": "{{votes}} membres ont déjà voté. Corrigez les erreurs, mais ne changez pas le sens d’une question ou d’une option."

@@ -21,6 +21,12 @@ const SupportChat = () => {
   return <SupportChatWidget />
 }
 
+// Lifts the bubble over a bar fixed to the foot of the page (`data-bottom-bar`, 64px from `lg`): it would cover its
+// buttons.
+const ABOVE_BAR = 'html:has([data-bottom-bar]) &'
+const launcherBottom = { bottom: '6', [ABOVE_BAR]: { bottom: '[calc({sizes.16} + {spacing.6})]' } } as const
+const panelBottom = { bottom: '20', [ABOVE_BAR]: { bottom: '[calc({sizes.16} + {spacing.20})]' } } as const
+
 const SupportChatWidget = () => {
   const { t } = useTranslation()
   const launcherRef = useRef<HTMLButtonElement>(null)
@@ -48,7 +54,7 @@ const SupportChatWidget = () => {
       {teaserVisible && !open && (
         <Flex
           position='fixed'
-          bottom='20'
+          css={panelBottom}
           hideBelow='lg'
           right='6'
           zIndex='overlay'
@@ -89,7 +95,7 @@ const SupportChatWidget = () => {
         present={open}
         lazyMount
         position='fixed'
-        bottom='20'
+        css={panelBottom}
         hideBelow='lg'
         right='6'
         zIndex='overlay'
@@ -116,7 +122,7 @@ const SupportChatWidget = () => {
       <IconButton
         ref={launcherRef}
         position='fixed'
-        bottom='6'
+        css={launcherBottom}
         right='6'
         zIndex='overlay'
         variant='floating'

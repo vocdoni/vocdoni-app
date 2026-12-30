@@ -2716,6 +2716,7 @@
         "by_question": "Domanda per domanda, man mano che si aprono",
         "by_question_together": "Man mano che si aprono, tutte insieme in un’unica schermata"
       },
+      "no_intro": "Nessun testo.",
       "not_editable": {
         "title": "Questa votazione non ammette modifiche ai testi"
       },
@@ -2829,12 +2830,28 @@
         "count_other": "{{count, number}} testi modificati"
       },
       "before": "Prima",
+      "change_image": "Cambia l'immagine",
       "changes": {
         "empty": "Non hai ancora cambiato nulla.",
         "title": "Modifiche"
       },
       "close": "Chiudi la modifica",
       "discard": "Scarta le modifiche",
+      "discard_dialog": {
+        "confirm_one": "Scartala",
+        "confirm_many": "Scartale",
+        "confirm_other": "Scartale",
+        "title_one": "Vuoi scartare la modifica?",
+        "title_many": "Vuoi scartare le {{count, number}} modifiche?",
+        "title_other": "Vuoi scartare le {{count, number}} modifiche?"
+      },
+      "dropped": {
+        "canceled": "La votazione è stata annullata. Le modifiche non salvate sono state scartate.",
+        "ended": "La votazione è terminata. Le modifiche non salvate sono state scartate.",
+        "question_one": "La domanda {{numbers}} si è chiusa. Le modifiche che avevi fatto sono state scartate.",
+        "question_many": "Le domande {{numbers}} si sono chiuse. Le modifiche che avevi fatto sono state scartate.",
+        "question_other": "Le domande {{numbers}} si sono chiuse. Le modifiche che avevi fatto sono state scartate."
+      },
       "empty_value": "(vuoto)",
       "error": {
         "busy": "Un altro cambiamento di questa votazione è in corso. Riprova tra qualche secondo.",
@@ -2863,17 +2880,13 @@
         "title": "Titolo della votazione"
       },
       "image_after": "Nuova immagine",
-      "image_before": "Immagine attuale",
       "keep_editing": "Continua a modificare",
       "label": {
-        "image": "Immagine",
-        "option": "Opzione {{number}}",
-        "optional_description": "Descrizione (facoltativa)",
-        "question": "Domanda {{number}}"
+        "optional_description": "Descrizione (facoltativa)"
       },
       "lang_default": "Lingua principale",
       "lang_switch": "Lingua dei testi",
-      "locked_question": "Questa domanda è chiusa: i suoi testi non possono più cambiare.",
+      "locked_question": "Domanda chiusa. Non si può più modificare.",
       "note": "Puoi cambiare i testi. Non si possono aggiungere né togliere domande o opzioni.",
       "required": "Serve un testo.",
       "retry": "Riprova",
@@ -2886,7 +2899,7 @@
       "saving_other": "Salvataggio di {{count, number}} modifiche. Può richiedere qualche minuto; nel frattempo chi vota vede i testi precedenti.",
       "unchanged": "Niente da salvare: i testi erano già così.",
       "undo": "Annulla",
-      "voters_notice": "Chi vota leggerà i nuovi testi appena saranno salvati.",
+      "voters_notice": "Chi vota vedrà che i testi sono stati modificati.",
       "votes_warning_one": "Ha già votato {{votes}} membro. Correggi gli errori, ma non cambiare il senso di una domanda o di un’opzione.",
       "votes_warning_many": "Hanno già votato {{votes}} membri. Correggi gli errori, ma non cambiare il senso di una domanda o di un’opzione.",
       "votes_warning_other": "Hanno già votato {{votes}} membri. Correggi gli errori, ma non cambiare il senso di una domanda o di un’opzione."

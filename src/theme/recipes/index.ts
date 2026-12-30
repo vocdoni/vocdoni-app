@@ -3,6 +3,7 @@ import { Alert } from './alert'
 import { Avatar } from './avatar'
 import { Badge, Code } from './badge'
 import { BallotDescription } from './ballotDescription'
+import { BallotEdit } from './ballotEdit'
 import { BallotPaper } from './ballotPaper'
 import { Button } from './button'
 import { Card } from './card'
@@ -95,6 +96,7 @@ export const recipes: Record<string, RecipeDefinition> = {
 export const slotRecipes: Record<string, SlotRecipeDefinition> = {
   alert: Alert,
   avatar: Avatar,
+  ballotEdit: BallotEdit,
   ballotPaper: BallotPaper,
   card: Card,
   censusRuler: CensusRuler,

@@ -182,13 +182,17 @@ export const useMetadataEditErrorMessage = () => {
   }
 }
 
-/** The stored content of a process, as the edit form starts from it. */
+/**
+ * The stored content of a process, as the edit form starts from it. Read again on every mount: a form filled from the
+ * cache would offer the texts of before the last edit, and saving it would publish them back.
+ */
 export const useProcessMetadata = (processId: string | undefined, enabled = true) => {
   const { bearedFetch } = useAuth()
   return useQuery({
     queryKey: QueryKeys.process.metadata(processId),
     queryFn: () => bearedFetch<ProcessMetadata>(ApiEndpoints.ProcessMetadata.replace('{processId}', processId!)),
     enabled: !!processId && enabled,
+    refetchOnMount: 'always',
   })
 }
 

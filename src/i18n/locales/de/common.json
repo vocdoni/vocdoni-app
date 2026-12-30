@@ -2608,6 +2608,7 @@
         "by_question": "Frage für Frage, sobald sie geöffnet werden",
         "by_question_together": "Während sie geöffnet werden, gemeinsam auf einer Seite"
       },
+      "no_intro": "Kein Text.",
       "not_editable": {
         "title": "Diese Abstimmung erlaubt keine Textänderungen"
       },
@@ -2707,12 +2708,25 @@
         "count_other": "{{count, number}} Texte geändert"
       },
       "before": "Vorher",
+      "change_image": "Bild ändern",
       "changes": {
         "empty": "Du hast noch nichts geändert.",
         "title": "Änderungen"
       },
       "close": "Bearbeitung schließen",
       "discard": "Änderungen verwerfen",
+      "discard_dialog": {
+        "confirm_one": "Verwerfen",
+        "confirm_other": "Verwerfen",
+        "title_one": "Änderung verwerfen?",
+        "title_other": "{{count, number}} Änderungen verwerfen?"
+      },
+      "dropped": {
+        "canceled": "Die Abstimmung wurde abgebrochen. Die nicht gespeicherten Änderungen wurden verworfen.",
+        "ended": "Die Abstimmung ist beendet. Die nicht gespeicherten Änderungen wurden verworfen.",
+        "question_one": "Frage {{numbers}} wurde geschlossen. Ihre Änderungen daran wurden verworfen.",
+        "question_other": "Die Fragen {{numbers}} wurden geschlossen. Ihre Änderungen daran wurden verworfen."
+      },
       "empty_value": "(leer)",
       "error": {
         "busy": "Eine andere Änderung dieser Abstimmung läuft gerade. Versuche es in ein paar Sekunden erneut.",
@@ -2740,17 +2754,13 @@
         "title": "Titel der Abstimmung"
       },
       "image_after": "Neues Bild",
-      "image_before": "Aktuelles Bild",
       "keep_editing": "Weiter bearbeiten",
       "label": {
-        "image": "Bild",
-        "option": "Option {{number}}",
-        "optional_description": "Beschreibung (optional)",
-        "question": "Frage {{number}}"
+        "optional_description": "Beschreibung (optional)"
       },
       "lang_default": "Hauptsprache",
       "lang_switch": "Sprache der Texte",
-      "locked_question": "Diese Frage ist geschlossen: Ihre Texte können sich nicht mehr ändern.",
+      "locked_question": "Frage geschlossen. Sie kann nicht mehr geändert werden.",
       "note": "Du kannst die Texte ändern. Fragen und Optionen können nicht hinzugefügt oder entfernt werden.",
       "required": "Ein Text ist nötig.",
       "retry": "Erneut versuchen",
@@ -2762,7 +2772,7 @@
       "saving_other": "{{count, number}} Änderungen werden gespeichert. Das kann ein paar Minuten dauern; bis dahin sehen die Wählenden die vorherigen Texte.",
       "unchanged": "Nichts zu speichern: Die Texte waren schon so.",
       "undo": "Rückgängig",
-      "voters_notice": "Die Wählenden lesen die neuen Texte, sobald sie gespeichert sind.",
+      "voters_notice": "Die Wählenden sehen, dass die Texte geändert wurden.",
       "votes_warning_one": "{{votes}} Mitglied hat schon abgestimmt. Korrigiere Fehler, aber ändere nicht den Sinn einer Frage oder Option.",
       "votes_warning_other": "{{votes}} Mitglieder haben schon abgestimmt. Korrigiere Fehler, aber ändere nicht den Sinn einer Frage oder Option."
     },

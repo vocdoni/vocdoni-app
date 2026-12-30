@@ -2716,6 +2716,7 @@
         "by_question": "Pregunta a pregunta, a medida que se abren",
         "by_question_together": "A medida que se abren, todas juntas en una sola pantalla"
       },
+      "no_intro": "Sin texto.",
       "not_editable": {
         "title": "Esta votación no admite cambios de texto"
       },
@@ -2829,12 +2830,28 @@
         "count_other": "{{count, number}} textos cambiados"
       },
       "before": "Antes",
+      "change_image": "Cambiar la imagen",
       "changes": {
         "empty": "Aún no has cambiado nada.",
         "title": "Cambios"
       },
       "close": "Cierra la edición",
       "discard": "Descarta los cambios",
+      "discard_dialog": {
+        "confirm_one": "Descartarlo",
+        "confirm_many": "Descartarlos",
+        "confirm_other": "Descartarlos",
+        "title_one": "¿Quieres descartar el cambio?",
+        "title_many": "¿Quieres descartar los {{count, number}} cambios?",
+        "title_other": "¿Quieres descartar los {{count, number}} cambios?"
+      },
+      "dropped": {
+        "canceled": "La votación se ha cancelado. Los cambios sin guardar se han descartado.",
+        "ended": "La votación ha terminado. Los cambios sin guardar se han descartado.",
+        "question_one": "La pregunta {{numbers}} se ha cerrado. Los cambios que habías hecho en ella se han descartado.",
+        "question_many": "Las preguntas {{numbers}} se han cerrado. Los cambios que habías hecho en ellas se han descartado.",
+        "question_other": "Las preguntas {{numbers}} se han cerrado. Los cambios que habías hecho en ellas se han descartado."
+      },
       "empty_value": "(vacío)",
       "error": {
         "busy": "Hay otro cambio de esta votación en curso. Vuelve a intentarlo dentro de unos segundos.",
@@ -2863,17 +2880,13 @@
         "title": "Título de la votación"
       },
       "image_after": "Imagen nueva",
-      "image_before": "Imagen actual",
       "keep_editing": "Seguir editando",
       "label": {
-        "image": "Imagen",
-        "option": "Opción {{number}}",
-        "optional_description": "Descripción (opcional)",
-        "question": "Pregunta {{number}}"
+        "optional_description": "Descripción (opcional)"
       },
       "lang_default": "Idioma principal",
       "lang_switch": "Idioma de los textos",
-      "locked_question": "Esta pregunta está cerrada: sus textos ya no pueden cambiar.",
+      "locked_question": "Pregunta cerrada. Ya no se puede cambiar.",
       "note": "Puedes cambiar los textos. No se pueden añadir ni quitar preguntas ni opciones.",
       "required": "Hace falta un texto.",
       "retry": "Vuelve a intentarlo",
@@ -2886,7 +2899,7 @@
       "saving_other": "Guardando {{count, number}} cambios. Puede tardar unos minutos; mientras tanto los votantes ven los textos anteriores.",
       "unchanged": "No había nada que guardar: los textos ya eran así.",
       "undo": "Deshacer",
-      "voters_notice": "Los votantes leerán los textos nuevos cuando se guarden.",
+      "voters_notice": "Los votantes verán que los textos se han modificado.",
       "votes_warning_one": "Ya ha votado {{votes}} miembro. Corrige errores, pero no cambies el sentido de una pregunta o de una opción.",
       "votes_warning_many": "Ya han votado {{votes}} miembros. Corrige errores, pero no cambies el sentido de una pregunta o de una opción.",
       "votes_warning_other": "Ya han votado {{votes}} miembros. Corrige errores, pero no cambies el sentido de una pregunta o de una opción."

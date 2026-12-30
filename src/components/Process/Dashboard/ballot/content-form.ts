@@ -174,3 +174,9 @@ export const contentChanges = (initial: ContentForm, current: ContentForm): Cont
   })
   return changes
 }
+
+const TITLES: ReadonlySet<ContentField> = new Set(['title', 'questionTitle', 'choiceTitle'])
+
+/** A title emptied in the vote's main language: the one text a vote cannot do without. */
+export const isMissingTitle = ({ field, lang, after }: ContentChange) =>
+  lang === DEFAULT_LANG && TITLES.has(field) && !after.trim()

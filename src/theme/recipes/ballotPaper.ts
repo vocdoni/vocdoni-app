@@ -6,7 +6,7 @@ const ring = '[inset 0 0 0 {borderWidths.mark} {colors.border.strong}]'
 const dot = { boxSize: { base: '4.5', lg: '4' } }
 // The quiet note of the boards: 14px up to `lg`, 13px from `lg`, on the running line (the `meta` style sets a fixed
 // 20px line on touch screens, which drifts a third of a pixel per line from the boards).
-const quiet = { fontSize: { base: 'md', lg: 'sm' }, lineHeight: 'moderate', color: 'fg.subtle' } as const
+export const quiet = { fontSize: { base: 'md', lg: 'sm' }, lineHeight: 'moderate', color: 'fg.subtle' } as const
 
 // The voters' running text (the intro, a question's description), as markdown paragraphs.
 const running = {
@@ -29,6 +29,7 @@ export const BallotPaper = defineSlotRecipe({
     'intro',
     'introLabel',
     'introText',
+    'introVideo',
     'head',
     'number',
     'title',
@@ -37,6 +38,9 @@ export const BallotPaper = defineSlotRecipe({
     'tag',
     'option',
     'mark',
+    'image',
+    'optionNote',
+    'lock',
     'statement',
     'statementTitle',
     'statementNote',
@@ -77,6 +81,18 @@ export const BallotPaper = defineSlotRecipe({
       color: 'fg.subtle',
     },
     introText: running,
+    // The live video's link, under the intro.
+    introVideo: {
+      display: 'flex',
+      flexWrap: 'wrap',
+      alignItems: 'baseline',
+      columnGap: '2',
+      rowGap: '1',
+      mt: '2.5',
+      fontSize: { base: 'md', lg: 'control' },
+      lineHeight: 'moderate',
+      '& > span': quiet,
+    },
     // Number, title and note; the tag goes under the note on a phone and at the end of the title's line from `md`.
     // The 1px short at the bottom is the first option's rule.
     head: {
@@ -129,6 +145,31 @@ export const BallotPaper = defineSlotRecipe({
       borderColor: 'border.muted',
       fontSize: { base: 'item', md: 'md' },
       lineHeight: 'moderate',
+      // A description or an image makes the row taller than its minimum.
+      '&[data-tall]': { py: { base: '2', md: '2.5' } },
+    },
+    // The option's image, whole: it may be a logo or a poster.
+    image: {
+      flexShrink: '0',
+      boxSize: '9',
+      objectFit: 'contain',
+      borderRadius: 'md',
+      bg: 'bg.muted',
+      boxShadow: 'shadow.ring',
+    },
+    optionNote: { ...quiet, fontSize: 'sm' },
+    // Why a closed question shows no fields while the rest of the ballot is edited.
+    lock: {
+      gridColumn: '2',
+      display: 'flex',
+      alignItems: 'center',
+      gap: '1.5',
+      mt: '2',
+      fontSize: 'sm',
+      lineHeight: 'moderate',
+      fontWeight: 'medium',
+      color: 'fg.muted',
+      _icon: { flexShrink: '0', boxSize: '3.5' },
     },
     mark: {
       flexShrink: '0',

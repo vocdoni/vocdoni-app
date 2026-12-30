@@ -566,6 +566,14 @@ const shadows = defineSemanticTokens.shadows({
     invalid: {
       value: 'inset 0 0 0 {borderWidths.thick} {colors.status.error.fg}',
     },
+    // A field whose text differs from the saved one: its own ring and an accent stripe inside its leading edge, both
+    // in the error colour while it fails.
+    changed: {
+      DEFAULT: { value: '0 0 0 1px {colors.border.field}, inset {borderWidths.stripe} 0 0 {colors.accent.line}' },
+      invalid: {
+        value: '0 0 0 1px {colors.status.error.fg}, inset {borderWidths.stripe} 0 0 {colors.status.error.fg}',
+      },
+    },
     // The hairline a brand fill too pale for the page draws (`accent.solidEdge`, transparent for Fil's blue), for a
     // component that paints `accent.solid` itself. Recipes read the element's own palette (recipes/solidEdge.ts).
     edge: {

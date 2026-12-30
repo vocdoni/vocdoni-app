@@ -2716,6 +2716,7 @@
         "by_question": "Pregunta per pregunta, a mesura que s'obren",
         "by_question_together": "A mesura que s'obren, totes juntes en una sola pantalla"
       },
+      "no_intro": "Sense text.",
       "not_editable": {
         "title": "Aquesta votació no admet canvis de text"
       },
@@ -2829,12 +2830,28 @@
         "count_other": "{{count, number}} textos canviats"
       },
       "before": "Abans",
+      "change_image": "Canvia la imatge",
       "changes": {
         "empty": "Encara no has canviat res.",
         "title": "Canvis"
       },
       "close": "Tanca l'edició",
       "discard": "Descarta els canvis",
+      "discard_dialog": {
+        "confirm_one": "Descarta'l",
+        "confirm_many": "Descarta'ls",
+        "confirm_other": "Descarta'ls",
+        "title_one": "Vols descartar el canvi?",
+        "title_many": "Vols descartar els {{count, number}} canvis?",
+        "title_other": "Vols descartar els {{count, number}} canvis?"
+      },
+      "dropped": {
+        "canceled": "La votació s'ha cancel·lat. Els canvis sense desar s'han descartat.",
+        "ended": "La votació ha acabat. Els canvis sense desar s'han descartat.",
+        "question_one": "La pregunta {{numbers}} s'ha tancat. Els canvis que hi havies fet s'han descartat.",
+        "question_many": "Les preguntes {{numbers}} s'han tancat. Els canvis que hi havies fet s'han descartat.",
+        "question_other": "Les preguntes {{numbers}} s'han tancat. Els canvis que hi havies fet s'han descartat."
+      },
       "empty_value": "(buit)",
       "error": {
         "busy": "Hi ha un altre canvi d'aquesta votació en curs. Torna-ho a provar d'aquí a uns segons.",
@@ -2863,17 +2880,13 @@
         "title": "Títol de la votació"
       },
       "image_after": "Imatge nova",
-      "image_before": "La imatge d'ara",
       "keep_editing": "Continua editant",
       "label": {
-        "image": "Imatge",
-        "option": "Opció {{number}}",
-        "optional_description": "Descripció (opcional)",
-        "question": "Pregunta {{number}}"
+        "optional_description": "Descripció (opcional)"
       },
       "lang_default": "Idioma principal",
       "lang_switch": "Idioma dels textos",
-      "locked_question": "Aquesta pregunta està tancada: els seus textos ja no poden canviar.",
+      "locked_question": "Pregunta tancada. Ja no es pot canviar.",
       "note": "Pots canviar els textos. No es poden afegir ni treure preguntes ni opcions.",
       "required": "Cal un text.",
       "retry": "Torna-ho a provar",
@@ -2886,7 +2899,7 @@
       "saving_other": "S'estan desant {{count, number}} canvis. Pot trigar uns minuts; mentrestant els votants veuen els textos d'abans.",
       "unchanged": "No hi havia res a desar: els textos ja eren així.",
       "undo": "Desfés",
-      "voters_notice": "Els votants llegiran els textos nous quan es desin.",
+      "voters_notice": "Els votants veuran que els textos s'han modificat.",
       "votes_warning_one": "Ja ha votat {{votes}} membre. Corregeix errors, però no canviïs el sentit d’una pregunta o d’una opció.",
       "votes_warning_many": "Ja han votat {{votes}} membres. Corregeix errors, però no canviïs el sentit d’una pregunta o d’una opció.",
       "votes_warning_other": "Ja han votat {{votes}} membres. Corregeix errors, però no canviïs el sentit d’una pregunta o d’una opció."

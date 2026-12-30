@@ -112,6 +112,21 @@ export const input = defineRecipe({
   compoundVariants: [{ size: 'ballot', css: { _invalid: { boxShadow: 'shadow.invalid' } } }],
 })
 
+// A textarea that reads as an input until its text needs a second line: one row of the shared control height, for
+// `autoresize`.
+const line = defineStyle({
+  ...mobileSafeFontSize,
+  borderRadius: 'l2',
+  px: '3',
+  lineHeight: 'row.touch',
+  minH: { base: 'control.touch', md: 'control.tablet', lg: 'control.md' },
+  py: {
+    base: '[calc(({sizes.control.touch} - {lineHeights.row.touch}) / 2)]',
+    md: '[calc(({sizes.control.tablet} - {lineHeights.row.touch}) / 2)]',
+    lg: '[calc(({sizes.control.md} - {lineHeights.row.touch}) / 2)]',
+  },
+})
+
 export const textarea = defineRecipe({
   base: {
     fontSize: 'control',
@@ -124,6 +139,7 @@ export const textarea = defineRecipe({
     size: {
       sm: { ...mobileSafeFontSize, borderRadius: 'l2', px: '3', py: '2', minH: 'control.area' },
       md: { ...mobileSafeFontSize, borderRadius: 'l2', px: '3', py: '2', minH: 'control.area' },
+      line,
     },
     variant: {
       outline: field,

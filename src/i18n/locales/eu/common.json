@@ -2608,6 +2608,7 @@
         "by_question": "Galderaz galdera, irekitzen diren heinean",
         "by_question_together": "Irekitzen diren heinean, denak batera pantaila bakarrean"
       },
+      "no_intro": "Testurik ez.",
       "not_editable": {
         "title": "Bozketa honek ez du testu-aldaketarik onartzen"
       },
@@ -2707,12 +2708,25 @@
         "count_other": "{{count, number}} testu aldatuta"
       },
       "before": "Lehen",
+      "change_image": "Aldatu irudia",
       "changes": {
         "empty": "Oraindik ez duzu ezer aldatu.",
         "title": "Aldaketak"
       },
       "close": "Itxi edizioa",
       "discard": "Baztertu aldaketak",
+      "discard_dialog": {
+        "confirm_one": "Baztertu",
+        "confirm_other": "Baztertu",
+        "title_one": "Aldaketa baztertu nahi duzu?",
+        "title_other": "{{count, number}} aldaketak baztertu nahi dituzu?"
+      },
+      "dropped": {
+        "canceled": "Bozketa bertan behera utzi da. Gorde gabeko aldaketak baztertu dira.",
+        "ended": "Bozketa amaitu da. Gorde gabeko aldaketak baztertu dira.",
+        "question_one": "{{numbers}}. galdera itxi da. Bertan egindako aldaketak baztertu dira.",
+        "question_other": "{{numbers}}. galderak itxi dira. Haietan egindako aldaketak baztertu dira."
+      },
       "empty_value": "(hutsik)",
       "error": {
         "busy": "Bozketa honen beste aldaketa bat abian da. Saiatu berriro segundo batzuen buruan.",
@@ -2740,17 +2754,13 @@
         "title": "Bozketaren izenburua"
       },
       "image_after": "Irudi berria",
-      "image_before": "Oraingo irudia",
       "keep_editing": "Jarraitu editatzen",
       "label": {
-        "image": "Irudia",
-        "option": "{{number}}. aukera",
-        "optional_description": "Deskribapena (aukerakoa)",
-        "question": "{{number}}. galdera"
+        "optional_description": "Deskribapena (aukerakoa)"
       },
       "lang_default": "Hizkuntza nagusia",
       "lang_switch": "Testuen hizkuntza",
-      "locked_question": "Galdera hau itxita dago: bere testuak ezin dira gehiago aldatu.",
+      "locked_question": "Galdera itxita. Ezin da gehiago aldatu.",
       "note": "Testuak alda ditzakezu. Ezin da galderarik edo aukerarik gehitu edo kendu.",
       "required": "Testu bat behar da.",
       "retry": "Saiatu berriro",
@@ -2762,7 +2772,7 @@
       "saving_other": "{{count, number}} aldaketa gordetzen. Minutu batzuk iraun ditzake; bitartean, hautesleek aurreko testuak ikusten dituzte.",
       "unchanged": "Ez zegoen ezer gordetzeko: testuak horrela zeuden jada.",
       "undo": "Desegin",
-      "voters_notice": "Hautesleek testu berriak irakurriko dituzte gorde bezain laster.",
+      "voters_notice": "Hautesleek testuak aldatu direla ikusiko dute.",
       "votes_warning_one": "Kide {{votes}}ek bozkatu du jada. Zuzendu akatsak, baina ez aldatu galdera edo aukera baten esanahia.",
       "votes_warning_other": "{{votes}} kidek bozkatu dute jada. Zuzendu akatsak, baina ez aldatu galdera edo aukera baten esanahia."
     },

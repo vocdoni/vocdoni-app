@@ -111,6 +111,8 @@ const borderWidths = defineTokens.borderWidths({
   // The ring of a checkbox or radio, and the filled ring that is a checked radio's mark.
   mark: { value: '1.5px' },
   radio: { value: '5px' },
+  // The accent stripe inside the leading edge of a field whose text differs from the saved one.
+  stripe: { value: '3px' },
 })
 
 const radii = defineTokens.radii({
@@ -333,6 +335,8 @@ const sizes = defineTokens.sizes({
   dialog: {
     tablet: { value: '440px' },
     desktop: { value: '460px' },
+    // A confirm that lists what it will do (layout `review`), from `lg`.
+    review: { value: '600px' },
   },
   // Minimum height of ui/Loader's PageLoader, so a page with nothing yet does not collapse.
   loader: { value: '300px' },

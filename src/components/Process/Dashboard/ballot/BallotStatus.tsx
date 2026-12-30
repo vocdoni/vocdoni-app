@@ -7,7 +7,6 @@ import { ChevronRightIcon, EditIcon, LockIcon } from '~theme/icons'
 import { canCancelVote, canceledAt } from '~utils/vote-state'
 import type { SummaryModel } from '../summary/use-summary-model'
 import { useCloneAsDraft } from '../use-clone-as-draft'
-import { BallotEditHistory } from './BallotEditHistory'
 
 type BallotStatusProps = {
   model: SummaryModel
@@ -127,7 +126,6 @@ export const BallotStatus = ({ model, onEdit, editBusy = false }: BallotStatusPr
           </Link>
         </Card.Body>
       )}
-      {canManage && election.published && <BallotEditHistory processId={election.id} />}
     </Card.Root>
   )
 }

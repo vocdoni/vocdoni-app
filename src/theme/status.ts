@@ -59,6 +59,11 @@ const statusRole = (name: StatusPalette) => ({
   contrast: { value: `{colors.${name}.contrast}` },
 })
 
+// The ring inside a notice's edge: the tone at a quarter.
+const noticeRing = (name: StatusPalette) => ({
+  value: { _light: `color-mix(in oklch, {colors.${name}.fg} 25%, transparent)`, _dark: `{colors.${name}.border}` },
+})
+
 export const statusColors = defineSemanticTokens.colors({
   success: palette('success'),
   warning: palette('warning'),
@@ -74,18 +79,15 @@ export const statusColors = defineSemanticTokens.colors({
       // The done disc's fill (a vote cast, a step finished): the success ink in light, the green in dark, under
       // `status.success.contrast` (white in light, near black in dark).
       mark: { value: { _light: '{colors.success.text}', _dark: '{colors.success.solid}' } },
+      // The ring of a notice that something was saved.
+      ring: noticeRing('success'),
     },
     warning: {
       ...statusRole('warning'),
-      // The ring of a warning notice (a paused vote): the warning colour at a quarter.
-      ring: {
-        value: {
-          _light: 'color-mix(in oklch, {colors.warning.fg} 25%, transparent)',
-          _dark: '{colors.warning.border}',
-        },
-      },
+      // The ring of a warning notice (a paused vote).
+      ring: noticeRing('warning'),
     },
-    error: statusRole('danger'),
+    error: { ...statusRole('danger'), ring: noticeRing('danger') },
     info: statusRole('info'),
     neutral: {
       fg: { value: '{colors.fg.muted}' },

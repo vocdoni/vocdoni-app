@@ -15,13 +15,15 @@ import {
   IconButton,
   Image,
   Text,
+  chakra,
+  useSlotRecipe,
 } from '@chakra-ui/react'
 import { useMutation } from '@tanstack/react-query'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { DropzoneInputProps, DropzoneRootProps, FileRejection, useDropzone } from 'react-dropzone'
 import { SetValueConfig, useFormContext, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import { DeleteIcon, UploadIcon } from '~theme/icons'
+import { DeleteIcon, EditIcon, UploadIcon } from '~theme/icons'
 import { ApiEndpoints } from '~components/Auth/api'
 import { useAuth } from '~components/Auth/useAuth'
 import { useToast } from '~components/Toast'
@@ -63,8 +65,9 @@ const useUploadFile = () => {
 
 type ImageDropUploadOptions = {
   name: string
-  successTitle: string
-  failureTitle: string
+  // Titles of the toasts; without them the caller shows the outcome itself
+  successTitle?: string
+  failureTitle?: string
   // Prepended to the console error when an upload fails
   logPrefix: string
   setValueOptions?: SetValueConfig
@@ -114,25 +117,16 @@ const useImageDropUpload = ({
       const url = await uploadFile(files[0])
       if (!isLatest(drop)) return
       setValue(currentName.current, url, setValueOptions)
-      toast({
-        title: successTitle,
-        type: 'success',
-        duration: 3000,
-        isClosable: true,
-      })
+      if (successTitle) toast({ title: successTitle, type: 'success', duration: 3000, isClosable: true })
     } catch (e) {
       console.error(logPrefix, e)
       if (!isLatest(drop)) return
       const errorMessage =
         e instanceof Error ? e.message : t('uploader.upload_failed', { defaultValue: 'Upload failed' })
       setError(errorMessage)
-      toast({
-        title: failureTitle,
-        description: errorMessage,
-        type: 'error',
-        duration: 3000,
-        isClosable: true,
-      })
+      if (failureTitle) {
+        toast({ title: failureTitle, description: errorMessage, type: 'error', duration: 3000, isClosable: true })
+      }
     } finally {
       finish(drop)
     }
@@ -295,6 +289,48 @@ export const ImageUploader = ({ name, borderTopRadius, w = 'full', h = '[150px]'
       </Flex>
       <FormErrorMessage>{error}</FormErrorMessage>
     </FormControl>
+  )
+}
+
+type ImageSwapProps = {
+  name: string
+  /** The button's accessible name: it shows only the image. */
+  label: string
+  changed?: boolean
+  /** Why the last file was refused, for the caller to show: the button has no room for it. */
+  onError: (message?: string) => void
+}
+
+/** An image that can be replaced, never removed: a thumbnail button that opens the file dialog, or takes a drop. */
+export const ImageSwap = ({ name, label, changed, onError }: ImageSwapProps) => {
+  const { t } = useTranslation()
+  const { control } = useFormContext()
+  const styles = useSlotRecipe({ key: 'ballotEdit' })()
+  const { getRootProps, getInputProps, isPending, error } = useImageDropUpload({
+    name,
+    logPrefix: 'Error uploading image:',
+    setValueOptions: { shouldDirty: true },
+  })
+  const value = useWatch({ control, name })
+  useEffect(() => onError(error), [error, onError])
+
+  return (
+    // The button inside is the only tab stop; the root still opens the file dialog on click
+    <Box {...chakraProps(getRootProps({ tabIndex: -1 }))} css={styles.picker}>
+      <input {...getInputProps()} />
+      <chakra.button type='button' css={styles.pick} aria-label={label} title={label} aria-invalid={!!error}>
+        {isPending ? (
+          <chakra.span css={styles.thumb}>
+            <InlineLoader />
+          </chakra.span>
+        ) : (
+          <Image src={value} alt='' css={styles.thumb} data-changed={changed || undefined} />
+        )}
+        <chakra.span css={styles.pen} aria-hidden>
+          <EditIcon />
+        </chakra.span>
+      </chakra.button>
+    </Box>
   )
 }
 

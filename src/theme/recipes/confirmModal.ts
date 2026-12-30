@@ -70,6 +70,39 @@ const decision = {
   },
 } satisfies Partial<Record<string, SystemStyleObject>>
 
+// A decision over a list of what will happen: wider and centred from `lg`. Only the list scrolls, edge to edge between
+// the title and the notes, so the warning and the actions stay in view.
+const review = {
+  ...decision,
+  positioner: {
+    ...decision.positioner,
+    alignItems: { base: 'flex-end', md: 'center' },
+    pt: '0',
+  },
+  content: {
+    ...decision.content,
+    maxW: { base: 'full', md: 'dialog.tablet', lg: 'dialog.review' },
+    maxH: { base: '[calc(100dvh - {spacing.10})]', md: '[calc(100dvh - {spacing.12})]' },
+    overflow: 'hidden',
+  },
+  header: { ...decision.header, flexShrink: '0', pb: { base: '3', lg: '4.5' } },
+  list: { flex: '0 1 auto', minH: '0', overflowY: 'auto', mx: { base: '-4', md: '-card', lg: '0' } },
+  body: {
+    ...decision.body,
+    flex: 'none',
+    gap: { base: '1.5', lg: '2' },
+    mx: { base: '-4', md: '-card', lg: '0' },
+    px: { base: '4', md: 'card', lg: '7' },
+    pt: '3',
+    pb: { base: '0', lg: '3.5' },
+    borderTopWidth: 'hairline',
+    borderColor: 'border',
+  },
+  // The quiet note comes after the warning.
+  description: { order: '1', fontSize: 'sm', lineHeight: 'moderate', color: 'fg.subtle' },
+  footer: { ...decision.footer, flexShrink: '0', mt: { base: '3', md: '5', lg: '0' } },
+} satisfies Partial<Record<string, SystemStyleObject>>
+
 // Styles of ui/ConfirmDialog. `decision` is the guide's confirm and the default; the other layouts are the older
 // dialogs that differ only in spacing and title. The buttons are the same everywhere.
 export const ConfirmModal = defineSlotRecipe({
@@ -79,6 +112,7 @@ export const ConfirmModal = defineSlotRecipe({
     'content',
     'header',
     'title',
+    'list',
     'body',
     'description',
     'warning',
@@ -99,6 +133,7 @@ export const ConfirmModal = defineSlotRecipe({
   variants: {
     layout: {
       decision,
+      review,
       panel: {
         header: { pb: '0' },
         description: mutedDescription,

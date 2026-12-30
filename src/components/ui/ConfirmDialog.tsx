@@ -1,4 +1,5 @@
 import {
+  Box,
   Button,
   type ButtonProps,
   Dialog,
@@ -15,8 +16,11 @@ import { DialogHeader } from '~components/ui/DialogHeader'
 import { WarningIcon } from '~theme/icons'
 import { ConfirmModal } from '~theme/recipes/confirmModal'
 
-/** `decision` is the guide's confirm dialog; the others are older layouts kept for screens not yet redesigned. */
-export type ConfirmDialogLayout = 'decision' | 'panel' | 'inline' | 'compact' | 'summary'
+/**
+ * `decision` is the guide's confirm dialog and `review` the same over a `list`; the others are older layouts kept for
+ * screens not yet redesigned.
+ */
+export type ConfirmDialogLayout = 'decision' | 'review' | 'panel' | 'inline' | 'compact' | 'summary'
 
 /** `primary` is the filled accent button; `danger` an outline with danger text (never a filled red). */
 export type ConfirmDialogTone = 'primary' | 'danger'
@@ -43,6 +47,8 @@ export interface ConfirmDialogContentProps {
   extraActions?: React.ReactNode
   /** Pushes Cancel to the start of the footer, away from the actions. */
   separateCancel?: boolean
+  /** What the confirm will do, between the title and the notes; with layout `review` it scrolls on its own. */
+  list?: React.ReactNode
   /** Extra body content rendered below the description. */
   children?: React.ReactNode
 }
@@ -70,6 +76,7 @@ export const ConfirmDialogContent = ({
   confirmProps,
   extraActions,
   separateCancel,
+  list,
   children,
 }: ConfirmDialogContentProps) => {
   const { t } = useTranslation()
@@ -91,10 +98,11 @@ export const ConfirmDialogContent = ({
         description={inHeader ? description : undefined}
         descriptionProps={{ css: styles.description }}
       />
+      {list && <Box css={styles.list}>{list}</Box>}
       <Dialog.Body css={styles.body}>
         {!inHeader &&
           description &&
-          (layout === 'decision' ? (
+          (layout === 'decision' || layout === 'review' ? (
             <Dialog.Description css={styles.description}>{description}</Dialog.Description>
           ) : (
             <Text css={styles.description}>{description}</Text>
@@ -168,13 +176,14 @@ export const ConfirmDialog = ({
   confirmProps,
   extraActions,
   separateCancel,
+  list,
   children,
   ...dialogProps
 }: ConfirmDialogProps) => (
   <ConfirmDialogShell layout={layout} {...dialogProps}>
     <ConfirmDialogContent
       {...{ title, description, warning, confirmText, cancelText, onConfirm, onCancel, loading, tone, layout }}
-      {...{ cancelDisabled, confirmProps, extraActions, separateCancel }}
+      {...{ cancelDisabled, confirmProps, extraActions, separateCancel, list }}
     >
       {children}
     </ConfirmDialogContent>

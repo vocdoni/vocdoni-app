@@ -2608,6 +2608,7 @@
         "by_question": "Question by question, as they open",
         "by_question_together": "As they open, together on one screen"
       },
+      "no_intro": "No text.",
       "not_editable": {
         "title": "This vote does not allow text changes"
       },
@@ -2707,12 +2708,25 @@
         "count_other": "{{count, number}} texts changed"
       },
       "before": "Before",
+      "change_image": "Change the image",
       "changes": {
         "empty": "You haven't changed anything yet.",
         "title": "Changes"
       },
       "close": "Close editing",
       "discard": "Discard the changes",
+      "discard_dialog": {
+        "confirm_one": "Discard it",
+        "confirm_other": "Discard them",
+        "title_one": "Discard the change?",
+        "title_other": "Discard the {{count, number}} changes?"
+      },
+      "dropped": {
+        "canceled": "The vote was canceled. The unsaved changes were discarded.",
+        "ended": "The vote has ended. The unsaved changes were discarded.",
+        "question_one": "Question {{numbers}} has closed. The changes you had made to it were discarded.",
+        "question_other": "Questions {{numbers}} have closed. The changes you had made to them were discarded."
+      },
       "empty_value": "(empty)",
       "error": {
         "busy": "Another change of this vote is under way. Try again in a few seconds.",
@@ -2740,17 +2754,13 @@
         "title": "Vote title"
       },
       "image_after": "New image",
-      "image_before": "Current image",
       "keep_editing": "Keep editing",
       "label": {
-        "image": "Image",
-        "option": "Option {{number}}",
-        "optional_description": "Description (optional)",
-        "question": "Question {{number}}"
+        "optional_description": "Description (optional)"
       },
       "lang_default": "Main language",
       "lang_switch": "Language of the texts",
-      "locked_question": "This question is closed: its texts can no longer change.",
+      "locked_question": "Question closed. It can no longer be changed.",
       "note": "You can change the texts. Questions and options cannot be added or removed.",
       "required": "A text is needed.",
       "retry": "Try again",
@@ -2762,7 +2772,7 @@
       "saving_other": "Saving {{count, number}} changes. It can take a few minutes; meanwhile voters see the previous texts.",
       "unchanged": "Nothing to save: the texts were already like this.",
       "undo": "Undo",
-      "voters_notice": "Voters will read the new texts once they are saved.",
+      "voters_notice": "Voters will see that the texts have changed.",
       "votes_warning_one": "{{votes}} member has already voted. Correct mistakes, but do not change the meaning of a question or an option.",
       "votes_warning_other": "{{votes}} members have already voted. Correct mistakes, but do not change the meaning of a question or an option."
     },

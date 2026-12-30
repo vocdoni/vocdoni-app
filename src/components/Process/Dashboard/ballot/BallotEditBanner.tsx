@@ -1,8 +1,9 @@
-import { Alert, Button } from '@chakra-ui/react'
+import { Button } from '@chakra-ui/react'
 import type { VotingProcessResponse } from '@vocdoni/api-types'
 import { useTranslation } from 'react-i18next'
 import { useMetadataEditErrorMessage, type MetadataEditOutcome } from '~queries/process-metadata'
-import { ClockIcon } from '~theme/icons'
+import { CheckIcon, ClockIcon, WarningIcon } from '~theme/icons'
+import { BallotNotice } from './BallotNotice'
 
 type BallotEditBannerProps = {
   election: VotingProcessResponse
@@ -20,32 +21,24 @@ export const BallotEditBanner = ({ election, pending, changes, outcome, onRetry 
 
   if (pending)
     return (
-      <Alert.Root status='info' layout='compact' role='status' data-edit-state='saving'>
-        <Alert.Indicator>
-          <ClockIcon />
-        </Alert.Indicator>
-        <Alert.Description>
-          {t('votes.edit_content.saving', {
-            defaultValue_one:
-              'Saving {{count, number}} change. It can take a few minutes; meanwhile voters see the previous texts.',
-            defaultValue_other:
-              'Saving {{count, number}} changes. It can take a few minutes; meanwhile voters see the previous texts.',
-            count: changes,
-          })}
-        </Alert.Description>
-      </Alert.Root>
+      <BallotNotice icon={<ClockIcon />} data-edit-state='saving'>
+        {t('votes.edit_content.saving', {
+          defaultValue_one:
+            'Saving {{count, number}} change. It can take a few minutes; meanwhile voters see the previous texts.',
+          defaultValue_other:
+            'Saving {{count, number}} changes. It can take a few minutes; meanwhile voters see the previous texts.',
+          count: changes,
+        })}
+      </BallotNotice>
     )
   if (!outcome) return null
   if (outcome.ok)
     return (
-      <Alert.Root status='success' layout='compact' role='status' data-edit-state='saved'>
-        <Alert.Indicator />
-        <Alert.Description>
-          {outcome.changed
-            ? t('votes.edit_content.saved', { defaultValue: 'Changes saved. Voters now see the new texts.' })
-            : t('votes.edit_content.unchanged', { defaultValue: 'Nothing to save: the texts were already like this.' })}
-        </Alert.Description>
-      </Alert.Root>
+      <BallotNotice status='success' icon={<CheckIcon />} data-edit-state='saved'>
+        {outcome.changed
+          ? t('votes.edit_content.saved', { defaultValue: 'Changes saved. Voters now see the new texts.' })
+          : t('votes.edit_content.unchanged', { defaultValue: 'Nothing to save: the texts were already like this.' })}
+      </BallotNotice>
     )
 
   const failure = outcome as Extract<MetadataEditOutcome, { ok: false }>
@@ -62,14 +55,19 @@ export const BallotEditBanner = ({ election, pending, changes, outcome, onRetry 
         })
       : errorMessage(failure.kind, failure.imageUrl)
   return (
-    <Alert.Root status={failure.kind === 'timeout' ? 'warning' : 'error'} layout='compact' role='alert'>
-      <Alert.Indicator />
-      <Alert.Description flex='1'>{message}</Alert.Description>
-      {failure.retryable && (
-        <Button size='sm' variant='outline' onClick={onRetry}>
-          {t('votes.edit_content.retry', { defaultValue: 'Try again' })}
-        </Button>
-      )}
-    </Alert.Root>
+    <BallotNotice
+      status={failure.kind === 'timeout' ? 'warning' : 'error'}
+      role='alert'
+      icon={<WarningIcon />}
+      action={
+        failure.retryable && (
+          <Button size='sm' variant='outline' w={{ base: 'full', md: 'auto' }} onClick={onRetry}>
+            {t('votes.edit_content.retry', { defaultValue: 'Try again' })}
+          </Button>
+        )
+      }
+    >
+      {message}
+    </BallotNotice>
   )
 }
