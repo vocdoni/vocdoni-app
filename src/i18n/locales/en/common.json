@@ -376,6 +376,7 @@
   "end_time": "End time",
   "error": {
     "crash_description": "Reload the page or go back to the dashboard.",
+    "crash_description_reload": "Reload the page. If it happens again, try in a few minutes.",
     "crash_title": "Something went wrong",
     "go_to_dashboard": "Go to dashboard",
     "loading_languages": "Error loading languages",

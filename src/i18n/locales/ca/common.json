@@ -381,6 +381,7 @@
   "end_time": "Hora de finalització",
   "error": {
     "crash_description": "Recarrega la pàgina o torna al tauler.",
+    "crash_description_reload": "Recarrega la pàgina. Si torna a passar, prova-ho d'aquí a uns minuts.",
     "crash_title": "Alguna cosa ha anat malament",
     "go_to_dashboard": "Ves al tauler",
     "loading_languages": "Error carregant idiomes",
