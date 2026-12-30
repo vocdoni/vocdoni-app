@@ -9,6 +9,7 @@ import i18n from 'i18next'
 import { hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { buildAppEnv } from '~src/app-env-build'
+import { resetCertAuthStore } from '@vocdoni/react-providers/test-utils'
 import { AllProviders, createTestQueryClient } from '~src/test-utils'
 import type { ProcessBrand } from '~utils/process-brand'
 import { VOTER_CAST_ARM_MS } from './live'
@@ -434,6 +435,7 @@ describe('voter page polling stops once the vote settles', () => {
 })
 
 describe('voter page certificate sign-in', () => {
+  beforeEach(() => resetCertAuthStore())
   const renderCertPage = () =>
     render(
       <AllProviders queryClient={queryClient} appEnv={{ CERT_GATEWAY_URL: 'https://cert.test:15140' }}>
@@ -512,6 +514,27 @@ describe('voter page certificate sign-in', () => {
     await onScreen('identify')
     expect(within(current()).getByRole('button', { name: 'csp.cert.start' })).toBeInTheDocument()
     expect(await bodiesTo('/processes/p1/auth/0')).toEqual([])
+  })
+
+  it('a stored flow from an earlier page load says the page did not load, once per login', async () => {
+    server.process = certProcess()
+    sessionStorage.setItem(
+      certAuthStorageKey('p1'),
+      JSON.stringify({
+        state: 's'.repeat(22),
+        codeVerifier: CERT_VERIFIER,
+        startedAt: Date.now() - 30_000,
+        loadId: 'earlier',
+      })
+    )
+    const { unmount } = renderCertPage()
+    await onScreen('identify')
+    expect(await screen.findByText('csp.cert.not_loaded')).toBeInTheDocument()
+    unmount()
+
+    renderCertPage()
+    await onScreen('identify')
+    expect(screen.queryByText('csp.cert.not_loaded')).not.toBeInTheDocument()
   })
 
   it('server-renders the certificate identify screen with the start off until hydration', () => {
