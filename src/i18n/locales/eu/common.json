@@ -1253,7 +1253,6 @@
         "create_and_add": "Sortu eta gehitu",
         "create_hint_one": "Sortu eta hautatutako kideari gehitzen zaio.",
         "create_hint_other": "Sortu eta hautatutako {{count}} kideei gehitzen zaie.",
-        "done": "Eginda",
         "empty": "Oraindik ez duzu etiketarik. Sortu bat behean.",
         "hint": "Markatu etiketa bat hautatutako kide guztiei gehitzeko. Desmarkatu hura guztietatik kentzeko.",
         "open": "Etiketak",

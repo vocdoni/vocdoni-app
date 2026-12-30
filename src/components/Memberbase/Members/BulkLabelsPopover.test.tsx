@@ -104,6 +104,18 @@ describe('BulkLabelsPopover', () => {
     expect(await screen.findByRole('dialog', { name: 'Labels of the selected member' })).toBeInTheDocument()
   })
 
+  it.each([
+    ['Escape', () => userEvent.keyboard('{Escape}')],
+    ['the button that opened it', openPopover],
+  ])('closes with %s', async (_, close) => {
+    renderPopover([{ id: 'm1', name: 'Ada', labels: [] }])
+    await openPopover()
+    await screen.findByRole('dialog')
+
+    await close()
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  })
+
   it('shows how many of the selected members have each label', async () => {
     renderPopover([
       { id: 'm1', name: 'Ada', labels: ['l1'] },

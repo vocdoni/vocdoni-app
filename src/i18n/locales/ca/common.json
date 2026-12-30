@@ -1336,7 +1336,6 @@
         "create_hint_one": "Es crea i s'afegeix al membre seleccionat.",
         "create_hint_many": "Es crea i s'afegeix als {{count}} membres seleccionats.",
         "create_hint_other": "Es crea i s'afegeix als {{count}} membres seleccionats.",
-        "done": "Fet",
         "empty": "Encara no tens cap etiqueta. Crea'n una a sota.",
         "hint": "Marca una etiqueta per afegir-la a tots els membres seleccionats. Desmarca-la per treure-la de tots.",
         "open": "Etiquetes",

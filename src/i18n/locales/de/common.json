@@ -1253,7 +1253,6 @@
         "create_and_add": "Erstellen und hinzufügen",
         "create_hint_one": "Es wird erstellt und dem ausgewählten Mitglied hinzugefügt.",
         "create_hint_other": "Es wird erstellt und den {{count}} ausgewählten Mitgliedern hinzugefügt.",
-        "done": "Fertig",
         "empty": "Du hast noch keine Labels. Erstelle unten eins.",
         "hint": "Hake ein Label an, um es jedem ausgewählten Mitglied hinzuzufügen. Entferne den Haken, um es von allen zu entfernen.",
         "open": "Labels",
