@@ -4,7 +4,7 @@ import { useVoterFlow } from '../flow-context'
 import { InlineAction, ScreenHint } from './ScreenParts'
 
 /**
- * "Comprova el teu vot" on a question whose vote could not be confirmed: a plain census asks the membership check again
+ * "Comprova el teu vot" on a question whose vote could not be confirmed: a plain census asks the voter check again
  * (the frame turns to the vote once it lists it); an anonymous one opens the page where a receipt code is checked on
  * the Explorer, as the closed screen does (ruling R8).
  */

@@ -32,9 +32,8 @@ import { deriveQuestionState, deriveVoteState, hasEndedBySchedule } from '~utils
 import { voterSeesQuestionResult, voterSeesResults } from '~utils/voter-results'
 import { showsOpenSetTogether } from '~utils/voter-layout'
 import { VoterFlowContext, type VoterFlow } from './flow-context'
-import { VOTER_CLOCK_TOLERANCE_MS, VOTER_POLL_MS, VOTER_STATE_GRACE_MS } from './live'
+import { VOTER_CLOCK_TOLERANCE_MS, VOTER_POLL_MS } from './live'
 import { clearFormAnswer, useOwnedAnswers } from './use-owned-answers'
-import { useVoterCheck, voterCheckKey } from './use-voter-check'
 import {
   castOutcomeOf,
   chainRecordOf,
@@ -47,6 +46,7 @@ import {
   isRoomCast,
   isRoomEligible,
   lateCastOf,
+  membershipOf,
   ON_CHAIN_NOTICE,
   roomCastOf,
   roomGroup,
@@ -144,7 +144,7 @@ type VoterFlowProviderProps = {
 }
 
 /**
- * The voter page's state: the facts the SDK reports, the flow's own membership check, the voter's navigation and
+ * The voter page's state: the facts the SDK reports, the voter's navigation and
  * answers, and the one screen they decide (`deriveVoterScreen`). Rendered inside `ElectionProvider`, the voter's
  * `ConfirmProvider`, `QuestionsFormProvider` and `CspAuthProvider`. It renders nothing until the process read exists
  * (so `checking` for a read not loaded is never drawn); the page always seeds that read from the server.
@@ -155,7 +155,6 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     election,
     status: sdkStatus,
     connected,
-    authToken,
     check,
     clearVoter,
     voting,
@@ -167,6 +166,12 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     voteIds,
     weight,
     droppedQuestions,
+    endedByServer,
+    isInCensus,
+    voterLoaded,
+    voterError,
+    zeroWeight,
+    refreshVoter,
   } = sdkElection
   const csp = useCspAuthContext()
   const { fmethods, vote } = useQuestionsForm()
@@ -199,50 +204,24 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
   const questions = election?.questions ?? []
   const id = election?.id
   const end = election ? resolveEndDate(election)?.getTime() : undefined
-  const statusKey = `${sdkStatus}:${questions.map((question) => question.status).join(',')}:${end}`
   // The room reads the clock only where it can end a question or the vote. A device clock that is not trusted never
   // ends them (gate F4): the room reads it held just short of the scheduled end, and the polled statuses close it,
   // as `facts.endedBySchedule` does for the whole vote (gate-3 F4).
   const roomNow = hydrating || clockTrusted || end === undefined || now.getTime() < end ? now : new Date(end - 1)
   const running =
     status !== null && !ENDED_STATUSES.includes(status) && (end === undefined || end - roomNow.getTime() > ENDS_SOON_MS)
-  const { membership, checkFailed, votedElsewhere, votedIds, ineligibleIds, endedByCheck, openByCheck } = useVoterCheck(
-    {
-      id,
-      authToken,
-      connected,
-      check,
-      statusKey,
-      running,
-    }
-  )
-  // The check's data goes with a lost session, so the end it read is kept for this process and end until the check
-  // answers a question votable. A repaired end date is another end: it drops the latch, and the schedule decides.
-  const endKey = id ? `${id}:${end}` : null
-  const [endedKey, setEndedKey] = useState<string | null>(null)
-  useEffect(() => {
-    if (endedByCheck && endKey) setEndedKey(endKey)
-    else if (openByCheck) setEndedKey(null)
-  }, [endedByCheck, openByCheck, endKey])
-  const endedLatched = endedByCheck || (!!endKey && endedKey === endKey)
-  // A question is ineligible when the SDK says so on connect, or the check does (`canVote: false`, not `closed`).
-  const ineligibleOf = (questionId: string) =>
-    voteStatus[questionId] === 'ineligible' || ineligibleIds.includes(questionId)
-
-  // The SDK publishes the voter's per-question state a moment after the check. If it never does (its own check failed
-  // and it does not retry), nothing can be cast from this session: back to identification, never a wrong sentence.
-  const stateMissing = membership === 'ok' && voterQuestions.length === 0
-  useEffect(() => {
-    if (!stateMissing) return
-    const timer = setTimeout(() => {
-      sessionRef.current += 1
-      clearVoter()
-      csp.resetFlow()
-      forgetAll()
-      dispatch({ type: 'signedOut', notice: 'sessionExpired' })
-    }, VOTER_STATE_GRACE_MS)
-    return () => clearTimeout(timer)
-  }, [stateMissing]) // eslint-disable-line react-hooks/exhaustive-deps
+  // The SDK's voter check: membership, the ineligible questions (`voteStatus`) and the end it reads.
+  const { membership, checkFailed } = membershipOf({
+    connected,
+    voterLoaded,
+    voterError,
+    isInCensus,
+    questionCount: voterQuestions.length,
+    zeroWeight,
+  })
+  // The SDK marks a question ineligible on connect and on every check that reads it so, and keeps the mark until one
+  // stops reading it so.
+  const ineligibleOf = (questionId: string) => voteStatus[questionId] === 'ineligible'
 
   // A question whose vote is already on chain (a session resumed after a cast, or another device's) has nothing left
   // to answer: it is locked like the ones the SDK's own rule locks, so no route reaches its fields.
@@ -286,7 +265,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
           )
           const cast = (() => {
             const base = roomCastOf({
-              onChain: onChain(question.id) || !!voteIds[question.id] || votedIds.includes(question.id),
+              onChain: onChain(question.id) || !!voteIds[question.id],
               status: voteStatus[question.id],
               pending: !!pendingVotes[question.id],
               outcomeUnknown: state.uncertain.includes(question.id),
@@ -310,12 +289,9 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
             cast,
             endedAt,
             showsResult: voterSeesQuestionResult(question),
-            // The SDK locks a question it marks 'ineligible'. The check alone hides only a question that is not open: an
-            // open one the SDK did not lock is still sent, and the SDK signs it or refuses it (EligibilityChangedError).
-            ...(voteStatus[question.id] === 'ineligible' ||
-            (questionState !== 'open' && (ineligibleOf(question.id) || sessionHidden))
-              ? { eligible: false }
-              : {}),
+            // The SDK locks a question it marks 'ineligible'. Once the vote ends, a question seen ineligible and not cast
+            // is hidden; an open one the SDK did not lock is still sent, and the SDK signs it or refuses it.
+            ...(ineligibleOf(question.id) || (questionState !== 'open' && sessionHidden) ? { eligible: false } : {}),
           }
           const sent = voteStatus[question.id]
           const inFlight = voting && (sent === 'submitting' || sent === 'confirming')
@@ -359,16 +335,16 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     // `hydrating ||`: the first client render repeats the server's HTML, which read the server's own clock.
     // The check reads the server's clock, so an untrusted device clock does not hold the vote open.
     endedBySchedule:
-      ((hydrating || clockTrusted) && (endPassed || (!!election && hasEndedBySchedule(election, now)))) || endedLatched,
+      ((hydrating || clockTrusted) && (endPassed || (!!election && hasEndedBySchedule(election, now)))) ||
+      endedByServer,
     secretUntilTheEnd: !!election && isSecretUntilTheEnd(election),
     resultsShown: voterSeesResults(election?.questions),
     connected,
     challengePending: csp.currentStep === 1,
     membership,
     checkFailed,
-    voterStateReady: voterQuestions.length > 0,
     // The SDK counts the vote done without a dropped answer, but one that may be cast again keeps it open: its question shows it.
-    hasVoted: (hasVoted && !reopenable) || votedElsewhere,
+    hasVoted: hasVoted && !reopenable,
     isAbleToVote: isAbleToVote || reopenable,
     voting,
     answered,
@@ -525,11 +501,11 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     }
     // The question may have closed meanwhile, and a cast that landed counts in its provisional result.
     if (id) void queryClient.invalidateQueries({ queryKey: electionQueryKeys.election(id) })
-    void queryClient.invalidateQueries({ queryKey: voterCheckKey(id) })
+    refreshVoter()
   }, [settleTurn]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // The questions signed or sent since the last together cast began. The SDK also marks 'confirmed', as a cast begins,
-  // a question its own check finds on chain, so 'confirmed' alone does not say this device relayed it.
+  // a question the SDK's check finds on chain, so 'confirmed' alone does not say this device relayed it.
   const sentInCast = useRef<Set<string>>(new Set())
   useEffect(() => {
     if (!castingRef.current) return
@@ -588,7 +564,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     if (landed.length && landed.length + elsewhere.length === cast.members.length) {
       dispatch({ type: 'questionCastSucceeded' })
     }
-    void queryClient.invalidateQueries({ queryKey: voterCheckKey(id) })
+    refreshVoter()
   }, [groupSettleTurn]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // The walk's cast: this question's answer and memo alone, named in `only`, so no other question is encoded or
@@ -655,7 +631,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
         if (session === sessionRef.current) {
           dispatch({ type: 'castFailed', message: '', at: Date.now() + serverOffset, questionId: question.id })
         }
-        void queryClient.invalidateQueries({ queryKey: voterCheckKey(id) })
+        refreshVoter()
       } finally {
         // A cast handed to the settling effect stays "casting" until its outcome is read.
         if (!handed) {
@@ -674,6 +650,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
       pendingVotes,
       queryClient,
       questions,
+      refreshVoter,
       serverOffset,
       vote,
       voteStatus,
@@ -759,12 +736,12 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
         )
         dispatch({ type: lastCast ? 'castSucceeded' : 'questionCastSucceeded' })
         if (id) void queryClient.invalidateQueries({ queryKey: electionQueryKeys.election(id) })
-        void queryClient.invalidateQueries({ queryKey: voterCheckKey(id) })
+        refreshVoter()
       }
     } catch (error) {
       console.error('Voter cast failed:', error)
       if (session === sessionRef.current) dispatch({ type: 'castFailed', message: '', at: Date.now() + serverOffset })
-      void queryClient.invalidateQueries({ queryKey: voterCheckKey(id) })
+      refreshVoter()
     } finally {
       // A cast handed to the settling effect stays "casting" until its outcome is read.
       if (!handed) {
@@ -782,6 +759,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     pendingVotes,
     queryClient,
     questions,
+    refreshVoter,
     serverOffset,
     vote,
     voteStatus,
@@ -826,7 +804,7 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     }),
     chain: questions.map((question) =>
       chainRecordOf({
-        onChain: onChain(question.id) || !!voteIds[question.id] || votedIds.includes(question.id),
+        onChain: onChain(question.id) || !!voteIds[question.id],
         status: voteStatus[question.id],
         pending: !!pendingVotes[question.id],
         outcomeUnknown: state.uncertain.includes(question.id),
@@ -843,13 +821,13 @@ export const VoterFlowProvider = ({ brand, endPassed = false, children }: VoterF
     signOut,
     showResults: (on) => dispatch({ type: 'viewResults', on }),
     recheck: () => {
-      if (connected) void queryClient.invalidateQueries({ queryKey: voterCheckKey(id) })
+      if (connected) refreshVoter()
     },
     verifyReceipt: (on) => dispatch({ type: 'verifyReceipt', on }),
     checkReceipt: () => {
       dispatch({ type: 'checkReceipt' })
       // A connected voter whose vote could not be confirmed as it closed asks the chain again (gate-2 N2).
-      if (connected) void queryClient.invalidateQueries({ queryKey: voterCheckKey(id) })
+      if (connected) refreshVoter()
     },
     leaveReceipt: () => dispatch({ type: 'leaveReceipt' }),
   }

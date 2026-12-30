@@ -9,6 +9,9 @@ import { VoterFlowProvider, VoterServerNow } from './VoterFlowProvider'
 // these tests read the facts and what `castQuestion` hands to `vote()`; the transitions run on the real SDK
 // (VoterPage.room.test.tsx).
 const sdk = vi.hoisted(() => ({
+  // Bumped by the stub's `refreshVoter`: the SDK re-renders when a check lands, and so does this stub.
+  checkVersion: 0,
+  checkListeners: new Set<() => void>(),
   vote: vi.fn(
     async (_values: Record<string, unknown>, _options?: { only?: string[] }): Promise<string | false> => 'vote-2'
   ),
@@ -18,18 +21,16 @@ const sdk = vi.hoisted(() => ({
   voting: false,
   pendingVotes: {} as Record<string, true>,
   errors: {} as Record<string, unknown>,
-  // What the membership check answers: the questions on chain for this voter, and the ones they may not vote.
+  // What the voter check answers: the questions on chain for this voter, and the ones they may not vote.
   checkVoted: ['q1'] as string[],
   notEligible: [] as string[],
-  // Questions the check alone says this voter may not vote: the SDK's status is not 'ineligible' for them.
-  checkOnlyIneligible: [] as string[],
   // Metadata of question 2 (its creator's result setting), for a test that closes it.
   q2Metadata: undefined as Record<string, unknown> | undefined,
   // Makes question 2 a multiple choice of three options picking at least this many (up to two).
   q2MultiMin: undefined as number | undefined,
   // The answers the SDK left out of the last cast (`droppedQuestions`).
   dropped: [] as { questionId: string; reason?: string }[],
-  // Holds the membership check until released, to let a sign-out overtake a re-check.
+  // Holds the SDK's check of a cast until released, to let a sign-out overtake it.
   holdCheck: undefined as Promise<void> | undefined,
   checkCalls: 0,
   clearErrors: vi.fn(),
@@ -183,7 +184,7 @@ vi.mock('@vocdoni/react-components', async (importOriginal) => {
       belongsToProcess: true,
       questions: ids.map((questionId) => ({
         questionId,
-        canVote: !sdk.notEligible.includes(questionId) && !sdk.checkOnlyIneligible.includes(questionId),
+        canVote: !sdk.notEligible.includes(questionId),
         hasVoted: sdk.checkVoted.includes(questionId),
         hasSigned: sdk.checkVoted.includes(questionId),
       })),
@@ -218,12 +219,18 @@ vi.mock('@vocdoni/react-components', async (importOriginal) => {
       return ids.map((questionId) => ({
         questionId,
         hasVoted: sdk.checkVoted.includes(questionId),
-        canVote: !sdk.notEligible.includes(questionId) && !sdk.checkOnlyIneligible.includes(questionId),
+        canVote: !sdk.notEligible.includes(questionId),
       }))
     },
     voterLoaded: true,
+    voterError: null,
     isInCensus: true,
     zeroWeight: false,
+    endedByServer: false,
+    refreshVoter: () => {
+      sdk.checkVersion += 1
+      for (const listener of sdk.checkListeners) listener()
+    },
     hasVoted: false,
     isAbleToVote: true,
     get voteIds() {
@@ -235,7 +242,19 @@ vi.mock('@vocdoni/react-components', async (importOriginal) => {
     fmethods,
     vote: (values: Record<string, unknown>, options?: { only?: string[] }) => sdk.vote(values, options),
   }
-  return { ...actual, useElection: () => state, useQuestionsForm: () => form }
+  const { useSyncExternalStore } = await import('react')
+  const subscribe = (listener: () => void) => {
+    sdk.checkListeners.add(listener)
+    return () => sdk.checkListeners.delete(listener)
+  }
+  return {
+    ...actual,
+    useElection: () => {
+      useSyncExternalStore(subscribe, () => sdk.checkVersion)
+      return state
+    },
+    useQuestionsForm: () => form,
+  }
 })
 vi.mock('~components/Process/voter/csp/CspStepsProvider', () => ({
   useCspAuthContext: () => ({ currentStep: 0, resetFlow: () => undefined }),
@@ -270,7 +289,6 @@ beforeEach(() => {
   sdk.errors = {}
   sdk.checkVoted = ['q1']
   sdk.notEligible = []
-  sdk.checkOnlyIneligible = []
   sdk.q2Metadata = undefined
   sdk.dropped = []
   sdk.holdCheck = undefined
@@ -473,10 +491,11 @@ describe('VoterFlowProvider, question by question', () => {
     sdk.holdCheck = new Promise<void>((resolve) => {
       release = resolve
     })
+    const checksBefore = sdk.checkCalls
     act(() => {
       void probe.current?.castQuestion(1)
     })
-    await waitFor(() => expect(sdk.checkCalls).toBeGreaterThan(1))
+    await waitFor(() => expect(sdk.checkCalls).toBeGreaterThan(checksBefore))
     act(() => probe.current?.signOut())
     await act(async () => {
       release()

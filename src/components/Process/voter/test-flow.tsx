@@ -53,7 +53,6 @@ export const testFacts = (over: Partial<VoterFacts> = {}): VoterFacts => ({
   challengePending: false,
   membership: 'ok',
   checkFailed: false,
-  voterStateReady: true,
   hasVoted: false,
   isAbleToVote: true,
   voting: false,

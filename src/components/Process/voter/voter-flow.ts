@@ -1,3 +1,4 @@
+import { VocdoniApiError } from '@vocdoni/api-client'
 import type { QuestionNotVotableReason, QuestionStatus } from '@vocdoni/api-types'
 import { BallotType, blankChoice, questionSelectionRange, tryInferQuestionBallotType } from '@vocdoni/ballot'
 import type { QuestionState, VoteState } from '~utils/vote-state'
@@ -23,7 +24,7 @@ export type RoomQuestion = {
   endedAt: number | null
   /** The creator chose that voters see this question's result when it closes (`voterSeesQuestionResult`). */
   showsResult?: boolean
-  /** False when the membership check says this voter may not vote it (`canVote`, an eligibility subset). */
+  /** False when the SDK's voter check says this voter may not vote it (`canVote`, an eligibility subset). */
   eligible?: boolean
   /**
    * What the voter can do with it now: cast it, re-send its stored vote, or wait while its cast is sent. Unset: nothing.
@@ -44,7 +45,7 @@ export type VoterScreen =
   | { kind: 'identify'; notice?: 'sessionExpired' }
   | { kind: 'code' }
   | { kind: 'checking' }
-  // `refused`: the membership check was refused for good, so waiting or a retry will not change the screen.
+  // `refused`: the voter check was refused for good, so waiting or a retry will not change the screen.
   | { kind: 'unavailable'; refused?: true }
   | { kind: 'question'; index: number; votable: boolean }
   | { kind: 'summary' }
@@ -63,10 +64,42 @@ export type VoterScreen =
 
 export type VoterScreenKind = VoterScreen['kind']
 
-/** The flow's own membership check (`useQuery(['voter-check', id, authToken])`). */
+/** The voter's membership, from the SDK's voter check (`useElection()`). `idle`: no session. */
 export type Membership = 'idle' | 'pending' | 'ok' | 'notInProcess' | 'sessionLost' | 'unavailable'
 
-/** What the SDK and the flow's own reads report. Facts win over the voter's navigation. */
+/** A client error that asking again will not change. A timeout or a rate limit may, so those keep retrying. */
+const isFinalClientError = (status: number) => status >= 400 && status < 500 && status !== 408 && status !== 429
+
+/**
+ * The membership the voter page shows, from the SDK's voter check. A check that failed keeps the last answer, so the
+ * ballot stays while it retries; with no answer yet it stays pending, or unavailable when the server refuses it for good.
+ */
+export const membershipOf = ({
+  connected,
+  voterLoaded,
+  voterError,
+  isInCensus,
+  questionCount,
+  zeroWeight,
+}: {
+  connected: boolean
+  voterLoaded: boolean
+  voterError: Error | null
+  isInCensus: boolean
+  questionCount: number
+  zeroWeight: boolean
+}): { membership: Membership; checkFailed: boolean } => {
+  const status = voterError instanceof VocdoniApiError ? voterError.status : undefined
+  let membership: Membership = 'pending'
+  if (!connected) membership = 'idle'
+  else if (status === 401) membership = 'sessionLost'
+  else if (!voterLoaded && status !== undefined && isFinalClientError(status)) membership = 'unavailable'
+  // A member the check lists no question for, or whose weight is zero, has nothing to vote here.
+  else if (voterLoaded) membership = isInCensus && questionCount > 0 && !zeroWeight ? 'ok' : 'notInProcess'
+  return { membership, checkFailed: !!voterError && !voterLoaded }
+}
+
+/** What the SDK reports. Facts win over the voter's navigation. */
 export type VoterFacts = {
   /** The process read is there. */
   loaded: boolean
@@ -95,11 +128,9 @@ export type VoterFacts = {
   /** A one-time code was sent and waits to be typed (CspAuthProvider step 1; the SDK does not expose it). */
   challengePending: boolean
   membership: Membership
-  /** The flow's check failed and has no answer yet (it keeps retrying): `membership` stays `pending`. */
+  /** The voter check failed and has no answer yet (the SDK keeps retrying): `membership` stays `pending`. */
   checkFailed: boolean
-  /** The SDK has published the voter's per-question state. */
-  voterStateReady: boolean
-  /** Every question is on chain (the SDK, or the flow's own check for a vote cast from another device). */
+  /** Every question is on chain, as the SDK's voter check reads it (a vote cast from another device included). */
   hasVoted: boolean
   isAbleToVote: boolean
   /** A cast or the SDK's automatic re-send is in flight. */
@@ -602,12 +633,11 @@ export const deriveVoterScreen = (facts: VoterFacts, asked: VoterLocalState): Vo
   const over = isVoteOver(facts)
   if (over && !local.checkReceipt) {
     if (local.viewResults) return results
-    // The room's casts and codes are complete only once the check and the SDK's state are in. A check that failed with
-    // no answer shows closed instead; the wait for the SDK's state ends with a sign-out after VOTER_STATE_GRACE_MS.
+    // The room's casts and codes are complete only once the voter check is in. A check that failed with no answer
+    // shows closed instead.
     if (facts.connected && (facts.membership === 'idle' || (facts.membership === 'pending' && !facts.checkFailed))) {
       return { kind: 'checking' }
     }
-    if (facts.connected && facts.membership === 'ok' && !facts.voterStateReady) return { kind: 'checking' }
     // A connected voter who cast keeps their codes. A failed cast stays closed: that screen says what it left on chain.
     const cast =
       facts.connected &&
@@ -628,7 +658,6 @@ export const deriveVoterScreen = (facts: VoterFacts, asked: VoterLocalState): Vo
   if (facts.membership === 'unavailable') return { kind: 'unavailable', refused: true }
   if (facts.membership === 'sessionLost') return { kind: 'identify', notice: 'sessionExpired' }
   if (facts.membership === 'notInProcess') return { kind: 'notEligible' }
-  if (!facts.voterStateReady) return { kind: 'checking' }
   const { questions, voteState } = facts.room
   // A vote the voter may vote none of, and has cast none of: the same screen as a non-member.
   if (questions.every((question) => !isRoomEligible(question)) && !questions.some(isRoomCast)) {
@@ -705,7 +734,7 @@ export type ChainRecord = 'recorded' | 'missing' | 'unknown'
 const OUTCOME_UNKNOWN = new Set(['signed', 'submitting', 'confirming'])
 
 /**
- * One question's `ChainRecord`. `onChain`: the SDK or the flow's own check holds it as voted, or the voter holds its
+ * One question's `ChainRecord`. `onChain`: the SDK's voter check holds it as voted, or the voter holds its
  * vote id. `pending`: the SDK keeps its transaction to send again, after a refusal or an unknown outcome alike.
  * `outcomeUnknown`: the last cast failed because the chain could not be read (`VoterLocalState.castUnconfirmed`), so
  * a pending transaction may have landed until the SDK reads the chain again (it does when the vote ends).

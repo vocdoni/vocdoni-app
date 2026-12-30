@@ -2,7 +2,6 @@ import { act, render, waitFor } from '@testing-library/react'
 import { AllProviders, createTestQueryClient } from '~src/test-utils'
 import { useVoterFlow, type VoterFlow } from './flow-context'
 import { VoterFlowProvider, VoterServerNow } from './VoterFlowProvider'
-import { voterCheckKey } from './use-voter-check'
 
 // The SDK hooks the provider reads, stubbed: a vote that did not start paused, both questions open.
 const sdk = vi.hoisted(() => ({
@@ -18,14 +17,12 @@ const sdk = vi.hoisted(() => ({
   answer: undefined as undefined | ((values: Record<string, unknown>, info: { name?: string }) => void),
   status: 'ONGOING',
   hasVoted: false,
-  // The check's questions when a test sets them; the default answer otherwise.
-  checkQuestions: undefined as Record<string, unknown>[] | undefined,
-  // Null once the voter's session is gone: the check query is then disabled and its data goes with it.
+  // Null once the voter's session is gone: the SDK then holds no voter state.
   authToken: 'tok' as string | null,
-  // The process the flow is on: 'p1' unless a test switches to another one.
-  processId: 'p1',
-  // The process's end, read by the schedule and the latch's key: a test moves it to repair the date.
+  // The process's end, read by the schedule: a test moves it to repair the date.
   endDate: '2099-12-01T19:00:00.000Z',
+  // The SDK's `endedByServer`: the voter check read the process as ended by the server's clock.
+  endedByServer: false,
 }))
 vi.mock('@vocdoni/react-components', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@vocdoni/react-components')>()
@@ -64,41 +61,49 @@ vi.mock('@vocdoni/react-components', async (importOriginal) => {
       return { errors: sdk.errors }
     },
   }
-  // Another process, with the same questions, for a test that switches to it.
-  const other = { ...election, id: 'p2' }
+  // The questions the SDK's voter check lists.
+  const answers = (): Array<Record<string, unknown>> =>
+    election.questions.map((question) => ({
+      questionId: question.id,
+      canVote: true,
+      hasVoted: false,
+      hasSigned: false,
+    }))
   // One value for every render, as the SDK's state is between changes.
   const state = {
-    get election() {
-      return sdk.processId === 'p2' ? other : election
-    },
+    election,
     get status() {
       return sdk.status
     },
-    connected: true,
-    voterLoaded: true,
-    isInCensus: true,
-    zeroWeight: false,
+    get connected() {
+      return sdk.authToken !== null
+    },
+    get isInCensus() {
+      return sdk.authToken !== null
+    },
     get authToken() {
       return sdk.authToken
     },
-    check: async () => ({
-      belongsToProcess: true,
-      questions:
-        sdk.checkQuestions ??
-        election.questions.map((question) => ({
-          questionId: question.id,
-          canVote: true,
-          hasVoted: false,
-          hasSigned: false,
-        })),
-    }),
+    check: async () => ({ belongsToProcess: true, questions: answers() }),
+    // A lost session empties the voter state, as the SDK's `clearVoter` does.
+    get voterLoaded() {
+      return sdk.authToken !== null
+    },
+    voterError: null,
+    zeroWeight: false,
+    get endedByServer() {
+      return sdk.endedByServer
+    },
+    refreshVoter: () => undefined,
     clearVoter: () => undefined,
     voting: false,
     get voteStatus() {
       return sdk.voteStatus
     },
     pendingVotes: {},
-    voterQuestions: election.questions.map((question) => ({ questionId: question.id, hasVoted: false, canVote: true })),
+    get voterQuestions() {
+      return sdk.authToken === null ? [] : answers()
+    },
     get hasVoted() {
       return sdk.hasVoted
     },
@@ -144,14 +149,10 @@ const renderFlow = async () => {
   return view
 }
 
-describe('VoterFlowProvider end by the check', () => {
-  // A device clock an hour behind the server's: not trusted, so the vote's end is only read from the check.
+describe('VoterFlowProvider end by the server', () => {
+  // A device clock an hour behind the server's: not trusted, so the vote's end is only read from the server.
   const BEHIND_MS = 60 * 60_000
-  const closed = [
-    { questionId: 'q1', canVote: false, hasVoted: false, hasSigned: false, votableNow: false, reason: 'closed' },
-    { questionId: 'q2', canVote: false, hasVoted: false, hasSigned: false, votableNow: false, reason: 'closed' },
-  ]
-  // One client for every render: a rerender must keep the cached check, as the app's own provider does.
+  // One client for every render, so the cached process read survives a rerender.
   const queryClient = createTestQueryClient()
   const tree = (serverNow: number) => (
     <AllProviders queryClient={queryClient}>
@@ -164,94 +165,31 @@ describe('VoterFlowProvider end by the check', () => {
   )
 
   afterEach(() => {
-    sdk.checkQuestions = undefined
     sdk.authToken = 'tok'
-    sdk.processId = 'p1'
+    sdk.endedByServer = false
     sdk.endDate = '2099-12-01T19:00:00.000Z'
     queryClient.clear()
   })
 
-  it('the check reads the vote over when every question is closed, whatever the device clock says', async () => {
-    sdk.checkQuestions = closed
+  it('the server ends the vote, whatever the device clock says', async () => {
+    sdk.endedByServer = true
     render(tree(Date.now() + BEHIND_MS))
     await waitFor(() => expect(probe.current?.facts.endedBySchedule).toBe(true))
   })
 
-  it('keeps the end the check read after its data goes (a lost session), for this process', async () => {
-    sdk.checkQuestions = closed
-    const { rerender } = render(tree(Date.now() + BEHIND_MS))
-    await waitFor(() => expect(probe.current?.facts.endedBySchedule).toBe(true))
-    sdk.authToken = null
-    rerender(tree(Date.now() + BEHIND_MS))
-    // The check's data is gone: no answer, so nothing it reads is left.
-    await waitFor(() => expect(probe.current?.facts.membership).toBe('pending'))
-    expect(probe.current?.facts.endedBySchedule).toBe(true)
-  })
-
-  it('releases the end when the check answers votable again (a repaired end date)', async () => {
-    sdk.checkQuestions = closed
+  it('the vote is not ended by the server or the clock when the server does not end it', async () => {
     render(tree(Date.now() + BEHIND_MS))
-    await waitFor(() => expect(probe.current?.facts.endedBySchedule).toBe(true))
-    sdk.checkQuestions = closed.map((question) => ({
-      questionId: question.questionId,
-      canVote: true,
-      hasVoted: false,
-      hasSigned: false,
-      votableNow: true,
-    }))
-    await act(async () => {
-      await queryClient.invalidateQueries({ queryKey: voterCheckKey('p1') })
-    })
-    await waitFor(() => expect(probe.current?.facts.endedBySchedule).toBe(false))
-  })
-
-  it('reopens the vote when the end date moves later, without the check asked by hand', async () => {
-    // The end the check read as closed is in the past; the trusted clock lets the schedule end the vote too.
-    sdk.endDate = new Date(Date.now() - BEHIND_MS).toISOString()
-    sdk.checkQuestions = closed
-    const { rerender } = render(tree(Date.now()))
-    await waitFor(() => expect(probe.current?.facts.membership).toBe('ok'))
-    await waitFor(() => expect(probe.current?.facts.endedBySchedule).toBe(true))
-    sdk.endDate = new Date(Date.now() + BEHIND_MS).toISOString()
-    sdk.checkQuestions = closed.map((question) => ({
-      questionId: question.questionId,
-      canVote: true,
-      hasVoted: false,
-      hasSigned: false,
-      votableNow: true,
-    }))
-    rerender(tree(Date.now()))
-    await waitFor(() => expect(probe.current?.facts.endedBySchedule).toBe(false))
-  })
-
-  it('keeps the end when the check answers but no question is votable', async () => {
-    sdk.checkQuestions = closed
-    const { rerender } = render(tree(Date.now() + BEHIND_MS))
-    await waitFor(() => expect(probe.current?.facts.endedBySchedule).toBe(true))
-    sdk.checkQuestions = closed.map((question) => ({
-      questionId: question.questionId,
-      canVote: false,
-      hasVoted: false,
-      hasSigned: false,
-      votableNow: false,
-      reason: 'not_eligible',
-    }))
-    await act(async () => {
-      await queryClient.invalidateQueries({ queryKey: voterCheckKey('p1') })
-    })
-    rerender(tree(Date.now() + BEHIND_MS))
-    expect(probe.current?.facts.endedBySchedule).toBe(true)
-  })
-
-  it('does not carry the end into another process', async () => {
-    sdk.checkQuestions = closed
-    const { rerender } = render(tree(Date.now() + BEHIND_MS))
-    await waitFor(() => expect(probe.current?.facts.endedBySchedule).toBe(true))
-    sdk.processId = 'p2'
-    sdk.checkQuestions = undefined
-    rerender(tree(Date.now() + BEHIND_MS))
     await waitFor(() => expect(probe.current?.facts.membership).toBe('ok'))
     expect(probe.current?.facts.endedBySchedule).toBe(false)
+  })
+
+  it('reopens the vote when the server no longer reads it ended', async () => {
+    sdk.endedByServer = true
+    const { rerender } = render(tree(Date.now() + BEHIND_MS))
+    await waitFor(() => expect(probe.current?.facts.endedBySchedule).toBe(true))
+    sdk.endedByServer = false
+    rerender(tree(Date.now() + BEHIND_MS))
+    await waitFor(() => expect(probe.current?.facts.endedBySchedule).toBe(false))
   })
 })
 
@@ -263,7 +201,6 @@ describe('VoterFlowProvider, a vote that did not start paused', () => {
   afterEach(() => {
     sdk.errors = {}
     sdk.dropped = []
-    sdk.checkQuestions = undefined
     sdk.voteStatus = { q1: 'confirmed', q2: 'confirmed' }
     sdk.status = 'ONGOING'
     sdk.hasVoted = false

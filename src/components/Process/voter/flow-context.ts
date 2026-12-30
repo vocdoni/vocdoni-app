@@ -37,7 +37,7 @@ export type VoterFlow = {
   signOut: () => void
   showResults: (on: boolean) => void
   checkReceipt: () => void
-  /** Asks the membership check again (a question whose vote could not be confirmed). */
+  /** Asks the SDK's voter check again (a question whose vote could not be confirmed). */
   recheck: () => void
   /** Opens or leaves "Verify your receipt" (anonymous census). */
   verifyReceipt: (on: boolean) => void

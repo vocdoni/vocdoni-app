@@ -1,3 +1,4 @@
+import { VocdoniApiError } from '@vocdoni/api-client'
 import type { VotingProcessQuestion } from '@vocdoni/api-types'
 import {
   BallotType,
@@ -10,6 +11,7 @@ import {
   approvalCap,
   batchSize,
   castOutcomeOf,
+  membershipOf,
   chainRecordOf,
   deriveVoterScreen,
   droppedShownOn,
@@ -86,7 +88,6 @@ const facts = (over: Partial<VoterFacts> = {}): VoterFacts => ({
   challengePending: false,
   membership: 'ok',
   checkFailed: false,
-  voterStateReady: true,
   hasVoted: false,
   isAbleToVote: true,
   voting: false,
@@ -164,10 +165,9 @@ describe('deriveVoterScreen: precedence, first match wins', () => {
     })
   })
 
-  it('checking: connected while the membership check has not answered, or the SDK state is not in', () => {
+  it('checking: connected while the membership check has not answered', () => {
     expect(screen({ membership: 'pending' })).toEqual({ kind: 'checking' })
     expect(screen({ membership: 'idle' })).toEqual({ kind: 'checking' })
-    expect(screen({ voterStateReady: false })).toEqual({ kind: 'checking' })
   })
 
   it('the membership check refused for good: unavailable', () => {
@@ -207,28 +207,23 @@ describe('deriveVoterScreen: precedence, first match wins', () => {
     }
   })
 
-  it('once the vote is over, a connected voter waits for the check and the SDK state before closed or their codes', () => {
+  it('once the vote is over, a connected voter waits for the check before closed or their codes', () => {
     const some = roomOf([['closed', 'recorded', 1], 'closed'], 'closed')
     const none = roomOf(['closed', 'closed'], 'closed')
     expect(screen({ status: 'ENDED', room: some, membership: 'pending' })).toEqual({ kind: 'checking' })
     expect(screen({ status: 'ENDED', room: some, membership: 'idle' })).toEqual({ kind: 'checking' })
     expect(screen({ status: 'ENDED', room: some })).toEqual({ kind: 'alreadyVoted' })
-    expect(screen({ status: 'ENDED', room: some, voterStateReady: false })).toEqual({ kind: 'checking' })
-    expect(screen({ endedBySchedule: true, room: some, voterStateReady: false })).toEqual({ kind: 'checking' })
-    expect(screen({ status: 'ENDED', room: none, voterStateReady: false })).toEqual({ kind: 'checking' })
     expect(screen({ status: 'ENDED', room: none })).toEqual({ kind: 'closed' })
-    expect(screen({ status: 'ENDED', room: some, voterStateReady: false }, { viewResults: true })).toEqual({
+    expect(screen({ status: 'ENDED', room: some }, { viewResults: true })).toEqual({
       kind: 'results',
       state: 'final',
     })
   })
 
-  it('once the vote is over, a cast only the SDK reports waits for its state, then shows the codes', () => {
+  it('once the vote is over, a cast only the SDK reports shows the codes', () => {
     for (const cast of ['authorised', 'lost'] as const) {
       const room = roomOf([['closed', cast, 1], 'closed'], 'closed')
-      expect(screen({ status: 'ENDED', room, voterStateReady: false })).toEqual({ kind: 'checking' })
-      expect(screen({ endedBySchedule: true, room, voterStateReady: false })).toEqual({ kind: 'checking' })
-      expect(screen({ status: 'ENDED', room, voterStateReady: true })).toEqual({ kind: 'alreadyVoted' })
+      expect(screen({ status: 'ENDED', room })).toEqual({ kind: 'alreadyVoted' })
     }
   })
 
@@ -247,7 +242,7 @@ describe('deriveVoterScreen: precedence, first match wins', () => {
     const some = roomOf([['closed', 'recorded', 1], 'closed'], 'closed')
     for (const membership of ['unavailable', 'sessionLost', 'notInProcess'] as const) {
       expect(screen({ status: 'ENDED', room: some, membership })).toEqual({ kind: 'closed' })
-      expect(screen({ status: 'ENDED', room: some, membership, voterStateReady: false })).toEqual({ kind: 'closed' })
+      expect(screen({ status: 'ENDED', room: some, membership })).toEqual({ kind: 'closed' })
     }
   })
 
@@ -1100,5 +1095,66 @@ describe('dropped answers: the SDK left them out of a cast', () => {
 
   it('is empty when nothing was dropped', () => {
     expect(shownOn({ kind: 'voted' }, { dropped: [] })).toEqual([])
+  })
+})
+
+describe('membershipOf: the SDK voter check', () => {
+  const member = {
+    connected: true,
+    voterLoaded: true,
+    voterError: null,
+    isInCensus: true,
+    questionCount: 2,
+    zeroWeight: false,
+  }
+  const failure = (status: number) => new VocdoniApiError(status, { error: 'failed' }, 'failed', status)
+
+  it('is ok for a member with questions to vote', () => {
+    expect(membershipOf(member)).toEqual({ membership: 'ok', checkFailed: false })
+  })
+
+  it('keeps the last answer while a background check fails, so the ballot stays on screen', () => {
+    expect(membershipOf({ ...member, voterError: new Error('503') })).toEqual({ membership: 'ok', checkFailed: false })
+  })
+
+  it('stays pending when the first check fails: there is no answer to keep, and it is reported as failed', () => {
+    expect(membershipOf({ ...member, voterLoaded: false, voterError: new Error('503') })).toEqual({
+      membership: 'pending',
+      checkFailed: true,
+    })
+  })
+
+  it('reports a check that failed with no answer, and not once one has answered', () => {
+    expect(membershipOf({ ...member, voterLoaded: false }).checkFailed).toBe(false)
+    expect(membershipOf({ ...member, voterLoaded: false, voterError: new Error('503') }).checkFailed).toBe(true)
+    expect(membershipOf({ ...member, voterError: new Error('503') }).checkFailed).toBe(false)
+  })
+
+  it('ends the session on a 401, even with an answer kept', () => {
+    expect(membershipOf({ ...member, voterError: failure(401) }).membership).toBe('sessionLost')
+  })
+
+  it('ends the session on a 401 with no answer', () => {
+    expect(membershipOf({ ...member, voterLoaded: false, voterError: failure(401) }).membership).toBe('sessionLost')
+  })
+
+  it('ends on the unavailable screen when the check is refused for good with no answer (a 403)', () => {
+    expect(membershipOf({ ...member, voterLoaded: false, voterError: failure(403) }).membership).toBe('unavailable')
+  })
+
+  it('keeps pending while a timeout or a rate limit may clear (a 408 or 429)', () => {
+    expect(membershipOf({ ...member, voterLoaded: false, voterError: failure(408) }).membership).toBe('pending')
+    expect(membershipOf({ ...member, voterLoaded: false, voterError: failure(429) }).membership).toBe('pending')
+  })
+
+  it('is not a member to vote when the census weight is zero', () => {
+    expect(membershipOf({ ...member, zeroWeight: true }).membership).toBe('notInProcess')
+  })
+
+  it('is idle without a session', () => {
+    expect(membershipOf({ ...member, connected: false, voterError: failure(401) })).toEqual({
+      membership: 'idle',
+      checkFailed: false,
+    })
   })
 })

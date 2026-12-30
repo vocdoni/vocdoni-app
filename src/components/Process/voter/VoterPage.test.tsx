@@ -3,7 +3,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import type { VotingProcessResponse } from '@vocdoni/api-types'
 import { certAuthStorageKey } from '@vocdoni/api-client'
 import { electionQueryKeys } from '@vocdoni/react-components'
-import { QueryClient } from '@tanstack/react-query'
+import { focusManager, QueryClient } from '@tanstack/react-query'
 import { voteNullifier } from '@vocdoni/api-voting'
 import i18n from 'i18next'
 import { hydrateRoot } from 'react-dom/client'
@@ -206,6 +206,7 @@ beforeEach(() => {
   server.offline = false
   server.notVotable = {}
   queryClient = createTestQueryClient()
+  focusManager.setFocused(undefined)
 })
 afterEach(() => {
   vi.useRealTimers()
@@ -569,7 +570,10 @@ describe('voter page membership check', () => {
     renderPage()
     await identify()
     server.check = 'unauthorized'
-    act(() => void queryClient.invalidateQueries({ queryKey: ['voter-check'] }))
+    act(() => {
+      focusManager.setFocused(false)
+      focusManager.setFocused(true)
+    })
     await onScreen('identify')
     expect(within(current()).getByText('voter.identify.session_expired')).toBeInTheDocument()
   })
